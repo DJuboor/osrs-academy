@@ -931,7 +931,7 @@ object Env {
         p.walkingQueue.reset()
         p.properties.combatPulse.stop()
         p.impactHandler.impactQueue.clear()
-        if (Caves.owns(old.task) || InfernoRl.owns(old.task)) p.setAttribute(Caves.RESTART, GameWorld.ticks)
+        if (g != null || Caves.owns(old.task) || InfernoRl.owns(old.task)) p.setAttribute(Caves.RESTART, GameWorld.ticks)
         p.interfaceManager.closeChatbox(); p.dialogueInterpreter.close(); p.interfaceManager.close()
         for (i in core.game.node.entity.skill.Skills.SKILL_NAME.indices) p.skills.setStaticLevel(i, if (i == core.game.node.entity.skill.Skills.HITPOINTS) 10 else 1)
         p.fullRestore()

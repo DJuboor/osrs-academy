@@ -1142,8 +1142,8 @@ impl Fight {
         // the lair's reset
         self.n = 0;
         self.slots = [None; TEAM_SLOTS];
-        // what outlives the lair's reset, as in the world: a manual hit on its way to the player (its pulse checks only the
-        // player), a lair's pulse that checks none of the lair's NPCs ([Lair::keeps]: a splash in flight), and a player's
+        // what outlives the lair's reset, as in the world: a manual hit on its way to another of the party (its pulse
+        // checks only that player; the fixture dropped this player's), a lair's pulse that checks none of the lair's NPCs ([Lair::keeps]: a splash in flight), and a player's
         // combat pulse still in the pulse list (Boss.clear stops it, it is dropped only at its next turn: an attack before
         // then runs it beside a new one, twice a tick, its time-out counting double)
         let lair = self.lair;
@@ -1210,6 +1210,19 @@ impl Fight {
         }
         self.p = p;
         self.second = false;
+        // a hit swung or sent at this player before it started over never lands (Caves.RESTART): the seat is gone
+        let (me, old) = (self.me as u8, self.q);
+        self.q = Line::new(Pulse::Hit(0));
+        for &e in old.iter() {
+            if let Pulse::Hit(h) = e {
+                let x = &mut self.hits[h as usize];
+                if x.at == 0 && x.pl == me {
+                    x.live = false;
+                    continue;
+                }
+            }
+            self.q.push(e);
+        }
         self.counts();
     }
 

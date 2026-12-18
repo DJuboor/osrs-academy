@@ -54,8 +54,10 @@ object Caves {
     const val CORP_TASK = "corp"
     /** The tick a player's death in one of these fights was caught. */
     const val DEAD = "rl:survival_dead"
-    /** The tick a cave's player started over (Env's restart): a hit swung at it before then never lands in the next
-     *  cave (CombatPulse), as the kernel's restart drops it (a Jad kill's healers hit the next cave's player). */
+    /** The tick a cave's or a boss fight's player started over (Env's restart, before that tick's pulses): a hit swung
+     *  or sent at it in an earlier tick never lands in the next episode (CombatPulse, ImpactHandler.manualHit), as the
+     *  kernel's restart drops it (a Jad kill's healers hit the next cave's player; a brother's spell in flight hits a
+     *  seat back in the Six's fight). One swung in the restart's own tick, after it, lands. */
     const val RESTART = "rl:survival_restart"
     /** The prayer Tz-Kih's hits drained this episode (TzhaarFightCaveNPC: the damage + 1 a hit, met or not). */
     const val DRAINED = "rl:kih_drained"
