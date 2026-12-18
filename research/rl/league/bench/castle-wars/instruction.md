@@ -6,7 +6,8 @@ brings, without hats or capes. Your bot plays every seat of one team (one `Bot()
 panel bot's. Each tick a seat reads the view (its own state, its focus's, the game's: the standards, doors, tools and
 the players in its view: those its client would show, within 15 tiles on its floor) and answers one action (walk or go
 somewhere by the castles' ways, attack, pray, eat, drink, take or capture a standard, doors, bandages, the game's
-tools).
+tools). A seat takes a standard as the game has it: its weapon and shield go to its pack, so it needs a free pack slot
+for each it wields (the starter's kits fill the pack, so its seats never take one).
 
 ## Your team
 
