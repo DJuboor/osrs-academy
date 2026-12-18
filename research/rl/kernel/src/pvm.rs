@@ -47,7 +47,7 @@ const RUNES: [(i32, i32); 3] = [(566, 1), (565, 4), (560, 4)];
 /// The hits in flight a fight starts with room for; more as they come ([Fight::hit_slot])
 const HITS: usize = 48;
 /// Where a party's member on its way back stands: off every lair's ground, another region's scene
-const OUTSIDE: (i32, i32) = (-4096, -4096);
+pub const OUTSIDE: (i32, i32) = (-4096, -4096);
 /// a player's combat pulse is Pulse::Combat(PL + its place in the party); a mob's its place + 1
 const PL: u8 = 100;
 /// NPCs a lair may hold (the seen and the unseen: the Chaos Elemental's ground has 19).
@@ -506,6 +506,8 @@ pub trait Lair: Sync {
     fn on_npc(&self, f: &mut Fight, k: usize, h: &Hit) {
         f.land_npc(k, h)
     }
+    /// the lair's own TickListener (MajorUpdateWorker: after the world's pulses, before the NPCs' ticks)
+    fn listen(&self, _f: &mut Fight) {}
     /// mob `k`'s whole tick (the default, [Fight::mob_tick]: its respawn, idle walk, aggression, its step, its restore)
     fn tick(&self, f: &mut Fight, k: usize) {
         f.mob_tick(k)
@@ -3406,6 +3408,7 @@ impl Fight {
             }
             self.last_hp = self.p.hp;
         }
+        lair.listen(self);
         for k in 0..self.n {
             if self.wakes(k) {
                 lair.tick(self, k);

@@ -172,6 +172,24 @@ class CorpTest {
         }
     }
 
+    @Test fun heIsWholeAgainAtATickWithNoPlayerInHisLairACopysToo() {
+        TestUtils.getMockPlayer("corp-empty").use { p ->
+            // a copy four regions east of the lair: the same tiles of its region
+            val copy = lair.transform(256, 0, 0)
+            core.game.world.map.Region.load(RegionManager.forId(copy.regionId))
+            val corp = CorporealBeastNPC()
+            val npc = NPC(8133, copy).also { it.behavior = corp; it.isRespawn = false; it.init() }
+            npc.skills.lifepoints = 500
+            p.location = copy.transform(-16, 4, 0) // by the copy's door
+            corp.tick(npc)
+            assertEquals(500, npc.skills.lifepoints, "a player in his lair")
+            p.location = copy.transform(-24, 4, 0) // out in the passage
+            corp.tick(npc)
+            assertEquals(npc.skills.maximumLifepoints, npc.skills.lifepoints, "nobody in his lair")
+            npc.clear()
+        }
+    }
+
     @Test fun theCorpFixtureStandsThePlayerOnTheLairsFloor() {
         val at = platform.agent.BossStage.CORP_LAIR
         core.game.world.map.Region.load(RegionManager.forId(at.regionId))

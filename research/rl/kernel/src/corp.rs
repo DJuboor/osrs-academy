@@ -16,6 +16,8 @@
 //! on through its 4-tick death sequence, and the fight's npcs entry keeps a dying core until it is gone. A splash in
 //! flight, and the stomp's and the drain's hits on their way, go on into the next fight (their pulses check no NPC of
 //! the lair); the drain's Summoning is a fresh account's 1, put back by a super restore.
+//! With no player in the lair (a party's members all walking back) he is whole again and his core gone, one on its way too
+//! (CorporealBeastNPC.tick: the game's rule for an empty lair).
 //!
 //! The ground is corp_data.txt's `chamber` lines, from the lair's south-west corner (2974, 4369).
 //!
@@ -28,7 +30,7 @@ use crate::data::MAG;
 use crate::duel::P_PIETY;
 use crate::formulas::chance;
 use crate::path::{euclid, smart, Ground};
-use crate::pvm::{update, Fight, General, Hit, Kit, Lair, Mob, Swing, BGS, OVERHEADS};
+use crate::pvm::{update, Fight, General, Hit, Kit, Lair, Mob, Swing, BGS, OUTSIDE, OVERHEADS};
 
 pub const CORP: i32 = 8133;
 pub const CORE: i32 = 8127;
@@ -356,6 +358,23 @@ impl Lair for Corp {
         !self.attackable(f, k)
     }
 
+    /// CorporealBeastNPC.tick, at his tick ahead of the lair's others: with no player in the lair (a party's members all
+    /// walking back) he is whole again and his core gone, one on its way too (its init finds none)
+    fn listen(&self, f: &mut Fight) {
+        if (0..f.np).any(|i| f.player(i).w.at() != OUTSIDE) {
+            return;
+        }
+        // a dying beast's death goes on (his respawn makes him whole)
+        if f.mobs[0].died < 0 {
+            f.mobs[0].hp = f.mobs[0].max;
+        }
+        f.lx[PENDING] = 0;
+        if let Some(c) = core(f) {
+            f.mobs[c].gone = true;
+            f.slots[1] = None;
+        }
+    }
+
     fn tick(&self, f: &mut Fight, k: usize) {
         if f.mobs[k].id != CORE {
             return f.mob_tick(k);
@@ -373,6 +392,10 @@ impl Lair for Corp {
             T_INIT => {
                 if count < 1 {
                     return true;
+                }
+                // the lair emptied since it was made: no core
+                if f.lx[PENDING] == 0 {
+                    return false;
                 }
                 // the core made alive (init): into the world's NPC list, after the others
                 f.lx[PENDING] = 0;
