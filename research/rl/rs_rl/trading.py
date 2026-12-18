@@ -32,7 +32,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from .market import COINS, GE, Market, Refused, table
+from .market import COINS, GE, Market, Refused
 
 START = 1_233_489_600_000  # GameClock.LOCKSTEP_EPOCH: noon UTC, 2009-02-01
 STEP = 10 * 60_000  # a bot's look at the market: every ten game minutes

@@ -445,7 +445,7 @@ def accounts(a: argparse.Namespace) -> None:
                 return
             try:
                 why = one(i)
-            except Exception as e:  # noqa: BLE001: one account's failure is reported, the rest go on
+            except Exception as e:  # one account's failure is reported, the rest go on  # noqa: BLE001
                 why = f"{a.prefix}{i:04d}: {e!r}"
             if why:
                 failed.append(why)
@@ -472,7 +472,7 @@ def mcp(a: argparse.Namespace) -> None:
         t0 = time.monotonic()
         try:
             ok, r = tool(a.url, name, args, headers, via)
-        except Exception as e:  # noqa: BLE001: a timeout or a cut connection is a failed call
+        except Exception as e:  # a timeout or a cut connection is a failed call  # noqa: BLE001
             ok, r = False, repr(e)
         with lock:
             calls.append((t0, name, time.monotonic() - t0, "" if ok else str(r)[:80]))
@@ -609,7 +609,7 @@ def watch(a: argparse.Namespace) -> None:
                 if over[name] * a.every >= 60:
                     row["fail"].append(f"{name} tick mean {w['tickMeanMs']} ms over its {w['tickMs']} ms for a minute")
                 last[name] = w
-            except Exception as e:  # noqa: BLE001: a world that does not answer is a row that says so
+            except Exception as e:  # a world that does not answer is a row that says so  # noqa: BLE001
                 w = {"error": repr(e)[:80]}
             row["worlds"][name] = w
         if row["mem_avail_mb"] < 2048:

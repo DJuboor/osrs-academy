@@ -644,7 +644,7 @@ def legacy_names(cfg: dict, ent: Entity) -> dict:
         raise ValueError(f"heads {sizes}: not a prefix of today's {SIZES}")
     strip = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in LATE + NEWEST + (BUILD, BUILDS, MATES)]}  # noqa: E731
     young = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST + (BUILD, BUILDS, MATES)]}  # noqa: E731
-    before = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST[1:] + (BUILD, BUILDS, MATES)]}  # noqa: E731  R31's venge, not R33's clicks
+    before = lambda sp: sp | {"observation": [e for e in sp["observation"] if e["name"] not in NEWEST[1:] + (BUILD, BUILDS, MATES)]}  # R31's venge, not R33's clicks  # noqa: E731
     for more in ((), ("fog",)):
         sp = spaces(full, DUEL_TASK, BOSS_TASK, *more)
         for e in (Entity({k: strip(v) for k, v in sp.items()}), Entity({k: young(v) for k, v in sp.items()}, last=()), Entity({k: before(v) for k, v in sp.items()})):

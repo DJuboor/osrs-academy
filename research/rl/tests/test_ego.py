@@ -167,7 +167,7 @@ def test_a_checkpoint_widens_by_name_into_a_union_with_fog_and_acts_as_it_did(tr
     cfg = n_old.config | {"sizes": list(old_heads)} | ({"names": old.names() | {"heads": old.names()["heads"][:nh]}} if trained in ("on_the_union_named", "before_clicks_named", "before_builds_named") else {})
     # When it loads into a fog run's union (the union with Fist of Guthix's space after it)
     new = Entity(spaces(full, DUEL_TASK, BOSS_TASK, "fog"))
-    young = lambda cols: [c for c in cols if not c.startswith(tuple(f"{e}_" for e in (*NEWEST, BUILD)))]  # noqa: E731  R31's columns go after fog's
+    young = lambda cols: [c for c in cols if not c.startswith(tuple(f"{e}_" for e in (*NEWEST, BUILD)))]  # R31's columns go after fog's  # noqa: E731
     assert all(young(new.cols[k])[:len(young(v))] == young(v) for k, v in Entity(spaces(full)).cols.items())
     big, big_cfg = grown({"net": sd, "config": cfg}, new)
     # (a run's own latest.pt saved so resumes on the grown union the same way: widened, its optimiser fresh)

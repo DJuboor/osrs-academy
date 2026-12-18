@@ -1,5 +1,4 @@
 """A Bench confirmation run's seats and result (rs_rl.confirm): who plays each seat, and who won."""
-import pathlib
 
 from rs_rl import byok
 from rs_rl.confirm import sides, winner

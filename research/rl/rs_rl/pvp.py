@@ -38,7 +38,7 @@ import torch
 from .arena import decide
 from .client import World
 from .duel import flat, hide_opp_build, layout, load_actor
-from .env import Layout, Spoken, for_task, load_contract
+from .env import Spoken, for_task, load_contract
 from .latency import Reaction
 from .policies import MacroBaseline
 from .record import elo

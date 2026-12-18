@@ -390,7 +390,6 @@ class Player:
     def rollout(self, update: int, live: list[str]) -> dict[str, dict]:
         """Each live task's rollout (as Fast.train steps it), its advantages, and its report: its buffers, own rows,
         entropy weight, floors, samples and metrics (the learner's statistics go in beside them)."""
-        a = self.args
         for t in live:
             sub = self.subs[t]
             sub.clock = {}

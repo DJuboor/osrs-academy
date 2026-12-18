@@ -129,7 +129,7 @@ def columns(old: dict, new: dict, k: int) -> tuple[np.ndarray, np.ndarray]:
     by appending (columns at each entry's end, options at each head's end, heads after the last). Inputs are History's:
     this tick's observation, then k-1 earlier ticks each with its actions one-hot."""
     obs, act = spans(old["obs"], new["obs"]), spans(old["heads"], new["heads"])
-    O, A, O2, A2 = sum(old["obs"]), sum(old["heads"]), sum(new["obs"]), sum(new["heads"])
+    O2, A2 = sum(new["obs"]), sum(new["heads"])
     cols = [obs] + [O2 + (j - 1) * (O2 + A2) + np.concatenate([obs, O2 + act]) for j in range(1, k)]
     return np.concatenate(cols), act
 

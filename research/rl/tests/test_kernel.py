@@ -1909,12 +1909,12 @@ def test_castle_wars_games_capture_pay_both_teams_and_start_over():
     """KernelCastleWarsEnv: Saradomin's seats go for Zamorak's standard and press the standard act when it opens (Zamorak's
     stand still: two teams that each carry the other's standard home capture nothing, as the game's rule has it); a game
     ends for every seat at once, a capture pays its team +1 and the other -1, and the next game starts."""
-    from rs_rl.kernel import CW_HEADS, KernelCastleWarsEnv
+    from rs_rl.kernel import KernelCastleWarsEnv
 
     env = KernelCastleWarsEnv(8, seats=4, threads=1, reset_args={"game_ticks": 700})
     obs, info = env.reset(seed=5)
     assert obs["castlewars"].shape == (8, 68 + 19 * 49) and info["mask"]["walk"].shape == (8, 19)
-    plan, heads = castlewars_policy(for_task(load_contract(), "castlewars")), [h for h, _ in CW_HEADS]
+    plan = castlewars_policy(for_task(load_contract(), "castlewars"))
     rng, games, captures, paid = np.random.default_rng(1), 0, 0, np.zeros(8)
     for _ in range(1600):
         acts = plan(info["mask"], rng, obs)

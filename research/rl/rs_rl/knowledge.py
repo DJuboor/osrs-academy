@@ -22,7 +22,7 @@ import re
 import sqlite3
 import sys
 from typing import Any
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote_plus
 
 KIND_WORDS = {"item": "item", "items": "item", "npc": "npc", "npcs": "npc", "monster": "npc", "loc": "loc", "scenery": "loc",
               "object": "loc", "shop": "shop", "store": "shop", "quest": "quest"}

@@ -293,7 +293,7 @@ def transplant(state: dict, old: dict, new: dict, base: dict) -> tuple[dict, lis
     input weights are 0, so the carried policy acts as it did until training moves them. Returns the state and the new
     columns' indices in the input (their running statistics start fresh: BossTrainer sets them from the first rollout)."""
     width = lambda lay: Reaction.width(lay["heads"], lay["reaction"]) if lay.get("reaction") else 0  # noqa: E731
-    o, n = sum(old["obs"]), sum(new["obs"]) + width(new)
+    n = sum(new["obs"]) + width(new)
     if old.get("reaction") and width(old) != width(new):
         raise ValueError(f"a net trained under reaction delays reads them as it was trained: {old} -> {new}")
     if new["heads"][:len(old["heads"])] != old["heads"] or new["priv"] != old["priv"]:

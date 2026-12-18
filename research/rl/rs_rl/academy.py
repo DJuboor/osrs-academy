@@ -271,7 +271,6 @@ def clock(start: float, now: float) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
-    from . import knowledge as kn
     from . import meter
     from .botview import SIZES, bench_tasks
     TASKS = [*bench_tasks(), *SIZES]

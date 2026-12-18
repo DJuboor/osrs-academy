@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from rs_rl import byok, meter, pilot, series
+from rs_rl import meter, pilot, series
 from rs_rl.botview import SIZES
 from rs_rl.kernel import CRATE
 
