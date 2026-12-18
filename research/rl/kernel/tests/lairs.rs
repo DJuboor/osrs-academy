@@ -80,3 +80,22 @@ fn the_corporeal_beast_respawns_by_the_rooms_delay() {
         assert_eq!(f.mobs[k].respawn - f.tick, wait, "a respawn dial's delay of {boss_respawn}");
     }
 }
+
+/// The Corporeal Beast is whole again at a tick with no player in his lair (CorpAreaController.tick: a party's members all
+/// walking back), and keeps what he lost while one stands in it.
+#[test]
+fn the_corporeal_beast_is_whole_again_once_his_lair_empties() {
+    use rs_kernel::path::Walker;
+    use rs_kernel::pvm::{Fight, OUTSIDE};
+    for (at, whole) in [(None, false), (Some(OUTSIDE), true)] {
+        let mut f = Fight::new(&rs_kernel::corp::LAIR, 1, 0, Cfg::default());
+        f.begin();
+        let k = f.slots[0].expect("the beast");
+        f.mobs[k].hp = 500;
+        if let Some((x, y)) = at {
+            f.p.w = Walker::new(x, y);
+        }
+        f.world_tick();
+        assert_eq!(f.mobs[k].hp == f.mobs[k].max, whole, "the player at {at:?}: his hitpoints {}", f.mobs[k].hp);
+    }
+}
