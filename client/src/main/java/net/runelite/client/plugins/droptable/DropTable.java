@@ -155,6 +155,38 @@ class DropTable
 		return drops;
 	}
 
+	/**
+	 * The cache's item for a drop's name: the name as the wiki writes it, else with its last words dropped one by one,
+	 * since a wiki title that shares its name with other items carries an id or options ("Bow string (19152)", as a slug
+	 * "Bow string 19152"; "Anti-dragon shield (Wear, Bind)"); -1 when none matches.
+	 */
+	static int itemOf(String name, java.util.Map<String, Integer> bySlug)
+	{
+		String s = slug(name);
+		while (!s.isEmpty())
+		{
+			Integer id = bySlug.get(s);
+			if (id != null)
+			{
+				return id;
+			}
+			int cut = s.lastIndexOf('-');
+			s = cut < 0 ? "" : s.substring(0, cut);
+		}
+		return -1;
+	}
+
+	/** This table with each drop named as [name] gives it (the cache's own name, where it knows the item). */
+	DropTable named(java.util.function.UnaryOperator<String> name)
+	{
+		List<Drop> out = new ArrayList<>();
+		for (Drop d : drops)
+		{
+			out.add(new Drop(name.apply(d.getName()), d.getQuantity(), d.getRate(), d.getValue(), d.getItem()));
+		}
+		return new DropTable(title, level, worldRates, dungeonLevels, out);
+	}
+
 	/** "item/bronze-sq-shield" as a name, "Bronze sq shield". */
 	static String nameOfSlug(String slug)
 	{
