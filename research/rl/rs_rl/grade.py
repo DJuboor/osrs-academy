@@ -24,7 +24,8 @@ rate, its time and the waves a failed run cleared, a boss's kills an hour and da
 rate against its opponents, a team game's captures, points or fighters standing and its margin over the other side.
 
 Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
-seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win:
+seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win
+(a scored task's seed split by the two scores' shares, h2h_scores, so the top never saturates):
 the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed (a round's
 fitted together: rate_beside), with a
 95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
@@ -1003,12 +1004,21 @@ def h2h_duel(rows: list[dict]) -> dict[str, dict[str, list[int]]]:
     return h
 
 
-def h2h_scores(scores: dict[str, list[float]], pairs: list[tuple[str, str]]) -> dict[str, dict[str, list[int]]]:
-    """{a: {b: [w, l, d]}} for each pair from per-seed scores: the higher score on a seed wins, equal is a draw."""
-    h: dict[str, dict[str, list[int]]] = {}
+def h2h_scores(scores: dict[str, list[float]], pairs: list[tuple[str, str]]) -> dict[str, dict[str, list[float]]]:
+    """{a: {b: [w, l, d]}} for each pair from per-seed scores. A seed where both scores are at least 0 and one above it
+    is split by their shares (x / (x + y) a win for a, the rest for b), so the rating keeps rising with the margin: a
+    side three times as good as another sits 400 log10(3) above it, where counting a seed whole saturated at the
+    panel's ceiling once a bot beat every member on every seed. Equal scores are a draw; a seed with a score below 0
+    (a trading loss) counts whole to the higher."""
+    h: dict[str, dict[str, list[float]]] = {}
     for a, b in pairs:
-        x, y = np.array(scores[a]), np.array(scores[b])
-        h.setdefault(a, {})[b] = [int((x > y).sum()), int((x < y).sum()), int((x == y).sum())]
+        x, y = np.array(scores[a], float), np.array(scores[b], float)
+        split = (x >= 0) & (y >= 0) & (x != y)
+        share = np.divide(x, x + y, out=np.zeros_like(x), where=split)
+        whole = ~split & (x != y)
+        w = float(share[split].sum() + (x > y)[whole].sum())
+        l = float((1 - share)[split].sum() + (x < y)[whole].sum())
+        h.setdefault(a, {})[b] = [round(w, 4), round(l, 4), int((x == y).sum())]
     return h
 
 

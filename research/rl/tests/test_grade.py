@@ -32,10 +32,29 @@ class Bot:
 '''
 
 
-def test_head_to_head_from_scores_counts_the_higher_score_a_win():
+def test_head_to_head_from_scores_splits_a_seed_by_the_scores_shares():
     h = g.h2h_scores({"a": [1.0, 0.5, 2.0], "b": [0.5, 0.5, 2.5]}, [("a", "b")])
-    assert h == {"a": {"b": [1, 1, 1]}}
-    assert g.tally(h, "b")["score_share"] == 0.5
+    assert h == {"a": {"b": [round(2 / 3 + 4 / 9, 4), round(1 / 3 + 5 / 9, 4), 1]}}
+    # a trading loss (a score below 0) counts the seed whole to the higher
+    assert g.h2h_scores({"a": [-1.0], "b": [2.0]}, [("a", "b")]) == {"a": {"b": [0.0, 1.0, 0]}}
+
+
+def test_a_bot_far_stronger_than_the_whole_panel_rates_above_one_that_merely_beats_it():
+    # Given a scored task's panel (the baseline best) and two bots that both beat every member on every seed, one by a
+    # tenth over the baseline, the other three times the baseline
+    rng = np.random.default_rng(0)
+    base = rng.uniform(2.0, 4.0, 24)
+    panel = {"baseline": base, "sparring": 0.6 * base, "starter": 0.2 * base}
+    names = list(panel)
+    panel_h2h = g.h2h_scores(panel, g.pairs(names))
+    fixed = g.rate(panel_h2h)[0]
+    rated = {}
+    for bot, k in (("ahead", 1.1), ("far", 3.0)):
+        mine = g.h2h_scores({bot: k * base, **panel}, [(bot, n) for n in names])
+        rated[bot] = g.rate(g.merge(mine, panel_h2h), fixed=fixed)[0][bot]
+    # Then both rate above the baseline, and the far one by about 400 log10(3) over it
+    assert 1000 < rated["ahead"] < rated["far"], rated
+    assert abs(rated["far"] - 1000 - 400 * np.log10(3)) < 40, rated
 
 
 def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_2_and_the_budget_left_for_the_kill():
