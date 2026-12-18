@@ -9,11 +9,13 @@ mkdir -p "$HOME/Library/Application Support/OSRS Academy" && cd "$HOME/Library/A
 if [ -f client.jar.new ]; then mv -f client.jar.new client.jar; mv -f client.jar.new.sig client.jar.sig 2>/dev/null; fi
 if [ ! -f client.jar ] || [ "$res/client.jar" -nt client.jar ]; then cp "$res/client.jar" client.jar; fi
 # This folder is the user's to write, so whatever else runs as them could swap the jar: it runs only if it is the app's
-# own or carries a ships' signature that the app's own jar's key (academy-update-key.txt) takes, and its build stamp
+# own or carries a ships' signature that the app's own jar's key (academy-update-key-config.txt, config's
+# client_update_key, else academy-update-key.txt) takes, and its build stamp
 # (academy-stamp.txt, inside the signed jar) is no older than the app's own: an older signed jar put here is a rollback.
 # Else the app's own runs
 signed() {
-  local key; key=$(unzip -p "$res/client.jar" academy-update-key.txt 2>/dev/null | tr -d '[:space:]')
+  local key; key=$(unzip -p "$res/client.jar" academy-update-key-config.txt 2>/dev/null | tr -d '[:space:]')
+  [ -n "$key" ] || key=$(unzip -p "$res/client.jar" academy-update-key.txt 2>/dev/null | tr -d '[:space:]')
   [ -n "$key" ] && [ -f client.jar.sig ] && /usr/bin/openssl dgst -sha256 \
     -verify <(printf -- '-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n' "$(printf %s "$key" | fold -w 64)") \
     -signature <(tr -d '[:space:]' < client.jar.sig | /usr/bin/base64 -D) client.jar >/dev/null 2>&1
