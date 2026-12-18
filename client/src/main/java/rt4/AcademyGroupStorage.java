@@ -15,7 +15,7 @@ public final class AcademyGroupStorage {
 	private static final int TAB_FACE = 1421, TAB_SELECTED = 1419, TAB_W = 48, TAB_Y = 33, GAP = 4;
 	private static final int HELM = 50612, HELM_W = 20, HELM_H = 26; // sprites/sprites.json: the group helm (10 x 13), drawn twice its size as a tab's icon
 	private static final int FIRST_TAB = 25, TAB_ALL = 41; // 762's tabs, faces odd and icons even, up to 42
-	private static final int CAPACITY = 98, SLOTS = 80; // the count's capacity (530's script 1465 writes the bank's); the server's GroupIronman.SLOTS
+	private static final int CAPACITY = 98, SLOTS = 200; // the count's capacity (530's script 1465 writes the bank's); the server's GroupIronman.SLOTS
 
 	private static Component face, helm, chip;
 	private static final boolean[] tabsHidden = new boolean[TAB_ALL + 2 - FIRST_TAB]; // the own bank's tabs as they were

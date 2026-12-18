@@ -29,7 +29,7 @@ import java.nio.file.StandardCopyOption
  */
 object GroupIronman {
     const val MAX = 5
-    const val SLOTS = 80
+    const val SLOTS = 200
     const val NAME_LENGTH = 12
 
     class Group(var name: String, val members: MutableList<String> = ArrayList(), val invites: MutableSet<String> = LinkedHashSet()) {
