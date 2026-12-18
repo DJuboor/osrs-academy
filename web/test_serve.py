@@ -273,6 +273,20 @@ def test_a_models_trading_sessions_are_watched_from_one_link_on_its_economy_card
     assert "Watch" not in serve.results_table(board, serve.bench_rows(board), "none")
 
 
+def test_the_trading_tasks_share_one_watch_after_their_cards(tmp_path, monkeypatch):
+    # Given a model's four trading sessions traced
+    monkeypatch.setattr(serve, "TRADES", tmp_path)
+    board = trading_traces(tmp_path)
+    # Then the Economy row ends in one play link, to that model's economy page
+    cards = serve.task_cards(6, board)
+    assert cards.endswith('<li class="lg-eco-play"><a class="lg-play" href="/bench/economy?model=claude-opus-5-5" aria-label="Trading sessions" '
+                          'title="Watch the top Economy model trade"></a></li></ul>')
+    # And with no trace there is none
+    for f in tmp_path.iterdir():
+        f.unlink()
+    assert "lg-eco-play" not in serve.task_cards(6, board)
+
+
 def test_a_models_economy_page_shows_its_four_trading_tasks(tmp_path, monkeypatch):
     # Given a model's four trading sessions traced
     monkeypatch.setattr(serve, "TRADES", tmp_path)
@@ -469,7 +483,7 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
-    assert "task=flip" not in cards and cards.count('class="lg-play"') == 16
+    assert "task=flip" not in cards and cards.count('class="lg-play"') == 16 + ('class="lg-eco-play"' in cards)
     # And each task's card shows the task's own icon, one for every task
     assert '<img src="/sprite/task/zuk.png"' in cards
     assert all((serve.HERE.parent / f"server/data/academy/sprites/task/{t}.png").is_file() for t in serve.task_order())
@@ -977,9 +991,9 @@ def test_the_nav_keeps_related_pages_together(base):
     # Given any page; Then its bar reads playing, then the research pages, then the rest, and its footer the same way
     page = ask(base + "/bench")[2].decode()
     bar = re.findall(r'<a href="([^"]+)"', page.split('<nav aria-label="Site">')[1].split("</nav>")[0])
-    assert bar == ["/download", "/worlds", "/hiscores", "/bench", "/rl", "/map", "https://wiki.example", "/connect"]
+    assert bar == ["/download", "/worlds", "/hiscores", "/bench", "/rl", "/connect", "/map", "https://wiki.example"]
     foot = re.findall(r'<a href="([^"]+)"', page.split('<nav aria-label="More">')[1].split("</nav>")[0])
-    assert foot[:7] == ["/signup", "/account", "/download", "/worlds", "/hiscores", "/bench", "/rl"]
+    assert foot[:8] == ["/signup", "/account", "/download", "/worlds", "/hiscores", "/bench", "/rl", "/connect"]
 
 
 def test_the_leagues_old_links_lead_to_the_bench(base):
@@ -1167,7 +1181,7 @@ def test_signing_in_sets_an_httponly_session_cookie_and_the_header_names_the_acc
     out = ask(base + "/hiscores")[2].decode()
     assert 'class="signin" href="/account">Sign in</a>' in out and "data-signout" not in out
     signed = ask(base + "/hiscores", headers={"Cookie": f"ra_session={'a' * 64}; ra_name=greenthumb"})[2].decode()
-    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">Connect</a>' in signed and "data-signout" in signed
+    assert "Greenthumb ▾" in signed and 'href="/account">Characters</a>' in signed and 'href="/connect">MCP &amp; Bots</a>' in signed and "data-signout" in signed
     # And an action without the password carries the cookie's session to the world, and signing out clears both cookies
     cookies_of(base + "/api/account/characters", b'{"name":"greenthumb"}', {"Cookie": f"ra_session={'a' * 64}"})
     assert world.calls[-1][2]["session"] == "a" * 64 and world.calls[-1][2]["password"] == ""

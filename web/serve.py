@@ -107,7 +107,7 @@ PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
 TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "Connect AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
+          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "MCP & Bots", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
           "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
@@ -1688,9 +1688,18 @@ def replays_link(world: int, key: str) -> str:
     return f'/map?{urlencode({"world": world, "replays": "bench", "task": key})}'
 
 
-def task_cards(world: int) -> str:
+def economy_watch(board: dict) -> str:
+    """The trading tasks' one Watch: the economy page of the Bench model rated highest in Economy among those with a
+    traced session; "" without one."""
+    rows = [r for r in bench_rows(board) if r.get("kind") == "bench" and r.get("economy") is not None
+            and any(traced(r.get("tasks", {}).get(t)) for t in trading_tasks())]
+    return f'/bench/economy?{urlencode({"model": max(rows, key=lambda r: r["economy"])["model"]})}' if rows else ""
+
+
+def task_cards(world: int, board: dict | None = None) -> str:
     """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map
-    (a trading task plays in the market's port: no replay), six a row on a desktop, two on a phone."""
+    (a trading task plays in the market's port: no replay; the four share one link, after their cards, to the top Economy
+    model's trading), six a row on a desktop, two on a phone."""
     e, trading = html.escape, trading_tasks()
     play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
     short = {"duel-kits": "Fixed-kit Duel", "duel-byok": "Free-kit Duel"}  # a card's one line; the hover card has the full name
@@ -1701,6 +1710,8 @@ def task_cards(world: int) -> str:
     for g, tasks in TASK_GROUPS:
         cells.append(f'<li class="lg-group">{e(g)}{"<small> · 1 test</small>" if g == ECONOMY else ""}</li>')
         cells += [card(*t) for t in tasks]
+        if g == ECONOMY and (to := economy_watch(board if board is not None else league_board(HERE / "league.json"))):
+            cells.append(f'<li class="lg-eco-play"><a class="lg-play" href="{e(to)}" aria-label="Trading sessions" title="Watch the top Economy model trade"></a></li>')
     return f'<ul class="lg-cards">{"".join(cells)}</ul>'
 
 
@@ -1991,7 +2002,7 @@ class Handler(BaseHTTPRequestHandler):
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
         fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
-                                '<a href="/account">Characters</a><a href="/connect">Connect</a><button type="button" data-signout>Sign out</button></div></details>'
+                                '<a href="/account">Characters</a><a href="/connect">MCP &amp; Bots</a><button type="button" data-signout>Sign out</button></div></details>'
                                 if who else '<a class="signin" href="/account">Sign in</a>')
         # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())

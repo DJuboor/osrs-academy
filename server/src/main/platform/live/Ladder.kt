@@ -109,10 +109,9 @@ object Ladder {
 
     /** What a ladder is, in a line. */
     fun about(ladder: String): String = when {
-        ladder == KITS -> "A kit of the kernel's table (${Duel.KITS.joinToString { it.name }}), drawn each match, the same on both sides, under its rules."
+        ladder == KITS -> "Both sides wear the same preset kit, drawn each match: pure, zerker, rune pure, med, void, main, tribrid, NH or F2P."
         else -> bracket(ladder).let { k ->
-            "Your own kit, ${k.gold?.let { "up to ${short(it)}" } ?: "any value"} at GE prices, its seven combat levels adding up to at most ${k.levels}" +
-                "${if (k.levels >= MAXED.values.sum()) " (all 99)" else ""}, sealed until the fight."
+            if (k.gold == null) "Any Gear, Any Value, Maxed Stats" else "Any Gear under ${short(k.gold)} value, ${k.levels} total combat skill points"
         }
     }
 
