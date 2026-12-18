@@ -584,11 +584,14 @@ def season_panel(board_doc: dict, jobs: pathlib.Path, tasks_dir: pathlib.Path) -
 # ---- a checkpoint's row on the public seeds (the climb's scalar) ----
 
 def panel_key(task: str, tasks_dir: pathlib.Path, sha: str) -> str:
-    """What decides [task]'s panel games on the seeds of [sha]: the task's fingerprint, the seeds, the panel's files and
-    the grader. Two checkpoints' cells rate on one scale only where their keys agree."""
+    """What decides [task]'s panel games on the seeds of [sha]: the task's fingerprint, the seeds, the panel's files, the
+    grader and, where its sides bring teams, the brackets' rules, prices and anchors. Two checkpoints' cells rate on one
+    scale only where their keys agree."""
+    from . import byok
     panel_dir = tasks_dir / task / "tests" / "panel"
     h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
-    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__)]:
+    teams = [pathlib.Path(byok.__file__), byok.ITEMS_PATH, byok.TEAMS_PATH] if task in byok.BRACKETS else []
+    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__), *teams]:
         h.update(f.read_bytes())
     return h.hexdigest()[:16]
 
