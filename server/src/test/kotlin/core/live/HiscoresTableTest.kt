@@ -364,6 +364,26 @@ class HiscoresTableTest {
         assertTrue(Hiscores.read(cache)["iron"]!!.ironman)
     }
 
+    @Test fun theGroupBoardListsOnlyGroupIronmen() {
+        // Given a Group Iron Man's save, one online, a Standard ironman and a regular player
+        val dir = Files.createTempDirectory("hs").toFile()
+        File(dir, "grouped.json").writeText("""{"skills":[{"id":"0","static":"6","experience":"5000.0"}],"ironManMode":"4"}""")
+        File(dir, "iron.json").writeText("""{"skills":[{"id":"0","static":"7","experience":"6000.0"}],"ironManMode":"1"}""")
+        save(dir, "regular", 0 to 9000)
+        val g = TestUtils.getMockPlayer("gimonline", core.game.node.entity.player.link.IronmanMode.GROUP)
+        g.skills.addExperience(0, 3000.0)
+        val t = Hiscores.build(dir, listOf(platform.live.Academy.live(g)), emptyMap())
+        Repository.removePlayer(g)
+        // Then the group board ranks the Group Iron Men alone, and the ironman board them among the ironmen
+        assertEquals(listOf("grouped", "gimonline"), names(Hiscores.view(t, 0, Hiscores.GROUP, 1, 25, null)))
+        assertEquals(listOf("iron", "grouped", "gimonline"), names(Hiscores.view(t, 0, Hiscores.IRONMAN, 1, 25, null)))
+        // And the cache file keeps who is in a group
+        val cache = File(dir, "cache/hiscores.tsv")
+        Hiscores.write(cache, t.rows)
+        assertTrue(Hiscores.read(cache)["grouped"]!!.group)
+        assertFalse(Hiscores.read(cache)["iron"]!!.group)
+    }
+
     @Test fun aRankingIsPagedAndANameFindsItsPage() {
         // Given five people ranked in Attack
         val dir = Files.createTempDirectory("hs").toFile()

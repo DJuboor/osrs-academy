@@ -1212,7 +1212,7 @@ object Tools {
             }
         },
         Tool("hiscores", "The hiscores, as the website shows them: one page of a ranking (overall, a skill's, or Wealth), among everyone or people, residents, bots or ironmen alone, each row with its rank, name, level and XP (or wealth) and ai, the percent of that XP an AI gained. `name` gives the page that character is on and its rank as found. Rebuilt every five minutes. Works anywhere.",
-            mapOf("skill" to str("Overall (default), a skill's name, or Wealth"), "who" to str("all (default), person, resident, bot or ironman"), "page" to int("default 1"), "size" to int("rows a page, default 25, at most 50"), "name" to str("a character to find")), emptyList()) { args ->
+            mapOf("skill" to str("Overall (default), a skill's name, or Wealth"), "who" to str("all (default), person, resident, bot, ironman or group"), "page" to int("default 1"), "size" to int("rows a page, default 25, at most 50"), "name" to str("a character to find")), emptyList()) { args ->
             val skill = platform.live.Hiscores.skill(args["skill"]?.toString()) ?: throw ToolError("skill: Overall, Wealth or a skill's name")
             val who = args["who"]?.toString()?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: platform.live.Hiscores.EVERYONE
             if (who !in platform.live.Hiscores.WHO) throw ToolError("who: ${platform.live.Hiscores.WHO.joinToString()}")

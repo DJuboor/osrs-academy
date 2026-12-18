@@ -103,7 +103,7 @@ object Profiles {
         }
         return mapOf(
             // never whether it is online: polled, it would time a player-killer's or scammer's approach
-            "name" to r.name, "who" to r.who, "ironman" to r.ironman, "staffSet" to r.staffSet, "at" to t.at, "tickMs" to core.ServerConstants.TICK_MS,
+            "name" to r.name, "who" to r.who, "ironman" to r.ironman, "group" to r.group, "staffSet" to r.staffSet, "at" to t.at, "tickMs" to core.ServerConstants.TICK_MS,
             "combat" to c?.let(Academy::combat), "questPoints" to c?.questPoints,
             "skills" to skills, "ai" to Hiscores.share(r, -1, ai), "bot" to Hiscores.botShare(r, -1, bot), "aiXp" to (ai?.sum() ?: 0.0).toLong(), "aiSince" to Copilot.xpSince, "timeSince" to platform.scaling.Telemetry.SKILL_TIME_SINCE,
             "wealth" to mapOf("value" to t.wealth(r), "exchange" to t.exchange(r), "rank" to rank(Hiscores.BY_WEALTH),

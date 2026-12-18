@@ -64,8 +64,11 @@ public class AcademyNameIconsTest {
 			assertEquals(kinds[i], AcademyNameIcons.kindOf(7 + i));
 			assertEquals(50601 + i, AcademyNameIcons.sprite(kinds[i]));
 		}
+		assertEquals("<img=16>", AcademyNameIcons.tag(AcademyNameIcons.GROUP_IRONMAN).toString()); // Group Iron Man's helm after them
+		assertEquals(AcademyNameIcons.GROUP_IRONMAN, AcademyNameIcons.kindOf(16));
+		assertEquals(50612, AcademyNameIcons.sprite(AcademyNameIcons.GROUP_IRONMAN));
 		assertEquals(0, AcademyNameIcons.kindOf(0)); // the cache's crowns are 530's own
-		assertEquals(0, AcademyNameIcons.kindOf(16));
+		assertEquals(0, AcademyNameIcons.kindOf(17));
 		assertEquals("", AcademyNameIcons.tag(0).toString());
 	}
 
@@ -82,6 +85,8 @@ public class AcademyNameIconsTest {
 			assertEquals(true, json.contains("\"" + (50601 + i) + "\": \"academy/name_icons/" + files[i] + ".png\""));
 			assertEquals(true, Files.isRegularFile(Paths.get("sprites/academy/name_icons/" + files[i] + ".png")));
 		}
+		assertEquals(true, json.contains("\"50612\": \"academy/name_icons/group.png\""));
+		assertEquals(true, Files.isRegularFile(Paths.get("sprites/academy/name_icons/group.png")));
 	}
 
 	@Test
@@ -98,6 +103,8 @@ public class AcademyNameIconsTest {
 			AcademyNameIcons.label(AcademyNameIcons.HARDCORE, 2 | AcademyNameIcons.ATTR_MOBILE | AcademyNameIcons.ATTR_COPILOT));
 		assertEquals("Resident agent · hardcore ironman", AcademyNameIcons.label(AcademyNameIcons.RESIDENT, 2));
 		assertEquals("Moderator", AcademyNameIcons.label(AcademyNameIcons.MOD, 0));
+		assertEquals("Group ironman", AcademyNameIcons.label(AcademyNameIcons.GROUP_IRONMAN, AcademyNameIcons.ATTR_GROUP));
+		assertEquals("Resident agent · group ironman", AcademyNameIcons.label(AcademyNameIcons.RESIDENT, AcademyNameIcons.ATTR_GROUP));
 	}
 
 	@Test
