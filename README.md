@@ -89,7 +89,7 @@ at <http://localhost:7850/signup>; `OWNER_NAME=... OWNER_PASSWORD=... just setup
 | `beta` | 9 | the manual-test world |
 | `dev` | 7 | fixtures and dev commands on, for the harness and test clients; never public |
 
-Every switch is a line of `config.yaml` ([config.example.yaml](config.example.yaml) documents each key; read only
+Every switch is a line of `config.yaml` ([config.ai-on.example.yaml](config.ai-on.example.yaml) documents each key; read only
 through [deploy/config.py](deploy/config.py); `RA_CONFIG=<file>` names another). Secrets are made once in the host's
 `<data_dir>/secrets.env` and never enter the tree.
 

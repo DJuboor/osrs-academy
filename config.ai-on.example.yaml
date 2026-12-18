@@ -1,0 +1,74 @@
+# The research config: AI play on. Copy it to config.yaml (`just setup` does it) and edit. Every key is optional.
+# config.no-ai.example.yaml is the same server with AI play off: compare the two to see what that switch changes.
+
+# This machine, and where it is reached
+host: local                    # where the worlds run: local, or an ssh host name
+# data_dir: ~/osrs-academy     # on that host: builds, world state, secrets.env (default ~/osrs-academy)
+# test_host: box2              # where the server tests and the kernel run (ssh host name, same data_dir); default: host
+# test_cpuset: "0-3,6-9"       # cores the tests may use on test_host when worlds run there too (quote it: a comma ends an inline value)
+address: 127.0.0.1             # how clients, the wiki and agents reach the host: IP address or DNS name
+bind: 127.0.0.1                # 0.0.0.0 serves other machines (worlds then ask for the operator token)
+# agent_bind: 127.0.0.1        # the worlds' agent layer (7790 + id) on another address than the game's, e.g. behind a TLS proxy
+# viewer: {bind: 127.0.0.1}    # the 3D viewer; seats: {bind: ...} likewise (deploy/README.md, A public host)
+
+# A public host
+# domain: example.org          # the TLS proxy (Caddy, run by `just up`, port 443) serves the website, wiki.<domain> and play.<domain>
+# mail: {backend: ses}         # the website's mail (password-reset links): ses (us-east-1), smtp (host:, port: 587), log, or unset for none.
+                               # From is no-reply@<domain>. MAIL_USER and MAIL_PASSWORD go in the host's secrets.env. style: html; caps: {day, month}
+owners: []                     # accounts that may set the preset and assign staff: `just setup` asks for the first, `just owner add <name>` adds more
+backup_copy_to: ""             # an rsync destination the nightly backups are also copied to; empty keeps them on the host
+# backup_s3: s3://<bucket>/<prefix>    # and uploaded there under the host's AWS role (deploy/aws/aws-setup.sh makes both)
+# reports_s3: s3://<bucket>/reports    # players' bug reports, capped (deploy/host/reports.sh)
+# registry: <account>.dkr.ecr.<region>.amazonaws.com   # images are built once per commit and pushed here; hosts pull them (aws-setup.sh --registry)
+# build_host: box2             # the machine that builds and pushes those images; unset: every host builds its own
+# alerts: {discord_webhook: "", sns_topic: "", email: "", recap_at: "07:00"}   # warns of a dead world, a full disk, a failed backup or
+                               # an expiring certificate; recap_at is the daily summary at the host's time (deploy/README.md, Monitoring)
+# login_modulus: ""            # the worlds' login key's public half (hex), from `deploy/stack.sh login-key`; unset: the published 2009scape key
+# friends: {}                  # where players reach the worlds at another address than this machine's, for the downloadable client:
+                               # {ip_address, ip_management, wiki_url, orb_url, copilot_url, invite_note}
+# client_signing_key: ~/.config/osrs-academy/client-signing.pem   # signs the client jar (`just client signing-key`, on this machine only)
+# ios_app_id: lab.rsacademy.client   # the iPhone app's identifier: one Apple team owns each
+
+# The worlds: name: {id, preset, ...}; ports 43594 + id, agent HTTP 7790 + id. `just world add` and `just world remove` edit this block.
+worlds:
+  express: {id: 6, preset: express}   # the world people play: 400 ms tick. preset: authentic is 2009's rates and tick
+  # dev: {id: 7, preset: research}    # the dev world: fixtures on, for the harness (`just verify`), `just ship` and test clients
+  # normal: {id: 5}                   # 2009's rates and tick, on Express's accounts with its own characters
+  # beta: {id: 9}                     # Beta, the manual-test world: Express's build and accounts, its own characters
+  # quest: {id: 8}                    # quest speedruns: Express's accounts with its own characters (group: express, saves: own)
+
+# web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}
+#   the public website (port 7850, web/README.md). name: its brand, default the Express world's name, also the client's window title;
+#   hide: [/rl] the pages it does not have; discord: its links and the client's login-screen button. A world's about: is its line there.
+# wiki: {world_url: ""}        # the wiki as the worlds reach it, when not by its public name (its container by name)
+# host_cron: true              # `host: local` runs the worlds for good: backups, health check and host check in its crontab
+# ops: {game_feed: true}       # the worlds' game feed to Discord (GAMEFEED_DISCORD_WEBHOOK in secrets.env; game_feed_channel: <id>)
+
+# Settings for every world. Any server setting works here, e.g. {world_bots: 20, enable_bots: false}.
+defaults: {copilot_for_all: true}   # every account's own AI may play its characters (the website's My AI, the client's co-pilot), as on
+                               # osrs-academy.org; without it, only owners' and staff's
+                               # Limits on AI play, per account or per address: characters_max (50), characters_per_day (15),
+                               # ai_at_once (0: no cap; unset: 10, down to 3 as the world nears player_cap), characters_per_address (20; 0: no cap)
+                               # ai_play: false: no AI play (see config.no-ai.example.yaml); map_hide_wilderness: true: nobody the game
+                               # counts as in the Wilderness is on the live map; game_feed: true: levels, quests, deaths and drops to ops.game_feed
+
+# AI models and the residents
+model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on this host (selfhost: true)
+agents: {residents: false, copilot: false}      # LLM residents and the co-pilot (need a model and the published academy-agents)
+# discord_player: {character: <name>@express, channel: play-together, staff_channel: staff, daily: 2, hourly: 0.25, ceiling: 5}
+                               # a Discord server steers a public host's character, played through the Anthropic API: dollars a day,
+                               # an hour, and the most !budget may set (deploy/README.md, The Discord player)
+# fight_url: http://rlfight:7830   # the residents' fight tool (the stack's fight server)
+
+# The RL services (research/rl/README.md)
+rl: false                      # the RL services: the seat server, the fight server and the Duel Arena's champions' wall, run on this host's
+                               # CPU from the released model; setting this sets the keys below unless you set them by hand
+# seats: {serve: true}         # the seat server: {serve, port: 7840, bind, policies: {default: model}, games: {stealingcreation: model, ...}}
+                               # model: research/rl/league/fight.json's one model, or a checkpoint per key. A world's bots use it game by game
+                               # with its own rl_bots_<game>: true (duel first). Without rl_image: on the GPU, from the host's copy of research/rl/
+# rl_image: true               # the seat and fight servers from the published academy-rl image, on the CPU
+# rl_runs_from: https://osrs-academy.org/research/files   # their checkpoints: a release (the default), or <ssh host>:<its rl-runs> on a training host
+# rl_wall: express             # with rl_image: the champions' wall on that world (services.yml rlarena)
+# rl_wall_run: wall            # the wall's run folder under rl-runs (a wall.json there hands stretches to other runs)
+# images: {rl: "", agents: ""} # the research images (research/README.md); unset: academy-<name>:<the commit deploy/published.json pins>
+# research: false              # `just test` runs `just research test` too (torch, the kernel's Rust on test_host); default: when test_host is another machine

@@ -2,7 +2,7 @@
 
 How the worlds and services of `config.yaml` are **built, started, watched, backed up and kept from filling the disk**
 on their host: this machine, an ssh host of your own, or an AWS instance `just aws up` makes. Every key is in
-[config.example.yaml](../config.example.yaml) with its comment; this page is what the keys do together.
+[config.ai-on.example.yaml](../config.ai-on.example.yaml) with its comment; this page is what the keys do together.
 
 ---
 

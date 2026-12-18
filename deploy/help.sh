@@ -31,7 +31,7 @@ elif dev=$(cfg which dev); then
   echo "Here: no config.yaml in this tree; the main checkout's ($dev) through just dev <recipe>."
 else
   echo "Here: no config.yaml yet: just up runs just setup first (it checks the tools, asks for the owner, builds the game"
-  echo "      cache and makes config.yaml from config.example.yaml), then starts the worlds."
+  echo "      cache and makes config.yaml from config.ai-on.example.yaml), then starts the worlds."
 fi
 [ -z "$missing" ] || echo "      Missing on this machine:$missing (README.md, Quick Start)."
 echo

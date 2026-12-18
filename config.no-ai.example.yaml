@@ -1,0 +1,44 @@
+# The no-AI sample: a server with AI play off everywhere players look. Copy it to config.yaml on the host, replace every
+# <placeholder>, and `just up`. Its keys are config.ai-on.example.yaml's; only the values differ. The world's own bots
+# stay, called "bots"; the RL fighters are "trained bots".
+
+host: local                          # the worlds and services run on this machine
+address: <domain>                    # how clients reach it: the host's DNS name
+bind: 0.0.0.0
+viewer: {bind: 127.0.0.1}            # the 3D viewer stays on this machine
+domain: <domain>                     # the website, wiki.<domain> and play.<domain> through the TLS proxy
+login_modulus: ""                    # <login modulus>: the worlds' login key's public half (`deploy/stack.sh login-key`)
+owners: []                           # <owner account>: `just owner add <name>`
+mail:                                # the website's mail; MAIL_USER and MAIL_PASSWORD go in the host's secrets.env
+  backend: smtp
+  host: <smtp host>
+  port: 587
+  style: html
+  caps: {day: 90, month: 2700}       # stays under the mail provider's free allowance
+alerts: {recap_at: "07:00"}          # the host check's daily summary at the host's own time; add discord_webhook: <webhook URL>
+
+worlds:
+  express: {id: 6, preset: authentic, name: <world name>, list_name: <world name>, activity: <world name>,
+            about: "<one line about the world>"}
+
+web:
+  name: <world name>                 # the site's brand: page titles and mails
+  repo: <source URL>                 # the site's source link
+  repo_name: <source name>
+  discord: <Discord invite URL>      # the site's Discord links and the client's login-screen button
+  hide: [/rl, /iphone]               # pages this site does not have: AI play's pages, and the RL and phone ones
+wiki: {world_url: "http://academy-services-wiki-1:7810"}   # the wiki as the worlds reach it inside Docker; players use port 443
+
+defaults:
+  ai_play: false                     # no AI play: worlds refuse players' AIs, the proxy passes none of their routes, and the
+                                     # website, client and wiki say no word of it
+  map_hide_wilderness: true          # nobody the game counts as in the Wilderness is on the live map
+  game_feed: true                    # each world writes levels, quests, deaths and drops for the Discord game feed
+
+host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
+ops:                                 # the host's Discord add-ons, each off unless named
+  game_feed: true                    # needs GAMEFEED_DISCORD_WEBHOOK in secrets.env
+
+model: {url: "", name: "", selfhost: false}
+agents: {residents: false, copilot: false}
+rl: false

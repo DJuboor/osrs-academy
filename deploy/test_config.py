@@ -873,7 +873,7 @@ def test_a_public_config_runs_its_site_and_ships_its_players_worlds_live_first(t
 
 def example(tmp_path) -> Path:
     """config.yaml as the first `just setup` makes it."""
-    (tmp_path / "config.yaml").write_text((ROOT / "config.example.yaml").read_text())
+    (tmp_path / "config.yaml").write_text((ROOT / "config.ai-on.example.yaml").read_text())
     config.CONFIG = tmp_path / "config.yaml"
     return config.CONFIG
 
@@ -965,7 +965,7 @@ def test_the_hosts_json_copy_reads_as_the_yaml_does_and_a_password_can_come_on_s
 
 def test_a_clone_at_the_default_path_keeps_its_worlds_beside_it(tmp_path, monkeypatch):
     # Given the README's clone, ~/osrs-academy, and the config.yaml just setup copies from the example
-    (tmp_path / "config.yaml").write_text((ROOT / "config.example.yaml").read_text())
+    (tmp_path / "config.yaml").write_text((ROOT / "config.ai-on.example.yaml").read_text())
     monkeypatch.setattr(config, "CONFIG", tmp_path / "config.yaml")
     monkeypatch.setattr(config, "ROOT", Path("~/osrs-academy").expanduser().resolve())
     # then the worlds' data goes beside the clone, never into it (stack.sh refuses that)
@@ -1010,9 +1010,24 @@ def test_the_discord_player_runs_on_a_public_host_shut_in(tmp_path):
 AI_WORDS = re.compile(r"\bAIs?\b|co-?pilot|\bagents?\b|\bMCP\b|\bClaude\b|ChatGPT|language model", re.I)
 
 
-def test_the_rooscape_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep_it(tmp_path):
+NO_AI_PLACEHOLDERS = {
+    "<domain>": "example.org", "<smtp host>": "smtp.example", "<world name>": "Example World",
+    "<one line about the world>": "A test world.", "<Discord invite URL>": "https://discord.example/invite",
+    "<source URL>": "https://source.example", "<source name>": "source",
+}
+
+
+def no_ai_sample() -> str:
+    """The no-AI sample with each placeholder filled in, as a server's values would be."""
+    text = (ROOT / "config.no-ai.example.yaml").read_text()
+    for placeholder, value in NO_AI_PLACEHOLDERS.items():
+        text = text.replace(placeholder, value)
+    return text
+
+
+def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep_it(tmp_path):
     # Given the sample config of a server with AI play off, loaded as its config.yaml
-    c = conf(tmp_path, (ROOT / "config.rooscape.example.yaml").read_text())
+    c = conf(tmp_path, no_ai_sample())
     # Then the proxy passes none of AI play's routes and still the game's own
     assert not config.ai_play(c)
     paths = config.public_paths(c).split()
@@ -1021,15 +1036,15 @@ def test_the_rooscape_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_k
     assert {"/api/characters*", "/api/login-token*", "/api/world"} <= set(paths) and "@public path " + config.public_paths(c) in config.caddyfile(c)
     # And the world is told to refuse it, to hide whom the game flags as in the Wilderness and to write its game feed
     world = keys(config.render(c, "express"))
-    assert (world["ai_play"], world["map_hide_wilderness"], world["game_feed"], world["name"]) == ("false", "true", "true", '"Rooscape"')
+    assert (world["ai_play"], world["map_hide_wilderness"], world["game_feed"], world["name"]) == ("false", "true", "true", '"Example World"')
     # And the client's login screen opens its Discord; the website is its own, under its name, without AI play's pages
-    assert config.client(c, "express")["discord_url"] == "https://discord.gg/3ayfKjtVEv" and config.client(c, "express")["ai_play"] is False
-    assert config.client(c, "express")["brand"] == "Rooscape"
+    assert config.client(c, "express")["discord_url"] == "https://discord.example/invite" and config.client(c, "express")["ai_play"] is False
+    assert config.client(c, "express")["brand"] == "Example World"
     assert config.wiki_args(c)["AI_PLAY"] == "0"  # its wiki leaves AI play's pages out (wiki/site/build.py)
     web = config.web_config(c)
-    assert (web["name"], web["ai_play"], web["map_hide_wilderness"]) == ("Rooscape", False, True) and web["mail"]["name"] == "Rooscape"
+    assert (web["name"], web["ai_play"], web["map_hide_wilderness"]) == ("Example World", False, True) and web["mail"]["name"] == "Example World"
     assert set(config.AI_PAGES) <= set(web["hide"]) and "/rl" in web["hide"] and web["worlds"][0]["mcp"] == ""
-    assert web["worlds"][0]["about"] == "2009's rates: 1x XP, and every quest is yours to do."
+    assert web["worlds"][0]["about"] == "A test world."
     assert config.wiki_url(c) == "http://academy-services-wiki-1:7810"
     # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
     assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
@@ -1064,12 +1079,12 @@ def test_the_rooscape_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_k
             # what a visitor reads: the text, and the hover titles and alt texts (not ids and classes)
             text = re.sub(r"<[^>]*>", " ", page) + " ".join(re.findall(r'(?:title|alt|placeholder|aria-label)="([^"]*)"', page))
             assert status == 200 and not AI_WORDS.findall(text), (path, AI_WORDS.findall(text))
-            assert " - Rooscape</title>" in body and ">Rooscape</a>" in body and 'data-ai=""' in body, path
+            assert " - Example World</title>" in body and ">Example World</a>" in body and 'data-ai=""' in body, path
             assert not re.search(r'href="(/connect|/bench|/rl)"', body), path
     finally:
         httpd.shutdown()
     # And our own worlds' config keeps AI play on, its pages and routes as they are
-    ours = conf(tmp_path, (ROOT / "config.example.yaml").read_text())
+    ours = conf(tmp_path, (ROOT / "config.ai-on.example.yaml").read_text())
     assert config.ai_play(ours) and config.public_paths(ours) == config.PUBLIC_PATHS and config.web_config(ours)["hide"] == []
     assert "ai_play" not in keys(config.render(ours, "express")) and config.web_config(ours)["name"] == "OSRS Academy"
     assert (config.client(ours, "express")["ai_play"], config.client(ours, "express")["brand"]) == (True, "")

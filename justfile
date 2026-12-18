@@ -1,5 +1,5 @@
 # osrs-academy. `just` says where to start (deploy/help.sh), `just --list` lists every recipe, and a recipe run bare
-# says how to use it. config.yaml (made from config.example.yaml by `just setup`) says where the worlds run and what
+# says how to use it. config.yaml (made from config.ai-on.example.yaml by `just setup`) says where the worlds run and what
 # runs beside them; RA_CONFIG=<file> names another (config.aws.yaml, the public host's: `just aws up`, and what `just
 # ship` targets when it exists; `just dev <recipe>` takes config.yaml from any tree). Each folder has its own justfile
 # for its inner loops: `just <folder> <recipe>` for wiki, server, client, ios, viewer and web. The research half
@@ -168,7 +168,7 @@ beta-tester:
     if [ "$h" = local ]; then python3 deploy/owner/beta_tester.py "$d/secrets.env" "$port" "$name"
     else ssh "$h" "python3 - $d/secrets.env $port $name" < deploy/owner/beta_tester.py; fi
 
-# (kinds: express, normal, quest, beta (on Express's accounts), dev (on loopback only), at the ids config.example.yaml
+# (kinds: express, normal, quest, beta (on Express's accounts), dev (on loopback only), at the ids config.ai-on.example.yaml
 # gives them; add and remove restart every world, as each lists the others in its world hopper; remove keeps the
 # world's data in <data_dir>/<name>, and a later add takes it up again; bare: the usage)
 # more worlds: `just world add beta`, `just world list`, `just world remove beta`

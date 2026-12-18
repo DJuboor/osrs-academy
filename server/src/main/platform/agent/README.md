@@ -134,7 +134,7 @@ Set per world in `config.yaml` (`deploy/config.py` renders them under `[world]`)
 | `hosts` | none | names an open world answers to besides those (comma-separated) |
 | `trusted_proxies` | none | the TLS proxy's address or CIDR block, as the world sees it (comma-separated): only its X-Forwarded-For and -Proto are believed. A world behind one needs it, or every visitor counts as the proxy's one address |
 | `fixtures` | the dev role only | `setup`, `state_save`, `state_load`; refused on a world in the public worlds' account group (Express's) |
-| `copilot_for_all` | off (on in config.example.yaml's `defaults`, as on every public world) | `/mcp` for every account; otherwise owners and staff only |
+| `copilot_for_all` | off (on in config.ai-on.example.yaml's `defaults`, as on every public world) | `/mcp` for every account; otherwise owners and staff only |
 | `characters_max`, `characters_per_day` | 50, 15 | an account's characters, and new ones a day |
 | `ai_at_once` | adaptive | an account's characters AI-driven at once: 10 under 60% of `player_cap`, down to 3 at 90%; 0 no cap |
 | `characters_per_address` | 20 | one address's characters in this world at once, every login path together: a client's, and a player's own AI's at its MCP caller's address (staff and the operator's agents aside); one more is refused as "too many connections from your address"; 0 no cap |

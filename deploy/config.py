@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyyaml"]
 # ///
-"""The one config: config.yaml (git-ignored; made from config.example.yaml by `just setup`) to what the deploy
+"""The one config: config.yaml (git-ignored; made from config.ai-on.example.yaml by `just setup`) to what the deploy
 scripts need. Run from anywhere; it reads the repository's config.yaml, or the example when there is none.
 
     config.py setup                       make config.yaml from the example; check the game cache is built
@@ -85,7 +85,7 @@ def config_file(named: str, root: Path) -> Path:
 
 
 CONFIG = config_file(os.environ.get("RA_CONFIG", ""), ROOT)
-EXAMPLE = ROOT / "config.example.yaml"
+EXAMPLE = ROOT / "config.ai-on.example.yaml"
 BASE = ROOT / "server/worldprops/default.conf"
 PRESETS = ROOT / "server/data/academy/presets.json"
 
@@ -1060,7 +1060,7 @@ def setup() -> None:
         raise SystemExit("the game cache (server/data/cache) is missing: run server/tools/cache/build.sh")
     if not CONFIG.is_file():
         shutil.copy(EXAMPLE, CONFIG)
-        print("config.yaml: made from config.example.yaml (edit it, then just up)")
+        print("config.yaml: made from config.ai-on.example.yaml (edit it, then just up)")
 
 
 # The kinds of world `just world add` makes, by the names people say them by: each is its role's name in config.yaml, at
@@ -1087,7 +1087,7 @@ def edit_world(text: str, name: str, value: str | None) -> str:
     out = text.splitlines(keepends=True)
     start = next((i for i, l in enumerate(out) if re.match(r"worlds:\s*(#.*)?$", l)), None)
     if start is None:
-        raise SystemExit("config.yaml: no `worlds:` block to edit (one world a line, as config.example.yaml has them): edit it by hand")
+        raise SystemExit("config.yaml: no `worlds:` block to edit (one world a line, as config.ai-on.example.yaml has them): edit it by hand")
     end = start + 1
     while end < len(out) and (out[end][:1] in (" ", "\t") or not out[end].strip()):
         end += 1
