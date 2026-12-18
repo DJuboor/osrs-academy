@@ -13,18 +13,20 @@ package rt4;
 public final class AcademyGroupStorage {
 	static final int CHIP = 810, VARP = 3560, HAS = 1, SHOWN = 2;
 	private static final int TAB_FACE = 1421, TAB_SELECTED = 1419, TAB_W = 48, TAB_Y = 33, GAP = 4;
-	private static final int HELM = 50612, HELM_W = 10, HELM_H = 13; // sprites/sprites.json: the group helm
+	private static final int HELM = 50612, HELM_W = 20, HELM_H = 26; // sprites/sprites.json: the group helm (10 x 13), drawn twice its size as a tab's icon
 	private static final int FIRST_TAB = 25, TAB_ALL = 41; // 762's tabs, faces odd and icons even, up to 42
+	private static final int CAPACITY = 98, SLOTS = 80; // the count's capacity (530's script 1465 writes the bank's); the server's GroupIronman.SLOTS
 
 	private static Component face, helm, chip;
 	private static final boolean[] tabsHidden = new boolean[TAB_ALL + 2 - FIRST_TAB]; // the own bank's tabs as they were
 	private static boolean wasGroup;
+	private static JagString bankCapacity;
 
 	/** Added to 762 after the potion storage (AcademyBankWorn.loaded), under its root. */
 	static void build(AcademyOsrsUi u, Component root) {
 		u.padTo(CHIP);
 		chip = u.hit(CHIP, root, 0, TAB_Y, TAB_W, TAB_W, "Group storage");
-		face = u.sprite(root, AcademyOsrsUi.osrs(TAB_FACE), 0, TAB_Y, TAB_W, TAB_W);
+		face = u.sprite(root, TAB_FACE, 0, TAB_Y, TAB_W, TAB_W);
 		helm = u.sprite(root, HELM, 0, TAB_Y + (TAB_W - HELM_H) / 2, HELM_W, HELM_H);
 	}
 
@@ -50,6 +52,11 @@ public final class AcademyGroupStorage {
 					}
 				}
 			}
+			if (group) {
+				bankCapacity = all[CAPACITY].text;
+			} else if (bankCapacity != null) {
+				all[CAPACITY].text = bankCapacity;
+			}
 			wasGroup = group;
 		}
 		if (!has) {
@@ -59,9 +66,10 @@ public final class AcademyGroupStorage {
 		int x = (l.potionsY == TAB_Y + 10 ? l.potionsX : l.worn) - GAP - TAB_W; // fixed mode's potion storage sits on the tab row
 		chip.x = chip.baseX = face.x = face.baseX = x;
 		helm.x = helm.baseX = x + (TAB_W - HELM_W) / 2;
-		face.spriteId = AcademyOsrsUi.osrs(group || ui.over(chip) ? TAB_SELECTED : TAB_FACE);
+		face.spriteId = group || ui.over(chip) ? TAB_SELECTED : TAB_FACE;
 		chip.ops[0] = JagString.of(group ? "My bank" : "Group storage");
 		if (group) {
+			all[CAPACITY].text = JagString.of(Integer.toString(SLOTS));
 			for (int c = FIRST_TAB; c <= TAB_ALL + 1; c++) {
 				if (all[c] != null) {
 					all[c].hidden = true;
