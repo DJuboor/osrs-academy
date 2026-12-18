@@ -33,6 +33,7 @@ backup_copy_to: ""             # an rsync destination the nightly backups are al
 # The worlds: name: {id, preset, ...}; ports 43594 + id, agent HTTP 7790 + id. `just world add` and `just world remove` edit this block.
 worlds:
   express: {id: 6, preset: express}   # the world people play: 400 ms tick. preset: authentic is 2009's rates and tick
+                                      # subnet: 10.43.60.0/24, bridge: br-x: its Docker network pinned (a host's firewall rules)
   # dev: {id: 7, preset: research}    # the dev world: fixtures on, for the harness (`just verify`), `just ship` and test clients
   # normal: {id: 5}                   # 2009's rates and tick, on Express's accounts with its own characters
   # beta: {id: 9}                     # Beta, the manual-test world: Express's build and accounts, its own characters

@@ -20,7 +20,8 @@ alerts: {recap_at: "07:00"}          # the host check's daily summary at the hos
 
 worlds:
   express: {id: 6, preset: authentic, name: <world name>, list_name: <world name>, activity: <world name>,
-            about: "<one line about the world>"}
+            about: "<one line about the world>", subnet: <world subnet>}   # subnet: its Docker network's, for the host's
+                                     # firewall rules (bridge: its interface's name, default br-academy-<id>); unset: Docker's pick
 
 web:
   name: <world name>                 # the site's brand: page titles and mails

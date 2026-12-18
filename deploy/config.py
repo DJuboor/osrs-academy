@@ -63,6 +63,7 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import ipaddress
 import json
 import os
 import pathlib
@@ -167,7 +168,7 @@ DEFAULT_NUMBERS = {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5}
 # (<data_dir>/<name>), so it is refused until the config and the host's folders are renamed
 RENAMED = {"live": "express", "questing": "quest", "next": "beta", "scratch": "dev"}
 # a world's keys that are not server settings; `saves: own` keeps a world's own save directory in another's account group
-META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped", "about"}
+META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped", "about", "subnet", "bridge"}
 # a host the internet reaches (config names a `domain`): accounts one address may play in a day, as the engine's own default
 # (the 1000 of a home host let one machine play a farm of accounts on the public worlds)
 # and whose X-Forwarded-For and -Proto a world believes: the TLS proxy's. Caddy, on the host's network, reaches a world's
@@ -683,7 +684,11 @@ def env(c: dict, world: str) -> dict:
             "ACCOUNT_HOME": home(c, world), "SAVES": saves(c, world),
             "HOME_SAVES": "./data/players" if home(c, world) == world else f"../{home(c, world)}/data/players",
             "WALL_RUN": c["rl_wall_run"],  # world.yml: the one run under rl-runs whose match folders it mounts writable
-            **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {})}
+            **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {}),
+            # the world's network pinned to its `subnet` (CIDR) under its `bridge` name (default br-academy-<id>), for a host's
+            # firewall rules to name: deploy/docker/world.subnet.yml. Unset: Docker picks them
+            **({"WORLD_SUBNET": str(ipaddress.ip_network(str(c["worlds"][world]["subnet"]))),
+                "WORLD_BRIDGE": str(c["worlds"][world].get("bridge") or f"br-academy-{wid}")} if c["worlds"][world].get("subnet") else {})}
 
 
 def wiki_url(c: dict) -> str:
