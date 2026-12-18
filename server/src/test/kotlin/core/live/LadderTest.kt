@@ -54,8 +54,9 @@ class LadderTest {
     @Test fun anOwnKitLadderIsOneShortLine() {
         assertEquals(listOf("duel-kits", "duel-byok/1m", "duel-byok/10m", "duel-byok/100m", "duel-byok/max"), Ladder.ladders())
         assertEquals(listOf("Fixed Gear", "<1M", "<10M", "<100M", "Max"), Ladder.ladders().map(Ladder::tab))
-        assertEquals("Your own kit, up to 10M at GE prices, its seven combat levels adding up to at most 450, sealed until the fight.", Ladder.about("duel-byok/10m"))
-        assertEquals("Your own kit, any value at GE prices, its seven combat levels adding up to at most 693 (all 99), sealed until the fight.", Ladder.about("duel-byok/max"))
+        assertEquals("Any Gear under 10M value, 450 total combat skill points", Ladder.about("duel-byok/10m"))
+        assertEquals("Any Gear, Any Value, Maxed Stats", Ladder.about("duel-byok/max"))
+        assertEquals("Both sides wear the same preset kit, drawn each match: pure, zerker, rune pure, med, void, main, tribrid, NH or F2P.", Ladder.about("duel-kits"))
     }
 
     /** A season file's results on a ladder that is no longer one are dropped when it is read. */

@@ -18,6 +18,7 @@ import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.zone.ZoneBorders;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
@@ -135,6 +136,43 @@ public final class CorporealBeastNPC extends NPCBehavior {
 		List<Player> out = new ArrayList<>(RegionManager.getLocalPlayers(l, distance));
 		out.sort(java.util.Comparator.comparingInt(Player::getIndex));
 		return out;
+	}
+
+	/**
+	 * academy: with no player in his lair he is whole again and his core gone, at his tick (CorpAreaController's rule for
+	 * the real lair, 2009scape's; OSRS wiki: "the beast also rapidly regenerates health when there are no players in the
+	 * room"), for every beast in the lair he stands in: a copy's too, which CorpAreaController's static beast and players
+	 * never reach. A dying beast's death goes on (his respawn makes him whole).
+	 */
+	@Override
+	public boolean tick(NPC self) {
+		if (!lairHolds(self)) {
+			if (!DeathTask.isDead(self)) {
+				self.getSkills().setLifepoints(self.getSkills().getMaximumLifepoints());
+			}
+			if (darkEnergyCore != null) {
+				darkEnergyCore.clear();
+				darkEnergyCore = null;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * academy: whether a player stands in [self]'s lair: CorpAreaController's borders on his plane, in his region (a copy
+	 * lies whole regions from the real lair, on the same tiles of its region).
+	 */
+	static boolean lairHolds(NPC self) {
+		Location at = self.getLocation();
+		ZoneBorders b = CorpAreaController.Companion.getBorders();
+		int dx = ((at.getX() >> 6) - (b.getSouthWestX() >> 6)) << 6, dy = ((at.getY() >> 6) - (b.getSouthWestY() >> 6)) << 6;
+		for (Player p : RegionManager.getLocalPlayers(at, 64)) {
+			Location l = p.getLocation();
+			if (l.getZ() == at.getZ() && b.insideBorder(l.getX() - dx, l.getY() - dy)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override

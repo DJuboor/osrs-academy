@@ -107,7 +107,7 @@ PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
 TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "Connect AI or bot", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
+          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "MCP & Bots", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
           "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
@@ -1475,12 +1475,23 @@ def task_meta() -> dict[str, tuple]:
     return {t[0]: t for _, ts in TASK_GROUPS for t in ts}
 
 
-def task_tip(key: str) -> str:
-    """A task's hover card: its name, what it asks, how it is measured, whether it gives partial credit and who it plays
-    against."""
+def budget(b: dict | None) -> str:
+    """A task's brackets from the board's `budgets` (rs_rl.leagueboard.budgets): each a cash stack and a total level for
+    the whole side, "1M and 350 levels · 10M and 450"; "" for a task without one."""
+    if not b:
+        return ""
+    cash = lambda g: f"{g // 1_000_000}M" if g >= 1_000_000 else f"{g:,}"  # noqa: E731
+    parts = [(f"{cash(g)} and " if g else "") + f"{lv:,}" for g, lv in b["brackets"]]
+    side = "a side" if b.get("seats", 1) > 1 else "the fighter"
+    return f"{parts[0]} levels" + "".join(f" · {p}" for p in parts[1:]) + f", for {side}"
+
+
+def task_tip(key: str, budgets: dict | None = None) -> str:
+    """A task's hover card: its name, what it asks, how it is measured, whether it gives partial credit, who it plays
+    against and, where the board gives one, its budget of gold and levels."""
     e, (_, name, what, measured, (partial, how), against) = html.escape, task_meta()[key]
     return tip(e(name), e(what[:1].upper() + what[1:]), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'),
-               ("Against", e(against)))
+               ("Against", e(against)), ("Budget", e(budget((budgets or {}).get(key)))) if (budgets or {}).get(key) else "")
 
 
 def results_table(board: dict, rows: list[dict], empty: str, economy: bool = True) -> str:
@@ -1500,7 +1511,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or [t for t in order if t not in trading]
     fights, trades = [t for t in tasks if t not in trading], [t for t in tasks if t in trading]
     meta = task_meta()
-    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t, board.get("budgets"))}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
                               if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in ts)
     cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
     means = [r["headline"] for r in rows]
@@ -1688,19 +1699,31 @@ def replays_link(world: int, key: str) -> str:
     return f'/map?{urlencode({"world": world, "replays": "bench", "task": key})}'
 
 
-def task_cards(world: int) -> str:
+def economy_watch(board: dict) -> str:
+    """The trading tasks' one Watch: the economy page of the Bench model rated highest in Economy among those with a
+    traced session; "" without one."""
+    rows = [r for r in bench_rows(board) if r.get("kind") == "bench" and r.get("economy") is not None
+            and any(traced(r.get("tasks", {}).get(t)) for t in trading_tasks())]
+    return f'/bench/economy?{urlencode({"model": max(rows, key=lambda r: r["economy"])["model"]})}' if rows else ""
+
+
+def task_cards(world: int, board: dict | None = None) -> str:
     """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map
-    (a trading task plays in the market's port: no replay), six a row on a desktop, two on a phone."""
+    (a trading task plays in the market's port: no replay; the four share one link, after their cards, to the top Economy
+    model's trading), six a row on a desktop, two on a phone."""
     e, trading = html.escape, trading_tasks()
     play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
     short = {"duel-kits": "Fixed-kit Duel", "duel-byok": "Free-kit Duel"}  # a card's one line; the hover card has the full name
-    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key)}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
+    board = board if board is not None else league_board(HERE / "league.json")
+    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key, board.get("budgets"))}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
                                         f'<b>{e(short.get(key, name))}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
     # a row a group: its name in the left column, its cards in the six columns beside it, so every row lines up
     cells = []
     for g, tasks in TASK_GROUPS:
         cells.append(f'<li class="lg-group">{e(g)}{"<small> · 1 test</small>" if g == ECONOMY else ""}</li>')
         cells += [card(*t) for t in tasks]
+        if g == ECONOMY and (to := economy_watch(board)):
+            cells.append(f'<li class="lg-eco-play"><a class="lg-play" href="{e(to)}" aria-label="Trading sessions" title="Watch the top Economy model trade"></a></li>')
     return f'<ul class="lg-cards">{"".join(cells)}</ul>'
 
 
@@ -1991,7 +2014,7 @@ class Handler(BaseHTTPRequestHandler):
         who = self.signed_in()
         fill["account.name"] = html.escape(who)
         fill["account.menu"] = (f'<details class="acct"><summary>{html.escape(who.replace("_", " ").title())} ▾</summary><div class="acct-menu">'
-                                '<a href="/account">Characters</a><a href="/connect">Connect</a><button type="button" data-signout>Sign out</button></div></details>'
+                                '<a href="/account">Characters</a><a href="/connect">MCP &amp; Bots</a><button type="button" data-signout>Sign out</button></div></details>'
                                 if who else '<a class="signin" href="/account">Sign in</a>')
         # the way to the staff portal, for a staff account's sign-in only (the header on every page, a line on the Account page)
         staff = bool(who) and s.is_staff(self.cookies().get(SESSION_COOKIE, ""), self.address())

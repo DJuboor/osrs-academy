@@ -445,6 +445,8 @@ table.ld-table tr.ref td { color: var(--cyan); }
 .lg-play { margin-left: auto; flex: none; display: grid; place-items: center; width: 20px; height: 28px; }
 .lg-play::after { content: "\25B6"; color: var(--orange); font-size: 11px; }
 .lg-play:hover::after { color: var(--yellow); }
+.lg-cards li.lg-eco-play { background: none; border: 0; padding: 0; }
+.lg-eco-play .lg-play { margin-left: 0; }
 @media (max-width: 1100px) {
     .lg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .lg-cards li.lg-group { grid-column: 1 / -1; height: 24px; margin-top: 4px; }
