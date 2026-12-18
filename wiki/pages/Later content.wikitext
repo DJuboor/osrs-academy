@@ -54,6 +54,6 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * [[Worlds]]: Normal, Express, Quest and Beta, and what each changes.
 * The [[Grand Exchange]] and its bots; the [[Collection log]]; [[Ironman]] modes; the [[Game client]] and its plugins.
 * The [[Toolbelt]], [[Bank presets]], and the masters' other rewards ([[Slayer rewards]], [[Skilling master]]).
-* [[Connect your AI]]: playing with an AI of your own. [[Rules]]: what is and isn't allowed.
+* <!--ai-->[[Connect your AI]]: playing with an AI of your own. <!--/ai-->[[Rules]]: what is and isn't allowed.
 
 [[Category:Academy pages]] [[Category:Guides]]

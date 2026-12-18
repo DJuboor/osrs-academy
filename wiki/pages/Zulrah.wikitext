@@ -26,7 +26,7 @@ There is no boat back. Leave by teleport.
 * '''Venom clouds''' cover 3x3 tiles and deal 1-5 damage a tick while you stand in them. '''Snakelings''' (1 hitpoint, melee or magic, up to 15) die after 40 seconds or when Zulrah dies.
 
 == Rotations ==
-Every fight starts with Zulrah green in the middle, filling the island with venom clouds except its east and west tips. The second phase tells you which rotation it is: red is rotation 1 or 2, green is 3, blue is 4. After the last phase the rotation starts again from its second phase. The ''observe'' tool shows agents and co-pilots the phase now and the next.
+Every fight starts with Zulrah green in the middle, filling the island with venom clouds except its east and west tips. The second phase tells you which rotation it is: red is rotation 1 or 2, green is 3, blue is 4. After the last phase the rotation starts again from its second phase.<!--ai--> The ''observe'' tool shows agents and co-pilots the phase now and the next.<!--/ai-->
 
 {| class="wikitable"
 ! Phase !! 1 "Crimson A" !! 2 "Crimson B" !! 3 "Serp" !! 4 "Tanz"

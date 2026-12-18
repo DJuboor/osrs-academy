@@ -71,12 +71,21 @@ def load_academy_pages(root: Path) -> dict[str, str]:
 # for agents. A link to a page left out goes to the search, as any other title the wiki lacks.
 AI_PAGES = {"Connect your AI", "Demo reel"}
 AI_HEADING = re.compile(r"(=+) *(?:Co-pilot|For (?:your|an) AI) *\1 *")
-AI_LINES = (" Agents read the same steps through quest_helper.",)
+AI_LINE = re.compile(r" ?Agents read the same steps through (?:the )?quest_helper(?: tool)?(?:[,;][^.]*)?\.")
+# Wording that differs inside a page: <!--ai-->...<!--/ai--> is shown only with AI play, <!--no-ai-->...<!--/no-ai-->
+# only without it. Spans stay within one line; a line that is a single dropped span goes whole (a table row, a bullet).
+AI_SPANS = {True: re.compile(r"<!--ai-->(.*?)<!--/ai-->"), False: re.compile(r"<!--no-ai-->(.*?)<!--/no-ai-->")}
+
+
+def ai_spans(text: str, ai_play: bool) -> str:
+    """[text] with the spans of the other kind of world left out and the markers of its own kind removed."""
+    keep, drop = AI_SPANS[ai_play], AI_SPANS[not ai_play]
+    return "\n".join(keep.sub(r"\1", drop.sub("", line)) for line in text.split("\n") if not drop.fullmatch(line.strip()))
 
 
 def without_ai_play(pages: dict[str, str]) -> dict[str, str]:
     """[pages] (title -> wikitext) less AI_PAGES, every section headed AI_HEADING (to the next heading of its level or
-    above) and AI_LINES."""
+    above) and AI_LINE."""
     def strip(text: str) -> str:
         out, cut = [], 0  # cut: the level of the section being left out, 0 for none
         for line in text.split("\n"):
@@ -87,10 +96,7 @@ def without_ai_play(pages: dict[str, str]) -> dict[str, str]:
                 cut = level
             if not cut:
                 out.append(line)
-        text = "\n".join(out)
-        for s in AI_LINES:
-            text = text.replace(s, "")
-        return text
+        return AI_LINE.sub("", "\n".join(out))
     return {t: strip(s) for t, s in pages.items() if t not in AI_PAGES}
 
 
@@ -500,7 +506,9 @@ def main() -> None:
                 if args.verified.exists() else set())
     meta, snap = load_snapshot(args.snapshot)
     academy = load_academy_pages(args.pages) if args.pages.exists() else {}
-    if os.environ.get("AI_PLAY") == "0":  # a server without AI play (deploy/config.py wiki_args)
+    ai_play = os.environ.get("AI_PLAY") != "0"  # "0": a server without AI play (deploy/config.py wiki_args)
+    academy = {t: ai_spans(s, ai_play) for t, s in academy.items()}
+    if not ai_play:
         academy = without_ai_play(academy)
     facts = json.loads(args.facts.read_text())
     # two dumps of one world list its things and each thing's links in different orders: sorted here, so every tie

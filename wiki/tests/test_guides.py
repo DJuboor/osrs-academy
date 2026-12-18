@@ -87,7 +87,7 @@ def test_validate_wants_a_fight_beside_a_combat_note():
 
 def test_validate_catches_a_condition_the_reader_ignores():
     errors, _ = guides.validate({"steps": [{"id": "a", "when": {"near": {"x": 1, "y": 2, "r": 3}}, "expect": {"kills": 3}, "judgement": "x"}]})
-    assert errors == ["step a.when: near is {npc, radius}", "step a.expect: the reader has no condition 'kills'"]
+    assert errors == ["step a.when: near is {npc | loc | item, radius}", "step a.expect: the reader has no condition 'kills'"]
     errors, _ = guides.validate({"steps": [{"id": "a", "when": {"not": {"unarmed": True}}, "expect": {"unarmed": "yes"}, "judgement": "x"}]})
     assert errors == ["step a.expect: unarmed is true or false"]
     errors, _ = guides.validate({"steps": [{"id": "a", "when": {"loc": {"id": 2325, "x": 2499, "y": 3087, "z": 0}}, "expect": {"loc": {"x": 1}}, "judgement": "x"}]})

@@ -74,7 +74,7 @@ When your killcount opens a chamber door, the door asks where you want to go:
 The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
 The killcount is taken whichever room you choose. Leave a private chamber by the altar's '''Teleport''' option, the same as in the public one.
 
-A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+A [[Group Finder]] group's <!--ai-->RL members and bots<!--/ai--><!--no-ai-->trained and scripted bots<!--/no-ai--> never pay. They join their group's instance once one of its players is inside.
 
 == What kills you ==
 Each boss has 255 hitpoints and comes back {{World|respawn|150}} ticks after dying, with three bodyguards (back after {{World|respawn|50}}). Every attack below is stopped by the matching Protect prayer, except K'ril's special.

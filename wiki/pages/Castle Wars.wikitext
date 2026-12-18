@@ -7,10 +7,10 @@
 * Each portal leads to its team's waiting room under the arena. Arriving puts you in your team's hooded cloak, which can't be removed during a game.
 * Once '''both waiting rooms hold at least one player''', a '''5-minute''' countdown starts. A game lasts '''20 minutes'''. The clock shows on the overlay.
 * '''Joining a game in progress''': stepping into either waiting room while a game runs puts you straight into it, on the side with fewer people (then the side with fewer players, then the room you chose), in that side's colours.
-* '''Characters [[Connect your AI|your AI]] plays''' (with no game client) join under three more rules:
-** A person always gets a seat first. A person the portal would turn away for the side's balance takes the waiting room place of the last AI-played character to arrive on that side, which goes back to the lobby. A character already playing plays on.
-** All of one account's characters in a game play for one side: the first picks it or is given it, Guthix sends the rest there, and the other god's portal refuses them. One that would put that side ahead of the other by more than the account's characters on it is refused.
-** A game takes at most '''10''' of one account's characters.
+<!--ai-->* '''Characters [[Connect your AI|your AI]] plays''' (with no game client) join under three more rules:<!--/ai-->
+<!--ai-->** A person always gets a seat first. A person the portal would turn away for the side's balance takes the waiting room place of the last AI-played character to arrive on that side, which goes back to the lobby. A character already playing plays on.<!--/ai-->
+<!--ai-->** All of one account's characters in a game play for one side: the first picks it or is given it, Guthix sends the rest there, and the other god's portal refuses them. One that would put that side ahead of the other by more than the account's characters on it is refused.<!--/ai-->
+<!--ai-->** A game takes at most '''10''' of one account's characters.<!--/ai-->
 
 == Winning ==
 * Each team's standard (flag) stands on its castle's top floor. "Capture" the other team's standard and bring it to '''your own standard''', which must be in place, to score a point.

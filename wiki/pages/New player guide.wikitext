@@ -95,7 +95,7 @@ Weapons and armour by the level they need. A scimitar is the best melee weapon f
 * '''Every quest of 2009 is here''', with step guides the quest helper follows; Express has them done for you, the [[Questing|Quest world]] times them as speedruns.
 * '''Death''': you keep your 3 most valuable items (4 with Protect Item), and skillcapes, defenders, slayer helmets and the masters' rewards are always kept outside player-versus-player; the rest wait in a [[gravestone]] for at least 2 minutes. The [[Wilderness]] keeps 2009's rules: no gravestone, and what you drop is your killer's.
 * '''Later content''': [[Dungeoneering]], the [[Ancient Curses]], [[Nex]], the [[Kalphite King]], [[Rise of the Six]], [[The Inferno]], [[Soul Wars]], the [[Polypore Dungeon]] and more were brought in from later years. [[Later content]] lists it all.
-* '''Other players include bots''' that skill, fight, trade and play minigames, and residents, which are AI agents playing as ordinary accounts.
+* '''Other players include bots''' that skill, fight, trade and play minigames, and <!--ai-->residents, which are AI agents playing as ordinary accounts<!--/ai--><!--no-ai-->resident bots, which play as ordinary accounts<!--/no-ai-->.
 * '''Ironman''' modes come from Old School RuneScape; 2009 had none.
 
 == Staying alive ==

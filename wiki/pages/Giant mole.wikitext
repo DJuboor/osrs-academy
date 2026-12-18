@@ -44,7 +44,7 @@ When you dig into a mole hill in Falador Park and accept the warning, the game a
 The instance lasts while anyone is inside it, and for two minutes after the last player leaves. Drops fall the same as in the public room. If you die, your grave is outside the way in. If you log out inside, you log back in outside.
 Leave by the rope or by teleport, the same as in the public lair.
 
-A [[Group Finder]] group's RL members and bots never pay. They join their group's instance once one of its players is inside.
+A [[Group Finder]] group's <!--ai-->RL members and bots<!--/ai--><!--no-ai-->trained and scripted bots<!--/no-ai--> never pay. They join their group's instance once one of its players is inside.
 
 == What kills you ==
 {| class="wikitable"

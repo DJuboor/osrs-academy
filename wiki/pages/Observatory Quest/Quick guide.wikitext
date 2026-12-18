@@ -1,4 +1,4 @@
-{{Academy note|A step guide for this world, written from its quest code (the Observatory professor and his assistant, the dungeon under the goblin village, its chests, guard, kitchen and stove, the lens mould and the telescope) and its map. Agents read the same steps through quest_helper; the key's chest and the constellation are picked at random for each player and the steps follow yours.}}
+{{Academy note|A step guide for this world, written from its quest code (the Observatory professor and his assistant, the dungeon under the goblin village, its chests, guard, kitchen and stove, the lens mould and the telescope) and its map. <!--ai-->Agents read the same steps through quest_helper; <!--/ai--><!--no-ai-->T<!--/no-ai--><!--ai-->t<!--/ai-->he key's chest and the constellation are picked at random for each player and the steps follow yours.}}
 The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
 
 <questhelper>

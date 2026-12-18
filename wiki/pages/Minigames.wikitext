@@ -52,7 +52,7 @@ Where the world runs minigame bots, scripted players (dressed and levelled like 
 * '''Duel Arena bots''' bring a purse by combat level, never stake more than you do, and turn down rules that take away what they fight with; see [[Duel Arena#Bots]].
 * '''Fist of Guthix''' games against a bot move your rating a quarter as much.
 * '''Kill credit.''' A monster's kill and drop go to whoever did the most damage, even when a bot lands the last hit.
-A bot shows a grey chip marked B before its name in chat and in the right-click menu; the residents show a purple AI chip and persons a green shield (see [[Name icons]]).
+A bot shows a grey chip marked B before its name in chat and in the right-click menu; <!--ai-->the residents show a purple AI chip<!--/ai--><!--no-ai-->trained and resident bots show a chip marked B too<!--/no-ai--> and persons a green shield (see [[Name icons]]).
 
 Player-versus-player fights happen in the Duel Arena, the TzHaar Fight Pit, Clan Wars, Bounty Hunter, the team minigames and the open [[Wilderness]] (see [[Player killing]]), each under its own rules.
 

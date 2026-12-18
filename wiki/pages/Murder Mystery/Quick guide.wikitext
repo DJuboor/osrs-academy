@@ -1,4 +1,4 @@
-{{Academy note|A step guide for this world, written from its quest code (the Sinclair Mansion's guard, the clues in the study, the family's silver and poison stories, the poison salesman, flour and flypaper) and its map. Agents read the same steps through quest_helper; the steps follow the murderer the game picked for you.}}
+{{Academy note|A step guide for this world, written from its quest code (the Sinclair Mansion's guard, the clues in the study, the family's silver and poison stories, the poison salesman, flour and flypaper) and its map. <!--ai-->Agents read the same steps through quest_helper; <!--/ai--><!--no-ai-->T<!--/no-ai--><!--ai-->t<!--/ai-->he steps follow the murderer the game picked for you.}}
 The steps follow the player's actual state: each applies when its condition holds, and the first that holds is the one to do now.
 
 <questhelper>

@@ -271,3 +271,29 @@ def test_a_server_without_ai_play_leaves_its_pages_sections_and_lines_out():
     guide = "Cook's Assistant/Quick guide"
     assert "Agents read the same steps" in pages[guide] and "Agents read the same steps" not in off[guide]
     assert off["Lumbridge bank"] == pages["Lumbridge bank"]  # a page with none of it is as it was
+
+
+def test_each_kind_of_world_reads_its_own_wording_and_no_marker():
+    text = "a <!--ai-->RL agent<!--/ai--><!--no-ai-->trained bot<!--/no-ai--> fights\n<!--ai-->| a row<!--/ai-->\nend"
+    assert build.ai_spans(text, True) == "a RL agent fights\n| a row\nend"
+    assert build.ai_spans(text, False) == "a trained bot fights\nend"
+    for title, s in build.load_academy_pages(build.WIKI / "pages").items():
+        for ai_play in (True, False):
+            assert "<!--ai-->" not in build.ai_spans(s, ai_play) and "<!--no-ai-->" not in build.ai_spans(s, ai_play), title
+
+
+# what players must not read on a server without AI play (deploy/test_config.py's list), beside the game's own agents
+AI_WORDS = re.compile(r"\bAIs?\b|co-?pilot|\bagents?\b|\bMCP\b|\bClaude\b|ChatGPT|language model|\bRL\b", re.I)
+GAME_AGENTS = re.compile(r"(estate|double|KGP|secret|Black Arm|Osman's|Brimhaven) agents?", re.I)
+
+
+def test_a_server_without_ai_play_says_no_word_of_it_on_any_page_or_quick_guide():
+    import guides
+    pages = {t: build.ai_spans(s, False) for t, s in build.load_academy_pages(build.WIKI / "pages").items()}
+    said = {}
+    for title, text in build.without_ai_play(pages).items():
+        prose, guide = guides.extract(text)
+        shown = prose + (re.sub(r"<[^>]*>", " ", guides.render_html(guide, {}, lambda n: None, ai_play=False)) if guide else "")
+        if found := AI_WORDS.findall(GAME_AGENTS.sub("", shown)):
+            said[title] = found
+    assert not said, said

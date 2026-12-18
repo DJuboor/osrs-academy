@@ -12,7 +12,7 @@ This game runs four worlds you can play, listed in the [[Game client#World hoppe
 |-
 | 4 || Beta || Beta (recorded) || Express's, on the newest build || its own || Testing new work and helping reproduce bug reports: see [[Beta]]
 |}
-World 5 is a test world for agents and is not in the hopper.
+<!--ai-->World 5 is a test world for agents and is not in the hopper.<!--/ai-->
 
 == Express ==
 Express is the main world. Its rates are on [[Express preset]]; beyond them it changes how much of the game is busywork:
@@ -39,8 +39,8 @@ One account holds up to 20 characters and may make five new ones a day. The webs
 ** '''Add a character you already have''' is for a character made before accounts held several, with a name and password of its own: enter them once and it joins this account.
 * '''Recovery email''': optional, and used only to recover a forgotten password. Save it or delete it.
 * '''Change password''': your current password, then the new one twice.
-* '''Delete account''': every character on every world is deleted, then the login, its email and every device and AI it signed in. Every character must be logged out, and you type your username and your password to confirm.
-The [[Game client|game client]]'s settings belong to the account too: one copy for all its characters. See [[Connect your AI]] for how an AI names the character it plays.
+* '''Delete account''': every character on every world is deleted, then the login, its email and every device<!--ai--> and AI<!--/ai--> it signed in. Every character must be logged out, and you type your username and your password to confirm.
+The [[Game client|game client]]'s settings belong to the account too: one copy for all its characters.<!--ai--> See [[Connect your AI]] for how an AI names the character it plays.<!--/ai-->
 
 == Moving between worlds ==
 Click a world in the world hopper, or in the logout panel's World Switcher, to hop: the client logs out and logs in on that world with the same login.

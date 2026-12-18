@@ -289,7 +289,11 @@ def _when(c: dict | None) -> str:
     return "; ".join(bits)
 
 
-def render_html(g: dict, title_of: dict[str, str], icon_of) -> str:
+AGENT_SENTENCE = re.compile(r"\s*Agents [^.]*\.$")  # a note's closing how-to for agents (tool calls)
+
+
+def render_html(g: dict, title_of: dict[str, str], icon_of, ai_play: bool = True) -> str:
+    """[g] as its quick guide's HTML; without [ai_play], nothing addressed to agents."""
     req = g.get("requirements", {})
     parts = ['<div class="questhelper">']
     rows = []
@@ -322,8 +326,11 @@ def render_html(g: dict, title_of: dict[str, str], icon_of) -> str:
         if s.get("items"):
             li.append('<div class="qh-items">' + " ".join(_item(i, icon_of) for i in s["items"]) + "</div>")
         for k in ("note", "combat", "teleports"):
-            if s.get(k):
-                li.append(f'<div class="qh-note">{html.escape(str(s[k]))}</div>')
+            note = str(s.get(k) or "")
+            if note and not ai_play:
+                note = AGENT_SENTENCE.sub("", note)
+            if note:
+                li.append(f'<div class="qh-note">{html.escape(note)}</div>')
         w = _when(s.get("when"))
         if w:
             li.append(f'<div class="qh-when">Applies when: {html.escape(w)}</div>')
@@ -332,6 +339,8 @@ def render_html(g: dict, title_of: dict[str, str], icon_of) -> str:
     parts.append("</ol>")
     if g.get("differences"):
         parts.append(f'<h2 id="This_world_differs">This world differs</h2><p>{html.escape(g["differences"])}</p>')
-    parts.append(f'<p class="agent-note">For agents: <a href="/api/guide/{html.escape(g["quest"].split("/")[-1])}">this guide as JSON</a>; '
-                 f'the game\'s quest_helper tool reads the same steps.</p></div>')
+    if ai_play:
+        parts.append(f'<p class="agent-note">For agents: <a href="/api/guide/{html.escape(g["quest"].split("/")[-1])}">this guide as JSON</a>; '
+                     f'the game\'s quest_helper tool reads the same steps.</p>')
+    parts.append("</div>")
     return "".join(parts)
