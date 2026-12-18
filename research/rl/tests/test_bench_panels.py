@@ -9,6 +9,7 @@ import pathlib
 import pytest
 
 from rs_rl import grade as g
+from rs_rl import trading
 from rs_rl.botview import TASKS, Schema
 
 BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
@@ -65,3 +66,14 @@ def test_a_tasks_session_holds_public_seeds_and_no_bot_near_the_baseline(task):
     # And its instruction names the yardstick and the clock
     text = (BENCH / task / "instruction.md").read_text()
     assert f"academy yardstick /app/bot.py {task}" in text and "academy clock" in text
+
+
+def test_the_numbers_a_session_is_told_are_the_codes():
+    words = {f: " ".join((BENCH / f).read_text().split()) for f in ("guide.md", "corp/instruction.md")}
+    # each game's budget in ticks, where a game runs to one
+    for task in ("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fight-pit", "castle-wars", "clan-wars", "stealing-creation"):
+        assert f"{g.ARENAS[task].ticks:,} ticks" in " ".join((BENCH / task / "instruction.md").read_text().split()), task
+    assert f"the {g.WALK_IN['corp']}-tick walk in" in words["corp/instruction.md"]
+    assert f"within {g.KIT_S:g} seconds a bracket" in words["guide.md"]
+    assert f"past the {trading.MAX_ACTIONS}th are ignored" in words["guide.md"]
+

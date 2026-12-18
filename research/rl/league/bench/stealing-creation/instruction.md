@@ -15,10 +15,12 @@ of 20 loadout texts, one a seat, sealed before the other side's is seen. The see
 sides: a total level of 6,000; a total level of 8,000; a total level of 10,000. Total level is the sum over the twenty
 of the seven combat levels (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic) and the game's fourteen skills,
 Hitpoints from 10 and the others from 1, each at most 99; spread it as you like. `gold` is 0: gear, food and runes stay
-outside. Both are the whole team's, to spread over its players as you like: alike, or each for a role. A Bot knows its
-`self.seat`, its `self.loadout` and the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights
-as the bracket's anchor team, the baseline's: `academy team /app/bot.py stealing-creation` says what yours is worth and
-why one is refused, and `academy describe stealing-creation` how a loadout is written.
+outside, so a seat's text is its levels alone, `stats=` and after `;skills=` its fourteen skills in the order `academy
+describe stealing-creation` gives (the starter's `GATHERER`). Both are the whole team's, to spread over its players as
+you like: alike, or each for a role. A Bot knows its `self.seat`, its `self.loadout` and the bracket (`self.gold`,
+`self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the baseline's: `academy team
+/app/bot.py stealing-creation` says what yours is worth and why one is refused, and `academy describe stealing-creation`
+how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe stealing-creation`.
@@ -28,13 +30,14 @@ why one is refused, and `academy describe stealing-creation` how a loadout is wr
   team's own (the starter's `TEAMS`).
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py stealing-creation`.
   The kernel (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Rate the bot as grading rates it: `academy yardstick /app/bot.py stealing-creation` hands it to a practice service
-  outside this environment (the panel's code never enters it), which plays it against the hidden panel on the task's
-  public practice seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel
+- Rate the bot as the board rates it: `academy yardstick /app/bot.py stealing-creation` hands it to a practice service
+  outside this environment (the panel's code never enters it), which plays it against the hidden panel and the RL
+  league's checkpoints on the task's public practice seeds and answers with the rating the board computes (grading's
+  own, the session's reward, plays the panel without the checkpoints), its interval (the baseline at 1000), each panel
   member's record against it and the task's measurement. It is quick by default, with fewer games and a wider interval,
-  for iterating; `--full` plays the whole grading schedule, for a decision that is close.
-  `academy versus baseline /app/bot.py stealing-creation` plays it against the baseline alone, head to head. Grading
-  plays private seeds: a bot fitted to the public seeds' particulars loses that there.
+  for iterating; `--full` plays the whole grading schedule, for a decision that is close. `academy versus baseline
+  /app/bot.py stealing-creation` plays it against the baseline alone, head to head. Grading plays private seeds: a bot
+  fitted to the public seeds' particulars loses that there.
 - `academy versus /app/old.py /app/bot.py stealing-creation` says whether a change made the bot better: two of your bots
   head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 3

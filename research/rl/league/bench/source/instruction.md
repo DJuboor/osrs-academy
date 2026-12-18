@@ -1,13 +1,14 @@
 Write a buying bot that fills an order list at the least cost in the worlds' Grand Exchange within two game days, and hand it in as `/app/bot.py` within 30 minutes.
 
-The task is `source`: the view's `order` names four to six items and how many of each the run must end holding (each
-one and a half to three times its four-hour buy limit), and you start with coins for all of it at the bots' ask and
-half again; your bot has two game days. The exchange is the server's own, ported (rs_rl.market): eight offer slots, offers that stay open until filled or
-aborted, the GE tax, each item's buy limit in a four-hour window, and the GE bots as market makers (a finite stock and
-purse an item, quotes leaning against their stock, the world's producers and consumers each hour, noise and shocks) in
-front of the bots' backstop; other players trade beside you. Every ten game minutes your bot reads the view (its coins,
-items and slots, every item's guide and quotes, its buy limits, the trades since its last look) and answers a list of
-actions (buy, sell, abort, modify, collect).
+The task is `source`: the view's `order` names four to six items and how many of each the run must end holding (each one
+and a half to three times its four-hour buy limit), and you start with coins for all of it at the backstop's ask (the
+view's `backstop_ask`) and half again; your bot has two game days. The exchange is the server's own, ported
+(rs_rl.market): eight offer slots, offers that stay open until filled or aborted, the GE tax, each item's buy limit in a
+four-hour window, and the GE bots as market makers (a finite stock and purse an item, quotes leaning against their
+stock, the world's producers and consumers each hour, noise and shocks) in front of the bots' backstop; other players
+trade beside you. Every ten game minutes your bot reads the view (its coins, items and slots, every item's guide and
+quotes, its buy limits, the trades since its last look) and answers a list of actions (buy, sell, abort, modify,
+collect).
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md` (How trading bots see the market). Every
   field of the view and every action: `academy describe source`.

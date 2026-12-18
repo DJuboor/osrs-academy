@@ -4,8 +4,9 @@ The task is `rise-of-the-six`: a team of four against the six Barrows brothers' 
 with a portal across, as Express plays it (attacks at twice 2009's speed), each seat in the levels and gear your bot
 brings for it. Each seat has one life in a fight: a seat that dies waits outside until the fight ends and comes back in
 400 ticks after its death at the earliest, as a new `Bot()` in its loadout made new; a team that downs all six starts a
-new fight. Each tick a seat reads the view (its own state, the six brothers', the team's, the marks on the floor round
-it, the specials holding it) and answers one action (attack or special, target, pray, boost, drink, eat, move, a step).
+new fight, each standing seat as a new `Bot()` on what it has left: nothing is refilled. Each tick a seat reads the view
+(its own state, the six brothers', the team's, the marks on the floor round it, the specials holding it) and answers one
+action (attack or special, target, pray, boost, drink, eat, move, a step).
 
 ## Your team
 
@@ -23,10 +24,10 @@ and why one is refused, and `academy describe rise-of-the-six` how a loadout is 
 
 At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
 the Armadyl, Bandos and Saradomin godswords, the Zamorak one's freeze, dragon claws, the dragon dagger, longsword and
-mace, the dark bow), no `items`, sharks, swordfish or lobsters, one boosting prayer, one stack of ammunition. Crossbows
-and bows shoot; Blood Barrage is cast from an Ahrim's or ancient staff at 92 Magic (`book=ancient;runes=1`). What a
-piece does in the game it does here (Guthan's healing, Verac's reach through armour, enchanted bolts); the few whose
-effect the room does not play are refused by name.
+mace, the dark bow), no `items`, food that is sharks, swordfish or lobsters (and the karambwan as `combo`), one boosting
+prayer, one stack of ammunition. Crossbows and bows shoot; Blood Barrage is cast from an Ahrim's or ancient staff at 92
+Magic (`book=ancient;runes=1`). What a piece does in the game it does here (Guthan's healing, Verac's reach through
+armour, enchanted bolts); the few whose effect the room does not play are refused by name.
 
 `;familiar=NAME` at the text's end brings a familiar, summoned at the door with its summon's points spent, a spare pouch
 and, for one whose scroll special helps, 50 scrolls in the pack: `yak` (96 Summoning; a pack yak carrying 12 sharks, 6
@@ -44,9 +45,10 @@ against the one you attack.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py rise-of-the-six`. The
   kernel (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Rate the bot as grading rates it: `academy yardstick /app/bot.py rise-of-the-six` hands it to a practice service
-  outside this environment (the panel's code never enters it), which plays it against the hidden panel on the task's
-  public practice seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel
+- Rate the bot as the board rates it: `academy yardstick /app/bot.py rise-of-the-six` hands it to a practice service
+  outside this environment (the panel's code never enters it), which plays it against the hidden panel and the RL
+  league's checkpoints on the task's public practice seeds and answers with the rating the board computes (grading's
+  own, the session's reward, plays the panel without the checkpoints), its interval (the baseline at 1000), each panel
   member's record against it and the task's measurement. `academy versus baseline /app/bot.py rise-of-the-six` plays it
   against the baseline alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars
   loses that there.

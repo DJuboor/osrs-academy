@@ -3,7 +3,7 @@ Write a bot that kills Commander Zilyana, and hand it in as `/app/bot.py` within
 The task is `zilyana`: a trip to Commander Zilyana's chamber in the God Wars Dungeon as Express plays it (attacks at
 twice 2009's speed), from the bank, in the levels and gear your bot brings. Each tick your bot reads the view (its own
 state, the boss's and its bodyguards', the familiar's, the room's ground) and answers one action (attack or special,
-target, pray, boost, drink, eat, move, the familiar, the floor's items).
+target, pray, boost, drink, eat, move, the familiar). A leave or a death ends the trip: nothing restocks.
 
 ## Your fighter
 
@@ -20,9 +20,9 @@ zilyana` how a loadout is written.
 
 At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
 the Armadyl, Bandos and Saradomin godswords, dragon claws, the dragon dagger, longsword and mace, the dark bow), no
-`items`, sharks, swordfish or lobsters, one boosting prayer, one stack of ammunition. Crossbows and bows shoot; nothing
-is cast. What a piece does in the game it does here (Guthan's healing, Verac's reach through armour, enchanted bolts);
-the few whose effect the room does not play are refused by name.
+`items`, food that is sharks, swordfish or lobsters (and the karambwan as `combo`), one boosting prayer, one stack of
+ammunition. Crossbows and bows shoot; nothing is cast. What a piece does in the game it does here (Guthan's healing,
+Verac's reach through armour, enchanted bolts); the few whose effect the room does not play are refused by name.
 
 `;familiar=NAME` at the text's end brings a familiar, summoned at the door with its summon's points spent, a spare pouch
 and, for one whose scroll special helps, 50 scrolls in the pack: `yak` (96 Summoning; a pack yak carrying 12 sharks, 6
@@ -40,11 +40,13 @@ attack.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py zilyana`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Rate the bot as grading rates it: `academy yardstick /app/bot.py zilyana` hands it to a practice service outside this
-  environment (the panel's code never enters it), which plays it against the hidden panel on the task's public practice
-  seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's record
-  against it and the task's measurement. `academy versus baseline /app/bot.py zilyana` plays it against the baseline
-  alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
+- Rate the bot as the board rates it: `academy yardstick /app/bot.py zilyana` hands it to a practice service outside
+  this environment (the panel's code never enters it), which plays it against the hidden panel and the RL league's
+  checkpoints on the task's public practice seeds and answers with the rating the board computes (grading's own, the
+  session's reward, plays the panel without the checkpoints), its interval (the baseline at 1000), each panel member's
+  record against it and the task's measurement. `academy versus baseline /app/bot.py zilyana` plays it against the
+  baseline alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that
+  there.
 - `academy versus /app/old.py /app/bot.py zilyana` says whether a change made the bot better: two of your bots
   head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 58 zilyana

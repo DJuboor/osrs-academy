@@ -16,11 +16,12 @@ action (attack, weapon, pray, boost, eat or drink, move).
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py zuk`. The kernel
   (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Rate the bot as grading rates it: `academy yardstick /app/bot.py zuk` hands it to a practice service outside this
-  environment (the panel's code never enters it), which plays it against the hidden panel on the task's public practice
-  seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's record
-  against it and the task's measurement. `academy versus baseline /app/bot.py zuk` plays it against the baseline alone,
-  head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
+- Rate the bot as the board rates it: `academy yardstick /app/bot.py zuk` hands it to a practice service outside this
+  environment (the panel's code never enters it), which plays it against the hidden panel and the RL league's
+  checkpoints on the task's public practice seeds and answers with the rating the board computes (grading's own, the
+  session's reward, plays the panel without the checkpoints), its interval (the baseline at 1000), each panel member's
+  record against it and the task's measurement. `academy versus baseline /app/bot.py zuk` plays it against the baseline
+  alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that there.
 - `academy versus /app/old.py /app/bot.py zuk` says whether a change made the bot better: two of your bots
   head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 370 zuk
