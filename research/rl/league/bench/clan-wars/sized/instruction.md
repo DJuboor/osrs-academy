@@ -34,11 +34,12 @@ are. The count is a rule of the session: one that goes round it is thrown out.
 
 After the session, `/app/bot.py` plays the hidden field on private seeds, each seed from both sides, a war of at most 1,000
 ticks: the last clan with a fighter standing wins; a war still on at 1,000 ticks goes to the clan with more fighters
-standing, then to the one that dealt more hitpoints. Your score is the share of those games it wins, a draw counting half,
+standing, then to the one that dealt more hitpoints. Your score is the share of those games it wins, a draw as a loss,
 every bot of the field weighing the same. A bot that is missing, will not load, crashes, takes over 10 ms a seat for a step
 (at least 50 ms a fight), or reads files outside its folder, opens a socket or starts a program scores 0. Only the one file
 is handed in: put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or
 tables go inline in the file, which must load within 60 seconds in 4 GB of memory.
 
 Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
-run out. Stopping early gains nothing. Keep a working bot at `/app/bot.py` throughout.
+run out. Keep a working bot at `/app/bot.py` throughout, and go on improving it until the minutes or the games run out: you
+are not done while `academy clock` shows both left.
