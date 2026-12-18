@@ -28,6 +28,7 @@ backup_copy_to: ""             # an rsync destination the nightly backups are al
                                # {ip_address, ip_management, wiki_url, orb_url, copilot_url, invite_note}
 # client_signing_key: ~/.config/osrs-academy/client-signing.pem   # signs the client jar (`just client signing-key`, on this machine only)
 # client_update_key: ""        # the public half its clients trust, as `just client signing-key` prints it; unset: the committed one
+# client_icon: icon.png        # a PNG for the client's window and the players' apps (web.name names them); unset: the game's own
 # ios_app_id: lab.rsacademy.client   # the iPhone app's identifier: one Apple team owns each
 
 # The worlds: name: {id, preset, ...}; ports 43594 + id, agent HTTP 7790 + id. `just world add` and `just world remove` edit this block.

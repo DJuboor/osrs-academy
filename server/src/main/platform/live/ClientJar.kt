@@ -68,13 +68,18 @@ object ClientJar {
         return b != required && ships.subList(0, r).any { it["client"] == b }
     }
 
-    /** The friends' zips by the system a download names (client/justfile friends-bundle). */
-    val DOWNLOADS = mapOf("windows" to "osrs-academy-windows-x64.zip", "mac" to "osrs-academy-mac.zip")
+    /** The friends' zips by the system a download names, by how their file's name ends (client/justfile friends-zips:
+     *  <the client's brand>-windows-x64.zip, osrs-academy-mac.zip ...). */
+    val DOWNLOADS = mapOf("windows" to "-windows-x64.zip", "mac" to "-mac.zip")
+
+    /** The zip for [os] the last ship placed in [dir]: the newest file whose name ends as [DOWNLOADS] says; null: none. */
+    fun zip(os: String, dir: File = dir()): File? =
+        DOWNLOADS[os]?.let { end -> dir.listFiles { f -> f.isFile && f.name.endsWith(end) }?.maxByOrNull { it.lastModified() } }
 
     /** The zips the last ship placed in [dir], by system: {file, size, sha256 (the ship's <zip>.sha256; null without one)}. The website's download buttons are these. */
     fun downloads(dir: File = dir()): Map<String, Map<String, Any?>> =
-        DOWNLOADS.mapNotNull { (k, name) -> File(dir, name).takeIf { it.isFile }?.let { k to mapOf("file" to name, "size" to it.length(),
-            "sha256" to File(dir, "$name.sha256").takeIf { f -> f.isFile }?.readText()?.trim()?.takeIf { s -> SHA256.matches(s) }) } }.toMap()
+        DOWNLOADS.keys.mapNotNull { k -> zip(k, dir)?.let { k to mapOf("file" to it.name, "size" to it.length(),
+            "sha256" to File(dir, "${it.name}.sha256").takeIf { f -> f.isFile }?.readText()?.trim()?.takeIf { s -> SHA256.matches(s) }) } }.toMap()
     private val SHA256 = Regex("[0-9a-f]{64}")
 
     /** When client [build] first shipped (the ship's time), or null when the history does not name it. */
@@ -82,9 +87,10 @@ object ClientJar {
         build?.trim()?.removeSuffix("-dirty")?.let { b -> ships.firstOrNull { it["client"] == b }?.get("time")?.toString() }
 
     fun handle(ex: HttpExchange) {
-        val name = DOWNLOADS[ex.requestURI.path.removePrefix("/api/client/download/")]
-        if (name != null) {
-            if (File(dir(), name).isFile) ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$name\"")
+        val os = ex.requestURI.path.removePrefix("/api/client/download/")
+        if (os in DOWNLOADS) {
+            val name = zip(os)?.name ?: return Http.notFound(ex)
+            ex.responseHeaders.set("Content-Disposition", "attachment; filename=\"$name\"")
             return Http.file(ex, dir(), name)
         }
         if (ex.requestURI.path == "/api/client/notes") {

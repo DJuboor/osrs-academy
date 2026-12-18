@@ -1018,7 +1018,7 @@ NO_AI_PLACEHOLDERS = {
     "<domain>": "example.org", "<smtp host>": "smtp.example", "<world name>": "Example World",
     "<one line about the world>": "A test world.", "<Discord invite URL>": "https://discord.example/invite",
     "<source URL>": "https://source.example", "<source name>": "source", "<update key>": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8A",
-    "<home network>": "192.168.20.0/26", "<world subnet>": "10.43.60.0/24",
+    "<home network>": "192.168.20.0/26", "<world subnet>": "10.43.60.0/24", "<icon file>": "icon.png",
 }
 
 
@@ -1054,6 +1054,9 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
     assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
     assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
+    # And its players' client goes by its name and icon: the window, the zips, the apps and the files the proxy serves
+    assert (config.get(c, "brand"), config.get(c, "brand_file")) == ("Example World", "example-world")
+    assert config.get(c, "client_icon") == str(tmp_path / "icon.png") and "example-world-[0-9a-z-]+[.]zip" in config.caddyfile(c)
     # And its own pages and files take the place of the website's
     assert (config.web_config(c)["site_dir"], config.services_env(c)["SITE_DIR"]) == ("/site", "site")
     # And its own game dials: no strange box, no update chat line, shops at the item's value
@@ -1088,6 +1091,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     try:
         for path in config.AI_PAGES + ["/rl", "/static/bot.py"]:
             assert ask(path)[0] == 404, path
+        assert "drag <b>Example World</b> into Applications" in ask("/download")[1]  # its zips' app, by its name
         for path in serve.PAGES:
             if path in web["hide"]:
                 continue
@@ -1109,6 +1113,8 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
     assert "WORLD_SUBNET" not in config.env(ours, "express")
+    assert (config.get(ours, "brand"), config.get(ours, "brand_file"), config.get(ours, "client_icon")) == ("OSRS Academy", "osrs-academy", "")
+    assert config.files(ours) == config.FILES
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
     assert not {"strange_box", "update_chat_line", "shop_prices_from_value"} & set(keys(config.render(ours, "express")))
     assert "owner_networks" not in keys(config.render(ours, "express")) and "@staff_away" not in config.caddyfile({**ours, "domain": "example.org"})

@@ -73,6 +73,9 @@ class ClientJarTest {
         val hash = "ab".repeat(32)
         File(dir, "osrs-academy-windows-x64.zip.sha256").writeText("$hash\n")
         assertEquals(hash, ClientJar.downloads(dir)["windows"]!!["sha256"])
+        // another server's zips, under its own name (config's web.name: client/justfile friends-zips)
+        File(dir, "example-world-mac.zip").writeBytes(ByteArray(5))
+        assertEquals(mapOf("file" to "example-world-mac.zip", "size" to 5L, "sha256" to null), ClientJar.downloads(dir)["mac"])
         val ships = listOf(mapOf("client" to "a1", "time" to "2026-12-01T10:00:00+00:00"), mapOf("client" to "a1", "time" to "2026-12-02T10:00:00+00:00"))
         assertEquals("2026-12-01T10:00:00+00:00", ClientJar.shipped("a1-dirty", ships))
         assertNull(ClientJar.shipped("zz", ships))
@@ -93,7 +96,7 @@ class ClientJarTest {
         LiveTests.served
         val token = File.createTempFile("operator", ".token").apply { writeText("s3cret\n") }
         val (wasFile, wasOpen) = Access.file to Access.open
-        val zips = ClientJar.DOWNLOADS.values.map { File(ClientJar.dir(), it) }
+        val zips = listOf("osrs-academy-windows-x64.zip", "osrs-academy-mac.zip").map { File(ClientJar.dir(), it) }
         val kept = zips.associateWith { it.takeIf { f -> f.isFile }?.readBytes() }
         Access.file = { token }; Access.open = { false }
         fun get(path: String) = URL("http://127.0.0.1:${Mcp.port}$path").openConnection() as HttpURLConnection

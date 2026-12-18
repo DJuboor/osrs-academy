@@ -157,6 +157,7 @@ is under it.
 | `src/main/java/rt4/AcademyUpdate.java` `loadKey`, `justfile` `build` and `signing-key` | The update key a build's clients trust taken from config (`client_update_key`), so another server's clients take its own builds | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `925557381` | AGPL-3.0 with the client |
 | `src/main/java/rt4/AcademyClear.java`; `src/main/java/net/runelite/client/plugins/hiscores/HiscoresPanel.java`'s Runecraft | The standard renderer's scene clear a row at a time on all cores; the hiscores sidebar placing Runecraft by the world's own name | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `05bd9c07d`, `6ba01f9e2` | AGPL-3.0 with the client |
 | `title/` (7) | The title screen's art: the background, logo, login box and button as PNG | Taken from an installed client's files | unknown (Jagex game art) |
+| `src/main/java/rt4/AcademyBrand.java`, `justfile` `friends-zips`' `named` | The client's name, icon and window class from config (`web.name`, `client_icon`), in its window, zips, apps and folders | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `e7ecc0b8c`, `bbb81f270` | AGPL-3.0 with the client |
 
 ## Agents
 

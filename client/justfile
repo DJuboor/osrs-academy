@@ -45,6 +45,7 @@ _jdk:
 build: _jdk
     echo "$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . || echo -dirty)" > src/main/resources/academy-build.txt
     git show -s --format=%ct HEAD > src/main/resources/academy-stamp.txt   # the commit's time: a client stages only a newer stamp (AcademyUpdate.newer)
+    icon=$(uv run -q --script ../deploy/config.py get client_icon); if [ -n "$icon" ]; then cp "$icon" src/main/resources/academy-icon.png; else : > src/main/resources/academy-icon.png; fi  # config's client_icon, the window's (AcademyBrand.icon); empty: the game's own
     uv run -q --script ../deploy/config.py get client_update_key > src/main/resources/academy-update-key-config.txt  # another server's update key (AcademyUpdate.loadKey); empty: the committed academy-update-key.txt
     echo "${ACADEMY_LOGIN_MODULUS:-$(uv run -q --script ../deploy/config.py get login_modulus)}" > src/main/resources/academy-login-key.txt  # the worlds' login key's public half (AcademyLoginKey; ACADEMY_LOGIN_MODULUS: another config's, as ios/scripts/phone.sh passes the public worlds'); empty: 2009scape's
     jh="${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || true)}"; ${jh:+env JAVA_HOME="$jh"} mvn -q -B -DskipTests package  # Lombok does not run on a JDK past 21 (Homebrew's default 23 failed the build)
@@ -111,7 +112,9 @@ jre_mac_x86_64_sha256 := "e1ca13a72997986ae348ad38aa661807184295c41ec689b2b28f13
 # puts them, the downloadable client's config (deploy/config.py friends: the Express world's, a `domain`'s public names,
 # config.yaml's `friends:` keys over it), a Java 11 runtime and what a player double-clicks: `OSRS Academy.bat` in the
 # Windows folder, `OSRS Academy.app` on a Mac (a runtime for each chip inside: its launcher starts the Mac's own, so
-# there is one Mac download and nobody has to know their chip). The JREs are cached in target/jre.
+# there is one Mac download and nobody has to know their chip). The JREs are cached in target/jre. Another server's
+# name (config's web.name: deploy/config.py get brand) takes OSRS Academy's place in the files, folders and apps, and
+# config's client_icon the star's.
 [group("players' zips")]
 [doc("build, then the players' zips in target/friends/ (Windows x64, Mac) with a Java runtime inside")]
 friends-bundle: build friends-zips
@@ -126,6 +129,12 @@ friends-zips:
     set -euo pipefail
     out=target/friends jre=target/jre
     rm -rf "$out"; mkdir -p "$out" "$jre"
+    brand=$(uv run -q --script ../deploy/config.py get brand) slug=$(uv run -q --script ../deploy/config.py get brand_file)
+    icon=$(uv run -q --script ../deploy/config.py get client_icon)
+    named() { # a bundle file with this server's name in OSRS Academy's place (its name, its file name, the Mac app's id)
+        local b; b=$(printf '%s' "$brand" | sed 's/[&/\\]/\\&/g')
+        sed -e "s/OSRS Academy/$b/g" -e "s/osrs-academy/$slug/g" "$1"
+    }
     fetch() { # the archive once, its sha256 every time
         if [ ! -f "$jre/$1" ]; then
             curl -fsSL -o "$jre/$1.part" "https://github.com/adoptium/temurin11-binaries/releases/download/$(echo '{{jre_release}}' | sed 's/+/%2B/')/$1"
@@ -146,23 +155,24 @@ friends-zips:
     fetch "{{jre_mac_arm64}}" "{{jre_mac_arm64_sha256}}"
     fetch "{{jre_mac_x86_64}}" "{{jre_mac_x86_64_sha256}}"
 
-    w="$out/osrs-academy-windows-x64"
+    w="$out/$slug-windows-x64"
     stage "$w"
     unzip -q "$jre/{{jre_windows}}" -d "$w/jre.tmp" && mv "$w"/jre.tmp/* "$w/runtime" && rmdir "$w/jre.tmp"
-    sed 's/$/\r/' "friends/OSRS Academy.bat" > "$w/OSRS Academy.bat"
-    sed 's/$/\r/' friends/README.txt > "$w/README.txt"
+    named "friends/OSRS Academy.bat" | sed 's/$/\r/' > "$w/$brand.bat"
+    named friends/README.txt | sed 's/$/\r/' > "$w/README.txt"
 
     # the Mac's is an app: the launcher, the client as its resources, a runtime for each chip (`uname -m`'s name)
-    m="$out/osrs-academy-mac" app="$out/osrs-academy-mac/OSRS Academy.app"
+    m="$out/$slug-mac" app="$out/$slug-mac/$brand.app"
     stage "$app/Contents/Resources"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/runtime-arm64" "$app/Contents/runtime-x86_64"
     tar -xzf "$jre/{{jre_mac_arm64}}" -C "$app/Contents/runtime-arm64" --strip-components 1
     tar -xzf "$jre/{{jre_mac_x86_64}}" -C "$app/Contents/runtime-x86_64" --strip-components 1
-    cp friends/mac/Info.plist "$app/Contents/" && cp friends/mac/launcher "$app/Contents/MacOS/" && chmod 755 "$app/Contents/MacOS/launcher"
-    cp friends/README.txt "$m/"
+    named friends/mac/Info.plist > "$app/Contents/Info.plist" && named friends/mac/launcher > "$app/Contents/MacOS/launcher" && chmod 755 "$app/Contents/MacOS/launcher"
+    named friends/README.txt > "$m/README.txt"
     if [ "$(uname)" = Darwin ]; then # the icon and the signature are made with macOS's own tools
         jh="${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}"
-        "$jh/bin/java" -Djava.awt.headless=true ../ios/tools/Icon.java "$out/icon" "$out/icon/1024.png" # the phone app's star
+        if [ -n "$icon" ]; then mkdir -p "$out/icon" && sips -z 1024 1024 "$icon" --out "$out/icon/1024.png" >/dev/null   # config's client_icon
+        else "$jh/bin/java" -Djava.awt.headless=true ../ios/tools/Icon.java "$out/icon" "$out/icon/1024.png"; fi # the phone app's star
         mkdir "$out/icon/AppIcon.iconset"
         for s in 16 32 128 256 512; do
             sips -z $s $s "$out/icon/1024.png" --out "$out/icon/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null

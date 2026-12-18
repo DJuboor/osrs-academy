@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -474,6 +474,28 @@ def public_paths(c: dict) -> str:
                                                                or p.startswith(a + "*") for a in AI_PATHS))
 
 
+def client_brand(c: dict) -> str:
+    """The name the players' client goes by (its window, its zips, the Mac app, its folders): web.name, else ours."""
+    return str(c["web"].get("name") or "OSRS Academy")
+
+
+def brand_file(c: dict) -> str:
+    """client_brand as the zips' and folders' file name: lower case, a hyphen between words (osrs-academy)."""
+    return re.sub(r"[^a-z0-9]+", "-", client_brand(c).lower()).strip("-") or "osrs-academy"
+
+
+def client_icon(c: dict) -> str:
+    """client_icon: a PNG the client's window and the players' apps show in place of the game's own, as an absolute
+    path (a relative one from the config file's folder); empty: the game's own."""
+    icon = str(c.get("client_icon") or "")
+    return str((CONFIG.parent / Path(icon).expanduser()).resolve()) if icon else ""
+
+
+def files(c: dict) -> str:
+    """FILES with this config's zips' names (brand_file)."""
+    return FILES.replace("osrs-academy-", f"{brand_file(c)}-")
+
+
 def site_name(c: dict) -> str:
     """The name the website, its mail and the client's links go by: web.name, else the Express world's name."""
     return c["web"].get("name") or (table(c, "express")["name"] if "express" in c["worlds"] else ROLES["express"]["name"])
@@ -495,7 +517,7 @@ def caddyfile(c: dict) -> str:
     # the weights, which a browser shows as text and saves (as the website served them: the proxy's table has .md as
     # markdown and .pt as a console's page table, and no type for a name without a dot). The matchers by a name's end
     # are named ones: `header *.zip ...` reads *.zip as a header's name, and sets nothing
-    web = ("{names} {{\n\t@files path_regexp " + FILES + "\n\t@jar path */client.jar\n\t@zip path *.zip\n"
+    web = ("{names} {{\n\t@files path_regexp " + files(c) + "\n\t@jar path */client.jar\n\t@zip path *.zip\n"
            "\t@text path *.md */SHA256SUMS\n\t@weights path *.pt\n\thandle @files {{\n\t\troot * /srv\n\t\troute {{\n"
            "\t\t\theader Cache-Control \"public, max-age=300\"\n\t\t\theader /client/* Cache-Control \"public, max-age=86400\"\n"
            "\t\t\theader /client/version.json Cache-Control \"public, max-age=30\"\n\t\t\theader X-Content-Type-Options nosniff\n"
@@ -1058,6 +1080,12 @@ def get(c: dict, key: str) -> str:
         return str(c["ops"].get("game_feed_channel") or "")
     if key == "releases_repo":
         return releases_repo(c)
+    if key == "brand":  # the client's name: its window, zips and apps (client/justfile friends-zips)
+        return client_brand(c)
+    if key == "brand_file":
+        return brand_file(c)
+    if key == "client_icon":
+        return client_icon(c)
     if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])
