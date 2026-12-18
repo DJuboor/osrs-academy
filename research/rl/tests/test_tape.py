@@ -27,7 +27,7 @@ def practice(task: str) -> dict:
 def test_castle_wars_seed_0s_record_is_the_graded_game_to_its_score():
     seeds = practice("castle-wars")
     rec = tape.graded("castle-wars", baseline("castle-wars"), baseline("castle-wars"), seeds)
-    upto = {**seeds, "kits": seeds["kits"][:1]} if "kits" in seeds else {**seeds, "n": 1}
+    upto = g.first(seeds, 1)  # the record's own batch: a game's restore timers start by the seats the batch holds after it
     rows = g.match("castle-wars", [(baseline("castle-wars"), baseline("castle-wars"))], upto, kits=g.kits_for("castle-wars", upto))
     assert rec["result"] == next(r for r in rows if r["seed"] == 0 and r["side"] == 0)
     score = [f["s"] for f in rec["frames"] if "s" in f][-1]["score"]

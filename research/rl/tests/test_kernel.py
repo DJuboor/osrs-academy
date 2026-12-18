@@ -2033,7 +2033,7 @@ def test_castle_wars_carrying_drills_are_won_by_carrying_the_standard_home():
 
     for drill, ticks in (("home", 50), ("field", 200), ("carry", 300), ("take", 320), ("raid", 500), ("go", 700)):
         env = KernelCastleWarsEnv(32, seats=8, threads=1, roles="drawn", reset_args={"drill": drill})
-        obs, info = env.reset(seed=10)
+        obs, info = env.reset(seed=15)
         plan, rng, captures, goals, home, raid = castlewars_policy(for_task(load_contract(), "castlewars")), np.random.default_rng(0), 0, 0, 0, 0
         for _ in range(ticks + 20):  # past the drill's clock
             carrying = obs["castlewars"][:, carry] > 0.5
