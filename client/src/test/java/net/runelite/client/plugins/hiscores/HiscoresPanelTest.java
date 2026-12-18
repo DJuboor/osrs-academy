@@ -9,10 +9,10 @@ import java.util.List;
 import org.junit.Test;
 
 public class HiscoresPanelTest {
-	// the world sends a page's skills by skill id (Skills.SKILL_NAME), Overall first
+	// the world sends a page's skills by skill id (platform.live.Academy.SKILLS: Runecrafting as the client's "Runecraft"), Overall first
 	private static final String[] WORLD = {"Overall", "Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking",
 		"Woodcutting", "Fletching", "Fishing", "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer",
-		"Farming", "Runecrafting", "Hunter", "Construction", "Summoning", "Dungeoneering"};
+		"Farming", "Runecraft", "Hunter", "Construction", "Summoning", "Dungeoneering"};
 
 	private static HiscoresProfile page(String... names) {
 		HiscoresProfile p = new HiscoresProfile();
@@ -47,9 +47,14 @@ public class HiscoresPanelTest {
 			"Ranged", "Thieving", "Cooking",
 			"Prayer", "Crafting", "Firemaking",
 			"Magic", "Fletching", "Woodcutting",
-			"Runecrafting", "Slayer", "Farming",
+			"Runecraft", "Slayer", "Farming",
 			"Construction", "Hunter", "Summoning",
 			"Dungeoneering", "Combat", "Overall"), drawn(page(WORLD)));
+	}
+
+	@Test
+	public void runecraftingByEitherNameTakesItsPlaceInTheTab() {
+		assertEquals(Arrays.asList("Runecrafting", "Slayer", "Combat", "Overall"), drawn(page("Slayer", "Overall", "Runecrafting")));
 	}
 
 	@Test
