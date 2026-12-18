@@ -337,7 +337,7 @@ up_world() {
     on "( crontab -l 2>/dev/null | grep -v 'backup.sh $w' | grep -v 'health.sh $w' | grep -v 'bugs.py runner $w' | grep -v 'reports.sh $w' | grep -v '/prune.sh --yes' | grep -v '/monitor.py ' | grep -v '/discord.py ' | grep -v 'gamefeed.py run --world $w '; \
       ${feed:+echo '* * * * * flock -n $data/gamefeed-$w.lock python3 $data/current-$w/deploy/host/gamefeed.py run --world $w --data $data${site:+ --site https://$site}${ch:+ --channel $ch} >> $data/gamefeed.log 2>&1';} \
       ${rs3:+echo '*/5 * * * * ACADEMY_REMOTE=$data ACADEMY_REPORTS_S3=$rs3 $data/current-$w/deploy/host/reports.sh $w >> $data/reports.log 2>&1';} \
-      echo '30 4 * * * ACADEMY_REMOTE=$data${copy:+ ACADEMY_BACKUP_COPY_TO=$copy}${s3:+ ACADEMY_BACKUP_S3=$s3} $data/current-$w/deploy/host/backup.sh $w >> $data/backup.log 2>&1'; \
+      echo '$(cfg get backup_cron) * * * ACADEMY_REMOTE=$data${copy:+ ACADEMY_BACKUP_COPY_TO=$copy}${s3:+ ACADEMY_BACKUP_S3=$s3} $data/current-$w/deploy/host/backup.sh $w >> $data/backup.log 2>&1'; \
       echo '*/5 * * * * ACADEMY_REMOTE=$data $data/current-$w/deploy/host/health.sh $w'; \
       echo '0 5 * * * ACADEMY_REMOTE=$data bash $data/current-$w/deploy/host/prune.sh --yes >> $data/prune.log 2>&1'; \
       echo '2-59/5 * * * * python3 $data/current-$w/deploy/host/monitor.py $data/monitor.json >> $data/monitor.log 2>&1'; \
@@ -432,7 +432,8 @@ up_images() {
   fetch wiki academy-wiki
 }
 up_services() {
-  hostagent
+  if [ -n "$(cfg get host_agent)" ]; then hostagent
+  else on "systemctl --user disable --now academy-hostagent >/dev/null 2>&1 || true"; fi   # host_agent: false: none (its unit stopped if one was put in)
   # An image is rebuilt only when something it is made from moved since the services last went up. The wiki's: its own
   # files, the presets and sprites it copies, and the server's data tables and cache (drops, shops, spawns, items: most
   # of its knowledge store). A change to the server's code alone does not rebuild it: the store is dumped from a
@@ -445,7 +446,7 @@ up_services() {
   # seat, fight and wall servers) and the residents' (academy-agents) are pulled as published (deploy/publish.sh), and
   # their services restart when the image they run by changed.
   local envsum last lasta lastv lastw lastr lastenv lastc wiki=first agents="" viewer=first web=first camera="" rl="" code="" conf="" s id
-  envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; } | shasum | cut -c1-16)
+  envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; cfg get host_agent; cfg get viewer_unprivileged; } | shasum | cut -c1-16)
   lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
   if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
     web=$(git diff --name-only "$lastw" "$sha" -- web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
@@ -503,6 +504,9 @@ up_services() {
   # the Discord player's own folder, its user's alone, for the same reason
   if cfg services-env | grep -q '^DISCORD_PLAYER_'; then on "mkdir -p -m 700 $data/discordplayer"; fi
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
+  # host_agent: false: the website has no host agent's socket, group or token; viewer_unprivileged: the viewer as the host user
+  [ -n "$(cfg get host_agent)" ] || dc="$dc -f deploy/docker/services.no-hostagent.yml"
+  [ -z "$(cfg get viewer_unprivileged)" ] || dc="$dc -f deploy/docker/services.viewer.yml"
   on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
   # each image that moved: built here, or with a registry pulled under the same name
   for s in wiki viewer web camera; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $s >/dev/null"; fi; }; done
@@ -516,6 +520,8 @@ up_services() {
     on "docker network connect academy-${w}_default $s 2>/dev/null || true"
   done; done
   on "docker restart academy-services-tls-1 >/dev/null 2>&1 || true"   # the TLS proxy reads its sites only as it starts
+  # services_env_copy: false: the secrets' copy goes once the services run, this build's and any an earlier build left
+  [ -n "$(cfg get services_env_copy)" ] || on "rm -f $data/builds/*/.env.services"
   # an image not rebuilt keeps its mark, so what moved since is still seen next time
   [ -z "$wiki" ] || on "echo $sha > $data/services.sha"
   [ -z "$agents" ] || on "echo $(image_id agents) > $data/services.agents.id"

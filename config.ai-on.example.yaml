@@ -48,6 +48,8 @@ worlds:
 #   site_dir: site, a folder under data_dir whose pages/ and static/ files take the place of the website's own of the same name
 # wiki: {world_url: ""}        # the wiki as the worlds reach it, when not by its public name (its container by name)
 # host_cron: true              # `host: local` runs the worlds for good: backups, health check and host check in its crontab
+# backup_at: "04:30"           # the nightly backup's time, the host's own; host_agent: false: no host agent (no Capacity page);
+# viewer_unprivileged: true: the 3D viewer as the host user; services_env_copy: false: no copy of secrets.env left in a build
 # ops: {game_feed: true}       # the worlds' game feed to Discord (GAMEFEED_DISCORD_WEBHOOK in secrets.env; game_feed_channel: <id>)
 
 # Settings for every world. Any server setting works here, e.g. {world_bots: 20, enable_bots: false}.

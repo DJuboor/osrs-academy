@@ -34,6 +34,7 @@ web:
   admin_networks: [<home network>]   # the staff portal answers only from these networks (CIDR); unset: from anywhere
   site_dir: site                     # <data_dir>/site: its pages/ and static/ files (home.html, terms.html, privacy.html,
                                      # static/reel/player.mp4) take the place of the website's own of the same name
+  server_header: false               # no answer names the server's software (Caddy's, Python's)
 wiki: {world_url: "http://academy-services-wiki-1:7810"}   # the wiki as the worlds reach it inside Docker; players use port 443
 
 defaults:
@@ -47,6 +48,10 @@ defaults:
   shop_prices_from_value: true       # coin shops price from the item's value, not its 2009 store price
 
 host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
+backup_at: "04:30"                   # the nightly backup, in the host's own time
+host_agent: false                    # no host agent: the staff portal has no Capacity page, the website no way to the host
+viewer_unprivileged: true            # the 3D viewer runs as the host user, not root (its data folder the host user's first)
+services_env_copy: false             # the services' copy of secrets.env is deleted once they are up, old builds' too
 ops:                                 # the host's Discord add-ons, each off unless named
   game_feed: true                    # needs GAMEFEED_DISCORD_WEBHOOK in secrets.env
 

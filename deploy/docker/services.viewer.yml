@@ -1,0 +1,8 @@
+# config.yaml viewer_unprivileged: true (deploy/stack.sh adds this to services.yml): the 3D viewer runs as the host user,
+# not root, with no Linux capabilities and no new privileges. Its <data_dir>/viewer must be the host user's first
+# (`sudo chown -R <host user>: <data_dir>/viewer` once, where root made it).
+services:
+  viewer:
+    user: "${HOST_UID:-65534}:${HOST_GID:-65534}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
