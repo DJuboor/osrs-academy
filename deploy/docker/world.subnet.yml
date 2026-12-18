@@ -1,0 +1,11 @@
+# Added to world.yml for a world whose config names a `subnet` (config.py env: WORLD_SUBNET, WORLD_BRIDGE): the world's
+# own network on that subnet and under that bridge name, so a host's firewall or relay rules can name it. A network that
+# already exists keeps its old settings: take the world down (just down) before this takes effect.
+networks:
+  default:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: ${WORLD_BRIDGE}
+    ipam:
+      config:
+        - subnet: ${WORLD_SUBNET}

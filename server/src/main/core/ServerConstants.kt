@@ -352,6 +352,20 @@ class ServerConstants {
         @JvmField
         var INAUTHENTIC_CANDLELIGHT_RANDOM = false
 
+        /** academy: the strange box random event (world.strange_box). Off, the Mysterious Old Man hands none out, and a
+         *  box already held opens straight to a prize or drops away, and never multiplies */
+        @JvmField
+        var STRANGE_BOX = true
+
+        /** academy: an update's countdown also says "Update in 3:00: ..." in chat (world.update_chat_line); off, the
+         *  client's "System update in" timer alone says it */
+        @JvmField
+        var UPDATE_CHAT_LINE = true
+
+        /** academy: coin shops price from the item's value (world.shop_prices_from_value), not its 2009 store price */
+        @JvmField
+        var SHOP_PRICES_FROM_VALUE = false
+
         @JvmField
         var HOLIDAY_EVENT_RANDOMS = false
 

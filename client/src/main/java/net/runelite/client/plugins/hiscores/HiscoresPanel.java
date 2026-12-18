@@ -199,7 +199,11 @@ class HiscoresPanel extends PluginPanel
 	private static List<HiscoresProfile.Skill> inTabOrder(List<HiscoresProfile.Skill> skills)
 	{
 		List<HiscoresProfile.Skill> out = new ArrayList<>(skills);
-		out.sort(Comparator.comparingInt(s -> TAB.contains(s.skill) ? TAB.indexOf(s.skill) : TAB.size()));
+		// the world names Runecrafting "Runecraft", as the client's Skill does
+		out.sort(Comparator.comparingInt(s -> {
+			int i = TAB.indexOf("Runecraft".equals(s.skill) ? "Runecrafting" : s.skill);
+			return i >= 0 ? i : TAB.size();
+		}));
 		return out;
 	}
 

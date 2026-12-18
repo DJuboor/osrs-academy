@@ -607,12 +607,25 @@ def test_no_download_passes_through_the_website(base):
 
 def test_the_download_page_offers_four_ways_in_with_first_run_steps_hidden_until_offered():
     page = (serve.HERE / "pages/download.html").read_text()
-    for key in [*serve.DOWNLOADS, "ios", "server"]:
+    for key in ["windows", "mac", "ios", "server"]:  # and Linux's, hidden until offered (the next test)
         assert f'<div class="panel dl-card" data-os="{key}">' in page, key
     for key in [*serve.DOWNLOADS, "ios"]:
         assert f'<details class="how" data-os="{key}" hidden>' in page
     assert "Run anyway" in page and "Open Anyway" in page and 'href="/iphone"' in page
     assert "just up" in page and "just aws up" in page and 'href="{{link.repo}}" data-needs' in page
+
+
+def test_a_linux_zip_is_offered_only_where_a_ship_placed_one():
+    # Given a world whose ship placed a Linux zip beside Windows' (config's client_linux)
+    linux = {"http://express/api/client/version": (200, {"build": "abc1234", "downloads": {
+        "windows": {"file": "w.zip", "size": 7}, "linux": {"file": "example-world-linux-x64.zip", "size": 9}}})}
+    d = serve.Site({**CONFIG, "links": {}, "downloads": "/client/{build}/{file}"}, fetch=World(linux)).downloads()
+    # Then the page offers it, in its own card, which stays hidden on a site whose ships place none
+    assert [(p["key"], p["name"], p["url"]) for p in d["platforms"]] == [
+        ("windows", "Windows", "/client/abc1234/w.zip"), ("linux", "Linux", "/client/abc1234/example-world-linux-x64.zip")]
+    page = (serve.HERE / "pages/download.html").read_text()
+    assert '<div class="panel dl-card" data-os="linux" hidden>' in page and "~/.local/share" in page
+    assert "card.hidden = false" in (serve.HERE / "static/site.js").read_text() and "/Linux/.test(navigator.userAgent)" in (serve.HERE / "static/site.js").read_text()
 
 
 def test_a_signup_goes_to_the_account_home_with_the_token_and_the_visitors_address():
@@ -931,6 +944,33 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     bench = ask(base + "/bench")[2].decode()
     assert 'src="/static/reel/research.mp4"' in bench and 'data-task="duel-kits"' in bench and 'id="ladder"' in bench and 'id="bench-data"' in bench and "https://osrs-academy.org/bench" in bench
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
+
+
+def test_a_sites_own_folder_takes_the_place_of_pages_and_static_files_of_the_same_name(tmp_path):
+    # Given a site whose own folder has its home page, its terms and a film of its own, and nothing else
+    own = tmp_path / "own"
+    (own / "pages").mkdir(parents=True)
+    (own / "static" / "reel").mkdir(parents=True)
+    (own / "pages" / "home.html").write_text("<p>Our own home on {{site.name}}.</p>")
+    (own / "pages" / "terms.html").write_text("<p>Our own terms.</p>")
+    (own / "static" / "reel" / "player.mp4").write_bytes(b"our film")
+    (tmp_path / "secret.txt").write_text("not served")
+    serve.Handler.site = serve.Site({**CONFIG, "site_dir": str(own)}, fetch=World({}))
+    serve.Handler.sprites = serve.Handler.fonts = tmp_path
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{httpd.server_port}"
+    try:
+        # Then those pages are its own, in the site's shell and filled in, and the rest are the website's
+        home, terms, privacy = (ask(base + p)[2].decode() for p in ("/", "/terms", "/privacy"))
+        assert "Our own home on OSRS Academy." in home and "</html>" in home and "Our own terms." in terms
+        assert "<h2>Cookies</h2>" in privacy
+        # And its film is served in place of the website's, the website's other files as they are, nothing outside it
+        assert ask(base + "/static/reel/player.mp4")[2] == b"our film"
+        assert ask(base + "/static/site.css")[0] == 200
+        assert ask(base + "/static/../secret.txt")[0] == 404 and ask(base + "/static/%2e%2e/%2e%2e/secret.txt")[0] == 404
+    finally:
+        httpd.shutdown()
 
 
 def test_the_nav_keeps_related_pages_together(base):

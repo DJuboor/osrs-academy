@@ -12,9 +12,9 @@
     <details class="how" data-os="mac" hidden>
       <summary>First run</summary>
       <ol>
-        <li>Open the downloaded zip and drag <b>OSRS Academy</b> into Applications.</li>
+        <li>Open the downloaded zip and drag <b>{{site.name}}</b> into Applications.</li>
         <li>Double-click it. macOS says it could not verify the app: click <b>Done</b>.</li>
-        <li>Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, scroll to Security, and click <b>Open Anyway</b> beside OSRS Academy. It asks once.</li>
+        <li>Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, scroll to Security, and click <b>Open Anyway</b> beside {{site.name}}. It asks once.</li>
       </ol>
     </details>
   </div>
@@ -27,10 +27,24 @@
       <summary>First run</summary>
       <ol>
         <li>Right-click the downloaded zip, choose <b>Extract All</b>, and keep the folder.</li>
-        <li>In the folder, double-click <b>OSRS Academy</b>.</li>
+        <li>In the folder, double-click <b>{{site.name}}</b>.</li>
         <li>Windows says <i>Windows protected your PC</i>, because the game is not signed by a company yet: click <b>More info</b>, then <b>Run anyway</b>. It asks once.</li>
       </ol>
       <p class="dim">If <i>Smart App Control</i> blocks it, there is no Run anyway: it blocks every unsigned app, and this build is unsigned. Turning it off can only be undone by reinstalling Windows, so play on a Mac or an iPhone until a signed build is out.</p>
+    </details>
+  </div>
+
+  <div class="panel dl-card" data-os="linux" hidden>
+    <h2>Linux</h2>
+    <p>64-bit Intel or AMD.</p>
+    <p class="get"><span class="dim">Unavailable.</span></p>
+    <details class="how" data-os="linux" hidden>
+      <summary>First run</summary>
+      <ol>
+        <li>Unzip the download and keep the folder.</li>
+        <li>In the folder, run <b>{{site.name}}</b>'s <code>.sh</code> file (double-click and choose <b>Run</b>, or run it in a terminal).</li>
+        <li>The first start installs the game in <code>~/.local/share</code> and adds it to your app menu: start it from there after that, and delete the downloaded folder.</li>
+      </ol>
     </details>
   </div>
 

@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, client_linux, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -63,6 +63,7 @@ from __future__ import annotations
 
 import difflib
 import hashlib
+import ipaddress
 import json
 import os
 import pathlib
@@ -167,7 +168,7 @@ DEFAULT_NUMBERS = {"normal": 1, "express": 2, "quest": 3, "beta": 4, "dev": 5}
 # (<data_dir>/<name>), so it is refused until the config and the host's folders are renamed
 RENAMED = {"live": "express", "questing": "quest", "next": "beta", "scratch": "dev"}
 # a world's keys that are not server settings; `saves: own` keeps a world's own save directory in another's account group
-META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped", "about"}
+META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "address", "cpuset", "bind", "agent_bind", "role", "stopped", "about", "subnet", "bridge"}
 # a host the internet reaches (config names a `domain`): accounts one address may play in a day, as the engine's own default
 # (the 1000 of a home host let one machine play a farm of accounts on the public worlds)
 # and whose X-Forwarded-For and -Proto a world believes: the TLS proxy's. Caddy, on the host's network, reaches a world's
@@ -229,6 +230,9 @@ def load() -> dict:
     # the private key `just ship` signs the client jar with (friends' clients stage only a jar it signed: the client's
     # AcademyUpdate); on the machine that ships, never in the tree or on a host: `just client signing-key` makes it once
     c.setdefault("client_signing_key", "~/.config/osrs-academy/client-signing.pem")
+    # the public half the clients a build makes trust (another server's own key, base64 as `just client signing-key` prints
+    # it); empty: the committed client/src/main/resources/academy-update-key.txt
+    c.setdefault("client_update_key", "")
     # the shipping Mac keychain's "Developer ID Application: ..." identity: a ship signs the Mac app with it and has Apple
     # notarize it (client/friends/mac/notarize.sh, the App Store Connect key from ASC_KEY_ID and ASC_ISSUER_ID); empty, unsigned
     c.setdefault("mac_sign_id", "")
@@ -470,6 +474,28 @@ def public_paths(c: dict) -> str:
                                                                or p.startswith(a + "*") for a in AI_PATHS))
 
 
+def client_brand(c: dict) -> str:
+    """The name the players' client goes by (its window, its zips, the Mac app, its folders): web.name, else ours."""
+    return str(c["web"].get("name") or "OSRS Academy")
+
+
+def brand_file(c: dict) -> str:
+    """client_brand as the zips' and folders' file name: lower case, a hyphen between words (osrs-academy)."""
+    return re.sub(r"[^a-z0-9]+", "-", client_brand(c).lower()).strip("-") or "osrs-academy"
+
+
+def client_icon(c: dict) -> str:
+    """client_icon: a PNG the client's window and the players' apps show in place of the game's own, as an absolute
+    path (a relative one from the config file's folder); empty: the game's own."""
+    icon = str(c.get("client_icon") or "")
+    return str((CONFIG.parent / Path(icon).expanduser()).resolve()) if icon else ""
+
+
+def files(c: dict) -> str:
+    """FILES with this config's zips' names (brand_file)."""
+    return FILES.replace("osrs-academy-", f"{brand_file(c)}-")
+
+
 def site_name(c: dict) -> str:
     """The name the website, its mail and the client's links go by: web.name, else the Express world's name."""
     return c["web"].get("name") or (table(c, "express")["name"] if "express" in c["worlds"] else ROLES["express"]["name"])
@@ -491,7 +517,7 @@ def caddyfile(c: dict) -> str:
     # the weights, which a browser shows as text and saves (as the website served them: the proxy's table has .md as
     # markdown and .pt as a console's page table, and no type for a name without a dot). The matchers by a name's end
     # are named ones: `header *.zip ...` reads *.zip as a header's name, and sets nothing
-    web = ("{names} {{\n\t@files path_regexp " + FILES + "\n\t@jar path */client.jar\n\t@zip path *.zip\n"
+    web = ("{names} {{\n\t@files path_regexp " + files(c) + "\n\t@jar path */client.jar\n\t@zip path *.zip\n"
            "\t@text path *.md */SHA256SUMS\n\t@weights path *.pt\n\thandle @files {{\n\t\troot * /srv\n\t\troute {{\n"
            "\t\t\theader Cache-Control \"public, max-age=300\"\n\t\t\theader /client/* Cache-Control \"public, max-age=86400\"\n"
            "\t\t\theader /client/version.json Cache-Control \"public, max-age=30\"\n\t\t\theader X-Content-Type-Options nosniff\n"
@@ -499,6 +525,12 @@ def caddyfile(c: dict) -> str:
            "\t\t\theader @text Content-Type \"text/plain; charset=utf-8\"\n\t\t\theader @weights Content-Type application/octet-stream\n"
            "\t\t\tfile_server\n\t\t\trespond 404\n\t\t}}\n\t}}\n"
            "\thandle {{\n\t\treverse_proxy 127.0.0.1:{port}\n\t}}\n}}\n")
+    # the staff portal (/admin and its /api/admin/ calls) answers only from web.admin_networks (CIDR blocks); from anywhere
+    # else it is a 404. Caddy's path matcher is case-blind and reads the decoded path, so it covers every spelling the
+    # website itself would take for /admin. Unset: from anywhere
+    if nets := " ".join(str(ipaddress.ip_network(str(n), strict=False)) for n in (c["web"].get("admin_networks") or [])):
+        web = web.replace("\thandle @files", "\t@staff_away {{\n\t\tpath /admin /admin/* /api/admin /api/admin/*\n\t\tnot remote_ip "
+                          + nets + "\n\t}}\n\thandle @staff_away {{\n\t\trespond 404\n\t}}\n\thandle @files", 1)
     # the matchers below read the cleaned path and reverse_proxy sends the raw one: `/metrics/../api/world` matched as
     # `/api/world` and reached /metrics, so a `.` or `..` element or an empty one, escaped or not, is refused first
     world = ("{names} {{\n\t@operator header X-Academy-Token *\n\t@operator_old header X-Lab-Token *\n\t@unplain " + UNPLAIN.replace("{", "{{").replace("}", "}}") + "\n"
@@ -680,7 +712,11 @@ def env(c: dict, world: str) -> dict:
             "ACCOUNT_HOME": home(c, world), "SAVES": saves(c, world),
             "HOME_SAVES": "./data/players" if home(c, world) == world else f"../{home(c, world)}/data/players",
             "WALL_RUN": c["rl_wall_run"],  # world.yml: the one run under rl-runs whose match folders it mounts writable
-            **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {})}
+            **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {}),
+            # the world's network pinned to its `subnet` (CIDR) under its `bridge` name (default br-academy-<id>), for a host's
+            # firewall rules to name: deploy/docker/world.subnet.yml. Unset: Docker picks them
+            **({"WORLD_SUBNET": str(ipaddress.ip_network(str(c["worlds"][world]["subnet"]))),
+                "WORLD_BRIDGE": str(c["worlds"][world].get("bridge") or f"br-academy-{wid}")} if c["worlds"][world].get("subnet") else {})}
 
 
 def wiki_url(c: dict) -> str:
@@ -801,6 +837,8 @@ def services_env(c: dict) -> dict:
         **({"OSRS_FIGHT_URL": a["fight_url"]} if a.get("fight_url") else {}),
         # the website's released models (web: {research_dir}); unset, services.yml mounts <data_dir>/web/research
         **({"RESEARCH_DIR": c["web"]["research_dir"]} if c["web"].get("research_dir") else {}),
+        # the site's own pages and static files (web.site_dir, a folder under data_dir): services.yml mounts it at /site
+        **({"SITE_DIR": site_dir(c)} if site_dir(c) else {}),
     }
 
 
@@ -960,6 +998,15 @@ def mail_config(c: dict) -> dict:
     return out
 
 
+def site_dir(c: dict) -> str:
+    """web.site_dir: the folder under data_dir whose pages/ and static/ files take the place of the website's own of the
+    same name (another server's home page, terms and film); empty: none."""
+    d = str(c["web"].get("site_dir") or "").strip("/")
+    if d and (d.startswith("~") or ".." in Path(d).parts):
+        raise SystemExit(f"config.yaml: web.site_dir is a folder under data_dir (site), not {d!r}")
+    return d
+
+
 def web_config(c: dict) -> dict:
     """The website's config (web/serve.py): the worlds it lists (web.worlds; by default every public world the config
     names: Normal, Express, Questing and Beta) with their agent layers, the boards each keeps and its public /mcp where
@@ -993,6 +1040,7 @@ def web_config(c: dict) -> dict:
         "ai_play": ai_play(c),  # off: the site has no word of AI play (each page's no-AI form) and AI_PAGES answer 404
         "hide": list(dict.fromkeys((w.get("hide") or []) + ([] if ai_play(c) else AI_PAGES))),  # pages this site does not have
         "map_hide_wilderness": bool(c["defaults"].get("map_hide_wilderness")),  # the live map shows nobody in the Wilderness
+        **({"site_dir": "/site"} if site_dir(c) else {}),  # the site's own files, where services.yml mounts them
         # where a client zip is, never through the website: the TLS proxy's file of the world's build, else the world's own
         "downloads": (f"https://github.com/{releases_repo(c)}/releases/download/client-{{build}}/{{file}}" if releases_repo(c)
                       else f"{CLIENT_FILES}/{{build}}/{{file}}" if c["domain"] else downloads_url(c) + "{key}"),
@@ -1032,7 +1080,15 @@ def get(c: dict, key: str) -> str:
         return str(c["ops"].get("game_feed_channel") or "")
     if key == "releases_repo":
         return releases_repo(c)
-    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
+    if key == "brand":  # the client's name: its window, zips and apps (client/justfile friends-zips)
+        return client_brand(c)
+    if key == "brand_file":
+        return brand_file(c)
+    if key == "client_icon":
+        return client_icon(c)
+    if key == "client_linux":  # the players' zips include a Linux one (client/justfile friends-zips)
+        return "true" if c.get("client_linux") else ""
+    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])
 

@@ -14,6 +14,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
@@ -256,6 +257,15 @@ public class AcademyUpdateTest {
 	@Test
 	public void theClientCarriesTheShipsPublicKey() {
 		assertNotNull("academy-update-key.txt: `just client signing-key`", realKey);
+	}
+
+	/** Another server's build trusts the key its config names (client_update_key); without one, the committed key. */
+	@Test
+	public void aConfiguredKeyIsTrustedInPlaceOfTheCommittedOne() {
+		String mine = Base64.getEncoder().encodeToString(ships.getPublic().getEncoded());
+		String committed = Base64.getEncoder().encodeToString(realKey.getEncoded());
+		assertEquals(ships.getPublic(), AcademyUpdate.key(mine, committed));
+		assertEquals(realKey, AcademyUpdate.key("", committed));
 	}
 
 	@Test

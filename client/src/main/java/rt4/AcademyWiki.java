@@ -127,10 +127,24 @@ public final class AcademyWiki {
 		new Thread(() -> {
 			try {
 				java.awt.Desktop.getDesktop().browse(new java.net.URI(url));
-			} catch (Exception e) {
-				System.err.println("wiki: " + url + " not opened: " + e);
+			} catch (Throwable e) { // Desktop's browse needs GNOME's libraries on Linux: KDE and others throw, so the system's own opener
+				String[] cmd = opener(System.getProperty("os.name", ""), url);
+				try {
+					if (cmd == null) throw new java.io.IOException("not a web address");
+					new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+				} catch (Exception again) {
+					System.err.println("wiki: " + url + " not opened: " + e + "; " + again);
+				}
 			}
 		}, "academy-wiki").start();
+	}
+
+	/** The system's own command that opens [url] in a browser on [os]: xdg-open, open, Windows' URL handler; null: not a web address. */
+	static String[] opener(String os, String url) {
+		if (!url.startsWith("https://") && !url.startsWith("http://")) return null;
+		String o = os.toLowerCase();
+		return o.contains("win") ? new String[] {"rundll32", "url.dll,FileProtocolHandler", url}
+			: o.contains("mac") ? new String[] {"open", url} : new String[] {"xdg-open", url};
 	}
 
 	private AcademyWiki() {

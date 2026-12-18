@@ -64,7 +64,7 @@ object Classes {
             if (shop.currency != Items.COINS_995 || id in UNOPENED_SHOPS) continue
             for (si in shop.stock) {
                 val def = ItemDefinition.forId(si.itemId) ?: continue
-                val sells = Shop.fixedPriceItems[si.itemId] ?: max(1, def.cost) // the item's store price (Shop.getGPCost)
+                val sells = Shop.fixedPriceItems[si.itemId] ?: max(1, Shop.basePrice(def)) // the shop's base price (Shop.getGPCost)
                 out[si.itemId] = min(out[si.itemId] ?: sells, sells)
             }
         }

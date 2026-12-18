@@ -275,9 +275,8 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         mod = max(100, min(130, mod))
 
 
-        // academy: from the item's 2009 store price, the cache's own value (ItemDefinition.cost), not the market value the
-        // remap set (platform.market.Values), which drives alchemy's guide and the GE: a needle is 1 coin, not OSRS's 144
-        val price: Int = ceil(item.definition.cost * mod.toDouble() / 100.0).toInt()
+        // academy: from the shop's base price (basePrice)
+        val price: Int = ceil(basePrice(item.definition) * mod.toDouble() / 100.0).toInt()
         return max(price, 1)
     }
 
@@ -562,8 +561,16 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 		 * else its fixed price, else its store price (a general store resells what it is sold at that), less the diary discount
 		 * wherever it is worn. No coin shop pays more than this for one, so nothing bought can be sold back at a profit.
 		 */
+		/**
+		 * academy: what a coin shop prices [def] from, before its stock curve and the diary discount: the item's 2009 store
+		 * price, the cache's own value (ItemDefinition.cost), not the market value the remap set (platform.market.Values),
+		 * which drives alchemy's guide and the GE: a needle is 1 coin, not OSRS's 144. With world.shop_prices_from_value,
+		 * that market value.
+		 */
+		@JvmStatic fun basePrice(def: core.cache.def.impl.ItemDefinition): Int = if (core.ServerConstants.SHOP_PRICES_FROM_VALUE) def.value else def.cost
+
 		@JvmStatic fun lowestBuy(id: Int): Int =
-			content.diary.DiaryPerks.shopPrice(platform.market.Classes.shopPrice[id] ?: fixedPriceItems[id] ?: max(1, itemDefinition(id).cost), true)
+			content.diary.DiaryPerks.shopPrice(platform.market.Classes.shopPrice[id] ?: fixedPriceItems[id] ?: max(1, basePrice(itemDefinition(id))), true)
 
 		// Items with fixed prices that don't fluctuate based on stock (both buy & sell price)
 		val fixedPriceItems = mapOf(

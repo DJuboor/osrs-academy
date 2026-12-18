@@ -115,6 +115,19 @@ public class AcademyAccountsTest {
 		assertEquals(win, AcademyAccounts.dir("Windows 11", local.getPath(), here)); // and again, with nothing left to move
 	}
 
+	/** Another server's client keeps its tokens in a folder of its own name (config.json's brand). */
+	@Test
+	public void anotherServersClientKeepsItsOwnFolder() throws Exception {
+		File here = dir(), local = Files.createTempDirectory("localappdata").toFile();
+		GlobalJsonConfig.instance = new GlobalJsonConfig();
+		GlobalJsonConfig.instance.brand = "Example World";
+		try {
+			assertEquals(new File(local, "Example World"), AcademyAccounts.dir("Windows 11", local.getPath(), here));
+		} finally {
+			GlobalJsonConfig.instance = null;
+		}
+	}
+
 	/** The token that stands in for a two-factor code here is kept for the computer, with no account's name beside it. */
 	@Test
 	public void thisComputersTokenIsKeptAndNamesNoAccount() {

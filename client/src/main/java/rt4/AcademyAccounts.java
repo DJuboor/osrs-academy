@@ -85,14 +85,14 @@ public final class AcademyAccounts {
 	/**
 	 * Beside the game ([here]: the Mac app's Application Support, the phone's own files), except on Windows: there the
 	 * game's folder is wherever the zip was unpacked (the Desktop, Documents, a shared drive) and a file's permissions are
-	 * not this user's alone, so the tokens go under %LOCALAPPDATA%\OSRS Academy, the file beside the game moved there
-	 * once.
+	 * not this user's alone, so the tokens go under %LOCALAPPDATA%\<the client's brand: OSRS Academy>, the file beside
+	 * the game moved there once.
 	 */
 	static File dir(String os, String localAppData, File here) {
 		if (!os.startsWith("Windows") || localAppData == null || localAppData.isEmpty()) {
 			return here;
 		}
-		File dir = new File(localAppData, "OSRS Academy");
+		File dir = new File(localAppData, GlobalJsonConfig.brand());
 		File was = new File(here, FILE), now = new File(dir, FILE);
 		try {
 			if (was.isFile() && !now.exists()) {

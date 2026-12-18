@@ -182,9 +182,12 @@ if [ -n "$why_client" ]; then
     MAC_SIGN_ID="$sid" just client build >/dev/null
   fi
   client=$(unzip -p "$jar" academy-build.txt | tr -d '[:space:]')
-  # signed, by the key whose public half the jar carries (else the clients it reaches could not take the next one)
-  [ "$(openssl pkey -in "$signkey" -pubout -outform DER | openssl base64 -A)" = "$(unzip -p "$jar" academy-update-key.txt | tr -d '[:space:]')" ] \
-    || { echo "ship: the jar's academy-update-key.txt is not $signkey's public half"; exit 1; }
+  # signed, by the key whose public half the jar carries (else the clients it reaches could not take the next one): config's
+  # client_update_key where it names one (academy-update-key-config.txt), else the committed academy-update-key.txt
+  trusted=$(unzip -p "$jar" academy-update-key-config.txt 2>/dev/null | tr -d '[:space:]' || true)
+  [ -n "$trusted" ] || trusted=$(unzip -p "$jar" academy-update-key.txt | tr -d '[:space:]')
+  [ "$(openssl pkey -in "$signkey" -pubout -outform DER | openssl base64 -A)" = "$trusted" ] \
+    || { echo "ship: the jar's update key is not $signkey's public half (client_update_key, else academy-update-key.txt)"; exit 1; }
   # client.jar.sig over the jar alone, for the clients before build stamps; client.jar.stamp.sig over "<stamp>:<sha256>",
   # the build's commit time with the jar's hash, which a client takes only when the stamp is newer than its own (AcademyUpdate.newer)
   sig=client/target/client.jar.sig stampsig=client/target/client.jar.stamp.sig

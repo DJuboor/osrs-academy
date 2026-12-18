@@ -27,11 +27,15 @@ backup_copy_to: ""             # an rsync destination the nightly backups are al
 # friends: {}                  # where players reach the worlds at another address than this machine's, for the downloadable client:
                                # {ip_address, ip_management, wiki_url, orb_url, copilot_url, invite_note}
 # client_signing_key: ~/.config/osrs-academy/client-signing.pem   # signs the client jar (`just client signing-key`, on this machine only)
+# client_update_key: ""        # the public half its clients trust, as `just client signing-key` prints it; unset: the committed one
+# client_icon: icon.png        # a PNG for the client's window and the players' apps (web.name names them); unset: the game's own
+# client_linux: true           # a Linux zip beside Windows' and the Mac's; unset: none
 # ios_app_id: lab.rsacademy.client   # the iPhone app's identifier: one Apple team owns each
 
 # The worlds: name: {id, preset, ...}; ports 43594 + id, agent HTTP 7790 + id. `just world add` and `just world remove` edit this block.
 worlds:
   express: {id: 6, preset: express}   # the world people play: 400 ms tick. preset: authentic is 2009's rates and tick
+                                      # subnet: 10.43.60.0/24, bridge: br-x: its Docker network pinned (a host's firewall rules)
   # dev: {id: 7, preset: research}    # the dev world: fixtures on, for the harness (`just verify`), `just ship` and test clients
   # normal: {id: 5}                   # 2009's rates and tick, on Express's accounts with its own characters
   # beta: {id: 9}                     # Beta, the manual-test world: Express's build and accounts, its own characters
@@ -40,6 +44,8 @@ worlds:
 # web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}
 #   the public website (port 7850, web/README.md). name: its brand, default the Express world's name, also the client's window title;
 #   hide: [/rl] the pages it does not have; discord: its links and the client's login-screen button. A world's about: is its line there.
+#   admin_networks: [192.0.2.0/24] the networks the staff portal answers (CIDR); unset: from anywhere
+#   site_dir: site, a folder under data_dir whose pages/ and static/ files take the place of the website's own of the same name
 # wiki: {world_url: ""}        # the wiki as the worlds reach it, when not by its public name (its container by name)
 # host_cron: true              # `host: local` runs the worlds for good: backups, health check and host check in its crontab
 # ops: {game_feed: true}       # the worlds' game feed to Discord (GAMEFEED_DISCORD_WEBHOOK in secrets.env; game_feed_channel: <id>)
@@ -51,6 +57,9 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # ai_at_once (0: no cap; unset: 10, down to 3 as the world nears player_cap), characters_per_address (20; 0: no cap)
                                # ai_play: false: no AI play (see config.no-ai.example.yaml); map_hide_wilderness: true: nobody the game
                                # counts as in the Wilderness is on the live map; game_feed: true: levels, quests, deaths and drops to ops.game_feed
+                               # owner_networks: [192.0.2.0/24]: owners and administrators log in only from these IPv4 networks
+                               # strange_box: false: no strange box random event; update_chat_line: false: an update's countdown without
+                               # its chat line; shop_prices_from_value: true: coin shops price from the item's value, not its store price
 
 # AI models and the residents
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on this host (selfhost: true)

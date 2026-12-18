@@ -6,6 +6,7 @@ import content.event.random.kidnapPlayer
 import core.api.*
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
+import core.ServerConstants
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -122,6 +123,14 @@ object StrangeBox {
         for ((i, c) in ANSWERS.withIndex()) setInterfaceText(player, puzzle.options[i], IFACE, c)
     }
 
+    /** With world.strange_box off, a box held from before: it goes, and its prize comes as for a right answer, with no puzzle. */
+    fun openWithoutPuzzle(player: Player) {
+        if (!removeItem(player, Items.STRANGE_BOX_3062)) return
+        val prize = LOOT.roll(player).firstOrNull() ?: return sendMessage(player, "The box falls apart in your hands.")
+        addItemOrDrop(player, prize.id, prize.amount)
+        sendItemDialogue(player, prize.id, "The box falls open, leaving you with ${if (prize.id == Items.COINS_995) "${prize.amount} coins" else "a ${getItemName(prize.id).lowercase()}"}.")
+    }
+
     fun answer(player: Player, button: Int) {
         val puzzle = getAttribute<Puzzle?>(player, ATTR, null) ?: return
         removeAttribute(player, ATTR)
@@ -147,10 +156,14 @@ object StrangeBox {
 class StrangeBoxListeners : InteractionListener, InterfaceListener {
     override fun defineListeners() {
         on(Items.STRANGE_BOX_3062, IntType.ITEM, "open") { player, _ ->
-            StrangeBox.open(player)
+            if (ServerConstants.STRANGE_BOX) StrangeBox.open(player) else StrangeBox.openWithoutPuzzle(player)
             return@on true
         }
         on(Items.STRANGE_BOX_3062, IntType.ITEM, "drop") { player, _ ->
+            if (!ServerConstants.STRANGE_BOX) {
+                if (removeItem(player, Items.STRANGE_BOX_3062)) sendMessage(player, "The box crumbles to dust.")
+                return@on true
+            }
             sendMessage(player, "The box slips out of your hands, and another one appears in your pack!")
             StrangeBox.give(player)
             return@on true
@@ -167,10 +180,10 @@ class StrangeBoxListeners : InteractionListener, InterfaceListener {
     }
 }
 
-/** Ignored boxes multiply: every five minutes a player holding one gets another. */
+/** Ignored boxes multiply: every five minutes a player holding one gets another (not while world.strange_box is off). */
 class StrangeBoxTimer : RSTimer(500, "strangebox", isSoft = true, isAuto = true) {
     override fun run(entity: Entity): Boolean {
-        if (entity is Player && inInventory(entity, Items.STRANGE_BOX_3062)) {
+        if (entity is Player && inInventory(entity, Items.STRANGE_BOX_3062) && ServerConstants.STRANGE_BOX) {
             StrangeBox.give(entity)
             sendMessage(entity, "Your strange box hums, and another one appears.")
         }

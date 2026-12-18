@@ -698,6 +698,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			canvasHeight = frameHeight;
 			topMargin = 0;
 			instance = this;
+			AcademyBrand.windowClass(); // academy: before the first window
 			frame = new Frame();
 			frame.setTitle("Jagex");
 			frame.setResizable(true);
@@ -711,7 +712,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			if (!AcademyDriver.ENABLED) {
 				frame.toFront();
 			}
-                        frame.setIconImage(new javax.swing.ImageIcon(getClass().getResource("/saradomin.png")).getImage());
+                        frame.setIconImage(AcademyBrand.icon()); // academy: config's client_icon, else the game's own
 			@Pc(44) Insets insets = frame.getInsets();
 			frame.setSize(insets.left + frameWidth + insets.right, insets.top + frameHeight + insets.bottom);
                         configureTargetFPS();

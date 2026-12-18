@@ -125,7 +125,7 @@ enum class RandomEvents(val npc: RandomEventNPC, val loot: WeightBasedTable? = n
         }
 
         fun getNonSkillRandom() : RandomEvents {
-            return nonSkillList.random()
+            return nonSkillList.filter { it != STRANGE_BOX || ServerConstants.STRANGE_BOX }.random() // academy: world.strange_box
         }
 
         private fun populateMappings() {
