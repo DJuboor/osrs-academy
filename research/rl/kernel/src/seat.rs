@@ -1242,6 +1242,10 @@ impl Episode {
             self.enter();
         }
         self.respawning = !self.team() && self.f().hp(0) == Some(0);
+        // Boss.begin: a party's member on its way back is out of the room once its teleport has landed, no monster after it
+        if self.benched && !self.team() {
+            self.fm().stand(false);
+        }
         self.teleport_at = -1;
         // a trip has no bank: no spares
         self.spares = vec![if self.hour() { self.legs.spares } else { 0 }; self.gear().len()];
@@ -1680,6 +1684,11 @@ impl Episode {
             self.benched = false;
             self.fm().stand(true);
             self.respawning = self.f().hp(0) == Some(0);
+            // Boss.settle: its familiar called in beside it at once (Familiar.call)
+            if self.fam.out {
+                let me = self.f().site().1;
+                (self.fam.at, self.fam.me) = ((me.0, me.1 + 1), me);
+            }
         }
         self.snapshot();
         self.fm().take_taken();

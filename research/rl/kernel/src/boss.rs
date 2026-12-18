@@ -1174,26 +1174,29 @@ impl Fight {
         let tick = self.tick;
         if h.at == 0 {
             if self.p.dead {
-                return;
-            }
-            let mut est = h.est;
-            if h.slam {
-                let prayed = self.p.praying(P_MISSILES);
-                if prayed {
-                    est = 0;
+                // a hit on a fallen player (a chamber's death has no death sequence) stops its combat again (handleImpact
+                // at 0 hitpoints); its onImpact's retaliation and armour wear still follow
+                self.player_died();
+            } else {
+                let mut est = h.est;
+                if h.slam {
+                    let prayed = self.p.praying(P_MISSILES);
+                    if prayed {
+                        est = 0;
+                    }
+                    self.account(prayed, h.most, 1);
+                    self.taken_by[1] += est;
                 }
-                self.account(prayed, h.most, 1);
-                self.taken_by[1] += est;
-            }
-            // a splash lands nothing, but the swing's onImpact still comes (the retaliation below)
-            if let Some(t) = self.tape.as_deref_mut() {
-                t.hit(0, est.clamp(0, self.p.hp), if est >= 0 { 1 } else { -1 });
-            }
-            if est >= 0 {
-                let est = est.min(self.p.hp);
-                self.p.hp -= est;
-                if self.p.hp < 1 {
-                    self.player_died();
+                // a splash lands nothing, but the swing's onImpact still comes (the retaliation below)
+                if let Some(t) = self.tape.as_deref_mut() {
+                    t.hit(0, est.clamp(0, self.p.hp), if est >= 0 { 1 } else { -1 });
+                }
+                if est >= 0 {
+                    let est = est.min(self.p.hp);
+                    self.p.hp -= est;
+                    if self.p.hp < 1 {
+                        self.player_died();
+                    }
                 }
             }
             // auto retaliate: a player idle when hit fights back (one just fallen too: its onImpact follows the death)
@@ -1626,7 +1629,8 @@ impl Fight {
         if !t.up() {
             return;
         }
-        let attacking = t.c.running && t.c.victim > 0 && self.mobs[t.c.victim as usize - 1].up(tick);
+        // CombatPulse.isAttacking: a victim in its death sequence is still active
+        let attacking = t.c.running && t.c.victim > 0 && { let m = &self.mobs[t.c.victim as usize - 1]; m.died >= 0 || m.up(tick) };
         if !attacking && (self.p.attacking() || self.p_combat_until > tick) {
             let v = if self.p.c.victim > 0 { self.p.c.victim } else { self.p_attacker };
             if v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick) {

@@ -2493,7 +2493,8 @@ impl Fight {
         if !t.up() {
             return;
         }
-        let attacking = t.c.running && t.c.victim > 0 && self.mobs[t.c.victim as usize - 1].up(tick);
+        // CombatPulse.isAttacking: a victim in its death sequence is still active
+        let attacking = t.c.running && t.c.victim > 0 && { let m = &self.mobs[t.c.victim as usize - 1]; !m.gone && m.died >= 0 || m.up(tick) };
         if !attacking && (self.p.attacking() || (tick - self.p.combat_time) * 600 < 10_000) {
             let v = if self.p.c.victim > 0 { self.p.c.victim } else { self.p_attacker };
             if v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick) {
@@ -4271,17 +4272,27 @@ impl crate::seat::Room for Fight {
         self.door = None;
     }
     fn stand(&mut self, inside: bool) {
-        // out: another region (Boss.OUTSIDE), off this room's ground, no monster after it; in: a teleport to the door, whose
-        // scene is built at the first tick
+        // out: another region (Boss.OUTSIDE), off this room's ground; in: a teleport to the door, whose scene is built at the
+        // first tick (Boss.settle's updateTeleport: at once)
         if !inside {
+            if self.p.w.at() != OUTSIDE {
+                // the fixture's teleport out lands at the player's own tick, after the lair's NPCs have ticked (as its
+                // teleport to the door: Fight::fixture): they see the player where it fell, and one after it swings at it
+                self.p.teleport = Some(OUTSIDE);
+                return;
+            }
+            // once it has landed (Boss.begin) no monster stays after it, and it fights nothing till it comes in again (an
+            // interaction lock: a hit still on its way does not draw it back in)
             for k in (0..self.n).filter(|&k| self.mobs[k].c.victim == 0 && self.mobs[k].vp as usize == self.me).collect::<Vec<_>>() {
                 self.mobs[k].c.running = false;
                 self.mobs[k].c.victim = -1;
             }
+            self.p.lock_until = i32::MAX;
+            return;
         }
-        let at = if inside { self.general().start } else { OUTSIDE };
+        let at = self.general().start;
         self.p.w = Walker::new(at.0, at.1);
-        (self.p.teleport, self.p.scene) = (None, OUTSIDE);
+        (self.p.teleport, self.p.scene, self.p.lock_until) = (None, OUTSIDE, 0);
     }
     fn outfit(&mut self, levels: [i32; 5], supplies: f64) {
         let kit = self.kit();

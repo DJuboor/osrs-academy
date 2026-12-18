@@ -474,9 +474,9 @@ object Boss {
             "bank" to emptyList<Any>(), "specialEnergy" to 100, "prayerPoints" to stats.getValue("Prayer"), "quests" to b.quests.associateWith { 100 },
             "attributes" to mapOf(content.quest.kingsransom.KnightWaves.ATTR_DONE to true), "spellbook" to b.spellbook) +
             (if (spell >= 0) mapOf("autocast" to spell) else emptyMap())
-        // its food as a seat's own is counted ([own]): whatever it is, at least 1 where the observation divides by it
+        // its food as a seat's own is counted ([own]), the familiar's sharks with it: at least 1 where the observation divides by it
         return Kit("own", ranged, listOfNotNull(weapon, at(worn, 5), if (ranged) ammo?.first else null), special, if (hand == null) 101 else SPECIAL_COST.getValue(hand), boost,
-            potions, max(1, b.foods), max(1, b.combos), worn, ammo, runes, "the loadout the player brings", eats = listOf(b.food), stats = stats, spell = spell, laid = fixture)
+            potions, max(1, b.foods), max(1, b.combos), worn, ammo, runes, "the loadout the player brings", eats = listOf(FOOD, MANTA, b.food).distinct(), stats = stats, spell = spell, laid = fixture)
     }
 
     // ---- the generals ----
@@ -1540,6 +1540,10 @@ object Boss {
     private fun walking(p: Player) = GameWorld.ticks < (away[p.username] ?: 0)
     /** Where [p]'s next episode stands it in the room at [at]: its door, or outside while it walks back. */
     fun place(p: Player, at: Location): Location = if (walking(p)) OUTSIDE else at
+    /** Where [p] stands from [f]'s chamber's south-west corner as a view reads it: a party's member on its way back off every
+     *  lair's ground at (-4096, -4096), the same wherever its room's copy lies (the kernel's OUTSIDE). */
+    fun seen(f: Fight, p: Player): Pair<Int, Int> =
+        if (f.benched && f.g.stage == null) -4096 to -4096 else (p.location.x - f.chamber.southWestX) to (p.location.y - f.chamber.southWestY)
     /** No seat of [players] walks back any more (a new set's world). */
     fun rested(players: List<String>) { away.keys.removeIf { k -> players.any { it.equals(k, true) || it.equals(k.replace(' ', '_'), true) } } }
 
@@ -1711,6 +1715,9 @@ object Boss {
             for (id in gear(f.kit)) f.spares[id] = l.spares
         }
         look(f)
+        // a party's member on its way back is out of the room once its teleport has landed: no monster there stays after it,
+        // and it fights nothing (a hit still on its way from the room does not draw it back in) till it comes in again
+        if (f.benched && staged == null) { for (n in f.npcs) n?.properties?.combatPulse?.takeIf { it.getVictim() === p }?.stop(); p.locks.lockInteractions(1 shl 20) }
         (e.params["boss"] as? Start)?.let { start(f, p, it) }
         // what the first step counts from: each NPC's hitpoints while it stands (settle's own rule), and a boss not standing
         // (a room joined while he dies or waits to respawn) is a kill only once he stands again
@@ -2060,7 +2067,11 @@ object Boss {
         if (f.benched && f.g.stage == null) { // a party's member on its way back: in at the door once its legs are walked
             if (!walking(p)) {
                 f.benched = false
-                p.properties.teleportLocation = f.start; p.walkingQueue.updateTeleport()
+                p.properties.teleportLocation = f.start; p.walkingQueue.updateTeleport(); p.locks.unlockInteraction()
+                p.removeAttribute(PlayArea.LEFT) // its way out was the fixture's placing, not a leave of the room
+                p.properties.combatPulse.updateStyle() // the kit's autocast measures its reach, not the staff's (the fixture set it after the staff)
+                // and its familiar with it at once: left where it waited, a lean world ticks it no more (Lean.ticks) and it never follows
+                familiar(p)?.let { if (it.call()) it.walkingQueue.updateTeleport() }
                 f.respawning = f.npcs[0]?.let { !alive(it) } == true
             }
             look(f); for (i in f.npcs.indices) f.hp[i] = stood(f, i)
@@ -2265,6 +2276,7 @@ object Boss {
 
     fun observe(e: Episodes.Episode, f: Fight, p: Player, ev: DoubleArray, L: Layout = BOSS_LAYOUT): Map<String, List<Double>> {
         val kit = f.kit
+        val me = seen(f, p)
         val pc = p.properties.combatPulse
         val victim = pc.getVictim()?.takeIf { pc.isAttacking }
         val target = f.npcs.indexOfFirst { it != null && it === victim } + 1
@@ -2276,7 +2288,7 @@ object Boss {
             wait(p.clocks[Clocks.NEXT_CONSUME] + 1, 3), wait(p.clocks[Clocks.NEXT_DRINK] + 1, 3), b(victim != null)) +
             Duel.oneHot(target, 1 + L.slots) + OVERHEADS.map { b(p.prayer.get(it)) } + b(p.prayer.get(kit.boost)) +
             listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).map { lvl(it) / 99.0 } + listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).map { boost(it) } +
-            listOf(b(p.equipment[3]?.id == kit.main[0]), b(p.equipment[3]?.id == kit.special[0]), (p.location.x - f.chamber.southWestX) / 16.0, (p.location.y - f.chamber.southWestY) / 16.0,
+            listOf(b(p.equipment[3]?.id == kit.main[0]), b(p.equipment[3]?.id == kit.special[0]), me.first / 16.0, me.second / 16.0,
                 b(p.walkingQueue.isMoving), per(if (kit.key == "own") fish(p, kit) else Duel.count(p, FOOD), kit.foods), per(Duel.count(p, COMBO), kit.combos)) +
             (0 until L.potions).map { k -> if (kit.potions[k] > 0) kindDoses(p, kit, k) / (4.0 * kit.potions[k]) else 0.0 } + listOf(p.inventory.freeSlots() / 28.0) +
             (inc.firstOrNull()?.let { s -> listOf((s.lands - GameWorld.ticks + 1) / 8.0) + Duel.oneHot(s.style, 3) } ?: List(4) { 0.0 }) +
@@ -2288,8 +2300,9 @@ object Boss {
             val up = alive(n); val nc = n.properties.combatPulse
             val sw = n.getAttribute<Swing?>(SWING, null)
             val def = n.skills.getStaticLevel(Skills.DEFENCE).coerceAtLeast(1)
+            val dx = n.location.x - f.chamber.southWestX - me.first; val dy = n.location.y - f.chamber.southWestY - me.second
             listOf(b(up), if (up) n.skills.lifepoints.toDouble() / max(1, n.skills.maximumLifepoints) else 0.0, (if (up) n.skills.lifepoints else 0) / 255.0,
-                (n.location.x - p.location.x) / 16.0, (n.location.y - p.location.y) / 16.0, cheb(n.location, p.location) / 16.0,
+                dx / 16.0, dy / 16.0, max(abs(dx), abs(dy)) / 16.0,
                 b(up && reach(p, n)), b(up && nc.isAttacking && nc.getVictim() === p), if (up) wait(nc.getNextAttack(), 8) else 0.0,
                 b(sw != null && sw.tick >= f.since)) + Duel.oneHot(sw?.style ?: -1, 3) +
                 listOf(sw?.let { min(16, GameWorld.ticks - it.tick) / 16.0 } ?: 1.0, if (up) 0.0 else min(1.0, wait(n.respawnTick, 50)),
@@ -2345,7 +2358,9 @@ object Boss {
      *  numbers (DuelMacro.attackRoll, maxHit: no stance, no set effect), the kit's boost prayer on where its levels reach it. */
     private fun arms(f: Fight, p: Player): List<Pair<Double, Int>> {
         val pc = p.properties.combatPulse
-        val foe = (pc.getVictim() as? NPC)?.takeIf { pc.isAttacking && it in f.npcs } ?: f.npcs.filterNotNull().filter { alive(it) }.minByOrNull { cheb(it.location, p.location) }
+        val me = seen(f, p) // the nearest where the view stands it (a member on its way back: off every lair's ground)
+        val foe = (pc.getVictim() as? NPC)?.takeIf { pc.isAttacking && it in f.npcs } ?: f.npcs.filterNotNull().filter { alive(it) }
+            .minByOrNull { max(abs(it.location.x - f.chamber.southWestX - me.first), abs(it.location.y - f.chamber.southWestY - me.second)) }
             ?: return List(3) { 0.0 to 0 }
         val open = p.skills.getStaticLevel(Skills.PRAYER) >= f.kit.boost.level && p.skills.getStaticLevel(Skills.DEFENCE) >= (if (f.kit.boost == PrayerType.PIETY) 70 else if (f.kit.boost == PrayerType.CHIVALRY) 65 else 1)
         fun mult(s: Int) = if (open) DuelMacro.boost(listOf(f.kit.boost), s) else 0.0

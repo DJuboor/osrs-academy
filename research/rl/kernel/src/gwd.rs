@@ -1904,7 +1904,8 @@ impl Fight {
         if !t.up() {
             return;
         }
-        let attacking = t.c.running && t.c.victim > 0 && self.mobs[t.c.victim as usize - 1].up(tick);
+        // CombatPulse.isAttacking: a victim in its death sequence is still active
+        let attacking = t.c.running && t.c.victim > 0 && { let m = &self.mobs[t.c.victim as usize - 1]; m.died >= 0 || m.up(tick) };
         if !attacking && (self.p.attacking() || self.p_combat_until > tick) {
             let v = if self.p.c.victim > 0 { self.p.c.victim } else { self.p_attacker };
             if v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick) {

@@ -64,7 +64,7 @@ class KernelPartyGoldenTest {
                 val (obs, mask) = ep.floorless(space, r["obs"] as Map<String, List<Double>>, r["privileged"] as List<Double>, r["mask"] as Map<String, List<Int>>, wide = kits != null, loadouts = kits != null)
                 o.append(listOf("E", i, acts[i]?.joinToString(",") ?: "-", String.format(java.util.Locale.ROOT, "%.9f", (r["reward"] as? Number)?.toDouble() ?: 0.0), r["terminated"] ?: false, r["truncated"] ?: false, info["dealt"] ?: 0, info["taken"] ?: 0,
                     info["success"] ?: false, info["ticks"] ?: 0, f.kills, f.deaths, f.leaves, f.trips, f.kitsLeft, f.gpLost, q.skills.lifepoints, q.skills.prayerPoints, q.settings.specialEnergy,
-                    q.location.x - sw, q.location.y - sy, npcs, g.hash(obs), mask).joinToString(" ")).append('\n')
+                    platform.rl.Boss.seen(f, q).first, platform.rl.Boss.seen(f, q).second, npcs, g.hash(obs), mask).joinToString(" ")).append('\n')
                 full.append(obs.joinToString(" ") { it.toFloat().toString() }).append('\n')
                 if (KernelGoldenTest.regen) dbg.append("$i ${core.game.world.GameWorld.ticks} p:${q.walkingQueue.isMoving}:${q.properties.combatPulse.isAttacking}:${q.properties.combatPulse.getVictim()?.id}:${q.properties.combatPulse.getNextAttack()}:w${q.equipment[3]?.id}:spec${q.settings.isSpecialToggled} r${platform.rl.Rolls.of(q)?.r?.s} m${platform.rl.Rolls.of(q)?.m?.s} hp${q.skills.lifepoints} " +
                     f.npcs.joinToString(" ") { x -> x?.let { "${it.id}:${it.walkingQueue.isMoving}:${it.properties.combatPulse.isAttacking}:${it.properties.combatPulse.getVictim()?.name}:${it.properties.combatPulse.getNextAttack()}" } ?: "-" } + "\n")

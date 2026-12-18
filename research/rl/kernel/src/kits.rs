@@ -313,7 +313,12 @@ fn brought(text: &str) -> Option<Own> {
     // a kit's own potions, a combat potion on the super attack's head (Boss.drinks)
     let mut drinks: Vec<Vec<Vec<i32>>> = crate::pvm::POTIONS.iter().map(|p| vec![p.to_vec()]).collect();
     drinks[0].push(crate::floor::COMBAT.to_vec());
-    Some(Own { name: "brought".to_string(), worn_in: worn, inv_in: pack.clone(), kit, gear, eats: vec![b.food], pack: std::array::from_fn(|s| pack.get(s).copied().unwrap_or((0, 0))), drinks,
+    // Boss.brought's eats: the sharks a beast of burden gives up and the floor's manta rays, then its own food
+    let mut eats = vec![crate::duel::SHARK, 391];
+    if !eats.contains(&b.food) {
+        eats.push(b.food);
+    }
+    Some(Own { name: "brought".to_string(), worn_in: worn, inv_in: pack.clone(), kit, gear, eats, pack: std::array::from_fn(|s| pack.get(s).copied().unwrap_or((0, 0))), drinks,
         gwd: by_slots(kit), brings: Some(brings) })
 }
 
