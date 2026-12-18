@@ -1004,26 +1004,16 @@ async function openLadder() {
     const msg = $('#ld-msg');
     const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Open ladder unavailable.'; return; }
-    // a ladder's chip and its one line: Fixed Gear, or an own kit's budget and build ("<1M Pure", "Max Cash Main")
-    const BUILD = { pure: 'pure build: 1 Defence, 52 Prayer', zerker: 'zerker build: 45 Defence', main: 'main build: 99 Defence and Prayer' };
-    const cap = v => v[0].toUpperCase() + v.slice(1);
+    // a ladder's tab and its one line, as the world names them: Fixed Gear, or an own kit's bracket with its cap and level
+    // budget ("<1M")
     const bare = n => n.replace(/^Claude /, '');
-    const ladderName = k => {
-        if (k === 'duel-kits') return 'Fixed Gear';
-        const [, budget = '', build = ''] = k.split('/');
-        return `${budget === 'unlimited' ? 'Max Cash' : '<' + budget.toUpperCase()} ${cap(build)}`;
-    };
-    const ladderLine = k => {
-        if (k === 'duel-kits') return 'Both sides in one kit from the arena\'s kit table.';
-        const [, budget = '', build = ''] = k.split('/');
-        return `Your own kit ${budget === 'unlimited' ? 'at any cost' : 'under ' + budget.toUpperCase() + ' at GE prices'}; ${BUILD[build] || build + ' build'}.`;
-    };
     const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
     const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
-    const arenas = (d.arenas || []).filter(a => a.entrants.some(r => r.rating != null));
-    if (arenas.length) {
+    const rated = a => a.entrants.some(r => r.rating != null);
+    const arenas = d.arenas || [];
+    if (arenas.some(rated)) {
         const seg = $('#ld-arena'), table = $('#ld-table');
-        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(ladderLine(a.arena))}"${i ? '' : ' class="on"'}>${esc(ladderName(a.arena))}</button>`).join('');
+        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(a.about || '')}"${i ? '' : ' class="on"'}>${esc(a.tab || a.arena)}</button>`).join('');
         seg.hidden = arenas.length < 2;
         const draw = key => {
             const a = arenas.find(x => x.arena === key), rows = a.entrants.filter(r => r.rating != null);
@@ -1051,7 +1041,7 @@ async function openLadder() {
         $('#ld-recent').hidden = false;
     }
     msg.className = 'msg';
-    msg.textContent = stale(d) || (arenas.length || open.length || done.length || recent.length ? '' : 'No rated matches yet.');
+    msg.textContent = stale(d) || (arenas.some(rated) || open.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
 if (page === 'bench') { benchRuns(); benchCharts(); traceChart(); openLadder(); }
 if (page === 'bench' || page === 'research') chips();

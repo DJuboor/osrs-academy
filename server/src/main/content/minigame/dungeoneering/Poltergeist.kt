@@ -88,6 +88,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         if (!removeItem(p, obj)) return
         lock(p, 2)
         animate(p, BLESS)
+        playAudio(p, org.rs09.consts.Sounds.BONES_DOWN_2738) // consecrating sounds as burying bones does (BoneBuryListener)
         addItem(p, Dg.obj634(CONSECRATED))
         xp(p, Skills.PRAYER)
         sendMessage(p, "You consecrate the herbs.")
@@ -97,6 +98,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     fun fill(p: Player, s: Scenery) {
         if (Dg.loc601(s.id) != CENSER || !removeItem(p, Dg.obj634(CONSECRATED))) return
         lock(p, 1)
+        playAudio(p, HERB_SOUND) // herbs handled sound as cleaning a herb does (HerbCleanListener)
         SceneryBuilder.replace(s, s.transform(loc(CENSER_FULL)))
         sendMessage(p, "You pile the herbs into the censer.")
     }
@@ -104,7 +106,7 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     private fun light(p: Player, s: Scenery) {
         if (!has(p, "Tinderbox", "light a censer") || !can(p, Skills.FIREMAKING, "light this")) return
         lock(p, 1)
-        animate(p, LIGHT)
+        content.skill.firemaking.FireCatch.strike(p) // the tinderbox's loop stops once it is lit, with the fire's sound
         xp(p, Skills.FIREMAKING)
         SceneryBuilder.replace(s, s.transform(loc(CENSER_LIT)))
         if (++lit == 4) ghost.clear()
@@ -129,6 +131,6 @@ class Poltergeist(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         const val HERBS_IN_PATCH = 4
         private const val PICK = 2282
         private const val BLESS = 827
-        private const val LIGHT = 733
+        private const val HERB_SOUND = 5153 // the surface's herb-cleaning sound (HerbCleanListener)
     }
 }

@@ -443,7 +443,8 @@ impl Lair for Corp {
         2
     }
 
-    /// The core's death: gone (it never respawns); his: the fight's end, his respawn as npc_configs has it.
+    /// The core's death: gone (it never respawns); his: the fight's end, his respawn as npc_configs has it (a trip's by
+    /// the world's respawn dial: [Fight::respawn_boss]).
     fn died(&self, f: &mut Fight, k: usize) {
         if f.mobs[k].id == CORE {
             f.mobs[k].gone = true;
@@ -459,7 +460,8 @@ impl Lair for Corp {
             f.mobs[c].gone = true;
             f.slots[1] = None;
         }
-        f.respawn_in(k, 80)
+        let ticks = f.respawn_boss(k, 80);
+        f.respawn_in(k, ticks)
     }
 }
 

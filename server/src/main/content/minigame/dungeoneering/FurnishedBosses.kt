@@ -580,7 +580,7 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
         if (l in lit || lit.size >= 4) { p?.let { sendMessage(it, "The pillar is already lit.") }; return }
         if (p != null && !Dg.hasTool(p, Provisions.TINDERBOX)) { sendMessage(p, "You need a tinderbox to light the pillar."); return }
         val s = RegionManager.getObject(l.x, l.y, l.z, type = 10) ?: return
-        p?.let { animate(it, 733) }
+        p?.let { content.skill.firemaking.FireCatch.strike(it) } // the tinderbox's loop stops once it is lit, with the fire's sound
         SceneryBuilder.replace(s, s.transform(Dg.like(s.id, LIT)))
         lit[l] = if (second) Int.MAX_VALUE else getWorldTicks() + maxOf(10, 50 - 5 * dungeon.partySize)
     }

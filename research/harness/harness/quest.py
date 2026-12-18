@@ -72,6 +72,8 @@ class QuestRun:
         self.problem = ""  # why the last attempt may not have worked, for a failed row
         self.foods = ["Lobster", "Shark", "Monkfish", "Swordfish", "Tuna", "Trout", "Cooked meat"]  # eaten as carried, in this order
         self.sheathed: list[str] = []  # the weapon and shield taken off for a step that needs both hands
+        self.kept: str | None = None  # the prayer the fight under way is not survived without
+        self.kept_heard = 0  # messages seen when it was last put on
         self.worn: set[str] = set()  # what the account wore at the step's start: a death that kept it all was a safe one
         self.held: dict[str, int] = {}  # and what its pack held: a safe death keeps that too
         self.last_call: tuple[str, dict[str, Any]] = ("", {})
@@ -434,6 +436,7 @@ class QuestRun:
             if waking:  # wake to eat, not only at the fight's end
                 kinds, until = kinds + ["idle"], {"until": {"hitpoints_at_most": max(1, (self.s.status.get("maxHitpoints", 10) - 1) // 2)}}
             r = self.s.call("wait_event", kinds=kinds, maxTicks=150, **until)
+            self.keep_praying()
             kills += sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
             hungry = waking and r.get("reason") == "condition"
             fed = self.eat()
@@ -455,6 +458,7 @@ class QuestRun:
         """A fight only spells win: the step's spell again and again (the first is cast), until the opponent is dead."""
         for _ in range(SWITCHES):
             r = self.s.call("wait_event", kinds=["died", "kill", "dialogue"], maxTicks=GLANCE)
+            self.keep_praying()
             count -= sum(1 for e in r.get("events") or [] if e.get("kind") == "kill")
             if isinstance(r.get("open"), dict):
                 self.talk(r, [], step)
@@ -493,22 +497,36 @@ class QuestRun:
         for dose in (None, 4, 3, 2, 1):
             if dose and "error" in self.s.call("inventory_option", item=f"Super restore({dose})", option="Drink"):
                 continue
-            if self.s.call("prayer", name=name, on=True).get("on"):
+            r = self.s.call("prayer", name=name, on=True)
+            if r.get("on") and r.get("points", 1):  # on with no points left goes off at the next tick
                 return name
         return None
+
+    def keep_praying(self) -> None:
+        """The fight's prayer, which the game turns off when its points run out, back on with a dose drunk."""
+        if not self.kept or self.s.heard <= self.kept_heard:
+            return
+        new = list(self.s.messages)[-min(len(self.s.messages), self.s.heard - self.kept_heard):]
+        self.kept_heard = self.s.heard
+        if any("run out of prayer points" in m for m in new):
+            self.kept = self.pray(self.kept)
+            self.kept_heard = self.s.heard
 
     def foe_near(self, name: str) -> bool:
         npcs = (self.s.call("observe", radius=FOE_RADIUS).get("nearby") or {}).get("npcs") or []
         return any(str(n.get("name")).lower() == name.lower() for n in npcs)
 
     def loot(self, step: dict[str, Any]) -> None:
-        """After a fight: pick up what the step is waiting to hold (its expect's `has`, its items not yet carried)."""
-        want = {name.lower() for name in steps.waiting_for(step)}
+        """After a fight: pick up what the step is waiting to hold (its expect's `has`, its items not yet carried), as many
+        as it waits for: an earlier kill's drop lying beside this one's is left where it lies."""
+        want = {name.lower(): count for name, count in steps.waiting_for(step).items()}
         if not want:
             return
         self.s.call("wait_event", kinds=["died"], maxTicks=8)  # a drop lands when the death animation ends
         for item in ((self.s.call("observe", radius=6).get("nearby") or {}).get("items") or [])[:8]:
-            if str(item.get("name")).lower() in want:
+            name = str(item.get("name")).lower()
+            if want.get(name, 0) > 0:
+                want[name] -= int(item.get("count") or 1)
                 self.s.call("interact", target=str(item["name"]), option="Take", x=item.get("x"), y=item.get("y"))
 
     def facts(self, cond: Any, helper: dict[str, Any]) -> dict[str, Any]:
@@ -619,7 +637,8 @@ class QuestRun:
         r: dict[str, Any] = self.s.status
         prayer = ((plan.fight or {}).get("requires") or {}).get("prayer")  # the one the guide says the fight is not survived without
         if prayer:
-            self.pray(prayer)
+            self.kept = self.pray(prayer) or prayer
+            self.kept_heard = self.s.heard
         for tool, args in plan.calls:
             if tool == "click":
                 if steps.turns_page(args):  # the book was read to its last page as it opened: a turn past it loses what it asks
@@ -678,6 +697,7 @@ class QuestRun:
             self.fight(plan, step)
             if prayer:
                 self.s.call("prayer", name=prayer, on=False)
+            self.kept = None
             self.loot(step)
         elif isinstance(r.get("open"), dict) and not self.problem:
             self.talk(r, plan.dialogue, step)

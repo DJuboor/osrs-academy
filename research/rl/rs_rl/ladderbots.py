@@ -31,13 +31,13 @@ from typing import Any
 import numpy as np
 
 from .botview import Schema
-from .byok import BRACKETS, BUDGETS, BUILDS, seal_kit
+from .byok import BRACKETS, LADDER, seal_kit
 from .client import ToolError, World
 
 log = logging.getLogger("rs_rl.ladderbots")
 KITS, BYOK = "duel-kits", "duel-byok"
 TASKS = (KITS, BYOK)  # the Bench's tasks the Ladder plays
-LADDERS = [KITS] + [f"{BYOK}/{b}/{u}" for b in BUDGETS for u in BUILDS]
+LADDERS = [KITS] + [f"{BYOK}/{b}" for b in LADDER]
 HARNESS = "Claude Code"
 POLL_S = 1.0
 DOWN_S = 30.0  # a world that does not answer (a ship's restart) is asked again this much later
@@ -137,20 +137,22 @@ class Row:
             player = lambda task: Sandboxed(self.name, folder / task / "bot.py", task, isolate=isolate)  # noqa: E731
         self.bots = {t: player(t) for t in TASKS if (folder / t / "bot.py").is_file()}
         self.schemas = {t: Schema(t) for t in self.bots}
-        self.kits: dict[tuple[str, str], str | None] = {}
+        self.kits: dict[str, str | None] = {}
 
     def ladders(self) -> list[str]:
         """The ladders it plays, in turn: those of its tasks whose bot still runs."""
         return [l for l in LADDERS if (KITS if l == KITS else BYOK) in self.bots and not self.bots[KITS if l == KITS else BYOK].failed]
 
-    def kit(self, budget: str, build: str) -> str | None:
-        """Its byok bot's kit for a bracket, asked once: its team for the bracket's coins (unlimited: the Bench's largest
-        cash stack) and its build's total level, or a kit's (Bot.kit); None: the bracket's anchor kit (the world's)."""
-        if (budget, build) not in self.kits:
-            team = self.bots[BYOK].team(BUDGETS[budget] or BRACKETS[BYOK][-1][0], sum(BUILDS[build]), 1)
-            got = seal_kit(team[0] if team else self.bots[BYOK].kit(build, BUDGETS[budget]), budget, build)
-            self.kits[(budget, build)] = got[0] if got else None
-        return self.kits[(budget, build)]
+    def kit(self, bracket: str) -> str | None:
+        """Its byok bot's kit for a live-Ladder bracket, asked once: its team for the bracket's coins (none: the Bench's
+        largest cash stack) and its level budget, sealed as the Ladder takes it (rs_rl.byok.seal_kit); None: the bracket's
+        anchor kit (the world's)."""
+        if bracket not in self.kits:
+            budget, levels = LADDER[bracket]
+            team = self.bots[BYOK].team(budget or BRACKETS[BYOK][-1][0], levels, 1)
+            got = seal_kit(team[0] if team else None, bracket)
+            self.kits[bracket] = got[0] if got else None
+        return self.kits[bracket]
 
     def enter(self, world: Any, ladder: str | None) -> dict:
         """ladder_bench for its character: in the world, entered, and queued on [ladder] (None: where it stands)."""
@@ -160,9 +162,9 @@ class Row:
         if ladder == KITS:
             args["ladder"] = KITS
         elif ladder:
-            _, budget, build = ladder.split("/")
-            args |= {"ladder": BYOK, "budget": budget, "build": build}
-            if (k := self.kit(budget, build)) is not None:
+            bracket = ladder.split("/")[1]
+            args |= {"ladder": BYOK, "bracket": bracket}
+            if (k := self.kit(bracket)) is not None:
                 args["kit"] = k
         for _ in range(60):
             try:

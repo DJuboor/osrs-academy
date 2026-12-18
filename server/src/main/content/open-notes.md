@@ -176,6 +176,20 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Graardor and K'ril walk in for their melee while out of reach, the slam or magic still going out on the way
   (not standing still to cast); a frozen general stands and still rolls it.
 
+## minigame/dungeoneering: monster sounds and rates (MonsterSounds.kt, Monsters.kt)
+
+- 601's floor npcs have no combat sounds in this cache. Surface kinds (rats, spiders, dragons, demons, skeletons) take
+  their surface npc configs' sounds; Daemonheim's own creatures and every boss take a chosen stand-in, the nearest
+  surface creature's (hydra: big sea snake; brute: zogre; seeker and Hope devourer: abyssal; golem-like bosses: golem).
+  No 2010 source for their own sounds was read.
+- A humanoid's or skeleton's arrow sounds as the surface's shortbow and longbow (2700), not its melee grunt; a spell
+  only as its own cast. Cooking sizzles as the surface's (2577); consecrating the poltergeist's herbs sounds as burying
+  bones (2738), piling them in a censer as cleaning a herb (5153): chosen stand-ins, no source for the room's own.
+- Each kind's attack rate (Monsters.ATTACK_TICKS) is the RuneScape Wiki's Attack rate page as it stands today, and each
+  boss the page calls random its own page's; no 2010 capture of either was read. The Unholy cursebearer's 3 to 5 at
+  random is ours, from its page's "irregular".
+- Branches take 3 ticks to catch (the surface's first try), and a range, censer or pillar 2: chosen.
+
 ## minigame/dungeoneering: the blood necklace and the Sagittarian gear
 
 - Dungeon drops (DungeonDrops.kt) give out the longbow (Sagittare), the blood necklace (Edimmu) and the seeker's

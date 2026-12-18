@@ -49,8 +49,8 @@ class Played:
         assert obs.shape == (1, Schema(self.name).width) and masks.shape == (1, Schema(self.name).mask_width)
         return np.ones((len(rows), self.heads), np.int32)
 
-    def kit(self, build, budget):
-        return "not a kit"
+    def team(self, gold, levels, seats):
+        return ["not a kit"]
 
     def close(self):
         pass
@@ -121,12 +121,12 @@ def test_a_match_whose_seat_is_gone_ends_and_the_row_plays_on(tmp_path, monkeypa
 def test_a_byok_kit_the_world_refuses_fights_in_the_brackets_anchor_kit(tmp_path, monkeypatch):
     monkeypatch.setattr(ladderbots, "POLL_S", 0)
     r = row(tmp_path)
-    r.kits[("1m", "pure")] = "stats=1"  # a kit the Bench sealed, which the live exchange's prices refuse
+    r.kits["1m"] = "stats=1"  # a kit the Bench sealed, which the live exchange's prices refuse
     w = World(Schema("duel-byok"), refuse_kit=True)
     w.state = iter(["queued", None])
-    r.enter(w, "duel-byok/1m/pure")
+    r.enter(w, "duel-byok/1m")
     asked = [a for n, a in w.calls if n == "ladder_bench"]
-    assert asked[0]["kit"] == "stats=1" and "kit" not in asked[1] and asked[1]["budget"] == "1m" and asked[1]["build"] == "pure"
+    assert asked[0]["kit"] == "stats=1" and "kit" not in asked[1] and asked[1]["bracket"] == "1m"
 
 
 def test_a_bot_whose_process_failed_is_retired(tmp_path):

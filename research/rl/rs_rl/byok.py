@@ -32,7 +32,7 @@ an item the exchange does not list its high alchemy value, else its store value,
 (Ladder.unlisted; gear_data.txt's alch lines), fixed so that a grade does not move with the market.
 
 The live Ladder's own-kit duels (server/src/main/platform/live/Ladder.kt) take one kit by its budget and build brackets
-(BUDGETS, BUILDS, seal_kit) under the same rules.
+(LADDER, seal_kit, ladder_anchor) under the same rules.
 """
 from __future__ import annotations
 
@@ -71,10 +71,10 @@ DEFENDERS = (14670, 14671)  # the dragon and the avernic: a party's kits wear th
 TEAMS_PATH = pathlib.Path(__file__).with_name("teams.json")
 
 # ---- the live Ladder's brackets ----
-BUDGETS: dict[str, int | None] = {"1m": 1_000_000, "10m": 10_000_000, "unlimited": None}
-# the stats a bracket fights at, in the text's order: attack, defence, strength, hitpoints, ranged, prayer, magic
-BUILDS: dict[str, tuple[int, ...]] = {"pure": (99, 1, 99, 99, 99, 52, 99), "zerker": (99, 45, 99, 99, 99, 52, 99),
-                                       "main": (99, 99, 99, 99, 99, 99, 99)}
+# each live-Ladder bracket's cap in coins (None: none) and the most its kit's seven combat levels may add up to
+# (Ladder.BRACKETS)
+LADDER: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450),
+                                             "100m": (100_000_000, 450), "max": (None, 693)}
 SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
 TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
@@ -132,9 +132,9 @@ def text(k: dict) -> str:
     return s + (f";familiar={k['familiar']}" if k.get("familiar") else "") + (f";skills={j(k['skills'])}" if k.get("skills") else "")
 
 
-def in_bracket(k: dict, build: str) -> dict:
-    """[k] as [build]'s bracket fights it: the bracket's stats, the kit table's quests done (Ladder.inBracket)."""
-    return {**k, "stats": list(BUILDS[build]), "quests": ",".join(QUESTS)}
+def in_bracket(k: dict) -> dict:
+    """[k] as a bracket fights it: its own levels, the kit table's quests done (Ladder.inBracket)."""
+    return {**k, "quests": ",".join(QUESTS)}
 
 
 @functools.cache
@@ -228,9 +228,17 @@ def budgeted(item: int) -> bool:
     return items()[item]["budgeted"] or item in DEFENDERS
 
 
-def check(k: dict, budget: int | None) -> int:
-    """Checks one kit at its own levels for [budget] coins (None: no limit) and returns its worth; why not: a KitError."""
+def check(k: dict, budget: int | None, levels: int | None = None) -> int:
+    """Checks one kit at its own levels for [budget] coins (None: no limit) and, where given, a budget of [levels] for its
+    seven combat levels (the live Ladder's), and returns its worth; why not: a KitError."""
     lv = k["stats"]
+    for s, v in zip(SKILLS, lv):
+        if not 1 <= v <= 99:
+            raise KitError(f"{s.capitalize()} {v}: a combat level is 1 to 99")
+    if lv[3] < 10:
+        raise KitError(f"Hitpoints {lv[3]}: Hitpoints is at least 10")
+    if levels is not None and sum(lv) > levels:
+        raise KitError(f"the kit's combat levels add up to {sum(lv)}; the bracket's budget is {levels}")
     sets, its, table = k["sets"], [i for i in k["items"] if i], items()
     if not sets or len(sets) > 4 or any(len(s) > 12 for s in sets) or len(its) > 12:
         raise KitError("a kit has 1-4 sets of at most 12 pieces and at most 12 items")
@@ -260,7 +268,7 @@ def check(k: dict, budget: int | None) -> int:
             if need > lv[s]:
                 raise KitError(f"{it['name']} asks {need} {SKILLS[s]}; the character has {lv[s]}")
         if budget is not None and not budgeted(i):
-            raise KitError(f"{it['name']} ({i}) has no price on the Grand Exchange, so no budget in coins buys it: only the unlimited bracket takes it")
+            raise KitError(f"{it['name']} ({i}) has no price on the Grand Exchange, so no budget in coins buys it: only a bracket with no cap takes it")
     for n, s in enumerate(sets):
         slots = [table[i]["slot"] for i in s if i]
         if len(slots) != len(set(slots)):
@@ -394,16 +402,31 @@ def describe(task: str) -> list[str]:
 # ---- the live Ladder's kits ----
 
 
-def seal_kit(kit: str | None, budget: str, build: str) -> tuple[str, int] | None:
-    """A bot's kit for the brackets, in its bracket and checked: its text and worth; None when it is no kit the
-    brackets take."""
+def seal_kit(kit: str | None, bracket: str) -> tuple[str, int] | None:
+    """A bot's kit for a live-Ladder [bracket] (LADDER), in it and checked: its text and worth; None when it is no kit
+    the bracket takes."""
     if not isinstance(kit, str):
         return None
     try:
-        k = in_bracket(parse(kit), build)
-        return text(k), check(k, BUDGETS[budget])
+        k = in_bracket(parse(kit))
+        return text(k), check(k, *LADDER[bracket])
     except KitError:
         return None
+
+
+@functools.cache
+def ladder_anchor(bracket: str) -> tuple[str, int]:
+    """A live-Ladder bracket's anchor kit (Ladder.anchorKit): of the kit table's kits and each a tier down, at its own
+    levels, the one worth most that passes check; its text and worth."""
+    best: tuple[str, int] | None = None
+    for name in TABLE:
+        for down in (False, True):
+            got = seal_kit(kit_text(name, down), bracket)
+            if got and (best is None or got[1] > best[1]):
+                best = got
+    if best is None:
+        raise KitError(f"no kit of the table passes {bracket}")
+    return best
 
 
 def table(configs: pathlib.Path, values: pathlib.Path, golden: pathlib.Path) -> dict:
@@ -440,12 +463,10 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd == "table":
         ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values, a.golden), indent=1, sort_keys=True) + "\n")
     else:
-        for task, by in BRACKETS.items():
-            for gold, levels in by:
-                team = anchor(task, gold, levels)
-                kits = [parse(t) for t in team]
-                sys.stdout.write(f"{task} {gold:,} coins, total level {levels:,}: worth {sum(map(worth, kits)):,}, {sum(map(total_level, kits)):,}\n")
-                sys.stdout.write("".join(f"  seat {i}: {t}\n" for i, t in enumerate(team)))
+        for b in BRACKETS:
+            t, w = anchor(b)
+            sys.stdout.write(f"{b} {w:,}\n{t}\n")
+
 
 if __name__ == "__main__":
     main()

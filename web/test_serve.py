@@ -168,7 +168,7 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
             '<span class="kv"><i>Against</i><span>same seeds as every bot</span></span>'
             '</span><img src="/sprite/task/jad.png"') in html
     # (a task without partial credit says so with a cross, then how it is settled)
-    assert '<i>Partial credit</i><span>✗ a draw counts half</span>' in serve.task_tip("duel-kits", board)
+    assert '<i>Partial credit</i><span>✗ a draw counts half</span>' in serve.task_tip("duel-kits")
     assert '<th scope="col" data-sort aria-sort="descending">Mean</th>' in html
     # And a cell its rating shaded in its column, its sort value, and a hover card: the task, rating and interval, games and
     # win share, and the measurement where it is no win rate
@@ -183,20 +183,6 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     # And an empty board keeps its sixteen columns and says it is empty
     empty = serve.results_table({"tasks": [], "rows": []}, [], "No model yet.")
     assert empty.count('<img src="/sprite/task/') == 16 and "No model yet." in empty
-
-
-def test_a_tasks_card_shows_the_budget_its_board_was_played_on():
-    # Given a board whose tasks let a side choose its fighters, and one from before they did
-    board = {"budgets": {"clan-wars": {"seats": 20, "brackets": [[5_000_000, 3000], [40_000_000, 6000], [200_000_000, 10000]]},
-                         "wilderness": {"seats": 1, "brackets": [[1_000_000, 350]]}, "stealing-creation": {"seats": 20, "brackets": [[0, 6000]]}}}
-    # Then a card has the total level and the cash stack, a side's with its characters, and the levels alone where no coins count
-    assert serve.budget_lines("clan-wars", board) == [("Total level", "3,000 / 6,000 / 10,000 for 20"), ("Cash stack", "5M / 40M / 200M for 20")]
-    assert serve.budget_lines("wilderness", board) == [("Total level", "350"), ("Cash stack", "1M")]
-    assert serve.budget_lines("stealing-creation", board) == [("Total level", "6,000 for 20")]
-    assert serve.budget_lines("duel-kits", board) == [("Kit", "given, the same for both")] and serve.budget_lines("flip", board) == []
-    assert "<i>Cash stack</i><span>5M / 40M / 200M for 20</span>" in serve.task_tip("clan-wars", board)
-    # And the board played before says nothing of one
-    assert serve.budget_lines("clan-wars", {}) == serve.budget_lines("duel-kits", {}) == []
 
 
 def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
@@ -471,7 +457,7 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert fights(serve.task_order()) == fights(serve.league_board(serve.HERE / "league.json")["tasks"])
     # And a card is the task's icon and name, one small row, the groups' names cells in the one grid of six columns; what the
     # task asks, how it is measured, partial credit and who it plays in its hover card; and it links the task's replays
-    cards = serve.task_cards(6, {})
+    cards = serve.task_cards(6)
     assert re.findall(r'<li class="lg-group">([^<]+)', cards) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE", "Economy"]
     assert ('<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span>'
             '<span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>') in cards
@@ -479,7 +465,7 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     css = (serve.HERE / "static" / "site.css").read_text()
     assert "grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
-    assert "1v1, each side in its own kit" in cards and "Fixed-kit Duel Arena" in cards
+    assert "kit under 1M, 10M or 100M at 450 combat levels, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards

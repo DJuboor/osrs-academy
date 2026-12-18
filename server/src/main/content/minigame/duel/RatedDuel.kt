@@ -94,22 +94,28 @@ object RatedDuel {
         }
     }
 
-    private fun describe(ladder: String) = if (ladder == Ladder.KITS) "duel-kits, a kit drawn for both" else "bring your own kit, ${Ladder.bracketName(ladder)}"
+    private fun describe(ladder: String) = if (ladder == Ladder.KITS) "Fixed Gear, a kit drawn for both" else "bring your own kit, ${Ladder.bracketName(ladder)}"
 
-    /** Asks [p] for a ladder: duel-kits, or a budget and a build for one's own kit. */
+    /** The Ladder's tabs as a choice: Fixed Gear (duel-kits), then each bring-your-own-kit bracket with its cap and level budget. */
+    private fun tabs(): List<Pair<String, String>> = listOf(Ladder.KITS to "Fixed Gear: a kit drawn for you both") +
+        Ladder.BRACKETS.map { (k, b) -> "${Ladder.BYOK}/$k" to "${b.tab}: ${b.gold?.let { "kit up to ${Ladder.short(it)}" } ?: "any kit"}, ${if (b.levels >= Ladder.MAXED.values.sum()) "every level 99" else "${b.levels} levels"}" }
+
+    /** Asks [p] for a ladder: one of the Ladder's tabs ([tabs]). */
     fun pickLadder(p: Player, title: String, done: (String) -> Unit) {
-        sendDialogueOptions(p, title, "Duel-kits: a kit drawn for you both", "Bring your own kit")
-        addDialogueAction(p) { _, b ->
-            if (b == 2) { done(Ladder.KITS); return@addDialogueAction }
-            val budgets = Ladder.BUDGETS.keys.toList()
-            sendDialogueOptions(p, "The kit's budget:", *budgets.map { Ladder.budgetOf("${Ladder.BYOK}/$it/main")?.let { v -> "Worth at most ${Ladder.short(v)}" } ?: "Unlimited" }.toTypedArray())
-            addDialogueAction(p) { _, b2 ->
-                val budget = budgets.getOrNull(b2 - 2) ?: return@addDialogueAction
-                val builds = Ladder.BUILDS.keys.toList()
-                sendDialogueOptions(p, "The build's stats:", *builds.map { bd -> Ladder.BUILDS.getValue(bd).let { s -> "${bd.replaceFirstChar { it.uppercase() }}: ${s["Attack"]} Attack, ${s["Defence"]} Defence, ${s["Prayer"]} Prayer" } }.toTypedArray())
-                addDialogueAction(p) { _, b3 -> builds.getOrNull(b3 - 2)?.let { done("${Ladder.BYOK}/$budget/$it") } }
-            }
-        }
+        val tabs = tabs()
+        sendDialogueOptions(p, title, *tabs.map { it.second }.toTypedArray())
+        addDialogueAction(p) { _, b -> tabs.getOrNull(b - 2)?.let { done(it.first) } }
+    }
+
+    private val SHORT = listOf("Att", "Def", "Str", "HP", "Rng", "Pray", "Mag")
+
+    /** Asks [p] how to spend [ladder]'s combat levels (Ladder.spends), then [done]; one way only (every level 99) is taken as is. */
+    private fun pickLevels(p: Player, ladder: String, done: (Map<String, Int>) -> Unit) {
+        val ways = Ladder.spends(ladder).entries.toList()
+        if (ways.size == 1) return done(ways[0].value)
+        sendDialogueOptions(p, "Spend your ${Ladder.bracket(ladder).levels} combat levels:", *ways.map { (k, v) ->
+            "${k.replaceFirstChar { it.uppercase() }}: " + v.values.zip(SHORT).joinToString(" ") { (lv, s) -> "$lv $s" } }.toTypedArray())
+        addDialogueAction(p) { _, b -> ways.getOrNull(b - 2)?.let { done(it.value) } }
     }
 
     /** [p] took up [challenger]'s rated duel: both into the Ladder, on the duel-kits screen or the kit builder. */
@@ -222,11 +228,13 @@ object RatedDuel {
         }
     }
 
-    /** [p] builds a kit for [ladder]: the kit builder open, its slot 1 chosen. */
+    /** [p] builds a kit for [ladder]: its combat levels chosen ([pickLevels]), then the kit builder open, its slot 1 chosen. */
     fun build(p: Player, ladder: String) {
         p.setAttribute(BUILDING, ladder)
-        if (p.getAttribute<Ladder.Kit>(KIT, null) == null) p.setAttribute(KIT, Ladder.Kit())
-        openBuilder(p)
+        pickLevels(p, ladder) { levels ->
+            p.setAttribute(KIT, p.getAttribute(KIT, Ladder.Kit()).with(levels))
+            openBuilder(p)
+        }
     }
 
     /** Whether [p] builds a kit now: not in a duel or a Ladder seat, where the builder's preview (everyone's view of the
@@ -320,7 +328,7 @@ object RatedDuel {
                 catch (e: ToolError) { p.sendMessage(e.message ?: "") }
             B_SELECT -> {
                 val k = Ladder.kits(account(p))[p.getAttribute(SLOT, 1)] ?: return p.sendMessage("Kit ${p.getAttribute(SLOT, 1)} is empty.")
-                p.setAttribute(KIT, k); drawKit(p)
+                p.setAttribute(KIT, k.with(kit(p).stats)); drawKit(p)
             }
             B_DELETE -> try { Ladder.saveKit(account(p), p.getAttribute(SLOT, 1), null); drawSlots(p) } catch (e: ToolError) { p.sendMessage(e.message ?: "") }
             in B_SLOT until B_SLOT + 4 * Ladder.SLOTS step 4 -> { p.setAttribute(SLOT, (button - B_SLOT) / 4 + 1); drawSlots(p) }

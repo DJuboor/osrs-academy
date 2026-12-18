@@ -66,3 +66,17 @@ fn the_swing_drill_puts_the_bosss_next_swing_at_its_phase() {
         assert_ne!(boss(&plain), boss(&drilled), "{}", lair.general().key);
     }
 }
+
+/// The Corporeal Beast in a trip stands again after the room's respawn delay (npc_configs' 80 ticks over the world's
+/// respawn dial), as a trip's every other boss; a fight without one keeps his 80.
+#[test]
+fn the_corporeal_beast_respawns_by_the_rooms_delay() {
+    use rs_kernel::pvm::Fight;
+    for (boss_respawn, wait) in [(40, 40), (0, 80)] {
+        let mut f = Fight::new(&rs_kernel::corp::LAIR, 1, 0, Cfg { boss_respawn, ..Cfg::default() });
+        f.begin();
+        let k = f.slots[0].expect("the beast");
+        rs_kernel::corp::LAIR.died(&mut f, k);
+        assert_eq!(f.mobs[k].respawn - f.tick, wait, "a respawn dial's delay of {boss_respawn}");
+    }
+}

@@ -32,8 +32,9 @@ import java.util.concurrent.TimeUnit
  * - [KITS]: a kit of the kernel's kit table (platform.rl.Duel.KITS), drawn each match, the same on both sides;
  * - [BYOK]: each side's own kit, named when it queues and sealed: the other side sees it once the fight is on. A kit is a
  *   loadout as the kernel writes one (Build::text, platform.rl.Duel.loadout), of any equippable items and the kit
- *   table's supplies ([ALLOWED]), worth at most its budget bracket's coins at the Grand Exchange's prices
- *   ([BUDGETS]; a budget in coins buys only what the exchange prices and the kit table's own pieces: [budgeted]), fought at its build bracket's stats ([BUILDS]) with every quest the kit table names done.
+ *   table's supplies ([ALLOWED]), worth at most its bracket's coins at the Grand Exchange's prices
+ *   ([BRACKETS]; a cap in coins buys only what the exchange prices and the kit table's own pieces: [budgeted]), fought at
+ *   the seven combat levels it names, which add up to at most its bracket's level budget, with every quest the kit table names done.
  * For the match the world dresses both sides and sets the stats (platform.rl.Seat: the character's own gear, stats and
  * quests kept first and put back however the duel ends, the bank never touched); while seated nothing of the kit can be
  * traded, dropped or banked.
@@ -43,8 +44,8 @@ import java.util.concurrent.TimeUnit
  * GPU-seconds). Any change to those is a new version, which starts unrated; every version stays listed, each rated on its
  * own, and an entrant plays at most [MAX_VERSIONS] of them on a ladder a season ([mayPlay]). Versions are kept beside the
  * accounts ([TABLE]). The queue ([join]) pairs two entrants of a ladder, or an entrant with an anchor of the season's
- * frozen panel ([ANCHORS]): the Duel Arena bots' fighter at its best, held at 1000 (in a [BYOK] bracket in the bracket's
- * own frozen kit, [anchorKit]), and the released model while the seat server answers. An anchor takes a version's match
+ * frozen panel ([ANCHORS]): the Duel Arena bots' fighter at its best, held at 1000, and the released model while the seat
+ * server answers (in a [BYOK] bracket both in the bracket's own frozen kit, [anchorKit]). An anchor takes a version's match
  * while fewer than [ANCHOR_SHARE] of its matches on the ladder were an anchor's, and a match it waited [WAIT_TICKS] for.
  * An anchor plays through house characters, its bodies ([Anchor.body], up to [BODIES]), each one match at a time and in
  * the world only for it: logged in when a match wants it and logged out once the match has put its own state back.
@@ -81,24 +82,39 @@ object Ladder {
 
     const val KITS = "duel-kits"
     const val BYOK = "duel-byok"
-    /** [BYOK]'s budget brackets: what a kit is worth at most at the Grand Exchange's prices (null: no limit). */
-    val BUDGETS = linkedMapOf<String, Long?>("1m" to 1_000_000L, "10m" to 10_000_000L, "unlimited" to null)
-    private fun stats(att: Int, def: Int, prayer: Int) =
-        linkedMapOf("Attack" to att, "Defence" to def, "Strength" to 99, "Hitpoints" to 99, "Ranged" to 99, "Prayer" to prayer, "Magic" to 99)
-    /** [BYOK]'s build brackets: the stats every kit of the bracket fights at. */
-    val BUILDS = linkedMapOf("pure" to stats(99, 1, 52), "zerker" to stats(99, 45, 52), "main" to stats(99, 99, 99))
-    /** Every ladder: [KITS], and a [BYOK] ladder a budget and build bracket ("duel-byok/10m/zerker"). */
-    fun ladders(): List<String> = listOf(KITS) + BUDGETS.keys.flatMap { b -> BUILDS.keys.map { "$BYOK/$b/$it" } }
+    /** A [BYOK] bracket: its tab's name, what a kit is worth at most at the Grand Exchange's prices (null: no cap), and the
+     *  most its seven combat levels (Attack, Defence, Strength, Hitpoints, Ranged, Prayer, Magic) may add up to. */
+    class Bracket(val tab: String, val gold: Long?, val levels: Int)
+    /** [BYOK]'s brackets, a ladder each ("duel-byok/10m"). */
+    val BRACKETS = linkedMapOf("1m" to Bracket("<1M", 1_000_000L, 450), "10m" to Bracket("<10M", 10_000_000L, 450),
+        "100m" to Bracket("<100M", 100_000_000L, 450), "max" to Bracket("Max", null, 7 * 99))
+    /** A kit's combat levels, in Build::text's order, by name. */
+    fun levels(att: Int, def: Int, str: Int, hp: Int, ranged: Int, prayer: Int, magic: Int) =
+        linkedMapOf("Attack" to att, "Defence" to def, "Strength" to str, "Hitpoints" to hp, "Ranged" to ranged, "Prayer" to prayer, "Magic" to magic)
+    /** Ways to spend 450 levels, as the kit builder offers them; a kit names any levels its bracket's budget holds. */
+    val SPENDS = linkedMapOf("pure" to levels(75, 1, 99, 99, 99, 52, 25), "zerker" to levels(70, 45, 99, 89, 1, 52, 94),
+        "main" to levels(75, 70, 75, 70, 50, 70, 40))
+    val MAXED = levels(99, 99, 99, 99, 99, 99, 99)
+    /** The ways the kit builder offers to spend [ladder]'s levels: [SPENDS], or every level 99 where the budget holds it. */
+    fun spends(ladder: String): Map<String, Map<String, Int>> = if (bracket(ladder).levels >= MAXED.values.sum()) linkedMapOf("max" to MAXED) else SPENDS
+    /** Every ladder a match is played on: [KITS], and a [BYOK] ladder a bracket ("duel-byok/10m"). */
+    fun ladders(): List<String> = listOf(KITS) + BRACKETS.keys.map { "$BYOK/$it" }
     fun arenas(): List<String> = ladders()
-    private fun budget(ladder: String) = BUDGETS[ladder.split('/')[1]]
-    private fun build(ladder: String) = ladder.split('/')[2]
+    fun bracket(ladder: String): Bracket = BRACKETS[ladder.removePrefix("$BYOK/")] ?: throw ToolError("bracket is one of ${BRACKETS.keys.joinToString()}")
+    private fun budget(ladder: String) = bracket(ladder).gold
     private fun coins(n: Long) = "%,d".format(n)
 
+    /** A ladder's tab on the tables: Fixed Gear, or a bracket's ("<1M"). */
+    fun tab(ladder: String): String = if (ladder == KITS) "Fixed Gear" else bracket(ladder).tab
+
     /** What a ladder is, in a line. */
-    fun about(ladder: String): String = if (ladder == KITS) "A kit of the kernel's table (${Duel.KITS.joinToString { it.name }}), drawn each match, the same on both sides, under its rules."
-        else BUILDS.getValue(build(ladder)).filterValues { it != 99 }.entries.joinToString { "${it.key} ${it.value}" }.let { low ->
-            "Your own kit, ${budget(ladder)?.let { "up to ${it / 1_000_000}M" } ?: "any value"} at GE prices, 99 stats${if (low.isEmpty()) "" else " but $low"}, sealed until the fight."
+    fun about(ladder: String): String = when {
+        ladder == KITS -> "A kit of the kernel's table (${Duel.KITS.joinToString { it.name }}), drawn each match, the same on both sides, under its rules."
+        else -> bracket(ladder).let { k ->
+            "Your own kit, ${k.gold?.let { "up to ${short(it)}" } ?: "any value"} at GE prices, its seven combat levels adding up to at most ${k.levels}" +
+                "${if (k.levels >= MAXED.values.sum()) " (all 99)" else ""}, sealed until the fight."
         }
+    }
 
     /** The pieces and supplies a [BYOK] kit is made of: any equippable item (an equipment slot of 0-13) but Stealing
      *  Creation's own, which no player can take out of its arena, and the kit table's supplies (its runes, every dose of its
@@ -173,8 +189,8 @@ object Ladder {
         return (b.sets.flatten() + b.items).distinct().sumOf { priceOf(it) } + stacks.filter { it.second > 0 }.sumOf { (id, n) -> priceOf(id) * n }
     }
 
-    /** [b] as [build]'s bracket fights it: the bracket's stats, the kit table's quests, its steps open. */
-    internal fun inBracket(b: Duel.Build, build: String, name: String = "byok"): Duel.Build = Duel.Build(name, BUILDS.getValue(build), b.sets, b.food, b.foods, b.combo, b.combos,
+    /** [b] as a [BYOK] bracket fights it: its own combat levels, the kit table's quests, its steps open. */
+    internal fun inBracket(b: Duel.Build, name: String = "byok"): Duel.Build = Duel.Build(name, SKILLS.keys.associateWith { b.stats[it] ?: 1 }, b.sets, b.food, b.foods, b.combo, b.combos,
         b.potions, b.boosts, quests = QUESTS, spellbook = b.spellbook, steps = true, ammo = b.ammo, runes = b.runes, smite = b.smite, styleBoosts = b.styleBoosts,
         items = b.items, attributes = b.attributes, ring = true, curses = b.curses)
 
@@ -183,14 +199,18 @@ object Ladder {
     private val CURSE_BOOSTS = (PrayerType.SAP_WARRIOR.ordinal..PrayerType.SAP_SPIRIT.ordinal) + (PrayerType.LEECH_ATTACK.ordinal..PrayerType.LEECH_SPECIAL_ATTACK.ordinal) +
         PrayerType.TURMOIL.ordinal
 
-    /** Checks [b] (in its bracket: [inBracket]) for a [BYOK] ladder with [budget] (null: none) and returns its worth; why
-     *  not: a [ToolError]. Every piece and supply is [ALLOWED], and under a budget each piece [budgeted]; each piece is worn in its own slot at the bracket's levels,
+    /** Checks [b] (in its bracket: [inBracket]) for a [BYOK] ladder with [budget] (null: none) and [levels] and returns its
+     *  worth; why not: a [ToolError]. Its seven combat levels are 1-99 each (Hitpoints at least 10) and add up to at most
+     *  [levels]; every piece and supply is [ALLOWED], and under a budget each piece [budgeted]; each piece is worn in its own slot at the kit's levels,
      *  no set wears two in one slot or a two-handed weapon with a shield; what it carries fits the pack's 28 slots; its book
-     *  is one the bracket reaches (Lunar asks 40 Defence) and its prayers too, all from one prayer book (the curses' boosts
+     *  is one its levels reach (Lunar asks 40 Defence) and its prayers too, all from one prayer book (the curses' boosts
      *  the saps, leeches and Turmoil). */
-    fun check(b: Duel.Build, budget: Long?): Long {
+    fun check(b: Duel.Build, budget: Long?, levels: Int): Long {
         fun name(id: Int) = Duel.def(id).name
         fun lv(s: String) = b.stats.getValue(s)
+        SKILLS.keys.firstOrNull { lv(it) !in 1..99 }?.let { throw ToolError("$it ${lv(it)}: a combat level is 1 to 99") }
+        if (lv("Hitpoints") < 10) throw ToolError("Hitpoints ${lv("Hitpoints")}: Hitpoints is at least 10")
+        SKILLS.keys.sumOf(::lv).let { if (it > levels) throw ToolError("the kit's combat levels add up to $it; the bracket's budget is $levels") }
         val gear = (b.sets.flatten() + b.items).distinct()
         val stacks = listOfNotNull(b.ammo) + b.runes + b.potions.filter { it.second > 0 }.map { it.first[0] to it.second } +
             listOf(b.food to b.foods, b.combo to b.combos).filter { it.second > 0 }
@@ -201,8 +221,8 @@ object Ladder {
         if (b.combos > 0 && b.combo != org.rs09.consts.Items.COOKED_KARAMBWAN_3144) throw ToolError("the combo food is the cooked karambwan")
         for (id in gear + listOfNotNull(b.ammo?.first)) {
             if (Duel.slot(id) !in 0..13) throw ToolError("${name(id)} is not worn")
-            for ((s, i) in SKILLS) Duel.def(id).getRequirement(i).let { if (it > lv(s)) throw ToolError("${name(id)} asks $it $s; the bracket has ${lv(s)}") }
-            if (budget != null && !budgeted(id)) throw ToolError("${name(id)} ($id) has no price on the Grand Exchange, so no budget in coins buys it: only the unlimited bracket takes it")
+            for ((s, i) in SKILLS) Duel.def(id).getRequirement(i).let { if (it > lv(s)) throw ToolError("${name(id)} asks $it $s; the kit has ${lv(s)}") }
+            if (budget != null && !budgeted(id)) throw ToolError("${name(id)} ($id) has no price on the Grand Exchange, so no budget in coins buys it: only a bracket with no cap takes it")
         }
         for ((k, set) in b.sets.withIndex()) {
             val slots = set.map { Duel.slot(it) }
@@ -226,8 +246,8 @@ object Ladder {
     /** A [BYOK] kit from its text (Build::text) for [ladder], checked ([check]): the kit and its worth. */
     fun seal(text: String, ladder: String): Pair<Duel.Build, Long> {
         val b = Duel.loadout(text.trim()) ?: throw ToolError("kit: a loadout as the kernel's Build::text writes it (stats=...;sets=...;items=...;food=IDxN;combo=IDxN;pots=...;boosts=...;eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests=, then ;curses=1 for the Ancient Curses)")
-        val k = inBracket(b, build(ladder))
-        return k to check(k, budget(ladder))
+        val k = inBracket(b)
+        return k to check(k, budget(ladder), bracket(ladder).levels)
     }
 
     /** [b] a tier down (Duel.TIER_DOWN), pieces and item heads alike. */
@@ -238,14 +258,14 @@ object Ladder {
             curses = b.curses)
     }
 
-    /** The scripted anchor's kit on a [BYOK] ladder and its worth, frozen for the season at its first match there: of the
-     *  kit table's kits and each a tier down, in the bracket, the one worth most that passes [check]; null when none does. */
+    /** The anchors' kit on a [BYOK] ladder and its worth, frozen for the season at its first match there: of the kit
+     *  table's kits and each a tier down, at its own levels, the one worth most that passes [check]; null when none does. */
     fun anchorKit(ladder: String): Pair<Duel.Build, Long>? {
         synchronized(anchorCache) { if (ladder in anchorCache) return anchorCache[ladder] }
-        val all = Duel.KITS.flatMap { listOf(it, down(it)) }.map { inBracket(it, build(ladder), it.name) }
+        val all = Duel.KITS.flatMap { listOf(it, down(it)) }.map { inBracket(it, it.name) }
         val named = synchronized(this) { anchorKits[ladder] }
         val pick = if (named != null) all.firstOrNull { it.name == named }?.let { it to worth(it) }
-            else all.mapNotNull { k -> try { k to check(k, budget(ladder)) } catch (_: ToolError) { null } }.maxByOrNull { it.second }
+            else all.mapNotNull { k -> try { k to check(k, budget(ladder), bracket(ladder).levels) } catch (_: ToolError) { null } }.maxByOrNull { it.second }
         synchronized(anchorCache) { anchorCache[ladder] = pick }
         if (named == null && pick != null) { synchronized(this) { anchorKits[ladder] = pick.first.name }; saver.execute { save() } }
         return pick
@@ -448,7 +468,7 @@ object Ladder {
     /** [character] queues for [e] on [ladder], in [kit] (a [BYOK] ladder's, sealed: [seal]) worth [worth]. On the game thread. */
     fun join(character: String, e: Entrant, ladder: String, kit: Duel.Build? = null, worth: Long? = null) {
         val c = Live.key(character)
-        if (ladder !in ladders()) throw ToolError("ladder is $KITS or $BYOK (with budget ${BUDGETS.keys.joinToString("|")} and build ${BUILDS.keys.joinToString("|")})")
+        if (ladder !in ladders()) throw ToolError("ladder is one of ${ladders().joinToString()}")
         if ((kit != null) != ladder.startsWith(BYOK)) throw ToolError(if (kit == null) "kit: a $BYOK ladder fights in the kit you name" else "kit: $KITS hands out the kit")
         if (c in matches) throw ToolError("you are in a Ladder match already")
         Repository.getPlayerByName(c)?.takeIf { it.isActive } ?: throw ToolError("your character is not in the world: call login", "not_logged_in")
@@ -703,11 +723,11 @@ object Ladder {
     /** The anchor [character] is a body of, if any. */
     fun anchorOf(character: String): Anchor? = ANCHORS.firstOrNull { a -> a.bodies().contains(character) }
 
-    /** The anchors that may play [entrant] on [ladder] now, fewest games against it there first: the scripted one where
-     *  it has a kit, the model on duel-kits while the seat server answers and the fight service seats one more. */
+    /** The anchors that may play [entrant] on [ladder] now, fewest games against it there first: each where it has a kit
+     *  (a [BYOK] ladder's anchor kit), the model while the seat server answers and the fight service seats one more. */
     private fun panel(entrant: String, ladder: String): List<Anchor> = ANCHORS.filter { a ->
-        (a.id != MODEL || (modelUp && ladder == KITS && platform.agent.Fights.running() + called.keys.count { it in a.bodies() } < platform.agent.Fights.max())) &&
-            (a.id != SCRIPTED || ladder == KITS || anchorKit(ladder) != null)
+        (a.id != MODEL || (modelUp && platform.agent.Fights.running() + called.keys.count { it in a.bodies() } < platform.agent.Fights.max())) &&
+            (ladder == KITS || anchorKit(ladder) != null)
     }.sortedBy { a -> synchronized(this) { pairs[ladder]?.get(key(a.id, entrant))?.sum() ?: 0 } }
 
     /** Whether body [b] can start a match now: in the world, off Tutorial Island (a new body leaves it), free. */
@@ -900,20 +920,20 @@ object Ladder {
     internal fun clear() { queue.clear(); matches.clear(); last.clear(); benchCharacters.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
 
     @Suppress("UNCHECKED_CAST")
-    private fun load() {
+    internal fun load() {
         try {
             if (!file.isFile) return
             val d = JSONValue.parse(file.readText()) as Map<String, Any?>
             synchronized(this) {
-                (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.forEach { (kit, m) ->
+                (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) ->
                     pairs[kit] = HashMap(m.mapValues { (_, v) -> IntArray(3) { v[it].toInt() } })
                 }
-                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.takeLast(KEEP)) }
-                (d["live"] as? Map<String, Map<String, List<Number>>>)?.forEach { (kit, m) ->
+                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.filter { m -> m["kit"] in ladders() }.takeLast(KEEP)) }
+                (d["live"] as? Map<String, Map<String, List<Number>>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) ->
                     live[kit] = HashMap(m.mapValues { (_, v) -> doubleArrayOf(v[0].toDouble(), v[1].toDouble()) })
                 }
-                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it) }
-                (d["milestones"] as? Map<String, Map<String, Number>>)?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
+                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it.filterKeys { k -> k in ladders() }) }
+                (d["milestones"] as? Map<String, Map<String, Number>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
             }
         } catch (e: Exception) { e.printStackTrace() }
     }
@@ -965,7 +985,7 @@ object Ladder {
 
     /** /api/ladder and ladder_standings: every ladder's table, the anchor panel and the latest matches. */
     fun view(): Map<String, Any?> = linkedMapOf("season" to SEASON, "max_versions" to MAX_VERSIONS,
-        "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "about" to about(k), "entrants" to table(k)) },
+        "arenas" to arenas().map { k -> linkedMapOf("arena" to k, "tab" to tab(k), "about" to about(k), "entrants" to table(k)) },
         "anchors" to ANCHORS.map { mapOf("entrant" to it.id, "name" to it.name, "kind" to it.kind) },
         "anchor_rating" to 1000, "matches" to synchronized(this) { past.takeLast(20).reversed() },
         "tournaments" to Tournaments.view())
@@ -1023,7 +1043,7 @@ object Ladder {
      *  before they accept. Off the queue. On the game thread. */
     fun challenge(a: String, ea: Entrant, b: String, eb: Entrant, ladder: String): Offer {
         val x = Live.key(a); val y = Live.key(b)
-        if (ladder !in ladders()) throw ToolError("ladder is $KITS or $BYOK (with budget ${BUDGETS.keys.joinToString("|")} and build ${BUILDS.keys.joinToString("|")})")
+        if (ladder !in ladders()) throw ToolError("ladder is one of ${ladders().joinToString()}")
         if (x in matches || y in matches) throw ToolError("one of you is in a Ladder match already")
         if (ea.entrant == eb.entrant) throw ToolError("an entrant can't play itself")
         for (e in listOf(ea, eb)) if (!mayPlay(ladder, e)) throw ToolError("${e.name} has played $MAX_VERSIONS versions on $ladder this season")
@@ -1050,18 +1070,21 @@ object Ladder {
         return matches[x.character]
     }
 
-    /** A kit as the kit builder holds it: what is worn, by equipment slot (id and count: the ammunition's), and the pack's
-     *  slots in order (id and count: a stack's, one a slot for what does not stack). */
-    class Kit(val worn: Map<Int, Pair<Int, Int>> = emptyMap(), val pack: List<Pair<Int, Int>> = emptyList()) {
+    /** A kit as the kit builder holds it: what is worn, by equipment slot (id and count: the ammunition's), the pack's
+     *  slots in order (id and count: a stack's, one a slot for what does not stack), and its combat levels (null: the
+     *  bracket's first way to spend them, [spends]). */
+    class Kit(val worn: Map<Int, Pair<Int, Int>> = emptyMap(), val pack: List<Pair<Int, Int>> = emptyList(), val stats: Map<String, Int>? = null) {
         fun text(): String = "worn=" + worn.entries.sortedBy { it.key }.joinToString(",") { (s, v) -> "$s:${v.first}x${v.second}" } +
-            ";pack=" + pack.joinToString(",") { "${it.first}x${it.second}" }
+            ";pack=" + pack.joinToString(",") { "${it.first}x${it.second}" } + (stats?.let { st -> ";stats=" + SKILLS.keys.joinToString(",") { "${st[it]}" } } ?: "")
+        fun with(stats: Map<String, Int>?) = Kit(worn, pack, stats)
         fun ids(): List<Int> = worn.values.map { it.first } + pack.map { it.first }
         companion object {
             fun of(text: String?): Kit? = try {
                 val f = text!!.split(';').associate { it.substringBefore('=') to it.substringAfter('=') }
                 fun pair(v: String) = v.split('x').let { it[0].toInt() to it[1].toInt() }
                 Kit(f.getValue("worn").split(',').filter { it.isNotEmpty() }.associate { it.substringBefore(':').toInt() to pair(it.substringAfter(':')) },
-                    f.getValue("pack").split(',').filter { it.isNotEmpty() }.map(::pair))
+                    f.getValue("pack").split(',').filter { it.isNotEmpty() }.map(::pair),
+                    f["stats"]?.split(',')?.map { it.toInt() }?.let { v -> SKILLS.keys.zip(v).toMap(LinkedHashMap()) })
             } catch (_: Exception) { null }
         }
     }
@@ -1077,11 +1100,11 @@ object Ladder {
     /** The Grand Exchange's way of finding an item: the listed items whose name holds [query] (none for an empty one). */
     fun search(query: String): List<Int> = query.trim().lowercase().let { q -> if (q.isEmpty()) emptyList() else LISTED.filter { q in Duel.def(it).name.lowercase() } }
 
-    /** [k] as a kit of [ladder]'s build bracket fights it: what it wears; its ammunition; the pieces it carries, each a
-     *  single item; its potions by kind; one food and the karambwans; its runes, and the book they point to (astral runes the
-     *  Lunar one, an ancient staff the Ancient one); and the prayers the bracket reaches. Why not: a [ToolError]. */
+    /** [k] as a kit of [ladder]'s bracket fights it: its combat levels; what it wears; its ammunition; the pieces it
+     *  carries, each a single item; its potions by kind; one food and the karambwans; its runes, and the book they point to
+     *  (astral runes the Lunar one, an ancient staff the Ancient one); and the prayers its levels reach. Why not: a [ToolError]. */
     fun build(k: Kit, ladder: String): Duel.Build {
-        val stats = BUILDS.getValue(build(ladder))
+        val stats = k.stats ?: spends(ladder).values.first()
         val carried = k.pack.map { it.first }
         val gear = carried.filter { Duel.slot(it) in 0..13 && it !in Duel.HEALS && POTIONS.none { p -> it in p } }
         gear.firstOrNull { Duel.slot(it) == 13 }?.let { throw ToolError("${Duel.def(it).name} is worn, not carried") }
@@ -1109,7 +1132,7 @@ object Ladder {
     fun worthOf(k: Kit): Long = (k.worn.values + k.pack).sumOf { (id, n) -> priceOf(id) * n }
 
     /** [k] checked for [ladder] ([build], [check]): its build and its worth. */
-    fun checked(k: Kit, ladder: String): Pair<Duel.Build, Long> = build(k, ladder).let { b -> b to check(b, budget(ladder)) }
+    fun checked(k: Kit, ladder: String): Pair<Duel.Build, Long> = build(k, ladder).let { b -> b to check(b, budget(ladder), bracket(ladder).levels) }
 
     /** [k] with [n] of [id] added for [ladder]: a piece worn when its slot is free (a two-handed weapon and a shield take
      *  each other's place), else carried, as many as the pack, the kit's rules ([check]) and the bracket's budget allow; none: why
@@ -1121,10 +1144,10 @@ object Ladder {
         val wearHere = slot in 0..13 && slot !in k.worn && !(slot == 5 && k.worn[3]?.first?.let { Duel.def(it).getConfiguration(core.game.system.config.ItemConfigParser.TWO_HANDED, false) } == true) &&
             !(slot == 3 && twoHanded && 5 in k.worn)
         fun with(m: Int): Kit = when {
-            wearHere -> Kit(k.worn + (slot to (id to if (slot == 13) m else 1)), k.pack)
+            wearHere -> Kit(k.worn + (slot to (id to if (slot == 13) m else 1)), k.pack, k.stats)
             stacks(id) -> k.pack.indexOfFirst { it.first == id }.let { i ->
-                if (i >= 0) Kit(k.worn, k.pack.toMutableList().also { it[i] = id to it[i].second + m }) else Kit(k.worn, k.pack + (id to m)) }
-            else -> Kit(k.worn, k.pack + List(m) { id to 1 })
+                if (i >= 0) Kit(k.worn, k.pack.toMutableList().also { it[i] = id to it[i].second + m }, k.stats) else Kit(k.worn, k.pack + (id to m), k.stats) }
+            else -> Kit(k.worn, k.pack + List(m) { id to 1 }, k.stats)
         }
         fun ok(m: Int) = with(m).let { x -> x.pack.size <= PACK && try { checked(x, ladder); true } catch (_: ToolError) { false } }
         val most = if (wearHere && slot != 13) 1 else if (stacks(id) || wearHere) minOf(n, 10_000) else minOf(n, PACK - k.pack.size)
@@ -1137,12 +1160,12 @@ object Ladder {
     }
 
     /** [k] without what is worn in [slot]. */
-    fun unwear(k: Kit, slot: Int): Kit = Kit(k.worn - slot, k.pack)
+    fun unwear(k: Kit, slot: Int): Kit = Kit(k.worn - slot, k.pack, k.stats)
 
     /** [k] without [n] of its pack's slot [i] (a stack's count, else the slot). */
     fun drop(k: Kit, i: Int, n: Int): Kit {
         val (id, have) = k.pack.getOrNull(i) ?: return k
-        return Kit(k.worn, k.pack.toMutableList().also { if (n >= have) it.removeAt(i) else it[i] = id to have - n })
+        return Kit(k.worn, k.pack.toMutableList().also { if (n >= have) it.removeAt(i) else it[i] = id to have - n }, k.stats)
     }
 
     /** The kit slots an account keeps for the kit builder, by number. */
@@ -1182,8 +1205,8 @@ object Ladder {
         n >= 10_000 -> "${n / 1000}k"; n >= 1000 -> "%.1fk".format(java.util.Locale.US, n / 1e3).replace(".0k", "k"); else -> n.toString()
     }
 
-    /** What [ladder]'s budget bracket is called on the screens ("10M main"). */
-    fun bracketName(ladder: String): String = "${budget(ladder)?.let { short(it) } ?: "Unlimited"} ${build(ladder)}"
+    /** What [ladder]'s bracket is called on the screens ("<10M, 450 levels"). */
+    fun bracketName(ladder: String): String = bracket(ladder).let { "${it.tab}, ${it.levels} levels" }
     fun budgetOf(ladder: String): Long? = budget(ladder)
 
     // ---- the tools ----
@@ -1213,9 +1236,9 @@ object Ladder {
             mapOf("player" to s("the account")), listOf("player")) { args ->
             view() + ("yours" to entrants(Characters.owner(args["player"].toString())).map { it.view() })
         },
-        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it (stats are the build bracket's, whatever it says), sealed until the fight: any equippable items and the kit table's supplies, worth at most the `budget` bracket (${BUDGETS.keys.joinToString()}) at the Grand Exchange's prices (under 1m and 10m each piece is one the exchange prices, or one the kit table itself wears, as the fire cape and Barrows gloves), at the `build` bracket's stats (${BUILDS.entries.joinToString("; ") { (k, v) -> "$k: ${v.entries.joinToString { "${it.key} ${it.value}" }}" }}). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result. A Duel Tournament's bracket of these matches: the tournament tool.",
+        Tool("ladder_queue", "Queue your character for a Ladder match (Express): `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) on a ladder. $KITS: a kit of the kernel's kit table, drawn each match, the same on both sides. $BYOK: your own `kit`, a loadout as the kernel's Build::text writes it, sealed until the fight, in a `bracket` (${BRACKETS.entries.joinToString("; ") { (k, v) -> "$k: ${v.gold?.let { "worth up to ${coins(it)} coins" } ?: "any worth"}, levels adding up to at most ${v.levels}" }}): its `stats` name its seven combat levels (Attack, Defence, Strength, Hitpoints, Ranged, Prayer and Magic, each 1-99, Hitpoints at least 10), which add up to at most the bracket's level budget (a pure, a zerker and a main are ways to spend it, as ${SPENDS.entries.joinToString("; ") { (k, v) -> "$k ${v.values.joinToString(",")}" }}); any equippable items and the kit table's supplies, each piece worn at the kit's levels, its spellbook and prayer book ones its levels reach, worth at most the bracket's cap at the Grand Exchange's prices (under a cap each piece is one the exchange prices, or one the kit table itself wears, as the fire cape and Barrows gloves). The world dresses your character for the match and puts its own gear, stats and bank back when it ends; nothing of the kit can be traded, dropped, banked or kept. The queue pairs you with another entrant of the ladder or an anchor (the scripted duel fighter, held at 1000, or the released model): at least ${(ANCHOR_SHARE * 100).toInt()}% of a version's matches are an anchor's while one is free, and an entrant plays at most $MAX_VERSIONS versions on a ladder a season. Fight it with $STEP (a bot or policy), your tools (a live model) or the game client (a player). leave: true leaves the queue; with neither, where you stand: queued, your match, its foe and (once the fight is on) the foe's kit, and your last match's result. A Duel Tournament's bracket of these matches: the tournament tool.",
             mapOf("player" to s("your character"), "entrant" to s("your entrant's name"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
-                "ladder" to s("$KITS or $BYOK"), "budget" to s("$BYOK's budget bracket: ${BUDGETS.keys.joinToString()}"), "build" to s("$BYOK's build bracket: ${BUILDS.keys.joinToString()}"),
+                "ladder" to s("$KITS or $BYOK"), "bracket" to s("$BYOK's bracket: ${BRACKETS.keys.joinToString()}"),
                 "kit" to s("$BYOK's kit, as Build::text writes it"), "leave" to mapOf("type" to "boolean", "description" to "leave the queue")),
             listOf("player")) { args ->
             if (!on) notHere()
@@ -1224,8 +1247,8 @@ object Ladder {
                 val e = mine(who, args["entrant"]?.toString() ?: throw ToolError("entrant: one of your account's (ladder_standings lists them)"), (args["version"] as? Number)?.toInt())
                 val ladder = when (val l = args["ladder"]?.toString()?.trim()?.lowercase()) {
                     KITS -> KITS
-                    BYOK -> "$BYOK/${args["budget"]?.toString()?.trim()?.lowercase()}/${args["build"]?.toString()?.trim()?.lowercase()}".takeIf { it in ladders() }
-                        ?: throw ToolError("budget is one of ${BUDGETS.keys.joinToString()} and build one of ${BUILDS.keys.joinToString()}")
+                    BYOK -> "$BYOK/${args["bracket"]?.toString()?.trim()?.lowercase()}".takeIf { it in ladders() }
+                        ?: throw ToolError("bracket is one of ${BRACKETS.keys.joinToString()}")
                     else -> l?.takeIf { it in ladders() } ?: throw ToolError("ladder: $KITS or $BYOK")
                 }
                 val sealed = if (ladder == KITS) null else seal(args["kit"]?.toString() ?: throw ToolError("kit: your kit, as Build::text writes it"), ladder).also { anchorKit(ladder) }
@@ -1260,11 +1283,11 @@ object Ladder {
         Tool(BENCH_TOOL, "The operator's (rs_rl.ladderbots): a Bench bot of the house on the Ladder. `character` (one of the house's characters for it) comes " +
             "into the world as an anchor's body does, and `bot` (its board row, e.g. claude-opus-5-5@max) is entered under the house's account as a bot, " +
             "with the `model` that wrote it, the `harness` it was written in and its `code` (a tag of its bot files), then queued on `ladder` as ladder_queue " +
-            "queues ($BYOK: `kit`, the bot's own, else the bracket's anchor kit). With no ladder, where it stands. Returns ladder_queue's state, the version " +
+            "queues ($BYOK: `bracket`, and `kit`, the bot's own, else the bracket's anchor kit). With no ladder, where it stands. Returns ladder_queue's state, the version " +
             "and the character's `key` for $STEP. What a Bench bot plays never reaches RL training (a bot of the house is evaluated, never learned from).",
             mapOf("character" to s("the house's character for the bot"), "bot" to s("the bot's board row"), "model" to s("the model that wrote it"),
                 "harness" to s("what it was written in"), "code" to s("a tag of its bot files"), "ladder" to s("$KITS or $BYOK"),
-                "budget" to s("$BYOK's budget bracket"), "build" to s("$BYOK's build bracket"), "kit" to s("$BYOK's kit, as Build::text writes it"),
+                "bracket" to s("$BYOK's bracket: ${BRACKETS.keys.joinToString()}"), "kit" to s("$BYOK's kit, as Build::text writes it"),
                 "leave" to mapOf("type" to "boolean", "description" to "leave the queue")),
             listOf("character")) { args ->
             if (!on) notHere()
@@ -1280,8 +1303,8 @@ object Ladder {
             val e = args["bot"]?.let { enter(BENCH, it.toString(), "bot", args["model"]?.toString() ?: "", args["harness"]?.toString() ?: "", args["code"]?.toString() ?: "", "",
                 Spend(0.0, 0L, null)) }
             val ladder = args["ladder"]?.toString()?.trim()?.lowercase()?.let { l ->
-                if (l == BYOK) "$BYOK/${args["budget"]?.toString()?.trim()?.lowercase()}/${args["build"]?.toString()?.trim()?.lowercase()}".takeIf { it in ladders() }
-                    ?: throw ToolError("budget is one of ${BUDGETS.keys.joinToString()} and build one of ${BUILDS.keys.joinToString()}")
+                if (l == BYOK) "$BYOK/${args["bracket"]?.toString()?.trim()?.lowercase()}".takeIf { it in ladders() }
+                    ?: throw ToolError("bracket is one of ${BRACKETS.keys.joinToString()}")
                 else l.takeIf { it in ladders() } ?: throw ToolError("ladder: $KITS or $BYOK")
             }
             if (ladder != null && e == null) throw ToolError("bot: its board row")

@@ -271,8 +271,7 @@ class MagicalConstruct(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) 
     override fun start() {
         construct = NPC(Dg.npc(DAMAGED + part), tile(5, 2)).also { it.isWalks = false; it.isNeverWalks = true; it.init() }
         for (dx in 0..1) for (dy in 0..1) RegionManager.addClippingFlag(construct.location.transform(dx, dy, 0), false, 0x100)
-        locs(CRATE).firstOrNull()?.let { c -> DungeonDrops.place(Dg.obj(StoneWeapons.CHISEL), 1,
-            local(c.location)!!.let { tile(it.first, it.second - 1) }) }
+        DungeonDrops.place(Dg.obj(StoneWeapons.CHISEL), 1, tile(CHISEL_TILE.first, CHISEL_TILE.second))
     }
 
     override fun use(p: Player, s: Scenery, option: String) {
@@ -331,6 +330,8 @@ class MagicalConstruct(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) 
         /** 601's: the damaged constructs (each lacking a part), dormant and alive; the crate, the rune-covered door. */
         const val DAMAGED = 11002; const val DORMANT = 11005; const val ALIVE = 11006
         const val CRATE = 49543; const val DOOR = 49540
+        /** In front of the crate of magic rocks, which stands at (2, 6) in all seven construct templates (601's squares). */
+        val CHISEL_TILE = 2 to 5
         /** 601's objs: the lump of stone, the arm, leg and head unimbued, and imbued. */
         const val LUMP = 17364; const val UNIMBUED = 17365
         val IMBUED = listOf(17368, 17370, 17372)

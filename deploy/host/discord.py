@@ -142,7 +142,7 @@ def task(k: str) -> str:
 
 
 def arena(k: str) -> str:
-    """"duel-byok/10m/main" is Free-kit Duel Arena, 10M, main."""
+    """"duel-byok/10m" is Free-kit Duel Arena, 10M."""
     name, *rest = k.split("/")
     return ", ".join([task(name)] + [r.upper() if r[:1].isdigit() else r for r in rest])
 

@@ -356,7 +356,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             }
         } else if (entity is NPC) {
             val npc = entity.asNpc()
-            val audio = npc.getAudio(0)
+            val audio = npc.getAttackAudio(state.style)
             if (audio != null) playGlobalAudio(entity.location, audio.id)
         }
     }
