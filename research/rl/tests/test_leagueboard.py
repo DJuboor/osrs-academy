@@ -114,6 +114,65 @@ def test_a_sessions_cost_prices_cached_tokens_and_cache_writes_apart_and_an_unpr
     assert cost({"input": 1, "cached": 0, "output": 1}, "someone/else", prices) is None
 
 
+def test_claude_codes_cost_is_its_own_logs_requests_each_priced_by_its_model_its_cache_and_its_length(tmp_path):
+    # Given a Claude Code session whose log repeats a message (its output growing), writes the one-hour cache, has one
+    # request over Haiku's long-context threshold, and one served by another model
+    trial(tmp_path, "a", "jad", "claude-haiku-5-5", "max", tokens=(9_999_999, 0, 0))
+    logs = tmp_path / "a" / "jad__x" / "agent" / "sessions" / "projects" / "-app"
+    logs.mkdir(parents=True)
+    def said(id_, model, inp, read, w5, w1, out):
+        return json.dumps({"type": "assistant", "message": {"id": id_, "model": model, "usage": {
+            "input_tokens": inp, "cache_read_input_tokens": read, "cache_creation_input_tokens": w5 + w1,
+            "cache_creation": {"ephemeral_1h_input_tokens": w1}, "output_tokens": out}}})
+    logs.joinpath("s.jsonl").write_text("\n".join([
+        said("m1", "claude-haiku-5-5", 100, 50_000, 0, 10_000, 10), said("m1", "claude-haiku-5-5", 100, 50_000, 0, 10_000, 500),
+        said("m2", "claude-haiku-5-5", 0, 150_000, 0, 0, 100), said("m3", "claude-opus-5-5", 10, 0, 1000, 0, 20), "{cut off"]))
+    prices = {"claude-haiku-5-5": {"input": 0.1, "cached": 0.01, "cache_write": 0.125, "cache_write_1h": 0.2, "output": 0.5,
+                                   "long_context": {"above": 100_000, "input": 0.5, "cached": 0.05, "cache_write": 0.625, "cache_write_1h": 1.0, "output": 2.5}},
+              "claude-opus-5-5": {"input": 4.0, "cached": 0.2, "cache_write": 5.0, "cache_write_1h": 8.0, "output": 20.0}}
+    s = sessions(tmp_path)[("claude-haiku-5-5@max", "jad")][0]
+    # Then its tokens are the log's, each message once, its last output; not Harbor's sums
+    assert s["tokens"] == {"input": 211_110, "cached": 200_000, "cache_write": 11_000, "cache_write_1h": 10_000, "output": 620}
+    # And each request pays its own model's prices: one-hour writes at their price, the long prompt at the long prices
+    want = (100 * 0.1 + 50_000 * 0.01 + 10_000 * 0.2 + 500 * 0.5) + (150_000 * 0.05 + 100 * 2.5) + (10 * 4.0 + 1000 * 5.0 + 20 * 20.0)
+    assert cost(s["tokens"], "claude-haiku-5-5", prices, s["requests"]) == round(want / 1e6, 4)
+
+
+def test_a_session_that_died_of_the_harness_or_the_provider_is_listed_but_never_rated(tmp_path, monkeypatch):
+    # Given two sessions on jad, one ended by the provider's rate limit, and a row whose only session was throttled
+    trial(tmp_path, "a", "jad", "claude-opus-5-5", "max")
+    trial(tmp_path, "b", "jad", "claude-opus-5-5", "max")
+    r = json.loads((tmp_path / "b" / "jad__x" / "result.json").read_text())
+    (tmp_path / "b" / "jad__x" / "result.json").write_text(json.dumps(r | {"exception_info": {"exception_type": "ApiRateLimitError"}}))
+    trial(tmp_path, "c", "jad", "claude-haiku-5-5", "max")
+    (tmp_path / "c" / "jad__x" / "agent").mkdir()
+    (tmp_path / "c" / "jad__x" / "agent" / "claude-code.txt").write_text(
+        json.dumps({"type": "rate_limit_event", "rate_limit_info": {"status": "rejected"}}) + "\n")
+    found = sessions(tmp_path)
+    # Then each is flagged with why
+    assert [s["died"] for s in found[("claude-opus-5-5@max", "jad")]] == [None, "ApiRateLimitError"]
+    assert found[("claude-haiku-5-5@max", "jad")][0]["died"] == "rate limited"
+    # And on the board the died sessions are listed with why, never played: a row with none alive has no cell there
+    monkeypatch.setattr(lb.g, "panel_of", lambda *a, **k: [])
+    played = []
+    def play(task, players, *a, **k):
+        played.extend(p.name for p in players)
+        return {p.name: {} for p in players}, {p.name: {} for p in players}
+    monkeypatch.setattr(lb, "play", play)
+    monkeypatch.setattr(lb.g, "rate", lambda h2h: ({n: 1000.0 for n in h2h}, {n: (900.0, 1100.0) for n in h2h}))
+    monkeypatch.setattr(lb.g, "tally", lambda *a: {})
+    monkeypatch.setattr(lb.g, "said", lambda *a: "")
+    monkeypatch.setattr(lb.g, "seeds_of", lambda p: ({}, "0" * 64))
+    tasks = tmp_path / "tasks" / "jad" / "tests" / "panel"
+    tasks.mkdir(parents=True)
+    (tasks / "panel.json").write_text("{}")
+    rows: dict = {}
+    lb.fit_task("jad", rows, found, tmp_path / "tasks", tmp_path, {}, {}, 1, None, "cpu", 1.0)
+    assert played == ["claude-opus-5-5@max"]
+    assert [x.get("died") for x in rows["claude-opus-5-5@max"]["sessions"]] == [None, "ApiRateLimitError"]
+    assert "jad" not in rows["claude-haiku-5-5@max"]["tasks"] and rows["claude-haiku-5-5@max"]["sessions"][0]["died"] == "rate limited"
+
+
 def test_a_sessions_cache_writes_are_read_as_its_agent_keeps_them(tmp_path):
     # Given Claude Code's writes in its trajectory's totals, opencode's and kimi-cli's in each step, and Gemini's none
     def ran(job, agent, model, ctx, final=None, steps=()):
