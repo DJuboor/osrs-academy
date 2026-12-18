@@ -5,9 +5,11 @@
 imports it. Ported from RuneBench's agents/agy_adapter.py (MIT, NOTICE.md).
 
 agy keeps its sign-in in a file where it finds no desktop keyring (a Linux host with no D-Bus session:
-~/.gemini/antigravity-cli/antigravity-oauth-token, the JSON {"token": {access_token, refresh_token, expiry, ...},
-"auth_method": "consumer"}; on macOS the keychain's "gemini"/"antigravity" item holds the same JSON after a
-`go-keyring-base64:` prefix). The login is decoded into a private file of the Harbor process (mode 600, removed when it
+~/.gemini/antigravity-cli/antigravity-oauth-token, the JSON {"token": {access_token, refresh_token, expiry, token_type},
+"auth_method": "consumer", "unified": true, "id_token_email": ...} as agy 1.6 writes it; on macOS the keychain's
+"gemini" item, account "antigravity-unified" ("antigravity" before 1.6), holds the same JSON after a
+`go-keyring-base64:` prefix). It refreshes the access token at oauth2.googleapis.com and talks to the model at
+cloudcode-pa.googleapis.com, the route's allowed hosts. The login is decoded into a private file of the Harbor process (mode 600, removed when it
 exits), copied into the session's container as that file (mode 600, the agent user's) before agy starts and removed
 after it; agy refreshes an expired access token from the refresh token itself, so one sign-in outlives every session.
 With no API key, Harbor's agent writes no `modelProvider` and agy uses the sign-in. The value is never echoed or
