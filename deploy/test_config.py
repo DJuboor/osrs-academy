@@ -1024,6 +1024,8 @@ def test_the_rooscape_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_k
     assert (world["ai_play"], world["map_hide_wilderness"], world["game_feed"], world["name"]) == ("false", "true", "true", '"Rooscape"')
     # And the client's login screen opens its Discord; the website is its own, under its name, without AI play's pages
     assert config.client(c, "express")["discord_url"] == "https://discord.gg/3ayfKjtVEv" and config.client(c, "express")["ai_play"] is False
+    assert config.client(c, "express")["brand"] == "Rooscape"
+    assert config.wiki_args(c)["AI_PLAY"] == "0"  # its wiki leaves AI play's pages out (wiki/site/build.py)
     web = config.web_config(c)
     assert (web["name"], web["ai_play"], web["map_hide_wilderness"]) == ("Rooscape", False, True) and web["mail"]["name"] == "Rooscape"
     assert set(config.AI_PAGES) <= set(web["hide"]) and "/rl" in web["hide"] and web["worlds"][0]["mcp"] == ""
@@ -1070,4 +1072,6 @@ def test_the_rooscape_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_k
     ours = conf(tmp_path, (ROOT / "config.example.yaml").read_text())
     assert config.ai_play(ours) and config.public_paths(ours) == config.PUBLIC_PATHS and config.web_config(ours)["hide"] == []
     assert "ai_play" not in keys(config.render(ours, "express")) and config.web_config(ours)["name"] == "OSRS Academy"
+    assert (config.client(ours, "express")["ai_play"], config.client(ours, "express")["brand"]) == (True, "")
+    assert "AI_PLAY" not in config.wiki_args(ours)
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")

@@ -43,9 +43,9 @@ public final class AcademyCopilot {
 
 	/** All Settings: the tab is there at all. */
 	public static boolean shown = true;
-	/** The tab is on screen: the setting is on and the player is off Tutorial Island, which teaches 530's own tabs (the Ignore list's among them). */
+	/** The tab is on screen: AI play is on (AcademyAiPlay), the setting is on and the player is off Tutorial Island, which teaches 530's own tabs (the Ignore list's among them). */
 	static boolean on() {
-		return shown && Player.inTutorialIsland == 0;
+		return shown && AcademyAiPlay.on() && Player.inTutorialIsland == 0;
 	}
 
 	/** The co-pilot tab is the one shown. */

@@ -699,7 +699,7 @@ def client(c: dict, world: str) -> dict:
             "world_name": t.get("list_name") or t["name"],
             "tick_ms": tick_ms(c, world), "xp_curve_divisor": t.get("xp_curve_divisor", dials["xp_curve_divisor"]),
             "copilot_url": agent, "orb_url": c["orb_url"] or agent, "wiki_url": wiki_public_url(c),
-            "discord_url": c["web"].get("discord", ""), "ai_play": ai_play(c),
+            "discord_url": c["web"].get("discord", ""), "ai_play": ai_play(c), "brand": c["web"].get("name", ""),
             "mouseWheelZoom": True, "pluginsFolder": "plugins"}
 
 
@@ -860,7 +860,8 @@ def wiki_args(c: dict) -> dict:
     its database is built, so a wiki image is one config's."""
     e = services_env(c)
     site = {"MAP_URL": f"https://{c['domain']}/map"} if c["domain"] else {}  # the pages' tiles open the website's live map
-    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site}
+    no_ai = {} if ai_play(c) else {"AI_PLAY": "0"}  # its pages about AI play left out (wiki/site/build.py without_ai_play)
+    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai}
 
 
 def image(c: dict, target: str, sha: str) -> str:

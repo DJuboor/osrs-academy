@@ -21,6 +21,7 @@ public final class AcademySidePanel {
 	private static final int COPILOT_BUTTON = -1, IGNORE_STONE = 35;
 	private static final int[] TOP = {41, 42, 43, 44, 45, 46, 47}; // Combat Styles .. Magic Spellbook
 	private static final int[] BOTTOM = {51, COPILOT_BUTTON, 49, 48, 52, 53, 54}; // Clan Chat, Co-pilot, Friends, Follower (or Logout), Options, Emotes, Music
+	private static final int[] BOTTOM_NO_AI = {51, 49, 48, 52, 53, 54, COPILOT_BUTTON}; // no co-pilot (AcademyAiPlay): its stone, last, shows the Ignore list
 	// the phone's grid (AcademyPhone), a row a pair, after OSRS's phone app: Inventory Stats, Equipment Emotes, Prayer Music,
 	// Quests Clan Chat, Combat Friends, Magic Co-pilot, Follower (or Logout) Options
 	private static final int[] PHONE_LEFT = {44, 45, 46, 43, 41, 47, 48}, PHONE_RIGHT = {42, 53, 54, 51, 49, COPILOT_BUTTON, 52};
@@ -81,7 +82,8 @@ public final class AcademySidePanel {
 		for (int layer : new int[] {STONES, BUTTONS, ICONS}) {
 			place(all[layer], 0, 0, w, h);
 		}
-		int logoutX = 3 * STONE_W, logoutY = STONE_H;
+		int[] bottom = AcademyAiPlay.says(BOTTOM, BOTTOM_NO_AI);
+		int logoutX = indexOf(bottom, FOLLOWER) * STONE_W, logoutY = STONE_H; // the follower's column
 		if (phone) {
 			for (int k = 0; k < PHONE_LEFT.length; k++) {
 				cell(all, PHONE_LEFT[k], 0, k * STONE_H);
@@ -91,7 +93,7 @@ public final class AcademySidePanel {
 			logoutY = 6 * STONE_H;
 		} else {
 			row(all, TOP, 0);
-			row(all, BOTTOM, STONE_H);
+			row(all, bottom, STONE_H);
 		}
 		if (logoutButton != null) { // in the follower's place while no familiar is out, selected while its panel shows
 			boolean shown = all[FOLLOWER].hidden;
@@ -125,6 +127,15 @@ public final class AcademySidePanel {
 		for (int k = 0; k < tabs.length; k++) {
 			cell(all, tabs[k], k * STONE_W, y);
 		}
+	}
+
+	private static int indexOf(int[] tabs, int tab) {
+		for (int k = 0; k < tabs.length; k++) {
+			if (tabs[k] == tab) {
+				return k;
+			}
+		}
+		return -1;
 	}
 
 	/** A tab's stone, button and icon at x, y of the block. */

@@ -125,6 +125,10 @@ public class PluginManager
 		}
 		for (Class<? extends Plugin> type : BUILTIN)
 		{
+			if (type == net.runelite.client.plugins.aispectator.AiSpectatorPlugin.class && !rt4.AcademyAiPlay.on())
+			{
+				continue; // no AI Spectator where no AI plays (rt4.AcademyAiPlay)
+			}
 			try
 			{
 				Plugin plugin = RuneLite.getInstance(type);

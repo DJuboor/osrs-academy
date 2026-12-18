@@ -5,7 +5,8 @@ package rt4;
  * menu's player rows, as OSRS puts the ironman helm there. The world picks it by priority (the server's platform/bots
  * NameIcon: a staff crown, a scripted bot, an RL agent, a resident, the ironman modes, the co-pilot, mobile, a person)
  * and sends its kind at the appearance block's end (the kind, then the attributes) and as public chat's icon byte.
- * The nine sprites (sprites/academy/name_icons, ids 50601-50609) go after the cache's name icons. Hovering one shows the
+ * The nine sprites (sprites/academy/name_icons, ids 50601-50609) go after the cache's name icons; while AI play is off
+ * (AcademyAiPlay) the trained and resident bots' chips carry the scripted bot's B in their own colours (50610-50611). Hovering one shows the
  * player's every attribute in 530's own component tooltip (Cs1ScriptRunner's type 8: a pale yellow box with a black
  * edge, p12 black text, under and right of what it labels, after TOOLTIP_DISPLAY_DELAY loops).
  */
@@ -16,8 +17,11 @@ public final class AcademyNameIcons {
 	/** The attributes byte: bits 0-1 the ironman mode (0 none, 1 standard, 2 hardcore, 3 ultimate), then these. */
 	public static final int ATTR_COPILOT = 0x4, ATTR_MOBILE = 0x8;
 	private static final int SPRITE = 50601; // sprites/sprites.json: HUMAN's, the rest in kind order
+	private static final int SPRITE_NO_AI = 50610; // RL_AGENT's and RESIDENT's B chips while AI play is off
 	private static final String[] KIND = {null, "Moderator", "Administrator", "Player", "Player", "Player", "Ironman",
-		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "RL agent", "Resident agent"};
+		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "RL agent", "Resident agent"},
+		KIND_NO_AI = {null, "Moderator", "Administrator", "Player", "Player", "Player", "Ironman",
+		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "Trained bot", "Resident bot"}; // AcademyAiPlay off: bots, never agents
 	private static final String[] MODE = {null, "ironman", "hardcore ironman", "ultimate ironman"};
 	private static final String SEP = " · ";
 	private static final int BG = 0xFFFFA0; // Cs1ScriptRunner's tooltip
@@ -50,7 +54,7 @@ public final class AcademyNameIcons {
 	}
 
 	static int sprite(int kind) {
-		return SPRITE + kind - HUMAN;
+		return kind >= RL_AGENT && !AcademyAiPlay.on() ? SPRITE_NO_AI + kind - RL_AGENT : SPRITE + kind - HUMAN;
 	}
 
 	/** The <img=n> tag for a kind; empty for none, or ours before they load. */
@@ -78,7 +82,7 @@ public final class AcademyNameIcons {
 
 	/** The hover label: the kind, then every attribute it does not already say. */
 	static String label(int kind, int attributes) {
-		StringBuilder s = new StringBuilder(KIND[kind]);
+		StringBuilder s = new StringBuilder(AcademyAiPlay.says(KIND, KIND_NO_AI)[kind]);
 		int mode = attributes & 0x3;
 		if (mode != 0 && (kind < IRONMAN || kind > ULTIMATE)) {
 			s.append(SEP).append(MODE[mode]);

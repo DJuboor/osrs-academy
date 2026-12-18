@@ -44,7 +44,7 @@ worlds:                       # name: {id, preset, heap, group, saves, open, hos
   # quest: {id: 8}                              # quest speedruns: Express's accounts, its own characters (group: express, saves: own); name: is its switcher name
 
 # web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}  # the public website (port 7850; web/README.md)
-                               # name: the site's brand (default: the Express world's name); hide: [/rl] pages it does not have;
+                               # name: the site's brand (default: the Express world's name), also the client's window title; hide: [/rl] pages it does not have;
                                # discord: the site's links and the client's login-screen button. A world's about: its line there
 # wiki: {world_url: ""}        # the wiki as the worlds reach it, where not by its public name (its container by name)
 # host_cron: true              # `host: local` runs the worlds for good: the backups, health check and host check in its crontab
@@ -57,7 +57,7 @@ defaults: {copilot_for_all: true}  # any server setting for every world, e.g. {w
                                # once; 0 no cap; unset: 10, down to 3 as the world nears its player_cap), characters_per_address
                                # (20: one address's characters online at once, clients' and players' AIs' together; 0 no cap)
                                # are such settings. ai_play: false: no AI play (worlds refuse players' AIs, the proxy passes
-                               # none of their routes, the website and game say no word of it); map_hide_wilderness: true:
+                               # none of their routes, the website, client and wiki say no word of it); map_hide_wilderness: true:
                                # nobody the game counts as in the Wilderness on the live map; game_feed: true: the world
                                # writes levels, quests, deaths and drops for ops.game_feed
 

@@ -256,3 +256,18 @@ def test_every_page_of_an_added_thing_says_where_to_get_it():
     missing = sorted(t for t, text in build.load_academy_pages(root / "wiki/pages").items()
                      if build.name_key(t) in added and not text.lstrip().upper().startswith("#REDIRECT") and not where.search(text))
     assert not missing, ", ".join(missing)
+
+
+def test_a_server_without_ai_play_leaves_its_pages_sections_and_lines_out():
+    pages = build.load_academy_pages(build.WIKI / "pages")
+    off = build.without_ai_play(pages)
+    assert not build.AI_PAGES & off.keys() and build.AI_PAGES <= pages.keys()
+    assert set(pages) - set(off) == build.AI_PAGES
+    for title in ("Commands", "Game client", "About", "Duel Tournament"):
+        assert re.search(r"(?m)^=+ *(Co-pilot|For (your|an) AI) *=+", pages[title]), title
+        assert not re.search(r"(?mi)^=+.*\b(co-pilot|AI)\b.*=+ *$", off[title]), title
+    # the section after one left out stays, and so does the rest of the page
+    assert "== In 2009 ==" in off["Duel Tournament"] and off["Duel Tournament"].startswith(pages["Duel Tournament"][:200])
+    guide = "Cook's Assistant/Quick guide"
+    assert "Agents read the same steps" in pages[guide] and "Agents read the same steps" not in off[guide]
+    assert off["Lumbridge bank"] == pages["Lumbridge bank"]  # a page with none of it is as it was

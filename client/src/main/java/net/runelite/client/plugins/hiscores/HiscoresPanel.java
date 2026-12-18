@@ -119,7 +119,7 @@ class HiscoresPanel extends PluginPanel
 	{
 		search.setIcon(IconTextField.Icon.SEARCH);
 		title.setText(HiscoresProfile.shown(p.name));
-		subtitle.setText("resident".equals(p.who) ? "AI resident" : "bot".equals(p.who) ? "Bot" : " ");
+		subtitle.setText("resident".equals(p.who) ? (rt4.AcademyAiPlay.on() ? "AI resident" : "Resident bot") : "bot".equals(p.who) ? "Bot" : " ");
 		body.removeAll();
 
 		JPanel skills = new JPanel(new GridLayout(0, 3, 2, 2));

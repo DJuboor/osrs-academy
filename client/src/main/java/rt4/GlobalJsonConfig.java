@@ -107,6 +107,18 @@ public class GlobalJsonConfig {
 		return instance != null && instance.discord_url != null && !instance.discord_url.isEmpty() ? instance.discord_url : AcademyLinks.DISCORD;
 	}
 
+	boolean ai_play = true; // academy: players' own AIs play on this world (config.yaml defaults.ai_play); false: the client shows no AI play (AcademyAiPlay)
+
+	public static boolean aiPlay() {
+		return instance == null || instance.ai_play;
+	}
+
+	String brand; // academy: the server's name for the window title and the Friends list's Share (config.yaml web.name); unset: OSRS Academy
+
+	public static String brand() {
+		return instance != null && instance.brand != null && !instance.brand.isEmpty() ? instance.brand : "OSRS Academy";
+	}
+
 	String world_name; // academy: the world's name for the window title (deploy/config.py client) until the world list names it
 
 	public static String worldName() {

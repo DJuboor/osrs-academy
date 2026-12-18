@@ -8,7 +8,7 @@ import core.game.system.config.ServerConfigParser
  * says false. Off, the world refuses, before any route sees the request (Mcp.clean), every way a player's AI comes in
  * or is run from: a player's token on /mcp (PlayerMcp), the connect page, the AI sign-in (OAuth and its device grant),
  * AI tokens, the agents' and the co-pilot's routes and the device approvals; the "Your AI" commands are never
- * registered (PlayerCommands.register) and the co-pilot's chat command does nothing. The world's own services keep
+ * registered (PlayerCommands.register) and the co-pilot's command is an unknown one (Copilot.command). The world's own services keep
  * /mcp with the operator's and the research token (the fight server drives the world's own fighters through it), and
  * the wiki's anonymous world_info stays. Players then read of the world's fighters as trained bots, never agents.
  */

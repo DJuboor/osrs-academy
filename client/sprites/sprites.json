@@ -155,5 +155,7 @@
  "50606": "academy/name_icons/ultimate.png",
  "50607": "academy/name_icons/bot.png",
  "50608": "academy/name_icons/rl_agent.png",
- "50609": "academy/name_icons/resident.png"
+ "50609": "academy/name_icons/resident.png",
+ "50610": "academy/name_icons/rl_bot.png",
+ "50611": "academy/name_icons/resident_bot.png"
 }

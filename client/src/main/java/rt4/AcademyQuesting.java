@@ -523,7 +523,7 @@ public final class AcademyQuesting {
 		title.text = JagString.of("Set Up: " + field(head, 1));
 		tabs(p, new String[] {"Standard", "Open"}, 0, 83);
 		boolean derived = field(head, 4).equals("derived");
-		text(p, derived ? "Ranked: one start for everyone; derived from its requirements." : "Ranked: one start for everyone, people and agents.",
+		text(p, derived ? "Ranked: one start for everyone; derived from its requirements." : AcademyAiPlay.says("Ranked: one start for everyone, people and agents.", "Ranked: one start for everyone, people and bots."),
 			196, 54, YELLOW, Sprites.p11FullId, 0);
 		int SX = 11, SY = 66;
 		panel(p, SX, SY, 210, 210, PANEL);
@@ -718,7 +718,7 @@ public final class AcademyQuesting {
 		int W = SIZE[BOARD_PAGE][0];
 		title.text = JagString.of("Leaderboard: " + field(head, 1));
 		tabs(p, new String[] {"Standard", "Open <= 100k", "Open <= 1M", "Open: any"}, number(field(head, 2), 0), 96);
-		String[] filters = {"All", "People", "Agents"};
+		String[] filters = {"All", "People", AcademyAiPlay.says("Agents", "Bots")};
 		int f = number(field(head, 3), 0);
 		for (int i = 0; i < 3; i++) {
 			int x = 448 + i * 48;
@@ -742,7 +742,7 @@ public final class AcademyQuesting {
 			text(l, field(r, 1), 6, y + 22, WHITE, Sprites.b12FullId, 0);
 			text(l, field(r, 2), 26, y + 16, WHITE, Sprites.p12FullId, 0);
 			String kind = field(r, 3);
-			if (!kind.isEmpty()) text(l, kind, 26, y + 30, kind.equals("RL") ? TEAL : kind.equals("resident") ? 0x9fbfff : 0xd0a0ff, Sprites.p11FullId, 0);
+			if (!kind.isEmpty()) text(l, AcademyAiPlay.kindLabel(kind), 26, y + 30, kind.equals("RL") ? TEAL : kind.equals("resident") ? 0x9fbfff : 0xd0a0ff, Sprites.p11FullId, 0);
 			text(l, field(r, 5), 188, y + 16, k == 0 ? YELLOW : WHITE, Sprites.p12FullId, 2);
 			text(l, field(r, 4), 188, y + 30, GREY, Sprites.p11FullId, 2);
 			text(l, field(r, 6), 230, y + 22, YELLOW, Sprites.p11FullId, 2);

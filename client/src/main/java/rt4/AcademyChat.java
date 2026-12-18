@@ -27,7 +27,7 @@ public final class AcademyChat {
 	 * "Unknown command" outside one: never public chat. 530 has no friends or trade channel (its clan chat is OSRS's
 	 * friends chat, Trade and Assist are filters), so there is no /friends or /trade.
 	 */
-	static final String[][] COMMANDS = { // name, args, description, who runs it (c the client, s the world, a the co-pilot), group
+	private static final String[][] ALL = { // name, args, description, who runs it (c the client, s the world, a the co-pilot), group
 		{"help", "", "list every command", "c", "Game"},
 		{"all", "<message>", "say it in public chat", "s", "Chat"},
 		{"clan", "<message>", "say it in your clan chat channel", "s", "Chat"},
@@ -47,8 +47,13 @@ public final class AcademyChat {
 		{"copilot resume", "", "give the controls back to the co-pilot", "a", "Co-pilot"},
 		{"copilot stop", "", "stop the co-pilot; you have the controls", "a", "Co-pilot"},
 	};
+	/** The commands this world has: ALL, without the co-pilot's while AI play is off (AcademyAiPlay). */
+	static String[][] commands() {
+		return AcademyAiPlay.commands(ALL);
+	}
 	/** The OSRS habits, and /mcp (the co-pilot's old name), run as the command they stand for; not in the list. */
-	private static final java.util.Map<String, String> ALIASES = java.util.Map.of("c", "clan", "p", "all", "r", "reply", "mcp", "copilot");
+	private static final java.util.Map<String, String> ALIASES = java.util.Map.of("c", "clan", "p", "all", "r", "reply", "mcp", "copilot"),
+		ALIASES_NO_AI = java.util.Map.of("c", "clan", "p", "all", "r", "reply"); // no co-pilot, so no /mcp
 	/** A command line to the world (Cheat's "::" form) and a line in the chat; tests catch them. */
 	static java.util.function.Consumer<String> send = line -> Cheat.sendCheatPacket(JagString.of(line));
 	static java.util.function.Consumer<String> say = text -> Chat.add(JagString.EMPTY, 0, JagString.of(text));
@@ -347,7 +352,7 @@ public final class AcademyChat {
 			return out;
 		}
 		String typedText = input.substring(1).toLowerCase();
-		for (String[] cmd : COMMANDS) {
+		for (String[] cmd : commands()) {
 			if (cmd[0].startsWith(typedText) || !cmd[1].isEmpty() && typedText.startsWith(cmd[0] + " ")) {
 				out.add(cmd);
 			}
@@ -432,9 +437,9 @@ public final class AcademyChat {
 		String body = input.substring(1).trim();
 		String typedWord = body.split(" ")[0].toLowerCase();
 		String args = body.length() > typedWord.length() ? body.substring(typedWord.length()).trim() : "";
-		String word = ALIASES.getOrDefault(typedWord, typedWord);
+		String word = AcademyAiPlay.says(ALIASES, ALIASES_NO_AI).getOrDefault(typedWord, typedWord);
 		String[] known = null;
-		for (String[] cmd : COMMANDS) {
+		for (String[] cmd : commands()) {
 			if (cmd[0].split(" ")[0].equals(word)) {
 				known = cmd;
 				break;
@@ -462,9 +467,9 @@ public final class AcademyChat {
 
 	/** /help: every command with what it does, the game's and the co-pilot's apart. */
 	private static void help() {
-		for (String group : new String[] {"Chat", "Game", "Co-pilot"}) {
+		for (String group : AcademyAiPlay.says(new String[] {"Chat", "Game", "Co-pilot"}, new String[] {"Chat", "Game"})) {
 			say.accept("<col=7f0000>" + group + " commands:");
-			for (String[] cmd : COMMANDS) {
+			for (String[] cmd : commands()) {
 				if (cmd[4].equals(group)) {
 					say.accept("<col=0000ff>" + usage(cmd) + "</col> - " + cmd[2]);
 				}

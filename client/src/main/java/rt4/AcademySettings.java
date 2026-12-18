@@ -96,7 +96,7 @@ public final class AcademySettings {
 	}
 
 	private static Setting hotkey(int tab) {
-		return new Setting("Controls", AcademyHotkeys.TABS[tab], "key", 0, 0, null, () -> AcademyHotkeys.keys[tab], v -> AcademyHotkeys.set(tab, v)).in("Tab keys");
+		return new Setting("Controls", AcademyAiPlay.tabKey(AcademyHotkeys.TABS[tab]), "key", 0, 0, null, () -> AcademyHotkeys.keys[tab], v -> AcademyHotkeys.set(tab, v)).in("Tab keys");
 	}
 
 	/** One of the Options tab's toggles: the world keeps it in a varp (on when the varp is onValue) and flips it on the tab's button. */
@@ -195,8 +195,8 @@ public final class AcademySettings {
 		toggle("Chat", "Collection log - New addition notification", () -> AcademyCollectionLog.notify, v -> AcademyCollectionLog.notify = v).about("A chat message when an item is added to your collection log for the first time."),
 		server("Chat", "Chat effects", 171, 0, 4).about("Messages can be coloured and animated (red:, wave:, and the like)."),
 		server("Chat", "Split private chat", 287, 1, 5).about("Private messages show above the chat box, apart from public chat."),
-		new Setting("Chat", "Co-pilot's chat colour", "choice", 0, COLOURS.length - 1, COLOUR_NAMES, () -> colourIndex(AcademyChat.copilotColour), v -> AcademyChat.copilotColour = COLOURS[v]).about("The colour of the co-pilot's lines in the chat box."),
-		toggle("Interfaces", "Co-pilot tab", () -> AcademyCopilot.shown, v -> AcademyCopilot.shown = v).about("The co-pilot's tab in the side panel."),
+		new Setting("Chat", "Co-pilot's chat colour", "choice", 0, COLOURS.length - 1, COLOUR_NAMES, () -> colourIndex(AcademyChat.copilotColour), v -> AcademyChat.copilotColour = COLOURS[v]).about("The colour of the co-pilot's lines in the chat box.").when(AcademyAiPlay::on),
+		toggle("Interfaces", "Co-pilot tab", () -> AcademyCopilot.shown, v -> AcademyCopilot.shown = v).about("The co-pilot's tab in the side panel.").when(AcademyAiPlay::on),
 		toggle("Interfaces", "Wiki banner under the world map", () -> AcademyWiki.shown, v -> AcademyWiki.shown = v).about("Lookup opens the wiki page of anything you click next."),
 		toggle("Interfaces", "OSRS bank buttons (where the world has them)", () -> AcademyBank.barEnabled, v -> AcademyBank.barEnabled = v).about("The bank's quantity, placeholder and note buttons along its bottom."),
 	};

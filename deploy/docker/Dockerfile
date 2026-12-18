@@ -81,7 +81,8 @@ COPY --from=knowledge /app/wiki/knowledge/out/knowledge.json /data/knowledge.jso
 ARG AGENT_URL=http://localhost:7796
 ARG DOWNLOADS_URL=
 ARG MAP_URL=
-RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
+ARG AI_PLAY=
+RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL AI_PLAY=$AI_PLAY python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
 
 # the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki

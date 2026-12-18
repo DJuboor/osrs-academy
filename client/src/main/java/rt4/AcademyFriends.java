@@ -38,9 +38,9 @@ public final class AcademyFriends {
 
 	static String invite(String site, String agent, String note) {
 		if (site != null) {
-			return "Play OSRS Academy with me: " + site + "/download";
+			return "Play " + GlobalJsonConfig.brand() + " with me: " + site + "/download";
 		}
-		return "Play OSRS Academy with me:\n"
+		return "Play " + GlobalJsonConfig.brand() + " with me:\n"
 			+ "Windows: " + agent + "/api/client/download/windows\n"
 			+ "Mac: " + agent + "/api/client/download/mac\n"
 			+ (note != null && !note.isEmpty() ? note : "");

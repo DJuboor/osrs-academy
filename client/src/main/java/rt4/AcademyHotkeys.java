@@ -81,7 +81,7 @@ public final class AcademyHotkeys {
 		}
 		for (int i = 0; i < keys.length; i++) {
 			if (keys[i] == code) {
-				open(TABS[i]);
+				open(AcademyAiPlay.tabKey(TABS[i]));
 				return true;
 			}
 		}

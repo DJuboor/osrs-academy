@@ -66,6 +66,34 @@ def load_academy_pages(root: Path) -> dict[str, str]:
     return {str(p.relative_to(root).with_suffix("")).replace("_", " "): p.read_text() for p in sorted(root.rglob("*.wikitext"))}
 
 
+# What a server without AI play (config.yaml defaults.ai_play false: the image's AI_PLAY=0) leaves out of its wiki: the
+# pages about players' AIs and the research, the sections about the co-pilot or playing by AI, and the quick guides' line
+# for agents. A link to a page left out goes to the search, as any other title the wiki lacks.
+AI_PAGES = {"Connect your AI", "Demo reel"}
+AI_HEADING = re.compile(r"(=+) *(?:Co-pilot|For (?:your|an) AI) *\1 *")
+AI_LINES = (" Agents read the same steps through quest_helper.",)
+
+
+def without_ai_play(pages: dict[str, str]) -> dict[str, str]:
+    """[pages] (title -> wikitext) less AI_PAGES, every section headed AI_HEADING (to the next heading of its level or
+    above) and AI_LINES."""
+    def strip(text: str) -> str:
+        out, cut = [], 0  # cut: the level of the section being left out, 0 for none
+        for line in text.split("\n"):
+            level = len(line) - len(line.lstrip("=")) if line.startswith("=") and line.rstrip().endswith("=") else 0
+            if level and cut and level <= cut:
+                cut = 0
+            if not cut and level and AI_HEADING.fullmatch(line.strip()):
+                cut = level
+            if not cut:
+                out.append(line)
+        text = "\n".join(out)
+        for s in AI_LINES:
+            text = text.replace(s, "")
+        return text
+    return {t: strip(s) for t, s in pages.items() if t not in AI_PAGES}
+
+
 def name_key(name: str) -> str:
     """A name with case, punctuation and spacing folded: "Guthix balance potion" and "Guthix Balance-potion" match."""
     return " ".join(re.findall(r"[a-z0-9]+", name.casefold()))
@@ -472,6 +500,8 @@ def main() -> None:
                 if args.verified.exists() else set())
     meta, snap = load_snapshot(args.snapshot)
     academy = load_academy_pages(args.pages) if args.pages.exists() else {}
+    if os.environ.get("AI_PLAY") == "0":  # a server without AI play (deploy/config.py wiki_args)
+        academy = without_ai_play(academy)
     facts = json.loads(args.facts.read_text())
     # two dumps of one world list its things and each thing's links in different orders: sorted here, so every tie
     # below (the thing that speaks for a page, a row's place among equals) and every unsorted list is the same each build

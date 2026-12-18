@@ -408,7 +408,7 @@ public class AcademyChatTest {
 			press(0, '/');
 			type("/help");
 			assertFalse("run, not said in the channel", press(ENTER, 10));
-			assertEquals(AcademyChat.COMMANDS.length + 3, said.size());
+			assertEquals(AcademyChat.commands().length + 3, said.size());
 			assertTrue(said.get(0).endsWith("Chat commands:"));
 			assertTrue(said.stream().anyMatch(l -> l.endsWith("Game commands:")));
 			assertTrue(said.stream().anyMatch(l -> l.endsWith("Co-pilot commands:")));

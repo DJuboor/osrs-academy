@@ -64,6 +64,23 @@ class PlayerCommandsTest {
     private fun messages(p: MockPlayer): List<String> = PacketWriteQueue.flush().let { (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1) } }
     private fun heard(p: MockPlayer) = Lines.since(0).filter { it["kind"] == "public" && it["who"] == p.name }.map { it["text"] }
 
+    /** A world without AI play (ai_play false): the co-pilot's command, in any form, is an unknown one and never chat. */
+    @Test fun withoutAiPlayTheCopilotsCommandIsUnknown() {
+        val was = platform.agent.AiPlay.off
+        platform.agent.AiPlay.off = { true }
+        try {
+            val p = player()
+            messages(p)
+            command(p, "copilot chop some logs")
+            say(p, "/copilot chop some logs")
+            command(p, "mcp chop some logs")
+            assertEquals(3, messages(p).count { "Unknown command: /copilot (try /help)" in it })
+            assertTrue(heard(p).isEmpty())
+        } finally {
+            platform.agent.AiPlay.off = was
+        }
+    }
+
     @Test fun aPlayerRunsASlashCommandButNotItsColonForm() {
         // Given a player without rights on a world with player_commands off
         val p = player()
