@@ -231,8 +231,8 @@ on both sides (2,000 ticks of forty seats, most of it the bots' own time), so 32
 
 The yardstick's quick rating of a 20-a-side game is a check that nothing broke, not a way to tell two versions apart.
 
-A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded: the score is the best
-result at the end of the time, and stopping early gains nothing.
+A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded. The session ends itself:
+there is no hand-in to leave time for, and stopping early gains nothing.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`

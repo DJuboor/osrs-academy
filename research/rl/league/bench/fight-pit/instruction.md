@@ -52,6 +52,7 @@ or reads files outside its folder, opens a socket or starts a program scores 0. 
 everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in
 the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
-run out. Go on improving it until then: you are not done while `academy clock` shows time left. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
-throughout.
+Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
+Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
+`/app/bot.py` throughout.
