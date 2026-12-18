@@ -2764,7 +2764,7 @@ fun hasSlayerTask(player: Player): Boolean {
  */
 fun hasIronmanRestriction(player: Player, restriction: IronmanMode): Boolean {
     return player.ironmanManager.isIronman
-        && player.ironmanManager.mode.ordinal >= restriction.ordinal
+        && player.ironmanManager.mode.rank >= restriction.rank
 }
 
 /**

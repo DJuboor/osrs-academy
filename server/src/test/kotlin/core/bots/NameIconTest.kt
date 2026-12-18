@@ -81,6 +81,13 @@ class NameIconTest {
         player("ni_a_none").use { assertEquals(0, NameIcon.attributes(it)) }
     }
 
+    @Test fun aGroupIronManShowsTheGroupHelmAndItsOwnAttribute() {
+        player("ni_gim", IronmanMode.GROUP).use {
+            assertEquals(NameIcon.GROUP_IRONMAN, NameIcon.kind(it))
+            assertEquals(NameIcon.GROUP_IRONMAN to NameIcon.ATTR_GROUP, appearanceTail(it), "a mode past bits 0-1 never reads as the co-pilot's bit")
+        }
+    }
+
     @Test fun theAppearanceBlockAndPublicChatCarryTheKind() {
         player("ni_w_bot", bot = true).use {
             assertEquals(NameIcon.BOT to 0, appearanceTail(it))

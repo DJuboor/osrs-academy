@@ -1,10 +1,10 @@
 {{Academy note|Ironman mode as this world's engine runs it. 2009's RuneScape had no ironmen; the modes come from Old School RuneScape, and the rules below are what this game enforces.}}
 An '''ironman''' plays self-sufficient: everything they own, they gathered, made or won themselves. A mode belongs to one character on one [[Worlds|world]], so an ironman on Normal can be an ordinary character on Express.
 
-An ironman's name shows the mode's helm in chat and in the right-click menu: grey for Standard, red for Hardcore, white for Ultimate (see [[Name icons]]).
+An ironman's name shows the mode's helm in chat and in the right-click menu: grey for Standard, red for Hardcore, white for Ultimate, and Old School RuneScape's blue-trimmed group helm for Group (see [[Name icons]]).
 
 == Choosing it ==
-A mode is chosen only as Tutorial Island ends, on Express and Normal: before you leave, the Magic Tutor asks whether you would like to be an Iron Man. Pick '''I'd like to be an Iron Man''', then '''Iron Man''', '''Hardcore Iron Man (one life)''' or '''Ultimate Iron Man (no bank)''', or '''No Iron Man''' to stay an ordinary character; you can change your pick until you leave the island. A warning reminds you that the mode stops all trading and may leave some content, quests among it, out of reach.
+A mode is chosen only as Tutorial Island ends, on Express and Normal: before you leave, the Magic Tutor asks whether you would like to be an Iron Man. Pick '''I'd like to be an Iron Man''', then '''Iron Man''', '''Hardcore Iron Man (one life)''', '''Ultimate Iron Man (no bank)''' or '''Group Iron Man (2 to 5 players)''' (see [[#Group Iron Man|Group Iron Man]]), or '''No Iron Man''' to stay an ordinary character; you can change your pick until you leave the island. A warning reminds you that the mode stops all trading and may leave some content, quests among it, out of reach.
 
 Nobody makes an ironman later: Hans, in the [[Lumbridge]] castle courtyard, explains the modes ("About Iron Man mode...") but tells an ordinary character that modes are chosen as you leave Tutorial Island.
 
@@ -12,11 +12,28 @@ Nobody makes an ironman later: Hans, in the [[Lumbridge]] castle courtyard, expl
 * '''Standard.''' You cannot trade, use the [[Grand Exchange]] (item sets excepted), stake or be staked at the [[Duel Arena]], or be assisted. You cannot pick up what another player dropped, and a monster that someone else also damaged drops nothing for you. Bounty Hunter's craters are closed to you.
 * '''Ultimate.''' The Standard rules, and no bank: bank booths, bankers, deposit boxes and the services that reach a bank all refuse you. On death you keep nothing but the [[Death#Items always kept|items always kept]].
 * '''Hardcore.''' The Standard rules, and one life. A death outside a safe area makes the character a Standard ironman for good: a news line announces it ("Hardcore Ironman ''name'' has fallen. Total Level: ..."), and the death is otherwise an ordinary one: the usual items are kept and the rest go to a [[gravestone]] where one is allowed. Skills, items, bank and quests are untouched. Deaths in safe minigames and areas do not count.
+* '''Group.''' The Standard rules with everyone outside your group of two to five; inside it you trade, share drops and assist, and the group shares a storage (see [[#Group Iron Man|Group Iron Man]]).
+
+== Group Iron Man ==
+A '''Group Iron Man''' plays as one of a group of two to five ironmen. Inside the group the members trade with each other, pick up each other's drops, get the drops of monsters that only the group damaged, and assist each other. With everyone else every Standard rule holds, the [[Grand Exchange]] included (item sets excepted). A group belongs to one world, as modes do.
+
+=== Forming a group ===
+A group is formed on Tutorial Island, at the Magic Tutor, as the mode is chosen:
+# One player picks '''Group Iron Man (2 to 5 players)''', then '''Start a new group''', and names it: up to 12 letters, numbers and spaces, a name no other group of the world has.
+# They pick '''Invite a player''' and type each player's name, up to four. An invited player who is online is told of it. '''Who is in my group?''' lists the members and who is invited.
+# Each invited player, at the Magic Tutor before leaving the island, picks '''Group Iron Man (2 to 5 players)''', then '''Accept an invitation''' and the group's name.
+Any member still on the island can invite more, up to five members in all. Picking another mode before leaving the island leaves the group. Off the island a member stays in the group for good: Hans and the Lumbridge Guide neither remove nor change a Group Iron Man's mode.
+
+=== Group storage ===
+A group shares one '''group storage''' of 200 slots. It opens inside the [[Bank|bank]] window: a member's bank has a group helm button on its row of tabs, which switches the window between your own bank and the group storage in one click ('''Group storage''', then '''My bank''' to go back).
+* Every member can have it open at the same time, with no wait: each deposit or withdrawal happens at once, and every member looking at it sees the change straight away. When two members take the last of an item at the same moment, the first gets it and the other is told "That item is gone."; from a stack, the second gets what is left.
+* Only tradeable items go in. While it is shown, '''Deposit inventory''' and '''Deposit worn items''' put into the group storage, and Withdraw-1, 5, 10, X and All and the note switch work as in the bank. Its items cannot be rearranged.
+* The bank's [[Bank#Bank presets|presets]], tabs, placeholders, Sort, potion storage and Deposit beast of burden are your own bank's: they are hidden or refused while the group storage is shown, and a preset never takes from or puts into it.
 
 == Stepping down ==
 A mode can only go down, never up, and leaving it is for good: a character that gives up its status can never be an ironman again, and the Magic Tutor no longer offers the choice to it.
 * '''Hans''' (About Iron Man mode...): '''I no longer want to be an Iron Man''' removes any mode after a warning that it is gone for good. '''I'd like to change my Iron Man mode''' steps a Hardcore or Ultimate ironman down to Standard; a Standard can only leave, and a Hardcore who has already fallen is told so.
 * '''The Lumbridge Guide''' (More Options..., I would like to de-iron.) removes a Standard or Ultimate mode for good, after the same warning. He turns a Hardcore ironman away.
-There is no level or quest limit on stepping down.
+There is no level or quest limit on stepping down. A Group Iron Man does not step down.
 
 [[Category:Academy pages]]

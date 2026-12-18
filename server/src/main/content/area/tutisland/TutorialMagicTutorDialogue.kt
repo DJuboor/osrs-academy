@@ -2,6 +2,7 @@ package content.area.tutisland
 
 import content.interfaces.RulesAndInfo
 
+import content.system.groupironman.GroupIronman
 import core.ServerConstants
 import core.api.*
 import core.game.dialogue.ChatAnim
@@ -37,6 +38,11 @@ class TutorialMagicTutorDialogue : InteractionListener {
 }
 
 class TutorialMagicTutorDialogueFile : DialogueLabeller() {
+    private companion object {
+        const val GROUP_SAID = "tutorial:group-said"
+        const val INVITES_SHOWN = 4 // with Back, the five lines an options box holds
+    }
+
     override fun addConversation() {
         val STARTER_PACK = arrayOf(
             Item(Items.BRONZE_AXE_1351),
@@ -146,12 +152,13 @@ class TutorialMagicTutorDialogueFile : DialogueLabeller() {
                 DialogueOption("STANDARD","Iron Man", skipPlayer = true),
                 DialogueOption("HARDCORE","Hardcore Iron Man (one life)", skipPlayer = true),
                 DialogueOption("ULTIMATE","Ultimate Iron Man (no bank)", skipPlayer = true),
+                DialogueOption("GROUP","Group Iron Man (2 to 5 players)", skipPlayer = true),
                 DialogueOption("NONE","No Iron Man", skipPlayer = true),
                 title = "Choose a mode"
             )
             for (mode in arrayOf(IronmanMode.NONE, IronmanMode.STANDARD, IronmanMode.HARDCORE, IronmanMode.ULTIMATE)) {
                 label(mode.name)
-                exec { player, _ -> player.ironmanManager.mode = mode }
+                exec { player, _ -> GroupIronman.leaveIsland(player); player.ironmanManager.mode = mode }
                 manual(unclosable = true){ player, _ -> return@manual player.dialogueInterpreter.sendDialogue(*splitLines(when (mode) {
                     IronmanMode.NONE -> "You are not an Iron Man."
                     IronmanMode.STANDARD -> "You are now an Iron Man."
@@ -159,6 +166,60 @@ class TutorialMagicTutorDialogueFile : DialogueLabeller() {
                     else -> "You are now an Ultimate Iron Man. You cannot use a bank."
                 })) }
                 exec { player, _ -> loadLabel(player, if (player.ironmanManager.mode == IronmanMode.NONE) "inauthentic" else "ironwarning") }
+            }
+
+        // Group Iron Man: a player starts a group and invites others by name; each accepts here, before leaving the island
+        label("GROUP")
+            exec { player, _ -> loadLabel(player, if (GroupIronman.of(player.name) != null) "group" else "group:new") }
+
+        label("group:new")
+            options(
+                DialogueOption("group:create", "Start a new group", skipPlayer = true),
+                DialogueOption("group:invites", "Accept an invitation", skipPlayer = true) { player, _ -> GroupIronman.invitesFor(player).isNotEmpty() },
+                DialogueOption("ironman", "Back", skipPlayer = true),
+                title = "Group Iron Man")
+
+        label("group:create")
+            input(InputType.STRING_SHORT, "Enter a name for your group:")
+            exec { player, _ -> setAttribute(player, GROUP_SAID, GroupIronman.create(player, optInput.toString())
+                ?: "You start the Iron Man group ${GroupIronman.of(player.name)?.name}. Invite up to ${GroupIronman.MAX - 1} players; each accepts with me before they leave the island.") }
+            manual(unclosable = true) { player, _ -> player.dialogueInterpreter.sendDialogue(*splitLines(getAttribute(player, GROUP_SAID, ""))) }
+            goto("GROUP")
+
+        label("group")
+            options(
+                DialogueOption("group:invite", "Invite a player", skipPlayer = true) { player, _ -> (GroupIronman.of(player.name)?.members?.size ?: GroupIronman.MAX) < GroupIronman.MAX },
+                DialogueOption("group:who", "Who is in my group?", skipPlayer = true),
+                DialogueOption("inauthentic", "That's everyone", skipPlayer = true),
+                title = "Your Iron Man group")
+
+        label("group:invite")
+            input(InputType.STRING_SHORT, "Enter the name of the player to invite:")
+            exec { player, _ -> setAttribute(player, GROUP_SAID, GroupIronman.invite(player, optInput.toString())) }
+            manual(unclosable = true) { player, _ -> player.dialogueInterpreter.sendDialogue(*splitLines(getAttribute(player, GROUP_SAID, ""))) }
+            goto("group")
+
+        label("group:who")
+            manual(unclosable = true) { player, _ ->
+                val g = GroupIronman.of(player.name)
+                player.dialogueInterpreter.sendDialogue(*splitLines(if (g == null) "You are not in a group." else
+                    "${g.name}: ${g.members.joinToString(", ")}." + (if (g.invites.isEmpty()) "" else " Invited: ${g.invites.joinToString(", ")}.")))
+            }
+            goto("group")
+
+        label("group:invites")
+            options(
+                *(0 until INVITES_SHOWN).map { i -> DialogueOption("group:join$i", player?.let { GroupIronman.invitesFor(it).getOrNull(i)?.name } ?: "", skipPlayer = true) { player, _ -> GroupIronman.invitesFor(player).size > i } }.toTypedArray(),
+                DialogueOption("group:new", "Back", skipPlayer = true),
+                title = "Join which group?")
+            for (i in 0 until INVITES_SHOWN) {
+                label("group:join$i")
+                exec { player, _ ->
+                    val g = GroupIronman.invitesFor(player).getOrNull(i)
+                    setAttribute(player, GROUP_SAID, (if (g == null) "That invitation is gone." else GroupIronman.join(player, g)) ?: "You join the Iron Man group ${g!!.name}.")
+                }
+                manual(unclosable = true) { player, _ -> player.dialogueInterpreter.sendDialogue(*splitLines(getAttribute(player, GROUP_SAID, ""))) }
+                goto("GROUP")
             }
 
         label("ironwarning")

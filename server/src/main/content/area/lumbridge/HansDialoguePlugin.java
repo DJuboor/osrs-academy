@@ -241,6 +241,11 @@ public final class HansDialoguePlugin extends DialoguePlugin {
 			case 100:
 				switch (buttonId) {
 					case 1: //no longer want to be iron: a fallen Hardcore, now a Standard, may too
+						if (player.getIronmanManager().getMode() == IronmanMode.GROUP) {
+							interpreter.sendDialogues(npc, FacialExpression.NEUTRAL, "A Group Iron Man stays in their group:", "I can't remove your status.");
+							stage = 50;
+							break;
+						}
 						interpreter.sendDialogues(npc, FacialExpression.NEUTRAL, "If I remove your Iron Man status, it is gone for good:", "you will never be able to become an Iron Man again.");
 						stage = 101;
 						break;
@@ -250,7 +255,10 @@ public final class HansDialoguePlugin extends DialoguePlugin {
 							stage = 50;
 							break;
 						}
-						if (player.getIronmanManager().canStepDownTo(IronmanMode.STANDARD)) {
+						if (player.getIronmanManager().getMode() == IronmanMode.GROUP) {
+							interpreter.sendDialogues(npc, FacialExpression.NEUTRAL, "A Group Iron Man stays in their group:", "I can't change your mode.");
+							stage = 50;
+						} else if (player.getIronmanManager().canStepDownTo(IronmanMode.STANDARD)) {
 							interpreter.sendOptions("Select a Mode", "Standard", "Nevermind.");
 							stage = 150;
 						} else {
@@ -311,7 +319,11 @@ public final class HansDialoguePlugin extends DialoguePlugin {
 				break;
 			case 123:
 				interpreter.sendDialogues(npc, FacialExpression.NEUTRAL,"For the ultimate challenge, players who choose the", "<col=ECEBEB>Ultimate</col> Ironman mode cannot use banks, nor", "retain any items on death in dangerous areas.");
-				stage++;
+				stage = 125;
+				break;
+			case 125:
+				interpreter.sendDialogues(npc, FacialExpression.NEUTRAL, "<col=1F459B>Group</col> Ironmen play as a group of two to five.", "They may trade, share drops and assist each other,", "and share a group storage beside their bank. With", "everyone else, the Standard Ironman rules hold.");
+				stage = 124;
 				break;
 			case 124:
 				if (player.getIronmanManager().isIronman()) {

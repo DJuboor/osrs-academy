@@ -105,6 +105,8 @@ class LumbridgeGuideDialogue(player: Player? = null) : DialoguePlugin(player) {
             310 -> npcl(FacialExpression.FRIENDLY, "Very well, let me just check one thing...").also { stage++ }
             311 -> if (player.ironmanManager.mode == IronmanMode.HARDCORE) {
                 npcl(FacialExpression.WORRIED, "Oh, dear, it's just as I feared. You're a hardcore ironman! My apologies, but there's nothing I can do to help.").also { stage = END_DIALOGUE }
+            } else if (player.ironmanManager.mode == IronmanMode.GROUP) {
+                npcl(FacialExpression.WORRIED, "Oh, dear. You're a group ironman, and your group is counting on you! My apologies, but there's nothing I can do to help.").also { stage = END_DIALOGUE }
             } else {
                 npcl(FacialExpression.FRIENDLY, "Oh, wonderful. It appears everything is in order. Sit still for a moment...").also { stage++ }
             }

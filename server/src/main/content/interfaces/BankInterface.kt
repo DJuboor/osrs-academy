@@ -1,6 +1,7 @@
 package content.interfaces
 
 import content.npc.BankHelpDialogue
+import content.system.groupironman.GroupStorage
 import core.ServerConstants
 import core.api.*
 import core.game.component.Component
@@ -92,6 +93,7 @@ class BankInterface : InterfaceListener {
         content.interfaces.BankWorn.opened(player) // academy: OSRS's worn items panel
         content.interfaces.BankPresets.opened(player) // academy: the preset tabs
         content.interfaces.PotionStore.opened(player) // academy: OSRS's potion storage
+        GroupStorage.opened(player) // academy: a Group Iron Man's chip to the group's storage
         return false
     }
 
@@ -189,9 +191,46 @@ class BankInterface : InterfaceListener {
         return true
     }
 
+    // academy: the group storage's side of the window (GroupStorage): its withdrawals, and the bar's buttons that act on it
+    private fun handleGroupClick(player: Player, opcode: Int, buttonID: Int, slot: Int, itemID: Int): Boolean {
+        when (buttonID) {
+            MENU_ELEMENT -> {
+                val item = GroupStorage.get(player, slot) ?: return true
+                when (opcode) {
+                    OP_AMOUNT_ONE -> GroupStorage.withdraw(player, slot, item.id, 1)
+                    OP_AMOUNT_FIVE -> GroupStorage.withdraw(player, slot, item.id, 5)
+                    OP_AMOUNT_TEN -> GroupStorage.withdraw(player, slot, item.id, 10)
+                    OP_AMOUNT_LAST_X -> GroupStorage.withdraw(player, slot, item.id, player.bank.lastAmountX)
+                    OP_AMOUNT_X -> GroupStorage.transferX(player, slot, item.id, true)
+                    OP_AMOUNT_ALL -> GroupStorage.withdraw(player, slot, item.id, item.amount)
+                    OP_AMOUNT_ALL_BUT_ONE -> GroupStorage.withdraw(player, slot, item.id, item.amount - 1)
+                    OP_EXAMINE -> sendMessage(player, item.definition.examine)
+                }
+            }
+            ACADEMY_BUTTON_DEPOSIT_INV -> GroupStorage.depositAll(player, player.inventory)
+            ACADEMY_BUTTON_DEPOSIT_WORN -> GroupStorage.depositAll(player, player.equipment)
+            ACADEMY_BUTTON_PLACEHOLDERS, MAIN_BUTTON_BOB_DEPOSIT -> GroupStorage.ownBankOnly(player)
+            in BANK_TABS -> {}
+            else -> return false
+        }
+        return true
+    }
+
     private fun handleInventoryMenu(player: Player, component: Component, opcode: Int, buttonID: Int, slot: Int, itemID: Int): Boolean {
         val item = player.inventory.get(slot)
             ?: return true
+        if (GroupStorage.shown(player)) { // academy: deposits go to the group's storage
+            when (opcode) {
+                OP_AMOUNT_ONE -> GroupStorage.deposit(player, slot, 1)
+                OP_AMOUNT_FIVE -> GroupStorage.deposit(player, slot, 5)
+                OP_AMOUNT_TEN -> GroupStorage.deposit(player, slot, 10)
+                OP_AMOUNT_LAST_X -> GroupStorage.deposit(player, slot, player.bank.lastAmountX)
+                OP_AMOUNT_X -> GroupStorage.transferX(player, slot, item.id, false)
+                OP_AMOUNT_ALL -> GroupStorage.deposit(player, slot, player.inventory.getAmount(item))
+                OP_EXAMINE -> sendMessage(player, item.definition.examine)
+            }
+            return true
+        }
         resetSearch(player)
         if (opcode != OP_EXAMINE && content.system.LootingBag.bankClicked(player, item)) return true // academy: a looting bag holding loot banks its contents; an empty one banks itself
         if (item.id == content.skill.runecrafting.UltraPouch.ID && (opcode == OP_AMOUNT_ONE || opcode == OP_AMOUNT_FIVE)) { // academy: the ultra pouch's Fill and Empty at a bank
@@ -225,6 +264,11 @@ class BankInterface : InterfaceListener {
         onOpen(Components.BANK_V2_MAIN_762, ::onBankInterfaceOpen)
 
         on(Components.BANK_V2_MAIN_762) { player, component, opcode, buttonID, slot, itemID ->
+            if (buttonID == GroupStorage.CHIP) { GroupStorage.toggle(player); return@on true } // academy
+            if (GroupStorage.shown(player) && handleGroupClick(player, opcode, buttonID, slot, itemID)) {
+                sendLabVarps(player)
+                return@on true
+            }
             when (buttonID) {
                 MAIN_BUTTON_HELP -> openDialogue(player, BankHelpDialogue())
                 MAIN_BUTTON_BOB_DEPOSIT -> dumpBeastOfBurden(player) // OSRS's button: straight into the bank

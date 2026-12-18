@@ -5,7 +5,8 @@ package rt4;
  * menu's player rows, as OSRS puts the ironman helm there. The world picks it by priority (the server's platform/bots
  * NameIcon: a staff crown, a scripted bot, an RL agent, a resident, the ironman modes, the co-pilot, mobile, a person)
  * and sends its kind at the appearance block's end (the kind, then the attributes) and as public chat's icon byte.
- * The nine sprites (sprites/academy/name_icons, ids 50601-50609) go after the cache's name icons; while AI play is off
+ * The nine sprites (sprites/academy/name_icons, ids 50601-50609) and Group Iron Man's helm (50612, Old School RuneScape's own:
+ * its cache's mod icons, sprite group 423 frame 41) go after the cache's name icons; while AI play is off
  * (AcademyAiPlay) the trained and resident bots' chips carry the scripted bot's B in their own colours (50610-50611). Hovering one shows the
  * player's every attribute in 530's own component tooltip (Cs1ScriptRunner's type 8: a pale yellow box with a black
  * edge, p12 black text, under and right of what it labels, after TOOLTIP_DISPLAY_DELAY loops).
@@ -13,15 +14,16 @@ package rt4;
 public final class AcademyNameIcons {
 	// the kinds, as the world sends them; 1 and 2 are 530's crowns, the cache's name icons 0 and 1
 	public static final int MOD = 1, ADMIN = 2, HUMAN = 3, MOBILE = 4, COPILOT = 5, IRONMAN = 6, HARDCORE = 7, ULTIMATE = 8,
-		BOT = 9, RL_AGENT = 10, RESIDENT = 11;
+		BOT = 9, RL_AGENT = 10, RESIDENT = 11, GROUP_IRONMAN = 12, LAST = GROUP_IRONMAN;
 	/** The attributes byte: bits 0-1 the ironman mode (0 none, 1 standard, 2 hardcore, 3 ultimate), then these. */
-	public static final int ATTR_COPILOT = 0x4, ATTR_MOBILE = 0x8;
+	public static final int ATTR_COPILOT = 0x4, ATTR_MOBILE = 0x8, ATTR_GROUP = 0x10;
 	private static final int SPRITE = 50601; // sprites/sprites.json: HUMAN's, the rest in kind order
 	private static final int SPRITE_NO_AI = 50610; // RL_AGENT's and RESIDENT's B chips while AI play is off
+	private static final int SPRITE_GROUP = 50612;
 	private static final String[] KIND = {null, "Moderator", "Administrator", "Player", "Player", "Player", "Ironman",
-		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "RL agent", "Resident agent"},
+		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "RL agent", "Resident agent", "Group ironman"},
 		KIND_NO_AI = {null, "Moderator", "Administrator", "Player", "Player", "Player", "Ironman",
-		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "Trained bot", "Resident bot"}; // AcademyAiPlay off: bots, never agents
+		"Hardcore ironman", "Ultimate ironman", "Scripted bot", "Trained bot", "Resident bot", "Group ironman"}; // AcademyAiPlay off: bots, never agents
 	private static final String[] MODE = {null, "ironman", "hardcore ironman", "ultimate ironman"};
 	private static final String SEP = " · ";
 	private static final int BG = 0xFFFFA0; // Cs1ScriptRunner's tooltip
@@ -36,13 +38,13 @@ public final class AcademyNameIcons {
 	private static int hoverX, hoverY, hoverW, hoverH, since, shownX, shownY, shownW, shownH;
 	private static String shown;
 
-	/** The cache's name icons with the nine after them. */
+	/** The cache's name icons with ours after them. */
 	public static IndexedSprite[] append(IndexedSprite[] icons, Js5 archive) {
 		if (icons == null) {
 			return null;
 		}
-		IndexedSprite[] all = java.util.Arrays.copyOf(icons, icons.length + RESIDENT - HUMAN + 1);
-		for (int kind = HUMAN; kind <= RESIDENT; kind++) {
+		IndexedSprite[] all = java.util.Arrays.copyOf(icons, icons.length + LAST - HUMAN + 1);
+		for (int kind = HUMAN; kind <= LAST; kind++) {
 			IndexedSprite icon = SpriteLoader.loadIndexedSpriteAutoDetect(sprite(kind), archive);
 			if (icon == null) {
 				return icons; // sprites/ is missing: no icons, as 530
@@ -54,6 +56,9 @@ public final class AcademyNameIcons {
 	}
 
 	static int sprite(int kind) {
+		if (kind == GROUP_IRONMAN) {
+			return SPRITE_GROUP;
+		}
 		return kind >= RL_AGENT && !AcademyAiPlay.on() ? SPRITE_NO_AI + kind - RL_AGENT : SPRITE + kind - HUMAN;
 	}
 
@@ -62,12 +67,12 @@ public final class AcademyNameIcons {
 		if (kind == MOD || kind == ADMIN) {
 			return JagString.of("<img=" + (kind - 1) + ">");
 		}
-		return kind < HUMAN || kind > RESIDENT || base < 0 ? JagString.of("") : JagString.of("<img=" + (base + kind - HUMAN) + ">");
+		return kind < HUMAN || kind > LAST || base < 0 ? JagString.of("") : JagString.of("<img=" + (base + kind - HUMAN) + ">");
 	}
 
 	/** The kind a name icon index draws, 0 for one that is not ours. */
 	static int kindOf(int icon) {
-		return base >= 0 && icon >= base && icon <= base + RESIDENT - HUMAN ? icon - base + HUMAN : 0;
+		return base >= 0 && icon >= base && icon <= base + LAST - HUMAN ? icon - base + HUMAN : 0;
 	}
 
 	/** [name] with [player]'s icon before it. */
@@ -86,6 +91,9 @@ public final class AcademyNameIcons {
 		int mode = attributes & 0x3;
 		if (mode != 0 && (kind < IRONMAN || kind > ULTIMATE)) {
 			s.append(SEP).append(MODE[mode]);
+		}
+		if ((attributes & ATTR_GROUP) != 0 && kind != GROUP_IRONMAN) {
+			s.append(SEP).append("group ironman");
 		}
 		if ((attributes & ATTR_MOBILE) != 0) {
 			s.append(SEP).append("on mobile");

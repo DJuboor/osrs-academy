@@ -48,11 +48,25 @@ public class IronmanManager {
 	 * @return {@code True} if so.
 	 */
 	public boolean checkRestriction(IronmanMode mode) {
-		if (isIronman() && effectiveMode().ordinal() >= mode.ordinal()) {
+		if (isIronman() && effectiveMode().getRank() >= mode.getRank()) {
 			player.sendMessage("You can't do that as an Ironman.");
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * academy: Standard's restriction on something between this account and {@code other} (a trade, a drop, assist):
+	 * none between two Group Iron Men of one group.
+	 * @return {@code True} if restricted.
+	 */
+	public boolean checkRestriction(Player other) {
+		return !inGroupWith(other) && checkRestriction();
+	}
+
+	/** academy: whether this account and {@code other} are Group Iron Men of one group. */
+	public boolean inGroupWith(Player other) {
+		return content.system.groupironman.GroupIronman.same(player, other);
 	}
 
 	/**
@@ -107,6 +121,9 @@ public class IronmanManager {
 	 * Whether this account may step down to {@code to}: Ultimate or Hardcore to Standard, any mode to none; never up.
 	 */
 	public boolean canStepDownTo(IronmanMode to) {
+		if (mode == IronmanMode.GROUP) {
+			return false; // a group's member stays one
+		}
 		if (to == IronmanMode.NONE) {
 			return isIronman();
 		}

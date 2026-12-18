@@ -42,7 +42,9 @@ object Hiscores {
     const val EVERYONE = "all"
     /** Ironman characters alone, whoever plays them. */
     const val IRONMAN = "ironman"
-    val WHO = listOf(EVERYONE, Actor.PERSON, Actor.RESIDENT, Actor.BOT, IRONMAN)
+    /** Group Iron Men alone. */
+    const val GROUP = "group"
+    val WHO = listOf(EVERYONE, Actor.PERSON, Actor.RESIDENT, Actor.BOT, IRONMAN, GROUP)
 
     /** One character: who plays it, each skill's level and XP, its save's time when it was read (0: read live), and what
      *  it carries, wears and banks is worth. */
@@ -54,7 +56,9 @@ object Hiscores {
               /** it plays in an ironman mode */
               val ironman: Boolean = false,
               /** a staff command set its levels or XP (Profiles.STAFF_SET): it is ranked on no board */
-              val staffSet: Boolean = false) {
+              val staffSet: Boolean = false,
+              /** it plays as a Group Iron Man */
+              val group: Boolean = false) {
         val total = levels.sum()
         val totalXp = xp.sumOf { it.toLong() }
     }
@@ -82,7 +86,7 @@ object Hiscores {
                 skill < 0 -> compareByDescending<Int> { rows[it].total }.thenByDescending { rows[it].totalXp }
                 else -> compareByDescending<Int> { rows[it].xp[skill] }
             }
-            rows.indices.filter { !rows[it].staffSet && (who == EVERYONE || rows[it].who == who || (who == IRONMAN && rows[it].ironman)) && (if (skill == BY_WEALTH) wealth(rows[it]) > 0 else skill < 0 || rows[it].xp[skill] > 0) }
+            rows.indices.filter { !rows[it].staffSet && (who == EVERYONE || rows[it].who == who || (who == IRONMAN && rows[it].ironman) || (who == GROUP && rows[it].group)) && (if (skill == BY_WEALTH) wealth(rows[it]) > 0 else skill < 0 || rows[it].xp[skill] > 0) }
                 .sortedWith(by.thenBy { rows[it].name }).toIntArray()
         }
     }
@@ -111,7 +115,7 @@ object Hiscores {
 
     private fun row(c: Academy.Char, stamp: Long, guides: Map<Int, Int>) =
         Row(c.name, who(c.name, c.actor), c.levels.copyOf(), IntArray(c.xp.size) { c.xp[it].toInt() }, stamp, Prices.worth(c.owned + c.wornCounts, guides),
-            shown(c, guides, TOP), c.played, if (c.skillSeconds.size == c.xp.size) c.skillSeconds.copyOf() else LongArray(c.xp.size), c.ironman, c.staffSet)
+            shown(c, guides, TOP), c.played, if (c.skillSeconds.size == c.xp.size) c.skillSeconds.copyOf() else LongArray(c.xp.size), c.ironman, c.staffSet, c.group)
 
     /** [c]'s [n] most valuable stacks a page may show: of everything it owns, or none where its player keeps the bank
      *  private (its wealth still counts it all, so its rank stands). */
@@ -174,7 +178,7 @@ object Hiscores {
             val r = if (old != null && old.stamp == stamp) old else Academy.saved(f)?.let { row(it, stamp, guides) } ?: old ?: continue
             // an agent's name is learned after its first save: who plays a kept row is asked again every build
             val w = who(name, if (Academy.kind(name) == "resident") Actor.RESIDENT else Actor.PERSON)
-            rows[name] = if (r.who == w) r else Row(r.name, w, r.levels, r.xp, r.stamp, r.wealth, r.top, r.played, r.skillSeconds, r.ironman, r.staffSet)
+            rows[name] = if (r.who == w) r else Row(r.name, w, r.levels, r.xp, r.stamp, r.wealth, r.top, r.played, r.skillSeconds, r.ironman, r.staffSet, r.group)
         }
         // a scripted bot has no account, so nothing on the exchange is its own
         val ge = if (held.isEmpty()) emptyMap() else rows.values.filter { it.who != Actor.BOT }.mapNotNull { r -> held[uid(r.name)]?.let { r.name to it } }.toMap()
@@ -184,11 +188,11 @@ object Hiscores {
     private val file = File("data/logs/live/hiscores.tsv")
 
     /** The rows read from saves, a line each: name, the save's time, the levels, the XP, the wealth, the top stacks
-     *  (id:count,...), the seconds played, the seconds in each skill, the flags (i: an ironman, s: levels set by staff). */
+     *  (id:count,...), the seconds played, the seconds in each skill, the flags (i: an ironman, s: levels set by staff, g: a Group Iron Man). */
     fun write(f: File, rows: Collection<Row>) {
         f.parentFile?.mkdirs()
         val tmp = File(f.path + ".new")
-        tmp.bufferedWriter().use { w -> for (r in rows) if (r.stamp != 0L) w.write("${r.name}\t${r.stamp}\t${r.levels.joinToString(",")}\t${r.xp.joinToString(",")}\t${r.wealth}\t${r.top.joinToString(",") { "${it.first}:${it.second}" }}\t${r.played}\t${r.skillSeconds.joinToString(",")}\t${if (r.ironman) "i" else ""}${if (r.staffSet) "s" else ""}\n") }
+        tmp.bufferedWriter().use { w -> for (r in rows) if (r.stamp != 0L) w.write("${r.name}\t${r.stamp}\t${r.levels.joinToString(",")}\t${r.xp.joinToString(",")}\t${r.wealth}\t${r.top.joinToString(",") { "${it.first}:${it.second}" }}\t${r.played}\t${r.skillSeconds.joinToString(",")}\t${if (r.ironman) "i" else ""}${if (r.staffSet) "s" else ""}${if (r.group) "g" else ""}\n") }
         tmp.renameTo(f)
     }
 
@@ -203,7 +207,7 @@ object Hiscores {
             // a line short of a column is left out: its save is read again
             val top = p[5].split(',').filter { it.isNotEmpty() }.map { s -> s.split(':').let { it[0].toInt() to it[1].toInt() } }
             val skillSeconds = p[7].split(',').map { it.toLong() }.toLongArray()
-            if (levels.size == n && xp.size == n && skillSeconds.size == n) out[p[0]] = Row(p[0], Actor.PERSON, levels, xp, p[1].toLong(), p[4].toLong(), top, p[6].toLong(), skillSeconds, 'i' in p[8], 's' in p[8])
+            if (levels.size == n && xp.size == n && skillSeconds.size == n) out[p[0]] = Row(p[0], Actor.PERSON, levels, xp, p[1].toLong(), p[4].toLong(), top, p[6].toLong(), skillSeconds, 'i' in p[8], 's' in p[8], 'g' in p[8])
         } catch (_: Exception) {} }
         return out
     }
@@ -275,7 +279,7 @@ object Hiscores {
 
     /** A renamed character keeps its row, now under [new] (platform.accounts.Rename): its save moves too, its time kept. */
     @Synchronized fun rename(old: String, new: String, cache: File = keptIn ?: file) {
-        fun Row.named() = if (name == old) Row(new, who, levels, xp, stamp, wealth, top, played, skillSeconds, ironman, staffSet) else this
+        fun Row.named() = if (name == old) Row(new, who, levels, xp, stamp, wealth, top, played, skillSeconds, ironman, staffSet, group) else this
         val was = kept ?: read(cache)
         kept = was.mapKeys { (k, _) -> if (k == old) new else k }.mapValues { (_, r) -> r.named() }
         try { write(cache, kept!!.values) } catch (_: Exception) {}

@@ -9,7 +9,7 @@ import platform.agent.Copilot
 /**
  * The name icon before a player's name (the client's AcademyNameIcons draws it in public chat and the right-click menu): one
  * icon a player, by priority: a staff crown, the machine at the controls (a scripted bot, an RL agent, a resident),
- * the ironman mode, the co-pilot holding the controls, the mobile client, else a person. The appearance block ends
+ * the ironman mode (Group Iron Man's helm too), the co-pilot holding the controls, the mobile client, else a person. The appearance block ends
  * with the [kind] and the [attributes] (every one of them, for the client's hover label, so one icon loses nothing);
  * public chat's icon byte is the kind.
  */
@@ -26,10 +26,13 @@ object NameIcon {
     const val BOT = 9
     const val RL_AGENT = 10
     const val RESIDENT = 11
+    const val GROUP_IRONMAN = 12
 
     // the attributes byte: bits 0-1 the ironman mode (0 none, 1 standard, 2 hardcore, 3 ultimate), then these
     const val ATTR_COPILOT = 0x4
     const val ATTR_MOBILE = 0x8
+    /** Group Iron Man (bits 0-1 then 0) */
+    const val ATTR_GROUP = 0x10
 
     fun kind(p: Player): Int {
         val crown = Rights.getChatIcon(p)
@@ -40,12 +43,13 @@ object NameIcon {
             IronmanMode.STANDARD -> IRONMAN
             IronmanMode.HARDCORE -> HARDCORE
             IronmanMode.ULTIMATE -> ULTIMATE
+            IronmanMode.GROUP -> GROUP_IRONMAN
             else -> if (copilot(p)) COPILOT else if (mobile(p)) MOBILE else HUMAN
         }
     }
 
     fun attributes(p: Player): Int =
-        p.ironmanManager.mode.ordinal or (if (copilot(p)) ATTR_COPILOT else 0) or (if (mobile(p)) ATTR_MOBILE else 0)
+        (if (p.ironmanManager.mode == IronmanMode.GROUP) ATTR_GROUP else p.ironmanManager.mode.ordinal) or (if (copilot(p)) ATTR_COPILOT else 0) or (if (mobile(p)) ATTR_MOBILE else 0)
 
     /** Whether [p] is a filler the world runs (a scripted bot or an RL agent), not a person or a person's own AI. */
     @JvmStatic fun filler(p: Player): Boolean = machine(p).let { it == BOT || it == RL_AGENT }

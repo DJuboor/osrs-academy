@@ -165,7 +165,7 @@ public final class TradeContainer extends Container {
 		if (item.getId() == 11174 || item.getId() == 11173 || item.getId() == 759 || item.getId() == 1586 || item.getId() == 1577) {
 			return true;
 		}
-		if (player.getIronmanManager().isIronman() || target != null && target.getIronmanManager().isIronman()) {
+		if ((player.getIronmanManager().isIronman() || target != null && target.getIronmanManager().isIronman()) && !player.getIronmanManager().inGroupWith(target)) { // academy: a Group Iron Man trades within the group
 			return false;
 		}
 		if ((playerIsBot || targetIsBot) && (playerIP.equals(targetIP) || playerMac.equals(targetMac) || playerHost.equals(targetHost))){
