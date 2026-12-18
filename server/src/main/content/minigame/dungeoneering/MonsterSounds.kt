@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.player.link.audio.Audio
 import org.rs09.consts.Sounds as S
 
@@ -77,6 +78,24 @@ object MonsterSounds {
         "Hope devourer" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277), "World-gorger Shukarhazh" to DARK_BEAST,
         "Kal'Ger the Warmonger" to BLACK_DEMON,
     )
+
+    /** The kinds whose shot is a bow's (a humanoid's own attack sound is a grunt meant for its melee swing). */
+    private val BOW_KINDS = setOf(HUMAN, SKELETON, ZOMBIE)
+
+    /**
+     * The sound of npc [name]'s swing of [style]: a spell plays its own cast sound (MagicSpell.visualize), so a cast adds
+     * none of the kind's; a humanoid's arrow or bolt is the surface bow's shot (item_configs' shortbow and longbow) in
+     * place of its melee grunt; any other swing is the kind's attack sound.
+     */
+    @JvmStatic fun attack(name: String?, style: CombatStyle?): Audio? {
+        val kind = BY_NAME[name?.trim()] ?: return null
+        return when {
+            style == CombatStyle.MAGIC -> null
+            style == CombatStyle.RANGE && kind in BOW_KINDS -> Audio(BOW_SHOT)
+            else -> audio(name, 0)
+        }
+    }
+    const val BOW_SHOT = 2700
 
     /** Npc [name]'s sound [index] (0 attack, 1 hit, 2 death), or null for a name not listed. */
     @JvmStatic fun audio(name: String?, index: Int): Audio? = BY_NAME[name?.trim()]?.getOrNull(index)?.takeIf { it > 0 }?.let { Audio(it) }

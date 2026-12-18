@@ -157,6 +157,7 @@ class BarbFirePulse(player: Player, node: Item?, groundItem: GroundItem?, privat
         val fireObject = Scenery(fire!!.fireId, player.location)
         SceneryBuilder.add(fireObject, fire.life, getAsh(player, fire, fireObject))
         removeGroundItem(groundItem)
+        FireCatch.caught(player) // the bow's loop stops and the fire sounds as it catches
         player.moveStep()
         face(player, fireObject)
         rewardXP(player, Skills.FIREMAKING, fire.xp)

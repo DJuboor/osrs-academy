@@ -178,6 +178,8 @@ class DungeonCraftsTest {
         p.properties.teleportLocation = at; TestUtils.advanceTicks(1, false)
         give(p, Provisions.TINDERBOX); give(p, Provisions.BRANCHES); give(p, Provisions.RAW_FISH, 3)
         assertTrue(Provisions.light(p, 0))
+        assertNull(RegionManager.getObject(at), "the tinderbox works a moment first")
+        TestUtils.advanceTicks(Provisions.LIGHT_TICKS, false)
         val fire = RegionManager.getObject(at)!!
         assertEquals(Dg.loc(Provisions.FIRE), fire.id)
         InteractionListeners.run(Item(Dg.obj(Provisions.RAW_FISH)), fire, IntType.SCENERY, p)
@@ -197,6 +199,7 @@ class DungeonCraftsTest {
                 p.location = l; p.walkingQueue.reset()
                 give(p, Provisions.TINDERBOX); give(p, Provisions.BRANCHES)
                 val lit = Provisions.light(p, 0)
+                if (lit) TestUtils.advanceTicks(Provisions.LIGHT_TICKS, false)
                 RegionManager.getObject(l.x, l.y, 0, Dg.loc(Provisions.FIRE))?.let { SceneryBuilder.remove(it) }
                 p.inventory.clear()
                 !lit
@@ -213,6 +216,7 @@ class DungeonCraftsTest {
         p.location = at
         give(p, Provisions.TINDERBOX); give(p, Provisions.BRANCHES); give(p, Provisions.RAW_FISH, 2)
         assertTrue(Provisions.light(p, 0))
+        TestUtils.advanceTicks(Provisions.LIGHT_TICKS, false)
         val fire = RegionManager.getObject(at.x, at.y, 0, Dg.loc(Provisions.FIRE))!!
         InteractionListeners.run(Item(Dg.obj(Provisions.RAW_FISH)), fire, IntType.SCENERY, p)
         TestUtils.advanceTicks(10, false)

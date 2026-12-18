@@ -33,6 +33,7 @@ object Provisions {
     const val PATCH = 50076; val PATCHES = mapOf(Theme.OCCULT to 53845, Theme.WARPED to 55567)
     const val CROPS = 50078; const val SEEDS = 17823; const val GRIMY_HERBS = 17494
     const val VIAL = 17490
+    const val LIGHT_TICKS = 3 // the tinderbox works this long before branches catch (the surface's first try)
     const val LIGHT_ANIM = 733; const val COOK_ANIM = 897; const val RANGE_ANIM = 896; const val EAT_ANIM = 829; const val DRINK_ANIM = 829
     const val PLANT_ANIM = 2291; const val HARVEST_ANIM = 2282
 
@@ -90,22 +91,31 @@ object Provisions {
             !removeItem(p, Dg.obj(BRANCHES + 2 * t)) -> {}
             else -> {
                 animate(p, LIGHT_ANIM)
-                val fire = Scenery(Dg.loc(FIRE + t), l, 10, 0)
-                SceneryBuilder.add(fire)
-                SharedXp.reward(p, Skills.FIREMAKING, FIRE_XP[t], fireLevel(t))
-                sendMessage(p, "The fire catches and the branches begin to burn.")
-                // it burns out after a minute or two (ours, the overworld's)
-                submitWorldPulse(object : Pulse(Random.nextInt(100, 200)) {
-                    override fun pulse(): Boolean { RegionManager.getObject(l.x, l.y, l.z, fire.id)?.let { SceneryBuilder.remove(it) }; return true }
-                })
-                for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
-                    val to = l.transform(dx, dy, 0)
-                    if (RegionManager.getClippingFlag(to) == 0) { forceWalk(p, to, "smart"); break }
-                }
+                lock(p, LIGHT_TICKS) // the tinderbox works a moment before the fire catches
+                submitWorldPulse(object : Pulse(LIGHT_TICKS) { override fun pulse(): Boolean { catches(p, t, l); return true } })
                 return true
             }
         }
         return false
+    }
+
+    /** The fire of tier [t] that [p] lit at [l] catches. */
+    private fun catches(p: Player, t: Int, l: core.game.world.map.Location) {
+        if (!p.isActive) return
+        if (!fireFits(l)) { addItemOrDrop(p, Dg.obj(BRANCHES + 2 * t)); return } // another fire took the spot meanwhile
+        content.skill.firemaking.FireCatch.caught(p)
+        val fire = Scenery(Dg.loc(FIRE + t), l, 10, 0)
+        SceneryBuilder.add(fire)
+        SharedXp.reward(p, Skills.FIREMAKING, FIRE_XP[t], fireLevel(t))
+        sendMessage(p, "The fire catches and the branches begin to burn.")
+        // it burns out after a minute or two (ours, the overworld's)
+        submitWorldPulse(object : Pulse(Random.nextInt(100, 200)) {
+            override fun pulse(): Boolean { RegionManager.getObject(l.x, l.y, l.z, fire.id)?.let { SceneryBuilder.remove(it) }; return true }
+        })
+        for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
+            val to = l.transform(dx, dy, 0)
+            if (RegionManager.getClippingFlag(to) == 0) { forceWalk(p, to, "smart"); break }
+        }
     }
 
     /** Cooks [p]'s raw [raw601] on [s], one every four ticks, until none is left or [p] does something else. */
@@ -120,6 +130,7 @@ object Provisions {
             else if (!removeItem(p, Dg.obj(raw601))) false
             else {
                 animate(p, if (range) RANGE_ANIM else COOK_ANIM)
+                playAudio(p, org.rs09.consts.Sounds.FRY_2577) // cooking sizzles as it does on the surface (StandardCookingPulse)
                 val name = itemDefinition(Dg.obj(raw601)).name.removePrefix("Raw ").lowercase()
                 if (fishTier != null && Random.nextDouble() < burnChance(getDynLevel(p, Skills.COOKING), level, range, tier)) {
                     addItem(p, Dg.obj(BURNT_FISH + 2 * fishTier)); sendMessage(p, "You accidentally burn the $name.")
@@ -296,7 +307,7 @@ class ProvisionListeners : InteractionListener {
             val s = with as Scenery
             val t = Dg.loc601(s.id)!! - Provisions.RANGE_LOGS
             if (getDynLevel(p, Skills.FIREMAKING) < Provisions.fireLevel(t)) { sendMessage(p, "You need a firemaking level of ${Provisions.fireLevel(t)} to light these branches."); return@onUseWith true }
-            animate(p, Provisions.LIGHT_ANIM)
+            content.skill.firemaking.FireCatch.strike(p) // the tinderbox's loop stops once it is lit, with the fire's sound
             SceneryBuilder.replace(s, s.transform(Dg.like(s.id, Provisions.RANGE_LIT + t)))
             SharedXp.reward(p, Skills.FIREMAKING, Provisions.FIRE_XP[t], Provisions.fireLevel(t))
             sendMessage(p, "The range is lit.")

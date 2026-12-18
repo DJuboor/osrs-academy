@@ -36,6 +36,13 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
 
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: super.getSwingHandler(swing)
     override fun getAudio(index: Int): core.game.node.entity.player.link.audio.Audio? = MonsterSounds.audio(name, index) ?: super.getAudio(index)
+    override fun getAttackAudio(style: core.game.node.entity.combat.CombatStyle?): core.game.node.entity.player.link.audio.Audio? =
+        if (MonsterSounds.BY_NAME.containsKey(name?.trim())) MonsterSounds.attack(name, style) else super.getAttackAudio(style)
+
+    override fun initConfig() {
+        super.initConfig()
+        Monsters.attackTicks(name)?.let { properties.attackSpeed = it }
+    }
 
     /**
      * A floor's monster fights only who stands in its own room, and is fought only from there: a door between two rooms
@@ -53,6 +60,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     override fun handleTickActions() {
         // its victim has left its room: the fight is over
         properties.combatPulse.getVictim()?.let { if (!sameRoom(it)) properties.combatPulse.stop() }
+        if (name in Monsters.RANDOM_TICKS) Monsters.attackTicks(name)?.let { properties.attackSpeed = it } // drawn anew each tick
         if (skills.lifepoints > 0 && fight?.tick() == true) return
         if (skills.lifepoints > 0 && name == "Reborn mage") raise()
         super.handleTickActions()
@@ -172,6 +180,29 @@ object Monsters {
     )
     /** The Slayer level a Daemonheim Slayer creature, by our npc id, takes to hurt; 0 for any other. */
     fun slayerLevel(id: Int): Int = NPCDefinition.forId(id)?.name?.let { n -> SLAYER.firstOrNull { it.name == n }?.level } ?: 0
+
+    /**
+     * Each kind's swing every so many ticks, from the RuneScape Wiki's Attack rate page: every config has 4, the page's
+     * standard rate, right for skeletons, dragons and most bosses. Bosses the page calls random take their own page's
+     * rate (Astea Frostweb and the Necrolord 5; To'Kash and the Gravecreeper the configs' 4); only the Unholy cursebearer
+     * is irregular, 3 to 5.
+     */
+    val ATTACK_TICKS: Map<String, Int> = mapOf(
+        "Forgotten warrior" to 5, "Forgotten ranger" to 5, "Forgotten mage" to 5, "Zombie" to 5, "Necromancer" to 5,
+        "Ice giant" to 5, "Fire giant" to 5, "Mercenary leader" to 5, "Gluttonous behemoth" to 5, "Warped Gulega" to 5,
+        "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Dreadnaut" to 6, "Rammernaut" to 6,
+        "Shadow-Forger Ihlakhizan" to 3, "Yk'Lagor the Thunderous" to 3, "Blink" to 3, "Astea Frostweb" to 5, "Necrolord" to 5,
+    )
+    val RANDOM_TICKS = setOf("Unholy cursebearer")
+
+    /** Npc [name]'s ticks between swings, or null to keep its config's. */
+    fun attackTicks(name: String?): Int? {
+        val n = name?.trim() ?: return null
+        return when {
+            n in RANDOM_TICKS -> (3..5).random() // its page: usually 4, a tick more or less at random
+            else -> ATTACK_TICKS[n]
+        }
+    }
 
     /** Each boss's name in the cache; the skeletal trio's is its warrior's. */
     val BOSS_NAMES = mapOf(
