@@ -98,7 +98,7 @@ object Env {
                 "kit" to mapOf("type" to "string", "description" to "a mixed-build task's champion or duel pair fixed to one build (pure, tribrid, nh, main: Duel.kit), not drawn, over its restarts too: a champion stands in that kit's stretch of the gallery and is named, labelled and fought in it. With `tasks`, a pair's two sides may be in different spaces when both fight in this kit: a mixed-build task's side (duel_macro_mixed) against the kit's own task (duel_pure), each side seeing and acting in its own task's space, the pair side by side as the click space's start"),
                 "xp" to mapOf("type" to "number", "description" to "the Fight Cave's and the Inferno's loadouts' share of the world's XP rate. Default 0: a run's levels are the loadout's to its end"),
                 "close_in" to mapOf("type" to "boolean", "description" to "the Fight Cave's and the Inferno's: a monster attacked that is on its way to the player and stands three ticks on one tile, stuck behind another, is walked to, as in a world that runs by itself. Default: it is waited for, as their recorded fights have it"),
-                "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls. A boss task's player (the Corporeal Beast's too) takes a loadout's text (stats=...;sets=...;...;familiar=yak): it fights in that gear, at those levels, held there, with that familiar. A Fight Cave or Inferno task's player: null (the task's own kit) or a loadout's text (Duel.loadout), its loadout heads then open"),
+                "kits" to mapOf("type" to "array", "description" to "one per player, null or a build (pure, tribrid, nh, main, or one of Duel.MORE): that mixed-build side fixed to it over its restarts, as kit fixes all; kit fills the nulls. A boss, cave or Inferno task's player takes a loadout's text (stats=...;sets=...;...;familiar=yak): it fights in that gear, at those levels, held there, with that familiar"),
                 "roles" to mapOf("type" to "array", "description" to "one per player, null or a role of its task's table (Roles: castlewars' runner, freezer, ranger, defender, tunneler, catapult, support; stealingcreation's miner, woodcutter, fisher, hunter, crafter, runner, fighter, thief, builder): its row's role token, and the role's kit where kits names none"),
                 "rearm" to mapOf("type" to "boolean", "description" to "duellists already online in an episode are kitted again where they stand, not logged out and made anew (falls back to a full reset otherwise)"),
                 "labels" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "what each player says at the start (who plays it)"),
@@ -218,8 +218,6 @@ object Env {
 
     /** Whether [t] is a fight against monsters: a boss, cave or Inferno task. */
     private fun pve(t: Episodes.Task) = Boss.owns(t) || Caves.owns(t) || InfernoRl.owns(t)
-    /** A task whose loadout text is a boss's (Boss.LOADOUT, held levels, a familiar): the caves' and the Inferno's own are LoadoutHeads'. */
-    private fun bossKit(t: Episodes.Task) = pve(t) && !Caves.takesKits(t) && !InfernoRl.owns(t)
 
     private fun until(max: Int, done: () -> Boolean): Boolean {
         repeat(max) { if (game(done)) return true; advance(1) }
@@ -251,7 +249,7 @@ object Env {
         // kits: one per player (null: drawn as ever), that mixed-build side fixed to the build over its restarts (a trainer's
         // slice of pure learners against maxed mains: rs_rl.duel --maxed-pure); kit, when given, fills the nulls
         val kits = (args["kits"] as? List<*>)?.map { k -> k?.toString()?.let { Duel.kit(it) ?: throw ToolError("kits: each null or one of ${Duel.KITS.joinToString { b -> b.name }}") } }
-            ?.also { ks -> if (ks.size != names.size || ks.indices.any { ks[it] != null && !tasks[it].mixed && !(pve(tasks[it]) && ks[it]!!.name == "drawn") }) throw ToolError("kits: one per player, a build only for a mixed-build task's, a loadout's text for a boss, cave or Inferno task's too") }
+            ?.also { ks -> if (ks.size != names.size || ks.indices.any { ks[it] != null && !tasks[it].mixed && !((Boss.owns(tasks[it]) || Caves.takesKits(tasks[it]) || InfernoRl.owns(tasks[it])) && ks[it]!!.name == "drawn") }) throw ToolError("kits: one per player, a build only for a mixed-build task's, a loadout's text for a boss, cave or Inferno task's too") }
         // roles: one per player (null: none), a role of its task's table (Roles): the role's token in its rows, and
         // its kit where kits names none
         val roles = (args["roles"] as? List<*>)?.map { it?.toString() }?.also { rs -> if (rs.size != names.size || rs.indices.any { rs[it] != null && (Roles.table(tasks[it])?.index(rs[it]) ?: -1) < 0 })
@@ -291,7 +289,7 @@ object Env {
             args["drill"]?.toString()?.let { k -> "drill" to k.also { if (k !in Wild.DRILLS || tasks.any { t -> !Wild.owns(t) }) throw ToolError("drill: one of ${Wild.DRILLS.joinToString()}, the wild task's") } }).toMap()
         val room = (params["room"] as? Int) ?: 1 // a boss set's players a chamber
         // a boss, cave or Inferno player's own params: the set's, with its loadout (Boss.LOADOUT) and the familiar its text names
-        val own = List(names.size) { i -> kits?.get(i)?.takeIf { bossKit(tasks[i]) }?.let { b ->
+        val own = List(names.size) { i -> kits?.get(i)?.takeIf { pve(tasks[i]) }?.let { b ->
             val familiar = (args["kits"] as List<*>)[i].toString().split(';').firstOrNull { it.startsWith("familiar=") }?.substringAfter('=')?.ifEmpty { null }
             if (familiar != null && Boss.SUMMONS.none { it.key == familiar }) throw ToolError("kits: familiar is one of ${Boss.SUMMONS.joinToString { it.key }}")
             if (b.sets[0].none { Duel.slot(it) == 3 }) throw ToolError("kits: a loadout there wears a weapon")
@@ -477,7 +475,7 @@ object Env {
                 duelArena && inRing -> b!!.fixture(a.player!!.location)
                 duelArena -> b!!.fixture(LOBBY.transform(i % 2, 2, 0))
                 else -> InfernoRl.fixture(tasks[i], Caves.fixture(tasks[i], fixture(tasks[i], b, i, tasks.getOrElse(i xor 1) { tasks[i] }, anchor(tasks[i], i, pairs)), own[i], kitOf(i)), own[i], kitOf(i))
-            }, arenaCharacter = arenaOnly); if (bossKit(tasks[i])) Duel.holdLevels(a.player!!, own[i][Boss.LOADOUT] != null) } }
+            }, arenaCharacter = arenaOnly); if (pve(tasks[i])) Duel.holdLevels(a.player!!, own[i][Boss.LOADOUT] != null) } }
             advance(2) // the fixtures' teleports and their equips land
             // lockstep: each login steps the world a wall time's ticks (its account load runs off the game thread, and a new
             // character's restore timer starts in the tick its login lands), so the restore clocks would vary from run to run:
