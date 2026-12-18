@@ -283,7 +283,7 @@ def test_each_kind_of_world_reads_its_own_wording_and_no_marker():
 
 
 # what players must not read on a server without AI play (deploy/test_config.py's list), beside the game's own agents
-AI_WORDS = re.compile(r"\bAIs?\b|co-?pilot|\bagents?\b|\bMCP\b|\bClaude\b|ChatGPT|language model|\bRL\b", re.I)
+AI_WORDS = re.compile(r"\bAIs?\b|co-?pilot|\bagents?\b|\bMCP\b|\bClaude\b|ChatGPT|language model|\bRL\b|<code>travel_to\b|League's Ladder", re.I)
 GAME_AGENTS = re.compile(r"(estate|double|KGP|secret|Black Arm|Osman's|Brimhaven) agents?", re.I)
 
 

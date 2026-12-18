@@ -238,3 +238,20 @@ def test_a_page_asked_for_over_tailscale_links_the_agent_layer_on_that_name():
     # When a friend asks through Tailscale Serve, Then it is the agent layer on that name's 8443; asked at home it stays
     assert 'href="https://box.tail1234.ts.net:8443/connect"' in serve.for_tailnet(page, "box.tail1234.ts.net")
     assert serve.for_tailnet(page, "wiki.lab") == page and serve.for_tailnet(page, "192.0.2.11:7810") == page
+
+
+def test_a_wiki_without_ai_play_names_no_agents_in_its_pages_frame(tmp_path, monkeypatch):
+    # Given a wiki with one page, with AI play and without it (the image's AI_PLAY, deploy/config.py wiki_args)
+    for ai_play, said, unsaid in ((True, "For agents", "<h3>Data</h3>"), (False, "<h3>Data</h3>", "For agents")):
+        monkeypatch.setattr(serve, "AI_PLAY", ai_play)
+        worlds = serve.Worlds({"6": {"name": "prod", "mcp": "http://x:7796/mcp"}}, fetch=lambda mcp: serve.world.defaults(6))
+        (d := tmp_path / str(ai_play)).mkdir()
+        handler = type("H", (serve.Handler,), {"wiki": wiki_of(d, {"Lobster": "a fish"}), "sprites": d, "worlds": worlds})
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            # When a page is asked for, Then its frame's data box is named for that kind of world
+            page = urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/w/Lobster").read().decode()
+            assert said in page and unsaid not in page and "This page as JSON" in page
+        finally:
+            server.shutdown()
