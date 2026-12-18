@@ -13,6 +13,13 @@ x-logging: &logging
   driver: json-file
   options: {max-size: "50m", max-file: "3"}
 
+x-rl: &rl   # the RL services: each a little of the CPU (the worlds win it) and at most 1 GB
+  image: academy-rl   # research/rl, published (deploy/stack.sh pulls it: config.py published rl)
+  restart: unless-stopped
+  logging: *logging
+  cpu_shares: 256
+  mem_limit: 1g
+
 x-agent: &agent
   image: academy-agents   # research/agents, published (deploy/stack.sh pulls it: config.py published agents)
   init: true
@@ -246,21 +253,16 @@ services:
     ports: ["${SEATS_BIND}:${SEATS_PORT:-7840}:7840"]   # config.yaml seats.bind
     command: ["sh", "-c", "exec uv run -q --no-sync --group train python -m rs_rl.seats --port 7840 --mem-cap-gb ${SEATS_MEM_GB:-4} --log-dir /live ${SEATS_POLICIES:-}"]
 
-  rlseats: &rl   # each a little of the CPU (the worlds win it) and at most 1 GB
-    <<: *harden
+  rlseats:
+    <<: [*rl, *harden]
     profiles: [rl-seats]
-    image: academy-rl   # research/rl, published (deploy/stack.sh pulls it: config.py published rl)
     container_name: rlseats
-    restart: unless-stopped
-    logging: *logging
-    cpu_shares: 256
-    mem_limit: 1g
     volumes: ["${DATA_DIR}/rl-runs:/runs:ro"]
     ports: ["${SEATS_BIND}:${SEATS_PORT:-7840}:7840"]   # for a world on another machine (config.yaml seats.bind)
     command: ["sh", "-c", "exec python -m rs_rl.seats --port 7840 --runs /runs ${SEATS_POLICIES:-}"]
 
   rlfight:
-    <<: *rl
+    <<: [*rl, *harden]
     profiles: [rl-fight]
     container_name: rlfight
     secrets: [{source: research_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]   # the image runs as nobody
@@ -279,8 +281,6 @@ services:
     profiles: [ladder-bots]
     container_name: ladderbots
     user: "0"
-    cap_drop: []   # its bot sandbox needs root's own: not the other RL services' harden
-    security_opt: []
     cap_add: [SYS_ADMIN]
     cpu_shares: 128
     mem_limit: 2g
@@ -293,7 +293,7 @@ services:
     # place of every kit's stretch, without a ladder (the one model's tiers need no ratings); a stretch the folder's
     # wall.json hands to another run is left to it. It writes only the folder's matches (the challenges' and the page's
     # fights). SIGTERM logs the champions out
-    <<: *rl
+    <<: [*rl, *harden]
     profiles: [rl-arena]
     container_name: rlarena
     secrets: [{source: research_token, target: /tmp/token, uid: "65534", gid: "65534", mode: 0400}]

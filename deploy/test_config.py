@@ -1134,7 +1134,7 @@ def test_the_public_services_and_the_worlds_run_without_capabilities():
         s = services[name]
         assert (s["cap_drop"], s["security_opt"]) == (["ALL"], ["no-new-privileges:true"]), name
     assert services["tls"]["cap_add"] == ["NET_BIND_SERVICE"]  # 80 and 443, nothing else
-    assert (services["ladderbots"]["cap_drop"], services["ladderbots"]["cap_add"]) == ([], ["SYS_ADMIN"])  # its own sandbox
+    assert "cap_drop" not in services["ladderbots"] and services["ladderbots"]["cap_add"] == ["SYS_ADMIN"]  # its own sandbox
     world = yaml.safe_load((ROOT / "deploy/docker/world.yml").read_text())["services"]
     for name in ("net", "server"):
         assert (world[name]["cap_drop"], world[name]["security_opt"]) == (["ALL"], ["no-new-privileges:true"]), name
