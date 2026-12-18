@@ -4503,7 +4503,7 @@
  "11231": {
   "budgeted": true,
   "name": "Dragon dart(p)",
-  "price": 1320,
+  "price": 1200,
   "reqs": {
    "4": 60
   },
@@ -4525,7 +4525,7 @@
  "11234": {
   "budgeted": true,
   "name": "Dragon dart(p++)",
-  "price": 1598,
+  "price": 1558,
   "reqs": {
    "4": 60
   },
@@ -4787,9 +4787,9 @@
   "two_handed": false
  },
  "11386": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Iron hasta(p)",
-  "price": 55,
+  "price": 56,
   "reqs": {},
   "slot": 3,
   "two_handed": false
@@ -4827,9 +4827,9 @@
   "two_handed": false
  },
  "11393": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Steel hasta(p)",
-  "price": 195,
+  "price": 161,
   "reqs": {
    "0": 5
   },
@@ -4849,7 +4849,7 @@
  "11396": {
   "budgeted": true,
   "name": "Steel hasta(p+)",
-  "price": 6642,
+  "price": 244,
   "reqs": {
    "0": 5
   },
@@ -4867,9 +4867,9 @@
   "two_handed": false
  },
  "11400": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril hasta(p)",
-  "price": 507,
+  "price": 399,
   "reqs": {
    "0": 20
   },
@@ -4887,9 +4887,9 @@
   "two_handed": false
  },
  "11403": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril hasta(p+)",
-  "price": 507,
+  "price": 482,
   "reqs": {
    "0": 20
   },
@@ -4897,9 +4897,9 @@
   "two_handed": false
  },
  "11405": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril hasta(p++)",
-  "price": 507,
+  "price": 757,
   "reqs": {
    "0": 20
   },
@@ -4907,9 +4907,9 @@
   "two_handed": false
  },
  "11407": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant hasta(p)",
-  "price": 1248,
+  "price": 1081,
   "reqs": {
    "0": 30
   },
@@ -4937,9 +4937,9 @@
   "two_handed": false
  },
  "11410": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant hasta(p+)",
-  "price": 1248,
+  "price": 1164,
   "reqs": {
    "0": 30
   },
@@ -4947,9 +4947,9 @@
   "two_handed": false
  },
  "11412": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant hasta(p++)",
-  "price": 1248,
+  "price": 1439,
   "reqs": {
    "0": 30
   },
@@ -4957,9 +4957,9 @@
   "two_handed": false
  },
  "11414": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune hasta(p)",
-  "price": 12480,
+  "price": 12215,
   "reqs": {
    "0": 40
   },
@@ -4977,9 +4977,9 @@
   "two_handed": false
  },
  "11417": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune hasta(p+)",
-  "price": 12480,
+  "price": 12298,
   "reqs": {
    "0": 40
   },
@@ -4987,9 +4987,9 @@
   "two_handed": false
  },
  "11419": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune hasta(p++)",
-  "price": 12480,
+  "price": 12573,
   "reqs": {
    "0": 40
   },
@@ -5948,9 +5948,9 @@
   "two_handed": false
  },
  "1223": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Steel dagger(p)",
-  "price": 75,
+  "price": 96,
   "reqs": {
    "0": 5
   },
@@ -5958,9 +5958,9 @@
   "two_handed": false
  },
  "1225": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril dagger(p)",
-  "price": 195,
+  "price": 226,
   "reqs": {
    "0": 20
   },
@@ -5968,9 +5968,9 @@
   "two_handed": false
  },
  "1227": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant dagger(p)",
-  "price": 480,
+  "price": 535,
   "reqs": {
    "0": 30
   },
@@ -5978,9 +5978,9 @@
   "two_handed": false
  },
  "1229": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune dagger(p)",
-  "price": 4800,
+  "price": 4692,
   "reqs": {
    "0": 40
   },
@@ -5998,9 +5998,9 @@
   "two_handed": false
  },
  "1233": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Black dagger(p)",
-  "price": 144,
+  "price": 16,
   "reqs": {
    "0": 10
   },
@@ -6098,9 +6098,9 @@
   "two_handed": true
  },
  "1255": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Steel spear(p)",
-  "price": 195,
+  "price": 163,
   "reqs": {
    "0": 5
   },
@@ -6156,9 +6156,9 @@
   "two_handed": false
  },
  "1257": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril spear(p)",
-  "price": 507,
+  "price": 395,
   "reqs": {
    "0": 20
   },
@@ -6242,9 +6242,9 @@
   "two_handed": false
  },
  "1261": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune spear(p)",
-  "price": 12480,
+  "price": 12315,
   "reqs": {
    "0": 40
   },
@@ -6316,9 +6316,9 @@
   "two_handed": false
  },
  "1263": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Dragon spear(p)",
-  "price": 37440,
+  "price": 37315,
   "reqs": {
    "0": 60
   },
@@ -32406,7 +32406,7 @@
  "5620": {
   "budgeted": true,
   "name": "Adamant arrow(p+)",
-  "price": 288,
+  "price": 216,
   "reqs": {
    "4": 30
   },
@@ -32544,7 +32544,7 @@
  "5634": {
   "budgeted": true,
   "name": "Rune dart(p+)",
-  "price": 310,
+  "price": 293,
   "reqs": {
    "4": 40
   },
@@ -32848,7 +32848,7 @@
  "5662": {
   "budgeted": true,
   "name": "Iron knife(p++)",
-  "price": 544,
+  "price": 406,
   "reqs": {},
   "slot": 3,
   "thrown": true,
@@ -32879,7 +32879,7 @@
  "5665": {
   "budgeted": true,
   "name": "Black knife(p++)",
-  "price": 1240,
+  "price": 432,
   "reqs": {
    "4": 10
   },
@@ -32936,9 +32936,9 @@
   "two_handed": false
  },
  "5674": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril dagger(p+)",
-  "price": 195,
+  "price": 309,
   "reqs": {
    "0": 20
   },
@@ -32946,9 +32946,9 @@
   "two_handed": false
  },
  "5676": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant dagger(p+)",
-  "price": 480,
+  "price": 618,
   "reqs": {
    "0": 30
   },
@@ -32976,9 +32976,9 @@
   "two_handed": false
  },
  "5682": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Black dagger(p+)",
-  "price": 144,
+  "price": 99,
   "reqs": {
    "0": 10
   },
@@ -33040,9 +33040,9 @@
   "two_handed": false
  },
  "5696": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune dagger(p++)",
-  "price": 4800,
+  "price": 5050,
   "reqs": {
    "0": 40
   },
@@ -33094,9 +33094,9 @@
   "two_handed": true
  },
  "5708": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Steel spear(p+)",
-  "price": 195,
+  "price": 246,
   "reqs": {
    "0": 5
   },
@@ -33104,9 +33104,9 @@
   "two_handed": true
  },
  "5710": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril spear(p+)",
-  "price": 507,
+  "price": 478,
   "reqs": {
    "0": 20
   },
@@ -33114,9 +33114,9 @@
   "two_handed": true
  },
  "5712": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant spear(p+)",
-  "price": 1248,
+  "price": 1191,
   "reqs": {
    "0": 30
   },
@@ -33124,9 +33124,9 @@
   "two_handed": true
  },
  "5714": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune spear(p+)",
-  "price": 12480,
+  "price": 12398,
   "reqs": {
    "0": 40
   },
@@ -33134,9 +33134,9 @@
   "two_handed": true
  },
  "5716": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Dragon spear(p+)",
-  "price": 37440,
+  "price": 37398,
   "reqs": {
    "0": 60
   },
@@ -33170,9 +33170,9 @@
   "two_handed": true
  },
  "5724": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Mithril spear(p++)",
-  "price": 507,
+  "price": 753,
   "reqs": {
    "0": 20
   },
@@ -33180,9 +33180,9 @@
   "two_handed": true
  },
  "5726": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant spear(p++)",
-  "price": 1248,
+  "price": 1466,
   "reqs": {
    "0": 30
   },
@@ -33190,9 +33190,9 @@
   "two_handed": true
  },
  "5728": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune spear(p++)",
-  "price": 12480,
+  "price": 12673,
   "reqs": {
    "0": 40
   },
@@ -33202,7 +33202,7 @@
  "5730": {
   "budgeted": true,
   "name": "Dragon spear(p++)",
-  "price": 40526,
+  "price": 37673,
   "reqs": {
    "0": 60
   },
@@ -37338,9 +37338,9 @@
   "two_handed": false
  },
  "835": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Adamant javelin(p)",
-  "price": 96,
+  "price": 138,
   "reqs": {
    "4": 30
   },
@@ -37349,9 +37349,9 @@
   "two_handed": false
  },
  "836": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Rune javelin(p)",
-  "price": 240,
+  "price": 327,
   "reqs": {
    "4": 40
   },
@@ -38635,7 +38635,7 @@
  "885": {
   "budgeted": true,
   "name": "Iron arrow(p)",
-  "price": 72,
+  "price": 27,
   "reqs": {},
   "slot": 13,
   "two_handed": false
@@ -38712,7 +38712,7 @@
  "887": {
   "budgeted": true,
   "name": "Steel arrow(p)",
-  "price": 110,
+  "price": 43,
   "reqs": {
    "4": 5
   },
@@ -38736,9 +38736,9 @@
   "two_handed": false
  },
  "8874": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Bone dagger (p)",
-  "price": 1200,
+  "price": 1940,
   "reqs": {},
   "slot": 3,
   "two_handed": false
@@ -38876,7 +38876,7 @@
  "891": {
   "budgeted": true,
   "name": "Adamant arrow(p)",
-  "price": 136,
+  "price": 133,
   "reqs": {
    "4": 30
   },
@@ -39891,7 +39891,7 @@
  "9290": {
   "budgeted": true,
   "name": "Adamant bolts (p)",
-  "price": 400,
+  "price": 217,
   "reqs": {
    "4": 46
   },
@@ -40021,7 +40021,7 @@
  "9303": {
   "budgeted": true,
   "name": "Mithril bolts(p++)",
-  "price": 648,
+  "price": 450,
   "reqs": {
    "4": 36
   },
