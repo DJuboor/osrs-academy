@@ -353,7 +353,7 @@ def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):
     assert "OSRS_PLAYER_PASSWORD HOSTAGENT_TOKEN; do" in box
     assert "cat > ~/rs/config.json" in told["box"] and "cat > ~/rs/hostagent.py.new" in told["box"]
     assert "python3 hostagent.py.new unit ~/rs > $u.new" in box and "systemctl --user restart academy-hostagent" in box
-    assert "mkdir -p ~/rs/web/client ~/rs/web/status ~/rs/hostagent" in box
+    assert "mkdir -p ~/rs/web/client ~/rs/web/status ~/rs/web/site ~/rs/hostagent" in box
     # And only the website has the socket's folder, by the host user's group
     import yaml
     svc = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]
