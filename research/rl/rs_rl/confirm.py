@@ -88,6 +88,21 @@ def brought(task: str, seeds: dict, j: int, players: list[Player], who: list[int
     return kits, f"{gold:,} coins, total level {levels:,}: " + " v ".join(f"{sum(map(byok.worth, ks)):,} and {sum(map(byok.total_level, ks)):,}" for ks in spent)
 
 
+def bracket(task: str, seeds: dict, j: int) -> tuple[str | None, int | None]:
+    """Seed j's bracket as the replay list shows it ("<10M", Stealing Creation's "8,000 lv", the maxed "Max") and its
+    place among the task's brackets, the scarcest 0; (None, None) for a task with none."""
+    if "brackets" not in seeds:
+        return None, None
+    gold, levels = seeds["brackets"][j]
+    tiers = [tuple(b) for b in byok.BRACKETS.get(task, ())]
+    tier = tiers.index((gold, levels)) if (gold, levels) in tiers else None
+    if gold is None:
+        return "Max", tier
+    if not gold:
+        return f"{levels:,} lv", tier
+    return "<" + (f"{gold // 1_000_000}M" if gold % 1_000_000 == 0 else f"{gold // 1000}k"), tier
+
+
 def sides(task: str, seats: int) -> list[int]:
     """Who plays each seat: 0 the bot, k > 0 the k-th opponent (a round's seats one each; a match's side b all the first)."""
     kind = ARENAS[task].kind
@@ -202,7 +217,8 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     obs, info = start(env, at)
     players_at = env.players[0]
     rec = None if not record else world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if len(names) > 1 else None,
-                     seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names), note=note)["id"]
+                     seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names), note=note,
+                     **dict(zip(("bracket", "tier"), bracket(task, seeds, seed) if seeds is not None else (None, None))))["id"]
     done, last = np.zeros(seats, bool), [{} for _ in range(seats)]
     mask = info["mask"]
     new = set(range(seats))  # one Bot a seat, as the grader makes one a fight
@@ -292,7 +308,8 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
     who = rec["sides"]
     row = rec["result"]
     rec_id = world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if arena.kind != "score" else None,
-                        seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names[:max(who) + 1]), note=note)["id"]
+                        seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names[:max(who) + 1]), note=note,
+                        **dict(zip(("bracket", "tier"), bracket(task, seeds, seed))))["id"]
     try:
         out = world.call("env_playback", record=rec, players=players_at)
         while not out["done"]:

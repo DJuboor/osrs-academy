@@ -111,3 +111,13 @@ def test_a_run_brings_each_sides_sealed_team_and_says_what_it_is_worth():
     assert a.place(0)["loadout"] == kits[0] and b.place(1) == {"seat": 0, "loadout": anchor[0], "gold": gold, "levels": levels}
     worth = byok.worth(byok.parse(anchor[0]))
     assert note == f"{gold:,} coins, total level {levels:,}: {byok.price(4587):,} and 184 v {worth:,} and {byok.total_level(byok.parse(anchor[0]))}"
+
+
+def test_a_runs_bracket_is_named_as_the_replay_list_shows_it():
+    from rs_rl import byok
+    from rs_rl.confirm import bracket
+    seeds = {"brackets": [list(b) for b in byok.BRACKETS["duel-byok"]]}
+    assert bracket("duel-byok", seeds, 1) == ("<10M", 1)
+    assert bracket("duel-byok", {"brackets": [[None, 693]]}, 0)[0] == "Max"
+    assert bracket("stealing-creation", {"brackets": [[0, 8000]]}, 0)[0] == "8,000 lv"
+    assert bracket("duel-kits", {}, 0) == (None, None)
