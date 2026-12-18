@@ -96,7 +96,9 @@ object DgSpellbook {
     )
 
     /** Daemonheim's elemental staves (plain and empowered), endless runes of their element. */
-    val STAVES = mapOf(19180 to intArrayOf(18409, 18411), 19181 to intArrayOf(18397, 18399), 19182 to intArrayOf(18401, 18403), 19183 to intArrayOf(18405, 18407))
+    // plain, empowered, then their bound copies ("Water staff (b)", 601's 16163-16170): a staff bound to its player is the same staff
+    val STAVES = mapOf(19180 to intArrayOf(18409, 18411, 17569, 17570), 19181 to intArrayOf(18397, 18399, 17563, 17564),
+        19182 to intArrayOf(18401, 18403, 17565, 17566), 19183 to intArrayOf(18405, 18407, 17567, 17568))
 
     private const val BEFORE = "/save:dg:book-before"
     private const val DEFENSIVE = "dg:defensive-casting"

@@ -154,6 +154,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
     /** Builds [room] if it is new, with its locked doors to rooms beyond, and redraws the floor for the party. */
     fun open(room: Int) {
         if (!map.open(room)) return
+        if (room == layout.boss) bossDoor(room)
         for (child in layout.rooms.filter { layout.parent[it] == room }) if (child !in unlocked) lock(room, child)
         populate(room)
         resources.place(room)
@@ -171,6 +172,19 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
     fun puzzleAt(l: Location): PuzzleRoom? = map.roomAt(l)?.let { puzzles[it] }
 
     /** The template's plain door in [room]'s doorway on [side], where every door kind stands (601's 1 x 2 door locs). */
+    /**
+     * The boss room's own doorway to the room it is entered from gets the floor's plain door, the one every other room
+     * shows from inside, in place of whatever the template stands there (a boss door, or none): from inside, the way
+     * back out looked like a black gap in the wall.
+     */
+    private fun bossDoor(room: Int) {
+        val parent = layout.parent.getOrNull(room)?.takeIf { it >= 0 } ?: return
+        val side = Side.values().firstOrNull { layout.neighbour(room, it) == parent } ?: return
+        val door = Scenery(loc(PLAIN_DOOR), doorAt(room, side), 10, rotation(side))
+        val there = door(room, side)
+        if (there != null) SceneryBuilder.replace(there, door) else SceneryBuilder.add(door)
+    }
+
     fun doorAt(room: Int, side: Side): Location {
         val rot = rotation(side)
         val (x, y) = DungeonMap.turnSized(0, 7, 1, 2, rot)

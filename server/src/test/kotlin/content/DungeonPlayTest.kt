@@ -104,6 +104,38 @@ class DungeonPlayTest {
         }
     }
 
+    /** Each kind swings at its own rate (the wiki's Attack rate page); a spell or a shot has no melee grunt before it. */
+    @Test fun a_kind_swings_at_its_own_rate_and_sound() = with("rate", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        val room = d.layout.start
+        fun m(name: String) = DungeonMonster(Monsters.byName.getValue(name).first().first, d.map.tile(room, 8, 8), d, room).also { it.init() }
+        val mage = m("Forgotten mage"); val ranger = m("Forgotten ranger"); val rat = m("Giant rat")
+        assertEquals(5, mage.properties.attackSpeed)
+        assertNull(Monsters.attackTicks("Giant rat"), "the config's 4")
+        repeat(20) { assertTrue(Monsters.attackTicks("Unholy cursebearer")!! in 3..5) }
+        assertNull(mage.getAttackAudio(core.game.node.entity.combat.CombatStyle.MAGIC))
+        assertEquals(MonsterSounds.BOW_SHOT, ranger.getAttackAudio(core.game.node.entity.combat.CombatStyle.RANGE)?.id)
+        assertEquals(rat.getAudio(0)?.id, rat.getAttackAudio(core.game.node.entity.combat.CombatStyle.MELEE)?.id)
+        listOf(mage, ranger, rat).forEach { it.clear() }
+    }
+
+    /** From inside the boss room the way back out is the floor's plain door, not a black gap. */
+    @Test fun the_boss_room_shows_its_way_out() = with("bossdoor", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        val boss = d.layout.boss
+        d.open(boss)
+        val side = Side.values().first { d.layout.neighbour(boss, it) == d.layout.parent[boss] }
+        assertEquals(d.loc(Dungeon.PLAIN_DOOR), d.door(boss, side)?.id)
+    }
+
+    /** A bound elemental staff is endless runes of its element as its staff is; Frozen's and Warped's statue bridges have their laid-out twins. */
+    @Test fun a_bound_staff_is_endless_runes_and_the_bridges_lie_out() {
+        val p = TestUtils.getMockPlayer("dgplay-staff")
+        try {
+            p.equipment.replace(Item(17563), 3) // Water staff (b)
+            assertEquals(true, DgSpellbook.staff(p, 19181)); assertEquals(false, DgSpellbook.staff(p, 19180))
+        } finally { p.close() }
+        for (id in StatueBridge.STILL_BRIDGES.values) assertEquals("Bridge", core.cache.def.impl.SceneryDefinition.forId(id).name, "loc $id")
+    }
+
     /** The toxin maze hurts the living only: one dying there, or woken and not yet moved out, is spared the hit that lands after they wake. */
     @Test fun the_toxin_hurts_only_the_living() = with("toxin", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { (p), d ->
         assertTrue(ToxinMaze.breathes(p))
@@ -338,7 +370,11 @@ class DungeonPlayTest {
     @Test fun a_rooms_keys_are_two_at_most_and_lie_apart() {
         val rules = Floors.rules(DungeonSettings(20, 6, DungeonSize.LARGE, 3)) { 99 }
         val piled = (1L..300L).count { seed -> DungeonGenerator.generate(rules, seed).doors.values.filterIsInstance<Door.Key>().groupingBy { it.keyRoom }.eachCount().values.any { it > 2 } }
-        assertTrue(piled < 75, "$piled floors of 300 pile three keys in a room") // a third goes where every room in reach has two
+        assertTrue(piled < 75, "$piled floors of 300 pile three keys in a room") // a third only where no room behind keys is left either
+        for (size in DungeonSize.values()) for (c in 1..6) for (seed in 0L until 60L) {
+            val l = DungeonGenerator.generate(Floors.rules(DungeonSettings(1, c, size, size.minParty)) { 60 }, seed)
+            assertTrue(DungeonGenerator.solvable(l.rooms, l.parent, l.doors.filterValues { it !is Door.Skill }), "$size c$c seed $seed: a key behind its own door")
+        }
         var pairs = 0
         for (seed in 1L..40L) with("keys-$seed", DungeonSettings(1, 6, DungeonSize.MEDIUM, 1), 60, seed) { _, d ->
             for ((room, keys) in d.layout.doors.values.filterIsInstance<Door.Key>().groupBy { it.keyRoom }) if (keys.size > 1 && pairs < 8) {
