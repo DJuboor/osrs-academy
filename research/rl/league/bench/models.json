@@ -52,7 +52,6 @@
    "gpt-6.2-sol@medium": "rs_rl.benchcodex:CodexOAuth",
    "gpt-6.3-astra@medium": "rs_rl.benchcodex:CodexOAuth",
    "gemini-helium@high": "rs_rl.benchagy:AgyOAuth",
-   "deepseek-v4.1-flash-1017": "rs_rl.benchopencode:OpenCodeKeep",
    "deepseek-v4.1-flash-1214": "rs_rl.benchopencode:OpenCodeKeep",
    "deepseek-v4.1-flash-1214@max": "rs_rl.benchopencode:OpenCodeKeep"}
  }

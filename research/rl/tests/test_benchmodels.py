@@ -73,7 +73,7 @@ SIGNED_IN = {"CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_FORCE_OAUTH", "CODEX_AUTH_JSON_B
 def test_the_first_sets_rows_each_run_through_their_route_at_their_effort():
     doc = bm.load(BENCH)
     first = doc["sets"]["first"]
-    assert len(first) == 12 and sum(r.startswith("claude-") for r in first) == 4
+    assert len(first) == 11 and sum(r.startswith("claude-") for r in first) == 4
     # Given every sign-in, each row runs through the agent its set names, on its lab's id, at its effort
     for row, agent in first.items():
         r = bm.route(row, SIGNED_IN | {"OPENAI_API_KEY", "GEMINI_API_KEY"}, doc)
