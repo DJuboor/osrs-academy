@@ -70,6 +70,7 @@ public final class AcademyBankWorn {
 		ui.bonuses(panel, 164, 6, LINES, 2, 345, 81);
 		AcademyBankPresets.build(ui, bank);
 		AcademyPotionStore.build(ui, root, old); // OSRS's potion storage, the other view over the grid
+		AcademyGroupStorage.build(ui, root); // a Group Iron Man's tab for the group's storage
 		ui.finish();
 		countOrig = new int[] {old[COUNT].baseX, old[COUNT].baseY, old[CAPACITY].baseX, old[CAPACITY].baseY, old[COUNT].halign, old[CAPACITY].halign};
 	}
@@ -128,7 +129,7 @@ public final class AcademyBankWorn {
 		AcademyBank.Layout l = AcademyBank.layout();
 		boolean covered = AcademyBankPresets.covering(); // a preset's preview or the icon picker stands in place of the grid
 		toggle.hidden = toggleFace.hidden = toggleIcon.hidden = covered;
-		sort.hidden = sortFace.hidden = sortIcon.hidden = covered;
+		sort.hidden = sortFace.hidden = sortIcon.hidden = covered || AcademyGroupStorage.shown();
 		button(toggleFace, toggleIcon, toggle, l.worn, 43, BUTTON, BUTTON);
 		barButton(sortFace, sortIcon, sort, l.sort, grow); // beside Search
 		int tab = VarpDomain.getVarbit(VARBIT_TAB) - 1;
@@ -136,6 +137,7 @@ public final class AcademyBankWorn {
 		sortFace.spriteId = AcademyBank.smallFace(ui.over(sort));
 		boolean open = VarpDomain.varp[VARP_OPEN] == 1 && !covered;
 		boolean potions = AcademyPotionStore.update(all, covered); // the potion storage open over the grid
+		AcademyGroupStorage.update(all, ui, covered);
 		panel.hidden = back.hidden = !open;
 		all[GRID].hidden = open || potions; // the grid and its scrollbar stay under the panel, out of reach
 		all[SCROLLBAR].hidden = open || potions;

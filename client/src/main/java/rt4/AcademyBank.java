@@ -814,6 +814,13 @@ public final class AcademyBank {
 		return Component.sprites.get(face) != null ? face : sprite; // a sprite not loaded yet: the next frame
 	}
 
+	/** The placeholders button, face and lock: the own bank's, hidden while the group storage shows (AcademyGroupStorage). */
+	static void hideOwnBankButtons(Component[] all) {
+		if (first >= 0) {
+			all[first + QTY.length].hidden = all[first + 8 + QTY.length].hidden = true;
+		}
+	}
+
 	/** Every frame the bank is drawn: 530's buttons at OSRS's places and faces, and the selected states. */
 	public static void update() {
 		// a world without the bar's handlers (VARP_BAR unset) keeps 530's bank as it was

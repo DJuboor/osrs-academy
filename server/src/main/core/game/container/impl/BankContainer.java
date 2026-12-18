@@ -194,6 +194,7 @@ public final class BankContainer extends Container {
 	 */
 	public void close() {
 		open = false;
+		content.system.groupironman.GroupStorage.closed(player); // academy: the window's group side goes with it
 		player.getInventory().getListeners().remove(listener);
 		player.getInterfaceManager().closeSingleTab();
 		player.removeAttribute("search");
@@ -939,6 +940,9 @@ public final class BankContainer extends Container {
 
 		@Override
 		public void update(Container c, ContainerEvent event) {
+			if (c instanceof BankContainer && content.system.groupironman.GroupStorage.shown(player)) {
+				return; // academy: the window shows the group's storage, not the bank
+			}
 			if (c instanceof BankContainer) {
 				PacketRepository.send(ContainerPacket.class, new ContainerContext(player, 762, 64000, 95, content.interfaces.PotionStore.view(player, event.getItems()), false, event.getSlots())); // academy: linked slots at their counts
 				player.getBank().setTabConfigurations();
@@ -950,6 +954,9 @@ public final class BankContainer extends Container {
 
 		@Override
 		public void refresh(Container c) {
+			if (c instanceof BankContainer && content.system.groupironman.GroupStorage.shown(player)) {
+				return; // academy: as update
+			}
 			if (c instanceof BankContainer) {
 				PacketRepository.send(ContainerPacket.class, new ContainerContext(player, 762, 64000, 95, content.interfaces.PotionStore.view(player, c.toArray()), c.capacity(), false));
 				player.getBank().setTabConfigurations();
