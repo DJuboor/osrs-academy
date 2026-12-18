@@ -301,22 +301,28 @@ class LadderMatchTest {
         Ladder.price = { 1000L }
         fun refused(why: String, stats: Map<String, Int>, ladder: String) =
             assertThrows(ToolError::class.java) { Ladder.seal(text(Duel.PURE, stats = stats), ladder) }.message!!.let { assertTrue(why in it, it) }
-        refused("the kit's combat levels add up to 548; the bracket's budget is 450", Ladder.levels(99, 1, 99, 99, 99, 52, 99), "duel-byok/1m")
-        refused("the kit's combat levels add up to 693; the bracket's budget is 450", Ladder.MAXED, "duel-byok/100m")
+        refused("the kit's combat levels add up to 548; the bracket's budget is 350", Ladder.levels(99, 1, 99, 99, 99, 52, 99), "duel-byok/1m")
+        refused("the kit's combat levels add up to 693; the bracket's budget is 560", Ladder.MAXED, "duel-byok/100m")
         refused("Hitpoints is at least 10", Ladder.levels(75, 1, 99, 9, 1, 52, 1), "duel-byok/1m")
         refused("a combat level is 1 to 99", Ladder.levels(75, 0, 99, 99, 1, 52, 1), "duel-byok/1m")
         assertEquals(548, Ladder.seal(text(Duel.PURE, stats = Ladder.levels(99, 1, 99, 99, 99, 52, 99)), "duel-byok/max").first.stats.values.sum(), "under 693 in Max")
     }
 
-    @Test fun aPureAZerkerAndAMainEachFit450LevelsWithinTheCap() = world {
+    @Test fun aPureAZerkerAndAMainEachSpendABracketsLevelsWithinItsCap() = world {
         Ladder.price = { 1000L }
-        val piety = "${PrayerType.PIETY.ordinal}"
-        val kits = mapOf("pure" to text(Duel.PURE), "zerker" to text(Duel.ZERKER_BUDGET),
-            "main" to text(Duel.PURE, boosts = piety).replace("sets=4151,1725,6568,544,542,1059,3105", "sets=4151,1163,1127,1079,1201,11732,1712,6570,7462"))
-        for ((way, levels) in Ladder.SPENDS) {
-            assertEquals(450, levels.values.sum(), way)
-            val (k, w) = Ladder.seal(kits.getValue(way).replace(Regex("stats=[0-9,]+"), "stats=" + levels.values.joinToString(",")), "duel-byok/1m")
-            assertEquals(levels, k.stats, way); assertTrue(w <= 1_000_000L, "$way: $w")
+        for ((bracket, ways) in Ladder.SPENDS) {
+            val ladder = "${Ladder.BYOK}/$bracket"
+            // Piety asks 70 Prayer and 70 Defence: the <1M main prays the two below it
+            val boosts = if (bracket == "1m") "${PrayerType.ULTIMATE_STRENGTH.ordinal},${PrayerType.INCREDIBLE_REFLEXES.ordinal}" else "${PrayerType.PIETY.ordinal}"
+            // the <1M zerker's 42 Magic reaches no Lunar spellbook; the main swings a dragon scimitar (60 Attack)
+            val kits = mapOf("pure" to text(Duel.PURE), "zerker" to text(Duel.ZERKER_BUDGET, book = if (bracket == "1m") "modern" else "lunar"),
+                "main" to text(Duel.PURE, boosts = boosts).replace("sets=4151,1725,6568,544,542,1059,3105", "sets=4587,1163,1127,1079,1201,11732,1712,6570,7462"))
+            assertEquals(ways, Ladder.spends(ladder), "the kit builder's ways for $bracket")
+            for ((way, levels) in ways) {
+                assertEquals(Ladder.bracket(ladder).levels, levels.values.sum(), "$bracket $way")
+                val (k, w) = Ladder.seal(kits.getValue(way).replace(Regex("stats=[0-9,]+"), "stats=" + levels.values.joinToString(",")), ladder)
+                assertEquals(levels, k.stats, "$bracket $way"); assertTrue(w <= Ladder.bracket(ladder).gold!!, "$bracket $way: $w")
+            }
         }
     }
 
@@ -470,7 +476,7 @@ class LadderMatchTest {
 
     @Test fun aBudgetBuysWhatTheExchangePricesAndTheKitTableWears() = world {
         Ladder.price = { 1L }
-        fun with(id: Int) = text(Duel.PURE, stats = Ladder.levels(80, 1, 99, 99, 1, 52, 99)).replace("sets=4151", "sets=$id") // 431 levels, Vesta's 78 Attack
+        fun with(id: Int) = text(Duel.PURE, stats = Ladder.levels(80, 1, 99, 99, 1, 52, 18)).replace("sets=4151", "sets=$id") // 350 levels, Vesta's 78 Attack
         // Given Excalibur, on no exchange
         val sword = 35
         assertTrue(Duel.slot(sword) == 3 && !platform.market.Values.onExchange(Duel.def(sword)))

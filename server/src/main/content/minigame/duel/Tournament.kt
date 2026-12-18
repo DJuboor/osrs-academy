@@ -176,8 +176,8 @@ class Tournament : InteractionListener {
                             "each time it passes a multiple of ${Ladder.MILESTONE} you keep that milestone, and a loss never takes you below it.")
                         3 -> sendNPCDialogue(p2, Tournaments.HEAD, "Every fee goes into the pot. The winner takes ${Tournaments.FIRST}% of it, " +
                             "the runner-up ${100 - Tournaments.FIRST}%; it's paid into your backpack.")
-                        4 -> sendNPCDialogue(p2, Tournaments.HEAD, "The arena's champions, the best duellists of each kit, wait in the lobby. They fill a " +
-                            "tournament's empty seats, and our own duellists after them; they pay nothing and win nothing.")
+                        4 -> sendNPCDialogue(p2, Tournaments.HEAD, "The arena's champions, the best duellists of each kit, and the League's Bench bots fill a " +
+                            "tournament's empty seats, the best rated first, and our own duellists after them; they pay nothing and win nothing.")
                         5 -> {
                             val e = Ladder.personOf(p2.username)
                             val ranks = listOf(Ladder.KITS).map { l -> l to Ladder.rankOf(l, e?.id ?: "") }

@@ -69,6 +69,26 @@ class LadderTest {
         assertEquals(Ladder.ladders(), Ladder.arenas())
     }
 
+    /** The own-kit ladders' brackets are the Bench's duel-byok brackets (rs_rl.byok checks its side against these). */
+    @Test fun theLaddersBracketsAreTheBenchs() {
+        assertEquals(mapOf("1m" to (1_000_000L to 350), "10m" to (10_000_000L to 450), "100m" to (100_000_000L to 560), "max" to (null to 693)),
+            Ladder.BRACKETS.mapValues { (_, b) -> b.gold to b.levels })
+    }
+
+    /** A new season starts the ladders whose rules changed empty, carries the others' results over and leaves the last
+     *  season's file as it was. */
+    @Test fun aNewSeasonCarriesOnlyTheLaddersWhoseRulesHeld() {
+        val dir = java.nio.file.Files.createTempDirectory("season").toFile()
+        val last = File(dir, "ladder-season-${Ladder.SEASON - 1}.json")
+        val body = """{"pairs": {"duel-kits": {"anchor:scripted\tld_s/k@1": [0, 1, 0]}, "$BYOK": {"anchor:scripted\tld_s/b@1": [0, 1, 0]}},""" +
+            """ "matches": [], "live": {"duel-kits": {"ld_s/k@1": [1100.0, 200.0]}, "$BYOK": {"ld_s/b@1": [1100.0, 200.0]}}}"""
+        last.writeText(body)
+        Ladder.file = File(dir, "ladder-season-${Ladder.SEASON}.json")
+        Ladder.load()
+        assertEquals(mapOf(Ladder.KITS to setOf("ld_s/k@1")), Ladder.ratings().mapValues { it.value.keys - Ladder.SCRIPTED })
+        assertEquals(body, last.readText(), "the last season's results kept as they were")
+    }
+
     @Test fun aBenchBotIsTheHousesNamedByItsBoardRowAndNeverLearnedFrom() {
         // Given a Bench bot entered as its board row under the house's account, and a player's bot
         val bench = Ladder.enter(Ladder.BENCH, "claude-opus-5-5@max", "bot", "claude-opus-5-5", "the Bench", "kits 1a2b", "", none)

@@ -36,9 +36,12 @@ import java.util.concurrent.TimeUnit
  * in one kit for the whole bracket, or a bring-your-own-kit bracket) and its size (8 or 16; one that fills before its
  * start doubles, to [MAX_SIZE], each entrant paying the fee of the size it registers at). At its start the entrants
  * in the world are seeded by rank, and empty seats go to house entrants ([house]): the lobby's champions in the
- * bracket's kit (Leaders' champions, the anchors made visible: Ladder.CHAMPION), then the scripted anchor's characters,
- * then byes. A house entrant pays nothing and wins nothing; two of them meeting fight it out as any pair, each side
- * played as it plays a person (the scripted anchor's fighter, a champion's own policy), and unrated (Ladder.close). Both
+ * bracket's kit (Leaders' champions, the anchors made visible: Ladder.CHAMPION) and the Bench's duel bots
+ * (Ladder.benchBots, played by rs_rl.ladderbots through ladder_step as their anytime matches are) at one priority, by
+ * rating on the bracket's ladder; then the scripted anchor's characters, then byes. A house entrant pays nothing and wins
+ * nothing, and while still in its bracket the Ladder's queue holds it for its rounds ([holds]); two of the anchors (the
+ * scripted one, a champion) meeting fight it out as any pair, each side played as it plays a person (the scripted
+ * anchor's fighter, a champion's own policy), and unrated (Ladder.close); a Bench bot's rounds are rated as any. Both
  * sides of a round are set down in the lobby after its duel ([respawn]), the winner to play on and the loser to wait for
  * the next, not in the arena's hospital where a plain duel's go. A match that ends
  * with no result goes to the side that dealt more damage, then the higher seed (2009's judge after three minutes, the
@@ -72,8 +75,9 @@ object Tournaments {
     const val WAIT_TICKS = 100
     /** The kits a duel-kits bracket is fought in: the champions' kits, so the lobby's champions can fill its seats. */
     val KITS = listOf("pure", "tribrid", "nh", "main")
-    /** The Ladder's bring-your-own-kit brackets a registrar's own-kit tournaments go through, in turn. */
-    private val BRACKETS = listOf(listOf("1m"), listOf("1m"), listOf("10m"), listOf("100m"), listOf("max"))
+    /** The Ladder's bring-your-own-kit bracket (Ladder.BRACKETS, the Bench's) of each registrar's own-kit tournaments:
+     *  <1M for Registrars 1 and 2, then one each. */
+    private val BRACKETS = Ladder.BRACKETS.keys.toList().let { k -> listOf(k[0]) + k }
 
     /** The tournament lobby (inside its walls), where a character registers. */
     val LOBBY = ZoneBorders(3216, 5075, 3249, 5108)
@@ -104,7 +108,7 @@ object Tournaments {
         return when (Math.floorMod(n, 3L).toInt()) {
             0 -> Format(Ladder.KITS, 8, KITS[Math.floorMod(turn + r, KITS.size)])
             1 -> Format(Ladder.KITS, 16, KITS[Math.floorMod(turn + r + 2, KITS.size)])
-            else -> BRACKETS[r - 1].let { Format("${Ladder.BYOK}/${it[Math.floorMod(turn, it.size)]}", 8, null) }
+            else -> Format("${Ladder.BYOK}/${BRACKETS[r - 1]}", 8, null)
         }
     }
 
@@ -121,6 +125,8 @@ object Tournaments {
 
     class Bracket(val registrar: Int, val n: Long, val start: Long, val format: Format) {
         val id get() = "r$registrar-$n"
+        /** its number among the tournaments played, from its start (0 before) */
+        var no = 0
         /** the fee at its size now (each entrant keeps the fee it paid: Place.fee) */
         val fee get() = fee(registrar, format.size)
         /** registered, by character */
@@ -149,6 +155,8 @@ object Tournaments {
     private val running = ArrayList<Bracket>()
     private val history = ArrayList<Map<String, Any?>>()
     private const val KEEP = 50
+    /** the tournaments played so far: the next one's number is one more */
+    private var played = 0
     /** coins the registrars owe, by character */
     private val owed = HashMap<String, Long>()
     /** fees taken and coins paid out since the world started (the audit's books) */
@@ -295,19 +303,32 @@ object Tournaments {
         }
     }
 
-    /** The seats [b]'s entrants leave empty, filled by the house: the lobby's champions in its kit (the strongest first),
-     *  then the scripted anchor's first characters (on a bring-your-own-kit bracket in its frozen kit there), each brought
-     *  into the world for its match ([ready]). */
+    /** The seats [b]'s entrants leave empty, filled by the house: the lobby's champions in its kit (a duel-kits bracket)
+     *  and the Bench's duel bots (rs_rl.ladderbots: each one a model's, in the world and playing the bracket's ladder, in
+     *  its own kit sealed there, else the anchor kit), at one priority, the best rated on the bracket's ladder first; then
+     *  the scripted anchor's first characters (on a bring-your-own-kit bracket in its frozen kit there), each brought into
+     *  the world for its match ([ready]). */
     internal fun house(b: Bracket, n: Int): List<Place> {
         if (n <= 0 || !Ladder.anchoring) return emptyList()
-        val out = ArrayList<Place>()
-        if (b.format.kit != null) Repository.players.filterNotNull().filter { it.isActive && it.getAttribute<String?>(platform.rl.Env.CHAMPION, null) == "duel_${b.format.kit}" && platform.rl.Env.idle(it) }
-            .sortedByDescending { it.getAttribute(platform.rl.Env.SPOT, 0) }
-            .forEach { p -> val id = Ladder.CHAMPION + Live.key(p); out += Place(Live.key(p), id, Ladder.rankOf(b.format.ladder, id), 0, null, null) }
-        val kit = if (b.format.kit == null) Ladder.anchorKit(b.format.ladder) else null
+        val ladder = b.format.ladder
+        fun place(c: String, id: String, kit: Pair<Duel.Build, Long>? = null) = Place(c, id, Ladder.rankOf(ladder, id), 0, kit?.first, kit?.second)
+        val champions = if (b.format.kit == null) emptyList() else Repository.players.filterNotNull()
+            .filter { it.isActive && it.getAttribute<String?>(platform.rl.Env.CHAMPION, null) == "duel_${b.format.kit}" && platform.rl.Env.idle(it) }
+            .sortedByDescending { it.getAttribute(platform.rl.Env.SPOT, 0) }.map { p -> place(Live.key(p), Ladder.CHAMPION + Live.key(p)) }
+        val bench = Ladder.benchBots().filter { (c, x) -> ladder in x.kits && Repository.getPlayerByName(c)?.isActive == true }.mapNotNull { (c, x) ->
+            if (b.format.kit != null) place(c, x.entrant) else (x.kits[ladder] ?: Ladder.anchorKit(ladder))?.let { place(c, x.entrant, it) }
+        }
+        val out = (champions + bench).sortedByDescending { it.rank }.toMutableList()
+        val kit = if (b.format.kit == null) Ladder.anchorKit(ladder) else null
         if (b.format.kit != null || kit != null) Ladder.ANCHORS.first { it.id == Ladder.SCRIPTED }.characters.filter { Ladder.matchOf(it) == null }
-            .forEach { ch -> out += Place(ch, Ladder.SCRIPTED, Ladder.rankOf(b.format.ladder, Ladder.SCRIPTED), 0, kit?.first, kit?.second) }
+            .forEach { ch -> out += place(ch, Ladder.SCRIPTED, kit) }
         return out.take(n)
+    }
+
+    /** Whether [character] sits in a running bracket as a house entrant still in it: the Ladder's queue holds it for its
+     *  next round rather than pair it in a match of its own. */
+    fun holds(character: String): Boolean = Live.key(character).let { c ->
+        running.any { b -> c !in b.out && b.seeds.any { it != null && it.house && it.character == c } }
     }
 
     /** [b] starts: entrants not in the world are owed their fees back, the rest seeded with the house, round 1 drawn. */
@@ -317,7 +338,7 @@ object Tournaments {
         val seats = (b.entries.values + house(b, b.format.size - b.entries.size)).sortedByDescending { it.rank }
         b.seeds = seats + List(b.format.size - seats.size) { null }
         b.alive = order(b.format.size).map { b.seeds[it - 1] }
-        b.state = "running"; b.round = 1
+        b.state = "running"; b.round = 1; b.no = ++played
         newRound(b)
         running += b
         for (s in b.entries.values) Repository.getPlayerByName(s.character)?.sendMessage(
@@ -343,7 +364,7 @@ object Tournaments {
      *  hold it back: the match closes it as a Ladder match does. */
     private fun ready(s: Place): Boolean {
         // the scripted anchor's body is in the world only for its match: called in when its pair is due
-        if (s.house && !Ladder.champion(s.entrant) && !Ladder.summon(s.character, "tournament")) return false
+        if (s.house && !Ladder.champion(s.entrant) && !Ladder.bench(s.entrant) && !Ladder.summon(s.character, "tournament")) return false
         val p = online(s) ?: return false
         if (Ladder.champion(s.entrant)) return platform.rl.Env.idle(p) && Ladder.matchOf(s.character) == null
         return Ladder.free(p) && Ladder.mayTake(p) && Ladder.matchOf(s.character) == null
@@ -387,7 +408,7 @@ object Tournaments {
         fun side(s: Place) = Ladder.Side(s.entrant, s.character, kit ?: s.kit!!, if (kit != null) null else s.worth)
         return try {
             b.matches[i] = Ladder.bracketMatch(b.format.ladder, side(x), side(y)) { m -> result(b, i, x, y, m) }
-            LeagueReplays.tournament(b.matches[i]!!.id, b.id, if (b.alive.size == 2) "final" else "round ${b.round}")
+            LeagueReplays.tournament(b.matches[i]!!.id, b.id, b.no, if (b.alive.size == 2) "final" else "round ${b.round}")
             true
         } catch (e: Exception) {
             System.err.println("tournament ${b.id}: a match did not start: ${e.message}")
@@ -449,7 +470,7 @@ object Tournaments {
 
     private fun seatView(s: Place): Map<String, Any?> = linkedMapOf("name" to s.name(), "entrant" to s.entrant, "rank" to s.rank, "house" to s.house)
 
-    fun view(b: Bracket, now: Long = clock()): Map<String, Any?> = linkedMapOf("id" to b.id, "registrar" to b.registrar, "band" to band(b.registrar),
+    fun view(b: Bracket, now: Long = clock()): Map<String, Any?> = linkedMapOf("id" to b.id, "no" to b.no.takeIf { it > 0 }, "registrar" to b.registrar, "band" to band(b.registrar),
         "state" to b.state, "starts_at" to b.start, "starts_in_s" to ((b.start - now) / 1000).coerceAtLeast(0), "ladder" to b.format.ladder,
         "kit" to b.format.kit, "about" to b.format.about(), "size" to b.format.size, "fee" to b.fee, "pot" to b.pot,
         "prizes" to listOf(FIRST, 100 - FIRST), "registered" to b.entries.size,
@@ -488,7 +509,7 @@ object Tournaments {
     /** The file as things stand, written by the saver thread, or [now] on this one (a payout's intent); a save made
      *  before one already written is dropped, so a late one never puts an older state back. */
     private fun save(now: Boolean = false) {
-        val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(),
+        val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(), "played" to played,
             "unfinished" to (open.values + running).map { mapOf("id" to it.id, "entries" to entriesJson(it)) },
             "paying" to paying.mapValues { (_, x) -> mapOf("id" to x.id, "n" to x.n) }))
         val n = ++saves
@@ -515,13 +536,14 @@ object Tournaments {
             val d = JSONValue.parse(file.readText()) as Map<String, Any?>
             (d["owed"] as? Map<String, Number>)?.forEach { (c, n) -> owe(c, n.toLong()) }
             (d["history"] as? List<Map<String, Any?>>)?.let { history.addAll(it.takeLast(KEEP)) }
+            played = (d["played"] as? Number)?.toInt() ?: 0
             (d["unfinished"] as? List<Map<String, Any?>>)?.forEach { b -> (b["entries"] as? List<Map<String, Any?>>)?.forEach { owe(it["character"].toString(), (it["fee"] as Number).toLong()) } }
             (d["paying"] as? Map<String, Map<String, Number>>)?.forEach { (c, x) -> paying[c] = Payout(x["id"]!!.toLong(), x["n"]!!.toLong()); lastId = maxOf(lastId, x["id"]!!.toLong()) }
         } catch (e: Exception) { e.printStackTrace() }
     }
 
     /** Everything forgotten (tests): the brackets, the debts and the books. */
-    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; snapshot = null }
+    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; played = 0; snapshot = null }
 
     /** Every fee now in a pot (the audit: taken = paid out + owed + in pots). */
     internal fun inPots(): Long = (open.values + running).sumOf { it.pot }
@@ -533,7 +555,7 @@ object Tournaments {
     private fun s(d: String) = mapOf("type" to "string", "description" to d)
 
     val tools: List<Tool> = listOf(
-        Tool("tournament", "Duel Tournaments in the lobby under the Duel Arena (Express): timed brackets of the Ladder's rated matches (8 or 16 seats, doubled as one fills before its start, up to $MAX_SIZE), a registrar's every ${PERIOD_MS / 60_000} minutes. With no other argument: your tournament rank on each ladder (the Ladder's live rating + ${Ladder.RANK_OFFSET}; a loss never takes it below the last multiple of ${Ladder.MILESTONE} it rose past) and so your registrar (1: up to 1999, 2: 2000-2499, 3: 2500-2999, 4: 3000-3499, 5: 3500 and up), each registrar's next bracket (its start, ladder, kit, size, fee and pot), your bracket (its seeds and every match so far), your current match and the coins you are owed. `register` (1-5, your rank's registrar) enters `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) in that registrar's next bracket, standing in the lobby (down the ladder at 3366,3268, travel_to 3232,5090) with the entry fee in your backpack; a bring-your-own-kit bracket takes `kit` as ladder_queue does. `withdraw`: out before the start, the fee back. Each round is a Ladder match: fight it with ${Ladder.STEP} (a bot or policy), your tools (a live model) or the game client. Empty seats go to the lobby's champions and the scripted anchor, who pay and win nothing; first takes $FIRST% of the fees and second ${100 - FIRST}%, paid into your backpack.",
+        Tool("tournament", "Duel Tournaments in the lobby under the Duel Arena (Express): timed brackets of the Ladder's rated matches (8 or 16 seats, doubled as one fills before its start, up to $MAX_SIZE), a registrar's every ${PERIOD_MS / 60_000} minutes. With no other argument: your tournament rank on each ladder (the Ladder's live rating + ${Ladder.RANK_OFFSET}; a loss never takes it below the last multiple of ${Ladder.MILESTONE} it rose past) and so your registrar (1: up to 1999, 2: 2000-2499, 3: 2500-2999, 4: 3000-3499, 5: 3500 and up), each registrar's next bracket (its start, ladder, kit, size, fee and pot), your bracket (its seeds and every match so far), your current match and the coins you are owed. `register` (1-5, your rank's registrar) enters `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) in that registrar's next bracket, standing in the lobby (down the ladder at 3366,3268, travel_to 3232,5090) with the entry fee in your backpack; a bring-your-own-kit bracket takes `kit` as ladder_queue does. `withdraw`: out before the start, the fee back. Each round is a Ladder match: fight it with ${Ladder.STEP} (a bot or policy), your tools (a live model) or the game client. Empty seats go to the lobby's champions and the Bench's duel bots (the best rated first), then the scripted anchor, who pay and win nothing; first takes $FIRST% of the fees and second ${100 - FIRST}%, paid into your backpack.",
             mapOf("player" to s("your character"), "register" to mapOf("type" to "integer", "description" to "the registrar, 1-5, whose next bracket you enter"),
                 "entrant" to s("your entrant's name (ladder_enter); default: you at the client"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
                 "kit" to s("a bring-your-own-kit bracket's kit, as Build::text writes it"), "withdraw" to mapOf("type" to "boolean", "description" to "leave your bracket before it starts")),

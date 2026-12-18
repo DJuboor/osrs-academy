@@ -18,7 +18,7 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * The League's replays, for the website's live map (its Replays tab: Picks, Brackets, Bench and Bots). Three kinds of
+ * The League's replays, for the website's live map (its Replays tab: Picks, Ladder, Bench and Bots). Three kinds of
  * League match end here: a Ladder match ([ladder], from Ladder.record: its duel's replay is Fights'), a Duel Tournament's
  * match (a Ladder match its bracket named with [tournament]) and a Bench confirmation run on the engine ([tools]'
  * league_bench: a [Scene], every player and NPC around its seats each tick).
@@ -32,8 +32,11 @@ import java.util.zip.GZIPOutputStream
  *
  * Public, read-only and rate-limited by address (rule M1: nothing of an account; a duel's kit is the Ladder's, not the
  * character's own):
- *   GET /api/league/replays?view=picks|brackets|bench|bot&name=<bot>&tournament=<id>
+ *   GET /api/league/replays?view=picks|ladder|bench|bot&name=<bot>&format=<ladder>&tournament=<id>
  *     {live, items: [{id, title, why, icon, arena, a, b, winner, at, ticks}], bracket?, tournaments?, bot?}
+ *     ladder (brackets, its older name, too): its 1v1s (`items`, a format's rated anytime matches, newest first) and its
+ *     tournaments (`tournaments`, newest first, each titled "Tournament #N · <10M" with its rounds, the final first),
+ *     of one format (`format`: a Ladder ladder, "duel-kits" or "duel-byok/10m") or all.
  *   GET /api/league/replay?id=<id>: the replay's body (the match, `league` (source, arena, sides) and `frames`:
  *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay. A scene's frames keep only
  *     what changed: a player's look on the tick it first stands there or changes, a seat's kit whole on its first tick
@@ -92,8 +95,10 @@ object LeagueReplays {
     private val opened = HashSet<String>()
     /** The replays on disk: id -> [its match's end, its bytes]. */
     private val have = HashMap<String, LongArray>()
-    /** A tournament's matches as its bracket named them: Ladder match id -> (tournament, round). */
-    private val tags = ConcurrentHashMap<String, Pair<String, String>>()
+    /** A tournament's match as its bracket named it: the tournament's id, its number and the round. */
+    class Tag(val id: String, val no: Int, val round: String)
+    /** Ladder match id -> its [Tag]. */
+    private val tags = ConcurrentHashMap<String, Tag>()
     @Volatile private var loaded: File? = null
     @Volatile private var swept = 0L
 
@@ -135,8 +140,8 @@ object LeagueReplays {
         }
     }
 
-    /** [match]'s place in a tournament's bracket: [round] of [tournament] (Tournaments, as it starts the match). */
-    fun tournament(match: String, tournament: String, round: String) { tags[match] = tournament to round }
+    /** [match]'s place in a tournament's bracket: [round] of [tournament], number [no] (Tournaments, as it starts the match). */
+    fun tournament(match: String, tournament: String, no: Int, round: String) { tags[match] = Tag(tournament, no, round) }
 
     /** A Ladder match's result (Ladder.record): [a] against [b] on [kit], [winner] or a draw, its ratings before it ([ra],
      *  [rb]: null for an unrated version), its fight's replay when Fights kept one. On the game thread. */
@@ -145,7 +150,7 @@ object LeagueReplays {
         val id = replay ?: "m-${detail["match"] ?: at}"
         val r = linkedMapOf<String, Any?>("id" to id, "source" to if (tag != null) "tournament" else "ladder", "arena" to kit, "a" to a, "b" to b, "winner" to winner,
             "at" to at, "ticks" to ticks, "replay" to (replay != null), "ra" to ra, "rb" to rb, "left" to (detail["left"] as? Number)?.toInt(),
-            "tournament" to tag?.first, "round" to tag?.second, "sides" to detail["sides"])
+            "tournament" to tag?.id, "tournament_no" to tag?.no, "round" to tag?.round, "sides" to detail["sides"])
         add(r)
         if (replay != null) Replays.take(replay, File(dir, "$replay.json.gz"), { body -> publicBody(body, r) }) { bytes -> writer.execute { kept(replay, at, bytes) } }
     }
@@ -635,7 +640,7 @@ object LeagueReplays {
         if (ex.requestURI.path != "/api/league/replays") return Http.notFound(ex)
         if (limited(ex, asks)) return
         val q = Http.query(ex)
-        Http.json(ex, view(q["view"] ?: "picks", q["name"]?.take(40), q["tournament"]?.take(120)))
+        Http.json(ex, view(q["view"] ?: "picks", q["name"]?.take(40), q["tournament"]?.take(120), format = q["format"]?.take(40)))
     }
 
     /** One item of a list, as the map's panel shows it: with the winner's hitpoints [left] and an upset's rating [gap]
@@ -649,7 +654,7 @@ object LeagueReplays {
             else -> "$w beat ${if (w == a) b else a}"
         }
         return linkedMapOf("id" to r["id"], "title" to title, "why" to why, "icon" to icon(arena), "arena" to arena, "a" to a, "b" to b, "winner" to w,
-            "at" to r["at"], "ticks" to r["ticks"]) + listOfNotNull(r["tournament"]?.let { "tournament" to it }, r["round"]?.let { "round" to it },
+            "at" to r["at"], "ticks" to r["ticks"]) + listOfNotNull(r["tournament"]?.let { "tournament" to it }, r["tournament_no"]?.let { "tournament_no" to it }, r["round"]?.let { "round" to it },
             r["score"]?.let { "score" to it }, r["seed"]?.let { "seed" to it }, r["bracket"]?.let { "bracket" to it }, r["tier"]?.let { "tier" to it }, r["left"]?.let { "left" to it },
             gap(r)?.takeIf { it > 0 }?.let { "gap" to Math.round(it) }).toMap()
     }
@@ -660,7 +665,8 @@ object LeagueReplays {
 
     private fun taskName(t: String) = t.split('-').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
-    /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs. */
+    /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs; each says which
+     *  ("Tournament #N, round 2", or "1v1" for an anytime match). */
     private fun liveNow(n: Int = 3): List<Map<String, Any?>> {
         if (!Ladder.on) return emptyList()
         return try {
@@ -670,34 +676,47 @@ object LeagueReplays {
                 val tour = ms.filter { tags.containsKey(it.first.id) }
                 (tour + ms.filter { it !in tour }.sortedByDescending { it.second }.take(n)).map { (m, top) ->
                     val p = Repository.getPlayerByName(m.a.character)
-                    linkedMapOf("title" to "${name(m.a.entrant)} v ${name(m.b.entrant)}", "why" to (tags[m.id]?.second ?: "top pair"),
+                    val tag = tags[m.id]
+                    linkedMapOf("title" to "${name(m.a.entrant)} v ${name(m.b.entrant)}", "why" to (tag?.let { "Tournament #${it.no}, ${it.round}" } ?: "1v1"),
                         "a" to m.a.character, "b" to m.b.character, "match" to m.id, "arena" to m.ladder, "icon" to icon(m.ladder), "rating" to Math.round(top), "fighting" to (m.fightAt != 0),
-                        "tournament" to tags[m.id]?.first, "round" to tags[m.id]?.second, "x" to p?.location?.x, "y" to p?.location?.y, "z" to p?.location?.z)
+                        "tournament" to tag?.id, "round" to tag?.round, "x" to p?.location?.x, "y" to p?.location?.y, "z" to p?.location?.z)
                 }
             }.get(2, TimeUnit.SECONDS)
         } catch (_: Exception) { emptyList() }
     }
 
+    /** A tournament's heading: "Tournament #N · <10M" ([r] one of its matches), its id where it has no number. */
+    private fun tournamentTitle(r: Map<String, Any?>): String {
+        val format = r["arena"]?.toString()?.let { a -> try { if (a == Ladder.KITS) "Kits" else Ladder.tab(a) } catch (_: ToolError) { a } }
+        val no = (r["tournament_no"] as? Number)?.toInt()?.takeIf { it > 0 }
+        return "Tournament ${no?.let { "#$it" } ?: r["tournament"]}" + (format?.let { " · $it" } ?: "")
+    }
+
+    /** A tournament's rounds, the final first and the later rounds before the earlier. */
+    private fun rounds(ms: List<Map<String, Any?>>): List<Map<String, Any?>> = ms.sortedBy { at(it) }.groupBy { it["round"]?.toString() ?: "" }.entries
+        .sortedWith(compareBy({ it.key != "final" }, { -(it.key.filter(Char::isDigit).toIntOrNull() ?: 0) }))
+        .map { (round, xs) -> linkedMapOf("name" to round, "nodes" to xs.map { item(it, round) }) }
+
     /** The Replays tab's lists ([GET /api/league/replays]). */
-    fun view(view: String, name: String?, tournament: String?, now: Long = System.currentTimeMillis()): Map<String, Any?> {
-        val key = "$view|$name|$tournament"
+    fun view(view: String, name: String?, tournament: String?, now: Long = System.currentTimeMillis(), format: String? = null): Map<String, Any?> {
+        val key = "$view|$name|$tournament|$format"
         cache[key]?.let { (at, body) -> if (now - at < 5_000L) return body }
         ready()
         val rs = synchronized(lock) { results.filter { id(it) in have } }
         val out = linkedMapOf<String, Any?>("live" to liveNow())
         when (view) {
             "picks" -> out["items"] = picks(rs, now).map { item(it.r, it.why) }
-            "brackets" -> {
-                val tour = rs.filter { it["tournament"] != null }
-                out["tournaments"] = tour.groupBy { it["tournament"].toString() }.map { (t, ms) -> linkedMapOf("id" to t, "at" to ms.maxOf { at(it) }, "matches" to ms.size) }
-                    .sortedByDescending { it["at"] as Long }.take(20)
-                if (tournament != null) {
-                    val ms = tour.filter { it["tournament"] == tournament }.sortedBy { at(it) }
-                    out["items"] = ms.map { item(it, it["round"]?.toString() ?: "") }
-                    out["bracket"] = linkedMapOf("id" to tournament, "title" to "Tournament $tournament", "rounds" to ms.groupBy { it["round"]?.toString() ?: "" }.entries
-                        .sortedWith(compareBy({ it.key != "final" }, { -(it.key.filter(Char::isDigit).toIntOrNull() ?: 0) }))
-                        .map { (round, xs) -> linkedMapOf("name" to round, "nodes" to xs.map { item(it, round) }) })
-                } else out["items"] = tour.sortedByDescending { at(it) }.take(50).map { item(it, it["round"]?.toString() ?: "") }
+            "ladder", "brackets" -> {
+                val mine = rs.filter { it["source"] != "bench" && (format == null || it["arena"] == format) }
+                val tour = mine.filter { it["tournament"] != null }
+                out["tournaments"] = tour.groupBy { it["tournament"].toString() }.map { (t, ms) ->
+                    linkedMapOf("id" to t, "no" to ms.firstNotNullOfOrNull { it["tournament_no"] }, "title" to tournamentTitle(ms.first()), "arena" to ms.first()["arena"],
+                        "at" to ms.maxOf { at(it) }, "matches" to ms.size, "rounds" to rounds(ms))
+                }.sortedByDescending { it["at"] as Long }.take(20)
+                out["items"] = mine.filter { it["source"] == "ladder" }.sortedByDescending { at(it) }.take(50).map { item(it, "1v1") }
+                if (tournament != null) tour.filter { it["tournament"] == tournament }.takeIf { it.isNotEmpty() }?.let { ms ->
+                    out["bracket"] = linkedMapOf("id" to tournament, "title" to tournamentTitle(ms.first()), "rounds" to rounds(ms))
+                }
             }
             "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values
                 .map { g -> g.maxByOrNull { at(it) }!! }.sortedWith(compareBy({ BENCH.indexOf(it["arena"]) }, { it["a"] == "baseline" }, { it["a"].toString() })) // a task's link opens its first
@@ -709,7 +728,7 @@ object LeagueReplays {
                 out["items"] = botPicks(key, rs).map { item(it.r, it.why) }
                 out["bot"] = botView(key, all, rs)
             }
-            else -> return mapOf("error" to "view: picks, brackets, bench or bot")
+            else -> return mapOf("error" to "view: picks, ladder, bench or bot")
         }
         if (cache.size > 200) cache.clear()
         cache[key] = now to out

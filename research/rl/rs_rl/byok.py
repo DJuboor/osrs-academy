@@ -89,10 +89,9 @@ PVP_ARMOUR, POLYPORE = ("Vesta's", "Statius's", "Zuriel's", "Morrigan's"), ("Fun
 TEAMS_PATH = pathlib.Path(__file__).with_name("teams.json")
 
 # ---- the live Ladder's brackets ----
-# each live-Ladder bracket's cap in coins (None: none) and the most its kit's seven combat levels may add up to
-# (Ladder.BRACKETS)
-LADDER: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450),
-                                             "100m": (100_000_000, 450), "max": (None, 693)}
+# each live-Ladder bracket by its key, its cap in coins (None: none) and the most its kit's seven combat levels may add
+# up to: duel-byok's brackets, one table for the Bench and the Ladder (Ladder.BRACKETS)
+LADDER: dict[str, tuple[int | None, int]] = dict(zip(("1m", "10m", "100m", "max"), BRACKETS["duel-byok"]))
 SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
 TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)

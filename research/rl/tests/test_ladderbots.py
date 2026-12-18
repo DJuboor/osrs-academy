@@ -59,8 +59,8 @@ class Played:
 class World:
     """A world's Ladder for one character: it comes in, queues, is matched, fights three steps, and the match closes."""
 
-    def __init__(self, schema, refuse_kit=False):
-        self.calls, self.schema, self.refuse_kit = [], schema, refuse_kit
+    def __init__(self, schema, refuse_kit=False, on="duel-kits"):
+        self.calls, self.schema, self.refuse_kit, self.on = [], schema, refuse_kit, on
         self.state = iter(["logging_in", "queued", "match", "match", None])
         self.steps = iter(["waiting", "obs", "obs", "obs", "end"])
 
@@ -78,7 +78,7 @@ class World:
         s = next(self.state)
         if s == "logging_in":
             return {"logging_in": args["character"]}
-        return {"queued": {"ladder": "x"} if s == "queued" else None, "match": {"match": "m1", "foe_entrant": "anchor:scripted"} if s == "match" else None, "key": "k1"}
+        return {"queued": {"ladder": "x"} if s == "queued" else None, "match": {"match": "m1", "ladder": self.on, "foe_entrant": "anchor:scripted"} if s == "match" else None, "key": "k1"}
 
 
 def row(tmp_path):
@@ -105,6 +105,17 @@ def test_a_row_queues_as_its_board_row_and_plays_its_match_through_ladder_step(t
     assert all(a["key"] == "k1" for a in steps)
     assert [len(a.get("act", [])) for a in steps] == [0, 0] + [len(Schema("duel-kits").heads)] * 3
     assert r.bots["duel-kits"].new == [[0], [], []]
+
+
+def test_a_tournament_round_on_another_ladder_is_played_by_that_ladder_s_bot(tmp_path, monkeypatch):
+    monkeypatch.setattr(ladderbots, "POLL_S", 0)
+    r = row(tmp_path)
+    # Given a row queued on duel-kits whose match is a Duel Tournament's round on an own-kit bracket
+    w = World(Schema("duel-byok"), on="duel-byok/10m")
+    # When it plays it, its duel-byok bot plays the round
+    assert r.play(w, threading.Event(), rounds=1) == 1
+    assert [a for n, a in w.calls if n == "ladder_bench"][1]["ladder"] == "duel-kits"
+    assert r.bots["duel-byok"].new == [[0], [], []] and r.bots["duel-kits"].new == []
 
 
 def test_a_match_whose_seat_is_gone_ends_and_the_row_plays_on(tmp_path, monkeypatch):

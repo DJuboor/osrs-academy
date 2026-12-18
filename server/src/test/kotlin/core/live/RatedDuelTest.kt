@@ -137,9 +137,9 @@ class RatedDuelTest {
     @Test fun aSealedKitQueuesOnItsBracketsLadder() = world {
         val a = person("rdseal")
         RatedDuel.build(a, MILLION)
-        a.dialogueInterpreter.actions.removeLast().handle(a, 2) // spend the 450 levels as a pure
+        a.dialogueInterpreter.actions.removeLast().handle(a, 2) // spend the bracket's 350 levels as a pure
         assertTrue(a.interfaceManager.hasMainComponent(RatedDuel.BUILDER), "the kit builder")
-        assertEquals(Ladder.SPENDS["pure"], (a.getAttribute<Ladder.Kit>("rated:kit", null))?.stats, "at the levels chosen")
+        assertEquals(Ladder.spends(MILLION)["pure"], (a.getAttribute<Ladder.Kit>("rated:kit", null))?.stats, "at the levels chosen")
         a.setAttribute("rated:kit", Ladder.add(Ladder.add(Ladder.Kit(), Items.ABYSSAL_WHIP_4151, 1, MILLION), Items.SHARK_385, 10, MILLION))
         a.interfaceManager.close()
         assertTrue(RatedDuel.sealInstead(a) && a.interfaceManager.hasMainComponent(RatedDuel.SEAL), "the worn tab's Items Kept on Death is the seal")
