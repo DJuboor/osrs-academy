@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit
  * - A wrong two-factor code is a wrong password from its address ([wrong]); codes have counts of their own, by account
  *   and address and kept in the accounts' database (TwoFactor.counted).
  * - An address is counted as [net] groups it: an IPv6 one by its /64, so one subscriber's block is one address.
+ * - Where world.owner_networks lists networks, an owner or an administrator is checked only from them ([OwnerNetworks]).
  */
 object LoginGuard {
     const val PER_ADDRESS = 10
@@ -81,6 +82,7 @@ object LoginGuard {
 
     /** Whether a check of [account] from [address] may be made now; if so it is counted. */
     fun mayTry(account: String, address: String): Boolean {
+        if (!OwnerNetworks.allows(account, address)) return false // an owner or administrator only from world.owner_networks
         val a = key(account)
         val at = net(address)
         return if (at in known[a].orEmpty()) {

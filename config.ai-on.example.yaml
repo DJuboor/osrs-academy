@@ -42,6 +42,7 @@ worlds:
 # web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}
 #   the public website (port 7850, web/README.md). name: its brand, default the Express world's name, also the client's window title;
 #   hide: [/rl] the pages it does not have; discord: its links and the client's login-screen button. A world's about: is its line there.
+#   admin_networks: [192.0.2.0/24] the networks the staff portal answers (CIDR); unset: from anywhere
 #   site_dir: site, a folder under data_dir whose pages/ and static/ files take the place of the website's own of the same name
 # wiki: {world_url: ""}        # the wiki as the worlds reach it, when not by its public name (its container by name)
 # host_cron: true              # `host: local` runs the worlds for good: backups, health check and host check in its crontab
@@ -54,6 +55,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # ai_at_once (0: no cap; unset: 10, down to 3 as the world nears player_cap), characters_per_address (20; 0: no cap)
                                # ai_play: false: no AI play (see config.no-ai.example.yaml); map_hide_wilderness: true: nobody the game
                                # counts as in the Wilderness is on the live map; game_feed: true: levels, quests, deaths and drops to ops.game_feed
+                               # owner_networks: [192.0.2.0/24]: owners and administrators log in only from these IPv4 networks
 
 # AI models and the residents
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on this host (selfhost: true)

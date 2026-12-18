@@ -1018,7 +1018,7 @@ NO_AI_PLACEHOLDERS = {
     "<domain>": "example.org", "<smtp host>": "smtp.example", "<world name>": "Example World",
     "<one line about the world>": "A test world.", "<Discord invite URL>": "https://discord.example/invite",
     "<source URL>": "https://source.example", "<source name>": "source", "<update key>": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8A",
-    "<world subnet>": "10.43.60.0/24",
+    "<home network>": "192.168.20.0/26", "<world subnet>": "10.43.60.0/24",
 }
 
 
@@ -1056,6 +1056,9 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
     # And its own pages and files take the place of the website's
     assert (config.web_config(c)["site_dir"], config.services_env(c)["SITE_DIR"]) == ("/site", "site")
+    # And its owners and administrators sign in, and its staff portal answers, only from its own network
+    assert world["owner_networks"] == '["192.168.20.0/26"]'
+    assert "\t@staff_away {\n\t\tpath /admin /admin/* /api/admin /api/admin/*\n\t\tnot remote_ip 192.168.20.0/26\n\t}\n\thandle @staff_away {\n\t\trespond 404" in config.caddyfile(c)
     # And its world's network is on the subnet its host's rules name
     assert (config.env(c, "express")["WORLD_SUBNET"], config.env(c, "express")["WORLD_BRIDGE"]) == ("10.43.60.0/24", "br-academy-6")
     assert "subnet" not in world
@@ -1105,6 +1108,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
     assert "WORLD_SUBNET" not in config.env(ours, "express")
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
+    assert "owner_networks" not in keys(config.render(ours, "express")) and "@staff_away" not in config.caddyfile({**ours, "domain": "example.org"})
 
 
 def test_a_world_with_a_subnet_pins_its_network_to_it():

@@ -135,6 +135,7 @@ is under it.
 | `deploy/config.py` `caddyfile()`: the TLS proxy's `admin off` and the wiki's safety headers | The public proxy without its admin API, and the wiki's answers with the headers the website sends | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `c73072c75` | AGPL-3.0 |
 | `web/serve.py` `Site.part`, `deploy/config.py` `site_dir` | A site's own pages and static files (`web.site_dir`) in place of the website's of the same name | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `45ef56d8c`, `513585e71`, `4314d9b66`, `d6f941da6` | AGPL-3.0 |
 | `deploy/docker/world.subnet.yml`, `deploy/config.py` `env()`'s `WORLD_SUBNET` | A world's Docker network pinned to its config's `subnet` and `bridge`, for a host's firewall rules | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `b2fda1f68` | AGPL-3.0 |
+| `server/src/main/platform/accounts/OwnerNetworks.kt`, `deploy/config.py` `caddyfile()`'s `@staff_away` | Owner and administrator logins only from `owner_networks`, the staff portal only from `web.admin_networks` | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `33df40a4b`, `ea01be29f`, `c2e5be83d` | AGPL-3.0 |
 
 ## Client
 

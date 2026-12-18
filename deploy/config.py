@@ -503,6 +503,12 @@ def caddyfile(c: dict) -> str:
            "\t\t\theader @text Content-Type \"text/plain; charset=utf-8\"\n\t\t\theader @weights Content-Type application/octet-stream\n"
            "\t\t\tfile_server\n\t\t\trespond 404\n\t\t}}\n\t}}\n"
            "\thandle {{\n\t\treverse_proxy 127.0.0.1:{port}\n\t}}\n}}\n")
+    # the staff portal (/admin and its /api/admin/ calls) answers only from web.admin_networks (CIDR blocks); from anywhere
+    # else it is a 404. Caddy's path matcher is case-blind and reads the decoded path, so it covers every spelling the
+    # website itself would take for /admin. Unset: from anywhere
+    if nets := " ".join(str(ipaddress.ip_network(str(n), strict=False)) for n in (c["web"].get("admin_networks") or [])):
+        web = web.replace("\thandle @files", "\t@staff_away {{\n\t\tpath /admin /admin/* /api/admin /api/admin/*\n\t\tnot remote_ip "
+                          + nets + "\n\t}}\n\thandle @staff_away {{\n\t\trespond 404\n\t}}\n\thandle @files", 1)
     # the matchers below read the cleaned path and reverse_proxy sends the raw one: `/metrics/../api/world` matched as
     # `/api/world` and reached /metrics, so a `.` or `..` element or an empty one, escaped or not, is refused first
     world = ("{names} {{\n\t@operator header X-Academy-Token *\n\t@operator_old header X-Lab-Token *\n\t@unplain " + UNPLAIN.replace("{", "{{").replace("}", "}}") + "\n"
