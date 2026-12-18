@@ -366,6 +366,12 @@ class ServerConstants {
         @JvmField
         var SHOP_PRICES_FROM_VALUE = false
 
+        /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
+         *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
+         *  whose reports stay on it (no reports_s3) */
+        @JvmField
+        var PLAYER_REPORTS = false
+
         @JvmField
         var HOLIDAY_EVENT_RANDOMS = false
 

@@ -44,7 +44,7 @@ object Staff {
     val ROLES = listOf("player", "moderator", "administrator", "owner")
     /** An action: the least role it needs and what it does, as the Controls page says it. */
     class Action(val need: Int, val what: String)
-    val ACTIONS = linkedMapOf(
+    private val OWN = linkedMapOf(
         "me" to Action(1, "Who is signed in, its role and what it may do."),
         "staff" to Action(1, "The owners, administrators and moderators, and who granted what."),
         "log" to Action(1, "The audit log: every staff action on every world, or those about one player or address."),
@@ -67,12 +67,14 @@ object Staff {
         "verify" to Action(1, "Gives this sign-in's two-factor code, or a recovery code."),
         "totp_begin" to Action(1, "Starts two-factor for the signed-in account: its secret, shown once. From then every sign-in on a new computer asks for a code."),
         "totp_confirm" to Action(1, "Turns two-factor on with the app's first code: ten recovery codes, shown once."))
+    /** The portal's actions: the Player reports tab's too where world.player_reports is on. */
+    val ACTIONS: Map<String, Action> get() = if (ServerConstants.PLAYER_REPORTS) OWN + PlayerReports.ACTIONS else OWN
     /** The least role each action needs. */
-    val MAY = ACTIONS.mapValues { it.value.need }
+    val MAY get() = ACTIONS.mapValues { it.value.need }
     /** What an owner or administrator who must turn two-factor on is still answered. */
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
-    val OFF_TICK = setOf("account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm")
+    val OFF_TICK = setOf("account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys
     /** The host agent's operations the Capacity page asks for (deploy/host/hostagent.py). */
     private val CAPACITY = setOf("list", "add", "stop", "start", "remove")
     /** The log's actions that answer a report: one about its player after it was made closes it. */
@@ -215,6 +217,7 @@ object Staff {
                 "settings" -> mapOf("ok" to true, "world" to GameWorld.settings?.worldId) + WorldPreset.view()
                 "preset" -> preset(by, b)
                 "capacity" -> capacity(by, b, on)
+                in PlayerReports.ACTIONS -> PlayerReports.act(by, action, b)
                 else -> return 404 to mapOf("error" to "not found")
             }
         } catch (e: Moderation.Refused) {
