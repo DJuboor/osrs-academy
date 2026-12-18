@@ -9,7 +9,9 @@ import content.item.FruitCuttingListener.Fruit
 import content.item.PoisonedWeaponListeners.PoisonSets
 import content.item.WaterSourceListener.WaterVessel
 import content.minigame.shadesofmortton.MorttonPyres
+import content.quest.shadesofmortton.ShadesOfMortton
 import content.skill.construction.ClockmakersBenchPlugin.Craftable
+import content.skill.construction.CrestType
 import content.skill.construction.Decoration
 import content.skill.construction.LecternPlugin.TeleTabButton
 import content.skill.cooking.CalquatDecant
@@ -21,6 +23,7 @@ import content.skill.cooking.PotatoListener.PotatoProduct
 import content.skill.cooking.SkeweredFoodListener
 import content.skill.cooking.StewListener.StewProduct
 import content.skill.cooking.ToppingListener.ToppingProduct
+import content.skill.crafting.HeraldicProduct
 import content.skill.crafting.PotteryItem
 import content.skill.crafting.SnelmCraftPlugin
 import content.skill.crafting.StuddedArmourPlugin.StuddedArmour
@@ -29,6 +32,7 @@ import content.skill.fletching.KebbitBoltListener
 import content.skill.herblore.BarbarianPotion
 import content.skill.magic.ChargeOrbData
 import content.skill.magic.PlankType
+import content.skill.runecrafting.CombinationRune
 import content.skill.runecrafting.Rune
 import content.skill.runecrafting.UltraPouch
 import content.skill.smithing.BarbSpearListener
@@ -116,9 +120,15 @@ object Conversions {
         add(none, "coconut milk", listOf(Item(Items.COCONUT_5976), Item(Items.VIAL_229)), listOf(Item(Items.COCONUT_MILK_5935), Item(Items.COCONUT_SHELL_5978)), 1, 1)
         for ((full, empty) in DoughMakingListener.FULL_WATER_CONTAINERS_TO_EMPTY_CONTAINERS) add(none, "soften clay", listOf(Item(Items.CLAY_434), Item(full)), listOf(Item(Items.SOFT_CLAY_1761), Item(empty)), 1, 2) // SoftclayPlugin
         for (s in PoisonSets.values()) for (p in listOf(s.p, s.pp, s.ppp)) add(none, "wipe ${s.name}", listOf(Item(p, 5)), listOf(Item(s.base, 5)), 1, 1) // five a cloth
+        for (s in PoisonSets.values()) for ((poison, p) in listOf(Items.WEAPON_POISON_187 to s.p, Items.WEAPON_POISON_PLUS_5937 to s.pp, Items.WEAPON_POISON_PLUS_PLUS_5940 to s.ppp))
+            add(none, "poison ${s.name}", listOf(Item(s.base, 5), Item(poison)), listOf(Item(p, 5), Item(Items.VIAL_229)), 1, 1) // five a vial, the vial given back
         for (k in CalquatDecant.calquatDrinks.values) for ((keg, pint) in listOf(
             listOf(k.oneDose, k.twoDose, k.threeDose, k.fourDose) to k.glass, listOf(k.oneMature, k.twoMature, k.threeMature, k.fourMature) to k.matureGlass))
             for ((i, g) in keg.withIndex()) add(none, "pour a keg", listOf(Item(g), Item(Items.BEER_GLASS_1919, i + 1)), listOf(Item(pint, i + 1), Item(k.emptyKeg)), 1, i + 1)
+        // CalquatDecant.combineKegs: two part-filled kegs of one drink into a fuller one, and the rest or an empty keg
+        for (k in CalquatDecant.calquatDrinks.values) for (keg in listOf(listOf(k.oneDose, k.twoDose, k.threeDose, k.fourDose), listOf(k.oneMature, k.twoMature, k.threeMature, k.fourMature)))
+            for (a in 1..3) for (b in a..3) add(none, "combine kegs", listOf(Item(keg[a - 1]), Item(keg[b - 1])),
+                listOf(Item(keg[minOf(a + b, 4) - 1]), Item(if (a + b > 4) keg[a + b - 5] else k.emptyKeg)), 1, 1)
         add(none, "split granite (2kg)", listOf(Item(Items.GRANITE_2KG_6981)), listOf(Item(Items.GRANITE_500G_6979, 4)), 1, 1) // GraniteSplittingPlugin
         add(none, "split granite (5kg)", listOf(Item(Items.GRANITE_5KG_6983)), listOf(Item(Items.GRANITE_2KG_6981, 2), Item(Items.GRANITE_500G_6979, 2)), 1, 1)
         for (p in Plank.values()) add(none, "saw ${p.name}", listOf(p.log, Item(Items.COINS_995, p.price)).map { Item(it.id, if (it.id == Items.COINS_995) it.amount else 1) }, listOf(Item(p.plank.id)), 1, TRIP / 27)
@@ -136,8 +146,11 @@ object Conversions {
             listOf(Item(Items.FLOWERS_2460, 600), Item(Items.FLOWERS_2476, 12), Item(Items.FLOWERS_2474, 6)), 1, 3 * 6006) // MithrilSeedsListener's odds over 6,006 seeds
         one(none, "crystal key", Items.LOOP_HALF_OF_A_KEY_987, Items.TOOTH_HALF_OF_A_KEY_985, to = Items.CRYSTAL_KEY_989, level = 1, ticks = 1) // CrystalKeyCreateListener
         for (c in ChargedItem.values()) for ((more, less) in c.ids.toList().zipWithNext()) one(none, "use a charge of ${c.name}", more, to = less, level = 1, ticks = 5)
-        for (c in listOf(ChargedItem.AMULET_OF_GLORY, ChargedItem.SKILLS_NECKLACE, ChargedItem.COMBAT_BRACELET)) for (worn in c.ids.drop(1)) // HeroGuildPlugin: at no trip, a geyser titan does glories beside a bank
+        for (c in listOf(ChargedItem.AMULET_OF_GLORY, ChargedItem.AMULET_OF_GLORYT, ChargedItem.SKILLS_NECKLACE, ChargedItem.COMBAT_BRACELET)) for (worn in c.ids.drop(1)) // HeroGuildPlugin: at no trip, a geyser titan does glories beside a bank
             one(none, "recharge ${c.name}", worn, to = c.ids.first(), level = 1, ticks = 1)
+        // RechargeSceptre: the Guardian mummy fills a Pharaoh's sceptre for 24 clay or ivory artefacts, 12 stone or 6 gold, a trip into the pyramid
+        for (sceptre in listOf(9046, 9048, 9050)) for ((artefact, n) in listOf(9026 to 24, 9032 to 24, 9036 to 24, 9042 to 12, 9030 to 12, 9038 to 12, 9040 to 6, 9028 to 6, 9034 to 6))
+            add(none, "recharge a sceptre", listOf(Item(sceptre), Item(artefact, n)), listOf(Item(9044)), 1, TRIP)
         for ((tablet, jewels) in EnchantJewelleryTabListener().TAB_MAPPING) for ((from, to) in jewels) one(none, "enchant by tablet", tablet, from, to = to, level = 1, ticks = 2)
 
         // Crafting
@@ -153,6 +166,8 @@ object Conversions {
         for ((a, b, lantern) in listOf(Triple(4527, 36, 4529), Triple(4527, 38, 4532), Triple(4525, 4540, 4535), Triple(4544, 4542, 4546), Triple(4544, Items.SAPPHIRE_1607, 4700)))
             one(none, "lantern", a, b, to = lantern, level = 1, ticks = 1) // LanternCrafting
         for (c in Craftable.values()) add(Skills.CRAFTING, "clockmaker's ${c.name}", c.materials.map { Item(it.id) }, listOf(Item(c.itemId)), c.craftingLevel, 4) // its menus
+        for (h in HeraldicProduct.values()) for (c in CrestType.values()) if (c != CrestType.NULL) // EaselListener: at a house's easel, in the house's crest
+            add(Skills.CRAFTING, "heraldic ${h.name}", listOfNotNull(Item(h.primaryMaterialId), h.secondaryMaterialId?.let { Item(it) }), listOf(Item(h.productForCrest(c))), h.craftingReq, 2)
 
         // Fletching, Smithing, Herblore
         for (b in KebbitBoltListener.HuntingBolt.values()) add(Skills.FLETCHING, "bolts ${b.name}", listOf(Item(b.spike)), listOf(Item(b.bolts, KebbitBoltListener.PER_SPIKE)), b.level, KebbitBoltListener.DELAY)
@@ -166,8 +181,15 @@ object Conversions {
         for (b in BarbarianPotion.values()) for (fish in listOfNotNull(Items.CAVIAR_11326, Items.ROE_11324.takeIf { b.isBoth() })) // BarbarianMixListener
             one(Skills.HERBLORE, "barbarian ${b.name}", b.getItem(), fish, to = b.getProduct(), level = b.getLevel(), ticks = 1)
 
-        // MorttonPyres: sacred oil by the four-dose vial, four logs at a time
-        for (l in MorttonPyres.LOGS) add(Skills.FIREMAKING, "oil logs", listOf(Item(l.log, 4), Item(Items.SACRED_OIL4_3430, l.doses)), listOf(Item(l.pyreLog, 4)), l.level, 4)
+        // MorttonPyres: sacred oil by the four-dose vial, four logs at a time; a part-filled vial oils one where it holds the log's doses, what is left given back
+        for (l in MorttonPyres.LOGS) {
+            add(Skills.FIREMAKING, "oil logs", listOf(Item(l.log, 4), Item(Items.SACRED_OIL4_3430, l.doses)), listOf(Item(l.pyreLog, 4)), l.level, 4)
+            for (n in l.doses..3) add(Skills.FIREMAKING, "oil a log", listOf(Item(l.log), Item(ShadesOfMortton.SACRED_OIL[4 - n])),
+                listOf(Item(l.pyreLog), Item(if (n == l.doses) Items.VIAL_229 else ShadesOfMortton.SACRED_OIL[4 - n + l.doses])), l.level, 1)
+        }
+        // MorttonTemple.sanctifyOil: olive oil into sacred oil dose for dose, for 27 sanctity a dose; a repair of the temple adds 7 to 10, a
+        // try every three ticks that succeeds about half the time at 50 Crafting (its timber, paste and bricks left out, which only add to the cost)
+        for ((i, oil) in ShadesOfMortton.OLIVE_OIL.withIndex()) add(none, "sanctify oil", listOf(Item(oil)), listOf(Item(ShadesOfMortton.SACRED_OIL[i])), 1, (4 - i) * 27 * 3 / (8.5 * 0.5))
 
         // Magic: a lectern's tablets, six ticks each, by a staff's elemental runes or bought ones; orbs at an obelisk; Plank Make
         for (t in TeleTabButton.values()) add(Skills.MAGIC, "tablet ${t.name}", t.requiredItems.toList().filter { it.id !in Items.FIRE_RUNE_554..Items.EARTH_RUNE_557 }, listOf(Item(t.tabItem.id)), t.level, 6)
@@ -186,6 +208,10 @@ object Conversions {
             for (from in listOfNotNull(Items.PURE_ESSENCE_7936, Items.RUNE_ESSENCE_1436.takeIf { r.isNormal }))
                 addAt(Skills.RUNECRAFTING, "bind ${r.name} x${i + 1}", listOf(Item(from)), listOf(Item(r.rune.id, i + 1)), level, false) { TRIP / essence(level) }
         }
+        // CombinationRunePlugin: pure essence and an elemental rune into a combination rune at the other element's altar, one for one in a
+        // binding necklace (the talisman a trip and the necklace's charges left out, which only add to the cost)
+        for (c in CombinationRune.values()) for (r in c.runes)
+            addAt(Skills.RUNECRAFTING, "combine ${c.name}", listOf(Item(Items.PURE_ESSENCE_7936), Item(r.rune.id)), listOf(Item(c.rune.id)), c.level, false) { TRIP / essence(c.level) }
         return out
     }
 }
