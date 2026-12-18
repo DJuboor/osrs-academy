@@ -53,8 +53,8 @@ object LoadoutHeads {
         "head names in place of the attack: 1 ice barrage, 2 blood barrage, 3-8 ice and blood blitz, burst, rush, 9-12 the strike, " +
         "bolt, blast, wave of the strongest element that goes out, 13-15 bind, snare, entangle (a burst and a barrage hit up to eight " +
         "more beside it); stance k takes the weapon's k-th attack style (a switch goes back to the first); smite 1 Smite or Soul Split " +
-        "on, 2 off; venge 1 casts Vengeance. Boost 1 puts on the boost prayers of the style the choice attacks in. An attack under way " +
-        "or asked for goes on through these heads' clicks"
+        "on, 2 off; venge 1 casts Vengeance. Boost 1 puts on the boost prayers of the style the choice attacks in. The attack goes out " +
+        "behind these heads' clicks in the same tick, one under way too"
 
     private val BREW = listOf(Items.SARADOMIN_BREW4_6685, Items.SARADOMIN_BREW3_6687, Items.SARADOMIN_BREW2_6689, Items.SARADOMIN_BREW1_6691)
     /** The potion head's kinds, as duel_macro's: brew, super restore, super attack, super strength, ranging, prayer. */
@@ -69,12 +69,11 @@ object LoadoutHeads {
     private val CASTS: List<Pair<SpellBook, List<Int>>> = listOf(ANCIENT to listOf(3), ANCIENT to listOf(7)) + DuelMacro.CASTS
     private const val VENGE_BUTTON = 14
 
-    /** A fighter's loadout over its episode, and the monster its attack goes back to at the step's end. */
+    /** A fighter's loadout over its episode. */
     class Kit(build: Duel.Build, /** the cave's own kit: worn from start to end */ val steady: Boolean = false) {
         val build = worn(build)
         /** its boost prayers by the style they boost: melee, ranged, magic */
         val boosts: List<List<PrayerType>>
-        var again: NPC? = null
         init {
             val by = List(3) { ArrayList<PrayerType>() }
             for (p in build.boosts) by[style(p)].add(p)
@@ -246,13 +245,6 @@ object LoadoutHeads {
         if (option < 1 || n == null) return false
         castOf(p, k, min(option, 15))?.let { (book, id) -> a.send(Packet.ComponentNpcAction(p, book.interfaceId, id, n.index)); did.add("cast $option") }
         return true
-    }
-
-    /** The step's end: an attack a loadout head's click took off starts again. */
-    fun settle(p: Player, k: Kit, dead: Boolean) {
-        val n = k.again ?: return
-        k.again = null
-        if (!dead && n.isActive && !core.game.node.entity.combat.DeathTask.isDead(n) && n.skills.lifepoints > 0 && !p.properties.combatPulse.let { it.isAttacking && it.getVictim() === n }) p.attack(n)
     }
 
     // ---- the entries ----

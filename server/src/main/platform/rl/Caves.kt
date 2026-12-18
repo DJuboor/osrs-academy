@@ -357,7 +357,7 @@ object Caves {
             3 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
             4 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
         }
-        // a loadout's gear, food and potions; a click of theirs takes the attack off, which starts again at the step's end
+        // a loadout's gear, food and potions; a click of theirs takes the attack off: its own click goes in behind them
         val was = p.properties.combatPulse.let { if (it.isAttacking) it.getVictim() as? NPC else null }
         val clicked = kit != null && LoadoutHeads.outfit(a, p, kit, ::head, did)
         when (val pr = head("prayer")) {
@@ -391,7 +391,7 @@ object Caves {
         if (kit != null) {
             val n = if (k !in 1..SLOTS) null else f.slots.getOrNull(k - 1)?.takeIf { alive(it) }
             if (LoadoutHeads.cast(a, p, kit, head("cast"), n, did)) return did.joinToString(", ")
-            if (clicked) { kit.again = n ?: was; return did.joinToString(", ") }
+            if (clicked) { (n ?: was)?.let { a.send(core.net.packet.`in`.Packet.PlayerAttack(p, it)) }; return did.joinToString(", ") }
         }
         if (k in 1..(if (kit == null) 2 * SLOTS else SLOTS)) {
             val n = f.slots.getOrNull((k - 1) % SLOTS)?.takeIf { alive(it) && !it.isInvisible }
@@ -412,7 +412,6 @@ object Caves {
         e.steps++; e.ticks += stepTicks
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "events" to kinds)
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
-        f.kit?.let { LoadoutHeads.settle(p, it, dead(p)) }
         look(f, p)
         // the goal's fall below its lowest yet over the step
         val g = f.goal
