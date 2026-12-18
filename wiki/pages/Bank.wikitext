@@ -32,6 +32,9 @@ Six '''presets''' sit as tabs down the bank's left side. Each saves a whole setu
 * '''Right-click''' for Save current setup, Rename, Change icon (any item, a skill or a boss), Delete and Load.
 * '''Loading''' deposits whatever isn't in the preset, then withdraws the preset's items into their slots and wears what was worn, through the normal level checks. It never changes your spellbook or prayers, and creates nothing: items the bank is short of are listed in a message, and a full bank leaves the rest where it is. Variants count as one item (see placeholders above), and a preset takes the least-worn piece you own: a Barrows piece at full repair before a degraded one.
 
+== Group storage ==
+A [[Ironman#Group Iron Man|Group Iron Man]]'s bank has a group helm button on its row of tabs: '''Group storage''' switches the window to the group's shared storage of 80 slots, and '''My bank''' switches back. Every member can have it open at once; deposits, withdrawals, Deposit inventory and Deposit worn items work on it while it is shown, and only tradeable items go in. Presets, tabs, placeholders, Sort, the potion storage and Deposit beast of burden work on your own bank only, and are hidden or refused while the group storage is shown.
+
 == Bank chests ==
 Besides the 2009 chests, the [[Crafting Guild]] has a bank chest in the corner where its wall turns (about 2935, 3279), where the Crafting cape's teleport lands.
 
