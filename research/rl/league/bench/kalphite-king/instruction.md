@@ -50,5 +50,5 @@ standard library and numpy; weights or tables go inline in the file, which has n
 within 60 seconds in 4 GB of memory.
 
 Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
-run out. Stopping early gains nothing. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
+run out. Go on improving it until then: you are not done while `academy clock` shows time left. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
 throughout.
