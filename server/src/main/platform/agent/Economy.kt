@@ -2,6 +2,8 @@ package platform.agent
 
 import content.interfaces.PotionStore
 import content.interfaces.StockMarket
+import content.system.groupironman.GroupIronman
+import content.system.groupironman.GroupStorage
 import core.api.getAttribute
 import core.cache.def.impl.ItemDefinition
 import core.game.ge.GrandExchange
@@ -67,7 +69,35 @@ object Economy {
         "potionStorage" to potionStorage(p),
         "runePouch" to runePouch(p),
         "inventory" to p.inventory.toArray().filterNotNull().map { mapOf("name" to it.name, "count" to it.amount) + (if (it.definition.isUnnoted) emptyMap() else mapOf("noted" to true)) },
-    )
+    ) + (GroupIronman.of(p)?.let { mapOf("group" to groupView(p.name)) } ?: emptyMap())
+
+    // ---- Group Iron Man (content.system.groupironman): the group, and its storage, the bank window's other side ----
+
+    /** [name]'s Iron Man group: its name, its members (and who is online), the names it invited and its storage's items;
+     *  null outside one. On the game thread. */
+    fun groupView(name: String): Map<String, Any?>? {
+        val g = GroupIronman.of(name) ?: return null
+        return mapOf("name" to g.name, "members" to g.members.map { mapOf("name" to it, "online" to (core.game.world.repository.Repository.getPlayerByName(it) != null)) },
+            "invited" to g.invites.toList(), "storage" to names(g.storage.toArray().asIterable()), "storageFreeSlots" to g.storage.freeSlots())
+    }
+
+    /** The open bank window's side, as the group chip on its tab row switches it: the group's storage for [group], else the own bank. */
+    fun side(p: Player, group: Boolean) {
+        if (!group) { if (GroupStorage.shown(p)) GroupStorage.showBank(p); return }
+        GroupIronman.of(p) ?: throw ToolError("you are not in an Iron Man group: side group is a Group Iron Man's shared storage")
+        if (!GroupStorage.shown(p)) GroupStorage.showGroup(p)
+    }
+
+    /** [what] from the group's storage, shown in the open bank window, as its Withdraw does. */
+    private fun withdrawGroup(p: Player, what: String, amount: Int, noted: Boolean) {
+        val s = GroupIronman.of(p)!!.storage
+        val slot = (0 until s.capacity()).firstOrNull { s[it]?.let { i -> i.name.equals(what, true) || i.id.toString() == what } == true }
+            ?: throw ToolError("no \"$what\" in the group storage; it holds ${names(s.toArray().asIterable()).joinToString { "${it["name"]} x${it["count"]}" }.ifEmpty { "nothing" }}")
+        val id = s[slot]!!.id
+        val before = s.getAmount(id)
+        withNotes(p, noted) { GroupStorage.withdraw(p, slot, id, amount); 0 }
+        if (s.getAmount(id) == before) throw ToolError("nothing came out: the inventory is full")
+    }
 
     /** The bank's potion storage (content.interfaces.PotionStore: doses held outside the bank's slots), as its view lists
      *  it: each kind with its doses and the potions they make at the dose it is withdrawn as, the vials, and whether
@@ -133,6 +163,7 @@ object Economy {
     /** Loads preset [which] from the open bank, as its tab's Load does: what it could not do comes back in its words. */
     fun presetLoad(p: Player, which: String?): List<String> {
         if (!p.bank.isOpen) throw ToolError("the bank is not open")
+        side(p, group = false) // a preset is the own bank's
         val preset = content.interfaces.BankPresets.of(p)[named(p, which)]!!
         return content.interfaces.BankPresets.load(p, preset).messages(preset.name)
     }
@@ -159,7 +190,7 @@ object Economy {
 
     /** Deposits: an item name, "all" (the whole inventory) or "all but X, Y" (a miner keeps its pickaxe); with
      *  [potions], into the potion storage, which takes potions and empty vials only. */
-    fun deposit(p: Player, what: String, amount: Int?, potions: Boolean = false): List<String> {
+    fun deposit(p: Player, what: String, amount: Int?, potions: Boolean = false, group: Boolean = false): List<String> {
         if (!p.bank.isOpen) throw ToolError("the bank is not open")
         val keep = when {
             what.equals("all", true) -> emptySet()
@@ -176,6 +207,12 @@ object Economy {
                 if (PotionStore.kind(it.id) == null && it.id != PotionStore.VIAL) { if (keep == null) throw ToolError("${it.name} is not a potion or a vial: the potion storage takes only those"); continue }
                 val stored = PotionStore.deposit(p, slot, n)
                 if (stored > 0) done.add("${it.name} x$stored (potion storage)")
+            } else if (group) {
+                val before = p.inventory.getAmount(it.id)
+                GroupStorage.deposit(p, slot, n)
+                val moved = before - p.inventory.getAmount(it.id)
+                if (moved > 0) done.add("${it.name} x$moved (group storage)")
+                else if (keep == null) throw ToolError("${it.name} did not go into the group storage: it takes tradeable items only, ${GroupIronman.SLOTS} kinds at most")
             } else {
                 p.bank.addItem(slot, n)
                 done.add("${it.name} x$n")
@@ -186,8 +223,9 @@ object Economy {
         return done
     }
 
-    fun withdraw(p: Player, what: String, amount: Int, noted: Boolean) {
+    fun withdraw(p: Player, what: String, amount: Int, noted: Boolean, group: Boolean = false) {
         if (!p.bank.isOpen) throw ToolError("the bank is not open")
+        if (group) return withdrawGroup(p, what, amount, noted)
         // a placeholder (amount 0, a potion storage's linked slot among them) holds nothing to take
         val slot = (0 until p.bank.capacity()).firstOrNull { p.bank[it]?.let { i -> i.amount > 0 && (i.name.equals(what, true) || i.id.toString() == what) } == true }
         if (slot == null) {

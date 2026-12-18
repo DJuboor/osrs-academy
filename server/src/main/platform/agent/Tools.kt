@@ -84,6 +84,13 @@ object Tools {
     }
     private fun <T> game(block: () -> T): T = Agents.onGame(block).get(10, TimeUnit.SECONDS)
     private fun n(args: Map<String, Any?>, k: String): Int? = (args[k] as? Number)?.toInt() ?: args[k]?.toString()?.toIntOrNull()
+    /** The bank window's two sides, a Group Iron Man's: its own bank, or the group's storage (content.system.groupironman.GroupStorage). */
+    private val side = mapOf("type" to "string", "enum" to listOf("bank", "group"), "description" to "bank (your own, the default) or group (your Iron Man group's shared storage)")
+    private fun groupSide(args: Map<String, Any?>): Boolean = when (args["side"]?.toString()?.trim()?.lowercase()) {
+        null, "", "bank" -> false
+        "group" -> true
+        else -> throw ToolError("side is bank or group", "bad_arguments")
+    }
 
     val all: List<Tool> = listOf(
         Tool("login", "Log a player in (an agent plays it, with no client). The first login with a name creates the account with that password; later logins must match it. Returns the status block once the player is in the world, with `key`: send it on this player's later calls (the key argument or the X-Academy-Agent-Key header), which then act as this player only.",
@@ -607,24 +614,27 @@ object Tools {
                 }
             })
         },
-        Tool("bank", "Show what is in the bank, its potion storage (potions held as doses outside the bank's slots, with the vials), the rune pouch's runes and your inventory, from anywhere; bank_preset lists the presets. Near a booth or banker (within 3 tiles) it also opens the bank (open: true), which deposits and withdrawals need.", player, listOf("player")) { args ->
+        Tool("bank", "Show what is in the bank, its potion storage (potions held as doses outside the bank's slots, with the vials), the rune pouch's runes, your inventory and, for a Group Iron Man, the group's shared storage, from anywhere; bank_preset lists the presets. Near a booth or banker (within 3 tiles) it also opens the bank (open: true), which deposits and withdrawals need.", player, listOf("player")) { args ->
             val a = need(args)
             val opening = game { try { Economy.openBankNear(a, a.player!!) } catch (e: ToolError) { null } }
             if (opening != null) waitFor(a, 40) { it.bank.isOpen } ?: throw ToolError("the bank did not open")
             game { Economy.bankView(a.player!!) }
         },
-        Tool("bank_deposit", "Deposit into the bank (opened from a booth or banker within 3 tiles when it is not open): an item by name with amount (default all of it), \"all\" for the whole inventory, or \"all but X, Y\" to keep some (a miner keeps its pickaxe). potion_storage puts potions and empty vials into the bank's potion storage instead.",
-            player + mapOf("item" to str("item name, \"all\" or \"all but X, Y\""), "amount" to int("how many (default all of that item)"), "potion_storage" to bool("into the potion storage (potions and vials only), default false")), listOf("player", "item")) { args ->
+        Tool("bank_deposit", "Deposit into the bank (opened from a booth or banker within 3 tiles when it is not open): an item by name with amount (default all of it), \"all\" for the whole inventory, or \"all but X, Y\" to keep some (a miner keeps its pickaxe). potion_storage puts potions and empty vials into the bank's potion storage instead. side group puts them into your Iron Man group's shared storage (tradeable items only), which every member takes from at any bank.",
+            player + mapOf("item" to str("item name, \"all\" or \"all but X, Y\""), "amount" to int("how many (default all of that item)"), "potion_storage" to bool("into the potion storage (potions and vials only), default false"), "side" to side), listOf("player", "item")) { args ->
             val a = need(args)
+            val group = groupSide(args)
+            if (group && args["potion_storage"] == true) throw ToolError("the potion storage is your own bank's: side bank", "bad_arguments")
             if (game { Economy.openBankNear(a, a.player!!) } != null) waitFor(a, 40) { it.bank.isOpen } ?: throw ToolError("the bank did not open")
-            val done = game { Economy.deposit(a.player!!, args["item"].toString(), n(args, "amount"), args["potion_storage"] == true) }
+            val done = game { Economy.side(a.player!!, group); Economy.deposit(a.player!!, args["item"].toString(), n(args, "amount"), args["potion_storage"] == true, group) }
             game { status(a, a.player!!, a.log.last) } + mapOf("deposited" to done, "freeSlots" to game { a.player!!.inventory.freeSlots() })
         },
-        Tool("bank_withdraw", "Withdraw from the bank (opened from a booth or banker within 3 tiles when it is not open), or from its potion storage when the bank's slots hold none: a potion by name (\"Prayer potion\" at the dose the storage gives, \"Prayer potion(2)\" for that dose) or \"Vial\". noted takes banknotes (a stack in one slot, for selling).",
-            player + mapOf("item" to str("item name"), "amount" to int("how many, default 1"), "noted" to bool("as banknotes, default false")), listOf("player", "item")) { args ->
+        Tool("bank_withdraw", "Withdraw from the bank (opened from a booth or banker within 3 tiles when it is not open), or from its potion storage when the bank's slots hold none: a potion by name (\"Prayer potion\" at the dose the storage gives, \"Prayer potion(2)\" for that dose) or \"Vial\". noted takes banknotes (a stack in one slot, for selling). side group takes from your Iron Man group's shared storage.",
+            player + mapOf("item" to str("item name"), "amount" to int("how many, default 1"), "noted" to bool("as banknotes, default false"), "side" to side), listOf("player", "item")) { args ->
             val a = need(args)
+            val group = groupSide(args)
             if (game { Economy.openBankNear(a, a.player!!) } != null) waitFor(a, 40) { it.bank.isOpen } ?: throw ToolError("the bank did not open")
-            game { Economy.withdraw(a.player!!, args["item"].toString(), n(args, "amount") ?: 1, args["noted"] == true) }
+            game { Economy.side(a.player!!, group); Economy.withdraw(a.player!!, args["item"].toString(), n(args, "amount") ?: 1, args["noted"] == true, group) }
             game { status(a, a.player!!, a.log.last) + mapOf("inventory" to a.player!!.inventory.toArray().filterNotNull().map { mapOf("name" to it.name, "count" to it.amount) + (if (it.definition.isUnnoted) emptyMap() else mapOf("noted" to true)) }) }
         },
         Tool("bank_preset", "The bank's presets (up to 6 loadouts: what is worn, the inventory's 28 slots, a beast of burden's items and the rune pouch's runes). list (the default) shows them; save stores what you wear and carry now (preset: a slot 1-6 or a name; a new name takes the first free slot); load, as the bank's Load does, deposits what the preset does not hold and withdraws and wears what it does, from the open bank (opened from a booth or banker within 3 tiles), and says what was missing; rename and delete.",
@@ -1107,6 +1117,11 @@ object Tools {
                     throw ToolError("not joined: no such clan chat, or its owner lets in a rank you lack (a new channel takes the owner's friends only: the owner adds you with friends {action: add} first)")
             }
             game { mapOf("clan" to Character.social(a.player!!)["clan"]) } + said(a, since)
+        },
+        Tool("group_ironman", "Your Group Iron Man group (the Group Finder's groups are `group`'s): its name, its members and who is online, the names it has invited, and its shared storage's items. A group is formed as its characters are made (create_character, mode group: one starts it and invites names, each invited name joins as it is made) and stays as it is after. Members trade with each other, pick up each other's drops and those of monsters only the group damaged, and assist each other; with everyone else every Iron Man rule holds. The storage is the bank window's other side: bank_deposit and bank_withdraw with side group, at any bank.",
+            player, listOf("player")) { args ->
+            val a = need(args)
+            game { Economy.groupView(a.player!!.name) } ?: throw ToolError("you are not in an Iron Man group: one is joined or started only as a character is made (create_character, mode group)")
         },
         Tool("group", "The Group Finder: groups for bosses, minigames and team skilling, each a clan channel of its own (content.system.groupfinder), and its Duels tab's match against a person or an arena champion. Without action: your group (activity, leader, members with their places and Ready, the loot rule, its state), the invites waiting for you and your duel match search. Actions: join (name: the leader whose invite you take; or activity: the first open group of it that takes you, else a new one you lead, whose empty places fill from `fill`'s kinds after 30 seconds for people: the window's \"who may fill\" ticks, yours as last ticked when not given), leave (your group, or your match search), ready (toggle your Ready), teleport (to the activity, once in 20 minutes), list (activity: its open groups), invite (name: a player within 16 tiles, while you lead with room), loot (rule: FFA, LootShare or CoinShare; the leader's, before the group is in), role (take the next free kind of place), match (kit: pure, tribrid, nh or main: look for a duel in that kit, a person in your rating range first, then a champion), fight (once a match is found).",
             player + mapOf("action" to str("join, leave, ready, teleport, list, invite, loot, role, match or fight (optional)"), "name" to str("for join: the leader who invited you; for invite: the player to invite"),

@@ -61,20 +61,26 @@ object GroupIronman {
         of(p) != null && uids.all { it == p.details.uid || same(p, Repository.getPlayerByUid(it)) }
 
     /** Starts a group named [name] with [p] its first member; an error to tell [p], or null. */
-    @Synchronized fun create(p: Player, name: String): String? {
+    @Synchronized fun create(p: Player, name: String): String? = create(p.name, name) ?: run { p.ironmanManager.mode = IronmanMode.GROUP; null }
+
+    /** Starts a group named [name] with the character [member] its first member, by name: one not made yet takes the
+     *  mode at its first login (platform.agent.Tutorial). An error to tell its maker, or null. */
+    @Synchronized fun create(member: String, name: String): String? {
         val n = name.trim().replace(Regex("\\s+"), " ")
-        if (of(p.name) != null) return "You are already in a group."
+        if (of(member) != null) return "You are already in a group."
         if (n.isEmpty() || n.length > NAME_LENGTH || !n.matches(Regex("[A-Za-z0-9 ]+"))) return "A group's name is 1 to $NAME_LENGTH letters, numbers and spaces."
         if (groups.any { it.name.equals(n, true) }) return "There is already a group called $n."
-        groups += Group(n, arrayListOf(key(p.name)))
-        p.ironmanManager.mode = IronmanMode.GROUP
+        groups += Group(n, arrayListOf(key(member)))
         save()
         return null
     }
 
     /** [p] invites [who] into [p]'s group: what to tell [p]. */
-    @Synchronized fun invite(p: Player, who: String): String {
-        val g = of(p.name) ?: return "You are not in a group."
+    fun invite(p: Player, who: String): String = invite(p.username, who)
+
+    /** The member [by] invites [who], by name, made yet or not: what to tell [by]. */
+    @Synchronized fun invite(by: String, who: String): String {
+        val g = of(by) ?: return "You are not in a group."
         val k = key(who)
         return when {
             k.isEmpty() || k.length > NAME_LENGTH -> "That is not a player's name."
@@ -82,30 +88,38 @@ object GroupIronman {
             of(k) != null -> "$who is in another group."
             g.members.size >= MAX -> "Your group is full: a group holds $MAX players."
             !g.invites.add(k) -> "You have invited $who already."
-            else -> { save(); Repository.getPlayerByName(k)?.sendMessage("${p.username} has invited you to the Iron Man group ${g.name}. Accept it at the Magic Tutor.")
+            else -> { save(); Repository.getPlayerByName(k)?.sendMessage("$by has invited you to the Iron Man group ${g.name}. Accept it at the Magic Tutor.")
                 "You invite $who to ${g.name}. They accept with the Magic Tutor, before they leave Tutorial Island." }
         }
     }
 
-    @Synchronized fun invitesFor(p: Player): List<Group> = key(p.name).let { k -> groups.filter { k in it.invites } }
+    fun invitesFor(p: Player): List<Group> = invitesFor(p.name)
+
+    @Synchronized fun invitesFor(name: String): List<Group> = key(name).let { k -> groups.filter { k in it.invites } }
 
     /** [p] accepts [g]'s invitation: an error to tell [p], or null. */
-    @Synchronized fun join(p: Player, g: Group): String? {
-        val k = key(p.name)
+    @Synchronized fun join(p: Player, g: Group): String? = join(p.name, g) ?: run { p.ironmanManager.mode = IronmanMode.GROUP; null }
+
+    /** The character [member] accepts [g]'s invitation, by name, as [create]'s does: an error, or null. */
+    @Synchronized fun join(member: String, g: Group): String? {
+        val k = key(member)
         if (of(k) != null) return "You are already in a group."
         if (g !in groups || k !in g.invites) return "That invitation is gone."
         if (g.members.size >= MAX) return "${g.name} is full: a group holds $MAX players."
         g.invites -= k
         g.members += k
-        p.ironmanManager.mode = IronmanMode.GROUP
         save()
         return null
     }
 
     /** [p], still on Tutorial Island, picks another mode: out of the group, which ends if that left it empty. */
-    @Synchronized fun leaveIsland(p: Player) {
-        val g = of(p.name) ?: return
-        g.members -= key(p.name)
+    fun leaveIsland(p: Player) = leaveIsland(p.name)
+
+    /** The character [name] leaves its group before leaving the island; [reinvite] keeps its invitation (a join taken back). */
+    @Synchronized fun leaveIsland(name: String, reinvite: Boolean = false) {
+        val g = of(name) ?: return
+        g.members -= key(name)
+        if (reinvite) g.invites += key(name)
         if (g.members.isEmpty() && g.storage.itemCount() == 0) groups -= g
         save()
     }

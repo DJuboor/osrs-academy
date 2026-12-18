@@ -35,6 +35,8 @@ object Characters {
     /** The names [create] made a login for, with a password nobody knows until one is set: never unlinked as they are. */
     const val NOPASS = "academy_character_nopass"
     const val DRIVEN = "academy_character_driven"
+    /** The Iron Man mode [create]'s caller chose for a character not made in its world yet ([chose]), which its first login takes. */
+    const val MODE = "academy_character_mode"
     /** Characters an account holds, on every world together: `characters_max` under [world], else 50. */
     val MAX: Int get() = setting("characters_max") ?: 50
     /** New characters an account makes in a day: `characters_per_day` under [world], else 15. */
@@ -105,6 +107,7 @@ object Characters {
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $MADE (owner VARCHAR(12) NOT NULL, at BIGINT NOT NULL)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $NOPASS (name VARCHAR(12) NOT NULL PRIMARY KEY)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $DRIVEN (name VARCHAR(12) NOT NULL, world INT NOT NULL, owner VARCHAR(12) NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (name, world))")
+                    it.executeUpdate("CREATE TABLE IF NOT EXISTS $MODE (name VARCHAR(12) NOT NULL, world INT NOT NULL, mode VARCHAR(12) NOT NULL, PRIMARY KEY (name, world))")
                 }
                 made = connect; known.clear(); beats.clear()
             }
@@ -242,17 +245,9 @@ object Characters {
     fun create(account: String, world: Int, raw: String, address: String, now: Long = System.currentTimeMillis(), fresh: Boolean = false): Char {
         val owner = key(account)
         val name = key(raw)
-        if (AccountRegister.invalidUsername(name)) throw Refused("names are 1-12 letters, numbers and spaces")
-        if (worlds().none { it.id == world }) throw Refused("characters are made on ${worlds().joinToString { worldKey(it) }}")
-        val mine = of(owner)
-        if (mine.any { it.name == name && it.world == world }) throw Refused("you have $name@${worldName(world)} already")
-        if (mine.size >= MAX) throw Refused("an account holds at most $MAX characters")
-        if (madeSince(owner, now - DAY_MS) >= PER_DAY) throw Refused("at most $PER_DAY new characters a day; try again tomorrow")
-        val owned = name in names(owner)
-        if (fresh && owned) throw Refused("an agent makes only new names: $name is a character of this account already")
-        if (!owned) {
-            if (owner(name) != name || !free(name)) throw Refused("$name is taken")
-            // a signed-in account's characters count against its own limits above ([PER_DAY], [MAX]), not the address's
+        refusal(owner, world, name, now, fresh)?.let { throw Refused(it) }
+        if (name !in names(owner)) {
+            // a signed-in account's characters count against its own limits ([PER_DAY], [MAX]: [refusal]), not the address's
             // new-account limit, which holds back strangers' sign-ups: a crew of agents is made from one machine
             if (!makeLogin(name)) throw Refused("the character could not be made; try again")
             McpTokens.adopt(owner, name, now)
@@ -266,6 +261,34 @@ object Characters {
             c.prepareStatement("INSERT INTO $MADE (owner, at) VALUES (?, ?)").use { it.setString(1, owner); it.setLong(2, now); it.executeUpdate() }
         } ?: throw Refused("this world keeps no accounts")
         return Char(name, world, 3, 0, now)
+    }
+
+    /** Why [create] refuses [account] the character [name]@[world], or null; its limits counted for [more] new ones at once. */
+    fun refusal(account: String, world: Int, name: String, now: Long = System.currentTimeMillis(), fresh: Boolean = false, more: Int = 1): String? {
+        val owner = key(account)
+        if (AccountRegister.invalidUsername(name)) return "names are 1-12 letters, numbers and spaces"
+        if (worlds().none { it.id == world }) return "characters are made on ${worlds().joinToString { worldKey(it) }}"
+        val mine = of(owner)
+        if (mine.any { it.name == name && it.world == world }) return "you have $name@${worldName(world)} already"
+        if (mine.size + more > MAX) return "an account holds at most $MAX characters"
+        if (madeSince(owner, now - DAY_MS) + more > PER_DAY) return "at most $PER_DAY new characters a day; try again tomorrow"
+        val owned = name in names(owner)
+        if (fresh && owned) return "an agent makes only new names: $name is a character of this account already"
+        if (!owned && (owner(name) != name || !free(name))) return "$name is taken"
+        return null
+    }
+
+    /** [name]@[world] starts as [mode] (an IronmanMode's name) at its first login, as the Magic Tutor's pick would have it. */
+    fun chose(name: String, world: Int, mode: String) {
+        db { c ->
+            c.prepareStatement("DELETE FROM $MODE WHERE name = ? AND world = ?").use { it.setString(1, key(name)); it.setInt(2, world); it.executeUpdate() }
+            c.prepareStatement("INSERT INTO $MODE (name, world, mode) VALUES (?, ?, ?)").use { it.setString(1, key(name)); it.setInt(2, world); it.setString(3, mode); it.executeUpdate() }
+        }
+    }
+
+    /** The mode [chose] gave [name]@[world], or null. */
+    fun chosen(name: String, world: Int = here()): String? = db { c ->
+        c.prepareStatement("SELECT mode FROM $MODE WHERE name = ? AND world = ?").use { s -> s.setString(1, key(name)); s.setInt(2, world); s.executeQuery().use { r -> if (r.next()) r.getString(1) else null } }
     }
 
     private fun madeSince(owner: String, since: Long): Int = db { c ->
@@ -293,7 +316,7 @@ object Characters {
     /** [name]@[world] is no more (deleted): its row and its driven mark go. */
     fun remove(name: String, world: Int) {
         db { c ->
-            for (t in listOf(TABLE, DRIVEN)) c.prepareStatement("DELETE FROM $t WHERE name = ? AND world = ?").use { it.setString(1, key(name)); it.setInt(2, world); it.executeUpdate() }
+            for (t in listOf(TABLE, DRIVEN, MODE)) c.prepareStatement("DELETE FROM $t WHERE name = ? AND world = ?").use { it.setString(1, key(name)); it.setInt(2, world); it.executeUpdate() }
         }
         // its last world gone, the name's made-without-a-password mark goes too: a new character of the name starts clean
         if (worldsOf(name).isEmpty()) passwordSet(name)
