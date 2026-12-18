@@ -69,8 +69,8 @@ object ClientJar {
     }
 
     /** The friends' zips by the system a download names, by how their file's name ends (client/justfile friends-zips:
-     *  <the client's brand>-windows-x64.zip, osrs-academy-mac.zip ...). */
-    val DOWNLOADS = mapOf("windows" to "-windows-x64.zip", "mac" to "-mac.zip")
+     *  <the client's brand>-windows-x64.zip, osrs-academy-mac.zip ...; Linux's with config's client_linux). */
+    val DOWNLOADS = mapOf("windows" to "-windows-x64.zip", "mac" to "-mac.zip", "linux" to "-linux-x64.zip")
 
     /** The zip for [os] the last ship placed in [dir]: the newest file whose name ends as [DOWNLOADS] says; null: none. */
     fun zip(os: String, dir: File = dir()): File? =

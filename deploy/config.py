@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, client_linux, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -1086,6 +1086,8 @@ def get(c: dict, key: str) -> str:
         return brand_file(c)
     if key == "client_icon":
         return client_icon(c)
+    if key == "client_linux":  # the players' zips include a Linux one (client/justfile friends-zips)
+        return "true" if c.get("client_linux") else ""
     if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])

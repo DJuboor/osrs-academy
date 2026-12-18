@@ -107,6 +107,8 @@ jre_mac_arm64 := "OpenJDK11U-jre_aarch64_mac_hotspot_11.0.33.1_1.tar.gz"
 jre_mac_arm64_sha256 := "207b126d486e57135b8e82cd7679cfa1c87e9f9c5378f7c5c5aa214ee4b3fea5"
 jre_mac_x86_64 := "OpenJDK11U-jre_x64_mac_hotspot_11.0.33.1_1.tar.gz"
 jre_mac_x86_64_sha256 := "e1ca13a72997986ae348ad38aa661807184295c41ec689b2b28f135a6b9cbb5b"
+jre_linux := "OpenJDK11U-jre_x64_linux_hotspot_11.0.33.1_1.tar.gz"
+jre_linux_sha256 := "e32167b352a56497b0ac401409321c00948e0a4131d9d1f92abf0f901e7bf62d"
 
 # build, then the players' zips in target/friends/ (Windows x64, Mac on Apple silicon or Intel): the client and sprites as `install`
 # puts them, the downloadable client's config (deploy/config.py friends: the Express world's, a `domain`'s public names,
@@ -114,7 +116,8 @@ jre_mac_x86_64_sha256 := "e1ca13a72997986ae348ad38aa661807184295c41ec689b2b28f13
 # Windows folder, `OSRS Academy.app` on a Mac (a runtime for each chip inside: its launcher starts the Mac's own, so
 # there is one Mac download and nobody has to know their chip). The JREs are cached in target/jre. Another server's
 # name (config's web.name: deploy/config.py get brand) takes OSRS Academy's place in the files, folders and apps, and
-# config's client_icon the star's.
+# config's client_icon the star's. With config's client_linux, a Linux x64 zip too: friends/linux's launcher, which
+# installs the game in ~/.local/share/<name> with an app menu entry.
 [group("players' zips")]
 [doc("build, then the players' zips in target/friends/ (Windows x64, Mac) with a Java runtime inside")]
 friends-bundle: build friends-zips
@@ -182,7 +185,18 @@ friends-zips:
         if [ -n "${MAC_SIGN_ID:-}" ]; then friends/mac/notarize.sh "$app"; else codesign --force -s - "$app"; fi
     fi
 
-    for d in "$w" "$m"; do (cd "$out" && zip -qry "$(basename "$d").zip" "$(basename "$d")"); done
+    zips=("$w" "$m")
+    if [ -n "$(uv run -q --script ../deploy/config.py get client_linux)" ]; then # the Linux folder: Windows' with its launcher in the .bat's place
+        fetch "{{jre_linux}}" "{{jre_linux_sha256}}"
+        l="$out/$slug-linux-x64"
+        stage "$l"
+        mkdir -p "$l/runtime" && tar -xzf "$jre/{{jre_linux}}" -C "$l/runtime" --strip-components 1
+        named friends/linux/osrs-academy.sh > "$l/$slug.sh" && chmod 755 "$l/$slug.sh"   # its mode kept in the zip
+        named friends/README.txt | awk -v f=<(named friends/linux/README.txt) '/^At the login screen/ { while ((getline line < f) > 0) print line } { print }' > "$l/README.txt"
+        cp "${icon:-src/main/resources/saradomin.png}" "$l/icon.png"   # the app menu's: config's client_icon, else the window's own
+        zips+=("$l")
+    fi
+    for d in "${zips[@]}"; do (cd "$out" && zip -qry "$(basename "$d").zip" "$(basename "$d")"); done
     ls -l "$out"/*.zip
 
 # the Mac zip with its app signed by MAC_SIGN_ID and notarized by Apple (friends/mac/notarize.sh says what it needs);

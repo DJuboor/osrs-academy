@@ -607,13 +607,25 @@ def test_no_download_passes_through_the_website(base):
 
 def test_the_download_page_offers_four_ways_in_with_first_run_steps_hidden_until_offered():
     page = (serve.HERE / "pages/download.html").read_text()
-    for key in [*serve.DOWNLOADS, "ios", "server"]:
+    for key in ["windows", "mac", "ios", "server"]:  # and Linux's, hidden until offered (the next test)
         assert f'<div class="panel dl-card" data-os="{key}">' in page, key
     for key in [*serve.DOWNLOADS, "ios"]:
         assert f'<details class="how" data-os="{key}" hidden>' in page
     assert "Run anyway" in page and "Open Anyway" in page and 'href="/iphone"' in page
     assert "just up" in page and "just aws up" in page and 'href="{{link.repo}}" data-needs' in page
 
+
+def test_a_linux_zip_is_offered_only_where_a_ship_placed_one():
+    # Given a world whose ship placed a Linux zip beside Windows' (config's client_linux)
+    linux = {"http://express/api/client/version": (200, {"build": "abc1234", "downloads": {
+        "windows": {"file": "w.zip", "size": 7}, "linux": {"file": "example-world-linux-x64.zip", "size": 9}}})}
+    d = serve.Site({**CONFIG, "links": {}, "downloads": "/client/{build}/{file}"}, fetch=World(linux)).downloads()
+    # Then the page offers it, in its own card, which stays hidden on a site whose ships place none
+    assert [(p["key"], p["name"], p["url"]) for p in d["platforms"]] == [
+        ("windows", "Windows", "/client/abc1234/w.zip"), ("linux", "Linux", "/client/abc1234/example-world-linux-x64.zip")]
+    page = (serve.HERE / "pages/download.html").read_text()
+    assert '<div class="panel dl-card" data-os="linux" hidden>' in page and "~/.local/share" in page
+    assert "card.hidden = false" in (serve.HERE / "static/site.js").read_text() and "/Linux/.test(navigator.userAgent)" in (serve.HERE / "static/site.js").read_text()
 
 
 def test_a_signup_goes_to_the_account_home_with_the_token_and_the_visitors_address():

@@ -1056,6 +1056,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
     # And its players' client goes by its name and icon: the window, the zips, the apps and the files the proxy serves
     assert (config.get(c, "brand"), config.get(c, "brand_file")) == ("Example World", "example-world")
+    assert config.get(c, "client_linux") == "true"
     assert config.get(c, "client_icon") == str(tmp_path / "icon.png") and "example-world-[0-9a-z-]+[.]zip" in config.caddyfile(c)
     # And its own pages and files take the place of the website's
     assert (config.web_config(c)["site_dir"], config.services_env(c)["SITE_DIR"]) == ("/site", "site")
@@ -1113,7 +1114,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
     assert "WORLD_SUBNET" not in config.env(ours, "express")
-    assert (config.get(ours, "brand"), config.get(ours, "brand_file"), config.get(ours, "client_icon")) == ("OSRS Academy", "osrs-academy", "")
+    assert (config.get(ours, "brand"), config.get(ours, "brand_file"), config.get(ours, "client_icon"), config.get(ours, "client_linux")) == ("OSRS Academy", "osrs-academy", "", "")
     assert config.files(ours) == config.FILES
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
     assert not {"strange_box", "update_chat_line", "shop_prices_from_value"} & set(keys(config.render(ours, "express")))

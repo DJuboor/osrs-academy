@@ -11,6 +11,7 @@ login_modulus: ""                    # <login modulus>: the worlds' login key's 
 owners: []                           # <owner account>: `just owner add <name>`
 client_update_key: <update key>      # the clients trust this server's own builds: `just client signing-key` prints it
 client_icon: <icon file>             # a PNG for the client's window and the players' apps, from this file's folder; web.name is their name
+client_linux: true                   # a Linux zip beside Windows' and the Mac's, offered on the download page
 mail:                                # the website's mail; MAIL_USER and MAIL_PASSWORD go in the host's secrets.env
   backend: smtp
   host: <smtp host>

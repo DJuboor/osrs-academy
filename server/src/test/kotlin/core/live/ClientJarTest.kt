@@ -112,7 +112,7 @@ class ClientJarTest {
                 assertEquals("application/zip", c.contentType)
                 assertTrue(File(ClientJar.dir(), name).readBytes().contentEquals(c.inputStream.readBytes()))
             }
-            assertEquals(404, get("/api/client/download/linux").responseCode)
+            assertEquals(404, get("/api/client/download/linux").responseCode, "no Linux zip placed")
             assertEquals(404, get("/api/client/download/client.jar").responseCode)
         } finally {
             Access.file = wasFile; Access.open = wasOpen; token.delete()
