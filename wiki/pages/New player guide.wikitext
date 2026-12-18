@@ -39,7 +39,7 @@ The island teaches the controls in a set order; until it is finished no skill bu
 * '''25 coins''' in your bank.
 
 === The ironman choice ===
-Before you leave, the tutor asks whether you would like to be an Iron Man. '''I'd like to be an Iron Man''' offers '''Iron Man''', '''Hardcore Iron Man (one life)''' (a death makes you an ordinary ironman) or '''Ultimate Iron Man (no bank)'''; '''No Iron Man''' keeps an ordinary character. You can change your pick until you leave the island. An ironman cannot trade, use the Grand Exchange or pick up other players' drops, so everything comes from your own gathering, drops and shops (see [[Ironman]]).
+Before you leave, the tutor asks whether you would like to be an Iron Man. '''I'd like to be an Iron Man''' offers '''Iron Man''', '''Hardcore Iron Man (one life)''' (a death makes you an ordinary ironman), '''Ultimate Iron Man (no bank)''' or '''Group Iron Man (2 to 5 players)''' (a group of ironmen who trade and share a storage among themselves: one starts it and invites the others by name, who accept with the tutor; see [[Ironman#Group Iron Man|Group Iron Man]]); '''No Iron Man''' keeps an ordinary character. You can change your pick until you leave the island. An ironman cannot trade, use the Grand Exchange or pick up other players' drops, so everything comes from your own gathering, drops and shops (see [[Ironman]]).
 * '''This is the only chance.''' Nobody makes you an ironman later. A mode can be stepped down or given up afterwards (Hans, or the Lumbridge Guide), and a mode given up is gone for good.
 * An ironman on Express gives up the exchange and the bots' buying, which is most of Express's money (see [[Money making guide]]): pick it for the challenge, not for speed.
 

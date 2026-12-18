@@ -128,7 +128,7 @@ public final class AssistSession extends Pulse implements RequestModule {
 
 	@Override
 	public void open(Player player, Player target) {
-		if (player.getIronmanManager().checkRestriction() || target.getIronmanManager().checkRestriction()) {
+		if (player.getIronmanManager().checkRestriction(target) || target.getIronmanManager().checkRestriction(player)) { // academy: a Group Iron Man assists the group
 			return;
 		}
 		player.face(target);

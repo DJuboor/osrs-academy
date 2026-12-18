@@ -40,6 +40,9 @@ class PlayerSaver (val player: Player){
 
         fun write(name: String, json: String): Future<*> = writer.submit { try { if (!dry) writeNow(name, json) } catch (e: IOException) { e.printStackTrace() } }
 
+        /** Another file written in the saves' order (the groups' storage after the player save of its move). */
+        fun after(task: () -> Unit): Future<*> = writer.submit { try { if (!dry) task() } catch (e: IOException) { e.printStackTrace() } }
+
         /** Tests: saves' texts are built and handed over, and no file is written (a bench's thousands of autosaves a second). */
         @JvmStatic var dry = false
 

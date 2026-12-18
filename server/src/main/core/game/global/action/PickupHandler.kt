@@ -91,7 +91,7 @@ object PickupHandler {
      */
     @JvmStatic
     fun canTake(player: Player, item: GroundItem, type: Int): Boolean {
-        if (item.dropper != null && !item.droppedBy(player) && player.ironmanManager.checkRestriction()) {
+        if (item.dropper != null && !item.droppedBy(player) && player.ironmanManager.checkRestriction(item.dropper)) { // academy: a groupmate's drop is a Group Iron Man's to take
             return false
         }
         if (item.id == 8858 || item.id == 8859) {

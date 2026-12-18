@@ -415,6 +415,7 @@ object PacketProcessor {
         if (pkt is Packet.SlotSwitchMultiComponent) {
             if (pkt.destIface == 762) {
                 if (!pkt.player.interfaceManager.hasMainComponent(762)) return // academy: a bank's drags only with the bank open (they deposited from anywhere, mid-fight)
+                if (content.system.groupironman.GroupStorage.shown(pkt.player)) return // academy: the group's storage keeps its order (no drags into it or within it)
                 // academy: a tab dragged onto another moves there (a drag from the grid moves an item)
                 if (pkt.sourceIface == 762 && pkt.sourceChild != 73 && BankContainer.getArrayIndex(pkt.sourceChild) > -1) {
                     pkt.player.bank.moveTab(BankContainer.getArrayIndex(pkt.sourceChild), BankContainer.getArrayIndex(pkt.destChild))
@@ -449,6 +450,7 @@ object PacketProcessor {
         }
         else if (pkt is Packet.SlotSwitchSingleComponent) {
             if (pkt.iface == 762 && !pkt.player.interfaceManager.hasMainComponent(762)) return // academy: as above
+            if (pkt.iface == 762 && content.system.groupironman.GroupStorage.shown(pkt.player)) return // academy: as above
             val container = if (pkt.iface == 762) pkt.player.bank else pkt.player.inventory
             switchItem(pkt.sourceSlot, pkt.destSlot, container, pkt.isInsert, pkt.player)
         }
