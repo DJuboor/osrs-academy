@@ -173,6 +173,7 @@ object ServerConfigParser {
         ServerConstants.STRANGE_BOX = data.getBoolean("world.strange_box", true)
         ServerConstants.UPDATE_CHAT_LINE = data.getBoolean("world.update_chat_line", true)
         ServerConstants.SHOP_PRICES_FROM_VALUE = data.getBoolean("world.shop_prices_from_value", false)
+        ServerConstants.DG_START_ONE_SET = data.getBoolean("world.dg_start_one_set", false)
         ServerConstants.HOLIDAY_EVENT_RANDOMS = data.getBoolean("world.holiday_event_randoms", false)
         ServerConstants.FORCE_HALLOWEEN_EVENTS = data.getBoolean("world.force_halloween_randoms", false)
         ServerConstants.FORCE_CHRISTMAS_EVENTS = data.getBoolean("world.force_christmas_randoms", false)

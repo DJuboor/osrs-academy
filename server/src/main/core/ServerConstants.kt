@@ -366,6 +366,12 @@ class ServerConstants {
         @JvmField
         var SHOP_PRICES_FROM_VALUE = false
 
+        /** academy: a Dungeoneering floor's start room holds one set for the whole party and a pack no arms or armour
+         *  (world.dg_start_one_set; content.minigame.dungeoneering.StartRoom.party): off, the tables' two random pieces a
+         *  member and the pack's tier-1 gear as well */
+        @JvmField
+        var DG_START_ONE_SET = false
+
         @JvmField
         var HOLIDAY_EVENT_RANDOMS = false
 

@@ -11,6 +11,8 @@ import kotlin.random.Random
  * kind, a longbow or shortbow with 75 arrows, an elemental staff with 150 air and 75 mind runes, and each style's body
  * and legs. From 4, a pickaxe and a hatchet only where the floor asks for them, an anti-dragon shield only where a dragon
  * can come, and 490 to 510 rusty coins. A fish or tool is of any tier up to the party's best level less 20 (at most tier 8).
+ * With world.dg_start_one_set ([party]), from 4 the side tables also hold one set for the whole party, whatever its size:
+ * an armour piece and a weapon roll of the party's best style at its top tier, and a lower-tier spare roll of any style.
  */
 object StartRoom {
     private val M = Supplies.METALS; private val L = Supplies.LEATHERS; private val C = Supplies.CLOTHS; private val W = Supplies.WOODS
@@ -38,6 +40,50 @@ object StartRoom {
             (if (needs.hatchet) listOf("${M[cap(woodcutting)]} hatchet" to 1) else emptyList()) +
             (if (needs.dragon) listOf("Anti-dragon shield" to 1) else emptyList()) +
             listOf(COINS to (490..510).random(rnd))
+
+    enum class Style { MELEE, RANGED, MAGIC }
+
+    /** The party's one set (complexity 4 to 6, world.dg_start_one_set): an armour piece, a weapon roll, a spare roll. */
+    data class PartySet(val armour: List<Pair<String, Int>>, val primary: List<Pair<String, Int>>, val secondary: List<Pair<String, Int>>)
+
+    /** [tier]'s armour piece [piece] of [style]: 601 names each "<material> <piece>", Ecto's run together (Ectorobe top). */
+    fun armourName(style: Style, tier: Int, piece: String): String {
+        val mat = when (style) { Style.MELEE -> M; Style.RANGED -> L; Style.MAGIC -> C }[tier]
+        return if (mat == "Ecto") "$mat$piece" else "$mat $piece"
+    }
+
+    private fun pieces(style: Style, rnd: Random): List<String> = when (style) {
+        Style.MELEE -> listOf("full helm", if (rnd.nextBoolean()) "platebody" else "chainbody", "platelegs", "gauntlets", "boots", "kiteshield")
+        Style.RANGED -> listOf("coif", "body", "chaps", "vambraces", "boots")
+        Style.MAGIC -> listOf("hood", "robe top", "robe bottom", "gloves", "shoes")
+    }
+
+    /** The combat runes a Magic level of [magic] casts with: mind for strikes, chaos for bolts, blood from waves. */
+    fun combatRune(magic: Int): String = when { magic < 17 -> "Mind rune"; magic < 62 -> "Chaos rune"; else -> "Blood rune" }
+
+    private fun runes(magic: Int, each: IntRange, rnd: Random): List<Pair<String, Int>> =
+        (listOf("Air rune", combatRune(magic)) + listOf("Water rune", "Earth rune", "Fire rune").shuffled(rnd).take(1)).take(2 + rnd.nextInt(2)).map { it to each.random(rnd) }
+
+    /** A weapon roll of [style] at [tier]: [arrows] with a longbow; [runes] of each kind, some essence and maybe a staff. */
+    private fun roll(style: Style, tier: Int, magic: Int, arrows: IntRange, runes: IntRange, staff: Boolean, rnd: Random): List<Pair<String, Int>> = when (style) {
+        Style.MELEE -> listOf("${M[tier]} ${MELEE_WEAPONS.random(rnd)}" to 1)
+        Style.RANGED -> listOf("${W[tier]} longbow" to 1, "${M[tier]} arrows" to arrows.random(rnd))
+        Style.MAGIC -> runes(magic, runes, rnd) + (0 until rnd.nextInt(3)).map { "Rune essence" to (20..40).random(rnd) } +
+            (if (staff) listOf(ELEMENTAL_STAVES.random(rnd) to 1) else emptyList())
+    }
+
+    /** The party's one set for its best levels in [level] (a skill's best): the spare a lower tier than the party could use in ITS style. */
+    fun party(level: (Int) -> Int, rnd: Random): PartySet {
+        val melee = maxOf(level(Skills.ATTACK), level(Skills.STRENGTH)); val magic = level(Skills.MAGIC)
+        val (style, best) = listOf(Style.MELEE to melee, Style.RANGED to level(Skills.RANGE), Style.MAGIC to magic).maxByOrNull { it.second }!!
+        val top = cap(best)
+        val second = Style.values().random(rnd)
+        val secondLevel = when (second) { Style.MELEE -> level(Skills.ATTACK); Style.RANGED -> level(Skills.RANGE); Style.MAGIC -> magic }
+        val low = cap(secondLevel).let { if (it == 0) 0 else rnd.nextInt(it) }
+        return PartySet(listOf(armourName(style, top, pieces(style, rnd).random(rnd)) to 1),
+            roll(style, top, magic, 100..110, 20..40, true, rnd),
+            roll(second, low, minOf(secondLevel, magic), 30..39, 10..20, rnd.nextInt(5) == 0, rnd))
+    }
 
     /** [n] fish for a party whose best Hitpoints is [hitpoints]. */
     fun fish(n: Int, hitpoints: Int, rnd: Random): List<String> = List(n) { FISH[rnd.nextInt(cap(hitpoints) + 1)] }
@@ -73,7 +119,10 @@ object StartRoom {
     fun lay(d: Dungeon, rnd: Random) {
         fun at(xy: Pair<Int, Int>) = d.map.tile(d.layout.start, xy.first, xy.second)
         val best = { skill: Int -> d.players.maxOf { core.api.getStatLevel(it, skill) } }
-        val gear = if (d.settings.complexity <= 3) sets(rnd) else listOf(tools(needs(d), best(Skills.MINING), best(Skills.WOODCUTTING), rnd))
+        val tools = { listOf(tools(needs(d), best(Skills.MINING), best(Skills.WOODCUTTING), rnd)) }
+        val gear = if (d.settings.complexity <= 3) sets(rnd)
+            else if (core.ServerConstants.DG_START_ONE_SET) party(best, rnd).let { listOf(it.armour, it.primary, it.secondary) } + tools()
+            else tools()
         for ((i, pile) in gear.withIndex()) for ((n, c) in pile) put(n, c, at(SIDE[i]))
         for (f in fish(if (d.settings.complexity <= 3) 9 else 7, best(Skills.HITPOINTS), rnd)) put(f, 1, at(MIDDLE.random(rnd)))
     }
