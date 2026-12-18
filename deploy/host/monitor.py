@@ -16,6 +16,8 @@ and when it is ok again, never every five minutes; a noisy check must hold its n
 day (`digest_hour`, UTC; or `recap_at`, "HH:MM" in the host's own time, which does not move with summer time) one line sums
 the day. Channels, each optional: a Discord webhook, an SNS topic (the AWS CLI
 with the instance's role) and email through config.yaml's `mail:`. A message no channel took is sent again next run.
+With `alerts: {discord_embeds: true}` a Discord webhook gets each message as an embed in plain words (discord_embeds.py);
+with `recap_counts: true` the daily summary also counts restarts, time offline, speed and alerts since the last one (recap.py).
 
 Each run, and each silence, also writes the website's status file (<data_dir>/web/status/status.json, web/serve.py's
 --status): until when a ship restarts the worlds (the `world.` checks' silence, which `just ship` sets and lifts) and the
@@ -32,10 +34,19 @@ import smtplib
 import socket
 import ssl
 import subprocess
+import sys
 import time
 import urllib.request
 from email.message import EmailMessage
 from pathlib import Path
+
+try:  # beside this file: the embeds and the summary's counts (`alerts: {discord_embeds, recap_counts}`); run from stdin
+    # (`just status test`, `table`) they are not there, and the plain messages go
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import discord_embeds
+    import recap
+except Exception:
+    discord_embeds = recap = None
 
 DEFAULTS = {
     "disk_warn": 80, "disk_alert": 90,      # percent used, of space and of inodes
@@ -50,6 +61,8 @@ DEFAULTS = {
     "boot_s": 300,                          # a world this young may still be starting
     "digest_hour": 14,                      # UTC; -1: no digest
     "recap_at": "",                         # "HH:MM", the host's local time: the digest then, in place of digest_hour
+    "discord_embeds": False,                # a Discord webhook's messages as embeds in plain words (discord_embeds.py)
+    "recap_counts": False,                  # the daily summary also counts restarts, time offline, speed, alerts (recap.py)
 }
 RANK = {"ok": 0, "warn": 1, "alert": 2}
 Row = dict  # key, level, value, and `hold`: the runs a new level must last before it is told
@@ -352,6 +365,8 @@ def send(cfg: dict, subject: str, text: str) -> bool:
     if hook:
         tried += 1
         body = json.dumps({"content": f"**{subject}**\n{text}"[:1900]}).encode()
+        if discord_embeds and cfg.get("thresholds", {}).get("discord_embeds"):
+            body = discord_embeds.message(hook, cfg, subject, text, body)
         try:  # Discord refuses urllib's own User-Agent
             urllib.request.urlopen(urllib.request.Request(hook, body, {"Content-Type": "application/json", "User-Agent": "rs-monitor"}), timeout=10)
             took += 1
@@ -454,6 +469,11 @@ def main() -> int:
         print(table(rows, state, quiet))
         return 0
     told = changes(rows, state, quiet) + [f"restart    {e}" for e in events]
+    if recap and cfg.get("thresholds", {}).get("recap_counts"):
+        try:  # this check's part of the summary's counts (it may add a restart health.log told of to `told`)
+            cfg["recap"] = recap.check(cfg, state, rows, events, told, list(quiet))
+        except Exception as e:  # the check itself must go on: the digest's own line then
+            print(f"monitor: the summary's counts failed ({type(e).__name__}: {e})")
     outbox = state.pop("unsent", []) + ([f"{stamp}\n" + "\n".join(told)] if told else [])
     worst = max((r["level"] for r in rows), key=RANK.get)
     if outbox:
@@ -466,6 +486,8 @@ def main() -> int:
         print(f"{stamp} digest: {line}")
         if o.dry or send(cfg, f"{cfg['name']} daily: {worst}", line):
             state["digest"], state["day"] = due or state["today"], {"people": {}, "tick": {}, "restarts": 0}
+            if "recap" in cfg:
+                recap.sent(state)
     publish(cfg, data, state, quiet)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")

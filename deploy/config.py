@@ -562,7 +562,7 @@ def monitor(c: dict, h: str, alerts: bool = True) -> dict:
     worlds = [{"name": n, "title": table(c, n).get("list_name") or table(c, n)["name"], "id": w["id"], "port": 7790 + w["id"],
                "tick_ms": tick_ms(c, n)} for n, w in c["worlds"].items() if host(c, n) == h]
     return {
-        "name": d or c["address"], "data_dir": c["data_dir"], "worlds": worlds,
+        "name": d or c["address"], "brand": site_name(c), "data_dir": c["data_dir"], "worlds": worlds,
         "http": {"wiki": c["wiki"]["port"], "web": c["web"]["port"]} if here else {},
         "containers": [f"academy-{w['name']}-{s}-1" for w in worlds for s in ("server", "db")]
                       + ([f"academy-services-{s}-1" for s in ("wiki", "web") + (("tls",) if d else ())] if here else []),

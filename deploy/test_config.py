@@ -183,6 +183,7 @@ def test_the_hosts_check_is_told_its_worlds_services_names_and_channels(tmp_path
                                "academy-services-wiki-1", "academy-services-web-1", "academy-services-tls-1"]
     assert m["tls"] == ["example.org", "www.example.org", "wiki.example.org", "w6.play.example.org", "w5.play.example.org", "play.example.org"]
     assert m["http"] == {"wiki": 7810, "web": 7850} and m["backup_s3"] == "s3://rsb/backups" and m["thresholds"] == {"disk_warn": 70}
+    assert m["brand"] == "OSRS Academy"  # the name its messages go by (web.name, else the Express world's); plain text unless asked
     assert m["alerts"] == {"discord_webhook": "https://discord.example/hook", "sns_topic": "arn:aws:sns:us-east-1:1:t"} and m["mail"] == {}
     # and the table `just status` asks for carries no channel
     assert "alerts" not in config.monitor(c, "rs", alerts=False) and "mail" not in config.monitor(c, "rs", alerts=False)
@@ -1053,7 +1054,9 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.wiki_url(c) == "http://academy-services-wiki-1:7810"
     # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
     assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
-    assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
+    m = config.monitor(c, "local")
+    assert m["thresholds"]["recap_at"] == "07:00" and m["brand"] == "Example World"
+    assert m["thresholds"]["discord_embeds"] is True and m["thresholds"]["recap_counts"] is True  # its messages as embeds, with the counts
     # And its players' client goes by its name and icon: the window, the zips, the apps and the files the proxy serves
     assert (config.get(c, "brand"), config.get(c, "brand_file")) == ("Example World", "example-world")
     assert config.get(c, "client_linux") == "true"
