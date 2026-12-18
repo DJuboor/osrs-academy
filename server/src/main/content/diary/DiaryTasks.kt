@@ -62,37 +62,37 @@ object DiaryTasks {
         ),
     )
 
-    /** What each tier's reward does in this world (2009's item effects), a line each. */
+    /** What each tier's reward does in this world (2009's item effects): one paragraph a tier, which the client wraps. */
     private val PERKS: Map<DiaryType, Array<List<String>>> = mapOf(
         KARAMJA to arrayOf(
-            listOf("Karamja gloves 1: cheaper shops on Karamja", "and 15-coin boat trips to and from Karamja"),
-            listOf("Karamja gloves 2: also 10% more Agility XP", "in the Brimhaven Agility Arena and for its tickets"),
-            listOf("Karamja gloves 3: teleport to the gem mine", "under Shilo Village, and its ladder down"),
+            listOf("Karamja gloves 1: cheaper shops on Karamja and 15-coin boat trips to and from Karamja"),
+            listOf("Karamja gloves 2: also 10% more Agility XP in the Brimhaven Agility Arena and for its tickets"),
+            listOf("Karamja gloves 3: teleport to the gem mine under Shilo Village, and its ladder down"),
         ),
         VARROCK to arrayOf(
-            listOf("Varrock armour 1: a chance of an extra ore up to coal,", "and of two bars up to steel at the Edgeville furnace;", "16 battlestaves a day from Zaff; better Varrock prices"),
-            listOf("Varrock armour 2: extra ores up to mithril, two bars", "up to mithril; a chance of smithing faster;", "32 battlestaves a day"),
-            listOf("Varrock armour 3: extra ores and bars up to", "adamantite; 64 battlestaves a day;", "enter the Cooks' Guild and use its bank"),
+            listOf("Varrock armour 1: a chance of an extra ore up to coal, and of two bars up to steel at the Edgeville furnace; 16 battlestaves a day from Zaff; better Varrock prices"),
+            listOf("Varrock armour 2: extra ores up to mithril, two bars up to mithril; a chance of smithing faster; 32 battlestaves a day"),
+            listOf("Varrock armour 3: extra ores and bars up to adamantite; 64 battlestaves a day; enter the Cooks' Guild and use its bank"),
         ),
         LUMBRIDGE to arrayOf(
-            listOf("Explorer's ring 1: restore half your run energy", "once a day; the Explore emote"),
-            listOf("Explorer's ring 2: run energy twice a day; 30 Low Level", "Alchemy casts a day; a chance of an extra air, water,", "earth or fire rune per essence"),
-            listOf("Explorer's ring 3: run energy three times a day;", "teleport to the cabbage field south of Falador"),
+            listOf("Explorer's ring 1: restore half your run energy once a day; the Explore emote"),
+            listOf("Explorer's ring 2: run energy twice a day; 30 Low Level Alchemy casts a day; a chance of an extra air, water, earth or fire rune per essence"),
+            listOf("Explorer's ring 3: run energy three times a day; teleport to the cabbage field south of Falador"),
         ),
         FALADOR to arrayOf(
-            listOf("Falador shield 1: restore a quarter of your", "Prayer points once a day"),
-            listOf("Falador shield 2: restore half your Prayer once a day;", "10% more Farming XP at the patches north of Port Sarim"),
-            listOf("Falador shield 3: restore all your Prayer once a day;", "Wyson trades mole skins for white lily seeds"),
+            listOf("Falador shield 1: restore a quarter of your Prayer points once a day"),
+            listOf("Falador shield 2: restore half your Prayer once a day; 10% more Farming XP at the patches north of Port Sarim"),
+            listOf("Falador shield 3: restore all your Prayer once a day; Wyson trades mole skins for white lily seeds"),
         ),
         FREMENNIK to arrayOf(
-            listOf("Fremennik sea boots 1: Peer the Seer banks for you;", "the Fossegrimen gives your lyre two more charges"),
-            listOf("Fremennik sea boots 2: one free lyre teleport a day;", "operate them with a raw shark to charge an empty lyre"),
-            listOf("Fremennik sea boots 3: Advisor Ghrim can set", "your lyre to take you to Waterbirth Island"),
+            listOf("Fremennik sea boots 1: Peer the Seer banks for you; the Fossegrimen gives your lyre two more charges"),
+            listOf("Fremennik sea boots 2: one free lyre teleport a day; operate them with a raw shark to charge an empty lyre"),
+            listOf("Fremennik sea boots 3: Advisor Ghrim can set your lyre to take you to Waterbirth Island"),
         ),
         SEERS_VILLAGE to arrayOf(
-            listOf("Seers' headband: 30 flax a day from Geoffrey;", "a chance of extra arrows when fletching"),
-            listOf("Headband: 60 flax a day; 10% more XP cutting maples;", "two logs from normal trees in Seers' Village"),
-            listOf("Headband: 120 flax a day; faster spinning in Seers';", "the Lady of the Lake enhances Excalibur"),
+            listOf("Seers' headband: 30 flax a day from Geoffrey; a chance of extra arrows when fletching"),
+            listOf("Headband: 60 flax a day; 10% more XP cutting maples; two logs from normal trees in Seers' Village"),
+            listOf("Headband: 120 flax a day; faster spinning in Seers'; the Lady of the Lake enhances Excalibur"),
         ),
     )
 
