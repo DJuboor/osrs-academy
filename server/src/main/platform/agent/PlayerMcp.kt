@@ -47,7 +47,7 @@ object PlayerMcp {
         "wait_event", "travel_to", "find", "bank", "bank_deposit", "bank_withdraw", "bank_preset", "shop", "shop_buy", "shop_sell",
         "ge_offer", "ge_status", "ge_abort", "ge_collect", "ge_book", "ge_select", "ge_history", "price", "price_categories", "value",
         "duel_standings", "quests", "quest_helper", "questing_status", "lookup", "places", "wiki",
-        "pm", "chat", "interface", "prayer", "emote", "special", "examine", "trade", "duel", "move_item", "friends", "clan", "group", "diary",
+        "pm", "chat", "interface", "prayer", "emote", "special", "examine", "trade", "duel", "move_item", "friends", "clan", "group", "group_ironman", "diary",
         "report_bug", "copilot_status", "copilot_finish", "command", "ge_modify", "collection_log", "hiscores", "questing_shop", "reclaim",
         "questing", "beta_tests", "beta_start", "beta_result", "beta_end", "ladder_queue", platform.live.Ladder.STEP, "tournament",
     )
@@ -57,7 +57,7 @@ object PlayerMcp {
     val BETA = setOf("beta_tests", "beta_start", "beta_result", "beta_end")
     /** The tools that only look: a player's AI has these (and `advise`) while its player is at the controls. */
     val LOOKS = setOf("observe", "interface", "examine", "find", "wait_event", "lookup", "wiki", "places", "price", "price_categories", "value",
-        "quests", "quest_helper", "questing_status", "duel_standings", "ge_status", "ge_history", "ge_book", "diary", "collection_log", "hiscores", "beta_tests")
+        "quests", "quest_helper", "questing_status", "duel_standings", "ge_status", "ge_history", "ge_book", "diary", "collection_log", "hiscores", "beta_tests", "group_ironman")
 
     /** Whether [tool] works on this world: a questing or manual-test world's own there only, the rest everywhere. */
     fun works(tool: String): Boolean = when (tool) {
@@ -208,20 +208,84 @@ object PlayerMcp {
                 c + ("copilot" to if (c["worldId"] == here) Copilot.session(c["name"].toString())?.state else there[c["character"].toString()])
             }, "worlds" to Characters.worlds().map { Characters.worldKey(it) })
         },
-        Tool("create_character", "Make a new character on a world (normal, express, quest, beta): a new name, or a name of yours on a world it is not on yet (an agent: new names only). At most ${Characters.MAX} characters an account and ${Characters.PER_DAY} new a day. Then play it by passing character: name@world (call login first).",
-            mapOf("world" to mapOf("type" to "string", "description" to "the world: normal, express, quest or beta"), "name" to mapOf("type" to "string", "description" to "1-12 letters, numbers and spaces")), listOf("world", "name")) { args ->
+        Tool("create_character", "Make a new character on a world (normal, express, quest, beta): a new name, or a name of yours on a world it is not on yet (an agent: new names only). At most ${Characters.MAX} characters an account and ${Characters.PER_DAY} new a day. Then play it by passing character: name@world (call login first). " +
+            "mode is its Iron Man mode, picked as the Magic Tutor's choice before a character leaves Tutorial Island, on a world with Iron Men: normal (the default), ironman, hardcore, ultimate or group. " +
+            "A Group Iron Man is one of a group of 2 to ${content.system.groupironman.GroupIronman.MAX} from the start: group names it, which the character joins when a member invited this name and starts otherwise; invite names the players its group invites, made yet or not, each of whom joins by being made with that group's name. " +
+            "A character joins a group only as it is made, as a player accepts only on the island. Members trade, take each other's drops and assist only within the group, and share a storage: group_ironman shows the group, and bank_deposit and bank_withdraw with side group use its storage.",
+            mapOf("world" to mapOf("type" to "string", "description" to "the world: normal, express, quest or beta"), "name" to mapOf("type" to "string", "description" to "1-12 letters, numbers and spaces"),
+                "mode" to mapOf("type" to "string", "enum" to Tutorial.MODES.keys.toList(), "description" to "its Iron Man mode, default normal"),
+                "group" to mapOf("type" to "string", "description" to "mode group: the group's name (1-${content.system.groupironman.GroupIronman.NAME_LENGTH} letters, numbers and spaces), joined if it invited this name, else started"),
+                "invite" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "mode group: names the group invites")), listOf("world", "name")) { args ->
             val world = Characters.worldId(args["world"].toString()) ?: throw ToolError("no world named ${args["world"]}: ${Characters.worlds().joinToString { Characters.worldKey(it) }}")
             val grant = args["grant"] as McpTokens.Grant
             if (grant.kind == McpTokens.Grant.MANAGER) throw ToolError("a machine makes no characters: its agents do, each with its own token (POST /api/agents/token)", "out_of_scope")
-            try {
-                val made = Characters.create(args["player"].toString(), world, args["name"].toString(), args["address"].toString(), fresh = grant.kind == McpTokens.Grant.AGENT)
-                // an agent's new character is its own (its alts); a player grant's is the player's
-                if (grant.kind == McpTokens.Grant.AGENT) AccountAgents.own(args["player"].toString(), grant.agent!!, made.name, made.world)
-                mapOf("character" to Characters.full(made))
+            val mode = Tutorial.MODES[(args["mode"] ?: "normal").toString().trim().lowercase()] ?: throw ToolError("mode is one of ${Tutorial.MODES.keys.joinToString()}", "bad_arguments")
+            val group = args["group"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val invites = (args["invite"] as? List<*>)?.map { it.toString() } ?: listOfNotNull(args["invite"]?.toString()?.takeIf { it.isNotBlank() })
+            val grouped = mode == core.game.node.entity.player.link.IronmanMode.GROUP
+            if (!grouped && (group != null || invites.isNotEmpty())) throw ToolError("group and invite are for mode group", "bad_arguments")
+            if (grouped && group == null) throw ToolError("mode group needs group: the name of the group to start, or of one that invited this name", "bad_arguments")
+            val ironman = mode != core.game.node.entity.player.link.IronmanMode.NONE
+            // a mode is its world's (its groups, its Iron Man rule): made there, by that world's own create_character
+            if (ironman && world != Characters.here()) return@Tool askThere(world, "create_character", args, setOf("world", "name", "mode", "group", "invite"))
+            if (ironman && !core.ServerConstants.IRONMAN) throw ToolError("${Characters.worldName(world)} has no Iron Men: make the character with mode normal, or on a world that has them")
+            val name = args["name"].toString().trim()
+            if (group != null) game { Tutorial.group(name, group) }?.let { throw ToolError(it) }
+            val made = try { Characters.create(args["player"].toString(), world, name, args["address"].toString(), fresh = grant.kind == McpTokens.Grant.AGENT) }
+                catch (e: Characters.Refused) { if (group != null) game { Tutorial.ungroup(name) }; throw ToolError(e.message ?: "refused") }
+            // an agent's new character is its own (its alts); a player grant's is the player's
+            if (grant.kind == McpTokens.Grant.AGENT) AccountAgents.own(args["player"].toString(), grant.agent!!, made.name, made.world)
+            if (ironman) Characters.chose(made.name, made.world, mode.name)
+            mapOf("character" to Characters.full(made)) + (if (ironman) mapOf("mode" to args["mode"].toString().trim().lowercase()) else emptyMap()) +
+                (if (grouped) game { mapOf("invited" to invites.map { content.system.groupironman.GroupIronman.invite(name, it) }, "group" to Economy.groupView(made.name)) } else emptyMap())
+        },
+        Tool("create_group", "Make a whole Group Iron Man group at once: 2 to ${content.system.groupironman.GroupIronman.MAX} new characters of yours on a world with Iron Men, each a Group Iron Man and all members of one new group from the start (no invitations: they are all yours). All or none: if one cannot be made, none is, and the error says which and why. They count against your characters a day and in all, as create_character's do. Then play each by passing character: name@world (call login for each), as any character of yours; members trade with each other, take each other's drops and assist each other, and share the group's storage through bank_deposit and bank_withdraw with side group; group_ironman shows the group. To group with another account's characters, use create_character's mode group instead.",
+            mapOf("name" to mapOf("type" to "string", "description" to "the group's name: 1-${content.system.groupironman.GroupIronman.NAME_LENGTH} letters, numbers and spaces, not another group's on that world"),
+                "characters" to mapOf("type" to "array", "items" to mapOf("type" to "string"), "description" to "2-${content.system.groupironman.GroupIronman.MAX} new names (1-12 letters, numbers and spaces each)"),
+                "world" to mapOf("type" to "string", "description" to "the world: normal, express, quest or beta")), listOf("name", "characters", "world")) { args ->
+            val world = Characters.worldId(args["world"].toString()) ?: throw ToolError("no world named ${args["world"]}: ${Characters.worlds().joinToString { Characters.worldKey(it) }}")
+            val grant = args["grant"] as McpTokens.Grant
+            if (grant.kind == McpTokens.Grant.MANAGER) throw ToolError("a machine makes no characters: its agents do, each with its own token (POST /api/agents/token)", "out_of_scope")
+            val names = ((args["characters"] as? List<*>) ?: throw ToolError("characters is a list of names", "bad_arguments")).map { Characters.key(it.toString()) }
+            val max = content.system.groupironman.GroupIronman.MAX
+            if (names.size !in 2..max) throw ToolError("a group is 2 to $max characters", "bad_arguments")
+            names.groupBy { it }.filter { it.value.size > 1 }.keys.firstOrNull()?.let { throw ToolError("$it is named twice", "bad_arguments") }
+            if (world != Characters.here()) return@Tool askThere(world, "create_group", args, setOf("name", "characters", "world"))
+            if (!core.ServerConstants.IRONMAN) throw ToolError("${Characters.worldName(world)} has no Iron Men: make the group on a world that has them")
+            val account = args["player"].toString()
+            val fresh = grant.kind == McpTokens.Grant.AGENT
+            // every character checked before any is made, the account's limits counting them all
+            for (n in names) Characters.refusal(account, world, n, fresh = fresh, more = names.size)?.let { throw ToolError("$n: $it") }
+            game { Tutorial.group(names, args["name"].toString()) }?.let { throw ToolError(it) }
+            val made = ArrayList<Characters.Char>()
+            for (n in names) {
+                try { made += Characters.create(account, world, n, args["address"].toString(), fresh = fresh) }
+                catch (e: Characters.Refused) {
+                    game { names.forEach { Tutorial.ungroup(it) } }
+                    throw ToolError("$n: ${e.message}" + (if (made.isEmpty()) "" else "; ${made.joinToString { Characters.full(it) }} were made as ordinary characters before it"))
+                }
             }
-            catch (e: Characters.Refused) { throw ToolError(e.message ?: "refused") }
+            for (c in made) {
+                if (fresh) AccountAgents.own(account, grant.agent!!, c.name, c.world)
+                Characters.chose(c.name, c.world, core.game.node.entity.player.link.IronmanMode.GROUP.name)
+            }
+            mapOf("characters" to made.map { Characters.full(it) }, "group" to game { Economy.groupView(names[0]) })
         },
     ) + platform.live.Ladder.tools.filter { it.name in platform.live.Ladder.ACCOUNT }.map { t -> Tool(t.name, t.description, t.properties - "player", t.required - "player") { args -> t.run(args) } }
+    /** An account's [tool] for [world], another world of the group, asked of that world with the caller's [keys]: an
+     *  Iron Man mode and a group are the world's own. */
+    private fun askThere(world: Int, tool: String, args: Map<String, Any?>, keys: Set<String>): Any? {
+        val body = JSONValue.toJSONString(mapOf("jsonrpc" to "2.0", "id" to 1, "method" to "tools/call",
+            "params" to mapOf("name" to tool, "arguments" to args.filterKeys { it in keys })))
+        val there = Characters.worldName(world)
+        val r = try { Characters.forward(world, "/mcp", body, mapOf("Authorization" to "Bearer ${args["bearer"]}", "X-Forwarded-For" to args["address"].toString())) } catch (e: Exception) { null }
+            ?: throw ToolError("$there is not reachable from here; try again shortly", "unreachable")
+        val result = (JSONValue.parse(r.second) as? Map<*, *>)?.get("result") as? Map<*, *>
+        val answer = result?.get("structuredContent") as? Map<*, *> ?: throw ToolError("$there did not answer (${r.first}); try again shortly", "unreachable")
+        if (result["isError"] == true) throw ToolError(answer["message"].toString(), answer["error"].toString())
+        return answer
+    }
+
     /** Characters of this world a machine's `characters` listed lately, by name: its co-pilot serves their requests. */
     private val served = ConcurrentHashMap<String, Long>()
     private const val SERVED_MS = 30_000L

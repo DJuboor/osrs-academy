@@ -1,21 +1,25 @@
 package platform.agent
 
 import content.area.tutisland.*
+import content.system.groupironman.GroupIronman
 import core.api.closeOverlay
 import core.api.getAttribute
 import core.api.setAttribute
 import core.api.setVarbit
 import core.api.setVarp
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.IronmanMode
 import core.game.node.item.Item
 import core.game.world.map.Location
 import org.rs09.consts.Items
+import platform.accounts.Characters
 
 /**
  * Takes an agent's new account off Tutorial Island, as the magic tutor's "Yes, I'm ready" does
  * (TutorialMagicTutorDialogueFile, label leave:yes): tutorial complete, the starter pack and bank, Lumbridge. Agents
  * and alts start where the world is (a bank and a town nearby), as LostCity's did; a human's new account still gets
- * the island, because only the agent layer's login calls this.
+ * the island, because only the agent layer's login calls this. The island's Iron Man pick is made as create_character
+ * makes the character instead: its mode, and a group joined or started by name, which its first login takes ([arrive]).
  */
 object Tutorial {
     private val STARTER_PACK = arrayOf(
@@ -61,5 +65,51 @@ object Tutorial {
         p.unhook(TutorialDialogPreserver)
         p.unlock()
         p.properties.teleportLocation = LUMBRIDGE
+    }
+
+    // ---- the Magic Tutor's Iron Man pick, made as create_character makes the character ----
+
+    /** create_character's modes: the Magic Tutor's choices. */
+    val MODES = linkedMapOf("normal" to IronmanMode.NONE, "ironman" to IronmanMode.STANDARD, "hardcore" to IronmanMode.HARDCORE,
+        "ultimate" to IronmanMode.ULTIMATE, "group" to IronmanMode.GROUP)
+
+    private fun named(group: String) = group.trim().replace(Regex("\\s+"), " ")
+
+    /** The character [name], not made yet, joins [group] when a member invited it, else starts it, through the calls the
+     *  Magic Tutor's Group Iron Man choices make: an error to tell its maker, or null. On the game thread. */
+    fun group(name: String, group: String): String? {
+        GroupIronman.invitesFor(name).firstOrNull { it.name.equals(named(group), true) }?.let { return GroupIronman.join(name, it) }
+        val why = GroupIronman.create(name, group) ?: return null
+        return if (GroupIronman.all().any { it.name.equals(named(group), true) })
+            "$why ${Characters.key(name)} has no invitation to it: a member invites the name (create_character's invite) before its character is made." else why
+    }
+
+    /** [names], none made yet, as one new group [group]: the first starts it and invites the others, who each accept,
+     *  through the Magic Tutor's calls. An error naming whose step failed and why (none is then in it), or null. On the game thread. */
+    fun group(names: List<String>, group: String): String? {
+        GroupIronman.create(names[0], group)?.let { return "${names[0]}: $it" }
+        val g = GroupIronman.of(names[0])!!
+        for (n in names.drop(1)) {
+            val invited = GroupIronman.invite(names[0], n)
+            val why = if (g in GroupIronman.invitesFor(n)) GroupIronman.join(n, g) else invited
+            if (why != null) { names.takeWhile { it != n }.forEach { GroupIronman.leaveIsland(it) }; return "$n: $why" }
+        }
+        return null
+    }
+
+    /** [group]'s step taken back, its character not made: out of the group, an invitation it took kept for the next try. */
+    fun ungroup(name: String) {
+        val g = GroupIronman.of(name) ?: return
+        GroupIronman.leaveIsland(name, reinvite = g.members.firstOrNull() != Characters.key(name))
+    }
+
+    /** A new character's first login (no save yet): the mode its maker chose (create_character) is its own, as the Magic
+     *  Tutor would have set it on the island; a Group Iron Man's only while its group holds it. */
+    fun arrive(p: Player) {
+        val chosen = try { Characters.chosen(p.name) } catch (e: Exception) {
+            core.api.log(Tutorial::class.java, core.tools.Log.WARN, "${p.name}'s chosen mode was not read: $e"); null }
+        val mode = IronmanMode.values().firstOrNull { it.name == chosen } ?: return
+        if (mode == IronmanMode.GROUP && GroupIronman.of(p.name) == null) return
+        p.ironmanManager.mode = mode
     }
 }
