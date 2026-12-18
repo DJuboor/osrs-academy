@@ -40,6 +40,9 @@ defaults:
   map_hide_wilderness: true          # nobody the game counts as in the Wilderness is on the live map
   owner_networks: [<home network>]   # owners and administrators log in only from these IPv4 networks; unset: from anywhere
   game_feed: true                    # each world writes levels, quests, deaths and drops for the Discord game feed
+  strange_box: false                 # no strange box random event; a box held opens straight to a prize
+  update_chat_line: false            # an update's countdown is the client's timer alone, no chat line
+  shop_prices_from_value: true       # coin shops price from the item's value, not its 2009 store price
 
 host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
 ops:                                 # the host's Discord add-ons, each off unless named

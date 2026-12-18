@@ -1056,6 +1056,8 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
     # And its own pages and files take the place of the website's
     assert (config.web_config(c)["site_dir"], config.services_env(c)["SITE_DIR"]) == ("/site", "site")
+    # And its own game dials: no strange box, no update chat line, shops at the item's value
+    assert (world["strange_box"], world["update_chat_line"], world["shop_prices_from_value"]) == ("false", "false", "true")
     # And its owners and administrators sign in, and its staff portal answers, only from its own network
     assert world["owner_networks"] == '["192.168.20.0/26"]'
     assert "\t@staff_away {\n\t\tpath /admin /admin/* /api/admin /api/admin/*\n\t\tnot remote_ip 192.168.20.0/26\n\t}\n\thandle @staff_away {\n\t\trespond 404" in config.caddyfile(c)
@@ -1108,6 +1110,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
     assert "WORLD_SUBNET" not in config.env(ours, "express")
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
+    assert not {"strange_box", "update_chat_line", "shop_prices_from_value"} & set(keys(config.render(ours, "express")))
     assert "owner_networks" not in keys(config.render(ours, "express")) and "@staff_away" not in config.caddyfile({**ours, "domain": "example.org"})
 
 

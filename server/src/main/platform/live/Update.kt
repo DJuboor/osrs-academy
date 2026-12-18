@@ -122,7 +122,7 @@ object Update {
     fun countdown(seconds: Int, message: String?): Int {
         if (SystemManager.isUpdating()) return remaining() // one ship at a time: the timer already runs
         if (realPlayers() == 0) return 0
-        for (p in Repository.players) if (p != null && p.isActive) {
+        if (ServerConstants.UPDATE_CHAT_LINE) for (p in Repository.players) if (p != null && p.isActive) {
             sendMessage(p, "<col=ff0000>Update in ${clock(seconds)}${if (message != null) ": $message" else "."}</col>")
         }
         SystemManager.getUpdater().setCountdown((seconds * 1000L / ServerConstants.TICK_MS).toInt())

@@ -136,6 +136,7 @@ is under it.
 | `web/serve.py` `Site.part`, `deploy/config.py` `site_dir` | A site's own pages and static files (`web.site_dir`) in place of the website's of the same name | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `45ef56d8c`, `513585e71`, `4314d9b66`, `d6f941da6` | AGPL-3.0 |
 | `deploy/docker/world.subnet.yml`, `deploy/config.py` `env()`'s `WORLD_SUBNET` | A world's Docker network pinned to its config's `subnet` and `bridge`, for a host's firewall rules | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `b2fda1f68` | AGPL-3.0 |
 | `server/src/main/platform/accounts/OwnerNetworks.kt`, `deploy/config.py` `caddyfile()`'s `@staff_away` | Owner and administrator logins only from `owner_networks`, the staff portal only from `web.admin_networks` | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `33df40a4b`, `ea01be29f`, `c2e5be83d` | AGPL-3.0 |
+| `server/src/main/core/ServerConstants.kt` `STRANGE_BOX`, `UPDATE_CHAT_LINE`, `SHOP_PRICES_FROM_VALUE`; `content/event/random/StrangeBox.kt` `openWithoutPuzzle`; `core/game/shops/Shop.kt` `basePrice` | A world's own dials: no strange box, an update's countdown without its chat line, shops priced from the item's value | Ported from Rooscape, https://github.com/Roodwick/rooscape (a fork of this repository): `271c0cbf3`, `a3cea355f`, `bcc9cb780` | AGPL-3.0 with the server |
 
 ## Client
 
