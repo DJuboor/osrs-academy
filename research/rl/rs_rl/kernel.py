@@ -240,6 +240,12 @@ def seat_loadouts(lib: ctypes.CDLL, prefix: str, k, kits: list | None, seats: in
                 raise ValueError(f"kits[{a}] is no loadout: {kit}")
 
 
+def pool_text(pool: list) -> bytes:
+    """reset_args' pool as its kernel reads it."""
+    brackets = pool if isinstance(pool[0], list) else [pool]
+    return "\n\n".join("\n".join(e if isinstance(e, str) else "|".join(e) for e in b) for b in brackets).encode()
+
+
 def rune_saving(lib: ctypes.CDLL, prefix: str, k, share: float | None) -> None:
     """reset_args' rune_saving in a minigame's kernel (a duel's is made with it): the share of casts that use no runes."""
     if share:
@@ -253,10 +259,8 @@ def seat_pool(lib: ctypes.CDLL, prefix: str, k, pool: list | None, seed: int) ->
     seat's loadout text, or a whole side's as a tuple of them."""
     if not pool:
         return
-    brackets = pool if isinstance(pool[0], list) else [pool]
-    text = "\n\n".join("\n".join(e if isinstance(e, str) else "|".join(e) for e in b) for b in brackets)
     lib.rtd_pool.argtypes = [ctypes.c_int32, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int64]
-    if not lib.rtd_pool(DUEL_KINDS[prefix], k, text.encode(), seed):
+    if not lib.rtd_pool(DUEL_KINDS[prefix], k, pool_text(pool), seed):
         raise ValueError("reset_args' pool holds a text that is no loadout")
 
 
@@ -266,6 +270,10 @@ def pool_drawn(env) -> np.ndarray:
     if isinstance(env, (KernelCavesEnv, KernelZukEnv)):
         return env.info[:, 21 if isinstance(env, KernelCavesEnv) else 14].astype(np.int32)
     out, at = np.full(env.agents, -1, np.int32), 0
+    if isinstance(env, KernelSeatEnv):
+        env.lib.rss_drawn.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        env.lib.rss_drawn(env.k, out.ctypes.data_as(ctypes.c_void_p))
+        return out
     prefix = getattr(env, "PREFIX", "rsf" if isinstance(env, KernelFogEnv) else "rsk")
     env.lib.rtd_drawn.argtypes = [ctypes.c_int32, ctypes.c_void_p, ctypes.c_void_p]
     for h, m in zip(getattr(env, "handles", None) or [env.k], [g[1] for g in getattr(env, "groups", [])] or [env.agents]):
@@ -1624,7 +1632,13 @@ class KernelSeatEnv(Counted):
     boss_trip draws one of the first three) and prayer_pay (R43's
     probe, the kernel's own: {melee, ranged, magic} weights on the step's prayer correctness by the swing's style) and kit_draw (R43's gear draw,
     the kernel's own: {"tank": share}, each kit's defender the best the levels allow, that share on a brew-and-restore pack) and floor (R43:
-    the bosses' and bodyguards' drops on the room's floor as the engine rolls them, the inventory head's takes open). info.infos[i]["fight"] at an episode's end carries Boss.settle's info.fight for the seat (the
+    the bosses' and bodyguards' drops on the room's floor as the engine rolls them, the inventory head's takes open) and
+    bolt_effects (the world's dial, Express 2: a ranged loadout's enchanted bolts), walk_back (a party's member that died or
+    left stands outside for its legs back before it comes in again, info 40 its steps there) and carry (a team fight won goes
+    on into the next on what each standing seat has left, not in a new kit) and pool (the loadouts the episodes draw
+    from, as the duels' have it: seat_pool; a party of `room` draws a whole side's entry together, a member that starts over
+    under one it has played draws the next; pool_drawn tells). `kits`: one a row, None or a loadout's text (rs_rl.byok) the
+    row's player brings to every episode: its gear, levels, supplies and familiar. info.infos[i]["fight"] at an episode's end carries Boss.settle's info.fight for the seat (the
     hour's fields too) and whether it drew the short kit."""
 
     def __init__(self, agents: int, task: str = "boss_seat_hour", contract: dict | None = None, reset_args: dict | None = None, threads: int = 4):
@@ -1655,7 +1669,7 @@ class KernelSeatEnv(Counted):
         self.entries = [(e["name"], int(np.prod(e["shape"]))) for e in self.contract["observation"]]
         self.heads = [(m["name"], int(np.prod(m["shape"]))) for m in self.contract["masks"]]
         self.priv = int(self.contract["privileged"][0]["shape"][0])
-        self.k = None
+        self.k, self.kits = None, None
         self._make(0)
         sizes = np.zeros(3, np.uintp)
         lib.rss_sizes(self.k, sizes.ctypes.data_as(p))
@@ -1760,6 +1774,20 @@ class KernelSeatEnv(Counted):
                 raise ValueError("room: a boss_seat_hour task at one boss or a team fight, dividing its players")
             self.lib.rss_room.argtypes = [p, ctypes.c_size_t]
             self.lib.rss_room(self.k, room)
+        if a.get("bolt_effects", 1.0) != 1.0:  # the world's bolt_effects dial (Express 2) for a ranged loadout's bolts
+            self.lib.rss_bolt_effects.argtypes = [p, ctypes.c_double]
+            self.lib.rss_bolt_effects(self.k, float(a["bolt_effects"]))
+        if a.get("walk_back") or a.get("carry"):  # a party's member walks its legs back; a team fight won goes on into the next
+            self.lib.rss_trip.argtypes = [p, ctypes.c_int32, ctypes.c_int32]
+            self.lib.rss_trip(self.k, int(bool(a.get("walk_back"))), int(bool(a.get("carry"))))
+        self.lib.rss_loadout.argtypes = [p, ctypes.c_size_t, ctypes.c_char_p]
+        for r, kit in enumerate(self.kits or []):
+            if kit and not self.lib.rss_loadout(self.k, r, kit.encode()):
+                raise ValueError(f"kits[{r}] is no loadout a boss's room plays: {kit}")
+        if a.get("pool"):
+            self.lib.rss_pool.argtypes = [p, ctypes.c_char_p, ctypes.c_int64]
+            if not self.lib.rss_pool(self.k, pool_text(a["pool"]), seed):
+                raise ValueError("reset_args' pool holds a text that is no loadout a boss's room plays")
 
     def _own(self, acct: dict) -> None:
         """R10: an account with its own gear and pack (Boss.own) for every player, as the kernel's own kits have it

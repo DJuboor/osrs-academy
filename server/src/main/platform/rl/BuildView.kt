@@ -18,6 +18,18 @@ object BuildView {
         "for and with no one to read it against; whether it can cast a freeze now (the spell, its runes and level); whether it can heal " +
         "another player now"
 
+    /** The `mates` entry of a boss's room: each of up to [MATES] teammates, [MATE] a teammate. */
+    const val MATES = 3
+    val MATE = listOf("present", "melee", "ranged", "magic", "attack", "defence", "strength", "hitpoints", "ranged_level", "prayer", "magic_level", "can_freeze", "can_heal_others")
+    val MATE_COLUMNS = (1..MATES).flatMap { k -> MATE.map { "mate_${k}_$it" } }
+    const val MATES_DOC = "what each of this player's teammates brings (a party's other players, the first $MATES in their order: as they came " +
+        "into a team's fight, else the room's; zeros for none), thirteen each: there is one; it can attack in melee, ranged, magic now (the set " +
+        "and what it shoots or casts still carried); its seven levels / 99, untouched by potions and drains (hitpoints: its most); whether it can " +
+        "cast a freeze now; whether it can heal another player now"
+
+    /** A teammate's columns: [styles] melee, ranged and magic, whether it can attack in each now. */
+    fun mate(p: Player, styles: List<Boolean>): List<Double> = listOf(1.0) + styles.map { if (it) 1.0 else 0.0 } + LEVELS.map { p.skills.getStaticLevel(it) / 99.0 } + listOf(0.0, 0.0)
+
     /** The levels in a loadout text's order. */
     private val LEVELS = listOf(Skills.ATTACK, Skills.DEFENCE, Skills.STRENGTH, Skills.HITPOINTS, Skills.RANGE, Skills.PRAYER, Skills.MAGIC)
 

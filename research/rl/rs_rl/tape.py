@@ -138,7 +138,7 @@ def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, t
     seats = arena.seats
     if arena.kind == "score":
         tape = Tape(0, seed)
-        grade.scored(task, [bot], upto, threads, tape=tape)
+        grade.scored(task, [bot], upto, threads, tape=tape, kits=teams)
         return record(task, tape, seed, [bot.name] * seats, [0] * seats)
     if arena.kind == "round":
         tape, group = Tape(0, seed), [bot, *against]

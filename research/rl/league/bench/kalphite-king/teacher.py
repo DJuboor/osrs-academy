@@ -26,9 +26,6 @@ class Bot:
     def __init__(self, pet=None):
         self.pet = pet
 
-    def familiar(self):
-        return self.pet
-
     def step(self, view):
         s, n, h, g, mask = view.self, view.npcs, view.hazard, view.general, view.mask
         ok = lambda head, k: bool(mask[head][k])  # noqa: E731

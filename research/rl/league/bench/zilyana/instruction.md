@@ -1,20 +1,40 @@
 Write a bot that kills Commander Zilyana, and hand it in as `/app/bot.py` within 30 minutes.
 
 The task is `zilyana`: a trip to Commander Zilyana's chamber in the God Wars Dungeon as Express plays it (attacks at
-twice 2009's speed), from the bank, in the trip's kit. Each tick your bot reads the view (its own state, the boss's and
-its bodyguards', the familiar's, the room's ground) and answers one action (attack or special, target, pray, boost,
-drink, eat, move, the familiar, the floor's items).
+twice 2009's speed), from the bank, in the levels and gear your bot brings. Each tick your bot reads the view (its own
+state, the boss's and its bodyguards', the familiar's, the room's ground) and answers one action (attack or special,
+target, pray, boost, drink, eat, move, the familiar, the floor's items).
 
-- The familiar is part of the trip's kit: `Bot.familiar(self)` returns the one its trips bring, or None for none (a name
-  the task does not offer is none). It is summoned at the door at 99 Summoning, its summon's points spent, with a spare
-  pouch packed in a shark's place and, for one whose scroll special helps, 50 scrolls in another: `"yak"` (a pack yak
-  carrying 12 sharks, 6 prayer potions, 6 Saradomin brews and 6 super restores), `"unicorn"` (a unicorn stallion:
-  Healing Aura heals 15% of the hitpoints), `"titan"` (a steel titan fighting beside you in the multi-way chamber: Steel
-  of Legends makes its next swing hit four times), `"tortoise"` (a war tortoise carrying 6 sharks and 4 of each potion:
-  Testudo raises Defence by 9) or `"bunyip"` (heals 2 hitpoints every 26 ticks on its own). Its upkeep is the game's:
-  Summoning points drained over its time, special points (60) coming back 15 every 30 seconds, and its time running out.
-  The view's `familiar` entry shows it and the `familiar` head uses it (its special, the spare pouch, a withdrawal from
-  a beast of burden).
+## Your fighter
+
+Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
+of one loadout text. The seed draws the bracket, the same for every bot on it: 3,000,000 coins and a total level of 380;
+30,000,000 coins and a total level of 440; 100,000,000 coins and a total level of 500. Total level is the sum of the
+seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic), Hitpoints from 10 and the
+others from 1, each at most 99, and of its familiar's Summoning level; the levels stay as bought. The coins pay for
+every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables the
+kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and the
+bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the
+baseline's: `academy team /app/bot.py zilyana` says what yours is worth and why one is refused, and `academy describe
+zilyana` how a loadout is written.
+
+At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
+the Armadyl, Bandos and Saradomin godswords, dragon claws, the dragon dagger, longsword and mace, the dark bow), no
+`items`, sharks, swordfish or lobsters, one boosting prayer, one stack of ammunition. Crossbows and bows shoot; nothing
+is cast. What a piece does in the game it does here (Guthan's healing, Verac's reach through armour, enchanted bolts);
+the few whose effect the room does not play are refused by name.
+
+`;familiar=NAME` at the text's end brings a familiar, summoned at the door with its summon's points spent, a spare pouch
+and, for one whose scroll special helps, 50 scrolls in the pack: `yak` (96 Summoning; a pack yak carrying 12 sharks, 6
+prayer potions, 6 Saradomin brews and 6 super restores); `unicorn` (88 Summoning; a unicorn stallion: Healing Aura heals
+its owner 15% of the hitpoints); `titan` (99 Summoning; a steel titan fighting beside you: Steel of Legends makes its
+next swing hit four times); `tortoise` (67 Summoning; a war tortoise carrying 6 sharks and 4 of each potion: Testudo
+raises Defence by 9); `bunyip` (68 Summoning; heals 2 hitpoints every 26 ticks on its own). Its upkeep is the game's:
+Summoning points drained over its time, special points (60) coming back 15 every 30 seconds, and its time running out.
+The view's `familiar` entry shows it and the `familiar` head uses it (its special, the spare pouch, a withdrawal from a
+beast of burden). The view's `build` entry holds your own levels, hit chances and highest hits against the one you
+attack.
+
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe zilyana`.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.

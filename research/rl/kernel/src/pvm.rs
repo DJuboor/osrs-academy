@@ -42,8 +42,12 @@ pub const SLOTS: usize = 5;
 pub const TEAM_SLOTS: usize = 7;
 /// R41: the most players one fight holds (a party at one boss: env_reset's room, the Group Finder's Corp group of five)
 pub const PARTY: usize = 5;
-/// Hits in flight a fight holds: the King's fifteen marauders' and his own at a party of four with theirs passed 32
+/// Blood Barrage's runes: 1 soul, 4 blood, 4 death
+const RUNES: [(i32, i32); 3] = [(566, 1), (565, 4), (560, 4)];
+/// The hits in flight a fight starts with room for; more as they come ([Fight::hit_slot])
 const HITS: usize = 48;
+/// Where a party's member on its way back stands: off every lair's ground, another region's scene
+const OUTSIDE: (i32, i32) = (-4096, -4096);
 /// a player's combat pulse is Pulse::Combat(PL + its place in the party); a mob's its place + 1
 const PL: u8 = 100;
 /// NPCs a lair may hold (the seen and the unseen: the Chaos Elemental's ground has 19).
@@ -87,14 +91,11 @@ pub const DDS: i32 = 1215;
 pub const DARK_BOW: i32 = 11235;
 pub const ARROWS: i32 = 11212;
 pub const BOLTS: i32 = 9243;
-/// the dark bow's two engine slips gwd.rs mirrors (a second arrow that misses lands the first's roll; the special spends
-/// its arrows twice)
-const ENGINE_DARK_BOW_BUGS: bool = false;
 
 /// What a special weapon's handler drains of the bar (its SPECIAL_ENERGY); 100 for one with none here.
 pub fn special_cost(id: i32) -> i32 {
     match id {
-        DDS => 25,
+        DDS | crate::formulas::LONGSWORD | crate::formulas::MACE => 25,
         DARK_BOW => 55,
         ZGS => 60,
         SGS | AGS | CLAWS => 50,
@@ -360,6 +361,9 @@ pub struct Player {
     /// steps a tick: a person's toggle, the team fights' scripted players)
     pub move_lock: i32,
     pub run: bool,
+    /// R10: the character's own kit its heads read (crate::kits::Own: its food, its potions' variants), none for a kit's
+    /// fixture; a party's each its own
+    pub own: Option<&'static crate::kits::Own>,
 }
 
 /// R10: an overload's doses, 4 to 1 (content.skill.herblore.Overload.IDS), drunk on the super attack's head of an own kit
@@ -406,6 +410,8 @@ pub struct Hit {
     pub te: [i32; 8],
     /// R41: the party's player it is by (`by` 0) or at (`at` 0): the one in focus when it was made
     pub pl: u8,
+    /// a shot's enchanted bolt (crate::formulas::bolt_of)
+    pub bolt: u8,
 }
 
 /// A fight's options: env_reset's attack_speed and `boss` start, the kernel's drill.
@@ -599,7 +605,8 @@ pub struct Fight {
     /// before it have run this tick, and those not kept are gone though still in the list until the tick's end
     pub q_live: usize,
     pub packets: Line<Packet, 8>,
-    pub hits: [Hit; HITS],
+    /// the hits on their way, a landed one's slot used again
+    pub hits: Vec<Hit>,
     // the episode (Boss.Fight's)
     pub steps: i32,
     pub ticks: i32,
@@ -790,12 +797,12 @@ impl Mob {
 }
 
 impl Player {
-    pub fn new(kit: &Kit, at: (i32, i32)) -> Player {
+    pub fn new(kit: &Kit, at: (i32, i32), packed: bool) -> Player {
         let mut p = Player { fixed: kit.levels, dynamic: kit.levels, hp: kit.levels[HP], prayer_points: kit.levels[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 1, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, spec_energy: 100, spec_on: false, w: Walker::new(at.0, at.1), c: Combat::default(),
             current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, lock_until: 0, dead: false,
             frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, antipoison: 0, teleport: None, scene: at, thaw: false, summoning: 1, summoning_max: 1,
-            autocast: false, forgot: false, defensive: false, ov: 0, ov_next: 0, ov_elapsed: 0, ov_hits: 0, ov_dealt: 0, combat_time: -100, aggressor: false, move_lock: 0, run: false };
+            autocast: false, forgot: false, defensive: false, ov: 0, ov_next: 0, ov_elapsed: 0, ov_hits: 0, ov_dealt: 0, combat_time: -100, aggressor: false, move_lock: 0, run: false, own: None };
         for &id in kit.worn.iter().filter(|&&id| id > 0) {
             p.equip[it(id).slot as usize] = Slot { id, n: 1 };
         }
@@ -814,31 +821,34 @@ impl Player {
                 }
             }
         };
-        put(&mut p, kit.special[0], 1);
-        for &(id, n) in kit.packed.iter().filter(|s| s.0 > 0) {
-            put(&mut p, id, n);
-        }
-        if kit.switch {
-            for &(id, n) in kit.second.iter().filter(|s| s.0 > 0) {
+        if packed {
+            put(&mut p, kit.special[0], 1);
+            for &(id, n) in kit.packed.iter().filter(|s| s.0 > 0) {
                 put(&mut p, id, n);
             }
-        }
-        for k in 0..8 {
-            if kit.potions[k] > 0 {
-                put(&mut p, POTIONS[k][0], kit.potions[k]);
+            if kit.switch {
+                for &(id, n) in kit.second.iter().filter(|s| s.0 > 0) {
+                    put(&mut p, id, n);
+                }
             }
+            for k in 0..8 {
+                if kit.potions[k] > 0 {
+                    put(&mut p, POTIONS[k][0], kit.potions[k]);
+                }
+            }
+            put(&mut p, FOOD, kit.foods);
+            put(&mut p, COMBO, kit.combos);
         }
-        put(&mut p, FOOD, kit.foods);
-        put(&mut p, COMBO, kit.combos);
         p.worn_changed(true);
         p.autocast = kit.spell > 0 && p.equip[3].n > 0 && p.equip[3].id == kit.main[0];
         p
     }
     /// The fixture: `kit` as [Player::new] lays it out, or an account's own pack in its place (R10).
-    pub fn fixture(kit: &Kit, at: (i32, i32), own: Option<&crate::kits::Own>) -> Player {
-        let mut p = Player::new(kit, at);
+    pub fn fixture(kit: &Kit, at: (i32, i32), own: Option<&'static crate::kits::Own>) -> Player {
+        let mut p = Player::new(kit, at, own.is_none());
         if let Some(o) = own {
             p.inv = o.pack.map(|(id, n)| Slot { id, n });
+            p.own = Some(o);
         }
         p
     }
@@ -847,7 +857,7 @@ impl Player {
         self.bonus = [0; 15];
         for s in self.equip.iter().filter(|s| s.n > 0) {
             for k in 0..15 {
-                self.bonus[k] += it(s.id).bonus[k];
+                self.bonus[k] += it(s.id).bonus[k] + crate::formulas::dragonfire(s.id, k);
             }
         }
         if weapon {
@@ -862,7 +872,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: self.void_range(), curse: [0.0; 7] }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: if crate::formulas::barrows(&self.equip) == 1 { (self.fixed[HP] - self.hp).max(0) } else { 0 }, void_range: self.void_range(), curse: [0.0; 7] }
     }
     /// Player.isWearingVoid(RANGE) (duel.rs's): the ranger helm, the robe, a top and the gloves.
     pub fn void_range(&self) -> bool {
@@ -966,11 +976,6 @@ impl Player {
         let pieces = self.equip.iter().filter(|s| s.n > 0).map(|s| it(s.id)).filter(|d| d.set == 0).map(|d| 1 << d.piece).fold(0, |a, b| a | b);
         pieces == 15
     }
-    /// ArmourSet.VERAC: all four of Verac's pieces worn, at any stage
-    fn verac(&self) -> bool {
-        let pieces = self.equip.iter().filter(|s| s.n > 0).map(|s| it(s.id)).filter(|d| d.set == 5).map(|d| 1 << d.piece).fold(0, |a, b| a | b);
-        pieces == 15
-    }
     pub fn poisoned(&self) -> bool {
         self.poison != 0
     }
@@ -986,8 +991,8 @@ impl Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
         let g = lair.general();
         let m0 = Mob::new(g.form_ids[0], (0, 0), None);
-        Fight { drawn: None, lair, p: Player::fixture(cfg.kit.unwrap_or(lair.kit()), g.start, cfg.own), mobs: [m0; MOBS], n: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), cfg,
-            q: Line::new(Pulse::Hit(0)), q_live: 0, packets: Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
+        Fight { drawn: None, lair, p: Player::fixture(cfg.own.map(|o| o.kit).or(cfg.kit).unwrap_or(lair.kit()), g.start, cfg.own), mobs: [m0; MOBS], n: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), cfg,
+            q: Line::new(Pulse::Hit(0)), q_live: 0, packets: Line::new(Packet::Walk(0, 0)), hits: vec![Hit::default(); HITS], steps: 0, ticks: 0, done: false, returned: 0.0, hp: [0; TEAM_SLOTS], form: 0,
             downed: [false; TEAM_SLOTS], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3],
             taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 8], prayed_by: [0.0; 3], casts: [0; 10], inc: [Swing::default(); 16], ninc: 0, slots: [None; TEAM_SLOTS], lx: [0; 80], door: None, second: false, seq: 0, np: 1, me: 0, bench: Vec::new(), titan: None, titan_died: false, p_attacker: -1, striker: 0, ext: None, tape: None }
     }
@@ -1039,7 +1044,13 @@ impl Fight {
         self.lair.general()
     }
     pub fn kit(&self) -> &'static Kit {
-        self.drawn.or(self.cfg.kit).unwrap_or(self.lair.kit())
+        self.p.own.map(|o| o.kit).or(self.drawn).or(self.cfg.kit).unwrap_or(self.lair.kit())
+    }
+    /// `of` one of the party's players as its styles are read (build::Arms).
+    fn arms_of<R>(&self, p: &Player, of: impl FnOnce(&crate::build::Arms) -> R) -> R {
+        let kit = p.own.map(|o| o.kit).unwrap_or_else(|| self.drawn.or(self.cfg.kit).unwrap_or(self.lair.kit()));
+        let casts = (kit.spell > 0).then(|| p.dynamic[MAG] >= 92 && RUNES.iter().all(|&(id, n)| p.count(id) >= n));
+        of(&crate::build::Arms { equip: &p.equip, has: &|id| p.has(id), main: &kit.main, special: &kit.special, now: &p.dynamic, fixed: &p.fixed, boost: kit.boost, casts })
     }
     /// Puts mob `m` at the end of the lair's list (spawn's).
     pub fn add(&mut self, m: Mob) {
@@ -1119,9 +1130,9 @@ impl Fight {
         // combat pulse still in the pulse list (Boss.clear stops it, it is dropped only at its next turn: an attack before
         // then runs it beside a new one, twice a tick, its time-out counting double)
         let lair = self.lair;
-        let (old_q, old_hits) = (self.q, self.hits);
+        let (old_q, old_hits) = (self.q, std::mem::take(&mut self.hits));
         self.q = Line::new(Pulse::Hit(0));
-        self.hits = [Hit::default(); HITS];
+        self.hits = vec![Hit::default(); old_hits.len()];
         (self.titan, self.titan_died, self.p_attacker, self.striker) = (None, false, -1, 0);
         for j in 0..old_q.len() {
             match old_q.get(j) {
@@ -1154,7 +1165,7 @@ impl Fight {
     /// stands, an episode's start without the lair's reset), its episode's counts from nothing.
     pub fn fixture(&mut self) {
         let g = self.general();
-        let mut p = Player::fixture(self.kit(), g.start, self.cfg.own);
+        let mut p = Player::fixture(self.kit(), g.start, self.p.own);
         (p.restore, p.spec_restore, p.scene) = (self.p.restore, self.p.spec_restore, self.p.scene);
         // the player's combat pulse and its movement are the character's own, from one episode to the next
         (p.c.prev, p.c.interact, p.c.truncated) = (self.p.c.prev, self.p.c.interact, self.p.c.truncated);
@@ -1176,6 +1187,11 @@ impl Fight {
         p.aggressor = self.p.aggressor;
         self.p = p;
         self.second = false;
+        self.counts();
+    }
+
+    /// The player in focus's episode counts from nothing.
+    fn counts(&mut self) {
         self.packets = Line::new(Packet::Walk(0, 0));
         (self.steps, self.ticks, self.done, self.returned) = (0, 0, false, 0.0);
         (self.dealt_boss, self.taken_all, self.minion_kills, self.ate_all, self.drank_all) = (0, 0, 0, 0, 0);
@@ -1187,7 +1203,7 @@ impl Fight {
 
     /// Boss.kindDoses: the doses potion head `k` drinks from, its kind's 4-dose potions or an own kit's variants (R10).
     pub fn kind_doses(&self, k: usize) -> i32 {
-        match self.cfg.own {
+        match self.p.own {
             Some(o) => o.drinks[k].iter().map(|g| g.iter().enumerate().map(|(d, &id)| self.p.count(id) * (4 - d as i32)).sum::<i32>()).sum(),
             // Boss.drinks: a combat potion on the super attack's head (R43's floor)
             None => self.p.doses(k) + if k == 0 { crate::floor::combat_doses(|id| self.p.count(id)) } else { 0 },
@@ -1401,13 +1417,23 @@ impl Fight {
 
     /// A hit on its way: by (0 the player, a mob's place + 1), at, the ticks it takes, its damage (-1 a splash), style,
     /// its max, the lair's tag.
-    pub fn send(&mut self, by: u8, at: u8, delay: i32, est: i32, style: i32, most: i32, kind: i32) {
+    pub fn send(&mut self, by: u8, at: u8, delay: i32, est: i32, style: i32, most: i32, kind: i32) -> usize {
         if let Some(t) = self.tape.as_deref_mut() {
             crate::tape::pvm::swing(t, self.np, self.me, by, at, style, if by == 0 { self.p.equip[3].id } else { -1 });
         }
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, most, kind, manual: false, second: -1, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8 };
+        let slot = self.hit_slot();
+        self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, most, kind, manual: false, second: -1, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8, bolt: 0 };
         self.q.push(Pulse::Hit(slot as u8));
+        slot
+    }
+
+    /// The place of a new hit in flight: the first free, else one more.
+    fn hit_slot(&mut self) -> usize {
+        let slot = self.hits.iter().position(|h| !h.live).unwrap_or(self.hits.len());
+        if slot == self.hits.len() {
+            self.hits.push(Hit::default());
+        }
+        slot
     }
 
     /// A swing's damage at the player as adjustBattleState leaves it: capped at its hitpoints, the overhead (unless it
@@ -1578,14 +1604,14 @@ impl Fight {
             let r = self.p.rolls();
             (hit, second) = crate::formulas::dual_rolls(&mut self.m, &mut self.r, chance(r.melee_accuracy(), def, 1.0), r.melee_max(1.0));
         } else if !special {
-            let verac = self.p.verac() && self.r.random(4) == 1;
+            let verac = crate::formulas::barrows(&self.p.equip) == 5 && self.r.random(4) == 1;
             let r = self.p.rolls();
             if verac || self.m.next_double() < chance(r.melee_accuracy(), def, 1.0) {
                 hit = self.r.random(r.melee_max(1.0) + 1);
             }
         }
         let (est, second) = if dual { crate::formulas::dual_cap(hit, second, self.mobs[k].hp) } else { (hit.min(self.mobs[k].hp), -1) };
-        let mut h = Hit { live: true, by: 0, at: k as u8 + 1, delay: 1, passed: 0, impact: false, est, style: 0, most: 0, kind: 0, manual: false, second, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8 };
+        let mut h = Hit { live: true, by: 0, at: k as u8 + 1, delay: 1, passed: 0, impact: false, est, style: 0, most: 0, kind: 0, manual: false, second, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8, bolt: 0 };
         let lair = self.lair;
         lair.on_swing_at(self, k, &mut h);
         crate::formulas::wear_weapons(&mut self.r, w[3], w[5]);
@@ -1596,6 +1622,8 @@ impl Fight {
         } else {
             self.send(0, k as u8 + 1, 1, h.est, 0, 0, h.kind);
         }
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, false, h.est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
         true
     }
 
@@ -1607,14 +1635,8 @@ impl Fight {
     /// R30: the boss specials players bring (dragon claws or a godsword far more than the DDS), each its
     /// handler's swing and adjustBattleState at an NPC: the energy (the handler's own), the rolls, a lair's checkImpact
     /// on each battle state ([Lair::on_swing_at]: the swing's own first, then its targets'), each hit over 0 capped at
-    /// the NPC's hitpoints (formatHit), and the effect.
-    /// - Healing Blade (SGS, 50%): accuracy 2.0, calculateHit(1.1); on a hit that lands, the player heals half of it (at
-    ///   least 10) and gains a quarter of it in prayer points (at least 5), as rolled.
-    /// - Ice Cleave (ZGS, 60%): as Healing Blade's roll; a hit over 0 after adjustBattleState freezes the NPC 33 ticks.
-    /// - Judgement (AGS, 50%): accuracy 2.0, calculateHit(1.1) * 1.25.
-    /// - Slice and Dice (dragon claws, 50%): four hits from the first of four rolls (accuracy 1.0) that lands, each a
-    ///   battle state of its own.
-    /// - Puncture (dragon dagger, 25%): two stabs, accuracy 1.15, calculateHit(1.15), one battle state.
+    /// the NPC's hitpoints (formatHit), and the effect: the rolls crate::formulas::special's, Healing Blade's gift to the
+    /// player, and Ice Cleave's (a hit over 0 after adjustBattleState freezes the NPC 33 ticks).
     fn special_swing(&mut self, k: usize, w: i32, def: i32) -> bool {
         self.p.spec_on = false;
         let cost = special_cost(w);
@@ -1622,58 +1644,11 @@ impl Fight {
             return false;
         }
         self.p.spec_energy -= cost;
-        let (acc, top, top11, top115) = {
-            let r = self.p.rolls();
-            (r.melee_accuracy(), r.melee_max(1.0), r.melee_max(1.1), r.melee_max(1.15))
-        };
-        let mut ests = [0i32; 4];
-        let (n, states) = match w {
-            CLAWS => {
-                let roll = |f: &mut Fight, hi: i32, lo: i32| if f.lands(acc, def, 1.0) { f.r.random2(lo, hi + 1) } else { 0 };
-                let h = roll(self, top - 1, top / 2);
-                ests = if h > 0 {
-                    [h, h / 2, h / 2 / 2, h / 2 / 2 + 1]
-                } else {
-                    let h = roll(self, top * 7 / 8, top * 3 / 8);
-                    if h > 0 {
-                        [0, h, h / 2, h / 2 + 1]
-                    } else {
-                        let h = roll(self, top * 3 / 4, top / 4);
-                        if h > 0 {
-                            [0, 0, h, h + 1]
-                        } else {
-                            let h = roll(self, top * 5 / 4, top / 4);
-                            if h > 0 { [0, 0, 0, h] } else { let h = self.r.random(2); [0, 0, h, h] }
-                        }
-                    }
-                };
-                (4, 4)
-            }
-            DDS => {
-                for e in ests.iter_mut().take(2) {
-                    *e = if self.lands(acc, def, 1.15) { self.r.random(top115 + 1) } else { 0 };
-                }
-                (2, 1)
-            }
-            AGS => {
-                if self.lands(acc, def, 2.0) {
-                    ests[0] = self.r.random((top11 as f64 * 1.25) as i32 + 1);
-                }
-                (1, 1)
-            }
-            _ => {
-                // SGS, ZGS
-                if self.lands(acc, def, 2.0) {
-                    ests[0] = self.r.random(top11 + 1);
-                    if w == SGS {
-                        let p = &mut self.p;
-                        p.hp = (p.hp + (ests[0] / 2).max(10)).min(p.fixed[HP]).max(p.hp);
-                        p.prayer_points = (p.prayer_points + (ests[0] as f64 * 0.25).max(5.0)).min(p.fixed[PRAY] as f64);
-                    }
-                }
-                (1, 1)
-            }
-        };
+        let (n, states, mut ests, landed) = crate::formulas::special(w, &self.p.rolls(), def, &mut self.m, &mut self.r);
+        if w == SGS && landed {
+            let p = &mut self.p;
+            crate::formulas::healing_blade(ests[0], &mut p.hp, p.fixed[HP], &mut p.prayer_points, p.fixed[PRAY]);
+        }
         let lair = self.lair;
         let mut kind = 0;
         let base = Hit { live: true, by: 0, at: k as u8 + 1, delay: 1, est: 0, second: -1, states: 1, pl: self.me as u8, ..Hit::default() };
@@ -1718,8 +1693,8 @@ impl Fight {
     /// A player's swing of `n` hits (`ests`) in `states` battle states on its way to mob `k` ([Hit::n]).
     #[allow(clippy::too_many_arguments)]
     fn send_all(&mut self, k: usize, delay: i32, style: i32, n: usize, ests: [i32; 4], states: u8, kind: i32) -> usize {
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by: 0, at: k as u8 + 1, delay: delay - 1, passed: 0, impact: false, est: ests[0], style, most: 0, kind, manual: false, second: -1, n: n as u8, later: false, ests, states, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8 };
+        let slot = self.hit_slot();
+        self.hits[slot] = Hit { live: true, by: 0, at: k as u8 + 1, delay: delay - 1, passed: 0, impact: false, est: ests[0], style, most: 0, kind, manual: false, second: -1, n: n as u8, later: false, ests, states, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8, bolt: 0 };
         self.q.push(Pulse::Hit(slot as u8));
         slot
     }
@@ -1769,115 +1744,46 @@ impl Fight {
         self.player_far_can_swing(distance)
     }
 
-    /// RangeSwingHandler.useAmmo (gwd.rs's): `amount` arrows from the quiver `q` as the swing found it; Ava's device keeps
-    /// four in five, a third of the rest drop (a draw where the floor takes them).
-    fn use_ammo(&mut self, amount: i32, at: (i32, i32), q: Slot) {
-        let mut rate = 1.0;
-        let cape = self.p.equip[1];
-        if cape.n > 0 && matches!(cape.id, 10498 | 10499) {
-            if self.r.random(100) < 80 {
-                return;
-            }
-            rate = 0.33;
-        }
-        let left = q.n - amount;
-        self.p.equip[13] = if left > 0 { Slot { id: q.id, n: left } } else { Slot::default() };
-        if left <= 0 {
-            self.p.worn_changed(false);
-        }
-        if self.g().clip(at.0, at.1) & 0x200000 == 0 && it(self.p.equip[3].id).drop_ammo {
-            let rate = (5.0 * (1.0 + self.p.dynamic[RNG] as f64 * 0.01) * rate) as i32;
-            if rate >= 1 {
-                self.r.next_int(rate);
-            }
-        }
-    }
-
-    /// R30: a ranged kit's shot (gwd.rs's): the crossbow's (a diamond bolt's pierce rolled first), the dark bow's two
-    /// arrows, or Descent of Darkness with the bar on and the dark bow in hand; the ammunition spent after (postSwing);
-    /// a lair's checkImpact on the capped hits; two arrows land as one battle state.
+    /// R30: a ranged kit's shot (crate::formulas::shot), a dark bow's special with the bar on; a lair's checkImpact on the
+    /// capped hits; the ammunition spent after (postSwing); two arrows land as one battle state.
     fn ranged_swing(&mut self, k: usize) -> bool {
         let w = self.p.equip[3];
-        let double = it(w.id).wtype == 2;
         let quiver = self.p.equip[13];
-        let need = if double { 2 } else { 1 };
-        let mut double = double;
-        if quiver.n < need {
-            if double && quiver.n >= 1 {
-                double = false;
-            } else {
-                self.p.stop_combat();
-                return false;
-            }
+        // RangeSwingHandler.hasAmmo: a dark bow with one arrow left shoots it alone
+        let double = it(w.id).wtype == 2 && quiver.n >= 2;
+        if quiver.n < 1 {
+            self.p.stop_combat();
+            return false;
         }
         let at = self.mobs[k].w.at();
         let def = self.mobs[k].defence(4);
-        let (mut est, mut second) = (0, -1);
         let spec = self.p.spec_on && w.id == DARK_BOW;
-        let (acc, top, top_pierce) = {
-            let r = self.p.rolls();
-            (r.ranged_accuracy(), r.ranged_max(1.0, false), (r.ranged_max(1.0, true) as f64 * 1.15) as i32)
-        };
         if spec {
-            // DescentOfDarknessSpecialHandler: 55% energy, dragon arrows at 1.5 and at least 8 each, the accuracy at 1.15
             self.p.spec_on = false;
             if self.p.spec_energy < 55 {
                 return false;
             }
             self.p.spec_energy -= 55;
-            let (modifier, least) = if quiver.id == ARROWS { (1.5, 8) } else { (1.3, 5) };
-            let max = self.p.rolls().ranged_max(modifier, false);
-            est = least;
-            if self.lands(acc, def, 1.15) {
-                est += self.r.random(max - least + 1);
-            }
-            if double {
-                second = least;
-                if self.lands(acc, def, 1.15) {
-                    second += self.r.random(max - least + 1);
-                }
-            }
-            let hp = self.mobs[k].hp;
-            est = est.min(hp);
-            if second > 0 {
-                second = second.min(hp);
-            }
-        } else {
-            let pierce = quiver.id == BOLTS && self.r.next_double() < 1.0 - (1.0 - 10.0 / 100.0f64).powf(self.cfg.bolt_effects);
-            if pierce || self.lands(acc, def, 1.0) {
-                est = self.r.random(if pierce { top_pierce } else { top } + 1);
-            }
-            if double {
-                // the second arrow: one that misses lands the first's roll again (ENGINE_DARK_BOW_BUGS)
-                second = if ENGINE_DARK_BOW_BUGS { est } else { 0 };
-                if self.lands(acc, def, 1.0) {
-                    second = self.r.random(top + 1);
-                }
-            }
-            let hp = self.mobs[k].hp;
-            if est > hp {
-                est = hp;
-            }
-            if second >= 0 && est + second > hp {
-                second -= est + second - hp;
-            }
         }
-        // the special spends its arrows in its swing and again in postSwing (ENGINE_DARK_BOW_BUGS), each from the stack as it was
-        if spec && ENGINE_DARK_BOW_BUGS {
-            self.use_ammo(if double { 2 } else { 1 }, at, quiver);
-        }
+        let (est, second) = crate::formulas::shot(&self.p.rolls(), double, quiver.id, spec, self.mobs[k].hp, def, self.cfg.bolt_effects, &mut self.m, &mut self.r);
         let mut h = Hit { live: true, by: 0, at: k as u8 + 1, delay: 1, est, second, style: 1, states: 1, pl: self.me as u8, ..Hit::default() };
         let lair = self.lair;
         lair.on_swing_at(self, k, &mut h);
         let worn = self.p.worn();
         crate::formulas::wear_weapons(&mut self.r, worn[3], worn[5]);
-        self.use_ammo(if double { 2 } else { 1 }, at, quiver);
-        let delay = 1 + (euclid(self.p.w.at(), at) * 0.3).ceil() as i32;
-        if h.second >= 0 {
-            self.send_all(k, delay, 1, 2, [h.est, h.second, 0, 0], 1, h.kind);
-        } else {
-            self.send(0, k as u8 + 1, delay, h.est, 1, 0, h.kind);
+        let open = self.g().clip(at.0, at.1) & 0x200000 == 0;
+        if crate::formulas::use_ammo(&mut self.p.equip, self.p.dynamic[RNG], if double { 2 } else { 1 }, open, quiver, &mut self.r) {
+            self.p.worn_changed(false);
         }
+        let delay = 1 + (euclid(self.p.w.at(), at) * 0.3).ceil() as i32;
+        let slot = if h.second >= 0 {
+            self.send_all(k, delay, 1, 2, [h.est, h.second, 0, 0], 1, h.kind)
+        } else {
+            self.send(0, k as u8 + 1, delay, h.est, 1, 0, h.kind)
+        };
+        self.hits[slot].bolt = crate::formulas::bolt_of(quiver.id);
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, true, h.est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
         true
     }
 
@@ -1890,7 +1796,6 @@ impl Fight {
     /// swing (BloodSpells.fireEffect), then Ahrim's set effect on the target (a quarter of swings lower its Strength by 5);
     /// all land together 2 + ceil(distance / 2) ticks on.
     fn magic_swing(&mut self, k: usize) -> bool {
-        const RUNES: [(i32, i32); 3] = [(566, 1), (565, 4), (560, 4)];
         if self.p.dynamic[MAG] < 92 || RUNES.iter().any(|&(id, n)| self.p.count(id) < n) {
             self.p.autocast = false;
             self.p.forgot = true;
@@ -1953,7 +1858,7 @@ impl Fight {
             update(&mut self.mobs[k].lv[STR], -5, 0);
         }
         let delay = 2 + (euclid(self.p.w.at(), self.mobs[k].w.at()) * 0.5).ceil() as i32;
-        let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
+        let slot = self.hit_slot();
         let mut h = Hit { live: true, by: 0, at: k as u8 + 1, delay: delay - 1, est: est[0], style: 2, states: 1, second: -1, nt: nt as u8 - 1, pl: self.me as u8, ..Hit::default() };
         for j in 1..nt {
             h.tg[j - 1] = tg[j] as u8 + 1;
@@ -1982,8 +1887,8 @@ impl Fight {
     /// swing (no prayer, no swung, not incoming, no retaliation), after `delay` ticks (0: now); `kind` the lair's tag.
     pub fn hurt(&mut self, by: u8, amount: i32, delay: i32, kind: i32) {
         if delay > 0 {
-            let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-            self.hits[slot] = Hit { live: true, by, at: 0, delay, passed: 0, impact: true, est: amount, style: 0, most: 0, kind, manual: true, second: -1, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8 };
+            let slot = self.hit_slot();
+            self.hits[slot] = Hit { live: true, by, at: 0, delay, passed: 0, impact: true, est: amount, style: 0, most: 0, kind, manual: true, second: -1, n: 0, later: false, ests: [0; 4], states: 1, nt: 0, tg: [0; 8], te: [0; 8], pl: self.me as u8, bolt: 0 };
             self.q.push(Pulse::Hit(slot as u8));
             return;
         }
@@ -2078,6 +1983,11 @@ impl Fight {
             return;
         }
         let lair = self.lair;
+        let mut h = h;
+        if h.bolt > 0 {
+            let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
+            (h.est, h.ests[0], h.bolt) = (est, est, 0);
+        }
         if h.style == 2 && h.by == 0 {
             // R30: the player's spell (MagicSwingHandler.impact, then onImpact): each target's hit lands (a splash none),
             // then each one still standing takes its onImpact (CombatSwingHandler.onImpact, each target's battle state, a
@@ -2110,7 +2020,7 @@ impl Fight {
             self.damage_npc(k, h.ests[0]);
             if open(self) {
                 if h.ests[1] >= 0 {
-                    let slot = self.hits.iter().position(|x| !x.live).expect("a hit slot");
+                    let slot = self.hit_slot();
                     self.hits[slot] = Hit { live: true, delay: 0, passed: 0, impact: false, est: h.ests[1], n: 0, states: 0, ..h };
                     self.q.push(Pulse::Hit(slot as u8));
                 }
@@ -2583,7 +2493,8 @@ impl Fight {
         if !t.up() {
             return;
         }
-        let attacking = t.c.running && t.c.victim > 0 && self.mobs[t.c.victim as usize - 1].up(tick);
+        // CombatPulse.isAttacking: a victim in its death sequence is still active
+        let attacking = t.c.running && t.c.victim > 0 && { let m = &self.mobs[t.c.victim as usize - 1]; !m.gone && m.died >= 0 || m.up(tick) };
         if !attacking && (self.p.attacking() || (tick - self.p.combat_time) * 600 < 10_000) {
             let v = if self.p.c.victim > 0 { self.p.c.victim } else { self.p_attacker };
             if v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick) {
@@ -3839,7 +3750,7 @@ impl Fight {
         }
         let food = a[5];
         if food == 1 || food == 3 {
-            let kit_food = match self.cfg.own {
+            let kit_food = match self.p.own {
                 Some(o) => self.click(&o.eats, 1),
                 None => self.click(&[FOOD, MANTA], 1),
             };
@@ -3850,7 +3761,7 @@ impl Fight {
         }
         if (1..=8).contains(&a[4]) && kit.potions[a[4] as usize - 1] > 0 {
             let k = a[4] as usize - 1;
-            match self.cfg.own {
+            match self.p.own {
                 // Boss.act: the kind's variants, the strongest first, each from its last dose
                 Some(o) => {
                     let ids: Vec<i32> = o.drinks[k].iter().flat_map(|g| g.iter().rev().copied()).collect();
@@ -4106,7 +4017,7 @@ impl Fight {
         put(row, at.1 as f64 / 16.0);
         put(row, b(p.w.moving));
         // Boss.observe: an own kit's food is every food it carried at the start (Boss.fish), a trained kit's its sharks
-        let food = match self.cfg.own {
+        let food = match self.p.own {
             Some(o) => o.eats.iter().map(|&id| p.count(id)).sum(),
             None => p.count(FOOD),
         };
@@ -4354,6 +4265,35 @@ impl crate::seat::Room for Fight {
         Fight::fixture(self);
         self.door = None;
     }
+    fn go_on(&mut self) {
+        self.p.stop_combat();
+        self.p.clear_pulse();
+        self.counts();
+        self.door = None;
+    }
+    fn stand(&mut self, inside: bool) {
+        // out: another region (Boss.OUTSIDE), off this room's ground; in: a teleport to the door, whose scene is built at the
+        // first tick (Boss.settle's updateTeleport: at once)
+        if !inside {
+            if self.p.w.at() != OUTSIDE {
+                // the fixture's teleport out lands at the player's own tick, after the lair's NPCs have ticked (as its
+                // teleport to the door: Fight::fixture): they see the player where it fell, and one after it swings at it
+                self.p.teleport = Some(OUTSIDE);
+                return;
+            }
+            // once it has landed (Boss.begin) no monster stays after it, and it fights nothing till it comes in again (an
+            // interaction lock: a hit still on its way does not draw it back in)
+            for k in (0..self.n).filter(|&k| self.mobs[k].c.victim == 0 && self.mobs[k].vp as usize == self.me).collect::<Vec<_>>() {
+                self.mobs[k].c.running = false;
+                self.mobs[k].c.victim = -1;
+            }
+            self.p.lock_until = i32::MAX;
+            return;
+        }
+        let at = self.general().start;
+        self.p.w = Walker::new(at.0, at.1);
+        (self.p.teleport, self.p.scene, self.p.lock_until) = (None, OUTSIDE, 0);
+    }
     fn outfit(&mut self, levels: [i32; 5], supplies: f64) {
         let kit = self.kit();
         let p = &mut self.p;
@@ -4461,6 +4401,21 @@ impl crate::seat::Room for Fight {
         let p = &mut self.p;
         crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max,
             defence: &mut p.dynamic[DEF], defence_max: p.fixed[DEF] }
+    }
+    fn arms(&self) -> ([(f64, i32); 3], [i32; 7]) {
+        let p = &self.p;
+        let foe = if p.attacking() && p.c.victim > 0 && p.c.victim != WHO { Some(p.c.victim as usize - 1) } else {
+            (0..self.seen()).filter(|&s| self.alive(s)).filter_map(|s| self.in_slot(s)).min_by_key(|&k| cheb(self.mobs[k].w.at(), p.w.at()))
+        };
+        let foe = foe.map(|k| { let m = &self.mobs[k]; [m.defence(0), m.defence(1), m.defence(2), m.magic_defence(), m.defence(4)] });
+        (self.arms_of(p, |a| a.styles(foe)), p.fixed)
+    }
+    fn mate(&self, i: usize) -> Option<([bool; 3], [i32; 7])> {
+        let p = self.player(i);
+        Some((self.arms_of(p, |a| a.sets().map(|s| s.is_some())), p.fixed))
+    }
+    fn equip(&mut self, own: &'static crate::kits::Own) {
+        self.p.own = Some(own);
     }
     fn draw_kit(&mut self, att: i32, def: i32, tank: bool) {
         self.drawn = Some(crate::kits::proper_pvm(self.cfg.kit.unwrap_or(self.lair.kit()), att, def, tank));

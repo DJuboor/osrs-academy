@@ -14,7 +14,7 @@
 
 use crate::data::{data, Item, ATT, DEF, HP, MAG, PRAY, RNG, STR};
 use crate::duel::{Pool, Slot, P_MAGIC, P_MELEE, P_MISSILES, P_PIETY, VIAL};
-use crate::formulas::{chance, Rolls};
+use crate::formulas::{chance, Rolls, LONG_RANGE};
 use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W, WALLS};
 use crate::pvm::per;
 use crate::rng::{mix, JavaRandom};
@@ -55,8 +55,9 @@ const DEFENDER: i32 = 8850;
 const BGS: i32 = 11696;
 const SHARK: i32 = 385;
 const KARAMBWAN: i32 = 3144;
-/// the potion head's kinds (super attack, strength, defence, prayer potion, Saradomin brew, super restore), 4 doses to 1
-const POTIONS: [[i32; 4]; 6] = [[2436, 145, 147, 149], [2440, 157, 159, 161], [2442, 163, 165, 167], [2434, 139, 141, 143], [6685, 6687, 6689, 6691], [3024, 3026, 3028, 3030]];
+/// the potion head's kinds (super attack, strength, defence, prayer potion, Saradomin brew, super restore; the seat's ranging
+/// potion, which the `boss` space has no option for), 4 doses to 1
+const POTIONS: [[i32; 4]; 7] = [[2436, 145, 147, 149], [2440, 157, 159, 161], [2442, 163, 165, 167], [2434, 139, 141, 143], [6685, 6687, 6689, 6691], [3024, 3026, 3028, 3030], [2444, 169, 171, 173]];
 /// boss_graardor's kit (Boss.BANDOS); a tier's (crate::kits: the whip and defender, the godsword, the first six potion
 /// kinds alike) by Cfg.kit
 pub static BANDOS: Kit = Kit { ranged: false, main: &[WHIP, DEFENDER], special: &[BGS], spec_cost: 100, boost: P_PIETY, potions: [1, 1, 1, 5, 3, 2, 0, 0], foods: 10, combos: 3,
@@ -208,6 +209,13 @@ pub struct Hit {
     pub second: i32,
     /// a hit with nothing after it (no onImpact): DualWield's off-hand, its pulse a tick after the main hand's
     pub plain: bool,
+    /// a special of more than one hit: its `n` hits `ests` land in turn, then each of its `states` battle states' onImpact
+    /// (pvm::Hit's); 0 a plain hit (`est`)
+    pub n: u8,
+    pub states: u8,
+    pub ests: [i32; 4],
+    /// a shot's enchanted bolt (crate::formulas::bolt_of)
+    pub bolt: u8,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -234,11 +242,13 @@ pub struct Cfg {
     /// R23's swing-timer drill (the kernel's own), read by the boss_pvm lairs (pvm::Cfg): the boss's attack timer
     /// put this many ticks ahead whenever he stands (a fight's start, a trip's respawn); -1 off
     pub swing_phase: i32,
+    /// the world's bolt_effects dial (a ranged loadout's): an enchanted bolt's effect as if rolled this many times
+    pub bolt_effects: f64,
 }
 
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { attack_speed: 1.0, boss_hp: 1.0, sergeants: [true; 3], hit_scale: 1.0, hp: 0.0, prayer: 0.0, boss_respawn: 0, kit: None, own: None, swing_phase: -1 }
+        Cfg { attack_speed: 1.0, boss_hp: 1.0, sergeants: [true; 3], hit_scale: 1.0, hp: 0.0, prayer: 0.0, boss_respawn: 0, kit: None, own: None, swing_phase: -1, bolt_effects: 1.0 }
     }
 }
 
@@ -376,7 +386,7 @@ fn overload_boost(p: &mut Player) {
 impl Player {
     /// The kit's fixture, or an own kit's: its pack as the account's fixture lays it out (R10).
     fn fixture(kit: &Kit, own: Option<&'static crate::kits::Own>) -> Player {
-        let mut p = Player::new(kit);
+        let mut p = Player::new(kit, own.is_none());
         if let Some(o) = own {
             p.inv = o.pack.map(|(id, n)| Slot { id, n });
             p.own = Some(o);
@@ -387,7 +397,7 @@ impl Player {
     fn max_cape(&self) -> bool {
         self.equip[1].n > 0 && crate::pvm::MAX_CAPES.contains(&self.equip[1].id)
     }
-    fn new(kit: &Kit) -> Player {
+    fn new(kit: &Kit, packed: bool) -> Player {
         let mut p = Player { fixed: kit.levels, dynamic: kit.levels, hp: kit.levels[HP], prayer_points: kit.levels[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 1, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, spec_energy: 100, spec_on: false, w: Walker::new(START.0, START.1), c: Combat::default(),
             current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, lock_until: 0, dead: false, summoning: 1, summoning_max: 1, own: None, ov: 0, ov_next: 0, ov_elapsed: 0, ov_hits: 0, ov_dealt: 0 };
@@ -401,12 +411,14 @@ impl Player {
             p.inv[s] = Slot { id, n: 1 };
             s += 1;
         };
-        put(&mut p, kit.special[0], 1);
-        for k in 0..6 {
-            put(&mut p, POTIONS[k][0], kit.potions[k]);
+        if packed {
+            put(&mut p, kit.special[0], 1);
+            for k in 0..6 {
+                put(&mut p, POTIONS[k][0], kit.potions[k]);
+            }
+            put(&mut p, SHARK, kit.foods);
+            put(&mut p, KARAMBWAN, kit.combos);
         }
-        put(&mut p, SHARK, kit.foods);
-        put(&mut p, KARAMBWAN, kit.combos);
         p.worn_changed(true);
         p
     }
@@ -415,7 +427,7 @@ impl Player {
         self.bonus = [0; 15];
         for s in self.equip.iter().filter(|s| s.n > 0) {
             for k in 0..15 {
-                self.bonus[k] += it(s.id).bonus[k];
+                self.bonus[k] += it(s.id).bonus[k] + crate::formulas::dragonfire(s.id, k);
             }
         }
         if weapon {
@@ -427,7 +439,7 @@ impl Player {
         }
     }
     pub fn rolls(&self) -> Rolls<'_> {
-        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: 0, void_range: false, curse: [0.0; 7] }
+        Rolls { dynamic: self.dynamic, fixed: self.fixed, bonus: self.bonus, style: self.style, bonus_type: self.bonus_type, prayers: &self.prayers[..self.nprayers], dharok: if crate::formulas::barrows(&self.equip) == 1 { (self.fixed[HP] - self.hp).max(0) } else { 0 }, void_range: false, curse: [0.0; 7] }
     }
     pub(crate) fn praying(&self, pr: u8) -> bool {
         self.prayers[..self.nprayers].contains(&pr)
@@ -493,7 +505,7 @@ impl Player {
         self.fish() + self.count(KARAMBWAN)
     }
     pub(crate) fn all_doses(&self) -> i32 {
-        (0..6).map(|k| self.doses(k)).sum()
+        (0..6).map(|k| self.doses(k)).sum::<i32>() + if self.own.is_some() { self.doses(6) } else { 0 }
     }
     fn can_eat(&self, tick: i32) -> bool {
         self.next_consume < tick && self.next_eat < tick
@@ -522,19 +534,19 @@ impl Player {
     fn locked(&self, tick: i32) -> bool {
         self.lock_until > tick
     }
-    fn spec_ok(&self) -> bool {
-        self.spec_energy >= 100 && self.has(BGS) && (self.equip[5].n == 0 || self.equip[3].id == BGS || self.free_slots() > 0)
+    fn spec_ok(&self, kit: &Kit) -> bool {
+        self.spec_energy >= kit.spec_cost && kit.special.iter().all(|&id| self.has(id)) && (self.equip[5].n == 0 || self.equip[3].id == kit.special[0] || self.free_slots() > 0)
     }
 }
 
 impl Fight {
     /// The kit: a tier's (Cfg.kit) or boss_graardor's own.
     pub fn kit(&self) -> &'static Kit {
-        self.drawn.or(self.cfg.kit).unwrap_or(&BANDOS)
+        self.p.own.map(|o| o.gwd).or(self.drawn).or(self.cfg.kit).unwrap_or(&BANDOS)
     }
     pub fn new(rolls: i64, index: i64, cfg: Cfg) -> Fight {
         let seed = rolls.wrapping_mul(1_000_003).wrapping_add(index * 16);
-        Fight { drawn: None, p: Player::fixture(cfg.kit.unwrap_or(&BANDOS), cfg.own), mobs: std::array::from_fn(|k| Mob::new(k, &cfg)), gone: [false; 4], tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)),
+        Fight { drawn: None, p: Player::fixture(cfg.own.map(|o| o.gwd).or(cfg.kit).unwrap_or(&BANDOS), cfg.own), mobs: std::array::from_fn(|k| Mob::new(k, &cfg)), gone: [false; 4], tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)),
             q: crate::duel::Line::new(Pulse::Hit(0)), packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 32], cfg, steps: 0, ticks: 0, done: false, returned: 0.0,
             hp: [0; 4], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0, prayed: [0.0; 3], taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 5], prayed_by: [0.0; 3], inc: [(0, 0, 0); 16], ninc: 0, inc_src: [(0, 0); 16], door: None, titan: None, titan_died: false, p_attacker: -1, p_combat_until: -1, tape: None }
     }
@@ -571,7 +583,7 @@ impl Fight {
     /// A chamber's reset and the fixture (a restart in place: Boss.clear, Boss.resetChamber, the fixture), its first
     /// observation after the step's tick.
     pub(crate) fn begin(&mut self) {
-        let mut p = Player::fixture(self.kit(), self.cfg.own);
+        let mut p = Player::fixture(self.kit(), self.p.own);
         (p.restore, p.spec_restore) = (self.p.restore, self.p.spec_restore);
         // R10: an overload's timer runs on into the next fight (the chamber's fall at 0 is no DeathTask: its ClearOnDeath)
         (p.ov, p.ov_next, p.ov_elapsed, p.ov_hits, p.ov_dealt) = (self.p.ov, self.p.ov_next, self.p.ov_elapsed, self.p.ov_hits, self.p.ov_dealt);
@@ -787,6 +799,21 @@ impl Fight {
         0
     }
 
+    /// A ranged weapon in hand (the engine's swing handler is the weapon's).
+    fn ranged_in_hand(&self) -> bool {
+        self.p.equip[3].n > 0 && it(self.p.equip[3].id).ammo_slot >= 0
+    }
+
+    /// The player's canSwing: melee, or the ranged weapon's reach (7, the long-range style's 9, a dark bow's 10).
+    fn player_can_swing(&mut self) -> u8 {
+        if !self.ranged_in_hand() {
+            return self.melee_can_swing(0, true);
+        }
+        let w = it(self.p.equip[3].id);
+        let distance = if w.wtype == 2 { 10 } else if self.p.style == LONG_RANGE { 9 } else { 7 };
+        self.far_can_swing(0, distance)
+    }
+
     /// NPC `k`'s canSwing at the player: the boss's (GWDGraardorSwingHandler: his melee's, else the player in his
     /// chamber, where he walks in for his melee and swings: 2), Strongstack's melee, Steelwill's magic (10), Grimspike's
     /// ranged (7).
@@ -812,7 +839,7 @@ impl Fight {
             t.swing(by as usize, at as i32, style, -1, false, if by == 0 { self.p.equip[3].id } else { -1 });
         }
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
-        self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, slam, most, second: -1, plain: false };
+        self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, style, slam, most, second: -1, plain: false, n: 0, states: 1, ests: [0; 4], bolt: 0 };
         self.q.push(Pulse::Hit(slot as u8));
         slot
     }
@@ -1031,11 +1058,52 @@ impl Fight {
         true
     }
 
-    /// The player's swing at NPC `k`: the whip's, or Warstrike with the bar on and the godsword in hand.
+    /// The shot of the bow or crossbow in hand (gwd.rs's: crate::formulas::shot), a dark bow's special with the bar on; the
+    /// ammunition spent after (postSwing).
+    fn ranged_swing(&mut self, k: usize) -> bool {
+        let w = self.p.equip[3];
+        let quiver = self.p.equip[13];
+        let double = it(w.id).wtype == 2 && quiver.n >= 2;
+        if quiver.n < 1 {
+            self.p.stop_combat();
+            return false;
+        }
+        let at = self.mobs[k].w.at();
+        let def = self.mobs[k].defence(4);
+        let spec = self.p.spec_on && w.id == crate::pvm::DARK_BOW;
+        if spec {
+            self.p.spec_on = false;
+            if self.p.spec_energy < 55 {
+                return false;
+            }
+            self.p.spec_energy -= 55;
+        }
+        let (est, second) = crate::formulas::shot(&self.p.rolls(), double, quiver.id, spec, self.mobs[k].hp, def, self.cfg.bolt_effects, &mut self.m, &mut self.r);
+        let worn = self.p.equip.map(|s| if s.n > 0 { s.id } else { 0 });
+        crate::formulas::wear_weapons(&mut self.r, worn[3], worn[5]);
+        let open = ground().clip(at.0, at.1) & 0x200000 == 0;
+        if crate::formulas::use_ammo(&mut self.p.equip, self.p.dynamic[RNG], if double { 2 } else { 1 }, open, quiver, &mut self.r) {
+            self.p.worn_changed(false);
+        }
+        let delay = 1 + (euclid(self.p.w.at(), at) * 0.3).ceil() as i32;
+        let slot = self.send(0, k as u8 + 1, delay, est, 1, false, 0);
+        (self.hits[slot].second, self.hits[slot].bolt) = (second, crate::formulas::bolt_of(quiver.id));
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, true, est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
+        true
+    }
+
+    /// The player's swing at NPC `k`: the bow's or crossbow's in hand, the melee weapon's, or its special's with the bar on.
     fn player_swing(&mut self, k: usize) -> bool {
+        if self.ranged_in_hand() {
+            return self.ranged_swing(k);
+        }
         let m = self.mobs[k];
-        let special = self.p.spec_on && self.p.equip[3].id == BGS;
+        let special = self.p.spec_on && self.p.equip[3].id == self.kit().special[0];
         let def = m.defence(self.p.bonus_type);
+        if special && self.p.equip[3].id != BGS {
+            return self.special_swing(k, self.p.equip[3].id, def);
+        }
         let mut hit = 0;
         if special {
             self.p.spec_on = false;
@@ -1062,8 +1130,9 @@ impl Fight {
             let r = self.p.rolls();
             (hit, second) = crate::formulas::dual_rolls(&mut self.m, &mut self.r, chance(r.melee_accuracy(), def, 1.0), r.melee_max(1.0));
         } else if !special {
+            let verac = crate::formulas::barrows(&self.p.equip) == 5 && self.r.random(4) == 1;
             let r = self.p.rolls();
-            if self.m.next_double() < chance(r.melee_accuracy(), def, 1.0) {
+            if verac || self.m.next_double() < chance(r.melee_accuracy(), def, 1.0) {
                 hit = self.r.random(r.melee_max(1.0) + 1);
             }
         }
@@ -1071,6 +1140,31 @@ impl Fight {
         crate::formulas::wear_weapons(&mut self.r, worn[3], worn[5]);
         let slot = self.send(0, k as u8 + 1, 1, est, 0, false, 0);
         self.hits[slot].second = second;
+        let set = crate::formulas::barrows(&self.p.equip);
+        crate::formulas::set_effect(set, false, est, &mut self.p.hp, self.p.fixed[HP], &mut self.r);
+        true
+    }
+
+    /// The special of any other weapon the rooms play (crate::formulas::special) at NPC `k`, as pvm.rs has it.
+    fn special_swing(&mut self, k: usize, w: i32, def: i32) -> bool {
+        self.p.spec_on = false;
+        let cost = crate::pvm::special_cost(w);
+        if self.p.spec_energy < cost {
+            return false;
+        }
+        self.p.spec_energy -= cost;
+        let (n, states, ests, landed) = crate::formulas::special(w, &self.p.rolls(), def, &mut self.m, &mut self.r);
+        if w == crate::pvm::SGS && landed {
+            let p = &mut self.p;
+            crate::formulas::healing_blade(ests[0], &mut p.hp, p.fixed[HP], &mut p.prayer_points, p.fixed[PRAY]);
+        }
+        let ests = ests.map(|e| e.min(self.mobs[k].hp));
+        let worn = self.p.equip.map(|s| if s.n > 0 { s.id } else { 0 });
+        crate::formulas::wear_weapons(&mut self.r, worn[3], worn[5]);
+        let slot = self.send(0, k as u8 + 1, 1, ests[0], 0, false, 0);
+        if n > 1 {
+            (self.hits[slot].n, self.hits[slot].states, self.hits[slot].ests) = (n as u8, states, ests);
+        }
         true
     }
 
@@ -1080,26 +1174,29 @@ impl Fight {
         let tick = self.tick;
         if h.at == 0 {
             if self.p.dead {
-                return;
-            }
-            let mut est = h.est;
-            if h.slam {
-                let prayed = self.p.praying(P_MISSILES);
-                if prayed {
-                    est = 0;
+                // a hit on a fallen player (a chamber's death has no death sequence) stops its combat again (handleImpact
+                // at 0 hitpoints); its onImpact's retaliation and armour wear still follow
+                self.player_died();
+            } else {
+                let mut est = h.est;
+                if h.slam {
+                    let prayed = self.p.praying(P_MISSILES);
+                    if prayed {
+                        est = 0;
+                    }
+                    self.account(prayed, h.most, 1);
+                    self.taken_by[1] += est;
                 }
-                self.account(prayed, h.most, 1);
-                self.taken_by[1] += est;
-            }
-            // a splash lands nothing, but the swing's onImpact still comes (the retaliation below)
-            if let Some(t) = self.tape.as_deref_mut() {
-                t.hit(0, est.clamp(0, self.p.hp), if est >= 0 { 1 } else { -1 });
-            }
-            if est >= 0 {
-                let est = est.min(self.p.hp);
-                self.p.hp -= est;
-                if self.p.hp < 1 {
-                    self.player_died();
+                // a splash lands nothing, but the swing's onImpact still comes (the retaliation below)
+                if let Some(t) = self.tape.as_deref_mut() {
+                    t.hit(0, est.clamp(0, self.p.hp), if est >= 0 { 1 } else { -1 });
+                }
+                if est >= 0 {
+                    let est = est.min(self.p.hp);
+                    self.p.hp -= est;
+                    if self.p.hp < 1 {
+                        self.player_died();
+                    }
                 }
             }
             // auto retaliate: a player idle when hit fights back (one just fallen too: its onImpact follows the death)
@@ -1119,13 +1216,19 @@ impl Fight {
         if self.mobs[k].hp <= 0 || self.mobs[k].died >= 0 {
             return;
         }
-        let est = h.est.min(self.mobs[k].hp);
-        self.mobs[k].hp -= est;
-        if let Some(t) = self.tape.as_deref_mut() {
-            t.hit(k + 1, est.max(0), if est >= 0 { 1 } else { -1 });
+        let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
+        for &e in if h.n > 0 { &h.ests[..h.n as usize] } else { std::slice::from_ref(&est) } {
+            if self.mobs[k].hp <= 0 {
+                break;
+            }
+            let est = e.min(self.mobs[k].hp);
+            self.mobs[k].hp -= est;
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.hit(k + 1, est.max(0), if est >= 0 { 1 } else { -1 });
+            }
         }
         if h.second >= 0 {
-            // DualWield.impact: the off-hand's hitsplat a tick after the main hand's, with nothing else
+            // DualWield.impact, RangeSwingHandler.impact: the off-hand's hitsplat, the second arrow's, a tick after the first, with nothing else
             let s = self.send(h.by, h.at, 1, h.second, h.style, false, 0);
             self.hits[s].plain = true;
         }
@@ -1148,15 +1251,15 @@ impl Fight {
             return;
         }
         // GodwarsBossNPC.onImpact: the boss, his attack long due, turns on whoever hit him; else a monster hit while idle fights back
-        let m = self.mobs[k];
         let by = if h.by as i32 == WHO { WHO } else { 0 };
-        if m.id == BOSS && m.c.next_attack < tick - 3 {
-            self.mobs[k].c.running = m.c.running && m.c.victim == by;
-            self.mob_attack_at(k, by);
-            return;
-        }
-        if !(m.c.victim >= 0 && m.c.running) && m.c.next_attack < tick {
-            self.mob_attack_at(k, by);
+        for _ in 0..h.states {
+            let m = self.mobs[k];
+            if m.id == BOSS && m.c.next_attack < tick - 3 {
+                self.mobs[k].c.running = m.c.running && m.c.victim == by;
+                self.mob_attack_at(k, by);
+            } else if !(m.c.victim >= 0 && m.c.running) && m.c.next_attack < tick {
+                self.mob_attack_at(k, by);
+            }
         }
     }
 
@@ -1342,7 +1445,7 @@ impl Fight {
         if !self.mobs[k].up(self.tick) {
             return true;
         }
-        let kind = self.melee_can_swing(0, true);
+        let kind = self.player_can_swing();
         if kind != 1 {
             if !self.p.locked(self.tick) {
                 self.player_chase();
@@ -1526,7 +1629,8 @@ impl Fight {
         if !t.up() {
             return;
         }
-        let attacking = t.c.running && t.c.victim > 0 && self.mobs[t.c.victim as usize - 1].up(tick);
+        // CombatPulse.isAttacking: a victim in its death sequence is still active
+        let attacking = t.c.running && t.c.victim > 0 && { let m = &self.mobs[t.c.victim as usize - 1]; m.died >= 0 || m.up(tick) };
         if !attacking && (self.p.attacking() || self.p_combat_until > tick) {
             let v = if self.p.c.victim > 0 { self.p.c.victim } else { self.p_attacker };
             if v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick) {
@@ -1856,6 +1960,7 @@ impl Fight {
                         boost(p, RNG, 0.0, -0.10);
                         boost(p, DEF, 2.0, 0.2);
                     }
+                    6 => boost(p, RNG, 4.0, 0.1),
                     _ => {
                         for s in [ATT, DEF, STR, RNG, PRAY, MAG] {
                             let st = p.fixed[s];
@@ -2260,12 +2365,25 @@ impl Fight {
         (in_x && (y == ny - 1 || y == ny + s)) || (in_y && (x == nx - 1 || x == nx + s))
     }
 
+    /// Boss.inRange: melee next to it, ranged 1-7 tiles off its footprint.
+    fn in_range(&self, k: usize) -> bool {
+        if !self.kit().ranged {
+            return self.reach(k);
+        }
+        let m = &self.mobs[k];
+        let (p, n, s) = (self.p.w.at(), m.w.at(), m.size);
+        let dx = 0.max((n.0 - p.0).max(p.0 - (n.0 + s - 1)));
+        let dy = 0.max((n.1 - p.1).max(p.1 - (n.1 + s - 1)));
+        (1..=7).contains(&dx.max(dy))
+    }
+
     /// Boss.useful: whether a dose of each kind would do something now.
-    fn useful(&self) -> [bool; 6] {
+    fn useful(&self) -> [bool; 7] {
         let p = &self.p;
         let most = |s: usize| p.fixed[s] + (p.fixed[s] as f64 * 0.15).floor() as i32 + 5;
         [p.dynamic[ATT] + 1 < most(ATT), p.dynamic[STR] + 1 < most(STR), p.dynamic[DEF] + 1 < most(DEF), p.prayer_points < p.fixed[PRAY] as f64, p.hp < p.fixed[HP],
-            [ATT, STR, DEF].iter().any(|&s| p.dynamic[s] < p.fixed[s]) || p.prayer_points < p.fixed[PRAY] as f64]
+            [ATT, STR, DEF].iter().any(|&s| p.dynamic[s] < p.fixed[s]) || (self.kit().ranged && p.dynamic[RNG] < p.fixed[RNG]) || p.prayer_points < p.fixed[PRAY] as f64,
+            p.dynamic[RNG] + 1 < p.fixed[RNG] + (p.fixed[RNG] as f64 * 0.10).floor() as i32 + 4]
     }
 
     pub fn masks(&self, m: &mut [i8]) {
@@ -2278,7 +2396,7 @@ impl Fight {
         let pts = p.prayer_points > 0.0;
         m[0] = 1;
         m[1] = i(any && self.kit().main.iter().all(|&id| p.has(id)));
-        m[2] = i(any && p.spec_ok());
+        m[2] = i(any && p.spec_ok(self.kit()));
         m[3] = 1;
         for k in 0..4 {
             m[4 + k] = i(targets[k]);
@@ -2294,7 +2412,7 @@ impl Fight {
         m[16] = 1;
         let good = self.useful();
         for k in 0..6 {
-            m[17 + k] = i(live && p.can_drink(tick) && good[k] && p.doses(k) > 0);
+            m[17 + k] = i(live && self.kit().potions[k] > 0 && p.can_drink(tick) && good[k] && p.doses(k) > 0);
         }
         let hurt = p.hp < p.fixed[HP];
         let (sharks, karambwans) = (p.fish(), p.count(KARAMBWAN));
@@ -2328,7 +2446,7 @@ impl Fight {
         let target = if attack > 0 && (1..=4).contains(&a[1]) && self.alive(a[1] as usize - 1) { Some(a[1] as usize - 1) } else { None };
         let mut wielded = false;
         if target.is_some() {
-            let ids: &[i32] = if attack == 1 { self.kit().main } else { &[BGS] };
+            let ids: &[i32] = if attack == 1 { self.kit().main } else { self.kit().special };
             for &id in ids {
                 if !self.p.wears(id) && self.click(&[id], 0) {
                     wielded = true;
@@ -2337,15 +2455,15 @@ impl Fight {
         }
         let food = a[5];
         // Boss.eats: an own kit's food (R10), else the kit's sharks and the floor's manta rays; then the floor's food
-        let eats: &[i32] = match self.cfg.own { Some(o) => &o.eats, None => &[SHARK, 391] };
+        let eats: &[i32] = match self.p.own { Some(o) => &o.eats, None => &[SHARK, 391] };
         if (food == 1 || food == 3) && !self.click(eats, 1) {
             self.click(&crate::floor::EAT_IDS, 1);
         }
-        if (1..=6).contains(&a[4]) {
+        if (1..=7).contains(&a[4]) && self.kit().potions[a[4] as usize - 1] > 0 {
             let k = a[4] as usize - 1;
             // Boss.act: an own kit's variants, the strongest first, each from its last dose (R10)
-            let ids: Vec<i32> = match self.cfg.own { Some(o) => o.drinks[k].iter().flat_map(|g| g.iter().rev().copied()).collect(), None => vec![POTIONS[k][3], POTIONS[k][2], POTIONS[k][1], POTIONS[k][0]] };
-            if !self.click(&ids, 1) && k == 0 && self.cfg.own.is_none() {
+            let ids: Vec<i32> = match self.p.own { Some(o) => o.drinks[k].iter().flat_map(|g| g.iter().rev().copied()).collect(), None => vec![POTIONS[k][3], POTIONS[k][2], POTIONS[k][1], POTIONS[k][0]] };
+            if !self.click(&ids, 1) && k == 0 && self.p.own.is_none() {
                 let c = crate::floor::COMBAT;
                 self.click(&[c[3], c[2], c[1], c[0]], 1);
             }
@@ -2377,7 +2495,7 @@ impl Fight {
         if target.is_some() {
             // the special bar: on for the godsword (once its wield has gone through: a wield puts the bar off), off for the whip
             if attack == 2 && !self.p.spec_on {
-                if wielded { self.respec = true } else if self.p.spec_ok() { self.p.spec_on = true }
+                if wielded { self.respec = true } else if self.p.spec_ok(self.kit()) { self.p.spec_on = true }
             } else if attack == 1 && self.p.spec_on {
                 self.p.spec_on = false;
             }
@@ -2407,7 +2525,7 @@ impl Fight {
         if !self.p.dead {
             if self.respec {
                 self.respec = false;
-                if !self.p.spec_on && self.p.equip[3].id == BGS && self.p.spec_energy >= 100 {
+                if !self.p.spec_on && self.p.equip[3].id == self.kit().special[0] && self.p.spec_energy >= self.kit().spec_cost {
                     self.p.spec_on = true;
                 }
             }
@@ -2535,12 +2653,12 @@ impl Fight {
             put(row, (p.dynamic[s] - p.fixed[s]) as f64 / 20.0);
         }
         put(row, b(p.equip[3].id == kit.main[0] && p.equip[3].n > 0)); // the kit's main weapon (Boss.kt: kit.main[0]): the max kit's a drygore
-        put(row, b(p.equip[3].id == BGS && p.equip[3].n > 0));
+        put(row, b(p.equip[3].id == kit.special[0] && p.equip[3].n > 0));
         put(row, at.0 as f64 / 16.0);
         put(row, at.1 as f64 / 16.0);
         put(row, b(p.w.moving));
         // Boss.observe: an own kit's food is every food it carried at the start (Boss.fish), a trained kit's its sharks
-        let food = match self.cfg.own { Some(o) => o.eats.iter().map(|&id| p.count(id)).sum(), None => p.count(SHARK) };
+        let food = match self.p.own { Some(o) => o.eats.iter().map(|&id| p.count(id)).sum(), None => p.count(SHARK) };
         put(row, per(food, kit.foods));
         put(row, per(p.count(KARAMBWAN), kit.combos));
         for k in 0..6 {
@@ -2731,7 +2849,21 @@ impl crate::seat::Room for Fight {
         4
     }
     fn potions(&self) -> usize {
-        6
+        7
+    }
+    fn special_cost(&self) -> i32 {
+        self.kit().spec_cost
+    }
+    fn ranging(&self) -> (f64, bool) {
+        let (p, kit) = (&self.p, self.kit());
+        if kit.potions[6] == 0 {
+            return (0.0, false);
+        }
+        let n = p.doses(6);
+        (n as f64 / (4.0 * kit.potions[6] as f64), !p.dead && p.can_drink(self.tick) && self.useful()[6] && n > 0)
+    }
+    fn reaches(&self, s: usize) -> bool {
+        self.alive(s) && self.in_range(s)
     }
     fn reseed(&mut self, seed: i64, restore: i32, spec_restore: i32) {
         let s = seed.wrapping_mul(1_000_003);
@@ -2803,7 +2935,7 @@ impl crate::seat::Room for Fight {
     fn resume(&mut self) {
         if self.respec {
             self.respec = false;
-            if !self.p.spec_on && self.p.equip[3].id == BGS && self.p.spec_energy >= 100 {
+            if !self.p.spec_on && self.p.equip[3].id == self.kit().special[0] && self.p.spec_energy >= self.kit().spec_cost {
                 self.p.spec_on = true;
             }
         }
@@ -2848,6 +2980,25 @@ impl crate::seat::Room for Fight {
         let p = &mut self.p;
         crate::seat::Body { max_hp: p.fixed[HP], inv: &mut p.inv, hp: &mut p.hp, summoning: &mut p.summoning, summoning_max: &mut p.summoning_max,
             defence: &mut p.dynamic[DEF], defence_max: p.fixed[DEF] }
+    }
+    fn debug(&self) -> String {
+        let p = &self.p;
+        format!("{} p:{}:{}:{}:{}:w{}:spec{} r{} m{} hp{} path{}", self.tick, p.w.moving, p.attacking(), p.c.victim, p.c.next_attack, p.equip[3].id, p.spec_on, self.r.s, self.m.s, p.hp, p.w.has_path())
+            + &self.mobs.iter().map(|m| format!(" {}:{}:{}:{}:{}:{:?}", m.id, m.w.moving, m.c.running, m.c.victim, m.c.next_attack, m.w.at())).collect::<String>()
+            + &self.titan.map_or(String::new(), |t| format!(" titan:{}:{}:{}:{}:{:?}", t.hp, t.c.running, t.c.victim, t.c.next_attack, t.w.at()))
+            + &format!(" q{:?}", (0..self.q.len()).map(|j| self.q.get(j)).collect::<Vec<_>>())
+            + &self.hits.iter().enumerate().filter(|(_, h)| h.live).map(|(i, h)| format!(" h{i}:{}>{}:{}:{}/{}", h.by, h.at, h.est, h.passed, h.delay)).collect::<String>()
+    }
+    fn arms(&self) -> ([(f64, i32); 3], [i32; 7]) {
+        let (p, kit) = (&self.p, self.kit());
+        let up = |k: &usize| self.alive(*k);
+        let foe = if p.attacking() && p.c.victim > 0 && p.c.victim != WHO { Some(p.c.victim as usize - 1) } else { (0..4).filter(up).min_by_key(|&k| cheb(self.mobs[k].w.at(), p.w.at())) };
+        let foe = foe.map(|k| { let m = &self.mobs[k]; [m.defence(0), m.defence(1), m.defence(2), 1, m.defence(4)] });
+        let arms = crate::build::Arms { equip: &p.equip, has: &|id| p.has(id), main: kit.main, special: kit.special, now: &p.dynamic, fixed: &p.fixed, boost: kit.boost, casts: None };
+        (arms.styles(foe), p.fixed)
+    }
+    fn equip(&mut self, own: &'static crate::kits::Own) {
+        self.p.own = Some(own);
     }
     fn draw_kit(&mut self, att: i32, def: i32, tank: bool) {
         self.drawn = Some(crate::kits::proper_gwd(self.cfg.kit.unwrap_or(&BANDOS), att, def, tank));

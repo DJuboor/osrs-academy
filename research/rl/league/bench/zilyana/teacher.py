@@ -27,9 +27,6 @@ class Bot:
         self.pet = pet
         self.under = under  # steps under her while her swing is due and its own is two ticks off or more
 
-    def familiar(self):
-        return self.pet
-
     def guard(self, view) -> int:
         """The protect prayer for the next swing at this player: of the boss and the bodyguards attacking it, the one
         whose swing is due soonest, against the style of its last swing (melee before it has swung); a swing due in a

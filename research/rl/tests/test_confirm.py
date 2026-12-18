@@ -66,24 +66,12 @@ def test_the_engine_plays_each_fight_as_the_kernel_grades_it():
     from rs_rl.grade import JAD_ARGS
     assert RESET["zuk"] == RESET["jad"] == {**JAD_ARGS, "wave": 1}, "the dungeons from wave 1 at Express's attack speed and bolt effects"
     for task in ("graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six"):
-        assert "familiar" not in RESET[task], f"{task}: the bot's familiar, never a fixed one"
+        assert "familiar" not in RESET[task], f"{task}: each seat's loadout names its own, never a fixed one"
     for task in ("duel-kits", "duel-byok", "graardor", "zilyana", "corp"):
         assert RESET[task]["rune_saving"] == 0.9, f"{task}: Express's rune saving, as the grader's kernel casts"
+    for task in ("graardor", "zilyana", "corp", "kalphite-king", "rise-of-the-six"):
+        assert RESET[task]["bolt_effects"] == 2.0, f"{task}: Express's bolt effects, as the grader's kernel shoots"
     assert RESET["rise-of-the-six"]["six_day"] == 14276, "the Six on the kernel's day (LOCKSTEP_DAY), not the world's"
-
-
-def test_a_boss_trip_brings_the_bots_familiar():
-    from rs_rl.botview import Schema, load_bot
-    from rs_rl.grade import Local, familiar_of
-    # Given the graardor and corp baselines, and the graardor starter, which brings none
-    bench = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
-    def player(task, who):
-        return Local(who, load_bot(bench / task / "tests" / "panel" / f"{who}.py"), Schema(task))
-    # Then each trip brings what its bot names, where the task offers it, and none at the caves
-    assert familiar_of("graardor", player("graardor", "baseline")) == "titan" and familiar_of("corp", player("corp", "baseline")) == "unicorn"
-    assert familiar_of("graardor", player("graardor", "starter")) == "none" and familiar_of("jad", player("graardor", "baseline")) == "none"
-    titan = Local("titan", type("Bot", (), {"familiar": lambda self: "titan", "step": lambda self, view: {}}), Schema("corp"))
-    assert familiar_of("corp", titan) == "none", "a familiar the task does not offer is none"
 
 
 def test_a_score_task_is_scored_as_the_grader_scores_it():

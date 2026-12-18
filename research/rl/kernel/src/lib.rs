@@ -1061,11 +1061,65 @@ pub unsafe extern "C" fn rss_kit(k: *mut seat::Kernel, tier: i32) {
 pub unsafe extern "C" fn rss_own(k: *mut seat::Kernel, worn: *const i32, n: usize, inv: *const i32, m: usize) -> i32 {
     let worn = std::slice::from_raw_parts(worn, n);
     let inv: Vec<(i32, i32)> = std::slice::from_raw_parts(inv, 2 * m).chunks(2).map(|c| (c[0], c[1])).collect();
-    let Some(i) = kits::own_of(worn, &inv) else { return -1 };
+    let Some(own) = kits::own_of(worn, &inv) else { return -1 };
     for e in (*k).eps.iter_mut() {
-        e.cfg.own = Some(i);
+        e.cfg.own = Some(own);
     }
     0
+}
+
+/// Player `episode` fixed to a loadout (duel::gear's text, `familiar=` beside it, NUL-terminated), before the reset: its worn
+/// gear and pack, all seven levels and the familiar its trips bring (kits::loadout); a party's members each their own. 0 when
+/// the text is no loadout a boss's room plays (nothing set), else 1.
+#[no_mangle]
+pub unsafe extern "C" fn rss_loadout(k: *mut seat::Kernel, episode: usize, text: *const std::ffi::c_char) -> i32 {
+    let Some(own) = std::ffi::CStr::from_ptr(text).to_str().ok().and_then(kits::loadout) else { return 0 };
+    (&mut (*k).eps)[episode].cfg.own = Some(own);
+    1
+}
+
+/// Every episode draws its loadout from a pool (seat::Drawn's text, NUL-terminated), from the next on, each room from a
+/// generator of its own (`seed`); a player with a loadout of its own keeps it. 0 when the text is no pool (nothing set),
+/// else 1. After rss_room.
+#[no_mangle]
+pub unsafe extern "C" fn rss_pool(k: *mut seat::Kernel, text: *const std::ffi::c_char, seed: i64) -> i32 {
+    let Some(pool) = std::ffi::CStr::from_ptr(text).to_str().ok().and_then(seat::Drawn::parse) else { return 0 };
+    let (pool, room) = (std::sync::Arc::new(pool), (*k).room);
+    for (i, eps) in (*k).eps.chunks_mut(room).enumerate() {
+        let fixed = eps.iter().map(|e| e.cfg.own.is_some()).collect();
+        eps[0].draw = Some(Box::new(seat::Draw::new(pool.clone(), seed.wrapping_mul(1_000_003).wrapping_add(i as i64), fixed)));
+    }
+    1
+}
+
+/// What each player drew from its pool for the episode it is in (seat::Draw.drawn), into `out`, one a player; nothing where
+/// it has no pool.
+#[no_mangle]
+pub unsafe extern "C" fn rss_drawn(k: *mut seat::Kernel, out: *mut i32) {
+    let room = (*k).room;
+    for (i, eps) in (*k).eps.chunks(room).enumerate() {
+        if let Some(d) = &eps[0].draw {
+            std::ptr::copy_nonoverlapping(d.drawn.as_ptr(), out.add(i * room), d.drawn.len());
+        }
+    }
+}
+
+/// env_reset's walk_back and carry for every player: a party's member that died or left walks its legs back before it comes in
+/// again; a team fight won goes on into the next on what each standing seat has left. 0 off, as every run before them.
+#[no_mangle]
+pub unsafe extern "C" fn rss_trip(k: *mut seat::Kernel, walk_back: i32, carry: i32) {
+    for e in (*k).eps.iter_mut() {
+        (e.cfg.walk_back, e.cfg.carry) = (walk_back != 0, carry != 0);
+    }
+}
+
+/// The world's bolt_effects dial for every player (a ranged loadout's): an enchanted bolt's effect as if rolled this many
+/// times (1 OSRS's, Express 2); takes effect at each player's next room.
+#[no_mangle]
+pub unsafe extern "C" fn rss_bolt_effects(k: *mut seat::Kernel, dial: f64) {
+    for e in (*k).eps.iter_mut() {
+        e.cfg.bolt_effects = dial;
+    }
 }
 
 /// The world's rune_saving dial (R30's magic player) for every player: the share of a person's casts that use no runes

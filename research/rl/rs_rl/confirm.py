@@ -43,15 +43,14 @@ from . import byok, tape
 from .botview import TASKS, Schema, load_bot
 from .client import ToolError, World
 from .env import RsSharedVectorEnv
-from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, FAMILIARS, GAME_ARGS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, Local, Player, Policy,
-                    Sandboxed, Teams, dungeon_score, familiar_of, kits_of, seeds_of)
+from .grade import (ARENAS, ATTACK_SPEED, CW_TICKS, DUEL_ARGS, GAME_ARGS, JAD_ARGS, SC_TICKS, SEAT_ARGS, TEAM_ARGS, WALK_IN, Local, Player, Policy,
+                    Sandboxed, Teams, dungeon_score, kits_of, seeds_of)
 
 LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # env_reset's arguments for each task on the engine, as the grader's kernel arenas set them (rs_rl.grade.ARENAS): Express's
 # attack speed whatever the world's dial, and the games' clocks in ticks (the kernel's), not the world's twenty minutes
-# Express's dials as the grader plays them: rune saving for a spell kit's casts; and the bot's familiar (run: grade.familiar_of),
-# which the world summons
-BOSS = {"attack_speed": ATTACK_SPEED, "rune_saving": SEAT_ARGS["rune_saving"], "one_trip": True}
+# Express's dials as the grader plays them: rune saving for a spell loadout's casts, bolt effects for a ranged one's
+BOSS = {k: SEAT_ARGS[k] for k in ("attack_speed", "rune_saving", "bolt_effects", "one_trip")}
 FIGHT = dict(GAME_ARGS)
 SIX_DAY = 1_233_489_600_000 // 86_400_000  # the kernel's Six rises on launch day's sides (six.rs LOCKSTEP_DAY); the world's on its own day
 RESET: dict[str, dict] = {
@@ -60,7 +59,7 @@ RESET: dict[str, dict] = {
     "bounty-hunter": FIGHT, "wilderness": FIGHT, "fist-of-guthix": FIGHT, "castle-wars": {**FIGHT, "cw_ticks": CW_TICKS},
     "stealing-creation": {**FIGHT, "sc_ticks": SC_TICKS}, "clan-wars": FIGHT, "fight-pit": FIGHT,
     "jad": {**JAD_ARGS, "wave": 1}, "zuk": {**JAD_ARGS, "wave": 1},  # the whole dungeon at Express's attack speed and bolt effects, as the kernel grades it
-    "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4},
+    "graardor": {**BOSS, "general": "graardor"}, "zilyana": {**BOSS, "general": "zilyana"}, "corp": {**BOSS, "general": "corp", "room": 4, "walk_back": True},
     "kalphite-king": dict(TEAM_ARGS), "rise-of-the-six": {**TEAM_ARGS, "six_day": SIX_DAY},
 }
 DUELS = ("duel-kits", "duel-byok", "bounty-hunter", "wilderness")  # a death decides
@@ -191,8 +190,6 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
         raise SystemExit(f"{names[0]}: {players[0].failed}")
     at = int(seeds["master"]) + seed if seeds is not None else seed
     reset = {**RESET[task], "rolls": at}  # the fight's own generators from the seed, whatever else the world runs
-    if task in FAMILIARS:  # the trip's familiar is the bot's (a boss trip names it: the world draws one where it is absent)
-        reset["familiar"] = familiar_of(task, players[0])
     env = RsSharedVectorEnv([url], seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
     note = None
     if seeds is not None:
@@ -211,7 +208,7 @@ def run(bot_py: str, task: str, url: str, token: str | None, seed: int = 0, seed
     team, kills = arena.kind == "score" and seats > 1, 0.0
     steps, dealt = 0, 0.0  # the steps the fight ran and the hitpoints every seat dealt in them (a parity check's measures)
     try:
-        for t in range(arena.ticks if team else arena.ticks + 10):
+        for t in range(arena.ticks - WALK_IN.get(task, 0) if team else arena.ticks + 10):
             back = [i for i in range(seats) if team and done[i]]
             live = [i for i in range(seats) if team or not done[i]]
             if not live:
@@ -279,14 +276,12 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
             raise SystemExit(f"{names[0]}: {bot.failed}")
         teams = Teams(task, seeds) if "brackets" in seeds else None
         rec = tape.graded(task, bot, others if arena.kind == "round" else others[0], seeds, seed, teams=teams)
-        # the teams and the familiar the graded fight was fought with, not ones the world draws
+        # the teams the graded fight was fought with, not ones the world draws
         kits, note = brought(task, seeds, seed, [bot, *others], rec["sides"], teams)
-        familiar = familiar_of(task, bot) if task in FAMILIARS else None
     finally:
         for p in (bot, *others):
             p.close()
-    reset = dict(RESET[task]) | ({"familiar": familiar} if task in FAMILIARS else {})
-    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
+    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=dict(RESET[task]))
     env.kits = kits or kits_of(task, seeds, seed)
     world = World(url, token)
     start(env, int(seeds["master"]) + seed)
