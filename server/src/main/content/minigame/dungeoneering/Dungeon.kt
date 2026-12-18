@@ -64,6 +64,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         Supplies.lay(this)
         BloodNecklace.start(this)
         DaemonheimTasks.start(this)
+        FloorMusic.start(this) // 2010's battle, calm and boss music
         startedAt = GameWorld.ticks
     }
 
@@ -95,6 +96,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         DgSpellbook.leave(p)
         DgFamiliars.leave(p)
         DungeonKeyBag.close(p)
+        FloorMusic.left(p)
         arrows.remove(p.name)?.let { HintIconManager.removeHintIcon(p, it) }
         // what a puzzle still needs stays with the party, where its bearer stood
         val needed = puzzles.values.filter { !it.solved }.flatMap { it.once }
