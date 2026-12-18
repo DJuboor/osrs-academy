@@ -241,6 +241,11 @@ public final class ClanRepository {
 			player.getPacketDispatch().sendMessage("You can't kick the owner of this clan channel.:clan:");
 			return;
 		}
+		// academy: only someone in this channel; a kick by name would otherwise clear another channel's member
+		if (players.stream().noneMatch(e -> e.getPlayer() == target)) {
+			player.getPacketDispatch().sendMessage(target.getUsername() + " is not in this clan channel.:clan:");
+			return;
+		}
 		for (ClanEntry e : players) {
 			PacketRepository.send(CommunicationMessage.class, new MessageContext(e.getPlayer(), player, MessageContext.CLAN_MESSAGE, "[Attempting to kick/ban " + target.getUsername() + " from this Clan Chat.]"));
 		}
