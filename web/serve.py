@@ -1477,11 +1477,12 @@ def task_meta() -> dict[str, tuple]:
 
 def budget(b: dict | None) -> str:
     """A task's brackets from the board's `budgets` (rs_rl.leagueboard.budgets): each a cash stack and a total level for
-    the whole side, "1M and 350 levels · 10M and 450"; "" for a task without one."""
+    the whole side, "1M and 350 levels · 10M and 450 · any gear, maxed" (the maxed bracket: no cash limit, every level
+    99); "" for a task without one."""
     if not b:
         return ""
     cash = lambda g: f"{g // 1_000_000}M" if g >= 1_000_000 else f"{g:,}"  # noqa: E731
-    parts = [(f"{cash(g)} and " if g else "") + f"{lv:,}" for g, lv in b["brackets"]]
+    parts = ["any gear, maxed" if g is None else (f"{cash(g)} and " if g else "") + f"{lv:,}" for g, lv in b["brackets"]]
     side = "a side" if b.get("seats", 1) > 1 else "the fighter"
     return f"{parts[0]} levels" + "".join(f" · {p}" for p in parts[1:]) + f", for {side}"
 

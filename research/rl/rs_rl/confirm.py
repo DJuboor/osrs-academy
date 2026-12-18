@@ -85,7 +85,7 @@ def brought(task: str, seeds: dict, j: int, players: list[Player], who: list[int
         players[w].sit(i, k, kits[-1], seeds["brackets"][j])
     gold, levels = seeds["brackets"][j]
     spent = [[byok.parse(t) for t, w in zip(kits, who) if w == side] for side in sorted(set(who))]
-    return kits, f"{gold:,} coins, total level {levels:,}: " + " v ".join(f"{sum(map(byok.worth, ks)):,} and {sum(map(byok.total_level, ks)):,}" for ks in spent)
+    return kits, f"{byok.cash(gold)}, total level {levels:,}: " + " v ".join(f"{sum(map(byok.worth, ks)):,} and {sum(map(byok.total_level, ks)):,}" for ks in spent)
 
 
 def sides(task: str, seats: int) -> list[int]:

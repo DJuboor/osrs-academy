@@ -11,15 +11,16 @@ familiar).
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
 of 4 loadout texts, one a seat. The seed draws the bracket, the same for every bot on it: 2,000,000 coins and a total
-level of 1,360; 30,000,000 coins and a total level of 1,800; 120,000,000 coins and a total level of 2,200. Total level
-is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic), Hitpoints
-from 10 and the others from 1, each at most 99, and of its familiar's Summoning level; the levels stay as bought. The
-coins pay for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few
-untradeables the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). Both are the whole
-team's, to spread over its seats as you like: alike, or each for a part (who stands in front, who shoots). A Bot knows
-its `self.seat`, its `self.loadout` and the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none,
-fights as the bracket's anchor team, the baseline's: `academy team /app/bot.py corp` says what yours is worth and why
-one is refused, and `academy describe corp` how a loadout is written.
+level of 1,360; 30,000,000 coins and a total level of 1,800; 120,000,000 coins and a total level of 2,200; and maxed, no
+cash limit and a total level of 3,168 (`gold` None, every level 99, a familiar's Summoning with them, any piece the
+rules take, tradeable or not). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence,
+Hitpoints, Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99, and of its familiar's
+Summoning level; the levels stay as bought. The coins pay for every piece and supply at the Grand Exchange's guide
+prices; they buy what the exchange sells and a few untradeables the kit tables wear (the fire cape, the Barrows gloves,
+the defenders and the like). Both are the whole team's, to spread over its seats as you like: alike, or each for a part
+(who stands in front, who shoots). A Bot knows its `self.seat`, its `self.loadout` and the bracket (`self.gold`,
+`self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the baseline's: `academy team
+/app/bot.py corp` says what yours is worth and why one is refused, and `academy describe corp` how a loadout is written.
 
 At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
 the Armadyl, Bandos and Saradomin godswords, the Zamorak one's freeze, dragon claws, the dragon dagger, longsword and

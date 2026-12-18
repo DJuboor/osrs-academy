@@ -93,7 +93,7 @@ FIGHTER = ("stats=60,45,70,70,61,43,1;sets=4587,8850,10551,1079;items=;food=385x
 @pytest.mark.parametrize("task", list(byok.BRACKETS))
 def test_every_bracket_has_an_anchor_team_within_it(task):
     seats = g.ARENAS[task].team
-    assert list(byok.BRACKETS[task]) == sorted(byok.BRACKETS[task]), "scarce to generous"
+    assert list(byok.BRACKETS[task]) == sorted(byok.BRACKETS[task], key=lambda b: (b[0] is None, b)), "scarce to generous"
     for gold, levels in byok.BRACKETS[task]:
         team = byok.anchor(task, gold, levels)
         assert len(team) == seats and byok.refused(task, team, gold, levels, seats) is None
@@ -103,13 +103,34 @@ def test_every_bracket_has_an_anchor_team_within_it(task):
 def test_a_tasks_instruction_states_its_brackets(task):
     words = " ".join((BENCH / task / "instruction.md").read_text().split())
     for gold, levels in byok.BRACKETS[task]:
-        assert (f"{gold:,} coins and a total level of {levels:,}" if gold else f"a total level of {levels:,}") in words, (gold, levels)
+        assert byok.words(gold, levels) in words, (gold, levels)
 
 
 @pytest.mark.parametrize("task", list(byok.BRACKETS))
 def test_a_tasks_practice_seeds_play_its_brackets(task):
     seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
     assert {tuple(b) for b in seeds["brackets"]} == set(byok.BRACKETS[task])
+
+
+@pytest.mark.parametrize("task", list(byok.BRACKETS))
+def test_the_maxed_bracket_is_every_level_at_99_and_no_cash_limit(task):
+    # Given a task's last bracket and its seats' levels: the seven, Stealing Creation's fourteen skills, a boss's Summoning
+    gold, levels = byok.BRACKETS[task][-1]
+    seats = g.ARENAS[task].team
+    each = 7 + 14 * (task == "stealing-creation") + (task in g.FAMILIARS)
+    # Then it is every one of them at 99, and no cash limit where a team brings gear
+    assert levels == 99 * each * seats and gold == (0 if task == "stealing-creation" else None)
+
+
+def test_the_maxed_bracket_takes_a_team_of_any_worth():
+    # Given two maxed fighters worth more than any cash stack of the wilderness
+    k = {**byok.parse(FIGHTER), "stats": [99] * 7}
+    team = [byok.text(k)] * 2
+    assert 2 * byok.worth(k) > 100 and byok.refused("wilderness", team, 100, 2 * 693, 2) is not None
+    # Then no cash limit takes them, and the total level still binds
+    assert byok.refused("wilderness", team, None, 2 * 693, 2) is None
+    assert "its budget is 1,385" in byok.refused("wilderness", team, None, 2 * 693 - 1, 2)
+    assert "no cash limit and a total level of 693" in " ".join(byok.describe("wilderness"))
 
 
 def test_a_teams_budget_is_the_sides_whole():

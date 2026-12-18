@@ -84,9 +84,10 @@ def practice(bot_py: str, task: str, seeds: int, seed: int, threads: int) -> dic
 
 def teams_said(teams: list[dict]) -> list[dict]:
     """A bot's team in each bracket, its worth and total level, told on the log where the rules refused it."""
+    from .byok import cash
     for t in teams:
         if "refused" in t:
-            log.info("%s coins, total level %s: your team is refused, the anchor team fights: %s", f"{t['gold']:,}", f"{t['levels']:,}", t["refused"])
+            log.info("%s, total level %s: your team is refused, the anchor team fights: %s", cash(t["gold"]), f"{t['levels']:,}", t["refused"])
     return [{k: v for k, v in t.items() if k != "team"} for t in teams]
 
 

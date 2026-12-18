@@ -162,8 +162,8 @@ class Player:
         """A trading task's step (rs_rl.trading): each row's actions for its view; nothing for a player that cannot."""
         return [[] for _ in rows]
 
-    def team(self, gold: int, levels: int, seats: int) -> list[str] | None:
-        """The bot's side for a bracket (Bot.team: a loadout text a seat), None for none."""
+    def team(self, gold: int | None, levels: int, seats: int) -> list[str] | None:
+        """The bot's side for a bracket (Bot.team: a loadout text a seat; [gold] None: no cash limit), None for none."""
         return None
 
     def kit(self, build: str, budget: int | None) -> str | None:
@@ -260,7 +260,8 @@ class Policy(Player):
 
     def team(self, gold, levels, seats):
         """The roster's side for the bracket (rosters_of), the bracket's anchor team where it names none."""
-        runs = self.roster.get(f"{gold}/{levels}")
+        from .byok import key
+        runs = self.roster.get(key(gold, levels))
         return [t for n, t in runs for _ in range(n)] if runs else None
 
     @property
@@ -1114,7 +1115,7 @@ class Teams:
         """What [name] fought in, a bracket each: its worth and total level, and why its own team was refused."""
         from . import byok
         out = []
-        for (who, gold, levels), team in sorted(self.sealed.items()):
+        for (who, gold, levels), team in sorted(self.sealed.items(), key=lambda kv: (kv[0][0], kv[0][1] is None, kv[0])):  # no cash limit last
             if who == name:
                 kits = [byok.parse(t) for t in team]
                 out.append({"gold": gold, "levels": levels, "worth": sum(map(byok.worth, kits)), "total_level": sum(map(byok.total_level, kits)), "team": team}

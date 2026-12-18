@@ -12,15 +12,15 @@ deposit, make at a kiln, take from the team's store, fight, pray, barriers, fami
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
 of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
-sides: a total level of 6,000; a total level of 8,000; a total level of 10,000. Total level is the sum over the twenty
-of the seven combat levels (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic) and the game's fourteen skills,
-Hitpoints from 10 and the others from 1, each at most 99; spread it as you like. `gold` is 0: gear, food and runes stay
-outside, so a seat's text is its levels alone, `stats=` and after `;skills=` its fourteen skills in the order `academy
-describe stealing-creation` gives (the starter's `GATHERER`). Both are the whole team's, to spread over its players as
-you like: alike, or each for a role. A Bot knows its `self.seat`, its `self.loadout` and the bracket (`self.gold`,
-`self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the baseline's: `academy team
-/app/bot.py stealing-creation` says what yours is worth and why one is refused, and `academy describe stealing-creation`
-how a loadout is written.
+sides: a total level of 6,000; a total level of 8,000; a total level of 10,000; and maxed, a total level of 41,580
+(every level 99, the fourteen skills with the seven). Total level is the sum over the twenty of the seven combat levels
+(Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic) and the game's fourteen skills, Hitpoints from 10 and the
+others from 1, each at most 99; spread it as you like. `gold` is 0: gear, food and runes stay outside, so a seat's text
+is its levels alone, `stats=` and after `;skills=` its fourteen skills in the order `academy describe stealing-creation`
+gives (the starter's `GATHERER`). Both are the whole team's, to spread over its players as you like: alike, or each for
+a role. A Bot knows its `self.seat`, its `self.loadout` and the bracket (`self.gold`, `self.levels`). A team that breaks
+a rule, or none, fights as the bracket's anchor team, the baseline's: `academy team /app/bot.py stealing-creation` says
+what yours is worth and why one is refused, and `academy describe stealing-creation` how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
   of the action: `academy describe stealing-creation`.
