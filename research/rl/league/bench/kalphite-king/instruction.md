@@ -2,10 +2,10 @@ Write a bot for a team that kills the Kalphite King, and hand it in as `/app/bot
 
 The task is `kalphite-king`: a team of four in their own copy of the Kalphite King's lair as Express plays it (attacks
 at twice 2009's speed), each seat in the levels and gear your bot brings for it. Your bot plays every seat (one `Bot()`
-a seat's life; a seat that dies or teleports out walks back in, 400 ticks later, as a new one in its loadout made new,
-and so does a team whose King fell). Each tick a seat reads the view (its own state, the King's and his marauders', the
-team's, the marks on the floor round it) and answers one action (attack or special, target, pray, boost, drink, eat,
-move, a step).
+a seat's life; a seat that dies or teleports out walks back in, 400 ticks later, as a new one in its loadout made new;
+when the King falls, each standing seat goes on into the next fight as a new one on what it has left: nothing is
+refilled). Each tick a seat reads the view (its own state, the King's and his marauders', the team's, the marks on the
+floor round it) and answers one action (attack or special, target, pray, boost, drink, eat, move, a step).
 
 ## Your team
 
@@ -23,10 +23,10 @@ and why one is refused, and `academy describe kalphite-king` how a loadout is wr
 
 At a boss a loadout is one set worn and at most one special's weapon as the second set (the attack head's two options:
 the Armadyl, Bandos and Saradomin godswords, the Zamorak one's freeze, dragon claws, the dragon dagger, longsword and
-mace, the dark bow), no `items`, sharks, swordfish or lobsters, one boosting prayer, one stack of ammunition. Crossbows
-and bows shoot; Blood Barrage is cast from an Ahrim's or ancient staff at 92 Magic (`book=ancient;runes=1`). What a
-piece does in the game it does here (Guthan's healing, Verac's reach through armour, enchanted bolts); the few whose
-effect the room does not play are refused by name.
+mace, the dark bow), no `items`, food that is sharks, swordfish or lobsters (and the karambwan as `combo`), one boosting
+prayer, one stack of ammunition. Crossbows and bows shoot; Blood Barrage is cast from an Ahrim's or ancient staff at 92
+Magic (`book=ancient;runes=1`). What a piece does in the game it does here (Guthan's healing, Verac's reach through
+armour, enchanted bolts); the few whose effect the room does not play are refused by name.
 
 `;familiar=NAME` at the text's end brings a familiar, summoned at the door with its summon's points spent, a spare pouch
 and, for one whose scroll special helps, 50 scrolls in the pack: `yak` (96 Summoning; a pack yak carrying 12 sharks, 6
@@ -44,12 +44,13 @@ against the one you attack.
 - `/app/starter.py` is a working bot to start from: `cp /app/starter.py /app/bot.py`.
 - Practise against the public opponents (fresh seeds each run): `academy practice /app/bot.py kalphite-king`. The
   kernel (`rs_rl` in Python, its Rust source in `/opt/academy-league/kernel`) is yours to use as you like.
-- Rate the bot as grading rates it: `academy yardstick /app/bot.py kalphite-king` hands it to a practice service outside
-  this environment (the panel's code never enters it), which plays it against the hidden panel on the task's public
-  practice seeds and answers with the rating grading computes, its interval (the baseline at 1000), each panel member's
-  record against it and the task's measurement. `academy versus baseline /app/bot.py kalphite-king` plays it against the
-  baseline alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars loses that
-  there.
+- Rate the bot as the board rates it: `academy yardstick /app/bot.py kalphite-king` hands it to a practice service
+  outside this environment (the panel's code never enters it), which plays it against the hidden panel and the RL
+  league's checkpoints on the task's public practice seeds and answers with the rating the board computes (grading's
+  own, the session's reward, plays the panel without the checkpoints), its interval (the baseline at 1000), each panel
+  member's record against it and the task's measurement. `academy versus baseline /app/bot.py kalphite-king` plays it
+  against the baseline alone, head to head. Grading plays private seeds: a bot fitted to the public seeds' particulars
+  loses that there.
 - `academy versus /app/old.py /app/bot.py kalphite-king` says whether a change made the bot better: two of your bots
   head to head on the same fresh seeds, how far the new one is ahead and the interval (`--seeds` for more games).
 - The session's machine and the verifier's each have 4 CPUs and 8 GB of memory; there the kernel plays about 19
@@ -72,6 +73,7 @@ a program scores 0. Only the one file is handed in: put everything the bot needs
 standard library and numpy; weights or tables go inline in the file, which has no size cap of its own but must load
 within 60 seconds in 4 GB of memory.
 
-Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
-run out. Go on improving it until then: you are not done while `academy clock` shows time left. `academy clock` tells how long is left; keep a working bot at `/app/bot.py`
-throughout.
+Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
+Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
+`/app/bot.py` throughout.

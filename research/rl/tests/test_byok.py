@@ -107,9 +107,9 @@ def test_a_tasks_instruction_states_its_brackets(task):
 
 
 @pytest.mark.parametrize("task", list(byok.BRACKETS))
-def test_a_tasks_practice_seeds_name_only_its_brackets(task):
+def test_a_tasks_practice_seeds_play_its_brackets(task):
     seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
-    assert {tuple(b) for b in seeds.get("brackets", [])} <= set(byok.BRACKETS[task])
+    assert {tuple(b) for b in seeds["brackets"]} == set(byok.BRACKETS[task])
 
 
 def test_a_teams_budget_is_the_sides_whole():

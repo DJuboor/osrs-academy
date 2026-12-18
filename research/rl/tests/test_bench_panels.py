@@ -9,6 +9,7 @@ import pathlib
 import pytest
 
 from rs_rl import grade as g
+from rs_rl import trading
 from rs_rl.botview import TASKS, Schema
 
 BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
@@ -65,3 +66,21 @@ def test_a_tasks_session_holds_public_seeds_and_no_bot_near_the_baseline(task):
     # And its instruction names the yardstick and the clock
     text = (BENCH / task / "instruction.md").read_text()
     assert f"academy yardstick /app/bot.py {task}" in text and "academy clock" in text
+
+
+def test_the_numbers_a_session_is_told_are_the_codes():
+    words = {f: " ".join((BENCH / f).read_text().split()) for f in ("guide.md", "corp/instruction.md")}
+    # each game's budget in ticks, where a game runs to one
+    for task in ("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fight-pit", "castle-wars", "clan-wars", "stealing-creation"):
+        assert f"{g.ARENAS[task].ticks:,} ticks" in " ".join((BENCH / task / "instruction.md").read_text().split()), task
+    assert f"the {g.WALK_IN['corp']}-tick walk in" in words["corp/instruction.md"]
+    assert f"within {g.KIT_S:g} seconds a bracket" in words["guide.md"]
+    assert f"past the {trading.MAX_ACTIONS}th are ignored" in words["guide.md"]
+
+
+
+def test_every_task_ends_on_the_same_words_about_the_time():
+    # Given each task's instruction's last paragraph, as markdown reads it
+    last = {t.parent.name: " ".join(t.read_text().strip().split("\n\n")[-1].split()) for t in BENCH.glob("*/instruction.md")}
+    # Then it is one text over all twenty: the session's end is said the same everywhere
+    assert len(last) == 20 and len(set(last.values())) == 1 and "you are not done while `academy clock` shows time left" in last["jad"]

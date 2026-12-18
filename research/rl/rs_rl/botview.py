@@ -162,12 +162,17 @@ class Schema:
 
     def describe(self) -> str:
         """The space in words: each entry with its doc and columns, each head with its options' count, the actions' doc."""
-        lines = [f"# {self.task} ({played_in(self.task)}, the {self.space} space)", "", self.doc, "", "## The view's entries"]
+        lines = [f"# {self.task} ({played_in(self.task)}, the {self.space} space)", "", self.doc, "", BENCH_NOTE, "", "## The view's entries"]
         for n, ix, _ in self.entries:
             lines += ["", f"### view.{n}", self.entry_docs[n], "", "columns: " + ", ".join(ix)]
         lines += ["", "## The action's heads", ", ".join(f"{h} (0-{n - 1})" for h, n in self.heads), "", self.actions_doc]
         from .byok import describe
         return "\n".join(lines + describe(self.task))
+
+
+# the space's own words are the RL environment's, where kits are drawn and seats paid
+BENCH_NOTE = ("On the Bench each side fights in the levels and gear its task gives or its team() brings, not a draw, and what wins "
+              "and how it is scored is the task's instruction's, not the pay above.")
 
 
 class MarketSchema:
