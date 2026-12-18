@@ -85,6 +85,25 @@ class LeagueReplaysTest {
     }
 
     @Test
+    fun aBracketRunIsListedWithItsBracket() {
+        root()
+        val seat = TestUtils.getMockPlayer("bracketseat")
+        try {
+            // Given a duel-byok run recorded in its middle bracket
+            seat.location = Location.create(3370, 3240, 0)
+            val s = LeagueReplays.record(listOf("bracketseat"), mapOf("task" to "duel-byok", "bot" to "tick", "bracket" to "<10M", "tier" to 1))
+            LeagueReplays.tick(listOf(seat))
+            LeagueReplays.finish(s.id, null, 0.0, null)
+            LeagueReplays.flush()
+            // Then the Bench list says which bracket it is
+            val row = (LeagueReplays.view("bench", null, null)["items"] as List<Map<String, Any?>>).single { it["id"] == s.id }
+            assertEquals("<10M" to 1, row["bracket"] to row["tier"])
+        } finally {
+            seat.close()
+        }
+    }
+
+    @Test
     fun aBotsFivePicksFollowTheRules() {
         val rs = listOf(
             match("beat-strong", "x/me@1", "x/strong@1", "x/me@1", ra = 1100.0, rb = 1400.0, left = 40, ago = 50),
