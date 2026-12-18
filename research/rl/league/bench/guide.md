@@ -189,6 +189,9 @@ academy clock                                     # the minutes left in a Bench 
 academy describe jad
 ```
 
+`practice`, `team`, `yardstick` and `versus` each print a line or two of what they found on stderr and their whole
+answer as JSON on stdout, so a JSON reader takes stdout alone (not `2>&1`).
+
 `academy yardstick` hands the bot to the session's practice service, outside the session, which plays it against the
 task's hidden panel (the board's, its checkpoints included) on the task's public practice seeds
 (`/app/practice/seeds.json`) as the verifier runs a bot: in its own process, with no network and the step times above.
@@ -236,7 +239,8 @@ there is no hand-in to leave time for, and stopping early gains nothing.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is
 `/app/starter.py`. The kernel's Rust source is in `/opt/academy-league/kernel` and its Python bindings are the `rs_rl`
-package (`rs_rl.kernel.KernelDuelEnv`, `KernelCavesEnv`), for anything practice does not cover.
+package (`rs_rl.kernel.KernelDuelEnv`, `KernelCavesEnv`; there is no `academy_league` module), for anything practice
+does not cover.
 
 ## The economy branch: how trading bots see the market
 

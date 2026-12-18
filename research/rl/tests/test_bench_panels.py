@@ -77,3 +77,10 @@ def test_the_numbers_a_session_is_told_are_the_codes():
     assert f"within {g.KIT_S:g} seconds a bracket" in words["guide.md"]
     assert f"past the {trading.MAX_ACTIONS}th are ignored" in words["guide.md"]
 
+
+
+def test_every_task_ends_on_the_same_words_about_the_time():
+    # Given each task's instruction's last paragraph, as markdown reads it
+    last = {t.parent.name: " ".join(t.read_text().strip().split("\n\n")[-1].split()) for t in BENCH.glob("*/instruction.md")}
+    # Then it is one text over all twenty: the session's end is said the same everywhere
+    assert len(last) == 20 and len(set(last.values())) == 1 and "you are not done while `academy clock` shows time left" in last["jad"]

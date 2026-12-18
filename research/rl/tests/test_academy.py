@@ -117,3 +117,38 @@ def test_versus_draws_fresh_seeds_and_plays_both_sides_of_each():
     assert one["games"] == 24 == sum(one["record"].values()) and one["seeds"] == 12
     same = ("record", "ahead", "measurement")
     assert {k: one[k] for k in same} == {k: again[k] for k in same} != {k: other[k] for k in same}
+
+
+def test_every_academy_command_the_texts_name_parses(monkeypatch):
+    # Given every `academy ...` the guide and the tasks' instructions name, a placeholder task read as a real one
+    import argparse
+    import re
+    import shlex
+    texts = [BENCH / "guide.md", *sorted(BENCH.glob("*/instruction.md"))]
+    named = set()
+    for f in texts:
+        blocks = re.split(r"^```.*$", f.read_text(), flags=re.MULTILINE)
+        # a code block's lines are commands each; prose's inline code may wrap, read as one line as markdown shows it
+        for i, part in enumerate(blocks):
+            for line in part.splitlines() if i % 2 else [" ".join(part.split())]:
+                named |= {m[1].strip().replace("<task>", "duel-kits") for m in re.finditer(r"\bacademy ([a-z][^`#|)\n]*)", line)}
+    parse = argparse.ArgumentParser.parse_args
+
+    class Parsed(Exception):
+        pass
+
+    def parsed(self, args=None, namespace=None):
+        parse(self, args, namespace)
+        raise Parsed
+    monkeypatch.setattr(argparse.ArgumentParser, "parse_args", parsed)
+    for cmd in sorted(named):
+        words = [w for w in shlex.split(cmd.removesuffix("...")) if w != "..."]
+        # When each is parsed as written, or a bare name as its own --help
+        argv = words if len(words) > 1 or words[0] == "clock" else [*words, "--help"]
+        try:
+            academy.main(argv)
+        except Parsed:
+            continue
+        except SystemExit as e:
+            # Then it parses: a bare command's help exits 0, anything else is a name or flag academy lacks
+            assert e.code == 0 and argv[-1] == "--help", cmd

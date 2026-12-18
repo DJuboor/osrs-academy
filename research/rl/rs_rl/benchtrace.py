@@ -13,6 +13,7 @@ and to bot.py with its version ("wrote bot.py (v3), published at season end"). C
 left out the same way. Every string is scrubbed of secrets (keys, tokens, long base64 runs) before it is written.
 
     python -m rs_rl.benchtrace --jobs J --board web/league.json --out DIR   each board session's trace, DIR/<job>.json
+    python -m rs_rl.benchtrace --census J/<job> ...                        each session's census, a JSON line
 """
 from __future__ import annotations
 
@@ -257,6 +258,40 @@ def transcript(traj: dict) -> dict:
             "seconds": ended, "metric": "rating" if rated else "win", "version": v.bot, "rows": rows}
 
 
+LEFT = re.compile(r"([\d.]+) minutes left of the session's")
+
+
+def census(traj: dict) -> dict:
+    """A session's marks for reading its instructions against: its agent CLI and version, the seconds to its first bot.py write and first
+    yardstick, versus and practice run, when it stopped and the clock's last reading before that, and its failed calls
+    (an error result, said by its exception or else its command, or a traceback, by its exception), most repeated first."""
+    steps = [s for s in traj.get("steps", []) if s.get("timestamp")]
+    t0 = clock(steps[0]["timestamp"]) if steps else 0.0
+    v, first, left, failed, stopped = Versions(), dict.fromkeys(("bot", "yardstick", "versus", "practice")), None, {}, 0
+    for s in steps:
+        if s.get("source") != "agent":
+            continue
+        stopped = round(clock(s["timestamp"]) - t0)
+        outs = {r.get("source_call_id"): r for r in (s.get("observation") or {}).get("results") or []}
+        for c in s.get("tool_calls") or []:
+            line, a = call_line(c, v)["c"], c.get("arguments") if isinstance(c.get("arguments"), dict) else {}
+            cmd = str(a.get("command") or "")
+            for k, p in (("bot", r"wrote .*bot\.py \(v1\)"), ("yardstick", r"\bacademy\s+yardstick\b"), ("versus", r"\bacademy\s+versus\b"),
+                         ("practice", r"\bacademy\s+practice\b")):
+                if first[k] is None and re.search(p, cmd if k != "bot" else line):
+                    first[k] = stopped
+            r = outs.get(c.get("tool_call_id")) or {}
+            x = str(r.get("content") or "")
+            left = float(m[-1]) if (m := LEFT.findall(x)) else left
+            if (r.get("extra") or {}).get("tool_result_is_error") or "Traceback (most recent call last)" in x:
+                exc = re.findall(r"^\s*([\w.]*(?:Error|Exception|Interrupt)\b.*)$", x.split("\n[stdout]\n")[0], re.MULTILINE)
+                said = one_line(exc[-1] if exc else line, OUT)
+                failed[said] = failed.get(said, 0) + 1
+    agent = traj.get("agent") or {}
+    return {"agent": f"{agent.get('name')} {agent.get('version')}", "first": first, "stopped": stopped, "left": left, "failed": sum(failed.values()),
+            "repeated": sorted(failed.items(), key=lambda x: -x[1])[:5]}
+
+
 def spans(lines: list[dict]) -> list[list]:
     """What a session's time went to, from the agent's own log: [kind, from, to] in seconds, one after the other. A
     reply's time up to the end of its reasoning is "think", from there to its last word or call "write", and from its
@@ -307,10 +342,18 @@ def board_jobs(board: dict) -> dict[str, dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--jobs", type=pathlib.Path, required=True, help="the Bench's Harbor jobs")
-    ap.add_argument("--board", type=pathlib.Path, required=True, help="the board (web/league.json): its sessions are the ones traced")
-    ap.add_argument("--out", type=pathlib.Path, required=True, help="the folder of traces, one <job>.json a session")
+    ap.add_argument("--jobs", type=pathlib.Path, help="the Bench's Harbor jobs")
+    ap.add_argument("--board", type=pathlib.Path, help="the board (web/league.json): its sessions are the ones traced")
+    ap.add_argument("--out", type=pathlib.Path, help="the folder of traces, one <job>.json a session")
+    ap.add_argument("--census", type=pathlib.Path, nargs="+", help="instead, these jobs' census: a JSON line each")
     a = ap.parse_args()
+    if a.census:
+        for job in a.census:
+            for f in sorted(job.glob("*/agent/trajectory.json")):
+                print(json.dumps({"job": job.name, **scrubbed(census(json.loads(f.read_text())))}, ensure_ascii=False))
+        return
+    if not (a.jobs and a.board and a.out):
+        ap.error("--jobs, --board and --out, or --census")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     a.out.mkdir(parents=True, exist_ok=True)
     for job, meta in sorted(board_jobs(json.loads(a.board.read_text())).items()):
