@@ -4,7 +4,8 @@
 Each row is one moment of the session in time order: the agent's own words (its reasoning where a step carries it), a
 run of tool calls, each a one-line summary, a measurement it took (`academy yardstick` or `academy practice`, by
 itself or in a script of its own, read from the calls' outputs, else from its words on them) with the words it said on
-reading it, and the hand-in. Beside them, what the session's time went to (`spans`: thinking, writing, running), from the
+reading it, each time the agent stopped with time left (rs_rl.benchkeep: when, and whether it was sent back to work),
+and the hand-in. Beside them, what the session's time went to (`spans`: thinking, writing, running), from the
 agent's own log. Tool outputs are never kept, only the
 measurements and, where the agent says nothing after a call, the output's last line.
 
@@ -292,6 +293,20 @@ def census(traj: dict) -> dict:
             "repeated": sorted(failed.items(), key=lambda x: -x[1])[:5]}
 
 
+def stops_of(agent_dir: pathlib.Path) -> list[dict]:
+    """A session's stops (rs_rl.benchkeep's stops.jsonl beside its trajectory) as rows: {"t": seconds into the session,
+    "k": "stop", "f": its fraction, "back": sent back to work, "why", "text": the agent's last words}."""
+    f = agent_dir / "stops.jsonl"
+    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()] if f.is_file() else []
+    return [{"t": round(r["elapsed_s"]), "k": "stop", "f": r["fraction"], "back": r["sent_back"], "why": r["why"],
+             "text": words(r.get("message"), SAY)} for r in rows]
+
+
+def with_stops(rows: list[dict], stops: list[dict]) -> list[dict]:
+    """A transcript's rows with its stops in time order (a stop after the rows of the same second)."""
+    return sorted(rows + stops, key=lambda r: r["t"])
+
+
 def spans(lines: list[dict]) -> list[list]:
     """What a session's time went to, from the agent's own log: [kind, from, to] in seconds, one after the other. A
     reply's time up to the end of its reasoning is "think", from there to its last word or call "write", and from its
@@ -350,7 +365,8 @@ def main() -> None:
     if a.census:
         for job in a.census:
             for f in sorted(job.glob("*/agent/trajectory.json")):
-                print(json.dumps({"job": job.name, **scrubbed(census(json.loads(f.read_text())))}, ensure_ascii=False))
+                stops = [[r["t"], r["back"]] for r in stops_of(f.parent)]
+                print(json.dumps({"job": job.name, **scrubbed(census(json.loads(f.read_text()))), "stops": stops}, ensure_ascii=False))
         return
     if not (a.jobs and a.board and a.out):
         ap.error("--jobs, --board and --out, or --census")
@@ -361,7 +377,9 @@ def main() -> None:
         if not found:
             log.info("%s: no trajectory", job)
             continue
-        got = scrubbed({"job": job, **meta, **transcript(json.loads(found[-1].read_text())), "spans": spans(log_of(found[-1].parent))})
+        got = transcript(json.loads(found[-1].read_text()))
+        got["rows"] = with_stops(got["rows"], stops_of(found[-1].parent))
+        got = scrubbed({"job": job, **meta, **got, "spans": spans(log_of(found[-1].parent))})
         (a.out / f"{job}.json").write_text(json.dumps(got, separators=(",", ":"), ensure_ascii=False) + "\n")
         log.info("%s: %d rows, %d measured", job, len(got["rows"]), sum(r["k"] == "measured" for r in got["rows"]))
 

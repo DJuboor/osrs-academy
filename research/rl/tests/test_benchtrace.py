@@ -1,7 +1,7 @@
 """A Bench session to read (rs_rl.benchtrace): its transcript short, the bot's code never in it, no secret either."""
 import json
 
-from rs_rl.benchtrace import census, one_line, scrubbed, spans, transcript
+from rs_rl.benchtrace import stops_of, with_stops, census, one_line, scrubbed, spans, transcript
 
 YARDSTICK = ('rated 813 (780-850) on 128 public seeds, the baseline at 1000; measured 21% completed (the baseline 59% completed)\n'
              '{\n "rating": 812.7,\n "against_baseline": {"won": 29}\n}\n\n[stdout]\nrated 813 ...')
@@ -116,3 +116,17 @@ def test_a_sessions_census_says_when_it_wrote_measured_and_stopped_and_what_fail
     # Then its marks are seconds from the start, the clock's last reading, and its failures, the most repeated first
     assert got["first"] == {"bot": 30, "yardstick": 60, "versus": None, "practice": None} and got["stopped"] == 822 and got["left"] == 29.9
     assert got["failed"] == 3 and got["repeated"] == [("ModuleNotFoundError: No module named 'academy_league'", 2), ("academy nope", 1)]
+
+
+def test_every_stop_with_time_left_shows_in_the_trace_in_time_order(tmp_path):
+    # Given a session sent back to work once and let stop the second time
+    (tmp_path / "stops.jsonl").write_text(
+        json.dumps({"elapsed_s": 300.4, "fraction": 0.167, "message": "Done.", "sent_back": True, "why": "time left"}) + "\n"
+        + json.dumps({"elapsed_s": 1700.0, "fraction": 0.944, "message": "Done again.", "sent_back": False, "why": "under 2 minutes left"}) + "\n")
+    stops = stops_of(tmp_path)
+    # Then each is a row at its second, between the rows around it
+    rows = with_stops([{"t": 100, "k": "say"}, {"t": 300, "k": "run"}, {"t": 900, "k": "say"}], stops)
+    assert [(r["t"], r["k"]) for r in rows] == [(100, "say"), (300, "run"), (300, "stop"), (900, "say"), (1700, "stop")]
+    assert stops[0] == {"t": 300, "k": "stop", "f": 0.167, "back": True, "why": "time left", "text": "Done."}
+    assert stops_of(tmp_path / "none") == []
+

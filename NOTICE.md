@@ -173,6 +173,14 @@ No vendored code or art. `examples/skills/` (two skills and their `registry.json
 (`registry.json` names the model). Python
 dependencies are fetched by uv from `pyproject.toml` and `uv.lock`.
 
+The Bench's model routes port parts of RuneBench (https://github.com/MaxBittker/runebench, MIT, Max Bittker):
+
+| Path | What it is | Origin as recorded | Licence |
+|---|---|---|---|
+| `research/rl/rs_rl/benchagy.py` | The Antigravity CLI on a Google AI sign-in: agy's login file seeded into a session from an env variable | Ported from RuneBench's `agents/agy_adapter.py`, `506b908` | MIT |
+| `research/rl/rs_rl/benchkeep.py` | An agent that stops early sent back to work with its context kept (its CLI's own resume) | After RuneBench's restart loops in `agents/agy_adapter.py` and `agents/opencode_adapter.py`, `506b908` | MIT |
+| `research/rl/rs_rl/benchmodels.py` `opencode_config`, `pin_problems` | An OpenRouter model pinned to its providers with no fallback, and the check that the pin still serves it | After RuneBench's `agents/nemotron_adapter.py` and `agents/deepseek41flash_adapter.py`, `506b908` | MIT |
+
 ## No sound or music directories
 
 The tree holds no sound or music files outside the game cache (`server/tools/cache/base`), which carries the game's own, and
