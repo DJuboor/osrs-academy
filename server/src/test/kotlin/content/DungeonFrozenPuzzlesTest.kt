@@ -108,7 +108,7 @@ class DungeonFrozenPuzzlesTest {
 
     @Test fun ghosts_only_the_possessed_one_dies_and_all_three_solve_it() = withPuzzle(Puzzle.GHOSTS) { p, _, _, pz ->
         val g = pz as GhostsPuzzle
-        assertEquals(3, g.monsters.size)
+        assertEquals(3 + 1, g.monsters.size) // three and one a member
         // an agent reads which ghost the spirit is in, as a player sees its glow
         assertEquals(listOf(g.spirit!!.location.x, g.spirit!!.location.y), g.seen()!!["possessed"])
         while (!g.solved) {
@@ -164,14 +164,24 @@ class DungeonFrozenPuzzlesTest {
         p.inventory.add(Item(Dg.obj(LodestonePower.CRYSTAL)))
         p.location = r.tile(4, 3); TestUtils.advanceTicks(1, false)
         fun gap(x: Int, y: Int) = RegionManager.getObject(r.tile(x, y).x, r.tile(x, y).y, r.tile(x, y).z, Dg.loc(LodestonePower.GAP)) ?: fail("no gap at ($x, $y)")
-        // north, east, east, north, north: the sphere never lands on the jumper
-        for ((gx, gy, to) in listOf(Triple(4, 4, 4 to 5), Triple(5, 5, 6 to 5), Triple(7, 5, 8 to 5), Triple(8, 6, 8 to 7), Triple(8, 8, 8 to 9))) {
+        // north, east, east, north: the jumper's own sphere comes on the far row, then steps one diagonal
+        // toward them at each jump (wiki: it "moves only diagonally"); the next jump north lands where it comes, and
+        // the jumper is blasted back to the start
+        var was: Pair<Int, Int>? = null
+        for ((gx, gy, to) in listOf(Triple(4, 4, 4 to 5), Triple(5, 5, 6 to 5), Triple(7, 5, 8 to 5), Triple(8, 6, 8 to 7))) {
             r.jump(p, gap(gx, gy))
             TestUtils.advanceTicks(5, false)
             assertEquals(r.tile(to.first, to.second), p.location, "jumped over ($gx, $gy)")
-            assertNotEquals(to, r.sphereAt)
+            val now = r.spheres.getValue(p.name).at
+            assertNotEquals(to, now)
+            was?.let { assertEquals(1, kotlin.math.abs(now.first - it.first)); assertEquals(1, kotlin.math.abs(now.second - it.second)) }
+            was = now
         }
         assertNotNull(r.sphere)
+        r.jump(p, gap(8, 8))
+        TestUtils.advanceTicks(5, false)
+        assertEquals(8 to 9, r.spheres.getValue(p.name).at)
+        assertEquals(r.tile(LodestonePower.CRYSTAL_AT.first, LodestonePower.CRYSTAL_AT.second), p.location, "caught, back to the start")
         p.location = r.tile(7, 10)
         r.use(p, one(r, LodestonePower.LODESTONE), "unlock")
         one(r, LodestonePower.LIT)
@@ -263,11 +273,14 @@ class DungeonFrozenPuzzlesTest {
         val r = pz as Pondskaters
         assertEquals(4, r.skaters.size)
         val life = p.skills.lifepoints
+        p.location = r.skaters[1].location.transform(1, 0, 0) // caught from two tiles at most
         r.catch(p, r.skaters[1])
         assertFalse(r.solved)
         TestUtils.advanceTicks(2, false)
         assertTrue(p.skills.lifepoints < life)
+        p.location = r.skaters[0].location.transform(1, 0, 0)
         r.catch(p, r.skaters[0])
+        assertTrue(r.solved)
     }
 
     @Test fun unhappy_ghost_ring_returned_pot_and_pillar_mended_and_remains_blessed() = withPuzzle(Puzzle.UNHAPPY_GHOST) { p, _, _, pz ->
@@ -347,7 +360,7 @@ class DungeonFrozenPuzzlesTest {
         if (k != null) {
             val (x, y) = r.at[k]
             p.location = r.tile(x + 1, y)
-            r.tick()
+            repeat(ColouredFerrets.WAIT + 1) { r.tick() } // it waits two ticks first
             assertEquals(x - 2 to y, r.at[k])
             p.location = r.tile(7, 2)
         }

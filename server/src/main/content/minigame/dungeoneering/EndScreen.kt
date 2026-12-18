@@ -31,6 +31,7 @@ object EndScreen {
 
     fun open(p: Player, d: Dungeon, x: FloorXp) {
         openInterface(p, IFACE)
+        FloorMusic.ended(p) // Dungeon Defeated
         val r = x.result
         setInterfaceText(p, "%,d".format(x.xp), IFACE, TOTAL_XP)
         setInterfaceText(p, "%,d".format(x.tokens), IFACE, TOKENS)

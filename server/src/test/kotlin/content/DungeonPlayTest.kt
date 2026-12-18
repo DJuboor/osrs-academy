@@ -147,6 +147,38 @@ class DungeonPlayTest {
         p.skills.lifepoints = p.skills.maximumLifepoints
     }
 
+    /**
+     * Floors and rooms as 2010 had them: the whole floor multi-combat; the ghosts room three ghosts and one a member, at
+     * most eight, at half their kind's life points and harmless by magic; a ferret's run; the pond's middle.
+     */
+    @Test fun floors_and_rooms_play_as_in_2010() = with("2010", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { (p), d ->
+        assertTrue(d.map.regions.all { it.isMulticombat }, "the whole floor is multi-combat")
+        var n = 0
+        val near = { _: Int, _: Int -> n++; 1 + n % 14 to 1 + n / 14 }
+        assertEquals(4, GhostsPuzzle.spots(GhostsPuzzle.SPOTS, 1, near).size)
+        assertEquals(8, GhostsPuzzle.spots(GhostsPuzzle.SPOTS, 5, near).size)
+        assertEquals(8, GhostsPuzzle.spots(GhostsPuzzle.SPOTS, 5) { _, _ -> 7 to 7 }.size, "a crowded room still gets its ghosts")
+        val g = GhostsPuzzle(d, d.layout.start)
+        val ghost = DungeonMonster(Monsters.pick("Ghost", 1)!!, d.map.tile(d.layout.start, 8, 8), d, d.layout.start).also { it.init() }
+        val full = ghost.skills.maximumLifepoints
+        val fight = g.GhostFight(ghost)
+        fight.spawned()
+        assertEquals(maxOf(1, full / 2), ghost.skills.lifepoints)
+        assertEquals(0.0, fight.formatHit(BattleState(ghost, p).also { it.style = core.game.node.entity.combat.CombatStyle.MAGIC }, 5.0))
+        assertEquals(5.0, fight.formatHit(BattleState(ghost, p).also { it.style = core.game.node.entity.combat.CombatStyle.MELEE }, 5.0))
+        ghost.clear()
+        // a ferret waits two ticks, then runs two tiles straight away, diagonally from a diagonal, round what blocks it
+        val w = ColouredFerrets.Watch()
+        assertNull(ColouredFerrets.watched(w, 5 to 5, listOf(9 to 9)), "out of sight")
+        assertNull(ColouredFerrets.watched(w, 5 to 5, listOf(6 to 5)), "seen")
+        assertNull(ColouredFerrets.watched(w, 5 to 5, listOf(6 to 5)), "a tick later")
+        assertEquals(6 to 5, ColouredFerrets.watched(w, 5 to 5, listOf(6 to 5)))
+        assertEquals(listOf(4 to 5, 3 to 5), ColouredFerrets.path(5 to 5, 6 to 5, 2) { true })
+        assertEquals(listOf(4 to 4, 3 to 3), ColouredFerrets.path(5 to 5, 6 to 6, 2) { true })
+        assertEquals(listOf(4 to 5), ColouredFerrets.path(5 to 5, 5 to 4, 1) { it != (5 to 6) }, "blocked: west first")
+        assertEquals(listOf(7 to 7, 8 to 7, 7 to 8, 8 to 8), Pondskaters.middleOf(listOf(4 to 9, 6 to 4, 8 to 11, 11 to 6, 11 to 8)), "the key's south-west")
+    }
+
     @Test fun the_floors_tools_go_in_the_pack() = with("tools", DungeonSettings(1, 3, DungeonSize.SMALL, 1)) { (p), _ ->
         val pick = Supplies.byName.getValue("Novite pickaxe")
         assertFalse(inEquipment(p, pick), "a pickaxe in hand for a weapon")

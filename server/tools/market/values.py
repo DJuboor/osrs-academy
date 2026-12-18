@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-17.2"
+VERSION = "2026-12-18.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -45,10 +45,17 @@ SET = {
 # 6.8M against parts of 818k, so the bots' bid for it paid 2.4M over what the parts cost from them
 TIED = {13736: [13754, 13734]}
 # A calquat keg of ale, by its fullest form (the 3, 2 and 1 pint ones are the ids 2, 4 and 6 under it) and the pint it pours
-# (content.skill.cooking.CalquatDecant): worth its pints. No exchange traded one often enough to price it, and at the engine's
-# 1 coin the bots sold four pints of mature Axeman's folly for less than one.
+# (content.skill.cooking.CalquatDecant): worth its pints and the empty keg they leave. No exchange traded one often enough to
+# price it, and at the engine's 1 coin the bots sold four pints of mature Axeman's folly for less than one; at its pints alone,
+# two part-filled kegs combined into one gave back an empty keg the bots paid more for.
+EMPTY_KEG = 5769
 KEGS = {5777: 1913, 5785: 1905, 5793: 1909, 5801: 1907, 5809: 1911, 5817: 2955, 5825: 5751, 5833: 5755, 5841: 5759, 5849: 5763,
         5857: 5747, 5865: 5739, 5873: 5743, 5881: 5741, 5889: 5745, 5897: 5749, 5905: 5753, 5913: 5757, 5921: 5761, 5929: 5765}
+# A poisoned weapon or ammunition, "X(p)", "X(p+)" or "X(p++)", by the weapon poison that makes it
+# (content.item.PoisonedWeaponListeners: one vial poisons five of X): worth at most X and a fifth of the vial. At its source price of 6,642
+# for a steel hasta(p+) beside 146 for the hasta, the bots paid 27,700 more for five poisoned than a vial and five hastas cost.
+POISONS = {"p": 187, "p+": 5937, "p++": 5940}
+POISONED = re.compile(r"^(.+?) ?\((p\+{0,2})\)$")
 # Kept off this world's exchange though 2009's priced them (no buy limit in item_configs.json)
 OFF_EXCHANGE = {1464, 6306}  # archery tickets and trading sticks, though 2009's exchange listed both
 # A broken piece (its whole one's id + 17): the whole one less Bob's mend (content.data.RepairItem), as an exchange
@@ -223,10 +230,24 @@ def main() -> None:
             source[worn] = (source[whole][0] - mend, "set")
     for keg, pint in KEGS.items():
         for left in range(4):
-            source[keg - 2 * left] = (source[pint][0] * (4 - left), "set")
+            source[keg - 2 * left] = (source[pint][0] * (4 - left) + source[EMPTY_KEG][0], "set")
     # what the exchange takes (platform.market.OsrsExchange.listed): tradeable, a buy limit, a guide
     limits = {int(c["id"]): int(c.get("ge_buy_limit") or 0) for c in json.load(open(a.configs))}
     listed = {it["id"] for it in items if it.get("tradeable") and limits.get(it["id"], 0) > 0 and source[it["id"]][0] > 0 and it["id"] not in OFF_EXCHANGE}
+    # a poisoned form by its plain one: the one item of X's name, its noted and lent forms aside
+    plain: dict[str, list[int]] = {}
+    for it in items:
+        if "noteOf" not in it and "lentOf" not in it:
+            plain.setdefault(norm(it.get("name")), []).append(it["id"])
+    for it in items:
+        if it["id"] not in listed or not (m := POISONED.match(it.get("name") or "")):
+            continue
+        base = plain.get(norm(m.group(1)), [])
+        if len(base) != 1:
+            continue
+        most = source[base[0]][0] + math.ceil(source[POISONS[m.group(2)]][0] / 5)
+        if source[it["id"]][0] > most:
+            source[it["id"]] = (most, "tied")
     for i, v in ordered(items, source, listed).items():
         source[i] = (v, "ordered")
 

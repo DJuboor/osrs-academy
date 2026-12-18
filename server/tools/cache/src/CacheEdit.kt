@@ -72,6 +72,7 @@ fun main(args: Array<String>) {
     editShopTabs(root, dryRun)
     editGuides(root, dryRun)
     editStaffRunes(root, dryRun)
+    editDgMusic(root, dryRun)
     editSpots(root, dryRun)
     editVarbits(root, dryRun)
     editQuestList(root, dryRun)

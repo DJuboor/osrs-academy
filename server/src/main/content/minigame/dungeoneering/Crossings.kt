@@ -12,14 +12,16 @@ import core.game.world.map.RegionManager
 /**
  * Lodestone power: a pit of stepping stones and gaps between the way in and an unpowered lodestone; carry the power
  * crystal over, jumping the gaps (Agility), while a guardian sphere closes in, and unlock the lodestone with it (wiki).
- * Ours: the sphere comes once someone first jumps, four rows ahead of them, and after every jump moves a step toward
- * the jumper; on them, it hurts (three tenths of life points) and throws them back to the near side. A failed jump
- * hurts and leaves you where you stood.
+ * Each jumper has their own sphere, which moves only diagonally (wiki); a stumble sends the jumper back to the start, and
+ * a carried group gatestone goes back to the start room when its carrier is caught. Ours: a jumper's sphere comes on the
+ * far row once they first jump, on a stone of their colour, and after every jump or stumble takes a diagonal step toward
+ * them; on them, it hurts (three tenths of life points) and throws them back to the near side. A stumble hurts too.
  */
 class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     override val solvedMessage = "The lodestone hums with power, and you hear a click. All the doors in the room are now unlocked."
+    /** The first jumper's sphere (each jumper has their own, [spheres]). */
     var sphere: NPC? = null; private set
-    /** The sphere's template tile. */
+    /** That sphere's template tile. */
     var sphereAt = 0 to 0; private set
 
     override val once get() = listOf(Dg.obj(CRYSTAL))
@@ -48,29 +50,51 @@ class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         if (RegionManager.getClippingFlag(to) and 0x200100 != 0) { sendMessage(p, "There is nowhere to land."); return }
         if (!can(p, Skills.AGILITY, "jump the gap")) return
         if (!succeeds(p, Skills.AGILITY)) {
-            sendMessage(p, "You slip as you jump, and scramble back.")
+            // a stumble sends you back to the start (wiki), and the sphere still moves
+            sendMessage(p, "You stumble, and scramble back to the start.")
             impact(p, p.skills.maximumLifepoints / 10)
+            spheres[p.name]?.let { step(it, local(p.location) ?: it.at) }
+            p.properties.teleportLocation = tile(CRYSTAL_AT.first, CRYSTAL_AT.second)
             return
         }
         xp(p, Skills.AGILITY)
-        forceMove(p, p.location, to, 0, 45, null, PlankBridge.JUMP)
-        landed(p, local(to) ?: return)
+        val at = local(to) ?: return
+        forceMove(p, p.location, to, 0, 45, null, PlankBridge.JUMP) { landed(p, at) } // the sphere answers once the jumper lands, so a blast back comes after the jump
     }
 
-    /** After [p]'s jump to template tile [at]: the sphere comes, or steps toward them. */
+    /** Each jumper's own sphere (one for each player on the stones, wiki), by name. */
+    val spheres = HashMap<String, Sphere>()
+
+    /** A jumper's sphere and the template tile it hovers over. */
+    class Sphere(val npc: NPC, var at: Pair<Int, Int>)
+
+    /** [s] takes one diagonal step toward template tile [to] (the wiki: it "moves only diagonally"), staying over the stones. */
+    fun step(s: Sphere, to: Pair<Int, Int>) {
+        s.at = diagonal(s.at, to)
+        s.npc.properties.teleportLocation = tile(s.at.first, s.at.second)
+    }
+
+    /** After [p]'s jump to template tile [at]: their sphere comes on the far side, or steps diagonally toward them. */
     fun landed(p: Player, at: Pair<Int, Int>) {
-        val n = sphere
-        if (n == null) {
-            sphereAt = at.first to minOf(at.second + 4, 9)
-            sphere = NPC(Dg.npc(SPHERE), tile(sphereAt.first, sphereAt.second)).also { it.isWalks = false; it.isNeverWalks = true; it.init() }
+        val mine = spheres[p.name]
+        if (mine == null) {
+            val start = sphereStart(at)
+            val n = NPC(Dg.npc(SPHERE), tile(start.first, start.second)).also { it.isWalks = false; it.isNeverWalks = true; it.init() }
+            spheres[p.name] = Sphere(n, start)
+            if (sphere == null) { sphere = n; sphereAt = start }
             return
         }
-        sphereAt = sphereAt.first + Integer.signum(at.first - sphereAt.first) to sphereAt.second + Integer.signum(at.second - sphereAt.second)
-        n.properties.teleportLocation = tile(sphereAt.first, sphereAt.second)
-        if (sphereAt == at) {
+        step(mine, at)
+        if (mine.npc === sphere) sphereAt = mine.at
+        if (mine.at == at) {
             sendMessage(p, "The guardian sphere blasts you back across the pit!")
             impact(p, p.skills.maximumLifepoints * 3 / 10)
-            runTask(p, 2) { p.properties.teleportLocation = tile(CRYSTAL_AT.first, CRYSTAL_AT.second) }
+            // the group gatestone carried goes back to the start room (wiki)
+            if (inInventory(p, DgSpellbook.GROUP_GATESTONE) && removeItem(p, DgSpellbook.GROUP_GATESTONE)) {
+                DungeonDrops.place(DgSpellbook.GROUP_GATESTONE, 1, dungeon.home)
+                sendMessage(p, "The group gatestone is torn from you, back to the start room.")
+            }
+            runTask(p, 1) { p.properties.teleportLocation = tile(CRYSTAL_AT.first, CRYSTAL_AT.second) } // after forceMove puts them on the landing
         }
     }
 
@@ -80,6 +104,26 @@ class LodestonePower(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
         const val SPHERE = 11009
         const val CRYSTAL = 17376
         val CRYSTAL_AT = 7 to 2
+        /** The stepping stones' grid in template tiles: columns 4 to 10, rows 3 to 9 (the gaps on its even squares). */
+        val STONES_X = 4..10
+        val STONES_Y = 3..9
+
+        /** Where a sphere first comes for one landed at [at]: the far row, on a stone of the same colour as theirs. */
+        fun sphereStart(at: Pair<Int, Int>): Pair<Int, Int> {
+            val y = STONES_Y.last
+            val x = if ((at.first + y) % 2 == (at.first + at.second) % 2) at.first else if (at.first + 1 <= STONES_X.last) at.first + 1 else at.first - 1
+            return x to y
+        }
+
+        /** One diagonal step from [from] toward [to], kept over the stones. */
+        fun diagonal(from: Pair<Int, Int>, to: Pair<Int, Int>): Pair<Int, Int> {
+            val (x, y) = from
+            fun way(d: Int, v: Int, hi: Int) = if (d != 0) Integer.signum(d) else if (v + 1 <= hi) 1 else -1
+            var dx = way(to.first - x, x, STONES_X.last); var dy = way(to.second - y, y, STONES_Y.last)
+            if (x + dx !in STONES_X) dx = -dx
+            if (y + dy !in STONES_Y) dy = -dy
+            return x + dx to y + dy
+        }
     }
 }
 

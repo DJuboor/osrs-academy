@@ -34,7 +34,8 @@ public final class MusicPlayer {
 	/**
 	 * The configuration ids.
 	 */
-	private static final int[] CONFIG_IDS = { 20, 21, 22, 23, 24, 25, 298, 311, 346, 414, 464, 598, 662, 721, 906, 1009, 1104, 1136, 1180, 1202};
+	private static final int[] CONFIG_IDS = { 20, 21, 22, 23, 24, 25, 298, 311, 346, 414, 464, 598, 662, 721, 906, 1009, 1104, 1136, 1180, 1202,
+		3910, 3911, 3912}; // rows 640-735, Daemonheim's tracks (the cache tool's DgMusic634.VARPS, keep in step)
 
 	/**
 	 * The player.

@@ -182,6 +182,8 @@ class DungeonCraftsTest {
         TestUtils.advanceTicks(Provisions.LIGHT_TICKS, false)
         val fire = RegionManager.getObject(at)!!
         assertEquals(Dg.loc(Provisions.FIRE), fire.id)
+        TestUtils.advanceTicks(1, false)
+        assertNotEquals(at, p.location, "the lighter steps off the fire, as on the surface")
         InteractionListeners.run(Item(Dg.obj(Provisions.RAW_FISH)), fire, IntType.SCENERY, p)
         TestUtils.advanceTicks(12, false)
         assertEquals(3, has(p, Provisions.COOKED_FISH)) // 99 Cooking never burns a heim crab
