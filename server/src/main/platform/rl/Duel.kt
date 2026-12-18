@@ -572,6 +572,8 @@ object Duel {
     /** Whether [p] fights in a loadout written out ([loadout]): its levels are the ones the text names to the fight's end, no
      *  experience raising them (Skills.addExperience); its boosts and drains are as any side's. */
     @JvmStatic fun holdsLevels(p: Player) = p.getAttribute(HELD, false)
+    /** A boss, cave or Inferno player's likewise, while its set plays it in its loadout (Env). */
+    fun holdLevels(p: Player, on: Boolean) { if (on) p.setAttribute(HELD, true) else p.removeAttribute(HELD) }
 
     private const val HITS = "rl:duel-hits"
 

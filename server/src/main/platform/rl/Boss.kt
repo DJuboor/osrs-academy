@@ -29,6 +29,7 @@ import core.game.world.repository.Repository
 import core.net.packet.`in`.Packet
 import org.rs09.consts.Items
 import platform.agent.Agent
+import platform.agent.Agents
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -120,7 +121,7 @@ object Boss {
               val potions: List<Int>, val foods: Int, val combos: Int, val worn: List<Int>, val ammo: Pair<Int, Int>? = null,
               val packed: List<Pair<Int, Int>> = emptyList(), val text: String,
               val eats: List<Int> = listOf(FOOD, MANTA), val drinks: List<List<List<Int>>> = POTION_IDS.map { listOf(it) }, val stats: Map<String, Int> = STATS,
-              val second: List<Pair<Int, Int>> = emptyList(), val switch: Boolean = false, val spell: Int = -1) {
+              val second: List<Pair<Int, Int>> = emptyList(), val switch: Boolean = false, val spell: Int = -1, laid: Map<String, Any?>? = null) {
         /** [second] is a second set (its weapon first, with counts: the Queen's phase-2 crossbow and bolts), packed
          *  and its `set` head open only in the kit a run that asks for the switch fights in ([switched]: [switch] true). */
         val secondIds: List<Int> get() = second.map { it.first }
@@ -129,8 +130,8 @@ object Boss {
         fun switched() = if (second.isEmpty() || switch) this else
             Kit(key, ranged, main, special, specCost, boost, potions, foods - second.size, combos, worn, ammo, packed + second, text, eats, drinks, stats, second, true, spell)
         /** The kit as a task's fixture: worn, then the pack (the special's items, the potions, the food; a slot left free
-         *  for the shield the two-handed special weapon takes off). */
-        val fixture: Map<String, Any?> = mapOf(
+         *  for the shield the two-handed special weapon takes off), or as a loadout lays it ([brought]). */
+        val fixture: Map<String, Any?> = laid ?: (mapOf(
             "stats" to stats,
             "worn" to worn.map { mapOf("id" to it) } + listOfNotNull(ammo?.let { (id, n) -> mapOf("id" to id, "count" to n) }),
             "inventory" to listOf(mapOf("id" to special[0])) + packed.map { (id, n) -> mapOf("id" to id, "count" to n) } +
@@ -139,7 +140,7 @@ object Boss {
             "bank" to emptyList<Any>(), "specialEnergy" to 100, "prayerPoints" to stats.getValue("Prayer"),
             "attributes" to mapOf(content.quest.kingsransom.KnightWaves.ATTR_DONE to true)) + // Piety asks for the Knight Waves
             (if (DDS in special) mapOf("quests" to mapOf("Lost City" to 100)) else emptyMap()) + // the dragon dagger asks for Lost City
-            (if (spell >= 0) mapOf("spellbook" to "ancient", "autocast" to spell) else emptyMap()) // the staff autocasts the kit's spell
+            (if (spell >= 0) mapOf("spellbook" to "ancient", "autocast" to spell) else emptyMap())) // the staff autocasts the kit's spell
         val doses: Int get() = potions.sum() * 4
         /** This kit with [id] (its weapon alone) as its special, at its handler's cost (the specials check). */
         fun withSpecial(id: Int) = Kit(key, ranged, main, listOf(id), SPECIAL_COST.getValue(id), boost, potions, foods, combos, worn, ammo, packed, text, eats, drinks, stats, second, switch, spell)
@@ -235,7 +236,8 @@ object Boss {
     private const val ZGS = 11700 // Zamorak godsword
     private const val AGS = 11694 // Armadyl godsword
     /** What each special weapon's handler drains of the bar (its SPECIAL_ENERGY). */
-    val SPECIAL_COST = mapOf(Items.BANDOS_GODSWORD_11696 to 100, SGS to 50, ZGS to 60, AGS to 50, CLAWS to 50, DDS to 25, Items.DARK_BOW_11235 to 55)
+    val SPECIAL_COST = mapOf(Items.BANDOS_GODSWORD_11696 to 100, SGS to 50, ZGS to 60, AGS to 50, CLAWS to 50, DDS to 25, Items.DARK_BOW_11235 to 55,
+        Items.DRAGON_LONGSWORD_1305 to 25, Items.DRAGON_MACE_1434 to 25)
     /** A test's special weapon in place of every kit's (KernelBossSpecialsGoldenTest: the specials no kit carries); null none. */
     @JvmStatic var forcedSpecial: Int? = null
     /** A test's boss whose boss_kit tier every boss is fought in (KernelBossSpecialsGoldenTest: a ranged kit at the
@@ -420,9 +422,62 @@ object Boss {
             text, kit.eats, kit.drinks, kit.stats, kit.second, kit.switch, kit.spell)
     }
 
-    /** The kit [g] is fought in: env_reset's boss_kit tier of [KITS], else its own. */
-    fun kit(g: General, params: Map<String, Any?>): Kit = ((params["boss_kit"] as? String)?.let { (g.kits ?: KITS.getValue(forcedKitOf ?: g.key)).getValue(it) } ?: g.kit)
+    /** The kit [g] is fought in: the player's own loadout ([LOADOUT]), else env_reset's boss_kit tier of [KITS], else its own. */
+    fun kit(g: General, params: Map<String, Any?>): Kit = (params[LOADOUT] as? Duel.Build)?.let(::brought) ?: ((params["boss_kit"] as? String)?.let { (g.kits ?: KITS.getValue(forcedKitOf ?: g.key)).getValue(it) } ?: g.kit)
         .let { k -> forcedSpecial?.let { k.withSpecial(it) } ?: k }.let { k -> if (params["switch"] == true) k.switched() else k }
+
+    // ---- a loadout (env_reset's kits at a boss task) ----
+
+    /** An episode's params entry that holds its player's parsed loadout (a [Duel.Build]), its familiar beside it as
+     *  env_reset's familiar ("none" for none). */
+    const val LOADOUT = "loadout"
+    /** The staves the kit's Ancient spell, Blood Barrage (its id in the book), is cast from. */
+    private val STAVES = setOf(Items.ANCIENT_STAFF_4675, AHRIM_STAFF)
+    private const val BLOOD_BARRAGE = 7
+    /** Each style's boost prayers, best first. */
+    private val BOOSTS = mapOf(CombatStyle.MELEE to listOf(PrayerType.PIETY, PrayerType.CHIVALRY, PrayerType.ULTIMATE_STRENGTH, PrayerType.SUPERHUMAN_STRENGTH, PrayerType.BURST_OF_STRENGTH),
+        CombatStyle.RANGE to listOf(PrayerType.EAGLE_EYE, PrayerType.HAWK_EYE, PrayerType.SHARP_EYE), CombatStyle.MAGIC to listOf(PrayerType.MYSTIC_MIGHT, PrayerType.MYSTIC_LORE, PrayerType.MYSTIC_WILL))
+
+    /** A Barrows piece as a fight wears it: a new one turns into this at its first use (EquipmentDegrader). */
+    internal fun used(id: Int) = content.item.EquipmentDegrader.setList.firstOrNull { it.size > 2 && it[0] == id }?.get(1) ?: id
+
+    /**
+     * A loadout (Duel.loadout) as a boss's kit, as research/rl/kernel's kits.rs reads it: the main set the first set's weapon
+     * with its shield and ammunition; the special the second set's weapon (else the first's) where it has one of
+     * [SPECIAL_COST]'s, with its shield or the ammunition it shoots, else none (the Bandos godsword it does not hold, at a cost
+     * the bar never reaches, as [own] has it); the boost head's prayer the one its boosts name, else the best of the main
+     * attack's style its levels reach; a Barrows piece in its worn state, as a fight leaves it; the pack the second set, the
+     * runes, the potions by kind, the food and the karambwans, in that order.
+     */
+    fun brought(b: Duel.Build): Kit {
+        val sets = b.sets.map { s -> s.filter { it > 0 }.map(::used) }
+        val worn = sets[0]
+        fun at(ids: List<Int>, slot: Int) = ids.firstOrNull { Duel.slot(it) == slot }
+        fun shoots(id: Int) = core.game.node.entity.combat.equipment.RangeWeapon.get(id) != null
+        val weapon = at(worn, 3) ?: throw IllegalArgumentException("a boss's loadout wears a weapon")
+        val ranged = shoots(weapon)
+        val ammo = b.ammo?.takeIf { it.second > 0 }
+        val other = sets.getOrElse(1) { emptyList() }.filter { it !in worn }
+        val hand = (if (sets.size > 1) at(sets[1], 3) else weapon)?.takeIf { it in SPECIAL_COST }
+        val special = if (hand == null) BANDOS.special else listOfNotNull(hand, if (shoots(hand)) ammo?.first else at(other, 5))
+        val runes = b.runes.filter { it.second > 0 }.groupBy({ it.first }, { it.second }).map { (id, ns) -> id to ns.sum() }
+        val spell = if (b.spellbook == "ancient" && weapon in STAVES) BLOOD_BARRAGE else -1
+        val stats = STATS + b.stats.filterKeys { it in STATS }
+        val style = BOOSTS.getValue(if (ranged) CombatStyle.RANGE else if (spell >= 0) CombatStyle.MAGIC else CombatStyle.MELEE)
+        val boost = b.boosts.firstOrNull() ?: style.firstOrNull { stats.getValue("Prayer") >= it.level && stats.getValue("Defence") >= (if (it == PrayerType.PIETY) 70 else if (it == PrayerType.CHIVALRY) 65 else 1) } ?: style.last()
+        val pots = b.potions.map { it.second }
+        val potions = listOf(pots[0], pots[1], 0, pots[2], pots[4], pots[5], pots[3], 0)
+        val fixture = mapOf("stats" to stats,
+            "worn" to worn.map { mapOf("id" to it) } + listOfNotNull(ammo?.let { (id, n) -> mapOf("id" to id, "count" to n) }),
+            "inventory" to other.map { mapOf("id" to it) } + (runes + potions.mapIndexed { k, n -> POTION_IDS[k][0] to n } + (b.food to b.foods) + (COMBO to b.combos))
+                .filter { it.second > 0 }.map { (id, n) -> mapOf("id" to id, "count" to n) },
+            "bank" to emptyList<Any>(), "specialEnergy" to 100, "prayerPoints" to stats.getValue("Prayer"), "quests" to b.quests.associateWith { 100 },
+            "attributes" to mapOf(content.quest.kingsransom.KnightWaves.ATTR_DONE to true), "spellbook" to b.spellbook) +
+            (if (spell >= 0) mapOf("autocast" to spell) else emptyMap())
+        // its food as a seat's own is counted ([own]), the familiar's sharks with it: at least 1 where the observation divides by it
+        return Kit("own", ranged, listOfNotNull(weapon, at(worn, 5), if (ranged) ammo?.first else null), special, if (hand == null) 101 else SPECIAL_COST.getValue(hand), boost,
+            potions, max(1, b.foods), max(1, b.combos), worn, ammo, runes, "the loadout the player brings", eats = listOf(FOOD, MANTA, b.food).distinct(), stats = stats, spell = spell, laid = fixture)
+    }
 
     // ---- the generals ----
 
@@ -1017,7 +1072,9 @@ object Boss {
             // the last entry: a net from before it is widened with its columns' weights at zero (rs_rl.ego.widen)
             if (seat) Duel.Entry("terrain", Terrain.COLUMNS.size, "the ground around the player against the boss (Terrain): " + Terrain.DOC, Terrain.COLUMNS) else null,
             if (team) Duel.Entry("team", Team.TEAM_COLS.size, Team.TEAM_DOC, Team.TEAM_COLS) else null,
-            if (team) Duel.Entry("hazard", Team.HAZARD_COLS.size, Team.HAZARD_DOC, Team.HAZARD_COLS) else null)
+            if (team) Duel.Entry("hazard", Team.HAZARD_COLS.size, Team.HAZARD_DOC, Team.HAZARD_COLS) else null,
+            if (seat) Duel.Entry("mates", BuildView.MATE_COLUMNS.size, BuildView.MATES_DOC, BuildView.MATE_COLUMNS) else null,
+            if (seat) Duel.Entry(BuildView.ENTRY, BuildView.COLUMNS.size, BuildView.DOC, BuildView.COLUMNS) else null)
         internal val privileged = Duel.Entry("privileged", privSlots + 4 + (if (pvm) 1 else 0), "for a critic only: the boss's hitpoints / 255, each " +
             (if (gwd) "bodyguard" else "sergeant") + "'s / 150, the boss's defence / 250, the damage the hits on their way to this player will do / 100, " +
             "ticks into the fight / budget, " + (if (gwd) "bodyguards" else "sergeants") + " killed this fight / 3" + (if (pvm) ", the deaths the kill still needs (the boss's forms still to beat, this one too; the Dagannoth Kings not yet down) / 3" else ""))
@@ -1258,6 +1315,8 @@ object Boss {
         var tiles = false
         /** a one-life fight's seat that died in it (Team.Stage.oneLife): outside, every head shut, until the fight ends */
         var benched = false
+        /** a team fight's seat stood as its fight was won (env_reset's carry) */
+        var won = false
         /** A staged fight's instance (its [Team.Stage]'s own: the King's lair, the Six's fight). */
         var stage: Any? = null
     }
@@ -1402,7 +1461,7 @@ object Boss {
     /** [g]'s fixture at the door [at], in the kit [params] (env_reset's) pick. */
     fun fixture(g: General, at: Location, account: Account? = null, params: Map<String, Any?> = emptyMap()): Map<String, Any?> =
         kit(g, params).let { k -> (account?.let { fixture(k, it) } ?: k.fixture) + mapOf("x" to at.x, "y" to at.y, "z" to at.z) +
-            (g.stage?.quests?.takeIf { it.isNotEmpty() }?.let { mapOf("quests" to it) } ?: emptyMap()) }
+            (g.stage?.quests?.takeIf { it.isNotEmpty() }?.let { mapOf("quests" to ((k.fixture["quests"] as? Map<*, *>) ?: emptyMap<Any, Any>()) + it) } ?: emptyMap()) }
 
     private fun remove(n: NPC) { n.isRespawn = false; n.clear(); Repository.npcs.remove(n); Repository.removeRenderableNPC(n) }
 
@@ -1474,6 +1533,20 @@ object Boss {
         dismiss(p)
     }
 
+    /** env_reset's walk_back: the tick each member of a party that died or left is back at the door (its legs: a death's way to
+     *  the bank or the way out, the bank, the way in); till then it stands [OUTSIDE], every head shut (Fight.benched). */
+    private val away = HashMap<String, Int>()
+    private val OUTSIDE: Location = Location.create(3222, 3218, 0)
+    private fun walking(p: Player) = GameWorld.ticks < (away[p.username] ?: 0)
+    /** Where [p]'s next episode stands it in the room at [at]: its door, or outside while it walks back. */
+    fun place(p: Player, at: Location): Location = if (walking(p)) OUTSIDE else at
+    /** Where [p] stands from [f]'s chamber's south-west corner as a view reads it: a party's member on its way back off every
+     *  lair's ground at (-4096, -4096), the same wherever its room's copy lies (the kernel's OUTSIDE). */
+    fun seen(f: Fight, p: Player): Pair<Int, Int> =
+        if (f.benched && f.g.stage == null) -4096 to -4096 else (p.location.x - f.chamber.southWestX) to (p.location.y - f.chamber.southWestY)
+    /** No seat of [players] walks back any more (a new set's world). */
+    fun rested(players: List<String>) { away.keys.removeIf { k -> players.any { it.equals(k, true) || it.equals(k.replace(' ', '_'), true) } } }
+
     /** [p]'s levels, worn gear and pack in a fixture's terms (Fixtures.setup): what a restock lays out again. */
     private fun loadout(p: Player): Map<String, Any?> = mapOf(
         "stats" to STATS.keys.associateWith { n -> p.skills.getStaticLevel(Skills.SKILL_NAME.indexOfFirst { it.equals(n, true) }) },
@@ -1496,11 +1569,14 @@ object Boss {
         dismiss(p)
         val s = drawSummon(e.params) ?: return
         f.summon = s
-        p.skills.setStaticLevel(Skills.SUMMONING, 99)
-        repeat(s.sharks) { p.inventory.remove(Item(FOOD)) }
+        // a loadout's pack has the room for the spare pouch and the scrolls, and its Summoning is the familiar's level
+        val brought = e.params[LOADOUT] != null
+        p.skills.setStaticLevel(Skills.SUMMONING, if (brought) SummoningPouch.get(s.pouch).levelRequired else 99)
+        if (!brought) repeat(s.sharks) { p.inventory.remove(Item(FOOD)) }
         if (s.scrolls > 0) p.inventory.add(Item(s.scroll, s.scrolls))
-        repeat(2) { p.inventory.add(Item(s.pouch)) }
+        repeat(if (brought) 1 else 2) { p.inventory.add(Item(s.pouch)) }
         p.familiarManager.summon(Item(s.pouch), false)
+        if (brought) p.inventory.add(Item(s.pouch))
         val bob = p.familiarManager.familiar as? BurdenBeast
         for ((k, n) in s.stock) repeat(n) { bob?.container?.add(Item(k.ids[0])) }
         f.scrolls = Duel.count(p, s.scroll)
@@ -1617,7 +1693,7 @@ object Boss {
         // Guardians passive for every fight after the first ten minutes of a world
         p.location?.region?.tolerances?.put(p.name, platform.clock.GameClock.millis())
         // a seat's player keeps their own attack speed (a seat names none: taking it off put a check's player at 2009's swings)
-        if (!e.seat) { if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED); Env.runes(p, e) }
+        if (!e.seat) { if (e.attackSpeed > 0.0) p.setAttribute(platform.scaling.Scaling.ATTACK_SPEED, e.attackSpeed) else p.removeAttribute(platform.scaling.Scaling.ATTACK_SPEED); Env.runes(p, e); Env.bolts(p, e) }
         val owns = (e.params["account"] as? Account)?.owns == true // a seat-like character: its kit read as a seat's is
         // a staged team fight: into its team's instance (a new one when it has none open), the fight anchored on it; a seat
         // sits in the fight its player is in already (its group's own)
@@ -1625,19 +1701,23 @@ object Boss {
         val staged = e.general?.stage?.let { st -> if (e.seat) st.adopt(p) ?: throw IllegalStateException("${p.username} is in no ${e.general!!.title} fight") else st.enter(e.team, budget(e), p) }
             ?.also { e.anchor = it.base }
         val f = (e.general ?: GRAARDOR).let { g -> Fight(g, e.anchor, e.bossKit ?: if (owns) own(p) else kit(g, e.params)) }.also { e.fight = it; it.stage = staged }
-        f.benched = staged != null && e.general!!.stage!!.benched(staged, p)
+        f.benched = if (staged != null) e.general!!.stage!!.benched(staged, p) else walking(p)
         f.tiles = e.params["tiles"] == true || staged != null // a staged fight's marked tiles are stepped off: its tile head is open
         f.shared = e.seat || ((e.params["room"] as? Int) ?: 1) > 1 || staged != null // a seat stands in a world of people: its chamber is anyone's
         f.live = e.seat
         if (owns && layout(e.task.space).hour) f.loadout = loadout(p) // before the familiar takes its share of the pack
         // a seat's player keeps their own familiar and pack; a staged fight has a familiar only where env_reset names one
-        if (layout(e.task.space).trip && !e.seat && (staged == null || e.params["familiar"] != null)) summon(e, f, p)
+        if (layout(e.task.space).trip && !e.seat && (staged == null || e.params["familiar"] != null) && e.wonFight == null) summon(e, f, p)
+        e.wonFight?.let { f.summon = it.summon; f.scrolls = it.scrolls } // on into the next fight beside the familiar it has
         if (layout(e.task.space).hour) { // the hour starts at the bank: the first kit and the way in are charged
             val l = legs(e, f.g)
-            f.kitsLeft = l.kits - 1; f.trips = 1; f.legTicks = l.bank + l.inbound; e.ticks += f.legTicks
+            f.kitsLeft = l.kits - 1; f.trips = 1; f.legTicks = if (f.benched) 0 else l.bank + l.inbound; e.ticks += f.legTicks // one walking back walks them tick by tick
             for (id in gear(f.kit)) f.spares[id] = l.spares
         }
         look(f)
+        // a party's member on its way back is out of the room once its teleport has landed: no monster there stays after it,
+        // and it fights nothing (a hit still on its way from the room does not draw it back in) till it comes in again
+        if (f.benched && staged == null) { for (n in f.npcs) n?.properties?.combatPulse?.takeIf { it.getVictim() === p }?.stop(); p.locks.lockInteractions(1 shl 20) }
         (e.params["boss"] as? Start)?.let { start(f, p, it) }
         // what the first step counts from: each NPC's hitpoints while it stands (settle's own rule), and a boss not standing
         // (a room joined while he dies or waits to respawn) is a kill only once he stands again
@@ -1984,6 +2064,23 @@ object Boss {
         look(f)
         // one life: a benched seat waits outside, paid nothing, till the fight it died in ends (truncated: the team goes on)
         // a seat back from the bank comes in to the fight still going (Team.Stage.back), its first step counted from there
+        if (f.benched && f.g.stage == null) { // a party's member on its way back: in at the door once its legs are walked
+            if (!walking(p)) {
+                f.benched = false
+                p.properties.teleportLocation = f.start; p.walkingQueue.updateTeleport(); p.locks.unlockInteraction()
+                p.removeAttribute(PlayArea.LEFT) // its way out was the fixture's placing, not a leave of the room
+                p.properties.combatPulse.updateStyle() // the kit's autocast measures its reach, not the staff's (the fixture set it after the staff)
+                // and its familiar with it at once: left where it waited, a lean world ticks it no more (Lean.ticks) and it never follows
+                familiar(p)?.let { if (it.call()) it.walkingQueue.updateTeleport() }
+                f.respawning = f.npcs[0]?.let { !alive(it) } == true
+            }
+            look(f); for (i in f.npcs.indices) f.hp[i] = stood(f, i)
+            f.food = food(p, kit); f.doses = doses(p, f)
+            info["benched"] = true; info["success"] = false; info["return"] = e.returned
+            val out = linkedMapOf<String, Any?>("tick" to GameWorld.ticks) + arrays(e, f, p, DoubleArray(BOSS_LAYOUT.eventCols.size))
+            f.since = GameWorld.ticks
+            return out + linkedMapOf("reward" to 0.0, "terminated" to false, "truncated" to false, "info" to info)
+        }
         if (f.benched && !f.g.stage!!.ended(f, budget(e)) && f.g.stage!!.back(f, p)) { f.benched = false; look(f); for (i in f.npcs.indices) f.hp[i] = stood(f, i) }
         if (f.benched) {
             val end = f.g.stage!!.ended(f, budget(e))
@@ -2061,6 +2158,9 @@ object Boss {
         if (died) (f.stage as? Team.Room)?.fallen?.add(p.username)
         // env_reset's legs: a death or a leave walks back from the bank before it comes in again (Team.Stage.away)
         if ((died || teleported || left) && e.params["legs"] != null) f.g.stage?.away(p, legs(e, f.g).let { (if (died) it.death else it.out) + it.bank + it.inbound })
+        if ((died || teleported || gone) && e.params["walk_back"] == true && f.g.stage == null)
+            away[p.username] = GameWorld.ticks + legs(e, f.g).let { (if (died) it.death else it.out) + it.bank + it.inbound }
+        f.won = killed && f.g.stage != null
         val spent = if (f.g.stage != null) (if (died || teleported) Team.LEG else 0)
             else if (!hour) 0 else (f.legTicks - legsBefore) + (if (died && !restocked) max(0, HOUR - e.ticks) else 0)
         val parts = linkedMapOf("kill" to if (killed) KILL else 0.0, "damage" to DAMAGE * share,
@@ -2179,6 +2279,7 @@ object Boss {
 
     fun observe(e: Episodes.Episode, f: Fight, p: Player, ev: DoubleArray, L: Layout = BOSS_LAYOUT): Map<String, List<Double>> {
         val kit = f.kit
+        val me = seen(f, p)
         val pc = p.properties.combatPulse
         val victim = pc.getVictim()?.takeIf { pc.isAttacking }
         val target = f.npcs.indexOfFirst { it != null && it === victim } + 1
@@ -2190,7 +2291,7 @@ object Boss {
             wait(p.clocks[Clocks.NEXT_CONSUME] + 1, 3), wait(p.clocks[Clocks.NEXT_DRINK] + 1, 3), b(victim != null)) +
             Duel.oneHot(target, 1 + L.slots) + OVERHEADS.map { b(p.prayer.get(it)) } + b(p.prayer.get(kit.boost)) +
             listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).map { lvl(it) / 99.0 } + listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).map { boost(it) } +
-            listOf(b(p.equipment[3]?.id == kit.main[0]), b(p.equipment[3]?.id == kit.special[0]), (p.location.x - f.chamber.southWestX) / 16.0, (p.location.y - f.chamber.southWestY) / 16.0,
+            listOf(b(p.equipment[3]?.id == kit.main[0]), b(p.equipment[3]?.id == kit.special[0]), me.first / 16.0, me.second / 16.0,
                 b(p.walkingQueue.isMoving), per(if (kit.key == "own") fish(p, kit) else Duel.count(p, FOOD), kit.foods), per(Duel.count(p, COMBO), kit.combos)) +
             (0 until L.potions).map { k -> if (kit.potions[k] > 0) kindDoses(p, kit, k) / (4.0 * kit.potions[k]) else 0.0 } + listOf(p.inventory.freeSlots() / 28.0) +
             (inc.firstOrNull()?.let { s -> listOf((s.lands - GameWorld.ticks + 1) / 8.0) + Duel.oneHot(s.style, 3) } ?: List(4) { 0.0 }) +
@@ -2202,8 +2303,9 @@ object Boss {
             val up = alive(n); val nc = n.properties.combatPulse
             val sw = n.getAttribute<Swing?>(SWING, null)
             val def = n.skills.getStaticLevel(Skills.DEFENCE).coerceAtLeast(1)
+            val dx = n.location.x - f.chamber.southWestX - me.first; val dy = n.location.y - f.chamber.southWestY - me.second
             listOf(b(up), if (up) n.skills.lifepoints.toDouble() / max(1, n.skills.maximumLifepoints) else 0.0, (if (up) n.skills.lifepoints else 0) / 255.0,
-                (n.location.x - p.location.x) / 16.0, (n.location.y - p.location.y) / 16.0, cheb(n.location, p.location) / 16.0,
+                dx / 16.0, dy / 16.0, max(abs(dx), abs(dy)) / 16.0,
                 b(up && reach(p, n)), b(up && nc.isAttacking && nc.getVictim() === p), if (up) wait(nc.getNextAttack(), 8) else 0.0,
                 b(sw != null && sw.tick >= f.since)) + Duel.oneHot(sw?.style ?: -1, 3) +
                 listOf(sw?.let { min(16, GameWorld.ticks - it.tick) / 16.0 } ?: 1.0, if (up) 0.0 else min(1.0, wait(n.respawnTick, 50)),
@@ -2222,7 +2324,58 @@ object Boss {
         if (L.seat) out["risk"] = listOf(if (f.g.stage != null) 0.0 else log10(1.0 + atRisk(f, p) / dropValue(f.g.key)) / 2.0)
         if (L.seat) out["terrain"] = Terrain.view(p.location, terrainFoe(f, p)?.let { it.location to it.size() }, if (rangedSet(f)) 7 else 0)
         if (L.team) f.g.stage?.let { st -> out["team"] = st.team(f, p); out["hazard"] = st.hazard(f, p) }
+        if (L.seat) {
+            val mates = mates(e, f, p).take(BuildView.MATES).flatMap { m -> BuildView.mate(m, sets(m, bring(m)).map { it != null }) }
+            out["mates"] = mates + List(BuildView.MATE_COLUMNS.size - mates.size) { 0.0 }
+            out[BuildView.ENTRY] = BuildView.of(p, arms(f, p), freeze = false, heal = false)
+        }
         return out
+    }
+
+    /** [p]'s teammates in their order: a team fight's others as they came in, else its room's, else (a person's seat) whoever
+     *  else stands in the chamber. */
+    private fun mates(e: Episodes.Episode, f: Fight, p: Player): List<Player> = f.g.stage?.mates(f, p)
+        ?: if (e.room.isNotEmpty()) e.room.filter { it != e.player }.mapNotNull { Agents.get(it)?.player }
+        else if (e.seat) RegionManager.getLocalPlayers(f.start, 32).filter { it !== p && f.chamber.insideBorder(it.location) } else emptyList()
+
+    /** The kit [p] is in the room with: its fight's, its loadout's before its fight has begun, else what it wears and carries. */
+    private fun bring(p: Player): Kit = Env.episode(platform.live.Live.key(p)).let { e -> e?.fight?.kit ?: (e?.params?.get(LOADOUT) as? Duel.Build)?.let(::brought) } ?: own(p)
+
+    /** The set [p] would attack with in melee, ranged and magic in [kit]: the main set, else the special's; null for a style it
+     *  has no weapon or spell for, or where a piece of the set is gone. */
+    private fun sets(p: Player, kit: Kit): List<List<Int>?> {
+        fun shoots(set: List<Int>) = core.game.node.entity.combat.equipment.RangeWeapon.get(set[0]) != null
+        fun held(set: List<Int>) = set.all { has(p, it) }
+        val out = arrayOfNulls<List<Int>>(3)
+        if (kit.spell >= 0) { if (p.skills.getLevel(Skills.MAGIC) >= 92 && BARRAGE.all { (id, n) -> Duel.count(p, id) >= n } && held(kit.main)) out[2] = kit.main }
+        else if (held(kit.main)) out[if (shoots(kit.main)) 1 else 0] = kit.main
+        val k = if (shoots(kit.special)) 1 else 0
+        if (out[k] == null && held(kit.special)) out[k] = kit.special
+        return out.toList()
+    }
+    /** Blood Barrage's runes: 1 soul, 4 blood, 4 death; its most. */
+    private val BARRAGE = listOf(566 to 1, 565 to 4, 560 to 4)
+    private const val BARRAGE_MAX = 29
+
+    /** [p]'s hit chance and max hit in each style against the monster it attacks, else the nearest standing: the duels' own
+     *  numbers (DuelMacro.attackRoll, maxHit: no stance, no set effect), the kit's boost prayer on where its levels reach it. */
+    private fun arms(f: Fight, p: Player): List<Pair<Double, Int>> {
+        val pc = p.properties.combatPulse
+        val me = seen(f, p) // the nearest where the view stands it (a member on its way back: off every lair's ground)
+        val foe = (pc.getVictim() as? NPC)?.takeIf { pc.isAttacking && it in f.npcs } ?: f.npcs.filterNotNull().filter { alive(it) }
+            .minByOrNull { max(abs(it.location.x - f.chamber.southWestX - me.first), abs(it.location.y - f.chamber.southWestY - me.second)) }
+            ?: return List(3) { 0.0 to 0 }
+        val open = p.skills.getStaticLevel(Skills.PRAYER) >= f.kit.boost.level && p.skills.getStaticLevel(Skills.DEFENCE) >= (if (f.kit.boost == PrayerType.PIETY) 70 else if (f.kit.boost == PrayerType.CHIVALRY) 65 else 1)
+        fun mult(s: Int) = if (open) DuelMacro.boost(listOf(f.kit.boost), s) else 0.0
+        return sets(p, f.kit).mapIndexed { k, set ->
+            if (set == null) return@mapIndexed 0.0 to 0
+            val bonus = DuelMacro.bonusesWith(p, set)
+            val type = when (k) { 0 -> core.game.node.entity.combat.equipment.WeaponInterface.getWeaponInterface(Item(set[0])).attackStyles[0].bonusType; 1 -> 4; else -> 3 }
+            val skill = listOf(Skills.ATTACK, Skills.RANGE, Skills.MAGIC)[k]; val strength = listOf(Skills.STRENGTH, Skills.RANGE, Skills.MAGIC)[k]
+            val roll = (if (k == 2) CombatStyle.MAGIC.swingHandler.calculateDefence(foe, p) else (foe.skills.getLevel(Skills.DEFENCE) + 9) * (foe.properties.bonuses[type + 5] + 64)).toDouble()
+            DuelMacro.chance(DuelMacro.attackRoll(p.skills.getLevel(skill), mult(skill), bonus[type]), roll) to
+                (if (k == 2) BARRAGE_MAX else DuelMacro.maxHit(p.skills.getLevel(strength), mult(strength), bonus[if (k == 0) 11 else 14]).toInt())
+        }
     }
 
     /** The terrain view's foe: the boss; at the Kings the king the player attacks, else the nearest (the first among

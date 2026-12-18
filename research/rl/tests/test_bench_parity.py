@@ -49,6 +49,19 @@ TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six"
 REPLAYS = [t for t in TASKS if ":" not in t and t not in ("jad", "zuk")]
 
 
+def with_familiar(task: str, gold: int, levels: int, familiar: str) -> list[str]:
+    """The bracket's anchor team with [familiar] beside each seat, food left for its pouch and scrolls and levels for its
+    Summoning."""
+    from rs_rl import byok
+    kits = [{**byok.parse(t), "familiar": familiar} for t in byok.anchor(task, gold, levels)]
+    for k in kits:
+        k["food"] = (k["food"][0], k["food"][1] - 2)
+    while sum(map(byok.total_level, kits)) > levels:  # the highest levels of all, one at a time
+        k = max(kits, key=lambda k: max(k["stats"]))
+        k["stats"][k["stats"].index(max(k["stats"]))] -= 1
+    return [byok.text(k) for k in kits]
+
+
 def kernel_games(task: str, bot, seeds: dict, n: int, other=None) -> list[dict]:
     """The baseline in every seat of the task's first [n] seeds in the kernel ([other] in the second side's, the odd
     rows: Stealing Creation's red, the engine's second half as rs_rl.confirm.sides seats it), a game each, played as
@@ -126,10 +139,13 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     if not fam or not against.exists():
         against = None
     if fam and against is None:
-        text = bot.read_text() + f"\n\nclass Bot(Bot):\n    def familiar(self):\n        return {fam!r}\n"
+        from rs_rl import byok
+        teams = {b: with_familiar(task, *b, fam) for b in byok.BRACKETS[task]}
+        text = bot.read_text() + f"\n\nclass Bot(Bot):\n    def team(self, gold, levels, seats):\n        return {teams!r}[(gold, levels)]\n"
         bot = tmp_path / "baseline.py"
         bot.write_text(text)
     seeds = {**json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text()), "n": SEEDS}
+    seeds |= {"brackets": seeds["brackets"][:SEEDS]} if "brackets" in seeds else {}
     player = Local("baseline", load_bot(str(bot)), Schema(task))
     # When the kernel plays it and the engine plays each seed
     world = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,

@@ -183,6 +183,7 @@ NEWEST = ("venge", "clicks", "gear")
 # player's own build (area columns), and what each player in view can do, whose slots are the same tokens as the task's
 # own list of them (PlayerBuilds: Clan Wars' clanmates are area columns, as in its own entry)
 BUILD, BUILDS = "build", "player_builds"
+MATES = "mates"  # a boss room's teammates, area columns
 # The heads a source names as the union does, its option k the union's k (R30's tile and set, R31's venge)
 SAME = ("tile", "set", "venge")
 

@@ -31,8 +31,11 @@ pub const TRIP: i32 = 1;
 pub const HOUR: i32 = 2;
 /// boss_seat: general 10, self 59, npcs 5 x 25, events 7, familiar 32, risk 1, terrain 45 (R30); boss_seat_hour adds
 /// the general's five later bosses, hour 4 and bank 2 (before risk); privileged 10 either way
-pub const SEAT_OBS: usize = 234 + TERRAIN;
-pub const HOUR_OBS: usize = 245 + TERRAIN;
+pub const SEAT_OBS: usize = 234 + TERRAIN + LATE;
+pub const HOUR_OBS: usize = 245 + TERRAIN + LATE;
+/// the view's last two entries, `mates` (a party's: build::team_mate) and `build` (build::block), which a golden file recorded
+/// before them leaves out
+pub const LATE: usize = crate::build::MATES * crate::build::MATE_COLS + crate::build::COLS;
 pub const PRIV: usize = 10;
 pub const MASKS: usize = 60;
 /// the heads: attack 3, target 6, prayer 5, boost 3, potion 9, food 4, move 5, familiar 7, inventory 4, leave 2, tile 9
@@ -65,9 +68,9 @@ pub const PORTED: [usize; 10] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 pub const SEAT_BOSSES: usize = 5;
 /// The team fights (platform.rl.Team: boss_team's tasks boss_kalphiteking and boss_six), their places after BOSSES; an
 /// episode plays one named alone, never a draw's. Their row (general 12, self 61, npcs 7 x 27, events 7, familiar 32,
-/// risk 1, terrain 45, team 20, hazard 40) and masks (the target head two wider).
+/// risk 1, terrain 45, team 20, hazard 40, mates 39, build 15) and masks (the target head two wider).
 pub const TEAM_BOSSES: [&str; 2] = ["kalphiteking", "six"];
-pub const TEAM_OBS: usize = 407;
+pub const TEAM_OBS: usize = 407 + LATE;
 pub const TEAM_MASKS: usize = MASKS + 2;
 /// Where a team fight's seat stood outside when its scene was last built (Team.Stage.outside): another region, more than
 /// four map chunks from any tile of the fights' copies.
@@ -110,9 +113,9 @@ pub fn tables() -> &'static Tables {
     T.get_or_init(|| {
         let mut t = Tables { alch: HashMap::new(), guide: HashMap::new(), league_alch: HashMap::new(), league_guide: HashMap::new(), league_drop: HashMap::new(), kept: Vec::new(), drop: HashMap::new(), legs: HashMap::new(), gear: HashMap::new(), respawn: HashMap::new(), deaths: HashMap::new() };
         // boss_kits.txt: the tier kits' items' prices (its I, K and V lines) beside the bosses' own kits'
-        // own_kits.txt: an own kit's items' (R10)
+        // own_kits.txt: an own kit's items' (R10); loadout_prices.txt: every piece a loadout may wear (KernelLoadoutGoldenTest)
         for l in include_str!("../tests/golden/seat_data.txt").lines().chain(include_str!("../tests/golden/boss_kits.txt").lines())
-            .chain(include_str!("../tests/golden/own_kits.txt").lines()).chain(include_str!("../tests/golden/familiar_data.txt").lines()) {
+            .chain(include_str!("../tests/golden/own_kits.txt").lines()).chain(include_str!("../tests/golden/familiar_data.txt").lines()).chain(include_str!("../tests/golden/loadout_prices.txt").lines()) {
             let w: Vec<&str> = l.split_whitespace().collect();
             match w.first() {
                 Some(&"I") => {
@@ -217,11 +220,19 @@ pub struct Cfg {
     pub switch: bool,
     /// the world's rune_saving dial (R30's magic player, pvm::Cfg's): 0 2009's, Express 0.9
     pub rune_saving: f64,
-    /// R10: env_reset's account with its own gear and pack (crate::kits::owns' index): every lair fought in that kit, its
-    /// gear what a death costs; None each boss's kit. The boss_pvm lairs only: a general's fight has no own kit yet.
-    pub own: Option<usize>,
+    /// the character's own kit: env_reset's account with its own gear and pack (crate::kits::owns) or its loadout's text
+    /// (crate::kits::loadout, its levels and familiar with it), every boss fought in it, its gear what a death costs; None
+    /// each boss's kit. A party's members each have their own.
+    pub own: Option<&'static crate::kits::Own>,
     /// R41: env_reset's one_trip: an hour's first trip only, ended by its leave or death (no restock), its budget a trip's
     pub one_trip: bool,
+    /// env_reset's walk_back: a party's member that died or left stands outside the fight, every head shut, for the legs back
+    /// (a death's way to the bank or the way out, the bank, the way in) before it comes in again; off, it is back at its
+    /// restart
+    pub walk_back: bool,
+    /// env_reset's carry: a team fight won goes on into the next on what each standing seat has left; off, each starts it in a
+    /// new kit
+    pub carry: bool,
     /// R43: env_reset's familiar, each trip's drawn by these weights (none, then SUMMONS' order); none alone by default
     pub familiar: [f64; 1 + SUMMONS.len()],
     /// R43's gear draw (the kernel's own, off by default): every kit's rune defender the best one the levels allow, and
@@ -233,6 +244,9 @@ pub struct Cfg {
     /// the world's respawn dial (Scaling.respawn): a trip's boss stands again after his table delay divided by it, at
     /// least a tick; 1 the table's own, Express 2
     pub respawn: f64,
+    /// the world's bolt_effects dial (Scaling.boltEffectChance): an enchanted bolt's effect against a monster as if rolled
+    /// this many times; 1 OSRS's, Express 2
+    pub bolt_effects: f64,
     /// R43's floor (off by default, so a net trained without it plays as it was trained): each boss's and bodyguard's drop on the
     /// room's floor as the engine rolls it (crate::floor), the familiar entry's floor columns and the inventory head's
     /// takes open, as boss_seat has them; a party's room has none (its drops are the killer's)
@@ -242,7 +256,7 @@ pub struct Cfg {
 impl Default for Cfg {
     fn default() -> Self {
         Cfg { mode: HOUR, fight: boss::Cfg::default(), account: Account::default(), legs: None, bosses: 1, weights: [1.0; ALL_BOSSES], league: true, price_fights: false, short: (0.0, 1.0), kit: 0, tiles: false,
-            special: 0, kit_of: None, switch: false, rune_saving: 0.0, own: None, one_trip: false, familiar: NO_FAMILIAR, prayer_pay: [0.0; 3], gear: None, floor: false, respawn: 1.0 }
+            special: 0, kit_of: None, switch: false, rune_saving: 0.0, own: None, one_trip: false, walk_back: false, carry: false, familiar: NO_FAMILIAR, prayer_pay: [0.0; 3], gear: None, floor: false, respawn: 1.0, bolt_effects: 1.0 }
     }
 }
 
@@ -400,20 +414,27 @@ impl Fam {
 
     /// Boss.summon after the fixture: the pack gives up a shark for the spare pouch and one for the scrolls, Summoning
     /// set to 99, a pouch summons it beside the player (the summon's points spent), a beast of burden loaded as at a bank.
-    fn summon(&mut self, k: Option<usize>, p: &mut Body, at: (i32, i32)) {
+    /// `brought`: a loadout's, whose pack has the room for them and whose Summoning is the familiar's level.
+    fn summon(&mut self, k: Option<usize>, brought: bool, p: &mut Body, at: (i32, i32)) {
         *self = Fam { summon: k, ..Fam::default() };
         let Some(s) = self.s() else { return };
         let sharks = 1 + (s.scrolls > 0) as i32;
-        for _ in 0..sharks {
+        for _ in 0..if brought { 0 } else { sharks } {
             remove(&mut p.inv[..], STOCK[0][0], 1);
         }
         if s.scrolls > 0 {
             add(&mut p.inv[..], s.scroll, s.scrolls, true);
         }
         add(&mut p.inv[..], s.pouch, 1, false);
-        add(&mut p.inv[..], s.pouch, 1, false);
-        (*p.summoning_max, *p.summoning) = (99, 99);
+        if !brought {
+            add(&mut p.inv[..], s.pouch, 1, false);
+        }
+        let level = if brought { s.level } else { 99 };
+        (*p.summoning_max, *p.summoning) = (level, level);
         self.call(p, at);
+        if brought {
+            add(&mut p.inv[..], s.pouch, 1, false);
+        }
         // the fixture's familiar starts its bunyip's clock (BunyipNPC.setLastHeal) a tick after the kernel's summon
         self.heal_in += 1;
         for (kind, &n) in s.stock.iter().enumerate() {
@@ -608,6 +629,19 @@ pub trait Room: Send {
     fn targets(&self) -> usize;
     fn potions(&self) -> usize;
 
+    /// What Graardor's own space has no column or option for and the seat's does: his room's player's ranging potions (the
+    /// doses left as a share, whether one would do something now), and whether its main attack reaches slot `s`.
+    fn ranging(&self) -> (f64, bool) {
+        (0.0, false)
+    }
+    fn reaches(&self, _s: usize) -> bool {
+        false
+    }
+    /// what the kit's special takes of the bar
+    fn special_cost(&self) -> i32 {
+        100
+    }
+
     /// The fight's two generators (from a seed as a KernelGoldenTest R line installs them) and the player's restore clocks.
     fn reseed(&mut self, seed: i64, restore: i32, spec_restore: i32);
     /// The player's restore clocks (the character's own: they go with it from one room to another).
@@ -677,6 +711,15 @@ pub trait Room: Send {
     fn titan_ready(&self) -> bool {
         false
     }
+    /// The player in focus's styles against the monster it attacks, else the nearest standing (build::Arms::styles), and its
+    /// levels as trained.
+    fn arms(&self) -> ([(f64, i32); 3], [i32; 7]);
+    /// Another of the party's players: the styles it can attack in now, its levels as trained; None where there is none.
+    fn mate(&self, _i: usize) -> Option<([bool; 3], [i32; 7])> {
+        None
+    }
+    /// The player in focus fights in this own kit (an account's, a loadout's) from its next fixture on.
+    fn equip(&mut self, own: &'static crate::kits::Own);
     /// R43's gear draw: the room's kit from its next begin as a good player brings it (crate::kits::proper_gwd: the best
     /// defender these levels wield, with `tank` the brew-and-restore pack).
     fn draw_kit(&mut self, att: i32, def: i32, tank: bool);
@@ -747,6 +790,15 @@ pub trait Room: Send {
     fn rejoin(&mut self) {
         panic!("a party plays a boss_pvm lair (Corp's)")
     }
+    /// The player in focus goes on with what it has (its hitpoints, prayer, special energy, boosts and pack), its fight's
+    /// counts from nothing: a team fight's next after a kill (Cfg.carry).
+    fn go_on(&mut self) {
+        panic!("only a team fight's seat goes on into the next")
+    }
+    /// The player in focus out of the room, where nothing reaches it, or in again at the door (Cfg.walk_back).
+    fn stand(&mut self, _inside: bool) {
+        panic!("a party plays a boss_pvm lair (Corp's)")
+    }
     /// The room's record (crate::tape) on (a fresh one) or off; a room without a writer keeps none.
     fn tape(&mut self, _on: bool) {}
     /// The tick's frame of a room with a record, after its tick; `fams` each member's familiar (crate::tape::familiar).
@@ -767,22 +819,21 @@ fn scaled(ticks: i32, dial: f64) -> i32 {
 pub fn room(b: usize, seed: i64, index: i64, cfg: &Cfg) -> Option<Box<dyn Room>> {
     let c = &cfg.fight;
     let respawn = if cfg.mode == FIGHT { 0 } else { scaled(tables().respawn.get(boss_name(b)).copied().unwrap_or(150), cfg.respawn) };
-    let own = cfg.own.map(|i| &crate::kits::owns()[i]);
+    let (own, bolt_effects) = (cfg.own, cfg.bolt_effects);
     match b {
         10 | 11 => {
-            // The team fights: Team.KITS' bis (the stage's default kit), one fight a team
+            // The team fights: Team.KITS' bis (the stage's default kit) with the best defender its levels wield, one fight a team
             let lair: &'static dyn crate::pvm::Lair = if b == 10 { &crate::kk::LAIR } else { &crate::six::LAIR };
-            let cfg = crate::pvm::Cfg { attack_speed: c.attack_speed, boss_hp: 1.0, hit_scale: c.hit_scale, hp: c.hp, prayer: c.prayer, rune_saving: cfg.rune_saving, ..crate::pvm::Cfg::default() };
+            let kit = Some(crate::kits::proper_pvm(lair.kit(), lair.kit().levels[crate::data::ATT], lair.kit().levels[crate::data::DEF], false));
+            let cfg = crate::pvm::Cfg { attack_speed: c.attack_speed, boss_hp: 1.0, hit_scale: c.hit_scale, hp: c.hp, prayer: c.prayer, kit, rune_saving: cfg.rune_saving, own, bolt_effects, ..crate::pvm::Cfg::default() };
             Some(Box::new(crate::pvm::Fight::new(lair, seed, index, cfg)))
         }
-        // R10: an account's own kit (Boss.own) in place of the tier's
-        0 => Some(Box::new(boss::Fight::new(seed, index, boss::Cfg { boss_respawn: respawn, kit: cfg.own.map(crate::kits::own_gwd).or(crate::kits::gwd(BOSSES[b], cfg.kit)), own, ..*c }))),
+        0 => Some(Box::new(boss::Fight::new(seed, index, boss::Cfg { boss_respawn: respawn, kit: crate::kits::gwd(BOSSES[b], cfg.kit), own, bolt_effects, ..*c }))),
         1..=3 => {
             let g = crate::gwd::general(BOSSES[b])?;
-            // R10: an account's own kit (Boss.own) in place of the tier's
-            let kit = cfg.own.map(crate::kits::own_gwd).or(crate::kits::gwd(BOSSES[b], cfg.kit));
+            let kit = crate::kits::gwd(BOSSES[b], cfg.kit);
             let cfg = crate::gwd::Cfg { attack_speed: c.attack_speed, boss_hp: c.boss_hp, guards: c.sergeants, hit_scale: c.hit_scale, hp: c.hp, prayer: c.prayer, boss_respawn: respawn, kit,
-                own, ..crate::gwd::Cfg::default() };
+                own, bolt_effects, ..crate::gwd::Cfg::default() };
             Some(Box::new(crate::gwd::Fight::new(g, seed, index, cfg)))
         }
         _ => {
@@ -800,9 +851,8 @@ pub fn room(b: usize, seed: i64, index: i64, cfg: &Cfg) -> Option<Box<dyn Room>>
             let kit = crate::kits::pvm(BOSSES[cfg.kit_of.unwrap_or(b)], cfg.kit);
             let kit = if cfg.special > 0 { Some(crate::kits::with_special(kit.unwrap_or(lair.kit()), cfg.special)) } else { kit };
             let kit = if cfg.switch { Some(crate::kits::switched(kit.unwrap_or(lair.kit()))) } else { kit };
-            let kit = own.map(|o| o.kit).or(kit);
             let cfg = crate::pvm::Cfg { attack_speed: c.attack_speed, boss_hp: c.boss_hp, guards: c.sergeants, hit_scale: c.hit_scale, hp: c.hp, prayer: c.prayer,
-                boss_respawn: respawn, deaths, kit, swing_phase: c.swing_phase, rune_saving: cfg.rune_saving, own, ..crate::pvm::Cfg::default() };
+                boss_respawn: respawn, deaths, kit, swing_phase: c.swing_phase, rune_saving: cfg.rune_saving, own, bolt_effects, ..crate::pvm::Cfg::default() };
             Some(Box::new(crate::pvm::Fight::new(lair, seed, index, cfg)))
         }
     }
@@ -863,11 +913,15 @@ pub struct Episode {
     pub party: bool,
     /// a team fight's seat that died in a one-life fight waits outside it, every head shut, until it ends
     pub benched: bool,
+    /// the loadouts a trainer's episodes draw from (reset_args' pool); a party's is its first member's
+    pub draw: Option<Box<Draw>>,
     /// each team NPC's hitpoints as the last step counted them (the kill's still to take, a boss's)
     pub team_hp: [i32; crate::pvm::TEAM_SLOTS],
     /// a team fight's seat on its way back after a death or a leave: the room's tick it comes in at (the legs given:
     /// Boss.restock's way back and in; none given, at once as Boss.begin enters it)
     pub back_at: i32,
+    /// a team fight's seat stood as its last fight was won (Cfg.carry)
+    pub won: bool,
     /// the start of the fight a benched seat waits on: its wait is over when that fight ends, though the team's next has
     /// opened (Team.enter hands a benched seat its own room, which stays over)
     pub waits: i32,
@@ -893,6 +947,16 @@ fn b(v: bool) -> f64 {
     if v { 1.0 } else { 0.0 }
 }
 
+/// Every head of `heads` options shut but its first.
+fn shut(m: &mut [i8], heads: &[usize]) {
+    let mut o = 0;
+    for &n in heads {
+        m[o] = 1;
+        m[o + 1..o + n].fill(0);
+        o += n;
+    }
+}
+
 impl Episode {
     pub fn new(seed: i64, index: i64, cfg: Cfg) -> Episode {
         Episode { rooms: (0..ALL_BOSSES).map(|_| None).collect(), seed, index, cfg, d: JavaRandom::new(mix(seed.wrapping_mul(1_000_003).wrapping_add(index * 16 + 7))),
@@ -900,7 +964,7 @@ impl Episode {
             kits_left: 0, leg_ticks: 0, gp_lost: 0, spares: Vec::new(), teleport_at: -1, leaving: false, respawning: false, form: 0, downed: [false; 5], hp: [0; 5],
             dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, ev: [0.0; 7], taken_by: [0; 8], fam: Fam::default(),
             floor: { let b = seed.wrapping_mul(1_000_003).wrapping_add(index * 16 + 11); Floor { r: JavaRandom::new(mix(b)), t: Tlr { s: mix(b + 2) as u64 }, ..Floor::default() } }, party: false,
-            benched: false, team_hp: [0; crate::pvm::TEAM_SLOTS], back_at: 0, waits: 0, risk_items: Default::default() }
+            benched: false, draw: None, team_hp: [0; crate::pvm::TEAM_SLOTS], back_at: 0, won: false, waits: 0, risk_items: Default::default() }
     }
 
     /// The room of this episode's boss.
@@ -953,8 +1017,8 @@ impl Episode {
         if self.cfg.league { &t.league_drop } else { &t.drop }.get(boss_name(self.boss)).copied().unwrap_or(1.0).max(1.0)
     }
     fn gear(&self) -> &'static [i32] {
-        if let Some(i) = self.cfg.own {
-            return &crate::kits::owns()[i].gear;
+        if let Some(o) = self.cfg.own {
+            return &o.gear;
         }
         if self.team() {
             return &[];
@@ -971,16 +1035,21 @@ impl Episode {
         Account { draw: true, levels, supplies: 0.4 + 0.6 * d.next_double() }
     }
 
+    /// The share of the kit's supplies an episode packs (a loadout's are its text's, whole).
+    fn supplies(&self) -> f64 {
+        if self.cfg.own.is_some_and(|o| o.brings.is_some()) { 1.0 } else { self.account.supplies }
+    }
+
     /// The room made again and a kit at its door (Boss.restock's clear, fixture and resetChamber; an episode's start),
     /// the fight's prayer weights kept over the hour.
     fn refit(&mut self) {
-        let a = self.account;
+        let (a, supplies) = (self.account, self.supplies());
         let f = self.fm();
         let prayed = *f.prayed();
         let by = f.taken_by();
         f.begin(true);
         *f.prayed() = prayed;
-        f.outfit(a.levels, a.supplies);
+        f.outfit(a.levels, supplies);
         for s in 0..8 {
             self.taken_by[s] += by[s];
         }
@@ -1008,6 +1077,9 @@ impl Episode {
     /// env_reset's or a restart's first row: a boss and account drawn, the room and kit, a tick (env_step's null act),
     /// and for an hour the bank and the way in charged.
     pub fn restart(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        if let Some(own) = self.draw.as_mut().and_then(|d| d.next(0)) {
+            self.cfg.own = Some(own);
+        }
         self.begin(false);
         self.fm().world_tick();
         self.first(row, mask)
@@ -1059,6 +1131,9 @@ impl Episode {
         self.taken_by = [0; 8];
         self.leaving = false;
         (self.form, self.downed) = (0, [false; 5]);
+        if let Some(o) = self.cfg.own {
+            self.fm().equip(o);
+        }
         // R43's gear draw: the kit as a good player brings it, the tank pack in its share of episodes
         if let Some(share) = self.cfg.gear {
             let tank = share > 0.0 && self.d.next_double() < share;
@@ -1067,13 +1142,16 @@ impl Episode {
             self.fm().draw_kit(att, def, tank);
         }
         // the fight's begin draws as the chamber's reset; the step's tick; then Boss.begin
-        let a = self.account;
+        let (a, supplies) = (self.account, self.supplies());
+        let carry = self.cfg.carry && std::mem::take(&mut self.won);
         let f = self.fm();
         // a team fight goes on past a seat's episode (Team.Stage.enter: its next joins the fight as it stands)
         let going = f.fight().is_some_and(|x| x.stage().is_some() && x.ext.is_some());
-        if join || going { f.rejoin() } else { f.begin(false) }
+        if carry && going { f.go_on() } else if join || going { f.rejoin() } else { f.begin(false) }
         *f.prayed() = [0.0; 3];
-        f.outfit(a.levels, a.supplies);
+        if !carry {
+            f.outfit(a.levels, supplies);
+        }
         // a team fight's seat starts outside its fight (Team.Stage.outside), entered at its first row: Boss.clear lets a
         // seat still in it go first (Team.clear), and the fight ends there with its last player out
         self.benched = false;
@@ -1084,8 +1162,13 @@ impl Episode {
             }
             f.p.w = crate::path::Walker::new(0, 0);
             f.p.teleport = None;
+        } else if self.cfg.walk_back && self.party && self.tick() < self.back_at {
+            self.benched = true;
+            self.fm().stand(false);
         }
-        self.summon();
+        if !carry {
+            self.summon();
+        }
         self.clear_floor();
     }
 
@@ -1119,7 +1202,11 @@ impl Episode {
     /// R43: Boss.summon after a fixture: the trip's familiar drawn by Cfg.familiar (no draw for one alone) and summoned.
     fn summon(&mut self) {
         let w = self.cfg.familiar;
-        let pick = if w.iter().filter(|&&x| x > 0.0).count() > 1 {
+        // a loadout's own familiar, no draw
+        let brings = self.cfg.own.and_then(|o| o.brings);
+        let pick = if let Some(k) = brings {
+            k.map_or(0, |k| 1 + k)
+        } else if w.iter().filter(|&&x| x > 0.0).count() > 1 {
             let mut x = self.d.next_double() * w.iter().sum::<f64>();
             (0..w.len()).find(|&k| { x -= w[k]; w[k] > 0.0 && x <= 0.0 }).unwrap_or(0)
         } else {
@@ -1133,7 +1220,7 @@ impl Episode {
         }
         let at = self.f().site().1;
         let mut fam = self.fam;
-        fam.summon(k, &mut self.fm().body(), at);
+        fam.summon(k, brings.is_some(), &mut self.fm().body(), at);
         self.fam = fam;
         self.titan_in();
     }
@@ -1155,13 +1242,18 @@ impl Episode {
             self.enter();
         }
         self.respawning = !self.team() && self.f().hp(0) == Some(0);
+        // Boss.begin: a party's member on its way back is out of the room once its teleport has landed, no monster after it
+        if self.benched && !self.team() {
+            self.fm().stand(false);
+        }
         self.teleport_at = -1;
         // a trip has no bank: no spares
         self.spares = vec![if self.hour() { self.legs.spares } else { 0 }; self.gear().len()];
         if self.hour() {
             self.kits_left = self.legs.kits - 1;
             self.trips = 1;
-            self.leg_ticks = self.legs.bank + self.legs.inbound;
+            // a member walking back walks its legs tick by tick
+            self.leg_ticks = if self.benched { 0 } else { self.legs.bank + self.legs.inbound };
             self.ticks += self.leg_ticks;
         }
         self.snapshot();
@@ -1181,6 +1273,7 @@ impl Episode {
         let mut out = Out::default();
         out.info[4] = 1.0;
         self.info(&mut out, 0, 0, false, false, 0, false);
+        out.info[40] = b(self.benched && !self.team()) as f32;
         out
     }
 
@@ -1464,6 +1557,9 @@ impl Episode {
         }
         self.steps += 1;
         self.ticks += 1;
+        if self.benched {
+            return self.settle_out(row, mask);
+        }
         let (kings, forms) = (self.f().kings(), self.f().forms());
         // the boss's form: the Queen's first dies and she rises in her second; a trip's boss, after a kill, waits to stand in his first again
         if self.f().hp(0).is_some() {
@@ -1563,6 +1659,9 @@ impl Episode {
         let r: f64 = parts.iter().sum();
         let terminated = (killed && !trip) || (died && !restocked) || teleported || gone;
         let truncated = !terminated && self.ticks >= self.budget();
+        if self.party && (died || teleported || gone) {
+            self.back_at = self.tick() + if died { self.legs.death } else { self.legs.out } + self.legs.bank + self.legs.inbound;
+        }
         self.done = terminated || truncated;
         self.returned += r;
         self.ev = [dealt_boss as f64 / 50.0, dealt_minions as f64 / 50.0, taken as f64 / 50.0, kills as f64, ate as f64, drank as f64, 1.0 / 8.0];
@@ -1574,6 +1673,33 @@ impl Episode {
         self.info(&mut out, dealt_boss, taken, killed, died, dealt_minions, teleported);
         out.info[17] = protected as f32;
         self.fm().prayed()[0] = 0.0;
+        out
+    }
+
+    /// A party member's step on its way back (Cfg.walk_back): paid nothing, every head shut, in at the door once its legs are
+    /// walked.
+    fn settle_out(&mut self, row: &mut [f32], mask: &mut [i8]) -> Out {
+        let back = self.tick() >= self.back_at;
+        if back {
+            self.benched = false;
+            self.fm().stand(true);
+            self.respawning = self.f().hp(0) == Some(0);
+            // Boss.settle: its familiar called in beside it at once (Familiar.call)
+            if self.fam.out {
+                let me = self.f().site().1;
+                (self.fam.at, self.fam.me) = ((me.0, me.1 + 1), me);
+            }
+        }
+        self.snapshot();
+        self.fm().take_taken();
+        *self.fm().prayed_by() = [0.0; 3];
+        self.ev = [0.0; 7];
+        self.observe(row);
+        self.masks(mask);
+        self.fm().mark();
+        let mut out = Out::default();
+        self.info(&mut out, 0, 0, false, false, 0, false);
+        out.info[40] = 1.0;
         out
     }
 
@@ -1733,7 +1859,7 @@ impl Episode {
             put(row, b(self.boss == k) as f32);
         }
         let traits: &[f32] = match lay {
-            Layout::Boss => &[1.0, 1.0, 0.0, 1.0, 0.0],
+            Layout::Boss => &[1.0, 1.0, 0.0, 1.0, if f.site().3 > 0 { 1.0 } else { 0.0 }],
             Layout::Gwd => &own[4..9],
             Layout::Pvm | Layout::Team => &own[8..13],
         };
@@ -1755,12 +1881,12 @@ impl Episode {
         let s = &own[s0..];
         match lay {
             Layout::Boss => {
-                for &v in s[0..16].iter().chain([0.0].iter()).chain(&s[16..39]).chain([0.0, 0.0].iter()).chain(&s[39..47]) {
+                for &v in s[0..16].iter().chain([0.0].iter()).chain(&s[16..39]).chain([f.ranging().0 as f32, 0.0].iter()).chain(&s[39..47]) {
                     put(row, v);
                 }
                 put(row, progress);
                 let [rl, rb] = f.ranged();
-                for v in [rl as f32, rb as f32, 0.0, 1.0] {
+                for v in [rl as f32, rb as f32, 0.0, (f.special_cost() as f64 / 100.0) as f32] {
                     put(row, v);
                 }
             }
@@ -1807,7 +1933,7 @@ impl Episode {
                     for &v in &nb[0..16] {
                         put(row, v);
                     }
-                    put(row, nb[6]);
+                    put(row, b(f.reaches(k)) as f32);
                 }
                 Layout::Gwd => {
                     for &v in &nb[0..17] {
@@ -1849,6 +1975,9 @@ impl Episode {
         for v in t {
             put(row, v);
         }
+        for v in self.late() {
+            put(row, v);
+        }
         // privileged: the boss's hitpoints, five guards', the boss's defence, the hits on their way, progress, bodyguards
         // killed, the forms still to beat
         let p = &own[priv0..];
@@ -1867,6 +1996,25 @@ impl Episode {
         put(row, progress);
         put(row, p[4 + guards]);
         put(row, ((f.forms() - self.form) as f64 / 2.0) as f32);
+    }
+
+    /// The `mates` and `build` entries: a party's other players (the others of a team fight in the order they came in, else of
+    /// the room in theirs), then the player's own build.
+    fn late(&self) -> [f32; LATE] {
+        let (f, mut out) = (self.f(), [0.0; LATE]);
+        let (me, others) = match f.fight() {
+            Some(x) => (x.me, x.stage().map_or_else(|| (0..x.np).collect(), |st| st.players(x))),
+            None => (0, Vec::new()),
+        };
+        for (k, i) in others.into_iter().filter(|&i| i != me).take(crate::build::MATES).enumerate() {
+            if let Some((styles, levels)) = f.mate(i) {
+                let at = k * crate::build::MATE_COLS;
+                out[at..at + crate::build::MATE_COLS].copy_from_slice(&crate::build::team_mate(styles, &levels));
+            }
+        }
+        let (styles, levels) = f.arms();
+        out[LATE - crate::build::COLS..].copy_from_slice(&crate::build::block(&levels, styles, false, false));
+        out
     }
 
     /// Boss.masks for the seat's heads.
@@ -1904,7 +2052,7 @@ impl Episode {
                 m[8] = 0;
                 m[9..17].copy_from_slice(&own[8..16]);
                 m[17..24].copy_from_slice(&own[16..23]);
-                m[24] = 0;
+                m[24] = f.ranging().1 as i8;
                 m[25] = 0;
                 m[26..35].copy_from_slice(&own[23..32]);
             }
@@ -1935,6 +2083,9 @@ impl Episode {
         m[57] = 1;
         m[58] = (self.cfg.switch && sets[0]) as i8;
         m[59] = (self.cfg.switch && sets[1]) as i8;
+        if self.benched {
+            shut(m, &[3, 6, 5, 3, 9, 4, 5, 7, 4, 2, 9, 3]);
+        }
     }
 }
 
@@ -2060,6 +2211,7 @@ impl Episode {
         let parts = [if killed { KILL } else { 0.0 }, DAMAGE * share, if died { DEATH } else { 0.0 }, SUPPLY * (ate + drank + read) as f64, TIME + HOUR_TICK * spent as f64, prayer];
         let r: f64 = parts.iter().sum();
         let terminated = killed || died || left || teleported;
+        self.won = killed;
         let truncated = !terminated && (self.ticks >= budget || expired);
         self.done = terminated || truncated;
         self.returned += r;
@@ -2166,6 +2318,9 @@ impl Episode {
         for v in hz {
             put(row, v);
         }
+        for v in self.late() {
+            put(row, v);
+        }
         // privileged: the boss's and four more NPCs' hitpoints, the boss's defence, the hits on their way, progress,
         // the NPCs killed, the forms still to beat
         let p = &own[ev0 + 7..];
@@ -2218,14 +2373,7 @@ impl Episode {
         m[60] = (self.cfg.switch && sets[0]) as i8;
         m[61] = (self.cfg.switch && sets[1]) as i8;
         if self.benched {
-            let mut o = 0;
-            for n in [3, 8, 5, 3, 9, 4, 5, 7, 4, 2, 9, 3] {
-                m[o] = 1;
-                for j in 1..n {
-                    m[o + j] = 0;
-                }
-                o += n;
-            }
+            shut(m, &[3, 8, 5, 3, 9, 4, 5, 7, 4, 2, 9, 3]);
         }
     }
 }
@@ -2269,6 +2417,64 @@ fn cheb(a: (i32, i32), b: (i32, i32)) -> i32 {
     (a.0 - b.0).abs().max((a.1 - b.1).abs())
 }
 
+/// The loadouts a trainer's episodes draw from (reset_args' pool, duel::gear::Pool's text: an entry a line, a side's
+/// loadouts parted by `|`, the brackets by an empty line), each a boss's own kit ([crate::kits::loadout]).
+pub struct Drawn {
+    pub brackets: Vec<Vec<Vec<&'static crate::kits::Own>>>,
+}
+
+impl Drawn {
+    /// None where a line is no loadout or a bracket is empty.
+    pub fn parse(text: &str) -> Option<Drawn> {
+        let entry = |line: &str| line.split('|').map(crate::kits::loadout).collect::<Option<Vec<_>>>();
+        let brackets = text.split("\n\n").map(|b| b.lines().map(entry).collect::<Option<Vec<_>>>()).collect::<Option<Vec<_>>>()?;
+        (!brackets.is_empty() && brackets.iter().all(|b| !b.is_empty())).then_some(Drawn { brackets })
+    }
+}
+
+/// A room's draws from a pool, from a generator of its own (the fights' rolls stay as they are without one): a bracket,
+/// then an entry, which is every member's where it is a whole side's, else each member draws its own from the bracket. A
+/// party never ends as one, so a member that starts over under an entry it has already played draws the next, which the
+/// others take as they start over.
+pub struct Draw {
+    pub pool: std::sync::Arc<Drawn>,
+    pub r: JavaRandom,
+    /// the members with a loadout of their own, which keep it
+    pub fixed: Vec<bool>,
+    /// what each member drew last (its entry's place in the pool, counted over the brackets; -1 none)
+    pub drawn: Vec<i32>,
+    /// the bracket and entry now, and who has played it
+    now: Option<(usize, usize)>,
+    played: Vec<bool>,
+}
+
+impl Draw {
+    pub fn new(pool: std::sync::Arc<Drawn>, seed: i64, fixed: Vec<bool>) -> Draw {
+        let n = fixed.len();
+        Draw { pool, r: JavaRandom::new(mix(seed)), fixed, drawn: vec![-1; n], now: None, played: vec![false; n] }
+    }
+    /// Member `i`'s loadout for the episode it starts; none for one that keeps its own.
+    fn next(&mut self, i: usize) -> Option<&'static crate::kits::Own> {
+        if self.fixed[i] {
+            return None;
+        }
+        let pool = self.pool.clone();
+        if self.now.is_none() || self.played[i] {
+            let k = self.r.next_int(pool.brackets.len() as i32) as usize;
+            self.now = Some((k, self.r.next_int(pool.brackets[k].len() as i32) as usize));
+            self.played.iter_mut().for_each(|p| *p = false);
+        }
+        let (k, mut e) = self.now.unwrap();
+        let bracket = &pool.brackets[k];
+        if bracket[e].len() == 1 && self.played.iter().any(|&p| p) {
+            e = self.r.next_int(bracket.len() as i32) as usize;
+        }
+        self.played[i] = true;
+        self.drawn[i] = (pool.brackets[..k].iter().map(|b| b.len()).sum::<usize>() + e) as i32;
+        Some(bracket[e][i % bracket[e].len()])
+    }
+}
+
 /// R41: a party's one room (env_reset's room: a group at one boss), which each member's episode plays in turn: the
 /// room in a member's hands ([Party::with]) is in focus on it.
 #[derive(Default)]
@@ -2308,6 +2514,9 @@ impl Party {
         let fresh: Vec<bool> = (0..n).map(|i| !self.started || acts.map_or(true, |a| a[i * HEADS] < 0)).collect();
         let first = !self.started;
         for i in 0..n {
+            if let Some(own) = eps[0].draw.as_mut().filter(|_| fresh[i]).and_then(|d| d.next(i)) {
+                eps[i].cfg.own = Some(own);
+            }
             if first && i > 0 {
                 // the room's generators are its first member's; the others bring their restore clocks
                 if let Some((_, c1, c2)) = eps[i].rolls {
