@@ -175,7 +175,7 @@ agent_of() {  # how Harbor runs a board row's agent: run, and its variables in $
   *) to=$(python3 -m rs_rl.benchmodels route "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override")) || exit 2
      eval "$to"  # agent, model, lab, env, args and cap
      python3 -m rs_rl.benchmodels preflight "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override") || exit 2
-     cap=${BENCH_CONCURRENCY:-$cap} slots=$L/slots/${agent//[^A-Za-z0-9._-]/_}
+     cap=${BENCH_CONCURRENCY:-$cap} route_slots=$L/slots/${agent//[^A-Za-z0-9._-]/_}
      python3 -m rs_rl.benchmodels env "${env[@]}" --env-file "$L/agent.env" > "$envs/$2"
      run=(-a "$agent" -m "$model" "${args[@]}" --env-file "$envs/$2")
      echo "$row: $agent on $model${lab:+ ($lab)}, given ${env[*]:-no variables}" ;;
@@ -297,10 +297,10 @@ J=$L/jobs; [ -z "$TRY" ] || J=$L/jobs-try  # a try's sessions are no board's
 mkdir -p "$J"
 slot() {  # waits for one of the route's $cap slots over every bench on the host: an open fd ($fd) holding its lock
   [ "${cap:-0}" -gt 0 ] || { fd=; return; }
-  mkdir -p "$slots"
+  mkdir -p "$route_slots"
   while :; do
     for i in $(seq 1 "$cap"); do
-      exec {fd}>"$slots/$i"
+      exec {fd}>"$route_slots/$i"
       if flock -n "$fd"; then return; fi
       exec {fd}>&-
     done
