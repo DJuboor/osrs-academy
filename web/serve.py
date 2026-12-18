@@ -497,6 +497,8 @@ class Site:
         self.repo = config.get("repo_name") or REPO
         self.zips = config.get("downloads") or ""  # where a zip is: {build}, {file} and {key} are filled in
         self.brand = config.get("name") or "OSRS Academy"  # the site's name: the brand, titles
+        # the site's own files (web.site_dir): its pages/ and static/ files take the place of this website's of the same name
+        self.own = Path(config["site_dir"]) if config.get("site_dir") else None
         # whether players' AIs play here: off, each page is its no-AI form (<!--noai-->) and has no word of it
         self.ai_play = config.get("ai_play", True) is not False
         # pages this site does not have (web.hide, AI play's with it off): each answers 404 with what is under it, and the
@@ -510,6 +512,15 @@ class Site:
         self.maps, self.map_named, self.map_lock, self.watching = Cache(MAP_TTL, 500), Cache(MAP_PLAYER_TTL, 2000), threading.Lock(), Limit(300, 60)
         self.replays = Cache(KEPT, REPLAYS_KEPT)  # League replays' gzipped bodies by URL, kept once a world had one
         self.confirm_inbox, self.confirms = Limit(CONFIRMS_PER_ADDRESS, 86400), Limit(CONFIRMS_PER_DAY, 86400)
+
+    def part(self, kind: str, name: str) -> Path:
+        """This website's [kind] folder (pages, static), or the site's own where it has a file of [name] there."""
+        if self.own:
+            mine = self.own / kind
+            f = (mine / name).resolve()
+            if mine.resolve() in f.parents and f.is_file():
+                return mine
+        return HERE / kind
 
     def default_world(self) -> int:
         return next((i for i, w in self.worlds.items() if w.get("home")), next(iter(self.worlds), 0))
@@ -1964,7 +1975,7 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         fill = {**{f"link.{k}": html.escape(v) for k, v in s.links.items()}, "title": html.escape(doc[0]) if doc else TITLES.get(name, "Not found") or html.escape(s.brand), "page": name,
                 "site.name": html.escape(s.brand), "ai": "on" if s.ai_play else "", "password.max": str(PASSWORD_MAX), "mail": "on" if s.mail.on else "", "turnstile": html.escape(s.turnstile[0]),
-                "v": str(int(max(f.stat().st_mtime for f in (HERE / "static").iterdir()))),
+                "v": str(int(max(f.stat().st_mtime for d in (HERE / "static", s.own and s.own / "static") if d and d.is_dir() for f in d.iterdir()))),
                 "reel.player": reel(s.reels.get("player", ""), "player"),
                 "reel.research": reel(s.reels.get("research", ""), "research") if name == "bench" else "",
                 "research.releases": released(self.research, board) if name == "research" else "",
@@ -1996,8 +2007,8 @@ class Handler(BaseHTTPRequestHandler):
                          "ai.heading": f"MCP tools ({len(tools)})" if tools else "MCP tools",
                          "ai.line": f"MCP server with {len(tools) // 10 * 10}+ tools" if len(tools) >= 10 else "MCP server",
                          "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
-        body = "\0doc\0" if doc else (HERE / "pages" / f"{name}.html").read_text()
-        text = (HERE / "pages" / "shell.html").read_text().replace("{{body}}", body)
+        body = "\0doc\0" if doc else (s.part("pages", f"{name}.html") / f"{name}.html").read_text()
+        text = (s.part("pages", "shell.html") / "shell.html").read_text().replace("{{body}}", body)
         text = unlinked(ai_form(re.sub(r"\{\{([a-z.]+)\}\}", lambda m: fill.get(m[1], ""), text), s.ai_play), s.hidden)
         if doc:
             text = text.replace("\0doc\0", doc[1])
@@ -2064,7 +2075,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page("research", doc=doc) if doc else self.page("missing", 404)
             if icons.answer(self, path):  # the game's icons enlarged, for Discord's posts
                 return
-            for prefix, root, age in (("/static/", HERE / "static", 3600), ("/sprite/", self.sprites, 86400), ("/font/", self.fonts, 86400)):
+            for prefix, root, age in (("/static/", self.site.part("static", path[8:]), 3600), ("/sprite/", self.sprites, 86400), ("/font/", self.fonts, 86400)):
                 if path.startswith(prefix):
                     return self.file(root, path[len(prefix):], age)
             self.page("missing", 404)

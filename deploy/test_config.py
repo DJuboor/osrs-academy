@@ -1018,6 +1018,7 @@ NO_AI_PLACEHOLDERS = {
     "<domain>": "example.org", "<smtp host>": "smtp.example", "<world name>": "Example World",
     "<one line about the world>": "A test world.", "<Discord invite URL>": "https://discord.example/invite",
     "<source URL>": "https://source.example", "<source name>": "source", "<update key>": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8A",
+   
 }
 
 
@@ -1053,6 +1054,8 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
     assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
     assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
+    # And its own pages and files take the place of the website's
+    assert (config.web_config(c)["site_dir"], config.services_env(c)["SITE_DIR"]) == ("/site", "site")
     # And its clients trust its own builds
     assert config.get(c, "client_update_key") == "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8A"
     # And the site it configures says no word of AI play on any page it has, and has none of AI play's
@@ -1097,6 +1100,8 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert "AI_PLAY" not in config.wiki_args(ours)
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
+    assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
+
 
 
 def test_the_public_services_and_the_worlds_run_without_capabilities():

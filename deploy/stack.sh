@@ -496,9 +496,9 @@ up_services() {
   cfg wiki-worlds | put "$b/wiki-worlds.json"
   cfg web-config | put "$b/web-config.json"
   cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
-  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's and the host agent's socket's, made here as the
+  # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's, the site's own files' (web.site_dir's default) and the host agent's socket's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
-  on "mkdir -p $data/web/client $data/web/status $data/hostagent 2>/dev/null || true"
+  on "mkdir -p $data/web/client $data/web/status $data/web/site $data/hostagent 2>/dev/null || true"
   # the Discord player's own folder, its user's alone, for the same reason
   if cfg services-env | grep -q '^DISCORD_PLAYER_'; then on "mkdir -p -m 700 $data/discordplayer"; fi
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"

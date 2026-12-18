@@ -75,6 +75,7 @@ services:
       # files themselves are the TLS proxy's to serve): config.yaml web.research_dir
       - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/research:ro
       - ${DATA_DIR}/web/status:/status:ro   # the host's status file (deploy/host/monitor.py): a ship's restart window, the incidents
+      - ${DATA_DIR}/${SITE_DIR:-web/site}:/site:ro   # the site's own pages and static files (config.py site_dir); read only where web.site_dir names it
 
   viewer:   # the 3D viewer's sets built from this tree (server/tools/viewer); the owner's review marks stay in
     # <data_dir>/viewer; its Report button keeps a report in <data_dir>/viewer/data/reports/ for deploy/host/reports.sh viewer

@@ -41,6 +41,7 @@ worlds:
 # web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}
 #   the public website (port 7850, web/README.md). name: its brand, default the Express world's name, also the client's window title;
 #   hide: [/rl] the pages it does not have; discord: its links and the client's login-screen button. A world's about: is its line there.
+#   site_dir: site, a folder under data_dir whose pages/ and static/ files take the place of the website's own of the same name
 # wiki: {world_url: ""}        # the wiki as the worlds reach it, when not by its public name (its container by name)
 # host_cron: true              # `host: local` runs the worlds for good: backups, health check and host check in its crontab
 # ops: {game_feed: true}       # the worlds' game feed to Discord (GAMEFEED_DISCORD_WEBHOOK in secrets.env; game_feed_channel: <id>)

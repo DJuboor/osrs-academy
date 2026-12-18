@@ -28,6 +28,8 @@ web:
   repo_name: <source name>
   discord: <Discord invite URL>      # the site's Discord links and the client's login-screen button
   hide: [/rl, /iphone]               # pages this site does not have: AI play's pages, and the RL and phone ones
+  site_dir: site                     # <data_dir>/site: its pages/ and static/ files (home.html, terms.html, privacy.html,
+                                     # static/reel/player.mp4) take the place of the website's own of the same name
 wiki: {world_url: "http://academy-services-wiki-1:7810"}   # the wiki as the worlds reach it inside Docker; players use port 443
 
 defaults:

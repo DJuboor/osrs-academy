@@ -804,6 +804,8 @@ def services_env(c: dict) -> dict:
         **({"OSRS_FIGHT_URL": a["fight_url"]} if a.get("fight_url") else {}),
         # the website's released models (web: {research_dir}); unset, services.yml mounts <data_dir>/web/research
         **({"RESEARCH_DIR": c["web"]["research_dir"]} if c["web"].get("research_dir") else {}),
+        # the site's own pages and static files (web.site_dir, a folder under data_dir): services.yml mounts it at /site
+        **({"SITE_DIR": site_dir(c)} if site_dir(c) else {}),
     }
 
 
@@ -963,6 +965,15 @@ def mail_config(c: dict) -> dict:
     return out
 
 
+def site_dir(c: dict) -> str:
+    """web.site_dir: the folder under data_dir whose pages/ and static/ files take the place of the website's own of the
+    same name (another server's home page, terms and film); empty: none."""
+    d = str(c["web"].get("site_dir") or "").strip("/")
+    if d and (d.startswith("~") or ".." in Path(d).parts):
+        raise SystemExit(f"config.yaml: web.site_dir is a folder under data_dir (site), not {d!r}")
+    return d
+
+
 def web_config(c: dict) -> dict:
     """The website's config (web/serve.py): the worlds it lists (web.worlds; by default every public world the config
     names: Normal, Express, Questing and Beta) with their agent layers, the boards each keeps and its public /mcp where
@@ -996,6 +1007,7 @@ def web_config(c: dict) -> dict:
         "ai_play": ai_play(c),  # off: the site has no word of AI play (each page's no-AI form) and AI_PAGES answer 404
         "hide": list(dict.fromkeys((w.get("hide") or []) + ([] if ai_play(c) else AI_PAGES))),  # pages this site does not have
         "map_hide_wilderness": bool(c["defaults"].get("map_hide_wilderness")),  # the live map shows nobody in the Wilderness
+        **({"site_dir": "/site"} if site_dir(c) else {}),  # the site's own files, where services.yml mounts them
         # where a client zip is, never through the website: the TLS proxy's file of the world's build, else the world's own
         "downloads": (f"https://github.com/{releases_repo(c)}/releases/download/client-{{build}}/{{file}}" if releases_repo(c)
                       else f"{CLIENT_FILES}/{{build}}/{{file}}" if c["domain"] else downloads_url(c) + "{key}"),
