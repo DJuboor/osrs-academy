@@ -86,6 +86,26 @@ class StaffTest {
         sessions[name] = WebSessions.issue(name)!!.also { TwoFactor.pass(it, name) }
     }
 
+    /** /api/world/staff's password path, which the public proxy passes, asks an owner with two-factor for the code as
+     *  every other sign-in does: the password alone grants no role. */
+    @Test fun theStaffRoutesPasswordPathAsksTheOwnerForTheCode() {
+        served
+        val boss = account("codeboss")
+        Moderation.record(Moderation.By.OPERATOR, "owner", boss, 1, ""); WorldPreset.forgetGrants()
+        val secret = TwoFactorTest.unbase32(TwoFactor.begin(boss, "test")!!.first)
+        TwoFactor.confirm(boss, TwoFactor.code(secret, System.currentTimeMillis() / 30_000))!!
+        fun post(body: String): Int {
+            val c = URL("http://127.0.0.1:${Mcp.port}/api/world/staff").openConnection() as HttpURLConnection
+            c.requestMethod = "POST"; c.doOutput = true
+            c.outputStream.use { it.write(body.toByteArray()) }
+            return c.responseCode
+        }
+        assertEquals(401, post("""{"username":"codeboss","password":"hunter22","account":"codeboss","rights":2}"""), "the password alone")
+        assertEquals(0, store.getAccountInfo(boss).rights)
+        val code = TwoFactor.code(secret, System.currentTimeMillis() / 30_000 + 1)
+        assertEquals(200, post("""{"username":"codeboss","password":"hunter22","code":"$code"}"""), "the password and the code")
+    }
+
     /** A player is refused everything; a moderator moderates but sets no role and no preset; each change is logged by name. */
     @Test fun eachRoleDoesOnlyWhatItMayAndEveryChangeIsLogged() {
         val pleb = account("pleb"); val mod = account("moddy", 1); val admin = account("admin", 2); val rude = account("rude")

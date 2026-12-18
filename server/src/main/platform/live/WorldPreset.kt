@@ -31,6 +31,8 @@ import kotlin.system.exitProcess
  *   the latest Report Abuse reports ([Reports]) (owners only: a GET is refused).
  * - POST /api/world/staff {username, password, account, rights}: sets an account's rights (0 player, 1 moderator,
  *   2 administrator), at once if it's online.
+ * Each password call also takes `code`, the owner's two-factor code when it is on (401 asks for it); an owner who is
+ * staff where two-factor is required turns it on first. The owner's own client sends its session instead.
  */
 object WorldPreset {
     const val COUNTDOWN_S = 60
@@ -132,10 +134,17 @@ object WorldPreset {
         // counted by the owner's name as well as by address, as the game's logins are
         val name = b["username"]?.toString() ?: ""
         if (!platform.accounts.LoginGuard.mayTry(name, Access.address(ex))) { Http.json(ex, mapOf("error" to "too many attempts; wait a few minutes"), 429); return false }
-        if (owner(name, b["password"]?.toString() ?: "")) return true.also { platform.accounts.LoginGuard.succeeded(name, Access.address(ex)) }
-        Access.guesses.wrong(Access.address(ex))
-        Http.json(ex, mapOf("error" to "a world owner's username and password are needed"), 403)
-        return false
+        if (!owner(name, b["password"]?.toString() ?: "")) {
+            Access.guesses.wrong(Access.address(ex))
+            Http.json(ex, mapOf("error" to "a world owner's username and password are needed"), 403)
+            return false
+        }
+        // the public proxy passes this route: the password is a sign-in like any other, so it asks for the owner's code
+        val login = name.trim().lowercase().replace(' ', '_')
+        if (Staff.mustTurnOn(login)) { Http.json(ex, mapOf("error" to "turn two-factor on for this account first"), 403); return false }
+        if (!platform.accounts.McpTokens.coded(ex, b, login, "the owner's two-factor code is needed: send it as code")) return false
+        platform.accounts.LoginGuard.succeeded(name, Access.address(ex))
+        return true
     }
 
     /** An online player's rights change on the game thread and are written through; an offline account's in its row. */
