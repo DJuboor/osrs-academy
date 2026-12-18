@@ -9,6 +9,7 @@ viewer: {bind: 127.0.0.1}            # the 3D viewer stays on this machine
 domain: <domain>                     # the website, wiki.<domain> and play.<domain> through the TLS proxy
 login_modulus: ""                    # <login modulus>: the worlds' login key's public half (`deploy/stack.sh login-key`)
 owners: []                           # <owner account>: `just owner add <name>`
+client_update_key: <update key>      # the clients trust this server's own builds: `just client signing-key` prints it
 mail:                                # the website's mail; MAIL_USER and MAIL_PASSWORD go in the host's secrets.env
   backend: smtp
   host: <smtp host>

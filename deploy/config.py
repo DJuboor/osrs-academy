@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -229,6 +229,9 @@ def load() -> dict:
     # the private key `just ship` signs the client jar with (friends' clients stage only a jar it signed: the client's
     # AcademyUpdate); on the machine that ships, never in the tree or on a host: `just client signing-key` makes it once
     c.setdefault("client_signing_key", "~/.config/osrs-academy/client-signing.pem")
+    # the public half the clients a build makes trust (another server's own key, base64 as `just client signing-key` prints
+    # it); empty: the committed client/src/main/resources/academy-update-key.txt
+    c.setdefault("client_update_key", "")
     # the shipping Mac keychain's "Developer ID Application: ..." identity: a ship signs the Mac app with it and has Apple
     # notarize it (client/friends/mac/notarize.sh, the App Store Connect key from ASC_KEY_ID and ASC_ISSUER_ID); empty, unsigned
     c.setdefault("mac_sign_id", "")
@@ -1032,7 +1035,7 @@ def get(c: dict, key: str) -> str:
         return str(c["ops"].get("game_feed_channel") or "")
     if key == "releases_repo":
         return releases_repo(c)
-    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
+    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])
 

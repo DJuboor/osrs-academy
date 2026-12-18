@@ -45,13 +45,15 @@ _jdk:
 build: _jdk
     echo "$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- . || echo -dirty)" > src/main/resources/academy-build.txt
     git show -s --format=%ct HEAD > src/main/resources/academy-stamp.txt   # the commit's time: a client stages only a newer stamp (AcademyUpdate.newer)
+    uv run -q --script ../deploy/config.py get client_update_key > src/main/resources/academy-update-key-config.txt  # another server's update key (AcademyUpdate.loadKey); empty: the committed academy-update-key.txt
     echo "${ACADEMY_LOGIN_MODULUS:-$(uv run -q --script ../deploy/config.py get login_modulus)}" > src/main/resources/academy-login-key.txt  # the worlds' login key's public half (AcademyLoginKey; ACADEMY_LOGIN_MODULUS: another config's, as ios/scripts/phone.sh passes the public worlds'); empty: 2009scape's
     jh="${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || true)}"; ${jh:+env JAVA_HOME="$jh"} mvn -q -B -DskipTests package  # Lombok does not run on a JDK past 21 (Homebrew's default 23 failed the build)
     [ -z "${MAC_SIGN_ID:-}" ] || friends/mac/sign-jar.sh target/client-1.0.0.jar   # the notary service wants the jar's Mac libraries signed too
 
 # once, on the machine that ships: the key `just ship` signs the client jar with (friends' clients stage only a jar it
-# signed: AcademyUpdate), an RSA key at config's client_signing_key (never in the tree or on a host), and its public half in
-# src/main/resources/academy-update-key.txt to commit. An existing key is kept: the clients out there trust only the one they carry
+# signed: AcademyUpdate), an RSA key at config's client_signing_key (never in the tree or on a host). Its public half is
+# the committed src/main/resources/academy-update-key.txt, or for another key config's client_update_key, which the
+# build puts in the jar. An existing key is kept: the clients out there trust only the one they carry
 [group("players' zips")]
 [doc("once, on the machine that ships: the key `just ship` signs the client jar with")]
 signing-key:
@@ -61,8 +63,9 @@ signing-key:
     if [ -e "$key" ]; then echo "signing-key: $key is kept"
     else mkdir -p "$(dirname "$key")"; (umask 077; openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$key" 2>/dev/null)
       echo "signing-key: made $key (keep a copy off this machine)"; fi
-    openssl pkey -in "$key" -pubout -outform DER | openssl base64 -A > src/main/resources/academy-update-key.txt
-    echo "signing-key: its public half is src/main/resources/academy-update-key.txt: commit it"
+    pub=$(openssl pkey -in "$key" -pubout -outform DER | openssl base64 -A)
+    if [ "$pub" = "$(tr -d '[:space:]' < src/main/resources/academy-update-key.txt)" ]; then echo "signing-key: its public half is the committed academy-update-key.txt"
+    else echo "signing-key: its public half goes in config: client_update_key: $pub"; fi
 
 # the gate: the client builds and its unit tests pass
 [group('build and run')]

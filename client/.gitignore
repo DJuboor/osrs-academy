@@ -17,3 +17,5 @@ dump/
 /src/main/resources/academy-stamp.txt
 # the world's login key's public half, which a build stamps into the jar (AcademyLoginKey reads it)
 /src/main/resources/academy-login-key.txt
+# config's client_update_key, which a build stamps into the jar (AcademyUpdate.loadKey); empty: the committed key
+/src/main/resources/academy-update-key-config.txt

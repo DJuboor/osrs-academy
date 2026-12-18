@@ -623,14 +623,31 @@ public final class AcademyUpdate {
 		}
 	}
 
-	/** academy-update-key.txt: the public half as base64 X.509 (`just client signing-key` writes it); null when empty or missing. */
+	/**
+	 * The public half as base64 X.509: config's client_update_key, which the build writes to academy-update-key-config.txt
+	 * (another server's own key), else the committed academy-update-key.txt (`just client signing-key`); null when both are
+	 * empty or missing.
+	 */
 	static PublicKey loadKey() {
-		try (InputStream in = AcademyUpdate.class.getResourceAsStream("/academy-update-key.txt")) {
-			String s = in == null ? "" : new String(in.readAllBytes(), StandardCharsets.US_ASCII).trim();
+		return key(resource("/academy-update-key-config.txt"), resource("/academy-update-key.txt"));
+	}
+
+	/** The configured key where there is one, else the committed one. */
+	static PublicKey key(String configured, String committed) {
+		String s = configured.isEmpty() ? committed : configured;
+		try {
 			return s.isEmpty() ? null : KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(s)));
 		} catch (Exception e) {
 			System.err.println("update: no update key: " + e);
 			return null;
+		}
+	}
+
+	private static String resource(String name) {
+		try (InputStream in = AcademyUpdate.class.getResourceAsStream(name)) {
+			return in == null ? "" : new String(in.readAllBytes(), StandardCharsets.US_ASCII).trim();
+		} catch (IOException e) {
+			return "";
 		}
 	}
 

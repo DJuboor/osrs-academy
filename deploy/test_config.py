@@ -1017,7 +1017,7 @@ AI_WORDS = re.compile(r"\bAIs?\b|co-?pilot|\bagents?\b|\bMCP\b|\bClaude\b|ChatGP
 NO_AI_PLACEHOLDERS = {
     "<domain>": "example.org", "<smtp host>": "smtp.example", "<world name>": "Example World",
     "<one line about the world>": "A test world.", "<Discord invite URL>": "https://discord.example/invite",
-    "<source URL>": "https://source.example", "<source name>": "source",
+    "<source URL>": "https://source.example", "<source name>": "source", "<update key>": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8A",
 }
 
 
@@ -1053,6 +1053,8 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
     assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
     assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
+    # And its clients trust its own builds
+    assert config.get(c, "client_update_key") == "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8A"
     # And the site it configures says no word of AI play on any page it has, and has none of AI play's
     import sys
     sys.path.insert(0, str(ROOT / "web"))
@@ -1094,6 +1096,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.client(ours, "express")["ai_play"], config.client(ours, "express")["brand"]) == (True, "")
     assert "AI_PLAY" not in config.wiki_args(ours)
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
+    assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
 
 
 def test_the_public_services_and_the_worlds_run_without_capabilities():
