@@ -273,6 +273,17 @@ def test_a_models_trading_sessions_are_watched_from_one_link_on_its_economy_card
     assert "Watch" not in serve.results_table(board, serve.bench_rows(board), "none")
 
 
+def test_a_tasks_hover_card_states_its_budget_where_the_board_gives_one():
+    # Given a board with the brackets of v0.3's budgets
+    board = {"tasks": [], "rows": [], "budgets": {"duel-byok": {"seats": 1, "brackets": [[1_000_000, 350], [10_000_000, 450], [100_000_000, 560]]},
+                                                  "stealing-creation": {"seats": 20, "brackets": [[0, 6000], [0, 8000], [0, 10000]]}}}
+    cards = serve.task_cards(6, board)
+    # Then each such task's card says it, and a task without one says nothing
+    assert "<i>Budget</i><span>1M and 350 levels · 10M and 450 · 100M and 560, for the fighter</span>" in cards
+    assert "<i>Budget</i><span>6,000 levels · 8,000 · 10,000, for a side</span>" in cards
+    assert cards.count("<i>Budget</i>") == 2 and "Budget" not in serve.task_cards(6, {"tasks": [], "rows": []})
+
+
 def test_the_trading_tasks_share_one_watch_after_their_cards(tmp_path, monkeypatch):
     # Given a model's four trading sessions traced
     monkeypatch.setattr(serve, "TRADES", tmp_path)
