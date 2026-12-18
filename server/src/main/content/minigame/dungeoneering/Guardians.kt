@@ -3,8 +3,11 @@ package content.minigame.dungeoneering
 import core.api.*
 import core.cache.def.impl.NPCDefinition
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
@@ -38,9 +41,12 @@ abstract class FightRoom(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room
 }
 
 /**
- * Ghosts: three ghosts, only the one the spirit possesses can be hurt (wiki: "a ghost that is possessed ... is the only
- * one that can be damaged"); the spirit moves on now and then, and to the nearest ghost when its own dies. All three
- * dead solve the room. Ours: the spirit moves every [MOVE] ticks, shown by its spot (a fan server's, unused there).
+ * Ghosts: several ghosts, only the one the spirit possesses can be hurt (wiki: "a ghost that is possessed ... is the only
+ * one that can be damaged"); the spirit moves on now and then, and to the nearest ghost when its own dies. All of them
+ * dead solve the room. They have half their kind's life points and their magic does no harm, their melee does (wiki);
+ * the ghost the spirit leaves heals (tip.it: "The ghost heals when the spirit transfers"). Ours: three and one more for
+ * each party member, at most [MOST]; the spirit moves every [MOVE] ticks, seen flying to the next ghost and glowing in
+ * it (its spot, a fan server's, unused there).
  */
 class GhostsPuzzle(dungeon: Dungeon, room: Int) : FightRoom(dungeon, room) {
     override val solvedMessage = "The last ghost fades away, and you hear a click. All the doors in the room are now unlocked."
@@ -49,21 +55,25 @@ class GhostsPuzzle(dungeon: Dungeon, room: Int) : FightRoom(dungeon, room) {
 
     override fun start() {
         val id = Monsters.pick("Ghost", dungeon.monsterLevel) ?: return solve()
-        for ((x, y) in SPOTS) spawn(id, x, y) { GhostFight(it) }
+        for ((x, y) in spots(SPOTS, dungeon.partySize) { x, y -> near(x, y) }) spawn(id, x, y) { GhostFight(it) }
         possess(monsters[rnd.nextInt(monsters.size)])
         GameWorld.Pulser.submit(object : Pulse(1) {
             override fun pulse(): Boolean {
                 if (solved) return true
-                if (++moved >= MOVE) monsters.filter { alive(it) && it != spirit }.randomOrNull()?.let { possess(it) }
+                if (++moved >= MOVE) monsters.filter { alive(it) && it != spirit }.randomOrNull()?.let { spirit?.let { left -> heal(left) }; possess(it) }
                 return false
             }
         })
     }
 
     fun possess(g: DungeonMonster) {
+        val from = spirit
         spirit = g
         moved = 0
-        g.graphics(Graphics(Dg.spot(SPIRIT)))
+        if (from != null && from.isActive) {
+            Projectile.create(from, g, Dg.spot(SPIRIT), 40, 40, 0, 60).send()
+            g.graphics(Graphics(Dg.spot(SPIRIT), 0, 60))
+        } else g.graphics(Graphics(Dg.spot(SPIRIT)))
     }
 
     /** The spirit's glow as it moves into a ghost: the one that can be hurt. */
@@ -71,6 +81,12 @@ class GhostsPuzzle(dungeon: Dungeon, room: Int) : FightRoom(dungeon, room) {
 
     inner class GhostFight(npc: DungeonMonster) : BossFight(npc) {
         override fun hit(state: BattleState) { if (npc != spirit) state.neutralizeHits() }
+        override fun spawned() {
+            val half = maxOf(1, npc.skills.maximumLifepoints / 2)
+            npc.skills.setStaticLevel(Skills.HITPOINTS, half)
+            npc.skills.lifepoints = half
+        }
+        override fun formatHit(state: BattleState, hit: Double): Double = if (state.style == CombatStyle.MAGIC) 0.0 else hit
         override fun died() {
             val left = monsters.filter { it != npc && alive(it) }
             if (left.isEmpty()) { solve(); return }
@@ -82,6 +98,19 @@ class GhostsPuzzle(dungeon: Dungeon, room: Int) : FightRoom(dungeon, room) {
         val SPOTS = listOf(4 to 10, 11 to 10, 7 to 5)
         const val MOVE = 15
         const val SPIRIT = 2383
+        const val MOST = 8
+
+        /** Where a room of ghosts for a party of [party] stands them: the template's [three], then [near] the room's middle for each member. */
+        fun spots(three: List<Pair<Int, Int>>, party: Int, near: (Int, Int) -> Pair<Int, Int>): List<Pair<Int, Int>> {
+            val spots = three.toMutableList()
+            val want = minOf(three.size + maxOf(party, 1), MOST)
+            for (k in 0 until 50) { if (spots.size >= want) break; near(7, 8).let { if (it !in spots) spots += it } }
+            while (spots.size < want) spots += near(7, 8) // a crowded room: two may share a tile
+            return spots
+        }
+
+        /** The ghost the spirit leaves heals to full. */
+        fun heal(g: NPC) { if (g.isActive && g.skills.lifepoints > 0) g.skills.lifepoints = g.skills.maximumLifepoints }
     }
 }
 

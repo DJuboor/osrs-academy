@@ -112,10 +112,9 @@ object Provisions {
         submitWorldPulse(object : Pulse(Random.nextInt(100, 200)) {
             override fun pulse(): Boolean { RegionManager.getObject(l.x, l.y, l.z, fire.id)?.let { SceneryBuilder.remove(it) }; return true }
         })
-        for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)) {
-            val to = l.transform(dx, dy, 0)
-            if (RegionManager.getClippingFlag(to) == 0) { forceWalk(p, to, "smart"); break }
-        }
+        // off the fire, as the surface's firemaking steps (Entity.moveStep: west, south, east, north); the tinderbox's lock is over
+        unlock(p)
+        p.moveStep()
     }
 
     /** Cooks [p]'s raw [raw601] on [s], one every four ticks, until none is left or [p] does something else. */

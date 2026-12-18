@@ -59,6 +59,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
 
     fun start() {
         map.regions.forEach { it.regionZones.add(RegionZone(zone, borders)) }
+        // the whole floor is multi-combat, as 2010's was (the wiki's Multicombat area page lists "the entirety of the dungeons of
+        // Daemonheim" among its former areas); the region's release takes it off again (DynamicRegion.flagInactive)
+        map.regions.forEach { if (!it.isMulticombat) it.toggleMulticombat() }
         open(layout.start)
         players.forEach { enter(it) }
         Supplies.lay(this)

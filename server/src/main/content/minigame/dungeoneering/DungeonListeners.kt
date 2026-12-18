@@ -27,6 +27,9 @@ class DungeonListeners : InteractionListener {
         setDest(IntType.NPC, "mark") { mover, _ -> mover.location }
         // a fish is thrown over the water from where one stands
         setDest(IntType.SCENERY, Dg.locs(FishingFerret.TILE, FishingFerret.PLATE), "use") { mover, _ -> mover.location }
+        // a gap is jumped from the stone beside it (no walk into the pit), a pondskater caught from where one stands (within two tiles)
+        setDest(IntType.SCENERY, Dg.locs(LodestonePower.GAP), "jump-over") { mover, _ -> mover.location }
+        setDest(IntType.NPC, intArrayOf(Dg.npc634(Pondskaters.KEY), Dg.npc634(Pondskaters.PLAIN)), "catch") { mover, _ -> mover.location }
     }
 
     override fun defineListeners() {
