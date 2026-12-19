@@ -28,7 +28,7 @@ def match(a, b, winner, ago_s, kit="duel-byok/10m/main", replay="/map?replay=m&w
 
 
 def board(matches=(), recent=(), rows=None):
-    return {"/api/ladder": {"arenas": [{"arena": "duel-byok/10m/main", "entrants": rows or [row(OPUS, 1880, 1), row(HAIKU, 1114, 2), row(BOT, 1000, 3), row(PERSON, 700, 4)]}],
+    return {"/api/ladder": {"world": 6, "arenas": [{"arena": "duel-byok/10m/main", "entrants": rows or [row(OPUS, 1880, 1), row(HAIKU, 1114, 2), row(BOT, 1000, 3), row(PERSON, 700, 4)]}],
                             "matches": list(matches), "tournaments": {"recent": list(recent)}}}
 
 
@@ -81,63 +81,49 @@ def test_an_update_has_its_version_a_headline_sections_and_a_picture(api):
 
 def test_only_the_houses_own_ids_have_a_name():
     assert discord.house(OPUS) == "Claude Opus 5.5 max" and discord.house(BOT) == "Baseline" and discord.house("anchor:model") == "RL model"
-    assert [discord.house(x) for x in (PERSON, "zed/@bench/claude-opus-5-5@max@2", "bench/claude-opus-5-5@max@2", "anchor:zed", "", None)] == [None] * 6
+    assert discord.house("anchor:champion:kree") == "Kree (champion)"
+    assert [discord.house(x) for x in (PERSON, "zed/@bench/claude-opus-5-5@max@2", "bench/claude-opus-5-5@max@2", "anchor:zed", "anchor:champion:<@1>", "", None)] == [None] * 7
 
 
-def test_the_first_run_posts_nothing_and_the_hours_best_upset_is_told_once():
-    old_upset = match(HAIKU, OPUS, HAIKU, 5000)
-    posts, state = ladder(board([old_upset]), None)
-    assert posts == []
-    # Given two upsets in the last hour, an expected win, and the old one still listed
-    site = board([match(HAIKU, OPUS, HAIKU, 60), match(BOT, OPUS, BOT, 120), match(OPUS, HAIKU, OPUS, 30), old_upset])
+SEEDS = [{"name": "Kree (champion)", "entrant": "anchor:champion:kree"}, {"name": "Scripted bots", "entrant": BOT}, {"name": "zed", "entrant": "zed/zed@1"}, None]
+
+
+def tournament(id, placed, seeds=SEEDS, registrar=5, final="f-2"):
+    return {"id": id, "registrar": registrar, "band": "3500 and up", "ladder": "duel-kits", "about": "Duel kits: Main for everyone", "size": 8, "seeds": seeds, "placed": placed,
+            "matches": [{"round": 1, "replay": "semi"}, {"round": 2, "a": placed[0], "b": placed[1], "replay": final}]}
+
+
+def test_the_ladder_tells_a_day_once_it_is_over_in_one_post():
+    # Given a day of an upset, an expected win, a match with a person, and two house-only tournaments
+    _, state = ladder(board(rows=[row(OPUS, 1880, 1, matches=50), row(HAIKU, 1114, 2, matches=40), row(BOT, 1000, 3, matches=10), row(PERSON, 700, 4)]), None)
+    site = board([match(HAIKU, OPUS, HAIKU, 60), match(OPUS, HAIKU, OPUS, 30), match(PERSON, OPUS, PERSON, 20, replay="/map?replay=zed&world=6")],
+                 [tournament("r5-2", ["Kree (champion)", "Scripted bots"], SEEDS[:2]), tournament("r4-1", ["Scripted bots", "Kree (champion)"], SEEDS[:2], 4)],
+                 rows=[row(OPUS, 1880, 1, matches=50), row(HAIKU, 1114, 2, matches=40), row(BOT, 1000, 3, matches=10), row(PERSON, 700, 4)])
     posts, state = ladder(site, state)
-    (channel, body), = posts
-    assert channel == "ladder" and body["embeds"][0]["title"] == "Baseline beat Claude Opus 5.5 max"
-    assert body["embeds"][0]["description"] == "Free-kit Duel Arena, 10M, main\nRated 1,000 against 1,880\n[Replay](https://x.org/map?replay=m&world=6)"
-    assert ladder(site, state)[0] == []
+    assert posts == [] and ladder(site, state, NOW + 3600)[0] == []
+    # When the next day's first run comes, with a new leader
+    site["/api/ladder"]["arenas"][0]["entrants"] = [row(HAIKU, 1900, 1, matches=60), row(OPUS, 1880, 2, matches=50), row(BOT, 1000, 3, matches=10), row(PERSON, 700, 4)]
+    (channel, body), = ladder(site, state, NOW + 86400)[0]
+    e = body["embeds"][0]
+    assert channel == "ladder" and e["title"].startswith("⚔️ The Open Ladder, ") and e["url"] == "https://x.org/bench#ladder"
+    assert e["description"] == "**10** rated duels and **2** tournaments."
+    got = {f["name"]: f["value"] for f in e["fields"]}
+    assert got == {"Free-kit Duel Arena, 10M, main": "🥇 Claude Haiku 5.5 max 1,900 (new #1)\n🥈 Claude Opus 5.5 max 1,880\n🥉 Baseline 1,000",
+                   "Tournaments won": "Baseline 1 · Kree (champion) 1",
+                   "Upset of the day": "Claude Haiku 5.5 max (1,114) beat Claude Opus 5.5 max (1,880), Free-kit Duel Arena, 10M, main [Replay](https://x.org/map?replay=m&world=6)",
+                   "Final to watch": "Kree (champion) beat Baseline, Duel kits: Main for everyone [Replay](https://x.org/map?replay=f-2&world=6)"}
+    assert "zed" not in TEXT(posts := ladder(site, state, NOW + 86400)[0]) and ladder(site, ladder(site, state, NOW + 86400)[1], NOW + 86400 + 300)[0] == []
 
 
-def test_a_days_upsets_are_capped():
+def test_a_tournament_a_player_entered_is_told_at_once_without_their_name():
     _, state = ladder(board(), None)
-    total = 0
-    for h in range(8):
-        posts, state = ladder(board([match(HAIKU, OPUS, HAIKU, -3600 * h - 60)]), state, NOW + 3600 * h + 120)
-        total += len(posts)
-    assert total == discord.UPSETS_A_DAY
-
-
-def test_a_match_with_a_person_or_their_bot_is_never_told():
-    _, state = ladder(board(), None)
-    posts, state = ladder(board([match(PERSON, OPUS, PERSON, 60, replay="/map?replay=zed-opus&world=6")]), state)
-    assert posts == [] and "zed" not in TEXT(state)
-
-
-def test_a_new_settled_version_on_top_is_told_once_without_a_persons_replay():
-    _, state = ladder(board(), None)
-    new = "@bench/claude-fable-5-2@max@1"
-    rows = lambda rd: [row(new, 1990, 1, rd, replay="/map?replay=zed-fable&world=6"), row(PERSON, 1900, 2), row(OPUS, 1880, 3)]
-    against_zed = match(new, PERSON, new, 60, replay="/map?replay=zed-fable&world=6")
-    posts, state = ladder(board([against_zed], rows=rows(200.0)), state)
-    assert posts == []  # too few matches to say
-    posts, state = ladder(board([against_zed], rows=rows(40.0)), state)
-    assert posts[0][1]["embeds"][0]["title"] == "Claude Fable 5.2 max takes the top of the Open ladder" and "zed" not in TEXT(posts)
-    assert posts[0][1]["embeds"][0]["description"] == "Version 1\nFree-kit Duel Arena, 10M, main: 1,990 after 40 matches"
-    assert ladder(board(rows=rows(40.0)), state)[0] == []
-    # an older version back on top is no news, nor is a person
-    assert ladder(board(), state)[0] == [] and ladder(board(rows=[row(PERSON, 2100, 1), row(OPUS, 1880, 2)]), state)[0] == []
-
-
-def test_a_tournament_is_told_only_when_its_final_was_the_houses():
-    seeds = [{"name": "Kree (champion)", "entrant": "anchor:champion:kree"}, {"name": "Scripted bots", "entrant": BOT}, {"name": "zed", "entrant": "zed/zed@1"}, None]
-    t = lambda id, placed: {"id": id, "ladder": "duel-kits", "kit": "nh", "size": 8, "seeds": seeds, "placed": placed}
-    _, state = ladder(board(), None)
-    site = board(recent=[t("r1-2", ["zed", "Scripted bots"]), t("r1-1", ["Kree (champion)", "Scripted bots", "zed"])])
-    site["/api/league/replays"] = {"world": 6, "items": [{"id": "semi", "round": "round 1"}, {"id": "f-1", "round": "final"}]}
+    site = board(recent=[tournament(f"r1-{i}", ["Kree (champion)", "zed", "Scripted bots"]) for i in range(discord.TOURNAMENTS_A_DAY + 2)])
     posts, state = ladder(site, state)
-    (_, body), = posts
-    assert body["embeds"][0]["title"] == "RL champion won a Duel Tournament"
-    assert body["embeds"][0]["description"] == "Fixed-kit Duel Arena, nh, 8 seats\nFinal against Baseline\n[Replay](https://x.org/map?replay=f-1&world=6)"
-    assert "zed" not in TEXT(posts) and ladder(site, state)[0] == []
+    assert len(posts) == discord.TOURNAMENTS_A_DAY and "zed" not in TEXT(posts) and ladder(site, state)[0] == []
+    e = posts[0][1]["embeds"][0]
+    assert e["title"] == "🏆 Kree (champion) won a Duel Tournament"
+    assert e["description"] == "Duel kits: Main for everyone, 8 seats, rated 3500 and up\n1 player entered; the best placed 2nd"
+    assert state["day"]["players"] == discord.TOURNAMENTS_A_DAY + 2 and state["day"]["wins"] == {"Kree (champion)": discord.TOURNAMENTS_A_DAY + 2}
 
 
 def test_the_board_tells_new_models_tasks_and_leaders_and_a_cleared_one_tells_nothing():

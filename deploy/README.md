@@ -349,12 +349,15 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
   headline, `## ` a section (with its emoji), `> ` a plain sentence, `image: <url>` the post's picture, and `**bold**`
   stays. `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
   never fails the ship.
-- **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
-  a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
-  #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
+- **The feed**, from the website's public APIs, posts nothing on its first run (it records where things stand):
+  - #ladder: once a day, the day before (each ladder's top three and a new #1, the duels and tournaments played, the
+    tournaments' winners, the biggest upset among settled ratings and the top band's final to watch); at once, a Duel
+    Tournament a player entered, six a day at most.
+  - #bench: new models, tasks and leaders.
+  - #lab: releases, one a day at most.
 - **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
-  Bench's bots), and a match with anyone else on a side is left out.
+  Bench's bots); a player is counted or "a player", and no match or replay with one on a side is shown.
 - **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
   tags, link, and up to four images of 4 MB). `just bugs dismiss <id> <why>` posts `<why>` in the thread, so write it for its
   reader, and tags it; a shipped `fixes #<n>` of a promoted one answers "Live now." and tags it Fixed or Done.
