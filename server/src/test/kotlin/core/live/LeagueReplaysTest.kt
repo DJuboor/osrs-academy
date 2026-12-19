@@ -151,7 +151,7 @@ class LeagueReplaysTest {
     }
 
     /** The Ladder list: a format's rated 1v1s newest first, and its tournaments newest first, each a row of its number,
-     *  format, seats and places (no rounds); the old name (brackets) the same list. */
+     *  format, seats and places (no rounds), one that ended with no winner left out; the old name (brackets) the same list. */
     @Test
     fun theLadderViewGroupsTournamentsAndFiltersByFormat() {
         val dir = root()
@@ -160,7 +160,8 @@ class LeagueReplaysTest {
         val rows = listOf(r("k1", "duel-kits", 1000), r("b1", "duel-byok/10m", 2000),
             r("t1a", "duel-byok/10m", 3000, "r3-1" to 411, "round 1"), r("t1f", "duel-byok/10m", 3100, "r3-1" to 411, "final"),
             r("t2a", "duel-byok/10m", 4000, "r3-2" to 412, "round 1"), r("t2b", "duel-byok/10m", 4100, "r3-2" to 412, "round 2"), r("t2f", "duel-byok/10m", 4200, "r3-2" to 412, "final"),
-            r("tk", "duel-kits", 5000, "r1-1" to 413, "final"))
+            r("tk", "duel-kits", 5000, "r1-1" to 413, "final"),
+            r("cut", "duel-byok/10m", 3500, "r3-9" to 412, "round 1")) // a bracket a stopped world left with no winner: no row
         File(dir, "results.jsonl").writeText(rows.joinToString("") { JSONValue.toJSONString(it) + "\n" })
         File(dir, "replays").mkdirs(); rows.forEach { File(dir, "replays/${it["id"]}.json.gz").writeText("") }
         LeagueReplays.reload()

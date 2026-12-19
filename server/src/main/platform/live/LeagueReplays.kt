@@ -810,10 +810,12 @@ object LeagueReplays {
             "picks" -> out["items"] = picks(rs, now).map { item(it.r, it.why) }
             "ladder", "brackets" -> {
                 val mine = rs.filter { it["source"] != "bench" && (format == null || it["arena"] == format) }
-                // each tournament a row (the one running first): its seats, kit, winner, second and thirds, and how long it plays
+                // each tournament a row (the one running first): its seats, kit, winner, second and thirds, and how long it plays;
+                // one neither running nor won (a world stopped in it, its number then taken again) has no row
                 val tour = mine.filter { it["tournament"] != null }.groupBy { it["tournament"].toString() }
                 val on = running(format).associateBy { it["id"].toString() }
                 out["tournaments"] = (tour.keys + on.keys).map { t -> bracket(t, on[t] ?: held(t), tour[t].orEmpty()) - "rounds" }
+                    .filter { it["live"] == true || it["winner"] != null }
                     .sortedWith(compareBy({ it["live"] != true }, { -(it["at"] as Long) })).take(20)
                 out["items"] = mine.filter { it["source"] == "ladder" }.sortedByDescending { at(it) }.take(50).map { item(it, "1v1") }
                 if (tournament != null) {
