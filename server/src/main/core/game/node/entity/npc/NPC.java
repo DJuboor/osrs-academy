@@ -444,6 +444,8 @@ public class NPC extends Entity {
 			return;
 		}
 		if (isRespawning && respawnTick <= GameWorld.getTicks()) {
+			MovementPulse home = getAttribute("return-to-spawn-pulse"); // academy: killed on its way home (it can be, OSRS): back at its spawn now
+			if (home != null) { home.stop(); home.pulse(); }
 						behavior.onRespawn(this);
 			onRespawn();
 						fullRestore();
@@ -488,7 +490,9 @@ public class NPC extends Entity {
 					}
 					nextWalk = GameWorld.getTicks() + walkRadius + 1;
 					getLocks().lockMovement(100);
-					getImpactHandler().setDisabledTicks(100);
+					// academy: it gives its fight up and walks home, still a target (OSRS): a fighter follows it and hits it on
+					// the way, and it fights back only once home; a combat pulse kept running made the follower wait for it
+					getProperties().getCombatPulse().stop();
 					setAttribute("return-to-spawn", true);
 
 					MovementPulse returnPulse = new MovementPulse(this, getProperties().getSpawnLocation(), Pathfinder.SMART) {
@@ -496,7 +500,6 @@ public class NPC extends Entity {
 						public boolean pulse() {
 							getProperties().getCombatPulse().stop();
 							getLocks().unlockMovement();
-							getImpactHandler().setDisabledTicks(0);
 							removeAttribute("return-to-spawn");
 							removeAttribute("return-to-spawn-pulse");
 							return true;
@@ -514,7 +517,7 @@ public class NPC extends Entity {
 					}
 				}
 			}
-			if (aggressive && aggressiveHandler != null && aggressiveHandler.selectTarget()) {
+			if (aggressive && aggressiveHandler != null && !getAttribute("return-to-spawn", false) && aggressiveHandler.selectTarget()) { // academy: not on its way home
 				return;
 			}
 			if (getProperties().getCombatPulse().isAttacking()) {
