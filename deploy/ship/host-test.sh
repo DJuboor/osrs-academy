@@ -26,10 +26,36 @@ server/tools/cache/build.sh || exit 2
 ssh $S "mkdir -p $D/server $D/wiki" || exit 2
 # CLEAN=1: drop the last run's build output and logs (root-owned, so through a container)
 [ "${CLEAN:-0}" = 1 ] && ssh $S "docker run --rm -v $D/server:/s maven:3-openjdk-11-slim rm -rf /s/target /s/data/logs"
+# A checkout's first run here starts from a warm checkout's copy (the main checkout's, else the newest idle one), its
+# build and its sources' times kept, so only what this checkout changes compiles, not the whole server. A copy whose own
+# run is going (its lock held on this machine) is passed over; with none idle the build starts cold.
+lock_free() { if [ -x /usr/bin/lockf ]; then /usr/bin/lockf -k -t 0 "/tmp/host-build-$1.lock" "${@:2}"; else flock -n "/tmp/host-build-$1.lock" "${@:2}"; fi; }
+if [ "${CLEAN:-0}" != 1 ] && ! ssh $S "test -d $D/server/target/classes"; then
+  main=$(basename "$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)")
+  for donor in $main $(ssh $S "cd $R/compile && ls -td */server/target/kotlin-ic 2>/dev/null | cut -d/ -f1"); do
+    [ "$donor" = "$name" ] && continue
+    if lock_free "$donor" ssh $S "test -d $R/compile/$donor/server/target/kotlin-ic && docker run --rm -v $R/compile:/c maven:3-openjdk-11-slim sh -c 'rm -rf /c/$name/server && cp -a /c/$donor/server /c/$name/server && rm -rf /c/$name/server/data/logs /c/$name/server/data/players /c/$name/server/target/surefire-reports'"; then
+      echo "host-test: warm start from $donor's build"; break
+    fi
+  done
+fi
 # server/ with its game cache and the cache tool's sources (a few tests read tools/cache/src/Edits.kt)
-rsync -a --delete --exclude /target --exclude /tools/cache/target --exclude /tools/cache/base \
+rsync -a --delete --exclude /target --exclude /src --exclude /tools/cache/target --exclude /tools/cache/base \
   --exclude /tools/cache/osrs --exclude /tools/cache/models --exclude 'data/cache.build' --exclude 'data/players' \
   --exclude 'data/logs' --exclude 'data/academy/quest-helper/drafts' --filter 'P data/academy/quest-helper/' server/ $S:$d/server/ || exit 2
+# the sources by content, not by time: an unchanged file keeps the time it was built at and a changed one takes now, so
+# Maven compiles exactly what changed (no touching files before a rerun). A Java file or test resource gone takes its
+# built copy with it first (Kotlin's incremental build drops its own), so no class of a deleted file is loaded.
+gone=$(rsync -rlpD -c --delete --dry-run --itemize-changes server/src/ $S:$d/server/src/ | sed -n 's/^\*deleting  *//p' | grep -E '\.java$|^test/resources/.*[^/]$')
+[ -z "$gone" ] || printf '%s\n' "$gone" | ssh $S "cd $D/server && while IFS= read -r f; do
+  case \"\$f\" in
+    test/resources/*) rm -f \"target/test-classes/\${f#test/resources/}\" ;;
+    *) out=target/classes; case \"\$f\" in test/*) out=target/test-classes ;; esac
+       pkg=\$(sed -n 's/^package \([A-Za-z0-9_.]*\).*/\1/p' \"src/\$f\" | head -1 | tr . /); n=\$(basename \"\$f\" .java)
+       rm -f \"\$out/\$pkg/\$n.class\" \"\$out/\$pkg/\$n\"\\\$*.class ;;
+  esac
+done" || exit 2
+rsync -rlpD -c --delete server/src/ $S:$d/server/src/ || exit 2
 # HealthTest runs deploy/host/health.sh's check
 rsync -a --delete --exclude ship --exclude stack deploy/ $S:$d/deploy/ || exit 2
 # QuestHelperTest reads the shipped guides (../wiki/pages/*/Quick guide.wikitext)
