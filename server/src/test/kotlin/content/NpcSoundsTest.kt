@@ -9,7 +9,7 @@ import java.io.File
 
 /**
  * Monsters make their attack, hit and death sounds (npc_configs.json "combat_audio": attack, hit, death; NPC.getAudio).
- * Each one names three sounds, and the monsters given theirs on 2026-12-19
+ * Each one names three sounds, and the monsters given theirs by name, seq or sound name
  * (a monster with no sounds took those of a monster of its name, of its attack seq, or of Jagex's own sound names for
  * it) keep them.
  */
