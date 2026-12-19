@@ -23,7 +23,12 @@ UNTRUSTED_RULE = (
 
 def parse_chat_line(line: str) -> dict[str, Any] | None:
     """'Chat from Bob: hi' / 'PM from Bob: hi' / 'Bots from Bob: hi' / 'Global from Bob: hi' -> {kind, from, text}; anything else -> None."""
-    for prefix, kind in (("Chat from ", "chat"), ("PM from ", "pm"), ("Bots from ", "bots"), ("Global from ", "chat")):
+    for prefix, kind in (
+        ("Chat from ", "chat"),
+        ("PM from ", "pm"),
+        ("Bots from ", "bots"),
+        ("Global from ", "chat"),
+    ):
         if line.startswith(prefix) and ": " in line:
             sender, text = line[len(prefix) :].split(": ", 1)
             return {"kind": kind, "from": sender.strip(), "text": text.strip()}

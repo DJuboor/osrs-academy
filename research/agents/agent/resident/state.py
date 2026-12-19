@@ -82,7 +82,14 @@ class CharacterState:
         dropped = 0
         out = render()
         while len(out) > MEMORY_MAX_CHARS:
-            h = next((h for h in (OLDER_NOTES, *NOTE_SECTIONS.values()) if any(ln not in added for ln in sections[h])), None)
+            h = next(
+                (
+                    h
+                    for h in (OLDER_NOTES, *NOTE_SECTIONS.values())
+                    if any(ln not in added for ln in sections[h])
+                ),
+                None,
+            )
             if h is None:
                 return f"error: notes are limited to {MEMORY_MAX_CHARS} chars; these lines alone are longer"
             sections[h].remove(next(ln for ln in sections[h] if ln not in added))
