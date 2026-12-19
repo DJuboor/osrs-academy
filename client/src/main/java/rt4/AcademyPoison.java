@@ -1,8 +1,8 @@
 package rt4;
 
 /**
- * academy: OSRS's poisoned hitpoints orb. While the world says the player is poisoned (the server's Poison.VARP, 1 from the
- * poison timer's start to its end), the hitpoints orb's (748) red fill is turned the green of OSRS's poisoned orb
+ * academy: OSRS's poisoned hitpoints orb. While the world says the player is poisoned (the server's Poison.VARP, OSRS's
+ * poison varp: the poison's severity, or venom past a million, from the poison's start to its end), the hitpoints orb's (748) red fill is turned the green of OSRS's poisoned orb
  * (wiki Poison_hitpoints_minimap.png: the same shading, hue moved to green); the heart stays, as OSRS's does. The
  * player's own health bar over their head fills in OSRS's poison green (its hitsplat's, 0x00C000) instead of 530's
  * bright green. 530 has no poisoned orb state of its own: none of 748's scripts (808, 817, 1313, 1337) reads one.
@@ -18,7 +18,7 @@ public final class AcademyPoison {
 	private static int fillSprite = -1;
 
 	public static boolean poisoned() {
-		return VarpDomain.varp[VARP] == 1;
+		return VarpDomain.varp[VARP] > 0;
 	}
 
 	/** Every frame, before the interfaces draw: the orb's fill green while poisoned, 530's red otherwise. */
