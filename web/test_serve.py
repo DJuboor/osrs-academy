@@ -224,15 +224,15 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
 def test_a_bench_model_shows_its_title_and_its_labs_colour_with_its_lab_and_agent_on_hover():
     # Given a ranked model of a lab without a logo, and one of a lab the site has no colour for
     board = {"tasks": ["jad"], "rows": [
-        {"name": "openai/gpt-6.3-astra@high", "kind": "bench", "model": "openai/gpt-6.3-astra", "effort": "high", "rank": 1, "headline": 1200,
-         "lab": "openai", "lab_name": "OpenAI", "title": "GPT-6.3 Astra", "agent": "codex", "tasks": {}},
+        {"name": "xai/grok-4.7@high", "kind": "bench", "model": "xai/grok-4.7", "effort": "high", "rank": 1, "headline": 1200,
+         "lab": "xai", "lab_name": "xAI", "title": "Grok 4.7", "agent": "opencode", "tasks": {}},
         {"name": "openrouter/x/y", "kind": "bench", "model": "openrouter/x/y", "rank": 2, "headline": 900, "lab": "x", "tasks": {}}]}
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
     # Then it is named by its title, its disc its lab's colour, and its name's hover card says its lab and agent
-    assert ('<th scope="row" data-tip><span class="tip"><b>OpenAI</b><span>in codex</span></span>'
-            '<i class="logo lab-openai" aria-hidden="true"></i>GPT-6.3 Astra <small>high</small></th>') in html
+    assert ('<th scope="row" data-tip><span class="tip"><b>xAI</b><span>in opencode</span></span>'
+            '<i class="logo lab-xai" aria-hidden="true"></i>Grok 4.7 <small>high</small></th>') in html
     assert '<th scope="row"><i class="logo" aria-hidden="true"></i>Y</th>' in html
-    assert [p["lab"] for p in json.loads(serve.chart_data(board))["points"]] == ["openai", ""]
+    assert [p["lab"] for p in json.loads(serve.chart_data(board))["points"]] == ["xai", ""]
 
 
 def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_our_newest_release_as_lines():
@@ -412,6 +412,18 @@ def traced_board(path: Path) -> dict:
          "tasks": {"jad": {"rating": 494, "sessions": [{"job": "h-jad-1", "rating": 494}]}}},
         {"name": "baseline", "kind": "panel", "headline": 1000, "tasks": {"jad": {"rating": 1000}}},
         {"name": "r-u1", "kind": "reference", "headline": 847, "version": "1.1.0", "tasks": {"jad": {"rating": 845}}}]}
+
+
+def test_each_labs_model_shows_its_makers_logo_and_a_count_beside_a_rating_says_the_count():
+    # Given rows of Anthropic's, OpenAI's, Google's and another lab's models
+    mark = lambda model, lab="": serve.logo({"kind": "bench", "model": model, "lab": lab})  # noqa: E731
+    # Then each of the three makers' shows its logo, another lab its colour's disc
+    assert [m.split('src="')[1].split('"')[0] for m in (mark("claude-fable-5-2"), mark("openai/gpt-6.2-sol"), mark("gemini/gemini-helium"))] == [
+        "/static/logos/claude.svg", "/static/logos/openai.svg", "/static/logos/gemini.svg"]
+    assert mark("deepseek-v4-pro", "deepseek") == '<i class="logo lab-deepseek" aria-hidden="true"></i>'
+    # and a trace's measurement with a count (Castle Wars' captures) says the count, not the near-certain win rate
+    assert serve.trace_said("measured 100% won, 6.3 captures to 0.0\n") == "6.3 captures to 0.0"
+    assert serve.trace_said("measured 83% won") == "83% won"
 
 
 def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_and_its_measurements(tmp_path, monkeypatch):

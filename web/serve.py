@@ -232,7 +232,7 @@ TASK_GROUPS = (
                   "net worth gained in 3 days", (True, "every coin gained counts"), SEEDS))),
 )
 ECONOMY = "Economy"
-LOGOS = {"claude": "/static/logos/claude.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
+LOGOS = {"claude": "/static/logos/claude.svg", "gpt": "/static/logos/openai.svg", "gemini": "/static/logos/gemini.svg"}  # a model family (in its id) -> its maker's logo, as the results show it
 # the labs a Bench row may name (its `lab`: research/rl/league/bench/models.json), each a disc of its own colour where its
 # family has no logo (site.css's .lab-<key>)
 LABS = ("anthropic", "openai", "google", "xai", "moonshot", "deepseek", "zhipu", "alibaba", "mistral", "nvidia")
@@ -1782,6 +1782,13 @@ def clock(seconds: float) -> str:
     return f"{s // 60}:{s % 60:02d}"
 
 
+def trace_said(said: str) -> str:
+    """A measurement's words as a trace says them beside its rating: a task with a count (Castle Wars' captures) its
+    count alone, for its games' win rate is near all of them against the panel's weakest whatever the bot."""
+    said = said.removeprefix("measured ").strip()
+    return re.sub(r"^\d+% won, ", "", said)
+
+
 def trace_text(s: str) -> str:
     """The agent's words for the page: escaped, its `code` as code, its markdown's bold marks dropped."""
     return re.sub(r"`([^`\n]+)`", r"<code>\1</code>", html.escape(s.replace("**", "")))
@@ -1812,7 +1819,7 @@ def trace_rows(d: dict) -> str:
                         + "".join(f"<li>{line(c)}</li>" for c in calls) + "</ul></details>")
             out.append(f'<div class="tr-row"><span class="tr-t"></span><div>{body}</div></div>')
         elif k == "measured":
-            said = [(f'rating {round(m["rating"])}' + (f' ({e(m["said"].removeprefix("measured "))})' if m.get("said") else "")) if "rating" in m
+            said = [(f'rating {round(m["rating"])}' + (f' ({e(trace_said(m["said"]))})' if m.get("said") else "")) if "rating" in m
                     else e(m.get("said") or f'{round(100 * m["win"])}% won') for m in r["m"]]
             text = f'<br>{trace_text(r["text"])}' if r.get("text") else ""
             out.append(f'<div class="tr-row tr-measured"><span class="tr-t">{t}</span><div>{why(r)}<b>Measured</b> · {" · ".join(said)}{text}</div></div>')
