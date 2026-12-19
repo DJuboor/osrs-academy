@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-19.1"
+VERSION = "2026-12-18.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -43,9 +43,7 @@ SET = {
 # A product made from its parts at no cost but a level: worth at most its parts, where the sources priced it far over them.
 # The blessed spirit shield (content.item.SpiritShieldBlessListener: a holy elixir on a spirit shield at an altar): OSRS's
 # 6.8M against parts of 818k, so the bots' bid for it paid 2.4M over what the parts cost from them
-# Zulrah's: the toxic blowpipe (empty) chiselled from a tanzanite fang, the uncharged toxic trident a magic fang on a mystic
-# water staff (content.boss.zulrah.ZulrahItems), OSRS's 8.03M against 7.88M and 2.57M against 2.51M
-TIED = {13736: [13754, 13734], 15702: [15701], 15706: [15704, 1403]}
+TIED = {13736: [13754, 13734]}
 # A calquat keg of ale, by its fullest form (the 3, 2 and 1 pint ones are the ids 2, 4 and 6 under it) and the pint it pours
 # (content.skill.cooking.CalquatDecant): worth its pints and the empty keg they leave. No exchange traded one often enough to
 # price it, and at the engine's 1 coin the bots sold four pints of mature Axeman's folly for less than one; at its pints alone,
@@ -133,18 +131,17 @@ def loose(name: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", "", re.sub(r"\s*\((?!\d+\))[^)]*\)$", "", (name or "").lower()))
 
 
-def osrs_price(osrs: dict[int, tuple[str, int]], named: dict[str, int], exact: dict[str, int], i: int, name: str, tradeable: bool) -> int | None:
+def osrs_price(osrs: dict[int, tuple[str, int]], named: dict[str, int], i: int, name: str, tradeable: bool) -> int | None:
     """Today's OSRS price of engine item `i`: OSRS's item of the same id and name; for a tradeable item, the same id
     and its name loosely, else the one OSRS item of its name that no engine item shares an id with (a spirit shield,
-    Nex's gear and the other items the cache edits add, which 530 and OSRS number apart): by its whole name first, so
-    a qualifier that tells two of ours apart ("Toxic blowpipe (empty)" beside the charged one) still finds its price."""
+    Nex's gear and the other items the cache edits add, which 530 and OSRS number apart)."""
     if i in osrs and norm(osrs[i][0]) == norm(name):
         return osrs[i][1]
     if not tradeable:
         return None
     if i in osrs and loose(osrs[i][0]) == loose(name):
         return osrs[i][1]
-    return exact.get(norm(name), named.get(loose(name)))
+    return named.get(loose(name))
 
 
 def wiki_prices(path: str | None) -> dict[int, int]:
@@ -205,16 +202,13 @@ def main() -> None:
     # the name fallback: an OSRS item whose name is its own there and here, and whose OSRS id is no engine item of that name
     engine = {it["id"]: loose(it.get("name")) for it in items if "noteOf" not in it and "lentOf" not in it}
     here = Counter(engine.values())
-    whole = {it["id"]: norm(it.get("name")) for it in items if "noteOf" not in it and "lentOf" not in it}
-    here_whole = Counter(whole.values())
-    def unique_names(prices: dict[int, tuple[str, int]], key=loose, ours=engine, count=here) -> dict[str, int]:
+    def unique_names(prices: dict[int, tuple[str, int]]) -> dict[str, int]:
         by_name: dict[str, list[tuple[int, int]]] = {}
         for j, (n, p) in prices.items():
-            by_name.setdefault(key(n), []).append((j, p))
-        return {k: v[0][1] for k, v in by_name.items() if len(v) == 1 and count[k] == 1 and ours.get(v[0][0]) != k}
+            by_name.setdefault(loose(n), []).append((j, p))
+        return {k: v[0][1] for k, v in by_name.items() if len(v) == 1 and here[k] == 1 and engine.get(v[0][0]) != k}
     # the thinly traded ones too, where a busier item takes no name from them (a damaged Torva piece)
     named = unique_names(osrs_prices(a.osrs, OSRS_NAMED_VOLUME)) | unique_names(osrs)
-    exact = unique_names(osrs_prices(a.osrs, OSRS_NAMED_VOLUME), norm, whole, here_whole) | unique_names(osrs, norm, whole, here_whole)
     prev = json.load(open(a.out)) if Path(a.out).exists() else {"version": None, "items": {}}
 
     def priced(it: dict) -> tuple[int, str]:
@@ -223,7 +217,7 @@ def main() -> None:
             return SET[i], "set"
         if i in wiki:
             return wiki[i], "2009"
-        if 0 < (p := osrs_price(osrs, named, exact, i, it.get("name") or "", bool(it.get("tradeable"))) or 0) <= max(old, 1) * OSRS_MAX_RATIO:
+        if 0 < (p := osrs_price(osrs, named, i, it.get("name") or "", bool(it.get("tradeable"))) or 0) <= max(old, 1) * OSRS_MAX_RATIO:
             return p, "OSRS"
         return old, "kept"
     source = {it["id"]: priced(it) for it in items}
