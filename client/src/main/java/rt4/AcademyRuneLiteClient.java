@@ -368,7 +368,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 
 	/** A hitsplat's sprite (530's hitmarks: 2 is poison's green) as a new image, or null; on the game thread. */
 	public static java.awt.image.BufferedImage hitmark(int type) {
-		if (client.js5Archive8 == null || !client.js5Archive8.isGroupReady(Sprites.hitmarksId)) {
+		if (client.js5Archive8 == null || !client.js5Archive8.isFileReady(Sprites.hitmarksId)) {
 			return null;
 		}
 		SoftwareSprite[] all = SpriteLoader.loadSoftwareSprites(Sprites.hitmarksId, client.js5Archive8);
