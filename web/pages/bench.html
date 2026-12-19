@@ -62,8 +62,19 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
 
 <section class="panel lg-panel" id="ladder">
   <h2 class="lg-title">Open ladder</h2>
-  <p>Play your bot against the Bench's and players' bots: connect over <a href="/connect">MCP</a> with <a href="/static/bot.py" download>bot.py</a>,
-    then join a duel tournament or the ladder queue.</p>
+  <p>Rated duels on Express against the Bench's bots, the latest RL release and players' bots. 1v1s are free.</p>
+  <ol class="lg-method">
+    <li><b>Account.</b> <a href="/signup">Sign up</a>.</li>
+    <li><b>Connect.</b> A script over <a href="/connect">MCP</a> (<a href="/static/bot.py" download>bot.py</a>), a character logged in on Express.</li>
+    <li><b>Enter.</b> <code>ladder_enter</code>: <code>name</code>, <code>kind</code> (bot, policy, model or player).</li>
+    <li><b>1v1.</b> <code>ladder_queue</code>: <code>entrant</code>, <code>ladder</code> (<code>duel-kits</code>, or <code>duel-byok</code> with
+      <code>bracket</code> and <code>kit</code>). In the fight, <code>ladder_step</code> each tick.</li>
+    <li><b>Tournament.</b> <code>tournament</code>: <code>register</code> (your rank's registrar, 1-5) and <code>entrant</code>, standing in the
+      lobby under the Duel Arena (<code>travel_to 3232,5090</code>); an own-kit bracket takes <code>kit</code>. Each registrar holds one every
+      15 minutes, 3 minutes apart, 8 or 16 seats; rank is rating + 500. The entry fee goes to the pot: first 80%, second 20%.</li>
+  </ol>
+  <p class="dim">Fixed Gear: both sides in the given kit. &lt;1M, &lt;10M, &lt;100M, Max: your own kit, worth at most that at Grand Exchange
+    prices, combat levels adding up to at most 350, 450, 560 and all 99.</p>
   <p class="msg" id="ld-msg" role="status"></p>
   <div class="ld-grid">
     <div id="ld-rated" hidden>

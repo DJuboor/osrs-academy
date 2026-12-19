@@ -32,7 +32,7 @@ import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
 import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
-import { AI_PLAY, ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, useVersion as useReplayVersion } from "./ReplayPanels";
+import { AI_PLAY, ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, tournamentQueue, useVersion as useReplayVersion } from "./ReplayPanels";
 import { GameButton, GameWindow } from "./GameWindow";
 import { SidePanel, livePanel } from "./SidePanel";
 
@@ -48,11 +48,13 @@ const KINDS: [string, string][] = AI_PLAY ? [["humans", "Humans"], ["ai", "AI"],
 const count = (counts: Record<string, number>, k: string) => (counts[k] || 0) + (!AI_PLAY && k === "rl" ? counts.ai || 0 : 0);
 
 type Loaded = { mapViewer: MapViewer; players: Players; squares: Set<number>; squaresV: number; first?: First };
-/** The replay a task's link opens in the live map's place (the Bench's play icons), and the list it was picked from. */
+/** The replay a task's link opens in the live map's place (the Bench's play icons), or a tournament's first round (the
+ *  Open ladder's tournament Replay), and the list it was picked from. */
 type First = { id: string; world: number; queue: Queue };
 /** One of the signed-in visitor's characters (the Account page's list): its key, world and whether it plays now. */
 type Mine = { key: string; world: number; online: boolean; ai: boolean };
 const MINE_MS = 120000; // how often the list is asked again (the site counts account requests an address makes)
+const CHAIN_PAUSE_MS = 2500; // a tournament's round held at its end before the next one plays
 
 export function mount(root: HTMLElement): void {
     ReactDOM.createRoot(root).render(<LiveMapApp />);
@@ -110,7 +112,7 @@ function LiveMapApp(): JSX.Element {
         const q = new URLSearchParams(window.location.search);
         const asked = q.get("replay");
         if (asked) fetchEarly(Number(q.get("world")) || 0, asked);
-        Promise.all([load(setPercent), asked ? undefined : taskFirst(q)])
+        Promise.all([load(setPercent), asked ? undefined : q.get("tournament") ? tournamentFirst(q) : taskFirst(q)])
             .then(([l, first]) => setLoaded({ ...l, first }))
             .catch((e) => {
                 console.error(e);
@@ -140,6 +142,16 @@ async function taskFirst(q: URLSearchParams): Promise<First | undefined> {
     }
 }
 
+/** A tournament's link (?tournament=<id>&world=<w>, the Open ladder's Replay): its whole bracket, round by round, played
+ *  through from its first round; none where none of its rounds kept a replay. */
+async function tournamentFirst(q: URLSearchParams): Promise<First | undefined> {
+    const world = Number(q.get("world")) || 0;
+    const queue = await tournamentQueue(world, q.get("tournament")!);
+    if (!queue) return undefined;
+    fetchEarly(world, queue.items[0].id!);
+    return { id: queue.items[0].id!, world, queue };
+}
+
 function useVersion(live: LiveMap | undefined): void {
     const [, setVersion] = useState(0);
     useEffect(() => {
@@ -156,7 +168,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
     const asked = new URLSearchParams(window.location.search).get("replay");
-    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : asked || listAsked() ? "replays" : "live"); // a phone opens with the map clear
+    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : asked || first || listAsked() ? "replays" : "live"); // a phone opens with the map clear
     const [mine, setMine] = useState<Mine[]>([]);
     const [replay, setReplay] = useState<Replay>();
     const [queue, setQueue] = useState<Queue>();
@@ -225,6 +237,22 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
             .catch(() => undefined);
     }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    // a tournament's queue plays on: a replay over (its last tick held a moment for the knockout, or one that could not be
+    // read) is followed by the next round's, until the final's
+    useEffect(() => {
+        if (!replay || !queue?.chain) return;
+        let over = 0;
+        const id = setInterval(() => {
+            const done = replay.error || (replay.frames.length > 0 && !replay.playing && replay.i >= replay.frames.length - 1);
+            over = done ? over || performance.now() : 0;
+            if (!over || performance.now() - over < CHAIN_PAUSE_MS) return;
+            const next = queue.items.slice(queue.items.findIndex((r) => r.id === replay.id) + 1).find((r) => r.id);
+            clearInterval(id);
+            if (next) play(next, queue);
+        }, 250);
+        return () => clearInterval(id);
+    }, [replay, queue]); // eslint-disable-line react-hooks/exhaustive-deps
+
     /** Plays a League replay in the live feed's place, its link in the address bar. */
     function watch(l: LiveMap, id: string, world: number, bot?: string): Replay {
         replay?.stop();
@@ -237,6 +265,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
         (window as any).academyReplay = r;
         const u = new URL(window.location.href);
         u.searchParams.set("replay", id);
+        u.searchParams.delete("tournament");
         if (world) u.searchParams.set("world", String(world));
         u.searchParams.delete("follow");
         window.history.replaceState(null, "", u);

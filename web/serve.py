@@ -12,7 +12,8 @@ A ranking or page a world answered stays as it was while that world is down (res
     GET  /api/speedruns?quest=                        the Questing world's boards: every quest's record, or one quest's fastest runs
     GET  /api/ladder?world=                           the Open ladder's tables (the world's /api/ladder): an arena a kit, each entrant's
                                                       live rating and season fit, its declared model, harness and spend, its replays on
-                                                      the map; its rows as a board and the latest matches a pairing
+                                                      the map; its rows as a board, the latest matches a pairing, and
+                                                      each tournament's title, winner and whole-bracket replay
     GET  /api/league                                  the Bench's board (league.json beside this file, `just bench` refits it)
     GET  /api/league/releases                         the released RL checkpoints' versions ({"<run>/<update>": "1.0.0"}:
                                                       research/rl/league/releases.json), which the map names them by
@@ -80,6 +81,7 @@ import ssl
 import threading
 import time
 from collections import OrderedDict, deque
+from collections.abc import Callable
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import getaddresses
@@ -612,7 +614,8 @@ class Site:
         """The Ladder's tables from the asked world (the home world unless `world` says): each arena's entrants with
         their live ratings, season fits and declared model, harness and spend, with the anchor panel; a row's replay is a
         link to watch it on the map (/map?replay=) where the world kept one, a recent match's too. With them the League
-        board's rows (`board`, ladder_board) and the latest matches a pairing (`recent`, match_groups)."""
+        board's rows (`board`, ladder_board), the latest matches a pairing (`recent`, match_groups) and each tournament
+        as its row says it (tournament_row)."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         if wid not in self.worlds:
             return 404, {"error": "no such world"}
@@ -630,8 +633,12 @@ class Site:
         arenas = [{**a, "entrants": [{**named(r), "replay": watch(r)} for r in a.get("entrants", [])]} for a in d.get("arenas", [])]
         anchors = [named(x) for x in d.get("anchors", [])]
         matches = [{**m, "replay": watch(m)} for m in d.get("matches", [])]
+        names = {entrant_of(str(r.get("entrant", ""))): r["name"] for a in arenas for r in a["entrants"] if r.get("name")}
+        row = lambda t: tournament_row(t, lambda e, n: names.get(entrant_of(e)) or ladder_name(e, n, rl), wid)
+        tours = d.get("tournaments") or {}
+        tournaments = {**tours, **{k: [row(t) for t in tours.get(k) or []] for k in ("schedule", "running", "recent")}} if tours else tours
         return 200, {**d, "arenas": arenas, "anchors": anchors, "matches": matches, "board": ladder_board(arenas),
-                     "recent": match_groups(matches, arenas, anchors), "world": wid}
+                     "recent": match_groups(matches, arenas, anchors), "tournaments": tournaments, "world": wid}
 
     def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
@@ -1264,6 +1271,20 @@ def ladder_name(entrant: str, name: str, rl: str) -> str:
         model, effort = name.split("@")
         return f"{short_title(model_title(model))} {effort}"
     return name
+
+
+def tournament_row(t: dict, name: Callable[[str, str], str], world: int) -> dict:
+    """A tournament as the Open ladder lists it: `title` its number and short format ("Tournament #12 · Tribrid kits",
+    one not started yet its format alone), its `winner` by the name the tables use ([name]: an entrant id and its seat's
+    name), the coins its pot paid out (`paid_total`, 0 for a house tournament) and its whole-bracket `replay` on the map
+    where any of its rounds kept one."""
+    fmt = t.get("format") or t.get("about") or ""
+    winner = t.get("winner")
+    placed = t.get("placed") or []
+    replay = f"/map?{urlencode({'tournament': t['id'], 'world': world})}" if any(m.get("replay") for m in t.get("matches") or []) and t.get("id") else None
+    return {**t, "title": f"Tournament #{t['no']} · {fmt}" if t.get("no") else fmt,
+            "winner": name(str(winner), str(placed[0] if placed else "")) if winner else None,
+            "paid_total": sum((t.get("paid") or {}).values()), "replay": replay}
 
 
 def shown_entrant(entrant: str, names: dict[str, str]) -> str:
