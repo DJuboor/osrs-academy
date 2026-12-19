@@ -126,6 +126,8 @@ class Voice:
         re.IGNORECASE,
     )
     MAKER = re.compile(r"\bmade by Anthropic\b", re.IGNORECASE)  # the one fact about its model it may tell
+    # a tile's numbers, which tell a reader nothing: a place has its name ("near 2711,3471", "(3016, 3517, 0)")
+    TILE = re.compile(r"(?:,?\s+(?:at|near|around|by|on))?\s*\(?\b\d{4}\s*,\s*\d{4}(?:\s*,\s*[0-3])?\b\)?")
     WINDOW = 10
 
     def __init__(self, words: ChatFilter) -> None:
@@ -162,8 +164,9 @@ class Voice:
 
     @staticmethod
     def plain(text: str) -> str:
-        """Letters, digits and a sentence's punctuation, on one line: no mention, markdown, link or hidden character."""
-        return " ".join(re.sub(r"[^A-Za-z0-9 ,.!?'+%&/-]", " ", text.replace("’", "'")).split())
+        """Letters, digits and a sentence's punctuation, on one line: no mention, markdown, link or hidden character. Brackets
+        stay round ones, as the game's names have them ("Yew shortbow (u)")."""
+        return " ".join(re.sub(r"[^A-Za-z0-9 ,.!?'+%&/()-]", " ", text.replace("’", "'")).split())
 
     def line(self, text: Any, most: int = 140) -> str:
         """One of the model's own lines, fit to post, or nothing."""
@@ -183,9 +186,9 @@ class Voice:
         return "" if bad else said
 
     def answer(self, text: str, heard: str) -> str:
-        """An answer to a message, fit to post, or nothing: a line's rules at four sentences' length, and neither the
-        prompt's words nor four of the message's own in a row, so nobody can have it say theirs."""
-        said = " ".join(re.split(r"(?<=[.!?])\s+", self.line(text, REPORT))[:4])
+        """An answer to a message, fit to post, or nothing: a line's rules at four sentences' length, no tile's numbers, and
+        neither the prompt's words nor four of the message's own in a row, so nobody can have it say theirs."""
+        said = " ".join(re.split(r"(?<=[.!?])\s+", self.line(self.TILE.sub("", text), REPORT))[:4])
         if self.runs(said, 7) & self._private or self.runs(said, 4) & self.runs(heard, 4):
             return ""
         return said
@@ -1646,10 +1649,15 @@ class Discord:
         self.api("PUT", f"/channels/{channel}/messages/{message}/reactions/{quote(emoji)}/@me")
 
     def post(
-        self, channel: str, text: str, reply: str | None = None, picture: bytes | None = None
+        self,
+        channel: str,
+        text: str,
+        reply: str | None = None,
+        picture: bytes | None = None,
+        card: dict[str, Any] | None = None,
     ) -> str | None:
         """The message's id, or None when the text may not leave. [reply] is the message it answers, if that still stands;
-        [picture] a PNG under the text."""
+        [picture] a PNG under the text. With [card] the text is that embed's, its first line the heading and the picture in it."""
         if not text or self.voice.leaks(text) or self.voice.LONG_RUN.search(text):
             log.warning("a post was withheld")
             return None
@@ -1658,6 +1666,13 @@ class Discord:
             "allowed_mentions": {"parse": []},
             "flags": self.NO_EMBEDS,
         }
+        if card is not None:
+            head, _, rest = text.partition("\n")
+            card = card | {"title": head[:256]} | ({"description": rest[:4000]} if rest else {})
+            body = {
+                "embeds": [card | ({"image": {"url": "attachment://game.png"}} if picture else {})],
+                "allowed_mentions": {"parse": []},
+            }
         if reply:
             body["message_reference"] = {"message_id": reply, "fail_if_not_exists": False}
         return self.api("POST", f"/channels/{channel}/messages", body, picture)["id"]
@@ -1727,8 +1742,11 @@ class Crowd:
         talk: Talk | None = None,
         quiet: Callable[[], bool] = lambda: False,
         picture: Callable[[], bytes | None] = lambda: None,
+        card: dict[str, Any] | None = None,
     ) -> None:
         self.talk, self.quiet, self.picture = talk, quiet, picture
+        self.card = card or {}  # what its own posts' embeds carry: its name, colour, a link to watch it
+        self._talked: dict[str, float] = {}  # whom it answered, and when
         # beside the poll, so a picture on its way never holds up a staff command
         self.later: Callable[[Callable[[], None]], None] = lambda do: threading.Thread(
             target=do, daemon=True
@@ -1762,15 +1780,17 @@ class Crowd:
         if self.now() - self._posted >= self.limits["post_every_s"] and (text := self.news.drain()):
             self._posted = self.now()
             if self.state.allow("own_posts", 1, int(self.limits["own_posts_day"])):
-                self.later(lambda: self._show(text))
+                self.later(lambda: self._show(text, card=self.card))
 
-    def _show(self, text: str, reply: str | None = None, asked: bool = False) -> None:
+    def _show(
+        self, text: str, reply: str | None = None, asked: bool = False, card: dict[str, Any] | None = None
+    ) -> None:
         """A post with a picture of now under it, which may take the camera a minute."""
         picture = self.picture()
         if asked and not picture:
             text += " No picture this time: the camera isn't answering."
         with contextlib.suppress(DiscordError, httpx.HTTPError):
-            self.discord.post(self.channels["public"], text, reply, picture)
+            self.discord.post(self.channels["public"], text, reply, picture, card)
 
     def _young(self, user: dict[str, Any]) -> bool:
         """An account made lately: its id holds when."""
@@ -1810,7 +1830,16 @@ class Crowd:
         replied = m.get("referenced_message") or {}
         command = re.match(r"!goal\b", text, re.IGNORECASE)
         mine = rf"<@!?{self._me}>"
-        to_me = bool(command or re.search(mine, text)) or (replied.get("author") or {}).get("id") == self._me
+        # someone it answered a moment ago, writing to nobody else, is still talking to it
+        going = (
+            self.now() - self._talked.get(author["id"], 0) < self.limits["follow_s"]
+            and "<@" not in text
+            and not replied
+        )
+        to_me = (
+            bool(command or re.search(mine, text) or going)
+            or (replied.get("author") or {}).get("id") == self._me
+        )
         if re.match(r"!status\b", text, re.IGNORECASE):
             return self._tell_status()
         if not to_me and (text.startswith("!") or "<@" in text or replied or m.get("message_reference")):
@@ -1852,6 +1881,9 @@ class Crowd:
         if wish := got["request"] or (words if command and got["kind"] != "question" else ""):
             why = self.suggest(author, wish, m["id"], got["big"])
         if said := got["answer"] if truth(words, "") else why or got["answer"]:
+            self._talked = {
+                k: t for k, t in self._talked.items() if self.now() - t < self.limits["follow_s"]
+            } | {author["id"]: self.now()}
             if got["picture"]:
                 self.later(lambda: self._show(said, m["id"], asked=True))
             else:
@@ -2007,6 +2039,16 @@ class Player:
             talk=self.talk,
             quiet=lambda: self.stopped(),
             picture=self.picture,
+            card={
+                "author": {
+                    "name": " ".join(w.capitalize() for w in cfg["character"].split("@")[0].split("_"))
+                },
+                "color": 0xF1C40F,
+                "footer": {
+                    "text": f"{cfg['character'].split('@')[1].capitalize()} · an AI plays this character"
+                },
+                **({"url": cfg["map_url"]} if cfg.get("map_url") else {}),
+            },
         )
         self.need = 0  # what the call that did not fit the budget may cost; 0 when awake
 

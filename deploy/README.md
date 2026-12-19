@@ -209,8 +209,8 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 One character that people on the Discord server talk to and steer (`research/agents/agent/discord_player.py`, its talk and big
 goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A public host only.
 
-- **Talk**: a message to it (a mention, a reply to one of its messages, or one plainly meant for it) is read by one call with
-  no tools, which answers in one to four sentences, takes it as a request, or both. `!goal <text>` and `!status` work too.
+- **Talk**: a message to it (a mention, a reply to one of its messages, one plainly meant for it, or the next words of someone
+  it answered in the last five minutes) is read by one call with no tools, which answers in one to four sentences, takes it as a request, or both. `!goal <text>` and `!status` work too.
   Asked whether it is a bot or a person, it says an AI plays it; `truth` in `discord_mind.py` holds that, whatever the model wrote.
 - **Requests** get its 👍 and wait for votes; ▶️ when one starts, and one reply when it ends. A small one goes before the next
   step of a big one.
@@ -222,7 +222,8 @@ goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A p
 - **Notes**: after a goal it may keep a fact or two about the game (where a thing is, what failed), shown to it when they fit.
   The call that writes them sees only the game's answers, never what anyone asked.
 - It speaks when spoken to: an answer, or how a request went, in a few sentences with what it did and why, with a picture
-  of the game where the camera gives one. By itself it posts a finished quest, a 99, a boss or a rare drop, four posts a day.
+  of the game where the camera gives one; places by name, never a tile's numbers. By itself it posts a finished quest, a 99,
+  a boss or a rare drop as a card with the camera's picture and a link to follow it on the map, four posts a day.
 
 | To turn it on | |
 |---|---|
