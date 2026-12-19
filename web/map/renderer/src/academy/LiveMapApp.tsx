@@ -32,6 +32,7 @@ import { LiveMap, MIN_CAMERA_HEIGHT, typing } from "./LiveMap";
 import "./LivePanel.css";
 import { Players } from "./Players";
 import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
+import { BracketPanel } from "./BracketPanel";
 import { AI_PLAY, ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, tournamentQueue, useVersion as useReplayVersion } from "./ReplayPanels";
 import { GameButton, GameWindow } from "./GameWindow";
 import { SidePanel, livePanel } from "./SidePanel";
@@ -374,6 +375,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
             {replay && <SceneLoading key={replay.id} replay={replay} />}
             {live && !replay && <GroundLoading live={live} />}
             {replay && <ReplayBar replay={replay} />}
+            {replay && queue?.bracket && <BracketPanel bracket={queue.bracket} watching={replay.id} pick={(m) => play(m, queue)} />}
             {replay && <ReplayNpcs replay={replay} />}
             {replay && <ReplayGame key={`game-${replay.id}`} replay={replay} />}
             {live && !replay && <LiveGame live={live} />}

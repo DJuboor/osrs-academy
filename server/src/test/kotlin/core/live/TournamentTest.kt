@@ -164,6 +164,11 @@ class TournamentTest {
         // the rounds were Ladder matches: rated, one rating
         assertEquals(3, Ladder.table(Ladder.KITS).sumOf { it["wins"] as Int })
         assertEquals("tnbr2", ((Ladder.view()["tournaments"] as Map<String, Any?>)["recent"] as List<Map<String, Any?>>)[0]["placed"].let { (it as List<*>)[0] })
+        // the replays' bracket of it: byes in round 1, then the semifinals and the final, its places and pot
+        val shown = platform.live.LeagueReplays.bracket(b.id, Tournaments.find(b.id), emptyList())
+        fun nm(q: Player) = platform.live.LeagueReplays.name(Ladder.personOf(q.username)!!.id)
+        assertEquals(listOf(nm(qs[1]), nm(qs[0]), listOf(nm(qs[3]), nm(qs[2])), 8, pot), listOf("winner", "second", "third", "seats", "pot").map { shown[it] })
+        assertEquals(listOf(nm(qs[0]), nm(qs[3])), (shown["rounds"] as List<List<Map<String, Any?>>>)[1][0].let { listOf(it["a"], it["b"]) }, "1 meets 4 in the upper semifinal")
     }
 
     /** A bracket that fills before its start doubles: the ninth entrant of an 8 makes it 16, at the 16-seat fee, and

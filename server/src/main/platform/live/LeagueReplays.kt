@@ -35,8 +35,10 @@ import java.util.zip.GZIPOutputStream
  *   GET /api/league/replays?view=picks|ladder|bench|bot&name=<bot>&format=<ladder>&tournament=<id>
  *     {live, items: [{id, title, why, icon, arena, a, b, winner, at, ticks}], bracket?, tournaments?, bot?}
  *     ladder (brackets, its older name, too): its 1v1s (`items`, a format's rated anytime matches, newest first) and its
- *     tournaments (`tournaments`, newest first, each titled "Tournament #N · <10M" with its rounds, the final first),
- *     of one format (`format`: a Ladder ladder, "duel-kits" or "duel-byok/10m") or all.
+ *     tournaments (`tournaments`, the one running first, then newest first, each a row: its number, kit, seats, winner,
+ *     second and thirds, pot and how long it plays), of one format (`format`: a Ladder ladder, "duel-kits" or
+ *     "duel-byok/10m") or all; with `tournament`, that one's whole `bracket` ([bracket]: every round's every pair).
+ *     `live` (every view): the matches on now, each with its kit and stage chips, and a tournament just won.
  *   GET /api/league/replay?id=<id>: the replay's body (the match, `league` (source, arena, sides) and `frames`:
  *     {t, e: [players], n: [NPCs], k: {name: kit}}), 404 for anything not a kept League replay. A scene's frames keep only
  *     what changed: a player's look on the tick it first stands there or changes, a seat's kit whole on its first tick
@@ -95,8 +97,9 @@ object LeagueReplays {
     private val opened = HashSet<String>()
     /** The replays on disk: id -> [its match's end, its bytes]. */
     private val have = HashMap<String, LongArray>()
-    /** A tournament's match as its bracket named it: the tournament's id, its number and the round. */
-    class Tag(val id: String, val no: Int, val round: String)
+    /** A tournament's match as its bracket named it: the tournament's id, its number, the round, its place in the round
+     *  (bracket order, from 0) and the bracket's seats. */
+    class Tag(val id: String, val no: Int, val round: String, val slot: Int? = null, val seats: Int? = null)
     /** Ladder match id -> its [Tag]. */
     private val tags = ConcurrentHashMap<String, Tag>()
     @Volatile private var loaded: File? = null
@@ -142,8 +145,9 @@ object LeagueReplays {
         }
     }
 
-    /** [match]'s place in a tournament's bracket: [round] of [tournament], number [no] (Tournaments, as it starts the match). */
-    fun tournament(match: String, tournament: String, no: Int, round: String) { tags[match] = Tag(tournament, no, round) }
+    /** [match]'s place in a tournament's bracket: [round] of [tournament], number [no], the [slot]th pair of a bracket of
+     *  [seats] (Tournaments, as it starts the match). */
+    fun tournament(match: String, tournament: String, no: Int, round: String, slot: Int? = null, seats: Int? = null) { tags[match] = Tag(tournament, no, round, slot, seats) }
 
     /** A Ladder match's result (Ladder.record): [a] against [b] on [kit], [winner] or a draw, its ratings before it ([ra],
      *  [rb]: null for an unrated version), its fight's replay when Fights kept one. On the game thread. */
@@ -152,7 +156,7 @@ object LeagueReplays {
         val id = replay ?: "m-${detail["match"] ?: at}"
         val r = linkedMapOf<String, Any?>("id" to id, "source" to if (tag != null) "tournament" else "ladder", "arena" to kit, "a" to a, "b" to b, "winner" to winner,
             "at" to at, "ticks" to ticks, "replay" to (replay != null), "ra" to ra, "rb" to rb, "left" to (detail["left"] as? Number)?.toInt(),
-            "tournament" to tag?.id, "tournament_no" to tag?.no, "round" to tag?.round, "sides" to detail["sides"])
+            "tournament" to tag?.id, "tournament_no" to tag?.no, "round" to tag?.round, "slot" to tag?.slot, "seats" to tag?.seats, "sides" to detail["sides"])
         add(r)
         if (replay != null) Replays.take(replay, File(dir, "$replay.json.gz"), { body -> publicBody(body, r) }) { bytes -> writer.execute { kept(replay, at, bytes) } }
     }
@@ -671,16 +675,27 @@ object LeagueReplays {
     /** How long a finished tournament's winner stays on Live now. */
     const val WON_MS = 5 * 60_000L
 
-    /** The tournaments that ended within [WON_MS], newest first, each with its winner: "Tournament #N · Tribrid kits". */
+    /** The tournaments that ended within [WON_MS], newest first, each with its winner, its kit ("Tribrid kits") and the
+     *  pot it paid out (none for the house's own). */
     @Suppress("UNCHECKED_CAST")
     private fun justWon(now: Long): List<Map<String, Any?>> = (Tournaments.view()["recent"] as? List<Map<String, Any?>>).orEmpty()
         .filter { t -> t["winner"] != null && now - ((t["ended"] as? Number)?.toLong() ?: 0L) < WON_MS }
-        .map { t -> linkedMapOf("title" to "${name(t["winner"])} won", "why" to "Tournament #${t["no"]} · ${t["format"] ?: t["about"]}", "winner" to name(t["winner"]),
+        .map { t -> linkedMapOf("title" to "${name(t["winner"])} won the tournament", "why" to (t["format"] ?: t["about"]), "kit" to t["format"], "winner" to name(t["winner"]),
+            "pot" to (t["paid"] as? Map<String, Number>)?.values?.sumOf { it.toLong() }?.takeIf { it > 0 },
             "arena" to t["ladder"], "icon" to icon(t["ladder"]?.toString() ?: ""), "tournament" to t["id"], "ended" to t["ended"]) }
 
-    /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs; each says which
-     *  ("Tournament #N, round 2", or "1v1" for an anytime match); and before them each tournament that just ended, its
-     *  winner ([justWon]). */
+    /** A tournament round's stage as said: "Final", "Semifinals", "Quarterfinals", "Round of 16" ([round] as tagged, of a
+     *  bracket of [seats]). */
+    internal fun stage(round: String?, seats: Int?): String {
+        if (round == "final") return "Final"
+        val r = round?.removePrefix("round ")?.toIntOrNull() ?: return round ?: ""
+        val pairs = (seats ?: return "Round $r") shr r
+        return when (pairs) { 1 -> "Final"; 2 -> "Semifinals"; 4 -> "Quarterfinals"; else -> "Round of ${pairs * 2}" }
+    }
+
+    /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs; each says its kit
+     *  and stage ("Final", or "1v1" for an anytime match) and a tournament's its pot; and before them each tournament that
+     *  just ended, its winner ([justWon]). */
     private fun liveNow(n: Int = 3): List<Map<String, Any?>> {
         if (!Ladder.on) return emptyList()
         return justWon(Tournaments.clock()) + try {
@@ -691,7 +706,10 @@ object LeagueReplays {
                 (tour + ms.filter { it !in tour }.sortedByDescending { it.second }.take(n)).map { (m, top) ->
                     val p = Repository.getPlayerByName(m.a.character)
                     val tag = tags[m.id]
-                    linkedMapOf("title" to "${name(m.a.entrant)} v ${name(m.b.entrant)}", "why" to (tag?.let { "Tournament #${it.no}, ${it.round}" } ?: "1v1"),
+                    val t = tag?.let { Tournaments.find(it.id) }
+                    val stage = tag?.let { stage(it.round, it.seats ?: (t?.get("size") as? Number)?.toInt()) } ?: "1v1"
+                    linkedMapOf("title" to "${name(m.a.entrant)} v ${name(m.b.entrant)}", "why" to stage, "stage" to stage, "kit" to kitOf(t, m.ladder),
+                        "pot" to (t?.get("pot") as? Number)?.toLong()?.takeIf { it > 0 },
                         "a" to m.a.character, "b" to m.b.character, "match" to m.id, "arena" to m.ladder, "icon" to icon(m.ladder), "rating" to Math.round(top), "fighting" to (m.fightAt != 0),
                         "tournament" to tag?.id, "round" to tag?.round, "x" to p?.location?.x, "y" to p?.location?.y, "z" to p?.location?.z)
                 }
@@ -706,10 +724,80 @@ object LeagueReplays {
         return "Tournament ${no?.let { "#$it" } ?: r["tournament"]}" + (format?.let { " · $it" } ?: "")
     }
 
-    /** A tournament's rounds, the final first and the later rounds before the earlier. */
-    private fun rounds(ms: List<Map<String, Any?>>): List<Map<String, Any?>> = ms.sortedBy { at(it) }.groupBy { it["round"]?.toString() ?: "" }.entries
-        .sortedWith(compareBy({ it.key != "final" }, { -(it.key.filter(Char::isDigit).toIntOrNull() ?: 0) }))
-        .map { (round, xs) -> linkedMapOf("name" to round, "nodes" to xs.map { item(it, round) }) }
+    /** A tournament's kit as its chip says it: "Tribrid kits", or an own-kit bracket's tab ("<10M"). */
+    private fun kitOf(t: Map<String, Any?>?, arena: String?): String? = t?.get("format")?.toString()
+        ?: arena?.let { a -> try { if (a == Ladder.KITS) "Kits" else Ladder.tab(a) } catch (_: ToolError) { a } }
+
+    /** Round [r] of a bracket of [rounds] rounds, as its matches are tagged: "round 1", ..., "final". */
+    private fun roundTag(r: Int, rounds: Int) = if (r == rounds) "final" else "round $r"
+
+    /** Tournament [id]'s whole bracket: [t] Tournaments' view of it (running, or one of its last finished; null once it
+     *  has left that: then [ms] alone, each placed by its slot, or in the order fought where it has none), [ms] its kept
+     *  matches. `rounds`: the first round first, each every pair of seats in bracket order (`a` the upper), with its
+     *  winner once decided, `walkover` for one decided without a fight, its replay's row where one was kept; `seats`,
+     *  `kit`, the `pot` (what it paid out, or holds while it runs; none for the house's own), `live` while it runs, the
+     *  winner, `second` (the final's loser) and `third` (both semifinals' losers), and `time_s`: how long its kept
+     *  matches play, back to back at the world's tick (what Replay plays). Names are the entrants' ([name]). */
+    @Suppress("UNCHECKED_CAST")
+    internal fun bracket(id: String, t: Map<String, Any?>?, ms: List<Map<String, Any?>>): Map<String, Any?> {
+        val arena = t?.get("ladder")?.toString() ?: ms.firstOrNull()?.get("arena")?.toString()
+        fun roundOf(r: Map<String, Any?>) = r["round"]?.toString()
+        val seats = (t?.get("size") as? Number)?.toInt() ?: ms.firstNotNullOfOrNull { (it["seats"] as? Number)?.toInt() }
+            ?: (1 shl ((ms.mapNotNull { roundOf(it)?.removePrefix("round ")?.toIntOrNull() }.maxOrNull() ?: 0) + 1)).coerceAtLeast(2)
+        val n = Integer.numberOfTrailingZeros(seats)
+        val byId = ms.associateBy { id(it) }
+        val rounds = ArrayList<List<Map<String, Any?>>>()
+        fun row(r: Map<String, Any?>?, round: String, a: String?, b: String?) = (r?.let { item(it, round) } ?: emptyMap()) + linkedMapOf("a" to a, "b" to b)
+        if (t != null) {
+            val seeds = (t["seeds"] as? List<Map<String, Any?>?>).orEmpty()
+            val log = (t["matches"] as? List<Map<String, Any?>>).orEmpty()
+            var alive: List<Map<String, Any?>?> = Tournaments.order(seats).map { seeds.getOrNull(it - 1) }
+            for (r in 1..n) {
+                val tag = roundTag(r, n)
+                val through = ArrayList<Map<String, Any?>?>()
+                rounds += (0 until alive.size / 2).map { i ->
+                    val x = alive[2 * i]; val y = alive[2 * i + 1]
+                    val names = listOf(x?.get("name"), y?.get("name"))
+                    val e = log.firstOrNull { (it["round"] as? Number)?.toInt() == r && (it["slot"] as? Number)?.toInt() == i }
+                        ?: log.firstOrNull { (it["round"] as? Number)?.toInt() == r && it["slot"] == null && listOf(it["a"], it["b"]).sortedBy { s -> s?.toString() } == names.sortedBy { s -> s?.toString() } }
+                    val w = e?.let { if (it["through"] == null) null else if (it["through"] == x?.get("name")) x else y }
+                    through += w
+                    val ex = x?.get("entrant")?.toString(); val ey = y?.get("entrant")?.toString()
+                    val rec = (e?.get("replay")?.toString()?.let { byId[it] })
+                        ?: ms.firstOrNull { roundOf(it) == tag && setOf(it["a"], it["b"]) == setOf(ex, ey) }
+                    val how = e?.get("how")?.toString() ?: ""
+                    row(rec, tag, name(ex), name(ey)) + linkedMapOf("winner" to w?.let { name(it["entrant"]) }, "decided" to (e != null),
+                        "walkover" to (how.startsWith("a walkover") || how.startsWith("neither")))
+                }
+                alive = through
+            }
+        } else for (r in 1..n) {
+            val tag = roundTag(r, n)
+            val slots = arrayOfNulls<Map<String, Any?>>(seats shr r)
+            val mine = ms.filter { roundOf(it) == tag }.sortedBy { at(it) }
+            for (m in mine) ((m["slot"] as? Number)?.toInt()?.takeIf { it in slots.indices && slots[it] == null } ?: slots.indexOfFirst { it == null }.takeIf { it >= 0 })?.let { slots[it] = m }
+            rounds += slots.map { m -> row(m, tag, name(m?.get("a")), name(m?.get("b"))) + linkedMapOf("winner" to name(m?.get("winner")), "decided" to (m != null), "walkover" to false) }
+        }
+        fun loser(m: Map<String, Any?>?) = m?.takeIf { it["decided"] == true && it["winner"] != null }?.let { if (it["winner"] == it["a"]) it["b"] else it["a"] }
+        val final = rounds.lastOrNull()?.firstOrNull()
+        val paid = (t?.get("paid") as? Map<String, Number>)?.values?.sumOf { it.toLong() }
+        val pot = (if (t?.get("state") == "done") paid else (t?.get("pot") as? Number)?.toLong())?.takeIf { it > 0 }
+        val first = ms.firstOrNull()
+        return linkedMapOf("id" to id, "no" to ((t?.get("no") ?: first?.get("tournament_no")) as? Number)?.toInt()?.takeIf { it > 0 },
+            "title" to first?.let { tournamentTitle(it) }, "arena" to arena, "kit" to kitOf(t, arena), "seats" to seats, "pot" to pot, "live" to (t?.get("state") == "running"),
+            "winner" to final?.takeIf { it["decided"] == true }?.get("winner"), "second" to loser(final),
+            "third" to rounds.getOrNull(n - 2)?.mapNotNull { loser(it) }.orEmpty(),
+            "time_s" to ms.sumOf { (it["ticks"] as? Number)?.toLong() ?: 0L } * core.ServerConstants.TICK_MS / 1000,
+            "at" to (ms.maxOfOrNull { at(it) } ?: (t?.get("starts_at") as? Number)?.toLong() ?: 0L), "matches" to ms.size, "rounds" to rounds)
+    }
+
+    /** Tournament [id] as Tournaments still holds it (a world with the Ladder on), else null. */
+    private fun held(id: String): Map<String, Any?>? = if (Ladder.on) try { Tournaments.find(id) } catch (_: Exception) { null } else null
+
+    /** The tournaments running now on [format] (or every format), as Tournaments holds them. */
+    @Suppress("UNCHECKED_CAST")
+    private fun running(format: String?): List<Map<String, Any?>> = if (!Ladder.on) emptyList() else
+        (Tournaments.view()["running"] as? List<Map<String, Any?>>).orEmpty().filter { format == null || it["ladder"] == format }
 
     /** The Replays tab's lists ([GET /api/league/replays]). */
     fun view(view: String, name: String?, tournament: String?, now: Long = System.currentTimeMillis(), format: String? = null): Map<String, Any?> {
@@ -722,14 +810,16 @@ object LeagueReplays {
             "picks" -> out["items"] = picks(rs, now).map { item(it.r, it.why) }
             "ladder", "brackets" -> {
                 val mine = rs.filter { it["source"] != "bench" && (format == null || it["arena"] == format) }
-                val tour = mine.filter { it["tournament"] != null }
-                out["tournaments"] = tour.groupBy { it["tournament"].toString() }.map { (t, ms) ->
-                    linkedMapOf("id" to t, "no" to ms.firstNotNullOfOrNull { it["tournament_no"] }, "title" to tournamentTitle(ms.first()), "arena" to ms.first()["arena"],
-                        "at" to ms.maxOf { at(it) }, "matches" to ms.size, "rounds" to rounds(ms))
-                }.sortedByDescending { it["at"] as Long }.take(20)
+                // each tournament a row (the one running first): its seats, kit, winner, second and thirds, and how long it plays
+                val tour = mine.filter { it["tournament"] != null }.groupBy { it["tournament"].toString() }
+                val on = running(format).associateBy { it["id"].toString() }
+                out["tournaments"] = (tour.keys + on.keys).map { t -> bracket(t, on[t] ?: held(t), tour[t].orEmpty()) - "rounds" }
+                    .sortedWith(compareBy({ it["live"] != true }, { -(it["at"] as Long) })).take(20)
                 out["items"] = mine.filter { it["source"] == "ladder" }.sortedByDescending { at(it) }.take(50).map { item(it, "1v1") }
-                if (tournament != null) tour.filter { it["tournament"] == tournament }.takeIf { it.isNotEmpty() }?.let { ms ->
-                    out["bracket"] = linkedMapOf("id" to tournament, "title" to tournamentTitle(ms.first()), "rounds" to rounds(ms))
+                if (tournament != null) {
+                    val ms = rs.filter { it["tournament"] == tournament }
+                    val t = held(tournament)
+                    if (ms.isNotEmpty() || t != null) out["bracket"] = bracket(tournament, t, ms)
                 }
             }
             "bench" -> out["items"] = rs.filter { it["source"] == "bench" }.groupBy { listOf(it["arena"], it["a"], it["which"], it["note"]) }.values

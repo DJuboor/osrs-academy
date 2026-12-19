@@ -150,8 +150,8 @@ class LeagueReplaysTest {
         assertEquals(keep - "fresh", capped)
     }
 
-    /** The Ladder list: a format's rated 1v1s newest first, and its tournaments newest first, each headed by its number
-     *  and format with its rounds, the final first; the old name (brackets) the same list. */
+    /** The Ladder list: a format's rated 1v1s newest first, and its tournaments newest first, each a row of its number,
+     *  format, seats and places (no rounds); the old name (brackets) the same list. */
     @Test
     fun theLadderViewGroupsTournamentsAndFiltersByFormat() {
         val dir = root()
@@ -167,12 +167,49 @@ class LeagueReplaysTest {
         val v = LeagueReplays.view("ladder", null, null, now, format = "duel-byok/10m")
         val tours = v["tournaments"] as List<Map<String, Any?>>
         assertEquals(listOf("Tournament #412 · <10M", "Tournament #411 · <10M"), tours.map { it["title"] })
-        assertEquals(listOf("final", "round 2", "round 1"), (tours[0]["rounds"] as List<Map<String, Any?>>).map { it["name"] })
+        assertEquals(listOf(8, "a", "b", listOf("b"), 3), listOf("seats", "winner", "second", "third", "matches").map { tours[0][it] }, "three rounds: eight seats")
+        assertFalse("rounds" in tours[0], "a row, not its rounds")
         assertEquals(listOf("b1"), (v["items"] as List<Map<String, Any?>>).map { it["id"] }, "the format's 1v1s")
         val all = LeagueReplays.view("ladder", null, null, now)
         assertEquals(listOf("Tournament #413 · Kits", "Tournament #412 · <10M", "Tournament #411 · <10M"), (all["tournaments"] as List<Map<String, Any?>>).map { it["title"] })
         assertEquals(listOf("b1", "k1"), (all["items"] as List<Map<String, Any?>>).map { it["id"] })
         assertEquals(all["tournaments"], LeagueReplays.view("brackets", null, null, now)["tournaments"], "an old link's list")
+    }
+
+    /** A tournament's whole bracket from Tournaments' view of it: every pair in bracket order, byes and a walkover with
+     *  them, the replays where kept, its places, pot and how long it plays; and from its kept matches alone (each by its
+     *  slot) once Tournaments has let it go. */
+    @Test
+    fun aTournamentsBracketHoldsEveryPairAndItsPlaces() {
+        fun seat(n: String) = mapOf("name" to n, "entrant" to "x/$n@1", "rank" to 1500, "house" to false)
+        fun log(round: Int, slot: Int, a: String, b: String?, through: String, how: String, replay: String? = null) =
+            mapOf("round" to round, "slot" to slot, "a" to a, "b" to b, "through" to through, "how" to how, "replay" to replay)
+        fun rec(id: String, a: String, b: String, w: String, round: String, ticks: Int, extra: Map<String, Any?> = emptyMap()) = match(id, "x/$a@1", "x/$b@1", "x/$w@1", ticks = ticks, left = 30,
+            extra = mapOf("source" to "tournament", "tournament" to "r1-5", "tournament_no" to 7, "round" to round) + extra)
+        // six entrants in eight seats (bracket order 1 8 4 5 2 7 3 6): seeds 1 and 2 meet byes, seed 3 gave a walkover
+        val t = mapOf("id" to "r1-5", "no" to 7, "state" to "done", "ladder" to "duel-kits", "format" to "Tribrid kits", "size" to 8, "pot" to 0,
+            "paid" to mapOf("s2" to 800, "s4" to 200), "seeds" to listOf("s1", "s2", "s3", "s4", "s5", "s6").map(::seat) + listOf(null, null),
+            "matches" to listOf(log(1, 0, "s1", null, "s1", "a bye"), log(1, 1, "s4", "s5", "s4", "won", "q2"), log(1, 2, "s2", null, "s2", "a bye"),
+                log(1, 3, "s3", "s6", "s6", "a walkover: s3 was not in the world"), log(2, 0, "s1", "s4", "s4", "won", "sf1"), log(2, 1, "s2", "s6", "s2", "won", "sf2"),
+                log(3, 0, "s4", "s2", "s2", "won", "f")))
+        val ms = listOf(rec("q2", "s4", "s5", "s4", "round 1", 100), rec("sf1", "s1", "s4", "s4", "round 2", 50), rec("sf2", "s6", "s2", "s2", "round 2", 50), rec("f", "s2", "s4", "s2", "final", 100))
+        val b = LeagueReplays.bracket("r1-5", t, ms)
+        assertEquals(listOf(7, 8, "Tribrid kits", 1000L, false, "s2", "s4", listOf("s1", "s6")), listOf("no", "seats", "kit", "pot", "live", "winner", "second", "third").map { b[it] })
+        assertEquals(300L * core.ServerConstants.TICK_MS / 1000, b["time_s"], "its kept matches back to back")
+        val rounds = b["rounds"] as List<List<Map<String, Any?>>>
+        assertEquals(listOf(4, 2, 1), rounds.map { it.size })
+        assertEquals(listOf("s1", null, "s1", null), rounds[0][0].let { listOf(it["a"], it["b"], it["winner"], it["id"]) }, "a bye")
+        assertEquals(listOf("s3", "s6", "s6", true), rounds[0][3].let { listOf(it["a"], it["b"], it["winner"], it["walkover"]) }, "a walkover")
+        assertEquals(listOf("q2", 30), rounds[0][1].let { listOf(it["id"], it["left"]) }, "a fought pair: its replay and the winner's hitpoints")
+        assertEquals(listOf("s4", "s2", "f"), rounds[2][0].let { listOf(it["a"], it["b"], it["id"]) }, "the final's upper side is the upper semifinal's winner")
+        // sixteen seats, from its kept matches alone: each in its slot, the rest still to play
+        val alone = LeagueReplays.bracket("r2-9", null, listOf(rec("m5", "a", "b", "a", "round 1", 80, mapOf("slot" to 5, "seats" to 16)),
+            rec("m2", "c", "d", "d", "round 1", 70, mapOf("slot" to 2, "seats" to 16))))
+        val r16 = alone["rounds"] as List<List<Map<String, Any?>>>
+        assertEquals(listOf(8, 4, 2, 1), r16.map { it.size })
+        assertEquals(listOf("m5", "m2", false), listOf(r16[0][5]["id"], r16[0][2]["id"], r16[0][0]["decided"]))
+        assertEquals(listOf(16, null, null), listOf(alone["seats"], alone["winner"], alone["pot"]))
+        assertEquals(listOf("Round of 16", "Quarterfinals", "Semifinals", "Final"), listOf("round 1", "round 2", "round 3", "final").map { LeagueReplays.stage(it, 16) })
     }
 
     @Test
