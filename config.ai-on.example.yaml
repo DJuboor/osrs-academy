@@ -63,6 +63,7 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # owner_networks: [192.0.2.0/24]: owners and administrators log in only from these IPv4 networks
                                # strange_box: false: no strange box random event; update_chat_line: false: an update's countdown without
                                # its chat line; shop_prices_from_value: true: coin shops price from the item's value, not its store price
+                               # closed_economy_values: true: item values where nothing bought turns into more coins than it cost
                                # dg_start_one_set: true: a Dungeoneering start room holds one set for the whole party, a pack no gear
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
 

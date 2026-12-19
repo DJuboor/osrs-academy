@@ -1065,6 +1065,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.web_config(c)["site_dir"], config.services_env(c)["SITE_DIR"]) == ("/site", "site")
     # And its own game dials: no strange box, no update chat line, shops at the item's value
     assert (world["strange_box"], world["update_chat_line"], world["shop_prices_from_value"]) == ("false", "false", "true")
+    assert world["closed_economy_values"] == "true"
     assert world["dg_start_one_set"] == "true"
     assert world["player_reports"] == "true"
     # And its owners and administrators sign in, and its staff portal answers, only from its own network
@@ -1122,7 +1123,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.get(ours, "brand"), config.get(ours, "brand_file"), config.get(ours, "client_icon"), config.get(ours, "client_linux")) == ("OSRS Academy", "osrs-academy", "", "")
     assert config.files(ours) == config.FILES
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
-    assert not {"strange_box", "update_chat_line", "shop_prices_from_value", "dg_start_one_set", "player_reports"} & set(keys(config.render(ours, "express")))
+    assert not {"strange_box", "update_chat_line", "shop_prices_from_value", "closed_economy_values", "dg_start_one_set", "player_reports"} & set(keys(config.render(ours, "express")))
     assert "owner_networks" not in keys(config.render(ours, "express")) and "@staff_away" not in config.caddyfile({**ours, "domain": "example.org"})
 
 

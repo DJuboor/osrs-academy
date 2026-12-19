@@ -391,9 +391,11 @@ class GrandExchange : StartupListener, Commands {
     override fun startup(){
         GEDB.init()
         platform.market.Values.apply() // academy: the remapped item values (server/tools/market/values.py)
+        platform.market.ClosedEconomyValues.apply() // academy: a closed economy's values over the remap's (world.closed_economy_values)
         content.skill.herblore.Overload.price() // academy: an overload's price is its ingredients' summed
         platform.market.Values.ensureGuides()
         platform.market.Values.resetGuides()
+        platform.market.ClosedEconomyValues.resetGuides() // academy: the guides of a closed economy's values
         platform.market.BotMarket.correctOutliers() // academy: guide prices far below their reference (cowhide: 1 gp)
         platform.market.BotMarket.dropUnsoldStock() // academy: once: stock that was never for sale, before all of it sells
         boot()

@@ -366,6 +366,10 @@ class ServerConstants {
         @JvmField
         var SHOP_PRICES_FROM_VALUE = false
 
+        /** academy: a closed economy's item values over the remap's (world.closed_economy_values; platform.market.ClosedEconomyValues):
+         *  nothing bought from the bots or a coin shop turns into more coins than it cost, made into anything else or not */
+        @JvmField
+        var CLOSED_ECONOMY_VALUES = false
         /** academy: a Dungeoneering floor's start room holds one set for the whole party and a pack no arms or armour
          *  (world.dg_start_one_set; content.minigame.dungeoneering.StartRoom.party): off, the tables' two random pieces a
          *  member and the pack's tier-1 gear as well */
