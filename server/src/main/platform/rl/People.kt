@@ -85,7 +85,7 @@ object People {
         val side = Duel.begin(p, o, b)
         val e = Episodes.Episode(p.username.lowercase().replace(' ', '_'), task, 0L, 0.99, null)
         val now = System.currentTimeMillis()
-        val obs = Duel.OBS + DuelMacro.FIGHT + DuelMacro.KIT + DuelMacro.VENGE + DuelMacro.CLICKS + DuelMacro.GEAR // the rows' entries (DuelMacro.observe)
+        val obs = Duel.OBS + DuelMacro.FIGHT + DuelMacro.KIT + DuelMacro.VENGE + DuelMacro.CLICKS + DuelMacro.GEAR + DuelMacro.BUILD // the rows' entries (DuelMacro.observe)
         val header = linkedMapOf<String, Any?>("kind" to "person_duel", "version" to 1, "space" to "duel_macro",
             "person" to e.player, "opponent" to o.username.lowercase().replace(' ', '_'), "task" to task.name, "build" to b.name,
             "started" to now, "tick" to GameWorld.ticks,
