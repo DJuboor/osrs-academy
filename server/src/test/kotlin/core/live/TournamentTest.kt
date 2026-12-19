@@ -542,4 +542,33 @@ class TournamentTest {
             stepUntil(40) { Repository.getPlayerByName(champ.username) == null }
         }
     }
+
+    /** A bracket nobody entered runs with the house alone when the models' bots (the Bench's and the champions) fill half
+     *  its seats, and is skipped below that; a bot seated in one running bracket takes no seat in another. */
+    @Test fun aBracketNobodyEnteredRunsWhenTheModelsBotsFillHalfItsSeats() = world {
+        anchors()
+        val none = Ladder.Spend(0.0, 0L, null)
+        fun bot(n: String) = person(n, coins = 0).also {
+            Ladder.benchQueued(platform.live.Live.key(it), Ladder.enter(Ladder.BENCH, "$n@max", "bot", "", "", "", "", none).id, Ladder.KITS, null)
+        }
+        fun running() = Tournaments.view()["running"] as List<Map<String, Any?>>
+        // Given three Bench bots on duel-kits and nobody registered: Registrar 1's bracket of 8 is skipped
+        val bots = (1..3).map { bot("tnhouse$it") }.toMutableList()
+        now = 3 * P
+        step(2)
+        assertTrue(running().isEmpty(), "three of eight seats: skipped")
+        // When a fourth bot comes, Registrar 2's bracket of 8 runs with the house alone, the four bots seated
+        bots += bot("tnhouse4")
+        now = 3 * P + P / 5
+        step(2)
+        val r = running().single()
+        val seeds = (r["seeds"] as List<Map<String, Any?>?>).filterNotNull()
+        assertEquals(bots.map { Ladder.benchBots().getValue(platform.live.Live.key(it)).entrant }.toSet(),
+            seeds.map { it["entrant"] }.filter { it != Ladder.SCRIPTED }.toSet())
+        assertTrue(seeds.all { it["house"] == true }); assertEquals(0L, (r["pot"] as Number).toLong())
+        // And Registrar 3's, while those four are held in theirs, is skipped
+        now = 3 * P + 2 * P / 5
+        step(2)
+        assertEquals(1, running().size, "the bots sit in one bracket at a time")
+    }
 }

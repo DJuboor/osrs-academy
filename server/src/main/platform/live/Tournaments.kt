@@ -38,7 +38,8 @@ import java.util.concurrent.TimeUnit
  * in the world are seeded by rank, and empty seats go to house entrants ([house]): the lobby's champions in the
  * bracket's kit (Leaders' champions, the anchors made visible: Ladder.CHAMPION) and the Bench's duel bots
  * (Ladder.benchBots, played by rs_rl.ladderbots through ladder_step as their anytime matches are) at one priority, by
- * rating on the bracket's ladder; then the scripted anchor's characters, then byes. A house entrant pays nothing and wins
+ * rating on the bracket's ladder; then the scripted anchor's characters, then byes. With no entrant a bracket runs as the
+ * house's own when the champions and Bench bots fill half its seats ([MODELS_TO_RUN]). A house entrant pays nothing and wins
  * nothing, and while still in its bracket the Ladder's queue holds it for its rounds ([holds]); two of the anchors (the
  * scripted one, a champion) meeting fight it out as any pair, each side played as it plays a person (the scripted
  * anchor's fighter, a champion's own policy), and unrated (Ladder.close); a Bench bot's rounds are rated as any. Both
@@ -71,6 +72,8 @@ object Tournaments {
     const val FIRST = 80
     /** A registrar's brackets start this far apart; the five are staggered across it. */
     const val PERIOD_MS = 15 * 60_000L
+    /** The share of a bracket's seats the models' bots must fill for it to run with no entrant: half (4 of 8). */
+    const val MODELS_TO_RUN = 0.5
     /** Ticks a match's side may take to be free before it gives a walkover. */
     const val WAIT_TICKS = 100
     /** The kits a duel-kits bracket is fought in: the champions' kits, so the lobby's champions can fill its seats. */
@@ -313,9 +316,10 @@ object Tournaments {
         val ladder = b.format.ladder
         fun place(c: String, id: String, kit: Pair<Duel.Build, Long>? = null) = Place(c, id, Ladder.rankOf(ladder, id), 0, kit?.first, kit?.second)
         val champions = if (b.format.kit == null) emptyList() else Repository.players.filterNotNull()
-            .filter { it.isActive && it.getAttribute<String?>(platform.rl.Env.CHAMPION, null) == "duel_${b.format.kit}" && platform.rl.Env.idle(it) }
+            .filter { it.isActive && it.getAttribute<String?>(platform.rl.Env.CHAMPION, null) == "duel_${b.format.kit}" && platform.rl.Env.idle(it) && !holds(Live.key(it)) }
             .sortedByDescending { it.getAttribute(platform.rl.Env.SPOT, 0) }.map { p -> place(Live.key(p), Ladder.CHAMPION + Live.key(p)) }
-        val bench = Ladder.benchBots().filter { (c, x) -> ladder in x.kits && Repository.getPlayerByName(c)?.isActive == true }.mapNotNull { (c, x) ->
+        // one seat at a time: a bot still in another running bracket is held there
+        val bench = Ladder.benchBots().filter { (c, x) -> ladder in x.kits && Repository.getPlayerByName(c)?.isActive == true && !holds(c) }.mapNotNull { (c, x) ->
             if (b.format.kit != null) place(c, x.entrant) else (x.kits[ladder] ?: Ladder.anchorKit(ladder))?.let { place(c, x.entrant, it) }
         }
         val out = (champions + bench).sortedByDescending { it.rank }.toMutableList()
@@ -331,11 +335,14 @@ object Tournaments {
         running.any { b -> c !in b.out && b.seeds.any { it != null && it.house && it.character == c } }
     }
 
-    /** [b] starts: entrants not in the world are owed their fees back, the rest seeded with the house, round 1 drawn. */
+    /** [b] starts: entrants not in the world are owed their fees back, the rest seeded with the house, round 1 drawn.
+     *  With no entrant it runs as the house's own when the models' bots (the Bench's and the champions) fill at least
+     *  half its seats ([MODELS_TO_RUN]); else it is skipped. */
     private fun begin(b: Bracket) {
         for ((c, s) in b.entries.toList()) if (Repository.getPlayerByName(c)?.isActive != true) { b.entries.remove(c); b.pot -= s.fee; owe(c, s.fee) }
-        if (b.entries.isEmpty()) { save(); return }
-        val seats = (b.entries.values + house(b, b.format.size - b.entries.size)).sortedByDescending { it.rank }
+        val house = house(b, b.format.size - b.entries.size)
+        if (b.entries.isEmpty() && house.count { it.entrant != Ladder.SCRIPTED } < b.format.size * MODELS_TO_RUN) { save(); return }
+        val seats = (b.entries.values + house).sortedByDescending { it.rank }
         b.seeds = seats + List(b.format.size - seats.size) { null }
         b.alive = order(b.format.size).map { b.seeds[it - 1] }
         b.state = "running"; b.round = 1; b.no = ++played
@@ -555,7 +562,7 @@ object Tournaments {
     private fun s(d: String) = mapOf("type" to "string", "description" to d)
 
     val tools: List<Tool> = listOf(
-        Tool("tournament", "Duel Tournaments in the lobby under the Duel Arena (Express): timed brackets of the Ladder's rated matches (8 or 16 seats, doubled as one fills before its start, up to $MAX_SIZE), a registrar's every ${PERIOD_MS / 60_000} minutes. With no other argument: your tournament rank on each ladder (the Ladder's live rating + ${Ladder.RANK_OFFSET}; a loss never takes it below the last multiple of ${Ladder.MILESTONE} it rose past) and so your registrar (1: up to 1999, 2: 2000-2499, 3: 2500-2999, 4: 3000-3499, 5: 3500 and up), each registrar's next bracket (its start, ladder, kit, size, fee and pot), your bracket (its seeds and every match so far), your current match and the coins you are owed. `register` (1-5, your rank's registrar) enters `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) in that registrar's next bracket, standing in the lobby (down the ladder at 3366,3268, travel_to 3232,5090) with the entry fee in your backpack; a bring-your-own-kit bracket takes `kit` as ladder_queue does. `withdraw`: out before the start, the fee back. Each round is a Ladder match: fight it with ${Ladder.STEP} (a bot or policy), your tools (a live model) or the game client. Empty seats go to the lobby's champions and the Bench's duel bots (the best rated first), then the scripted anchor, who pay and win nothing; first takes $FIRST% of the fees and second ${100 - FIRST}%, paid into your backpack.",
+        Tool("tournament", "Duel Tournaments in the lobby under the Duel Arena (Express): timed brackets of the Ladder's rated matches (8 or 16 seats, doubled as one fills before its start, up to $MAX_SIZE), a registrar's every ${PERIOD_MS / 60_000} minutes. With no other argument: your tournament rank on each ladder (the Ladder's live rating + ${Ladder.RANK_OFFSET}; a loss never takes it below the last multiple of ${Ladder.MILESTONE} it rose past) and so your registrar (1: up to 1999, 2: 2000-2499, 3: 2500-2999, 4: 3000-3499, 5: 3500 and up), each registrar's next bracket (its start, ladder, kit, size, fee and pot), your bracket (its seeds and every match so far), your current match and the coins you are owed. `register` (1-5, your rank's registrar) enters `entrant` (one of your account's, ladder_enter; its latest version unless `version` says) in that registrar's next bracket, standing in the lobby (down the ladder at 3366,3268, travel_to 3232,5090) with the entry fee in your backpack; a bring-your-own-kit bracket takes `kit` as ladder_queue does. `withdraw`: out before the start, the fee back. Each round is a Ladder match: fight it with ${Ladder.STEP} (a bot or policy), your tools (a live model) or the game client. Empty seats go to the lobby's champions and the Bench's duel bots (the best rated first), then the scripted anchor, who pay and win nothing (a bracket nobody entered runs with them alone when the champions and Bench bots fill half its seats); first takes $FIRST% of the fees and second ${100 - FIRST}%, paid into your backpack.",
             mapOf("player" to s("your character"), "register" to mapOf("type" to "integer", "description" to "the registrar, 1-5, whose next bracket you enter"),
                 "entrant" to s("your entrant's name (ladder_enter); default: you at the client"), "version" to mapOf("type" to "integer", "description" to "which version (default its latest)"),
                 "kit" to s("a bring-your-own-kit bracket's kit, as Build::text writes it"), "withdraw" to mapOf("type" to "boolean", "description" to "leave your bracket before it starts")),
