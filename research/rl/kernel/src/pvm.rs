@@ -508,6 +508,9 @@ pub trait Lair: Sync {
     fn on_npc(&self, f: &mut Fight, k: usize, h: &Hit) {
         f.land_npc(k, h)
     }
+    /// mob `k`'s death begins (NPC.onDeathStarted), whatever hit felled it: a spell's or a swing of several hits' too,
+    /// whose felled target takes no [Lair::on_npc]
+    fn fell(&self, _f: &mut Fight, _k: usize) {}
     /// the lair's own TickListener (MajorUpdateWorker: after the world's pulses, before the NPCs' ticks)
     fn listen(&self, _f: &mut Fight) {}
     /// mob `k`'s whole tick (the default, [Fight::mob_tick]: its respawn, idle walk, aggression, its step, its restore)
@@ -2128,6 +2131,8 @@ impl Fight {
             let id = self.mobs[k].id;
             let death = self.cfg.deaths.iter().find(|d| d.0 == id).map_or(self.mobs[k].death, |d| d.1);
             self.q.push(Pulse::Death(k as u8, death));
+            let lair = self.lair;
+            lair.fell(self, k);
             return false;
         }
         true
