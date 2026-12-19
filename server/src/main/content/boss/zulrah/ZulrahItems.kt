@@ -120,6 +120,8 @@ object ZulrahItems {
     @JvmField val ANTIDOTE_PP = intArrayOf(5952, 5954, 5956, 5958)
     /** Unpoisoned darts, bronze to dragon: what the blowpipe takes. */
     @JvmField val DARTS = intArrayOf(806, 807, 808, 809, 810, 811, 3093, 11230)
+    /** Their poisoned forms, (p), (p+) and (p++), which it refuses. */
+    private val POISONED_DARTS = intArrayOf(812, 813, 814, 815, 816, 817, 3094, 11231) + (5628..5641).toList().toIntArray() + intArrayOf(11233, 11234)
 
     const val MAX_BLOWPIPE_SCALES = 16383
     const val MAX_DARTS = 16383
@@ -186,13 +188,18 @@ object ZulrahItems {
         sendMessage(player, "You add $add scales to the blowpipe. It now holds ${have + add}.")
     }
 
+    /** Darts used on the blowpipe: loaded, and another kind swapped in for the ones it holds, which come back (OSRS). */
     private fun loadDarts(player: Player, darts: Item) {
         val loaded = loadedDart(player)
         if (loaded != null && loaded.first != darts.id) {
-            sendMessage(player, "Your blowpipe already contains ${ItemDefinition.forId(loaded.first).name.lowercase()}s; unload them first.")
-            return
+            if (amountInInventory(player, loaded.first) == 0 && player.inventory.freeSlots() == 0) {
+                sendMessage(player, "You don't have enough inventory space to take the darts out of the blowpipe.")
+                return
+            }
+            addItem(player, loaded.first, loaded.second)
+            setDarts(player, loaded.first, 0)
         }
-        val have = loaded?.second ?: 0
+        val have = loadedDart(player)?.second ?: 0
         val add = minOf(amountInInventory(player, darts.id), MAX_DARTS - have)
         if (add <= 0 || !removeItem(player, Item(darts.id, add))) return
         setDarts(player, darts.id, have + add)
@@ -366,6 +373,7 @@ object ZulrahItems {
             onUseWith(IntType.ITEM, CHISEL, TANZANITE_FANG) { player, _, _ -> chisel(player, BLOWPIPE_EMPTY, TANZANITE_FANG, Skills.FLETCHING, 78, 120.0, "toxic blowpipe"); true }
             onUseWith(IntType.ITEM, SCALES, BLOWPIPE_EMPTY, BLOWPIPE) { player, used, with -> chargeBlowpipe(player, other(used, with, SCALES)); true }
             onUseWith(IntType.ITEM, DARTS, BLOWPIPE_EMPTY, BLOWPIPE) { player, used, with -> loadDarts(player, other(used, with, BLOWPIPE_EMPTY, BLOWPIPE)); true }
+            onUseWith(IntType.ITEM, POISONED_DARTS, BLOWPIPE_EMPTY, BLOWPIPE) { player, _, _ -> sendMessage(player, "The blowpipe takes only unpoisoned darts."); true }
             on(BLOWPIPE, IntType.ITEM, "check") { player, _ -> check(player); true }
             on(BLOWPIPE, IntType.ITEM, "unload") { player, _ -> unload(player); true }
             on(BLOWPIPE, IntType.ITEM, "uncharge") { player, node -> unchargeBlowpipe(player, item(node)); true }
