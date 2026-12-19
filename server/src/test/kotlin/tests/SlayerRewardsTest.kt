@@ -517,16 +517,12 @@ class SlayerRewardsTest {
         Assertions.assertEquals(4, data[7].split("~").size)
     }
 
-    @Test fun everyToolLeprechaunsRewardsPointsToTheMasters() {
-        // Edits.kt's NPC_EDITS and TL_IDS agree, and the cache holds the option
-        val edits = File("tools/cache/src/Edits.kt").readText().substringAfter("val NPC_EDITS = listOf(").substringBefore(")")
-        Assertions.assertEquals(content.skill.farming.TL_IDS.toSet(), Regex("\\d+").findAll(edits).map { it.value.toInt() }.toSet())
+    @Test fun toolLeprechaunsHaveNoRewardsOptionOrGearTalk() {
         for (id in content.skill.farming.TL_IDS) {
-            Assertions.assertTrue(core.cache.def.impl.NPCDefinition.forId(id).options.any { it == "Rewards" }, "npc $id")
+            Assertions.assertFalse(core.cache.def.impl.NPCDefinition.forId(id).options.any { it == "Rewards" }, "npc $id has a Rewards option")
         }
-        player.interfaceManager.close()
-        content.skill.farming.ToolLeprechaunHandler().handle(player, core.game.node.entity.npc.NPC(3021), "rewards")
-        Assertions.assertNull(player.interfaceManager.getComponent(W.IFACE), "no gear for coins: the masters sell it")
+        val dialogue = File("src/main/content/skill/farming/ToolLeprechaunDialogue.kt").readText()
+        Assertions.assertFalse(dialogue.contains("What gear do you sell?"), "the leprechauns still talk about gear")
     }
 
     @Test fun mastersRewardsOptionOpensTheWindowWithoutSmokingKills() {

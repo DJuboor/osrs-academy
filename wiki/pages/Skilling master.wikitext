@@ -117,7 +117,7 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 
 A container you have lost can be reclaimed, empty, from its cell for free.
 
-The [[Tool Leprechaun]]s don't sell this gear for coins; their Rewards option sends you to the Skilling master or a Slayer master.
+The [[Tool Leprechaun]]s don't sell this gear.
 
 === Buy tab ===
 {| class="wikitable"

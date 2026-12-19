@@ -13,8 +13,8 @@ data class LocEdit(
     val slots: Map<Int, String?> = emptyMap(),
 )
 
-/** Puts [option] in the first empty right-click slot of some NPCs (picked by id), unless they already have it. */
-data class NpcEdit(val ids: List<Int>, val option: String)
+/** Puts [option] in the first empty right-click slot of some NPCs (picked by id), unless they already have it; with [remove], takes it out. */
+data class NpcEdit(val ids: List<Int>, val option: String, val remove: Boolean = false)
 
 /**
  * A new obj (item) at [id], which must be past the cache's last obj: it looks like obj [from] (model, zoom, colours)
@@ -741,9 +741,9 @@ val LOC_ADDITIONS = listOf(
     LocAddition(GE_CLERKS_DESK, 1, 3166, 3492, type = 1, rotation = 3),
 ) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
 
-/** Mirrors content.skill.farming.TL_IDS: every Tool Leprechaun's Rewards opens its gear shop (content.skill.slayer.SlayerRewardsInterface.openShop). The leprechauns stay first (SlayerRewardsTest reads them). */
 val NPC_EDITS = listOf(
-    NpcEdit(ids = listOf(3021, 8000, 4965, 2861), option = "Rewards"),
+    // the Tool Leprechauns (content.skill.farming.TL_IDS): the base cache gives them a Rewards option they don't have
+    NpcEdit(ids = listOf(3021, 8000, 4965, 2861), option = "Rewards", remove = true),
     // every Slayer master (content.skill.slayer.Master): OSRS's Assignment, the dialogue's "I need another
     // assignment." straight away (content.skill.slayer.SlayerItems); their Rewards stays
     NpcEdit(ids = listOf(8273, 8274, 1597, 1598, 7780, 8275), option = "Assignment"),
