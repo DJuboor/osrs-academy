@@ -138,7 +138,7 @@ public class AiSpectatorViewTest
 		assertArrayEquals(new int[] {146, 194}, AiSpectatorView.columns(200, 6, 40, 8));
 		assertEquals(net.runelite.api.Skill.RUNECRAFT, AiSpectatorView.skill("Runecrafting"));
 		assertEquals(net.runelite.api.Skill.WOODCUTTING, AiSpectatorView.skill("Woodcutting"));
-		assertNull(AiSpectatorView.skill("Dungeoneering"));
+		assertEquals(net.runelite.api.Skill.DUNGEONEERING, AiSpectatorView.skill("Dungeoneering"));
 		Map<String, Integer> kills = new HashMap<>();
 		kills.put("Brawler", 4);
 		kills.put("Shifter", 4);

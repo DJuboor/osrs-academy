@@ -359,7 +359,7 @@ public class XpTrackerPlugin extends Plugin
 			return;
 		}
 
-		if (xpTrackerConfig.hideMaxed() && currentLevel >= Experience.MAX_REAL_LEVEL)
+		if (xpTrackerConfig.hideMaxed() && currentLevel >= (skill == Skill.DUNGEONEERING ? 120 : Experience.MAX_REAL_LEVEL)) // academy: Dungeoneering tops out at 120
 		{
 			xpPanel.resetSkill(skill);
 			return;

@@ -58,6 +58,7 @@ public enum Skill
 	HUNTER("Hunter", true),
 	CONSTRUCTION("Construction", true),
 	SUMMONING("Summoning", true), // academy: 530's skill 23 (OSRS's is Sailing)
+	DUNGEONEERING("Dungeoneering", true), // academy: the world's skill 24 (to 120)
 	;
 
 	@Deprecated
