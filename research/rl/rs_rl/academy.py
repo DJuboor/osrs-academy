@@ -108,6 +108,18 @@ def team(bot_py: str, task: str) -> list[dict]:
 
 # ---- the yardstick and versus baseline: the hidden panel in the practice service ----
 
+def measured(task: str, out: dict) -> str:
+    """A yardstick's measurement in a few words: a match's or round's the share of its games' points it took, each game's
+    point split by its margin as the rating splits it, then the margin; a won game counts whole only past the panel's
+    weakest, so its win rate says little a bot does not already show. A scored task's its measurement (rs_rl.grade.said)."""
+    from . import grade as g
+    m = out["measurement"]
+    if "win_rate" not in m or out.get("win_share") is None:
+        return g.said(task, m)
+    margin = f", {m['for'][0]:.1f} {m['count']} a game to {m['against'][0]:.1f}" if "margin" in m else ""
+    return f"{100 * out['win_share']:.0f}% of the games' points, a game's split by its margin as the rating splits it{margin}"
+
+
 def yardstick(bot_py: str, task: str, full: bool = False, seeds: int | None = None) -> dict:
     """[bot_py] against the task's hidden panel on its public seeds, in the practice service (rs_rl.benchpractice):
     grade's rating there with its interval, the panel's ratings held and the baseline at 1000, each member's record
@@ -127,7 +139,7 @@ def yardstick(bot_py: str, task: str, full: bool = False, seeds: int | None = No
         log.info("won %.1f%% (%.1f-%.1f) of %d games against the hidden field on public seeds, a draw as a loss", *(100 * x for x in share), out["games"])
         return out
     log.info("rated %.0f (%.0f-%.0f) against the hidden panel on %d public seeds, the baseline at 1000; measured %s",
-             out["rating"], *out["interval"], out["seeds"], g.said(task, out["measurement"]))
+             out["rating"], *out["interval"], out["seeds"], measured(task, out))
     plus = (out["interval"][1] - out["interval"][0]) / 2
     log.info("quick: %d games, ±%.0f; --full for the grading schedule" if out["schedule"] == "quick" else "the grading schedule: %d games, ±%.0f",
              out["games"], plus)

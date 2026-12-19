@@ -152,3 +152,12 @@ def test_every_academy_command_the_texts_name_parses(monkeypatch):
         except SystemExit as e:
             # Then it parses: a bare command's help exits 0, anything else is a name or flag academy lacks
             assert e.code == 0 and argv[-1] == "--help", cmd
+
+
+def test_the_yardsticks_measurement_is_the_points_share_the_rating_counts_and_the_margin():
+    # Given a Castle Wars yardstick that won every game, by margins the rating splits its points by, and a boss's
+    cw = {"win_share": 0.8466, "measurement": {"win_rate": [1.0, 0.99, 1.0], "count": "captures", "for": [6.5, 6.1, 6.9], "against": [0.0, 0.0, 0.1], "margin": [6.5, 6.0, 6.9]}}
+    boss = {"measurement": {"fights": 32, "kills_per_hour": [29.3, 27.0, 31.0], "damage_per_tick": [1.26, 1.2, 1.3]}}
+    # Then the match says its share of the points and its margin, never its win rate; the boss its own measurement
+    assert academy.measured("castle-wars", cw) == "85% of the games' points, a game's split by its margin as the rating splits it, 6.5 captures a game to 0.0"
+    assert academy.measured("graardor", boss) == "29.30 kills an hour, 1.26 damage a tick"
