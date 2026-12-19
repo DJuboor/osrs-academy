@@ -6,7 +6,8 @@
    {"agent": "rs_rl.benchcodex:CodexOAuth", "env": ["CODEX_AUTH_JSON_B64"], "args": ["--ak", "run_timeout_sec=1680"], "hosts": ["chatgpt.com"], "concurrency": 5, "plan": "ChatGPT Plus or Pro"},
    {"agent": "rs_rl.benchcodex:CodexKeep", "env": ["OPENAI_API_KEY"], "args": ["--ak", "run_timeout_sec=1680"]}]},
   "google": {"name": "Google", "prefix": "gemini/", "routes": [
-   {"agent": "rs_rl.benchagy:AgyOAuth", "env": ["AGY_OAUTH_TOKEN_B64"], "args": ["--ak", "run_timeout_sec=1680"], "hosts": ["cloudcode-pa.googleapis.com", "oauth2.googleapis.com"], "concurrency": 5, "plan": "Google AI Pro or Ultra"},
+   {"agent": "rs_rl.benchagy:AgyOAuth", "env": ["AGY_OAUTH_TOKEN_B64"], "args": ["--ak", "run_timeout_sec=1680"], "hosts": ["cloudcode-pa.googleapis.com",
+     "daily-cloudcode-pa.googleapis.com", "oauth2.googleapis.com"], "concurrency": 5, "plan": "Google AI Pro or Ultra"},
    {"agent": "gemini-cli", "env": ["GEMINI_API_KEY"]}]},
   "xai": {"name": "xAI", "agent": "grok-build", "prefix": "xai/", "env": ["XAI_API_KEY"]},
   "moonshot": {"name": "Moonshot AI", "agent": "kimi-code", "prefix": "moonshot/", "env": ["MOONSHOT_API_KEY"], "args": ["--api-key-name", "MOONSHOT_API_KEY"]},
