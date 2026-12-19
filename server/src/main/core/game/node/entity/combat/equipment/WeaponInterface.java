@@ -342,7 +342,9 @@ public final class WeaponInterface extends Component {
 			return;
 		}
 		boolean defensive = slot == 3;
-		setVarp(player, 439, defensive ? -5 : 0);
+		// academy: the low two bits are 530's spellbook (varbit 357, SpellBookManager): kept, or the magic tab's layout
+		// script lays out another book, or none (3: "Clientscript error")
+		setVarp(player, 439, (defensive ? -5 : 0) & ~3 | getVarp(player, 439) & 3);
 		if (slot > 2) {
 			setVarp(player, 43, defensive ? -1 : 3);
 		}

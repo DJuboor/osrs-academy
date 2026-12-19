@@ -57,6 +57,11 @@ object MaxHood {
     @JvmStatic
     fun wornAsHelmet(player: Player): Boolean = helmet(player.equipment[core.game.container.impl.EquipmentContainer.SLOT_HAT]) != null
 
+    /** Whether a hood [player] wears, carries or banks holds a slayer helmet (SuperiorItems.HOOD_BIT). */
+    fun anyHelmet(player: Player): Boolean =
+        (sequenceOf(player.equipment[core.game.container.impl.EquipmentContainer.SLOT_HAT]) + player.inventory.toArray().asSequence() +
+            player.bank.toArray().asSequence()).any { helmet(it) != null }
+
     /** A slayer helmet, or one with a ring, used on the hood: fitted into it, keeping its ring's charges. */
     fun fit(player: Player, helmet: Item, hood: Item): Boolean {
         if (helmet(hood) != null) {
@@ -69,6 +74,7 @@ object MaxHood {
         hood.charge = HELMET + variant * STRIDE + charges
         player.inventory.refresh()
         sendMessage(player, "You fit the slayer helmet into your ${hood.name}.")
+        SuperiorItems.sendHeld(player)
         if (charges > 0) tellCharges(player, hood, charges)
         return true
     }
@@ -82,6 +88,7 @@ object MaxHood {
         player.inventory.add(helmet)
         sendMessage(player, "You take the slayer helmet out of your ${hood.name}.")
         SlayerEquipmentFlags.updateFlags(player)
+        SuperiorItems.sendHeld(player)
     }
 
     private fun tellCharges(player: Player, hood: Item, n: Int) =

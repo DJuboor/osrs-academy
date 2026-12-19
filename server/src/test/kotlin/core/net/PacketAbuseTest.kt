@@ -90,4 +90,25 @@ class PacketAbuseTest {
             assertEquals(Location.create(2443, 10146, 0), p.properties.teleportLocation)
         }
     }
+    /** A backpack's worth of drops in one tick all go through (the client's Drop all sends them at once): the drop
+     *  packet's cap is the backpack's size, the other packets' 10 a tick. */
+    @Test fun aBackpackOfDropsGoesInOneTick() {
+        core.game.global.action.DropListener().defineListeners()
+        TestUtils.getMockPlayer("drop-all").use { p ->
+            p.inventory.clear()
+            repeat(28) { p.inventory.add(Item(org.rs09.consts.Items.LOGS_1511)) }
+            val buf = java.nio.ByteBuffer.allocate(28 * 9)
+            for (slot in 0 until 28) { // ITEM_ACTION_5: item and slot as shortA, the component as intB
+                buf.put(135.toByte())
+                for (v in intArrayOf(org.rs09.consts.Items.LOGS_1511, slot)) { buf.put((v shr 8).toByte()); buf.put((v + 128).toByte()) }
+                val hash = 149 shl 16
+                buf.put((hash shr 16).toByte()); buf.put((hash shr 24).toByte()); buf.put(hash.toByte()); buf.put((hash shr 8).toByte())
+            }
+            buf.flip()
+            p.session.setObject(p) // the session's player, as a login sets it
+            core.net.event.GameReadEvent(p.session, buf).read(p.session, buf)
+            TestUtils.advanceTicks(2, false)
+            assertEquals(0, p.inventory.getAmount(org.rs09.consts.Items.LOGS_1511))
+        }
+    }
 }

@@ -545,9 +545,12 @@ fun maxCape(vararg recolours: String, fire: Boolean = false) = arrayOf(
 
 private fun maxParams(recolours: Collection<String>, fire: Boolean = false) = maxCape(*recolours.toTypedArray(), fire = fire).let { worn(*it) + more(*it) }
 
-/** The Max hood's and skillcape hoods' options, a slayer helmet's once one is fitted in it (content.skill.skillcapes.MaxHood), as the Slayer helmet (ring)'s; worn places listed flat, Remove helmet worn too. */
+/**
+ * The Max hood's and skillcape hoods' options, a slayer helmet's once one is fitted in it (content.skill.skillcapes.MaxHood), as the Slayer helmet (ring)'s; worn places listed flat, Remove helmet worn too.
+ * Param 9508 is the bit of varp 3428 the world sets while a hood holds a helmet: the academy client lists none of them before (rt4.AcademyItemOps).
+ */
 private val MAX_HOOD_PARAMS: Map<Int, Any> get() = worn("Check", "Get new task", *wornHelmetTeleports(), "Remove helmet") +
-    more("Check", *helmetTeleports(), "Get new task", "Remove helmet", "Remove gem")
+    more("Check", *helmetTeleports(), "Get new task", "Remove helmet", "Remove gem") + mapOf(9508 to 8)
 
 /** The Max cape and hood in [colour] at [cape] and [cape] + 1. */
 private fun maxCapeObjs(cape: Int, colour: String) = listOf(

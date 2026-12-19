@@ -5,6 +5,7 @@ import TestUtils
 import content.data.EnchantedJewellery
 import content.skill.slayer.SlayerEquipmentFlags
 import content.skill.slayer.SlayerManager
+import core.api.getVarp
 import core.cache.def.impl.ItemDefinition
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.IntType
@@ -94,7 +95,7 @@ class MaxCapeTest {
         SuperiorItems.setGem(player, player.inventory[0], player.inventory[1])
         Assertions.assertNull(player.inventory[0], "set in the hood's helmet")
         Assertions.assertTrue(player.getAttribute(SuperiorItems.GEM_SET, false))
-        Assertions.assertEquals(SuperiorItems.GEM_BIT, core.api.getVarp(player, SuperiorItems.VARP), "the client lists Remove gem")
+        Assertions.assertEquals(SuperiorItems.GEM_BIT, core.api.getVarp(player, SuperiorItems.VARP) and SuperiorItems.GEM_BIT, "the client lists Remove gem")
         // the hood's Teleport > Task master: the gem's teleport
         player.location = Location.create(3222, 3218, 0)
         InteractionListeners.run(MaxCape.HOOD, IntType.ITEM, "Task master", player, player.inventory[1])
@@ -104,7 +105,7 @@ class MaxCapeTest {
         InteractionListeners.run(MaxCape.HOOD, IntType.ITEM, "remove gem", player, player.inventory[1])
         Assertions.assertEquals(SuperiorItems.ETERNAL_GEM, player.inventory[0]?.id)
         Assertions.assertFalse(player.getAttribute(SuperiorItems.GEM_SET, false))
-        Assertions.assertEquals(0, core.api.getVarp(player, SuperiorItems.VARP), "and hides it again")
+        Assertions.assertEquals(0, core.api.getVarp(player, SuperiorItems.VARP) and SuperiorItems.GEM_BIT, "and hides it again")
     }
 
     @Test fun aPlainHelmetFitsAndAHoodWithoutOneIsNoHelmet() {
@@ -123,7 +124,10 @@ class MaxCapeTest {
         val player = TestUtils.getMockPlayer("attackhood-helmet")
         player.setAttribute("slayer-manager", SlayerManager(player))
         player.inventory.add(Item(Items.SLAYER_HELMET_13263), Item(Items.ATTACK_HOOD_9749))
+        // the client lists a hood's slayer helmet options only while one holds a helmet (rt4.AcademyItemOps)
+        Assertions.assertEquals(0, getVarp(player, SuperiorItems.VARP) and SuperiorItems.HOOD_BIT)
         Assertions.assertTrue(InteractionListeners.run(player.inventory[0], player.inventory[1], IntType.ITEM, player))
+        Assertions.assertEquals(SuperiorItems.HOOD_BIT, getVarp(player, SuperiorItems.VARP) and SuperiorItems.HOOD_BIT)
         val hood = player.inventory.toArray().filterNotNull().single()
         Assertions.assertEquals(Items.ATTACK_HOOD_9749, hood.id, "the same hood, its look kept")
         Assertions.assertEquals(0, MaxHood.helmet(hood))
@@ -137,6 +141,7 @@ class MaxCapeTest {
         InteractionListeners.run(Items.ATTACK_HOOD_9749, IntType.ITEM, "remove helmet", player, player.inventory[0])
         Assertions.assertNull(MaxHood.helmet(player.inventory[0]))
         Assertions.assertEquals(Items.SLAYER_HELMET_13263, player.inventory[1]?.id)
+        Assertions.assertEquals(0, getVarp(player, SuperiorItems.VARP) and SuperiorItems.HOOD_BIT)
     }
 
     @Test fun theMaxHoodAndASkillcapeHoodGiveTheHelmetBackWorn() {

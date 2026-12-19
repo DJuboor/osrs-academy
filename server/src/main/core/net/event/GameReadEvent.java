@@ -105,8 +105,8 @@ public final class GameReadEvent extends IoReadEvent {
 			//Authentic per-player per-tick limit on inbound packets
 			// academy: counted only up to the limit: the count is a byte, and counting the refused ones too wrapped it at 128,
 			// after which the next 138 of a tick went through
-			if (session.getPlayer().opCounts[opcode] >= 10) {
-				log(this.getClass(), Log.FINE, "Skipping packet " + opcode + " because already received more than 10!");
+			if (session.getPlayer().opCounts[opcode] >= limit(opcode)) {
+				log(this.getClass(), Log.FINE, "Skipping packet " + opcode + " because already received more than " + limit(opcode) + "!");
 				return;
 			}
 			session.getPlayer().opCounts[opcode]++;
@@ -120,6 +120,12 @@ public final class GameReadEvent extends IoReadEvent {
 				PacketProcessor.enqueue(processed);
 			}
 		}
+	}
+
+	/** academy: the drop packet (an item's fifth op, ITEM_ACTION_5) takes a backpack's worth a tick, for the client's Drop
+	 *  all; every other packet the authentic 10. */
+	static int limit(int opcode) {
+		return opcode == 135 ? 28 : 10;
 	}
 
 	/**

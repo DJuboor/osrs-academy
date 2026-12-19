@@ -144,6 +144,16 @@ public final class AcademyToolbelt {
 		}
 	}
 
+	/** The close a side tab's button or key sends while the panel is open; tests catch it. */
+	static Runnable closer = AcademyToolbelt::close;
+
+	/** A side tab was chosen, by its button or its key: the panel, open as the inventory's tab, closes with it, as Esc closes it. */
+	static void tabChosen() {
+		if (open()) {
+			closer.run();
+		}
+	}
+
 	/** Whether screen point x, y is over the list, as drawn. */
 	static boolean overList(int x, int y) {
 		return panel != null && list != null && panel.at(list, x, y);
@@ -225,6 +235,10 @@ public final class AcademyToolbelt {
 	public static boolean doAction(int i) {
 		int action = MiniMenu.actions[i] >= 2000 ? MiniMenu.actions[i] - 2000 : MiniMenu.actions[i];
 		int component = MiniMenu.intArgs2[i], child = component & 0xFFFF;
+		if (component >>> 16 == InterfaceList.topLevelInterface && MiniMenu.ops[i] != null && java.util.Arrays.asList(AcademyHotkeys.TABS).contains(MiniMenu.ops[i].toString())) {
+			tabChosen(); // a side tab's stone: the tab opens as ever
+			return false;
+		}
 		if (action != MiniMenu.UNKNOWN_9 || component >>> 16 != PANEL || (int) MiniMenu.keys[i] != USE_OP || child < SLOT || child >= SLOT + SLOTS) {
 			return false;
 		}

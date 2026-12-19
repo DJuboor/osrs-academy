@@ -3324,6 +3324,7 @@ fun applyPoison (entity: Entity, source: Entity, severity: Int) {
         } else {
             existingTimer.severity = severity
             existingTimer.damageSource = source
+            if (entity is Player) setVarp(entity, Poison.VARP, severity) // academy: the client's poison varp
         }
     } else {
         registerTimer(entity, spawnTimer<Poison>(source, severity))

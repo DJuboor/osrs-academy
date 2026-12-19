@@ -39,6 +39,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.client.util.InventoryGain;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
 import net.runelite.api.Player;
@@ -78,6 +79,8 @@ public class MiningPlugin extends Plugin
 
 	@Inject
 	private Client client;
+
+	private final InventoryGain mined = new InventoryGain();
 
 	@Inject
 	private OverlayManager overlayManager;
@@ -158,6 +161,10 @@ public class MiningPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick gameTick)
 	{
+		for (int n = mined.tick(client); n > 0 && session != null; n--)
+		{
+			session.incrementMined();
+		}
 		respawns.removeIf(RockRespawn::isExpired);
 		checkRocks();
 
@@ -253,7 +260,7 @@ public class MiningPlugin extends Plugin
 			else if (MINED_PATTERN.matcher(event.getMessage()).matches() && session != null)
 			{
 				session.setLastMined();
-				session.incrementMined();
+				mined.message(); // counted at the tick: a batch's ore (InventoryGain)
 			}
 		}
 	}

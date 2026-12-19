@@ -679,7 +679,8 @@ public final class AcademyDriver {
 				return GlRenderer.enabled == on ? "ok " + (on ? "gl " + GlRenderer.canvasWidth + "x" + GlRenderer.canvasHeight : "sd") : "err still " + (GlRenderer.enabled ? "gl" : "sd");
 			}
 			case "varp": { // set a varp as if the world had sent it (a client half before its world half): varp id value
-				VarpDomain.varp[Integer.parseInt(a[1])] = Integer.parseInt(a[2]);
+				int id = Integer.parseInt(a[1]), value = Integer.parseInt(a[2]);
+				AcademyRuneLite.clientThreadLater(() -> VarpDomain.set(value, id)); // its scripts and RuneLite's VarbitChanged too
 				return "ok";
 			}
 			case "rsconfig": { // a plugin's setting for an account (Quest Helper's selectedQuest): rsconfig account group key value (the rest of the line)

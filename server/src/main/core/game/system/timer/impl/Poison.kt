@@ -21,8 +21,11 @@ import org.json.simple.*
 **/
 class Poison : PersistTimer (30, "poison", flags = arrayOf(TimerFlag.ClearOnDeath)) {
     companion object {
-        /** academy: 1 while the player is poisoned; the academy client turns the hitpoints orb and health bar green (the client's AcademyPoison). */
+        /** academy: OSRS's poison varp's value, while poisoned: the severity (its next hit a fifth of it, rounded up), or
+         *  past [VENOM] for venom (content.boss.zulrah.Venom); 0 when neither. The academy client greens the hitpoints orb
+         *  and health bar while it is set (AcademyPoison) and its Poison plugin reads it. */
         const val VARP = 3446
+        const val VENOM = 1_000_000
     }
 
     lateinit var damageSource: Entity
@@ -41,7 +44,7 @@ class Poison : PersistTimer (30, "poison", flags = arrayOf(TimerFlag.ClearOnDeat
 	
 	override fun onRegister(entity : Entity) {
 		if (entity is Player) {
-			setVarp(entity, VARP, 1) // academy: the client's green orb and health bar
+			setVarp(entity, VARP, severity) // academy: OSRS's poison varp, for the client's green orb, health bar and Poison plugin
 			sendMessage(entity, "You have been poisoned.")
 			entity.debug("[Poison] -> Received for $severity severity.")
 		}
@@ -76,6 +79,8 @@ class Poison : PersistTimer (30, "poison", flags = arrayOf(TimerFlag.ClearOnDeat
 
         if (severity == 0 && entity is Player)
             sendMessage(entity, "The poison has worn off.")
+        else if (entity is Player)
+            setVarp(entity, VARP, severity) // academy: the next hit's severity
         return severity > 0
     }
 

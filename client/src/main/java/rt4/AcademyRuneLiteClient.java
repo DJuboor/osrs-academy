@@ -363,9 +363,19 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 			return null;
 		}
 		SoftwareSprite s = SpriteLoader.loadSoftwareSprite(0, client.js5Archive8, id);
-		if (s == null) {
+		return s == null ? null : image(s);
+	}
+
+	/** A hitsplat's sprite (530's hitmarks: 2 is poison's green) as a new image, or null; on the game thread. */
+	public static java.awt.image.BufferedImage hitmark(int type) {
+		if (client.js5Archive8 == null || !client.js5Archive8.isFileReady(Sprites.hitmarksId)) {
 			return null;
 		}
+		SoftwareSprite[] all = SpriteLoader.loadSoftwareSprites(Sprites.hitmarksId, client.js5Archive8);
+		return all == null || type < 0 || type >= all.length || all[type] == null ? null : image(all[type]);
+	}
+
+	private static java.awt.image.BufferedImage image(SoftwareSprite s) {
 		// SoftwareSprite's innerWidth/innerHeight are the whole sprite, width/height its pixels' block at the offsets
 		java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(s.innerWidth, s.innerHeight, java.awt.image.BufferedImage.TYPE_INT_ARGB);
 		for (int y = 0; y < s.height; y++) {

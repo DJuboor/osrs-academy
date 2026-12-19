@@ -295,7 +295,8 @@ public class Cs1ScriptRunner {
 			Rasteriser.prepare();
 		}
 
-		for (@Pc(18) int i = 0; i < components.length; i++) {
+		for (@Pc(18) int k = 0; k < components.length; k++) {
+			int i = AcademyBarrowsTeleport.drawIndex(components, k); // academy: the added spell in its book's turn, under the tooltip
 			@Pc(30) Component component = components[i];
 			if (component != null && (component.overlayer == layer || layer == 0xabcdabcd && component == draggedComponent)) {
 				@Pc(57) int rectangle;
