@@ -24,12 +24,13 @@ test:
     step agents sh -c 'cd agents && env -u JUST_JUSTFILE just test'
     h=$({{cfg}} get test_host)
     if [ "$h" = local ]; then echo "research: the kernel's tests run on config.yaml's test_host (cargo there): none here"; exit 0; fi
-    # the kernel and the golden files it replays (server/src/test/kernel-golden: research/rl/kernel/tests/golden links
-    # to them) in the test host's copy of this checkout, laid out as the repo; its build output there is kept
+    # the kernel, the golden files it replays (server/src/test/kernel-golden: research/rl/kernel/tests/golden links
+    # to them) and the kit item table its tests read (rs_rl/byok_items.json) in the test host's copy of this checkout, laid out as the repo; its build output there is kept
     R=$({{cfg}} get data_dir); name=$(basename "$(cd .. && pwd)"); d=${R#\~/}/compile/$name
     ssh "$h" "mkdir -p $R/compile/$name/research/rl $R/compile/$name/server/src/test" &&
       rsync -a --delete --exclude target rl/kernel "$h:$d/research/rl/" &&
-      rsync -a --delete ../server/src/test/kernel-golden "$h:$d/server/src/test/" || exit 1
+      rsync -a --delete ../server/src/test/kernel-golden "$h:$d/server/src/test/" &&
+      ssh "$h" "mkdir -p $R/compile/$name/research/rl/rs_rl" && rsync -a rl/rs_rl/byok_items.json "$h:$d/research/rl/rs_rl/" || exit 1
     cs=$({{cfg}} get test_cpuset)  # off the cores of worlds that run on the same host
     step kernel ssh "$h" "cd $R/compile/$name/research/rl/kernel && ${cs:+taskset -c $cs} cargo test --release -q 2>&1 | grep -E '^test result|^error|FAILED|panicked'; exit \${PIPESTATUS[0]}"
 
