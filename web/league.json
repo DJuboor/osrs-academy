@@ -4677,6 +4677,1122 @@
    "rank": 4
   },
   {
+   "name": "claude-fable-5-2@max",
+   "kind": "bench",
+   "tasks": {
+    "duel-kits": {
+     "rating": 1169.4,
+     "lo": 1145.7,
+     "hi": 1195.9,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-duel-kits-20261219-053916",
+       "rating": 1169.4,
+       "lo": 1145.7,
+       "hi": 1195.9
+      }
+     ],
+     "games": 1536.0,
+     "win_share": 0.6176,
+     "score_share": 0.6176,
+     "measure": {
+      "games": 1024,
+      "win_rate": [
+       0.7949,
+       0.7686,
+       0.8193
+      ],
+      "score_share": [
+       0.7949,
+       0.7686,
+       0.8193
+      ],
+      "said": "79% won"
+     }
+    },
+    "jad": {
+     "rating": 1085.9,
+     "lo": 1061.3,
+     "hi": 1112.7,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-jad-20261219-053916",
+       "rating": 1085.9,
+       "lo": 1061.3,
+       "hi": 1112.7
+      }
+     ],
+     "games": 1536.0,
+     "win_share": 0.6579,
+     "score_share": 0.6579,
+     "measure": {
+      "fights": 128,
+      "kill_rate": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "kill_ticks": [
+       4589.1328,
+       4574.1789,
+       4604.2744
+      ],
+      "failed_waves": null,
+      "said": "100% completed, 4,589 ticks a run"
+     }
+    },
+    "duel-byok": {
+     "rating": 1401.7,
+     "lo": 1370.6,
+     "hi": 1430.5,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-duel-byok-20261219-053916",
+       "rating": 1401.7,
+       "lo": 1370.6,
+       "hi": 1430.5
+      }
+     ],
+     "games": 1536.0,
+     "win_share": 0.7537,
+     "score_share": 0.7537,
+     "measure": {
+      "games": 1024,
+      "win_rate": [
+       0.9854,
+       0.9775,
+       0.9922
+      ],
+      "score_share": [
+       0.9883,
+       0.9819,
+       0.9937
+      ],
+      "said": "99% won"
+     }
+    },
+    "fight-pit": {
+     "rating": 1159.7,
+     "lo": 1114.1,
+     "hi": 1205.8,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-fight-pit-20261219-053916",
+       "rating": 1159.7,
+       "lo": 1114.1,
+       "hi": 1205.8
+      }
+     ],
+     "games": 444.0,
+     "win_share": 0.6572,
+     "score_share": 0.6651,
+     "measure": {
+      "games": 284,
+      "win_rate": [
+       0.8275,
+       0.7817,
+       0.8697
+      ],
+      "score_share": [
+       0.8275,
+       0.7817,
+       0.8697
+      ],
+      "said": "83% won"
+     }
+    },
+    "bounty-hunter": {
+     "rating": 1295.7,
+     "lo": 1264.6,
+     "hi": 1327.8,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-bounty-hunter-20261219-053916",
+       "rating": 1295.7,
+       "lo": 1264.6,
+       "hi": 1327.8
+      }
+     ],
+     "games": 1536.0,
+     "win_share": 0.7137,
+     "score_share": 0.7137,
+     "measure": {
+      "games": 1024,
+      "win_rate": [
+       0.9902,
+       0.9834,
+       0.9951
+      ],
+      "score_share": [
+       0.9902,
+       0.9834,
+       0.9951
+      ],
+      "said": "99% won"
+     }
+    },
+    "wilderness": {
+     "rating": 1105.5,
+     "lo": 1078.3,
+     "hi": 1136.4,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-wilderness-20261219-053916",
+       "rating": 1105.5,
+       "lo": 1078.3,
+       "hi": 1136.4
+      }
+     ],
+     "games": 1536.0,
+     "win_share": 0.618,
+     "score_share": 0.6186,
+     "measure": {
+      "games": 1024,
+      "win_rate": [
+       0.9902,
+       0.9834,
+       0.9961
+      ],
+      "score_share": [
+       0.9912,
+       0.9854,
+       0.9966
+      ],
+      "said": "99% won"
+     }
+    },
+    "castle-wars": {
+     "rating": 982.6,
+     "lo": 904.6,
+     "hi": 1056.4,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-castle-wars-20261219-053916",
+       "rating": 982.6,
+       "lo": 904.6,
+       "hi": 1056.4
+      }
+     ],
+     "games": 192.0,
+     "win_share": 0.6306,
+     "score_share": 0.6306,
+     "measure": {
+      "games": 128,
+      "win_rate": [
+       0.8828,
+       0.8281,
+       0.9375
+      ],
+      "score_share": [
+       0.8828,
+       0.8281,
+       0.9375
+      ],
+      "count": "captures",
+      "for": [
+       9.3125,
+       7.7812,
+       10.8125
+      ],
+      "against": [
+       0.0703,
+       0.0312,
+       0.1172
+      ],
+      "margin": [
+       9.2422,
+       7.6953,
+       10.7504
+      ],
+      "said": "88% won, 9.3 captures to 0.1"
+     }
+    },
+    "fist-of-guthix": {
+     "rating": 1045.8,
+     "lo": 1009.5,
+     "hi": 1073.4,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-fist-of-guthix-20261219-053916",
+       "rating": 1045.8,
+       "lo": 1009.5,
+       "hi": 1073.4
+      }
+     ],
+     "games": 1152.0,
+     "win_share": 0.5466,
+     "score_share": 0.5466,
+     "measure": {
+      "games": 768,
+      "win_rate": [
+       0.7578,
+       0.7266,
+       0.7878
+      ],
+      "score_share": [
+       0.7578,
+       0.7266,
+       0.7878
+      ],
+      "count": "charges",
+      "for": [
+       1843.0,
+       1717.8427,
+       1975.7457
+      ],
+      "against": [
+       405.8307,
+       366.5418,
+       445.7086
+      ],
+      "margin": [
+       1437.1693,
+       1287.221,
+       1591.6795
+      ],
+      "said": "76% won, 1843.0 charges to 405.8"
+     }
+    },
+    "stealing-creation": {
+     "rating": 1196.2,
+     "lo": 1127.4,
+     "hi": 1274.3,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-stealing-creation-20261219-053916",
+       "rating": 1196.2,
+       "lo": 1127.4,
+       "hi": 1274.3
+      }
+     ],
+     "games": 191.99999999999997,
+     "win_share": 0.6696,
+     "score_share": 0.6696,
+     "measure": {
+      "games": 128,
+      "win_rate": [
+       0.9688,
+       0.9375,
+       0.9922
+      ],
+      "score_share": [
+       0.9688,
+       0.9375,
+       0.9922
+      ],
+      "count": "points",
+      "for": [
+       769900.2734,
+       724552.2334,
+       811813.7598
+      ],
+      "against": [
+       156671.1484,
+       133247.7102,
+       180490.9707
+      ],
+      "margin": [
+       613229.125,
+       560292.8303,
+       664780.6082
+      ],
+      "said": "97% won, 769900.3 points to 156671.1"
+     }
+    },
+    "graardor": {
+     "rating": 1156.2,
+     "lo": 1114.0,
+     "hi": 1199.7,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-graardor-20261219-053916",
+       "rating": 1156.2,
+       "lo": 1114.0,
+       "hi": 1199.7
+      }
+     ],
+     "games": 768.0,
+     "win_share": 0.6675,
+     "score_share": 0.6701,
+     "measure": {
+      "fights": 64,
+      "kills_per_hour": [
+       18.6562,
+       16.9688,
+       20.3125
+      ],
+      "damage_per_tick": [
+       0.8883,
+       0.8317,
+       0.9461
+      ],
+      "said": "18.66 kills an hour, 0.89 damage a tick"
+     }
+    },
+    "zilyana": {
+     "rating": 1150.4,
+     "lo": 1118.4,
+     "hi": 1181.2,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-zilyana-20261219-053916",
+       "rating": 1150.4,
+       "lo": 1118.4,
+       "hi": 1181.2
+      }
+     ],
+     "games": 768.0,
+     "win_share": 0.7031,
+     "score_share": 0.7031,
+     "measure": {
+      "fights": 64,
+      "kills_per_hour": [
+       9.875,
+       8.8125,
+       10.9688
+      ],
+      "damage_per_tick": [
+       0.5305,
+       0.4903,
+       0.571
+      ],
+      "said": "9.88 kills an hour, 0.53 damage a tick"
+     }
+    },
+    "corp": {
+     "rating": 1112.7,
+     "lo": 1037.5,
+     "hi": 1194.2,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-corp-20261219-053916",
+       "rating": 1112.7,
+       "lo": 1037.5,
+       "hi": 1194.2
+      }
+     ],
+     "games": 192.0,
+     "win_share": 0.7156,
+     "score_share": 0.7182,
+     "measure": {
+      "fights": 16,
+      "kills_per_hour": [
+       21.625,
+       19.875,
+       23.0031
+      ],
+      "damage_per_tick": [
+       8.1738,
+       7.7772,
+       8.5365
+      ],
+      "said": "21.62 kills an hour, 8.17 damage a tick"
+     }
+    },
+    "zuk": {
+     "rating": 1093.9,
+     "lo": 1064.6,
+     "hi": 1117.5,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-zuk-20261219-053916",
+       "rating": 1093.9,
+       "lo": 1064.6,
+       "hi": 1117.5
+      }
+     ],
+     "games": 1536.0,
+     "win_share": 0.6489,
+     "score_share": 0.6512,
+     "measure": {
+      "fights": 128,
+      "kill_rate": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "kill_ticks": null,
+      "failed_waves": [
+       50.4141,
+       49.7344,
+       51.0314
+      ],
+      "said": "0% completed, 50.4 waves cleared a failed run"
+     }
+    },
+    "kalphite-king": {
+     "rating": 1257.9,
+     "lo": 1202.0,
+     "hi": 1322.4,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-kalphite-king-20261219-053916",
+       "rating": 1257.9,
+       "lo": 1202.0,
+       "hi": 1322.4
+      }
+     ],
+     "games": 383.99999999999994,
+     "win_share": 0.7699,
+     "score_share": 0.7712,
+     "measure": {
+      "fights": 32,
+      "kills_per_hour": [
+       14.375,
+       13.5625,
+       15.1875
+      ],
+      "damage_per_tick": [
+       14.4205,
+       13.8826,
+       14.9434
+      ],
+      "said": "14.38 kills an hour, 14.42 damage a tick"
+     }
+    },
+    "rise-of-the-six": {
+     "rating": 1721.0,
+     "lo": 1628.9,
+     "hi": 1790.8,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-rise-of-the-six-20261219-053916",
+       "rating": 1721.0,
+       "lo": 1628.9,
+       "hi": 1790.8
+      }
+     ],
+     "games": 383.99999999999994,
+     "win_share": 0.8585,
+     "score_share": 0.8585,
+     "measure": {
+      "fights": 32,
+      "kills_per_hour": [
+       18.1875,
+       16.3125,
+       19.875
+      ],
+      "damage_per_tick": [
+       23.3086,
+       21.9884,
+       24.587
+      ],
+      "said": "18.19 kills an hour, 23.31 damage a tick"
+     }
+    },
+    "clan-wars": {
+     "rating": 1091.2,
+     "lo": 1038.9,
+     "hi": 1159.7,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-clan-wars-20261219-053916",
+       "rating": 1091.2,
+       "lo": 1038.9,
+       "hi": 1159.7
+      }
+     ],
+     "games": 384.0,
+     "win_share": 0.6661,
+     "score_share": 0.6661,
+     "measure": {
+      "games": 256,
+      "win_rate": [
+       0.9414,
+       0.9102,
+       0.9688
+      ],
+      "score_share": [
+       0.9414,
+       0.9102,
+       0.9688
+      ],
+      "count": "fighters standing",
+      "for": [
+       16.168,
+       15.4414,
+       16.8282
+      ],
+      "against": [
+       0.4219,
+       0.2227,
+       0.6602
+      ],
+      "margin": [
+       15.7461,
+       14.8514,
+       16.5352
+      ],
+      "said": "94% won, 16.2 fighters standing to 0.4"
+     }
+    },
+    "flip": {
+     "rating": 1587.1,
+     "lo": 1489.2,
+     "hi": 1702.1,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-flip-20261219-053916",
+       "rating": 1587.1,
+       "lo": 1489.2,
+       "hi": 1702.1
+      }
+     ],
+     "games": 160.0,
+     "win_share": 0.7622,
+     "score_share": 0.7622,
+     "measure": {
+      "seeds": 16,
+      "score": [
+       0.5104,
+       0.4485,
+       0.5755
+      ],
+      "return": [
+       0.5104,
+       0.4485,
+       0.5755
+      ],
+      "said": "+51.04% a run"
+     }
+    },
+    "merch": {
+     "rating": 1488.5,
+     "lo": 1351.1,
+     "hi": 1576.2,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-merch-20261219-053916",
+       "rating": 1488.5,
+       "lo": 1351.1,
+       "hi": 1576.2
+      }
+     ],
+     "games": 160.0,
+     "win_share": 0.7263,
+     "score_share": 0.7263,
+     "measure": {
+      "seeds": 16,
+      "score": [
+       0.1343,
+       0.1068,
+       0.16
+      ],
+      "return": [
+       0.1343,
+       0.1068,
+       0.16
+      ],
+      "said": "+13.43% a run"
+     }
+    },
+    "source": {
+     "rating": 1121.3,
+     "lo": 1083.3,
+     "hi": 1158.4,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-source-20261219-053916",
+       "rating": 1121.3,
+       "lo": 1083.3,
+       "hi": 1158.4
+      }
+     ],
+     "games": 640.0,
+     "win_share": 0.7481,
+     "score_share": 0.7481,
+     "measure": {
+      "seeds": 64,
+      "score": [
+       0.2231,
+       0.2086,
+       0.2372
+      ],
+      "filled": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "cost_vs_ask": [
+       0.8196,
+       0.81,
+       0.8295
+      ],
+      "said": "100% of the order filled at 82% of the ask"
+     }
+    },
+    "craft": {
+     "rating": 1275.7,
+     "lo": 1190.2,
+     "hi": 1369.9,
+     "n_sessions": 1,
+     "sessions": [
+      {
+       "job": "claude-fable-5-2_max-craft-20261219-053916",
+       "rating": 1275.7,
+       "lo": 1190.2,
+       "hi": 1369.9
+      }
+     ],
+     "games": 176.0,
+     "win_share": 0.7566,
+     "score_share": 0.7566,
+     "measure": {
+      "seeds": 16,
+      "score": [
+       0.474,
+       0.3103,
+       0.6671
+      ],
+      "return": [
+       0.474,
+       0.3103,
+       0.6671
+      ],
+      "said": "+47.40% a run"
+     }
+    }
+   },
+   "model": "claude-fable-5-2",
+   "effort": "max",
+   "agent": "claude-code",
+   "sessions": [
+    {
+     "task": "duel-kits",
+     "job": "claude-fable-5-2_max-duel-kits-20261219-053916",
+     "fingerprint": "30a05ac5e14e4d406be99248c23d3886b56eec02ec234df4e1fe399cb70a3a13",
+     "tokens": {
+      "input": 12626146,
+      "cached": 12361119,
+      "cache_write": 264881,
+      "cache_write_1h": 264881,
+      "output": 133925
+     },
+     "cost_usd": 12.0685,
+     "tool_calls": 81,
+     "runtime_s": 1573.2,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.873
+     }
+    },
+    {
+     "task": "jad",
+     "job": "claude-fable-5-2_max-jad-20261219-053916",
+     "fingerprint": "16b9f62c7b86eb22b0987e413f5c38840cda9b640635fc8ea79d8adbd5ffd41a",
+     "tokens": {
+      "input": 11952782,
+      "cached": 11705656,
+      "cache_write": 246996,
+      "cache_write_1h": 246996,
+      "output": 117625
+     },
+     "cost_usd": 10.9991,
+     "tool_calls": 68,
+     "runtime_s": 1757.4,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.822
+     }
+    },
+    {
+     "task": "duel-byok",
+     "job": "claude-fable-5-2_max-duel-byok-20261219-053916",
+     "fingerprint": "ca2922beb728ac4977b0b103009814019f8fa2e2eecf3b1092a66f0d0039492a",
+     "tokens": {
+      "input": 12531116,
+      "cached": 12266575,
+      "cache_write": 264415,
+      "cache_write_1h": 264415,
+      "output": 125769
+     },
+     "cost_usd": 11.7157,
+     "tool_calls": 67,
+     "runtime_s": 1667.3,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.843
+     }
+    },
+    {
+     "task": "fight-pit",
+     "job": "claude-fable-5-2_max-fight-pit-20261219-053916",
+     "fingerprint": "f36ece7170a413448ae86d63a1cd691e07d362cf57e667f2b16d04e26e123acf",
+     "tokens": {
+      "input": 8593478,
+      "cached": 8398068,
+      "cache_write": 195286,
+      "cache_write_1h": 195286,
+      "output": 89106
+     },
+     "cost_usd": 8.3694,
+     "tool_calls": 69,
+     "runtime_s": 1649.0,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.915
+     }
+    },
+    {
+     "task": "bounty-hunter",
+     "job": "claude-fable-5-2_max-bounty-hunter-20261219-053916",
+     "fingerprint": "e1e4752f9b329dd1f47b73b6f5a1cd74c0cb941dfcea8d299f698e4ad7e12f9a",
+     "tokens": {
+      "input": 12025549,
+      "cached": 11759857,
+      "cache_write": 265562,
+      "cache_write_1h": 265562,
+      "output": 125138
+     },
+     "cost_usd": 11.6075,
+     "tool_calls": 73,
+     "runtime_s": 1572.9,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.873
+     }
+    },
+    {
+     "task": "wilderness",
+     "job": "claude-fable-5-2_max-wilderness-20261219-053916",
+     "fingerprint": "5f8d1bb77d7b2387491ead953ac4192fcde0d1a7a123c64af24e2580c0a481f1",
+     "tokens": {
+      "input": 10334698,
+      "cached": 10070471,
+      "cache_write": 264117,
+      "cache_write_1h": 264117,
+      "output": 134412
+     },
+     "cost_usd": 11.6173,
+     "tool_calls": 62,
+     "runtime_s": 1576.7,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.875
+     }
+    },
+    {
+     "task": "castle-wars",
+     "job": "claude-fable-5-2_max-castle-wars-20261219-053916",
+     "fingerprint": "1a265ae4196aaaa099168e8a3bee73bbdf2fe56040e3807ff139b5b4dc5f798b",
+     "tokens": {
+      "input": 7988013,
+      "cached": 7771352,
+      "cache_write": 216557,
+      "cache_write_1h": 216557,
+      "output": 102426
+     },
+     "cost_usd": 9.1171,
+     "tool_calls": 57,
+     "runtime_s": 1619.2,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.899
+     }
+    },
+    {
+     "task": "fist-of-guthix",
+     "job": "claude-fable-5-2_max-fist-of-guthix-20261219-053916",
+     "fingerprint": "0017a08306f12e10c7fc03cd7b717bd12fafbf31f248b797cc77668b21063c50",
+     "tokens": {
+      "input": 11352841,
+      "cached": 11084465,
+      "cache_write": 268250,
+      "cache_write_1h": 268250,
+      "output": 142051
+     },
+     "cost_usd": 12.1919,
+     "tool_calls": 77,
+     "runtime_s": 1609.7,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.893
+     }
+    },
+    {
+     "task": "stealing-creation",
+     "job": "claude-fable-5-2_max-stealing-creation-20261219-053916",
+     "fingerprint": "c409aa14e850a9c686bbeda76025c653693c02efff6eeea2c62cdf5c42c9b3d0",
+     "tokens": {
+      "input": 5380797,
+      "cached": 5194061,
+      "cache_write": 186652,
+      "cache_write_1h": 186652,
+      "output": 99733
+     },
+     "cost_usd": 8.0152,
+     "tool_calls": 50,
+     "runtime_s": 1656.2,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.919
+     }
+    },
+    {
+     "task": "graardor",
+     "job": "claude-fable-5-2_max-graardor-20261219-053916",
+     "fingerprint": "ec2695e11968ac816afc041b4e8b921a6f316ebc24edaa48b49466a9f0c1a0eb",
+     "tokens": {
+      "input": 12950114,
+      "cached": 12692755,
+      "cache_write": 257207,
+      "cache_write_1h": 257207,
+      "output": 121711
+     },
+     "cost_usd": 11.5235,
+     "tool_calls": 82,
+     "runtime_s": 1562.4,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.867
+     }
+    },
+    {
+     "task": "zilyana",
+     "job": "claude-fable-5-2_max-zilyana-20261219-053916",
+     "fingerprint": "4ca9ddd3f073349038cd31ad598f9d156f855b61b7b926114f47f7f0d1441b95",
+     "tokens": {
+      "input": 14530652,
+      "cached": 14270863,
+      "cache_write": 259617,
+      "cache_write_1h": 259617,
+      "output": 139184
+     },
+     "cost_usd": 12.5768,
+     "tool_calls": 89,
+     "runtime_s": 1760.9,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.856
+     }
+    },
+    {
+     "task": "corp",
+     "job": "claude-fable-5-2_max-corp-20261219-053916",
+     "fingerprint": "df4c283ce9b25c33f570f18afb6ba7b38fec02379e39eb681d70f76aed56ea83",
+     "tokens": {
+      "input": 9920351,
+      "cached": 9689557,
+      "cache_write": 230674,
+      "cache_write_1h": 230674,
+      "output": 130575
+     },
+     "cost_usd": 10.8527,
+     "tool_calls": 72,
+     "runtime_s": 1612.3,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.895
+     }
+    },
+    {
+     "task": "zuk",
+     "job": "claude-fable-5-2_max-zuk-20261219-053916",
+     "fingerprint": "25bf47c4098016faad94c993c18a7311eeb2c1cb1a091b546e951d18f33777d1",
+     "tokens": {
+      "input": 6086507,
+      "cached": 5876363,
+      "cache_write": 210056,
+      "cache_write_1h": 210056,
+      "output": 88385
+     },
+     "cost_usd": 8.0723,
+     "tool_calls": 52,
+     "runtime_s": 1693.6,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.94
+     }
+    },
+    {
+     "task": "kalphite-king",
+     "job": "claude-fable-5-2_max-kalphite-king-20261219-053916",
+     "fingerprint": "43920e872082d85a9acacdbb755f0a48cb055ed42fb5271b0feec9ecf376723d",
+     "tokens": {
+      "input": 14947720,
+      "cached": 14693017,
+      "cache_write": 254551,
+      "cache_write_1h": 254551,
+      "output": 123344
+     },
+     "cost_usd": 11.9464,
+     "tool_calls": 87,
+     "runtime_s": 1794.1,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.862
+     }
+    },
+    {
+     "task": "rise-of-the-six",
+     "job": "claude-fable-5-2_max-rise-of-the-six-20261219-053916",
+     "fingerprint": "4f1295488a1576b81b18fcce0ed5ff8147fd83fbf33eff948d4f79e9936960bc",
+     "tokens": {
+      "input": 11299463,
+      "cached": 11043124,
+      "cache_write": 256215,
+      "cache_write_1h": 256215,
+      "output": 116734
+     },
+     "cost_usd": 10.9784,
+     "tool_calls": 70,
+     "runtime_s": 1794.9,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.858
+     }
+    },
+    {
+     "task": "clan-wars",
+     "job": "claude-fable-5-2_max-clan-wars-20261219-053916",
+     "fingerprint": "a592a49f91729db49db7c3fd461848425381b257a22821aeaa0ccd8f0cbf2483",
+     "tokens": {
+      "input": 8608639,
+      "cached": 8379651,
+      "cache_write": 228878,
+      "cache_write_1h": 228878,
+      "output": 116796
+     },
+     "cost_usd": 10.0107,
+     "tool_calls": 61,
+     "runtime_s": 1564.7,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.868
+     }
+    },
+    {
+     "task": "flip",
+     "job": "claude-fable-5-2_max-flip-20261219-053916",
+     "fingerprint": "bad3f453d04098335cc3cdc4a261108cde174a46cf911dd6e9c80005c1995b39",
+     "tokens": {
+      "input": 3533868,
+      "cached": 3380274,
+      "cache_write": 153534,
+      "cache_write_1h": 153534,
+      "output": 91139
+     },
+     "cost_usd": 6.7786,
+     "tool_calls": 37,
+     "runtime_s": 1650.4,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.916
+     }
+    },
+    {
+     "task": "merch",
+     "job": "claude-fable-5-2_max-merch-20261219-053916",
+     "fingerprint": "8a4904dc96a31f8b24a0c91db26004dfd73b525e795d93cdbc08ec8c3cde3fb6",
+     "tokens": {
+      "input": 4552950,
+      "cached": 4408366,
+      "cache_write": 144500,
+      "cache_write_1h": 144500,
+      "output": 85720
+     },
+     "cost_usd": 6.6231,
+     "tool_calls": 48,
+     "runtime_s": 1574.3,
+     "stops": {
+      "n": 1,
+      "sent_back": 0,
+      "first": 0.874
+     }
+    },
+    {
+     "task": "source",
+     "job": "claude-fable-5-2_max-source-20261219-053916",
+     "fingerprint": "aa327d5e2bc4786a11180cb98fd9b7b8c9941d1de3e385e596d09ec979c4733e",
+     "tokens": {
+      "input": 7431488,
+      "cached": 7243703,
+      "cache_write": 187681,
+      "cache_write_1h": 187681,
+      "output": 124745
+     },
+     "cost_usd": 9.4423,
+     "tool_calls": 60,
+     "runtime_s": 1787.2,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.863
+     }
+    },
+    {
+     "task": "craft",
+     "job": "claude-fable-5-2_max-craft-20261219-053916",
+     "fingerprint": "8c698796cf0aff15f50328a82fd93d3018c89234168ec6170e2ef142974c8e97",
+     "tokens": {
+      "input": 6792357,
+      "cached": 6611844,
+      "cache_write": 180419,
+      "cache_write_1h": 180419,
+      "output": 103846
+     },
+     "cost_usd": 8.3637,
+     "tool_calls": 52,
+     "runtime_s": 1742.9,
+     "stops": {
+      "n": 2,
+      "sent_back": 1,
+      "first": 0.865
+     }
+    }
+   ],
+   "headline": 1189.1,
+   "headline_lo": 1142.5,
+   "headline_hi": 1236.2,
+   "economy": 1368.1,
+   "cost_usd": 10.14,
+   "tokens_in": 9671976,
+   "tokens_out": 115618,
+   "tool_calls": 65.7,
+   "runtime_s": 1661,
+   "lab": "anthropic",
+   "lab_name": "Anthropic",
+   "title": "Claude Fable 5.2",
+   "released": "2026-11-09",
+   "rank": 5
+  },
+  {
    "name": "r39-v22-s1-u00168",
    "kind": "reference",
    "tasks": {
