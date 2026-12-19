@@ -14,7 +14,7 @@ import org.junit.jupiter.api.TestInstance
 import org.rs09.consts.Items
 import java.io.File
 
-/** An account buys at most an item's buy limit (item_configs.json's ge_buy_limit) in four hours from its first buy; the bots have no limit. */
+/** An account (a login, its characters together) buys at most an item's buy limit (item_configs.json's ge_buy_limit) in four hours from its first buy; the bots have no limit. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS) class BuyLimitTest {
     companion object {
         private const val DB = "buy_limit_test.db"
@@ -50,6 +50,23 @@ import java.io.File
         GrandExchange.exchange(second, seller)
         assertEquals(10, second.completedAmount, "the window never reset")
         assertEquals(OfferState.COMPLETED, second.offerState)
+    }
+
+    @Test fun aLoginsCharactersShareOneLimit() {
+        // 7202 and 7203 are characters of 7201's login; 7204 is a login of its own
+        platform.market.LimitHolder.record(7202, 7201)
+        platform.market.LimitHolder.record(7203, 7201)
+        val seller = offer(100, true, uid = 7200)
+        val first = offer(6, false, uid = 7202)
+        GrandExchange.exchange(first, seller)
+        assertEquals(6, first.completedAmount)
+        val second = offer(10, false, uid = 7203)
+        GrandExchange.exchange(second, seller)
+        assertEquals(4, second.completedAmount, "another character of the login bought a full limit")
+        assertEquals(0, BuyLimit.left(7201, AGS), "the login's own character")
+        assertEquals(10, BuyLimit.left(7204, AGS), "another login has its own limit")
+        platform.market.LimitHolder.forget()
+        assertEquals(0, BuyLimit.left(7202, AGS), "the holder is in the database, not the process")
     }
 
     @Test fun theBotsAndResidentsBuyPastTheLimit() {

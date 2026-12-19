@@ -257,10 +257,10 @@ object BotMarket {
         }
     }
 
-    /** How many of [item] the bots still buy from account [uid] this hour: what is left of its cap and of the world's. */
+    /** How many of [item] the bots still buy from account [uid] this hour (its login's, [LimitHolder]): what is left of its cap and of the world's. */
     fun capLeft(uid: Int, item: Int, now: Long = platform.clock.GameClock.millis()): Int {
         val cap = capPerHour(item)
-        return max(0, min(cap - used(uid.toString(), item, now), cap * worldCaps() - used(WORLD, item, now)))
+        return max(0, min(cap - used(LimitHolder.of(uid).toString(), item, now), cap * worldCaps() - used(WORLD, item, now)))
     }
 
     /** A resident's offer (platform.bots.BotExchange): a world bot's, not a person's. */
@@ -345,7 +345,7 @@ object BotMarket {
             left -= k; n += k
         }
         if (n < 1) return 0
-        count(offer.playerUID.toString(), item, n, now)
+        count(LimitHolder.of(offer.playerUID).toString(), item, n, now)
         count(WORLD, item, n, now)
         setHeld(item, b.stock)
         GEDB.run { saveBook(b, it) }
@@ -389,7 +389,7 @@ object BotMarket {
         val now = platform.clock.GameClock.millis()
         val amount = min(offer.amountLeft, capLeft(offer.playerUID, offer.itemID, now))
         if (amount < 1) return book
-        count(offer.playerUID.toString(), offer.itemID, amount, now)
+        count(LimitHolder.of(offer.playerUID).toString(), offer.itemID, amount, now)
         count(WORLD, offer.itemID, amount, now)
         soldToBots(offer, amount, bid)
         changed(offer)
@@ -425,7 +425,7 @@ object BotMarket {
         }
         val now = platform.clock.GameClock.millis()
         if (capLeft(uid, item, now) < amount) return 0
-        count(uid.toString(), item, amount, now)
+        count(LimitHolder.of(uid).toString(), item, amount, now)
         count(WORLD, item, amount, now)
         History.trade(item, amount, price, sellerBot = false, buyerBot = true)
         restock(item, amount)

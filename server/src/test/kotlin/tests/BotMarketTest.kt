@@ -57,6 +57,19 @@ import java.io.File
         assertEquals(1, BotMarket.buyFrom(offer(Items.DRAGON_LONGSWORD_1305, 1, 1, true, uid = 4343)), "another account has its own cap")
     }
 
+    @Test fun aLoginsCharactersShareOneHourlyCap() {
+        // one an hour of a dear rare, and a handful of a valuable, for the login, however many characters sell
+        platform.market.LimitHolder.record(4402, 4401)
+        platform.market.LimitHolder.record(4403, 4401)
+        PriceIndex.allowItem(Items.RUNE_PLATEBODY_1127)
+        val cap = BotMarket.capPerHour(Items.RUNE_PLATEBODY_1127)
+        assertEquals(true, cap >= 1, "cap $cap")
+        assertEquals(cap, BotMarket.buyFrom(offer(Items.RUNE_PLATEBODY_1127, cap + 3, 1, true, uid = 4402)))
+        assertEquals(0, BotMarket.buyFrom(offer(Items.RUNE_PLATEBODY_1127, 1, 1, true, uid = 4403)), "a second character sold past the login's cap")
+        assertEquals(0, BotMarket.capLeft(4401, Items.RUNE_PLATEBODY_1127), "the login's own character")
+        assertEquals(1, BotMarket.buyFrom(offer(Items.RUNE_PLATEBODY_1127, 1, 1, true, uid = 4404)), "another login has its own cap")
+    }
+
     @Test fun botsDontBuyRares() {
         PriceIndex.allowItem(Items.BLUE_PARTYHAT_1042)
         GEDB.run { it.createStatement().executeUpdate("UPDATE price_index SET value = 333300000 WHERE item_id = ${Items.BLUE_PARTYHAT_1042}") }

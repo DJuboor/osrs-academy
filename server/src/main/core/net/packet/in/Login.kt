@@ -275,6 +275,8 @@ object Login {
         }
         // academy: the character is recorded on this world for its account's list (platform.accounts.Characters), once a start
         if (!player.isArtificial) try { platform.accounts.Characters.seen(player.details.username) } catch (_: Exception) {}
+        // academy: its trades count against its login's exchange limits (platform.market.LimitHolder)
+        if (!player.isArtificial) try { platform.market.LimitHolder.seen(player) } catch (_: Exception) {}
         Repository.addPlayer(player)
         session.lastPing = System.currentTimeMillis()
         try {
