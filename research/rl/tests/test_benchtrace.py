@@ -1,7 +1,7 @@
 """A Bench session to read (rs_rl.benchtrace): its transcript short, the bot's code never in it, no secret either."""
 import json
 
-from rs_rl.benchtrace import stops_of, with_stops, census, one_line, scrubbed, spans, transcript
+from rs_rl.benchtrace import agy_spans, census, codex_spans, one_line, scrubbed, spans, stops_of, transcript, with_stops
 
 YARDSTICK = ('rated 813 (780-850) on 128 public seeds, the baseline at 1000; measured 21% completed (the baseline 59% completed)\n'
              '{\n "rating": 812.7,\n "against_baseline": {"won": 29}\n}\n\n[stdout]\nrated 813 ...')
@@ -58,6 +58,53 @@ def test_a_rating_is_read_however_the_session_prints_it():
         step(5, "02:00", "Done.")]}
     # Then each is a measurement of its own moment, from the output or else the words on it; a call that measures nothing is none
     assert [(r["t"], [m["rating"] for m in r["m"]]) for r in transcript(traj)["rows"] if r["k"] == "measured"] == [(39, [1294.0, 1169.0]), (59, [1253.0])]
+
+
+def test_codexs_exec_script_reads_as_the_commands_it_runs_and_the_results_it_reads_back():
+    # Given Codex: one exec script runs two commands (the yardstick into a file, the bot moved into place), a later one
+    # reads the file back in an output of its own, escaped as a JSON string, and a third prints it again beside a newer
+    run = ('const r=await Promise.allSettled([tools.exec_command({cmd:"academy yardstick /tmp/w/v2.py jad > /tmp/w/v2-yard.json",'
+           '"workdir":"/app"}),tools.exec_command({cmd:"cp /tmp/w/v2.py /app/.n && mv /app/.n /app/bot.py && academy clock"})]);')
+    read = 'const q=[\n["yard","python - <<\'PY\'\\nfor n in (\'v2-yard\',): print(n, d[\'rating\'], d[\'interval\'])\\nPY"]];'
+    said = 'Script completed\nOutput:\n{"chunk_id":"a1","output":"v2-yard 1210.4 [1180.0, 1242.5]\\n"}'
+    traj = {"steps": [step(1, "00:01", "", [("exec", {"input": run})], ["Script completed\nOutput:\n"]),
+                      step(2, "00:30", "", [("exec", {"input": read})], [said]),
+                      step(3, "00:50", "", [("exec", {"input": read})], [said.replace("v2-yard 1210.4", "v3-yard 1250.1 [1220, 1280] v2-yard 1210.4")]),
+                      step(4, "01:00", "Done.")]}
+    got = transcript(traj)
+    # Then each command is a call of its own, the bot's move a version, and each rating shows once, when it is first read
+    calls = [c["c"] for r in got["rows"] if r["k"] == "run" for c in r["calls"]]
+    assert calls[:2] == ["academy yardstick /tmp/w/v2.py jad > /tmp/w/v2-yard.json", "wrote bot.py (v1), published at season end"]
+    assert [[m["rating"] for m in r["m"]] for r in got["rows"] if r["k"] == "measured"] == [[1210.4], [1250.1]]
+
+
+def test_antigravitys_background_results_are_measurements():
+    # Given Gemini's yardstick run in the background, its result told by the system after the next step
+    told = {"step_id": 3, "source": "system", "timestamp": "2026-12-15T21:00:40.000Z",
+            "message": "<SYSTEM_MESSAGE> Task finished with result:\nrated 1059 (1025-1101) against the hidden panel; measured 83% won\n{"}
+    traj = {"steps": [step(1, "00:01", "", [("run_command", {"CommandLine": "academy yardstick /app/bot.py jad", "toolSummary": "Rate it"})],
+                           ["Tool is running as a background task"]),
+                      step(2, "00:20", "", [("write_file", {"Path": "/app/bot.py", "Content": BOT})], ["ok"]), told,
+                      step(4, "01:00", "It rates 1059.", [("read_file", {"Path": "/app/starter.py"})], ["..."]), step(5, "01:30", "Done.")]}
+    rows = transcript(traj)["rows"]
+    # Then its tools read as Claude Code's, and the rating is a measurement where the agent next speaks
+    assert [c["c"] for r in rows if r["k"] == "run" for c in r["calls"]][:2] == ["academy yardstick /app/bot.py jad", "wrote bot.py (v1), published at season end"]
+    assert [(r["t"], r["m"]) for r in rows if r["k"] == "measured"] == [(59, [{"rating": 1059.0, "said": "measured 83% won"}])]
+
+
+def test_codex_and_antigravity_logs_say_what_the_time_went_to():
+    # Given Codex's rollout (each item logged as it ends) and Antigravity's steps (a reply from its start, a call's run in its result)
+    at = lambda s: f"2026-12-15T21:00:{s:02d}.000Z"  # noqa: E731
+    item = lambda s, kind, **kw: {"timestamp": at(s), "type": "response_item", "payload": {"type": kind} | kw}  # noqa: E731
+    codex = [{"timestamp": at(0), "type": "event_msg", "payload": {"type": "task_started"}}, item(1, "message", role="developer"),
+             item(8, "reasoning"), item(10, "custom_tool_call"), item(25, "custom_tool_call_output"), item(30, "message", role="assistant")]
+    agy = [{"type": "USER_INPUT", "created_at": "2026-12-15T21:00:00Z"}, {"type": "PLANNER_RESPONSE", "created_at": "2026-12-15T21:00:00Z", "thinking": "x"},
+           {"type": "GENERIC", "status": "DONE", "created_at": "2026-12-15T21:00:06Z", "content": "Created At: 2026-12-15T21:00:06Z\nCompleted At: 2026-12-15T21:00:20Z\nok"},
+           {"type": "PLANNER_RESPONSE", "created_at": "2026-12-15T21:00:20Z"},
+           {"type": "GENERIC", "status": "RUNNING", "created_at": "2026-12-15T21:00:24Z", "content": "Created At: 2026-12-15T21:00:24Z\nbackground"}]
+    # Then each is thinking, writing and running, one after the other
+    assert codex_spans(codex) == [["think", 0, 8], ["write", 8, 10], ["run", 10, 25], ["write", 25, 30]]
+    assert agy_spans(agy) == [["think", 0, 6], ["run", 6, 20], ["write", 20, 24]]
 
 
 def test_a_sessions_time_goes_to_thinking_writing_and_running():

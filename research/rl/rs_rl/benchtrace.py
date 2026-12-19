@@ -124,6 +124,44 @@ class Versions:
         return "wrote " + ", ".join(said) + (", published at season end" if bot else "")
 
 
+JS = r'"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`'  # a JavaScript string: quoted or a template
+# a command in Codex's exec script: tools.exec_command({cmd: "..."}), or a ["label", "command"] pair of a list it maps
+EXEC = [re.compile(rf'\bcmd"?\s*:\s*({JS})'), re.compile(rf'\[\s*"[\w .-]*"\s*,\s*({JS})\s*\]')]
+# Antigravity's tools as Claude Code's: its name, then each argument's name from Antigravity's
+AGY = {"run_command": ("Bash", {"command": "CommandLine", "description": "toolSummary"}), "read_file": ("Read", {"file_path": "Path"}),
+       "write_file": ("Write", {"file_path": "Path", "content": "Content"}),
+       "edit_file": ("Edit", {"file_path": "Path", "new_string": "Replacement", "edits": "Edits"})}
+
+
+def js_string(lit: str) -> str:
+    """A JavaScript string literal's text."""
+    if lit.startswith("`"):
+        return lit[1:-1].replace("\\`", "`").replace("\\\\", "\\")
+    try:
+        return json.loads(lit.replace("\\'", "'"))
+    except ValueError:
+        return lit[1:-1]
+
+
+def calls_of(call: dict) -> list[dict]:
+    """A tool call as Claude Code's calls: Codex's exec (a script calling tools.exec_command) a Bash call for each
+    command it runs, in its order; an Antigravity tool its like; any other as it is."""
+    name, a = call.get("function_name"), call.get("arguments")
+    if name == "exec" and isinstance(a, dict) and "input" in a:
+        src = str(a["input"])
+        found = sorted((m.start(), js_string(m[1])) for p in EXEC for m in p.finditer(src))
+        return [{"function_name": "Bash", "arguments": {"command": c}} for _, c in found]
+    if name in AGY and isinstance(a, dict):
+        to, keys = AGY[name]
+        return [{"function_name": to, "arguments": {k: a[v] for k, v in keys.items() if v in a}}]
+    return [call]
+
+
+def plain(out: str) -> str:
+    """A call's output as it printed: Codex's exec answers each command's output in a JSON string, escaped."""
+    return out.replace("\\n", "\n").replace('\\"', '"').replace("\\t", "\t") if out.startswith("Script ") else out
+
+
 def call_line(call: dict, v: Versions) -> dict:
     """A tool call as one line: its tool and what it did ("c"), the agent's own description where it gave one ("d")."""
     name, a = call.get("function_name") or "tool", call.get("arguments") or {}
@@ -165,6 +203,8 @@ class Scripts:
         ran = bool(re.search(r"\b(yardstick|practice)\b(?!/)", text)) or any(n in text for n in self.names)
         if ran:
             self.names |= {m.rsplit("/", 1)[-1] for m in [*re.findall(r"(?<![0-9&])>>?\s*([\w./~-]+\.(?:sh|py))\b", text), str(a.get("file_path") or "")] if m}
+            # a file its results went to, by its name without the extension too (a script reading it may build the name)
+            self.names |= {m.rsplit("/", 1)[-1].rsplit(".", 1)[0] for m in re.findall(r"(?<![0-9&])>>?\s*([\w./~-]+\.(?:json|txt|log))\b", text)} - {""}
         return ran and "command" in a
 
 
@@ -173,13 +213,13 @@ def measures(cmd: str, out: str, ran: bool = False) -> list[dict]:
     and each practice run's wins; none unless the call ran the yardstick or practice ([ran]: in a script of the
     session's), or its output is theirs."""
     out = out.split("\n[stdout]\n")[0]
-    if not (ran or re.search(r"\b(yardstick|practice)\b", cmd) or re.search(r'"against_baseline"|"measurement"|"overall"|\brated\s*-?\d', out)):
+    if not (ran or re.search(r"\b(yardstick|practice)\b", cmd) or re.search(r'["\'](?:against_baseline|measurement|overall)["\']|\brated\s*-?\d', out)):
         return []
     got = [{"rating": float(m[1]), "said": re.sub(r"\s+", " ", re.split(r"(?:quick|full): |\{", m[2])[0]).strip()[:CMD]}
            for m in re.finditer(r"\brated\s*(-?\d+(?:\.\d+)?)\s*\([^)]*\)[^;\n]*;\s*(measured[^\n(]*)", out)]
     if not got:
         seen = []
-        for m in re.finditer(r'"rating":\s*(-?\d+(?:\.\d+)?)|(?<![\w"])rating\s*[:=]?\s*(-?\d+\.\d+|-?\d{2,4}\b)', out, re.IGNORECASE):
+        for m in re.finditer(r'["\']rating["\']:\s*(-?\d+(?:\.\d+)?)|(?<![\w"\'])rating\s*[:=]?\s*(-?\d+\.\d+|-?\d{2,4}\b)', out, re.IGNORECASE):
             x = float(m[1] or m[2])
             if x not in seen:
                 seen.append(x)
@@ -210,7 +250,18 @@ def transcript(traj: dict) -> dict:
     t0 = clock(steps[0]["timestamp"]) if steps else 0.0
     agent = [s for s in steps if s.get("source") == "agent"]
     last = agent[-1] if agent else None
-    v, rows, pending, scripts, ran = Versions(), [], [], Scripts(), False
+    told: dict[int, list[str]] = {}  # an agent step's index: the system's words after it (Antigravity's background commands' results)
+    for s in steps:
+        if s.get("source") == "agent":
+            told[len(told)] = []
+        elif s.get("source") == "system" and told:
+            told[len(told) - 1].append(str(s.get("message") or ""))
+    v, rows, pending, scripts, ran, shown = Versions(), [], [], Scripts(), False, set()
+
+    def new(got: list[dict]) -> list[dict]:  # a rating shown already is a result read again (a saved one, printed beside a newer)
+        got = [m for m in got if m.get("rating") not in shown]
+        shown.update(m["rating"] for m in got if "rating" in m)
+        return got
     for i, s in enumerate(agent):
         t = round(clock(s["timestamp"]) - t0)
         say, why = words(s.get("message"), REPORT if s is last else SAY), words(s.get("reasoning_content"), WHY)
@@ -229,20 +280,22 @@ def transcript(traj: dict) -> dict:
         elif say or why:
             rows.append({"t": t, "k": "say", "text": say} | ({"why": why} if why else {}))
         calls = s.get("tool_calls") or []
-        outs = {r.get("source_call_id"): str(r.get("content") or "") for r in (s.get("observation") or {}).get("results") or []}
+        outs = {r.get("source_call_id"): plain(str(r.get("content") or "")) for r in (s.get("observation") or {}).get("results") or []}
         quiet = i + 1 < len(agent) and not (agent[i + 1].get("message") or "").strip()
         lines = []
         for c in calls:
-            cmd = str((c.get("arguments") or {}).get("command") or "") if isinstance(c.get("arguments"), dict) else ""
+            each = calls_of(c)
+            cmd = "\n".join(str(x["arguments"].get("command") or "") for x in each if isinstance(x.get("arguments"), dict))
             out = outs.get(c.get("tool_call_id"), "")
-            line = call_line(c, v)
-            measuring = scripts.measures(c)
+            measuring = any([scripts.measures(x) for x in each])
             got = measures(cmd, out, measuring)
-            pending += got
+            pending += new(got)
             ran |= measuring
-            if quiet and not got and cmd and (o := excerpt(cmd, out)):
-                line["o"] = o
-            lines.append(line)
+            lines += [call_line(x, v) for x in each]
+            if quiet and not got and len(each) == 1 and c.get("function_name") != "exec" and cmd and (o := excerpt(cmd, out)):
+                lines[-1]["o"] = o
+        for said in told.get(i, []):
+            pending += new(measures("", said))
         if lines:
             if rows and rows[-1]["k"] == "run" and not (say or why):
                 rows[-1]["calls"] += lines
@@ -274,15 +327,16 @@ def census(traj: dict) -> dict:
             continue
         stopped = round(clock(s["timestamp"]) - t0)
         outs = {r.get("source_call_id"): r for r in (s.get("observation") or {}).get("results") or []}
-        for c in s.get("tool_calls") or []:
-            line, a = call_line(c, v)["c"], c.get("arguments") if isinstance(c.get("arguments"), dict) else {}
-            cmd = str(a.get("command") or "")
-            for k, p in (("bot", r"wrote .*bot\.py \(v1\)"), ("yardstick", r"\bacademy\s+yardstick\b"), ("versus", r"\bacademy\s+versus\b"),
-                         ("practice", r"\bacademy\s+practice\b")):
-                if first[k] is None and re.search(p, cmd if k != "bot" else line):
-                    first[k] = stopped
-            r = outs.get(c.get("tool_call_id")) or {}
-            x = str(r.get("content") or "")
+        for c0 in s.get("tool_calls") or []:
+            for c in calls_of(c0):
+                line, a = call_line(c, v)["c"], c.get("arguments") if isinstance(c.get("arguments"), dict) else {}
+                cmd = str(a.get("command") or "")
+                for k, p in (("bot", r"wrote .*bot\.py \(v1\)"), ("yardstick", r"\bacademy\s+yardstick\b"), ("versus", r"\bacademy\s+versus\b"),
+                             ("practice", r"\bacademy\s+practice\b")):
+                    if first[k] is None and re.search(p, cmd if k != "bot" else line):
+                        first[k] = stopped
+            r = outs.get(c0.get("tool_call_id")) or {}
+            x = plain(str(r.get("content") or ""))
             left = float(m[-1]) if (m := LEFT.findall(x)) else left
             if (r.get("extra") or {}).get("tool_result_is_error") or "Traceback (most recent call last)" in x:
                 exc = re.findall(r"^\s*([\w.]*(?:Error|Exception|Interrupt)\b.*)$", x.split("\n[stdout]\n")[0], re.MULTILINE)
@@ -307,46 +361,117 @@ def with_stops(rows: list[dict], stops: list[dict]) -> list[dict]:
     return sorted(rows + stops, key=lambda r: r["t"])
 
 
+class Timeline:
+    """[kind, from, to] spans in seconds from its start, one after the other: the time up to each mark went to its kind."""
+
+    def __init__(self) -> None:
+        self.out: list[list] = []
+        self.t0 = self.at = None
+
+    def start(self, t: float) -> None:
+        if self.at is None:
+            self.t0 = self.at = t
+
+    def mark(self, kind: str, t: float) -> None:
+        if self.at is None or t <= self.at:
+            return
+        if self.out and self.out[-1][0] == kind:
+            self.out[-1][2] = round(t - self.t0)
+        else:
+            self.out.append([kind, round(self.at - self.t0), round(t - self.t0)])
+        self.at = t
+
+    def spans(self) -> list[list]:
+        return [s for s in self.out if s[2] > s[1]]
+
+
 def spans(lines: list[dict]) -> list[list]:
-    """What a session's time went to, from the agent's own log: [kind, from, to] in seconds, one after the other. A
+    """What a session's time went to, from Claude Code's own log: [kind, from, to] in seconds, one after the other. A
     reply's time up to the end of its reasoning is "think", from there to its last word or call "write", and from its
     calls to their last answer "run"."""
-    out: list[list] = []
-    t0 = at = None
-
-    def upto(kind: str, t: float) -> None:
-        nonlocal at
-        if t > at:
-            if out and out[-1][0] == kind:
-                out[-1][2] = round(t - t0)
-            else:
-                out.append([kind, round(at - t0), round(t - t0)])
-            at = t
+    tl = Timeline()
     for d in lines:
         content = (d.get("message") or {}).get("content")
         if not d.get("timestamp") or d.get("isSidechain") or d.get("type") not in ("user", "assistant"):
             continue
         t = clock(d["timestamp"])
-        if at is None:
-            t0 = at = t
+        tl.start(t)
         for b in content if isinstance(content, list) else []:
             if d["type"] == "assistant":
-                upto("think" if b.get("type") == "thinking" else "write", t)
+                tl.mark("think" if b.get("type") == "thinking" else "write", t)
             elif b.get("type") == "tool_result":
-                upto("run", t)
-    return [s for s in out if s[2] > s[1]]
+                tl.mark("run", t)
+    return tl.spans()
 
 
-def log_of(trial: pathlib.Path) -> list[dict]:
-    """The agent's own log of a trial (its longest session file), a dict a line; [] without one."""
-    found = max(trial.glob("sessions/projects/*/*.jsonl"), key=lambda p: p.stat().st_size, default=None)
+CODEX = {"reasoning": "think", "message": "write", "custom_tool_call": "write", "function_call": "write",
+         "custom_tool_call_output": "run", "function_call_output": "run"}  # a rollout item, logged as it ends: what its time went to
+
+
+def codex_spans(lines: list[dict]) -> list[list]:
+    """spans' from Codex's rollout: from the task's start, each item's time up to its end (reasoning "think", the
+    reply's words and calls "write", the calls' answers "run")."""
+    tl = Timeline()
+    for d in lines:
+        p, t = d.get("payload") or {}, clock(d["timestamp"]) if d.get("timestamp") else None
+        if t is None:
+            continue
+        if d.get("type") == "event_msg" and p.get("type") == "task_started":
+            tl.start(t)
+        elif d.get("type") == "response_item" and p.get("type") in CODEX and p.get("role", "assistant") == "assistant":
+            tl.mark(CODEX[p["type"]], t)
+    return tl.spans()
+
+
+RAN = re.compile(r"Created At: (\S+)\nCompleted At: (\S+)")
+
+
+def agy_spans(lines: list[dict]) -> list[list]:
+    """spans' from Antigravity's steps: a reply from its start to its first call's ("think" where it reasoned, else
+    "write"), each call to its completion "run" (one left running in the background is not waited on)."""
+    tl, reply = Timeline(), None
+    for d in lines:
+        if not d.get("created_at"):
+            continue
+        t, kind = clock(d["created_at"]), d.get("type")
+        if kind == "USER_INPUT":
+            tl.start(t)
+        elif kind == "PLANNER_RESPONSE":
+            if reply:  # a reply with no call ran to this one
+                tl.mark(reply, t)
+            reply = "think" if d.get("thinking") else "write"
+        elif kind == "GENERIC":
+            if reply:
+                tl.mark(reply, t)
+                reply = None
+            if d.get("status") == "DONE" and (m := RAN.search(str(d.get("content") or ""))):
+                tl.mark("run", clock(m[2]))
+    return tl.spans()
+
+
+def jsonl(f: pathlib.Path | None) -> list[dict]:
+    """A log's lines, a dict each; [] without one."""
     rows = []
-    for line in found.read_text().splitlines() if found else []:
+    for line in f.read_text().splitlines() if f else []:
         try:
             rows.append(json.loads(line))
         except ValueError:
             continue  # a line cut off by the session's end
     return rows
+
+
+def log_of(trial: pathlib.Path) -> list[dict]:
+    """Claude Code's own log of a trial (its longest session file), a dict a line; [] without one."""
+    return jsonl(max(trial.glob("sessions/projects/*/*.jsonl"), key=lambda p: p.stat().st_size, default=None))
+
+
+def spans_of(trial: pathlib.Path) -> list[list]:
+    """What a trial's time went to, from its agent's own log: Codex's rollout, Antigravity's steps or Claude Code's."""
+    if rollout := max(trial.glob("sessions/*/*/*/rollout-*.jsonl"), key=lambda p: p.stat().st_size, default=None):
+        return codex_spans(jsonl(rollout))
+    if (agy := trial / "antigravity-cli.trajectory.jsonl").is_file():
+        return agy_spans(jsonl(agy))
+    return spans(log_of(trial))
 
 
 def board_jobs(board: dict) -> dict[str, dict]:
@@ -379,7 +504,7 @@ def main() -> None:
             continue
         got = transcript(json.loads(found[-1].read_text()))
         got["rows"] = with_stops(got["rows"], stops_of(found[-1].parent))
-        got = scrubbed({"job": job, **meta, **got, "spans": spans(log_of(found[-1].parent))})
+        got = scrubbed({"job": job, **meta, **got, "spans": spans_of(found[-1].parent)})
         (a.out / f"{job}.json").write_text(json.dumps(got, separators=(",", ":"), ensure_ascii=False) + "\n")
         log.info("%s: %d rows, %d measured", job, len(got["rows"]), sum(r["k"] == "measured" for r in got["rows"]))
 
