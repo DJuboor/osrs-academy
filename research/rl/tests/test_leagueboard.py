@@ -498,3 +498,9 @@ def test_a_seasons_best_bench_bot_joins_the_next_panel_and_never_the_climbs(tmp_
     monkeypatch.setattr(lb, "fingerprint", lambda task, tasks_dir: "f")
     lb.panel_games("jad", bench, {}, "sha", 1, None)
     assert seen and "s1-m-two-high" not in seen
+
+
+def test_a_flipped_row_is_the_other_players_side_margins_included():
+    from rs_rl.leagueboard import flipped
+    row = {"a": "x", "b": "y", "result": "win", "share": 0.75, "for": 90.0, "against": 30.0}
+    assert flipped(row) == {"a": "y", "b": "x", "result": "loss", "share": 0.25, "for": 30.0, "against": 90.0}

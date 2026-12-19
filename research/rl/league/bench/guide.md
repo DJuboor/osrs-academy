@@ -145,8 +145,8 @@ A task's hidden panel holds the practice opponents, the baseline, a copy of the 
 nothing, and each earlier season's best Bench bot of the task; it is stronger than the practice opponents. A session's
 score when it ends is its bot's rating against that panel on the private seeds. The board's rating is fitted with the RL
 league's released checkpoints in the panel as well (they play no trading task), after the session; `academy yardstick`
-plays that same panel, checkpoints and all, on the public seeds. A bot that wins every game against every member of a
-panel is at that panel's ceiling: its rating stops there, and its measurement still moves.
+plays that same panel, checkpoints and all, on the public seeds. A game counts by its margin as well as its result, and
+a scored task's seed by the two scores' shares, so a rating keeps rising past a panel the bot beats every time.
 
 ## The sandbox
 

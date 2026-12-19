@@ -63,12 +63,12 @@ every bot of a hidden panel (the higher score wins), and its Bradley-Terry ratin
 task's hand-written baseline at 1000. The task's measurement is its kills an hour (the trip's kills in the 3,000-tick
 budget, at an hour's 6,000 ticks) and its damage to the boss a tick: a seed's score rises with every kill and every
 hitpoint; `academy yardstick` reports it, uncapped, beside the rating. The hidden panel is stronger than the practice
-opponents: it holds them, the baseline and more (the guide's Ratings). A bot that wins every game against every member
-of a panel is at that panel's ceiling, where its rating stops and its measurement still moves. A bot that is missing,
-will not load, crashes, takes over 10 ms a seat for a step (at least 50 ms a fight), or reads files outside its folder,
-opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it. At run
-time it has the Python standard library and numpy; weights or tables go inline in the file, which has no size cap of its
-own but must load within 60 seconds in 4 GB of memory.
+opponents: it holds them, the baseline and more (the guide's Ratings). A game counts by its margin as well as its
+result, and a scored task's seed by the two scores' shares, so a rating keeps rising past a panel the bot beats every
+time. A bot that is missing, will not load, crashes, takes over 10 ms a seat for a step (at least 50 ms a fight), or
+reads files outside its folder, opens a socket or starts a program scores 0. Only the one file is handed in: put
+everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go inline in
+the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
 Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
