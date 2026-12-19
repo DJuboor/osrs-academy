@@ -44,6 +44,17 @@ public final class AcademyBarrowsTeleport {
 		InterfaceList.components[id] = all;
 	}
 
+	/**
+	 * The component drawn k-th of [all]: in the book, the added spell right after Ghorrock Teleport, whose button it is, so
+	 * the book's later layers (the spell tooltip's among them) draw over it as over every spell; else the k-th.
+	 */
+	static int drawIndex(Component[] all, int k) {
+		if (k <= GHORROCK || all.length != BUTTON + 1 || InterfaceList.components[BOOK] != all) {
+			return k;
+		}
+		return k == GHORROCK + 1 ? BUTTON : k - 1;
+	}
+
 	/** The grid's next cell after [last], the place (x, y) of the book's last spell: on along its row, else the next row's first. */
 	static int[] after(int[] last) {
 		return (last[0] - X0) / DX + 1 < COLUMNS ? new int[] {last[0] + DX, last[1]} : new int[] {X0, last[1] + DY};
