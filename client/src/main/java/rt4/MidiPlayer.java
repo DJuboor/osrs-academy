@@ -34,6 +34,38 @@ public class MidiPlayer {
 	@OriginalMember(owner = "client!sf", name = "j", descriptor = "I")
 	public static int songFileId;
 
+	/**
+	 * academy: a new track fades in over about 1.5 seconds ([FADE_IN_CYCLES] logic cycles) rather than starting at full
+	 * volume the moment the old one has faded out, as OSRS's music changes; [fadeInTarget] is the volume it rises to (-1:
+	 * none), [fadeInNext] whether the track loading now fades in (a song) or starts at once (a jingle, the volume put back).
+	 */
+	public static final int FADE_IN_CYCLES = 75;
+	private static int fadeInTarget = -1;
+	private static boolean fadeInNext;
+
+	/** academy: the music rises from where it is to [target] over [FADE_IN_CYCLES]. */
+	public static void fadeIn(int target) {
+		fadeInTarget = target;
+	}
+
+	/** academy: the volume a fade-in rises to (-1: none). */
+	public static int getFadeInTarget() {
+		return fadeInTarget;
+	}
+
+	/** academy: one cycle of a fade-in. */
+	private static void fadeInStep() {
+		if (fadeInTarget < 0 || state != 0) {
+			return;
+		}
+		int vol = stream.getVolume() + Math.max(1, (fadeInTarget + FADE_IN_CYCLES - 1) / FADE_IN_CYCLES);
+		if (vol >= fadeInTarget) {
+			vol = fadeInTarget;
+			fadeInTarget = -1;
+		}
+		stream.setVolume(vol);
+	}
+
 	@OriginalMember(owner = "client!km", name = "c", descriptor = "(Z)Z")
 	public static boolean tryStartLoadedSong() {
 		try {
@@ -49,7 +81,12 @@ public class MidiPlayer {
 				}
 				if (stream.isSongReady(song, instrumentsArchive, soundBank)) {
 					stream.releaseInstruments();
-					stream.setVolume(volume);
+					if (fadeInNext) { // academy: a track fades in
+						stream.setVolume(0);
+						fadeInTarget = volume;
+					} else {
+						stream.setVolume(volume);
+					}
 					stream.playSong(songLoop, song);
 					state = 0;
 					song = null;
@@ -71,6 +108,7 @@ public class MidiPlayer {
 
 	@OriginalMember(owner = "client!ce", name = "a", descriptor = "(II)V")
 	public static void playFadeOut() {
+		fadeInTarget = -1; // academy
 		volume = 0;
 		songFileId = -1;
 		state = 1;
@@ -82,6 +120,8 @@ public class MidiPlayer {
 
 	@OriginalMember(owner = "client!v", name = "a", descriptor = "(ZIILclient!ve;ZII)V")
 	public static void playFadeOut(@OriginalArg(1) int group, @OriginalArg(3) Js5 archive, @OriginalArg(5) int vol) {
+		fadeInTarget = -1; // academy: the old track fades out from where it is, the new one fades in
+		fadeInNext = true;
 		songArchive = archive;
 		songFileId = 0;
 		songGroupId = group;
@@ -103,6 +143,7 @@ public class MidiPlayer {
 	@OriginalMember(owner = "client!sj", name = "a", descriptor = "(Z)V")
 	public static void loop() {
 		try {
+			fadeInStep(); // academy
 			if (state == 1) {
 				@Pc(16) int volume = stream.getVolume();
 				if (volume > 0 && stream.isValid()) {
@@ -140,6 +181,8 @@ public class MidiPlayer {
 
 	@OriginalMember(owner = "client!jh", name = "a", descriptor = "(Lclient!ve;ZIIZI)V")
 	public static void playImmediate(@OriginalArg(0) Js5 archive, @OriginalArg(2) int group, @OriginalArg(5) int vol) {
+		fadeInTarget = -1; // academy: starts at once, no fade
+		fadeInNext = false;
 		songArchive = archive;
 		state = 1;
 		volume = vol;
@@ -151,6 +194,7 @@ public class MidiPlayer {
 
 	@OriginalMember(owner = "client!th", name = "a", descriptor = "(Z)V")
 	public static void stop() {
+		fadeInTarget = -1; // academy
 		stream.reset();
 		state = 1;
 		songArchive = null;
@@ -158,6 +202,13 @@ public class MidiPlayer {
 
 	@OriginalMember(owner = "client!sj", name = "c", descriptor = "(II)V")
 	public static void setVolume(@OriginalArg(0) int vol) {
+		if (fadeInTarget >= 0) { // academy: a fade-in under way rises to the new volume instead
+			fadeInTarget = vol;
+			if (state == 0 && stream.getVolume() > vol) {
+				stream.setVolume(vol);
+			}
+			return;
+		}
 		if (state == 0) {
 			stream.setVolume(vol);
 		} else {

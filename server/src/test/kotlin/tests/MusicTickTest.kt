@@ -6,8 +6,8 @@ import core.game.world.GameWorld
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** A player whose track is not playing is sent it once, not every 20 ticks, and again once after a track ends; the
- *  world's own choice of the track playing is not sent again, a player's click on it in the music tab is. */
+/** A player whose track is not playing is sent it once, not every 20 ticks, and again once after a track ends (after its
+ *  rest); the world's own choice of the track playing is not sent again, a player's click on it in the music tab is. */
 class MusicTickTest {
     companion object { init { TestUtils.preTestSetup() } }
 
@@ -38,7 +38,10 @@ class MusicTickTest {
         session.clear()
         repeat(10) { p.zoneMonitor.updateLocation(start) } // ten location updates in one track's area
         core.net.packet.PacketWriteQueue.flush()
-        assertEquals(1, session.getPacketsWithOpcode(4).size, "ten updates, the track sent once")
+        assertEquals(0, session.getPacketsWithOpcode(4).size, "the ended track rests first (MusicPlayer.REST_TICKS)")
+        repeat(core.game.node.entity.player.link.music.MusicPlayer.REST_TICKS) { GameWorld.ticks++; p.musicPlayer.tick(); p.zoneMonitor.updateLocation(start) }
+        core.net.packet.PacketWriteQueue.flush()
+        assertEquals(1, session.getPacketsWithOpcode(4).size, "then, through every update, the track sent once")
         session.clear()
         val playing = core.game.node.entity.player.link.music.MusicEntry.forId(p.musicPlayer.currentMusicId)
         p.musicPlayer.play(playing) // the player's own click on it in the music tab (MusicTabInterface)

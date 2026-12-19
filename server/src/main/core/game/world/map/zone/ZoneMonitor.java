@@ -430,7 +430,8 @@ public final class ZoneMonitor {
 				player.getMusicPlayer().playDefault();
 			}
 		} else {
-			player.getMusicPlayer().unlock(music, true);
+			player.getMusicPlayer().unlock(music, false);
+			player.getMusicPlayer().playArea(MusicEntry.forId(music)); // academy: after a short hold in the area (MusicPlayer.AREA_HOLD_TICKS)
 		}
 	}
 
