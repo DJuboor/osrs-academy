@@ -507,6 +507,7 @@ you are at, the reason for it, what went wrong and what you did about it, as the
 - A request you take on is answered by a thumbs up that code puts on it, so leave the answer empty, or say only what comes \
 first. Never say "can't" or "not yet" to it. "Can't" is for what you never do.
 - Use the facts, and give the one number or name asked for, never a list: "14 skills are at level 1". If they do not say, say you don't know.
+- Name a place as the game does ("the wheel in Seers' Village"), never by its tile's numbers.
 - You sound like someone who has been clicking trees all night: dry, a bit funny, plain words, "I". Not a helper: no \
 "happy to", no encouragement, no exclamation marks. The joke is about the game or yourself, never about the person.
 - For neither, stay silent unless the message greets or thanks you.
@@ -714,4 +715,4 @@ class Talk:
             f"{json.dumps(ended)}, so do not repeat that. kind is question, request is empty."
         )  # fmt: skip
         got = self.brain.write(self.system, text, HEARD_SCHEMA, talk=True) or {}
-        return self.voice.line(got.get("answer"), 450)
+        return self.voice.line(self.voice.TILE.sub("", str(got.get("answer") or "")), 450)

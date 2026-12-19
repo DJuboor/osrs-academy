@@ -5,9 +5,9 @@
                          role told), under "Update N", which links to <url>; no notes, no post. A line is a bullet, "# " the
                          post's headline, "## " a section, "> " a plain sentence, "image: <url>" its picture; **bold** stays.
                          `NOTES=... just ship` runs it when the ship is done
-    feed                 what is new on the site since the last run: in #ladder an upset, a new version's first
-                         time on top of a ladder, a finished Duel Tournament; in #bench the board's new models, tasks and leaders; in
-                         #lab a release. The first run posts nothing: it records where things stand
+    feed                 what is new on the site since the last run: in #ladder the day before, once a day, and a Duel
+                         Tournament a player entered; in #bench each model new to the board; in #lab a release. The
+                         first run posts nothing: it records where things stand
     collect              each new post in the bugs and ideas forums as a report in the outbox
                          <data_dir>/discord/data/reports/, which reports.sh moves to the bucket beside the worlds'
                          (`just bugs inbox`, world "discord"). The bot's own threads are no reports
@@ -42,7 +42,10 @@ from urllib.error import HTTPError
 
 UPSET = 500         # how much higher the loser is rated: about one win in eighteen by the ratings
 SETTLED = 60        # a rating's deviation at most: a new version starts far above it
-UPSETS_A_DAY, LADDER_A_DAY = 3, 6  # posts in #ladder
+TOURNAMENTS_A_DAY = 6  # posts in #ladder of tournaments players entered; the day's summary is one more
+GOLD, PURPLE, GREEN = 0xF1C40F, 0x9B59B6, 0x2ECC71
+WHIP, ORB = 4151, 1704  # item pictures: the Duel Arena's whip for #ladder, an amulet of glory for #bench
+MEDALS = ("🥇", "🥈", "🥉")
 KEPT = 500          # ids the state file keeps of a kind
 IMAGES, IMAGE_MAX = 4, 4 << 20     # a report's
 REPORTS_A_RUN, REPORTS_A_DAY = 10, 100
@@ -89,8 +92,14 @@ def guild() -> tuple[str, dict[str, dict]]:
     return g, {key(c["name"]): c for c in api("GET", f"/guilds/{g}/channels")}
 
 
-def embed(title: str, lines: list[str], url: str = "") -> dict:
-    return {"embeds": [{"title": title[:256], "description": "\n".join(lines)[:4096], **({"url": url} if url else {})}], "allowed_mentions": {"parse": []}}
+def embed(title: str, lines: list[str], url: str = "", **more) -> dict:
+    """One embed that pings nobody; [more] is the rest of it (color, fields, thumbnail, footer)."""
+    return {"embeds": [{"title": title[:256], "description": "\n".join(lines)[:4096], **({"url": url} if url else {}), **more}], "allowed_mentions": {"parse": []}}
+
+
+def fields(*rows: tuple[str, str]) -> list[dict]:
+    """Embed fields side by side, an empty value left out."""
+    return [{"name": n[:256], "value": v[:1024], "inline": True} for n, v in rows if v]
 
 
 def update(notes: str, ping: bool, version: str = "", changes: str = "") -> None:
@@ -131,8 +140,8 @@ def house(entrant: object) -> str | None:
     Bench bot's under the account "@bench", which no player's account can be called); None for anyone else."""
     if entrant in ("anchor:scripted", "anchor:model"):
         return "Baseline" if entrant == "anchor:scripted" else "RL model"
-    if str(entrant).startswith("anchor:champion:"):
-        return "RL champion"
+    if m := re.fullmatch(r"anchor:champion:([a-z]{1,12})", str(entrant)):
+        return f"{m[1].capitalize()} (champion)"
     m = re.fullmatch(r"@bench/([a-z0-9.-]+)(?:@([a-z]+))?@\d+", str(entrant))
     return model_title(m[1], m[2] or "") if m else None
 
@@ -151,124 +160,135 @@ def num(v: float) -> str:
     return f"{v:,.0f}"
 
 
-def said(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
 def watch(site: str, link: str | None) -> list[str]:
     return [f"[Replay]({site}{link})"] if link else []
 
 
+def final_replay(t: dict, world: object) -> str | None:
+    """The map's link to a tournament's final, its bracket's last match; None when that one was not fought."""
+    rid = ((t.get("matches") or [{}])[-1] or {}).get("replay")
+    return "/map?" + urllib.parse.urlencode({"replay": rid, "world": world}) if rid else None
+
+
 def ladder(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
+    """The Open ladder in #ladder: once a day the day before it (each ladder's top three, its tournaments' winners, its
+    biggest upset and a final to watch), and at once a tournament a player entered. Players are counted, never named."""
     d = get("/api/ladder")
-    tables = {a["arena"]: a["entrants"] for a in d["arenas"]}
-    matches = [m for m in d["matches"] if house(m["a"]) and house(m["b"])]
-    new = {"end": max([m["end"] for m in d["matches"]] + [(old or {}).get("end", 0)]), "known": (old or {}).get("known", []),
-           "brackets": ((old or {}).get("brackets", []) + [t["id"] for t in d["tournaments"]["recent"] if t["id"] not in (old or {}).get("brackets", [])])[-KEPT:],
-           "best": (old or {}).get("best"), "day": (old or {}).get("day")}
+    tables = {a["arena"]: sorted(a["entrants"], key=lambda r: r.get("rank") or 1e9) for a in d["arenas"]}
+    rows = {r["entrant"]: r for t in tables.values() for r in t}
+
+    def name(e: object) -> str | None:  # the RL anchor by its release, as its row names it
+        n = str((rows.get(e) or {}).get("name") or "")
+        return n if e == "anchor:model" and re.fullmatch(r"RL v[\d.]+", n) else house(e)
+    played = sum(r.get("matches") or 0 for t in tables.values() for r in t) // 2
+    tops = {a: [r["entrant"] for r in t[:3]] for a, t in tables.items()}
+    recent = d["tournaments"]["recent"]
     today = time.strftime("%Y-%m-%d", time.gmtime(now))
-    if not new["day"] or new["day"][0] != today:
-        new["day"] = [today, 0, 0]  # the day, its upsets and its posts
-    posts: list = []
-
-    def post(title: str, lines: list[str], upset: bool = False) -> None:
-        day = new["day"]
-        if day[2] < LADDER_A_DAY and (not upset or day[1] < UPSETS_A_DAY):
-            posts.append(["ladder", embed(title, lines, f"{site}/bench#ladder")])
-            new["day"] = [today, day[1] + upset, day[2] + 1]
-
-    # the best upset an hour, told once its hour is over
-    def tell() -> None:
-        if new["best"]:
-            post(new["best"]["title"], new["best"]["lines"], upset=True)
-            new["best"] = None
-    for m in sorted(matches, key=lambda m: m["end"]) if old else []:
-        if m["end"] <= old["end"] or m["winner"] not in (m["a"], m["b"]):
+    fresh = lambda: {"tournaments": 0, "wins": {}, "players": 0, "upset": None, "final": None, "posts": 0}
+    new = {"end": max([m["end"] for m in d["matches"]] + [(old or {}).get("end", 0)]), "date": today,
+           "brackets": ((old or {}).get("brackets", []) + [t["id"] for t in recent if t["id"] not in (old or {}).get("brackets", [])])[-KEPT:],
+           "played": played, "tops": tops, "day": fresh()}
+    if not old or "date" not in old:
+        return [], new
+    day, posts = old["day"], []
+    # the day's biggest upset among settled ratings, of the house's own matches
+    for m in d["matches"]:
+        if m["end"] <= old["end"] or m["winner"] not in (m["a"], m["b"]) or not (name(m["a"]) and name(m["b"])):
             continue
-        rows = {r["entrant"]: r for r in tables.get(m["kit"], []) if r.get("rating") is not None and r["rd"] <= SETTLED}
+        rated = {r["entrant"]: r["rating"] for r in tables.get(m["kit"], []) if r.get("rating") is not None and r["rd"] <= SETTLED}
         loser = m["a"] if m["winner"] == m["b"] else m["b"]
-        if m["winner"] not in rows or loser not in rows:
-            continue
-        w, l, hour = rows[m["winner"]]["rating"], rows[loser]["rating"], int(m["end"] // 3_600_000)
-        if l - w < UPSET:
-            continue
-        if new["best"] and new["best"]["hour"] != hour:
-            tell()
-        if not new["best"] or l - w > new["best"]["gap"]:
-            new["best"] = {"hour": hour, "gap": l - w, "title": f"{house(m['winner'])} beat {house(loser)}",
-                           "lines": [arena(m["kit"]), f"Rated {num(w)} against {num(l)}", *watch(site, m.get("replay"))]}
-    if new["best"] and new["best"]["hour"] < int(now // 3600):
-        tell()
-
-    # a version's first time on top of any ladder; one there at the first run is no news
-    if not old:
-        new["known"] = sorted({r["entrant"] for rows in tables.values() for r in rows if house(r["entrant"])})
-    leads: dict[str, list[str]] = {}
-    for a, rows in tables.items():
-        top = next((r for r in rows if r.get("rank") == 1), None)
-        if top and house(top["entrant"]) and top["entrant"] not in new["known"] and top["rd"] <= SETTLED:
-            leads.setdefault(top["entrant"], []).append(f"{arena(a)}: {num(top['rating'])} after {top['matches']} matches")
-    for e, lines in leads.items():
-        new["known"] = (new["known"] + [e])[-KEPT:]
-        # its latest replay where both sides are the house's (a row's own may be of a match against a player)
-        replay = next((m["replay"] for m in matches if e in (m["a"], m["b"]) and m.get("replay")), None)
-        post(f"{house(e)} takes the top of the Open ladder", [f"Version {e.rsplit('@', 1)[1]}"] * ("@" in e) + lines + watch(site, replay))
-
-    # a tournament whose final was the house's on both sides
-    for t in reversed(d["tournaments"]["recent"]) if old else []:
+        if m["winner"] in rated and loser in rated and rated[loser] - rated[m["winner"]] >= UPSET and rated[loser] - rated[m["winner"]] > (day["upset"] or {}).get("gap", 0):
+            day["upset"] = {"gap": rated[loser] - rated[m["winner"]], "replay": m.get("replay"),
+                            "line": f"{name(m['winner'])} ({num(rated[m['winner']])}) beat {name(loser)} ({num(rated[loser])}), {arena(m['kit'])}"}
+    # each tournament once: counted, its winner tallied, and told at once when a player entered it
+    for t in reversed(recent):
         if t["id"] in old["brackets"] or len(t.get("placed") or []) < 2:
             continue
-        final = []
-        for name in t["placed"][:2]:
-            who = {house(s["entrant"]) for s in t["seeds"] if s and s["name"] == name}
-            final.append(who.pop() if len(who) == 1 else None)
-        if None in final:
-            continue
-        items = get("/api/league/replays?" + urllib.parse.urlencode({"view": "brackets", "tournament": t["id"]}))
-        rid = next((i["id"] for i in items.get("items", []) if i.get("round") == "final"), None)
-        link = "/map?" + urllib.parse.urlencode({"replay": rid, "world": items["world"]}) if rid else None
-        post(f"{final[0]} won a Duel Tournament", [arena(t["ladder"]) + (f", {t['kit']}" if t.get("kit") else "") + f", {t['size']} seats", f"Final against {final[1]}", *watch(site, link)])
+        seats = {s["name"]: s["entrant"] for s in t.get("seeds") or [] if s}
+        players = sum(1 for e in seats.values() if not name(e))
+        won, second = (name(seats.get(n)) for n in t["placed"][:2])
+        day["tournaments"] += 1
+        day["players"] += players
+        day["wins"][won or "Players"] = day["wins"].get(won or "Players", 0) + 1
+        if won and second and t.get("registrar", 0) >= (day["final"] or {}).get("registrar", 0):
+            day["final"] = {"registrar": t.get("registrar", 0), "replay": final_replay(t, d.get("world")), "line": f"{won} beat {second}, {t.get('about') or arena(t['ladder'])}"}
+        if players and day["posts"] < TOURNAMENTS_A_DAY:
+            day["posts"] += 1
+            best = next(i for i, n in enumerate(t["placed"]) if not name(seats.get(n))) + 1
+            lines = [f"{t.get('about') or arena(t['ladder'])}, {t['size']} seats" + (f", rated {t['band']}" if t.get("band") else ""),
+                     f"{players} player{'s' * (players > 1)} entered; the best placed {('1st', '2nd', '3rd')[best - 1] if best <= 3 else f'{best}th'}",
+                     *([f"Final against {second}"] if won and second else []),
+                     *watch(site, final_replay(t, d.get("world")) if won and second else None)]
+            posts.append(["ladder", embed(f"🏆 {won or 'A player'} won a Duel Tournament", lines, f"{site}/bench#ladder", color=GOLD,
+                                          thumbnail={"url": f"{site}/icon/item/{WHIP}.png"})])
+    if today == old["date"]:
+        return posts, new | {"date": old["date"], "played": old["played"], "tops": old["tops"], "day": day}
+    # a new day: the one before it, in one post
+    board = []
+    for a, t in tables.items():
+        top = [f"{MEDALS[i]} {name(r['entrant']) or 'A player'} {num(r['rating'])}" for i, r in enumerate(t[:3]) if r.get("rating") is not None]
+        if top and t[0]["entrant"] != (old["tops"].get(a) or [None])[0] and name(t[0]["entrant"]):
+            top[0] += " (new #1)"
+        board.append((arena(a), "\n".join(top)))
+    wins = sorted(day["wins"].items(), key=lambda x: -x[1])
+    final = day["final"] and watch(site, day["final"]["replay"])
+    lines = [f"**{num(played - old['played'] if played >= old['played'] else played)}** rated duels and **{day['tournaments']}** tournaments"
+             + (f"; players took {day['players']} seats" if day["players"] else "") + "."]
+    posts.append(["ladder", embed(f"⚔️ The Open Ladder, {time.strftime('%-d %B', time.gmtime(now - 86400))}", lines, f"{site}/bench#ladder", color=GOLD,
+                                  thumbnail={"url": f"{site}/icon/item/{WHIP}.png"}, footer={"text": f"Season {d.get('season', 1)} · once a day"},
+                                  fields=fields(*board, ("Tournaments won", " · ".join(f"{n} {c}" for n, c in wins[:5])),
+                                                ("Upset of the day", day["upset"] and " ".join([day["upset"]["line"], *watch(site, day["upset"]["replay"])])),
+                                                ("Final to watch", final and f"{day['final']['line']} {final[0]}")))])
     return posts, new
 
 
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 < 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def bench(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
+    """A model new to the board in #bench, one post each: where it ranks, what it is best and worst at, and what a run
+    cost. A board cleared for a rerun, or of a new Bench version, starts over: each model is told again as it comes back."""
     b = get("/api/league")
-    rows = {}
-    for r in b["rows"]:
-        if r["kind"] == "bench" and r.get("rank") and r.get("model"):
-            rows[" ".join(filter(None, [r.get("title") or model_title(r["model"]), r.get("effort")]))] = r
-        elif r["kind"] == "reference" and r.get("version"):
-            rows[f"RL v{r['version']}"] = r
-        elif r["kind"] == "panel" and r["name"] == "baseline":
-            rows["Baseline"] = r
-    models = [n for n, r in rows.items() if r["kind"] == "bench"]
-    if not models:
-        return [], old  # a board cleared for a rerun: what comes back is told against the one before it
-    best = lambda t: max((n for n in rows if t in rows[n]["tasks"]), key=lambda n: rows[n]["tasks"][t]["rating"], default=None)
-    leaders = {t: n for t in b["tasks"] if (n := best(t))}
-    first = max(rows, key=lambda n: rows[n]["headline"])
-    was = old or {"models": [], "leaders": {}, "first": first}
-    new = {"models": (was["models"] + [n for n in models if n not in was["models"]])[-KEPT:], "leaders": {**was["leaders"], **leaders}, "first": first}
+    version = str(b.get("bench") or "")
+    rows = {" ".join(filter(None, [r.get("title") or model_title(r["model"]), r.get("effort")])): r
+            for r in b["rows"] if r["kind"] == "bench" and r.get("rank") and r.get("model")}
+    if not rows:
+        return [], old and old | {"models": []}
+    first = min(rows, key=lambda n: rows[n]["rank"])
     if not old:
-        return [], new
-    lines = []
-    for n in models:
-        if n not in old["models"]:
-            r = rows[n]
-            lines.append(f"• New model: {n}, " + (f"mean {num(r['headline'])}" if r["headline"] or "economy" not in r else f"trading mean {num(r['economy'])}"))
-    lines += [f"• New task: {task(t)}. {n} leads with {num(rows[n]['tasks'][t]['rating'])}" for t, n in leaders.items() if t not in old["leaders"]]
-    if first != old["first"]:
-        lines.append(f"• {first} leads overall with {num(rows[first]['headline'])}. Before: {old['first']}")
-    moved: dict[str, list[str]] = {}
-    for t, n in leaders.items():
-        if old["leaders"].get(t, n) != n:
-            moved.setdefault(n, []).append(f"{task(t)} ({num(rows[n]['tasks'][t]['rating'])})")
-    lines += [f"• {n} now leads {said(ts)}" for n, ts in moved.items()]
-    return [["bench", embed("Bench results", lines, f"{site}/bench")]] if lines else [], new
+        return [], {"version": version, "models": list(rows), "first": first}
+    known = old["models"] if old.get("version", version) == version else []
+    posts = []
+    for n in sorted((n for n in rows if n not in known), key=lambda n: rows[n]["rank"]):
+        r = rows[n]
+        lead = {t for t in b["tasks"] if t in r["tasks"] and all(r["tasks"][t]["rating"] >= o["tasks"][t]["rating"] for o in rows.values() if t in o["tasks"])}
+        mine = sorted(r["tasks"], key=lambda t: -r["tasks"][t]["rating"])
+        say = lambda t: f"{task(t)} {num(r['tasks'][t]['rating'])}" + (f" ({r['tasks'][t]['measure']['said']})" if (r["tasks"][t].get("measure") or {}).get("said") else "")
+        rating = (f"Rating **{num(r['headline'])}**" + (f" ({num(r['headline_lo'])} to {num(r['headline_hi'])})" if r.get("headline_lo") is not None else "")
+                  if r["headline"] or "economy" not in r else f"Trading rating **{num(r['economy'])}**")
+        top = f", the new #1 ahead of {old['first']}" if n == first and old["first"] != n and old["first"] in rows else ""
+        per = [f"${r['cost_usd']:,.2f}" if r.get("cost_usd") is not None else "", f"{r['runtime_s'] / 60:.0f} min" if r.get("runtime_s") else "",
+               f"{r['tool_calls']:.0f} tool calls" if r.get("tool_calls") else ""]
+        posts.append(["bench", embed(f"📊 {n}: {ordinal(r['rank'])} of {len(rows)} on the Bench", [rating + top + "."], f"{site}/bench", color=PURPLE,
+                                     thumbnail={"url": f"{site}/icon/item/{ORB}.png"},
+                                     footer={"text": " · ".join(filter(None, [f"Bench v{version}" if version else "", model_title(r.get("agent") or "")]))},
+                                     fields=fields(("Best at", "\n".join(("👑 " if t in lead else "") + say(t) for t in mine[:3])),
+                                                   ("Weakest at", "\n".join(say(t) for t in mine[-2:] if t not in lead)),
+                                                   (f"Leads {len(lead)} of {len(b['tasks'])} tasks", ", ".join([task(t) for t in mine if t in lead][:6]) + (", ..." if len(lead) > 6 else "")),
+                                                   ("A task's run", ", ".join(filter(None, per)))))])
+    return posts, {"version": version, "models": (known + [n for n in rows if n not in known])[-KEPT:], "first": first}
+
+
+def failures(card: str) -> list[str]:
+    """A model card's known failures (the list after "Known failures:"), each the first sentence of its item."""
+    items = card.split("Known failures:", 1)[1].strip().split("\n\n")[0].split("\n- ") if "Known failures:" in card else []
+    return [re.match(r".+?[.!?](?=\s|$)|.+", " ".join(i.removeprefix("- ").split()))[0] for i in items if i.strip()]
 
 
 def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict | None]:
-    """The newest release, against the last one told: one post a day, however many came out in it."""
+    """The newest release in #lab, against the last one told: one post a day, however many came out in it. It says what
+    moved on the Bench past the intervals and where the model card says it still loses."""
     versions = {n: v for n, v in ((k.replace("/", "-"), v) for k, v in get("/api/league/releases").items()) if re.fullmatch(r"[\w.-]+", n) and re.fullmatch(r"\d+(\.\d+)*", v)}
     if not versions:
         return [], old  # the site could not read its list
@@ -288,12 +308,17 @@ def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict |
     mean = lambda d: sum(x["value"] for x in d.values()) / len(d)
     both = sorted((t for t in s if t in p), key=lambda t: -abs(s[t]["value"] - p[t]["value"]))
     # what moved: the tasks whose 95% intervals are apart
-    part = lambda ts: ", ".join(f"{task(t)} {num(p[t]['value'])} to {num(s[t]['value'])}" for t in ts[:6])
+    part = lambda ts: "\n".join(f"{task(t)} {num(p[t]['value'])} → {num(s[t]['value'])}" for t in ts[:6])
     up, down = [t for t in both if s[t]["low"] > p[t]["high"]], [t for t in both if s[t]["high"] < p[t]["low"]]
-    post = ["lab", embed(f"RL v{versions[n]}", [
-        *([f"Bench mean {num(mean(s))}" + (f", v{versions[before]} had {num(mean(p))}" if p else "")] if s else []),
-        *([f"Up: {part(up)}"] if up else []), *([f"Down: {part(down)}"] if down else []),
-        f"[Model card]({site}/research/view/models/{n}.md)"], f"{site}/rl")]
+    try:
+        lost = failures(get(f"/research/files/models/{n}.md"))
+    except HTTPError:
+        lost = []
+    title = f"🧠 RL v{versions[n]}" + (f": Bench {num(mean(s))}" + (f", up from {num(mean(p))}" if p and mean(s) > mean(p) else f", v{versions[before]} had {num(mean(p))}" if p else "") if s else "")
+    post = ["lab", embed(title, [f"[Model card]({site}/research/view/models/{n}.md) · [Weights]({site}/research/files/models/{n}.pt) · [The RL model]({site}/rl)"],
+                         f"{site}/research/view/models/{n}.md", color=GREEN, footer={"text": f"{n} · Bench ratings, 95% intervals"},
+                         fields=fields(("Better at", part(up)), ("Worse at", part(down)))
+                         + [{"name": "Known failures", "value": "\n".join(f"• {x}" for x in lost[:3])[:1024], "inline": False}] * bool(lost))]
     return [post], {"told": n, "at": now}
 
 
@@ -486,8 +511,10 @@ def main() -> int:
                 tmp.replace(path)
 
         def get(p: str):
+            """A path of the site's, parsed; a markdown file as its text."""
             with urllib.request.urlopen(urllib.request.Request(o.site + p, headers={"User-Agent": "rs-discord"}), timeout=20) as r:
-                return json.loads(r.read(16 << 20))
+                body = r.read(16 << 20)
+            return body.decode() if p.endswith(".md") else json.loads(body)
 
         def commits(repo: str) -> list:
             with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/commits?per_page=100", headers={"User-Agent": "rs-discord"}), timeout=20) as r:

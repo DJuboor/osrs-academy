@@ -70,11 +70,16 @@ def test_who_asks_to_see_it_gets_a_picture_and_what_it_posts_by_itself_is_a_few_
     assert ask(crowd, api, f"{ME} and another")[-1].endswith(
         "No picture this time: the camera isn't answering."
     )
+    crowd.picture = lambda: b"png"
     for _ in range(9):
         crowd.news.say("Quest complete: Cook's Assistant!")
         clock.now += 3600
         crowd.poll()
-    assert len(api.said()) == 3 + LIMITS["own_posts_day"]
+    own = [p for _, p in api.posts[3:]]
+    assert len(own) == LIMITS["own_posts_day"] and "flags" not in own[0]  # each one card, its picture in it
+    assert own[0]["embeds"] == [
+        {"title": "Quest complete: Cook's Assistant!", "image": {"url": "attachment://game.png"}}
+    ]
 
 
 def test_a_question_is_answered_under_the_message_and_changes_nothing(tmp_path, voice):  # noqa: F811
@@ -245,6 +250,26 @@ def test_a_request_it_cannot_take_gets_the_reason_not_the_models_promise(tmp_pat
     )
     assert "stays out of the Wilderness" in ask(crowd, api, f"{ME} go pk")[0]
     assert crowd.state.d["queue"] == [] and len(api.said()) == 1
+
+
+def test_who_it_just_answered_is_still_talking_to_it_for_a_while(tmp_path, voice):  # noqa: F811
+    crowd, api, client, clock = talker(tmp_path, voice, heard(answer="Laying snares at Oo'glog."))
+    assert ask(crowd, api, f"{ME} what you up to?") == ["Laying snares at Oo'glog."]
+    clock.now += 60
+    crowd.talk.brain.client.says = lambda r: heard(answer="Two Hunter levels and no birds.", for_me="no")
+    assert ask(crowd, api, "anything exciting lately?")[-1] == "Two Hunter levels and no birds."
+    assert "It is written to you." in client.wrote[-1]["messages"][0]["content"]
+    clock.now += LIMITS["follow_s"] + 1
+    assert len(ask(crowd, api, "anything else?")) == 2  # long after, unnamed, it is not sure it is meant
+
+
+def test_an_answer_names_places_not_tiles_and_keeps_the_games_brackets(voice):  # noqa: F811
+    said = voice.answer(
+        "Seers' Village, stringing Yew shortbow (u) at the wheel near 2711,3471. The wall at (3016, 3517, 0) is shut.",
+        "where ya at?",
+    )
+    assert said == "Seers' Village, stringing Yew shortbow (u) at the wheel. The wall is shut."
+    assert voice.line("12,500 coins and 2,048 logs") == "12,500 coins and 2,048 logs"
 
 
 def test_people_talking_to_each_other_are_left_alone(tmp_path, voice):  # noqa: F811

@@ -218,4 +218,5 @@ discord_player:
     post_every_s: 60
     own_posts_day: 4   # posts nobody asked for: a quest, a 99, a boss, a rare drop
     reply_every_s: 20
+    follow_s: 300   # a person it just answered is still talking to it, without naming it
     keep_days: 14   # of logs

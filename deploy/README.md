@@ -209,8 +209,8 @@ A reset goes only to an address its owner confirmed; at most 5 mails a day to on
 One character that people on the Discord server talk to and steer (`research/agents/agent/discord_player.py`, its talk and big
 goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A public host only.
 
-- **Talk**: a message to it (a mention, a reply to one of its messages, or one plainly meant for it) is read by one call with
-  no tools, which answers in one to four sentences, takes it as a request, or both. `!goal <text>` and `!status` work too.
+- **Talk**: a message to it (a mention, a reply to one of its messages, one plainly meant for it, or the next words of someone
+  it answered in the last five minutes) is read by one call with no tools, which answers in one to four sentences, takes it as a request, or both. `!goal <text>` and `!status` work too.
   Asked whether it is a bot or a person, it says an AI plays it; `truth` in `discord_mind.py` holds that, whatever the model wrote.
 - **Requests** get its 👍 and wait for votes; ▶️ when one starts, and one reply when it ends. A small one goes before the next
   step of a big one.
@@ -222,7 +222,8 @@ goals in `discord_mind.py`). Claude Haiku plays it through the player's MCP. A p
 - **Notes**: after a goal it may keep a fact or two about the game (where a thing is, what failed), shown to it when they fit.
   The call that writes them sees only the game's answers, never what anyone asked.
 - It speaks when spoken to: an answer, or how a request went, in a few sentences with what it did and why, with a picture
-  of the game where the camera gives one. By itself it posts a finished quest, a 99, a boss or a rare drop, four posts a day.
+  of the game where the camera gives one; places by name, never a tile's numbers. By itself it posts a finished quest, a 99,
+  a boss or a rare drop as a card with the camera's picture and a link to follow it on the map, four posts a day.
 
 | To turn it on | |
 |---|---|
@@ -349,12 +350,16 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
   headline, `## ` a section (with its emoji), `> ` a plain sentence, `image: <url>` the post's picture, and `**bold**`
   stays. `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
   never fails the ship.
-- **The feed**, from the website's public APIs: #ladder has the hour's best upset (a win over a rating 500 higher, three
-  a day at most), a version's first time on top of a ladder and a finished Duel Tournament, six posts a day in all;
-  #bench has new models, tasks and leaders; #lab has releases. The first run records where things stand and posts nothing.
+- **The feed**, from the website's public APIs, posts nothing on its first run (it records where things stand):
+  - #ladder: once a day, the day before (each ladder's top three and a new #1, the duels and tournaments played, the
+    tournaments' winners, the biggest upset among settled ratings and the top band's final to watch); at once, a Duel
+    Tournament a player entered, six a day at most.
+  - #bench: each model new to the board (its rank, rating, best and weakest tasks, a run's cost); a board cleared for a
+    rerun, or of a new Bench version, tells each model again.
+  - #lab: a release, one a day at most: what moved past the intervals and the model card's known failures.
 - **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
-  Bench's bots), and a match with anyone else on a side is left out.
+  Bench's bots); a player is counted or "a player", and no match or replay with one on a side is shown.
 - **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
   tags, link, and up to four images of 4 MB). `just bugs dismiss <id> <why>` posts `<why>` in the thread, so write it for its
   reader, and tags it; a shipped `fixes #<n>` of a promoted one answers "Live now." and tags it Fixed or Done.
