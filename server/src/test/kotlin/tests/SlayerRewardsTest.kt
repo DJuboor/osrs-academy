@@ -77,6 +77,23 @@ class SlayerRewardsTest {
         Assertions.assertFalse(Items.LAW_RUNE_563 in pouch.contents)
     }
 
+    @Test fun upgradingThePouchLeavesItsBankPlaceholderAPlaceholder() {
+        // a pouch withdrawn from a bank that keeps placeholders, then made divine: one pouch, the placeholder still empty
+        player.setAttribute("/save:academy:bank-placeholders", true)
+        GearTiers.setTier(player, Gear.RUNE_POUCH, 1)
+        player.bank.add(Item(RewardItems.RUNE_POUCH))
+        player.bank.takeItem(0, 1)
+        Assertions.assertEquals(0, player.bank.get(0)?.amount, "the placeholder")
+        SlayerManager.getInstance(player).slayerPoints = 300
+        GearTiers.unlock(player, Gear.RUNE_POUCH)
+        val pouches = RewardItems.POUCHES.sumOf { player.inventory.getAmount(it) + player.bank.getAmount(it) }
+        Assertions.assertEquals(1, pouches, "one pouch after the upgrade")
+        Assertions.assertEquals(1, player.inventory.getAmount(RewardItems.ENHANCED_RUNE_POUCH))
+        Assertions.assertEquals(RewardItems.ENHANCED_RUNE_POUCH, player.bank.get(0)?.id, "the placeholder is the divine pouch's")
+        Assertions.assertEquals(0, player.bank.get(0)?.amount)
+        player.removeAttribute("/save:academy:bank-placeholders")
+    }
+
     @Test fun seedBoxHoldsEverySeedUpToItsTier() {
         val seeds = rewards.seeds
         Assertions.assertEquals(0, seeds.add(Items.RANARR_SEED_5295, 1), "no box yet")

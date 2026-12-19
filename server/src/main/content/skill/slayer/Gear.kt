@@ -145,11 +145,11 @@ object GearTiers {
         send(player)
     }
 
-    /** Swaps every [from] the player keeps for [to] (the rune pouch made divine wherever it is). */
+    /** Swaps every [from] the player keeps for [to] (the rune pouch made divine wherever it is); a bank placeholder stays one, of [to]. */
     private fun swap(player: Player, from: Int, to: Int) {
         for (c in listOf(player.inventory, player.bankPrimary, player.bankSecondary)) {
             val slot = c.getSlot(Item(from))
-            if (slot >= 0) c.replace(Item(to), slot)
+            if (slot >= 0) c.replace(Item(to, c.get(slot).amount), slot)
         }
     }
 
