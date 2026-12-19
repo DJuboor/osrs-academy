@@ -159,6 +159,8 @@ object Tournaments {
     private val open = HashMap<Int, Bracket>()
     private val running = ArrayList<Bracket>()
     private val history = ArrayList<Map<String, Any?>>()
+    /** The finished brackets kept ([KEEP]), readable from any thread. */
+    @Volatile private var past: List<Map<String, Any?>> = emptyList()
     private const val KEEP = 50
     /** the tournaments played so far: the next one's number is one more */
     private var played = 0
@@ -415,7 +417,7 @@ object Tournaments {
         fun side(s: Place) = Ladder.Side(s.entrant, s.character, kit ?: s.kit!!, if (kit != null) null else s.worth)
         return try {
             b.matches[i] = Ladder.bracketMatch(b.format.ladder, side(x), side(y)) { m -> result(b, i, x, y, m) }
-            LeagueReplays.tournament(b.matches[i]!!.id, b.id, b.no, if (b.alive.size == 2) "final" else "round ${b.round}")
+            LeagueReplays.tournament(b.matches[i]!!.id, b.id, b.no, if (b.alive.size == 2) "final" else "round ${b.round}", i, b.format.size)
             true
         } catch (e: Exception) {
             System.err.println("tournament ${b.id}: a match did not start: ${e.message}")
@@ -444,7 +446,7 @@ object Tournaments {
         b.through[i] = w; b.decided[i] = true
         val x = b.alive[2 * i]; val y = b.alive[2 * i + 1]
         listOfNotNull(x, y).filter { it !== w }.forEach { b.out[it.character] = b.round }
-        b.log += linkedMapOf("round" to b.round, "a" to x?.name(), "b" to y?.name(), "through" to w?.name(), "how" to how, "replay" to replay)
+        b.log += linkedMapOf("round" to b.round, "slot" to i, "a" to x?.name(), "b" to y?.name(), "through" to w?.name(), "how" to how, "replay" to replay)
         for (s in listOfNotNull(x, y)) if (!s.house) online(s)?.sendMessage(
             if (s === w) "Tournament: you go through to ${if (b.through.size == 1) "win it" else "the next round"} ($how)." else "Tournament: you are out in round ${b.round} ($how).")
     }
@@ -464,6 +466,7 @@ object Tournaments {
         b.pot = 0; b.state = "done"; b.ended = clock()
         running.remove(b)
         history += view(b); while (history.size > KEEP) history.removeAt(0)
+        past = history.toList()
         for (s in b.entries.values) online(s)?.let { p ->
             p.sendMessage("Registrar ${b.registrar}'s tournament is over: ${winner?.name() ?: "nobody"} wins" + (b.paid[s.character]?.let { ", and you take ${"%,d".format(it)} coins" } ?: "") + ".")
             pay(p)
@@ -493,6 +496,11 @@ object Tournaments {
     fun view(): Map<String, Any?> = snapshot ?: made()
 
     @Volatile private var snapshot: Map<String, Any?>? = null
+
+    /** Bracket [id] as [view] gives it, running or among the last [KEEP] finished; null when neither holds it. */
+    @Suppress("UNCHECKED_CAST")
+    fun find(id: String): Map<String, Any?>? = (view()["running"] as? List<Map<String, Any?>>).orEmpty().firstOrNull { it["id"] == id }
+        ?: past.lastOrNull { it["id"] == id }
 
     private fun made(): Map<String, Any?> =
         linkedMapOf("schedule" to (1..5).map { open[it]?.let { b -> view(b) } ?: slotAfter(it, clock()).let { n -> view(Bracket(it, n, startOf(it, n), format(it, n))) } },
@@ -547,6 +555,7 @@ object Tournaments {
             // a bracket a lobby champion sat in is dropped: champions are no Ladder entrants
             (d["history"] as? List<Map<String, Any?>>)?.let { h -> history.addAll(h.filter { t ->
                 (t["seeds"] as? List<Map<String, Any?>?>).orEmpty().none { Ladder.champion(it?.get("entrant")?.toString() ?: "") } }.takeLast(KEEP)) }
+            past = history.toList()
             played = (d["played"] as? Number)?.toInt() ?: 0
             (d["unfinished"] as? List<Map<String, Any?>>)?.forEach { b -> (b["entries"] as? List<Map<String, Any?>>)?.forEach { owe(it["character"].toString(), (it["fee"] as Number).toLong()) } }
             (d["paying"] as? Map<String, Map<String, Number>>)?.forEach { (c, x) -> paying[c] = Payout(x["id"]!!.toLong(), x["n"]!!.toLong()); lastId = maxOf(lastId, x["id"]!!.toLong()) }
@@ -554,7 +563,7 @@ object Tournaments {
     }
 
     /** Everything forgotten (tests): the brackets, the debts and the books. */
-    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; played = 0; snapshot = null }
+    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; played = 0; snapshot = null; past = emptyList() }
 
     /** Every fee now in a pot (the audit: taken = paid out + owed + in pots). */
     internal fun inPots(): Long = (open.values + running).sumOf { it.pot }

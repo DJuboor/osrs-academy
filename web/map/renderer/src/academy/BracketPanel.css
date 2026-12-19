@@ -1,0 +1,227 @@
+/* a tournament's bracket over its replay, top centre: the live panels' fonts and colours */
+.bk-panel {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    box-sizing: border-box;
+    background: rgba(30, 26, 21, 0.94);
+    border: 2px solid #5d5447;
+    outline: 1px solid #0e0c0a;
+    padding: 6px 8px 8px;
+    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #000;
+    user-select: none;
+}
+
+.bk-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 20px;
+    white-space: nowrap;
+}
+
+.bk-title {
+    font-family: "OSRS Bold", ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #ff981f;
+}
+
+.bk-chip {
+    color: #ff981f;
+    background: #3e3529;
+    border: 1px solid #5d5447;
+    padding: 0 5px;
+    line-height: 15px;
+}
+
+.bk-chip.seats {
+    color: #c8bba6;
+}
+
+.bk-chip.pot {
+    color: #ffff00;
+}
+
+.bk-stage {
+    margin-left: auto;
+    color: #ffff00;
+}
+
+.bk-fold {
+    all: unset;
+    cursor: pointer;
+    color: #ff981f;
+    padding: 0 3px;
+}
+
+.bk-body {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.bk-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 72px;
+}
+
+.bk-all {
+    color: #9a8f7e;
+    font-size: 14px;
+    line-height: 14px;
+}
+
+.bk-bar {
+    position: absolute;
+    width: 9px;
+    background: #4a4034;
+}
+
+.bk-bar.done {
+    background: #ff981f;
+}
+
+.bk-bar.live {
+    background: #ffff00;
+}
+
+.bk-frame {
+    position: absolute;
+    border: 1px solid #ffff00;
+    box-sizing: border-box;
+}
+
+.bk-tree {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bk-head {
+    position: absolute;
+    color: #9a8f7e;
+    font-size: 14px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.bk-head.on {
+    color: #ffff00;
+}
+
+.bk-line {
+    position: absolute;
+    background: #5d5447;
+}
+
+.bk-match {
+    position: absolute;
+    width: 116px;
+    height: 34px;
+    box-sizing: border-box;
+    background: #1e1a15;
+    border: 1px solid #5d5447;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.bk-match.live {
+    background: #2e2717;
+    border: 2px solid #ffff00;
+}
+
+.bk-match.todo {
+    border-style: dashed;
+}
+
+.bk-match.fought {
+    cursor: pointer;
+}
+
+.bk-match.fought:not(.live):hover {
+    border-color: #ff981f;
+}
+
+.bk-side {
+    display: flex;
+    padding: 0 5px;
+    line-height: 15px;
+    white-space: nowrap;
+    color: #ffffff;
+}
+
+.bk-side.lost {
+    color: #7d7364;
+}
+
+.bk-side.wait {
+    color: #c8bba6;
+}
+
+.bk-side.none {
+    color: #5d5447;
+}
+
+.bk-side.withdrew {
+    font-style: italic;
+}
+
+.bk-name {
+    flex: 1;
+    overflow: hidden;
+}
+
+.bk-hp {
+    color: #9a8f7e;
+    font-size: 14px;
+}
+
+.bk-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.bk-track {
+    position: relative;
+    flex: 1;
+    height: 6px;
+    background: #3e3529;
+    border: 1px solid #5d5447;
+}
+
+.bk-done {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: #ff981f;
+}
+
+.bk-now {
+    position: absolute;
+    top: -2px;
+    width: 3px;
+    height: 8px;
+    background: #ffff00;
+}
+
+.bk-count {
+    color: #ff981f;
+    white-space: nowrap;
+}
+
+.bk-then {
+    margin-top: 4px;
+    color: #9a8f7e;
+    font-size: 14px;
+    line-height: 16px;
+}

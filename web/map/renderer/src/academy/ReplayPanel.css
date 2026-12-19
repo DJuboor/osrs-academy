@@ -617,3 +617,98 @@
     min-width: 0;
     padding: 0 3px;
 }
+
+/* the Ladder's Tournaments: a slim row a tournament, its places under its arrow */
+.rp-tour {
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 4px;
+    border-bottom: 1px solid #3a3228;
+}
+
+.rp-tour.off {
+    cursor: default;
+}
+
+.rp-no {
+    color: #ff981f;
+    flex: none;
+}
+
+.rp-winner {
+    flex: 1;
+    min-width: 0;
+    color: #ffff00;
+}
+
+.rp-winner.on {
+    color: #00d000;
+}
+
+.rp-meta {
+    flex: none;
+    color: #c8bba6;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.rp-arrow {
+    flex: none;
+    width: 10px;
+    text-align: center;
+    color: #ff981f;
+}
+
+.rp-places {
+    display: flex;
+    flex-direction: column;
+    padding: 2px 6px 4px 36px;
+    border-bottom: 1px solid #3a3228;
+    font-size: 14px;
+    line-height: 16px;
+}
+
+.rp-place {
+    color: #c8bba6;
+}
+
+/* Picks' live rows: the pair (or a tournament's winner) over its chips */
+.rp-live {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 4px 4px;
+    border-top: 1px solid #3e3529;
+}
+
+.rp-live .rp-won {
+    color: #ffff00;
+}
+
+.rp-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.rp-tag {
+    color: #ff981f;
+    background: #3e3529;
+    border: 1px solid #5d5447;
+    padding: 0 5px;
+    line-height: 15px;
+}
+
+.rp-tag.dim {
+    color: #9a8f7e;
+}
+
+.rp-tag.pot {
+    color: #ffff00;
+}
+
+.rp-fighting {
+    color: #00d000;
+}

@@ -1,0 +1,224 @@
+// academy: a tournament's bracket over its whole-tournament replay (?tournament=<id>), top centre of the map: its kit,
+// seats and pot, every round a column (an 8-seat bracket whole; a bigger one an overview of every round's bars beside the
+// four pairs around the one being watched), the pair being watched outlined, the pairs before it decided and those
+// after it still to play. It follows the replay from pair to pair; a click on a pair plays it.
+import { useState } from "react";
+
+import { PHONE } from "./Entity";
+import { shortName } from "./Replay";
+import type { ReplayRow } from "./ReplayPanels";
+import "./BracketPanel.css";
+
+/** One pair of seats in a round (the world's /api/league/replays bracket): `a` the upper, its row's replay where kept. */
+export type BracketMatch = ReplayRow & { decided?: boolean; walkover?: boolean };
+/** A tournament's whole bracket: every round, the first first, each every pair in bracket order. */
+export type Bracket = {
+    id: string;
+    no?: number;
+    kit?: string;
+    arena?: string;
+    seats: number;
+    pot?: number;
+    live?: boolean;
+    winner?: string | null;
+    second?: string | null;
+    third?: string[];
+    time_s?: number;
+    rounds: BracketMatch[][];
+};
+
+const W = 116; // a pair's box
+const GAP = 26; // between two rounds' columns
+const ROW = 40; // a pair's height with the space under it
+const OV_H = 152; // the overview's height
+
+/** A round said by its pairs: the Final, the Semifinals, the Quarterfinals, else the Round of 16, 32 or 64. */
+export const roundName = (pairs: number) =>
+    pairs === 1 ? "Final" : pairs === 2 ? "Semifinals" : pairs === 4 ? "Quarterfinals" : `Round of ${pairs * 2}`;
+/** Coins said short, as a chip says a pot: 800, 12.5K, 1M. */
+export const coins = (n: number) =>
+    n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}K` : `${n}`;
+
+/** The pairs in the order a whole-tournament replay plays them: round by round, those decided without a fight (a bye,
+ *  a walkover) first, then the fought ones as they ended, then those still to play. */
+export function playOrder(b: Bracket): [number, number][] {
+    const out: [number, number][] = [];
+    b.rounds.forEach((ms, r) => {
+        const key = (m: BracketMatch) => (!m.decided ? 2 : m.at == null ? 0 : 1);
+        ms.map((m, i) => [m, i] as [BracketMatch, number])
+            .sort(([x, i], [y, j]) => key(x) - key(y) || (x.at ?? 0) - (y.at ?? 0) || i - j)
+            .forEach(([, i]) => out.push([r, i]));
+    });
+    return out;
+}
+
+type State = "done" | "live" | "todo";
+
+export function BracketPanel(props: { bracket: Bracket; watching?: string; pick: (m: BracketMatch) => void }): JSX.Element {
+    const { bracket: b, watching, pick } = props;
+    const [open, setOpen] = useState(!PHONE); // a phone's screen is narrower than the bracket: its header until opened
+    const n = b.seats;
+    const R = b.rounds.length;
+    const order = playOrder(b);
+    const at = order.findIndex(([r, i]) => b.rounds[r][i].id != null && b.rounds[r][i].id === watching);
+    // where the replay is: the pair it plays; with none (its link not yet one of the pairs) the first still to play
+    const w = at >= 0 ? at : order.findIndex(([r, i]) => !b.rounds[r][i].decided);
+    const pos = new Map(order.map(([r, i], k) => [`${r}/${i}`, k]));
+    const state = (r: number, i: number): State => {
+        const k = pos.get(`${r}/${i}`)!;
+        if (k === w && at >= 0) return "live";
+        return b.rounds[r][i].decided && (w < 0 || k < w) ? "done" : "todo";
+    };
+    const [cur, curIdx] = w >= 0 ? order[w] : [R - 1, 0];
+    const pairs = (r: number) => n >> (r + 1);
+
+    // a side as the box says it: known once the pair that sends it through is decided (the first round's from the seats)
+    const side = (r: number, i: number, s: "a" | "b") => {
+        const m = b.rounds[r][i];
+        if (r === 0 || state(r - 1, 2 * i + (s === "a" ? 0 : 1)) === "done") return m[s] ? shortName(m[s]) : m.decided || r === 0 ? "bye" : null;
+        return null;
+    };
+
+    const focus = n > 8;
+    const c0 = focus ? cur : 0;
+    const cols = Math.min(3, R - c0);
+    const start = focus ? Math.floor(curIdx / 4) * 4 : 0;
+    const shown = (c: number) => (focus ? Math.min(4 >> c, pairs(c0 + c)) : pairs(c0 + c));
+    const heads: JSX.Element[] = [];
+    const lines: JSX.Element[] = [];
+    const nodes: JSX.Element[] = [];
+    const ys: number[][] = [];
+    for (let c = 0; c < cols; c++) {
+        const r = c0 + c;
+        const first = start >> c;
+        heads.push(
+            <span key={c} className={"bk-head" + (r === cur ? " on" : "")} style={{ left: c * (W + GAP) }}>
+                {roundName(pairs(r))}
+            </span>,
+        );
+        ys.push([]);
+        for (let k = 0; k < shown(c); k++) {
+            const i = first + k;
+            const m = b.rounds[r][i];
+            const st = state(r, i);
+            const y = c === 0 ? k * ROW : (ys[c - 1][2 * k] + ys[c - 1][2 * k + 1]) / 2;
+            ys[c].push(y);
+            const won = (s: "a" | "b") => st === "done" && m.winner != null && m[s] === m.winner && (s === "a" || m.a !== m.b);
+            const line = (s: "a" | "b") => {
+                const name = side(r, i, s);
+                const lost = st === "done" && !won(s);
+                const withdrew = lost && m.walkover && name && name !== "bye";
+                const cls = st === "live" ? "" : st === "todo" ? (name ? " wait" : " none") : won(s) ? "" : " lost";
+                return (
+                    <span className={"bk-side" + cls + (withdrew ? " withdrew" : "")}>
+                        <span className="bk-name">{withdrew ? `${name}, withdrew` : name ?? "—"}</span>
+                        <span className="bk-hp">{won(s) && !m.walkover && m.left != null ? m.left : ""}</span>
+                    </span>
+                );
+            };
+            nodes.push(
+                <div
+                    key={`${r}/${i}`}
+                    className={"bk-match " + st + (m.id ? " fought" : "")}
+                    style={{ left: c * (W + GAP), top: y }}
+                    title={m.id ? `Watch: ${m.title}` : undefined}
+                    onClick={() => m.id && pick(m)}
+                >
+                    {line("a")}
+                    {line("b")}
+                </div>,
+            );
+            if (c > 0) {
+                const x0 = (c - 1) * (W + GAP) + W;
+                const y1 = ys[c - 1][2 * k] + 17;
+                const y2 = ys[c - 1][2 * k + 1] + 17;
+                const lc = (j: number) => (state(r - 1, 2 * i + j) === "done" ? "#ff981f" : "#5d5447");
+                lines.push(
+                    <div key={`${r}/${i}/a`} className="bk-line" style={{ left: x0, top: y1, width: 13, height: 1, background: lc(0) }} />,
+                    <div key={`${r}/${i}/b`} className="bk-line" style={{ left: x0, top: y2, width: 13, height: 1, background: lc(1) }} />,
+                    <div key={`${r}/${i}/v`} className="bk-line" style={{ left: x0 + 13, top: y1, width: 1, height: y2 - y1 + 1 }} />,
+                    <div key={`${r}/${i}/h`} className="bk-line" style={{ left: x0 + 13, top: y + 17, width: 13, height: 1 }} />,
+                );
+            }
+        }
+    }
+    const treeW = cols * W + (cols - 1) * GAP;
+    const treeH = shown(0) * ROW - ROW + 34;
+
+    // the overview of a big bracket: a bar a pair, a column a round, framed where the detail is
+    const bars: JSX.Element[] = [];
+    for (let r = 0; focus && r < R; r++) {
+        const slot = OV_H / pairs(r);
+        for (let i = 0; i < pairs(r); i++) {
+            const st = state(r, i);
+            bars.push(
+                <div
+                    key={`${r}/${i}`}
+                    className={"bk-bar " + st}
+                    style={{ left: r * 12, top: Math.round(i * slot + slot * 0.15), height: Math.max(1, Math.round(slot * 0.7)) }}
+                />,
+            );
+        }
+    }
+    const slot0 = OV_H / pairs(cur);
+    const frame = {
+        left: cur * 12 - 2,
+        top: Math.round(start * slot0) - 2,
+        width: Math.min(3, R - cur) * 12 + 1,
+        height: Math.round(Math.min(4, pairs(cur)) * slot0) + 4,
+    };
+
+    const total = n - 1;
+    const k = w >= 0 ? w : order.length;
+    const then = c0 + cols < R ? `Then ${Array.from({ length: R - c0 - cols }, (_, j) => roundName(pairs(c0 + cols + j))).join(", then the ")}` : "";
+    const stage = w >= 0 ? roundName(pairs(cur)) + (pairs(cur) > 1 ? ` · ${curIdx + 1}` : "") : b.winner ? `${shortName(b.winner)} won` : "";
+    return (
+        <section className="bk-panel" aria-label="Tournament bracket" style={{ width: open ? (focus ? 84 : 0) + treeW + 20 : undefined }}>
+            <div className="bk-top">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 2h8v3a4 4 0 0 1-8 0zM4 3H1.5v1.5A2.5 2.5 0 0 0 4 7M12 3h2.5v1.5A2.5 2.5 0 0 1 12 7M8 9v3M5 14h6" fill="none" stroke="#ffcc00" strokeWidth="1.6" />
+                </svg>
+                <span className="bk-title">Tournament</span>
+                {b.kit && <span className="bk-chip">{b.kit}</span>}
+                <span className="bk-chip seats">{n} seats</span>
+                {!!b.pot && <span className="bk-chip pot">{coins(b.pot)} pot</span>}
+                <span className="bk-stage">{stage}</span>
+                <button type="button" className="bk-fold" aria-label={open ? "Hide the bracket" : "Show the bracket"} onClick={() => setOpen(!open)}>
+                    {open ? "–" : "+"}
+                </button>
+            </div>
+            {open && (
+                <>
+                    <div className="bk-body">
+                        {focus && (
+                            <div className="bk-overview">
+                                <span className="bk-all">All {n}</span>
+                                <div role="img" aria-label="The whole bracket: played, being watched, still to play" style={{ position: "relative", width: 72, height: OV_H }}>
+                                    {bars}
+                                    <div className="bk-frame" style={frame} />
+                                </div>
+                            </div>
+                        )}
+                        <div className="bk-tree">
+                            <div style={{ position: "relative", height: 16, width: treeW }}>{heads}</div>
+                            <div style={{ position: "relative", width: treeW, height: treeH }}>
+                                {lines}
+                                {nodes}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="bk-progress">
+                        <div role="img" aria-label={`Match ${Math.min(k + 1, total)} of ${total}`} className="bk-track">
+                            <div className="bk-done" style={{ width: `${Math.round((k / total) * 100)}%` }} />
+                            <div className="bk-now" style={{ left: `${Math.round((k / total) * 100)}%` }} />
+                        </div>
+                        <span className="bk-count">
+                            Match {Math.min(k + 1, total)} of {total}
+                        </span>
+                    </div>
+                    {then && <div className="bk-then">{then}</div>}
+                </>
+            )}
+        </section>
+    );
+}
