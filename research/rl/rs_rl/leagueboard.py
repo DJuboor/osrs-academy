@@ -327,7 +327,7 @@ def combined(task: str, cells: list[dict]) -> dict:
 def flipped(row: dict) -> dict:
     """A match game's row from the other player's side."""
     return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])} \
-        | ({"share": round(1 - row["share"], 4)} if "share" in row else {})
+        | ({"share": round(1 - row["share"], 4)} if "share" in row else {}) \
         | ({"for": row["against"], "against": row["for"]} if "for" in row else {})
 
 
