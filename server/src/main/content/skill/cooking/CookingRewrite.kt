@@ -50,7 +50,7 @@ class CookingRewrite : InteractionListener {
                         lock(player, FIRE_ANIMATION.duration)
                         lockInteractions(player, FIRE_ANIMATION.duration)
                         animate(player, FIRE_ANIMATION)
-                        playAudio(player, Sounds.FRY_2577)
+                        playAudioNearby(player, Sounds.FRY_2577)
                         return@queueScript delayScript(player, FIRE_ANIMATION.duration)
                     }
                     val tutStage = getAttribute(player, "/save:tutorial:stage", 0)

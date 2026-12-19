@@ -122,12 +122,11 @@ public class SoundPlayer {
 				i--;
 			}
 		}
-		if (MidiPlayer.jingle && !MidiPlayer.isPlaying()) {
-			if (Preferences.musicVolume != 0 && MusicPlayer.groupId != -1) {
-				MidiPlayer.playImmediate(client.js5Archive6, MusicPlayer.groupId, Preferences.musicVolume);
-			}
+		if (MidiPlayer.jingle && AcademyJingle.done()) {
+			// academy: the music fades back in from where the jingle paused it (was: started over at once)
+			AcademyJingle.resume(Preferences.musicVolume != 0 ? MusicPlayer.groupId : -1, Preferences.musicVolume);
 			MidiPlayer.jingle = false;
-		} else if (Preferences.musicVolume != 0 && MusicPlayer.groupId != -1 && !MidiPlayer.isPlaying()) {
+		} else if (!MidiPlayer.jingle && Preferences.musicVolume != 0 && MusicPlayer.groupId != -1 && !MidiPlayer.isPlaying()) {
 			sendTrackEndPacket();
 		}
 	}

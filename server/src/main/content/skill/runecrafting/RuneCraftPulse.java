@@ -171,7 +171,7 @@ public final class RuneCraftPulse extends SkillPulse<Item> {
     public void animate() {
         player.animate(ANIMATION);
         player.graphics(GRAPHICS);
-        playAudio(player, Sounds.BIND_RUNES_2710);
+        playAudioNearby(player, Sounds.BIND_RUNES_2710);
     }
 
     @Override

@@ -109,7 +109,7 @@ public final class StallThiefPulse extends SkillPulse<Scenery> {
 		}
 		final boolean success = success();
 		if (success) {
-			playAudio(player, Sounds.PICK_2581);
+			playAudioNearby(player, Sounds.PICK_2581);
 			if (stall == Stall.SILK_STALL) {
 				player.getSavedData().getGlobalData().setSilkSteal(platform.clock.GameClock.millis() + 1800000); // academy: game clock
 			}

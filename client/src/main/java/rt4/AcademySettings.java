@@ -263,9 +263,11 @@ public final class AcademySettings {
 			return;
 		}
 		if (Preferences.musicVolume == 0 && MusicPlayer.groupId != -1) {
+			AcademyJingle.stop();
 			MidiPlayer.playImmediate(client.js5Archive6, MusicPlayer.groupId, v);
 			MidiPlayer.jingle = false;
 		} else if (v == 0) {
+			AcademyJingle.stop();
 			MidiPlayer.stop();
 			MidiPlayer.jingle = false;
 		} else {

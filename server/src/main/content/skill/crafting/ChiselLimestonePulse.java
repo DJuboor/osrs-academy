@@ -8,6 +8,7 @@ import core.game.world.update.flag.context.Animation;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 
 /**
  * 
@@ -51,7 +52,7 @@ public class ChiselLimestonePulse extends SkillPulse<Item> {
 	@Override
 	public void animate() {
 		if (ticks % 5 == 0 || ticks < 1) {
-			playAudio(player, Sounds.CHISEL_2586);
+			playAudioNearby(player, Sounds.CHISEL_2586);
 			player.animate(Animation.create(4470));
 		}
 	}

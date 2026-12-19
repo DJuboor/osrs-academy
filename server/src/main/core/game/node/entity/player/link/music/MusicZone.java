@@ -36,7 +36,8 @@ public final class MusicZone implements Zone {
 			throw new IllegalStateException("Music is for players only!");
 		}
 		Player player = (Player) e;
-		player.getMusicPlayer().unlock(musicId);
+		player.getMusicPlayer().unlock(musicId, false);
+		player.getMusicPlayer().playArea(MusicEntry.forId(musicId)); // academy: after a short hold in the zone (MusicPlayer.AREA_HOLD_TICKS)
 		return true;
 	}
 

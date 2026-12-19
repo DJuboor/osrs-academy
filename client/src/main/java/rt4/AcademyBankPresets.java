@@ -38,10 +38,10 @@ public final class AcademyBankPresets {
 	private static final int TAB_ITEM_LIMIT = 190;
 	static final int INV_WORN = 617, INV_INVENTORY = 618, INV_FAMILIAR = 619, INV_POUCH = 620;
 	/** The skills' icons by the world's skill index (Skills.SKILL_NAME's order). */
-	static final int[] SKILL_SPRITES = {197, 199, 198, 203, 200, 201, 202, 212, 214, 208, 211, 213, 207, 210, 209, 205, 204, 206, 216, 217, 215, 220, 221, 222};
+	static final int[] SKILL_SPRITES = {197, 199, 198, 203, 200, 201, 202, 212, 214, 208, 211, 213, 207, 210, 209, 205, 204, 206, 216, 217, 215, 220, 221, 222, 3028};
 	static final String[] SKILL_NAMES = {"Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting",
 		"Fletching", "Fishing", "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming", "Runecrafting",
-		"Hunter", "Construction", "Summoning"};
+		"Hunter", "Construction", "Summoning", "Dungeoneering"};
 	/** OSRS's boss icons (sprites/osrs/bosses, sprites BOSS_SPRITE + i), in the world's order. */
 	static final String[] BOSSES = {"Chaos Elemental", "Commander Zilyana", "Corporeal Beast", "Dagannoth Prime", "Dagannoth Rex", "Dagannoth Supreme",
 		"General Graardor", "Giant Mole", "Kalphite Queen", "King Black Dragon", "Kree'arra", "K'ril Tsutsaroth", "TzTok-Jad"};

@@ -54,12 +54,12 @@ class DigUpPatchDialogue(player: Player? = null) : DialoguePlugin(player) {
                         when (stage) {
                             0 -> {
                                 animate(player, anim)
-                                playAudio(player, Sounds.DIGSPADE_1470)
+                                playAudioNearby(player, Sounds.DIGSPADE_1470)
                                 return@queueScript delayScript(player,anim.duration + 2)
                             }
                             1 -> {
                                 animate(player, anim)
-                                playAudio(player, Sounds.DIGSPADE_1470)
+                                playAudioNearby(player, Sounds.DIGSPADE_1470)
                                 return@queueScript delayScript(player, anim.duration + 1)
                             }
                             2 -> {

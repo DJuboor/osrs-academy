@@ -65,7 +65,7 @@ class CompostBin(val player: Player, val bin: CompostBins) {
             isSuperCompost = true
             isClosed = false
         }
-        playAudio(player, Sounds.FARMING_SCOOP_2443)
+        playAudioNearby(player, Sounds.FARMING_SCOOP_2443)
         updateBit()
         if(isSuperCompost) rewardXP(player, Skills.FARMING, 8.5)
         else rewardXP(player, Skills.FARMING, 4.5)
@@ -134,7 +134,7 @@ class CompostBin(val player: Player, val bin: CompostBins) {
         } else item.amount
         for(i in 0 until amount) {
 
-            playAudio(player, Sounds.FARMING_PUTIN_2441)
+            playAudioNearby(player, Sounds.FARMING_PUTIN_2441)
             addItem(item.id)
         }
     }

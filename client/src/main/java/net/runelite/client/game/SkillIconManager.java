@@ -58,13 +58,14 @@ public class SkillIconManager
 	}
 
 	/**
-	 * academy: a skill RuneLite has no icon for (530's Summoning): the game's own, at the size of the set
-	 * (25 or 16 high), or the overall icon if the game's was not loaded.
+	 * academy: a skill RuneLite has no icon for (530's Summoning, the world's Dungeoneering): the game's own, at
+	 * the size of the set (25 or 16 high), or the overall icon if the game's was not loaded.
 	 */
 	private BufferedImage gameIcon(Skill skill, boolean small)
 	{
-		BufferedImage icon = rt4.AcademyRuneLiteClient.summoningIcon;
-		if (skill != Skill.SUMMONING || icon == null)
+		BufferedImage icon = skill == Skill.SUMMONING ? rt4.AcademyRuneLiteClient.summoningIcon
+			: skill == Skill.DUNGEONEERING ? rt4.AcademyRuneLiteClient.dungeoneeringIcon : null;
+		if (icon == null)
 		{
 			return ImageUtil.loadImageResource(getClass(), (small ? "/skill_icons_small/" : "/skill_icons/") + "overall.png");
 		}

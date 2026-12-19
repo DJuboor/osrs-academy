@@ -43,7 +43,7 @@ class FruitTreeChopper : OptionHandler() {
             override fun pulse(): Boolean {
                 animate(player, animation)
                 val soundIndex = RandomFunction.random(0, woodcuttingSounds.size)
-                playAudio(player, woodcuttingSounds[soundIndex])
+                playAudioNearby(player, woodcuttingSounds[soundIndex])
                 patch.setCurrentState(patch.getCurrentState() + 19)
                 sendMessage(player, "You chop down the ${plantable.displayName.lowercase().removeSuffix(" sapling")}.")
                 return true

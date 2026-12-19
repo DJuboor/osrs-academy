@@ -26,6 +26,8 @@ public class AcademyBankPresetsTest {
 		assertArrayEquals(new int[] {4151, -1}, AcademyBankPresets.icon(4152)); // an item's id + 1
 		assertArrayEquals(new int[] {-1, 197}, AcademyBankPresets.icon(AcademyBankPresets.SKILL_ICON)); // Attack
 		assertArrayEquals(new int[] {-1, 222}, AcademyBankPresets.icon(AcademyBankPresets.SKILL_ICON + 23)); // Summoning
+		assertArrayEquals(new int[] {-1, 3028}, AcademyBankPresets.icon(AcademyBankPresets.SKILL_ICON + 24)); // Dungeoneering
+		assertArrayEquals(new int[] {-1, -1}, AcademyBankPresets.icon(AcademyBankPresets.SKILL_ICON + 25));
 		assertArrayEquals(new int[] {-1, AcademyBankPresets.BOSS_SPRITE + 7}, AcademyBankPresets.icon(AcademyBankPresets.BOSS_ICON + 7)); // the Giant Mole
 		assertArrayEquals(new int[] {-1, -1}, AcademyBankPresets.icon(AcademyBankPresets.BOSS_ICON + AcademyBankPresets.BOSSES.length));
 	}

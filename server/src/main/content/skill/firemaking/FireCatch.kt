@@ -1,6 +1,7 @@
 package content.skill.firemaking
 
 import core.api.playAudio
+import core.api.playAudioNearby
 import core.api.resetAnimator
 import core.api.animate
 import core.game.node.entity.player.Player
@@ -18,7 +19,7 @@ object FireCatch {
     /** [p]'s fire has caught: the tinderbox put away, and the flames' sound. */
     @JvmStatic fun caught(p: Player) {
         resetAnimator(p)
-        playAudio(p, LIT)
+        playAudioNearby(p, LIT)
     }
 
     /** [p] lights something that takes at once (a range, a censer, a pillar): the tinderbox struck for [ticks], then it catches. */

@@ -12,6 +12,7 @@ import core.tools.RandomFunction;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 import content.data.Quests;
 
 
@@ -128,7 +129,7 @@ public final class HerblorePulse extends SkillPulse<Item> {
 		    player.getInventory().add(item);
 			platform.scaling.Batching.process(player, java.util.Arrays.asList(potion.getBase(), potion.getIngredient()), item.getId(), item.getAmount()); // academy: a batch an action from a batch of sets
 			player.getPacketDispatch().sendMessage("You put the" + StringUtils.formatDisplayName(potion.getIngredient().getName().toLowerCase().replace("clean", "")) + " leaf into the vial of water.");
-            playAudio(player, Sounds.GRIND_2608);
+            playAudioNearby(player, Sounds.GRIND_2608);
 			if (cycles++ == 3) {
 				player.animate(ANIMATION);
 				cycles = 0;
@@ -158,7 +159,7 @@ public final class HerblorePulse extends SkillPulse<Item> {
 			for (int i = 0; i < sets; i++) content.minigame.dungeoneering.RewardScrolls.keepSecondary(player, potion.getIngredient().getId()); // academy: the scroll of cleansing, each set
 			player.getSkills().addExperience(Skills.HERBLORE, potion.getExperience(), true);
 			player.getPacketDispatch().sendMessage("You mix the " + potion.getIngredient().getName().toLowerCase() + " into your potion.");
-            playAudio(player, Sounds.GRIND_2608);
+            playAudioNearby(player, Sounds.GRIND_2608);
 			player.animate(ANIMATION);
 		}
 	}

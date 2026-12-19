@@ -22,7 +22,7 @@ public class MusicPlayer {
 	@OriginalMember(owner = "client!wj", name = "a", descriptor = "(IIB)V")
 	public static void playJingle(@OriginalArg(0) int length, @OriginalArg(1) int jingleGroupId) {
 		if (Preferences.musicVolume != 0 && jingleGroupId != -1) {
-			MidiPlayer.playImmediate(client.js5Archive11, jingleGroupId, Preferences.musicVolume);
+			AcademyJingle.play(client.js5Archive11, jingleGroupId, Preferences.musicVolume); // academy: over the music, which waits (was MidiPlayer.playImmediate)
 			MidiPlayer.jingle = true;
 		}
 	}

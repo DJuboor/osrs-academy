@@ -156,7 +156,7 @@ public final class MusicPlayer {
 	public void playDefault() {
 		MusicEntry entry = MusicEntry.forId(DEFAULT_MUSIC_ID);
 		if (entry != null) {
-			playAuto(entry);
+			playArea(entry); // academy: as an area's track
 		}
 	}
 
@@ -175,6 +175,8 @@ public final class MusicPlayer {
 	 * @param entry The song.
 	 */
 	public void play(MusicEntry entry) {
+		pendingArea = null; // academy: a track played on purpose (a quest, a scene, the music tab) overrules an area's waiting one
+		started = true;
 		if (!looping || currentMusicId == entry.getId()) {
 			PacketRepository.send(MusicPacket.class, new MusicContext(player, entry.getId()));
 			PacketRepository.send(StringPacket.class, new StringContext(player, entry.getName() + (player.isDebug() ? (" (" + entry.getId() + ")") : ""), 187, 14));
@@ -233,15 +235,98 @@ public final class MusicPlayer {
 	 *  packet on the same tick), and again only after the track changes or ends (setPlaying(false)). */
 	private int resent = -1;
 
-	public void tick(){
-		if(GameWorld.getTicks() % 20 == 0){
-			if(!isPlaying() && resent != currentMusicId){
-				resent = currentMusicId;
-				try {
-					PacketRepository.send(MusicPacket.class, new MusicContext(player, currentMusicId));
-				} catch (Exception e){}
-			}
+	/**
+	 * academy: how an area's music changes, as OSRS's does rather than at every step over a map square's edge. A new
+	 * area's track takes over once the player has been in it [AREA_HOLD_TICKS] (walking back and forth over a border
+	 * no longer swaps the music each time, each swap starting a track over); a track that ended rests [REST_TICKS]
+	 * before an area plays again, rather than 0 to 12 seconds by the world's clock.
+	 */
+	public static final int AREA_HOLD_TICKS = 5;
+	public static final int REST_TICKS = 25;
+
+	/** academy: the area track waiting to take over (playArea), and since when. */
+	private MusicEntry pendingArea;
+	private int pendingSince;
+	/** academy: the tick the last track ended on (setPlaying(false)). */
+	private int endedAt = Integer.MIN_VALUE / 2;
+	/** academy: a track has played since login: the first one plays at once. */
+	private boolean started;
+	/** academy: a minigame that picks its own music (Dungeoneering's floors) keeps the areas' music out. */
+	private boolean areaMusicOff;
+
+	/**
+	 * academy: an area's track (a region, a music zone, the default where none plays): it takes over after
+	 * [AREA_HOLD_TICKS] in the area, or once a track that ended has rested; the first after login plays at once.
+	 */
+	public void playArea(MusicEntry entry) {
+		if (entry == null || areaMusicOff) {
+			return;
 		}
+		if (playing && currentMusicId == entry.getId()) {
+			pendingArea = null; // back in the area of what plays: nothing changes
+			return;
+		}
+		if (pendingArea == null || pendingArea.getId() != entry.getId()) {
+			pendingArea = entry;
+			pendingSince = GameWorld.getTicks();
+		}
+		if (!started) {
+			startPending();
+		}
+	}
+
+	/** academy: the waiting area track's time has come: after its hold while a track plays, after the rest once none does. */
+	boolean pendingDue(int now) {
+		if (pendingArea == null) {
+			return false;
+		}
+		if (!playing) {
+			return now - endedAt >= REST_TICKS;
+		}
+		return now - pendingSince >= AREA_HOLD_TICKS;
+	}
+
+	private void startPending() {
+		MusicEntry entry = pendingArea;
+		pendingArea = null;
+		playAuto(entry);
+	}
+
+	public void tick(){
+		int now = GameWorld.getTicks();
+		if (pendingDue(now)) {
+			startPending();
+			return;
+		}
+		// a track that ended and has rested plays again where no area asks for another (OSRS's area track repeats)
+		if (!isPlaying() && !areaMusicOff && pendingArea == null && resent != currentMusicId && currentMusicId > 0 && now - endedAt >= REST_TICKS) {
+			resent = currentMusicId;
+			try {
+				MusicEntry entry = MusicEntry.forId(currentMusicId);
+				if (entry != null) {
+					play(entry);
+				} else {
+					PacketRepository.send(MusicPacket.class, new MusicContext(player, currentMusicId));
+				}
+			} catch (Exception e){}
+		}
+	}
+
+	/** academy: [off] keeps the areas' music out while a minigame picks its own (Dungeoneering's floors); off again lets it back. */
+	public void setAreaMusicOff(boolean off) {
+		areaMusicOff = off;
+		if (off) {
+			pendingArea = null;
+		}
+	}
+
+	public boolean isAreaMusicOff() {
+		return areaMusicOff;
+	}
+
+	/** academy: the tick the last track ended on. */
+	public int getEndedAt() {
+		return endedAt;
 	}
 
 	/**
@@ -298,7 +383,10 @@ public final class MusicPlayer {
 	 */
 	public void setPlaying(boolean playing) {
 		this.playing = playing;
-		if (!playing) resent = -1; // a track that ended is sent again once
+		if (!playing) {
+			resent = -1; // a track that ended is sent again once
+			endedAt = GameWorld.getTicks(); // academy: and only after it rests (REST_TICKS)
+		}
 	}
 
 	/**

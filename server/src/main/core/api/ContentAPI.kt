@@ -1062,6 +1062,19 @@ fun playGlobalAudio(location: Location, id: Int, delay: Int = 0, loops: Int = 1,
 }
 
 /**
+ * academy: the sound of [player]'s own action (a chop, a fry, a chisel): theirs as a sound effect, as [playAudio] plays
+ * it, and for the other players within [radius] a sound from where [player] stands, quieter with distance (their Area
+ * sounds volume), so, as in OSRS, others nearby hear them chop, cook and craft.
+ */
+@JvmOverloads
+fun playAudioNearby(player: Player, id: Int, delay: Int = 0, loops: Int = 1, radius: Int = Audio.defaultAudioRadius) {
+    playAudio(player, id, delay, loops)
+    for (other in RegionManager.getLocalPlayers(player.location, radius)) {
+        if (other !== player) PacketRepository.send(AudioPacket::class.java, DefaultContext(other, Audio(id, delay, loops, radius), player.location))
+    }
+}
+
+/**
  * Plays a random hurt audio for the player based on gender
  * @param player the player to play hurt audio for
  * @param delay the delay in client cycles (50 cycles = 1 second)
@@ -1516,7 +1529,7 @@ fun truncateLoc (mover: Entity, destination: Location) : Pair<Boolean,Location> 
     val normVec = vector.normalized()
     val mag = vector.magnitude()
 
-    var multiplier = if (mover is NPC) 14.0 else ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()
+    var multiplier = if (mover is NPC) 14.0 else core.game.world.map.path.Pathfinder.reach(mover).toDouble() // academy: a person's walk crosses the scene
     var clampedMultiplier = min(multiplier, mag)
 
     var truncated = multiplier == clampedMultiplier
