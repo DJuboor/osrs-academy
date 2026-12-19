@@ -20,7 +20,8 @@ The bag is untradeable.
 * '''Open''' / '''Close'''. While the bag is open, tradeable items you pick up in the Wilderness go into it rather than your inventory, as long as it has room.
 * '''Use''' an item on the bag to put it in: one item, or a whole stack of a stackable item. This works only in the Wilderness and only for tradeable items.
 * '''Check''' shows the bag's contents in place of your inventory, with their total value at Grand Exchange guide prices.
-* '''Deposit''' empties the bag into your bank. This works only while a bank is open. With the bank open, clicking a bag that holds loot deposits its contents, and clicking an empty bag banks the bag itself.
+* '''Deposit''' shows your inventory to pick items from for the bag: Deposit-1, -5, -10, -All or -X of an item. This works only in the Wilderness and only for tradeable items.
+* At a bank, clicking a bag that holds loot deposits its contents, and clicking an empty bag banks the bag itself. Open or closed, the bag keeps one bank placeholder.
 * '''Destroy''' destroys the bag and everything in it. In the Wilderness, its contents drop to the floor first.
 * The Scavenger's bag judges a drop's worth by its high alchemy or shop value times the amount.
 
