@@ -49,11 +49,12 @@ class BatchingTest {
         fun smith(name: String, bars: Item): Pair<Int, Double> = TestUtils.getMockPlayer(name).use { p ->
             p.skills.setStaticLevel(Skills.SMITHING, 99); p.skills.setLevel(Skills.SMITHING, 99)
             p.inventory.add(Item(Items.HAMMER_2347), bars)
+            val before = p.skills.getExperience(Skills.SMITHING)
             val pulse = content.skill.smithing.SmithingPulse(p, Item(Items.BRONZE_PLATEBODY_1117), content.skill.smithing.Bars.BRONZE_PLATEBODY, 1)
             assertTrue(pulse.checkRequirements(), "noted bars smith")
             pulse.reward(); pulse.reward() // the first pass sets the pace
             assertEquals(bars.amount - 5 * held(p, Items.BRONZE_PLATEBODY_1117), held(p, Items.BRONZE_BAR_2349))
-            held(p, Items.BRONZE_PLATEBODY_1117) to p.skills.getExperience(Skills.SMITHING)
+            held(p, Items.BRONZE_PLATEBODY_1117) to p.skills.getExperience(Skills.SMITHING) - before
         }
         val (one, xp) = smith("one-set", Item(Items.BRONZE_BAR_2349, 5))
         val (batch, batchXp) = smith("noted-bars", Item(noted(Items.BRONZE_BAR_2349), 30))
@@ -65,10 +66,11 @@ class BatchingTest {
     @Test fun aGatheredBatchEarnsEachItemsXpWhicheverComesFirst() = at("express") {
         TestUtils.getMockPlayer("batch-logs").use { p ->
             // an action that gives its XP before its batch (woodcutting), then one that gives it after (a making action)
+            val before = p.skills.getExperience(Skills.WOODCUTTING)
             p.skills.addExperience(Skills.WOODCUTTING, 25.0, true)
-            val one = p.skills.getExperience(Skills.WOODCUTTING)
+            val one = p.skills.getExperience(Skills.WOODCUTTING) - before
             Batching.gathered(p, Items.LOGS_1511, 1)
-            assertEquals(Batching.batch * one, p.skills.getExperience(Skills.WOODCUTTING), 1e-6, "a batch of logs, each log's XP")
+            assertEquals(Batching.batch * one, p.skills.getExperience(Skills.WOODCUTTING) - before, 1e-6, "a batch of logs, each log's XP")
             assertEquals(Batching.batch - 1, p.inventory.getAmount(noted(Items.LOGS_1511)))
         }
     }
