@@ -118,6 +118,13 @@ fi
 [ -n "$players" ] || { echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"; exit 1; }
 # the public ship runs from its own tree at main's commit: this script re-run there
 if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
+  # what was merged on GitHub (a maintainer's merge) first: main fast-forwarded to origin's, its commits then read like
+  # any other's below
+  if git remote get-url origin >/dev/null 2>&1 && git fetch -q origin main && ! git merge-base --is-ancestor origin/main main; then
+    if git merge-base --is-ancestor main origin/main && [ "$(git symbolic-ref -q --short HEAD)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
+      git merge -q --ff-only origin/main && echo "ship: main fast-forwarded to GitHub's ($(git rev-parse --short main))"
+    else echo "ship: GitHub's main has commits this main lacks: merge origin/main into main here first"; exit 1; fi
+  fi
   # a research image behind main's folder is published from main and pinned first: the ship then runs main with that pin
   for n in rl agents; do
     why=$(cfg stale "$n" main); [ -n "$why" ] || continue
@@ -141,7 +148,8 @@ if [ -n "$why_client" ]; then
   [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
 fi
 # every commit since the last ship is this checkout's identity's (author and committer), so a commit someone else pushed
-# (a leaked app key) never reaches the worlds and the players' clients unseen
+# or merged (a maintainer's, a leaked app key) never reaches the worlds and the players' clients unread: all of it runs on
+# the host
 if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
   me=$(git config user.email)
   others=$(git log --format='%h %ae %ce %s' "$last..$SHA" | awk -v me="$me" '$2 != me || $3 != me')
