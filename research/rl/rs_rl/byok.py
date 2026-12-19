@@ -263,10 +263,21 @@ def daemonheim(e: dict) -> bool:
             or (17_000 <= i <= 18_800 and e.get("tradeable") != "true" and name != "Ring of kinship"))
 
 
+OMNIRING = 15663  # the server's own ring: the live Ladder's kits may wear it, the Bench's (the source game's items) may not
+
+
+def arena(i: int) -> bool:
+    """Whether item [i] is Stealing Creation's own, taken off every player who leaves its arena (StealingCreation.isArenaItem)."""
+    return 14_122 <= i <= 14_431 or i in (12_850, 12_851)
+
+
 def allowed(configs: pathlib.Path) -> frozenset[int]:
     """The pieces and supplies a kit is made of: every equippable item of [configs] (item_configs.json: an equipment slot
-    of 0-13) but Daemonheim's own (daemonheim), and supplies()."""
-    worn = {int(e["id"]) for e in json.loads(configs.read_text()) if 0 <= int(e.get("equipment_slot") or -1) <= 13 and not daemonheim(e)}
+    of 0-13) but what no player takes out of its place (Stealing Creation's, arena; Daemonheim's, daemonheim) and the
+    server's own Omniring, which the live Ladder (Ladder.ALLOWED) keeps, and supplies(). A level a kit does not have (a
+    skillcape's, a chaotic's Dungeoneering) is the character's own: the seven it has are checked."""
+    worn = {int(e["id"]) for e in json.loads(configs.read_text())
+            if 0 <= int(e.get("equipment_slot") or -1) <= 13 and not (daemonheim(e) or arena(int(e["id"]))) and int(e["id"]) != OMNIRING}
     return frozenset(worn | supplies())
 
 

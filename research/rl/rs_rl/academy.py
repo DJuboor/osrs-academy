@@ -110,14 +110,22 @@ def team(bot_py: str, task: str) -> list[dict]:
 
 def measured(task: str, out: dict) -> str:
     """A yardstick's measurement in a few words: a match's or round's the share of its games' points it took, each game's
-    point split by its margin as the rating splits it, then the margin; a won game counts whole only past the panel's
-    weakest, so its win rate says little a bot does not already show. A scored task's its measurement (rs_rl.grade.said)."""
+    point split as the rating splits it (half its result, half what grade.match weighs: the margin of a team game's count,
+    the share of Fist of Guthix's charges or Stealing Creation's points, else of the damage the two sides dealt), then
+    the count; a won game is not the whole point, so its win rate says little a bot does not already show. A scored
+    task's its measurement (rs_rl.grade.said)."""
     from . import grade as g
     m = out["measurement"]
     if "win_rate" not in m or out.get("win_share") is None:
         return g.said(task, m)
-    margin = f", {m['for'][0]:.1f} {m['count']} a game to {m['against'][0]:.1f}" if "margin" in m else ""
-    return f"{100 * out['win_share']:.0f}% of the games' points, a game's split by its margin as the rating splits it{margin}"
+    if task in g.MARGIN_SCALE:
+        how = f"its lead in {m['count']} (a lead of {g.MARGIN_SCALE[task]:g} takes 0.88 of that half)"
+    elif task in g.SPLITS:
+        how = f"its share of the {m['count']}"
+    else:
+        how = "its share of the damage both sides dealt"
+    count = f"; {m['for'][0]:.1f} {m['count']} a game to {m['against'][0]:.1f}" if "margin" in m else ""
+    return f"{100 * out['win_share']:.0f}% of the games' points, each game half its result and half {how}{count}"
 
 
 def yardstick(bot_py: str, task: str, full: bool = False, seeds: int | None = None) -> dict:
@@ -259,7 +267,7 @@ BASELINE_ARG = "baseline"  # `academy versus baseline bot.py <task>`: the task's
 
 # ---- the session's clock ----
 
-SESSION_MINUTES = 30  # every Bench task's session ([agent] timeout_sec in its task.toml)
+SESSION_MINUTES = 28  # an agent's working time in every Bench session: benchkeep.DEADLINE, its harness's hard end
 
 
 def session_start(proc: pathlib.Path = pathlib.Path("/proc"), pid: int | None = None) -> float:

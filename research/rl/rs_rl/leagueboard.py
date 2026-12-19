@@ -332,9 +332,10 @@ def flipped(row: dict) -> dict:
 
 
 def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None,
-         panel: set[str] | None = None) -> tuple[dict, dict[str, dict]]:
-    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record, and each
-    player's measurement (grade.measure: a match's or round's in its games against the [panel]'s players). With [path],
+         panel: set[str] | None = None) -> tuple[dict, dict[str, dict], dict]:
+    """Every pair of players on the seeds (a round robin of groups in a round): the head-to-head record, each player's
+    measurement (grade.measure: a match's or round's in its games against the [panel]'s players), and the games by seed
+    for the intervals (grade.robin_interval: {"scores"} or {"fights"}). With [path],
     the games of a pair (a match's) or of a player alone (a score's) are kept there under the players' [ids] (a name
     and what it plays), and only those not yet kept are played: a row added to the board plays its own games alone. A
     round's groups are dealt from every player at once, so a round plays whole each time. A player that fails keeps
@@ -348,8 +349,8 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
     if kind == "round" or path is None:
         got, raw = g.play(task, players, seeds, threads, kits=g.kits_for(task, seeds))
         if kind == "score":
-            return g.h2h_scores(got, g.pairs([p.name for p in players])), {n: g.measure(task, f) for n, f in raw["facts"].items()}
-        return got, measured(raw["fights"])
+            return g.h2h_scores(got, g.pairs([p.name for p in players])), {n: g.measure(task, f) for n, f in raw["facts"].items()}, {"scores": got}
+        return got, measured(raw["fights"]), {"fights": raw["fights"]}
     if kind == "score":
         todo = [p for p in players if ids[p.name] not in kept]
         got, raw = g.play(task, todo, seeds, threads) if todo else ({}, {"facts": {}})
@@ -357,6 +358,7 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
         done = {p.name: {"scores": got[p.name], "facts": raw["facts"][p.name]} if p.name in got else kept[ids[p.name]] for p in players}
         out = g.h2h_scores({n: d["scores"] for n, d in done.items()}, g.pairs([p.name for p in players]))
         measures = {n: g.measure(task, d["facts"]) for n, d in done.items()}
+        by_seed = {"scores": {n: d["scores"] for n, d in done.items()}}
     else:
         games: dict[tuple[str, str], list[dict]] = {}
         todo = []
@@ -376,11 +378,12 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
                  if (a.name, b.name) in games and not {a.name, b.name} & failed}
         rows = [r for rs in games.values() for r in rs]
         out, measures = g.h2h_games(rows), measured(rows)
+        by_seed = {"fights": rows}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(kept) + "\n")
     log.info("%s: %d of %d %s played, the rest kept", task, len(todo), len(players) if kind == "score" else len(g.pairs(players)),
              "players" if kind == "score" else "pairs")
-    return out, measures
+    return out, measures, by_seed
 
 
 def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, refs: dict,
@@ -420,7 +423,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     if cache:
         here = pathlib.Path(g.__file__).parent
         path = cache / f"{task}-{sha_of(fingerprint(task, tasks_dir), sha, *(here / f for f in ('grade.py', 'botrun.py', 'unified.py')))[:16]}.json"
-    h2h, measured = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path,
+    h2h, measured, by_seed = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path,
                          {n for n, k in kind.items() if k in ("panel", "reference")})
     for p in players:
         p.close()
@@ -428,6 +431,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     keep = {p.name for p in rated}
     h2h = {a: {b: v for b, v in row.items() if b in keep} for a, row in h2h.items() if a in keep}
     r, ci = g.rate(h2h)
+    ci |= g.robin_interval(by_seed, keep)
     cells = {}
     for p in players:
         if p.name in keep:
@@ -651,7 +655,7 @@ def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: 
         return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
     panel, games = panel_games(task, tasks_dir.resolve(), seeds, sha, threads, cache)
     mine, raw = g.play_against(task, policy, panel, seeds, threads, {"scores": games["scores"]}, g.kits_for(task, seeds))
-    r, ci = g.rate_beside(task, mine, games["h2h"])
+    r, ci = g.rate_beside(task, mine, games["h2h"], raw, games["scores"], name="policy")
     cell |= {"rating": round(r["policy"], 1), "lo": round(ci["policy"][0], 1), "hi": round(ci["policy"][1], 1),
              **{k: v for k, v in g.tally(mine, "policy").items() if k in ("games", "wins", "losses", "draws", "score_share")},
              "h2h": mine}  # its games by opponent: with the panel's cache, the fit again without a replay

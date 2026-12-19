@@ -10,14 +10,15 @@ quotes, its buy limits, the people's best open prices and the trades since its l
 actions (buy, sell, abort, modify, collect; craft in `craft`). The tasks (TASKS):
 
 - flip: 10M coins and seven days; the score is the net worth at the end over the start's, less one, every item counted
-  at the guide or at what the bots pay for it then, whichever is less: a guide that lags the market (it follows the
-  market makers' mid at most 5% a day) is worth nothing to buy under.
+  at what selling it then would bring after the tax: as many as the bots' hourly cap still takes at the guide or at what
+  the bots pay, whichever is less (a guide that lags the market, following the market makers' mid at most 5% a day, is
+  worth nothing to buy under), the rest at the backstop's bid (World.sale).
 - merch: 10M coins and three days, and one item's demand or supply shocked (three to five times the world's flow for
   one to two days) from a time the news names a day ahead; scored as flip.
 - source: an order of four to six items, each one and a half to three times its buy limit, and coins for them at the
   bots' ask and half again; two days. The score is the order's cost at the start's backstop ask over what the bot spent,
-  less one (the coins it ends short less its leftovers counted as flip counts them, and each unit missing at twice the
-  backstop ask): 0 for paying the ask, what it saved against it above, as flip's return is 0 for breaking even.
+  less one (the coins it ends short, each unit missing at twice the backstop ask; anything held past the order counts
+  nothing): 0 for paying the ask, what it saved against it above, as flip's return is 0 for breaking even.
 - craft: 20M coins, three days, and the recipes of the market (market_items.json's: Express's batch, doses and rune
   saving), each action taking its ticks of the character's time; scored as flip.
 
@@ -134,7 +135,9 @@ class World:
         self.task, self.spec = task, TASKS[task]
         rng = np.random.default_rng([int(master) % (1 << 63), int(j), 0])
         hour0 = START // GE.HOUR + int(rng.integers(0, YEARS * 365 * 24))
-        self.m = m = Market(now=(hour0 - BURN_HOURS) * GE.HOUR, makers=makers)
+        # the makers' draws salted from the private seed: the opening prices may say the hour, never what comes next
+        salt = int(np.random.default_rng([int(master) % (1 << 63), int(j), 1]).integers(1, 1 << 62))
+        self.m = m = Market(now=(hour0 - BURN_HOURS) * GE.HOUR, makers=makers, salt=salt)
         m.advance(hour0 * GE.HOUR)
         self.start = m.now
         self.end = self.start + int(self.spec.days * GE.DAY)
@@ -310,10 +313,19 @@ class World:
     # ---- the score ----
 
     def worth(self) -> int:
-        """The bot's net worth: coins, and each item at the guide or what the bots pay for it now, whichever is less (a
-        guide that lags the market adds nothing)."""
+        """The bot's net worth: coins, and its items at what selling them now would bring (sale)."""
+        coins, items = self.m.holdings(YOU)
+        return coins + sum(self.sale(i, n) for i, n in items.items())
+
+    def sale(self, item: int, n: int) -> int:
+        """What [n] of [item] bring sold to the bots now, after the exchange's tax: as many as their hourly cap still takes
+        at the guide or what they pay, whichever is less (a guide that lags the market adds nothing), the rest at the
+        backstop's bid. Held stock counts no more than it could be sold for: no tax-free, cap-free hoard at the bots' bid."""
         m = self.m
-        return m.worth(YOU, lambda i: min(m.guide[i], m.buys(i) or 0))
+        top = min(m.guide[item], m.buys(item) or 0)
+        now = min(n, m.cap_left(YOU, item))
+        rest = m.bid(item)
+        return max(0, now * top - m.tax(top, now)) + max(0, (n - now) * rest - m.tax(rest, n - now))
 
     def fact(self) -> dict[str, float]:
         """The seed's end: its score and what it measures."""
@@ -321,9 +333,8 @@ class World:
         if self.task == "source":
             coins, items = m.holdings(YOU)
             got = {i: min(items.get(i, 0), n) for i, n in self.order.items()}
-            extra = sum((n - got.get(i, 0)) * min(m.guide[i], m.buys(i) or 0) for i, n in items.items())
             missing = sum((n - got[i]) * 2 * m.ask(i) for i, n in self.order.items())
-            cost = self.coins0 - coins - extra + missing
+            cost = self.coins0 - coins + missing  # what it holds past the order counts nothing: the order is the task
             filled = sum(got.values()) / max(1, sum(self.order.values()))
             return {"score": self.reference / max(1.0, float(cost)) - 1.0, "filled": filled, "cost": float(cost), "reference": float(self.reference)}
         w = self.worth()

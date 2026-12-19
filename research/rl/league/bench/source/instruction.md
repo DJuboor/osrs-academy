@@ -1,4 +1,4 @@
-Write a buying bot that fills an order list at the least cost in the worlds' Grand Exchange within two game days, and hand it in as `/app/bot.py` within 30 minutes.
+Write a buying bot that fills an order list at the least cost in the worlds' Grand Exchange within two game days, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `source`: the view's `order` names four to six items and how many of each the run must end holding (each one
 and a half to three times its four-hour buy limit), and you start with coins for all of it at the backstop's ask (the
@@ -28,15 +28,15 @@ collect).
 
 After the session, `/app/bot.py` plays on private seeds, each its own market with its own history. Its score on a seed is
 the order's cost at the start's backstop ask over what the bot spent, less one: 0 for paying the ask, above 0 for what
-the bot saved against it. What it spent is the coins it ends short, less its leftovers (counted as `flip` counts them),
-and each unit of the order missing at twice the backstop ask. On each seed your bot is compared with every bot of a hidden panel (the higher score wins), and its
+the bot saved against it. What it spent is the coins it ends short and each unit of the order missing at twice the
+backstop ask; anything it holds past the order counts nothing. On each seed your bot is compared with every bot of a hidden panel (the higher score wins), and its
 Bradley-Terry rating against the panel is your score, the task's hand-written baseline at 1000. The hidden panel holds
 the practice opponents, the baseline and more (the guide's Ratings). A bot that is missing, will not load, crashes,
 is too slow (a step's answer may take 5 seconds and 50 ms a market of the step), or reads files outside its folder,
 opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it. At run time it has the
 Python standard library and numpy.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

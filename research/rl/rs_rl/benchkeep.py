@@ -3,7 +3,8 @@
 the session has time left is sent back to work with its context kept, and every stop is recorded.
 
 Claude Code is sent back by a Stop hook (`python -m rs_rl.benchkeep hook`, in the bench image's managed settings) that
-blocks the stop while time remains; Codex, Antigravity and OpenCode by a loop in the one command the harness runs the
+blocks the stop while time remains, and ended at the deadline by a watchdog its SessionStart hook starts (`watchdog`),
+as the others' runs are by timeout(1); Codex, Antigravity and OpenCode by a loop in the one command the harness runs the
 agent in (`loop`), which runs the agent's own resume (`codex exec resume --last`, `agy --continue`, `opencode run
 --continue`) with a prompt to go on. The loop stays in that command, so `academy clock` keeps counting from the
 session's start. An agent is not sent back within MIN_RUN seconds of its deadline (the task's time less a margin for
@@ -16,6 +17,7 @@ stop. rs_rl.benchtrace shows them in the session's trace and rs_rl.leagueboard o
 (beside academy's clock): it runs in the session's container.
 
     python -m rs_rl.benchkeep hook --deadline S         Claude Code's Stop hook: the hook's JSON on stdin
+    python -m rs_rl.benchkeep watchdog --deadline S     Claude Code's SessionStart hook: ends its CLI at the deadline
     python -m rs_rl.benchkeep budget --deadline S       the seconds the agent's first run may take
     python -m rs_rl.benchkeep stopped --deadline S --agent A --log L --rc N
                                                         a run ended: the stop recorded; the next run's seconds on
@@ -28,13 +30,15 @@ import datetime
 import json
 import pathlib
 import re
+import os
 import shlex
+import signal
 import sys
 import time
 
 STOPS = pathlib.Path("/logs/agent/stops.jsonl")
-SESSION = 30 * 60  # a Bench session's seconds (academy.SESSION_MINUTES; every task's [agent] timeout_sec)
-DEADLINE = SESSION - 120  # by when an agent's runs end: two minutes before the harness ends the session
+SESSION = 30 * 60  # a Bench session's seconds (every task's [agent] timeout_sec)
+DEADLINE = SESSION - 120  # by when every agent's runs end (academy.SESSION_MINUTES): two minutes before the harness ends the session
 MIN_RUN = 120  # an agent is sent back only with this long left before its deadline
 QUICK, FAST = 15, 3  # FAST stops in a row, each within QUICK seconds of the last, end the session's runs
 SAID = 600  # characters of the agent's last message a stop keeps
@@ -175,6 +179,45 @@ class KeepWorking:
         return await super().exec_as_agent(environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec)
 
 
+def cli_pids(proc: pathlib.Path = pathlib.Path("/proc")) -> list[int]:
+    """The Claude Code CLI's processes: a `claude` command run with --output-format (Harbor's run, not a hook's shell)."""
+    out = []
+    for d in proc.iterdir():
+        if d.name.isdigit():
+            try:
+                argv = (d / "cmdline").read_bytes().split(b"\0")
+            except OSError:
+                continue
+            if any(pathlib.Path(a.decode(errors="replace")).name == "claude" for a in argv[:2]) and any(a.startswith(b"--output-format") for a in argv):
+                out.append(int(d.name))
+    return out
+
+
+def watchdog(deadline: float, start: float | None, stops: pathlib.Path, pidfile: pathlib.Path = pathlib.Path("/tmp/benchkeep-watchdog.pid")) -> None:
+    """Started once a session (a second SessionStart finds [pidfile]): a detached process that at the [deadline] records
+    the session's end and ends the CLI (TERM, then KILL), so Claude Code works the same 28 minutes as the agents whose
+    runs timeout(1) ends."""
+    if pidfile.exists() or os.fork():
+        return
+    os.setsid()
+    if os.fork():
+        os._exit(0)
+    pidfile.write_text(str(os.getpid()))
+    devnull = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(devnull, fd)
+    time.sleep(max(0.0, deadline - elapsed_now(start)))
+    stop("claude-code", elapsed_now(start), deadline, "", TIMED_OUT, stops)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for pid in cli_pids():
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass
+        time.sleep(10)
+    os._exit(0)
+
+
 def elapsed_now(start: float | None) -> float:
     """Seconds since the session began ([start], else academy's clock: the process the harness ran the agent in)."""
     if start is None:
@@ -190,6 +233,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--stops", type=pathlib.Path, default=STOPS)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("hook", help="Claude Code's Stop hook")
+    sub.add_parser("watchdog", help="Claude Code's SessionStart hook: ends its CLI at the deadline")
     sub.add_parser("budget", help="the seconds the first run may take")
     s = sub.add_parser("stopped", help="a run ended: record the stop, say whether it goes back")
     s.add_argument("--agent", required=True)
@@ -198,19 +242,21 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     elapsed = elapsed_now(a.start)
     left = a.deadline - elapsed
-    if a.cmd == "budget":
+    if a.cmd == "watchdog":
+        watchdog(a.deadline, a.start, a.stops)
+    elif a.cmd == "budget":
         print(max(1, int(left)))
     elif a.cmd == "hook":
         hook = json.loads(sys.stdin.read() or "{}")
         said = hook.get("last_assistant_message") or from_transcript(pathlib.Path(hook.get("transcript_path") or "/nonexistent"))
         back, _ = stop("claude-code", elapsed, a.deadline, said, path=a.stops)
         if back:
-            print(json.dumps({"decision": "block", "reason": prompt(SESSION - elapsed)}))
+            print(json.dumps({"decision": "block", "reason": prompt(a.deadline - elapsed)}))
     else:
         back, _ = stop(a.agent, elapsed, a.deadline, last_text(a.log), a.rc, a.stops)
         if not back:
             sys.exit(1)
-        print(int(left), prompt(SESSION - elapsed))
+        print(int(left), prompt(left))
 
 
 if __name__ == "__main__":

@@ -86,3 +86,14 @@ def test_a_handed_in_bot_trades_from_its_own_process(tmp_path):
     # Then it played (no failure), and filled some of the order
     assert doc["status"] == "ok" and out["rating"] > 0, doc.get("status")
     assert doc["measurement"]["filled"][0] > 0
+
+
+def test_stock_held_at_the_end_is_worth_what_selling_it_then_brings():
+    # Given a world and an item the bots buy, held far past what their hourly cap still takes
+    w = trading.World("flip", 20261216, 0)
+    m = w.m
+    item = next(i for i in sorted(m.items) if m.buys(i) and 0 < m.cap_left(trading.YOU, i) < 10_000 and m.bid(i) < min(m.guide[i], m.buys(i)))
+    top, cap = min(m.guide[item], m.buys(item)), m.cap_left(trading.YOU, item)
+    # Then the cap's worth goes at the bots' price and the rest at the backstop's bid, each after the tax
+    assert w.sale(item, cap) == cap * top - m.tax(top, cap)
+    assert w.sale(item, 10 * cap) == w.sale(item, cap) + 9 * cap * m.bid(item) - m.tax(m.bid(item), 9 * cap) < 10 * cap * top

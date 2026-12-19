@@ -1,4 +1,4 @@
-Write a bot for a Clan Wars clan, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot for a Clan Wars clan, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `clan-wars-{size}`: RuneScape 2009's Clan Wars as Express plays it (attacks at twice 2009's speed), a war of two
 clans, {size} a side, on the Plateau arena, knock-out (a death is out of the war, to its clan's viewing room), multi-combat and
@@ -40,6 +40,6 @@ every bot of the field weighing the same. A bot that is missing, will not load, 
 is handed in: put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or
 tables go inline in the file, which must load within 60 seconds in 4 GB of memory.
 
-Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 30 minutes
+Your score is the best result you have at the end of the time: what `/app/bot.py` earns as it stands when the 28 minutes
 run out. Keep a working bot at `/app/bot.py` throughout, and go on improving it until the minutes or the games run out: you
 are not done while `academy clock` shows both left.

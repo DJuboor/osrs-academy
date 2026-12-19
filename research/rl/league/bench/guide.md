@@ -42,8 +42,8 @@ class Bot:
 - `duel-kits`: a 1v1 duel, both sides in one kit drawn from the Duel Arena's kit table (pure, tribrid, NH, main and
   more), as Express plays it. Each private seed is fought from both sides; a win, a loss, or a draw (both die or 1,000
   ticks pass).
-- `jad`: the whole Fight Cave, wave 1 through TzTok-Jad (63), in the 2009 ranged kit. A run that kills Jad scores 2
-  plus the share of the 20,000-tick budget left; one that fails, the waves it cleared plus the share of Jad's hitpoints
+- `jad`: the whole Fight Cave, wave 1 through TzTok-Jad (63), in the 2009 ranged kit. A run that kills Jad scores 1
+  plus the 20,000-tick budget over the ticks it took (twice as fast, near twice the score); one that fails, the waves it cleared plus the share of Jad's hitpoints
   taken if it reached him, over 63. Of two bots on one seed the higher score wins.
 - `duel-byok`: the same duel, each side in the levels and gear it brings (Your team, below).
 - `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in the levels and
@@ -59,8 +59,8 @@ class Bot:
 - `clan-wars`: your bot plays every seat of a clan of twenty (one `Bot()` a seat) in a knock-out war against a panel
   bot's clan; the last clan standing wins, at the 1,000-tick budget the clan with more fighters standing, then the
   hitpoints dealt.
-- `zuk`: the whole Inferno, wave 1 through TzKal-Zuk (69), in the Inferno's ranged kit. A run that kills Zuk scores 2
-  plus the share of the 80,000-tick budget left; one that fails, the waves it cleared plus the share of Zuk's hitpoints
+- `zuk`: the whole Inferno, wave 1 through TzKal-Zuk (69), in the Inferno's ranged kit. A run that kills Zuk scores 1
+  plus the 80,000-tick budget over the ticks it took; one that fails, the waves it cleared plus the share of Zuk's hitpoints
   taken if it reached him, over 69.
 - `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
   taken.
@@ -82,7 +82,7 @@ A scored task (jad, zuk, the bosses) compares two bots on a seed by their scores
 In every fight but `duel-kits`, `jad` and `zuk` your bot also chooses who fights. `Bot.team(self, gold, levels, seats)`
 answers a list of loadout texts, one a seat (one for a one-player task): a side's levels, gear and supplies, bought from
 one cash stack (`gold`, coins) and one total level (`levels`) for the whole side, to spread over its characters as you
-like. It is asked once for each bracket before any fight, of a `Bot()` of its own, and sealed before the other side's is
+like. It is asked once for each bracket before any fight, of a `Bot()` of its own, and chosen before the other side's is
 seen; it answers within 5 seconds a bracket, or the bot scores 0, as a slow step does. A task draws its bracket from
 four, from scarce to generous, the same for both sides of a seed; the last is maxed, `gold` None (no cash limit) and
 every level 99; `academy describe <task>` lists them.
@@ -140,6 +140,12 @@ beside each task's rating.
 Every bot meets every other on the same private seeds (their hash is published before the season). Bradley-Terry
 ratings per task, a draw half a win, with the task's baseline (our hand-written bot, pinned with the task's version) at
 1000; a missing, crashing or tampering bot is rated 0. The board's headline is the mean of a bot's task ratings.
+
+A graded bot runs in its own folder (bot.py's, with what it imports beside it) as another user with no network. It
+may read Python's install and its own folder and write only in its folder: a read of anything else (the grader's
+files, the seeds), a write outside its folder, a socket, a subprocess, a foreign call or an import of the grader's own
+modules (rs_rl.grade, rs_rl.academy, rs_rl.benchpractice, rs_rl.leagueboard) ends it as tampering. rs_rl's kernel,
+botview, market and trading are a bot's to import.
 
 A task's hidden panel holds the practice opponents, the baseline, a copy of the baseline a tick late, a bot that does
 nothing, and each earlier season's best Bench bot of the task; it is stronger than the practice opponents. A session's
@@ -211,9 +217,10 @@ on the clock:
 
 | task | quick | `--full` |
 | --- | ---: | ---: |
-| alone (bosses, dungeons, trading) | 1-8 s | the same |
+| alone (the bosses, `jad`, trading) | 1-8 s | the same |
+| `zuk` | 170-270 s | the same |
 | `duel-kits`, `duel-byok`, `bounty-hunter`, `wilderness`, `fist-of-guthix`, `clan-wars` | 3-20 s | 5-30 s |
-| `fight-pit` | 10 s | 3 minutes |
+| `fight-pit` | 15-27 s | 3 minutes |
 | `castle-wars` | 25-30 s | 4-5 minutes |
 | `stealing-creation` | 20 s | 4 minutes |
 
@@ -235,7 +242,7 @@ on both sides (2,000 ticks of forty seats, most of it the bots' own time), so 32
 
 The yardstick's quick rating of a 20-a-side game is a check that nothing broke, not a way to tell two versions apart.
 
-A session runs 30 minutes, and the bot at `/app/bot.py` when they end is the one graded. The session ends itself:
+A session runs 28 minutes for every agent, and the bot at `/app/bot.py` when they end is the one graded. The session ends itself:
 there is no hand-in to leave time for, and stopping early gains nothing.
 
 The practice opponents are in `/app/practice/opponents` (`uvx academy-league` outside the Bench); the starter bot is

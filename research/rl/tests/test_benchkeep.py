@@ -112,4 +112,17 @@ def test_claudes_stop_hook_blocks_a_stop_with_time_left_and_records_it(tmp_path,
     # And the bench image runs the hook for every Claude Code session
     managed = (RL / "league" / "bench" / "Dockerfile").read_text()
     assert "/etc/claude-code/managed-settings.json" in managed and '"command": "python3 -m rs_rl.benchkeep hook"' in managed
+    assert '"SessionStart": [{"hooks": [{"type": "command", "command": "python3 -m rs_rl.benchkeep watchdog"}]}]' in managed
     assert "benchkeep.py" in (RL / "league" / "bench" / "package.txt").read_text().split()
+
+
+def test_the_watchdog_ends_only_the_claude_cli(tmp_path):
+    # Given a container's processes: Harbor's Claude Code run, a hook's shell naming claude, and the agent's own work
+    for pid, argv in {"7": ["claude", "--verbose", "--output-format=stream-json", "--print"],
+                      "8": ["/bin/sh", "-c", "claude --output-format=x"], "9": ["python3", "-m", "rs_rl.academy", "yardstick"]}.items():
+        (tmp_path / pid).mkdir()
+        (tmp_path / pid / "cmdline").write_bytes(b"\0".join(a.encode() for a in argv) + b"\0")
+    (tmp_path / "self").mkdir()
+    # When the watchdog looks for the CLI at the deadline
+    # Then only the CLI is ended
+    assert bk.cli_pids(tmp_path) == [7]

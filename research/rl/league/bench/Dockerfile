@@ -39,8 +39,9 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca
     && rm -rf /root/.local/bin/claude /root/.local/share/claude \
     && claude --version
 # Claude Code kept at work for the whole session: its Stop hook sends it back while the session has time left and
-# records every stop (rs_rl.benchkeep; the other agents' loops are in their Harbor agents)
+# records every stop, and its SessionStart hook's watchdog ends it at the deadline every agent shares (rs_rl.benchkeep;
+# the other agents' loops are in their Harbor agents)
 RUN mkdir -p /etc/claude-code && printf '%s\n' \
-    '{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "python3 -m rs_rl.benchkeep hook"}]}]}}' \
+    '{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "python3 -m rs_rl.benchkeep hook"}]}], "SessionStart": [{"hooks": [{"type": "command", "command": "python3 -m rs_rl.benchkeep watchdog"}]}]}}' \
     > /etc/claude-code/managed-settings.json
 ENV PYTHONUNBUFFERED=1 DISABLE_AUTOUPDATER=1

@@ -212,9 +212,14 @@ def elo(h2h: dict[str, dict[str, list[int]]], anchor: str = "baseline", iters: i
     for nm, v in fixed.items():
         p[ix[nm]], held[ix[nm]] = 10 ** ((v - 1000) / 400), True
     played = (games.sum(1) > 0) & ~held
-    for _ in range(iters):  # Hunter's MM update; +0.5 a side keeps an unbeaten or winless entrant finite
+    # +0.5 a side (half a win and half a loss against 1000) keeps an unbeaten or winless entrant finite; against a held
+    # set only those need it: on another it pulled a rating far above the set back toward 1000 when its few losses were
+    # fractions of games, squeezing the top of a board
+    lost = games.sum(1) - wins
+    prior = np.where((wins > 1e-9) & (lost > 1e-9), 0.0, 0.5) if fixed else 0.5
+    for _ in range(iters):  # Hunter's MM update
         denom = (games / (p[:, None] + p[None, :])).sum(1)
-        p = np.where(played, (wins + 0.5) / (denom + 1.0 / (p + 1.0)), p)
+        p = np.where(played, (wins + prior) / (denom + 2 * prior / (p + 1.0)), p)
         if not fixed:
             p /= np.exp(np.mean(np.log(p)))
     r = 400 * np.log10(p)

@@ -236,23 +236,17 @@ def test_a_familiar_costs_its_summoning_level_and_what_it_carries():
 
 
 def test_a_budget_in_coins_buys_what_the_exchange_prices_and_the_kit_table_wears():
-    # Given the whip kit with a fire cape, and with a class 5 dagger (flagged tradeable, on no exchange, 90 coins by alchemy)
+    # Given the whip kit with a fire cape, and with a Shadow sword (a quest's, on no exchange, 45 coins by alchemy)
     k = {**byok.parse(TEXT), "sets": [[4151, 1725, 6570], [5698]]}
-    dagger = {**k, "sets": [[14305, 1725, 6570]]}
-    assert not byok.budgeted(14305) and byok.price(14305) < 100
+    sword = {**k, "sets": [[10858, 1725, 6570]]}
+    assert not byok.budgeted(10858) and byok.price(10858) < 100
     for budget in ("1m", "10m"):
-        # Then a budget takes the cape, the kit table's own, and refuses the dagger by name, however cheap
+        # Then a budget takes the cape, the kit table's own, and refuses the sword by name, however cheap
         assert byok.budgeted(6570) and byok.check(byok.in_bracket({**k, "sets": [[4587, 1725, 6570]]}), *byok.LADDER[budget])
-        with pytest.raises(byok.KitError, match=r"Dagger \(class 5\) \(14305\) has no price on the Grand Exchange"):
-            byok.check(byok.in_bracket(dagger), *byok.LADDER[budget])
+        with pytest.raises(byok.KitError, match=r"Shadow sword \(10858\) has no price on the Grand Exchange"):
+            byok.check(byok.in_bracket(sword), *byok.LADDER[budget])
     # And a bracket with no cap takes any equippable item
-    assert byok.seal_kit(byok.text(dagger), "max") is not None
-
-
-def test_no_coins_buy_what_a_minigame_makes_in_its_own_arena():
-    # Stealing Creation's clay gear: no level asked, high bonuses, a few coins by alchemy
-    made = [i for i, v in byok.items().items() if "(class " in v["name"] or v["name"].startswith(("Sacred clay", "Volatile clay"))]
-    assert len(made) >= 95 and not any(byok.budgeted(i) for i in made)
+    assert byok.seal_kit(byok.text(sword), "max") is not None
 
 
 @kernel
@@ -298,6 +292,13 @@ def test_no_bracket_takes_what_never_leaves_daemonheim():
     table = set(byok.items())
     # Then no kit may hold the first (check refuses what the table lacks) and any kit the second
     assert not {17759, 17423, 18695, 18335} & table and {19749, 19767} <= table
+
+
+def test_no_kit_takes_arena_items_or_the_omniring():
+    # Given Stealing Creation's arena gear and runes and the server's own Omniring
+    table = set(byok.items())
+    # Then no kit may hold them; a max cape (its seven combat 99s checked) and the Excalibur stay
+    assert not {14_122, 14_431, 12_850, 12_851, byok.OMNIRING} & table and {14663, 35} <= table
 
 
 @pytest.mark.skipif(not CONFIGS.is_file(), reason="no server/data beside this copy of research/rl")

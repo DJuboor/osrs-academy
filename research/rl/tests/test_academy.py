@@ -43,13 +43,16 @@ def test_the_clock_counts_from_the_sessions_oldest_process_below_init(tmp_path):
     (tmp_path / "70" / "stat").write_text(f"70 (tmux) S 1 1 1 0 -1 4194304 0 0 0 0 0 0 0 0 20 0 1 0 {120 * hz} 0 0\n")
     assert academy.session_start(tmp_path, 70) == 1000000 + 120
     # And the clock says what is left of the 30 minutes, never less than none
-    assert academy.clock(0.0, 12 * 60).startswith("18.0 minutes left of the session's 30")
+    assert academy.clock(0.0, 12 * 60).startswith("16.0 minutes left of the session's 28")
     assert academy.clock(0.0, 31 * 60).startswith("0.0 minutes left")
 
 
 def test_every_task_is_a_session_of_the_clocks_minutes():
+    # Given every task's harness timeout, Then every agent's deadline (the clock's minutes) is two minutes inside it
+    from rs_rl import benchkeep
+    assert benchkeep.DEADLINE == academy.SESSION_MINUTES * 60
     for toml in BENCH.glob("*/task.toml"):
-        assert tomllib.loads(toml.read_text())["agent"]["timeout_sec"] == academy.SESSION_MINUTES * 60, toml.parent.name
+        assert tomllib.loads(toml.read_text())["agent"]["timeout_sec"] == benchkeep.SESSION, toml.parent.name
 
 
 def public(tmp_path, task, n):
@@ -159,5 +162,6 @@ def test_the_yardsticks_measurement_is_the_points_share_the_rating_counts_and_th
     cw = {"win_share": 0.8466, "measurement": {"win_rate": [1.0, 0.99, 1.0], "count": "captures", "for": [6.5, 6.1, 6.9], "against": [0.0, 0.0, 0.1], "margin": [6.5, 6.0, 6.9]}}
     boss = {"measurement": {"fights": 32, "kills_per_hour": [29.3, 27.0, 31.0], "damage_per_tick": [1.26, 1.2, 1.3]}}
     # Then the match says its share of the points and its margin, never its win rate; the boss its own measurement
-    assert academy.measured("castle-wars", cw) == "85% of the games' points, a game's split by its margin as the rating splits it, 6.5 captures a game to 0.0"
+    assert academy.measured("castle-wars", cw) == ("85% of the games' points, each game half its result and half its lead in captures "
+                                                   "(a lead of 5 takes 0.88 of that half); 6.5 captures a game to 0.0")
     assert academy.measured("graardor", boss) == "29.30 kills an hour, 1.26 damage a tick"

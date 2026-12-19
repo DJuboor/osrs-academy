@@ -26,8 +26,9 @@ rate against its opponents, a team game's captures, points or fighters standing 
 Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
 seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), each game or seed split
 between its two sides so a rating keeps rising with the margin: a scored task's seed by the two scores' shares (h2h_scores), a match's
-or a round's game half by its result and half by the hitpoints each side dealt, or the game's own count where it runs on
-(share, h2h_games):
+or a round's game half by its result and half by its margin: Castle Wars' captures and Clan Wars' fighters standing (the
+difference over a scale, MARGIN_SCALE), Fist of Guthix's charges and Stealing Creation's points (their shares), else the
+hitpoints each side's own hits took off the other (share, h2h_games):
 the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed (a round's
 fitted together: rate_beside), with a
 95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
@@ -630,9 +631,13 @@ MARGINS = {"castle-wars": "captures", "stealing-creation": "points", "clan-wars"
 
 
 # what splits a game between its sides beside its result (share): the game's own count where it runs on through the game
-# (Fist of Guthix's charges, Stealing Creation's points), else the hitpoints each side dealt (a duel's or a fight's whole
-# story, and in Castle Wars and Clan Wars finer than the captures or the fighters left, which a knock-out or a 1-0 caps)
+# (Fist of Guthix's charges, Stealing Creation's points), else the hitpoints each side's own hits took off the other (a
+# duel's or a fight's whole story; kernel info 19, each hit credited to its striker)
 SPLITS = ("fist-of-guthix", "stealing-creation")
+# a team game split by its margin, the difference of its count (Castle Wars' captures, Clan Wars' fighters standing) over
+# a scale: a share of a half and a half tanh(difference / scale), so a knock-out or a capture lead still rises with its size
+MARGIN_SCALE = {"castle-wars": 5.0, "clan-wars": 10.0, **{t: n / 2 for t, n in SIZES.items()}}
+DEALT = 19  # kernel info: the hitpoints a row's own hits took in its step
 POINTS = {"win": 1.0, "draw": 0.5, "loss": 0.0}
 
 
@@ -643,6 +648,12 @@ def share(result: str, x: float, y: float) -> float:
     counting a game whole held it at the panel's ceiling."""
     x, y = max(float(x), 0.0), max(float(y), 0.0)
     return round((POINTS[result] + (x / (x + y) if x + y > 0 else 0.5)) / 2, 4)
+
+
+def margin_share(result: str, x: float, y: float, scale: float) -> float:
+    """Side a's share of a team game split by its margin: half its result, half 0.5 + 0.5 tanh((x - y) / [scale]), [x] and
+    [y] the two sides' counts (MARGIN_SCALE)."""
+    return round((POINTS[result] + 0.5 + 0.5 * float(np.tanh((float(x) - float(y)) / scale))) / 2, 4)
 
 
 def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
@@ -700,16 +711,17 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
             for x in tapes:
                 if x.g == g and live[g][x.q]:
                     x.frame(env)
-            acc[g]["dealt"] += env.info[:, 0]
+            acc[g]["dealt"] += env.info[:, DEALT]
             if task == "castle-wars":
                 acc[g]["took"] += env.info[:, 7]
             ended = (env.term | env.trunc).astype(bool).reshape(games, seats).any(1)
             for q in np.flatnonzero(live[g] & ended):
                 ra, rb = side_rows[0][q], side_rows[1][q]
                 result = outcome(task, env.info, ra, rb, acc[g])
-                x, y = (env.info[ra[0], 4], env.info[ra[0], 5]) if task in SPLITS else (acc[g]["dealt"][ra].sum(), acc[g]["dealt"][rb].sum())
+                x, y = (env.info[ra[0], 4], env.info[ra[0], 5]) if task in SPLITS or task in MARGIN_SCALE else (acc[g]["dealt"][ra].sum(), acc[g]["dealt"][rb].sum())
+                split = margin_share(result, x, y, MARGIN_SCALE[task]) if task in MARGIN_SCALE else share(result, x, y)
                 out.append({"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": t + 1, "result": result,
-                            "share": share(result, x, y)} | margin(task, env.info, ra))
+                            "share": split} | margin(task, env.info, ra))
                 live[g][q] = False
                 for x in tapes:
                     if x.g == g and x.q == q:
@@ -780,7 +792,7 @@ def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict,
             taped = tape is not None and tape.g == gi and live[gi][tape.q]
             if taped:
                 tape.frame(env)
-            dealt[gi] += np.repeat(live[gi], seats) * np.maximum(env.info[:, 0], 0.0)
+            dealt[gi] += np.repeat(live[gi], seats) * np.maximum(env.info[:, DEALT], 0.0)
             ended = (env.term | env.trunc).astype(bool).reshape(-1, seats).any(1)
             for r in np.flatnonzero(live[gi] & ended):
                 out += _placed(order[r], env.info[r * seats:(r + 1) * seats, 4], int(js[r % len(js)]), int(r // len(js)), t + 1,
@@ -813,8 +825,8 @@ def _placed(players: list[Player], place: np.ndarray, seed: int, seating: int, t
     return rows
 
 
-SCORES = {"jad": "a kill of TzTok-Jad 2 plus the share of the 20,000-tick budget left; a failed run the waves cleared and the share of Jad's hitpoints dealt, over 63",
-          "zuk": "a kill of TzKal-Zuk 2 plus the share of the 80,000-tick budget left; a failed run the waves cleared and the share of Zuk's hitpoints dealt, over 69",
+SCORES = {"jad": "a kill of TzTok-Jad 1 plus the 20,000-tick budget over the ticks it took; a failed run the waves cleared and the share of Jad's hitpoints dealt, over 63",
+          "zuk": "a kill of TzKal-Zuk 1 plus the 80,000-tick budget over the ticks it took; a failed run the waves cleared and the share of Zuk's hitpoints dealt, over 69",
           "graardor": "the trip's kills, plus the share dealt of the boss standing at its end",
           "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
           "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end",
@@ -842,12 +854,13 @@ def dungeon_fact(task: str, info: np.ndarray) -> dict[str, float]:
 
 
 def dungeon_score(task: str, killed: float, ticks: float, cleared: float, left: float) -> float:
-    """A dungeon run's score (SCORES): a kill 2 and the share of the budget left, in [2, 3]; a failed run the waves it
-    cleared and the share it dealt of the boss on his wave, over the waves, in [0, 1]. A boss not killed with none of his
-    hitpoints left is one not yet up (Jad's share reads 0 then)."""
+    """A dungeon run's score (SCORES): a kill 1 plus the budget over its ticks, at least 2, so a run twice as fast scores
+    near twice as much and every completer's rating keeps rising with its speed; a failed run the waves it cleared and the
+    share it dealt of the boss on his wave, over the waves, in [0, 1]. A kill whose ticks are not known (0) counts as the
+    budget's, 2. A boss not killed with none of his hitpoints left is one not yet up (Jad's share reads 0 then)."""
     waves, budget = DUNGEONS[task]
     if killed:
-        return 2.0 + max(0.0, 1.0 - ticks / budget)
+        return 1.0 + budget / (min(ticks, budget) if ticks > 0 else budget)
     boss = 1.0 - min(1.0, left) if cleared >= waves - 1 and left > 0.0 else 0.0
     return min(waves - 1.0, cleared) / waves + boss / waves
 
@@ -1080,13 +1093,75 @@ def rate(h2h: dict, fixed: dict[str, float] | None = None, anchor: str = BASELIN
     return r, ci
 
 
-def rate_beside(task: str, mine: dict, panel_h2h: dict) -> tuple[dict[str, float], dict[str, tuple[float, float]]]:
+def rate_beside(task: str, mine: dict, panel_h2h: dict, raw: dict | None = None, panel_scores: dict | None = None,
+                name: str = "bot", reps: int = 200) -> tuple[dict[str, float], dict[str, tuple[float, float]]]:
     """A bot's rating from its games against a panel ([mine]) and the panel's own: the panel's ratings held at what its own
     games give. A round's are fitted together instead, the baseline alone held: who shares a pit moves everyone's record
     (two strong players meet and the weak outlast both), so the baseline's games beside the bot count as the bot's beside
-    the baseline do, and the baseline handed in is rated as itself."""
+    the baseline do, and the baseline handed in is rated as itself. With [name]'s [raw] games (play_against's: a match's
+    or round's fights, a scored task's scores, with the panel's [panel_scores]) its 95% interval is a bootstrap over the
+    seeds (seed_interval), what another draw of seeds would give; else elo_ci's."""
     fixed = None if ARENAS[task].kind == "round" else rate(panel_h2h)[0]
-    return rate(merge(mine, panel_h2h), fixed=fixed)
+    r, ci = rate(merge(mine, panel_h2h), fixed=fixed)
+    if raw is not None:
+        ci = ci | seed_interval(name, raw, panel_h2h, fixed, panel_scores or {}, reps)
+    return r, ci
+
+
+def robin_interval(by_seed: dict, keep: set[str], reps: int = 200, rng: np.random.Generator | None = None) -> dict[str, tuple[float, float]]:
+    """Each of [keep]'s 95% rating interval in a round robin, the baseline at 1000, over [reps] resamples of the seeds
+    (seed_interval's, every player refitted together): [by_seed] a scored task's {"scores": {name: per seed}} or a match's
+    or round's {"fights": rows}."""
+    rng = rng or np.random.default_rng(0)
+    if by_seed.get("scores"):
+        scores = {n: np.array(v, float) for n, v in by_seed["scores"].items() if n in keep}
+        k = min(len(v) for v in scores.values())
+        def fit(ix: np.ndarray) -> dict[str, float]:
+            return elo(h2h_scores({n: v[ix] for n, v in scores.items()}, pairs(sorted(scores))), anchor=BASELINE)
+    else:
+        by: dict[int, list[dict]] = {}
+        for r in by_seed.get("fights") or []:
+            if r["a"] in keep and r["b"] in keep:
+                by.setdefault(int(r["seed"]), []).append(r)
+        seeds = sorted(by)
+        k = len(seeds)
+        def fit(ix: np.ndarray) -> dict[str, float]:
+            return elo(h2h_games([r for i in ix for r in by[seeds[i]]]), anchor=BASELINE)
+    if k < 2:
+        return {}
+    got = [fit(rng.integers(0, k, k)) for _ in range(reps)]
+    return {n: (round(float(np.percentile([x[n] for x in got if n in x], 2.5)), 1), round(float(np.percentile([x[n] for x in got if n in x], 97.5)), 1))
+            for n in keep if any(n in x for x in got)}
+
+
+def seed_interval(name: str, raw: dict, panel_h2h: dict, fixed: dict[str, float] | None, panel_scores: dict, reps: int = 200,
+                  rng: np.random.Generator | None = None) -> dict[str, tuple[float, float]]:
+    """The 95% interval of [name]'s rating over [reps]
+    resamples of the seeds, each the fit again on the games or scores of the seeds drawn (with replacement), the panel's
+    ratings held as rate_beside holds them. A game's share counts as its fraction, so unlike elo_ci's redraw of each game
+    whole it is no wider than the seeds make it."""
+    rng = rng or np.random.default_rng(0)
+    if raw.get("scores"):
+        mine = np.array(raw["scores"][name], float)
+        others = {n: np.array(v, float) for n, v in panel_scores.items() if n != name}
+        k = len(mine)
+        def fit(ix: np.ndarray) -> float:
+            h = h2h_scores({name: mine[ix], **{n: v[ix] for n, v in others.items()}}, [(name, n) for n in others])
+            return (elo(h, fixed=fixed) if fixed else elo(merge(h, panel_h2h), anchor=BASELINE))[name]
+    else:
+        rows = raw.get("fights") or []
+        by: dict[int, list[dict]] = {}
+        for r in rows:
+            by.setdefault(int(r["seed"]), []).append(r)
+        seeds = sorted(by)
+        k = len(seeds)
+        def fit(ix: np.ndarray) -> float:
+            h = h2h_games([r for i in ix for r in by[seeds[i]]])
+            return (elo(h, fixed=fixed) if fixed else elo(merge(h, panel_h2h), anchor=BASELINE))[name]
+    if k < 2:
+        return {}
+    got = np.array([fit(rng.integers(0, k, k)) for _ in range(reps)])
+    return {name: (round(float(np.percentile(got, 2.5)), 1), round(float(np.percentile(got, 97.5)), 1))}
 
 
 def record(h2h: dict, a: str, b: str) -> list[int]:
@@ -1366,6 +1441,9 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
     out.mkdir(parents=True, exist_ok=True)
     seeds, sha = seeds_of(seeds_path)
     doc: dict[str, Any] = {"task": task, "seeds_sha256": sha, "seeds_published": published, "seeds_match": published in (None, sha)}
+    if not doc["seeds_match"]:  # another task's or season's seeds: no rating, and the verifier fails where it is seen
+        (out / "grade.json").write_text(json.dumps(doc | {"status": "seeds mismatch"}, indent=1) + "\n")
+        raise SystemExit(f"{task}: the seeds' sha256 {sha[:12]} is not the published {str(published)[:12]}")
     bot: Player
     if not bot_py or not pathlib.Path(bot_py).is_file():
         bot = Absent("bot", "no bot handed in")
@@ -1391,7 +1469,7 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
     if bot.failed:
         doc |= {"status": bot.failed, "rating": 0.0, "interval": [0.0, 0.0], "win_share": 0.0, "score_share": 0.0}
     else:
-        r, ci = rate_beside(task, mine, panel_h2h)
+        r, ci = rate_beside(task, mine, panel_h2h, raw, panel_raw.get("scores"))
         doc |= {"status": "ok", "rating": r["bot"], "interval": list(ci["bot"]), **tally(mine, "bot"), "bot_errors": bot.errors, "bot_error": bot.error}
     doc["seconds"] = round(time.monotonic() - t0, 1)
     (out / "grade.json").write_text(json.dumps(doc, indent=1) + "\n")

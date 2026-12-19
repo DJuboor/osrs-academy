@@ -143,3 +143,12 @@ def test_the_behaviour_line_reads_the_macro_heads_by_name(tmp_path):
     # Then it ate once (a combo eat, not a potion read as food) and specced once, at the opponent's 45 hitpoints
     assert line["eat_hp"] == round(40 / 90, 4) and line["combo_share"] == 1.0 and line["spec_opp_hp"] == round(45 / 99, 4)
     assert record.specs(act, heads).tolist() == [False, True] and record.eats(act, heads).tolist() == [True, False]
+
+
+def test_a_side_rated_against_a_held_set_is_not_pulled_toward_1000():
+    # Given a bot that took 90% of the points from a member held at 1000, its games split into fractions
+    h2h = {"bot": {"baseline": [9.0, 1.0, 0]}}
+    # Then its rating is the record's own, 400 log10(9) above, with no half-win prior dragging it back
+    assert abs(record.elo(h2h, fixed={"baseline": 1000.0})["bot"] - (1000 + 400 * np.log10(9))) < 0.5
+    # And an unbeaten side still rates finite
+    assert record.elo({"bot": {"baseline": [10.0, 0.0, 0]}}, fixed={"baseline": 1000.0})["bot"] < 2000

@@ -1,4 +1,4 @@
-Write a bot that clears the TzHaar Fight Cave and kills TzTok-Jad, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot that clears the TzHaar Fight Cave and kills TzTok-Jad, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `jad`: the whole Fight Cave, wave 1 through TzTok-Jad at wave 63, in RuneScape 2009 as Express plays it
 (attacks at twice 2009's speed), in the 2009 ranged kit (rune crossbow, diamond bolts (e), black d'hide, a ranging
@@ -28,7 +28,7 @@ answers one action (attack, pray, boost, eat or drink, move).
   `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` plays the Fight Cave from wave 1 on private seeds, 20,000 ticks at most. A run that
-kills Jad scores 2 plus the share of the 20,000-tick budget left; one that fails scores the waves it cleared, plus the
+kills Jad scores 1 plus the 20,000-tick budget over the ticks it took (twice as fast, near twice the score); one that fails scores the waves it cleared, plus the
 share of Jad's hitpoints taken if it reached him, over 63 (under 1). On each seed your bot is compared with every bot of
 a hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the task's
 hand-written baseline at 1000. The task's measurement is its completion rate, the ticks a completed run takes and the
@@ -41,7 +41,7 @@ fight), or reads files outside its folder, opens a socket or starts a program sc
 put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go
 inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

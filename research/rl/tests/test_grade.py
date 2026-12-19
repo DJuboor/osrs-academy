@@ -104,7 +104,7 @@ def test_a_bot_far_stronger_than_the_whole_panel_rates_above_one_that_merely_bea
     assert 1000 < rated["ahead"] and rated["far"] - rated["ahead"] > 150, rated
 
 
-def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_2_and_the_budget_left_for_the_kill():
+def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_1_and_the_budget_over_its_ticks_for_the_kill():
     # Given Inferno runs that fell on wave 40, on Zuk's wave with a quarter of him left, and two kills
     info = np.zeros(13)
     info[7], info[9] = 39, 1.0
@@ -113,10 +113,10 @@ def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_2_and_the_budget
     late = g.score_of("zuk", info)
     info[2], info[9], info[8] = 1, 0.0, 60000
     slow, info[8] = g.score_of("zuk", info), 20000
-    # Then a failed run is its waves and the boss's share taken over the 69 waves, under 1, and a kill 2 and the budget
-    # left: the faster one higher, both above any failed run
+    # Then a failed run is its waves and the boss's share taken over the 69 waves, under 1, and a kill 1 and the budget
+    # over its ticks: three times as fast near three times the score, both above any failed run
     assert early == pytest.approx(39 / 69) and late == pytest.approx((68 + 0.75) / 69) and early < late < 1.0
-    assert 2.0 < slow < g.score_of("zuk", info) == pytest.approx(2.75)
+    assert slow == pytest.approx(1 + 80000 / 60000) and g.score_of("zuk", info) == pytest.approx(5.0)
     # And a Fight Cave run counts Jad's hitpoints only once his wave is reached
     cave = np.zeros(20)
     cave[9], cave[13], cave[11] = 40, 39, 0.0
@@ -447,3 +447,35 @@ def test_a_wilderness_side_out_of_reach_at_the_clock_has_left():
     # And a kill, or a side gone, comes first
     info[1, 16], info[0, 2] = 0, 1
     assert g.outcome("wilderness", info, [0], [1], acc) == "win"
+
+
+def test_seeds_that_are_not_the_published_ones_fail_the_grade(tmp_path):
+    # Given another task's seeds where the published hash names this one's
+    seeds = tmp_path / "seeds.json"
+    seeds.write_text(json.dumps({"task": "jad", "master": 7, "n": 2}) + "\n")
+    # When the verifier grades
+    with pytest.raises(SystemExit, match="is not the published"):
+        g.grade("jad", None, tmp_path, seeds, tmp_path / "out", published="0" * 64)
+    # Then it rates nothing and says why
+    assert json.loads((tmp_path / "out" / "grade.json").read_text())["status"] == "seeds mismatch"
+
+
+def test_the_interval_is_what_another_draw_of_seeds_would_give():
+    # Given a scored task's panel and a bot that scores the same on every seed, twice the baseline
+    panel = {"baseline": [1.0] * 16, "donut": [0.5] * 16}
+    panel_h2h = g.h2h_scores(panel, [("baseline", "donut")])
+    mine = g.h2h_scores({"bot": [2.0] * 16, **panel}, [("bot", "baseline"), ("bot", "donut")])
+    # When it is rated beside the panel with its seeds at hand
+    r, ci = g.rate_beside("jad", mine, panel_h2h, {"scores": {"bot": [2.0] * 16}}, panel)
+    # Then no draw of the seeds moves it: the interval is the rating alone, where redrawing each game whole spread it
+    assert ci["bot"][0] == ci["bot"][1] == pytest.approx(r["bot"], abs=0.2)
+    wide = g.rate_beside("jad", mine, panel_h2h)[1]["bot"]
+    assert wide[1] - wide[0] > 10
+
+
+def test_a_team_game_is_split_by_its_count_not_the_damage():
+    # Given Castle Wars games: a 5-capture win, a 1-capture win and an even draw
+    # Then the bigger lead takes more of the point, a draw half, and the loser of each the rest
+    big, small = g.margin_share("win", 5, 0, g.MARGIN_SCALE["castle-wars"]), g.margin_share("win", 1, 0, g.MARGIN_SCALE["castle-wars"])
+    assert 0.75 < small < big < 1.0 and g.margin_share("draw", 2, 2, 5.0) == 0.5
+    assert g.margin_share("loss", 0, 5, 5.0) == pytest.approx(1 - big, abs=1e-4)

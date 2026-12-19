@@ -190,3 +190,10 @@ def test_the_dev_worlds_session_with_market_makers_replays_through_the_port():
     doc = json.loads((HERE / "market_session_dev_makers.json").read_text())
     # Then the port, its books on, ends every step alike
     assert marketparity.check(doc, makers=True) == []
+
+
+def test_a_bench_worlds_makers_draw_from_its_private_seed():
+    # Given the server's draw for an item's hour, and a salted one
+    from rs_rl.market import mm_seed
+    # Then the server's is unchanged (salt 0) and a salt makes another, so the hour alone does not replay a Bench market
+    assert mm_seed(4151, 500_000) == mm_seed(4151, 500_000, 0) != mm_seed(4151, 500_000, 12345)

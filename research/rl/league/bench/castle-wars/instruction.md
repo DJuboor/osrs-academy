@@ -1,4 +1,4 @@
-Write a bot for a Castle Wars team, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot for a Castle Wars team, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `castle-wars`: RuneScape 2009's Castle Wars as Express plays it (attacks at twice 2009's speed), 20 players
 a team, multi-combat and safe, a death back in the team's respawn room, each player in the levels and gear its team
@@ -12,10 +12,10 @@ for each it wields (the starter's kits fill the pack, so its seats never take on
 ## Your team
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
-of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
+of 20 loadout texts, one a seat, chosen before the other side's is seen. The seed draws the bracket, the same for both
 sides: 5,000,000 coins and a total level of 3,500; 40,000,000 coins and a total level of 6,500; 200,000,000 coins and a
 total level of 10,000; and maxed, no cash limit and a total level of 13,860 (`gold` None, every level 99, any piece the
-rules take, tradeable or not, but none of Daemonheim's own (Dungeoneering's bound pieces, its tiers, staves and drops)). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence,
+rules take, tradeable or not, but none of Daemonheim's own (Dungeoneering's bound pieces, its tiers, staves and drops), Stealing Creation's arena gear or the Omniring). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence,
 Hitpoints, Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The
 coins pay for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few
 untradeables the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). Both are the whole
@@ -62,7 +62,7 @@ ms a fight), or reads files outside its folder, opens a socket or starts a progr
 in: put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go
 inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

@@ -9,7 +9,8 @@ that question before any fight: the answer {got}, None where it has none.
 
 Before the bot is imported an audit hook (sys.addaudithook) holds it to its folder: it may read the Python install and
 its own folder and write only in its folder; a socket, a subprocess, a foreign call (ctypes), a read of anything else
-(the verifier's files, the seeds) or a write outside its folder ends the process with a `tamper` answer, which scores
+(the verifier's files, the seeds), a write outside its folder or an import of the grader's own modules (GRADER) ends
+the process with a `tamper` answer, which scores
 nothing. The verifier also runs it as another user without the network: the hook is what names what it tried.
 
 A trading task's frame is JSON alone, {market: [[row, new, view], ...]}, and so is its answer, {errors, error, actions:
@@ -39,6 +40,7 @@ PATHS = ("os.remove", "os.rename", "os.replace", "os.rmdir", "os.mkdir", "os.chm
          "os.truncate", "os.utime", "os.chdir", "os.chflags", "os.lchown", "os.lchmod", "os.setxattr", "os.removexattr",
          "shutil.", "tempfile.mkstemp", "tempfile.mkdtemp")
 ASKED = ("team", "kit")  # what a Bot may be asked before a fight, a method each
+GRADER = ("rs_rl.grade", "rs_rl.academy", "rs_rl.benchpractice", "rs_rl.leagueboard")  # no bot's to import: named, not a read they make
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
 
 
@@ -79,6 +81,8 @@ def guard(home: str, answer, die) -> None:
                     break
         elif event.startswith(DENIED):
             bad = event
+        elif event == "import" and args and args[0] in GRADER:
+            bad = f"import {args[0]}: the grader's own module, not a bot's (rs_rl.kernel, botview, market and trading are)"
         if bad:
             answer({"tamper": bad})
             die(3)

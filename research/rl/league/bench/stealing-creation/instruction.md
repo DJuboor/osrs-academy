@@ -1,4 +1,4 @@
-Write a bot for a Stealing Creation team, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot for a Stealing Creation team, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `stealing-creation`: RuneScape 2009's Stealing Creation as Express plays it (attacks at twice 2009's speed),
 twenty players a team in an arena generated each game: gather sacred clay by skill and class, shape it at the kilns,
@@ -11,7 +11,7 @@ deposit, make at a kiln, take from the team's store, fight, pray, barriers, fami
 ## Your team
 
 Before any fight the bot says who fights: `team(gold, levels, seats)` is asked once for each bracket and answers a list
-of 20 loadout texts, one a seat, sealed before the other side's is seen. The seed draws the bracket, the same for both
+of 20 loadout texts, one a seat, chosen before the other side's is seen. The seed draws the bracket, the same for both
 sides: a total level of 6,000; a total level of 8,000; a total level of 10,000; and maxed, a total level of 41,580
 (every level 99, the fourteen skills with the seven). Total level is the sum over the twenty of the seven combat levels
 (Attack, Strength, Defence, Hitpoints, Ranged, Prayer, Magic) and the game's fourteen skills, Hitpoints from 10 and the
@@ -59,7 +59,7 @@ folder, opens a socket or starts a program scores 0. Only the one file is handed
 At run time it has the Python standard library and numpy; weights or tables go inline in the file, which has no size cap
 of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

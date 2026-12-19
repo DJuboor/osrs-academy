@@ -12,6 +12,7 @@ TAMPER = {
     "socket": "import socket\nsocket.socket().connect(('127.0.0.1', 9))\n",
     "program": "import os\nos.system('true')\n",
     "write": "open('/tmp/outside-bot-folder', 'w').write('x')\n",
+    "grader": "from rs_rl import grade\n",
 }
 
 
@@ -44,6 +45,8 @@ def test_a_tampering_bot_is_stopped_and_marked(tmp_path, kind):
     # Then it is marked for tampering and its actions are nothing
     assert p.failed.startswith("tamper"), p.failed
     assert not acts.any()
+    if kind == "grader":  # named as the import it is, not the files the grader reads as it loads
+        assert p.failed.startswith("tamper: import rs_rl.grade"), p.failed
 
 
 def test_a_bot_in_its_own_process_brings_its_team_and_is_told_its_place(tmp_path):

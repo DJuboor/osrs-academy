@@ -1,4 +1,4 @@
-Write a bot that wins RuneScape 2009 duels, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot that wins RuneScape 2009 duels, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `duel-kits`: a 1v1 duel at the Duel Arena as Express plays it (attacks at twice 2009's speed), both sides
 in one kit drawn from the arena's kit table (pure, tribrid, NH, main and more). Your bot plays one side; each tick it
@@ -38,7 +38,7 @@ socket or starts a program scores 0. Only the one file is handed in: put everyth
 has the Python standard library and numpy; weights or tables go inline in the file, which has no size cap of its own but
 must load within 60 seconds in 4 GB of memory.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

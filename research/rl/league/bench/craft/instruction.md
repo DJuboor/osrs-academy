@@ -1,4 +1,4 @@
-Write a bot that crafts for profit with the worlds' Grand Exchange over three game days, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot that crafts for profit with the worlds' Grand Exchange over three game days, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `craft`: you start with 20,000,000 coins and a character with the levels for every recipe in the view's
 `recipes` (Express's: batching, doses and rune saving as the world has them); each action takes its minutes of the
@@ -35,7 +35,7 @@ is too slow (a step's answer may take 5 seconds and 50 ms a market of the step),
 opens a socket or starts a program scores 0. Only the one file is handed in: put everything the bot needs in it. At run time it has the
 Python standard library and numpy.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

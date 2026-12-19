@@ -1,4 +1,4 @@
-Write a bot that clears the Inferno and kills TzKal-Zuk, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot that clears the Inferno and kills TzKal-Zuk, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `zuk`: the whole Inferno, wave 1 through TzKal-Zuk at wave 69, in RuneScape as Express plays it (attacks at
 twice 2009's speed), in the Inferno's ranged kit (a zaryte crossbow with ruby dragon bolts (e), a toxic blowpipe to
@@ -32,7 +32,7 @@ action (attack, weapon, pray, boost, eat or drink, move).
   `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` plays the Inferno from wave 1 on private seeds, 80,000 ticks at most. A run that kills
-Zuk scores 2 plus the share of the 80,000-tick budget left; one that fails scores the waves it cleared, plus the share
+Zuk scores 1 plus the 80,000-tick budget over the ticks it took (twice as fast, near twice the score); one that fails scores the waves it cleared, plus the share
 of Zuk's hitpoints taken if it reached him, over 69 (under 1). On each seed your bot is compared with every bot of a
 hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the task's
 hand-written baseline at 1000. The task's measurement is its completion rate, the ticks a completed run takes and the
@@ -45,7 +45,7 @@ fight), or reads files outside its folder, opens a socket or starts a program sc
 put everything the bot needs in it. At run time it has the Python standard library and numpy; weights or tables go
 inline in the file, which has no size cap of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

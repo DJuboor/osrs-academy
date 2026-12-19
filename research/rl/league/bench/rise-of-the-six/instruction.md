@@ -1,4 +1,4 @@
-Write a bot for a team that defeats the Rise of the Six, and hand it in as `/app/bot.py` within 30 minutes.
+Write a bot for a team that defeats the Rise of the Six, and hand it in as `/app/bot.py` within 28 minutes.
 
 The task is `rise-of-the-six`: a team of four against the six Barrows brothers' shadows, three either side of a rift
 with a portal across, as Express plays it (attacks at twice 2009's speed), each seat in the levels and gear your bot
@@ -14,7 +14,7 @@ Before any fight the bot says who fights: `team(gold, levels, seats)` is asked o
 of 4 loadout texts, one a seat. The seed draws the bracket, the same for every bot on it: 2,000,000 coins and a total
 level of 1,360; 30,000,000 coins and a total level of 1,800; 120,000,000 coins and a total level of 2,200; and maxed, no
 cash limit and a total level of 3,168 (`gold` None, every level 99, a familiar's Summoning with them, any piece the
-rules take, tradeable or not, but none of Daemonheim's own (Dungeoneering's bound pieces, its tiers, staves and drops)). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence,
+rules take, tradeable or not, but none of Daemonheim's own (Dungeoneering's bound pieces, its tiers, staves and drops), Stealing Creation's arena gear or the Omniring). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence,
 Hitpoints, Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99, and of its familiar's
 Summoning level; the levels stay as bought. The coins pay for every piece and supply at the Grand Exchange's guide
 prices; they buy what the exchange sells and a few untradeables the kit tables wear (the fire cape, the Barrows gloves,
@@ -76,7 +76,7 @@ folder, opens a socket or starts a program scores 0. Only the one file is handed
 At run time it has the Python standard library and numpy; weights or tables go inline in the file, which has no size cap
 of its own but must load within 60 seconds in 4 GB of memory.
 
-Your score is what `/app/bot.py` earns as it stands when the 30 minutes run out. The session ends itself then and grades
+Your score is what `/app/bot.py` earns as it stands when the 28 minutes run out. The session ends itself then and grades
 that file: there is no hand-in, summary or tidying to leave time for, and a test still running at the end costs nothing.
 Go on improving the bot until then: you are not done while `academy clock` shows time left. Keep a working bot at
 `/app/bot.py` throughout.

@@ -86,7 +86,7 @@ def test_every_session_plays_as_its_own_bot_on_the_task_and_its_model_rows_their
     def play(task, players, ids, seeds, threads, path=None, panel=None):
         entrants.extend(p.name for p in players)
         h2h = {a.name: {b.name: [strength[a.name], strength[b.name], 1] for b in players[i + 1:]} for i, a in enumerate(players)}
-        return h2h, {p.name: {"games": 1, "win_rate": [0.5, 0.4, 0.6]} for p in players}
+        return h2h, {p.name: {"games": 1, "win_rate": [0.5, 0.4, 0.6]} for p in players}, {}
     monkeypatch.setattr(g, "seeds_of", lambda path: ({}, "sha"))
     monkeypatch.setattr(g, "panel_of", lambda task, panel_dir, user=None: [Bot("baseline")])
     monkeypatch.setattr(g, "Sandboxed", Bot)
@@ -157,7 +157,7 @@ def test_a_session_that_died_of_the_harness_or_the_provider_is_listed_but_never_
     played = []
     def play(task, players, *a, **k):
         played.extend(p.name for p in players)
-        return {p.name: {} for p in players}, {p.name: {} for p in players}
+        return {p.name: {} for p in players}, {p.name: {} for p in players}, {}
     monkeypatch.setattr(lb, "play", play)
     monkeypatch.setattr(lb.g, "rate", lambda h2h: ({n: 1000.0 for n in h2h}, {n: (900.0, 1100.0) for n in h2h}))
     monkeypatch.setattr(lb.g, "tally", lambda *a: {})
@@ -455,7 +455,7 @@ def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_pa
         lb.play(task, old, ids, {}, 1, path)
         played.clear()
         # When a row is added before the others, a second time with its bot changed
-        got, measured = lb.play(task, [Bot("a"), *old], ids, {}, 1, path, set("bcd"))
+        got, measured, _ = lb.play(task, [Bot("a"), *old], ids, {}, 1, path, set("bcd"))
         first = list(played)
         played.clear()
         lb.play(task, [Bot("a"), *old], ids | {"a": "a1"}, {}, 1, path)
@@ -491,7 +491,7 @@ def test_a_seasons_best_bench_bot_joins_the_next_panel_and_never_the_climbs(tmp_
     assert got == {"jad": "s1-m-two-high"}
     panel = bench / "jad" / "tests" / "panel"
     assert (panel / "season" / "s1-m-two-high.py").read_text().startswith("# m/two")
-    assert json.loads((panel / "panel.json").read_text())["season"] == ["s1-m-two-high"]
+    assert json.loads((panel / "panel.json").read_text())["season"][-1] == "s1-m-two-high"
     # And the climb's panel games (an RL checkpoint's scalar) are the hand-written panel's alone
     seen = []
     monkeypatch.setattr(g, "play_panel", lambda task, panel, *a, **k: (seen.extend(p.name for p in panel), ({}, {"scores": {}}))[1])

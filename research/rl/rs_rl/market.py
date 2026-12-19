@@ -310,8 +310,10 @@ def mm_sold(b: Book, n: int, price: int) -> None:
     b.cash = min(b.cash + n * price, to_long(MM.CASH_CAP * b.endowment))
 
 
-def mm_seed(item: int, hour: int) -> int:
-    x = (hour * 1_000_003 + item * 7_919) & ((1 << 64) - 1)
+def mm_seed(item: int, hour: int, salt: int = 0) -> int:
+    """A maker's draw for [item] at [hour]: the server's, or with a [salt] (a Bench world's, from its private seed) one no
+    one can replay from the hour alone."""
+    x = (hour * 1_000_003 + item * 7_919 + salt) & ((1 << 64) - 1)
     return x - (1 << 64) if x >= 1 << 63 else x
 
 
@@ -347,11 +349,11 @@ def mm_hour(b: Book, rng: JavaRandom) -> None:
     b.cash = min(b.cash, to_long(MM.CASH_CAP * b.endowment))
 
 
-def mm_advance(b: Book, hour: int) -> None:
+def mm_advance(b: Book, hour: int, salt: int = 0) -> None:
     if hour - b.hour > MM.MAX_CATCHUP:
         b.hour = hour - MM.MAX_CATCHUP
     while b.hour < hour:
-        mm_hour(b, JavaRandom(mm_seed(b.item, b.hour + 1)))
+        mm_hour(b, JavaRandom(mm_seed(b.item, b.hour + 1, salt)))
 
 
 # ---- offers ----
@@ -416,9 +418,11 @@ class Market:
     """The exchange and the bots on [items] (the table's, or a subset), from [now] (game ms). [makers] puts the market
     makers in front of the backstop (the economy worker's BotMarket); else main's BotMarket alone. [people] is the
     number of people online the world's hourly budget counts (BotMarket.worldCaps). [skip] leaves out the passes that
-    can change nothing (the same market either way; off, every pass runs, as the parity test checks)."""
+    can change nothing (the same market either way; off, every pass runs, as the parity test checks). [salt] the makers'
+    draws' (mm_seed): 0 the server's."""
 
-    def __init__(self, tbl: Table | None = None, items: list[int] | None = None, now: int = 0, makers: bool = True, people: int = 0, skip: bool = True):
+    def __init__(self, tbl: Table | None = None, items: list[int] | None = None, now: int = 0, makers: bool = True, people: int = 0, skip: bool = True,
+                 salt: int = 0):
         self.table = tbl or table()
         d = self.table.dials
         self.tax_rate = float(d.get("ge_tax") or 0.0)
@@ -428,6 +432,7 @@ class Market:
         ids = items if items is not None else list(self.table.items)
         self.items = {i: self.table.items[i] for i in ids}
         self.makers = makers
+        self.salt = salt
         self.skip = skip
         self.people = people
         self.now = now
@@ -936,7 +941,7 @@ class Market:
                 b = mm_open(i, float(self.items[i].value), self.flow(i), float(g), hour)
                 b.stock = max(b.stock, have)
             b.balance = self.items[i].balance
-            mm_advance(b, hour)
+            mm_advance(b, hour, self.salt)
             b.mid = min(max(b.mid, max(1.0, g * self.bid_share)), max(1.0, g * BOTS.ASK))
             books.append(b)
         for b in books:
