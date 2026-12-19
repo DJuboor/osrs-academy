@@ -60,6 +60,19 @@ def test_the_baseline_beats_doing_nothing_and_the_starter_plays(task):
     assert refused == 0, task
 
 
+def test_source_scores_what_was_saved_against_the_ask():
+    # Given a source seed's order held in full, once bought at the start's ask and once at nine tenths of it
+    def held(paid: float) -> float:
+        w = trading.World("source", 20261216, 0)
+        a = w.m.accounts[trading.YOU]
+        a.coins, a.items = w.coins0 - round(paid * w.reference), dict(w.order)
+        return w.fact()["score"]
+    # Then paying the ask scores 0 and saving a tenth scores a ninth: the ratio a rating reads is the savings'
+    assert held(1.0) == pytest.approx(0.0, abs=1e-6)
+    assert held(0.9) == pytest.approx(1 / 9, rel=1e-4)
+    assert g.h2h_scores({"a": [held(0.9)], "b": [held(0.95)]}, [("a", "b")])["a"]["b"][0] > 0.6
+
+
 def test_a_handed_in_bot_trades_from_its_own_process(tmp_path):
     # Given the source starter handed in, graded against a panel of Donut alone on two seeds
     (tmp_path / "panel").mkdir()

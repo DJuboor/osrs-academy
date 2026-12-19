@@ -15,9 +15,9 @@ actions (buy, sell, abort, modify, collect; craft in `craft`). The tasks (TASKS)
 - merch: 10M coins and three days, and one item's demand or supply shocked (three to five times the world's flow for
   one to two days) from a time the news names a day ahead; scored as flip.
 - source: an order of four to six items, each one and a half to three times its buy limit, and coins for them at the
-  bots' ask and half again; two days. The score is the order's cost at the start's backstop ask over what the bot spent
-  (the coins it ends short less its leftovers counted as flip counts them, and each unit missing at twice the backstop
-  ask).
+  bots' ask and half again; two days. The score is the order's cost at the start's backstop ask over what the bot spent,
+  less one (the coins it ends short less its leftovers counted as flip counts them, and each unit missing at twice the
+  backstop ask): 0 for paying the ask, what it saved against it above, as flip's return is 0 for breaking even.
 - craft: 20M coins, three days, and the recipes of the market (market_items.json's: Express's batch, doses and rune
   saving), each action taking its ticks of the character's time; scored as flip.
 
@@ -54,7 +54,7 @@ class Spec:
 TASKS: dict[str, Spec] = {
     "flip": Spec(7, 10_000_000, "net worth after seven days (each item at the lower of its guide and the bots' bid), over the start's, less one"),
     "merch": Spec(3, 10_000_000, "net worth after three days of a shocked market (as flip counts it), over the start's, less one"),
-    "source": Spec(2, 0, "the order's cost at the start's backstop ask over what the bot spent filling it"),
+    "source": Spec(2, 0, "the order's cost at the start's backstop ask over what the bot spent filling it, less one"),
     "craft": Spec(3, 20_000_000, "net worth after three days of crafting and trading (as flip counts it), over the start's, less one"),
 }
 SCORES = {t: s.doc for t, s in TASKS.items()}
@@ -325,7 +325,7 @@ class World:
             missing = sum((n - got[i]) * 2 * m.ask(i) for i, n in self.order.items())
             cost = self.coins0 - coins - extra + missing
             filled = sum(got.values()) / max(1, sum(self.order.values()))
-            return {"score": self.reference / max(1.0, float(cost)), "filled": filled, "cost": float(cost), "reference": float(self.reference)}
+            return {"score": self.reference / max(1.0, float(cost)) - 1.0, "filled": filled, "cost": float(cost), "reference": float(self.reference)}
         w = self.worth()
         out = {"score": w / self.worth0 - 1.0, "worth": float(w), "start": float(self.worth0),
                "trades": float(sum(1 for t in m.trades if YOU in (t.seller, t.buyer)))}
