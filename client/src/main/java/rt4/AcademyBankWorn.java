@@ -50,10 +50,10 @@ public final class AcademyBankWorn {
 		toggleFace = ui.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 455, 43, 36, 36);
 		ui.anchor(toggleFace);
 		toggleIcon = ui.sprite(root, AcademyOsrsUi.osrs(ICON), 456, 46, FIGURE_W, FIGURE_H);
-		toggle = ui.hit(TOGGLE, root, 455, 43, 36, 36, "Show worn items");
+		toggle = AcademyBank.tip(ui.hit(TOGGLE, root, 455, 43, 36, 36, "Show worn items"), "Show the items you are wearing");
 		sortFace = ui.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 0, 0, BUTTON, BUTTON);
 		sortIcon = ui.sprite(root, SORT_ICON, 4, 0, 28, 28);
-		sort = ui.hit(SORT, root, 0, 0, BUTTON, BUTTON, "Sort bank");
+		sort = AcademyBank.tip(ui.hit(SORT, root, 0, 0, BUTTON, BUTTON, "Sort bank"), "Sort your bank's items");
 		slash = ui.text(root, 54, 23, 8, 14, Sprites.p11FullId, 0xb4965a, 1);
 		slash.text = JagString.of("/");
 
@@ -71,6 +71,7 @@ public final class AcademyBankWorn {
 		AcademyBankPresets.build(ui, bank);
 		AcademyPotionStore.build(ui, root, old); // OSRS's potion storage, the other view over the grid
 		AcademyGroupStorage.build(ui, root); // a Group Iron Man's tab for the group's storage
+		AcademyBank.tipLayer(ui, bank); // last, so the tooltip draws over every button
 		ui.finish();
 		countOrig = new int[] {old[COUNT].baseX, old[COUNT].baseY, old[CAPACITY].baseX, old[CAPACITY].baseY, old[COUNT].halign, old[CAPACITY].halign};
 	}
@@ -113,6 +114,7 @@ public final class AcademyBankWorn {
 			return;
 		}
 		Component[] all = ui.all;
+		AcademyBank.placeTip(all);
 		boolean on = on();
 		root.hidden = !on;
 		// OSRS keeps the item count at the top left: the button takes its place
@@ -130,7 +132,7 @@ public final class AcademyBankWorn {
 		boolean covered = AcademyBankPresets.covering(); // a preset's preview or the icon picker stands in place of the grid
 		toggle.hidden = toggleFace.hidden = toggleIcon.hidden = covered;
 		sort.hidden = sortFace.hidden = sortIcon.hidden = covered || AcademyGroupStorage.shown();
-		button(toggleFace, toggleIcon, toggle, l.worn, 43, BUTTON, BUTTON);
+		button(toggleFace, toggleIcon, toggle, l.worn, 43, AcademyBank.TAB_ROW_BUTTON, AcademyBank.TAB_ROW_BUTTON);
 		barButton(sortFace, sortIcon, sort, l.sort, grow); // beside Search
 		int tab = VarpDomain.getVarbit(VARBIT_TAB) - 1;
 		sort.ops[0] = JagString.of(tab >= 1 && tab <= 9 ? "Sort tab" : "Sort bank");
@@ -146,7 +148,7 @@ public final class AcademyBankWorn {
 		back.height = back.baseHeight = grid.baseHeight + 6;
 		back.width = back.baseWidth = panel.width = panel.baseWidth = 475 + AcademyBank.wide;
 		toggle.ops[0] = JagString.of(open ? "Hide worn items" : "Show worn items");
-		toggleFace.spriteId = AcademyOsrsUi.osrs(open || ui.over(toggle) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
+		toggleFace.spriteId = AcademyBank.tabRowFace(open || ui.over(toggle));
 		if (!open) {
 			return;
 		}

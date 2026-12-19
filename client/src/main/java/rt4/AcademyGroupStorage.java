@@ -25,7 +25,7 @@ public final class AcademyGroupStorage {
 	/** Added to 762 after the potion storage (AcademyBankWorn.loaded), under its root. */
 	static void build(AcademyOsrsUi u, Component root) {
 		u.padTo(CHIP);
-		chip = u.hit(CHIP, root, 0, TAB_Y, TAB_W, TAB_W, "Group storage");
+		chip = AcademyBank.tip(u.hit(CHIP, root, 0, TAB_Y, TAB_W, TAB_W, "Group storage"), "Your group's shared storage");
 		face = u.sprite(root, TAB_FACE, 0, TAB_Y, TAB_W, TAB_W);
 		helm = u.sprite(root, HELM, 0, TAB_Y + (TAB_W - HELM_H) / 2, HELM_W, HELM_H);
 	}
