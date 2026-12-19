@@ -41,13 +41,17 @@ KITS, BYOK = "duel-kits", "duel-byok"
 TASKS = (KITS, BYOK)  # the Bench's tasks the Ladder plays
 LADDERS = [KITS] + [f"{BYOK}/{b}" for b in LADDER]
 HARNESS = "Claude Code"
+HARNESSES = {"claude-code": HARNESS, "rs_rl.benchcodex": "Codex", "rs_rl.benchagy": "Antigravity", "rs_rl.benchopencode": "OpenCode"}
 POLL_S = 1.0
 DOWN_S = 30.0  # a world that does not answer (a ship's restart) is asked again this much later
 
 
-def character(model: str) -> str:
-    """The house's character for a model's bots: its name without the maker, at most 12 letters (opus_5_5)."""
-    return model.removeprefix("claude-").replace("-", "_").replace(".", "_")[:12]
+def character(model: str, taken: set[str] = frozenset(), effort: str = "") -> str:
+    """The house's character for a model's bots: its name without the lab's route prefix or Claude's maker, at most 12
+    letters (opus_5_5, gpt_61_terra); a name another row has already ends in the effort's initial (deepseek_v_m)."""
+    bare = model.split("/")[-1].removeprefix("claude-").replace("-", "_")
+    c = bare.replace(".", "_") if len(bare.replace(".", "_")) <= 12 else bare.replace(".", "")[:12]
+    return c if c not in taken else c[:10] + "_" + (effort or "x")[0]
 
 
 def session(job: pathlib.Path) -> dict | None:
@@ -56,16 +60,18 @@ def session(job: pathlib.Path) -> dict | None:
         bot = result.parent / "artifacts" / "app" / "bot.py"
         r = json.loads(result.read_text())
         agent = (r.get("config") or {}).get("agent") or {}
-        model, effort = agent.get("model_name") or "", (agent.get("kwargs") or {}).get("reasoning_effort") or ""
+        kw = agent.get("kwargs") or {}
+        model, effort = agent.get("model_name") or "", kw.get("reasoning_effort") or kw.get("variant") or ""  # as the board names it
         if bot.is_file() and model and "task_name" in r:
-            return {"bot": bot, "model": model, "name": model + (f"@{effort}" if effort else ""), "job": job.name}
+            harness = HARNESSES.get((agent.get("name") or "").split(":")[0], agent.get("name") or HARNESS)
+            return {"bot": bot, "model": model, "name": model + (f"@{effort}" if effort else ""), "job": job.name, "harness": harness, "effort": effort}
     return None
 
 
 def stage(jobs: pathlib.Path, rows: list[str], out: pathlib.Path, stamps: list[str] | None = None) -> list[dict]:
     """Each row's latest finished session of each Ladder task (a job <row>-<task>-<stamp>, the stamp starting with one of
     [stamps] when given) into [out]/<row>/: its bots and bot.json."""
-    staged = []
+    staged, taken = [], {json.loads(b.read_text())["character"] for b in out.glob("*/bot.json") if b.parent.name not in rows}
     for row in rows:
         found: dict[str, dict] = {}
         for task in TASKS:
@@ -89,9 +95,10 @@ def stage(jobs: pathlib.Path, rows: list[str], out: pathlib.Path, stamps: list[s
             shutil.copy(s["bot"], d / task / "bot.py")
             shas[task] = hashlib.sha256(s["bot"].read_bytes()).hexdigest()[:8]
         first = next(iter(found.values()))
-        meta = {"name": first["name"], "model": first["model"], "character": character(first["model"]),
-                "code": "bench " + ", ".join(f"{t} {shas[t]}" for t in TASKS if t in shas), "jobs": {t: s["job"] for t, s in found.items()}}
+        meta = {"name": first["name"], "model": first["model"], "character": character(first["model"], taken, first["effort"]),
+                "harness": first["harness"], "code": "bench " + ", ".join(f"{t} {shas[t]}" for t in TASKS if t in shas), "jobs": {t: s["job"] for t, s in found.items()}}
         (d / "bot.json").write_text(json.dumps(meta, indent=1) + "\n")
+        taken.add(meta["character"])
         staged.append(meta)
         log.info("%s: %s on %s (%s)", row, meta["name"], meta["character"], meta["code"])
     return staged
@@ -160,7 +167,7 @@ class Row:
         """ladder_bench for its character: in the world, entered, and queued on [ladder] (None: where it stands)."""
         args: dict[str, Any] = {"character": self.character}
         if ladder:
-            args |= {"bot": self.name, "model": self.meta["model"], "harness": HARNESS, "code": self.meta["code"]}
+            args |= {"bot": self.name, "model": self.meta["model"], "harness": self.meta.get("harness", HARNESS), "code": self.meta["code"]}
         if ladder == KITS:
             args["ladder"] = KITS
         elif ladder:

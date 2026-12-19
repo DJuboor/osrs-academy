@@ -38,6 +38,27 @@ def test_a_rows_ladder_bots_are_its_latest_sessions_named_by_its_board_row(tmp_p
     assert meta["code"].startswith("bench duel-kits ") and "duel-byok" in meta["code"]
 
 
+def test_other_labs_rows_get_a_bare_character_of_their_own_and_their_harness(tmp_path):
+    # Given a Codex row and two OpenCode rows of one model, plain and at max
+    jobs = tmp_path / "jobs"
+    rows = {"gpt-6.1-terra_medium": ("rs_rl.benchcodex:CodexOAuth", "openai/gpt-6.1-terra", {"reasoning_effort": "medium"}),
+            "deepseek-v4.1-flash-1214": ("rs_rl.benchopencode:OpenCodeKeep", "openrouter/deepseek/deepseek-v4.1-flash-1214", {}),
+            "deepseek-v4.1-flash-1214_max": ("rs_rl.benchopencode:OpenCodeKeep", "openrouter/deepseek/deepseek-v4.1-flash-1214", {"variant": "max"})}
+    for row, (agent, model, kw) in rows.items():
+        for task in ("duel-kits", "duel-byok"):
+            r = jobs / f"{row}-{task}-20261219-010101" / "trial__x"
+            (r / "artifacts" / "app").mkdir(parents=True)
+            (r / "artifacts" / "app" / "bot.py").write_text(BOT)
+            (r / "result.json").write_text(json.dumps({"task_name": task, "config": {"agent": {"name": agent, "model_name": model, "kwargs": kw}}}))
+    # When they are staged together
+    staged = ladderbots.stage(jobs, list(rows), tmp_path / "out")
+    # Then each is named as the board names it, played by a character with no lab prefix, the two DeepSeek rows apart
+    assert [(m["name"], m["character"], m["harness"]) for m in staged] == [
+        ("openai/gpt-6.1-terra@medium", "gpt_61_terra", "Codex"),
+        ("openrouter/deepseek/deepseek-v4.1-flash-1214", "deepseek_v41", "OpenCode"),
+        ("openrouter/deepseek/deepseek-v4.1-flash-1214@max", "deepseek_v_m", "OpenCode")]
+
+
 class Played:
     """A bot's process as the grader holds it: its acts and the fights it was told were new."""
 
