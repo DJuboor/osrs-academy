@@ -90,7 +90,7 @@ class CropHarvester : OptionHandler() {
                         firstHarvest = false
                     }
                     animate(player, anim)
-                    playAudio(player, sound)
+                    playAudioNearby(player, sound)
                     // TODO: If a flower patch is being harvested, delay the clearing of the
                     // patch until after the animation has played - https://youtu.be/lg4GktlVNUY?t=75
                     delay = 2

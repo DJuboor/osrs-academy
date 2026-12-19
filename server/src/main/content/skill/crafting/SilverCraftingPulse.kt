@@ -30,7 +30,7 @@ class SilverCraftingPulse(
         }
 
         animate(player, Animations.HUMAN_FURNACE_SMELTING_3243)
-        playAudio(player, Sounds.FURNACE_2725)
+        playAudioNearby(player, Sounds.FURNACE_2725)
 
         if (removeItem(player, Items.SILVER_BAR_2355, Container.INVENTORY) && addItem(player, product.producedItemId, product.amountProduced)) {
             platform.scaling.Batching.process(player, listOf(Item(Items.SILVER_BAR_2355)), product.producedItemId, product.amountProduced) // academy: a batch an action from a batch of bars

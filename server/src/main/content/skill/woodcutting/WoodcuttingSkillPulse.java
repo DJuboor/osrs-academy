@@ -25,6 +25,7 @@ import core.tools.RandomFunction;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 import static core.game.system.command.sets.StatAttributeKeysKt.STATS_BASE;
 import static core.game.system.command.sets.StatAttributeKeysKt.STATS_LOGS;
 
@@ -116,7 +117,7 @@ public class WoodcuttingSkillPulse extends Pulse {
                 if (p == player) {
                     continue;
                 }
-                playAudio(p, woodcuttingSounds[soundIndex]);
+                playAudioNearby(p, woodcuttingSounds[soundIndex]);
             }
         }
     }
@@ -204,7 +205,7 @@ public class WoodcuttingSkillPulse extends Pulse {
                 }
                 node.setActive(false);
 
-                playAudio(player, Sounds.TREE_FALLING_2734);
+                playAudioNearby(player, Sounds.TREE_FALLING_2734);
                 return true;
             }
         }

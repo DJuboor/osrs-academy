@@ -27,7 +27,7 @@ object PatchRaker {
                     // played three times at this point and the patch will be weed-free
                     // after the third play
                     animate(player, RAKE_ANIM)
-                    playAudio(player, Sounds.FARMING_RAKING_2442)
+                    playAudioNearby(player, Sounds.FARMING_RAKING_2442)
                     firstRake = false
                 }
                 if (delay < 5) {

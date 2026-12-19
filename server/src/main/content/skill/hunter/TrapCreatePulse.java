@@ -57,21 +57,21 @@ public final class TrapCreatePulse extends SkillPulse<Node> {
 		if (checkRequirements()){
 		switch(trap) {
 			case BIRD_SNARE:
-				playAudio(player, Sounds.HUNTING_SETNOOSE_2646, 40);
+				playAudioNearby(player, Sounds.HUNTING_SETNOOSE_2646, 40);
 				break;
 			case BOX_TRAP:
-				playAudio(player, Sounds.HUNTING_LAYBOXTRAP_2636, 20);
+				playAudioNearby(player, Sounds.HUNTING_LAYBOXTRAP_2636, 20);
 				break;
 			case NET_TRAP:
 				lock(player, 3);
-				playAudio(player, Sounds.HUNTING_SET_TWITCHNET_2644);
+				playAudioNearby(player, Sounds.HUNTING_SET_TWITCHNET_2644);
 				break;
 			case RABBIT_SNARE:
-				playAudio(player, Sounds.HUNTING_SETSNARE_2647);
+				playAudioNearby(player, Sounds.HUNTING_SETSNARE_2647);
 				break;
 			case DEAD_FALL:
 				lock(player, 6);
-				playAudio(player, Sounds.HUNTING_SETDEADFALL_2645, 130);
+				playAudioNearby(player, Sounds.HUNTING_SETDEADFALL_2645, 130);
 			}
 		}
 	}

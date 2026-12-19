@@ -24,7 +24,7 @@ class GlassCraftingPulse(
 
         //Animation is updated on 2 June 2009 - https://runescape.wiki/w/Update:Patch_Notes_(2_June_2009)
         animate(player, 884)
-        playAudio(player, Sounds.GLASSBLOWING_2724)
+        playAudioNearby(player, Sounds.GLASSBLOWING_2724)
         if (product.producedItemId in intArrayOf(Items.UNPOWERED_ORB_567, Items.OIL_LAMP_4525)) {
             sendMessage(player, "You make an ${product.name.lowercase().replace("_", " ")}.")
 

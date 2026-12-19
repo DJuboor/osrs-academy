@@ -76,7 +76,7 @@ class FruitAndBerryPicker : OptionHandler() {
 				}
 
                 animate(player, animation)
-                playAudio(player, Sounds.FARMING_PICK_2437)
+                playAudioNearby(player, Sounds.FARMING_PICK_2437)
 
                 if (familiar != null && familiar is WolpertingerNPC && patch.patch.type == PatchType.BUSH_PATCH) {
                     addItemOrDrop(player, reward.id, reward.amount * 2)

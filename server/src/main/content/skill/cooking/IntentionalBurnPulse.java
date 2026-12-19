@@ -6,6 +6,7 @@ import core.game.node.scenery.Scenery;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 
 public class IntentionalBurnPulse extends StandardCookingPulse {
     int initial,product,amount;
@@ -49,7 +50,7 @@ public class IntentionalBurnPulse extends StandardCookingPulse {
         if (player.getInventory().remove(initialItem)) {
             player.getInventory().add(productItem);
             player.getPacketDispatch().sendMessage(getMessage(initialItem, productItem, burned));
-            playAudio(player, Sounds.FRY_2577);
+            playAudioNearby(player, Sounds.FRY_2577);
             super.animate();
             return true;
         }

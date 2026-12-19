@@ -12,6 +12,7 @@ import core.game.world.update.flag.context.Animation;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 
 /**
  * Represents the pulse used to spin an item.
@@ -70,7 +71,7 @@ public final class SpinningPulse extends SkillPulse<Item> {
     public void animate() {
         if (ticks % 5 == 0) {
             player.animate(ANIMATION);
-            playAudio(player, Sounds.SPINNING_2590);
+            playAudioNearby(player, Sounds.SPINNING_2590);
         }
     }
 

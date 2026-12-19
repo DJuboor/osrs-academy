@@ -183,7 +183,7 @@ class WoodcuttingListener : InteractionListener {
                         val patch = fPatch.getPatchFor(player)
                         patch.setCurrentState(patch.getCurrentState() + 1)
                         node.isActive = false
-                        playAudio(player, TREE_FALLING_2734)
+                        playAudioNearby(player, TREE_FALLING_2734)
                         queueScript(player, 2, QueueStrength.SOFT) {
                             node.isActive = true
                             return@queueScript stopExecuting(player)
@@ -199,7 +199,7 @@ class WoodcuttingListener : InteractionListener {
                     SceneryBuilder.replace(node, node.transform(0), resource.getRespawnDuration())
                 }
                 node.setActive(false)
-                playAudio(player, TREE_FALLING_2734)
+                playAudioNearby(player, TREE_FALLING_2734)
                 return true
             }
         }
@@ -228,7 +228,7 @@ class WoodcuttingListener : InteractionListener {
                     .toList()
             val soundIndex = RandomFunction.random(0, woodcuttingSounds.size)
             for (p in playersAroundMe) {
-                playAudio(p, woodcuttingSounds[soundIndex])
+                playAudioNearby(p, woodcuttingSounds[soundIndex])
             }
         }
     }

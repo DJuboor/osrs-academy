@@ -42,12 +42,12 @@ class UseWithPatchHandler : InteractionListener {
             when (stage) {
                 0 -> {
                     animate(player, anim)
-                    playAudio(player, Sounds.DIGSPADE_1470)
+                    playAudioNearby(player, Sounds.DIGSPADE_1470)
                     return@queueScript delayScript(player,anim.duration + 2)
                 }
                 1 -> {
                     animate(player, anim)
-                    playAudio(player, Sounds.DIGSPADE_1470)
+                    playAudioNearby(player, Sounds.DIGSPADE_1470)
                     return@queueScript delayScript(player, anim.duration + 1)
                 }
                 2 -> {
@@ -166,7 +166,7 @@ class UseWithPatchHandler : InteractionListener {
                             when (stage) {
                                 0 -> {
                                     animate(player, plantCureAnim)
-                                    playAudio(player, Sounds.FARMING_PLANTCURE_2438)
+                                    playAudioNearby(player, Sounds.FARMING_PLANTCURE_2438)
                                     return@queueScript delayScript(player, plantCureAnim.duration / 2)
                                 }
                                 1 -> {
@@ -208,7 +208,7 @@ class UseWithPatchHandler : InteractionListener {
                                     return true
                                 }
                                 animate(player, wateringCanAnim)
-                                playAudio(player, Sounds.FARMING_WATERING_2446)
+                                playAudioNearby(player, Sounds.FARMING_WATERING_2446)
                                 if (removeItem(player, usedItem)) {
                                     addItem(player, usedItem.id.getNext())
                                     p.water()
@@ -229,7 +229,7 @@ class UseWithPatchHandler : InteractionListener {
                         sendMessage(player, "This patch needs to be empty and weeded to do that.")
                     } else if (p.compost == CompostType.NONE) {
                         animate(player, pourBucketAnim)
-                        playAudio(player, Sounds.FARMING_COMPOST_2427)
+                        playAudioNearby(player, Sounds.FARMING_COMPOST_2427)
                         runTask(player) {
                             if (player.inventory.remove(usedItem,false)) {
                                 sendMessage(player, "You treat the $patchName with ${usedItem.name.lowercase()}.")
@@ -312,7 +312,7 @@ class UseWithPatchHandler : InteractionListener {
                                     else -> Pair(seedDibberAnim,Sounds.FARMING_DIBBING_2432)
                                 }
                                 animate(player, anim)
-                                playAudio(player, sound)
+                                playAudioNearby(player, sound)
                                 val delay = if (patch.type == PatchType.TREE_PATCH || patch.type == PatchType.FRUIT_TREE_PATCH || patch.type == PatchType.SPIRIT_TREE_PATCH ||
                                     patch.type == PatchType.CALQUAT_TREE_PATCH || plantable == Plantable.SCARECROW) 3 else 0
                                 return@queueScript delayScript(player,anim.duration + delay)

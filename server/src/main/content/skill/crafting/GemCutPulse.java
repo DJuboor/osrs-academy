@@ -7,6 +7,7 @@ import core.game.node.item.Item;
 import org.rs09.consts.Sounds;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 
 /**
  * Represents the pulse used to cut a gem.
@@ -64,7 +65,7 @@ public final class GemCutPulse extends SkillPulse<Item> {
 	@Override
 	public void animate() {
 		if (ticks % 5 == 0 || ticks < 1) {
-			playAudio(player, Sounds.CHISEL_2586);
+			playAudioNearby(player, Sounds.CHISEL_2586);
 			player.animate(gem.getAnimation());
 		}
 	}
