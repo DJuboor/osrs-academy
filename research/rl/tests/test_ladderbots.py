@@ -52,11 +52,12 @@ def test_other_labs_rows_get_a_bare_character_of_their_own_and_their_harness(tmp
             (r / "result.json").write_text(json.dumps({"task_name": task, "config": {"agent": {"name": agent, "model_name": model, "kwargs": kw}}}))
     # When they are staged together
     staged = ladderbots.stage(jobs, list(rows), tmp_path / "out")
-    # Then each is named as the board names it, played by a character with no lab prefix, the two DeepSeek rows apart
+    # Then each enters under its board row's name without the lab's route, played by a character with no lab prefix, the
+    # two DeepSeek rows apart
     assert [(m["name"], m["character"], m["harness"]) for m in staged] == [
-        ("openai/gpt-6.1-terra@medium", "gpt_61_terra", "Codex"),
-        ("openrouter/deepseek/deepseek-v4.1-flash-1214", "deepseek_v41", "OpenCode"),
-        ("openrouter/deepseek/deepseek-v4.1-flash-1214@max", "deepseek_v_m", "OpenCode")]
+        ("gpt-6.1-terra@medium", "gpt_61_terra", "Codex"),
+        ("deepseek-v4.1-flash-1214", "deepseek_v41", "OpenCode"),
+        (ladderbots.entrant("deepseek-v4.1-flash-1214@max"), "deepseek_v_m", "OpenCode")]
 
 
 class Played:
@@ -166,3 +167,11 @@ def test_a_bot_whose_process_failed_is_retired(tmp_path):
     for b in r.bots.values():
         b.failed = "too slow"
     assert r.ladders() == [] and r.play(World(Schema("duel-kits")), threading.Event()) == 0
+
+
+def test_a_rows_entrant_name_is_the_ladders_own_without_the_labs_route():
+    assert ladderbots.entrant("gemini/gemini-helium@high") == "gemini-helium@high"
+    assert ladderbots.entrant("claude-opus-5-5@max") == "claude-opus-5-5@max"
+    assert ladderbots.entrant("openrouter/deepseek/deepseek-v4.1-flash-1214") == "deepseek-v4.1-flash-1214"
+    long = ladderbots.entrant("openrouter/deepseek/deepseek-v4.1-flash-1214@max")
+    assert len(long) <= 24 and long.endswith("@max")

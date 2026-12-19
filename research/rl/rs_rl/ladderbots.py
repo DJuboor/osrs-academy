@@ -54,6 +54,14 @@ def character(model: str, taken: set[str] = frozenset(), effort: str = "") -> st
     return c if c not in taken else c[:10] + "_" + (effort or "x")[0]
 
 
+def entrant(name: str) -> str:
+    """The bot's Ladder entrant name: the board row's without the lab's route prefix (the server takes 1-24 of a-z, 0-9,
+    space, . _ @ -), its model cut short before the effort where the two are longer."""
+    bare = name.split("/")[-1]
+    model, _, effort = bare.partition("@")
+    return bare if len(bare) <= 24 else (model[:23 - len(effort)] + "@" + effort if effort else bare[:24])
+
+
 def session(job: pathlib.Path) -> dict | None:
     """A finished Bench job's session: its trial's bot.py, the board name (model@effort) and the model; None without one."""
     for result in sorted(job.glob("*/result.json")):
@@ -95,7 +103,7 @@ def stage(jobs: pathlib.Path, rows: list[str], out: pathlib.Path, stamps: list[s
             shutil.copy(s["bot"], d / task / "bot.py")
             shas[task] = hashlib.sha256(s["bot"].read_bytes()).hexdigest()[:8]
         first = next(iter(found.values()))
-        meta = {"name": first["name"], "model": first["model"], "character": character(first["model"], taken, first["effort"]),
+        meta = {"name": entrant(first["name"]), "model": first["model"], "character": character(first["model"], taken, first["effort"]),
                 "harness": first["harness"], "code": "bench " + ", ".join(f"{t} {shas[t]}" for t in TASKS if t in shas), "jobs": {t: s["job"] for t, s in found.items()}}
         (d / "bot.json").write_text(json.dumps(meta, indent=1) + "\n")
         taken.add(meta["character"])
