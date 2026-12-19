@@ -1516,7 +1516,7 @@ fun truncateLoc (mover: Entity, destination: Location) : Pair<Boolean,Location> 
     val normVec = vector.normalized()
     val mag = vector.magnitude()
 
-    var multiplier = if (mover is NPC) 14.0 else ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()
+    var multiplier = if (mover is NPC) 14.0 else core.game.world.map.path.Pathfinder.reach(mover).toDouble() // academy: a person's walk crosses the scene
     var clampedMultiplier = min(multiplier, mag)
 
     var truncated = multiplier == clampedMultiplier
