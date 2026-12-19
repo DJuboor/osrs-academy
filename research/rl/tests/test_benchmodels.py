@@ -90,7 +90,7 @@ def test_the_first_sets_rows_each_run_through_their_route_at_their_effort():
     with pytest.raises(ValueError, match="runs through rs_rl.benchagy:AgyOAuth.*AGY_OAUTH_TOKEN_B64"):
         bm.route("gemini-helium@high", {"GEMINI_API_KEY", "OPENROUTER_API_KEY"}, doc)
     with pytest.raises(ValueError, match="CODEX_AUTH_JSON_B64"):
-        bm.route("gpt-6.1-sol@medium", {"OPENAI_API_KEY"}, doc)
+        bm.route("gpt-6.1-sol@max", {"OPENAI_API_KEY"}, doc)
 
 
 def bm_kwargs(args: list[str]) -> dict:
@@ -116,10 +116,10 @@ def test_preflight_refuses_a_missing_or_stale_sign_in_and_a_provider_that_left(t
     agy = b64({"token": {"access_token": "a", "refresh_token": "r", "expiry": "x"}, "auth_method": "consumer"})
     # Given fresh sign-ins, nothing stops the subscription rows
     env = f"CODEX_AUTH_JSON_B64={fresh}\nAGY_OAUTH_TOKEN_B64={agy}\nCLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-x\nCLAUDE_FORCE_OAUTH=1\n"
-    for row in ("gpt-6.1-sol@medium", "gemini-helium@high", "claude-haiku-5-5@max"):
+    for row in ("gpt-6.1-sol@max", "gemini-helium@high", "claude-haiku-5-5@max"):
         assert bm.preflight(row, env, doc, online=False) == [], row
     # And a stale Codex login, an agy login with no refresh token or a missing one is refused, its value never shown
-    said = bm.preflight("gpt-6.1-sol@medium", env.replace(fresh, stale), doc, online=False)
+    said = bm.preflight("gpt-6.1-sol@max", env.replace(fresh, stale), doc, online=False)
     assert said and "8 days old" in said[0] and stale not in said[0]
     assert "refresh_token" in bm.preflight("gemini-helium@high", env.replace(agy, b64({"token": {}})), doc, online=False)[0]
     assert "AGY_OAUTH_TOKEN_B64" in bm.preflight("gemini-helium@high", env.replace(agy, ""), doc, online=False)[0]
