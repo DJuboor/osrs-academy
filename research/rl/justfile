@@ -56,9 +56,11 @@ push:
     S=$(cfg get host) R=$(cfg get data_dir) name=$(basename "$PWD")
     [ -f config.yaml ] || [ -n "${RA_CONFIG:-}" ] || { echo "rl push: no config.yaml in this checkout: just setup makes one (from a worktree: just dev research rl push)"; exit 1; }
     [ "$S" != local ] || { echo "rl push: config.yaml's host is local (the pool runs on an ssh host: host: <ssh name> in config.yaml)"; exit 2; }
+    # a Bench task's private seeds and offline snapshot are the host's (bench.sh's prep): a push beside a running Bench
+    # leaves them, or its waiting sessions start without them
     stamp="$(git rev-parse --short HEAD)$([ -z "$(git status --porcelain -- research/rl server/src/test/kernel-golden)" ] || echo ' dirty')"
     ssh "$S" "mkdir -p $R/compile/$name/rl"
-    rsync -a --copy-unsafe-links --delete --exclude .venv --exclude kernel/target --exclude __pycache__ --exclude .pytest_cache --exclude COMMIT --exclude models research/rl/ "$S:${R#\~/}/compile/$name/rl/"
+    rsync -a --copy-unsafe-links --delete --exclude .venv --exclude kernel/target --exclude __pycache__ --exclude .pytest_cache --exclude COMMIT --exclude models --exclude 'league/bench/*/tests/private' --exclude 'league/bench/*/environment/snapshot' research/rl/ "$S:${R#\~/}/compile/$name/rl/"
     ssh "$S" "echo '$stamp' > $R/compile/$name/rl/COMMIT"
     echo "research/rl on $S (compile/$name/rl) at $stamp"
 
