@@ -8,9 +8,13 @@
 # fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
 # and `nop` are Harbor's agents (the baseline handed in; nothing handed in); any other model runs in the agent
 # models.json maps it to (rs_rl.benchmodels: its lab's own coding-agent CLI with the lab's key, OpenAI's Codex on a
-# ChatGPT sign-in, CODEX_AUTH_JSON_B64, before its API key; else OpenRouter's through one neutral agent; BENCH_AGENT
+# ChatGPT sign-in, CODEX_AUTH_JSON_B64, before its API key; Google's Antigravity on a Google AI sign-in,
+# AGY_OAUTH_TOKEN_B64; else OpenRouter's through one neutral agent, pinned to the model's providers; BENCH_AGENT
 # names another Harbor agent), its session given only the variables of <data_dir>/league/agent.env on the host that
-# its route names. `just bench check [task]` is the dry run: one session of each agent on the map with an invalid key
+# its route names. Before any session starts, its route's sign-ins and keys are checked there and not expired, and a
+# pinned provider still serves the model (benchmodels preflight). A route's sessions run at most its `concurrency` at
+# once over every `just bench` on the host (BENCH_CONCURRENCY overrides it; 0 for no limit): a subscription's sessions
+# share one plan's rate limits, and a throttled session's bot is graded as a weak one. `just bench check [task]` is the dry run: one session of each agent on the map with an invalid key
 # (a sign-in file with no login), reporting where each stopped (it should be the model's auth), and nop and oracle; it
 # spends nothing and leaves the board alone. `just bench rounds <model> <model> [task]` is two models' sessions in rounds
 # (rs_rl.series): their bots meet, each next session starts from its own /app and the games' logs; the board is left
@@ -22,7 +26,8 @@
 # container is given. `just bench board [task...]` runs no session: it plays the bots already handed
 # in again and refits those tasks, a session on an older task counting where accepted.json names its fingerprint. The host keeps the season's private seeds
 # (<data_dir>/league/seeds-<the Bench's version, 0.3>/<task>.json) and the offline lookup and wiki (<data_dir>/league/snapshot); the jobs land in
-# <data_dir>/league/jobs (the dry run's in jobs-check).
+# <data_dir>/league/jobs (the dry run's in jobs-check). TRY=1 runs a model's sessions to try the tasks' text out: they land in
+# jobs-try, which no board reads, and the board is left alone.
 set -euo pipefail
 cd "$(dirname "$0")"
 tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
@@ -70,7 +75,7 @@ cell="$want $pair"
 at=$(git -C "$root" rev-parse --short HEAD)
 [ "$model" != pilot ] || [ -z "$(git -C "$root" status --porcelain -- research/rl server/src/test/kernel-golden)" ] || { echo "just bench pilot: commit first, its sessions are one commit's"; exit 2; }
 [ "$model" = pilot ] && [ "$(ssh "$host" "cat $R/compile/$name/rl/COMMIT 2>/dev/null")" = "$at" ] || (cd "$root" && just research rl push)
-ssh "$host" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" TOLD="${TOLD:-}" MOST="${MOST:-0}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
+ssh "$host" TRY="${TRY:-}" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" TOLD="${TOLD:-}" MOST="${MOST:-0}" BENCH_CONCURRENCY="${BENCH_CONCURRENCY:-}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
 set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
@@ -140,6 +145,7 @@ if [ "$row" = check ]; then
       case $v in
         CLAUDE_FORCE_OAUTH) echo "$v=1" ;;
         CODEX_AUTH_JSON_B64) echo "$v=$(printf '{}' | base64)" ;;  # a sign-in file with no login in it
+        AGY_OAUTH_TOKEN_B64) echo "$v=$(printf '{"token": {"refresh_token": "invalid-bench-dry-run"}}' | base64 -w0)" ;;
         *) echo "$v=invalid-bench-dry-run" ;;
       esac
     done > "$envs/$tag"
@@ -167,7 +173,9 @@ agent_of() {  # how Harbor runs a board row's agent: run, and its variables in $
   oracle|nop|bots:*) run=(-a "${row/bots:*/oracle}") ;;  # bots:<folder>: the oracle hands in the folder's round-<n>/ (a dry run of the rounds)
   board) ;;
   *) to=$(python3 -m rs_rl.benchmodels route "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override")) || exit 2
-     eval "$to"  # agent, model, lab, env and args
+     eval "$to"  # agent, model, lab, env, args and cap
+     python3 -m rs_rl.benchmodels preflight "$row" --bench $B --env-file "$L/agent.env" $([ "$override" = - ] || echo "--agent $override") || exit 2
+     cap=${BENCH_CONCURRENCY:-$cap} route_slots=$L/slots/${agent//[^A-Za-z0-9._-]/_}
      python3 -m rs_rl.benchmodels env "${env[@]}" --env-file "$L/agent.env" > "$envs/$2"
      run=(-a "$agent" -m "$model" "${args[@]}" --env-file "$envs/$2")
      echo "$row: $agent on $model${lab:+ ($lab)}, given ${env[*]:-no variables}" ;;
@@ -285,21 +293,38 @@ if [ "$row" = rounds ]; then
   exit 0
 fi
 agent_of "$row" session || exit 2
+J=$L/jobs; [ -z "$TRY" ] || J=$L/jobs-try  # a try's sessions are no board's
+mkdir -p "$J"
+slot() {  # waits for one of the route's $cap slots over every bench on the host: an open fd ($fd) holding its lock
+  [ "${cap:-0}" -gt 0 ] || { fd=; return; }
+  mkdir -p "$route_slots"
+  while :; do
+    for i in $(seq 1 "$cap"); do
+      exec {fd}>"$route_slots/$i"
+      if flock -n "$fd"; then return; fi
+      exec {fd}>&-
+    done
+    sleep 10
+  done
+}
 for t in $([ "$row" = board ] || echo "$@"); do
   prep "$t"
+  [ "$row" = board ] || slot  # the session's subshell holds the slot to its end
   # the session's practice service, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
    fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench academy fingerprint "$t" --bench /rl/league/bench)
-   mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$L/jobs"; exit 1; }
-   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$L/jobs" --job-name "$job" -y -q --mounts "$mounts" || rc=$?
-   practice_down "$job" "$L/jobs"
-   [ ! -d "$L/jobs/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$L/jobs/$job/fingerprint.json"
-   exit $rc) > "$L/jobs/.$t-$stamp.log" 2>&1 &
+   mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$J"; exit 1; }
+   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$J" --job-name "$job" -y -q --mounts "$mounts" || rc=$?
+   practice_down "$job" "$J"
+   [ ! -d "$J/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$J/$job/fingerprint.json"
+   exit $rc) > "$J/.$t-$stamp.log" 2>&1 &
   pids+=($!)
+  [ -z "${fd:-}" ] || exec {fd}>&-
 done
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
-for t in $([ "$row" = board ] || echo "$@"); do echo "$t: $(cat "$L"/jobs/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $L/jobs/.$t-$stamp.log)")"; done
+for t in $([ "$row" = board ] || echo "$@"); do echo "$t: $(cat "$J"/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $J/.$t-$stamp.log)")"; done
+[ -z "$TRY" ] || exit $failed
 # the board in the trainers' image, on the GPU: reference.json's checkpoints (rl-runs, read-only at /runs) play there
 (cd kernel && nice cargo build --release --quiet)
 docker run --rm -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl rlpool-train uv sync -q
@@ -309,5 +334,6 @@ docker run --rm --network none --gpus all --cpu-shares 128 --memory 32g -v "$PWD
 exit $failed
 EOF
 case $model in check|rounds|pilot|score) exit 0 ;; esac
+[ -z "${TRY:-}" ] || exit 0
 scp -q "$host:${R#\~/}/league/board.json" "$root/web/league.json"
 echo "web/league.json: the board ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(len(d['rows']), 'rows,', ', '.join(d['tasks']))" "$root/web/league.json"))"

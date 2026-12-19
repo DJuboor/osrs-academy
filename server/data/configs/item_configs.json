@@ -75694,6 +75694,7 @@
   },
   {
     "id": "8850",
+    "kit_price": "21000",
     "name": "Rune defender",
     "examine": "A defensive weapon.",
     "archery_ticket_price": "0",
@@ -130218,6 +130219,7 @@
   },
   {
     "id": "14670",
+    "kit_price": "100000",
     "name": "Dragon defender",
     "examine": "A defensive weapon.",
     "alchemizable": "false",

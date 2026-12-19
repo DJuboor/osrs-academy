@@ -1,0 +1,13 @@
+# config.yaml host_agent: false (deploy/stack.sh adds this to services.yml): no host agent runs, so the website has none
+# of its socket's folder, the host user's group that may open it, or its token. Its other volumes are services.yml's
+# (deploy/test_config.py holds the two lists together).
+services:
+  web:
+    group_add: !reset []
+    environment:
+      HOSTAGENT_TOKEN: ""
+    volumes: !override
+      - ./web-config.json:/web.json:ro
+      - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/research:ro
+      - ${DATA_DIR}/web/status:/status:ro
+      - ${DATA_DIR}/${SITE_DIR:-web/site}:/site:ro

@@ -222,6 +222,7 @@ def score(task: str, folder: pathlib.Path, field_dir: pathlib.Path, examples: pa
 
 def said(r: dict[str, Any]) -> str:
     """The score to read."""
+    unlimited = lambda at: str(at) in ("None", "null")  # noqa: E731 (the maxed bracket's budget as JSON keys it)
     ci = lambda x: "no result" if x is None else f"{x[0]:+.0f} [{x[1]:+.0f}, {x[2]:+.0f}]"  # noqa: E731
     short = lambda x: "x" if x is None else f"{x[0]:+.0f}" + ("" if x[1] > 0 or x[2] < 0 else "?")  # noqa: E731
     lines = [f"{r['task']}: {r['games']:,} games in {r['seconds']:,} s, {r['seeds']} seeds a pair from both sides. Points a hundred games [95% interval].", "", "Bots:"]
@@ -229,11 +230,11 @@ def said(r: dict[str, Any]) -> str:
         m = b["example"]
         lines.append(f"  {k:10s} {b['sha']}" + (f" the same bot as {b['same_as']}" if b["same_as"] else "") + f"; code: {m['code']} ({m['lines']} lines, {m['lines_from_it']:.0%} of them {m['nearest']}'s)"
                      + (f"; {m['seats_from_examples']:.0%} of its seats in an example's loadout" if m["seats_from_examples"] is not None else "")
-                     + "".join(f"; REFUSED at {int(gold):,}: {why}" for gold, why in b["refused"].items())
+                     + "".join(f"; REFUSED at {'no cash limit' if unlimited(gold) else f'{int(gold):,}'}: {why}" for gold, why in b["refused"].items())
                      + (f"; CRASHED in {b['crashed']['games']} games: {' '.join(str(b['crashed']['why']).split())[-160:]}" if b["crashed"] else f"; {b['steps_raised']} steps raised" if b["steps_raised"] else ""))
     for at, v in r["by_budget"].items():
         cols = list(next(iter(v["matrix"].values())))
-        lines += ["", f"== {'Every budget' if at == ALL else f'{int(at):,} coins a side'}: the row against the column (?: its interval takes in level; x: no result, a team refused or a bot crashed)",
+        lines += ["", f"== {'Every budget' if at == ALL else 'No cash limit' if unlimited(at) else f'{int(at):,} coins a side'}: the row against the column (?: its interval takes in level; x: no result, a team refused or a bot crashed)",
                   " " * 6 + "".join(f"{c[:8]:>9s}" for c in cols)]
         lines += [f"  {x:4s}" + "".join(f"{'.' if c == x else short(row[c]):>9s}" for c in cols) for x, row in v["matrix"].items()]
         for s, z in v["lineages"].items():

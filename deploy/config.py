@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, client_linux, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, host_agent, viewer_unprivileged, services_env_copy, backup_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, client_linux, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -550,6 +550,10 @@ def caddyfile(c: dict) -> str:
         out += world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
     # Caddy runs on the host's network, so its admin API (127.0.0.1:2019) would let any program on the host rewrite the
     # public sites; nothing needs it, since stack.sh restarts the proxy to read a new Caddyfile
+    # web.server_header false: no answer names its server (Caddy's own, or the website's and wiki's "BaseHTTP/... Python/...");
+    # a deletion is applied as the answer is written, so it covers what reverse_proxy hands back too
+    if c["web"].get("server_header") is False:
+        out = re.sub(r"(?m)^([^\s{#][^\n]*) \{\n", lambda m: m.group(0) + "\theader -Server\n", out)
     return "{\n\tadmin off\n}\n\n" + out
 
 
@@ -562,7 +566,7 @@ def monitor(c: dict, h: str, alerts: bool = True) -> dict:
     worlds = [{"name": n, "title": table(c, n).get("list_name") or table(c, n)["name"], "id": w["id"], "port": 7790 + w["id"],
                "tick_ms": tick_ms(c, n)} for n, w in c["worlds"].items() if host(c, n) == h]
     return {
-        "name": d or c["address"], "data_dir": c["data_dir"], "worlds": worlds,
+        "name": d or c["address"], "brand": site_name(c), "data_dir": c["data_dir"], "worlds": worlds,
         "http": {"wiki": c["wiki"]["port"], "web": c["web"]["port"]} if here else {},
         "containers": [f"academy-{w['name']}-{s}-1" for w in worlds for s in ("server", "db")]
                       + ([f"academy-services-{s}-1" for s in ("wiki", "web") + (("tls",) if d else ())] if here else []),
@@ -1088,9 +1092,26 @@ def get(c: dict, key: str) -> str:
         return client_icon(c)
     if key == "client_linux":  # the players' zips include a Linux one (client/justfile friends-zips)
         return "true" if c.get("client_linux") else ""
+    if key == "host_agent":  # the staff portal's Capacity page's host agent (deploy/host/hostagent.py); host_agent: false, none
+        return "" if c.get("host_agent") is False else "true"
+    if key == "viewer_unprivileged":  # the 3D viewer as the host user, with no capabilities (deploy/docker/services.viewer.yml)
+        return "true" if c.get("viewer_unprivileged") else ""
+    if key == "services_env_copy":  # the services' secrets (secrets.env) kept in each build's .env.services once they are up
+        return "" if c.get("services_env_copy") is False else "true"
+    if key == "backup_cron":  # the nightly backup's crontab time: backup_at, "HH:MM" in the host's own time, else 04:30
+        return backup_cron(c)
     if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])
+
+
+def backup_cron(c: dict) -> str:
+    """backup_at ("HH:MM", the host's local time; default 04:30) as a crontab's minute and hour."""
+    at = str(c.get("backup_at") or "04:30")
+    m = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)", at)
+    if not m:
+        raise SystemExit(f"config.yaml: backup_at is HH:MM, not {at!r}")
+    return f"{int(m[2])} {int(m[1])}"
 
 
 def test_host_check(c: dict, h: str) -> str:

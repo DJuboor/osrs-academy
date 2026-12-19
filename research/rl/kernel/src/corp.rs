@@ -71,6 +71,10 @@ const NSPLASH: usize = 4;
 const T_INIT: i32 = 0;
 const T_JUMP: i32 = 1;
 const T_SPLASH: i32 = 2;
+/// CorporealBeastNPC.DEVOUR_TICKS: a familiar's ticks in his lair, from its first there, before he devours it
+const DEVOUR_TICKS: i32 = 16;
+/// CorpAreaController's borders, from the lair's south-west corner: his lair
+const LAIR_TILES: (i32, i32) = (33, 31);
 
 pub struct Corp;
 pub static LAIR: Corp = Corp;
@@ -359,20 +363,20 @@ impl Lair for Corp {
     }
 
     /// CorporealBeastNPC.tick, at his tick ahead of the lair's others: with no player in the lair (a party's members all
-    /// walking back) he is whole again and his core gone, one on its way too (its init finds none)
+    /// walking back) he is whole again and his core gone, one on its way too (its init finds none); then his devour
     fn listen(&self, f: &mut Fight) {
-        if (0..f.np).any(|i| f.player(i).w.at() != OUTSIDE) {
-            return;
+        if (0..f.np).all(|i| f.player(i).w.at() == OUTSIDE) {
+            // a dying beast's death goes on (his respawn makes him whole)
+            if f.mobs[0].died < 0 {
+                f.mobs[0].hp = f.mobs[0].max;
+            }
+            f.lx[PENDING] = 0;
+            if let Some(c) = core(f) {
+                f.mobs[c].gone = true;
+                f.slots[1] = None;
+            }
         }
-        // a dying beast's death goes on (his respawn makes him whole)
-        if f.mobs[0].died < 0 {
-            f.mobs[0].hp = f.mobs[0].max;
-        }
-        f.lx[PENDING] = 0;
-        if let Some(c) = core(f) {
-            f.mobs[c].gone = true;
-            f.slots[1] = None;
-        }
+        devour(f);
     }
 
     fn tick(&self, f: &mut Fight, k: usize) {
@@ -488,3 +492,29 @@ impl Lair for Corp {
     }
 }
 
+
+/// CorporealBeastNPC.devour, at his tick while he stands (no death sequence, no respawn wait): each familiar in his lair
+/// counts a tick down from DEVOUR_TICKS, from its first tick there since it came in (or since he stood again), and at 0 he
+/// devours it and heals a quarter of its hitpoints (Skills.heal: up to his maximum).
+fn devour(f: &mut Fight) {
+    let m = &f.mobs[0];
+    if m.gone || m.died >= 0 || m.respawn > f.tick {
+        return;
+    }
+    for i in 0..f.np {
+        let (tick, d) = (f.tick, &mut f.fams[i]);
+        if d.hp <= 0 || !(0..=LAIR_TILES.0).contains(&d.at.0) || !(0..=LAIR_TILES.1).contains(&d.at.1) {
+            continue;
+        }
+        let left = if d.seen == tick - 1 { d.left } else { DEVOUR_TICKS };
+        d.seen = tick;
+        if left > 0 {
+            d.left = left - 1;
+            continue;
+        }
+        let heal = d.hp / 4;
+        (d.hp, d.seen, d.eaten) = (0, i32::MIN, true);
+        let m = &mut f.mobs[0];
+        m.hp = (m.hp + heal).min(m.max).max(m.hp);
+    }
+}

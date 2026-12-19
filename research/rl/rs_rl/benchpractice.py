@@ -56,8 +56,8 @@ SLOTS = 4  # runs at once over every session's service (academy serve --slot-cou
 QUICK = {"duel-kits": (128, 32, 10), "duel-byok": (128, 32, 10), "bounty-hunter": (128, 16, 20), "wilderness": (64, 16, 20),
          "fist-of-guthix": (96, 16, 20), "clan-wars": (16, 4, 20), "castle-wars": (2, 1, 270), "stealing-creation": (2, 1, 240),
          "fight-pit": (16, 4, 160), **dict.fromkeys(g.SIZES, (16, 16, 20))}
-CEILING = ("won every game against every member of the panel on every public seed: the rating is at the panel's ceiling, "
-           "and the measurement is what still moves")
+CEILING = ("took the whole of every game against every member of the panel on every public seed (won, the other side "
+           "dealing or scoring nothing): the rating is at the panel's ceiling, and the measurement is what still moves")
 
 
 class Gone(Exception):
@@ -253,7 +253,7 @@ class Service:
         if doc["status"] == "ok":
             against = {m: dict(zip(("won", "lost", "drawn"), g.record(doc["h2h"], "bot", m))) for m in doc["panel"]}
             arena = g.ARENAS[self.task]
-            games = sum(map(sum, (x.values() for x in against.values()))) // (arena.seats - 1 if arena.kind == "round" else 1)
+            games = round(sum(map(sum, (x.values() for x in against.values())))) // (arena.seats - 1 if arena.kind == "round" else 1)
             got |= {"games": got["seeds"] if arena.kind == "score" else games, "against": against, "panel": doc["panel"], "win_share": doc["win_share"], "score_share": doc["score_share"],
                     "measurement": doc["measurement"], "step_errors": doc["bot_errors"], "last_error": doc["bot_error"]}
             if "teams" in doc:  # each bracket's team as it fought, and why one was refused

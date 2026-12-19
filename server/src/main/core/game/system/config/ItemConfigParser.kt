@@ -198,6 +198,12 @@ class ItemConfigParser {
         const val POINT_PRICE = "point_price"
 
         /**
+         * academy: a piece's price in a bring-your-own kit (platform.live.Ladder.unlisted, rs_rl.byok) where neither the
+         * exchange nor its alchemy value prices it as players do: an untradeable the kit tables wear.
+         */
+        const val KIT_PRICE = "kit_price"
+
+        /**
          * If the item is bankable.
          */
         const val BANKABLE = "bankable"
@@ -239,7 +245,7 @@ class ItemConfigParser {
         @JvmField val DATA = setOf("name", EXAMINE, DESTROY_MESSAGE, TRADEABLE, DESTROY, LENDABLE, ALCHEMIZABLE, RARE_ITEM, BANKABLE, TWO_HANDED,
             HAS_SPECIAL, "fun_weapon", REMOVE_SLEEVES, REMOVE_BEARD, REMOVE_HEAD, "hat", WEIGHT, BONUS, ABSORB, REQUIREMENTS, EQUIP_SLOT,
             ATTACK_SPEED, WEAPON_INTERFACE, RENDER_ANIM_ID, STAND_ANIM, WALK_ANIM, RUN_ANIM, TURN180_ANIM, TURN90CW_ANIM, TURN90CCW_ANIM,
-            EQUIP_AUDIO, ATTACK_AUDIO, ATTACK_ANIMS, DEFENCE_ANIMATION, GE_LIMIT, POINT_PRICE, TOKKUL_PRICE, ARCHERY_TICKET_PRICE,
+            EQUIP_AUDIO, ATTACK_AUDIO, ATTACK_ANIMS, DEFENCE_ANIMATION, GE_LIMIT, POINT_PRICE, KIT_PRICE, TOKKUL_PRICE, ARCHERY_TICKET_PRICE,
             CASTLE_WARS_TICKET_PRICE, RUSTY_COIN_PRICE, "low_alchemy", "high_alchemy", "grand_exchange_price")
     }
 
@@ -295,6 +301,7 @@ class ItemConfigParser {
                         //ints
                         "equip_audio",
                         "point_price",
+                        "kit_price",
                         TOKKUL_PRICE,
                         ARCHERY_TICKET_PRICE,
                         CASTLE_WARS_TICKET_PRICE,

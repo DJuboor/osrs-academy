@@ -23,6 +23,7 @@ backup_copy_to: ""             # an rsync destination the nightly backups are al
 # build_host: box2             # the machine that builds and pushes those images; unset: every host builds its own
 # alerts: {discord_webhook: "", sns_topic: "", email: "", recap_at: "07:00"}   # warns of a dead world, a full disk, a failed backup or
                                # an expiring certificate; recap_at is the daily summary at the host's time (deploy/README.md, Monitoring)
+                               # discord_embeds: true, recap_counts: true: Discord messages as embeds, and the summary's counts
 # login_modulus: ""            # the worlds' login key's public half (hex), from `deploy/stack.sh login-key`; unset: the published 2009scape key
 # friends: {}                  # where players reach the worlds at another address than this machine's, for the downloadable client:
                                # {ip_address, ip_management, wiki_url, orb_url, copilot_url, invite_note}
@@ -48,6 +49,8 @@ worlds:
 #   site_dir: site, a folder under data_dir whose pages/ and static/ files take the place of the website's own of the same name
 # wiki: {world_url: ""}        # the wiki as the worlds reach it, when not by its public name (its container by name)
 # host_cron: true              # `host: local` runs the worlds for good: backups, health check and host check in its crontab
+# backup_at: "04:30"           # the nightly backup's time, the host's own; host_agent: false: no host agent (no Capacity page);
+# viewer_unprivileged: true: the 3D viewer as the host user; services_env_copy: false: no copy of secrets.env left in a build
 # ops: {game_feed: true}       # the worlds' game feed to Discord (GAMEFEED_DISCORD_WEBHOOK in secrets.env; game_feed_channel: <id>)
 
 # Settings for every world. Any server setting works here, e.g. {world_bots: 20, enable_bots: false}.
@@ -61,6 +64,8 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # strange_box: false: no strange box random event; update_chat_line: false: an update's countdown without
                                # its chat line; shop_prices_from_value: true: coin shops price from the item's value, not its store price
                                # closed_economy_values: true: item values where nothing bought turns into more coins than it cost
+                               # dg_start_one_set: true: a Dungeoneering start room holds one set for the whole party, a pack no gear
+                               # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
 
 # AI models and the residents
 model: {url: "", name: "", selfhost: false}     # any OpenAI-compatible endpoint, or vLLM on this host (selfhost: true)

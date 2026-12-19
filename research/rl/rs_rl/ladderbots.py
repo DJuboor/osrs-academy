@@ -7,7 +7,9 @@ world's Duel Arena (Express), each model an entrant of its own named by its boar
 stage takes each row's latest finished session of each Ladder task (duel-kits, duel-byok) into DIR/<row>/<task>/bot.py
 with DIR/<row>/bot.json: its board name, model, the house's character that plays it and its code's tag. play runs every
 row on its character through the ladder_bench tool (the research token: --token-file, else ACADEMY_TOKEN): it queues on duel-kits and on
-each bring-your-own-kit bracket in turn and plays each match through ladder_step, the task's bot run as the Bench's
+each bring-your-own-kit bracket in turn and plays each match through ladder_step (a Duel Tournament's round too: the world
+seats the house's Bench bots in a tournament's empty seats, and a round comes to the bot as a match on whichever ladder the
+tournament is fought on, while it waits in a queue), the task's bot run as the Bench's
 verifier runs it (rs_rl.grade.Sandboxed: its own process as nobody, held to its folder, no network, the Bench's step
 clock); a bot that fails there (too slow, a crash, a tamper) is retired, as the Bench scores it nothing. No model plays:
 the bots are the code the models wrote in their sessions. The world keeps what they play out of RL training
@@ -31,7 +33,7 @@ from typing import Any
 import numpy as np
 
 from .botview import Schema
-from .byok import BRACKETS, LADDER, seal_kit
+from .byok import LADDER, seal_kit
 from .client import ToolError, World
 
 log = logging.getLogger("rs_rl.ladderbots")
@@ -144,12 +146,12 @@ class Row:
         return [l for l in LADDERS if (KITS if l == KITS else BYOK) in self.bots and not self.bots[KITS if l == KITS else BYOK].failed]
 
     def kit(self, bracket: str) -> str | None:
-        """Its byok bot's kit for a live-Ladder bracket, asked once: its team for the bracket's coins (none: the Bench's
-        largest cash stack) and its level budget, sealed as the Ladder takes it (rs_rl.byok.seal_kit); None: the bracket's
+        """Its byok bot's kit for a live-Ladder bracket, asked once: its team for the bracket's coins (None: no limit, as the
+        Bench's maxed bracket) and its level budget, sealed as the Ladder takes it (rs_rl.byok.seal_kit); None: the bracket's
         anchor kit (the world's)."""
         if bracket not in self.kits:
             budget, levels = LADDER[bracket]
-            team = self.bots[BYOK].team(budget or BRACKETS[BYOK][-1][0], levels, 1)
+            team = self.bots[BYOK].team(budget, levels, 1)
             got = seal_kit(team[0] if team else None, bracket)
             self.kits[bracket] = got[0] if got else None
         return self.kits[bracket]
@@ -201,9 +203,10 @@ class Row:
                     r = self.enter(world, None)
                 if not r.get("match"):
                     continue
-                task = KITS if ladder == KITS else BYOK
                 m = r["match"]
-                log.info("%s: match %s on %s against %s", self.name, m.get("match"), ladder, m.get("foe_entrant"))
+                on = m.get("ladder") or ladder  # a tournament's round may be on another ladder than the one queued on
+                task = KITS if on == KITS else BYOK
+                log.info("%s: match %s on %s against %s", self.name, m.get("match"), on, m.get("foe_entrant"))
                 play_match(world, key, self.bots[task], self.schemas[task])
                 played += 1
                 while not stop.is_set() and self.enter(world, None).get("match"):

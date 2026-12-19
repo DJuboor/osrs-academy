@@ -183,6 +183,7 @@ def test_the_hosts_check_is_told_its_worlds_services_names_and_channels(tmp_path
                                "academy-services-wiki-1", "academy-services-web-1", "academy-services-tls-1"]
     assert m["tls"] == ["example.org", "www.example.org", "wiki.example.org", "w6.play.example.org", "w5.play.example.org", "play.example.org"]
     assert m["http"] == {"wiki": 7810, "web": 7850} and m["backup_s3"] == "s3://rsb/backups" and m["thresholds"] == {"disk_warn": 70}
+    assert m["brand"] == "OSRS Academy"  # the name its messages go by (web.name, else the Express world's); plain text unless asked
     assert m["alerts"] == {"discord_webhook": "https://discord.example/hook", "sns_topic": "arn:aws:sns:us-east-1:1:t"} and m["mail"] == {}
     # and the table `just status` asks for carries no channel
     assert "alerts" not in config.monitor(c, "rs", alerts=False) and "mail" not in config.monitor(c, "rs", alerts=False)
@@ -1053,7 +1054,9 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.wiki_url(c) == "http://academy-services-wiki-1:7810"
     # And this machine keeps its jobs, the world's game feed is posted, and the host check's summary goes at 07:00 its time
     assert (config.get(c, "host_cron"), config.get(c, "game_feed_worlds")) == ("true", "express")
-    assert config.monitor(c, "local")["thresholds"]["recap_at"] == "07:00"
+    m = config.monitor(c, "local")
+    assert m["thresholds"]["recap_at"] == "07:00" and m["brand"] == "Example World"
+    assert m["thresholds"]["discord_embeds"] is True and m["thresholds"]["recap_counts"] is True  # its messages as embeds, with the counts
     # And its players' client goes by its name and icon: the window, the zips, the apps and the files the proxy serves
     assert (config.get(c, "brand"), config.get(c, "brand_file")) == ("Example World", "example-world")
     assert config.get(c, "client_linux") == "true"
@@ -1063,6 +1066,8 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     # And its own game dials: no strange box, no update chat line, shops at the item's value
     assert (world["strange_box"], world["update_chat_line"], world["shop_prices_from_value"]) == ("false", "false", "true")
     assert world["closed_economy_values"] == "true"
+    assert world["dg_start_one_set"] == "true"
+    assert world["player_reports"] == "true"
     # And its owners and administrators sign in, and its staff portal answers, only from its own network
     assert world["owner_networks"] == '["192.168.20.0/26"]'
     assert "\t@staff_away {\n\t\tpath /admin /admin/* /api/admin /api/admin/*\n\t\tnot remote_ip 192.168.20.0/26\n\t}\n\thandle @staff_away {\n\t\trespond 404" in config.caddyfile(c)
@@ -1118,7 +1123,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert (config.get(ours, "brand"), config.get(ours, "brand_file"), config.get(ours, "client_icon"), config.get(ours, "client_linux")) == ("OSRS Academy", "osrs-academy", "", "")
     assert config.files(ours) == config.FILES
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
-    assert not {"strange_box", "update_chat_line", "shop_prices_from_value", "closed_economy_values"} & set(keys(config.render(ours, "express")))
+    assert not {"strange_box", "update_chat_line", "shop_prices_from_value", "closed_economy_values", "dg_start_one_set", "player_reports"} & set(keys(config.render(ours, "express")))
     assert "owner_networks" not in keys(config.render(ours, "express")) and "@staff_away" not in config.caddyfile({**ours, "domain": "example.org"})
 
 
@@ -1140,3 +1145,34 @@ def test_the_public_services_and_the_worlds_run_without_capabilities():
     for name in ("net", "server"):
         assert (world[name]["cap_drop"], world[name]["security_opt"]) == (["ALL"], ["no-new-privileges:true"]), name
     assert world["db"]["security_opt"] == ["no-new-privileges:true"] and "cap_drop" not in world["db"]
+
+
+def test_the_hardening_switches_are_off_unless_set_and_the_no_ai_example_sets_them(tmp_path):
+    # Given a config that names none of them
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\ndomain: example.org\n")
+    # Then the host agent runs, the viewer as before, the secrets' copy stays, the backup is at 04:30, Caddy names itself
+    assert [config.get(c, k) for k in ("host_agent", "viewer_unprivileged", "services_env_copy", "backup_cron")] == ["true", "", "true", "30 4"]
+    assert "header -Server" not in config.caddyfile(c)
+    # Given the no-AI example
+    c = conf(tmp_path, no_ai_sample())
+    assert [config.get(c, k) for k in ("host_agent", "viewer_unprivileged", "services_env_copy", "backup_cron")] == ["", "true", "", "30 4"]
+    # Then every site the proxy answers drops the Server header
+    sites = re.findall(r"(?m)^([^\s{#][^\n]*) \{\n\theader -Server\n", config.caddyfile(c))
+    assert len(sites) == len(re.findall(r"(?m)^[^\s{#][^\n]* \{\n", config.caddyfile(c))) and sites
+    # And a backup time that is not a time is refused
+    with pytest.raises(SystemExit, match="backup_at"):
+        config.backup_cron({"backup_at": "25:00"})
+    assert config.backup_cron({"backup_at": "01:45"}) == "45 1"
+
+
+def test_without_the_host_agent_the_website_keeps_every_other_volume():
+    # services.no-hostagent.yml replaces web's volumes whole: they are services.yml's less the host agent's folder
+    base = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]["web"]["volumes"]
+    text = (ROOT / "deploy/docker/services.no-hostagent.yml").read_text().replace("!override", "").replace("!reset", "")
+    off = yaml.safe_load(text)["services"]["web"]
+    assert off["volumes"] == [v for v in base if ":/hostagent" not in v]
+    assert off["group_add"] == [] and off["environment"] == {"HOSTAGENT_TOKEN": ""}
+    viewer = yaml.safe_load((ROOT / "deploy/docker/services.viewer.yml").read_text())["services"]["viewer"]
+    assert viewer["cap_drop"] == ["ALL"] and viewer["user"].startswith("${HOST_UID")
+    stack = (ROOT / "deploy/stack.sh").read_text()
+    assert 'dc="$dc -f deploy/docker/services.no-hostagent.yml"' in stack and 'dc="$dc -f deploy/docker/services.viewer.yml"' in stack

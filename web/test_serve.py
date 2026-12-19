@@ -286,11 +286,11 @@ def test_a_models_trading_sessions_are_watched_from_one_link_on_its_economy_card
 
 def test_a_tasks_hover_card_states_its_budget_where_the_board_gives_one():
     # Given a board with the brackets of v0.3's budgets
-    board = {"tasks": [], "rows": [], "budgets": {"duel-byok": {"seats": 1, "brackets": [[1_000_000, 350], [10_000_000, 450], [100_000_000, 560]]},
+    board = {"tasks": [], "rows": [], "budgets": {"duel-byok": {"seats": 1, "brackets": [[1_000_000, 350], [10_000_000, 450], [100_000_000, 560], [None, 693]]},
                                                   "stealing-creation": {"seats": 20, "brackets": [[0, 6000], [0, 8000], [0, 10000]]}}}
     cards = serve.task_cards(6, board)
     # Then each such task's card says it, and a task without one says nothing
-    assert "<i>Budget</i><span>1M and 350 levels · 10M and 450 · 100M and 560, for the fighter</span>" in cards
+    assert "<i>Budget</i><span>1M and 350 levels · 10M and 450 · 100M and 560 · any gear, maxed, for the fighter</span>" in cards
     assert "<i>Budget</i><span>6,000 levels · 8,000 · 10,000, for a side</span>" in cards
     assert cards.count("<i>Budget</i>") == 2 and "Budget" not in serve.task_cards(6, {"tasks": [], "rows": []})
 
@@ -451,6 +451,12 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert ('<div class="tr-row tr-handin"><span class="tr-t">13:42</span><div><b>Handed in</b> · <code>/app/bot.py</code> is in place.'
             ' <span class="dim">bot.py v2</span><details class="tr-more"><summary>Report</summary>It rates 813.</details>') in panel
     assert serve.session_start("claude-opus-5-5_max-jad-20261216-201232") == 1797451952000
+    # And a stop with time left says when, and whether the agent was sent back to work
+    stop = serve.trace_rows({"rows": [{"t": 300, "k": "stop", "f": 0.167, "back": True, "why": "time left"},
+                                      {"t": 1700, "k": "stop", "f": 0.944, "back": False, "why": "under 2 minutes left"}]})
+    assert stop == ('<div class="tr-row tr-stop"><span class="tr-t">5:00</span><div><b>Stopped</b> · 17% of the session · sent back to work</div></div>'
+                    '<div class="tr-row tr-stop"><span class="tr-t">28:20</span><div><b>Stopped</b> · 94% of the session · '
+                    'let stop: under 2 minutes left</div></div>')
     # And a model without a trace on the task gives way to the top-rated one with
     assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6, {})
 
@@ -501,7 +507,7 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     css = (serve.HERE / "static" / "site.css").read_text()
     assert "grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
-    assert "kit under 1M, 10M or 100M at 450 combat levels, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
+    assert "kit under 1M at 350 combat levels, 10M at 450, 100M at 560, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
@@ -535,7 +541,8 @@ def test_the_replays_tab_asks_the_world_for_one_view_and_refuses_what_a_world_wo
     picks = {"live": [], "items": [{"id": "f1", "title": "Ironclad beat Mosswick", "why": "3 hp left"}]}
     world = World({"http://express/api/league/replays?view=picks": (200, picks),
                    "http://express/api/league/replays?view=bot&name=Tick+Perfect": (200, {"items": [], "bot": {"name": "Tick Perfect"}}),
-                   "http://express/api/league/replays?view=bot": (404, {"error": "no such bot"})})
+                   "http://express/api/league/replays?view=bot": (404, {"error": "no such bot"}),
+                   "http://express/api/league/replays?view=ladder&format=duel-byok%2F10m": (200, {"items": [], "tournaments": []})})
     site = serve.Site(CONFIG, fetch=world)
     # When the tab asks for each
     # Then the world's answer comes back with its world, a bot by its name, an unknown one not found
@@ -543,8 +550,9 @@ def test_the_replays_tab_asks_the_world_for_one_view_and_refuses_what_a_world_wo
     assert site.league_replays({"view": "bot", "name": "Tick Perfect"})[1]["bot"] == {"name": "Tick Perfect"}
     assert site.league_replays({"view": "bot", "name": "nobody"})[0] == 404
     # And a view, a name or a tournament the world would not take is refused here, unasked
+    assert site.league_replays({"view": "ladder", "format": "duel-byok/10m"}) == (200, {"items": [], "tournaments": [], "world": 6})
     asked = len(world.calls)
-    for q in ({"view": "every"}, {"view": "bot"}, {"view": "bot", "name": "a" * 65}, {"view": "brackets", "tournament": "../x"}):
+    for q in ({"view": "every"}, {"view": "bot"}, {"view": "bot", "name": "a" * 65}, {"view": "brackets", "tournament": "../x"}, {"view": "ladder", "format": "../x"}):
         assert site.league_replays(q)[0] == 400
     assert len(world.calls) == asked
     assert serve.Site(CONFIG, fetch=World({})).league_replays({})[0] == 502

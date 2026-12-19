@@ -47,6 +47,8 @@ import java.util.List;
  *   = No"); OSRS's note that he shook poison off quickly gives no rate, so poison runs its ordinary course.
  * - The dark energy core: see DarkEnergyCoreNPC; rolled 1/8 after a hit of 32 or more and at each swing below half
  *   health (OSRS wiki).
+ * - A familiar in his lair lasts {@link #DEVOUR_TICKS} ticks while he stands, then he devours it and heals a quarter of
+ *   its hitpoints ({@link #devour}).
  * - Freezes, as found (neither wiki says): Ice Blitz and Barrage freeze him; frozen, he still melees and stomps a player
  *   in reach and casts at the rest.
  */
@@ -57,6 +59,16 @@ public final class CorporealBeastNPC extends NPCBehavior {
 	 * academy: the smaller copies the splash throws off where it lands (2009 wiki).
 	 */
 	public static final int SPLASH_COPIES = 4;
+
+	/**
+	 * academy: how long a familiar lasts in his lair before he devours it: about 10 seconds
+	 * (https://www.youtube.com/watch?v=kOd6q5Q5ZKI) at 2009's 600 ms ticks, counted in ticks as combat is on any world's
+	 * tick. Each familiar's ticks left are its {@link #DEVOUR} attribute, and the last tick he saw it in his lair its
+	 * {@link #DEVOUR_SEEN}.
+	 */
+	public static final int DEVOUR_TICKS = 16;
+	public static final String DEVOUR = "corp-time-remaining";
+	public static final String DEVOUR_SEEN = "corp-devour-seen";
 
 	/**
 	 * academy: the attribute on the beast naming its splash's tiles still to land (List of {x, y, plane, tick it lands}).
@@ -97,6 +109,36 @@ public final class CorporealBeastNPC extends NPCBehavior {
 		AggressiveHandler h = new AggressiveHandler(self, ROOM);
 		h.setChanceRatio(6); h.setAllowTolerance(false); h.setTargetSwitching(true); h.setRadius(64);
 		self.setAggressiveHandler(h);
+	}
+
+	/**
+	 * academy: while he stands, each familiar in his lair counts a tick down from {@link #DEVOUR_TICKS}, from its first tick
+	 * there since it came in, and at 0 he devours it (dismissed: a beast of burden's load falls to the floor) and heals a
+	 * quarter of its hitpoints. His lair is the real one or a lair copy's ({@link #inLair}).
+	 */
+	private static void devour(NPC self) {
+		if (DeathTask.isDead(self)) {
+			return;
+		}
+		int now = GameWorld.getTicks();
+		for (NPC n : RegionManager.getLocalNPCs(self.getLocation(), 64)) {
+			if (!(n instanceof content.skill.summoning.Familiar) || !inLair(self, n.getLocation())) {
+				continue;
+			}
+			content.skill.summoning.Familiar f = (content.skill.summoning.Familiar) n;
+			// a familiar that was out of the lair at his last tick (or one he did not see then: his death, his respawn wait) has
+			// come in again: its count starts over
+			int left = f.getAttribute(DEVOUR_SEEN, Integer.MIN_VALUE) == now - 1 ? f.getAttribute(DEVOUR, DEVOUR_TICKS) : DEVOUR_TICKS;
+			f.setAttribute(DEVOUR_SEEN, now);
+			if (left > 0) {
+				f.setAttribute(DEVOUR, left - 1);
+				continue;
+			}
+			int heal = f.getSkills().getLifepoints() / 4;
+			f.getOwner().getFamiliarManager().dismiss();
+			self.getSkills().heal(heal);
+			f.getOwner().getPacketDispatch().sendMessage("The Beast devoured your familiar!");
+		}
 	}
 
 	/**
@@ -155,24 +197,29 @@ public final class CorporealBeastNPC extends NPCBehavior {
 				darkEnergyCore = null;
 			}
 		}
+		devour(self);
 		return true;
 	}
 
-	/**
-	 * academy: whether a player stands in [self]'s lair: CorpAreaController's borders on his plane, in his region (a copy
-	 * lies whole regions from the real lair, on the same tiles of its region).
-	 */
+	/** academy: whether a player stands in [self]'s lair ({@link #inLair}). */
 	static boolean lairHolds(NPC self) {
-		Location at = self.getLocation();
-		ZoneBorders b = CorpAreaController.Companion.getBorders();
-		int dx = ((at.getX() >> 6) - (b.getSouthWestX() >> 6)) << 6, dy = ((at.getY() >> 6) - (b.getSouthWestY() >> 6)) << 6;
-		for (Player p : RegionManager.getLocalPlayers(at, 64)) {
-			Location l = p.getLocation();
-			if (l.getZ() == at.getZ() && b.insideBorder(l.getX() - dx, l.getY() - dy)) {
+		for (Player p : RegionManager.getLocalPlayers(self.getLocation(), 64)) {
+			if (inLair(self, p.getLocation())) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * academy: whether [l] lies in [self]'s lair: CorpAreaController's borders on his plane, in his region (a copy lies
+	 * whole regions from the real lair, on the same tiles of its region).
+	 */
+	static boolean inLair(NPC self, Location l) {
+		Location at = self.getLocation();
+		ZoneBorders b = CorpAreaController.Companion.getBorders();
+		int dx = ((at.getX() >> 6) - (b.getSouthWestX() >> 6)) << 6, dy = ((at.getY() >> 6) - (b.getSouthWestY() >> 6)) << 6;
+		return l.getZ() == at.getZ() && b.insideBorder(l.getX() - dx, l.getY() - dy);
 	}
 
 	@Override

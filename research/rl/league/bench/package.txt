@@ -1,5 +1,6 @@
 __init__.py
 academy.py
+benchkeep.py
 benchpractice.py
 botrun.py
 botview.py

@@ -44,7 +44,7 @@ class KernelAnyGearGoldenTest {
                 "${core.game.node.entity.combat.equipment.WeaponInterface.getWeaponInterface(core.game.node.item.Item(id)).interfaceId} " +
                 "${if (ItemDefinition.forId(id).getConfiguration(core.game.system.config.ItemConfigParser.HAS_SPECIAL, false)) 1 else 0} ${ItemDefinition.forId(id).maleWornModelId1}\n") }
         if (platform.market.Values.version == null) platform.market.Values.apply() // the guides statPrice reads
-        for (id in ids + SUPPLIES) out.append("alch $id ${ItemDefinition.forId(id).getAlchemyValue(true)} ${platform.live.Ladder.store(id)} ${platform.live.Ladder.statPrice(id)}\n")
+        for (id in ids + SUPPLIES) out.append("alch $id ${platform.live.Ladder.alch(id)} ${platform.live.Ladder.store(id)} ${platform.live.Ladder.statPrice(id)}\n")
         k.hold("gear_data.txt", out.toString())
     }
 

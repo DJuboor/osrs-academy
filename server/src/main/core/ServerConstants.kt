@@ -370,6 +370,16 @@ class ServerConstants {
          *  nothing bought from the bots or a coin shop turns into more coins than it cost, made into anything else or not */
         @JvmField
         var CLOSED_ECONOMY_VALUES = false
+        /** academy: a Dungeoneering floor's start room holds one set for the whole party and a pack no arms or armour
+         *  (world.dg_start_one_set; content.minigame.dungeoneering.StartRoom.party): off, the tables' two random pieces a
+         *  member and the pack's tier-1 gear as well */
+        @JvmField
+        var DG_START_ONE_SET = false
+        /** academy: the staff portal's Player reports tab (world.player_reports): an administrator reads the world's bug
+         *  reports and feature requests from its outbox and marks them handled (platform.live.PlayerReports), for a host
+         *  whose reports stay on it (no reports_s3) */
+        @JvmField
+        var PLAYER_REPORTS = false
 
         @JvmField
         var HOLIDAY_EVENT_RANDOMS = false

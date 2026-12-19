@@ -54,8 +54,10 @@ object Caves {
     const val CORP_TASK = "corp"
     /** The tick a player's death in one of these fights was caught. */
     const val DEAD = "rl:survival_dead"
-    /** The tick a cave's player started over (Env's restart): a hit swung at it before then never lands in the next
-     *  cave (CombatPulse), as the kernel's restart drops it (a Jad kill's healers hit the next cave's player). */
+    /** The tick a cave's or a boss fight's player started over (Env's restart, before that tick's pulses): a hit swung
+     *  or sent at it in an earlier tick never lands in the next episode (CombatPulse, ImpactHandler.manualHit), as the
+     *  kernel's restart drops it (a Jad kill's healers hit the next cave's player; a brother's spell in flight hits a
+     *  seat back in the Six's fight). One swung in the restart's own tick, after it, lands. */
     const val RESTART = "rl:survival_restart"
     /** The prayer Tz-Kih's hits drained this episode (TzhaarFightCaveNPC: the damage + 1 a hit, met or not). */
     const val DRAINED = "rl:kih_drained"
@@ -357,7 +359,7 @@ object Caves {
             3 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
             4 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
         }
-        // a loadout's gear, food and potions; a click of theirs takes the attack off, which starts again at the step's end
+        // a loadout's gear, food and potions; a click of theirs takes the attack off: its own click goes in behind them
         val was = p.properties.combatPulse.let { if (it.isAttacking) it.getVictim() as? NPC else null }
         val clicked = kit != null && LoadoutHeads.outfit(a, p, kit, ::head, did)
         when (val pr = head("prayer")) {
@@ -391,7 +393,7 @@ object Caves {
         if (kit != null) {
             val n = if (k !in 1..SLOTS) null else f.slots.getOrNull(k - 1)?.takeIf { alive(it) }
             if (LoadoutHeads.cast(a, p, kit, head("cast"), n, did)) return did.joinToString(", ")
-            if (clicked) { kit.again = n ?: was; return did.joinToString(", ") }
+            if (clicked) { (n ?: was)?.let { a.send(core.net.packet.`in`.Packet.PlayerAttack(p, it)) }; return did.joinToString(", ") }
         }
         if (k in 1..(if (kit == null) 2 * SLOTS else SLOTS)) {
             val n = f.slots.getOrNull((k - 1) % SLOTS)?.takeIf { alive(it) && !it.isInvisible }
@@ -412,7 +414,6 @@ object Caves {
         e.steps++; e.ticks += stepTicks
         val info = linkedMapOf<String, Any?>("did" to did, "steps" to e.steps, "ticks" to e.ticks, "events" to kinds)
         if (p == null) { e.done = true; return linkedMapOf("tick" to GameWorld.ticks, "reward" to 0.0, "terminated" to true, "truncated" to false, "info" to info + mapOf("offline" to true, "success" to false, "return" to e.returned)) }
-        f.kit?.let { LoadoutHeads.settle(p, it, dead(p)) }
         look(f, p)
         // the goal's fall below its lowest yet over the step
         val g = f.goal

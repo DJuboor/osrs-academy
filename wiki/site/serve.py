@@ -31,6 +31,8 @@ import progress
 import world
 from render import AGENT_URL, norm, url
 
+AI_PLAY = os.environ.get("AI_PLAY") != "0"  # "0": a server without AI play (the image's AI_PLAY, as build.py reads it)
+
 log = logging.getLogger("serve")
 HERE = Path(__file__).resolve().parent
 WIKI = HERE.parent  # static, data, out
@@ -61,7 +63,7 @@ SHELL = """<!DOCTYPE html>
     <li><a href="/">Main page</a></li><li><a href="/random">Random page</a></li><li><a href="/w/Quests">Quests</a></li>
     <li><a href="/w/Skills">Skills</a></li><li><a href="/w/Skill_training_guides">Training guides</a></li>
     <li><a href="/w/Money_making_guide">Money making</a></li><li><a href="/prices">Prices</a></li><li><a href="/w/Random_events">Random events</a></li></ul></div>
-  <div class="portal"><h3>For agents</h3><ul><li><a href="{api}">This page as JSON</a></li><li><a href="/api">API</a></li></ul></div>
+  <div class="portal"><h3>{data}</h3><ul><li><a href="{api}">This page as JSON</a></li><li><a href="/api">API</a></li></ul></div>
 </div>
 <div id="head">
   <nav class="tabs" aria-label="Namespaces"><a class="on" href="{url}">Article</a></nav>
@@ -307,6 +309,7 @@ class Handler(BaseHTTPRequestHandler):
                                for w, c in self.worlds.config.items() if w != self.wid and not c.get("hidden"))
         site, name = os.environ.get("SITE_URL", ""), os.environ.get("SITE_NAME", "")
         kw["brand"] = html.escape(name or "RS 2009")
+        kw["data"] = "For agents" if AI_PLAY else "Data"  # a server without AI play has no agents to name
         kw["home"] = f'<a href="{html.escape(site)}">&larr; {html.escape(name or site)}</a>' if site else "<span>OSRS Academy wiki</span>"
         page = world.fill(SHELL.format(**kw), d)
         if self.wid != world.PROD:

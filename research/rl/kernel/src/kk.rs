@@ -7,9 +7,10 @@
 //! a protection prayer halves the rolled hits it meets, the marauders' alike. They are ordinary magic monsters capped at
 //! [MARAUDER_MAX] (MarauderBehavior), each sent at a random player of the lair as it rises.
 //!
-//! Not tick for tick: the King's draws come from `r` in the engine's order as far as a party's play reaches it, but the
-//! engine's world tasks run in its own pulse order, which this keeps only by due tick (a task due the tick it is made
-//! waits a tick). Held to the engine in distribution: rl/kernel/tests/team.rs against team_outcomes.txt.
+//! Not tick for tick: the King's draws come from `r` in the engine's order as far as a party's play reaches it. His world
+//! tasks run in the world's pulse list, before the agent's watch and the NPCs' ticks, as the engine's runWorldTask; one
+//! at a player who left the lair since does nothing (a way back takes far longer than any task). Held to the engine in
+//! distribution: rl/kernel/tests/team.rs against team_outcomes.txt.
 //!
 //! The ground is kk_data.txt's `chamber` lines, from the copy's south-west corner (the template's 1920, 2240).
 
@@ -171,6 +172,16 @@ enum Task {
     Heal { amount: i32 },
 }
 
+impl Task {
+    /// the player it is at
+    fn player(&self) -> Option<usize> {
+        match *self {
+            Task::Bleed { p, .. } | Task::GooSet { p } | Task::Bind { p } | Task::Incendiary { p } | Task::Stun { p, .. } => Some(p),
+            Task::Switch { .. } | Task::Heal { .. } => None,
+        }
+    }
+}
+
 use crate::stage::hitpoints;
 pub use crate::stage::Mark;
 
@@ -190,7 +201,9 @@ pub struct State {
     pub over: bool,
     pub hazards: Vec<Hazard>,
     under: [i32; PARTY],
-    tasks: Vec<(i32, Task)>,
+    /// the world tasks on their way: due tick, pulse tag ([Lair::tagged]), task
+    tasks: Vec<(i32, i32, Task)>,
+    next_task: i32,
     /// R42's balance: the damage his hits did by kind, the moves made
     pub dealt: [i32; 4],
     /// the lair's players as they came in (Lair.players), and each one's stun clock (core.api.stun's Clocks.STUN)
@@ -305,7 +318,7 @@ impl Kk {
         f.hurt(1, dmg, delay, 0);
         s.dealt[0] += dmg;
         if s.aura == AURA_RED && rolled > 0 {
-            s.tasks.push((f.tick + delay.max(1), Task::Heal { amount: hitpoints(f, rolled) }));
+            Self::later(f, s, f.tick + delay.max(1), Task::Heal { amount: hitpoints(f, rolled) });
         }
     }
 
@@ -332,9 +345,17 @@ impl Kk {
         f.p.move_lock = f.p.move_lock.max(f.tick + ticks);
     }
 
+    /// runWorldTask: `t` into the world's pulse list, run by [Lair::tagged] once `due`.
+    fn later(f: &mut Fight, s: &mut State, due: i32, t: Task) {
+        s.next_task += 1;
+        s.tasks.push((due, s.next_task, t));
+        let k = king(f);
+        f.submit_tagged(k, s.next_task);
+    }
+
     fn bleed(f: &mut Fight, s: &mut State, i: usize, max: i32, moving: i32) {
         let last = f.player(i).w.at();
-        s.tasks.push((f.tick + 2, Task::Bleed { p: i, left: BLEED_HITS, max, moving, last }));
+        Self::later(f, s, f.tick + 2, Task::Bleed { p: i, left: BLEED_HITS, max, moving, last });
     }
 
     fn quake(f: &mut Fight, s: &mut State) {
@@ -410,7 +431,7 @@ impl Kk {
 
     fn goo(f: &mut Fight, s: &mut State) -> i32 {
         let Some(t) = Self::target(f, s) else { return 1 };
-        s.tasks.push((f.tick + 2, Task::GooSet { p: t }));
+        Self::later(f, s, f.tick + 2, Task::GooSet { p: t });
         5
     }
 
@@ -436,7 +457,7 @@ impl Kk {
     fn binding(f: &mut Fight, s: &mut State) {
         for i in Self::alive_players(s) {
             if f.r.random(100) < BIND_PERCENT {
-                s.tasks.push((f.tick + 2, Task::Bind { p: i }));
+                Self::later(f, s, f.tick + 2, Task::Bind { p: i });
             }
         }
     }
@@ -458,7 +479,7 @@ impl Kk {
 
     fn incendiary(f: &mut Fight, s: &mut State) {
         for i in Self::random_players(f, s, 3) {
-            s.tasks.push((f.tick + INCENDIARY_TICKS, Task::Incendiary { p: i }));
+            Self::later(f, s, f.tick + INCENDIARY_TICKS, Task::Incendiary { p: i });
         }
     }
 
@@ -471,7 +492,7 @@ impl Kk {
         for i in Self::alive_players(s) {
             let delay = 2 + (euclid(sw, f.player(i).w.at()) / 5.0) as i32;
             if Self::hit(f, s, i, 2, IMPACT_MAX, delay) > 0 {
-                s.tasks.push((f.tick + delay, Task::Stun { p: i, ticks: STUN_TICKS }));
+                Self::later(f, s, f.tick + delay, Task::Stun { p: i, ticks: STUN_TICKS });
             }
         }
     }
@@ -513,7 +534,7 @@ impl Kk {
         let others: Vec<i32> = STANCES.iter().copied().filter(|&x| x != stance).collect();
         let to = others[f.r.random(others.len() as i32) as usize];
         s.step = 0;
-        s.tasks.push((f.tick + 2, Task::Switch { to }));
+        Self::later(f, s, f.tick + 2, Task::Switch { to });
         6
     }
 
@@ -690,7 +711,7 @@ impl Kk {
                 let d = f.r.random(m + 1);
                 Self::strike(f, s, p, None, d, 0, m, d);
                 if left > 1 {
-                    s.tasks.push((f.tick + 2, Task::Bleed { p, left: left - 1, max, moving, last: at }));
+                    Self::later(f, s, f.tick + 2, Task::Bleed { p, left: left - 1, max, moving, last: at });
                 }
             }
             Task::GooSet { p } => {
@@ -748,16 +769,6 @@ impl Kk {
         }
         let k = king(f);
         let now = f.tick;
-        // the world tasks due (in the order made)
-        let mut j = 0;
-        while j < s.tasks.len() {
-            if s.tasks[j].0 <= now {
-                let (_, t) = s.tasks.remove(j);
-                Self::run_task(f, s, t);
-            } else {
-                j += 1;
-            }
-        }
         if Self::alive_players(s).is_empty() {
             Self::end(f, s);
             return;
@@ -837,6 +848,7 @@ pub fn leave(f: &mut Fight, i: usize) {
     let mut b = take(f);
     let s = b.downcast_mut::<State>().unwrap();
     s.order.retain(|&j| j != i);
+    s.tasks.retain(|t| t.2.player() != Some(i));
     s.under[i] = 0;
     if s.goo == Some(i) {
         s.goo = None;
@@ -1018,6 +1030,29 @@ impl Lair for Kk {
         }
         put(f, b);
         f.mob_step(k);
+    }
+
+    /// A world task's pulse: run once due, none once the lair is over or the task is gone with its player.
+    fn tagged(&self, f: &mut Fight, _k: usize, _count: i32, tag: i32) -> bool {
+        let Some(mut b) = f.ext.take() else { return false };
+        let s = b.downcast_mut::<State>().unwrap();
+        let me = f.me;
+        let again = match s.tasks.iter().position(|t| t.1 == tag) {
+            None => false,
+            Some(j) if s.over => {
+                s.tasks.remove(j);
+                false
+            }
+            Some(j) if s.tasks[j].0 <= f.tick => {
+                let (_, _, t) = s.tasks.remove(j);
+                Self::run_task(f, s, t);
+                false
+            }
+            Some(_) => true,
+        };
+        f.focus(me);
+        put(f, b);
+        again
     }
 
     fn died(&self, f: &mut Fight, k: usize) {

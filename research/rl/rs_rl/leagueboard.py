@@ -98,7 +98,14 @@ def versions(bench: pathlib.Path) -> dict[str, str]:
 # kimi-code; codex), else each step's metrics' extra (codex; opencode; kimi-cli)
 TOTAL_WRITES = ("total_cache_creation_input_tokens", "total_cache_write_input_tokens")
 STEP_WRITES = ("cache_creation_input_tokens", "cache_write_input_tokens", "cache_write_tokens", "input_cache_creation")
-WRITES_APART = {"opencode"}  # an agent whose prompt tokens leave its cache writes out (the rest count them in)
+WRITES_APART = {"opencode", "rs_rl.benchopencode:OpenCodeKeep"}  # an agent whose prompt tokens leave its cache writes out (the rest count them in)
+# Harbor's errors that end a session for a reason of the harness, the network or the provider, not the model's: such a
+# session died, and stays out of its row's ratings (a model's own errors, its context or output overrun or a refusal,
+# and the session's time running out are its own)
+INFRA = {"ApiRateLimitError", "ApiUsageLimitError", "ApiInternalServerError", "ApiOverloadedError", "ApiConnectionClosedError",
+         "ApiResponseStalledError", "UnknownApiError", "ApiProviderResourceNotFoundError", "AgentAuthenticationError",
+         "ModelNotFoundError", "UnsupportedModelParametersError", "NetworkConnectionError", "AgentSetupTimeoutError",
+         "EnvironmentStartTimeoutError", "SandboxBuildFailedError", "HealthcheckError", "CancelledError", "MemoryLimitExceededError"}
 
 
 def trajectory(trial: pathlib.Path) -> dict | None:
@@ -123,10 +130,39 @@ def runtime(result: dict) -> float | None:
         return None
 
 
+def claude_requests(trial: pathlib.Path) -> list[dict]:
+    """Claude Code's API requests in a trial, from its own session logs (agent/sessions/projects/*/*.jsonl, a request a
+    message id however many lines repeat it): each its model, prompt tokens (input, cached reads, five-minute and
+    one-hour cache writes) and output. Its logs, not Harbor's sums of them, which count a repeated message again. After
+    RuneBench's shared/claude-usage.ts (MIT, NOTICE.md)."""
+    out: dict[str, dict] = {}
+    for f in sorted((trial / "agent" / "sessions" / "projects").glob("*/*.jsonl")):
+        for line in f.read_text(errors="replace").splitlines():
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            m = e.get("message") if isinstance(e, dict) and e.get("type") == "assistant" else None
+            u = (m or {}).get("usage")
+            if not u:
+                continue
+            w1h = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
+            r = {"model": m.get("model") or "", "input": u.get("input_tokens") or 0, "cached": u.get("cache_read_input_tokens") or 0,
+                 "write_5m": max(0, (u.get("cache_creation_input_tokens") or 0) - w1h), "write_1h": w1h, "output": u.get("output_tokens") or 0}
+            key = m.get("id") or e.get("uuid") or str(len(out))
+            out[key] = r | {"output": max(r["output"], out.get(key, {}).get("output", 0))}
+    return list(out.values())
+
+
 def tokens(trial: pathlib.Path, agent: str, ran: dict) -> dict:
     """A session's tokens: input (every prompt token, cached and cache writes in it), cached (cache reads), cache_write
     and output, from Harbor's agent result ([ran]), its trajectory's totals where the result has none; the cache writes
-    from the trajectory (0 where the agent keeps none)."""
+    from the trajectory (0 where the agent keeps none). Claude Code's from its own logs where it kept them
+    (claude_requests; cache_write_1h the one-hour writes among cache_write)."""
+    if agent == "claude-code" and (reqs := claude_requests(trial)):
+        add = lambda k: sum(r[k] for r in reqs)  # noqa: E731
+        return {"input": add("input") + add("cached") + add("write_5m") + add("write_1h"), "cached": add("cached"),
+                "cache_write": add("write_5m") + add("write_1h"), "cache_write_1h": add("write_1h"), "output": add("output")}
     t = trajectory(trial) or {}
     total = t.get("final_metrics") or {}
     extra = total.get("extra") or {}
@@ -173,11 +209,14 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None, also: di
         if stale:
             name += f" (stale {fp[:8]})" if fp else " (stale)"
         ctx = r["agent_result"]
+        exc = (r.get("exception_info") or {}).get("exception_type")
+        died = exc if exc in INFRA else ("rate limited" if agent == "claude-code" and throttled(trial) else None)
         found.setdefault((name, r["task_name"]), []).append({
             "name": name, "model": model, "effort": effort, "agent": agent, "trial": str(trial), "job": trial.parent.name,
             "fingerprint": fp, "stale": stale,
             "bot": trial / "artifacts" / "app" / "bot.py",
-            "tokens": tokens(trial, agent, ctx),
+            "tokens": tokens(trial, agent, ctx), "requests": claude_requests(trial) if agent == "claude-code" else [],
+            "died": died, "stops": stops(trial),
             "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
             "tool_calls": tool_calls(trial),
             "runtime_s": runtime(r),
@@ -185,12 +224,56 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None, also: di
     return found
 
 
-def cost(tokens: dict, model: str, prices: dict) -> float | None:
-    """A session's dollars at list prices ($ per million tokens: input, cached input read, cache write, output; a
-    cached read or a write without its own price pays input), None unpriced."""
-    p = prices.get(model.split("/")[-1])
+def throttled(trial: pathlib.Path) -> bool:
+    """Whether Claude Code's plan refused or throttled a session's requests (a rate_limit_event not "allowed" in its
+    output)."""
+    f = trial / "agent" / "claude-code.txt"
+    if not f.is_file():
+        return False
+    for line in f.read_text(errors="replace").splitlines():
+        if '"rate_limit_event"' in line:
+            try:
+                if (json.loads(line).get("rate_limit_info") or {}).get("status", "allowed") != "allowed":
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
+def stops(trial: pathlib.Path) -> dict:
+    """A session's stops with time left (rs_rl.benchkeep's agent/stops.jsonl): how many, how many sent back to work, and
+    the first one's fraction of the session (None without one)."""
+    f = trial / "agent" / "stops.jsonl"
+    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()] if f.is_file() else []
+    return {"n": len(rows), "sent_back": sum(bool(r.get("sent_back")) for r in rows), "first": rows[0]["fraction"] if rows else None}
+
+
+def card(model: str, prices: dict) -> dict | None:
+    """A model's prices: its own, else the priced model its id starts with (a dated id)."""
+    name = model.split("/")[-1]
+    if name in prices:
+        return prices[name]
+    return next((prices[k] for k in sorted(prices, key=len, reverse=True) if name.startswith(k)), None)
+
+
+def cost(tokens: dict, model: str, prices: dict, requests: list[dict] | None = None) -> float | None:
+    """A session's dollars at list prices ($ per million tokens: input, cached input read, cache write, one-hour cache
+    write, output; a cached read or a five-minute write without its own price pays input, a one-hour write twice input),
+    None unpriced. With its [requests] (claude_requests), each priced on its own: by the model that served it, and at
+    the model's long-context prices once its prompt is over their threshold."""
+    p = card(model, prices)
     if p is None or "input" not in p:
         return None
+    if requests:
+        total = 0.0
+        for r in requests:
+            q = card(r["model"], prices) or p
+            prompt = r["input"] + r["cached"] + r["write_5m"] + r["write_1h"]
+            if (lc := q.get("long_context")) and prompt > lc["above"]:
+                q = q | lc
+            total += (r["input"] * q["input"] + r["cached"] * q.get("cached", q["input"]) + r["write_5m"] * q.get("cache_write", q["input"])
+                      + r["write_1h"] * q.get("cache_write_1h", 2 * q["input"]) + r["output"] * q["output"])
+        return round(total / 1e6, 4)
     writes = tokens.get("cache_write", 0)
     fresh = max(0, tokens["input"] - tokens["cached"] - writes)
     return round((fresh * p["input"] + tokens["cached"] * p.get("cached", p["input"]) + writes * p.get("cache_write", p["input"])
@@ -243,7 +326,9 @@ def combined(task: str, cells: list[dict]) -> dict:
 
 def flipped(row: dict) -> dict:
     """A match game's row from the other player's side."""
-    return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])}
+    return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])} \
+        | ({"share": round(1 - row["share"], 4)} if "share" in row else {}) \
+        | ({"for": row["against"], "against": row["for"]} if "for" in row else {})
 
 
 def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None,
@@ -290,7 +375,7 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
         kept |= {f"{ids[a.name]} {ids[b.name]}": games[a.name, b.name] for a, b in todo
                  if (a.name, b.name) in games and not {a.name, b.name} & failed}
         rows = [r for rs in games.values() for r in rs]
-        out, measures = g.h2h_duel(rows), measured(rows)
+        out, measures = g.h2h_games(rows), measured(rows)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(kept) + "\n")
     log.info("%s: %d of %d %s played, the rest kept", task, len(todo), len(players) if kind == "score" else len(g.pairs(players)),
@@ -321,6 +406,8 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
         else:
             continue
         kind[name] = "reference"
+    died = {name: [s for s in ss if s["died"]] for (name, t), ss in found.items() if t == task}
+    found = {k: alive for k, ss in found.items() if k[1] == task and (alive := [s for s in ss if not s["died"]])}  # a died session is no entrant
     entrants = {name: [name if i == 0 else f"{name} #{i + 1}" for i in range(len(ss))] for (name, t), ss in found.items() if t == task}
     mine = {e: s for (name, t), ss in found.items() if t == task for e, s in zip(entrants[name], ss)}  # each session its own bot
     for name, s in mine.items():
@@ -352,14 +439,17 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
             cells[p.name] = {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": p.failed or "failed"}
         if p.name not in mine:
             rows.setdefault(p.name, {"name": p.name, "kind": kind[p.name], "tasks": {}})["tasks"][task] = cells[p.name]
-    for name, es in entrants.items():
-        row = rows.setdefault(name, {"name": name, "kind": kind[name], "tasks": {}})
-        for s in (mine[e] for e in es):
+    for name in sorted(set(entrants) | {n for n, ss in died.items() if ss}):
+        es = entrants.get(name, [])
+        row = rows.setdefault(name, {"name": name, "kind": kind.get(name, "bench"), "tasks": {}})
+        for s in [mine[e] for e in es] + died.get(name, []):
             row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]} | ({"stale": True} if s["stale"] else {})
             row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
-                                                   "cost_usd": cost(s["tokens"], s["model"], prices), "tool_calls": s["tool_calls"],
-                                                   "runtime_s": s["runtime_s"]})
-        row["tasks"][task] = combined(task, [cells[e] | {"job": mine[e]["job"]} for e in es])
+                                                   "cost_usd": cost(s["tokens"], s["model"], prices, s.get("requests")),
+                                                   "tool_calls": s["tool_calls"], "runtime_s": s["runtime_s"], "stops": s.get("stops")}
+                                                  | ({"died": s["died"]} if s["died"] else {}))
+        if es:  # a task whose every session died is not run: no cell
+            row["tasks"][task] = combined(task, [cells[e] | {"job": mine[e]["job"]} for e in es])
     return sha
 
 
@@ -496,11 +586,14 @@ def season_panel(board_doc: dict, jobs: pathlib.Path, tasks_dir: pathlib.Path) -
 # ---- a checkpoint's row on the public seeds (the climb's scalar) ----
 
 def panel_key(task: str, tasks_dir: pathlib.Path, sha: str) -> str:
-    """What decides [task]'s panel games on the seeds of [sha]: the task's fingerprint, the seeds, the panel's files and
-    the grader. Two checkpoints' cells rate on one scale only where their keys agree."""
+    """What decides [task]'s panel games on the seeds of [sha]: the task's fingerprint, the seeds, the panel's files, the
+    grader and, where its sides bring teams, the brackets' rules, prices and anchors. Two checkpoints' cells rate on one
+    scale only where their keys agree."""
+    from . import byok
     panel_dir = tasks_dir / task / "tests" / "panel"
     h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
-    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__)]:
+    teams = [pathlib.Path(byok.__file__), byok.ITEMS_PATH, byok.TEAMS_PATH] if task in byok.BRACKETS else []
+    for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__), *teams]:
         h.update(f.read_bytes())
     return h.hexdigest()[:16]
 

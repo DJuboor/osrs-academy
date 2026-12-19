@@ -471,13 +471,13 @@ type DockProps = {
     follow: (name: string) => void;
 };
 
-/** The list the page's address asks for (the League page's links): ?bot=<name> a bot's replays and Bench runs, ?replays=picks|brackets|bench one of the lists (?task=<key> keeps one task's, ReplaysBox). */
+/** The list the page's address asks for (the League page's links): ?bot=<name> a bot's replays and Bench runs, ?replays=picks|ladder|bench one of the lists (brackets, the Ladder's older name, the Ladder; ?task=<key> keeps one task's, ReplaysBox). */
 function listAsked(): { view: ListView; bot: string } | undefined {
     const q = new URLSearchParams(window.location.search);
     const bot = q.get("bot")?.trim();
     if (bot) return { view: "bot", bot };
-    const view = q.get("replays");
-    return view === "picks" || view === "brackets" || (view === "bench" && AI_PLAY) ? { view, bot: "" } : undefined;
+    const view = q.get("replays") === "brackets" ? "ladder" : q.get("replays");
+    return view === "picks" || view === "ladder" || (view === "bench" && AI_PLAY) ? { view, bot: "" } : undefined;
 }
 
 /** The dock: its tabs (the link home; Live; Panels while following someone; Replays on a world that keeps replays or while

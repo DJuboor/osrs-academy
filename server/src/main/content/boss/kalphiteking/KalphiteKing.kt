@@ -348,6 +348,15 @@ object KalphiteKing {
         fun scaled(n: Int) = hitpoints(n, speed)
         /** Ticks each player has stood under him. */
         private val under = LinkedHashMap<Player, Int>()
+        /** How many times each player has left: a world task at one made before it left does nothing. */
+        private val left = HashMap<Player, Int>()
+
+        /** A world task at [p] in [ticks]: nothing once the lair is over or [p] has left it since (its way back takes far
+         *  longer than any task here; an RL seat's restart leaves and comes in again at once). */
+        private fun later(p: Player, ticks: Int, task: () -> Unit) {
+            val was = left[p] ?: 0
+            runWorldTask(ticks) { if (!over && p in players && (left[p] ?: 0) == was) task() }
+        }
 
         fun local(x: Int, y: Int): Location = base.transform(x - BASE_X, y - BASE_Y, 0)
         fun local(l: Location): Location = local(l.x, l.y)
@@ -363,6 +372,7 @@ object KalphiteKing {
 
         fun leave(player: Player) {
             players.remove(player)
+            left.merge(player, 1, Int::plus)
             under.remove(player)
             if (lair(player) === this) { removeAttribute(player, ATTR_LAIR); clearLogoutListener(player, LOGOUT) }
             if (goo === player) goo = null
@@ -528,8 +538,7 @@ object KalphiteKing {
         /** A bleed on [p]: [BLEED_HITS] hits every 2 ticks of up to [max], [moving] times that on a hit after they moved. */
         private fun bleed(p: Player, max: Int, moving: Int) {
             var last = p.location
-            for (i in 1..BLEED_HITS) runWorldTask(i * 2) {
-                if (over || p !in players) return@runWorldTask
+            for (i in 1..BLEED_HITS) later(p, i * 2) {
                 val m = if (p.location != last) max * moving else max
                 last = p.location
                 strike(p, null, RandomFunction.random(m + 1), 0, m)
@@ -598,8 +607,7 @@ object KalphiteKing {
             k.animate(ANIM_GOO)
             k.graphics(Graphics(GOO_CAST))
             Projectile.magic(k, p, GOO, 41, 0, 40, 15).send()
-            runWorldTask(2) {
-                if (over || !players.contains(p)) return@runWorldTask
+            later(p, 2) {
                 p.graphics(Graphics(GOO_HIT))
                 stun(p, GOO_TICKS, false)
                 goo = p
@@ -653,8 +661,7 @@ object KalphiteKing {
             k.animate(ANIM_RANGED)
             for (p in players) {
                 Projectile.ranged(k, p, SPINE, 41, 36, 50, 15).send()
-                if (RandomFunction.random(100) < BIND_PERCENT) runWorldTask(2) {
-                    if (over || p !in players) return@runWorldTask
+                if (RandomFunction.random(100) < BIND_PERCENT) later(p, 2) {
                     p.walkingQueue.reset()
                     p.locks.lockMovement(BIND_TICKS)
                     sendMessage(p, "<col=c08040>A binding dart pins you in place!</col>")
@@ -668,7 +675,7 @@ object KalphiteKing {
             k.animate(ANIM_RANGED)
             for (p in randomPlayers(3)) {
                 Projectile.ranged(k, p, SPINE, 41, 36, 50, 15).send()
-                runWorldTask(2) { if (!over && p in players) p.graphics(Graphics(FRAG_BLEED)) }
+                later(p, 2) { p.graphics(Graphics(FRAG_BLEED)) }
                 bleed(p, FRAG_MAX, MOVING)
             }
         }
@@ -686,8 +693,7 @@ object KalphiteKing {
             k.animate(ANIM_RANGED)
             for (p in randomPlayers(3)) {
                 Projectile.ranged(k, p, SPINE, 41, 36, 50, 15).send()
-                runWorldTask(INCENDIARY_TICKS) {
-                    if (over || p !in players) return@runWorldTask
+                later(p, INCENDIARY_TICKS) {
                     p.graphics(Graphics(INCENDIARY_BURST))
                     val rolled = RandomFunction.random(INCENDIARY_MIN, INCENDIARY_MAX + 1)
                     strike(p, CombatStyle.RANGE, if (p.prayer.get(PrayerType.PROTECT_FROM_MISSILES)) rolled * 2 / 5 else rolled, 0, INCENDIARY_MAX, rolled)
@@ -724,7 +730,7 @@ object KalphiteKing {
             for (p in players) {
                 Projectile.magic(k, p, IMPACT, 41, 36, 50, 15).send()
                 val delay = 2 + (k.location.getDistance(p.location) / 5).toInt()
-                if (hit(p, CombatStyle.MAGIC, IMPACT_MAX, delay) > 0) runWorldTask(delay) { if (!over && p in players) { p.graphics(Graphics(IMPACT_HIT)); stun(p, STUN_TICKS, false) } }
+                if (hit(p, CombatStyle.MAGIC, IMPACT_MAX, delay) > 0) later(p, delay) { p.graphics(Graphics(IMPACT_HIT)); stun(p, STUN_TICKS, false) }
             }
         }
 

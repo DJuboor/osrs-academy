@@ -475,7 +475,7 @@ class CombatPulse(
                     if (DeathTask.isDead(victim) || DeathTask.isDead(entity)) {
                         return true
                     }
-                    if ((victim?.getAttribute(platform.rl.Caves.RESTART, -1) ?: -1) >= swungAt) return true // academy: swung before the cave started over
+                    if ((victim?.getAttribute(platform.rl.Caves.RESTART, -1) ?: -1) > swungAt) return true // academy: swung before the cave started over
 
                     if (entity is NPC)
                         entity.asNpc().behavior.beforeAttackFinalized(entity, victim, state)

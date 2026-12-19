@@ -4,10 +4,8 @@ import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import content.skill.summoning.Familiar
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
-import core.tools.secondsToTicks
 
 class CorpAreaController : MapArea, TickListener {
     companion object {
@@ -34,9 +32,6 @@ class CorpAreaController : MapArea, TickListener {
                 entity.familiarManager.familiar.call()
             }
         }
-        else if (entity is Familiar) {
-            entity.setAttribute("corp-time-remaining", secondsToTicks(10)) //Familiars last about 10 seconds, based on https://www.youtube.com/watch?v=kOd6q5Q5ZKI
-        }
         else if (entity is NPC && entity.behavior is CorporealBeastNPC) {
             corpBeast = entity
         }
@@ -57,20 +52,6 @@ class CorpAreaController : MapArea, TickListener {
                     behavior.darkEnergyCore.clear()
                     behavior.darkEnergyCore = null
                 }
-            }
-        }
-
-        if (corpBeast?.isActive == true && activePlayers.isNotEmpty()) {
-            for (player in activePlayers.toTypedArray()) {
-                val familiar = player.familiarManager.familiar ?: continue
-                val timeRemaining = getAttribute(familiar, "corp-time-remaining", -1)
-                if (timeRemaining == 0 && borders.insideBorder(familiar)) {
-                    val healBy = familiar.skills.lifepoints / 4
-                    player.familiarManager.dismiss()
-                    corpBeast?.skills?.heal(healBy)
-                    sendMessage(familiar.owner, "The Beast devoured your familiar!")
-                }
-                setAttribute(familiar, "corp-time-remaining", timeRemaining - 1)
             }
         }
     }

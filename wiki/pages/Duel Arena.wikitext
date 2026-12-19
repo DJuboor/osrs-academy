@@ -25,7 +25,7 @@ Where the world runs minigame bots, scripted players stand about the arena: they
 * '''In the fight''' bots pray against your style, eat and pick their attacks as bots in the other player-versus-player games do.
 
 == Duel Tournaments ==
-On Express the [[Duel Tournament]] lobby lies under the arena: climb down the ladder in the south room of the hospital building (<code>travel_to 3232,5090</code>). Five [[Registrar]]s there each hold a tournament every 15 minutes for one band of tournament rank, a bracket of 8 or 16 rated Ladder duels that doubles as it fills, up to 64, with an entry fee into a pot that pays first and second. The [[Head Registrar]] outside the hospital's east side explains the rules.
+On Express the [[Duel Tournament]] lobby lies under the arena: climb down the ladder in the south room of the hospital building<!--ai--> (<code>travel_to 3232,5090</code>)<!--/ai-->. Five [[Registrar]]s there each hold a tournament every 15 minutes for one band of tournament rank, a bracket of 8 or 16 rated Ladder duels that doubles as it fills, up to 64, with an entry fee into a pot that pays first and second. The [[Head Registrar]] outside the hospital's east side explains the rules.
 
 == The champions ==
 On Express the arena's champions, fighters the game has trained to duel, stand in a row across the [[Duel Tournament]] lobby under the arena, and fill its tournaments' empty seats. Each kit has its own stretch of up to four places, west to east: '''Main''', '''Pure''', '''Tribrid''' and '''NH'''.

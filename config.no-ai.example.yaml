@@ -18,7 +18,10 @@ mail:                                # the website's mail; MAIL_USER and MAIL_PA
   port: 587
   style: html
   caps: {day: 90, month: 2700}       # stays under the mail provider's free allowance
-alerts: {recap_at: "07:00"}          # the host check's daily summary at the host's own time; add discord_webhook: <webhook URL>
+alerts: {recap_at: "07:00", discord_embeds: true, recap_counts: true}   # the host check's daily summary at the host's own
+                                     # time; add discord_webhook: <webhook URL>. discord_embeds: its Discord messages as
+                                     # embeds in plain words; recap_counts: the summary also counts restarts, time offline,
+                                     # the game's speed over the day and the alerts sent (deploy/README.md, Monitoring)
 
 worlds:
   express: {id: 6, preset: authentic, name: <world name>, list_name: <world name>, activity: <world name>,
@@ -34,6 +37,7 @@ web:
   admin_networks: [<home network>]   # the staff portal answers only from these networks (CIDR); unset: from anywhere
   site_dir: site                     # <data_dir>/site: its pages/ and static/ files (home.html, terms.html, privacy.html,
                                      # static/reel/player.mp4) take the place of the website's own of the same name
+  server_header: false               # no answer names the server's software (Caddy's, Python's)
 wiki: {world_url: "http://academy-services-wiki-1:7810"}   # the wiki as the worlds reach it inside Docker; players use port 443
 
 defaults:
@@ -46,8 +50,14 @@ defaults:
   update_chat_line: false            # an update's countdown is the client's timer alone, no chat line
   shop_prices_from_value: true       # coin shops price from the item's value, not its 2009 store price
   closed_economy_values: true        # item values where nothing bought turns into more coins than it cost, made into anything or not
+  dg_start_one_set: true             # a Dungeoneering start room holds one set for the whole party, a pack no arms or armour
+  player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
 
 host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
+backup_at: "04:30"                   # the nightly backup, in the host's own time
+host_agent: false                    # no host agent: the staff portal has no Capacity page, the website no way to the host
+viewer_unprivileged: true            # the 3D viewer runs as the host user, not root (its data folder the host user's first)
+services_env_copy: false             # the services' copy of secrets.env is deleted once they are up, old builds' too
 ops:                                 # the host's Discord add-ons, each off unless named
   game_feed: true                    # needs GAMEFEED_DISCORD_WEBHOOK in secrets.env
 

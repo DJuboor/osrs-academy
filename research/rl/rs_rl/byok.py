@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The team a bot brings: a side's cash stack and total level, spread over its characters as the bot likes.
 
-Every fight task but duel-kits gives each side a bracket (BRACKETS: the cash stack in coins and the total level), the
-same for both sides of a seed. Before any fight a bot's `team(gold, levels, seats)` answers one loadout text a seat (one
+Every fight task but duel-kits gives each side a bracket (BRACKETS: the cash stack in coins, or none in the maxed
+bracket, and the total level), the same for both sides of a seed. Before any fight a bot's `team(gold, levels, seats)` answers one loadout text a seat (one
 for a one-player task), asked once a bracket and sealed before the other side's is seen. refused says why a team breaks a
 rule; one that does, or none, fights as the bracket's anchor team (anchor: teams.json, the baseline's).
 
@@ -44,21 +44,23 @@ import pathlib
 import sys
 from typing import Any
 
-# each task's brackets, scarce to generous: a side's cash stack and its total level
-BRACKETS: dict[str, tuple[tuple[int, int], ...]] = {
-    "duel-byok": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560)),
-    "bounty-hunter": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450)),
-    "wilderness": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450)),
-    "fight-pit": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450)),
-    "fist-of-guthix": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450)),
-    "graardor": ((3_000_000, 380), (30_000_000, 440), (100_000_000, 500)),
-    "zilyana": ((3_000_000, 380), (30_000_000, 440), (100_000_000, 500)),
-    "corp": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200)),
-    "kalphite-king": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200)),
-    "rise-of-the-six": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200)),
-    "clan-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000)),
-    "castle-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000)),
-    "stealing-creation": ((0, 6_000), (0, 8_000), (0, 10_000)),  # nothing is brought into its arena
+# each task's brackets, scarce to generous: a side's cash stack (None: no limit, the maxed bracket's) and its total level;
+# the last, maxed, is every level of every seat at 99 (a boss seat's Summoning, for its familiar, with them; Stealing
+# Creation's fourteen skills with its seven), as the live Ladder's "max" is
+BRACKETS: dict[str, tuple[tuple[int | None, int], ...]] = {
+    "duel-byok": ((1_000_000, 350), (10_000_000, 450), (100_000_000, 560), (None, 693)),
+    "bounty-hunter": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450), (None, 693)),
+    "wilderness": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450), (None, 693)),
+    "fight-pit": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450), (None, 693)),
+    "fist-of-guthix": ((1_000_000, 450), (10_000_000, 450), (100_000_000, 450), (None, 693)),
+    "graardor": ((3_000_000, 380), (30_000_000, 440), (100_000_000, 500), (None, 792)),
+    "zilyana": ((3_000_000, 380), (30_000_000, 440), (100_000_000, 500), (None, 792)),
+    "corp": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200), (None, 3_168)),
+    "kalphite-king": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200), (None, 3_168)),
+    "rise-of-the-six": ((2_000_000, 1360), (30_000_000, 1800), (120_000_000, 2200), (None, 3_168)),
+    "clan-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000), (None, 13_860)),
+    "castle-wars": ((5_000_000, 3_500), (40_000_000, 6_500), (200_000_000, 10_000), (None, 13_860)),
+    "stealing-creation": ((0, 6_000), (0, 8_000), (0, 10_000), (0, 41_580)),  # nothing is brought into its arena
 }
 FULL = (10, 99)  # the lowest Hitpoints and the highest of any level
 # a familiar's Summoning level, its pouch and its scroll (id, price), the scrolls packed (Boss.SUMMONS), what it carries
@@ -72,7 +74,6 @@ FAMILIARS: dict[str, tuple[int, tuple[int, int], tuple[int, int, int], tuple[tup
 # Stealing Creation's skills in its loadouts' order (Sc.SKILLS)
 SKILLING = ("mining", "woodcutting", "fishing", "hunter", "smithing", "crafting", "fletching", "cooking", "herblore", "runecrafting",
             "construction", "summoning", "agility", "thieving")
-DEFENDERS = (14670, 14671)  # the dragon and the avernic: a party's kits wear the best its levels allow (kits.rs defender)
 # the boss tasks: the generals' rooms (one player) and the parties'
 GENERALS, PARTIES = ("graardor", "zilyana"), ("corp", "kalphite-king", "rise-of-the-six")
 # what their rooms play as the world does (the kernel's boss.rs, gwd.rs and pvm.rs): the weapons whose special the attack
@@ -87,10 +88,9 @@ PVP_ARMOUR, POLYPORE = ("Vesta's", "Statius's", "Zuriel's", "Morrigan's"), ("Fun
 TEAMS_PATH = pathlib.Path(__file__).with_name("teams.json")
 
 # ---- the live Ladder's brackets ----
-# each live-Ladder bracket's cap in coins (None: none) and the most its kit's seven combat levels may add up to
-# (Ladder.BRACKETS)
-LADDER: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450),
-                                             "100m": (100_000_000, 450), "max": (None, 693)}
+# each live-Ladder bracket by its key, its cap in coins (None: none) and the most its kit's seven combat levels may add
+# up to: duel-byok's brackets, one table for the Bench and the Ladder (Ladder.BRACKETS)
+LADDER: dict[str, tuple[int | None, int]] = dict(zip(("1m", "10m", "100m", "max"), BRACKETS["duel-byok"]))
 SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
 TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
@@ -252,9 +252,9 @@ def allowed(configs: pathlib.Path) -> frozenset[int]:
 
 
 def budgeted(item: int) -> bool:
-    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit table
-    wears it (the Ladder's own list), or it is one of DEFENDERS."""
-    return items()[item]["budgeted"] or item in DEFENDERS
+    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit tables
+    wear it (Ladder.budgeted's list, byok_list.txt)."""
+    return items()[item]["budgeted"]
 
 
 def check(k: dict, budget: int | None, levels: int | None = None) -> int:
@@ -425,9 +425,24 @@ def boss_rules(task: str, k: dict) -> None:
             raise KitError(f"the pack holds {carried} slots' worth and a {k['familiar']}'s spare pouch{' and scrolls' if room > 1 else ''}: {carried + room} of its 28")
 
 
-def sealed(task: str, team: Any, gold: int, levels: int, seats: int) -> list[str]:
-    """[team], a side's loadout texts, checked for [task] and a bracket's cash stack and total level: the texts as they
-    fight (every quest done). Why not: a KitError naming the seat."""
+def cash(gold: int | None) -> str:
+    """A bracket's cash stack in words: "1,000,000 coins", or "no cash limit" (the maxed bracket's None)."""
+    return "no cash limit" if gold is None else f"{gold:,} coins"
+
+
+def words(gold: int | None, levels: int) -> str:
+    """A bracket as the instructions and describe state it."""
+    return f"{cash(gold)} and a total level of {levels:,}" if gold != 0 else f"a total level of {levels:,}"
+
+
+def key(gold: int | None, levels: int) -> str:
+    """A bracket's key in teams.json and a roster: "<gold>/<levels>", "max/<levels>" for no cash limit."""
+    return f"{'max' if gold is None else gold}/{levels}"
+
+
+def sealed(task: str, team: Any, gold: int | None, levels: int, seats: int) -> list[str]:
+    """[team], a side's loadout texts, checked for [task] and a bracket's cash stack (None: no limit) and total level: the
+    texts as they fight (every quest done). Why not: a KitError naming the seat."""
     if not isinstance(team, (list, tuple)) or len(team) != seats or not all(isinstance(t, str) for t in team):
         raise KitError(f"a team is a list of {seats} loadout text{'s' if seats > 1 else ''}, one a seat")
     kits = []
@@ -443,14 +458,14 @@ def sealed(task: str, team: Any, gold: int, levels: int, seats: int) -> list[str
             raise KitError(f"seat {i}: {e}") from None
         kits.append(k)
     coins, total = sum(map(worth, kits)), sum(map(total_level, kits))
-    if coins > gold:
+    if gold is not None and coins > gold:
         raise KitError(f"the team is worth {coins:,} coins at the Grand Exchange's prices; its cash stack is {gold:,}")
     if total > levels:
         raise KitError(f"the team's total level is {total:,}; its budget is {levels:,}")
     return [text(k) for k in kits]
 
 
-def refused(task: str, team: Any, gold: int, levels: int, seats: int) -> str | None:
+def refused(task: str, team: Any, gold: int | None, levels: int, seats: int) -> str | None:
     """Why [team] may not fight in a bracket (the first rule it breaks, the seat named), or None where it may."""
     try:
         sealed(task, team, gold, levels, seats)
@@ -461,15 +476,15 @@ def refused(task: str, team: Any, gold: int, levels: int, seats: int) -> str | N
 
 @functools.cache
 def anchors() -> dict[str, dict[str, list[str]]]:
-    """teams.json: each task's anchor team by bracket ("<gold>/<levels>"), its loadouts in seat order (a list of
+    """teams.json: each task's anchor team by bracket (key), its loadouts in seat order (a list of
     [seats, loadout] runs there)."""
     raw = json.loads(TEAMS_PATH.read_text())
     return {task: {b: [t for n, t in runs for _ in range(n)] for b, runs in by.items()} for task, by in raw.items()}
 
 
-def anchor(task: str, gold: int, levels: int) -> list[str]:
+def anchor(task: str, gold: int | None, levels: int) -> list[str]:
     """The team a side fights in when it brings none or one that breaks a rule: the baseline's for the bracket."""
-    team = anchors()[task][f"{gold}/{levels}"]
+    team = anchors()[task][key(gold, levels)]
     return sealed(task, team, gold, levels, len(team))
 
 
@@ -482,7 +497,7 @@ def describe(task: str) -> list[str]:
     from .grade import FAMILIARS as TAKES
     n = ARENAS[task].team
     out = ["", "## The team", f"team(gold, levels, seats) answers {n} loadout text{'s, one a seat' if n > 1 else ''}, asked once a bracket before any fight. "
-           f"{'A side' if n > 1 else 'A fighter'}'s brackets: " + "; ".join(f"a cash stack of {gold:,} coins and a total level of {lv:,}" for gold, lv in BRACKETS[task]) + ".",
+           f"{'A side' if n > 1 else 'A fighter'}'s brackets: " + "; ".join(words(gold, lv) for gold, lv in BRACKETS[task]) + ".",
            "A loadout: stats=attack,defence,strength,hitpoints,ranged,prayer,magic;sets=<worn>/<another set>/...;items=<carried>;food=IDxN;combo=3144xN;"
            "pots=<super attack, super strength, prayer, ranging, Saradomin brew, super restore, each in 4-dose potions>;boosts=<PrayerType ordinals>;"
            "eagle=0;mystic=0;smite=0;ammo=IDxN;runes=0;book=modern;quests= (rs_rl.byok says the rest; its price, check and refused are yours to call)."]
@@ -561,9 +576,11 @@ def main(argv: list[str] | None = None) -> None:
     if a.cmd == "table":
         ITEMS_PATH.write_text(json.dumps(table(a.configs, a.values, a.golden), indent=1, sort_keys=True) + "\n")
     else:
-        for b in BRACKETS:
-            t, w = anchor(b)
-            sys.stdout.write(f"{b} {w:,}\n{t}\n")
+        for task, by in BRACKETS.items():
+            for gold, levels in by:
+                kits = [parse(t) for t in anchor(task, gold, levels)]
+                sys.stdout.write(f"{task} {key(gold, levels)}: worth {sum(map(worth, kits)):,}, total level {sum(map(total_level, kits)):,}\n"
+                                 + "".join(f"  {text(k)}\n" for k in kits))
 
 
 if __name__ == "__main__":

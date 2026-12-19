@@ -106,9 +106,11 @@ public final class ImpactHandler {
 	public Impact manualHit(final Entity source, int hit, final HitsplatType type, int ticks) {
 		if (ticks > 0) {
 			final int damage = hit;
+			final int sentAt = GameWorld.getTicks();
 			GameWorld.getPulser().submit(new Pulse(ticks, entity) {
 				@Override
 				public boolean pulse() {
+					if (entity.getAttribute(platform.rl.Caves.RESTART, -1) > sentAt) return true; // academy: sent before an RL seat started over
 					manualHit(source, damage, type);
 					return true;
 				}
