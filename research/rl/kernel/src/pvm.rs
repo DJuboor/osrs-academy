@@ -247,14 +247,13 @@ pub struct Mob {
     pub x: [i32; 4],
     /// its death sequence's ticks (DeathTask: its death animation's length, 6 past 30)
     pub death: i32,
-    /// on its way back to its spawn (NPC.handleTickActions' return-to-spawn pulse): the walk's end, whether its path is cut
-    /// short, and the tick hits on it start landing again (its ImpactHandler disabled meanwhile)
+    /// on its way back to its spawn (NPC.handleTickActions' return-to-spawn pulse): still a target, it neither fights back
+    /// nor picks a target until it is home; the walk's end and whether its path is cut short
     pub returning: bool,
     /// a script's NPC, not the world's spawn: it never walks back home (NPC.handleTickActions' `spawned:npc` test)
     pub scripted: bool,
     pub ret_end: Option<(i32, i32)>,
     pub ret_cut: bool,
-    pub immune: i32,
     /// R30: the Frozen and FrozenImmunity timers on it as [Player::frozen] keeps them (a Zamorak godsword's Ice Cleave),
     /// and a freeze that landed on it frozen: it walks at its next walking update ([Fight::freeze_mob])
     pub frozen: u8,
@@ -776,7 +775,7 @@ impl Mob {
         let d = data().npc(id);
         Mob { id, slot, size: d.size, hp: d.hp, max: d.hp, lv: d.levels, fixed: d.levels, w: Walker::new(at.0, at.1), c: Combat::default(), spawn: at, walks: true,
             walk_radius: 11, next_walk: 0, aggressive: false, agg_ratio: 2, agg_radius: 4, agg_pause: 0, agg_switch: false, level: 1, respawn: -1, respawning: false, died: -1, restore: -1,
-            swing: None, vp: 0, ap: 0, log: [0; PARTY], first: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false, immune: 0,
+            swing: None, vp: 0, ap: 0, log: [0; PARTY], first: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false,
             frozen: 0, frozen_at: 0, frozen_immune: 0, frozen_immune_at: 0, thaw: false, magic_def: crate::dks::magic_defence(id), chunk: (i32::MIN, 0), seq: 0, by_titan: false }
     }
     pub fn up(&self, tick: i32) -> bool {
@@ -1401,9 +1400,6 @@ impl Fight {
         if !clipped(self.g(), me, size, v, vs, true) {
             return 0;
         }
-        if self.returning(victim) {
-            return 0;
-        }
         if !self.step_towards(me, size, v, vs) {
             return 0;
         }
@@ -1761,19 +1757,13 @@ impl Fight {
             kind = 2;
         }
         let inside = me.0 >= v.0 && me.0 < v.0 + vs && me.1 >= v.1 && me.1 < v.1 + vs;
-        if good && !self.returning(victim) && !inside {
+        if good && !inside {
             if kind == 1 {
                 self.p.w.reset();
             }
             return kind;
         }
         0
-    }
-
-    /// CombatSwingHandler.isAttackable's first check: a mob on its way back to its spawn (return-to-spawn) is no target
-    /// (a titan, a familiar, never returns).
-    fn returning(&self, who: i32) -> bool {
-        who > 0 && who != WHO && self.mobs[who as usize - 1].returning
     }
 
     /// The player's canSwing: melee, or the ranged weapon's reach (7, the long-range style's 9, a dark bow's 10).
@@ -2022,8 +2012,7 @@ impl Fight {
         let k = h.at as usize - 1;
         // R39: whose hit lands (the titan's draws its target's retaliation onto it)
         self.striker = h.by;
-        // ImpactHandler's disabled ticks: a mob walking back to its spawn takes nothing
-        let open = |f: &Fight| f.mobs[k].hp > 0 && f.mobs[k].died < 0 && f.mobs[k].immune <= f.tick;
+        let open = |f: &Fight| f.mobs[k].hp > 0 && f.mobs[k].died < 0;
         if !open(self) {
             return;
         }
@@ -2044,12 +2033,12 @@ impl Fight {
             }
             let all = &all[..1 + h.nt as usize];
             for &(t, est) in all {
-                if est >= 0 && self.mobs[t].hp > 0 && self.mobs[t].died < 0 && self.mobs[t].immune <= self.tick {
+                if est >= 0 && self.mobs[t].hp > 0 && self.mobs[t].died < 0 {
                     self.damage_npc(t, est);
                 }
             }
             for &(t, _) in all {
-                if self.mobs[t].hp > 0 && self.mobs[t].died < 0 && self.mobs[t].immune <= self.tick {
+                if self.mobs[t].hp > 0 && self.mobs[t].died < 0 {
                     lair.on_npc(self, t, &Hit { est: 0, nt: 0, ..h });
                 }
             }
@@ -2141,7 +2130,8 @@ impl Fight {
     /// Entity.onImpact for mob `k`: a monster hit while idle fights back.
     pub fn retaliate(&mut self, k: usize) {
         let m = self.mobs[k];
-        if !(m.c.victim >= 0 && m.c.running) && !m.interaction_locked(self.tick) && m.c.next_attack < self.tick {
+        // Entity.onImpact: not on its way home (it fights back once there)
+        if !(m.c.victim >= 0 && m.c.running) && !m.returning && !m.interaction_locked(self.tick) && m.c.next_attack < self.tick {
             // the hit's striker: the titan's draws it onto the titan
             let by = if self.striker as i32 == WHO && self.titan_up() { WHO } else { 0 };
             self.mob_attack_at(k, by);
@@ -3123,6 +3113,10 @@ impl Fight {
             mm.hp = mm.max;
             mm.lv = mm.fixed;
             mm.respawning = false;
+            if mm.returning {
+                // killed on its way home: its walk ends at the respawn (the return pulse's end: back at its spawn)
+                (mm.c.running, mm.c.victim, mm.move_locked, mm.returning) = (false, -1, 0, false);
+            }
             if self.cfg.swing_phase >= 0 && self.slots[0] == Some(k) {
                 self.mobs[k].c.next_attack = tick + self.cfg.swing_phase; // R23's drill: his first swing's phase
             }
@@ -3188,14 +3182,15 @@ impl Fight {
         // CombatPulse.isInCombat: its combat-attacker (the last player to swing at it) attacks
         let in_combat = m.attacker && if m.by_titan { self.titan.is_some_and(|t| t.c.running && t.c.victim > 0) } else { self.player(m.ap as usize).attacking() };
         // a world spawn walked past 1.5 x its walk radius (of 20 or less) from its spawn goes back there: its aggression
-        // paused and its next walk put off by the radius + 1, its movement and hits on it locked until it arrives
+        // paused and its next walk put off by the radius + 1, its movement locked until it arrives, its fight given up
+        // (CombatPulse.stop): a fighter follows it and hits it on the way
         let wr = m.walk_radius;
         if m.move_locked <= tick && !m.scripted && wr > 0 && wr <= 20 && euclid(m.w.at(), m.spawn) > (wr as f64 * 1.5).floor() {
             if m.returning {
                 return;
             }
             let mm = &mut self.mobs[k];
-            (mm.agg_pause, mm.next_walk, mm.move_locked, mm.immune) = (tick + wr + 1, tick + wr + 1, tick + 100, tick + 100);
+            (mm.agg_pause, mm.next_walk, mm.move_locked, mm.c.running, mm.c.victim) = (tick + wr + 1, tick + wr + 1, tick + 100, false, -1);
             (mm.returning, mm.ret_end, mm.ret_cut) = (true, None, false);
             mm.w.reset(); // the lock stops the step it was taking
             self.q.push(Pulse::Return(k as u8));
@@ -3204,7 +3199,7 @@ impl Fight {
         if m.move_locked <= tick && m.walks && !attacking && !in_combat && m.next_walk < tick && self.walk_next(k) {
             return;
         }
-        if m.aggressive && (m.agg_switch || !attacking) && m.agg_pause <= tick {
+        if m.aggressive && !m.returning && (m.agg_switch || !attacking) && m.agg_pause <= tick {
             if self.r.next_int(10) > m.agg_ratio {
                 return;
             }
@@ -3390,9 +3385,9 @@ impl Fight {
                     if !self.mobs[k].returning {
                         false
                     } else if self.mob_return(k) {
-                        // arrived: the fight it left stops, its movement and the hits on it free again
+                        // arrived: the fight it left stops, its movement free again
                         let mm = &mut self.mobs[k];
-                        (mm.c.running, mm.c.victim, mm.move_locked, mm.immune, mm.returning) = (false, -1, 0, 0, false);
+                        (mm.c.running, mm.c.victim, mm.move_locked, mm.returning) = (false, -1, 0, false);
                         false
                     } else {
                         true
