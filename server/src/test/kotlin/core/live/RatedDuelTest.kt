@@ -102,6 +102,14 @@ class RatedDuelTest {
         } finally { listOf(a, b, c).forEach { it.close() } }
     }
 
+    @Test fun noKitTakesWhatNeverLeavesDaemonheim() {
+        // Primal boots, a bound Primal platebody, a Hexhunter bow and a Novite rapier live only in the dungeon
+        for (id in listOf(17759, 17423, 18695, 18335)) assertTrue(id !in Ladder.ALLOWED, "${platform.rl.Duel.def(id).name} ($id)")
+        // its rewards, the Salve amulet and Torva are worn outside
+        for (id in listOf(19749, 19767, Items.SALVE_AMULET_4081, 16007)) assertTrue(id in Ladder.ALLOWED, "${platform.rl.Duel.def(id).name} ($id)")
+        assertTrue(Ladder.search("primal").isEmpty())
+    }
+
     @Test fun theSearchListsOnlyTheLaddersItems() {
         val found = Ladder.search("rune")
         assertTrue(found.isNotEmpty() && found.all { it in Ladder.ALLOWED }, "found $found")

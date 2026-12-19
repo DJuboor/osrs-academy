@@ -124,10 +124,26 @@ object Ladder {
     }
 
     /** The pieces and supplies a [BYOK] kit is made of: any equippable item (an equipment slot of 0-13) but Stealing
-     *  Creation's own, which no player can take out of its arena, and the kit table's supplies (its runes, every dose of its
-     *  potions, the foods). */
+     *  Creation's own and Daemonheim's ([daemonheim]), which no player takes out of their arena or dungeon, and the kit
+     *  table's supplies (its runes, every dose of its potions, the foods). */
     val ALLOWED: Set<Int> by lazy {
-        core.cache.def.impl.ItemDefinition.getDefinitions().keys.filter { Duel.slot(it) in 0..13 && !content.minigame.stealingcreation.StealingCreation.isArenaItem(it) }.toSet() + SUPPLIES
+        core.cache.def.impl.ItemDefinition.getDefinitions().keys.filter {
+            Duel.slot(it) in 0..13 && !content.minigame.stealingcreation.StealingCreation.isArenaItem(it) && !daemonheim(it)
+        }.toSet() + SUPPLIES
+    }
+    /** Dungeoneering's own tiers: smithed, woven, tanned, fletched and carved in Daemonheim, none of them taken out of it. */
+    private val DAEMONHEIM_TIERS = Regex("(Novite|Bathus|Marmaros|Kratonite|Fractite|Zephyrium|Argonite|Katagon|Gorgonite|Promethium|Primal|Salve|" +
+        "Wildercress|Blightleaf|Roseblood|Bryll|Duskweed|Soulbell|Ectocloth|Runic|Spiritbloom|Celestial|Protoleather|Subleather|Paraleather|" +
+        "Archleather|Dromoleather|Spinoleather|Gallileather|Stegoleather|Megaleather|Tyrannoleather|Sagittarian|Tangle|Seeping|Utuku|Spinebeam|" +
+        "Bovistrangler|Thigat|Corpsethorn|Entgallow|Blood spindle|Grave creeper)\\b(?! amulet).*")
+    /** Whether [id] never leaves Daemonheim, so no player outside wears it: a bound piece ("... (b)"), a piece of one of its
+     *  tiers, or an untradeable of its block of ids from 17000 to 18800 (its staves, boots, wards and boss drops) but the
+     *  ring of kinship. Its rewards (the chaotics, gravite) are worn outside and stay. rs_rl.byok.daemonheim is this one. */
+    fun daemonheim(id: Int): Boolean {
+        val def = Duel.def(id)
+        val name = def.name ?: return false
+        return name.endsWith(" (b)") || DAEMONHEIM_TIERS.matches(name) ||
+            (id in 17_000..18_800 && !def.getConfiguration(core.game.system.config.ItemConfigParser.TRADEABLE, false) && name != "Ring of kinship")
     }
     /** The kit table's supplies: what [ALLOWED] holds that is not worn. */
     private val SUPPLIES: Set<Int> by lazy {

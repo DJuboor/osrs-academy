@@ -330,6 +330,23 @@ class TournamentTest {
         assertTrue(Tournaments.LOBBY.insideBorder(q.location), "in the lobby, not at ${q.location}")
     }
 
+    /** A round between two bots (the Bench's on the house's seats) is kept for its replay as a person's is, so the
+     *  tournament's replay plays from its first round. */
+    @Test fun aRoundBetweenTwoBotsIsKeptForTheTournamentsReplay() = world {
+        val kit = platform.rl.Duel.kit(Tournaments.next(1).format.kit!!)!!
+        val (a, b) = listOf("tnrec1", "tnrec2").map { TestUtils.getMockPlayer(it, isBot = true).also { p -> made.add(p); p.session.lastPing = Long.MAX_VALUE } }
+        fun side(p: Player) = Ladder.Side(Ladder.SCRIPTED, platform.live.Live.key(p), kit, null)
+        Ladder.bracketMatch(Ladder.KITS, side(a), side(b)) {}
+        stepUntil(20) { Ladder.matchOf(a.username) != null }
+        a.properties.combatPulse.setVictim(b)
+        platform.live.Fights.tick(listOf(a, b))
+        b.skills.lifepoints = 0
+        platform.live.Fights.tick(listOf(a, b))
+        a.properties.combatPulse.setVictim(null)
+        @Suppress("UNCHECKED_CAST") val rec = (platform.live.Fights.view(1)["past"] as List<Map<String, Any?>>).last { it["a"] == a.name }
+        assertEquals(true, rec["replay"], "kept for its replay: $rec")
+    }
+
     /** The house's own pairs (anchor against anchor: the scripted one's bodies, the RL release against one) fill seats and
      *  are unrated, and each goes on the League's record with its tournament, so the tournament's replay plays every
      *  round; a round with a paying entrant on a side is rated. */
@@ -338,6 +355,7 @@ class TournamentTest {
         val rl = Repository.getPlayerByName(Ladder.ANCHORS.first { it.id == Ladder.MODEL }.characters[0])!!
         val league = java.nio.file.Files.createTempDirectory("league").toFile()
         val root = platform.live.LeagueReplays.root
+        platform.live.LeagueReplays.flush() // an earlier test's rounds go to its own record, not this one's
         platform.live.LeagueReplays.root = league; platform.live.LeagueReplays.reload()
         try {
             val kit = platform.rl.Duel.kit(Tournaments.next(1).format.kit!!)!!

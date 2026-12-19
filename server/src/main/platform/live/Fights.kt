@@ -190,7 +190,9 @@ object Fights {
                 Fight("${System.currentTimeMillis()}-${a}-${b}", a, b, p.location.x, p.location.y, p.location.z, kind, System.currentTimeMillis(), tick, actors, game?.first, game?.second)
             }
             f.lastActive = tick
-            if (!f.record && (f.actors.values.any { it != Actor.BOT } || platform.rl.Duel.arenaCharacter(p) || platform.rl.Duel.arenaCharacter(v))) f.record = true
+            // kept for a replay: a person's fight, an RL duellist's, and a tournament round's (its replay plays every round)
+            if (!f.record && (f.actors.values.any { it != Actor.BOT } || platform.rl.Duel.arenaCharacter(p) || platform.rl.Duel.arenaCharacter(v) ||
+                    Ladder.matchOf(p.username)?.then != null)) f.record = true
             f.weapon[a] = p.equipment[3]?.name
             p.getExtension<DuelSession>(DuelSession::class.java)?.let { s -> val (rules, stake) = terms(s); f.rules = rules; f.stake = stake }
         }
