@@ -2,6 +2,7 @@ package rt4;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -37,6 +38,16 @@ public class AcademyDropAllTest {
 			AcademyMenu.addDropAll();
 			AcademyMenu.addSwapEntries();
 			assertTrue("Swap left-click offers it", AcademyMenu.choices.contains(AcademyDropAll.DROP_ALL));
+			int drop = -1;
+			for (int i = 0; i < MiniMenu.size; i++) {
+				if (AcademyDropAll.DROP_ALL.equals(String.valueOf(MiniMenu.ops[i]))) {
+					drop = i;
+				}
+			}
+			assertTrue("Drop all's own entry drops", AcademyMenu.dropsAll(drop));
+			// Swap left-click's child of the same name sets the left click (AcademySubmenu's entries carry no component)
+			AcademyMenu.insertAtBottom(AcademyDropAll.DROP_ALL, shark);
+			assertFalse("its swap choice only sets the left click", AcademyMenu.dropsAll(0));
 
 			Keyboard.pressedKeys[Keyboard.KEY_SHIFT] = false;
 			AcademyMenu.swaps().put("shark", AcademyDropAll.DROP_ALL);

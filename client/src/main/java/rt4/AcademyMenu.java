@@ -236,13 +236,18 @@ public final class AcademyMenu {
 		MiniMenu.size++;
 	}
 
+	/** Whether entry i is Drop all itself (on a backpack slot), not Swap left-click's choice of it. */
+	static boolean dropsAll(int i) {
+		return AcademyDropAll.DROP_ALL.equals(String.valueOf(MiniMenu.ops[i])) && MiniMenu.intArgs2[i] >> 16 == AcademyDropAll.BACKPACK;
+	}
+
 	/** One of the client's own entries was chosen: Drop all, or a Swap left-click choice (Reset among them). */
 	public static void run(int i) {
 		if (AcademyGroupFinder.run(i)) { // academy: Invite and Find match
 			return;
 		}
-		String target = target(i), op = MiniMenu.ops[i].toString();
-		if (op.equals(AcademyDropAll.DROP_ALL)) {
+		String target = target(i);
+		if (dropsAll(i)) {
 			AcademyDropAll.start(MiniMenu.intArgs1[i], MiniMenu.intArgs2[i], MiniMenu.keys[i]);
 			return;
 		}
