@@ -23,8 +23,8 @@ public class AcademyLoginTest {
 		assertEquals(33, AcademyLogin.createReply("Big Boss", "BIGBOSS"));
 		assertEquals(33, AcademyLogin.createReply("Big Boss", "big boss"));
 		assertEquals("The passwords do not match.", AcademyLogin.createProblem("Zander", "hunter22", "hunter23"));
-		assertTrue(AcademyLogin.createProblem("Zander!", "hunter22", "hunter22").startsWith("That username is not valid."));
-		assertTrue(AcademyLogin.createProblem("thirteenchars", "hunter22", "hunter22").startsWith("That username is not valid."));
+		assertEquals("Names are 1-12 letters, numbers and spaces.", AcademyLogin.createProblem("Zander!", "hunter22", "hunter22"));
+		assertEquals("Names are 1-12 letters, numbers and spaces.", AcademyLogin.createProblem("thirteenchars", "hunter22", "hunter22"));
 	}
 
 	/** The world's answers read as the box shows them; a made account has none. */

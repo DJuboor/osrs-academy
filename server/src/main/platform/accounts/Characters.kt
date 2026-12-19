@@ -414,6 +414,9 @@ object Characters {
      * - /api/characters/link {player, token, character, characterPassword}: a character made before accounts joins this
      *   one with its own password, once (the website's Account page does the same: platform.live.Account.attach); one with
      *   two-factor on gives its `code` too.
+     * - /api/characters/delete {player, token, password, character, confirm, code?}: the website's delete_character
+     *   (platform.live.Account.deleteCharacter): the token finds the account, its password (and its code where
+     *   two-factor is on) confirms it.
      * The token must be the account's own: a character's name linked to another account is told to log in with that one.
      */
     fun handle(ex: com.sun.net.httpserver.HttpExchange) {
@@ -439,6 +442,11 @@ object Characters {
             if (!McpTokens.coded(ex, b, other, "$other has two-factor on: add it on the website's Account page.")) return
             return McpTokens.link(account, other)?.let { platform.live.Http.json(ex, mapOf("error" to it), 409) }
                 ?: platform.live.Http.json(ex, mapOf("account" to account, "linked" to other, "characters" to view(account)))
+        }
+        if (ex.requestURI.path.endsWith("/delete")) {
+            fun s(key: String) = b[key]?.toString() ?: ""
+            val (status, answer) = platform.live.Account.deleteCharacter(account, s("password"), s("character"), s("confirm"), address, s("code"))
+            return platform.live.Http.json(ex, answer, status)
         }
         if (ex.requestURI.path.endsWith("/create")) {
             val world = worldId(b["world"]?.toString() ?: "") ?: return platform.live.Http.json(ex, mapOf("error" to "no such world"), 400)

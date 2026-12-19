@@ -234,6 +234,32 @@ public final class AcademyCharacters {
 		});
 	}
 
+	/**
+	 * Deletes [g], each world of it, for [player]'s account (/api/characters/delete: the account's [password], and its
+	 * [code] where two-factor is on, as the website's Account page asks). [done] gets the world's last answer: {ok} once
+	 * every world's is gone, the list then the account's new one; else its refusal ({error, why}); null when it did not answer.
+	 */
+	static void delete(String base, String player, String token, Group g, String password, String code, java.util.function.Consumer<Map<?, ?>> done) {
+		busy = true;
+		run(() -> {
+			Map<?, ?> m = null;
+			try {
+				for (Char c : g.worlds) {
+					m = post(base + "/api/characters/delete", map("player", player, "token", token, "character", c.name + "@" + c.world,
+						"confirm", c.name, "password", password, "code", code));
+					if (m == null || !Boolean.TRUE.equals(m.get("ok"))) {
+						return;
+					}
+					if (m.get("characters") != null) {
+						list = chars(m);
+					}
+				}
+			} finally {
+				done.accept(m);
+			}
+		});
+	}
+
 	private static void run(Runnable r) {
 		Thread t = new Thread(() -> {
 			try {

@@ -284,6 +284,25 @@ class CharactersTest {
         assertEquals(401, link("greenthumb", other, "afkpass99").first)
     }
 
+    /** The login screen deletes a character with the account's Remember-me token and its password, as the website does. */
+    @Test fun theClientDeletesACharacterWithTheTokenAndThePassword() {
+        served
+        login("zander")
+        Characters.seen("zander", 6)
+        val token = LoginTokens.issue("zander", "pc")!!
+        fun delete(password: String): Pair<Int, Map<*, *>> {
+            val c = URL("http://127.0.0.1:${Mcp.port}/api/characters/delete").openConnection() as HttpURLConnection
+            c.requestMethod = "POST"; c.doOutput = true
+            c.outputStream.use { it.write(JSONValue.toJSONString(mapOf("player" to "zander", "token" to token, "password" to password, "character" to "zander@express", "confirm" to "zander")).toByteArray()) }
+            val text = (if (c.responseCode < 400) c.inputStream else c.errorStream).bufferedReader().readText()
+            return c.responseCode to (JSONValue.parse(text) as Map<*, *>)
+        }
+        assertEquals(401 to "login", delete("wrong").let { it.first to it.second["error"] })
+        val (code, body) = delete("hunter22")
+        assertEquals(200, code, body.toString())
+        assertEquals(emptyList<Any>(), listed("zander"))
+    }
+
     /** The login screen signs the account in (its characters show before any enters the world); a joined character
      *  has no password of its own: only its account's login opens it. */
     @Test fun theAccountSignsInAndAJoinedCharacterOpensOnlyWithIt() {
