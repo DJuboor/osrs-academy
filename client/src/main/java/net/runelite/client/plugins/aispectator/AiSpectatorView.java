@@ -301,7 +301,7 @@ final class AiSpectatorView
 		return !streamer && (always || hovered);
 	}
 
-	/** The client's skill of the world's skill name (530's Runecrafting is RuneLite's Runecraft); null: none (Dungeoneering). */
+	/** The client's skill of the world's skill name (530's Runecrafting is RuneLite's Runecraft); null: none. */
 	static Skill skill(String name)
 	{
 		for (Skill s : Skill.values())

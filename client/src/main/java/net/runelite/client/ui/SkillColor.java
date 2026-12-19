@@ -53,7 +53,8 @@ public enum SkillColor
 	RUNECRAFT(170, 141, 26),
 	HUNTER(92, 89, 65),
 	CONSTRUCTION(130, 116, 95),
-	SAILING(11, 165, 157),
+	SAILING(11, 165, 157), // academy: 530's Summoning in its place
+	DUNGEONEERING(124, 70, 34), // academy: the world's skill 24
 	;
 
 	@Getter
