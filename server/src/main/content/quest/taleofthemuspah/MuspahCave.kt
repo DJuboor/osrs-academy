@@ -281,7 +281,8 @@ object MuspahCave {
         run.burst += Raft(raft, shore, tick)
         // drift towards the ice while the burst gathers; [settle] decides where it ends
         drift(raft, approach(run, shore)) {}
-        runTask(player, gather + 1) { if (run.burst.isNotEmpty() && run.burst.last().tick == tick && current(player) === run) settle(player, run) }
+        // on the world's clock: a later click or another action must not leave a burst unsettled (the check drops a stale one)
+        runWorldTask(gather + 1) { if (run.burst.isNotEmpty() && run.burst.last().tick == tick && current(player) === run) settle(player, run) }
     }
 
     private fun discard(player: Player) {
