@@ -59,9 +59,15 @@ public final class BrimhavenCourse extends OptionHandler {
 			handlePillarObstacle(player, object);
 			return true;
 		case 3565:
-			// Low wall
-			dir = Direction.getLogicalDirection(player.getLocation(), object.getLocation());
+			// Low wall: two tiles long, climbed along its length from the tile before it to the tile past it. From any
+			// other tile (on it, or beside it) there is nothing to climb: the climb is three tiles in a line, and from
+			// there it ended off the platforms.
 			start = player.getLocation();
+			Location[] ends = lowWallEnds(object);
+			if (!start.equals(ends[0]) && !start.equals(ends[1])) {
+				return true;
+			}
+			dir = Direction.getLogicalDirection(start, start.equals(ends[0]) ? ends[1] : ends[0]);
 			if (AgilityHandler.hasFailed(player, 1, 0.05)) {
 				end = start.transform(dir);
 				AgilityHandler.failWalk(player, 2, start, end, end, Animation.create(1106), 15, getHitAmount(player), "You lost your balance!");
@@ -363,11 +369,23 @@ public final class BrimhavenCourse extends OptionHandler {
 		return this;
 	}
 
+	/** A low wall's two ends: the tile before it and the tile past it along its length (turned once or three times, it lies west to east). */
+	static Location[] lowWallEnds(Scenery wall) {
+		boolean alongX = wall.getRotation() % 2 != 0;
+		Location l = wall.getLocation();
+		return new Location[] { l.transform(alongX ? -1 : 0, alongX ? 0 : -1, 0), l.transform(alongX ? 2 : 0, alongX ? 0 : 2, 0) };
+	}
+
 	@Override
 	public Location getDestination(Node node, Node n) {
 		Scenery object = (Scenery) n;
 		Direction dir = object.getDirection();
 		switch (object.getId()) {
+		case 3565: {
+			// the nearer of the low wall's two ends, so a click from any side walks to where it is climbed from
+			Location[] ends = lowWallEnds(object);
+			return node.getLocation().getDistance(ends[0]) <= node.getLocation().getDistance(ends[1]) ? ends[0] : ends[1];
+		}
 		case 3566:
 			return n.getLocation().transform(dir.getStepX() << 1, dir.getStepY() << 1, 0);
 		case 3564:
