@@ -151,8 +151,11 @@ def plainly(key: str, level: str, value: str) -> str:
             lead = {"ok": "Fine", "warn": "Running low", "alert": "Almost out"}[level]
             return f"{lead}: {m[1]}% of {m[2]} free."
     elif kind == "swap":
-        if m := re.fullmatch(r"(\d+)% of (.+) in use", v):
-            return f"{m[1]}% of {m[2]} swap in use" + (" (the server is short of memory)." if level != "ok" else ".")
+        if m := re.fullmatch(r"(\d+)% of (.+) in use(?:; (.+) written out in 5 min)?", v):
+            if level == "ok" or not m[3]:
+                return f"Fine: {m[1]}% of {m[2]} swap in use" + (f", {m[3]} written out in the last 5 minutes." if m[3] else ".")
+            return (f"Swapping: {m[3]} of memory written out to swap every 5 minutes ({m[1]}% of {m[2]} swap in use). "
+                    "The server is short of memory.")
     elif kind == "load":
         if m := re.fullmatch(r"([\d.]+) ([\d.]+) ([\d.]+) on (\d+) cores", v):
             lead = {"ok": "Fine", "warn": "Busy", "alert": "Overloaded"}[level]
@@ -178,6 +181,7 @@ TIPS = {
     "prune": "The nightly clean-up did not run: old builds pile up on the disk. Not urgent.",
     "tls": "The website's certificate is not renewing: look at the web gateway's (tls container's) log.",
     "memory": "The server is short of memory: see what uses it.",
+    "swap": "The server is short of memory: see what uses it.",
 }
 
 
