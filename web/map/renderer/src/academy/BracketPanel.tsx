@@ -1,11 +1,12 @@
 // academy: a tournament's bracket over its whole-tournament replay (?tournament=<id>), top centre of the map: its kit,
 // seats and pot, every round a column (an 8-seat bracket whole; a bigger one an overview of every round's bars beside the
 // four pairs around the one being watched), the pair being watched outlined, the pairs before it decided and those
-// after it still to play. It follows the replay from pair to pair; a click on a pair plays it.
+// after it still to play. It follows the replay from pair to pair; a click on a pair plays it. Its title bar moves it.
 import { useState } from "react";
 
 import { PHONE } from "./Entity";
 import { shortName } from "./Replay";
+import { Dragged, useDrag } from "./ReplayPanels";
 import type { ReplayRow } from "./ReplayPanels";
 import "./BracketPanel.css";
 
@@ -53,10 +54,13 @@ export function playOrder(b: Bracket): [number, number][] {
 }
 
 type State = "done" | "live" | "todo";
+/** Where the bracket was dragged to, kept while the page is open: each tournament's opens there. */
+const placed: Dragged = {};
 
 export function BracketPanel(props: { bracket: Bracket; watching?: string; pick: (m: BracketMatch) => void }): JSX.Element {
     const { bracket: b, watching, pick } = props;
     const [open, setOpen] = useState(!PHONE); // a phone's screen is narrower than the bracket: its header until opened
+    const drag = useDrag(placed);
     const n = b.seats;
     const R = b.rounds.length;
     const order = playOrder(b);
@@ -173,8 +177,8 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
     const then = c0 + cols < R ? `Then ${Array.from({ length: R - c0 - cols }, (_, j) => roundName(pairs(c0 + cols + j))).join(", then the ")}` : "";
     const stage = w >= 0 ? roundName(pairs(cur)) + (pairs(cur) > 1 ? ` · ${curIdx + 1}` : "") : b.winner ? `${shortName(b.winner)} won` : "";
     return (
-        <section className="bk-panel" aria-label="Tournament bracket" style={{ width: open ? (focus ? 84 : 0) + treeW + 20 : undefined }}>
-            <div className="bk-top">
+        <section ref={drag.ref} className="bk-panel" aria-label="Tournament bracket" style={{ width: open ? (focus ? 84 : 0) + treeW + 20 : undefined, ...drag.style }}>
+            <div className="bk-top" {...drag.head}>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M4 2h8v3a4 4 0 0 1-8 0zM4 3H1.5v1.5A2.5 2.5 0 0 0 4 7M12 3h2.5v1.5A2.5 2.5 0 0 1 12 7M8 9v3M5 14h6" fill="none" stroke="#ffcc00" strokeWidth="1.6" />
                 </svg>

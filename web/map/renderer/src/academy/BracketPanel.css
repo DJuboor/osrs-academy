@@ -18,6 +18,8 @@
 }
 
 .bk-top {
+    cursor: move;
+    touch-action: none;
     display: flex;
     align-items: center;
     gap: 6px;

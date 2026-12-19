@@ -474,7 +474,7 @@ export function useDrag(kept: Dragged): {
         ref,
         head: {
             onPointerDown: (e) => {
-                if (e.button !== 0 || (e.target as HTMLElement).closest(".info-close") || !ref.current) return;
+                if (e.button !== 0 || (e.target as HTMLElement).closest(".info-close, button") || !ref.current) return;
                 const r = ref.current.getBoundingClientRect();
                 grab.current = { dx: e.clientX - r.left, dy: e.clientY - r.top };
                 e.currentTarget.setPointerCapture(e.pointerId);
