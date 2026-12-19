@@ -53,12 +53,10 @@ public final class AcademyMenu {
 		AcademyRunePouchWindow.swapQuantity();
 		AcademySeedVault.swapQuantity();
 		AcademyHouseOptions.firstOption(); // in building mode, Build and Remove are the house's left clicks
+		addDropAll();
 		swapLeftClick();
-		if (!Cs1ScriptRunner.isMenuOpen && Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) {
-			AcademyDropAll.addEntry(); // academy: Drop all, above the Swap entries
-			if (shiftSwaps) {
-				addSwapEntries();
-			}
+		if (!Cs1ScriptRunner.isMenuOpen && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && shiftSwaps) {
+			addSwapEntries();
 		}
 		if (!Cs1ScriptRunner.isMenuOpen) {
 			AcademyWiki.lookupMenu();
@@ -72,6 +70,14 @@ public final class AcademyMenu {
 		AcademyWatchStrip.menu();
 		AcademySubmenu.overflow(GameShell.canvasHeight); // a menu taller than the screen: its lowest rows under More options
 		AcademyDriver.menuBuilt();
+	}
+
+	/** Drop all, in the Shift menu (above the Swap entries) and wherever it is the target's chosen left click. */
+	static void addDropAll() {
+		boolean shift = !Cs1ScriptRunner.isMenuOpen && Keyboard.pressedKeys[Keyboard.KEY_SHIFT];
+		if (shift || MiniMenu.size > 0 && AcademyDropAll.DROP_ALL.equals(swaps().get(target(MiniMenu.size - 1)))) {
+			AcademyDropAll.addEntry();
+		}
 	}
 
 	/** The left click: the top entry's target's swap, else OSRS's defaults, promoted to the top. */
@@ -155,7 +161,8 @@ public final class AcademyMenu {
 		java.util.Map<String, JagString> bases = new java.util.HashMap<>();
 		for (int i = MiniMenu.size - 1; i >= 0; i--) {
 			JagString base = MiniMenu.opBases[i];
-			if (base == null || MiniMenu.actions[i] == ACTION || MiniMenu.actions[i] == AcademyRuneLiteClient.ACTION || target(i).isEmpty()) { // not RuneLite plugins' rows
+			boolean own = MiniMenu.actions[i] == ACTION && !AcademyDropAll.DROP_ALL.equals(String.valueOf(MiniMenu.ops[i])); // Drop all can be the left click
+			if (base == null || own || MiniMenu.actions[i] == AcademyRuneLiteClient.ACTION || target(i).isEmpty()) { // not RuneLite plugins' rows
 				continue;
 			}
 			String op = MiniMenu.ops[i].toString();
@@ -301,7 +308,7 @@ public final class AcademyMenu {
 		}
 	}
 
-	private static java.util.Map<String, String> swaps() {
+	static java.util.Map<String, String> swaps() {
 		if (swaps == null) {
 			swaps = new java.util.TreeMap<>();
 			try {

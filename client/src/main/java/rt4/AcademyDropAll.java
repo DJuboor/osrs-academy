@@ -3,15 +3,15 @@ package rt4;
 import java.util.stream.IntStream;
 
 /**
- * academy: "Drop all" in the Shift + right-click menu of a backpack item drops every one of that item:
- * the item's own Drop, sent slot by slot as clicking each would. Only an item whose
- * fifth option is Drop (a Destroy asks first, one item at a time), and only in the backpack.
+ * academy: "Drop all" in the Shift + right-click menu of a backpack item drops every one of that item at once: the
+ * item's own Drop, sent for every slot as clicking each would. Swap left-click offers it too, as the item's left click
+ * (AcademyMenu). Only an item whose fifth option is Drop (a Destroy asks first, one item at a time), and only in the
+ * backpack.
  */
 public final class AcademyDropAll {
 	static final int BACKPACK = 149, DROP_PACKET = 135;
-	/** The world takes at most 10 packets of one kind from a player in a tick and skips the rest (GameReadEvent:
-	 *  authentic), so a backpack of one item went 10, 10, 8 a click: 9 a tick, the rest next tick. */
-	static final int PER_TICK = 9;
+	/** The world takes a backpack's drops from a player in a tick (GameReadEvent), so all of them go together. */
+	static final int PER_TICK = 28;
 
 	/** A drop-all under way: the item (its id + 1, as objTypes holds it), its Drop entry's key and component, when the
 	 *  last batch went, and until when it may go on. */
@@ -44,7 +44,7 @@ public final class AcademyDropAll {
 		}
 	}
 
-	/** Drop all was chosen (AcademyMenu.run): every one of the item in [slot] of [comp], 9 a tick from now. */
+	/** Drop all was chosen (AcademyMenu.run): every one of the item in [slot] of [comp], from now. */
 	static void start(int slot, int comp, long k) {
 		Component backpack = InterfaceList.getComponent(comp);
 		if (backpack == null || backpack.objTypes == null || slot < 0 || slot >= backpack.objTypes.length || backpack.objTypes[slot] <= 0) {
@@ -58,8 +58,8 @@ public final class AcademyDropAll {
 		pump();
 	}
 
-	/** Each frame (Protocol): the next batch of a drop-all once a tick has passed since the last, read from the backpack
-	 *  as it is now (what has gone is gone; what moved is found where it is), until none of the item is left. */
+	/** Each frame (Protocol): the drops of a drop-all, and again once a tick has passed for any the world has not taken,
+	 *  read from the backpack as it is now (what has gone is gone; what moved is found where it is), until none is left. */
 	public static void pump() {
 		if (item <= 0) {
 			return;
