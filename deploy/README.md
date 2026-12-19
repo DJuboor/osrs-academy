@@ -353,7 +353,8 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
   - #ladder: once a day, the day before (each ladder's top three and a new #1, the duels and tournaments played, the
     tournaments' winners, the biggest upset among settled ratings and the top band's final to watch); at once, a Duel
     Tournament a player entered, six a day at most.
-  - #bench: new models, tasks and leaders.
+  - #bench: each model new to the board (its rank, rating, best and weakest tasks, a run's cost); a board cleared for a
+    rerun, or of a new Bench version, tells each model again.
   - #lab: releases, one a day at most.
 - **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the

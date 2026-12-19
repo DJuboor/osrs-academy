@@ -6,8 +6,8 @@
                          post's headline, "## " a section, "> " a plain sentence, "image: <url>" its picture; **bold** stays.
                          `NOTES=... just ship` runs it when the ship is done
     feed                 what is new on the site since the last run: in #ladder the day before, once a day, and a Duel
-                         Tournament a player entered; in #bench the board's new models, tasks and leaders; in #lab
-                         a release. The first run posts nothing: it records where things stand
+                         Tournament a player entered; in #bench each model new to the board; in #lab a release. The
+                         first run posts nothing: it records where things stand
     collect              each new post in the bugs and ideas forums as a report in the outbox
                          <data_dir>/discord/data/reports/, which reports.sh moves to the bucket beside the worlds'
                          (`just bugs inbox`, world "discord"). The bot's own threads are no reports
@@ -160,10 +160,6 @@ def num(v: float) -> str:
     return f"{v:,.0f}"
 
 
-def said(names: list[str]) -> str:
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
 def watch(site: str, link: str | None) -> list[str]:
     return [f"[Replay]({site}{link})"] if link else []
 
@@ -246,40 +242,42 @@ def ladder(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
     return posts, new
 
 
+def ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 < 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def bench(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
+    """A model new to the board in #bench, one post each: where it ranks, what it is best and worst at, and what a run
+    cost. A board cleared for a rerun, or of a new Bench version, starts over: each model is told again as it comes back."""
     b = get("/api/league")
-    rows = {}
-    for r in b["rows"]:
-        if r["kind"] == "bench" and r.get("rank") and r.get("model"):
-            rows[" ".join(filter(None, [r.get("title") or model_title(r["model"]), r.get("effort")]))] = r
-        elif r["kind"] == "reference" and r.get("version"):
-            rows[f"RL v{r['version']}"] = r
-        elif r["kind"] == "panel" and r["name"] == "baseline":
-            rows["Baseline"] = r
-    models = [n for n, r in rows.items() if r["kind"] == "bench"]
-    if not models:
-        return [], old  # a board cleared for a rerun: what comes back is told against the one before it
-    best = lambda t: max((n for n in rows if t in rows[n]["tasks"]), key=lambda n: rows[n]["tasks"][t]["rating"], default=None)
-    leaders = {t: n for t in b["tasks"] if (n := best(t))}
-    first = max(rows, key=lambda n: rows[n]["headline"])
-    was = old or {"models": [], "leaders": {}, "first": first}
-    new = {"models": (was["models"] + [n for n in models if n not in was["models"]])[-KEPT:], "leaders": {**was["leaders"], **leaders}, "first": first}
+    version = str(b.get("bench") or "")
+    rows = {" ".join(filter(None, [r.get("title") or model_title(r["model"]), r.get("effort")])): r
+            for r in b["rows"] if r["kind"] == "bench" and r.get("rank") and r.get("model")}
+    if not rows:
+        return [], old and old | {"models": []}
+    first = min(rows, key=lambda n: rows[n]["rank"])
     if not old:
-        return [], new
-    lines = []
-    for n in models:
-        if n not in old["models"]:
-            r = rows[n]
-            lines.append(f"• New model: {n}, " + (f"mean {num(r['headline'])}" if r["headline"] or "economy" not in r else f"trading mean {num(r['economy'])}"))
-    lines += [f"• New task: {task(t)}. {n} leads with {num(rows[n]['tasks'][t]['rating'])}" for t, n in leaders.items() if t not in old["leaders"]]
-    if first != old["first"]:
-        lines.append(f"• {first} leads overall with {num(rows[first]['headline'])}. Before: {old['first']}")
-    moved: dict[str, list[str]] = {}
-    for t, n in leaders.items():
-        if old["leaders"].get(t, n) != n:
-            moved.setdefault(n, []).append(f"{task(t)} ({num(rows[n]['tasks'][t]['rating'])})")
-    lines += [f"• {n} now leads {said(ts)}" for n, ts in moved.items()]
-    return [["bench", embed("Bench results", lines, f"{site}/bench")]] if lines else [], new
+        return [], {"version": version, "models": list(rows), "first": first}
+    known = old["models"] if old.get("version", version) == version else []
+    posts = []
+    for n in sorted((n for n in rows if n not in known), key=lambda n: rows[n]["rank"]):
+        r = rows[n]
+        lead = {t for t in b["tasks"] if t in r["tasks"] and all(r["tasks"][t]["rating"] >= o["tasks"][t]["rating"] for o in rows.values() if t in o["tasks"])}
+        mine = sorted(r["tasks"], key=lambda t: -r["tasks"][t]["rating"])
+        say = lambda t: f"{task(t)} {num(r['tasks'][t]['rating'])}" + (f" ({r['tasks'][t]['measure']['said']})" if (r["tasks"][t].get("measure") or {}).get("said") else "")
+        rating = (f"Rating **{num(r['headline'])}**" + (f" ({num(r['headline_lo'])} to {num(r['headline_hi'])})" if r.get("headline_lo") is not None else "")
+                  if r["headline"] or "economy" not in r else f"Trading rating **{num(r['economy'])}**")
+        top = f", the new #1 ahead of {old['first']}" if n == first and old["first"] != n and old["first"] in rows else ""
+        per = [f"${r['cost_usd']:,.2f}" if r.get("cost_usd") is not None else "", f"{r['runtime_s'] / 60:.0f} min" if r.get("runtime_s") else "",
+               f"{r['tool_calls']:.0f} tool calls" if r.get("tool_calls") else ""]
+        posts.append(["bench", embed(f"📊 {n}: {ordinal(r['rank'])} of {len(rows)} on the Bench", [rating + top + "."], f"{site}/bench", color=PURPLE,
+                                     thumbnail={"url": f"{site}/icon/item/{ORB}.png"},
+                                     footer={"text": " · ".join(filter(None, [f"Bench v{version}" if version else "", model_title(r.get("agent") or "")]))},
+                                     fields=fields(("Best at", "\n".join(("👑 " if t in lead else "") + say(t) for t in mine[:3])),
+                                                   ("Weakest at", "\n".join(say(t) for t in mine[-2:] if t not in lead)),
+                                                   (f"Leads {len(lead)} of {len(b['tasks'])} tasks", ", ".join([task(t) for t in mine if t in lead][:6]) + (", ..." if len(lead) > 6 else "")),
+                                                   ("A task's run", ", ".join(filter(None, per)))))])
+    return posts, {"version": version, "models": (known + [n for n in rows if n not in known])[-KEPT:], "first": first}
 
 
 def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict | None]:

@@ -126,17 +126,31 @@ def test_a_tournament_a_player_entered_is_told_at_once_without_their_name():
     assert state["day"]["players"] == discord.TOURNAMENTS_A_DAY + 2 and state["day"]["wins"] == {"Kree (champion)": discord.TOURNAMENTS_A_DAY + 2}
 
 
-def test_the_board_tells_new_models_tasks_and_leaders_and_a_cleared_one_tells_nothing():
-    r = lambda model, title, headline, **tasks: {"name": model, "kind": "bench", "model": model, "title": title, "effort": "max", "rank": 1, "headline": headline,
-                                                 "tasks": {k.replace("_", "-"): {"rating": v} for k, v in tasks.items()}}
-    opus, fable = r("claude-opus-5-5", "Claude Opus 5.5", 1300, jad=1200, corp=1600), r("claude-fable-5-2", "Claude Fable 5.2", 1400, jad=1500, corp=1100, fight_pit=900)
-    run = lambda tasks, rows, old: discord.bench(lambda p: {"tasks": tasks, "rows": rows}, old, NOW, SITE)
-    posts, state = run(["jad", "corp"], [opus], None)
-    assert posts == [] and run(["jad", "corp"], [opus], state)[0] == [] and run([], [], state) == ([], state)
-    ((channel, body),), state = run(["jad", "corp", "fight-pit"], [opus, fable], state)
-    assert channel == "bench" and body["embeds"][0]["description"].splitlines() == [
-        "• New model: Claude Fable 5.2 max, mean 1,400", "• New task: Fight Pit. Claude Fable 5.2 max leads with 900",
-        "• Claude Fable 5.2 max leads overall with 1,400. Before: Claude Opus 5.5 max", "• Claude Fable 5.2 max now leads Fight Caves (1,500)"]
+def league(rows, version="0.2.0", tasks=("jad", "corp", "fight-pit")):
+    return lambda p: {"bench": version, "tasks": list(tasks), "rows": rows}
+
+
+def test_each_model_new_to_the_board_gets_a_post_and_a_new_benchs_board_tells_them_again():
+    said = lambda v, s="": {"rating": v, **({"measure": {"said": s}} if s else {})}
+    r = lambda model, title, rank, headline, **tasks: {"name": model, "kind": "bench", "model": model, "title": title, "effort": "max", "rank": rank, "agent": "claude-code",
+                                                       "headline": headline, "headline_lo": headline - 50, "headline_hi": headline + 40, "cost_usd": 7.46, "runtime_s": 1552, "tool_calls": 56.8,
+                                                       "tasks": {k.replace("_", "-"): v for k, v in tasks.items()}}
+    opus = r("claude-opus-5-5", "Claude Opus 5.5", 1, 1300, jad=said(1200), corp=said(1600), fight_pit=said(1000))
+    fable = r("claude-fable-5-2", "Claude Fable 5.2", 1, 1400, jad=said(1500, "100% completed"), corp=said(1100), fight_pit=said(900))
+    posts, state = discord.bench(league([opus]), None, NOW, SITE)
+    assert posts == [] and discord.bench(league([opus]), state, NOW, SITE)[0] == []
+    ((channel, body),), state = discord.bench(league([fable, opus | {"rank": 2}]), state, NOW, SITE)
+    e = body["embeds"][0]
+    assert channel == "bench" and e["title"] == "📊 Claude Fable 5.2 max: 1st of 2 on the Bench" and e["url"] == "https://x.org/bench"
+    assert e["description"] == "Rating **1,400** (1,350 to 1,440), the new #1 ahead of Claude Opus 5.5 max."
+    assert {f["name"]: f["value"] for f in e["fields"]} == {"Best at": "👑 Fight Caves 1,500 (100% completed)\nCorp 1,100\nFight Pit 900", "Weakest at": "Corp 1,100\nFight Pit 900",
+                                                         "Leads 1 of 3 tasks": "Fight Caves", "A task's run": "$7.46, 26 min, 57 tool calls"}
+    assert e["footer"] == {"text": "Bench v0.2.0 · Claude Code"}
+    # a new Bench's board, or one cleared for a rerun: each model comes back as new
+    posts, _ = discord.bench(league([opus], "0.3.0"), state, NOW, SITE)
+    assert [p[1]["embeds"][0]["title"] for p in posts] == ["📊 Claude Opus 5.5 max: 1st of 1 on the Bench"]
+    posts, cleared = discord.bench(league([]), state, NOW, SITE)
+    assert posts == [] and len(discord.bench(league([opus]), cleared, NOW, SITE)[0]) == 1
 
 
 def test_a_release_tells_its_mean_and_only_what_moved_past_the_intervals():
