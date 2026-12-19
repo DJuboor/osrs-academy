@@ -49,8 +49,8 @@ import java.io.File
         private const val DB = "closed_economy_test.db"
         private const val GE = "closed_economy_ge/"
         /**
-         * Recipes the operator has decided may pay, by how their label here begins. Runecrafting (2026-12-16): essence bought
-         * and carried to an altar may come back as runes worth more; it takes the level and the walk.
+         * Recipes the operator has decided may pay, by how their label here begins. Runecrafting: essence bought and
+         * carried to an altar may come back as runes worth more; it takes the level and the walk.
          */
         private val ALLOWED = setOf("runecraft ")
         private fun allowed(what: String) = ALLOWED.any { what.startsWith(it) }
@@ -205,7 +205,7 @@ import java.io.File
         for ((sigil, shield) in listOf(13746 to 13738, 13748 to 13740, 13750 to 13742, 13752 to 13744)) add("spirit shield $shield", listOf(13736 to 1, sigil to 1), listOf(shield to 1))
         add("crystal key", listOf(985 to 1, 987 to 1), listOf(989 to 1))
         add("dragon platebody", listOf(14472 to 1, 14474 to 1, 14476 to 1), listOf(14479 to 1))
-        // ---- the second pass (2026-12-16): the makings outside the skills' main tables ----
+        // ---- the second pass: the makings outside the skills' main tables ----
         // What a filled container leaves behind once its filling is used
         val empties = mapOf(Items.BUCKET_OF_WATER_1929 to Items.BUCKET_1925, Items.BOWL_OF_WATER_1921 to Items.BOWL_1923, Items.JUG_OF_WATER_1937 to Items.JUG_1935,
             Items.COMPOST_6032 to Items.BUCKET_1925, Items.FRIED_MUSHROOMS_7082 to Items.BOWL_1923, Items.BUCKET_OF_MILK_1927 to Items.BUCKET_1925)
@@ -276,7 +276,7 @@ import java.io.File
         // The impling jar: anchovy oil and a flower make repellent, repellent and a butterfly jar make the jar (ImpJarCreatePlugin)
         for (flower in (2460..2476 step 2) + listOf(6010, 6012)) add("imp repellent $flower", listOf(11264 to 1, flower to 1), listOf(Items.IMP_REPELLENT_11262 to 1))
         add("impling jar", listOf(Items.IMP_REPELLENT_11262 to 1, 10012 to 1), listOf(Items.IMPLING_JAR_11260 to 1))
-        // ---- the third pass (2026-12-16) ----
+        // ---- the third pass ----
         // The lamp oil still: a dose of swamp tar fills a lamp or lantern (ImpJarCreatePlugin)
         for ((empty, full) in listOf(4525 to 4522, 4535 to 4537, 4546 to 4548)) add("oil $empty", listOf(empty to 1, Items.SWAMP_TAR_1939 to 1), listOf(full to 1))
         // Coconuts (CoconutListener), snelms (SnelmCraftPlugin), limestone, glass from sand, studs, the loom, the clockmaker's bench
@@ -298,8 +298,8 @@ import java.io.File
         // Pyre logs: a log and its doses of sacred oil (MorttonPyres), bought by the four-dose vial
         for ((log, pyre, doses) in listOf(Triple(1511, 3438, 2), Triple(1521, 3440, 2), Triple(1519, 3442, 3), Triple(1517, 3444, 3), Triple(1515, 3446, 4), Triple(1513, 3448, 4)))
             add("pyre $pyre", listOf(log to 4, 3430 to doses), listOf(pyre to 4))
-        // Barbarian fish under a knife (FishCuttingPulse): half the cuts give roe or caviar, so two fish a roe (as upstream's
-        // Conversions has it since 2026-12-17: four fish, two roe)
+        // Barbarian fish under a knife (FishCuttingPulse): half the cuts give roe or caviar, so two fish a roe (as
+        // Conversions has it: four fish, two roe)
         add("cut leaping trout", listOf(11328 to 2), listOf(Items.ROE_11324 to 1), 0, listOf(Items.FISH_OFFCUTS_11334 to 1))
         add("cut leaping salmon", listOf(11330 to 2), listOf(Items.ROE_11324 to 1), 0, listOf(Items.FISH_OFFCUTS_11334 to 1))
         add("cut leaping sturgeon", listOf(11332 to 2), listOf(Items.CAVIAR_11326 to 1), 0, listOf(Items.FISH_OFFCUTS_11334 to 1))
