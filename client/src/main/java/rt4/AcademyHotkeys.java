@@ -74,10 +74,14 @@ public final class AcademyHotkeys {
 		if (!function && (!AcademyChat.enterChat || AcademyChat.typing || AcademyPrompt.isOpen() || AcademyCopilot.typing || AcademyChat.promptOpen())) {
 			return false; // the key is someone's typing
 		}
-		// a number answers the open dialogue only (AcademyChat): its press comes as the key (16-24) with no character, then
-		// its character with no key (Keyboard), so either one is the number
-		if ((c >= '1' && c <= '9' || code >= 16 && code <= 24) && AcademyChat.dialogueButtonCount() > 0) {
+		// a number answers an open menu that takes numbers only (AcademyChat): a dialogue's options, Make-X, the build menu;
+		// its press comes as the key (16-24) with no character, then its character with no key (Keyboard), so either one is
+		// the number
+		if ((c >= '1' && c <= '9' || code >= 16 && code <= 24) && (AcademyChat.dialogueButtonCount() > 0 || AcademyMakeX.isOpen() || AcademyBuildMenu.isOpen())) {
 			return false;
+		}
+		if (!function && (AcademyPortalNexus.isOpen() || AcademyJewelleryBox.isOpen())) {
+			return false; // their places are 1-9, then letters: every key but a function key is theirs
 		}
 		for (int i = 0; i < keys.length; i++) {
 			if (keys[i] == code) {

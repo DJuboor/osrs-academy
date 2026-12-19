@@ -84,7 +84,7 @@ public final class AcademyBuildMenu {
 		return n < 0 || n >= PIECES || obj < 0 || !buildable ? -1 : SLOTS[n];
 	}
 
-	private static boolean isOpen() {
+	static boolean isOpen() {
 		for (ComponentPointer p = (ComponentPointer) InterfaceList.openInterfaces.head(); p != null; p = (ComponentPointer) InterfaceList.openInterfaces.next()) {
 			if (p.interfaceId == IFACE) {
 				return true;

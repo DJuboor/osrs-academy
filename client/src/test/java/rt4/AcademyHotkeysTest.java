@@ -49,4 +49,36 @@ public class AcademyHotkeysTest {
 			InterfaceList.keyQueueSize = 0;
 		}
 	}
+	/** A number key bound to a tab builds from an open build menu only (a player's report: a number in Construction's
+	 *  build menu also opened and closed the tab bound to it). */
+	@Test
+	public void aNumberKeyBuildsFromAnOpenBuildMenuNotItsTab() {
+		HashTable savedOpen = InterfaceList.openInterfaces;
+		int savedState = client.gameState, savedKey = AcademyHotkeys.keys[3];
+		int one = 16; // the client's code for the 1 key
+		try {
+			InterfaceList.openInterfaces = new HashTable(8);
+			ComponentPointer p = new ComponentPointer();
+			p.interfaceId = AcademyBuildMenu.IFACE; // the build menu in the main screen
+			p.type = 0;
+			InterfaceList.openInterfaces.put(p, 548L << 16 | 11);
+			client.gameState = 30;
+			AcademyHotkeys.keys[3] = one; // Inventory on 1
+			InterfaceList.keyCodes[0] = one;
+			InterfaceList.keyChars[0] = -1;
+			InterfaceList.keyCodes[1] = -1;
+			InterfaceList.keyChars[1] = '1';
+			InterfaceList.keyQueueSize = 2;
+
+			AcademyHotkeys.filterKeys();
+
+			assertEquals("the 1 key's press and its character are left for the build menu", 2, InterfaceList.keyQueueSize);
+			assertEquals(one, InterfaceList.keyCodes[0]);
+		} finally {
+			InterfaceList.openInterfaces = savedOpen;
+			client.gameState = savedState;
+			AcademyHotkeys.keys[3] = savedKey;
+			InterfaceList.keyQueueSize = 0;
+		}
+	}
 }
