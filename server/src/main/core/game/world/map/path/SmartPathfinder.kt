@@ -18,8 +18,10 @@ import java.awt.image.BufferedImage
 class SmartPathfinder
 /**
  * Constructs a new `SmartPathfinder` `Object`.
+ * academy: [reach], how far a destination may be before it is cut short (0: server.max_pathfind_dist), and
+ * [breadthFirst], the game client's breadth-first search whatever smartpathfinder_bfs says (Pathfinder.WALK's).
  */
-internal constructor() : Pathfinder() {
+@JvmOverloads internal constructor(private val reach: Int = 0, private val breadthFirst: Boolean = false) : Pathfinder() {
     /**
      * The x-queue.
      */
@@ -110,10 +112,11 @@ internal constructor() : Pathfinder() {
         var vec = Vector.betweenLocs(start!!, dest!!)
         var mag = kotlin.math.floor(vec.magnitude())
         var end = dest!!
-        if (mag > ServerConstants.MAX_PATHFIND_DISTANCE) {
+        val max = if (reach > 0) reach else ServerConstants.MAX_PATHFIND_DISTANCE
+        if (mag > max) {
             try {
                 if (mag < 50.0) { //truncate the path if it's realistically long
-                    vec = vec.normalized() * (ServerConstants.MAX_PATHFIND_DISTANCE - 1)
+                    vec = vec.normalized() * (max - 1)
                     end = start!!.transform(vec)
                 } else throw Exception("Pathfinding distance exceeds server max! -> " + mag.toString() + " {" + start + "->" + end + "}")
             } catch (e: Exception) {
@@ -144,7 +147,7 @@ internal constructor() : Pathfinder() {
         check(curX, curY, 99, 0)
         try {
             if (moverSize < 2) {
-                if(GameWorld.settings?.smartpathfinder_bfs ?: false) {
+                if(breadthFirst || (GameWorld.settings?.smartpathfinder_bfs ?: false)) {
                     checkSingleTraversal(end, sizeX, sizeY, type, rotation, walkingFlag, location, clipMaskSupplier!!)
                 } else {
                     checkSingleTraversalAstar(end, sizeX, sizeY, type, rotation, walkingFlag, location, clipMaskSupplier!!)

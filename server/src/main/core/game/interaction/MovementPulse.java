@@ -478,7 +478,12 @@ public abstract class MovementPulse extends Pulse {
             Path found = PathPrefetch.take(this, (Entity) to);
             if (found != null) return found;
         }
-        return Pathfinder.find(mover, to, true, pathfinder);
+        return Pathfinder.find(mover, to, true, searcher());
+    }
+
+    /** academy: the pathfinder this pulse's searches run: a person's own walk searches as their client did (Pathfinder.WALK). */
+    Pathfinder searcher() {
+        return pathfinder == Pathfinder.SMART && Pathfinder.isPerson(mover) ? Pathfinder.WALK : pathfinder;
     }
 
     /** academy: the tick this pulse last searched a path towards an entity (a fighter closing on its target does every tick). */

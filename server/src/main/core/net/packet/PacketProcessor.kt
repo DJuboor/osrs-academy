@@ -567,8 +567,9 @@ object PacketProcessor {
         var canWalk = !player.locks.isMovementLocked
 
         val vec = Vector.betweenLocs(player.location, loc)
-        if (vec.magnitude() > ServerConstants.MAX_PATHFIND_DISTANCE) {
-            val newVec = vec.normalized() * (ServerConstants.MAX_PATHFIND_DISTANCE - 1)
+        val reach = core.game.world.map.path.Pathfinder.reach(player) // academy: a person's click is walked across the scene
+        if (vec.magnitude() > reach) {
+            val newVec = vec.normalized() * (reach - 1)
             loc = player.location.transform(newVec)
         }
 

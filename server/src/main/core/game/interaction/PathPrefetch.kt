@@ -34,7 +34,7 @@ object PathPrefetch {
     /** A path found for a walk's next search: from [start] for a mover of [size] to [end] (up to an entity [around]
      *  tiles a side standing there, when not 0), reading the tiles in [read] (x0, y0, x1, y1) when their regions' change
      *  count was [epoch]. */
-    private class Found(val start: Location, val size: Int, val end: Location, val around: Int = 0) {
+    private class Found(val start: Location, val size: Int, val end: Location, val around: Int = 0, val person: Boolean = false) {
         var path: Path? = null
         var read = IntArray(4)
         var epoch = 0L
@@ -52,6 +52,8 @@ object PathPrefetch {
     fun counts(): Triple<Int, Int, Int> = Triple(taken, refused, differed).also { taken = 0; refused = 0; differed = 0 }
 
     private val finders = ThreadLocal.withInitial { SmartPathfinder() }
+    /** A person's walks search as Pathfinder.WALK does: across the scene, breadth-first. */
+    private val walkFinders = ThreadLocal.withInitial { SmartPathfinder(core.game.world.map.path.Pathfinder.SCENE_REACH, true) }
 
     /** Before the tick's pulses run (PulseRunner.updateAll): the paths [pulses]' walks are about to ask for. */
     @JvmStatic fun prefetch(pulses: Collection<Pulse>) {
@@ -67,7 +69,8 @@ object PathPrefetch {
             val end = p.prefetchEnd()
             // copies: a Location can change in place
             val to: core.game.node.Node = end ?: p.prefetchFollow() ?: continue
-            walks += if (to is Location) Found(Location.create(mover.location), mover.size(), Location.create(to)) else Found(Location.create(mover.location), mover.size(), Location.create(to.location), to.size())
+            val person = p.searcher() === core.game.world.map.path.Pathfinder.WALK
+            walks += if (to is Location) Found(Location.create(mover.location), mover.size(), Location.create(to), person = person) else Found(Location.create(mover.location), mover.size(), Location.create(to.location), to.size(), person)
             owners += p
         }
         if (walks.size < (if (mode == Mode.ALWAYS) 1 else MIN)) return
@@ -100,7 +103,7 @@ object PathPrefetch {
         if (!ok) { refused++; return null }
         taken++
         if (verify) {
-            val now = core.game.world.map.path.Pathfinder.find(pulse.getMover(), to, true, core.game.world.map.path.Pathfinder.SMART)
+            val now = core.game.world.map.path.Pathfinder.find(pulse.getMover(), to, true, pulse.searcher())
             if (!same(now, f.path!!)) differed++
         }
         return f.path
@@ -117,7 +120,7 @@ object PathPrefetch {
      *  had to change the map. */
     private fun find(f: Found) {
         val peek = Peek()
-        val path = finders.get().find(f.start, f.size, f.end, f.around, f.around, 0, 0, 0, true, peek) // as Pathfinder.find: a tile, or up to an entity
+        val path = (if (f.person) walkFinders else finders).get().find(f.start, f.size, f.end, f.around, f.around, 0, 0, 0, true, peek) // as Pathfinder.find: a tile, or up to an entity
         if (peek.unready) return
         f.path = path
         f.read = if (peek.x0 > peek.x1) intArrayOf(f.start.x, f.start.y, f.start.x, f.start.y) else intArrayOf(peek.x0, peek.y0, peek.x1, peek.y1)

@@ -1,5 +1,7 @@
 package core.game.world.map.path;
 
+import core.ServerConstants;
+import core.game.node.entity.player.Player;
 import core.game.node.Node;
 import core.game.node.entity.Entity;
 import core.game.node.entity.npc.NPC;
@@ -24,6 +26,31 @@ public abstract class Pathfinder {
 	 * The smart path finder.
 	 */
 	public static final SmartPathfinder SMART = new SmartPathfinder();
+
+	/**
+	 * academy: how far a person's own walk is searched in one go: the whole scene the search reads (its 104 tiles start 48
+	 * to 55 tiles west and south of the mover), as the game's client searched a click. The engine's
+	 * server.max_pathfind_dist (25) cut a longer walk into straight-line hops of 25 tiles, each to the nearest tile it could
+	 * reach to a point the line crossed: through walls (a dungeon's rooms) that was a detour or a stop by a wall.
+	 */
+	public static final int SCENE_REACH = 48;
+
+	/**
+	 * academy: a person's own walk (a click on the ground, the minimap or something to use): searched to the end across
+	 * the scene ({@link #SCENE_REACH}) with the game client's breadth-first route, as the client walked it. Bots, monsters
+	 * and the rest keep {@link #SMART}. Game thread only (PathPrefetch keeps one a thread).
+	 */
+	public static final SmartPathfinder WALK = new SmartPathfinder(SCENE_REACH, true);
+
+	/** academy: how far [mover]'s walk is searched before it is cut into hops: a person's the scene, else the engine's limit. */
+	public static int reach(Entity mover) {
+		return isPerson(mover) ? Math.max(SCENE_REACH, ServerConstants.MAX_PATHFIND_DISTANCE) : ServerConstants.MAX_PATHFIND_DISTANCE;
+	}
+
+	/** academy: a person at a client (or their own agent), not a server bot. */
+	public static boolean isPerson(Entity mover) {
+		return mover instanceof Player && !((Player) mover).isArtificial();
+	}
 
 	/**
 	 * The dumb path finder.
