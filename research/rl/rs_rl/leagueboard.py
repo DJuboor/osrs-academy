@@ -326,7 +326,8 @@ def combined(task: str, cells: list[dict]) -> dict:
 
 def flipped(row: dict) -> dict:
     """A match game's row from the other player's side."""
-    return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])}
+    return row | {"a": row["b"], "b": row["a"], "result": {"win": "loss", "loss": "win"}.get(row["result"], row["result"])} \
+        | ({"share": round(1 - row["share"], 4)} if "share" in row else {})
 
 
 def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, threads: int, path: pathlib.Path | None = None,
@@ -373,7 +374,7 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
         kept |= {f"{ids[a.name]} {ids[b.name]}": games[a.name, b.name] for a, b in todo
                  if (a.name, b.name) in games and not {a.name, b.name} & failed}
         rows = [r for rs in games.values() for r in rs]
-        out, measures = g.h2h_duel(rows), measured(rows)
+        out, measures = g.h2h_games(rows), measured(rows)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(kept) + "\n")
     log.info("%s: %d of %d %s played, the rest kept", task, len(todo), len(players) if kind == "score" else len(g.pairs(players)),

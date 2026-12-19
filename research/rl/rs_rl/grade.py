@@ -24,8 +24,10 @@ rate, its time and the waves a failed run cleared, a boss's kills an hour and da
 rate against its opponents, a team game's captures, points or fighters standing and its margin over the other side.
 
 Every opponent meets on the same seeds: each pairing, group or bot is its own kernel batch reset from the seeds' master
-seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), a draw half a win
-(a scored task's seed split by the two scores' shares, h2h_scores, so the top never saturates):
+seed, so a seed's game starts alike for everyone. Ratings are Bradley-Terry's (rs_rl.record.elo), each game or seed split
+between its two sides so a rating keeps rising with the margin: a scored task's seed by the two scores' shares (h2h_scores), a match's
+or a round's game half by its result and half by the hitpoints each side dealt, or the game's own count where it runs on
+(share, h2h_games):
 the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed (a round's
 fitted together: rate_beside), with a
 95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
@@ -627,6 +629,22 @@ MARGINS = {"castle-wars": "captures", "stealing-creation": "points", "clan-wars"
            **dict.fromkeys(SIZES, "fighters standing")}
 
 
+# what splits a game between its sides beside its result (share): the game's own count where it runs on through the game
+# (Fist of Guthix's charges, Stealing Creation's points), else the hitpoints each side dealt (a duel's or a fight's whole
+# story, and in Castle Wars and Clan Wars finer than the captures or the fighters left, which a knock-out or a 1-0 caps)
+SPLITS = ("fist-of-guthix", "stealing-creation")
+POINTS = {"win": 1.0, "draw": 0.5, "loss": 0.0}
+
+
+def share(result: str, x: float, y: float) -> float:
+    """Side a's share of a game: half its result (a win 1, a draw a half), half its split of the count that carries the
+    margin ([x] its own, [y] the other side's: x / (x + y), even where both are 0). A win is worth a half to a whole and
+    a loss nothing to a half, so a bot that beats every member of the panel still rises with how far it wins by, where
+    counting a game whole held it at the panel's ceiling."""
+    x, y = max(float(x), 0.0), max(float(y), 0.0)
+    return round((POINTS[result] + (x / (x + y) if x + y > 0 else 0.5)) / 2, 4)
+
+
 def margin(task: str, info: np.ndarray, a: list[int]) -> dict[str, float]:
     """A match's count (MARGINS) for side a and against it, from the last step's info; nothing for a task without one."""
     return {"for": float(info[a[0], 4]), "against": float(info[a[0], 5])} if task in MARGINS else {}
@@ -688,15 +706,17 @@ def match(task: str, pairings: list[tuple[Player, Player]], seeds: dict, threads
             ended = (env.term | env.trunc).astype(bool).reshape(games, seats).any(1)
             for q in np.flatnonzero(live[g] & ended):
                 ra, rb = side_rows[0][q], side_rows[1][q]
-                out.append({"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": t + 1,
-                            "result": outcome(task, env.info, ra, rb, acc[g])} | margin(task, env.info, ra))
+                result = outcome(task, env.info, ra, rb, acc[g])
+                x, y = (env.info[ra[0], 4], env.info[ra[0], 5]) if task in SPLITS else (acc[g]["dealt"][ra].sum(), acc[g]["dealt"][rb].sum())
+                out.append({"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": t + 1, "result": result,
+                            "share": share(result, x, y)} | margin(task, env.info, ra))
                 live[g][q] = False
                 for x in tapes:
                     if x.g == g and x.q == q:
                         x.finish(env, out[-1])
             prev[g] = ended & ~live[g]
     for g, (a, b) in enumerate(pairings):
-        out += [{"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": -1, "result": "draw"} for q in np.flatnonzero(live[g])]
+        out += [{"a": a.name, "b": b.name, "seed": at[q][0], "side": at[q][1], "ticks": -1, "result": "draw", "share": 0.5} for q in np.flatnonzero(live[g])]
         envs[g].close()
     return out
 
@@ -781,12 +801,16 @@ def rounds(task: str, groups: list[tuple[list[Player], list[int]]], seeds: dict,
 def _placed(players: list[Player], place: np.ndarray, seed: int, seating: int, ticks: int, dealt: np.ndarray | None = None) -> list[dict]:
     """A round's places as a head-to-head row for each pair of its players: a place is the players out before it (the
     victor's the most), -1 for one standing at the end of the budget, which ranks above every fall; two alike, the one
-    that dealt more hitpoints ([dealt]) above."""
+    that dealt more hitpoints ([dealt]) above. Each row's share splits the pair's game by the hitpoints each dealt."""
     d = np.zeros(len(players)) if dealt is None else dealt
     key = [(r, x) for r, x in zip(np.where(place < 0, len(players), place), d)]
-    return [{"a": players[i].name, "b": players[j].name, "seed": seed, "side": seating, "ticks": ticks,
-             "result": "win" if key[i] > key[j] else "loss" if key[i] < key[j] else "draw"}
-            for i in range(len(players)) for j in range(i + 1, len(players))]
+    rows = []
+    for i in range(len(players)):
+        for j in range(i + 1, len(players)):
+            result = "win" if key[i] > key[j] else "loss" if key[i] < key[j] else "draw"
+            rows.append({"a": players[i].name, "b": players[j].name, "seed": seed, "side": seating, "ticks": ticks, "result": result,
+                         "share": share(result, d[i], d[j])})
+    return rows
 
 
 SCORES = {"jad": "a kill of TzTok-Jad 2 plus the share of the 20,000-tick budget left; a failed run the waves cleared and the share of Jad's hitpoints dealt, over 63",
@@ -997,11 +1021,26 @@ def jad(players: list[Player], seeds: dict, threads: int = 2) -> dict[str, list[
 # ---- results to head-to-head records and ratings ----
 
 def h2h_duel(rows: list[dict]) -> dict[str, dict[str, list[int]]]:
-    """{a: {b: [wins, losses, draws]}} from duel rows."""
+    """{a: {b: [wins, losses, draws]}} from match or round rows, each game whole by its result (a head-to-head's record;
+    the ratings' is h2h_games)."""
     h: dict[str, dict[str, list[int]]] = {}
     for r in rows:
         w = h.setdefault(r["a"], {}).setdefault(r["b"], [0, 0, 0])
         w[{"win": 0, "loss": 1, "draw": 2}[r["result"]]] += 1
+    return h
+
+
+def h2h_games(rows: list[dict]) -> dict[str, dict[str, list[float]]]:
+    """{a: {b: [w, l, d]}} from match or round rows, the ratings' record: each game split by its share (share; its result
+    whole in a row without one), an even share a draw."""
+    h: dict[str, dict[str, list[float]]] = {}
+    for r in rows:
+        w = h.setdefault(r["a"], {}).setdefault(r["b"], [0.0, 0.0, 0])
+        s = float(r.get("share", POINTS[r["result"]]))
+        if s == 0.5:
+            w[2] += 1
+        else:
+            w[0], w[1] = round(w[0] + s, 4), round(w[1] + 1 - s, 4)
     return h
 
 
@@ -1244,7 +1283,7 @@ def play(task: str, players: list[Player], seeds: dict, threads: int, against: P
         pairings = pairs(players) if against is None else [(against, p) for p in players]
         parts = sharded(lambda part, th: match(task, part, seeds, th, kits), pairings, list, threads, procs, what=task)
     rows = [r for part in parts for r in part]
-    return h2h_duel(rows), {"fights": rows}
+    return h2h_games(rows), {"fights": rows}
 
 
 def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: Teams | None = None) -> tuple[dict, dict]:
@@ -1312,7 +1351,7 @@ def beside(task: str, bot: Player, panel: list[Player], extra: list[Player], see
                     for r in match(task, [(bot, p)], first(seeds, max(1, n // per)), th, kits, side=i if n == 1 else None)]
         parts = sharded(run, hands, lambda hand: [bot, *(p for p, _, _ in hand)], threads, len(hands), what=task)
     rows = [r for part in parts for r in part]
-    return h2h_duel(rows), {"fights": rows}
+    return h2h_games(rows), {"fights": rows}
 
 
 def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_path: str | pathlib.Path, out: str | pathlib.Path,

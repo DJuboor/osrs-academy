@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import time
+from itertools import combinations
 
 import numpy as np
 import pytest
@@ -55,6 +56,52 @@ def test_a_bot_far_stronger_than_the_whole_panel_rates_above_one_that_merely_bea
     # Then both rate above the baseline, and the far one by about 400 log10(3) over it
     assert 1000 < rated["ahead"] < rated["far"], rated
     assert abs(rated["far"] - 1000 - 400 * np.log10(3)) < 40, rated
+
+
+def test_a_game_splits_half_by_its_result_and_half_by_what_each_side_dealt():
+    # a win dealing all the hitpoints is the whole game, an even fight's win three quarters, its loss a quarter
+    assert g.share("win", 99, 0) == 1.0 and g.share("win", 99, 99) == 0.75 and g.share("loss", 99, 99) == 0.25
+    assert g.share("draw", 0, 0) == 0.5 and g.share("loss", 0, 50) == 0.0
+    rows = [{"a": "a", "b": "b", "result": "win", "share": 0.9}, {"a": "a", "b": "b", "result": "draw", "share": 0.5},
+            {"a": "a", "b": "b", "result": "loss"}]
+    assert g.h2h_games(rows) == {"a": {"b": [0.9, 1.1, 1]}}
+    assert g.h2h_duel(rows) == {"a": {"b": [1, 1, 1]}}
+
+
+def _games(a: str, b: str, n: int, result: str, x: float, y: float) -> list[dict]:
+    return [{"a": a, "b": b, "seed": j, "side": 0, "result": result, "share": g.share(result, x, y)} for j in range(n)]
+
+
+def test_a_bot_far_stronger_than_the_whole_panel_rates_above_one_that_merely_beats_it_in_a_match():
+    # Given a duel's panel, the baseline beating the others with hitpoints to spare, and two bots that win every game
+    # against every member: one at the end of an even fight, the other dealing every hitpoint and taking none
+    panel_rows = (_games("baseline", "sparring", 32, "win", 99, 60) + _games("baseline", "starter", 32, "win", 99, 30)
+                  + _games("sparring", "starter", 16, "win", 99, 80) + _games("sparring", "starter", 16, "loss", 80, 99))
+    panel_h2h = g.h2h_games(panel_rows)
+    rated = {}
+    for bot, took in (("ahead", 95), ("far", 0)):
+        mine = g.h2h_games([r for n in ("baseline", "sparring", "starter") for r in _games(bot, n, 32, "win", 99, took)])
+        rated[bot] = g.rate_beside("duel-kits", mine, panel_h2h)[0][bot]
+    # Then both rate above the baseline, the far one clearly above the other
+    assert 1000 < rated["ahead"] and rated["far"] - rated["ahead"] > 200, rated
+
+
+def test_a_bot_far_stronger_than_the_whole_panel_rates_above_one_that_merely_beats_it_in_a_round():
+    # Given a fight pit's panel of four in its round robin, and two bots that outlast all three of every table: one by a
+    # hair, dealing what the others deal, the other dealing ten times as much
+    panel = ["baseline", "sparring", "starter", "rando"]
+    place = np.array([3.0, 2.0, 1.0, 0.0])  # the first seated outlasts the rest, in order
+    dealt = np.array([60.0, 50.0, 40.0, 30.0])
+
+    def table(names: list[str], d: np.ndarray) -> list[dict]:
+        return [r for j in range(16) for r in g._placed([g.Absent(n, "") for n in names], place, j, 0, 400, d)]
+    panel_h2h = g.h2h_games(table(panel, dealt))
+    rated = {}
+    for bot, k in (("ahead", 1.0), ("far", 10.0)):
+        rows = [r for c in combinations(panel, 3) for r in table([bot, *c], np.array([60.0 * k, 50.0, 40.0, 30.0]))]
+        rated[bot] = g.rate_beside("fight-pit", g.h2h_games(rows), panel_h2h)[0][bot]
+    # Then both rate above the baseline, the far one clearly above the other
+    assert 1000 < rated["ahead"] and rated["far"] - rated["ahead"] > 150, rated
 
 
 def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_2_and_the_budget_left_for_the_kill():
