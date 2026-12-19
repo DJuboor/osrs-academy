@@ -29,7 +29,7 @@ class BarbarianOutpostCourse
  * Constructs a new `BarbarianOutpostCourse` `Object`.
  * @param player the player.
  */
-@JvmOverloads constructor(player: Player? = null) : AgilityCourse(player, 6, 46.2) {
+@JvmOverloads constructor(player: Player? = null) : AgilityCourse(player, 7, 46.2) {
     override fun createInstance(player: Player): AgilityCourse {
         return BarbarianOutpostCourse(player)
     }
