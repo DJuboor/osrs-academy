@@ -509,7 +509,8 @@ up_services() {
   [ -z "$(cfg get viewer_unprivileged)" ] || dc="$dc -f deploy/docker/services.viewer.yml"
   on "cd $b && (umask 077; rm -f .env.services; cat services.env $data/secrets.env > .env.services)"
   # each image that moved: built here, or with a registry pulled under the same name
-  for s in wiki viewer web camera; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $s >/dev/null"; fi; }; done
+  # the wiki's built with this config's build arguments here too (its links' addresses, and a server without AI play's pages), as a build host's (image)
+  for s in wiki viewer web camera; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $([ $s != wiki ] || echo "$(cfg wiki-args) ")$s >/dev/null"; fi; }; done
   # a fight server started by hand before it was a service (research/rl's launch/fight.sh on the RL host) holds the name rlfight: it goes
   on "[ -n \"\$(docker inspect -f '{{index .Config.Labels \"com.docker.compose.project\"}}' rlfight 2>/dev/null)\" ] || docker rm -f rlfight >/dev/null 2>&1 || true"
   on "cd $b && $dc up -d --remove-orphans >/dev/null"  # no --build: only an image that is missing is built here (a published one changed: recreated)

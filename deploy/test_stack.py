@@ -90,6 +90,7 @@ HOME = "host: box\ndata_dir: ~/rs\nworlds:\n  express: {id: 6}\n"
 PUBLIC = HOME + f"registry: {REGISTRY}\nbuild_host: builder\n"
 BUILD = (f"set -o pipefail; cd ~/rs/builds/{SHA} && f=deploy/docker/Dockerfile; [ ! -f $f.legacy ] || f=$f.legacy; docker build -f $f --target server "
          f"--build-arg UID=$(id -u) --build-arg GID=$(id -g) -t academy:{SHA} . >build.log 2>&1 && touch .built")
+WIKI_ARGS = "--build-arg AGENT_URL=http://127.0.0.1:7796 --build-arg DOWNLOADS_URL=http://127.0.0.1:7796/api/client/download/"
 COMPOSE = f"cd ~/rs/builds/{SHA} && docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"
 
 
@@ -99,9 +100,16 @@ def test_without_a_registry_a_host_builds_its_own_images_as_before(stack):
     # Then the tree goes to the host and the server image and every service's are built there
     assert told["rsync"] == [f"box:rs/builds/{SHA}/server/data/cache/"] and set(told) == {"rsync", "box", "out"}
     assert BUILD in told["box"]
-    assert [c for c in told["box"] if " build -q " in c] == [f"{COMPOSE} build -q {s} >/dev/null" for s in ("wiki", "viewer", "web")]
+    assert [c for c in told["box"] if " build -q " in c] == [f"{COMPOSE} build -q {WIKI_ARGS} wiki >/dev/null"] + [f"{COMPOSE} build -q {s} >/dev/null" for s in ("viewer", "web")]
     assert f"{COMPOSE} up -d --remove-orphans >/dev/null" in told["box"]
     assert not any(w in c for c in told["box"] for w in ("docker pull", "docker login", "docker push", "aws ecr"))
+
+
+def test_without_a_registry_a_server_without_ai_play_builds_its_wiki_without_it(stack):
+    # Given a config with AI play off and no registry
+    told = stack(HOME + "defaults: {ai_play: false}\n", "up", "all")
+    # Then the host's own wiki build carries AI_PLAY=0, as a build host's would (its AI play pages left out)
+    assert [c for c in told["box"] if " build -q " in c and " wiki " in c] == [f"{COMPOSE} build -q {WIKI_ARGS} --build-arg AI_PLAY=0 wiki >/dev/null"]
 
 
 def test_with_a_registry_the_build_host_builds_and_pushes_and_the_host_only_pulls(stack):
