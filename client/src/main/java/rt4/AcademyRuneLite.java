@@ -171,11 +171,13 @@ public final class AcademyRuneLite {
 		return count;
 	}
 
-	/** HD's model (GlModel.render): its hull round every vertex. */
-	private static void glProjected(long key, int vertexCount, int[] screenX, int[] screenY) {
-		int count = Math.min(vertexCount, hullX.length);
-		for (int v = 0; v < count; v++) {
-			hullX[v] = v;
+	/** HD's model (GlModel.render): its hull round the vertices of the faces it shows ([shown]; null: every vertex). */
+	private static void glProjected(long key, int vertexCount, boolean[] shown, int[] screenX, int[] screenY) {
+		int n = Math.min(vertexCount, hullX.length), count = 0;
+		for (int v = 0; v < n; v++) {
+			if (shown == null || v >= shown.length || shown[v]) {
+				hullX[count++] = v;
+			}
 		}
 		hull(key, count, screenX, screenY);
 	}
@@ -208,7 +210,7 @@ public final class AcademyRuneLite {
 	 * HD: a GL model was drawn (GlModel.render, past its culling): its vertices projected as Perspective projects in HD
 	 * (the viewport's centre, the zoom), for the same hulls software mode builds in modelProjected.
 	 */
-	static void glModelDrawn(long key, int count, int[] vx, int[] vy, int[] vz, int yaw, int sinPitch, int cosPitch, int sinYaw, int cosYaw, int sceneX, int sceneY, int sceneZ) {
+	static void glModelDrawn(long key, int count, int[] vx, int[] vy, int[] vz, boolean[] shown, int yaw, int sinPitch, int cosPitch, int sinYaw, int cosYaw, int sceneX, int sceneY, int sceneZ) {
 		if (key == 0 || hullsWanted.isEmpty() || !hullsWanted.containsKey(key) || vx == null) {
 			return;
 		}
@@ -241,7 +243,7 @@ public final class AcademyRuneLite {
 				glScreenY[v] = cy + scale * t / z;
 			}
 		}
-		glProjected(key, n, glScreenX, glScreenY);
+		glProjected(key, n, shown, glScreenX, glScreenY);
 	}
 
 	private static int[] glScreenX = new int[0], glScreenY = new int[0];
