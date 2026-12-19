@@ -119,7 +119,7 @@ STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dism
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
          # the Capacity page: the host agent's operation, asked of the agent once the world says the owner may
-         "capacity": ("op", "target", "role", "preset")}
+         "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open")}
 # the staff actions about an account, the sign-in itself or the host: asked of the account home, whatever world the portal shows
 STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm", "capacity"}
 # what the host agent takes (deploy/host/hostagent.py checks them again): its operations, an added world's name, a role or preset

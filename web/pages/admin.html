@@ -17,7 +17,7 @@
   </div>
   <div class="hs-bar">
     <div class="seg" id="staff-tabs" role="tablist" aria-label="Section">
-      <button data-tab="moderation" class="on">Moderation</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="capacity">Capacity</button><button data-tab="log">Audit log</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
+      <button data-tab="moderation" class="on">Moderation</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="capacity">Capacity</button><button data-tab="log">Audit log</button><button data-tab="playerreports">Player reports</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
     </div>
     <div class="seg" id="staff-world" role="group" aria-label="World"></div>
   </div>
@@ -151,6 +151,26 @@
     <p class="hint">Every staff action on every world: the portal's, the game's commands and the host's.</p>
     <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Who</th><th>Did</th><th>To</th><th>Until</th><th>Why</th></tr></thead><tbody id="audit"></tbody></table>
   </div>
+
+  <div data-pane="playerreports" hidden>
+    <h2>Player reports <span class="dim" id="pr-world"></span></h2>
+    <p class="hint">Bug reports and feature requests from the game, newest first. They stay on this server. Open one to see its screenshot and files; Mark handled moves it out of the waiting pile (the world stops taking reports once 100 MB wait there).</p>
+    <div class="admin-row">
+      <div class="seg" id="pr-filter" role="group" aria-label="Show"><button data-show="open" class="on">Waiting</button><button data-show="all">All, handled too</button></div>
+      <div class="seg" id="pr-kind" role="group" aria-label="Kind"><button data-kind="" class="on">Both</button><button data-kind="bug">Bugs</button><button data-kind="feature">Feature requests</button></div>
+      <span class="dim" id="pr-count"></span>
+    </div>
+    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>Kind</th><th>Player</th><th>What they wrote</th><th>Size</th><th></th></tr></thead><tbody id="pr-list"></tbody></table>
+    <p class="msg" id="pr-msg" role="status" aria-live="polite"></p>
+    <div id="pr-one" hidden>
+      <h2 id="pr-title"></h2>
+      <p class="row"><button class="btn" type="button" id="pr-zip">Download zip</button> <button class="btn" type="button" id="pr-done"></button> <button class="btn quiet" type="button" id="pr-close">Close</button></p>
+      <pre id="pr-text"></pre>
+      <div id="pr-screens"></div>
+      <div id="pr-files"></div>
+    </div>
+  </div>
+<script src="/static/player-reports.js" defer></script>
 
   <div data-pane="controls" hidden>
     <p class="hint">Every staff and developer control, read from the world's own lists. Each use goes in the audit log with who did it.</p>

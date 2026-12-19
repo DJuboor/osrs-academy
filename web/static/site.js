@@ -1382,7 +1382,7 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
-    const LOAD = { moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
+    const LOAD = { playerreports: () => window.playerReports && window.playerReports(post, world), moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
     function show(name) {
         tab = name;
         for (const b of document.querySelectorAll('#staff-tabs button')) b.classList.toggle('on', b.dataset.tab === name);
@@ -1411,7 +1411,7 @@ function admin() {
         role.hidden = !may('role');
         // an owner or administrator who must turn two-factor on gets only that until it is on
         for (const b of document.querySelectorAll('#staff-tabs button'))
-            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity');
+            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports');
         $('#staff-world').hidden = d.twofactor.required;
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;

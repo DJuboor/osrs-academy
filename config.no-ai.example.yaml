@@ -46,6 +46,7 @@ defaults:
   update_chat_line: false            # an update's countdown is the client's timer alone, no chat line
   shop_prices_from_value: true       # coin shops price from the item's value, not its 2009 store price
   dg_start_one_set: true             # a Dungeoneering start room holds one set for the whole party, a pack no arms or armour
+  player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
 
 host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
 ops:                                 # the host's Discord add-ons, each off unless named
