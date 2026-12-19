@@ -301,6 +301,11 @@ minutes); `just status` prints the same table on demand.
 
 - **Told once**: a message when a level changes and when it is ok again; `<data_dir>/monitor.log` has them all. A daily
   line at 14:00 UTC (`digest_hour`, -1 for none): peaks, the worst tick, disk, backups, restarts, what is still open.
+- **Embeds and counts** (both off unless set): `alerts: {discord_embeds: true}` sends a Discord webhook each message as
+  an embed in plain words (what happened, whether it is fine now, what to do; deploy/host/discord_embeds.py); any other
+  address keeps the plain text. `recap_counts: true` adds to the daily summary what happened since the last one
+  (deploy/host/recap.py): planned and unplanned restarts, time offline, the game's speed over the whole day, its slowest
+  tick, the lowest free memory, the highest load and the alerts sent.
 - **Channels**: `alerts: {discord_webhook, sns_topic, email}` and any threshold (`disk_warn: 75`); `just status test`
   sends a test. `just status silence backup.beta 48` (a check or the start of its name; 24 hours unless said),
   `just status unsilence backup.beta`.

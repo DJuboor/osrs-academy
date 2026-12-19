@@ -18,7 +18,10 @@ mail:                                # the website's mail; MAIL_USER and MAIL_PA
   port: 587
   style: html
   caps: {day: 90, month: 2700}       # stays under the mail provider's free allowance
-alerts: {recap_at: "07:00"}          # the host check's daily summary at the host's own time; add discord_webhook: <webhook URL>
+alerts: {recap_at: "07:00", discord_embeds: true, recap_counts: true}   # the host check's daily summary at the host's own
+                                     # time; add discord_webhook: <webhook URL>. discord_embeds: its Discord messages as
+                                     # embeds in plain words; recap_counts: the summary also counts restarts, time offline,
+                                     # the game's speed over the day and the alerts sent (deploy/README.md, Monitoring)
 
 worlds:
   express: {id: 6, preset: authentic, name: <world name>, list_name: <world name>, activity: <world name>,
