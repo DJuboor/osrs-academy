@@ -31,12 +31,6 @@ public class MiniMap {
 	public static int zoomOffset = 0;
 	@OriginalMember(owner = "client!ej", name = "W", descriptor = "I")
 	public static int compassAngleOffset = 0;
-	@OriginalMember(owner = "client!vg", name = "d", descriptor = "I")
-	public static int angleJitterStep = 2;
-	@OriginalMember(owner = "client!oe", name = "n", descriptor = "I")
-	public static int zoomJitterStep = 1;
-	@OriginalMember(owner = "client!gi", name = "H", descriptor = "I")
-	public static int jitterTimer = 0;
 	@OriginalMember(owner = "client!nf", name = "i", descriptor = "I")
 	public static int useCursor = -1;
 	@OriginalMember(owner = "client!se", name = "h", descriptor = "I")

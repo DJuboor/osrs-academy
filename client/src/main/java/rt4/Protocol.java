@@ -91,12 +91,8 @@ public class Protocol {
 	public static int opcode3 = 0;
 	@OriginalMember(owner = "client!sj", name = "t", descriptor = "I")
 	public static int opcode2 = 0;
-	@OriginalMember(owner = "client!bj", name = "r", descriptor = "I")
-	public static int cameraYOffsetDelta = 2;
 	@OriginalMember(owner = "client!dg", name = "h", descriptor = "Lclient!be;")
 	public static Component tooltipComponent;
-	@OriginalMember(owner = "client!ld", name = "i", descriptor = "I")
-	public static int cameraJitterTimer = 0;
 	@OriginalMember(owner = "client!kf", name = "l", descriptor = "I")
 	public static int tooltipTimer = 0;
 	@OriginalMember(owner = "client!pm", name = "ab", descriptor = "Z")
@@ -113,8 +109,6 @@ public class Protocol {
 	public static int viewportWalkState = 0;
 	@OriginalMember(owner = "client!fe", name = "R", descriptor = "Z")
 	public static boolean prevFocus = true;
-	@OriginalMember(owner = "client!rm", name = "c", descriptor = "I")
-	public static int yawDriftDelta = 1;
 	@OriginalMember(owner = "client!cj", name = "n", descriptor = "Lsignlink!im;")
 	public static PrivilegedRequest openUrlRequest;
 	@OriginalMember(owner = "client!na", name = "W", descriptor = "Z")
@@ -2862,61 +2856,6 @@ public class Protocol {
 												newTab = false;
 											}
 											ticksSinceWrite++;
-											MiniMap.jitterTimer++;
-											cameraJitterTimer++;
-											if (cameraJitterTimer > 500) {
-												cameraJitterTimer = 0;
-												modelId = (int) (Math.random() * 8.0D);
-												if ((modelId & 0x4) == 4) {
-													Camera.yawDrift += yawDriftDelta;
-												}
-												if ((modelId & 0x2) == 2) {
-													Camera.cameraOffsetY += cameraYOffsetDelta;
-												}
-												if ((modelId & 0x1) == 1) {
-													Camera.cameraOffsetX += Camera.offsetXDelta;
-												}
-											}
-											if (MiniMap.jitterTimer > 500) {
-												MiniMap.jitterTimer = 0;
-												modelId = (int) (Math.random() * 8.0D);
-												if ((modelId & 0x1) == 1) {
-													MiniMap.compassAngleOffset += MiniMap.angleJitterStep;
-												}
-												if ((modelId & 0x2) == 2) {
-													MiniMap.zoomOffset += MiniMap.zoomJitterStep;
-												}
-											}
-											if (Camera.cameraOffsetX < -50) {
-												Camera.offsetXDelta = 2;
-											}
-											if (MiniMap.compassAngleOffset < -60) {
-												MiniMap.angleJitterStep = 2;
-											}
-											if (MiniMap.zoomOffset < -20) {
-												MiniMap.zoomJitterStep = 1;
-											}
-											if (Camera.cameraOffsetY < -55) {
-												cameraYOffsetDelta = 2;
-											}
-											if (Camera.cameraOffsetY > 55) {
-												cameraYOffsetDelta = -2;
-											}
-											if (Camera.yawDrift < -40) {
-												yawDriftDelta = 1;
-											}
-											if (Camera.cameraOffsetX > 50) {
-												Camera.offsetXDelta = -2;
-											}
-											if (Camera.yawDrift > 40) {
-												yawDriftDelta = -1;
-											}
-											if (MiniMap.zoomOffset > 10) {
-												MiniMap.zoomJitterStep = -1;
-											}
-											if (MiniMap.compassAngleOffset > 60) {
-												MiniMap.angleJitterStep = -2;
-											}
 											if (ticksSinceWrite > 50) {
 												outboundBuffer.p1isaac(93);
 											}

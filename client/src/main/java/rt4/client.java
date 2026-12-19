@@ -657,20 +657,20 @@ public final class client extends GameShell {
 			Chat.messages[i] = null;
 		}
 		MiniMenu.itemTargetMode = 0;
-		Camera.cameraOffsetX = (int) (Math.random() * 100.0D) - 50;
+		Camera.cameraOffsetX = 0;
 		LoginManager.mapFlagY = 0;
-		Camera.yawTarget = (int) (Math.random() * 20.0D) - 10 & 0x7FF;
+		Camera.yawTarget = 0;
 		LightingManager.minimapRenderedPlane = -1;
 		PlayerList.size = 0;
 		MiniMap.state = 0;
-		Camera.cameraOffsetY = (int) (Math.random() * 110.0D) - 55;
+		Camera.cameraOffsetY = 0;
 		MiniMenu.isTargeting = false;
-		MiniMap.zoomOffset = (int) (Math.random() * 30.0D) - 20;
+		MiniMap.zoomOffset = 0;
 		SoundPlayer.size = 0;
 		LoginManager.mapFlagX = 0;
-		MiniMap.compassAngleOffset = (int) (Math.random() * 120.0D) - 60;
+		MiniMap.compassAngleOffset = 0;
 		Chat.size = 0;
-		Camera.yawDrift = (int) (Math.random() * 80.0D) - 40;
+		Camera.yawDrift = 0;
 		NpcList.size = 0;
 		for (i = 0; i < PlayerList.CAPACITY; i++) {
 			PlayerList.players[i] = null;
