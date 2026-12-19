@@ -79,8 +79,6 @@ public class Camera {
 	public static int lockedMinStep;
 	@OriginalMember(owner = "client!ke", name = "U", descriptor = "I")
 	public static int cameraOffsetX = 0;
-	@OriginalMember(owner = "client!uc", name = "a", descriptor = "I")
-	public static int offsetXDelta = 2;
 	@OriginalMember(owner = "client!ta", name = "B", descriptor = "I")
 	public static int maxPitchDistance = 0;
 	@OriginalMember(owner = "client!qk", name = "h", descriptor = "I")
