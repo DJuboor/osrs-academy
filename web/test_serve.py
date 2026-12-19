@@ -461,8 +461,13 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6, {})
 
 
-def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base):
-    # The page's panel is the URL's model and task; /bench/traces is the panel alone for the script to swap in
+def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base, monkeypatch):
+    # Given a board with one model's traced session at the Fight Caves
+    job = "claude-haiku-5-5_max-jad-20261216-230721"
+    board = {"tasks": ["jad"], "rows": [{"name": "claude-haiku-5-5@max", "kind": "bench", "model": "claude-haiku-5-5", "effort": "max", "rank": 1,
+                                         "headline": 1100.0, "tasks": {"jad": {"rating": 1100.0, "sessions": [{"job": job, "rating": 1100.0}]}}}]}
+    monkeypatch.setattr(serve, "league_board", lambda path: board)
+    # Then the page's panel is the URL's model and task; /bench/traces is the panel alone for the script to swap in
     page = ask(base + "/bench?trace=claude-haiku-5-5&task=jad")[2].decode()
     assert page.count('<section class="panel lg-panel" id="traces">') == 1 and "Fight Caves · Haiku 5.5" in page
     status, _, alone = ask(base + "/bench/traces?trace=claude-haiku-5-5&task=jad")
