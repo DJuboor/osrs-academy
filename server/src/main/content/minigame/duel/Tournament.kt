@@ -176,7 +176,7 @@ class Tournament : InteractionListener {
                             "each time it passes a multiple of ${Ladder.MILESTONE} you keep that milestone, and a loss never takes you below it.")
                         3 -> sendNPCDialogue(p2, Tournaments.HEAD, "Every fee goes into the pot. The winner takes ${Tournaments.FIRST}% of it, " +
                             "the runner-up ${100 - Tournaments.FIRST}%; it's paid into your backpack.")
-                        4 -> sendNPCDialogue(p2, Tournaments.HEAD, "The arena's champions, the best duellists of each kit, and the League's Bench bots fill a " +
+                        4 -> sendNPCDialogue(p2, Tournaments.HEAD, "The latest RL duellist and the League's Bench bots fill a " +
                             "tournament's empty seats, the best rated first, and our own duellists after them; they pay nothing and win nothing. " +
                             "When nobody enters, they fight it out alone if they fill half the seats.")
                         5 -> {

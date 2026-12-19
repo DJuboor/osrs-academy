@@ -69,6 +69,18 @@ class LadderTest {
         assertEquals(Ladder.ladders(), Ladder.arenas())
     }
 
+    /** A lobby champion is no Ladder entrant: a season file's results of one are dropped when it is read, so the tables
+     *  show the RL release as one row, the model anchor's, beside the others. */
+    @Test fun aChampionsResultsAreDroppedWhenTheSeasonIsRead() {
+        Ladder.file.writeText("""{"pairs": {"duel-kits": {"anchor:champion:ilse\tld_c/bot@1": [1, 0, 0], "anchor:model\tld_c/bot@1": [0, 1, 0]}},""" +
+            """ "matches": [{"kit": "duel-kits", "a": "anchor:champion:ilse", "b": "ld_c/bot@1", "winner": "anchor:champion:ilse"}],""" +
+            """ "live": {"duel-kits": {"anchor:champion:ilse": [1500.0, 90.0], "anchor:model": [1280.0, 60.0], "ld_c/bot@1": [1100.0, 200.0]}},""" +
+            """ "milestones": {"duel-kits": {"anchor:champion:ilse": 2000}}}""")
+        Ladder.load()
+        assertEquals(listOf(Ladder.MODEL, "ld_c/bot@1"), Ladder.table(Ladder.KITS).map { it["entrant"] })
+        assertEquals(setOf(Ladder.MODEL, "ld_c/bot@1"), Ladder.ratings().getValue(Ladder.KITS).keys)
+    }
+
     /** The own-kit ladders' brackets are the Bench's duel-byok brackets (rs_rl.byok checks its side against these). */
     @Test fun theLaddersBracketsAreTheBenchs() {
         assertEquals(mapOf("1m" to (1_000_000L to 350), "10m" to (10_000_000L to 450), "100m" to (100_000_000L to 560), "max" to (null to 693)),
@@ -101,7 +113,7 @@ class LadderTest {
         assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.bot(bench.id), "its Bench runs and its matches are one bot's")
         assertEquals("claude-opus-5-5@max", platform.live.LeagueReplays.bot("claude-opus-5-5@max"))
         assertTrue(Ladder.bench(bench.id)); assertFalse(Ladder.bench(theirs.id))
-        // And nothing it plays is learned from: its matches against a champion, its character's fights
+        // And nothing it plays is learned from: its matches, its character's fights
         assertFalse(Ladder.learnable(bench.id)); assertFalse(Ladder.learnable(Ladder.SCRIPTED)); assertTrue(Ladder.learnable(theirs.id))
         assertTrue(Ladder.benchPlays("Opus 5 5")); assertFalse(Ladder.benchPlays("ld_p"))
         assertFalse(platform.live.Fights.learnable("ld_p", "opus_5_5")); assertTrue(platform.live.Fights.learnable("ld_p", "ld_q"))

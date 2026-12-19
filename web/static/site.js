@@ -1038,8 +1038,10 @@ async function openLadder() {
     const t = d.tournaments || {};
     const open = (t.schedule || []).filter(b => b.registered > 0), done = (t.recent || []).filter(b => (b.placed || []).length);
     if (open.length || done.length) {
-        $('#ld-tours').tBodies[0].innerHTML = open.map(b => `<tr><td>${esc(b.about)}</td><td>${fmt(b.registered)}/${fmt(b.size)} seats</td><td>${coins(b.fee)} fee</td><td>in ${Math.max(1, Math.round(b.starts_in_s / 60))}m</td></tr>`).join('')
-            + done.slice(0, 5).map(b => `<tr><td>${esc(b.about)}</td><td>${esc(b.placed[0])} won</td><td>${coins(Object.values(b.paid || {}).reduce((x, y) => x + y, 0))} pot</td><td>${b.ended ? ago(b.ended) : ''}</td></tr>`).join('');
+        // a row: the tournament (its number and format), its winner, the pot where one was paid, when, its whole bracket's replay
+        $('#ld-tours').tBodies[0].innerHTML = open.map(b => `<tr><td>${esc(b.title)}</td><td>${fmt(b.registered)}/${fmt(b.size)} seats</td><td>${coins(b.fee)} fee</td><td>in ${Math.max(1, Math.round(b.starts_in_s / 60))}m</td><td></td></tr>`).join('')
+            + done.slice(0, 5).map(b => `<tr><td>${esc(b.title)}</td><td>${esc(bare(b.winner || b.placed[0]))} <small>won</small></td><td>${b.paid_total ? `${coins(b.paid_total)} pot` : ''}</td>`
+                + `<td>${b.ended ? ago(b.ended) : ''}</td><td>${b.replay ? `<a href="${esc(b.replay)}">Replay</a>` : ''}</td></tr>`).join('');
         $('#ld-tour').hidden = false;
     }
     const recent = (d.recent || []).filter(g => !g.house).slice(0, 6);

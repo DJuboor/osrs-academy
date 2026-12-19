@@ -1732,6 +1732,21 @@ def test_the_open_ladder_calls_the_house_baseline_and_our_release_and_a_bench_bo
     assert serve.ladder_name("acct/Tick Perfect", "Tick Perfect", "1.1.0") == "Tick Perfect"
 
 
+def test_a_tournament_row_is_its_number_format_winner_and_whole_bracket_replay_with_no_empty_pot():
+    # Given a house tournament the RL release won (one round kept a replay, no fee paid) and a paid one with no replay
+    rows = [{"entrant": "anchor:model", "name": "RL v1.13.0", "rating": 1279.0}]
+    house = {"id": "r5-7", "no": 7, "format": "Tribrid kits", "winner": "anchor:model", "placed": ["Released model", "Scripted bots"], "paid": None,
+             "matches": [{"round": 1, "replay": None}, {"round": 3, "replay": "f9"}]}
+    paid = {"id": "r1-8", "no": 8, "format": "<10M", "winner": "anna/tick@1", "placed": ["tick", "x"], "paid": {"tick": 1000, "x": 250}, "matches": [{"round": 1}]}
+    world = World({"http://express/api/ladder": (200, {"arenas": [{"arena": "duel-kits", "entrants": rows}], "tournaments": {"recent": [house, paid], "schedule": []}})})
+    # When the site is asked for the Open ladder
+    t = serve.Site(CONFIG, fetch=world).ladder({})[1]["tournaments"]["recent"]
+    # Then each row is its number and short format, its winner by the table's name, the pot only where one was paid, and
+    # the whole tournament's replay on the map where a round kept one
+    assert [(r["title"], r["winner"], r["paid_total"], r["replay"]) for r in t] == [
+        ("Tournament #7 · Tribrid kits", "RL v1.13.0", 0, "/map?tournament=r5-7&world=6"), ("Tournament #8 · <10M", "tick", 1250, None)]
+
+
 @pytest.mark.skipif(not __import__("shutil").which("node"), reason="no node here to parse the scripts with")
 def test_every_page_script_parses():
     # one bad quote in site.js stops every page's script: no downloads, sign-in or hiscores anywhere on the site

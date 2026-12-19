@@ -110,7 +110,9 @@ object LeagueReplays {
             try {
                 scenesDir.listFiles()?.forEach { it.delete() } // a recording a restart cut short: its scene is gone
                 @Suppress("UNCHECKED_CAST")
-                results.addAll(Fights.tail(resultsFile, MEMORY).mapNotNull { JSONValue.parse(it) as? Map<String, Any?> })
+                // a lobby champion's matches stay in the file, not in the lists: champions are no Ladder entrants
+                results.addAll(Fights.tail(resultsFile, MEMORY).mapNotNull { JSONValue.parse(it) as? Map<String, Any?> }
+                    .filter { r -> listOf(r["a"], r["b"]).none { Ladder.champion(it?.toString() ?: "") } })
                 if (openedFile.isFile) openedFile.readLines().filter { ID.matches(it) }.toCollection(opened) // rewritten at each sweep to the kept ones
                 val ends = results.associate { it["id"].toString() to ((it["at"] as? Number)?.toLong() ?: 0L) }
                 dir.listFiles { f -> f.name.endsWith(".json.gz") }?.forEach { f ->
@@ -181,11 +183,12 @@ object LeagueReplays {
     /** The bot an entrant id stands for, across its versions: "<account>/<name>@<v>" -> its name; an anchor its id. */
     internal fun bot(id: String?): String? = id?.let { if (it.startsWith("anchor:") || '/' !in it) it else it.substringAfter('/').substringBeforeLast('@') }
 
-    /** What an entrant id is called in public: its name, whatever the version, an anchor's name, a Bench bot as it is. */
+    /** What an entrant id is called in public: its name, whatever the version, an anchor's name (the model anchor its
+     *  release's run, "r39-v22-s1-u00168", which the map says as its version), a Bench bot as it is. */
     internal fun name(id: Any?): String? {
         val s = id?.toString() ?: return null
+        if (s == Ladder.MODEL) return platform.agent.Fights.MODEL
         Ladder.ANCHORS.firstOrNull { it.id == s }?.let { return it.name }
-        if (s.startsWith("anchor:champion:")) return s.removePrefix("anchor:champion:").replaceFirstChar { it.uppercase() } + " (champion)"
         return if ('/' in s) Ladder.shown(s) else s
     }
 
@@ -665,11 +668,22 @@ object LeagueReplays {
 
     private fun taskName(t: String) = t.split('-').joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
 
+    /** How long a finished tournament's winner stays on Live now. */
+    const val WON_MS = 5 * 60_000L
+
+    /** The tournaments that ended within [WON_MS], newest first, each with its winner: "Tournament #N · Tribrid kits". */
+    @Suppress("UNCHECKED_CAST")
+    private fun justWon(now: Long): List<Map<String, Any?>> = (Tournaments.view()["recent"] as? List<Map<String, Any?>>).orEmpty()
+        .filter { t -> t["winner"] != null && now - ((t["ended"] as? Number)?.toLong() ?: 0L) < WON_MS }
+        .map { t -> linkedMapOf("title" to "${name(t["winner"])} won", "why" to "Tournament #${t["no"]} · ${t["format"] ?: t["about"]}", "winner" to name(t["winner"]),
+            "arena" to t["ladder"], "icon" to icon(t["ladder"]?.toString() ?: ""), "tournament" to t["id"], "ended" to t["ended"]) }
+
     /** The matches being fought now worth a look: a tournament's rounds, and the [n] top-rated pairs; each says which
-     *  ("Tournament #N, round 2", or "1v1" for an anytime match). */
+     *  ("Tournament #N, round 2", or "1v1" for an anytime match); and before them each tournament that just ended, its
+     *  winner ([justWon]). */
     private fun liveNow(n: Int = 3): List<Map<String, Any?>> {
         if (!Ladder.on) return emptyList()
-        return try {
+        return justWon(Tournaments.clock()) + try {
             Agents.onGame {
                 val rated = Ladder.ratings()
                 val ms = Ladder.now().map { m -> m to (rated[m.ladder].orEmpty().let { r -> minOf(r[m.a.entrant] ?: 1000.0, r[m.b.entrant] ?: 1000.0) }) }

@@ -30,8 +30,19 @@ export type ReplayRow = {
     bracket?: string;
     tier?: number;
 };
-/** The list a replay was played from, for Prev and Next, and the bot whose page it is. */
-export type Queue = { items: ReplayRow[]; bot?: string };
+/** The list a replay was played from, for Prev and Next, and the bot whose page it is; a tournament's (`chain`) plays
+ *  on from each replay to the next. */
+export type Queue = { items: ReplayRow[]; bot?: string; chain?: boolean };
+
+/** A tournament's every round with a replay, in the order they were fought: its whole bracket, played through. */
+export async function tournamentQueue(world: number, id: string): Promise<Queue | undefined> {
+    const q = new URLSearchParams({ view: "ladder", tournament: id, ...(world ? { world: String(world) } : {}) });
+    const r = await fetch(`/api/league/replays?${q}`).catch(() => undefined);
+    const d = r?.ok ? await r.json().catch(() => undefined) : undefined;
+    const rounds = (d?.bracket?.rounds ?? []) as { nodes?: ReplayRow[] }[];
+    const items = rounds.flatMap((x) => x.nodes ?? []).filter((x) => x.id).sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
+    return items.length ? { items, chain: true } : undefined;
+}
 export type ListView = "picks" | "ladder" | "bench" | "bot";
 /** The Ladder list's two halves: its anytime rated matches, and its tournaments' rounds. */
 type LadderMode = "1v1" | "tournaments";
@@ -743,7 +754,10 @@ export function ReplaysBox(props: {
             </div>
         ));
     const section = (label: string) => <div className="rp-section live-dim">{label}</div>;
-    const live = (data?.live ?? []) as ReplayRow[];
+    const live = (data?.live ?? []) as (ReplayRow & { tournament?: string })[];
+    // a tournament's whole bracket, from its first round
+    const playTournament = (id: string) =>
+        tournamentQueue(world, id).then((q) => q && play(q.items[0], q));
     let body: JSX.Element | null = null;
     if (data && view === "picks") {
         const items = ((data.items ?? []) as ReplayRow[]).filter(keep);
@@ -755,12 +769,20 @@ export function ReplaysBox(props: {
                     <div
                         key={k}
                         className="live-player rp-row"
-                        title={r.a ? `Follow ${r.a}: ${r.title}` : r.title}
-                        onClick={() => r.a && follow(r.a)}
+                        title={r.tournament && r.winner ? `Watch ${r.why}` : r.a ? `Follow ${r.a}: ${r.title}` : r.title}
+                        onClick={() => (r.tournament && r.winner ? playTournament(r.tournament) : r.a && follow(r.a))}
                     >
                         <span className="rp-title">
                             <TaskIcon arena={r.arena} />
-                            <span className="live-name">{r.title.split(" v ").map(shortName).join(" v ")}</span>
+                            <span className="live-name">
+                                {r.tournament && r.winner ? (
+                                    <>
+                                        {shortName(r.winner)} <span className="live-dim">won</span>
+                                    </>
+                                ) : (
+                                    r.title.split(" v ").map(shortName).join(" v ")
+                                )}
+                            </span>
                         </span>
                         <span>
                             {r.why && <span className="live-dim">{r.why} </span>}
@@ -811,17 +833,23 @@ export function ReplaysBox(props: {
         body = (
             <>
                 {tours.map((t) => {
-                    const items = (t.rounds ?? []).flatMap((r) => r.nodes ?? []);
+                    // a round plays on through the rest of the bracket, in the order it was fought
+                    const items = (t.rounds ?? []).flatMap((r) => r.nodes ?? []).sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
+                    const first = items.find((r) => r.id);
                     return (
                         <div key={t.id}>
-                            <div className="rp-section rp-task">
+                            <div
+                                className="rp-section rp-task live-player"
+                                title={first ? `Watch the whole of ${t.title}` : t.title}
+                                onClick={() => first && play(first, { items, chain: true })}
+                            >
                                 <TaskIcon arena={items[0]?.arena} />
                                 <span>{t.title}</span>
                             </div>
                             {(t.rounds ?? []).map((r) => (
                                 <div key={r.name}>
                                     {section(r.name)}
-                                    {rows(r.nodes, { items })}
+                                    {rows(r.nodes, { items, chain: true })}
                                 </div>
                             ))}
                         </div>

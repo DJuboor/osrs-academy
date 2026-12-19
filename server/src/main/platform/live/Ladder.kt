@@ -606,28 +606,16 @@ object Ladder {
     private fun fight(m: Match) {
         val pa = Repository.getPlayerByName(m.a.character)!!; val pb = Repository.getPlayerByName(m.b.character)!!
         for (p in listOf(pa, pb)) { p.interfaceManager.close(); p.dialogueInterpreter.close() }
-        // a champion fills a tournament's seat as itself: its own policy plays it, the other side in its kit, as a
-        // challenge answered "Its kit" starts (platform.rl.Env.house); two champions each play their own side
-        if (m.sides().all { champion(it.entrant) }) {
-            if (!platform.rl.Env.houses(pa, pb)) throw IllegalStateException("${pa.username} and ${pb.username} are not both free to fight")
-            return
-        }
-        m.sides().firstOrNull { champion(it.entrant) }?.let { c ->
-            val champ = if (c === m.a) pa else pb; val foe = if (c === m.a) pb else pa
-            // the scripted anchor's side is no person's play and a Bench bot's is a model's: neither reaches RL training (platform.rl.People)
-            if (!platform.rl.Env.house(champ, foe, record = learnable(m.foe(c.character)!!.entrant))) throw IllegalStateException("${champ.username} is not free to fight")
-            foe.sendMessage("The tournament: ${name(c.entrant)}; your own gear, stats and bank come back when it ends.")
-            return
-        }
         val rules = if (m.ladder == KITS) m.a.kit.arenaRules else emptyArray()
         try { Seat.take(pa, m.a.kit); Seat.take(pb, m.b.kit); DuelSession.academyStart(pa, pb, *rules) }
         catch (t: Throwable) { Seat.leave(pa); Seat.leave(pb); throw t } // no duel: neither keeps the kit where they stand
         for ((p, foe) in listOf(pa to m.b, pb to m.a)) p.sendMessage("The Ladder: a ${m.ladder} duel against ${name(foe.entrant)}; your own gear, stats and bank come back when it ends.")
-        // the released model plays its side through the seat server, as a person's AI hands a duel over (fight duel)
-        if (m.b.entrant == MODEL) worker.execute {
-            try { platform.agent.Fights.start(m.b.character, "duel", platform.agent.Fights.Until(null, null, null, false)) }
+        // the released model plays its side through the seat server, as a person's AI hands a duel over (fight duel); a
+        // tournament may seat it on either side
+        m.sides().firstOrNull { it.entrant == MODEL }?.let { s -> worker.execute {
+            try { platform.agent.Fights.start(s.character, "duel", platform.agent.Fights.Until(null, null, null, false)) }
             catch (e: Exception) { Agents.onGame { m.void = "the seat server did not take the model's side: ${e.message}" } }
-        }
+        } }
     }
 
     /** Each tick: the queue paired, the scripted anchor's step, a match nobody is in any more called off, and the anchors'
@@ -687,11 +675,14 @@ object Ladder {
         val kits = m.sides().associate { it.entrant to (it.worth?.let { w -> "${it.kit.name}, worth ${coins(w)}" } ?: it.kit.name) }
         val replay = m.fight?.takeIf { it["replay"] == true }?.get("id")?.toString()
         val winner = m.winner
-        // a tournament's house pair (anchor against anchor, a champion against either) fills seats: no rating moves on it
+        // a tournament's house pair (anchor against anchor) fills seats: no rating moves on it
         val house = m.a.entrant.startsWith("anchor:") && m.b.entrant.startsWith("anchor:")
         val rated = unrated == null && !house
-        if (rated) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = mapOf("match" to m.id, "kits" to kits,
-            "left" to (m.fight?.get("left") as? Map<*, *>)?.get(m.sides().firstOrNull { it.entrant == winner }?.character), "sides" to m.sides().associate { it.character to it.entrant }))
+        val detail = mapOf("match" to m.id, "kits" to kits, "left" to (m.fight?.get("left") as? Map<*, *>)?.get(m.sides().firstOrNull { it.entrant == winner }?.character),
+            "sides" to m.sides().associate { it.character to it.entrant })
+        if (rated) record(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, detail = detail)
+        // a tournament's every round goes on the League's record, unrated ones too, so its replay plays the whole bracket
+        else if (m.then != null) LeagueReplays.ladder(m.ladder, m.a.entrant, m.b.entrant, winner, ticks, replay, System.currentTimeMillis(), detail, null, null)
         val rec = linkedMapOf("match" to m.id, "ladder" to m.ladder, "a" to m.a.entrant, "b" to m.b.entrant, "winner" to winner,
             "outcome" to if (unrated != null) "no contest" else "won by $winner", "rated" to rated,
             "note" to (unrated ?: if (house) "the house's own pair: unrated" else null), "ticks" to ticks, "kits" to kits, "replay" to replay)
@@ -708,7 +699,7 @@ object Ladder {
     }
 
     /** A tournament's match ([Tournaments]): [a] against [b] on [ladder], each side in its kit (duel-kits: the bracket's,
-     *  the same on both; a champion's: its own, the other side in it), started now and rated as any match; [then] is told
+     *  the same on both), started now and rated as any match; [then] is told
      *  how it ended. On the game thread. */
     fun bracketMatch(ladder: String, a: Side, b: Side, then: (Match) -> Unit): Match {
         queue.remove(a.character); queue.remove(b.character); called.remove(a.character); called.remove(b.character)
@@ -723,8 +714,7 @@ object Ladder {
     fun matchOf(character: String): Match? = matches[Live.key(character)]
 
     /** What an entrant id is called on the tables. */
-    internal fun name(id: String): String = ANCHORS.firstOrNull { it.id == id }?.name
-        ?: if (champion(id)) "${id.removePrefix(CHAMPION).replaceFirstChar { it.uppercase() }} (champion)" else shown(id)
+    internal fun name(id: String): String = ANCHORS.firstOrNull { it.id == id }?.name ?: shown(id)
 
     /** A version's id ("<account>/<name>@<v>") as the tables say it: its entrant's name, whatever the version (a name may
      *  hold an '@' itself). */
@@ -733,8 +723,8 @@ object Ladder {
     /** The entrant a version's id is of ("<account>/<name>"); an anchor's id is its own. */
     private fun entrantOf(id: String): String = if ('/' in id) id.substringBeforeLast('@') else id
 
-    /** A champion of the lobby as a house entrant of a tournament ([Tournaments]): "anchor:champion:<name>", an anchor
-     *  as the Ladder counts them (the anchors made visible), rated on its own. */
+    /** A lobby champion's id ("anchor:champion:<name>"): champions are no Ladder entrants, so a season file's results of
+     *  one are dropped when it is read ([read]) and a tournament's history of one when Tournaments reads its own. */
     const val CHAMPION = "anchor:champion:"
     fun champion(id: String) = id.startsWith(CHAMPION)
 
@@ -749,7 +739,8 @@ object Ladder {
     private val logging = ConcurrentHashMap.newKeySet<String>()
     /** The tick an anchor's body last failed to log in, by anchor: none of it is called for [WAIT_TICKS] after. */
     private val failed = ConcurrentHashMap<String, Int>()
-    @Volatile private var modelUp = false
+    /** Whether the seat server answers ([askSeats]; tests set it). */
+    @Volatile internal var modelUp = false
     @Volatile private var askedAt = 0L
 
     /** The anchor [character] is a body of, if any. */
@@ -758,9 +749,12 @@ object Ladder {
     /** The anchors that may play [entrant] on [ladder] now, fewest games against it there first: each where it has a kit
      *  (a [BYOK] ladder's anchor kit), the model while the seat server answers and the fight service seats one more. */
     private fun panel(entrant: String, ladder: String): List<Anchor> = ANCHORS.filter { a ->
-        (a.id != MODEL || (modelUp && platform.agent.Fights.running() + called.keys.count { it in a.bodies() } < platform.agent.Fights.max())) &&
+        (a.id != MODEL || modelOpen()) &&
             (ladder == KITS || anchorKit(ladder) != null)
     }.sortedBy { a -> synchronized(this) { pairs[ladder]?.get(key(a.id, entrant))?.sum() ?: 0 } }
+
+    /** Whether the released model can take one more match: the seat server answers and the fight service seats one more. */
+    internal fun modelOpen(): Boolean = modelUp && platform.agent.Fights.running() + called.keys.count { anchorOf(it)?.id == MODEL } < platform.agent.Fights.max()
 
     /** Whether body [b] can start a match now: in the world, off Tutorial Island (a new body leaves it), free. */
     private fun ready(b: String): Boolean {
@@ -962,16 +956,17 @@ object Ladder {
     private fun read(from: File, keep: (String) -> Boolean) {
         try {
             val d = JSONValue.parse(from.readText()) as Map<String, Any?>
+            // a lobby champion's results are dropped: champions are no Ladder entrants
             synchronized(this) {
                 (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.filterKeys(keep)?.forEach { (kit, m) ->
-                    pairs[kit] = HashMap(m.mapValues { (_, v) -> IntArray(3) { v[it].toInt() } })
+                    pairs[kit] = HashMap(m.filterKeys { k -> k.split('\t').none(::champion) }.mapValues { (_, v) -> IntArray(3) { v[it].toInt() } })
                 }
-                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.filter { m -> keep(m["kit"].toString()) }.takeLast(KEEP)) }
+                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.filter { m -> keep(m["kit"].toString()) && !champion(m["a"].toString()) && !champion(m["b"].toString()) }.takeLast(KEEP)) }
                 (d["live"] as? Map<String, Map<String, List<Number>>>)?.filterKeys(keep)?.forEach { (kit, m) ->
-                    live[kit] = HashMap(m.mapValues { (_, v) -> doubleArrayOf(v[0].toDouble(), v[1].toDouble()) })
+                    live[kit] = HashMap(m.filterKeys { !champion(it) }.mapValues { (_, v) -> doubleArrayOf(v[0].toDouble(), v[1].toDouble()) })
                 }
                 (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it.filterKeys(keep)) }
-                (d["milestones"] as? Map<String, Map<String, Number>>)?.filterKeys(keep)?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
+                (d["milestones"] as? Map<String, Map<String, Number>>)?.filterKeys(keep)?.forEach { (kit, m) -> milestones[kit] = HashMap(m.filterKeys { !champion(it) }.mapValues { it.value.toInt() }) }
             }
         } catch (e: Exception) { e.printStackTrace() }
     }
@@ -1011,8 +1006,6 @@ object Ladder {
             val r = bt[id]; val g = liveOf(id)
             val who = ANCHORS.firstOrNull { it.id == id }?.let { a -> linkedMapOf("entrant" to a.id, "name" to a.name, "account" to null, "kind" to a.kind, "anchor" to true,
                 "version" to null, "declared" to linkedMapOf("model" to a.model, "harness" to a.harness, "code" to null, "budget" to null), "spend_per_game" to null) }
-                ?: (if (champion(id)) linkedMapOf("entrant" to id, "name" to name(id), "account" to null, "kind" to "champion", "anchor" to true, "version" to null,
-                    "declared" to linkedMapOf("model" to "our RL", "harness" to "the lobby's champion", "code" to null, "budget" to null), "spend_per_game" to null) else null)
                 ?: entrant(id)?.view() ?: mapOf("entrant" to id, "name" to id)
             who + linkedMapOf("rank" to (if (g == null) null else ++n), "rating" to g?.get(0), "rd" to g?.get(1),
                 "tournament_rank" to g?.let { rank(it[0]) }, "milestone" to milestone(kit, id),
