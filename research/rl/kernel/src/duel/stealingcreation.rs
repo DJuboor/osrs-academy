@@ -1446,10 +1446,10 @@ pub(crate) fn sized_can_swing(f: &mut Fight, i: usize) -> u8 {
 }
 
 /// The combat pulse's MovementPulse.updatePath where a familiar is in the fight: a path to where its victim can be
-/// reached, a familiar's by the dumb pathfinder cut at 14 tiles (truncateLoc's NPC multiplier), a player's by the smart
-/// one at 25.
+/// reached, a familiar's by the dumb pathfinder cut at 14 tiles (truncateLoc's NPC multiplier), a player's by its walk
+/// (crate::path::walk) at a walk's reach.
 pub(crate) fn sized_chase(f: &mut Fight, i: usize) {
-    use crate::path::{border, dumb, euclid, smart, standing_in};
+    use crate::path::{border, dumb, euclid, standing_in};
     let o = f.target(i);
     if !f.p[i].running {
         return; // stopped by its check (a hidden familiar): no path
@@ -1471,8 +1471,8 @@ pub(crate) fn sized_chase(f: &mut Fight, i: usize) {
     }
     let target = loc.unwrap_or(them);
     let mag = euclid(me, target);
-    let (npc_mover, far) = if npc(f, i) { (true, 14.0) } else { (false, 25.0) };
-    let way = |to: (i32, i32), ds: i32| if npc_mover { dumb(gr, me, sa, to, ds).0 } else { smart(gr, me, to, ds).0 };
+    let (npc_mover, far) = if npc(f, i) { (true, 14.0) } else { (false, crate::path::WALK_REACH) };
+    let way = |to: (i32, i32), ds: i32| if npc_mover { dumb(gr, me, sa, to, ds).0 } else { crate::path::walk(gr, me, to, ds).0 };
     let points = if mag >= far {
         let (vx, vy) = ((target.0 - me.0) as f64 / mag * far, (target.1 - me.1) as f64 / mag * far);
         f.p[i].chase_truncated = true;

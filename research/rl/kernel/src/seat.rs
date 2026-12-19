@@ -1352,6 +1352,19 @@ impl Episode {
                 return;
             }
         }
+        // Steel of Legends (Familiar.executeSpecialMove: its points, a scroll, within 15 tiles; the room's charge),
+        // before the step's attack (Boss.act: tripAct, then the attack): the titan is sent at the fight the player is in
+        let steel = a[7] == 1 && self.fam.summon == Some(TITAN);
+        if steel {
+            let at = self.f().site().1;
+            let mut fam = self.fam;
+            let s = &SUMMONS[TITAN];
+            if fam.near(at) && fam.special >= s.cost && count(&self.fm().body().inv[..], s.scroll) > 0 && self.fm().titan_special() {
+                remove(&mut self.fm().body().inv[..], s.scroll, 1);
+                fam.special -= s.cost;
+            }
+            self.fam = fam;
+        }
         // the fight's heads: a target past the room's slots, or a potion kind the kit does not carry, is no choice
         let team = self.team();
         let tile = if self.cfg.tiles || team { a.get(10).copied().unwrap_or(0) } else { 0 };
@@ -1373,14 +1386,7 @@ impl Episode {
             let at = self.f().site().1;
             let mut fam = self.fam;
             let titan = fam.summon == Some(TITAN);
-            if a[7] == 1 && titan {
-                // R39: Steel of Legends (Familiar.executeSpecialMove: its points, a scroll, within 15 tiles; the room's charge)
-                let s = &SUMMONS[TITAN];
-                if fam.near(at) && fam.special >= s.cost && count(&self.fm().body().inv[..], s.scroll) > 0 && self.fm().titan_special() {
-                    remove(&mut self.fm().body().inv[..], s.scroll, 1);
-                    fam.special -= s.cost;
-                }
-            } else {
+            if !steel {
                 let was = fam.out;
                 fam.act(a[7], &mut self.fm().body(), at);
                 self.fam = fam;

@@ -1176,9 +1176,9 @@ chamber 140 -16 79 ffffffff ffffffff
 chamber 141 -16 79 ffffffff ffffffff
 chamber 142 -16 79 ffffffff ffffffff
 chamber 143 -16 79 ffffffff ffffffff
-item 147 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_attack(2)
-item 159 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_strength(2)
-item 165 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_defence(2)
+item 145 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_attack(3)
+item 157 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_strength(3)
+item 163 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_defence(3)
 item 229 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Vial
 item 385 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Shark
 item 2434 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Prayer_potion(4)

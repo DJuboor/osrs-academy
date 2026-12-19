@@ -144,9 +144,10 @@ impl Lair for Dks {
             m.aggressive = true;
             m.agg_ratio = 2;
             // npc_configs' agg_radius and movement_radius, the combat level (AggressiveBehavior's level check), the death
-            // sequence's ticks; a Spinolyp never walks, its movement locked for good
+            // sequence's ticks (a Spinolyp's is one: it is gone the tick after it falls); a Spinolyp never walks, its
+            // movement locked for good
             if id == SPINOLYP {
-                (m.agg_radius, m.walks, m.move_locked, m.level) = (12, false, i32::MAX, 76);
+                (m.agg_radius, m.walks, m.move_locked, m.level, m.death) = (12, false, i32::MAX, 76, 1);
             } else {
                 (m.agg_radius, m.walk_radius, m.level, m.death) = (8, 8, 303, 3);
             }

@@ -2309,6 +2309,8 @@ impl Fight {
                     }
                     p.q_reset();
                     // forceWalk's Pulse(1) starts the walk in this tick's pulses, which lands its distance's ticks on (its stop unlocks)
+                    let end = kernel(to);
+                    p.forced_to(end.0, end.1);
                     let land = tick + d;
                     let g = rm(self);
                     (g.lock[i], g.pass[i], g.shield[i]) = (land + 1, (to, land), g.shield[i].max(tick + 1 + d));

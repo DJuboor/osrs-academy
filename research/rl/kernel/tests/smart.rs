@@ -1,8 +1,9 @@
-//! path::smart against the engine's SmartPathfinder searched in full (`reference`: the plain A* path::smart was before its
-//! shortcuts: a failing search cut short once its pick is settled, a thread's last searches kept), on random questions
-//! on every ground with a fixed map: the same path, ok and near.
+//! path::smart and path::walk against the engine's SmartPathfinder searched in full (`reference`: the plain A*, and
+//! `walked`: the plain breadth-first search of a player's walk, each without path's shortcuts: a failing search cut
+//! short once its pick is settled, a thread's last searches kept), on random questions on every ground with a fixed
+//! map: the same path, ok and near.
 
-use rs_kernel::path::{can_interact, smart, Ground, E, N, NE, NW, S, SE, SW, W};
+use rs_kernel::path::{can_interact, smart, walk, Ground, E, N, NE, NW, S, SE, SW, W};
 use std::cell::RefCell;
 
 struct Scratch {
@@ -168,6 +169,82 @@ fn reference(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(
 
 /// SmartPathfinder.find for a mover of `size` (a size 1 one: [smart]; larger, checkVariableTraversal: breadth first,
 
+/// SmartPathfinder.find as Pathfinder.WALK runs it for a player (size 1), searched in full: breadth first
+/// (checkSingleTraversal: the tiles read in the order they were reached, every step costing one), cut to 48 tiles.
+fn walked(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> (Vec<(i32, i32)>, bool, bool) {
+    let mut end = dest;
+    let (vx, vy) = ((dest.0 - start.0) as f64, (dest.1 - start.1) as f64);
+    let mag = (vx * vx + vy * vy).sqrt();
+    if mag.floor() > 48.0 {
+        if mag.floor() >= 50.0 {
+            return (Vec::new(), false, true);
+        }
+        end = (start.0 + (vx / mag * 47.0).floor() as i32, start.1 + (vy / mag * 47.0).floor() as i32);
+    }
+    let (ox, oy) = g.align;
+    let base = (((start.0 + ox).div_euclid(8) - 6) * 8 - ox, ((start.1 + oy).div_euclid(8) - 6) * 8 - oy);
+    let (sx, sy) = (start.0 - base.0, start.1 - base.1);
+    let (dx, dy) = (end.0 - base.0, end.1 - base.1);
+    let at = |x: i32, y: i32| (x * 104 + y) as usize;
+    let (mut via, mut cost) = (vec![0; 104 * 104], vec![99999999; 104 * 104]);
+    let mut queue = vec![(sx, sy)];
+    via[at(sx, sy)] = 99;
+    cost[at(sx, sy)] = 0;
+    let (mut cx, mut cy) = (sx, sy);
+    let (mut found, mut read) = (false, 0);
+    while read < queue.len() {
+        (cx, cy) = queue[read];
+        read += 1;
+        let (ax, ay) = (base.0 + cx, base.1 + cy);
+        if (cx, cy) == (dx, dy) || (ds != 0 && can_interact(g, ax, ay, 1, end.0, end.1, ds, ds)) {
+            found = true;
+            break;
+        }
+        for &(mx, my, flag, checks) in DIR8.iter() {
+            let (nx, ny) = (cx + mx, cy + my);
+            if nx < 0 || ny < 0 || nx >= 104 || ny >= 104 || via[at(nx, ny)] != 0 {
+                continue;
+            }
+            if checks.iter().all(|&(ddx, ddy, f)| g.clip(ax + ddx, ay + ddy) & f == 0) {
+                via[at(nx, ny)] = flag;
+                cost[at(nx, ny)] = cost[at(cx, cy)] + 1;
+                queue.push((nx, ny));
+            }
+        }
+    }
+    let mut near = false;
+    if !found {
+        let (mut full, mut this) = (1000, 100);
+        for x in dx - 10..=dx + 10 {
+            for y in dy - 10..=dy + 10 {
+                if x < 0 || y < 0 || x >= 104 || y >= 104 || cost[at(x, y)] >= 100 {
+                    continue;
+                }
+                let ex = if x < dx { dx - x } else if x > dx + ds - 1 { x - (dx + ds - 1) } else { 0 };
+                let ey = if y < dy { dy - y } else if y > dy + ds - 1 { y - (dy + ds - 1) } else { 0 };
+                let total = ex * ex + ey * ey;
+                if total < full || (total == full && cost[at(x, y)] < this) {
+                    full = total;
+                    this = cost[at(x, y)];
+                    (cx, cy) = (x, y);
+                }
+            }
+        }
+        if full == 1000 {
+            return (Vec::new(), false, false);
+        }
+        near = true;
+    }
+    let mut back = vec![(cx, cy)];
+    while (cx, cy) != (sx, sy) {
+        back.push((cx, cy));
+        let v = via[at(cx, cy)];
+        if v & 2 != 0 { cx += 1 } else if v & 8 != 0 { cx -= 1 }
+        if v & 1 != 0 { cy += 1 } else if v & 4 != 0 { cy -= 1 }
+    }
+    (back.iter().rev().map(|&(x, y)| (base.0 + x, base.1 + y)).collect(), true, near || end != dest)
+}
+
 struct Lcg(u64);
 impl Lcg {
     fn next(&mut self) -> u64 {
@@ -207,6 +284,9 @@ fn smart_finds_what_the_full_search_finds() {
             let want = reference(g, s, d, ds);
             assert_eq!(smart(g, s, d, ds), want, "{name}: from {s:?} to {d:?} (size {ds})");
             assert_eq!(smart(g, s, d, ds), want, "{name}: from {s:?} to {d:?} (size {ds}), asked again");
+            let want = walked(g, s, d, ds);
+            assert_eq!(walk(g, s, d, ds), want, "{name}: a walk from {s:?} to {d:?} (size {ds})");
+            assert_eq!(walk(g, s, d, ds), want, "{name}: a walk from {s:?} to {d:?} (size {ds}), asked again");
         }
     }
 }

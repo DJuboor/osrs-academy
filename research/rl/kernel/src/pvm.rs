@@ -30,7 +30,7 @@
 use crate::data::{data, Item, ATT, DEF, HP, MAG, PRAY, RNG, STR};
 use crate::duel::{Line, Pool, Slot, P_MAGIC, P_MELEE, P_MISSILES, VIAL};
 use crate::formulas::{chance, Rolls, LONG_RANGE};
-use crate::path::{border, cheb, clipped, dumb, euclid, smart, smart_sized, standing_in, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W, WALLS};
+use crate::path::{border, cheb, clipped, dumb, euclid, smart_sized, standing_in, walk, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W, WALLS};
 use crate::rng::{mix, JavaRandom};
 use crate::titan::{Titan, WHO};
 use std::sync::Mutex;
@@ -48,6 +48,10 @@ const RUNES: [(i32, i32); 3] = [(566, 1), (565, 4), (560, 4)];
 const HITS: usize = 48;
 /// Where a party's member on its way back stands: off every lair's ground, another region's scene
 pub const OUTSIDE: (i32, i32) = (-4096, -4096);
+/// Where the engine has that member (Boss.OUTSIDE, Lumbridge) from a room's south-west corner: a monster its last hit in
+/// flight draws after it walks that way, north-east. A room's copy lies a few hundred tiles from the one this is measured
+/// from, which turns the walk's 14-tile cut by a tile at most.
+const AWAY: (i32, i32) = (3222 - 1374, 3218 - 17);
 /// a player's combat pulse is Pulse::Combat(PL + its place in the party); a mob's its place + 1
 const PL: u8 = 100;
 /// NPCs a lair may hold (the seen and the unseen: the Chaos Elemental's ground has 19).
@@ -1202,6 +1206,9 @@ impl Fight {
         let was = self.p.w.at();
         if was != g.start {
             p.w = crate::path::Walker::new(was.0, was.1);
+            // the walking queue's last update stands till the next: a player that fell mid-step still shows as moving to
+            // the monsters' tick before its teleport (one it stands inside does not step off it)
+            p.w.moving = self.p.w.moving;
             p.teleport = Some(g.start);
         }
         // the boss's aggression's pick outlives the restart (an attribute Boss.clear leaves); its combat time does not
@@ -2156,7 +2163,7 @@ impl Fight {
 
     // ---- moving ----
 
-    /// The player's combat pulse's MovementPulse.updatePath toward its victim (the smart pathfinder).
+    /// The player's combat pulse's MovementPulse.updatePath toward its victim (a player's walk: crate::path::walk).
     fn player_chase(&mut self) {
         let v = self.p.c.victim;
         let (at, vs) = self.place(v);
@@ -2175,14 +2182,14 @@ impl Fight {
         }
         let to = loc.unwrap_or(at);
         let mag = euclid(me, to);
-        let (points, _, _) = if mag >= 25.0 {
-            let (vx, vy) = ((to.0 - me.0) as f64 / mag * 25.0, (to.1 - me.1) as f64 / mag * 25.0);
+        let (points, _, _) = if mag >= crate::path::WALK_REACH {
+            let (vx, vy) = ((to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
             self.p.c.truncated = true;
-            smart(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+            walk(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
         } else {
             self.p.c.interact = None;
             self.p.c.truncated = false;
-            smart(g, me, to, if loc.is_some() { 0 } else { vs })
+            walk(g, me, to, if loc.is_some() { 0 } else { vs })
         };
         if !points.is_empty() {
             self.p.w.reset();
@@ -2216,7 +2223,7 @@ impl Fight {
         if loc.is_some() && m.c.prev == loc && m.w.has_path() {
             return;
         }
-        let to = loc.unwrap_or(at);
+        let to = loc.unwrap_or(if at == OUTSIDE { AWAY } else { at });
         let mag = euclid(me, to);
         let (points, _) = if mag >= 14.0 {
             let (vx, vy) = ((to.0 - me.0) as f64 / mag * 14.0, (to.1 - me.1) as f64 / mag * 14.0);
@@ -2244,14 +2251,14 @@ impl Fight {
         let me = p.w.at();
         if p.walk_interact.is_none() || (p.w.qlen <= 1 && euclid(p.walk_interact.unwrap(), me) > 0.0) || (p.walk_truncated && euclid(p.walk_to, me) < 14.0) {
             let mag = euclid(me, p.walk_to);
-            let (points, _, _) = if mag >= 25.0 {
-                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * 25.0, (p.walk_to.1 - me.1) as f64 / mag * 25.0);
+            let (points, _, _) = if mag >= crate::path::WALK_REACH {
+                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (p.walk_to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
                 p.walk_truncated = true;
-                smart(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+                walk(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
             } else {
                 p.walk_interact = None;
                 p.walk_truncated = false;
-                smart(g, me, p.walk_to, 0)
+                walk(g, me, p.walk_to, 0)
             };
             if !points.is_empty() {
                 p.w.reset();
@@ -2663,8 +2670,9 @@ impl Fight {
         let t = self.titan?;
         let tick = self.tick;
         let up = |v: i32| v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick);
-        if t.c.running && up(t.c.victim) {
-            return Some(t.c.victim);
+        // the titan's victim while its pulse has one, a fallen one too (none then, till the pulse lets it go)
+        if t.c.running && t.c.victim > 0 && t.c.victim != WHO {
+            return up(t.c.victim).then_some(t.c.victim);
         }
         if !(self.p.attacking() || (tick - self.p.combat_time) * 600 < 10_000) {
             return None;
@@ -2793,11 +2801,11 @@ impl Fight {
                     if p.locked(tick) {
                         continue;
                     }
-                    // processWalkPacket: a click past the pathfinding limit (25) is taken 24 tiles toward it
+                    // processWalkPacket: a click past a walk's reach is taken to a tile short of it, toward the click
                     let me = p.w.at();
                     let mag = euclid(me, (x, y));
-                    let (x, y) = if mag > 25.0 {
-                        (me.0 + ((x - me.0) as f64 / mag * 24.0).floor() as i32, me.1 + ((y - me.1) as f64 / mag * 24.0).floor() as i32)
+                    let (x, y) = if mag > crate::path::WALK_REACH {
+                        (me.0 + ((x - me.0) as f64 / mag * (crate::path::WALK_REACH - 1.0)).floor() as i32, me.1 + ((y - me.1) as f64 / mag * (crate::path::WALK_REACH - 1.0)).floor() as i32)
                     } else {
                         (x, y)
                     };

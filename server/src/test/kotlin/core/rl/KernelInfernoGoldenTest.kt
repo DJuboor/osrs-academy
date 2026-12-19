@@ -61,7 +61,7 @@ class KernelInfernoGoldenTest {
          *  67's five healers, 68's three Jads. */
         private val WAVES = listOf(Start(11L, 0.0, 1500, 1), Start(12L, 0.0, 400, 8), Start(13L, 0.1, 600, 12), Start(14L, 0.0, 600, 16),
             Start(15L, 0.0, 600, 24), Start(16L, 0.2, 500, 31), Start(17L, 0.0, 600, 42), Start(18L, 0.0, 600, 57), Start(19L, 0.0, 400, 3, nibs = true),
-            Start(20L, 0.0, 300, 66, weak = true), Start(21L, 0.0, 500, 67, weak = true), Start(22L, 0.0, 600, 68, weak = true))
+            Start(20L, 0.0, 300, 66, weak = true), Start(21L, 0.0, 500, 67, weak = true), Start(27L, 0.0, 600, 68, weak = true))
     }
 
     /** An inferno.txt fight's start; [nibs]: the plan leaves the Nibs to chew their support down. */

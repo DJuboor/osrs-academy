@@ -15,7 +15,7 @@ use crate::formulas::chance;
 use crate::jad::{foe, ground, kit, tile_masks, CYCLE, DAMAGE, DEATH, DIRS, HEAL, HEALER, JAD, JAD_HIT_DELAY, KILL, OLD_MASKS, SPAWNS, SUPPLY, TERRAIN_END, TILE_MASKS, TIME};
 use crate::loadout::{self, dose_count, Deck, Foe, Loadout, Player, Shot, Soft, BOOSTS, BREWS, OVERHEADS, RESTORES, KARAMBWAN};
 use crate::path::{terrain, tile_to, TERRAIN};
-use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, Combat, Walker};
+use crate::path::{border, cheb, clipped, dumb, euclid, standing_in, walk, Combat, Walker};
 use crate::rng::{mix, JavaRandom};
 use std::sync::{Arc, Mutex};
 
@@ -496,12 +496,8 @@ impl Fight {
         if let Some(v) = self.mob(key) {
             self.mobs[v].w.reset();
         }
-        let own = self.lo.own;
         let p = &mut self.p;
-        p.c.victim = key;
-        if own {
-            p.c.prev = None; // the engine's chase keeps the last path's end over a new attack; the own kit's runs are held without
-        }
+        p.c.victim = key; // the chase keeps its last path's end over a new attack (MovementPulse.previousLoc)
         p.c.timeout = 0;
         if !p.attacking() || !p.c.running {
             if p.current == 2 {
@@ -1002,14 +998,14 @@ impl Fight {
         }
         let to = loc.unwrap_or(at);
         let mag = euclid(me, to);
-        let (points, _, _) = if mag >= 25.0 {
-            let (vx, vy) = ((to.0 - me.0) as f64 / mag * 25.0, (to.1 - me.1) as f64 / mag * 25.0);
+        let (points, _, _) = if mag >= crate::path::WALK_REACH {
+            let (vx, vy) = ((to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
             self.p.c.truncated = true;
-            smart(ground(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+            walk(ground(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
         } else {
             self.p.c.interact = None;
             self.p.c.truncated = false;
-            smart(ground(), me, to, if loc.is_some() { 0 } else { vs })
+            walk(ground(), me, to, if loc.is_some() { 0 } else { vs })
         };
         if !points.is_empty() {
             self.p.w.reset();
@@ -1069,14 +1065,14 @@ impl Fight {
         let me = p.w.at();
         if p.walk_interact.is_none() || (p.w.qlen <= 1 && euclid(p.walk_interact.unwrap(), me) > 0.0) || (p.walk_truncated && euclid(p.walk_to, me) < 14.0) {
             let mag = euclid(me, p.walk_to);
-            let (points, _, _) = if mag >= 25.0 {
-                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * 25.0, (p.walk_to.1 - me.1) as f64 / mag * 25.0);
+            let (points, _, _) = if mag >= crate::path::WALK_REACH {
+                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (p.walk_to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
                 p.walk_truncated = true;
-                smart(ground(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+                walk(ground(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
             } else {
                 p.walk_interact = None;
                 p.walk_truncated = false;
-                smart(ground(), me, p.walk_to, 0)
+                walk(ground(), me, p.walk_to, 0)
             };
             if !points.is_empty() {
                 p.w.reset();

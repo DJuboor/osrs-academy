@@ -28,7 +28,7 @@ use crate::duel::{Pool, P_MISSILES};
 use crate::formulas::{chance, LONG_RANGE};
 use crate::loadout::{self, dose_count, Deck, Foe, Loadout, Shot, Soft, BOOSTS, BREWS, KARAMBWAN, OVERHEADS, P_RIGOUR, RAPID, RESTORES};
 pub use crate::loadout::{Player, BLOWPIPE, ZCB};
-use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, step_open, terrain, tile_to, Combat, Ground, Walker, COMPASS, TERRAIN};
+use crate::path::{border, cheb, clipped, dumb, euclid, standing_in, step_open, terrain, tile_to, walk, Combat, Ground, Walker, COMPASS, TERRAIN};
 use crate::rng::{mix, JavaRandom};
 use std::sync::{Arc, Mutex};
 
@@ -442,6 +442,8 @@ pub struct Fight {
     pub set_paused: bool,
     pub paused_at: i32,
     pub jad_called: bool,
+    /// a second arrow's pulse runs: what it makes draws from the world's generator, not the fight's (RangeSwingHandler.impact's own pulse)
+    apart: bool,
     pub enraged: bool,
     // the episode
     pub steps: i32,
@@ -500,7 +502,7 @@ impl Fight {
         Fight { tape: None, p: kit().start, lo: kit().clone(), kit: None, pool: None, drawn: -1, shots: Vec::new(), entries: 0, food: 0, ate: 0, mobs: [mob; MOBS], nmobs: 0, keys: 0, tick: 1000, r: JavaRandom::new(mix(seed)), m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Grow::new(64),
             packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: Vec::with_capacity(24), cfg, wave: 69, wave_started: 0, next_wave: 0, supports: [0; 3], nsupports: 0, standing: 0,
             fallen: [(0, (0, 0)); 16], nfallen: 0, prayed: [0; 8], nprayed: 0, begun: false, next_attack: 0, glyph_dir: 1, glyph_pause: 0, set_at: 0, set_paused: false,
-            paused_at: 0, jad_called: false, enraged: false, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 1200, reached: 69, cleared: 0, doses: 0, dealt_total: 0, kills: 0, taken: 0,
+            paused_at: 0, jad_called: false, apart: false, enraged: false, steps: 0, ticks: 0, done: false, returned: 0.0, slots: [0; SLOTS], nslots: 0, goal_hp: 1200, reached: 69, cleared: 0, doses: 0, dealt_total: 0, kills: 0, taken: 0,
             step_kills: 0, dying: [0; 16], ndying: 0, won: false, ev: [0.0; 5], last_hp: -1, cover: 0.0, late: 0.0, set: 0.0, weak: 0.0, wave_hi: 0, c: JavaRandom::new(mix(seed + 2)), start: 0, start_hp: 1200 }
     }
 
@@ -669,7 +671,9 @@ impl Fight {
     fn spawn(&mut self, id: i32, at: (i32, i32), aggressive: bool) -> usize {
         let k = self.add_mob(id, at, aggressive);
         // Entity.init's auto timers: AntiMacro.onRegister draws its first delay before it drops itself from an NPC
-        self.r.random2(3000, 9001);
+        if !self.apart {
+            self.r.random2(3000, 9001);
+        }
         k
     }
 
@@ -729,12 +733,8 @@ impl Fight {
                 self.mobs[v].w.reset();
             }
         }
-        let own = self.lo.own;
         let p = &mut self.p;
-        p.c.victim = key;
-        if own {
-            p.c.prev = None; // the engine's chase keeps the last path's end over a new attack; the own kit's runs are held without
-        }
+        p.c.victim = key; // the chase keeps its last path's end over a new attack (MovementPulse.previousLoc)
         p.c.timeout = 0;
         if !p.attacking() || !p.c.running {
             if p.current == 2 {
@@ -1272,7 +1272,13 @@ impl Fight {
                 self.strike(k, est);
             }
             if h.second >= 0 {
-                if shot.later && !(shot.snap && euclid(self.p.w.at(), self.mobs[k].w.at()) <= 2.0) { after = true } else { self.strike(k, h.second) }
+                if shot.later && !(shot.snap && euclid(self.p.w.at(), self.mobs[k].w.at()) <= 2.0) {
+                    after = true
+                } else {
+                    self.apart = shot.style == 1;
+                    self.strike(k, h.second);
+                    self.apart = false;
+                }
             }
         }
         if after {
@@ -1310,6 +1316,10 @@ impl Fight {
     /// The player's hit on a monster left standing: a healer stops healing and comes for the player (Jal.removeHealing), a
     /// minion leaves the glyph for them, a MejJak stops healing (ZukFight.attacked); one idle fights back (Entity.onImpact).
     fn felt(&mut self, k: usize) {
+        // a shot landing after the player fell answers nothing: the run is over, every fight with it stopped (InfernoRl.intercept)
+        if self.p.dead {
+            return;
+        }
         let m = self.mobs[k];
         if matches!(m.id, HURKOT | W_HURKOT) && m.healing >= 0 {
             self.mobs[k].healing = -1;
@@ -1449,14 +1459,14 @@ impl Fight {
         }
         let to = loc.unwrap_or(at);
         let mag = euclid(me, to);
-        let (points, _, _) = if mag >= 25.0 {
-            let (vx, vy) = ((to.0 - me.0) as f64 / mag * 25.0, (to.1 - me.1) as f64 / mag * 25.0);
+        let (points, _, _) = if mag >= crate::path::WALK_REACH {
+            let (vx, vy) = ((to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
             self.p.c.truncated = true;
-            smart(self.g(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+            walk(self.g(), me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
         } else {
             self.p.c.interact = None;
             self.p.c.truncated = false;
-            smart(self.g(), me, to, if loc.is_some() { 0 } else { vs })
+            walk(self.g(), me, to, if loc.is_some() { 0 } else { vs })
         };
         if !points.is_empty() {
             self.p.w.reset();
@@ -1477,14 +1487,14 @@ impl Fight {
         let me = p.w.at();
         if p.walk_interact.is_none() || (p.w.qlen <= 1 && euclid(p.walk_interact.unwrap(), me) > 0.0) || (p.walk_truncated && euclid(p.walk_to, me) < 14.0) {
             let mag = euclid(me, p.walk_to);
-            let (points, _, _) = if mag >= 25.0 {
-                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * 25.0, (p.walk_to.1 - me.1) as f64 / mag * 25.0);
+            let (points, _, _) = if mag >= crate::path::WALK_REACH {
+                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (p.walk_to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
                 p.walk_truncated = true;
-                smart(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+                walk(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
             } else {
                 p.walk_interact = None;
                 p.walk_truncated = false;
-                smart(g, me, p.walk_to, 0)
+                walk(g, me, p.walk_to, 0)
             };
             if !points.is_empty() {
                 p.w.reset();
@@ -1947,11 +1957,13 @@ impl Fight {
                 Pulse::After(at) => {
                     let shot = self.shots[at as usize];
                     self.shots[at as usize].live = false;
+                    self.apart = shot.style == 1; // a second arrow's; a second weapon's hit runs in the fight's rolls
                     for h in shot.to[..shot.n as usize].iter().filter(|h| h.second >= 0) {
                         if let Some(k) = self.mob(h.key) {
                             self.strike(k, h.second);
                         }
                     }
+                    self.apart = false;
                     false
                 }
                 Pulse::Back(key, d) => {
@@ -2045,6 +2057,21 @@ impl Fight {
         // the monsters' ticks, the lean world's near ones (NPC.tick: its behaviour's tick, its aggression, then its step
         // and SkillRestore); one made this tick waits for the next
         for k in 0..self.nmobs {
+            // a Jal-Nib in its death sequence still ticks: a hitpoint its SkillRestore gives back has it chew again
+            // (InfernoRun.alive reads its hitpoints alone); it selects no one (AggressiveHandler: DeathTask.isDead)
+            if self.mobs[k].id == NIB && self.mobs[k].died >= 0 && self.tick < self.mobs[k].died + death_ticks(NIB) && self.ticks_now(k) {
+                if self.mobs[k].hp > 0 && self.nsupports > 0 {
+                    self.chew(k);
+                }
+                let m = &mut self.mobs[k];
+                let old = m.restore;
+                m.restore += 1;
+                if old >= 100 {
+                    m.hp += 1;
+                    m.restore = 0;
+                }
+                continue;
+            }
             if !self.alive(k) || !self.ticks_now(k) {
                 continue;
             }
@@ -2061,9 +2088,10 @@ impl Fight {
                 continue;
             }
             let locked = self.mobs[k].lock > self.tick;
-            // a Jal-Nib rolls too but selects no one while supports stand (Jal.Behavior.canSelectTarget)
+            // a Jal-Nib rolls too but selects no one while supports stand (Jal.Behavior.canSelectTarget), nor a player of
+            // more than twice its combat level, 32 (AggressiveBehavior.canSelectTarget)
             if self.mobs[k].aggressive && !locked && !(self.mobs[k].c.running && self.mobs[k].c.victim >= 0) && self.r.next_int(10) <= 2
-                && !(self.mobs[k].id == NIB && self.nsupports > 0)
+                && !(self.mobs[k].id == NIB && (self.nsupports > 0 || crate::bounty::combat_level(&self.p.fixed) > 64))
             {
                 self.mob_attack(k, 0);
             }

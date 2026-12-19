@@ -395,6 +395,14 @@ impl Fighter {
         }
         self.rebuild
     }
+    /// ForceMovement.start: a forced walk whose end lies four chunks or more from its scene's: the rebuild is due this tick,
+    /// which takes no step and restores no run energy.
+    pub(crate) fn forced_to(&mut self, x: i32, y: i32) {
+        let Some((ox, oy)) = self.origin else { return };
+        if (self.scene.0 - ((x + ox) >> 3)).abs() >= 4 || (self.scene.1 - ((y + oy) >> 3)).abs() >= 4 {
+            self.rebuild = true;
+        }
+    }
     /// Player.update: a scene built again around where it stands.
     fn scene_built(&mut self) {
         if let (true, Some((ox, oy))) = (self.rebuild, self.origin) {
@@ -673,9 +681,8 @@ pub(super) struct Route {
     pub near: bool,
 }
 
-/// SmartPathfinder.find for a player, searched once for each start, end and size within 16 tiles of the fight zone's
-/// middle and read from then on (a search opens hundreds of tiles: the engine's priority aims at the end's place in
-/// its own chunk).
+/// A player's walk (Pathfinder.WALK: crate::path::walk on the fight zone), searched once for each start, end and size
+/// within 16 tiles of the fight zone's middle and read from then on (a search opens hundreds of tiles).
 pub(super) fn find(start: (i32, i32), dest: (i32, i32), size: i32) -> Cow<'static, Route> {
     static MEMO: OnceLock<Box<[OnceLock<Route>]>> = OnceLock::new();
     let route = || {
@@ -690,13 +697,13 @@ pub(super) fn find(start: (i32, i32), dest: (i32, i32), size: i32) -> Cow<'stati
     Cow::Borrowed(MEMO.get_or_init(|| (0..1 << 21).map(|_| OnceLock::new()).collect())[key as usize].get_or_init(route))
 }
 
-/// A path on a fight's ground: a minigame's own (crate::path::smart over it), else the duel zone's ([find]). No
+/// A player's walk on a fight's ground: a minigame's own (crate::path::walk over it), else the duel zone's ([find]). No
 /// memo of a thread's routes on a ground (65,536 of them): Bounty Hunter's kernel ran 6% faster
 /// with one on one thread and 8% slower on eight (rl/experiments.jsonl r21-bounty-route-memo).
 pub(super) fn route(g: Option<&'static crate::path::Ground>, start: (i32, i32), dest: (i32, i32), size: i32) -> Cow<'static, Route> {
     match g {
         Some(g) => {
-            let (points, ok, near) = crate::path::smart(g, start, dest, size);
+            let (points, ok, near) = crate::path::walk(g, start, dest, size);
             Cow::Owned(Route { points: points.iter().map(|&(x, y)| (x as i16, y as i16)).collect(), ok, near })
         }
         None => find(start, dest, size),
@@ -754,19 +761,20 @@ fn clip_at(g: Option<&'static crate::path::Ground>, x: i32, y: i32) -> i32 {
     }
 }
 
-/// SmartPathfinder.find for a player: its A* over the scene around `start`, to the tile `dest` or, with `size` 1, to
-/// where a player on `dest` can be reached from.
+/// SmartPathfinder.find for a player's walk: breadth first over the scene around `start` (checkSingleTraversal), to
+/// the tile `dest` or, with `size` 1, to where a player on `dest` can be reached from.
 fn search(start: (i32, i32), dest: (i32, i32), size: i32) -> Path {
     let mut path = Path { points: Vec::new(), ok: false, near: false };
     let mut end = dest;
     let (vx, vy) = ((dest.0 - start.0) as f64, (dest.1 - start.1) as f64);
     let mag = (vx * vx + vy * vy).sqrt();
-    if mag.floor() > 25.0 {
+    let far = crate::path::WALK_REACH;
+    if mag.floor() > far {
         if mag.floor() >= 50.0 {
             path.near = true;
             return path;
         }
-        end = (start.0 + (vx / mag * 24.0).floor() as i32, start.1 + (vy / mag * 24.0).floor() as i32);
+        end = (start.0 + (vx / mag * (far - 1.0)).floor() as i32, start.1 + (vy / mag * (far - 1.0)).floor() as i32);
     }
     // the scene's corner: the start's chunk less six (the fight zone's middle is 3440, 3140)
     let base = ((start.0.div_euclid(8) - 6) * 8, ((start.1 + 4).div_euclid(8) - 6) * 8 - 4);
@@ -782,55 +790,20 @@ fn search(start: (i32, i32), dest: (i32, i32), size: i32) -> Path {
         let gen = s.gen;
         s.heap.clear();
         let at = |x: i32, y: i32| (x * 104 + y) as usize;
-        // the priority's end is the end's scene tile by its own chunk (Location.sceneX), as the engine reads it
-        let (ex, ey) = (48 + end.0.rem_euclid(8), 48 + (end.1 + 4).rem_euclid(8));
-        let prio = |p: i32| ((p & 0xff0000) >> 16) + (ex - ((p & 0xff00) >> 8)).abs().max((ey - (p & 0xff)).abs());
-        macro_rules! push {
-            ($p:expr) => {{
-                let (point, priority) = ($p, prio($p));
-                let mut k = s.heap.len();
-                s.heap.push((point, priority));
-                while k > 0 {
-                    let parent = (k - 1) >> 1;
-                    if priority >= s.heap[parent].1 {
-                        break;
-                    }
-                    s.heap[k] = s.heap[parent];
-                    k = parent;
-                }
-                s.heap[k] = (point, priority);
-            }};
-        }
         s.stamp[at(sx, sy)] = gen;
         s.via[at(sx, sy)] = 99;
         s.cost[at(sx, sy)] = 0;
-        push!((sx << 8) | sy);
+        s.heap.push(((sx << 8) | sy, 0));
         let (mut cx, mut cy) = (sx, sy);
         let mut found = false;
-        while !s.heap.is_empty() {
-            // PriorityQueue.poll
-            let point = s.heap[0].0;
-            let (lp, lprio) = s.heap.pop().unwrap();
-            let n = s.heap.len();
-            if n > 0 {
-                let mut k = 0;
-                let half = n >> 1;
-                while k < half {
-                    let mut child = 2 * k + 1;
-                    if child + 1 < n && s.heap[child].1 > s.heap[child + 1].1 {
-                        child += 1;
-                    }
-                    if lprio <= s.heap[child].1 {
-                        break;
-                    }
-                    s.heap[k] = s.heap[child];
-                    k = child;
-                }
-                s.heap[k] = (lp, lprio);
-            }
-            let c = (point & 0xff0000) >> 16;
+        // the queue is read in the order it was written, from `head` on: a tile enters it once, when first reached
+        let mut head = 0;
+        while head < s.heap.len() {
+            let point = s.heap[head].0;
+            head += 1;
             cx = (point & 0xff00) >> 8;
             cy = point & 0xff;
+            let c = s.cost[at(cx, cy)];
             let (ax, ay) = (base.0 + cx, base.1 + cy);
             if (cx, cy) == (dx, dy) {
                 found = true;
@@ -851,12 +824,11 @@ fn search(start: (i32, i32), dest: (i32, i32), size: i32) -> Path {
                     continue;
                 }
                 if can_move_from(ax, ay, d) {
-                    let cost = c + 1 + mx.abs() + my.abs() - 1;
                     let i = at(nx, ny);
                     s.stamp[i] = gen;
                     s.via[i] = flag;
-                    s.cost[i] = cost;
-                    push!((cost << 16) | (nx << 8) | ny);
+                    s.cost[i] = c + 1;
+                    s.heap.push(((nx << 8) | ny, 0));
                 }
             }
         }
@@ -1070,8 +1042,8 @@ impl Fight {
         }
         let target = loc.unwrap_or(them);
         let mag = euclid(me, target);
-        let path = if mag >= 25.0 {
-            let (vx, vy) = ((target.0 - me.0) as f64 / mag * 25.0, (target.1 - me.1) as f64 / mag * 25.0);
+        let path = if mag >= crate::path::WALK_REACH {
+            let (vx, vy) = ((target.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (target.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
             self.p[i].chase_truncated = true;
             route(self.ground, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
         } else {
@@ -2207,8 +2179,8 @@ impl Fight {
         let me = (p.x, p.y);
         if p.walk_interact.is_none() || (p.qlen <= 1 && euclid(p.walk_interact.unwrap(), me) > 0.0) || (p.walk_truncated && euclid(p.walk_to, me) < 14.0) {
             let mag = euclid(me, p.walk_to);
-            let path = if mag >= 25.0 {
-                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * 25.0, (p.walk_to.1 - me.1) as f64 / mag * 25.0);
+            let path = if mag >= crate::path::WALK_REACH {
+                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (p.walk_to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
                 p.walk_truncated = true;
                 route(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
             } else {
@@ -2298,8 +2270,8 @@ impl Fight {
                     let p = &mut self.p[i as usize];
                     let (mut x, mut y) = (x, y);
                     let mag = euclid((p.x, p.y), (x, y));
-                    if mag > 25.0 {
-                        (x, y) = (p.x + ((x - p.x) as f64 / mag * 24.0).floor() as i32, p.y + ((y - p.y) as f64 / mag * 24.0).floor() as i32);
+                    if mag > crate::path::WALK_REACH {
+                        (x, y) = (p.x + ((x - p.x) as f64 / mag * (crate::path::WALK_REACH - 1.0)).floor() as i32, p.y + ((y - p.y) as f64 / mag * (crate::path::WALK_REACH - 1.0)).floor() as i32);
                     }
                     p.screen = false;
                     // a new MovementPulse: the walk before it stops and the queue is cleared, then what it was doing
@@ -2421,7 +2393,7 @@ impl Fight {
                     let (by, to) = (hit.by as usize, hit.to as usize);
                     if hit.passed < hit.delay {
                         true
-                    } else if self.bounty.is_some() && crate::bounty::dropped(self, by) || self.wild.is_some() && crate::wild::dying(self, by) || self.pit.is_some() && crate::pit::dropped(self, by, to) || self.cl.is_some() && crate::clanwars::dropped(self, by, to) || self.cw.is_some() && crate::castlewars::dropped(self, by, to) || self.sc.is_some() && crate::stealingcreation::dropped(self, by, to) {
+                    } else if self.fog.is_some() && crate::fog::dying(self, by) || self.bounty.is_some() && crate::bounty::dropped(self, by) || self.wild.is_some() && crate::wild::dying(self, by) || self.pit.is_some() && crate::pit::dropped(self, by, to) || self.cl.is_some() && crate::clanwars::dropped(self, by, to) || self.cw.is_some() && crate::castlewars::dropped(self, by, to) || self.sc.is_some() && crate::stealingcreation::dropped(self, by, to) {
                         self.hits[h].live = false; // the swing's pulse: either side in its death, and the hit is gone
                         false
                     } else {

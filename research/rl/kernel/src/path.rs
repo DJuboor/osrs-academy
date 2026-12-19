@@ -465,40 +465,56 @@ const DIR8: [(i32, i32, i32, &[(i32, i32, i32)]); 8] = [
 ];
 
 type Found = (Vec<(i32, i32)>, bool, bool);
-type RouteKey = (u64, (i32, i32), (i32, i32), (i32, i32), i32);
+type RouteKey = (u64, (i32, i32), (i32, i32), (i32, i32), i32, bool);
 thread_local! {
     /// a thread's last searches, one a slot by a hash of what was asked: a player standing where it stood, after the
     /// same tile on the same flags, asks again each tick (most of Castle Wars' and the Fist of Guthix's searches)
-    static ROUTES: RefCell<Vec<(RouteKey, Found)>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0), 0), (Vec::new(), false, false)); 1 << 16]);
+    static ROUTES: RefCell<Vec<(RouteKey, Found)>> = RefCell::new(vec![((0, (0, 0), (0, 0), (0, 0), 0, false), (Vec::new(), false, false)); 1 << 16]);
 }
 
-/// SmartPathfinder.find for a player (size 1): to the tile `dest`, or with `ds` > 0 to where an entity of that size
-/// standing on `dest` can be reached. (points, ok, near) The same question on the same ground is answered from a
+/// A walk's reach (Pathfinder.SCENE_REACH): how far a player's own walk is searched and cut to, where [smart] and a
+/// monster's keep the engine's 25 tiles.
+pub const WALK_REACH: f64 = 48.0;
+
+/// SmartPathfinder.find for a size 1 mover as Pathfinder.SMART searches it (A*, cut to 25 tiles): a search the engine
+/// asks of Pathfinder.find itself, whoever it is for. To the tile `dest`, or with `ds` > 0 to where an entity of that
+/// size standing on `dest` can be reached. (points, ok, near) The same question on the same ground is answered from a
 /// thread's last searches.
 pub fn smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
-    let key = (g.id, g.align, start, dest, ds);
-    let h = [g.id as i64, g.align.0 as i64, g.align.1 as i64, start.0 as i64, start.1 as i64, dest.0 as i64, dest.1 as i64, ds as i64]
+    routed(g, start, dest, ds, false)
+}
+
+/// A player's own walk (Pathfinder.WALK, what a player's MovementPulse searches with, a server bot's apart): [smart]
+/// searched breadth first, as the game client walks a click, and cut to [WALK_REACH] tiles.
+pub fn walk(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
+    routed(g, start, dest, ds, true)
+}
+
+fn routed(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32, walk: bool) -> Found {
+    let key = (g.id, g.align, start, dest, ds, walk);
+    let h = [g.id as i64, g.align.0 as i64, g.align.1 as i64, start.0 as i64, start.1 as i64, dest.0 as i64, dest.1 as i64, ds as i64, walk as i64]
         .iter().fold(0u64, |h, &v| (h ^ v as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15));
     let slot = (h >> 48) as usize;
     if let Some(got) = ROUTES.with(|r| { let r = r.borrow(); (r[slot].0 == key).then(|| r[slot].1.clone()) }) {
         return got;
     }
-    let out = search_smart(g, start, dest, ds);
+    let out = search_smart(g, start, dest, ds, walk);
     ROUTES.with(|r| r.borrow_mut()[slot] = (key, out.clone()));
     out
 }
 
-fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Found {
+fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32, walk: bool) -> Found {
     let mut out = (Vec::new(), false, false);
     let mut end = dest;
     let (vx, vy) = ((dest.0 - start.0) as f64, (dest.1 - start.1) as f64);
     let mag = (vx * vx + vy * vy).sqrt();
-    if mag.floor() > 25.0 {
+    let far = if walk { WALK_REACH } else { 25.0 };
+    if mag.floor() > far {
         if mag.floor() >= 50.0 {
             out.2 = true;
             return out;
         }
-        end = (start.0 + (vx / mag * 24.0).floor() as i32, start.1 + (vy / mag * 24.0).floor() as i32);
+        end = (start.0 + (vx / mag * (far - 1.0)).floor() as i32, start.1 + (vy / mag * (far - 1.0)).floor() as i32);
     }
     let (ox, oy) = g.align;
     let base = (((start.0 + ox).div_euclid(8) - 6) * 8 - ox, ((start.1 + oy).div_euclid(8) - 6) * 8 - oy);
@@ -590,40 +606,56 @@ fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Fou
                 below = left[..best.0].iter().map(|&k| k as i32).sum();
             }
         }
-        while n > 0 {
-            if never && (want == 0 || heap[0].1 >= settled) {
-                break;
-            }
-            if never && below == 0 && best.0 != usize::MAX {
-                let h = *near_h.get_or_insert_with(|| {
-                    cands.iter().filter(|&&(x, y)| off(x, y) == best.0 && stamp[at(x, y)] != gen).map(|&(x, y)| (ex - x).abs().max((ey - y).abs())).max().unwrap_or(-1)
-                });
-                if h < 0 || heap[0].1 - h > best.1 {
+        // A walk (checkSingleTraversal) reads its tiles in the order it reached them, from `head` on, each step costing
+        // one; the A* (checkSingleTraversalAstar) takes its queue's least priority, a diagonal step costing two.
+        let mut head = 0;
+        while head < n {
+            let (point, c);
+            if walk {
+                point = heap[head].0;
+                c = costs[at((point & 0xff00) >> 8, point & 0xff)];
+                // a failing walk's pick is settled as the A*'s is: every tile it could pick is reached; or a tile reached
+                // from here on costs 100 or more (a walk reaches its tiles in the order of their cost); or none
+                // nearer than the best so far is left and one reached from here on costs more than it
+                if never && (want == 0 || c >= 99 || (below == 0 && best.0 != usize::MAX && c >= best.1)) {
                     break;
                 }
-            }
-            let point = heap[0].0;
-            n -= 1;
-            let (lp, lprio) = heap[n];
-            if n > 0 {
-                let h = &mut heap[..n];
-                let mut k = 0;
-                let half = n >> 1;
-                while k < half {
-                    let mut child = 2 * k + 1;
-                    if child + 1 < n && unsafe { h.get_unchecked(child).1 > h.get_unchecked(child + 1).1 } {
-                        child += 1;
-                    }
-                    let down = unsafe { *h.get_unchecked(child) };
-                    if lprio <= down.1 {
+                head += 1;
+            } else {
+                if never && (want == 0 || heap[0].1 >= settled) {
+                    break;
+                }
+                if never && below == 0 && best.0 != usize::MAX {
+                    let h = *near_h.get_or_insert_with(|| {
+                        cands.iter().filter(|&&(x, y)| off(x, y) == best.0 && stamp[at(x, y)] != gen).map(|&(x, y)| (ex - x).abs().max((ey - y).abs())).max().unwrap_or(-1)
+                    });
+                    if h < 0 || heap[0].1 - h > best.1 {
                         break;
                     }
-                    unsafe { *h.get_unchecked_mut(k) = down };
-                    k = child;
                 }
-                h[k] = (lp, lprio);
+                point = heap[0].0;
+                n -= 1;
+                let (lp, lprio) = heap[n];
+                if n > 0 {
+                    let h = &mut heap[..n];
+                    let mut k = 0;
+                    let half = n >> 1;
+                    while k < half {
+                        let mut child = 2 * k + 1;
+                        if child + 1 < n && unsafe { h.get_unchecked(child).1 > h.get_unchecked(child + 1).1 } {
+                            child += 1;
+                        }
+                        let down = unsafe { *h.get_unchecked(child) };
+                        if lprio <= down.1 {
+                            break;
+                        }
+                        unsafe { *h.get_unchecked_mut(k) = down };
+                        k = child;
+                    }
+                    h[k] = (lp, lprio);
+                }
+                c = (point & 0xff0000) >> 16;
             }
-            let c = (point & 0xff0000) >> 16;
             cx = (point & 0xff00) >> 8;
             cy = point & 0xff;
             let (ax, ay) = (base.0 + cx, base.1 + cy);
@@ -649,7 +681,7 @@ fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Fou
                 if unsafe { *stamp.get_unchecked(i) } == gen {
                     continue;
                 }
-                let cost = c + 1 + mx.abs() + my.abs() - 1;
+                let cost = if walk { c + 1 } else { c + 1 + mx.abs() + my.abs() - 1 };
                 unsafe {
                     *stamp.get_unchecked_mut(i) = gen;
                     *via.get_unchecked_mut(i) = flag;
@@ -668,7 +700,12 @@ fn search_smart(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32) -> Fou
                         near_h = None;
                     }
                 }
-                push!((cost << 16) | (nx << 8) | ny);
+                if walk {
+                    heap[n] = ((nx << 8) | ny, 0); // a tile enters once a search: the queue's count stays under its length
+                    n += 1;
+                } else {
+                    push!((cost << 16) | (nx << 8) | ny);
+                }
             }
         }
         if !found {
@@ -834,12 +871,15 @@ pub fn smart_sized(g: &Ground, start: (i32, i32), dest: (i32, i32), ds: i32, siz
 
 // ---- who fights ----
 
+/// The steps a walking queue holds: a player's walk is cut to WALK_REACH tiles away and may wind on its way there.
+pub const QUEUE: usize = 128;
+
 /// A walking queue (WalkingQueue): its points, the first where the mover stood.
 #[derive(Clone, Copy, Debug)]
 pub struct Walker {
     pub x: i32,
     pub y: i32,
-    pub queue: [Pt; 32],
+    pub queue: [Pt; QUEUE],
     pub qhead: usize,
     pub qlen: usize,
     pub moving: bool,
@@ -847,7 +887,7 @@ pub struct Walker {
 
 impl Walker {
     pub fn new(x: i32, y: i32) -> Walker {
-        let mut w = Walker { x, y, queue: [Pt::default(); 32], qhead: 0, qlen: 0, moving: false };
+        let mut w = Walker { x, y, queue: [Pt::default(); QUEUE], qhead: 0, qlen: 0, moving: false };
         w.reset();
         w
     }
@@ -861,7 +901,7 @@ impl Walker {
         self.moving = false;
     }
     pub fn last(&self) -> Option<Step> {
-        if self.qlen == 0 { None } else { Some(self.queue[(self.qhead + self.qlen - 1) % 32].step()) }
+        if self.qlen == 0 { None } else { Some(self.queue[(self.qhead + self.qlen - 1) % QUEUE].step()) }
     }
     pub fn reset(&mut self) {
         self.qhead = 0;
@@ -873,7 +913,7 @@ impl Walker {
             return None;
         }
         let s = self.queue[self.qhead].step();
-        self.qhead = (self.qhead + 1) % 32;
+        self.qhead = (self.qhead + 1) % QUEUE;
         self.qlen -= 1;
         Some(s)
     }
@@ -887,8 +927,8 @@ impl Walker {
             dx -= dx.signum();
             dy -= dy.signum();
             let last = self.last().unwrap();
-            if self.qlen < 32 {
-                self.queue[(self.qhead + self.qlen) % 32] = Pt::of(Step { x: x - dx, y: y - dy, dir: true, dx: x - dx - last.x, dy: y - dy - last.y });
+            if self.qlen < QUEUE {
+                self.queue[(self.qhead + self.qlen) % QUEUE] = Pt::of(Step { x: x - dx, y: y - dy, dir: true, dx: x - dx - last.x, dy: y - dy - last.y });
                 self.qlen += 1;
             }
         }

@@ -16,7 +16,7 @@
 use crate::data::{data, Item, ATT, DEF, HP, MAG, PRAY, RNG, STR};
 use crate::duel::{Pool, Slot, P_EAGLE_EYE, P_MAGIC, P_MELEE, P_MISSILES, P_PIETY, VIAL};
 use crate::formulas::{chance, Rolls, LONG_RANGE};
-use crate::path::{border, cheb, clipped, dumb, euclid, smart, standing_in, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W, WALLS};
+use crate::path::{border, cheb, clipped, dumb, euclid, standing_in, walk, Combat, Ground, Walker, E, N, NE, NW, S, SE, SW, W, WALLS};
 use crate::pvm::per;
 use crate::rng::{mix, JavaRandom};
 use crate::titan::{Titan, WHO};
@@ -1512,7 +1512,10 @@ impl Fight {
         for _ in 0..h.states {
             let m = self.mobs[k];
             if k == 0 && self.g.focus && m.c.next_attack < tick - 3 {
-                self.mobs[k].c.running = m.c.running && m.c.victim == by;
+                // CombatPulse.attack: a fight going on at a victim still there only takes the new victim; one whose victim
+                // is gone (a titan fallen or dismissed) is run again
+                let there = m.c.victim == 0 || m.c.victim == WHO && self.titan_up();
+                self.mobs[k].c.running = m.c.running && (m.c.victim == by || there);
                 self.mob_attack_at(k, by);
             } else if !(m.c.victim >= 0 && m.c.running) && m.c.next_attack < tick {
                 self.mob_attack_at(k, by);
@@ -1602,14 +1605,14 @@ impl Fight {
         }
         let to = loc.unwrap_or(at);
         let mag = euclid(me, to);
-        let (points, _, _) = if mag >= 25.0 {
-            let (vx, vy) = ((to.0 - me.0) as f64 / mag * 25.0, (to.1 - me.1) as f64 / mag * 25.0);
+        let (points, _, _) = if mag >= crate::path::WALK_REACH {
+            let (vx, vy) = ((to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
             self.p.c.truncated = true;
-            smart(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+            walk(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
         } else {
             self.p.c.interact = None;
             self.p.c.truncated = false;
-            smart(g, me, to, if loc.is_some() { 0 } else { vs })
+            walk(g, me, to, if loc.is_some() { 0 } else { vs })
         };
         if !points.is_empty() {
             self.p.w.reset();
@@ -1666,14 +1669,14 @@ impl Fight {
         let me = p.w.at();
         if p.walk_interact.is_none() || (p.w.qlen <= 1 && euclid(p.walk_interact.unwrap(), me) > 0.0) || (p.walk_truncated && euclid(p.walk_to, me) < 14.0) {
             let mag = euclid(me, p.walk_to);
-            let (points, _, _) = if mag >= 25.0 {
-                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * 25.0, (p.walk_to.1 - me.1) as f64 / mag * 25.0);
+            let (points, _, _) = if mag >= crate::path::WALK_REACH {
+                let (vx, vy) = ((p.walk_to.0 - me.0) as f64 / mag * crate::path::WALK_REACH, (p.walk_to.1 - me.1) as f64 / mag * crate::path::WALK_REACH);
                 p.walk_truncated = true;
-                smart(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
+                walk(g, me, (me.0 + vx.floor() as i32, me.1 + vy.floor() as i32), 0)
             } else {
                 p.walk_interact = None;
                 p.walk_truncated = false;
-                smart(g, me, p.walk_to, 0)
+                walk(g, me, p.walk_to, 0)
             };
             if !points.is_empty() {
                 p.w.reset();
@@ -2035,8 +2038,9 @@ impl Fight {
         let t = self.titan?;
         let tick = self.tick;
         let up = |v: i32| v > 0 && v != WHO && self.mobs[v as usize - 1].up(tick);
-        if t.c.running && up(t.c.victim) {
-            return Some(t.c.victim);
+        // the titan's victim while its pulse has one, a fallen one too (none then, till the pulse lets it go)
+        if t.c.running && t.c.victim > 0 && t.c.victim != WHO {
+            return up(t.c.victim).then_some(t.c.victim);
         }
         if !(self.p.attacking() || self.p_combat_until > tick) {
             return None;
@@ -2308,7 +2312,8 @@ impl Fight {
             return;
         }
         let m = self.mobs[k];
-        if k == 0 && m.c.victim == 0 && m.c.running && m.next_cry < tick {
+        // GodwarsBossNPC.tick: while it fights (the player, or a titan that drew it)
+        if k == 0 && (m.c.victim == 0 || m.c.victim == WHO && self.titan_up()) && m.c.running && m.next_cry < tick {
             let cries = [9, 1, 10][self.g.index - 1];
             self.r.next_int(cries);
             self.mobs[k].next_cry = tick + 7 + self.r.next_int(20);
