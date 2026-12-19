@@ -39,7 +39,7 @@ import kotlin.random.Random
  * from one bot, the exchange or a shop sells to another at a gain ([quote]).
  * Money: what a bot hands over is drawn from [BotBudget.TRADE] (guide value) when it puts it up, and given back if the
  * trade falls through; what it takes in refills the budget. With the hour's budget spent the bot says "im broke atm".
- * An account gets at most [accountCap] gp of guide value from bots an hour.
+ * An account gets at most [accountCap] gp of guide value from bots an hour; an account is a login, its characters together ([platform.market.LimitHolder]).
  */
 object BotTrade {
     const val BUY = 0.9
@@ -251,14 +251,16 @@ object BotTrade {
 
     private val caps get() = ServerStore.getArchive("bot-trade-caps")
 
-    /** Guide value bots may still hand account [uid] this clock hour. */
-    fun capLeft(uid: Int): Long {
+    /** Guide value bots may still hand account [uid] this clock hour: its login's, shared by its characters ([platform.market.LimitHolder]). */
+    fun capLeft(account: Int): Long {
+        val uid = platform.market.LimitHolder.of(account)
         val hour = platform.clock.GameClock.millis() / 3_600_000
         if ((caps["$uid:hour"] as? Number)?.toLong() != hour) return accountCap
         return (accountCap - ((caps["$uid:got"] as? Number)?.toLong() ?: 0L)).coerceAtLeast(0)
     }
 
-    private fun count(uid: Int, value: Long) {
+    private fun count(account: Int, value: Long) {
+        val uid = platform.market.LimitHolder.of(account)
         val hour = platform.clock.GameClock.millis() / 3_600_000
         val had = if ((caps["$uid:hour"] as? Number)?.toLong() == hour) (caps["$uid:got"] as? Number)?.toLong() ?: 0L else 0L
         caps["$uid:hour"] = hour
@@ -266,7 +268,7 @@ object BotTrade {
     }
 
     /** Tests: a fresh hour for [uid]. */
-    fun resetCap(uid: Int) { caps.remove("$uid:hour"); caps.remove("$uid:got") }
+    fun resetCap(account: Int) { val uid = platform.market.LimitHolder.of(account); caps.remove("$uid:hour"); caps.remove("$uid:got") }
 
     // ---- the trade --------------------------------------------------------------------------------------------------
 

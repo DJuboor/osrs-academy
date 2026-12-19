@@ -9,8 +9,9 @@ import core.game.system.config.ItemConfigParser
  * The exchange's buy limit, as OSRS has it: an account buys at most an item's limit (item_configs.json's ge_buy_limit)
  * in four hours, the window starting at its first buy of the item. An offer is placed for any amount and fills up to
  * what is left; the rest waits for the window to reset (BotMarket.pass meets it again each minute). The count is kept in
- * the exchange's database by account, as the bots' caps are, because offers fill while their owner is offline. The GE
- * bots' own offers and the residents' have their hourly caps instead (BotMarket, BotBudget).
+ * the exchange's database by account, as the bots' caps are, because offers fill while their owner is offline. An
+ * account here is a login: its characters share one limit ([LimitHolder]). The GE bots' own offers and the residents'
+ * have their hourly caps instead (BotMarket, BotBudget).
  */
 object BuyLimit {
     const val WINDOW = 4 * 60 * 60_000L
@@ -27,7 +28,7 @@ object BuyLimit {
         var w: Pair<Long, Int>? = null
         GEDB.run { conn ->
             val q = conn.prepareStatement("SELECT since, amount FROM buy_limits WHERE uid = ? AND item_id = ?")
-            q.setInt(1, uid); q.setInt(2, item)
+            q.setInt(1, LimitHolder.of(uid)); q.setInt(2, item)
             val r = q.executeQuery()
             if (r.next() && now - r.getLong(1) < WINDOW) w = r.getLong(1) to r.getInt(2)
         }
@@ -45,11 +46,12 @@ object BuyLimit {
     fun bought(offer: GrandExchangeOffer, amount: Int) {
         if (exempt(offer) || amount < 1) return
         val now = platform.clock.GameClock.millis()
+        val holder = LimitHolder.of(offer.playerUID)
         GEDB.run { conn ->
             val u = conn.prepareStatement("UPDATE buy_limits SET amount = amount + ? WHERE uid = ? AND item_id = ? AND since > ?")
-            u.setInt(1, amount); u.setInt(2, offer.playerUID); u.setInt(3, offer.itemID); u.setLong(4, now - WINDOW)
+            u.setInt(1, amount); u.setInt(2, holder); u.setInt(3, offer.itemID); u.setLong(4, now - WINDOW)
             if (u.executeUpdate() == 0) conn.prepareStatement("INSERT OR REPLACE INTO buy_limits (uid, item_id, since, amount) VALUES (?,?,?,?)").apply {
-                setInt(1, offer.playerUID); setInt(2, offer.itemID); setLong(3, now); setInt(4, amount); executeUpdate()
+                setInt(1, holder); setInt(2, offer.itemID); setLong(3, now); setInt(4, amount); executeUpdate()
             }
         }
     }
