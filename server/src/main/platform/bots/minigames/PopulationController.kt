@@ -79,7 +79,10 @@ abstract class PopulationController(val key: String) {
         }
     }
 
-    fun spawn(at: Location = spawnArea.randomWalkableLoc): MinigameBot {
+    /** Where the next bot logs in: a free tile of [spawnArea]. */
+    open fun spawnLoc(): Location = spawnArea.randomWalkableLoc
+
+    fun spawn(at: Location = spawnLoc()): MinigameBot {
         val profile = newProfile()
         val player = AIPlayer(at, BotNames.next())
         // a uid of its own: the impact logs, and the games that score from them, tell players apart by it

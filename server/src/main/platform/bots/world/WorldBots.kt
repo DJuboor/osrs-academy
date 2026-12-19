@@ -69,8 +69,25 @@ object WorldBots : PopulationController("world") {
 
     class Home(val name: String, val share: Int, val area: ZoneBorders, val bank: Location, val trips: List<Trip>, chat: List<String>) {
         val centre: Location = Location((area.southWestX + area.northEastX) / 2, (area.southWestY + area.northEastY) / 2, 0)
-        val crowd = Crowd(centre, { List(8) { area.randomWalkableLoc } }, bank, chat, ADVERTS)
+        /** Where a person walks from to every spot: the bank, or the centre where the bank is upstairs (Lumbridge's). */
+        val origin: Location = if (bank.z == centre.z) bank else centre
+        val crowd = Crowd(centre, { List(8) { spot() } }, bank, chat, ADVERTS)
         var crowdBots: List<MinigameBot> = emptyList()
+
+        /**
+         * A tile of [area] a bot logs in at or stands on: open floor a person walks to from [origin] (a free tile behind
+         * the booths passes the area's own check).
+         */
+        fun spot(): Location {
+            repeat(20) {
+                val at = area.randomWalkableLoc
+                if (standable(at)) return at
+            }
+            return origin
+        }
+
+        fun standable(at: Location): Boolean = RegionManager.isTeleportPermitted(at) &&
+            core.game.world.map.path.Pathfinder.find(origin, at).let { it.isSuccessful && !it.isMoveNear }
     }
 
     private val ADVERTS = listOf("Looking for a clan, any lvl", "Anyone want to train together?", "Anyone doing clan wars later?", "Castle wars anyone? going soon")
@@ -120,6 +137,8 @@ object WorldBots : PopulationController("world") {
 
     fun home(bot: MinigameBot): Home = bot.memory["w:home"] as? Home ?: GE
     fun role(bot: MinigameBot): Role = Role.valueOf(bot.profile.role)
+
+    override fun spawnLoc(): Location = spawnArea.let { next.spot() }
 
     /** The home shortest of its share. */
     override val spawnArea: ZoneBorders get() {

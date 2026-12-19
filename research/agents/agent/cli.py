@@ -313,7 +313,9 @@ def run(args: argparse.Namespace) -> None:
         raise SystemExit(drivers.NONE_FOUND)
     account = account_of(mcp)
     name = args.as_
-    mcp.me = os.environ[mcp_module.PLAYER_CHARACTER_ENV] = name  # every call without a character is this run's own
+    mcp.me = os.environ[mcp_module.PLAYER_CHARACTER_ENV] = (
+        name  # every call without a character is this run's own
+    )
     folder = agent_dir(f"{name}@{key}")
     folder.mkdir(parents=True, exist_ok=True)
     BEAT = Beat(
@@ -916,8 +918,12 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--model", help="an OpenAI-compatible URL, or claude (default: found)")
     p.add_argument("--loop", choices=("think", "code"), default="think")
     p.add_argument("--steps", type=int, default=0, help="stop after this many decisions (default: never)")
-    p.add_argument("--compact", action=argparse.BooleanOptionalAction, default=None,
-                   help="one fresh prompt a decision instead of the whole conversation (default: off)")
+    p.add_argument(
+        "--compact",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="one fresh prompt a decision instead of the whole conversation (default: off)",
+    )
     p.add_argument("--persona", help=argparse.SUPPRESS)
     p.add_argument("--traits", help=argparse.SUPPRESS)
     p.add_argument("--alts", help=argparse.SUPPRESS)  # the crew's alts: {max, roles, budget_s}, as JSON

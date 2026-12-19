@@ -331,6 +331,34 @@ class CollectorsTest {
         player.bank.close()
     }
 
+    @Test fun lootingBagDepositPicksItemsFromTheBackpackOnlyInTheWilderness() {
+        player.inventory.add(Item(CollectorItems.LOOTING_BAG), Item(Items.RUNE_SCIMITAR_1333, 3), Item(Items.COINS_995, 500))
+        option(CollectorItems.LOOTING_BAG, "deposit")
+        Assertions.assertFalse(LootingBag.depositClicked(player, 1, 199), "outside the Wilderness the screen doesn't open")
+        player.location = WILDERNESS
+        option(CollectorItems.LOOTING_BAG, "deposit")
+        Assertions.assertTrue(LootingBag.depositClicked(player, 1, 196), "Deposit-5")
+        Assertions.assertEquals(3, c.loot.getAmount(Items.RUNE_SCIMITAR_1333))
+        Assertions.assertTrue(LootingBag.depositClicked(player, player.inventory.getSlot(Item(Items.COINS_995)), 155), "Deposit-1 of a stack")
+        Assertions.assertEquals(500, c.loot.getAmount(Items.COINS_995), "a stack goes in whole")
+        Assertions.assertEquals(listOf(CollectorItems.LOOTING_BAG), player.inventory.toArray().filterNotNull().map { it.id })
+        player.interfaceManager.close()
+        Assertions.assertFalse(LootingBag.depositClicked(player, 0, 199), "closed: the deposit box is the bank's again")
+    }
+
+    @Test fun theOpenAndClosedLootingBagShareABankPlaceholder() {
+        player.setAttribute("/save:academy:bank-placeholders", true)
+        player.bank.add(Item(CollectorItems.LOOTING_BAG_OPEN))
+        player.bank.takeItem(0, 1)
+        Assertions.assertEquals(0, player.bank.get(0)?.amount, "the open bag's placeholder")
+        LootingBag.toggle(player, player.inventory[0])
+        player.bank.addItem(0, 1)
+        Assertions.assertEquals(1, player.bank.itemCount(), "the closed bag fills the open one's placeholder")
+        Assertions.assertEquals(Item(CollectorItems.LOOTING_BAG).id, player.bank.get(0)?.id)
+        Assertions.assertEquals(1, player.bank.get(0)?.amount)
+        player.removeAttribute("/save:academy:bank-placeholders")
+    }
+
     @Test fun anOpenLootingBagTakesWildernessPickups() {
         player.inventory.add(Item(CollectorItems.LOOTING_BAG))
         player.location = WILDERNESS

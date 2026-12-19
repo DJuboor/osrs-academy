@@ -2710,7 +2710,7 @@ public class Protocol {
 		WorldMap.component = null;
 		AcademyZoom.reset(); // academy: the wheel zooms when no interface scrolls with it
 		AcademyBank.consumeDragClick(); // academy: Alt on the bank's drag bands drags, not clicks the button under it
-		AcademyDropAll.pump(); // academy: and goes on dropping, 9 a tick, under the world's 10-a-tick limit
+		AcademyDropAll.pump(); // academy: a drop-all's drops, and again for any the world has not taken
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.processSubInterface(0, 0, 0, GameShell.canvasWidth, InterfaceList.topLevelInterface, 0, GameShell.canvasHeight);
 		}

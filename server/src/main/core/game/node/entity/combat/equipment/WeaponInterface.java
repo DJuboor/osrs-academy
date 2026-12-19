@@ -342,7 +342,9 @@ public final class WeaponInterface extends Component {
 			return;
 		}
 		boolean defensive = slot == 3;
-		setVarp(player, 439, defensive ? -5 : 0);
+		// academy: the low two bits are 530's spellbook (varbit 357, SpellBookManager): kept, or the magic tab's layout
+		// script lays out another book, or none (3: "Clientscript error")
+		setVarp(player, 439, (defensive ? -5 : 0) & ~3 | getVarp(player, 439) & 3);
 		if (slot > 2) {
 			setVarp(player, 43, defensive ? -1 : 3);
 		}
@@ -533,7 +535,7 @@ public final class WeaponInterface extends Component {
 		clayStaff = clayStaff || player.getEquipment().getNew(3).getName().startsWith("Ahrim's staff");
 		if (!clayStaff && ((player.getSpellBookManager().getSpellBook() == Components.MAGIC_192 && ancientStaff) || (player.getSpellBookManager().getSpellBook() == Components.MAGIC_ZAROS_193 && !ancientStaff))) {
 			if (message) {
-				player.getPacketDispatch().sendMessage("You can only autocast ancient magicks with an Ancient or Zuriel's staff.");
+				player.getPacketDispatch().sendMessage("You can only autocast Ancient Magicks with an ancient staff, Ahrim's staff or Zuriel's staff.");
 			}
 			return false;
 		}

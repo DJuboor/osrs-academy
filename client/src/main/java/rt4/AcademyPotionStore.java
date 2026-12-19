@@ -58,7 +58,8 @@ public final class AcademyPotionStore {
 		ui = u;
 		title = bank[TITLE];
 		u.padTo(TOGGLE);
-		toggle = u.hit(TOGGLE, root, 0, 0, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON, NAME, "Store the bank's potions", "Deposit potions here");
+		toggle = AcademyBank.tip(u.hit(TOGGLE, root, 0, 0, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON, NAME, "Store the bank's potions", "Deposit potions here"),
+			"Store and withdraw your potions by their doses");
 		Component vialsHit = u.hit(VIALS, null, 0, 0, 0, 0);
 		Component sections = u.make(SECTIONS, root, 4, 0, 0, 0, 0);
 		sections.hidden = true;
@@ -136,7 +137,7 @@ public final class AcademyPotionStore {
 			AcademyBankWorn.barButton(face, icon, toggle, l.potionsX, all[ROOT].baseHeight - 334);
 		} else {
 			icon.width = icon.baseWidth = icon.height = icon.baseHeight = 28;
-			AcademyBankWorn.button(face, icon, toggle, l.potionsX, l.potionsY, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON);
+			AcademyBankWorn.button(face, icon, toggle, l.potionsX, l.potionsY, AcademyBank.TAB_ROW_BUTTON, AcademyBank.TAB_ROW_BUTTON);
 		}
 		AcademyOsrsUi.face(STORE_FACE, STORE_W, STORE_H, s -> AcademyOsrsUi.nine(s, new int[] {1141, 1142, 1143, 1144, 1145, 1146, 1147, 1148, 1149}, 0));
 		back.hidden = panel.hidden = !open;
@@ -157,7 +158,7 @@ public final class AcademyPotionStore {
 		toggle.ops[0] = JagString.of(open ? "Close potion storage" : NAME);
 		toggle.ops[2] = JagString.of("Deposit potions here: " + ((state & DEPOSIT) != 0 ? "on" : "off"));
 		face.spriteId = bar ? AcademyBank.smallFace(open || ui.over(toggle))
-			: AcademyOsrsUi.osrs(open || ui.over(toggle) ? AcademyOsrsUi.BUTTON_SELECTED : AcademyOsrsUi.BUTTON);
+			: AcademyBank.tabRowFace(open || ui.over(toggle));
 		if (!open) {
 			return false;
 		}

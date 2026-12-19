@@ -89,8 +89,8 @@ private val HELM_CHARGED = listOf(null, "Wear", "Check", null, "Uncharge")
 
 /** Mirrors content.boss.zulrah.ZulrahItems. */
 val ZULRAH_OBJS = listOf(
-    NewObj(15700, from = 314, name = "Zulrah's scales", options = listOf(null, null, null, null, "Drop"), stockMarket = true, value = 20,
-        osrs = look(51210, -1, -1, zoom = 1370, xan = 212, yan = 148, xoff = 7)), // feathers: a stack
+    NewObj(15700, from = 314, name = "Zulrah's scales", options = listOf(null, null, null, null, "Drop"), stockMarket = true, value = 20, stackable = true,
+        osrs = look(51210, -1, -1, zoom = 1370, xan = 212, yan = 148, xoff = 7)),
     NewObj(15701, from = 6571, name = "Tanzanite fang", options = listOf(null, null, null, "Dismantle", "Drop"), stockMarket = true, value = 110000,
         osrs = look(51211, -1, -1, zoom = 1411, xan = 202, yan = 1939, zan = 1818, xoff = -4, yoff = -8)),
     NewObj(15702, from = 861, name = "Toxic blowpipe (empty)", options = listOf(null, null, null, "Dismantle", "Drop"), wearable = true, stockMarket = true, value = 120000,

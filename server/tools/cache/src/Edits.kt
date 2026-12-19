@@ -13,8 +13,8 @@ data class LocEdit(
     val slots: Map<Int, String?> = emptyMap(),
 )
 
-/** Puts [option] in the first empty right-click slot of some NPCs (picked by id), unless they already have it. */
-data class NpcEdit(val ids: List<Int>, val option: String)
+/** Puts [option] in the first empty right-click slot of some NPCs (picked by id), unless they already have it; with [remove], takes it out. */
+data class NpcEdit(val ids: List<Int>, val option: String, val remove: Boolean = false)
 
 /**
  * A new obj (item) at [id], which must be past the cache's last obj: it looks like obj [from] (model, zoom, colours)
@@ -545,9 +545,12 @@ fun maxCape(vararg recolours: String, fire: Boolean = false) = arrayOf(
 
 private fun maxParams(recolours: Collection<String>, fire: Boolean = false) = maxCape(*recolours.toTypedArray(), fire = fire).let { worn(*it) + more(*it) }
 
-/** The Max hood's and skillcape hoods' options, a slayer helmet's once one is fitted in it (content.skill.skillcapes.MaxHood), as the Slayer helmet (ring)'s; worn places listed flat, Remove helmet worn too. */
+/**
+ * The Max hood's and skillcape hoods' options, a slayer helmet's once one is fitted in it (content.skill.skillcapes.MaxHood), as the Slayer helmet (ring)'s; worn places listed flat, Remove helmet worn too.
+ * Param 9508 is the bit of varp 3428 the world sets while a hood holds a helmet: the academy client lists none of them before (rt4.AcademyItemOps).
+ */
 private val MAX_HOOD_PARAMS: Map<Int, Any> get() = worn("Check", "Get new task", *wornHelmetTeleports(), "Remove helmet") +
-    more("Check", *helmetTeleports(), "Get new task", "Remove helmet", "Remove gem")
+    more("Check", *helmetTeleports(), "Get new task", "Remove helmet", "Remove gem") + mapOf(9508 to 8)
 
 /** The Max cape and hood in [colour] at [cape] and [cape] + 1. */
 private fun maxCapeObjs(cape: Int, colour: String) = listOf(
@@ -741,9 +744,9 @@ val LOC_ADDITIONS = listOf(
     LocAddition(GE_CLERKS_DESK, 1, 3166, 3492, type = 1, rotation = 3),
 ) + (KING_LOC_ADDITIONS + SIX_LOC_ADDITIONS).filter { it.id !in RS2013_REPLACED } + RS2013_LOC_ADDITIONS + COURT_LOC_ADDITIONS // the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), less what 2013's pieces replace, and those (Rs2013Map.kt); 634's courtroom (Drops2011.kt)
 
-/** Mirrors content.skill.farming.TL_IDS: every Tool Leprechaun's Rewards opens its gear shop (content.skill.slayer.SlayerRewardsInterface.openShop). The leprechauns stay first (SlayerRewardsTest reads them). */
 val NPC_EDITS = listOf(
-    NpcEdit(ids = listOf(3021, 8000, 4965, 2861), option = "Rewards"),
+    // the Tool Leprechauns (content.skill.farming.TL_IDS): the base cache gives them a Rewards option they don't have
+    NpcEdit(ids = listOf(3021, 8000, 4965, 2861), option = "Rewards", remove = true),
     // every Slayer master (content.skill.slayer.Master): OSRS's Assignment, the dialogue's "I need another
     // assignment." straight away (content.skill.slayer.SlayerItems); their Rewards stays
     NpcEdit(ids = listOf(8273, 8274, 1597, 1598, 7780, 8275), option = "Assignment"),

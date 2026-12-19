@@ -61,7 +61,7 @@ class BenchWorldTest {
         }
         tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "seed" to 3L)
         assertEquals(0.0, p().getAttribute(Scaling.BOLT_EFFECTS, 0.0), "a set without them plays at the world's dials")
-        val bad = runCatching { tool("env_reset", "players" to listOf(NAME), "task" to "boss_seat_hour", "bolt_effects" to 2) }.exceptionOrNull()
+        val bad = runCatching { tool("env_reset", "players" to listOf(NAME), "task" to InfernoRl.ZUK_TASK, "bolt_effects" to 0.5) }.exceptionOrNull() // under 1: refused
         assertTrue("bolt_effects" in ((bad?.cause ?: bad)?.message ?: ""), "$bad")
     }
 

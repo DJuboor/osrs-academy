@@ -237,6 +237,17 @@ public class AcademyBankTest {
 		}
 	}
 
+	/** A bank button's tooltip stands centred over it, or under it with no room above, inside the window's edges. */
+	@Test
+	public void aTooltipStandsOverItsButtonInsideTheWindow() {
+		assertArrayEquals("over Deposit inventory, centred", new int[] {455 + (36 - 100) / 2, AcademyBank.BAR_TOP - 30 - 2},
+			AcademyBank.tipAt(455, AcademyBank.BAR_TOP, 36, 36, 100, 30, 27, 548));
+		assertArrayEquals("under Show worn items, in from the frame", new int[] {19 + 548 - 140, 43 + 35 + 2},
+			AcademyBank.tipAt(529, 43, 35, 35, 140, 30, 27, 548));
+		assertArrayEquals("over Rearrange, in from the left", new int[] {19, AcademyBank.BAR_TOP - 32},
+			AcademyBank.tipAt(21, AcademyBank.BAR_TOP, 36, 36, 120, 30, 27, 548));
+	}
+
 	@Test
 	public void resizableModesBankIs74WiderWithFifteenButtonsInItsBar() {
 		AcademyBank.Layout c = AcademyBank.layout(true);
@@ -245,13 +256,14 @@ public class AcademyBankTest {
 		assertEquals(36, c.qtyW);
 		assertEquals(292, c.search);
 		assertEquals(329, c.sort);
-		assertEquals(379, c.placeholders);
-		assertEquals(422, c.bob);
-		assertEquals(459, c.depositInv);
-		assertEquals(496, c.depositWorn);
-		assertArrayEquals("the potion storage ends the bar", new int[] {533, AcademyBank.BAR_Y}, new int[] {c.potionsX, c.potionsY});
+		assertEquals(375, c.placeholders);
+		assertEquals(418, c.bob);
+		assertEquals(455, c.depositInv);
+		assertEquals(492, c.depositWorn);
+		assertArrayEquals("the potion storage ends the bar", new int[] {529, AcademyBank.BAR_Y}, new int[] {c.potionsX, c.potionsY});
 		assertEquals("Show worn items at the tab row's end", 529, c.worn);
-		assertArrayEquals(new int[] {97, 288, 418}, c.lines);
+		assertTrue("the bar's last face ends inside the frame, under Show worn items", c.potionsX + AcademyBank.FACE_W <= 19 + 474 + c.wide - 2);
+		assertArrayEquals(new int[] {97, 288, 414}, c.lines);
 		assertEquals(48, c.tabStep);
 		assertEquals("ten columns 52 apart", 9 * 52, AcademyBankPresets.squeezed(9 * 44, 447, -c.wide), 1);
 	}

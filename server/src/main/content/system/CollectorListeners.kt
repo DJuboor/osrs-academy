@@ -80,7 +80,7 @@ class CollectorListeners : InteractionListener {
         // The looting bag: OSRS's
         on(LootingBag.IDS, IntType.ITEM, "open", "close") { player, node -> LootingBag.toggle(player, node.asItem()); true }
         on(LootingBag.IDS, IntType.ITEM, "check") { player, _ -> LootingBagInterface.open(player); true }
-        on(LootingBag.IDS, IntType.ITEM, "deposit") { player, _ -> LootingBag.empty(player); true }
+        on(LootingBag.IDS, IntType.ITEM, "deposit") { player, _ -> LootingBag.openDeposit(player); true }
         onUseAnyWith(IntType.ITEM, *LootingBag.IDS) { player, used, _ ->
             val refusal = LootingBag.refusal(player, used.asItem())
             if (refusal != null) sendMessage(player, refusal)

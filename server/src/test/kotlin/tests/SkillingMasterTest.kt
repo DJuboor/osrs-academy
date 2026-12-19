@@ -117,6 +117,37 @@ class SkillingMasterTest {
         Assertions.assertEquals(0, SlayerManager.getInstance(player).slayerPoints, "Slayer's points untouched")
     }
 
+    @Test fun blockSkillBlocksEveryTaskOfTheSkillInOneSlotAndSaves() {
+        state.points = 300
+        player.skills.setStaticLevel(Skills.MINING, 40)
+        player.skills.setStaticLevel(Skills.WOODCUTTING, 40)
+        SkillingTasks.assign(player, Target.IRON_ORE)
+        W.openSkilling(player)
+        W.click(player, W.OP1, W.BLOCK_SKILL)
+        W.click(player, W.OP1, W.CONFIRM)
+        Assertions.assertNull(state.active)
+        Assertions.assertEquals(300 - W.BLOCK_SKILL_PRICE, state.points)
+        Assertions.assertEquals(250, W.BLOCK_SKILL_PRICE, "Express's price")
+        Assertions.assertTrue(Target.values().filter { it.kind.skill == Skills.MINING }.none { SkillingTasks.canAssign(player, it) })
+        Assertions.assertTrue(SkillingTasks.canAssign(player, Target.values().first { it.kind.skill == Skills.WOODCUTTING && it.level == 1 }))
+        Assertions.assertEquals(listOf("every Mining task"), content.skill.SkillingBoard.blocked(player), "one block slot")
+        repeat(50) { state.amount = 0; SkillingTasks.newTask(player); Assertions.assertNotEquals(Skills.MINING, state.task?.kind?.skill) }
+
+        val save = org.json.simple.JSONObject()
+        content.skill.SkillingSave().savePlayer(player, save)
+        player.removeAttribute("academy:skilling")
+        content.skill.SkillingSave().parsePlayer(player, org.json.simple.parser.JSONParser().parse(save.toJSONString()) as org.json.simple.JSONObject)
+        Assertions.assertEquals(setOf(Skills.MINING), state.blockedSkills, "kept over a login")
+        W.click(player, W.OP1, W.BLOCKED)
+        W.click(player, W.OP1, W.CONFIRM)
+        Assertions.assertTrue(state.blockedSkills.isEmpty())
+
+        W.open(player) // the Slayer master's window has no Block skill
+        SlayerManager.getInstance(player).slayerPoints = 300
+        W.click(player, W.OP1, W.BLOCK_SKILL)
+        Assertions.assertNull(player.getAttribute<Any?>("academy:slayer-rewards-confirm", null))
+    }
+
     /** The Buy tab sells the outfit for skilling points: Buy-1 on the item, or on its picture (where an AI reading the
      *  window's components finds it). */
     @Test fun theBuyTabSellsTheGatherersOutfit() {

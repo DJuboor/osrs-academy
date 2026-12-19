@@ -184,8 +184,9 @@ class HourTest {
     @Test fun aSeatHourShowsItsRiskAndPricesADeathWhole() = world {
         // Given boss_seat_hour: boss_hour's hour with boss_seat's risk entry after its others, its leave the hour's
         val seat = (tool("env_contract")["spaces"] as Map<String, Map<String, Any?>>)[Boss.SEAT_HOUR_SPACE]!!
-        // (the late entries every seat space appends for old nets, the terrain view, come after it)
-        assertEquals(listOf("hour", "bank", "risk"), (seat["observation"] as List<Map<String, Any?>>).map { it["name"] }.filter { it != "terrain" }.takeLast(3))
+        // (the late entries every seat space appends for old nets, the terrain view, the mates and the build, come after it)
+        val late = setOf("terrain", "mates", "build")
+        assertEquals(listOf("hour", "bank", "risk"), (seat["observation"] as List<Map<String, Any?>>).map { it["name"] }.filter { it !in late }.takeLast(3))
         val seatHeads = Boss.SEAT_HOUR_LAYOUT.heads.keys.toList()
         var r = tool("env_reset", "player" to NAME, "task" to Boss.SEAT_HOUR_TASK, "seed" to 5L, "general" to "graardor", "familiar" to "none",
             "legs" to LEGS + mapOf("spares" to 0))

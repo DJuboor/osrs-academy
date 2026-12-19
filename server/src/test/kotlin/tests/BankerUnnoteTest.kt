@@ -27,4 +27,11 @@ class BankerUnnoteTest {
 
         Assertions.assertFalse(BankerUnnote.unnote(player, Item(Items.SHARK_385)), "an unnoted item is left to the default")
     }
+
+    @Test fun anItemUsedOnAGrandExchangeBankerWalksWhereBankDoes() {
+        content.npc.BankerNPC().defineDestinationOverrides()
+        val use = core.game.interaction.InteractionListeners.getOverride(core.game.interaction.IntType.NPC.ordinal, org.rs09.consts.NPCs.BANKER_6533, "use")
+        Assertions.assertNotNull(use, "use on the banker walks to the banker, behind the booth")
+        Assertions.assertSame(core.game.interaction.InteractionListeners.getOverride(core.game.interaction.IntType.NPC.ordinal, org.rs09.consts.NPCs.BANKER_6533, "bank"), use)
+    }
 }

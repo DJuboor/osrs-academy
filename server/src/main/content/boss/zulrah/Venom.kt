@@ -96,7 +96,7 @@ object Venom {
         override fun onRegister(entity: Entity) {
             antipoison = hasTimerActive(entity, "poison:immunity")
             if (entity is Player) {
-                core.api.setVarp(entity, Poison.VARP, 1) // the academy client's green orb, as poison's
+                varp(entity) // the academy client's green orb, as poison's
                 sendMessage(entity, "You have been envenomed!")
             }
         }
@@ -115,7 +115,13 @@ object Venom {
             }
             entity.impactHandler.manualHit(source ?: entity, damage, ImpactHandler.HitsplatType.POISON)
             damage = minOf(MAX, damage + STEP)
+            varp(entity)
             return true
+        }
+
+        /** OSRS's venom in the poison varp: past [Poison.VENOM], one a step from the first hit's [START]. */
+        private fun varp(entity: Entity) {
+            if (entity is Player) core.api.setVarp(entity, Poison.VARP, Poison.VENOM + (damage - START) / STEP)
         }
 
         override fun getTimer(vararg args: Any): RSTimer = Active()

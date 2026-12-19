@@ -374,5 +374,26 @@
     "id": "45178",
     "location": "2732, 3470, 0",
     "direction": "e"
+  },
+  {
+    "comment": "Waterbirth dungeon: a door support's tile, held by its Door NPC",
+    "mode": "remove",
+    "id": "8967",
+    "location": "2545, 10145, 0",
+    "type": "10"
+  },
+  {
+    "comment": "Waterbirth dungeon: a door support's tile, held by its Door NPC",
+    "mode": "remove",
+    "id": "8967",
+    "location": "2543, 10143, 0",
+    "type": "10"
+  },
+  {
+    "comment": "Waterbirth dungeon: a door support's tile, held by its Door NPC",
+    "mode": "remove",
+    "id": "8967",
+    "location": "2545, 10141, 0",
+    "type": "10"
   }
 ]

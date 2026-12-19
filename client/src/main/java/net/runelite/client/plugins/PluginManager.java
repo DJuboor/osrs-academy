@@ -56,6 +56,7 @@ public class PluginManager
 		InteractHighlightPlugin.class,
 		OpponentInfoPlugin.class,
 		TimersAndBuffsPlugin.class,
+		net.runelite.client.plugins.poison.PoisonPlugin.class,
 		IdleNotifierPlugin.class,
 		net.runelite.client.plugins.agility.AgilityPlugin.class,
 		net.runelite.client.plugins.fishing.FishingPlugin.class,

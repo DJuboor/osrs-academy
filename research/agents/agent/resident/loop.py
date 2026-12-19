@@ -91,7 +91,9 @@ VERIFY_NOTE = (
     "Plan the node again with that in mind (put what is missing first, or choose other steps). Same JSON answer."
 )
 REPEAT_LIMIT = 5  # the same call failing with the same error this many times running is refused
-REFUSALS_TO_FAIL = 3  # a refused call sent this many more times fails the step: a reflex model ignores the refusal
+REFUSALS_TO_FAIL = (
+    3  # a refused call sent this many more times fails the step: a reflex model ignores the refusal
+)
 # an item the game refused to put on this often is left out of the gear review: rook's dragon chainbody, which the
 # table says he can wear, was the wear gap's answer five times running, each a failed goal and his body slot left empty
 REFUSED_TWICE = 2
@@ -1732,8 +1734,12 @@ class Resident:
             if self.refusals >= REFUSALS_TO_FAIL and self.goal:
                 # pip sent interact Build 143 times past the refusal: the step ends and the objective is planned again
                 self.refusals = 0
-                self.finish_goal("failed", f"stuck: {name} {json.dumps(args, sort_keys=True)} failed the same way"
-                                 f" {self.repeat[1]} times and was sent again after being refused", self.last_obs)
+                self.finish_goal(
+                    "failed",
+                    f"stuck: {name} {json.dumps(args, sort_keys=True)} failed the same way"
+                    f" {self.repeat[1]} times and was sent again after being refused",
+                    self.last_obs,
+                )
             return result
         self.refusals = 0
         own = self.guard(name, args)
@@ -2221,7 +2227,8 @@ class Resident:
             return worn.get(slot, 0) >= v - 0.05 or names.get(slot) == items.get(slot)
 
         parts = [
-            f"{slot} {names.get(slot, 'empty')}" + ("" if holds(slot, v) else f" (not {items.get(slot, f'a {v:g}')})")
+            f"{slot} {names.get(slot, 'empty')}"
+            + ("" if holds(slot, v) else f" (not {items.get(slot, f'a {v:g}')})")
             for slot, v in check["slots"].items()
         ]
         ok = all(holds(slot, v) for slot, v in check["slots"].items())

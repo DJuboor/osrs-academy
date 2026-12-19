@@ -135,14 +135,57 @@ public final class AcademyRuneLite {
 	// the keys plugins asked hulls for, and the frame they last asked: only these are built (a hull is a sort)
 	private static final java.util.Map<Long, Integer> hullsWanted = new java.util.concurrent.ConcurrentHashMap<>();
 
-	/** An NPC's or a loc's model was projected (SoftwareModel.render): its hull, for RuneLite's getConvexHull. */
-	static void modelProjected(long key, int vertexCount, int[] screenX, int[] screenY) {
+	private static int[] hullSeen = new int[0];
+	private static int hullStamp;
+
+	/**
+	 * An NPC's or a loc's model was projected (SoftwareModel.render): its hull, for RuneLite's getConvexHull, round the
+	 * vertices of the faces it draws (a hidden face's, info -2, and a vertex no face uses are no part of what is seen or
+	 * picked: a crumbling wall's hull stood twice its height).
+	 */
+	static void modelProjected(long key, int vertexCount, int[] screenX, int[] screenY, int triangleCount, int[] a, int[] b, int[] c, int[] info) {
 		if (key == 0 || hullsWanted.isEmpty() || !hullsWanted.containsKey(key)) {
 			return;
 		}
+		if (hullSeen.length < vertexCount) {
+			hullSeen = new int[vertexCount];
+		}
+		hullStamp++;
+		int count = 0;
+		for (int t = 0; t < triangleCount && count < hullX.length - 3; t++) {
+			if (info == null || info[t] != -2) {
+				count = seen(a[t], vertexCount, count);
+				count = seen(b[t], vertexCount, count);
+				count = seen(c[t], vertexCount, count);
+			}
+		}
+		hull(key, count, screenX, screenY);
+	}
+
+	/** Vertex v, of a face drawn, into hullX (once a model): the count after it. */
+	private static int seen(int v, int vertexCount, int count) {
+		if (v < vertexCount && hullSeen[v] != hullStamp) {
+			hullSeen[v] = hullStamp;
+			hullX[count++] = v;
+		}
+		return count;
+	}
+
+	/** HD's model (GlModel.render): its hull round every vertex. */
+	private static void glProjected(long key, int vertexCount, int[] screenX, int[] screenY) {
+		int count = Math.min(vertexCount, hullX.length);
+		for (int v = 0; v < count; v++) {
+			hullX[v] = v;
+		}
+		hull(key, count, screenX, screenY);
+	}
+
+	/** The hull round the vertices listed in hullX's first [count] (their indexes, replaced by their places). */
+	private static void hull(long key, int count, int[] screenX, int[] screenY) {
 		int n = 0;
-		for (int v = 0; v < Math.min(vertexCount, screenX.length); v++) {
-			if (screenX[v] != -5000) {
+		for (int i = 0; i < count; i++) {
+			int v = hullX[i];
+			if (v < screenX.length && screenX[v] != -5000) {
 				hullX[n] = AcademyHiRes.down(screenX[v]) + rl.viewOffsetX(); // academy: the sharp 3D world's pixels as the game's (AcademyHiRes.down)
 				hullY[n] = AcademyHiRes.down(screenY[v]) + rl.viewOffsetY();
 				n++;
@@ -198,7 +241,7 @@ public final class AcademyRuneLite {
 				glScreenY[v] = cy + scale * t / z;
 			}
 		}
-		modelProjected(key, n, glScreenX, glScreenY);
+		glProjected(key, n, glScreenX, glScreenY);
 	}
 
 	private static int[] glScreenX = new int[0], glScreenY = new int[0];

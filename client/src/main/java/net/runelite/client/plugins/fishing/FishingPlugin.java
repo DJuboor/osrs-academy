@@ -41,6 +41,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Actor;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.client.util.InventoryGain;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
@@ -107,6 +108,8 @@ public class FishingPlugin extends Plugin
 
 	@Inject
 	private Client client;
+
+	private final InventoryGain caught = new InventoryGain();
 
 	@Inject
 	private ClientThread clientThread;
@@ -197,7 +200,7 @@ public class FishingPlugin extends Plugin
 		var message = event.getMessage();
 		if (FISHING_CATCH_REGEX.matcher(message).find())
 		{
-			session.incrementFishCaught(Instant.now());
+			caught.message(); // counted at the tick: a batch's fish (InventoryGain)
 			spotOverlay.setHidden(false);
 			fishingSpotMinimapOverlay.setHidden(false);
 		}
@@ -262,6 +265,10 @@ public class FishingPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
+		for (int n = caught.tick(client); n > 0; n--)
+		{
+			session.incrementFishCaught(Instant.now());
+		}
 		// academy: RuneLite's onItemContainerChanged, looked at each tick
 		final boolean showOverlays = session.getLastFishCaught() != null
 			|| canPlayerFish(client.getItemContainer(INVENTORY))

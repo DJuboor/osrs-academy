@@ -35,6 +35,18 @@ public class AcademySlayerRewardsTest {
 	}
 
 	@Test
+	public void blockSkillShowsOnlyForTheSkillingMaster() {
+		Component[] all = AcademySlayerRewards.build(900);
+		AcademySlayerRewards.show(AcademySlayerRewards.HANDLED | 3);
+		assertTrue("the Slayer master's has none", all[AcademySlayerRewards.BLOCK_SKILL].hidden);
+		AcademySlayerRewards.show(AcademySlayerRewards.HANDLED | 3 | AcademySlayerRewards.SKILLING);
+		assertFalse(all[AcademySlayerRewards.BLOCK_SKILL].hidden);
+		assertEquals("Block skill", all[AcademySlayerRewards.BLOCK_SKILL].ops[0].toString());
+		AcademySlayerRewards.show(AcademySlayerRewards.HANDLED | 3 | AcademySlayerRewards.SKILLING | AcademySlayerRewards.CONFIRMING);
+		assertTrue("the confirm box is modal", all[AcademySlayerRewards.BLOCK_SKILL].hidden);
+	}
+
+	@Test
 	public void entriesAreLaidOutUnderTheirHeadersTwoToARow() {
 		Component[] all = AcademySlayerRewards.build(900);
 		all[AcademySlayerRewards.ENTRY_DATA].text = JagString.of(RING);

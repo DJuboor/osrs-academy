@@ -51,6 +51,10 @@ public final class AcademyBank {
 	private static final int[] SHADES = {2, 3}; // 530's shading behind the grid, whose bottom is the band's top: LIFT shorter
 	private static final int OWN_ICON = 35; // 530's own beast of burden icon, at its own size
 	private static final int FACE_SMALL = 31812, FACE_SMALL_SELECTED = 31813;
+	/** A button on the tab row (Show worn items, fixed mode's potion storage): OSRS's face cut to 35 px, a row clear of
+	 *  the row's top and of the line under it (36 px met the line). */
+	static final int TAB_ROW_BUTTON = 35;
+	private static final int FACE_TAB_ROW = 31814, FACE_TAB_ROW_SELECTED = 31815;
 	// OSRS's x for each button (interface 12, +2 for 762's window being 2 px right of OSRS's)
 	private static final int X_ARRANGE = 21, X_NOTE = 58, X_QTY = 101, QTY_STEP = 37, X_SEARCH = 292, X_PLACEHOLDERS = 342;
 	private static final int X_BOB = 385, X_DEPOSIT_INV = 422, X_DEPOSIT_WORN = 459;
@@ -79,15 +83,17 @@ public final class AcademyBank {
 			}
 			search = wide ? X_SEARCH : 262;
 			sort = search + 37;
-			placeholders = wide ? 379 : X_PLACEHOLDERS;
-			bob = X_BOB + (wide ? 37 : 0);
-			depositInv = X_DEPOSIT_INV + (wide ? 37 : 0);
-			depositWorn = X_DEPOSIT_WORN + (wide ? 37 : 0);
+			// the wide bar's right group 4 px left of a whole step, so its last face ends where Show worn items does, inside
+			// the frame (a whole step put the potion storage's right edge under the border)
+			placeholders = wide ? 375 : X_PLACEHOLDERS;
+			bob = X_BOB + (wide ? 33 : 0);
+			depositInv = X_DEPOSIT_INV + (wide ? 33 : 0);
+			depositWorn = X_DEPOSIT_WORN + (wide ? 33 : 0);
 			potionsX = wide ? depositWorn + 37 : 418;
 			potionsY = wide ? BAR_Y : 43;
 			worn = 455 + this.wide;
 			tabStep = wide ? 48 : 44;
-			lines = wide ? new int[] {LINES[0], LINES[1], 418} : new int[] {LINES[0], 258, LINES[2]};
+			lines = wide ? new int[] {LINES[0], LINES[1], 414} : new int[] {LINES[0], 258, LINES[2]};
 		}
 	}
 
@@ -129,17 +135,17 @@ public final class AcademyBank {
 		}
 		java.util.List<Component> add = new java.util.ArrayList<>();
 		for (int i = 0; i < QTY.length; i++) {
-			add.add(button(X_QTY + i * QTY_STEP, "Default quantity: " + QTY[i]));
+			add.add(tip(button(X_QTY + i * QTY_STEP, "Default quantity: " + QTY[i]), QTY_TIPS[i]));
 		}
 		Component custom = add.get(3);
 		custom.ops = new JagString[] {JagString.of("Default quantity: X"), JagString.of("Set custom quantity")};
 		custom.properties = new ServerActiveProperties(1 << 1 | 1 << 2, -1);
-		Component placeholders = button(X_PLACEHOLDERS, "Toggle placeholders");
+		Component placeholders = tip(button(X_PLACEHOLDERS, "Toggle placeholders"), "Leave a placeholder for an item you withdraw all of");
 		placeholders.ops = new JagString[] {JagString.of("Toggle placeholders"), JagString.of("Release all placeholders")};
 		placeholders.properties = new ServerActiveProperties(1 << 1 | 1 << 2, -1);
 		add.add(placeholders);
-		add.add(button(X_DEPOSIT_INV, "Deposit inventory"));
-		add.add(button(X_DEPOSIT_WORN, "Deposit worn items"));
+		add.add(tip(button(X_DEPOSIT_INV, "Deposit inventory"), "Deposit your inventory into your bank"));
+		add.add(tip(button(X_DEPOSIT_WORN, "Deposit worn items"), "Deposit your worn items into your bank"));
 		for (int i = 0; i < QTY.length; i++) {
 			Component t = component(4, X_QTY + i * QTY_STEP + (36 - FACE_W) / 2, BAR_TOP, FACE_W, FACE_H);
 			t.text = JagString.of(QTY[i]);
@@ -205,6 +211,66 @@ public final class AcademyBank {
 		c.ops = new JagString[] {JagString.of(op)};
 		c.properties = new ServerActiveProperties(1 << 1, -1); // op 1 enabled
 		return c;
+	}
+
+	// 530's bank tooltip: a button's hover runs script 38 with the button (EVENT_COMPONENT), the layer TIP and its text,
+	// which fills TIP with the yellow box; leaving runs 1501, which empties it. TIP stands at 530's one place above the
+	// middle of its bar, and draws under every button added after it, so it goes into a layer of its own drawn last,
+	// moved each frame to put the box over the button it is for (placeTip).
+	static final int TIP = 101;
+	private static final int EVENT_COMPONENT = Integer.MIN_VALUE + 3, TIP_SCRIPT = 38, UNTIP_SCRIPT = 1501, TIP_DELAY = 25, TIP_WIDTH = 150;
+	private static final String[] QTY_TIPS = {"Withdraw and deposit one at a time", "Withdraw and deposit five at a time",
+		"Withdraw and deposit ten at a time", "Withdraw and deposit the amount you choose", "Withdraw and deposit all"};
+	private static Component tipLayer;
+
+	/** Gives [c] the tooltip [text], as 530's own bank buttons have theirs. */
+	static Component tip(Component c, String text) {
+		c.onMouseRepeat = new Object[] {TIP_SCRIPT, EVENT_COMPONENT, BANK << 16 | TIP, JagString.of(text), TIP_DELAY, TIP_WIDTH};
+		c.onMouseLeave = new Object[] {UNTIP_SCRIPT, EVENT_COMPONENT, BANK << 16 | TIP};
+		c.hasEventHandlers = true;
+		return c;
+	}
+
+	/** The tooltip's own layer, the bank's last component (AcademyBankWorn.loaded adds it after everything else). */
+	static void tipLayer(AcademyOsrsUi u, Component root) {
+		tipLayer = u.layer(root, 0, 0, 2000, 2000); // as big as any bank: the box is clipped by the bank's root alone
+		u.all[TIP].overlayer = tipLayer.id;
+	}
+
+	/**
+	 * Each frame: the tooltip's box centred over the hovered button that shows it, or under it where there is no room
+	 * above (Show worn items on the tab row), kept inside the window.
+	 */
+	static void placeTip(Component[] all) {
+		if (tipLayer == null || all[TIP] == null) {
+			return;
+		}
+		Component tip = all[TIP], box = tip.createdComponents == null || tip.createdComponents.length == 0 ? null : tip.createdComponents[0];
+		Component over = null;
+		for (Component c : all) {
+			if (c != null && c.mouseOver && c.onMouseRepeat != null && c.onMouseRepeat.length > 2
+				&& Integer.valueOf(BANK << 16 | TIP).equals(c.onMouseRepeat[2])) {
+				over = c;
+			}
+		}
+		if (box == null || over == null) {
+			tipLayer.x = tipLayer.baseX = tipLayer.y = tipLayer.baseY = 0;
+			return;
+		}
+		int[] at = tipAt(over.x, over.y, over.width, over.height, box.width, box.height, all[BACKGROUND].y + 2, 474 + wide);
+		tipLayer.x = tipLayer.baseX = at[0] - tip.x - box.x;
+		tipLayer.y = tipLayer.baseY = at[1] - tip.y - box.y;
+	}
+
+	/**
+	 * Where a w x h box goes for a button at x, y, bw x bh: centred over it, else under it where [top] leaves no room
+	 * above, and inside the frame: between the ends of the rule over the bar (19 and [inner] across).
+	 */
+	static int[] tipAt(int x, int y, int bw, int bh, int w, int h, int top, int inner) {
+		int left = 19, right = 19 + inner - w;
+		int tx = Math.max(left, Math.min(right, x + (bw - w) / 2));
+		int ty = y - h - 2 >= top ? y - h - 2 : y + bh + 2;
+		return new int[] {tx, ty};
 	}
 
 	private static Component icon(int x, int sprite) {
@@ -737,6 +803,8 @@ public final class AcademyBank {
 		}
 		AcademyOsrsUi.face(FACE_SMALL, FACE_W, FACE_H, s -> cutFace(s, FACE));
 		AcademyOsrsUi.face(FACE_SMALL_SELECTED, FACE_W, FACE_H, s -> cutFace(s, FACE_SELECTED));
+		AcademyOsrsUi.face(FACE_TAB_ROW, TAB_ROW_BUTTON, TAB_ROW_BUTTON, s -> cutFace(s, FACE));
+		AcademyOsrsUi.face(FACE_TAB_ROW_SELECTED, TAB_ROW_BUTTON, TAB_ROW_BUTTON, s -> cutFace(s, FACE_SELECTED));
 		if (l.qtyW == NARROW) {
 			AcademyOsrsUi.face(FACE_NARROW, NARROW_FACE, FACE_H, s -> cutFace(s, FACE));
 			AcademyOsrsUi.face(FACE_NARROW_SELECTED, NARROW_FACE, FACE_H, s -> cutFace(s, FACE_SELECTED));
@@ -775,6 +843,11 @@ public final class AcademyBank {
 	/** The bar's face, OSRS's cut to FACE_W x FACE_H; [selected] its red one. */
 	static int smallFace(boolean selected) {
 		return selected ? FACE_SMALL_SELECTED : FACE_SMALL;
+	}
+
+	/** A tab row button's face, OSRS's cut to TAB_ROW_BUTTON a side; [selected] its red one. */
+	static int tabRowFace(boolean selected) {
+		return selected ? FACE_TAB_ROW_SELECTED : FACE_TAB_ROW;
 	}
 
 	// the top tabs' faces cut narrower: the cache sprite a script set -> the face made from it (ids NARROW_TAB..)

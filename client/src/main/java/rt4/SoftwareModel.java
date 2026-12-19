@@ -951,7 +951,7 @@ public final class SoftwareModel extends Model {
 				projectSceneZ[v] = z;
 			}
 		}
-		AcademyRuneLite.modelProjected(key, this.vertexCount, vertexScreenX, vertexScreenY); // academy: RuneLite's convex hulls
+		AcademyRuneLite.modelProjected(key, this.vertexCount, vertexScreenX, vertexScreenY, this.triangleCount, this.triangleVertexA, this.triangleVertexB, this.triangleVertexC, this.triangleInfo); // academy: RuneLite's convex hulls
 		AcademyOutline.modelProjected(key, this.triangleCount, this.triangleVertexA, this.triangleVertexB, this.triangleVertexC, this.triangleInfo, vertexScreenX, vertexScreenY, AcademyRuneLite.rl.viewOffsetX(), AcademyRuneLite.rl.viewOffsetY()); // academy: RuneLite's model outlines
 		try {
 			this.draw(project1, needsPicking, key, b - d, c - d + 2, plane, particleSystem);

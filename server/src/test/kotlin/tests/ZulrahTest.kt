@@ -13,10 +13,25 @@ import content.boss.zulrah.ZulrahRotation.Form
 import content.boss.zulrah.ZulrahRotation.Spot
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import org.rs09.consts.Items
 
 /** Zulrah (content.boss.zulrah): the rotations as OSRS's guide gives them, venom, the priestess's keeping. */
 class ZulrahTest {
     companion object { init { TestUtils.preTestSetup() } }
+
+    @Test fun scalesStackAndDartsLoadIntoAChargedBlowpipeAnotherKindSwappedIn() {
+        Assertions.assertTrue(core.cache.def.impl.ItemDefinition.forId(content.boss.zulrah.ZulrahItems.SCALES).isStackable, "Zulrah's scales don't stack")
+        content.boss.zulrah.ZulrahItems.Listener().defineListeners()
+        TestUtils.getMockPlayer("blowpipedarts").use { p ->
+            val z = content.boss.zulrah.ZulrahItems
+            p.inventory.add(Item(z.BLOWPIPE, 1, 500), Item(Items.ADAMANT_DART_810, 100), Item(Items.RUNE_DART_811, 50))
+            core.game.interaction.InteractionListeners.run(p.inventory[1], p.inventory[0], core.game.interaction.IntType.ITEM, p)
+            Assertions.assertEquals(Items.ADAMANT_DART_810 to 100, z.loadedDart(p), "darts used on a charged blowpipe")
+            core.game.interaction.InteractionListeners.run(p.inventory.toArray().first { it?.id == Items.RUNE_DART_811 }!!, p.inventory[0], core.game.interaction.IntType.ITEM, p)
+            Assertions.assertEquals(Items.RUNE_DART_811 to 50, z.loadedDart(p), "another kind swaps in")
+            Assertions.assertEquals(100, p.inventory.getAmount(Items.ADAMANT_DART_810), "the darts it held come back")
+        }
+    }
 
     @Test fun theFourRotationsHaveOsrssPhases() {
         Assertions.assertEquals(listOf(11, 11, 12, 13), ZulrahRotation.ROTATIONS.map { it.size })

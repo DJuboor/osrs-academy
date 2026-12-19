@@ -50,7 +50,7 @@ import net.runelite.client.util.ImageUtil;
 
 /**
  * academy: 530's values: run energy and special attack (varp 300) as the world sends them, a prayer on when its
- * varp is 1. The hitpoints bar takes RuneLite's poisoned colour and heart while the world's academy varp 3446 is 1
+ * varp is 1. The hitpoints bar takes RuneLite's poisoned colour and heart while the world's academy varp 3446 is set
  * (the server's Poison.VARP); no venom, disease or parasite colours (this world has none of them), no stamina (OSRS's
  * potion), no LMS. The hitpoints icon is the HP orb's (sprite 1197); 530 has no run or special orb icons, so those
  * bars take the Agility and Attack skill icons. The restores come from this world's consumables
@@ -74,7 +74,7 @@ class StatusBarsOverlay extends Overlay
 	private static final int VARP_SPECIAL_ENERGY = 300;
 	private static final int[] PRAYER_VARPS = {83, 84, 85, 862, 863, 86, 87, 88, 89, 90, 91, 864, 865, 92, 93, 94, 1168,
 		95, 96, 97, 866, 867, 98, 99, 100, 1052, 1053};
-	// academy: 1 while poisoned (the server's Poison.VARP, as rt4.AcademyPoison reads it)
+	// academy: set while poisoned or envenomed (the server's Poison.VARP, as rt4.AcademyPoison reads it)
 	private static final int VARP_POISONED = rt4.AcademyPoison.VARP;
 	private static final int HITPOINTS_ORB_ICON = 1197;
 	// academy: the inventory's items (149:0) and the inventory container
@@ -108,7 +108,7 @@ class StatusBarsOverlay extends Overlay
 	/** academy: the hitpoints bar's colour for the poison varp: RuneLite's poisoned green while it is 1. */
 	static Color healthColor(int poisoned)
 	{
-		return poisoned == 1 ? POISONED_COLOR : HEALTH_COLOR;
+		return poisoned > 0 ? POISONED_COLOR : HEALTH_COLOR;
 	}
 
 	private void initRenderers()
@@ -119,7 +119,7 @@ class StatusBarsOverlay extends Overlay
 			() -> getRestoreValue(ItemStatChanges.Stat.HITPOINTS),
 			() -> healthColor(client.getVarpValue(VARP_POISONED)),
 			() -> HEAL_COLOR,
-			() -> client.getVarpValue(VARP_POISONED) == 1 ? heartPoison : loadHeart()
+			() -> client.getVarpValue(VARP_POISONED) > 0 ? heartPoison : loadHeart()
 		));
 		barRenderers.put(StatusBarsConfig.BarMode.PRAYER, new BarRenderer(
 			() -> client.getRealSkillLevel(Skill.PRAYER),

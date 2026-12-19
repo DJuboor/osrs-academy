@@ -1,7 +1,6 @@
 package content.skill
 
 import core.api.openDialogue
-import core.api.sendNPCDialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
 import core.game.interaction.IntType
@@ -18,11 +17,6 @@ object SkillingMaster {
     const val ID = 8613
     /** Skills on a page of Pick a skill's options: five options at most, with "More..." and "Never mind". */
     const val PICK_PAGE = 3
-
-    /** The Tool Leprechauns' answer now that their gear is the masters' (ToolLeprechaunHandler, ToolLeprechaunDialogue). */
-    const val LEPRECHAUN_LINE = "Me gear's not for coin no more! Earn yer points from the Skilling master in Falador Park or a Slayer master, and spend 'em with them."
-
-    @JvmStatic fun leprechaunRewards(player: Player, npc: Int) = sendNPCDialogue(player, npc, LEPRECHAUN_LINE, FacialExpression.OLD_NORMAL)
 
     /** The master's answer to "I need another assignment.". */
     fun assignmentLine(player: Player): String = when (SkillingTasks.newTask(player)) {

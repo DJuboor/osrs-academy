@@ -943,7 +943,8 @@ object Ladder {
     }
 
     /** Everything forgotten (tests). */
-    internal fun clear() { queue.clear(); matches.clear(); last.clear(); benchCharacters.clear(); benchSeats.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
+    // a save still queued from before would write this state over the next season file a test reads: it runs first
+    internal fun clear() { saver.submit {}.get(); queue.clear(); matches.clear(); last.clear(); benchCharacters.clear(); benchSeats.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
 
     /** The season's file read at the start; before its first result, the last season's (kept as it is) for the
      *  [CARRIED] ladders. */
