@@ -461,9 +461,13 @@ def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_
     assert "Haiku 5.5 max" in serve.trace_panel(board, "claude-opus-5-5", "jad", 6, {})
 
 
-def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base, monkeypatch):
-    # Given a board with one model's traced session at the Fight Caves
+def test_the_traces_panel_swaps_by_the_url_and_alone_for_a_click(base, monkeypatch, tmp_path):
+    # Given a board with one model's traced session at the Fight Caves, its trace in a folder of its own
     job = "claude-haiku-5-5_max-jad-20261216-230721"
+    (tmp_path / f"{job}.json").write_text(json.dumps({"job": job, "model": "claude-haiku-5-5", "effort": "max", "task": "jad", "steps": 1,
+                                                      "cost_usd": 0.37, "seconds": 1457, "metric": "rating", "version": 7,
+                                                      "rows": [{"t": 1, "k": "say", "text": "I'll start by reading the guide."}]}))
+    monkeypatch.setattr(serve, "TRACES", tmp_path)
     board = {"tasks": ["jad"], "rows": [{"name": "claude-haiku-5-5@max", "kind": "bench", "model": "claude-haiku-5-5", "effort": "max", "rank": 1,
                                          "headline": 1100.0, "tasks": {"jad": {"rating": 1100.0, "sessions": [{"job": job, "rating": 1100.0}]}}}]}
     monkeypatch.setattr(serve, "league_board", lambda path: board)
