@@ -11,7 +11,7 @@ Before any fight the bot says who fights: `team(gold, levels, seats)` is asked o
 of one loadout text, sealed before the other side's is seen. The seed draws the bracket, the same for all four:
 1,000,000 coins and a total level of 450; 10,000,000 coins and a total level of 450; 100,000,000 coins and a total level
 of 450; and maxed, no cash limit and a total level of 693 (`gold` None, every level 99, any piece the rules take,
-tradeable or not). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints,
+tradeable or not, but none of Daemonheim's own (Dungeoneering's bound pieces, its tiers, staves and drops)). Total level is the sum of the seven levels a fight uses (Attack, Strength, Defence, Hitpoints,
 Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay
 for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables
 the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and

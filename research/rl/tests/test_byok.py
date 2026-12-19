@@ -292,6 +292,14 @@ def test_a_kit_over_its_budget_or_its_rules_is_refused():
 CONFIGS = pathlib.Path(__file__).resolve().parents[1].parent.parent / "server" / "data" / "configs" / "item_configs.json"  # the tree's, none in a copy of research/rl alone
 
 
+def test_no_bracket_takes_what_never_leaves_daemonheim():
+    # Given Dungeoneering's pieces: Primal boots, a bound Primal platebody, a Hexhunter bow and a Novite rapier live only in
+    # the dungeon; a chaotic rapier and a gravite longsword are its rewards, worn outside
+    table = set(byok.items())
+    # Then no kit may hold the first (check refuses what the table lacks) and any kit the second
+    assert not {17759, 17423, 18695, 18335} & table and {19749, 19767} <= table
+
+
 @pytest.mark.skipif(not CONFIGS.is_file(), reason="no server/data beside this copy of research/rl")
 def test_the_item_table_is_every_equippable_item_and_the_supplies():
     # the Ladder's check reads byok_items.json where no item configs are: an item change rewrites it (`rs_rl.byok table`)

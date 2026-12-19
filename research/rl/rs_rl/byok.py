@@ -19,7 +19,8 @@ Summoning level with them, and in Stealing Creation the game's fourteen skills. 
 Cash stack (worth): each piece once and every stack whole, at the Grand Exchange's guide prices, a familiar its pouches,
 its scrolls and what it carries. Coins buy what the exchange sells, at a market's price, and the few untradeables the kit
 tables wear (budgeted: the fire cape, the Barrows gloves, the defenders, ...); no other untradeable, as a price no one
-trades at (high alchemy's, a store's) would make the best of them nearly free.
+trades at (high alchemy's, a store's) would make the best of them nearly free. No bracket takes what never leaves Daemonheim
+(daemonheim: Dungeoneering's bound pieces, its tiers, its staves and drops).
 
 The rest is check's: each piece in its own slot and worn at the character's levels, no two pieces of a set in one slot,
 no shield with a two-handed weapon, at most 28 slots carried, the kit table's supplies, a book and prayers the levels
@@ -41,6 +42,7 @@ import ctypes
 import functools
 import json
 import pathlib
+import re
 import sys
 from typing import Any
 
@@ -244,10 +246,27 @@ def ranged(gear_data: pathlib.Path) -> dict[int, dict]:
     return {i: {"thrown": True} if by_hand else {"shoots": ammo.get(i, "")} for i, by_hand in thrown.items()}
 
 
+# Dungeoneering's own tiers: smithed, woven, tanned, fletched and carved in Daemonheim, none of them taken out of it
+DAEMONHEIM_TIERS = re.compile(r"(Novite|Bathus|Marmaros|Kratonite|Fractite|Zephyrium|Argonite|Katagon|Gorgonite|Promethium|Primal|Salve|Wildercress|"
+                              r"Blightleaf|Roseblood|Bryll|Duskweed|Soulbell|Ectocloth|Runic|Spiritbloom|Celestial|Protoleather|Subleather|Paraleather|"
+                              r"Archleather|Dromoleather|Spinoleather|Gallileather|Stegoleather|Megaleather|Tyrannoleather|Sagittarian|Tangle|Seeping|"
+                              r"Utuku|Spinebeam|Bovistrangler|Thigat|Corpsethorn|Entgallow|Blood spindle|Grave creeper)\b(?! amulet)")
+
+
+def daemonheim(e: dict) -> bool:
+    """Whether the item of config [e] (item_configs.json's) never leaves Daemonheim, so no player outside wears it: a bound
+    piece ("... (b)"), a piece of one of its tiers (DAEMONHEIM_TIERS), or an untradeable of its block of ids from 17000 to
+    18800 (its staves, boots, wards and boss drops) but the ring of kinship. Its rewards (the chaotics, gravite) are worn
+    outside and stay. Ladder.daemonheim is this one."""
+    i, name = int(e["id"]), e.get("name") or ""
+    return (name.endswith(" (b)") or bool(DAEMONHEIM_TIERS.match(name))
+            or (17_000 <= i <= 18_800 and e.get("tradeable") != "true" and name != "Ring of kinship"))
+
+
 def allowed(configs: pathlib.Path) -> frozenset[int]:
     """The pieces and supplies a kit is made of: every equippable item of [configs] (item_configs.json: an equipment slot
-    of 0-13) and supplies()."""
-    worn = {int(e["id"]) for e in json.loads(configs.read_text()) if 0 <= int(e.get("equipment_slot") or -1) <= 13}
+    of 0-13) but Daemonheim's own (daemonheim), and supplies()."""
+    worn = {int(e["id"]) for e in json.loads(configs.read_text()) if 0 <= int(e.get("equipment_slot") or -1) <= 13 and not daemonheim(e)}
     return frozenset(worn | supplies())
 
 
