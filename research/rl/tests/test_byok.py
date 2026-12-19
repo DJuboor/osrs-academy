@@ -49,6 +49,15 @@ SPENDS = {"1m": {"pure": (70, 1, 85, 80, 61, 52, 1), "zerker": (60, 45, 75, 75, 
           "10m": {"pure": (75, 1, 99, 99, 99, 52, 25), "zerker": (70, 45, 99, 89, 1, 52, 94), "main": (75, 70, 75, 70, 50, 70, 40)},
           "100m": {"pure": (99, 1, 99, 99, 99, 70, 93), "zerker": (99, 45, 99, 99, 54, 70, 94), "main": (90, 90, 90, 90, 70, 70, 60)}}
 LADDER_KT = pathlib.Path(__file__).resolve().parents[3] / "server" / "src" / "main" / "platform" / "live" / "Ladder.kt"
+LADDER_ANCHORS = LADDER_KT.parents[4] / "test" / "kernel-golden" / "ladder_anchors.txt"
+
+
+def test_the_ladder_s_anchor_kits_are_the_golden_file_the_server_seals():
+    # Given each Ladder bracket's anchor team as the Bench seals it
+    want = "".join(f"duel-byok/{k} {t}\n" for k, (gold, levels) in byok.LADDER.items() for t in byok.anchor("duel-byok", gold, levels))
+    # Then the server's test (LadderMatchTest) seals the same texts from its golden file
+    if LADDER_ANCHORS.is_file():
+        assert LADDER_ANCHORS.read_text() == want, f"rewrite {LADDER_ANCHORS} as:\n{want}"
 
 
 def test_the_ladder_s_brackets_are_the_bench_s():

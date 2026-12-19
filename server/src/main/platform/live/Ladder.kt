@@ -133,13 +133,15 @@ object Ladder {
     private val SUPPLIES: Set<Int> by lazy {
         (Duel.KITS.flatMap { b -> b.runes.map { it.first } + b.potions.flatMap { it.first } + listOf(b.food, b.combo) } + Duel.HEALS.keys + POTIONS.flatten()).toSet()
     }
-    /** Every piece the kit table's kits and their tiers down wear or carry. */
+    /** Every piece the kit tables wear or carry: the duel kits and their tiers down, and the defenders a party's kits wear
+     *  (the best one its levels allow: the seats' gear draw, rs_rl's kernel kits.rs defender). */
     private val TABLE_PIECES: Set<Int> by lazy {
-        Duel.KITS.flatMap { listOf(it, down(it)) }.flatMap { it.sets.flatten() + it.items + listOfNotNull(it.ammo?.first) }.toSet()
+        Duel.KITS.flatMap { listOf(it, down(it)) }.flatMap { it.sets.flatten() + it.items + listOfNotNull(it.ammo?.first) }.toSet() +
+            setOf(content.item.Defenders.DRAGON, content.item.Defenders.AVERNIC)
     }
     /** Whether a kit of a budget in coins may hold [id]: the Grand Exchange lists it (PriceIndex's rows) at a market's price
-     *  (Values.priced), or the kit table wears it (the fire cape and the Barrows gloves among its few untradeables: the
-     *  anchor kits need them). A price no one trades at (high alchemy's, a store's) would make the best untradeable gear
+     *  (Values.priced), or the kit table wears it (the fire cape, the Barrows gloves and the defenders among its few
+     *  untradeables: the anchor kits need them). A price no one trades at (high alchemy's, a store's) would make the best untradeable gear
      *  nearly free. The corrupt Vesta's longsword, the kit table's too, is out: untradeable, with Vesta's longsword's bonuses
      *  at a seventh of its price. rs_rl.byok's list is this one (kernel-golden/byok_list.txt). */
     fun budgeted(id: Int): Boolean = (id in TABLE_PIECES && id != org.rs09.consts.Items.CORRUPT_VESTAS_LONGSWORD_13923) || (platform.market.Values.onExchange(Duel.def(id)) && id in platform.market.Values.priced)

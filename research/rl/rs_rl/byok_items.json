@@ -13338,7 +13338,7 @@
   "two_handed": false
  },
  "14670": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Dragon defender",
   "price": 40804,
   "reqs": {
@@ -13348,7 +13348,7 @@
   "two_handed": false
  },
  "14671": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Avernic defender",
   "price": 500000,
   "reqs": {

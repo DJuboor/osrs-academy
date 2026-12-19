@@ -274,6 +274,16 @@ class LadderMatchTest {
         assertEquals(listOf("ldseal_b/bot@1"), Ladder.table(BYOK).filter { it["wins"] == 1 }.map { it["entrant"] })
     }
 
+    /** Every Ladder bracket's anchor kit as the Bench seals it (rs_rl.byok.anchor, held in kernel-golden/ladder_anchors.txt
+     *  by test_byok) passes the server's own check: the two sides take the same pieces and the same levels. */
+    @Test fun theBenchsAnchorKitOfEveryBracketIsSealedHere() = world {
+        if (platform.market.Values.version == null) platform.market.Values.apply() // the exchange's list Ladder.budgeted reads
+        val f = File(System.getProperty("kernel.golden") ?: "src/test/kernel-golden", "ladder_anchors.txt")
+        val rows = f.readLines().filter { it.isNotBlank() }.map { it.substringBefore(' ') to it.substringAfter(' ') }
+        assertEquals(Ladder.BRACKETS.keys.map { "${Ladder.BYOK}/$it" }, rows.map { it.first })
+        for ((ladder, kit) in rows) try { Ladder.seal(kit, ladder) } catch (e: ToolError) { throw AssertionError("$ladder: ${e.message}") }
+    }
+
     @Test fun aByokKitOffTheListOverItsBudgetOrOutOfItsBracketIsRefused() = world {
         Ladder.price = { id -> if (id == Items.ARMADYL_GODSWORD_11694) 20_000_000L else 1000L }
         fun refused(why: String, kit: String, ladder: String = BYOK) = assertThrows(ToolError::class.java) { Ladder.seal(kit, ladder) }.message!!.let { assertTrue(why in it, it) }
@@ -484,9 +494,9 @@ class LadderMatchTest {
         for (b in listOf("1m", "10m", "100m")) assertThrows(ToolError::class.java) { Ladder.seal(with(sword), "duel-byok/$b") }.message!!
             .let { assertTrue(Duel.def(sword).name in it && "($sword)" in it && "no price on the Grand Exchange" in it, it) }
         Ladder.seal(with(sword), "duel-byok/max")
-        // And the pieces it takes that the exchange does not sell are the kit table's own
+        // And the pieces it takes that the exchange does not sell are the kit tables' own: the duel kits' and the parties' defenders
         val own = Ladder.LISTED.filter { Duel.slot(it) in 0..13 && Ladder.budgeted(it) && !platform.market.Values.onExchange(Duel.def(it)) }
-        assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664), own.toSet())
+        assertEquals(setOf(2414, 6570, 7460, 7462, 8839, 8840, 8842, 8850, 10499, 10551, 11283, 11664, 14670, 14671), own.toSet())
         // But not its corrupt Vesta's longsword, Vesta's at a seventh of the price: a bracket with no cap alone
         assertThrows(ToolError::class.java) { Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/100m") }
         Ladder.seal(with(Items.CORRUPT_VESTAS_LONGSWORD_13923), "duel-byok/max")

@@ -74,7 +74,6 @@ FAMILIARS: dict[str, tuple[int, tuple[int, int], tuple[int, int, int], tuple[tup
 # Stealing Creation's skills in its loadouts' order (Sc.SKILLS)
 SKILLING = ("mining", "woodcutting", "fishing", "hunter", "smithing", "crafting", "fletching", "cooking", "herblore", "runecrafting",
             "construction", "summoning", "agility", "thieving")
-DEFENDERS = (14670, 14671)  # the dragon and the avernic: a party's kits wear the best its levels allow (kits.rs defender)
 # the boss tasks: the generals' rooms (one player) and the parties'
 GENERALS, PARTIES = ("graardor", "zilyana"), ("corp", "kalphite-king", "rise-of-the-six")
 # what their rooms play as the world does (the kernel's boss.rs, gwd.rs and pvm.rs): the weapons whose special the attack
@@ -253,9 +252,9 @@ def allowed(configs: pathlib.Path) -> frozenset[int]:
 
 
 def budgeted(item: int) -> bool:
-    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit table
-    wears it (the Ladder's own list), or it is one of DEFENDERS."""
-    return items()[item]["budgeted"] or item in DEFENDERS
+    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit tables
+    wear it (Ladder.budgeted's list, byok_list.txt)."""
+    return items()[item]["budgeted"]
 
 
 def check(k: dict, budget: int | None, levels: int | None = None) -> int:
