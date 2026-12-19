@@ -217,7 +217,7 @@ cmd_login() {
     # a world served on the LAN takes the character from the login's key
     local key; key=$(printf '%s' "$made" | python3 -c 'import sys, json; print(json.loads(json.load(sys.stdin)["result"]["content"][0]["text"]).get("key", ""))')
     cmd_agent logout "{\"player\":\"$user\",\"key\":\"$key\"}" >/dev/null
-    # the login box, whatever it shows (Welcome back, a remembered name): back to the Welcome box (AcademyLogin.WELCOME), then
+    # the login box, whatever it shows (an account's characters, a remembered name): back to the Welcome box (AcademyLogin.WELCOME), then
     # Existing User opens an empty form (caret on the name); Enter moves to the password, Enter again logs in
     local w h; w=$(send "$p" "field GameShell.canvasWidth"); h=$(send "$p" "field GameShell.canvasHeight")
     local oy=$(( h / 2 - 251 )); [ "$oy" -lt 0 ] && oy=0
@@ -229,7 +229,7 @@ cmd_login() {
     sleep 0.3
     send "$p" "type $pass" >/dev/null
     send "$p" "key 10 10" >/dev/null
-    local state="" i picked=""
+    local state="" i
     for i in $(seq 150); do
         state=$(send "$p" "field client.gameState")
         [ "$state" = "30" ] && break
@@ -237,13 +237,15 @@ cmd_login() {
         if [ "$state" = "10" ] && [[ "$(send "$p" "field AcademyLogin.status")" == *"already logged in"* ]]; then
             send "$p" "click $(( w / 2 - 383 + 303 )) $(( oy + 318 ))" >/dev/null
         fi
-        # the form signs the account in and lists its characters (AcademyLogin.CHARS): a click on the first row chooses it,
-        # then Welcome back's button (AcademyLogin.BACK) plays it
-        if [ "$state" = "10" ]; then
-            case "$(send "$p" "field AcademyLogin.screen")" in
-                5) send "$p" "click $(( w / 2 - 100 )) $(( oy + 232 ))" >/dev/null; picked=1 ;;
-                3) [ -z "$picked" ] || send "$p" "click $(( w / 2 - 16 )) $(( oy + 266 ))" >/dev/null ;;
-            esac
+        # the form signs the account in and lists its characters (AcademyLogin.HOME): a click on the first row (the last
+        # chosen) plays it; a message under the title (the world still holding the player) moves the list down a row
+        if [ "$state" = "10" ] && [ "$(send "$p" "field AcademyLogin.screen")" = "3" ]; then
+            local said; said=$(send "$p" "field AcademyLogin.status")
+            if [ -z "$said" ] || [ "$said" = "null" ]; then
+                send "$p" "click $(( w / 2 - 100 )) $(( oy + 211 ))" >/dev/null   # once its list came; the click's "Connecting" ends these
+            elif [[ "$said" == *"already logged in"* ]]; then
+                send "$p" "click $(( w / 2 - 100 )) $(( oy + 223 ))" >/dev/null
+            fi
         fi
         sleep 1
     done

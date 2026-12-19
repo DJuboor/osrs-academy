@@ -17,8 +17,12 @@ import org.junit.Test;
 /** Adding a character you already have from the client: its name and own password to /api/characters/link, once. */
 public class AcademyCharactersTest {
 	private static HttpServer world(int status, String answer, List<Map<?, ?>> asked) throws Exception {
+		return world("/api/characters/link", status, answer, asked);
+	}
+
+	private static HttpServer world(String path, int status, String answer, List<Map<?, ?>> asked) throws Exception {
 		HttpServer s = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-		s.createContext("/api/characters/link", ex -> {
+		s.createContext(path, ex -> {
 			asked.add(new Gson().fromJson(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8), Map.class));
 			byte[] b = answer.getBytes(StandardCharsets.UTF_8);
 			ex.sendResponseHeaders(status, b.length);
@@ -55,6 +59,31 @@ public class AcademyCharactersTest {
 			refused.stop(0);
 		}
 		assertEquals("the list stands", 2, AcademyCharacters.list.size());
+	}
+
+	/** Deleting a character from the login screen: each of its worlds by name@world, its name as the confirm, with the
+	 *  account's token and password; the account's list after it is the world's. */
+	@Test
+	public void aDeletedCharacterGoesFromEachOfItsWorlds() throws Exception {
+		List<Map<?, ?>> asked = new ArrayList<>();
+		HttpServer ok = world("/api/characters/delete", 200, "{\"ok\":true,\"characters\":[{\"name\":\"zander\",\"world\":\"express\",\"worldId\":6,\"number\":2,\"driver\":\"nobody\"}]}", asked);
+		AcademyCharacters.Group gwen = AcademyCharacters.groups(java.util.Arrays.asList(
+			new AcademyCharacters.Char("gwen", "express", 6, 2, 40, 500, false, "nobody"),
+			new AcademyCharacters.Char("gwen", "normal", 5, 1, 3, 34, false, "nobody"))).get(0);
+		BlockingQueue<Map<?, ?>> done = new ArrayBlockingQueue<>(1);
+		try {
+			AcademyCharacters.delete("http://127.0.0.1:" + ok.getAddress().getPort(), "zander", "T0ken", gwen, "hunter22", "", done::add);
+			assertEquals(true, done.poll(5, TimeUnit.SECONDS).get("ok"));
+		} finally {
+			ok.stop(0);
+		}
+		assertEquals(2, asked.size());
+		assertEquals("gwen@express", asked.get(0).get("character"));
+		assertEquals("gwen@normal", asked.get(1).get("character"));
+		assertEquals("gwen", asked.get(1).get("confirm"));
+		assertEquals("T0ken", asked.get(1).get("token"));
+		assertEquals("hunter22", asked.get(1).get("password"));
+		assertEquals("zander", AcademyCharacters.list.get(0).name);
 	}
 
 	/** One group a character: its main world (the most progress) first, a never-played stub last (its combat and total
