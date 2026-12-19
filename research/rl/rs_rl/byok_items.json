@@ -4623,7 +4623,7 @@
  "11283": {
   "budgeted": true,
   "name": "Dragonfire shield",
-  "price": 500000,
+  "price": 1200000,
   "reqs": {
    "1": 75
   },
@@ -13340,7 +13340,7 @@
  "14670": {
   "budgeted": true,
   "name": "Dragon defender",
-  "price": 40804,
+  "price": 100000,
   "reqs": {
    "1": 60
   },
@@ -13350,7 +13350,7 @@
  "14671": {
   "budgeted": true,
   "name": "Avernic defender",
-  "price": 500000,
+  "price": 1500000,
   "reqs": {
    "0": 70,
    "1": 70
@@ -29082,7 +29082,7 @@
  "4212": {
   "budgeted": false,
   "name": "New crystal bow",
-  "price": 500000,
+  "price": 540000,
   "reqs": {
    "4": 70
   },
@@ -29093,7 +29093,7 @@
  "4214": {
   "budgeted": false,
   "name": "Crystal bow full",
-  "price": 500000,
+  "price": 540000,
   "reqs": {
    "4": 70
   },
@@ -38643,7 +38643,7 @@
  "8850": {
   "budgeted": true,
   "name": "Rune defender",
-  "price": 1,
+  "price": 21000,
   "reqs": {
    "0": 40,
    "1": 40

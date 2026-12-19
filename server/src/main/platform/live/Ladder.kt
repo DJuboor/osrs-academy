@@ -154,9 +154,14 @@ object Ladder {
     /** One item's worth in coins: the Grand Exchange's guide price, its high alchemy value for an item the exchange does not
      *  list, for one worth nothing there its [store] value, then its [statPrice] (tests set it). */
     @Volatile internal var price: (Int) -> Long = { id -> core.game.ge.PriceIndex.getValue(id).toLong().takeIf { it > 0 } ?: unlisted(id) }
-    /** The price of a piece the exchange does not list (rs_rl.byok's too, through gear_data.txt): its high alchemy value,
-     *  else its [store] value, else its [statPrice]. */
-    fun unlisted(id: Int): Long = Duel.def(id).getAlchemyValue(true).toLong().takeIf { it > 0 } ?: store(id).takeIf { it > 0 } ?: statPrice(id)
+    /** The price of a piece the exchange does not list (rs_rl.byok's too, through gear_data.txt): its [alch] value, else
+     *  its [store] value, else its [statPrice]. */
+    fun unlisted(id: Int): Long = alch(id).takeIf { it > 0 } ?: store(id).takeIf { it > 0 } ?: statPrice(id)
+    /** A piece's alchemy price in a kit: its config's kit price, else its high alchemy value without the payout cap (a
+     *  market's limit on what alchemy pays out, not what the piece is worth). */
+    fun alch(id: Int): Long = Duel.def(id).let { d ->
+        d.getConfiguration<Int?>(core.game.system.config.ItemConfigParser.KIT_PRICE, null)?.toLong()
+            ?: d.getConfiguration(core.game.system.config.ItemConfigParser.HIGH_ALCHEMY, Math.rint(d.cost * 0.6).toInt()).toLong() }
     /** An item's store value: its config's shop price, else its definition's value (what a store asks), else 0. No shop of
      *  this world sells an equippable piece the exchange values at nothing (the diary rewards, the rings of kinship, the
      *  costumes are given), so a store's price is the only one there is. */
