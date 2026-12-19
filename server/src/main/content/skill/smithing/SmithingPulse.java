@@ -112,7 +112,7 @@ public class SmithingPulse extends SkillPulse<Item> {
         player.getInventory().remove(new Item(bar.getBarType().getBarType(), content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bar.getBarType().getBarType(), bar.getSmithingType().getRequired()))); // academy: the scroll of efficiency
         final Item item = new Item(node.getId(), bar.getSmithingType().getProductAmount());
         player.getInventory().add(item);
-        int sets = platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())), item.getId(), item.getAmount()); // academy: a batch an action from a batch of bars, XP per action as before
+        int sets = platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())), item.getId(), item.getAmount()); // academy: a batch an action from a batch of bars, each set its XP (Batching.xp)
         int saved = 0;
         for (int i = 0; i < sets; i++) saved += bar.getSmithingType().getRequired() - content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bar.getBarType().getBarType(), bar.getSmithingType().getRequired()); // academy: the scroll of efficiency, each set
         platform.scaling.Batching.give(player, bar.getBarType().getBarType(), saved);

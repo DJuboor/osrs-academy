@@ -180,7 +180,7 @@ public final class SummoningCreator {
 				if (player.getInventory().remove(type.getRequired())) {
 					final Item item = type.getProduct();
 				    player.getInventory().add(item);
-					platform.scaling.Batching.process(player, type.getRequired(), item.getId(), item.getAmount()); // academy: a batch of pouches or scrolls an action from a batch of sets, XP per action as before
+					platform.scaling.Batching.process(player, type.getRequired(), item.getId(), item.getAmount()); // academy: a batch of pouches or scrolls an action from a batch of sets, each set its XP (Batching.xp)
 					player.getSkills().addExperience(Skills.SUMMONING, type.getExperience(), true);
 				}
 			}

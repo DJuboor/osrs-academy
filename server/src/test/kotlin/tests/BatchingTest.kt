@@ -45,7 +45,7 @@ class BatchingTest {
         }
     }
 
-    @Test fun notedBarsSmithABatchAtTheSameXpAnAction() = at("express") {
+    @Test fun notedBarsSmithABatchAndEachItemEarnsItsXp() = at("express") {
         fun smith(name: String, bars: Item): Pair<Int, Double> = TestUtils.getMockPlayer(name).use { p ->
             p.skills.setStaticLevel(Skills.SMITHING, 99); p.skills.setLevel(Skills.SMITHING, 99)
             p.inventory.add(Item(Items.HAMMER_2347), bars)
@@ -59,7 +59,18 @@ class BatchingTest {
         val (batch, batchXp) = smith("noted-bars", Item(noted(Items.BRONZE_BAR_2349), 30))
         assertEquals(1, one)
         assertEquals(5, batch, "25 noted bars make five platebodies in one action")
-        assertEquals(xp, batchXp, 1e-9, "XP per action as before")
+        assertEquals(5 * xp, batchXp, 1e-6, "each platebody earns a platebody's XP")
+    }
+
+    @Test fun aGatheredBatchEarnsEachItemsXpWhicheverComesFirst() = at("express") {
+        TestUtils.getMockPlayer("batch-logs").use { p ->
+            // an action that gives its XP before its batch (woodcutting), then one that gives it after (a making action)
+            p.skills.addExperience(Skills.WOODCUTTING, 25.0, true)
+            val one = p.skills.getExperience(Skills.WOODCUTTING)
+            Batching.gathered(p, Items.LOGS_1511, 1)
+            assertEquals(Batching.batch * one, p.skills.getExperience(Skills.WOODCUTTING), 1e-6, "a batch of logs, each log's XP")
+            assertEquals(Batching.batch - 1, p.inventory.getAmount(noted(Items.LOGS_1511)))
+        }
     }
 
     @Test fun foodCooksABatchButABowlCooksOne() = at("express") {

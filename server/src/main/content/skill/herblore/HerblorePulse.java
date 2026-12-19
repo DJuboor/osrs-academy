@@ -152,7 +152,7 @@ public final class HerblorePulse extends SkillPulse<Item> {
                             }
                         }
 		    player.getInventory().add(item);
-			int sets = 1 + platform.scaling.Batching.process(player, java.util.Arrays.asList(potion.getBase(), potion.getIngredient()), platform.scaling.Batching.dose(potion.getProduct().getId()), 1); // academy: a batch an action from a batch of sets, XP per action as before
+			int sets = 1 + platform.scaling.Batching.process(player, java.util.Arrays.asList(potion.getBase(), potion.getIngredient()), platform.scaling.Batching.dose(potion.getProduct().getId()), 1); // academy: a batch an action from a batch of sets, each set its XP (Batching.xp)
 			content.quest.shadesofmortton.ShadesOfMortton.madePotion(player, item); // academy: the first Serum 207 moves Shades of Mort'ton on
 			content.skill.skillcapes.SkillcapeFunctions.keep(player, Skills.HERBLORE, potion.getIngredient().getId(), sets); // academy: the Herblore cape, worn or carried, saves the secondary 10% of the time, each set
 			for (int i = 0; i < sets; i++) content.minigame.dungeoneering.RewardScrolls.keepSecondary(player, potion.getIngredient().getId()); // academy: the scroll of cleansing, each set

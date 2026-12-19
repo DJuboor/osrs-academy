@@ -24,7 +24,7 @@ Smith the item with the most bars your level allows: a platebody (5 bars) takes 
 
 == How smithing works here ==
 * '''Speed''': 2009 smelts a bar every 5 game ticks and smiths an item every 4. This world's smithing speed dial sets both: ticks per smelt {{World|smithing_ticks|5}}, per item {{World|smithing_ticks|4}} (where the dial is off, 2009's 5 and 4).
-* '''A batch a smelt or smith''': each smelt takes up to {{World|batch}} sets of ore (noted ones and a mining bag's coal too) and makes as many bars, and each smith takes up to {{World|batch}} sets of bars and makes as many items: one in your backpack, the rest noted. The experience is one smelt's or one item's, so it is the listed xp per action, not per bar. Bars and what is smithed from them sell at their full price.
+* '''A batch a smelt or smith''': each smelt takes up to {{World|batch}} sets of ore (noted ones and a mining bag's coal too) and makes as many bars, and each smith takes up to {{World|batch}} sets of bars and makes as many items: one in your backpack, the rest noted. Each bar smelted and each item smithed earns its experience. Bars and what is smithed from them sell at their full price.
 * '''Bars''' (level, xp per bar as the game lists it): bronze (1, 6.2; a copper and a tin), iron (15, 12.5), silver (20, 13.7), steel (30, 17.5; iron and 2 coal), gold (40, 22.5), mithril (50, 30; 4 coal), adamant (70, 37.5; 6 coal), rune (85, 50; 8 coal).
 * '''Iron fails half the time''' at a furnace (the ore is lost) unless you wear a [[ring of forging]] (140 bars a ring) or cast superheat.
 * [[Goldsmith gauntlets]] make a gold bar pay 56.2 instead of 22.5 ({{XP here|56.2|Smithing}} xp here).
