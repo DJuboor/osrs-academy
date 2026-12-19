@@ -363,7 +363,6 @@ public abstract class Entity extends Node {
 			((NPC) this).behavior.afterDamageReceived((NPC) this, entity, state);
 		}
 		if (properties.isRetaliating() && !properties.getCombatPulse().isAttacking() && !getLocks().isInteractionLocked() && properties.getCombatPulse().getNextAttack() < GameWorld.getTicks()
-				&& !getAttribute("return-to-spawn", false) // academy: a monster walking home fights back once there
 				&& content.minigame.dungeoneering.DungeonMonster.foughtBack(this, entity)) { // academy: not one beyond its room's door
 			if (!getWalkingQueue().hasPath() && !getPulseManager().isMovingPulse() || (this instanceof NPC)) {
 				properties.getCombatPulse().attack(entity);
