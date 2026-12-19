@@ -533,7 +533,7 @@ public final class WeaponInterface extends Component {
 		clayStaff = clayStaff || player.getEquipment().getNew(3).getName().startsWith("Ahrim's staff");
 		if (!clayStaff && ((player.getSpellBookManager().getSpellBook() == Components.MAGIC_192 && ancientStaff) || (player.getSpellBookManager().getSpellBook() == Components.MAGIC_ZAROS_193 && !ancientStaff))) {
 			if (message) {
-				player.getPacketDispatch().sendMessage("You can only autocast ancient magicks with an Ancient or Zuriel's staff.");
+				player.getPacketDispatch().sendMessage("You can only autocast Ancient Magicks with an ancient staff, Ahrim's staff or Zuriel's staff.");
 			}
 			return false;
 		}
