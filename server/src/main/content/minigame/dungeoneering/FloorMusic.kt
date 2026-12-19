@@ -22,6 +22,12 @@ import core.game.system.task.Pulse
  * unnamed 44-second track filed just before the Dungeoneering rows) and unlocks Born to Do This ("unlocks during
  * Dungeoneering"); Daemonheim's surface plays it too (a pick: 2010 had no surface music, its tracks are 2012's;
  * music_regions.json, the peninsula's eight squares). A player who set the music tab's loop keeps their track (MusicPlayer.play).
+ *
+ * How it changes, so it neither cuts in at every doorway nor repeats itself: battle music holds through a fight and
+ * [BATTLE_HOLD] after it (the last guarded room, or the player's last blow given or taken), so stepping back into a
+ * cleared room mid-fight changes nothing; a set's tracks come in shuffled turns (each heard once before any again, never
+ * the same twice running); a calm track that ended rests [CALM_REST] before the next, as an area's track does
+ * (MusicPlayer.REST_TICKS); and the areas' music stays out while on the floor (MusicPlayer.setAreaMusicOff).
  */
 object FloorMusic {
     val BATTLE = mapOf(
@@ -60,6 +66,13 @@ object FloorMusic {
 
     private const val ATTR = "dg:music"
     private const val TICKS = 2
+    /** Ticks battle music holds after the last fight (about 10 s). */
+    const val BATTLE_HOLD = 17
+    /** Ticks of quiet between calm tracks (about 9 s). */
+    const val CALM_REST = 15
+    private const val FIGHT = "dg:music:fight"
+    private const val BAG = "dg:music:bag:"
+    private const val END = "dg:music:end"
 
     /** Runs for [d] while anyone is on the floor. */
     fun start(d: Dungeon) = submitWorldPulse(object : Pulse(TICKS) {
@@ -89,15 +102,45 @@ object FloorMusic {
     private fun roman(n: Int): String = listOf(10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I").fold(n to "") { (left, s), (v, r) ->
         var l = left; var out = s; while (l >= v) { out += r; l -= v }; l to out }.second
 
-    /** [p]'s music for where they stand on [d]: a new track when the mood changes, or when theirs ended or gave way to the default. */
+    /**
+     * The next of [theme]'s [mood] set for [p]: the set in a shuffled turn, each once before any again, never [last]
+     * twice running; a boss's own track for [Mood.BOSS].
+     */
+    fun draw(p: Player, theme: Theme, mood: Mood, boss: Boss?, rnd: kotlin.random.Random, last: Int = -1): Int {
+        if (mood == Mood.BOSS) return BOSS.getValue(boss!!)
+        val set = (if (mood == Mood.BATTLE) BATTLE else CALM).getValue(theme)
+        var bag: MutableList<Int>? = getAttribute(p, BAG + mood, null)
+        if (bag == null || bag.isEmpty() || bag.any { it !in set }) {
+            bag = set.toMutableList().apply { shuffle(rnd) }
+            if (bag.size > 1 && bag[0] == last) bag.add(bag.removeAt(0))
+        }
+        val next = bag.removeAt(0)
+        setAttribute(p, BAG + mood, bag)
+        return next
+    }
+
+    /** The mood [p]'s music keeps: [here]'s, but battle (or the boss's) holds [BATTLE_HOLD] after the last fight. */
+    fun held(here: Mood, was: Mood?, lastFight: Int, now: Int): Mood = when {
+        here != Mood.CALM -> here
+        (was == Mood.BATTLE || was == Mood.BOSS) && now - lastFight < BATTLE_HOLD -> was
+        else -> Mood.CALM
+    }
+
+    /** [p]'s music for where they stand on [d]: a new track when the mood changes, or when theirs ended (a calm one after its rest). */
     fun update(d: Dungeon, p: Player) {
+        if (getAttribute(p, END, false)) return // the end screen's track plays out
         val room = d.map.roomAt(p.location) ?: return
-        val mood = mood(d, room)
         val mp = p.musicPlayer
+        mp.setAreaMusicOff(true)
+        val now = core.game.world.GameWorld.ticks
+        val here = mood(d, room)
+        if (here != Mood.CALM || p.inCombat()) setAttribute(p, FIGHT, now)
         val (was, song) = getAttribute(p, ATTR, "").split(':').let { if (it.size == 2) Mood.valueOf(it[0]) to it[1].toInt() else null to -1 }
+        val mood = held(here, was, getAttribute(p, FIGHT, Int.MIN_VALUE / 2), now)
         val ended = !mp.isPlaying || mp.currentMusicId == MusicPlayer.DEFAULT_MUSIC_ID
         if (was == mood && !ended) return
-        val next = pick(d.theme, mood, d.boss, kotlin.random.Random, not = song)
+        if (was == mood && mood == Mood.CALM && now - mp.endedAt < CALM_REST) return // a calm track's rest
+        val next = draw(p, d.theme, mood, d.boss, kotlin.random.Random, last = song)
         setAttribute(p, ATTR, "$mood:$next")
         play(p, d.theme, mood, next)
     }
@@ -110,11 +153,20 @@ object FloorMusic {
 
     /** The end screen: Dungeon Defeated, and Born to Do This unlocked. */
     fun ended(p: Player) {
-        removeAttribute(p, ATTR)
+        forget(p)
+        setAttribute(p, END, true)
         p.musicPlayer.unlock(BORN_TO_DO_THIS, false)
         p.musicPlayer.play(MusicEntry(DUNGEON_DEFEATED, "Dungeon Defeated", -1))
     }
 
     /** Off the floor: the region's music takes over again. */
-    fun left(p: Player) = removeAttribute(p, ATTR)
+    fun left(p: Player) {
+        forget(p)
+        p.musicPlayer.setAreaMusicOff(false)
+    }
+
+    private fun forget(p: Player) {
+        removeAttribute(p, ATTR); removeAttribute(p, FIGHT); removeAttribute(p, END)
+        Mood.values().forEach { removeAttribute(p, BAG + it) }
+    }
 }

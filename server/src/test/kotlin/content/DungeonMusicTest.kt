@@ -84,6 +84,30 @@ class DungeonMusicTest {
         } finally { Dungeon.of(p)?.leave(p, false); p.close() }
     }
 
+    @Test fun battle_music_holds_through_a_fight_and_a_little_after_it() {
+        val hold = FloorMusic.BATTLE_HOLD
+        assertEquals(Mood.BATTLE, FloorMusic.held(Mood.CALM, Mood.BATTLE, lastFight = 100, now = 100 + hold - 1), "a step back into a cleared room")
+        assertEquals(Mood.CALM, FloorMusic.held(Mood.CALM, Mood.BATTLE, lastFight = 100, now = 100 + hold), "quiet long enough")
+        assertEquals(Mood.BATTLE, FloorMusic.held(Mood.BATTLE, Mood.CALM, lastFight = 0, now = 500), "monsters guard: at once")
+        assertEquals(Mood.BOSS, FloorMusic.held(Mood.CALM, Mood.BOSS, lastFight = 100, now = 101))
+        assertEquals(Mood.CALM, FloorMusic.held(Mood.CALM, Mood.CALM, lastFight = 100, now = 101))
+    }
+
+    @Test fun a_set_plays_every_track_once_before_any_again_and_never_one_twice_running() {
+        val p = TestUtils.getMockPlayer("dgmusicbag")
+        try {
+            val rnd = Random(7)
+            for (theme in Theme.values()) for (mood in listOf(Mood.BATTLE, Mood.CALM)) {
+                val set = (if (mood == Mood.BATTLE) FloorMusic.BATTLE else FloorMusic.CALM).getValue(theme).toSet()
+                var last = -1
+                repeat(4) { turn ->
+                    val heard = List(set.size) { FloorMusic.draw(p, theme, mood, null, rnd, last).also { assertNotEquals(last, it, "$theme $mood twice running"); last = it } }
+                    assertEquals(set, heard.toSet(), "$theme $mood turn $turn: each once")
+                }
+            }
+        } finally { p.close() }
+    }
+
     @Test fun daemonheims_surface_plays_born_to_do_this() {
         for (region in listOf(13625, 13626, 13627, 13881, 13882, 13883, 14137, 14138))
             assertEquals(FloorMusic.BORN_TO_DO_THIS, RegionManager.forId(region).music, "region $region")
