@@ -196,7 +196,7 @@ public class JewelleryCrafting {
 			}
 			int length = 0;
 			for (int i = 0; i < data.items.length; i++) {
-				if (player.getInventory().contains(data.getItems()[i], 1)) {
+				if (platform.scaling.Batching.held(player, data.getItems()[i]) >= 1) { // academy: noted gems and bars count
 					length++;
 				}
 			}
@@ -209,7 +209,7 @@ public class JewelleryCrafting {
 				String name = ItemDefinition.forId(data.getSendItem()).getName().toLowerCase();
 				if (name.contains("amulet") && player.getInventory().contains(mouldFor(data.name()), 1)) {
 					for (int i = 0; i < data.items.length; i++) {
-						if (!player.getInventory().contains(data.getItems()[i], 1)) {
+						if (platform.scaling.Batching.held(player, data.getItems()[i]) < 1) {
 							player.getPacketDispatch().sendItemZoomOnInterface(1685, 220, 446, data.getComponentId());
 							break;
 						}
@@ -245,10 +245,10 @@ public class JewelleryCrafting {
 		int length = 0;
 		int amt = 0;
 		if (data.name().contains("GOLD")) {
-			amt = player.getInventory().getAmount(new Item(GOLD_BAR));
+			amt = platform.scaling.Batching.held(player, GOLD_BAR); // academy: noted bars and gems count
 		} else {
-			int first = player.getInventory().getAmount(new Item(data.getItems()[0]));
-			int second = player.getInventory().getAmount(new Item(data.getItems()[1]));
+			int first = platform.scaling.Batching.held(player, data.getItems()[0]);
+			int second = platform.scaling.Batching.held(player, data.getItems()[1]);
 			if (first == second) {
 				amt = first;
 			} else if (first > second) {
@@ -261,7 +261,7 @@ public class JewelleryCrafting {
 			amount = amt;
 		}
 		for (int i = 0; i < data.items.length; i++) {
-			if (player.getInventory().contains(data.getItems()[i], amount)) {
+			if (platform.scaling.Batching.held(player, data.getItems()[i]) >= amount) {
 				length++;
 			}
 		}
