@@ -615,6 +615,10 @@ pub struct Fighter {
     pub last_max: i32,
     pub last_victim_hp: i32,
     pub ev_dealt: i32,
+    /// the hitpoints this side's own hits took off the others since its last step (each hit credited to its striker:
+    /// a spell's and a splash's too, never another's hit on the same target), and in the step just ended (info 19)
+    pub credit: i32,
+    pub landed: i32,
     pub ev_taken: i32,
     // Duel.Side (its opponent's build is the opponent's own: both are drawn before a fight begins)
     pub food_start: i32,

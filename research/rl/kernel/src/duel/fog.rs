@@ -884,7 +884,7 @@ impl Fight {
         p.worn_changed(true);
         p.teleport = Some((37 + i as i32, -94)); // Fog.LOBBY, side by side
         p.done = false;
-        (p.steps, p.ticks, p.ev_dealt, p.ev_taken) = (0, 0, 0, 0);
+        (p.steps, p.ticks, p.ev_dealt, p.ev_taken, p.credit, p.landed) = (0, 0, 0, 0, 0, 0);
         p.nlog = 0; // Duel.begin: a new fight's swing log
     }
 
@@ -892,7 +892,7 @@ impl Fight {
         for i in 0..2 {
             let seen = (m(self).charges[i], m(self).charges[1 - i]);
             mm(self).seen[i] = seen;
-            (self.p[i].ev_dealt, self.p[i].ev_taken) = (0, 0);
+            (self.p[i].ev_dealt, self.p[i].ev_taken, self.p[i].credit, self.p[i].landed) = (0, 0, 0, 0);
             self.p[i].since = self.tick; // Fog.begin
             self.fog_observe(i, [0.0; 4], &mut rows[i * ROW..(i + 1) * ROW]);
             self.fog_masks(i, &mut masks[i * MASKS..(i + 1) * MASKS]);
@@ -951,8 +951,8 @@ impl Fight {
         let p = &mut self.p[i];
         p.steps += 1;
         p.ticks += 1;
-        let (dealt, taken) = (p.ev_dealt, p.ev_taken);
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        let (dealt, taken, landed) = (p.ev_dealt, p.ev_taken, p.credit);
+        (p.ev_dealt, p.ev_taken, p.credit) = (0, 0, 0);
         let mut out = Out::default();
         let end = if !over { 0.0 } else if winner == i as i8 { 1.0 } else if winner == 2 { 0.0 } else { -1.0 };
         out.reward = (gained - lost) as f64 / PAY + end;
@@ -960,6 +960,7 @@ impl Fight {
         out.truncated = !over && p.ticks >= 2 * (COUNTDOWN + ROUND_TICKS + 5) + 20;
         p.done = out.terminated || out.truncated;
         out.info[0] = dealt as f32;
+        out.info[19] = landed as f32; // the hitpoints its own hits took (Player.credit)
         out.info[1] = taken as f32;
         out.info[2] = b(over && winner == i as i8) as f32;
         out.info[3] = b(over && winner == 2) as f32;

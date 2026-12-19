@@ -710,7 +710,7 @@ impl Fight {
 
     fn wild_first(&mut self, step_ticks: i32, rows: &mut [f32], masks: &mut [i8], outs: &mut [Out]) {
         for i in 0..2 {
-            (self.p[i].ev_dealt, self.p[i].ev_taken) = (0, 0);
+            (self.p[i].ev_dealt, self.p[i].ev_taken, self.p[i].credit, self.p[i].landed) = (0, 0, 0, 0);
             self.wild_observe(i, 0, &mut rows[i * ROW..(i + 1) * ROW], &mut masks[i * MASKS..(i + 1) * MASKS]);
             outs[i] = Out::default();
             outs[i].info[12] = if step_ticks > 0 { 1.0 } else { 0.0 };
@@ -802,6 +802,7 @@ impl Fight {
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
         out.info[0] = p.dealt as f32;
+        out.info[19] = p.landed as f32; // the hitpoints its own hits took (Player.credit)
         out.info[1] = p.taken as f32;
         out.info[2] = b(over && v >= 0 && v as usize != i) as f32;
         out.info[3] = b(over && v as i32 == i as i32) as f32;

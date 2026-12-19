@@ -3631,7 +3631,7 @@ impl Fight {
 
     fn sc_first(&mut self, step_ticks: i32, rows: &mut [f32], masks: &mut [i8], outs: &mut [Out]) {
         for i in 0..self.seats() {
-            (self.p[i].ev_dealt, self.p[i].ev_taken) = (0, 0);
+            (self.p[i].ev_dealt, self.p[i].ev_taken, self.p[i].credit, self.p[i].landed) = (0, 0, 0, 0);
             self.sc_observe(i, &mut rows[i * ROW..(i + 1) * ROW], &mut masks[i * MASKS..(i + 1) * MASKS]);
             outs[i] = Out::default();
             outs[i].info[12] = if step_ticks > 0 { 1.0 } else { 0.0 };
@@ -3737,7 +3737,8 @@ impl Fight {
         p.done = out.terminated || out.truncated;
         out.info[0] = p.ev_dealt as f32;
         out.info[1] = p.ev_taken as f32;
-        (p.ev_dealt, p.ev_taken) = (0, 0);
+        out.info[19] = p.credit as f32; // the hitpoints its own hits took (Player.credit)
+        (p.ev_dealt, p.ev_taken, p.credit) = (0, 0, 0);
         out.info[2] = b(over && mine > theirs) as f32;
         out.info[3] = self.sg().scores[i] as f32;
         out.info[4] = mine as f32;

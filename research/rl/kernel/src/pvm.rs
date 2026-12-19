@@ -254,6 +254,8 @@ pub struct Mob {
     pub scripted: bool,
     pub ret_end: Option<(i32, i32)>,
     pub ret_cut: bool,
+    /// ImpactHandler's disabled ticks: until this tick it takes no hit (the Kalphite Queen's transformation)
+    pub immune: i32,
     /// R30: the Frozen and FrozenImmunity timers on it as [Player::frozen] keeps them (a Zamorak godsword's Ice Cleave),
     /// and a freeze that landed on it frozen: it walks at its next walking update ([Fight::freeze_mob])
     pub frozen: u8,
@@ -775,7 +777,7 @@ impl Mob {
         let d = data().npc(id);
         Mob { id, slot, size: d.size, hp: d.hp, max: d.hp, lv: d.levels, fixed: d.levels, w: Walker::new(at.0, at.1), c: Combat::default(), spawn: at, walks: true,
             walk_radius: 11, next_walk: 0, aggressive: false, agg_ratio: 2, agg_radius: 4, agg_pause: 0, agg_switch: false, level: 1, respawn: -1, respawning: false, died: -1, restore: -1,
-            swing: None, vp: 0, ap: 0, log: [0; PARTY], first: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false,
+            swing: None, vp: 0, ap: 0, log: [0; PARTY], first: [0; PARTY], attacker: false, swung_at: -100, teleport: None, timeout_max: 10, locked: 0, move_locked: 0, protects: [false; 3], gone: false, poison: 0, x: [0; 4], death: 5, returning: false, scripted: false, ret_end: None, ret_cut: false, immune: 0,
             frozen: 0, frozen_at: 0, frozen_immune: 0, frozen_immune_at: 0, thaw: false, magic_def: crate::dks::magic_defence(id), chunk: (i32::MIN, 0), seq: 0, by_titan: false }
     }
     pub fn up(&self, tick: i32) -> bool {
@@ -2012,7 +2014,7 @@ impl Fight {
         let k = h.at as usize - 1;
         // R39: whose hit lands (the titan's draws its target's retaliation onto it)
         self.striker = h.by;
-        let open = |f: &Fight| f.mobs[k].hp > 0 && f.mobs[k].died < 0;
+        let open = |f: &Fight| f.mobs[k].hp > 0 && f.mobs[k].died < 0 && f.mobs[k].immune <= f.tick;
         if !open(self) {
             return;
         }
@@ -2033,12 +2035,12 @@ impl Fight {
             }
             let all = &all[..1 + h.nt as usize];
             for &(t, est) in all {
-                if est >= 0 && self.mobs[t].hp > 0 && self.mobs[t].died < 0 {
+                if est >= 0 && self.mobs[t].hp > 0 && self.mobs[t].died < 0 && self.mobs[t].immune <= self.tick {
                     self.damage_npc(t, est);
                 }
             }
             for &(t, _) in all {
-                if self.mobs[t].hp > 0 && self.mobs[t].died < 0 {
+                if self.mobs[t].hp > 0 && self.mobs[t].died < 0 && self.mobs[t].immune <= self.tick {
                     lair.on_npc(self, t, &Hit { est: 0, nt: 0, ..h });
                 }
             }

@@ -2732,7 +2732,7 @@ impl Fight {
 
     fn cw_first(&mut self, step_ticks: i32, rows: &mut [f32], masks: &mut [i8], outs: &mut [Out]) {
         for i in 0..self.p.len() {
-            (self.p[i].ev_dealt, self.p[i].ev_taken) = (0, 0);
+            (self.p[i].ev_dealt, self.p[i].ev_taken, self.p[i].credit, self.p[i].landed) = (0, 0, 0, 0);
             self.cw_observe(i, 0, &mut rows[i * ROW..(i + 1) * ROW], &mut masks[i * MASKS..(i + 1) * MASKS]);
             outs[i] = Out::default();
             outs[i].info[12] = if step_ticks > 0 { 1.0 } else { 0.0 };
@@ -2899,6 +2899,7 @@ impl Fight {
         out.truncated = !over && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
         out.info[0] = p.dealt as f32;
+        out.info[19] = p.landed as f32; // the hitpoints its own hits took (Player.credit)
         out.info[1] = p.taken as f32;
         out.info[11] = p.steps as f32;
         self.cw_observe(i, 1, row, mask);

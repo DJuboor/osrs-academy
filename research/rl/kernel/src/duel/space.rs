@@ -911,6 +911,7 @@ impl Fight {
         for i in 0..2 {
             self.p[i].ev_dealt = 0;
             self.p[i].ev_taken = 0;
+            (self.p[i].credit, self.p[i].landed) = (0, 0);
             self.see(i, step_ticks, &mut rows[i * ROW..(i + 1) * ROW], &mut masks[i * MASKS..(i + 1) * MASKS]);
             outs[i] = Out::default();
             outs[i].info[12] = if step_ticks > 0 { 1.0 } else { 0.0 };
@@ -994,6 +995,7 @@ impl Fight {
         p.dealt_total += p.dealt;
         p.taken_total += p.taken;
         (p.ev_dealt, p.ev_taken) = (0, 0);
+        (p.landed, p.credit) = (p.credit, 0);
         p.opp_swing = o_swing.filter(|s| s.tick >= p.since);
         p.last = p.since;
         p.since = tick;
@@ -1027,6 +1029,7 @@ impl Fight {
         out.truncated = !out.terminated && p.ticks >= BUDGET;
         p.done = out.terminated || out.truncated;
         out.info[0] = p.dealt as f32;
+        out.info[19] = p.landed as f32; // the hitpoints its own hits took (Player.credit)
         out.info[1] = p.taken as f32;
         if p.done {
             let frac = |a: f64, b: f64| if b <= 0.0 { 1.0 } else { (a / b).clamp(0.0, 1.0) };

@@ -49,7 +49,7 @@ impl Fighter {
             attack_speed: 4, style: 0, bonus_type: 2, prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, magic_delay: 0, running: false, victim: false, target: 0, foe: 0, watch_v: 0, chunk_seq: 0, index: 0,
             last_victim: false, combat_stop: -1, next_attack: -1, timeout: 0, cstyle: 0, spell: -1, current: 0, weak: 0, walk_gen: 0, walk_on: false, walk_to: (0, 0), walk_interact: None, walk_near: false,
             walk_truncated: false, stall_at: None, stall: 0, chase_interact: None, chase_prev: None, chase_truncated: false, x: 0, y: 0, teleport: None, teleported: false, queue: [Pt::default(); QUEUE], qhead: 0, qlen: 0,
-            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, screen: false, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0,
+            moving: false, frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, screen: false, restore: 0, spec_restore: 0, dead: false, last_hp: -1, last_max: -1, last_victim_hp: -1, ev_dealt: 0, credit: 0, landed: 0,
             ev_taken: 0, food_start: 0, prayer_start: 0.0, doses_start: 0, dealt: 0, taken: 0, dealt_total: 0, taken_total: 0, opp_ate: 0, opp_drank: 0, opp_switched: 0, last_opp: (0, 0, 0),
             opp_food: 0, opp_combo: 0, opp_doses: 0, opp_swing: None, since: 0, last: 0, reattack: false, respec: false, respec2: false, froze_me: 0, froze_opp: 0, budget: 0, carried: None, swing: None, by_style: [None; 3], log: [Swing::default(); 16],
             nlog: 0, tally: [0; 8], incoming: [Swing::default(); INCOMING], nincoming: 0, hits: [0; 8], nhits: 0, seen: [0; 8], nseen: 0, steps: 0, ticks: 0, done: false, kit, loadout: None, skills: None, cols_at: 0, cols_for: 0,
@@ -1920,7 +1920,7 @@ impl Fight {
         if i == 1 && self.cfg.hit_scale != 1.0 {
             hit = (hit as f64 * self.cfg.hit_scale) as i32;
         }
-        self.impact(o, hit, false);
+        self.impact(o, hit, false, Some(i));
         if !cycle {
             let sw = Swing { by: i as u8, tick: self.tick, style: 0, special: true, lands: self.tick, prayer: self.p[o].overhead(), speed: self.p[i].attack_speed, bonus_type: self.p[i].bonus_type,
                 roll: accuracy, damage: 0, max: 0 };
@@ -1933,7 +1933,7 @@ impl Fight {
     }
 
     /// ImpactHandler.handleImpact on side v: the hitsplat, and the fight's end when it has nothing left.
-    fn impact(&mut self, v: usize, hit: i32, poison: bool) {
+    fn impact(&mut self, v: usize, hit: i32, poison: bool, by: Option<usize>) {
         if self.fog.is_some() && crate::fog::shielded(self, v) || self.bounty.is_some() && crate::bounty::shielded(self, v) || self.wild.is_some() && crate::wild::shielded(self, v) || self.pit.is_some() && crate::pit::shielded(self, v) || self.cl.is_some() && crate::clanwars::shielded(self, v) || self.cw.is_some() && crate::castlewars::shielded(self, v) || self.sc.is_some() && crate::stealingcreation::shielded(self, v) {
             return; // ImpactHandler's disabled ticks: a death and the ticks after it take no hit
         }
@@ -1941,6 +1941,9 @@ impl Fight {
         let p = &mut self.p[v];
         let hit = hit.min(p.hp);
         p.hp -= hit;
+        if let Some(b) = by.filter(|&b| b != v) {
+            self.p[b].credit += hit;
+        }
         if let Some(t) = self.tape.as_deref_mut().filter(|_| !poison || hit > 0) {
             t.hit(v, hit, if poison { 2 } else { 1 });
         }
@@ -1984,7 +1987,7 @@ impl Fight {
     /// ImpactHandler.manualHit (core.api.impact): a hit no swing made, at most what is left, now.
     pub(super) fn impact_manual(&mut self, v: usize, hit: i32) {
         let hit = hit.min(self.p[v].hp);
-        self.impact(v, hit, false);
+        self.impact(v, hit, false, None);
     }
 
     /// Player.onImpact's Vengeance and ring of recoil on side v, struck by a battle state's hit `est` and its secondary
@@ -2437,7 +2440,7 @@ impl Fight {
                             let r = self.r;
                             self.wear_armour(v);
                             self.r = r;
-                            self.impact(v, hit.est[0], false);
+                            self.impact(v, hit.est[0], false, Some(by));
                             false
                         } else if lands {
                             let mut hit = self.hits[h];
@@ -2451,7 +2454,7 @@ impl Fight {
                             }
                             for k in 0..hit.n {
                                 if hit.est[k] >= 0 && hit.chain == 0 {
-                                    self.impact(v, hit.est[k], false);
+                                    self.impact(v, hit.est[k], false, Some(by));
                                 } else if let Some(t) = self.tape.as_deref_mut() {
                                     t.hit(v, 0, -1); // a splash
                                 }
@@ -2460,13 +2463,13 @@ impl Fight {
                                 if e >= 0 && t as usize >= crate::castlewars::BAR {
                                     crate::castlewars::bar_hit(self, t as usize, e);
                                 } else if e >= 0 {
-                                    self.impact(t as usize, e, false);
+                                    self.impact(t as usize, e, false, Some(by));
                                 }
                             }
                             if hit.later >= 0 {
                                 // a second arrow: a tick behind (a snapshot's lands with the first from two tiles or nearer)
                                 if hit.snap && self.dist_of(by, v) <= 2.0 {
-                                    self.impact(v, hit.later, false);
+                                    self.impact(v, hit.later, false, Some(by));
                                 } else {
                                     let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
                                     self.hits[slot] = Hit { live: true, by: hit.by, to: hit.to, delay: 1, passed: 0, impact: true, est: [hit.later, 0, 0, 0], n: 1, later: -1, plain: true, snap: false, aoe: [(0, -1); _], naoe: 0, chain: 0, bolt: -1, evoke: false };
@@ -2650,7 +2653,7 @@ impl Fight {
             p.poison_at = tick + 30;
         }
         if poisoned > 0 {
-            self.impact(i, poisoned, true);
+            self.impact(i, poisoned, true, None);
         }
         self.special_timers(i);
         // Prayer.tick: the drains others' curses put on it ease off first (AncientCurses.tick)
