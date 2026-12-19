@@ -150,6 +150,31 @@ class LeagueReplaysTest {
         assertEquals(keep - "fresh", capped)
     }
 
+    /** The Ladder list: a format's rated 1v1s newest first, and its tournaments newest first, each headed by its number
+     *  and format with its rounds, the final first; the old name (brackets) the same list. */
+    @Test
+    fun theLadderViewGroupsTournamentsAndFiltersByFormat() {
+        val dir = root()
+        fun r(id: String, arena: String, at: Long, tour: Pair<String, Int>? = null, round: String? = null) = match(id, "x/a@1", "x/b@1", "x/a@1", ago = now - at,
+            extra = mapOf("arena" to arena, "source" to if (tour != null) "tournament" else "ladder") + (tour?.let { mapOf("tournament" to it.first, "tournament_no" to it.second, "round" to round) } ?: emptyMap()))
+        val rows = listOf(r("k1", "duel-kits", 1000), r("b1", "duel-byok/10m", 2000),
+            r("t1a", "duel-byok/10m", 3000, "r3-1" to 411, "round 1"), r("t1f", "duel-byok/10m", 3100, "r3-1" to 411, "final"),
+            r("t2a", "duel-byok/10m", 4000, "r3-2" to 412, "round 1"), r("t2b", "duel-byok/10m", 4100, "r3-2" to 412, "round 2"), r("t2f", "duel-byok/10m", 4200, "r3-2" to 412, "final"),
+            r("tk", "duel-kits", 5000, "r1-1" to 413, "final"))
+        File(dir, "results.jsonl").writeText(rows.joinToString("") { JSONValue.toJSONString(it) + "\n" })
+        File(dir, "replays").mkdirs(); rows.forEach { File(dir, "replays/${it["id"]}.json.gz").writeText("") }
+        LeagueReplays.reload()
+        val v = LeagueReplays.view("ladder", null, null, now, format = "duel-byok/10m")
+        val tours = v["tournaments"] as List<Map<String, Any?>>
+        assertEquals(listOf("Tournament #412 · <10M", "Tournament #411 · <10M"), tours.map { it["title"] })
+        assertEquals(listOf("final", "round 2", "round 1"), (tours[0]["rounds"] as List<Map<String, Any?>>).map { it["name"] })
+        assertEquals(listOf("b1"), (v["items"] as List<Map<String, Any?>>).map { it["id"] }, "the format's 1v1s")
+        val all = LeagueReplays.view("ladder", null, null, now)
+        assertEquals(listOf("Tournament #413 · Kits", "Tournament #412 · <10M", "Tournament #411 · <10M"), (all["tournaments"] as List<Map<String, Any?>>).map { it["title"] })
+        assertEquals(listOf("b1", "k1"), (all["items"] as List<Map<String, Any?>>).map { it["id"] })
+        assertEquals(all["tournaments"], LeagueReplays.view("brackets", null, null, now)["tournaments"], "an old link's list")
+    }
+
     @Test
     fun thePublicRouteServesAKeptLeagueReplayAndNothingElse() {
         served

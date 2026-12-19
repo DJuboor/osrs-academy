@@ -1,6 +1,8 @@
 """duel-byok's kits: a kit is sealed in its bracket and checked as the Ladder checks one; a bad kit is no kit."""
 import json
+import math
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -33,7 +35,7 @@ def test_a_kit_s_text_reads_back_as_written_and_fights_at_its_own_levels():
 
 def test_a_kit_over_its_bracket_s_level_budget_is_refused_with_its_sum():
     k = byok.parse(TEXT)
-    with pytest.raises(byok.KitError, match="the kit's combat levels add up to 548; the bracket's budget is 450"):
+    with pytest.raises(byok.KitError, match="the kit's combat levels add up to 548; the bracket's budget is 350"):
         byok.check(byok.in_bracket(byok.parse(at(k, 99, 1, 99, 99, 99, 52, 99))), *byok.LADDER["1m"])
     with pytest.raises(byok.KitError, match="Hitpoints is at least 10"):
         byok.check(byok.parse(at(k, 75, 1, 99, 9, 1, 52, 1)), None, 450)
@@ -42,26 +44,49 @@ def test_a_kit_over_its_bracket_s_level_budget_is_refused_with_its_sum():
     assert byok.seal_kit(at(k, 99, 1, 99, 99, 99, 52, 99), "max") is not None
 
 
-# ways to spend 450 levels (Ladder.SPENDS), each with a kit its levels wear within 1M
-SPENDS = {"pure": (75, 1, 99, 99, 99, 52, 25), "zerker": (70, 45, 99, 89, 1, 52, 94), "main": (75, 70, 75, 70, 50, 70, 40)}
+# each bracket's ways to spend its levels (Ladder.SPENDS), each with a kit its levels wear within the bracket's cap
+SPENDS = {"1m": {"pure": (70, 1, 85, 80, 61, 52, 1), "zerker": (60, 45, 75, 75, 1, 52, 42), "main": (60, 60, 60, 60, 40, 52, 18)},
+          "10m": {"pure": (75, 1, 99, 99, 99, 52, 25), "zerker": (70, 45, 99, 89, 1, 52, 94), "main": (75, 70, 75, 70, 50, 70, 40)},
+          "100m": {"pure": (99, 1, 99, 99, 99, 70, 93), "zerker": (99, 45, 99, 99, 54, 70, 94), "main": (90, 90, 90, 90, 70, 70, 60)}}
+LADDER_KT = pathlib.Path(__file__).resolve().parents[3] / "server" / "src" / "main" / "platform" / "live" / "Ladder.kt"
+LADDER_ANCHORS = LADDER_KT.parents[4] / "test" / "kernel-golden" / "ladder_anchors.txt"
 
 
-def test_a_pure_a_zerker_and_a_main_each_fit_450_levels_within_the_cap():
-    k = byok.parse(TEXT)
+def test_the_ladder_s_anchor_kits_are_the_golden_file_the_server_seals():
+    # Given each Ladder bracket's anchor team as the Bench seals it
+    want = "".join(f"duel-byok/{k} {t}\n" for k, (gold, levels) in byok.LADDER.items() for t in byok.anchor("duel-byok", gold, levels))
+    # Then the server's test (LadderMatchTest) seals the same texts from its golden file
+    if LADDER_ANCHORS.is_file():
+        assert LADDER_ANCHORS.read_text() == want, f"rewrite {LADDER_ANCHORS} as:\n{want}"
+
+
+def test_the_ladder_s_brackets_are_the_bench_s():
+    assert list(byok.LADDER.values()) == list(byok.BRACKETS["duel-byok"])
+    if LADDER_KT.is_file():  # the tree's Ladder.BRACKETS: one table for the Bench and the live Ladder
+        rows = re.findall(r'"(\w+)" to Bracket\("[^"]*", (null|[\d_]+)L?, ([\d *]+)\)', LADDER_KT.read_text())
+        product = lambda e: math.prod(int(x) for x in e.split("*"))  # noqa: E731  ("7 * 99": every level 99)
+        assert {k: (None if g == "null" else int(g.replace("_", "")), product(lv)) for k, g, lv in rows} == byok.LADDER
+
+
+@pytest.mark.parametrize("bracket", list(SPENDS))
+def test_a_pure_a_zerker_and_a_main_each_spend_a_bracket_s_levels_within_its_cap(bracket):
+    cap, budget = byok.LADDER[bracket]
+    k = {**byok.parse(TEXT), "smite": 0}
+    piety = [26] if bracket != "1m" else [14, 15]  # Piety asks 70 Prayer and 70 Defence
     kits = {"pure": {**k, "sets": [[4587, 1725, 6568], [1215]]},  # a dragon scimitar: the whip alone is over 1M
             "zerker": {**k, "sets": [[4587, 3751, 10551, 1079, 3105, 7462, 8850, 1731, 6568]]},  # berserker helm: 45 Defence
-            "main": {**k, "sets": [[4587, 1163, 1127, 1079, 1201, 11732, 1712, 6570, 7462]], "boosts": [26]}}  # Piety: 70 Prayer, 70 Defence
-    for way, levels in SPENDS.items():
-        assert sum(levels) == 450
-        text, worth = byok.seal_kit(at(kits[way], *levels), "1m") or (None, None)
-        assert text is not None and byok.parse(text)["stats"] == list(levels) and worth <= 1_000_000, way
+            "main": {**k, "sets": [[4587, 1163, 1127, 1079, 1201, 11732, 1712, 6570, 7462]], "boosts": piety}}
+    for way, levels in SPENDS[bracket].items():
+        assert sum(levels) == budget
+        text, worth = byok.seal_kit(at(kits[way], *levels), bracket) or (None, None)
+        assert text is not None and byok.parse(text)["stats"] == list(levels) and worth <= cap, way
 
 
 def test_max_takes_every_level_99():
     k = {**byok.parse(TEXT), "boosts": [26]}  # Piety
     assert byok.LADDER["max"] == (None, 693)
     assert byok.parse(byok.seal_kit(at(k, *[99] * 7), "max")[0])["stats"] == [99] * 7
-    assert byok.seal_kit(at(k, *[99] * 7), "100m") is None  # 693 over 450
+    assert byok.seal_kit(at(k, *[99] * 7), "100m") is None  # 693 over 560
 
 
 @kernel

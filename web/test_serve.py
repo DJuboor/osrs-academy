@@ -507,7 +507,7 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     css = (serve.HERE / "static" / "site.css").read_text()
     assert "grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
     assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
-    assert "kit under 1M, 10M or 100M at 450 combat levels, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
+    assert "kit under 1M at 350 combat levels, 10M at 450, 100M at 560, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
     assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
     # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
     assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
@@ -541,7 +541,8 @@ def test_the_replays_tab_asks_the_world_for_one_view_and_refuses_what_a_world_wo
     picks = {"live": [], "items": [{"id": "f1", "title": "Ironclad beat Mosswick", "why": "3 hp left"}]}
     world = World({"http://express/api/league/replays?view=picks": (200, picks),
                    "http://express/api/league/replays?view=bot&name=Tick+Perfect": (200, {"items": [], "bot": {"name": "Tick Perfect"}}),
-                   "http://express/api/league/replays?view=bot": (404, {"error": "no such bot"})})
+                   "http://express/api/league/replays?view=bot": (404, {"error": "no such bot"}),
+                   "http://express/api/league/replays?view=ladder&format=duel-byok%2F10m": (200, {"items": [], "tournaments": []})})
     site = serve.Site(CONFIG, fetch=world)
     # When the tab asks for each
     # Then the world's answer comes back with its world, a bot by its name, an unknown one not found
@@ -549,8 +550,9 @@ def test_the_replays_tab_asks_the_world_for_one_view_and_refuses_what_a_world_wo
     assert site.league_replays({"view": "bot", "name": "Tick Perfect"})[1]["bot"] == {"name": "Tick Perfect"}
     assert site.league_replays({"view": "bot", "name": "nobody"})[0] == 404
     # And a view, a name or a tournament the world would not take is refused here, unasked
+    assert site.league_replays({"view": "ladder", "format": "duel-byok/10m"}) == (200, {"items": [], "tournaments": [], "world": 6})
     asked = len(world.calls)
-    for q in ({"view": "every"}, {"view": "bot"}, {"view": "bot", "name": "a" * 65}, {"view": "brackets", "tournament": "../x"}):
+    for q in ({"view": "every"}, {"view": "bot"}, {"view": "bot", "name": "a" * 65}, {"view": "brackets", "tournament": "../x"}, {"view": "ladder", "format": "../x"}):
         assert site.league_replays(q)[0] == 400
     assert len(world.calls) == asked
     assert serve.Site(CONFIG, fetch=World({})).league_replays({})[0] == 502

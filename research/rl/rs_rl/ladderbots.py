@@ -7,7 +7,9 @@ world's Duel Arena (Express), each model an entrant of its own named by its boar
 stage takes each row's latest finished session of each Ladder task (duel-kits, duel-byok) into DIR/<row>/<task>/bot.py
 with DIR/<row>/bot.json: its board name, model, the house's character that plays it and its code's tag. play runs every
 row on its character through the ladder_bench tool (the research token: --token-file, else ACADEMY_TOKEN): it queues on duel-kits and on
-each bring-your-own-kit bracket in turn and plays each match through ladder_step, the task's bot run as the Bench's
+each bring-your-own-kit bracket in turn and plays each match through ladder_step (a Duel Tournament's round too: the world
+seats the house's Bench bots in a tournament's empty seats, and a round comes to the bot as a match on whichever ladder the
+tournament is fought on, while it waits in a queue), the task's bot run as the Bench's
 verifier runs it (rs_rl.grade.Sandboxed: its own process as nobody, held to its folder, no network, the Bench's step
 clock); a bot that fails there (too slow, a crash, a tamper) is retired, as the Bench scores it nothing. No model plays:
 the bots are the code the models wrote in their sessions. The world keeps what they play out of RL training
@@ -201,9 +203,10 @@ class Row:
                     r = self.enter(world, None)
                 if not r.get("match"):
                     continue
-                task = KITS if ladder == KITS else BYOK
                 m = r["match"]
-                log.info("%s: match %s on %s against %s", self.name, m.get("match"), ladder, m.get("foe_entrant"))
+                on = m.get("ladder") or ladder  # a tournament's round may be on another ladder than the one queued on
+                task = KITS if on == KITS else BYOK
+                log.info("%s: match %s on %s against %s", self.name, m.get("match"), on, m.get("foe_entrant"))
                 play_match(world, key, self.bots[task], self.schemas[task])
                 played += 1
                 while not stop.is_set() and self.enter(world, None).get("match"):

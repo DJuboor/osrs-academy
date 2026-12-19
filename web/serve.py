@@ -198,7 +198,7 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
 PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
     ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", (False, "a draw counts half"), PVP),
-                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M, 10M or 100M at 450 combat levels, or any at all 99",
+                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M at 350 combat levels, 10M at 450, 100M at 560, or any at all 99",
                    "win rate", (False, "a draw counts half"), PVP),
                   ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: the longer-lasting of each two",
                    (True, "placement among four"), "three at a time from " + PVP),
@@ -247,11 +247,12 @@ EXPORT_PATH = re.compile(r"^(item|ui|map)/[A-Za-z0-9_./-]+\.(png|webp|json)$")
 KEPT = 24 * 3600  # seconds a world's last answer stands in for it while it is down
 RANKED = ["skills", "wealth"]  # the boards a listed world keeps unless the config says (a world's "boards")
 RUN = ("rank", "quest", "account", "source", "ticks", "finished", "multi")  # what the site says of a speedrun: never its kit
-# the League's replays (/api/league/*): the Replays tab's views, a replay's id and a bot's or tournament's name as a world
-# takes them, and how many replay bodies are kept here (a kept one never changes)
-REPLAY_VIEWS = ("picks", "brackets", "bench", "bot")
+# the League's replays (/api/league/*): the Replays tab's views, a replay's id, a bot's or tournament's name and a Ladder
+# format (duel-kits, duel-byok/10m) as a world takes them, and how many replay bodies are kept here (a kept one never changes)
+REPLAY_VIEWS = ("picks", "ladder", "brackets", "bench", "bot")  # brackets: the Ladder list's older name, an old link's
 REPLAY_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
 REPLAY_NAME = re.compile(r"[\w .@/:+-]{1,64}")
+REPLAY_FORMAT = re.compile(r"[a-z0-9-]{1,20}(/[a-z0-9]{1,10})?")
 REPLAYS_KEPT = 50
 REPLAY_TIMEOUT = 30.0  # seconds a world gets to send a replay: a team game's is megabytes even gzipped
 # who plays a world, as its /api/world `actors` counts them (platform/live/Actor.kt): humans (each person once), AI, RL
@@ -634,16 +635,18 @@ class Site:
 
     def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
-        (on now, and those worth watching with why), brackets (a tournament's, `tournament` or the latest), bench (each
+        (on now, and those worth watching with why), ladder (brackets, its older name: a format's rated 1v1s and its
+        tournaments with their rounds, `format` one Ladder ladder or every one, `tournament` one of them), bench (each
         task's leader's median and best seed) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
         Kept like a ranking page, and the last answer stands while the world is down."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
-        view, name, tournament = q.get("view", "picks"), q.get("name", "").strip(), q.get("tournament", "")
+        view, name, tournament, fmt = q.get("view", "picks"), q.get("name", "").strip(), q.get("tournament", ""), q.get("format", "")
         if wid not in self.worlds:
             return 404, {"error": "no such world"}
-        if view not in REPLAY_VIEWS or (view == "bot" and not REPLAY_NAME.fullmatch(name)) or (tournament and not REPLAY_ID.fullmatch(tournament)):
+        if (view not in REPLAY_VIEWS or (view == "bot" and not REPLAY_NAME.fullmatch(name)) or (tournament and not REPLAY_ID.fullmatch(tournament))
+                or (fmt and not REPLAY_FORMAT.fullmatch(fmt))):
             return 400, {"error": "bad request"}
-        ask = {"view": view, **({"name": name} if view == "bot" else {}), **({"tournament": tournament} if tournament else {})}
+        ask = {"view": view, **({"name": name} if view == "bot" else {}), **({"tournament": tournament} if tournament else {}), **({"format": fmt} if fmt else {})}
         try:
             status, d = self.ask(self.worlds[wid]["url"] + "/api/league/replays?" + urlencode(ask))
         except Exception as e:

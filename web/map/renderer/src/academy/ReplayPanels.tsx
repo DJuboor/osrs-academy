@@ -1,7 +1,7 @@
 // academy: the map's replay panels, in rs-world's panel style (rs-border rs-background, live-*): the fight's log as the
 // game's chatbox and the timeline strip under the scene while a replay plays (its events, marks and
 // controls), the dock's Replay panel (each fighter's hitpoints, special and kit, and what
-// is next in the list it came from), and the Replays tab's lists: Picks, a tournament's Brackets, the Bench's leaders
+// is next in the list it came from), and the Replays tab's lists: Picks, the Ladder's 1v1s and tournaments, the Bench's leaders
 // and one bot's Bots page, each row a replay a click plays. Never a list of every fight.
 import { MutableRefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
@@ -32,9 +32,12 @@ export type ReplayRow = {
 };
 /** The list a replay was played from, for Prev and Next, and the bot whose page it is. */
 export type Queue = { items: ReplayRow[]; bot?: string };
-export type ListView = "picks" | "brackets" | "bench" | "bot";
-/** Where the lists were when a replay was picked (its world, view and bot, the task chip and the scroll), to come back to. */
-export type ListSpot = { key: string; task?: string; tier?: number; top: number };
+export type ListView = "picks" | "ladder" | "bench" | "bot";
+/** The Ladder list's two halves: its anytime rated matches, and its tournaments' rounds. */
+type LadderMode = "1v1" | "tournaments";
+/** Where the lists were when a replay was picked (its world, view and bot, the task, bracket, Ladder half and format
+ *  chips, and the scroll), to come back to. */
+export type ListSpot = { key: string; task?: string; tier?: number; mode?: LadderMode; format?: string; top: number };
 
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
@@ -42,7 +45,7 @@ type Near = { name: string; rating?: number; wl?: [number, number] | string };
 export const AI_PLAY = typeof document !== "undefined" && document.body.dataset.ai === "on";
 const VIEWS: [ListView, string][] = [
     ["picks", "Picks"],
-    ["brackets", "Brackets"],
+    ["ladder", "Ladder"],
     ...(AI_PLAY ? [["bench", "Bench"] as [ListView, string]] : []),
     ["bot", "Bots"],
 ];
@@ -63,6 +66,18 @@ const why = (r: ReplayRow) => (/^practice( seed \d+)?$/.test(r.why ?? "") ? "" :
 const rightOf = (r: ReplayRow) => [r.bracket, why(r)].filter(Boolean).join(" · ");
 /** A bracket chip's name across every task: the one-fighter duels' budgets (a task's own when one is picked). */
 const TIERS = ["<1M", "<10M", "<100M", "Max"];
+/** The Ladder's formats by its ladders' ids: the fixed kits, then each own-kit bracket (the Bench's duel-byok brackets). */
+const FORMATS: [string, string][] = [
+    ["duel-kits", "Kits"],
+    ["duel-byok/1m", "<1M"],
+    ["duel-byok/10m", "<10M"],
+    ["duel-byok/100m", "<100M"],
+    ["duel-byok/max", "Max"],
+];
+const MODES: [LadderMode, string, string][] = [
+    ["1v1", "1v1s", "Rated anytime matches"],
+    ["tournaments", "Tournaments", "Duel Tournaments, round by round"],
+];
 /** Picks said short: by task in the order they rank, the same result between the same two once (its newest, and how
  *  many times it was picked). */
 function pickGroups(items: ReplayRow[]): { task: string; rows: { r: ReplayRow; n: number }[] }[] {
@@ -630,8 +645,8 @@ export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
     );
 }
 
-/** The Replays tab's lists, a world's: Picks (on now, and worth watching with why), a tournament's bracket (the final
- *  first), the Bench's leaders (each task's median and best seed) and a bot's page (its picked replays, its Bench runs,
+/** The Replays tab's lists, a world's: Picks (on now, each a tournament's round or a 1v1, and worth watching with why),
+ *  the Ladder (a format's rated 1v1s, or its tournaments each with its rounds, the final first), the Bench's leaders (each task's median and best seed) and a bot's page (its picked replays, its Bench runs,
  *  the bots rated near it). A row plays its replay; one on now follows its fighter on the live map. */
 export function ReplaysBox(props: {
     world: number;
@@ -656,11 +671,14 @@ export function ReplaysBox(props: {
     );
     // the bracket chip, kept as the task chip is
     const [tier, setTier] = useState<number | undefined>(() => (spot.current?.key === key ? spot.current.tier : undefined));
+    // the Ladder's half (1v1s or Tournaments) and format chip (a ladder's id; none: every format), kept the same way
+    const [mode, setMode] = useState<LadderMode>(() => (spot.current?.key === key && spot.current.mode) || "1v1");
+    const [format, setFormat] = useState<string | undefined>(() => (spot.current?.key === key ? spot.current.format : undefined));
     const [error, setError] = useState("");
     const scroller = useRef<HTMLDivElement>(null);
     // a replay picked: where the list was, so its way back opens it there
     const play = (row: ReplayRow, queue?: Queue) => {
-        spot.current = { key, task, tier, top: scroller.current?.scrollTop ?? 0 };
+        spot.current = { key, task, tier, mode, format, top: scroller.current?.scrollTop ?? 0 };
         props.play(row, queue);
     };
     // the list back as it was left, once it has loaded
@@ -679,6 +697,7 @@ export function ReplaysBox(props: {
             world: String(world),
             view,
             ...(view === "bot" ? { name: bot } : {}),
+            ...(view === "ladder" && format ? { format } : {}),
         });
         Promise.all([fetch(`/api/league/replays?${q}`), releases()])
             .then(async ([r]) => {
@@ -691,11 +710,11 @@ export function ReplaysBox(props: {
         return () => {
             gone = true;
         };
-    }, [world, view, bot, worldName]);
+    }, [world, view, bot, worldName, format]);
 
     // the tasks this list has replays of, each its icon: a chip a task, which keeps only its replays
     const all: ReplayRow[] = data
-        ? [...(data.items ?? []), ...(data.bracket?.rounds ?? []).flatMap((r: any) => r.nodes ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
+        ? [...(data.items ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
         : [];
     const tasks = [...new Set(all.filter((r) => r.arena).map((r) => taskOf(r.arena)))];
     // the Bench's brackets (its runs of a bracket task each name one): a chip a bracket, which keeps only its runs
@@ -743,7 +762,10 @@ export function ReplaysBox(props: {
                             <TaskIcon arena={r.arena} />
                             <span className="live-name">{r.title.split(" v ").map(shortName).join(" v ")}</span>
                         </span>
-                        <span className="live-dot closed" />
+                        <span>
+                            {r.why && <span className="live-dim">{r.why} </span>}
+                            <span className="live-dot closed" />
+                        </span>
                     </div>
                 ))}
                 {pickGroups(items).map((g) => (
@@ -783,24 +805,37 @@ export function ReplaysBox(props: {
                 {!items.length && <div className="live-dim rp-pad">Nothing picked yet.</div>}
             </>
         );
-    } else if (data && view === "brackets") {
-        const b = data.bracket;
-        const all: ReplayRow[] = (b?.rounds ?? []).flatMap((r: any) => r.nodes ?? []);
-        const queue = { items: all };
-        body = b ? (
+    } else if (data && view === "ladder" && mode === "tournaments") {
+        // each tournament under its heading (its number and format), newest first, its rounds the final first
+        const tours = (data.tournaments ?? []) as { id: string; title: string; rounds?: { name: string; nodes?: ReplayRow[] }[] }[];
+        body = (
             <>
-                <div className="rp-section">
-                    <span className="live-name">{b.title}</span>
-                </div>
-                {(b.rounds ?? []).map((r: any) => (
-                    <div key={r.name}>
-                        {section(r.name)}
-                        {rows(r.nodes, queue)}
-                    </div>
-                ))}
+                {tours.map((t) => {
+                    const items = (t.rounds ?? []).flatMap((r) => r.nodes ?? []);
+                    return (
+                        <div key={t.id}>
+                            <div className="rp-section rp-task">
+                                <TaskIcon arena={items[0]?.arena} />
+                                <span>{t.title}</span>
+                            </div>
+                            {(t.rounds ?? []).map((r) => (
+                                <div key={r.name}>
+                                    {section(r.name)}
+                                    {rows(r.nodes, { items })}
+                                </div>
+                            ))}
+                        </div>
+                    );
+                })}
+                {!tours.length && <div className="live-dim rp-pad">No tournament yet.</div>}
             </>
-        ) : (
-            <div className="live-dim rp-pad">No tournament yet.</div>
+        );
+    } else if (data && view === "ladder") {
+        body = (
+            <>
+                {rows(data.items, { items: data.items ?? [] })}
+                {!data.items?.length && <div className="live-dim rp-pad">No rated match yet.</div>}
+            </>
         );
     } else if (data && view === "bench") {
         body = (
@@ -891,6 +926,33 @@ export function ReplaysBox(props: {
                     </button>
                 </div>
             )}
+            {view === "ladder" && (
+                <>
+                    <div className="rp-chips rp-tiers" role="group" aria-label="Ladder">
+                        {MODES.map(([m, label, title]) => (
+                            <button key={m} type="button" className={"rp-chip" + (mode === m ? " on" : "")} title={title} onClick={() => setMode(m)}>
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="rp-chips rp-tiers" role="group" aria-label="Formats">
+                        <button type="button" className={"rp-chip" + (format == null ? " on" : "")} title="Every format" onClick={() => setFormat(undefined)}>
+                            All
+                        </button>
+                        {FORMATS.map(([f, label]) => (
+                            <button
+                                key={f}
+                                type="button"
+                                className={"rp-chip" + (format === f ? " on" : "")}
+                                title={f === "duel-kits" ? "Fixed kits: both sides in one kit" : `Own kit, ${label}`}
+                                onClick={() => setFormat(format === f ? undefined : f)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )}
             {tiers.length > 1 && (
                 <div className="rp-chips rp-tiers" role="group" aria-label="Brackets">
                     <button type="button" className={"rp-chip" + (tier == null ? " on" : "")} title="Every bracket" onClick={() => setTier(undefined)}>
@@ -909,7 +971,7 @@ export function ReplaysBox(props: {
                     ))}
                 </div>
             )}
-            {tasks.length > 1 && (
+            {tasks.length > 1 && view !== "ladder" && (
                 <div className="rp-chips" role="group" aria-label="Tasks">
                     <button type="button" className={"rp-chip" + (!task ? " on" : "")} title="All tasks" onClick={() => setTask(undefined)}>
                         All

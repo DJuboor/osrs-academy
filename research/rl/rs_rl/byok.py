@@ -74,7 +74,6 @@ FAMILIARS: dict[str, tuple[int, tuple[int, int], tuple[int, int, int], tuple[tup
 # Stealing Creation's skills in its loadouts' order (Sc.SKILLS)
 SKILLING = ("mining", "woodcutting", "fishing", "hunter", "smithing", "crafting", "fletching", "cooking", "herblore", "runecrafting",
             "construction", "summoning", "agility", "thieving")
-DEFENDERS = (14670, 14671)  # the dragon and the avernic: a party's kits wear the best its levels allow (kits.rs defender)
 # the boss tasks: the generals' rooms (one player) and the parties'
 GENERALS, PARTIES = ("graardor", "zilyana"), ("corp", "kalphite-king", "rise-of-the-six")
 # what their rooms play as the world does (the kernel's boss.rs, gwd.rs and pvm.rs): the weapons whose special the attack
@@ -89,10 +88,9 @@ PVP_ARMOUR, POLYPORE = ("Vesta's", "Statius's", "Zuriel's", "Morrigan's"), ("Fun
 TEAMS_PATH = pathlib.Path(__file__).with_name("teams.json")
 
 # ---- the live Ladder's brackets ----
-# each live-Ladder bracket's cap in coins (None: none) and the most its kit's seven combat levels may add up to
-# (Ladder.BRACKETS)
-LADDER: dict[str, tuple[int | None, int]] = {"1m": (1_000_000, 450), "10m": (10_000_000, 450),
-                                             "100m": (100_000_000, 450), "max": (None, 693)}
+# each live-Ladder bracket by its key, its cap in coins (None: none) and the most its kit's seven combat levels may add
+# up to: duel-byok's brackets, one table for the Bench and the Ladder (Ladder.BRACKETS)
+LADDER: dict[str, tuple[int | None, int]] = dict(zip(("1m", "10m", "100m", "max"), BRACKETS["duel-byok"]))
 SKILLS = ("attack", "defence", "strength", "hitpoints", "ranged", "prayer", "magic")
 TABLE = ("pure", "tribrid", "nh", "main", "zerker_budget", "zerker_mid", "zerker_bis", "runepure_budget", "runepure_mid",
          "runepure_bis", "med_budget", "med_mid", "med_bis", "void", "f2p", "nh_dbow")  # the kit table (Duel.KITS)
@@ -254,9 +252,9 @@ def allowed(configs: pathlib.Path) -> frozenset[int]:
 
 
 def budgeted(item: int) -> bool:
-    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit table
-    wears it (the Ladder's own list), or it is one of DEFENDERS."""
-    return items()[item]["budgeted"] or item in DEFENDERS
+    """Whether a kit of a budget in coins may hold [item]: the exchange sells it at a market's price, or the kit tables
+    wear it (Ladder.budgeted's list, byok_list.txt)."""
+    return items()[item]["budgeted"]
 
 
 def check(k: dict, budget: int | None, levels: int | None = None) -> int:

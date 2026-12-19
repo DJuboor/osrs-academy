@@ -60,8 +60,9 @@ object Ladder {
     const val TABLE = "academy_ladder_entrants"
     /** Entrants an account holds. */
     const val MAX = 10
-    /** The season: its tables and its version cap are its own. */
-    const val SEASON = 1
+    /** The season: its tables and its version cap are its own. A ladder whose rules hold from the last season
+     *  ([CARRIED]) carries its results into this one. */
+    const val SEASON = 2
     /** Versions of one entrant that play on one ladder a season. */
     const val MAX_VERSIONS = 3
     /** An entrant's driver kinds, by the key it registers with. */
@@ -82,21 +83,28 @@ object Ladder {
 
     const val KITS = "duel-kits"
     const val BYOK = "duel-byok"
+    /** The ladders whose rules the season left as they were: [KITS] (the own-kit brackets took the Bench's levels). */
+    private val CARRIED = setOf(KITS)
     /** A [BYOK] bracket: its tab's name, what a kit is worth at most at the Grand Exchange's prices (null: no cap), and the
      *  most its seven combat levels (Attack, Defence, Strength, Hitpoints, Ranged, Prayer, Magic) may add up to. */
     class Bracket(val tab: String, val gold: Long?, val levels: Int)
-    /** [BYOK]'s brackets, a ladder each ("duel-byok/10m"). */
-    val BRACKETS = linkedMapOf("1m" to Bracket("<1M", 1_000_000L, 450), "10m" to Bracket("<10M", 10_000_000L, 450),
-        "100m" to Bracket("<100M", 100_000_000L, 450), "max" to Bracket("Max", null, 7 * 99))
+    /** [BYOK]'s brackets, a ladder each ("duel-byok/10m"): the Bench's duel-byok brackets, one table for both
+     *  (research/rl/rs_rl/byok.py BRACKETS, its LADDER by these keys). */
+    val BRACKETS = linkedMapOf("1m" to Bracket("<1M", 1_000_000L, 350), "10m" to Bracket("<10M", 10_000_000L, 450),
+        "100m" to Bracket("<100M", 100_000_000L, 560), "max" to Bracket("Max", null, 7 * 99))
     /** A kit's combat levels, in Build::text's order, by name. */
     fun levels(att: Int, def: Int, str: Int, hp: Int, ranged: Int, prayer: Int, magic: Int) =
         linkedMapOf("Attack" to att, "Defence" to def, "Strength" to str, "Hitpoints" to hp, "Ranged" to ranged, "Prayer" to prayer, "Magic" to magic)
-    /** Ways to spend 450 levels, as the kit builder offers them; a kit names any levels its bracket's budget holds. */
-    val SPENDS = linkedMapOf("pure" to levels(75, 1, 99, 99, 99, 52, 25), "zerker" to levels(70, 45, 99, 89, 1, 52, 94),
-        "main" to levels(75, 70, 75, 70, 50, 70, 40))
+    /** Ways to spend each capped bracket's levels, as the kit builder offers them; a kit names any levels its bracket's
+     *  budget holds. */
+    val SPENDS = linkedMapOf(
+        "1m" to linkedMapOf("pure" to levels(70, 1, 85, 80, 61, 52, 1), "zerker" to levels(60, 45, 75, 75, 1, 52, 42), "main" to levels(60, 60, 60, 60, 40, 52, 18)),
+        "10m" to linkedMapOf("pure" to levels(75, 1, 99, 99, 99, 52, 25), "zerker" to levels(70, 45, 99, 89, 1, 52, 94), "main" to levels(75, 70, 75, 70, 50, 70, 40)),
+        "100m" to linkedMapOf("pure" to levels(99, 1, 99, 99, 99, 70, 93), "zerker" to levels(99, 45, 99, 99, 54, 70, 94), "main" to levels(90, 90, 90, 90, 70, 70, 60)))
     val MAXED = levels(99, 99, 99, 99, 99, 99, 99)
-    /** The ways the kit builder offers to spend [ladder]'s levels: [SPENDS], or every level 99 where the budget holds it. */
-    fun spends(ladder: String): Map<String, Map<String, Int>> = if (bracket(ladder).levels >= MAXED.values.sum()) linkedMapOf("max" to MAXED) else SPENDS
+    /** The ways the kit builder offers to spend [ladder]'s levels: its [SPENDS], or every level 99 where the budget holds it. */
+    fun spends(ladder: String): Map<String, Map<String, Int>> =
+        if (bracket(ladder).levels >= MAXED.values.sum()) linkedMapOf("max" to MAXED) else SPENDS.getValue(ladder.removePrefix("$BYOK/"))
     /** Every ladder a match is played on: [KITS], and a [BYOK] ladder a bracket ("duel-byok/10m"). */
     fun ladders(): List<String> = listOf(KITS) + BRACKETS.keys.map { "$BYOK/$it" }
     fun arenas(): List<String> = ladders()
@@ -125,13 +133,15 @@ object Ladder {
     private val SUPPLIES: Set<Int> by lazy {
         (Duel.KITS.flatMap { b -> b.runes.map { it.first } + b.potions.flatMap { it.first } + listOf(b.food, b.combo) } + Duel.HEALS.keys + POTIONS.flatten()).toSet()
     }
-    /** Every piece the kit table's kits and their tiers down wear or carry. */
+    /** Every piece the kit tables wear or carry: the duel kits and their tiers down, and the defenders a party's kits wear
+     *  (the best one its levels allow: the seats' gear draw, rs_rl's kernel kits.rs defender). */
     private val TABLE_PIECES: Set<Int> by lazy {
-        Duel.KITS.flatMap { listOf(it, down(it)) }.flatMap { it.sets.flatten() + it.items + listOfNotNull(it.ammo?.first) }.toSet()
+        Duel.KITS.flatMap { listOf(it, down(it)) }.flatMap { it.sets.flatten() + it.items + listOfNotNull(it.ammo?.first) }.toSet() +
+            setOf(content.item.Defenders.DRAGON, content.item.Defenders.AVERNIC)
     }
     /** Whether a kit of a budget in coins may hold [id]: the Grand Exchange lists it (PriceIndex's rows) at a market's price
-     *  (Values.priced), or the kit table wears it (the fire cape and the Barrows gloves among its few untradeables: the
-     *  anchor kits need them). A price no one trades at (high alchemy's, a store's) would make the best untradeable gear
+     *  (Values.priced), or the kit table wears it (the fire cape, the Barrows gloves and the defenders among its few
+     *  untradeables: the anchor kits need them). A price no one trades at (high alchemy's, a store's) would make the best untradeable gear
      *  nearly free. The corrupt Vesta's longsword, the kit table's too, is out: untradeable, with Vesta's longsword's bonuses
      *  at a seventh of its price. rs_rl.byok's list is this one (kernel-golden/byok_list.txt). */
     fun budgeted(id: Int): Boolean = (id in TABLE_PIECES && id != org.rs09.consts.Items.CORRUPT_VESTAS_LONGSWORD_13923) || (platform.market.Values.onExchange(Duel.def(id)) && id in platform.market.Values.priced)
@@ -293,6 +303,23 @@ object Ladder {
     internal fun benched(character: String) {
         if (benchCharacters.add(character)) try { benchFile.parentFile?.mkdirs(); benchFile.appendText("$character\n") } catch (_: Exception) {}
     }
+    /** A Bench bot's character as a Duel Tournament's house entrant ([Tournaments.house]): the version it plays, and the
+     *  ladders it has queued on with the kit it sealed on each (null: duel-kits', handed out). */
+    class Benched(val entrant: String, val kits: Map<String, Pair<Duel.Build, Long>?>, @Volatile var at: Long)
+    /** What each Bench bot's character last queued for ([BENCH_TOOL]), by character: its version, each ladder's kit. */
+    private val benchSeats = ConcurrentHashMap<String, Benched>()
+    /** How long a Bench bot counts as played after its last call: rs_rl.ladderbots asks every second while it waits,
+     *  so one gone quiet (stopped, retired) gets no tournament seat. */
+    const val BENCH_QUIET_MS = 5 * 60_000L
+    /** The house's Bench bots a Duel Tournament may seat, each one's character, version and the ladders it plays: those
+     *  whose bot answered within [BENCH_QUIET_MS]. */
+    fun benchBots(now: Long = System.currentTimeMillis()): Map<String, Benched> = benchSeats.filterValues { now - it.at < BENCH_QUIET_MS }
+    /** [character] queued Bench bot [entrant] on [ladder] in [kit]. */
+    internal fun benchQueued(character: String, entrant: String, ladder: String, kit: Pair<Duel.Build, Long>?, now: Long = System.currentTimeMillis()) {
+        val was = benchSeats[character]?.takeIf { it.entrant == entrant }?.kits.orEmpty()
+        benchSeats[character] = Benched(entrant, was + (ladder to kit), now)
+    }
+
     /** Whether [character] is one of the house's: an anchor's body or a Bench bot's. It fights for a Duel Tournament
      *  entrant and is no player: the hiscores rank none of them (Hiscores.build). */
     fun house(character: String): Boolean = Live.key(character).let { c -> c in benchCharacters || ANCHORS.any { a -> (0 until BODIES).any { a.body(it) == c } } }
@@ -526,14 +553,15 @@ object Ladder {
             if (e.character !in queue) continue // paired with one before it this tick
             val p = Repository.getPlayerByName(e.character)
             if (p == null || !p.isActive) { queue.remove(e.character); continue }
-            if (!free(p)) continue
+            // a tournament's house entrant still in its bracket waits there for its next round
+            if (!free(p) || Tournaments.holds(e.character)) continue
             val waited = GameWorld.ticks - e.since
             if (anchorDue(e.entrant, e.ladder)) {
                 val a = anchorFor(e)
                 if (a != null) { if (takeable(e)) start(e, null, a); continue }
                 if (coming(e) && waited < WAIT_TICKS) continue
             }
-            val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && o.entrant.substringBeforeLast('@') != e.entrant.substringBeforeLast('@') && free(Repository.getPlayerByName(o.character)) }
+            val o = queue.values.firstOrNull { o -> o !== e && o.ladder == e.ladder && o.entrant.substringBeforeLast('@') != e.entrant.substringBeforeLast('@') && free(Repository.getPlayerByName(o.character)) && !Tournaments.holds(o.character) }
             if (o != null) { if (takeable(e) && takeable(o)) start(e, o, null); continue }
             if (waited >= WAIT_TICKS) anchorFor(e)?.let { if (takeable(e)) start(e, null, it) }
         }
@@ -916,23 +944,29 @@ object Ladder {
     }
 
     /** Everything forgotten (tests). */
-    internal fun clear() { queue.clear(); matches.clear(); last.clear(); benchCharacters.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
+    internal fun clear() { queue.clear(); matches.clear(); last.clear(); benchCharacters.clear(); benchSeats.clear(); offers.clear(); called.clear(); failed.clear(); synchronized(this) { pairs.clear(); past.clear(); fits.clear(); live.clear(); anchorKits.clear(); milestones.clear() }; synchronized(anchorCache) { anchorCache.clear() }; known.clear() }
+
+    /** The season's file read at the start; before its first result, the last season's (kept as it is) for the
+     *  [CARRIED] ladders. */
+    internal fun load() {
+        if (file.isFile) read(file) { it in ladders() }
+        else File(file.parentFile, file.name.replace("-$SEASON.json", "-${SEASON - 1}.json")).takeIf { it.isFile && it != file }?.let { read(it) { k -> k in CARRIED } }
+    }
 
     @Suppress("UNCHECKED_CAST")
-    internal fun load() {
+    private fun read(from: File, keep: (String) -> Boolean) {
         try {
-            if (!file.isFile) return
-            val d = JSONValue.parse(file.readText()) as Map<String, Any?>
+            val d = JSONValue.parse(from.readText()) as Map<String, Any?>
             synchronized(this) {
-                (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) ->
+                (d["pairs"] as? Map<String, Map<String, List<Number>>>)?.filterKeys(keep)?.forEach { (kit, m) ->
                     pairs[kit] = HashMap(m.mapValues { (_, v) -> IntArray(3) { v[it].toInt() } })
                 }
-                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.filter { m -> m["kit"] in ladders() }.takeLast(KEEP)) }
-                (d["live"] as? Map<String, Map<String, List<Number>>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) ->
+                (d["matches"] as? List<Map<String, Any?>>)?.let { past.addAll(it.filter { m -> keep(m["kit"].toString()) }.takeLast(KEEP)) }
+                (d["live"] as? Map<String, Map<String, List<Number>>>)?.filterKeys(keep)?.forEach { (kit, m) ->
                     live[kit] = HashMap(m.mapValues { (_, v) -> doubleArrayOf(v[0].toDouble(), v[1].toDouble()) })
                 }
-                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it.filterKeys { k -> k in ladders() }) }
-                (d["milestones"] as? Map<String, Map<String, Number>>)?.filterKeys { it in ladders() }?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
+                (d["anchor_kits"] as? Map<String, String>)?.let { anchorKits.putAll(it.filterKeys(keep)) }
+                (d["milestones"] as? Map<String, Map<String, Number>>)?.filterKeys(keep)?.forEach { (kit, m) -> milestones[kit] = HashMap(m.mapValues { it.value.toInt() }) }
             }
         } catch (e: Exception) { e.printStackTrace() }
     }
@@ -1293,6 +1327,7 @@ object Ladder {
             val c = Live.key(args["character"].toString())
             if (c.length > 12) throw ToolError("character: a name of at most 12 letters")
             benched(c)
+            benchSeats[c]?.at = System.currentTimeMillis()
             val p = Repository.getPlayerByName(c)
             if (p == null) {
                 val creds = platform.rl.Env.account(c)
@@ -1311,7 +1346,8 @@ object Ladder {
                 else args["kit"]?.toString()?.takeIf { it.isNotBlank() }?.let { seal(it, ladder) } ?: anchorKit(ladder) ?: throw ToolError("$ladder: no kit of the table passes")
             game {
                 if (args["leave"] == true) leave(c)
-                if (ladder != null) join(c, e!!, ladder, sealed?.first, sealed?.second)
+                // a bot already in a match (a Duel Tournament's round, called while it was free) plays that one first
+                if (ladder != null && c !in matches) { join(c, e!!, ladder, sealed?.first, sealed?.second); benchQueued(c, e.id, ladder, sealed) }
                 state(c)
             } + linkedMapOf("version" to e?.view(), "key" to platform.agent.AgentKeys.forLogin(c))
         },
