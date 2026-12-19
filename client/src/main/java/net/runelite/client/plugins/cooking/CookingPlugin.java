@@ -29,12 +29,14 @@ import java.time.Duration;
 import java.time.Instant;
 import javax.inject.Inject;
 import net.runelite.api.ChatMessageType;
+import net.runelite.api.Client;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.util.InventoryGain;
 
 /**
  * academy: RuneLite's Cooking on this world's cooking lines (content/skill/cooking says "You successfully bake",
@@ -59,6 +61,13 @@ public class CookingPlugin extends Plugin
 
 	private CookingSession session;
 
+	@Inject
+	private Client client;
+
+	// counted at the tick: a batch's food, cooked or burnt (InventoryGain)
+	private final InventoryGain cooked = new InventoryGain();
+	private final InventoryGain burnt = new InventoryGain();
+
 	CookingSession getSession()
 	{
 		return session;
@@ -81,6 +90,14 @@ public class CookingPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick gameTick)
 	{
+		for (int n = cooked.tick(client); n > 0 && session != null; n--)
+		{
+			session.increaseCookAmount();
+		}
+		for (int n = burnt.tick(client); n > 0 && session != null; n--)
+		{
+			session.increaseBurnAmount();
+		}
 		if (session == null || config.statTimeout() == 0)
 		{
 			return;
@@ -125,7 +142,7 @@ public class CookingPlugin extends Plugin
 			}
 
 			session.updateLastCookingAction();
-			session.increaseCookAmount();
+			cooked.message();
 
 		}
 		else if (message.startsWith("You accidentally burn")
@@ -139,7 +156,7 @@ public class CookingPlugin extends Plugin
 			}
 
 			session.updateLastCookingAction();
-			session.increaseBurnAmount();
+			burnt.message();
 		}
 	}
 }

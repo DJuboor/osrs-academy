@@ -39,6 +39,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.client.util.InventoryGain;
 import net.runelite.api.Constants;
 import net.runelite.api.Perspective;
 import net.runelite.api.Player;
@@ -94,6 +95,8 @@ public class WoodcuttingPlugin extends Plugin
 	@Inject
 	private Client client;
 
+	private final InventoryGain cut = new InventoryGain();
+
 	@Inject
 	private OverlayManager overlayManager;
 
@@ -146,6 +149,10 @@ public class WoodcuttingPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick gameTick)
 	{
+		for (int n = cut.tick(client); n > 0 && session != null; n--)
+		{
+			session.incrementLogsCut();
+		}
 		respawns.removeIf(TreeRespawn::isExpired);
 		checkTrees();
 
@@ -242,7 +249,7 @@ public class WoodcuttingPlugin extends Plugin
 			}
 
 			session.setLastChopping();
-			session.incrementLogsCut();
+			cut.message(); // counted at the tick: a batch's logs (InventoryGain)
 		}
 
 		if (msg.contains("A bird's nest falls out of the tree") && config.showNestNotification())
