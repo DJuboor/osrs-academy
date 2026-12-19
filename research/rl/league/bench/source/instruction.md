@@ -27,8 +27,9 @@ collect).
   `academy wiki ...`): items, shops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` plays on private seeds, each its own market with its own history. Its score on a seed is
-the order's cost at the start's backstop ask over what the bot spent: the coins it ends short, less its leftovers
-(counted as `flip` counts them), and each unit of the order missing at twice the backstop ask. On each seed your bot is compared with every bot of a hidden panel (the higher score wins), and its
+the order's cost at the start's backstop ask over what the bot spent, less one: 0 for paying the ask, above 0 for what
+the bot saved against it. What it spent is the coins it ends short, less its leftovers (counted as `flip` counts them),
+and each unit of the order missing at twice the backstop ask. On each seed your bot is compared with every bot of a hidden panel (the higher score wins), and its
 Bradley-Terry rating against the panel is your score, the task's hand-written baseline at 1000. The hidden panel holds
 the practice opponents, the baseline and more (the guide's Ratings). A bot that is missing, will not load, crashes,
 is too slow (a step's answer may take 5 seconds and 50 ms a market of the step), or reads files outside its folder,

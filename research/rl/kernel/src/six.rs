@@ -737,12 +737,15 @@ impl Lair for Six {
     fn on_npc(&self, f: &mut Fight, k: usize, h: &Hit) {
         if f.damage_npc(k, h.est) {
             f.retaliate(k);
-        } else {
-            let mut b = take(f);
-            let s = b.downcast_mut::<State>().unwrap();
-            Self::killed(f, s, k);
-            f.ext = Some(b);
         }
+    }
+
+    /// Shadow.onDeathStarted: Fight.killed, whatever hit felled him.
+    fn fell(&self, f: &mut Fight, k: usize) {
+        let mut b = take(f);
+        let s = b.downcast_mut::<State>().unwrap();
+        Self::killed(f, s, k);
+        f.ext = Some(b);
     }
 
     fn tick(&self, f: &mut Fight, k: usize) {
@@ -1125,6 +1128,36 @@ mod tests {
         Six::rise(&mut f, s, id, HITPOINTS / 2, Some(k));
         f.ext = Some(b);
         assert_eq!(alive(&f).last(), Some(&k), "{id} risen again stands at {:?}", alive(&f));
+    }
+
+    /// Shadow.onDeathStarted: a brother's death counts whatever hit fells him. A spell lands its damage on every target
+    /// before any onImpact, and one it fells takes none: the last brother felled by a spell opens the chest all the same.
+    #[test]
+    fn the_last_brother_felled_by_a_spell_opens_the_chest() {
+        let mut f = Fight::new(&LAIR, 5, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        join(&mut f, 0);
+        let up = alive(&f);
+        let mut b = take(&mut f);
+        let s = b.downcast_mut::<State>().unwrap();
+        for &k in &up[1..] {
+            f.mobs[k].hp = 0;
+            Six::killed(&mut f, s, k);
+        }
+        f.ext = Some(b);
+        let k = up[0];
+        let hp = f.mobs[k].hp;
+        f.send(0, k as u8 + 1, 1, hp, 2, hp, 0);
+        for _ in 0..3 {
+            f.world_tick();
+        }
+        assert!(f.mobs[k].died >= 0, "the spell felled him");
+        let s = state(&f).unwrap();
+        assert_eq!(s.kills, 6, "six kills");
+        assert!(s.chest && s.over, "the six down, the chest standing");
     }
 
     /// Boss.swung: a brother's swing in his combat pulse goes out as one his overhead meets (halved, not through prayer):

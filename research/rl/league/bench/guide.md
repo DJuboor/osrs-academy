@@ -286,8 +286,8 @@ The tasks' scores, each a seed's (the higher wins):
 - `merch`: 10M coins, three days, one item's demand or supply shocked from a time the `news` names up to a day ahead;
   scored as flip.
 - `source`: an order of four to six items, each one and a half to three times its buy limit, two days, and coins for the
-  order at the backstop's ask and half again: the order's cost at the start's backstop ask over what the bot spent (its
-  leftovers counted as flip counts them, each missing unit at twice the backstop ask).
+  order at the backstop's ask and half again: the order's cost at the start's backstop ask over what the bot spent, less
+  one (its leftovers counted as flip counts them, each missing unit at twice the backstop ask): 0 for paying the ask.
 - `craft`: 20M coins, three days, the market's recipes at Express's batch (a product the batch multiplies is one the
   bots pay little for: at most 90% of one unit's inputs, less their share); each action takes its ticks of the
   character's time: scored as flip.

@@ -979,15 +979,11 @@ impl Lair for Kk {
             return;
         }
         let me = f.me;
-        let standing = f.damage_npc(k, h.est);
-        let mut b = take(f);
-        let s = b.downcast_mut::<State>().unwrap();
-        if !standing {
-            // onDeathStarted: Lair.killed
-            Self::end(f, s);
-            put(f, b);
+        if !f.damage_npc(k, h.est) {
             return;
         }
+        let mut b = take(f);
+        let s = b.downcast_mut::<State>().unwrap();
         if let Some(g) = s.goo {
             if g != me {
                 s.goo_swings += 1;
@@ -1005,6 +1001,16 @@ impl Lair for Kk {
             f.mobs[k].hp = (f.mobs[k].hp + h.est * 3 / 4).min(f.mobs[k].max);
         }
         f.focus(me);
+        put(f, b);
+    }
+
+    /// KalphiteKing.onDeathStarted: Lair.killed, whatever hit felled him.
+    fn fell(&self, f: &mut Fight, k: usize) {
+        if f.mobs[k].id == MARAUDER {
+            return;
+        }
+        let mut b = take(f);
+        Self::end(f, b.downcast_mut::<State>().unwrap());
         put(f, b);
     }
 
@@ -1186,5 +1192,25 @@ mod tests {
         assert_eq!(f.mobs[k].id, to);
         assert_eq!(f.mobs[k].lv, data().npc(to).levels, "his levels the new stance's");
         assert_eq!(f.mobs[k].hp, hp, "his hitpoints carried over");
+    }
+
+    /// KalphiteKing.onDeathStarted: Lair.killed, whatever hit fells him; a spell's (its damage on every target before any
+    /// onImpact, the one it fells taking none) ends the lair as a swing's does.
+    #[test]
+    fn the_king_felled_by_a_spell_ends_the_lair() {
+        let mut f = Fight::new(&LAIR, 5, 0, Cfg::default());
+        f.party(1);
+        f.focus(0);
+        f.begin();
+        begin(&mut f);
+        join(&mut f, 0);
+        let k = king(&f);
+        let hp = f.mobs[k].hp;
+        f.send(0, k as u8 + 1, 1, hp, 2, hp, 0);
+        for _ in 0..3 {
+            f.world_tick();
+        }
+        assert!(f.mobs[k].died >= 0, "the spell felled him");
+        assert!(state(&f).unwrap().over, "the lair over");
     }
 }
