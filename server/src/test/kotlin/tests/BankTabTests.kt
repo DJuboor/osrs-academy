@@ -90,6 +90,18 @@ class BankTabTests {
         Assertions.assertEquals(listOf(Items.RUBY_1603, Items.BONES_526), tab(2))
     }
 
+    @Test fun aBagEmptiedIntoTheBankViewingATabPutsNewItemsThere() {
+        bank.tabIndex = 2
+        val coal = content.skill.slayer.TypedStore({ true }, { 2 }, { 1000 })
+        coal.add(Items.COAL_453, 30)
+        coal.add(Items.LOBSTER_379, 2)
+        content.skill.slayer.RewardMoves.bank(player, coal)
+        Assertions.assertEquals(listOf(Items.RUBY_1603, Items.COAL_453), tab(2))
+        Assertions.assertEquals(30, bank.getAmount(Items.COAL_453))
+        Assertions.assertEquals(3, bank.getAmount(Items.LOBSTER_379), "banked already: onto its stack")
+        Assertions.assertTrue(coal.contents.isEmpty())
+    }
+
     @Test fun depositAllViewingATabPutsNewItemsThere() {
         bank.tabIndex = 2
         player.inventory.add(Item(Items.BONES_526, 1), Item(Items.ASHES_592, 1), Item(Items.LOBSTER_379, 1))

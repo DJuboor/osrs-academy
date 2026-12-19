@@ -34,6 +34,7 @@ class BankDepositBoxInterface : InterfaceListener {
 
     private fun handleDepositBoxMenu(player: Player, component: Component, opcode: Int, buttonID: Int, slot: Int, itemID: Int): Boolean {
         if (content.minigame.tbwcleanup.TbwParcel.handle(player, slot, opcode)) return true // academy: Rionasta's parcel service uses this box
+        if (content.system.LootingBag.depositClicked(player, slot, opcode)) return true // academy: the looting bag's Deposit uses this box
         val item = player.inventory.get(slot)
             ?: return true
 
@@ -76,6 +77,7 @@ class BankDepositBoxInterface : InterfaceListener {
         on(Components.BANK_DEPOSIT_BOX_11, ::handleDepositBoxMenu)
         on(Components.BANK_DEPOSIT_BOX_11, BUTTON_DEPOSIT_BOB) { player, _, _, _, _, _ ->
             if (content.minigame.tbwcleanup.TbwParcel.refusesFamiliar(player)) return@on true // academy: not through the parcel service
+            if (player.getAttribute("academy:looting-bag-depositing", false)) return@on true // academy: nor into the looting bag
             dumpBeastOfBurden(player)
             return@on true
         }

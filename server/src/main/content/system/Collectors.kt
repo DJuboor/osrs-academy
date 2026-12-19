@@ -323,7 +323,60 @@ object LootingBag {
         return moved
     }
 
-    /** Empty, and a click on a bag holding loot in the bank's inventory panel: its contents into the bank. */
+    private const val DEPOSITING = "academy:looting-bag-depositing"
+    private const val TITLE = 12
+    private const val OP_ONE = 155
+    private const val OP_FIVE = 196
+    private const val OP_TEN = 124
+    private const val OP_ALL = 199
+    private const val OP_X = 234
+
+    /**
+     * Deposit, as OSRS's: in the Wilderness, the backpack to pick items from for the bag (the deposit box's screen,
+     * titled for the bag); elsewhere nothing goes in.
+     */
+    fun openDeposit(player: Player) {
+        if (!WildernessZone.isInZone(player)) {
+            sendMessage(player, "You can't put items in the bag unless you're in the Wilderness.")
+            return
+        }
+        player.bank.openDepositBox()
+        player.interfaceManager.opened?.setCloseEvent { p, _ ->
+            p.removeAttribute(DEPOSITING)
+            p.interfaceManager.openDefaultTabs()
+            true
+        }
+        player.setAttribute(DEPOSITING, true)
+        core.api.setInterfaceText(player, "Looting bag", org.rs09.consts.Components.BANK_DEPOSIT_BOX_11, TITLE)
+    }
+
+    /** A click on the deposit box's backpack while it is the bag's Deposit screen: up to the amount of that item into the bag. */
+    @JvmStatic fun depositClicked(player: Player, slot: Int, opcode: Int): Boolean {
+        if (!player.getAttribute(DEPOSITING, false)) return false
+        if (opcode == OP_X) {
+            core.api.sendInputDialogue(player, true, "Enter amount:") { value -> store(player, slot, (value as? Int) ?: value.toString().toIntOrNull() ?: 0) }
+            return true
+        }
+        val n = when (opcode) { OP_ONE -> 1; OP_FIVE -> 5; OP_TEN -> 10; OP_ALL -> Int.MAX_VALUE; else -> return false }
+        store(player, slot, n)
+        return true
+    }
+
+    private fun store(player: Player, slot: Int, wanted: Int) {
+        val item = player.inventory.get(slot) ?: return
+        refusal(player, item)?.let { sendMessage(player, it); return }
+        var moved = 0
+        while (moved < wanted && player.inventory.getAmount(item.id) > 0) {
+            val n = deposit(player, item.id)
+            if (n == 0) { if (moved == 0) sendMessage(player, "The bag is full."); break }
+            moved += 1
+            if (item.definition.isStackable) break
+        }
+        player.bank.refreshDepositBoxInterface()
+        LootingBagInterface.refresh(player)
+    }
+
+    /** A click on a bag holding loot in the bank's inventory panel: its contents into the bank. */
     @JvmStatic fun empty(player: Player) {
         val loot = Collectors.of(player).loot
         when {

@@ -6,6 +6,7 @@ import core.api.PersistPlayer
 import core.api.isQuestComplete
 import core.game.node.Node
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.tools.RandomFunction
 import content.skill.slayer.OneOff
 import content.skill.slayer.Points
@@ -24,6 +25,8 @@ class SkillingState {
     var streak = 0
     var completed = 0
     val blocked = ArrayList<Target>()
+    /** Skills whose every task is blocked (Block skill), each in a block slot after [blocked]. */
+    val blockedSkills = LinkedHashSet<Int>()
     /** Whether Task storage, since removed, has been refunded (content.skill.slayer.TaskStorageRefund). */
     var storageRefunded = false
     /** A save from before Task storage was removed: its stored task and amount, read once by TaskStorageRefund, not saved. */
@@ -54,7 +57,7 @@ object SkillingTasks {
 
     /** Whether [target] may be assigned: the level, its quest, not blocked, and the unlock it waits for ([SkillingUnlock.allows]). */
     fun canAssign(player: Player, target: Target): Boolean = level(player, target) >= target.level &&
-        target !in of(player).blocked && (target.quest?.let { isQuestComplete(player, it) } ?: true) && SkillingUnlock.allows(player, target)
+        target !in of(player).blocked && target.kind.skill !in of(player).blockedSkills && (target.quest?.let { isQuestComplete(player, it) } ?: true) && SkillingUnlock.allows(player, target)
 
     /** A target's weight: 1 far below the player's level, up to [NEAR] + 1 at it. */
     fun weight(player: Player, target: Target) = 1 + max(0, NEAR - (level(player, target) - target.level))
@@ -159,7 +162,9 @@ object SkillingBoard : TaskBoard {
     override fun amount(player: Player): Int = SkillingTasks.of(player).amount
     /** Cancel (the Tasks tab's, and Get new task's replacing one), paid for in points: the task goes and the streak stays, as Slayer's cancel and as a block. */
     override fun cancel(player: Player) { SkillingTasks.of(player).amount = 0 }
-    override fun blocked(player: Player): List<String> = SkillingTasks.of(player).blocked.map { it.noun }
+    override fun blocked(player: Player): List<String> = SkillingTasks.of(player).let { s ->
+        s.blocked.map { it.noun } + s.blockedSkills.map { "every ${Skills.SKILL_NAME[it]} task" }
+    }
     override fun block(player: Player): String {
         val s = SkillingTasks.of(player)
         val t = s.active!!
@@ -169,9 +174,23 @@ object SkillingBoard : TaskBoard {
     }
     override fun unblock(player: Player, i: Int): String? {
         val s = SkillingTasks.of(player)
-        val t = s.blocked.getOrNull(i) ?: return null
+        if (i >= s.blocked.size) {
+            val skill = s.blockedSkills.elementAtOrNull(i - s.blocked.size) ?: return null
+            s.blockedSkills.remove(skill)
+            return "${Skills.SKILL_NAME[skill]} tasks"
+        }
+        val t = s.blocked[i]
         s.blocked.remove(t)
         return t.noun
+    }
+
+    /** Block skill: every task of the current one's skill, in one block slot; clears the task. Returns the skill's name. */
+    fun blockSkill(player: Player): String {
+        val s = SkillingTasks.of(player)
+        val skill = s.active!!.kind.skill
+        s.blockedSkills.add(skill)
+        s.amount = 0
+        return Skills.SKILL_NAME[skill]
     }
 }
 
@@ -223,7 +242,7 @@ enum class SkillingUnlock(override val label: String, override val icon: Int, ov
 class SkillingSave : PersistPlayer {
     override fun savePlayer(player: Player, save: JSONObject) {
         val s = SkillingTasks.of(player)
-        if (s.task == null && s.points == 0 && s.completed == 0 && s.blocked.isEmpty() && !s.storageRefunded && s.unlocks.isEmpty()) return
+        if (s.task == null && s.points == 0 && s.completed == 0 && s.blocked.isEmpty() && s.blockedSkills.isEmpty() && !s.storageRefunded && s.unlocks.isEmpty()) return
         save["academySkilling"] = JSONObject().also {
             s.task?.let { t -> it["task"] = t.name }
             it["amount"] = s.amount.toString()
@@ -231,6 +250,7 @@ class SkillingSave : PersistPlayer {
             it["streak"] = s.streak.toString()
             it["completed"] = s.completed.toString()
             it["blocked"] = JSONArray().also { a -> s.blocked.forEach { t -> a.add(t.name) } }
+            if (s.blockedSkills.isNotEmpty()) it["blockedSkills"] = JSONArray().also { a -> s.blockedSkills.forEach { k -> a.add(k.toString()) } }
             if (s.storageRefunded) it["storageRefunded"] = true
             it["unlocks"] = JSONArray().also { a -> a.addAll(s.unlocks) }
         }
@@ -247,6 +267,7 @@ class SkillingSave : PersistPlayer {
         s.streak = int("streak")
         s.completed = int("completed")
         (json["blocked"] as? JSONArray)?.forEach { n -> runCatching { Target.valueOf(n.toString()) }.getOrNull()?.let { s.blocked.add(it) } }
+        (json["blockedSkills"] as? JSONArray)?.forEach { n -> n.toString().toIntOrNull()?.let { s.blockedSkills.add(it) } }
         s.storageRefunded = json["storageRefunded"] == true
         s.legacyStored = target("stored")
         s.legacyStoredAmount = if (s.legacyStored == null) 0 else int("storedAmount")

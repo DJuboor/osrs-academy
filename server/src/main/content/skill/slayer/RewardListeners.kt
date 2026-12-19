@@ -49,11 +49,12 @@ object RewardMoves {
         return moving
     }
 
-    /** Banks everything [store] holds that the open bank has room for; returns how many moved. */
+    /** Banks everything [store] holds that the open bank has room for, as a deposit (its stack, else the tab in view); returns how many moved. */
     @JvmStatic fun bank(player: Player, store: TypedStore): Int {
         val moved = store.contents.keys.toList().sumOf { id ->
             val n = store.amount(id)
-            if (player.bank.add(Item(id, n))) store.take(id, n) else 0
+            val item = Item(id, n)
+            if ((player.bank.getSlot(item) >= 0 || player.bank.freeSlots() > 0) && player.bank.deposit(item, false)) store.take(id, n) else 0
         }
         if (moved > 0) player.bank.refresh()
         return moved

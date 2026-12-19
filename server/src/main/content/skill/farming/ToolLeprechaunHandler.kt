@@ -21,7 +21,6 @@ class ToolLeprechaunHandler : OptionHandler() {
             val def = NPCDefinition.forId(id)
             def.handlers["option:exchange"] = this
             def.handlers["option:teleport"] = this
-            def.handlers["option:rewards"] = this // academy: the cache's Rewards option (server/tools/cache Edits.kt NPC_EDITS)
         }
         return this
     }
@@ -32,7 +31,6 @@ class ToolLeprechaunHandler : OptionHandler() {
         when(option){
             "exchange" -> player?.interfaceManager?.open(Component(Components.FARMING_TOOLS_125))
             "teleport" -> Vinesweeper.Companion.VinesweeperTeleport.teleport(node!! as NPC, player!!)
-            "rewards" -> content.skill.SkillingMaster.leprechaunRewards(player!!, node.id) // academy: the gear is no longer sold for coins; points the player to the masters
         }
         return true
     }

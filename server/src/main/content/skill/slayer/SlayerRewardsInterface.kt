@@ -100,8 +100,8 @@ class Buy(
  * master opens the same window in its skilling mode ([openSkilling], the SKILLING bit): skilling points, the same
  * tiered Gear (one tier, whichever points bought it), its own unlocks, cosmetics and tasks (content.skill).
  * Buy sells 530's consumables; Tasks cancels, blocks and unblocks, on the mode's [TaskBoard].
- * The client adds its components to 164 after 530's 49; their ids are below and the same in the client (163-165 and
- * 167 were Task storage's, removed).
+ * The client adds its components to 164 after 530's 49; their ids are below and the same in the client (164, 165 and
+ * 167 are held, unused).
  */
 object SlayerRewardsInterface {
     const val IFACE = 164
@@ -132,6 +132,7 @@ object SlayerRewardsInterface {
     const val TASK = 160 // text: the current assignment
     const val CANCEL = 161
     const val BLOCK = 162
+    const val BLOCK_SKILL = 163 // the skilling mode's: every task of the current one's skill
     const val TASK_INFO = 166 // text: what the buttons do and cost
     const val BLOCKS = 8 // each behind a quest point requirement ([blockRequirement])
     const val BLOCKED = 168 // 168..175: a blocked task's row (op "Unblock")
@@ -148,6 +149,8 @@ object SlayerRewardsInterface {
     /** 2009's 30 and 100, x the preset's points dial: two and about seven of Duradel's tasks on every preset. */
     val CANCEL_PRICE get() = platform.scaling.Scaling.pointPrice(30)
     val BLOCK_PRICE get() = platform.scaling.Scaling.pointPrice(100)
+    /** Block skill, the Skilling master's: two and a half blocks, 250 on Express. */
+    val BLOCK_SKILL_PRICE get() = platform.scaling.Scaling.pointPrice(250)
 
     private const val TAB_ATTR = "academy:slayer-rewards-tab"
     private const val CONFIRM_ATTR = "academy:slayer-rewards-confirm"
@@ -294,7 +297,9 @@ object SlayerRewardsInterface {
         setInterfaceText(player, "You may spend points to ${white("Cancel")} or ${white("Block")} your current task.<br>" +
             "If you ${white("cancel")} it, you may be assigned that target again in future. ${red("($CANCEL_PRICE points)")}<br>" +
             "If you ${white("block")} it, you will not get that assignment again. ${red("($BLOCK_PRICE points)")}<br>" +
-            "${white("Neither")} option will reset your current tally of completed ${board.noun} tasks.",
+            // the skilling mode's fourth line is Block skill's, in the box's four
+            (if (skilling) "If you ${white("block its skill")}, you will get no task of that skill again. ${red("($BLOCK_SKILL_PRICE points)")}"
+            else "${white("Neither")} option will reset your current tally of completed ${board.noun} tasks."),
             IFACE, TASK_INFO)
         val open = blockSlots(player)
         val blocked = board.blocked(player)
@@ -444,6 +449,24 @@ object SlayerRewardsInterface {
                     when {
                         again != null -> again
                         board.points.spend(p, BLOCK_PRICE) -> "You will no longer be assigned ${board.block(p)}."
+                        else -> ""
+                    }
+                }
+                return true
+            }
+            BLOCK_SKILL -> {
+                if (!skilling(player)) return true
+                val refusal = blockRefusal(player, board)
+                if (refusal != null) {
+                    sendMessage(player, refusal)
+                    return true
+                }
+                val skill = Skills.SKILL_NAME[content.skill.SkillingTasks.of(player).active!!.kind.skill]
+                ask(player, "Block every ${white(skill)} task for ${white(BLOCK_SKILL_PRICE)} points?<br><br>You will not be assigned a $skill task again unless you unblock it.") { p ->
+                    val again = blockRefusal(p, board)
+                    when {
+                        again != null -> again
+                        board.points.spend(p, BLOCK_SKILL_PRICE) -> "You will no longer be assigned ${content.skill.SkillingBoard.blockSkill(p)} tasks."
                         else -> ""
                     }
                 }

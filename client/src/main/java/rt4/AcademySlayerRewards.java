@@ -13,8 +13,8 @@ package rt4;
  *    its price on a green-to-grey timeline;
  *  - Extend: the extends the world sends (the skilling mode's), as Unlock's panels with no header, in Unlock's list;
  *  - Buy: OSRS's frameless grid, each item over its price;
- *  - Tasks: what the buttons do (the world's lines, with their costs), the assignment box, Cancel, Block, and the eight
- *    block slots, scrolled (Task storage's Store, View List and stored task were removed: their ids stay reserved);
+ *  - Tasks: what the buttons do (the world's lines, with their costs), the assignment box, Cancel, Block, Block skill
+ *    (the Skilling master's only), and the eight block slots, scrolled;
  *  - the confirm box (426:3's layout).
  *
  * Each Unlock entry is one text the world sends (ENTRY_DATA + i, fields split by "|", see the world's entryData); the
@@ -29,9 +29,9 @@ public final class AcademySlayerRewards {
 	static final int CLOSE = 49, TAB = 50, POINTS = 54, CONFIRM_TEXT = 55, BACK = 56, CONFIRM = 57;
 	static final int ENTRIES = 24, ENTRY = 58, ENTRY_DATA = 82, RECLAIM = 106;
 	static final int BUYS = 10, BUY = 130, BUY_ICON = 140, BUY_PRICE = 150;
-	static final int TASK = 160, CANCEL = 161, BLOCK = 162, TASK_INFO = 166;
-	// Task storage's Store, View List, stored task and Store's label, removed: kept as hidden layers so the ids hold
-	static final int[] RETIRED = {163, 164, 165, 167};
+	static final int TASK = 160, CANCEL = 161, BLOCK = 162, BLOCK_SKILL = 163, TASK_INFO = 166;
+	// ids held by hidden layers, unused
+	static final int[] RETIRED = {164, 165, 167};
 	static final int BLOCKS = 8, BLOCKED = 168, BLOCKED_NAME = 176, VISUALS = 184;
 	private static final String[] TABS = {"Unlock", "Extend", "Buy", "Tasks"};
 	// OSRS's 488 x 325 window in the 512 x 334 main area; its tabs 83 wide from 11, 39; the content under them
@@ -74,7 +74,7 @@ public final class AcademySlayerRewards {
 	private static final Component[][] cellDots = new Component[ENTRIES][HOVER_TIERS];
 	// Buy, Tasks
 	private static final Component[] buyCells = new Component[BUYS];
-	private static Component cancelFace, blockFace, slots;
+	private static Component cancelFace, blockFace, blockSkill, blockSkillFace, slots;
 	private static final Component[] unblocks = new Component[BLOCKS], unblockFaces = new Component[BLOCKS];
 	// the hover window
 	static Component hover, hoverBack, hoverTitle, hoverCount;
@@ -215,6 +215,10 @@ public final class AcademySlayerRewards {
 		blockFace = sprite(tasks, FACE_SMALL, 279, 47, 54, TAB_H);
 		text(tasks, 279, 47, 54, TAB_H, Sprites.p11FullId, ORANGE, 1).text = JagString.of("Block");
 		hit(BLOCK, tasks, 279, 47, 54, TAB_H, "Block task");
+		blockSkill = layer(tasks, 336, 47, 54, TAB_H); // the Skilling master's only: every task of the current one's skill
+		blockSkillFace = sprite(blockSkill, FACE_SMALL, 0, 0, 54, TAB_H);
+		text(blockSkill, 0, 0, 54, TAB_H, Sprites.p11FullId, ORANGE, 1).text = JagString.of("Block skill");
+		hit(BLOCK_SKILL, blockSkill, 0, 0, 54, TAB_H, "Block skill");
 		for (int id : RETIRED) {
 			make(id, tasks, 0, 0, 0, 0, 0).hidden = true;
 		}
@@ -463,6 +467,8 @@ public final class AcademySlayerRewards {
 			all[BUY + i].hidden = confirming;
 		}
 		all[CANCEL].hidden = all[BLOCK].hidden = confirming;
+		blockSkill.hidden = (state & SKILLING) == 0;
+		all[BLOCK_SKILL].hidden = confirming || blockSkill.hidden;
 		for (int i = 0; i < BLOCKS; i++) {
 			String task = text(blockedName(i)); // a blocked task's name; Empty and a slot's requirement come greyed
 			unblocks[i].hidden = task.isEmpty() || task.startsWith("<col=9f9f9f>Requires");
@@ -599,6 +605,7 @@ public final class AcademySlayerRewards {
 		confirmFace.spriteId = AcademyExchange.osrs(over(all[CONFIRM]) ? BUTTON_HOVER : BUTTON);
 		cancelFace.spriteId = FACE_SMALL + (over(all[CANCEL]) ? 1 : 0);
 		blockFace.spriteId = FACE_SMALL + (over(all[BLOCK]) ? 1 : 0);
+		blockSkillFace.spriteId = FACE_SMALL + (over(all[BLOCK_SKILL]) ? 1 : 0);
 		for (int i = 0; i < BLOCKS; i++) {
 			unblockFaces[i].spriteId = FACE_UNBLOCK + (over(all[blocked(i)]) ? 1 : 0);
 		}

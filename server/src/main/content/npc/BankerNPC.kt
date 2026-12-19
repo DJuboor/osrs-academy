@@ -172,7 +172,8 @@ class BankerNPC : AbstractNPC, InteractionListener {
     }
 
     override fun defineDestinationOverrides() {
-        setDest(IntType.NPC, NPC_IDS, "bank", "collect", "talk-to", handler = ::provideDestinationOverride)
+        // an item used on a banker walks where Bank does: the Grand Exchange's stand behind their booths
+        setDest(IntType.NPC, NPC_IDS, "bank", "collect", "talk-to", "use", handler = ::provideDestinationOverride)
     }
 
     override fun init() {

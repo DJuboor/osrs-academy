@@ -38,7 +38,6 @@ class ToolLeprechaunDialogue(player: Player? = null) : DialoguePlugin(player) {
                     Topic("What tools can you store?", 2, true),
                     Topic(FacialExpression.NEUTRAL, "No thanks, I'll keep hold of my stuff.", 20),
                     Topic("Can you take me to Winkin's Farm?", 30),
-                    Topic("What gear do you sell?", 40), // academy: the containers and belts, now the masters' (content.skill.SkillingMaster.LEPRECHAUN_LINE)
                     // "Other topics." -> Lost City quest where is Shamus. Evil Tree Reward collection in late 2009.
             )
             2 -> playerl(FacialExpression.THINKING, "What can you store?").also { stage++ }
@@ -66,9 +65,6 @@ class ToolLeprechaunDialogue(player: Player? = null) : DialoguePlugin(player) {
             30 -> {
                 end()
                 Vinesweeper.Companion.VinesweeperTeleport.teleport(npc!!, player!!)
-            }
-            40 -> npcl(FacialExpression.OLD_NORMAL, content.skill.SkillingMaster.LEPRECHAUN_LINE).also { // academy: the gear is no longer sold for coins
-                stage = END_DIALOGUE
             }
         }
         return true

@@ -184,14 +184,19 @@ fun main(args: Array<String>) {
         }
 
         for (edit in NPC_EDITS) for (id in edit.ids) {
-            val npc = Npc.decode(id, cache.read(NPCS, id ushr 7, id and 0x7f).bytes())
-            if (npc.options.any { it.equals(edit.option, true) }) {
+            val npc = Npc.decode(id, changedNpcs[id] ?: cache.read(NPCS, id ushr 7, id and 0x7f).bytes())
+            if (npc.options.any { it.equals(edit.option, true) } != edit.remove) {
                 println("npc $id ${npc.name}: ${npc.options} (unchanged)")
                 continue
             }
-            val slot = npc.options.indexOfFirst { it == null }
-            check(slot >= 0) { "npc $id: no empty option slot for ${edit.option}" }
-            val after = npc.options.toMutableList().also { it[slot] = edit.option }
+            val after = npc.options.toMutableList()
+            if (edit.remove) {
+                after.replaceAll { if (it.equals(edit.option, true)) null else it }
+            } else {
+                val slot = npc.options.indexOfFirst { it == null }
+                check(slot >= 0) { "npc $id: no empty option slot for ${edit.option}" }
+                after[slot] = edit.option
+            }
             val bytes = npc.withOptions(after)
             val check = Npc.decode(id, bytes)
             check(check.options == after && check.rest() == npc.rest()) { "npc $id: re-encoding changed more than its options" }

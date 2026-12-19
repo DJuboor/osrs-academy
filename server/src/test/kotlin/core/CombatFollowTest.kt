@@ -52,4 +52,31 @@ class CombatFollowTest {
             }
         }
     }
+
+    @Test fun a_monster_walking_home_is_followed_and_still_hit() {
+        // Given a monster dragged past its range, nine tiles from home, fought by a player beside it
+        val at = strip()
+        Repository.npcs.toTypedArray().filter { it.location.withinDistance(at, 20) }.forEach { it.isRespawn = false; it.clear() }
+        TestUtils.getMockPlayer("followhome").use { p ->
+            p.skills.setStaticLevel(Skills.ATTACK, 99); p.skills.setLevel(Skills.ATTACK, 99)
+            p.skills.setStaticLevel(Skills.STRENGTH, 99); p.skills.setLevel(Skills.STRENGTH, 99)
+            p.properties.teleportLocation = at.transform(11, 1, 0)
+            TestUtils.advanceTicks(2, false)
+            val cow = cow(at.transform(10, 1, 0)).also {
+                it.properties.spawnLocation = at.transform(0, 1, 0); it.setWalkRadius(2); it.setAttribute("spawn-return", true)
+            }
+            try {
+                // When the player attacks it and it turns for home
+                p.attack(cow)
+                var hit = false
+                for (t in 0 until 16) { TestUtils.advanceTicks(1, false); if (cow.skills.lifepoints < 250) hit = true }
+                // Then the player went after it and kept hitting it
+                assertTrue(p.location.x <= at.x + 6, "the player stood at ${p.location}, the monster at ${cow.location}")
+                assertTrue(hit, "the monster walking home was never hit")
+                assertTrue(p.properties.combatPulse.isAttacking, "the player gave the fight up")
+            } finally {
+                cow.clear()
+            }
+        }
+    }
 }

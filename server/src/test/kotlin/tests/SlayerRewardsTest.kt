@@ -77,6 +77,23 @@ class SlayerRewardsTest {
         Assertions.assertFalse(Items.LAW_RUNE_563 in pouch.contents)
     }
 
+    @Test fun upgradingThePouchLeavesItsBankPlaceholderAPlaceholder() {
+        // a pouch withdrawn from a bank that keeps placeholders, then made divine: one pouch, the placeholder still empty
+        player.setAttribute("/save:academy:bank-placeholders", true)
+        GearTiers.setTier(player, Gear.RUNE_POUCH, 1)
+        player.bank.add(Item(RewardItems.RUNE_POUCH))
+        player.bank.takeItem(0, 1)
+        Assertions.assertEquals(0, player.bank.get(0)?.amount, "the placeholder")
+        SlayerManager.getInstance(player).slayerPoints = 300
+        GearTiers.unlock(player, Gear.RUNE_POUCH)
+        val pouches = RewardItems.POUCHES.sumOf { player.inventory.getAmount(it) + player.bank.getAmount(it) }
+        Assertions.assertEquals(1, pouches, "one pouch after the upgrade")
+        Assertions.assertEquals(1, player.inventory.getAmount(RewardItems.ENHANCED_RUNE_POUCH))
+        Assertions.assertEquals(RewardItems.ENHANCED_RUNE_POUCH, player.bank.get(0)?.id, "the placeholder is the divine pouch's")
+        Assertions.assertEquals(0, player.bank.get(0)?.amount)
+        player.removeAttribute("/save:academy:bank-placeholders")
+    }
+
     @Test fun seedBoxHoldsEverySeedUpToItsTier() {
         val seeds = rewards.seeds
         Assertions.assertEquals(0, seeds.add(Items.RANARR_SEED_5295, 1), "no box yet")
@@ -517,16 +534,12 @@ class SlayerRewardsTest {
         Assertions.assertEquals(4, data[7].split("~").size)
     }
 
-    @Test fun everyToolLeprechaunsRewardsPointsToTheMasters() {
-        // Edits.kt's NPC_EDITS and TL_IDS agree, and the cache holds the option
-        val edits = File("tools/cache/src/Edits.kt").readText().substringAfter("val NPC_EDITS = listOf(").substringBefore(")")
-        Assertions.assertEquals(content.skill.farming.TL_IDS.toSet(), Regex("\\d+").findAll(edits).map { it.value.toInt() }.toSet())
+    @Test fun toolLeprechaunsHaveNoRewardsOptionOrGearTalk() {
         for (id in content.skill.farming.TL_IDS) {
-            Assertions.assertTrue(core.cache.def.impl.NPCDefinition.forId(id).options.any { it == "Rewards" }, "npc $id")
+            Assertions.assertFalse(core.cache.def.impl.NPCDefinition.forId(id).options.any { it == "Rewards" }, "npc $id has a Rewards option")
         }
-        player.interfaceManager.close()
-        content.skill.farming.ToolLeprechaunHandler().handle(player, core.game.node.entity.npc.NPC(3021), "rewards")
-        Assertions.assertNull(player.interfaceManager.getComponent(W.IFACE), "no gear for coins: the masters sell it")
+        val dialogue = File("src/main/content/skill/farming/ToolLeprechaunDialogue.kt").readText()
+        Assertions.assertFalse(dialogue.contains("What gear do you sell?"), "the leprechauns still talk about gear")
     }
 
     @Test fun mastersRewardsOptionOpensTheWindowWithoutSmokingKills() {

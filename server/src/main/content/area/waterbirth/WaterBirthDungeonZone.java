@@ -240,9 +240,6 @@ public final class WaterBirthDungeonZone extends MapZone implements Plugin<Objec
 			NPCDefinition.forId(2440).getHandlers().put("option:destroy", this);
 			NPCDefinition.forId(2443).getHandlers().put("option:destroy", this);
 			NPCDefinition.forId(2446).getHandlers().put("option:destroy", this);
-			for (Location l : DOOR_SUPPORTS) {
-				SceneryBuilder.remove(RegionManager.getObject(l));
-			}
 			return this;
 		}
 		

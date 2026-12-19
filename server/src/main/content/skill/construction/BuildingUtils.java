@@ -290,8 +290,10 @@ public final class BuildingUtils {
 				}
 				break;
 			case INDIVIDUAL:
-				SceneryBuilder.replace(object, object.transform(deco.getObjectId(style)));
+				Scenery built = object.transform(deco.getObjectId(style));
+				SceneryBuilder.replace(object, built);
 				hotspot.setDecorationIndex(decIndex);
+				stepOff(player, built);
 				break;
 			case CREST:
 			case RECURSIVE:
@@ -341,6 +343,40 @@ public final class BuildingUtils {
 				}
 				break;
 		}
+	}
+
+	/**
+	 * academy: a piece larger than its space (the Zarosian altar's 2 by 2 on the altar space) is not built over its
+	 * builder: they step to the nearest open tile beside it.
+	 */
+	public static void stepOff(Player player, Scenery built) {
+		int sx = built.getDefinition().getSizeX(), sy = built.getDefinition().getSizeY();
+		if ((built.getRotation() & 1) == 1) {
+			int t = sx; sx = sy; sy = t;
+		}
+		Location base = built.getLocation(), at = player.getLocation();
+		if (!covers(base, sx, sy, at)) {
+			return;
+		}
+		Location best = null;
+		for (int x = base.getX() - 1; x <= base.getX() + sx; x++) {
+			for (int y = base.getY() - 1; y <= base.getY() + sy; y++) {
+				Location l = Location.create(x, y, base.getZ());
+				if (covers(base, sx, sy, l) || !RegionManager.isTeleportPermitted(l)) {
+					continue;
+				}
+				if (best == null || l.getDistance(at) < best.getDistance(at)) {
+					best = l;
+				}
+			}
+		}
+		if (best != null) {
+			player.getProperties().setTeleportLocation(best);
+		}
+	}
+
+	private static boolean covers(Location base, int sx, int sy, Location l) {
+		return l.getZ() == base.getZ() && l.getX() >= base.getX() && l.getX() < base.getX() + sx && l.getY() >= base.getY() && l.getY() < base.getY() + sy;
 	}
 
 	/**
