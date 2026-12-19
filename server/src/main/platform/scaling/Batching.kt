@@ -15,8 +15,10 @@ import kotlin.math.min
  * - A making action ([process]: smelting, smithing, cooking, Herblore, Fletching, Crafting, Summoning's pouches and
  *   scrolls, enchanting bolts and jewellery) turns up to a batch of sets of its inputs into a batch of its products:
  *   the action takes its own set as it always did, [process] takes up to batch - 1 more from what the player holds,
- *   noted stacks first, and gives what they make, noted. XP per action stays as it is. Nothing is made from nothing, so
- *   every product keeps its full price: shops, the bots and alchemy pay what they pay on a world with batch 1.
+ *   noted stacks first, and gives what they make, noted. Nothing is made from nothing, so every product keeps its full
+ *   price: shops, the bots and alchemy pay what they pay on a world with batch 1.
+ * - Every item a batch gathers or makes past the action's own earns the action's XP ([xp], [extra]): a batch of five
+ *   is five actions' XP, as five actions on a world with batch 1.
  * - Noted inputs work: [ready] puts one set of an action's inputs in the inventory from their notes where the action
  *   reads them unnoted, and a noted input used on a range, an anvil, a knife or the like is used as the item ([forUse]).
  */
@@ -47,6 +49,7 @@ object Batching {
         val n = made * (batch - 1)
         if (n < 1 || product <= 0 || onTutorial(player)) return
         give(player, product, n)
+        extra(player, n.toDouble() / made)
     }
 
     /**
@@ -60,7 +63,41 @@ object Batching {
         for (i in inputs) take(player, Item(i.id, i.amount * sets))
         if (sets > 0 && product > 0 && made > 0) give(player, product, made * sets)
         ready(player, inputs)
+        extra(player, sets.toDouble())
         return sets
+    }
+
+    /** A player's last XP this tick (its skill, base XP and modifier flag), and the extra actions a batch owes it. */
+    private class Owed(var tick: Int = -1, var skill: Int = -1, var base: Double = 0.0, var mod: Boolean = true, var extraTick: Int = -1, var extra: Double = 0.0)
+    private val owed = java.util.WeakHashMap<Player, Owed>()
+    private var granting = false
+
+    /**
+     * A batch did [n] actions' work past its own: their XP, the action's own times [n]. An action gives its XP after its
+     * batch ([xp] then scales it) or before (given here, the same tick's XP times [n]); a burnt batch, which gives none, owes none.
+     */
+    private fun extra(player: Player, n: Double) {
+        if (n <= 0.0) return
+        val o = synchronized(owed) { owed.getOrPut(player) { Owed() } }
+        val now = core.game.world.GameWorld.ticks
+        if (o.tick == now && o.skill >= 0) {
+            granting = true
+            try { player.skills.addExperience(o.skill, o.base * n, o.mod) } finally { granting = false }
+        } else { o.extraTick = now; o.extra = n }
+    }
+
+    /**
+     * Skills.addExperience's base [experience] of [slot] for [player], scaled by the extra actions a batch did this tick
+     * before it (extra), and kept as the tick's last for a batch done after it.
+     */
+    @JvmStatic fun xp(player: Player, slot: Int, experience: Double, playerMod: Boolean): Double {
+        if (granting || batch <= 1) return experience
+        val o = synchronized(owed) { owed.getOrPut(player) { Owed() } }
+        val now = core.game.world.GameWorld.ticks
+        var out = experience
+        if (o.extraTick == now && o.extra > 0.0) { out = experience * (1 + o.extra); o.extra = 0.0; o.extraTick = -1 }
+        o.tick = now; o.skill = slot; o.base = experience; o.mod = playerMod
+        return out
     }
 
     @JvmStatic fun process(player: Player, inputs: Array<Item>, product: Int, made: Int): Int = process(player, inputs.toList(), product, made)

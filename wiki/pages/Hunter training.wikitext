@@ -22,7 +22,7 @@ Hunter earns three times other skills' rate on Express, so the whole skill there
 == How hunting works here ==
 * '''How many traps''': 1, then 2 from level 20, 3 from 40, 4 from 60 and 5 from 80. A trap that catches nothing collapses after 100 game ticks ({{World|duration|100}} on this world).
 * '''Catching''': a creature that wanders into your trap is caught with a chance of (50 × your level ÷ its level − 17) × 4⁄3 percent, out of 99: about 45% at its level and certain at about 1.8 times it in 2009; this world multiplies that chance by {{World|skill_success_multiplier}} (the success dial). Certain from, here: red chinchompa {{World|trap_certain|63}}, black salamander {{World|trap_certain|67}}.
-* '''A batch of each catch''': what a trap catch gives (the creature, its fur, feathers or bones) comes as {{World|batch}}: one in your backpack, the rest noted beside it. The experience is for the one catch.
+* '''A batch of each catch''': what a trap catch gives (the creature, its fur, feathers or bones) comes as {{World|batch}}: one in your backpack, the rest noted beside it. Each catch earns its experience.
 * '''Luring''': bait, smoking the trap (level 39, a lit torch) and camouflage gear each add a little to the chance a creature walks to your trap: 1% each for bait and smoke, 3 to 10% for the gear.
 * No implemented quest pays Hunter experience.
 * The [[toolbelt]] holds a noose wand and a butterfly net, which then count as carried. Traps, nets and ropes you lay must be in your backpack.

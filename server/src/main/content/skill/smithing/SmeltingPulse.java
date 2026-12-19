@@ -130,7 +130,7 @@ public class SmeltingPulse extends SkillPulse<Item> {
         if (!content.system.MiningBag.removeOres(player, bar.getOres())) { // academy: the inventory's ores, then a carried mining bag's coal
             return true;
         }
-        // academy: an action smelts a batch from a batch of ores (noted ones too, and a carried bag's coal), as it fares: XP per action as before
+        // academy: an action smelts a batch from a batch of ores (noted ones too, and a carried bag's coal), as it fares, each bar its XP (Batching.xp)
         int more = 0;
         while (more < platform.scaling.Batching.room(player) && content.system.MiningBag.removeOres(player, bar.getOres())) more++;
         if (success(player)) {

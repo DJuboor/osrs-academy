@@ -28,7 +28,7 @@ Arrows pay the most experience per action from level 1, 15 at a time every 3 tic
 * '''Stringing''' (a [[bow string]] on an unstrung bow, a crossbow string on an unstrung crossbow): one every 2 game ticks, paying as much again as cutting the bow did.
 * '''Headless arrows''' (feathers on arrow shafts): 15 at a time every 3 ticks, 1 xp each.
 * '''Arrows''' (arrowtips on headless arrows): 15 at a time every 3 ticks. '''Darts''' (feathers on dart tips) and '''bolts''' (feathers on unfinished bolts): 10 at a time every 3 ticks. Experience is per item, so one action pays 10 or 15 times the number in the table.
-* '''A batch of each make''': every action takes up to {{World|batch}} lots of its materials, noted ones too, and makes as many: one lot in your backpack, the rest noted beside it. The experience is for one lot. Logs, bows, arrows, darts, bolts, bolt tips and crossbows all make a batch.
+* '''A batch of each make''': every action takes up to {{World|batch}} lots of its materials, noted ones too, and makes as many: one lot in your backpack, the rest noted beside it. Each lot earns its experience. Logs, bows, arrows, darts, bolts, bolt tips and crossbows all make a batch.
 * '''Darts need [[The Tourist Trap]]'''; broad arrows and broad bolts need the Slayer unlock. Crossbows: limbs on a stock, one every 6 ticks.
 
 == Quests that unlock things for this skill ==

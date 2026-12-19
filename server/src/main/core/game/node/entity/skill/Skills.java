@@ -198,6 +198,7 @@ public final class Skills {
 		if (entity instanceof Player && platform.rl.Seat.seated((Player) entity)) return; // academy: a person fighting in a duel task's kit gains nothing in it (rule E1)
 		if (entity instanceof Player && platform.rl.Duel.holdsLevels((Player) entity)) return; // academy: a side in a loadout written out fights at the levels it names
 		if (entity instanceof Player && content.minigame.questing.QuestingRules.noXp((Player) entity)) return; // academy: no experience off a run on Questing
+		if (entity instanceof Player) experience = platform.scaling.Batching.xp((Player) entity, slot, experience, playerMod); // academy: a batch's every item earns the action's XP
 		if (lastUpdateXp == null)
 			lastUpdateXp = this.experience.clone();
 		double mod = getExperienceMod(slot, experience, playerMod, true);

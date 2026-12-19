@@ -152,6 +152,9 @@ public final class GlModel extends Model {
 	@OriginalMember(owner = "client!td", name = "X", descriptor = "[I")
 	private int[] vertexOffsets;
 
+	/** academy: the vertices of the faces it shows, for RuneLite's hulls (null: all of them); a face of alpha -1 is drawn clear and is no part of the hull, as in software mode. */
+	private boolean[] hullVertices;
+
 	@OriginalMember(owner = "client!td", name = "Y", descriptor = "Lclient!ql;")
 	public GlBuffer vertexBuffer;
 
@@ -214,6 +217,14 @@ public final class GlModel extends Model {
 				this.vertexOffsets[model.triangleVertexA[i]]++;
 				this.vertexOffsets[model.triangleVertexB[i]]++;
 				this.vertexOffsets[model.triangleVertexC[i]]++;
+			}
+		}
+		if (model.triangleAlpha != null || model.triangleInfo != null) { // academy: which vertices the hull goes round
+			this.hullVertices = new boolean[model.vertexCount];
+			for (int i = 0; i < model.triangleCount; i++) {
+				if ((model.triangleInfo == null || model.triangleInfo[i] != 2) && (model.triangleAlpha == null || model.triangleAlpha[i] != -1)) {
+					this.hullVertices[model.triangleVertexA[i]] = this.hullVertices[model.triangleVertexB[i]] = this.hullVertices[model.triangleVertexC[i]] = true;
+				}
 			}
 		}
 		@Pc(115) long[] sortKeys = new long[this.triangleCount];
@@ -966,7 +977,7 @@ public final class GlModel extends Model {
 		if (bottomEdge / nearClip >= Rasteriser.screenUpperY) {
 			return;
 		}
-		AcademyRuneLite.glModelDrawn(key, this.vertexCount, this.vertexX, this.vertexY, this.vertexZ, yaw, sinCameraPitch, cosCameraPitch, sinCameraYaw, cosCameraYaw, sceneX, sceneY, sceneZ); // academy: RuneLite's convex hulls in HD
+		AcademyRuneLite.glModelDrawn(key, this.vertexCount, this.vertexX, this.vertexY, this.vertexZ, this.hullVertices, yaw, sinCameraPitch, cosCameraPitch, sinCameraYaw, cosCameraYaw, sceneX, sceneY, sceneZ); // academy: RuneLite's convex hulls in HD
 		@Pc(161) int sinYaw = 0;
 		@Pc(163) int cosYaw = 0;
 		if (yaw != 0) {
@@ -2764,6 +2775,7 @@ public final class GlModel extends Model {
 		target.textureGroupOffsets = this.textureGroupOffsets;
 		target.vertexLookup = this.vertexLookup;
 		target.vertexOffsets = this.vertexOffsets;
+		target.hullVertices = this.hullVertices;
 		target.pickable = this.pickable;
 		target.vertexSources = this.vertexSources;
 		target.triangleSources = this.triangleSources;
@@ -2893,6 +2905,7 @@ public final class GlModel extends Model {
 		model.textureGroupOffsets = this.textureGroupOffsets;
 		model.vertexLookup = this.vertexLookup;
 		model.vertexOffsets = this.vertexOffsets;
+		model.hullVertices = this.hullVertices;
 		model.ambient = this.ambient;
 		model.contrast = this.contrast;
 		model.vertexSources = this.vertexSources;
