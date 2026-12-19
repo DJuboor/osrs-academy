@@ -280,4 +280,15 @@ class PohFixesTest {
         val tile = Location.create(x.toInt(), y.toInt(), 0)
         assertTrue(RegionManager.isTeleportPermitted(tile) && !RegionManager.isClipped(tile), "walkable at $tile")
     }
+
+    @Test fun aPieceBuiltOverItsBuilderStepsThemOffIt() {
+        TestUtils.getMockPlayer("zarosaltar").use { p ->
+            val base = Location.create(3221, 3217, 0) // open ground: Lumbridge, where players arrive
+            p.location = base.transform(1, 1, 0)
+            content.skill.construction.BuildingUtils.stepOff(p, Scenery(Decoration.ZAROSIAN_ALTAR.objectId, base, 10, 0))
+            val to = p.properties.teleportLocation
+            assertTrue(to != null && (to.x !in base.x..base.x + 1 || to.y !in base.y..base.y + 1), "stepped off the 2 by 2 altar: $to")
+            assertTrue(to!!.getDistance(p.location) < 1.5, "to a tile beside it")
+        }
+    }
 }
