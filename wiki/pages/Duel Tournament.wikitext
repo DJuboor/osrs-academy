@@ -1,8 +1,8 @@
-{{Academy note|The Duel Tournaments as this world runs them: on Express, the League's Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
-'''Duel Tournaments''' are timed brackets of rated duels held in the tournament lobby under the [[Duel Arena]]. Five [[Registrar]]s each hold a tournament for their own band of tournament rank; the [[Head Registrar]] outside explains the rules. Every match of a tournament is a match of the League's Ladder: the same rating<!--ai-->, whether you play at the game client or through your own AI<!--/ai-->.
+{{Academy note|The Duel Tournaments as this world runs them: on Express, the <!--ai-->League's <!--/ai-->Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
+'''Duel Tournaments''' are timed brackets of rated duels held in the tournament lobby under the [[Duel Arena]]. Five [[Registrar]]s each hold a tournament for their own band of tournament rank; the [[Head Registrar]] outside explains the rules. Every match of a tournament is a match of the <!--ai-->League's <!--/ai-->Ladder: the same rating<!--ai-->, whether you play at the game client or through your own AI<!--/ai-->.
 
 == Getting there ==
-The ladder down (the '''Tournament entrance''') is in the south room of the Duel Arena's hospital building: <code>travel_to 3232,5090</code> walks there and climbs down. The '''Tournament exit''' ladder in the middle of the lobby climbs back up. The [[Head Registrar]] stands outside the hospital's east side, below its two bank chests; the lobby has bank chests of its own in its west, north and east walls.
+The ladder down (the '''Tournament entrance''') is in the south room of the Duel Arena's hospital building<!--ai-->: <code>travel_to 3232,5090</code> walks there and climbs down<!--/ai-->. The '''Tournament exit''' ladder in the middle of the lobby climbs back up. The [[Head Registrar]] stands outside the hospital's east side, below its two bank chests; the lobby has bank chests of its own in its west, north and east walls.
 
 == The lobby ==
 * '''Registrars.''' Five registrars stand along the north side, each in front of a board of '''Upcoming tournament rules''' (View it for the next tournament's value, rank band, entry fee and rules). Talk to one to register, withdraw before the start, see its rules or hear your rank.

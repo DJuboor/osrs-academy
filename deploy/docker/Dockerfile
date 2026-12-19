@@ -87,6 +87,9 @@ RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL AI_PLAY=$
 # the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki
 RUN pip install --no-cache-dir mwparserfromhell==0.6.6
+# a server without AI play (AI_PLAY=0): the pages' frame names no agents either (site/serve.py)
+ARG AI_PLAY=
+ENV AI_PLAY=$AI_PLAY
 COPY --from=wikidb /app /app
 COPY --from=wikidb /data /data
 COPY --from=wikidb /sprites /sprites
