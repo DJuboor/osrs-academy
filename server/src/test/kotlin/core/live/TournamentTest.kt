@@ -67,7 +67,7 @@ class TournamentTest {
         LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
         Ladder.file = File.createTempFile("ladder", ".json").also { it.deleteOnExit() }
         Tournaments.file = File.createTempFile("tournaments", ".json").also { it.delete(); it.deleteOnExit() }
-        Ladder.clear(); Tournaments.clear(); Ladder.anchoring = false
+        Ladder.clear(); Tournaments.clear(); Ladder.anchoring = false; Ladder.modelUp = false
         Tournaments.clock = { now }
         val duel = Ladder.duel
         Ladder.duel = { m -> fights += m } // no fight: each test says how a match ends (Ladder.duelled)
@@ -75,7 +75,7 @@ class TournamentTest {
             if (!arenaUp) { core.game.world.map.zone.ZoneBuilder.configure(content.minigame.duel.DuelArenaActivity()); arenaUp = true }
             try { block() } finally {
                 made.forEach { Repository.removePlayer(it) }; made.clear()
-                Ladder.duel = duel; Ladder.clear(); Tournaments.clear(); Ladder.anchoring = true
+                Ladder.duel = duel; Ladder.clear(); Tournaments.clear(); Ladder.anchoring = true; Ladder.modelUp = false
                 Tournaments.clock = { System.currentTimeMillis() }
                 LoginTokens.connect = connect; db.delete()
             }
@@ -325,50 +325,32 @@ class TournamentTest {
         assertTrue(Tournaments.LOBBY.insideBorder(q.location), "in the lobby, not at ${q.location}")
     }
 
-    /** The house's own pairs (anchor against anchor, a champion against an anchor or another champion) fill seats and
-     *  are unrated; a round with a paying entrant on a side is rated. */
-    @Test fun theHousesOwnPairsAreUnrated() = world {
+    /** The house's own pairs (anchor against anchor: the scripted one's bodies, the RL release against one) fill seats and
+     *  are unrated, and each goes on the League's record with its tournament, so the tournament's replay plays every
+     *  round; a round with a paying entrant on a side is rated. */
+    @Test fun theHousesOwnPairsAreUnratedAndOnTheTournamentsRecord() = world {
         val (s1, s2) = anchors()
-        val kit = platform.rl.Duel.kit(Tournaments.next(1).format.kit!!)!!
-        val (c, d, q) = listOf(person("tnchampa"), person("tnchampb"), person("tnrated"))
-        fun side(p: Player, entrant: String) = Ladder.Side(entrant, platform.live.Live.key(p), kit, null)
-        fun champ(p: Player) = side(p, Ladder.CHAMPION + platform.live.Live.key(p))
-        val qid = Ladder.person(q.username).id
-        for ((x, y) in listOf(side(s1, Ladder.SCRIPTED) to side(s2, Ladder.SCRIPTED), champ(c) to side(s1, Ladder.SCRIPTED), champ(c) to champ(d), side(q, qid) to champ(c))) {
-            Ladder.bracketMatch(Ladder.KITS, x, y) {}
-            win(Repository.getPlayerByName(x.character)!!, Repository.getPlayerByName(y.character)!!)
-        }
-        val table = Ladder.table(Ladder.KITS)
-        assertEquals(1, table.first { it["entrant"] == qid }["wins"], "the person's round is rated")
-        assertTrue(table.none { it["entrant"] != qid && (it["wins"] as? Int ?: 0) > 0 }, "no house pair's win counts: $table")
-    }
-
-    /** Two champions meeting: each is played by its own policy (its episode takes a side), and the duel's winner goes
-     *  through, told apart by its character. */
-    @Test fun twoChampionsMeetingEachPlayTheirOwnSide() = world {
-        Ladder.duel = real
-        val kit = Tournaments.next(1).format.kit!!
-        val champs = (0..1).map { g ->
-            val r = Tools.all.first { it.name == "env_reset" }.run(mapOf("task" to "duel_$kit", "world" to false, "champion" to true, "label" to "tn", "gallery" to g)) as Map<String, Any?>
-            Repository.getPlayerByName(((r["agents"] as List<Map<String, Any?>>)[0]["info"] as Map<String, Any?>)["player"].toString())!!
-        }
-        val (a, c) = champs
+        val rl = Repository.getPlayerByName(Ladder.ANCHORS.first { it.id == Ladder.MODEL }.characters[0])!!
+        val league = java.nio.file.Files.createTempDirectory("league").toFile()
+        val root = platform.live.LeagueReplays.root
+        platform.live.LeagueReplays.root = league; platform.live.LeagueReplays.reload()
         try {
-            fun side(p: Player) = Ladder.Side(Ladder.CHAMPION + platform.live.Live.key(p), platform.live.Live.key(p), platform.rl.Env.kitOf(p)!!, null)
-            var ended: Ladder.Match? = null
-            Ladder.bracketMatch(Ladder.KITS, side(a), side(c)) { ended = it }
-            stepUntil(60) { a.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
-            assertEquals(1, a.getExtension<DuelSession>(DuelSession::class.java)?.fightState, "the duel is on")
-            assertNotNull(platform.rl.Env.episode(platform.live.Live.key(a))?.side, "the first champion's policy plays")
-            assertNotNull(platform.rl.Env.episode(platform.live.Live.key(c))?.side, "and the second's")
-            assertFalse(Seat.seated(a) || Seat.seated(c), "each in its own kit")
-            c.impactHandler.manualHit(a, c.skills.lifepoints, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
-            stepUntil(60) { ended != null }
-            assertEquals(platform.live.Live.key(a), ended?.won)
-        } finally {
-            Tools.all.first { it.name == "env_logout" }.run(mapOf("players" to champs.map { it.username }))
-            stepUntil(40) { champs.all { Repository.getPlayerByName(it.username) == null } }
-        }
+            val kit = platform.rl.Duel.kit(Tournaments.next(1).format.kit!!)!!
+            val q = person("tnrated")
+            fun side(p: Player, entrant: String) = Ladder.Side(entrant, platform.live.Live.key(p), kit, null)
+            val qid = Ladder.person(q.username).id
+            for ((x, y) in listOf(side(s1, Ladder.SCRIPTED) to side(s2, Ladder.SCRIPTED), side(rl, Ladder.MODEL) to side(s1, Ladder.SCRIPTED), side(q, qid) to side(rl, Ladder.MODEL))) {
+                val m = Ladder.bracketMatch(Ladder.KITS, x, y) {}
+                platform.live.LeagueReplays.tournament(m.id, "r1-9", 7, "round 1")
+                win(Repository.getPlayerByName(x.character)!!, Repository.getPlayerByName(y.character)!!)
+            }
+            val table = Ladder.table(Ladder.KITS)
+            assertEquals(1, table.first { it["entrant"] == qid }["wins"], "the person's round is rated")
+            assertTrue(table.none { it["entrant"] != qid && (it["wins"] as? Int ?: 0) > 0 }, "no house pair's win counts: $table")
+            platform.live.LeagueReplays.flush()
+            val record = File(league, "results.jsonl").readLines().map { org.json.simple.JSONValue.parse(it) as Map<String, Any?> }
+            assertEquals(listOf("r1-9", "r1-9", "r1-9"), record.map { it["tournament"] }, "every round on the record, the house's own too: $record")
+        } finally { platform.live.LeagueReplays.root = root; platform.live.LeagueReplays.reload() }
     }
 
     /**
@@ -445,105 +427,90 @@ class TournamentTest {
         assertEquals(Tournaments.fee(1, 8), Tournaments.owing(q.username))
     }
 
-    /** The house fills the empty seats: the lobby's champion of the bracket's kit first (an anchor as the Ladder counts
-     *  them, its own rating), then the scripted anchor's characters; two of the house meeting fight it out, the winner
-     *  told apart by its character; a person meets the champion in a real duel, in the champion's kit, rated; the house
-     *  pays and wins nothing. */
-    @Test fun theChampionsAndTheAnchorFillEmptySeatsAndPayAndWinNothing() = world {
+    /** The house fills the empty seats: the latest RL release first (the model anchor, rated on its own), then the
+     *  scripted anchor's characters; two of the house meeting fight it out, the winner told apart by its character; a
+     *  person meets the RL release in a rated round; the house pays and wins nothing; the lobby's champions sit in none. */
+    @Test fun theRlReleaseAndTheAnchorFillEmptySeatsAndPayAndWinNothing() = world {
         val (s1, s2, s3) = anchors()
+        Ladder.modelUp = true
+        val rl = Repository.getPlayerByName(Ladder.ANCHORS.first { it.id == Ladder.MODEL }.characters[0])!!
         val kit = Tournaments.next(1).format.kit!!
         val r = Tools.all.first { it.name == "env_reset" }.run(mapOf("task" to "duel_$kit", "world" to false, "champion" to true, "label" to "tn", "gallery" to 0)) as Map<String, Any?>
         val champ = Repository.getPlayerByName(((r["agents"] as List<Map<String, Any?>>)[0]["info"] as Map<String, Any?>)["player"].toString())!!
         try {
-            assertEquals(platform.rl.Gallery.spot("duel_$kit", 0), champ.location, "standing in the tournament lobby")
-            assertTrue(Tournaments.LOBBY.insideBorder(champ.location))
+            assertTrue(Tournaments.LOBBY.insideBorder(champ.location), "a champion stands in the lobby")
             val a = person("tnhouse")
             val start = coins(a)
             Tournaments.register(a, Ladder.person(a.username), 1)
             now = 3 * P
             step(2)
             val b = Tournaments.of(a.username)!!
-            val cid = Ladder.CHAMPION + platform.live.Live.key(champ)
-            assertEquals(listOf(Ladder.person(a.username).id, cid) + List(3) { Ladder.SCRIPTED }, b.seeds.filterNotNull().map { it.entrant })
+            assertEquals(listOf(Ladder.person(a.username).id, Ladder.MODEL) + List(3) { Ladder.SCRIPTED }, b.seeds.filterNotNull().map { it.entrant }, "no champion seated")
             assertTrue(b.seeds.filterNotNull().drop(1).all { it.house })
-            // seeds: the person, the champion, the anchor's three; round one: anchor against anchor (no fight here)
+            // seeds: the person, the RL release, the anchor's three; round one: anchor against anchor
             win(s3, s2)
             stepUntil(10) { b.round == 2 }
             assertEquals(1, b.out[platform.live.Live.key(s2)], "the anchor that lost is out, not the one seated first"); assertNull(b.out[platform.live.Live.key(s3)])
-            // round two: the person against that anchor, the champion against the other (no fights here)
-            win(a, s3); win(champ, s1)
-            // the final: a real duel against the champion, in its kit
-            Ladder.duel = real
-            stepUntil(60) { a.getExtension<DuelSession>(DuelSession::class.java)?.fightState == 1 }
-            assertTrue(Seat.seated(a), "in the champion's kit")
-            DuelArea.handleForfeit(a)
-            a.dialogueInterpreter.actions.removeLast().handle(a, 2)
-            stepUntil(60) { b.state == "done" }
-            assertEquals("done", b.state); assertEquals(Ladder.name(cid), b.placed[0].name())
-            assertEquals(1, Ladder.table(Ladder.KITS).first { it["entrant"] == cid }["wins"], "rated on the ladder as the champion: the person, not the anchor it beat")
-            assertFalse(Ladder.anchorDue(Ladder.person(a.username).id, Ladder.KITS), "both its matches were the house's: anchors, as the queue's share counts them")
+            // round two: the person against that anchor, the RL release against the other; the final: the person against the RL release
+            win(a, s3); win(rl, s1)
+            win(rl, a)
+            stepUntil(20) { b.state == "done" }
+            assertEquals("done", b.state); assertEquals(Ladder.MODEL, b.placed[0].entrant)
+            assertEquals(Ladder.MODEL, Tournaments.view(b)["winner"]); assertEquals("${Ladder.kitName(kit)} kits", Tournaments.view(b)["format"])
+            assertEquals(1, Ladder.table(Ladder.KITS).first { it["entrant"] == Ladder.MODEL }["wins"], "rated on the ladder as the RL release: the person, not the anchor it beat")
             stepUntil(20) { coins(a) == start }
             assertEquals(start, coins(a), "the sole payer: its own fee back, nothing to the house")
-            assertFalse(Seat.seated(a))
         } finally {
             Tools.all.first { it.name == "env_logout" }.run(mapOf("players" to listOf(champ.username)))
             stepUntil(40) { Repository.getPlayerByName(champ.username) == null }
         }
     }
 
-    /** Empty seats go to the Bench's duel bots and the RL champions at one priority, the best rated on the bracket's
+    /** Empty seats go to the Bench's duel bots and the latest RL release at one priority, the best rated on the bracket's
      *  ladder first, then to the scripted Baseline; a seated Bench bot's round is a Ladder match on its character, as its
      *  anytime matches are, and the queue holds it for its bracket meanwhile. */
-    @Test fun benchBotsAndChampionsTakeEmptySeatsByRatingBeforeTheBaseline() = world {
+    @Test fun benchBotsAndTheRlReleaseTakeEmptySeatsByRatingBeforeTheBaseline() = world {
         val (s1, s2, s3) = anchors()
-        val kit = Tournaments.next(1).format.kit!!
-        val r = Tools.all.first { it.name == "env_reset" }.run(mapOf("task" to "duel_$kit", "world" to false, "champion" to true, "label" to "tn", "gallery" to 0)) as Map<String, Any?>
-        val champ = Repository.getPlayerByName(((r["agents"] as List<Map<String, Any?>>)[0]["info"] as Map<String, Any?>)["player"].toString())!!
-        try {
-            // Given two Bench bots playing duel-kits, one rated over the champion and one under the Baseline
-            val none = Ladder.Spend(0.0, 0L, null)
-            val (opus, haiku) = listOf("opus_5_5" to "claude-opus-5-5@max", "haiku_5_5" to "claude-haiku-5-5@max").map { (c, row) ->
-                person(c, coins = 0).also { Ladder.benchQueued(platform.live.Live.key(it), Ladder.enter(Ladder.BENCH, row, "bot", "", "", "", "", none).id, Ladder.KITS, null) }
-            }
-            val ids = Ladder.benchBots().mapValues { it.value.entrant }
-            val cid = Ladder.CHAMPION + platform.live.Live.key(champ)
-            repeat(3) { Ladder.record(Ladder.KITS, ids.getValue("opus_5_5"), Ladder.SCRIPTED, ids.getValue("opus_5_5"), 100) }
-            Ladder.record(Ladder.KITS, cid, Ladder.SCRIPTED, cid, 100)
-            Ladder.record(Ladder.KITS, ids.getValue("haiku_5_5"), Ladder.SCRIPTED, Ladder.SCRIPTED, 100)
-            assertTrue(Ladder.rankOf(Ladder.KITS, ids.getValue("opus_5_5")) > Ladder.rankOf(Ladder.KITS, cid))
-            assertTrue(Ladder.rankOf(Ladder.KITS, ids.getValue("haiku_5_5")) < Ladder.rankOf(Ladder.KITS, Ladder.SCRIPTED))
-            // Then the house's seats: the two bots and the champion by rating, the Baseline after them
-            val b = Tournaments.next(1)
-            assertEquals(listOf(ids["opus_5_5"], cid, ids["haiku_5_5"]), Tournaments.house(b, 3).map { it.entrant })
-            assertEquals(listOf(ids["opus_5_5"], cid, ids["haiku_5_5"], Ladder.SCRIPTED), Tournaments.house(b, 4).map { it.entrant })
-            assertTrue(Tournaments.house(b, 8).all { it.fee == 0L }, "the house pays nothing")
-            // And when it runs, a bot's round is a Ladder match on its character (rs_rl.ladderbots plays it with ladder_step)
-            val a = person("tnbench")
-            Tournaments.register(a, Ladder.person(a.username), 1)
-            now = 3 * P
-            step(2)
-            assertEquals(listOf(ids["opus_5_5"], cid, Ladder.person(a.username).id, Ladder.SCRIPTED, Ladder.SCRIPTED, Ladder.SCRIPTED, ids["haiku_5_5"]),
-                b.seeds.filterNotNull().map { it.entrant }, "seeded by rank")
-            stepUntil(20) { Ladder.matchOf(haiku.username) != null }
-            val m = Ladder.matchOf(haiku.username)!!
-            assertEquals(ids["haiku_5_5"], m.of(platform.live.Live.key(haiku))!!.entrant); assertEquals(cid, m.foe(platform.live.Live.key(haiku))!!.entrant)
-            assertEquals(Ladder.KITS, (Ladder.state(haiku.username)["match"] as Map<String, Any?>)["ladder"])
-            // And the bot with a bye waits for its round: queued for an anytime match, it is held, not paired
-            assertTrue(Tournaments.holds(opus.username))
-            Ladder.anchoring = false // two entrants queued: they would meet each other
-            val other = person("tnbenchq")
-            Ladder.join(other.username, Ladder.person(other.username), Ladder.KITS)
-            Ladder.join(opus.username, Ladder.entrant(ids.getValue("opus_5_5"))!!, Ladder.KITS)
-            step(5)
-            assertNull(Ladder.matchOf(opus.username), "held for its tournament")
-            listOf(s1, s2, s3).forEach { assertTrue(Ladder.house(it.username)) }
-        } finally {
-            Tools.all.first { it.name == "env_logout" }.run(mapOf("players" to listOf(champ.username)))
-            stepUntil(40) { Repository.getPlayerByName(champ.username) == null }
+        Ladder.modelUp = true
+        // Given two Bench bots playing duel-kits, one rated over the RL release and one under the Baseline
+        val none = Ladder.Spend(0.0, 0L, null)
+        val (opus, haiku) = listOf("opus_5_5" to "claude-opus-5-5@max", "haiku_5_5" to "claude-haiku-5-5@max").map { (c, row) ->
+            person(c, coins = 0).also { Ladder.benchQueued(platform.live.Live.key(it), Ladder.enter(Ladder.BENCH, row, "bot", "", "", "", "", none).id, Ladder.KITS, null) }
         }
+        val ids = Ladder.benchBots().mapValues { it.value.entrant }
+        repeat(3) { Ladder.record(Ladder.KITS, ids.getValue("opus_5_5"), Ladder.SCRIPTED, ids.getValue("opus_5_5"), 100) }
+        Ladder.record(Ladder.KITS, Ladder.MODEL, Ladder.SCRIPTED, Ladder.MODEL, 100)
+        Ladder.record(Ladder.KITS, ids.getValue("haiku_5_5"), Ladder.SCRIPTED, Ladder.SCRIPTED, 100)
+        assertTrue(Ladder.rankOf(Ladder.KITS, ids.getValue("opus_5_5")) > Ladder.rankOf(Ladder.KITS, Ladder.MODEL))
+        assertTrue(Ladder.rankOf(Ladder.KITS, ids.getValue("haiku_5_5")) < Ladder.rankOf(Ladder.KITS, Ladder.SCRIPTED))
+        // Then the house's seats: the two bots and the RL release by rating, the Baseline after them
+        val b = Tournaments.next(1)
+        assertEquals(listOf(ids["opus_5_5"], Ladder.MODEL, ids["haiku_5_5"]), Tournaments.house(b, 3).map { it.entrant })
+        assertEquals(listOf(ids["opus_5_5"], Ladder.MODEL, ids["haiku_5_5"], Ladder.SCRIPTED), Tournaments.house(b, 4).map { it.entrant })
+        assertTrue(Tournaments.house(b, 8).all { it.fee == 0L }, "the house pays nothing")
+        // And when it runs, a bot's round is a Ladder match on its character (rs_rl.ladderbots plays it with ladder_step)
+        val a = person("tnbench")
+        Tournaments.register(a, Ladder.person(a.username), 1)
+        now = 3 * P
+        step(2)
+        assertEquals(listOf(ids["opus_5_5"], Ladder.MODEL, Ladder.person(a.username).id, Ladder.SCRIPTED, Ladder.SCRIPTED, Ladder.SCRIPTED, ids["haiku_5_5"]),
+            b.seeds.filterNotNull().map { it.entrant }, "seeded by rank")
+        stepUntil(20) { Ladder.matchOf(haiku.username) != null }
+        val m = Ladder.matchOf(haiku.username)!!
+        assertEquals(ids["haiku_5_5"], m.of(platform.live.Live.key(haiku))!!.entrant); assertEquals(Ladder.MODEL, m.foe(platform.live.Live.key(haiku))!!.entrant)
+        assertEquals(Ladder.KITS, (Ladder.state(haiku.username)["match"] as Map<String, Any?>)["ladder"])
+        // And the bot with a bye waits for its round: queued for an anytime match, it is held, not paired
+        assertTrue(Tournaments.holds(opus.username))
+        Ladder.anchoring = false // two entrants queued: they would meet each other
+        val other = person("tnbenchq")
+        Ladder.join(other.username, Ladder.person(other.username), Ladder.KITS)
+        Ladder.join(opus.username, Ladder.entrant(ids.getValue("opus_5_5"))!!, Ladder.KITS)
+        step(5)
+        assertNull(Ladder.matchOf(opus.username), "held for its tournament")
+        listOf(s1, s2, s3).forEach { assertTrue(Ladder.house(it.username)) }
     }
 
-    /** A bracket nobody entered runs with the house alone when the models' bots (the Bench's and the champions) fill half
+    /** A bracket nobody entered runs with the house alone when the models' bots (the Bench's and the RL release) fill half
      *  its seats, and is skipped below that; a bot seated in one running bracket takes no seat in another. */
     @Test fun aBracketNobodyEnteredRunsWhenTheModelsBotsFillHalfItsSeats() = world {
         anchors()
