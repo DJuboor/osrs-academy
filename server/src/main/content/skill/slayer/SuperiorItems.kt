@@ -54,6 +54,9 @@ object SuperiorItems {
     const val GEM_BIT = 1
     const val HEART_BIT = 2
     // 4: content.skill.Satchel.BIT, the satchel set in the Skilling master's cape
+    /** While a hood the player has (worn, carried or banked) holds a slayer helmet (content.skill.skillcapes.MaxHood): the
+     *  client lists a hood's helmet options only then. */
+    const val HOOD_BIT = 8
     const val HEART_SET = "/save:academy:imbued-heart-set"
 
     /** What the gem goes into: every slayer helmet, ringed or not, and every hood that takes one (MaxHood.HOODS, once it holds a helmet). */
@@ -139,10 +142,11 @@ object SuperiorItems {
         sendMessage(player, "You take the eternal gem out of your slayer helmet.")
     }
 
-    /** Tells the client whether the gem, the heart and the Skilling master's satchel (content.skill.Satchel) are set ([VARP]): at login (GearLogin) and when either goes in or out. */
+    /** Tells the client whether the gem, the heart, the Skilling master's satchel (content.skill.Satchel) and a hood's helmet are set ([VARP]): at login (GearLogin) and when one goes in or out. */
     @JvmStatic fun sendHeld(player: Player) = setVarp(player, VARP,
         (if (player.getAttribute(GEM_SET, false)) GEM_BIT else 0) or (if (player.getAttribute(HEART_SET, false)) HEART_BIT else 0) or
-            (if (content.skill.Satchel.isSet(player)) content.skill.Satchel.BIT else 0))
+            (if (content.skill.Satchel.isSet(player)) content.skill.Satchel.BIT else 0) or
+            (if (content.skill.skillcapes.MaxHood.anyHelmet(player)) HOOD_BIT else 0))
 
     /** Teleport > Task master on a helmet or a hood holding one: [teleportToMaster], with no cooldown once the gem is set. */
     fun helmetTeleport(player: Player, helmet: Item) {

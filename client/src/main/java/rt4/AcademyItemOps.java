@@ -22,8 +22,9 @@ package rt4;
  *
  * A slayer helmet's or hood's Remove gem is listed only while an eternal gem is set in it, and a Max cape's Invigorate
  * and Remove heart only while an imbued heart is: the world sets [GEM_BIT] and [HEART_BIT] of [HELD_VARP]
- * (the server's content.slayer.SuperiorItems.VARP). An obj with param 9508 (the Skilling master's cape) lists its options only
- * while those bits of that varp are set: the satchel is in it (the server's content.skilling.Satchel.BIT).
+ * (the server's content.slayer.SuperiorItems.VARP). An obj with param 9508 lists its options only while those bits of that
+ * varp are set: the Skilling master's cape while the satchel is in it (the server's content.skilling.Satchel.BIT), a Max or
+ * skillcape hood while a hood holds a slayer helmet (SuperiorItems.HOOD_BIT).
  */
 public final class AcademyItemOps {
 	/** A menu action no 530 entry uses, below 1000 so the sort keeps these rows among the item's own. */
