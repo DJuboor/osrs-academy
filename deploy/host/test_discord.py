@@ -153,24 +153,27 @@ def test_each_model_new_to_the_board_gets_a_post_and_a_new_benchs_board_tells_th
     assert posts == [] and len(discord.bench(league([opus]), cleared, NOW, SITE)[0]) == 1
 
 
-def test_a_release_tells_its_mean_and_only_what_moved_past_the_intervals():
+def test_a_release_tells_what_moved_past_the_intervals_and_its_known_failures():
     s = lambda v, w=10: {"value": v, "low": v - w, "high": v + w}
+    card = "# b-2\n\nKnown failures:\n\n- **Castle Wars:** its team loses (6-10). More words.\n- **Live play is\n  unmeasured:** the Bench plays the kernel.\n\nAfter."
     site = {"/api/league/releases": {"a/1": "1.9.0"}, "/research/files/benchmark/a-1.json": {"scores": {"corp": s(900), "jad": s(1000), "clan-wars": s(990)}},
-            "/research/files/benchmark/b-2.json": {"scores": {"corp": s(1600), "jad": s(1010), "clan-wars": s(860)}}}
+            "/research/files/benchmark/b-2.json": {"scores": {"corp": s(1600), "jad": s(1010), "clan-wars": s(860)}}, "/research/files/models/b-2.md": card}
     posts, state = discord.releases(site.__getitem__, None, NOW, SITE)
     assert posts == []
     site["/api/league/releases"] = {"b/2": "1.10.0", "a/1": "1.9.0"}
     posts, state = discord.releases(site.__getitem__, state, NOW, SITE)
-    (_, body), = posts
-    assert body["embeds"][0]["title"] == "RL v1.10.0" and body["embeds"][0]["description"].splitlines() == [
-        "Bench mean 1,157, v1.9.0 had 963", "Up: Corp 900 to 1,600", "Down: Clan Wars 990 to 860", "[Model card](https://x.org/research/view/models/b-2.md)"]
+    (channel, body), = posts
+    e = body["embeds"][0]
+    assert channel == "lab" and e["title"] == "🧠 RL v1.10.0: Bench 1,157, up from 963" and e["url"] == "https://x.org/research/view/models/b-2.md"
+    assert {f["name"]: f["value"] for f in e["fields"]} == {"Better at": "Corp 900 → 1,600", "Worse at": "Clan Wars 990 → 860",
+                                                         "Known failures": "• **Castle Wars:** its team loses (6-10).\n• **Live play is unmeasured:** the Bench plays the kernel."}
     assert discord.releases(site.__getitem__, state, NOW, SITE)[0] == []
     # two more the same day wait, and the next day's post is the newest's alone, against the last one told
     site |= {f"/research/files/benchmark/{n}.json": {"scores": {"corp": s(v)}} for n, v in (("c-3", 1650), ("d-4", 1700))}
-    site["/api/league/releases"] |= {"c/3": "1.11.0", "d/4": "1.12.0"}
+    site |= {"/api/league/releases": site["/api/league/releases"] | {"c/3": "1.11.0", "d/4": "1.12.0"}, "/research/files/models/d-4.md": "No list."}
     assert discord.releases(site.__getitem__, state, NOW + 3600, SITE) == ([], state)
     (_, body), = discord.releases(site.__getitem__, state, NOW + 90000, SITE)[0]
-    assert body["embeds"][0]["title"] == "RL v1.12.0" and "Up: Corp 1,600 to 1,700" in body["embeds"][0]["description"]
+    assert body["embeds"][0]["title"] == "🧠 RL v1.12.0: Bench 1,700, up from 1,157" and body["embeds"][0]["fields"][0]["value"] == "Corp 1,600 → 1,700"
 
 
 def test_a_refused_post_is_dropped_and_one_discord_could_not_take_waits(api):

@@ -280,8 +280,15 @@ def bench(get, old: dict | None, now: float, site: str) -> tuple[list, dict]:
     return posts, {"version": version, "models": (known + [n for n in rows if n not in known])[-KEPT:], "first": first}
 
 
+def failures(card: str) -> list[str]:
+    """A model card's known failures (the list after "Known failures:"), each the first sentence of its item."""
+    items = card.split("Known failures:", 1)[1].strip().split("\n\n")[0].split("\n- ") if "Known failures:" in card else []
+    return [re.match(r".+?[.!?](?=\s|$)|.+", " ".join(i.removeprefix("- ").split()))[0] for i in items if i.strip()]
+
+
 def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict | None]:
-    """The newest release, against the last one told: one post a day, however many came out in it."""
+    """The newest release in #lab, against the last one told: one post a day, however many came out in it. It says what
+    moved on the Bench past the intervals and where the model card says it still loses."""
     versions = {n: v for n, v in ((k.replace("/", "-"), v) for k, v in get("/api/league/releases").items()) if re.fullmatch(r"[\w.-]+", n) and re.fullmatch(r"\d+(\.\d+)*", v)}
     if not versions:
         return [], old  # the site could not read its list
@@ -301,12 +308,17 @@ def releases(get, old: dict | None, now: float, site: str) -> tuple[list, dict |
     mean = lambda d: sum(x["value"] for x in d.values()) / len(d)
     both = sorted((t for t in s if t in p), key=lambda t: -abs(s[t]["value"] - p[t]["value"]))
     # what moved: the tasks whose 95% intervals are apart
-    part = lambda ts: ", ".join(f"{task(t)} {num(p[t]['value'])} to {num(s[t]['value'])}" for t in ts[:6])
+    part = lambda ts: "\n".join(f"{task(t)} {num(p[t]['value'])} → {num(s[t]['value'])}" for t in ts[:6])
     up, down = [t for t in both if s[t]["low"] > p[t]["high"]], [t for t in both if s[t]["high"] < p[t]["low"]]
-    post = ["lab", embed(f"RL v{versions[n]}", [
-        *([f"Bench mean {num(mean(s))}" + (f", v{versions[before]} had {num(mean(p))}" if p else "")] if s else []),
-        *([f"Up: {part(up)}"] if up else []), *([f"Down: {part(down)}"] if down else []),
-        f"[Model card]({site}/research/view/models/{n}.md)"], f"{site}/rl")]
+    try:
+        lost = failures(get(f"/research/files/models/{n}.md"))
+    except HTTPError:
+        lost = []
+    title = f"🧠 RL v{versions[n]}" + (f": Bench {num(mean(s))}" + (f", up from {num(mean(p))}" if p and mean(s) > mean(p) else f", v{versions[before]} had {num(mean(p))}" if p else "") if s else "")
+    post = ["lab", embed(title, [f"[Model card]({site}/research/view/models/{n}.md) · [Weights]({site}/research/files/models/{n}.pt) · [The RL model]({site}/rl)"],
+                         f"{site}/research/view/models/{n}.md", color=GREEN, footer={"text": f"{n} · Bench ratings, 95% intervals"},
+                         fields=fields(("Better at", part(up)), ("Worse at", part(down)))
+                         + [{"name": "Known failures", "value": "\n".join(f"• {x}" for x in lost[:3])[:1024], "inline": False}] * bool(lost))]
     return [post], {"told": n, "at": now}
 
 
@@ -499,8 +511,10 @@ def main() -> int:
                 tmp.replace(path)
 
         def get(p: str):
+            """A path of the site's, parsed; a markdown file as its text."""
             with urllib.request.urlopen(urllib.request.Request(o.site + p, headers={"User-Agent": "rs-discord"}), timeout=20) as r:
-                return json.loads(r.read(16 << 20))
+                body = r.read(16 << 20)
+            return body.decode() if p.endswith(".md") else json.loads(body)
 
         def commits(repo: str) -> list:
             with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{repo}/commits?per_page=100", headers={"User-Agent": "rs-discord"}), timeout=20) as r:

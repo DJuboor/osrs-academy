@@ -355,7 +355,7 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
     Tournament a player entered, six a day at most.
   - #bench: each model new to the board (its rank, rating, best and weakest tasks, a run's cost); a board cleared for a
     rerun, or of a new Bench version, tells each model again.
-  - #lab: releases, one a day at most.
+  - #lab: a release, one a day at most: what moved past the intervals and the model card's known failures.
 - **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
 - **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
   Bench's bots); a player is counted or "a player", and no match or replay with one on a side is shown.
