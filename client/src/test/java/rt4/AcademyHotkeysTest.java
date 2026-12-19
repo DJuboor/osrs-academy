@@ -81,4 +81,47 @@ public class AcademyHotkeysTest {
 			InterfaceList.keyQueueSize = 0;
 		}
 	}
+	/** A tab's key closes the toolbelt's panel, which is open as the inventory's tab (a player's report: it stayed up when
+	 *  the inventory's key closed the inventory). */
+	@Test
+	public void aTabKeyClosesTheToolbelt() {
+		HashTable savedOpen = InterfaceList.openInterfaces;
+		Component[][] savedComponents = InterfaceList.components;
+		int savedState = client.gameState, savedKey = AcademyHotkeys.keys[3], savedTop = InterfaceList.topLevelInterface;
+		Runnable savedCloser = AcademyToolbelt.closer;
+		int[] closed = {0};
+		try {
+			InterfaceList.openInterfaces = new HashTable(8);
+			InterfaceList.components = new Component[1000][];
+			ComponentPointer p = new ComponentPointer();
+			p.interfaceId = AcademyToolbelt.PANEL; // the toolbelt in the single tab's place
+			p.type = 0;
+			InterfaceList.openInterfaces.put(p, 746L << 16 | 76);
+			Component inventory = new Component();
+			inventory.id = 746 << 16 | 44;
+			inventory.ops = new JagString[] {JagString.of("Inventory")};
+			inventory.properties = new ServerActiveProperties(0, -1); // no op the world hears: the test sends nothing
+			InterfaceList.components[746] = new Component[] {inventory};
+			InterfaceList.topLevelInterface = 746;
+			AcademyToolbelt.closer = () -> closed[0]++;
+			client.gameState = 30;
+			AcademyHotkeys.keys[3] = 4; // Inventory on F4
+			InterfaceList.keyCodes[0] = 4;
+			InterfaceList.keyChars[0] = -1;
+			InterfaceList.keyQueueSize = 1;
+
+			AcademyHotkeys.filterKeys();
+
+			assertEquals("the key fired", 0, InterfaceList.keyQueueSize);
+			assertEquals("the toolbelt closed", 1, closed[0]);
+		} finally {
+			InterfaceList.openInterfaces = savedOpen;
+			InterfaceList.components = savedComponents;
+			InterfaceList.topLevelInterface = savedTop;
+			AcademyToolbelt.closer = savedCloser;
+			client.gameState = savedState;
+			AcademyHotkeys.keys[3] = savedKey;
+			InterfaceList.keyQueueSize = 0;
+		}
+	}
 }

@@ -104,6 +104,7 @@ public final class AcademyHotkeys {
 		Component button = tabButton(tab);
 		if (button != null) {
 			AcademyCopilot.closeTab();
+			AcademyToolbelt.tabChosen();
 			ClientProt.sendButtonClick(JagString.EMPTY, -1, 1, AcademyFriends.tabButton(button.id)); // the Friends key opens the list viewed last
 		}
 	}
