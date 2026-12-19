@@ -58,6 +58,9 @@ object Crafts {
     const val ESSENCE = 17776; const val VIAL = 17490; const val VIAL_OF_WATER = 17492
     // the overworld's anims: smelt, hammer, spin, sew, fletch, string, runecraft (601's), mix
     const val SMELT_ANIM = 3243; const val SMITH_ANIM = 898; const val SPIN_ANIM = 894; const val SEW_ANIM = 1249
+    /** The sound each making plays with its seq, where the seq has none of its own: the furnace's and the wheel's, as the overworld's
+     *  smelting and spinning play them (SmeltingPulse, SpinningPulse); the anvil's seq carries its own hammer. */
+    val SOUNDS = mapOf(SMELT_ANIM to org.rs09.consts.Sounds.FURNACE_2725, SPIN_ANIM to org.rs09.consts.Sounds.SPINNING_2590)
     const val FLETCH_ANIM = 1248; const val STRING_ANIM = 6678; const val MIX_ANIM = 363
     const val IMBUE_RUNES = 13659; const val IMBUE_STAFF = 13662; const val IMBUE_SPOT = 2571
 
@@ -228,13 +231,13 @@ object Crafts {
     /** Makes up to [n] of [c], one each [TICKS] ticks with [anim]; [p]'s next action stops it. */
     fun make(p: Player, c: Craft, n: Int, anim: Int) {
         if (n < 1 || !c.once(p)) return
-        animate(p, anim)
+        animate(p, anim); SOUNDS[anim]?.let { playAudio(p, it) }
         if (n == 1) return
         p.pulseManager.run(object : Pulse(TICKS, p) {
             var left = n - 1
             override fun pulse(): Boolean {
                 if (!c.once(p)) return true
-                animate(p, anim)
+                animate(p, anim); SOUNDS[anim]?.let { playAudio(p, it) }
                 return --left <= 0
             }
         })

@@ -501,6 +501,13 @@ internal class Rs575Porter(
         id
     }
 
+    /**
+     * 601's Dungeoneering pickaxe and hatchet seqs (13074-13084, 13118-13128): their frame sounds are 530's own sounds at
+     * 530's ids (MINE1-6 and WOODCHOP1-6, the very list 530's pickaxe and hatchet seqs carry), so they keep them and a
+     * floor's mining and woodcutting sound as the overworld's do. Every other seq's sounds are dropped.
+     */
+    private val SEQ_SOUNDS_601 = (13074..13084) + (13118..13128)
+
     fun seqOps(s: Int, ids: Rs575Ids): Ops = Rs575Def.split("seq", file("seq/$s.dat"), build).mapNotNull { (op, p) ->
         when (op) {
             1, 12 -> {
@@ -510,7 +517,7 @@ internal class Rs575Porter(
                 for (i in 0 until n) q.put16(start + 2 * i, frameset(u16(p, start + 2 * i), ids))
                 op to q
             }
-            13 -> null.also { notes += "seq $s: its sounds dropped (575's sound ids)" }
+            13 -> if (build == 601 && s in SEQ_SOUNDS_601) op to p else null.also { notes += "seq $s: its sounds dropped (575's sound ids)" }
             in 17..20 -> null // 601's, which 530's SeqType hasn't
             6, 7 -> { val o = u16(p, 0); when {
                 o == 0xffff || o <= RS530_LAST.OBJ -> op to p
