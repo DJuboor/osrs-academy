@@ -296,7 +296,7 @@ minutes); `just status` prints the same table on demand.
 | `http.wiki`, `http.web` | | silent, or a 5xx |
 | `tls`: every public name's certificate | under 14 days left | under 7, or invalid |
 | `disk./`, `disk.data` (space and inodes) | 80% | 90% |
-| `memory`, `swap`, `load` (five-minute, a core) | under 15% free; swap over 50%; 1.5 | under 7% free; 3 |
+| `memory`, `swap`, `load` (five-minute, a core) | under 15% free; over 100 MB written out to swap in 5 minutes, two runs in a row (how full swap is is shown, not judged); 1.5 | under 7% free; 3 |
 | `backup.<w>`, `prune` | | failed, cut short, not uploaded, or none in 26 hours |
 | restarts (`health.log`, Docker's counts) | | told once each |
 

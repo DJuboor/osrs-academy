@@ -103,11 +103,33 @@ def test_a_backup_that_failed_was_not_uploaded_or_is_old_is_an_alert(tmp_path):
     assert {r["level"] for r in monitor.jobs(cfg, tmp_path, T, time.time())} == {"ok"}
 
 
+def test_swap_is_judged_by_what_is_written_out_to_it_never_by_how_full_it_is():
+    # Given a swap 64% full of idle pages (the false alarm of a machine with two thirds of its memory free)
+    mem, state, mb = {"SwapTotal": 8_388_608, "SwapFree": 3_019_899}, {}, lambda n: int(n * 1e6 / monitor.PAGE)
+    look = lambda pages, at: monitor.swapping(mem, pages, T, state, at)
+    # Then the first run only shows how full it is, and nothing written out stays ok however full
+    first = look(1000, 0)
+    assert first["level"] == "ok" and first["value"] == "64% of 8.6 GB in use"
+    assert look(1000, 300)["level"] == "ok" and look(1000 + mb(10), 600)["value"].endswith("; 10 MB written out in 5 min")
+    # When 150 MB a run is pushed out, run after run: a warning, told once it held for two runs
+    told, pages = [], 1000 + mb(10)
+    for at in (900, 1200, 1500):
+        pages += mb(150)
+        told.append(monitor.changes([look(pages, at)], state, {}))
+    assert [len(t) for t in told] == [0, 1, 0] and told[1][0].startswith("WARN") and "150 MB written out" in told[1][0]
+    # and a run's worth is measured as five minutes, whatever the gap
+    assert look(pages + mb(100), 1650)["value"].endswith("200 MB written out in 5 min")
+    # a reboot (the count starts again) and a gap of hours only show how full it is
+    assert look(5, 1950)["level"] == "ok" and look(5 + mb(500), 9999)["level"] == "ok"
+    # and off Linux (no /proc/vmstat) it says how full it is
+    assert monitor.swapping(mem, None, T, {})["value"] == "64% of 8.6 GB in use"
+
+
 def test_an_alert_reaches_the_webhook_and_one_nothing_took_is_kept_for_the_next_run(tmp_path, server, monkeypatch, capsys):
     # Given a host with a full disk threshold of 0 (every disk is "full"), a load, memory and swap no machine reaches (the
     # test runs on a real one: a busy Mac's load was a second alert, a Linux box's swap in use another), and a webhook
     cfg = {"name": "example.org", "data_dir": str(tmp_path), "worlds": [],
-           "thresholds": {"disk_warn": 0, "disk_alert": 0, "load_warn": 1e9, "load_alert": 1e9, "mem_warn": -1, "mem_alert": -1, "swap_warn": 1e9, "digest_hour": -1},
+           "thresholds": {"disk_warn": 0, "disk_alert": 0, "load_warn": 1e9, "load_alert": 1e9, "mem_warn": -1, "mem_alert": -1, "swapout_warn_mb": 1e9, "digest_hour": -1},
            "alerts": {"discord_webhook": f"http://127.0.0.1:{server.server_port}/hook"}}
     (tmp_path / "monitor.json").write_text(json.dumps(cfg))
     run = lambda *a: (monkeypatch.setattr("sys.argv", ["monitor.py", str(tmp_path / "monitor.json"), *a]), monitor.main())

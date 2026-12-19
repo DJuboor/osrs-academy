@@ -51,7 +51,7 @@ except Exception:
 DEFAULTS = {
     "disk_warn": 80, "disk_alert": 90,      # percent used, of space and of inodes
     "mem_warn": 15, "mem_alert": 7,         # percent of memory still available
-    "swap_warn": 50,                        # percent of swap in use
+    "swapout_warn_mb": 100,                 # MB written out to swap in five minutes, two runs in a row (how full is not judged)
     "load_warn": 1.5, "load_alert": 3.0,    # the five-minute load for each core
     "tick_warn": 0.5, "tick_alert": 1.0,    # a tick's mean work as a share of the tick's length
     "queue_warn_ms": 5000,                  # the oldest call waiting for the game thread
@@ -65,6 +65,10 @@ DEFAULTS = {
     "recap_counts": False,                  # the daily summary also counts restarts, time offline, speed, alerts (recap.py)
 }
 RANK = {"ok": 0, "warn": 1, "alert": 2}
+try:
+    PAGE = os.sysconf("SC_PAGE_SIZE")  # /proc/vmstat counts pages
+except (AttributeError, OSError, ValueError):
+    PAGE = 4096
 Row = dict  # key, level, value, and `hold`: the runs a new level must last before it is told
 
 
@@ -174,7 +178,32 @@ def world(w: dict, t: dict, started: float, state: dict, day: dict) -> list[Row]
                                               f"queue {m.get('gameQueue', 0)} (oldest {oldest:.0f} ms)", hold=2)]
 
 
-def machine(data: Path, t: dict) -> list[Row]:
+def swapped_out() -> int | None:
+    """The pages written out to swap since boot (/proc/vmstat pswpout); None off Linux."""
+    try:
+        return next(int(l.split()[1]) for l in Path("/proc/vmstat").read_text().splitlines() if l.startswith("pswpout "))
+    except (OSError, StopIteration, ValueError, IndexError):
+        return None
+
+
+def swapping(mem: dict, pages: int | None, t: dict, state: dict, now: float | None = None) -> Row:
+    """Swap, judged by what is written out to it, never by how full it is: Linux parks idle pages in swap and leaves them
+    there until they are needed, so a full swap on a machine with memory to spare says nothing. Pages pushed out run after
+    run do: the kernel is short of memory. The MB written out since the last run, as five minutes' worth; a warning holds
+    for two runs. The first run, a reboot (the count starts again) and a long gap only show how full it is."""
+    now = time.time() if now is None else now
+    used = 100 * (mem["SwapTotal"] - mem["SwapFree"]) / mem["SwapTotal"]
+    full = f"{used:.0f}% of {size(mem['SwapTotal'] * 1024)} in use"
+    if pages is None:
+        return row("swap", "ok", full)
+    last, state["swapout"] = state.get("swapout"), [pages, now]
+    if not last or pages < last[0] or not 60 <= now - last[1] <= 1800:
+        return row("swap", "ok", full)
+    out = (pages - last[0]) * PAGE * 300 / (now - last[1])
+    return row("swap", grade(out / 1e6, t["swapout_warn_mb"]), f"{full}; {size(out)} written out in 5 min", hold=2)
+
+
+def machine(data: Path, t: dict, state: dict) -> list[Row]:
     """Disk and inodes on / and the data directory; memory, swap and load."""
     rows, seen = [], set()
     for label, path in (("/", Path("/")), ("data", data)):
@@ -195,8 +224,7 @@ def machine(data: Path, t: dict) -> list[Row]:
         rows.append(row("memory", "alert" if free < t["mem_alert"] else "warn" if free < t["mem_warn"] else "ok",
                         f"{free:.0f}% available of {size(mem['MemTotal'] * 1024)}", hold=2))
         if mem.get("SwapTotal"):
-            swap = 100 * (mem["SwapTotal"] - mem["SwapFree"]) / mem["SwapTotal"]
-            rows.append(row("swap", grade(swap, t["swap_warn"]), f"{swap:.0f}% of {size(mem['SwapTotal'] * 1024)} in use", hold=2))
+            rows.append(swapping(mem, swapped_out(), t, state))
     except (OSError, KeyError, ValueError):
         pass  # not Linux: a checkout's own machine
     load, cores = os.getloadavg(), os.cpu_count() or 1
@@ -293,7 +321,7 @@ def collect(cfg: dict, state: dict) -> tuple[list[Row], list[str]]:
     for name, port in cfg.get("http", {}).items():
         status, _ = fetch(f"http://127.0.0.1:{port}/")
         rows.append(row(f"http.{name}", "ok" if 200 <= status < 500 else "alert", f"answers {status}" if status else "silent", hold=2))
-    rows += certificates(cfg.get("tls", []), t) + machine(data, t) + jobs(cfg, data, t, state["first"])
+    rows += certificates(cfg.get("tls", []), t) + machine(data, t, state) + jobs(cfg, data, t, state["first"])
     health_restarts(data, state, events)
     day["restarts"] += len(events)
     state["today"] = today
