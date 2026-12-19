@@ -1,0 +1,5 @@
+# What runs or decides how the worlds run on the hosts: a pull request touching it needs the owner's review
+/deploy/ @DJuboor
+/.github/ @DJuboor
+justfile @DJuboor
+/server/data/academy/presets.json @DJuboor
