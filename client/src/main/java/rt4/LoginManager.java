@@ -659,6 +659,7 @@ public class LoginManager {
 		WorldMap.clear(false);
 		System.gc();
 		MidiPlayer.playFadeOut();
+		AcademyJingle.stop(); // academy
 		MidiPlayer.jingle = false;
 		MusicPlayer.groupId = -1;
 		AreaSoundManager.clear(true);

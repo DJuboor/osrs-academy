@@ -766,7 +766,7 @@ public final class client extends GameShell {
 		}
 		AudioChannel.init(Preferences.stereo);
 		musicChannel = AudioChannel.create(GlobalConfig.AUDIO_SAMPLE_RATE, signLink, canvas, 0);
-		musicChannel.setStream(musicStream);
+		musicChannel.setStream(AcademyJingle.mixer(musicStream)); // academy: the music and the jingles
 		soundChannel = AudioChannel.create(2048, signLink, canvas, 1);
 		soundChannel.setStream(soundStream);
 	}
@@ -1509,7 +1509,7 @@ public final class client extends GameShell {
 			musicStream = new MidiPcmStream();
 			musicStream.init();
 			musicChannel = AudioChannel.create(GlobalConfig.AUDIO_SAMPLE_RATE, GameShell.signLink, GameShell.canvas, 0);
-			musicChannel.setStream(musicStream);
+			musicChannel.setStream(AcademyJingle.mixer(musicStream)); // academy: the music and the jingles
 			MidiPlayer.init(musicStream, js5Archive15, js5Archive14, js5Archive4);
 			soundChannel = AudioChannel.create(2048, GameShell.signLink, GameShell.canvas, 1);
 			soundStream = new MixerPcmStream();
@@ -1741,6 +1741,7 @@ public final class client extends GameShell {
 			js5MasterIndex.processResourceProviders();
 		}
 		MidiPlayer.loop();
+		AcademyJingle.tick(); // academy: a jingle's own stream
 		audioLoop();
 		Keyboard.loop();
 		Mouse.loop();
