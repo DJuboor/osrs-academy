@@ -92,7 +92,7 @@ class ThievingListeners : InteractionListener {
 
                 node.asNpc().face(null)
             } else {
-                playAudio(player, Sounds.PICK_2581)
+                playAudioNearby(player, Sounds.PICK_2581)
                 player.lock(2)
                 content.activity.courtcases.CourtCases.pickpocket(player, pickpocketData)?.let { lootTable.add(it) } // academy: Court Cases' summons (2010)
                 content.minigame.roguesden.RoguesDen.doubleLoot(player, lootTable) // academy: rogue equipment doubles the haul (15% a piece worn, always with all five)

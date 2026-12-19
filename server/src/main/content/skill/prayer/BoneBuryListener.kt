@@ -29,7 +29,7 @@ class BoneBuryListener : InteractionListener {
             delayClock(player, Clocks.SKILLING, 2)
             sendMessage(player, "You dig a hole in the ground.")
             animate(player, Animations.HUMAN_BURYING_BONES_827)
-            playAudio(player, Sounds.BONES_DOWN_2738)
+            playAudioNearby(player, Sounds.BONES_DOWN_2738)
 
             // A strong queue is required in the event a player moves immediately after clicking the bones
             queueScript(player, 1, QueueStrength.STRONG) {

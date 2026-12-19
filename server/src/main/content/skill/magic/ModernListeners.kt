@@ -189,7 +189,7 @@ class ModernListeners : SpellListener("modern"){
             }
         }
         visualizeSpell(player,BONE_CONVERT_ANIM, BONE_CONVERT_GFX)
-        playAudio(player, Sounds.BONES_TO_BANANAS_ALL_114)
+        playAudioNearby(player, Sounds.BONES_TO_BANANAS_ALL_114)
         removeRunes(player)
         addXP(player,if(bananas) 25.0 else 65.0)
         setDelay(player,false)
@@ -231,7 +231,7 @@ class ModernListeners : SpellListener("modern"){
         player.lock(3)
         removeRunes(player)
         addXP(player,53.0)
-        playAudio(player, Sounds.SUPERHEAT_ALL_190)
+        playAudioNearby(player, Sounds.SUPERHEAT_ALL_190)
         showMagicTab(player)
         player.pulseManager.run(SmeltingPulse(player, item, bar, 1, true))
         setDelay(player,false)
@@ -267,7 +267,7 @@ class ModernListeners : SpellListener("modern"){
                 visualize(player, if (high) HIGH_ALCH_ANIM else LOW_ALCH_ANIM, if (high) HIGH_ALCH_GFX else LOW_ALCH_GFX)
             }
         }
-        playAudio(player, if (high) Sounds.HIGH_ALCHEMY_97 else Sounds.LOW_ALCHEMY_98)
+        playAudioNearby(player, if (high) Sounds.HIGH_ALCHEMY_97 else Sounds.LOW_ALCHEMY_98)
         player.dispatch(ItemAlchemizationEvent(item.id, high))
         if (player.inventory.remove(Item(item.id, 1)) && coins.amount > 0) {
             player.inventory.add(coins)

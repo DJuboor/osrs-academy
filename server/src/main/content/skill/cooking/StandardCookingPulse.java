@@ -194,7 +194,7 @@ public class StandardCookingPulse extends Pulse {
                 player.getInventory().add(CookableItems.getBurnt(initial));
             }
             player.getPacketDispatch().sendMessage(getMessage(initialItem, productItem, burned));
-            playAudio(player, Sounds.FRY_2577);
+            playAudioNearby(player, Sounds.FRY_2577);
             animate();
             return true;
         }

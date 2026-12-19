@@ -16,6 +16,7 @@ import org.rs09.consts.Sounds;
 import java.util.Random;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.playAudioNearby;
 
 /**
  * Handles the butterfly net catch pulse.
@@ -86,7 +87,7 @@ public final class BNetPulse extends SkillPulse<NPC> {
 		if (ticks < 1) {
 			boolean clay = content.minigame.stealingcreation.StealingCreationRewards.toolInUse(player, content.minigame.stealingcreation.StealingCreationRewards.NET) != -1; // academy: a clay net's own swing
 			player.animate(clay ? new Animation(content.minigame.stealingcreation.StealingCreationRewards.NET_ANIMATION) : ANIMATION);
-			playAudio(player, Sounds.HUNTING_BUTTERFLYNET_2623);
+			playAudioNearby(player, Sounds.HUNTING_BUTTERFLYNET_2623);
 		}
 	}
 
