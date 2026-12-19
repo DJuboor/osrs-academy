@@ -96,6 +96,7 @@ object Supplies {
     fun lay(d: Dungeon) {
         val rnd = kotlin.random.Random(d.seed xor 0x7ab1e)
         StartRoom.lay(d, rnd)
+        if (core.ServerConstants.DG_START_ONE_SET) return  // the start room's one set (StartRoom.party) is all its tables hold
         val base = d.map.roomBase(d.layout.start)
         val tiles = (0 until 16).flatMap { x -> (0 until 16).map { y -> base.transform(x, y, 0) } }
             .filter { l -> core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, -1, 10)?.name == "Table" }.shuffled(rnd)
@@ -108,7 +109,8 @@ object Supplies {
     fun kit(p: Player, s: DungeonSettings): List<Pair<String, Int>> {
         val melee = maxOf(getStatLevel(p, Skills.ATTACK), getStatLevel(p, Skills.STRENGTH))
         val ranged = getStatLevel(p, Skills.RANGE); val magic = getStatLevel(p, Skills.MAGIC)
-        val armour = s.complexity <= 3; val weapons = s.complexity <= 2
+        // with world.dg_start_one_set the start room's tables hold the gear (StartRoom), none of it in a pack
+        val armour = s.complexity <= 3 && !core.ServerConstants.DG_START_ONE_SET; val weapons = s.complexity <= 2 && !core.ServerConstants.DG_START_ONE_SET
         val kit = ArrayList<Pair<String, Int>>()
         when {
             magic > melee && magic >= ranged -> {
