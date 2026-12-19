@@ -71,6 +71,7 @@ Rewards (or "I'd like to see your rewards.") opens the same window as a Slayer m
 Both cost what Slayer's do: 2009's 30 and 100 points times the world's points dial (x{{World|slayer_points}} here).
 * '''Cancel''' your task for {{World|point_price|30}} points; you may get it again.
 * '''Block''' it for {{World|point_price|100}} points; you won't get it again while it is blocked. Unblock a row for free. Block slots open with quest points, as Slayer's do: up to eight, the first four at 50, 100, 150 and 200 quest points (less on a world with fewer quests), the last with every quest done. Skilling and Slayer tasks are blocked separately.
+* '''Block skill''' blocks every task of your task's skill for {{World|point_price|250}} points, in one block slot: you get no task of that skill again until you unblock it.
 * Neither breaks your run of tasks in a row.
 The satchel's (or cape's) Get new task offers the same cancel, for {{World|point_price|30}} points, when you still have a task.
 
