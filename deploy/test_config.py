@@ -1141,3 +1141,34 @@ def test_the_public_services_and_the_worlds_run_without_capabilities():
     for name in ("net", "server"):
         assert (world[name]["cap_drop"], world[name]["security_opt"]) == (["ALL"], ["no-new-privileges:true"]), name
     assert world["db"]["security_opt"] == ["no-new-privileges:true"] and "cap_drop" not in world["db"]
+
+
+def test_the_hardening_switches_are_off_unless_set_and_the_no_ai_example_sets_them(tmp_path):
+    # Given a config that names none of them
+    c = conf(tmp_path, "worlds:\n  express: {id: 6}\ndomain: example.org\n")
+    # Then the host agent runs, the viewer as before, the secrets' copy stays, the backup is at 04:30, Caddy names itself
+    assert [config.get(c, k) for k in ("host_agent", "viewer_unprivileged", "services_env_copy", "backup_cron")] == ["true", "", "true", "30 4"]
+    assert "header -Server" not in config.caddyfile(c)
+    # Given the no-AI example
+    c = conf(tmp_path, no_ai_sample())
+    assert [config.get(c, k) for k in ("host_agent", "viewer_unprivileged", "services_env_copy", "backup_cron")] == ["", "true", "", "30 4"]
+    # Then every site the proxy answers drops the Server header
+    sites = re.findall(r"(?m)^([^\s{#][^\n]*) \{\n\theader -Server\n", config.caddyfile(c))
+    assert len(sites) == len(re.findall(r"(?m)^[^\s{#][^\n]* \{\n", config.caddyfile(c))) and sites
+    # And a backup time that is not a time is refused
+    with pytest.raises(SystemExit, match="backup_at"):
+        config.backup_cron({"backup_at": "25:00"})
+    assert config.backup_cron({"backup_at": "01:45"}) == "45 1"
+
+
+def test_without_the_host_agent_the_website_keeps_every_other_volume():
+    # services.no-hostagent.yml replaces web's volumes whole: they are services.yml's less the host agent's folder
+    base = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]["web"]["volumes"]
+    text = (ROOT / "deploy/docker/services.no-hostagent.yml").read_text().replace("!override", "").replace("!reset", "")
+    off = yaml.safe_load(text)["services"]["web"]
+    assert off["volumes"] == [v for v in base if ":/hostagent" not in v]
+    assert off["group_add"] == [] and off["environment"] == {"HOSTAGENT_TOKEN": ""}
+    viewer = yaml.safe_load((ROOT / "deploy/docker/services.viewer.yml").read_text())["services"]["viewer"]
+    assert viewer["cap_drop"] == ["ALL"] and viewer["user"].startswith("${HOST_UID")
+    stack = (ROOT / "deploy/stack.sh").read_text()
+    assert 'dc="$dc -f deploy/docker/services.no-hostagent.yml"' in stack and 'dc="$dc -f deploy/docker/services.viewer.yml"' in stack
