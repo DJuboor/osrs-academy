@@ -48,4 +48,20 @@ class BoardBugsTest {
             Assertions.assertTrue(content.area.mudskipperpoint.MogreCamp.mayAssignMogres(p))
         }
     }
+    @Test fun aStaffsStylesKeepTheSpellbookVarbit() {
+        // a staff's styles set varp 439, whose low two bits are 530's spellbook (varbit 357): defensive set them to 3, a
+        // book the magic tab's layout script (2059) has no struct for ("Clientscript error"), and the others to 0, the
+        // standard book's layout over the Lunar or Ancient spells
+        TestUtils.getMockPlayer("staffbook").use { p ->
+            p.spellBookManager.setSpellBook(core.game.node.entity.player.link.SpellBookManager.SpellBook.LUNAR)
+            p.spellBookManager.update(p)
+            p.equipment.replace(core.game.node.item.Item(org.rs09.consts.Items.STAFF_OF_AIR_1381), 3)
+            val weapon = p.getExtension<core.game.node.entity.combat.equipment.WeaponInterface>(core.game.node.entity.combat.equipment.WeaponInterface::class.java)
+            weapon.updateInterface()
+            for (button in 1..4) {
+                weapon.setAttackStyle(button)
+                Assertions.assertEquals(2, core.api.getVarbit(p, 357), "button $button")
+            }
+        }
+    }
 }
