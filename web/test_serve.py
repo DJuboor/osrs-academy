@@ -261,7 +261,8 @@ def trading_traces(path: Path) -> dict:
     worth = lambda days, end: {"days": days, "worth": [[0, 10_000_000], [days * 24, end]], "fact": {"worth": end, "start": 10_000_000}}  # noqa: E731
     traces = {"flip": worth(7, 12_590_000) | {"trades": [[95.0, "buy", "Yew logs", 13000, 410, "bots"], [400.0, "sell", "Yew logs", 13000, 450, "bots"]]},
               "merch": worth(3, 10_200_000) | {"trades": [[20.0, "buy", "Steel bar", 750, 636, "bots"]]},
-              "source": {"days": 2, "worth": [[0, 290_000_000], [48, 270_000_000]], "fact": {"filled": 1.0, "cost": 168_000_000, "reference": 195_000_000},
+              "source": {"days": 2, "worth": [[0, 290_000_000], [48, 270_000_000]], "spent": [[0, 0], [1, 1_646_250], [48, 168_000_000]],
+                         "fact": {"filled": 1.0, "cost": 168_000_000, "reference": 195_000_000},
                          "trades": [[0.0, "buy", "Dragon bones", 750, 2195, "bots"]]},
               "craft": worth(3, 58_500_000) | {"trades": [[0.0, "buy", "Uncut sapphire", 800, 31, "bots"]]}}
     for t, d in traces.items():
@@ -320,9 +321,9 @@ def test_a_models_economy_page_shows_its_four_trading_tasks(tmp_path, monkeypatc
     assert "Rating 1568" in body and "Rating 1700" in body
     assert "+25.9% in 7 game days · 10M to 12.59M" in body and "+2.0% in 3 game days" in body and "+485.0% in 3 game days" in body
     assert "Filled 100% at 86% of the ask" in body
-    # And its chart's data: net worth from the start; sourcing's spend against the ask
+    # And its chart's data: net worth from the start; sourcing's coins down, ending at its cost, against the ask
     assert serve.html.escape(json.dumps({"worth": [[0, 10_000_000], [168, 12_590_000]], "days": 7})) in body
-    assert serve.html.escape(json.dumps({"worth": [[0, 0], [0.0, 1_646_250], [48, 1_646_250]], "days": 2, "ref": 195_000_000, "ref_label": "Ask"})) in body
+    assert serve.html.escape(json.dumps({"worth": [[0, 0], [1, 1_646_250], [48, 168_000_000]], "days": 2, "ref": 195_000_000, "ref_label": "Ask"})) in body
     # And its top items (bought, sold, their average prices, net) and its trade log folded with its count
     assert '<td class="wrap">Yew logs</td><td>13,000</td><td>410</td><td>13,000</td><td>450</td><td class="up">+520k</td>' in body
     assert "<summary>Trade log (2)</summary>" in body and '<td>Day 1 01:35</td><td class="buy">buy</td><td class="wrap">Yew logs</td>' in body

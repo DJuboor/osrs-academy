@@ -1609,8 +1609,9 @@ def gp(v: float, sign: bool = False) -> str:
 
 def economy_task(key: str, x: dict | None, d: dict | None) -> str:
     """One trading task's panel on a model's economy page: what it asks and its rating, then from its trace [d] its
-    result in plain terms, its coins by game hour for site.js to draw (net worth from the start, dashed; sourcing: spent
-    against the order's ask, dashed), its five items most traded by value and its trade log folded."""
+    result in plain terms, its coins by game hour for site.js to draw (net worth from the start, dashed; sourcing: the
+    coins it is down, which its cost is counted from, against the order's ask, dashed), its five items most traded by
+    value and its trade log folded."""
     e, (_, name, asks, *_) = html.escape, task_meta()[key]
     rating = f'Rating {round(x["rating"])}' if x and "status" not in x else "Not rated"
     head = (f'<h2 class="lg-title"><img src="/sprite/task/{e(key)}.png" alt="" width="36" height="32">{e(name)}<span class="eco-rating">{rating}</span></h2>'
@@ -1620,11 +1621,8 @@ def economy_task(key: str, x: dict | None, d: dict | None) -> str:
     f, days, trades = d["fact"], d["days"], d["trades"]
     if key == "source":
         result = f'Filled {round(100 * f["filled"])}% at {round(100 * f["cost"] / f["reference"])}% of the ask'
-        spent, points = 0, [[0, 0]]
-        for m, side, _, n, price, _ in trades:
-            spent += n * price if side == "buy" else -n * price
-            points.append([round(m / 60, 2), spent])
-        chart, what = {"worth": points + [[days * 24, spent]], "days": days, "ref": f["reference"], "ref_label": "Ask"}, "Spent, the ask dashed"
+        # a trace without its coins by hour has no chart: its trades alone say another sum than its cost
+        chart, what = {"worth": d.get("spent"), "days": days, "ref": f["reference"], "ref_label": "Ask"}, "Spent, the ask dashed"
     else:
         result = f'{100 * (f["worth"] - f["start"]) / f["start"]:+.1f}% in {days} game days · {gp(f["start"])} to {gp(f["worth"])}'
         chart, what = {"worth": d["worth"], "days": days}, "Net worth, the start dashed"
@@ -1641,7 +1639,7 @@ def economy_task(key: str, x: dict | None, d: dict | None) -> str:
     log = "".join(f'<tr><td>{when(m)}</td><td class="{side}">{side}</td><td class="wrap">{e(item)}</td><td>{n:,}</td><td>{price:,}</td><td>{e(other)}</td></tr>'
                   for m, side, item, n, price, other in trades)
     return (f'<section class="panel lg-panel eco-task" id="{e(key)}">{head}<p class="eco-result">{e(result)}</p>'
-            f'<h3>{what}</h3><div class="chart" data-chart="{e(json.dumps(chart))}" role="img" aria-label="{e(what)}, by game day"></div>'
+            + (f'<h3>{what}</h3><div class="chart" data-chart="{e(json.dumps(chart))}" role="img" aria-label="{e(what)}, by game day"></div>' if chart["worth"] else "")
             + (f'<h3>Top items <small class="dim">of {len(items)}</small></h3><div class="scroll"><table class="results eco-items"><thead><tr><th scope="col">Item</th>'
                '<th scope="col">Bought</th><th scope="col">Avg</th><th scope="col">Sold</th><th scope="col">Avg</th><th scope="col">Net</th></tr></thead>'
                f'<tbody>{top}</tbody></table></div>'

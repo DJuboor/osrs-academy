@@ -25,13 +25,17 @@ SEED = 0  # the practice seed every session is watched on, so two sessions are s
 
 def trace(task: str, player: Any, master: int, j: int = SEED) -> dict:
     """[player] (rs_rl.grade's Player) alone on seed [j] of [master]: its net worth at the start of each game hour and at
-    the end ([hour, coins]), its trades ([minute, "buy" or "sell", item, amount, price, the other side: "bots" or
-    "player"]) and the seed's end as the grader counts it, with its line (trading.said)."""
+    the end ([hour, coins]; a sourcing run also the coins it is down from its start, "spent", which its cost is counted
+    from: its trades alone miss what it alchemises and sells to shops), its trades ([minute, "buy" or "sell", item,
+    amount, price, the other side: "bots" or "player"]) and the seed's end as the grader counts it, with its line
+    (trading.said)."""
     w = World(task, master, j)
-    m, hours, trades, seen, new = w.m, [], [], len(w.m.trades), [j]
+    m, hours, spent, trades, seen, new = w.m, [], [], [], len(w.m.trades), [j]
+    down = lambda: w.coins0 - m.holdings(YOU)[0]  # noqa: E731
     while not w.over:
         if (m.now - w.start) % GE.HOUR == 0:
             hours.append([(m.now - w.start) // GE.HOUR, w.worth()])
+            spent.append([(m.now - w.start) // GE.HOUR, down()])
         w.apply(player.decide([j], new, [w.view()])[0])
         new = []
         w.advance()
@@ -43,11 +47,13 @@ def trace(task: str, player: Any, master: int, j: int = SEED) -> dict:
                                "bots" if other else "player"])
         seen = len(m.trades)
     hours.append([round((m.now - w.start) / GE.HOUR, 2), w.worth()])
+    spent.append([round((m.now - w.start) / GE.HOUR, 2), down()])
     fact = w.fact()
     one = {"score": [fact["score"]], "return": [fact["score"]]}  # trading.said reads a measure's first figure
     if task == "source":
         one |= {"filled": [fact["filled"]], "cost_vs_ask": [fact["cost"] / fact["reference"]]}
-    return {"task": task, "seed": j, "days": TASKS[task].days, "worth": hours, "trades": trades, "fact": fact, "said": said(task, one)}
+    return {"task": task, "seed": j, "days": TASKS[task].days, "worth": hours, "trades": trades, "fact": fact, "said": said(task, one),
+            **({"spent": spent} if task == "source" else {})}
 
 
 def main() -> None:
