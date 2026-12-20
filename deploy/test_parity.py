@@ -1,4 +1,5 @@
 """Exercise the parity scripts locally without Docker, Spark or a server build."""
+import ast
 import os
 from pathlib import Path
 import subprocess
@@ -6,6 +7,16 @@ import subprocess
 import pytest
 
 SHIP = Path(__file__).parent.resolve() / "ship"
+
+
+def test_default_queue_covers_the_whole_comparison_suite_once():
+    suite = SHIP.parents[1] / "research/rl/tests/test_bench_parity.py"
+    tasks = next(ast.literal_eval(node.value) for node in ast.parse(suite.read_text()).body
+                 if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "TASKS")
+    queue = next(line for line in (SHIP / "parity.sh").read_text().splitlines() if line.startswith("tasks="))
+    scheduled = subprocess.check_output(["bash", "-c", queue + '\nprintf "%s\\n" "$tasks"'], text=True).split()
+    assert sorted(scheduled) == sorted(tasks)
+    assert len(set(scheduled)) == len(tasks)
 
 
 def fake(tmp, name, command):

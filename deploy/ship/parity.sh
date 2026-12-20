@@ -29,7 +29,8 @@ cfg() { RA_CONFIG=$dev uv run -q --script deploy/config.py "$@"; }
 S=$(cfg get host) R=$(cfg get data_dir)
 [ -n "$S" ] && [ "$S" != local ] || { echo "parity: the dev config's host is local (the check runs on an ssh host: host: <ssh name>)"; exit 2; }
 cfg test-host-check "$S" || exit 2   # never on a machine of players' worlds
-tasks=${*:-zuk jad rise-of-the-six kalphite-king corp kalphite-king:bunyip rise-of-the-six:tortoise castle-wars stealing-creation stealing-creation:sparring graardor zilyana graardor:yak graardor:unicorn graardor:tortoise graardor:bunyip duel-kits duel-byok bounty-hunter wilderness fight-pit clan-wars fist-of-guthix}   # the longest first: each world takes the next in turn
+# Start long dungeons and team games first so their last seeds overlap the shorter cases.
+tasks=${*:-jad stealing-creation stealing-creation:sparring castle-wars kalphite-king rise-of-the-six corp kalphite-king:bunyip zuk rise-of-the-six:tortoise graardor graardor:yak zilyana graardor:unicorn graardor:tortoise graardor:bunyip clan-wars fight-pit wilderness duel-byok bounty-hunter duel-kits fist-of-guthix}
 d=$R/scratch/parity-check r=${R#\~/}/scratch/parity-check repo=$R/repo.git
 t=tree-$(git rev-parse --short HEAD)-$$   # each run its own tree: a run waiting for the lock never touches another's
 full=$(git rev-parse HEAD) url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@([^/]+)/#https://\1/#')
@@ -47,7 +48,9 @@ ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d a
 rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
 # The server's compiled classes, resources, bundled libraries and Maven settings.
 key=$(git ls-tree "$full" -- server/src/main server/libs server/pom.xml server/.mvn deploy/ship/parity-jar.sh | git hash-object --stdin) || exit 2
-ssh -o ServerAliveInterval=20 "$S" "D=$d T=$d/$t KEY=$key ROOM=$room TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
+# This is the last local command. Hand off its exit status directly, even if
+# this checkout changes while the remote worlds are playing.
+exec ssh -o ServerAliveInterval=20 "$S" "D=$d T=$d/$t KEY=$key ROOM=$room TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
 set -uo pipefail
 exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host: waiting for it"; flock 9; }
 [[ "$N" =~ ^[1-9][0-9]*$ && "$SEEDS" =~ ^[1-9][0-9]*$ && "$SEEDS" -ge 2 ]] || { echo "parity needs at least one world and two seeds"; exit 2; }
