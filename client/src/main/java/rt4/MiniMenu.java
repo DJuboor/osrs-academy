@@ -1608,6 +1608,9 @@ public class MiniMenu {
 					add(Player.cursors[i], playerIndex, JagString.concatenate(new JagString[]{COLOR_WHITE, string}), intArg2, actionCode, Player.options[i], key);
 				}
 			}
+			if (AcademyBugReport.bot(other.nameKind)) {
+				add(-1, playerIndex, JagString.concatenate(new JagString[]{COLOR_WHITE, string}), intArg2, AcademyMenu.ACTION, JagString.of("Report Bug"), key);
+			}
 			AcademyGroupFinder.playerEntries(playerIndex, key, other, string, intArg2); // academy: Invite to your group, Find match on a champion
 		} else if ((targetMask & 0x8) != 0) {
 			add(targetCursorId, playerIndex, JagString.concatenate(new JagString[]{targetOpBase, ARROW_WHITE, string}), intArg2, (short) 15, targetVerb, key);

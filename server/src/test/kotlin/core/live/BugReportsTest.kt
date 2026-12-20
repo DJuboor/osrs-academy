@@ -123,6 +123,23 @@ class BugReportsTest {
         assertEquals(429, title("one too many").first, "the address's hourly cap")
     }
 
+    @Test fun botReportsOnlyKeepTheRouteAndDescription() = enforced {
+        TestUtils.getMockPlayer("botobserver").use { p ->
+            val trail = (1..40).joinToString(" / ") { "$it,30,0" }
+            val input = mapOf("player" to p.username, "text" to "walking in circles", "bot" to "Smith",
+                "trail" to trail, "client" to mapOf("chat" to "private"), "log" to "private")
+            val (code, body) = post(JSONValue.toJSONString(input).toByteArray(), Access.KEY_HEADER to Access.issue(p))
+            assertEquals(200, code)
+            val (files, report) = filed(body["id"])
+            assertEquals(setOf("report.json"), files.keys)
+            assertEquals("", report["player"])
+            assertTrue(!report.toString().contains("private"))
+            val tiles = (report["bot"] as Map<*, *>)["observedTiles"] as List<*>
+            assertEquals(32, tiles.size)
+            assertEquals("9,30,0", tiles.first())
+        }
+    }
+
     @Test fun aReportFromAPlayersOwnClientBecomesOneZipInTheOutbox() = enforced {
         TestUtils.getMockPlayer("bugger").use { p ->
             val key = Access.issue(p)

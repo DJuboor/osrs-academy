@@ -268,6 +268,10 @@ public final class AcademyMenu {
 
 	/** One of the client's own entries was chosen: Drop all, or a Swap left-click choice (Reset among them). */
 	public static void run(int i) {
+		if ("Report Bug".equals(String.valueOf(MiniMenu.ops[i]))) {
+			AcademyBugReport.reportBot((int) MiniMenu.keys[i], String.valueOf(MiniMenu.opBases[i]));
+			return;
+		}
 		if (AcademyGroupFinder.run(i)) { // academy: Invite and Find match
 			return;
 		}
