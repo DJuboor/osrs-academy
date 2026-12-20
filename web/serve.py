@@ -1145,7 +1145,14 @@ def released(root: Path | None, board: dict) -> str:
         f'<tr{' id="model"' if n == newest else ""} data-age="{i}"><th scope="row">{logo({"kind": "reference"})}{f"RL v{e(versions[n])}" if versions[n] else "RL"}</th>'
         f'<td><code>{e(n)}</code></td>{mean(n)}<td class="wrap">{files(models[n]) if n in models else "-"}</td></tr>'
         for i, n in enumerate(order))
-    return ('<div class="scroll"><table class="results releases"><thead><tr><th scope="col">Release</th><th scope="col">Checkpoint</th>'
+    featured = ""
+    if newest:
+        m = models[newest]
+        label = f'RL v{e(versions[newest])}' if versions[newest] else 'latest model'
+        featured = (f'<div class="release-feature"><a class="btn quiet" href="{at}{e(m["file"])}" download="{e(Path(m["file"]).name)}">'
+                    f'Download {label} · {m["bytes"] / 1048576:.1f} MB</a>'
+                    f'<a href="{view}{e(m["card"])}">Model card</a><a href="{view}{e(m["benchmark"])}">Scores</a></div>')
+    return (featured + '<div class="scroll"><table class="results releases"><thead><tr><th scope="col">Release</th><th scope="col">Checkpoint</th>'
             f'<th scope="col" data-sort>Bench mean</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
@@ -1775,6 +1782,17 @@ def task_cards(world: int, board: dict | None = None) -> str:
             if cap := budget(board.get("budgets", {}).get(key)):
                 facts.append(("Budget", cap))
             rules = "".join(f"<dt>{label}</dt><dd>{e(value)}</dd>" for label, value in facts)
+            outcomes = []
+            for row in sorted(submissions, key=lambda r: -r.get("tasks", {}).get(key, {}).get("rating", 0)):
+                cell = row.get("tasks", {}).get(key)
+                if not cell:
+                    continue
+                outcome = cell.get("status") or (cell.get("measure") or {}).get("said")
+                if outcome:
+                    outcomes.append(f'<tr><th scope="row">{e(row_name(row, board))}</th>'
+                                    f'<td>{cell["rating"]:.1f}</td><td>{e(outcome)}</td></tr>')
+            comparison = ('<table class="task-outcomes"><thead><tr><th>Model</th><th>Rating</th><th>In game</th></tr></thead>'
+                          f'<tbody>{"".join(outcomes)}</tbody></table>') if outcomes else ""
             actions = []
             if any(trace_job(r.get("tasks", {}).get(key)) for r in submissions):
                 actions.append(f'<a class="lg-play" href="/bench?task={e(key)}#traces" aria-label="{e(name)} session trace">Trace</a>')
@@ -1782,7 +1800,7 @@ def task_cards(world: int, board: dict | None = None) -> str:
                 actions.append(f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays" data-replays hidden>Replays</a>')
             items.append(f'<li data-task="{e(key)}"><details name="task-rule"><summary>'
                          f'<img src="/sprite/task/{e(key)}.png" alt="" width="32" height="28">'
-                         f'<b>{e(name)}</b><span>{e(objective)}</span></summary><dl>{rules}</dl></details><div class="task-links">{"".join(actions)}</div></li>')
+                         f'<b>{e(name)}</b><span>{e(objective)}</span></summary>{comparison}<dl>{rules}</dl></details><div class="task-links">{"".join(actions)}</div></li>')
         if group == ECONOMY and (to := economy_watch(board)):
             items.append(f'<li><a class="lg-play" href="{e(to)}">Watch trading sessions →</a></li>')
         groups.append(f'<ul class="lg-cards" aria-label="{e(group)}" id="tasks-{i}">{"".join(items)}</ul>')
@@ -1958,11 +1976,15 @@ def bench_version(board: dict) -> str:
     parts = [f'Bench v{html.escape(board["bench"])}' if board.get("bench") else "Bench"]
     if rows:
         parts.append(f'{len({r.get("model") or r["name"] for r in rows})} models')
-        parts.append(f'{sum(len(r.get("sessions", [])) for r in rows)} sessions')
+        attempts = [s for r in rows for s in r.get("sessions", [])]
+        failed = sum(bool(s.get("died")) for s in attempts)
+        parts.append(f'{len(attempts) - failed} sessions' + (f" · {failed} excluded" if failed else ""))
     if board.get("kernel"):
         parts.append(f'sim {html.escape(board["kernel"][:8])}')
     if board.get("generated"):
         parts.append(f'updated {html.escape(board["generated"])}')
+    if rows and board.get("bench") and not board.get("fit_sha256"):
+        parts.insert(0, '<strong class="lg-archive">Archived results · Before grading fixes</strong>')
     return " · ".join(parts)
 
 

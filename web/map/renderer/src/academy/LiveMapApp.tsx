@@ -510,8 +510,7 @@ function listAsked(): { view: ListView; bot: string } | undefined {
     return view === "picks" || view === "ladder" || (view === "bench" && AI_PLAY) ? { view, bot: "" } : undefined;
 }
 
-/** The dock: its tabs (the link home; Live; Panels while following someone; Replays on a world that keeps replays or while
- *  one plays; Info) and the one open above them. A tab's second click folds it; following no one, the Panels tab goes.
+/** The dock: its tabs (the link home; Live; Panels while following someone; Replays; Info) and the one open above them. A tab's second click folds it; following no one, the Panels tab goes.
  *  While a replay plays, Replays opens its Replay panel and a second click its lists (their Back returns), and Live goes
  *  back to the live map; the Replay panel's Back (and Esc) stops it for the list it came from, where it was left. */
 function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, follow }: DockProps): JSX.Element {
@@ -520,23 +519,13 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, foll
     const [lists, setLists] = useState<{ view: ListView; bot: string }>(listAsked() ?? { view: "picks", bot: "" });
     const spot = useRef<ListSpot>(); // where the lists were when a replay was picked, for the way back
     const world = replay?.world || live.world;
-    // whether a world keeps replays, by its own answer: a world whose Picks list nothing (no League there, or none kept
-    // yet) or that cannot answer has no Replays tab
-    const [kept, setKept] = useState<Record<number, boolean>>({});
-    useEffect(() => {
-        if (!world || world in kept) return;
-        fetch(`/api/league/replays?view=picks&world=${world}`)
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null)
-            .then((d) => setKept((k) => ({ ...k, [world]: !!(d?.live?.length || d?.items?.length) })));
-    }, [world, kept]);
-    const replays = !!replay || !!kept[world] || !!listAsked();
+    // Picks can be empty while tournaments are available. Fetch the chosen list when opened.
     const followed = replay ? undefined : live.followName;
-    const open = (tab === "panels" && !followed) || (tab === "replays" && !replays) ? undefined : tab;
+    const open = tab === "panels" && !followed ? undefined : tab;
     const tabs: [Tab, string][] = [
         ["live", "Live"],
         ...(followed ? ([["panels", "Panels"]] as [Tab, string][]) : []),
-        ...(replays ? ([["replays", "Replays"]] as [Tab, string][]) : []),
+        ["replays", "Replays"],
         ["info", "Info"],
     ];
     const fold = () => setTab(undefined);
@@ -619,6 +608,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                         key={w.id}
                         className={"live-button" + (w.id === live.world ? " on" : "")}
                         disabled={!w.online}
+                        aria-pressed={w.id === live.world}
                         onClick={() => live.setWorld(w.id)}
                     >
                         {w.name} <span className="live-dim">{w.online ? fmt(w.players) : "off"}</span>
@@ -640,7 +630,7 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                 <input
                     className="live-search"
                     aria-label="Find a player"
-                    placeholder="Find a player…"
+                    placeholder="Find a player to follow…"
                     value={search}
                     maxLength={12}
                     onChange={(e) => {
@@ -669,18 +659,21 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
                             type="button"
                             key={key}
                             className={"live-player" + (key === followed ? " followed" : "")}
+                            aria-label={`Follow ${live.nameOf(key)}`}
+                            aria-pressed={key === followed}
                             title={`${x}, ${z}${level > 0 ? `, floor ${level}` : ""}`}
                             onClick={() => live.goToPlayer(key)}
                         >
                             <span className="live-name">{live.nameOf(key)}</span>
-                            {row?.combat ? <span className="live-dim">cb {row.combat}</span> : null}
+                            <span className="live-dim">{key === followed ? "Following" : row?.combat ? `Lvl ${row.combat}` : ""}</span>
+                            <span className="live-action" aria-hidden="true">Follow ›</span>
                         </button>
                     );
                 })}
                 {!players.length && <div className="live-dim live-more">{live.rosterAt < 0 ? "Waiting for world..." : search ? "No matches" : "No players"}</div>}
             </div>
             <div className="live-stats" title={KINDS.map(([k, name]) => `${name} ${fmt(count(live.counts, k))}`).join(" · ")}>
-                <span>{fmt(total)} online</span>
+                <span>{search.trim() ? `${fmt(players.length)} of ${fmt(total)} online` : `${fmt(total)} online`}</span>
                 {live.game() && <GameButton />}
                 <button className="live-button" aria-pressed={live.roofs} onClick={() => live.setRoofs(!live.roofs)}>
                     Roofs {live.roofs ? "on" : "off"}

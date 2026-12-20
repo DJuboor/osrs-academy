@@ -1,8 +1,8 @@
 <section class="hero small">
   <h1>MCP &amp; Bots</h1>
-  <p class="lead"><a href="/signup">Sign up</a>, choose a <a href="/account">character</a> and play from a script or an AI app.</p>
+  <p class="lead"><a href="/signup">Sign up</a>, choose a <a href="/account">character</a> and connect your script, agent or AI app.</p>
   <nav class="page-links" aria-label="Connection options">
-    <a href="#scripts">Scripts</a><a href="#assistant">AI apps</a><a href="#tools">Tools</a><a href="#limits">Limits</a>
+    <a href="#scripts">Scripts</a><a href="#agents">Agents</a><a href="#assistant">AI apps</a><a href="#tools">Tools</a><a href="#limits">Limits</a>
   </nav>
 </section>
 
@@ -32,6 +32,17 @@ print(state["inventory"])</pre></div>
     <p class="dim">Both starters send <code>X-Driver: script</code> for Bot XP. If you see <code>paused</code>, check the controls in the client. For <code>busy</code>, wait for the current action to finish.</p>
   </details>
   <p><a href="{{link.discord}}" data-needs>Share your bot on Discord →</a></p>
+</section>
+
+<section class="panel ai-connect" id="agents">
+  <h2>Run an agent in the background</h2>
+  <p>With <a href="https://docs.astral.sh/uv/">uv</a> and a <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/agents">model configured</a>, give an agent its own character and a goal.</p>
+  <div class="snippet"><pre id="s-agent">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent "mine iron" --as flint</pre><button type="button" class="copy" data-copy-from="s-agent">Copy</button></div>
+  <p>Enter the device code in <b>Co-pilot → Connect</b>. Open AI Spectator to watch or take over.</p>
+  <details class="entry-guide"><summary>Watch or stop from the terminal</summary>
+    <div class="snippet"><pre id="s-watch">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent watch flint</pre><button type="button" class="copy" data-copy-from="s-watch">Copy</button></div>
+    <div class="snippet"><pre id="s-stop">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent stop flint</pre><button type="button" class="copy" data-copy-from="s-stop">Copy</button></div>
+  </details>
 </section>
 
 <section class="panel ai-connect" id="assistant">

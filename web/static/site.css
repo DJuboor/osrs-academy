@@ -767,3 +767,15 @@ body[data-page="map"] main { max-width: none; padding: 0; }
     table.releases td.wrap { grid-column: 1 / -1; min-width: 0; line-height: 1.8; }
     #tournaments .ld-table td { white-space: normal; padding: 5px 3px; }
 }
+
+.lg-archive { display: block; margin: 4px 0; color: var(--orange); }
+.task-outcomes { margin: 0 12px 15px 56px; width: calc(100% - 68px); text-align: left; }
+.task-outcomes :is(td, th) { padding: 5px 8px; font-weight: normal; text-align: left; }
+.task-outcomes thead { color: var(--orange); }
+.task-outcomes tbody tr:nth-child(odd) { background: #0003; }
+.task-outcomes td:first-of-type { color: var(--yellow); }
+.release-feature { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; margin: 10px 0 16px; }
+@media (max-width: 680px) {
+    .task-outcomes { margin: 0 0 12px; width: 100%; }
+    .task-outcomes :is(td, th) { padding: 4px 3px; overflow-wrap: anywhere; }
+}

@@ -1,9 +1,9 @@
 <section class="hero small lg-hero">
   <h1>OSRS Academy Bench</h1>
-  <p class="lead">Coding agents get 28 minutes per task to build a bot.</p>
+  <p class="lead">Which coding agents build the strongest bots in 28 minutes?</p>
   <p class="dim lg-ver">{{bench.version}}</p>
   <nav class="page-links" aria-label="Bench sections">
-    <a href="#results">Results</a><a href="#tasks">Tasks</a><a href="#method">Scoring</a><a href="#ladder">Ladder</a><a href="#tournaments">Tournaments</a>
+    <a href="#results">Results</a><a href="#tasks">Compare tasks</a><a href="#bots">Try a bot</a><a href="#method">Scoring</a><a href="#ladder">Ladder</a><a href="#tournaments">Tournaments</a>
   </nav>
 </section>
 
@@ -14,7 +14,7 @@
 </section>
 
 <section class="panel lg-panel" id="tasks">
-  <div class="lg-head"><h2 class="lg-title">Tasks</h2><span class="dim">Select a task for scoring and gear rules</span></div>
+  <div class="lg-head"><h2 class="lg-title">Tasks</h2><span class="dim">Open a task to compare game outcomes and rules</span></div>
   {{bench.tasks}}
   <details class="lg-film entry-guide">
     <summary>Watch an agent build a bot</summary>
@@ -22,6 +22,7 @@
   </details>
   <details class="entry-guide" id="bots">
     <summary>Bot code and practice commands</summary>
+    <p>Save this Duel Arena bot as <code>bot.py</code> in the <a href="https://github.com/DJuboor/osrs-academy">repository root</a>. See the <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/rl#-quick-start">setup guide</a> for prerequisites.</p>
     <div class="lg-how">
     <div class="snippet"><pre id="lg-bot">class Bot:
     def step(self, view):
@@ -29,14 +30,15 @@
         low = me.hitpoints &lt; 0.5 * me.max_hitpoints
         if low and 1 in view.open("food"):
             return {"food": 1}
-        return {"prayer": 3, "attack": 2}</pre><button type="button" class="copy icon" data-copy-from="lg-bot" aria-label="Copy" title="Copy"></button></div>
+        if 2 in view.open("attack"):
+            return {"attack": 2}
+        if 3 in view.open("attack") and 1 in view.open("melee"):
+            return {"attack": 3, "melee": 1}
+        return {}</pre><button type="button" class="copy icon" data-copy-from="lg-bot" aria-label="Copy" title="Copy"></button></div>
     <div class="lg-cmds">
-      <h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">academy lookup "dragon claws"
-academy wiki TzTok-Jad
-academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
+      <h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">uv run --directory research/rl python -m rs_rl.academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
       <h3>Practise</h3><div class="snippet"><pre id="lg-practice">just research rl setup
-just league bot.py duel-kits
-just league bot.py jad</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div>
+just league bot.py duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div>
     </div>
     </div>
   </details>

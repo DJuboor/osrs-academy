@@ -1106,6 +1106,11 @@ function taskBrowser() {
         const button = e.target.closest('button');
         if (button) select(button);
     });
+    const guide = $('#bots');
+    if (guide) {
+        if (location.hash === '#bots') guide.open = true;
+        $('a[href="#bots"]')?.addEventListener('click', () => { guide.open = true; });
+    }
     select(controls.firstElementChild);
     controls.hidden = false;
 }

@@ -1,6 +1,6 @@
 <section class="hero small rs-hero">
   <h1>RL model</h1>
-  <p class="lead">One policy plays 16 combat tasks. The same weights run in the Rust simulator and the live game.</p>
+  <p class="lead">We trained one combat bot with reinforcement learning. It plays 16 tasks in the simulator and the live game.</p>
   <nav class="page-links" aria-label="RL sections"><a href="#releases">Downloads</a><a href="#results">Results</a><a href="#training">Training</a><a href="#try">Run locally</a></nav>
 </section>
 
@@ -40,8 +40,10 @@
 
 <section class="panel lg-panel" id="try">
   <h2 class="lg-title">Train and evaluate locally</h2>
+  <p>From a <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/rl#-quick-start">local checkout</a> on Linux or macOS, try the released model on Jad. Evaluation downloads the weights automatically.</p>
   <div class="snippet"><pre id="rs-run">just research rl setup
-just research rl train jad --minutes 3
 just research rl eval jad</pre><button type="button" class="copy icon" data-copy-from="rs-run" aria-label="Copy" title="Copy"></button></div>
+  <p>Train a separate policy on your CPU</p>
+  <div class="snippet"><pre id="rs-train">just research rl train jad --minutes 3</pre><button type="button" class="copy icon" data-copy-from="rs-train" aria-label="Copy" title="Copy"></button></div>
   <p class="cta"><a class="btn big quiet" href="{{link.writeup}}" data-needs>Write-up</a></p>
 </section>

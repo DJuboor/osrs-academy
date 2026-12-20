@@ -640,3 +640,8 @@
 .live-find button[aria-label] { font: 20px/1 system-ui, sans-serif; }
 .live-hud .live-yours { max-height: 105px; flex-shrink: 0; overflow-y: auto; }
 .live-hud .live-follow { padding-bottom: 5px; }
+
+.live-player .live-action { display: none; color: #ffff00; }
+.live-player:not(.followed):is(:hover, :focus-visible) .live-action { display: inline; }
+.live-player:not(.followed):is(:hover, :focus-visible) .live-dim { display: none; }
+.live-player.followed .live-name { color: #ffff00; }
