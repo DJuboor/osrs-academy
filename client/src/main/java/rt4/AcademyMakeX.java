@@ -20,7 +20,7 @@ package rt4;
 public final class AcademyMakeX {
 	public static final int IFACE = 309;
 	private static final int OLD = 8; // 309's own components
-	private static final int VARP_MENU = 3450, VARP_QTY = 3451, VARP_X = 3452, VARP_ITEM = 3453;
+	private static final int VARP_MENU = 3450, VARP_QTY = 3451, VARP_X = 3452, VARP_ITEM = 3700; // the items at 3700-3709 (the server's MakeX.VARP_ITEM): 3453 on was shared
 	static final int MAX = 10;
 	// the components the world handles or fills (server/src/main/content/skill/MakeX.kt)
 	static final int QTY = 8, ITEM = 14, NAME = 24, TITLE = 34, VERB = 35, RECIPE = 36, VISUALS = 46;
