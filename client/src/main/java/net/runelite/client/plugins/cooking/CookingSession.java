@@ -32,8 +32,8 @@ import lombok.Getter;
 
 class CookingSession
 {
-	// academy: when the session began, for its rate
-	private final Instant started = Instant.now();
+	// academy: when the first food of the session was cooked, for its rate
+	private Instant firstCooked;
 	@Getter(AccessLevel.PACKAGE)
 	private Instant lastCookingAction;
 	@Getter(AccessLevel.PACKAGE)
@@ -48,6 +48,15 @@ class CookingSession
 
 	void increaseCookAmount()
 	{
+		increaseCookAmount(Instant.now());
+	}
+
+	void increaseCookAmount(Instant now)
+	{
+		if (firstCooked == null)
+		{
+			firstCooked = now;
+		}
 		this.cookAmount++;
 	}
 
@@ -64,7 +73,16 @@ class CookingSession
 	/** academy: food cooked an hour since the session began (RuneLite took the rate from its XP tracker service). */
 	int perHour()
 	{
-		long ms = Math.max(1, Duration.between(started, Instant.now()).toMillis());
-		return (int) (cookAmount * 3_600_000L / ms);
+		return perHour(Instant.now());
+	}
+
+	/**
+	 * academy: the food cooked after the first over the time since it, as the fishing counter's (0 until there is a
+	 * second). Counting the first over the moments since it showed millions an hour after one cook.
+	 */
+	int perHour(Instant now)
+	{
+		long ms = firstCooked == null ? 0 : Duration.between(firstCooked, now).toMillis();
+		return ms <= 0 || cookAmount < 2 ? 0 : (int) ((cookAmount - 1) * 3_600_000L / ms);
 	}
 }
