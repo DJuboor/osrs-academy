@@ -16,6 +16,14 @@
 # kernel, the RL platform or the grader.
 set -uo pipefail
 [ -d server/src ] && [ -d research/rl/kernel ] || { echo "parity: run from the checkout root"; exit 2; }
+# Only an explicit local request may select a reduced world. Shipping never passes this flag.
+room=full
+if [ "${1:-}" = --room ]; then
+  shift
+  [ "$#" = 1 ] && [ "$1" = castle-wars ] || { echo "parity: --room takes only castle-wars"; exit 2; }
+  room=castle-wars
+  echo "parity: isolated Castle Wars practice check, full-world checks remain separate"
+fi
 dev=$(uv run -q --script deploy/config.py which dev) || exit 2   # the home host's config: a public ship's run checks there too
 cfg() { RA_CONFIG=$dev uv run -q --script deploy/config.py "$@"; }
 S=$(cfg get host) R=$(cfg get data_dir)
@@ -39,7 +47,7 @@ ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d a
 rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
 # The server's compiled classes, resources, bundled libraries and Maven settings.
 key=$(git ls-tree "$full" -- server/src/main server/libs server/pom.xml server/.mvn deploy/ship/parity-jar.sh | git hash-object --stdin) || exit 2
-ssh "$S" "D=$d T=$d/$t KEY=$key TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
+ssh "$S" "D=$d T=$d/$t KEY=$key ROOM=$room TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
 set -uo pipefail
 exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host: waiting for it"; flock 9; }
 [[ "$N" =~ ^[1-9][0-9]*$ && "$SEEDS" =~ ^[1-9][0-9]*$ && "$SEEDS" -ge 2 ]] || { echo "parity needs at least one world and two seeds"; exit 2; }
@@ -50,13 +58,15 @@ trap 'down; docker run --rm -v "$D":/d alpine rm -rf "/d/${T##*/}"' EXIT   # the
 bash "$T/deploy/ship/parity-jar.sh" "$T/server" "$D/jar" "$KEY" || { echo "parity: the server did not build"; exit 2; }
 # the worlds: each a fresh copy of the tree's data, accounts off, the RL pool's database
 down; docker run --rm -v "$D":/d alpine sh -c 'rm -rf /d/world*'
+profile='lean: false'
+if [ "$ROOM" = castle-wars ]; then profile='lean: true, play_area: castle-wars'; fi
 for k in $(seq 0 $((N - 1))); do
   id=$((148 + k)) port=$((7938 + k)) W=$D/world$k name=rlparity$k
   mkdir -p "$W/server/data/players" "$W/server/data/eco" "$W/server/data/logs" "$W/cfg"
   cp "$D/jar/server.jar" "$W/server.jar"
   cp -a "$T/server/worldprops" "$W/server/"
   rsync -a --exclude cache --exclude players --exclude eco --exclude logs --exclude playerstats --exclude serverstore "$T/server/data/" "$W/server/data/"
-  printf "address: 127.0.0.1\nworlds:\n  dev: {id: $id, name: $name, activity: Parity, preset: research, skill_success_multiplier: 1, lean: false, use_auth: false, persist_accounts: false, noauth_default_admin: false, lockstep: true, fixtures: true, open: true, database_address: rlpool-db}\n" > "$W/cfg/config.yaml"
+  printf "address: 127.0.0.1\nworlds:\n  dev: {id: $id, name: $name, activity: Parity, preset: research, skill_success_multiplier: 1, $profile, use_auth: false, persist_accounts: false, noauth_default_admin: false, lockstep: true, fixtures: true, open: true, database_address: rlpool-db}\n" > "$W/cfg/config.yaml"
   mkdir -p "$W/cfg/deploy"; cp "$T/deploy/config.py" "$W/cfg/deploy/"; ln -sfn "$T/server" "$W/cfg/server"   # config.py reads its tree's
   python3 "$W/cfg/deploy/config.py" conf dev --db-password rlpool > "$W/server/worldprops/default.conf" || { echo "parity: no world config"; exit 2; }
   docker run -d --name $name --network rlpool -p 127.0.0.1:$port:$port --cpu-shares 512 -e AGENT_HTTP_PORT=$port -e WIKI_URL= -e ACADEMY_WATCHDOG_S=0 \

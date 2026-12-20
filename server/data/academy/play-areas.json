@@ -1,5 +1,11 @@
 {
   "areas": {
+    "castle-wars": {
+      "note": "Castle Wars uses fixed tiles and a single match clock. Include both towers, the battlefield, tunnels, waiting rooms and lobby. One match per world.",
+      "rects": [[2368, 3072, 2431, 3135, 0], [2368, 3072, 2431, 3135, 1], [2368, 3072, 2431, 3135, 2], [2368, 3072, 2431, 3135, 3], [2366, 9481, 2432, 9534, 0], [2432, 3072, 2460, 3110, 0]],
+      "keep": ["CastleWarsClock"],
+      "copies": false
+    },
     "duel": {
       "note": "The duel tasks' fight zone east of the Duel Arena (Duel.ANCHOR 3440,3140 +-12) and the four whole regions around it, so a walk out of the ring stops where the copied map ends, not at the ring, and every NPC a fight there wakes is in the copy (the Desert Phoenix 24 tiles off, the Rug Merchant 29, their neighbours to the east): a fight draws from the world's generator as it would in a full world. Copied a pair a copy.",
       "rects": [[3392, 3072, 3519, 3199, 0]],

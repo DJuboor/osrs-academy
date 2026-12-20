@@ -158,7 +158,7 @@ if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
     if [ "$force" = true ]; then echo "ship: --force: shipping them"; else echo "ship: read them, then ship with --force"; exit 1; fi
   fi
 else echo "ship: the last ship's commit (${last:-none}) is not here: authors not checked"; fi
-# the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh, about 15 minutes), before anything
+# the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
 # restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
 parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
 if [ "${PARITY:-}" = 0 ]; then echo "ship: PARITY=0: the kernel and engine check is skipped"

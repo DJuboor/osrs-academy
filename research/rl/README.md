@@ -271,6 +271,7 @@ Run these checks from the repository root. Start with the smallest check that ex
 | --- | --- |
 | `just bench quick` | Local checks on all task manifests, baseline copies, instructions, kit rules, market fixtures and verifier result handling. No SSH, game worlds or model calls. |
 | `TRY=1 just bench oracle craft merch` | Hand the baselines to Harbor and check the actual verifier results on the host. Omit the task names to check all tasks. Jobs stay in `jobs-try` and leave the board alone. The oracle skips public practice and runs the full private verifier. Set `BENCH_CONCURRENCY` to change the default of four simultaneous oracle jobs. |
+| `just research rl parity-room` | Run Castle Wars with 40 seats in an isolated lockstep server. Two practice seeds and a repeatability check. This profile omits the live feed and replay capture. |
 | `PARITY_SEEDS=2 just research rl parity clan-wars` | A small simulator and engine comparison for one task on the committed tree. Use this to catch integration failures. |
 | `PARITY_SEEDS=24 just research rl parity` | All combat cases, including familiar variants. The server jar is reused only when the build inputs and image match and its checksum verifies. The fights run each time. |
 

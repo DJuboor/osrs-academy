@@ -58,3 +58,10 @@ echo "$# passed in 1s"
     assert run.returncode == int(bool(bad))
     claimed = (tmp_path / "claimed").read_text().splitlines()
     assert sorted(s.split("[")[-1].rstrip("]") for s in claimed) == sorted(tasks.split())
+
+
+@pytest.mark.parametrize("args", [[], ["jad"], ["castle-wars", "jad"]])
+def test_room_check_rejects_unverified_combinations_before_using_host(tmp_path, args):
+    env = fake(tmp_path, "uv", 'touch "$TMPDIR/contacted"; exit 1')
+    check = subprocess.run(["bash", SHIP / "parity.sh", "--room", *args], cwd=SHIP.parents[1], env=env)
+    assert check.returncode == 2 and not (tmp_path / "contacted").exists()

@@ -64,11 +64,13 @@ push:
     ssh "$S" "echo '$stamp' > $R/compile/$name/rl/COMMIT"
     echo "research/rl on $S (compile/$name/rl) at $stamp"
 
-# (deploy/ship/parity.sh: a world from this commit on the dev config's host, about 15 minutes; `just ship` runs it when
-# its commits touch the kernel, the RL platform or the grader)
-# the Bench's fights alike in the kernel and on the engine: each task's baseline, 2 seeds (`just research rl parity jad`)
+# Compare the simulator with the full server on practice seeds (default 8 per case)
 parity *tasks:
     cd ../.. && deploy/ship/parity.sh "$@"
+
+# Fast Castle Wars comparison in an isolated server room (default 2 seeds)
+parity-room:
+    cd ../.. && PARITY_SEEDS="${PARITY_SEEDS:-2}" deploy/ship/parity.sh --room castle-wars
 
 _model:
     #!/usr/bin/env bash
