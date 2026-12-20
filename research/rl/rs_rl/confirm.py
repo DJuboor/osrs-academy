@@ -39,7 +39,7 @@ import time
 
 import numpy as np
 
-from . import byok, tape
+from . import byok, replaycheck, tape
 from .botview import TASKS, Schema, load_bot
 from .client import ToolError, World
 from .env import RsSharedVectorEnv
@@ -295,34 +295,56 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
             raise SystemExit(f"{names[0]}: {bot.failed}")
         teams = Teams(task, seeds) if "brackets" in seeds else None
         rec = tape.graded(task, bot, others if arena.kind == "round" else others[0], seeds, seed, teams=teams)
+        for player_bot in (bot, *others):
+            if player_bot.failed or player_bot.errors:
+                raise RuntimeError(f"{task}: {player_bot.name} failed during recording: {player_bot.failed or player_bot.error}")
         # the teams the graded fight was fought with, not ones the world draws
         kits, note = brought(task, seeds, seed, [bot, *others], rec["sides"], teams)
     finally:
         for p in (bot, *others):
             p.close()
-    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=dict(RESET[task]))
+    reset = dict(RESET[task])
+    if task == "stealing-creation":
+        reset["sc_plan"] = rec["frames"][0]["s"]["plan"]
+    env = RsSharedVectorEnv([url], arena.seats, TASKS[task], ticks=1, token=token, player=player or prefix(), reset_args=reset)
     env.kits = kits or kits_of(task, seeds, seed)
     world = World(url, token)
     start(env, int(seeds["master"]) + seed)
     players_at = env.players[0]
     who = rec["sides"]
     row = rec["result"]
-    rec_id = world.call("league_bench", start=True, players=players_at, task=task, bot=names[0], opponent=names[1] if arena.kind != "score" else None,
+    rec_id = world.call("league_bench", start=True, tape=True, players=players_at, task=task, bot=names[0], opponent=names[1] if arena.kind != "score" else None,
                         seed=seed, which=which, model=model, scripted=scripted, names=labels(who, names[:max(who) + 1]), note=note,
                         **dict(zip(("bracket", "tier"), bracket(task, seeds, seed))))["id"]
     try:
         out = world.call("env_playback", record=rec, players=players_at)
         while not out["done"]:
             # its own run (another Bench run on the world plays its own), and a resent call plays nothing twice
-            out = world.call("env_playback", ticks=chunk, players=players_at, **{"from": out["at"]})
-    finally:
+            before = out["at"]
+            out = world.call("env_playback", ticks=chunk, players=players_at, **{"from": before})
+            if out["at"] <= before:
+                raise RuntimeError(f"{task}: playback made no progress at frame {before}")
+        if out["at"] != len(rec["frames"]):
+            raise RuntimeError(f"{task}: playback stopped at {out['at']} of {len(rec['frames'])} frames")
         won = {"win": names[0], "loss": names[1]}.get(row.get("result")) if arena.kind != "score" else None
         if arena.kind == "round":  # the last one standing
             won = next((names[w] for w, place in zip(who, row["places"]) if place == arena.seats - 1), None)
-        result = world.call("league_bench", finish=rec_id, winner=won or "", score=row.get("score"), info=rec["info"])
-        world.call("env_playback", end=True, players=players_at)
-        world.call("env_logout", players=players_at)
-    return {**result, "graded": row, "played": {k: out[k] for k in ("hp", "deaths", "score")}, "last": rec["frames"][-1]["a"], "seats": arena.seats}
+        result = world.call("league_bench", finish=rec_id, stage=True, expected_frames=len(rec["frames"]),
+                            winner=won or "", score=row.get("score"), info=rec["info"])
+        replaycheck.verify_export(result.pop("gzip"), rec_id, rec)
+        world.call("league_bench", accept=rec_id)
+    except BaseException:
+        world.call("league_bench", discard=rec_id)
+        raise
+    finally:
+        try:
+            world.call("env_playback", end=True, players=players_at)
+        finally:
+            world.call("env_logout", players=players_at)
+    if task == "castle-wars":
+        length, first, tile = replaycheck.longest_standoff(rec["frames"])
+        result["longest_standoff"] = {"ticks": length, "frame": first, "tile": tile}
+    return {**result, "verified_frames": len(rec["frames"]), "graded": row, "played": {k: out[k] for k in ("hp", "deaths", "score")}, "last": rec["frames"][-1]["a"], "seats": arena.seats}
 
 
 def main(argv: list[str] | None = None) -> None:

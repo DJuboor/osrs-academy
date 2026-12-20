@@ -33,13 +33,13 @@ import core.tools.ticksPerMinute
  * One game: an instance of the arena, two teams, twenty minutes. Scores are per player; a team's score is the sum, and
  * the winning team's players get ten percent more before the score turns into reward points.
  */
-class StealingCreationGame(blueTeam: List<Player>, redTeam: List<Player>) {
+class StealingCreationGame @JvmOverloads constructor(blueTeam: List<Player>, redTeam: List<Player>, recordedPlan: List<Int>? = null) {
     enum class Team(val label: String, val cape: Int) { BLUE("blue", StealingCreation.BLUE_CAPE), RED("red", StealingCreation.RED_CAPE) }
 
     /** chunks a side: the arena grows with the player count ([StealingCreationLayout.sizeFor]) */
     val size = StealingCreationLayout.sizeFor(blueTeam.size + redTeam.size)
     /** the template chunk each of the arena's cells copies (academy: kept for the RL kernel's golden files, platform.rl.Sc) */
-    val plan = StealingCreationLayout.plan(size)
+    val plan = recordedPlan?.let { StealingCreationLayout.recorded(size, it) } ?: StealingCreationLayout.plan(size)
     val regions: List<DynamicRegion> = StealingCreationLayout.build(size, plan)
     val region: DynamicRegion = regions[0]
     val base: Location = region.baseLocation

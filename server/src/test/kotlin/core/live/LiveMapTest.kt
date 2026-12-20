@@ -26,6 +26,18 @@ class LiveMapTest {
     private fun entities(f: Map<*, *>) = (f["e"] as List<*>).map { it as Map<*, *> }
 
     @Test
+    fun doorChangesAloneReachTheMapOnlyAfterTheDelay() {
+        LiveMap.clear()
+        val t = 10_000_000_000L
+        val castle = LiveMap.Area(2368, 3072, 2432, 3136, null)
+        for ((i, doors) in listOf(0, 4, 4, 0).withIndex())
+            LiveMap.tick(emptyList(), t + 600L * i, emptyList(), doors)
+        val start = t + LiveMap.DELAY_MS
+        assertEquals(listOf(null, 4L), frames(at(start + 1200, castle)).map { it["doors"] })
+        assertEquals(listOf(null, 4L, null), frames(at(start + 1800, castle)).map { it["doors"] })
+    }
+
+    @Test
     fun whatEachTickShowedIsServedFiveMinutesLaterForTheAreaAsked() {
         LiveMap.clear()
         TestUtils.getMockPlayer("mapwalker").use { p ->

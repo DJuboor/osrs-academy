@@ -203,7 +203,8 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                                     <button
                                         key={p.title + p.label + p.to?.x}
                                         type="button"
-                                        className={"live-button" + ((p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
+                                        className={"live-button" + ((p.floor !== undefined ? replay.floorVisible(p.floor) : p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
+                                        aria-pressed={p.floor === undefined ? undefined : replay.floorVisible(p.floor)}
                                         title={p.title}
                                         onClick={() => replay.goTo(p)}
                                     >
@@ -327,7 +328,7 @@ function Fighter(props: {
     const { replay, n, k, full, compare, chosen, choose } = props;
     const body = replay.body!;
     const [c, m] = k?.hp ?? [0, 0];
-    const spec = k?.spec ?? 0;
+    const spec = k?.spec;
     const name = (
         <button
             type="button"
@@ -362,7 +363,7 @@ function Fighter(props: {
             <div className="rp-bars">
                 {hp}
                 {prayer?.max != null && <Bar kind="prayer" v={[prayer.points ?? 0, prayer.max]} across />}
-                <Bar kind="spec" v={[spec, 100]} across text={`${spec}%`} />
+                {spec != null && <Bar kind="spec" v={[spec, 100]} across text={`${spec}%`} />}
             </div>
             {compare && <SidePanel d={kitPanel(k)} note={k ? "Unavailable" : "Out of the fight"} inline={compare} />}
         </div>

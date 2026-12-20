@@ -5,6 +5,7 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
+import { onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
@@ -47,6 +48,7 @@ export type Frame = {
     f?: Record<string, Standard> | null;
     /** Castle Wars' tunnel mouths' rocks (ROCKS' order: 0 whole, 1 loosened, 2 cleared), when they changed. */
     m?: number[] | null;
+    doors?: number | null;
     /** A dungeon run's wave (the Fight Caves', the Inferno's), when it changed. */
     w?: number | null;
     /** The Inferno's rocky supports standing, each [loc, x, y, level] (its loc as worn down), when they changed: scenery
@@ -137,7 +139,7 @@ export const NPC_COLOUR = "#ffff00";
 export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
 /** A camera preset's button: a place to glide to, a seat to follow, or a team's standard to keep wherever it is; the
  *  row of buttons it stands in. */
-export type Preset = { label: string; title: string; to?: Place; follow?: string; flag?: string; row?: number };
+export type Preset = { label: string; title: string; floor?: number; to?: Place; follow?: string; flag?: string; row?: number };
 /** Who is drawn: everyone, only the seats, only the focus's team, or only the focus. */
 export type Only = "all" | "seats" | "team" | "one";
 const GLIDE_MS = 900;
@@ -497,6 +499,22 @@ export class Replay {
     /** The camera as the replay found it (the live map's view), put back when it stops. */
     private camWas?: { pos: vec3; pitch: number; yaw: number };
     private roofWas?: number;
+    private floors?: number;
+    private stopTap?: () => void;
+
+    floorVisible(level: number): boolean {
+        return onFloor(this.floors ?? throughFloor(this.roofWas ?? 3), level);
+    }
+
+    private releaseCamera(): void {
+        if (!this.held && !this.glide && !this.flagTeam && !this.follow && !this.chosen) return;
+        this.picked = true;
+        this.held = false;
+        this.glide = undefined;
+        this.follow = this.flagTeam = this.chosen = undefined;
+        this.renderer.academyTurnOnly = this.spaceHeld;
+        this.version++;
+    }
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
     private carried?: Map<string, { hits: Hit[]; hitAt: number }>;
     private simTick = -1;
@@ -609,6 +627,7 @@ export class Replay {
         this.fovWas = cam.fov;
         this.camWas = { pos: vec3.clone(cam.pos), pitch: cam.pitch, yaw: cam.yaw };
         this.renderer.academyLive = this;
+        this.stopTap = onSceneTap(this.renderer.canvas, () => this.releaseCamera());
         this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
         window.addEventListener("keyup", this.onKey);
@@ -616,6 +635,8 @@ export class Replay {
     }
 
     stop(): void {
+        this.stopTap?.();
+        this.renderer.academyPlanes = throughFloor(3);
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
         if (this.locs) this.renderer.academySetLocs(undefined);
         this.locs = undefined;
@@ -703,8 +724,8 @@ export class Replay {
         const glyph = this.glyphFrom >= 0 && this.i >= this.glyphFrom;
         let supports: number[][] | undefined;
         for (let k = this.i; k >= 0 && !supports; k--) supports = this.frames[k]?.r ?? undefined;
-        if (!at && !rocks && !glyph && !supports && !this.locs) return;
-        const swap: number[][] = [],
+        if (!at && !rocks && !glyph && !supports && !this.locs && !this.frames[this.i]?.doors) return;
+        const swap = openPassages(this.frames[this.i]?.doors ?? 0),
             added: number[][] = [];
         for (const [team, f] of Object.entries(at ?? {})) {
             const st = STANDS[team];
@@ -762,7 +783,7 @@ export class Replay {
         this.flagTeam = undefined;
         this.turned = false;
         this.orbit = DISTANCE;
-        this.mapViewer.camera.pitch = PITCH;
+        this.mapViewer.camera.pitch = this.sides.length > 2 ? -300 : PITCH;
         this.version++;
     }
 
@@ -1130,6 +1151,7 @@ export class Replay {
             const m = this.movers.get(t.e.n);
             if (!look || !m || !this.shows(t.e.n, t.e.id != null)) continue;
             const level = this.drawLevel(t.x1, t.z1, t.level);
+            if (!this.floorVisible(level)) continue;
             const p = m.pose();
             const pose = {
                 seq: p.seq?.id,
@@ -1166,7 +1188,7 @@ export class Replay {
                 });
         }
         for (const { p, level, from } of this.flying) {
-            if (this.loop < p.firstCycle || (from && !from.startsWith("#") && !this.shows(from))) continue;
+            if (!this.floorVisible(level) || this.loop < p.firstCycle || (from && !from.startsWith("#") && !this.shows(from))) continue;
             const seq = this.players.spotSeq(p.spotanimId);
             out.push({
                 look: { spot: p.spotanimId } as Look,
@@ -1280,7 +1302,16 @@ export class Replay {
         const level = people[0].level;
         const pts = people.filter((t) => t.level === level).map((t) => this.at(t, now));
         let q: [number, number] | undefined = pts[1];
-        if (people.length <= 2 && !this.follow) {
+        const boss = BOSSES[this.body?.task ?? ""];
+        if (boss && this.sides.length > 2 && !this.follow) {
+            // Keep the boss's full footprint in the team shot, even when the party stacks on one tile.
+            for (const t of this.tracks.values()) {
+                if (t.level !== level || t.e.id == null || !boss.test(t.e.name ?? "")) continue;
+                const [x, z] = this.at(t, now);
+                const edge = this.size(t) - 1;
+                pts.push([x, z], [x + edge, z + edge]);
+            }
+        } else if (people.length <= 2 && !this.follow) {
             const near: { n: string; name?: string; p: [number, number] }[] = [];
             for (const t of this.tracks.values()) {
                 if (t.e.id == null || t.level !== level) continue;
@@ -1316,7 +1347,7 @@ export class Replay {
         const cam = this.mapViewer.camera;
         if (!this.placed) {
             this.placed = true;
-            cam.pitch = PITCH;
+            cam.pitch = this.sides.length > 2 ? -300 : PITCH;
         }
         if (this.lastYaw !== undefined && cam.yaw !== this.lastYaw) this.turned = true; // turned by hand: it stays where turned
         let took = false;
@@ -1352,7 +1383,8 @@ export class Replay {
         this.spread = cut || this.spread === undefined ? f.spread : this.spread + (f.spread - this.spread) * slow;
         const [x, z] = this.aim;
         const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), f.level));
-        const distance = this.orbit * Math.max(1, this.spread / 8);
+        const group = this.sides.length > 2;
+        const distance = this.orbit * Math.max(group ? 2 : 1, this.spread / (group ? 6 : 8));
         // no higher than the camera may go (where the world stops drawing): a shorter orbit at a steep pitch
         const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
         placeOrbit(
@@ -1408,11 +1440,9 @@ export class Replay {
         const add = (label: string, tip: string, x: number, z: number, level: number, dist: number, pitch = -300) =>
             out.push({ label, title: tip, to: { x: x + 0.5, z: z + 0.5, level, dist, pitch } });
         if (task === "castle-wars") {
-            // two rows that stay: the castles' floors, both castles drawn at that floor; then everyone, the tunnels, each
-            // team's standard wherever it is, and the teams
-            add("Ground", "Ground floors and field", 2400, 3104, 0, 70, -420);
-            add("Floor 1", "First floors", 2400, 3104, 1, 70, -420);
-            add("Floor 2", "Second floors", 2400, 3104, 2, 70, -420);
+            ["Ground", "Floor 1", "Floor 2", "Flags"].forEach((label, floor) =>
+                out.push({ label, floor, title: "Toggle " + (floor === 3 ? "flag platforms (floor 3)" : label.toLowerCase()) }),
+            );
             const all = this.spot("all") ?? { x: 2400, z: 3104, level: 0, spread: 60 };
             out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
             add("Under", "Tunnels under field", 2400, 9505, 0, 40, -420);
@@ -1525,6 +1555,11 @@ export class Replay {
 
     /** The camera glides to a place (then it is the visitor's to move), or follows the one a preset names. */
     goTo(p: Preset): void {
+        if (p.floor !== undefined) {
+            this.floors = (this.floors ?? throughFloor(this.roofWas ?? 3)) ^ (1 << p.floor);
+            this.version++;
+            return;
+        }
         this.glide = undefined;
         this.flagTeam = p.flag;
         this.flagAt = undefined;
@@ -1672,11 +1707,7 @@ export class Replay {
             this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
         }
         if (n) this.countdown(now);
-        if ((this.held || this.glide) && moved) {
-            this.held = false;
-            this.glide = undefined;
-            this.version++;
-        }
+        if (moved) this.releaseCamera();
         if (this.flagTeam) this.keepFlag();
         const cam = this.mapViewer.camera,
             fov = clientFov(this.renderer.canvas.clientHeight);
@@ -1689,7 +1720,7 @@ export class Replay {
         if (!this.held) this.lastYaw = undefined;
         if (this.spaceHeld) this.snapToFocus();
         this.renderer.academyTurnOnly = this.held || this.spaceHeld;
-        this.renderer.academyMaxPlane = this.roofPlane();
+        this.renderer.academyPlanes = this.floors ?? throughFloor(this.roofPlane());
         this.players.set(this.draws(now));
         return took;
     }
@@ -1760,6 +1791,7 @@ export class Replay {
         const out: [number, number, string][] = [];
         for (const t of this.tracks.values()) {
             if (!this.shows(t.e.n, t.e.id != null)) continue;
+            if (!this.floorVisible(this.drawLevel(t.x1, t.z1, t.level))) continue;
             const [x, z] = this.at(t, now);
             if (Math.abs(x - cx) <= reach && Math.abs(z - cz) <= reach)
                 out.push([x, z, t.e.id != null ? "#ffff00" : "#ffffff"]);
@@ -1847,7 +1879,7 @@ export class Replay {
             const size = this.size(t);
             const [x, z] = this.at(t, now).map((v) => v + (size - 1) / 2);
             const level = this.drawLevel(t.x1, t.z1, t.level);
-            if (this.roofWas !== undefined && level > this.roofWas) continue; // on a floor not drawn
+            if (!this.floorVisible(level)) continue; // on a floor not drawn
             const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, level);
             if (ground === undefined) continue;
             const project = (up: number): [number, number] | null => {

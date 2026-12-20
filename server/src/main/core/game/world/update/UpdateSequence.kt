@@ -68,7 +68,9 @@ class UpdateSequence
      * Ends the sequence, calls the [Entity.reset] method..
      */
     fun end() {
-        if (!platform.rl.PlayArea.on) platform.live.Feed.capture() // academy: the live page's feed reads this tick's masks before they are reset; nothing watches a play-area world
+        // Recording needs this tick's masks before reset, even on an isolated arena without a live feed.
+        if (!platform.rl.PlayArea.on) platform.live.Feed.capture()
+        else platform.live.LeagueReplays.captureArea()
         // academy: each entity's own flags cleared on all cores (each reset reads and writes only its own entity); what a
         // player's reset sends or saves after, here, in the players' order
         val players = playersList!!

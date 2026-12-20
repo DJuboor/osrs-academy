@@ -22,17 +22,17 @@ struct Npc {
 pub fn frame(f: &mut caves::Fight) {
     let Some(t) = f.tape.as_deref_mut() else { return };
     let live: Vec<Npc> = f.mobs[..f.nmobs].iter().map(|m| Npc { key: m.key, id: m.id, hp: m.hp, max: m.max, at: m.w.at(), target: if m.c.running { m.c.victim } else { -1 } }).collect();
-    write(t, f.tick, &f.p, &live);
+    write(t, f.tick, f.wave, &f.p, &live);
 }
 
 /// The same of an Inferno run: its monsters, the supports, the glyph and Zuk.
 pub fn inferno(f: &mut zuk::Fight) {
     let Some(t) = f.tape.as_deref_mut() else { return };
     let live: Vec<Npc> = f.mobs[..f.nmobs].iter().map(|m| Npc { key: m.key, id: m.id, hp: m.hp, max: m.max, at: m.w.at(), target: if m.c.running { m.c.victim } else { -1 } }).collect();
-    write(t, f.tick, &f.p, &live);
+    write(t, f.tick, f.wave, &f.p, &live);
 }
 
-fn write(t: &mut Tape, tick: i32, p: &Player, live: &[Npc]) {
+fn write(t: &mut Tape, tick: i32, wave: i32, p: &Player, live: &[Npc]) {
     for k in t.places.iter_mut() {
         if !live.iter().any(|m| m.key == *k) {
             *k = -1;
@@ -54,7 +54,8 @@ fn write(t: &mut Tape, tick: i32, p: &Player, live: &[Npc]) {
     let at = p.w.at();
     let place = |key: i32| if key == 0 { 0 } else { places.iter().position(|&k| k == key).map_or(-1, |at| at as i32 + 1) };
     let mut actors = vec![Actor { x: at.0, y: at.1, hp: p.hp, max: p.fixed[HP], target: if p.attacking() { place(p.c.victim) } else { -1 }, id: -1, shown: true,
-        worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, ..Actor::default() }];
+        worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv,
+        prayer: [p.prayer_points as i32, p.fixed[crate::data::PRAY]], spec: p.spec_energy, ..Actor::default() }];
     for (k, &key) in places.iter().enumerate() {
         actors.push(match live.iter().find(|m| m.key == key && key >= 0) {
             Some(m) => {
@@ -67,5 +68,5 @@ fn write(t: &mut Tape, tick: i32, p: &Player, live: &[Npc]) {
             }
         });
     }
-    t.frame(tick, &actors, "");
+    t.frame(tick, &actors, &format!("{{\"wave\":{wave}}}"));
 }

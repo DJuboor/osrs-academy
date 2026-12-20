@@ -132,7 +132,7 @@ object LeagueReplays {
     }
 
     /** Everything forgotten and read again from [root] (tests). */
-    internal fun reload() { writer.submit {}.get(); synchronized(lock) { loaded = null }; tags.clear(); scenes.clear(); cache.clear(); ready() }
+    internal fun reload() { writer.submit {}.get(); synchronized(lock) { loaded = null }; tags.clear(); scenes.clear(); pending.clear(); cache.clear(); ready() }
 
     /** The file a kept replay is in, or null. */
     fun file(id: String): File? = id.takeIf { ID.matches(it) }?.let { File(dir, "$it.json.gz") }?.takeIf { it.isFile }
@@ -338,6 +338,8 @@ object LeagueReplays {
         var start = System.currentTimeMillis()
         /** the frame count it stops at once the fight is over ([FALL] past it) */
         var stopAt = Int.MAX_VALUE
+        var lastFrame = -1
+        var gap = false
     }
 
     private val scenes = ConcurrentHashMap<String, Scene>()
@@ -417,7 +419,8 @@ object LeagueReplays {
     /** A dungeon run's wave (the Fight Caves', the Inferno's) on the tick it changed, else null. */
     private fun wave(s: Scene, seated: List<Player>): Int? {
         val p = seated[0]
-        val now = when (s.meta["task"]) {
+        val tape = platform.rl.Playback.view(s.seats)
+        val now = if (tape != null) tape.wave ?: return null else when (s.meta["task"]) {
             "jad" -> p.getAttribute("fc_wave", 0)
             "zuk" -> content.minigame.inferno.Inferno.run(p)?.wave ?: 0
             else -> return null
@@ -429,8 +432,14 @@ object LeagueReplays {
      *  down so far on its south-west tile, the scenery a run puts in its arena and takes away, which no map holds. */
     private fun supports(s: Scene, seated: List<Player>): List<List<Int>>? {
         if (s.meta["task"] != "zuk") return null
-        val r = content.minigame.inferno.Inferno.run(seated[0]) ?: return null
-        val now = r.supports.map { val (dx, dy) = homeShift(it.sw.x, it.sw.y); listOf(it.loc.id, it.sw.x + dx, it.sw.y + dy, it.sw.z) }
+        val tape = platform.rl.Playback.view(s.seats)
+        val now = if (tape != null) tape.visible.mapNotNull { (e, tile) ->
+            if (e !is core.game.node.entity.npc.NPC || e.id != content.minigame.inferno.Inferno.SUPPORT) return@mapNotNull null
+            val (dx, dy) = homeShift(tile.x, tile.y)
+            val hp = tape.life[e] ?: return@mapNotNull null
+            val state = (3 - hp * 4 / e.skills.maximumLifepoints.coerceAtLeast(1)).coerceIn(0, 3)
+            listOf(content.minigame.inferno.Inferno.SUPPORT_LOC + state, tile.x + dx, tile.y + dy, tile.z)
+        } else (content.minigame.inferno.Inferno.run(seated[0]) ?: return null).supports.map { val (dx, dy) = homeShift(it.sw.x, it.sw.y); listOf(it.loc.id, it.sw.x + dx, it.sw.y + dy, it.sw.z) }
         return now.takeIf { it != s.supports }?.also { s.supports = it }
     }
 
@@ -480,6 +489,10 @@ object LeagueReplays {
         return mapOf("added" to added, "gone" to (all - held.map { it.id }.toSet()).sorted())
     }
 
+    fun captureArea() {
+        if (scenes.isNotEmpty()) tick(Repository.players.filterNotNull().filter { it.isActive })
+    }
+
     /** Feed.capture's tick, on the game thread: each scene's frame. */
     fun tick(online: List<Player>) {
         val shot = generateSequence { flying.poll() }.toList()
@@ -494,11 +507,18 @@ object LeagueReplays {
      *  boss task's bystanders only those in its room: [room]). */
     internal fun frame(s: Scene, seated: List<Player>, online: List<Player>, shot: List<Map<String, Any?>> = emptyList()) {
         val room = room(seated)
-        val around = (seated + online.filter { p -> seated.any { near(it.location, p.location) } && room?.invoke(p) != false }).distinct()
-        val npcs = Repository.renderableNpcs.filter { n -> n.isActive && !n.isInvisible && seated.any { near(it.location, n.location) } && room?.invoke(n) != false }
+        val tape = platform.rl.Playback.view(s.seats)
+        if (s.meta["tape"] == true) {
+            // A fast world may advance between RPCs. Never encode that delay as the bot standing still.
+            if (tape == null || (s.lastFrame == tape.frame && s.stopAt == Int.MAX_VALUE)) return
+            if (s.lastFrame != tape.frame && tape.frame != s.lastFrame + 1) s.gap = true
+            s.lastFrame = tape.frame
+        }
+        val around = if (tape != null) seated.filter { it in tape.visible } else (seated + online.filter { p -> seated.any { near(it.location, p.location) } && room?.invoke(p) != false }).distinct()
+        val npcs = if (tape != null) tape.visible.keys.filterIsInstance<core.game.node.entity.npc.NPC>() else Repository.renderableNpcs.filter { n -> n.isActive && !n.isInvisible && seated.any { near(it.location, n.location) } && room?.invoke(n) != false }
         val kits = HashMap<String, Map<String, Any?>>()
         for (p in seated) {
-            val k = Views.kit(p)
+            val k = tape?.kit(p) ?: Views.kit(p)
             val was = s.kits[Live.key(p)]
             if (was != k) { s.kits[Live.key(p)] = k; kits[Live.key(p)] = if (was == null) k else k.filterKeys { was[it] != k[it] } }
         }
@@ -516,13 +536,19 @@ object LeagueReplays {
                 (m["toX"] as? Int)?.let { "toX" to it + to.first }, (m["toY"] as? Int)?.let { "toY" to it + to.second })
         }
         fun look(m: Map<String, Any?>): Map<String, Any?> = if ("look" in m && s.looks.put(m["n"].toString(), m["look"]) == m["look"]) m - "look" else m
-        keep(s, mapOf("t" to GameWorld.ticks - s.startTick, "e" to around.map { look(home(Feed.frame(it) + facing(it))) }, "n" to npcs.map { home(npc(it)) },
+        fun draw(e: core.game.node.entity.Entity, data: Map<String, Any?>) = home(tape?.draw(e, data, s.stopAt != Int.MAX_VALUE) ?: data)
+        keep(s, mapOf("t" to (if (s.meta["tape"] == true) s.count else GameWorld.ticks - s.startTick), "e" to around.map { look(draw(it, Feed.frame(it) + facing(it))) }, "n" to npcs.map { draw(it, npc(it)) },
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
-            "k" to kits.ifEmpty { null }, "s" to score(s, seated), "f" to standards(s), "m" to mouths(s), "w" to wave(s, seated), "r" to supports(s, seated)))
+            "k" to kits.ifEmpty { null }, "s" to score(s, seated), "f" to standards(s), "m" to mouths(s), "doors" to when {
+                s.meta["task"] != "castle-wars" -> null
+                platform.rl.Playback.plays(s.seats) -> platform.rl.Playback.doors(s.seats)
+                else -> platform.rl.Castle.openDoors()
+            }, "w" to wave(s, seated), "r" to supports(s, seated)))
         val foe = s.meta["opponent"]?.toString()
-        if (s.stopAt == Int.MAX_VALUE && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
+        // A recorded team can wipe and respawn many times within the same graded attempt.
+        if (s.stopAt == Int.MAX_VALUE && !platform.rl.Playback.plays(s.seats) && (seated.all { it.skills.lifepoints <= 0 } || npcs.any { it.skills.lifepoints <= 0 && it.name.equals(foe, true) }))
             s.stopAt = s.count + FALL
     }
 
@@ -587,16 +613,44 @@ object LeagueReplays {
         return (minOf(s.stopAt, MAX_SCENE_FRAMES) - s.count).coerceAtLeast(0)
     }
 
+    // Fixture-only graded exports stay outside the replay directory and results index until the
+    // caller verifies the exact compressed file. A restart removes abandoned files with the scenes.
+    private class Pending(val file: File, val result: Map<String, Any?>, val at: Long)
+    private val pending = ConcurrentHashMap<String, Pending>()
+
+    private fun accept(id: String) {
+        val p = pending.remove(id) ?: throw ToolError("no staged replay $id")
+        val dest = File(dir, "$id.json.gz")
+        try {
+            dir.mkdirs()
+            java.nio.file.Files.move(p.file.toPath(), dest.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            add(p.result)
+            kept(id, p.at, dest.length())
+        } finally {
+            p.file.delete()
+        }
+    }
+
+    /** A failed export must never become a replay. Discard queued writes in order on the writer thread. */
+    internal fun discard(id: String) {
+        val scene = scenes.remove(id)
+        writer.execute {
+            pending.remove(id)?.file?.delete()
+            if (scene == null) return@execute
+            try { scene.out?.close() } finally { scene.file?.delete() }
+        }
+    }
+
     /** [id]'s scene over: its replay kept and its result put on the record, a Bench run's ([winner] of its sides, a
      *  [score] and what the engine said of each seat's end, [info]). */
-    fun finish(id: String, winner: String?, score: Double?, info: Any?): Map<String, Any?> {
+    fun finish(id: String, winner: String?, score: Double?, info: Any?, stage: Boolean = false): Map<String, Any?> {
         val s = scenes.remove(id) ?: throw ToolError("no recording $id")
         val now = System.currentTimeMillis()
         val m = s.meta
         val r = linkedMapOf<String, Any?>("id" to s.id, "source" to "bench", "arena" to m["task"], "a" to m["bot"], "b" to m["opponent"],
             "winner" to winner, "at" to now, "ticks" to s.count, "replay" to (s.count > 0), "seed" to m["seed"], "which" to m["which"], "note" to m["note"],
             "bracket" to m["bracket"], "tier" to m["tier"], "score" to score, "scripted" to m["scripted"], "driver" to m["driver"], "model" to m["model"])
-        add(r)
+        if (!stage) add(r)
         val body = linkedMapOf<String, Any?>("id" to s.id, "kind" to "bench", "task" to m["task"], "seats" to s.seats, "start" to s.start, "end" to now,
             "ticks" to s.count, "copy" to s.copy, "chunks" to s.chunks, "scenery" to s.scenery, "info" to info) +
             ((m["names"] as? List<*>)?.let { n -> listOf("labels" to s.seats.zip(n.map { it.toString() }).toMap()) } ?: emptyList())
@@ -606,7 +660,8 @@ object LeagueReplays {
                 val frames = s.file!!
                 if (s.count > 0) {
                     dir.mkdirs()
-                    val f = File(dir, "${s.id}.json.gz"); val tmp = File(dir, "${s.id}.json.gz.tmp")
+                    val f = File(if (stage) scenesDir else dir, "${s.id}.json.gz")
+                    val tmp = File(f.parentFile, "${s.id}.json.gz.tmp")
                     // the body, its frames copied in a line at a time: never all of them in memory
                     GZIPOutputStream(tmp.outputStream()).bufferedWriter().use { w ->
                         w.write(JSONValue.toJSONString(publicBody(body, r)).removeSuffix("}"))
@@ -615,7 +670,7 @@ object LeagueReplays {
                         w.write("]}")
                     }
                     java.nio.file.Files.move(tmp.toPath(), f.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
-                    kept(s.id, now, f.length())
+                    if (stage) pending[s.id] = Pending(f, r, now) else kept(s.id, now, f.length())
                 }
                 frames.delete()
             } catch (e: Exception) { e.printStackTrace() }
@@ -878,20 +933,44 @@ object LeagueReplays {
             "`seed` (the seed's index in its seeds), `which` (median or best of the private seeds, or practice: a public practice seed), `model` (who wrote the bot, as declared), `scripted` (true for a " +
             "hand-written bot), `note` (what sets this run apart from the bot's others on the task, as duel-byok's brackets and what each side's kit is worth: listed with it, and each note's latest run is kept), `bracket` and `tier` (a bracket task's: its budget as the list shows it, \"<10M\" or \"Max\", and its place among the task's brackets from 0, the scarcest), `names` (each seat's name in the replay: its side's bot) -> the recording's id; from then every tick keeps every player within $RADIUS tiles of a seat, every NPC there, the projectiles and each seat's kit, until $FALL ticks after every seat is dead or the opponent (an NPC's name) is killed. " +
             "finish: `id`, with `winner` (the bot's name, the opponent's, or none), `score` and `info` (each seat's last step's info): the scene keeps $FALL ticks more, then -> its result, which " +
-            "/api/league/replays?view=bench lists. The run's bot is code (rs_rl.confirm): no model plays it.",
-            mapOf("start" to mapOf("type" to "boolean"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
+            "/api/league/replays?view=bench lists. With stage, finish returns gzip data in base64 for verification. Accept or discard its id. The run's bot is code (rs_rl.confirm): no model plays it.",
+            mapOf("start" to mapOf("type" to "boolean"), "tape" to mapOf("type" to "boolean"), "discard" to s("an unfinished or staged recording's id"),
+                "stage" to mapOf("type" to "boolean"), "accept" to s("a verified recording's id"),
+                "expected_frames" to mapOf("type" to "integer"), "finish" to s("a recording's id"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "task" to s("a Bench task"), "bot" to s("the bot's name"), "opponent" to s("the panel bot it meets"), "seed" to mapOf("type" to "integer"),
                 "which" to s("median, best or practice"), "model" to s("who wrote the bot"), "note" to s("what sets this run apart, at most 80 characters"),
                 "bracket" to s("its budget as the list shows it, at most 12 characters"), "tier" to mapOf("type" to "integer"), "scripted" to mapOf("type" to "boolean"),
                 "names" to mapOf("type" to "array", "items" to mapOf("type" to "string")),
                 "winner" to s("the winner's name"), "score" to mapOf("type" to "number"), "info" to mapOf("type" to "array")), emptyList()) { args ->
             platform.agent.Fixtures.check()
+            args["discard"]?.toString()?.let { id ->
+                Agents.onGame { discard(id) }.get(10, TimeUnit.SECONDS)
+                return@Tool mapOf("discarded" to id)
+            }
+            args["accept"]?.toString()?.let { id ->
+                writer.submit { accept(id) }.get(10, TimeUnit.SECONDS)
+                flush()
+                return@Tool mapOf("accepted" to id)
+            }
             args["finish"]?.toString()?.let { id ->
+                val stage = args["stage"] == true
+                val expected = (args["expected_frames"] as? Number)?.toInt()
+                if (expected != null) Agents.onGame {
+                    val scene = scenes[id] ?: throw ToolError("no recording $id")
+                    if (scene.gap || scene.count != expected || scene.lastFrame != expected - 1) {
+                        discard(id)
+                        throw ToolError("incomplete recording: ${scene.count} frames of $expected")
+                    }
+                }.get(10, TimeUnit.SECONDS)
                 // a run ends on the tick it sees its end (a death decided by the swing that rolls it): the fall after is kept
                 val left = Agents.onGame { closing(id) }.get(10, TimeUnit.SECONDS) ?: 0
                 if (platform.rl.Lockstep.on) platform.rl.Lockstep.step(left) else Thread.sleep((left + 1) * core.ServerConstants.TICK_MS)
-                val out = Agents.onGame { finish(id, args["winner"]?.toString()?.takeIf { it.isNotBlank() }, (args["score"] as? Number)?.toDouble(), args["info"]) }.get(10, TimeUnit.SECONDS)
+                val out = Agents.onGame { finish(id, args["winner"]?.toString()?.takeIf { it.isNotBlank() }, (args["score"] as? Number)?.toDouble(), args["info"], stage) }.get(10, TimeUnit.SECONDS)
                 flush()
+                if (stage) {
+                    val file = pending[id]?.file ?: throw ToolError("failed to stage recording $id")
+                    return@Tool out + ("gzip" to java.util.Base64.getEncoder().encodeToString(file.readBytes()))
+                }
                 return@Tool out
             }
             if (args["start"] != true) throw ToolError("start: true with players, task and bot; or finish: a recording's id")
@@ -902,7 +981,7 @@ object LeagueReplays {
                 if (n.size != players.size || n.any { !it.matches(Regex("[a-z0-9][a-z0-9 ._@-]{0,39}")) }) throw ToolError("names: one a player, each 1-40 letters, digits, spaces, . @ - _")
             }
             val which = args["which"]?.toString()?.also { if (it !in WHICH) throw ToolError("which: ${WHICH.joinToString()}") }
-            val meta = linkedMapOf<String, Any?>("task" to task, "bot" to bot, "opponent" to args["opponent"]?.toString()?.trim()?.lowercase()?.take(40), "seed" to (args["seed"] as? Number)?.toInt(),
+            val meta = linkedMapOf<String, Any?>("task" to task, "tape" to (args["tape"] == true), "bot" to bot, "opponent" to args["opponent"]?.toString()?.trim()?.lowercase()?.take(40), "seed" to (args["seed"] as? Number)?.toInt(),
                 "which" to which, "model" to args["model"]?.toString()?.take(80), "scripted" to (args["scripted"] == true), "driver" to "bot", "names" to names, "note" to args["note"]?.toString()?.trim()?.take(80)?.ifEmpty { null },
                 "bracket" to args["bracket"]?.toString()?.trim()?.take(12)?.ifEmpty { null }, "tier" to (args["tier"] as? Number)?.toInt()?.takeIf { it in 0..9 })
             mapOf("id" to record(players, meta).id)

@@ -126,6 +126,20 @@ object StealingCreationLayout {
         )
     }
 
+    /** Tape piece IDs are template x * 8 + y in x-major arena order. Check before reserving regions. */
+    fun recorded(size: Int, ids: List<Int>): Array<Array<Pair<Int, Int>>> {
+        require(size in MIN_SIZE..MAX_SIZE && ids.size == size * size)
+        val fixed = fixed(size)
+        val pieces = setOf(KILN, ALTAR, FOG, RIFT, WALL, BOULDER, EMPTY, FRAGMENTS)
+        return Array(size) { x -> Array(size) { y ->
+            val id = ids[x * size + y]
+            val piece = id / 8 to id % 8
+            val required = fixed[x to y]
+            require(if (required != null) piece == required else piece in pieces || classOf(piece) > 1)
+            piece
+        } }
+    }
+
     /** The [size] x [size] grid of template chunks for one game. */
     fun plan(size: Int): Array<Array<Pair<Int, Int>>> {
         val bag = ArrayList<Pair<Int, Int>>()

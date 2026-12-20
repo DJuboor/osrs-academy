@@ -1876,6 +1876,12 @@ pub(crate) fn gather_pulse(f: &mut Fight, i: usize, gen: u32) -> bool {
         gm.gather[i].3 += 1;
         gm.gather[i].3
     };
+    // StealingCreationGame.gather animates the first pulse and every fourth pulse thereafter.
+    if ticks % 4 == 1 {
+        if let Some(t) = f.tape.as_deref_mut() {
+            t.gather(i, dep.plot, tool);
+        }
+    }
     if ticks % 4 != 0 {
         return true;
     }

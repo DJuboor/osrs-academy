@@ -16,7 +16,8 @@ pub fn frame(f: &mut Fight, fams: &[Familiar]) {
     let p = &f.p;
     let at = p.w.at();
     let mut actors = vec![Actor { x: CORNER.0 + at.0, y: CORNER.1 + at.1, z: 2, hp: p.hp, max: p.fixed[HP], target: if p.attacking() { p.c.victim } else { -1 }, id: -1, shown: true,
-        worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, venge: 0 }];
+        worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv,
+        prayer: [p.prayer_points as i32, p.fixed[crate::data::PRAY]], spec: p.spec_energy, venge: 0 }];
     for k in 0..NPCS {
         let m = &f.mobs[k];
         let at = m.w.at();

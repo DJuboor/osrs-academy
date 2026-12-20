@@ -161,6 +161,12 @@ object Castle {
 
     fun doorOpen(t: CastleWarsTeam) = (RegionManager.getObject(DOORS.getValue(t)[0])?.id ?: -1) !in CastleWars.largeDoorsClosed
 
+    fun sideOpen(t: CastleWarsTeam) = RegionManager.getObject(SIDE_DOORS.getValue(t))?.id != (if (t == CastleWarsTeam.SARADOMIN) CastleWars.saradominSideDoor else CastleWars.zamorakSideDoor)
+
+    fun openDoors(): Int = CastleWarsTeam.values().sumOf { team ->
+        (if (doorOpen(team)) 1 shl team.ordinal else 0) + (if (sideOpen(team)) 4 shl team.ordinal else 0)
+    }
+
     private fun cheb(a: Location, b: Location) = max(abs(a.x - b.x), abs(a.y - b.y))
 
     /** The castles' ways as a graph (a respawn room to its floor 1, the floors by their stairs, the ground floor to the field
@@ -968,7 +974,6 @@ object Castle {
         val others = g.players.filter { it !== p }
         fun rel(l: Location) = listOf((l.x - p.location.x) / SPAN, (flatY(l) - flatY(p.location)) / SPAN, (level(l) - level(p.location)) / 3.0)
         fun state(t: CastleWarsTeam) = CastleWarsGame.flagState.getValue(t).let { s -> listOf(b(s == FlagState.SAFE), b(s == FlagState.TAKEN), b(s == FlagState.DROPPED)) }
-        fun sideOpen(t: CastleWarsTeam) = RegionManager.getObject(SIDE_DOORS.getValue(t))?.id != (if (t == CastleWarsTeam.SARADOMIN) CastleWars.saradominSideDoor else CastleWars.zamorakSideDoor)
         val carrying = CastleWarsGame.carrying(p)
         // where a standard is (its stand, where it lies, its carrier), none while its carrier is out of this player's view
         fun flag(t: CastleWarsTeam) = CastleWarsGame.flagCarrier[t]?.takeIf { it !== p && !sees(p, it) }?.let { listOf(0.0, 0.0, 0.0) } ?: rel(flagAt(t))

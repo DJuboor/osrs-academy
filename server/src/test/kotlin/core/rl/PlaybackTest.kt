@@ -69,6 +69,148 @@ class PlaybackTest {
         }
     }
 
+    /** Follow a local tile all the way back through the copy to the public map, including a walk back. */
+    @Test fun corpLairKeepsItsPlaneAndOffstageSeatsHaveNoMapPosition() {
+        KernelEpisodeGoldenTest().setup()
+        LockstepTest.lockstep {
+            val names = (0..3).map { "rlcorp$it" }
+            k.tool("env_reset", "players" to names, "task" to "boss_seat_hour", "general" to "corp", "room" to 4,
+                "walk_back" to true, "one_trip" to true, "seed" to 0L, "familiar" to "none")
+            val player = platform.agent.Agents.get(names.first())!!.player!!
+            val spawn = listOf(0, 15, 0, 99, -1, 1)
+            val frame = mapOf("a" to listOf(spawn))
+            val frames = listOf(frame + ("n" to mapOf("0" to listOf(-1, 99))), frame,
+                mapOf("a" to listOf(listOf(-4096, -4096, 0, 99, -1, 1))), frame)
+            try {
+                k.tool("env_playback", "record" to mapOf("task" to "corp", "frames" to frames), "players" to names)
+                k.tool("env_playback", "ticks" to 1)
+                val at = player.location
+                val shift = platform.live.LeagueReplays.homeShift(at.x, at.y)
+                assertEquals(listOf(2974, 4384, 2), listOf(at.x + shift.first, at.y + shift.second, at.z))
+                k.tool("env_playback", "ticks" to 1)
+                assertEquals(false, player in platform.rl.Playback.view(names)!!.visible)
+                assertEquals(at, player.location)
+                k.tool("env_playback", "ticks" to 1)
+                assertEquals(true, player in platform.rl.Playback.view(names)!!.visible)
+            } finally {
+                k.tool("env_playback", "end" to true, "players" to names)
+                k.tool("env_logout", "players" to names)
+            }
+        }
+    }
+
+    @Test fun infernoLocalTileIsInsideItsActualInstance() {
+        KernelInfernoGoldenTest()
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        platform.rl.Lean.forced = true
+        platform.rl.PlayArea.forced = emptyList()
+        LockstepTest.lockstep {
+            val names = listOf("rlinf0")
+            k.tool("env_reset", "player" to names.first(), "task" to "inferno", "wave" to 1, "seed" to 0L)
+            val player = platform.agent.Agents.get(names.first())!!.player!!
+            val frame = mapOf("a" to listOf(listOf(31, 18, 0, 99, -1, 1)))
+            val frames = listOf(frame + ("n" to mapOf("0" to listOf(-1, 99))), frame)
+            try {
+                play(mapOf("task" to "zuk", "frames" to frames), names)
+                val at = player.location
+                val shift = platform.live.LeagueReplays.homeShift(at.x, at.y)
+                assertEquals(listOf(2271, 5330, 0), listOf(at.x + shift.first, at.y + shift.second, at.z))
+            } finally {
+                k.tool("env_playback", "end" to true, "players" to names)
+                k.tool("env_logout", "players" to names)
+            }
+        }
+    }
+
+    @Test fun playbackExportHasEveryFrameOnceEvenWhenTheWorldRunsAhead(@org.junit.jupiter.api.io.TempDir tmp: File) {
+        KernelEpisodeGoldenTest().setup()
+        val replays = platform.live.LeagueReplays
+        val old = replays.root
+        replays.root = tmp
+        try {
+            LockstepTest.lockstep {
+                val names = listOf("rlframe")
+                k.tool("env_reset", "players" to names, "task" to "boss_seat_hour", "general" to "graardor", "one_trip" to true, "seed" to 0L, "familiar" to "none")
+                val rec = record("tape_graardor.json.gz")
+                val slice = (rec["frames"] as List<*>).take(10)
+                val id = k.tool("league_bench", "start" to true, "tape" to true, "task" to "graardor", "players" to names, "bot" to "test")["id"]!!
+                try {
+                    k.tool("env_playback", "record" to (rec + ("frames" to slice)), "players" to names)
+                    platform.rl.Lockstep.step(5)
+                    k.tool("env_playback", "ticks" to 9, "players" to names)
+                    platform.rl.Lockstep.step(7)
+                    val staged = k.tool("league_bench", "finish" to id, "expected_frames" to 10, "stage" to true)
+                    assertEquals(null, replays.file(id.toString()))
+                    val bytes = java.util.Base64.getDecoder().decode(staged["gzip"] as String)
+                    k.tool("league_bench", "accept" to id)
+                    org.junit.jupiter.api.Assertions.assertArrayEquals(bytes, replays.file(id.toString())!!.readBytes())
+                    val stored = JSONValue.parse(GZIPInputStream(replays.file(id.toString())!!.inputStream()).reader().readText()) as Map<*, *>
+                    val frames = stored["frames"] as List<Map<String, Any?>>
+                    assertEquals(10 + replays.FALL, frames.size)
+                    assertEquals(frames.indices.toList(), frames.map { (it["t"] as Number).toInt() })
+                    for ((index, frame) in frames.take(10).withIndex()) {
+                        val player = (frame["e"] as List<Map<*, *>>).single()
+                        val raw = ((slice[index] as Map<*, *>)["a"] as List<List<*>>).first()
+                        assertEquals(raw.take(4), listOf("x", "y", "z", "hp").map { player[it] })
+                    }
+                } finally {
+                    k.tool("env_playback", "end" to true, "players" to names)
+                    k.tool("env_logout", "players" to names)
+                }
+            }
+        } finally {
+            replays.root = old
+            replays.reload()
+        }
+    }
+
+    @Test fun stealingCreationUsesTheRecordedRiftsAndSpawns(@org.junit.jupiter.api.io.TempDir tmp: File) {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        val layout = content.minigame.stealingcreation.StealingCreationLayout
+        val plan = layout.plan(12).flatMap { row -> row.map { it.first * 8 + it.second } }
+        val replays = platform.live.LeagueReplays
+        val old = replays.root
+        replays.root = tmp
+        try {
+            LockstepTest.lockstep {
+                val names = (0 until 40).map { "rlplan$it" }
+                k.tool("env_reset", "players" to names, "task" to platform.rl.Sc.SPACE, "seed" to 11L, "sc_plan" to plan, "sc_ticks" to 2000)
+                val spawns = List(40) { i -> if (i < 20) listOf(2, 1, 0, 99, -1, 1) else listOf(92, 94, 0, 99, -1, 1) }
+                val frame = mapOf("a" to spawns)
+                val state = mapOf("plan" to plan, "score" to listOf(0, 0))
+                val first = frame + mapOf("n" to names.indices.associate { it.toString() to listOf(-1, 99) }, "s" to state)
+                val rec = mapOf("task" to "stealing-creation", "relative" to true, "frames" to listOf(first, frame))
+                val scene = replays.record(names, mapOf("task" to "stealing-creation", "bot" to "test", "tape" to true))
+                try {
+                    play(rec, names)
+                    val chunks = scene.chunks!!.sortedWith(compareBy({ it[0] }, { it[1] }))
+                    assertEquals(plan, chunks.map { (it[3] - 1920) + (it[4] - 5696) / 8 })
+                    val firstSeat = platform.rl.Playback.view(names)!!.visible.getValue(k.p(names.first()))
+                    assertEquals(listOf(2, 1), listOf(firstSeat.x - chunks.first()[0], firstSeat.y - chunks.first()[1]))
+                } finally {
+                    replays.discard(scene.id)
+                    k.tool("env_playback", "end" to true, "players" to names)
+                    k.tool("env_logout", "players" to names)
+                }
+            }
+        } finally {
+            replays.root = old
+            replays.reload()
+        }
+    }
+
+    @Test fun recordedArenaKeepsEveryTemplatePieceInOrder() {
+        val layout = content.minigame.stealingcreation.StealingCreationLayout
+        for (size in 8..12) {
+            val map = layout.plan(size)
+            val ids = map.flatMap { row -> row.map { it.first * 8 + it.second } }
+            assertEquals(map.map { it.toList() }, layout.recorded(size, ids).map { it.toList() })
+            for (bad in listOf(ids.drop(1), listOf(4) + ids.drop(1), ids.map { if (it == 4) 99 else it })) {
+                org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) { layout.recorded(size, bad) }
+            }
+        }
+    }
+
     @Test fun runningScoresFollowTheRecordingAcrossUnchangedFrames() {
         KernelEpisodeGoldenTest().setup()
         LockstepTest.lockstep {
@@ -123,6 +265,55 @@ class PlaybackTest {
             assertEquals((last["mouths"] as List<Number>).map { it.toInt() }, platform.rl.Playback.mouths(names), "the tunnels' rocks the replay keeps")
             k.tool("env_playback", "end" to true)
             assertEquals(emptyList<List<Int>>(), standing(), "the run's barricades gone with it")
+        }
+    }
+    @Test fun jadUsesTheTwoRecordedTelegraphsInsteadOfMelee(@org.junit.jupiter.api.io.TempDir tmp: File) {
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        core.game.activity.ActivityManager.register(content.area.tzhaar.TzhaarFightCavesPlugin())
+        platform.rl.PlayArea.forced = emptyList()
+        val replays = platform.live.LeagueReplays
+        val old = replays.root
+        replays.root = tmp
+        try {
+            LockstepTest.lockstep {
+                val names = listOf("rljadx")
+                k.tool("env_reset", "players" to names, "task" to platform.rl.Caves.RUN_TASK, "seed" to 7L, "wave" to 1)
+                // The two attack styles eight ticks apart from practice frames 4613 and 4621.
+                val frame = mapOf("a" to listOf(listOf(20, 25, 0, 92, 1, 1), listOf(8, 12, 0, 250, 0, 1)))
+                val frames = MutableList<Map<String, Any>>(13) { frame }
+                frames[0] = frame + mapOf("n" to mapOf("0" to listOf(-1, 93), "1" to listOf(2745, 250, 1)), "s" to mapOf("wave" to 63))
+                for ((i, style) in listOf(4 to 1, 12 to 2))
+                    frames[i] = frame + ("e" to listOf(listOf("s", 1, 0, style, -1, 0, -1)))
+                frames[2] = frame + ("b" to mapOf("0" to listOf(43, 99, 65)))
+                // Jad also takes damage on the magic tick. A block must not replace the tell.
+                frames[12] = frame + ("e" to listOf(listOf("s", 1, 0, 2, -1, 0, -1), listOf("h", 1, 1, 0)))
+                val id = k.tool("league_bench", "start" to true, "tape" to true, "task" to "jad", "players" to names, "bot" to "test")["id"]!!
+                try {
+                    play(mapOf("task" to "jad", "frames" to frames), names)
+                    k.tool("league_bench", "finish" to id, "expected_frames" to frames.size)
+                    val stored = JSONValue.parse(GZIPInputStream(replays.file(id.toString())!!.inputStream()).reader().readText()) as Map<*, *>
+                    val output = stored["frames"] as List<Map<String, Any?>>
+                    assertEquals(63L, output[0]["w"])
+                    fun kit(i: Int) = (output[i]["k"] as Map<String, Map<String, Any?>>).getValue(names.first())
+                    assertEquals(listOf(92L, 93L), kit(0)["hp"])
+                    assertEquals(93L, (output[0]["e"] as List<Map<*, *>>).single()["maxHp"])
+                    assertEquals(null, kit(0)["spec"])
+                    assertEquals(null, (kit(0)["prayer"] as Map<*, *>)["points"])
+                    assertEquals(65L, kit(2)["spec"])
+                    assertEquals(43L, (kit(2)["prayer"] as Map<*, *>)["points"])
+                    for ((i, animation) in listOf(4 to 9276L, 12 to 9300L)) {
+                        val jad = (output[i]["n"] as List<Map<*, *>>).single()
+                        assertEquals(2745L, jad["id"])
+                        assertEquals(animation, jad["anim"], "frame $i")
+                    }
+                } finally {
+                    k.tool("env_playback", "end" to true, "players" to names)
+                    k.tool("env_logout", "players" to names)
+                }
+            }
+        } finally {
+            replays.root = old
+            replays.reload()
         }
     }
 }

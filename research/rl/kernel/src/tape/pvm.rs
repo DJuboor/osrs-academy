@@ -25,7 +25,8 @@ pub fn swing(t: &mut Tape, np: usize, me: usize, by: u8, at: u8, style: i32, wea
 fn player(p: &Player, np: usize) -> Actor<'_> {
     let at = p.w.at();
     Actor { x: at.0, y: at.1, hp: p.hp, max: p.fixed[HP], target: if p.attacking() { 2 * np as i32 + p.c.victim - 1 } else { -1 }, id: -1, shown: true,
-        worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, ..Actor::default() }
+        worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv,
+        prayer: [p.prayer_points as i32, p.fixed[crate::data::PRAY]], spec: p.spec_energy, ..Actor::default() }
 }
 
 /// The tick's frame of a fight with a record, after its tick; nothing without one.

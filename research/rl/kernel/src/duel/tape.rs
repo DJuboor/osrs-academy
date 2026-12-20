@@ -36,7 +36,7 @@ fn state(f: &Fight) -> String {
     if let Some(g) = f.cw.as_deref() {
         use crate::castlewars::Flag;
         let flag = |t: usize| match g.flag[t] { Flag::Safe => 0, Flag::Taken => 1, Flag::Dropped => 2 };
-        let _ = write!(s, "{{\"score\":[{},{}],\"flags\":[", g.score[0], g.score[1]);
+        let _ = write!(s, "{{\"doors\":{},\"score\":[{},{}],\"flags\":[", g.doors, g.score[0], g.score[1]);
         for t in 0..2 {
             let d = g.dropped[t];
             let _ = write!(s, "{}[{},{},{},{},{}]", if t > 0 { "," } else { "" }, flag(t), g.carrier[t], d.0, d.1, d.2);
@@ -81,7 +81,8 @@ pub fn frame(f: &mut Fight) {
             let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -2 });
             let shown = fam.map_or(true, |m| m.on && !m.invisible);
             Actor { x, y, z, hp: p.hp, max: p.fixed[crate::data::HP], target: if p.attacking() { p.target as i32 } else { -1 }, id, shown,
-                worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv, spec: p.spec_energy, venge: p.venge_at }
+                worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv,
+                prayer: [p.prayer_points as i32, p.fixed[crate::data::PRAY]], spec: p.spec_energy, venge: p.venge_at }
         })
         .collect();
     t.last = actors.iter().map(|a| (a.x, a.y, a.z)).collect();

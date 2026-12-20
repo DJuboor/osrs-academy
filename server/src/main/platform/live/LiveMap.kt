@@ -54,7 +54,7 @@ object LiveMap {
 
     /** One tick: the entities that changed and what each showed ([shown]: JSON members, or null), who left, the
      *  projectiles sent. */
-    class Tick(val t: Long, val snaps: Array<Snap>, val shown: Array<String?>, val gone: Array<Snap>, val shots: List<Map<String, Any?>>)
+    class Tick(val t: Long, val snaps: Array<Snap>, val shown: Array<String?>, val gone: Array<Snap>, val shots: List<Map<String, Any?>>, val doors: Int)
     /** Everyone as they stood at the end of the tick at [t], and who was playing then by kind (Actor.counts). */
     class Key(val t: Long, val snaps: Array<Snap>, val counts: Map<String, Int>)
 
@@ -116,7 +116,8 @@ object LiveMap {
 
     /** The game thread, every tick: everyone's state and what they showed, and the panels once a [PANEL_MS]. A staff
      *  member hidden in the world is never on the map. */
-    fun tick(online: List<Player>, at: Long = System.currentTimeMillis(), npcs: List<NPC> = Repository.renderableNpcs) {
+    fun tick(online: List<Player>, at: Long = System.currentTimeMillis(), npcs: List<NPC> = Repository.renderableNpcs,
+             doors: Int = if (content.minigame.castlewars.CastleWarsGame.running) platform.rl.Castle.openDoors() else 0) {
         tickedAt = System.currentTimeMillis()
         val kindsDue = at - kindAt !in 0 until KIND_MS
         if (kindsDue) kindAt = at
@@ -156,7 +157,7 @@ object LiveMap {
         val gone = now.values.filter { it.n !in seen }
         for (g in gone) { now.remove(g.n); if (g.npc < 0) { rows.remove(g.n); stamps.remove(g.n); kinds.remove(g.n) } }
         val sent = generateSequence { shots.poll() }.filter { !wild(it["x"], it["y"]) && !wild(it["toX"], it["toY"]) }.toList()
-        val tick = Tick(at, changed.toTypedArray(), shown.toTypedArray(), gone.toTypedArray(), sent)
+        val tick = Tick(at, changed.toTypedArray(), shown.toTypedArray(), gone.toTypedArray(), sent, doors)
         val key = if (at - keyAt !in 0 until KEY_MS) Key(at, now.values.toTypedArray(), Actor.counts(online)).also { keyAt = at } else null
         val sampled = if (at - panelAt !in 0 until PANEL_MS) visible.map { key(it) to panel(it, at) }.also { panelAt = at } else null
         val privacy = sampled?.let { visible.associate { key(it) to Profiles.bankPrivate(it) } }
@@ -268,6 +269,7 @@ object LiveMap {
             val inside = HashSet<String>()
             var frames = 0
             var first = true
+            var previousDoors = 0
             for (t in window) {
                 val before = HashMap<String, Snap>(t.snaps.size)
                 for (s in t.snaps) state.put(s.n, s)?.let { before[s.n] = it }
@@ -291,11 +293,13 @@ object LiveMap {
                     for (g in t.gone) if (inside.remove(g.n)) gone.add(g.n)
                 }
                 val shot = t.shots.filter { area.has(it["x"] as Int, it["y"] as Int) || it["from"] == area.follow || it["at"] == area.follow }
-                if (!first && e.isEmpty() && n.isEmpty() && gone.isEmpty() && shot.isEmpty()) continue
+                if (!first && e.isEmpty() && n.isEmpty() && gone.isEmpty() && shot.isEmpty() && previousDoors == t.doors) continue
+                previousDoors = t.doors
                 if (frames++ > 0) out.append(',')
                 out.append("{\"t\":").append(t.t).append(",\"e\":[").append(e).append("],\"n\":[").append(n).append(']')
                 if (first) out.append(",\"full\":1")
                 if (gone.isNotEmpty()) out.append(",\"gone\":").append(JSONValue.toJSONString(gone))
+                if (t.doors != 0) out.append(",\"doors\":").append(t.doors)
                 if (shot.isNotEmpty()) out.append(",\"p\":").append(JSONValue.toJSONString(shot))
                 out.append('}')
                 first = false

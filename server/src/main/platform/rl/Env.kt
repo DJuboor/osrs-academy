@@ -272,6 +272,7 @@ object Env {
             args["general"]?.toString()?.let { k -> "general" to k.also { if (tasks.any { t -> Boss.owns(t) && Boss.generals(t).none { g -> g.key == k } }) throw ToolError("general: one of ${Boss.BOSSES.joinToString { g -> g.key }}, a general of the task") } },
             (args["legs"] as? Map<*, *>)?.let { "legs" to it },
             (args["six_day"] as? Number)?.toLong()?.let { d -> "six_day" to d.also { if (tasks.any { t -> t.name != Team.SIX.task }) throw ToolError("six_day: the Six's task") } },
+            (args["sc_plan"] as? List<*>)?.let { ids -> "sc_plan" to ids.map { (it as Number).toInt() } },
             (args["sc_ticks"] as? Number)?.let { "sc_ticks" to it.toInt() }, // a Stealing Creation game's clock (Sc), the game's own 20 minutes without
             (args["cw_ticks"] as? Number)?.let { "cw_ticks" to it.toInt() }, // a Castle Wars game's clock (Castle.start), the world's 20 minutes without
             roles?.let { "roles" to it }, // each seat's role (Roles), its row's token

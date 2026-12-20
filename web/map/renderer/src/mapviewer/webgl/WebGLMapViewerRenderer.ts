@@ -147,7 +147,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     // Settings
     maxLevel: number = Scene.MAX_LEVELS - 1;
     /** academy: the highest plane drawn this frame (set per view: the followed character's plane hides the roofs over it). */
-    academyMaxPlane: number = Scene.MAX_LEVELS - 1;
+    academyPlanes: number = (1 << Scene.MAX_LEVELS) - 1;
 
     skyColor: vec4 = vec4.fromValues(0, 0, 0, 1);
     fogDepth: number = 16;
@@ -262,7 +262,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             PicoGL.FLOAT, // float u_brightness;
             PicoGL.FLOAT, // float u_colorBanding;
             PicoGL.FLOAT, // float u_isNewTextureAnim;
-            PicoGL.FLOAT, // float u_maxPlane; academy
+            PicoGL.FLOAT, // float u_planes; academy
         ]);
 
         this.initFramebuffers();
@@ -1010,7 +1010,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             .set(8, this.brightness as any)
             .set(9, this.colorBanding as any)
             .set(10, this.mapViewer.isNewTextureAnim as any)
-            .set(11, this.academyMaxPlane as any) // academy
+            .set(11, this.academyPlanes as any) // academy
             .update();
 
         const currInteractions = this.interactions[frameCount % this.interactions.length];

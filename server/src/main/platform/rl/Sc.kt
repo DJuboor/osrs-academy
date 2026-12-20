@@ -243,7 +243,7 @@ object Sc {
     fun start(players: List<Player>, eps: List<Episodes.Episode>, ticks: Int) {
         val n = players.size
         val game = Rolls.with(players[0]) {
-            StealingCreationGame(players.take(n / 2), players.drop(n / 2)).also { g -> if (ticks > 0) g.ticksLeft = ticks; g.start() }
+            StealingCreationGame(players.take(n / 2), players.drop(n / 2), (eps[0].params["sc_plan"] as? List<*>)?.map { it as Int }).also { g -> if (ticks > 0) g.ticksLeft = ticks; g.start() }
         }
         val r = Round(players, eps, game)
         for ((i, p) in players.withIndex()) {

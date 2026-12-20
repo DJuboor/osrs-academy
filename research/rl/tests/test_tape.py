@@ -79,7 +79,7 @@ def test_fog_records_running_charges_by_seat():
 @pytest.mark.parametrize("side", [0, 1])
 def test_clay_labels_follow_tape_actors(side):
     t = tape.Tape(q=side)
-    t.frames, t.seats, t.info = [], 4, [[0], [1], [2], [3]]
+    t.frames, t.seats, t.info = [{"a": [[0, 0, 0, 99, -1, 1]] * 4}], 4, [[0], [1], [2], [3]]
     rec = tape.record("stealing-creation", t, 0, ["a", "b", "c", "d"], [side, 1 - side] * 2)
     assert rec["sides"] == [side, side, 1 - side, 1 - side]
     assert rec["names"] == ["a", "c", "b", "d"]

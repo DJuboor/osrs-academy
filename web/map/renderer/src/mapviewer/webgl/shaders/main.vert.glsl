@@ -136,8 +136,8 @@ void main() {
     // gl_Position.z += (float(vertex.priority)) * 0.0007;
     gl_Position.z += float(modelInfo.plane) * 0.005 + (float(vertex.priority) + float(modelInfo.priority)) * 0.0007;
     gl_Position = u_projectionMatrix * gl_Position;
-    // academy: above the view's highest plane (a roof over the followed character): outside the clip volume
-    if (float(modelInfo.plane) > u_maxPlane + 0.5) {
+    // academy: outside the visible planes (a roof over the followed character): outside the clip volume
+    if ((int(u_planes) & (1 << int(modelInfo.plane))) == 0) {
         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     }
 }

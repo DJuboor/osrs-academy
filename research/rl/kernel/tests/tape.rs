@@ -54,6 +54,7 @@ fn a_duels_record_changes_nothing_and_ends_where_the_fight_does() {
     let json = json.unwrap();
     assert_eq!(json.matches("{\"t\":").count(), plain.lines().count(), "a frame a tick");
     assert!(json.contains("[\"s\",") && json.contains("[\"h\","), "swings and hits");
+    assert!(json.contains("\"b\":{\"0\":["), "the first frame carries prayer points, prayer level and special energy");
     let hp: Vec<i32> = last_actors(&json).iter().map(|a| a[3]).collect();
     assert!(hp.iter().any(|&h| h <= 0) || plain.lines().count() == 400, "a fight to its end: {hp:?}");
 }
@@ -134,4 +135,40 @@ fn a_castle_wars_record_draws_its_barricades_and_tunnel_rocks() {
     f.tick += 1;
     duel::tape::frame(&mut f);
     assert!(last_state(&duel::tape::json(&f)).contains("\"bars\":[],\"mouths\":[0,0,0,0]"));
+}
+
+#[test]
+fn zilyanas_chamber_records_each_tick_without_changing_the_fight() {
+    use rs_kernel::gwd::{Cfg, Fight, HEADS, MASKS, ROW, ZILYANA};
+    use rs_kernel::seat::Room;
+
+    let mut plain = Fight::new(&ZILYANA, 3, 0, Cfg::default());
+    let (mut row, mut mask) = ([0.; ROW], [0; MASKS]);
+    plain.restart(&mut row, &mut mask);
+    let mut taped = plain.clone();
+    taped.tape(true);
+    let mut rng = 0x2545f4914f6cdd1du64;
+    let mut ticks = 0;
+    for _ in 0..400 {
+        let a = act(&mut rng, &HEADS, &mask);
+        let (mut recorded_row, mut recorded_mask) = (row, mask);
+        let result = plain.step(&a, &mut row, &mut mask);
+        let other = taped.step(&a, &mut recorded_row, &mut recorded_mask);
+        taped.tape_frame(&[]);
+        ticks += 1;
+        assert_eq!(result.info, other.info);
+        assert_eq!(row, recorded_row);
+        assert_eq!(mask, recorded_mask);
+        if result.terminated || result.truncated {
+            break;
+        }
+    }
+    let json = taped.tape_json();
+    assert_eq!(json.matches("{\"t\":").count(), ticks);
+    assert!(json.contains("\"1\":[6247,") && json.contains("\"b\":{\"0\":["));
+    assert!(json.contains("[\"s\",") && json.contains("[\"h\","));
+    let last = last_actors(&json);
+    assert_eq!(last[0][3], plain.p.hp);
+    assert_eq!(last[1][3], plain.mobs[0].hp);
+    assert_eq!(last[1][2], 0);
 }

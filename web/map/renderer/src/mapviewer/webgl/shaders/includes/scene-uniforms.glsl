@@ -11,5 +11,5 @@ uniform SceneUniforms {
     float u_brightness;
     float u_colorBanding;
     float u_isNewTextureAnim;
-    float u_maxPlane; // academy: models above this plane are not drawn (roofs and upper floors over the followed character)
+    float u_planes; // academy: visible floor bits, 0 through 3
 };

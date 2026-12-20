@@ -4,7 +4,7 @@
 //!
 //! A frame a tick: `{"t": tick, "a": [[x, y, z, hp, target, shown], ...], "n": {actor: [npc id, max hp]}, "w": {actor:
 //! [worn ids, 14 slots]}, "p": {actor: [prayer ids]}, "i": {actor: [[slot, id, count], ...]},
-//! "e": [events], "s": {the minigame's state}}`, an actor each player
+//! "b": {actor: [prayer points, prayer level, special energy]} on change, "e": [events], "s": {the minigame's state}}`, an actor each player
 //! or NPC (its place in the fight's own order), `target` the actor it fights (-1 none), `shown` 0 for one gone (its tile
 //! then not drawn: an NPC dead and waiting for its respawn, a familiar dismissed). "n", "w", "i" and "p" carry an actor only on
 //! its first frame and when they change (an NPC's id changes with its form); an "n" of `[id, max, 1]` is a new NPC at a
@@ -13,6 +13,7 @@
 //! - `["s", by, at, style, spell, special, weapon]` a swing: style 0 melee, 1 ranged, 2 magic; the spell ([spell]: -1 none);
 //!   special 1 for a special attack; the weapon it swung (an NPC's -1)
 //! - `["h", to, dmg, kind]` a hitsplat landing: kind 1 a hit (0 damage a block), 2 poison, -1 a splash (no damage)
+//! - `["g", who, plot, tool]` gathering clay at a resource plot
 //! - `["u", who, item]` an item eaten or drunk
 //! - `["v", who]` Vengeance cast
 
@@ -67,6 +68,7 @@ pub struct Actor<'a> {
     /// the prayers on, as ids (the engine's PrayerType order)
     pub prayers: &'a [u8],
     pub inv: &'a [Slot],
+    pub prayer: [i32; 2],
     pub spec: i32,
     pub venge: i32,
 }
@@ -79,12 +81,14 @@ struct Seen {
     prayers: Vec<u8>,
     inv: Vec<(i32, i32)>,
     slots: Vec<Slot>,
+    prayer: [i32; 2],
     spec: i32,
     venge: i32,
 }
 
 #[derive(Clone, Copy, Debug)]
 enum Ev {
+    Gather { by: u16, plot: usize, tool: i32 },
     Swing { by: u16, at: i32, style: i8, spell: i16, special: bool, weapon: i32 },
     Hit { to: u16, dmg: i32, kind: i8 },
 }
@@ -128,6 +132,10 @@ fn list<T: std::fmt::Display>(out: &mut String, xs: impl IntoIterator<Item = T>)
 }
 
 impl Tape {
+    pub fn gather(&mut self, by: usize, plot: usize, tool: i32) {
+        self.ev.push(Ev::Gather { by: by as u16, plot, tool });
+    }
+
     pub fn new() -> Box<Tape> {
         Box::default()
     }
@@ -160,9 +168,10 @@ impl Tape {
         self.seen.resize(self.seen.len().max(actors.len()), None);
         let (mut n, mut w, mut p, mut e) = (String::new(), String::new(), String::new(), String::new());
         let mut packs = String::new();
+        let mut bars = String::new();
         let mut specials = vec![false; actors.len()];
         for (k, a) in actors.iter().enumerate() {
-            let now = Seen { id: a.id, max: a.max, worn: a.worn, prayers: a.prayers.to_vec(), inv: counts(a.inv), slots: a.inv.to_vec(), spec: a.spec, venge: a.venge };
+            let now = Seen { id: a.id, max: a.max, worn: a.worn, prayers: a.prayers.to_vec(), inv: counts(a.inv), slots: a.inv.to_vec(), prayer: a.prayer, spec: a.spec, venge: a.venge };
             let was = self.seen[k].take();
             let sep = |s: &mut String| if !s.is_empty() { s.push(',') };
             if was.as_ref().map_or(true, |s| (s.id, s.max) != (now.id, now.max)) {
@@ -178,6 +187,10 @@ impl Tape {
                 sep(&mut p);
                 let _ = write!(p, "\"{k}\":");
                 list(&mut p, a.prayers.iter());
+            }
+            if a.id == -1 && was.as_ref().map_or(true, |s| s.prayer != now.prayer || s.spec != now.spec) {
+                sep(&mut bars);
+                let _ = write!(bars, "\"{k}\":[{},{},{}]", a.prayer[0], a.prayer[1], a.spec);
             }
             // Only changed packs. Empty slots matter when a player banks clay, switches gear or eats.
             if a.id == -1 && !a.inv.is_empty() && was.as_ref().map_or(true, |s| s.slots != a.inv) {
@@ -213,6 +226,9 @@ impl Tape {
                 e.push(',');
             }
             match ev {
+                Ev::Gather { by, plot, tool } => {
+                    let _ = write!(e, "[\"g\",{by},{plot},{tool}]");
+                }
                 Ev::Swing { by, at, style, spell, special, weapon } => {
                     let sp = special || specials.get(by as usize).copied().unwrap_or(false);
                     let _ = write!(e, "[\"s\",{by},{at},{style},{spell},{},{weapon}]", sp as i32);
@@ -222,7 +238,7 @@ impl Tape {
                 }
             }
         }
-        for (key, s) in [("n", &n), ("w", &w), ("i", &packs), ("p", &p)] {
+        for (key, s) in [("n", &n), ("w", &w), ("i", &packs), ("p", &p), ("b", &bars)] {
             if !s.is_empty() {
                 let _ = write!(o, ",\"{key}\":{{{s}}}");
             }
@@ -251,6 +267,7 @@ impl Tape {
         for e in &mut self.ev {
             match e {
                 Ev::Swing { by, at, .. } => (*by, *at) = (f(*by as i32) as u16, if *at >= 0 { f(*at) } else { *at }),
+                Ev::Gather { by, .. } => *by = f(*by as i32) as u16,
                 Ev::Hit { to, .. } => *to = f(*to as i32) as u16,
             }
         }

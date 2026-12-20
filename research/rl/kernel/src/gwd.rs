@@ -361,6 +361,8 @@ impl Default for Cfg {
 /// One chamber's fight.
 #[derive(Clone, Debug)]
 pub struct Fight {
+    /// Only allocated for replay export, like Graardor.
+    tape: Option<Box<crate::tape::Tape>>,
     pub g: &'static Gen,
     pub p: Player,
     pub mobs: [Mob; NPCS],
@@ -678,7 +680,7 @@ impl Fight {
         Fight { drawn: None, g, p: Player::fixture(cfg.own.map(|o| o.gwd).or(cfg.kit).unwrap_or(g.kit), g.start, cfg.own), mobs: std::array::from_fn(|k| Mob::new(g, k.min(n - 1), &cfg)), n, gone: [false; NPCS], tick: 1000, r: JavaRandom::new(mix(seed)),
             m: JavaRandom::new(mix(seed + 1)), q: crate::duel::Line::new(Pulse::Hit(0)), packets: crate::duel::Line::new(Packet::Walk(0, 0)), hits: [Hit::default(); 32], cfg, steps: 0, ticks: 0,
             done: false, returned: 0.0, hp: [0; 4], dealt_boss: 0, taken_all: 0, minion_kills: 0, food: 0, doses: 0, ate_all: 0, drank_all: 0, respec: false, reattack: -1, since: 0,
-            prayed: [0.0; 3], taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 6], prayed_by: [0.0; 3], inc: [(0, 0, 0); 16], ninc: 0, inc_src: [(0, 0, false); 16], door: None, titan: None, titan_died: false, p_attacker: -1, p_combat_until: -1 }
+            prayed: [0.0; 3], taken: 0, last_hp: -1, ev: [0.0; 7], taken_by: [0; 6], prayed_by: [0.0; 3], inc: [(0, 0, 0); 16], ninc: 0, inc_src: [(0, 0, false); 16], door: None, titan: None, titan_died: false, p_attacker: -1, p_combat_until: -1, tape: None }
     }
 
     fn kit(&self) -> &'static Kit {
@@ -978,6 +980,12 @@ impl Fight {
     }
 
     fn send(&mut self, by: u8, at: u8, delay: i32, est: i32, second: i32, style: i32, knock: bool, plain: bool) -> usize {
+        if let Some(t) = self.tape.as_deref_mut() {
+            // A second hit scheduled for the next tick belongs to the original swing.
+            if !plain {
+                t.swing(by as usize, at as i32, style, -1, false, if by == 0 { self.p.equip[3].id } else { -1 });
+            }
+        }
         let slot = self.hits.iter().position(|h| !h.live).expect("a hit slot");
         self.hits[slot] = Hit { live: true, by, at, delay: delay - 1, passed: 0, impact: false, est, second, style, knock, plain, n: 0, states: 1, ests: [0; 4], bolt: 0 };
         self.q.push(Pulse::Hit(slot as u8));
@@ -1470,6 +1478,9 @@ impl Fight {
             for est in [h.est, h.second] {
                 if est >= 0 {
                     let est = est.min(self.p.hp);
+                    if let Some(t) = self.tape.as_deref_mut() {
+                        t.hit(0, est, 1);
+                    }
                     self.p.hp -= est;
                     if self.p.hp < 1 {
                         self.player_died();
@@ -1494,7 +1505,11 @@ impl Fight {
         }
         let est = crate::formulas::bolt(h.bolt, h.est, self.mobs[k].hp, &mut self.p.hp, self.p.fixed[HP], self.cfg.bolt_effects, &mut self.r);
         for &e in if h.n > 0 { &h.ests[..h.n as usize] } else { std::slice::from_ref(&est) } {
-            self.mobs[k].hp -= e.min(self.mobs[k].hp).max(0);
+            let damage = e.min(self.mobs[k].hp).max(0);
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.hit(k + 1, damage, if e >= 0 { 1 } else { -1 });
+            }
+            self.mobs[k].hp -= damage;
         }
         if self.mobs[k].hp <= 0 {
             self.mob_died(k, h.by as i32);
@@ -3177,6 +3192,34 @@ impl Kernel {
 
 /// The seat's room (rl/kernel/src/seat.rs) over a general's fight, in the `boss_gwd` space.
 impl crate::seat::Room for Fight {
+    fn tape(&mut self, on: bool) {
+        self.tape = on.then(crate::tape::Tape::new);
+    }
+    fn tape_json(&self) -> String {
+        self.tape.as_ref().map_or_else(|| "[]".to_string(), |t| t.json())
+    }
+    fn tape_frame(&mut self, fams: &[crate::tape::Familiar]) {
+        use crate::tape::{Actor, Familiar};
+        let z = if self.g.boss == ZILYANA.boss { 0 } else { 2 };
+        let Some(mut t) = self.tape.take() else { return };
+        t.map(|a| if a == WHO { self.n as i32 + 1 } else { a });
+        let p = &self.p;
+        let at = p.w.at();
+        let mut actors = vec![Actor { x: self.g.corner.0 + at.0, y: self.g.corner.1 + at.1, z, hp: p.hp, max: p.fixed[HP], target: if p.attacking() { p.c.victim } else { -1 }, id: -1, shown: true,
+            worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv,
+            prayer: [p.prayer_points as i32, p.fixed[crate::data::PRAY]], spec: p.spec_energy, venge: 0 }];
+        for k in 0..self.n {
+            let m = &self.mobs[k];
+            let at = m.w.at();
+            let shown = !self.gone[k] && (m.died >= 0 || m.respawn <= self.tick && m.hp > 0);
+            actors.push(Actor { x: self.g.corner.0 + at.0, y: self.g.corner.1 + at.1, z, hp: m.hp, max: m.max, target: if !m.c.running { -1 } else if m.c.victim == WHO { self.n as i32 + 1 } else { m.c.victim }, id: m.id, shown,
+                worn: [-1; 14], ..Actor::default() });
+        }
+        let fam = fams.first().copied().unwrap_or(Familiar { id: -2, at: (0, 0), out: false });
+        actors.push(Actor { x: self.g.corner.0 + fam.at.0, y: self.g.corner.1 + fam.at.1, z, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, worn: [-1; 14], ..Actor::default() });
+        t.frame(self.tick, &actors, "");
+        self.tape = Some(t);
+    }
     fn boss(&self) -> usize {
         self.g.index
     }

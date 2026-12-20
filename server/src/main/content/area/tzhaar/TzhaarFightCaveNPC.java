@@ -275,6 +275,42 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 		return NPC_IDS;
 	}
 
+	public static int jadAnimation(CombatStyle style) {
+		switch (style) {
+		case RANGE: return 9276;
+		case MAGIC: return 9300;
+		default: return 9277;
+		}
+	}
+
+	/** Playback creates plain NPCs for later waves. Use the same telegraph for a recorded swing as a live one. */
+	public static void visualizeSwing(Entity entity, Entity victim, CombatStyle style) {
+		switch (style) {
+		case MELEE:
+			entity.animate(entity.getProperties().getAttackAnimation());
+			break;
+		case RANGE:
+			if (entity.getId() == 2745) {
+				entity.visualize(new Animation(jadAnimation(style), Priority.HIGH), Graphics.create(1625));
+			} else {
+				Projectile.ranged(entity, victim, 1616, 41, 36, 50, 15).send();
+				entity.animate(new Animation(9243, Priority.HIGH));
+			}
+			break;
+		case MAGIC:
+			if (entity.getId() == 2745) {
+				// academy: the fireball leaves as the animation ends and lands with the hit, JAD_HIT_DELAY ticks (30 client cycles each) after it began
+				// (both cycles count from the packet: the client drops a projectile whose end is before its start)
+				Projectile.create(entity, victim, 1627, 96, 36, 70, JAD_HIT_DELAY * 30).send();
+				entity.visualize(new Animation(jadAnimation(style), Priority.HIGH), Graphics.create(1626));
+			} else {
+				Projectile.magic(entity, victim, 1623, 41, 36, 50, 15).send();
+				entity.visualize(new Animation(9266, Priority.HIGH), Graphics.create(1622));
+			}
+			break;
+		}
+	}
+
 	/**
 	 * Handles a fight cave NPC's combat reward.
 	 * @author Emperor
@@ -391,30 +427,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 			if (state == null || state.getStyle() == null) {
 				return;
 			}
-			switch (state.getStyle()) {
-			case MELEE:
-				entity.animate(entity.getProperties().getAttackAnimation());
-				break;
-			case RANGE:
-				if (jad) {
-					entity.visualize(new Animation(9276, Priority.HIGH), Graphics.create(1625));
-				} else {
-					Projectile.ranged(entity, victim, 1616, 41, 36, 50, 15).send();
-					entity.animate(new Animation(9243, Priority.HIGH));
-				}
-				break;
-			case MAGIC:
-				if (jad) {
-					// academy: the fireball leaves as the animation ends and lands with the hit, JAD_HIT_DELAY ticks (30 client cycles each) after it began
-					// (both cycles count from the packet: the client drops a projectile whose end is before its start)
-					Projectile.create(entity, victim, 1627, 96, 36, 70, JAD_HIT_DELAY * 30).send();
-					entity.visualize(new Animation(9300, Priority.HIGH), Graphics.create(1626));
-				} else {
-					Projectile.magic(entity, victim, 1623, 41, 36, 50, 15).send();
-					entity.visualize(new Animation(9266, Priority.HIGH), Graphics.create(1622));
-				}
-				break;
-			}
+			visualizeSwing(entity, victim, state.getStyle());
 		}
 
 		@Override

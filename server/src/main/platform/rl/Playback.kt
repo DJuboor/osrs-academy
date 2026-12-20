@@ -1,6 +1,7 @@
 package platform.rl
 
 import content.area.tzhaar.TzhaarFightCavesPlugin
+import content.area.tzhaar.TzhaarFightCaveNPC
 import content.minigame.castlewars.CastleWars
 import content.minigame.castlewars.CastleWarsBarricade
 import content.minigame.castlewars.CastleWarsTeam
@@ -25,6 +26,7 @@ import platform.agent.Agents
 import platform.agent.Tool
 import platform.agent.ToolError
 import platform.live.Live
+import platform.live.Views
 import java.util.concurrent.TimeUnit
 
 /**
@@ -50,6 +52,7 @@ object Playback {
         var next = 0
         /** each actor's entity, in the record's order (a cave's monsters join as they come) */
         val actors = ArrayList<Entity?>()
+        val view = View()
         val made = ArrayList<NPC>()
         val hp = ArrayList<Int>()
         val deaths = ArrayList<Int>()
@@ -60,6 +63,7 @@ object Playback {
         val bars = HashMap<Int, NPC>()
         val dying = HashSet<Int>()
         var mouths: List<Int>? = null
+        var doors: Int? = null
     }
 
     /** The records being played, by their first seat: two Bench runs on one world each play their own. */
@@ -74,6 +78,53 @@ object Playback {
     /** A Castle Wars record's tunnel mouths' rocks (LeagueReplays.mouths' form), for a scene of [seats]. */
     fun mouths(seats: List<String>): List<Int>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.mouths
 
+    /** Open Castle Wars gates, then side doors, in team order. Older records have no door state. */
+    fun doors(seats: List<String>): Int? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.doors
+
+    /** Positions and HP come from the tape. A world tick can also move or heal the same actors before Feed runs. */
+    class View {
+        val visible = LinkedHashMap<Entity, Location>()
+        val life = HashMap<Entity, Int>()
+        val maximum = HashMap<Entity, Int>()
+        val vitals = HashMap<Player, List<Int>>()
+        val prayers = HashMap<Player, List<String>>()
+        var jadSwing: Int? = null
+        var wave: Int? = null
+        var frame = -1
+
+        /** The presentation world drains prayer and restores special energy on its own clock.
+         *  Older tapes only know which prayers were on. Never report the stand-in's counters. */
+        fun kit(player: Player): Map<String, Any?> {
+            val out = Views.kit(player).toMutableMap()
+            val prayer = mutableMapOf<String, Any>("active" to prayers[player].orEmpty())
+            out["prayer"] = prayer
+            out.remove("spec")
+            vitals[player]?.let { (points, max, energy) ->
+                prayer["points"] = points
+                prayer["max"] = max
+                out["spec"] = energy
+            }
+            life[player]?.let { out["hp"] = listOf(it, maximum[player] ?: player.skills.maximumLifepoints) }
+            return out
+        }
+
+        fun draw(e: Entity, row: Map<String, Any?>, fall: Boolean): Map<String, Any?> {
+            val tile = visible[e] ?: return row
+            val out = row.toMutableMap()
+            out["x"] = tile.x; out["y"] = tile.y; out["z"] = tile.z
+            life[e]?.let { out["hp"] = it }
+            maximum[e]?.let { out["maxHp"] = it }
+            // A simultaneous impact can replace the swing with Jad's block animation in the update mask.
+            if (e is NPC && e.id == 2745) {
+                if (out["anim"] in listOf(9276, 9277, 9300)) out.remove("anim")
+                if (!fall) jadSwing?.let { out["anim"] = it }
+            }
+            return out
+        }
+    }
+
+    fun view(seats: List<String>): View? = seats.firstOrNull()?.let { runs[it] }?.takeIf { it.seats == seats }?.view
+
     /** Whether a record is played on [seats] now. */
     fun plays(seats: List<String>): Boolean = runs.values.any { r -> r.seats.any { it in seats } }
 
@@ -86,12 +137,27 @@ object Playback {
         val tiles = (frames[0]["a"] as List<*>).map(::ints)
         val players = seats.map { Agents.get(it)?.player ?: throw ToolError("$it: not online (env_reset's characters, in its order)") }
         val anchor = players[0].location
-        val fight = Env.episode(Live.key(seats[0]))?.fight
+        val episode = Env.episode(Live.key(seats[0]))
+        val fight = episode?.fight
         // where the record's tiles stand on this world: a team fight's from its instance's corner and a Fight Cave's from
         // its copy's (the kernel's are from the template's), a fight's copy of its chamber, a duel's or an arena's tiles
         // from its first seat's (the kernel's are from its middle), else the map's own (a copy of its region moved there)
         val cave = players[0].getAttribute<TzhaarFightCavesPlugin?>(TzhaarFightCavesPlugin.CAVE, null)?.base
+        val inferno = content.minigame.inferno.Inferno.run(players[0])?.base
         val (dx, dy, dz) = when {
+            // Both kernels use local tiles. Applying the shift for absolute tiles sends them outside their rooms.
+            rec["task"] == "stealing-creation" && (rec["relative"] == true || (frames[0]["s"] as? Map<*, *>)?.containsKey("plan") == true) -> {
+                val game = requireNotNull(episode?.let { Sc.round(it) }).game
+                val plan = (frames[0]["s"] as? Map<*, *>)?.get("plan")
+                if (plan != null && ints(plan) != game.plan.flatMap { row -> row.map { it.first * 8 + it.second } })
+                    throw ToolError("Stealing Creation playback needs the recorded sc_plan at reset")
+                Triple(game.base.x, game.base.y, game.base.z)
+            }
+            rec["task"] == "corp" -> {
+                val chamber = requireNotNull(fight).chamber
+                Triple(chamber.southWestX, chamber.southWestY, fight.start.z)
+            }
+            rec["task"] == "zuk" -> requireNotNull(inferno).let { Triple(it.x, it.y, it.z) }
             fight?.stage is Team.Room -> (fight.stage as Team.Room).base.let { Triple(it.x, it.y, it.z) }
             cave != null -> Triple(cave.x, cave.y, cave.z)
             fight != null -> Triple(fight.dx, fight.dy, 0)
@@ -109,7 +175,13 @@ object Playback {
      *  that id, the world's nearest, else one made for the run; each held still for the record to move. Game thread. */
     private fun join(r: Run, k: Int, id: Int, at: Location) {
         while (r.actors.size <= k) { r.actors.add(null); r.hp.add(-1); r.deaths.add(0) }
-        (r.actors[k] as? NPC)?.let { old -> if (r.made.remove(old)) old.clear() else old.isInvisible = true; r.actors[k] = null; r.hp[k] = -1; r.pending.remove(k) }
+        (r.actors[k] as? NPC)?.let { old ->
+            r.view.maximum.remove(old)
+            if (r.made.remove(old)) old.clear() else old.isInvisible = true
+            r.actors[k] = null
+            r.hp[k] = -1
+            r.pending.remove(k)
+        }
         val e: Entity = if (id < 0) r.players.getOrNull(r.actors.count { it is Player }) ?: throw ToolError("record: more players than seats") else {
             val taken = r.actors.filterIsInstance<NPC>().toSet()
             val own = r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
@@ -127,6 +199,11 @@ object Playback {
     /** The record's frame [k] on its actors: moves, looks, swings, hits, hitpoints and the game's state. Game thread. */
     private fun apply(r: Run, k: Int, jump: Boolean = false) {
         val f = r.frames[k]
+        val view = r.view
+        view.frame = k
+        view.jadSwing = null
+        view.visible.clear()
+        view.life.clear()
         val tiles = (f["a"] as List<*>).map(::ints)
         (f["n"] as? Map<*, *>)?.entries?.map { (a, n) -> a.toString().toInt() to ints(n) }?.sortedBy { it.first }?.forEach { (i, n) ->
             val e = r.actors.getOrNull(i)
@@ -136,6 +213,8 @@ object Playback {
                 e == null || e is NPC && n.getOrNull(2) == 1 -> join(r, i, n[0], Location.create(tiles[i][0] + r.dx, tiles[i][1] + r.dy, tiles[i][2] + r.dz))
                 e is NPC && e.id != n[0] -> e.transform(n[0]) // a form's change
             }
+            // A presentation character can have a different level from the recorded kit.
+            if (n[0] != -2 && n[1] > 0) r.actors.getOrNull(i)?.let { view.maximum[it] = n[1] }
         }
         (f["w"] as? Map<*, *>)?.forEach { (a, ids) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { wear(it, ints(ids)) } }
         (f["i"] as? Map<*, *>)?.forEach { (a, slots) ->
@@ -148,12 +227,38 @@ object Playback {
                     player.inventory.replace(item?.let { Item(it[1], it[2]) }, slot)
             }
         }
-        (f["p"] as? Map<*, *>)?.forEach { (a, ps) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { pray(it, ints(ps)) } }
+        (f["p"] as? Map<*, *>)?.forEach { (a, ps) ->
+            val player = r.actors.getOrNull(a.toString().toInt()) as? Player ?: return@forEach
+            view.prayers[player] = pray(player, ints(ps))
+        }
+        (f["b"] as? Map<*, *>)?.forEach { (a, bars) ->
+            val player = r.actors.getOrNull(a.toString().toInt()) as? Player ?: return@forEach
+            view.vitals[player] = ints(bars)
+        }
+        // Team boss tapes place a familiar directly after the party at its owner's index.
+        // An owner on the walk back has no tile, even when the summon still reports itself out.
+        val party = r.seats.size
+        val teamBoss = r.task == "corp" || r.task == "kalphite-king" || r.task == "rise-of-the-six"
+        fun away(a: List<Int>) = (a[0] == -4096 && a[1] == -4096) ||
+            (teamBoss && r.task != "corp" && a[0] == 0 && a[1] == 0)
         for ((i, a) in tiles.withIndex()) {
             val e = r.actors.getOrNull(i) ?: continue
+            // On the owner's first tick back the summon may still be offset from the offstage tile.
+            val absentSummon = teamBoss && i in party until 2 * party &&
+                (away(tiles[i - party]) || a[0] < 0 || a[1] < 0)
+            if ((e is Player && away(a)) || absentSummon) {
+                e.walkingQueue.reset()
+                e.properties.combatPulse.setVictim(null)
+                if (e is NPC) e.isInvisible = true
+                continue
+            }
             val to = Location.create(a[0] + r.dx, a[1] + r.dy, a[2] + r.dz)
             val at = e.location
             val hidden = e is NPC && a[5] == 0
+            if (!hidden) {
+                view.visible[e] = to
+                if (a[3] >= 0) view.life[e] = a[3]
+            }
             if (at != to && !hidden) {
                 val far = jump || at.z != to.z || maxOf(Math.abs(at.x - to.x), Math.abs(at.y - to.y)) > 2 || e is NPC && e.isInvisible
                 if (far) e.properties.teleportLocation = to else {
@@ -174,6 +279,10 @@ object Playback {
             when (v[0]) {
                 "s" -> swing(r, num(v[1]), num(v[2]), num(v[3]), num(v[4]), v[5] == true || v[5] == 1L || v[5] == 1, num(v[6]))
                 "h" -> hit(r, num(v[1]), num(v[2]), num(v[3]))
+                "g" -> {
+                    val plot = content.minigame.stealingcreation.StealingCreation.Plot.values()[num(v[2])]
+                    r.actors.getOrNull(num(v[1]))?.animate(Animation(plot.animation(num(v[3]))))
+                }
                 "u" -> r.actors.getOrNull(num(v[1]))?.animate(EAT)
                 "v" -> r.actors.getOrNull(num(v[1]))?.let { SpellBook.LUNAR.getSpell(14)?.visualize(it, it) } // Vengeance's cast
             }
@@ -188,11 +297,14 @@ object Playback {
         // The tape omits unchanged state. Keep the last score until the next change.
         (f["s"] as? Map<*, *>)?.let { s ->
             when (r.task) {
+                "jad", "zuk" -> (s["wave"] as? Number)?.let { view.wave = it.toInt() }
                 "castle-wars" -> castle(r, s)
                 "stealing-creation" -> r.score = listOf("blue", "red").zip(ints(s["score"])).toMap()
                 "fist-of-guthix" -> r.score = r.seats.zip(ints(s["score"])).toMap()
+                else -> Unit
             }
         }
+        for (bar in r.bars.values) view.visible[bar] = bar.location
     }
 
     /** Each actor's hitpoints back to its frame's after the world's tick: the world's own regeneration is not the record's. */
@@ -217,6 +329,9 @@ object Playback {
                 if (cs == CombatStyle.RANGE) (cs.swingHandler as RangeSwingHandler).configureRangeData(e, state)
                 val h = if (special) cs.swingHandler.getSpecial(weapon) ?: cs.swingHandler else cs.swingHandler
                 if (spell != null) spell.visualize(e, v) else h.visualize(e, v, state)
+            } else if (r.task == "jad" && TzhaarFightCaveNPC.maxHit(e.id) > 0) {
+                if (e.id == 2745) r.view.jadSwing = TzhaarFightCaveNPC.jadAnimation(cs)
+                TzhaarFightCaveNPC.visualizeSwing(e, v, cs)
             } else {
                 // an NPC's own handler (a general's slam) where it has one, else its style's
                 val own = e.getSwingHandler(true)
@@ -258,7 +373,7 @@ object Playback {
     }
 
     /** [p]'s overhead as the prayers the record has on draw it (PrayerType's ICON_CACHE; AncientCurses.updateHeadIcon). */
-    private fun pray(p: Player, ids: List<Int>) {
+    private fun pray(p: Player, ids: List<Int>): List<String> {
         val on = ids.mapNotNull { PrayerType.values().getOrNull(it) }.toSet()
         val summoning = PrayerType.PROTECT_FROM_SUMMONING in on
         val icon = when {
@@ -275,6 +390,7 @@ object Playback {
             else -> -1
         }
         if (p.appearance.headIcon != icon) { p.appearance.headIcon = icon; p.appearance.sync() }
+        return on.map { Views.title(it.name) }
     }
 
     /** A Castle Wars frame's score and standards (the kernel's: Saradomin's first; a standard on its stand 0, carried 1
@@ -300,6 +416,7 @@ object Playback {
                 if (b[6] == 1 && r.dying.add(b[0])) npc.animate(npc.properties.deathAnimation)
             }
         }
+        (s["doors"] as? Number)?.let { r.doors = it.toInt() }
         (s["mouths"] as? List<*>)?.let { r.mouths = ints(it) }
     }
 
@@ -332,7 +449,12 @@ object Playback {
             args["record"]?.let { raw ->
                 val rec = (if (raw is String) JSONValue.parse(raw) else raw) as? Map<*, *> ?: throw ToolError("record: rs_rl.tape's record")
                 val seats = (args["players"] as? List<*>)?.map { it.toString() }?.takeIf { it.isNotEmpty() } ?: throw ToolError("players: env_reset's characters")
-                return@Tool held { game { runs[Live.key(seats[0])]?.let(::end); load(rec, seats).also { runs[it.seats[0]] = it }.let { status(it, it.next >= it.frames.size) } } }
+                return@Tool held {
+                    val r = game { runs[Live.key(seats[0])]?.let(::end); load(rec, seats).also { runs[it.seats[0]] = it } }
+                    // On a paused world the next call applies frame 1. Capture frame 0 before it can be overwritten.
+                    if (Lockstep.on) Lockstep.step(1)
+                    game { if (Lockstep.on) hold(r); status(r, r.next >= r.frames.size) }
+                }
             }
             // the run of these players (another Bench run on the world plays its own); without players, the one loaded
             val r = (args["players"] as? List<*>)?.firstOrNull()?.let { runs[Live.key(it.toString())] } ?: runs.values.singleOrNull().takeIf { args["players"] == null }

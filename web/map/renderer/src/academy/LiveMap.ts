@@ -5,6 +5,7 @@
 // says, and projectiles fly, all as the client runs them (Motion: each tick hands the entities what the server sent, the
 // 20 ms client cycles between walk, turn and animate them). Following someone is rs-world's orbit camera: turning it
 // circles them, the wheel or a pinch changes the distance, and moving it yourself lets them go.
+import { throughFloor, onFloor, openPassages } from "./ReplayView";
 import { vec4 } from "gl-matrix";
 
 import { Camera } from "../mapviewer/Camera";
@@ -25,7 +26,7 @@ export type MapWorld = { id: number; name: string; online: boolean; players: num
 export type RosterEntry = [string, number, number, number];
 export type FeedStatus = "connecting" | "open" | "closed";
 /** A tick of the feed: a replay's frame, the first of an answer [full] (everyone in the area), and those who left it. */
-type LiveFrame = Frame & { full?: number; gone?: string[] };
+type LiveFrame = Frame & { full?: number; doors?: number; gone?: string[] };
 
 const PLAY_BEHIND = 2500; // ms behind the newest frame the playback runs, so the next frame is in hand when it is due
 const POLL_MS = 2000;
@@ -101,6 +102,7 @@ export class LiveMap {
     private fovWas = 90;
     private heldAt?: number;
     /** The frames in hand, by their time, to be played when it comes. */
+    private doors = 0;
     private frames = new Map<number, LiveFrame>();
     private fed = 0;
     private offset = 0;
@@ -171,6 +173,13 @@ export class LiveMap {
         );
     }
 
+    private setDoors(bits: number): void {
+        if (bits === this.doors) return;
+        this.doors = bits;
+        const swap = openPassages(bits);
+        this.renderer.academySetLocs(swap.length ? { added: [], gone: [], swap } : undefined);
+    }
+
     stop(): void {
         for (const t of this.timers) clearInterval(t);
         this.timers = [];
@@ -181,6 +190,8 @@ export class LiveMap {
         window.removeEventListener("keyup", this.onKey);
         window.removeEventListener("blur", this.onBlur);
         this.spaceHeld = false;
+        this.setDoors(0);
+        this.renderer.academyPlanes = throughFloor(3);
         this.renderer.academyLive = undefined;
         this.renderer.mapManager.academyFocus = undefined;
         this.camera.fov = this.fovWas;
@@ -203,6 +214,7 @@ export class LiveMap {
     setWorld(id: number): void {
         if (id === this.world) return;
         this.world = id;
+        this.setDoors(0);
         this.ents.clear();
         this.flying = [];
         this.frames.clear();
@@ -404,6 +416,7 @@ export class LiveMap {
      *  animation it started, its hits and what it said. A [full] frame is everyone in the area: anyone else has left it.
      *  [late]: a frame caught up on, whose walks and animations are long over: each is set where the frame has it. */
     private apply(f: LiveFrame, late: boolean): void {
+        this.setDoors(f.doors ?? 0);
         const types = this.types;
         const all = [...f.e.filter((e): e is Entity => !!e), ...(f.n ?? [])];
         if (f.full) {
@@ -524,7 +537,7 @@ export class LiveMap {
         this.updateFollow();
         if (this.spaceHeld) this.snapToFocus();
         this.renderer.academyTurnOnly = !!this.followName || this.spaceHeld;
-        this.renderer.academyMaxPlane = this.roofPlane();
+        this.renderer.academyPlanes = throughFloor(this.roofPlane());
         const fov = clientFov(this.renderer.canvas.clientHeight);
         if (Math.abs(this.camera.fov - fov) > 1e-6) {
             this.camera.fov = fov;
@@ -542,6 +555,7 @@ export class LiveMap {
             const m = t.m;
             if (!look || !m) continue;
             const level = this.drawLevel(Math.floor(m.x), Math.floor(m.z), t.e.z);
+            if (!onFloor(this.renderer.academyPlanes, level)) continue;
             const p = m.pose();
             const pose = { seq: p.seq?.id, frame: p.frame, next: p.next, clock: p.clock, move: p.move?.id, moveFrame: p.moveFrame, moveNext: p.moveNext, moveClock: p.moveClock, hold: m.held };
             out.push({ n: t.e.n, look, x: m.x, z: m.z, level, rotation: m.currentAngle, moving: m.queueSize > 0, pose });
@@ -550,7 +564,7 @@ export class LiveMap {
                 out.push({ n: t.e.n, look: { spot: sp.id, h: sp.height } as Look, x: m.x, z: m.z, level, rotation: m.currentAngle, moving: false, pose: { seq: sp.seq, frame: sp.frame } });
         }
         for (const { p, level } of this.flying) {
-            if (this.loop < p.firstCycle) continue;
+            if (!onFloor(this.renderer.academyPlanes, level) || this.loop < p.firstCycle) continue;
             const seq = this.players.spotSeq(p.spotanimId);
             out.push({
                 look: { spot: p.spotanimId } as Look,
@@ -608,7 +622,9 @@ export class LiveMap {
             const size = m.size;
             const x = m.x + (size - 1) / 2,
                 z = m.z + (size - 1) / 2;
-            const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, this.drawLevel(Math.floor(x), Math.floor(z), t.e.z));
+            const level = this.drawLevel(Math.floor(x), Math.floor(z), t.e.z);
+            if (!onFloor(this.renderer.academyPlanes, level)) continue;
+            const ground = this.renderer.getGroundHeight(x + 0.5, z + 0.5, level);
             if (ground === undefined) continue;
             const project = (up: number): [number, number] | null => {
                 vec4.set(p, x + 0.5, (ground - up) / 128, z + 0.5, 1);
@@ -717,6 +733,7 @@ export class LiveMap {
             }
         }
         if (best) this.follow(best);
+        else this.unfollow();
     };
 
     // ---- following ----
