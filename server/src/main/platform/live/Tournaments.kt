@@ -172,6 +172,8 @@ object Tournaments {
     private val counted = HashMap<String, Int>()
     /** A house entrant's first numbered brackets: while a bot in one of the house's own has sat in fewer, it counts. */
     const val PLACEMENT = 3
+    /** The count's series: a file of another starts from tournament #1 with no bracket behind it (what is owed stays). */
+    const val SERIES = 2
     /** coins the registrars owe, by character */
     private val owed = HashMap<String, Long>()
     /** fees taken and coins paid out since the world started (the audit's books) */
@@ -540,7 +542,7 @@ object Tournaments {
     /** The file as things stand, written by the saver thread, or [now] on this one (a payout's intent); a save made
      *  before one already written is dropped, so a late one never puts an older state back. */
     private fun save(now: Boolean = false) {
-        val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(), "played" to played, "counted" to HashMap(counted),
+        val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(), "played" to played, "counted" to HashMap(counted), "series" to SERIES,
             "unfinished" to (open.values + running).map { mapOf("id" to it.id, "entries" to entriesJson(it)) },
             "paying" to paying.mapValues { (_, x) -> mapOf("id" to x.id, "n" to x.n) }))
         val n = ++saves
@@ -566,12 +568,13 @@ object Tournaments {
             if (!file.isFile) return
             val d = JSONValue.parse(file.readText()) as Map<String, Any?>
             (d["owed"] as? Map<String, Number>)?.forEach { (c, n) -> owe(c, n.toLong()) }
+            val counts = (d["series"] as? Number)?.toInt() == SERIES
             // a bracket a lobby champion sat in is dropped: champions are no Ladder entrants
-            (d["history"] as? List<Map<String, Any?>>)?.let { h -> history.addAll(h.filter { t ->
+            (d["history"] as? List<Map<String, Any?>>)?.takeIf { counts }?.let { h -> history.addAll(h.filter { t ->
                 (t["seeds"] as? List<Map<String, Any?>?>).orEmpty().none { Ladder.champion(it?.get("entrant")?.toString() ?: "") } }.takeLast(KEEP)) }
             past = history.toList()
-            played = (d["played"] as? Number)?.toInt() ?: 0
-            (d["counted"] as? Map<String, Number>)?.forEach { (e, n) -> counted[e] = n.toInt() }
+            played = (d["played"] as? Number)?.toInt()?.takeIf { counts } ?: 0
+            (d["counted"] as? Map<String, Number>)?.takeIf { counts }?.forEach { (e, n) -> counted[e] = n.toInt() }
             (d["unfinished"] as? List<Map<String, Any?>>)?.forEach { b -> (b["entries"] as? List<Map<String, Any?>>)?.forEach { owe(it["character"].toString(), (it["fee"] as Number).toLong()) } }
             (d["paying"] as? Map<String, Map<String, Number>>)?.forEach { (c, x) -> paying[c] = Payout(x["id"]!!.toLong(), x["n"]!!.toLong()); lastId = maxOf(lastId, x["id"]!!.toLong()) }
         } catch (e: Exception) { e.printStackTrace() }

@@ -448,6 +448,13 @@ class TournamentTest {
         val load = Tournaments::class.java.getDeclaredMethod("load").apply { isAccessible = true }
         load.invoke(Tournaments)
         assertEquals(Tournaments.fee(1, 8), Tournaments.owing(q.username))
+        // And a file of another series keeps what is owed and starts the count over, no bracket behind it
+        file.writeText(file.readText().replace("\"series\":${Tournaments.SERIES}", "\"series\":1").replace("\"played\":0", "\"played\":235"))
+        Tournaments.clear(); load.invoke(Tournaments)
+        assertEquals(Tournaments.fee(1, 8), Tournaments.owing(q.username))
+        assertTrue("\"played\":235" in file.readText() && (Tournaments.view()["recent"] as List<*>).isEmpty())
+        val played = Tournaments::class.java.getDeclaredField("played").apply { isAccessible = true }
+        assertEquals(0, played.getInt(Tournaments))
     }
 
     /** The house fills the empty seats: the latest RL release first (the model anchor, rated on its own), then the

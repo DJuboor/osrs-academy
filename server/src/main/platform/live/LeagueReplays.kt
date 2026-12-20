@@ -63,6 +63,8 @@ object LeagueReplays {
     const val LAST = 10
     /** The unnumbered tournaments (Tournaments: the house's own that do not count) whose replays stay reachable: the latest. */
     const val EXHIBITIONS = 10
+    /** The numbered tournaments whose replays stay reachable: the latest, as many as the Ladder tab lists. */
+    const val TOURNAMENTS = 20
     /** A rating gap that makes a win an upset. */
     const val UPSET = 100.0
     /** The hitpoints left that make a win close. */
@@ -256,8 +258,8 @@ object LeagueReplays {
         return out.values.toList()
     }
 
-    /** The replays of [rs] (those in [files]: id -> [end, bytes]) to keep at [now]: a bot's five picks, a numbered
-     *  tournament's and the latest [EXHIBITIONS] unnumbered ones', among an entrant's last [LAST], a Bench run its task's
+    /** The replays of [rs] (those in [files]: id -> [end, bytes]) to keep at [now]: a bot's five picks, the latest
+     *  [TOURNAMENTS] numbered tournaments' and the latest [EXHIBITIONS] unnumbered ones', among an entrant's last [LAST], a Bench run its task's
      *  latest (each bot, each of its runs), one [opened]; the rest for a [WEEK]. Past [cap] bytes the oldest go, the
      *  week's young before the reachable. */
     internal fun keep(rs: List<Map<String, Any?>>, files: Map<String, LongArray>, opened: Set<String>, now: Long, cap: Long = CAP_BYTES): Set<String> {
@@ -265,8 +267,8 @@ object LeagueReplays {
         val reach = HashSet<String>()
         reach += opened.filter { it in files }
         val (numbered, shown) = live.filter { it["tournament"] != null }.partition { ((it["tournament_no"] as? Number)?.toInt() ?: 0) > 0 }
-        reach += numbered.map { id(it) }
-        reach += shown.groupBy { it["tournament"] }.values.sortedByDescending { t -> t.maxOf { at(it) } }.take(EXHIBITIONS).flatten().map { id(it) }
+        for ((of, n) in listOf(numbered to TOURNAMENTS, shown to EXHIBITIONS))
+            reach += of.groupBy { it["tournament"] }.values.sortedByDescending { t -> t.maxOf { at(it) } }.take(n).flatten().map { id(it) }
         val bots = live.flatMap { listOf(bot(it["a"]?.toString()), bot(it["b"]?.toString())) }.filterNotNull().toSet()
         for (k in bots) {
             reach += botPicks(k, live).map { id(it.r) }
