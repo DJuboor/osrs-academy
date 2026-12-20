@@ -68,8 +68,31 @@ def test_a_fight_pit_rounds_record_is_the_graded_round_to_its_places():
     assert all((place[r["a"]] > place[r["b"]]) == (r["result"] == "win") for r in mine if -1 not in (place[r["a"]], place[r["b"]]))
 
 
+def test_fog_records_running_charges_by_seat():
+    task = "fist-of-guthix"
+    rec = tape.graded(task, baseline(task), baseline(task), practice(task))
+    scores = [f["s"]["score"] for f in rec["frames"] if "s" in f]
+    assert scores[0] == [0, 0] and len(scores) > 2
+    assert scores[-1] == [seat[4] for seat in rec["info"]]
+
+
+@pytest.mark.parametrize("side", [0, 1])
+def test_clay_labels_follow_tape_actors(side):
+    t = tape.Tape(q=side)
+    t.frames, t.seats, t.info = [], 4, [[0], [1], [2], [3]]
+    rec = tape.record("stealing-creation", t, 0, ["a", "b", "c", "d"], [side, 1 - side] * 2)
+    assert rec["sides"] == [side, side, 1 - side, 1 - side]
+    assert rec["names"] == ["a", "c", "b", "d"]
+    assert rec["info"] == [[0], [2], [1], [3]]
+
+
 def test_stealing_creations_record_names_its_seats_and_familiar_places_and_stays_in_its_arena():
     rec = tape.graded("stealing-creation", baseline("stealing-creation"), baseline("stealing-creation"), practice("stealing-creation"))
+    scores = [f["s"]["score"] for f in rec["frames"] if "s" in f]
+    assert scores[0] == [0, 0] and len(scores) > 2
+    assert scores[-1] == [rec["info"][0][4], rec["info"][-1][4]] == [rec["result"]["for"], rec["result"]["against"]]
+    assert min(scores[-1]) > 0  # even at max stats, both teams need gatherers
+    assert any(pack for f in rec["frames"][1:] for pack in f.get("i", {}).values())
     first = rec["frames"][0]["n"]
     assert sorted(int(k) for k, v in first.items() if v[0] == -1) == list(range(rec["seats"]))
     assert all(v[0] != -1 for k, v in first.items() if int(k) >= rec["seats"])

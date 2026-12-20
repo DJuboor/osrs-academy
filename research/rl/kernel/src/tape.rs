@@ -3,9 +3,10 @@
 //! and a hit lands); a fight with one writes the same rolls and outcome as one without.
 //!
 //! A frame a tick: `{"t": tick, "a": [[x, y, z, hp, target, shown], ...], "n": {actor: [npc id, max hp]}, "w": {actor:
-//! [worn ids, 14 slots]}, "p": {actor: [prayer ids]}, "e": [events], "s": {the minigame's state}}`, an actor each player
+//! [worn ids, 14 slots]}, "p": {actor: [prayer ids]}, "i": {actor: [[slot, id, count], ...]},
+//! "e": [events], "s": {the minigame's state}}`, an actor each player
 //! or NPC (its place in the fight's own order), `target` the actor it fights (-1 none), `shown` 0 for one gone (its tile
-//! then not drawn: an NPC dead and waiting for its respawn, a familiar dismissed). "n", "w" and "p" carry an actor only on
+//! then not drawn: an NPC dead and waiting for its respawn, a familiar dismissed). "n", "w", "i" and "p" carry an actor only on
 //! its first frame and when they change (an NPC's id changes with its form); an "n" of `[id, max, 1]` is a new NPC at a
 //! place another had (a cave's next monster), an id of -2 an empty place (a familiar not summoned yet); an `hp` of -1 is
 //! hitpoints the record does not keep (a familiar's). "s" only when it changes. Events, in the order they came in the tick:
@@ -77,6 +78,7 @@ struct Seen {
     worn: [i32; 14],
     prayers: Vec<u8>,
     inv: Vec<(i32, i32)>,
+    slots: Vec<Slot>,
     spec: i32,
     venge: i32,
 }
@@ -157,9 +159,10 @@ impl Tape {
         o.push(']');
         self.seen.resize(self.seen.len().max(actors.len()), None);
         let (mut n, mut w, mut p, mut e) = (String::new(), String::new(), String::new(), String::new());
+        let mut packs = String::new();
         let mut specials = vec![false; actors.len()];
         for (k, a) in actors.iter().enumerate() {
-            let now = Seen { id: a.id, max: a.max, worn: a.worn, prayers: a.prayers.to_vec(), inv: counts(a.inv), spec: a.spec, venge: a.venge };
+            let now = Seen { id: a.id, max: a.max, worn: a.worn, prayers: a.prayers.to_vec(), inv: counts(a.inv), slots: a.inv.to_vec(), spec: a.spec, venge: a.venge };
             let was = self.seen[k].take();
             let sep = |s: &mut String| if !s.is_empty() { s.push(',') };
             if was.as_ref().map_or(true, |s| (s.id, s.max) != (now.id, now.max)) {
@@ -175,6 +178,17 @@ impl Tape {
                 sep(&mut p);
                 let _ = write!(p, "\"{k}\":");
                 list(&mut p, a.prayers.iter());
+            }
+            // Only changed packs. Empty slots matter when a player banks clay, switches gear or eats.
+            if a.id == -1 && !a.inv.is_empty() && was.as_ref().map_or(true, |s| s.slots != a.inv) {
+                sep(&mut packs);
+                let _ = write!(packs, "\"{k}\":[");
+                let mut comma = "";
+                for (slot, item) in a.inv.iter().enumerate().filter(|(_, x)| x.n > 0 && x.id > 0) {
+                    let _ = write!(packs, "{comma}[{slot},{},{}]", item.id, item.n);
+                    comma = ",";
+                }
+                packs.push(']');
             }
             if let Some(s) = &was {
                 specials[k] = now.spec < s.spec;
@@ -208,7 +222,7 @@ impl Tape {
                 }
             }
         }
-        for (key, s) in [("n", &n), ("w", &w), ("p", &p)] {
+        for (key, s) in [("n", &n), ("w", &w), ("i", &packs), ("p", &p)] {
             if !s.is_empty() {
                 let _ = write!(o, ",\"{key}\":{{{s}}}");
             }

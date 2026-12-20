@@ -69,6 +69,37 @@ class PlaybackTest {
         }
     }
 
+    @Test fun runningScoresFollowTheRecordingAcrossUnchangedFrames() {
+        KernelEpisodeGoldenTest().setup()
+        LockstepTest.lockstep {
+            val names = listOf("rlpf1", "rlpf2")
+            k.tool("env_reset", "players" to names, "task" to "boss_seat_hour", "general" to "graardor", "seed" to 0L, "one_trip" to true, "familiar" to "none")
+            val start = (record("tape_graardor.json.gz")["frames"] as List<Map<String, Any?>>).first()
+            val frame = mapOf("a" to (start["a"] as List<*>).take(1))
+            for ((task, keys) in listOf("fist-of-guthix" to names, "stealing-creation" to listOf("blue", "red"))) {
+                val frames = listOf(
+                    frame + ("n" to mapOf("0" to listOf(-1, 99))),
+                    frame + mapOf("s" to mapOf("score" to listOf(17, 8)), "i" to mapOf("0" to listOf(listOf(3, 14295, 1)))),
+                    frame,
+                    frame + mapOf("s" to mapOf("score" to listOf(17, 19)), "i" to mapOf("0" to emptyList<Any>()))
+                )
+                k.tool("env_playback", "record" to mapOf("task" to task, "frames" to frames), "players" to names)
+                try {
+                    val pack = platform.agent.Agents.get(names[0])!!.player!!.inventory
+                    assertEquals(null, platform.rl.Playback.score(names))
+                    k.tool("env_playback", "ticks" to 2)
+                    assertEquals(14295, pack[3]?.id)
+                    assertEquals(keys.zip(listOf(17, 8)).toMap(), platform.rl.Playback.score(names))
+                    k.tool("env_playback", "ticks" to 1)
+                    assertEquals(null, pack[3])
+                    assertEquals(keys.zip(listOf(17, 19)).toMap(), platform.rl.Playback.score(names))
+                } finally {
+                    k.tool("env_playback", "end" to true)
+                }
+            }
+        }
+    }
+
     @Test fun castleWarsGradedGameEndsWithItsScoreHitpointsAndBarricades() {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         Castle.ready()

@@ -30,7 +30,7 @@ fn tile(f: &Fight, i: usize, first: bool) -> (i32, i32, i32) {
 /// The minigame's state as drawn: Castle Wars' score and standards (each 0 on its stand, 1 carried, 2 dropped; its
 /// carrier; where it lies), its barricades standing (each `[id, team, x, y, z, burning, dying]`, in the order they went
 /// up) and its tunnel mouths' rocks (each 0 whole, 1 loosened, 2 cleared: a collapse makes them whole again), Stealing
-/// Creation's points a team and its arena's plan, Clan Wars' fighters standing.
+/// Creation's points a team and arena plan, Fist of Guthix's charges by seat, Clan Wars' fighters standing.
 fn state(f: &Fight) -> String {
     let mut s = String::new();
     if let Some(g) = f.cw.as_deref() {
@@ -48,6 +48,8 @@ fn state(f: &Fight) -> String {
         }
         let m = g.mouths;
         let _ = write!(s, "],\"mouths\":[{},{},{},{}]}}", m[0], m[1], m[2], m[3]);
+    } else if let Some(g) = f.fog.as_deref() {
+        let _ = write!(s, "{{\"score\":[{},{}]}}", g.charges[0], g.charges[1]);
     } else if let Some(g) = f.sc.as_deref() {
         let team = |t: usize| (0..g.n).filter(|&i| (i >= g.n / 2) as usize == t).map(|i| g.scores[i]).sum::<i32>();
         let _ = write!(s, "{{\"score\":[{},{}],\"size\":{},\"plan\":", team(0), team(1), g.size);

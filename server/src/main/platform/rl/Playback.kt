@@ -45,7 +45,8 @@ object Playback {
     private class Swing(val by: Entity, val style: CombatStyle, val spell: CombatSpell?)
 
     private class Run(val frames: List<Map<*, *>>, val seats: List<String>, val players: List<Player>, val fight: Boss.Fight?, val dx: Int, val dy: Int, val dz: Int,
-                      val castle: Boolean) {
+                      val task: String) {
+        val castle = task == "castle-wars"
         var next = 0
         /** each actor's entity, in the record's order (a cave's monsters join as they come) */
         val actors = ArrayList<Entity?>()
@@ -64,8 +65,8 @@ object Playback {
     /** The records being played, by their first seat: two Bench runs on one world each play their own. */
     private val runs = java.util.concurrent.ConcurrentHashMap<String, Run>()
 
-    /** A Castle Wars record's score by team (Saradomin's first) as its last played frame had it, for a scene of [seats]. */
-    fun score(seats: List<String>): Map<String, Int>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.score
+    /** A record's score by team or player as its last played frame had it, for a scene of [seats]. */
+    fun score(seats: List<String>): Map<String, Int>? = runs.values.firstOrNull { it.seats.any { s -> s in seats } }?.score
 
     /** A Castle Wars record's standards (LeagueReplays.standards' form), for a scene of [seats]. */
     fun standards(seats: List<String>): Map<String, Map<String, Any>>? = runs.values.firstOrNull { it.castle && it.seats.any { s -> s in seats } }?.standards
@@ -98,7 +99,7 @@ object Playback {
             else -> (RegionManager.forId(anchor.regionId) as? DynamicRegion)?.takeIf { it.regionId >= 0 }
                 ?.let { r -> Triple((r.x shl 6) - ((r.regionId shr 8) shl 6), (r.y shl 6) - ((r.regionId and 0xFF) shl 6), 0) } ?: Triple(0, 0, 0)
         }
-        val r = Run(frames, seats.map { Live.key(it) }, players, fight, dx, dy, dz, rec["task"] == "castle-wars")
+        val r = Run(frames, seats.map { Live.key(it) }, players, fight, dx, dy, dz, rec["task"].toString())
         apply(r, 0, jump = true)
         r.next = 1
         return r
@@ -137,6 +138,16 @@ object Playback {
             }
         }
         (f["w"] as? Map<*, *>)?.forEach { (a, ids) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { wear(it, ints(ids)) } }
+        (f["i"] as? Map<*, *>)?.forEach { (a, slots) ->
+            val player = r.actors.getOrNull(a.toString().toInt()) as? Player ?: return@forEach
+            val pack = (slots as List<*>).map(::ints).associateBy { it[0] }
+            for (slot in 0 until player.inventory.capacity()) {
+                val item = pack[slot]
+                val old = player.inventory[slot]
+                if (old?.id != item?.get(1) || old?.amount != item?.get(2))
+                    player.inventory.replace(item?.let { Item(it[1], it[2]) }, slot)
+            }
+        }
         (f["p"] as? Map<*, *>)?.forEach { (a, ps) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { pray(it, ints(ps)) } }
         for ((i, a) in tiles.withIndex()) {
             val e = r.actors.getOrNull(i) ?: continue
@@ -174,7 +185,14 @@ object Playback {
             if (r.hp[i] > 0 && a[3] <= 0) { r.deaths[i]++; e.animate(e.properties.deathAnimation) }
             r.hp[i] = a[3]
         }
-        if (r.castle) (f["s"] as? Map<*, *>)?.let { s -> castle(r, s) }
+        // The tape omits unchanged state. Keep the last score until the next change.
+        (f["s"] as? Map<*, *>)?.let { s ->
+            when (r.task) {
+                "castle-wars" -> castle(r, s)
+                "stealing-creation" -> r.score = listOf("blue", "red").zip(ints(s["score"])).toMap()
+                "fist-of-guthix" -> r.score = r.seats.zip(ints(s["score"])).toMap()
+            }
+        }
     }
 
     /** Each actor's hitpoints back to its frame's after the world's tick: the world's own regeneration is not the record's. */
@@ -304,9 +322,9 @@ object Playback {
             "draws each swing (animations, graphics, projectiles, a spell's own), take its hits as hitsplats and have its hitpoints, wear, eat and pray as it says; " +
             "no roll is made. `record` (the record, or its JSON) with `players` (env_reset's characters, in its order) loads it and puts each at its first tile; " +
             "`ticks` (with the same `players`) plays that many more of its frames, a tick each (with `from`, the `at` it was asked at: a call sent again once its frames " +
-            "are played plays none); the last frame's state stays (a Castle Wars score the replay keeps) until `end` " +
+            "are played plays none); the last frame's state, including scores, stays until `end` " +
             "(true), which takes away the NPCs made for it. Returns at (the next frame), frames, done, hp and deaths (each actor's, the world's), and " +
-            "score (a Castle Wars record's, by team); league_bench records it as a Bench run's replay.",
+            "score (by team or player); league_bench records it as a Bench run's replay.",
             mapOf("record" to mapOf("type" to "object"), "players" to mapOf("type" to "array", "items" to mapOf("type" to "string")), "ticks" to mapOf("type" to "integer"),
                 "from" to mapOf("type" to "integer"), "end" to mapOf("type" to "boolean")),
             emptyList()) { args ->

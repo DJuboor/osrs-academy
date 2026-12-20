@@ -119,8 +119,13 @@ def record(task: str, tape: Tape, seed: int, names: list[str], sides: list[int])
     which); [relative] where its tiles are the fight's own (RELATIVE)."""
     if tape.frames is None:
         raise RuntimeError("the game never ended in the grader's budget")
+    info = tape.info
+    if task == "stealing-creation":
+        # Kernel rows alternate blue/red (stealingcreation::place). Actors and the world's seats are blue first, red second.
+        names, sides = names[::2] + names[1::2], sides[::2] + sides[1::2]
+        info = info[::2] + info[1::2]
     return {"v": 1, "task": task, "seed": seed, "side": tape.q % 2, "relative": task in RELATIVE, "seats": tape.seats, "sides": sides, "names": names,
-            "result": tape.result, "info": tape.info, "ticks": len(tape.frames), "frames": tape.frames}
+            "result": tape.result, "info": info, "ticks": len(tape.frames), "frames": tape.frames}
 
 
 def graded(task: str, bot, against, seeds: dict, seed: int = 0, side: int = 0, threads: int = 2, teams: Any = None) -> dict[str, Any]:

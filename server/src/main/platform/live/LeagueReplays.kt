@@ -374,18 +374,19 @@ object LeagueReplays {
             "speed" to p.speed, "angle" to p.angle, "distance" to p.distance)
     }
 
-    /** A team game's score by team on the tick it changed, else null: Castle Wars' (Saradomin's first), Stealing Creation's
-     *  (blue's first). */
+    /** Changed scores only. A graded replay follows its tape even when it has no score data. */
     private fun score(s: Scene, seated: List<Player>): Map<String, Int>? {
-        val now = when (s.meta["task"]) {
-            // a graded fight played back (platform.rl.Playback): the record's score, not the world's game's
-            "castle-wars" -> platform.rl.Playback.score(s.seats) ?: if (!content.minigame.castlewars.CastleWarsGame.running) null else
+        val task = s.meta["task"]
+        if (task != "castle-wars" && task != "stealing-creation" && task != "fist-of-guthix") return null
+        val now = if (platform.rl.Playback.plays(s.seats)) platform.rl.Playback.score(s.seats) else when (task) {
+            "castle-wars" -> if (!content.minigame.castlewars.CastleWarsGame.running) null else
                 content.minigame.castlewars.CastleWarsTeam.values().associate { it.teamName to content.minigame.castlewars.CastleWarsGame.score.getValue(it) }
-            // a record played back keeps no score of it, and the world's game under it plays none
-            "stealing-creation" -> if (platform.rl.Playback.plays(s.seats)) null else content.minigame.stealingcreation.StealingCreationGame.of(seated[0])?.let { g ->
+            "stealing-creation" -> content.minigame.stealingcreation.StealingCreationGame.of(seated[0])?.let { g ->
                 content.minigame.stealingcreation.StealingCreationGame.Team.values().associate { it.label to g.teamScore(it) }
             }
-            else -> null
+            else -> content.minigame.fistofguthix.FogMatch.of(seated[0])?.let { g ->
+                listOf(g.first, g.second).associate { Live.key(it) to g.charges(it) }
+            }
         }
         return now?.takeIf { it != s.score }?.also { s.score = it }
     }
