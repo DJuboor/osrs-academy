@@ -12,15 +12,16 @@ from pathlib import Path
 import sys
 
 
-def inputs(task: Path, seeds: Path) -> str:
+def inputs(task: Path, seeds: Path | None) -> str:
     import tomllib
 
     sha = (task / "tests/seeds.sha256").read_text().strip()
     if tomllib.loads((task / "task.toml").read_text())["metadata"]["seeds_sha256"] != sha:
         raise ValueError("task.toml disagrees with tests/seeds.sha256")
-    raw = (seeds / f"{task.name}.json").read_bytes()
-    if hashlib.sha256(raw).hexdigest() != sha or json.loads(raw)["task"] != task.name:
-        raise ValueError("private seeds do not match the published task")
+    if seeds is not None:
+        raw = (seeds / f"{task.name}.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha or json.loads(raw)["task"] != task.name:
+            raise ValueError("private seeds do not match the published task")
     panel = task / "tests/panel"
     if (task / "solution/bot.py").read_bytes() != (panel / "baseline.py").read_bytes():
         raise ValueError("the oracle differs from the panel baseline")

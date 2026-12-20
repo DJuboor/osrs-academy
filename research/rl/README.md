@@ -265,6 +265,23 @@ Known failures:
 
 ## 🧪 Testing
 
+Run these checks from the repository root. Start with the smallest check that exercises the change.
+
+| Command | Evidence |
+| --- | --- |
+| `just bench quick` | Local checks on all task manifests, baseline copies, instructions, kit rules, market fixtures and verifier result handling. No SSH, game worlds or model calls. |
+| `TRY=1 just bench oracle craft merch` | Hand the baselines to Harbor and check the actual verifier results on the host. Omit the task names to check all tasks. Jobs stay in `jobs-try` and leave the board alone. |
+| `PARITY_SEEDS=2 just research rl parity clan-wars` | A small simulator and engine comparison for one task on the committed tree. Use this to catch integration failures. |
+| `PARITY_SEEDS=24 just research rl parity` | All combat cases, including familiar variants. The server jar is reused only when the build inputs and image match and its checksum verifies. The fights run each time. |
+
+The parity comparison measures differences in means on independent rolls, with a tolerance based on sampling error.
+A pass does not establish equivalence for every policy or tick. Golden tests compare specific recorded engine paths.
+For the four economy tasks, the market tests cover the Kotlin fixtures and a recorded trading session.
+A baseline interval excluding 1000 calls for investigation. With 20 separate 95% intervals an exclusion can occur
+by chance. Keep the seeds fixed when investigating.
+
+Run the following commands from `research/rl`.
+
 ```bash
 cargo test --release --manifest-path kernel/Cargo.toml     # the engine's golden files replayed
 uv run pytest tests/test_envs.py                           # the Gymnasium ids

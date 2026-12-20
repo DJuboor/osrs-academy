@@ -34,25 +34,26 @@ ssh "$S" "[ -d $repo ] || git init -q --bare $repo; [ -z '$url' ] || git -C $rep
 # its cache first the host's last build's so only what changed crosses
 ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d alpine sh -c 'rm -rf /d/tree; find /d -maxdepth 1 -name "tree-*" -mmin +1440 -exec rm -rf {} +' && mkdir -p $d/$t/server/data; p=\$(ls -td $R/builds/*/ 2>/dev/null | head -1); \
   [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $d/$t/server/data/; \
-  git -C $repo archive $full -- server research/rl deploy/config.py ':(exclude)server/tools/cache/base' | tar -x -C $d/$t && ln -sfn $d/kernel-target $d/$t/research/rl/kernel/target" \
+  git -C $repo archive $full -- server research/rl deploy/config.py deploy/ship/parity-jar.sh deploy/ship/parity-cases.sh ':(exclude)server/tools/cache/base' | tar -x -C $d/$t && ln -sfn $d/kernel-target $d/$t/research/rl/kernel/target" \
   || { echo "parity: no tree of the commit on $S"; exit 2; }
 rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
-ssh "$S" "D=$d T=$d/$t TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
+# The server's compiled classes, resources, bundled libraries and Maven settings.
+key=$(git ls-tree "$full" -- server/src/main server/libs server/pom.xml server/.mvn deploy/ship/parity-jar.sh | git hash-object --stdin) || exit 2
+ssh "$S" "D=$d T=$d/$t KEY=$key TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
 set -uo pipefail
 exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host: waiting for it"; flock 9; }
+[[ "$N" =~ ^[1-9][0-9]*$ && "$SEEDS" =~ ^[1-9][0-9]*$ && "$SEEDS" -ge 2 ]] || { echo "parity needs at least one world and two seeds"; exit 2; }
 n=$(echo $TASKS | wc -w); [ "$N" -le "$n" ] || N=$n
 down() { for k in $(seq 0 $((N - 1))); do docker rm -f rlparity$k >/dev/null 2>&1 || true; done; }
 trap 'down; docker run --rm -v "$D":/d alpine rm -rf "/d/${T##*/}"' EXIT   # the run's tree goes with it
 (cd "$T/research/rl/kernel" && nice "${CARGO:-$HOME/.cargo/bin/cargo}" build --release -q) || { echo "parity: the kernel did not build"; exit 2; }
-docker run --rm -v "$T/server":/app/server -v academy-compile-m2:/root/.m2 -w /app/server maven:3-openjdk-11-slim \
-  sh -c "unset MAVEN_CONFIG; mvn -q -B -DskipTests package >/tmp/out 2>&1 || { tail -30 /tmp/out; exit 1; }; chown -R $(id -u):$(id -g) target" \
-  || { echo "parity: the server did not build"; exit 2; }
+bash "$T/deploy/ship/parity-jar.sh" "$T/server" "$D/jar" "$KEY" || { echo "parity: the server did not build"; exit 2; }
 # the worlds: each a fresh copy of the tree's data, accounts off, the RL pool's database
 down; docker run --rm -v "$D":/d alpine sh -c 'rm -rf /d/world*'
 for k in $(seq 0 $((N - 1))); do
   id=$((148 + k)) port=$((7938 + k)) W=$D/world$k name=rlparity$k
   mkdir -p "$W/server/data/players" "$W/server/data/eco" "$W/server/data/logs" "$W/cfg"
-  cp "$T/server/target/server-1.0.0-jar-with-dependencies.jar" "$W/server.jar"
+  cp "$D/jar/server.jar" "$W/server.jar"
   cp -a "$T/server/worldprops" "$W/server/"
   rsync -a --exclude cache --exclude players --exclude eco --exclude logs --exclude playerstats --exclude serverstore "$T/server/data/" "$W/server/data/"
   printf "address: 127.0.0.1\nworlds:\n  dev: {id: $id, name: $name, activity: Parity, preset: research, skill_success_multiplier: 1, lean: false, use_auth: false, persist_accounts: false, noauth_default_admin: false, lockstep: true, fixtures: true, open: true, database_address: rlpool-db}\n" > "$W/cfg/config.yaml"
@@ -71,19 +72,7 @@ done
 # once first (two syncs at once break each other's libraries) into a volume of its own, so the tree gets no root's files
 docker run --rm --network host --cpu-shares 128 -v rlpool-uv:/root/.cache/uv -v rlparity-venv:/venv -e UV_PROJECT_ENVIRONMENT=/venv \
   -e PYTHONDONTWRITEBYTECODE=1 -v "$T/research/rl":/rl -v "$D/kernel-target":/rl/kernel/target -w /rl -e PYTHONPATH=/rl \
-  -e TASKS="$TASKS" -e N=$N -e RS_BENCH_SEEDS=$SEEDS rlpool-train sh -c '
+  -v "$T/deploy/ship/parity-cases.sh":/cases.sh:ro -e TASKS="$TASKS" -e N=$N -e RS_BENCH_SEEDS=$SEEDS rlpool-train sh -c '
   uv sync -q --frozen || exit 2
-  k=0; for t in $TASKS; do eval "q$k=\"\$q$k $t\""; k=$(( (k + 1) % N )); done
-  for k in $(seq 0 $((N - 1))); do eval "ts=\$q$k"; (
-    for t in $ts; do
-      # and its first seed twice, which plays the same each time (not jad, zuk or a familiar case: REPLAYS in the test)
-      again=""; case $t in jad|zuk|*:*) ;; *) again="tests/test_bench_parity.py::test_a_seed_plays_the_same_each_time_on_the_engine[$t]";; esac
-      RS_BENCH_WORLD=http://127.0.0.1:$((7938 + k)) uv run --no-sync -q pytest -q -p no:cacheprovider -s \
-        "tests/test_bench_parity.py::test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine[$t]" $again > /tmp/$t.log 2>&1
-      rc=$?
-      expected=1; [ -z "$again" ] || expected=2
-      if [ "$rc" = 0 ] && grep -q "^$expected passed in " /tmp/$t.log; then printf "parity: %s alike\n%s\n" $t "$(grep -h "^$t: " /tmp/$t.log | sed "s/^/  /")"
-      else echo "parity: $t DIFFERS"; tail -12 /tmp/$t.log; touch /tmp/differs; fi
-    done) & done
-  wait; [ ! -e /tmp/differs ]'
+  PATH=/venv/bin:$PATH exec sh /cases.sh'
 EOF

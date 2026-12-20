@@ -26,7 +26,7 @@ step knowledge just wiki knowledge
 # the image's own checks on every guide (a guide naming a knowledge page that is gone), rendering one page only
 step "wiki site" sh -c 'cd wiki && out=$(uv run -q site/build.py --facts knowledge/out/knowledge.json --out "$(mktemp -d)/wiki.db" --only "Main Page" 2>&1) || { echo "$out" | tail -1; exit 1; }'
 step wiki sh -c 'cd wiki && uv run -q pytest -q tests'
-step config uv run -q --with pyyaml --with pytest pytest -q deploy/test_config.py deploy/test_present.py deploy/issues/test_bugs.py deploy/issues/test_tests.py
+step config uv run -q --with pyyaml --with pytest pytest -q deploy/test_config.py deploy/test_present.py deploy/test_parity.py deploy/issues/test_bugs.py deploy/issues/test_tests.py
 # what ships says what is true now: no dates of changes, plan ids, private issue numbers or names (deploy/present.py)
 step present python3 deploy/present.py
 # the research half (research/justfile test: rl's, the harness's and the agents' suites, and the fast combat kernel's own

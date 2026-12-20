@@ -1,6 +1,7 @@
 """The Bench launcher's checks run before spending a session and before refitting the board."""
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -49,3 +50,11 @@ def test_a_completed_job_alone_is_no_oracle_pass(tmp_path):
         (verifier / "grade.json").write_text(json.dumps(grade | change))
         with pytest.raises(ValueError):
             benchcheck.result(task, job, True)
+
+
+def test_every_published_task_is_ready_for_the_host():
+    bench = Path(__file__).resolve().parents[1] / "league/bench"
+    tasks = sorted(p.parent for p in bench.glob("*/task.toml"))
+    assert len(tasks) == 20
+    for task in tasks:
+        assert len(bytes.fromhex(benchcheck.inputs(task, None))) == 32

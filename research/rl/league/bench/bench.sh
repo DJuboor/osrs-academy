@@ -33,6 +33,7 @@ cd "$(dirname "$0")"
 tasks=$(for t in */task.toml; do dirname "$t"; done | tr '\n' ' ')
 if [ $# -eq 0 ]; then
   echo "usage: just bench <model>[@effort] [task...]   a model's Bench sessions, then the board (web/league.json)"
+  echo "       just bench quick                         local contracts, baselines, kits and markets without a host"
   echo "       just bench oracle                        the self-check: the baseline handed in, rated about 1000"
   echo "       just bench board [task...]               no session: the bots already handed in played again, the tasks refitted"
   echo "       just bench rounds <model> <model> [task] two models' sessions, round after round: their bots meet, each gets the"
