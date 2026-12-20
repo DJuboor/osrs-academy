@@ -290,6 +290,22 @@ public final class AcademyCharacters {
 		return m;
 	}
 
+	/**
+	 * [m] with its error as a sentence for the login screen. The TLS proxy answers a world it can't reach with a JSON-RPC
+	 * error ({code, data: {restarting, retry_after}, message}), which would otherwise show as that raw map.
+	 */
+	static Map<?, ?> plain(Map<?, ?> m) {
+		if (m == null || !(m.get("error") instanceof Map)) {
+			return m;
+		}
+		Map<?, ?> e = (Map<?, ?>) m.get("error");
+		Object data = e.get("data");
+		boolean restarting = data instanceof Map && Boolean.TRUE.equals(((Map<?, ?>) data).get("restarting"));
+		Map<Object, Object> out = new LinkedHashMap<>(m);
+		out.put("error", restarting ? "The world is restarting. Try again in a minute." : "The world did not answer. Try again.");
+		return out;
+	}
+
 	/** The world's JSON answer, an error's included; null when it did not answer. */
 	static Map<?, ?> post(String url, Map<String, String> body) {
 		try {
@@ -304,7 +320,7 @@ public final class AcademyCharacters {
 			}
 			int code = c.getResponseCode();
 			try (InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream()) {
-				return in == null ? null : new Gson().fromJson(AcademyHttp.text(in), Map.class);
+				return in == null ? null : plain(new Gson().fromJson(AcademyHttp.text(in), Map.class));
 			}
 		} catch (Exception e) {
 			System.err.println("academy characters: " + e);

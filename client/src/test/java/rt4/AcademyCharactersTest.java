@@ -117,4 +117,20 @@ public class AcademyCharactersTest {
 		assertEquals("a world it has no save on: made there, then played", AcademyCharacters.Plan.MAKE_THEN_PLAY, AcademyCharacters.plan("gwen", "zander", 6, true, chars, 5));
 		assertEquals("from the login screen, its own world plays it", AcademyCharacters.Plan.PLAY, AcademyCharacters.plan("zander", "zander", 6, false, chars, 6));
 	}
+
+	@Test
+	public void aWorldTheProxyCannotReachReadsAsPlainWords() throws Exception {
+		List<Map<?, ?>> asked = new ArrayList<>();
+		String down = "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32000,\"data\":{\"restarting\":true,\"retry_after\":30},"
+			+ "\"message\":\"the world is restarting for an update: call again in 30 s; your character and task are kept\"}}";
+		HttpServer s = world("/api/characters", 503, down, asked);
+		try {
+			Map<?, ?> m = AcademyCharacters.post("http://127.0.0.1:" + s.getAddress().getPort() + "/api/characters", AcademyCharacters.map("player", "a", "token", "t"));
+			assertEquals("The world is restarting. Try again in a minute.", m.get("error"));
+		} finally {
+			s.stop(0);
+		}
+		assertEquals("The world did not answer. Try again.", AcademyCharacters.plain(new Gson().fromJson("{\"error\":{\"code\":-32000}}", Map.class)).get("error"));
+		assertEquals("no such account", AcademyCharacters.plain(new Gson().fromJson("{\"error\":\"no such account\"}", Map.class)).get("error"));
+	}
 }

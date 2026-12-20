@@ -252,10 +252,10 @@ def test_the_worlds_database_user_may_touch_rows_and_tables_of_global_only(tmp_p
     r = subprocess.run(["bash", str(ROOT / "deploy/host/db-user.sh"), "academy-express-db-1", str(tmp_path / "secrets.env")],
                        env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    # Then the user `game` gets the app password and only row and table rights on `global`: no DROP, no GRANT, no other schema
+    # Then the user `game` gets the app password and only row, table and index rights on `global` (Characters makes an index): no DROP, no GRANT, no other schema
     sql = (tmp_path / "sql").read_text()
     assert "CREATE USER IF NOT EXISTS 'game'@'%' IDENTIFIED BY '0123456789abcdef0123'" in sql
-    assert [l for l in sql.splitlines() if l.startswith("GRANT")] == ["GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER ON `global`.* TO 'game'@'%';"]
+    assert [l for l in sql.splitlines() if l.startswith("GRANT")] == ["GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER ON `global`.* TO 'game'@'%';"]
     # and the password goes in on stdin, never on a command line
     assert "0123456789abcdef0123" not in (tmp_path / "argv").read_text() and "rootpw" not in sql
 
