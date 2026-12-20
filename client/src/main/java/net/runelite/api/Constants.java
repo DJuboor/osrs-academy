@@ -17,4 +17,8 @@ public final class Constants
 
 	/** A client tick in ms: the 50 Hz logic loop, as OSRS's. */
 	public static final int CLIENT_TICK_LENGTH = 20;
+
+	/** An inventory item's picture, as RuneLite's (ItemManager.getImage draws them this size). */
+	public static final int ITEM_SPRITE_WIDTH = 36;
+	public static final int ITEM_SPRITE_HEIGHT = 32;
 }
