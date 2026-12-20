@@ -8,10 +8,10 @@ worker() {
   export RS_BENCH_WORLD=http://127.0.0.1:$((7938 + k))
   for t in $TASKS; do
     mkdir "$queue/$t" 2>/dev/null || continue
-    log=$queue/$t/pytest.log
+    log=${PARITY_LOGS:-$queue}/$t.log
     echo "parity: world $k starting $t ($RS_BENCH_SEEDS seeds)"
     set -- "tests/test_bench_parity.py::test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine[$t]"
-    if python -m pytest -q -p no:cacheprovider -s "$@" > "$log" 2>&1 &&
+    if PYTHONUNBUFFERED=1 python -m pytest -q -p no:cacheprovider -s "$@" > "$log" 2>&1 &&
        grep -Eq "^$# passed(, [0-9]+ warnings?)? in " "$log"; then
       printf "parity: %s alike\n%s\n" "$t" "$(grep "^$t: " "$log" | sed "s/^/  /")"
       touch "$queue/$t/pass"

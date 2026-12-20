@@ -66,4 +66,4 @@ rsync -a deploy/ship/host-slot.sh $S:$d/host-slot.sh || exit 2
 ssh $S "echo '$(git rev-parse --short HEAD)$([ -z "$(git status --porcelain -- server)" ] || echo '-dirty')' > $D/server/data/academy/build.txt" || exit 2
 # at most four checkouts' runs at once on the host (the test host's 20 cores; remote-test.sh's four slots), each started only
 # with 24 GiB available: one run grows to about 16 GiB (host-slot.sh)
-ssh $S "bash $D/host-slot.sh ${HOST_SLOTS:-4} ${HOST_FREE_GB:-24} $R/compile/.slots -- env MVN_ARGS='${MVN_ARGS:-}' TEST_CPUSET='$cs' bash $D/test.sh $R $name '$1'"
+ssh -o ServerAliveInterval=20 $S "bash $D/host-slot.sh ${HOST_SLOTS:-4} ${HOST_FREE_GB:-24} $R/compile/.slots -- env MVN_ARGS='${MVN_ARGS:-}' TEST_CPUSET='$cs' bash $D/test.sh $R $name '$1'"

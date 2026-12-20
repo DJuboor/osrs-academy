@@ -47,7 +47,7 @@ ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d a
 rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
 # The server's compiled classes, resources, bundled libraries and Maven settings.
 key=$(git ls-tree "$full" -- server/src/main server/libs server/pom.xml server/.mvn deploy/ship/parity-jar.sh | git hash-object --stdin) || exit 2
-ssh "$S" "D=$d T=$d/$t KEY=$key ROOM=$room TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
+ssh -o ServerAliveInterval=20 "$S" "D=$d T=$d/$t KEY=$key ROOM=$room TASKS='$tasks' N=${PARITY_WORLDS:-4} SEEDS=${PARITY_SEEDS:-8} bash -s" <<'EOF'
 set -uo pipefail
 exec 9>"$D/lock"; flock -n 9 || { echo "parity: another check runs on this host: waiting for it"; flock 9; }
 [[ "$N" =~ ^[1-9][0-9]*$ && "$SEEDS" =~ ^[1-9][0-9]*$ && "$SEEDS" -ge 2 ]] || { echo "parity needs at least one world and two seeds"; exit 2; }
@@ -78,11 +78,15 @@ for k in $(seq 0 $((N - 1))); do
   up=false; for _ in $(seq 150); do curl -sf -m 2 http://127.0.0.1:$((7938 + k))/health >/dev/null 2>&1 && { up=true; break; }; sleep 2; done
   $up || { docker logs --tail 30 rlparity$k; echo "parity: world $k did not come up"; exit 2; }
 done
+# Keep each case's output on the host even if the SSH connection drops.
+# The run directory is new and never used as input to another check.
+logs=$(mktemp -d "$D/results-${T##*/}-XXXXXX") || exit 2
+echo "parity: case logs on host in $logs"
 # the tasks dealt to the worlds in turn, each world's one after another, each its own pytest; the environment synced
 # once first (two syncs at once break each other's libraries) into a volume of its own, so the tree gets no root's files
 docker run --rm --network host --cpu-shares 128 -v rlpool-uv:/root/.cache/uv -v rlparity-venv:/venv -e UV_PROJECT_ENVIRONMENT=/venv \
   -e PYTHONDONTWRITEBYTECODE=1 -v "$T/research/rl":/rl -v "$D/kernel-target":/rl/kernel/target -w /rl -e PYTHONPATH=/rl \
-  -v "$T/deploy/ship/parity-cases.sh":/cases.sh:ro -e TASKS="$TASKS" -e N=$N -e RS_BENCH_SEEDS=$SEEDS rlpool-train sh -c '
+  -v "$logs":/results -e PARITY_LOGS=/results -v "$T/deploy/ship/parity-cases.sh":/cases.sh:ro -e TASKS="$TASKS" -e N=$N -e RS_BENCH_SEEDS=$SEEDS rlpool-train sh -c '
   uv sync -q --frozen || exit 2
   PATH=/venv/bin:$PATH exec sh /cases.sh'
 EOF

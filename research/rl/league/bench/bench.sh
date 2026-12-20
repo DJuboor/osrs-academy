@@ -76,7 +76,7 @@ cell="$want $pair"
 at=$(git -C "$root" rev-parse --short HEAD)
 [ "$model" != pilot ] || [ -z "$(git -C "$root" status --porcelain -- research/rl server/src/test/kernel-golden)" ] || { echo "just bench pilot: commit first, its sessions are one commit's"; exit 2; }
 [ "$model" = pilot ] && [ "$(ssh "$host" "cat $R/compile/$name/rl/COMMIT 2>/dev/null")" = "$at" ] || (cd "$root" && just research rl push)
-ssh "$host" TRY="${TRY:-}" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" TOLD="${TOLD:-}" MOST="${MOST:-0}" BENCH_CONCURRENCY="${BENCH_CONCURRENCY:-}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
+ssh -o ServerAliveInterval=20 "$host" TRY="${TRY:-}" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" TOLD="${TOLD:-}" MOST="${MOST:-0}" BENCH_CONCURRENCY="${BENCH_CONCURRENCY:-}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
 set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
@@ -340,7 +340,9 @@ done
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
 if [ "$row" != board ]; then
-  python3 -m rs_rl.benchcheck --bench "$B" --jobs "$J" --row "${row//[^A-Za-z0-9._-]/_}" --stamp "$stamp" "$@" || failed=1
+  receipt="$J/.${row//[^A-Za-z0-9._-]/_}-$stamp.validation"
+  python3 -m rs_rl.benchcheck --bench "$B" --jobs "$J" --row "${row//[^A-Za-z0-9._-]/_}" --stamp "$stamp" "$@" 2>&1 | tee "$receipt.log" || failed=1
+  printf '%s\n' "$failed" > "$receipt.rc"
 fi
 [ "$failed" = 0 ] || { echo "incomplete $row batch $stamp: see $J/.*-$stamp.log"; exit 1; }
 [ -z "$TRY" ] || exit 0

@@ -54,8 +54,9 @@ echo "$# passed in 1s"
 """)
     tasks = "zuk jad corp clan-wars graardor:yak duel-byok"
     run = subprocess.run(["sh", SHIP / "parity-cases.sh"],
-                         env=dict(env, TASKS=tasks, RS_BENCH_SEEDS="24", N="3", BAD=bad))
+                         env=dict(env, PARITY_LOGS=str(tmp_path), TASKS=tasks, RS_BENCH_SEEDS="24", N="3", BAD=bad))
     assert run.returncode == int(bool(bad))
+    assert sorted(p.stem for p in tmp_path.glob("*.log")) == sorted(tasks.split())
     claimed = (tmp_path / "claimed").read_text().splitlines()
     assert sorted(s.split("[")[-1].rstrip("]") for s in claimed) == sorted(tasks.split())
 
