@@ -46,7 +46,7 @@ object Characters {
      * [world] fixes it (0: no cap, [Int.MAX_VALUE]); unset, the public worlds' rule, [adaptive] to how full this world is.
      */
     val AI_MAX: Int get() = setting("ai_at_once")?.let { if (it <= 0) Int.MAX_VALUE else it } ?: adaptive(people(), cap())
-    /** [AI_MAX] as a sentence says it: "at most 10", or "any number" where the world sets no cap. */
+    /** [AI_MAX] as a sentence says it: "at most 50", or "any number" where the world sets no cap. */
     fun aiAtMost(): String = AI_MAX.let { if (it == Int.MAX_VALUE) "any number" else "at most $it" }
     /** The people in this world now, the count its `player_cap` is enforced against (Login.full): everyone but the bots,
      *  so a player's AI is a person here as it is there (a test's own). */
@@ -54,12 +54,12 @@ object Characters {
     /** This world's `player_cap` (a test's own). */
     @Volatile var cap: () -> Int = { core.net.packet.`in`.Login.playerCap() }
 
-    /** A public world's AIs at once for an account 10 while [people] are under 60% of [cap], then
-     *  stepping down linearly to 3 at 90% and over (75%: 6.5, rounded to 7). */
+    /** A public world's AIs at once for an account 50 while [people] are under 60% of [cap], then
+     *  stepping down linearly to 3 at 90% and over (75%: 26.5, rounded to 27). */
     fun adaptive(people: Int, cap: Int): Int {
         if (cap <= 0 || people * 10L >= cap * 9L) return 3
-        if (people * 10L < cap * 6L) return 10
-        return Math.round(10.0 - 7.0 * (people * 10L - cap * 6L) / (cap * 3.0)).toInt()
+        if (people * 10L < cap * 6L) return 50
+        return Math.round(50.0 - 47.0 * (people * 10L - cap * 6L) / (cap * 3.0)).toInt()
     }
 
     private fun setting(key: String): Int? = core.game.system.config.ServerConfigParser.tomlData?.let { t ->
@@ -107,6 +107,8 @@ object Characters {
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $MADE (owner VARCHAR(12) NOT NULL, at BIGINT NOT NULL)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $NOPASS (name VARCHAR(12) NOT NULL PRIMARY KEY)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $DRIVEN (name VARCHAR(12) NOT NULL, world INT NOT NULL, owner VARCHAR(12) NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (name, world))")
+                    it.executeUpdate("CREATE TABLE IF NOT EXISTS academy_drive_lock (owner VARCHAR(12) NOT NULL PRIMARY KEY)")
+                    it.executeUpdate("CREATE INDEX IF NOT EXISTS academy_driven_owner ON $DRIVEN(owner, at)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $MODE (name VARCHAR(12) NOT NULL, world INT NOT NULL, mode VARCHAR(12) NOT NULL, PRIMARY KEY (name, world))")
                 }
                 made = connect; known.clear(); beats.clear()
@@ -334,15 +336,28 @@ object Characters {
         val id = "${key(name)}@$world"
         if (now - (beats[id] ?: 0L) < BEAT_MS) return
         db { c ->
-            val others = c.prepareStatement("SELECT COUNT(*) FROM $DRIVEN WHERE owner = ? AND at > ? AND NOT (name = ? AND world = ?)").use { s ->
-                s.setString(1, key(owner)); s.setLong(2, now - DRIVE_MS); s.setString(3, key(name)); s.setInt(4, world); s.executeQuery().use { r -> r.next(); r.getInt(1) }
-            }
-            val mine = c.prepareStatement("SELECT at FROM $DRIVEN WHERE name = ? AND world = ?").use { s -> s.setString(1, key(name)); s.setInt(2, world); s.executeQuery().use { r -> if (r.next()) r.getLong(1) else null } }
-            val most = AI_MAX
-            if ((mine == null || mine <= now - DRIVE_MS) && others >= most)
-                throw Refused("your AI plays $others characters already (at most $most at once on this world now): log one out first")
-            if (mine == null) c.prepareStatement("INSERT INTO $DRIVEN (name, world, owner, at) VALUES (?, ?, ?, ?)").use { it.setString(1, key(name)); it.setInt(2, world); it.setString(3, key(owner)); it.setLong(4, now); it.executeUpdate() }
-            else c.prepareStatement("UPDATE $DRIVEN SET at = ?, owner = ? WHERE name = ? AND world = ?").use { it.setLong(1, now); it.setString(2, key(owner)); it.setString(3, key(name)); it.setInt(4, world); it.executeUpdate() }
+            // Two worlds can admit the same account at the same instant. Take its row lock
+            // before counting, including on the very first login. SQLite serializes writers.
+            c.autoCommit = false
+            try {
+                val lock = if (c.metaData.databaseProductName == "SQLite")
+                    "INSERT OR IGNORE INTO academy_drive_lock(owner) VALUES (?)"
+                else "INSERT INTO academy_drive_lock(owner) VALUES (?) ON DUPLICATE KEY UPDATE owner = VALUES(owner)"
+                c.prepareStatement(lock).use { it.setString(1, key(owner)); it.executeUpdate() }
+                val others = c.prepareStatement("SELECT COUNT(*) FROM $DRIVEN WHERE owner = ? AND at > ? AND NOT (name = ? AND world = ?)").use { s ->
+                    s.setString(1, key(owner)); s.setLong(2, now - DRIVE_MS); s.setString(3, key(name)); s.setInt(4, world); s.executeQuery().use { r -> r.next(); r.getInt(1) }
+                }
+                val mine = c.prepareStatement("SELECT at FROM $DRIVEN WHERE name = ? AND world = ?").use { s -> s.setString(1, key(name)); s.setInt(2, world); s.executeQuery().use { r -> if (r.next()) r.getLong(1) else null } }
+                val most = AI_MAX
+                if ((mine == null || mine <= now - DRIVE_MS) && others >= most)
+                    throw Refused("your AI plays $others characters already (at most $most at once on this world now): log one out first")
+                if (mine == null) c.prepareStatement("INSERT INTO $DRIVEN (name, world, owner, at) VALUES (?, ?, ?, ?)").use { it.setString(1, key(name)); it.setInt(2, world); it.setString(3, key(owner)); it.setLong(4, now); it.executeUpdate() }
+                else c.prepareStatement("UPDATE $DRIVEN SET at = ?, owner = ? WHERE name = ? AND world = ?").use { it.setLong(1, now); it.setString(2, key(owner)); it.setString(3, key(name)); it.setInt(4, world); it.executeUpdate() }
+                c.commit()
+            } catch (e: Exception) {
+                c.rollback()
+                throw e
+            } finally { c.autoCommit = true }
         }
         beats[id] = now
     }

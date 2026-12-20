@@ -192,7 +192,7 @@ class OAuthTest {
                 Characters.people = { people }; Characters.cap = { 2000 }
                 return post("/authorize", "request" to request(authorize(client).body), "action" to "signin", "username" to "oauthme", "password" to "hunter22").body
             }
-            assertTrue("chat), at most 10 at once." in consent(100), "a quiet world")
+            assertTrue("chat), at most 50 at once." in consent(100), "a quiet world")
             assertTrue("chat), at most 3 at once." in consent(1900), "a nearly full one")
         } finally { Characters.people = was.first; Characters.cap = was.second }
     }

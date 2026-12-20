@@ -154,13 +154,28 @@ class CharactersTest {
         val was = Characters.people to Characters.cap
         try {
             limits(""); Characters.cap = { 2000 }
-            for ((people, most) in listOf(0 to 10, 1199 to 10, 1200 to 10, 1500 to 7, 1650 to 5, 1800 to 3, 2400 to 3)) {
+            for ((people, most) in listOf(0 to 50, 1199 to 50, 1200 to 50, 1500 to 27, 1650 to 15, 1800 to 3, 2400 to 3)) {
                 Characters.people = { people }
                 assertEquals(most, Characters.AI_MAX, "$people of 2000")
             }
             limits("ai_at_once = 0"); assertEquals(Int.MAX_VALUE, Characters.AI_MAX); assertEquals("any number", Characters.aiAtMost())
             limits("ai_at_once = 4"); assertEquals(4, Characters.AI_MAX); assertEquals("at most 4", Characters.aiAtMost())
         } finally { Characters.people = was.first; Characters.cap = was.second }
+    }
+
+    @Test fun fiftyCharactersAcrossWorldsCanPlayButCannotRaceTheLastSlot() {
+        limits("")
+        val was = Characters.people to Characters.cap
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+        try {
+            Characters.people = { 0 }; Characters.cap = { 2000 }
+            repeat(49) { Characters.drive("owner", "bot$it", 5 + it % 2) }
+            val attempts = (50..55).map { n -> pool.submit<Boolean> {
+                try { Characters.drive("owner", "bot$n", 5 + n % 2); true }
+                catch (_: Characters.Refused) { false }
+            } }
+            assertEquals(1, attempts.count { it.get() })
+        } finally { pool.shutdownNow(); Characters.people = was.first; Characters.cap = was.second }
     }
 
     /** The account's AI plays at most the world's cap at once (here `ai_at_once = 5`), on every world together; one let

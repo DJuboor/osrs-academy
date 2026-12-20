@@ -117,10 +117,22 @@ object PlayerMcp {
         val calls = AtomicInteger()
         @Volatile var last = 0L
 
-        /** Takes one request from the allowance, which refills at [PER_SECOND] up to [BURST]; false when it is spent. */
+        // Scale only after successful play, never from a caller-supplied character count.
+        // Keep the same burst, in-flight limits and login queue even for a full account.
+        private val active = HashMap<String, Long>()
+        @Synchronized fun played(character: String) {
+            active[character] = now()
+        }
+        private fun rate(t: Long): Int {
+            if (active.isEmpty()) return PER_SECOND
+            active.values.removeIf { t - it >= CONNECTED_MS }
+            return active.size.coerceIn(PER_SECOND, 50)
+        }
+        @Synchronized fun rate(): Int = rate(now())
+
         @Synchronized fun take(): Boolean {
             val t = now()
-            allowance = minOf(BURST.toDouble(), allowance + (t - at) * PER_SECOND / 1000.0)
+            allowance = minOf(BURST.toDouble(), allowance + (t - at) * rate(t) / 1000.0)
             at = t; last = t
             if (allowance < 1) return false
             allowance -= 1
@@ -659,7 +671,7 @@ object PlayerMcp {
         val step = req["method"] == "tools/call" && (req["params"] as? Map<*, *>)?.get("name") == platform.live.Ladder.STEP
         // a refusal is the request's own JSON-RPC error, so an MCP client hands its code to the caller to wait and resend
         if (!step && !u.take()) { ex.responseHeaders.add("Retry-After", "1"); return Mcp.reply(ex, 429, mapOf("jsonrpc" to "2.0", "id" to id,
-            "error" to mapOf("code" to -32000, "message" to "too many requests: $PER_SECOND a second", "data" to mapOf("code" to "rate_limited")))) }
+            "error" to mapOf("code" to -32000, "message" to "too many requests: ${u.rate()} a second", "data" to mapOf("code" to "rate_limited")))) }
         if (id == null) { ex.sendResponseHeaders(202, -1); ex.close(); return } // a notification
         val params = (req["params"] as? Map<*, *>) ?: emptyMap<Any, Any>()
         when (req["method"]) {
@@ -726,7 +738,9 @@ object PlayerMcp {
                     catch (e: Characters.Held) { return Mcp.reply(ex, 200, toolError(id, e.message ?: "", "held")) }
                 // the account's AI plays at most Characters.AI_MAX characters at once, on every world together: only an
                 // action makes a character one of them (looking, talking and waiting never do)
-                if (acts(params["name"]?.toString())) try { Characters.drive(account, character) } catch (e: Characters.Refused) { return Mcp.reply(ex, 200, toolError(id, e.message ?: "", "ai_limit")) } catch (_: Exception) {}
+                if (acts(params["name"]?.toString())) try { Characters.drive(account, character) } catch (e: Characters.Refused) { return Mcp.reply(ex, 200, toolError(id, e.message ?: "", "ai_limit")) } catch (_: Exception) {
+                    return Mcp.reply(ex, 200, toolError(id, "could not check active characters, try again shortly", "busy"))
+                }
                 val c = uses.computeIfAbsent(character) { Use() }
                 c.last = System.currentTimeMillis()
                 if (c.calls.incrementAndGet() > CONCURRENT) { c.calls.decrementAndGet(); return Mcp.reply(ex, 200, toolError(id, "too many calls at once: $CONCURRENT at a time for a character; wait for one to answer", "busy")) }
@@ -736,7 +750,7 @@ object PlayerMcp {
                     c.last = System.currentTimeMillis() // a long call's end is a sign of life too
                     // what their player typed since (/copilot <text>) rides on the result, so the AI hears it mid-turn,
                     // and an AI acting in silence while they watch is asked to tell them what it is doing
-                    val reminder = if (!isError && acts(name)) nudge(character) else null
+                    val reminder = if (!isError && acts(name)) { u.played(character); nudge(character) } else null
                     val heard = if (name == "observe" && given["peek"] == true) emptyList() else Copilot.heard(character)
                     Mcp.reply(ex, 200, Mcp.rpc(id, result(text, isError, code, heard, reminder, if (name == "fight") null else fightNews(character))))
                 }

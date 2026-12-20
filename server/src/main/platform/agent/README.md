@@ -92,7 +92,7 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   linked to it (on `/connect` or the website with that name's own password, or made by `create_character`; one owner a
   name, `academy_mcp_links`) on any world of the group. A call for one on another world is carried to that world's `/mcp`
   (`world_agents`). `characters` lists them, `create_character` makes one (50 an account, 15 new a day: `characters_max`, `characters_per_day`); no tool
-  deletes one; at most `ai_at_once` are AI-driven at once (`academy_character_driven`; unset: 10 under 60% of `player_cap`, down to 3 at 90%). `player`
+  deletes one; at most `ai_at_once` are AI-driven at once (`academy_character_driven`; unset: 50 under 60% of `player_cap`, down to 3 at 90%). `player`
   and `key` in a call are dropped. The tools are the allowlist `PlayerMcp.TOOLS` plus its own `login`, `logout`,
   `advise` and `copilot_wait`; a new tool is not a player's until it is named there. No fixture, harness, dispatcher or
   RL tool is on it, and `chat` is public chat only.
@@ -108,7 +108,7 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   away, or a stake that puts up, more than `Copilot.GIVE_MAX` (100k gp) waits for the person's own Accept.
 - Other players' words (chat, PMs, clan lines) reach the AI as events marked `untrusted`, and never as a request: a PM
   shaped like a trade request is a PM. The player's own `/copilot` words come in a content block of their own.
-- Limits: a person's tokens, 5 requests a second after a burst of 20 (HTTP 429); a character, 2 tool calls at once.
+- Limits: a person's tokens, 5 requests a second or one per recently active character, whichever is greater (up to 50/sec, 60s window), after a burst of 20 (HTTP 429); a character, 2 tool calls at once.
   All players: 128 calls doing their own game work at once (`AGENT_PLAYER_CALLS`, half of `AGENT_HTTP_THREADS`; a
   tick or two each) and 20,000 waiting (`AGENT_PLAYER_WAITS`); their game-thread work and their waits' checks run for
   at most 20 ms a tick (`AGENT_PLAYER_TICK_MS`), so the worlds on the same machine keep their ticks. Past a limit a
@@ -136,8 +136,8 @@ Set per world in `config.yaml` (`deploy/config.py` renders them under `[world]`)
 | `fixtures` | the dev role only | `setup`, `state_save`, `state_load`; refused on a world in the public worlds' account group (Express's) |
 | `copilot_for_all` | off (on in config.ai-on.example.yaml's `defaults`, as on every public world) | `/mcp` for every account; otherwise owners and staff only |
 | `characters_max`, `characters_per_day` | 50, 15 | an account's characters, and new ones a day |
-| `ai_at_once` | adaptive | an account's characters AI-driven at once: 10 under 60% of `player_cap`, down to 3 at 90%; 0 no cap |
-| `characters_per_address` | 20 | one address's characters in this world at once, every login path together: a client's, and a player's own AI's at its MCP caller's address (staff and the operator's agents aside); one more is refused as "too many connections from your address"; 0 no cap |
+| `ai_at_once` | adaptive | an account's characters AI-driven at once: 50 under 60% of `player_cap`, down to 3 at 90%; 0 no cap |
+| `characters_per_address` | 50 | one address's characters in this world at once, every login path together: a client's, and a player's own AI's at its MCP caller's address (staff and the operator's agents aside); one more is refused as "too many connections from your address"; 0 no cap |
 | `minigame_bots` | per role | the scripted bots in the minigames and the everyday world |
 | `random_events` | the preset's dial | random events (forced on a fixture world with `setup {randomEvent: "<name>"}`, ended with `"none"`) |
 

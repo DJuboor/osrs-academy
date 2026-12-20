@@ -504,11 +504,11 @@ back, and `fw.sh open` lets the block past the host's firewall. `fw.sh down`, `u
 | Guard | Limit an address | Lifted by |
 |---|---|---|
 | New accounts a day (`daily_accounts_per_ip`) | 5 on a host with a `domain`, 1,000 on a home host; game-client logins only: the agent layer's (the operator's agents, a player's AI by its token) are not counted | an entry in `account_limit_exceptions.conf` |
-| Characters in a world at once (`characters_per_address`) | 20, a client's and a player's AI's together; the operator's agents aside | the same entry |
+| Characters in a world at once (`characters_per_address`) | 50, a client's and a player's AI's together; the operator's agents aside | the same entry |
 | Game-port connections (`connections_per_address`) | 30 open in the world; 40 at the host's firewall (`CONN_PER_IP`) | the world's config; `fw.sh open` |
 | Login checks | 8 waiting or running at once; 10 wrong passwords in 10 minutes | none |
 | An AI's sign-in (OAuth) | 20 client registrations an hour; 20 failed grants in 10 minutes | none |
-| `/mcp` | 10 wrong tokens a minute; an account 5 calls a second after a burst of 20, a character 2 at once | none |
+| `/mcp` | 10 wrong tokens a minute; an account 5 calls a second, scaling to 1 per active character (up to 50/s) after a burst of 20, a character 2 at once | none |
 
 `account_limit_exceptions.conf` is the host's own, in the world's `data/configs/` (`just up` keeps it), reread when it
 changes; an entry lifts a limit and never lowers one:

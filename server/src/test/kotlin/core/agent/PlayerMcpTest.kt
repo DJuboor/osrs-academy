@@ -668,6 +668,19 @@ class PlayerMcpTest {
         }
     }
 
+    @Test fun aFleetCanSustainFiftyRequestsPerSecondWithoutIncreasingTheBurst() {
+        var clock = 0L
+        val use = PlayerMcp.Use { clock }
+        repeat(60) { use.played("bot$it") }
+        assertEquals(50, use.rate())
+        repeat(PlayerMcp.BURST) { assertTrue(use.take()) }
+        assertFalse(use.take())
+        repeat(50) { clock += 20; assertTrue(use.take()); assertFalse(use.take()) }
+        clock += 60_000
+        repeat(50) { use.played("one") }
+        assertEquals(PlayerMcp.PER_SECOND, use.rate())
+    }
+
     /** Requests past the allowance are refused with 429, and so is a third tool call while two are in flight. */
     @Test fun aTokenIsRateLimited() {
         val token = McpTokens.issue("pmfast", "")!!

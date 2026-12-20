@@ -234,7 +234,7 @@ object Login {
      *  player's own AI's together (a home of several players fits; one machine's crowd of alts does not); 0: no cap. An
      *  [address] listed in account_limit_exceptions.conf has its entry where that is more ([exception]). */
     fun perAddress(address: String? = null): Int {
-        val world = core.game.system.config.ServerConfigParser.tomlData?.getLong("world.characters_per_address", 20L)?.toInt() ?: 20
+        val world = core.game.system.config.ServerConfigParser.tomlData?.getLong("world.characters_per_address", 50L)?.toInt() ?: 50
         return if (world <= 0) world else maxOf(world, exception(address) ?: 0)
     }
 
