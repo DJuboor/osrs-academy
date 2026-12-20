@@ -640,6 +640,10 @@ class Site:
         return 200, {**d, "arenas": arenas, "anchors": anchors, "matches": matches, "board": ladder_board(arenas),
                      "recent": match_groups(matches, arenas, anchors), "tournaments": tournaments, "world": wid}
 
+    # the Bench's fights kept for the map (rs_rl.confirm's runs, exported from the fixtures world that played them:
+    # index.json, the Bench list's items, and <id>.json.gz a replay): the players' worlds keep none, so they are read here
+    bench_kept: Path | None = None
+
     def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
         (on now, and those worth watching with why), ladder (brackets, its older name: a format's rated 1v1s and its
@@ -654,11 +658,16 @@ class Site:
                 or (fmt and not REPLAY_FORMAT.fullmatch(fmt))):
             return 400, {"error": "bad request"}
         ask = {"view": view, **({"name": name} if view == "bot" else {}), **({"tournament": tournament} if tournament else {}), **({"format": fmt} if fmt else {})}
+        kept = self.bench_kept / "index.json" if view == "bench" and self.bench_kept else None
         try:
             status, d = self.ask(self.worlds[wid]["url"] + "/api/league/replays?" + urlencode(ask))
         except Exception as e:
             log.warning("world %s: replays failed (%s)", wid, e)
+            if kept and kept.is_file():  # the Bench's list is here: it stands while the world is down
+                return 200, {"live": [], "items": json.loads(kept.read_text()), "world": wid}
             return 502, {"error": f"{self.worlds[wid]['name']} not answering: replays back when it is"}
+        if kept and kept.is_file() and status in (200, 404):
+            return 200, {"live": d.get("live", []) if status == 200 else [], "items": json.loads(kept.read_text()), "world": wid}
         if status == 404:
             return 404, {"error": "No such bot" if view == "bot" else "Nothing to show yet"}
         if status != 200:
@@ -679,6 +688,8 @@ class Site:
         rid = q.get("id", "")
         if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
             return 404, b'{"error": "no such replay"}'
+        if self.bench_kept and (kept := self.bench_kept / f"{rid}.json.gz").is_file():
+            return 200, kept.read_bytes()
         url = self.worlds[wid]["url"] + "/api/league/replay?" + urlencode({"id": rid})
         hit = self.replays.peek(url)
         if hit is not None:
@@ -2323,7 +2334,8 @@ def main() -> None:
     ap.add_argument("--cache", type=Path, help="the game's cache (server/data/cache, with ../configs/xteas.json): the map's renderer reads it here")
     ap.add_argument("--map", type=Path, help="web/map: the renderer's build (renderer/build-map) and ifaces.js, for the map")
     ap.add_argument("--export-to", type=Path, help="server/data/academy/sprites: opens the sprite export at /map/export, which writes there (a local run only)")
-    ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view")
+    ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view; "
+                    "its bench-replays folder, the Bench's fights for the map (rs_rl.confirm --export)")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
     ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Capacity page")
     ap.add_argument("--host", default="0.0.0.0")
@@ -2336,6 +2348,7 @@ def main() -> None:
                         turnstile=turnstile, status=args.status,
                         hostagent=hostagent(args.hostagent, os.environ["HOSTAGENT_TOKEN"]) if args.hostagent and os.environ.get("HOSTAGENT_TOKEN") else None)
     Handler.sprites, Handler.fonts, Handler.research, Handler.map, Handler.export_to = args.sprites, args.fonts, args.research, args.map, args.export_to
+    Site.bench_kept = args.research / "bench-replays" if args.research else None
     Handler.archives = Archives(args.cache) if args.cache and (args.cache / "main_file_cache.dat2").is_file() else None
     if not Handler.archives or not args.map:
         log.warning("no cache or renderer (--cache, --map): the map page cannot draw the world")

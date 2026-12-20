@@ -595,6 +595,26 @@ def test_a_replay_is_asked_of_its_world_once_and_only_by_a_kept_replays_id():
     assert len(world.calls) == 2
 
 
+def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, monkeypatch):
+    # Given a folder of the Bench's fights exported from the world that played them, and Express, which keeps none
+    item = {"id": "bench-1-0", "title": "Inferno: opus v baseline", "arena": "zuk", "a": "anthropic/claude-opus-5-5@max", "at": 5}
+    body = gzip.compress(json.dumps({"id": "bench-1-0", "frames": []}).encode())
+    (tmp_path / "index.json").write_text(json.dumps([item]))
+    (tmp_path / "bench-1-0.json.gz").write_bytes(body)
+    monkeypatch.setattr(serve.Site, "bench_kept", tmp_path)
+    world = World({"http://express/api/league/replays?view=bench": (200, {"live": [{"id": "now"}], "items": []}),
+                   "http://express/api/league/replays?view=picks": (200, {"live": [], "items": []})})
+    site = serve.Site(CONFIG, fetch=world, fetch_gz=lambda url: (404, b""))
+    # When the map asks for the Bench list and a fight of it
+    # Then the list is the folder's with the world's matches on now, and the replay the folder's file, the world unasked
+    assert site.league_replays({"view": "bench"}) == (200, {"live": [{"id": "now"}], "items": [item], "world": 6})
+    assert site.league_replay({"world": "6", "id": "bench-1-0"}) == (200, body)
+    assert site.bench_fights() == {("anthropic/claude-opus-5-5@max", "zuk"): ("bench-1-0", 5)}
+    # And the list stands while the world is down; another view is still the world's
+    assert serve.Site(CONFIG, fetch=World({})).league_replays({"view": "bench"}) == (200, {"live": [], "items": [item], "world": 6})
+    assert site.league_replays({"view": "picks"}) == (200, {"live": [], "items": [], "world": 6})
+
+
 def test_a_world_that_stops_answering_leaves_its_last_ranking_up_said_to_be_old():
     # Given Express answered a page of its table, and then went down (a restart, a ship)
     world = World({"http://express/api/hiscores/table": (200, {"rows": [{"rank": 1, "name": "bramble"}], "page": 1})})
