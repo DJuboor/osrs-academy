@@ -461,13 +461,35 @@
 }
 
 /* the levels tab's levels in the client's small font (p11) and its total in its bold one (b12) */
-.sp-box .ic.it[data-lv] {
-    font: 16px/15px "OSRS Small", Arial, sans-serif !important;
+/* AcademySkills uses a 62 × 28 pitch, with the total beside Dungeoneering. */
+.sp-skills {
+    display: grid;
+    grid-template-columns: repeat(3, 60px);
+    grid-auto-rows: 27px;
+    gap: 1px 2px;
+    padding: 5px 3px;
+    color: #ffff00;
+    font: 16px/1 "OSRS Small", sans-serif;
+    text-shadow: 1px 1px #000;
+    text-align: center;
 }
-
-.sp-box .ic.it[data-total] {
-    font: 16px/16px "OSRS Bold", Arial, sans-serif !important;
+.sp-skill {
+    position: relative;
 }
+.sp-skill img { position: absolute; left: 1px; top: 0; }
+.sp-skill span { position: absolute; left: 24px; top: 0; width: 20px; }
+.sp-skill span:last-child { left: 39px; top: 12px; }
+.sp-skill::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: 13px;
+    width: 29px;
+    height: 1px;
+    background: #171410;
+    transform: rotate(-44deg);
+}
+.sp-total { grid-column: span 2; background: #000; font: 16px/27px "OSRS Bold", sans-serif; }
 
 .sp-note {
     position: absolute;

@@ -1,9 +1,8 @@
-// academy: a player's side panel, the live map's followed player's and a replay's fighter's: the game's own tab contents
-// (ifaces.js draws the 530 interfaces: Inventory 149, Levels 320, Worn equipment 387, a familiar's pack in the
-// inventory's grid) alone on the panel's dark stone (sprite 1031), as a resizable game window shows its open tab, with
-// a row of its tabs' icons above it (the open one on the frame's red stone, 1030) and the player's hitpoints and prayer
-// as RuneLite's Status Bars beside it. Hovering a tab shows it beside the panel, faded, without switching.
+// The live map and replays share the same skill grid, inventory (149) and worn equipment (387).
+// Live inspection keeps the game frame. A replay shares one row of tabs across the fighters.
 import { useEffect, useRef, useState } from "react";
+
+import type { IfComponent } from "./Interfaces";
 
 export type PanelItem = { slot?: number; id: number; name: string; count?: number };
 /** What a panel shows: a pack, worn items by slot, levels by skill, a familiar's pack, hitpoints and prayer. */
@@ -24,12 +23,18 @@ const TABS: { tab: Tab; label: string; iface: number; icon: number; iconX: numbe
     { tab: "worn", label: "Worn equipment", iface: 387, icon: 901, iconX: 3, iconY: 2 },
     { tab: "familiar", label: "Familiar's pack", iface: 149, icon: 222, iconX: 7, iconY: 5 },
 ];
-const SKILL_TEXTS: Record<string, number> = { Attack: 77, Strength: 79, Defence: 81, Ranged: 83, Prayer: 85, Magic: 87, Runecraft: 89, Construction: 91, Hitpoints: 93, Agility: 95, Herblore: 97, Thieving: 99, Crafting: 101, Fletching: 103, Slayer: 105, Hunter: 107, Mining: 109, Smithing: 111, Fishing: 113, Cooking: 115, Firemaking: 117, Woodcutting: 119, Farming: 121, Summoning: 123 };
-// the levels tab as the game lays it out: the three columns of eight cells centred on the panel, at their own
-// proportions, and the total level under them (the tab's own line, above its scrolling grid in the cache), all in the
-// panel's 190 x 261 without a scroll
-const SKILL_GRID = { x: 12, y: 0, h: 243 };
-const SKILL_TOTAL = { x: 4, y: 243, w: 182, h: 16, halign: 1 };
+// Interface 320 from the client's 601 port. The web cache also serves the older 530 layout.
+const SKILLS: [string, number][] = [
+    ["Attack", 197], ["Hitpoints", 203], ["Mining", 209],
+    ["Strength", 198], ["Agility", 204], ["Smithing", 210],
+    ["Defence", 199], ["Herblore", 205], ["Fishing", 211],
+    ["Ranged", 200], ["Thieving", 206], ["Cooking", 212],
+    ["Prayer", 201], ["Crafting", 207], ["Firemaking", 213],
+    ["Magic", 202], ["Fletching", 208], ["Woodcutting", 214],
+    ["Runecraft", 215], ["Slayer", 216], ["Farming", 217],
+    ["Construction", 221], ["Hunter", 220], ["Summoning", 222],
+    ["Dungeoneering", 3028],
+];
 const EQUIP_SLOTS: Record<string, number> = { head: 0, cape: 1, neck: 2, weapon: 3, body: 4, shield: 5, legs: 7, hands: 9, feet: 10, ring: 12, ammo: 13 };
 // the side panel's stone (sprite 1031), as the page serves the game's sprites
 const PANEL_BG = { backgroundImage: "url(/sprite/ui/1031.png)" };
@@ -53,39 +58,52 @@ export function tabsOf(d?: PanelData | null): Tab[] {
     ).map((t) => t.tab);
 }
 
-/** Draws [tab] of [d] into [box] (190 x 261, the side panel's content). */
-function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
+function SkillGrid({ d }: { d: PanelData }): JSX.Element {
+    const total = SKILLS.reduce((sum, [name]) => sum + (d.skills?.[name]?.level ?? 0), 0);
+    return (
+        <div className="sp-skills">
+            {SKILLS.map(([name, icon]) => {
+                const skill = d.skills?.[name];
+                const points = name === "Hitpoints" ? d.hp : name === "Prayer" ? d.prayer : undefined;
+                const current = points?.[0] ?? skill?.boosted ?? skill?.level;
+                const base = skill?.level ?? points?.[1];
+                const tip = skill?.xp == null ? name : `${name}: ${fmt(skill.xp)} xp`;
+                return (
+                    <div className="sp-skill" style={{ backgroundImage: "url(/sprite/ui/3030.png)" }} key={name} data-tip={tip}>
+                        <img src={`/sprite/ui/${icon}.png`} alt={name} />
+                        <span>{current ?? "–"}</span>
+                        <span>{base ?? "–"}</span>
+                    </div>
+                );
+            })}
+            <div className="sp-total">Total level: {fmt(total)}</div>
+        </div>
+    );
+}
+
+/** In a replay the gear ends at the boots. Leave out the stats and death buttons, and
+ *  move the two outer columns with their slots and connecting lines. */
+function replayGear(c: IfComponent): IfComponent {
+    if (c.type === "inventory") {
+        const shift: Record<number, number> = { 3: -12, 5: 12, 9: -12, 12: 12 };
+        return { ...c, invOffsetX: c.invOffsetX?.map((x, i) => x + (shift[i] ?? 0)) };
+    }
+    if (c.x === 22 || c.x === 134) return { ...c, x: c.x + (c.x === 22 ? -12 : 12) };
+    if (c.child === 8 || c.child === 9) return { ...c, x: c.x - (c.child === 8 ? 12 : 0), w: c.w + 12 };
+    return c;
+}
+
+function draw(box: HTMLElement, d: PanelData, tab: Tab, inline: boolean): void {
     const ifaces = (window as any).academyIfaces;
     if (!IFACES || !ifaces) return;
     const hooks: Record<string, unknown> = {};
-    if (tab === "skills") {
-        const sk = d.skills || {},
-            text: Record<number, string> = {},
-            title: Record<number, string> = {};
-        for (const [s, ch] of Object.entries(SKILL_TEXTS)) {
-            const v = sk[s];
-            text[ch] = String(v?.boosted ?? v?.level ?? 1);
-            text[ch + 1] = String(v?.level ?? 1);
-            if (v?.xp != null) title[ch] = title[ch + 1] = `${s}: ${fmt(v.xp)} xp`;
-        }
-        // These counters are separate from boosted skill levels in recorded kits.
-        if (d.hp) text[SKILL_TEXTS.Hitpoints] = String(d.hp[0]);
-        if (d.prayer) text[SKILL_TEXTS.Prayer] = String(d.prayer[0]);
-        // Dungeoneering counts toward the server total but has no cell in interface 320.
-        const total = Object.keys(SKILL_TEXTS).reduce((n, s) => n + (sk[s]?.level ?? 1), 0);
-        text[4] = `Total level: ${fmt(total + (sk.Dungeoneering?.level ?? 0))}`;
-        hooks.text = (c: any) => text[c.child];
-        if (sk.Dungeoneering?.level != null) title[4] = `Dungeoneering: ${fmt(sk.Dungeoneering.level)}`;
-        hooks.attrs = (c: any) => {
-            const attr = c.child === 4 ? "data-total" : text[c.child] ? "data-lv" : "";
-            return title[c.child] ? `${attr} data-tip="${title[c.child]}"` : attr;
-        };
-        hooks.hide = (c: any) => c.child <= 3; // the backing box behind the grid, which the client hides
-        hooks.fit = (c: any) => c.child === 149; // the eight rows in the tab's height, no scroll
+    let comps = IFACES[TABS.find((t) => t.tab === tab)!.iface] as IfComponent[];
+    if (inline && tab === "worn") {
+        hooks.hide = (c: IfComponent) => c.child > 22 && c.type !== "inventory";
+        comps = comps.map(replayGear);
+    } else if (inline) {
+        comps = comps.map(c => ({ ...c, x: 7, y: 3, invMarginX: 16 }));
     }
-    const comps = (IFACES[TABS.find((t) => t.tab === tab)!.iface] as any[]).map((c) =>
-        tab !== "skills" ? c : c.child === 149 ? { ...c, ...SKILL_GRID } : c.child === 4 ? { ...c, ...SKILL_TOTAL } : c,
-    );
     if (tab === "inventory") hooks.items = () => d.inventory || [];
     if (tab === "familiar") hooks.items = () => (d.familiar?.items || []).map((it, i) => ({ ...it, slot: it.slot ?? i }));
     if (tab === "worn")
@@ -97,11 +115,12 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
 }
 
 /** One tab's contents, drawn when [d] or [tab] changes. */
-function Contents({ d, tab, ready }: { d: PanelData; tab: Tab; ready: boolean }): JSX.Element {
+function Contents({ d, tab, ready, inline = false }: { d: PanelData; tab: Tab; ready: boolean; inline?: boolean }): JSX.Element {
     const box = useRef<HTMLDivElement>(null);
     useEffect(() => {
-        if (ready && box.current) draw(box.current, d, tab);
+        if (ready && box.current) draw(box.current, d, tab, inline);
     });
+    if (tab === "skills") return <SkillGrid d={d} />;
     return <div className="sp-if" ref={box} />;
 }
 
@@ -144,12 +163,12 @@ export function PanelTabs({ tabs, open, setTab, setPeek, familiar, labels }: {
                     role="tab"
                     aria-selected={t.tab === open}
                     className={labels ? "rp-view" : "sp-stone"}
-                    title={labels ? undefined : t.label + (familiar && t.tab === "familiar" ? `: ${familiar}` : "")}
+                    title={labels?.[t.tab] ?? (t.label + (familiar && t.tab === "familiar" ? `: ${familiar}` : ""))}
                     onClick={() => setTab(t.tab)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(t.tab)}
                     onPointerLeave={() => setPeek(undefined)}
                 >
-                    {labels ? labels[t.tab] : (
+                    {labels ? <img src={`/sprite/ui/${t.icon}.png`} alt="" /> : (
                         <>
                             {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
                             <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
@@ -182,8 +201,8 @@ export function SidePanel({ d, note, inline }: { d?: PanelData | null; note: str
             <div className="sp-column">
             {!inline && <PanelTabs tabs={tabs} open={open} setTab={setTab} setPeek={setPeek} familiar={d?.familiar?.name} />}
             <div className="sp-body">
-                <div className="sp-box" style={PANEL_BG}>
-                    {d && open ? <Contents d={d} tab={open} ready={ready} /> : <p className="sp-note">{note}</p>}
+                <div className="sp-box" data-view={inline} style={inline ? undefined : PANEL_BG}>
+                    {d && open ? <Contents d={d} tab={open} ready={ready} inline={!!inline} /> : <p className="sp-note">{note}</p>}
                     {!inline && d && peek && peek !== open && (
                         <div className="sp-box sp-peek" style={PANEL_BG} aria-hidden>
                             <Contents d={d} tab={peek} ready={ready} />

@@ -307,8 +307,6 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
 
 const DETAIL_LABELS = { inventory: "Inventory", skills: "Skills", worn: "Equipment", familiar: "Familiar" };
 
-const FAMILIAR_LABELS = { ...DETAIL_LABELS, worn: "Gear" };
-
 const SHOWS: [Only, string, string][] = [
     ["all", "Everyone", "Everyone in view"],
     ["seats", "Fighters", "Run players only"],
@@ -515,11 +513,17 @@ export function ReplayBox({
                     {PHONE && replay.sheet() && <GameButton />}
                 </div>
             )}
+            <div className="rp-scroll">
+                {replay.error && <div className="live-error">{replay.error}</div>}
+                {!body && !replay.error && <div className="live-dim rp-pad">Loading...</div>}
+                {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
+            </div>
+            {/* Keep the shared controls stationary while hovering between views of different heights. */}
             {body && replay.sides.length > 0 && (
                 <div className="rp-detail-tabs">
                     {compare && (
                         <PanelTabs
-                            labels={tabs.includes("familiar") ? FAMILIAR_LABELS : DETAIL_LABELS}
+                            labels={DETAIL_LABELS}
                             tabs={tabs}
                             open={open}
                             setTab={setTab}
@@ -534,15 +538,10 @@ export function ReplayBox({
                         title={compare ? "Hide fighter details" : undefined}
                         onClick={() => { setPeek(undefined); setCompare(!compare); }}
                     >
-                        {compare ? "▴" : full ? "▸ Fighter details" : "▸ Focused fighter"}
+                        {compare ? "▾" : full ? "▸ Fighter details" : "▸ Focused fighter"}
                     </button>
                 </div>
             )}
-            <div className="rp-scroll">
-                {replay.error && <div className="live-error">{replay.error}</div>}
-                {!body && !replay.error && <div className="live-dim rp-pad">Loading...</div>}
-                {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
-            </div>
             <div className="live-step rp-pad rp-steps">
                 <button className="live-button" title="Return to replays (Esc)" onClick={back}>‹ Replays</button>
                 {playable.length > 1 && at >= 0 && (
