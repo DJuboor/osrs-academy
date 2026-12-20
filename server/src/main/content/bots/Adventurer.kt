@@ -10,6 +10,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.ZoneBorders
 import org.json.simple.JSONArray
 import org.json.simple.JSONObject
@@ -117,7 +118,7 @@ class Adventurer(val style: CombatStyle): Script() {
 
     private fun checkNearBank() {
         if(bankMap[city] == null){
-            scriptAPI.teleport(getRandomCity().also { city = it })
+            teleportToRandomCity()
         } else {
             if(bankMap[city]?.insideBorder(bot) == true){
                 state = State.FIND_BANK
@@ -135,12 +136,31 @@ class Adventurer(val style: CombatStyle): Script() {
 
     private fun teleportToRandomCity() {
         city = getRandomCity()
-        when (city) {
-            neGEClerk -> { scriptAPI.teleport(scriptAPI.randomizeLocationInRanges(city,-3,2,0,1,0)) }
-            swGEClerk -> { scriptAPI.teleport(scriptAPI.randomizeLocationInRanges(city,-2,3,-1,0,0)) }
-            nwGEBanker -> { scriptAPI.teleport(scriptAPI.randomizeLocationInRanges(city,-2,0,-3,2,0)) }
-            seGEBanker -> { scriptAPI.teleport(scriptAPI.randomizeLocationInRanges(city,0,2,-2,3,0)) }
-            else -> { scriptAPI.teleport(scriptAPI.randomizeLocationInRanges(city,-1,1,-1,1,0)) }
+        landing(city)?.let { scriptAPI.teleport(it) }
+    }
+
+    /** Use the public side of the Exchange as the anchor. A booth can have open floor behind it. */
+    internal fun landing(destination: Location): Location? {
+        val origin = if (destination in cityLocationsGE) Location(3169, 3490, 0) else destination
+        val nearby = RegionManager.getLocalPlayers(destination, 5).mapTo(HashSet()) { it.location }
+        val xs = when (destination) {
+            neGEClerk -> -3..1
+            swGEClerk -> -2..2
+            nwGEBanker -> -2..-1
+            seGEBanker -> 0..1
+            else -> -1..1
+        }
+        val ys = when (destination) {
+            neGEClerk -> 0..0
+            swGEClerk -> -1..-1
+            nwGEBanker -> -3..1
+            seGEBanker -> -2..2
+            else -> -1..1
+        }
+        val choices = xs.flatMap { x -> ys.map { y -> destination.transform(x, y, 0) } }
+        return choices.shuffled().sortedBy { it in nearby }.firstOrNull { tile ->
+            RegionManager.isTeleportPermitted(tile) &&
+                (tile == origin || Pathfinder.find(origin, tile).let { it.isSuccessful && !it.isMoveNear })
         }
     }
 
@@ -452,7 +472,7 @@ class Adventurer(val style: CombatStyle): Script() {
 
             State.FIND_CITY -> {
                 if (counter++ >= 500 || cityLocationsGE.contains(city)){
-                    scriptAPI.teleport(getRandomCity().also { city = it })
+                    teleportToRandomCity()
                     state = State.ADVENTURE
                 }
                 if (bot.location.equals(city)) {

@@ -11,6 +11,27 @@ import core.api.*
 import core.game.interaction.MovementPulse
 import core.tools.Log
 
+/** Count changes of tile, so a slow walk and a pause at a door cannot look like pacing. */
+internal class WalkProgress {
+    private var last: Location? = null
+    private var previous: Location? = null
+    private var reversals = 0
+
+    fun reset() {
+        last = null
+        previous = null
+        reversals = 0
+    }
+
+    fun pacing(at: Location): Boolean {
+        if (at == last) return false
+        reversals = if (at == previous) reversals + 1 else 0
+        previous = last
+        last = at.transform(0, 0, 0)
+        return reversals >= 6
+    }
+}
+
 class GBCTick : TickListener {
     override fun tick() {
         GeneralBotCreator.botPulsesTriggeredThisTick = 0
@@ -47,8 +68,9 @@ class GeneralBotCreator {
             botScript.init(isPlayer)
         }
         var randomDelay = 0
-        var lastBotLocation: Location = botScript.bot.location.transform(0,0,0)
-        var lastBotMoveTicks = getWorldTicks()
+        private val progress = WalkProgress()
+        private var lastBotLocation: Location? = null
+        private var lastBotMoveTicks = 0
         override fun pulse(): Boolean {
             // if the bot is a priority bot that shouldn't be delayed
             val isPriority = (botScript.bot as? AIPlayer)?.isHighPriority == true
@@ -57,16 +79,30 @@ class GeneralBotCreator {
                 randomDelay -= 1
                 return false
             }
-            if (botScript.bot.pulseManager.hasPulseRunning()) {
-                if (botScript.bot.pulseManager.current is MovementPulse) {
-                    if (botScript.bot.location != lastBotLocation) {
-                        lastBotLocation = botScript.bot.location.transform(0,0,0)
-                        lastBotMoveTicks = getWorldTicks()
-                    }
-                    if (lastBotLocation == botScript.bot.location && getWorldTicks() - lastBotMoveTicks > 5) {
-                        botScript.bot.pulseManager.current.stop()
+            val bot = botScript.bot
+            val pulse = bot.pulseManager.current
+            if (bot.pulseManager.hasPulseRunning() && pulse is MovementPulse) {
+                val here = bot.location
+                if (here != lastBotLocation) {
+                    lastBotLocation = here.transform(0, 0, 0)
+                    lastBotMoveTicks = getWorldTicks()
+                }
+                val pacing = !isPlayer && !bot.inCombat() && !bot.properties.combatPulse.isAttacking &&
+                    !bot.locks.isMovementLocked && progress.pacing(here)
+                if (pacing || getWorldTicks() - lastBotMoveTicks > 5) {
+                    pulse.stop()
+                    progress.reset()
+                    lastBotLocation = null
+                    if (pacing) {
+                        bot.walkingQueue.reset()
+                        // Let traffic clear before the script requests another path.
+                        randomDelay = RandomFunction.random(2, 6)
+                        return false
                     }
                 }
+            } else {
+                lastBotLocation = null
+                progress.reset()
             }
 
             /*

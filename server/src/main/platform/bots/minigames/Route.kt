@@ -12,6 +12,7 @@ import java.util.concurrent.CompletableFuture
  */
 object Route {
     private const val TRIP_KEY = "route:trip"
+    private const val RETRY_KEY = "route:retry"
     private const val GOAL_KEY = "route:goal"
 
     /** Heads for [goal] (within [reach] tiles); a trip already on its way there carries on. */
@@ -22,8 +23,18 @@ object Route {
         val trip = bot.memory[TRIP_KEY] as? CompletableFuture<TravelResult>
         val same = (bot.memory[GOAL_KEY] as? Location)?.let { it == goal || it.withinDistance(goal, reach) } == true
         if (trip != null && !trip.isDone && same) return
-        // the planner found no way (a map it doesn't hold, like an instance): walk straight at it instead
-        if (trip != null && same && trip.getNow(null)?.result in setOf("no_route", "blocked", "stuck")) { bot.walkTo(goal); return }
+        // A failed route is only a snapshot. A door can open, or a local step can reveal a different path.
+        if (trip != null && same && !trip.isCompletedExceptionally &&
+            trip.getNow(null)?.result in setOf("no_route", "blocked", "stuck")) {
+            val retry = bot.memory[RETRY_KEY] as? Int
+            if (retry == null) {
+                bot.memory[RETRY_KEY] = bot.now + 12
+                if (bot.player.location.z == goal.z && !bot.player.walkingQueue.isMoving) bot.walkTo(goal)
+                return
+            }
+            if (bot.now < retry) return
+        }
+        bot.memory.remove(RETRY_KEY)
         bot.memory[GOAL_KEY] = goal
         bot.memory[TRIP_KEY] = Nav.travel(bot.player, goal, budget = 60, reach = reach, run = true)
     }
@@ -31,10 +42,11 @@ object Route {
     /** Ends a trip the bot no longer wants (it is about to fight or click something): a new trip replaces it, so
      *  a trip to where the bot stands, which arrives at once, is the stop. */
     fun stop(bot: MinigameBot) {
-        if (!travelling(bot)) return
+        val active = travelling(bot)
+        bot.memory.remove(RETRY_KEY)
         bot.memory.remove(TRIP_KEY)
         bot.memory.remove(GOAL_KEY)
-        Nav.travel(bot.player, bot.player.location, budget = 1, reach = 0)
+        if (active) Nav.travel(bot.player, bot.player.location, budget = 1, reach = 0)
     }
 
     /** True while a planner trip is walking the bot (the bot may still decide; its walk is not a busy action). */
