@@ -6,6 +6,7 @@ import pathlib
 import shutil
 
 import numpy as np
+import pytest
 
 from rs_rl import leagueboard as lb
 from rs_rl.leagueboard import cost, sessions
@@ -100,6 +101,7 @@ def test_every_session_plays_as_its_own_bot_on_the_task_and_its_model_rows_their
     m, h = rows["m@max"], rows["h@max"]
     assert m["tasks"]["jad"]["rating"] == round(sum(round(r[n], 1) for n in ("m@max", "m@max #2", "m@max #3")) / 3, 1)
     assert m["tasks"]["jad"]["n_sessions"] == 3 and [s["job"] for s in m["tasks"]["jad"]["sessions"]] == ["a", "b", "c"]
+    assert [s["verifier_rating"] for s in m["sessions"]] == [900.0] * 3
     assert [s["tokens"]["input"] for s in m["sessions"]] == [100, 200, 300] and len(h["sessions"]) == 1
     assert (h["tasks"]["jad"]["rating"], h["tasks"]["jad"]["lo"], h["tasks"]["jad"]["hi"]) == (
         round(r["h@max"], 1), round(ci["h@max"][0], 1), round(ci["h@max"][1], 1))
@@ -248,10 +250,16 @@ def test_a_run_of_one_task_refits_it_alone_and_keeps_the_other_tasks_rows(tmp_pa
     seeds.mkdir()
     for t in ("jad", "graardor"):
         (seeds / f"{t}.json").write_text("{}")
+    # Reject a partial refit if a carried task changed its seeds.
+    with pytest.raises(ValueError, match="jad: previous board"):
+        lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
+    previous["seeds_sha256"]["jad"] = sha = lb.g.seeds_of(seeds / "jad.json")[1]
+    previous["rows"].append({"name": "partial", "kind": "bench", "model": "partial", "tasks": {"jad": cell(2300)}})
     doc = lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
+    assert "rank" not in next(r for r in doc["rows"] if r["name"] == "partial")
     # Then graardor alone was refitted, jad's rows stand as they were, and the headline covers both tasks
     assert refits == ["graardor"]
-    assert doc["tasks"] == ["jad", "graardor"] and doc["seeds_sha256"] == {"jad": "j0", "graardor": "g1"}
+    assert doc["tasks"] == ["jad", "graardor"] and doc["seeds_sha256"] == {"jad": sha, "graardor": "g1"}
     m = next(r for r in doc["rows"] if r["name"] == "m@high")
     assert m["tasks"]["jad"]["rating"] == 900.0 and m["tasks"]["graardor"]["rating"] == 1100.0
     assert m["headline"] == 1000.0 and m["rank"] == 1 and m["model"] == "m"
@@ -470,6 +478,15 @@ def test_a_row_added_to_the_board_plays_its_own_games_alone_the_rest_kept(tmp_pa
             assert first == [("a", "b"), ("a", "c"), ("a", "d")] == played
             assert got == {a: {b: [2, 0, 0] for b in "abcd" if b > a} for a in "abc"}
             assert measured["a"]["win_rate"][0] == 1.0 and measured["d"]["games"] == 4
+
+        # A tool error need not kill a bot. Never let it turn into a clean result on a cache hit.
+        old[0].errors = 1
+        path.unlink()
+        lb.play(task, old, ids, {}, 1, path)
+        old[0].errors = 0
+        played.clear()
+        lb.play(task, old, ids, {}, 1, path)
+        assert played == (["b"] if task == "jad" else [("b", "c"), ("b", "d")])
 
 
 def test_a_seasons_best_bench_bot_joins_the_next_panel_and_never_the_climbs(tmp_path, monkeypatch):

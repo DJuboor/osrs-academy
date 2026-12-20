@@ -46,6 +46,9 @@ def test_a_completed_job_alone_is_no_oracle_pass(tmp_path):
                  interval=[980, 1020], panel_errors={}, bot_errors=0)
     (verifier / "grade.json").write_text(json.dumps(grade))
     assert benchcheck.result(task, job, True)["reward"] == 1001
+    (verifier / "grade.json").write_text(json.dumps(grade | {"panel_errors": {"season": 1}}))
+    with pytest.raises(ValueError, match="panel"):
+        benchcheck.result(task, job, False)
     for change in (dict(panel_errors={"season": 1}), dict(bot_errors=1), dict(status="failed"),
                    dict(seeds_sha256="old"), dict(interval=[1001, 1020]), dict(rating=0)):
         (verifier / "grade.json").write_text(json.dumps(grade | change))

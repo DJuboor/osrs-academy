@@ -355,7 +355,8 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
     if kind == "score":
         todo = [p for p in players if ids[p.name] not in kept]
         got, raw = g.play(task, todo, seeds, threads) if todo else ({}, {"facts": {}})
-        kept |= {ids[n]: {"scores": v, "facts": raw["facts"][n]} for n, v in got.items() if not next(p for p in todo if p.name == n).failed}
+        failed = {p.name for p in todo if p.failed or p.errors}
+        kept |= {ids[n]: {"scores": v, "facts": raw["facts"][n]} for n, v in got.items() if n not in failed}
         done = {p.name: {"scores": got[p.name], "facts": raw["facts"][p.name]} if p.name in got else kept[ids[p.name]] for p in players}
         out = g.h2h_scores({n: d["scores"] for n, d in done.items()}, g.pairs([p.name for p in players]))
         measures = {n: g.measure(task, d["facts"]) for n, d in done.items()}
@@ -374,7 +375,7 @@ def play(task: str, players: list[g.Player], ids: dict[str, str], seeds: dict, t
                               gpu_shards=g.GPU_SHARDS, what=task):
             for r in part:
                 games.setdefault((r["a"], r["b"]), []).append(r)
-        failed = {p.name for p in players if p.failed}
+        failed = {p.name for p in players if p.failed or p.errors}
         kept |= {f"{ids[a.name]} {ids[b.name]}": games[a.name, b.name] for a, b in todo
                  if (a.name, b.name) in games and not {a.name, b.name} & failed}
         rows = [r for rs in games.values() for r in rs]
@@ -426,7 +427,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     path = None
     if cache:
         here = pathlib.Path(g.__file__).parent
-        path = cache / f"{task}-{sha_of(fingerprint(task, tasks_dir), sha, *(here / f for f in ('grade.py', 'botrun.py', 'unified.py')))[:16]}.json"
+        path = cache / f"{task}-{sha_of('checked', fingerprint(task, tasks_dir), sha, *(here / f for f in ('grade.py', 'botrun.py', 'unified.py')))[:16]}.json"
     h2h, measured, by_seed = play(task, ok, {p.name: sha_of(p.name, plays[p.name])[:16] for p in ok}, seeds, threads, path,
                          {n for n, k in kind.items() if k in ("panel", "reference")})
     for p in players:
@@ -453,7 +454,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
         row = rows.setdefault(name, {"name": name, "kind": kind.get(name, "bench"), "tasks": {}})
         for s in [mine[e] for e in es] + died.get(name, []):
             row |= {"model": s["model"], "effort": s["effort"], "agent": s["agent"]} | ({"stale": True} if s["stale"] else {})
-            row.setdefault("sessions", []).append({"task": task, "job": s["job"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
+            row.setdefault("sessions", []).append({"task": task, "job": s["job"], "verifier_rating": s["reward"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
                                                    "cost_usd": cost(s["tokens"], s["model"], prices, s.get("requests")),
                                                    "tool_calls": s["tool_calls"], "runtime_s": s["runtime_s"], "stops": s.get("stops")}
                                                   | ({"died": s["died"]} if s["died"] else {}))
@@ -497,6 +498,11 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
         if task in refit:
             seeds_hash[task] = fit_task(task, rows, found, tasks_dir, seeds_dir, refs, prices, threads, user, device, cap, cache)
         elif previous and task in previous.get("seeds_sha256", {}):
+            sha = previous["seeds_sha256"][task]
+            seeds = seeds_dir / f"{task}.json"
+            published = tasks_dir / task / "tests/seeds.sha256"
+            if (seeds.is_file() and g.seeds_of(seeds)[1] != sha) or (published.is_file() and published.read_text().strip() != sha):
+                raise ValueError(f"{task}: previous board used different seeds, refit this task")
             seeds_hash[task] = kept(task, rows, previous)
     names = list(seeds_hash)
     combat = [t for t in names if t not in MARKET]
@@ -513,7 +519,8 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     ordered = sorted(rows.values(), key=lambda x: (x.get("stale", False), -x["headline"]))
     rank = 0
     for row in ordered:
-        if row["kind"] == "bench" and not row.get("stale"):
+        # Infrastructure failures leave no cell. A submitted bot that failed has an explicit zero and still counts.
+        if row["kind"] == "bench" and not row.get("stale") and all(t in row["tasks"] for t in names):
             rank += 1
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
@@ -600,7 +607,7 @@ def panel_key(task: str, tasks_dir: pathlib.Path, sha: str) -> str:
     scale only where their keys agree."""
     from . import byok
     panel_dir = tasks_dir / task / "tests" / "panel"
-    h = hashlib.sha256((fingerprint(task, tasks_dir) + sha).encode())
+    h = hashlib.sha256(("checked:" + fingerprint(task, tasks_dir) + sha).encode())
     teams = [pathlib.Path(byok.__file__), byok.ITEMS_PATH, byok.TEAMS_PATH] if task in byok.BRACKETS else []
     for f in [*sorted(p for p in panel_dir.iterdir() if p.is_file()), pathlib.Path(g.__file__), *teams]:
         h.update(f.read_bytes())
@@ -616,6 +623,7 @@ def panel_games(task: str, tasks_dir: pathlib.Path, seeds: dict, sha: str, threa
     if path and path.is_file():
         return panel, json.loads(path.read_text())
     h2h, raw = g.play_panel(task, panel, seeds, threads, g.kits_for(task, seeds))
+    g.check_panel(task, panel)
     doc = {"h2h": h2h, "scores": raw.get("scores")}
     if path:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -660,6 +668,7 @@ def score_task(task: str, checkpoint: str, tasks_dir: pathlib.Path, seeds_path: 
         return cell | {"rating": 0.0, "lo": 0.0, "hi": 0.0, "status": policy.failed, "seconds": round(time.monotonic() - t0, 1)}
     panel, games = panel_games(task, tasks_dir.resolve(), seeds, sha, threads, cache)
     mine, raw = g.play_against(task, policy, panel, seeds, threads, {"scores": games["scores"]}, g.kits_for(task, seeds))
+    g.check_panel(task, panel)
     r, ci = g.rate_beside(task, mine, games["h2h"], raw, games["scores"], name="policy")
     cell |= {"rating": round(r["policy"], 1), "lo": round(ci["policy"][0], 1), "hi": round(ci["policy"][1], 1),
              **{k: v for k, v in g.tally(mine, "policy").items() if k in ("games", "wins", "losses", "draws", "score_share")},

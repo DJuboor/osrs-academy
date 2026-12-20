@@ -49,8 +49,10 @@ def result(task: Path, job: Path, oracle: bool) -> dict:
     value = reward["reward"]
     if not math.isfinite(value) or value != grade["rating"] or value != trial["verifier_result"]["rewards"]["reward"]:
         raise ValueError("missing or inconsistent reward")
+    if grade.get("panel_errors") or (grade["status"] == "ok" and "panel_errors" not in grade):
+        raise ValueError("panel failed during evaluation")
     if oracle:
-        if trial.get("exception_info") or grade["status"] != "ok" or grade["panel_errors"] or grade["bot_errors"] or value <= 0:
+        if trial.get("exception_info") or grade["status"] != "ok" or grade["bot_errors"] or value <= 0:
             raise ValueError(f"oracle failed: {grade['status']}, rating {value}, check bot and panel errors")
         if not grade["interval"][0] <= 1000 <= grade["interval"][1]:
             raise ValueError(f"baseline needs review: {value}, interval {grade['interval']} excludes 1000")
