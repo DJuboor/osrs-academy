@@ -125,6 +125,7 @@ public final class StallThiefPulse extends SkillPulse<Scenery> {
 			}
 			player.getSkills().addExperience(Skills.THIEVING, KeldagrimStalls.experience(player, node.getId(), stall.getExperience()) * (1 + extra), true); // academy: and its XP; Keldagrim's own stall XP
 			content.skill.SkillingTasks.gathered(player, content.skill.Kind.STALL, node.getId(), 1); // academy: the Skilling master's task, one theft
+			content.system.ContainerLoot.stall(player, node.getName());
 			if (item.getId() == 1987) {
 				player.getPacketDispatch().sendMessage("You steal grapes from the grape stall.");
 				return true;

@@ -7,6 +7,7 @@ public enum ChatMessageType
 	GAMEMESSAGE(0),
 	/** Type 2: a player's public chat. */
 	PUBLICCHAT(2),
+	CLAN_CHAT(9),
 	UNKNOWN(-1);
 
 	private final int type;

@@ -40,6 +40,10 @@ public abstract class TickPanelPlugin extends Plugin
 
 	protected abstract List<LineComponent> snapshot();
 
+	protected void resetSession()
+	{
+	}
+
 	protected static LineComponent line(String label, String value)
 	{
 		return LineComponent.builder().left(label).right(value).build();
@@ -54,20 +58,26 @@ public abstract class TickPanelPlugin extends Plugin
 	@Subscribe
 	public final void onGameStateChanged(GameStateChanged event)
 	{
+		if (event.getGameState() == GameState.LOGIN_SCREEN || event.getGameState() == GameState.HOPPING
+			|| event.getGameState() == GameState.CONNECTION_LOST)
+		{
+			resetSession();
+		}
 		if (event.getGameState() != GameState.LOGGED_IN)
 		{
 			lines = List.of();
 		}
 	}
 
-	@Override protected final void startUp()
+	@Override protected void startUp()
 	{
 		overlays.add(panel);
 	}
 
-	@Override protected final void shutDown()
+	@Override protected void shutDown()
 	{
 		overlays.remove(panel);
+		resetSession();
 		lines = List.of();
 	}
 }

@@ -105,6 +105,7 @@ class DorgeshKaanChests : InteractionListener {
             replaceScenery(chest, type.empty, platform.scaling.Scaling.respawn(type.respawnSeconds * 10 / 6))
             type.table.roll(player).forEach { addItemOrDrop(player, it.id, it.amount) }
             rewardXP(player, Skills.THIEVING, type.xp)
+            content.system.ContainerLoot.chest(player, chest.name)
         }
     }
 

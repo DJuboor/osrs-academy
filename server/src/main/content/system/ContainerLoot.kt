@@ -51,9 +51,20 @@ object ContainerLoot {
     }
     private const val MAX = 250
 
-    /** Tells the client what a pickpocket of [npc] took; returns the message sent. */
-    @JvmStatic fun pickpocket(player: Player, npc: NPC, items: List<Item>): String? {
-        if (items.isEmpty()) return null
+    /** Only outcomes without a pickpocket loot line need a separate message. Zero ticks means success. */
+    private fun thieving(player: Player, kind: String, ticks: Int, target: String): String {
+        val line = "academy-thieving:$kind|$ticks|" + target.replace("|", "")
+        if (!player.isArtificial) player.packetDispatch.sendMessage(line)
+        return line
+    }
+
+    fun caught(player: Player, npc: NPC, ticks: Int) = thieving(player, "pick", ticks, npc.name)
+    @JvmStatic fun stall(player: Player, name: String) = thieving(player, "stall", 0, name)
+    @JvmStatic fun chest(player: Player, name: String) = thieving(player, "chest", 0, name)
+
+    /** Tells the client what a pickpocket of [npc] took, including a successful empty roll. */
+    @JvmStatic fun pickpocket(player: Player, npc: NPC, items: List<Item>): String {
+        if (items.isEmpty()) return thieving(player, "pick", 0, npc.name)
         return (PICKPOCKET + "${npc.name.replace("|", "")}|${npc.definition.combatLevel}|" + list(items)).also { player.packetDispatch.sendMessage(it) }
     }
 

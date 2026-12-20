@@ -5,6 +5,8 @@ import java.util.List;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.RuneLite;
 import net.runelite.client.events.PickpocketLoot;
+import net.runelite.client.events.ThievingResult;
+import net.runelite.client.events.SupplyUsed;
 import net.runelite.client.game.ItemStack;
 import net.runelite.client.game.LootManager;
 
@@ -15,6 +17,8 @@ import net.runelite.client.game.LootManager;
  * "academy-pickpocket:name|level|id:amount,..." and go to the Loot Tracker as OSRS's PICKPOCKET loot.
  */
 public final class AcademyLoot {
+	private static final String SUPPLY = "academy-supply:";
+	private static final String THIEVING = "academy-thieving:";
 	static final String PREFIX = "academy-loot:", PICKPOCKET = "academy-pickpocket:";
 	private static final java.util.regex.Pattern INTERNAL = java.util.regex.Pattern.compile("academy-[a-z]+(-[a-z]+)*:");
 
@@ -24,7 +28,9 @@ public final class AcademyLoot {
 			return false;
 		}
 		String text = message.toString();
-		Object loot = text.startsWith(PICKPOCKET) ? parsePickpocket(text) : parse(text);
+		Object loot = text.startsWith(SUPPLY) ? parseSupply(text)
+			: text.startsWith(THIEVING) ? parseThieving(text)
+			: text.startsWith(PICKPOCKET) ? parsePickpocket(text) : parse(text);
 		if (loot == null) {
 			// any other line of the world's for this client alone ("academy-<kind>:...") is no chat either, read or not
 			return INTERNAL.matcher(text).lookingAt();
@@ -58,6 +64,38 @@ public final class AcademyLoot {
 			String[] parts = text.substring(PICKPOCKET.length()).split("\\|");
 			return new PickpocketLoot(parts[0], Integer.parseInt(parts[1]), items(parts[2]));
 		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	public static SupplyUsed parseSupply(String text) {
+		if (!text.startsWith(SUPPLY)) return null;
+		String[] parts = text.substring(SUPPLY.length()).split("\\|", -1);
+		if (parts.length != 3 || (!"food".equals(parts[2]) && !"drink".equals(parts[2]))) return null;
+		try {
+			int id = Integer.parseInt(parts[0]), portions = Integer.parseInt(parts[1]);
+			return id <= 0 || id >= 65535 || portions <= 0 ? null : new SupplyUsed(id, portions, "food".equals(parts[2]));
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	public static ThievingResult parseThieving(String text) {
+		if (!text.startsWith(THIEVING)) {
+			return null;
+		}
+		String[] parts = text.substring(THIEVING.length()).split("\\|", -1);
+		if (parts.length != 3 || parts[2].isBlank()) {
+			return null;
+		}
+		try {
+			ThievingResult.Kind kind = ThievingResult.Kind.valueOf(parts[0].toUpperCase(java.util.Locale.ROOT));
+			int ticks = Integer.parseInt(parts[1]);
+			if (ticks < 0 || (ticks != 0 && kind != ThievingResult.Kind.PICK)) {
+				return null;
+			}
+			return new ThievingResult(kind, ticks, parts[2]);
+		} catch (IllegalArgumentException e) {
 			return null;
 		}
 	}

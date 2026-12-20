@@ -49,6 +49,7 @@ import net.runelite.api.events.GraphicChanged;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.ThievingResult;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.plugins.Plugin;
@@ -80,7 +81,6 @@ public class TimersAndBuffsPlugin extends Plugin
 	private static final String CANNON_DESTROYED_MESSAGE = "Your cannon has been destroyed!";
 	private static final String FROZEN_MESSAGE = "You have been frozen!";
 	private static final String TELEBLOCK_MESSAGE = "You have been teleblocked.";
-	private static final String STUNNED_MESSAGE = "You have been stunned!";
 	private static final String CHARGE_MESSAGE = "You feel charged with magic power.";
 	private static final String CHARGE_EXPIRED_MESSAGE = "Your magical charge fades away.";
 	private static final String MAGIC_IMBUE_MESSAGE = "You are charged to combine runes!";
@@ -211,17 +211,21 @@ public class TimersAndBuffsPlugin extends Plugin
 	}
 
 	@Subscribe
+	public void onThievingResult(ThievingResult result)
+	{
+		if (result.getStunTicks() > 0 && config.showPickpocketStun())
+		{
+			createGameTimer(PICKPOCKET_STUN, Duration.ofMillis((long) result.getStunTicks() * rt4.GlobalJsonConfig.tickMs()));
+		}
+	}
+
+	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
 		final String message = event.getMessage();
 		if (event.getType() != ChatMessageType.GAMEMESSAGE)
 		{
 			return;
-		}
-
-		if (message.equals(STUNNED_MESSAGE) && config.showPickpocketStun())
-		{
-			createGameTimer(PICKPOCKET_STUN);
 		}
 
 		if (message.equals(CANNON_FURNACE_MESSAGE) && config.showCannon())

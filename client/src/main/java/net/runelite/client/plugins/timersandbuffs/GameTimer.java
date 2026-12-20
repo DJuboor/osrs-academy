@@ -60,7 +60,7 @@ enum GameTimer
 	CHARGE(spell(192, 58), GameTimerImageType.SPRITE, "Charge", 700, GAME_TICKS),
 	ANTIPOISON(2446, GameTimerImageType.ITEM, "Antipoison", true),
 	TELEBLOCK(spell(192, 63), GameTimerImageType.SPRITE, "Teleblock", 500, GAME_TICKS, true),
-	PICKPOCKET_STUN(Skill.THIEVING.ordinal(), GameTimerImageType.SKILL, "Stunned", 5, GAME_TICKS, true),
+	PICKPOCKET_STUN(Skill.THIEVING.ordinal(), GameTimerImageType.SKILL, "Stunned", true),
 	;
 
 	@Nullable

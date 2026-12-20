@@ -102,8 +102,11 @@ Search for these optional plugins by name in Configuration. Each starts off.
 | Combat Level | See base combat and the Summoning bonus. Each row shows an alternative way to gain a combat level. A pair such as Att/Str can split the gain. |
 | Inventory Viewer | Keep an eye on supplies while using prayers or spells. The overlay hides when the backpack or bank is open. |
 | Inventory Value | See free slots and the guide value of the backpack. Unpriced stacks count separately. |
+| Party Markers | Highlight nearby Group Finder members. Type `rally`, `door` or `key` in group chat to mark your tile for nearby teammates for 20 seconds. |
 | Player Alarm | Warn in chat when a stranger enters range in the Wilderness. Set the radius, limit alerts to skulls or extend them to other areas. Bots count. Friends, clan members and teammates are exempt. |
 | Run Energy | Estimate time to full energy while walking, using Agility and the world's tick length. Cape bonuses can shorten it. |
+| Supply Tracker | Count food and drinks. Compare estimated spend with NPC drops. Toggle the plugin off to clear the session. |
+| Thieving | Mark the last pickpocket target, hide players on its tile and track success, coins, stalls and chests. Settings can hide your player or nearby copies of the same NPC. |
 
 ### Plugin runtime
 

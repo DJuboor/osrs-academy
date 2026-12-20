@@ -182,6 +182,7 @@ public final class ThievableChestPlugin extends OptionHandler {
 							player.getInventory().add(i, player);
 						}
 						player.sendMessage("You find treasure inside!");
+						content.system.ContainerLoot.chest(player, object.getName());
 						player.getSkills().addExperience(Skills.THIEVING, experience, true);
 						if (object.isActive()) {
 							SceneryBuilder.replace(object, object.transform(2574), 3);

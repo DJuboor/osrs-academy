@@ -87,6 +87,7 @@ class ThievingListeners : InteractionListener {
                 playHurtAudio(player, 20)
 
                 stun(player, pickpocketData.stunTime)
+                content.system.ContainerLoot.caught(player, node.asNpc(), pickpocketData.stunTime)
 
                 player.impactHandler.manualHit(node.asNpc(),RandomFunction.random(pickpocketData.stunDamageMin,pickpocketData.stunDamageMax),ImpactHandler.HitsplatType.NORMAL)
 
