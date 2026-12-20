@@ -3690,6 +3690,10 @@ impl Fight {
         }
         let m = &self.mobs[k];
         let (p, n, s) = (self.p.w.at(), m.w.at(), m.size);
+        // An empty side opens the target selector. It does not guarantee a clear shot over the rift.
+        if self.general().key == "six" && !clipped(self.g(), p, 1, n, s, false) {
+            return false;
+        }
         let dx = 0.max((n.0 - p.0).max(p.0 - (n.0 + s - 1)));
         let dy = 0.max((n.1 - p.1).max(p.1 - (n.1 + s - 1)));
         (1..=if magic { 10 } else { 7 }).contains(&dx.max(dy))

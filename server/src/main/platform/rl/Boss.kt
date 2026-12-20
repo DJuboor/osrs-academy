@@ -10,6 +10,7 @@ import core.game.interaction.Clocks
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -1778,6 +1779,7 @@ object Boss {
     private fun inRange(p: Player, n: NPC, f: Fight): Boolean {
         val magic = f.kit.spell >= 0 && !f.second
         if (!rangedSet(f) && !magic) return reach(p, n)
+        if (f.g === Team.SIX && !CombatSwingHandler.isProjectileClipped(p, n, false)) return false
         val s = n.size()
         val dx = max(0, max(n.location.x - p.location.x, p.location.x - (n.location.x + s - 1)))
         val dy = max(0, max(n.location.y - p.location.y, p.location.y - (n.location.y + s - 1)))
