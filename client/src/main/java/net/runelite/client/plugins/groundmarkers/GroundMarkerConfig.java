@@ -80,4 +80,12 @@ public interface GroundMarkerConfig extends Config
 	{
 		return 50;
 	}
+
+	@ConfigItem(keyName = "barrowsPack", name = "Tile pack - Barrows",
+		description = "Label the six brothers' mounds. Your own markers take priority.")
+	default boolean barrowsPack() { return false; }
+
+	@ConfigItem(keyName = "ruinsPack", name = "Tile pack - Rune altars",
+		description = "Label the entrances to the twelve mysterious ruins.")
+	default boolean ruinsPack() { return false; }
 }

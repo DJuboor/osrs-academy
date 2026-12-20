@@ -31,7 +31,7 @@ public class PartyMarkersPlugin extends Plugin
 	@Inject private OverlayManager overlays;
 	private final List<Player> nearby = new ArrayList<>();
 	private final Map<String, Ping> pings = new HashMap<>();
-	private static final int GROUP_CHANNEL = 3467; // GroupFinder.VARP_CLAN
+	static final int GROUP_CHANNEL = 3467; // GroupFinder.VARP_CLAN
 	private static final Color PARTY = new Color(0x50EDCF);
 	@lombok.Value
 	private static class Ping
