@@ -455,21 +455,38 @@
     flex: 1;
 }
 
-.live-panel.live-box.rp-expanded { max-height: 100%; width: min(100%, 216px); align-self: flex-end; }
-.rp-expanded .rp-fighter { padding: 2px; }
-.rp-expanded .rp-who { line-height: 16px; }
-.rp-expanded .rp-bars { padding-top: 1px; }
-.rp-expanded .rp-shows { padding: 2px 0; }
+.live-panel.live-box.rp-expanded { max-height: 100%; width: min(100%, 212px); align-self: flex-end; }
+.rp-expanded .rp-fighter:not(.rp-line-fighter) { width: 192px; max-width: 100%; box-sizing: border-box; margin: auto; padding: 0 0 4px; }
+.rp-expanded .rp-who { line-height: 21px; }
+.rp-expanded .rp-bars { padding: 0 0 3px; gap: 2px; }
+.rp-expanded .rp-bars .sp-bar:last-child b { left: 0; }
+.rp-expanded .rp-shows { padding: 2px 3px 4px; gap: 2px; }
 .rp-expanded .rp-shows .live-button { padding: 0 2px; }
 .rp-expanded .rp-steps { padding: 2px 0; gap: 2px; }
 .rp-expanded .rp-steps .live-button:first-child { padding: 0 4px; }
 .rp-expanded .rp-steps .live-button { flex-basis: 27px; }
 .rp-expanded .live-host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-detail-tabs { display: flex; align-items: center; border-top: 1px solid #342b20; }
-.rp-expanded .rp-compare { width: auto; }
-.rp-expanded .sp-stones { margin: auto; }
-.rp-expanded .sp-stone:hover { background: #ffffff18; }
-.rp-expanded .sp-panel { justify-content: center; margin: 2px 0 0; }
+.rp-expanded .rp-detail-tabs { margin: 0 3px; background: #30271d; }
+.rp-view-tabs { display: flex; flex: 1; }
+.rp-view, .rp-expanded .rp-compare {
+    background: transparent;
+    font: inherit;
+    color: #e2d1af;
+    text-shadow: inherit;
+    padding: 0 2px;
+    height: 25px;
+    border: 0;
+    cursor: pointer;
+}
+.rp-view { flex: 1 0 auto; }
+.rp-expanded .rp-compare { width: 22px; margin-left: auto; color: #ffae44; }
+.rp-view:hover, .rp-view:focus-visible, .rp-view[aria-selected="true"] {
+    background: #53422c;
+    color: #ffff00;
+    box-shadow: inset 0 -2px #ff981f;
+}
+.rp-expanded .sp-panel { justify-content: center; margin: 0; }
 .rp-expanded .rp-scroll { scroll-snap-type: y proximity; }
 .rp-expanded .rp-fighter:not(.rp-line-fighter) { scroll-snap-align: start; }
 .rp-steps { align-items: center; border-top: 1px solid #342b20; }
@@ -662,33 +679,3 @@
 .rp-compare:hover { color: yellow; }
 .rp-compare { width: 100%; padding: 5px; }
 .rp-shows { padding: 5px; }
-
-/* The same combat skills line up under both fighters. Boosts show the base alongside. */
-.rp-resources .sp-bar.across { flex: 1 1 0; }
-.rp-resources .sp-bar.across:last-child { flex: 0 0 43px; }
-.rp-resources .sp-bar:last-child b { left: 0; }
-.rp-levels {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    margin-top: 3px;
-    background: #30281e;
-    border: 1px solid #30281e;
-}
-.rp-levels > span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 25px;
-    color: #ffee72;
-    background: #463c30;
-    box-shadow: inset 0 1px #ffffff14;
-}
-.rp-levels img { margin-right: 4px; max-height: 20px; max-width: 21px; image-rendering: pixelated; }
-.rp-levels .up { color: #8bf75a; }
-.rp-levels .down { color: #ff8c69; }
-.rp-levels small { color: #d6c9af; font-size: 14px; }
-.rp-other-levels summary { padding: 2px; color: #e9c48f; cursor: pointer; font-size: 14px; }
-.rp-other-levels summary:hover { color: yellow; }
-.rp-other-levels summary span { float: right; color: #d6c9af; }
-.rp-other-levels summary b { color: #fff; font-weight: normal; }

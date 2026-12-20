@@ -68,9 +68,18 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab): void {
             text[ch + 1] = String(v?.level ?? 1);
             if (v?.xp != null) title[ch] = title[ch + 1] = `${s}: ${fmt(v.xp)} xp`;
         }
-        text[4] = `Total level: ${fmt(Object.keys(SKILL_TEXTS).reduce((n, s) => n + (sk[s]?.level ?? 1), 0))}`;
+        // These counters are separate from boosted skill levels in recorded kits.
+        if (d.hp) text[SKILL_TEXTS.Hitpoints] = String(d.hp[0]);
+        if (d.prayer) text[SKILL_TEXTS.Prayer] = String(d.prayer[0]);
+        // Dungeoneering counts toward the server total but has no cell in interface 320.
+        const total = Object.keys(SKILL_TEXTS).reduce((n, s) => n + (sk[s]?.level ?? 1), 0);
+        text[4] = `Total level: ${fmt(total + (sk.Dungeoneering?.level ?? 0))}`;
         hooks.text = (c: any) => text[c.child];
-        hooks.attrs = (c: any) => (c.child === 4 ? "data-total" : text[c.child] ? `data-lv ${title[c.child] ? `data-tip="${title[c.child]}"` : ""}` : "");
+        if (sk.Dungeoneering?.level != null) title[4] = `Dungeoneering: ${fmt(sk.Dungeoneering.level)}`;
+        hooks.attrs = (c: any) => {
+            const attr = c.child === 4 ? "data-total" : text[c.child] ? "data-lv" : "";
+            return title[c.child] ? `${attr} data-tip="${title[c.child]}"` : attr;
+        };
         hooks.hide = (c: any) => c.child <= 3; // the backing box behind the grid, which the client hides
         hooks.fit = (c: any) => c.child === 149; // the eight rows in the tab's height, no scroll
     }
@@ -118,29 +127,34 @@ export const Bar = ({ kind, v, across, text }: { kind: keyof typeof BARS; v?: [n
     );
 };
 
-export function PanelTabs({ tabs, open, setTab, setPeek, familiar }: {
+export function PanelTabs({ tabs, open, setTab, setPeek, familiar, labels }: {
     tabs: Tab[];
     open?: Tab;
     setTab: (tab: Tab) => void;
     setPeek: (tab?: Tab) => void;
     familiar?: string;
+    labels?: Record<Tab, string>;
 }): JSX.Element {
     const stones = TABS.filter((t) => tabs.includes(t.tab));
     return (
-        <div className="sp-stones" role="tablist">
+        <div className={labels ? "rp-view-tabs" : "sp-stones"} role="tablist" aria-label="Player details">
             {stones.map((t) => (
-                <button type="button" aria-label={t.label}
+                <button type="button" aria-label={labels?.[t.tab] ?? t.label}
                     key={t.tab}
                     role="tab"
                     aria-selected={t.tab === open}
-                    className="sp-stone"
-                    title={t.label + (familiar && t.tab === "familiar" ? `: ${familiar}` : "")}
+                    className={labels ? "rp-view" : "sp-stone"}
+                    title={labels ? undefined : t.label + (familiar && t.tab === "familiar" ? `: ${familiar}` : "")}
                     onClick={() => setTab(t.tab)}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(t.tab)}
                     onPointerLeave={() => setPeek(undefined)}
                 >
-                    {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
-                    <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
+                    {labels ? labels[t.tab] : (
+                        <>
+                            {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
+                            <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
+                        </>
+                    )}
                 </button>
             ))}
         </div>
