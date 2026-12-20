@@ -1,12 +1,8 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The duel-kits baseline, held at 1000: the scripted fighter of rs_rl.policies.MacroBaseline on the bot view.
 
-It prays against the swing it expects (guard); attacks with a style the opponent is not protecting (ice barrage on one
-not frozen, then range, melee with the set's weapon, blood barrage; with every open style prayed against, the first open
-one anyway); a special (godsword, claws, maul, dragon dagger, as carried) once the opponent is under 55%; eats below
-half and a karambwan below a third; a brew below 40%, a restore or prayer potion at low prayer, its boosts while they
-raise something; never moves.
-It picks its style as its own swing comes due and keeps that gear on between swings."""
+Pray against the expected attack, use a ready special on a short approach, prefer open melee
+up close and step away from a frozen opponent between swings. Eat and restore while fighting."""
 
 # (attack, its kind's head, kind): ice barrage, range, melee with the set's weapon, blood barrage
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
@@ -50,7 +46,18 @@ class Bot:
                 if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen_ticks > 0)]
         if self.pick in open_ and s.ticks_to_next_attack * 8 > 1:  # its gear stays on between its swings
             fits = [self.pick]
-        spec = next((k for k in (3, 2, 5, 4) if o.hitpoints < 0.55 and mask["attack"][3] and mask["melee"][k]), None)
+        close = o.distance * 10 <= 1.5
+        ready = s.ticks_to_next_attack * 8 <= 1
+        # A special can initiate the short approach. Never run across the arena with a spec weapon out.
+        spec = next((k for k in (6, 3, 2, 5, 4, *range(7, len(mask["melee"])))
+                     if k < len(mask["melee"]) and o.distance * 10 <= 2
+                     and (not o.protect_melee or o.hitpoints < 0.65 or close and s.ticks_to_next_attack == 0) and mask["attack"][3] and mask["melee"][k]), None)
+        if close and ready:
+            fits.sort(key=lambda x: (x[0] == 2, x[0] != 3))
+        if close and o.frozen_ticks > 0 and not ready and mask["move"][3]:
+            away = next((k for k in (3, 2, 4, 1) if mask["farcast"][k]), None)
+            if away:
+                a["move"], a["farcast"] = 3, away
         if spec is not None:
             a["attack"], a["melee"] = 3, spec
         elif fits or open_:

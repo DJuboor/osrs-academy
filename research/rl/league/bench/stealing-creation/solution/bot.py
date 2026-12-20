@@ -26,7 +26,7 @@ Every seat eats under half its hitpoints and wears the best it holds."""
 TEAMS = {}  # what each team's seats share: TEAMS[made // 20]
 SLOTS = 39  # the players entry's slots, the other team's first
 # make: 1 scimitar, 9 helm, 10 platebody, 11 platelegs, 18 food, 20-23 pickaxe, hatchet, harpoon, net
-GEAR = (10, 11, 1, 9)  # what a pack of clay is shaped into: the melee kit the fighters draw from the store
+GEAR = (1, 10, 11, 9, 4, 5, 12, 13, 14, 6, 7, 8, 15, 16, 17)
 TOOLS = ((20, "pickaxe"), (21, "hatchet"), (22, "harpoon"), (23, "net"))
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))  # go 1-8
 THIEVES, FIGHTERS = 2, 6
@@ -55,6 +55,7 @@ class Bot:
         self.skip = {}  # a mark it could not rob: the tick it may try again, by where it stood
         self.tries = 0
         self.home = False
+        self.refit = False
 
     # ---- the team ----
     def report(self, s, sc):
@@ -164,7 +165,7 @@ class Bot:
     def trip(self, s, mask, clay):
         """A full pack (or clay with the clock nearly out): shaped at a kiln, then banked; None while it gathers. A
         gatherer with four clay of a class above its tools goes to the kiln for that class's tools first."""
-        if s.free <= 0 or (clay > 0 and s.time_left < 0.05):
+        if s.free <= 0 or clay >= 14 or (clay > 0 and s.time_left < 0.05):
             self.home = True
         elif s.free >= 1:  # an empty pack (a death empties it) has nothing to bank
             self.home = False
@@ -198,6 +199,8 @@ class Bot:
         order = [k for k, col in TOOLS if round(s[col] * 5) < best and self.role == "gatherer"]
         if round(s.food * 28) < (FOOD if self.role == "fighter" else 2):
             order.append(18)
+        if s.familiar < 0.5 and s.pouch <= 0:
+            order.append(25)
         self.made_n += 1
         g = GEAR[self.made_n % len(GEAR):] + GEAR[:self.made_n % len(GEAR)]
         return order + list(g) + [18, 19, 4, 6, 3, 2]
@@ -227,7 +230,9 @@ class Bot:
         pray = (3, 2, 1)[style]
         if mask["prayer"][pray]:
             a["prayer"] = pray
-        if mask["fight"][1]:
+        if mask["fight"][2]:
+            a["fight"] = 2
+        elif mask["fight"][1]:
             a["fight"] = 1
         return a
 
@@ -282,6 +287,9 @@ class Bot:
             walk = sc[f"class{c}_distance"] * 32
             back = max(abs(dx - kiln[0]), abs(dy - kiln[1])) * 32 + home
             r = 60 * c * n / (walk + n * (per + 1) + back)
+            # Keep skilled workers on high-class deposits even when hand gathering nearby looks cheaper.
+            if self.seat % 3 and tool > 0:
+                r *= 1 + c * c
             if r > rate:
                 best, rate = c, r
                 claims[self.seat] = (tile, self.route_tick)
@@ -349,18 +357,42 @@ class Bot:
         if mask["act"][7]:
             return {"act": 7}
         armed = s.weapon_class > 0
+        # Return for a higher-class set when workers have stocked the corresponding tables.
+        style = self.seat % 3
+        weapon = (sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon)[style]
+        armour = (sc.store_melee_armour, sc.store_ranger_armour, sc.store_mage_armour)[style]
+        if tick > 180 and weapon > s.weapon_class + 0.1 and not self.attackers(pl) and tick % 100 == self.seat:
+            self.refit = True
+        if self.refit and s.in_base < 0.5:
+            if weapon <= s.weapon_class + 0.1:
+                self.refit = False
+            else:
+                return self.through_field(s, mask, False) or a
         if s.in_base > 0.5:
+            self.refit = False
             # rearm from the store: a better weapon, armour, food
-            if sc.store_melee_weapon * 5 > s.weapon_class * 5 + 0.5 and mask["act"][14]:
-                return {"act": 14}
-            if sc.store_melee_armour * 5 > s.armour * 15 / 3 + 0.5 and mask["act"][15] and round(s.free * 28) > 0:
-                return {"act": 15}
+            if weapon > s.weapon_class + 0.1 and mask["act"][14 + style * 2] and s.free > 0:
+                return {"act": 14 + style * 2}
+            if armour > s.armour + 0.1 and mask["act"][15 + style * 2] and s.free * 28 > 8:
+                return {"act": 15 + style * 2}
             if round(s.food * 28) < FOOD and sc.store_food > 0 and mask["act"][21]:
                 return {"act": 21}
         clay = self.clay(s)
+        if s.in_base > 0.5 and armed and s.hitpoints < 0.35:
+            return a
+        # Finish the kit before leaving the kiln. The first weapon alone used to end this trip.
+        if clay and s.at_kiln > 0.5:
+            load = ((1, 10, 11, 9), (4, 5, 13, 14, 12), (6, 7, 8, 16, 17, 15))[self.seat % 3]
+            order = ([25] if s.familiar < 0.5 and s.pouch <= 0 else []) + list(load[self.made_n:]) + [18]
+            got = self.kiln(s, mask, order)
+            if got:
+                if got["make"] in load:
+                    self.made_n = load.index(got["make"]) + 1
+                return got
         if not armed and tick < 1200:
+            self.made_n = 0
             # its first kit: fragments, shaped at the kiln into a weapon and armour
-            if clay >= 5 or (clay > 0 and s.free <= 0):
+            if clay >= 8 or (clay > 0 and s.free <= 0):
                 got = self.kiln(s, mask, [1, 10, 11, 9, 18])
                 if got:
                     return got
@@ -421,6 +453,8 @@ class Bot:
         e = self.eat(s, mask)
         if e:
             return e
+        if mask["act"][30]:
+            return {"act": 30}
         if self.role == "thief":
             return self.thief(view, a, tick)
         if self.role == "fighter":

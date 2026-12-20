@@ -9,14 +9,8 @@ enemies in view still fighting, the one most piled on, counting the players alre
 called target (within two tiles of where it was called) and one for each enemy beside it (a barrage's 3x3 reaches them),
 then the weakest, then the nearest; held while that enemy fights unless another ranks as high and is weaker. It walks at
 its focus while it is over 7 tiles off. It prays against the style most of the enemies attacking it swing (with none,
-its focus's next swing). With an enemy beside its focus it barrages: ice on a focus not frozen and not praying magic,
-else blood barrage; otherwise its weapon's special once the focus is under 55% (godsword, claws, maul, dragon dagger, as
-carried), else a style the focus is not protecting (ice barrage on one not frozen, range, melee with the set's weapon,
-blood barrage). It eats below half and a karambwan below a third, a brew below 40%, a restore or prayer potion at low
-prayer, its boosts while they raise something; under 30% with two enemies on it or nothing left to eat or drink, it
-walks away from its focus. Between its swings, with an enemy mage in view, it steps away from a
-clump of its own clanmates. Each seat eats only its own food: the war has no way to hand it over.
-It picks its style as its own swing comes due and keeps that gear on between swings."""
+its focus's next swing). Use a ready special on the approach, favour melee at contact and spread
+ranged and barrage choices across the team. Protect against the expected incoming swing."""
 
 CLANS = {}  # what each clan's seats share: CLANS[made // 20]
 FOES, ALLIES = 20, 19
@@ -33,6 +27,7 @@ class Bot:
     made = 0
 
     def __init__(self):
+        self.lane = Bot.made % 20
         self.pick = None  # the style of its last swing (STYLES)
         self.clan = CLANS.setdefault(Bot.made // 20, {"call": None})
         Bot.made += 1
@@ -150,8 +145,17 @@ class Bot:
                 if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen_ticks > 0)]
         if self.pick in open_ and s.ticks_to_next_attack * 8 > 1:  # its gear stays on between its swings
             fits = [self.pick]
-        spec = next((k for k in (3, 2, 5, 4) if o.hitpoints < 0.55 and mask["attack"][3] and mask["melee"][k]), None)
-        if mine is not None and clump(mine) >= 1 and spec is None:
+        close = o.distance * 10 <= 1.5
+        ready = s.ticks_to_next_attack * 8 <= 1
+        # A special can initiate the short approach. Never run across the arena with a spec weapon out.
+        spec = next((k for k in (6, 3, 2, 5, 4, *range(7, len(mask["melee"])))
+                     if k < len(mask["melee"]) and ready and o.distance * 10 <= 3
+                     and (not o.protect_melee or o.hitpoints < 0.4) and mask["attack"][3] and mask["melee"][k]), None)
+        if close and ready:
+            fits.sort(key=lambda x: (x[0] == 2, x[0] != 3))
+        if not close and self.lane % 3 == 1:
+            fits.sort(key=lambda x: x[0] != 2)
+        if mine is not None and clump(mine) >= 1 and spec is None and not close and not o.protect_magic and (self.lane % 3 == 0 or o.frozen_ticks <= 0):
             ice, blood = (1, "mage", 1), (1, "mage", 2)
             pick = ice if ice in open_ and o.frozen_ticks <= 0 and not o.protect_magic else blood if blood in open_ else None
             if pick:

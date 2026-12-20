@@ -199,6 +199,16 @@ class Bot:
         sl = self.slots[slot]
         prot = {1: sl[10], 2: sl[9], 3: sl[8]}  # the slot's protect magic, missiles, melee
         pick = next((x for x in open_ if s[WORN[x[0]]] > 0.5 and prot[x[0]] < 0.5), None)
+        distance = sl[6] * 32
+        if distance <= 2.5 and prot[3] < 0.5 and mask["attack"][3]:
+            special = next((k for k in (3, 2, 5, 4) if k < len(mask["melee"]) and mask["melee"][k]), None)
+            if special:
+                a["attack"], a["melee"] = 3, special
+                return True
+        if sl[17] > 0.5 or distance <= 1.5:
+            pick = next((x for x in open_ if x[0] == (3 if distance <= 1.5 else 2) and prot[x[0]] < 0.5), pick)
+        elif prot[1] < 0.5:
+            pick = next((x for x in open_ if x[0] == 1), pick)
         if pick is None:
             free = [x for x in open_ if prot[x[0]] < 0.5]
             pick = (free or open_)[0]
@@ -359,7 +369,7 @@ class Bot:
         if mask["act"][1]:
             a["act"] = 1
         elif (self.col("respawn_room") > 0.5 and self.col("bandages") < 0.05 and mask["act"][2]
-              and self.role not in ("keeper", "tunneller", "flank")):
+              and self.k != 11 and self.role not in ("keeper", "tunneller", "flank")):
             a["act"] = 2
         self.keep(a)
         if mask["act"][3] and self.fl == 0:
@@ -384,6 +394,16 @@ class Bot:
                 self.walk(a, 12)
             return a
         own_away = self.col("own_safe") < 0.5
+        if self.k == 11 and self.role == "attacker" and not a.get("act") and not self.col("own_catapult_broken"):
+            if self.gunner(a):
+                return a
+        if self.fl == 0 and not a.get("act") and self.col("respawn_room") < 0.5:
+            side = SIDE_OUT[self.side][0] if self.col("own_side_open") else None
+            if side and mask["act"][3] and max(abs(x-y) for x,y in zip(self.me, side)) <= 3:
+                a["act"] = 3
+                return a
+            if self.role in ("attacker", "hunter", "guard") and self.k % 2 and self.t % 16 < 7 and self.fight(a, 7):
+                return a
         # A role's destination can be occupied by an enemy. A walk to that same tile cannot start combat.
         if not a.get("act") and any(d == 0 for _, d in self.foes(0)) and self.step_clear(a):
             return a
@@ -510,6 +530,22 @@ class Bot:
         if off is not None and off <= 1 and self.team["gate"]:
             return self.walk(a, AWAY[self.side])
         return False
+
+    def gunner(self, a):
+        """Shuttle a rock from supplies and aim at an enemy crossing the midfield."""
+        if self.col("rocks") <= 0:
+            return self.take(a, 6, 0)
+        if self.mask["act"][6]:
+            foes = self.foes(15)
+            if foes:
+                k, _ = min(foes, key=lambda f: (not self.slots[f[0]][15], f[1]))
+                if self.slots[k][2] < 0.5 and self.mask["target"][k + 1]:
+                    a["target"] = k + 1
+                    return True
+            a["act"] = 6
+            self.deeds["catapult"] += 1
+            return True
+        return self.walk(a, 18)
 
     def guard(self, a):
         """Below the gate: the floor under the top, fighting what comes up, kept off the barricade."""

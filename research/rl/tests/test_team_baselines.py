@@ -92,3 +92,43 @@ def test_unarmed_runner_does_not_walk_back_onto_the_carrier():
     b.slots[0][6] = 2 / 32
     b.s = b.o = SimpleNamespace()
     assert "walk" not in b.step(None)
+
+
+def test_clan_uses_all_twenty_seats_before_starting_another_call():
+    first = bot("clan-wars")
+    seats = [first] + [type(first)() for _ in range(20)]
+    assert [b.lane for b in seats[:20]] == list(range(20))
+    assert all(b.clan is first.clan for b in seats[:20])
+    assert seats[20].clan is not first.clan
+
+
+def test_clay_fighters_take_an_upgrade_for_their_style():
+    from types import SimpleNamespace
+    b = bot("stealing-creation")
+    s = SimpleNamespace(hitpoints=1, weapon_class=0.2, in_base=1, free=0.5)
+    table = SimpleNamespace(store_melee_weapon=1, store_bow=1, store_mage_weapon=1,
+                            store_melee_armour=1, store_ranger_armour=1, store_mage_armour=1)
+    mask = {"act": [False] * 14 + [True] * 6}
+    view = SimpleNamespace(self=s, sc=table, players={}, mask=mask)
+    for seat, action in enumerate((14, 16, 18)):
+        b.seat = seat
+        assert b.fighter(view, {}, 0) == {"act": action}
+
+
+def test_gunner_targets_carrier_before_firing_and_refills_when_empty():
+    b = bot("castle-wars")
+    b.mask = {"act": [True] * 7, "target": [False, True, True]}
+    b.slots = [[0.0] * 19 for _ in range(2)]
+    b.slots[1][15] = 1
+    b.foes = lambda radius: [(0, 3), (1, 10)]
+    b.col = lambda name: 1
+    b.deeds = {"catapult": 0}
+    action = {}
+    assert b.gunner(action) and action == {"target": 2}
+    b.slots[1][2] = 1
+    action = {}
+    assert b.gunner(action) and action == {"act": 6}
+    assert b.deeds["catapult"] == 1
+    b.col = lambda name: 0
+    b.take = lambda action, supply, held: (supply, held)
+    assert b.gunner({}) == (6, 0)
