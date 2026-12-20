@@ -620,16 +620,24 @@
 
 /* the Ladder's Tournaments: a slim row a tournament, its places under its arrow */
 .rp-tour {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    height: 26px;
-    padding: 0 4px;
     border-bottom: 1px solid #3a3228;
 }
 
-.rp-tour.off {
-    cursor: default;
+.rp-tour button {
+    background: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    height: 46px;
+    padding: 0 4px;
 }
+
+.rp-tour button:disabled { cursor: default; opacity: 0.7; }
+.rp-tour button:enabled:hover, .rp-tour button:focus-visible { background: #504534; }
+.rp-tour .rp-play-tour { display: flex; flex: 1; min-width: 0; align-items: center; gap: 6px; text-align: left; }
+.rp-tour-label { display: grid; flex: 1; min-width: 0; line-height: 18px; }
 
 .rp-no {
     color: #ff981f;
@@ -655,7 +663,7 @@
 
 .rp-arrow {
     flex: none;
-    width: 10px;
+    width: 32px;
     text-align: center;
     color: #ff981f;
 }

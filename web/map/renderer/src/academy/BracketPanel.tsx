@@ -4,7 +4,7 @@
 // after it still to play. It follows the replay from pair to pair; a click on a pair plays it. A big bracket's overview
 // is looked around by its frame (a press or a drag there shows those pairs, and they stay while the replay plays on,
 // until a pair is picked); the bar under the bracket is a slider over its matches. Its title bar moves it.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { PHONE } from "./Entity";
 import { shortName } from "./Replay";
@@ -134,7 +134,9 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                 );
             };
             nodes.push(
-                <div
+                <button
+                    type="button"
+                    disabled={!m.id}
                     key={`${r}/${i}`}
                     className={"bk-match " + st + (m.id ? " fought" : "")}
                     style={{ left: c * (W + GAP), top: y }}
@@ -147,7 +149,7 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                 >
                     {line("a")}
                     {line("b")}
-                </div>,
+                </button>,
             );
             if (c > 0) {
                 const x0 = (c - 1) * (W + GAP) + W;
@@ -163,6 +165,13 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
             }
         }
     }
+    const tree = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const el = tree.current;
+        if (!el) return;
+        const active = el.querySelector<HTMLElement>(".bk-match.live");
+        el.scrollLeft = active && !looked ? active.offsetLeft : 0;
+    }, [open, watching, looked]);
     const treeW = cols * W + (cols - 1) * GAP;
     const treeH = shown(0) * ROW - ROW + 34;
 
@@ -245,7 +254,7 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                                 </div>
                             </div>
                         )}
-                        <div className="bk-tree">
+                        <div className="bk-tree" ref={tree}>
                             <div style={{ position: "relative", height: 16, width: treeW }}>{heads}</div>
                             <div style={{ position: "relative", width: treeW, height: treeH }}>
                                 {lines}

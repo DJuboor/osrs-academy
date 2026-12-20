@@ -1,5 +1,7 @@
 /* a tournament's bracket over its replay, top centre: the live panels' fonts and colours */
 .bk-panel {
+    max-width: calc(100% - 20px);
+    min-width: min(360px, 100% - 20px);
     position: absolute;
     top: 10px;
     left: 50%;
@@ -110,6 +112,9 @@
 }
 
 .bk-tree {
+    min-width: 0;
+    overflow-x: auto;
+    touch-action: pan-x;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -133,6 +138,8 @@
 }
 
 .bk-match {
+    all: unset;
+    font: inherit;
     position: absolute;
     width: 116px;
     height: 34px;
@@ -156,6 +163,8 @@
 .bk-match.fought {
     cursor: pointer;
 }
+
+.bk-match.fought:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 
 .bk-match.fought:not(.live):hover {
     border-color: #ff981f;
@@ -245,4 +254,12 @@
     color: #9a8f7e;
     font-size: 14px;
     line-height: 16px;
+}
+
+@media (max-width: 540px) {
+    .bk-top { height: auto; flex-wrap: wrap; }
+    .bk-fold { text-align: center; min-width: 28px; min-height: 28px; line-height: 28px; }
+    .bk-stage { margin-left: 0; }
+    .bk-title { margin-right: auto; }
+    .bk-chip.seats { display: none; }
 }

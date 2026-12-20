@@ -4,6 +4,7 @@
 // look with every frame of the stand and walk sequences into its own vertex buffer, and drawn with the viewer's
 // NPC shader on the heightmap of the map square the player stands in. NPCs from the feed come the same way, their look
 // the NPC's type ({npc: id}): its model and stand and walk sequences from the cache (the viewer's NpcModelLoader).
+import { probeFrames } from "./FrameArchives";
 import { vec2 } from "gl-matrix";
 import PicoGL, { DrawCall, Texture, VertexArray } from "picogl";
 
@@ -304,7 +305,7 @@ export class Players {
     }
 
     /** Reads what building the look (and its sequence) reads: in a dry run, what it lacks. */
-    private reads(look: Look, seqId?: number): void {
+    private reads(look: Look, seqId?: number, archives = new Set<number>()): void {
         const seq = (id: number | undefined) => (id != null && id >= 0 ? this.mv.seqTypeLoader.load(id) : undefined);
         // each read on its own: a missing archive fails only its own read, so one dry run lists every archive the build
         // reads (a run that stopped at the first left the rest to synchronous fetches mid-bake)
@@ -325,7 +326,7 @@ export class Players {
             const bas = look.spot != null ? undefined : this.mv.basTypeLoader.load(look.bas ?? DEFAULT_BAS);
             for (const s of [seq(bas?.idleSeqId), seq(bas?.walkSeqId), seq(seqId)]) frames = frames.concat(s?.frameIds ?? []);
         }
-        for (const f of frames) read(() => this.mv.seqFrameLoader.load(f));
+        probeFrames(frames, archives, (frame) => read(() => this.mv.seqFrameLoader.load(frame)));
     }
 
     private fetch(keys: string[], missing: number[]): void {
@@ -343,7 +344,8 @@ export class Players {
         const keys = [...new Set(looks.map((l) => JSON.stringify(l) + "|"))].filter((k) => !this.warmed.has(k) && !this.warming.has(k));
         if (!keys.length) return;
         const missing = new Set<number>();
-        for (const k of keys) for (const m of remote.deferring(() => this.reads(JSON.parse(k.slice(0, -1))))) missing.add(m);
+        const archives = new Set<number>();
+        for (const k of keys) for (const m of remote.deferring(() => this.reads(JSON.parse(k.slice(0, -1)), undefined, archives))) missing.add(m);
         this.npcs.clearCache();
         if (missing.size) this.fetch(keys, [...missing]);
         else keys.forEach((k) => this.warmed.add(k));

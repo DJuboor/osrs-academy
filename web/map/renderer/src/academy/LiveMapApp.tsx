@@ -16,7 +16,6 @@ import { MapViewer } from "../mapviewer/MapViewer";
 import "../mapviewer/MapViewerContainer.css";
 import { AUTO_RENDER_DISTANCE_BASE, AUTO_RENDER_DISTANCE_PER_HEIGHT } from "../mapviewer/MapViewerRenderer";
 import { WEBGL } from "../mapviewer/MapViewerRenderers";
-import { fetchNpcSpawns, getNpcSpawnsUrl } from "../mapviewer/data/npc/NpcSpawn";
 import { fetchObjSpawns } from "../mapviewer/data/obj/ObjSpawn";
 import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRenderer";
 import { renderDataLoaderSerializer } from "../mapviewer/worker/RenderDataLoader";
@@ -72,17 +71,16 @@ async function load(say: (percent: number) => void): Promise<Loaded> {
     const cacheList = await fetchCacheList();
     if (!cacheList) throw new Error("no cache list");
     const info = cacheList.latest;
-    const [cache, objSpawns, npcSpawns] = await Promise.all([
+    const [cache, objSpawns] = await Promise.all([
         loadCacheFiles(info, undefined, (p) => say(((100 * p.current) / p.total) | 0)),
         fetchObjSpawns(),
-        fetchNpcSpawns(getNpcSpawnsUrl(info)),
     ]);
     WebGLMapViewerRenderer.academyLoadNpcs = false; // the players are the feed's; the viewer's spawn list stays out
     // a tile's link loads no squares until the camera is over it, a followed player's until the roster says where they
     // are (LiveMap.releaseHold)
     const q = new URLSearchParams(window.location.search);
     WebGLMapViewerRenderer.academyHoldAtFirst = (!!q.get("follow") || !!q.get("tile")) && !q.get("replay");
-    const mapViewer = new MapViewer(workerPool, cacheList, objSpawns, npcSpawns, NO_CACHE, WEBGL, cache);
+    const mapViewer = new MapViewer(workerPool, cacheList, objSpawns, [], NO_CACHE, WEBGL, cache);
     mapViewer.init();
     mapViewer.tooltips = false;
     mapViewer.renderDistance = 64;
@@ -169,7 +167,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
     const asked = new URLSearchParams(window.location.search).get("replay");
-    const [tab, setTab] = useState<Tab | undefined>(isTouchDevice ? undefined : asked || first || listAsked() ? "replays" : "live"); // a phone opens with the map clear
+    const [tab, setTab] = useState<Tab | undefined>(listAsked() ? "replays" : isTouchDevice ? undefined : asked || first ? "replays" : "live"); // a phone opens with the map clear
     const [mine, setMine] = useState<Mine[]>([]);
     const [replay, setReplay] = useState<Replay>();
     const [queue, setQueue] = useState<Queue>();
@@ -507,6 +505,7 @@ function listAsked(): { view: ListView; bot: string } | undefined {
     const q = new URLSearchParams(window.location.search);
     const bot = q.get("bot")?.trim();
     if (bot) return { view: "bot", bot };
+    if (q.has("tournament")) return { view: "ladder", bot: "" };
     const view = q.get("replays") === "brackets" ? "ladder" : q.get("replays");
     return view === "picks" || view === "ladder" || (view === "bench" && AI_PLAY) ? { view, bot: "" } : undefined;
 }
@@ -531,7 +530,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, foll
             .catch(() => null)
             .then((d) => setKept((k) => ({ ...k, [world]: !!(d?.live?.length || d?.items?.length) })));
     }, [world, kept]);
-    const replays = !!replay || !!kept[world];
+    const replays = !!replay || !!kept[world] || !!listAsked();
     const followed = replay ? undefined : live.followName;
     const open = (tab === "panels" && !followed) || (tab === "replays" && !replays) ? undefined : tab;
     const tabs: [Tab, string][] = [

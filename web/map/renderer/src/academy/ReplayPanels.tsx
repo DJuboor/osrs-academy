@@ -685,7 +685,11 @@ export function ReplaysBox(props: {
     // the bracket chip, kept as the task chip is
     const [tier, setTier] = useState<number | undefined>(() => (spot.current?.key === key ? spot.current.tier : undefined));
     // the Ladder's half (1v1s or Tournaments) and format chip (a ladder's id; none: every format), kept the same way
-    const [mode, setMode] = useState<LadderMode>(() => (spot.current?.key === key && spot.current.mode) || "1v1");
+    const [mode, setMode] = useState<LadderMode>(() => {
+        if (spot.current?.key === key && spot.current.mode) return spot.current.mode;
+        const q = new URLSearchParams(window.location.search);
+        return q.get("replays") === "brackets" || q.has("tournament") ? "tournaments" : "1v1";
+    });
     const [format, setFormat] = useState<string | undefined>(() => (spot.current?.key === key ? spot.current.format : undefined));
     const [error, setError] = useState("");
     // the tournament row whose second and thirds are open
@@ -760,8 +764,12 @@ export function ReplaysBox(props: {
     const section = (label: string) => <div className="rp-section live-dim">{label}</div>;
     const live = (data?.live ?? []) as (ReplayRow & { tournament?: string; kit?: string; stage?: string; pot?: number; fighting?: boolean })[];
     // a tournament's whole bracket, from its first round
-    const playTournament = (id: string) =>
-        tournamentQueue(world, id).then((q) => q && play(q.items[0], q));
+    const playTournament = async (id: string) => {
+        setError("");
+        const queue = await tournamentQueue(world, id);
+        if (queue) play(queue.items[0], queue);
+        else setError("No matches are available for this bracket yet.");
+    };
     let body: JSX.Element | null = null;
     if (data && view === "picks") {
         const items = ((data.items ?? []) as ReplayRow[]).filter(keep);
@@ -839,28 +847,34 @@ export function ReplaysBox(props: {
                     const shut = tourOpen !== t.id;
                     return (
                         <div key={t.id}>
-                            <div
-                                className={"live-player rp-tour" + (t.matches ? "" : " off")}
-                                title={t.matches ? (t.no ? `Watch tournament #${t.no} whole` : "Watch this exhibition whole") : "No match fought yet"}
-                                onClick={() => t.matches && playTournament(t.id)}
-                            >
-                                <TaskIcon arena={t.arena} />
-                                <span className="rp-no">{t.no ? "#" + t.no : "Exh."}</span>
-                                <span className={"rp-ellipsis rp-winner" + (t.live ? " on" : "")}>{t.live ? "● live" : t.winner ? shortName(t.winner) : "—"}</span>
-                                <span className="rp-meta">
-                                    {t.seats} seats · {clock(t.time_s)}
-                                </span>
-                                <span
-                                    className="rp-arrow"
-                                    aria-expanded={!shut}
-                                    title={t.live ? undefined : shut ? "Second and third" : "Hide"}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (!t.live) setTourOpen(shut ? t.id : undefined);
-                                    }}
+                            <div className="rp-tour">
+                                <button
+                                    type="button"
+                                    className="live-player rp-play-tour"
+                                    disabled={!t.matches}
+                                    title={t.matches ? "Watch from the first match" : "Waiting for the first match"}
+                                    onClick={() => playTournament(t.id)}
                                 >
-                                    {t.live ? "" : shut ? "▾" : "▴"}
-                                </span>
+                                    <TaskIcon arena={t.arena} />
+                                    <span className="rp-tour-label">
+                                        <span className="rp-no rp-ellipsis">{t.no ? "#" + t.no : "Exhibition"} · {t.kit || "Duel"}</span>
+                                        <span className={"rp-ellipsis rp-winner" + (t.live ? " on" : "")}>
+                                            {t.live ? "● In progress" : t.winner ? shortName(t.winner) + " won" : "Finished"}
+                                        </span>
+                                    </span>
+                                    <span className="rp-meta">{t.seats} seats · {clock(t.time_s)}</span>
+                                </button>
+                                {!t.live && (
+                                    <button
+                                        type="button"
+                                        className="rp-arrow"
+                                        aria-expanded={!shut}
+                                        aria-label={shut ? "Show runners-up" : "Hide runners-up"}
+                                        onClick={() => setTourOpen(shut ? t.id : undefined)}
+                                    >
+                                        {shut ? "▾" : "▴"}
+                                    </button>
+                                )}
                             </div>
                             {!shut && (
                                 <div className="rp-places">
@@ -980,7 +994,7 @@ export function ReplaysBox(props: {
                 <>
                     <div className="rp-chips rp-tiers" role="group" aria-label="Ladder">
                         {MODES.map(([m, label, title]) => (
-                            <button key={m} type="button" className={"rp-chip" + (mode === m ? " on" : "")} title={title} onClick={() => setMode(m)}>
+                            <button key={m} type="button" className={"rp-chip" + (mode === m ? " on" : "")} title={title} aria-pressed={mode === m} onClick={() => setMode(m)}>
                                 {label}
                             </button>
                         ))}
