@@ -360,4 +360,6 @@ echo "shipped $version, $SHA: $line${unpushed:-}"
 if [ -n "${NOTES:-}" ]; then
   printf '%s\n' "$NOTES" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update --version ${version#v}${changes:+ --changes $changes}${NOTES_PING:+ --ping}" \
     || echo "the notes were NOT posted to Discord"
+else
+  echo "Discord #updates skipped for $version (NOTES unset or empty)"
 fi

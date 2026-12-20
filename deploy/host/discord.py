@@ -116,6 +116,7 @@ def update(notes: str, ping: bool, version: str = "", changes: str = "") -> None
         else:
             lines.append("• " + re.sub(r"^(?:[-•]|\*(?!\*)) *", "", l))
     if not lines:
+        print("Discord #updates skipped (no note text)")
         return
     body = embed(title, lines, changes)
     body["embeds"][0] |= {"color": BLUE, **({"image": {"url": image}} if image else {})}
@@ -123,7 +124,10 @@ def update(notes: str, ping: bool, version: str = "", changes: str = "") -> None
     if ping:
         role = next(r["id"] for r in api("GET", f"/guilds/{g}/roles") if r["name"] == "Update pings")
         body |= {"content": f"<@&{role}>", "allowed_mentions": {"roles": [role]}}
-    api("POST", f"/channels/{channels['updates']['id']}/messages", body)
+    channel = channels["updates"]["id"]
+    sent = api("POST", f"/channels/{channel}/messages", body)
+    if not DRY and sent.get("id"):
+        print(f"Discord #updates posted https://discord.com/channels/{g}/{channel}/{sent['id']}")
 
 
 # ---- the feed: each section takes get (a path of the site's, parsed), what it kept last run (None: the first) and the time ----

@@ -70,6 +70,14 @@ def test_an_update_is_a_bullet_a_line_pings_only_when_asked_and_is_nothing_witho
     assert pinged["content"] == "<@&77>" and pinged["allowed_mentions"] == {"roles": ["77"]}
 
 
+def test_release_log_distinguishes_a_skipped_post_from_a_discord_receipt(api, capsys):
+    discord.update("# Headline only", False)
+    assert "skipped" in capsys.readouterr().out and not api.sent
+    api.answers["POST /channels/20/messages"] = {"id": "42"}
+    discord.update("A game change", False)
+    assert "https://discord.com/channels/9/20/42" in capsys.readouterr().out
+
+
 def test_an_update_has_its_version_a_headline_sections_and_a_picture(api):
     notes = "# King's Ransom, start to end\n> The last of it.\n## ⚔️ Quests\n- **King's Ransom**: the cell's lock opens\n**Bork** hits 25\nimage: https://x.org/a.png"
     discord.update(notes, False, "132", "https://x.org/compare")
