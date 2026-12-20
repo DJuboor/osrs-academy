@@ -392,8 +392,20 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return spriteImage(id);
 	}
 
+	/**
+	 * Whether items can be drawn: the main load is done (items, textures and the colour palette are read at load states
+	 * 70-90, but RuneLite's plugins start at 10, so a panel built at start asked before; the draw then failed or came out
+	 * blank, and the picture stayed empty).
+	 */
+	static boolean itemsReady() {
+		return client.mainLoadState >= 160;
+	}
+
 	/** An item's inventory picture into an image, as the bank draws it; false while its model loads. On the game thread; software sprites only. */
 	public static boolean drawItem(java.awt.image.BufferedImage image, int id, int quantity, boolean stackable) {
+		if (!itemsReady()) {
+			return false; // plugins start while the cache still loads (a panel built then asks at once): wait for the title screen
+		}
 		Sprite sprite = Inv.getObjectSprite(1, id, stackable, quantity, 3153952);
 		if (sprite == null) {
 			return false; // its model isn't loaded yet (a panel built at the title screen)
