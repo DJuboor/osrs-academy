@@ -194,41 +194,41 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
           "botgear": ("Any gear against bots", "the same against the scripted bots")}
 # the Bench's tasks in their groups, as the board orders its columns and the task cards show them: the sixteen fights in
 # four, then the four trading tasks (ECONOMY: rated apart, their mean the board's `economy`, never in the mean). A task's
-# key (league.json's, and its icon's name: /sprite/task/<key>.png), its name, the card's line, and its hover card's how
+# key (league.json's, and its icon's name: /sprite/task/<key>.png), its name, the objective, how
 # it is measured, whether it gives partial credit (yes or no, and how) and who it plays against
 # (research/rl/league/bench/<task>/instruction.md and guide.md)
 PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
-    ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "1v1, both sides in one kit", "win rate", (False, "a draw counts half"), PVP),
-                  ("duel-byok", "Free-kit Duel Arena", "kit under 1M at 350 combat levels, 10M at 450, 100M at 560, or any at all 99",
+    ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "Win a duel in identical gear", "win rate", (False, "a draw counts half"), PVP),
+                  ("duel-byok", "Free-kit Duel Arena", "Choose a kit within the budget and win",
                    "win rate", (False, "a draw counts half"), PVP),
-                  ("fight-pit", "Fight Pit", "placement, four in the pit", "win rate: the longer-lasting of each two",
+                  ("fight-pit", "Fight Pit", "Outlast three other players", "head-to-head survival rate",
                    (True, "placement among four"), "three at a time from " + PVP),
-                  ("bounty-hunter", "Bounty Hunter", "wins", "win rate", (False, "no kill: more damage wins"), PVP),
-                  ("wilderness", "Wilderness", "wins", "win rate", (False, "no kill: more damage wins"), PVP),
-                  ("fist-of-guthix", "Fist of Guthix", "points a game", "win rate, charge margin", (False, "more charges win"), PVP))),
-    ("Solo PvE", (("jad", "Fight Caves", "waves to Jad, faster for a kill", "Jad kills, kill time, waves cleared",
+                  ("bounty-hunter", "Bounty Hunter", "Hunt down your target", "win rate", (False, "no kill: more damage wins"), PVP),
+                  ("wilderness", "Wilderness", "Win a Wilderness fight", "win rate", (False, "no kill: more damage wins"), PVP),
+                  ("fist-of-guthix", "Fist of Guthix", "Collect more charges than your opponent", "win rate, charge margin", (False, "more charges win"), PVP))),
+    ("Solo PvE", (("jad", "Fight Caves", "Clear the waves and defeat Jad quickly", "Jad kills, kill time, waves cleared",
                    (True, "waves cleared, Jad's hitpoints taken"), SEEDS),
-                  ("graardor", "Graardor", "kills an hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
-                  ("zilyana", "Zilyana", "kills an hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
-                  ("zuk", "Inferno", "waves to Zuk, faster for a kill", "Zuk kills, kill time, waves cleared",
+                  ("graardor", "Graardor", "Maximize solo kills per hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
+                  ("zilyana", "Zilyana", "Maximize solo kills per hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
+                  ("zuk", "Inferno", "Clear the waves and defeat Zuk quickly", "Zuk kills, kill time, waves cleared",
                    (True, "waves cleared, Zuk's hitpoints taken"), SEEDS))),
-    ("Team PvP", (("clan-wars", "Clan Wars", "wins; team of 20", "win rate, fighters left",
+    ("Team PvP", (("clan-wars", "Clan Wars", "Keep your clan alive in a 20v20 battle", "win rate, fighters left",
                    (False, "last clan standing, else most left"), "every bot's clan of 20"),
-                  ("castle-wars", "Castle Wars", "wins, then captures; team of 20", "win rate, capture margin",
+                  ("castle-wars", "Castle Wars", "Capture the enemy flag in a 20v20 battle", "win rate, capture margin",
                    (False, "more captures win, then standards taken"), "every bot's team of 20"),
-                  ("stealing-creation", "Stealing Creation", "wins, then points; team of 20", "win rate, points margin",
+                  ("stealing-creation", "Stealing Creation", "Outscore the opposing team of 20", "win rate, points margin",
                    (False, "more points win"), "every bot's team of 20"))),
-    ("Team PvE", (("corp", "Corp", "kills, team of four", "kills an hour, damage a tick", (True, "share of the Beast's hitpoints taken"), SEEDS),
-                  ("kalphite-king", "Kalphite King", "kills, team of four", "kills an hour, damage a tick", (True, "share of the King's hitpoints taken"), SEEDS),
-                  ("rise-of-the-six", "Rise of the Six", "kills, team of four", "kills an hour, damage a tick", (True, "share of the brothers' hitpoints taken"), SEEDS))),
-    ("Economy", (("flip", "Flipping", "net worth after seven days, from 10M", "net worth gained in 7 days",
+    ("Team PvE", (("corp", "Corp", "Maximize kills with a team of four", "kills an hour, damage a tick", (True, "share of the Beast's hitpoints taken"), SEEDS),
+                  ("kalphite-king", "Kalphite King", "Maximize kills with a team of four", "kills an hour, damage a tick", (True, "share of the King's hitpoints taken"), SEEDS),
+                  ("rise-of-the-six", "Rise of the Six", "Maximize kills with a team of four", "kills an hour, damage a tick", (True, "share of the brothers' hitpoints taken"), SEEDS))),
+    ("Economy", (("flip", "Flipping", "Grow 10M over seven days", "net worth gained in 7 days",
                   (True, "every coin gained counts"), SEEDS),
-                 ("merch", "Merching", "net worth after a price shock, news a day ahead", "net worth gained in 3 days through a shock",
+                 ("merch", "Merching", "Trade through a price shock with a day’s notice", "net worth gained in 3 days through a shock",
                   (True, "every coin gained counts"), SEEDS),
-                 ("source", "Sourcing", "an order of 4 to 6 items in two days, under the ask",
+                 ("source", "Sourcing", "Fill an order of 4 to 6 items under budget in two days",
                   "what it paid against the ask", (True, "a missing unit costs twice the ask"), SEEDS),
-                 ("craft", "Crafting", "net worth after three days of buying, making and selling, from 20M",
+                 ("craft", "Crafting", "Turn 20M into profit by crafting for three days",
                   "net worth gained in 3 days", (True, "every coin gained counts"), SEEDS))),
 )
 ECONOMY = "Economy"
@@ -1135,9 +1135,10 @@ def released(root: Path | None, board: dict) -> str:
     newest = next((n for n in order if n in models), None)
 
     def files(m: dict) -> str:
-        return (f'<a href="{at}{e(m["file"])}" download>download</a> <small>{m["bytes"] / 1048576:.1f} MB</small> · '
-                f'<a href="{view}{e(m["card"])}">model card</a> · <a href="{view}{e(m["benchmark"])}">scores</a> · '
-                f'<a href="{view}SHA256SUMS">checksums</a> · weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>')
+        return (f'<div class="release-links"><a href="{at}{e(m["file"])}" download>Download <small>{m["bytes"] / 1048576:.1f} MB</small></a>'
+                f'<a href="{view}{e(m["card"])}">Model card</a><a href="{view}{e(m["benchmark"])}">Scores</a>'
+                f'<details><summary>Verify</summary><a href="{view}SHA256SUMS">Checksums</a> · '
+                f'<a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a></details></div>')
     mean = lambda n: (f'<td data-v="{rated[n]["headline"]:.1f}">{round(rated[n]["headline"])}</td>' if n in rated
                       else f'<td class="dim" data-tip>{tip("Not on this Bench", "No result for this checkpoint.")}-</td>')
     rows = "".join(
@@ -1262,7 +1263,7 @@ def tool_list(tools: list[dict]) -> str:
 
     def group(title: str, note: str, part: list[dict]) -> str:
         items = "".join(f'<li><code>{e(t["name"])}</code><span>{e(short(t.get("about", "")))}</span></li>' for t in part)
-        return f'<h3>{title} <span class="dim">({len(part)})</span></h3><p class="dim">{note}</p><ul class="tools">{items}</ul>'
+        return f'<details class="entry-guide"><summary>{title} <span class="dim">({len(part)})</span></summary><p class="dim">{note}</p><ul class="tools">{items}</ul></details>'
     return (group("Look and advise", "Inspect the world and get advice while you play.", [t for t in tools if t.get("looks")])
             + group("Play", "Move, interact and work toward a goal with your character.", [t for t in tools if not t.get("looks")]))
 
@@ -1529,18 +1530,16 @@ def budget(b: dict | None) -> str:
     return f"{parts[0]} levels" + "".join(f" · {p}" for p in parts[1:]) + f", for {side}"
 
 
-def task_tip(key: str, budgets: dict | None = None) -> str:
-    """A task's hover card: its name, what it asks, how it is measured, whether it gives partial credit, who it plays
-    against and, where the board gives one, its budget of gold and levels."""
-    e, (_, name, what, measured, (partial, how), against) = html.escape, task_meta()[key]
-    return tip(e(name), e(what[:1].upper() + what[1:]), ("Measured", e(measured)), ("Partial credit", f'{"✓" if partial else "✗"} {e(how)}'),
-               ("Against", e(against)), ("Budget", e(budget((budgets or {}).get(key)))) if (budgets or {}).get(key) else "")
+def task_tip(key: str) -> str:
+    """Keep score headings short. The task browser carries the full rules."""
+    _, name, objective, *_ = task_meta()[key]
+    return tip(html.escape(name), html.escape(objective[:1].upper() + objective[1:]))
 
 
 def results_table(board: dict, rows: list[dict], empty: str, economy: bool = True) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, the combat mean and Economy before the task columns. A task's header and a cell each carry a hover card (the task;
-    the rating, its interval, sessions where a model has several, games and task measurements); a header sorts the rows by its column (data-v, site.js).
+    green by where it stands in its column, the combat mean and Economy before the task columns. Hover on a header
+    for the objective or a cell for its rating, interval and outcome. A header sorts the rows by its column (data-v, site.js).
     Where a row has an economy headline (the trading tasks' mean), one Economy column (headed by the coins) follows the
     mean: the four trading tasks are one test on the page, each task's rating in the cell's card. A model of several
     effort levels is one line (by_model), its levels under it, hidden until its toggle opens them. A release's row
@@ -1554,7 +1553,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
     tasks = [t for t in order if t in board.get("tasks", [])] + [t for t in board.get("tasks", []) if t not in order] or [t for t in order if t not in trading]
     fights, trades = [t for t in tasks if t not in trading], [t for t in tasks if t in trading]
     meta = task_meta()
-    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t, board.get("budgets"))}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
+    head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t)}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
                               if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in ts)
     # a column's greens span the models' own ratings where the table has models: against the baseline's 1000 every
     # model's cell is the same green
@@ -1574,8 +1573,8 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
             return f'<td class="dim" data-v="0" data-tip>{tip(name, e(x["status"]))}0</td>'
         measure = x.get("measure") or {}
         details = []
-        if x.get("n_sessions"):
-            details.append(f'{x["n_sessions"]} session' + ('s' if x["n_sessions"] != 1 else ''))
+        if x.get("n_sessions", 0) > 1:
+            details.append(f'{x["n_sessions"]} sessions')
         fixed = [s["verifier_rating"] for s in r.get("sessions", []) if s["task"] == t and not s.get("died") and s.get("verifier_rating") is not None]
         if fixed and len(fixed) == x.get("n_sessions"):
             details.append(f"verifier rating {round(sum(fixed) / len(fixed))}")
@@ -1762,23 +1761,32 @@ def economy_watch(board: dict) -> str:
 
 
 def task_cards(world: int, board: dict | None = None) -> str:
-    """The tasks as icon cards in their groups, each with its hover card, a fight's with a link to its replays on the map
-    (a trading task plays in the market's port: no replay; the four share one link, after their cards, to the top Economy
-    model's trading), six a row on a desktop, two on a phone."""
-    e, trading = html.escape, trading_tasks()
-    play = lambda key, name: "" if key in trading else f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays"></a>'  # noqa: E731
-    short = {"duel-kits": "Fixed-kit Duel", "duel-byok": "Free-kit Duel"}  # a card's one line; the hover card has the full name
+    """One group at a time, with the full measurement and rules inside each task."""
+    e = html.escape
     board = board if board is not None else league_board(HERE / "league.json")
-    card = lambda key, name, what, *_: (f'<li data-task="{e(key)}" data-tip>{task_tip(key, board.get("budgets"))}<img src="/sprite/task/{e(key)}.png" alt="" width="24" height="22">'
-                                        f'<b>{e(short.get(key, name))}</b><span class="dim">{e(what)}</span>{play(key, name)}</li>')
-    # a row a group: its name in the left column, its cards in the six columns beside it, so every row lines up
-    cells = []
-    for g, tasks in TASK_GROUPS:
-        cells.append(f'<li class="lg-group">{e(g)}{"<small> · 1 test</small>" if g == ECONOMY else ""}</li>')
-        cells += [card(*t) for t in tasks]
-        if g == ECONOMY and (to := economy_watch(board)):
-            cells.append(f'<li class="lg-eco-play"><a class="lg-play" href="{e(to)}" aria-label="Trading sessions" title="Watch the top Economy model trade"></a></li>')
-    return f'<ul class="lg-cards">{"".join(cells)}</ul>'
+    submissions = [r for r, _ in by_model(bench_rows(board)) if r["kind"] == "bench"]
+    controls, groups = [], []
+    for i, (group, tasks) in enumerate(TASK_GROUPS):
+        controls.append(f'<button type="button" aria-pressed="{str(i == 0).lower()}" aria-controls="tasks-{i}">{e(group)}</button>')
+        items = []
+        for key, name, objective, measured, (partial, how), against in tasks:
+            facts = [("Measured", measured), ("Partial credit" if partial else "Rule", how),
+                     ("Comparison", against)]
+            if cap := budget(board.get("budgets", {}).get(key)):
+                facts.append(("Budget", cap))
+            rules = "".join(f"<dt>{label}</dt><dd>{e(value)}</dd>" for label, value in facts)
+            actions = []
+            if any(trace_job(r.get("tasks", {}).get(key)) for r in submissions):
+                actions.append(f'<a class="lg-play" href="/bench?task={e(key)}#traces" aria-label="{e(name)} session trace">Trace</a>')
+            if group != ECONOMY:
+                actions.append(f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays" data-replays hidden>Replays</a>')
+            items.append(f'<li data-task="{e(key)}"><details name="task-rule"><summary>'
+                         f'<img src="/sprite/task/{e(key)}.png" alt="" width="32" height="28">'
+                         f'<b>{e(name)}</b><span>{e(objective)}</span></summary><dl>{rules}</dl></details><div class="task-links">{"".join(actions)}</div></li>')
+        if group == ECONOMY and (to := economy_watch(board)):
+            items.append(f'<li><a class="lg-play" href="{e(to)}">Watch trading sessions →</a></li>')
+        groups.append(f'<ul class="lg-cards" aria-label="{e(group)}" id="tasks-{i}">{"".join(items)}</ul>')
+    return f'<div class="task-filter" role="group" aria-label="Task type" hidden>{"".join(controls)}</div>{"".join(groups)}'
 
 
 def bench_models() -> dict[str, str]:
@@ -2076,7 +2084,7 @@ class Handler(BaseHTTPRequestHandler):
                 "bench.results": results_table(board, bench_rows(board), "No sessions yet.") if name == "bench" else "",
                 "bench.usage": usage_table(board) if name == "bench" else "",
                 "bench.charts": chart_data(board) if name == "bench" else "",
-                "bench.tasks": task_cards(s.default_world()) if name == "bench" else "",
+                "bench.tasks": task_cards(s.default_world(), board) if name == "bench" else "",
                 "bench.traces": trace_panel(board, q.get("trace", ""), q.get("task", ""), s.default_world(), s.bench_fights()) if name == "bench" else "",
                 "repo.clone": html.escape(s.links.get("repo") or f"https://github.com/<owner>/{s.repo}"), "repo.name": html.escape(s.repo)}
         who = self.signed_in()

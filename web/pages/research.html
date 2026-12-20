@@ -1,6 +1,6 @@
 <section class="hero small rs-hero">
   <h1>RL model</h1>
-  <p class="lead">One reinforcement learning policy plays all 16 combat tasks, from solo boss fights to 20-a-side Castle Wars. We train it in Rust and run the same weights in the live game.</p>
+  <p class="lead">One policy plays 16 combat tasks. The same weights run in the Rust simulator and the live game.</p>
   <nav class="page-links" aria-label="RL sections"><a href="#releases">Downloads</a><a href="#results">Results</a><a href="#training">Training</a><a href="#try">Run locally</a></nav>
 </section>
 
@@ -14,7 +14,7 @@
   <h2 class="lg-title">Combat results</h2>
   <div class="seg chips" role="group" aria-label="Releases" data-for="rl-results"><button type="button" class="on" data-v="latest">Latest five</button><button type="button" data-v="all">All</button></div>
   <div id="rl-results">{{research.results}}</div>
-  <p class="dim lg-key">Compare each release with the task baseline of 1000. See how the latest model fares against <a href="/bench">agent-written bots</a>.</p>
+  <p class="dim lg-key">Baseline 1000 per task · <a href="/bench">Compare with agent-written bots →</a></p>
 </section>
 
 <div class="pair lg-pair">
@@ -32,8 +32,8 @@
   </section>
   <section class="panel lg-panel" id="transfer">
     <h2 class="lg-title">Simulator to live game</h2>
-    <p>We replay recorded fights to check individual game mechanics. Then we compare baseline bots in the simulator and on the game server, measuring outcomes such as kills, damage and flag captures.</p>
-    <p>The two engines roll combat separately. Similar averages can hide differences in individual fights, especially for tactics the baselines rarely use.</p>
+    <p>We replay fights to check mechanics, then compare kills, damage and captures across both engines.</p>
+    <p>Combat rolls differ. Similar averages can hide discrepancies in rare tactics.</p>
     <a href="https://github.com/DJuboor/osrs-academy/blob/main/research/rl/tests/test_bench_parity.py">Read the comparison tests →</a>
   </section>
 </div>

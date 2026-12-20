@@ -60,6 +60,7 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 12px 
 .narrow { width: 100%; max-width: 560px; margin: 24px auto 0; }
 .hero { text-align: center; padding: 72px 8px 40px; }
 .hero.small { padding: 48px 8px 16px; }
+body:is([data-page=bench],[data-page=connect],[data-page=research]) .hero.small { padding: 30px 4px 8px; }
 .hero h1 { font-size: 48px; }
 .lead { font-size: 16px; max-width: 520px; margin: 12px auto; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 8px; }
@@ -75,8 +76,8 @@ main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 12px 
 .film { padding: 10px 3px; }
 .reel { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 /* the Bench's reel: a film's size on a desktop, its panel no wider than it; the full width on a phone */
-.lg-film { justify-self: center; width: 100%; max-width: 748px; }
-.lg-film .reel { max-width: 720px; margin: 0 auto; }
+#tasks > details { border-top: 1px solid #ffffff26; padding-top: 6px; margin-bottom: 0; }
+.lg-film .reel { max-width: 720px; margin: 12px auto; }
 
 .steps, .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -282,6 +283,21 @@ button.copy:hover { color: #fff; }
 .snippet { position: relative; }
 .snippet pre { margin-top: 4px; padding-right: 76px; min-height: 44px; }
 .snippet .copy { position: absolute; right: 6px; bottom: 6px; }
+.starters { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+.starters > div { min-width: 0; padding: 12px; background: #0003; border-top: 1px solid #7f6849; }
+.starters h3 { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 0 0 10px; font-size: 16px; }
+.starters small { font: normal 16px RuneScape, sans-serif; color: var(--dim); }
+.starters .snippet pre { margin: 10px 0 0; }
+.limits { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin: 10px 0 0; }
+.limits dt { color: var(--dim); }
+.limits dd { margin: 0; }
+.ai-tools details { border-top: 1px solid #ffffff26; }
+.ai-connect .snippet p { margin-top: 12px; }
+@media (max-width: 650px) {
+    .starters { grid-template-columns: 1fr; gap: 8px; }
+    .starters > div { padding: 10px; }
+    .limits { gap: 8px; }
+}
 .ai-copilot ol { margin: 8px 0; }
 .ai-tools h3 { margin: 16px 0 0; color: var(--orange); font-size: 16px; }
 .tools { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
@@ -292,7 +308,7 @@ button.copy:hover { color: #fff; }
 /* ---- the Bench (/bench) and the RL model (/rl): results tables, charts, the Open ladder, how bots see the game.
    The game's fonts are 16 units an em, drawn on whole pixels only at 16 px (or 32): every size here is one of those,
    so no text is resampled into a blur that reads as bold. ---- */
-.lg-title { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
+.lg-title { color: var(--yellow); font-size: 16px; margin-bottom: 10px; }
 .lg-panel h3 { margin: 12px 0 4px; color: var(--orange); font-size: 16px; font-weight: 400; }
 .lg-ver { margin: 6px 0 0; }
 .lg-key { margin: 6px 0 0; }
@@ -348,10 +364,10 @@ th[data-sort][aria-sort="descending"]::after { content: "\25BE"; }
 th[data-sort][aria-sort="ascending"]::after { content: "\25B4"; }
 /* a hover card: its content kept hidden in its element, shown at once as a small panel by site.js */
 .tip { display: none; }
-.tipcard { position: absolute; z-index: 30; max-width: 360px; padding: 6px 10px; color: var(--text); text-align: left; white-space: normal;
+.tipcard { position: absolute; z-index: 30; max-width: min(290px, 100vw - 20px); padding: 10px 12px; line-height: 1.4; color: var(--text); text-align: left; white-space: normal;
     background: url(/sprite/ui/461.png) rgb(80, 84, 96); background-blend-mode: multiply; border: 2px solid #1b1813; border-radius: 6px;
     box-shadow: 0 0 0 1px #6b6453, 0 4px 12px rgba(0, 0, 0, 0.6); }
-.tipcard b { display: block; color: var(--yellow); font-weight: 400; }
+.tipcard b { display: block; margin-bottom: 3px; color: var(--yellow); font-weight: 400; }
 .tipcard span { display: block; }
 .tipcard .kv { display: grid; grid-template-columns: 7.2em 1fr; column-gap: 8px; margin-top: 3px; }
 .tipcard .kv i { font-style: normal; color: var(--dim, #a89f8a); }
@@ -381,6 +397,11 @@ table.usage thead th, table.releases thead th { text-align: right; padding: 3px 
 table.usage thead th:first-child, table.releases thead th:first-child, table.releases thead th:nth-child(2), table.releases thead th:nth-child(4) { text-align: left; }
 table.releases td.wrap { white-space: normal; text-align: left; min-width: 16em; }
 table.releases td:nth-child(2) { text-align: left; }
+.release-links { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 4px 0; }
+.release-links summary { color: var(--dim); cursor: pointer; }
+.release-links details[open] { flex-basis: 100%; }
+.release-links a:first-child { color: var(--yellow); }
+.release-links a small { color: var(--dim); }
 /* a chart: drawn at its panel's width in the game's own colours, the grid recessive, a model its logo */
 .chart { margin-top: 4px; }
 .chart svg { display: block; overflow: visible; }
@@ -413,6 +434,13 @@ table.schema small { display: block; color: var(--dim); font-size: inherit; }
 .lg-method li { margin: 4px 0; }
 .lg-method b { color: var(--yellow); font-weight: 400; }
 .lg-panel p, .lg-panel li, .lg-hero .lead { text-wrap: pretty; }
+body[data-page=research] .lg-panel > .chips { margin: 0 0 10px; }
+@media (min-width: 761px) {
+    body:is([data-page=bench],[data-page=research],[data-page=connect]) .panel { padding: 16px 18px; }
+    body[data-page=research] .lg-panel > .chips { float: right; margin-top: -35px; }
+    body[data-page=research] .lg-panel > .chips + div { clear: both; }
+    .results-wrap .results td, .results-wrap .results tbody th { padding-block: 5px; }
+}
 .credits-list { list-style: none; padding: 0; margin: 6px 0; }
 .credits-list li { margin: 2px 0; }
 /* the Open ladder: the ratings, the recent matches and the tournaments one under another, each shown only with
@@ -433,34 +461,38 @@ table.ld-table tr.ref td { color: var(--cyan); }
    name lines up; a card's one-line ask and the rest of its task in its hover card. The Economy's four (one test) have an
    orange edge. A phone takes two a row with the ask under the name. */
 .lg-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
-.lg-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }
-.lg-cards li { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; margin: 0; padding: 0 8px;
-    background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(0, 0, 0, 0.45); border-radius: 4px; }
-.lg-cards li.lg-group { grid-column: 1; background: none; border: 0; padding: 0 2px; color: var(--orange); white-space: nowrap; }
-.lg-cards li.lg-group small { color: var(--dim); font-size: inherit; }
-.lg-cards img { width: 24px; height: 22px; flex: none; object-fit: scale-down; image-rendering: pixelated; }
-.lg-cards b { font-weight: normal; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.lg-cards span.dim { display: none; font-family: RuneScapeSmall, RuneScape, sans-serif; font-size: 16px; }
-/* a card's play mark at its right end: the task's replays on the map */
-.lg-play { margin-left: auto; flex: none; display: grid; place-items: center; width: 20px; height: 28px; }
-.lg-play::after { content: "\25B6"; color: var(--orange); font-size: 11px; }
-.lg-play:hover::after { color: var(--yellow); }
-.lg-cards li.lg-eco-play { background: none; border: 0; padding: 0; }
-.lg-eco-play .lg-play { margin-left: 0; }
-@media (max-width: 1100px) {
-    .lg-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .lg-cards li.lg-group { grid-column: 1 / -1; height: 24px; margin-top: 4px; }
+.task-filter { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 12px; }
+.task-filter button { font: inherit; color: var(--dim); background: transparent; cursor: pointer; padding: 6px 14px;
+    border: 1px solid transparent; border-bottom-color: #655943; }
+.task-filter button:hover, .task-filter button[aria-pressed=true] { background: #211d18; color: var(--yellow); border-color: #846b42; }
+.lg-cards { margin: 0; padding: 0; list-style: none; }
+.lg-cards li { display: flex; margin: 0; align-items: flex-start; border-top: 1px solid #ffffff17; }
+.lg-cards details { flex: 1; min-width: 0; }
+.lg-cards summary { display: grid; grid-template-columns: 32px minmax(164px, 22%) 1fr 20px; align-items: center; gap: 14px;
+    padding: 9px 10px; cursor: pointer; list-style: none; }
+.lg-cards summary::-webkit-details-marker { display: none; }
+.lg-cards summary::after { content: "+"; color: var(--orange); text-align: center; }
+.lg-cards details[open] summary::after { content: "−"; }
+.lg-cards details[open], .lg-cards summary:hover { background: #0003; }
+.lg-cards summary span { color: var(--dim); }
+.lg-cards img { object-fit: contain; image-rendering: pixelated; }
+.lg-cards dl { display: grid; grid-template-columns: 112px 1fr; gap: 6px 10px; padding: 0 12px 14px 56px; margin: 0; }
+.lg-cards dt { color: var(--orange); }
+.lg-cards dd { margin: 0; }
+.task-links { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.task-links:empty { display: none; }
+.lg-play { margin-left: auto; padding: 12px; color: var(--orange); }
+.lg-play:hover { color: var(--yellow); }
+@media (max-width: 680px) {
+    .task-filter { gap: 0; }
+    .task-filter button { flex: 1; padding: 6px 2px; }
+    .lg-cards summary { grid-template-columns: 28px 1fr 16px; gap: 3px 8px; padding: 9px 3px; }
+    .lg-cards summary span { grid-area: 2 / 2 / 3 / 4; }
+    .lg-cards dl { grid-template-columns: 1fr; padding: 0 6px 12px 39px; gap: 2px; }
+    .lg-cards dd { margin-bottom: 6px; }
+    .task-links { flex-direction: column; }
+    .lg-play { padding: 9px 4px 8px 8px; }
 }
-@media (max-width: 760px) {
-    .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lg-cards li.lg-group { grid-column: 1 / -1; margin-top: 8px; }
-    .lg-cards li { display: grid; grid-template-columns: 24px 1fr 20px; align-items: center; column-gap: 8px; height: auto; min-height: 40px; padding: 4px 4px 4px 8px; }
-    .lg-cards b { grid-column: 2; }
-    .lg-cards span.dim { display: block; grid-column: 2; }
-    .lg-cards img { grid-row: 1 / 3; }
-    .lg-play { grid-column: 3; grid-row: 1 / 3; }
-}
-@media (max-width: 420px) { .lg-cards { grid-template-columns: 1fr; } }
 /* one chart card: which chart, and Best or All */
 .lg-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 /* Traces: one session's transcript. The models on its task as chips over it (rated ones solid, green above the
@@ -547,7 +579,7 @@ main > *, .pair > * { min-width: 0; }
     .hero { padding: 40px 4px 24px; }
     .hero h1 { font-size: 32px; }
     .bar { padding: 8px 10px; gap: 6px 8px; }
-    .bar nav { order: 3; flex-basis: 100%; }
+    .bar nav { order: 3; flex-basis: 100%; justify-content: center; gap: 0 14px; }
     .bar .play { margin-left: auto; }
     .bar .signin, .bar .acct { margin-left: auto; }
     .bar .signin + .play, .bar .acct + .play { margin-left: 0; }
@@ -712,9 +744,9 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 /* Shortcuts on the research and connection pages */
 .page-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 12px auto 0; }
 .page-links a, .entry-guide summary { color: var(--orange); cursor: pointer; }
-.page-links a { padding: 6px 12px; border: 1px solid #665947; background: #15120fcc; }
+.page-links a { padding: 6px 12px; border-bottom: 2px solid #806641; background: #15120fcc; }
 .page-links a:hover, .page-links a:focus-visible, .entry-guide summary:hover { color: var(--yellow); background: #3b332a; }
-.entry-guide { margin: 8px 0; }
+.entry-guide:not(.panel) { margin: 8px 0; }
 .entry-guide summary { padding: 6px 0; }
 #tournaments h4 { font: inherit; color: var(--yellow); margin: 12px 0 4px; }
 #tournaments { margin-bottom: 12px; }
@@ -724,7 +756,8 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 .ai-connect .tabs button { flex: auto; min-height: 36px; }
 .ai-bot .snippet pre:not(:has(+ .copy)) { padding-right: 8px; }
 @media (max-width: 640px) {
-    .page-links a { padding: 8px 10px; }
+    .page-links { gap: 2px; }
+    .page-links a { padding: 8px 6px; flex: auto; }
     table.releases thead { display: none; }
     table.releases, table.releases tbody { display: block; }
     table.releases tr:not([hidden]) { display: grid; grid-template-columns: 1fr auto; padding: 8px 4px; gap: 2px; }

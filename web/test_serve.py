@@ -172,14 +172,10 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     assert [serve.row_name(r, board) for r in rows] == ["Opus 5.5", "Baseline", "RL v1.10.0", "B"]
     assert serve.row_name(board["rows"][5]) == "RL (r39-v7-s1/u00500)" and len(serve.bench_rows(board, every_rl=True)) == 6
     html = serve.results_table(board, rows, "none yet")
-    # And a column a task by its icon, sortable, its hover card the task: what it asks, how it is measured, partial credit,
-    # who it plays (each label in its own column, so a long line wraps under its text)
-    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span><span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>'
-            '<span class="kv"><i>Partial credit</i><span>✓ waves cleared, Jad&#x27;s hitpoints taken</span></span>'
-            '<span class="kv"><i>Against</i><span>same seeds as every bot</span></span>'
+    # Sortable headings show the objective without covering the scores with full rules.
+    assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Fight Caves</b><span>Clear the waves and defeat Jad quickly</span>'
             '</span><img src="/sprite/task/jad.png"') in html
-    # (a task without partial credit says so with a cross, then how it is settled)
-    assert '<i>Partial credit</i><span>✗ a draw counts half</span>' in serve.task_tip("duel-kits")
+    assert "Partial credit" not in html and "Measured" not in html
     assert '<th scope="col" data-sort aria-sort="descending">Mean</th>' in html
     # And a cell its rating shaded in its column, its sort value, and a hover card: the task, rating and interval, games and
     # win share, and the measurement where it is no win rate
@@ -289,15 +285,15 @@ def test_a_models_trading_sessions_are_watched_from_one_link_on_its_economy_card
     assert "Watch" not in serve.results_table(board, serve.bench_rows(board), "none")
 
 
-def test_a_tasks_hover_card_states_its_budget_where_the_board_gives_one():
+def test_a_tasks_details_state_its_budget_where_the_board_gives_one():
     # Given a board with the brackets of v0.3's budgets
     board = {"tasks": [], "rows": [], "budgets": {"duel-byok": {"seats": 1, "brackets": [[1_000_000, 350], [10_000_000, 450], [100_000_000, 560], [None, 693]]},
                                                   "stealing-creation": {"seats": 20, "brackets": [[0, 6000], [0, 8000], [0, 10000]]}}}
     cards = serve.task_cards(6, board)
     # Then each such task's card says it, and a task without one says nothing
-    assert "<i>Budget</i><span>1M and 350 levels · 10M and 450 · 100M and 560 · any gear, maxed, for the fighter</span>" in cards
-    assert "<i>Budget</i><span>6,000 levels · 8,000 · 10,000, for a side</span>" in cards
-    assert cards.count("<i>Budget</i>") == 2 and "Budget" not in serve.task_cards(6, {"tasks": [], "rows": []})
+    assert "<dt>Budget</dt><dd>1M and 350 levels · 10M and 450 · 100M and 560 · any gear, maxed, for the fighter</dd>" in cards
+    assert "<dt>Budget</dt><dd>6,000 levels · 8,000 · 10,000, for a side</dd>" in cards
+    assert cards.count("<dt>Budget</dt>") == 2 and "Budget" not in serve.task_cards(6, {"tasks": [], "rows": []})
 
 
 def test_the_trading_tasks_share_one_watch_after_their_cards(tmp_path, monkeypatch):
@@ -306,12 +302,7 @@ def test_the_trading_tasks_share_one_watch_after_their_cards(tmp_path, monkeypat
     board = trading_traces(tmp_path)
     # Then the Economy row ends in one play link, to that model's economy page
     cards = serve.task_cards(6, board)
-    assert cards.endswith('<li class="lg-eco-play"><a class="lg-play" href="/bench/economy?model=claude-opus-5-5" aria-label="Trading sessions" '
-                          'title="Watch the top Economy model trade"></a></li></ul>')
-    # And with no trace there is none
-    for f in tmp_path.iterdir():
-        f.unlink()
-    assert "lg-eco-play" not in serve.task_cards(6, board)
+    assert cards.endswith('<li><a class="lg-play" href="/bench/economy?model=claude-opus-5-5">Watch trading sessions →</a></li></ul>')
 
 
 def test_a_models_economy_page_shows_its_four_trading_tasks(tmp_path, monkeypatch):
@@ -384,13 +375,12 @@ def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base, monkey
 
 
 def test_the_bench_opens_with_results_and_links_to_tasks_and_tournaments(base):
-    # The page top to bottom: results, tasks, the reel, the chart, the
-    # traces, cost and token usage, how bots see the game, the Open ladder, the method and the citation
+    # Examples live inside Tasks, leaving the chart and trace visible below.
     bench = ask(base + "/bench")[2].decode()
-    order = ['id="results"', 'id="tasks"', "lg-film", 'id="charts"', 'id="traces"', 'id="usage"', 'id="bots"', 'id="ladder"', 'id="method"', 'id="cite"']
+    order = ['id="results"', 'id="tasks"', "lg-film", 'id="bots"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="ladder"', 'id="method"', 'id="cite"']
     at = [bench.index(x) for x in order]
     assert at == sorted(at) and all(bench.count(x) == 1 for x in order[1:])
-    assert ".lg-film { justify-self: center; width: 100%; max-width: 748px; }" in (serve.HERE / "static" / "site.css").read_text()
+    assert '<details class="lg-film entry-guide">' in bench
 
 
 TRACE = {"job": "h-jad-1", "model": "claude-haiku-5-5", "effort": "max", "task": "jad", "steps": 38, "cost_usd": 0.3449, "seconds": 822,
@@ -429,6 +419,12 @@ def test_each_labs_model_shows_its_makers_logo_and_a_count_beside_a_rating_says_
     # and a trace's measurement with a count (Castle Wars' captures) says the count, not the near-certain win rate
     assert serve.trace_said("measured 100% won, 6.3 captures to 0.0\n") == "6.3 captures to 0.0"
     assert serve.trace_said("measured 83% won") == "83% won"
+
+
+def test_task_links_only_offer_a_trace_when_one_is_available(tmp_path, monkeypatch):
+    monkeypatch.setattr(serve, "TRACES", tmp_path / "traces")
+    cards = serve.task_cards(6, traced_board(tmp_path))
+    assert re.findall(r'href="/bench\?task=([^"]+)#traces"', cards) == ["jad"]
 
 
 def test_the_traces_panel_shows_a_sessions_transcript_with_its_models_its_tasks_and_its_measurements(tmp_path, monkeypatch):
@@ -523,21 +519,20 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     assert groups["Team PvE"] == ["corp", "kalphite-king", "rise-of-the-six"]
     fights = lambda ts: sorted(t for t in ts if t not in groups["Economy"])  # noqa: E731 (the board carries the trading tasks once a model has played them)
     assert fights(serve.task_order()) == fights(serve.league_board(serve.HERE / "league.json")["tasks"])
-    # And a card is the task's icon and name, one small row, the groups' names cells in the one grid of six columns; what the
-    # task asks, how it is measured, partial credit and who it plays in its hover card; and it links the task's replays
     cards = serve.task_cards(6)
-    assert re.findall(r'<li class="lg-group">([^<]+)', cards) == ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE", "Economy"]
-    assert ('<li data-task="jad" data-tip><span class="tip"><b>Fight Caves</b><span>Waves to Jad, faster for a kill</span>'
-            '<span class="kv"><i>Measured</i><span>Jad kills, kill time, waves cleared</span></span>') in cards
-    assert '</span><img src="/sprite/task/jad.png" alt="" width="24" height="22"><b>Fight Caves</b><span class="dim">waves to Jad, faster for a kill</span>' in cards
-    css = (serve.HERE / "static" / "site.css").read_text()
-    assert "grid-template-columns: 104px repeat(6, minmax(0, 1fr)); gap: 4px 6px; }" in css and ".lg-cards span.dim { display: none;" in css
-    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays"></a>' in cards
-    assert "kit under 1M at 350 combat levels, 10M at 450, 100M at 560, or any at all 99" in cards and "Fixed-kit Duel Arena" in cards
-    assert "Minigames" not in cards and "Fight Caves" in cards and "Inferno" in cards
-    # And the trading tasks are one test, Economy: their cards edged, each its card, no replays to link
-    assert '<li data-task="source" data-tip><span class="tip"><b>Sourcing</b>' in cards and "an order of 4 to 6 items" in cards
-    assert "task=flip" not in cards and cards.count('class="lg-play"') == 16 + ('class="lg-eco-play"' in cards)
+    labels = ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE", "Economy"]
+    assert re.findall(r'<ul class="lg-cards" aria-label="([^"]+)"', cards) == labels
+    for i, label in enumerate(labels):
+        assert f'aria-controls="tasks-{i}">{label}</button>' in cards and f'id="tasks-{i}"' in cards
+    assert cards.count('<details name="task-rule">') == 20
+    assert '<dt>Measured</dt><dd>Jad kills, kill time, waves cleared</dd>' in cards
+    assert '<dt>Partial credit</dt><dd>waves cleared, Jad&#x27;s hitpoints taken</dd>' in cards
+    assert '<dt>Rule</dt><dd>a draw counts half</dd>' in cards
+    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays" data-replays hidden>Replays</a>' in cards
+    assert 'an order of 4 to 6 items' in cards
+    assert "replays=bench&amp;task=flip" not in cards and cards.count(' replays" data-replays hidden>Replays') == 16
+    # An empty replay feed leaves all replay links hidden.
+    assert cards.count('data-replays hidden') == 16
     # And each task's card shows the task's own icon, one for every task
     assert '<img src="/sprite/task/zuk.png"' in cards
     assert all((serve.HERE.parent / f"server/data/academy/sprites/task/{t}.png").is_file() for t in serve.task_order())

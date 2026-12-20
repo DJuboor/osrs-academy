@@ -576,23 +576,23 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, foll
                 />
             )}
             {open === "info" && <InfoBox fold={fold} />}
-            <div className="live-tabs" role="tablist">
-                <a className="live-tab live-home rs-border rs-background" href="/" title="Website">
-                    {PHONE ? SITE.replace(/^OSRS /, "") : SITE}
+            <div className="live-tabs" role="group" aria-label="Map controls">
+                <a className="live-tab live-home" href="/" title="Website">
+                    {SITE.replace(/^OSRS /, "")}
                 </a>
                 {tabs.map(([t, label]) => (
-                    <div
+                    <button
                         key={t}
-                        role="tab"
-                        aria-selected={open === t}
-                        className={"live-tab rs-border rs-background" + (t === "info" ? " live-info" : "") + (open === t ? " on" : "")}
+                        type="button"
+                        aria-pressed={open === t}
+                        className={"live-tab" + (t === "info" ? " live-info" : "") + (open === t ? " on" : "")}
                         title={t === "info" ? label : undefined}
                         aria-label={t === "info" ? label : undefined}
                         onClick={() => choose(t)}
                     >
                         {t === "live" && <span className={"live-dot " + live.status} />}
                         {t === "info" ? "?" : label}
-                    </div>
+                    </button>
                 ))}
             </div>
         </div>
@@ -608,96 +608,84 @@ function LivePanel({ live, fold, mine }: { live: LiveMap; fold: () => void; mine
     const total = live.worlds.find((w) => w.id === live.world)?.players ?? KINDS.reduce((n, [k]) => n + count(live.counts, k), 0);
     return (
         <div className="live-panel live-box rs-border rs-background">
-            <div className="live-header" onClick={fold}>
-                <span className={"live-dot " + live.status} />
-                <span className="live-title">Live</span>
-                <span className="live-host" title="Five minutes behind">
-                    5 min behind
-                </span>
-                <span className="live-toggle">-</span>
-            </div>
-            <>
-                    <div className="live-step" role="group" aria-label="Roofs">
-                        <button className={"live-button" + (live.roofs ? " on" : "")} onClick={() => live.setRoofs(true)}>
-                            Roofs on
-                        </button>
-                        <button className={"live-button" + (live.roofs ? "" : " on")} onClick={() => live.setRoofs(false)}>
-                            Roofs off
-                        </button>
-                        {live.game() && <GameButton />}
-                    </div>
-                    <div className="live-worlds" role="group" aria-label="World">
-                        {live.worlds.map((w) => (
-                            <button
-                                key={w.id}
-                                className={"live-button" + (w.id === live.world ? " on" : "")}
-                                disabled={!w.online}
-                                onClick={() => live.setWorld(w.id)}
-                            >
-                                {w.name} <span className="live-dim">{w.online ? fmt(w.players) : "off"}</span>
-                            </button>
-                        ))}
-                    </div>
-                    {live.error && <div className="live-error">{live.error}</div>}
-                    <Yours live={live} mine={mine} />
-                    <div className="live-stats" title={KINDS.map(([k, name]) => `${name} ${fmt(count(live.counts, k))}`).join(" · ")}>
-                        <span className="live-value">{fmt(total)}</span> online
-                    </div>
-                    {followed && (
-                        <div className="live-follow">
-                            Following <span className="live-name">{live.nameOf(followed)}</span>
-                            {!live.followedInView() && <span className="live-dim"> (finding)</span>}
-                            <button className="live-button" onClick={() => live.unfollow()}>
-                                Stop
-                            </button>
-                        </div>
-                    )}
-                    <div className="live-step">
-                        <button className="live-button" disabled={!players.length} onClick={() => live.followAdjacent(-1)}>
-                            Prev
-                        </button>
-                        <button className="live-button" disabled={!players.length} onClick={() => live.followAdjacent(1)}>
-                            Next
-                        </button>
-                    </div>
-                    <input
-                        className="live-search"
-                        placeholder="Find a player..."
-                        value={search}
-                        maxLength={12}
-                        onChange={(e) => {
-                            live.playerFilter = e.target.value;
-                            setSearch(e.target.value);
-                            setShown(50);
-                        }}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter" && players.length) live.goToPlayer(players[0][0]);
-                        }}
-                    />
-                    <div
-                        className="live-players"
-                        onScroll={(e) => {
-                            const l = e.currentTarget;
-                            if (l.scrollTop + l.clientHeight >= l.scrollHeight - 100) setShown((n) => n + 50);
-                        }}
+            <button type="button" className="live-header" onClick={fold} aria-label="Collapse live players">
+                <span className="live-title">Players</span>
+                <span className="live-host">5 min delay</span>
+                <span className="live-toggle">−</span>
+            </button>
+            <div className="live-worlds" role="group" aria-label="World">
+                {live.worlds.map((w) => (
+                    <button
+                        key={w.id}
+                        className={"live-button" + (w.id === live.world ? " on" : "")}
+                        disabled={!w.online}
+                        onClick={() => live.setWorld(w.id)}
                     >
-                        {players.slice(0, shown).map(([key, x, z, level]) => {
-                            const row = live.rows.get(key);
-                            return (
-                                <div
-                                    key={key}
-                                    className={"live-player" + (key === followed ? " followed" : "")}
-                                    title={`${x}, ${z}${level > 0 ? `, floor ${level}` : ""}`}
-                                    onClick={() => live.goToPlayer(key)}
-                                >
-                                    <span className="live-name">{live.nameOf(key)}</span>
-                                    {row?.combat ? <span className="live-dim">cb {row.combat}</span> : null}
-                                </div>
-                            );
-                        })}
-                        {!players.length && <div className="live-dim live-more">{live.rosterAt < 0 ? "Waiting for world..." : "No players"}</div>}
-                    </div>
-            </>
+                        {w.name} <span className="live-dim">{w.online ? fmt(w.players) : "off"}</span>
+                    </button>
+                ))}
+            </div>
+            {live.error && <div className="live-error">{live.error}</div>}
+            <Yours live={live} mine={mine} />
+            {followed && (
+                <div className="live-follow">
+                    Following <span className="live-name">{live.nameOf(followed)}</span>
+                    {!live.followedInView() && <span className="live-dim"> (finding)</span>}
+                    <button className="live-button" onClick={() => live.unfollow()}>
+                        Stop
+                    </button>
+                </div>
+            )}
+            <div className="live-find">
+                <input
+                    className="live-search"
+                    aria-label="Find a player"
+                    placeholder="Find a player…"
+                    value={search}
+                    maxLength={12}
+                    onChange={(e) => {
+                        live.playerFilter = e.target.value;
+                        setSearch(e.target.value);
+                        setShown(50);
+                    }}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter" && players.length) live.goToPlayer(players[0][0]);
+                    }}
+                />
+                <button className="live-button" aria-label="Previous player" title="Previous player" disabled={!players.length} onClick={() => live.followAdjacent(-1)}>‹</button>
+                <button className="live-button" aria-label="Next player" title="Next player" disabled={!players.length} onClick={() => live.followAdjacent(1)}>›</button>
+            </div>
+            <div
+                className="live-players"
+                onScroll={(e) => {
+                    const l = e.currentTarget;
+                    if (l.scrollTop + l.clientHeight >= l.scrollHeight - 100) setShown((n) => n + 50);
+                }}
+            >
+                {players.slice(0, shown).map(([key, x, z, level]) => {
+                    const row = live.rows.get(key);
+                    return (
+                        <button
+                            type="button"
+                            key={key}
+                            className={"live-player" + (key === followed ? " followed" : "")}
+                            title={`${x}, ${z}${level > 0 ? `, floor ${level}` : ""}`}
+                            onClick={() => live.goToPlayer(key)}
+                        >
+                            <span className="live-name">{live.nameOf(key)}</span>
+                            {row?.combat ? <span className="live-dim">cb {row.combat}</span> : null}
+                        </button>
+                    );
+                })}
+                {!players.length && <div className="live-dim live-more">{live.rosterAt < 0 ? "Waiting for world..." : search ? "No matches" : "No players"}</div>}
+            </div>
+            <div className="live-stats" title={KINDS.map(([k, name]) => `${name} ${fmt(count(live.counts, k))}`).join(" · ")}>
+                <span>{fmt(total)} online</span>
+                {live.game() && <GameButton />}
+                <button className="live-button" aria-pressed={live.roofs} onClick={() => live.setRoofs(!live.roofs)}>
+                    Roofs {live.roofs ? "on" : "off"}
+                </button>
+            </div>
         </div>
     );
 }

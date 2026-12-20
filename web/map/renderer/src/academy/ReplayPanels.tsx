@@ -955,12 +955,11 @@ export function ReplaysBox(props: {
     }
     return (
         <div className="live-panel live-box rs-border rs-background rp-box">
-            <div className="live-header" onClick={fold}>
-                <span className="live-dot open" />
+            <button type="button" className="live-header" aria-label="Collapse replays" onClick={fold}>
                 <span className="live-title">Replays</span>
                 <span className="live-host">{worldName}</span>
-                <span className="live-toggle">-</span>
-            </div>
+                <span className="live-toggle">−</span>
+            </button>
             <div className="live-worlds" role="group" aria-label="Replays">
                 {VIEWS.map(([v, label]) => (
                     <button
@@ -972,16 +971,22 @@ export function ReplaysBox(props: {
                     </button>
                 ))}
             </div>
-            <input
-                className="live-search"
-                placeholder="Find a bot..."
-                value={search}
-                maxLength={64}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter" && search.trim()) setList("bot", search.trim());
-                }}
-            />
+            {view === "bot" && (
+                <form className="live-find" onSubmit={(e) => {
+                    e.preventDefault();
+                    if (search.trim()) setList("bot", search.trim());
+                }}>
+                    <input
+                        className="live-search"
+                        aria-label="Bot name"
+                        placeholder="Find a bot…"
+                        value={search}
+                        maxLength={64}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <button type="submit" className="live-button" disabled={!search.trim()}>Find</button>
+                </form>
+            )}
             {watching && (
                 <div className="live-follow">
                     Watching <span className="live-name rp-ellipsis">{watching.title}</span>

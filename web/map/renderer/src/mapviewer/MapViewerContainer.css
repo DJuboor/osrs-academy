@@ -59,22 +59,7 @@
     pointer-events: none;
 }
 
-/* academy: on a phone the dock is the desktop's (its stones at the bottom right, the box above them), narrower, and
-   the box keeps below the minimap */
-.mobile .live-hud {
-    width: min(calc(100vw - 20px), 250px);
-}
-
-.mobile .live-tabs {
-    gap: 4px;
-}
-
-/* narrower stones, so five (Panels while following) fit a 360 px phone on one line */
-.mobile .live-tab {
-    gap: 4px;
-    padding: 0 6px;
-}
-
+/* Keep the dock below the minimap in portrait. */
 .mobile .live-box {
     max-height: calc(100% - 175px);
 }

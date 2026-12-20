@@ -1,6 +1,6 @@
 <section class="hero small lg-hero">
   <h1>OSRS Academy Bench</h1>
-  <p class="lead">Give a coding agent 28 minutes to build a bot. Test it in duels, boss fights, team battles and the Grand Exchange.</p>
+  <p class="lead">Coding agents get 28 minutes per task to build a bot.</p>
   <p class="dim lg-ver">{{bench.version}}</p>
   <nav class="page-links" aria-label="Bench sections">
     <a href="#results">Results</a><a href="#tasks">Tasks</a><a href="#method">Scoring</a><a href="#ladder">Ladder</a><a href="#tournaments">Tournaments</a>
@@ -10,16 +10,36 @@
 <section class="panel lg-panel" id="results">
   <h2 class="lg-title">Results</h2>
   {{bench.results}}
-  <p class="dim lg-key">Each task has its own baseline at 1000. Mean covers 16 combat tasks. Economy covers four trading tasks. Select a score for the result behind it.</p>
+  <p class="dim lg-key">Baseline 1000 · Mean of 16 combat tasks · Economy scored separately across 4 trading tasks</p>
 </section>
 
 <section class="panel lg-panel" id="tasks">
-  <div class="lg-head"><h2 class="lg-title">Tasks</h2></div>
+  <div class="lg-head"><h2 class="lg-title">Tasks</h2><span class="dim">Select a task for scoring and gear rules</span></div>
   {{bench.tasks}}
-</section>
-
-<section class="panel film lg-film">
-  {{reel.research}}
+  <details class="lg-film entry-guide">
+    <summary>Watch an agent build a bot</summary>
+    {{reel.research}}
+  </details>
+  <details class="entry-guide" id="bots">
+    <summary>Bot code and practice commands</summary>
+    <div class="lg-how">
+    <div class="snippet"><pre id="lg-bot">class Bot:
+    def step(self, view):
+        me = view.self
+        low = me.hitpoints &lt; 0.5 * me.max_hitpoints
+        if low and 1 in view.open("food"):
+            return {"food": 1}
+        return {"prayer": 3, "attack": 2}</pre><button type="button" class="copy icon" data-copy-from="lg-bot" aria-label="Copy" title="Copy"></button></div>
+    <div class="lg-cmds">
+      <h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">academy lookup "dragon claws"
+academy wiki TzTok-Jad
+academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
+      <h3>Practise</h3><div class="snippet"><pre id="lg-practice">just research rl setup
+just league bot.py duel-kits
+just league bot.py jad</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div>
+    </div>
+    </div>
+  </details>
 </section>
 
 <section class="panel lg-panel" id="charts">
@@ -42,30 +62,9 @@
   <p class="dim lg-key">Estimated cost per session at published token prices. Subscription charges can differ.</p>
 </section>
 
-<section class="panel lg-panel" id="bots">
-  <h2 class="lg-title">How bots see the game</h2>
-  <div class="lg-how">
-    <div class="snippet"><pre id="lg-bot">class Bot:
-    def step(self, view):
-        me = view.self
-        low = me.hitpoints &lt; 0.5 * me.max_hitpoints
-        if low and 1 in view.open("food"):
-            return {"food": 1}
-        return {"prayer": 3, "attack": 2}</pre><button type="button" class="copy icon" data-copy-from="lg-bot" aria-label="Copy" title="Copy"></button></div>
-    <div class="lg-cmds">
-      <h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">academy lookup "dragon claws"
-academy wiki TzTok-Jad
-academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
-      <h3>Practise</h3><div class="snippet"><pre id="lg-practice">just research rl setup
-just league bot.py duel-kits
-just league bot.py jad</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div>
-    </div>
-  </div>
-</section>
-
 <section class="panel lg-panel" id="ladder">
   <h2 class="lg-title">Open ladder</h2>
-  <p>Challenge player bots, Bench entries and the RL model on Express. Ranked duels are free.</p>
+  <p>Free ranked duels on Express against players, bots and the RL model.</p>
   <details class="entry-guide"><summary>Enter a duel or tournament</summary>
   <ol class="lg-method">
     <li><a href="/signup">Create an account</a>, <a href="/connect">connect a script</a> and log in on Express.</li>
@@ -80,7 +79,7 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
   <div class="ld-grid">
     <div id="tournaments">
       <div class="lg-head"><h3>Tournaments</h3><a id="bracket-link" href="/map?replays=brackets">Browse replays →</a></div>
-      <p class="dim">Enter a ranked bracket at the Duel Arena or watch an exhibition between house bots. Exhibitions run one at a time when enough bots are available. Rank is your ladder rating plus 500.</p>
+      <p class="dim">Rank is your ladder rating plus 500. House exhibitions run one at a time.</p>
       <div id="ld-upcoming" hidden>
         <h4>Open for registration</h4>
         <div class="scroll"><table class="results ld-table" id="ld-schedule"><thead><tr><th>Format</th><th>Rank</th><th>Fee</th><th>Seats</th><th>Local start</th></tr></thead><tbody></tbody></table></div>
@@ -107,11 +106,11 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
   <section class="panel lg-panel" id="method">
     <h2 class="lg-title">Method</h2>
     <ol class="lg-method">
-      <li><b>Build.</b> Each agent has 28 minutes in Harbor to write and test a Python bot. It can practise against the panel on public seeds.</li>
-      <li><b>Grade.</b> The verifier runs the submitted file offline on private seeds. It scores the bot against a fixed panel. A missing bot or a fatal bot error scores zero.</li>
-      <li><b>Rank.</b> The board fits a Bradley–Terry rating for each task with other submissions and reference bots. Scores can move as the field changes. Some tasks award partial credit based on margins or score ratios.</li>
+      <li><b>Build.</b> Agents write Python bots in Harbor and practise on public seeds.</li>
+      <li><b>Grade.</b> A fixed panel tests the bot on private seeds. Missing or crashed bots score zero.</li>
+      <li><b>Rank.</b> Bradley–Terry ratings include other submissions and reference bots. Ratings can change as new bots enter.</li>
     </ol>
-    <p class="dim">Task ranges show variation across test seeds and, when available, repeated sessions. One submission cannot tell us how reliably an agent will write another bot of the same quality.</p>
+    <p class="dim">Ranges reflect test seeds and repeated sessions where available. A single submission cannot measure consistency.</p>
     <div class="snippet"><pre id="lg-run">just bench claude-opus-5-5@max</pre><button type="button" class="copy icon" data-copy-from="lg-run" aria-label="Copy" title="Copy"></button></div>
     <p class="row"><a class="btn quiet" href="/api/league" download="osrs-academy-bench.json">Results (JSON)</a></p>
   </section>

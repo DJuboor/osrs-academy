@@ -121,7 +121,9 @@ function connect() {
                 if (!item.hidden) matched++;
             }
             count += matched;
-            list.hidden = list.previousElementSibling.hidden = list.previousElementSibling.previousElementSibling.hidden = !matched;
+            const group = list.closest('details');
+            group.hidden = !matched;
+            group.open = !!term && !!matched;
         }
         $('#tool-count').textContent = !term ? '' : count ? count + (count === 1 ? ' tool found' : ' tools found') : 'No matching tools. Try a shorter name.';
     });
@@ -742,7 +744,7 @@ tipCard.setAttribute('role', 'tooltip');
 tipCard.hidden = true;
 document.body.append(tipCard);
 let tipFor = null, tipTimer = 0;
-const TIP_GRACE = 400;  // ms a card with a link waits before another element's card takes its place
+const TIP_GRACE = 220;  // ms a card with a link waits before another element's card takes its place
 function showTip(el) {
     clearTimeout(tipTimer);
     if (tipFor === el) return;
@@ -753,7 +755,8 @@ function showTip(el) {
     tipCard.hidden = false;
     const r = el.getBoundingClientRect(), w = tipCard.offsetWidth, h = tipCard.offsetHeight;
     const x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
-    const y = r.bottom + 6 + h > innerHeight - 8 && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6;
+    const above = r.top - h - 6 > 8 && (el.matches('thead th') || r.bottom + 6 + h > innerHeight - 8);
+    const y = above ? r.top - h - 6 : r.bottom + 6;
     tipCard.style.left = `${x + scrollX}px`;
     tipCard.style.top = `${y + scrollY}px`;
     tipCard.classList.toggle('up', y < r.top);
@@ -772,6 +775,7 @@ document.addEventListener('pointerover', e => {
         tipTimer = setTimeout(() => el ? showTip(el) : hideTip(true), TIP_GRACE);
     } else if (el) showTip(el); else if (tipFor) hideTip();
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipFor) hideTip(true); });
 document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else if (!tipCard.contains(e.target)) hideTip(true); });
 addEventListener('scroll', () => tipFor && hideTip(true), { capture: true, passive: true });
 
@@ -831,6 +835,10 @@ document.addEventListener('keydown', e => { const th = e.target.closest?.('th[da
 async function benchRuns() {
     const [rs, rd] = await get('/api/league/replays?view=bench').catch(() => [0, {}]);
     if (rs !== 200) return;
+    const recorded = new Set((rd.items || []).filter(x => x.id && x.arena).map(x => x.arena.split('/')[0]));
+    for (const link of document.querySelectorAll('#tasks [data-replays]')) {
+        link.hidden = !recorded.has(link.closest('li').dataset.task);
+    }
     const run = (bot, task) => (rd.items || []).find(x => x.id && x.a === bot && (x.arena === task || String(x.arena).startsWith(task + '/')));
     for (const td of document.querySelectorAll('td[data-row][data-task]')) {
         const x = run(td.dataset.row, td.dataset.task);
@@ -1014,15 +1022,17 @@ function traceChart() {
     }
 }
 document.addEventListener('click', async e => {
-    const a = e.target.closest && e.target.closest('#traces a[data-tr]');
+    const a = e.target.closest && e.target.closest('#traces a[data-tr], #tasks a[href$="#traces"]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
     const url = new URL(a.href);
     const r = await fetch('/bench/traces' + url.search).catch(() => null);
     if (!r || !r.ok) { location.href = a.href; return; }
+    const fromTask = a.closest('#tasks');
     $('#traces').outerHTML = await r.text();
     history.replaceState(null, '', url.pathname + url.search + '#traces');
     traceChart();
+    if (fromTask) $('#traces').scrollIntoView();
 });
 
 // the Open ladder: its ratings a ladder, the tournaments with seats taken or a winner, and the latest matches with a
@@ -1082,7 +1092,24 @@ async function openLadder() {
     msg.className = 'msg';
     msg.textContent = stale(d) || (arenas.some(rated) || open.length || running.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
-if (page === 'bench') { benchRuns(); benchCharts(); traceChart(); openLadder(); }
+function taskBrowser() {
+    const controls = $('.task-filter');
+    if (!controls) return;
+    function select(active) {
+        for (const button of controls.children) {
+            const list = document.getElementById(button.getAttribute('aria-controls'));
+            button.setAttribute('aria-pressed', String(button === active));
+            list.hidden = button !== active;
+        }
+    }
+    controls.addEventListener('click', e => {
+        const button = e.target.closest('button');
+        if (button) select(button);
+    });
+    select(controls.firstElementChild);
+    controls.hidden = false;
+}
+if (page === 'bench') { taskBrowser(); benchRuns(); benchCharts(); traceChart(); openLadder(); }
 if (page === 'bench' || page === 'research') chips();
 
 // a model's trading tasks (/bench/economy): each task's coins at each game hour (net worth, or sourcing's spend) with its
