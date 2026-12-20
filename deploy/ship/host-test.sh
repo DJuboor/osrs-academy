@@ -59,6 +59,9 @@ rsync -rlpD -c --delete server/src/ $S:$d/server/src/ || exit 2
 # HealthTest runs deploy/host/health.sh's check
 rsync -a --delete --exclude ship --exclude stack deploy/ $S:$d/deploy/ || exit 2
 # QuestHelperTest reads the shipped guides (../wiki/pages/*/Quick guide.wikitext)
+# MakeXVarpsTest checks IDs across both Java and Kotlin. Mirror just the client sources.
+ssh $S "mkdir -p $d/client/src/main/java" || exit 2
+rsync -a --delete client/src/main/java/ $S:$d/client/src/main/java/ || exit 2
 rsync -a --delete wiki/pages $S:$d/wiki/ || exit 2
 rsync -a deploy/ship/remote-test.sh $S:$d/test.sh || exit 2
 rsync -a deploy/ship/host-slot.sh $S:$d/host-slot.sh || exit 2
