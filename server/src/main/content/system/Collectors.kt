@@ -223,11 +223,36 @@ object MiningBag {
     @JvmStatic fun available(player: Player, id: Int): Int =
         platform.scaling.Batching.held(player, id) + if (carried(player)) Collectors.of(player).coal.amount(id) else 0
 
-    /** A loose ore or an exhausted note stack frees a slot. Coal in the bag never does. */
-    @JvmStatic fun roomForBar(player: Player, ores: Array<Item>): Boolean =
-        player.inventory.freeSlots() > 0 || ores.any {
-            player.inventory.getAmount(it.id) > 0 || platform.scaling.Batching.held(player, it.id) in 1..it.amount
+    class Smelt(val sets: Int, val loose: Int)
+
+    /** Plan the whole action before spending ore. A bag withdrawal frees no inventory slot.
+     * Preserve the loose first bar for loose inputs. Notes alone can feed a single output stack. */
+    @JvmStatic fun smeltPlan(player: Player, ores: Array<Item>, product: Item): Smelt? {
+        val inv = player.inventory
+        val limit = platform.scaling.Batching.room(player) + 1
+        val max = minOf(limit, ores.minOf { available(player, it.id) / it.amount })
+        val note = product.definition.noteId
+        val existing = if (note > 0) inv.getAmount(note) else 0
+        val looseInput = ores.any { inv.getAmount(it.id) > 0 }
+        for (sets in max downTo 1) {
+            var slots = inv.freeSlots()
+            for (ore in ores) {
+                val need = ore.amount * sets
+                val loose = inv.getAmount(ore.id)
+                slots += minOf(need, loose)
+                val held = platform.scaling.Batching.held(player, ore.id)
+                if (held > loose && need >= held) slots++
+            }
+            if (limit > 1 && note > 0) {
+                val stack = if (existing > 0) 0 else 1
+                if (looseInput && slots >= 1 + (if (sets > 1) stack else 0) && sets - 1 <= Int.MAX_VALUE - existing)
+                    return Smelt(sets, 1)
+                if (slots >= stack && sets <= Int.MAX_VALUE - existing) return Smelt(sets, 0)
+            }
+            if (slots >= sets) return Smelt(sets, sets)
         }
+        return null
+    }
 
     @JvmStatic fun hasOres(player: Player, ores: Array<Item>): Boolean = ores.all { available(player, it.id) >= it.amount }
 

@@ -128,7 +128,8 @@ public final class AcademyAnvil {
 			cellName[i].text = JagString.of(shortName(name == null ? "" : name.toString()));
 			cellName[i].color = grey ? 0x9f8f6f : ORANGE;
 			cellBars[i].text = JagString.of(need + (need == 1 ? " bar" : " bars"));
-			cellBars[i].color = bars >= need ? GREEN : ORANGE;
+			int available = recipe[i] == null || recipe[i].items.length == 0 ? bars : recipe[i].have(0, bars);
+			cellBars[i].color = available >= need ? GREEN : ORANGE;
 			fitName(cellName[i]);
 			hit.optionBase = JagString.of("<col=ff9040>" + name);
 			cellHover[i].hidden = !lit;

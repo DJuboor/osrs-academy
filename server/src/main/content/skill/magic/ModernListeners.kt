@@ -224,7 +224,7 @@ class ModernListeners : SpellListener("modern"){
             return null
         }
         val bar = returnBar(player, ore) ?: return
-        if (!content.system.MiningBag.roomForBar(player, bar.ores)) {
+        if (content.system.MiningBag.smeltPlan(player, bar.ores, bar.product) == null) {
             player.sendMessage("You need room for the bar.")
             return
         }

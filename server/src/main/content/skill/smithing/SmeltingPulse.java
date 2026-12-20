@@ -127,27 +127,19 @@ public class SmeltingPulse extends SkillPulse<Item> {
         if (!superHeat) {
             player.getPacketDispatch().sendMessage("You place the required ores and attempt to create a bar of " + StringUtils.formatDisplayName(bar.toString().toLowerCase()) + ".");
         }
-        // A partial stack of notes frees no slot for the first bar.
-        if (!content.system.MiningBag.roomForBar(player, bar.getOres())) {
+        if (!content.system.MiningBag.hasOres(player, bar.getOres())) return true;
+        content.system.MiningBag.Smelt plan = content.system.MiningBag.smeltPlan(player, bar.getOres(), bar.getProduct());
+        if (plan == null) {
             player.sendMessage("You need room for the bar.");
             return true;
         }
-        if (!content.system.MiningBag.removeOres(player, bar.getOres())) { // academy: the inventory's ores, then a carried mining bag's coal
-            return true;
+        for (int i = 0; i < plan.getSets(); i++) {
+            if (!content.system.MiningBag.removeOres(player, bar.getOres())) return true;
         }
-        // academy: an action smelts a batch from a batch of ores (noted ones too, and a carried bag's coal), as it fares, each bar its XP (Batching.xp)
-        int more = 0;
-        int note = bar.getProduct().getDefinition().getNoteId();
-        int room = platform.scaling.Batching.room(player);
-        if (note <= 0) room = Math.min(room, player.getInventory().freeSlots() - 1);
-        else if (player.getInventory().getAmount(note) > 0) room = Math.min(room, player.getInventory().getMaximumAdd(new Item(note)));
-        while (more < room && (player.getInventory().freeSlots() >= 2
-                || (note > 0 && player.getInventory().getAmount(note) > 0)
-                || java.util.Arrays.stream(bar.getOres()).anyMatch(ore -> player.getInventory().getAmount(ore.getId()) > 0))
-                && content.system.MiningBag.removeOres(player, bar.getOres())) more++;
+        int more = plan.getSets() - plan.getLoose();
         if (success(player)) {
             // Varrock Armour secondary reward
-            int amt = (player.getInventory().freeSlots() >= 2 + (more > 0 ? 1 : 0) && !superHeat
+            int amt = (player.getInventory().freeSlots() >= 1 + plan.getLoose() + (more > 0 ? 1 : 0) && !superHeat
                     && player.getLocation().withinDistance(Location.create(3107, 3500, 0)) // edgeville furnace
                     && content.system.MiningBag.hasOres(player, bar.getOres()) // academy: with a carried mining bag's coal
                     && player.getAchievementDiaryManager().getDiary(DiaryType.VARROCK).getLevel() != -1
@@ -160,9 +152,10 @@ public class SmeltingPulse extends SkillPulse<Item> {
                     player.sendMessage("The magic of the Varrock armour enables you to smelt 2 bars at the same time.");
                 }
             }
-            player.getInventory().add(new Item(bar.getProduct().getId(), amt));
+            int loose = plan.getLoose() + amt - 1;
+            if (loose > 0) player.getInventory().add(new Item(bar.getProduct().getId(), loose));
             platform.scaling.Batching.give(player, bar.getProduct().getId(), more); // academy: the rest of the batch, noted
-            int bars = amt + more;
+            int bars = loose + more;
             player.dispatch(new ResourceProducedEvent(bar.getProduct().getId(), bars, player, -1));
             double xp = bar.getExperience() * bars;
             // Goldsmith gauntlets

@@ -41,9 +41,19 @@ public final class SmithingPlugin extends UseWithHandler {
 
 	/** academy: why the anvil's Smith opens nothing for a player carrying [itemIds]: the lowest bar carried names the level it
 	 *  needs; no bar at all, that there is none. */
+	public static int smithingId(int id) {
+		if (platform.scaling.Batching.INSTANCE.getBatch() > 1) {
+			for (int bar : BARS) {
+				if (id > 0 && core.cache.def.impl.ItemDefinition.forId(bar).getNoteId() == id) return bar;
+			}
+		}
+		return id;
+	}
+
 	public static String whyNotSmithing(int[] itemIds) {
 		Bar lowest = null;
-		for (int id : itemIds) {
+		for (int input : itemIds) {
+			int id = smithingId(input);
 			Bar bar = java.util.Arrays.stream(BARS).anyMatch(b -> b == id) ? Bar.forId(id) : null;
 			if (bar != null && (lowest == null || bar.getLevel() < lowest.getLevel())) {
 				lowest = bar;
@@ -56,7 +66,8 @@ public final class SmithingPlugin extends UseWithHandler {
 	/** academy: the highest-tier bar among [itemIds] that a smith of [level] can work, or null. */
 	public static Bar smithableBar(int level, int[] itemIds) {
 		Bar best = null;
-		for (int id : itemIds) {
+		for (int input : itemIds) {
+			int id = smithingId(input);
 			Bar bar = java.util.Arrays.stream(BARS).anyMatch(b -> b == id) ? Bar.forId(id) : null;
 			if (bar != null && bar.getLevel() <= level && (best == null || bar.getLevel() > best.getLevel())) {
 				best = bar;
@@ -70,6 +81,11 @@ public final class SmithingPlugin extends UseWithHandler {
 	 */
 	public SmithingPlugin() {
 		super(2349, 2351, 2353, 2359, 2361, 2363, 2366, 2368, 9467, 11286, 1540, 11710, 11712, 11714, 11686, 11688, 11692);
+	}
+
+	@Override
+	public boolean nodeAllowed(int id) {
+		return super.nodeAllowed(smithingId(id));
 	}
 
 	@Override
@@ -156,16 +172,14 @@ public final class SmithingPlugin extends UseWithHandler {
 				player.getDialogueInterpreter().open(62362, event.getUsedItem().getId());
 				return true;
 			}
-			Bar bar = Bar.forId(event.getUsedItem().getId());
-			Item item = event.getUsedItem();
+			Bar bar = Bar.forId(smithingId(event.getUsedItem().getId()));
 			if (event.getUsedItem().getId() == HAMMER.getId()) {
 				for (Item i : player.getInventory().toArray())	{
 					if (i == null) {
 						continue;
 					}
-					bar = Bar.forId(i.getId());
+					bar = Bar.forId(smithingId(i.getId()));
 					if (bar != null) {
-						item = i;
 						break;
 					}
 				}
@@ -177,7 +191,7 @@ public final class SmithingPlugin extends UseWithHandler {
 				player.getDialogueInterpreter().sendDialogue("You need a smithing level of at least " + bar.getLevel() + " to work " + bar.getProduct().getName().toLowerCase() + "s.");
 				return true;
 			}
-			final SmithingBuilder builder = new SmithingBuilder(item);
+			final SmithingBuilder builder = new SmithingBuilder(bar.getProduct());
 			builder.build(player);
 		}
 		return true;
