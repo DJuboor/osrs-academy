@@ -196,7 +196,7 @@ public class JewelleryCrafting {
 			}
 			int length = 0;
 			for (int i = 0; i < data.items.length; i++) {
-				if (platform.scaling.Batching.held(player, data.getItems()[i]) >= 1) { // academy: noted gems and bars count
+				if (platform.scaling.Batching.held(player, data.getItems()[i]) >= 1) { // academy: noted gems and bars count where the dial batches
 					length++;
 				}
 			}
@@ -245,7 +245,7 @@ public class JewelleryCrafting {
 		int length = 0;
 		int amt = 0;
 		if (data.name().contains("GOLD")) {
-			amt = platform.scaling.Batching.held(player, GOLD_BAR); // academy: noted bars and gems count
+			amt = platform.scaling.Batching.held(player, GOLD_BAR); // academy: noted bars and gems count where the dial batches
 		} else {
 			int first = platform.scaling.Batching.held(player, data.getItems()[0]);
 			int second = platform.scaling.Batching.held(player, data.getItems()[1]);
