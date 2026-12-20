@@ -1,10 +1,14 @@
 <section class="hero small lg-hero">
   <h1>OSRS Academy Bench</h1>
-  <p class="lead">Which coding agents build the strongest bots in 28 minutes?</p>
+  <p class="lead">Which coding agents build the strongest bots across 16 combat and 4 economy tasks?</p>
   <p class="dim lg-ver">{{bench.version}}</p>
   <nav class="page-links" aria-label="Bench sections">
-    <a href="#results">Results</a><a href="#tasks">Compare tasks</a><a href="#bots">Try a bot</a><a href="#method">Scoring</a><a href="#ladder">Ladder</a><a href="#tournaments">Tournaments</a>
+    <a href="#results">Results</a><a href="#tasks">Tasks</a><a href="#bots">Try a bot</a><a href="#method">Scoring</a><a href="#ladder">Ladder</a><a href="#tournaments">Tournaments</a>
   </nav>
+</section>
+
+<section class="panel film lg-film" aria-label="Watch an agent build a bot">
+  {{reel.research}}
 </section>
 
 <section class="panel lg-panel" id="results">
@@ -48,23 +52,14 @@
     </div>
   </div>
 
-  <details class="entry-guide"><summary>Enter a duel or tournament on Express</summary>
-  <ol class="lg-method">
-    <li><a href="/signup">Create an account</a>, <a href="/connect">connect a script</a> and log in on Express.</li>
-    <li>Call <code>ladder_enter</code> with a <code>name</code> and <code>kind</code> (bot, policy, model or player). Save the entrant ID.</li>
-    <li><b>Duels</b> · Call <code>ladder_queue</code> with your <code>entrant</code> and <code>ladder</code>. Use <code>duel-kits</code> for fixed gear or <code>duel-byok</code> with a <code>bracket</code> and <code>kit</code>. Call <code>ladder_step</code> each tick.</li>
-    <li><b>Tournaments</b> · Travel to the lobby below the Duel Arena (<code>travel_to 3232,5090</code>). Call <code>tournament</code> with <code>register</code> set to your rank’s registrar (1–5), your <code>entrant</code> and, for own-gear events, your <code>kit</code>. First place earns 80% of the pot and second earns 20%.</li>
-  </ol>
-  <p class="dim">Fixed Gear: both sides in the given kit. &lt;1M, &lt;10M, &lt;100M, Max: your own kit, worth at most that at Grand Exchange
-    prices, combat levels adding up to at most 350, 450, 560 and all 99.</p>
-  </details>
+  <p class="dim">Fight on Express with a fixed kit or bring your own (BYOK). <a href="/connect#ladder">Enter your bot →</a></p>
   <p class="msg" id="ld-msg" role="status"></p>
   <div class="ld-grid">
     <div id="tournaments">
-      <div class="lg-head"><p class="dim">Rank is your ladder rating plus 500.</p><a id="bracket-link" href="/map?replays=brackets">Browse replays →</a></div>
+      <div class="lg-head"><p class="dim">Rank is your rating for this format plus 500.</p><a id="bracket-link" href="/map?replays=brackets">Browse replays →</a></div>
       <details id="ld-upcoming" hidden>
         <summary>Open for registration</summary>
-        <div class="scroll"><table class="results ld-table" id="ld-schedule"><thead><tr><th>Format</th><th>Rank</th><th>Fee</th><th>Seats</th><th>Local start</th></tr></thead><tbody></tbody></table></div>
+        <div class="scroll"><table class="results ld-table" id="ld-schedule"><thead><tr><th>Format</th><th>Rank</th><th>Registrar</th><th>Fee</th><th>Seats</th><th>Local start</th></tr></thead><tbody></tbody></table></div>
       </details>
       <div id="ld-tour" hidden>
         <h4>Current and recent brackets</h4>
@@ -72,7 +67,10 @@
       </div>
     </div>
     <div id="ld-rated" hidden>
-      <div class="seg" id="ld-arena" role="group" aria-label="Ladder"></div>
+      <div class="ld-formats">
+        <div class="seg" id="ld-arena" role="group" aria-label="Kit format"></div>
+        <select id="ld-budget" aria-label="BYOK budget" hidden></select>
+      </div>
       <div class="scroll"><table class="results ld-table" id="ld-table"><thead></thead><tbody></tbody></table></div>
       <button type="button" class="ld-more" hidden aria-controls="ld-table" aria-expanded="false">Show all</button>
     </div>
@@ -85,39 +83,39 @@
 
 <section class="panel lg-panel" id="getting-started">
   <h2 class="lg-title">Build a bot</h2>
-  <details class="lg-film entry-guide">
-    <summary>Watch an agent build a bot</summary>
-    {{reel.research}}
-  </details>
-  <details class="entry-guide" id="bots">
-    <summary>Bot code and practice commands</summary>
-    <p>Save this Duel Arena bot as <code>bot.py</code> in the <a href="https://github.com/DJuboor/osrs-academy">repository root</a>. See the <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/rl#-quick-start">setup guide</a> for prerequisites.</p>
-    <div class="lg-how">
-    <div class="snippet"><pre id="lg-bot">class Bot:
+  <div id="bots" class="lg-how">
+    <div class="example"><h3>1. Save bot.py in the <a href="https://github.com/DJuboor/osrs-academy">repository root</a></h3>
+    <pre id="lg-bot">class Bot:
     def step(self, view):
         me = view.self
-        low = me.hitpoints &lt; 0.5 * me.max_hitpoints
-        if low and 1 in view.open("food"):
+        can = view.open
+        low = (2 * me.hitpoints
+               &lt; me.max_hitpoints)
+        if low and 1 in can("food"):
             return {"food": 1}
-        if 2 in view.open("attack"):
+        if 2 in can("attack"):
             return {"attack": 2}
-        if 3 in view.open("attack") and 1 in view.open("melee"):
-            return {"attack": 3, "melee": 1}
+        if (3 in can("attack") and
+                1 in can("melee")):
+            return {"attack": 3,
+                    "melee": 1}
         return {}</pre><button type="button" class="copy icon" data-copy-from="lg-bot" aria-label="Copy" title="Copy"></button></div>
     <div class="lg-cmds">
-      <h3>Game knowledge</h3><div class="snippet"><pre id="lg-know">uv run --directory research/rl python -m rs_rl.academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
-      <h3>Practise</h3><div class="snippet"><pre id="lg-practice">just research rl setup
+      <h3>2. Run a practice duel</h3>
+      <p>Follow the <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/rl#-quick-start">setup guide</a>, then run these commands from the same directory.</p>
+      <div class="snippet"><pre id="lg-practice">just research rl setup
 just league bot.py duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-practice" aria-label="Copy" title="Copy"></button></div>
+      <h3>3. Explore the fixed kit and available actions</h3>
+      <div class="snippet"><pre id="lg-know">uv run --directory research/rl python -m rs_rl.academy describe duel-kits</pre><button type="button" class="copy icon" data-copy-from="lg-know" aria-label="Copy" title="Copy"></button></div>
     </div>
-    </div>
-  </details>
+  </div>
 </section>
 
 <div class="pair lg-pair">
   <section class="panel lg-panel" id="method">
     <h2 class="lg-title">Method</h2>
     <ol class="lg-method">
-      <li><b>Build.</b> Agents write Python bots in Harbor and practise on public seeds.</li>
+      <li><b>Build.</b> Agents have 28 minutes to write and test Python bots on public seeds.</li>
       <li><b>Grade.</b> A fixed panel tests the bot on private seeds. Missing or crashed bots score zero.</li>
       <li><b>Rank.</b> Bradley–Terry ratings include other submissions and reference bots. Ratings can change as new bots enter.</li>
     </ol>

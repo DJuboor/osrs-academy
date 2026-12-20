@@ -199,8 +199,8 @@ SCORES = {"duel": ("Duel", "score against a frozen pool of earlier duel checkpoi
 # (research/rl/league/bench/<task>/instruction.md and guide.md)
 PVP, SEEDS = "every bot and a hidden panel", "same seeds as every bot"
 TASK_GROUPS = (
-    ("Solo PvP", (("duel-kits", "Fixed-kit Duel Arena", "Win a duel in identical gear", "win rate", (False, "a draw counts half"), PVP),
-                  ("duel-byok", "Free-kit Duel Arena", "Choose a kit within the budget and win",
+    ("Solo PvP", (("duel-kits", "Duel Arena · Fixed", "Win a duel in identical gear", "win rate", (False, "a draw counts half"), PVP),
+                  ("duel-byok", "Duel Arena · BYOK", "Choose a kit within the budget and win",
                    "win rate", (False, "a draw counts half"), PVP),
                   ("fight-pit", "Fight Pit", "Outlast three other players", "head-to-head survival rate",
                    (True, "placement among four"), "three at a time from " + PVP),
@@ -1136,9 +1136,7 @@ def released(root: Path | None, board: dict) -> str:
 
     def files(m: dict) -> str:
         return (f'<div class="release-links"><a href="{at}{e(m["file"])}" download>Download <small>{m["bytes"] / 1048576:.1f} MB</small></a>'
-                f'<a href="{view}{e(m["card"])}">Model card</a><a href="{view}{e(m["benchmark"])}">Scores</a>'
-                f'<details><summary>Verify</summary><a href="{view}SHA256SUMS">Checksums</a> · '
-                f'<a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a></details></div>')
+                f'<a href="{view}{e(m["card"])}">Model card</a><a href="{view}{e(m["benchmark"])}">Scores</a></div>')
     mean = lambda n: (f'<td data-v="{rated[n]["headline"]:.1f}">{round(rated[n]["headline"])}</td>' if n in rated
                       else f'<td class="dim" data-tip>{tip("Not on this Bench", "No result for this checkpoint.")}-</td>')
     rows = "".join(
@@ -1151,7 +1149,7 @@ def released(root: Path | None, board: dict) -> str:
         label = f'RL v{e(versions[newest])}' if versions[newest] else 'latest model'
         featured = (f'<div class="release-feature"><a class="btn quiet" href="{at}{e(m["file"])}" download="{e(Path(m["file"]).name)}">'
                     f'Download {label} · {m["bytes"] / 1048576:.1f} MB</a>'
-                    f'<a href="{view}{e(m["card"])}">Model card</a><a href="{view}{e(m["benchmark"])}">Scores</a></div>')
+                    f'<a href="{view}SHA256SUMS">Checksums</a><a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a></div>')
     return (featured + '<div class="scroll"><table class="results releases"><thead><tr><th scope="col">Release</th><th scope="col">Checkpoint</th>'
             f'<th scope="col" data-sort>Bench mean</th><th scope="col">Files</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
@@ -1479,7 +1477,9 @@ def name_cell(r: dict, board: dict, group: str = "", sub: bool = False) -> str:
     e = html.escape
     level = r.get("effort") or ("default" if sub else "")
     effort = f' <small>{e(level)}</small>' if r.get("kind") == "bench" and level and not group else ""
-    card = tip(e(r["lab_name"]), e(f'in {r["agent"]}') if r.get("agent") else "") if r.get("kind") == "bench" and r.get("lab_name") else ""
+    agent = {"rs_rl.benchcodex:CodexOAuth": "Codex CLI", "codex": "Codex CLI", "opencode": "OpenCode", "claude-code": "Claude Code",
+             "rs_rl.benchagy:AgyOAuth": "Antigravity CLI", "antigravity-cli": "Antigravity CLI"}.get(r.get("agent"))
+    card = tip(e(r["lab_name"]), agent or "") if r.get("kind") == "bench" and r.get("lab_name") else ""
     toggle = f'<button type="button" class="disc" aria-expanded="false" aria-label="Effort levels" data-group="{e(group)}"></button>' if group else ""
     return f'<th scope="row"{" data-tip" if card else ""}>{card}{toggle}{logo(r)}{e(row_name(r, board))}{effort}</th>'
 
@@ -1766,13 +1766,12 @@ def economy_watch(board: dict) -> str:
 
 
 def task_cards(world: int, board: dict | None = None) -> str:
-    """One group at a time, with the full measurement and rules inside each task."""
+    """All tasks visible together. Only the selected chip opens its rules and links."""
     e = html.escape
     board = board if board is not None else league_board(HERE / "league.json")
     submissions = [r for r, _ in by_model(bench_rows(board)) if r["kind"] == "bench"]
-    controls, groups = [], []
-    for i, (group, tasks) in enumerate(TASK_GROUPS):
-        controls.append(f'<button type="button" aria-pressed="{str(i == 0).lower()}" aria-controls="tasks-{i}">{e(group)}</button>')
+    groups = []
+    for group, tasks in TASK_GROUPS:
         items, panels = [], []
         for key, name, objective, measured, (partial, how), against in tasks:
             facts = [("Measured", measured), ("Partial credit" if partial else "Rule", how),
@@ -1780,17 +1779,6 @@ def task_cards(world: int, board: dict | None = None) -> str:
             if cap := budget(board.get("budgets", {}).get(key)):
                 facts.append(("Budget", cap))
             rules = "".join(f"<dt>{label}</dt><dd>{e(value)}</dd>" for label, value in facts)
-            outcomes = []
-            for row in sorted(submissions, key=lambda r: -r.get("tasks", {}).get(key, {}).get("rating", 0)):
-                cell = row.get("tasks", {}).get(key)
-                if not cell:
-                    continue
-                outcome = cell.get("status") or (cell.get("measure") or {}).get("said")
-                if outcome:
-                    outcomes.append(f'<tr><th scope="row">{e(row_name(row, board))}</th>'
-                                    f'<td>{cell["rating"]:.1f}</td><td>{e(outcome)}</td></tr>')
-            comparison = ('<table class="task-outcomes"><thead><tr><th>Model</th><th>Rating</th><th>In game</th></tr></thead>'
-                          f'<tbody>{"".join(outcomes)}</tbody></table>') if outcomes else ""
             actions = []
             if any(trace_job(r.get("tasks", {}).get(key)) for r in submissions):
                 actions.append(f'<a class="lg-play" href="/bench?task={e(key)}#traces" aria-label="{e(name)} session trace">Trace</a>')
@@ -1798,16 +1786,14 @@ def task_cards(world: int, board: dict | None = None) -> str:
                 actions.append(f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays" data-replays hidden>Replays</a>')
             if key in trading_tasks() and (to := economy_watch(board)):
                 actions.append(f'<a class="lg-play" href="{e(to)}">Watch trades</a>')
-            items.append(f'<li><button type="button" aria-controls="task-{e(key)}" aria-pressed="false">'
-                         f'<img src="/sprite/task/{e(key)}.png" alt="" width="32" height="28">{e(name)}</button></li>')
-            panels.append(f'<article class="task-info" id="task-{e(key)}" data-task="{e(key)}">'
-                          f'<div class="lg-head"><h3>{e(name)}</h3><div class="task-links">{"".join(actions)}</div></div>'
-                          f'<p>{e(objective[:1].upper() + objective[1:])}</p>{comparison}'
-                          f'<details name="task-rule"><summary>Scoring and rules</summary><dl>{rules}</dl></details></article>')
-        groups.append(f'<div class="task-group" id="tasks-{i}"><ul class="lg-cards" aria-label="{e(group)}">'
+            items.append(f'<li><button type="button" aria-controls="task-{e(key)}" aria-expanded="false" data-tip="{e(objective)}">'
+                         f'<img src="/sprite/task/{e(key)}.png" alt="" width="28" height="26">{e(name)}</button></li>')
+            panels.append(f'<article class="task-info" id="task-{e(key)}" data-task="{e(key)}" hidden>'
+                          f'<div class="lg-head"><h3>{e(name)} · {e(objective)}</h3><div class="task-links">{"".join(actions)}</div></div>'
+                          f'<dl>{rules}</dl></article>')
+        groups.append(f'<div class="task-group"><h3>{e(group)}</h3><ul class="lg-cards" aria-label="{e(group)}">'
                       f'{"".join(items)}</ul>{"".join(panels)}</div>')
-    return f'<div class="task-filter" role="group" aria-label="Task type" hidden>{"".join(controls)}</div>{"".join(groups)}'
-
+    return "".join(groups)
 
 
 def bench_models() -> dict[str, str]:

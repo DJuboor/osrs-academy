@@ -229,7 +229,7 @@ def test_a_bench_model_shows_its_title_and_its_labs_colour_with_its_lab_and_agen
         {"name": "openrouter/x/y", "kind": "bench", "model": "openrouter/x/y", "rank": 2, "headline": 900, "lab": "x", "tasks": {}}]}
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
     # Then it is named by its title, its disc its lab's colour, and its name's hover card says its lab and agent
-    assert ('<th scope="row" data-tip><span class="tip"><b>xAI</b><span>in opencode</span></span>'
+    assert ('<th scope="row" data-tip><span class="tip"><b>xAI</b><span>OpenCode</span></span>'
             '<i class="logo lab-xai" aria-hidden="true"></i>Grok 4.7 <small>high</small></th>') in html
     assert '<th scope="row"><i class="logo" aria-hidden="true"></i>Y</th>' in html
     assert [p["lab"] for p in json.loads(serve.chart_data(board))["points"]] == ["xai", ""]
@@ -374,13 +374,12 @@ def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base, monkey
     assert '<tr class="ref" data-age="0">' in table and '<tr class="ref" data-age="1">' in table
 
 
-def test_the_bench_opens_with_results_and_links_to_tasks_and_tournaments(base):
-    # Examples live inside Tasks, leaving the chart and trace visible below.
+def test_the_bench_opens_with_the_film_then_results_and_tasks(base):
     bench = ask(base + "/bench")[2].decode()
-    order = ['id="results"', 'id="tasks"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="ladder"', "lg-film", 'id="bots"', 'id="method"', 'id="cite"']
+    order = ["lg-film", 'id="results"', 'id="tasks"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="ladder"', 'id="bots"', 'id="method"', 'id="cite"']
     at = [bench.index(x) for x in order]
     assert at == sorted(at) and all(bench.count(x) == 1 for x in order[1:])
-    assert '<details class="lg-film entry-guide">' in bench
+    assert '<section class="panel film lg-film"' in bench and "rs_rl.benchcodex:" not in bench
 
 
 TRACE = {"job": "h-jad-1", "model": "claude-haiku-5-5", "effort": "max", "task": "jad", "steps": 38, "cost_usd": 0.3449, "seconds": 822,
@@ -522,15 +521,15 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     cards = serve.task_cards(6)
     labels = ["Solo PvP", "Solo PvE", "Team PvP", "Team PvE", "Economy"]
     assert re.findall(r'<ul class="lg-cards" aria-label="([^"]+)"', cards) == labels
-    for i, label in enumerate(labels):
-        assert f'aria-controls="tasks-{i}">{label}</button>' in cards and f'id="tasks-{i}"' in cards
-    assert cards.count('<details name="task-rule">') == 20
+    assert "<table" not in cards and "task-filter" not in cards
+    assert cards.count('aria-expanded="false"') == cards.count('class="task-info"') == 20
+    assert cards.count(' hidden>') >= 20
     for key in serve.task_order():
         assert f'aria-controls="task-{key}"' in cards and f'id="task-{key}" data-task="{key}"' in cards
     assert '<dt>Measured</dt><dd>Jad kills, kill time, waves cleared</dd>' in cards
     assert '<dt>Partial credit</dt><dd>waves cleared, Jad&#x27;s hitpoints taken</dd>' in cards
     assert '<dt>Rule</dt><dd>a draw counts half</dd>' in cards
-    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Free-kit Duel Arena replays" data-replays hidden>Replays</a>' in cards
+    assert '<a class="lg-play" href="/map?world=6&amp;replays=bench&amp;task=duel-byok" aria-label="Duel Arena · BYOK replays" data-replays hidden>Replays</a>' in cards
     assert 'an order of 4 to 6 items' in cards
     assert "replays=bench&amp;task=flip" not in cards and cards.count(' replays" data-replays hidden>Replays') == 16
     # An empty replay feed leaves all replay links hidden.

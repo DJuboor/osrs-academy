@@ -17,8 +17,8 @@
   <p class="dim lg-key">Baseline 1000 per task · <a href="/bench">Compare with agent-written bots →</a></p>
 </section>
 
-<div class="pair lg-pair">
-  <section class="panel lg-panel" id="training">
+<div class="panel lg-panel pair rl-training">
+  <section id="training">
     <h2 class="lg-title">Training</h2>
     <table class="schema">
       <tr><th scope="row">Network</th><td>entity-token transformer · 4.0M weights · 16 MB</td></tr>
@@ -29,21 +29,15 @@
       <tr><th scope="row">Reaction</th><td>800 ms ±35%</td></tr>
       <tr><th scope="row">Tasks</th><td>the 16 fights in <a href="/bench">Bench</a></td></tr>
     </table>
+    <p id="transfer">We compare kills, damage and captures across the simulator and game server. Similar averages can hide differences in individual fights. <a href="https://github.com/DJuboor/osrs-academy/blob/main/research/rl/tests/test_bench_parity.py">Comparison tests →</a></p>
   </section>
-  <section class="panel lg-panel" id="transfer">
-    <h2 class="lg-title">Simulator to live game</h2>
-    <p>We replay fights to check mechanics, then compare kills, damage and captures across both engines.</p>
-    <p>Combat rolls differ. Similar averages can hide discrepancies in rare tactics.</p>
-    <a href="https://github.com/DJuboor/osrs-academy/blob/main/research/rl/tests/test_bench_parity.py">Read the comparison tests →</a>
-  </section>
-</div>
-
-<section class="panel lg-panel" id="try">
+  <section id="try">
   <h2 class="lg-title">Train and evaluate locally</h2>
-  <p>From a <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/rl#-quick-start">local checkout</a> on Linux or macOS, try the released model on Jad. Evaluation downloads the weights automatically.</p>
+  <p>From a <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/rl#-quick-start">local checkout</a> on Linux or macOS, try the released model on Jad. The first run downloads the weights.</p>
   <div class="snippet"><pre id="rs-run">just research rl setup
 just research rl eval jad</pre><button type="button" class="copy icon" data-copy-from="rs-run" aria-label="Copy" title="Copy"></button></div>
   <p>Train a separate policy on your CPU</p>
   <div class="snippet"><pre id="rs-train">just research rl train jad --minutes 3</pre><button type="button" class="copy icon" data-copy-from="rs-train" aria-label="Copy" title="Copy"></button></div>
   <p class="cta"><a class="btn big quiet" href="{{link.writeup}}" data-needs>Write-up</a></p>
 </section>
+</div>

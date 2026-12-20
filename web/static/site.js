@@ -1042,8 +1042,7 @@ async function openLadder() {
     const msg = $('#ld-msg');
     const [status, d] = await get('/api/ladder').catch(() => [0, {}]);
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Open ladder unavailable.'; return; }
-    // a ladder's tab and its one line, as the world names them: Fixed Gear, or an own kit's bracket with its cap and level
-    // budget ("<1M")
+    // Each BYOK budget has its own ratings.
     const bare = n => n.replace(/^Claude /, '').replace(/^Gpt (\d)/, 'GPT-$1');
     const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
     const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
@@ -1051,8 +1050,12 @@ async function openLadder() {
     const arenas = (d.arenas || []).filter(rated);
     if (arenas.length) {
         const seg = $('#ld-arena'), table = $('#ld-table');
-        seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(a.about || '')}"${i ? '' : ' class="on"'}>${esc(a.tab || a.arena)}</button>`).join('');
-        seg.hidden = arenas.length < 2;
+        const fixed = arenas.find(a => a.arena === 'duel-kits');
+        const own = arenas.filter(a => a.arena.startsWith('duel-byok/'));
+        const budget = $('#ld-budget');
+        budget.innerHTML = own.map(a => `<option value="${esc(a.arena)}">${esc(a.tab || a.arena)}</option>`).join('');
+        seg.innerHTML = (fixed ? '<button type="button" data-v="fixed">Fixed kits</button>' : '')
+            + (own.length ? '<button type="button" data-v="own">BYOK</button>' : '');
         const more = $('#ld-rated .ld-more');
         function expand(show) {
             const rows = [...table.tBodies[0].rows];
@@ -1071,26 +1074,43 @@ async function openLadder() {
                 + (replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : ''}</td>` : '') + '</tr>').join('');
             expand(false);
         };
-        seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of seg.children) x.classList.toggle('on', x === b); draw(b.dataset.v); });
-        draw(arenas[0].arena);
+        function select(ownKit) {
+            for (const b of seg.children) {
+                const on = (b.dataset.v === 'own') === ownKit;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-pressed', String(on));
+            }
+            budget.hidden = !ownKit;
+            draw(ownKit ? budget.value : fixed.arena);
+        }
+        for (const b of seg.children) b.addEventListener('click', () => select(b.dataset.v === 'own'));
+        budget.addEventListener('change', () => draw(budget.value));
+        if (fixed || own.length) select(!fixed);
+        else draw(arenas[0].arena);
         $('#ld-rated').hidden = false;
     }
     const t = d.tournaments || {};
     const open = [...(t.schedule || [])].sort((a, b) => a.starts_at - b.starts_at);
     const running = t.running || [], done = (t.recent || []).filter(b => (b.placed || []).length);
     if (d.world) $('#bracket-link').href = '/map?' + new URLSearchParams({ world: d.world, replays: 'brackets' });
+    function format(b) {
+        const detail = b.format || b.title || '';
+        if (b.ladder === 'duel-kits') return 'Fixed kits · ' + esc(detail.replace(/ kits$/i, ''));
+        if (b.ladder?.startsWith('duel-byok/')) return 'BYOK · ' + esc(detail);
+        return esc(detail);
+    }
     if (open.length) {
         $('#ld-schedule tbody').innerHTML = open.map(b => {
             const start = new Date(b.starts_at);
             const at = start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            return `<tr><td>${esc(b.title)}</td><td>${esc(b.band)}</td><td>${fmt(b.fee)} gp</td><td>${fmt(b.registered)}/${fmt(b.size)}</td><td><time datetime="${start.toISOString()}">${esc(at)}</time></td></tr>`;
+            return `<tr><td>${format(b)}</td><td>${esc(b.band)}</td><td>#${esc(String(b.registrar))}</td><td>${fmt(b.fee)} gp</td><td>${fmt(b.registered)}/${fmt(b.size)}</td><td><time datetime="${start.toISOString()}">${esc(at)}</time></td></tr>`;
         }).join('');
         $('#ld-upcoming').hidden = false;
     }
     if (running.length || done.length) {
         const watch = b => b.replay ? `<a href="${esc(b.replay)}">${b.ended ? 'Replay' : 'Watch'}</a>` : '';
         $('#ld-tours tbody').innerHTML = [...running, ...done.slice(0, 5)].map(b =>
-            `<tr><td>${esc(b.title)}</td><td>${b.ended ? esc(bare(b.winner || b.placed?.[0] || 'Unknown')) + ' <small>won</small>' : 'In progress'}</td>`
+            `<tr><td>${b.no ? "#" + esc(String(b.no)) + " · " : ""}${format(b)}</td><td>${b.ended ? esc(bare(b.winner || b.placed?.[0] || 'Unknown')) + ' <small>won</small>' : 'In progress'}</td>`
             + `<td>${b.paid_total ? coins(b.paid_total) + ' pot' : ''}</td><td>${b.ended ? ago(b.ended) : ''}</td><td>${watch(b)}</td></tr>`).join('');
         $('#ld-tour').hidden = false;
     }
@@ -1125,41 +1145,17 @@ async function openLadder() {
     msg.textContent = stale(d) || (arenas.length || open.length || running.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
 function taskBrowser() {
-    const controls = $('.task-filter');
-    if (!controls) return;
-    function select(active) {
-        for (const button of controls.children) {
-            const list = document.getElementById(button.getAttribute('aria-controls'));
-            button.setAttribute('aria-pressed', String(button === active));
-            list.hidden = button !== active;
+    const buttons = [...document.querySelectorAll('.lg-cards button')];
+    function showTask(active) {
+        for (const button of buttons) {
+            button.setAttribute('aria-expanded', String(button === active));
+            document.getElementById(button.getAttribute('aria-controls')).hidden = button !== active;
         }
+        hideTip(true);
     }
-    controls.addEventListener('click', e => {
-        const button = e.target.closest('button');
-        if (button) select(button);
-    });
-    for (const group of document.querySelectorAll('.task-group')) {
-        const buttons = [...group.querySelectorAll('.lg-cards button')];
-        function showTask(active) {
-            for (const b of buttons) {
-                b.setAttribute('aria-pressed', String(b === active));
-                document.getElementById(b.getAttribute('aria-controls')).hidden = b !== active;
-            }
-        }
-        for (const button of buttons) button.addEventListener('click', () => showTask(button));
-        showTask(buttons[0]);
-    }
-    const guide = $('#bots');
-    if (guide) {
-        if (location.hash === '#bots') guide.open = true;
-        $('a[href="#bots"]')?.addEventListener('click', () => { guide.open = true; });
-    }
+    for (const b of buttons) b.addEventListener('click', () => showTask(b.getAttribute('aria-expanded') === 'true' ? null : b));
     const requested = new URLSearchParams(location.search).get('task');
-    const panel = requested && document.getElementById('task-' + requested);
-    const group = panel && panel.closest('.task-group');
-    select(group ? [...controls.children].find(b => b.getAttribute('aria-controls') === group.id) : controls.firstElementChild);
-    if (group) [...group.querySelectorAll('button')].find(b => b.getAttribute('aria-controls') === panel.id)?.click();
-    controls.hidden = false;
+    if (requested && location.hash === '#tasks') showTask(buttons.find(b => b.getAttribute('aria-controls') === 'task-' + requested));
 }
 if (page === 'bench') { taskBrowser(); benchRuns(); benchCharts(); traceChart(); openLadder(); }
 if (page === 'bench' || page === 'research') chips();

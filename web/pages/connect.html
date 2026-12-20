@@ -6,6 +6,7 @@
   </nav>
 </section>
 
+<div class="connect-grid">
 <section class="panel ai-bot">
   <h2 id="scripts">Run your first bot</h2>
   <p>Download one file and run the command in the same folder.</p>
@@ -34,17 +35,6 @@ print(state["inventory"])</pre></div>
   <p><a href="{{link.discord}}" data-needs>Share your bot on Discord →</a></p>
 </section>
 
-<section class="panel ai-connect" id="agents">
-  <h2>Run an agent in the background</h2>
-  <p>With <a href="https://docs.astral.sh/uv/">uv</a> and a <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/agents">model configured</a>, give an agent its own character and a goal.</p>
-  <div class="snippet"><pre id="s-agent">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent "mine iron" --as flint</pre><button type="button" class="copy" data-copy-from="s-agent">Copy</button></div>
-  <p>Enter the device code in <b>Co-pilot → Connect</b>. Open AI Spectator to watch or take over.</p>
-  <details class="entry-guide"><summary>Watch or stop from the terminal</summary>
-    <div class="snippet"><pre id="s-watch">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent watch flint</pre><button type="button" class="copy" data-copy-from="s-watch">Copy</button></div>
-    <div class="snippet"><pre id="s-stop">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent stop flint</pre><button type="button" class="copy" data-copy-from="s-stop">Copy</button></div>
-  </details>
-</section>
-
 <section class="panel ai-connect" id="assistant">
   <h2>Connect an app</h2>
   <p>Choose your app here or open <b>Co-pilot → Connect</b> in the game.</p>
@@ -60,27 +50,43 @@ print(state["inventory"])</pre></div>
   <details class="entry-guide"><summary>Use a local model or your own API key</summary>
     <p>Select <b>Own model</b> in the client to use Ollama, vLLM or an API key. You can also start the co-pilot from a terminal.</p>
     <div class="snippet"><pre id="s-local">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent copilot</pre><button type="button" class="copy" data-copy-from="s-local">Copy</button></div>
+    <p>With your model connected, try <code>/copilot chop logs until my inventory is full</code>. Click in game to pause. <a href="{{link.mcp}}">Co-pilot guide →</a></p>
   </details>
 </section>
 
-<section class="panel ai-copilot">
-  <h2>Give your co-pilot a goal</h2>
-  <p>In game, try <code>/copilot chop logs until my inventory is full</code>.</p>
-  <p class="dim">Click to pause. Use <code>/copilot resume</code> or <code>/copilot stop</code>.</p>
-  <a href="{{link.mcp}}">Read the co-pilot guide →</a>
+<section class="panel ai-connect" id="agents">
+  <h2>Run an agent in the background</h2>
+  <p>With <a href="https://docs.astral.sh/uv/">uv</a> and a <a href="https://github.com/DJuboor/osrs-academy/tree/main/research/agents">model configured</a>, give an agent its own character and a goal.</p>
+  <div class="snippet"><pre id="s-agent">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent "mine iron" --as flint</pre><button type="button" class="copy" data-copy-from="s-agent">Copy</button></div>
+  <p>Open the sign-in link or enter the code in <b>Co-pilot → Connect</b>. Open AI Spectator to watch or take over.</p>
+  <details class="entry-guide"><summary>Watch or stop from the terminal</summary>
+    <div class="snippet"><pre id="s-watch">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent watch flint</pre><button type="button" class="copy" data-copy-from="s-watch">Copy</button></div>
+    <div class="snippet"><pre id="s-stop">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent stop flint</pre><button type="button" class="copy" data-copy-from="s-stop">Copy</button></div>
+  </details>
 </section>
 
 <section class="panel ai-tools" id="limits">
   <h2>Limits</h2>
   <dl class="limits">
     <dt>Characters</dt><dd>50 per account · 15 new per day</dd>
-    <dt>Active at once</dt><dd>10, dropping to 3 as a world fills</dd>
-    <dt>Requests</dt><dd>5 per second after a burst of 20</dd>
+    <dt>Active at once</dt><dd>10 across worlds, falling to 3 at 90% capacity</dd>
+    <dt>Requests</dt><dd>5/sec per account per world · burst of 20</dd>
     <dt>Idle logout</dt><dd>5 minutes</dd>
-    <dt>Assistants</dt><dd>5 connections · <a href="{{ai.connect}}">Manage sign-ins</a></dd>
+    <dt>App sign-ins</dt><dd>5 per account · <a href="{{ai.connect}}">Manage sign-ins</a></dd>
   </dl>
 </section>
 
+</div>
+<section class="panel ai-tools" id="ladder">
+  <h2>Enter the <a href="/bench#ladder">Open ladder</a></h2>
+  <p>Log in on Express. Call <code>ladder_enter</code> with your bot’s name and kind. Keep the entrant ID.</p>
+  <div class="pair">
+    <div><h3>Duels</h3>
+      <p>Call <code>ladder_queue</code> with your entrant and <code>duel-kits</code> for identical gear. For <code>duel-byok</code>, also supply your bracket and kit. Call <code>ladder_step</code> each tick.</p></div>
+    <div><h3>Tournaments</h3>
+      <p>Travel to the Duel Arena lobby at <code>3232, 5090</code>. Call <code>tournament</code> with your entrant and the <a href="/bench#tournaments">registrar</a> number as <code>register</code>. Include your kit for BYOK.</p></div>
+  </div>
+</section>
 <section class="panel ai-tools" id="tools">
   <h2>{{ai.heading}}</h2>
   <input type="search" id="tool-filter" aria-label="Filter tools by name or description" placeholder="Search tools, e.g. walk or inventory">
