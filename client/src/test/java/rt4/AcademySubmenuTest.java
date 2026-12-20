@@ -8,6 +8,23 @@ import org.junit.Test;
 
 public class AcademySubmenuTest {
 	@Test
+	public void chargesShareChoicesAndShiftIsIndependent() throws Exception {
+		java.lang.reflect.Field f = AcademyMenu.class.getDeclaredField("swaps");
+		f.setAccessible(true);
+		Object saved = f.get(null);
+		try {
+			String ring = AcademyMenu.name("<col=ff9040>Ring of slaying(8)");
+			assertEquals(ring, AcademyMenu.name("Ring of slaying (1)"));
+			assertEquals("amulet of glory (t)", AcademyMenu.name("Amulet of glory (t)(3)"));
+			f.set(null, java.util.Map.of(ring, "Wear", "shift:" + ring, "Teleport>Sumona"));
+			assertEquals("Wear", AcademyMenu.choice(ring, false));
+			assertEquals("Teleport>Sumona", AcademyMenu.choice(ring, true));
+		} finally {
+			f.set(null, saved);
+		}
+	}
+
+	@Test
 	public void childrenFoldUnderOneEntryPerGroupAndTarget() {
 		JagString ring = JagString.of("<col=ff9040>Ring of slaying(8)"), cape = JagString.of("<col=ff9040>Construction cape");
 		MiniMenu.size = 0;

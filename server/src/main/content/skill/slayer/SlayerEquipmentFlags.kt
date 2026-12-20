@@ -13,7 +13,7 @@ import org.rs09.consts.Items
  */
 object SlayerEquipmentFlags {
 
-    val blackMasks = (Items.BLACK_MASK_10_8901..Items.BLACK_MASK_8921).map { it }.toIntArray()
+    val blackMasks = content.data.ChargedItem.BLACK_MASK.ids
     val slayerItems = intArrayOf(Items.NOSE_PEG_4168, Items.EARMUFFS_4166, Items.FACE_MASK_4164, *blackMasks, Items.SPINY_HELMET_4551, Items.SLAYER_CAPET_9787, Items.SLAYER_CAPE_9786, *content.skill.slayer.SlayerItems.HELMETS, Items.WITCHWOOD_ICON_8923, Items.MIRROR_SHIELD_4156, 13277) // academy: every slayer helmet variant, and masked earmuffs
 
     @JvmStatic

@@ -221,7 +221,7 @@ enum class Guest(val key: String, val scrollTitle: String, val npcs: IntArray, v
     fun stage(player: Player) = getAttribute(player, attribute, 0)
     fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setAttribute(player, attribute, stage) }
     fun inspected(player: Player) = stage(player) > 0
-    fun freed(player: Player) = stage(player) >= RecipeForDisaster.FREED
+    fun freed(player: Player) = stage(player) >= RecipeForDisaster.FREED || RecipeForDisaster.stage(player) >= RecipeForDisaster.COMPLETE
 
     /** The journal's lines for this part once the room is frozen. */
     fun journal(player: Player): List<String> = when (this) {

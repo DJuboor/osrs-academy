@@ -342,7 +342,7 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 		 * Constructs a new {@Code SlayerHelmCraftPlugin} {@Code Object}
 		 */
 		public SlayerHelmCraftPlugin() {
-			super(INGREDIENTS);
+			super(java.util.stream.IntStream.concat(java.util.stream.IntStream.of(4168, 4166, 4164), java.util.Arrays.stream(content.data.ChargedItem.BLACK_MASK.getIds())).toArray());
 		}
 
 		@Override
@@ -369,7 +369,7 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 						}
 						player.getInventory().add(SPINY_HELMET);
 					}
-					player.sendMessage("You dissasemble your Slayer helm.");
+					player.sendMessage("You disassemble your Slayer helm.");
 					return true;
 				}
 
@@ -388,13 +388,26 @@ public class SlayerRewardPlugin extends ComponentPlugin {
 				player.sendMessage("You need to unlock the ability to do that first.");
 				return true;
 			}
-			if (!player.getInventory().containItems(INGREDIENTS)) {
+			int[] parts = INGREDIENTS.clone();
+			// Respect the mask a player clicks. When joining two other pieces prefer the empty mask.
+			int[] masks = content.data.ChargedItem.BLACK_MASK.getIds();
+			for (int i = masks.length - 1; i >= 0; i--) {
+				int mask = masks[i];
+				if (event.getBaseItem().getId() == mask || event.getUsedItem().getId() == mask) {
+					parts[3] = mask;
+					break;
+				}
+				if (player.getInventory().getAmount(parts[3]) == 0 && player.getInventory().getAmount(mask) > 0) {
+					parts[3] = mask;
+				}
+			}
+			if (java.util.Arrays.stream(parts).anyMatch(id -> player.getInventory().getAmount(id) == 0)) {
 				player.sendMessages("You need a nosepeg, facemask, earmuffs, spiny helmet, and a black mask in", "your inventory in order to construct a Slayer helm.");
 				return true;
 			}
 			player.lock(1);
 			if (player.getInventory().remove(SPINY_HELMET)) {
-				for (int id : INGREDIENTS) {
+				for (int id : parts) {
 					if (!player.getInventory().remove(new Item(id))) {
 						return true;
 					}

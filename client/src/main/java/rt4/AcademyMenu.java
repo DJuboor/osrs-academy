@@ -15,7 +15,9 @@ package rt4;
 public final class AcademyMenu {
 	/** The action of the client's own entries (Swap left-click's choices, Drop all); above 1000 so the sort keeps them low in the menu. */
 	public static final short ACTION = 1500;
-	static final String SWAP = "Swap left-click", RESET = "Reset";
+	private static final String SHIFT_PREFIX = "shift:";
+	private static final java.util.BitSet shiftChoices = new java.util.BitSet();
+	static final String SWAP = "Swap left-click", SWAP_SHIFT = "Swap shift-click", RESET = "Reset";
 	/** The full op each Swap left-click child chooses while the Shift menu is open (its key - 1 indexes this; Reset's is null). */
 	static final java.util.List<String> choices = new java.util.ArrayList<>();
 	/** The target every player's swap is kept under: Pickpocket chosen on one opponent is the left click on them all. */
@@ -85,7 +87,7 @@ public final class AcademyMenu {
 		int top = MiniMenu.size - 1;
 		String target = target(top);
 		if (!target.isEmpty() && MiniMenu.actions[top] != ACTION) {
-			String chosen = swaps().get(target);
+			String chosen = choice(target, Keyboard.pressedKeys[Keyboard.KEY_SHIFT]);
 			if (chosen != null && AcademySubmenu.separator(chosen) > 0 && !Cs1ScriptRunner.isMenuOpen) {
 				// a child of a folded group (the construction cape's Teleport>Home): its own entry on top, one click
 				AcademySubmenu.unfold(chosen, MiniMenu.opBases[top]);
@@ -145,8 +147,23 @@ public final class AcademyMenu {
 		return false;
 	}
 
-	private static String name(String base) {
-		return base.replaceAll("<[^>]*>", "").replaceAll("\\s*\\(level[^)]*\\)", "").trim().toLowerCase();
+	static String choice(String target, boolean shift) {
+		String specific = shift ? swaps().get(SHIFT_PREFIX + target) : null;
+		return specific != null ? specific : swaps().get(target);
+	}
+
+	// A numeric charge or dose suffix changes with use. Keep variant suffixes such as (i) or (t).
+	private static final java.util.regex.Pattern TAGS = java.util.regex.Pattern.compile("<[^>]*>");
+	private static final java.util.regex.Pattern LEVEL = java.util.regex.Pattern.compile("\\s*\\(level[^)]*\\)");
+	private static final java.util.regex.Pattern CHARGES = java.util.regex.Pattern.compile("\\s*\\([0-9]+\\)\\s*$");
+
+	static String name(String base) {
+		if (base.indexOf('<') >= 0) base = TAGS.matcher(base).replaceAll("");
+		if (base.indexOf('(') >= 0) {
+			base = LEVEL.matcher(base).replaceAll("");
+			base = CHARGES.matcher(base).replaceFirst("");
+		}
+		return base.trim().toLowerCase(java.util.Locale.ROOT);
 	}
 
 	/**
@@ -156,6 +173,7 @@ public final class AcademyMenu {
 	 */
 	static void addSwapEntries() {
 		choices.clear();
+		shiftChoices.clear();
 		// by target text (JagString compares by identity): the target's text as drawn, then its ops
 		java.util.LinkedHashMap<String, java.util.List<String>> targets = new java.util.LinkedHashMap<>();
 		java.util.Map<String, JagString> bases = new java.util.HashMap<>();
@@ -180,37 +198,44 @@ public final class AcademyMenu {
 			}
 		}
 		for (java.util.Map.Entry<String, java.util.List<String>> e : targets.entrySet()) {
-			boolean set = swaps().containsKey(target(e.getKey()));
-			java.util.List<String> ops = e.getValue().size() > 1 ? e.getValue() : java.util.Collections.emptyList();
-			if (ops.isEmpty() && !set) {
-				continue;
-			}
-			java.util.List<String> labels = new java.util.ArrayList<>(), grouped = new java.util.ArrayList<>();
-			int first = choices.size();
-			for (String op : ops) {
-				if (AcademySubmenu.separator(op) < 0) {
-					labels.add(op);
-					choices.add(op);
-				}
-			}
-			if (set) {
-				labels.add(RESET);
-				choices.add(null);
-			}
-			for (String op : ops) {
-				int sep = AcademySubmenu.separator(op);
-				if (sep >= 0) {
-					String rest = op;
-					for (int s = sep; s >= 0; s = AcademySubmenu.separator(rest)) {
-						rest = rest.substring(s + 1); // the child's own name, past its group and category
-					}
-					grouped.add(op.substring(0, sep) + ">" + rest);
-					choices.add(op);
-				}
-			}
-			labels.addAll(grouped);
-			AcademySubmenu.addGroup(SWAP, bases.get(e.getKey()), ACTION, labels, first);
+			JagString base = bases.get(e.getKey());
+			addSwapGroup(base, e.getKey(), e.getValue(), true);
+			addSwapGroup(base, e.getKey(), e.getValue(), false);
 		}
+	}
+
+	private static void addSwapGroup(JagString base, String raw, java.util.List<String> options, boolean shift) {
+		boolean set = swaps().containsKey((shift ? SHIFT_PREFIX : "") + target(raw));
+		java.util.List<String> ops = options.size() > 1 ? options : java.util.Collections.emptyList();
+		if (ops.isEmpty() && !set) {
+			return;
+		}
+		java.util.List<String> labels = new java.util.ArrayList<>(), grouped = new java.util.ArrayList<>();
+		int first = choices.size();
+		for (String op : ops) {
+			if (AcademySubmenu.separator(op) < 0) {
+				labels.add(op);
+				choices.add(op);
+			}
+		}
+		if (set) {
+			labels.add(RESET);
+			choices.add(null);
+		}
+		for (String op : ops) {
+			int sep = AcademySubmenu.separator(op);
+			if (sep >= 0) {
+				String rest = op;
+				for (int s = sep; s >= 0; s = AcademySubmenu.separator(rest)) {
+					rest = rest.substring(s + 1); // the child's own name, past its group and category
+				}
+				grouped.add(op.substring(0, sep) + ">" + rest);
+				choices.add(op);
+			}
+		}
+		labels.addAll(grouped);
+		if (shift) shiftChoices.set(first, choices.size());
+		AcademySubmenu.addGroup(shift ? SWAP_SHIFT : SWAP, base, ACTION, labels, first);
 	}
 
 	static void insertAtBottom(String op, JagString base) {
@@ -255,6 +280,9 @@ public final class AcademyMenu {
 		if (k < 0 || k >= choices.size()) {
 			return;
 		}
+		boolean shift = shiftChoices.get(k);
+		if (shift) target = SHIFT_PREFIX + target;
+		String click = shift ? "shift" : "left";
 		String chosen = choices.get(k), name = String.valueOf(MiniMenu.opBases[i]).replaceAll("<[^>]*>", "").replaceAll("\\s*\\(level[^)]*\\)", "").trim();
 		if (chosen == null) {
 			swaps().remove(target);
@@ -263,8 +291,8 @@ public final class AcademyMenu {
 		}
 		save();
 		// RuneLite's line for it
-		Chat.add(JagString.EMPTY, 0, JagString.of(chosen == null ? "The default left click option for '" + name + "' has been reset."
-			: "The default left click option for '" + name + "' has been set to '" + chosen.substring(chosen.lastIndexOf('>') + 1) + "'."));
+		Chat.add(JagString.EMPTY, 0, JagString.of(chosen == null ? "The default " + click + " click option for '" + name + "' has been reset."
+			: "The default " + click + " click option for '" + name + "' has been set to '" + chosen.substring(chosen.lastIndexOf('>') + 1) + "'."));
 	}
 
 	/** /swap target=option sets (no option removes) a swap; null lists them. Returns what to tell the player. */
@@ -304,7 +332,7 @@ public final class AcademyMenu {
 		java.util.Map<String, String> taken = new java.util.TreeMap<>();
 		for (java.util.Map.Entry<?, ?> e : copy.entrySet()) {
 			if (e.getValue() instanceof String) {
-				taken.put(String.valueOf(e.getKey()), (String) e.getValue());
+				taken.put(name(String.valueOf(e.getKey())), (String) e.getValue());
 			}
 		}
 		if (!taken.equals(swaps())) {
@@ -321,7 +349,7 @@ public final class AcademyMenu {
 					for (String line : java.nio.file.Files.readAllLines(FILE.toPath())) {
 						int tab = line.indexOf('\t');
 						if (tab > 0) {
-							swaps.put(line.substring(0, tab), line.substring(tab + 1));
+							swaps.put(name(line.substring(0, tab)), line.substring(tab + 1));
 						}
 					}
 				}

@@ -38,4 +38,19 @@ class SlayerHelmetFlagsTest {
         }
         player.equipment.clear()
     }
+
+    @Test fun assembleWithTheSelectedChargedMask() {
+        TestUtils.getMockPlayer("maskcraft").use { p ->
+            core.api.setAttribute(p, "slayer-manager", content.skill.slayer.SlayerManager())
+            content.skill.slayer.SlayerManager.getInstance(p).flags.unlockHelm()
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.CRAFTING, 55)
+            for (id in listOf(4168, 4166, 4164, 4551, 8901, 8921)) p.inventory.add(Item(id))
+            val plugin = content.skill.slayer.SlayerRewardPlugin.SlayerHelmCraftPlugin()
+            plugin.handle(core.game.interaction.NodeUsageEvent(p, 0, Item(8901), Item(4551)))
+            Assertions.assertEquals(1, p.inventory.getAmount(13263))
+            Assertions.assertEquals(0, p.inventory.getAmount(8901))
+            Assertions.assertEquals(1, p.inventory.getAmount(8921))
+            Assertions.assertFalse(SlayerEquipmentFlags.isSlayerEq(8902))
+        }
+    }
 }

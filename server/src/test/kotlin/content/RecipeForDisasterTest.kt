@@ -51,6 +51,13 @@ class RecipeForDisasterTest {
         val COPY_AWOWOGEI = Location(1865, 5319, 0)
     }
 
+    @Test fun completedQuestIncludesTheKingWithoutIndividualGuestAttributes() {
+        TestUtils.getMockPlayer("rfd-complete").use { p ->
+            stage(p, 100)
+            org.junit.jupiter.api.Assertions.assertTrue(content.quest.recipefordisaster.Guest.AWOWOGEI.freed(p))
+        }
+    }
+
     private fun stage(p: Player, stage: Int) = p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.RECIPE_FOR_DISASTER), stage)
     private fun skill(p: Player, skill: Int, level: Int) { p.skills.setStaticLevel(skill, level); p.skills.setLevel(skill, level) }
     /** Every other quest complete: all of them are registered in tests now, so a subquest's requirement is the quest itself, not quest points. */
