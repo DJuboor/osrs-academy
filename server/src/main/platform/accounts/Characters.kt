@@ -108,7 +108,13 @@ object Characters {
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $NOPASS (name VARCHAR(12) NOT NULL PRIMARY KEY)")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $DRIVEN (name VARCHAR(12) NOT NULL, world INT NOT NULL, owner VARCHAR(12) NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (name, world))")
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS academy_drive_lock (owner VARCHAR(12) NOT NULL PRIMARY KEY)")
-                    it.executeUpdate("CREATE INDEX IF NOT EXISTS academy_driven_owner ON $DRIVEN(owner, at)")
+                    // MariaDB's game user already has ALTER for schema migrations. CREATE INDEX
+                    // checks a separate privilege even when the index exists and blocks every login.
+                    val index = if (c.metaData.databaseProductName == "SQLite")
+                        "CREATE INDEX IF NOT EXISTS academy_driven_owner ON $DRIVEN(owner, at)"
+                    else
+                        "ALTER TABLE $DRIVEN ADD INDEX IF NOT EXISTS academy_driven_owner(owner, at)"
+                    it.executeUpdate(index)
                     it.executeUpdate("CREATE TABLE IF NOT EXISTS $MODE (name VARCHAR(12) NOT NULL, world INT NOT NULL, mode VARCHAR(12) NOT NULL, PRIMARY KEY (name, world))")
                 }
                 made = connect; known.clear(); beats.clear()
