@@ -221,6 +221,22 @@ class CorpTest {
             // Then it is gone and he heals a quarter of its hitpoints
             assertTrue(!p.familiarManager.hasFamiliar(), "devoured")
             assertEquals(npc.skills.maximumLifepoints - 300 + yak.skills.lifepoints / 4, npc.skills.lifepoints)
+            val landing = lair.transform(9, 0, 0)
+            yak.properties.teleportLocation = landing
+            assertTrue(yak.walkingQueue.updateTeleport())
+            assertTrue(landing.chunk.npcs.none { it === yak }, "a dismissed yak returned to the map")
+            // Even if a late movement update leaves the dismissed yak in the spatial index,
+            // it cannot heal the beast a second time or dismiss another summon.
+            val hp = npc.skills.lifepoints
+            val chunk = yak.location.chunk
+            chunk.add(yak)
+            try {
+                assertTrue(RegionManager.getLocalNPCs(npc.location, 64).any { it === yak })
+                repeat(CorporealBeastNPC.DEVOUR_TICKS + 2) { tick() }
+                assertEquals(hp, npc.skills.lifepoints, "a stale familiar cannot feed the beast again")
+            } finally {
+                chunk.remove(yak)
+            }
             npc.clear()
         }
     }

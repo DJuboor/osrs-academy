@@ -126,6 +126,11 @@ public final class CorporealBeastNPC extends NPCBehavior {
 				continue;
 			}
 			content.skill.summoning.Familiar f = (content.skill.summoning.Familiar) n;
+			// A dismissed familiar may still be in a chunk's list. It cannot feed the
+			// beast again or cause the owner's next familiar to be dismissed.
+			if (!f.isActive() || f.getOwner().getFamiliarManager().getFamiliar() != f) {
+				continue;
+			}
 			// a familiar that was out of the lair at his last tick (or one he did not see then: his death, his respawn wait) has
 			// come in again: its count starts over
 			int left = f.getAttribute(DEVOUR_SEEN, Integer.MIN_VALUE) == now - 1 ? f.getAttribute(DEVOUR, DEVOUR_TICKS) : DEVOUR_TICKS;

@@ -467,7 +467,9 @@ object RegionManager {
                 }
                 is NPC -> {
                     src?.chunk?.remove(entity)
-                    dst.chunk.add(entity)
+                    // A familiar can be dismissed with a teleport still queued.
+                    // Its final movement must leave it out of the spatial index.
+                    if (entity.isActive) dst.chunk.add(entity)
                 }
                 else -> log(this::class.java, Log.ERR, "Tried to move an Entity that was neither Player nor NPC, but $entity of class ${entity.javaClass}! It tried to move from $src to $dst.")
             }
