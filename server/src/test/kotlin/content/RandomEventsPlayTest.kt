@@ -101,4 +101,28 @@ class RandomEventsPlayTest {
             Assertions.assertEquals(0, EvilTwin.state(p), "the event's state is cleared")
         }
     }
+
+    /**
+     * The claw's panel: its arrows move the claw as seen from the panel (the player north of the pen, looking south over
+     * it), not by the compass, which worked backwards; and the panel, a walkable side panel, goes when the event ends.
+     */
+    @Test fun theClawsArrowsGoTheWayTheyPointFromThePanelAndThePanelCloses() {
+        TestUtils.getMockPlayer("eviltwinclaw").use { p ->
+            p.location = EvilTwin.enter(p, 4)
+            EvilTwin.setState(p, 1)
+            EvilTwin.openPanel(p)
+            Assertions.assertEquals(EvilTwin.IFACE, p.interfaceManager.singleTab?.id, "the panel is the side panel")
+            fun claw() = getAttribute(p, "eviltwin:claw", intArrayOf(0, 0)).let { it[0] to it[1] }
+            EvilTwin.button(p, 29) // into the pen from the claw's rest
+            val (x, y) = claw()
+            EvilTwin.button(p, 29) // up: away from the panel
+            Assertions.assertEquals(x to y - 1, claw())
+            EvilTwin.button(p, 31) // left: the player's left, east
+            Assertions.assertEquals(x + 1 to y - 1, claw())
+            EvilTwin.button(p, 30); EvilTwin.button(p, 32) // down and right bring it back
+            Assertions.assertEquals(x to y, claw())
+            EvilTwin.succeed(p)
+            Assertions.assertNull(p.interfaceManager.singleTab, "the panel closed with the event")
+        }
+    }
 }
