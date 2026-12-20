@@ -21,7 +21,7 @@
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
 # NOTES="<a line a bullet>": what players will notice, posted to Discord's #updates once all of it is live, under the
-#   ship's version (deploy/host/discord.py: headline, sections, picture; NOTES_PING=1 tells the Update pings role). Without it nothing is posted.
+#   ship's version (deploy/host/discord.py: headline, sections, picture; NOTES_PING=1 tells the Update pings role). The ship summary is the default.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 line=""; required=false; force=false; dev=false; help=false
@@ -357,9 +357,5 @@ fi
 deploy/worktrees.sh || true
 echo "shipped $version, $SHA: $line${unpushed:-}"
 # the players' notes, posted by the host (the bot's token is there only); a failure never fails the ship
-if [ -n "${NOTES:-}" ]; then
-  printf '%s\n' "$NOTES" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update --version ${version#v}${changes:+ --changes $changes}${NOTES_PING:+ --ping}" \
-    || echo "the notes were NOT posted to Discord"
-else
-  echo "Discord #updates skipped for $version (NOTES unset or empty)"
-fi
+printf '%s\n' "${NOTES:-$line}" | on "ACADEMY_REMOTE=$data timeout 120 python3 $data/builds/$SHA/deploy/host/discord.py update --version ${version#v}${changes:+ --changes $changes}${NOTES_PING:+ --ping}" \
+  || echo "the notes were NOT posted to Discord" >&2

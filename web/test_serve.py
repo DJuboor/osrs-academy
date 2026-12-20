@@ -610,9 +610,9 @@ def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, 
     assert site.league_replays({"view": "bench"}) == (200, {"live": [{"id": "now"}], "items": [item], "world": 6})
     assert site.league_replay({"world": "6", "id": "bench-1-0"}) == (200, body)
     assert site.bench_fights() == {("claude-opus-5-5@max", "zuk"): ("bench-1-0", 5)}
-    # And the list stands while the world is down; another view is still the world's
+    # The list stands while the world is down and Picks features the same recording.
     assert serve.Site(CONFIG, fetch=World({})).league_replays({"view": "bench"}) == (200, {"live": [], "items": [item], "world": 6})
-    assert site.league_replays({"view": "picks"}) == (200, {"live": [], "items": [], "world": 6})
+    assert site.league_replays({"view": "picks"}) == (200, {"live": [], "items": [item], "world": 6})
 
 
 def test_a_world_that_stops_answering_leaves_its_last_ranking_up_said_to_be_old():

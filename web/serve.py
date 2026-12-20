@@ -647,8 +647,7 @@ class Site:
     def league_replays(self, q: dict[str, str]) -> tuple[int, dict]:
         """A world's League replays as the map's Replays tab lists them (the world's /api/league/replays): `view` picks
         (on now, and those worth watching with why), ladder (brackets, its older name: a format's rated 1v1s and its
-        tournaments with their rounds, `format` one Ladder ladder or every one, `tournament` one of them), bench (each
-        task's leader's median and best seed) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
+        tournaments with their rounds, `format` one Ladder ladder or every one, `tournament` one of them), bench (graded practice recordings) or bot (`name`'s picked replays, Bench runs and the bots rated near it).
         Kept like a ranking page, and the last answer stands while the world is down."""
         wid = int(q["world"]) if q.get("world", "").isdigit() else self.default_world()
         view, name, tournament, fmt = q.get("view", "picks"), q.get("name", "").strip(), q.get("tournament", ""), q.get("format", "")
@@ -658,16 +657,31 @@ class Site:
                 or (fmt and not REPLAY_FORMAT.fullmatch(fmt))):
             return 400, {"error": "bad request"}
         ask = {"view": view, **({"name": name} if view == "bot" else {}), **({"tournament": tournament} if tournament else {}), **({"format": fmt} if fmt else {})}
-        kept = self.bench_kept / "index.json" if view == "bench" and self.bench_kept else None
+        kept = self.bench_kept / "index.json" if view in ("bench", "picks", "bot") and self.bench_kept else None
         try:
             status, d = self.ask(self.worlds[wid]["url"] + "/api/league/replays?" + urlencode(ask))
         except Exception as e:
             log.warning("world %s: replays failed (%s)", wid, e)
-            if kept and kept.is_file():  # the Bench's list is here: it stands while the world is down
+            if view == "bench" and kept and kept.is_file():  # the Bench's list is here: it stands while the world is down
                 return 200, {"live": [], "items": json.loads(kept.read_text()), "world": wid}
             return 502, {"error": f"{self.worlds[wid]['name']} not answering: replays back when it is"}
         if kept and kept.is_file() and status in (200, 404):
-            return 200, {"live": d.get("live", []) if status == 200 else [], "items": json.loads(kept.read_text()), "world": wid}
+            runs = json.loads(kept.read_text())
+            if view == "bench":
+                return 200, {"live": d.get("live", []) if status == 200 else [], "items": runs, "world": wid}
+            # Keep world events and ladder picks, but source every Bench link from the
+            # same release as the Bench tab. Never mutate a cached world response.
+            def current(items):
+                return [i for i in items if not i.get("id", "").startswith("bench-")]
+
+            if view == "picks":
+                featured = sorted(runs, key=lambda i: i.get("at", 0), reverse=True)[:3]
+                d = {**d, "items": featured + current(d.get("items", []))}
+            elif view == "bot" and d.get("bot"):
+                bot = d["bot"]
+                who = bot.get("name") or name
+                d = {**d, "bot": {**bot, "picks": current(bot.get("picks", [])),
+                                  "bench": [i for i in runs if i.get("a") == who]}}
         if status == 404:
             return 404, {"error": "No such bot" if view == "bot" else "Nothing to show yet"}
         if status != 200:

@@ -348,8 +348,8 @@ crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>
 - **#updates**: `NOTES=$'Graves keep items through a restart\nBarrows puzzles stay open' just ship "<line>"` posts a bullet a
   line once the ship is done, under its version (the ship's tag, `v<n>`) with a link to its changes. `# ` starts the
   headline, `## ` a section (with its emoji), `> ` a plain sentence, `image: <url>` the post's picture, and `**bold**`
-  stays. `NOTES_PING=1` tells the Update pings role. Without `NOTES` nothing is posted, and a failure
-  never fails the ship.
+  stays. `NOTES_PING=1` tells the Update pings role. Every public ship posts to #updates. The ship summary is the default when `NOTES` is empty.
+  A Discord failure logs a warning and leaves the rollout in place. Dev-only ships stay private.
 - **The feed**, from the website's public APIs, posts nothing on its first run (it records where things stand):
   - #ladder: once a day, the day before (each ladder's top three and a new #1, the duels and tournaments played, the
     tournaments' winners, the biggest upset among settled ratings and the top band's final to watch); at once, a Duel
