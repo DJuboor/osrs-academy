@@ -533,32 +533,44 @@ class TournamentTest {
         listOf(s1, s2, s3).forEach { assertTrue(Ladder.house(it.username)) }
     }
 
-    /** A bracket nobody entered runs with the house alone when the models' bots (the Bench's and the RL release) fill half
-     *  its seats, and is skipped below that; a bot seated in one running bracket takes no seat in another. */
-    @Test fun aBracketNobodyEnteredRunsWhenTheModelsBotsFillHalfItsSeats() = world {
+    /** A bracket nobody entered is the house's own, one at a time: every free model's bot in the smallest bracket that
+     *  seats them, none of the Baseline's, skipped below half of it; and it takes a number only while a bot in it has sat
+     *  in fewer than its first numbered brackets: after those it is an exhibition. */
+    @Test fun aBracketOfTheHousesOwnSeatsEveryModelsBotAndCountsOnlyForItsNewOnes() = world {
         anchors()
         val none = Ladder.Spend(0.0, 0L, null)
         fun bot(n: String) = person(n, coins = 0).also {
             Ladder.benchQueued(platform.live.Live.key(it), Ladder.enter(Ladder.BENCH, "$n@max", "bot", "", "", "", "", none).id, Ladder.KITS, null)
         }
         fun running() = Tournaments.view()["running"] as List<Map<String, Any?>>
-        // Given three Bench bots on duel-kits and nobody registered: Registrar 1's bracket of 8 is skipped
+        fun recent() = Tournaments.view()["recent"] as List<Map<String, Any?>>
+        fun played(): Map<String, Any?> { // the house bracket now running, each pair's winner its first side, to its end
+            val id = running().single()["id"]
+            repeat(8) {
+                stepUntil(20) { fights.isNotEmpty() || running().isEmpty() }
+                fights.toList().also { fights.clear() }.forEach { Ladder.duelled(Repository.getPlayerByName(it.a.character), Repository.getPlayerByName(it.b.character)!!) }
+            }
+            stepUntil(20) { running().isEmpty() }
+            return recent().first { it["id"] == id }
+        }
+        // Given three Bench bots on duel-kits and nobody registered: Registrar 1's bracket is skipped (three of eight seats)
         val bots = (1..3).map { bot("tnhouse$it") }.toMutableList()
-        now = 3 * P
-        step(2)
+        now = 3 * P; step(2)
         assertTrue(running().isEmpty(), "three of eight seats: skipped")
-        // When a fourth bot comes, Registrar 2's bracket of 8 runs with the house alone, the four bots seated
-        bots += bot("tnhouse4")
-        now = 3 * P + P / 5
-        step(2)
-        val r = running().single()
-        val seeds = (r["seeds"] as List<Map<String, Any?>?>).filterNotNull()
-        assertEquals(bots.map { Ladder.benchBots().getValue(platform.live.Live.key(it)).entrant }.toSet(),
-            seeds.map { it["entrant"] }.filter { it != Ladder.SCRIPTED }.toSet())
-        assertTrue(seeds.all { it["house"] == true }); assertEquals(0L, (r["pot"] as Number).toLong())
-        // And Registrar 3's, while those four are held in theirs, is skipped
-        now = 3 * P + 2 * P / 5
-        step(2)
-        assertEquals(1, running().size, "the bots sit in one bracket at a time")
+        // When two more come, Registrar 2's runs with the five bots alone in a bracket of eight
+        bots += listOf(bot("tnhouse4"), bot("tnhouse5"))
+        now = 3 * P + P / 5; step(2)
+        val seeds = (running().single()["seeds"] as List<Map<String, Any?>?>).filterNotNull()
+        assertEquals(bots.map { Ladder.benchBots().getValue(platform.live.Live.key(it)).entrant }.toSet(), seeds.map { it["entrant"] }.toSet())
+        assertEquals(8, running().single()["size"]); assertEquals(0L, (running().single()["pot"] as Number).toLong())
+        // And Registrar 3's does not start beside it
+        now = 3 * P + 2 * P / 5; step(2)
+        assertEquals(1, running().size, "one of the house's own at a time")
+        // And the bots' first brackets take numbers, the next none
+        val numbers = ArrayList<Any?>()
+        numbers += played()["no"]
+        for (k in 1..Tournaments.PLACEMENT) { now += P / 5; step(2); numbers += played()["no"] } // the next registrars' duel-kits brackets
+        assertEquals((1..Tournaments.PLACEMENT).toList<Any?>() + null, numbers, "its bots' first ${Tournaments.PLACEMENT} numbered, then an exhibition")
     }
+
 }

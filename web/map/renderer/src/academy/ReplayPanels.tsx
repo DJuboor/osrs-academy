@@ -841,11 +841,11 @@ export function ReplaysBox(props: {
                         <div key={t.id}>
                             <div
                                 className={"live-player rp-tour" + (t.matches ? "" : " off")}
-                                title={t.matches ? `Watch tournament #${t.no ?? ""} whole` : "No match fought yet"}
+                                title={t.matches ? (t.no ? `Watch tournament #${t.no} whole` : "Watch this exhibition whole") : "No match fought yet"}
                                 onClick={() => t.matches && playTournament(t.id)}
                             >
                                 <TaskIcon arena={t.arena} />
-                                <span className="rp-no">#{t.no ?? "?"}</span>
+                                <span className="rp-no">{t.no ? "#" + t.no : "Exh."}</span>
                                 <span className={"rp-ellipsis rp-winner" + (t.live ? " on" : "")}>{t.live ? "● live" : t.winner ? shortName(t.winner) : "—"}</span>
                                 <span className="rp-meta">
                                     {t.seats} seats · {clock(t.time_s)}

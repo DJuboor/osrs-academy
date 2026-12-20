@@ -1286,14 +1286,14 @@ def ladder_name(entrant: str, name: str, rl: str) -> str:
 
 def tournament_row(t: dict, name: Callable[[str, str], str], world: int) -> dict:
     """A tournament as the Open ladder lists it: `title` its number and short format ("Tournament #12 · Tribrid kits",
-    one not started yet its format alone), its `winner` by the name the tables use ([name]: an entrant id and its seat's
+    one played with no number "Exhibition · Tribrid kits", one not started yet its format alone), its `winner` by the name the tables use ([name]: an entrant id and its seat's
     name), the coins its pot paid out (`paid_total`, 0 for a house tournament) and its whole-bracket `replay` on the map
     where any of its rounds kept one."""
     fmt = t.get("format") or t.get("about") or ""
     winner = t.get("winner")
     placed = t.get("placed") or []
     replay = f"/map?{urlencode({'tournament': t['id'], 'world': world})}" if any(m.get("replay") for m in t.get("matches") or []) and t.get("id") else None
-    return {**t, "title": f"Tournament #{t['no']} · {fmt}" if t.get("no") else fmt,
+    return {**t, "title": f"Tournament #{t['no']} · {fmt}" if t.get("no") else f"Exhibition · {fmt}" if t.get("state") in ("running", "done") else fmt,
             "winner": name(str(winner), str(placed[0] if placed else "")) if winner else None,
             "paid_total": sum((t.get("paid") or {}).values()), "replay": replay}
 

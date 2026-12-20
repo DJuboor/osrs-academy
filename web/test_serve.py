@@ -1782,6 +1782,9 @@ def test_a_tournament_row_is_its_number_format_winner_and_whole_bracket_replay_w
     # the whole tournament's replay on the map where a round kept one
     assert [(r["title"], r["winner"], r["paid_total"], r["replay"]) for r in t] == [
         ("Tournament #7 · Tribrid kits", "RL v1.13.0", 0, "/map?tournament=r5-7&world=6"), ("Tournament #8 · <10M", "tick", 1250, None)]
+    # And one played with no number is an exhibition, one not started yet its format alone
+    row = lambda t: serve.tournament_row(t, lambda entrant, seat: seat, 6)["title"]  # noqa: E731
+    assert row({"id": "r2-9", "format": "Tribrid kits", "state": "done"}) == "Exhibition · Tribrid kits" and row({"id": "r2-10", "format": "Tribrid kits", "state": "open"}) == "Tribrid kits"
 
 
 @pytest.mark.skipif(not __import__("shutil").which("node"), reason="no node here to parse the scripts with")

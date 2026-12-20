@@ -136,6 +136,11 @@ class LeagueReplaysTest {
         assertFalse("me1" in keep || "me2" in keep, "its older ones, past a week and no pick")
         assertTrue("old-foes" in keep, "a bot's pick (its latest)")
         assertTrue("tour" in keep, "a tournament's")
+        // a numbered tournament's stay; of the unnumbered ones only the latest
+        val shows = (0..LeagueReplays.EXHIBITIONS).map { i -> match("show$i", "x/r@1", "x/s@1", "x/r@1", ago = week * 2 + i * DAY, extra = mapOf("tournament" to "e$i", "round" to "final")) }
+        val counted = match("counted", "x/r@1", "x/s@1", "x/r@1", ago = week * 9, extra = mapOf("tournament" to "t9", "tournament_no" to 9, "round" to "final"))
+        val kept = LeagueReplays.keep(shows + counted, (shows + counted).associate { it["id"].toString() to longArrayOf(it["at"] as Long, 100L) }, emptySet(), now)
+        assertEquals(setOf("show${LeagueReplays.EXHIBITIONS}"), (shows + counted).map { it["id"].toString() }.toSet() - kept - setOf("show0"), "the oldest exhibition goes; its sides' latest match (show0) is a pick")
         assertTrue("fresh" in keep, "under a week")
         assertTrue("bench-new" in keep && "bench-old" !in keep, "a Bench run while it is its task's latest")
         val notes = listOf("1m pure, 583,279 v 583,279 coins", "10m pure, 9,782,460 v 1,972,421 coins")

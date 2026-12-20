@@ -38,8 +38,12 @@ import java.util.concurrent.TimeUnit
  * in the world are seeded by rank, and empty seats go to house entrants ([house]): the latest RL release (the model
  * anchor, Ladder.MODEL, played by the seat server as its anytime matches are) and the Bench's duel bots (Ladder.benchBots,
  * played by rs_rl.ladderbots through ladder_step) at one priority, by rating on the bracket's ladder; then the scripted
- * anchor's characters, then byes. With no entrant a bracket runs as the house's own when the RL release and the Bench bots
- * fill half its seats ([MODELS_TO_RUN]). A house entrant pays nothing and wins nothing, and while still in its bracket the
+ * anchor's characters, then byes. With no entrant a bracket runs as the house's own, one at a time: every model's bot
+ * that is free (the RL release and the Bench's) in the smallest bracket that seats them all, the best ranked taking its
+ * byes and no seat the scripted anchor's, when they fill half of it ([MODELS_TO_RUN]). A bracket takes a number only when
+ * it counts: one somebody entered, or one of the house's own with a bot in it that has sat in fewer than [PLACEMENT]
+ * numbered brackets (a new model's first few, with the whole field in them). The rest are exhibitions, played and rated
+ * the same and unnumbered, of which the replays' list keeps the latest (LeagueReplays.EXHIBITIONS). A house entrant pays nothing and wins nothing, and while still in its bracket the
  * Ladder's queue holds it for its rounds ([holds]); two anchors meeting fight it out as any pair, each side played as it
  * plays a person, and unrated (Ladder.close); a Bench bot's rounds are rated as any. Both
  * sides of a round are set down in the lobby after its duel ([respawn]), the winner to play on and the loser to wait for
@@ -162,8 +166,12 @@ object Tournaments {
     /** The finished brackets kept ([KEEP]), readable from any thread. */
     @Volatile private var past: List<Map<String, Any?>> = emptyList()
     private const val KEEP = 50
-    /** the tournaments played so far: the next one's number is one more */
+    /** the numbered tournaments played so far: the next one's number is one more */
     private var played = 0
+    /** the numbered brackets each house entrant has sat in */
+    private val counted = HashMap<String, Int>()
+    /** A house entrant's first numbered brackets: while a bot in one of the house's own has sat in fewer, it counts. */
+    const val PLACEMENT = 3
     /** coins the registrars owe, by character */
     private val owed = HashMap<String, Long>()
     /** fees taken and coins paid out since the world started (the audit's books) */
@@ -340,16 +348,22 @@ object Tournaments {
     }
 
     /** [b] starts: entrants not in the world are owed their fees back, the rest seeded with the house, round 1 drawn.
-     *  With no entrant it runs as the house's own when the models' bots (the RL release and the Bench's) fill at least
-     *  half its seats ([MODELS_TO_RUN]); else it is skipped. */
+     *  With no entrant it runs as the house's own while no other such bracket does: every model's bot that is free (the
+     *  RL release and the Bench's) in the smallest bracket that seats them all, when they fill at least half of it
+     *  ([MODELS_TO_RUN]); else it is skipped. It takes a number when it counts ([PLACEMENT]). */
     private fun begin(b: Bracket) {
         for ((c, s) in b.entries.toList()) if (Repository.getPlayerByName(c)?.isActive != true) { b.entries.remove(c); b.pot -= s.fee; owe(c, s.fee) }
-        val house = house(b, b.format.size - b.entries.size)
-        if (b.entries.isEmpty() && house.count { it.entrant != Ladder.SCRIPTED } < b.format.size * MODELS_TO_RUN) { save(); return }
+        val own = b.entries.isEmpty()
+        if (own && running.any { it.entries.isEmpty() }) { save(); return }
+        val house = if (own) house(b, MAX_SIZE).filter { it.entrant != Ladder.SCRIPTED }.also { b.format.size = maxOf(8, Integer.highestOneBit(maxOf(1, 2 * it.size - 1))) }
+            else house(b, b.format.size - b.entries.size)
+        if (own && house.size < b.format.size * MODELS_TO_RUN) { save(); return }
         val seats = (b.entries.values + house).sortedByDescending { it.rank }
         b.seeds = seats + List(b.format.size - seats.size) { null }
         b.alive = order(b.format.size).map { b.seeds[it - 1] }
-        b.state = "running"; b.round = 1; b.no = ++played
+        val models = house.map { it.entrant }.filter { it != Ladder.SCRIPTED }
+        b.state = "running"; b.round = 1; b.no = if (!own || models.any { (counted[it] ?: 0) < PLACEMENT }) ++played else 0
+        if (b.no > 0) for (e in models) counted.merge(e, 1, Int::plus)
         newRound(b)
         running += b
         for (s in b.entries.values) Repository.getPlayerByName(s.character)?.sendMessage(
@@ -526,7 +540,7 @@ object Tournaments {
     /** The file as things stand, written by the saver thread, or [now] on this one (a payout's intent); a save made
      *  before one already written is dropped, so a late one never puts an older state back. */
     private fun save(now: Boolean = false) {
-        val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(), "played" to played,
+        val body = JSONValue.toJSONString(mapOf("owed" to HashMap(owed), "history" to history.toList(), "played" to played, "counted" to HashMap(counted),
             "unfinished" to (open.values + running).map { mapOf("id" to it.id, "entries" to entriesJson(it)) },
             "paying" to paying.mapValues { (_, x) -> mapOf("id" to x.id, "n" to x.n) }))
         val n = ++saves
@@ -557,13 +571,14 @@ object Tournaments {
                 (t["seeds"] as? List<Map<String, Any?>?>).orEmpty().none { Ladder.champion(it?.get("entrant")?.toString() ?: "") } }.takeLast(KEEP)) }
             past = history.toList()
             played = (d["played"] as? Number)?.toInt() ?: 0
+            (d["counted"] as? Map<String, Number>)?.forEach { (e, n) -> counted[e] = n.toInt() }
             (d["unfinished"] as? List<Map<String, Any?>>)?.forEach { b -> (b["entries"] as? List<Map<String, Any?>>)?.forEach { owe(it["character"].toString(), (it["fee"] as Number).toLong()) } }
             (d["paying"] as? Map<String, Map<String, Number>>)?.forEach { (c, x) -> paying[c] = Payout(x["id"]!!.toLong(), x["n"]!!.toLong()); lastId = maxOf(lastId, x["id"]!!.toLong()) }
         } catch (e: Exception) { e.printStackTrace() }
     }
 
     /** Everything forgotten (tests): the brackets, the debts and the books. */
-    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; played = 0; snapshot = null; past = emptyList() }
+    internal fun clear() { open.clear(); running.clear(); history.clear(); owed.clear(); paying.clear(); taken = 0; paidOut = 0; played = 0; counted.clear(); snapshot = null; past = emptyList() }
 
     /** Every fee now in a pot (the audit: taken = paid out + owed + in pots). */
     internal fun inPots(): Long = (open.values + running).sumOf { it.pot }
