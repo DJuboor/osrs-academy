@@ -41,6 +41,9 @@ public final class DeathTask extends NodeTask {
 	@Override
 	public void start(Node node, Node... n) {
 		Entity e = (Entity) node;
+		// NodeTask.schedule starts the pulse and PulseManager.run starts it again.
+		// Dispatch one death per entity, including the boss and prayer callbacks.
+		if (isDead(e)) return;
 		e.getWalkingQueue().reset();
 		e.setAttribute("state:death", true);
 		e.setAttribute("tick:death", GameWorld.getTicks());
