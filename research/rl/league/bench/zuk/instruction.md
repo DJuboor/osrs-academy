@@ -32,8 +32,9 @@ action (attack, weapon, pray, boost, eat or drink, move).
   `academy wiki ...`): items, NPCs, drops and the 2009 wiki with this world's guides.
 
 After the session, `/app/bot.py` plays the Inferno from wave 1 on private seeds, 80,000 ticks at most. A run that kills
-Zuk scores 1 plus the 80,000-tick budget over the ticks it took (twice as fast, near twice the score); one that fails scores the waves it cleared, plus the share
-of Zuk's hitpoints taken if it reached him, over 69 (under 1). On each seed your bot is compared with every bot of a
+Zuk scores 1 plus the 80,000-tick budget over the ticks it took (twice as fast, near twice the score). A failed run scores
+`0.2 × (waves cleared + boss damage fraction) / 69`. The fraction is the share of Zuk's hitpoints taken
+on the final wave, or zero if you never reached him. On each seed your bot is compared with every bot of a
 hidden panel (the higher score wins), and its Bradley-Terry rating against the panel is your score, the task's
 hand-written baseline at 1000. The task's measurement is its completion rate, the ticks a completed run takes and the
 waves a failed run cleared: a kill scores above any run without one, a faster kill above a slower, and a failed run

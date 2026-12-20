@@ -91,3 +91,12 @@ def test_every_task_ends_on_the_same_words_about_the_time():
     last = {t.parent.name: " ".join(t.read_text().strip().split("\n\n")[-1].split()) for t in BENCH.glob("*/instruction.md")}
     # Then it is one text over all twenty: the session's end is said the same everywhere
     assert len(last) == 20 and len(set(last.values())) == 1 and "you are not done while `academy clock` shows time left" in last["jad"]
+
+
+@pytest.mark.parametrize("task", sorted(g.DUNGEONS))
+def test_dungeon_instructions_match_the_graders_failure_weight(task):
+    waves, _ = g.DUNGEONS[task]
+    formula = f"{g.FAILED} × (waves cleared + boss damage fraction) / {waves}"
+    for path in [BENCH / "guide.md", BENCH / task / "instruction.md"]:
+        assert formula in path.read_text()
+    assert g.dungeon_score(task, 0, 0, waves - 1, 0.5) == pytest.approx(g.FAILED * (waves - 0.5) / waves)

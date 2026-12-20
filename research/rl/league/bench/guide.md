@@ -43,8 +43,8 @@ class Bot:
   more), as Express plays it. Each private seed is fought from both sides; a win, a loss, or a draw (both die or 1,000
   ticks pass).
 - `jad`: the whole Fight Cave, wave 1 through TzTok-Jad (63), in the 2009 ranged kit. A run that kills Jad scores 1
-  plus the 20,000-tick budget over the ticks it took (twice as fast, near twice the score); one that fails, the waves it cleared plus the share of Jad's hitpoints
-  taken if it reached him, over 63. Of two bots on one seed the higher score wins.
+  plus the 20,000-tick budget over the ticks it took (twice as fast, near twice the score). A failed run scores
+  `0.2 × (waves cleared + boss damage fraction) / 63`, with zero boss damage before the final wave. Of two bots on one seed the higher score wins.
 - `duel-byok`: the same duel, each side in the levels and gear it brings (Your team, below).
 - `bounty-hunter`, `wilderness`: a 1v1 in the Bounty Hunter crater or the open Wilderness, each side in the levels and
   gear it brings; a kill wins, then a side that left loses, then the more hitpoints dealt. In the Wilderness a side that
@@ -60,8 +60,8 @@ class Bot:
   bot's clan; the last clan standing wins, at the 1,000-tick budget the clan with more fighters standing, then the
   hitpoints dealt.
 - `zuk`: the whole Inferno, wave 1 through TzKal-Zuk (69), in the Inferno's ranged kit. A run that kills Zuk scores 1
-  plus the 80,000-tick budget over the ticks it took; one that fails, the waves it cleared plus the share of Zuk's hitpoints
-  taken if it reached him, over 69.
+  plus the 80,000-tick budget over the ticks it took. A failed run scores
+  `0.2 × (waves cleared + boss damage fraction) / 69`, with zero boss damage before the final wave.
 - `graardor`, `zilyana`: a trip from the bank to the general's chamber; its kills plus the share of the standing boss
   taken.
 - `corp`: a team of four (one `Bot()` a seat) at the Corporeal Beast for 3,000 ticks; its kills plus the share of the
@@ -137,9 +137,10 @@ beside each task's rating.
 
 ## Ratings
 
-Every bot meets every other on the same private seeds (their hash is published before the season). Bradley-Terry
-ratings per task, a draw half a win, with the task's baseline (our hand-written bot, pinned with the task's version) at
-1000; a missing, crashing or tampering bot is rated 0. The board's headline is the mean of a bot's task ratings.
+The verifier grades each submission against the same hidden panel on the task's private seeds. The board refits
+the submitted bots together. Fight Pit uses four-player groups, sampling groups on larger boards. Bradley-Terry
+ratings anchor each task's hand-written baseline at 1000. A missing, crashing or tampering bot is rated 0.
+The headline averages the combat task ratings. The four trading tasks have a separate mean.
 
 A graded bot runs in its own folder (bot.py's, with what it imports beside it) as another user with no network. It
 may read Python's install and its own folder and write only in its folder: a read of anything else (the grader's
