@@ -447,6 +447,8 @@ export function ReplayBox({
     useVersion(replay);
     const chosen = replay.chosen;
     const [compare, setCompare] = useState(false);
+    const rows = useRef<HTMLDivElement>(null);
+    const [previewHeight, setPreviewHeight] = useState<number>();
 
     const body = replay.body;
     const kits = replay.kitAt[replay.i] || [];
@@ -513,14 +515,15 @@ export function ReplayBox({
                     {PHONE && replay.sheet() && <GameButton />}
                 </div>
             )}
-            <div className="rp-scroll">
-                {replay.error && <div className="live-error">{replay.error}</div>}
-                {!body && !replay.error && <div className="live-dim rp-pad">Loading...</div>}
-                {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
-            </div>
-            {/* Keep the shared controls stationary while hovering between views of different heights. */}
             {body && replay.sides.length > 0 && (
-                <div className="rp-detail-tabs">
+                <div
+                    className="rp-detail-tabs"
+                    // The dock grows upwards. Hold the list height while the mouse previews shorter equipment.
+                    onPointerEnter={e => {
+                        if (compare && e.pointerType === "mouse") setPreviewHeight(rows.current?.offsetHeight);
+                    }}
+                    onPointerLeave={() => setPreviewHeight(undefined)}
+                >
                     {compare && (
                         <PanelTabs
                             labels={DETAIL_LABELS}
@@ -536,12 +539,17 @@ export function ReplayBox({
                         aria-expanded={compare}
                         aria-label={compare ? "Hide fighter details" : undefined}
                         title={compare ? "Hide fighter details" : undefined}
-                        onClick={() => { setPeek(undefined); setCompare(!compare); }}
+                        onClick={() => { setPeek(undefined); setPreviewHeight(undefined); setCompare(!compare); }}
                     >
-                        {compare ? "▾" : full ? "▸ Fighter details" : "▸ Focused fighter"}
+                        {compare ? "▴" : full ? "▸ Fighter details" : "▸ Focused fighter"}
                     </button>
                 </div>
             )}
+            <div className="rp-scroll" ref={rows} style={previewHeight ? { height: previewHeight, flex: "0 1 auto" } : undefined}>
+                {replay.error && <div className="live-error">{replay.error}</div>}
+                {!body && !replay.error && <div className="live-dim rp-pad">Loading...</div>}
+                {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
+            </div>
             <div className="live-step rp-pad rp-steps">
                 <button className="live-button" title="Return to replays (Esc)" onClick={back}>‹ Replays</button>
                 {playable.length > 1 && at >= 0 && (
