@@ -469,7 +469,7 @@
 .rp-detail-tabs { display: flex; align-items: center; border-top: 1px solid #342b20; }
 .rp-expanded .rp-detail-tabs { margin: 0 3px; }
 .rp-view-tabs { display: flex; flex: 1; justify-content: center; padding-left: 22px; }
-.rp-view, .rp-expanded .rp-compare {
+.rp-view, .rp-detail-tabs .rp-compare {
     background: transparent;
     font: inherit;
     color: #e2d1af;
@@ -481,15 +481,13 @@
 }
 .rp-view { display: grid; place-items: center; width: 37px; }
 .rp-view img { max-height: 27px; max-width: 25px; image-rendering: pixelated; }
-.rp-expanded .rp-compare { width: 22px; margin-left: auto; color: #ffae44; }
+.rp-detail-tabs .rp-compare { width: 22px; margin-left: auto; color: #ffae44; }
 .rp-view:hover, .rp-view:focus-visible, .rp-view[aria-selected="true"] {
     filter: brightness(1.25);
     box-shadow: inset 0 -2px #ff981f;
 }
 .rp-expanded .sp-panel { justify-content: center; margin: 0; }
-.rp-expanded .sp-box { height: 254px; box-shadow: none; }
-.rp-expanded .sp-box[data-view="skills"] { height: 258px; }
-.rp-expanded .sp-box[data-view="worn"] { height: 200px; overflow: hidden; }
+.rp-expanded .sp-box[data-view] { height: 258px; min-height: 258px; box-shadow: none; }
 .rp-expanded .rp-scroll { scroll-snap-type: y proximity; }
 .rp-expanded .rp-fighter:not(.rp-line-fighter) { scroll-snap-align: start; }
 .rp-steps { align-items: center; border-top: 1px solid #342b20; }

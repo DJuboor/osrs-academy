@@ -536,11 +536,13 @@ export class Players {
             const n1 = next >= 0 && t > 0 ? this.mv.seqFrameLoader.load(seq.frameIds[next]) : undefined;
             const n2 = moveNext >= 0 && moveT > 0 ? this.mv.seqFrameLoader.load(move.frameIds[moveNext]) : undefined;
             const { base, type } = this.unposed(look);
-            if (base && f1 && f2) {
+            // A mask indexes one skeleton. Drygore attacks and ordinary walking use different groups.
+            if (base && f1 && f2 && f1.base.id === f2.base.id) {
                 const alphas = f1.hasAlphaTransform || f2.hasAlphaTransform || n1?.hasAlphaTransform || n2?.hasAlphaTransform;
                 const colors = f1.hasColorTransform || f2.hasColorTransform || n1?.hasColorTransform || n2?.hasColorTransform;
                 const m = Model.copyAnimated(base, !alphas, !colors);
-                const group: boolean[] = [];
+                // Model.blend compares with false for the action pass. Sparse holes skip those joints.
+                const group: boolean[] = new Array(f1.base.count).fill(false);
                 for (const g of seq.masks!) if (g < 256) group[g] = true;
                 Model.resetAnimateOrigin();
                 m.blend(f1.base, f1, n1, t, Math.max(1, seq.frameLengths[frame] ?? 0), group, false, seq.op14);
@@ -577,8 +579,11 @@ export class Players {
         if (seq && move && seq.masks && seq.frameIds?.length && move.frameIds?.length) {
             const f1 = Math.min(p.frame ?? 0, seq.frameIds.length - 1), f2 = Math.min(p.moveFrame ?? 0, move.frameIds.length - 1);
             const dual = this.bakeDual(d.look, seq, f1, p.next ?? -1, cycle(seq, f1, p.next, p.clock), move, f2, p.moveNext ?? -1, cycle(move, f2, p.moveNext, p.moveClock));
-            if (dual) dual.used = performance.now();
-            return dual ? { vao: dual.vao, anim: dual.frames, f: 0, seq } : null;
+            if (dual) {
+                dual.used = performance.now();
+                return { vao: dual.vao, anim: dual.frames, f: 0, seq };
+            }
+            // Keep the complete action when a walk cannot be blended onto it.
         }
         const one = seq ?? move;
         if (!one) return null;

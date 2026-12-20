@@ -105,6 +105,9 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab, inline: boolean): void {
         comps = comps.map(c => ({ ...c, x: 7, y: 3, invMarginX: 16 }));
     }
     if (tab === "inventory") hooks.items = () => d.inventory || [];
+    // A yak has 30 spaces. The normal four-by-seven backpack silently loses slots 28 and 29.
+    if (tab === "familiar") comps = comps.map(c => c.type === "inventory"
+        ? { ...c, x: 3, y: 25, w: 5, h: 6, invMarginX: 6, invMarginY: 6 } : c);
     if (tab === "familiar") hooks.items = () => (d.familiar?.items || []).map((it, i) => ({ ...it, slot: it.slot ?? i }));
     if (tab === "worn")
         hooks.items = () =>
@@ -121,6 +124,10 @@ function Contents({ d, tab, ready, inline = false }: { d: PanelData; tab: Tab; r
         if (ready && box.current) draw(box.current, d, tab, inline);
     });
     if (tab === "skills") return <SkillGrid d={d} />;
+    if (tab === "familiar") return <>
+        <div className="sp-pack-title">{d.familiar?.name} · {d.familiar?.items?.length} stacks</div>
+        <div className="sp-if" ref={box} />
+    </>;
     return <div className="sp-if" ref={box} />;
 }
 

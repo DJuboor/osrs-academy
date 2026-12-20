@@ -315,7 +315,10 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
         if (replay && !replay.frames.length) return undefined; // blank until the replay says where it is
         const id = getMapSquareId(mapX, mapY);
         const level = scene?.minimapLevel() ?? 0;
-        if (level > 0) return mapViewer.academyMinimapUpper.get(id * 4 + level);
+        if (level > 0 && replay?.body?.task !== "castle-wars") {
+            const upper = mapViewer.academyMinimapUpper.get(id * 4 + level);
+            if (upper) return upper;
+        }
         return mapViewer.minimapImageUrls.get(id) ?? squareUrl(mapX, mapY);
     };
     const getDots = (reach: number): MinimapDot[] => (scene ? scene.dots(reach) : []);
@@ -766,7 +769,8 @@ const KEYS: [string, string][] = isTouchDevice
           ["Wheel", "zoom"],
           ["Arrows", "turn and tilt"],
           ["WASD", "fly"],
-          ["Space", "back on them (hold: stay)"],
+          ["Space", "play or pause"],
+          ["F", "back on them (hold: stay)"],
           ["Click name", "follow"],
           ["K", "play or pause"],
           ["Esc", "back to list"],

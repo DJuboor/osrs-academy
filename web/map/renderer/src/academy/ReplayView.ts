@@ -43,3 +43,37 @@ export function onSceneTap(canvas: HTMLCanvasElement, release: () => void): () =
         canvas.removeEventListener("pointercancel", cancel);
     };
 }
+
+/** StealingCreationLayout's 8-tile template grid. Rotation changes orientation, never class. */
+export function clayPiece(x: number, y: number): string | undefined {
+    const col = (x - 1920) / 8, row = (y - 5696) / 8;
+    if (col >= 2 && col <= 5 && row >= 0 && row <= 3)
+        return ["Tree", "Swarm", "Fishing pool", "Rock"][row] + " · Tier " + (7 - col);
+    return new Map([[0, "Base · Deposit and supply tables"], [2, "Creation kiln"], [3, "Fog"],
+        [4, "Rift"], [10, "Altar"], [12, "Wall"], [20, "Boulder"], [48, "Clay fragments · Tier 1"]]).get(col * 8 + row);
+}
+
+/** A recording can drop a dying NPC immediately or retain a zero-HP slot until the next wave.
+ *  Keep the fall in the visual tracks alone and cancel it as soon as the slot is reused. */
+export function withFalls<T extends {n: string; id?: number; hp?: number; anim?: number; hits?: unknown}>(
+    frames: {n?: T[] | null}[],
+): T[][] {
+    const falling = new Map<string, {first: number; npc: T}>();
+    return frames.map((f, i) => {
+        const out: T[] = [];
+        for (const e of f.n ?? []) {
+            const death = falling.get(e.n);
+            if (e.hp !== 0 || e.id !== death?.npc.id) falling.delete(e.n);
+            if (e.hp !== 0) {
+                // Older Jal-Zek recordings used the death sequence for blocks. Its rig has no block.
+                const falseFall = (e.id === 9008 || e.id === 9012) && e.anim === 11954 && (e.hp ?? 0) > 0;
+                out.push(falseFall ? {...e, anim: undefined} : e);
+            } else if (!falling.has(e.n)) falling.set(e.n, {first: i, npc: e});
+        }
+        for (const [n, {first, npc}] of falling) {
+            if (i - first < 4) out.push(i === first ? npc : {...npc, anim: undefined, hits: undefined});
+            else if (!f.n?.some(e => e.n === n)) falling.delete(n);
+        }
+        return out;
+    });
+}

@@ -167,6 +167,7 @@ export class Game {
     /** The tick the game ended on, where the replay shows it: its players sent out of the arena. */
     readonly end?: number;
     private at: Map<string, Entity>[] = [];
+    private stores: [number, number[][][]][] = [];
     private scores: [number, number[]][] = [];
     private flags: [number, Record<string, { state: string; by?: string }>][] = [];
     private kills?: number[]; // a team's boss kills, the ticks they fell on, where they come to the recorded score
@@ -186,6 +187,7 @@ export class Game {
         for (const f of frames) this.at.push(new Map(f.e.filter((e): e is Entity => !!e && mine.has(e.n)).map((e) => [e.n, e])));
         for (const n of seats) this.downs.set(n, this.fallsOf(n));
         frames.forEach((f, i) => {
+            if (f.stores) this.stores.push([i, f.stores]);
             if (f.s) {
                 const keys = this.task === "fist-of-guthix" ? seats : this.task === "stealing-creation" ? ["blue", "red"] : FLAG_TEAMS;
                 const values = keys.map((k) => f.s![k]);
@@ -441,12 +443,24 @@ export class Game {
             rows.push({ label, cells: [{ text: String(value), title, colour }] });
         const jad = this.task === "jad";
         if (jad || this.task === "zuk") {
+            for (let j = i; j >= 0; j--) {
+                const wave = this.body.frames[j].w;
+                if (wave != null) {
+                    stat("Wave", jad && npcs.some(n => n.id === 2745) ? 63 : wave);
+                    break;
+                }
+            }
             // grade.dungeon_fact records a single attempt, including waves before the boss.
             const killed = fight?.killed ?? this.field(first, 2);
             const ticks = fight?.ticks ?? this.field(first, jad ? 10 : 8);
             if (killed != null) stat("Final kills", killed ? 1 : 0);
             if (ticks != null) stat("Run time", clock(ticks), `${ticks} game ticks`);
         } else {
+            if (this.task === "kalphite-king" && !npcs.some(n => n.name === "Kalphite King")) {
+                const next = this.body.frames.findIndex((f, j) => j > i &&
+                    f.n?.some(n => n.name === "Kalphite King" && (n.hp ?? 0) > 0));
+                if (next > i) stat("Next fight", clock(next - i), "King returns at tick " + next);
+            }
             const total = this.tripKills();
             if (this.kills) stat("Kills", this.kills.filter((k) => k <= i).length, "Kills so far");
             if (total != null) {
@@ -512,6 +526,8 @@ export class Game {
         if (this.fellAgree) row(this.task === "clan-wars" ? "Players" : "Alive", (t) => this.alive(t.seats, i));
         if (this.fellAgree) row("Kills", (t) => num(this.killsOf(t, i)));
         if (this.task === "stealing-creation") {
+            const stores = latest(this.stores, i);
+            if (stores) row("Bank stacks", t => num(stores[t.at]?.length));
             row("Clay", (t) => ({ ...num(this.clayOf(t, i))!, icon: CLAY + 8, title: "Sacred clay carried" }));
             for (const [label, ids] of [["T5 weapons", T5_WEAPONS], ["T5 tools", T5_TOOLS]] as const)
                 row(label, (t) => {
@@ -575,7 +591,11 @@ export class Game {
         };
         return {
             title,
-            head: up.length > 1 ? `Foes Remaining: ${up.length - 1}` : undefined,
+            head: up.length > 1
+                ? i >= 400 && this.body.kind === "bench"
+                    ? `Time limit · ${up.length} standing`
+                    : `Foes Remaining: ${up.length - 1}`
+                : undefined,
             sides: [],
             rows: this.seats.map((n) => ({ label: "", who: n, cells: [place(n)] })),
         };

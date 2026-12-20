@@ -5,7 +5,7 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
-import { onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
@@ -49,6 +49,8 @@ export type Frame = {
     /** Castle Wars' tunnel mouths' rocks (ROCKS' order: 0 whole, 1 loosened, 2 cleared), when they changed. */
     m?: number[] | null;
     doors?: number | null;
+    /** Stealing Creation store changes, each team's [item, quantity] stacks. */
+    stores?: number[][][] | null;
     /** A dungeon run's wave (the Fight Caves', the Inferno's), when it changed. */
     w?: number | null;
     /** The Inferno's rocky supports standing, each [loc, x, y, level] (its loc as worn down), when they changed: scenery
@@ -474,7 +476,7 @@ export class Replay {
     held = true;
     /** Roofs drawn (the map's switch): off, none above the first fighter's plane. */
     roofs = true;
-    /** Whom Space puts the camera on: the name last clicked in the Replay panel, else the first fighter. */
+    /** Whom F puts the camera on: the name last clicked in the Replay panel, else the first fighter. */
     focus?: string;
     /** The one the held camera follows alone (a preset's, or a standard's carrier). */
     follow?: string;
@@ -488,7 +490,7 @@ export class Replay {
     private glide?: { from: Place; to: Place; t0: number };
     private place?: Place;
     private aim?: [number, number, number];
-    private spaceHeld = false;
+    private focusHeld = false;
 
     private tracks = new Map<string, Track>();
     /** Each entity as the client runs it, [loop] cycles in (ticks applied through [simTick]). */
@@ -500,7 +502,21 @@ export class Replay {
     private camWas?: { pos: vec3; pitch: number; yaw: number };
     private roofWas?: number;
     private floors?: number;
+    private visualNpcs: Entity[][] = [];
+    private roomAnchor?: Entity;
+    private nodes: {x: number; y: number; label: string}[] = [];
+    private pointer?: [number, number];
+    private point = (e: PointerEvent) => {
+        if (!this.nodes.length) return;
+        const box = this.names.getBoundingClientRect();
+        this.pointer = [e.clientX - box.left, e.clientY - box.top];
+    };
+    private leave = () => { this.pointer = undefined; };
     private stopTap?: () => void;
+
+    floorSelected(level: number): boolean {
+        return (this.floors ?? throughFloor(this.roofWas ?? 3)) === throughFloor(level);
+    }
 
     floorVisible(level: number): boolean {
         return onFloor(this.floors ?? throughFloor(this.roofWas ?? 3), level);
@@ -512,7 +528,7 @@ export class Replay {
         this.held = false;
         this.glide = undefined;
         this.follow = this.flagTeam = this.chosen = undefined;
-        this.renderer.academyTurnOnly = this.spaceHeld;
+        this.renderer.academyTurnOnly = this.focusHeld;
         this.version++;
     }
     /** On a jump, the splats the ticks before it left (hitsBefore), for the ones the tick shown draws. */
@@ -590,6 +606,13 @@ export class Replay {
                     if (e?.look) looks.set(e.n, e.look);
                     else if (e && looks.has(e.n)) e.look = looks.get(e.n);
             placed(d);
+            this.visualNpcs = withFalls<Entity>(d.frames);
+            if (BOSSES[d.task]) this.roomAnchor = d.frames[0].n?.find((e: Entity) => BOSSES[d.task].test(e.name ?? ""))
+                ?? d.frames[0].e.find(Boolean);
+            if (d.task === "stealing-creation") for (const [x, y, , sx, sy] of d.chunks ?? []) {
+                const label = clayPiece(sx, sy);
+                if (label) this.nodes.push({x: x + 4, y: y + 4, label});
+            }
             if (d.chunks?.length) this.renderer.academySetChunks(d.chunks, d.scenery ?? undefined);
         } catch (e: any) {
             this.error = unread(e?.message);
@@ -627,6 +650,8 @@ export class Replay {
         this.fovWas = cam.fov;
         this.camWas = { pos: vec3.clone(cam.pos), pitch: cam.pitch, yaw: cam.yaw };
         this.renderer.academyLive = this;
+        this.renderer.canvas.addEventListener("pointermove", this.point);
+        this.renderer.canvas.addEventListener("pointerleave", this.leave);
         this.stopTap = onSceneTap(this.renderer.canvas, () => this.releaseCamera());
         this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
@@ -636,6 +661,9 @@ export class Replay {
 
     stop(): void {
         this.stopTap?.();
+        this.renderer.canvas.removeEventListener("pointermove", this.point);
+        this.renderer.canvas.removeEventListener("pointerleave", this.leave);
+        this.renderer.academyRoom = undefined;
         this.renderer.academyPlanes = throughFloor(3);
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
         if (this.locs) this.renderer.academySetLocs(undefined);
@@ -693,7 +721,7 @@ export class Replay {
                 here.add(e.n);
                 this.step({ ...e, chat: undefined, head: head(e) } as Entity, now);
             }
-        for (const e of fr.n ?? []) {
+        for (const e of this.visualNpcs[this.i] ?? []) {
             here.add(e.n);
             this.step({ ...e, look: e.look ?? (e.id != null ? { npc: e.id } : undefined) }, now);
         }
@@ -763,19 +791,17 @@ export class Replay {
         this.show(i);
     }
 
-    /** Plays a tick every [ms] milliseconds: the client of a world on that tick, its 20 ms cycles [ms] / 20 a tick. */
+    /** Change wall time only. The recorded world still advances the same number of cycles per tick. */
     setSpeed(ms: number): void {
         if (ms === this.speed) return;
         this.wait = (this.wait * ms) / this.speed; // as far into the tick shown
         this.speed = ms;
-        this.simTick = Infinity; // the client starts over at its new cycles a tick (simulate)
-        const hits = this.hitsBefore(this.i + 1); // and the splats with them, slot by slot
-        for (const [n, t] of this.tracks) Object.assign(t, hits.get(n) ?? { hits: [], hitAt: -Infinity });
         this.version++;
     }
 
     /** Puts the camera back on the fight, from the side. */
     hold(): void {
+        this.floors = undefined;
         this.held = true;
         this.glide = undefined;
         this.place = undefined;
@@ -787,7 +813,7 @@ export class Replay {
         this.version++;
     }
 
-    /** Picks whom Space puts the camera on, and puts the camera back on the fight. */
+    /** Picks whom F puts the camera on, and puts the camera back on the fight. */
     focusOn(name: string): void {
         this.focus = name;
         this.hold();
@@ -807,15 +833,20 @@ export class Replay {
         }
     }
 
-    /** K plays or pauses, the comma and the period step a tick; a tap of Space puts the camera on the focus as it looks
+    /** Space or K plays or pauses, the comma and the period step a tick; a tap of F puts the camera on the focus as it looks
      *  now (letting go of the fight), and held keeps it there. */
     private onKey = (e: KeyboardEvent) => {
         if (!this.body || typing(e)) return;
         if (e.code === "Space") {
             e.preventDefault();
-            if (e.type === "keyup") this.spaceHeld = false;
+            if (e.type === "keydown" && !e.repeat) this.toggle();
+            return;
+        }
+        if (e.code === "KeyF") {
+            e.preventDefault();
+            if (e.type === "keyup") this.focusHeld = false;
             else if (!e.repeat) {
-                this.spaceHeld = true;
+                this.focusHeld = true;
                 this.held = false;
                 this.version++;
                 this.snapToFocus();
@@ -829,7 +860,7 @@ export class Replay {
     };
 
     private onBlur = () => {
-        this.spaceHeld = false;
+        this.focusHeld = false;
     };
 
     private snapToFocus(): void {
@@ -958,14 +989,14 @@ export class Replay {
         return cycle < h.at + HIT_CYCLES;
     }
 
-    /** Client cycles a tick (20 ms each) at the speed played. */
+    /** Client cycles per recorded game tick. */
     private perTick(): number {
-        return Math.round(this.speed / CYCLE_MS);
+        return Math.max(1, Math.round((this.body?.tickMs || TICK_MS) / CYCLE_MS));
     }
 
     /** The client cycle shown now: the tick's first, and the cycles played since. */
     private cycleNow(): number {
-        return this.i * this.perTick() + Math.floor(this.wait / CYCLE_MS);
+        return this.i * this.perTick() + Math.floor(this.wait * this.perTick() / this.speed);
     }
 
     /** Where an entity stands now (tiles): where the client has walked it. */
@@ -1021,7 +1052,7 @@ export class Replay {
         if (!fr) return;
         const all: Entity[] = [
             ...fr.e.filter((e): e is Entity => !!e),
-            ...(fr.n ?? []).map((e) => ({
+            ...(this.visualNpcs[i] ?? []).map((e) => ({
                 ...e,
                 look: e.look ?? (e.id != null ? { npc: e.id } : undefined),
             })),
@@ -1040,7 +1071,7 @@ export class Replay {
                     npc?.size || 1,
                     npc ? npc.rotationSpeed : 32,
                     npc ? npc.isClickable : true,
-                    this.speed,
+                    this.perTick() * CYCLE_MS,
                 );
                 m.teleport(e.x, e.y, false);
                 m.level = e.z;
@@ -1061,6 +1092,7 @@ export class Replay {
                 m.move(e.x, e.y, 2);
             } else if (dx || dy) m.move(e.x, e.y, 1);
             m.level = e.z;
+            if (e.hp === 0 && !m.down) m.animate(-1, 0);
             if (e.anim !== undefined) m.animate(e.anim >= 0 && e.anim < 65535 ? e.anim : -1, 0);
             if (e.gfx !== undefined)
                 m.spot(
@@ -1250,7 +1282,7 @@ export class Replay {
      *  (together). */
     private subjects(): Track[] {
         const one = this.follow ?? (this.wide() ? this.focus : undefined);
-        if (one) return [this.tracks.get(one)].filter((t): t is Track => !!t);
+        if (one && this.tracks.has(one)) return [this.tracks.get(one)!];
         return this.together(this.sides.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t));
     }
 
@@ -1298,7 +1330,11 @@ export class Replay {
           }
         | undefined {
         const people = this.subjects();
-        if (!people.length) return undefined;
+        if (!people.length) {
+            // During a walk back an entire party can be offstage. A direct link still needs ground to load.
+            const anchor = this.roomAnchor;
+            return anchor && { x: anchor.x + 0.5, z: anchor.y + 0.5, level: anchor.z, spread: 12 };
+        }
         const level = people[0].level;
         const pts = people.filter((t) => t.level === level).map((t) => this.at(t, now));
         let q: [number, number] | undefined = pts[1];
@@ -1341,7 +1377,7 @@ export class Replay {
     }
 
     private placeCamera(now: number, wheel: number, dt: number): boolean {
-        if (this.follow) return this.followCamera(now, wheel, dt);
+        if (this.follow && this.tracks.has(this.follow)) return this.followCamera(now, wheel, dt);
         const f = this.fight(now);
         if (!f) return false;
         const cam = this.mapViewer.camera;
@@ -1441,7 +1477,7 @@ export class Replay {
             out.push({ label, title: tip, to: { x: x + 0.5, z: z + 0.5, level, dist, pitch } });
         if (task === "castle-wars") {
             ["Ground", "Floor 1", "Floor 2", "Flags"].forEach((label, floor) =>
-                out.push({ label, floor, title: "Toggle " + (floor === 3 ? "flag platforms (floor 3)" : label.toLowerCase()) }),
+                out.push({ label, floor, title: "Show through " + (floor === 3 ? "flag platforms (floor 3)" : label.toLowerCase()) }),
             );
             const all = this.spot("all") ?? { x: 2400, z: 3104, level: 0, spread: 60 };
             out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
@@ -1556,11 +1592,12 @@ export class Replay {
     /** The camera glides to a place (then it is the visitor's to move), or follows the one a preset names. */
     goTo(p: Preset): void {
         if (p.floor !== undefined) {
-            this.floors = (this.floors ?? throughFloor(this.roofWas ?? 3)) ^ (1 << p.floor);
+            this.floors = throughFloor(p.floor);
             this.version++;
             return;
         }
         this.glide = undefined;
+        this.floors = undefined;
         this.flagTeam = p.flag;
         this.flagAt = undefined;
         if (p.flag) {
@@ -1585,7 +1622,11 @@ export class Replay {
         const cam = this.mapViewer.camera;
         const [x, z] = this.lookAt();
         const from = { x, z, level: this.viewLevel(), dist: this.camDistance(x, z), pitch: cam.pitch };
-        this.glide = { from, to, t0: performance.now() };
+        // Tunnels and surface are separate scenes thousands of tiles apart.
+        const changeScene = Math.hypot(to.x - x, to.z - z) > 128;
+        this.glide = changeScene
+            ? { from: to, to, t0: performance.now() - GLIDE_MS }
+            : { from, to, t0: performance.now() };
         this.place = to;
         this.held = false;
         this.version++;
@@ -1703,8 +1744,8 @@ export class Replay {
                     this.show(this.i + 1);
                 }
             }
-            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS : this.speed);
-            this.simulate(this.i, Math.floor(this.wait / CYCLE_MS));
+            this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS * this.speed / TICK_MS : this.speed);
+            this.simulate(this.i, Math.floor(this.wait * this.perTick() / this.speed));
         }
         if (n) this.countdown(now);
         if (moved) this.releaseCamera();
@@ -1718,8 +1759,12 @@ export class Replay {
         if (this.glide) this.glideStep(now);
         const took = this.held ? this.placeCamera(now, wheelDelta, deltaTime) : false;
         if (!this.held) this.lastYaw = undefined;
-        if (this.spaceHeld) this.snapToFocus();
-        this.renderer.academyTurnOnly = this.held || this.spaceHeld;
+        if (this.focusHeld) this.snapToFocus();
+        this.renderer.academyTurnOnly = this.held || this.focusHeld;
+        const task = this.body?.task;
+        // These instance templates share a map edge with unrelated rooms.
+        this.renderer.academyRoom = task === "corp" ? [46, 68]
+            : task === "castle-wars" && this.lookAt()[1] > 6000 ? [37, 148] : undefined;
         this.renderer.academyPlanes = this.floors ?? throughFloor(this.roofPlane());
         this.players.set(this.draws(now));
         return took;
@@ -1989,6 +2034,32 @@ export class Replay {
                 ctx.fillText(String(hit.damage), hx, hy + 1);
             });
         }
+        if (this.pointer) {
+            const [mx, my] = this.pointer;
+            let best = 1, text = "";
+            for (const {x, y, label} of this.nodes) {
+                const ground = this.renderer.getGroundHeight(x, y, 0);
+                if (ground === undefined) continue;
+                vec4.set(p, x, ground / 128, y, 1);
+                vec4.transformMat4(p, p, cam.viewProjMatrix);
+                if (p[3] <= 0) continue;
+                const sx = (1 + p[0] / p[3]) * w / 2, sy = (1 - p[1] / p[3]) * h / 2;
+                const radius = Math.max(9, 1.5 * h * Math.abs(cam.projectionMatrix[5]) / p[3]);
+                const d = Math.hypot(sx - mx, sy - my) / radius;
+                if (d < best) { best = d; text = label; }
+            }
+            if (text) {
+                ctx.font = "bold 14px sans-serif";
+                ctx.textAlign = "left";
+                ctx.textBaseline = "middle";
+                const width = ctx.measureText(text).width + 18;
+                const x = Math.max(0, Math.min(w - width, mx + 14)), y = Math.max(0, my - 34);
+                ctx.fillStyle = "#211c16";
+                ctx.fillRect(x, y, width, 26);
+                ctx.fillStyle = "#ffce73";
+                ctx.fillText(text, x + 9, y + 13);
+            }
+        }
     }
 }
 
@@ -2007,12 +2078,20 @@ function placed(d: ReplayBody): void {
     const c = d.copy;
     // an instance's tiles: its own regions and those beside it (a copy of two regions or more)
     if (c) moves.push([(x, y) => Math.abs(x - c.x - 32) < 160 && Math.abs(y - c.y - 32) < 160, c.of_x - c.x, c.of_y - c.y]);
-    if (d.task === "duel-kits" || d.task === "duel-byok")
-        moves.push([
-            (x, y) => Math.max(Math.abs(x - RL_DUEL_ANCHOR[0]), Math.abs(y - RL_DUEL_ANCHOR[1])) <= RL_DUEL_RING + 4,
-            ARENA_MIDDLE[0] - RL_DUEL_ANCHOR[0],
-            ARENA_MIDDLE[1] - RL_DUEL_ANCHOR[1],
-        ]);
+    if (d.task === "duel-kits" || d.task === "duel-byok") {
+        // Centre the whole recorded bout with one rigid translation.
+        const inRing = (x: number, y: number) =>
+            Math.max(Math.abs(x - RL_DUEL_ANCHOR[0]), Math.abs(y - RL_DUEL_ANCHOR[1])) <= RL_DUEL_RING + 4;
+        let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+        for (const f of d.frames) for (const e of f.e) if (e && inRing(e.x, e.y)) {
+            left = Math.min(left, e.x);
+            right = Math.max(right, e.x);
+            bottom = Math.min(bottom, e.y);
+            top = Math.max(top, e.y);
+        }
+        if (left <= right) moves.push([inRing, ARENA_MIDDLE[0] - Math.round((left + right) / 2),
+            ARENA_MIDDLE[1] - Math.round((bottom + top) / 2)]);
+    }
     if (!moves.length) return;
     const move = (o: { x: number; y: number; toX?: number | null; toY?: number | null }) => {
         const m = moves.find(([at]) => at(o.x, o.y));

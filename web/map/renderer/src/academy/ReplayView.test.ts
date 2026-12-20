@@ -1,9 +1,28 @@
-import { onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 
-test("a hidden intermediate floor leaves the flags and field alone", () => {
-    const mask = throughFloor(3) ^ (1 << 1);
-    expect([0, 1, 2, 3].map(z => onFloor(mask, z))).toEqual([true, false, true, true]);
-    expect(throughFloor(0)).toBe(1);
+test("each castle selection keeps every supporting floor", () => {
+    expect([0, 1, 2, 3].map(throughFloor)).toEqual([1, 3, 7, 15]);
+    for (let top = 0; top < 4; top++)
+        for (let z = 0; z < 4; z++) expect(onFloor(throughFloor(top), z)).toBe(z <= top);
+});
+
+test("clay hover reads the template coordinates, including fragments and blank ground", () => {
+    expect(clayPiece(1936, 5720)).toBe("Rock · Tier 5");
+    expect(clayPiece(1960, 5696)).toBe("Tree · Tier 2");
+    expect(clayPiece(1968, 5696)).toBe("Clay fragments · Tier 1");
+    expect(clayPiece(1928, 5720)).toBeUndefined();
+});
+
+test("a death plays once, expires even in a retained slot, and yields to a respawn", () => {
+    const dead = { n: "#1", id: 8800, hp: 0, anim: 11419 };
+    const alive = {...dead, hp: 100, anim: 11405};
+    const fall = {n: [dead]};
+    const frames = withFalls([fall, {}, {}, {}, {}, fall, fall, fall, fall, fall, {n:[alive]}]);
+    expect(frames.map(z => z.length)).toEqual([1,1,1,1,0,1,1,1,1,0,1]);
+    expect(frames[1][0].anim).toBeUndefined();
+    expect(frames[10][0]).toEqual(alive);
+    expect(withFalls([fall, {n:[alive]}])[1]).toEqual([alive]);
+    expect(dead.anim).toBe(11419);
 });
 
 test("gate and side door changes affect only the correct passages", () => {
@@ -29,4 +48,14 @@ test("click releases the follow camera, orbit, pinch and cancel do not", () => {
     stop();
     hit("down"); hit("up");
     expect(release).toHaveBeenCalledTimes(1);
+});
+
+test("both Jal-Zeks roll only on death in legacy recordings", () => {
+    for (const id of [9008, 9012]) {
+        const block = {n: "zek", id, hp: 93, anim: 11954};
+        const frames = withFalls([{n: [block]}, {n: [{...block, hp: 0}]}]);
+        expect(frames[0][0].anim).toBeUndefined();
+        expect(frames[1][0].anim).toBe(11954);
+        expect(block.anim).toBe(11954);
+    }
 });

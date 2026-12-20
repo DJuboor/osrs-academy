@@ -203,8 +203,8 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                                     <button
                                         key={p.title + p.label + p.to?.x}
                                         type="button"
-                                        className={"live-button" + ((p.floor !== undefined ? replay.floorVisible(p.floor) : p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
-                                        aria-pressed={p.floor === undefined ? undefined : replay.floorVisible(p.floor)}
+                                        className={"live-button" + ((p.floor !== undefined ? replay.floorSelected(p.floor) : p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
+                                        aria-pressed={p.floor === undefined ? undefined : replay.floorSelected(p.floor)}
                                         title={p.title}
                                         onClick={() => replay.goTo(p)}
                                     >
@@ -335,7 +335,7 @@ function Fighter(props: {
             aria-pressed={chosen}
             className="rp-name"
             style={{ color: replay.colourOf(n) }}
-            title={`${replay.fullName(n)}: Follow with camera (Space)`}
+            title={`${replay.fullName(n)}: Follow with camera (F)`}
             onClick={() => choose(n)}
         >
             {replay.nameOf(n)}
@@ -466,7 +466,7 @@ export function ReplayBox({
     const focused = chosen ?? replay.focus ?? replay.sides[0];
     const [tab, setTab] = useState<Tab>("inventory");
     const [peek, setPeek] = useState<Tab>();
-    const tabs = compare ? kits.flatMap((k, i) => full || replay.sides[i] === focused ? tabsOf(kitPanel(k)) : []) : [];
+    const tabs = kits.flatMap((k, i) => full || replay.sides[i] === focused ? tabsOf(kitPanel(k)) : []);
     const open = peek && tabs.includes(peek) ? peek : tabs.includes(tab) ? tab : tabs[0];
     const fighter = (n: string) => (
         <Fighter
@@ -525,24 +525,22 @@ export function ReplayBox({
                     }}
                     onPointerLeave={() => setPreviewHeight(undefined)}
                 >
-                    {compare && (
-                        <PanelTabs
-                            labels={DETAIL_LABELS}
-                            tabs={tabs}
-                            open={open}
-                            setTab={setTab}
-                            setPeek={setPeek}
-                        />
-                    )}
+                    <PanelTabs
+                        labels={DETAIL_LABELS}
+                        tabs={tabs}
+                        open={compare ? open : undefined}
+                        setTab={(value) => { setTab(value); setCompare(true); }}
+                        setPeek={setPeek}
+                    />
                     <button
                         type="button"
                         className="rp-compare"
                         aria-expanded={compare}
-                        aria-label={compare ? "Hide fighter details" : undefined}
-                        title={compare ? "Hide fighter details" : undefined}
+                        aria-label={compare ? "Hide fighter details" : "Show fighter details"}
+                        title={compare ? "Hide fighter details" : "Show fighter details"}
                         onClick={() => { setPeek(undefined); setPreviewHeight(undefined); setCompare(!compare); }}
                     >
-                        {compare ? "▴" : full ? "▸ Fighter details" : "▸ Focused fighter"}
+                        {compare ? "▴" : "▾"}
                     </button>
                 </div>
             )}

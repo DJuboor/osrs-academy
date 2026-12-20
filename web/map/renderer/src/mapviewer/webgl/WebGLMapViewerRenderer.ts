@@ -147,6 +147,8 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     // Settings
     maxLevel: number = Scene.MAX_LEVELS - 1;
     /** academy: the highest plane drawn this frame (set per view: the followed character's plane hides the roofs over it). */
+    /** Restrict isolated replay rooms to their template square. */
+    academyRoom?: [number, number];
     academyPlanes: number = (1 << Scene.MAX_LEVELS) - 1;
 
     skyColor: vec4 = vec4.fromValues(0, 0, 0, 1);
@@ -766,8 +768,9 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
                 textureMaterials,
                 sceneUniformBuffer,
                 mapData,
-                time,
-                frameCount,
+                // Rebuilding doors and standards must not restart the whole square's fade-in.
+                this.mapManager.getMap(mapX, mapY)?.timeLoaded ?? time,
+                this.mapManager.getMap(mapX, mapY)?.frameLoaded ?? frameCount,
             ),
         );
 
@@ -1174,6 +1177,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
         this.npcRenderCount = 0;
         for (let i = 0; i < this.mapManager.visibleMapCount; i++) {
             const map = this.mapManager.visibleMaps[i];
+            if (this.academyRoom && (map.mapX !== this.academyRoom[0] || map.mapY !== this.academyRoom[1])) continue;
 
             for (const loc of map.locsAnimated) {
                 loc.update(seqFrameLoader, cycle);
@@ -1274,6 +1278,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
         for (let i = 0; i < this.mapManager.visibleMapCount; i++) {
             const map = this.mapManager.visibleMaps[i];
+            if (this.academyRoom && (map.mapX !== this.academyRoom[0] || map.mapY !== this.academyRoom[1])) continue;
             const dist = map.getMapDistance(cameraMapX, cameraMapY);
 
             const isInteract = this.hoveredMapIds.has(map.id);
@@ -1305,6 +1310,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
         for (let i = 0; i < this.mapManager.visibleMapCount; i++) {
             const map = this.mapManager.visibleMaps[i];
+            if (this.academyRoom && (map.mapX !== this.academyRoom[0] || map.mapY !== this.academyRoom[1])) continue;
             const npcs = map.npcs;
 
             if (npcs.length === 0) {
@@ -1345,6 +1351,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
         for (let i = this.mapManager.visibleMapCount - 1; i >= 0; i--) {
             const map = this.mapManager.visibleMaps[i];
+            if (this.academyRoom && (map.mapX !== this.academyRoom[0] || map.mapY !== this.academyRoom[1])) continue;
             const dist = map.getMapDistance(cameraMapX, cameraMapY);
 
             const isInteract = this.hoveredMapIds.has(map.id);
@@ -1381,6 +1388,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
         for (let i = this.mapManager.visibleMapCount - 1; i >= 0; i--) {
             const map = this.mapManager.visibleMaps[i];
+            if (this.academyRoom && (map.mapX !== this.academyRoom[0] || map.mapY !== this.academyRoom[1])) continue;
             const npcs = map.npcs;
 
             if (npcs.length === 0) {

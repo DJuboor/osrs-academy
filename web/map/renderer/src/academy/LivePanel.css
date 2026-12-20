@@ -668,3 +668,5 @@
 .live-player:not(.followed):is(:hover, :focus-visible) .live-action { display: inline; }
 .live-player:not(.followed):is(:hover, :focus-visible) .live-dim { display: none; }
 .live-player.followed .live-name { color: #ffff00; }
+
+.sp-pack-title { text-align: center; color: #ffcd7a; font-size: 13px; line-height: 22px; }
