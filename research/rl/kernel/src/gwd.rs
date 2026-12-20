@@ -3215,8 +3215,8 @@ impl crate::seat::Room for Fight {
             actors.push(Actor { x: self.g.corner.0 + at.0, y: self.g.corner.1 + at.1, z, hp: m.hp, max: m.max, target: if !m.c.running { -1 } else if m.c.victim == WHO { self.n as i32 + 1 } else { m.c.victim }, id: m.id, shown,
                 worn: [-1; 14], ..Actor::default() });
         }
-        let fam = fams.first().copied().unwrap_or(Familiar { id: -2, at: (0, 0), out: false });
-        actors.push(Actor { x: self.g.corner.0 + fam.at.0, y: self.g.corner.1 + fam.at.1, z, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, worn: [-1; 14], ..Actor::default() });
+        let fam = fams.first().unwrap_or(&Familiar::EMPTY);
+        actors.push(Actor { x: self.g.corner.0 + fam.at.0, y: self.g.corner.1 + fam.at.1, z, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, inv: if fam.out && matches!(fam.id, 6873 | 6815) { &fam.bob } else { &[] }, worn: [-1; 14], ..Actor::default() });
         t.frame(self.tick, &actors, "");
         self.tape = Some(t);
     }

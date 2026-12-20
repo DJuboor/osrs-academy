@@ -359,7 +359,7 @@ fn spawn(g: &crate::path::Ground, me: (i32, i32)) -> Option<(i32, i32)> {
 /// Boss.STOCK's kinds: a shark, then a prayer potion's, Saradomin brew's and super restore's ids from 4 doses to 1
 const STOCK: [[i32; 4]; 4] = [[385, 0, 0, 0], [2434, 139, 141, 143], [6685, 6687, 6689, 6691], [3024, 3026, 3028, 3030]];
 const STOCK_CARRIED: [i32; 4] = [12, 6, 6, 6];
-const BOB: usize = 30;
+pub(crate) const BOB: usize = 30;
 
 /// The familiar entry's first column in a seat row (boss_seat's, or boss_seat_hour's with its five more bosses): after
 /// general, self 59, npcs 5 x 25 and events 7.

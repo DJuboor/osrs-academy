@@ -140,6 +140,24 @@ object KalphiteKing {
     private const val MARAUDER_ATTACK = 11427
     private const val MARAUDER_DEFEND = 11429
     private const val MARAUDER_DEATH = 11430
+
+    /** Tape actors are plain NPCs. Their default human sequences do not fit either skeleton. */
+    internal fun replayAnimation(id: Int, action: String?, death: Boolean): Int? = when (id) {
+        MARAUDER -> if (death) MARAUDER_DEATH else if (action != null) MARAUDER_ATTACK else MARAUDER_DEFEND
+        in STANCES -> when {
+            death -> KING_DEATH
+            action == null -> KING_DEFEND
+            action == "quake" -> ANIM_QUAKE.id
+            action == "stun" -> ANIM_STUN.id
+            action == "goo" -> ANIM_GOO.id
+            action == "transform" -> ANIM_TRANSFORM.id
+            action == "burrow" -> ANIM_BURROW.id
+            id == MELEE -> KING_MELEE
+            id == RANGED -> KING_RANGED
+            else -> KING_MAGIC
+        }
+        else -> null
+    }
     // the hive's worker, soldier and paragon (seq 11425 + the index in the cache tool's EXILE_SEQS_2013): 2013 names no
     // npc for the exiles' other attacks, flinches and falls (one rig), so each takes a set of its own by length: the
     // worker 19487, 19494, 19486; the soldier 19473, 19492, 19479; the paragon's cast 19475, 19492, 19472

@@ -57,6 +57,14 @@ fn state(f: &Fight) -> String {
         for (k, x) in g.plan.iter().enumerate() {
             let _ = write!(s, "{}{x}", if k > 0 { "," } else { "" });
         }
+        s.push_str("],\"stores\":[");
+        for (team, store) in g.stores.iter().enumerate() {
+            s.push_str(if team == 0 { "[" } else { ",[" });
+            for (k, (id, count)) in store.iter().filter(|x| x.1 > 0).enumerate() {
+                let _ = write!(s, "{}[{id},{count}]", if k == 0 { "" } else { "," });
+            }
+            s.push(']');
+        }
         s.push_str("]}");
     } else if let Some(w) = f.cl.as_deref() {
         let _ = write!(s, "{{\"standing\":[{},{}],\"winner\":{}}}", w.standing[0], w.standing[1], w.winner);
@@ -81,7 +89,7 @@ pub fn frame(f: &mut Fight) {
             let id = fam.map_or(-1, |m| if m.class > 0 { crate::stealingcreation::fam_data()[m.class as usize - 1].0 } else { -2 });
             let shown = fam.map_or(true, |m| m.on && !m.invisible);
             Actor { x, y, z, hp: p.hp, max: p.fixed[crate::data::HP], target: if p.attacking() { p.target as i32 } else { -1 }, id, shown,
-                worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: &p.inv,
+                worn: p.equip.map(|s| if s.n > 0 { s.id } else { -1 }), prayers: &p.prayers[..p.nprayers], inv: fam.map_or(&p.inv[..], |m| if m.on { &m.load[..] } else { &[] }),
                 prayer: [p.prayer_points as i32, p.fixed[crate::data::PRAY]], spec: p.spec_energy, venge: p.venge_at }
         })
         .collect();

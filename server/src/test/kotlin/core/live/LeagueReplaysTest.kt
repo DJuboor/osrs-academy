@@ -287,6 +287,7 @@ class LeagueReplaysTest {
             LeagueReplays.flush()
             val body = JSONValue.parse(GZIPInputStream(LeagueReplays.file(s.id)!!.inputStream()).reader().readText()) as Map<String, Any?>
             val frames = body["frames"] as List<Map<String, Any?>>
+            assertTrue(frames.all { it["stores"] == null })
             assertEquals(setOf("pitseat1", "pitseat2", "pitnear"), (frames[0]["e"] as List<Map<String, Any?>>).map { it["n"] }.toSet(), "every player near a seat, none far off")
             for (f in frames) assertTrue((f["n"] as List<Map<String, Any?>>).map { it["id"] }.containsAll(listOf(6260L, 6263L)), "the boss and its minion every tick: ${f["n"]}")
             val n = (frames[0]["n"] as List<Map<String, Any?>>).first { it["id"] == 6263L && it["x"] == 2398L }

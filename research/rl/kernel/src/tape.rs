@@ -35,10 +35,15 @@ pub struct Familiar {
     pub id: i32,
     pub at: (i32, i32),
     pub out: bool,
+    pub bob: [Slot; crate::seat::BOB],
+}
+
+impl Familiar {
+    pub const EMPTY: Self = Self { id: -2, at: (0, 0), out: false, bob: [Slot { id: 0, n: 0 }; crate::seat::BOB] };
 }
 
 pub fn familiar(f: &crate::seat::Fam) -> Familiar {
-    Familiar { id: f.summon.map_or(-2, |s| FAMILIARS[s]), at: f.at, out: f.out }
+    Familiar { id: f.summon.map_or(-2, |s| FAMILIARS[s]), at: f.at, out: f.out, bob: f.bob }
 }
 
 /// A spell as a swing names it: its id in its book (SpellBook's button id), plus 1000 for the Ancient book.
@@ -88,6 +93,7 @@ struct Seen {
 
 #[derive(Clone, Copy, Debug)]
 enum Ev {
+    KingMove { by: u16, action: &'static str },
     Gather { by: u16, plot: usize, tool: i32 },
     Swing { by: u16, at: i32, style: i8, spell: i16, special: bool, weapon: i32 },
     Hit { to: u16, dmg: i32, kind: i8 },
@@ -132,6 +138,11 @@ fn list<T: std::fmt::Display>(out: &mut String, xs: impl IntoIterator<Item = T>)
 }
 
 impl Tape {
+    /// The King's scripted attacks bypass the ordinary swing handler.
+    pub fn king_move(&mut self, by: usize, action: &'static str) {
+        self.ev.push(Ev::KingMove { by: by as u16, action });
+    }
+
     pub fn gather(&mut self, by: usize, plot: usize, tool: i32) {
         self.ev.push(Ev::Gather { by: by as u16, plot, tool });
     }
@@ -193,7 +204,7 @@ impl Tape {
                 let _ = write!(bars, "\"{k}\":[{},{},{}]", a.prayer[0], a.prayer[1], a.spec);
             }
             // Only changed packs. Empty slots matter when a player banks clay, switches gear or eats.
-            if a.id == -1 && !a.inv.is_empty() && was.as_ref().map_or(true, |s| s.slots != a.inv) {
+            if !a.inv.is_empty() && was.as_ref().map_or(true, |s| s.slots != a.inv) {
                 sep(&mut packs);
                 let _ = write!(packs, "\"{k}\":[");
                 let mut comma = "";
@@ -208,7 +219,7 @@ impl Tape {
                 // a food, potion dose or bandage gone from the pack: eaten or drunk (a potion's dose leaves its next dose)
                 for &(id, c) in &s.inv {
                     let left = now.inv.iter().find(|x| x.0 == id).map_or(0, |x| x.1);
-                    if left < c && eaten(id) {
+                    if a.id == -1 && left < c && eaten(id) {
                         sep(&mut e);
                         let _ = write!(e, "[\"u\",{k},{id}]");
                     }
@@ -226,6 +237,9 @@ impl Tape {
                 e.push(',');
             }
             match ev {
+                Ev::KingMove { by, action } => {
+                    let _ = write!(e, "[\"kk\",{by},\"{action}\"]");
+                }
                 Ev::Gather { by, plot, tool } => {
                     let _ = write!(e, "[\"g\",{by},{plot},{tool}]");
                 }
@@ -267,7 +281,7 @@ impl Tape {
         for e in &mut self.ev {
             match e {
                 Ev::Swing { by, at, .. } => (*by, *at) = (f(*by as i32) as u16, if *at >= 0 { f(*at) } else { *at }),
-                Ev::Gather { by, .. } => *by = f(*by as i32) as u16,
+                Ev::Gather { by, .. } | Ev::KingMove { by, .. } => *by = f(*by as i32) as u16,
                 Ev::Hit { to, .. } => *to = f(*to as i32) as u16,
             }
         }

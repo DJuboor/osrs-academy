@@ -815,6 +815,22 @@ impl Kk {
         }
         let mv = Self::next(f, s);
         s.wait = Self::act(f, s, mv);
+        if f.tape.is_some() {
+            let actor = 2 * f.np.max(1) + king(f);
+            let action = match mv {
+                Dismember | Shove | Slaughter if s.wait == 1 => return, // still closing
+                Quake => "quake",
+                Goo => "goo",
+                Stun => "stun",
+                Dig => "burrow",
+                Switch => "transform",
+                Green | Red | Marauders => return,
+                _ => "attack",
+            };
+            if let Some(tape) = &mut f.tape {
+                tape.king_move(actor, action);
+            }
+        }
     }
 }
 

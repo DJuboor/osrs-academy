@@ -35,8 +35,8 @@ pub fn frame(f: &mut Fight, fams: &[Familiar]) {
     let np = f.np.max(1);
     let mut actors: Vec<Actor> = (0..np).map(|i| if i == f.me || f.bench.is_empty() { player(&f.p, np) } else { player(&f.bench[i].p, np) }).collect();
     for i in 0..np {
-        let fam = fams.get(i).copied().unwrap_or(Familiar { id: -2, at: (0, 0), out: false });
-        actors.push(Actor { x: fam.at.0, y: fam.at.1, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, worn: [-1; 14], ..Actor::default() });
+        let fam = fams.get(i).unwrap_or(&Familiar::EMPTY);
+        actors.push(Actor { x: fam.at.0, y: fam.at.1, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, inv: if fam.out && matches!(fam.id, 6873 | 6815) { &fam.bob } else { &[] }, worn: [-1; 14], ..Actor::default() });
     }
     // an NPC once seen keeps its place, hidden once the lair holds fewer
     for (k, m) in f.mobs[..f.n.max(t.actors().saturating_sub(2 * np))].iter().enumerate() {

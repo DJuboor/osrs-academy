@@ -2,6 +2,8 @@ package platform.rl
 
 import content.area.tzhaar.TzhaarFightCavesPlugin
 import content.area.tzhaar.TzhaarFightCaveNPC
+import content.boss.kalphiteking.KalphiteKing
+import content.minigame.inferno.Inferno
 import content.minigame.castlewars.CastleWars
 import content.minigame.castlewars.CastleWarsBarricade
 import content.minigame.castlewars.CastleWarsTeam
@@ -11,6 +13,7 @@ import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.combat.RangeSwingHandler
 import core.game.node.entity.combat.spell.CombatSpell
+import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
@@ -88,6 +91,12 @@ object Playback {
         val maximum = HashMap<Entity, Int>()
         val vitals = HashMap<Player, List<Int>>()
         val prayers = HashMap<Player, List<String>>()
+        val swings = HashMap<Entity, String>()
+        val fallen = HashSet<Entity>()
+        val casts = HashMap<Entity, Int>()
+        val packs = HashMap<Int, List<Map<String, Any>>>()
+        val followers = HashMap<Player, Map<String, Any>>()
+        var stores: List<List<List<Int>>>? = null
         var jadSwing: Int? = null
         var wave: Int? = null
         var frame = -1
@@ -98,6 +107,7 @@ object Playback {
             val out = Views.kit(player).toMutableMap()
             val prayer = mutableMapOf<String, Any>("active" to prayers[player].orEmpty())
             out["prayer"] = prayer
+            out["familiar"] = followers[player]
             out.remove("spec")
             vitals[player]?.let { (points, max, energy) ->
                 prayer["points"] = points
@@ -114,7 +124,11 @@ object Playback {
             out["x"] = tile.x; out["y"] = tile.y; out["z"] = tile.z
             life[e]?.let { out["hp"] = it }
             maximum[e]?.let { out["maxHp"] = it }
-            // A simultaneous impact can replace the swing with Jad's block animation in the update mask.
+            if (e is NPC && (e in swings || e in fallen || out["anim"] in listOf(404, 422, 9055))) {
+                KalphiteKing.replayAnimation(e.id, swings[e], e in fallen)?.let { out["anim"] = it }
+            }
+            // Keep a simultaneous block from hiding the launch, but always let a death win.
+            if (!fall && e !in fallen) casts[e]?.let { out["anim"] = it }
             if (e is NPC && e.id == 2745) {
                 if (out["anim"] in listOf(9276, 9277, 9300)) out.remove("anim")
                 if (!fall) jadSwing?.let { out["anim"] = it }
@@ -202,6 +216,11 @@ object Playback {
         val view = r.view
         view.frame = k
         view.jadSwing = null
+        view.stores = null
+        view.swings.clear()
+        view.casts.clear()
+        view.fallen.clear()
+        view.followers.clear()
         view.visible.clear()
         view.life.clear()
         val tiles = (f["a"] as List<*>).map(::ints)
@@ -218,8 +237,16 @@ object Playback {
         }
         (f["w"] as? Map<*, *>)?.forEach { (a, ids) -> (r.actors.getOrNull(a.toString().toInt()) as? Player)?.let { wear(it, ints(ids)) } }
         (f["i"] as? Map<*, *>)?.forEach { (a, slots) ->
-            val player = r.actors.getOrNull(a.toString().toInt()) as? Player ?: return@forEach
-            val pack = (slots as List<*>).map(::ints).associateBy { it[0] }
+            val index = a.toString().toInt()
+            val items = (slots as List<*>).map(::ints)
+            val player = r.actors.getOrNull(index) as? Player
+            if (player == null) {
+                view.packs[index] = items.map { (slot, id, count) ->
+                    mapOf("slot" to slot, "id" to id, "count" to count, "name" to Item(id, count).name)
+                }
+                return@forEach
+            }
+            val pack = items.associateBy { it[0] }
             for (slot in 0 until player.inventory.capacity()) {
                 val item = pack[slot]
                 val old = player.inventory[slot]
@@ -257,6 +284,10 @@ object Playback {
             val hidden = e is NPC && a[5] == 0
             if (!hidden) {
                 view.visible[e] = to
+                val owner = if (teamBoss || r.task == "stealing-creation") i - party else 0
+                if (e is NPC) view.packs[i]?.let { items ->
+                    r.players.getOrNull(owner)?.let { view.followers[it] = mapOf("name" to e.name, "items" to items) }
+                }
                 if (a[3] >= 0) view.life[e] = a[3]
             }
             if (at != to && !hidden) {
@@ -279,6 +310,7 @@ object Playback {
             when (v[0]) {
                 "s" -> swing(r, num(v[1]), num(v[2]), num(v[3]), num(v[4]), v[5] == true || v[5] == 1L || v[5] == 1, num(v[6]))
                 "h" -> hit(r, num(v[1]), num(v[2]), num(v[3]))
+                "kk" -> r.actors.getOrNull(num(v[1]))?.let { view.swings[it] = v[2].toString() }
                 "g" -> {
                     val plot = content.minigame.stealingcreation.StealingCreation.Plot.values()[num(v[2])]
                     r.actors.getOrNull(num(v[1]))?.animate(Animation(plot.animation(num(v[3]))))
@@ -291,7 +323,7 @@ object Playback {
             val e = r.actors.getOrNull(i) ?: continue
             if (a[3] < 0) continue // hitpoints the record does not keep (a familiar's)
             if (e.skills.lifepoints != a[3]) e.skills.lifepoints = a[3]
-            if (r.hp[i] > 0 && a[3] <= 0) { r.deaths[i]++; e.animate(e.properties.deathAnimation) }
+            if (r.hp[i] > 0 && a[3] <= 0) { r.deaths[i]++; view.fallen.add(e); e.animate(e.properties.deathAnimation) }
             r.hp[i] = a[3]
         }
         // The tape omits unchanged state. Keep the last score until the next change.
@@ -299,7 +331,10 @@ object Playback {
             when (r.task) {
                 "jad", "zuk" -> (s["wave"] as? Number)?.let { view.wave = it.toInt() }
                 "castle-wars" -> castle(r, s)
-                "stealing-creation" -> r.score = listOf("blue", "red").zip(ints(s["score"])).toMap()
+                "stealing-creation" -> {
+                    r.score = listOf("blue", "red").zip(ints(s["score"])).toMap()
+                    view.stores = (s["stores"] as? List<*>)?.map { team -> (team as List<*>).map(::ints) }
+                }
                 "fist-of-guthix" -> r.score = r.seats.zip(ints(s["score"])).toMap()
                 else -> Unit
             }
@@ -316,6 +351,7 @@ object Playback {
     private fun swing(r: Run, by: Int, at: Int, style: Int, spellId: Int, special: Boolean, weapon: Int) {
         val e = r.actors.getOrNull(by) ?: return
         val v = r.actors.getOrNull(at) ?: return
+        if (e is NPC) r.view.swings[e] = "attack"
         val cs = CombatStyle.values()[style.coerceIn(0, 2)]
         val spell = when {
             cs != CombatStyle.MAGIC -> null
@@ -331,7 +367,18 @@ object Playback {
                 if (spell != null) spell.visualize(e, v) else h.visualize(e, v, state)
             } else if (r.task == "jad" && TzhaarFightCaveNPC.maxHit(e.id) > 0) {
                 if (e.id == 2745) r.view.jadSwing = TzhaarFightCaveNPC.jadAnimation(cs)
+                if (cs == CombatStyle.MAGIC && e.id != 2745) r.view.casts[e] = 9266
                 TzhaarFightCaveNPC.visualizeSwing(e, v, cs)
+            } else if (r.task == "zuk" && (e.id == Inferno.ZEK || e.id == Inferno.ZUK_ZEK)) {
+                // The generic NPC has no JalSwing state. Use the recorded style without picking a new attack.
+                val magic = cs == CombatStyle.MAGIC
+                val seq = Inferno.seq(if (magic) 7610 else 7612)
+                r.view.casts[e] = seq
+                e.animate(Animation(seq))
+                if (magic) {
+                    val distance = e.location.getDistance(v.location).toInt()
+                    Projectile.create(e, v, Inferno.ZEK_BALL, 40, 36, 30, maxOf(31, 10 + distance * 5)).send()
+                }
             } else {
                 // an NPC's own handler (a general's slam) where it has one, else its style's
                 val own = e.getSwingHandler(true)

@@ -25,8 +25,8 @@ pub fn frame(f: &mut Fight, fams: &[Familiar]) {
         actors.push(Actor { x: CORNER.0 + at.0, y: CORNER.1 + at.1, z: 2, hp: m.hp, max: m.max, target: if !m.c.running { -1 } else if m.c.victim == WHO { NPCS as i32 + 1 } else { m.c.victim }, id: m.id, shown,
             worn: [-1; 14], ..Actor::default() });
     }
-    let fam = fams.first().copied().unwrap_or(Familiar { id: -2, at: (0, 0), out: false });
-    actors.push(Actor { x: CORNER.0 + fam.at.0, y: CORNER.1 + fam.at.1, z: 2, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, worn: [-1; 14], ..Actor::default() });
+    let fam = fams.first().unwrap_or(&Familiar::EMPTY);
+    actors.push(Actor { x: CORNER.0 + fam.at.0, y: CORNER.1 + fam.at.1, z: 2, hp: -1, max: -1, target: -1, id: fam.id, shown: fam.out, inv: if fam.out && matches!(fam.id, 6873 | 6815) { &fam.bob } else { &[] }, worn: [-1; 14], ..Actor::default() });
     t.frame(f.tick, &actors, "");
     f.tape = Some(t);
 }
