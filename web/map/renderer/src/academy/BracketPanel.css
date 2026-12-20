@@ -93,10 +93,20 @@
     background: #ffff00;
 }
 
+.bk-map {
+    cursor: grab;
+    touch-action: none;
+}
+
+.bk-map:active {
+    cursor: grabbing;
+}
+
 .bk-frame {
     position: absolute;
     border: 1px solid #ffff00;
     box-sizing: border-box;
+    pointer-events: none;
 }
 
 .bk-tree {
@@ -196,8 +206,17 @@
     position: relative;
     flex: 1;
     height: 6px;
+    cursor: pointer;
+    touch-action: none;
     background: #3e3529;
     border: 1px solid #5d5447;
+}
+
+/* the bar is thin: its hold reaches a little above and below it */
+.bk-track::before {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
 }
 
 .bk-done {

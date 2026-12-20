@@ -255,6 +255,8 @@ export const taskName = (arena?: string | null): string =>
 // of its side "... 13", its character "sonnet_5_5")
 const MODEL = /^(?:claude[-_ ])?(opus|sonnet|haiku|fable)[-_ ](\d+)[-_ ](\d+)(?:@[a-z]+)?(?: v(\d+))?(?: (\d+))?$/i;
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+// an OpenAI or a Google model's bot the same way ("gpt-6.1-sol@max", "gemini-helium@high", "openai/gpt-6.2-sol")
+const OTHER = /^(?:openai\/|gemini\/|google\/)?(gpt|gemini)[-_ ]([a-z]+|\d+(?:[._]\d+)?)(?:[-_ ]([a-z]+))?(?:[@ ][a-z]+)?(?: v(\d+))?(?: (\d+))?$/i;
 
 /** The released RL checkpoints' versions by "<run>/<update>" (research/rl/league/releases.json, as the website serves
  *  it at /api/league/releases), read once: [releases] resolves when they are known (none where the route is not). */
@@ -283,6 +285,17 @@ export function shortName(raw?: string | null): string {
             (m[4] && m[4] !== "1" ? ` v${m[4]}` : "") +
             (m[5] ? ` #${m[5]}` : "")
         );
+    const o = OTHER.exec(s);
+    if (o) {
+        const gpt = o[1].toLowerCase() === "gpt";
+        const first = /^\d/.test(o[2]) ? o[2].replace("_", ".") : cap(o[2].toLowerCase());
+        return (
+            (gpt ? `GPT-${first}` : `Gemini ${first}`) +
+            (o[3] ? ` ${cap(o[3].toLowerCase())}` : "") +
+            (o[4] && o[4] !== "1" ? ` v${o[4]}` : "") +
+            (o[5] ? ` #${o[5]}` : "")
+        );
+    }
     const seat = /^(.*[a-z].*) (\d+)$/i.exec(s);
     if (seat && !/ v$/.test(seat[1])) return `${cap(seat[1])} #${seat[2]}`;
     return cap(s);

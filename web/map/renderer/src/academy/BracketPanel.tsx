@@ -1,7 +1,9 @@
 // academy: a tournament's bracket over its whole-tournament replay (?tournament=<id>), top centre of the map: its kit,
 // seats and pot, every round a column (an 8-seat bracket whole; a bigger one an overview of every round's bars beside the
 // four pairs around the one being watched), the pair being watched outlined, the pairs before it decided and those
-// after it still to play. It follows the replay from pair to pair; a click on a pair plays it. Its title bar moves it.
+// after it still to play. It follows the replay from pair to pair; a click on a pair plays it. A big bracket's overview
+// is looked around by its frame (a press or a drag there shows those pairs, and they stay while the replay plays on,
+// until a pair is picked); the bar under the bracket is a slider over its matches. Its title bar moves it.
 import { useState } from "react";
 
 import { PHONE } from "./Entity";
@@ -60,6 +62,9 @@ const placed: Dragged = {};
 export function BracketPanel(props: { bracket: Bracket; watching?: string; pick: (m: BracketMatch) => void }): JSX.Element {
     const { bracket: b, watching, pick } = props;
     const [open, setOpen] = useState(!PHONE); // a phone's screen is narrower than the bracket: its header until opened
+    // where this tournament's overview frame was put, and the match the slider is held over
+    const [view, setView] = useState<{ of: string; r: number; start: number }>();
+    const [held, setHeld] = useState<number>();
     const drag = useDrag(placed);
     const n = b.seats;
     const R = b.rounds.length;
@@ -84,9 +89,17 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
     };
 
     const focus = n > 8;
-    const c0 = focus ? cur : 0;
+    const looked = focus && view && view.of === b.id ? view : undefined;
+    const c0 = focus ? (looked ? looked.r : cur) : 0;
     const cols = Math.min(3, R - c0);
-    const start = focus ? Math.floor(curIdx / 4) * 4 : 0;
+    const start = focus ? (looked ? looked.start : Math.floor(curIdx / 4) * 4) : 0;
+    // the overview under the pointer: its round's column, and the four pairs of it around that height
+    const look = (e: React.PointerEvent<HTMLDivElement>) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        const r = Math.max(0, Math.min(R - 1, Math.floor((e.clientX - box.left) / 12)));
+        const i = Math.max(0, Math.min(pairs(r) - 1, Math.floor(((e.clientY - box.top) / OV_H) * pairs(r))));
+        setView({ of: b.id, r, start: Math.floor(i / 4) * 4 });
+    };
     const shown = (c: number) => (focus ? Math.min(4 >> c, pairs(c0 + c)) : pairs(c0 + c));
     const heads: JSX.Element[] = [];
     const lines: JSX.Element[] = [];
@@ -126,7 +139,11 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                     className={"bk-match " + st + (m.id ? " fought" : "")}
                     style={{ left: c * (W + GAP), top: y }}
                     title={m.id ? `Watch: ${m.title}` : undefined}
-                    onClick={() => m.id && pick(m)}
+                    onClick={() => {
+                        if (!m.id) return;
+                        setView(undefined);
+                        pick(m);
+                    }}
                 >
                     {line("a")}
                     {line("b")}
@@ -164,16 +181,31 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
             );
         }
     }
-    const slot0 = OV_H / pairs(cur);
+    const slot0 = OV_H / pairs(c0);
     const frame = {
-        left: cur * 12 - 2,
+        left: c0 * 12 - 2,
         top: Math.round(start * slot0) - 2,
-        width: Math.min(3, R - cur) * 12 + 1,
-        height: Math.round(Math.min(4, pairs(cur)) * slot0) + 4,
+        width: Math.min(3, R - c0) * 12 + 1,
+        height: Math.round(Math.min(4, pairs(c0)) * slot0) + 4,
     };
 
-    const total = n - 1;
-    const k = w >= 0 ? w : order.length;
+    // the slider runs over the matches that were fought (a bye or a walkover has nothing to watch): the one under the
+    // pointer while it is held, played on release
+    const fought = order.map(([r, i]) => b.rounds[r][i]).filter((m) => m.id);
+    const total = fought.length;
+    const now = fought.findIndex((m) => m.id === watching);
+    const k = held ?? (now >= 0 ? now : total);
+    const share = total > 1 ? Math.min(k, total - 1) / (total - 1) : 1;
+    const over = (e: React.PointerEvent<HTMLDivElement>) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        return Math.max(0, Math.min(total - 1, Math.round(((e.clientX - box.left) / box.width) * (total - 1))));
+    };
+    const seek = (j: number) => {
+        const to = fought[j];
+        if (!to) return;
+        setView(undefined);
+        if (to.id !== watching) pick(to);
+    };
     const then = c0 + cols < R ? `Then ${Array.from({ length: R - c0 - cols }, (_, j) => roundName(pairs(c0 + cols + j))).join(", then the ")}` : "";
     const stage = w >= 0 ? roundName(pairs(cur)) + (pairs(cur) > 1 ? ` · ${curIdx + 1}` : "") : b.winner ? `${shortName(b.winner)} won` : "";
     return (
@@ -197,7 +229,17 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                         {focus && (
                             <div className="bk-overview">
                                 <span className="bk-all">All {n}</span>
-                                <div role="img" aria-label="The whole bracket: played, being watched, still to play" style={{ position: "relative", width: 72, height: OV_H }}>
+                                <div
+                                    className="bk-map"
+                                    role="img"
+                                    aria-label="The whole bracket: played, being watched, still to play; press or drag to look around it"
+                                    style={{ position: "relative", width: 72, height: OV_H }}
+                                    onPointerDown={(e) => {
+                                        e.currentTarget.setPointerCapture(e.pointerId);
+                                        look(e);
+                                    }}
+                                    onPointerMove={(e) => e.buttons & 1 && look(e)}
+                                >
                                     {bars}
                                     <div className="bk-frame" style={frame} />
                                 </div>
@@ -212,9 +254,32 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                         </div>
                     </div>
                     <div className="bk-progress">
-                        <div role="img" aria-label={`Match ${Math.min(k + 1, total)} of ${total}`} className="bk-track">
-                            <div className="bk-done" style={{ width: `${Math.round((k / total) * 100)}%` }} />
-                            <div className="bk-now" style={{ left: `${Math.round((k / total) * 100)}%` }} />
+                        <div
+                            role="slider"
+                            tabIndex={0}
+                            aria-label="The match being watched"
+                            aria-valuemin={1}
+                            aria-valuemax={total}
+                            aria-valuenow={Math.min(k + 1, total)}
+                            className="bk-track"
+                            onPointerDown={(e) => {
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                                setHeld(over(e));
+                            }}
+                            onPointerMove={(e) => held != null && setHeld(over(e))}
+                            onPointerUp={(e) => {
+                                if (held == null) return;
+                                setHeld(undefined);
+                                seek(over(e));
+                            }}
+                            onPointerCancel={() => setHeld(undefined)}
+                            onKeyDown={(e) => {
+                                const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+                                if (d) seek(now >= 0 ? now + d : d > 0 ? 0 : total - 1);
+                            }}
+                        >
+                            <div className="bk-done" style={{ width: `${Math.round(share * 100)}%` }} />
+                            <div className="bk-now" style={{ left: `${Math.round(share * 100)}%` }} />
                         </div>
                         <span className="bk-count">
                             Match {Math.min(k + 1, total)} of {total}
