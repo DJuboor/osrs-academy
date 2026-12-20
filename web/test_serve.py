@@ -247,8 +247,8 @@ def test_the_benchs_usage_and_charts_are_its_rows_means_with_the_baseline_and_ou
     usage = serve.usage_table(board)
     # Then a model's mean, cost, tokens, calls and the wall time its agent ran (a dash where unknown); the cheaper greener
     assert "$2.48" in usage and "4.4M / 57k" in usage and ">55<" in usage and "900 / -" in usage
-    assert "<th scope=\"col\">Avg runtime</th>" in usage and "<td>19 min</td>" in usage and '<td class="dim">-</td></tr>' in usage
-    assert 'class="g0">$2.48' in usage and 'class="g5">$0.43' in usage
+    assert "<th scope=\"col\">Runtime</th>" in usage and "<td>19 min</td>" in usage and '<td class="dim">-</td></tr>' in usage
+    assert "<td>$2.48</td>" in usage and "<td>$0.43</td>" in usage and 'class="g' not in usage
     data = json.loads(serve.chart_data(board))
     assert [(p["name"], p["cost"], p["released"], p["best"]) for p in data["points"]] == [("Opus 5.5 max", 2.48, "2026-09-22", True), ("Haiku 5.5 max", 0.43, None, True)]
     assert [(r["name"], r["headline"]) for r in data["refs"]] == [("Baseline", 1000), ("RL v1.1.0", 880)]
@@ -296,13 +296,13 @@ def test_a_tasks_details_state_its_budget_where_the_board_gives_one():
     assert cards.count("<dt>Budget</dt>") == 2 and "Budget" not in serve.task_cards(6, {"tasks": [], "rows": []})
 
 
-def test_the_trading_tasks_share_one_watch_after_their_cards(tmp_path, monkeypatch):
+def test_each_trading_task_links_to_the_same_watch_page(tmp_path, monkeypatch):
     # Given a model's four trading sessions traced
     monkeypatch.setattr(serve, "TRADES", tmp_path)
     board = trading_traces(tmp_path)
-    # Then the Economy row ends in one play link, to that model's economy page
+    # Then each selected task offers a link to that model’s economy page
     cards = serve.task_cards(6, board)
-    assert cards.endswith('<li><a class="lg-play" href="/bench/economy?model=claude-opus-5-5">Watch trading sessions →</a></li></ul>')
+    assert cards.count('href="/bench/economy?model=claude-opus-5-5">Watch trades</a>') == 4
 
 
 def test_a_models_economy_page_shows_its_four_trading_tasks(tmp_path, monkeypatch):
@@ -377,7 +377,7 @@ def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base, monkey
 def test_the_bench_opens_with_results_and_links_to_tasks_and_tournaments(base):
     # Examples live inside Tasks, leaving the chart and trace visible below.
     bench = ask(base + "/bench")[2].decode()
-    order = ['id="results"', 'id="tasks"', "lg-film", 'id="bots"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="ladder"', 'id="method"', 'id="cite"']
+    order = ['id="results"', 'id="tasks"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="ladder"', "lg-film", 'id="bots"', 'id="method"', 'id="cite"']
     at = [bench.index(x) for x in order]
     assert at == sorted(at) and all(bench.count(x) == 1 for x in order[1:])
     assert '<details class="lg-film entry-guide">' in bench
@@ -525,6 +525,8 @@ def test_the_tasks_are_four_groups_of_fights_and_the_economy_and_each_fight_link
     for i, label in enumerate(labels):
         assert f'aria-controls="tasks-{i}">{label}</button>' in cards and f'id="tasks-{i}"' in cards
     assert cards.count('<details name="task-rule">') == 20
+    for key in serve.task_order():
+        assert f'aria-controls="task-{key}"' in cards and f'id="task-{key}" data-task="{key}"' in cards
     assert '<dt>Measured</dt><dd>Jad kills, kill time, waves cleared</dd>' in cards
     assert '<dt>Partial credit</dt><dd>waves cleared, Jad&#x27;s hitpoints taken</dd>' in cards
     assert '<dt>Rule</dt><dd>a draw counts half</dd>' in cards

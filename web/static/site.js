@@ -837,7 +837,7 @@ async function benchRuns() {
     if (rs !== 200) return;
     const recorded = new Set((rd.items || []).filter(x => x.id && x.arena).map(x => x.arena.split('/')[0]));
     for (const link of document.querySelectorAll('#tasks [data-replays]')) {
-        link.hidden = !recorded.has(link.closest('li').dataset.task);
+        link.hidden = !recorded.has(link.closest('[data-task]').dataset.task);
     }
     const run = (bot, task) => (rd.items || []).find(x => x.id && x.a === bot && (x.arena === task || String(x.arena).startsWith(task + '/')));
     for (const td of document.querySelectorAll('td[data-row][data-task]')) {
@@ -899,9 +899,10 @@ function frame(box, { x0, x1, xScale, xTicks, xTitle, yValues, refs }) {
 // a model's mark: its logo (or a disc), a wider hit target with the tooltip, and its name beside it where it collides
 // with no other label
 function mark(f, p, x, y, ringed) {
-    const g = node(f.svg, 'g', { class: 'pt' });
-    node(g, 'title', {}, `${p.name}: ${Math.round(p.headline)}`
-        + (p.cost != null ? `, $${p.cost.toFixed(2)} a session` : '') + (p.released ? `, released ${p.released}` : ''));
+    const info = [p.name, 'Rating ' + Math.round(p.headline), p.cost == null ? '' : '$' + p.cost.toFixed(2) + ' per session', p.released].filter(Boolean).join(' · ');
+    const g = node(f.svg, 'g', { class: 'pt', tabindex: 0, 'data-tip': info, 'aria-label': info });
+    g.addEventListener('pointermove', () => showTip(g));
+    g.addEventListener('click', () => showTip(g));
     if (ringed) node(g, 'circle', { class: 'ring', cx: x, cy: y, r: 15 });
     node(g, 'circle', { class: 'hit', cx: x, cy: y, r: 16 });
     if (p.logo) node(g, 'image', { href: p.logo, x: x - 10, y: y - 10, width: 20, height: 20 });
@@ -1043,22 +1044,32 @@ async function openLadder() {
     if (status !== 200) { msg.className = 'msg bad'; msg.textContent = d.error || 'Open ladder unavailable.'; return; }
     // a ladder's tab and its one line, as the world names them: Fixed Gear, or an own kit's bracket with its cap and level
     // budget ("<1M")
-    const bare = n => n.replace(/^Claude /, '');
+    const bare = n => n.replace(/^Claude /, '').replace(/^Gpt (\d)/, 'GPT-$1');
     const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? `${Math.max(1, Math.round(s / 60))}m ago` : s < 86400 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
     const coins = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : fmt(n);
     const rated = a => a.entrants.some(r => r.rating != null);
-    const arenas = d.arenas || [];
-    if (arenas.some(rated)) {
+    const arenas = (d.arenas || []).filter(rated);
+    if (arenas.length) {
         const seg = $('#ld-arena'), table = $('#ld-table');
         seg.innerHTML = arenas.map((a, i) => `<button type="button" data-v="${esc(a.arena)}" data-tip="${esc(a.about || '')}"${i ? '' : ' class="on"'}>${esc(a.tab || a.arena)}</button>`).join('');
         seg.hidden = arenas.length < 2;
+        const more = $('#ld-rated .ld-more');
+        function expand(show) {
+            const rows = [...table.tBodies[0].rows];
+            rows.forEach((r, i) => { r.hidden = !show && i >= 5; });
+            more.hidden = rows.length <= 5;
+            more.textContent = show ? 'Show top 5' : 'Show all ' + rows.length;
+            more.setAttribute('aria-expanded', String(show));
+        }
+        more.addEventListener('click', () => expand(more.getAttribute('aria-expanded') !== 'true'));
         const draw = key => {
             const a = arenas.find(x => x.arena === key), rows = a.entrants.filter(r => r.rating != null);
             const replays = rows.some(r => r.replay);
             table.tHead.innerHTML = '<tr><th>#</th><th>Bot</th><th>Model</th><th>Rating</th><th>Matches</th>' + (replays ? '<th></th>' : '') + '</tr>';
-            table.tBodies[0].innerHTML = rows.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td>${r.anchor ? '' : r.rank || ''}</td><td>${esc(bare(r.name))}</td>`
+            table.tBodies[0].innerHTML = rows.map(r => `<tr class="${r.anchor ? 'ref' : ''}"><td>${r.rank || ''}</td><td>${esc(bare(r.name))}</td>`
                 + `<td>${esc(bare((r.declared || {}).model || ''))}</td><td data-tip><span class="tip"><b>${esc(bare(r.name))}</b><span>${Math.round(r.rating)} [${Math.round(r.rating - 1.96 * (r.rd || 0))}, ${Math.round(r.rating + 1.96 * (r.rd || 0))}]</span></span>${Math.round(r.rating)}</td><td>${fmt(r.matches || 0)}</td>`
                 + (replays ? `<td>${r.replay ? `<a href="${esc(r.replay)}">Replay</a>` : ''}</td>` : '') + '</tr>').join('');
+            expand(false);
         };
         seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of seg.children) x.classList.toggle('on', x === b); draw(b.dataset.v); });
         draw(arenas[0].arena);
@@ -1089,8 +1100,29 @@ async function openLadder() {
             + `<td>${g.end ? ago(g.end) : ''}</td><td>${g.replay ? `<a href="${esc(g.replay)}">Replay</a>` : ''}</td></tr>`).join('');
         $('#ld-recent').hidden = false;
     }
+    const views = $('#ld-view');
+    const panes = [...views.children].map(b => [b, document.getElementById(b.getAttribute('aria-controls'))]);
+    for (const [button, pane] of panes) button.hidden = pane.hidden;
+    const available = panes.filter(([button]) => !button.hidden);
+    function showPane(id) {
+        for (const [button, pane] of available) {
+            pane.hidden = pane.id !== id;
+            button.classList.toggle('on', !pane.hidden);
+            button.setAttribute('aria-pressed', String(!pane.hidden));
+        }
+    }
+    for (const [button, pane] of available) button.addEventListener('click', () => showPane(pane.id));
+    function fromHash() {
+        if (location.hash === '#tournaments') {
+            showPane('tournaments');
+            $('#ladder').scrollIntoView();
+        } else if (available.length) showPane(available[0][1].id);
+    }
+    views.hidden = available.length < 2;
+    addEventListener('hashchange', () => { if (['#ladder', '#tournaments'].includes(location.hash)) fromHash(); });
+    fromHash();
     msg.className = 'msg';
-    msg.textContent = stale(d) || (arenas.some(rated) || open.length || running.length || done.length || recent.length ? '' : 'No rated matches yet.');
+    msg.textContent = stale(d) || (arenas.length || open.length || running.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
 function taskBrowser() {
     const controls = $('.task-filter');
@@ -1106,12 +1138,27 @@ function taskBrowser() {
         const button = e.target.closest('button');
         if (button) select(button);
     });
+    for (const group of document.querySelectorAll('.task-group')) {
+        const buttons = [...group.querySelectorAll('.lg-cards button')];
+        function showTask(active) {
+            for (const b of buttons) {
+                b.setAttribute('aria-pressed', String(b === active));
+                document.getElementById(b.getAttribute('aria-controls')).hidden = b !== active;
+            }
+        }
+        for (const button of buttons) button.addEventListener('click', () => showTask(button));
+        showTask(buttons[0]);
+    }
     const guide = $('#bots');
     if (guide) {
         if (location.hash === '#bots') guide.open = true;
         $('a[href="#bots"]')?.addEventListener('click', () => { guide.open = true; });
     }
-    select(controls.firstElementChild);
+    const requested = new URLSearchParams(location.search).get('task');
+    const panel = requested && document.getElementById('task-' + requested);
+    const group = panel && panel.closest('.task-group');
+    select(group ? [...controls.children].find(b => b.getAttribute('aria-controls') === group.id) : controls.firstElementChild);
+    if (group) [...group.querySelectorAll('button')].find(b => b.getAttribute('aria-controls') === panel.id)?.click();
     controls.hidden = false;
 }
 if (page === 'bench') { taskBrowser(); benchRuns(); benchCharts(); traceChart(); openLadder(); }

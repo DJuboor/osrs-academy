@@ -419,7 +419,8 @@ table.releases td:nth-child(2) { text-align: left; }
 .chart .ring { fill: none; stroke: var(--yellow); stroke-width: 2; }
 .chart .hit { fill: transparent; }
 .chart .dot { fill: var(--orange); stroke: #000; stroke-width: 2; }
-.chart .pt { cursor: help; }
+.chart .pt { cursor: default; }
+.chart .pt:is(:hover, :focus) .hit { stroke: var(--yellow); stroke-width: 1px; }
 /* how bots see the game: the bot beside the commands, the two columns one height */
 .lg-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 20px; }
 .lg-how > .snippet { display: flex; }
@@ -465,33 +466,33 @@ table.ld-table tr.ref td { color: var(--cyan); }
 .task-filter button { font: inherit; color: var(--dim); background: transparent; cursor: pointer; padding: 6px 14px;
     border: 1px solid transparent; border-bottom-color: #655943; }
 .task-filter button:hover, .task-filter button[aria-pressed=true] { background: #211d18; color: var(--yellow); border-color: #846b42; }
-.lg-cards { margin: 0; padding: 0; list-style: none; }
-.lg-cards li { display: flex; margin: 0; align-items: flex-start; border-top: 1px solid #ffffff17; }
-.lg-cards details { flex: 1; min-width: 0; }
-.lg-cards summary { display: grid; grid-template-columns: 32px minmax(164px, 22%) 1fr 20px; align-items: center; gap: 14px;
-    padding: 9px 10px; cursor: pointer; list-style: none; }
-.lg-cards summary::-webkit-details-marker { display: none; }
-.lg-cards summary::after { content: "+"; color: var(--orange); text-align: center; }
-.lg-cards details[open] summary::after { content: "−"; }
-.lg-cards details[open], .lg-cards summary:hover { background: #0003; }
-.lg-cards summary span { color: var(--dim); }
-.lg-cards img { object-fit: contain; image-rendering: pixelated; }
-.lg-cards dl { display: grid; grid-template-columns: 112px 1fr; gap: 6px 10px; padding: 0 12px 14px 56px; margin: 0; }
-.lg-cards dt { color: var(--orange); }
-.lg-cards dd { margin: 0; }
-.task-links { display: flex; flex-wrap: wrap; justify-content: flex-end; }
-.task-links:empty { display: none; }
-.lg-play { margin-left: auto; padding: 12px; color: var(--orange); }
+.task-group { display: grid; grid-template-columns: minmax(200px, 26%) minmax(0, 1fr); gap: 22px; align-items: start; }
+.lg-cards { padding: 0; list-style: none; margin: 0; display: grid; gap: 3px; }
+.lg-cards li { margin: 0; }
+.lg-cards button { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 5px 10px;
+    color: var(--text); text-align: left; font: inherit; cursor: pointer; border: 1px solid transparent; background: #18151266; }
+.lg-cards button:hover { background: #211d18; }
+.lg-cards button[aria-pressed=true] { color: var(--yellow); border-color: #886a41; background: #453524; box-shadow: inset 3px 0 #ff981f; }
+.lg-cards img { object-fit: contain; image-rendering: pixelated; flex: none; }
+.task-info h3 { color: var(--yellow); font-size: 20px; margin: 0; }
+.task-info p { margin: 2px 0 12px; color: var(--dim); }
+.task-info details { margin: 10px 0 0; }
+.task-info summary, #ld-upcoming summary { color: var(--orange); cursor: pointer; }
+.task-info dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 10px 0; }
+.task-info dt { color: var(--dim); }
+.task-info dd { margin: 0; }
+.task-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.lg-play { color: var(--orange); }
 .lg-play:hover { color: var(--yellow); }
-@media (max-width: 680px) {
+@media (max-width: 720px) {
+    .task-group { grid-template-columns: 1fr; gap: 14px; }
     .task-filter { gap: 0; }
     .task-filter button { flex: 1; padding: 6px 2px; }
-    .lg-cards summary { grid-template-columns: 28px 1fr 16px; gap: 3px 8px; padding: 9px 3px; }
-    .lg-cards summary span { grid-area: 2 / 2 / 3 / 4; }
-    .lg-cards dl { grid-template-columns: 1fr; padding: 0 6px 12px 39px; gap: 2px; }
-    .lg-cards dd { margin-bottom: 6px; }
-    .task-links { flex-direction: column; }
-    .lg-play { padding: 9px 4px 8px 8px; }
+    .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg-cards button { padding: 4px; gap: 4px; line-height: 16px; }
+    .lg-cards img { width: 24px; height: 24px; }
+    .task-info dl { grid-template-columns: 1fr; gap: 3px; }
+    .task-info dd { margin-bottom: 6px; }
 }
 /* one chart card: which chart, and Best or All */
 .lg-bar { display: flex; flex-wrap: wrap; gap: 6px 16px; }
@@ -503,10 +504,8 @@ table.ld-table tr.ref td { color: var(--cyan); }
 .tr-chip { padding: 2px 8px; color: var(--text); background: rgba(0, 0, 0, 0.4); border: 1px solid #6b6453; border-radius: 4px; white-space: nowrap; }
 a.tr-chip:hover { color: var(--yellow); }
 .tr-chip b { color: var(--yellow); font-weight: 400; }
-.tr-chip.up { background: rgba(13, 193, 13, 0.22); }
-.tr-chip.down { background: rgba(255, 48, 48, 0.18); }
 .tr-chip.rl { color: var(--cyan); }
-.tr-chip.on { border: 2px solid var(--yellow); padding: 1px 7px; }
+.tr-chip.on { border-color: var(--orange); color: var(--yellow); background: #453524; }
 .tr-chip.none { color: var(--dim); background: none; border-style: dashed; }
 .tr-body { display: flex; gap: 16px; align-items: stretch; margin-top: 12px; }
 .tr-rail { flex: 0 0 36px; display: flex; flex-direction: column; gap: 10px; }
@@ -769,7 +768,7 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 }
 
 .lg-archive { display: block; margin: 4px 0; color: var(--orange); }
-.task-outcomes { margin: 0 12px 15px 56px; width: calc(100% - 68px); text-align: left; }
+.task-outcomes { margin: 0 0 10px; width: 100%; text-align: left; }
 .task-outcomes :is(td, th) { padding: 5px 8px; font-weight: normal; text-align: left; }
 .task-outcomes thead { color: var(--orange); }
 .task-outcomes tbody tr:nth-child(odd) { background: #0003; }
@@ -778,4 +777,40 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 @media (max-width: 680px) {
     .task-outcomes { margin: 0 0 12px; width: 100%; }
     .task-outcomes :is(td, th) { padding: 4px 3px; overflow-wrap: anywhere; }
+}
+
+body[data-page=bench] :is(#tasks, #usage, #ladder, #charts, #getting-started) {
+    box-sizing: border-box; width: 100%; max-width: 980px; margin-inline: auto;
+}
+table.usage td, table.usage th { padding: 6px 8px; }
+table.usage td:nth-child(3) { color: var(--yellow); }
+#ld-view { display: flex; width: fit-content; margin: 8px 0; }
+#ld-arena { margin: 12px 0 6px; }
+#ld-arena button { border: 0; background: transparent; color: var(--dim); border-bottom: 1px solid #756447; }
+#ld-arena button.on { color: var(--yellow); background: #211c16; border-bottom-color: var(--orange); }
+.ld-more { background: transparent; border: none; cursor: pointer; font: inherit; color: var(--orange); margin: 6px auto 0; padding: 4px; display: block; }
+#ld-upcoming { margin-top: 8px; }
+#ld-tour h4 { color: var(--orange); margin: 10px 0 5px; }
+#ld-msg:empty { display: none; }
+#ladder .entry-guide { margin: 4px 0; }
+#ld-table td:nth-child(3) { color: var(--dim); }
+#ld-table td:nth-child(4), #ld-table td:nth-child(5) { text-align: right; }
+.task-outcomes tbody th { color: var(--text); border-bottom: 0; }
+.task-outcomes td:first-of-type { white-space: nowrap; }
+@media (max-width: 720px) {
+    table.usage, table.usage tbody { display: block; }
+    table.usage thead { position: absolute; clip-path: inset(50%); height: 1px; width: 1px; overflow: hidden; }
+    table.usage tr:not([hidden]) { display: grid; grid-template-columns: 1fr auto auto; padding: 7px 2px; gap: 4px 10px; }
+    table.usage tbody :is(th,td) { background: none; border: none; position: static; padding: 0; font-size: 16px; }
+    table.usage tbody td:nth-child(4) { text-align: left; }
+    table.usage tbody td:nth-child(4)::before { content: "Tokens "; }
+    table.usage tbody td:nth-child(2)::before { content: "Rating "; color: var(--dim); }
+    table.usage tbody td:nth-child(5)::after { content: " calls"; }
+    #ld-table :is(td,th):nth-child(3) { display: none; }
+    #ld-table :is(td,th) { padding: 5px 2px; }
+    #ld-table td:nth-child(2) { white-space: normal; }
+    #ld-view { margin: 0 0 6px; width: 100%; }
+    #ld-view button { flex: 1 1 auto; padding: 5px 4px; }
+    #ld-arena button { padding: 5px 3px; }
+    #ld-upcoming table :is(td,th) { white-space: normal; padding: 4px 2px; }
 }

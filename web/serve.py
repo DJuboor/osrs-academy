@@ -1714,26 +1714,24 @@ def tokens(n: float | None) -> str:
 
 def usage_table(board: dict) -> str:
     """The Bench's models by their headline with what a session cost them: dollars at list prices, tokens in and out,
-    tool calls and the wall time the agent ran, each a mean over its sessions; the headline greener higher, the cost
-    greener cheaper. A model of several effort levels is one line, its levels under it (by_model)."""
+    tool calls and the wall time the agent ran, each a mean over its sessions; with the same neutral scale for every row. A model of several effort levels is one line, its levels under it (by_model)."""
     e = html.escape
     rows = [r for r in bench_rows(board) if r.get("kind") == "bench"]
-    means, costs = [r["headline"] for r in rows if fought(r)], [r["cost_usd"] for r in rows if r.get("cost_usd") is not None]
 
     def row(r: dict, group: str = "", of: str = "") -> str:
         c, t = r.get("cost_usd"), r.get("runtime_s")
-        mean = f'<td class="{shade(r["headline"], means)}">{round(r["headline"])}</td>' if fought(r) else '<td class="dim">-</td>'
+        mean = f'<td>{round(r["headline"])}</td>' if fought(r) else '<td class="dim">-</td>'
         return (f'<tr{' class="sub"' if of else ""}{f' data-grp="{e(group)}"' if group else ""}{f' data-of="{e(of)}" hidden' if of else ""}>'
                 f'{name_cell(r, board, group, bool(of))}{mean}'
-                f'<td class="{shade(c, costs, low_best=True) if c is not None else "dim"}">{"-" if c is None else f"${c:.2f}"}</td>'
+                f'<td>{"-" if c is None else f"${c:.2f}"}</td>'
                 f'<td>{tokens(r.get("tokens_in"))} / {tokens(r.get("tokens_out"))}</td>'
                 f'<td>{"-" if r.get("tool_calls") is None else round(r["tool_calls"])}</td>'
                 f'<td{"" if t is not None else ' class="dim"'}>{"-" if t is None else f"{t / 60:.0f} min"}</td></tr>')
     body = "".join(row(shown, shown["model"] if levels else "") + "".join(row(r, of=shown["model"]) for r in levels)
                    for shown, levels in by_model(rows)) or '<tr><td colspan="6" class="dim lg-empty">No sessions yet.</td></tr>'
     return ('<div class="scroll"><table class="results usage"><thead><tr><th scope="col">Model</th><th scope="col">Mean</th>'
-            '<th scope="col">Avg cost / session</th><th scope="col">Avg tokens in / out</th><th scope="col">Avg tool calls</th>'
-            f'<th scope="col">Avg runtime</th></tr></thead><tbody>{body}</tbody></table></div>')
+            '<th scope="col">Cost</th><th scope="col">Tokens in / out</th><th scope="col">Tool calls</th>'
+            f'<th scope="col">Runtime</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def chart_data(board: dict) -> str:
@@ -1775,7 +1773,7 @@ def task_cards(world: int, board: dict | None = None) -> str:
     controls, groups = [], []
     for i, (group, tasks) in enumerate(TASK_GROUPS):
         controls.append(f'<button type="button" aria-pressed="{str(i == 0).lower()}" aria-controls="tasks-{i}">{e(group)}</button>')
-        items = []
+        items, panels = [], []
         for key, name, objective, measured, (partial, how), against in tasks:
             facts = [("Measured", measured), ("Partial credit" if partial else "Rule", how),
                      ("Comparison", against)]
@@ -1798,13 +1796,18 @@ def task_cards(world: int, board: dict | None = None) -> str:
                 actions.append(f'<a class="lg-play" href="/bench?task={e(key)}#traces" aria-label="{e(name)} session trace">Trace</a>')
             if group != ECONOMY:
                 actions.append(f'<a class="lg-play" href="{e(replays_link(world, key))}" aria-label="{e(name)} replays" data-replays hidden>Replays</a>')
-            items.append(f'<li data-task="{e(key)}"><details name="task-rule"><summary>'
-                         f'<img src="/sprite/task/{e(key)}.png" alt="" width="32" height="28">'
-                         f'<b>{e(name)}</b><span>{e(objective)}</span></summary>{comparison}<dl>{rules}</dl></details><div class="task-links">{"".join(actions)}</div></li>')
-        if group == ECONOMY and (to := economy_watch(board)):
-            items.append(f'<li><a class="lg-play" href="{e(to)}">Watch trading sessions →</a></li>')
-        groups.append(f'<ul class="lg-cards" aria-label="{e(group)}" id="tasks-{i}">{"".join(items)}</ul>')
+            if key in trading_tasks() and (to := economy_watch(board)):
+                actions.append(f'<a class="lg-play" href="{e(to)}">Watch trades</a>')
+            items.append(f'<li><button type="button" aria-controls="task-{e(key)}" aria-pressed="false">'
+                         f'<img src="/sprite/task/{e(key)}.png" alt="" width="32" height="28">{e(name)}</button></li>')
+            panels.append(f'<article class="task-info" id="task-{e(key)}" data-task="{e(key)}">'
+                          f'<div class="lg-head"><h3>{e(name)}</h3><div class="task-links">{"".join(actions)}</div></div>'
+                          f'<p>{e(objective[:1].upper() + objective[1:])}</p>{comparison}'
+                          f'<details name="task-rule"><summary>Scoring and rules</summary><dl>{rules}</dl></details></article>')
+        groups.append(f'<div class="task-group" id="tasks-{i}"><ul class="lg-cards" aria-label="{e(group)}">'
+                      f'{"".join(items)}</ul>{"".join(panels)}</div>')
     return f'<div class="task-filter" role="group" aria-label="Task type" hidden>{"".join(controls)}</div>{"".join(groups)}'
+
 
 
 def bench_models() -> dict[str, str]:

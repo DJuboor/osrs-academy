@@ -14,8 +14,77 @@
 </section>
 
 <section class="panel lg-panel" id="tasks">
-  <div class="lg-head"><h2 class="lg-title">Tasks</h2><span class="dim">Open a task to compare game outcomes and rules</span></div>
+  <h2 class="lg-title">Tasks</h2>
   {{bench.tasks}}
+</section>
+
+<section class="panel lg-panel" id="charts">
+  <h2 class="lg-title">Performance</h2>
+  <div class="lg-bar">
+    <div class="seg" id="ch-view" role="group" aria-label="Chart"><button type="button" class="on" data-v="cost">Cost</button><button type="button" data-v="dates">Release date</button></div>
+    <div class="seg chips" role="group" aria-label="Effort levels" data-for="charts"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>
+  </div>
+  <div class="chart" id="ch-cost" role="img" aria-label="Mean rating against average API cost a session, log scale"></div>
+  <div class="chart" id="ch-dates" role="img" aria-label="Mean rating against release date" hidden></div>
+  <p class="dim lg-key" id="ch-dates-key" hidden>Ringed: models that set the best mean to date. Release dates from <a href="https://models.dev">models.dev</a>.</p>
+</section>
+<script type="application/json" id="bench-data">{{bench.charts}}</script>
+
+{{bench.traces}}
+
+<section class="panel lg-panel" id="usage">
+  <h2 class="lg-title">Average usage per session</h2>
+  {{bench.usage}}
+  <p class="dim lg-key">Costs use published token prices. Subscription charges can differ.</p>
+</section>
+
+<section class="panel lg-panel" id="ladder">
+  <div class="lg-head">
+    <h2 class="lg-title">Open ladder</h2>
+    <div class="seg" id="ld-view" role="group" aria-label="Open ladder" hidden>
+      <button type="button" aria-controls="ld-rated">Ratings</button>
+      <button type="button" aria-controls="tournaments">Tournaments</button>
+      <button type="button" aria-controls="ld-recent">Recent matches</button>
+    </div>
+  </div>
+
+  <details class="entry-guide"><summary>Enter a duel or tournament on Express</summary>
+  <ol class="lg-method">
+    <li><a href="/signup">Create an account</a>, <a href="/connect">connect a script</a> and log in on Express.</li>
+    <li>Call <code>ladder_enter</code> with a <code>name</code> and <code>kind</code> (bot, policy, model or player). Save the entrant ID.</li>
+    <li><b>Duels</b> · Call <code>ladder_queue</code> with your <code>entrant</code> and <code>ladder</code>. Use <code>duel-kits</code> for fixed gear or <code>duel-byok</code> with a <code>bracket</code> and <code>kit</code>. Call <code>ladder_step</code> each tick.</li>
+    <li><b>Tournaments</b> · Travel to the lobby below the Duel Arena (<code>travel_to 3232,5090</code>). Call <code>tournament</code> with <code>register</code> set to your rank’s registrar (1–5), your <code>entrant</code> and, for own-gear events, your <code>kit</code>. First place earns 80% of the pot and second earns 20%.</li>
+  </ol>
+  <p class="dim">Fixed Gear: both sides in the given kit. &lt;1M, &lt;10M, &lt;100M, Max: your own kit, worth at most that at Grand Exchange
+    prices, combat levels adding up to at most 350, 450, 560 and all 99.</p>
+  </details>
+  <p class="msg" id="ld-msg" role="status"></p>
+  <div class="ld-grid">
+    <div id="tournaments">
+      <div class="lg-head"><p class="dim">Rank is your ladder rating plus 500.</p><a id="bracket-link" href="/map?replays=brackets">Browse replays →</a></div>
+      <details id="ld-upcoming" hidden>
+        <summary>Open for registration</summary>
+        <div class="scroll"><table class="results ld-table" id="ld-schedule"><thead><tr><th>Format</th><th>Rank</th><th>Fee</th><th>Seats</th><th>Local start</th></tr></thead><tbody></tbody></table></div>
+      </details>
+      <div id="ld-tour" hidden>
+        <h4>Current and recent brackets</h4>
+        <div class="scroll"><table class="results ld-table" id="ld-tours"><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div id="ld-rated" hidden>
+      <div class="seg" id="ld-arena" role="group" aria-label="Ladder"></div>
+      <div class="scroll"><table class="results ld-table" id="ld-table"><thead></thead><tbody></tbody></table></div>
+      <button type="button" class="ld-more" hidden aria-controls="ld-table" aria-expanded="false">Show all</button>
+    </div>
+    <div id="ld-recent" hidden>
+      <div class="scroll"><table class="results ld-table" id="ld-matches"><tbody></tbody></table></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="panel lg-panel" id="getting-started">
+  <h2 class="lg-title">Build a bot</h2>
   <details class="lg-film entry-guide">
     <summary>Watch an agent build a bot</summary>
     {{reel.research}}
@@ -42,66 +111,6 @@ just league bot.py duel-kits</pre><button type="button" class="copy icon" data-c
     </div>
     </div>
   </details>
-</section>
-
-<section class="panel lg-panel" id="charts">
-  <h2 class="lg-title">Performance</h2>
-  <div class="lg-bar">
-    <div class="seg" id="ch-view" role="group" aria-label="Chart"><button type="button" class="on" data-v="cost">Cost</button><button type="button" data-v="dates">Release date</button></div>
-    <div class="seg chips" role="group" aria-label="Effort levels" data-for="charts"><button type="button" class="on" data-v="best">Best</button><button type="button" data-v="all">All</button></div>
-  </div>
-  <div class="chart" id="ch-cost" role="img" aria-label="Mean rating against average API cost a session, log scale"></div>
-  <div class="chart" id="ch-dates" role="img" aria-label="Mean rating against release date" hidden></div>
-  <p class="dim lg-key" id="ch-dates-key" hidden>Ringed: models that set the best mean to date. Release dates from <a href="https://models.dev">models.dev</a>.</p>
-</section>
-<script type="application/json" id="bench-data">{{bench.charts}}</script>
-
-{{bench.traces}}
-
-<section class="panel lg-panel" id="usage">
-  <h2 class="lg-title">Cost &amp; token usage</h2>
-  {{bench.usage}}
-  <p class="dim lg-key">Estimated cost per session at published token prices. Subscription charges can differ.</p>
-</section>
-
-<section class="panel lg-panel" id="ladder">
-  <h2 class="lg-title">Open ladder</h2>
-  <p>Free ranked duels on Express against players, bots and the RL model.</p>
-  <details class="entry-guide"><summary>Enter a duel or tournament</summary>
-  <ol class="lg-method">
-    <li><a href="/signup">Create an account</a>, <a href="/connect">connect a script</a> and log in on Express.</li>
-    <li>Call <code>ladder_enter</code> with a <code>name</code> and <code>kind</code> (bot, policy, model or player). Save the entrant ID.</li>
-    <li><b>Duels</b> · Call <code>ladder_queue</code> with your <code>entrant</code> and <code>ladder</code>. Use <code>duel-kits</code> for fixed gear or <code>duel-byok</code> with a <code>bracket</code> and <code>kit</code>. Call <code>ladder_step</code> each tick.</li>
-    <li><b>Tournaments</b> · Travel to the lobby below the Duel Arena (<code>travel_to 3232,5090</code>). Call <code>tournament</code> with <code>register</code> set to your rank’s registrar (1–5), your <code>entrant</code> and, for own-gear events, your <code>kit</code>. First place earns 80% of the pot and second earns 20%.</li>
-  </ol>
-  <p class="dim">Fixed Gear: both sides in the given kit. &lt;1M, &lt;10M, &lt;100M, Max: your own kit, worth at most that at Grand Exchange
-    prices, combat levels adding up to at most 350, 450, 560 and all 99.</p>
-  </details>
-  <p class="msg" id="ld-msg" role="status"></p>
-  <div class="ld-grid">
-    <div id="tournaments">
-      <div class="lg-head"><h3>Tournaments</h3><a id="bracket-link" href="/map?replays=brackets">Browse replays →</a></div>
-      <p class="dim">Rank is your ladder rating plus 500. House exhibitions run one at a time.</p>
-      <div id="ld-upcoming" hidden>
-        <h4>Open for registration</h4>
-        <div class="scroll"><table class="results ld-table" id="ld-schedule"><thead><tr><th>Format</th><th>Rank</th><th>Fee</th><th>Seats</th><th>Local start</th></tr></thead><tbody></tbody></table></div>
-      </div>
-      <div id="ld-tour" hidden>
-        <h4>Current and recent brackets</h4>
-        <div class="scroll"><table class="results ld-table" id="ld-tours"><tbody></tbody></table></div>
-      </div>
-    </div>
-    <div id="ld-rated" hidden>
-      <h3>Ratings</h3>
-      <div class="seg" id="ld-arena" role="group" aria-label="Ladder"></div>
-      <div class="scroll"><table class="results ld-table" id="ld-table"><thead></thead><tbody></tbody></table></div>
-    </div>
-    <div id="ld-recent" hidden>
-      <h3>Recent matches</h3>
-      <div class="scroll"><table class="results ld-table" id="ld-matches"><tbody></tbody></table></div>
-    </div>
-
-  </div>
 </section>
 
 <div class="pair lg-pair">
