@@ -463,8 +463,7 @@ export class Replay {
     teams: Team[] = [];
     /** Its game's own numbers, and who is down (Game). */
     game?: Game;
-    /** The fighter whose side panel shows, and whether the viewer chose (or closed) it: until then it is the one the replay
-     *  showcases, moving on to another of its side's seats when it dies and stays dead. */
+    /** The fighter the viewer is inspecting. The camera can follow a seat without opening its inventory. */
     chosen?: string;
     private picked = false;
     private showcase: string[] = [];
@@ -599,7 +598,7 @@ export class Replay {
         this.players.prepare(looks);
         this.show(0);
         this.hold();
-        this.follow = this.chosen;
+        this.follow = this.focus;
         this.version++;
     }
 
@@ -683,10 +682,10 @@ export class Replay {
 
     /** The showcased side's seat chosen at the tick shown; the camera goes on to it where it kept the one before. */
     private keepShowcase(): void {
-        const n = this.game?.shown(this.showcase, this.i, this.chosen);
-        if (n === this.chosen) return;
-        if (this.held && this.follow && this.follow === this.chosen) this.follow = n;
-        this.chosen = this.focus = n;
+        const n = this.game?.shown(this.showcase, this.i, this.focus);
+        if (n === this.focus) return;
+        if (this.held && this.follow && this.follow === this.focus) this.follow = n;
+        this.focus = n;
     }
 
     /** The scenery the standards and the tunnels' rocks leave at the tick shown, as the server changes it: a stand

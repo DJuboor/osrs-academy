@@ -3,7 +3,7 @@
 .rp-bottom {
     position: absolute;
     left: 10px;
-    right: 270px;
+    right: calc(338px + max(10px, env(safe-area-inset-right)));
     bottom: 10px;
     z-index: 3;
     display: flex;
@@ -337,7 +337,7 @@
 /* a chosen fighter's side panel, left of the dock's column, over the scene */
 .rp-side {
     position: fixed;
-    right: 270px;
+    right: calc(338px + max(10px, env(safe-area-inset-right)));
     bottom: 104px; /* over the timeline's strip */
     z-index: 4;
     display: flex;
@@ -354,6 +354,9 @@
 }
 
 /* on a phone, across the middle under the minimap: the dock's column fills the screen's right */
+@media (max-width: 620px) {
+    .rp-side { right: 12px; bottom: min(315px, 48vh); }
+}
 .mobile .rp-side {
     right: auto;
     left: 50%;
@@ -720,3 +723,43 @@
 .rp-fighting {
     color: #00d000;
 }
+
+/* Match browsing and fighter details in the spectator dock. */
+.rp-filters, .rp-who, .rp-pair, .rp-filters label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.rp-filters { justify-content: space-between; padding: 6px 5px; border-bottom: 1px solid #30291f; }
+.rp-filters select { background: #352d24; border: 1px solid #76644f; padding: 4px 8px; font: inherit; color: #ffcf83; }
+.rp-filters label { color: #e6d9c2; cursor: pointer; }
+.rp-filters input { margin: 0; accent-color: #ff981f; }
+.rp-duel, button.rp-name, .rp-inspect, .rp-compare {
+    border: 0;
+    background: transparent;
+    color: #ffbf6a;
+    font: inherit;
+    text-shadow: inherit;
+    cursor: pointer;
+    padding: 0;
+}
+.rp-duel, .rp-tour { width: 100%; background: #21170d33; border-bottom: 1px solid #241e18a8; }
+.rp-duel { display: flex; align-items: center; gap: 8px; padding: 7px 6px; text-align: left; }
+.rp-duel:hover, .rp-duel:focus-visible, .rp-compare:hover { background: #21190f99; }
+.rp-match { display: grid; min-width: 0; gap: 2px; }
+.rp-pair { color: white; flex-wrap: wrap; row-gap: 1px; }
+.rp-victor, .rp-winner { color: #ffdb83; }
+.rp-watch { width: 17px; text-align: center; color: #ffae44; font: 12px system-ui, sans-serif; }
+.rp-tour .rp-play-tour { padding: 0 6px; gap: 8px; height: 52px; }
+.rp-tour-label .rp-no { color: white; }
+.rp-tour-label .rp-winner:not(.on) { color: #dfd3c0; font-size: 14px; }
+.rp-tour-label .rp-winner.on { color: #a1de70; }
+.rp-tour .rp-meta { margin-left: auto; }
+.rp-fighter { padding: 7px 6px; }
+.rp-who { margin-bottom: 5px; }
+.rp-who button.rp-name { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-who .live-dim { margin-left: auto; white-space: nowrap; font-size: 14px; }
+.rp-inspect { padding: 2px 6px; background: #332c23; border: 1px solid #79674e; }
+.rp-inspect:hover, .rp-compare:hover { color: yellow; }
+.rp-compare { width: 100%; padding: 5px; border-top: 1px solid #342b20; }
+.rp-shows { padding: 5px; }
