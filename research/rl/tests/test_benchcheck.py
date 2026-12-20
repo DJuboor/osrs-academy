@@ -117,3 +117,13 @@ def test_mirror_teams_share_calls_only_with_their_own_side(task, shared):
     assert all(call is calls[i % 2] for i, call in enumerate(calls))
     if task == "castle-wars":
         assert [seat.k for seat in seats] == [i // 2 for i in range(40)]
+
+
+@pytest.mark.parametrize("cap,override,expected", [(0, "", 4), (5, "", 4), (2, "", 2), (6, "6", 6), (0, "0", 0)])
+def test_paid_row_defaults_to_the_smaller_of_provider_and_practice_limits(cap, override, expected):
+    script = (Path(__file__).resolve().parents[1] / "league/bench/bench.sh").read_text()
+    start = script.index("# Each verifier has four CPUs")
+    limits = script[start:script.index("J=$L/jobs;", start)]
+    setup = 'set -eu; row=model slots=4 route_slots=route cap=$1 BENCH_CONCURRENCY=$2\n'
+    output = subprocess.check_output(["bash", "-c", setup + limits + 'echo "$cap"', "test", str(cap), override])
+    assert int(output) == expected

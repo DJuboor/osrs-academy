@@ -14,7 +14,8 @@
 # its route names. Before any session starts, its route's sign-ins and keys are checked there and not expired, and a
 # pinned provider still serves the model (benchmodels preflight). A route's sessions run at most its `concurrency` at
 # once over every `just bench` on the host (BENCH_CONCURRENCY overrides it; 0 for no limit): a subscription's sessions
-# share one plan's rate limits, and a throttled session's bot is graded as a weak one. `just bench check [task]` is the dry run: one session of each agent on the map with an invalid key
+# share one plan's rate limits, and throttled sessions are excluded.
+# A model row also defaults to at most PRACTICE_SLOTS simultaneous starts. `just bench check [task]` is the dry run: one session of each agent on the map with an invalid key
 # (a sign-in file with no login), reporting where each stopped (it should be the model's auth), and nop and oracle; it
 # spends nothing and leaves the board alone. `just bench rounds <model> <model> [task]` is two models' sessions in rounds
 # (rs_rl.series): their bots meet, each next session starts from its own /app and the games' logs; the board is left
@@ -76,7 +77,7 @@ cell="$want $pair"
 at=$(git -C "$root" rev-parse --short HEAD)
 [ "$model" != pilot ] || [ -z "$(git -C "$root" status --porcelain -- research/rl server/src/test/kernel-golden)" ] || { echo "just bench pilot: commit first, its sessions are one commit's"; exit 2; }
 [ "$model" = pilot ] && [ "$(ssh "$host" "cat $R/compile/$name/rl/COMMIT 2>/dev/null")" = "$at" ] || (cd "$root" && just research rl push)
-ssh -o ServerAliveInterval=20 "$host" TRY="${TRY:-}" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" TOLD="${TOLD:-}" MOST="${MOST:-0}" BENCH_CONCURRENCY="${BENCH_CONCURRENCY:-}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
+ssh -o ServerAliveInterval=20 "$host" TRY="${TRY:-}" ROUNDS="${ROUNDS:-5}" GAMES="${GAMES:-}" SERIES="${SERIES:-}" SEEDS="${SEEDS:-$([ "$model" = score ] && echo 24 || echo 64)}" TOLD="${TOLD:-}" MOST="${MOST:-0}" BENCH_CONCURRENCY="${BENCH_CONCURRENCY:-}" PRACTICE_SLOTS="${PRACTICE_SLOTS:-4}" bash -s -- "$R" "$name" "$model" "${BENCH_AGENT:--}" $cell <<'EOF'
 set -euo pipefail
 R=$1 name=$2 row=$3 override=$4; shift 4
 R=${R/#\~/$HOME}
@@ -114,6 +115,7 @@ prep() {  # a task's private seeds and the offline knowledge into its folders
   find "$B/$t" -type f -not -path "*/__pycache__/*" -exec touch {} +  # Docker skips a context file of the same size and second as the last build's
 }
 P=$L/practice slots=${PRACTICE_SLOTS:-4}
+[[ "$slots" =~ ^[1-9][0-9]*$ ]] || { echo "expected a positive PRACTICE_SLOTS"; exit 2; }
 practice_up() {  # a session's practice service: the container practice-<job>, its socket in $P/<job>; prints harbor's --mounts
   local t=$1 job=$2 from=${3:-$PWD/$B/$1} refs=${4:-$PWD/$B/reference.json}  # [its own task folder and references]
   mkdir -p "$P/$job" "$P/slots" "$P/cache"
@@ -302,6 +304,12 @@ agent_of "$row" session || exit 2
 if [ "$row" = oracle ]; then
   cap=${BENCH_CONCURRENCY:-4} route_slots=$L/slots/oracle
   [[ "$cap" =~ ^[1-9][0-9]*$ ]] || { echo "expected a positive BENCH_CONCURRENCY"; exit 2; }
+elif [ -n "${route_slots:-}" ]; then
+  # A single model row should not launch more writers than can test a bot at once.
+  [[ "$cap" =~ ^(0|[1-9][0-9]*)$ ]] || { echo "invalid BENCH_CONCURRENCY"; exit 2; }
+  if [ -z "${BENCH_CONCURRENCY:-}" ] && { [ "$cap" -eq 0 ] || [ "$cap" -gt "$slots" ]; }; then
+    cap=$slots
+  fi
 fi
 J=$L/jobs; [ -z "$TRY" ] || J=$L/jobs-try  # a try's sessions are no board's
 mkdir -p "$J"
