@@ -98,3 +98,19 @@ def test_parity_detects_world_drift_even_when_late_replays_agree():
     match = dict(first, score=None, info=[dict(own_score=1, their_score=0)])
     with pytest.raises(AssertionError, match="count"):
         check_reset("castle-wars", match, dict(match, info=[dict(own_score=0, their_score=0)]))
+
+
+@pytest.mark.parametrize(("task", "shared"), [("castle-wars", "team"), ("clan-wars", "clan"), ("stealing-creation", "team")])
+def test_mirror_teams_share_calls_only_with_their_own_side(task, shared):
+    from rs_rl.botview import load_bot
+    from test_bench_parity import BENCH, opponent
+
+    path = BENCH / task / "tests/panel/baseline.py"
+    home = load_bot(path)
+    away = opponent(task, path, None).bot
+    seats = [side() for _ in range(20) for side in (home, away)]
+    calls = [getattr(seat, shared) for seat in seats]
+    assert calls[0] is not calls[1]
+    assert all(call is calls[i % 2] for i, call in enumerate(calls))
+    if task == "castle-wars":
+        assert [seat.k for seat in seats] == [i // 2 for i in range(40)]

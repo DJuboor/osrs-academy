@@ -78,6 +78,18 @@ def with_familiar(task: str, gold: int, levels: int, familiar: str) -> list[str]
     return byok.sealed(task, [byok.text(k) for k in kits], gold, levels, len(kits))
 
 
+def opponent(task, baseline, against):
+    from rs_rl.botview import Schema, load_bot
+    from rs_rl.grade import ARENAS, Local
+
+    # Team bots assign roles and share calls by construction order. As in
+    # confirm.run, give each side its own module even in a mirror match.
+    arena = ARENAS[task]
+    if against is None and arena.kind == "match" and arena.team > 1:
+        against = baseline
+    return Local("opponent", load_bot(against), Schema(task)) if against else None
+
+
 def kernel_games(task: str, bot, seeds: dict, n: int, other=None) -> list[dict]:
     """The baseline in every seat of the task's first [n] seeds in the kernel ([other] in the second side's, the odd
     rows: Stealing Creation's red, the engine's second half as rs_rl.confirm.sides seats it), a game each, played as
@@ -86,14 +98,17 @@ def kernel_games(task: str, bot, seeds: dict, n: int, other=None) -> list[dict]:
     from rs_rl.grade import ARENAS, MARGINS, Teams, _restart, kits_of
     arena = ARENAS[task]
     seats = arena.seats
+    if arena.kind == "match" and arena.team > 1:
+        assert other is not None, "team matches need an independent opponent"
     if "brackets" in seeds:
         teams, side = Teams(task, seeds), arena.team
         kits = []
         for j in range(n):
             for s in range(seats):
                 k = s // 2 if arena.kind == "match" else s % side
-                kits.append(teams.of(bot, j)[k])
-                (bot if other is None or s % 2 == 0 else other).sit(j * seats + s, k, kits[-1], seeds["brackets"][j])
+                player = bot if other is None or s % 2 == 0 else other
+                kits.append(teams.of(player, j)[k])
+                player.sit(j * seats + s, k, kits[-1], seeds["brackets"][j])
     else:
         kits = [k for j in range(n) for k in kits_of(task, seeds, j)] if "kits" in seeds else None
     env = arena.make(n * seats, kits, 2)
@@ -195,7 +210,9 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
             k = np.array([f["dealt"] for f in facts["baseline"]])
             differ.append(alike(case, "dealt", k, np.array([w["dealt"] for w in world], float), SHARE * max(k.mean(), 1.0)))
     else:
-        games = kernel_games(task, player, seeds, n, against and Local(against.stem, load_bot(str(against)), Schema(task)))
+        other = opponent(task, bot, against)
+        games = kernel_games(task, player, seeds, n, other)
+        assert other is None or not other.errors, (case, other.error)
         for key, of in (("ticks", lambda w: w["steps"]), ("dealt", lambda w: w["dealt"]), ("count", lambda w: world_count(task, w["info"]))):
             if key == "count" and task not in MARGINS:
                 continue
