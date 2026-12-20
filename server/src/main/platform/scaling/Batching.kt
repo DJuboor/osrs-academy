@@ -21,6 +21,8 @@ import kotlin.math.min
  *   is five actions' XP, as five actions on a world with batch 1.
  * - Noted inputs work: [ready] puts one set of an action's inputs in the inventory from their notes where the action
  *   reads them unnoted, and a noted input used on a range, an anvil, a knife or the like is used as the item ([forUse]).
+ * - Only where the dial batches (above 1): at batch 1 noted inputs count for nothing ([held], [take]), as in OSRS, so a
+ *   furnace, an anvil or a range neither offers nor takes notes.
  */
 object Batching {
     val batch get() = Preset.long("batch").toInt()
@@ -175,9 +177,9 @@ object Batching {
         addItemOrDrop(player, output(product), made)
     }
 
-    /** [id] held in the inventory: its unnoted ones and its noted stack. */
+    /** [id] held in the inventory: its unnoted ones, and its noted stack where the dial batches (batch 1: unnoted only). */
     @JvmStatic fun held(player: Player, id: Int): Int {
-        val note = noteOf(id)
+        val note = if (batch > 1) noteOf(id) else -1
         return player.inventory.getAmount(id) + if (note > -1) player.inventory.getAmount(note) else 0
     }
 
@@ -185,7 +187,7 @@ object Batching {
     @JvmStatic fun take(player: Player, item: Item): Boolean {
         if (item.amount < 1) return true
         if (held(player, item.id) < item.amount) return false
-        val note = noteOf(item.id)
+        val note = if (batch > 1) noteOf(item.id) else -1
         val loose = min(item.amount, player.inventory.getAmount(item.id))
         if (loose > 0 && !player.inventory.remove(Item(item.id, loose))) return false
         return loose == item.amount || player.inventory.remove(Item(note, item.amount - loose))

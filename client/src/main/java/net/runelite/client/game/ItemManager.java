@@ -232,6 +232,12 @@ public class ItemManager
 		return prices.get(itemId);
 	}
 
+	/** An item's inventory picture, without its count (RuneLite's getImage(int)). */
+	public AsyncBufferedImage getImage(int itemId)
+	{
+		return getImage(itemId, 1, false);
+	}
+
 	/** An item's inventory picture (with its count if asked); filled in on the client thread, as RuneLite's. */
 	public AsyncBufferedImage getImage(int itemId, int quantity, boolean stackable)
 	{

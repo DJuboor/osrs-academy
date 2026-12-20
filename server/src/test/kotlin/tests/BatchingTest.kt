@@ -45,6 +45,30 @@ class BatchingTest {
         }
     }
 
+    @Test fun atBatchOneNotedBarsAndGemsCountForNothing() {
+        val bar = content.skill.crafting.JewelleryCrafting.GOLD_BAR
+        val gem = content.skill.crafting.JewelleryCrafting.SAPPHIRE
+        at("authentic") {
+            TestUtils.getMockPlayer("noted-gold").use { p ->
+                p.skills.setStaticLevel(Skills.CRAFTING, 99); p.skills.setLevel(Skills.CRAFTING, 99)
+                p.inventory.add(Item(content.skill.crafting.JewelleryCrafting.RING_MOULD), Item(noted(bar), 10), Item(noted(gem), 10))
+                assertEquals(0, Batching.held(p, bar), "OSRS: a furnace counts no noted bar")
+                assertEquals(false, Batching.take(p, Item(bar)), "nor takes one")
+                content.skill.crafting.JewelleryCrafting.make(p, content.skill.crafting.JewelleryCrafting.JewelleryItem.SAPPIRE_RING, 5)
+                TestUtils.advanceTicks(12, false)
+                assertEquals(10, p.inventory.getAmount(noted(bar)), "the noted bars stay noted")
+                assertEquals(10, p.inventory.getAmount(noted(gem)), "and the noted gems")
+                assertEquals(0, held(p, 1637), "no sapphire ring made from notes")
+            }
+        }
+        at("express") {
+            TestUtils.getMockPlayer("noted-gold-batch").use { p ->
+                p.inventory.add(Item(bar, 1), Item(noted(bar), 10))
+                assertEquals(11, Batching.held(p, bar), "a batching world counts the notes as a batch takes them")
+            }
+        }
+    }
+
     @Test fun notedBarsSmithABatchAndEachItemEarnsItsXp() = at("express") {
         fun smith(name: String, bars: Item): Pair<Int, Double> = TestUtils.getMockPlayer(name).use { p ->
             p.skills.setStaticLevel(Skills.SMITHING, 99); p.skills.setLevel(Skills.SMITHING, 99)

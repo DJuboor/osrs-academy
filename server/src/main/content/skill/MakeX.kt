@@ -27,9 +27,13 @@ object MakeX {
     const val VARP_QTY = 3451
     /** The custom amount the Other button makes (0: none yet). Saved. */
     const val VARP_X = 3452
-    /** 3453..3462: item i, as its id | its amount shl 16. */
-    const val VARP_ITEM = 3453
-    /** OSRS's has room for 18; this world's longest menu is the furnace's 9, and the client's varps end at 3499. */
+    /**
+     * 3700..3709: item i, as its id | its amount shl 16. Not 3453..3462, where the Barrows drop dials (3456), the respawn
+     * dial (3457), the XP rate (3458), the players online (3459) and the farming tracker (3460) are also sent: whichever
+     * came last was drawn, so a furnace's adamant bar showed as item 781 (the players online) and the like.
+     */
+    const val VARP_ITEM = 3700
+    /** OSRS's has room for 18; this world's longest menu is the furnace's 9. */
     const val MAX = 10
 
     /** The client's components on 309: the quantity buttons, the items, their names, the title and the items' verb. */
