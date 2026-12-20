@@ -96,6 +96,7 @@ object Zulrah {
 
     private val RISE = Animation(11303)
     private val SURFACE = Animation(11305)
+    const val VARP_PHASE = 3993
     private val DIVE = Animation(11304)
     private val ATTACK = Animation(11301)
     private val SPIT = Animation(11300)
@@ -156,6 +157,13 @@ object Zulrah {
         }
 
         private fun queuePhase() {
+            // Low nibble identifies possible rotations from visible forms, high nibble the current phase.
+            val choices = when {
+                phase == 0 -> 15
+                rotation < 2 && phase < 3 -> 3
+                else -> 1 shl rotation
+            }
+            core.api.setVarp(player, VARP_PHASE, (phase shl 4) or choices)
             val p = ZulrahRotation.ROTATIONS[rotation][phase]
             for (act in p.acts) when (act) {
                 is Act.Ranged -> repeat(act.n) { steps.add { attack(CombatStyle.RANGE) } }
@@ -315,6 +323,7 @@ object Zulrah {
             snakelings.clear()
             for ((s, _) in clouds) removeScenery(s)
             clouds.clear()
+            core.api.setVarp(player, VARP_PHASE, 0)
             val kc = killCount(player) + 1
             setAttribute(player, KC, kc)
             platform.agent.Copilot.killed(player, "Zulrah")
@@ -332,6 +341,7 @@ object Zulrah {
             clouds.clear()
             zulrah?.let { if (it.isActive) it.clear() }
             if (fight(player) === this) {
+                core.api.setVarp(player, VARP_PHASE, 0)
                 removeAttribute(player, ATTR_FIGHT)
                 clearLogoutListener(player, LOGOUT)
             }

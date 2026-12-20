@@ -289,6 +289,10 @@ class ZulrahTest {
                         core.game.world.update.MapChunkRenderer.render(p, false)
                     }
                     val z = fight.zulrah ?: continue
+                    val state = core.api.getVarp(p, Zulrah.VARP_PHASE)
+                    Assertions.assertEquals(fight.phase, state shr 4)
+                    Assertions.assertTrue((state and (1 shl fight.rotation)) != 0)
+                    if (fight.phase == 0) Assertions.assertEquals(15, state)
                     if (tick > 8) {
                         Assertions.assertTrue(z.isActive, "despawned at tick $tick, phase ${fight.phase}, hp ${z.skills.lifepoints}")
                         Assertions.assertTrue(z in core.game.world.repository.Repository.renderableNpcs, "off-list tick $tick, position ${z.location}, active ${z.location.region.isActive}")
@@ -331,6 +335,8 @@ class ZulrahTest {
             p.skills.setStaticLevel(Skills.HITPOINTS, 99)
             p.properties.isRetaliating = false
             p.equipment.replace(Item(Items.RUNE_CROSSBOW_9185), EquipmentContainer.SLOT_WEAPON)
+            // Fixed combat rolls isolate the crossbow's reach from runs of missed shots.
+            platform.rl.Rolls.group(listOf(p), 0L, 0)
             p.equipment.replace(Item(9144, 1000), EquipmentContainer.SLOT_ARROWS)
             EquipmentContainer.updateBonuses(p)
             Assertions.assertEquals(0, Zulrah.killCount(p))
@@ -347,6 +353,10 @@ class ZulrahTest {
                     }
                     if (fight.over) break
                     val z = fight.zulrah ?: continue
+                    val state = core.api.getVarp(p, Zulrah.VARP_PHASE)
+                    Assertions.assertEquals(fight.phase, state shr 4)
+                    Assertions.assertTrue((state and (1 shl fight.rotation)) != 0)
+                    if (fight.phase == 0) Assertions.assertEquals(15, state)
                     val pulse = p.properties.combatPulse
                     if (!fight.diving && (pulse.getVictim() !== z || !pulse.isAttacking)) p.attack(z)
                 }

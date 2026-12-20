@@ -27,6 +27,8 @@ public class ZulrahHelperPlugin extends TickPanelPlugin
 		GS("South", "Range", 8720, 26, 54),
 		GW("West", "Range", 8720, 16, 63),
 		GE("East", "Range", 8720, 36, 63),
+		CLOUD_S("South", "Clouds", 8720, 26, 54),
+		SNAKES_S("South", "Snakes", 8720, 26, 54),
 		CLOUD_W("West", "Clouds", 8720, 16, 63),
 		CLOUD_M("Centre", "Clouds", 8720, 26, 1),
 		RANGE_M("Centre", "Range", 8720, 26, 1),
@@ -51,10 +53,10 @@ public class ZulrahHelperPlugin extends TickPanelPlugin
 
 	private static final String[] NAMES = {"Crimson A", "Crimson B", "Serp", "Tanz"};
 	private static final Phase[][] ROTATIONS = {
-		{OPEN, RED, BM, GS, RED, BW, GS, BS, JW, RED, END},
+		{OPEN, RED, BM, GS, RED, BW, CLOUD_S, BS, JW, RED, END},
 		{OPEN, RED, BM, CLOUD_W, BS, RED, GE, BS, JW, RED, END},
 		{OPEN, GE, RED, BW, GS, BE, CLOUD_M, GW, BM, JE, MINIONS, END},
-		{OPEN, BE, GS, BW, RED, GE, GS, BW, RANGE_M, BM, JE, MINIONS, END}
+		{OPEN, BE, GS, BW, RED, GE, SNAKES_S, BW, RANGE_M, BM, JE, MINIONS, END}
 	};
 
 	// Keep every matching position, including when enabled mid-fight. Never infer from time alone.
@@ -106,6 +108,26 @@ public class ZulrahHelperPlugin extends TickPanelPlugin
 		return answer;
 	}
 
+	private static final int VARP_PHASE = 3993;
+
+	// A player who turns the panel on halfway through a fight sees the same possibilities as a spectator from the start.
+	void sync(int state)
+	{
+		int phase = state >>> 4;
+		List<Cursor> visible = new ArrayList<>();
+		for (int r = 0; r < ROTATIONS.length; r++)
+			if ((state & (1 << r)) != 0 && phase < ROTATIONS[r].length) visible.add(new Cursor(r, phase));
+		options = visible;
+	}
+
+	String nextChoices()
+	{
+		if (options.isEmpty()) return "";
+		Phase now = options.get(0).now();
+		if (now == END || now == OPEN) return "Red mid / green or blue east";
+		return options.stream().map(c -> c.next().now().side).distinct().collect(java.util.stream.Collectors.joining(" or "));
+	}
+
 	@Override protected List<LineComponent> snapshot()
 	{
 		for (NPC npc : client.getNpcs())
@@ -115,7 +137,9 @@ public class ZulrahHelperPlugin extends TickPanelPlugin
 			if (boss != npc) resetSession();
 			boss = npc;
 			WorldPoint tile = npc.getWorldLocation();
-			observe(id, tile.getRegionX(), tile.getRegionY());
+			int state = client.getVarpValue(VARP_PHASE);
+			if (state != 0) sync(state);
+			else observe(id, tile.getRegionX(), tile.getRegionY());
 			if (options.isEmpty()) return List.of();
 			Phase now = agreed(false), next = agreed(true);
 			List<LineComponent> lines = new ArrayList<>();
@@ -123,10 +147,11 @@ public class ZulrahHelperPlugin extends TickPanelPlugin
 			lines.add(line(options.get(0).now().side, id == 8722 ? "Use ranged" : "Use magic"));
 			if (now != null)
 			{
+				if (now == END) lines.add(line("Then", "Clouds"));
 				lines.add(line(now.alternating() ? "Alternate" : "Defence", now.action));
 				if (now.npc == 8722 && now != Phase.MINIONS) lines.add(line("*Can also range", ""));
 			}
-			if (next == null) lines.add(line("Next", "Watch surfacing"));
+			if (next == null) lines.add(line("Next", nextChoices()));
 			else
 			{
 				lines.add(line("Next", next.side + (next.alternating() ? " (Jad)" : "")));

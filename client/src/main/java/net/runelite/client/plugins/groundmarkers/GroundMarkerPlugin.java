@@ -164,6 +164,9 @@ public class GroundMarkerPlugin extends Plugin
 				WorldPoint worldPoint = WorldPoint.fromRegion(point.getRegionId(), point.getRegionX(), point.getRegionY(), point.getZ());
 				points.add(new ColorTileMarker(worldPoint, point.getColor(), point.getLabel()));
 			}
+			if (config.graardorPack()) TilePacks.add(points, regionId, TilePacks.GRAARDOR);
+			if (config.zilyanaPack()) TilePacks.add(points, regionId, TilePacks.ZILYANA);
+			if (config.krilPack()) TilePacks.add(points, regionId, TilePacks.KRIL);
 			if (config.barrowsPack()) TilePacks.add(points, regionId, TilePacks.BARROWS);
 			if (config.ruinsPack()) TilePacks.add(points, regionId, TilePacks.RUINS);
 		}

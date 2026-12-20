@@ -31,6 +31,22 @@ public class ZulrahHelperTest
 		assertNull(p.agreed(true));
 	}
 
+	@Test public void midFightPanelUsesVisibleServerPhase()
+	{
+		ZulrahHelperPlugin p = new ZulrahHelperPlugin();
+		p.sync(2 << 4 | 3);
+		assertNull(p.agreed(true));
+		assertEquals("South or West", p.nextChoices());
+		p.sync(6 << 4 | 1);
+		assertEquals(CLOUD_S, p.agreed(false));
+		p.sync(6 << 4 | 8);
+		assertEquals(SNAKES_S, p.agreed(false));
+		p.sync(9 << 4 | 4);
+		assertEquals(JE, p.agreed(false));
+		p.sync(0);
+		assertNull(p.agreed(false));
+	}
+
 	@Test public void openingAndAlternatingPhases()
 	{
 		ZulrahHelperPlugin p = new ZulrahHelperPlugin();
