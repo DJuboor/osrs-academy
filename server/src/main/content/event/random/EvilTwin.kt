@@ -2,6 +2,7 @@ package content.event.random
 
 
 import core.api.*
+import core.api.utils.PlayerCamera
 import core.api.utils.WeightBasedTable
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
@@ -75,6 +76,9 @@ object EvilTwin {
     private val CAGE = Location.create(1866, 5124, 0) // in the pen's south-west corner
     private val MOLLY_SIDE_OF_DOOR = Location.create(1864, 5137, 0) // the room's last tile, the door on its east edge
     private val PEN_SIDE_OF_DOOR = Location.create(1865, 5137, 0)
+    /** The panel's view of the pen: the camera behind the panel, north of the pen, looking south over it. */
+    private val VIEW_FROM = Location.create(1870, 5139, 0)
+    private val VIEW_AT = Location.create(1870, 5127, 0)
 
     fun suspectFor(look: Int) = NPCs.SUSPECT_3852 + look
     fun cagedFor(look: Int) = NPCs.SUSPECT_3872 + look
@@ -114,9 +118,33 @@ object EvilTwin {
 
     fun openPanel(player: Player) {
         if (state(player) >= 2) { sendMessage(player, "The claw has no power left."); return }
-        openInterface(player, IFACE)
+        // a side panel (interface_configs: the single tab, walkable): opened and closed as one, or it stays on the screen
+        openSingleTab(player, IFACE)
         setInterfaceText(player, "Tries = ${getAttribute(player, ATTR_TRIES, 2)}", IFACE, TRIES_TEXT)
+        // the view from the panel, so the arrows move the claw the way they point on the screen
+        val camera = PlayerCamera(player)
+        val from = local(player, VIEW_FROM); val at = local(player, VIEW_AT)
+        camera.panTo(from.x, from.y, 1100, 100)
+        camera.rotateTo(at.x, at.y, 300, 100)
         mark(player)
+    }
+
+    private fun closePanel(player: Player) {
+        if (player.interfaceManager.singleTab?.id == IFACE) closeTabInterface(player)
+        PlayerCamera(player).reset()
+    }
+
+    /**
+     * The claw's step for an arrow, as seen from the panel: the player stands north of the pen and looks south over
+     * it, so up sends the claw away (south) and left to the player's left (east). By the compass (up north) the arrows
+     * worked backwards for a player looking at the pen.
+     */
+    fun step(button: Int): Pair<Int, Int>? = when (button) {
+        UP -> 0 to -1
+        DOWN -> 0 to 1
+        LEFT -> 1 to 0
+        RIGHT -> -1 to 0
+        else -> null
     }
 
     private fun clawTile(player: Player): Location {
@@ -131,14 +159,12 @@ object EvilTwin {
         val c = getAttribute(player, ATTR_CLAW, intArrayOf(CLAW_HOME.x, CLAW_HOME.y))
         val before = clawTile(player)
         when (button) {
-            UP -> c[1] = minOf(PEN_NE.y, c[1] + 1)
-            DOWN -> c[1] = maxOf(PEN_SW.y, c[1] - 1)
-            LEFT -> c[0] = maxOf(PEN_SW.x, c[0] - 1)
-            RIGHT -> c[0] = minOf(PEN_NE.x, c[0] + 1)
             GRAB -> { grab(player); return }
-            CLOSE -> { closeInterface(player); return }
-            else -> return
+            CLOSE -> { closePanel(player); return }
         }
+        val (dx, dy) = step(button) ?: return
+        c[0] = (c[0] + dx).coerceIn(PEN_SW.x, PEN_NE.x)
+        c[1] = (c[1] + dy).coerceIn(PEN_SW.y, PEN_NE.y)
         setAttribute(player, ATTR_CLAW, c)
         val claw = getScenery(before)
         if (claw != null && claw.id == CLAW) SceneryBuilder.replace(claw, claw.transform(CLAW, claw.rotation, clawTile(player)))
@@ -146,7 +172,7 @@ object EvilTwin {
     }
 
     private fun grab(player: Player) {
-        closeInterface(player)
+        closePanel(player)
         val tile = clawTile(player)
         val look = look(player)
         val caught = findLocalNPCs(player, (0 until LOOKS).map { suspectFor(it) }.toIntArray()).firstOrNull { it.location == tile }
@@ -197,6 +223,7 @@ object EvilTwin {
     }
 
     private fun cleanup(player: Player) {
+        closePanel(player)
         removeAttributes(player, ATTR_STATE, ATTR_TRIES, ATTR_CLAW, ATTR_LOOK)
         RandomEventInstance.finish(player)
     }
