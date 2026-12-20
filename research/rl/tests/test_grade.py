@@ -113,16 +113,16 @@ def test_a_dungeon_run_scores_its_waves_and_the_boss_taken_then_1_and_the_budget
     late = g.score_of("zuk", info)
     info[2], info[9], info[8] = 1, 0.0, 60000
     slow, info[8] = g.score_of("zuk", info), 20000
-    # Then a failed run is its waves and the boss's share taken over the 69 waves, under 1, and a kill 1 and the budget
-    # over its ticks: three times as fast near three times the score, both above any failed run
-    assert early == pytest.approx(39 / 69) and late == pytest.approx((68 + 0.75) / 69) and early < late < 1.0
+    # Then a failed run is a fifth of its waves and the boss's share taken over the 69 waves, under 0.2, and a kill 1 and
+    # the budget over its ticks: three times as fast near three times the score, the slowest ten times any failed run
+    assert early == pytest.approx(0.2 * 39 / 69) and late == pytest.approx(0.2 * (68 + 0.75) / 69) and early < late < 0.2
     assert slow == pytest.approx(1 + 80000 / 60000) and g.score_of("zuk", info) == pytest.approx(5.0)
     # And a Fight Cave run counts Jad's hitpoints only once his wave is reached
     cave = np.zeros(20)
     cave[9], cave[13], cave[11] = 40, 39, 0.0
-    assert g.score_of("jad", cave) == pytest.approx(39 / 63)
+    assert g.score_of("jad", cave) == pytest.approx(0.2 * 39 / 63)
     cave[9], cave[13], cave[11] = 63, 62, 0.5
-    assert g.score_of("jad", cave) == pytest.approx(62.5 / 63)
+    assert g.score_of("jad", cave) == pytest.approx(0.2 * 62.5 / 63)
 
 
 def test_a_trip_scores_its_kills_and_the_share_of_the_standing_boss_taken():

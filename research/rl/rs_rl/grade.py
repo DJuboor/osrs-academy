@@ -825,8 +825,8 @@ def _placed(players: list[Player], place: np.ndarray, seed: int, seating: int, t
     return rows
 
 
-SCORES = {"jad": "a kill of TzTok-Jad 1 plus the 20,000-tick budget over the ticks it took; a failed run the waves cleared and the share of Jad's hitpoints dealt, over 63",
-          "zuk": "a kill of TzKal-Zuk 1 plus the 80,000-tick budget over the ticks it took; a failed run the waves cleared and the share of Zuk's hitpoints dealt, over 69",
+SCORES = {"jad": "a kill of TzTok-Jad 1 plus the 20,000-tick budget over the ticks it took; a failed run a fifth of the waves cleared and the share of Jad's hitpoints dealt, over 63",
+          "zuk": "a kill of TzKal-Zuk 1 plus the 80,000-tick budget over the ticks it took; a failed run a fifth of the waves cleared and the share of Zuk's hitpoints dealt, over 69",
           "graardor": "the trip's kills, plus the share dealt of the boss standing at its end",
           "zilyana": "the trip's kills, plus the share dealt of the boss standing at its end",
           "corp": "the team's kills in the trip, plus the share dealt of the Corporeal Beast standing at its end",
@@ -856,13 +856,20 @@ def dungeon_fact(task: str, info: np.ndarray) -> dict[str, float]:
 def dungeon_score(task: str, killed: float, ticks: float, cleared: float, left: float) -> float:
     """A dungeon run's score (SCORES): a kill 1 plus the budget over its ticks, at least 2, so a run twice as fast scores
     near twice as much and every completer's rating keeps rising with its speed; a failed run the waves it cleared and the
-    share it dealt of the boss on his wave, over the waves, in [0, 1]. A kill whose ticks are not known (0) counts as the
-    budget's, 2. A boss not killed with none of his hitpoints left is one not yet up (Jad's share reads 0 then)."""
+    share it dealt of the boss on his wave, over the waves, at [FAILED] of its worth, in [0, 0.2]: the slowest kill is worth
+    ten runs that died on the boss, so on a seed one bot kills and another does not the kill takes nine parts in ten or
+    more (h2h_scores splits a seed by the scores' shares), where a failed run at its full worth took a third of the seed
+    and a bot killing half the time rated a few dozen points over one that never does. A kill whose ticks are not known
+    (0) counts as the budget's, 2. A boss not killed with none of his hitpoints left is one not yet up (Jad's share reads
+    0 then)."""
     waves, budget = DUNGEONS[task]
     if killed:
         return 1.0 + budget / (min(ticks, budget) if ticks > 0 else budget)
     boss = 1.0 - min(1.0, left) if cleared >= waves - 1 and left > 0.0 else 0.0
-    return min(waves - 1.0, cleared) / waves + boss / waves
+    return FAILED * (min(waves - 1.0, cleared) / waves + boss / waves)
+
+
+FAILED = 0.2  # a failed dungeon run's worth beside its waves' share (dungeon_score)
 
 
 def _standing(info: np.ndarray) -> float:
