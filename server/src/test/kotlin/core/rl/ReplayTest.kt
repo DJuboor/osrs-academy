@@ -221,7 +221,9 @@ class ReplayTest {
             val played = ArrayList<List<List<Int>?>>()
             var resets = 0
             repeat(given?.size ?: 250) { s ->
-                val v = given?.get(s) ?: players.mapIndexed { i, p -> if (Env.episode(p)!!.done) null else choose(p, tasks[i]) }
+                // a list given to another seed's run: an episode ends at another step there, and an ended one takes no act
+                val v = given?.get(s)?.mapIndexed { i, a -> if (Env.episode(players[i])!!.done) null else a }
+                    ?: players.mapIndexed { i, p -> if (Env.episode(p)!!.done) null else choose(p, tasks[i]) }
                 played.add(v)
                 val got = tool("env_step", "players" to players, "acts" to v, "ticks" to 2)["agents"] as List<Map<String, Any?>>
                 resets += got.count { (it["info"] as Map<*, *>)["reset"] == true }
