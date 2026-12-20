@@ -127,15 +127,27 @@ public class SmeltingPulse extends SkillPulse<Item> {
         if (!superHeat) {
             player.getPacketDispatch().sendMessage("You place the required ores and attempt to create a bar of " + StringUtils.formatDisplayName(bar.toString().toLowerCase()) + ".");
         }
+        // A partial stack of notes frees no slot for the first bar.
+        if (!content.system.MiningBag.roomForBar(player, bar.getOres())) {
+            player.sendMessage("You need room for the bar.");
+            return true;
+        }
         if (!content.system.MiningBag.removeOres(player, bar.getOres())) { // academy: the inventory's ores, then a carried mining bag's coal
             return true;
         }
         // academy: an action smelts a batch from a batch of ores (noted ones too, and a carried bag's coal), as it fares, each bar its XP (Batching.xp)
         int more = 0;
-        while (more < platform.scaling.Batching.room(player) && content.system.MiningBag.removeOres(player, bar.getOres())) more++;
+        int note = bar.getProduct().getDefinition().getNoteId();
+        int room = platform.scaling.Batching.room(player);
+        if (note <= 0) room = Math.min(room, player.getInventory().freeSlots() - 1);
+        else if (player.getInventory().getAmount(note) > 0) room = Math.min(room, player.getInventory().getMaximumAdd(new Item(note)));
+        while (more < room && (player.getInventory().freeSlots() >= 2
+                || (note > 0 && player.getInventory().getAmount(note) > 0)
+                || java.util.Arrays.stream(bar.getOres()).anyMatch(ore -> player.getInventory().getAmount(ore.getId()) > 0))
+                && content.system.MiningBag.removeOres(player, bar.getOres())) more++;
         if (success(player)) {
             // Varrock Armour secondary reward
-            int amt = (player.getInventory().freeSlots() != 0 && !superHeat
+            int amt = (player.getInventory().freeSlots() >= 2 + (more > 0 ? 1 : 0) && !superHeat
                     && player.getLocation().withinDistance(Location.create(3107, 3500, 0)) // edgeville furnace
                     && content.system.MiningBag.hasOres(player, bar.getOres()) // academy: with a carried mining bag's coal
                     && player.getAchievementDiaryManager().getDiary(DiaryType.VARROCK).getLevel() != -1
@@ -150,17 +162,18 @@ public class SmeltingPulse extends SkillPulse<Item> {
             }
             player.getInventory().add(new Item(bar.getProduct().getId(), amt));
             platform.scaling.Batching.give(player, bar.getProduct().getId(), more); // academy: the rest of the batch, noted
-            player.dispatch(new ResourceProducedEvent(bar.getProduct().getId(), 1, player, -1));
-            double xp = bar.getExperience() * amt;
+            int bars = amt + more;
+            player.dispatch(new ResourceProducedEvent(bar.getProduct().getId(), bars, player, -1));
+            double xp = bar.getExperience() * bars;
             // Goldsmith gauntlets
             if (((player.getEquipment().get(EquipmentContainer.SLOT_HANDS) != null
                     && player.getEquipment().get(EquipmentContainer.SLOT_HANDS).getId() == Items.GOLDSMITH_GAUNTLETS_776)
                     || content.skill.skillcapes.SkillcapeFunctions.extraOn(player, Skills.SMITHING)) // academy: the Smithing cape acts as goldsmith gauntlets
                     && bar.getProduct().getId() == 2357) {
-                xp = 56.2 * amt;
+                xp = 56.2 * bars;
             }
             player.getSkills().addExperience(Skills.SMITHING, xp, true);
-            content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getProduct().getId(), amt); // academy: the Skilling master's task, bars smelted
+            content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getProduct().getId(), bars); // academy: the Skilling master's task, bars smelted
             if (!superHeat) {
                 player.getPacketDispatch().sendMessage("You retrieve a bar of " + bar.getProduct().getName().toLowerCase().replace(" bar", "") + ".");
             }

@@ -29,7 +29,7 @@ class GlassMakePulse(
             addItem(player, Items.BUCKET_1925)
             addItem(player, Items.MOLTEN_GLASS_1775)
             // academy: a batch an action from a batch of sets, a bucket back for each
-            platform.scaling.Batching.give(player, Items.BUCKET_1925, platform.scaling.Batching.process(player, listOf(Item(Items.SODA_ASH_1781), Item(Items.BUCKET_OF_SAND_1783)), Items.MOLTEN_GLASS_1775, 1))
+            platform.scaling.Batching.processBatch(player, listOf(Item(Items.SODA_ASH_1781), Item(Items.BUCKET_OF_SAND_1783)), Items.MOLTEN_GLASS_1775, 1, byproduct = Items.BUCKET_1925)
             rewardXP(player, Skills.CRAFTING, 20.0)
             player.dispatch(ResourceProducedEvent(product, amount, player))
 

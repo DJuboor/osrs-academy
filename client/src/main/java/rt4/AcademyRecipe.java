@@ -18,9 +18,11 @@ public final class AcademyRecipe {
 
 	final int skill, level;
 	final int[] items, amounts;
+	final int[] extra; // notes and bag contents at menu open
 	final boolean[] held; // on the belts: the world takes it from there
 
-	AcademyRecipe(int skill, int level, int[] items, int[] amounts, boolean[] held) {
+	AcademyRecipe(int skill, int level, int[] items, int[] amounts, boolean[] held, int[] extra) {
+		this.extra = extra;
 		this.skill = skill;
 		this.level = level;
 		this.items = items;
@@ -38,13 +40,15 @@ public final class AcademyRecipe {
 			String[] mats = s.substring(semi + 1).isEmpty() ? new String[0] : s.substring(semi + 1).split(",");
 			int[] items = new int[mats.length], amounts = new int[mats.length];
 			boolean[] held = new boolean[mats.length];
+			int[] extra = new int[mats.length];
 			for (int i = 0; i < mats.length; i++) {
 				String[] m = mats[i].split(":");
 				items[i] = Integer.parseInt(m[0]);
 				amounts[i] = Integer.parseInt(m[1]);
+				extra[i] = m.length > 3 ? Integer.parseInt(m[3]) : 0;
 				held[i] = m.length > 2 && m[2].equals("1");
 			}
-			return new AcademyRecipe(Integer.parseInt(s.substring(0, colon)), Integer.parseInt(s.substring(colon + 1, semi)), items, amounts, held);
+			return new AcademyRecipe(Integer.parseInt(s.substring(0, colon)), Integer.parseInt(s.substring(colon + 1, semi)), items, amounts, held, extra);
 		} catch (RuntimeException bad) {
 			return null;
 		}
@@ -75,6 +79,7 @@ public final class AcademyRecipe {
 
 	/** Material i as counted: what the inventory holds, or at least what's needed when the belts hold it. */
 	int have(int i, int carried) {
+		carried += extra[i];
 		return held[i] ? Math.max(carried, amounts[i]) : carried;
 	}
 

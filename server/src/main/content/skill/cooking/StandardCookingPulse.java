@@ -178,20 +178,20 @@ public class StandardCookingPulse extends Pulse {
         boolean batched = CookableItems.batched(initial);
         if (batched) platform.scaling.Batching.ready(player, initialItem);
         if (player.getInventory().remove(initialItem)) {
-            if (batched) platform.scaling.Batching.process(player, java.util.Collections.singletonList(initialItem), burned ? CookableItems.getBurnt(initial).getId() : product, 1);
+            Item result = burned ? CookableItems.getBurnt(initial) : productItem;
+            player.getInventory().add(result);
+            int made = batched ? 1 + platform.scaling.Batching.cook(player, initialItem, result.getId(), burned) : 1;
             if (!burned) {
-                player.getInventory().add(productItem);
-                player.dispatch(new ResourceProducedEvent(productItem.getId(), 1, object, initialItem.getId()));
+                player.dispatch(new ResourceProducedEvent(productItem.getId(), made, object, initialItem.getId()));
                 player.getSkills().addExperience(Skills.COOKING, experience, true);
-                content.skill.SkillingTasks.gathered(player, content.skill.Kind.COOK, product, 1); // academy: the Skilling master's task, food cooked
+                content.skill.SkillingTasks.gathered(player, content.skill.Kind.COOK, product, made); // academy: the Skilling master's task, food cooked
                 processedAmount++;
                 if (processedAmount > initialAmount) {
                     PlayerMonitor.log(player, LogType.DUPE_ALERT, "cooked item (" + player.getName() + ", " + initialItem.getName() + "): initialAmount " + initialAmount + ", processedAmount " + processedAmount);
                 }
-                player.incrementAttribute("/save:stats_manager:food_cooked", 1);
+                player.incrementAttribute("/save:stats_manager:food_cooked", made);
             } else {
-                player.dispatch(new ResourceProducedEvent(CookableItems.getBurnt(initial).getId(), 1, object, initialItem.getId()));
-                player.getInventory().add(CookableItems.getBurnt(initial));
+                player.dispatch(new ResourceProducedEvent(result.getId(), made, object, initialItem.getId()));
             }
             player.getPacketDispatch().sendMessage(getMessage(initialItem, productItem, burned));
             playAudioNearby(player, Sounds.FRY_2577);

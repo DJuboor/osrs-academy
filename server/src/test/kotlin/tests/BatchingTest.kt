@@ -27,7 +27,7 @@ class BatchingTest {
     @Test fun anActionTakesABatchOfSetsAndMakesABatch() = at("express") {
         TestUtils.getMockPlayer("batcher").use { p ->
             p.inventory.add(Item(Items.IRON_BAR_2351, 2), Item(noted(Items.IRON_BAR_2351), 10))
-            // the action's own set taken and its product given, as a skill does; the rest of the batch from the notes first
+            // the action's own set taken and its product given, as a skill does; the rest uses loose bars first
             p.inventory.remove(Item(Items.IRON_BAR_2351))
             p.inventory.add(Item(Items.IRON_DAGGER_1203))
             assertEquals(4, Batching.process(p, listOf(Item(Items.IRON_BAR_2351)), Items.IRON_DAGGER_1203, 1))
@@ -117,5 +117,77 @@ class BatchingTest {
         val batched = prices("[world]\npreset = \"express\"")
         println("value, high alch, low alch, bots' bid, bots' ask on Express: " + batched.entries.joinToString { (id, v) -> "${ItemDefinition.forId(id).name} $v" })
         assertEquals(full, batched)
+    }
+
+    @Test fun fullPackUsesLooseItemsAndNeverLosesANote() = at("express") {
+        TestUtils.getMockPlayer("fullbars").use { p ->
+            val bar = Items.IRON_BAR_2351
+            val dagger = Items.IRON_DAGGER_1203
+            p.inventory.add(Item(bar, 3), Item(noted(bar), 10), Item(2347, 24))
+            assertEquals(0, p.inventory.freeSlots())
+            assertEquals(4, Batching.process(p, listOf(Item(bar)), dagger, 1))
+            assertEquals(4, p.inventory.getAmount(noted(dagger)))
+            assertEquals(9, held(p, bar))
+            assertEquals(1, p.inventory.getAmount(bar))
+            p.inventory.clear()
+            p.inventory.add(Item(noted(bar), 10), Item(2347, 27))
+            assertEquals(0, Batching.process(p, listOf(Item(bar)), dagger, 1))
+            assertEquals(10, held(p, bar))
+            p.inventory.remove(Item(2347))
+            assertTrue(!Batching.ready(p, Item(bar), Item(436)))
+            assertEquals(10, p.inventory.getAmount(noted(bar)))
+        }
+    }
+
+    @Test fun fiveGoldBarsPayFiveTimesTheExperienceAndNoSpaceKeepsTheOre() = at("express") {
+        fun smelt(n: Int, full: Boolean): Double = TestUtils.getMockPlayer("smelt$n$full").use { p ->
+            val ore = Items.GOLD_ORE_444
+            p.inventory.add(Item(noted(ore), n))
+            if (full) p.inventory.add(Item(2347, 27))
+            val before = p.skills.getExperience(Skills.SMITHING)
+            val pulse = content.skill.smithing.SmeltingPulse(p, Item(ore), content.skill.smithing.Bar.GOLD, 1, true)
+            pulse.reward()
+            assertEquals(if (full) 0 else n, held(p, Items.GOLD_BAR_2357))
+            assertEquals(if (full) n else 0, held(p, ore))
+            p.skills.getExperience(Skills.SMITHING) - before
+        }
+        val one = smelt(1, false)
+        assertTrue(one > 0)
+        assertEquals(one * 5, smelt(5, false), 0.1)
+        assertEquals(0.0, smelt(5, true))
+    }
+
+    @Test fun glassNeedsRoomForBothOutputsAndBurnsNeverBoostTheNextXpDrop() = at("express") {
+        TestUtils.getMockPlayer("glassbatch").use { p ->
+            val ash = Items.SODA_ASH_1781
+            val sand = Items.BUCKET_OF_SAND_1783
+            val glass = Items.MOLTEN_GLASS_1775
+            val bucket = Items.BUCKET_1925
+            p.inventory.add(Item(noted(ash), 12), Item(noted(sand), 12), Item(2347, 25))
+            fun make() = Batching.processBatch(p, listOf(Item(ash), Item(sand)), glass, 1, byproduct = bucket)
+            assertEquals(0, make())
+            assertEquals(12, held(p, ash))
+            assertEquals(12, held(p, sand))
+            p.inventory.remove(Item(2347))
+            assertEquals(4, make())
+            assertEquals(4, held(p, glass))
+            assertEquals(4, held(p, bucket))
+        }
+        TestUtils.getMockPlayer("burnbatch").use { p ->
+            p.inventory.add(Item(Items.RAW_SHRIMPS_317, 4))
+            assertEquals(4, Batching.cook(p, Item(Items.RAW_SHRIMPS_317), 323, true))
+            assertEquals(10.0, Batching.xp(p, Skills.WOODCUTTING, 10.0, true))
+        }
+    }
+
+    @Test fun smeltMenuCountsNotedOreAndBagCoal() = at("express") {
+        TestUtils.getMockPlayer("bagrecipe").use { p ->
+            val ore = Items.IRON_ORE_440
+            p.inventory.add(Item(noted(ore), 8), Item(content.system.CollectorItems.MINING_BAG))
+            content.system.MiningBag.collect(p, Items.COAL_453, 4)
+            val recipe = content.skill.MakeX.Recipe(Skills.SMITHING, 1, listOf(Item(ore), Item(453, 2)), smelting = true)
+            assertTrue(recipe.met(p))
+            assertTrue(recipe.encode(p).endsWith(";440:1:0:8,453:2:0:4"), recipe.encode(p))
+        }
     }
 }

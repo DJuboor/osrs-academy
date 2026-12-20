@@ -223,9 +223,15 @@ object MiningBag {
     @JvmStatic fun available(player: Player, id: Int): Int =
         platform.scaling.Batching.held(player, id) + if (carried(player)) Collectors.of(player).coal.amount(id) else 0
 
+    /** A loose ore or an exhausted note stack frees a slot. Coal in the bag never does. */
+    @JvmStatic fun roomForBar(player: Player, ores: Array<Item>): Boolean =
+        player.inventory.freeSlots() > 0 || ores.any {
+            player.inventory.getAmount(it.id) > 0 || platform.scaling.Batching.held(player, it.id) in 1..it.amount
+        }
+
     @JvmStatic fun hasOres(player: Player, ores: Array<Item>): Boolean = ores.all { available(player, it.id) >= it.amount }
 
-    /** Removes a bar's [ores], each from the inventory first (its noted stack, then unnoted ones) and the rest from a carried bag; false (and nothing removed) when any is short. */
+    /** Removes a bar's [ores], each from the inventory first (loose ones, then its noted stack) and the rest from a carried bag; false (and nothing removed) when any is short. */
     @JvmStatic fun removeOres(player: Player, ores: Array<Item>): Boolean {
         if (!hasOres(player, ores)) return false
         for (ore in ores) {

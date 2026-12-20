@@ -196,13 +196,15 @@ class ModernListeners : SpellListener("modern"){
     }
 
     private fun superheat(player: Player,item: Item){
-        if(!item.name.contains("ore") && !item.name.equals("coal", true)){
+        val ore = if (!item.definition.isUnnoted && item.definition.noteId > 0 && platform.scaling.Batching.batch > 1)
+            Item(item.definition.noteId) else item
+        if(!ore.name.contains("ore") && !ore.name.equals("coal", true)){
             player.sendMessage("You can only cast this spell on ore.")
             return
         }
 
         // Elemental Workshop I special interaction
-        if(item.id == Items.ELEMENTAL_ORE_2892) {
+        if(ore.id == Items.ELEMENTAL_ORE_2892) {
             sendMessage(player, "Even this spell is not hot enough to heat this item.")
             return
         }
@@ -221,7 +223,11 @@ class ModernListeners : SpellListener("modern"){
             player.packetDispatch.sendMessage("You do not have the required ores to make this bar.")
             return null
         }
-        var bar = returnBar(player,item)?: return
+        val bar = returnBar(player, ore) ?: return
+        if (!content.system.MiningBag.roomForBar(player, bar.ores)) {
+            player.sendMessage("You need room for the bar.")
+            return
+        }
 
         if(player.skills.getLevel(Skills.SMITHING) < bar.level){
             player.sendMessage("You need a smithing level of ${bar.level} to superheat that ore.")

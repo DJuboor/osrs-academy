@@ -73,6 +73,15 @@ public final class DairyChurnPulse extends SkillPulse<Item> {
                 break;
             }
         }
+        if (!hasAnyInput) {
+            for (Item input : dairy.getInputs()) {
+                if (platform.scaling.Batching.ready(player, input)) {
+                    hasAnyInput = true;
+                    node = input;
+                    break;
+                }
+            }
+        }
 		if (!hasAnyInput) {
 			player.getPacketDispatch().sendMessage("You need a bucket of milk.");
 			return false;
@@ -112,7 +121,7 @@ public final class DairyChurnPulse extends SkillPulse<Item> {
                     }
                 }
                 player.getPacketDispatch().sendMessage("You make " + (StringUtils.isPlusN(dairy.getProduct().getName().toLowerCase()) ? "an" : "a") + " " + dairy.getProduct().getName().toLowerCase() + ".");
-				player.dispatch(new ResourceProducedEvent(dairy.getProduct().getId(), amount, node, BUCKET_OF_MILK.getId()));
+				player.dispatch(new ResourceProducedEvent(dairy.getProduct().getId(), 1, node, input.getId()));
                 player.getSkills().addExperience(Skills.COOKING, dairy.getExperience(), true);
 				break;
             }

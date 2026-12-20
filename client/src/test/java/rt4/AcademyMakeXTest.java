@@ -8,6 +8,14 @@ import org.junit.Test;
 
 public class AcademyMakeXTest {
 	@Test
+	public void notesAndBagUnitsAreAddedOnce() {
+		AcademyRecipe recipe = AcademyRecipe.parse("13:30;440:1:0:8,453:2:0:4");
+		assertEquals(9, recipe.have(0, 1));
+		assertEquals(4, recipe.have(1, 0));
+		assertEquals(1, AcademyRecipe.parse("13:30;440:1").have(0, 1));
+	}
+
+	@Test
 	public void theChosenQuantityTogglesItsButton() {
 		assertEquals(0, AcademyMakeX.chosenButton(0, 0)); // 1
 		assertEquals(2, AcademyMakeX.chosenButton(2, 0)); // 10

@@ -53,10 +53,6 @@ public class SmithingPulse extends SkillPulse<Item> {
 
     @Override
     public boolean checkRequirements() {
-        platform.scaling.Batching.ready(player, new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())); // academy: a set from noted bars
-        if (platform.scaling.Batching.held(player, bar.getBarType().getBarType()) < bar.getSmithingType().getRequired() * amount) { // academy: noted bars count
-            amount = platform.scaling.Batching.held(player, bar.getBarType().getBarType());
-        }
         player.getInterfaceManager().close();
         if (content.area.tutisland.TutorialStage.smithingLocked(player, bar.getProduct())) { // academy: the island's anvil makes its dagger
             player.getDialogueInterpreter().sendDialogue("You only need to make a dagger here.");
@@ -66,7 +62,10 @@ public class SmithingPulse extends SkillPulse<Item> {
             player.getDialogueInterpreter().sendDialogue("You need a Smithing level of " + bar.getLevel() + " to make a " + ItemDefinition.forId(bar.getProduct()).getName() + ".");
             return false;
         }
-        if (!player.getInventory().contains(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())) {
+        int required = bar.getSmithingType().getRequired();
+        int available = platform.scaling.Batching.held(player, bar.getBarType().getBarType());
+        amount = Math.min(amount, available / required);
+        if (amount < 1 || !platform.scaling.Batching.ready(player, new Item(bar.getBarType().getBarType(), required))) {
             player.getDialogueInterpreter().sendDialogue("You don't have enough " + ItemDefinition.forId(bar.getBarType().getBarType()).getName().toLowerCase() + "s to make a " + bar.getSmithingType().name().replace("TYPE_", "").replace("_", " ").toLowerCase() + ".");
             return false;
         }
@@ -112,13 +111,10 @@ public class SmithingPulse extends SkillPulse<Item> {
         player.getInventory().remove(new Item(bar.getBarType().getBarType(), content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bar.getBarType().getBarType(), bar.getSmithingType().getRequired()))); // academy: the scroll of efficiency
         final Item item = new Item(node.getId(), bar.getSmithingType().getProductAmount());
         player.getInventory().add(item);
-        int sets = platform.scaling.Batching.process(player, java.util.Collections.singletonList(new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired())), item.getId(), item.getAmount()); // academy: a batch an action from a batch of bars, each set its XP (Batching.xp)
-        int saved = 0;
-        for (int i = 0; i < sets; i++) saved += bar.getSmithingType().getRequired() - content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bar.getBarType().getBarType(), bar.getSmithingType().getRequired()); // academy: the scroll of efficiency, each set
-        platform.scaling.Batching.give(player, bar.getBarType().getBarType(), saved);
-        player.dispatch(new ResourceProducedEvent(item.getId(), 1, player, bar.getBarType().getBarType()));
+        int made = 1 + platform.scaling.Batching.smith(player, new Item(bar.getBarType().getBarType(), bar.getSmithingType().getRequired()), item);
+        player.dispatch(new ResourceProducedEvent(item.getId(), item.getAmount() * made, player, bar.getBarType().getBarType()));
         player.getSkills().addExperience(Skills.SMITHING, bar.getBarType().getExperience() * bar.getSmithingType().getRequired(), true);
-        content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getBarType().getBarType(), 1); // academy: the Skilling master's task, an item smithed
+        content.skill.SkillingTasks.gathered(player, content.skill.Kind.SMITH, bar.getBarType().getBarType(), made); // academy: the Skilling master's task, an item smithed
         String message = StringUtils.isPlusN(ItemDefinition.forId(bar.getProduct()).getName().toLowerCase()) ? "an" : "a";
         player.getPacketDispatch().sendMessage("You hammer the " + bar.getBarType().getBarName().toLowerCase().replace("smithing", "") + "and make " + message + " " + ItemDefinition.forId(bar.getProduct()).getName().toLowerCase() + ".");
 

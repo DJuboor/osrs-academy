@@ -176,6 +176,17 @@ class CollectorsTest {
             content.system.ContainerLoot.pickpocket(player, man, listOf(Item(Items.COINS_995, 3))), "a pickpocket's takings, under the NPC")
     }
 
+    @Test fun thievingReportsEmptyPocketsAndStunsSeparatelyFromLoot() {
+        val man = NPC(NPCs.MAN_1, LUMBRIDGE)
+        with(content.system.ContainerLoot) {
+            Assertions.assertEquals("academy-thieving:pick|0|Man", pickpocket(player, man, emptyList()))
+            Assertions.assertEquals("academy-thieving:pick|4|Man", caught(player, man, 4))
+            Assertions.assertEquals("academy-thieving:stall|0|Silk stall", stall(player, "Silk stall"))
+            Assertions.assertEquals("academy-thieving:chest|0|Chest", chest(player, "Chest"))
+            Assertions.assertTrue(internal(caught(player, man, 5)))
+        }
+    }
+
     @Test fun bonecrusherNecklaceIsWornWithPrayerBonuses() {
         val item = Item(CollectorItems.BONECRUSHER)
         player.inventory.add(item)

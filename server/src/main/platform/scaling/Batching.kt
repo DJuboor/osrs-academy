@@ -15,7 +15,7 @@ import kotlin.math.min
  * - A making action ([process]: smelting, smithing, cooking, Herblore, Fletching, Crafting, Summoning's pouches and
  *   scrolls, enchanting bolts and jewellery) turns up to a batch of sets of its inputs into a batch of its products:
  *   the action takes its own set as it always did, [process] takes up to batch - 1 more from what the player holds,
- *   noted stacks first, and gives what they make, noted. Nothing is made from nothing, so every product keeps its full
+ *   loose items first, and gives what they make, noted. Nothing is made from nothing, so every product keeps its full
  *   price: shops, the bots and alchemy pay what they pay on a world with batch 1.
  * - Every item a batch gathers or makes past the action's own earns the action's XP ([xp], [extra]): a batch of five
  *   is five actions' XP, as five actions on a world with batch 1.
@@ -48,29 +48,56 @@ object Batching {
     @JvmStatic fun gathered(player: Player, product: Int, made: Int) {
         val n = made * (batch - 1)
         if (n < 1 || product <= 0 || onTutorial(player)) return
-        give(player, product, n)
-        extra(player, n.toDouble() / made)
+        val amount = min(n, player.inventory.getMaximumAdd(Item(output(product))))
+        if (amount <= 0) return
+        give(player, product, amount)
+        extra(player, amount.toDouble() / made)
     }
 
     /**
      * After a making action took its own set of [inputs] and gave [made] of [product]: up to batch - 1 more sets taken
-     * from what [player] holds (each input's noted stack first, then unnoted ones), and [made] more [product] for each,
+     * from what [player] holds (loose items first, then notes), and [made] more [product] for each,
      * noted where the item has a note; then one set put ready for the next action ([ready]). Returns the sets taken.
      */
-    @JvmStatic fun process(player: Player, inputs: List<Item>, product: Int, made: Int): Int {
+    @JvmStatic fun process(player: Player, inputs: List<Item>, product: Int, made: Int): Int =
+        processBatch(player, inputs, product, made)
+
+    @JvmStatic fun cook(player: Player, raw: Item, cooked: Int, burned: Boolean) =
+        processBatch(player, listOf(raw), cooked, 1, awardXp = !burned)
+
+    @JvmStatic fun smith(player: Player, bars: Item, product: Item) =
+        processBatch(player, listOf(bars), product.id, product.amount, smithing = bars.amount >= 3)
+
+    fun processBatch(player: Player, inputs: List<Item>, product: Int, made: Int, byproduct: Int = -1,
+                     awardXp: Boolean = true, smithing: Boolean = false): Int {
         if (room(player) < 1) return 0
-        val sets = more(player, inputs)
-        for (i in inputs) take(player, Item(i.id, i.amount * sets))
-        if (sets > 0 && product > 0 && made > 0) give(player, product, made * sets)
-        ready(player, inputs)
-        extra(player, sets.toDouble())
+        val recipe = recipe(inputs)
+        var sets = more(player, recipe)
+        if (product > 0 && made > 0) {
+            val id = output(product)
+            // The scroll can save one bar per set. Leave it in the pack instead of refunding a new stack.
+            val minimum = if (smithing) recipe.map { Item(it.id, it.amount - 1) } else recipe
+            while (sets > 0 && !fits(player, minimum, sets, id, made * sets, byproduct)) sets--
+        }
+        if (sets > 0) {
+            for (i in recipe) {
+                val amount = if (!smithing) i.amount * sets else (1..sets).sumOf {
+                    content.minigame.dungeoneering.RewardScrolls.barsUsed(player, i.id, i.amount)
+                }
+                take(player, Item(i.id, amount))
+            }
+            if (product > 0 && made > 0) give(player, product, made * sets)
+            if (byproduct > 0) give(player, byproduct, sets)
+            if (awardXp) extra(player, sets.toDouble())
+        }
+        ready(player, recipe)
         return sets
     }
 
     /** A player's last XP this tick (its skill, base XP and modifier flag), and the extra actions a batch owes it. */
     private class Owed(var tick: Int = -1, var skill: Int = -1, var base: Double = 0.0, var mod: Boolean = true, var extraTick: Int = -1, var extra: Double = 0.0)
     private val owed = java.util.WeakHashMap<Player, Owed>()
-    private var granting = false
+    private val granting = ThreadLocal.withInitial { false }
 
     /**
      * A batch did [n] actions' work past its own: their XP, the action's own times [n]. An action gives its XP after its
@@ -81,8 +108,8 @@ object Batching {
         val o = synchronized(owed) { owed.getOrPut(player) { Owed() } }
         val now = core.game.world.GameWorld.ticks
         if (o.tick == now && o.skill >= 0) {
-            granting = true
-            try { player.skills.addExperience(o.skill, o.base * n, o.mod) } finally { granting = false }
+            granting.set(true)
+            try { player.skills.addExperience(o.skill, o.base * n, o.mod) } finally { granting.remove() }
         } else { o.extraTick = now; o.extra = n }
     }
 
@@ -91,7 +118,7 @@ object Batching {
      * before it (extra), and kept as the tick's last for a batch done after it.
      */
     @JvmStatic fun xp(player: Player, slot: Int, experience: Double, playerMod: Boolean): Double {
-        if (granting || batch <= 1) return experience
+        if (granting.get() || batch <= 1) return experience
         val o = synchronized(owed) { owed.getOrPut(player) { Owed() } }
         val now = core.game.world.GameWorld.ticks
         var out = experience
@@ -109,11 +136,43 @@ object Batching {
     @JvmStatic fun more(player: Player, inputs: List<Item>): Int =
         if (inputs.isEmpty()) 0 else min(room(player), inputs.minOf { held(player, it.id) / max(1, it.amount) })
 
+    private fun recipe(inputs: List<Item>): List<Item> {
+        if (inputs.size < 2 || inputs.map { it.id }.distinct().size == inputs.size) return inputs
+        return inputs.groupBy { it.id }.map { (id, same) -> Item(id, same.sumOf { it.amount }) }
+    }
+
+    private fun output(product: Int) = noteOf(product).takeIf { it > 0 } ?: product
+
+    /** Count only slots actually freed by consuming these sets. A partial stack stays in its slot. */
+    private fun fits(player: Player, inputs: List<Item>, sets: Int, id: Int, amount: Int, byproduct: Int): Boolean {
+        val inv = player.inventory
+        fun slotsFor(item: Int, n: Int): Int {
+            if (!ItemDefinition.forId(item).isStackable) return n
+            val existing = inv.getAmount(item)
+            return when {
+                existing == 0 -> 1
+                n <= Int.MAX_VALUE - existing -> 0
+                else -> inv.capacity() + 1
+            }
+        }
+        val needed = slotsFor(id, amount) + if (byproduct > 0) slotsFor(output(byproduct), sets) else 0
+        if (needed <= inv.freeSlots()) return true
+        var slots = inv.freeSlots()
+        for (input in inputs) {
+            val need = input.amount * sets
+            val loose = inv.getAmount(input.id)
+            if (!input.definition.isStackable) slots += min(need, loose)
+            else if (loose > 0 && need >= loose) slots++
+            val note = noteOf(input.id)
+            if (note > 0 && need > loose && need - loose == inv.getAmount(note)) slots++
+        }
+        return slots >= needed
+    }
+
     /** [made] of [product] to [player], noted where it has a note. */
     @JvmStatic fun give(player: Player, product: Int, made: Int) {
         if (made < 1) return
-        val def = ItemDefinition.forId(product)
-        addItemOrDrop(player, if (def.isUnnoted && def.noteId > -1) def.noteId else product, made)
+        addItemOrDrop(player, output(product), made)
     }
 
     /** [id] held in the inventory: its unnoted ones and its noted stack. */
@@ -122,15 +181,14 @@ object Batching {
         return player.inventory.getAmount(id) + if (note > -1) player.inventory.getAmount(note) else 0
     }
 
-    /** Takes [item] from the inventory, its noted stack first, then unnoted ones; nothing when short. */
+    /** Take loose items before notes so the product can use the vacated slots. */
     @JvmStatic fun take(player: Player, item: Item): Boolean {
         if (item.amount < 1) return true
         if (held(player, item.id) < item.amount) return false
         val note = noteOf(item.id)
-        val noted = if (note > -1) min(item.amount, player.inventory.getAmount(note)) else 0
-        if (noted > 0) player.inventory.remove(Item(note, noted))
-        if (item.amount > noted) player.inventory.remove(Item(item.id, item.amount - noted))
-        return true
+        val loose = min(item.amount, player.inventory.getAmount(item.id))
+        if (loose > 0 && !player.inventory.remove(Item(item.id, loose))) return false
+        return loose == item.amount || player.inventory.remove(Item(note, item.amount - loose))
     }
 
     /**
@@ -138,26 +196,33 @@ object Batching {
      * action that reads its inputs unnoted needs to begin. True when the set is there.
      */
     @JvmStatic fun ready(player: Player, inputs: List<Item>): Boolean {
-        for (i in inputs) unnote(player, i.id, i.amount - player.inventory.getAmount(i.id))
-        return inputs.all { player.inventory.getAmount(it.id) >= it.amount }
+        val needed = recipe(inputs)
+        val inv = player.inventory
+        var slots = inv.freeSlots()
+        val missing = ArrayList<Item>()
+        for (i in needed) {
+            val n = i.amount - inv.getAmount(i.id)
+            if (n <= 0) continue
+            val note = noteOf(i.id)
+            if (batch <= 1 || note < 0 || inv.getAmount(note) < n) return false
+            slots -= n
+            if (inv.getAmount(note) == n) slots++
+            missing.add(Item(i.id, n))
+        }
+        if (slots < 0) return false
+        for (i in missing) inv.remove(Item(noteOf(i.id), i.amount))
+        for (i in missing) inv.add(i)
+        return true
     }
 
     @JvmStatic fun ready(player: Player, vararg inputs: Item): Boolean = ready(player, inputs.toList())
-
-    /** Up to [n] of [id] from its noted stack into the inventory unnoted, as room allows (a slot is kept free for what is made). */
-    private fun unnote(player: Player, id: Int, n: Int) {
-        val note = noteOf(id)
-        if (n < 1 || note < 0 || batch <= 1) return
-        val k = minOf(n, player.inventory.getAmount(note), player.inventory.freeSlots() - 1 + (if (player.inventory.getAmount(note) <= n) 1 else 0))
-        if (k > 0 && player.inventory.remove(Item(note, k))) player.inventory.add(Item(id, k))
-    }
 
     /** The note of an unnoted [id], else -1. */
     private fun noteOf(id: Int): Int = ItemDefinition.forId(id)?.takeIf { it.isUnnoted && it.noteId > -1 && it.noteId != id }?.noteId ?: -1
 
     /**
      * A noted item used on something (PacketProcessor's use-with) where its unnoted form is an input of a batched making
-     * action: a batch's worth (or a set, where more, as a platebody's five bars) put unnoted in the inventory, and that
+     * action: only the item needed to start put unnoted in the inventory, and that
      * item, in its slot, returned to use in its place; null for anything else.
      */
     @JvmStatic fun forUse(player: Player, item: Item): Item? {
@@ -165,8 +230,7 @@ object Batching {
         val def = item.definition ?: return null
         if (def.isUnnoted || def.noteId < 0) return null
         val id = def.noteId
-        val most = inputs[id] ?: return null
-        unnote(player, id, max(most, batch) - player.inventory.getAmount(id))
+        if (id !in inputs || !ready(player, Item(id))) return null
         val slot = player.inventory.getSlot(Item(id))
         return if (slot < 0) null else player.inventory[slot]
     }

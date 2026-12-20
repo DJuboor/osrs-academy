@@ -49,15 +49,28 @@ object MakeX {
      * What making one of an item takes: a level in a skill and the materials carried. The client greys an item whose
      * recipe isn't met and shows what it needs; a click on it makes nothing.
      */
-    class Recipe(val skill: Int, val level: Int, val materials: List<Item>) {
+    class Recipe @JvmOverloads constructor(val skill: Int, val level: Int, val materials: List<Item>, private val smelting: Boolean = false) {
+        private fun count(player: Player, id: Int) = when {
+            smelting -> content.system.MiningBag.available(player, id)
+            platform.scaling.Batching.batch > 1 -> platform.scaling.Batching.held(player, id)
+            else -> player.inventory.getAmount(id)
+        }
+
         fun met(player: Player): Boolean =
             // Summoning's current level is its points: a pouch needs the level itself
             (if (skill == core.game.node.entity.skill.Skills.SUMMONING) player.skills.getStaticLevel(skill) else player.skills.getLevel(skill)) >= level &&
-                materials.all { platform.scaling.Batching.held(player, it.id) >= it.amount || Toolbelt.holds(player, it.id) } // noted inputs count: a batched action takes them
+                materials.all { count(player, it.id) >= it.amount || Toolbelt.holds(player, it.id) } // noted inputs count: a batched action takes them
 
-        /** As the client reads it: "skill:level;item:amount,item:amount", ":1" after a material the belts hold (thread, a chisel). */
-        fun encode(player: Player): String = "$skill:$level;" +
-            materials.joinToString(",") { "${it.id}:${it.amount}" + if (Toolbelt.holds(player, it.id)) ":1" else "" }
+        /** Optional trailing fields are toolbelt availability and extra units in notes or the mining bag. */
+        fun encode(player: Player): String = "$skill:$level;" + materials.joinToString(",") {
+            val extra = count(player, it.id) - player.inventory.getAmount(it.id)
+            val belt = if (Toolbelt.holds(player, it.id)) 1 else 0
+            "${it.id}:${it.amount}" + when {
+                extra > 0 -> ":$belt:$extra"
+                belt == 1 -> ":1"
+                else -> ""
+            }
+        }
     }
 
     /**
