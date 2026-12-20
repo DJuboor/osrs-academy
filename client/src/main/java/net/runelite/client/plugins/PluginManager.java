@@ -83,6 +83,7 @@ public class PluginManager
 		net.runelite.client.plugins.runecraft.RunecraftPlugin.class,
 		net.runelite.client.plugins.blastfurnace.BlastFurnacePlugin.class,
 		net.runelite.client.plugins.skillcalculator.SkillCalculatorPlugin.class,
+		net.runelite.client.plugins.timetracking.TimeTrackingPlugin.class, // academy: RuneLite's Time Tracking on this world's farming
 		net.runelite.client.plugins.entityhider.EntityHiderPlugin.class,
 		net.runelite.client.plugins.playerindicators.PlayerIndicatorsPlugin.class,
 		net.runelite.client.plugins.dungeoneering.DungeoneeringPlugin.class,
