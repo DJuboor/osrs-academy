@@ -394,7 +394,10 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 
 	/** An item's inventory picture into an image, as the bank draws it; false while its model loads. On the game thread; software sprites only. */
 	public static boolean drawItem(java.awt.image.BufferedImage image, int id, int quantity, boolean stackable) {
-		Sprite sprite = Inv.getObjectSprite(1, id, stackable, quantity, 3153952);
+		// Overlay and sidebar images need pixels even when the inventory itself uses GL textures.
+		Sprite sprite = GlRenderer.enabled
+			? Inv.renderObjectSprite(3153952, true, id, stackable, 1, quantity, false)
+			: Inv.getObjectSprite(1, id, stackable, quantity, 3153952);
 		if (sprite == null) {
 			return false; // its model isn't loaded yet (a panel built at the title screen)
 		}

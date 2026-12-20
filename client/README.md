@@ -94,6 +94,19 @@ first login.
 
 ## RuneLite on this client
 
+Search for these optional plugins by name in Configuration. Each starts off.
+
+| Plugin | In game |
+|---|---|
+| Anti Drag | Hold an item for 200 ms to move it. Adjust the delay in steps of 20 ms. Switching it off restores the usual 100 ms. |
+| Combat Level | See base combat and the Summoning bonus. Each row shows an alternative way to gain a combat level. A pair such as Att/Str can split the gain. |
+| Inventory Viewer | Keep an eye on supplies while using prayers or spells. The overlay hides when the backpack or bank is open. |
+| Inventory Value | See free slots and the guide value of the backpack. Unpriced stacks count separately. |
+| Player Alarm | Warn in chat when a stranger enters range in the Wilderness. Set the radius, limit alerts to skulls or extend them to other areas. Bots count. Friends, clan members and teammates are exempt. |
+| Run Energy | Estimate time to full energy while walking, using Agility and the world's tick length. Cape bonuses can shorten it. |
+
+### Plugin runtime
+
 - `net.runelite.client.RuneLite` starts at the login screen: `ConfigManager` (one properties file), `EventBus`,
   `PluginManager`, `OverlayManager`, a small injector in place of Guice.
 - `net.runelite.api` is the subset `rt4.AcademyRuneLiteClient` implements; `Skill` is build 530's, `Experience` uses the

@@ -4,9 +4,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +27,7 @@ public class OverlayManager
 	// the corners an overlay snaps to, in RuneLite's order (ABOVE_CHATBOX_RIGHT and CANVAS_TOP_RIGHT stack with TOP_RIGHT here)
 	private static final OverlayPosition[] SNAP_POSITIONS = {OverlayPosition.TOP_LEFT, OverlayPosition.TOP_CENTER,
 		OverlayPosition.TOP_RIGHT, OverlayPosition.BOTTOM_LEFT, OverlayPosition.BOTTOM_RIGHT};
-	private final List<Overlay> overlays = new CopyOnWriteArrayList<>();
+	private final CopyOnWriteArrayList<Overlay> overlays = new CopyOnWriteArrayList<>();
 	private final OverlayRenderer renderer = new OverlayRenderer(this);
 	private boolean listening;
 	volatile Rectangle[] snapCorners = new Rectangle[0];
@@ -41,11 +39,11 @@ public class OverlayManager
 			return false;
 		}
 		loadOverlay(overlay);
-		overlays.add(overlay);
-		List<Overlay> sorted = new ArrayList<>(overlays);
-		sorted.sort(Comparator.comparingDouble(Overlay::getPriority));
-		overlays.clear();
-		overlays.addAll(sorted);
+		if (!overlays.addIfAbsent(overlay))
+		{
+			return false;
+		}
+		overlays.sort(Comparator.comparingDouble(Overlay::getPriority));
 		return true;
 	}
 

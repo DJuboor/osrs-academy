@@ -5,7 +5,6 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,7 +32,8 @@ public class EventBus
 		}
 	}
 
-	private final List<Subscriber> subscribers = new CopyOnWriteArrayList<>();
+	// A frame can post while a plugin starts on the EDT. Publish one sorted snapshot.
+	private volatile List<Subscriber> subscribers = List.of();
 
 	public synchronized void register(Object object)
 	{
@@ -55,8 +55,7 @@ public class EventBus
 				added.add(new Subscriber(object, method.getParameterTypes()[0], sub.priority(), event -> invoke(method, object, event)));
 			}
 		}
-		subscribers.addAll(added);
-		sort();
+		add(added);
 	}
 
 	/** A subscriber for one event type, as RuneLite's register(Class, Consumer, float). */
@@ -64,14 +63,15 @@ public class EventBus
 	{
 		@SuppressWarnings("unchecked")
 		Subscriber s = new Subscriber(subFn, clazz, priority, event -> subFn.accept((T) event));
-		subscribers.add(s);
-		sort();
+		add(List.of(s));
 		return s;
 	}
 
 	public synchronized void unregister(Object object)
 	{
-		subscribers.removeIf(s -> s.object == object || s == object);
+		List<Subscriber> kept = new ArrayList<>(subscribers);
+		kept.removeIf(s -> s.object == object || s == object);
+		subscribers = List.copyOf(kept);
 	}
 
 	public void post(Object event)
@@ -92,12 +92,12 @@ public class EventBus
 		}
 	}
 
-	private void sort()
+	private void add(List<Subscriber> added)
 	{
 		List<Subscriber> sorted = new ArrayList<>(subscribers);
+		sorted.addAll(added);
 		sorted.sort(Comparator.comparingDouble((Subscriber s) -> -s.priority));
-		subscribers.clear();
-		subscribers.addAll(sorted);
+		subscribers = List.copyOf(sorted);
 	}
 
 	private static void invoke(Method method, Object object, Object event)

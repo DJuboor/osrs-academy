@@ -49,6 +49,12 @@ public class PluginManager
 		ObjectIndicatorsPlugin.class,
 		StatusBarsPlugin.class,
 		BoostsPlugin.class,
+		net.runelite.client.plugins.antidrag.AntiDragPlugin.class,
+		net.runelite.client.plugins.combatlevel.CombatLevelPlugin.class,
+		net.runelite.client.plugins.inventoryvalue.InventoryValuePlugin.class,
+		net.runelite.client.plugins.inventoryviewer.InventoryViewerPlugin.class,
+		net.runelite.client.plugins.playeralarm.PlayerAlarmPlugin.class,
+		net.runelite.client.plugins.runenergy.RunEnergyPlugin.class,
 		RegenMeterPlugin.class,
 		net.runelite.client.plugins.inventorytags.InventoryTagsPlugin.class,
 		net.runelite.client.plugins.itemprices.ItemPricesPlugin.class,
@@ -222,13 +228,23 @@ public class PluginManager
 		try
 		{
 			plugin.startUp();
+			eventBus.register(plugin);
 		}
 		catch (Exception | LinkageError e) // academy: a class the phone lacks stops this plugin, not the rest
 		{
+			// A partial start can already own overlays or listeners.
+			eventBus.unregister(plugin);
+			try
+			{
+				plugin.shutDown();
+			}
+			catch (Exception | LinkageError cleanup)
+			{
+				if (cleanup != e) e.addSuppressed(cleanup);
+			}
 			throw new PluginInstantiationException(e);
 		}
 		activePlugins.add(plugin);
-		eventBus.register(plugin);
 		eventBus.post(new PluginChanged(plugin, true));
 		return true;
 	}
@@ -244,16 +260,19 @@ public class PluginManager
 		{
 			plugin.shutDown();
 		}
-		catch (Exception e)
+		catch (Exception | LinkageError e)
 		{
 			throw new PluginInstantiationException(e);
 		}
-		eventBus.post(new PluginChanged(plugin, false));
+		finally
+		{
+			eventBus.post(new PluginChanged(plugin, false));
+		}
 		return true;
 	}
 
 	private static String key(Plugin plugin)
 	{
-		return plugin.getClass().getSimpleName().toLowerCase();
+		return plugin.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
 	}
 }

@@ -32,7 +32,6 @@ import javax.inject.Singleton;
 import lombok.Value;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
-import net.runelite.api.coords.WorldPoint;
 
 /**
  * academy: RuneLite's groups as 530 has them: the local player, friends, the clan chat (OSRS's friends chat), team
@@ -108,12 +107,18 @@ class PlayerIndicatorsService
 		return new Decorations(color);
 	}
 
-	/** In the Wilderness, above ground or in its dungeons (530 has no PvP area varbit). */
+	private int checkedTick = Integer.MIN_VALUE;
+	private boolean wilderness;
+
 	private boolean inWilderness()
 	{
-		Player local = client.getLocalPlayer();
-		WorldPoint p = local == null ? null : local.getWorldLocation();
-		return p != null && p.getX() >= 2944 && p.getX() < 3392 && (p.getY() >= 3520 && p.getY() < 3968 || p.getY() >= 9920 && p.getY() < 10368);
+		int tick = client.getTickCount();
+		if (checkedTick != tick)
+		{
+			wilderness = client.isInWilderness();
+			checkedTick = tick;
+		}
+		return wilderness;
 	}
 
 	@Value

@@ -81,18 +81,17 @@ public class ItemPricesPlugin extends Plugin
 	@Inject
 	private ItemManager itemManager;
 
+	@Inject
+	private net.runelite.client.callback.ClientThread clientThread;
+
 	// the item an Examine was chosen on, until its examine text comes (RuneLite's ExaminePlugin)
 	private int examineId = -1, examineQty, examineTick;
-
-	@Override
-	protected void startUp()
-	{
-	}
 
 	@Override
 	protected void shutDown()
 	{
 		examineId = -1;
+		clientThread.invokeLater(() -> updateBankTitle(false));
 	}
 
 	// academy: RuneLite's BeforeRender. ClientTick comes once a frame as the menu is built, and only while it is closed.
@@ -182,7 +181,12 @@ public class ItemPricesPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		if (!config.showBankValue() || !rt4.AcademyBank.open())
+		updateBankTitle(config.showBankValue());
+	}
+
+	private void updateBankTitle(boolean show)
+	{
+		if (!rt4.AcademyBank.open())
 		{
 			return;
 		}
@@ -199,7 +203,8 @@ public class ItemPricesPlugin extends Plugin
 				continue;
 			}
 			int had = text.indexOf(TITLE_VALUE);
-			String title = bankTitle(had < 0 ? text : text.substring(0, had), total(BANK), total(INV));
+			String plain = had < 0 ? text : text.substring(0, had);
+			String title = show ? bankTitle(plain, total(BANK), total(INV)) : plain;
 			if (!title.equals(text))
 			{
 				c.text = rt4.JagString.of(title);

@@ -67,19 +67,19 @@ public enum RSTimeUnit implements TemporalUnit
 	@Override
 	public boolean isSupportedBy(Temporal temporal)
 	{
-		return temporal.isSupported(this);
+		return temporal.isSupported(java.time.temporal.ChronoUnit.MILLIS);
 	}
 
 	@Override
 	public <R extends Temporal> R addTo(R temporal, long amount)
 	{
-		return (R) temporal.plus(amount, this);
+		return (R) temporal.plus(duration.multipliedBy(amount));
 	}
 
 	@Override
 	public long between(Temporal temporal1Inclusive, Temporal temporal2Exclusive)
 	{
-		return temporal1Inclusive.until(temporal2Exclusive, this);
+		return java.time.temporal.ChronoUnit.MILLIS.between(temporal1Inclusive, temporal2Exclusive) / duration.toMillis();
 	}
 
 	@Override

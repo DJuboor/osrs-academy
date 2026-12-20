@@ -39,6 +39,12 @@ enum PluginCategory
 		.build();
 
 	private static final Map<String, PluginCategory> BY_NAME = ImmutableMap.<String, PluginCategory>builder()
+		.put("Anti Drag", GAME_SETTINGS)
+		.put("Combat Level", COMBAT)
+		.put("Player Alarm", COMBAT)
+		.put("Run Energy", INTERFACE)
+		.put("Inventory Viewer", INTERFACE)
+		.put("Inventory Value", INTERFACE)
 		.put("Shift Drop", GAME_SETTINGS)
 		.put("Esc Close", GAME_SETTINGS)
 		// RuneLite's, where their tags don't say

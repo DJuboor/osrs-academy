@@ -81,6 +81,7 @@ public class ItemManager
 	private final Gson gson;
 	private final ClientThread clientThread;
 	private final ScheduledExecutorService executor;
+	private final LoginRefresh loginRefresh = new LoginRefresh();
 	private volatile Map<Integer, Price> prices = Collections.emptyMap();
 	private volatile Map<Integer, Stats> stats = Collections.emptyMap();
 
@@ -98,10 +99,30 @@ public class ItemManager
 	@Subscribe
 	public void onGameStateChanged(GameStateChanged event)
 	{
-		if (event.getGameState() == GameState.LOGGED_IN)
+		if (loginRefresh.enter(event.getGameState(), rt4.GlobalJsonConfig.agentUrl()))
 		{
 			executor.execute(this::loadPrices);
 			executor.execute(this::loadStats);
+		}
+	}
+
+	/** Region loads also return to LOGGED_IN. Only a new session or world needs both full catalogs. */
+	static final class LoginRefresh
+	{
+		private String world;
+
+		boolean enter(GameState state, String endpoint)
+		{
+			if (state == GameState.LOGIN_SCREEN || state == GameState.HOPPING || state == GameState.CONNECTION_LOST)
+			{
+				world = null;
+			}
+			if (state != GameState.LOGGED_IN || endpoint.equals(world))
+			{
+				return false;
+			}
+			world = endpoint;
+			return true;
 		}
 	}
 

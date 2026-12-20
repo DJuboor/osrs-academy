@@ -2634,7 +2634,7 @@ public class Protocol {
 			InterfaceList.clickedInventoryComponentCycle++;
 
 			if (Mouse.pressedButton == 0) {
-				if (InterfaceList.draggingClickedInventoryObject && InterfaceList.clickedInventoryComponentCycle >= 5) {
+				if (InterfaceList.draggingClickedInventoryObject && InterfaceList.clickedInventoryComponentCycle >= net.runelite.client.plugins.antidrag.AntiDragPlugin.delay()) {
 					if (InterfaceList.clickedInventoryComponent == InterfaceList.mouseOverInventoryInterface && InterfaceList.mouseOverInventoryObjectIndex != MiniMenu.clickedInventoryIndex) {
 						component = InterfaceList.clickedInventoryComponent;
 						@Pc(1363) byte inserting = 0;

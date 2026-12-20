@@ -45,6 +45,12 @@ public interface Client
 	/** Whether the scene is an instance (530's dynamic map region). */
 	boolean isInInstancedRegion();
 
+	/** WildernessZone.show opens the level overlay, except in safe halls inside the same map region. */
+	default boolean isInWilderness()
+	{
+		return getComponentBounds(381 << 16 | 1) != null;
+	}
+
 	/** Game ticks since the client started. */
 	int getTickCount();
 

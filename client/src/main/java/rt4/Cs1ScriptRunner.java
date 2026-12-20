@@ -632,7 +632,7 @@ public class Cs1ScriptRunner {
 															dragX = 0;
 														}
 
-														if (InterfaceList.clickedInventoryComponentCycle < 5) {
+														if (InterfaceList.clickedInventoryComponentCycle < net.runelite.client.plugins.antidrag.AntiDragPlugin.delay()) {
 															dragX = 0;
 															dragY = 0;
 														}
