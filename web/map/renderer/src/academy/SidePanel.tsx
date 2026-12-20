@@ -16,7 +16,7 @@ export type PanelData = {
     prayer?: [number, number];
 };
 
-type Tab = "inventory" | "skills" | "worn" | "familiar";
+export type Tab = "inventory" | "skills" | "worn" | "familiar";
 // each tab: its interface, its icon, and where its icon sits on the frame's middle stone (red under the open tab, 1030)
 const TABS: { tab: Tab; label: string; iface: number; icon: number; iconX: number; iconY: number }[] = [
     { tab: "inventory", label: "Inventory", iface: 149, icon: 900, iconX: 3, iconY: -1 },
@@ -118,9 +118,38 @@ export const Bar = ({ kind, v, across, text }: { kind: keyof typeof BARS; v?: [n
     );
 };
 
+export function PanelTabs({ tabs, open, setTab, setPeek, familiar }: {
+    tabs: Tab[];
+    open?: Tab;
+    setTab: (tab: Tab) => void;
+    setPeek: (tab?: Tab) => void;
+    familiar?: string;
+}): JSX.Element {
+    const stones = TABS.filter((t) => tabs.includes(t.tab));
+    return (
+        <div className="sp-stones" role="tablist">
+            {stones.map((t) => (
+                <button type="button" aria-label={t.label}
+                    key={t.tab}
+                    role="tab"
+                    aria-selected={t.tab === open}
+                    className="sp-stone"
+                    title={t.label + (familiar && t.tab === "familiar" ? `: ${familiar}` : "")}
+                    onClick={() => setTab(t.tab)}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(t.tab)}
+                    onPointerLeave={() => setPeek(undefined)}
+                >
+                    {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
+                    <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
+                </button>
+            ))}
+        </div>
+    );
+}
+
 /** The panel: [d]'s open tab on the panel's stone, its tabs over it, its hitpoints' bar left of it and its prayer's
  *  right (the plugin's defaults); [note] while [d] is not there yet. */
-export function SidePanel({ d, note, inline = false }: { d?: PanelData | null; note: string; inline?: boolean }): JSX.Element {
+export function SidePanel({ d, note, inline }: { d?: PanelData | null; note: string; inline?: Tab }): JSX.Element {
     const [ready, setReady] = useState(!!IFACES);
     const [tab, setTab] = useState<Tab>("inventory");
     const [peek, setPeek] = useState<Tab>();
@@ -132,29 +161,12 @@ export function SidePanel({ d, note, inline = false }: { d?: PanelData | null; n
         });
     }, []);
     const tabs = tabsOf(d);
-    const open = tabs.includes(tab) ? tab : tabs[0];
-    const stones = TABS.filter((t) => tabs.includes(t.tab));
+    const open = inline ? (tabs.includes(inline) ? inline : undefined) : tabs.includes(tab) ? tab : tabs[0];
     return (
         <div className="sp-panel">
             {!inline && d?.hp && <Bar kind="hp" v={d.hp} />}
             <div className="sp-column">
-            <div className="sp-stones" role="tablist">
-                {stones.map((t) => (
-                    <button type="button" aria-label={t.label}
-                        key={t.tab}
-                        role="tab"
-                        aria-selected={t.tab === open}
-                        className="sp-stone"
-                        title={t.label + (d?.familiar?.name && t.tab === "familiar" ? `: ${d.familiar.name}` : "")}
-                        onClick={() => setTab(t.tab)}
-                        onMouseEnter={() => !inline && t.tab !== open && setPeek(t.tab)}
-                        onMouseLeave={() => setPeek(undefined)}
-                    >
-                        {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
-                        <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
-                    </button>
-                ))}
-            </div>
+            {!inline && <PanelTabs tabs={tabs} open={open} setTab={setTab} setPeek={setPeek} familiar={d?.familiar?.name} />}
             <div className="sp-body">
                 <div className="sp-box" style={PANEL_BG}>
                     {d && open ? <Contents d={d} tab={open} ready={ready} /> : <p className="sp-note">{note}</p>}

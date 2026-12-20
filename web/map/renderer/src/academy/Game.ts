@@ -44,6 +44,10 @@ const TITLES: Record<string, string> = {
     "clan-wars": "Clan Wars",
     "fist-of-guthix": "Fist of Guthix",
     "fight-pit": "Fight Pit",
+    jad: "Fight Caves",
+    zuk: "Inferno",
+    graardor: "General Graardor",
+    zilyana: "Commander Zilyana",
     corp: "Corporeal Beast",
     "kalphite-king": "Kalphite King",
     "rise-of-the-six": "Rise of the Six",
@@ -69,6 +73,9 @@ const CAPES = [
 /** Castle Wars' standards, carried: Saradomin's and Zamorak's (the flag a player holds as its weapon). */
 const FLAGS = [4037, 4039];
 const CLAY = 14182; // class 1's, a class every 2 after it
+// StealingCreation.Kind.item(5), excluding armour, ammunition, runes and raw clay.
+const T5_WEAPONS = new Set([14200, 14295, 14305, 14315, 14385]);
+const T5_TOOLS = new Set([14130, 14140, 14150, 14160]);
 const FLAG_TEAMS = ["Saradomin", "Zamorak"];
 /** The animation a player falls with, and the ticks from it to waking again (DeathTask). */
 const FALL_ANIM = 9055;
@@ -179,15 +186,19 @@ export class Game {
         for (const f of frames) this.at.push(new Map(f.e.filter((e): e is Entity => !!e && mine.has(e.n)).map((e) => [e.n, e])));
         for (const n of seats) this.downs.set(n, this.fallsOf(n));
         frames.forEach((f, i) => {
-            if (f.s) this.scores.push([i, Object.values(f.s)]);
+            if (f.s) {
+                const keys = this.task === "fist-of-guthix" ? seats : this.task === "stealing-creation" ? ["blue", "red"] : FLAG_TEAMS;
+                const values = keys.map((k) => f.s![k]);
+                if (values.every(Number.isFinite)) this.scores.push([i, values]);
+            }
             if (f.f) this.flags.push([i, f.f]);
         });
         this.end = this.endOf();
         if (this.task === "fist-of-guthix") this.stones();
-        if (TEAM_BOSS[this.task] || this.task === "rise-of-the-six") {
+        if (BOSSES[this.task] && this.task !== "jad" && this.task !== "zuk") {
             const kills = this.bossKills(frames);
             // the result counts each kill and the share dealt of the one standing
-            if (body.league?.score != null && Math.floor(body.league.score) === kills.length) this.kills = kills;
+            if (this.tripKills() === kills.length) this.kills = kills;
         }
         // the fallen against the result: a war's kills and its fighters standing, a round's places
         const last = frames.length - 1;
@@ -204,6 +215,19 @@ export class Game {
     private info(n: string): Record<string, any> | undefined {
         const x = this.body.info?.[(this.body.seats ?? []).indexOf(n)];
         return x && !Array.isArray(x) ? x : undefined;
+    }
+
+    /** rs_rl.tape keeps one kernel info vector per seat in the original order, even when the viewer changes focus. */
+    private field(n: string, index: number): number | undefined {
+        const x = this.body.info?.[(this.body.seats ?? []).indexOf(n)];
+        return Array.isArray(x) && Number.isFinite(x[index]) ? x[index] : undefined;
+    }
+
+    /** Both Fog and Stealing Creation put the seat's own side's total in info[4]. */
+    private finalScore(n: string): number | undefined {
+        const info = this.info(n);
+        return this.task === "stealing-creation" ? info?.team_score ?? this.field(n, 4)
+            : this.task === "fist-of-guthix" ? info?.charges ?? this.field(n, 4) : info?.own_score;
     }
 
     // ---- who is down ----
@@ -236,9 +260,11 @@ export class Game {
 
     /** Whether a seat stands out of its boss's room. */
     private outside(n: string, i: number): boolean {
-        const home = this.at[0]?.get(this.seats[0]),
-            e = this.at[i]?.get(n);
-        return ROOMS.includes(this.task) && !!home && !!e && Math.max(Math.abs(e.x - home.x), Math.abs(e.y - home.y)) > ROOM;
+        if (!ROOMS.includes(this.task)) return false;
+        // A respawn can allocate a new room. Compare with the boss in this frame, not the arena at the start of the run.
+        const home = this.body.frames[i]?.n?.find((npc) => Number.isFinite(npc.x) && Number.isFinite(npc.y) && BOSSES[this.task].test(npc.name ?? "")) ?? this.at[0]?.get(this.seats[0]);
+        const e = this.at[i]?.get(n);
+        return !!home && !!e && Math.max(Math.abs(e.x - home.x), Math.abs(e.y - home.y)) > ROOM;
     }
 
     /** Whether a seat only steps out of its boss's room, as the whole team does for a tick between two kills. */
@@ -283,8 +309,7 @@ export class Game {
     /** A team's score at tick [i], the game's own: as the replay kept it, or once the game is over its recorded result. */
     scoreOf(t: Team, i: number): number | undefined {
         if (this.end !== undefined && i >= this.end) {
-            const r = this.info(t.seats[0]);
-            const won = r?.own_score ?? r?.team_score;
+            const won = this.finalScore(t.seats[0]);
             if (won != null) return won;
         }
         return latest(this.scores, i)?.[t.at];
@@ -319,28 +344,31 @@ export class Game {
         const took = this.seats.map((n) => ({ n, on: this.at.findIndex((_, i) => held(n, i)) })).filter((x) => x.on >= 0);
         took.sort((x, y) => x.on - y.on);
         if (!took.length) return;
-        // the recording starts two ticks into the first round; the second starts as its hunted is moved to a dispenser
-        this.rounds = [{ from: -2, hunted: took[0].n }];
+        this.rounds = [{ from: 0, hunted: took[0].n }];
         if (took[1]) {
             let from = took[1].on;
             while (from > took[0].on && !this.jumped(took[1].n, from)) from--;
             this.rounds.push({ from, hunted: took[1].n });
         }
+        if (this.scores.length) return;
+        // Older recordings start at the countdown or two ticks into it. Accept a timeline only if both totals agree.
         const all = new Map<string, number[]>();
-        this.rounds.forEach(({ from, hunted }, r) => {
+        for (const [r, { from, hunted }] of this.rounds.entries()) {
             const until = this.rounds[r + 1]?.from ?? N;
-            let sum = 0;
-            all.set(
-                hunted,
-                this.at.map((m, i) => {
+            for (const start of r ? [from] : [0, -2]) {
+                let sum = 0;
+                const charges = this.at.map((m, i) => {
                     const e = m.get(hunted);
-                    // the countdown, then a packet every 5 ticks of play
-                    if (e && i >= from + 9 && i < until && (i - from - 9) % 5 === 0 && held(hunted, i) && !inHouse(e)) sum += packet(e);
+                    if (e && i >= start + 9 && i < until && (i - start - 9) % 5 === 0 && held(hunted, i) && !inHouse(e)) sum += packet(e);
                     return sum;
-                }),
-            );
-        });
-        if (this.seats.every((n) => this.info(n)?.charges != null && (all.get(n)?.[N - 1] ?? 0) === this.info(n)!.charges)) this.charges = all;
+                });
+                if (sum === this.finalScore(hunted)) {
+                    all.set(hunted, charges);
+                    break;
+                }
+            }
+        }
+        if (this.seats.every((n) => all.has(n) || this.finalScore(n) === 0)) this.charges = all;
     }
 
     private jumped(n: string, i: number): boolean {
@@ -349,7 +377,13 @@ export class Game {
         return !!a && !!b && Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 2;
     }
 
-    // ---- a team at a boss: its kills ----
+    /** rs_rl.grade.score_of adds only a fractional kill for the last boss still up. Dungeon scores use a different scale. */
+    private tripKills(): number | undefined {
+        const score = this.body.league?.score;
+        if (score != null) return Math.floor(score);
+        if (this.seats.length === 1) return this.info(this.seats[0])?.fight?.kills ?? this.field(this.seats[0], 24);
+        return undefined;
+    }
 
     /** The ticks the boss fell on (the Six: all six down), up to the trip's end. A killing blow can take it away before a
      *  tick shows it at none: one gone on its last tenth is a kill. */
@@ -367,10 +401,11 @@ export class Game {
             }
             return out;
         }
+        const boss = TEAM_BOSS[this.task] ?? (this.task === "graardor" ? /^General Graardor$/ : /^Commander Zilyana$/);
         let was: { n: string; hp: number; max: number; seen: number; dead: boolean } | undefined;
         for (let i = 0; i < until; i++)
             for (const e of frames[i].n ?? []) {
-                if (!TEAM_BOSS[this.task].test(e.name ?? "")) continue;
+                if (!boss.test(e.name ?? "")) continue;
                 const hp = e.hp ?? 0,
                     max = e.maxHp || 1;
                 const next = !was || was.n !== e.n || hp > was.hp + max * 0.25 || i - was.seen > 8;
@@ -399,14 +434,60 @@ export class Game {
         if (this.task === "fist-of-guthix") return this.fogSheet(title, i);
         if (this.task === "fight-pit") return this.pitSheet(title, i);
         const rows: Sheet["rows"] = [];
-        if (this.kills)
-            rows.push({ label: "Kills", cells: [{ text: String(this.kills.filter((k) => k <= i).length), title: this.task === "rise-of-the-six" ? "All six down" : undefined }] });
-        rows.push({ label: "Alive", cells: [this.alive(this.seats, i)] });
-        if (this.task === "rise-of-the-six") {
-            const up = (this.body.frames[i]?.n ?? []).filter((e) => BOSSES[this.task].test(e.name ?? "") && (e.hp ?? 0) > 0);
-            rows.push({ label: "Brothers", cells: [{ text: `${up.length} / 6`, title: "Brothers standing" }] });
+        const first = this.seats[0];
+        const fight = this.info(first)?.fight;
+        const npcs = (this.body.frames[i]?.n ?? []).filter((n) => (n.hp ?? 0) > 0);
+        const stat = (label: string, value: string | number, title?: string, colour?: string) =>
+            rows.push({ label, cells: [{ text: String(value), title, colour }] });
+        const jad = this.task === "jad";
+        if (jad || this.task === "zuk") {
+            // grade.dungeon_fact records a single attempt, including waves before the boss.
+            const killed = fight?.killed ?? this.field(first, 2);
+            const ticks = fight?.ticks ?? this.field(first, jad ? 10 : 8);
+            if (killed != null) stat("Final kills", killed ? 1 : 0);
+            if (ticks != null) stat("Run time", clock(ticks), `${ticks} game ticks`);
+        } else {
+            const total = this.tripKills();
+            if (this.kills) stat("Kills", this.kills.filter((k) => k <= i).length, "Kills so far");
+            if (total != null) {
+                if (!this.kills) stat("Final kills", total);
+                // grade.metrics uses the full trip budget (including travel), even if the recording ends early.
+                const tripTicks = 3000;
+                stat("Trip kills/hr", total * 60 * TICKS_A_MINUTE / tripTicks, `${total} kills over the full 30-minute trip budget`);
+            }
         }
-        return { title, sides: [{ name: sideName(this.body.labels?.[this.seats[0]]), colour: TEAM_COLOURS[0] }], rows };
+        if (this.seats.length > 1) rows.push({ label: "Alive", cells: [this.alive(this.seats, i)] });
+        if (this.task === "rise-of-the-six") {
+            stat("Brothers", `${npcs.filter((e) => BOSSES[this.task].test(e.name ?? "")).length} / 6`, "Brothers standing");
+        } else if (this.task === "corp") {
+            const core = npcs.find((e) => e.name === "Dark energy core");
+            if (core) {
+                const near = this.seats.filter((n) => {
+                    const p = this.at[i]?.get(n);
+                    return p && !this.down(n, i) && p.z === core.z && Math.max(Math.abs(p.x - core.x), Math.abs(p.y - core.y)) <= 1;
+                });
+                stat("Core", near.length ? `${near.length} in range` : "Clear", "Players within one tile of the core", near.length ? YELLOW : GREEN);
+            }
+        } else if (this.task === "kalphite-king") {
+            stat("Marauders", npcs.filter((e) => e.name === "Exiled kalphite marauder").length, "Marauders alive");
+        } else if (jad) {
+            const healers = npcs.filter((e) => e.name === "Yt-HurKot");
+            if (healers.length) stat("Healers on you", `${healers.filter((e) => e.target === first).length} / ${healers.length}`, "Living healers targeting the player");
+        } else if (this.task === "zuk") {
+            const glyph = npcs.find((e) => e.id === 9016);
+            const player = this.at[i]?.get(first);
+            if (glyph && player) {
+                // Zuk.shielded(), relative to the moving glyph's lane in the instanced arena.
+                const dx = player.x - glyph.x, dy = glyph.y - player.y;
+                const safe = dx >= -1 && dx <= 3 && dy >= 2 && dy <= 4;
+                stat("Glyph", safe ? "Covered" : "Exposed", "Current position against Zuk’s blast", safe ? GREEN : YELLOW);
+            }
+        } else {
+            stat("Guards", npcs.filter((e) => BOSSES[this.task].test(e.name ?? "") && e.name !== title).length, "Bodyguards alive");
+            if (fight?.prayed_right != null) stat("Prayer", Math.round(fight.prayed_right * 100) + "%", "Correct protection over the trip, weighted by max hit");
+        }
+        const name = sideName(this.body.labels?.[first]);
+        return { title, sides: name ? [{ name, colour: TEAM_COLOURS[0] }] : [], rows };
     }
 
     private alive(seats: string[], i: number): Cell {
@@ -425,11 +506,24 @@ export class Game {
         const num = (n: number | undefined): Cell | undefined => (n === undefined ? undefined : { text: n.toLocaleString("en-US") });
         const castle = this.task === "castle-wars";
         row("Score", (t) => num(this.scoreOf(t, tick)));
+        if (this.task === "stealing-creation" && !rows.length) row("Final score", (t) => num(this.finalScore(t.seats[0])));
         if (castle) row("Flag", (t) => this.flagOf(t, i));
         // a Clan Wars overlay's "Players" is who still fights
         if (this.fellAgree) row(this.task === "clan-wars" ? "Players" : "Alive", (t) => this.alive(t.seats, i));
         if (this.fellAgree) row("Kills", (t) => num(this.killsOf(t, i)));
-        if (this.task === "stealing-creation") row("Clay", (t) => ({ ...num(this.clayOf(t, i))!, icon: CLAY + 8, title: "Sacred clay carried" }));
+        if (this.task === "stealing-creation") {
+            row("Clay", (t) => ({ ...num(this.clayOf(t, i))!, icon: CLAY + 8, title: "Sacred clay carried" }));
+            for (const [label, ids] of [["T5 weapons", T5_WEAPONS], ["T5 tools", T5_TOOLS]] as const)
+                row(label, (t) => {
+                    const kits = t.seats.map((n) => this.kitAt[i]?.[this.seats.indexOf(n)]);
+                    if (!kits.every((k) => k?.inventory && k.equipment)) return undefined;
+                    let count = 0;
+                    for (const k of kits)
+                        for (const item of [...k!.inventory!, ...Object.values(k!.equipment!), ...(k!.familiar?.items ?? [])])
+                            if (item && ids.has(item.id)) count += item.count || 1;
+                    return { text: String(count), title: "Class 5 items equipped or carried by players and familiars" };
+                });
+        }
         if (castle) for (const [label, n] of places(this.teams, (n) => this.at[i]?.get(n))) rows.push({ label, cells: n.map((k) => ({ text: String(k) })) });
         const head =
             left === undefined ? undefined : castle ? `${Math.ceil(left / TICKS_A_MINUTE)} Min` : clock(left);
@@ -460,7 +554,10 @@ export class Game {
         const hunted = r[r.length - 1]?.hunted;
         const rows: Sheet["rows"] = [];
         if (hunted) rows.push({ label: "Role", cells: this.seats.map((n) => ({ text: n === hunted ? "Hunted" : "Hunter" })) });
-        if (this.charges) rows.push({ label: "Charge", cells: this.seats.map((n) => ({ text: String(this.charges!.get(n)?.[i] ?? 0) })) });
+        const score = latest(this.scores, i) ?? (this.charges && this.seats.map((n) => this.charges!.get(n)?.[i] ?? 0));
+        const points = score ?? this.seats.map((n) => this.finalScore(n));
+        if (points.every((x) => x != null))
+            rows.push({ label: score ? "Charge" : "Final score", cells: points.map((x) => ({ text: String(x), title: "Charges stored" })) });
         return {
             title,
             head: r.length ? `Round ${r.length} of 2` : undefined,

@@ -189,3 +189,50 @@ test("the Kalphite King faces the living player nearest to his middle, whichever
     expect(kingFaces({ ...king, hp: 0 }, seats)).toBeUndefined();
     expect(kingFaces({ ...king, id: 8803 }, seats)).toBeUndefined(); // a marauder fights by name
 });
+
+test("recorded charges follow seat names through score changes and backward seeks", () => {
+    const { body, seats, kits } = whole(D.fog);
+    const [a, b] = seats;
+    body.frames[0].s = { [b]: 0, [a]: 0 };
+    body.frames[2].s = { [b]: 0, [a]: 28 };
+    body.frames[20].s = { [b]: 15, [a]: 28 };
+    const g = new Game(body, seats, [], kits);
+    expect(row(g, 21, "Charge")).toEqual(["28", "15"]);
+    expect(row(g, 19, "Charge")).toEqual(["28", "0"]);
+    expect(row(g, 0, "Charge")).toEqual(["0", "0"]);
+});
+
+test("clay scores use team keys and distinguish carried class 5 weapons and tools from armour and ammunition", () => {
+    const { body, seats, kits } = whole(D.stealingCreation);
+    const teams = teamsOf(body, seats);
+    const item = (id: number) => ({ id, name: String(id) });
+    kits[5] = seats.map(() => ({ inventory: [], equipment: {} }));
+    kits[5][seats.indexOf(teams[0].seats[0])] = {
+        equipment: { weapon: item(14295), body: item(14355) },
+        inventory: [item(14130), item(14206), item(14128)],
+        familiar: { items: [item(14160)] },
+    };
+    body.frames[4].s = { red: 876, blue: 345 };
+    const g = new Game(body, seats, teams, kits);
+    expect(row(g, 5, "Score")).toEqual(["345", "876"]);
+    expect(row(g, 5, "T5 weapons")).toEqual(["1", "0"]);
+    expect(row(g, 5, "T5 tools")).toEqual(["2", "0"]);
+    expect(row(g, 5, "Final score")).toBeUndefined();
+    expect(row(g, 3, "Final score")).toBeDefined();
+});
+
+test("a trip uses its full budget and ignores the partial kill, a dungeon reports a single attempt", () => {
+    const seats = ["bot"];
+    const glyph = { id: 9016, n: "#1", x: 10, y: 20, z: 0, hp: 600 };
+    const frames = [13, 14].map((x, t) => ({ t, e: [{ n: "bot", x, y: 17, z: 0 }], n: [glyph] }));
+    const body = { id: "test", task: "graardor", seats, frames, league: { score: 7.9 } };
+    const trip = new Game(body, seats, [], []);
+    expect(row(trip, 1, "Final kills")).toEqual(["7"]);
+    expect(row(trip, 1, "Trip kills/hr")).toEqual(["14"]);
+    const dungeon = new Game({ ...body, task: "zuk", info: [[0, 0, 1, 0, 0, 0, 0, 68, 150]] }, seats, [], []);
+    expect(row(dungeon, 0, "Final kills")).toEqual(["1"]);
+    expect(row(dungeon, 0, "Run time")).toEqual(["1:30"]);
+    expect(row(dungeon, 0, "Trip kills/hr")).toBeUndefined();
+    expect(row(dungeon, 0, "Glyph")).toEqual(["Covered"]);
+    expect(row(dungeon, 1, "Glyph")).toEqual(["Exposed"]);
+});

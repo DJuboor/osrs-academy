@@ -775,9 +775,9 @@ export class Replay {
     }
 
     /** A fighter clicked: the camera follows it. Click again and the camera holds the fight. */
-    choose(name: string): void {
+    choose(name: string, toggle = true): void {
         this.picked = true;
-        if (this.chosen === name) {
+        if (toggle && this.chosen === name) {
             this.chosen = undefined;
             this.hold();
         } else {

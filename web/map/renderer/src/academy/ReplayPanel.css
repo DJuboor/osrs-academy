@@ -455,28 +455,43 @@
     flex: 1;
 }
 
-/* Expansion stays attached to the replay controls. Narrow screens stack the fighters. */
-.live-panel.rp-box.rp-expanded { align-self: flex-end; width: min(448px, 100vw - 24px); }
-.rp-expanded .rp-scroll:has(> .rp-fighter:nth-child(2)):not(:has(> .rp-line-fighter)) {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));
-}
-.rp-expanded .rp-fighter { min-width: 0; }
-.rp-expanded .sp-panel { justify-content: center; margin: 4px 0; }
-.rp-expanded .sp-stones { align-self: center; }
+.live-panel.live-box.rp-expanded { max-height: 100%; width: min(100%, 216px); align-self: flex-end; }
+.rp-expanded .rp-fighter { padding: 2px; }
+.rp-expanded .rp-who { line-height: 16px; }
+.rp-expanded .rp-bars { padding-top: 1px; }
+.rp-expanded .rp-shows { padding: 2px 0; }
+.rp-expanded .rp-shows .live-button { padding: 0 2px; }
+.rp-expanded .rp-steps { padding: 2px 0; gap: 2px; }
+.rp-expanded .rp-steps .live-button:first-child { padding: 0 4px; }
+.rp-expanded .rp-steps .live-button { flex-basis: 27px; }
+.rp-expanded .live-host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-detail-tabs { display: flex; align-items: center; border-top: 1px solid #342b20; }
+.rp-expanded .rp-compare { width: auto; }
+.rp-expanded .sp-stones { margin: auto; }
+.rp-expanded .sp-stone:hover { background: #ffffff18; }
+.rp-expanded .sp-panel { justify-content: center; margin: 2px 0 0; }
+.rp-expanded .rp-scroll { scroll-snap-type: y proximity; }
+.rp-expanded .rp-fighter:not(.rp-line-fighter) { scroll-snap-align: start; }
 .rp-steps { align-items: center; border-top: 1px solid #342b20; }
 .rp-steps .live-button { flex: 0 0 32px; min-height: 26px; }
 .rp-steps .live-button:first-child { margin-right: auto; flex-basis: auto; padding: 0 10px; }
 .rp-steps span { color: #fff; text-align: center; min-width: 48px; }
-@media (max-width: 480px) {
-    .live-panel.rp-box.rp-expanded { width: 100%; }
-}
 .mobile .live-panel.live-box.rp-expanded {
-    max-height: min(494px, 100% - 48px);
+    max-height: min(456px, 100% - 48px);
 }
-@media (min-height: 750px) {
-    .mobile .rp-expanded .rp-scroll { scroll-snap-type: y proximity; }
-    .mobile .rp-expanded .rp-fighter:not(.rp-line-fighter) { scroll-snap-align: start; }
+
+.gw-carrier {
+    cursor: pointer;
+    width: 100%;
+    background: transparent;
+    color: inherit;
+    text-shadow: inherit;
+    font: inherit;
+    border: 0;
+    padding: 0;
 }
+.gw-carrier:hover, .gw-carrier:focus-visible { background: #21190f99; }
+.gw-carrier .gw-who { text-decoration: underline; }
 
 /* the game window: a team game's numbers, a column a side, beside the minimap until moved; the client's overlays' brown
    labels and orange numbers (interfaces 265 and 730) on the map's windows' stone */
@@ -564,67 +579,11 @@
     padding: 0 3px;
 }
 
-/* the Ladder's Tournaments: a slim row a tournament, its places under its arrow */
-.rp-tour {
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid #3a3228;
-}
-
-.rp-tour button {
-    background: none;
-    border: 0;
-    font: inherit;
-    cursor: pointer;
-    height: 46px;
-    padding: 0 4px;
-}
-
-.rp-tour button:disabled { cursor: default; opacity: 0.7; }
-.rp-tour button:enabled:hover, .rp-tour button:focus-visible { background: #504534; }
-.rp-tour .rp-play-tour { display: flex; flex: 1; min-width: 0; align-items: center; gap: 6px; text-align: left; }
-.rp-tour-label { display: grid; flex: 1; min-width: 0; line-height: 18px; }
-
-.rp-no {
-    color: #ff981f;
-    flex: none;
-}
-
-.rp-winner {
-    flex: 1;
-    min-width: 0;
-    color: #ffff00;
-}
-
-.rp-winner.on {
-    color: #00d000;
-}
-
 .rp-meta {
     flex: none;
     color: #c8bba6;
     font-size: 14px;
     white-space: nowrap;
-}
-
-.rp-arrow {
-    flex: none;
-    width: 32px;
-    text-align: center;
-    color: #ff981f;
-}
-
-.rp-places {
-    display: flex;
-    flex-direction: column;
-    padding: 2px 6px 4px 36px;
-    border-bottom: 1px solid #3a3228;
-    font-size: 14px;
-    line-height: 16px;
-}
-
-.rp-place {
-    color: #c8bba6;
 }
 
 /* Picks' live rows: the pair (or a tournament's winner) over its chips */
@@ -668,15 +627,7 @@
 }
 
 /* Match browsing and fighter details in the spectator dock. */
-.rp-filters, .rp-who, .rp-pair, .rp-filters label {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-.rp-filters { justify-content: space-between; padding: 6px 5px; border-bottom: 1px solid #30291f; }
-.rp-filters select { background: #352d24; border: 1px solid #76644f; padding: 4px 8px; font: inherit; color: #ffcf83; }
-.rp-filters label { color: #e6d9c2; cursor: pointer; }
-.rp-filters input { margin: 0; accent-color: #ff981f; }
+.rp-who, .rp-pair { display: flex; align-items: center; gap: 4px; }
 .rp-duel, button.rp-name, .rp-compare {
     border: 0;
     background: transparent;
@@ -686,22 +637,28 @@
     cursor: pointer;
     padding: 0;
 }
-.rp-duel, .rp-tour { width: 100%; background: #21170d33; border-bottom: 1px solid #241e18a8; }
-.rp-duel { display: flex; align-items: center; gap: 8px; padding: 7px 6px; text-align: left; }
-.rp-duel:hover, .rp-duel:focus-visible, .rp-compare:hover { background: #21190f99; }
-.rp-match { display: grid; min-width: 0; gap: 2px; }
-.rp-pair { color: white; flex-wrap: wrap; row-gap: 1px; }
-.rp-victor, .rp-winner { color: #ffdb83; }
-.rp-watch { width: 17px; text-align: center; color: #ffae44; font: 12px system-ui, sans-serif; }
-.rp-tour .rp-play-tour { padding: 0 6px; gap: 8px; height: 52px; }
-.rp-tour-label .rp-no { color: white; }
-.rp-tour-label .rp-winner:not(.on) { color: #dfd3c0; font-size: 14px; }
-.rp-tour-label .rp-winner.on { color: #a1de70; }
-.rp-tour .rp-meta { margin-left: auto; }
-.rp-fighter { padding: 7px 6px; }
-.rp-who { margin-bottom: 5px; }
+.rp-duel {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 27px;
+    gap: 6px;
+    padding: 2px 6px;
+    text-align: left;
+    background: #21170d33;
+    border-bottom: 1px solid #241e18a8;
+}
+.rp-duel:disabled { cursor: default; opacity: 0.7; }
+.rp-duel:enabled:hover, .rp-duel:focus-visible, .rp-compare:hover { background: #21190f99; }
+.rp-duel .rp-meta { margin-left: auto; }
+.rp-pair { color: white; min-width: 0; }
+.rp-pair span:not(.live-dim) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-pair .live-dim { flex: none; }
+.rp-victor { color: #ffdb83; }
+.rp-watch { color: #ffae44; font: 10px system-ui, sans-serif; }
+.mobile .rp-duel { min-height: 34px; }
 .rp-who button.rp-name { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-who .live-dim { margin-left: auto; white-space: nowrap; font-size: 14px; }
 .rp-compare:hover { color: yellow; }
-.rp-compare { width: 100%; padding: 5px; border-top: 1px solid #342b20; }
+.rp-compare { width: 100%; padding: 5px; }
 .rp-shows { padding: 5px; }

@@ -9,7 +9,7 @@ import { BOSSES, Team } from "./Game";
 import { colName, Item, Kit, NPC_COLOUR, Only, Replay, ReplayEvent, listTitle, marks, releases, rowTitle, shortName, taskName, taskOf } from "./Replay";
 import { kitLabel } from "./ReplayLabels";
 import { GameButton } from "./GameWindow";
-import { Bar, PanelData, SidePanel } from "./SidePanel";
+import { Bar, PanelData, PanelTabs, SidePanel, Tab, tabsOf } from "./SidePanel";
 import { Entity, PHONE } from "./Entity";
 import { Bracket, coins, playOrder } from "./BracketPanel";
 import "./ReplayPanel.css";
@@ -51,7 +51,7 @@ export type ListView = "picks" | "ladder" | "bench" | "bot";
 type LadderMode = "1v1" | "tournaments";
 /** Where the lists were when a replay was picked (its world, view and bot, the task, bracket, Ladder half and format
  *  chips, and the scroll), to come back to. */
-export type ListSpot = { key: string; task?: string; tier?: number; mode?: LadderMode; format?: string; results?: boolean; top: number };
+export type ListSpot = { key: string; task?: string; tier?: number; mode?: LadderMode; format?: string; top: number };
 
 type Near = { name: string; rating?: number; wl?: [number, number] | string };
 
@@ -318,7 +318,7 @@ function Fighter(props: {
     n: string;
     k: Kit | null | undefined;
     full: boolean;
-    compare: boolean;
+    compare?: Tab;
     chosen: boolean;
     choose: (n: string) => void;
 }): JSX.Element {
@@ -362,7 +362,7 @@ function Fighter(props: {
                 {prayer?.max != null && <Bar kind="prayer" v={[prayer.points ?? 0, prayer.max]} across />}
                 <Bar kind="spec" v={[spec, 100]} across text={`${spec}%`} />
             </div>
-            {compare && <SidePanel d={kitPanel(k)} note="Out of the fight" inline />}
+            {compare && <SidePanel d={kitPanel(k)} note={k ? "Unavailable" : "Out of the fight"} inline={compare} />}
         </div>
     );
 }
@@ -459,6 +459,10 @@ export function ReplayBox({
         .join(" · ");
     const full = replay.sides.length <= 4;
     const focused = chosen ?? replay.focus ?? replay.sides[0];
+    const [tab, setTab] = useState<Tab>("inventory");
+    const [peek, setPeek] = useState<Tab>();
+    const tabs = compare ? kits.flatMap((k, i) => full || replay.sides[i] === focused ? tabsOf(kitPanel(k)) : []) : [];
+    const open = peek && tabs.includes(peek) ? peek : tabs.includes(tab) ? tab : tabs[0];
     const fighter = (n: string) => (
         <Fighter
             key={n}
@@ -466,7 +470,7 @@ export function ReplayBox({
             n={n}
             k={kits[replay.sides.indexOf(n)]}
             full={full}
-            compare={compare && (full || n === focused)}
+            compare={compare && (full || n === focused) ? open ?? tab : undefined}
             chosen={chosen === n}
             choose={(x) => replay.choose(x)}
         />
@@ -508,9 +512,12 @@ export function ReplayBox({
                 </div>
             )}
             {body && replay.sides.length > 0 && (
-                <button type="button" className="rp-compare" aria-expanded={compare} onClick={() => setCompare(!compare)}>
-                    {compare ? "▾ Hide details" : full ? "▸ Inventory, skills & equipment" : "▸ Focused fighter’s gear & skills"}
-                </button>
+                <div className="rp-detail-tabs">
+                    <button type="button" className="rp-compare" aria-expanded={compare} onClick={() => { setPeek(undefined); setCompare(!compare); }}>
+                        {compare ? "▾ Hide" : full ? "▸ Fighter details" : "▸ Focused fighter"}
+                    </button>
+                    {compare && <PanelTabs tabs={tabs} open={open} setTab={setTab} setPeek={setPeek} />}
+                </div>
             )}
             <div className="rp-scroll">
                 {replay.error && <div className="live-error">{replay.error}</div>}
@@ -606,13 +613,10 @@ export function ReplaysBox(props: {
     });
     const [format, setFormat] = useState<string | undefined>(() => (spot.current?.key === key ? spot.current.format : undefined));
     const [error, setError] = useState("");
-    const [results, setResults] = useState(spot.current?.key === key && !!spot.current.results);
-    // the tournament row whose second and thirds are open
-    const [tourOpen, setTourOpen] = useState<string>();
     const scroller = useRef<HTMLDivElement>(null);
     // a replay picked: where the list was, so its way back opens it there
     const play = (row: ReplayRow, queue?: Queue) => {
-        spot.current = { key, task, tier, mode, format, results, top: scroller.current?.scrollTop ?? 0 };
+        spot.current = { key, task, tier, mode, format, top: scroller.current?.scrollTop ?? 0 };
         props.play(row, queue);
     };
     // the list back as it was left, once it has loaded
@@ -657,23 +661,17 @@ export function ReplaysBox(props: {
         (task && all.find((r) => r.tier === n && taskOf(r.arena) === task)?.bracket) || TIERS[n] || `${n + 1}`;
     const keep = (r: ReplayRow) =>
         (!task || taskOf(r.arena) === task) && (tier == null || !tiers.includes(tier) || r.tier === tier);
-    const when = (at?: number) => at ? new Date(at).toLocaleString(undefined, {
-        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-    }) : "";
     const rows = (items: ReplayRow[] | undefined, queue: Queue) =>
         (items ?? []).filter(keep).map((r, k) => view === "ladder" && r.a && r.b ? (
             <button key={r.id ?? k} type="button" className="rp-duel" disabled={!r.id}
                 onClick={() => play(r, { ...queue, items: queue.items.filter(keep) })}>
                 <span className="rp-watch" aria-hidden="true">▶</span>
-                <span className="rp-match">
-                    <span className="rp-pair">
-                        <span className={results && r.winner === r.a ? "rp-victor" : ""}>{shortName(r.a)}</span>
-                        <span className="live-dim">{results && !r.winner ? "drew" : "vs"}</span>
-                        <span className={results && r.winner === r.b ? "rp-victor" : ""}>{shortName(r.b)}</span>
-                    </span>
-                    <span className="rp-meta">{FORMATS.find(([id]) => id === r.arena)?.[1] ?? taskName(r.arena)}
-                        {r.at ? " · " + when(r.at) : ""}{results && r.winner ? " · " + shortName(r.winner) + " won" : ""}</span>
+                <span className="rp-pair">
+                    <span className={r.winner ? "rp-victor" : ""}>{shortName(r.winner ?? r.a)}</span>
+                    <span className="live-dim">{r.winner ? "beat" : "drew"}</span>
+                    <span>{shortName(r.winner === r.b ? r.a : r.b)}</span>
                 </span>
+                <span className="rp-meta">{FORMATS.find(([id]) => id === r.arena)?.[1] ?? taskName(r.arena)}</span>
             </button>
         ) : (
             <div
@@ -769,59 +767,27 @@ export function ReplaysBox(props: {
             </>
         );
     } else if (data && view === "ladder" && mode === "tournaments") {
-        // a row a tournament (the one running first, then newest first): its number, winner, seats and how long it plays;
-        // its arrow opens its other placements when results are shown, and a click plays it whole
         const tours = (data.tournaments ?? []) as (Omit<Bracket, "rounds"> & { matches?: number; at?: number })[];
         const clock = (s = 0) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
         body = (
             <>
                 {tours.map((t) => {
-                    const shut = tourOpen !== t.id;
+                    const kit = kitLabel(t.arena, t.kit) || "Duel";
+                    const title = [
+                        t.no ? `Tournament #${t.no}` : "Exhibition", kit, `${t.seats} seats`,
+                        t.second && `2nd ${shortName(t.second)}`,
+                        t.third?.length && `3rd ${t.third.map(shortName).join(", ")}`,
+                    ].filter(Boolean).join(" · ");
                     return (
-                        <div key={t.id}>
-                            <div className="rp-tour">
-                                <button
-                                    type="button"
-                                    className="live-player rp-play-tour"
-                                    disabled={!t.matches}
-                                    title={t.matches ? "Watch from the first match" : "Waiting for the first match"}
-                                    onClick={() => playTournament(t.id)}
-                                >
-                                    <span className="rp-watch" aria-hidden="true">{t.live ? "●" : "▶"}</span>
-                                    <span className="rp-tour-label">
-                                        <span className="rp-ellipsis rp-no">{kitLabel(t.arena, t.kit) || "Duel"}{t.no ? " · #" + t.no : " · Exhibition"}</span>
-                                        <span className={"rp-ellipsis rp-winner" + (t.live ? " on" : "")}>
-                                            {t.live ? (t.matches ? "In progress" : "Starting soon") :
-                                                t.winner ? shortName(t.winner) + " won" : when(t.at) || "Finished"}
-                                        </span>
-                                    </span>
-                                    <span className="rp-meta">{t.seats} seats{!t.live && t.time_s ? " · " + clock(t.time_s) : ""}</span>
-                                </button>
-                                {!t.live && (
-                                    <button
-                                        type="button"
-                                        className="rp-arrow"
-                                        aria-expanded={!shut}
-                                        aria-label={shut ? "Show runners-up" : "Hide runners-up"}
-                                        onClick={() => setTourOpen(shut ? t.id : undefined)}
-                                    >
-                                        {shut ? "▾" : "▴"}
-                                    </button>
-                                )}
-                            </div>
-                            {!shut && (
-                                <div className="rp-places">
-                                    <span>
-                                        <span className="rp-place">2nd </span>
-                                        {t.second ? shortName(t.second) : "—"}
-                                    </span>
-                                    <span>
-                                        <span className="rp-place">3rd </span>
-                                        {t.third?.length ? t.third.map(shortName).join(", ") : "—"}
-                                    </span>
-                                </div>
-                            )}
-                        </div>
+                        <button key={t.id} type="button" className="rp-duel rp-play-tour" disabled={!t.matches}
+                            title={t.matches ? title : "Waiting for the first match"} onClick={() => playTournament(t.id)}>
+                            <span className="rp-watch" aria-hidden="true">{t.live ? "●" : "▶"}</span>
+                            <span className={t.live ? "rp-fighting" : "rp-victor"}>
+                                {t.live ? (t.matches ? "In progress" : "Starting soon") :
+                                    t.winner ? shortName(t.winner) + " won" : "Finished"}
+                            </span>
+                            <span className="rp-meta">{kit}{!t.live && t.time_s ? " · " + clock(t.time_s) : ""}</span>
+                        </button>
                     );
                 })}
                 {!tours.length && <div className="live-dim rp-pad">No tournament yet.</div>}
@@ -937,12 +903,14 @@ export function ReplaysBox(props: {
                             </button>
                         ))}
                     </div>
-                    <div className="rp-filters">
-                        <select aria-label="Format" value={format ?? ""} onChange={e => setFormat(e.target.value || undefined)}>
-                            <option value="">All formats</option>
-                            {FORMATS.map(([f, label]) => <option key={f} value={f}>{f === "duel-kits" ? "Fixed kits" : "BYOK · " + label}</option>)}
-                        </select>
-                        {mode === "1v1" && <label><input type="checkbox" checked={results} onChange={e => setResults(e.target.checked)} /> Show winners</label>}
+                    <div className="rp-chips rp-tiers" role="group" aria-label="Format">
+                        {[["", "All"], ...FORMATS].map(([id, label]) => {
+                            const active = (format ?? "") === id;
+                            return <button type="button" key={id} className={"rp-chip" + (active ? " on" : "")}
+                                aria-pressed={active} title={id ? kitLabel(id) : "All formats"} onClick={() => setFormat(id || undefined)}>
+                                {id === "duel-kits" ? "Fixed" : label}
+                            </button>;
+                        })}
                     </div>
                 </>
             )}

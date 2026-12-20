@@ -46,18 +46,20 @@ export function GameButton(): JSX.Element {
 }
 
 /** The window: the game and its clock or round over a column a side, each side's name in its colour. */
-export function GameWindow({ sheet, nameOf, colourOf }: { sheet: Sheet; nameOf: (who: string) => string; colourOf: (who: string) => string }): JSX.Element | null {
+export function GameWindow({ sheet, nameOf, colourOf, follow }: { sheet: Sheet; follow: (who: string) => void; nameOf: (who: string) => string; colourOf: (who: string) => string }): JSX.Element | null {
     const shut = useClosed();
     const drag = useDrag(place);
     if (shut) return null;
     const cell = (c: Cell, k: number) => (
         <td key={k} title={c.title} style={c.colour ? { color: c.colour } : undefined}>
-            {c.icon && <img src={`/sprite/item/${c.icon}.png`} alt="" draggable={false} />}
-            {c.text}
-            {c.who && (
-                <span className="gw-who" style={{ color: colourOf(c.who) }}>
-                    {nameOf(c.who)}
-                </span>
+            {c.who ? (
+                <button type="button" className="gw-carrier" title={`Follow ${nameOf(c.who)}`} onClick={() => follow(c.who!)}>
+                    {c.icon && <img src={`/sprite/item/${c.icon}.png`} alt="" draggable={false} />}
+                    {c.text}
+                    <span className="gw-who" style={{ color: colourOf(c.who) }}>{nameOf(c.who)}</span>
+                </button>
+            ) : (
+                <>{c.icon && <img src={`/sprite/item/${c.icon}.png`} alt="" draggable={false} />}{c.text}</>
             )}
         </td>
     );

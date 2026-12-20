@@ -474,14 +474,14 @@ function GroundLoading({ live }: { live: LiveMap }): JSX.Element | null {
 function ReplayGame({ replay }: { replay: Replay }): JSX.Element | null {
     useReplayVersion(replay, 100);
     const sheet = replay.sheet();
-    return sheet ? <GameWindow sheet={sheet} nameOf={(n) => (replay.sides.includes(n) ? replay.nameOf(n) : shortName(n))} colourOf={(n) => replay.colourOf(n)} /> : null;
+    return sheet ? <GameWindow sheet={sheet} follow={(n) => replay.choose(n, false)} nameOf={(n) => (replay.sides.includes(n) ? replay.nameOf(n) : shortName(n))} colourOf={(n) => replay.colourOf(n)} /> : null;
 }
 
 /** The live map's game window, while it looks at a game its feed says something of. */
 function LiveGame({ live }: { live: LiveMap }): JSX.Element | null {
     useVersion(live);
     const sheet = live.game();
-    return sheet ? <GameWindow sheet={sheet} nameOf={(n) => live.nameOf(n)} colourOf={() => "#ffffff"} /> : null;
+    return sheet ? <GameWindow sheet={sheet} follow={(n) => live.follow(n)} nameOf={(n) => live.nameOf(n)} colourOf={() => "#ffffff"} /> : null;
 }
 
 /** rs-world's Live panel: the world (Express, Normal, Quest) and how far behind it is, who is online, find a player,
