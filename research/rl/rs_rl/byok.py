@@ -378,7 +378,10 @@ def rules(task: str, k: dict) -> None:
         boss_rules(task, k)
     if task != "stealing-creation" and k["skills"]:
         raise KitError("skills= is Stealing Creation's alone")
-    slots = [items()[i]["slot"] for i in gear(k)]
+    table = items()
+    if (bad := next((i for i in gear(k) if i not in table), None)) is not None:
+        raise KitError(f"{bad} is neither an equippable item nor one of the kit table's supplies")
+    slots = [table[i]["slot"] for i in gear(k)]
     if task == "fist-of-guthix" and [st for st in stacks(k) if st != k["ammo"]]:
         raise KitError("Fist of Guthix lets no food, potions or runes into its arena: it hands out its own bandages and runes")
     if task == "castle-wars" and any(x in (0, 1) for x in slots):

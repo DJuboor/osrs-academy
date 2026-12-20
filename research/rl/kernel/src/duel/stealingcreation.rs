@@ -58,7 +58,8 @@ const PRIV: usize = 2;
 /// opponent's combat level and overheads, which the players entry leaves out.
 const PLAYER: usize = MATE + 4;
 pub const ROW: usize = COLS + PLAYER * SLOTS + crate::build::COLS + PRIV;
-pub const INFO: usize = 16;
+/// The duel's own width: the hitpoints a row's hits took (its last float) are read for every task.
+pub const INFO: usize = super::INFO;
 const PAY: f64 = 1000.0;
 const SPAN: f64 = 64.0;
 /// The game's twenty minutes at 600 ms (GAME_MINUTES * ticksPerMinute).

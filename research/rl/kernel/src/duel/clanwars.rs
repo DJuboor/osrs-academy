@@ -52,7 +52,8 @@ pub const ROW: usize = MACRO + COLS + PLAYERS + super::TAIL;
 /// The player_builds entry: the styles each enemy shows; a clanmate's styles and levels, and whether it can freeze.
 const PLAYERS: usize = SHOWN * FOES + (MATE + 1) * ALLIES;
 const MACRO: usize = 467;
-pub const INFO: usize = 16;
+/// The duel's own width: the hitpoints a row's hits took (its last float) are read for every task.
+pub const INFO: usize = super::INFO;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 /// duel_macro's opponent and fight entries in the row: read as none while the focus is out of view.
 const OPPONENT: (usize, usize) = (316, 377);

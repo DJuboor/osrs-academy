@@ -41,7 +41,8 @@ pub const MASKS: usize = 45;
 pub const ROW: usize = 526;
 const MACRO: usize = 467;
 const COLS: usize = 23;
-pub const INFO: usize = 16;
+/// The duel's own width: the hitpoints a row's hits took (its last float) are read for every task.
+pub const INFO: usize = super::INFO;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 
 /// What bounty_data.txt (KernelBountyGoldenTest's) holds: the ground, each crater's portals, items' alchemy and guide

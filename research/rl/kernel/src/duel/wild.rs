@@ -51,7 +51,8 @@ pub const MASKS: usize = 48;
 pub const ROW: usize = 528;
 const MACRO: usize = 467;
 const COLS: usize = 25;
-pub const INFO: usize = 17;
+/// The duel's own width: the hitpoints a row's hits took (its last float) are read for every task.
+pub const INFO: usize = super::INFO;
 /// R35's drills (Wild.DRILLS: env_reset's `drill`), the game's own start first: `catch`, side 1 a runner low on hitpoints;
 /// `escape`, side 1 a PvMer at full hitpoints whose hunter casts Teleblock where its kit can. In both the pair lands at
 /// [DRILL_LEVEL] or deeper (out of the tablet's reach), side 1 just attacked (no log out for 10 s); the run's pay prices

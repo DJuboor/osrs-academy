@@ -53,7 +53,8 @@ const OPPONENT: (usize, usize) = (316, 377);
 const FIGHT: (usize, usize) = (384, 444);
 /// events' opponent columns (ate, drank, switched): after its damage dealt and taken
 const EVENTS: usize = 377 + 2;
-pub const INFO: usize = 16;
+/// The duel's own width: the hitpoints a row's hits took (its last float) are read for every task.
+pub const INFO: usize = super::INFO;
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 
 /// The ground's box (KernelCastleWarsGoldenTest's X0..X1, Y0..Y1 on each floor) and a floor's rise in the kernel's y.

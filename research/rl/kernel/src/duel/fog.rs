@@ -36,7 +36,8 @@ pub const HEADS: [usize; 6] = [4, 6, 3, 5, 12, 8];
 pub const MASKS: usize = 38;
 /// Fog.OBS (self 20, opponent 13, game 20, events 4, build 15) and the privileged block's 4.
 pub const ROW: usize = 76;
-pub const INFO: usize = 16;
+/// The duel's own width: the hitpoints a row's hits took (its last float) are read for every task.
+pub const INFO: usize = super::INFO;
 const OVERHEADS: [u8; 3] = [P_MAGIC, P_MISSILES, P_MELEE];
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 const PAY: f64 = 1000.0;

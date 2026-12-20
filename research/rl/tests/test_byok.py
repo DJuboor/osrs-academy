@@ -281,6 +281,9 @@ def test_a_kit_over_its_budget_or_its_rules_is_refused():
         byok.check(byok.in_bracket(byok.parse(two)), None, 693)
     off = byok.text({**k, "items": [995]})  # coins: not worn
     assert byok.seal_kit(off, "max") is None
+    gone = byok.text({**k, "sets": [[14305, *k["sets"][0][1:]]]})  # a class 5 dagger: Stealing Creation's own, on no list
+    with pytest.raises(byok.KitError, match="seat 0: 14305 is neither an equippable item"):
+        byok.sealed("duel-byok", [gone], None, 2_277, 1)
 
 
 CONFIGS = pathlib.Path(__file__).resolve().parents[1].parent.parent / "server" / "data" / "configs" / "item_configs.json"  # the tree's, none in a copy of research/rl alone
