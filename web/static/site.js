@@ -106,12 +106,31 @@ if (page === 'download') downloads();
 // ---- bring your own AI: the one address, and the setup for each kind of client (each signs in in the browser) ----
 function connect() {
     const url = $('#ai-url').textContent;
-    $('#s-code').textContent = `claude mcp remove runescape; claude mcp add --scope user --transport http runescape ${url}`;
+    $('#s-code').textContent = `claude mcp add --scope user --transport http runescape ${url}`;
     $('#s-desktop').textContent = url;
     $('#s-json').textContent = JSON.stringify({ mcpServers: { runescape: { url } } }, null, 2);
+    const search = $('#tool-filter'), lists = [...document.querySelectorAll('#tools .tools')];
+    search.hidden = !lists.length;
+    search.addEventListener('input', () => {
+        const term = search.value.trim().toLowerCase().replaceAll('_', ' ');
+        let count = 0;
+        for (const list of lists) {
+            let matched = 0;
+            for (const item of list.children) {
+                item.hidden = !item.textContent.toLowerCase().replaceAll('_', ' ').includes(term);
+                if (!item.hidden) matched++;
+            }
+            count += matched;
+            list.hidden = list.previousElementSibling.hidden = list.previousElementSibling.previousElementSibling.hidden = !matched;
+        }
+        $('#tool-count').textContent = !term ? '' : count ? count + (count === 1 ? ' tool found' : ' tools found') : 'No matching tools. Try a shorter name.';
+    });
     for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => {
-        for (const x of document.querySelectorAll('.tabs button')) x.classList.toggle('on', x === b);
-        for (const s of document.querySelectorAll('.snippet')) s.hidden = s.dataset.tab !== b.dataset.tab;
+        for (const x of document.querySelectorAll('.tabs button')) {
+            x.classList.toggle('on', x === b);
+            x.setAttribute('aria-pressed', String(x === b));
+        }
+        for (const s of document.querySelectorAll('.ai-connect .snippet[data-tab]')) s.hidden = s.dataset.tab !== b.dataset.tab;
     });
 }
 if (page === 'connect') connect();
@@ -873,7 +892,7 @@ function frame(box, { x0, x1, xScale, xTicks, xTitle, yValues, refs }) {
 // with no other label
 function mark(f, p, x, y, ringed) {
     const g = node(f.svg, 'g', { class: 'pt' });
-    node(g, 'title', {}, `${p.name}: ${Math.round(p.headline)} [${Math.round(p.lo)}, ${Math.round(p.hi)}]`
+    node(g, 'title', {}, `${p.name}: ${Math.round(p.headline)}`
         + (p.cost != null ? `, $${p.cost.toFixed(2)} a session` : '') + (p.released ? `, released ${p.released}` : ''));
     if (ringed) node(g, 'circle', { class: 'ring', cx: x, cy: y, r: 15 });
     node(g, 'circle', { class: 'hit', cx: x, cy: y, r: 16 });
@@ -1036,12 +1055,22 @@ async function openLadder() {
         $('#ld-rated').hidden = false;
     }
     const t = d.tournaments || {};
-    const open = (t.schedule || []).filter(b => b.registered > 0), done = (t.recent || []).filter(b => (b.placed || []).length);
-    if (open.length || done.length) {
-        // a row: the tournament (its number and format), its winner, the pot where one was paid, when, its whole bracket's replay
-        $('#ld-tours').tBodies[0].innerHTML = open.map(b => `<tr><td>${esc(b.title)}</td><td>${fmt(b.registered)}/${fmt(b.size)} seats</td><td>${coins(b.fee)} fee</td><td>in ${Math.max(1, Math.round(b.starts_in_s / 60))}m</td><td></td></tr>`).join('')
-            + done.slice(0, 5).map(b => `<tr><td>${esc(b.title)}</td><td>${esc(bare(b.winner || b.placed[0]))} <small>won</small></td><td>${b.paid_total ? `${coins(b.paid_total)} pot` : ''}</td>`
-                + `<td>${b.ended ? ago(b.ended) : ''}</td><td>${b.replay ? `<a href="${esc(b.replay)}">Replay</a>` : ''}</td></tr>`).join('');
+    const open = [...(t.schedule || [])].sort((a, b) => a.starts_at - b.starts_at);
+    const running = t.running || [], done = (t.recent || []).filter(b => (b.placed || []).length);
+    if (d.world) $('#bracket-link').href = '/map?' + new URLSearchParams({ world: d.world, replays: 'brackets' });
+    if (open.length) {
+        $('#ld-schedule tbody').innerHTML = open.map(b => {
+            const start = new Date(b.starts_at);
+            const at = start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return `<tr><td>${esc(b.title)}</td><td>${esc(b.band)}</td><td>${fmt(b.fee)} gp</td><td>${fmt(b.registered)}/${fmt(b.size)}</td><td><time datetime="${start.toISOString()}">${esc(at)}</time></td></tr>`;
+        }).join('');
+        $('#ld-upcoming').hidden = false;
+    }
+    if (running.length || done.length) {
+        const watch = b => b.replay ? `<a href="${esc(b.replay)}">${b.ended ? 'Replay' : 'Watch'}</a>` : '';
+        $('#ld-tours tbody').innerHTML = [...running, ...done.slice(0, 5)].map(b =>
+            `<tr><td>${esc(b.title)}</td><td>${b.ended ? esc(bare(b.winner || b.placed?.[0] || 'Unknown')) + ' <small>won</small>' : 'In progress'}</td>`
+            + `<td>${b.paid_total ? coins(b.paid_total) + ' pot' : ''}</td><td>${b.ended ? ago(b.ended) : ''}</td><td>${watch(b)}</td></tr>`).join('');
         $('#ld-tour').hidden = false;
     }
     const recent = (d.recent || []).filter(g => !g.house).slice(0, 6);
@@ -1051,7 +1080,7 @@ async function openLadder() {
         $('#ld-recent').hidden = false;
     }
     msg.className = 'msg';
-    msg.textContent = stale(d) || (arenas.some(rated) || open.length || done.length || recent.length ? '' : 'No rated matches yet.');
+    msg.textContent = stale(d) || (arenas.some(rated) || open.length || running.length || done.length || recent.length ? '' : 'No rated matches yet.');
 }
 if (page === 'bench') { benchRuns(); benchCharts(); traceChart(); openLadder(); }
 if (page === 'bench' || page === 'research') chips();

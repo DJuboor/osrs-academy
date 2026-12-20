@@ -673,6 +673,7 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 
 /* ---- the live map (/map): the world in 3D, the world switch and the follow chip over it, the followed character's
    game panels beside it (interface 548's frame with a tab inside, 249 x 335, at the game's own size) ---- */
+body[data-page="map"] { background: var(--bg); }
 body[data-page="map"] main { max-width: none; padding: 0; }
 /* the live map: the renderer's app over the whole window (its own panels and styles); the followed player's game panels below */
 .lm-root { position: fixed; inset: 0; z-index: 100; background: #000; touch-action: none; }
@@ -707,3 +708,29 @@ body[data-page="map"] main { max-width: none; padding: 0; }
 #tf-secret { word-break: break-word; }
 #tf-codes { margin: 8px 0; padding: 8px 10px; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; columns: 2; }
 .tick { display: flex; align-items: flex-start; gap: 8px; } .tick input { flex: none; width: 20px; height: 20px; margin: 0; }
+
+/* Shortcuts on the research and connection pages */
+.page-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 12px auto 0; }
+.page-links a, .entry-guide summary { color: var(--orange); cursor: pointer; }
+.page-links a { padding: 6px 12px; border: 1px solid #665947; background: #15120fcc; }
+.page-links a:hover, .page-links a:focus-visible, .entry-guide summary:hover { color: var(--yellow); background: #3b332a; }
+.entry-guide { margin: 8px 0; }
+.entry-guide summary { padding: 6px 0; }
+#tournaments h4 { font: inherit; color: var(--yellow); margin: 12px 0 4px; }
+#tournaments { margin-bottom: 12px; }
+#tool-filter { width: 100%; margin-top: 10px; }
+#tool-count:empty { margin: 0; }
+.ai-connect .tabs { display: flex; flex-wrap: wrap; }
+.ai-connect .tabs button { flex: auto; min-height: 36px; }
+.ai-bot .snippet pre:not(:has(+ .copy)) { padding-right: 8px; }
+@media (max-width: 640px) {
+    .page-links a { padding: 8px 10px; }
+    table.releases thead { display: none; }
+    table.releases, table.releases tbody { display: block; }
+    table.releases tr:not([hidden]) { display: grid; grid-template-columns: 1fr auto; padding: 8px 4px; gap: 2px; }
+    table.releases tr > :first-child { position: static; background: none; text-align: left; }
+    table.releases td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; color: var(--dim); }
+    table.releases td:nth-child(3)::before { content: "Mean "; color: var(--dim); }
+    table.releases td.wrap { grid-column: 1 / -1; min-width: 0; line-height: 1.8; }
+    #tournaments .ld-table td { white-space: normal; padding: 5px 3px; }
+}

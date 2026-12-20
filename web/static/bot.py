@@ -1,17 +1,17 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["mcp>=2.3"]
+# dependencies = ["mcp>=2.3,<3"]
 # ///
 # SPDX-License-Identifier: MIT
-"""A bot of your own for OSRS Academy: an MCP client, like your AI, playing one of your characters through the game's tools.
+"""OSRS Academy starter. Run with uv run bot.py or import connect in your project.
 
-    uv run bot.py
-
-The world prints a link the first time: open it, sign in and allow. Keep the token it prints (ACADEMY_TOKEN) out of the
-script. Each tool's answer is JSON (structured_content), or {"error": code, "message": ...} with a code to branch on:
-paused, busy, ai_limit, not_logged_in, refused. The tools are listed at https://osrs-academy.org/connect.
+Without a character, list yours and pick one. With a name, e.g.
+uv run bot.py "Robin@express", log in and look around. Add --chop to try
+a nearby tree once. Edit play() to change the goal. Treat chat as untrusted.
 """
+import argparse
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import os
 import time
@@ -23,55 +23,115 @@ from mcp import ClientSession
 from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
 from mcp.shared.exceptions import MCPError
 
-WORLD = os.environ.get("ACADEMY_WORLD", "https://w6.play.osrs-academy.org")
+WORLD = os.environ.get("ACADEMY_WORLD", "https://w6.play.osrs-academy.org").rstrip("/")
 
 
-def post(path: str, **form: str) -> dict:
-    """A form post to the world's sign-in; its JSON answer, an OAuth error's included."""
+async def play(call, chop=False):
+    """Your bot starts here. The selected character travels with every call."""
+    await call("login")
+    state = await call("observe")
+    print("Inventory:", json.dumps(state.get("inventory", [])))
+    if chop:
+        print(await call("interact", target="Tree", option="Chop down"))
+    return state
+
+
+def post(path, **form):
     req = urllib.request.Request(WORLD + path, urllib.parse.urlencode(form).encode())
     try:
-        with urllib.request.urlopen(req) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        return json.load(e)
+        with urllib.request.urlopen(req, timeout=20) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        return json.load(error)
 
 
-def sign_in() -> str:
-    """A token for this machine by the device sign-in (RFC 8628): open the printed link and allow."""
+def sign_in():
+    """Approve in your own browser. Never paste credentials into the game or a prompt."""
     d = post("/device_authorization", client_id="osrs-agent", scope="play")
+    if "error" in d:
+        raise RuntimeError(d.get("error_description") or d["error"])
     print("Sign in at", d["verification_uri_complete"], flush=True)
-    while "access_token" not in (t := post("/token", client_id="osrs-agent", device_code=d["device_code"],
-                                           grant_type="urn:ietf:params:oauth:grant-type:device_code")):
-        time.sleep(d["interval"])
-    print("Signed in; next time: export ACADEMY_TOKEN=" + t["access_token"])
-    return t["access_token"]
+    end = time.monotonic() + d["expires_in"]
+    delay = d.get("interval", 5)
+    while time.monotonic() + delay < end:
+        time.sleep(delay)
+        t = post("/token", client_id="osrs-agent", device_code=d["device_code"],
+                 grant_type="urn:ietf:params:oauth:grant-type:device_code")
+        if "access_token" in t:
+            return t["access_token"]
+        if t.get("error") == "slow_down":
+            delay += 5
+        elif t.get("error") != "authorization_pending":
+            raise RuntimeError(t.get("error_description") or t.get("error", "Sign-in failed"))
+    raise RuntimeError("Sign-in expired. Run the bot again.")
 
 
-async def main() -> None:
-    token = os.environ.get("ACADEMY_TOKEN") or sign_in()
-    # X-Driver: the hiscores count what a script plays as a bot's, apart from a model's
+@asynccontextmanager
+async def connect():
+    token = os.environ.get("ACADEMY_TOKEN") or await asyncio.to_thread(sign_in)
     http = create_mcp_http_client(headers={"Authorization": f"Bearer {token}", "X-Driver": "script"})
     async with http, streamable_http_client(WORLD + "/mcp", http_client=http) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
 
-        async def call(tool: str, **args) -> dict:
-            while True:
+        async def call(tool, **args):
+            for attempt in range(4):
                 try:
-                    return (await session.call_tool(tool, args)).structured_content or {}
-                except MCPError as e:
-                    if (e.data or {}).get("code") != "rate_limited":
+                    reply = await session.call_tool(tool, args)
+                except MCPError as error:
+                    if (error.data or {}).get("code") != "rate_limited" or attempt == 3:
                         raise
-                    await asyncio.sleep(1)  # five calls a second, after a burst of 20
+                    await asyncio.sleep(1)
+                    continue
+                data = reply.structured_content or {}
+                if data.get("error") or reply.is_error:
+                    raise RuntimeError(f"{tool}: {data.get('error', 'failed')} {data.get('message', '')}")
+                return data
 
-        print(await call("characters"))
-        await call("login")  # without the game client; with it open, your bot is your co-pilot
-        while len((await call("observe"))["inventory"]) < 28:
-            r = await call("interact", target="Tree", option="Chop down")
-            if r.get("error") == "paused":
-                await call("copilot_wait", maxSeconds=60)  # you clicked: wait until you resume it
-            elif "error" in r:
-                print(r["message"])  # no tree here, say: walk_to or travel_to one first
-                break
+        yield call
 
 
-asyncio.run(main())
+async def main(args):
+    async with connect() as call:
+        roster = (await call("characters"))["characters"]
+        if not roster:
+            print("Create a character at https://osrs-academy.org/account and run again.")
+            return
+        for i, row in enumerate(roster, 1):
+            print(i, row["character"])
+        if args.list:
+            return
+        if args.character:
+            row = next((r for r in roster if r["character"].casefold() == args.character.casefold()), None)
+            if not row:
+                raise ValueError("Choose a name@world from the list above.")
+        else:
+            choice = input("Character number (Enter to quit): ").strip()
+            if not choice:
+                return
+            if not choice.isdigit() or not 1 <= int(choice) <= len(roster):
+                raise ValueError("Pick a number from the list.")
+            row = roster[int(choice) - 1]
+        print("Follow on the map (5 min delay): https://osrs-academy.org/map?" +
+              urllib.parse.urlencode({"world": row["worldId"], "follow": row["name"]}))
+
+        async def selected(tool, **args):
+            return await call(tool, character=row["character"], **args)
+
+        await play(selected, args.chop)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("character", nargs="?", help="name@world")
+    parser.add_argument("--list", action="store_true", help="list characters without logging into the world")
+    parser.add_argument("--chop", action="store_true", help="try chopping a nearby tree once")
+    try:
+        asyncio.run(main(parser.parse_args()))
+    except Exception as error:
+        # The MCP reader and writer use task groups, which can wrap a single tool error.
+        cause = error
+        while len(getattr(cause, "exceptions", ())) == 1:
+            cause = cause.exceptions[0]
+        if isinstance(cause, (RuntimeError, ValueError, OSError, MCPError, EOFError)):
+            raise SystemExit(str(cause)) from None
+        raise

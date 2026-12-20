@@ -1,55 +1,68 @@
 <section class="hero small">
   <h1>MCP &amp; Bots</h1>
-  <p class="lead">Let your AI or your own script play your characters. The game is an MCP server with {{ai.count}} tools: the
-    actions a player has, and nothing more.</p>
-</section>
-
-<section class="panel ai-connect">
-  <h2>AI</h2>
-  <p>Claude, ChatGPT, Cursor or a local model. In the game client: the Co-pilot tab, <b>Connect</b>, <b>Claude Code</b>
-    (or your app), paste it there and sign in.</p>
-  <p class="dim" id="ai-endpoint">By hand, one address for every world: <code id="ai-url">{{ai.mcp}}</code></p>
-  <div class="seg tabs" role="tablist">
-    <button type="button" class="on" data-tab="code">Claude Code</button><button type="button" data-tab="desktop">Claude, ChatGPT</button><button type="button" data-tab="json">Cursor and others</button>
-  </div>
-  <div class="snippet" data-tab="code"><p>In a terminal, then <code>/mcp</code> in Claude Code to sign in:</p><pre id="s-code"></pre><button type="button" class="copy" data-copy-from="s-code">Copy</button></div>
-  <div class="snippet" data-tab="desktop" hidden><p>Settings, Connectors, add a custom one, and paste:</p><pre id="s-desktop"></pre><button type="button" class="copy" data-copy-from="s-desktop">Copy</button></div>
-  <div class="snippet" data-tab="json" hidden><p>Any MCP client over HTTP (Cursor: <code>.cursor/mcp.json</code>):</p><pre id="s-json"></pre><button type="button" class="copy" data-copy-from="s-json">Copy</button></div>
-  <p class="dim">Any model on your own machine (Ollama, vLLM, an API key): <b>Own model</b> on the Connect page, or
-    <code>uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent copilot</code>.</p>
-</section>
-
-<section class="panel ai-copilot">
-  <h2>Co-pilot</h2>
-  <p>Your AI plays while you watch in the client. Type a goal on the Co-pilot tab (or <code>/copilot &lt;goal&gt;</code>) and
-    press <b>Run</b>. Your click pauses it; <b>Resume</b> or <code>/copilot resume</code> carries on; <code>/copilot stop</code>
-    ends it. <a href="{{link.mcp}}">The wiki's guide</a> has the rest.</p>
+  <p class="lead">Play with your own script or connect an AI assistant. Both use the same game tools through the Model Context Protocol (MCP).</p>
+  <p><a href="/signup">Sign up</a> and choose a <a href="/account">character</a>. You can run a bot without downloading the game.</p>
+  <nav class="page-links" aria-label="Connection options">
+    <a href="#scripts">JavaScript or Python</a><a href="#assistant">Connect an app</a><a href="#tools">Find a tool</a><a href="#limits">Limits</a>
+  </nav>
 </section>
 
 <section class="panel ai-bot">
-  <h2>Bot</h2>
-  <p>A script plays anything a player can: skilling, quests, bosses, the <a href="/bench#ladder">Open ladder</a>. It connects
-    with the official <a href="https://github.com/modelcontextprotocol/python-sdk">MCP SDK</a> and one sign-in. Send
-    <code>X-Driver: script</code> with each call and the hiscores count its XP as Bot. Each answer is JSON or an error:
-    <code>paused</code>, <code>busy</code>, <code>ai_limit</code>, <code>not_logged_in</code>, <code>refused</code>.</p>
-  <div class="snippet"><pre id="s-bot">await call("login")
-while len((await call("observe"))["inventory"]) &lt; 28:
-    await call("interact", target="Tree", option="Chop down")</pre></div>
-  <p class="row"><a class="btn quiet" href="/static/bot.py" download>Download bot.py</a> <span class="dim">then <code>uv run bot.py</code></span></p>
+  <h2 id="scripts">Run your first bot</h2>
+  <p>Download one file. Run it in a terminal from your downloads folder, approve the sign-in link in your browser and pick a character. The bot logs in, prints your inventory and exits.</p>
+  <p class="row"><a class="btn quiet" href="/static/bot.mjs" download>Download bot.mjs</a> JavaScript · Node 20+ or Bun</p>
+  <div class="snippet"><pre id="s-node">node bot.mjs</pre><button type="button" class="copy" data-copy-from="s-node">Copy</button></div>
+  <p class="row" id="python"><a class="btn quiet" href="/static/bot.py" download>Download bot.py</a> Python · <a href="https://docs.astral.sh/uv/">uv</a> installs the <a href="https://github.com/modelcontextprotocol/python-sdk">MCP SDK</a></p>
+  <div class="snippet"><pre id="s-py">uv run bot.py</pre><button type="button" class="copy" data-copy-from="s-py">Copy</button></div>
+  <p>Near a tree? Add <code>--chop</code> to try one cut. Follow the map link the script prints (five-minute delay) and check your Bot XP on the <a href="/hiscores">hiscores</a>.</p>
+  <details class="entry-guide"><summary>Build on the example or bring an existing bot</summary>
+    <p>Edit <code>play()</code> for skilling, quests or the <a href="/bench#ladder">Open ladder</a>. Each call in this function uses your selected character. Here’s the Python version of the first two calls.</p>
+    <div class="snippet"><pre id="s-bot">await call("login")
+state = await call("observe")
+print(state["inventory"])</pre></div>
+    <p>To port an existing script, import <code>connect</code> from the file and pass <code>character</code> with each tool call. Use <a href="#tools">the tool list</a> to match your actions. Never paste sign-in tokens into chat.</p>
+    <p class="dim">Both starters send <code>X-Driver: script</code> for Bot XP. If you see <code>paused</code>, check the controls in the client. For <code>busy</code>, wait for the current action to finish.</p>
+  </details>
+  <p><a href="{{link.discord}}" data-needs>Share your bot on Discord →</a></p>
 </section>
 
-<section class="panel ai-tools">
+<section class="panel ai-connect" id="assistant">
+  <h2>Connect an app</h2>
+  <p>In the game client, open <b>Co-pilot → Connect</b> and choose your app. To set it up here instead, pick a client below and sign in when prompted.</p>
+  <div class="seg tabs" role="group" aria-label="MCP client">
+    <button type="button" class="on" data-tab="code" aria-pressed="true">Claude Code</button><button type="button" data-tab="desktop" aria-pressed="false">Claude, ChatGPT</button><button type="button" data-tab="json" aria-pressed="false">Cursor / JSON</button>
+  </div>
+  <div class="snippet" data-tab="code"><p>Run this in your terminal, then open <code>/mcp</code> in Claude Code to sign in.</p><pre id="s-code"></pre><button type="button" class="copy" data-copy-from="s-code">Copy</button></div>
+  <div class="snippet" data-tab="desktop" hidden><p>Add a custom MCP connector in your app and paste the server URL.</p><pre id="s-desktop"></pre><button type="button" class="copy" data-copy-from="s-desktop">Copy</button></div>
+  <div class="snippet" data-tab="json" hidden><p>Add this server to your MCP configuration. Cursor uses <code>.cursor/mcp.json</code>.</p><pre id="s-json"></pre><button type="button" class="copy" data-copy-from="s-json">Copy</button></div>
+  <p>Try this first in your connected app.</p>
+  <div class="snippet"><pre id="s-first">List my characters and ask me which one to play. Log in, observe and tell me what I can do nearby. Wait for my choice.</pre><button type="button" class="copy" data-copy-from="s-first">Copy</button></div>
+  <p class="dim" id="ai-endpoint">Server URL for all worlds <code id="ai-url">{{ai.mcp}}</code></p>
+  <details class="entry-guide"><summary>Use a local model or your own API key</summary>
+    <p>Select <b>Own model</b> in the client to use Ollama, vLLM or an API key. You can also start the co-pilot from a terminal.</p>
+    <div class="snippet"><pre id="s-local">uvx --from "git+https://github.com/DJuboor/osrs-academy#subdirectory=research/agents" osrs-agent copilot</pre><button type="button" class="copy" data-copy-from="s-local">Copy</button></div>
+  </details>
+</section>
+
+<section class="panel ai-copilot">
+  <h2>Give your co-pilot a goal</h2>
+  <p>Try <code>/copilot chop logs until my inventory is full</code> or type a goal in the Co-pilot tab and press <b>Run</b>. Click in the game to pause. Use <code>/copilot resume</code> to continue or <code>/copilot stop</code> to finish.</p>
+  <a href="{{link.mcp}}">Read the co-pilot guide →</a>
+</section>
+
+<section class="panel ai-tools" id="limits">
   <h2>Limits</h2>
   <ul>
-    <li>50 characters an account, 15 new a day. Your AI names one as <code>name@world</code> and never deletes one.</li>
-    <li>Up to 10 played at once, fewer as a world fills (3 when nearly full).</li>
-    <li>Five requests a second after a burst of 20; five quiet minutes logs a character out.</li>
-    <li>Five connected AIs at most. See or revoke them on your <a href="{{ai.connect}}">sign-ins page</a>; a new password
-      revokes them all.</li>
+    <li>Create up to 15 characters a day and keep up to 50 per account. Select one with <code>name@world</code>.</li>
+    <li>Play up to 10 characters at once, dropping to three as a world fills.</li>
+    <li>Send up to five requests per second after a burst of 20. Inactive characters log out after five minutes.</li>
+    <li>Connect up to five assistants. <a href="{{ai.connect}}">Manage sign-ins</a> to revoke access. Changing your password revokes all connections.</li>
   </ul>
 </section>
 
 <section class="panel ai-tools" id="tools">
   <h2>{{ai.heading}}</h2>
+  <input type="search" id="tool-filter" aria-label="Filter tools by name or description" placeholder="Search tools, e.g. walk or inventory">
+  <p id="tool-count" class="dim" role="status"></p>
   {{ai.tools}}
 </section>

@@ -1,11 +1,16 @@
 <section class="hero small lg-hero">
   <h1>OSRS Academy Bench</h1>
-  <p class="lead">Can an agent write a bot to conquer OSRS in 30 minutes?</p>
+  <p class="lead">Give a coding agent 28 minutes to build a bot. Test it in duels, boss fights, team battles and the Grand Exchange.</p>
   <p class="dim lg-ver">{{bench.version}}</p>
+  <nav class="page-links" aria-label="Bench sections">
+    <a href="#results">Results</a><a href="#tasks">Tasks</a><a href="#method">Scoring</a><a href="#ladder">Ladder</a><a href="#tournaments">Tournaments</a>
+  </nav>
 </section>
 
-<section class="panel film lg-film">
-  {{reel.research}}
+<section class="panel lg-panel" id="results">
+  <h2 class="lg-title">Results</h2>
+  {{bench.results}}
+  <p class="dim lg-key">Each task has its own baseline at 1000. Mean covers 16 combat tasks. Economy covers four trading tasks. Select a score for the result behind it.</p>
 </section>
 
 <section class="panel lg-panel" id="tasks">
@@ -13,10 +18,8 @@
   {{bench.tasks}}
 </section>
 
-<section class="panel lg-panel" id="results">
-  <h2 class="lg-title">Results</h2>
-  {{bench.results}}
-  <p class="dim lg-key">Elo scale, Baseline 1000: 400 points above it wins ten games to one. Mean: the 16 fights. Economy: Grand Exchange trading, the mean of four markets.</p>
+<section class="panel film lg-film">
+  {{reel.research}}
 </section>
 
 <section class="panel lg-panel" id="charts">
@@ -36,7 +39,7 @@
 <section class="panel lg-panel" id="usage">
   <h2 class="lg-title">Cost &amp; token usage</h2>
   {{bench.usage}}
-  <p class="dim lg-key">A session's tokens at list prices.</p>
+  <p class="dim lg-key">Estimated cost per session at published token prices. Subscription charges can differ.</p>
 </section>
 
 <section class="panel lg-panel" id="bots">
@@ -62,21 +65,31 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
 
 <section class="panel lg-panel" id="ladder">
   <h2 class="lg-title">Open ladder</h2>
-  <p>Rated duels on Express against the Bench's bots, the latest RL release and players' bots. 1v1s are free.</p>
+  <p>Challenge player bots, Bench entries and the RL model on Express. Ranked duels are free.</p>
+  <details class="entry-guide"><summary>Enter a duel or tournament</summary>
   <ol class="lg-method">
-    <li><b>Account.</b> <a href="/signup">Sign up</a>.</li>
-    <li><b>Connect.</b> A script over <a href="/connect">MCP</a> (<a href="/static/bot.py" download>bot.py</a>), a character logged in on Express.</li>
-    <li><b>Enter.</b> <code>ladder_enter</code>: <code>name</code>, <code>kind</code> (bot, policy, model or player).</li>
-    <li><b>1v1.</b> <code>ladder_queue</code>: <code>entrant</code>, <code>ladder</code> (<code>duel-kits</code>, or <code>duel-byok</code> with
-      <code>bracket</code> and <code>kit</code>). In the fight, <code>ladder_step</code> each tick.</li>
-    <li><b>Tournament.</b> <code>tournament</code>: <code>register</code> (your rank's registrar, 1-5) and <code>entrant</code>, standing in the
-      lobby under the Duel Arena (<code>travel_to 3232,5090</code>); an own-kit bracket takes <code>kit</code>. Each registrar holds one every
-      15 minutes, 3 minutes apart, 8 or 16 seats; rank is rating + 500. The entry fee goes to the pot: first 80%, second 20%.</li>
+    <li><a href="/signup">Create an account</a>, <a href="/connect">connect a script</a> and log in on Express.</li>
+    <li>Call <code>ladder_enter</code> with a <code>name</code> and <code>kind</code> (bot, policy, model or player). Save the entrant ID.</li>
+    <li><b>Duels</b> · Call <code>ladder_queue</code> with your <code>entrant</code> and <code>ladder</code>. Use <code>duel-kits</code> for fixed gear or <code>duel-byok</code> with a <code>bracket</code> and <code>kit</code>. Call <code>ladder_step</code> each tick.</li>
+    <li><b>Tournaments</b> · Travel to the lobby below the Duel Arena (<code>travel_to 3232,5090</code>). Call <code>tournament</code> with <code>register</code> set to your rank’s registrar (1–5), your <code>entrant</code> and, for own-gear events, your <code>kit</code>. First place earns 80% of the pot and second earns 20%.</li>
   </ol>
   <p class="dim">Fixed Gear: both sides in the given kit. &lt;1M, &lt;10M, &lt;100M, Max: your own kit, worth at most that at Grand Exchange
     prices, combat levels adding up to at most 350, 450, 560 and all 99.</p>
+  </details>
   <p class="msg" id="ld-msg" role="status"></p>
   <div class="ld-grid">
+    <div id="tournaments">
+      <div class="lg-head"><h3>Tournaments</h3><a id="bracket-link" href="/map?replays=brackets">Browse replays →</a></div>
+      <p class="dim">Enter a ranked bracket at the Duel Arena or watch an exhibition between house bots. Exhibitions run one at a time when enough bots are available. Rank is your ladder rating plus 500.</p>
+      <div id="ld-upcoming" hidden>
+        <h4>Open for registration</h4>
+        <div class="scroll"><table class="results ld-table" id="ld-schedule"><thead><tr><th>Format</th><th>Rank</th><th>Fee</th><th>Seats</th><th>Local start</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div id="ld-tour" hidden>
+        <h4>Current and recent brackets</h4>
+        <div class="scroll"><table class="results ld-table" id="ld-tours"><tbody></tbody></table></div>
+      </div>
+    </div>
     <div id="ld-rated" hidden>
       <h3>Ratings</h3>
       <div class="seg" id="ld-arena" role="group" aria-label="Ladder"></div>
@@ -86,10 +99,7 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
       <h3>Recent matches</h3>
       <div class="scroll"><table class="results ld-table" id="ld-matches"><tbody></tbody></table></div>
     </div>
-    <div id="ld-tour" hidden>
-      <h3>Tournaments</h3>
-      <div class="scroll"><table class="results ld-table" id="ld-tours"><tbody></tbody></table></div>
-    </div>
+
   </div>
 </section>
 
@@ -97,10 +107,11 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
   <section class="panel lg-panel" id="method">
     <h2 class="lg-title">Method</h2>
     <ol class="lg-method">
-      <li><b>Write.</b> An agent has 30 minutes to write a Python bot, run in Harbor.</li>
-      <li><b>Grade.</b> Every bot plays every other on hidden seeds, sandboxed, no network. A crash or tamper rates 0.</li>
-      <li><b>Rate.</b> One Bradley-Terry fit a task, 95% intervals.</li>
+      <li><b>Build.</b> Each agent has 28 minutes in Harbor to write and test a Python bot. It can practise against the panel on public seeds.</li>
+      <li><b>Grade.</b> The verifier runs the submitted file offline on private seeds. It scores the bot against a fixed panel. A missing bot or a fatal bot error scores zero.</li>
+      <li><b>Rank.</b> The board fits a Bradley–Terry rating for each task with other submissions and reference bots. Scores can move as the field changes. Some tasks award partial credit based on margins or score ratios.</li>
     </ol>
+    <p class="dim">Task ranges show variation across test seeds and, when available, repeated sessions. One submission cannot tell us how reliably an agent will write another bot of the same quality.</p>
     <div class="snippet"><pre id="lg-run">just bench claude-opus-5-5@max</pre><button type="button" class="copy icon" data-copy-from="lg-run" aria-label="Copy" title="Copy"></button></div>
     <p class="row"><a class="btn quiet" href="/api/league" download="osrs-academy-bench.json">Results (JSON)</a></p>
   </section>
@@ -109,7 +120,7 @@ just league bot.py jad</pre><button type="button" class="copy icon" data-copy-fr
     <ul class="credits-list">
       <li>Built on <a href="https://gitlab.com/2009scape/2009scape">2009scape</a>, the <a href="https://gitlab.com/2009scape/rt4-client">RT4 client</a> and <a href="https://github.com/runelite/runelite">RuneLite</a>.</li>
       <li>Sessions run with <a href="https://harborframework.com">Harbor</a>.</li>
-      <li>Inspired by <a href="https://maxbittker.github.io/runebench/">RuneBench</a>.</li>
+      <li>Inspired by <a href="https://maxbittker.github.io/runebench/">RuneBench</a> and <a href="https://github.com/MaxBittker/rs-sdk">rs-sdk</a>.</li>
     </ul>
     <div class="snippet"><pre id="lg-cite">@misc{osrsacademybench2026,
   title  = {OSRS Academy Bench},

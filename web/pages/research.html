@@ -1,19 +1,20 @@
 <section class="hero small rs-hero">
   <h1>RL model</h1>
-  <p class="lead">One policy plays the Bench's 16 fights, from duels and Zuk to 20-a-side Castle Wars. Trained in our Rust simulator, it plays the live game unchanged.</p>
+  <p class="lead">One reinforcement learning policy plays all 16 combat tasks, from solo boss fights to 20-a-side Castle Wars. We train it in Rust and run the same weights in the live game.</p>
+  <nav class="page-links" aria-label="RL sections"><a href="#releases">Downloads</a><a href="#results">Results</a><a href="#training">Training</a><a href="#try">Run locally</a></nav>
 </section>
 
 <section class="panel lg-panel" id="releases">
   <h2 class="lg-title">Releases</h2>
-  <div class="seg chips" role="group" aria-label="Releases" data-for="rl-releases"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>
+  <div class="seg chips" role="group" aria-label="Releases" data-for="rl-releases"><button type="button" class="on" data-v="latest">Latest five</button><button type="button" data-v="all">All</button></div>
   <div id="rl-releases">{{research.releases}}</div>
 </section>
 
 <section class="panel lg-panel" id="results">
-  <h2 class="lg-title">Bench</h2>
-  <div class="seg chips" role="group" aria-label="Releases" data-for="rl-results"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>
+  <h2 class="lg-title">Combat results</h2>
+  <div class="seg chips" role="group" aria-label="Releases" data-for="rl-results"><button type="button" class="on" data-v="latest">Latest five</button><button type="button" data-v="all">All</button></div>
   <div id="rl-results">{{research.results}}</div>
-  <p class="dim lg-key">The latest release is the one on the <a href="/bench">Bench</a>.</p>
+  <p class="dim lg-key">Compare each release with the task baseline of 1000. See how the latest model fares against <a href="/bench">agent-written bots</a>.</p>
 </section>
 
 <div class="pair lg-pair">
@@ -31,15 +32,14 @@
   </section>
   <section class="panel lg-panel" id="transfer">
     <h2 class="lg-title">Simulator to live game</h2>
-    <table class="schema">
-      <tr><th scope="row">Matches engine</th><td>100 engine test fights, tick for tick · same Elo in both</td></tr>
-      <tr><th scope="row">One contract</th><td>simulator checkpoint = live checkpoint</td></tr>
-    </table>
+    <p>We replay recorded fights to check individual game mechanics. Then we compare baseline bots in the simulator and on the game server, measuring outcomes such as kills, damage and flag captures.</p>
+    <p>The two engines roll combat separately. Similar averages can hide differences in individual fights, especially for tactics the baselines rarely use.</p>
+    <a href="https://github.com/DJuboor/osrs-academy/blob/main/research/rl/tests/test_bench_parity.py">Read the comparison tests →</a>
   </section>
 </div>
 
 <section class="panel lg-panel" id="try">
-  <h2 class="lg-title">Run it</h2>
+  <h2 class="lg-title">Train and evaluate locally</h2>
   <div class="snippet"><pre id="rs-run">just research rl setup
 just research rl train jad --minutes 3
 just research rl eval jad</pre><button type="button" class="copy icon" data-copy-from="rs-run" aria-label="Copy" title="Copy"></button></div>

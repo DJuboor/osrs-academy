@@ -176,7 +176,7 @@ NAME = re.compile(r"[A-Za-z0-9_ ]{1,12}")  # an account name as the world takes 
 # recipient the limits count; at most 254 characters ([email_ok])
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
 DOWNLOADS = {"windows": "Windows", "mac": "Mac", "linux": "Linux"}  # Linux only where a ship placed one (config client_linux)
-AI_FILES = {"/static/bot.py"}  # AI play's own files (the connect page's bot script): not served while it is off
+AI_FILES = {"/static/bot.py", "/static/bot.mjs"}  # AI play's own files (the connect page's bot script): not served while it is off
 WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
 REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
 # the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
@@ -1139,7 +1139,7 @@ def released(root: Path | None, board: dict) -> str:
                 f'<a href="{view}{e(m["card"])}">model card</a> · <a href="{view}{e(m["benchmark"])}">scores</a> · '
                 f'<a href="{view}SHA256SUMS">checksums</a> · weights <a href="{view}LICENSE-weights.txt">{e(m["licence"])}</a>')
     mean = lambda n: (f'<td data-v="{rated[n]["headline"]:.1f}">{round(rated[n]["headline"])}</td>' if n in rated
-                      else f'<td class="dim" data-tip>{tip("Not on this Bench", "Only the latest release is rated.")}-</td>')
+                      else f'<td class="dim" data-tip>{tip("Not on this Bench", "No result for this checkpoint.")}-</td>')
     rows = "".join(
         f'<tr{' id="model"' if n == newest else ""} data-age="{i}"><th scope="row">{logo({"kind": "reference"})}{f"RL v{e(versions[n])}" if versions[n] else "RL"}</th>'
         f'<td><code>{e(n)}</code></td>{mean(n)}<td class="wrap">{files(models[n]) if n in models else "-"}</td></tr>'
@@ -1258,13 +1258,13 @@ def tool_list(tools: list[dict]) -> str:
     """The AI page's list of what a player's AI may call: the tools that only look, then those that act."""
     e = html.escape
     if not tools:
-        return '<p class="dim">Worlds not answering, so no list: it is every action a player has.</p>'
+        return '<p class="dim">The tool list is temporarily unavailable. Refresh to try again.</p>'
 
     def group(title: str, note: str, part: list[dict]) -> str:
         items = "".join(f'<li><code>{e(t["name"])}</code><span>{e(short(t.get("about", "")))}</span></li>' for t in part)
         return f'<h3>{title} <span class="dim">({len(part)})</span></h3><p class="dim">{note}</p><ul class="tools">{items}</ul>'
-    return (group("Look and advise", "These work while you play too: it reads beside you and can tell you things in your chat.", [t for t in tools if t.get("looks")])
-            + group("Play", "While you are away, or on a goal you hand it from the game.", [t for t in tools if not t.get("looks")]))
+    return (group("Look and advise", "Inspect the world and get advice while you play.", [t for t in tools if t.get("looks")])
+            + group("Play", "Move, interact and work toward a goal with your character.", [t for t in tools if not t.get("looks")]))
 
 
 def entrant_of(id_: str) -> str:
@@ -1539,8 +1539,8 @@ def task_tip(key: str, budgets: dict | None = None) -> str:
 
 def results_table(board: dict, rows: list[dict], empty: str, economy: bool = True) -> str:
     """A results table: a row a model (or ours, or the baseline), a column a task by its icon, each cell its rating shaded
-    green by where it stands in its column, Economy then the mean last. A task's header and a cell each carry a hover card (the task;
-    the rating, its interval, sessions where a model has several, games and win share); a header sorts the rows by its column (data-v, site.js).
+    green by where it stands in its column, the combat mean and Economy before the task columns. A task's header and a cell each carry a hover card (the task;
+    the rating, its interval, sessions where a model has several, games and task measurements); a header sorts the rows by its column (data-v, site.js).
     Where a row has an economy headline (the trading tasks' mean), one Economy column (headed by the coins) follows the
     mean: the four trading tasks are one test on the page, each task's rating in the cell's card. A model of several
     effort levels is one line (by_model), its levels under it, hidden until its toggle opens them. A release's row
@@ -1572,9 +1572,18 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
             return '<td class="dim">-</td>'
         if "status" in x:
             return f'<td class="dim" data-v="0" data-tip>{tip(name, e(x["status"]))}0</td>'
-        said = (x.get("measure") or {}).get("said", "")
-        games = ", ".join(([f'{x["n_sessions"]} sessions'] if x.get("n_sessions", 1) > 1 else []) + ([f'{x["games"]:,} games'] if x.get("games") else []) + ([f'{round(100 * x["win_share"])}% won'] if x.get("win_share") is not None else []))
-        card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), games, e(said) if said and "won" not in said else "")
+        measure = x.get("measure") or {}
+        details = []
+        if x.get("n_sessions"):
+            details.append(f'{x["n_sessions"]} session' + ('s' if x["n_sessions"] != 1 else ''))
+        fixed = [s["verifier_rating"] for s in r.get("sessions", []) if s["task"] == t and not s.get("died") and s.get("verifier_rating") is not None]
+        if fixed and len(fixed) == x.get("n_sessions"):
+            details.append(f"verifier rating {round(sum(fixed) / len(fixed))}")
+        if measure.get("games"):
+            details.append(f'{measure["games"]:,} games vs panel and references')
+        elif measure.get("fights"):
+            details.append(f'{measure["fights"]:,} runs')
+        card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), ", ".join(details), e(measure.get("said") or ""))
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
         return f'<td class="{shade(x["rating"], cols[t], level=TIED)}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
@@ -1591,19 +1600,19 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
     def mean(r: dict) -> str:  # a row that played no fight (the trading tasks only) has no mean
         if r.get("tasks") and not any(t in r["tasks"] for t in fights):
             return '<td class="dim">-</td>'
-        card = tip("Mean", span(r["headline"], r.get("headline_lo", r["headline"]), r.get("headline_hi", r["headline"])))
+        card = tip("Mean", f'{round(r["headline"])} across {len(fights)} combat tasks')
         return f'<td class="hl {shade(r["headline"], means)}" data-v="{r["headline"]:.1f}" data-tip>{card}{round(r["headline"])}</td>'
 
     def row(r: dict, group: str = "", of: str = "") -> str:
         cls = " ".join(c for c in ("" if r.get("kind") == "bench" else "ref", "sub" if of else "") if c)
         return (f'<tr{f' class="{cls}"' if cls else ""}{age(r)}{f' data-grp="{e(group)}"' if group else ""}{f' data-of="{e(of)}" hidden' if of else ""}>'
-                f'{name_cell(r, board, group, bool(of))}{"".join(cell(r, t) for t in fights)}{economy(r, of)}{mean(r)}</tr>')
+                f'{name_cell(r, board, group, bool(of))}{mean(r)}{economy(r, of)}{"".join(cell(r, t) for t in fights)}</tr>')
     body = "".join(row(shown, shown["model"] if levels else "") + "".join(row(r, of=shown["model"]) for r in levels)
                    for shown, levels in by_model(rows)) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
     eco_head = (f'<th scope="col" data-sort data-tip>{tip("Economy", "Trading tasks, mean rating")}'
                 '<img src="/sprite/task/flip.png" alt="Economy" width="36" height="32"></th>') if economies else ""
-    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>{head(fights)}'
-            f'{eco_head}<th scope="col" data-sort aria-sort="descending">Mean</th></tr></thead><tbody>{body}</tbody></table></div>')
+    return (f'<div class="scroll results-wrap"><table class="results"><thead><tr><th scope="col">Model</th>'
+            f'<th scope="col" data-sort aria-sort="descending">Mean</th>{eco_head}{head(fights)}</tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def traced(x: dict | None) -> str:
@@ -1942,6 +1951,8 @@ def bench_version(board: dict) -> str:
     if rows:
         parts.append(f'{len({r.get("model") or r["name"] for r in rows})} models')
         parts.append(f'{sum(len(r.get("sessions", [])) for r in rows)} sessions')
+    if board.get("kernel"):
+        parts.append(f'sim {html.escape(board["kernel"][:8])}')
     if board.get("generated"):
         parts.append(f'updated {html.escape(board["generated"])}')
     return " · ".join(parts)
@@ -2095,6 +2106,8 @@ class Handler(BaseHTTPRequestHandler):
         extra = {"Cache-Control": "private, no-cache" if who else "no-cache"}
         if name == "map":
             extra["Content-Security-Policy"] = MAP_CSP
+            if self.archives:
+                extra["Link"] = f'</caches/{self.archives.name}/boot>; rel=preload; as=fetch; crossorigin'
             # the map takes every pinch as its own: the page is never zoomed
             text = text.replace('content="width=device-width, initial-scale=1"', 'content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"', 1)
         self.send(code, text.encode(), "text/html; charset=utf-8", extra)
@@ -2106,6 +2119,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if any(path == h or path.startswith(h + "/") for h in self.site.hidden) or (not self.site.ai_play and path in AI_FILES):
                 return self.page("missing", 404)
+            if path == "/live" and "/map" not in self.site.hidden:
+                return self.send(302, b"", "text/plain", {"Location": "/map" + ("?" + urlencode(q) if q else "")})
             if path in PAGES:
                 return self.page(PAGES[path])
             if path in ("/league", "/ladder"):  # the Bench's old names: the page, and its Open ladder section

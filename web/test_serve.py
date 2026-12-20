@@ -160,7 +160,7 @@ def test_the_league_board_is_league_json_or_an_empty_board(tmp_path):
 def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name_a_task_a_column():
     # Given a board of two ranked models, a stale one, the baseline, a released checkpoint, an unreleased one and a panel bot
     row = lambda name, kind, h, **k: {"name": name, "kind": kind, "headline": h, "headline_lo": h - 20, "headline_hi": h + 20, "cost_usd": None, **k}
-    cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "win_share": 0.76, "measure": {"said": "88% completed, 4,863 ticks a run"}}
+    cell = lambda v: {"rating": v, "lo": v - 30, "hi": v + 30, "games": 1536, "win_share": 0.76, "measure": {"fights": 64, "said": "88% completed, 4,863 ticks a run"}}
     board = {"tasks": ["jad", "corp"], "releases": {"r39-v8k-s1-u00150": "1.10.0", "r39-v4-s1-u00100": "1.9.0"}, "rows": [
         row("claude-opus-5-5@max", "bench", 1400, model="anthropic/claude-opus-5-5", effort="max", rank=1, tasks={"jad": cell(1500), "corp": cell(1300)}),
         row("b@max", "bench", 900, model="claude-b", effort="max", rank=2, tasks={"jad": cell(800), "corp": {"rating": 0, "lo": 0, "hi": 0, "status": "crashed"}}),
@@ -184,12 +184,16 @@ def test_the_bench_shows_its_ranked_models_the_baseline_and_our_releases_by_name
     # And a cell its rating shaded in its column, its sort value, and a hover card: the task, rating and interval, games and
     # win share, and the measurement where it is no win rate
     assert ('class="g5" data-v="1500.0" data-tip data-row="claude-opus-5-5@max" data-task="jad"><span class="tip"><b>Fight Caves</b>'
-            "<span>1500 [1470, 1530]</span><span>1,536 games, 76% won</span><span>88% completed, 4,863 ticks a run</span></span>1500<") in html
+            "<span>1500 [1470, 1530]</span><span>64 runs</span><span>88% completed, 4,863 ticks a run</span></span>1500<") in html
     assert '<b>Corp</b><span>crashed</span></span>0<' in html and 'src="/static/logos/claude.svg"' in html and '<i class="logo rl"' in html
     assert ' title=' not in html
     # And a model of several sessions says how many on its card
     board["rows"][0]["tasks"]["corp"] |= {"n_sessions": 3}
-    assert "<span>3 sessions, 1,536 games, 76% won</span>" in serve.results_table(board, rows, "none yet")
+    assert "<span>3 sessions, 64 runs</span>" in serve.results_table(board, rows, "none yet")
+    cell_data = board["rows"][0]["tasks"]["corp"]
+    cell_data["measure"] = {"games": 96, "said": "97% won, 6.5 captures to 0.0"}
+    shown = serve.results_table(board, rows, "none yet")
+    assert "76% won" not in shown and "97% won, 6.5 captures to 0.0" in shown and "96 games vs panel" in shown
     assert "<small>max</small>" in html and "lagged" not in html and "Claude C" not in html
     # And an empty board keeps its sixteen columns and says it is empty
     empty = serve.results_table({"tasks": [], "rows": []}, [], "No model yet.")
@@ -202,20 +206,20 @@ def test_the_economy_headline_is_a_column_beside_the_mean_where_a_row_has_one():
         {"name": "a@max", "kind": "bench", "model": "a", "rank": 1, "headline": 1200, "economy": 1105.4, "tasks": {}},
         {"name": "baseline", "kind": "panel", "headline": 1000, "tasks": {}}]}
     html = serve.results_table(board, serve.bench_rows(board), "none yet")
-    # Then an Economy column, headed by the game's coins and named on hover, comes before the mean, last: the rating where
+    # Then an Economy column, headed by the game's coins and named on hover, comes after the mean: the rating where
     # there is one, a dash where there is none
     assert ('<th scope="col" data-sort data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>'
-            '<img src="/sprite/task/flip.png" alt="Economy" width="36" height="32"></th><th scope="col" data-sort aria-sort="descending">Mean</th>') in html
+            '<img src="/sprite/task/flip.png" alt="Economy" width="36" height="32"></th>') in html
     assert ('data-v="1105.4" data-tip><span class="tip"><b>Economy</b><span>Trading tasks, mean rating</span></span>1105</td>') in html
     # And the trading tasks are one test: no column of their own, each task's rating a line of the Economy cell's card
     board["tasks"] = ["flip", "jad", "source"]
     board["rows"][0]["tasks"] = {"jad": {"rating": 1200}, "flip": {"rating": 1150}, "source": {"rating": 1060}}
     table = serve.results_table(board, serve.bench_rows(board), "none yet")
     head = re.findall(r'<th scope="col"[^>]*>(?:<span class="tip"><b>([^<]+)</b>.*?</span>)?(\w*)', table)
-    assert [a or b for a, b in head] == ["Model", "Fight Caves", "Economy", "Mean"]
+    assert [a or b for a, b in head] == ["Model", "Mean", "Economy", "Fight Caves"]
     assert '<span class="kv"><i>Flipping</i><span>1150</span></span><span class="kv"><i>Sourcing</i><span>1060</span></span>' in table
     assert "/sprite/task/source.png" not in table and table.count("/sprite/task/flip.png") == 1
-    assert '<td class="dim">-</td><td class="hl' in html
+    assert '1000</td><td class="dim">-</td>' in html
     # And a board with no economy headline has no such column
     del board["rows"][0]["economy"]
     assert "Economy" not in serve.results_table(board, serve.bench_rows(board), "none yet")
@@ -368,7 +372,7 @@ def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base, monkey
     assert '<div class="chart" id="ch-cost"' in card and 'id="ch-dates" role="img" aria-label="Mean rating against release date" hidden>' in card
     assert bench.count('class="chart"') == 2 and "Cost vs. performance</h2>" not in bench
     for table in ("rl-releases", "rl-results"):
-        assert (f'data-for="{table}"><button type="button" class="on" data-v="latest">Latest</button><button type="button" data-v="all">All</button></div>'
+        assert (f'data-for="{table}"><button type="button" class="on" data-v="latest">Latest five</button><button type="button" data-v="all">All</button></div>'
                 f'\n  <div id="{table}">') in rl
     # And each release's row says its age, newest 0, for Latest's five
     board = {"releases": {"a-u1": "1.0.0", "b-u2": "1.10.0", "c-u3": "1.2.0"}, "rows": [{"name": "b-u2", "kind": "reference", "headline": 900}]}
@@ -379,11 +383,11 @@ def test_the_benchs_charts_and_the_rl_pages_tables_have_their_chips(base, monkey
     assert '<tr class="ref" data-age="0">' in table and '<tr class="ref" data-age="1">' in table
 
 
-def test_the_benchs_sections_run_video_tasks_results_charts_traces_usage_then_the_rest(base):
-    # The page top to bottom: the reel's panel (its width the film's), the tasks, the results, the one chart card, the
+def test_the_bench_opens_with_results_and_links_to_tasks_and_tournaments(base):
+    # The page top to bottom: results, tasks, the reel, the chart, the
     # traces, cost and token usage, how bots see the game, the Open ladder, the method and the citation
     bench = ask(base + "/bench")[2].decode()
-    order = ["lg-film", 'id="tasks"', 'id="results"', 'id="charts"', 'id="traces"', 'id="usage"', 'id="bots"', 'id="ladder"', 'id="method"', 'id="cite"']
+    order = ['id="results"', 'id="tasks"', "lg-film", 'id="charts"', 'id="traces"', 'id="usage"', 'id="bots"', 'id="ladder"', 'id="method"', 'id="cite"']
     at = [bench.index(x) for x in order]
     assert at == sorted(at) and all(bench.count(x) == 1 for x in order[1:])
     assert ".lg-film { justify-self: center; width: 100%; max-width: 748px; }" in (serve.HERE / "static" / "site.css").read_text()
@@ -1373,7 +1377,7 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
     page = ask(base + "/connect")[2].decode()
     # Then the page says how many tools, lists each with its sentence, split into looking and playing
-    assert "an MCP server with 2 tools" in page and "<code>observe</code><span>Where the player is and what it has.</span>" in page
+    assert "<h2>MCP tools (2)</h2>" in page and "<code>observe</code><span>Where the player is and what it has.</span>" in page
     assert page.index("Look and advise") < page.index("<code>observe</code>") < page.index("Play <") < page.index("<code>walk_to</code>")
     # And gives one address, Express's (the account home), with its Connect page, and no choice of world
     assert '<code id="ai-url">https://w6.play.example.org/mcp</code>' in page and 'href="https://w6.play.example.org/connect"' in page
@@ -1391,6 +1395,8 @@ def test_the_connect_page_shows_a_bot_and_its_tools(base):
     page = ask(base + "/connect")[2].decode()
     bot = page[page.index('<section class="panel ai-bot">'):page.index("</section>", page.index("ai-bot"))]
     assert 'await call("login")' in bot and "MCP SDK" in bot and '<code>paused</code>' in bot and 'href="/static/bot.py"' in bot
+    assert 'href="/static/bot.mjs"' in bot and 'node bot.mjs' in bot
+    assert b"export async function connect" in ask(base + "/static/bot.mjs")[2]
     assert b"from mcp import ClientSession" in ask(base + "/static/bot.py")[2]
     assert "X-Driver: script" in bot and 'href="/bench#ladder"' in bot and "skilling" in bot
     # And the tools are a card of their own, headed by their count
@@ -1666,6 +1672,7 @@ def test_the_cache_is_served_archive_by_archive_from_its_sectors_with_every_url_
         # When the renderer asks for the list, the boot bundle and a bundle of two archives and a missing one
         status, headers, listed = ask(base + "/caches/caches.json")
         name = json.loads(listed)[0]["name"]
+        assert ask(base + "/live/?world=6&replays=brackets")[1]["Link"] == f'</caches/{name}/boot>; rel=preload; as=fetch; crossorigin'
         boot = ask(base + f"/caches/{name}/boot")
         status, headers, bundle = ask(base + f"/caches/{name}/a?k=5.3,7.70000,7.4")
         # Then each archive is its bytes whole, a missing one has length 0, and the cache's URLs never change
