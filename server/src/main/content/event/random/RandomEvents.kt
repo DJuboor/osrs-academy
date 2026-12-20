@@ -133,6 +133,9 @@ enum class RandomEvents(val npc: RandomEventNPC, val loot: WeightBasedTable? = n
                 if (!ServerConstants.INAUTHENTIC_CANDLELIGHT_RANDOM && event == CANDLELIGHT) {
                     continue
                 }
+                if (event == BEEKEEPER) {
+                    continue // its hive screen can't be played yet: players could not finish it or leave
+                }
                 for (id in event.skillIds) {
                     val list = skillMap[id] ?: ArrayList<RandomEvents>().also { skillMap[id] = it }
                     list.add (event)
