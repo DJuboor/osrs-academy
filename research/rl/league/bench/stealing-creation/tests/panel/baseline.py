@@ -4,7 +4,7 @@
 The team's seats share one process, so they share what they see (TEAMS[made // 20]): each seat's levels, the enemies
 any seat has in view lately (where they stood, carrying clay or not) and the enemy the fighters last called. Each seat's role is
 what its team spent its levels on (thief: 70 Thieving or more; fighter: 180 or more over Attack, Strength and Defence;
-else gatherer); with none of its own, every seat reports its levels on the first tick and the last to report deals the roles:
+else gatherer). At max levels or without a loadout, the last seat to report assigns the team's roles:
 
 - thieves (the two best Thieving levels at 80 or more): walk to enemies carrying clay out of their base and pick their
   pockets beside them (the game's Thieving roll, no stun on a failure; a mark it cannot rob is left a while), then shape
@@ -58,7 +58,8 @@ class Bot:
     def report(self, s):
         t = self.team
         t["seats"][self.seat] = (round(s.level * 99), s.attack + s.strength + s.defence, s.x, s.y)
-        if self.loadout and "skills=" in self.loadout:  # its team's own plan: each seat what its levels were spent on
+        # With every skill at 99, every seat qualifies as a thief. Use the team split below to keep gatherers.
+        if self.loadout and "skills=" in self.loadout and self.levels != 20 * 21 * 99:
             f = dict(x.split("=", 1) for x in self.loadout.split(";"))
             thieving = int(f["skills"].split(",")[13])
             melee = sum(int(x) for x in f["stats"].split(",")[:3])
