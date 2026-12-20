@@ -107,8 +107,8 @@ Search for these optional plugins by name in Configuration. Each starts off.
 | Run Energy | Estimate time to full energy while walking, using Agility and the world's tick length. Cape bonuses can shorten it. |
 | Supply Tracker | Count food and drinks. Compare estimated spend with NPC drops. Toggle the plugin off to clear the session. |
 | Impling Radar | Show nearby implings on the minimap and in the scene. Filter by rarity or boosted Hunter level. |
-| Pyramid Plunder | See time left at this world's tick rate, nearby urns, snakes and the next room's level. |
-| Mage Training Arena | Track prices and free casts, bonus shapes, fruit from bones and maze streaks in the four rooms. |
+| Pyramid Plunder | See time left at this world's tick rate, urns, snakes, untried doors and the next room's level. |
+| Mage Training Arena | Pick a reward and track points left, prices, free casts, bonus shapes, fruit and maze streaks. |
 | Thieving | Mark the last pickpocket target, hide players on its tile and track success, coins, stalls and chests. Settings can hide your player or nearby copies of the same NPC. |
 
 ### Plugin runtime

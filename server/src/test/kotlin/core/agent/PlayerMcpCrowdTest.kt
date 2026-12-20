@@ -92,6 +92,45 @@ class PlayerMcpCrowdTest {
         return (if (result["isError"] == true) s["error"].toString() else "") to ((result["content"] as List<*>).single() as Map<*, *>)["text"].toString()
     }
 
+    /** One player token and one address, using pre-existing characters. Opt in as for the crowd run below. */
+    @EnabledIfSystemProperty(named = "fleet", matches = ".+")
+    @Test fun oneAccountRunsFiftyCharacters() {
+        val owner = "fleetowner"
+        val token = account(owner)
+        val names = listOf(owner) + (1..49).map { n ->
+            "fleetbot$n".also { name ->
+                accounts.store(core.auth.UserAccountInfo.createDefault().also { it.username = name })
+                McpTokens.adopt(owner, name)
+            }
+        }
+        val start = System.nanoTime()
+        for (name in names) {
+            val (code, text) = call(token, "login", mapOf("character" to name))
+            assertEquals("", code, "$name login: ${text.take(100)}")
+        }
+        val logged = System.nanoTime()
+        // One action per character per pass, staggered across the account at 40/s.
+        // Wait for the whole pass so a slow tick cannot reverse a character's actions.
+        val workers = java.util.concurrent.Executors.newFixedThreadPool(names.size)
+        try {
+            repeat(2) { turn ->
+                val pass = System.nanoTime()
+                names.mapIndexed { i, name ->
+                    val ms = (pass - System.nanoTime()) / 1_000_000 + i * 25L
+                    if (ms > 0) Thread.sleep(ms)
+                    workers.submit {
+                        val (code, text) = call(token, "run", mapOf("character" to name, "on" to (turn == 0)))
+                        assertEquals("", code, "$name action: ${text.take(100)}")
+                    }
+                }.forEach { it.get() }
+            }
+        } finally {
+            workers.shutdownNow()
+        }
+        assertTrue(names.all { platform.agent.Agents.get(it)?.player != null })
+        println("fleet 50 logins in ${(logged - start) / 1_000_000} ms and 100 actions in ${(System.nanoTime() - logged) / 1_000_000} ms")
+    }
+
     /** Before, on the test host: 4 of 300 logins answered; 171 busy (the logins held the in-flight slots), 125 timed
      *  out on the game thread's queue (one login a tick in the players' budget), and their AIs' calls said "not in the
      *  world" 2,497 times. After: 300 of 300 in, p50 1.5 s. Out of the gate (75 s): `MVN_ARGS=-Dbench=1

@@ -6,6 +6,15 @@ import static org.junit.Assert.*;
 
 public class MageTrainingArenaPluginTest
 {
+	@Test public void matchesShopOrderAndNeverShowsNegativePoints()
+	{
+		MageTrainingArenaConfig.Goal goal = MageTrainingArenaConfig.Goal.BONES_TO_PEACHES;
+		assertEquals(100, goal.remaining(198, 100));
+		assertEquals(200, goal.remaining(194, 100));
+		assertEquals(1900, goal.remaining(195, 100));
+		assertEquals(0, goal.remaining(196, 250));
+	}
+
 	@Test public void readsActualRotationEvenWhenThirtyIsAbsent()
 	{
 		assertEquals(2, MageTrainingArenaPlugin.best(new int[]{8, 10, 20, 5, 15}));

@@ -19,7 +19,7 @@ import net.runelite.client.ui.overlay.components.LineComponent;
 public class PyramidPlunderPlugin extends TickPanelPlugin
 {
 	@Inject private OverlayManager overlays;
-	private volatile List<TileObject> unopened = List.of(), snakes = List.of();
+	private volatile List<TileObject> unopened = List.of(), snakes = List.of(), doors = List.of();
 	private final Overlay marks = new Overlay(this)
 	{
 		{
@@ -40,6 +40,7 @@ public class PyramidPlunderPlugin extends TickPanelPlugin
 		{
 			mark(g, unopened, Color.CYAN);
 			mark(g, snakes, Color.ORANGE);
+			mark(g, doors, Color.GREEN);
 			return null;
 		}
 	};
@@ -63,7 +64,7 @@ public class PyramidPlunderPlugin extends TickPanelPlugin
 		int room = client.getVarbitValue(2377);
 		if (room < 1 || room > 8) { resetSession(); return List.of(); }
 		LocalPoint here = player.getLocalLocation();
-		List<TileObject> free = new ArrayList<>(), danger = new ArrayList<>();
+		List<TileObject> free = new ArrayList<>(), danger = new ArrayList<>(), untried = new ArrayList<>();
 		for (int x = here.getSceneX() - 8; x <= here.getSceneX() + 8; x++)
 		{
 			for (int y = here.getSceneY() - 8; y <= here.getSceneY() + 8; y++)
@@ -75,6 +76,7 @@ public class PyramidPlunderPlugin extends TickPanelPlugin
 					if (def.getImpostorIds() != null) def = def.getImpostor();
 					if (def == null) continue;
 					int id = def.getId();
+					if (room < 8 && id == 16475) untried.add(obj);
 					if (lootable(id)) free.add(obj);
 					if (id >= 16509 && id <= 16511) danger.add(obj);
 				}
@@ -82,14 +84,21 @@ public class PyramidPlunderPlugin extends TickPanelPlugin
 		}
 		unopened = free;
 		snakes = danger;
+		doors = untried;
 		List<LineComponent> lines = new ArrayList<>();
 		lines.add(line("Room " + room + " / 8", time(client.getVarbitValue(2375), rt4.GlobalJsonConfig.tickMs())));
 		lines.add(line("Nearby urns", free.size() + " + " + danger.size() + " snakes"));
-		if (room < 8) lines.add(line("Next room", (21 + 10 * room) + " Thieving"));
+		if (room < 8)
+		{
+			int tried = 0;
+			for (int v = 2366; v <= 2369; v++) if (client.getVarbitValue(v) != 0) tried++;
+			lines.add(line("Doors tried", tried + " / 4"));
+			lines.add(line("Next room", (21 + 10 * room) + " Thieving"));
+		}
 		return lines;
 	}
 
-	@Override protected void resetSession() { unopened = snakes = List.of(); }
+	@Override protected void resetSession() { unopened = snakes = doors = List.of(); }
 	@Override protected void startUp() { super.startUp(); overlays.add(marks); }
 	@Override protected void shutDown() { overlays.remove(marks); super.shutDown(); }
 }

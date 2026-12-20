@@ -2,6 +2,7 @@ package net.runelite.client.plugins.mta;
 
 import java.util.ArrayList;
 import java.util.List;
+import javax.inject.Inject;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.Skill;
@@ -14,12 +15,14 @@ import rt4.AcademyRuneLiteClient;
 	tags = {"mta", "magic", "pizazz"}, enabledByDefault = false)
 public class MageTrainingArenaPlugin extends TickPanelPlugin
 {
+	@Inject private MageTrainingArenaConfig config;
 	private static final String[] GOODS = {"Leather boots", "Addy kite", "Addy helm", "Emerald", "Rune longsword"};
 	private static final String[] SHAPES = {"Cube", "Cylinder", "Pentamid", "Icosahedron"};
 
 	private boolean visible(int group, int child)
 	{
-		return client.getComponentBounds(group << 16 | child) != null;
+		int id = group << 16 | child;
+		return AcademyRuneLiteClient.componentShown(id) && client.getComponentBounds(id) != null;
 	}
 
 	private static int number(int group, int child)
@@ -59,7 +62,13 @@ public class MageTrainingArenaPlugin extends TickPanelPlugin
 		if (room == 0) return List.of();
 		int points = number(room, room == 194 ? 3 : room == 195 ? 9 : room == 196 ? 12 : 4);
 		List<LineComponent> lines = new ArrayList<>();
-		if (points >= 0) lines.add(line("Pizazz", Integer.toString(points)));
+		if (points >= 0)
+		{
+			lines.add(line("Pizazz", Integer.toString(points)));
+			MageTrainingArenaConfig.Goal goal = config.reward();
+			if (goal != MageTrainingArenaConfig.Goal.NONE)
+				lines.add(line(goal.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '), goal.remaining(room, points) + " left"));
+		}
 		if (room == 198)
 		{
 			int solved = number(198, 7);

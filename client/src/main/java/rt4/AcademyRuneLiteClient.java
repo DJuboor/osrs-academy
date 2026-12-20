@@ -1363,6 +1363,13 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return c == null ? -1 : c.modelId;
 	}
 
+	/** A legacy overlay can keep hidden sprites loaded. The component bounds check
+	 * separately determines whether the interface is attached to the screen. */
+	public static boolean componentShown(int componentId) {
+		Component c = loadedComponent(componentId);
+		return c != null && !InterfaceList.isHidden(c);
+	}
+
 	/** A loaded component's text without its tags (RuneLite's Widget.getText then Text.removeTags), or null. */
 	public static String componentText(int componentId) {
 		Component c = loadedComponent(componentId);
