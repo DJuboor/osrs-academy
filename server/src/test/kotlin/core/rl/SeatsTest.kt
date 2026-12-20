@@ -34,6 +34,7 @@ import platform.rl.Seats
 import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.Semaphore
 
 /** The Duel Arena's bots fighting through the seat server in their own gear, an act that misses its tick's end played
  *  at the next tick's start, and the scripted fighter whenever the server is slower than that or down. */
@@ -64,7 +65,7 @@ class SeatsTest {
 
     /** A stub seat server: each row's act read off its masks (melee if open, else ranged, else magic; protect from magic
      *  when open), after [delayMs]; its port, and the server to stop. */
-    private fun stub(delayMs: Long = 0): Pair<Int, com.sun.net.httpserver.HttpServer> {
+    private fun stub(delayMs: Long = 0, gate: Semaphore? = null): Pair<Int, com.sun.net.httpserver.HttpServer> {
         val heads = DuelMacro.HEADS.values.toList()
         val names = DuelMacro.HEADS.keys.toList()
         val server = com.sun.net.httpserver.HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
@@ -87,6 +88,7 @@ class SeatsTest {
                     else -> 0
                 } }
             }
+            gate?.acquire()
             Thread.sleep(delayMs)
             val out = org.json.simple.JSONValue.toJSONString(mapOf("acts" to acts)).toByteArray()
             ex.sendResponseHeaders(200, out.size.toLong()); ex.responseBody.use { it.write(out) }
@@ -120,16 +122,23 @@ class SeatsTest {
     }
 
     /** Until the request on its way is answered (at most 2 s). */
-    private fun answered() { val t = System.currentTimeMillis(); while (Seats.waiting && System.currentTimeMillis() - t < 2000) Thread.sleep(1) }
+    private fun answered(gate: Semaphore? = null) {
+        if (Seats.waiting) gate?.release()
+        val t = System.currentTimeMillis()
+        while (Seats.waiting && System.currentTimeMillis() - t < 2000) Thread.sleep(1)
+        if (gate != null) assertFalse(Seats.waiting, "the stub did not answer")
+    }
 
     /** [ticks] ticks of the duel; with [answered], each tick's request answered before the next tick (a server inside its
      *  tick). Whether the bot hit the person, and whether it prayed against magic (only the stub's choice does). */
-    private fun fight(person: Player, bot: MinigameBot, ticks: Int, answered: Boolean): Pair<Boolean, Boolean> {
+    private fun fight(person: Player, bot: MinigameBot, ticks: Int, answered: Boolean, gate: Semaphore? = null, sustain: Int = 0): Pair<Boolean, Boolean> {
         var hit = false; var magic = false
         for (i in 0 until ticks) {
             TestUtils.advanceTicks(1, false)
-            if (answered) answered()
+            if (answered) answered(gate)
             hit = hit || person.skills.lifepoints < 99
+            // Exercise the first 21 policy replies even when a high roll would finish the duel early.
+            if (i < sustain) person.skills.lifepoints = 99
             magic = magic || bot.player.prayer.get(PrayerType.PROTECT_FROM_MAGIC)
             if (person.getExtension<DuelSession>(DuelSession::class.java) == null) break
         }
@@ -148,7 +157,7 @@ class SeatsTest {
                 answered()
                 val setup = Seats.late
                 // When the duel goes on
-                val (hit, magic) = fight(person, bot, 120, answered = true)
+                val (hit, magic) = fight(person, bot, 120, answered = true, sustain = 24)
                 // Then the bot is stepped with the server's acts: its attack lands and it prays as the stub told it, which
                 // the scripted fighter never would against an unarmed person; no step answered in its tick was late
                 assertTrue(Seats.steps > 20, "steps ${Seats.metrics()}")
@@ -227,19 +236,21 @@ class SeatsTest {
 
     @Test
     fun an_act_back_after_its_ticks_end_is_played_at_the_next_ticks_start() {
-        val (port, server) = stub(delayMs = 50)
+        // Release one reply between ticks. A wall-clock sleep can expire inside a slow tick.
+        val gate = Semaphore(0)
+        val (port, server) = stub(gate = gate)
         try {
             Seats.urlOverride = "http://127.0.0.1:$port"; Seats.dialOverride["duel"] = true
             TestUtils.getMockPlayer("start-person").use { person ->
                 // Given a server that answers after each tick's end but before the next tick starts: two ticks without
                 // waiting leave a request out across a tick's end, then every answer is let come back between ticks
                 val bot = duel(person)
-                answered()
+                answered(gate)
                 TestUtils.advanceTicks(2, false)
-                answered()
+                answered(gate)
                 val late = Seats.late
                 // When the duel goes on
-                val (hit, magic) = fight(person, bot, 120, answered = true)
+                val (hit, magic) = fight(person, bot, 120, answered = true, gate = gate, sustain = 24)
                 // Then each act is played at the next tick's start (none late, none fought scripted for it) and the bot
                 // fights with them: it hits and prays as the stub told it
                 assertTrue(Seats.lateStart > 20, "${Seats.metrics()}")
@@ -247,7 +258,7 @@ class SeatsTest {
                 assertTrue(hit, "the bot never hit the person")
                 assertTrue(magic, "the bot never took the stub's protect from magic")
             }
-        } finally { server.stop(0) }
+        } finally { gate.release(); server.stop(0) }
     }
 
     @Test
