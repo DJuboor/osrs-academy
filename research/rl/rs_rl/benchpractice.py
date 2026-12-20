@@ -333,6 +333,19 @@ class Service:
                 got = in_child(conn, (lambda: self.yardstick(bot_py, full, fresh[0], head.get("left"))) if op == "yardstick" else (lambda: self.versus(bot_py, first, *fresh)))
         if "result" in got:
             got["result"]["waited"] = waited
+        # Record exactly which submitted bytes were evaluated, without recording source or bot output.
+        result = got.get("result", {})
+        event = {"op": op, "task": self.task, "sha256": hashlib.sha256(body).hexdigest(),
+                 "ok": result.get("status") == "ok", "wait_s": waited, "elapsed_s": round(time.monotonic() - t0, 3),
+                 "requested_seeds": fresh[0], "requested_full": full}
+        if op == "versus":
+            event.update(seed=fresh[1], first=first)
+        for key in ("rating", "schedule", "games", "step_errors"):
+            if key in result:
+                event[key] = result[key]
+        if any(result.get("simulated", [])):
+            event["simulated"] = result["simulated"]
+        log.info("practice_event %s", json.dumps(event))
         log.info("%s: %s after %.1f s waiting", op, got.get("error") or {k: got["result"].get(k) for k in ("status", "rating", "seconds")}, waited)
         return say(got)
 

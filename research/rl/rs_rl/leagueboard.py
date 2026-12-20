@@ -180,6 +180,31 @@ def accepted(bench: pathlib.Path) -> dict[str, list[str]]:
     return json.loads(f.read_text()) if f.is_file() else {}
 
 
+def practice_summary(path: pathlib.Path, bot: pathlib.Path, task: str) -> dict:
+    """Completed service calls only. Old logs and sessions with no events have no coverage estimate."""
+    if not path.is_file():
+        return {}
+    events = []
+    for line in path.read_text(errors="replace").splitlines():
+        _, marker, body = line.partition("practice_event ")
+        if marker:
+            try:
+                event = json.loads(body)
+            except ValueError:
+                continue
+            if (isinstance(event, dict) and event.get("task") == task and event.get("op") in ("yardstick", "versus")
+                    and isinstance(event.get("sha256"), str) and isinstance(event.get("wait_s"), (float, int))):
+                events.append(event)
+    if not events:
+        return {}
+    tested = {e["sha256"] for e in events if e.get("ok") is True}
+    summary = {"calls": len(events), "successful": sum(e.get("ok") is True for e in events),
+               "distinct_tested": len(tested), "wait_s": round(sum(e["wait_s"] for e in events), 1)}
+    if bot.is_file():
+        summary["submission_tested"] = hashlib.sha256(bot.read_bytes()).hexdigest() in tested
+    return summary
+
+
 def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None, also: dict[str, list[str]] | None = None) -> dict[tuple[str, str], list[dict]]:
     """Each (row, task)'s finished trials, oldest first: each its row's name, model, effort and agent, its bot.py and
     its tokens. A trial whose agent never ran (its environment never came up: no agent result) is no session. With the
@@ -210,10 +235,11 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None, also: di
             # Keep the attempt and its cost even when the verifier never finished.
             died = str(error) if isinstance(error, ValueError) else "missing or invalid verifier files"
             reward = {"reward": None}
+        bot = trial / "artifacts" / "app" / "bot.py"
         found.setdefault((name, r["task_name"]), []).append({
             "name": name, "model": model, "effort": effort, "agent": agent, "trial": str(trial), "job": trial.parent.name,
             "fingerprint": fp, "stale": stale,
-            "bot": trial / "artifacts" / "app" / "bot.py",
+            "bot": bot, "practice": practice_summary(trial.parent / "practice.log", bot, r["task_name"]),
             "tokens": tokens(trial, agent, ctx), "requests": claude_requests(trial) if agent == "claude-code" else [],
             "died": died, "stops": stops(trial),
             "reward": reward["reward"],
@@ -439,6 +465,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
             row.setdefault("sessions", []).append({"task": task, "job": s["job"], "verifier_rating": s["reward"], "fingerprint": s["fingerprint"], "tokens": s["tokens"],
                                                    "cost_usd": cost(s["tokens"], s["model"], prices, s.get("requests")),
                                                    "tool_calls": s["tool_calls"], "runtime_s": s["runtime_s"], "stops": s.get("stops")}
+                                                  | ({"practice": s["practice"]} if s.get("practice") else {})
                                                   | ({"died": s["died"]} if s["died"] else {}))
         if es:  # a task whose every session died is not run: no cell
             row["tasks"][task] = combined(task, [cells[e] | {"job": mine[e]["job"]} for e in es])

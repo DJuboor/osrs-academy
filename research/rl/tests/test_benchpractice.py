@@ -1,4 +1,5 @@
 """The practice service: a session's bot against the hidden panel on the public seeds, numbers alone handed back."""
+import contextlib
 import json
 import pathlib
 import shutil
@@ -157,3 +158,33 @@ def test_runs_wait_for_a_slot_play_one_at_a_time_and_stop_when_the_caller_hangs_
     assert lines[-1]["result"]["status"] == "ok" and lines[-1]["result"]["waited"] >= 3.0
     # And a bot over the size a call may hand over is refused before anything plays
     assert json.loads(raw("u.sock", {"op": "yardstick", "task": TASK, "bytes": bp.MAX_BOT + 1}, b""))["error"].startswith("a bot.py of 1 to")
+
+
+def test_practice_events_identify_the_tested_submission_without_logging_its_code(tmp_path, monkeypatch, caplog):
+    from rs_rl.leagueboard import practice_summary
+
+    service = bp.Service(TASK, tmp_path, tmp_path, tmp_path, tmp_path, [], user=None)
+    monkeypatch.setattr(bp, "in_child", lambda *args: {"result": {"status": "ok", "rating": 1001, "simulated": [5, 111]}})
+    log = tmp_path / "practice.log"
+    bot = tmp_path / "bot.py"
+    bot.write_bytes(b"# candidate one")
+    assert practice_summary(log, bot, TASK) == {}
+
+    def request(body):
+        with contextlib.ExitStack() as stack:
+            client, server = map(stack.enter_context, socket.socketpair())
+            head = {"op": "yardstick", "task": TASK, "bytes": len(body)}
+            client.sendall(json.dumps(head).encode() + b"\n" + body)
+            service.answer(server)
+            return json.loads(client.recv(4096))
+
+    caplog.set_level("INFO", logger=bp.log.name)
+    assert "sha256" not in request(bot.read_bytes())["result"]
+    request(bot.read_bytes())
+    monkeypatch.setattr(bp, "in_child", lambda *args: {"error": "failed"})
+    request(b"# candidate two")
+    assert "candidate one" not in caplog.text
+    log.write_text(caplog.text)
+    assert practice_summary(log, bot, TASK) == dict(calls=3, successful=2, distinct_tested=1, submission_tested=True, wait_s=0)
+    bot.write_bytes(b"# candidate two")
+    assert practice_summary(log, bot, TASK)["submission_tested"] is False
