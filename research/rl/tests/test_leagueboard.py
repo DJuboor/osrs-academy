@@ -17,6 +17,10 @@ def trial(jobs, job, task, model, effort, tokens=(0, 0, 0), bot=True, ran=True):
     (t / "artifacts" / "app").mkdir(parents=True)
     if bot:
         (t / "artifacts" / "app" / "bot.py").write_text("class Bot:\n    def step(self, view):\n        return {}\n")
+    (t / "verifier").mkdir()
+    (t / "verifier/reward.json").write_text('{"reward":900}')
+    (t / "verifier/grade.json").write_text(json.dumps(dict(
+        task=task, status="ok", rating=900, seeds_sha256="abc", seeds_match=True, panel_errors={})))
     (t / "result.json").write_text(json.dumps({
         "task_name": task, "config": {"agent": {"name": "claude-code", "model_name": model, "kwargs": {"reasoning_effort": effort}}},
         "agent_result": {"n_input_tokens": tokens[0], "n_cache_tokens": tokens[1], "n_output_tokens": tokens[2]} if ran else None,
@@ -521,3 +525,36 @@ def test_a_flipped_row_is_the_other_players_side_margins_included():
     from rs_rl.leagueboard import flipped
     row = {"a": "x", "b": "y", "result": "win", "share": 0.75, "for": 90.0, "against": 30.0}
     assert flipped(row) == {"a": "y", "b": "x", "result": "loss", "share": 0.25, "for": 30.0, "against": 90.0}
+
+def test_a_saved_bot_without_a_grade_does_not_compete_with_its_retry(tmp_path):
+    from rs_rl import benchcheck
+
+    (tmp_path / "jad/tests").mkdir(parents=True)
+    (tmp_path / "jad/tests/seeds.sha256").write_text("abc")
+    for job in ("lost", "retry", "invalid", "provider", "wrong", "partial", "bool"):
+        trial(tmp_path, job, "jad", "writer", "")
+        t = tmp_path / job / "jad__x"
+        r = json.loads((t / "result.json").read_text())
+        if job == "lost":
+            r.update(verifier_result=None, exception_info={"exception_type": "RewardFileNotFoundError"})
+        if job == "provider":
+            r["exception_info"] = {"exception_type": "ApiRateLimitError"}
+        if job == "partial":
+            (t / "verifier/reward.json").unlink()
+        if job == "wrong":
+            r["verifier_result"]["rewards"]["reward"] = 901
+        if job in ("invalid", "bool"):
+            value = 0 if job == "invalid" else False
+            r["verifier_result"]["rewards"]["reward"] = value
+            (t / "verifier/reward.json").write_text(json.dumps({"reward": value}))
+            (t / "verifier/grade.json").write_text(json.dumps(dict(
+                task="jad", status="invalid kit", rating=value, seeds_sha256="abc", seeds_match=True)))
+        (t / "result.json").write_text(json.dumps(r))
+        if job in ("retry", "invalid"):
+            benchcheck.result(tmp_path / "jad", t.parent, False)
+        else:
+            with pytest.raises((ValueError, FileNotFoundError)):
+                benchcheck.result(tmp_path / "jad", t.parent, False)
+    attempts = sessions(tmp_path)["writer", "jad"]
+    assert len(attempts) == 7
+    assert {s["job"]: s["reward"] for s in attempts if not s["died"]} == {"retry": 900, "invalid": 0}

@@ -35,22 +35,71 @@ def inputs(task: Path, seeds: Path | None) -> str:
     return sha
 
 
+# Harbor's errors that end a session for a reason of the harness, the network or the provider, not the model's: such a
+# session died, and stays out of its row's ratings (a model's own errors, its context or output overrun or a refusal,
+# and the session's time running out are its own)
+INFRA = {"ApiRateLimitError", "ApiUsageLimitError", "ApiInternalServerError", "ApiOverloadedError", "ApiConnectionClosedError",
+         "ApiResponseStalledError", "UnknownApiError", "ApiProviderResourceNotFoundError", "AgentAuthenticationError",
+         "ModelNotFoundError", "UnsupportedModelParametersError", "NetworkConnectionError", "AgentSetupTimeoutError",
+         "EnvironmentStartTimeoutError", "SandboxBuildFailedError", "HealthcheckError", "CancelledError", "MemoryLimitExceededError"}
+
+
+def throttled(trial: Path) -> bool:
+    """Whether Claude Code's plan refused or throttled a session's requests (a rate_limit_event not "allowed" in its
+    output)."""
+    f = trial / "agent" / "claude-code.txt"
+    if not f.is_file():
+        return False
+    for line in f.read_text(errors="replace").splitlines():
+        if '"rate_limit_event"' in line:
+            try:
+                if (json.loads(line).get("rate_limit_info") or {}).get("status", "allowed") != "allowed":
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
+def verified(root: Path, trial: dict) -> tuple[dict, dict]:
+    """Check a trial against its own receipts. A refit can use a different season's seeds."""
+    exc = (trial.get("exception_info") or {}).get("exception_type")
+    if exc in INFRA:
+        raise ValueError(exc)
+    agent = trial.get("config", {}).get("agent", {}).get("name") or (trial.get("agent_info") or {}).get("name")
+    if agent == "claude-code" and throttled(root):
+        raise ValueError("rate limited")
+    reported = ((trial.get("verifier_result") or {}).get("rewards") or {}).get("reward")
+    if reported is None:
+        raise ValueError(exc or "missing verifier reward")
+    verifier = root / "verifier"
+    grade = json.loads((verifier / "grade.json").read_text())
+    reward = json.loads((verifier / "reward.json").read_text())
+    if grade["task"] != trial["task_name"] or not grade["seeds_sha256"] or grade["seeds_match"] is not True:
+        raise ValueError("wrong task or seeds")
+    if grade.get("seeds_published", grade["seeds_sha256"]) != grade["seeds_sha256"]:
+        raise ValueError("inconsistent published seeds")
+    values = (reward["reward"], grade["rating"], reported)
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in values) or len(set(values)) != 1:
+        raise ValueError("missing or inconsistent reward")
+    if grade["status"] != "ok" and reported != 0:
+        raise ValueError("failed submission with positive reward")
+    if grade.get("panel_errors") or (grade["status"] == "ok" and grade.get("panel_errors") != {}):
+        raise ValueError("panel failed during evaluation")
+    return grade, reward
+
+
 def result(task: Path, job: Path, oracle: bool) -> dict:
     trials = list(job.glob("*/result.json"))
     if len(trials) != 1:
         raise ValueError(f"{job.name}: expected one completed trial, found {len(trials)}")
     trial = json.loads(trials[0].read_text())
-    verifier = trials[0].parent / "verifier"
-    grade = json.loads((verifier / "grade.json").read_text())
-    reward = json.loads((verifier / "reward.json").read_text())
+    grade, reward = verified(trials[0].parent, trial)
     sha = (task / "tests/seeds.sha256").read_text().strip()
-    if trial["task_name"] != task.name or grade["task"] != task.name or grade["seeds_sha256"] != sha or not grade["seeds_match"]:
+    if trial["task_name"] != task.name or grade["seeds_sha256"] != sha:
         raise ValueError("wrong task or seeds")
+    if not oracle and trial.get("agent_result") is None:
+        raise ValueError("missing agent result")
     value = reward["reward"]
-    if not math.isfinite(value) or value != grade["rating"] or value != trial["verifier_result"]["rewards"]["reward"]:
-        raise ValueError("missing or inconsistent reward")
-    if grade.get("panel_errors") or (grade["status"] == "ok" and "panel_errors" not in grade):
-        raise ValueError("panel failed during evaluation")
     if oracle:
         if trial.get("exception_info") or grade["status"] != "ok" or grade["bot_errors"] or value <= 0:
             raise ValueError(f"oracle failed: {grade['status']}, rating {value}, check bot and panel errors")

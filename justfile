@@ -267,7 +267,7 @@ bench *args:
     if [ "${1:-}" = quick ]; then
       [ $# = 1 ] || { echo "usage: just bench quick"; exit 2; }
       cd research/rl || exit 2
-      exec uv run --frozen -q pytest -q tests/test_benchcheck.py tests/test_market.py \
+      exec uv run --frozen -q pytest -q tests/test_benchcheck.py tests/test_leagueboard.py tests/test_market.py \
         tests/test_bench_panels.py::test_the_bot_the_self_check_hands_in_is_the_panels_baseline \
         tests/test_bench_panels.py::test_a_tasks_session_holds_public_seeds_and_no_bot_near_the_baseline \
         tests/test_bench_panels.py::test_the_numbers_a_session_is_told_are_the_codes \

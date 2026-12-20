@@ -39,7 +39,7 @@ from typing import Any
 
 import numpy as np
 
-from . import grade as g
+from . import benchcheck, grade as g
 from .botview import TASKS, bench_tasks, load_bot, schema_of
 from .trading import TASKS as MARKET
 
@@ -100,13 +100,6 @@ def versions(bench: pathlib.Path) -> dict[str, str]:
 TOTAL_WRITES = ("total_cache_creation_input_tokens", "total_cache_write_input_tokens")
 STEP_WRITES = ("cache_creation_input_tokens", "cache_write_input_tokens", "cache_write_tokens", "input_cache_creation")
 WRITES_APART = {"opencode", "rs_rl.benchopencode:OpenCodeKeep"}  # an agent whose prompt tokens leave its cache writes out (the rest count them in)
-# Harbor's errors that end a session for a reason of the harness, the network or the provider, not the model's: such a
-# session died, and stays out of its row's ratings (a model's own errors, its context or output overrun or a refusal,
-# and the session's time running out are its own)
-INFRA = {"ApiRateLimitError", "ApiUsageLimitError", "ApiInternalServerError", "ApiOverloadedError", "ApiConnectionClosedError",
-         "ApiResponseStalledError", "UnknownApiError", "ApiProviderResourceNotFoundError", "AgentAuthenticationError",
-         "ModelNotFoundError", "UnsupportedModelParametersError", "NetworkConnectionError", "AgentSetupTimeoutError",
-         "EnvironmentStartTimeoutError", "SandboxBuildFailedError", "HealthcheckError", "CancelledError", "MemoryLimitExceededError"}
 
 
 def trajectory(trial: pathlib.Path) -> dict | None:
@@ -210,35 +203,24 @@ def sessions(jobs: pathlib.Path, current: dict[str, str] | None = None, also: di
         if stale:
             name += f" (stale {fp[:8]})" if fp else " (stale)"
         ctx = r["agent_result"]
-        exc = (r.get("exception_info") or {}).get("exception_type")
-        died = exc if exc in INFRA else ("rate limited" if agent == "claude-code" and throttled(trial) else None)
+        try:
+            _, reward = benchcheck.verified(trial, r)
+            died = None
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            # Keep the attempt and its cost even when the verifier never finished.
+            died = str(error) if isinstance(error, ValueError) else "missing or invalid verifier files"
+            reward = {"reward": None}
         found.setdefault((name, r["task_name"]), []).append({
             "name": name, "model": model, "effort": effort, "agent": agent, "trial": str(trial), "job": trial.parent.name,
             "fingerprint": fp, "stale": stale,
             "bot": trial / "artifacts" / "app" / "bot.py",
             "tokens": tokens(trial, agent, ctx), "requests": claude_requests(trial) if agent == "claude-code" else [],
             "died": died, "stops": stops(trial),
-            "reward": ((r.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
+            "reward": reward["reward"],
             "tool_calls": tool_calls(trial),
             "runtime_s": runtime(r),
         })
     return found
-
-
-def throttled(trial: pathlib.Path) -> bool:
-    """Whether Claude Code's plan refused or throttled a session's requests (a rate_limit_event not "allowed" in its
-    output)."""
-    f = trial / "agent" / "claude-code.txt"
-    if not f.is_file():
-        return False
-    for line in f.read_text(errors="replace").splitlines():
-        if '"rate_limit_event"' in line:
-            try:
-                if (json.loads(line).get("rate_limit_info") or {}).get("status", "allowed") != "allowed":
-                    return True
-            except ValueError:
-                continue
-    return False
 
 
 def stops(trial: pathlib.Path) -> dict:
