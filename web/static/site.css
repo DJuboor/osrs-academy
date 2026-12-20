@@ -477,6 +477,10 @@ table.ld-table tr.ref td { color: var(--cyan); }
 .task-group + .task-group { border-top: 1px solid #ffffff13; }
 .task-group h3 { margin: 0; }
 .lg-cards { margin: 0; padding: 0; list-style: none; display: flex; gap: 6px; flex-wrap: wrap; }
+@media (min-width: 721px) {
+    .lg-cards[aria-label="Solo PvP"] { display: grid; grid-template-columns: repeat(3, max-content); }
+    .lg-cards[aria-label="Solo PvP"] button { width: 100%; }
+}
 .lg-cards li { margin: 0; }
 .lg-cards button { min-height: 38px; display: flex; align-items: center; gap: 6px; padding: 4px 11px 4px 6px;
     border: 1px solid #76644c; border-radius: 6px; background: linear-gradient(#41382c, #2a241e);
