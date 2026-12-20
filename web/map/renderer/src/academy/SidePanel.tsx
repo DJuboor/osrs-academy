@@ -120,7 +120,7 @@ export const Bar = ({ kind, v, across, text }: { kind: keyof typeof BARS; v?: [n
 
 /** The panel: [d]'s open tab on the panel's stone, its tabs over it, its hitpoints' bar left of it and its prayer's
  *  right (the plugin's defaults); [note] while [d] is not there yet. */
-export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): JSX.Element {
+export function SidePanel({ d, note, inline = false }: { d?: PanelData | null; note: string; inline?: boolean }): JSX.Element {
     const [ready, setReady] = useState(!!IFACES);
     const [tab, setTab] = useState<Tab>("inventory");
     const [peek, setPeek] = useState<Tab>();
@@ -136,29 +136,29 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
     const stones = TABS.filter((t) => tabs.includes(t.tab));
     return (
         <div className="sp-panel">
-            {d?.hp && <Bar kind="hp" v={d.hp} />}
+            {!inline && d?.hp && <Bar kind="hp" v={d.hp} />}
             <div className="sp-column">
             <div className="sp-stones" role="tablist">
                 {stones.map((t) => (
-                    <div
+                    <button type="button" aria-label={t.label}
                         key={t.tab}
                         role="tab"
                         aria-selected={t.tab === open}
                         className="sp-stone"
                         title={t.label + (d?.familiar?.name && t.tab === "familiar" ? `: ${d.familiar.name}` : "")}
                         onClick={() => setTab(t.tab)}
-                        onMouseEnter={() => t.tab !== open && setPeek(t.tab)}
+                        onMouseEnter={() => !inline && t.tab !== open && setPeek(t.tab)}
                         onMouseLeave={() => setPeek(undefined)}
                     >
                         {t.tab === open && <img src="/sprite/ui/1030.png" alt="" />}
                         <img src={`/sprite/ui/${t.icon}.png`} alt="" style={{ left: t.iconX, top: t.iconY }} />
-                    </div>
+                    </button>
                 ))}
             </div>
             <div className="sp-body">
                 <div className="sp-box" style={PANEL_BG}>
                     {d && open ? <Contents d={d} tab={open} ready={ready} /> : <p className="sp-note">{note}</p>}
-                    {d && peek && peek !== open && (
+                    {!inline && d && peek && peek !== open && (
                         <div className="sp-box sp-peek" style={PANEL_BG} aria-hidden>
                             <Contents d={d} tab={peek} ready={ready} />
                         </div>
@@ -166,7 +166,7 @@ export function SidePanel({ d, note }: { d?: PanelData | null; note: string }): 
                 </div>
             </div>
             </div>
-            {d?.prayer && <Bar kind="prayer" v={d.prayer} />}
+            {!inline && d?.prayer && <Bar kind="prayer" v={d.prayer} />}
         </div>
     );
 }

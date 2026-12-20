@@ -16,6 +16,7 @@ import { BOSSES, Game, Sheet, Team, showcased, teamsOf } from "./Game";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { key, kingFaces, sideOnPartner } from "./Partner";
+import { duelLabels } from "./ReplayLabels";
 import { Look, PlayerDraw, Players } from "./Players";
 
 export type Item = { slot?: number; id: number; name: string; count?: number };
@@ -229,8 +230,8 @@ const a = (name: string) => (/^[aeiou]/i.test(name) ? "an " : "a ") + name.toLow
 
 /** The League's tasks as the League page names them (web/static/site.js TASKS). */
 export const TASK_NAMES: Record<string, string> = {
-    "duel-kits": "Duel kits",
-    "duel-byok": "Your own kit",
+    "duel-kits": "Fixed kits",
+    "duel-byok": "BYOK",
     "fight-pit": "Fight Pit",
     "bounty-hunter": "Bounty Hunter",
     wilderness: "Wilderness",
@@ -549,6 +550,7 @@ export class Replay {
             const d = await r.json();
             if (!r.ok || !d?.frames?.length)
                 throw new Error(d?.error || "Unreadable.");
+            d.labels ??= duelLabels(d);
             this.body = d;
             this.roofWas = undefined;
             this.glyphFrom = (d.frames as Frame[]).findIndex((f) => f.n?.some((e) => e.id === GLYPH.npc));
@@ -772,7 +774,7 @@ export class Replay {
         this.renderer.canvas.focus({ preventScroll: true }); // and the arrow keys turn it at once, as the game's do
     }
 
-    /** A fighter clicked: its panel, the camera following it; clicked again, both go and the camera holds the fight. */
+    /** A fighter clicked: the camera follows it. Click again and the camera holds the fight. */
     choose(name: string): void {
         this.picked = true;
         if (this.chosen === name) {
@@ -782,13 +784,6 @@ export class Replay {
             this.chosen = name;
             this.focusOn(name);
         }
-    }
-
-    /** The chosen fighter's panel closed, the camera as it is. */
-    closePanel(): void {
-        this.picked = true;
-        this.chosen = undefined;
-        this.version++;
     }
 
     /** K plays or pauses, the comma and the period step a tick; a tap of Space puts the camera on the focus as it looks

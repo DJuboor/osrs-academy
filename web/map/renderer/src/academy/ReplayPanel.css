@@ -224,20 +224,6 @@
     background: #00d000;
 }
 
-/* what a fighter wears, then its pack's switches, food and potions: as many lines as they take */
-.rp-kit {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 2px;
-    padding-top: 2px;
-}
-
-.rp-kit-label {
-    width: 32px;
-    flex: none;
-}
-
 /* a team game's seat on one line: its name, its weapon and its hitpoints' bar */
 .rp-line-fighter {
     display: flex;
@@ -334,43 +320,6 @@
     padding: 0 4px;
 }
 
-/* a chosen fighter's side panel, left of the dock's column, over the scene */
-.rp-side {
-    position: fixed;
-    right: calc(338px + max(10px, env(safe-area-inset-right)));
-    bottom: 104px; /* over the timeline's strip */
-    z-index: 4;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-}
-
-/* its title bar moves it */
-.rp-side-head {
-    cursor: move;
-    touch-action: none;
-    user-select: none;
-}
-
-/* on a phone, across the middle under the minimap: the dock's column fills the screen's right */
-@media (max-width: 620px) {
-    .rp-side { right: 12px; bottom: min(315px, 48vh); }
-}
-.mobile .rp-side {
-    right: auto;
-    left: 50%;
-    bottom: auto;
-    top: 150px;
-    transform: translateX(-50%);
-}
-
-/* and the roster under it folds to the replay's header while it is open, its x bringing the roster back */
-.mobile .rp-picked .rp-shows,
-.mobile .rp-picked .rp-scroll {
-    display: none;
-}
-
 /* a fight's creatures: under the minimap, clear of the log */
 .rp-npcs {
     position: absolute;
@@ -389,25 +338,6 @@
 .mobile .rp-npcs,
 .mobile .rp-cams {
     display: none;
-}
-
-/* an item with its count drawn over its top left, as the game's inventory draws a stack: yellow on a black shadow */
-.rp-stack {
-    position: relative;
-    flex: none;
-}
-
-.rp-stack b {
-    position: absolute;
-    left: 0;
-    top: -2px;
-    font:
-        16px/1 "OSRS Small",
-        sans-serif;
-    font-weight: normal;
-    color: #ffff00;
-    text-shadow: 1px 1px 0 #000;
-    pointer-events: none;
 }
 
 /* a boss's NPCs: a name and its hitpoints on one line */
@@ -525,14 +455,27 @@
     flex: 1;
 }
 
-/* Prev, Back and Next: one row of one height, however narrow the box */
-.rp-steps {
-    align-items: stretch;
+/* Expansion stays attached to the replay controls. Narrow screens stack the fighters. */
+.live-panel.rp-box.rp-expanded { align-self: flex-end; width: min(448px, 100vw - 24px); }
+.rp-expanded .rp-scroll:has(> .rp-fighter:nth-child(2)):not(:has(> .rp-line-fighter)) {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 202px), 1fr));
 }
-
-.rp-steps .live-button {
-    min-width: 0;
-    white-space: nowrap;
+.rp-expanded .rp-fighter { min-width: 0; }
+.rp-expanded .sp-panel { justify-content: center; margin: 4px 0; }
+.rp-expanded .sp-stones { align-self: center; }
+.rp-steps { align-items: center; border-top: 1px solid #342b20; }
+.rp-steps .live-button { flex: 0 0 32px; min-height: 26px; }
+.rp-steps .live-button:first-child { margin-right: auto; flex-basis: auto; padding: 0 10px; }
+.rp-steps span { color: #fff; text-align: center; min-width: 48px; }
+@media (max-width: 480px) {
+    .live-panel.rp-box.rp-expanded { width: 100%; }
+}
+.mobile .live-panel.live-box.rp-expanded {
+    max-height: min(494px, 100% - 48px);
+}
+@media (min-height: 750px) {
+    .mobile .rp-expanded .rp-scroll { scroll-snap-type: y proximity; }
+    .mobile .rp-expanded .rp-fighter:not(.rp-line-fighter) { scroll-snap-align: start; }
 }
 
 /* the game window: a team game's numbers, a column a side, beside the minimap until moved; the client's overlays' brown
@@ -734,7 +677,7 @@
 .rp-filters select { background: #352d24; border: 1px solid #76644f; padding: 4px 8px; font: inherit; color: #ffcf83; }
 .rp-filters label { color: #e6d9c2; cursor: pointer; }
 .rp-filters input { margin: 0; accent-color: #ff981f; }
-.rp-duel, button.rp-name, .rp-inspect, .rp-compare {
+.rp-duel, button.rp-name, .rp-compare {
     border: 0;
     background: transparent;
     color: #ffbf6a;
@@ -759,7 +702,6 @@
 .rp-who { margin-bottom: 5px; }
 .rp-who button.rp-name { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-who .live-dim { margin-left: auto; white-space: nowrap; font-size: 14px; }
-.rp-inspect { padding: 2px 6px; background: #332c23; border: 1px solid #79674e; }
-.rp-inspect:hover, .rp-compare:hover { color: yellow; }
+.rp-compare:hover { color: yellow; }
 .rp-compare { width: 100%; padding: 5px; border-top: 1px solid #342b20; }
 .rp-shows { padding: 5px; }

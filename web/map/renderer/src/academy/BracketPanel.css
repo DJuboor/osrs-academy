@@ -68,58 +68,14 @@
     margin-top: 6px;
 }
 
-.bk-overview {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    width: 72px;
-}
-
-.bk-all {
-    color: #9a8f7e;
-    font-size: 14px;
-    line-height: 14px;
-}
-
-.bk-bar {
-    position: absolute;
-    width: 9px;
-    background: #4a4034;
-}
-
-.bk-bar.done {
-    background: #ff981f;
-}
-
-.bk-bar.live {
-    background: #ffff00;
-}
-
-.bk-map {
-    cursor: grab;
-    touch-action: none;
-}
-
-.bk-map:active {
-    cursor: grabbing;
-}
-
-.bk-frame {
-    position: absolute;
-    border: 1px solid #ffff00;
-    box-sizing: border-box;
-    pointer-events: none;
-}
-
 .bk-tree {
     min-width: 0;
-    overflow-x: auto;
-    touch-action: pan-x;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    overflow: auto;
+    max-height: min(46vh, 360px);
+    scrollbar-width: thin;
 }
-
+.bk-heads { position: sticky; top: 0; z-index: 1; height: 18px; background: #1e1a15; }
+.bk-side.won, .bk-count strong { color: #ffdc75; font-weight: normal; }
 .bk-head {
     position: absolute;
     color: #9a8f7e;
@@ -179,7 +135,7 @@
 }
 
 .bk-side.lost {
-    color: #7d7364;
+    color: #afa596;
 }
 
 .bk-side.wait {
@@ -195,6 +151,7 @@
 }
 
 .bk-name {
+    text-overflow: ellipsis;
     flex: 1;
     overflow: hidden;
 }

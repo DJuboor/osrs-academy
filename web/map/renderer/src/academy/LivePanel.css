@@ -360,6 +360,7 @@
 }
 
 .sp-stone {
+    border: none; padding: 0; background: transparent;
     position: relative;
     width: 38px;
     height: 36px;

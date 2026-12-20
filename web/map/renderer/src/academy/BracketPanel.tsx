@@ -1,13 +1,9 @@
-// academy: a tournament's bracket over its whole-tournament replay (?tournament=<id>), top centre of the map: its kit,
-// seats and pot, every round a column (an 8-seat bracket whole; a bigger one an overview of every round's bars beside the
-// four pairs around the one being watched), the pair being watched outlined, the pairs before it decided and those
-// after it still to play. It follows the replay from pair to pair; a click on a pair plays it. A big bracket's overview
-// is looked around by its frame (a press or a drag there shows those pairs, and they stay while the replay plays on,
-// until a pair is picked); the bar under the bracket is a slider over its matches. Its title bar moves it.
+// Tournament replay. The bracket shows all recorded results. The outline follows playback.
 import { useEffect, useRef, useState } from "react";
 
 import { PHONE } from "./Entity";
-import { shortName } from "./Replay";
+import { releases, shortName } from "./Replay";
+import { kitLabel } from "./ReplayLabels";
 import { Dragged, useDrag } from "./ReplayPanels";
 import type { ReplayRow } from "./ReplayPanels";
 import "./BracketPanel.css";
@@ -33,8 +29,6 @@ export type Bracket = {
 const W = 116; // a pair's box
 const GAP = 26; // between two rounds' columns
 const ROW = 40; // a pair's height with the space under it
-const OV_H = 152; // the overview's height
-
 /** A round said by its pairs: the Final, the Semifinals, the Quarterfinals, else the Round of 16, 32 or 64. */
 export const roundName = (pairs: number) =>
     pairs === 1 ? "Final" : pairs === 2 ? "Semifinals" : pairs === 4 ? "Quarterfinals" : `Round of ${pairs * 2}`;
@@ -62,8 +56,8 @@ const placed: Dragged = {};
 export function BracketPanel(props: { bracket: Bracket; watching?: string; pick: (m: BracketMatch) => void }): JSX.Element {
     const { bracket: b, watching, pick } = props;
     const [open, setOpen] = useState(!PHONE); // a phone's screen is narrower than the bracket: its header until opened
-    // where this tournament's overview frame was put, and the match the slider is held over
-    const [view, setView] = useState<{ of: string; r: number; start: number }>();
+    const [, setReady] = useState(false);
+    useEffect(() => { void releases().then(() => setReady(true)); }, []);
     const [held, setHeld] = useState<number>();
     const drag = useDrag(placed);
     const n = b.seats;
@@ -72,64 +66,39 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
     const at = order.findIndex(([r, i]) => b.rounds[r][i].id != null && b.rounds[r][i].id === watching);
     // where the replay is: the pair it plays; with none (its link not yet one of the pairs) the first still to play
     const w = at >= 0 ? at : order.findIndex(([r, i]) => !b.rounds[r][i].decided);
-    const pos = new Map(order.map(([r, i], k) => [`${r}/${i}`, k]));
     const state = (r: number, i: number): State => {
-        const k = pos.get(`${r}/${i}`)!;
-        if (k === w && at >= 0) return "live";
-        return b.rounds[r][i].decided && (w < 0 || k < w) ? "done" : "todo";
+        const m = b.rounds[r][i];
+        if (m.id && m.id === watching) return "live";
+        return m.decided ? "done" : "todo";
     };
     const [cur, curIdx] = w >= 0 ? order[w] : [R - 1, 0];
-    const pairs = (r: number) => n >> (r + 1);
-
-    // a side as the box says it: known once the pair that sends it through is decided (the first round's from the seats)
-    const side = (r: number, i: number, s: "a" | "b") => {
-        const m = b.rounds[r][i];
-        if (r === 0 || state(r - 1, 2 * i + (s === "a" ? 0 : 1)) === "done") return m[s] ? shortName(m[s]) : m.decided || r === 0 ? "bye" : null;
-        return null;
-    };
-
-    const focus = n > 8;
-    const looked = focus && view && view.of === b.id ? view : undefined;
-    const c0 = focus ? (looked ? looked.r : cur) : 0;
-    const cols = Math.min(3, R - c0);
-    const start = focus ? (looked ? looked.start : Math.floor(curIdx / 4) * 4) : 0;
-    // the overview under the pointer: its round's column, and the four pairs of it around that height
-    const look = (e: React.PointerEvent<HTMLDivElement>) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        const r = Math.max(0, Math.min(R - 1, Math.floor((e.clientX - box.left) / 12)));
-        const i = Math.max(0, Math.min(pairs(r) - 1, Math.floor(((e.clientY - box.top) / OV_H) * pairs(r))));
-        setView({ of: b.id, r, start: Math.floor(i / 4) * 4 });
-    };
-    const shown = (c: number) => (focus ? Math.min(4 >> c, pairs(c0 + c)) : pairs(c0 + c));
+    const pairs = (r: number) => b.rounds[r].length;
     const heads: JSX.Element[] = [];
     const lines: JSX.Element[] = [];
     const nodes: JSX.Element[] = [];
     const ys: number[][] = [];
-    for (let c = 0; c < cols; c++) {
-        const r = c0 + c;
-        const first = start >> c;
+    for (let r = 0; r < R; r++) {
         heads.push(
-            <span key={c} className={"bk-head" + (r === cur ? " on" : "")} style={{ left: c * (W + GAP) }}>
+            <span key={r} className={"bk-head" + (r === cur ? " on" : "")} style={{ left: r * (W + GAP) }}>
                 {roundName(pairs(r))}
             </span>,
         );
         ys.push([]);
-        for (let k = 0; k < shown(c); k++) {
-            const i = first + k;
+        for (let i = 0; i < pairs(r); i++) {
             const m = b.rounds[r][i];
             const st = state(r, i);
-            const y = c === 0 ? k * ROW : (ys[c - 1][2 * k] + ys[c - 1][2 * k + 1]) / 2;
-            ys[c].push(y);
-            const won = (s: "a" | "b") => st === "done" && m.winner != null && m[s] === m.winner && (s === "a" || m.a !== m.b);
+            const y = r === 0 ? i * ROW : (ys[r - 1][2 * i] + ys[r - 1][2 * i + 1]) / 2;
+            ys[r].push(y);
+            const won = (s: "a" | "b") => m.winner != null && m[s] === m.winner && (s === "a" || m.a !== m.b);
             const line = (s: "a" | "b") => {
-                const name = side(r, i, s);
-                const lost = st === "done" && !won(s);
+                const name = m[s] ? shortName(m[s]) : m.decided || r === 0 ? "bye" : null;
+                const lost = m.decided && !won(s);
                 const withdrew = lost && m.walkover && name && name !== "bye";
-                const cls = st === "live" ? "" : st === "todo" ? (name ? " wait" : " none") : won(s) ? "" : " lost";
+                const cls = won(s) ? " won" : lost ? " lost" : name ? " wait" : " none";
                 return (
                     <span className={"bk-side" + cls + (withdrew ? " withdrew" : "")}>
-                        <span className="bk-name">{withdrew ? `${name}, withdrew` : name ?? "—"}</span>
-                        <span className="bk-hp">{won(s) && !m.walkover && m.left != null ? m.left : ""}</span>
+                        <span className="bk-name" title={withdrew ? `${name} withdrew` : name ?? undefined}>{name ?? "—"}</span>
+                        <span className="bk-hp">{withdrew ? "WD" : won(s) && !m.walkover && m.left != null ? m.left : ""}</span>
                     </span>
                 );
             };
@@ -139,11 +108,10 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                     disabled={!m.id}
                     key={`${r}/${i}`}
                     className={"bk-match " + st + (m.id ? " fought" : "")}
-                    style={{ left: c * (W + GAP), top: y }}
+                    style={{ left: r * (W + GAP), top: y }}
                     title={m.id ? `Watch: ${m.title}` : undefined}
                     onClick={() => {
                         if (!m.id) return;
-                        setView(undefined);
                         pick(m);
                     }}
                 >
@@ -151,11 +119,11 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                     {line("b")}
                 </button>,
             );
-            if (c > 0) {
-                const x0 = (c - 1) * (W + GAP) + W;
-                const y1 = ys[c - 1][2 * k] + 17;
-                const y2 = ys[c - 1][2 * k + 1] + 17;
-                const lc = (j: number) => (state(r - 1, 2 * i + j) === "done" ? "#ff981f" : "#5d5447");
+            if (r > 0) {
+                const x0 = (r - 1) * (W + GAP) + W;
+                const y1 = ys[r - 1][2 * i] + 17;
+                const y2 = ys[r - 1][2 * i + 1] + 17;
+                const lc = (j: number) => (b.rounds[r - 1][2 * i + j].decided ? "#ff981f" : "#5d5447");
                 lines.push(
                     <div key={`${r}/${i}/a`} className="bk-line" style={{ left: x0, top: y1, width: 13, height: 1, background: lc(0) }} />,
                     <div key={`${r}/${i}/b`} className="bk-line" style={{ left: x0, top: y2, width: 13, height: 1, background: lc(1) }} />,
@@ -170,33 +138,13 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
         const el = tree.current;
         if (!el) return;
         const active = el.querySelector<HTMLElement>(".bk-match.live");
-        el.scrollLeft = active && !looked ? active.offsetLeft : 0;
-    }, [open, watching, looked]);
-    const treeW = cols * W + (cols - 1) * GAP;
-    const treeH = shown(0) * ROW - ROW + 34;
-
-    // the overview of a big bracket: a bar a pair, a column a round, framed where the detail is
-    const bars: JSX.Element[] = [];
-    for (let r = 0; focus && r < R; r++) {
-        const slot = OV_H / pairs(r);
-        for (let i = 0; i < pairs(r); i++) {
-            const st = state(r, i);
-            bars.push(
-                <div
-                    key={`${r}/${i}`}
-                    className={"bk-bar " + st}
-                    style={{ left: r * 12, top: Math.round(i * slot + slot * 0.15), height: Math.max(1, Math.round(slot * 0.7)) }}
-                />,
-            );
+        if (active) {
+            el.scrollLeft = active.offsetLeft - (el.clientWidth - W) / 2;
+            el.scrollTop = active.offsetTop - (el.clientHeight - ROW) / 2;
         }
-    }
-    const slot0 = OV_H / pairs(c0);
-    const frame = {
-        left: c0 * 12 - 2,
-        top: Math.round(start * slot0) - 2,
-        width: Math.min(3, R - c0) * 12 + 1,
-        height: Math.round(Math.min(4, pairs(c0)) * slot0) + 4,
-    };
+    }, [open, watching]);
+    const treeW = R * W + (R - 1) * GAP;
+    const treeH = pairs(0) * ROW - ROW + 34;
 
     // the slider runs over the matches that were fought (a bye or a walkover has nothing to watch): the one under the
     // pointer while it is held, played on release
@@ -211,20 +159,17 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
     };
     const seek = (j: number) => {
         const to = fought[j];
-        if (!to) return;
-        setView(undefined);
-        if (to.id !== watching) pick(to);
+        if (to && to.id !== watching) pick(to);
     };
-    const then = c0 + cols < R ? `Then ${Array.from({ length: R - c0 - cols }, (_, j) => roundName(pairs(c0 + cols + j))).join(", then the ")}` : "";
     const stage = w >= 0 ? roundName(pairs(cur)) + (pairs(cur) > 1 ? ` · ${curIdx + 1}` : "") : b.winner ? `${shortName(b.winner)} won` : "";
     return (
-        <section ref={drag.ref} className="bk-panel" aria-label="Tournament bracket" style={{ width: open ? (focus ? 84 : 0) + treeW + 20 : undefined, ...drag.style }}>
+        <section ref={drag.ref} className="bk-panel" aria-label="Tournament bracket" style={{ width: open ? treeW + 20 : undefined, ...drag.style }}>
             <div className="bk-top" {...drag.head}>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M4 2h8v3a4 4 0 0 1-8 0zM4 3H1.5v1.5A2.5 2.5 0 0 0 4 7M12 3h2.5v1.5A2.5 2.5 0 0 1 12 7M8 9v3M5 14h6" fill="none" stroke="#ffcc00" strokeWidth="1.6" />
                 </svg>
                 <span className="bk-title">Tournament</span>
-                {b.kit && <span className="bk-chip">{b.kit}</span>}
+                {b.kit && <span className="bk-chip">{kitLabel(b.arena, b.kit)}</span>}
                 <span className="bk-chip seats">{n} seats</span>
                 {!!b.pot && <span className="bk-chip pot">{coins(b.pot)} pot</span>}
                 <span className="bk-stage">{stage}</span>
@@ -235,27 +180,8 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
             {open && (
                 <>
                     <div className="bk-body">
-                        {focus && (
-                            <div className="bk-overview">
-                                <span className="bk-all">All {n}</span>
-                                <div
-                                    className="bk-map"
-                                    role="img"
-                                    aria-label="The whole bracket: played, being watched, still to play; press or drag to look around it"
-                                    style={{ position: "relative", width: 72, height: OV_H }}
-                                    onPointerDown={(e) => {
-                                        e.currentTarget.setPointerCapture(e.pointerId);
-                                        look(e);
-                                    }}
-                                    onPointerMove={(e) => e.buttons & 1 && look(e)}
-                                >
-                                    {bars}
-                                    <div className="bk-frame" style={frame} />
-                                </div>
-                            </div>
-                        )}
                         <div className="bk-tree" ref={tree}>
-                            <div style={{ position: "relative", height: 16, width: treeW }}>{heads}</div>
+                            <div className="bk-heads" style={{ width: treeW }}>{heads}</div>
                             <div style={{ position: "relative", width: treeW, height: treeH }}>
                                 {lines}
                                 {nodes}
@@ -291,10 +217,9 @@ export function BracketPanel(props: { bracket: Bracket; watching?: string; pick:
                             <div className="bk-now" style={{ left: `${Math.round(share * 100)}%` }} />
                         </div>
                         <span className="bk-count">
-                            Match {Math.min(k + 1, total)} of {total}
+                            {b.winner && <strong>{shortName(b.winner)} won · </strong>}Match {Math.min(k + 1, total)} of {total}
                         </span>
                     </div>
-                    {then && <div className="bk-then">{then}</div>}
                 </>
             )}
         </section>
