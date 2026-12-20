@@ -17871,6 +17871,9 @@ class Bot:
     freeze_first = True
 
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("fist-of-guthix", gold, levels)
         if gold in self.melee_brackets:
             stats, gear, items = MELEE_KITS[gold]
             ammo, count = (16040, 750) if gold is None else (0, 0)

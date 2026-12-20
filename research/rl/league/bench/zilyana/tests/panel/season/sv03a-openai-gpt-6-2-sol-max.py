@@ -95,6 +95,9 @@ def overhead(player, npcs, boss_due, ranged, magic_level):
 
 class Bot:
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("zilyana", gold, levels)
         return [TEAMS[levels]]
 
     def _setup(self, view):

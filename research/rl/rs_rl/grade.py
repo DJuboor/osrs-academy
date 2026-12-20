@@ -64,6 +64,7 @@ import numpy as np
 
 from . import trading
 from .botview import SIZES, TASKS, Schema, asked, load_bot, played_in, schema_of, seated
+from .byok import TASK_FAMILIARS as FAMILIARS
 from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
@@ -567,12 +568,6 @@ ARENAS: dict[str, Arena] = {
     "rise-of-the-six": Arena("score", TEAM, TRIP_TICKS, _solo("KernelSeatEnv", "boss_six", TEAM_ARGS)),
 }
 GAME_ENVS = ("castle-wars", "stealing-creation", "clan-wars", "fight-pit", *SIZES)
-# the familiars a boss task's seat may bring (a loadout's familiar=; Boss.SUMMONS, rs_rl.kernel.SUMMONS): the Fight Caves
-# and the Inferno take none (their zones refuse followers); the steel titan, a combat familiar, fights in the kernel's
-# one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the Six) offer the others
-PARTY_FAMILIARS = ("yak", "unicorn", "tortoise", "bunyip")
-FAMILIARS = {"graardor": ("yak", "unicorn", "titan", "tortoise", "bunyip"), "zilyana": ("yak", "unicorn", "titan", "tortoise", "bunyip"),
-             "corp": PARTY_FAMILIARS, "kalphite-king": PARTY_FAMILIARS, "rise-of-the-six": PARTY_FAMILIARS}
 
 
 def kits_of(task: str, seeds: dict, j: int) -> list | None:

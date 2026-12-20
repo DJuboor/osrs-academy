@@ -272,18 +272,8 @@ class Bot:
                              ((4151, 14670, *bgear),), magic=True, food=8, combo=3,
                              pots=(1, 1, 1, 0, 0, 1), more=more, boosts='14,15')
             return runners(runner, 8) + [battlemage] * 4 + [lighter] * 6 + [battlemage] * 4 + [mage] * 2
-        common = (7462, 6585, 18717, 15663, 16308)
-        mage = kit((99,) * 7, (16329, 20990, 20986, *common),
-                   ((16012, 18593, 18739, *common),), magic=True, ammo=(9245, 1700),
-                   food=8, combo=3, pots=(0, 0, 0, 1, 1, 2), more=more, curses=True)
-        runner = kit((99,) * 7, (16012, 18593, 18739, *common),
-                     ((16329, 20990, 20986, *common),), magic=True, ammo=(9245, 1700),
-                     food=8, combo=3, pots=(0, 0, 0, 1, 1, 2), more=more, curses=True)
-        battlemage = kit((99,) * 7, (16329, 20990, 20986, *common),
-                         ((19749, 16310, 16311, 7462, 6585, 17759, 15663, 16303),),
-                         magic=True, food=7, combo=3, pots=(1, 1, 0, 0, 0, 2),
-                         more=more, boosts='48', curses=True)
-        return runners(runner, 8) + [battlemage] * 4 + [mage] * 6 + [battlemage] * 4 + [mage] * 2
+        from rs_rl.byok import anchor
+        return anchor("castle-wars", gold, levels)
 
     def step(self, view):
         c = view.castlewars.array

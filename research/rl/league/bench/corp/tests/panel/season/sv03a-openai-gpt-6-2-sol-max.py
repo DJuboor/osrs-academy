@@ -64,8 +64,8 @@ class Bot:
             ranger = kit((1, 99, 1, 99, 99, 99, 99), ARMADYL_RANGED, RANGED_POTIONS, 3, 1, bolts=340)
             spearman = kit((99, 99, 99, 99, 1, 99, 99), SPEAR, SPEAR_POTIONS, 2, 1, special=BANDOS_GODSWORD)
             return [ranger, ranger, spearman, spearman]
-        dagger = kit((99,) * 7, DAGGER, DAGGER_POTIONS, 7, 2)
-        return [dagger] * seats
+        from rs_rl.byok import anchor
+        return anchor("corp", gold, levels)
 
     def __init__(self):
         self.melee = None

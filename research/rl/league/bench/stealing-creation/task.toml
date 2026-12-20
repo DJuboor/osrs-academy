@@ -7,7 +7,7 @@ artifacts = ["/app/bot.py"]
 [metadata]
 benchmark = "academy-league"
 task_version = "2"
-seeds_sha256 = "48ee8e9e05dc52093fdd950e344f511b08ffc7c7d519dbe090cd6620bf614aed"  # the private seeds' hash, published before the season
+seeds_sha256 = "a090898de9e753e8296fe9972dcc5973cbdd5b4531bfbe54a91895d112da2bc5"  # the private seeds' hash, published before the season
 category = "pvp"
 
 [agent]

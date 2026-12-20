@@ -50,13 +50,8 @@ def footprint_gap(x, y, kx, ky):
 class Bot:
     def team(self, gold, levels, seats):
         if gold is None:
-            stats = (99,) * 7
-            # The lead fighter carries extra healing. Two Bandos specials drain the King's Defence.
-            tank = kit(stats, MAX_FIGHTER, (1, 1, 1, 0, 12, 8), 2, 1,
-                       familiar="yak", spec=SARADOMIN_GODSWORD)
-            fighters = [kit(stats, MAX_FIGHTER, (2, 2, 1, 0, 11, 7), 2, 1, familiar="yak", spec=spec)
-                        for spec in (BANDOS_GODSWORD, SARADOMIN_GODSWORD, BANDOS_GODSWORD)]
-            return [tank, *fighters]
+            from rs_rl.byok import anchor
+            return anchor("kalphite-king", gold, levels)
         if gold >= 120_000_000:
             stats = (1, 86, 1, 99, 99, 70, 98)
             return [kit(stats, ARMADYL_RANGER, (0, 0, 2, 2, 12, 7), 3, 1, (RUBY_BOLTS, 560), "yak")] * seats

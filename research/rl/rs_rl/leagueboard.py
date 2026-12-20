@@ -66,6 +66,7 @@ def fingerprint(task: str, bench: pathlib.Path) -> str:
     files += sorted(p for p in env.rglob("*") if p.is_file() and "__pycache__" not in p.parts
                     and p.relative_to(env).parts[0] != "snapshot")
     if task not in MARKET:
+        files += [rl / "rs_rl" / f for f in ("byok.py", "byok_items.json", "teams.json")]
         files += sorted(p for p in (rl / "kernel" / "src").rglob("*") if p.is_file())
     h = hashlib.sha256()
     for f in files:

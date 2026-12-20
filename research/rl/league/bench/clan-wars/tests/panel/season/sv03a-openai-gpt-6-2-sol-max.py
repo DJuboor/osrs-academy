@@ -207,6 +207,9 @@ class Bot:
         self.reach = 49
 
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("clan-wars", gold, levels)
         return list(TEAM_ROSTERS[levels][:seats])
 
     def step(self, view):

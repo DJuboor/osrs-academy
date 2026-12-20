@@ -269,6 +269,24 @@ def test_each_panel_members_team_is_one_its_brackets_take(task):
             assert team is None or byok.refused(task, team, gold, levels, seats) is None, (path.name, byok.refused(task, team, gold, levels, seats))
 
 
+@pytest.mark.parametrize("task", sorted(byok.BRACKETS))
+def test_season_opponents_bring_legal_teams_in_the_bot_sandbox(task):
+    # A refused team silently plays in the anchor kit. Check the answer before substitution.
+    panel = BENCH / task / "tests" / "panel"
+    for name in json.loads((panel / "panel.json").read_text()).get("season", []):
+        path = panel / "season" / f"{name}.py"
+        player = g.Sandboxed(name, path, task)
+        try:
+            for gold, levels in byok.BRACKETS[task]:
+                seats = g.ARENAS[task].team
+                team = player.team(gold, levels, seats)
+                assert not player.failed, (name, gold, player.failed)
+                if team is not None:
+                    byok.sealed(task, team, gold, levels, seats)
+        finally:
+            player.close()
+
+
 @kernel
 def test_a_kit_over_its_budget_or_its_rules_is_refused():
     text, worth = byok.ladder_anchor("max")

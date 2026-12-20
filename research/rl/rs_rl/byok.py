@@ -78,6 +78,12 @@ SKILLING = ("mining", "woodcutting", "fishing", "hunter", "smithing", "crafting"
             "construction", "summoning", "agility", "thieving")
 # the boss tasks: the generals' rooms (one player) and the parties'
 GENERALS, PARTIES = ("graardor", "zilyana"), ("corp", "kalphite-king", "rise-of-the-six")
+# the familiars a boss task's seat may bring (a loadout's familiar=; Boss.SUMMONS, rs_rl.kernel.SUMMONS): the Fight Caves
+# and the Inferno take none (their zones refuse followers); the steel titan, a combat familiar, fights in the kernel's
+# one-player rooms only, so the team rooms (the Corporeal Beast's party, the King, the Six) offer the others
+PARTY_FAMILIARS = ("yak", "unicorn", "tortoise", "bunyip")
+TASK_FAMILIARS = {**dict.fromkeys(GENERALS, ("yak", "unicorn", "titan", "tortoise", "bunyip")),
+                  **dict.fromkeys(PARTIES, PARTY_FAMILIARS)}
 # what their rooms play as the world does (the kernel's boss.rs, gwd.rs and pvm.rs): the weapons whose special the attack
 # head swings, the staves the one spell (Blood Barrage, at this Magic level) is cast from, the foods the food head eats
 BOSS_SPECIALS = (11696, 11698, 11700, 11694, 14484, 1215, 11235, 1305, 1434)
@@ -371,9 +377,8 @@ def check(k: dict, budget: int | None, levels: int | None = None) -> int:
 
 def rules(task: str, k: dict) -> None:
     """What [task]'s own door asks of a character's kit [k] beyond check's rules; why not: a KitError."""
-    from .grade import FAMILIARS as TAKES
-    if k["familiar"] and k["familiar"] not in TAKES.get(task, ()):
-        raise KitError(f"familiar={k['familiar']}: {task} takes " + (f"one of {TAKES[task]}" if task in TAKES else "no familiar"))
+    if k["familiar"] and k["familiar"] not in TASK_FAMILIARS.get(task, ()):
+        raise KitError(f"familiar={k['familiar']}: {task} takes " + (f"one of {TASK_FAMILIARS[task]}" if task in TASK_FAMILIARS else "no familiar"))
     if task in GENERALS + PARTIES:
         boss_rules(task, k)
     if task != "stealing-creation" and k["skills"]:
@@ -527,7 +532,6 @@ def describe(task: str) -> list[str]:
     if task not in BRACKETS:
         return []
     from .grade import ARENAS
-    from .grade import FAMILIARS as TAKES
     n = ARENAS[task].team
     out = ["", "## The team", f"team(gold, levels, seats) answers {n} loadout text{'s, one a seat' if n > 1 else ''}, asked once a bracket before any fight. "
            f"{'A side' if n > 1 else 'A fighter'}'s brackets: " + "; ".join(words(gold, lv) for gold, lv in BRACKETS[task]) + ".",
@@ -538,8 +542,8 @@ def describe(task: str) -> list[str]:
         out.append("At a boss sets= is the set worn and, at most, the special's weapon (" + ", ".join(items()[i]["name"] for i in BOSS_SPECIALS if task in PARTIES or i != ZAMORAK_GODSWORD)
                    + "), items= is empty, boosts= names one prayer or none for the best its levels reach, and food= is " + ", ".join(items()[i]["name"].lower() for i in BOSS_FOODS)
                    + (f"; book=ancient;runes=1 casts Blood Barrage from {' or '.join(items()[i]['name'] for i in BOSS_STAVES)} at {BARRAGE} Magic." if task in PARTIES else "."))
-    if task in TAKES:
-        out.append("It may end in ;familiar=NAME: " + ", ".join(f"{f} ({FAMILIARS[f][0]} Summoning levels, {familiar_price(f):,} coins)" for f in TAKES[task]) + ".")
+    if task in TASK_FAMILIARS:
+        out.append("It may end in ;familiar=NAME: " + ", ".join(f"{f} ({FAMILIARS[f][0]} Summoning levels, {familiar_price(f):,} coins)" for f in TASK_FAMILIARS[task]) + ".")
     if task == "stealing-creation":
         out.append("Nothing is brought into the game: sets, items and supplies are empty, and ;skills= gives its levels in " + ", ".join(SKILLING) + ".")
     return out

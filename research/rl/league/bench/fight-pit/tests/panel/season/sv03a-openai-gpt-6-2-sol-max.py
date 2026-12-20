@@ -45,6 +45,9 @@ class Bot:
         self.sprint = True
 
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("fight-pit", gold, levels)
         bracket = {1_000_000: 0, 10_000_000: 1, 100_000_000: 2, None: 3}[gold]
         return [LOADOUTS[bracket]]
 

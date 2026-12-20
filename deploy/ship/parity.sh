@@ -80,8 +80,10 @@ docker run --rm --network host --cpu-shares 128 -v rlpool-uv:/root/.cache/uv -v 
       again=""; case $t in jad|zuk|*:*) ;; *) again="tests/test_bench_parity.py::test_a_seed_plays_the_same_each_time_on_the_engine[$t]";; esac
       RS_BENCH_WORLD=http://127.0.0.1:$((7938 + k)) uv run --no-sync -q pytest -q -p no:cacheprovider -s \
         "tests/test_bench_parity.py::test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine[$t]" $again > /tmp/$t.log 2>&1
-      if grep -q " passed" /tmp/$t.log && ! grep -q -e failed -e error /tmp/$t.log; then printf "parity: %s alike\n%s\n" $t "$(grep -h "^$t: " /tmp/$t.log | sed "s/^/  /")"
-      else echo "parity: $t DIFFERS"; grep -E "^E |AssertionError|Error" /tmp/$t.log | head -5; touch /tmp/differs; fi
+      rc=$?
+      expected=1; [ -z "$again" ] || expected=2
+      if [ "$rc" = 0 ] && grep -q "^$expected passed in " /tmp/$t.log; then printf "parity: %s alike\n%s\n" $t "$(grep -h "^$t: " /tmp/$t.log | sed "s/^/  /")"
+      else echo "parity: $t DIFFERS"; tail -12 /tmp/$t.log; touch /tmp/differs; fi
     done) & done
   wait; [ ! -e /tmp/differs ]'
 EOF

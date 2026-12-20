@@ -9,7 +9,7 @@ their own), so on a lockstep world one seed plays the same each time it is playe
 a seed played to its end (the Inferno's up to 80,000 ticks), so a run of them takes hours at the default seeds.
 
 Runs on the host beside a lockstep world from this tree, not lean, that plays nothing else meanwhile (RS_BENCH_WORLD=
-http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8, at most its practice seeds): one
+http://127.0.0.1:7938, ACADEMY_TOKEN its operator token where it has one; RS_BENCH_SEEDS seeds a task, default 8, cycling its practice kits on fresh rolls): one
 seed's fight on the engine scores anywhere in a wide spread (Graardor's first practice seed 2.3 to 6.9 over 16 plays), so
 the means are compared over enough seeds that the spread's own estimate holds (deploy/ship/parity.sh, `just research rl
 parity`)."""
@@ -57,10 +57,24 @@ def with_familiar(task: str, gold: int, levels: int, familiar: str) -> list[str]
     kits = [{**byok.parse(t), "familiar": familiar} for t in byok.anchor(task, gold, levels)]
     for k in kits:
         k["food"] = (k["food"][0], k["food"][1] - 2)
-    while sum(map(byok.total_level, kits)) > levels:  # the highest levels of all, one at a time
-        k = max(kits, key=lambda k: max(k["stats"]))
-        k["stats"][k["stats"].index(max(k["stats"]))] -= 1
-    return [byok.text(k) for k in kits]
+    # Drop only levels the loadout can spare. An illegal kit would silently
+    # put the original anchor in the fight without the requested familiar.
+    for _ in range(sum(map(byok.total_level, kits)) - levels):
+        for level, seat, skill in sorted(((level, i, j) for i, k in enumerate(kits)
+                                          for j, level in enumerate(k["stats"])), reverse=True):
+            if level <= (10 if skill == 3 else 1):
+                continue
+            k = kits[seat]
+            k["stats"][skill] -= 1
+            try:
+                byok.rules(task, k)
+                byok.check(k, None)
+                break
+            except byok.KitError:
+                k["stats"][skill] += 1
+        else:
+            raise ValueError(f"{task}: cannot fit {familiar} in {levels} levels")
+    return byok.sealed(task, [byok.text(k) for k in kits], gold, levels, len(kits))
 
 
 def kernel_games(task: str, bot, seeds: dict, n: int, other=None) -> list[dict]:
@@ -146,12 +160,22 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
         bot = tmp_path / "baseline.py"
         bot.write_text(text)
     seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
-    n = min(SEEDS, len(seeds["brackets"])) if "brackets" in seeds else SEEDS  # no more than its practice seeds hold
-    seeds |= {"n": n} | ({"brackets": seeds["brackets"][:n]} if "brackets" in seeds else {})
+    n = SEEDS
+    assert n >= 2, "parity needs at least two seeds to estimate variance"
+    # The world uses master + j and the kernel draws by batch index. Repeat only
+    # the practice loadouts when a larger sample is requested, never the rolls.
+    for key in ("brackets", "kits"):
+        if key in seeds:
+            pool = seeds[key]
+            seeds[key] = [pool[j % len(pool)] for j in range(n)]
+    seeds["n"] = n
+    print(f"{case}: {n} seeds")
     player = Local("baseline", load_bot(str(bot)), Schema(task))
     # When the kernel plays it and the engine plays each seed
     world = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
                          against=against and [str(against)], player=f"rlpar{TASKS.index(case)}") for j in range(n)]
+    for j, run in enumerate(world):
+        assert not run["failed"] and not run["errors"], (case, j, run["failed"], run["error"])
     differ = []
     if ARENAS[task].kind == "score":
         facts: dict = {}
@@ -169,6 +193,7 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
                 continue
             k = np.array([g[key] for g in games], float)
             differ.append(alike(case, key, k, np.array([of(w) for w in world], float), SHARE * max(abs(k.mean()), 1.0)))
+    assert not player.errors, (case, player.error)
     # Then each measure's means agree within three standard errors of the two
     assert not any(differ), f"{case}: " + "; ".join(d for d in differ if d)
 
@@ -182,6 +207,8 @@ def test_a_seed_plays_the_same_each_time_on_the_engine(task):
     # When the engine plays it twice
     runs = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), 0, seeds, scripted=True, record=False,
                         player=f"rlrep{TASKS.index(task)}") for _ in range(2)]
+    for run in runs:
+        assert not run["failed"] and not run["errors"], (task, run["failed"], run["error"])
     # Then both play the same fight: its score, its length and the hitpoints dealt
     a, b = ({k: r[k] for k in ("score", "steps", "dealt")} for r in runs)
     print(f"{task}: seed 0 twice {a} {b}")

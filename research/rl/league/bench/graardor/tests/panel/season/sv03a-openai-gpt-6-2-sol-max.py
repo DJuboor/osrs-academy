@@ -39,6 +39,9 @@ class Bot:
         self.unblocked_hits = []
 
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("graardor", gold, levels)
         return [TEAMS[levels]]
 
     def step(self, view):

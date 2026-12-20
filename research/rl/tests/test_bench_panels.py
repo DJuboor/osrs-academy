@@ -50,6 +50,13 @@ ALL = sorted(t for t in TASKS if (BENCH / t / "task.toml").exists())
 
 
 @pytest.mark.parametrize("task", ALL)
+def test_the_bot_the_self_check_hands_in_is_the_panels_baseline(task):
+    # Given a task's solution (what `just bench oracle` hands in) and its panel's baseline
+    # Then they are one bot, so the self-check rates it about 1000
+    assert (BENCH / task / "solution" / "bot.py").read_text() == (BENCH / task / "tests" / "panel" / "baseline.py").read_text()
+
+
+@pytest.mark.parametrize("task", ALL)
 def test_a_tasks_session_holds_public_seeds_and_no_bot_near_the_baseline(task):
     # Given the task's environment (all of it the session's)
     env = BENCH / task / "environment"

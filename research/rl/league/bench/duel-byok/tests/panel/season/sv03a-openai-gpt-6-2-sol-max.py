@@ -13,6 +13,9 @@ DEFAULT_TACTICS = (True, 0.78, 19, 15, 21, 8, 43)
 
 class Bot:
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("duel-byok", gold, levels)
         return [LOADOUTS[levels]]
 
     def _setup(self):

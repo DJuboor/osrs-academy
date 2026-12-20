@@ -514,7 +514,8 @@ class Bot:
 
     def team(self, gold, levels, seats):
         if gold is None:
-            return [MAX]
+            from rs_rl.byok import anchor
+            return anchor("bounty-hunter", gold, levels)
         return [LOW if gold <= 1_000_000 else MID if gold <= 10_000_000 else HIGH]
 
     def read_kit(self, view):

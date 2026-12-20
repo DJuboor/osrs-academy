@@ -112,6 +112,9 @@ class Bot:
         self.style_votes = [[0, 0, 0] for _ in range(12)]
 
     def team(self, gold, levels, seats):
+        if gold is None:
+            from rs_rl.byok import anchor
+            return anchor("wilderness", gold, levels)
         return [TEAMS[gold]]
 
     def initialize(self, s, o):
