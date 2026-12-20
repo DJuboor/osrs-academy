@@ -1,5 +1,6 @@
 package rt4;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
@@ -21,5 +22,20 @@ public class AcademyHullTest {
 		assertNotNull(hull);
 		Rectangle r = hull.getBounds();
 		assertEquals(new Rectangle(100, 100, 10, 20), r);
+	}
+
+	@Test
+	public void hdOmitsUnusedVerticesAndFacesOutsideTheDrawList() {
+		RawModel m = new RawModel(6, 3, 0);
+		m.vertexCount = 6;
+		m.triangleVertexA = new int[] {0, 0, 0};
+		m.triangleVertexB = new int[] {1, 1, 1};
+		m.triangleVertexC = new int[] {2, 3, 4};
+		int[] faces = {2, 1, 0}; // the first two are submitted, the last is outside the draw list
+		int[] refs = {2, 2, 0, 1, 1, 0, 0};
+		m.triangleAlpha = null;
+		assertArrayEquals(new boolean[] {true, true, false, true, true, false}, GlModel.visibleVertices(m, faces, 2, refs));
+		m.triangleAlpha = new byte[] {0, -1, 0};
+		assertArrayEquals(new boolean[] {true, true, false, false, true, false}, GlModel.visibleVertices(m, faces, 2, refs));
 	}
 }

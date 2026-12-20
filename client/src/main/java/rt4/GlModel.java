@@ -155,6 +155,24 @@ public final class GlModel extends Model {
 	/** academy: the vertices of the faces it shows, for RuneLite's hulls (null: all of them); a face of alpha -1 is drawn clear and is no part of the hull, as in software mode. */
 	private boolean[] hullVertices;
 
+	/** Only submitted faces contribute to the clickbox. Raw models can have unused vertices and
+	 * faces skipped by the texture provider. Before the offsets are accumulated they count references. */
+	static boolean[] visibleVertices(RawModel model, int[] faces, int count, int[] references) {
+		if (model.triangleAlpha == null) {
+			int v = 0;
+			while (v < model.vertexCount && references[v] > 0) v++;
+			if (v == model.vertexCount) return null;
+		}
+		boolean[] visible = new boolean[model.vertexCount];
+		for (int t = 0; t < count; t++) {
+			int i = faces[t];
+			if (model.triangleAlpha == null || model.triangleAlpha[i] != -1) {
+				visible[model.triangleVertexA[i]] = visible[model.triangleVertexB[i]] = visible[model.triangleVertexC[i]] = true;
+			}
+		}
+		return visible;
+	}
+
 	@OriginalMember(owner = "client!td", name = "Y", descriptor = "Lclient!ql;")
 	public GlBuffer vertexBuffer;
 
@@ -219,14 +237,7 @@ public final class GlModel extends Model {
 				this.vertexOffsets[model.triangleVertexC[i]]++;
 			}
 		}
-		if (model.triangleAlpha != null || model.triangleInfo != null) { // academy: which vertices the hull goes round
-			this.hullVertices = new boolean[model.vertexCount];
-			for (int i = 0; i < model.triangleCount; i++) {
-				if ((model.triangleInfo == null || model.triangleInfo[i] != 2) && (model.triangleAlpha == null || model.triangleAlpha[i] != -1)) {
-					this.hullVertices[model.triangleVertexA[i]] = this.hullVertices[model.triangleVertexB[i]] = this.hullVertices[model.triangleVertexC[i]] = true;
-				}
-			}
-		}
+		this.hullVertices = visibleVertices(model, triOrder, this.triangleCount, this.vertexOffsets);
 		@Pc(115) long[] sortKeys = new long[this.triangleCount];
 		@Pc(117) int j;
 		@Pc(125) int k;
