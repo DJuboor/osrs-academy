@@ -4,7 +4,8 @@ replay). The players' worlds record none (league_bench is a fixtures world's), s
 
     python -m rs_rl.benchkept --url http://localhost:7797 --board league.json --out DIR
 
-Only the board's Bench rows' runs are taken (a run's bot is its row's name: rs_rl.confirm --name), as the world lists them:
+Only the board's Bench rows' runs are taken (a run's bot is its row's name after its lab, "gpt-6.2-sol@max": rs_rl.confirm
+--name takes no slash), as the world lists them:
 each row's latest of a task. A replay already in the folder is not asked for again; one no longer listed is removed.
 """
 from __future__ import annotations
@@ -45,7 +46,7 @@ def main() -> None:
     ap.add_argument("--board", type=pathlib.Path, required=True, help="the board the site shows (league.json)")
     ap.add_argument("--out", type=pathlib.Path, required=True)
     a = ap.parse_args()
-    rows = {r["name"] for r in json.loads(a.board.read_text())["rows"] if r.get("kind") == "bench"}
+    rows = {r["name"].split("/")[-1] for r in json.loads(a.board.read_text())["rows"] if r.get("kind") == "bench"}
     items = export(a.url, rows, a.out)
     print(f"{len(items)} fights of {len({i['a'] for i in items})} rows in {a.out}")
 

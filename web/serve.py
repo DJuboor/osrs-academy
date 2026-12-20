@@ -676,7 +676,8 @@ class Site:
 
     def bench_fights(self) -> dict[tuple[str, str], tuple[str, float]]:
         """The Bench's fights kept on the default world: a replay's id and when it was played (ms) by whose bot it is (a
-        board row's name) and its task, the latest of each; none while the world is down."""
+        board row's name after its lab, "gpt-6.2-sol@max": a recording's name takes no slash) and its task, the latest of
+        each; none while the world is down."""
         status, d = self.league_replays({"view": "bench"})
         return {(i["a"], i["arena"]): (i["id"], i["at"]) for i in sorted(d["items"], key=lambda i: i["at"])} if status == 200 else {}
 
@@ -1896,7 +1897,7 @@ def trace_panel(board: dict, model: str, task: str, world: int, fights: dict[tup
         inner = f'{e(row_name(x, board))} <b>{"-" if v is None else round(v)}</b>'
         if job(x, task):
             return f'<a class="tr-chip {cls}" href="{e(link(x["model"], task))}" data-tr{' aria-current="true"' if x is r else ""}>{inner}</a>'
-        if found := fights.get((x["name"], task)):
+        if found := fights.get((x["name"].split("/")[-1], task)):
             return f'<a class="tr-chip {cls}" href="{e(watch(found))}">▶ {inner}</a>'
         return f'<span class="tr-chip {cls}">{inner}</span>'
     ran = {x.get("model") for x in on_task}
@@ -1919,7 +1920,7 @@ def trace_panel(board: dict, model: str, task: str, world: int, fights: dict[tup
         spent = {k: sum(b - a for kind, a, b in d.get("spans", []) if kind == k) for k in SPANS}
         key = "".join(f'<span class="tr-key {k}">{SPANS[k]} {clock(v)}</span>' for k, v in spent.items() if v)
         play, at = "", "Its trades" if task in trading_tasks() else "Watch its bot"
-        if to := f'/bench/economy?{urlencode({"model": model})}#{task}' if task in trading_tasks() else watch(found) if (found := fights.get((r["name"], task))) and found[1] > session_start(d["job"]) else "":
+        if to := f'/bench/economy?{urlencode({"model": model})}#{task}' if task in trading_tasks() else watch(found) if (found := fights.get((r["name"].split("/")[-1], task))) and found[1] > session_start(d["job"]) else "":
             play = f'<a class="btn tr-watch" href="{e(to)}" title="The bot it handed in, on a public practice seed">▶ {at}</a>'
         main = (f'<div class="tr-side"><span class="dim">{what}</span>'
                 f'<div class="chart tr-chart" data-trace="{e(json.dumps(trace_chart(d)))}" role="img" aria-label="{what} over the session\'s 30 minutes"></div>'
