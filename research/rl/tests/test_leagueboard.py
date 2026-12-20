@@ -39,7 +39,8 @@ def test_a_row_is_a_model_at_an_effort_level_with_every_session_it_finished_a_ta
     assert sorted(found) == [("anthropic/claude-opus-5-5@high", "jad"), ("anthropic/claude-opus-5-5@low", "jad")]
     high = found[("anthropic/claude-opus-5-5@high", "jad")]
     assert [s["job"] for s in high] == ["a", "b"] and high[1]["tokens"] == {"input": 1000, "cached": 400, "output": 50}
-    assert not found[("anthropic/claude-opus-5-5@low", "jad")][0]["bot"].exists()
+    missing = found[("anthropic/claude-opus-5-5@low", "jad")][0]
+    assert not missing["bot"].exists() and missing["died"] == "graded bot missing from saved artifacts"
 
 
 def test_a_models_task_cell_is_its_sessions_mean_its_interval_widened_by_their_spread():

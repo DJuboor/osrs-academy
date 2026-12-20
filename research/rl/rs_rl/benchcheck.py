@@ -85,6 +85,8 @@ def verified(root: Path, trial: dict) -> tuple[dict, dict]:
         raise ValueError("failed submission with positive reward")
     if grade.get("panel_errors") or (grade["status"] == "ok" and grade.get("panel_errors") != {}):
         raise ValueError("panel failed during evaluation")
+    if grade["status"] == "ok" and not (root / "artifacts/app/bot.py").is_file():
+        raise ValueError("graded bot missing from saved artifacts")
     return grade, reward
 
 

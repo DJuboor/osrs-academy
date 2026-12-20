@@ -45,6 +45,11 @@ def test_a_completed_job_alone_is_no_oracle_pass(tmp_path):
     grade = dict(task="jad", seeds_sha256="abc", seeds_match=True, status="ok", rating=1001,
                  interval=[980, 1020], panel_errors={}, bot_errors=0)
     (verifier / "grade.json").write_text(json.dumps(grade))
+    with pytest.raises(ValueError, match="graded bot missing"):
+        benchcheck.result(task, job, True)
+    bot = verifier.parent / "artifacts/app/bot.py"
+    bot.parent.mkdir(parents=True)
+    bot.write_text("class Bot: pass")
     assert benchcheck.result(task, job, True)["reward"] == 1001
     (verifier / "grade.json").write_text(json.dumps(grade | {"panel_errors": {"season": 1}}))
     with pytest.raises(ValueError, match="panel"):
