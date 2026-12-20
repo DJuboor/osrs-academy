@@ -61,12 +61,12 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     fun openFor(player: Player, itemView: ShopItemView = defaultShopItemView)
     {
         val cont = getContainer(player)
-        listenerInstances[player.details.uid]?.let(cont.listeners::remove)
-        listenerInstances[player.details.uid] = ShopListener(player, itemView)
+        detach(player)
+        openInterface(player, Components.SHOP_TEMPLATE_620)
         setInterfaceText(player, title, 620, 22)
         setAttribute(player, "shop", this)
         setAttribute(player, "shop-cont", cont)
-        openInterface(player, Components.SHOP_TEMPLATE_620)
+        setAttribute(player, LISTENER, ShopListener(player, itemView))
         player.interfaceManager.openSingleTab(Component(Components.SHOP_TEMPLATE_SIDE_621))
         showStock(player)
         logShop("Opening shop [Title: $title, Player: ${player.username}]")
@@ -79,7 +79,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     // academy: this shop's stock in the window the player has open, in place of the tab it showed; the window stays open
     fun switchTo(player: Player)
     {
-        getAttribute<Container?>(player, "shop-cont", null)?.listeners?.remove(listenerInstances[player.details.uid])
+        detach(player)
         setAttribute(player, "shop", this)
         setAttribute(player, "shop-cont", getContainer(player))
         showStock(player)
@@ -89,14 +89,14 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     private fun showStock(player: Player)
     {
         val cont = getAttribute<Container?>(player, "shop-cont", null) ?: return
-        cont.listeners.add(listenerInstances[player.details.uid])
+        cont.listeners.add(getAttribute<ShopListener?>(player, LISTENER, null) ?: return)
 
         val settings = IfaceSettingsBuilder()
                 .enableOptions(0..9)
                 .build()
 
         player.packetDispatch.sendIfaceSettings(settings, 23, Components.SHOP_TEMPLATE_620, 0, cont.capacity())
-        player.packetDispatch.sendRunScript(150, "IviiiIsssssssss", "", "", "", "", "Buy X", "Buy 10", "Buy 5", "Buy 1", "Value", -1, 0, 4, 10, 92, (620 shl 16) or 23)
+        player.packetDispatch.sendRunScript(150, "IviiiIsssssssss", "", "", "", "", "Buy X", "Buy 10", "Buy 5", "Buy 1", "Value", -1, 0, cont.capacity() / COLUMNS, COLUMNS, 92, (620 shl 16) or 23)
         player.packetDispatch.sendInterfaceConfig(620, 23, false)
         player.packetDispatch.sendInterfaceConfig(620, 29, tabs.isNotEmpty())
         for (hidden in 24..27) player.packetDispatch.sendInterfaceConfig(620, hidden, true)
@@ -111,39 +111,25 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         cont.refresh()
     }
 
-    public fun getContainer(player: Player) : Container
-    {
-        val container = if(getServerConfig().getBoolean(Shops.personalizedShops, false) && !forceShared)
-            stockInstances[player.details.uid] ?: generateStockContainer().also { stockInstances[player.details.uid] = it }
-        else
-            stockInstances[ServerConstants.SERVER_NAME.hashCode()] ?: generateStockContainer().also { stockInstances[ServerConstants.SERVER_NAME.hashCode()] = it }
+    private fun stockKey(player: Player): Int =
+        if (!forceShared && getServerConfig().getBoolean(Shops.personalizedShops, false)) player.details.uid
+        else ServerConstants.SERVER_NAME.hashCode()
 
-        val listener = listenerInstances[player.details.uid]
-
-        if(listener != null && listener.player != player)
-        {
-            container.listeners.remove(listener)
-        }
-
-        if(listener == null || listener.player != player)
-        {
-            listenerInstances[player.details.uid] = ShopListener(player)
-        }
-
-        return container
-    }
+    fun getContainer(player: Player): Container = stockInstances.getOrPut(stockKey(player)) { generateStockContainer() }
 
     fun getVisibleStockItem(player: Player, slot: Int): Item?
     {
         val container = getAttribute<Container?>(player, "shop-cont", null) ?: return null
         val item = container[slot] ?: return null
-        val listener = listenerInstances[player.details.uid] ?: return item
+        val listener = getAttribute<ShopListener?>(player, LISTENER, null) ?: return item
         return listener.view(item)
     }
 
     private fun generateStockContainer(): Container
     {
-        val container = Container(40, ContainerType.SHOP)
+        // Keep the stock grid and script 150 in sync. Ali has 41 items before quest filtering.
+        val rows = max(4, (stock.size + COLUMNS - 1) / COLUMNS)
+        val container = Container(rows * COLUMNS, ContainerType.SHOP)
         for(item in stock) {
             container.add(Item(item.itemId,item.amount))
             restockRates[item.itemId] = item.restockRate
@@ -154,33 +140,40 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 
     fun restock()
     {
-        stockInstances.filter { needsUpdate[it.key] == true }.forEach{ (player,cont) ->
-            for(i in 0 until cont.capacity())
-            {
-                if(cont[i] == null) continue
-                if(stock.size < i + 1) {
-                    // academy: what players sold a general store drains away: a tenth of the pile, at least one, every 100 ticks
-                    if(GameWorld.ticks % PLAYER_STOCK_DRAIN_TICKS == 0) {
-                        val left = cont[i].amount - max(1, cont[i].amount / 10)
-                        if(left < 1) cont.replace(null, i, false)
-                        else { cont[i].amount = left; cont.event.flag(i, cont[i]) }
-                    }
+        if (needsUpdate.isEmpty()) return
+        val dirty = needsUpdate.entries.iterator()
+        while (dirty.hasNext()) {
+            val entry = dirty.next()
+            val cont = stockInstances[entry.key]
+            if (cont == null || !entry.value) {
+                dirty.remove()
+                continue
+            }
+            var pending = false
+            var changed = false
+            for (i in 0 until cont.capacity()) {
+                val item = cont[i] ?: continue
+                val base = stock.getOrNull(i)
+                val target = base?.amount ?: 0
+                val rate = base?.restockRate ?: PLAYER_STOCK_DRAIN_TICKS
+                if (rate <= 0 || item.amount == target) continue
+                if (GameWorld.ticks % rate != 0) {
+                    pending = true
                     continue
                 }
-                if(stock[i].restockRate == 0) continue
-                if(GameWorld.ticks % stock[i].restockRate != 0) continue
-
-                if(cont[i].amount < stock[i].amount){
-                    cont[i].amount++
-                    cont.event.flag(i, cont[i])
+                // Player stock drains by a tenth. Native stock moves one unit towards its normal level.
+                val left = if (base == null) item.amount - max(1, item.amount / 10)
+                    else item.amount + target.compareTo(item.amount)
+                if (left <= 0 && base == null) cont.replace(null, i, false)
+                else {
+                    item.amount = left
+                    cont.event.flag(i, item)
+                    if (left != target) pending = true
                 }
-                else if(cont[i].amount > stock[i].amount){
-                    cont[i].amount--
-                    cont.event.flag(i, cont[i])
-                }
-                if(cont[i].amount != stock[i].amount) needsUpdate[player] = true
+                changed = true
             }
-            cont.update()
+            if (!pending) dirty.remove()
+            if (changed) cont.update()
         }
     }
 
@@ -218,7 +211,14 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 
     /** academy: a coin shop sells nothing for less than high alchemy pays for it, the diary discount included: the item values'
      *  remap (platform.market.Values) put some stock under its alchemy, and buying it out to alch made coins (E1). */
-    private fun alchFloor(id: Int, price: Int): Int = if (currency == Items.COINS_995) max(price, itemDefinition(id).getAlchemyValue(true)) else price
+    private fun alchFloor(id: Int, price: Int): Int {
+        if (currency != Items.COINS_995) return price
+        val floor = max(price, itemDefinition(id).getAlchemyValue(true))
+        val unit = content.item.RunePackPlugin.contents(id)
+        if (unit < 0) return floor
+        val def = itemDefinition(unit)
+        return max(floor, content.item.RunePackPlugin.SIZE * max(def.getAlchemyValue(true), basePrice(def)))
+    }
 
     fun getSellPrice(player: Player, slot: Int): Pair<Container?,Item>
     {
@@ -399,11 +399,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                 if (cost.id == Items.COINS_995) platform.market.CoinFlow.outOf(player, "shops", cost.amount.toLong()) // academy: coins out of the people (E-9)
                 if (currency != Items.COINS_995) content.system.CollectionLog.obtain(player, item.id, item.amount) // academy: a reward shop's purchase (Castle Wars tickets) goes in the collection log
 
-                if(getServerConfig().getBoolean(Shops.personalizedShops, false)){
-                    needsUpdate[player.details.uid] = true
-                } else {
-                    needsUpdate[ServerConstants.SERVER_NAME.hashCode()] = true
-                }
+                needsUpdate[stockKey(player)] = true
             }
         }
         else
@@ -501,14 +497,11 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             // academy: the shop keeps what it is sold, its own stock or not (2009), for anyone to buy; on Questing it is deleted
             if (container != null && !content.minigame.questing.QuestingRules.staticShops()) {
                 // academy: the Smuggler's goods go to the tab that stocks their kind, whichever is open
-                val kept = if (smuggler) (content.minigame.dungeoneering.Smuggler.tab(tabs, item.id)?.getContainer(player) ?: container) else container
+                val shop = if (smuggler) content.minigame.dungeoneering.Smuggler.tab(tabs, item.id) ?: this else this
+                val kept = if (shop === this) container else shop.getContainer(player)
                 kept.add(item)
                 kept.refresh()
-            }
-            if(getServerConfig().getBoolean(Shops.personalizedShops, false)){
-                needsUpdate[player.details.uid] = true
-            } else {
-                needsUpdate[ServerConstants.SERVER_NAME.hashCode()] = true
+                shop.needsUpdate[shop.stockKey(player)] = true
             }
         }
 
@@ -549,7 +542,21 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     }
 
 	companion object {
-		val listenerInstances = HashMap<Int, ShopListener>()
+		private const val COLUMNS = 10
+		private const val LISTENER = "shop-listener"
+
+        private fun detach(player: Player) {
+            val listener = getAttribute<ShopListener?>(player, LISTENER, null) ?: return
+            getAttribute<Container?>(player, "shop-cont", null)?.listeners?.remove(listener)
+        }
+
+        fun close(player: Player) {
+            detach(player)
+            player.removeAttribute(LISTENER)
+            player.removeAttribute("shop-cont")
+            player.removeAttribute("shop")
+        }
+
 		const val PLAYER_STOCK_DRAIN_TICKS = 100 // academy
 		// academy: 620's tabs for a window of several stocks (the cache tool's SHOP_TABS): tab i's layer is TAB + i while
 		// another is open and TAB + 3 + i while it is the open one

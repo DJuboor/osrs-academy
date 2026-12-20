@@ -446,4 +446,32 @@ class ShopTests {
         Assertions.assertEquals(Int.MAX_VALUE - expected, testPlayer.inventory.getAmount(Items.COINS_995).toLong())
         Assertions.assertTrue(ms < 1000, "took $ms ms")
     }
+
+    @Test fun anIronmanCanBuyAndOpenRunePacks() {
+        val shop = TestUtils.getMockShop("Packs", false, false, Item(16670, 30))
+        testIronman.inventory.add(Item(995, 20000))
+        shop.openFor(testIronman)
+        val stock = shop.getContainer(testIronman)
+        assertTransactionSuccess(shop.buy(testIronman, 0, 2))
+        Assertions.assertEquals(28, stock[0].amount)
+        content.item.RunePackPlugin.open(testIronman, 16670, true)
+        Assertions.assertEquals(200, testIronman.inventory.getAmount(556))
+        Shop.close(testIronman)
+        Assertions.assertTrue(stock.listeners.none { it is core.game.shops.ShopListener })
+        Assertions.assertNull(testIronman.attributes["shop-cont"])
+    }
+
+    @Test fun fifthRowIsBuyableAndRestockingSleepsAtFullStock() {
+        val contents = Array(41) { core.game.shops.ShopItem(554 + it, 3, 1) }
+        val shop = Shop("Large", contents, forceShared = true)
+        val stock = shop.getContainer(testPlayer)
+        Assertions.assertEquals(594, stock[40]?.id)
+        testPlayer.setAttribute("shop-cont", stock)
+        testPlayer.inventory.add(Item(995, 100000))
+        assertTransactionSuccess(shop.buy(testPlayer, 40, 1))
+        Assertions.assertEquals(2, stock[40].amount)
+        shop.restock()
+        Assertions.assertEquals(3, stock[40].amount)
+        Assertions.assertTrue(shop.needsUpdate.isEmpty())
+    }
 }

@@ -837,6 +837,14 @@ private val SKILLING_CAPE_LOOK = OsrsLook(45713, 45714, 45715, zoom = 2128, xan 
 
 /** Mirrors content.skill.slayer.RewardItems and content.system.CollectorItems; SlayerRewardsTest and CollectorsTest fail if they drift apart. */
 val NEW_OBJS = listOf(
+    NewObj(16670, from = 7960, name = "Air rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1700),
+    NewObj(16671, from = 7960, name = "Water rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1700),
+    NewObj(16672, from = 7960, name = "Earth rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1700),
+    NewObj(16673, from = 7960, name = "Fire rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1700),
+    NewObj(16674, from = 7960, name = "Mind rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1700),
+    NewObj(16675, from = 7960, name = "Chaos rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 14000),
+    NewObj(16676, from = 7960, name = "Vial of water pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1000),
+    NewObj(16677, from = 7960, name = "Eye of newt pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 500),
     NewObj(14659, from = 5509, name = "Rune pouch", options = listOf("Open", "Empty", "Configure", null, "Drop")), // a small essence pouch
     NewObj(14660, from = 5514, name = "Enhanced rune pouch", options = listOf("Open", "Empty", "Configure", null, "Drop")), // a giant essence pouch
     NewObj(14661, from = 7960, name = "Seed box", options = listOf("Fill", "Empty", "Check", null, "Drop")), // Etceteria's empty box
