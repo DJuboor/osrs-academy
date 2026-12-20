@@ -7,7 +7,6 @@ import core.api.lock
 import core.api.registerLogoutListener
 import core.api.removeAttribute
 import core.api.removeScenery
-import core.api.runTask
 import core.api.runWorldTask
 import core.api.sendMessage
 import core.api.setAttribute
@@ -111,8 +110,9 @@ object Zulrah {
     @JvmStatic fun fight(player: Player): Fight? = getAttribute<Fight?>(player, ATTR_FIGHT, null)
 
     /** One player's fight in their copy of the shrine. */
-    class Fight(val player: Player, val base: Location, val regionIds: Set<Int>) {
-        val rotation = RandomFunction.random(ZulrahRotation.ROTATIONS.size)
+    class Fight(val player: Player, val base: Location, val regionIds: Set<Int>, private val drawRotation: () -> Int) {
+        var rotation = drawRotation()
+            private set
         var phase = 0
         /** Whole rotations played. */
         var cycles = 0
@@ -133,6 +133,10 @@ object Zulrah {
         fun inShrine(entity: Entity): Boolean = entity.location.regionId in regionIds
 
         fun spot(s: ZulrahRotation.Spot): Location = local(MIDDLE.x + s.dx, MIDDLE.y + s.dy)
+
+        // Player actions replace their individual pulse. Dives, spawns and impacts belong to the
+        // encounter and must survive a walk, attack, or auto-retaliation during the delay.
+        private fun ongoing() = !over && player.isActive && fight(player) === this && inShrine(player)
 
         /** Rises in the middle, green, and plays the rotation. */
         fun begin() {
@@ -191,7 +195,7 @@ object Zulrah {
             val prayer = if (magic) PrayerType.PROTECT_FROM_MAGIC else PrayerType.PROTECT_FROM_MISSILES
             val hit = if (!accurate || player.prayer.get(prayer)) 0 else RandomFunction.random((if (magic) MAGIC_MAX else RANGED_MAX) + 1)
             player.impactHandler.manualHit(z, hit, HitsplatType.NORMAL, delay)
-            if (accurate) runWorldTask(delay) { if (!over) Venom.apply(player, z) }
+            if (accurate) runWorldTask(delay) { if (ongoing()) Venom.apply(player, z) }
             return 3
         }
 
@@ -201,8 +205,8 @@ object Zulrah {
             val at = target()
             z.face(player)
             z.animate(WHIPS[i % 2])
-            runTask(player, 5) {
-                if (over || z.skills.lifepoints <= 0) return@runTask
+            runWorldTask(5) {
+                if (!ongoing() || z.skills.lifepoints <= 0) return@runWorldTask
                 if (abs(player.location.x - at.x) <= 1 && abs(player.location.y - at.y) <= 1) {
                     player.impactHandler.manualHit(z, RandomFunction.random(WHIP_DAMAGE.first, WHIP_DAMAGE.last + 1), HitsplatType.NORMAL)
                     stun(player, WHIP_STUN)
@@ -224,7 +228,7 @@ object Zulrah {
             } else listOf(player.location.transform(-1, -1, 0), randomIslandTile().transform(-1, -1, 0))
             for (t in tiles) {
                 Projectile.create(z.centerLocation, t.transform(1, 1, 0), CLOUD_ORB, 85, 0, 30, 70, 16, 0).send()
-                runWorldTask(3) { if (!over) cloudAt(t) }
+                runWorldTask(3) { if (ongoing()) cloudAt(t) }
             }
             return 3
         }
@@ -240,8 +244,8 @@ object Zulrah {
             z.animate(SPIT)
             val t = randomIslandTile()
             Projectile.create(z.centerLocation, t, SNAKELING_ORB, 85, 0, 30, 70, 16, 0).send()
-            runTask(player, 3) {
-                if (over) return@runTask
+            runWorldTask(3) {
+                if (!ongoing()) return@runWorldTask
                 val s = NPC.create(if (RandomFunction.random(2) == 0) SNAKELING_MELEE else SNAKELING_MAGIC, t)
                 s.setRespawn(false)
                 setAttribute(s, ATTR_FIGHT, this)
@@ -267,12 +271,16 @@ object Zulrah {
             diving = true
             z.animate(DIVE)
             val nextPhase = ZulrahRotation.next(rotation, phase)
-            if (nextPhase <= phase) cycles++
-            openingClouds = 0
-            phase = nextPhase
-            val p = ZulrahRotation.ROTATIONS[rotation][phase]
-            runTask(player, 3) {
-                if (over || z.skills.lifepoints <= 0) return@runTask
+            runWorldTask(3) {
+                if (!ongoing() || z.skills.lifepoints <= 0) return@runWorldTask
+                // The green closing barrage doubles as the next opener. A fresh draw can repeat.
+                if (nextPhase <= phase) {
+                    cycles++
+                    rotation = drawRotation()
+                }
+                openingClouds = 0
+                phase = nextPhase
+                val p = ZulrahRotation.ROTATIONS[rotation][phase]
                 if (z.id != p.form.npc) z.transformWithHpCarryover(p.form.npc)
                 teleport(z, spot(p.spot))
                 z.animate(SURFACE)
@@ -301,6 +309,7 @@ object Zulrah {
 
         /** Zulrah's death: its snakelings and clouds go with it, and the kill is counted. */
         fun killed() {
+            if (over) return
             over = true
             for (s in snakelings) if (s.isActive) s.clear()
             snakelings.clear()
@@ -332,19 +341,21 @@ object Zulrah {
     private var zoneConfigured = false
 
     /** The boat's crossing: a fresh shrine for [player], Zulrah rising a few ticks after they land. */
-    @JvmStatic fun enter(player: Player) {
+    @JvmStatic fun enter(player: Player) = enter(player) { RandomFunction.random(ZulrahRotation.ROTATIONS.size) }
+
+    internal fun enter(player: Player, drawRotation: () -> Int) {
         fight(player)?.end()
         val regions = DynamicRegion.create(SOURCE)
         if (!zoneConfigured) { ZoneBuilder.configure(ShrineZone); zoneConfigured = true }
         regions.forEach { ShrineZone.registerRegion(it.id) }
-        val fight = Fight(player, regions.first().baseLocation, regions.map { it.id }.toSet())
+        val fight = Fight(player, regions.first().baseLocation, regions.map { it.id }.toSet(), drawRotation)
         setAttribute(player, ATTR_FIGHT, fight)
         setAttribute(player, VISITED, true)
         registerLogoutListener(player, LOGOUT) { p -> fight(p)?.end(); p.location = ZulAndra.SHORE }
         lock(player, 4)
         teleport(player, fight.local(ARRIVE))
         sendMessage(player, "The priestess rows you to Zulrah's shrine, then hurriedly paddles away.")
-        runTask(player, 3) { if (fight(player) === fight) fight.begin() }
+        runWorldTask(3) { if (fight(player) === fight && player.isActive && fight.inShrine(player)) fight.begin() }
     }
 
     /**
@@ -385,7 +396,7 @@ object Zulrah {
         override fun leave(e: Entity, logout: Boolean): Boolean {
             val player = e as? Player ?: return true
             val f = fight(player) ?: return true
-            if (!logout) runTask(player, 1) { if (fight(player) === f && !f.inShrine(player)) f.end() }
+            if (!logout) runWorldTask(1) { if (fight(player) === f && !f.inShrine(player)) f.end() }
             return true
         }
     }
