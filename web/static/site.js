@@ -1053,7 +1053,8 @@ async function openLadder() {
         const fixed = arenas.find(a => a.arena === 'duel-kits');
         const own = arenas.filter(a => a.arena.startsWith('duel-byok/'));
         const budget = $('#ld-budget');
-        budget.innerHTML = own.map(a => `<option value="${esc(a.arena)}">${esc(a.tab || a.arena)}</option>`).join('');
+        let bracket = own[0]?.arena;
+        budget.innerHTML = own.map(a => `<button type="button" data-v="${esc(a.arena)}">${esc(a.tab || a.arena)}</button>`).join('');
         seg.innerHTML = (fixed ? '<button type="button" data-v="fixed">Fixed kits</button>' : '')
             + (own.length ? '<button type="button" data-v="own">BYOK</button>' : '');
         const more = $('#ld-rated .ld-more');
@@ -1081,10 +1082,14 @@ async function openLadder() {
                 b.setAttribute('aria-pressed', String(on));
             }
             budget.hidden = !ownKit;
-            draw(ownKit ? budget.value : fixed.arena);
+            for (const b of budget.children) {
+                b.classList.toggle('on', b.dataset.v === bracket);
+                b.setAttribute('aria-pressed', String(b.dataset.v === bracket));
+            }
+            draw(ownKit ? bracket : fixed.arena);
         }
         for (const b of seg.children) b.addEventListener('click', () => select(b.dataset.v === 'own'));
-        budget.addEventListener('change', () => draw(budget.value));
+        for (const b of budget.children) b.addEventListener('click', () => { bracket = b.dataset.v; select(true); });
         if (fixed || own.length) select(!fixed);
         else draw(arenas[0].arena);
         $('#ld-rated').hidden = false;
