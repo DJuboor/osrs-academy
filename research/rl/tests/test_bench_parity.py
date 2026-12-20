@@ -21,6 +21,7 @@ import shutil
 import numpy as np
 import pytest
 
+from rs_rl.grade import DUNGEONS, FAILED
 from rs_rl.kernel import CRATE
 
 WORLD = os.environ.get("RS_BENCH_WORLD")
@@ -155,7 +156,9 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     if ARENAS[task].kind == "score":
         facts: dict = {}
         kernel = np.array(scored(task, [player], seeds, facts=facts)["baseline"])
-        differ.append(alike(case, "score", kernel, np.array([w["score"] for w in world]), FLOOR))
+        # a dungeon's failed runs score a fifth of their waves (grade.FAILED): where none of the kernel's killed, the floor too
+        floor = FLOOR * FAILED if task in DUNGEONS and kernel.max() < 1 else FLOOR
+        differ.append(alike(case, "score", kernel, np.array([w["score"] for w in world]), floor))
         if ARENAS[task].seats > 1:  # a team's few kills a trip say little: the hitpoints they came of say more
             k = np.array([f["dealt"] for f in facts["baseline"]])
             differ.append(alike(case, "dealt", k, np.array([w["dealt"] for w in world], float), SHARE * max(k.mean(), 1.0)))
