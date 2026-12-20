@@ -26,9 +26,12 @@ FROM --platform=$BUILDPLATFORM maven:3-openjdk-11-slim@sha256:2cb7c73ba2fd0f7ae6
 # memory) gives on a 16 GB machine: it ran out there at 3.9 GB
 ENV MAVEN_OPTS=-Xmx6g
 WORKDIR /app/server
-# only what the server builds from and reads: a change to the wiki or the client does not recompile it
-# (deploy/docker/Dockerfile.dockerignore keeps the cache tool's models out of the context)
-COPY server /app/server
+# Maven builds the jar and compiles the dump test from these inputs. World data is
+# mounted at runtime. Keep it out of this layer so editing a shop or NPC skips compilation.
+COPY server/.mvn .mvn
+COPY server/libs libs
+COPY server/pom.xml .
+COPY server/src src
 # compile at image build, not at container start; the Maven repository is a build cache mount, so rebuilds are
 # incremental. -DskipTests compiles the tests without running them: the knowledge stage runs one of them.
 RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mvn -q -B -DskipTests package \
@@ -50,6 +53,9 @@ USER $UID:$GID
 CMD ["java", "-Dnashorn.args=--no-deprecation-warning", "-jar", "builddir/server.jar"]
 
 FROM build AS dump
+# The dump starts the game. Supply its data and world properties here, after compilation.
+COPY server/data data
+COPY server/worldprops worldprops
 RUN --mount=type=cache,target=/root/.m2 unset MAVEN_CONFIG && mkdir -p target/knowledge \
     && (mvn -q -B surefire:test -Dtest=KnowledgeDumpTest -Dknowledge.out=/app/server/target/knowledge/dump.json > target/knowledge/dump.log 2>&1 \
         || (tail -40 target/knowledge/dump.log; exit 1))
