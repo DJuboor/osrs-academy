@@ -132,6 +132,7 @@ class Bot:
     def life(self):
         """What a seat starts each life with: its plan from the respawn room."""
         self.stage = "stock"
+        self.engage_until = -1
         self.last_me, self.last_walk = None, None
         self.stuck = 0
         self.last = None
@@ -177,8 +178,20 @@ class Bot:
 
     # ---- a fight ----
 
+    def step_clear(self, a):
+        """A player cannot swing through a target on the same tile. Fan out, then refocus."""
+        exits = opens(*self.me) if self.fl in (0, -1) else 255
+        for delta in range(8):
+            d = (self.k + self.t + delta) % 8
+            if exits & (1 << d) and self.walk(a, d + 1):
+                self.engage_until = self.t + 6
+                return True
+        return False
+
     def attack(self, a, slot):
         """A swing at the focus: the style it holds, unless the focus protects against it."""
+        if self.at(slot) == (self.me, self.fl) and self.step_clear(a):
+            return True
         s, o, mask = self.s, self.o, self.mask
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         if not open_:
@@ -189,7 +202,7 @@ class Bot:
         if pick is None:
             free = [x for x in open_ if prot[x[0]] < 0.5]
             pick = (free or open_)[0]
-            if sl[15] > 0.5 or sl[3] * 32 > 1.5:  # a carrier, or one at range: ice barrage first, where it is open
+            if sl[15] > 0.5 or sl[6] * 32 > 1.5:  # a carrier, or one at range: ice barrage first, where it is open
                 pick = next((x for x in free if x[0] == 1), pick)
         a["attack"] = pick[0]
         if pick[1]:
@@ -225,6 +238,8 @@ class Bot:
             for key in [key for key, t in calls.items() if t < self.t - 1]:
                 del calls[key]
         calls[(here, self.fl)] = self.t
+        if d == 0 and self.step_clear(a):
+            return True
         if self.slots[k][2] < 0.5:
             if self.mask["target"][k + 1]:
                 a["target"] = k + 1
@@ -339,7 +354,7 @@ class Bot:
                 break
             if sl[15] > 0.5 and sl[1] < 0.5:
                 team["foe_carrier"] = (self.t,) + self.at(k)
-        if self.col("own_safe") > 0.5:
+        if self.col("own_safe") > 0.5 and self.col("their_safe") > 0.5:
             team["foe_carrier"] = None
         if mask["act"][1]:
             a["act"] = 1
@@ -357,6 +372,8 @@ class Bot:
                 a["act"] = 3
                 self.deeds["doors_opened"] += 1
                 return a
+        if self.carrying and not a.get("act") and self.foes(0) and self.step_clear(a):
+            return a
         if self.col("carrying_theirs") > 0.5:
             self.carry(a)
             return a
@@ -367,8 +384,33 @@ class Bot:
                 self.walk(a, 12)
             return a
         own_away = self.col("own_safe") < 0.5
-        escort = self.role == "attacker" and self.k < 11 and team["carrier"]  # four attackers stay with a carrier
-        if own_away and (self.role in ("guard", "hunter", "healer") or (self.role == "attacker" and not escort)):
+        # A role's destination can be occupied by an enemy. A walk to that same tile cannot start combat.
+        if not a.get("act") and any(d == 0 for _, d in self.foes(0)) and self.step_clear(a):
+            return a
+        # Keep the new angle long enough to select a target and swing before walking back into the pile.
+        if self.t <= self.engage_until and self.fight(a, 5):
+            return a
+        # A tank can carry and bandage but may have no weapon. Stay in reach of a drop
+        # while armed teammates attack, rather than walking onto the occupied standard every other tick.
+        enemies = self.foes(6)
+        if any(self.slots[k][15] > 0.5 for k, _ in enemies):
+            if self.fight(a, 6):
+                return a
+            if mask["act"][14] and self.col("bandages") > 0:
+                a["act"] = 14
+                self.deeds["bandages_used"] += 1
+            return a
+        carrier = team["carrier"]
+        escort = self.role == "attacker" and self.k < 10 and carrier and carrier[0] >= self.t - 1
+        # A friendly carrier on the top floor cannot score while our standard is out.
+        # Only the escort stays. The other runners must find our standard instead of walking onto the carrier.
+        both_out = carrier and carrier[0] >= self.t - 1 and self.role in ("flank", "tunneller")
+        seen = team["foe_carrier"]
+        if (not own_away and seen and seen[0] >= self.t - 2 and self.role in ("hunter", "healer")
+                and not self.col("their_safe") and not carrier):
+            self.walk(a, 11)
+            return a
+        if own_away and (self.role in ("guard", "hunter", "healer") or (self.role == "attacker" and not escort) or both_out):
             self.recover(a)
             return a
         if self.role in ("hunter", "healer") and not team["gate"] and self.t < 400:
@@ -382,6 +424,8 @@ class Bot:
         foes = self.foes()
         carrier = next((k for k, d in foes if self.slots[k][15] > 0.5), None)
         if carrier is not None:
+            if self.slots[carrier][6] == 0 and self.step_clear(a):
+                return
             if self.slots[carrier][2] < 0.5:
                 if self.mask["target"][carrier + 1]:
                     a["target"] = carrier + 1
@@ -414,9 +458,14 @@ class Bot:
         if self.breach(a):
             return
         c = self.team["carrier"]
-        if c and c[0] >= self.t - 2:  # the escort: fights near its carrier, on its way
-            if self.fight(a, 4):
-                return
+        # Break contact with a stack even when there is no friendly standard to escort.
+        together = c and c[0] >= self.t - 2
+        if self.fight(a, 6 if together else 2):
+            return
+        if together and self.fl == c[2] and max(abs(x - y) for x, y in zip(self.me, c[1])) <= 2:
+            if self.me == c[1]:
+                self.step_clear(a)
+            return
         self.walk(a, 11)
 
     def breach(self, a):

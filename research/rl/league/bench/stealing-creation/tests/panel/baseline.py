@@ -3,7 +3,7 @@
 
 The team's seats share one process, so they share what they see (TEAMS[made // 20]): each seat's levels, the enemies
 any seat has in view lately (where they stood, carrying clay or not) and the enemy the fighters last called. Each seat's role is
-what its team spent its levels on (thief: 70 Thieving or more; fighter: 180 or more over Attack, Strength and Defence;
+what its team spent its levels on (thief: 70 Thieving or more; fighter: 150 or more over Attack, Strength and Defence;
 else gatherer). At max levels or without a loadout, the last seat to report assigns the team's roles:
 
 - thieves (the two best Thieving levels at 80 or more): walk to enemies carrying clay out of their base and pick their
@@ -48,24 +48,26 @@ class Bot:
         self.role = "-"
         self.last = None
         self.still = 0
-        self.turn = 0
+        self.trail = {}
+        self.attempt = None
         self.made_n = 0
+        self.route_tick = 0
         self.skip = {}  # a mark it could not rob: the tick it may try again, by where it stood
         self.tries = 0
         self.home = False
 
     # ---- the team ----
-    def report(self, s):
+    def report(self, s, sc):
         t = self.team
-        t["seats"][self.seat] = (round(s.level * 99), s.attack + s.strength + s.defence, s.x, s.y)
+        # At reset both teams are still at the camp. Their own deposit table is already in arena coordinates.
+        t["blue"] = s.x + sc.table_dx < 0.75
+        t["seats"][self.seat] = (round(s.level * 99), s.attack + s.strength + s.defence)
         # With every skill at 99, every seat qualifies as a thief. Use the team split below to keep gatherers.
         if self.loadout and "skills=" in self.loadout and self.levels != 20 * 21 * 99:
             f = dict(x.split("=", 1) for x in self.loadout.split(";"))
             thieving = int(f["skills"].split(",")[13])
             melee = sum(int(x) for x in f["stats"].split(",")[:3])
-            t["roles"][self.seat] = "thief" if thieving >= 70 else "fighter" if melee >= 180 else "gatherer"
-            x = sum(v[2] for v in t["seats"].values()) / len(t["seats"])
-            t["blue"] = x < 0.75
+            t["roles"][self.seat] = "thief" if thieving >= 70 else "fighter" if melee >= 150 else "gatherer"
         elif len(t["seats"]) == 20 and not t["roles"]:
             seats = t["seats"]
             thieves = sorted((k for k in seats if seats[k][0] >= 80), key=lambda k: (-seats[k][0], seats[k][1]))[:THIEVES]
@@ -73,8 +75,6 @@ class Bot:
             fighters = sorted(rest, key=lambda k: (seats[k][0] >= 80, -seats[k][1]))[:FIGHTERS]
             for k in seats:
                 t["roles"][k] = "thief" if k in thieves else "fighter" if k in fighters else "gatherer"
-            x = sum(v[2] for v in seats.values()) / 20
-            t["blue"] = x < 0.75  # its base in the south-west corner, the enemy's in the north-east
 
     def see(self, view, tick):
         """Every enemy in view into the team's sightings, by where it stands."""
@@ -93,16 +93,36 @@ class Bot:
 
     # ---- moving ----
     def walk(self, s, mask, tx, ty):
-        """A step toward the tile (tx, ty), turning aside when it stands still."""
-        x, y = s.x * 64, s.y * 64
-        dx, dy = tx - x, ty - y
-        best = max(range(8), key=lambda d: DIRS[d][0] * dx + DIRS[d][1] * dy)
-        if self.still >= 2:
-            best = (best + (1, -1, 2, -2)[self.turn % 4]) % 8
-            if self.still >= 4:
-                self.turn += 1
-                self.still = 0
-        return {"go": best + 1} if mask["go"][best + 1] else {}
+        """Keep a short memory of blocked steps and loops. Only use positions this seat has visited."""
+        x, y = round(s.x * 64), round(s.y * 64)
+        here = (x, y)
+        tick = self.route_tick
+        if self.attempt:
+            start, step, when = self.attempt
+            if start == here and tick == when + 1:
+                self.trail[(here, step)] = tick + 20
+        if len(self.trail) > 128:
+            self.trail = {k: expiry for k, expiry in self.trail.items() if expiry > tick}
+        self.trail[here] = tick + 18
+        if here == (tx, ty):
+            return {}
+        choices = []
+        for offset in range(8):
+            d = (self.seat + offset) % 8
+            if not mask["go"][d + 1]:
+                continue
+            dx, dy = DIRS[d]
+            at = (x + dx, y + dy)
+            recent = max(0, self.trail.get(at, 0) - tick)
+            blocked = self.trail.get((here, d), 0) > tick
+            # Distance to the destination after a step, with a penalty for reversing back into a trap.
+            cost = ((tx - at[0]) ** 2 + (ty - at[1]) ** 2) ** 0.5
+            choices.append((cost + recent + 50 * blocked, offset, d))
+        if not choices:
+            return {}
+        chosen = min(choices)[2]
+        self.attempt = (here, chosen, tick)
+        return {"go": chosen + 1}
 
     def through_field(self, s, mask, out):
         """Through its base's force field when it is on the wrong side of it, else None."""
@@ -193,6 +213,12 @@ class Bot:
 
     def strike(self, pl, mask, k, a):
         """Slot k as the focus and an attack on it, praying against its style."""
+        if pl[f"p{k}_distance"] == 0:
+            # The target is underfoot. Spread the team out instead of swinging into the stack.
+            for offset in range(8):
+                go = 1 + (self.seat + self.still + offset) % 8
+                if mask["go"][go]:
+                    return {"go": go}
         if pl[f"p{k}_focus"] < 0.5:
             if mask["target"][k + 1]:
                 a["target"] = k + 1
@@ -240,15 +266,25 @@ class Bot:
         tool = min(round(s[col] * 5) for _, col in TOOLS)
         free = max(1, round(s.free * 28))
         best, rate = None, 0.0
+        claims = self.team.setdefault("claims", {})
+        kiln = (sc.kiln_dx, sc.kiln_dy)
+        home = max(abs(kiln[0] - sc.table_dx), abs(kiln[1] - sc.table_dy)) * 32
         for c in range(1, 6):
             if sc[f"class{c}_present"] < 0.5 or not mask["go"][9 + c]:
                 continue
             per = 4 / chance(tool, c) if c > 1 else 1.0
-            n = min(free, sc[f"class{c}_stock"] * 50)
-            walk = sc[f"class{c}_distance"] * 64 / 2
-            r = 60 * c * n / (walk + n * (per + 1) + 20)
+            dx, dy = sc[f"class{c}_dx"], sc[f"class{c}_dy"]
+            tile = (round((s.x + dx) * 64), round((s.y + dy) * 64))
+            others = sum(1 for seat, (spot, tick) in claims.items()
+                         if seat != self.seat and tile == spot and tick >= self.route_tick - 8)
+            n = min(free, sc[f"class{c}_stock"] * 50 / (1 + others))
+            # Estimate the full trip via the visible kiln and our table, in running ticks.
+            walk = sc[f"class{c}_distance"] * 32
+            back = max(abs(dx - kiln[0]), abs(dy - kiln[1])) * 32 + home
+            r = 60 * c * n / (walk + n * (per + 1) + back)
             if r > rate:
                 best, rate = c, r
+                claims[self.seat] = (tile, self.route_tick)
         return best
 
     def thief(self, view, a, tick):
@@ -299,7 +335,11 @@ class Bot:
             p = min(pts, key=lambda pv: max(abs(pv[0][0] - here[0]), abs(pv[0][1] - here[1])))[0]
             return self.walk(s, mask, *p)
         bx, by = self.enemy_base()
-        return self.walk(s, mask, bx - 10 if bx > 40 else bx + 10, by - 10 if by > 40 else by + 10)
+        # Search different approaches instead of oscillating on a single tile outside the safe area.
+        sign = -1 if bx > 40 else 1
+        dx, dy = ((8, 17), (13, 10), (17, 8), (22, 22))[(self.seat + tick // 24) % 4]
+        tx, ty = bx + sign * dx, by + sign * dy
+        return {} if here == (tx, ty) else self.walk(s, mask, tx, ty)
 
     def fighter(self, view, a, tick):
         s, sc, pl, mask = view.self, view.sc, view.players, view.mask
@@ -367,11 +407,11 @@ class Bot:
 
     def step(self, view):
         s, mask = view.self, view.mask
-        tick = view.tick
+        tick = self.route_tick = view.tick
         if s.in_game < 0.5 or s.dying > 0.5:
             return {}
         if self.seat not in self.team["roles"]:
-            self.report(s)
+            self.report(s, view.sc)
         self.role = self.team["roles"].get(self.seat, "gatherer")
         self.see(view, tick)
         here = (round(s.x * 64), round(s.y * 64))
