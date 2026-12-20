@@ -1438,11 +1438,17 @@ def said(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
-def shade(v: float, values: list[float], low_best: bool = False) -> str:
-    """A cell's green, g0 (least) to g5 (most), by where [v] stands among its column's [values]: the page's CSP allows no
-    inline style, so six classes."""
+TIED = 25  # rating points: models closer than this in a column stand inside each other's intervals
+
+
+def shade(v: float, values: list[float], low_best: bool = False, level: float = 0.0) -> str:
+    """A cell's green, g0 (least) to g5 (most), by where [v] stands among its column's [values] (one outside them the
+    nearest end's; values within [level] of each other all the middle green: a column they tie in ranks no one): the
+    page's CSP allows no inline style, so six classes."""
     lo, hi = min(values), max(values)
-    x = 1.0 if hi == lo else (v - lo) / (hi - lo)
+    if hi - lo < level and lo <= v <= hi:
+        return "g3"
+    x = 1.0 if hi == lo else min(1.0, max(0.0, (v - lo) / (hi - lo)))
     return f"g{round(5 * (1 - x if low_best else x))}"
 
 
@@ -1538,9 +1544,13 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
     meta = task_meta()
     head = lambda ts: "".join(f'<th scope="col" data-sort data-tip>{task_tip(t, board.get("budgets"))}<img src="/sprite/task/{e(t)}.png" alt="{e(meta[t][1])}" width="36" height="32"></th>'
                               if t in meta else f'<th scope="col" data-sort>{e(t)}</th>' for t in ts)
-    cols = {t: [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
-    means = [r["headline"] for r in rows]
-    economies = [r["economy"] for r in rows if r.get("economy") is not None] if economy else []  # the RL page: the policy plays no trading task
+    # a column's greens span the models' own ratings where the table has models: against the baseline's 1000 every
+    # model's cell is the same green
+    field = [r for r in rows if r.get("kind") == "bench"] or rows
+    cols = {t: [x["rating"] for r in field if (x := r.get("tasks", {}).get(t)) and "status" not in x]
+               or [x["rating"] for r in rows if (x := r.get("tasks", {}).get(t)) and "status" not in x] for t in tasks}
+    means = [r["headline"] for r in field]
+    economies = [r["economy"] for r in field if r.get("economy") is not None] if economy else []  # the RL page: the policy plays no trading task
     span = lambda x, lo, hi: f'{round(x)} [{round(lo)}, {round(hi)}]'
 
     def cell(r: dict, t: str) -> str:
@@ -1554,7 +1564,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
         games = ", ".join(([f'{x["n_sessions"]} sessions'] if x.get("n_sessions", 1) > 1 else []) + ([f'{x["games"]:,} games'] if x.get("games") else []) + ([f'{round(100 * x["win_share"])}% won'] if x.get("win_share") is not None else []))
         card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), games, e(said) if said and "won" not in said else "")
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
-        return f'<td class="{shade(x["rating"], cols[t])}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
+        return f'<td class="{shade(x["rating"], cols[t], level=TIED)}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
     def economy(r: dict, of: str = "") -> str:  # its card: each trading task's rating, then one Watch where a session has a trace
         if not economies:
