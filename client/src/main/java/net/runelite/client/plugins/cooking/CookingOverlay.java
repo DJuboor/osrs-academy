@@ -85,7 +85,7 @@ class CookingOverlay extends OverlayPanel
 
 		panelComponent.getChildren().add(LineComponent.builder()
 			.left("Cooked:")
-			.right(session.getCookAmount() + (session.getCookAmount() >= 1 ? " (" + session.perHour() + "/hr)" : ""))
+			.right(session.getCookAmount() + (session.perHour() > 0 ? " (" + session.perHour() + "/hr)" : ""))
 			.build());
 
 		panelComponent.getChildren().add(LineComponent.builder()
