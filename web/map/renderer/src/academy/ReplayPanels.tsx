@@ -312,7 +312,49 @@ const SHOWS: [Only, string, string][] = [
     ["one", "Focus", "Chosen player only"],
 ];
 
-/** Names follow the fighter. Expanded views use the same inventory, levels and equipment as the live map. */
+// The two resource bars already show Hitpoints and Prayer. Keep the remaining combat skills in
+// the same six places for both fighters, even when one of them has no levels in a combat style.
+const COMBAT = { Attack: 197, Strength: 198, Defence: 199, Ranged: 200, Magic: 202, Summoning: 222 };
+const OTHER = {
+    Agility: 204, Herblore: 205, Thieving: 206, Crafting: 207, Fletching: 208, Mining: 209,
+    Smithing: 210, Fishing: 211, Cooking: 212, Firemaking: 213, Woodcutting: 214, Runecraft: 215,
+    Slayer: 216, Farming: 217, Hunter: 220, Construction: 221, Dungeoneering: 3028,
+};
+
+function FighterLevels({ skills }: { skills?: Kit["skills"] }): JSX.Element {
+    if (!skills) return <div className="live-dim rp-pad">Levels unavailable</div>;
+    const grid = (icons: Record<string, number>) => (
+        <div className="rp-levels">
+            {Object.entries(icons).map(([name, icon]) => {
+                const base = skills[name]?.level;
+                const current = skills[name]?.boosted ?? base;
+                const changed = current != null && base != null && current !== base;
+                const tip = name + " " + (current ?? "unknown") + (changed ? " (base " + base + ")" : "");
+                return (
+                    <span key={name} data-tip={tip} aria-label={tip}>
+                        <img src={`/sprite/ui/${icon}.png`} alt="" />
+                        <span className={changed ? (current > base ? "up" : "down") : undefined}>{current ?? "–"}</span>
+                        {changed && <small>/{base}</small>}
+                    </span>
+                );
+            })}
+        </div>
+    );
+    const levels = Object.values(skills);
+    const total = levels.length === 25 && levels.every(s => s.level != null)
+        ? levels.reduce((n, s) => n + s.level!, 0) : undefined;
+    return (
+        <>
+            {grid(COMBAT)}
+            <details className="rp-other-levels">
+                <summary>Other skills{total != null && <span>Total <b>{total}</b></span>}</summary>
+                {grid(OTHER)}
+            </details>
+        </>
+    );
+}
+
+/** Names follow the fighter. The shared tabs change the detail shown under each set of bars. */
 function Fighter(props: {
     replay: Replay;
     n: string;
@@ -338,7 +380,8 @@ function Fighter(props: {
             {replay.nameOf(n)}
         </button>
     );
-    const hp = <Bar kind="hp" v={k?.hp ? [c, m] : undefined} across />;
+    const levels = compare === "skills";
+    const hp = <Bar kind="hp" v={k?.hp} across text={levels && m ? `${c}/${m}` : undefined} />;
     if (!full && !compare) {
         const w = k?.equipment?.weapon;
         return (
@@ -357,12 +400,13 @@ function Fighter(props: {
                 {body.ratings?.[n] != null && <span className="live-dim">Rating {Math.round(body.ratings[n])}</span>}
             </div>
             {/* hitpoints, prayer and the special attack as RuneLite's status bars, lying down */}
-            <div className="rp-bars">
+            <div className={levels ? "rp-bars rp-resources" : "rp-bars"}>
                 {hp}
-                {prayer?.max != null && <Bar kind="prayer" v={[prayer.points ?? 0, prayer.max]} across />}
+                {prayer?.max != null && <Bar kind="prayer" v={[prayer.points ?? 0, prayer.max]} across
+                    text={levels ? `${prayer.points ?? 0}/${prayer.max}` : undefined} />}
                 <Bar kind="spec" v={[spec, 100]} across text={`${spec}%`} />
             </div>
-            {compare && <SidePanel d={kitPanel(k)} note={k ? "Unavailable" : "Out of the fight"} inline={compare} />}
+            {levels ? <FighterLevels skills={k?.skills} /> : compare && <SidePanel d={kitPanel(k)} note={k ? "Unavailable" : "Out of the fight"} inline={compare} />}
         </div>
     );
 }
@@ -511,6 +555,12 @@ export function ReplayBox({
                     {PHONE && replay.sheet() && <GameButton />}
                 </div>
             )}
+            <div className="rp-scroll">
+                {replay.error && <div className="live-error">{replay.error}</div>}
+                {!body && !replay.error && <div className="live-dim rp-pad">Loading...</div>}
+                {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
+            </div>
+            {/* Keep the hover targets anchored above navigation as the content changes height. */}
             {body && replay.sides.length > 0 && (
                 <div className="rp-detail-tabs">
                     <button type="button" className="rp-compare" aria-expanded={compare} onClick={() => { setPeek(undefined); setCompare(!compare); }}>
@@ -519,11 +569,6 @@ export function ReplayBox({
                     {compare && <PanelTabs tabs={tabs} open={open} setTab={setTab} setPeek={setPeek} />}
                 </div>
             )}
-            <div className="rp-scroll">
-                {replay.error && <div className="live-error">{replay.error}</div>}
-                {!body && !replay.error && <div className="live-dim rp-pad">Loading...</div>}
-                {body && (replay.teams.length ? replay.teams.map(team) : replay.sides.map(fighter))}
-            </div>
             <div className="live-step rp-pad rp-steps">
                 <button className="live-button" title="Return to replays (Esc)" onClick={back}>‹ Replays</button>
                 {playable.length > 1 && at >= 0 && (

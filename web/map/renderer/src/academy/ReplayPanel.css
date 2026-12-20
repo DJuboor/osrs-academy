@@ -662,3 +662,33 @@
 .rp-compare:hover { color: yellow; }
 .rp-compare { width: 100%; padding: 5px; }
 .rp-shows { padding: 5px; }
+
+/* The same combat skills line up under both fighters. Boosts show the base alongside. */
+.rp-resources .sp-bar.across { flex: 1 1 0; }
+.rp-resources .sp-bar.across:last-child { flex: 0 0 43px; }
+.rp-resources .sp-bar:last-child b { left: 0; }
+.rp-levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin-top: 3px;
+    background: #30281e;
+    border: 1px solid #30281e;
+}
+.rp-levels > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 25px;
+    color: #ffee72;
+    background: #463c30;
+    box-shadow: inset 0 1px #ffffff14;
+}
+.rp-levels img { margin-right: 4px; max-height: 20px; max-width: 21px; image-rendering: pixelated; }
+.rp-levels .up { color: #8bf75a; }
+.rp-levels .down { color: #ff8c69; }
+.rp-levels small { color: #d6c9af; font-size: 14px; }
+.rp-other-levels summary { padding: 2px; color: #e9c48f; cursor: pointer; font-size: 14px; }
+.rp-other-levels summary:hover { color: yellow; }
+.rp-other-levels summary span { float: right; color: #d6c9af; }
+.rp-other-levels summary b { color: #fff; font-weight: normal; }
