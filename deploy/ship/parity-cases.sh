@@ -11,13 +11,13 @@ worker() {
     log=$queue/$t/pytest.log
     echo "parity: world $k starting $t ($RS_BENCH_SEEDS seeds)"
     set -- "tests/test_bench_parity.py::test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine[$t]"
-    case $t in jad|zuk|*:*) ;; *) set -- "$@" "tests/test_bench_parity.py::test_a_seed_plays_the_same_each_time_on_the_engine[$t]" ;; esac
     if python -m pytest -q -p no:cacheprovider -s "$@" > "$log" 2>&1 &&
        grep -Eq "^$# passed(, [0-9]+ warnings?)? in " "$log"; then
       printf "parity: %s alike\n%s\n" "$t" "$(grep "^$t: " "$log" | sed "s/^/  /")"
       touch "$queue/$t/pass"
     else
       echo "parity: $t DIFFERS"
+      grep "^$t: " "$log" || true
       tail -12 "$log"
     fi
   done

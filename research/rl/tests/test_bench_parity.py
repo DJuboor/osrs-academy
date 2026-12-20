@@ -45,8 +45,9 @@ TASKS = ["zuk", "zilyana", "jad", "graardor", "kalphite-king", "rise-of-the-six"
          "graardor:tortoise", "graardor:bunyip", "kalphite-king:bunyip", "rise-of-the-six:tortoise", "duel-kits", "duel-byok",
          "fight-pit", "bounty-hunter", "wilderness", "castle-wars", "fist-of-guthix", "stealing-creation",
          "stealing-creation:sparring", "clan-wars"]
-# each task played twice; not the whole dungeons: Jad's cave monsters walk on the world's generator (KernelGoldenTest
-# replays TzTok-Jad's port tick for tick on those draws), and a whole Inferno twice would double the check's longest run
+# Repeat the first seed after all the others. Exclude the full dungeons.
+# Jad's cave monsters use the world's generator (KernelGoldenTest replays
+# the recorded draws), and repeating the whole Inferno is expensive.
 REPLAYS = [t for t in TASKS if ":" not in t and t not in ("jad", "zuk")]
 
 
@@ -172,10 +173,17 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     print(f"{case}: {n} seeds")
     player = Local("baseline", load_bot(str(bot)), Schema(task))
     # When the kernel plays it and the engine plays each seed
-    world = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
-                         against=against and [str(against)], player=f"rlpar{TASKS.index(case)}") for j in range(n)]
-    for j, run in enumerate(world):
+    def play(j):
+        run = confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
+                          against=against and [str(against)], player=f"rlpar{TASKS.index(case)}")
         assert not run["failed"] and not run["errors"], (case, j, run["failed"], run["error"])
+        return run
+
+    world = [play(j) for j in range(n)]
+    if case in REPLAYS:
+        # Two consecutive replays can agree after the world has drifted.
+        # Use the same character names, loadout and rolls as the original game.
+        check_reset(task, world[0], play(0))
     differ = []
     if ARENAS[task].kind == "score":
         facts: dict = {}
@@ -198,18 +206,15 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     assert not any(differ), f"{case}: " + "; ".join(d for d in differ if d)
 
 
-@pytest.mark.parametrize("task", REPLAYS)
-def test_a_seed_plays_the_same_each_time_on_the_engine(task):
-    from rs_rl import confirm
-    # Given the task's baseline and its first practice seed
-    bot = BENCH / task / "tests" / "panel" / "baseline.py"
-    seeds = json.loads((BENCH / task / "environment" / "practice" / "seeds.json").read_text())
-    # When the engine plays it twice
-    runs = [confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), 0, seeds, scripted=True, record=False,
-                        player=f"rlrep{TASKS.index(task)}") for _ in range(2)]
-    for run in runs:
-        assert not run["failed"] and not run["errors"], (task, run["failed"], run["error"])
-    # Then both play the same fight: its score, its length and the hitpoints dealt
-    a, b = ({k: r[k] for k in ("score", "steps", "dealt")} for r in runs)
-    print(f"{task}: seed 0 twice {a} {b}")
-    assert a == b, f"{task}: seed 0 played {a}, then {b}"
+def check_reset(task, first, repeat):
+    from rs_rl.grade import MARGINS
+
+    def outcome(run):
+        result = {k: run[k] for k in ("score", "steps", "dealt", "ended")}
+        if task in MARGINS:
+            result["count"] = world_count(task, run["info"])
+        return result
+
+    a, b = outcome(first), outcome(repeat)
+    print(f"{task}: seed 0 before and after {a} {b}")
+    assert a == b, f"{task}: seed 0 played {a} initially, then {b} after other fights"

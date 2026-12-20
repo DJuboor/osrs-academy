@@ -85,3 +85,16 @@ harbor() { echo "$*" >> calls; return 17; }
     else:
         assert len(calls) == 1 and "--mounts" not in calls[0]
     assert any(f"run -p bench/craft -a {row}" in call for call in calls)
+
+
+def test_parity_detects_world_drift_even_when_late_replays_agree():
+    from test_bench_parity import check_reset
+
+    first = dict(score=8.93, steps=2863, dealt=22199, ended=0)
+    after = dict(first, score=0, dealt=123)
+    check_reset("corp", first, first.copy())
+    with pytest.raises(AssertionError, match="after other fights"):
+        check_reset("corp", first, after)
+    match = dict(first, score=None, info=[dict(own_score=1, their_score=0)])
+    with pytest.raises(AssertionError, match="count"):
+        check_reset("castle-wars", match, dict(match, info=[dict(own_score=0, their_score=0)]))
