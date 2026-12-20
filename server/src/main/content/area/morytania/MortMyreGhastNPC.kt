@@ -32,7 +32,7 @@ class MortMyreGhastNPC : AbstractNPC {
 
     override fun handleTickActions() {
         super.handleTickActions()
-        if(id == ids[0] && RandomFunction.roll(35)){
+        if(id == ids[0] && !getAttribute(NSUtils.WAKING, false) && RandomFunction.roll(35)){
             val players = RegionManager.getLocalPlayers(location, 5).filter {
                 return@filter !it.inCombat()
             }
@@ -60,6 +60,7 @@ class MortMyreGhastNPC : AbstractNPC {
 
     fun attemptLifeSiphon(player: Player){
         var hasFood = false
+        if(id != ids[0]) return // academy: a walk begun while hidden that arrives after the ghast has shown itself
 
         if(NSUtils.activatePouch(player, this)) return
 

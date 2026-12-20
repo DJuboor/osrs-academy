@@ -9,6 +9,7 @@ import core.game.world.map.RegionManager.forId
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Items
+import org.rs09.consts.NPCs
 import content.area.morytania.MortMyreGhastNPC
 import org.rs09.consts.Sounds
 
@@ -51,7 +52,14 @@ object NSUtils {
         }
     }
 
+    /** academy: set on a ghast from the pouch charge until it shows itself */
+    const val WAKING = "ns:ghast-waking"
+
     fun activatePouch(player: Player, attacker: MortMyreGhastNPC): Boolean {
+        // academy: only a hidden ghast wakes, and only once: a second trigger in the three ticks before it shows (its own
+        // next attack, or the pouch used on it) took another charge and turned the shown ghast one id further, into Ulizius
+        if (attacker.id != NPCs.GHAST_1052) return true
+        if (attacker.getAttribute(WAKING, false)) return true
         var shouldAddEmptyPouch = false
         val pouchAmt = amountInInventory(player, Items.DRUID_POUCH_2958)
         if(pouchAmt == 1) shouldAddEmptyPouch = true
@@ -59,13 +67,14 @@ object NSUtils {
             if(shouldAddEmptyPouch){
                 addItemOrDrop(player, Items.DRUID_POUCH_2957)
             }
+            attacker.setAttribute(WAKING, true)
             spawnProjectile(player, attacker, 268)
             submitWorldPulse(object : Pulse(){
                 var ticks = 0
                 override fun pulse(): Boolean {
                     when(ticks++){
                         2 -> visualize(attacker, -1, Graphics(269, 125))
-                        3 -> attacker.transform(attacker.id + 1).also { attacker.attack(player); attacker.setAttribute("woke", getWorldTicks()); return true }
+                        3 -> attacker.transform(NPCs.GHAST_1053).also { attacker.removeAttribute(WAKING); attacker.attack(player); attacker.setAttribute("woke", getWorldTicks()); return true }
                     }
                     return false
                 }
