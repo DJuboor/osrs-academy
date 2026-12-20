@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -58,3 +59,29 @@ def test_every_published_task_is_ready_for_the_host():
     assert len(tasks) == 20
     for task in tasks:
         assert len(bytes.fromhex(benchcheck.inputs(task, None))) == 32
+        # The oracle needs no practice server. Revisit this if it ever trains.
+        commands = [s.strip() for s in (task / "solution/solve.sh").read_text().splitlines()
+                    if s.strip() and not s.lstrip().startswith("#")]
+        assert commands == ["set -eu", "cp /solution/bot.py /app/bot.py"]
+
+
+@pytest.mark.parametrize("row", ["oracle", "model"])
+def test_only_the_oracle_skips_practice(tmp_path, row):
+    script = (Path(__file__).resolve().parents[1] / "league/bench/bench.sh").read_text()
+    session = script[script.index('  (job="${row//'):script.index('  pids+=', script.index('  (job="${row//'))]
+    stubs = """
+set -eu
+row=$1 t=craft stamp=1 B=bench J=. run=(-a "$1")
+docker() { echo fingerprint; }
+practice_up() { echo up >> calls; echo socket; }
+practice_down() { echo down >> calls; }
+harbor() { echo "$*" >> calls; return 17; }
+"""
+    run = subprocess.run(["bash", "-c", stubs + session + 'wait "$!"', "test", row], cwd=tmp_path)
+    assert run.returncode == 17
+    calls = (tmp_path / "calls").read_text().splitlines()
+    if row == "model":
+        assert calls[0] == "up" and calls[-1] == "down" and "--mounts socket" in calls[1]
+    else:
+        assert len(calls) == 1 and "--mounts" not in calls[0]
+    assert any(f"run -p bench/craft -a {row}" in call for call in calls)

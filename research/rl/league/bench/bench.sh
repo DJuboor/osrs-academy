@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 # `just bench <model>[@effort] [task...]`: a model's Bench sessions (Harbor, on config.yaml's host), every task by default
 # and each in its own containers at once, then those tasks refitted on the board (web/league.json; the other tasks' rows
-# stay as they stand). Each session has a practice service of its own beside it (academy serve, rs_rl.benchpractice: the
+# stay as they stand). Each model session has a practice service of its own beside it (academy serve, rs_rl.benchpractice: the
 # hidden panel and the board's RL checkpoints on the public seeds, in a container with no network, reached by a Unix
 # socket mounted into the session alone; at most PRACTICE_SLOTS runs at once over every session), and the job keeps the
 # fingerprint of what its session saw (fingerprint.json: a session on an older one is shown stale). `oracle`
@@ -298,6 +298,11 @@ if [ "$row" = rounds ]; then
   exit 0
 fi
 agent_of "$row" session || exit 2
+# Each verifier has four CPUs. Bound simultaneous starts on a cold host.
+if [ "$row" = oracle ]; then
+  cap=${BENCH_CONCURRENCY:-4} route_slots=$L/slots/oracle
+  [[ "$cap" =~ ^[1-9][0-9]*$ ]] || { echo "expected a positive BENCH_CONCURRENCY"; exit 2; }
+fi
 J=$L/jobs; [ -z "$TRY" ] || J=$L/jobs-try  # a try's sessions are no board's
 mkdir -p "$J"
 echo "$row batch $stamp at $(cat COMMIT): $*"
@@ -319,9 +324,14 @@ for t in $([ "$row" = board ] || echo "$@"); do
   # the session's practice service, and the fingerprint of what the session sees (beside the job: the board ranks on it)
   (job="${row//[^A-Za-z0-9._-]/_}-$t-$stamp"
    fp=$(docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/rl" academy-league:bench academy fingerprint "$t" --bench /rl/league/bench)
-   mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$J"; exit 1; }
-   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$J" --job-name "$job" -y -q --mounts "$mounts" || rc=$?
-   practice_down "$job" "$J"
+   # The oracle only copies solution/bot.py. Keep its normal Harbor verifier
+   # and private panel games, skip the separate public practice tournament.
+   if [ "$row" != oracle ]; then
+     mounts=$(practice_up "$t" "$job") || { practice_down "$job" "$J"; exit 1; }
+     run+=(--mounts "$mounts")
+   fi
+   rc=0; harbor run -p "$B/$t" "${run[@]}" -o "$J" --job-name "$job" -y -q || rc=$?
+   if [ "$row" != oracle ]; then practice_down "$job" "$J"; fi
    [ ! -d "$J/$job" ] || printf '{"task": "%s", "fingerprint": "%s"}\n' "$t" "$fp" > "$J/$job/fingerprint.json"
    exit $rc) > "$J/.$t-$stamp.log" 2>&1 &
   pids+=($!)
