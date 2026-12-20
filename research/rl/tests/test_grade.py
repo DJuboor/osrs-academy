@@ -479,3 +479,19 @@ def test_a_team_game_is_split_by_its_count_not_the_damage():
     big, small = g.margin_share("win", 5, 0, g.MARGIN_SCALE["castle-wars"]), g.margin_share("win", 1, 0, g.MARGIN_SCALE["castle-wars"])
     assert 0.75 < small < big < 1.0 and g.margin_share("draw", 2, 2, 5.0) == 0.5
     assert g.margin_share("loss", 0, 5, 5.0) == pytest.approx(1 - big, abs=1e-4)
+
+
+def test_the_pit_panel_plays_every_table_on_every_seed():
+    panel = json.loads((BENCH / "fight-pit/tests/panel/panel.json").read_text())
+    names = panel["panel"] + panel["season"]
+    tables = g.groups(names, 4, 3, np.random.default_rng(1))
+    assert {tuple(group) for group, _ in tables} == set(g.combinations(names, 4))
+    assert all(seeds == [0, 1, 2] for _, seeds in tables)
+
+
+def test_a_failed_opponent_cannot_populate_the_practice_cache(tmp_path, monkeypatch):
+    cache = tmp_path / "games"
+    monkeypatch.setattr(g, "play_panel", lambda *args: ({}, {}))
+    with pytest.raises(RuntimeError, match="panel failed"):
+        g.panel_games("jad", [g.Absent("season", "process ended")], {}, 1, cache=cache)
+    assert not cache.exists()

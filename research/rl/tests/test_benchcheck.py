@@ -1,0 +1,51 @@
+"""The Bench launcher's checks run before spending a session and before refitting the board."""
+import hashlib
+import json
+
+import pytest
+
+from rs_rl import benchcheck
+
+
+def test_preflight_checks_the_manifest_and_actual_oracle(tmp_path):
+    task = tmp_path / "jad"
+    (task / "solution").mkdir(parents=True)
+    panel = task / "tests/panel"
+    panel.mkdir(parents=True)
+    (panel / "panel.json").write_text('{"panel":["baseline"]}')
+    (panel / "baseline.py").write_text("class Bot: pass")
+    (task / "solution/bot.py").write_text("class Bot: pass")
+    seeds = tmp_path / "jad.json"
+    seeds.write_text('{"task":"jad"}')
+    sha = hashlib.sha256(seeds.read_bytes()).hexdigest()
+    (task / "tests/seeds.sha256").write_text(sha)
+    (task / "task.toml").write_text(f'metadata.seeds_sha256 = "{sha}"')
+    assert benchcheck.inputs(task, tmp_path) == sha
+    (task / "solution/bot.py").write_text("pass")
+    with pytest.raises(ValueError, match="oracle"):
+        benchcheck.inputs(task, tmp_path)
+    (task / "task.toml").write_text('metadata.seeds_sha256 = "stale"')
+    with pytest.raises(ValueError, match="task.toml"):
+        benchcheck.inputs(task, tmp_path)
+
+
+def test_a_completed_job_alone_is_no_oracle_pass(tmp_path):
+    task = tmp_path / "jad"
+    (task / "tests").mkdir(parents=True)
+    (task / "tests/seeds.sha256").write_text("abc")
+    job = tmp_path / "job"
+    with pytest.raises(ValueError, match="one completed"):
+        benchcheck.result(task, job, True)
+    verifier = job / "trial/verifier"
+    verifier.mkdir(parents=True)
+    (verifier.parent / "result.json").write_text('{"task_name":"jad","verifier_result":{"rewards":{"reward":1001}}}')
+    (verifier / "reward.json").write_text('{"reward":1001}')
+    grade = dict(task="jad", seeds_sha256="abc", seeds_match=True, status="ok", rating=1001,
+                 interval=[980, 1020], panel_errors={}, bot_errors=0)
+    (verifier / "grade.json").write_text(json.dumps(grade))
+    assert benchcheck.result(task, job, True)["reward"] == 1001
+    for change in (dict(panel_errors={"season": 1}), dict(bot_errors=1), dict(status="failed"),
+                   dict(seeds_sha256="old"), dict(interval=[1001, 1020]), dict(rating=0)):
+        (verifier / "grade.json").write_text(json.dumps(grade | change))
+        with pytest.raises(ValueError):
+            benchcheck.result(task, job, True)

@@ -394,6 +394,9 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     are kept there and not played again (play)."""
     seeds, sha = g.seeds_of(seeds_dir / f"{task}.json")
     panel_dir = tasks_dir / task / "tests" / "panel"
+    published = tasks_dir / task / "tests/seeds.sha256"
+    if published.is_file() and sha != published.read_text().strip():
+        raise ValueError(f"{task}: board seeds differ from the published hash")
     players: list[g.Player] = g.panel_of(task, panel_dir, user=user)  # its hand-written bots and earlier seasons' best
     kind = {p.name: "panel" for p in players}
     season = set(json.loads((panel_dir / "panel.json").read_text()).get("season", []))
@@ -428,6 +431,7 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
                          {n for n, k in kind.items() if k in ("panel", "reference")})
     for p in players:
         p.close()
+    g.check_panel(task, [p for p in players if kind[p.name] == "panel"])
     rated = [p for p in ok if not p.failed]  # a bot that failed during play is out of the fit
     keep = {p.name for p in rated}
     h2h = {a: {b: v for b, v in row.items() if b in keep} for a, row in h2h.items() if a in keep}

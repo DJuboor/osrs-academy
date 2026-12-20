@@ -84,6 +84,10 @@ export PATH=$HOME/.local/bin:$PATH
 cd "$R/compile/$name/rl"
 S=$L/seeds-$(sed -n 's/^version = "\([0-9]*\.[0-9]*\).*/\1/p' $B/pyproject.toml)  # a version's private seeds are its own
 export PYTHONPATH=$PWD  # Harbor imports the Bench's own agents by path (rs_rl.benchcodex:CodexOAuth)
+case $row in
+  pilot|rounds|score) ;;
+  *) python3 -m rs_rl.benchcheck --bench "$B" --seeds "$S" "$@" ;;
+esac
 bench=academy-league:bench practice=academy-league:practice
 [ "$row" != pilot ] || { v=$(cut -c1-12 COMMIT); bench=academy-league:pilot-$v practice=academy-league:pilot-practice-$v; }  # a pilot's sessions are one commit's
 [ "$row" != score ] || bench=academy-league:score practice=academy-league:score-practice  # the sessions' images are left alone
@@ -295,6 +299,7 @@ fi
 agent_of "$row" session || exit 2
 J=$L/jobs; [ -z "$TRY" ] || J=$L/jobs-try  # a try's sessions are no board's
 mkdir -p "$J"
+echo "$row batch $stamp at $(cat COMMIT): $*"
 slot() {  # waits for one of the route's $cap slots over every bench on the host: an open fd ($fd) holding its lock
   [ "${cap:-0}" -gt 0 ] || { fd=; return; }
   mkdir -p "$route_slots"
@@ -323,8 +328,11 @@ for t in $([ "$row" = board ] || echo "$@"); do
 done
 failed=0
 for p in "${pids[@]}"; do wait "$p" || failed=1; done
-for t in $([ "$row" = board ] || echo "$@"); do echo "$t: $(cat "$J"/*-"$t-$stamp"/*/verifier/reward.json 2>/dev/null || echo "no reward (see $J/.$t-$stamp.log)")"; done
-[ -z "$TRY" ] || exit $failed
+if [ "$row" != board ]; then
+  python3 -m rs_rl.benchcheck --bench "$B" --jobs "$J" --row "${row//[^A-Za-z0-9._-]/_}" --stamp "$stamp" "$@" || failed=1
+fi
+[ "$failed" = 0 ] || { echo "incomplete $row batch $stamp: see $J/.*-$stamp.log"; exit 1; }
+[ -z "$TRY" ] || exit 0
 # the board in the trainers' image, on the GPU: reference.json's checkpoints (rl-runs, read-only at /runs) play there
 (cd kernel && nice cargo build --release --quiet)
 docker run --rm -v "$PWD:/rl" -v rlpool-uv:/root/.cache/uv -w /rl rlpool-train uv sync -q

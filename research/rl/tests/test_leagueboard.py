@@ -299,7 +299,7 @@ def bench_copy(tmp_path: pathlib.Path) -> pathlib.Path:
     """A copy of research/rl's Bench (graardor), kernel and bot view under [tmp_path]: its Bench folder."""
     rl = tmp_path / "rl"
     src = pathlib.Path(__file__).resolve().parents[1]
-    for f in ("contract.json", "rs_rl/kernel.py", "rs_rl/botview.py", "kernel/Cargo.toml", "kernel/Cargo.lock", "league/bench/guide.md"):
+    for f in ("contract.json", "rs_rl/kernel.py", "rs_rl/botview.py", "rs_rl/byok.py", "rs_rl/byok_items.json", "rs_rl/teams.json", "kernel/Cargo.toml", "kernel/Cargo.lock", "league/bench/guide.md"):
         (rl / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src / f, rl / f)
     shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
@@ -318,7 +318,7 @@ def test_the_fingerprint_moves_with_what_a_session_sees_and_never_with_the_panel
     (bench / "graardor" / "environment" / "snapshot" / "wiki.db").write_text("x")
     assert lb.fingerprint("graardor", bench) == first
     # And the instruction, a practice opponent, the guide or the kernel each move it
-    for f in ("graardor/instruction.md", "graardor/environment/practice/opponents/rando.py", "guide.md", "../../kernel/src/lib.rs"):
+    for f in ("graardor/instruction.md", "graardor/environment/practice/opponents/rando.py", "guide.md", "../../kernel/src/lib.rs", "../../rs_rl/byok.py", "../../rs_rl/teams.json"):
         (bench / f).write_text((bench / f).read_text() + "\n")
         moved = lb.fingerprint("graardor", bench)
         assert moved != first, f

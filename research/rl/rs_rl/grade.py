@@ -1191,9 +1191,11 @@ def pairs(xs: list) -> list[tuple]:
     return [(a, b) for i, a in enumerate(xs) for b in xs[i + 1:]]
 
 
-def groups(players: list[Player], seats: int, k: int, rng: np.random.Generator, most: int = 35) -> list[tuple[list[Player], list[int]]]:
+def groups(players: list[Player], seats: int, k: int, rng: np.random.Generator, most: int = 70) -> list[tuple[list[Player], list[int]]]:
     """fight-pit's groups for a round robin of [players]: every group of [seats] on every seed while they are at most
     [most], else each seed's players dealt into groups (the last filled from the others), each its own."""
+    # All C(8,4) tables of the hidden panel. The entrant meets every trio,
+    # so the baseline must meet those trios too, even with both season bots.
     every = list(combinations(players, seats))
     if len(every) <= most:
         return [(list(c), list(range(k))) for c in every]
@@ -1371,6 +1373,13 @@ def play_panel(task: str, panel: list[Player], seeds: dict, threads: int, kits: 
     return got, raw
 
 
+def check_panel(task: str, panel: list[Player]) -> None:
+    """An opponent's failed process cannot contribute games to a grade or a shared cache."""
+    failures = {p.name: p.failed or p.error or f"{p.errors} errors" for p in panel if p.failed or p.errors}
+    if failures:
+        raise RuntimeError(f"{task}: panel failed during play: {failures}")
+
+
 def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits: Teams | None = None,
                 cache: pathlib.Path | None = None) -> tuple[dict, dict]:
     """play_panel's head-to-head and a scored task's scores, kept in the file [cache] names when given: the panel's bots
@@ -1379,6 +1388,7 @@ def panel_games(task: str, panel: list[Player], seeds: dict, threads: int, kits:
         got = json.loads(cache.read_text())
         return got["h2h"], {"scores": got["scores"]}
     h2h, raw = play_panel(task, panel, seeds, threads, kits)
+    check_panel(task, panel)
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)
         part = cache.with_name(f".{cache.name}.{os.getpid()}")
@@ -1456,15 +1466,18 @@ def grade(task: str, bot_py: str | None, panel_dir: str | pathlib.Path, seeds_pa
         panel = panel_of(task, panel_dir, user=user) + list(extra or [])
         names = [p.name for p in panel]
         kits = kits_for(task, seeds)
-        panel_h2h, panel_raw = panel_games(task, panel, seeds, threads, kits, panel_cache)
-        ratings, _ = rate(panel_h2h)
-        if (extra or trim) and ARENAS[task].kind != "score":
-            mine, raw = beside(task, bot, panel[:len(panel) - len(extra or [])], list(extra or []), seeds, threads, kits, trim)
-        else:
-            mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
-        bot.close()
-        for p in panel:
-            p.close()
+        try:
+            panel_h2h, panel_raw = panel_games(task, panel, seeds, threads, kits, panel_cache)
+            ratings, _ = rate(panel_h2h)
+            if (extra or trim) and ARENAS[task].kind != "score":
+                mine, raw = beside(task, bot, panel[:len(panel) - len(extra or [])], list(extra or []), seeds, threads, kits, trim)
+            else:
+                mine, raw = play_against(task, bot, panel, seeds, threads, panel_raw, kits)
+            check_panel(task, panel)
+        finally:
+            bot.close()
+            for p in panel:
+                p.close()
         got = raw["facts"]["bot"] if ARENAS[task].kind == "score" else games_of(raw["fights"], "bot")
         doc |= {"panel": {n: ratings[n] for n in names}, "panel_errors": {p.name: p.errors for p in panel if p.errors}, "h2h": mine, "results": raw,
                 "measurement": measure(task, got)} | ({"teams": kits.said("bot")} if kits else {})
