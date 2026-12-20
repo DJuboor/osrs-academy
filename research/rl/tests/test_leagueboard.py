@@ -258,6 +258,15 @@ def test_a_run_of_one_task_refits_it_alone_and_keeps_the_other_tasks_rows(tmp_pa
     with pytest.raises(ValueError, match="jad: previous board"):
         lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
     previous["seeds_sha256"]["jad"] = sha = lb.g.seeds_of(seeds / "jad.json")[1]
+    with pytest.raises(ValueError, match="unknown scoring inputs"):
+        lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
+    previous["fit_sha256"] = {"jad": lb.fit_identity("jad", tmp_path, {}, {}, {})}
+    panel = tmp_path / "jad/tests/panel"
+    panel.mkdir(parents=True)
+    (panel / "baseline.py").write_text("class Bot: pass")
+    with pytest.raises(ValueError, match="scoring inputs"):
+        lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
+    previous["fit_sha256"]["jad"] = lb.fit_identity("jad", tmp_path, {}, {}, {})
     previous["rows"].append({"name": "partial", "kind": "bench", "model": "partial", "tasks": {"jad": cell(2300)}})
     doc = lb.board(tmp_path / "jobs", tmp_path, seeds, only=["graardor"], previous=previous, current={})
     assert "rank" not in next(r for r in doc["rows"] if r["name"] == "partial")

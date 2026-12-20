@@ -472,6 +472,31 @@ def fit_task(task: str, rows: dict[str, dict], found: dict, tasks_dir: pathlib.P
     return sha
 
 
+def fit_identity(task: str, tasks_dir: pathlib.Path, current: dict, refs: dict, found: dict) -> str:
+    """Inputs to a carried column, in addition to its separately checked seed digest."""
+    here = pathlib.Path(__file__).parent
+    parts = [task, current.get(task, ""), *(here / name for name in
+             ("grade.py", "botrun.py", "unified.py", "leagueboard.py", "benchcheck.py"))]
+    for path in (tasks_dir / "rosters.json", tasks_dir / "accepted.json"):
+        if path.is_file():
+            parts.append(path)
+    panel = tasks_dir / task / "tests/panel"
+    for path in sorted(panel.rglob("*")):
+        if path.is_file() and path.suffix in (".py", ".json"):
+            parts.extend((str(path.relative_to(panel)), path))
+    for name, ref in sorted(refs.items()):
+        path = ref.get(task) or (ref.get("policy") if task not in MARKET else None)
+        if path:
+            parts.extend((name, pathlib.Path(path)))
+    for (name, key), attempts in sorted(found.items()):
+        if key == task:
+            for s in attempts:
+                parts.extend((name, s["job"], str(s["died"]), str(s["reward"]), s["fingerprint"] or ""))
+                if not s["died"]:
+                    parts.append(s["bot"] if s["bot"].is_file() else "missing")
+    return sha_of(*parts)
+
+
 def kept(task: str, rows: dict[str, dict], previous: dict) -> str:
     """[task]'s rows from a [previous] board, unrefitted, into [rows]: the seeds' sha256 it was fitted on."""
     for old in previous["rows"]:
@@ -496,13 +521,15 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
     the ranked rows. The games played are kept in [cache] (fit_task)."""
     every = bench_tasks()
     refit = [t for t in every if (only is None or t in only) and (seeds_dir / f"{t}.json").exists()]
-    current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in refit}
+    included = set(refit) | set((previous or {}).get("seeds_sha256", {}))
+    current = current if current is not None else {t: fingerprint(t, tasks_dir) for t in every if t in included}
     found = sessions(jobs, current, accepted(tasks_dir))
     models_path = tasks_dir / "models.json"
     prices = json.loads(models_path.read_text())["models"] if models_path.exists() else {}
     refs = json.loads(reference.read_text()) if reference and reference.exists() else {}
     rows: dict[str, dict[str, Any]] = {}
     seeds_hash = {}
+    identities = {t: fit_identity(t, tasks_dir, current, refs, found) for t in every if t in included}
     for task in every:
         if task in refit:
             seeds_hash[task] = fit_task(task, rows, found, tasks_dir, seeds_dir, refs, prices, threads, user, device, cap, cache)
@@ -512,6 +539,8 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             published = tasks_dir / task / "tests/seeds.sha256"
             if (seeds.is_file() and g.seeds_of(seeds)[1] != sha) or (published.is_file() and published.read_text().strip() != sha):
                 raise ValueError(f"{task}: previous board used different seeds, refit this task")
+            if previous.get("fit_sha256", {}).get(task) != identities[task]:
+                raise ValueError(f"{task}: previous board has different or unknown scoring inputs, refit this task")
             seeds_hash[task] = kept(task, rows, previous)
     names = list(seeds_hash)
     combat = [t for t in names if t not in MARKET]
@@ -533,7 +562,7 @@ def board(jobs: pathlib.Path, tasks_dir: pathlib.Path, seeds_dir: pathlib.Path, 
             rank += 1
             row["rank"] = rank
     return {"benchmark": "academy-league", "season": 1, **versions(tasks_dir), "generated": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d"),
-            "tasks": names, "budgets": budgets(names), "seeds_sha256": seeds_hash, "releases": released(tasks_dir), "rows": ordered}
+            "tasks": names, "budgets": budgets(names), "seeds_sha256": seeds_hash, "fit_sha256": identities, "releases": released(tasks_dir), "rows": ordered}
 
 
 def budgets(tasks: list[str]) -> dict[str, dict]:
