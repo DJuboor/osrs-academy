@@ -92,6 +92,31 @@ public class AcademyMenuOrderTest {
 	}
 
 	@Test
+	public void aChosenShiftClickIsOverMarkTile() {
+		java.util.Map<String, String> saved = AcademyMenu.swapsCopy();
+		try {
+			Keyboard.pressedKeys[Keyboard.KEY_SHIFT] = true;
+			for (String[] k : new String[][] {{null, "Mark Tile"}, {"Last-destination", "Last-destination (Barrows)"}, {"Teleport", "Teleport"}}) {
+				MiniMenu.size = 0;
+				AcademyMenu.swaps().clear();
+				if (k[0] != null) {
+					AcademyMenu.swaps().put("shift:portal nexus", k[0]);
+				}
+				row("Cancel", "", 1005, 0);
+				row("Last-destination (Barrows)", "Portal Nexus", 1001, 0);
+				row("Walk here", "", 60, 0);
+				row("Teleport", "Portal Nexus", 42, 0);
+				row("Mark Tile", "", AcademyRuneLiteClient.ACTION, 0);
+				AcademyMenu.swapLeftClick();
+				assertEquals(k[1], MiniMenu.ops[MiniMenu.size - 1].toString());
+			}
+		} finally {
+			AcademyMenu.swaps().clear();
+			AcademyMenu.swaps().putAll(saved);
+		}
+	}
+
+	@Test
 	public void shiftClickBuysOrSellsOneInAnyShop() {
 		String[][] rows = {{"Buy 1", "Value"}, {"Sell 1", "Value"}};
 		for (int k = 0; k < 2; k++) {
