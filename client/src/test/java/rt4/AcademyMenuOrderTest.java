@@ -42,6 +42,7 @@ public class AcademyMenuOrderTest {
 	public void eachTargetsOptionsThenExaminesSwapsWalkHereAndCancel() {
 		// as the sort leaves them: rows under Cancel, options and Examines on both sides of Walk here
 		row("Swap left-click", "Goblin", AcademySubmenu.LOW, 0);
+		row("Swap shift-click", "Goblin", AcademySubmenu.LOW, 0);
 		row("Cancel", "", 1005, 0);
 		row("Examine", "Goblin", 1007, 0);
 		row("Examine", "Nexus", 1004, 0);
@@ -51,7 +52,7 @@ public class AcademyMenuOrderTest {
 		row("Teleport", "Nexus", 42, 0);
 		row("Talk-to", "Goblin", 2, 0);
 		AcademyMenu.arrange();
-		assertEquals("Talk-to Goblin\nAttack Goblin\nTeleport Nexus\nRemove Nexus\nExamine Goblin\nExamine Nexus\nSwap left-click Goblin\nWalk here\nCancel\n", shown());
+		assertEquals("Talk-to Goblin\nAttack Goblin\nTeleport Nexus\nRemove Nexus\nExamine Goblin\nExamine Nexus\nSwap left-click Goblin\nSwap shift-click Goblin\nWalk here\nCancel\n", shown());
 	}
 
 	@Test
