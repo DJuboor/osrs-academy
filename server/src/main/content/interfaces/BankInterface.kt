@@ -51,6 +51,7 @@ class BankInterface : InterfaceListener {
             BANK_TAB_7, BANK_TAB_8, BANK_TAB_9
         )
 
+        private const val OP_BANKED_HERBLORE = 234
         private const val OP_SET_TAB = 155
         private const val OP_COLLAPSE_TAB = 196 // on View all, which has no collapse, the academy client's "New items here"
         private const val OP_NEW_ITEMS_HERE = 124 // academy: the third op the academy client adds to the tabs
@@ -151,6 +152,7 @@ class BankInterface : InterfaceListener {
 
             OP_NEW_ITEMS_HERE -> player.bank.setNewItemsTab(clickedTabIndex)
 
+            OP_BANKED_HERBLORE -> if (clickedTabIndex == 0) BankedHerblore.open(player)
             OP_CHANGE_ICON -> BankTabIcons.open(player, clickedTabIndex)
         }
 

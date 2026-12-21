@@ -363,15 +363,13 @@ public final class AcademyBank {
 			if (c == null || c.ops == null) {
 				continue;
 			}
-			int place = tab == TAB_ALL ? 1 : 2, last = tab == TAB_ALL ? place : place + 1;
+			int place = tab == TAB_ALL ? 1 : 2, last = tab == TAB_ALL ? 4 : place + 1;
 			if (c.ops.length <= last) {
 				c.ops = java.util.Arrays.copyOf(c.ops, last + 1);
 			}
 			c.ops[place] = JagString.of(NEW_ITEMS_HERE);
-			if (tab != TAB_ALL) {
-				c.ops[last] = JagString.of(CHANGE_ICON);
-			}
-			int events = baseTabEvents[tab] | 1 << 1 | 1 << 2 | (tab == TAB_ALL ? 0 : 1 << 3 | 1 << 4 | 1 << 18);
+			c.ops[last] = JagString.of(tab == TAB_ALL ? "Banked Herblore XP" : CHANGE_ICON);
+			int events = baseTabEvents[tab] | 1 << 1 | 1 << 2 | (tab == TAB_ALL ? 1 << 5 : 1 << 3 | 1 << 4 | 1 << 18);
 			if (c.properties == null || c.properties.events != events) {
 				c.properties = new ServerActiveProperties(events, -1);
 			}
