@@ -2,6 +2,7 @@ package rt4;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
@@ -29,6 +30,18 @@ public class AcademyPotionStoreTest {
 		assertEquals(ys[10] + 36, height);
 		AcademyPotionStore.place(new int[] {0, 0}, 0, 204, headerY, xs, ys);
 		assertEquals("nothing stored: Favourites 0/8 and Potions are still headed", 7 + 17 + 1 + 18, headerY[1]);
+	}
+
+	/** The scrollbar hangs off its anchor being drawn, so no other part of the bank may take the anchor's id. */
+	@Test
+	public void theGroupTabLeavesTheScrollbarsAnchorInPlace() {
+		Component[] bank = new Component[110];
+		java.util.Arrays.setAll(bank, i -> new Component());
+		AcademyOsrsUi ui = new AcademyOsrsUi(AcademyBankWorn.BANK, bank, bank.length, 2000);
+		Component root = ui.layer(null, 0, 0, 512, 334);
+		AcademyPotionStore.build(ui, root, bank);
+		AcademyGroupStorage.build(ui, root);
+		assertSame(AcademyPotionStore.barAnchor, ui.all[AcademyPotionStore.barAnchor.id & 0xffff]);
 	}
 
 	@Test
