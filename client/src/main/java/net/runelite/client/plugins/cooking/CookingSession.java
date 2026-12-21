@@ -34,6 +34,7 @@ class CookingSession
 {
 	// academy: when the first food of the session was cooked, for its rate
 	private Instant firstCooked;
+	private int firstBatch;
 	@Getter(AccessLevel.PACKAGE)
 	private Instant lastCookingAction;
 	@Getter(AccessLevel.PACKAGE)
@@ -46,18 +47,20 @@ class CookingSession
 		this.lastCookingAction = Instant.now();
 	}
 
-	void increaseCookAmount()
-	{
-		increaseCookAmount(Instant.now());
-	}
-
 	void increaseCookAmount(Instant now)
 	{
+		cooked(1, now);
+	}
+
+	void cooked(int amount, Instant now)
+	{
+		if (amount <= 0) return;
 		if (firstCooked == null)
 		{
 			firstCooked = now;
+			firstBatch = amount;
 		}
-		this.cookAmount++;
+		cookAmount += amount;
 	}
 
 	void increaseBurnAmount()
@@ -77,12 +80,12 @@ class CookingSession
 	}
 
 	/**
-	 * academy: the food cooked after the first over the time since it, as the fishing counter's (0 until there is a
+	 * academy: the food cooked after the first batch over the time since it, as the fishing counter's (0 until there is a
 	 * second). Counting the first over the moments since it showed millions an hour after one cook.
 	 */
 	int perHour(Instant now)
 	{
 		long ms = firstCooked == null ? 0 : Duration.between(firstCooked, now).toMillis();
-		return ms <= 0 || cookAmount < 2 ? 0 : (int) ((cookAmount - 1) * 3_600_000L / ms);
+		return ms <= 0 || cookAmount == firstBatch ? 0 : (int) ((cookAmount - firstBatch) * 3_600_000L / ms);
 	}
 }

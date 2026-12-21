@@ -27,4 +27,15 @@ public class CookingSessionTest
 		}
 		assertEquals(3000, s.perHour(t.plusMillis(1200L * 27)));
 	}
+	@Test
+	public void rateStartsAfterTheWholeFirstBatch()
+	{
+		CookingSession s = new CookingSession();
+		Instant t = Instant.EPOCH;
+		s.cooked(0, t);
+		s.cooked(5, t.plusSeconds(1));
+		assertEquals(0, s.perHour(t.plusMillis(1001)));
+		s.cooked(3, t.plusMillis(2200));
+		assertEquals(9000, s.perHour(t.plusMillis(2200)));
+	}
 }

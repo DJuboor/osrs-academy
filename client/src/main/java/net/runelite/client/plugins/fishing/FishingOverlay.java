@@ -31,7 +31,6 @@ import java.awt.Graphics2D;
 import java.time.Instant;
 import java.util.Set;
 import javax.inject.Inject;
-import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.client.ui.overlay.OverlayPanel;
@@ -42,11 +41,9 @@ import net.runelite.client.ui.overlay.components.TitleComponent;
 /** academy: RuneLite's FishingOverlay with this world's animations and the session's own catch count. */
 class FishingOverlay extends OverlayPanel
 {
-	private static final String FISHING_SPOT = "Fishing spot";
-
 	// the server's FishingOption animations and its bare-handed ones (FishingListener)
 	private static final Set<Integer> FISHING_ANIMATIONS = ImmutableSet.of(
-		618, // harpoon
+		618, 10617, // harpoon and clay harpoon
 		619, // lobster pot
 		620, // big net
 		621, // small net
@@ -82,11 +79,8 @@ class FishingOverlay extends OverlayPanel
 		}
 
 		final Player player = client.getLocalPlayer();
-		final Actor interacting = player == null ? null : player.getInteracting();
-		if (interacting != null
-			&& interacting.getName() != null
-			&& interacting.getName().contains(FISHING_SPOT)
-			&& FISHING_ANIMATIONS.contains(player.getAnimation()))
+		// A fishing action faces the spot without keeping a combat interaction target.
+		if (player != null && FISHING_ANIMATIONS.contains(player.getAnimation()))
 		{
 			panelComponent.getChildren().add(TitleComponent.builder()
 				.text("Fishing")

@@ -265,10 +265,7 @@ public class FishingPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		for (int n = caught.tick(client); n > 0; n--)
-		{
-			session.incrementFishCaught(Instant.now());
-		}
+		session.caught(caught.tick(client), Instant.now());
 		// academy: RuneLite's onItemContainerChanged, looked at each tick
 		final boolean showOverlays = session.getLastFishCaught() != null
 			|| canPlayerFish(client.getItemContainer(INVENTORY))

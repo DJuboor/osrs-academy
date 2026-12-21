@@ -90,10 +90,8 @@ public class CookingPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick gameTick)
 	{
-		for (int n = cooked.tick(client); n > 0 && session != null; n--)
-		{
-			session.increaseCookAmount();
-		}
+		int made = cooked.tick(client);
+		if (session != null) session.cooked(made, Instant.now());
 		for (int n = burnt.tick(client); n > 0 && session != null; n--)
 		{
 			session.increaseBurnAmount();

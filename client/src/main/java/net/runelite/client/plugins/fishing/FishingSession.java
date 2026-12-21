@@ -44,27 +44,32 @@ class FishingSession
 
 	private Instant firstFishCaught;
 
-	void incrementFishCaught(Instant now)
+	private int firstBatch;
+
+	void caught(int amount, Instant now)
 	{
+		if (amount <= 0) return;
 		if (firstFishCaught == null)
 		{
 			firstFishCaught = now;
+			firstBatch = amount;
 		}
-		fishCaught++;
+		fishCaught += amount;
 		lastFishCaught = now;
 	}
 
 	/** Catches an hour since the first: the ones after it over the time since it. */
 	int getFishPerHour(Instant now)
 	{
-		long seconds = firstFishCaught == null ? 0 : Duration.between(firstFishCaught, now).getSeconds();
-		return seconds <= 0 ? 0 : (int) ((fishCaught - 1) * 3600L / seconds);
+		long ms = firstFishCaught == null ? 0 : Duration.between(firstFishCaught, now).toMillis();
+		return ms <= 0 ? 0 : (int) ((fishCaught - firstBatch) * 3_600_000L / ms);
 	}
 
 	void reset()
 	{
 		lastFishCaught = null;
 		firstFishCaught = null;
+		firstBatch = 0;
 		fishCaught = 0;
 	}
 }
