@@ -213,9 +213,9 @@ object BankPresets {
             if (!player.bank.isOpen) return
             if (opcode == OP_SHARE && preset != null) {
                 val code = shares.share(preset)
-                sendMessage(player, "Setup code $code lasts 30 minutes on this world. Right-click an empty preset to import.")
+                sendMessage(player, "Setup code $code lasts 30 minutes on this world. To use it, right-click an empty preset and choose Import setup.") // the client copies the code (AcademyChat.setupCode)
             } else if (opcode == OP_IMPORT && preset == null) {
-                sendInputDialogue(player, InputType.STRING_SHORT, "Enter the setup code from this world") { value ->
+                sendInputDialogue(player, InputType.STRING_SHORT, "Paste or enter a setup code from this world") { value ->
                     if (player.bank.isOpen && !content.system.groupironman.GroupStorage.shown(player)) {
                         val copy = shares.importInto(of(player), i, value.toString())
                         when {

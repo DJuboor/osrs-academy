@@ -40,6 +40,7 @@ public class Chat {
 		if (!AcademyCollectionLog.notify && message != null && message.toString().startsWith(AcademyCollectionLog.NOTICE)) {
 			return; // academy: the collection log's new-item line, turned off in All Settings
 		}
+		message = AcademyChat.setupCode(type, message); // academy: a shared setup's code goes on the clipboard
 		if (AcademyChat.addWrapped(type, message)) {
 			return; // academy: a long co-pilot line goes in as as many chat lines as it needs
 		}
