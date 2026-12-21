@@ -114,7 +114,7 @@ class UpstreamBotsTest {
         // One stood at the exchange's counter heading for the flax, its path 435 tiles past the pathfinder's
         // reach, logging "Pathfinding distance exceeds server max" for hours
         val s = start(content.bots.SeersFlax(), SkillingBotAssembler().produce(SkillingBotAssembler.Wealth.POOR, Location(3165, 3487, 0)))
-        s.state = content.bots.SeersFlax.State.RETURN_TO_FLAX
+        assertTrue(s.bot.inventory.freeSlots() > 0, "the empty-handed resident should return to the field")
         // a bot idles 20-50 ticks on a one-in-ten roll each tick (GeneralBotCreator): room for a few rolls before its teleport
         until(200, "back at Seers', at ${s.bot.location}") { s.bot.location.withinDistance(Location(2730, 3460, 0), 60) }
     }

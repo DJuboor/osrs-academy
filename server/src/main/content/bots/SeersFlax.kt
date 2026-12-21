@@ -24,6 +24,12 @@ class SeersFlax : Script() {
 
     override fun tick() {
         if (enRoute()) return
+        // A resident saved at the exchange by the older selling route is outside local walking range.
+        // Never transport a player running the compatible script.
+        if (bot.isArtificial && bot.location.withinMaxnormDistance(Location(3165, 3487, 0), 24)) {
+            scriptAPI.teleport(Location(2756, 3478, 0))
+            return
+        }
         val flax = bot.inventory.getAmount(Items.FLAX_1779)
         val strings = bot.inventory.getAmount(Items.BOW_STRING_1777)
         if (flax == 0) spinning = false
