@@ -2,7 +2,7 @@
 // places, kits, the boss's hitpoints): the game window's numbers end on the result each was recorded with, and a replay
 // opens on the bot it showcases.
 import type { Entity } from "./Entity";
-import { Game, TEAM_COLOURS, castlePlace, liveCastle, showcased, sideColours, teamsOf } from "./Game";
+import { Game, castlePlace, liveCastle, showcased, teamsOf } from "./Game";
 import { kingFaces } from "./Partner";
 import type { Kit, ReplayBody } from "./Replay";
 import data from "./testdata/team-games.json";
@@ -295,10 +295,4 @@ test("Inferno counts doses from inventory, not Jad's indices, through a backward
     expect(row(g, 2, "Restores left")).toEqual(["2"]);
     expect(row(g, 0, "Restores left")).toEqual(["4"]);
     expect(row(g, 1, "Food left")).toEqual(["3"]);
-});
-
-test("a side named blue or red is drawn in that colour, whichever seat it has", () => {
-    const [blue, red] = TEAM_COLOURS;
-    expect(sideColours("baseline-blue").slice(0, 2)).toEqual([blue, red]);
-    expect(sideColours("baseline-red").slice(0, 2)).toEqual([red, blue]);
 });

@@ -632,7 +632,7 @@ export class Game {
         return {
             title,
             head: r.length ? `Round ${r.length} of 2` : undefined,
-            sides: this.seats.map((n, k) => ({ name: this.body.labels?.[n] ?? n, colour: sideColours(this.body.labels?.[this.seats[0]])[k] })),
+            sides: this.seats.map((n, k) => ({ name: this.body.labels?.[n] ?? n, colour: SIDES[k] })),
             rows,
         };
     }
@@ -657,13 +657,8 @@ export class Game {
     }
 }
 
-/** The sides' colours where each is one fighter, in seat order: red then blue, or blue then red where the first seat is
- *  named blue ([first], its label), so a name is drawn in the colour it says. */
-export function sideColours(first?: string): string[] {
-    const [blue, red] = TEAM_COLOURS;
-    const pair = first === "baseline-blue" ? [blue, red] : [red, blue];
-    return [...pair, "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
-}
+/** Two sides' colours where each is one fighter (Replay's SIDE_COLOURS). */
+const SIDES = ["#f2555a", "#5aa8f2"];
 
 const latest = <T>(changes: [number, T][], i: number): T | undefined => {
     let out: T | undefined;
