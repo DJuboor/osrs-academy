@@ -67,6 +67,24 @@ class ThroneOfMiscellaniaTest {
     }
 
     @Test
+    fun island_work_claims_the_yield_without_taking_old_coal() {
+        TestUtils.getMockPlayer("throne-ore").use { p ->
+            stage(p, ThroneOfMiscellania.STARTED)
+            ThroneListeners().login(p)
+            p.inventory.add(Item(Items.COAL_453))
+            fun mined() = core.game.event.ResourceProducedEvent(Items.COAL_453, 1, p).also { p.dispatch(it) }
+            p.location = core.game.world.map.Location.create(2527, 3848, 0)
+            val before = MiscKingdom.approval(p)
+            assertTrue(mined().claimed)
+            assertEquals(before + 1, MiscKingdom.approval(p))
+            TestUtils.advanceTicks(3, false)
+            assertEquals(1, p.inventory.getAmount(Items.COAL_453))
+            p.location = core.game.world.map.Location.create(3200, 3200, 0)
+            assertFalse(mined().claimed)
+        }
+    }
+
+    @Test
     fun the_rake_used_on_the_castle_herbs_weeds_them_for_approval() {
         // the 2009 patches have no options in the cache: the rake is used on them
         TestUtils.getMockPlayer("throne-rake").use { p ->

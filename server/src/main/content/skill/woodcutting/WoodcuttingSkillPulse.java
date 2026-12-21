@@ -159,8 +159,9 @@ public class WoodcuttingSkillPulse extends Pulse {
             //send the message for the resource reward
             player.getPacketDispatch().sendMessage("You get some " + ItemDefinition.forId(reward).getName().toLowerCase() + ".");
             //give the reward
-            player.getInventory().add(new Item(reward, rewardAmount));
-            player.dispatch(new ResourceProducedEvent(reward, rewardAmount, node, -1));
+            ResourceProducedEvent produced = new ResourceProducedEvent(reward, rewardAmount, node, -1);
+            player.dispatch(produced);
+            if (!produced.getClaimed()) player.getInventory().add(new Item(reward, rewardAmount));
             content.skill.SkillingTasks.gathered(player, content.skill.Kind.CUT, reward, rewardAmount, node); // academy: the Skilling master's task, and a Rich pickings tree's count
             int cutLogs = player.getAttribute(STATS_BASE + ":" + STATS_LOGS,0);
             player.setAttribute("/save:" + STATS_BASE + ":" + STATS_LOGS,++cutLogs);

@@ -276,7 +276,7 @@ object MiscKingdom {
     fun deposit(player: Player) {
         val carried = amountInInventory(player, Items.COINS_995)
         if (carried <= 0) { sendDialogue(player, "You aren't carrying any coins."); return }
-        sendInputDialogue(player, true, "You are carrying $carried coins. Enter an amount to deposit in the coffers.") { value ->
+        sendInputDialogue(player, InputType.AMOUNT, "You are carrying $carried coins. Enter an amount to deposit in the coffers.") { value ->
             val asked = (value as? Int) ?: value.toString().toIntOrNull() ?: 0
             val room = maxCoffer(player) - coffer(player)
             val n = minOf(asked, amountInInventory(player, Items.COINS_995), room)
@@ -291,7 +291,7 @@ object MiscKingdom {
     fun withdraw(player: Player) {
         val held = coffer(player)
         if (held <= 0) { sendDialogue(player, "There are no coins to withdraw."); return }
-        sendInputDialogue(player, true, "The coffers contain $held coins. Enter an amount to withdraw from the coffers.") { value ->
+        sendInputDialogue(player, InputType.AMOUNT, "The coffers contain $held coins. Enter an amount to withdraw from the coffers.") { value ->
             val asked = (value as? Int) ?: value.toString().toIntOrNull() ?: 0
             val space = if (inInventory(player, Items.COINS_995) || player.inventory.freeSlots() > 0) Int.MAX_VALUE - amountInInventory(player, Items.COINS_995) else 0
             val n = minOf(asked, coffer(player), space)
@@ -313,6 +313,7 @@ object MiscKingdom {
         if (approval(player) >= MAX_APPROVAL) return false
         setApproval(player, approval(player) + by)
         subject(player, npcId)?.sendChat("Thanks!")
+        sendMessage(player, "Your approval rating is now ${percent(player)}%.")
         if (approval(player) >= MAX_APPROVAL) sendMessage(player, "Your subjects can't approve of you any more than they do.")
         return true
     }
@@ -326,11 +327,6 @@ object MiscKingdom {
 
     /** Helping at the islanders' work counts once the quest is begun; a newer account hands the catch over (2009). */
     fun helping(player: Player) = Q.stage(player) >= Q.STARTED && Q.MISCELLANIA.insideBorder(player)
-
-    /** The catch goes to the islander. */
-    fun handOver(player: Player, id: Int, amount: Int) {
-        runTask(player, 1) { removeItem(player, Item(id, amount)) }
-    }
 
     object Gathered : EventHook<ResourceProducedEvent> {
         override fun process(entity: Entity, event: ResourceProducedEvent) {
@@ -347,14 +343,13 @@ object MiscKingdom {
                 Items.RAW_TUNA_359, Items.RAW_LOBSTER_377, Items.RAW_SWORDFISH_371 -> NPCs.FISHERMAN_FRODI_1397 to 0.5
                 else -> return
             }
+            event.claimed = true
             if (full(player)) {
                 clearScripts(player)
                 player.pulseManager.clear()
-                handOver(player, event.itemId, event.amount)
                 dontTrouble(player, npc)
                 return
             }
-            handOver(player, event.itemId, event.amount)
             if (RandomFunction.random(1000) < (chance * 1000).toInt()) thank(player, npc)
         }
     }

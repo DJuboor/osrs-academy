@@ -139,11 +139,14 @@ class WoodcuttingListener : InteractionListener {
                 //give the reward
                 bountiful = content.skill.RichPickings.holds(node) // academy: a Rich pickings tree, which stands until spent
                 content.skill.SkillingTasks.gathered(player, content.skill.Kind.CUT, reward, rewardAmount, node) // academy: the Skilling master's task, before the logs go to the satchel
-                val rest = content.skill.Satchel.collect(player, reward, rewardAmount) // academy: the task's logs to the bank with the Skilling master's satchel
-                if (rest > 0) player.inventory.add(Item(reward, rest))
-                platform.scaling.Batching.gathered(player, reward, rewardAmount) // academy: a batch of logs, the extras noted
+                val produced = ResourceProducedEvent(reward, rewardAmount, node, -1)
+                player.dispatch(produced)
+                if (!produced.claimed) {
+                    val rest = content.skill.Satchel.collect(player, reward, rewardAmount) // academy: the task's logs to the bank with the Skilling master's satchel
+                    if (rest > 0) player.inventory.add(Item(reward, rest))
+                    platform.scaling.Batching.gathered(player, reward, rewardAmount) // academy: a batch of logs, the extras noted
+                }
                 content.skill.RichPickings.haul(player, content.skill.Kind.CUT, experience, Item(reward, rewardAmount)) // academy: a Rich pickings bumper, when the tree had no room
-                player.dispatch(ResourceProducedEvent(reward, rewardAmount, node, -1))
                 var cutLogs = player.getAttribute("$STATS_BASE:$STATS_LOGS", 0)
                 player.setAttribute("/save:$STATS_BASE:$STATS_LOGS", ++cutLogs)
 

@@ -15,7 +15,10 @@ import content.activity.jobs.JobType
 import content.interfaces.FairyRing
 import content.skill.magic.TeleportMethod
 
-data class ResourceProducedEvent(val itemId: Int, val amount: Int, val source: Node, val original: Int = -1) : Event
+data class ResourceProducedEvent(val itemId: Int, val amount: Int, val source: Node, val original: Int = -1) : Event {
+    /** A synchronous hook took the whole yield before inventory, bag and noted batch rewards. */
+    var claimed = false
+}
 data class NPCKillEvent(val npc: NPC) : Event
 data class BoneBuryEvent(val boneId: Int) : Event
 data class TeleportEvent(val type: TeleportType, val method: TeleportMethod, val source: Any, val location: Location) : Event

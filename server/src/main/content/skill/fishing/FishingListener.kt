@@ -102,35 +102,38 @@ class FishingListener : InteractionListener{
                     player.achievementDiaryManager.finishTask(player, DiaryType.FREMENNIK,2, HardTasks.CATCH_TUNA_WITHOUT_HARPOON)
                 }
             }
-            player.dispatch(ResourceProducedEvent(fish.id, fish.getItem().amount, node))
+            val produced = ResourceProducedEvent(fish.id, fish.getItem().amount, node)
+            player.dispatch(produced)
             content.skill.SkillingTasks.gathered(player, content.skill.Kind.FISH, fish.id, fish.getItem().amount, node) // academy: the Skilling master's task
             val item = fish.getItem()
             val bigFishId = Fish.getBigFish(fish)
             val bigFishChance = if (GameWorld.settings?.isDevMode == true) 10 else 5000
-            if (bigFishId != null && RandomFunction.roll(bigFishChance)) {
-                sendMessage(player, "You catch an enormous" + getItemName(fish.id).lowercase().replace("raw", "") + "!")
-                addItemOrDrop(player, bigFishId, 1)
-            } else {
-                var msg = when (fish) {
-                    in arrayOf(Fish.ANCHOVIE, Fish.SHRIMP, Fish.SEAWEED) -> "You catch some "
-                    in arrayOf(Fish.OYSTER) -> "You catch an "
-                    else -> "You catch a "
+            if (!produced.claimed) {
+                if (bigFishId != null && RandomFunction.roll(bigFishChance)) {
+                    sendMessage(player, "You catch an enormous" + getItemName(fish.id).lowercase().replace("raw", "") + "!")
+                    addItemOrDrop(player, bigFishId, 1)
+                } else {
+                    var msg = when (fish) {
+                        in arrayOf(Fish.ANCHOVIE, Fish.SHRIMP, Fish.SEAWEED) -> "You catch some "
+                        in arrayOf(Fish.OYSTER) -> "You catch an "
+                        else -> "You catch a "
+                    }
+                    msg += getItemName(fish.id).lowercase().replace("raw ", "").replace("big ", "")
+                    msg += if (fish == Fish.SHARK) "!" else "."
+                    sendMessage(player, msg)
+                    val rest = content.skill.Satchel.collect(player, item.id, item.amount) // academy: the task's fish to the bank with the Skilling master's satchel
+                    if (rest > 0) addItemOrDrop(player, item.id, rest)
                 }
-                msg += getItemName(fish.id).lowercase().replace("raw ", "").replace("big ", "")
-                msg += if (fish == Fish.SHARK) "!" else "."
-                sendMessage(player, msg)
-                val rest = content.skill.Satchel.collect(player, item.id, item.amount) // academy: the task's fish to the bank with the Skilling master's satchel
-                if (rest > 0) addItemOrDrop(player, item.id, rest)
-            }
 
-            if (isActive(SkillcapePerks.GREAT_AIM, player) && RandomFunction.roll(20)) {
-                addItemOrDrop(player, item.id, item.amount)
-                sendMessage(player, colorize("%RYour expert aim catches you a second fish."))
-                player.incrementAttribute("/save:$STATS_BASE:$STATS_FISH")
-            }
-            if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.FISHING, 5)) { // academy: the Fishing cape, 5% an extra fish
-                addItemOrDrop(player, item.id, item.amount)
-                sendMessage(player, "Your cape helps you catch an extra fish.")
+                if (isActive(SkillcapePerks.GREAT_AIM, player) && RandomFunction.roll(20)) {
+                    addItemOrDrop(player, item.id, item.amount)
+                    sendMessage(player, colorize("%RYour expert aim catches you a second fish."))
+                    player.incrementAttribute("/save:$STATS_BASE:$STATS_FISH")
+                }
+                if (content.skill.skillcapes.SkillcapeFunctions.chance(player, Skills.FISHING, 5)) { // academy: the Fishing cape, 5% an extra fish
+                    addItemOrDrop(player, item.id, item.amount)
+                    sendMessage(player, "Your cape helps you catch an extra fish.")
+                }
             }
             player.incrementAttribute("/save:$STATS_BASE:$STATS_FISH")
             var xp = fish.experience

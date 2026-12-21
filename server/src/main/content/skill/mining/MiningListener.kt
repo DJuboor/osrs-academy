@@ -75,7 +75,8 @@ class MiningListener : InteractionListener {
             reward = calculateReward(player, resource, isEssence, isGems, reward) // calculate rewards
             rewardAmount = calculateRewardAmount(player, isEssence, reward) // calculate amount
 
-            player.dispatch(ResourceProducedEvent(reward, rewardAmount, node))
+            val produced = ResourceProducedEvent(reward, rewardAmount, node)
+            player.dispatch(produced)
             val bountiful = content.skill.RichPickings.holds(node) // academy: a Rich pickings vein, which stands until spent
             content.skill.SkillingTasks.gathered(player, content.skill.Kind.MINE, reward, rewardAmount, node) // academy: the Skilling master's task
 
@@ -127,9 +128,11 @@ class MiningListener : InteractionListener {
             }
 
             // Give the mining reward, increment 'rocks mined' attribute
-            val rest = content.system.MiningBag.collect(player, reward, content.skill.Satchel.collect(player, reward, rewardAmount)) // academy: the task's ore to the bank with the Skilling master's satchel, else into a carried mining bag first
-            if (rest > 0) addItemOrDrop(player, reward, rest)
-            platform.scaling.Batching.gathered(player, reward, rewardAmount) // academy: a batch of ore, the extras noted
+            if (!produced.claimed) {
+                val rest = content.system.MiningBag.collect(player, reward, content.skill.Satchel.collect(player, reward, rewardAmount)) // academy: the task's ore to the bank with the Skilling master's satchel, else into a carried mining bag first
+                if (rest > 0) addItemOrDrop(player, reward, rest)
+                platform.scaling.Batching.gathered(player, reward, rewardAmount) // academy: a batch of ore, the extras noted
+            }
             var rocksMined = getAttribute(player, "$STATS_BASE:$STATS_ROCKS", 0)
             setAttribute(player, "/save:$STATS_BASE:$STATS_ROCKS", rocksMined + rewardAmount)
 

@@ -127,15 +127,18 @@ class FishingPulse(player: Player?, npc: NPC, private val option: FishingOption?
                 if (player.skillTasks.hasTask()) {
                     updateSkillTask()
                 }
-                player.dispatch(ResourceProducedEvent(fish!!.id, 1, node!!))
+                val produced = ResourceProducedEvent(fish!!.id, 1, node!!)
+                player.dispatch(produced)
                 content.skill.SkillingTasks.gathered(player, content.skill.Kind.FISH, fish!!.id, 1) // academy: the Skilling master's task
                 val item = fish!!
-                if (isActive(SkillcapePerks.GREAT_AIM, player) && RandomFunction.random(100) <= 5) {
+                if (!produced.claimed) {
+                    if (isActive(SkillcapePerks.GREAT_AIM, player) && RandomFunction.random(100) <= 5) {
+                        addItemOrDrop(player, item.id)
+                        player.sendMessage(colorize("%RYour expert aim catches you a second fish."))
+                    }
                     addItemOrDrop(player, item.id)
-                    player.sendMessage(colorize("%RYour expert aim catches you a second fish."))
+                    platform.scaling.Batching.gathered(player, item.id, 1) // academy: a batch of fish per catch, the extras noted
                 }
-                addItemOrDrop(player, item.id)
-                platform.scaling.Batching.gathered(player, item.id, 1) // academy: a batch of fish per catch, the extras noted
                 var fishCaught = player.getAttribute(STATS_BASE + ":" + STATS_FISH, 0)
                 player.setAttribute("/save:$STATS_BASE:$STATS_FISH", ++fishCaught)
                 player.skills.addExperience(Skills.FISHING, fish!!.experience, true)
