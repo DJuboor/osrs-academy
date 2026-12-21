@@ -33,6 +33,7 @@ public final class AcademyChat {
 		{"clan", "<message>", "say it in your clan chat channel", "s", "Chat"},
 		{"private", "<name> <message>", "send a private message (Tab completes a friend's name)", "s", "Chat"},
 		{"reply", "<message>", "reply to the last private message you were sent", "s", "Chat"},
+		{"route", "[clue | x y plane] [wild]", "plan a trip or Shift-click the world map", "s", "Game"},
 		{"bankprivacy", "", "hide your bank from the hiscores, or show it again", "s", "Game"},
 		{"bug", "<what went wrong>", "report a bug, with your screen and game state", "c", "Game"},
 		{"groupfinder", "", "open the Group Finder", "s", "Game"},
@@ -69,7 +70,10 @@ public final class AcademyChat {
 	private static int typed; // printable characters on the current chat line, so Enter on an empty line just unfocuses
 
 	/** Back at the title screen (client.setGameState): the chat line is closed and empty, as a new login finds it. */
+	public static net.runelite.api.coords.WorldPoint clueDestination;
+
 	static void loggedOut() {
+		clueDestination = null;
 		typing = false;
 		setInput("");
 		dismissed = null;
@@ -452,6 +456,13 @@ public final class AcademyChat {
 			say.accept("Unknown command: /" + word.replace('<', '(').replace('>', ')') + " (try /help)");
 		} else if (known[3].equals("c")) {
 			runClient(word, args);
+		} else if (word.equals("route") && (args.equalsIgnoreCase("clue") || args.equalsIgnoreCase("clue wild"))) {
+			var c = clueDestination;
+			if (c == null) {
+				say.accept("Enable Clue Scrolls and open a clue with a known location.");
+			} else {
+				send.accept("::/route " + c.getX() + " " + c.getY() + " " + c.getPlane() + (args.contains(" ") ? " wild" : ""));
+			}
 		} else if (known[3].equals("s")) {
 			send.accept("::/" + word + (args.isEmpty() ? "" : " " + args)); // Cheat sends what follows "::"
 		} else {

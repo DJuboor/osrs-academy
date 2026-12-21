@@ -148,6 +148,25 @@ class NavTests {
         }
     }
 
+    @Test @Order(2) fun previewChecksBothRoutesAndBlocksWildernessTeleportLandings() {
+        val from = Location(3221, 3219, 0)
+        val goal = Location(3213, 3424, 0)
+        val player = TestUtils.getMockPlayer("preview")
+        player.location = from
+        val spell = platform.agent.nav.Teleport("Varrock", goal, 12, { error("a preview cannot cast") })
+        val (walk, best) = Nav.preview(player, goal, listOf(spell), true).join()
+        assertTrue(walk.found && best.cost < walk.cost)
+        assertTrue(crossings(walk).none { it.kind == EdgeKind.TELEPORT })
+        assertEquals("Varrock", crossings(best).first().name)
+        assertEquals(from, player.location)
+        val wild = Location(3200, 3580, 0)
+        val jump = platform.agent.nav.Teleport("Wild", wild, 1, { false })
+        val restricted = Nav.planner!!.plan(from.key(), wild.key(), 0, PlayerView.NOBODY,
+            caps = platform.agent.nav.Caps(100, 500, true), previewStarts = listOf(jump))
+        assertFalse(restricted.found)
+        assertTrue(Nav.planner!!.plan(from.key(), wild.key(), 0, PlayerView.NOBODY, previewStarts = listOf(jump)).found)
+    }
+
     @Test @Order(2) fun theBlackKnightsFortressGrillAndCabbageHoleAreReachedAsIn2009() {
         // in the disguise past the guarded door: the grill through the first secret wall and the ladders, no meeting room;
         // the hole above the cauldron through the meeting room (answering its guard that you're going in anyway), its

@@ -24,7 +24,7 @@ class Plan(
 }
 
 // the tile cap bounds the work; the clock is a safety net (at 600 ms a busy server turned long trips into false no_routes)
-class Caps(val expansions: Int = 400_000, val millis: Long = 3_000)
+class Caps(val expansions: Int = 400_000, val millis: Long = 3_000, val excludeWilderness: Boolean = false)
 
 /** Tile-level A* over the collision copy plus the transport edges; touches no engine state, so it runs off the game thread. */
 class Planner(val map: Collision, val graph: TransportGraph) {
@@ -51,6 +51,7 @@ class Planner(val map: Collision, val graph: TransportGraph) {
         var expansions = 0
         fun relax(cur: Int, next: Int, cost: Int, e: Edge?) {
             if (next in closed) return
+            if (caps.excludeWilderness && Danger.zone(keyX(next), keyY(next)) == Danger.WILDERNESS) return
             val t = g[cur]!! + cost
             val known = g[next]
             if (known != null && t >= known) return
@@ -120,7 +121,8 @@ class Planner(val map: Collision, val graph: TransportGraph) {
     }
 
     /** To within [reach] tiles of [to] on its plane, or to any of [targets] when given. */
-    fun plan(from: Int, to: Int, reach: Int, view: PlayerView, avoid: Set<String> = emptySet(), caps: Caps = Caps(), targets: Set<Int>? = null): Plan {
+    fun plan(from: Int, to: Int, reach: Int, view: PlayerView, avoid: Set<String> = emptySet(), caps: Caps = Caps(), targets: Set<Int>? = null,
+             previewStarts: List<Teleport>? = null): Plan {
         val start = System.currentTimeMillis()
         val tx = keyX(to)
         val ty = fold(keyY(to))
@@ -135,11 +137,13 @@ class Planner(val map: Collision, val graph: TransportGraph) {
             aim.within[k]?.let { maxOf(0, it - spread) } ?: if (offMap(keyY(k))) line(k)
                 else aim.doors.minOf { (a, c) -> maxOf(Math.abs(keyX(k) - keyX(a)), Math.abs(fold(keyY(k)) - keyY(a))) + maxOf(0, c - spread) } }
         val free = Danger.zone(keyX(from), keyY(from)) or Danger.zone(tx, keyY(to))
-        val s = search(from, goal, h, view, avoid, caps, free, teleports = teleports(from, view, avoid))
+        val s = search(from, goal, h, view, avoid, caps, free, teleports = teleports(from, previewStarts ?: view.teleports, avoid))
         if (s.found >= 0) return Plan(legs(s), s.g[s.found]!!, s.expansions, System.currentTimeMillis() - start)
         // a long way on foot ran the search out of tiles (Varrock to Eagles' Peak): once more leaning on the heuristic, which
         // finds a route a little longer than the best in far fewer tiles, before naming what some other route needs
-        val leaning = if (s.capped) search(from, goal, { k -> 3 * h(k) }, view, avoid, caps, free, teleports = teleports(from, view, avoid)) else null
+        // A player preview must never fall back to the diagnostic search that ignores requirements.
+        if (previewStarts != null) return Plan(null, 0, s.expansions, System.currentTimeMillis() - start, if (s.capped) "search limit" else "no path")
+        val leaning = if (s.capped) search(from, goal, { k -> 3 * h(k) }, view, avoid, caps, free, teleports = teleports(from, previewStarts ?: view.teleports, avoid)) else null
         if (leaning != null && leaning.found >= 0) return Plan(legs(leaning), leaning.g[leaning.found]!!, s.expansions + leaning.expansions, System.currentTimeMillis() - start)
         if (targets == null && reach == 0 && !map.walkable(tx, keyY(to), tz)) {
             return Plan(null, 0, s.expansions, System.currentTimeMillis() - start, "$tx,${keyY(to)},$tz is not a walkable tile (water, a wall, inside an object or no floor)")
@@ -213,7 +217,7 @@ class Planner(val map: Collision, val graph: TransportGraph) {
     }
 
     /** The player's teleports as crossings from [from]: a teleport starts anywhere, so only a trip's first leg needs one. */
-    private fun teleports(from: Int, view: PlayerView, avoid: Set<String>): List<Edge> = view.teleports.filter { it.piece == null || Teleports.HOUSE !in avoid }.map { t ->
+    private fun teleports(from: Int, starts: List<Teleport>, avoid: Set<String>): List<Edge> = starts.filter { it.piece == null || Teleports.HOUSE !in avoid }.map { t ->
         Edge(EdgeKind.TELEPORT, from, t.to.key(), t.cost, Click(false, t.piece?.ids?.first() ?: -1, keyX(from), keyY(from), keyZ(from), t.piece?.option ?: "teleport"),
             t.name, ticks = 30, press = t.piece?.press, pick = t.piece?.pick, teleport = t)
     }

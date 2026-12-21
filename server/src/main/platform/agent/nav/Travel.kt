@@ -178,6 +178,22 @@ object Nav {
         return search { timed { p.plan(from.key(), to.key(), reach, view, avoid) } }
     }
 
+    /** Compare routes without injecting clicks. Only immutable snapshots go to the planner pool. */
+    fun preview(player: Player, goal: Location, spells: List<Teleport>, excludeWilderness: Boolean): CompletableFuture<Pair<Plan, Plan>> {
+        val p = ready()
+        val view = PlayerView.of(player)
+        val avoid = avoided(player)
+        val from = player.location.key()
+        val to = goal.key()
+        val caps = Caps(200_000, 1500, excludeWilderness)
+        return search { timed {
+            fun route(starts: List<Teleport>) = p.plan(from, to, 1, view, avoid, caps, previewStarts = starts)
+            val walk = route(emptyList())
+            val options = view.teleports + spells
+            walk to if (options.isEmpty()) walk else route(options)
+        } }
+    }
+
     /** Planned walk cost from [from] to each goal (-1 when out of reach), for find's ranking. */
     fun walkCosts(from: Location, goals: List<Location>, player: Player? = null): CompletableFuture<IntArray> {
         val p = ready()

@@ -46,7 +46,12 @@ object SpellUtils {
      * @return null if the player can cast the spell or an Item representing at least one of the runes the player is missing
      */
     @JvmStatic
-    fun hasRunes(p: Player, spellRunes: Array<Item>): Item? {
+    fun hasRunes(p: Player, spellRunes: Array<Item>): Item? = checkRunes(p, spellRunes, true)
+
+    /** Read-only rune check for travel previews. Leave any cast already in progress alone. */
+    fun missingRune(p: Player, spellRunes: Array<Item>): Item? = checkRunes(p, spellRunes, false)
+
+    private fun checkRunes(p: Player, spellRunes: Array<Item>, record: Boolean): Item? {
         val runes = content.minigame.dungeoneering.DgSpellbook.runes(p, spellRunes) // academy: the Daemonheim spellbook casts with Daemonheim's runes
         val cost = HashMap<Int, Int>()
         // `runes` are mostly actual runes but occasionally other items like staves or unpowered orbs
@@ -96,7 +101,7 @@ object SpellUtils {
             toRemove.add(Item(runeId, amount))
         }
 
-        p.setAttribute("spell:runes", toRemove)
+        if (record) p.setAttribute("spell:runes", toRemove)
         return null
     }
 

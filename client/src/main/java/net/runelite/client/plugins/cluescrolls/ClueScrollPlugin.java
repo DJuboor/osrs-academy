@@ -177,6 +177,7 @@ public class ClueScrollPlugin extends Plugin
 		}
 
 		WorldPoint location = clue instanceof LocationClueScroll ? ((LocationClueScroll) clue).getLocation(this) : null;
+		rt4.AcademyChat.clueDestination = location;
 		if (config.displayHintArrows() && location != null && location.getPlane() == client.getPlane())
 		{
 			client.setHintArrow(location);
@@ -217,6 +218,7 @@ public class ClueScrollPlugin extends Plugin
 	private void resetClue()
 	{
 		clue = null;
+		rt4.AcademyChat.clueDestination = null;
 		objectsToMark.clear();
 		client.clearHintArrow();
 	}
