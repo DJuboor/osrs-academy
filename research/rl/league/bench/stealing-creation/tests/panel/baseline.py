@@ -999,7 +999,7 @@ class Bot:
         style = self.seat % 3 if self.style is None else self.style
         weapon = (sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon)[style]
         # Return for a higher-class set when workers have stocked the corresponding tables.
-        if tick > 120 and tick >= self.next_refit and weapon > max(s.weapon_class, self.packed) + (0.1 if weapon > 0.9 else 0.3) and not self.attackers(pl) and tick % 25 == self.seat % 25:
+        if tick > 120 and tick >= self.next_refit and weapon > max(s.weapon_class, self.packed) + (0.1 if weapon > 0.9 else 0.3) and not self.attackers(pl) and (weapon > 0.9 or tick % 25 == self.seat % 25):
             self.refit = True
         if self.refit and s.in_base < 0.5:
             if weapon <= max(s.weapon_class, self.packed) + 0.1:
@@ -1007,7 +1007,7 @@ class Bot:
             else:
                 return self.through_field(s, mask, False) or a
         if s.in_base > 0.5:
-            self.refit, self.next_refit = False, tick + 120
+            self.refit, self.next_refit = False, tick + 60
             if self.spoils and s.at_table and s.weapon_class > 0:  # what it took from the fallen, its potions too when they fill the pack
                 self.spoils = False
                 heavy = 3 if round(s.potions * 28) > 6 else 2
