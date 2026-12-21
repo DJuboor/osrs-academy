@@ -327,6 +327,34 @@ class DungeonPlayTest {
         }
     }
 
+    /** What the start room's tables hold lies on their tops, spread over them, in every theme and however the room is turned: a side table's two ends are pillars. */
+    @Test fun the_start_rooms_things_lie_on_table_tops_and_not_on_their_pillars() {
+        for (floor in listOf(1, 12, 18, 36, 48)) for (c in listOf(6, 3, 1)) {
+            val turns = HashSet<Int>()
+            for (seed in 1L..40L) {
+                if (turns.size == 4) break
+                with("tops-$floor-$c-$seed", DungeonSettings(floor, c, DungeonSize.SMALL, 1), 99, seed) { _, d ->
+                    if (!turns.add(d.plan.getValue(d.layout.start).turns and 3)) return@with
+                    val at = tiles(d, d.layout.start)
+                    fun table(l: core.game.world.map.Location) = RegionManager.getObject(l.x, l.y, l.z, -1, 10)?.takeIf { it.name == "Table" }
+                    // a side table is four one-tile locs in a row, its tops the two with table on either side; the middle one is a loc of 3 by 2
+                    val side = at.filter { l -> table(l)?.definition?.sizeX == 1 && listOf(1 to 0, 0 to 1).any { (x, y) -> table(l.transform(x, y, 0)) != null && table(l.transform(-x, -y, 0)) != null } }
+                    val middle = at.mapNotNull { l -> table(l)?.takeIf { it.definition.sizeX > 1 } }.map { it.location }.distinct().single().let { sw ->
+                        val across = d.plan.getValue(d.layout.start).turns and 1 == 0
+                        (0 until if (across) 3 else 2).flatMap { x -> (0 until if (across) 2 else 3).map { y -> sw.transform(x, y, 0) } } }
+                    val things = lying(d, d.layout.start).filter { "key" !in it.name.lowercase() }
+                    val off = things.filter { it.location !in side && it.location !in middle }
+                    assertEquals(4, side.size); assertTrue(things.isNotEmpty())
+                    assertEquals(emptyList<String>(), off.map { it.name }, "floor $floor complexity $c seed $seed: off the tables' tops")
+                    val piles = things.groupBy { it.location }
+                    assertTrue(piles.values.all { it.size <= 3 }, "floor $floor complexity $c seed $seed: ${piles.values.map { p -> p.map { it.name } }}")
+                    if (c <= 3) assertTrue(side.all { it in piles }, "floor $floor complexity $c seed $seed: a side table's top is bare")
+                }
+            }
+            assertEquals(setOf(0, 1, 2, 3), turns, "every way round the start room stands")
+        }
+    }
+
     /** The middle table's fish, nine below complexity 4 and seven from it; from 4 the side table's coins; every pile is a floor obj. */
     @Test fun the_start_rooms_tables_hold_fish_and_from_complexity_4_coins() {
         for (c in listOf(2, 5)) with("fish-$c", DungeonSettings(12, c, DungeonSize.SMALL, 1), seed = 40L + c) { _, d ->
