@@ -245,6 +245,10 @@ object WorldBots : PopulationController("world") {
                 if (!home.crowd.awake(this)) return
                 // a fighter eats in the middle of its fight
                 if ((bot.memory["w:trip"] as? Trip)?.skill == Skills.ATTACK && platform.bots.minigames.Pvp.sustain(bot, *Gear.FOOD)) return
+                // A fishing or woodcutting pulse can keep a resident busy for a whole bag.
+                // Release the spot on the visitor's arrival, before the busy check.
+                if (home.bank.z > home.origin.z && bot.memory["w:leg"] == "back") rememberStairs(bot)
+                releaseSpot(bot)
                 if (!bot.ready() || bot.busy()) return
                 val leaveAt = bot.memory.getOrPut("w:leaveAt") { bot.now + Random.nextInt(3000, 9000) } as Int
                 if (bot.now > leaveAt) { bot.retiring = true; return }
@@ -319,12 +323,13 @@ object WorldBots : PopulationController("world") {
 
     // ---- skilling trips -----------------------------------------------------------------------------------------------
 
-    private fun skill(bot: MinigameBot, home: Home) {
+    internal fun skill(bot: MinigameBot, home: Home) {
         val trip = bot.memory["w:trip"] as? Trip ?: return home.crowd.think(bot, this, home.crowdBots)
         val inv = bot.player.inventory
         when (bot.memory["w:leg"] ?: "out") {
             "out" -> {
                 if (inv.freeSlots() == 0) { leg(bot, if (trip.make != null) "make" else "back"); return }
+                if (home.bank.z > home.origin.z && descend(bot)) return
                 if (!bot.near(trip.at, trip.radius)) { bot.task = "heading out"; travel(bot, trip.at, (trip.radius - 3).coerceAtLeast(2)); return }
                 if (trip.skill == Skills.ATTACK) train(bot, trip) else gather(bot, trip)
             }
@@ -333,7 +338,10 @@ object WorldBots : PopulationController("world") {
                 bot.task = "running to the bank"
                 if (home.origin.z == home.bank.z) {
                     if (!home.approach(bot, home.bank, 2)) return
-                } else if (!bot.near(home.bank, 3)) { travel(bot, home.bank, 2); return }
+                } else if (!bot.near(home.bank, 3)) {
+                    travel(bot, home.bank, 2)
+                    return
+                }
                 bot.player.faceLocation(home.bank)
                 bank(bot)
                 if (trip.skill == Skills.ATTACK) { restock(bot); bot.player.fullRestore() }
@@ -345,6 +353,37 @@ object WorldBots : PopulationController("world") {
                 if (bot.now >= (bot.memory["w:until"] as? Int ?: 0)) leg(bot, "out")
             }
         }
+    }
+
+    /** Keep the stairwell the planner actually took on the way to Lumbridge bank. */
+    internal fun rememberStairs(bot: MinigameBot) {
+        val at = bot.player.location
+        if (at.z == 0 || at.x !in 3202..3213 || at.y !in 3206..3232) return
+        val stair = Scan.objects(at.x - 3, at.y - 3, at.x + 3, at.y + 3, at.z) {
+            it.id == 36777 || it.id == 36778
+        }.minByOrNull { it.location.getDistance(at) } ?: return
+        bot.memory["w:stairs"] = stair.location
+    }
+
+    /** On interruption, resume from the actual floor. If the stair is blocked let the planner choose again. */
+    private fun descend(bot: MinigameBot): Boolean {
+        val floor = bot.player.location.z
+        if (floor == 0) { bot.memory.remove("w:stairs"); return false }
+        val landing = bot.memory["w:stairs"] as? Location ?: return false
+        if (bot.now - (bot.memory["w:legAt"] as? Int ?: bot.now) > 55) {
+            bot.memory.remove("w:stairs")
+            return false
+        }
+        val stair = Scan.objects(landing.x - 2, landing.y - 2, landing.x + 2, landing.y + 2, floor) {
+            it.id == if (floor == 2) 36778 else 36777
+        }.firstOrNull() ?: return false
+        bot.task = "going downstairs"
+        if (!bot.near(stair.location, 2)) travel(bot, stair.location, 1)
+        else if (!bot.interact(stair, "climb-down")) {
+            bot.memory.remove("w:stairs")
+            return false
+        }
+        return true
     }
 
     private fun leg(bot: MinigameBot, leg: String) { bot.memory["w:leg"] = leg; bot.memory["w:legAt"] = bot.now; bot.memory.remove("w:node"); bot.memory.remove("w:fightUntil") }
@@ -414,6 +453,20 @@ object WorldBots : PopulationController("world") {
     /** A person (not a bot) is at this rock, tree or spot. */
     private fun taken(node: Node): Boolean = persons.any { it.location.withinDistance(node.location, 2) }
 
+    /** A moved fishing spot no longer reserves its old tile. Never interrupt a fight or a bank trip. */
+    internal fun releaseSpot(bot: MinigameBot) {
+        val node = bot.memory["w:node"] as? Node ?: return
+        if (bot.fighting() || (node !is NPC && node !is Scenery)) return
+        if (node is NPC && node.isActive && node.location == bot.memory["w:nodeAt"] && !taken(node)) return
+        if (node is Scenery && !taken(node)) return
+        bot.memory.remove("w:node")
+        bot.memory.remove("w:nodeAt")
+        val p = bot.player
+        if (p.pulseManager.current is core.game.node.entity.skill.SkillPulse<*> ||
+            p.pulseManager.current is core.game.interaction.MovementPulse) p.pulseManager.clear()
+        p.scripts.reset()
+    }
+
     private fun gather(bot: MinigameBot, trip: Trip) {
         val inv = bot.player.inventory
         // what it is working, while that is still there and yielding, and no person has come to it
@@ -438,7 +491,7 @@ object WorldBots : PopulationController("world") {
         }
         bot.memory.remove("w:misses")
         bot.memory["w:node"] = pick.first
-        bot.memory["w:nodeAt"] = pick.first.location
+        bot.memory["w:nodeAt"] = pick.first.location.transform(0, 0, 0)
         bot.memory["w:gain"] = bot.now
         bot.task = TASKS[trip.skill] ?: "skilling"
         bot.interact(pick.first, pick.second)
