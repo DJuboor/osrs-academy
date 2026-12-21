@@ -56,6 +56,13 @@ class RandomEventsPlayTest {
             Beekeeper.button(p, 3) // Build
             Assertions.assertEquals(0, getAttribute(p, Beekeeper.ATTR_FAILS, 0), "the example's stack is right")
 
+            // stacked by eye with small gaps, as players do, is right too; a part under the one below it is not
+            val gaps = right.map { it.copyOf() }.toTypedArray().also { it[0][1] -= 3 * Beekeeper.STEP; it[1][1] -= 2 * Beekeeper.STEP; it[2][1] -= Beekeeper.STEP }
+            Assertions.assertTrue(Beekeeper.stacked(gaps), "small gaps between the parts are fine")
+            Assertions.assertFalse(Beekeeper.stacked(gaps.also { it[0][1] -= 2 * Beekeeper.STEP }), "a roof floating far above is not")
+            Assertions.assertFalse(Beekeeper.stacked(right.map { it.copyOf() }.toTypedArray().also { it[2][0] += 2 * Beekeeper.STEP }), "a part off to the side is not")
+            val swapped = right.map { it.copyOf() }.toTypedArray().also { it[0][1] = right[3][1] + 64; it[3][1] = right[0][1] }
+            Assertions.assertFalse(Beekeeper.stacked(swapped), "parts in the wrong order are not")
             val wrong = right.map { it.copyOf() }.toTypedArray().also { it[3][1] -= 2 * Beekeeper.STEP }
             setAttribute(p, Beekeeper.ATTR_POS, wrong)
             repeat(5) { Beekeeper.button(p, 3) }
@@ -64,11 +71,15 @@ class RandomEventsPlayTest {
             setAttribute(p, Beekeeper.ATTR_SEL, -1)
             Beekeeper.button(p, 2) // an arrow with nothing picked up moves nothing
             Assertions.assertEquals(right[3][1] - 2 * Beekeeper.STEP, wrong[3][1])
-            Beekeeper.button(p, 13); Beekeeper.button(p, 2); Beekeeper.button(p, 2) // pick up the bottom part, down twice
+            Beekeeper.button(p, 12) // a click on any part picks up the next one, roof first, whichever box the client reports
+            Assertions.assertEquals(0, getAttribute(p, Beekeeper.ATTR_SEL, -1))
+            Beekeeper.button(p, 10); Beekeeper.button(p, 11)
+            Assertions.assertEquals(2, getAttribute(p, Beekeeper.ATTR_SEL, -1))
+            Beekeeper.button(p, 10); Beekeeper.button(p, 2); Beekeeper.button(p, 2) // the bottom part, down twice
             Assertions.assertEquals(right[3][1], (getAttribute<Array<IntArray>?>(p, Beekeeper.ATTR_POS, null)!!)[3][1], "back in place")
             Beekeeper.button(p, 2) // below its place its box would cover the arrows
             Assertions.assertEquals(right[3][1], (getAttribute<Array<IntArray>?>(p, Beekeeper.ATTR_POS, null)!!)[3][1], "no lower")
-            Beekeeper.button(p, 13) // the held part clicked again: the next one
+            Beekeeper.button(p, 13) // after the bottom part, the roof again
             Assertions.assertEquals(0, getAttribute(p, Beekeeper.ATTR_SEL, -1))
 
             Beekeeper.reward(p)

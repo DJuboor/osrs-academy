@@ -77,7 +77,15 @@ object Beekeeper {
     private const val RIGHT = 5
     private const val CLOSE = 25
     const val STEP = 16
-    private const val TOLERANCE = 8
+    /**
+     * Where each part's model shows inside its box, top and bottom (from the models as the screen draws them).
+     * The hive counts as built when the parts stand in the example's order, one under the other, centred on the rack:
+     * gaps of up to two arrow steps between parts are fine (players stack them by eye), parts may not cover each other.
+     */
+    private val SHOWS = arrayOf(25 to 68, 27 to 54, 50 to 78, 38 to 74)
+    private const val CENTRE_SLACK = STEP
+    private const val MOST_OVERLAP = 4
+    private const val MOST_GAP = 2 * STEP + 4
     /** A part's box (bigger than the part) must stay above the arrows (y 258), or its click would hide them. */
     private const val LOWEST = 254
     private const val WIDTH = 522
@@ -130,7 +138,7 @@ object Beekeeper {
         openInterface(player, IFACE)
         for (i in PARTS.indices) place(player, i, pos[i])
         setAttribute(player, ATTR_SEL, -1)
-        sendMessage(player, "Click a part of the hive, then move it with the arrows. Build when it looks like the example.")
+        sendMessage(player, "Click any part of the hive to pick up the next part; chat names it. Move it with the arrows and Build when it looks like the example.")
     }
 
     private fun place(player: Player, part: Int, at: IntArray) =
@@ -140,9 +148,10 @@ object Beekeeper {
         val pos = getAttribute<Array<IntArray>?>(player, ATTR_POS, null) ?: return
         val part = PARTS.indexOf(button)
         if (part >= 0) {
-            // parts on the rack lie over each other: a click on the part already held picks up the next one instead
-            val held = getAttribute(player, ATTR_SEL, -1)
-            val pick = if (part == held) (held + 1) % PARTS.size else part
+            // A part's click box is much bigger than the part, and on the rack the boxes lie over each other, so the
+            // client often reports a different part than the one clicked. A click on any part picks up the next one,
+            // roof first, and chat names it.
+            val pick = (getAttribute(player, ATTR_SEL, -1) + 1) % PARTS.size
             setAttribute(player, ATTR_SEL, pick)
             sendMessage(player, "You pick up ${PART_NAME[pick]}.")
             return
@@ -171,13 +180,26 @@ object Beekeeper {
 
     private fun build(player: Player, pos: Array<IntArray>) {
         closeInterface(player)
-        val right = pos.indices.all { kotlin.math.abs(pos[it][0] - TARGET[it].first) <= TOLERANCE && kotlin.math.abs(pos[it][1] - TARGET[it].second) <= TOLERANCE }
+        val right = stacked(pos)
         val keeper = keeper(player) ?: NPC(NPCs.BEE_KEEPER_4416)
         if (right) { openDialogue(player, BeekeeperDoneDialogue(), keeper); return }
         val fails = getAttribute(player, ATTR_FAILS, 0) + 1
         setAttribute(player, ATTR_FAILS, fails)
         if (fails >= 6) { openDialogue(player, BeekeeperBeesDialogue(), keeper); return }
         openDialogue(player, BeekeeperWrongDialogue(6 - fails), keeper)
+    }
+
+    /** The parts stand like the example: in order, centred on the rack, touching or nearly. */
+    fun stacked(pos: Array<IntArray>): Boolean {
+        val centre = TARGET[0].first + PART_SIZE[0].first / 2
+        for (i in pos.indices) {
+            if (kotlin.math.abs(pos[i][0] + PART_SIZE[i].first / 2 - centre) > CENTRE_SLACK) return false
+            if (i == 0) continue
+            val above = pos[i - 1][1] + SHOWS[i - 1].second
+            val top = pos[i][1] + SHOWS[i].first
+            if (top < above - MOST_OVERLAP || top > above + MOST_GAP) return false
+        }
+        return true
     }
 
     fun reward(player: Player) {
