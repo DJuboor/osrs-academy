@@ -362,7 +362,8 @@ class ZulrahTest {
     @Test fun aPlayerCanFinishTheFightWithARuneCrossbow() {
         for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
             core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
-        TestUtils.getMockPlayer("zul-bolts").use { p ->
+        content.skill.AttackListener().defineListeners()
+        TestUtils.getMockPlayer("zul-bolts", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
             p.location = ZulAndra.SHORE
             p.skills.setStaticLevel(Skills.RANGE, 99)
             p.skills.setStaticLevel(Skills.HITPOINTS, 99)
@@ -373,6 +374,9 @@ class ZulrahTest {
             p.equipment.replace(Item(9144, 1000), EquipmentContainer.SLOT_ARROWS)
             EquipmentContainer.updateBonuses(p)
             Assertions.assertEquals(0, Zulrah.killCount(p))
+            TestUtils.advanceTicks(1, false)
+            val view = ClientView.watch(p)
+            TestUtils.advanceTicks(2, false)
             Zulrah.enter(p) { 0 }
             val fight = Zulrah.fight(p)!!
             try {
@@ -380,10 +384,6 @@ class ZulrahTest {
                 for (tick in 0..1800) {
                     p.skills.lifepoints = 1000
                     TestUtils.advanceTicks(1, false)
-                    if (fight.inShrine(p)) {
-                        p.playerFlags.lastSceneGraph = p.location
-                        core.game.world.update.MapChunkRenderer.render(p, false)
-                    }
                     if (fight.over) break
                     val z = fight.zulrah ?: continue
                     val state = core.api.getVarp(p, Zulrah.VARP_PHASE)
@@ -391,11 +391,16 @@ class ZulrahTest {
                     Assertions.assertTrue((state and (1 shl fight.rotation)) != 0)
                     if (fight.phase == 0) Assertions.assertEquals(15, state)
                     val pulse = p.properties.combatPulse
-                    if (!fight.diving && (pulse.getVictim() !== z || !pulse.isAttacking)) p.attack(z)
+                    if (!fight.diving && z in p.renderInfo.localNPCs && (pulse.getVictim() !== z || !pulse.isAttacking)) {
+                        val option = z.interaction.options.indexOfFirst { it != null && it.name.equals("Attack", true) }
+                        Assertions.assertTrue(option >= 0, "No Attack option on Zulrah")
+                        core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.NpcAction(p, option, z.clientIndex))
+                    }
                 }
                 TestUtils.advanceTicks(32, false) // finish the death animation and drops
                 Assertions.assertEquals(1, Zulrah.killCount(p), "hp=${fight.zulrah?.skills?.lifepoints} phase=${fight.phase} bolts=${p.equipment.getNew(EquipmentContainer.SLOT_ARROWS).amount}")
                 Assertions.assertTrue(fight.snakelings.isEmpty() && fight.clouds.isEmpty())
+                Assertions.assertTrue(view.found.isEmpty(), view.found.values.take(4).toString())
             } finally {
                 fight.end()
             }
