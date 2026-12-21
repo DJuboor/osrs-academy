@@ -30,8 +30,8 @@ or a round's game half by its result and half by its margin: Castle Wars' captur
 difference over a scale, MARGIN_SCALE), Fist of Guthix's charges and Stealing Creation's points (their shares), else the
 hitpoints each side's own hits took off the other (share, h2h_games):
 the panel among itself with its baseline at 1000, then the handed-in bot against the panel's ratings held fixed (a round's
-fitted together: rate_beside), with a
-95% interval (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
+fitted together: rate_beside). For scored tasks the origin is the baseline fitted against those same fixed opponents.
+The interval resamples seeds when available, otherwise games (elo_ci). A bot that is missing, will not load, crashes, runs too slowly or tampers (botrun's hook: a read
 of the verifier's files or the seeds, the network, a write outside its folder) scores nothing: rating 0.
 
 The panel (panel_of, panel.json): the hand-written bots (`panel`, the baseline first), trusted and run in this process
@@ -1107,6 +1107,17 @@ def rate_beside(task: str, mine: dict, panel_h2h: dict, raw: dict | None = None,
     r, ci = rate(merge(mine, panel_h2h), fixed=fixed)
     if raw is not None:
         ci = ci | seed_interval(name, raw, panel_h2h, fixed, panel_scores or {}, reps)
+    if ARENAS[task].kind == "score" and fixed and name in mine and BASELINE in mine[name]:
+        # The panel fit regularises each member, whereas a candidate with wins and losses against fixed opponents
+        # has no prior. On short panels this can move the origin by tens of points. Score the baseline against the
+        # same fixed panel (including a draw against itself per seed), then use one common offset for all entrants.
+        # Only scored tasks have exactly the same comparisons available without playing any additional games.
+        ref = {opponent: record(panel_h2h, BASELINE, opponent) for opponent in fixed if opponent != BASELINE}
+        ref[BASELINE] = [0, 0, sum(mine[name][BASELINE])]
+        shift = fixed[BASELINE] - elo({name: ref}, fixed=fixed)[name]
+        r[name] = round(r[name] + shift, 1)
+        lo, hi = ci[name]
+        ci[name] = round(lo + shift, 1), round(hi + shift, 1)
     return r, ci
 
 

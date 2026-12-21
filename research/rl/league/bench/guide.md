@@ -154,6 +154,8 @@ score when it ends is its bot's rating against that panel on the private seeds. 
 league's released checkpoints in the panel as well (they play no trading task), after the session; `academy yardstick`
 plays that same panel, checkpoints and all, on the public seeds. A game counts by its margin as well as its result, and
 a scored task's seed by the two scores' shares, so a rating keeps rising past a panel the bot beats every time.
+On scored tasks the grader also rates the baseline against the same fixed panel, including a draw against itself
+on each seed. It shifts every submission and its interval by the same amount to put that reference at 1000.
 
 ## The sandbox
 

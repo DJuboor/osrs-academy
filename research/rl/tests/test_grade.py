@@ -495,3 +495,19 @@ def test_a_failed_opponent_cannot_populate_the_practice_cache(tmp_path, monkeypa
     with pytest.raises(RuntimeError, match="panel failed"):
         g.panel_games("jad", [g.Absent("season", "process ended")], {}, 1, cache=cache)
     assert not cache.exists()
+
+
+def test_short_score_panel_and_submissions_share_the_same_rating_origin():
+    panel = {"donut": [0, 0], "baseline": [2, 4], "sparring": [1, 1], "season": [6, 9]}
+    # Include comparisons recorded in both orientations with respect to the baseline.
+    h = g.h2h_scores(panel, g.pairs(list(panel)))
+
+    def score(values):
+        mine = g.h2h_scores({"policy": values, **panel}, [("policy", k) for k in panel])
+        ratings, intervals = g.rate_beside("corp", mine, h, {"scores": {"policy": values}}, panel, name="policy", reps=20)
+        assert ratings["baseline"] == 1000
+        return ratings["policy"], intervals["policy"]
+
+    rating, (lo, hi) = score(panel["baseline"])
+    assert lo <= rating == 1000 <= hi
+    assert score([1, 2])[0] < rating < score([4, 8])[0]
