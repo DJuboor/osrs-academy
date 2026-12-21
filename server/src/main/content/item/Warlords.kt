@@ -20,7 +20,6 @@ import core.game.world.map.RegionManager
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
-import kotlin.math.abs
 
 /**
  * The Cyclops warlords (NPCs 8610-8612, new in server/tools/cache Edits.kt: the guild's cyclopes half again as big, in
@@ -37,7 +36,8 @@ import kotlin.math.abs
 object Warlords {
     @JvmField val IDS = intArrayOf(8610, 8611, 8612)
     const val STOMP_EVERY = 4
-    const val STOMP_DELAY = 2
+    // Allow a reaction tick and two walking steps before the impact, even with run off.
+    const val STOMP_DELAY = 4
     const val STOMP_MAX = 30
     /** The normal hit's max below half health. */
     const val ENRAGED = 1.2
@@ -91,6 +91,7 @@ object Warlords {
             val swings = npc.getAttribute(SWINGS, 0) + 1
             npc.setAttribute(SWINGS, swings)
             if (swings % STOMP_EVERY != 0 || victim == null) return super.swing(entity, victim, state)
+            if (victim is Player) sendMessage(victim, "The warlord raises its foot. Move two tiles away from the dust!")
             stomp(npc, victim.location)
             state!!.estimatedHit = -1 // no hit now: the stomp lands later, on whoever stayed
             return 1
@@ -108,12 +109,16 @@ object Warlords {
 
     /** Dust on [tile] now; [STOMP_DELAY] ticks later up to [STOMP_MAX] to each player still within one tile of it. */
     fun stomp(npc: NPC, tile: Location) {
-        Graphics.send(DUST, tile)
+        // Mark the actual danger area. The target can move after the wind-up.
+        for (dx in -1..1) for (dy in -1..1) {
+            val at = tile.transform(dx, dy, 0)
+            if (PEN.insideBorder(at)) Graphics.send(DUST, at)
+        }
         GameWorld.Pulser.submit(object : Pulse(STOMP_DELAY) {
             override fun pulse(): Boolean {
                 if (!npc.isActive || npc.skills.lifepoints <= 0) return true
                 for (p in RegionManager.getLocalPlayers(tile, 1)) {
-                    if (p.location.z == tile.z && abs(p.location.x - tile.x) <= 1 && abs(p.location.y - tile.y) <= 1) {
+                    if (inPen(p) && p.location.withinMaxnormDistance(tile, 1)) {
                         p.impactHandler.manualHit(npc, RandomFunction.random(STOMP_MAX + 1), HitsplatType.NORMAL)
                     }
                 }

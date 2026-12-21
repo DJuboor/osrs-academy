@@ -16,7 +16,7 @@ Crush and Magic are their weakest defences.
 
 == How they fight ==
 * '''Melee''': slow crush hits up to 30.
-* '''Stomp''': every 4th attack is a stomp instead. Dust rises on your tile; 2 ticks later everyone still within one tile of that spot (the 3×3 around it) takes up to 30. Step two tiles away when you see the dust. The stomp is not a melee hit, so Protect from Melee does not stop it.
+* '''Stomp''': every 4th attack is a stomp instead. Dust marks a 3×3 square around you. Four ticks later anyone still on those tiles inside the pen takes up to 30. Step two tiles away when you see the dust. The stomp is not a melee hit, so Protect from Melee does not stop it.
 * '''Enrage''': below half their hitpoints their normal hits are a fifth harder.
 
 == Getting in ==
