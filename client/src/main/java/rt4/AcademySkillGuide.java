@@ -6,8 +6,7 @@ package rt4;
  * row's level, item, text and level-up message; the guide asks for rows 0, 1, 2... until one has no item. So a row
  * goes in at that call: the client answers the row's own number itself and asks the script for the row before it
  * for every number after it, which moves the script's later rows down one. A row the cache's own scripts hold
- * (server/tools/cache GUIDE_ROWS) is never
- * added here as well.
+ * (server/tools/cache GUIDE_ROWS) is never added here as well.
  */
 public final class AcademySkillGuide {
 	static final int DEFENCE = 978, ATTACK = 982; // the skills' row scripts
