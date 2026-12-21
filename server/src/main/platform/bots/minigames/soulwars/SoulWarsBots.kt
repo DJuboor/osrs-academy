@@ -151,6 +151,9 @@ object SoulWarsBots : PopulationController("sw") {
             return
         }
         if (p.properties.combatPulse.isAttacking) return
+        // A quiet base can leave a low-Slayer defender with nothing it can hit. Help the nearest
+        // wounded ally and contest the enemy's advance instead of repeatedly walking to a secure obelisk.
+        if (SoulWarsGame.activity(p) < SoulWarsGame.ACTIVITY_MAX / 3 && reinforce(bot, team)) return
         // a defender meets the enemy in its base before anything else, its activity bar included
         if (role(bot) == SwRole.DEFENDER && defend(bot, team)) return
         // the activity bar: a bot whose role has had nothing to do (no enemy at the obelisk, no bones about), or that is
@@ -164,6 +167,35 @@ object SoulWarsBots : PopulationController("sw") {
             SwRole.BURIER -> bury(bot, team)
             SwRole.DEFENDER -> hold(bot, team.avatarPen)
         }
+    }
+
+    private fun reinforce(bot: MinigameBot, team: SoulWarsTeam): Boolean {
+        val p = bot.player
+        val nearby = RegionManager.getLocalPlayers(p.location, 20)
+        if (p.inventory.contains(SoulWars.BANDAGES, 1)) {
+            val ally = nearby.firstOrNull { it !== p && SoulWarsGame.teamOf(it) == team && !SoulWarsGame.isGhost(it) &&
+                bot.near(it.location, 1) && it.skills.lifepoints in 1 until it.skills.maximumLifepoints }
+            if (ally != null && SoulWarsListeners.bandage(p, ally)) {
+                p.inventory.remove(Item(SoulWars.BANDAGES, 1))
+                bot.task = "bandaging ${ally.username}"
+                return true
+            }
+        }
+        val enemy = nearby.filter { SoulWarsGame.teamOf(it) == team.other && !SoulWarsGame.isGhost(it) &&
+            !team.other.spawnRoom.insideBorder(it.location) && bot.canAttack(it) }.minByOrNull { it.location.getDistance(p.location) }
+        if (enemy != null) {
+            if (bot.near(enemy.location, 10)) bot.attack(enemy) else bot.walkTo(enemy.location)
+            bot.task = "intercepting ${enemy.username}"
+            return true
+        }
+        if (prey(bot) != null) return false
+        // Players can see graveyard ownership on the score panel even beyond their view distance.
+        val open = Graveyard.values().filter { SoulWarsGame.owner(it) != team }
+        if (open.isEmpty()) return false
+        val destination = open[bot.player.index % open.size]
+        hold(bot, destination.area)
+        bot.task = "contesting a graveyard"
+        return true
     }
 
     /** The enemy in its own base, the one nearest its avatar first: true when there is one to fight. */
