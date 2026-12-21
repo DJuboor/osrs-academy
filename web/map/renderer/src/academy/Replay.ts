@@ -13,7 +13,7 @@ import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRendere
 import { Scene } from "../rs/scene/Scene";
 import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./Entity";
-import { BOSSES, Game, Sheet, Team, showcased, teamsOf } from "./Game";
+import { BOSSES, Game, Sheet, Team, showcased, sideColours, teamsOf } from "./Game";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { key, kingFaces, sideOnPartner } from "./Partner";
@@ -136,8 +136,7 @@ export type ReplayEvent = {
 /** A line of the fight's log: who (a side, or an NPC's name) and what. */
 export type LogLine = { i: number; s: number; who: string; text: string };
 
-/** Each side's colour (a red, b blue), and an NPC's in the log. */
-export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
+/** An NPC's colour in the log. */
 export const NPC_COLOUR = "#ffff00";
 /** Where a camera preset goes: a point on a plane, the camera's distance and pitch. */
 export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
@@ -1333,7 +1332,8 @@ export class Replay {
     private subjects(): Track[] {
         const one = this.follow ?? (this.wide() ? this.focus : undefined);
         if (one && this.tracks.has(one)) return [this.tracks.get(one)!];
-        return this.together(this.sides.map((n) => this.tracks.get(n)).filter((t): t is Track => !!t));
+        const up = this.sides.filter((n) => !this.game?.gone(n, this.i)); // one out for good waits where it was sent
+        return this.together((up.length ? up : this.sides).map((n) => this.tracks.get(n)).filter((t): t is Track => !!t));
     }
 
     /** Of [ts], the group standing together where the fight is: the seats on one plane within [TOGETHER] tiles of one of
@@ -1940,7 +1940,7 @@ export class Replay {
         const t = this.teamOf(k);
         if (t) return t.colour;
         const s = this.sides.indexOf(k);
-        return s >= 0 ? SIDE_COLOURS[s] ?? "#ffffff" : "#ffffff";
+        return s >= 0 ? sideColours(this.body?.labels?.[this.sides[0]])[s] ?? "#ffffff" : "#ffffff";
     }
 
     // ---- over the scene: names, health bars, hitsplats, overhead prayers, what is said ----
