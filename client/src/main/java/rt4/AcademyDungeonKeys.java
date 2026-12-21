@@ -11,6 +11,12 @@ public final class AcademyDungeonKeys {
 	static final int IFACE = 1174, LAYER = 0, SLOT = 12, SLOTS = 16;
 	/** The Dungeoneering plugin is on, and its overlay shows the keys. */
 	public static volatile boolean panel;
+	/** Whether the player is on a floor, as of this frame: what a plugin reads mid-frame, where [open] would move the list another reader walks. */
+	private static volatile boolean onFloor;
+
+	public static boolean onFloor() {
+		return onFloor;
+	}
 
 	/** Whether the world has the keys open (on a floor). */
 	public static boolean open() {
@@ -41,6 +47,7 @@ public final class AcademyDungeonKeys {
 
 	/** Every frame, before the interfaces are drawn: 1174 hidden while the overlay shows the keys. */
 	public static void update() {
+		onFloor = open();
 		Component[] group = group();
 		Component layer = group == null || group.length <= LAYER ? null : group[LAYER];
 		if (layer != null && layer.hidden != panel) {

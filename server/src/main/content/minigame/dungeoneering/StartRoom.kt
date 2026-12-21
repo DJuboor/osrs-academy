@@ -6,10 +6,9 @@ import kotlin.random.Random
 
 /**
  * What the start room's tables hold beside [Supplies.table]'s weapons and armour, as Daemonheim laid them (the wiki's
- * Dungeoneering pages). Cooked fish on the middle table, nine at complexity 1 to 3 and seven from 4, each on a tile of its
- * own picking. At 1 to 3, one tier-1 set of each style for the whole party on the side tables: a melee weapon of a random
- * kind, a longbow or shortbow with 75 arrows, an elemental staff with 150 air and 75 mind runes, and each style's body
- * and legs. From 4, a pickaxe and a hatchet only where the floor asks for them, an anti-dragon shield only where a dragon
+ * Dungeoneering pages). Cooked fish on the middle table, nine at complexity 1 to 3 and seven from 4. At 1 to 3, one
+ * tier-1 set of each style for the whole party on the side tables: a melee weapon of a random kind, a longbow or
+ * shortbow with 75 arrows, an elemental staff with 150 air and 75 mind runes, and each style's body and legs. From 4, a pickaxe and a hatchet only where the floor asks for them, an anti-dragon shield only where a dragon
  * can come, and 490 to 510 rusty coins. A fish or tool is of any tier up to the party's best level less 20 (at most tier 8).
  * With world.dg_start_one_set ([party]), from 4 the side tables also hold one set for the whole party, whatever its size:
  * an armour piece and a weapon roll of the party's best style at its top tier, and a lower-tier spare roll of any style.
@@ -88,7 +87,10 @@ object StartRoom {
     /** [n] fish for a party whose best Hitpoints is [hitpoints]. */
     fun fish(n: Int, hitpoints: Int, rnd: Random): List<String> = List(n) { FISH[rnd.nextInt(cap(hitpoints) + 1)] }
 
-    /** The side tables' tiles in a start template (from its south-west, unturned; the same in all 100) and the middle table's. */
+    /**
+     * The tiles with a table's top in a start template (from its south-west, unturned; the same in all 100): the side
+     * tables' two each, their ends (9 and 12 along the wall) being the carved pillars that hold them up, and the middle table's.
+     */
     val SIDE = listOf(10 to 14, 11 to 14, 14 to 10, 14 to 11)
     val MIDDLE = listOf(9 to 10, 10 to 10, 11 to 10, 9 to 11, 10 to 11, 11 to 11)
 
@@ -115,21 +117,28 @@ object StartRoom {
         return names.filter { weakest.getValue(it) <= most }
     }
 
-    /** Lays [d]'s fish, and its sets or its tools and coins, each pile on its own table tile. */
-    fun lay(d: Dungeon, rnd: Random) {
-        fun at(xy: Pair<Int, Int>) = d.map.tile(d.layout.start, xy.first, xy.second)
+    /** Lays [d]'s fish on the middle table, its sets or its tools and coins on the side tables, and [more] on any of them. */
+    fun lay(d: Dungeon, rnd: Random, more: List<Pair<String, Int>>) {
         val best = { skill: Int -> d.players.maxOf { core.api.getStatLevel(it, skill) } }
         val tools = { listOf(tools(needs(d), best(Skills.MINING), best(Skills.WOODCUTTING), rnd)) }
         val gear = if (d.settings.complexity <= 3) sets(rnd)
             else if (core.ServerConstants.DG_START_ONE_SET) party(best, rnd).let { listOf(it.armour, it.primary, it.secondary) } + tools()
             else tools()
-        for ((i, pile) in gear.withIndex()) for ((n, c) in pile) put(n, c, at(SIDE[i]))
-        for (f in fish(if (d.settings.complexity <= 3) 9 else 7, best(Skills.HITPOINTS), rnd)) put(f, 1, at(MIDDLE.random(rnd)))
+        val laid = (SIDE + MIDDLE).associateWith { 0 }.toMutableMap()
+        /** On whichever of [tops] has the least on it, so what lies there is spread over them. */
+        fun lay(thing: Pair<String, Int>, tops: List<Pair<Int, Int>>) {
+            val top = tops.shuffled(rnd).minByOrNull { laid.getValue(it) }!!
+            laid[top] = laid.getValue(top) + 1
+            put(thing.first, thing.second, d.map.tile(d.layout.start, top.first, top.second))
+        }
+        gear.flatten().forEach { lay(it, SIDE) }
+        fish(if (d.settings.complexity <= 3) 9 else 7, best(Skills.HITPOINTS), rnd).forEach { lay(it to 1, MIDDLE) }
+        more.forEach { lay(it, SIDE + MIDDLE) }
     }
 
     /** [n] of [name] on [l]: a stack as one, anything else one by one. */
     private fun put(name: String, n: Int, l: core.game.world.map.Location) {
-        val id = (if (name == COINS) Smuggler.COINS else Supplies.byName[name]) ?: return
+        val id = if (name == COINS) Smuggler.COINS else DungeonDrops.id(name)
         if (ItemDefinition.forId(id).isStackable) DungeonDrops.place(id, n, l) else repeat(n) { DungeonDrops.place(id, 1, l) }
     }
 }

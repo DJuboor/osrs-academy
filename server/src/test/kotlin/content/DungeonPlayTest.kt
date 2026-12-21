@@ -202,6 +202,26 @@ class DungeonPlayTest {
         assertEquals(had + 1, tools.getContainer(p).getAmount(pick), "among his tools, not his ores")
     }
 
+    /** The prices the client shows on a floor (/api/prices' "smuggler") are what a sale there pays, item by item; one he won't take has none. */
+    @Test fun the_smugglers_price_list_is_what_he_pays() = with("pricelist", DungeonSettings(1, 5, DungeonSize.SMALL, 1)) { (p), d ->
+        val list = Smuggler.prices
+        val shop = d.smuggler.first()
+        Smuggler.trade(p, d)
+        val wrong = (Dg.DUNGEON_OBJS + Dg.objs634.values).filter { core.cache.def.impl.ItemDefinition.forId(it).isUnnoted }.mapNotNull { id ->
+            p.inventory.clear(); p.inventory.add(Item(id))
+            val slot = p.inventory.getSlot(Item(id)).takeIf { it >= 0 } ?: return@mapNotNull null
+            val offer = shop.getSellPrice(p, slot).second
+            val pays = if (offer.id == Smuggler.COINS && offer.amount > 0) offer.amount else null
+            if (pays == list[id]) null else "$id ${Item(id).name}: pays $pays, listed ${list[id]}"
+        }
+        assertEquals(emptyList<String>(), wrong)
+        assertTrue(list.size > 500, "${list.size} priced")
+        val staff = Supplies.byName.getValue("Fire staff")
+        p.inventory.clear(); p.inventory.add(Item(staff))
+        shop.sell(p, 0, 1)
+        assertEquals(list[staff], p.inventory.getAmount(Smuggler.COINS), "the coins a sale puts in the pack")
+    }
+
     /** No room on the way to the boss or a key asks a level past the party; none asks Prayer past 99. */
     @Test fun a_puzzle_on_the_way_to_a_key_is_of_the_partys_level() {
         var checked = 0
@@ -324,6 +344,34 @@ class DungeonPlayTest {
             }
             if (floor == 1) { val i = arms.first(); InteractionListeners.run(i.id, IntType.GROUNDITEM, "take", p, i).let { if (!it) i.interaction.handle(p, i.interaction[2]) }
                 TestUtils.advanceTicks(15, false); assertTrue(inInventory(p, i.id), "${i.name} taken from its table") }
+        }
+    }
+
+    /** What the start room's tables hold lies on their tops, spread over them, in every theme and however the room is turned: a side table's two ends are pillars. */
+    @Test fun the_start_rooms_things_lie_on_table_tops_and_not_on_their_pillars() {
+        for (floor in listOf(1, 12, 18, 36, 48)) for (c in listOf(6, 3, 1)) {
+            val turns = HashSet<Int>()
+            for (seed in 1L..40L) {
+                if (turns.size == 4) break
+                with("tops-$floor-$c-$seed", DungeonSettings(floor, c, DungeonSize.SMALL, 1), 99, seed) { _, d ->
+                    if (!turns.add(d.plan.getValue(d.layout.start).turns and 3)) return@with
+                    val at = tiles(d, d.layout.start)
+                    fun table(l: core.game.world.map.Location) = RegionManager.getObject(l.x, l.y, l.z, -1, 10)?.takeIf { it.name == "Table" }
+                    // a side table is four one-tile locs in a row, its tops the two with table on either side; the middle one is a loc of 3 by 2
+                    val side = at.filter { l -> table(l)?.definition?.sizeX == 1 && listOf(1 to 0, 0 to 1).any { (x, y) -> table(l.transform(x, y, 0)) != null && table(l.transform(-x, -y, 0)) != null } }
+                    val middle = at.mapNotNull { l -> table(l)?.takeIf { it.definition.sizeX > 1 } }.map { it.location }.distinct().single().let { sw ->
+                        val across = d.plan.getValue(d.layout.start).turns and 1 == 0
+                        (0 until if (across) 3 else 2).flatMap { x -> (0 until if (across) 2 else 3).map { y -> sw.transform(x, y, 0) } } }
+                    val things = lying(d, d.layout.start).filter { "key" !in it.name.lowercase() }
+                    val off = things.filter { it.location !in side && it.location !in middle }
+                    assertEquals(4, side.size); assertTrue(things.isNotEmpty())
+                    assertEquals(emptyList<String>(), off.map { it.name }, "floor $floor complexity $c seed $seed: off the tables' tops")
+                    val piles = things.groupBy { it.location }
+                    assertTrue(piles.values.all { it.size <= 3 }, "floor $floor complexity $c seed $seed: ${piles.values.map { p -> p.map { it.name } }}")
+                    if (c <= 3) assertTrue(side.all { it in piles }, "floor $floor complexity $c seed $seed: a side table's top is bare")
+                }
+            }
+            assertEquals(setOf(0, 1, 2, 3), turns, "every way round the start room stands")
         }
     }
 

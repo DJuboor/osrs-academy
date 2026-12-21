@@ -25,6 +25,9 @@ class PortedNpcAnimationsTest {
         const val LAST_530_NPC = 8590
         private val KEYS = listOf("melee_animation", "range_animation", "magic_animation", "defence_animation", "death_animation")
 
+        /** The priority 601 gives a death seq, over any swing's or block's. */
+        const val DEATH_PRIORITY = 10
+
         /** Mismatches older than this test, each its own follow-up; one fixed comes off the list (the test says so). */
         val KNOWN = mapOf(
             "Skeleton looter" to "530's skeleton fighters' seqs on the looter's own skeleton (f7ab9a2d7)",
@@ -68,5 +71,22 @@ class PortedNpcAnimationsTest {
         val unknown = wrong.filterKeys { it !in KNOWN }.map { (name, s) -> "$name: ${s.joinToString()}" }
         assertEquals(emptyList<String>(), unknown, "config animations not made for the npc's skeleton (a seq id moved? see server/tools/cache/ids)")
         assertEquals(emptyList<String>(), KNOWN.keys.filter { it !in wrong }, "fixed: take them off KNOWN")
+    }
+
+    /** A seq that plays over every other and holds its last frame is a fall: only a death may name it, and no npc strikes or blocks with its own death. */
+    @Test fun no_living_ported_npc_plays_a_death() {
+        TestUtils.preTestSetup()
+        val wrong = sortedSetOf<String>()
+        for (e in JSONParser().parse(File(ServerConstants.CONFIG_PATH, "npc_configs.json").reader()) as JSONArray) {
+            e as JSONObject
+            if (e["id"].toString().toInt() <= LAST_530_NPC) continue
+            fun seq(k: String) = e[k]?.toString()?.toIntOrNull()?.takeIf { it > 0 }
+            for (k in KEYS - "death_animation") {
+                val seq = seq(k) ?: continue
+                val def = AnimationDefinition.forId(seq) ?: continue
+                if (seq == seq("death_animation") || (def.anInt2142 == DEATH_PRIORITY && def.anInt2163 == 1)) wrong += "${e["name"]}: $k $seq"
+            }
+        }
+        assertEquals(emptyList<String>(), wrong.toList(), "a living npc falls as if dead")
     }
 }

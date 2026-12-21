@@ -92,17 +92,13 @@ object Supplies {
         return (if (complexity >= 3) some(TABLE_WEAPONS) else emptyList()) + (if (complexity >= 4) some(TABLE_ARMOUR) else emptyList())
     }
 
-    /** Lays the start room's [table] on its tables, any table's tiles in turn, and [StartRoom]'s fish, sets, tools and coins. */
+    /** Lays the start room's tables: [StartRoom]'s fish, sets, tools and coins, and [table]'s weapons and armour among them. */
     fun lay(d: Dungeon) {
         val rnd = kotlin.random.Random(d.seed xor 0x7ab1e)
-        StartRoom.lay(d, rnd)
-        if (core.ServerConstants.DG_START_ONE_SET) return  // the start room's one set (StartRoom.party) is all its tables hold
-        val base = d.map.roomBase(d.layout.start)
-        val tiles = (0 until 16).flatMap { x -> (0 until 16).map { y -> base.transform(x, y, 0) } }
-            .filter { l -> core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, -1, 10)?.name == "Table" }.shuffled(rnd)
-        if (tiles.isEmpty()) return
-        for ((i, stack) in table(d.settings.complexity, d.partySize, rnd) { skill -> d.players.maxOf { getStatLevel(it, skill) } }.withIndex()) for ((name, n) in stack)
-            DungeonDrops.place(DungeonDrops.id(name), n, tiles[i % tiles.size])
+        // with world.dg_start_one_set the start room's one set (StartRoom.party) is all its tables hold
+        val more = if (core.ServerConstants.DG_START_ONE_SET) emptyList()
+            else table(d.settings.complexity, d.partySize, rnd) { skill -> d.players.maxOf { getStatLevel(it, skill) } }.flatten()
+        StartRoom.lay(d, rnd, more)
     }
 
     /** [p]'s kit for [s], as obj names and counts. */

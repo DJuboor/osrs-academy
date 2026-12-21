@@ -50,6 +50,7 @@ public class ItemManager
 	private static final class PriceList
 	{
 		List<Price> items;
+		Map<Integer, Integer> smuggler;
 	}
 
 	/**
@@ -83,6 +84,7 @@ public class ItemManager
 	private final ScheduledExecutorService executor;
 	private final LoginRefresh loginRefresh = new LoginRefresh();
 	private volatile Map<Integer, Price> prices = Collections.emptyMap();
+	private volatile Map<Integer, Integer> smuggler = Collections.emptyMap();
 	private volatile Map<Integer, Stats> stats = Collections.emptyMap();
 
 	@Inject
@@ -129,7 +131,21 @@ public class ItemManager
 	/** /api/prices?full=1, the full list ({"world", "items": [{"id", "guide", "botBuy", "botSell", "highAlch"}]}) by item id. */
 	public static Map<Integer, Price> parsePrices(Gson gson, Reader in)
 	{
-		com.google.gson.JsonElement json = gson.fromJson(in, com.google.gson.JsonElement.class);
+		return parsePrices(gson, gson.fromJson(in, com.google.gson.JsonElement.class));
+	}
+
+	/** The same list's "smuggler" ({"<id>": coins}): what Daemonheim's Smuggler pays for one of each item he buys. */
+	public static Map<Integer, Integer> parseSmuggler(Gson gson, com.google.gson.JsonElement json)
+	{
+		if (json == null || !json.isJsonObject() || !json.getAsJsonObject().has("smuggler"))
+		{
+			return Collections.emptyMap();
+		}
+		return gson.fromJson(json, PriceList.class).smuggler;
+	}
+
+	private static Map<Integer, Price> parsePrices(Gson gson, com.google.gson.JsonElement json)
+	{
 		Map<Integer, Price> out = new HashMap<>();
 		if (json == null || !json.isJsonObject())
 		{
@@ -164,7 +180,9 @@ public class ItemManager
 			connection.setReadTimeout(10000);
 			try (InputStreamReader in = new InputStreamReader(rt4.AcademyHttp.capped(connection.getInputStream()), StandardCharsets.UTF_8))
 			{
-				prices = parsePrices(gson, in);
+				com.google.gson.JsonElement json = gson.fromJson(in, com.google.gson.JsonElement.class);
+				prices = parsePrices(gson, json);
+				smuggler = parseSmuggler(gson, json);
 				log.info("{} item prices", prices.size());
 			}
 		}
@@ -230,6 +248,12 @@ public class ItemManager
 	public Price getPrice(int itemId)
 	{
 		return prices.get(itemId);
+	}
+
+	/** What Daemonheim's Smuggler pays for one, in rusty coins; 0 for what he does not buy. */
+	public int getSmugglerPrice(int itemId)
+	{
+		return smuggler.getOrDefault(itemId, 0);
 	}
 
 	/** An item's inventory picture, without its count (RuneLite's getImage(int)). */

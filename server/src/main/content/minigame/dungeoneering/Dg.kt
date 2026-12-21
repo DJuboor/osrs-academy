@@ -93,7 +93,7 @@ object Dg {
     fun spot(id601: Int): Int = spots[id601] ?: error("601 spot $id601 is not ported (Rs601.kt)")
 
     private val npcs634: Map<Int, Int> by lazy { load(File(ServerConstants.DATA_PATH, "dungeoneering/npcs634.txt")) }
-    private val objs634: Map<Int, Int> by lazy { load(File(ServerConstants.DATA_PATH, "dungeoneering/objs634.txt")) }
+    val objs634: Map<Int, Int> by lazy { load(File(ServerConstants.DATA_PATH, "dungeoneering/objs634.txt")) }
     /** An npc or obj only build 634 has, by 634's id, as ours (data/dungeoneering/npcs634.txt and objs634.txt). */
     fun npc634(id634: Int): Int = npcs634[id634] ?: error("634 npc $id634 is not ported (Rs601.kt)")
     /** Ours of those of [ids634] that are ported. */

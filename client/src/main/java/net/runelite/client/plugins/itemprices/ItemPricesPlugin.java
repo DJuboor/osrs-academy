@@ -167,6 +167,15 @@ public class ItemPricesPlugin extends Plugin
 			return;
 		}
 		final ItemComposition def = canonical(id);
+		if (rt4.AcademyDungeonKeys.onFloor())
+		{
+			final String pays = smugglerText(def.getName(), examineQty, itemManager.getSmugglerPrice(def.getId()));
+			if (pays != null)
+			{
+				rt4.AcademyRuneLite.gameMessage(pays);
+			}
+			return;
+		}
 		final ItemManager.Price price = itemManager.getPrice(def.getId());
 		final long guide = def.getId() == COINS ? 1 : price == null ? 0 : price.getGuide();
 		final int ha = price != null && price.getHighAlch() > 0 ? price.getHighAlch() : def.getHaPrice(); // 0 from an older world's bare guide map
@@ -303,6 +312,11 @@ public class ItemPricesPlugin extends Plugin
 			return QuantityFormatter.formatNumber(qty) + " gp";
 		}
 
+		// on a Daemonheim floor an item's one price is what the Smuggler pays
+		if (rt4.AcademyDungeonKeys.onFloor())
+		{
+			return smugglerValueText(qty, itemManager.getSmugglerPrice(id), config.showEA());
+		}
 
 		// Only check prices for things with store prices
 		if (itemDef.getPrice() <= 0)
@@ -423,6 +437,18 @@ public class ItemPricesPlugin extends Plugin
 		return itemStringBuilder.toString();
 	}
 
+	/** The tooltip on a Daemonheim floor: what the Smuggler pays for the stack (and each); null for what he does not buy. */
+	static String smugglerValueText(int qty, int pays, boolean showEA)
+	{
+		if (pays <= 0)
+		{
+			return null;
+		}
+		final long all = (long) pays * qty;
+		return "Smuggler: " + QuantityFormatter.quantityToStackSize(all) + (all == 1 ? " coin" : " coins")
+			+ (showEA && qty > 1 ? " (" + QuantityFormatter.quantityToStackSize(pays) + " ea)" : "");
+	}
+
 	/** RuneLite's examine highlight on the opaque chat box (ChatColorConfig.opaqueExamineHighlight); the rest is the chat's own colour. */
 	private static final String HIGHLIGHT = "<col=0000ff>", NORMAL = "</col>";
 
@@ -459,6 +485,19 @@ public class ItemPricesPlugin extends Plugin
 			}
 		}
 		return sb.toString();
+	}
+
+	/** The examine price line on a Daemonheim floor: "Price of 2 x Salve nettles: the Smuggler pays 6 coins (3 ea)"; null for what he does not buy. */
+	static String smugglerText(String name, int qty, int pays)
+	{
+		if (pays <= 0)
+		{
+			return null;
+		}
+		final long all = (long) pays * qty;
+		return "Price of " + HIGHLIGHT + (qty > 1 ? QuantityFormatter.formatNumber(qty) + " x " : "") + name + NORMAL + ": the Smuggler pays "
+			+ HIGHLIGHT + QuantityFormatter.formatNumber(all) + NORMAL + (all == 1 ? " coin" : " coins")
+			+ (qty > 1 ? " (" + HIGHLIGHT + QuantityFormatter.formatNumber(pays) + NORMAL + " ea)" : "");
 	}
 
 	/** A dev world's debug lines ("[ITEM] ID: ...", "[IF ACTION]---", "-----") come before the examine text: not it. */
