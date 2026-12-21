@@ -158,6 +158,17 @@ object ScBrains {
         cycle(bot, game, team, toolsToo = true) { lacking(game, team, bot) }
     }
 
+    /** Only same-class pieces make a ring. Finish a partial set before spending clay on a new one. */
+    internal fun ringClass(p: Player): Int? {
+        val inv = p.inventory
+        val level = core.api.getStatLevel(p, Skills.CONSTRUCTION)
+        return (5 downTo 1).filter { c ->
+            val held = inv.getAmount(Kind.BARRIER.item(c))
+            level >= StealingCreation.levelFor(c) && held < StealingCreationBarriers.PIECES &&
+                held + inv.getAmount(Kind.CLAY.item(c)) >= StealingCreationBarriers.PIECES
+        }.maxByOrNull { inv.getAmount(Kind.BARRIER.item(it)) }
+    }
+
     private fun builder(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team) {
         val p = bot.player
         // defend: an enemy by the deposits it guards gets a fight, if it is one worth having
@@ -182,7 +193,12 @@ object ScBrains {
             val spot = ready.firstNotNullOfOrNull { StealingCreationBarriers.bestSite(game, it, anchor) }
             if (spot != null) { bot.task = "building a barrier"; return go(bot, game, team, spot) { bot.memory.remove("buildAt"); bot.interact(it, "build") } }
         }
-        if (clay(bot.player) >= 1 && StealingCreationKiln.usableClass(p, Kind.BARRIER) > 0 && Random.nextInt(3) > 0) { process(bot, game, Kind.BARRIER); return }
+        if (ready.isEmpty() && !lastMinutes(game)) {
+            val c = ringClass(p)
+            if (c != null && process(bot, game, Kind.BARRIER, c)) return
+            // Keep the plot for a complete set. A high Mining level alone cannot build its walls.
+            if (clay(p) < haul(bot) && freeSlots(p) > 0) return gather(bot, game, makes(bot, Kind.BARRIER))
+        }
         cycle(bot, game, team) { Kind.BARRIER }
     }
 
@@ -194,14 +210,18 @@ object ScBrains {
         // kit first: a collector all of it, a blitzer its weapon and ammunition
         val kit = kit(bot).let { if (collector) it else it.take(if (ScCombat.style(bot) == ScStyle.MAGIC) 3 else 2) }
         val missing = kit.filter { needs(p, it) }
-        if ((missing.isNotEmpty() || food < foodWanted) && !late && !(hasWeapon(p) && food > 0 && Random.nextDouble() < bot.profile.aggression * 0.3)) {
-            if (takeFromTables(bot, game, team, missing, food < foodWanted)) return
-            val kind = missing.firstOrNull { StealingCreationKiln.usableClass(p, it) > 0 } ?: Kind.FOOD.takeIf { food < foodWanted && StealingCreationKiln.usableClass(p, it) > 0 }
+        val lowAmmo = missing.any { it in ammunition }
+        val restock = lowAmmo && game.ticksLeft > ticksPerMinute
+        if (restock || (!late && (missing.isNotEmpty() || food < foodWanted) &&
+                !(hasWeapon(p) && food > 0 && Random.nextDouble() < bot.profile.aggression * 0.3))) {
+            val order = if (restock) missing.sortedBy { it !in ammunition } else missing
+            if (takeFromTables(bot, game, team, order, !late && food < foodWanted)) return
+            val kind = order.firstOrNull { StealingCreationKiln.usableClass(p, it) > 0 } ?: Kind.FOOD.takeIf { food < foodWanted && StealingCreationKiln.usableClass(p, it) > 0 }
             if (kind != null && process(bot, game, kind)) return
             // clay too good for the skill that would shape it (gathered on a better gathering level) goes home for the
             // points; then clay of a class it can shape. Holding it and waiting left a PKer bare for the whole game.
             if (clay(p) > 0) return deposit(bot, game, team)
-            return gather(bot, game, maxClass = makes(bot, missing.firstOrNull() ?: Kind.FOOD))
+            return gather(bot, game, maxClass = makes(bot, order.firstOrNull() ?: Kind.FOOD))
         }
         // loot first: clay dropped where someone fell, and food or kit of its own style (so what it drops when it falls
         // is what a player in its role would carry); not the bases' tables: what lies there is the team's store
@@ -240,15 +260,16 @@ object ScBrains {
     private fun roam(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team, hunting: Boolean) {
         val p = bot.player
         var to = bot.memory["roam"] as? Location
-        if (to == null || bot.near(to, 4) || bot.now >= (bot.memory["roamUntil"] as? Int ?: 0)) {
+        if (to == null || bot.near(to, 4) || enemyRinged(game, team, to) || bot.now >= (bot.memory["roamUntil"] as? Int ?: 0)) {
             bot.memory["roamUntil"] = bot.now + 50
             val enemyBase = home(game, other(team))
             val spots = game.stock.filter { (loc, left) -> left > 0 && plotClass(game, loc) >= 2 && !enemyRinged(game, team, loc) }.keys
-                .sortedByDescending { loc ->
+                // Roll once per candidate. Re-rolling during sort made the comparator inconsistent.
+                .associateWith { loc ->
                     plotClass(game, loc) * 10.0 + game.players.count { game.teamOf(it) != team && it.location.withinDistance(loc, 10) } * 15 -
                         loc.getDistance(enemyBase) * (if (hunting) 0.15 else 0.05) + Random.nextDouble(0.0, 25.0)
-                }
-            to = spots.take(6).randomOrNull() ?: game.borders.randomLoc
+                }.entries.sortedByDescending { it.value }.map { it.key }
+            to = spots.take(6).filter { it != to && !bot.near(it, 4) }.randomOrNull() ?: game.borders.randomLoc
             // now and then a blitzer waits outside the other team's base for the gatherers coming out
             if (hunting && Random.nextInt(5) == 0) to = enemyBase.transform(if (team == StealingCreationGame.Team.BLUE) -9 else 9, if (team == StealingCreationGame.Team.BLUE) -9 else 9, 0)
             // Alternate the two corners away from the bases between hunting trips.
@@ -368,13 +389,17 @@ object ScBrains {
         StealingCreationBots.bots.filter { it !== except && game.teamOf(it.player) == team }.mapNotNull { it.memory["plot"] as? Location }.groupingBy { it }.eachCount()
 
     /** Shapes one clay into [kind] at the nearest kiln; false if it can't (no usable clay, no kiln). */
-    private fun process(bot: MinigameBot, game: StealingCreationGame, kind: Kind): Boolean {
+    private fun process(bot: MinigameBot, game: StealingCreationGame, kind: Kind, ring: Int? = null): Boolean {
         val p = bot.player
         if (StealingCreationKiln.usableClass(p, kind) == 0) return false
         val kiln = arena(game).kilns.filter { !enemyRinged(game, game.teamOf(p)!!, it.location) }.minByOrNull { it.location.getDistance(p.location) } ?: return false
         bot.task = "shaping ${kind.label.lowercase()}"
-        if (p.location.withinDistance(kiln.location, 2)) StealingCreationKiln.make(p, game, kind)
-        else go(bot, game, game.teamOf(p)!!, kiln) { bot.reachThen(it) { StealingCreationKiln.make(p, game, kind) } }
+        fun shape() {
+            if (ring == null) StealingCreationKiln.make(p, game, kind)
+            else if (kind == Kind.BARRIER && ringClass(p) == ring) StealingCreationKiln.make(p, game, Kind.BARRIER, ring)
+        }
+        if (p.location.withinDistance(kiln.location, 2)) shape()
+        else go(bot, game, game.teamOf(p)!!, kiln) { bot.reachThen(it) { shape() } }
         return true
     }
 
@@ -538,7 +563,9 @@ object ScBrains {
     private fun makes(bot: MinigameBot, k: Kind): Int = (5 downTo 1).first { bot.level(k.skill) >= StealingCreation.levelFor(it) }
 
     /** Whether the bot still lacks [k]: ammunition and runes run low, the rest is worn or not. */
-    private fun needs(p: Player, k: Kind): Boolean = when (k) {
+    private val ammunition = setOf(Kind.ARROWS, Kind.ELEMENTAL_RUNES, Kind.CATALYTIC_RUNES)
+
+    internal fun needs(p: Player, k: Kind): Boolean = when (k) {
         Kind.ARROWS -> (p.equipment.get(EquipmentContainer.SLOT_ARROWS)?.takeIf { Kind.ARROWS.classOf(it.id) > 0 }?.amount ?: 0) +
             (1..5).sumOf { p.inventory.getAmount(Kind.ARROWS.item(it)) } < 30
         Kind.ELEMENTAL_RUNES, Kind.CATALYTIC_RUNES -> p.inventory.getAmount(k.first) < 36

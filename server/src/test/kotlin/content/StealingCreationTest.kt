@@ -1,6 +1,7 @@
 package content
 
 import MockPlayer
+import platform.bots.minigames.stealingcreation.ScBrains
 import TestUtils
 import content.skill.magic.SpellUtils
 import content.minigame.stealingcreation.StealingCreation
@@ -617,6 +618,37 @@ class StealingCreationTest {
         // the class 3 pickaxe (Mining 40) and the only hatchet stay; the lower pickaxes and the class 4 one go in
         assertEquals(listOf(Kind.PICKAXE.item(3), Kind.HATCHET.item(1)), b1.inventory.toArray().filterNotNull().map { it.id })
         assertEquals(3, listOf(1, 2, 4).count { game.stores[StealingCreationGame.Team.BLUE]!![Kind.PICKAXE.item(it)] == 1 })
+    }
+
+    @Test
+    fun builder_finishes_one_class_before_making_a_second_ring() = withGame("builder") { game, p, _, _, _ ->
+        p.skills.setStaticLevel(Skills.CONSTRUCTION, 20)
+        p.skills.setLevel(Skills.CONSTRUCTION, 20)
+        p.inventory.add(Item(Kind.CLAY.item(5), 4))
+        p.inventory.add(Item(Kind.BARRIER.item(2), 3))
+        p.inventory.add(Item(Kind.CLAY.item(1), 1))
+        assertNull(ScBrains.ringClass(p))
+        p.inventory.add(Item(Kind.CLAY.item(1), 3))
+        assertEquals(1, ScBrains.ringClass(p))
+        p.inventory.add(Item(Kind.CLAY.item(2)))
+        val c = requireNotNull(ScBrains.ringClass(p))
+        assertEquals(2, c)
+        StealingCreationKiln.make(p, game, Kind.BARRIER, c)
+        val site = requireNotNull(StealingCreationBarriers.bestSite(game, c, game.base))
+        assertEquals(2, StealingCreationBarriers.build(p, game, site)?.clazz)
+        assertEquals(4, p.inventory.getAmount(Kind.CLAY.item(5)))
+        assertEquals(1, ScBrains.ringClass(p))
+    }
+
+    @Test
+    fun low_ammunition_counts_equipped_arrows_and_each_rune_separately() = withGame("ammo") { _, p, _, _, _ ->
+        p.equipment.replace(Item(Kind.ARROWS.item(3), 29), EquipmentContainer.SLOT_ARROWS)
+        assertTrue(ScBrains.needs(p, Kind.ARROWS))
+        p.inventory.add(Item(Kind.ARROWS.item(3)))
+        assertFalse(ScBrains.needs(p, Kind.ARROWS))
+        p.inventory.add(Item(Kind.ELEMENTAL_RUNES.first, 36))
+        assertFalse(ScBrains.needs(p, Kind.ELEMENTAL_RUNES))
+        assertTrue(ScBrains.needs(p, Kind.CATALYTIC_RUNES))
     }
 
     @Test
