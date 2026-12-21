@@ -604,6 +604,52 @@ object ClanWarsBots : PopulationController("clanwars") {
         else if (c.said.add("nobody")) tell(theirs, "Nobody in the hall is free to join your side for this war.")
     }
 
+    /** One approach per war, including a small trailing wave. Sign is relative to the clan's start. */
+    internal fun formation(seat: Int, phase: Int): Pair<Int, Int> {
+        val pos = (seat * 7 + phase) % 20
+        return ((pos % 10) * 3 - 13 + pos / 10) to (pos / 10 * 2 + pos % 3)
+    }
+
+    private fun manoeuvre(bot: MinigameBot, war: ClanWarsActivityPlugin, side: Int, allies: List<MinigameBot>, foes: List<Player>): Boolean {
+        val p = bot.player
+        if (!war.started || p.locks.isMovementLocked || foes.isEmpty()) return false
+        val here = p.location
+        val nearest = foes.minByOrNull { it.location.getDistance(here) } ?: return false
+        val seat = war.fighters[side].indexOf(p).coerceAtLeast(0)
+        val (wing, delay) = formation(seat, System.identityHashCode(war) % 20 + 20 + side)
+        val opened = bot.memory.getOrPut("war:opened") { bot.now } as Int
+        val distance = nearest.location.getDistance(here)
+        if (distance > 12 && bot.now - opened < 16 && role(bot) != CwarRole.GUARD) {
+            bot.task = "taking the flank"
+            if (bot.now - opened < delay) return true
+            val arena = war.settings.arena
+            val start = war.box(if (side == 0) arena.southStart else arena.northStart)
+            val end = war.box(if (side == 0) arena.northStart else arena.southStart)
+            val x = (start.southWestX + end.southWestX) / 2
+            val y = (start.southWestY + end.southWestY) / 2
+            val sign = if (side == 0) 1 else -1
+            if ((y - here.y) * sign > 2) {
+                p.settings.isRunToggled = true
+                bot.walkTo(Location(x + sign * wing, y, here.z))
+                return true
+            }
+        }
+        if (bot.now < (bot.memory["war:spread"] as? Int ?: 0) || allies.none { it.near(here, 1) } ||
+            foes.none { it.location.withinDistance(here, 10) && Pvp.styleOf(it) == Pvp.Style.MAGIC }) return false
+        val field = war.box(war.settings.arena.copy)
+        val options = listOf(2 to 0, -2 to 0, 0 to 2, 0 to -2, 2 to 2, -2 to 2, 2 to -2, -2 to -2)
+        val to = options.shuffled().map { (dx, dy) -> here.transform(dx, dy, 0) }.firstOrNull { tile ->
+            field.insideBorder(tile.x, tile.y) && allies.none { it.near(tile, 1) } && RegionManager.isTeleportPermitted(tile)
+        } ?: return false
+        bot.memory["war:spread"] = bot.now + 6
+        Pvp.pray(bot, nearest)
+        if (!Pvp.sustain(bot, *Gear.FOOD)) {
+            bot.task = "spacing out against barrage"
+            bot.walkTo(to)
+        }
+        return true
+    }
+
     private fun fight(bot: MinigameBot, war: ClanWarsActivityPlugin) {
         val p = bot.player
         val side = war.sideOf(p) ?: return
@@ -628,10 +674,16 @@ object ClanWarsBots : PopulationController("clanwars") {
         val reach = if (role(bot) == CwarRole.GUARD) enemies.filter { it.location.withinDistance(lead?.player?.location ?: p.location, 6) || it.location.withinDistance(p.location, 4) } else enemies
         // this war's fighters on this side and nobody else's: another war's bots are not allies
         val allies = bots.filter { it !== bot && it.player in war.fighters[side] }
+        if (manoeuvre(bot, war, side, allies, foes)) return
+        // A third melee fighter on a victim gives a barrage too many free hits.
+        val candidates = if (war.started && Pvp.kit(bot) == Pvp.Style.MELEE && reach.size > 1) {
+            val committed = allies.filter { Pvp.kit(it) == Pvp.Style.MELEE }.mapNotNull { Pvp.target(it) }.groupingBy { it }.eachCount()
+            reach.filter { (committed[it] ?: 0) < 2 }.ifEmpty { reach }
+        } else reach
         // the leader's call: all but the novices turn to it more often than not
-        val called = clan?.pile?.takeIf { it in reach && it.skills.lifepoints > 0 }
+        val called = clan?.pile?.takeIf { it in candidates && it.skills.lifepoints > 0 }
         if (called != null && lead !== bot && bot.profile.competence != Competence.NOVICE && Pvp.target(bot) !== called && Random.nextInt(10) < 6) bot.memory["pvp:target"] = called
-        if (Pvp.fight(bot, reach, allies)) {
+        if (Pvp.fight(bot, candidates, allies)) {
             val on = Pvp.target(bot)
             if (lead === bot && clan != null && on != null && on !== clan.pile && bot.now >= clan.nextCall) {
                 clan.pile = on

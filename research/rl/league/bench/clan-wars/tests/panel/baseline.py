@@ -1,16 +1,7 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""The clan-wars baseline, held at 1000: a clan that musters, calls one target and barrages the clumps.
-
-The clan's seats share one process, so they share a called target (CLANS[made // 20]): the enemy the last seat to choose
-a focus chose, where it stood. Before the first enemy shows each seat walks to its clanmates in view until fourteen
-stand within four tiles of it, then the clan walks to the field's middle together, and on from there toward the side the
-enemy started on while no enemy is in view (the clans start farther apart than a client draws). Its focus: of the
-enemies in view still fighting, the one most piled on, counting the players already attacking it, three more for the
-called target (within two tiles of where it was called) and one for each enemy beside it (a barrage's 3x3 reaches them),
-then the weakest, then the nearest; held while that enemy fights unless another ranks as high and is weaker. It walks at
-its focus while it is over 7 tiles off. It prays against the style most of the enemies attacking it swing (with none,
-its focus's next swing). Use a ready special on the approach, favour melee at contact and spread
-ranged and barrage choices across the team. Protect against the expected incoming swing."""
+"""Clan Wars. Call a target together, but split the approach across both wings and the centre.
+Vary each wave with the visible starting draw. Keep the policy reproducible on the same seed.
+"""
 
 CLANS = {}  # what each clan's seats share: CLANS[made // 20]
 FOES, ALLIES = 20, 19
@@ -19,7 +10,6 @@ PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))
 WEAPONS = ("weapon_melee", "weapon_ranged", "weapon_magic")
 PRAYERS = (3, 2, 1)  # against melee, ranged, magic
-MUSTER = 14  # clanmates within four tiles before it walks out to meet the enemy
 RETREAT = 0.3  # the hitpoints share under which it walks away from its focus when pressed or out of food
 
 
@@ -33,18 +23,63 @@ class Bot:
         Bot.made += 1
         self.start = None  # its first tile on the field, from the field's middle
 
-    def seek(self, c, mask, a):
-        """No enemy in view: to the field's middle, then on toward the side the enemy started on (the clans start
-        farther apart than a client draws, so an enemy that waits is found only by walking to it)."""
-        x, y = c.x * 32, c.y * 32
-        if self.start is None or x * self.start[0] + y * self.start[1] > 4:  # still on its own side of the middle
-            if mask["walk"][10]:
-                a["walk"] = 10
+    def deploy(self, c, tick):
+        # Use the first scout's spawn for a shared left/right preference. A different spawn
+        # also changes which fighters get there first, without reading the grader's RNG.
+        x, y = round(c.x * 32), round(c.y * 32)
+        self.start = (x, y)
+        self.forward = 1 if y < 0 else -1
+        draw = self.clan.setdefault("draw", (x + 2) * 2 + abs(y) % 2)
+        seat = getattr(self, "seat", self.lane)
+        pos = (seat * 7 + draw) % 20
+        wing = -1 if draw % 2 else 1
+        self.offset = wing * ((pos % 10) * 3 - 13 + (pos // 10) + (draw % 3 - 1) * 2)
+        self.leave = tick + (pos // 10) * 2 + (pos + x) % 3
+        self.peel = tick
+        self.last, self.stuck = None, 0
+
+    def advance(self, c, mask, a, tick, target=None):
+        """Take short legs. Approach the called target from the current wing, never all click its tile."""
+        if self.start is None or not mask["walk"][1]:
             return a
-        tx, ty = -self.start[0], -self.start[1]
-        d = max(range(8), key=lambda i: DIRS[i][0] * (tx - x) + DIRS[i][1] * (ty - y))
-        if mask["walk"][d + 1]:
-            a["walk"] = d + 1
+        x, y = round(c.x * 32), round(c.y * 32)
+        if target is None:
+            if tick < self.leave:
+                return a
+            # Sweep back across the field if a lone survivor slipped past.
+            depth = (tick - self.leave) // 28
+            tx, ty = (self.offset if y * self.forward < 4 else self.offset // 2), self.forward * (19 if depth % 2 == 0 else -19)
+        else:
+            tx, ty = target
+        self.stuck = self.stuck + 1 if (x,y) == self.last else 0
+        self.last = (x,y)
+        if self.stuck >= 3 and target is not None and mask["walk"][9]:
+            self.stuck = 0
+            a["walk"] = 9
+            return a
+        allies = [(round(c[f"ally{k}_dx"] * 32), round(c[f"ally{k}_dy"] * 32))
+                  for k in range(ALLIES) if c[f"ally{k}_present"] > .5 and c[f"ally{k}_distance"] * 32 <= 3]
+        if self.clan.get("tick") != tick:
+            self.clan.update(tick=tick, moves=[])
+        moves = self.clan["moves"]
+
+        def cost(d):
+            dx, dy = DIRS[d]
+            nx, ny = x + dx, y + dy
+            if target is None:
+                travel = abs(ny - ty) + 1.1 * abs(nx - tx)
+            else:
+                travel = 2 * max(abs(nx - tx), abs(ny - ty)) + .25 * abs(nx - self.offset)
+            if target is None and y * self.forward < 0 and dy * self.forward < 0:
+                travel += 15
+            if self.stuck:
+                travel += (d - self.stuck - self.lane) % 8
+            crowd = sum(max(abs(dx-u), abs(dy-v)) <= 1 for u, v in allies)
+            crowd += 2 * sum(max(abs(nx-u), abs(ny-v)) <= 1 for u, v in moves)
+            return travel + 3 * crowd, (d - self.lane) % 8
+        d = min((d for d in range(8) if mask["walk"][d+1]), key=cost)
+        moves.append((x + DIRS[d][0], y + DIRS[d][1]))
+        a["walk"] = d + 1
         return a
 
     def foes(self, c):
@@ -60,9 +95,9 @@ class Bot:
         def near(x, y):
             return sum(max(abs(ax - x), abs(ay - y)) <= 1 for ax, ay in spots)
         here = near(0, 0)
-        if here < 2:
+        if here == 0:
             return 0
-        best = min((d for d in range(8) if mask["walk"][d + 1]), key=lambda d: near(*DIRS[d]), default=None)
+        best = min((d for d in range(8) if mask["walk"][d + 1]), key=lambda d: (near(*DIRS[d]), (d - self.lane) % 8), default=None)
         return best + 1 if best is not None and near(*DIRS[best]) < here else 0
 
     def prayer(self, view, foes):
@@ -86,8 +121,8 @@ class Bot:
         s, mask, c = view.self, view.mask, view.clanwars
         tick = view.tick
         a = {}
-        if self.start is None and max(abs(c.x), abs(c.y)) * 32 <= 24:  # on the field (the countdown holds it off it)
-            self.start = (c.x * 32, c.y * 32)
+        if self.start is None and mask["walk"][1]:  # on the field (the countdown holds it off it)
+            self.deploy(c, tick)
         foes = self.foes(c)
         mine = next((k for k in foes if c[f"foe{k}_focus"] > 0.5), None)
         call = self.clan["call"]
@@ -98,9 +133,23 @@ class Bot:
             x, y = spots[k]
             return sum(1 for j in foes if j != k and max(abs(spots[j][0] - x), abs(spots[j][1] - y)) <= 1)
 
+        # A melee pile gives their casters a free barrage. Leave a victim to the
+        # first pair in reach. Bows and spells can assist from separate tiles.
+        melee = mask["attack"][3] and not (mask["attack"][1] or mask["attack"][2])
+        if self.clan.get("rush_tick") != tick:
+            self.clan.update(rush_tick=tick, rush=[])
+        rush = self.clan["rush"]
+        friends = [self.where(c, k, "ally") for k in range(ALLIES) if melee and c[f"ally{k}_present"]]
+
         def rank(k):
             near = called is not None and max(abs(spots[k][0] - called[1][0]), abs(spots[k][1] - called[1][1])) <= 2
-            return (-(round(c[f"foe{k}_attacked"] * 20) + (3 if near else 0) + clump(k)),
+            # Prefer a local target on the wing over crossing the entire enemy line to pile.
+            gap = max(0, round(c[f"foe{k}_distance"] * 32) - 7)
+            if melee:
+                x, y = spots[k]
+                crowd = sum(max(abs(x-u), abs(y-v)) <= 2 for u, v in friends + rush)
+                return (5 * crowd + round(c[f"foe{k}_distance"] * 32) - int(near), c[f"foe{k}_hitpoints"])
+            return (2 * gap - (min(4, round(c[f"foe{k}_attacked"] * 20)) + (3 if near else 0) + clump(k)),
                     c[f"foe{k}_hitpoints"], c[f"foe{k}_distance"])
         if foes:
             best = min(foes, key=rank)
@@ -108,7 +157,10 @@ class Bot:
                 a["target"] = best + 1
                 mine = best
             if mine is not None:
-                self.clan["call"] = (tick, spots[mine])
+                if melee:
+                    rush.append(spots[mine])
+                else:
+                    self.clan["call"] = (tick, spots[mine])
         a["prayer"] = next((k for k in (self.prayer(view, foes), 1, 2, 3, 4) if mask["prayer"][k]), 0)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
         hitting = sum(1 for k in foes if c[f"foe{k}_attacking_me"] > 0.5)
@@ -124,24 +176,13 @@ class Bot:
             a["walk"] = 11
             return a
         if not foes:
-            allies = [k for k in range(ALLIES) if c[f"ally{k}_present"] > 0.5]
-            near = sum(1 for k in allies if c[f"ally{k}_distance"] * 32 <= 4)
-            if near < MUSTER and tick < 120 and allies:
-                cx = sum(c[f"ally{k}_dx"] for k in allies) / len(allies)
-                cy = sum(c[f"ally{k}_dy"] for k in allies) / len(allies)
-                if max(abs(cx), abs(cy)) * 32 > 1.5:
-                    d = max(range(8), key=lambda i: DIRS[i][0] * cx + DIRS[i][1] * cy)
-                    if mask["walk"][d + 1]:
-                        a["walk"] = d + 1
-                        return a
-                return a
-            return self.seek(c, mask, a)
+            return self.advance(c, mask, a, tick)
         if mine is not None and c[f"foe{mine}_distance"] * 32 > 7 and mask["walk"][9]:
-            a["walk"] = 9
-            return a
-        if s.ticks_to_next_attack * 8 > 1 and any(c[f"foe{k}_weapon_magic"] > 0.5 for k in foes):
+            return self.advance(c, mask, a, tick, spots[mine])
+        if s.ticks_to_next_attack * 8 > 1 and tick >= getattr(self, "peel", 0) and any(c[f"foe{k}_weapon_magic"] > 0.5 for k in foes):
             d = self.apart(c, mask)
             if d:
+                self.peel = tick + 3
                 a["walk"] = d
                 return a
         if mine is None:
@@ -160,8 +201,15 @@ class Bot:
         ready = s.ticks_to_next_attack * 8 <= 1
         # A special can initiate the short approach. Never run across the arena with a spec weapon out.
         spec = next((k for k in (6, 3, 2, 5, 4, *range(7, len(mask["melee"])))
-                     if k < len(mask["melee"]) and ready and distance <= 3
+                     if k < len(mask["melee"]) and ready and distance <= 2
                      and (not protects[3] or health < 0.4) and mask["attack"][3] and mask["melee"][k]), None)
+        if not close and spec is None:
+            # Do not path into the enemy stack just because the target protects against our bow.
+            ranged = [style for style in open_ if style[0] != 3]
+            if ranged:
+                fits = [style for style in fits if style[0] != 3] or ranged
+        if melee and distance > 2 and mask["walk"][9]:
+            return self.advance(c, mask, a, tick, spots[mine])
         if close and ready:
             fits.sort(key=lambda x: (x[0] == 2, x[0] != 3))
         if not close and self.lane % 3 == 1:

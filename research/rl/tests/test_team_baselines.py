@@ -264,3 +264,26 @@ def test_a_failed_teleblock_leaves_a_window_for_combat_and_a_frozen_target_allow
     assert a["walk"] == 11 and "attack" not in a
     v.tick = 6
     assert not b.step(v).get("walk")
+
+
+def test_clan_splits_both_wings_and_staggers_first_contact_reproducibly():
+    from types import SimpleNamespace
+
+    def line():
+        first = bot("clan-wars")
+        clan = [first] + [type(first)() for _ in range(19)]
+        for b in clan:
+            b.deploy(SimpleNamespace(x=1/32, y=-20/32), 1)
+        return [(b.offset, b.leave) for b in clan]
+
+    plan = line()
+    assert plan == line()
+    assert min(x for x, _ in plan) <= -10 and max(x for x, _ in plan) >= 10
+    assert len({tick for _, tick in plan}) >= 4
+
+
+def test_clan_respects_a_freeze_even_when_flanking():
+    b = bot("clan-wars")
+    b.start = (1, -20)
+    a = {"prayer": 1}
+    assert b.advance(None, {"walk": [True] + [False] * 11}, a, 20, (7, 4)) == {"prayer": 1}
