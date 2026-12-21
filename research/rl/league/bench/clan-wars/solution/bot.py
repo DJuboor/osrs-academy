@@ -19,16 +19,16 @@ SPECIALS = {11694: 2, 14484: 3, 4153: 4, 5698: 5}  # the melee head's option for
 
 TEAMS = {
     3500: [
-        (6, 'stats=1,20,1,40,1,40,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x8;combo=3144x3;pots=0,0,0,0,7,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (9, 'stats=1,1,1,48,62,40,1;sets=9185,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,7,3;boosts=;eagle=0;mystic=0;smite=0;ammo=9243x70;runes=0;book=modern;quests='),
-        (1, 'stats=1,1,1,48,62,40,1;sets=868,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,7,3;boosts=;eagle=0;mystic=0;smite=0;ammo=868x70;runes=0;book=modern;quests='),
-        (4, 'stats=60,1,40,40,1,43,1;sets=4587,1725,3105,1059,6568,1035,1033,2550/5698;items=;food=385x9;combo=3144x4;pots=1,1,0,0,7,2;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests='),
+        (6, 'stats=1,20,1,37,1,40,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x8;combo=3144x3;pots=0,0,0,0,3,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (7, 'stats=1,1,1,44,62,40,1;sets=9185,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x8;combo=3144x4;pots=0,0,0,2,3,3;boosts=;eagle=0;mystic=0;smite=0;ammo=9243x70;runes=0;book=modern;quests='),
+        (1, 'stats=1,1,1,44,62,40,1;sets=868,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x8;combo=3144x4;pots=0,0,0,2,3,3;boosts=;eagle=0;mystic=0;smite=0;ammo=868x70;runes=0;book=modern;quests='),
+        (6, 'stats=60,1,40,37,1,43,1;sets=4587,1725,3105,1059,6568,1035,1033,2550/5698;items=;food=385x8;combo=3144x4;pots=1,1,0,0,2,2;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests='),
     ],
     6500: [
-        (8, 'stats=1,70,1,99,1,44,94;sets=20994,2414,1704,4712,4714,4708,4097,7462,4156,6731;items=;food=385x7;combo=3144x3;pots=0,0,0,0,8,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (5, 'stats=60,45,70,99,75,44,1;sets=4587,10499,1704,2503,2497,7462,6131,6328,2550,8850/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
-        (4, 'stats=1,45,1,99,90,44,1;sets=9185,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,8,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
-        (3, 'stats=1,45,1,99,90,44,1;sets=868,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,8,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x200;runes=0;book=modern;quests='),
+        (8, 'stats=1,70,1,93,1,44,94;sets=20994,2414,1704,4712,4714,4708,4097,7462,4156,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (7, 'stats=60,45,70,88,75,44,1;sets=4587,10499,1704,2503,2497,7462,6131,6328,2550,8850/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
+        (2, 'stats=1,45,1,92,90,44,1;sets=9185,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
+        (3, 'stats=1,45,1,92,90,44,1;sets=868,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x200;runes=0;book=modern;quests='),
     ],
     10000: [
         (8, 'stats=1,99,1,99,1,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,6889,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140'),
@@ -38,10 +38,10 @@ TEAMS = {
         (1, 'stats=1,99,1,99,99,99,1;sets=868,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x250;runes=0;book=modern;quests='),
     ],
     13860: [
-        (8, 'stats=99,99,99,99,99,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,13740,6731/14484;items=;food=385x5;combo=3144x2;pots=0,0,0,0,8,5;boosts=26;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (6, 'stats=99,99,99,99,99,99,99;sets=13899,10499,6585,13870,13873,13876,7462,11732,2550,13740/9185;items=14484;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (3, 'stats=99,99,99,99,99,99,99;sets=9185,10499,6585,13870,13873,13876,7462,11732,2550,13740/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,7,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (3, 'stats=99,99,99,99,99,99,99;sets=11235,10499,6585,13870,13873,13876,7462,11732,2550/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,7,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=11212x250;runes=0;book=modern;quests='),
+        (8, 'stats=99,99,99,99,99,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,13740,6731/14484;items=;food=385x5;combo=3144x2;pots=0,0,0,0,7,5;boosts=26;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (6, 'stats=99,99,99,99,99,99,99;sets=13899,10499,6585,13870,13873,13876,7462,11732,2550,13740/9185;items=14484;food=385x7;combo=3144x3;pots=1,1,0,2,5,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (3, 'stats=99,99,99,99,99,99,99;sets=9185,10499,6585,13870,13873,13876,7462,11732,2550,13740/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,5,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (3, 'stats=99,99,99,99,99,99,99;sets=11235,10499,6585,13870,13873,13876,7462,11732,2550/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,5,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=11212x250;runes=0;book=modern;quests='),
     ],
 }
 
@@ -80,7 +80,7 @@ class Bot:
         # Each kit is dealt evenly over the seats, so every wing and every wave has some of each.
         return [text for _, _, text in sorted(((j + 0.5) / n, k, text) for k, (n, text) in enumerate(TEAMS.get(levels, ())) for j in range(n))][:seats] or None
 
-    def deploy(self, c, tick):
+    def deploy(self, c, tick, hardy=True):
         # Use the first scout's spawn for a shared left/right preference. A different spawn
         # also changes which fighters get there first, without reading the grader's RNG.
         x, y = round(c.x * 32), round(c.y * 32)
@@ -93,7 +93,9 @@ class Bot:
         self.offset = wing * ((pos % 10) * 3 - 13 + (pos // 10) + (draw % 3 - 1) * 2)
         # The wave: scouts first, the body behind them, a rear guard after; each war's draw says who is which.
         order = (seat * 3 + draw * 7) % 20
-        self.leave = tick + (0 if order < 5 else 3 if order < 15 else 2 * 3) + (pos + x) % 3
+        # Fighters who fall to two hits cannot wait for a second wave: they come close together.
+        gap = 5 if hardy else 2
+        self.leave = tick + (0 if order < 4 else gap if order < 15 else 2 * gap) + (pos + x) % 3
         self.last, self.stuck = None, 0
 
     def advance(self, c, mask, a, tick, target=None):
@@ -134,7 +136,7 @@ class Bot:
                 travel += (d - self.stuck - self.lane) % 8
             crowd = sum(max(abs(dx-u), abs(dy-v)) <= 1 for u, v in allies)
             crowd += 2 * sum(max(abs(nx-u), abs(ny-v)) <= 1 for u, v in moves)
-            return travel + 3 * crowd, (d - self.lane) % 8
+            return travel + 6 * crowd, (d - self.lane) % 8
         d = min((d for d in range(8) if mask["walk"][d+1]), key=cost)
         moves.append((x + DIRS[d][0], y + DIRS[d][1]))
         a["walk"] = d + 1
@@ -153,7 +155,7 @@ class Bot:
         def worth(x, y):
             score = min(4, sum((e.dx - x) ** 2 + (e.dy - y) ** 2 <= reach for e in foes))
             if casters:
-                score -= 1.5 * sum(max(abs(ax - x), abs(ay - y)) <= 1 for ax, ay in spots)
+                score -= 3 * sum(max(abs(ax - x), abs(ay - y)) <= 1 for ax, ay in spots)
             for e in foes:
                 gap = (e.dx - x) ** 2 + (e.dy - y) ** 2
                 if e.style == 0 and gap <= 8:
@@ -182,7 +184,7 @@ class Bot:
         for e in foes:
             if e.style == 0 and e.far > (3 if e.on_me else 1) or e.d2 > 121:
                 continue
-            weight = 1.0 if e.on_me else 0.25 if e.style == 2 else 0.3
+            weight = 1.0 if e.on_me else 0.45 if e.style == 2 else 0.3
             told = self.clan["swings"].get((e.x, e.y))
             if told and tick - told[0] <= 6:
                 left = told[1] - (tick - told[0])
@@ -247,7 +249,7 @@ class Bot:
         tick = view.tick
         a = {}
         if self.start is None and mask["walk"][1]:  # on the field (the countdown holds it off it)
-            self.deploy(c, tick)
+            self.deploy(c, tick, s.max_hitpoints * 99 > 60)
         if self.bow is None:
             self.arm(view)
         foes = [Foe(c, k) for k in range(FOES) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
@@ -293,12 +295,12 @@ class Bot:
             beside = abs(e.dx) + abs(e.dy) == 1
             if held and not beside or e.far > (3 if e.frozen else 2):
                 continue
-            if e.melee and not (spec and e.hp < 0.3):
+            if e.melee and not spec:
                 continue
-            # A pile round one enemy gives their casters a free barrage: two at a victim are enough.
-            if e.hp > 0.3 and sum(max(abs(e.dx - u), abs(e.dy - v)) <= 1 for u, v in friends) >= 2:
+            # A pile round one enemy gives their casters a free barrage: one at a victim, two with a special to spend.
+            if e.hp > 0.3 and sum(max(abs(e.dx - u), abs(e.dy - v)) <= 1 for u, v in friends) >= (2 if spec else 1):
                 continue
-            value = 2.0 - e.hp + 0.5 * e.frozen + 0.1 * min(e.piled, 5) - 0.2 * e.far + 0.3 * e.focus
+            value = 2.0 - e.hp + 0.5 * e.frozen + 0.1 * min(e.piled, 5) - 0.2 * e.far + 0.3 * e.focus - 0.5 * e.melee
             if value > top:
                 best, top = e, value
         if best is None:
@@ -343,12 +345,12 @@ class Bot:
 
         def rank(e):
             near = called is not None and max(abs(e.x - called[0]), abs(e.y - called[1])) <= 1
-            return e.hp + 0.3 * e.missiles - 0.05 * min(e.piled, 6) - 0.1 * near - 0.1 * e.focus - 0.1 * e.frozen + 0.004 * e.d2
+            return e.hp + 0.3 * e.missiles - 0.05 * min(e.piled, 6) - 0.2 * near - 0.1 * e.focus - 0.6 * e.frozen + 0.004 * e.d2
         near = [e for e in foes if e.d2 <= reach]
         if near:
             e = min(near, key=rank)
             # A quick thrower has no tick between its throws: it gives one up now and then to stand clear of a clanmate.
-            loose = not ready or 1 and tick >= self.moved + 4 and any(e.style == 2 for e in foes) and self.crowded(c)
+            loose = not ready or tick >= self.moved + 2 and any(e.style == 2 for e in foes) and self.crowded(c)
             if loose and (d := self.shift(c, mask, foes, (self.bow[0] - 1) ** 2, hp < 0.5)):
                 a["walk"], self.moved = d, tick
                 return a
@@ -377,7 +379,8 @@ class Bot:
         rush.append((mine.x, mine.y))
         if not mask["attack"][3] or mine.far > 2 and mask["walk"][9]:
             return self.advance(c, mask, a, tick, (mine.x, mine.y))
-        a["attack"], a["melee"] = 3, 1
+        ready = view.self.ticks_to_next_attack * 8 <= 1
+        a["attack"], a["melee"] = 3, ready and next((k for k in (3, 2, 5, 4) if mask["melee"][k]), 0) or 1
         return a
 
 
