@@ -1,5 +1,6 @@
 package content.skill.agility;
 
+import org.rs09.consts.Sounds;
 import core.game.node.entity.skill.Skills;
 import content.skill.agility.AgilityHandler;
 import core.game.node.entity.Entity;
@@ -42,6 +43,7 @@ public final class FloorSpikes implements MovementHook {
 			@Override
 			public boolean pulse() {
 				player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(l), Animation.create(1111));
+				AgilitySounds.play(player, Sounds.FLOOR_SPIKES_1383);
 				if (AgilityHandler.hasFailed(player, 20, 0.25)) {
 					if (player.getSkills().getLevel(Skills.AGILITY) < 20) {
 						player.getPacketDispatch().sendMessage("You need an agility of at least 20 to get past this trap!");
@@ -54,6 +56,7 @@ public final class FloorSpikes implements MovementHook {
 					;
 				} else {
 					AgilityHandler.forceWalk(player, -1, l, l.transform(dir.getStepX() << 1, dir.getStepY() << 1, 0), Animation.create(1115), 20, 26, null);
+					AgilitySounds.play(player, Sounds.FLOOR_SPIKES_AVOID_1381);
 				}
 				player.logoutListeners.remove("floor-spikes");
 				return true;

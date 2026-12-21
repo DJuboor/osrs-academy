@@ -1,5 +1,7 @@
 package content.area.werewolfagility
 
+import content.skill.agility.AgilitySounds
+import org.rs09.consts.Sounds
 import core.api.*
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -129,6 +131,7 @@ class SkullballCourse : MapArea {
 
             val player = getAttribute<Player?>(entity, "target", null)
             if (player == null) { return }
+            AgilitySounds.play(player, Sounds.SKELETONGOAL_1937)
             // On the first goal, start the time.
             if (surroundingScenery.location.equals(extractLoc(skullballGoals[0]))) {
                 if (getAttribute<Long?>(player, attributeSkullballStartTime, null) == null) {
@@ -191,6 +194,8 @@ class SkullballBehavior : NPCBehavior(NPCs.SKULLBALL_1659), InteractionListener,
                 clearHintIcon(player)
                 registerHintIcon(player, ballNpc)
                 animate(player, 1606)
+                AgilitySounds.play(player, Sounds.SKULLBALL_TAP_1941)
+                AgilitySounds.play(player, Sounds.SKULLBALL_ROLL_1939, 1, minOf(distance, 7))
                 generatePath(ballNpc, Location.getDelta(player.location, ballNpc.location), distance)
             } else {
                 sendMessage(player, "That is not your skullball.")

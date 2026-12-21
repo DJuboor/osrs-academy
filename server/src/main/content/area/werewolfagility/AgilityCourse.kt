@@ -1,5 +1,7 @@
 package content.area.werewolfagility
 
+import content.skill.agility.AgilitySounds
+import org.rs09.consts.Sounds
 import content.skill.agility.AgilityHandler
 import core.api.*
 import core.game.dialogue.FacialExpression
@@ -129,6 +131,7 @@ class AgilityCourse : InteractionListener, MapArea {
             }
             val arrIndex = steppingStones.indexOf(node.location)
             AgilityHandler.forceWalk(player, -1, steppingStones[arrIndex-1], steppingStones[arrIndex], Animation.create(741), 20, 10.0, null, 0).endAnimation = Animation.RESET
+            AgilitySounds.play(player, Sounds.JUMP_2461)
 
             if (arrIndex == 1 && !inInventory(player, Items.STICK_4179)) {
                 val agilityBoss = findLocalNPC(player, NPCs.AGILITY_BOSS_1661)
@@ -136,6 +139,7 @@ class AgilityCourse : InteractionListener, MapArea {
                     sendChat(agilityBoss, "FETCH!!!!!")
                     face(agilityBoss, Location(3540, 9877, 0))
                     animate(agilityBoss, 6547)
+                    playGlobalAudio(agilityBoss.location, Sounds.THROW_STICK_1942)
                     produceGroundItem(player, Items.STICK_4179, 1, Location((3542..3544).random(), (9911..9913).random()))
                     spawnProjectile(Location(3540, 9873), Location(3540, 9883), 1158, 0, 0, 1, 60, 0)
                 }
@@ -151,6 +155,7 @@ class AgilityCourse : InteractionListener, MapArea {
             }
             if (player.location.y < node.location.y) {
                 AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(0, 2, 0), Animation.create(1603), 10, 20.0, null, 0).endAnimation = Animation.RESET
+                AgilitySounds.play(player, Sounds.HURDLE_1936)
             } else {
                 sendMessage(player, "You've already jumped over the hurdle.")
             }
@@ -166,6 +171,7 @@ class AgilityCourse : InteractionListener, MapArea {
             if (player.location.y < node.location.y) {
                 nearestWerewolfSay(Location(3540, 9902), randomWerewolfSay())
                 AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(0, 5, 0), Animation.create(10580), 10, 15.0, null, 0).endAnimation = Animation(10579)
+                AgilitySounds.play(player, Sounds.SQUEEZE_OUT_2490, 3) // the squeeze in is the crawl's own (seq 10580's frames)
             } else {
                 sendMessage(player, "You've already squeezed through the pipe.")
             }
@@ -181,6 +187,7 @@ class AgilityCourse : InteractionListener, MapArea {
             if (player.location.x > node.location.x) {
                 nearestWerewolfSay(Location(3536, 9912), randomWerewolfSay())
                 AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(-2, 0, 0), Animation.create(2049), 10, 25.0, null, 0).endAnimation = Animation.RESET
+                AgilitySounds.play(player, Sounds.CLIMB_WALL_2453)
             } else {
                 sendMessage(player, "You've already climbed the skull wall.")
             }
@@ -219,12 +226,14 @@ class AgilityCourse : InteractionListener, MapArea {
                         0 -> {
                             face(player, Location(3528, 9915, 0))
                             animate(player, 1601)
+                            AgilitySounds.play(player, Sounds.BITE_1933)
                             sendMessage(player, "You bravely cling on to the death slide by your teeth ...")
                             return@queueScript delayScript(player, 2)
                         }
                         1 -> {
                             sendChat(player, "WAAAAAARRRGGGHHH!!!!!!")
                             ForceMovement.run(player, startTile, endTile, Animation(1602), Animation(1602), Direction.SOUTH, 60).endAnimation = Animation.RESET
+                            AgilitySounds.play(player, Sounds.DEATHSLIDE_1932)
                             return@queueScript delayScript(player, 8)
                         }
                         2 -> {
@@ -265,12 +274,14 @@ class AgilityCourse : InteractionListener, MapArea {
                         0 -> {
                             face(player, Location(3528, 9915, 0))
                             animate(player, 1601)
+                            AgilitySounds.play(player, Sounds.BITE_1933)
                             sendMessage(player, "You bravely cling on to the death slide by your teeth ...")
                             return@queueScript delayScript(player, 2)
                         }
                         1 -> {
                             sendChat(player, "WAAAAAARRRGGGHHH!!!!!!")
                             ForceMovement.run(player, startTile, finalTile, Animation(1602), Animation(1602), Direction.SOUTH, 60).endAnimation = Animation(767)
+                            AgilitySounds.play(player, Sounds.DEATHSLIDE_FIRST_1934)
                             return@queueScript delayScript(player, animTicks)
                         }
                         2 -> {
@@ -284,6 +295,8 @@ class AgilityCourse : InteractionListener, MapArea {
                         3 -> {
                             teleport(player, fallTile)
                             player.impactHandler.manualHit(player, (1..30).random(), ImpactHandler.HitsplatType.NORMAL)
+                            AgilitySounds.play(player, Sounds.FALL_LAND_2455)
+                            playHurtAudio(player)
                             return@queueScript stopExecuting(player)
                         }
                         else -> return@queueScript stopExecuting(player)
