@@ -71,7 +71,17 @@ object WorldBots : PopulationController("world") {
         val centre: Location = Location((area.southWestX + area.northEastX) / 2, (area.southWestY + area.northEastY) / 2, 0)
         /** Where a person walks from to every spot: the bank, or the centre where the bank is upstairs (Lumbridge's). */
         val origin: Location = if (bank.z == centre.z) bank else centre
-        val crowd = Crowd(centre, { List(8) { spot() } }, bank, chat, ADVERTS)
+        private val onBankFloor = bank.z == centre.z
+        val crowd = Crowd(centre, { listOf(spot()) }, bank, chat, ADVERTS,
+            publicSpot = true, approach = if (onBankFloor) ::approach else null)
+
+        fun free(at: Location, bot: MinigameBot? = null): Boolean =
+            area.insideBorder(at) && RegionManager.getLocalPlayers(at, 0).none { it !== bot?.player } &&
+                RegionManager.getLocalNPCs(at, 0).isEmpty() && standable(at)
+
+        fun approach(bot: MinigameBot, goal: Location, reach: Int) =
+            BankApproach.arrive(this, bot, goal, reach)
+
         var crowdBots: List<MinigameBot> = emptyList()
 
         /**
@@ -81,7 +91,12 @@ object WorldBots : PopulationController("world") {
         fun spot(): Location {
             repeat(20) {
                 val at = area.randomWalkableLoc
-                if (standable(at)) return at
+                if (free(at)) return at
+            }
+            // Try the whole public floor before falling back in a completely filled bank.
+            for (x in area.southWestX..area.northEastX) for (y in area.southWestY..area.northEastY) {
+                val at = Location(x, y, origin.z)
+                if (free(at)) return at
             }
             return origin
         }
@@ -216,6 +231,7 @@ object WorldBots : PopulationController("world") {
 
     override fun think(bot: MinigameBot) {
         val home = home(bot)
+        if (TradeModule.getExtension(bot.player) == null) BankApproach.watch(bot)
         when (role(bot)) {
             Role.CROWD -> home.crowd.think(bot, this, home.crowdBots)
             Role.EXCHANGER -> {
@@ -251,7 +267,7 @@ object WorldBots : PopulationController("world") {
         if (bot.now < due) return false
         val here = bot.player.location
         val clerk = clerks().minByOrNull { abs(it.location.x - here.x) + abs(it.location.y - here.y) } ?: return false
-        if (!bot.near(clerk.location, 3)) { bot.task = "walking to a clerk"; Route.go(bot, clerk.location, 2); bot.acted(); return true }
+        if (!GE.approach(bot, clerk.location, 3)) { bot.task = "walking to a clerk"; bot.acted(); return true }
         bot.player.faceLocation(clerk.location)
         val placed = bot.memory.remove("ge:placed") as? BotExchange.Placed
         if (placed != null) {
@@ -315,7 +331,9 @@ object WorldBots : PopulationController("world") {
             "make" -> make(bot, trip.make!!)
             "back" -> {
                 bot.task = "running to the bank"
-                if (!bot.near(home.bank, 3)) { travel(bot, home.bank, 2); return }
+                if (home.origin.z == home.bank.z) {
+                    if (!home.approach(bot, home.bank, 2)) return
+                } else if (!bot.near(home.bank, 3)) { travel(bot, home.bank, 2); return }
                 bot.player.faceLocation(home.bank)
                 bank(bot)
                 if (trip.skill == Skills.ATTACK) { restock(bot); bot.player.fullRestore() }

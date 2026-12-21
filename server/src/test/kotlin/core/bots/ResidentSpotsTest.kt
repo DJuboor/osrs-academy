@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import platform.bots.world.WorldBots
+import platform.bots.world.BankApproach
 
 /** Residents log in and stand only where a person can walk to: never behind a bank's booths. */
 class ResidentSpotsTest {
@@ -32,5 +33,31 @@ class ResidentSpotsTest {
         }
         val falador = WorldBots.HOMES.first { it.name == "falador" }
         assertFalse(falador.standable(Location(3009, 3353, 0)), "behind the booths")
+    }
+
+    @Test fun publicBankApproachesStayClearAndChangeAfterPacing() {
+        for (home in WorldBots.HOMES.filter { it.origin.z == it.bank.z }) {
+            val trip = BankApproach(home.bank)
+            val a = home.bank
+            val b = a.transform(1, 0, 0)
+            val first = requireNotNull(trip.choose(10, 2) { it != a && it != b && home.free(it) }) { home.name }
+            assertTrue(first == trip.choose(11, 2) { home.free(it) })
+            listOf(a, b, a, b).forEachIndexed { i, at -> assertFalse(trip.observe(at, 11 + i)) }
+            assertTrue(trip.observe(a, 15))
+            assertTrue(trip.choose(16, 2) { true } == null)
+            val other = requireNotNull(trip.choose(30, 2) { home.free(it) }) { home.name }
+            assertTrue(other != first && home.standable(other))
+        }
+    }
+
+    @Test fun bankWaitsForSpaceAndYieldsAClaimedTile() {
+        val home = WorldBots.HOMES.single { it.name == "falador" }
+        val trip = BankApproach(home.bank)
+        assertTrue(trip.choose(1, 2) { false } == null)
+        val at = requireNotNull(trip.choose(20, 2) { home.free(it) })
+        assertTrue(trip.choose(21, 2) { it != at } == null)
+        assertTrue(trip.destination == null)
+        val other = requireNotNull(trip.choose(40, 2) { home.free(it) })
+        assertTrue(at != other)
     }
 }

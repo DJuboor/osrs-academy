@@ -24,6 +24,8 @@ class Crowd(
     val chat: List<String>,
     val adverts: List<String>,
     val reach: Int = 100,
+    val publicSpot: Boolean = false,
+    val approach: ((MinigameBot, Location, Int) -> Boolean)? = null,
 ) {
     enum class Habit(val weight: Int) { IDLER(30), BANKER(18), CHATTER(20), ADVERTISER(12), TRADER(20) }
 
@@ -85,7 +87,8 @@ class Crowd(
 
     private fun spot(bot: MinigameBot): Location = bot.memory.getOrPut("crowd:spot") {
         bot.memory["crowd:spotAt"] = bot.now
-        spots().random().transform(Random.nextInt(-2, 3), Random.nextInt(-2, 3), 0)
+        val chosen = spots().random()
+        if (publicSpot) chosen else chosen.transform(Random.nextInt(-2, 3), Random.nextInt(-2, 3), 0)
     } as Location
 
     /** To the bank, a while at the booth, back to a spot, a while there, and again. */
@@ -94,8 +97,8 @@ class Crowd(
         when (bot.memory["crowd:leg"] ?: "there") {
             "there" -> if (bot.now < until) stand(bot, 120) else {
                 bot.task = "running to the bank"
-                if (bot.near(bank, 2)) { bot.memory["crowd:leg"] = "banking"; bot.memory["crowd:until"] = bot.now + Random.nextInt(6, 20); bot.player.faceLocation(bank) }
-                else Route.go(bot, bank, 2)
+                if (approach?.invoke(bot, bank, 2) ?: bot.near(bank, 2)) { bot.memory["crowd:leg"] = "banking"; bot.memory["crowd:until"] = bot.now + Random.nextInt(6, 20); bot.player.faceLocation(bank) }
+                else if (approach == null) Route.go(bot, bank, 2)
             }
             "banking" -> {
                 bot.task = "banking"
