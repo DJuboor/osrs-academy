@@ -66,6 +66,20 @@ class RandomEventsPlayTest {
         }
     }
 
+    /** While its hive screen can't be played, the Beekeeper is never given and a player held by it is let go at login. */
+    @Test fun theBeeKeeperLetsAHeldPlayerGoAtLoginAndIsNotGiven() {
+        Assertions.assertFalse(content.event.random.RandomEvents.nonSkillList.contains(content.event.random.RandomEvents.BEEKEEPER), "not in the pool")
+        TestUtils.getMockPlayer("beekeeperheld").use { p ->
+            val home = Location.create(3222, 3218, 0)
+            setAttribute(p, "/save:original-loc", home)
+            RandomEventInstance.makeMandatory(p, content.event.random.RandomEvents.BEEKEEPER)
+            RandomEventInstance.recapture(p)
+            Assertions.assertNull(getAttribute<String?>(p, RandomEventInstance.MANDATORY, null), "no longer held")
+            Assertions.assertNull(getAttribute<Location?>(p, "/save:original-loc", null), "sent back")
+            Assertions.assertNull(RandomEventInstance.region(p), "no field copy")
+        }
+    }
+
     /** The door stands on the last tile of Molly's room: from there a briefed player goes through to the claw, and back once the twin is caught. */
     @Test fun mollysDoorLetsABriefedPlayerThrough() {
         TestUtils.getMockPlayer("eviltwindoor").use { p ->

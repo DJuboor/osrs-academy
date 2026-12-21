@@ -11,7 +11,6 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -54,10 +53,8 @@ class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC
         }
     }
 
-    override fun mandatoryInstanceRecapture(player: Player) {
-        teleport(player, Beekeeper.enter(player), TeleportManager.TeleportType.INSTANT)
-        sendMessage(player, "The bee keeper still needs your help building a new hive.")
-    }
+    /** Until the hive screen can be played, a player held here goes back where they were taken from, not to the field. */
+    override fun mandatoryInstanceRecapture(player: Player) = Beekeeper.release(player)
 }
 
 object Beekeeper {
@@ -161,6 +158,13 @@ object Beekeeper {
                 }
             }
         }
+    }
+
+    /** Ends the event with no reward and puts the player back where the bee keeper found them. */
+    fun release(player: Player) {
+        cleanup(player)
+        returnPlayer(player)
+        sendMessage(player, "The bee keeper has sent you back. Sorry for the trouble!")
     }
 
     private fun cleanup(player: Player) {
