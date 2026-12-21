@@ -59,6 +59,7 @@ class BankerNPC : AbstractNPC, InteractionListener {
                 return false
 
             if (!hasSealOfPassage(player)) {
+                sendMessage(player, "Bring your seal of passage to use the Lunar Isle bank.")
                 return true
             }
 
@@ -142,6 +143,8 @@ class BankerNPC : AbstractNPC, InteractionListener {
     private fun provideDestinationOverride(entity: Entity, node: Node): Location {
         val npc = node as NPC
         return when(npc.id) {
+            // The two Sirsal bankers stand north of the counter. The teller tile is enclosed.
+            NPCs.SIRSAL_BANKER_4519 -> npc.location.transform(Direction.SOUTH, 2)
             /* Ogress bankers are 2x2 with their spawn being offset to south-western tile. */
             NPCs.OGRESS_BANKER_7049, NPCs.OGRESS_BANKER_7050 -> npc.location.transform(3, 1, 0)
             /* Magnus has no bank booth nearby so we need to handle that edge case here. */

@@ -26,6 +26,39 @@ class BankBoothOptionsTest {
         }
     }
 
+    @Test fun lunarIsleBoothsAndBothBankersWorkFromThePublicSide() {
+        content.interfaces.BankInterface().defineInterfaceListeners()
+        val listener = BankBoothListener()
+        listener.defineListeners()
+        listener.defineDestinationOverrides()
+        val banker = content.npc.BankerNPC()
+        banker.defineListeners()
+        banker.defineDestinationOverrides()
+        core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(8253))
+        for (x in 2097..2099) for (teller in listOf(false, true)) {
+            if (teller && x == 2099) continue
+            TestUtils.getMockPlayer("l$x$teller", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
+                p.location = core.game.world.map.Location.create(2098, 3916, 0)
+                p.inventory.add(core.game.node.item.Item(9083))
+                Assertions.assertTrue(core.api.hasSealOfPassage(p))
+                val npc = if (teller) banker.construct(4519, core.game.world.map.Location.create(x,3921,0)).also { it.init() } else null
+                try {
+                    TestUtils.advanceTicks(1, false)
+                    ClientView.watch(p)
+                    TestUtils.advanceTicks(2, false)
+                    val booth = core.game.world.map.RegionManager.getObject(x,3920,0,16700)!!
+                    Assertions.assertFalse(content.npc.BankerNPC.checkLunarIsleRestriction(p, booth))
+                    val target = npc ?: booth
+                    val op = if (npc == null) 0 else npc.definition.options.indexOfFirst { it.equals("bank", true) }
+                    TestUtils.simulateInteraction(p, target, op)
+                    TestUtils.advanceTicks(10, false)
+                    Assertions.assertTrue(p.bank.isOpen, "teller=$teller option=$op x=$x from ${p.location}")
+                    Assertions.assertTrue(p.location.y < 3920)
+                } finally { npc?.clear() }
+            }
+        }
+    }
+
     @Test fun boothsSayOpen() {
         Assertions.assertEquals(listOf("Open", null, "Collect", null, null), SceneryDefinition.forId(2213).options.toList())
         Assertions.assertEquals(listOf("Open", null, null, null, null), SceneryDefinition.forId(3045).options.toList())

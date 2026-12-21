@@ -184,10 +184,20 @@ class BankBoothListener : InteractionListener {
         return true
     }
 
+    override fun defineDestinationOverrides() {
+        // The Lunar Isle counter is enclosed on the north. Approach all three booths from the lobby.
+        setDest(IntType.SCENERY, Scenery.BANK_BOOTH_16700) { _, booth -> booth.location.transform(Direction.SOUTH) }
+    }
+
     override fun defineListeners() {
-        defineInteraction(IntType.SCENERY, BANK_BOOTHS, "open", "use-quickly", "bank", handler = ::quickBankBoothUse) // academy: "open" (server/tools/cache)
+        // Script-only interactions ignore destination overrides. Route this counter through
+        // the same movement path as its bankers, including their seal and account checks.
+        on(Scenery.BANK_BOOTH_16700, IntType.SCENERY, "open") { player, booth -> quickBankBoothUse(player, booth, 0) }
+        on(Scenery.BANK_BOOTH_16700, IntType.SCENERY, "collect") { player, booth -> collectBankBoothUse(player, booth, 0) }
+        val otherBooths = BANK_BOOTHS.filterNot { it == Scenery.BANK_BOOTH_16700 }.toIntArray()
+        defineInteraction(IntType.SCENERY, otherBooths, "open", "use-quickly", "bank", handler = ::quickBankBoothUse) // academy: "open" (server/tools/cache)
         defineInteraction(IntType.SCENERY, BANK_BOOTHS,  "use", handler = ::regularBankBoothUse)
-        defineInteraction(IntType.SCENERY, BANK_BOOTHS, "collect", handler = ::collectBankBoothUse)
+        defineInteraction(IntType.SCENERY, otherBooths, "collect", handler = ::collectBankBoothUse)
 
         if (ServerConstants.BANK_BOOTH_NOTE_ENABLED) {
             onUseAnyWith(IntType.SCENERY, *BANK_BOOTHS, handler = ::attemptToConvertItems)
