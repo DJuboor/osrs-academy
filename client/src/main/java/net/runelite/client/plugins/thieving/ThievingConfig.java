@@ -16,4 +16,7 @@ public interface ThievingConfig extends Config
 
 	@ConfigItem(keyName = "hideNpcs", name = "Hide other marks", description = "Hide nearby copies of the same NPC while pickpocketing")
 	default boolean hideNpcs() { return false; }
+
+	@ConfigItem(keyName = "hideOtherNpcs", name = "Hide other NPCs", description = "While pickpocketing, show only your mark and NPCs in combat. Walking away clears the filter.")
+	default boolean hideOtherNpcs() { return false; }
 }

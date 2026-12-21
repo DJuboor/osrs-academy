@@ -20,6 +20,24 @@ public class ThievingPluginTest
 			(p, method, args) -> answers.get(method.getName())));
 	}
 
+	@Test public void allNpcsOptionKeepsCombatAndEndsOnWalk() throws Exception
+	{
+		ThievingPlugin plugin = new ThievingPlugin();
+		var config = ThievingPlugin.class.getDeclaredField("config");
+		config.setAccessible(true);
+		config.set(plugin, new ThievingConfig() { public boolean hideOtherNpcs() { return true; } });
+		NPC mark = stub(NPC.class, Map.of("getId", 10));
+		NPC other = stub(NPC.class, Map.of("getId", 11, "isInCombat", false));
+		NPC fighting = stub(NPC.class, Map.of("getId", 12, "isInCombat", true));
+		assertTrue(plugin.draw(other, false));
+		plugin.onMenuOptionClicked(new MenuOptionClicked(stub(MenuEntry.class, Map.of("getNpc", mark, "getOption", "Pick-pocket"))));
+		assertTrue(plugin.draw(mark, false));
+		assertTrue(plugin.draw(fighting, false));
+		assertFalse(plugin.draw(other, false));
+		plugin.onMenuOptionClicked(new MenuOptionClicked(stub(MenuEntry.class, Map.of("getOption", "Walk here"))));
+		assertTrue(plugin.draw(other, false));
+	}
+
 	@Test public void onlyHideCopiesWhileMarked() throws Exception
 	{
 		AtomicLong time = new AtomicLong();

@@ -98,11 +98,12 @@ public class ThievingPlugin extends TickPanelPlugin
 			if (player == client.getLocalPlayer()) return !config.hideSelf();
 			return !config.hidePlayers() || !mark.getWorldLocation().equals(player.getWorldLocation());
 		}
-		if (actor instanceof NPC && config.hideNpcs())
+		if (actor instanceof NPC && (config.hideOtherNpcs() || config.hideNpcs()))
 		{
 			NPC npc = (NPC) actor;
-			return npc.getId() != mark.getId() || npc.isInCombat()
-				|| mark.getWorldLocation().distanceTo(npc.getWorldLocation()) > 2;
+			if (npc.isInCombat()) return true;
+			if (config.hideOtherNpcs()) return false;
+			return npc.getId() != mark.getId() || mark.getWorldLocation().distanceTo(npc.getWorldLocation()) > 2;
 		}
 		return true;
 	}
