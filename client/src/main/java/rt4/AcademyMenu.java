@@ -44,11 +44,10 @@ public final class AcademyMenu {
 	private static int kind(int i) {
 		String op = String.valueOf(MiniMenu.ops[i]);
 		int action = MiniMenu.actions[i] >= 2000 ? MiniMenu.actions[i] - 2000 : MiniMenu.actions[i];
-		boolean bare = MiniMenu.opBases[i] == null || MiniMenu.opBases[i].length() == 0;
 		if (action == 1005) {
 			return CANCEL;
 		}
-		if (action == MiniMenu.WALK_HERE || bare && action == AcademyRuneLiteClient.ACTION) { // Walk here, and a plugin's Mark tile
+		if (action == MiniMenu.WALK_HERE) {
 			return GROUND;
 		}
 		return op.equals(SWAP) || op.equals(SWAP_SHIFT) ? SWAPS : op.equals("Examine") ? EXAMINE : DO;
@@ -136,6 +135,18 @@ public final class AcademyMenu {
 	/** The left click: the top entry's target's swap, else OSRS's defaults, promoted to the top. */
 	static void swapLeftClick() {
 		int top = MiniMenu.size - 1;
+		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) { // Shift puts Mark Tile (a plugin's row, of no target) on top: a chosen shift-click is over it
+			int under = top;
+			while (under > 0 && MiniMenu.actions[under] == AcademyRuneLiteClient.ACTION && target(under).isEmpty()) {
+				under--;
+			}
+			String chosen = swaps().get(SHIFT_PREFIX + target(under));
+			int i = chosen == null || under == top ? -1 : kept(MiniMenu.ops[under].toString()).equalsIgnoreCase(kept(chosen)) ? under : find(chosen, under);
+			if (i >= 0) {
+				promote(i);
+				return;
+			}
+		}
 		String target = target(top);
 		if (!target.isEmpty() && MiniMenu.actions[top] != ACTION) {
 			String chosen = choice(target, Keyboard.pressedKeys[Keyboard.KEY_SHIFT]);
