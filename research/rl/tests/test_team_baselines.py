@@ -132,3 +132,44 @@ def test_gunner_targets_carrier_before_firing_and_refills_when_empty():
     b.col = lambda name: 0
     b.take = lambda action, supply, held: (supply, held)
     assert b.gunner({}) == (6, 0)
+
+
+def test_castle_roster_question_does_not_consume_a_playing_seat():
+    from rs_rl.byok import parse, sealed
+    planner = bot("castle-wars")
+    assert planner.team(1, 5000, 20) is None
+    roster = sealed("castle-wars", planner.team(None, 13860, 20), None, 13860, 20)
+    kits = [parse(text) for text in roster]
+    assert all(k["food"][1] == 0 for k in kits)
+    assert any(k["ammo"][1] > 400 for k in kits)
+    assert any(k["more_runes"] for k in kits)
+    seats = [type(planner)() for _ in range(21)]
+    for b in seats:
+        b.join()
+    assert [b.k for b in seats[:20]] == list(range(20))
+    assert all(b.squad is seats[0].squad for b in seats[:20])
+    assert seats[20].squad is not seats[0].squad
+
+
+def test_castle_does_not_target_a_player_directly_overhead():
+    b = bot("castle-wars")
+    b.slots = [[0.0] * 19 for _ in range(3)]
+    b.slots[0][0] = b.slots[1][0] = 1
+    b.slots[0][5] = 1 / 3
+    b.slots[1][6] = 2 / 32
+    assert b.foes(5) == [(1, 2)]
+
+
+def test_duel_guard_prioritises_incoming_projectile_over_weapon_swap():
+    from types import SimpleNamespace
+
+    class Incoming(dict):
+        incoming_ticks = 1 / 8
+
+    for task in ("duel-kits", "duel-byok"):
+        b = bot(task)
+        s = Incoming(incoming_ranged=1, incoming_magic=0, incoming_melee=0)
+        v = SimpleNamespace(self=s, opponent=SimpleNamespace(weapon_melee=True, distance=0.1))
+        assert b.guard(v) == 2
+        s.incoming_ticks = 0
+        assert b.guard(v) == 3

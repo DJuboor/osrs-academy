@@ -16,7 +16,7 @@ else gatherer). At max levels or without a loadout, the last seat to report assi
   drop; with nobody in view they walk to the team's latest sighting, else toward the enemy's base;
 - gatherers (the rest): the class of clay that pays most a tick from where they stand (its points, the odds with the
   tools they carry, the walk, the stock left; fragments by hand), a set of tools of a class above theirs shaped at the
-  kiln from the first four clay of it, every full pack shaped at the kiln into the fighters' melee kit, food and tools
+  kiln from the first four clay of it, every full pack shaped at the kiln into mixed combat kits, food and tools
   (each item scores again as it is made and banks for twice its clay) and banked through the base's force field. Armed,
   a gatherer turns on an enemy that hits it or stands beside it to pick its pocket; hit under half its hitpoints with
   clay, it runs home to bank it.
@@ -56,6 +56,10 @@ class Bot:
         self.tries = 0
         self.home = False
         self.refit = False
+        self.patrol = self.seat
+        self.move_by = self.build_by = self.restock_by = self.next_drink = 0
+        self.changed = False
+        self.last_take = {}
 
     # ---- the team ----
     def report(self, s, sc):
@@ -181,6 +185,23 @@ class Bot:
                     return {"go": 15}
         if not self.home:
             return None
+        # Craft a matching set of four before leaving the kiln for a defensible site.
+        if self.seat % 4 == 0 and not s.in_base and self.role == "gatherer":
+            # Leave kilns accessible. Take four pieces to a deposit away from the team entrance.
+            on_site = min(round(s.x*64),round(s.y*64)) > 16 or abs(s.x-s.y)*64 > 24
+            if mask["act"][25] and on_site and self.sites.kiln_distance * 64 > 6:
+                self.build_by = 0
+                return {"act": 25}
+            if s.barriers * 28 >= 3.9 and mask["go"][22]:
+                if not self.build_by:
+                    self.build_by = self.route_tick + 32
+                if self.route_tick < self.build_by:
+                    if self.sites.kiln_distance * 64 <= 6 or not on_site:
+                        goal = (48, 48) if self.seat % 8 else self.enemy_base()
+                        return self.walk(s, mask, *goal)
+                    return {"go": 22}
+            elif clay and s.at_kiln and mask["make"][24] and (s.barriers or any(s[f"clay{c}"] * 28 >= 3.9 for c in range(1,6))):
+                return {"make": 24}
         if clay > 0 and s.time_left >= 0.06 and s.in_base < 0.5:
             got = self.kiln(s, mask, self.shape_order(s))
             if got:
@@ -199,6 +220,8 @@ class Bot:
         order = [k for k, col in TOOLS if round(s[col] * 5) < best and self.role == "gatherer"]
         if round(s.food * 28) < (FOOD if self.role == "fighter" else 2):
             order.append(18)
+        if s.potions <= 0:
+            order.append(19)
         if s.familiar < 0.5 and s.pouch <= 0:
             order.append(25)
         self.made_n += 1
@@ -318,7 +341,10 @@ class Bot:
                 return a
             if pl[f"p{k}_distance"] * 64 <= 1.5:
                 if mask["act"][29]:
-                    self.tries = 0
+                    self.tries += 1
+                    if self.tries >= 5:
+                        self.skip[self.spot(s, pl, k)] = tick + 30
+                        self.tries = 0
                     return {"act": 29}
                 self.tries += 1
                 if self.tries > 4:  # its Thieving too low for this one, or it fights: another
@@ -339,15 +365,50 @@ class Bot:
         pts = [(p, v) for p, v in seen.items() if v[0] >= tick - 15 and (v[1] > 0 or not carriers)]
         if not pts and carriers:
             pts = [(p, v) for p, v in seen.items() if v[0] >= tick - 15]
+        call = self.team["call"]
+        if call and not carriers and tick - call[0] <= 5:
+            return self.walk(s, mask, *map(round, call[1]))
         if pts:
-            p = min(pts, key=lambda pv: max(abs(pv[0][0] - here[0]), abs(pv[0][1] - here[1])))[0]
+            p = min(pts, key=lambda pv: (tick - pv[1][0]) * 4 + max(abs(pv[0][0] - here[0]), abs(pv[0][1] - here[1])))[0]
             return self.walk(s, mask, *p)
-        bx, by = self.enemy_base()
-        # Search different approaches instead of oscillating on a single tile outside the safe area.
-        sign = -1 if bx > 40 else 1
-        dx, dy = ((8, 17), (13, 10), (17, 8), (22, 22))[(self.seat + tick // 24) % 4]
-        tx, ty = bx + sign * dx, by + sign * dy
-        return {} if here == (tx, ty) else self.walk(s, mask, tx, ty)
+        # Hold a destination long enough to reach the remote deposits. Stagger patrols by seat.
+        route = [(84, 74), (82, 42), (88, 8), (54, 18), (44, 48), (12, 86), (50, 82), (71, 68)]
+        if not self.team.get("blue", True):
+            route = [(95-x, 95-y) for x,y in route]
+        goal = route[self.patrol % len(route)]
+        if self.move_by == 0:
+            self.move_by = tick + 62
+        if tick >= self.move_by or max(abs(goal[0]-here[0]), abs(goal[1]-here[1])) <= 4:
+            self.patrol += 1
+            self.move_by = tick + 62
+            goal = route[self.patrol % len(route)]
+        return self.walk(s, mask, *goal)
+
+    def supplies(self, s, mask):
+        """Shape ammunition before leaving the kiln. A staff swing is never a substitute for a spell."""
+        if s.weapon_magic and (min(s.elemental, s.catalytic) * 300 < 5 or self.restock_by):
+            order = [7 if s.elemental <= s.catalytic * 2 else 8]
+            ready = s.elemental * 300 >= 55 and s.catalytic * 300 >= 25
+        elif s.weapon_ranged and (s.arrows <= 0 or self.restock_by):
+            order, ready = [5], s.arrows * 300 >= 29
+        else:
+            self.restock_by = 0
+            return None
+        if ready or self.restock_by and self.route_tick > self.restock_by:
+            self.restock_by = 0
+            return None
+        if not self.restock_by:
+            self.restock_by = self.route_tick + 85
+        if s.in_base:
+            return self.through_field(s, mask, True)
+        clay = self.clay(s)
+        if clay >= 6 or (clay and (s.at_kiln or s.free <= 0)):
+            return self.kiln(s, mask, order)
+        if s.gathering:
+            return {}
+        if mask["act"][1]:
+            return {"act": 1}
+        return {"go": 10} if mask["go"][10] else None
 
     def fighter(self, view, a, tick):
         s, sc, pl, mask = view.self, view.sc, view.players, view.mask
@@ -370,15 +431,25 @@ class Bot:
                 return self.through_field(s, mask, False) or a
         if s.in_base > 0.5:
             self.refit = False
-            # rearm from the store: a better weapon, armour, food
+            # Wait for the table walk to complete. A second request for the same helm cannot fill a chest slot.
+            if self.changed and s.at_table and mask["act"][2]:
+                self.changed = False
+                return {"act": 2}
             if weapon > s.weapon_class + 0.1 and mask["act"][14 + style * 2] and s.free > 0:
                 return {"act": 14 + style * 2}
-            if armour > s.armour + 0.1 and mask["act"][15 + style * 2] and s.free * 28 > 8:
+            if armour > s.armour + 0.1 and mask["act"][15 + style * 2] and s.free * 28 > 8 and tick >= self.last_take.get(style, 0):
+                if self.still > 1:
+                    self.last_take[style] = tick + 35
                 return {"act": 15 + style * 2}
             if round(s.food * 28) < FOOD and sc.store_food > 0 and mask["act"][21]:
                 return {"act": 21}
+            if self.changed and mask["go"][16]:
+                if s.at_table:
+                    self.changed = False
+                else:
+                    return {"go": 16}
         clay = self.clay(s)
-        if s.in_base > 0.5 and armed and s.hitpoints < 0.35:
+        if s.in_base > 0.5 and armed and s.hitpoints < 0.35 and self.still < 10:
             return a
         # Finish the kit before leaving the kiln. The first weapon alone used to end this trip.
         if clay and s.at_kiln > 0.5:
@@ -437,7 +508,7 @@ class Bot:
             return {"act": 6}
         return {"go": 18} if mask["go"][18] else None
 
-    def step(self, view):
+    def decide(self, view):
         s, mask = view.self, view.mask
         tick = self.route_tick = view.tick
         if s.in_game < 0.5 or s.dying > 0.5:
@@ -453,10 +524,51 @@ class Bot:
         e = self.eat(s, mask)
         if e:
             return e
+        if mask["act"][7]:
+            if s.in_base and self.role == "fighter":
+                self.changed = True
+            return {"act": 7}
         if mask["act"][30]:
             return {"act": 30}
+        if mask["act"][5] and self.attackers(view.players) and tick >= self.next_drink:
+            self.next_drink = tick + 80
+            return {"act": 5}
+        if s.prayer < 0.7 and not s.in_combat and not s.in_base and not s.gathering and view.sc.altar_present:
+            if mask["act"][24]:
+                return {"act": 24}
+            if mask["go"][21] and view.sc.altar_distance * 64 <= 32 and (tick + self.seat * 7) % 150 < 44:
+                return {"go": 21}
+        if s.bashing and not s.attackers:
+            return {}
+        if mask["act"][27] and self.still >= 3 and not s.gathering:
+            return {"act": 27}
+        if mask["act"][28] and self.role == "fighter" and not s.in_combat and not self.attackers(view.players):
+            return {"act": 28}
         if self.role == "thief":
             return self.thief(view, a, tick)
         if self.role == "fighter":
+            supplies = self.supplies(s, mask)
+            if supplies is not None:
+                return supplies
             return self.fighter(view, a, tick)
         return self.gatherer(view, a)
+
+    def step(self, view):
+        self.sites = view.sc
+        a = self.decide(view)
+        s = view.self
+        if not s.in_game or s.dying:
+            return a
+        if self.still > 10 and a.get("go") and not s.gathering and not s.bashing and view.tick % 6 < 3:
+            if view.mask["act"][27]:
+                return {"act": 27}
+            if view.mask["act"][28]:
+                return {"act": 28}
+            if view.mask["act"][23]:
+                return {"act": 23}
+            a = self.walk(s, view.mask, 48, 48)
+        if a.get("fight") == 1 and (s.weapon_magic or s.weapon_ranged and not s.arrows):
+            del a["fight"]
+        if not a.get("prayer") and (s.protect_magic or s.protect_missiles or s.protect_melee) and not s.attackers and view.mask["prayer"][4]:
+            a["prayer"] = 4
+        return a

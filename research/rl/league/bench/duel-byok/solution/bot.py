@@ -13,22 +13,21 @@ PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}  # wh
 class Bot:
     def __init__(self):
         self.pick = None  # the style of its last swing (STYLES)
-        self.shown = set()  # the styles the opponent has worn or swung: 0 melee, 1 ranged, 2 magic
 
     def guard(self, view):
-        """The protect prayer for the opponent's next swing. It swings a style this player's prayer leaves open, so the
-        prayer holds until that swing is due and then turns to the first style (magic, ranged, melee) the opponent has
-        shown that the prayer on leaves open."""
-        s, o, f = view.self, view.opponent, view.fight
-        style = max(range(3), key=lambda i: o[("weapon_melee", "weapon_ranged", "weapon_magic")[i]])
-        hits = (f.opp_melee_max_hit, f.opp_ranged_max_hit, f.opp_magic_max_hit)
-        self.shown |= {style} | {i for i, h in enumerate(hits) if h > 0}
-        on = next((i for i, c in enumerate(("protect_melee", "protect_missiles", "protect_magic")) if s[c]), None)
-        if o.ticks_to_next_attack * 8 <= 1:
-            style = next((i for i in (2, 1, 0) if i in self.shown and i != on), style)
-        elif on is not None:
-            style = on
-        return (3, 2, 1)[style]
+        """Protect against the hit about to land, then the opponent's visible weapon."""
+        s, o = view.self, view.opponent
+        if 0 < s.incoming_ticks * 8 <= 1:
+            for style, prayer in (("magic", 1), ("ranged", 2), ("melee", 3)):
+                if s["incoming_" + style] > 0.5:
+                    return prayer
+        if o.weapon_melee and o.distance * 10 <= 2:
+            return 3
+        if o.weapon_ranged:
+            return 2
+        if o.weapon_magic:
+            return 1
+        return 3 if o.distance * 10 <= 2 else 1
 
     def step(self, view):
         s, o, mask = view.self, view.opponent, view.mask
@@ -51,7 +50,7 @@ class Bot:
         ready = s.ticks_to_next_attack * 8 <= 1
         # A special can initiate the short approach. Never run across the arena with a spec weapon out.
         spec = next((k for k in (6, 3, 2, 5, 4, *range(7, len(mask["melee"])))
-                     if k < len(mask["melee"]) and o.distance * 10 <= 2
+                     if ready and k < len(mask["melee"]) and o.distance * 10 <= 2
                      and (not o.protect_melee or o.hitpoints < 0.65 or close and s.ticks_to_next_attack == 0) and mask["attack"][3] and mask["melee"][k]), None)
         if close and ready:
             fits.sort(key=lambda x: (x[0] == 2, x[0] != 3))
