@@ -2,7 +2,7 @@
 // places, kits, the boss's hitpoints): the game window's numbers end on the result each was recorded with, and a replay
 // opens on the bot it showcases.
 import type { Entity } from "./Entity";
-import { Game, castlePlace, liveCastle, showcased, teamsOf } from "./Game";
+import { Game, TEAM_COLOURS, castlePlace, liveCastle, showcased, sideColours, teamsOf } from "./Game";
 import { kingFaces } from "./Partner";
 import type { Kit, ReplayBody } from "./Replay";
 import data from "./testdata/team-games.json";
@@ -140,6 +140,14 @@ test("a Bench run opens on the board's entrant, not the baseline that beat it", 
     const teams = teamsOf(cw.body, cw.seats);
     expect(teams.map((t) => [t.name, t.at, t.seats.length])).toEqual([["claude-sonnet-5-5@max", 0, 20], ["baseline", 1, 20]]);
     expect(showcased(cw.body, cw.seats, teams)).toEqual(cw.seats.filter((_, i) => i % 2 === 0));
+});
+
+test("in the pit the view goes to a fighter still standing once its own is out", () => {
+    const g = game("fightPit");
+    const last = D.fightPit.ticks - 1;
+    expect(g.shown(["3"], 0, "3")).toBe("3");
+    expect(g.gone("3", last)).toBe(true);
+    expect(g.shown(["3"], last, "3")).toBe("2"); // its champion
 });
 
 test("in a team game the view moves on when its seat dies and stays dead, and only then", () => {
@@ -287,4 +295,10 @@ test("Inferno counts doses from inventory, not Jad's indices, through a backward
     expect(row(g, 2, "Restores left")).toEqual(["2"]);
     expect(row(g, 0, "Restores left")).toEqual(["4"]);
     expect(row(g, 1, "Food left")).toEqual(["3"]);
+});
+
+test("a side named blue or red is drawn in that colour, whichever seat it has", () => {
+    const [blue, red] = TEAM_COLOURS;
+    expect(sideColours("baseline-blue").slice(0, 2)).toEqual([blue, red]);
+    expect(sideColours("baseline-red").slice(0, 2)).toEqual([red, blue]);
 });
