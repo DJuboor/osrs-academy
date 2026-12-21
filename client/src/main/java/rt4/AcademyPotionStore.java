@@ -44,7 +44,8 @@ public final class AcademyPotionStore {
 	static final String NAME = "Potion storage";
 
 	private static AcademyOsrsUi ui;
-	private static Component back, panel, list, barAnchor, face, icon, toggle, title, storeFace, storeText;
+	private static Component back, panel, list, face, icon, toggle, title, storeFace, storeText;
+	static Component barAnchor;
 	private static final Component[] headers = new Component[SECTION_MAX], vials = new Component[SECTION_MAX], rules = new Component[SECTION_MAX], dividers = new Component[SECTION_MAX];
 	private static final Component[] stripes = new Component[CELLS], items = new Component[CELLS], names = new Component[CELLS], doses = new Component[CELLS], hearts = new Component[CELLS];
 	private static String laidOut = "";
@@ -68,7 +69,7 @@ public final class AcademyPotionStore {
 		Component shown = u.make(SHOWN, root, 4, 0, 0, 0, 0);
 		shown.hidden = true;
 		shown.text = JagString.of("");
-		u.padTo(HEART + CELLS); // the rows' and hearts' ids are the world's: made below, once their layer is
+		u.padTo(AcademyGroupStorage.CHIP + 1); // the rows' and hearts' ids are the world's, made below once their layer is, and the group tab's
 		face = u.sprite(root, AcademyOsrsUi.osrs(AcademyOsrsUi.BUTTON), 0, 0, AcademyBankWorn.BUTTON, AcademyBankWorn.BUTTON);
 		icon = u.sprite(root, AcademyOsrsUi.osrs(ICON), 4, 0, 28, 28);
 		back = u.sprite(root, AcademyOsrsUi.osrs(BACKING), 19, 79, 475, 206);
