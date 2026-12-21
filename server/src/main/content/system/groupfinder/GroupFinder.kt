@@ -357,6 +357,25 @@ object GroupFinder {
         ClanRepository.getClans().remove(g.clan.owner)
     }
 
+    /** The leader can resize a forming party, including one started through Find group. */
+    fun resize(g: Group, leader: Player, size: Int): String? {
+        if (groupOf(leader) !== g || g.leader != leader.name) return "Only the leader can change the group size."
+        if (g.state != FORMING) return "You can only change the size while forming a group."
+        if (size !in g.activity.min..g.activity.max) return "That size is unavailable for this activity."
+        if (size < g.members.size + g.invited.size) return "That would remove a member or a reserved place."
+        if (size == g.size) return null
+        val places = g.places()
+        if (size < g.size) {
+            val kept = places.take(size).toMutableList()
+            if (g.members.any { !kept.remove(it.role) }) return "A member needs that role. Change roles first."
+        }
+        g.size = size
+        if (g.tanks > size) g.tanks = size
+        g.members.filterNot { it.bot }.forEach { it.ready = false }
+        changed(g)
+        return null
+    }
+
     fun ready(g: Group, m: Member, ready: Boolean = !m.ready) {
         m.ready = ready
         g.state = if (g.state == FORMING && g.members.size == g.size && g.members.all { it.ready || it.bot }) READY

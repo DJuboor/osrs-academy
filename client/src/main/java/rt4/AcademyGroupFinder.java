@@ -633,9 +633,9 @@ public final class AcademyGroupFinder {
 		y += step;
 		int size = n(f(head, 4), 1), min = n(f(head, 5), 1), max = n(f(head, 6), 1);
 		text(pool, "Team size", x0, y + 15, LABEL, Sprites.p12FullId, 0);
-		button(pool, win, SIZE, cx, y, 22, 21, "<", DARK, ORANGE, true);
+		button(pool, win, SIZE, cx, y, 22, 21, "-", DARK, ORANGE, size > min);
 		text(pool, String.valueOf(size), cx + 34, y + 15, WHITE, Sprites.p12FullId, 1);
-		button(pool, win, SIZE + 1, cx + 46, y, 22, 21, ">", DARK, ORANGE, true);
+		button(pool, win, SIZE + 1, cx + 46, y, 22, 21, "+", DARK, ORANGE, size < max);
 		text(pool, min == max ? String.valueOf(min) : min + " to " + max, cx + 76, y + 15, GREY, Sprites.p11FullId, 0);
 		y += step;
 		text(pool, "Roles", x0, y + 15, LABEL, Sprites.p12FullId, 0);
@@ -784,6 +784,16 @@ public final class AcademyGroupFinder {
 		StringBuilder fills = new StringBuilder();
 		for (int k = 0; k < 5; k++) if ((mask >> k & 1) != 0) fills.append(icon(KIND_ICONS[k][0]));
 		ry = kv("Fills", fills.toString(), WHITE, ry);
+		int size = n(f(head, 7), 0), min = n(f(head, 18), size), max = n(f(head, 19), size);
+		if (state == 1 && f(head, 8).equals("1") && min < max) {
+			int held = n(f(head, 20), size);
+			text(pool, "Team size", RX + 8, ry + 15, LABEL, Sprites.p12FullId, 0);
+			int x = RX + RW - 86;
+			button(pool, win, SIZE, x, ry, 24, 21, "-", DARK, ORANGE, size > Math.max(held, min));
+			text(pool, String.valueOf(size), x + 39, ry + 15, WHITE, Sprites.p12FullId, 1);
+			button(pool, win, SIZE + 1, x + 54, ry, 24, 21, "+", DARK, ORANGE, size < max);
+			ry += 25;
+		}
 		if (f(head, 12).equals("1")) {
 			int x = RX + 8;
 			String[] chips = {"Off", "LootShare", "CoinShare"};

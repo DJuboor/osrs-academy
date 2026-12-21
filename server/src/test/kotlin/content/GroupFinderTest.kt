@@ -54,6 +54,27 @@ class GroupFinderTest {
 
     private fun bot(name: String) = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER, isBot = true).also { made.add(it) }
 
+    @Test fun aLeaderCanResizeAfterFindWithoutDroppingAnyoneOrTheirInvites() {
+        val leader = person("gf_size")
+        val guest = person("gf_friend")
+        assertNull(GroupFinder.find(leader, graardor, GroupFinder.filter(leader)))
+        val group = GroupFinder.groupOf(leader)!!
+        assertEquals(3, group.size)
+        assertNull(GroupFinder.resize(group, leader, 4))
+        assertNull(GroupFinder.join(guest, group))
+        assertNotNull(GroupFinder.resize(group, guest, 5))
+        assertNotNull(GroupFinder.resize(group, leader, 6))
+        group.invited["other"] = clock + 30000
+        group.invited["reserved"] = clock + 30000
+        assertNotNull(GroupFinder.resize(group, leader, 3))
+        group.invited.clear()
+        assertNull(GroupFinder.resize(group, leader, 3))
+        assertEquals(1, group.room)
+        group.state = GroupFinder.IN
+        assertNotNull(GroupFinder.resize(group, leader, 4))
+        assertEquals(3, group.size)
+    }
+
     @Test fun createMakesTheGroupsOwnChannel() {
         val leader = person("gf_lead")
         val own = ClanRepository("gf_home").also { it.name = "Home"; it.joinRequirement = ClanRank.NONE; ClanRepository.getClans()[it.owner] = it }

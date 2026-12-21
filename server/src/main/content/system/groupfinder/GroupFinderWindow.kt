@@ -231,7 +231,7 @@ object GroupFinderWindow {
         val elapsed = if (g.inSince > 0) GroupFinder.clock((GroupFinder.now() - g.inSince) / 1000) else ""
         return row(GROUP_PAGE, g.name, g.activity.name, g.members.firstOrNull { it.name == g.leader }?.player?.username ?: g.leader, g.loot, g.state, g.members.size, g.size, if (isLeader) 1 else 0, tp,
             if (me?.ready == true) 1 else 0, g.kinds, if (isLeader && g.state < GroupFinder.IN && g.activity.loot) 1 else 0, g.kills, elapsed,
-            if (g.activity.loot) 1 else 0, g.activity.icon, IN_LABEL[g.activity.tab]) to rows
+            if (g.activity.loot) 1 else 0, g.activity.icon, IN_LABEL[g.activity.tab], g.activity.min, g.activity.max, g.members.size + g.invited.size) to rows
     }
 
     // ---- DUELS ----
@@ -315,7 +315,14 @@ object GroupFinderWindow {
             TELEPORT -> if (g != null) { say(GroupFinder.teleport(p)); if (GroupFinder.groupOf(p) != null && GroupFinder.teleportLeft(p) > 0) p.interfaceManager.close() }
             LEAVE -> if (g != null) g.member(p)?.let { GroupFinder.leave(g, it) } else if (Match.searching(p)) Match.cancel(p)
             FIGHT -> { say(Match.fight(p)); if (!isOpen(p)) return true }
-            SIZE, SIZE + 1 -> s.draft?.let { it.size = (it.size + if (button == SIZE) -1 else 1).coerceIn(it.activity.min, it.activity.max); if (it.tanks > it.size) it.tanks = it.size }
+            SIZE, SIZE + 1 -> {
+                val step = if (button == SIZE) -1 else 1
+                if (s.page == GROUP_PAGE && g != null) say(GroupFinder.resize(g, p, g.size + step))
+                else if (s.page == CREATE_PAGE) s.draft?.let {
+                    it.size = (it.size + step).coerceIn(it.activity.min, it.activity.max)
+                    if (it.tanks > it.size) it.tanks = it.size
+                }
+            }
             ROLE -> s.draft?.let { if (it.activity.places.isEmpty()) it.tanks = if (it.tanks < 0) 1 else (it.tanks + 1) % (minOf(2, it.size) + 1) }
             ROLE + 1 -> s.draft?.let { if (it.activity.places.isEmpty()) it.tanks = 0 }
             ROLE + 2 -> s.draft?.let { it.tanks = -1 }
