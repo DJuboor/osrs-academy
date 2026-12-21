@@ -68,6 +68,7 @@ public final class AcademyMenu {
 			order.add(i);
 		}
 		order.sort(java.util.Comparator.<Integer>comparingInt(AcademyMenu::kind).thenComparingInt(i -> first.get(String.valueOf(MiniMenu.opBases[i])))
+			.thenComparingInt(i -> SWAP_SHIFT.equals(String.valueOf(MiniMenu.ops[i])) ? 1 : 0) // under Swap left-click
 			.thenComparingInt(i -> AcademyHouseTeleport.rank(MiniMenu.opBases[i], MiniMenu.ops[i])));
 		JagString[] ops = MiniMenu.ops.clone(), bases = MiniMenu.opBases.clone();
 		short[] actions = MiniMenu.actions.clone();
