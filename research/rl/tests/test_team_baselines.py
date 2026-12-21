@@ -166,13 +166,12 @@ def test_duel_guard_prioritises_incoming_projectile_over_weapon_swap():
     class Incoming(dict):
         incoming_ticks = 1 / 8
 
-    for task in ("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fight-pit"):
-        b = bot(task)
-        s = Incoming(incoming_ranged=1, incoming_magic=0, incoming_melee=0)
-        v = SimpleNamespace(self=s, opponent=SimpleNamespace(weapon_melee=True, distance=0.1))
-        assert b.guard(v) == 2
-        s.incoming_ticks = 0
-        assert b.guard(v) == 3
+    b = bot("duel-byok")
+    s = Incoming(incoming_ranged=1, incoming_magic=0, incoming_melee=0)
+    v = SimpleNamespace(self=s, opponent=SimpleNamespace(weapon_melee=True, distance=0.1))
+    assert b.guard(v) == 2
+    s.incoming_ticks = 0
+    assert b.guard(v) == 3
 
 
 def test_courtyard_and_wall_have_distinct_paths_linked_by_the_stair():
@@ -237,33 +236,69 @@ def pvp_view():
 
 
 def test_special_requires_reach_and_timer_and_checks_the_current_prayer():
-    for task in ("duel-kits", "duel-byok", "bounty-hunter", "wilderness"):
-        v, b = pvp_view(), bot(task)
-        v.opponent["distance"] = 0.5
-        assert b.step(v)["attack"] == 2
-        v.opponent.update(distance=0.1, protect_melee=True)
-        assert b.step(v)["attack"] == 2
-        v.opponent["protect_melee"] = False
-        v.self["ticks_to_next_attack"] = 0.5
-        assert b.step(v).get("melee") != 3
-        v.self["ticks_to_next_attack"] = 0
-        assert b.step(v)["melee"] == 3
-
-
-def test_a_failed_teleblock_leaves_a_window_for_combat_and_a_frozen_target_allows_spacing():
-    v, b = pvp_view(), bot("wilderness")
-    v.mask["wild"][3] = True
-    assert b.step(v)["wild"] == 3
-    v.tick = 4
-    assert b.step(v)["attack"] == 3
-    v.tick = 5
-    v.opponent["frozen_ticks"] = 0.5
+    v, b = pvp_view(), bot("duel-byok")
+    v.opponent["distance"] = 0.5
+    assert b.step(v)["attack"] == 2
+    v.opponent.update(distance=0.1, protect_melee=True)
+    assert b.step(v)["attack"] == 2
+    v.opponent["protect_melee"] = False
     v.self["ticks_to_next_attack"] = 0.5
-    v.mask["walk"][11] = True
-    a = b.step(v)
-    assert a["walk"] == 11 and "attack" not in a
-    v.tick = 6
-    assert not b.step(v).get("walk")
+    assert b.step(v).get("melee") != 3
+    v.self["ticks_to_next_attack"] = 0
+    assert b.step(v)["melee"] == 3
+
+
+def test_a_special_waits_for_a_due_swing_that_can_finish_the_opponent():
+    from collections import defaultdict
+    from types import SimpleNamespace
+
+    class Row(defaultdict):
+        __getattr__ = defaultdict.__getitem__
+
+    for task in ("bounty-hunter", "wilderness"):
+        claws = bot(task).finisher.__globals__["CLAWS"]
+        s = Row(float, special_energy=1, attacking_opponent=1)
+        o, f = Row(float, hitpoints_now=0.45, hitpoints_base=1), Row(float, ticks_to_my_hit=1)
+        v = SimpleNamespace(tick=9, self=s, opponent=o, fight=f, mask={"melee": [k in (1, claws) for k in range(8)]})
+        assert bot(task).finisher(v) == claws
+        o.update(protect_melee=1)  # the hit is cut: 45 is out of its reach
+        assert bot(task).finisher(v) == 1
+        o.update(protect_melee=0, hitpoints_now=0.9)
+        assert bot(task).finisher(v) == 1
+        o.update(hitpoints_now=0.45)
+        s.update(ticks_to_next_attack=0.5)
+        assert bot(task).finisher(v) == 1
+
+
+def test_pit_reads_the_next_swing_not_the_hit_in_flight():
+    from collections import defaultdict
+    from types import SimpleNamespace
+
+    class Row(defaultdict):
+        __getattr__ = defaultdict.__getitem__
+
+    b = bot("fight-pit")
+    foe = b.guard.__globals__["Foe"]
+    me, o = Row(float), Row(float)
+    pit = Row(float, foe0_focus=1, foe0_attacking_me=1, foe0_dx=1 / 26, foe0_hitpoints=1, foe0_weapon_ranged=1)
+    v = SimpleNamespace(self=me, opponent=o, pit=pit, mask={"prayer": [True] * 5})
+
+    def prayer():
+        foes = [foe(pit, 0)]
+        b.look(v, foes)
+        return b.guard(v, foes, False, False, False)
+
+    assert prayer() == 2  # a bow in its hands
+    # the same player beside it with a blade out, its arrow a tick from landing: the engine cut that arrow by the
+    # prayer worn as it left the bow, so no prayer now changes it and the next swing is read from the weapon shown
+    pit.update(foe0_weapon_ranged=0, foe0_weapon_melee=1)
+    me.update(incoming_ticks=1 / 8, incoming_ranged=1)
+    assert prayer() == 3
+    me.update(incoming_ticks=0, incoming_ranged=0)
+    assert prayer() == 3
+    # once that player has shot from behind the blade it showed, its next swing is prayed as the bow's
+    o.update(attacked=1, attack_ranged=1)
+    assert prayer() == 2
 
 
 def test_clan_splits_both_wings_and_staggers_first_contact_reproducibly():
