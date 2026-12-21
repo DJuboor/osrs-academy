@@ -312,7 +312,17 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         val item = Item(visibleItem.id, amount)
         if(inStock.amount < amount)
             item.amount = inStock.amount
-        if (item.amount > player.inventory.getMaximumAdd(item))
+        // Keep price and stock in packs. Only the delivered stack is measured in notes.
+        val note = content.item.RunePackPlugin.shopNotes(item.id)
+        val perPack = content.item.RunePackPlugin.SIZE
+        if (note > 0) {
+            val room = (Int.MAX_VALUE - player.inventory.getAmount(note)) / perPack
+            if (room == 0) {
+                sendMessage(player, "You can't hold that many. Bank some first.")
+                return TransactionStatus.Failure("Note stack full")
+            }
+            item.amount = minOf(item.amount, room)
+        } else if (item.amount > player.inventory.getMaximumAdd(item))
             item.amount = player.inventory.getMaximumAdd(item)
 
         if(inStock.amount == 0) {
@@ -379,7 +389,8 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                 if (item.amount == 0) {
                     item.amount = 1
                 }
-                if(!hasSpaceFor(player, item)) {
+                val delivery = if (note > 0) Item(note, item.amount * perPack) else item
+                if(!hasSpaceFor(player, delivery)) {
                     addItem(player, cost.id, cost.amount)
                     sendMessage(player, "You don't have enough inventory space to buy that many.")
                     return TransactionStatus.Failure("Not enough inventory space")
@@ -395,7 +406,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                     cont.update()
                 }
 
-                addItem(player, item.id, item.amount)
+                addItem(player, delivery.id, delivery.amount)
                 if (cost.id == Items.COINS_995) platform.market.CoinFlow.outOf(player, "shops", cost.amount.toLong()) // academy: coins out of the people (E-9)
                 if (currency != Items.COINS_995) content.system.CollectionLog.obtain(player, item.id, item.amount) // academy: a reward shop's purchase (Castle Wars tickets) goes in the collection log
 

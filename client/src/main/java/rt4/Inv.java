@@ -190,6 +190,13 @@ public final class Inv extends Node {
 			return null;
 		}
 
+		// Show the contents on the two shop packs that deliver Herblore notes.
+		int supply = id == 16676 ? 227 : id == 16677 ? 221 : -1;
+		SoftwareSprite label = null;
+		if (supply != -1) {
+			label = (SoftwareSprite) renderObjectSprite(0, true, supply, false, 1, 1, false);
+			if (label == null) return null;
+		}
 		@Pc(71) SoftwareSprite linkedSprite = null;
 		if (objType.certtemplate != -1) {
 			linkedSprite = (SoftwareSprite) renderObjectSprite(0, true, objType.certlink, false, 1, 10, true);
@@ -253,6 +260,8 @@ public final class Inv extends Node {
 			canvas.render(0, 0);
 			canvas = linkedSprite;
 		}
+
+		if (label != null) label.renderResized(7, 6, 22, 20);
 
 		if (drawText && (objType.stackable == 1 || stack != 1) && stack != -1) {
 			ObjTypeList.font.renderLeft(formatObjAmount(stack), 0, 9, 16776960, 1);

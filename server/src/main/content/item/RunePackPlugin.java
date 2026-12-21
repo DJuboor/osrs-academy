@@ -19,6 +19,14 @@ public final class RunePackPlugin extends OptionHandler {
 		return id >= FIRST && id < FIRST + CONTENTS.length ? CONTENTS[id - FIRST] : -1;
 	}
 
+	/** Shops sell the two Herblore packs directly as notes. Existing packs still open normally. */
+	public static int shopNotes(int pack) {
+		int id = contents(pack);
+		if (id != 227 && id != 221) return -1;
+		int note = ItemDefinition.forId(id).getNoteId();
+		return note > 0 && ItemDefinition.forId(note).isStackable() ? note : -1;
+	}
+
 	@Override
 	public Plugin<Object> newInstance(Object arg) {
 		for (int id = FIRST; id < FIRST + CONTENTS.length; id++) {
