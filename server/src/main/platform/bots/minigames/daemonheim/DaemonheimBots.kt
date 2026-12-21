@@ -93,10 +93,13 @@ object DaemonheimBots : PopulationController("dg") {
     /** A free bot: into a waiting room it may use (half of them), else a party in the hall that takes it, or its own. */
     private fun chooseWhere(bot: MinigameBot) {
         val p = bot.player
-        if (Random.nextBoolean()) {
-            val rooms = WaitingRooms.ROOMS.filter { WaitingRooms.why(p, it) == null }
-            // a room a person waits in first: that is where a teammate is wanted
-            val room = rooms.maxByOrNull { r -> (WaitingRooms.people()[r] ?: 0) * 10 + Random.nextInt(10) }
+        // Keep a joinable party in the hall unless a person is waiting for this bot in a waiting room.
+        val waiting = WaitingRooms.people()
+        val rooms = WaitingRooms.ROOMS.filter { WaitingRooms.why(p, it) == null }
+        val recruiting = GroupFinder.groups.values.any { it.activity.key == Parties.ACTIVITY &&
+            it.state == GroupFinder.FORMING && it.members.size < it.size }
+        if (rooms.any { (waiting[it] ?: 0) > 0 } || (recruiting && Random.nextBoolean())) {
+            val room = rooms.maxByOrNull { r -> (waiting[r] ?: 0) * 10 + Random.nextInt(10) }
             if (room != null) { WaitingRooms.pass(p, room.group); bot.task = "waiting for the ${room.group} floors"; return }
         }
         val a = Activities.get(Parties.ACTIVITY) ?: return
@@ -128,7 +131,7 @@ object DaemonheimBots : PopulationController("dg") {
     /** On a floor: follow the person, fight in the room it is in, eat, and leave with him at the end. */
     private fun inFloor(bot: MinigameBot, d: Dungeon) {
         val p = bot.player
-        val person = d.players.firstOrNull { !it.isArtificial }
+        val person = d.players.firstOrNull { !it.isArtificial && Parties.isLeader(it) } ?: d.players.firstOrNull { !it.isArtificial }
         if (person == null) { Parties.leave(p); bot.gamesPlayed++; return }
         if (FloorEnd.ended(d)) { FloorEnd.choice(d, person.name)?.let { FloorEnd.choose(p, it) }; return }
         if (eat(bot)) return
@@ -140,6 +143,21 @@ object DaemonheimBots : PopulationController("dg") {
         if (target != null) { if (!bot.fighting() || p.properties.combatPulse.getVictim() == null) { bot.attack(target); bot.acted() }; return }
         if (bot.busy()) return
         bot.acted()
+        val help = d.helpFor(p)
+        if (help != null) {
+            if (mine != help.destination) { follow(bot, d, mine, help.destination); return }
+            val item = help.key
+            if (item != null) {
+                bot.task = "fetching a party key"
+                if (bot.near(item.location, 1)) bot.pickUp(item) else bot.walkTo(item.location)
+            } else {
+                val side = Side.values().first { d.layout.neighbour(mine, it) == help.beyond }
+                val tile = d.front(mine, side)
+                bot.task = "helping with a locked door"
+                if (bot.near(tile, 1)) d.tryObstacle(p, help) else bot.walkTo(tile)
+            }
+            return
+        }
         if (mine != his) { follow(bot, d, mine, his); return }
         val puzzle = d.puzzleAt(p.location) as? FollowTheLeader
         if (puzzle != null && copyStatue(bot, puzzle)) return
@@ -186,7 +204,7 @@ object DaemonheimBots : PopulationController("dg") {
     private fun follow(bot: MinigameBot, d: Dungeon, from: Int, to: Int) {
         val path = d.layout.pathTo(to)
         val next = if (from in path) path[path.indexOf(from) + 1] else d.layout.parent[from]
-        if (next < 0) return
+        if (next < 0 || next !in d.map.opened) return
         val side = Side.values().firstOrNull { d.layout.neighbour(from, it) == next } ?: return
         val door = d.door(from, side) ?: return
         val front = d.front(from, side)

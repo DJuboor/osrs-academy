@@ -30,6 +30,9 @@ enum class SkillDoor(val skill: Int, val closed: Int, val opened: Int?, val tool
     VINE_COVERED_DOOR(Skills.FARMING, 50324, null, "knife", "You hurt your hands on the vicious thorns covering the vines."),
     COLLAPSING_DOORFRAME(Skills.CONSTRUCTION, 50282, 50285, "hammer", "You dislodge some debris while attempting to fix the door, and it falls on you.");
 
+    fun hasTool(p: Player): Boolean = tool == null ||
+        (p.inventory.toArray() + p.equipment.toArray()).any { it != null && it.name.lowercase().endsWith(tool) }
+
     companion object {
         fun of(skill: Int): SkillDoor? = values().firstOrNull { it.skill == skill }
         fun ofLoc(id601: Int): SkillDoor? = values().firstOrNull { it.closed == id601 }
@@ -44,7 +47,7 @@ enum class SkillDoor(val skill: Int, val closed: Int, val opened: Int?, val tool
             val level = getDynLevel(p, door.skill)
             if (level < door.level) { sendMessage(p, "You need a ${Skills.SKILL_NAME[door.skill].lowercase()} level of ${door.level} to do that."); return false }
             // carried or worn: no toolbelt works on a floor
-            if (kind.tool != null && (p.inventory.toArray() + p.equipment.toArray()).none { it != null && it.name.lowercase().endsWith(kind.tool) }) {
+            if (!kind.hasTool(p)) {
                 sendMessage(p, "You need a ${kind.tool} to do that."); return false
             }
             if (rnd.nextInt(100) < (20 - 2 * (level - door.level)).coerceAtLeast(0)) {

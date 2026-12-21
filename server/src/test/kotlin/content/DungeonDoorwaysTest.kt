@@ -24,6 +24,8 @@ import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
 
@@ -126,6 +128,49 @@ class DungeonDoorwaysTest {
     }
 
     @Test fun aPlainDoorOpens() = opens("plain", { it == Door.Open })
+
+    @Test fun aCompanionOnlyFetchesKeysThePartyHasRevealed() {
+        TestUtils.getMockPlayer("dg-lead").use { p ->
+            TestUtils.getMockPlayer("dg-scout", isBot = true).use { bot ->
+                for (seed in 1L..20L) {
+                    val floor = Dungeon(DungeonSettings(1, 6, DungeonSize.MEDIUM, 2), listOf(p, bot), seed)
+                    floor.start()
+                    try {
+                        TestUtils.advanceTicks(2, false)
+                        val beyond = floor.layout.rooms.firstOrNull {
+                            val lock = floor.layout.doors[it] as? Door.Key
+                            lock != null && lock.keyRoom != floor.layout.start && lock.keyRoom != floor.layout.parent[it]
+                        } ?: continue
+                        val key = floor.layout.doors.getValue(beyond) as Door.Key
+                        val room = floor.layout.parent[beyond]
+                        val side = Side.values().first { floor.layout.neighbour(room, it) == beyond }
+                        floor.open(room)
+                        if (floor.puzzles[room]?.solved == false) continue
+                        p.location = floor.keyTile(room)
+                        bot.location = p.location
+                        val door = requireNotNull(floor.door(room, side))
+                        floor.use(p, room, side, door)
+                        assertNull(floor.helpFor(bot))
+                        assertFalse(key.keyRoom in floor.map.opened)
+                        floor.layout.pathTo(key.keyRoom).forEach { floor.open(it) }
+                        floor.use(p, room, side, door)
+                        val h = requireNotNull(floor.helpFor(bot))
+                        assertEquals(key.keyRoom, h.destination)
+                        val item = requireNotNull(h.key)
+                        assertEquals(key.obj, item.id)
+                        assertTrue(floor.keys.isEmpty())
+                        bot.location = item.location
+                        floor.takeKey(bot, item)
+                        assertNull(floor.helpFor(bot))
+                        assertTrue(key.obj in floor.keys)
+                        assertFalse(beyond in floor.map.opened)
+                        return
+                    } finally { floor.leave(bot, false); floor.leave(p, false) }
+                }
+                fail<Unit>("No separate key room in the fixtures")
+            }
+        }
+    }
 
     @Test fun aKeyDoorOpensWithThePartysKey() = opens("key", { it is Door.Key }) { _, d, _, beyond -> d.keys += (d.layout.doors.getValue(beyond) as Door.Key).obj }
 

@@ -271,10 +271,66 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         DungeonKeyBag.refresh(this)
     }
 
+    /** Trying a locked door signals one available companion. No route may go through an unopened room. */
+    internal class Help(val leader: Player, val helper: Player, val room: Int, val beyond: Int,
+                       val destination: Int, val key: GroundItem?, val until: Int)
+
+    private var help: Help? = null
+
+    internal fun helpFor(p: Player): Help? {
+        val h = help ?: return null
+        if (GameWorld.ticks >= h.until || h.beyond in unlocked || h.leader !in players || h.helper !in players ||
+            map.roomAt(h.leader.location) != h.room || h.key?.let { it.id in keys || !GroundItemManager.getItems().contains(it) } == true) {
+            help = null
+            return null
+        }
+        return h.takeIf { it.helper === p }
+    }
+
+    private fun askForHelp(p: Player, room: Int, beyond: Int, door: Door) {
+        if (p.isArtificial || !Parties.isLeader(p) || map.roomAt(p.location) != room) return
+        val available = players.filter { it.isArtificial && map.roomAt(it.location) == room && !it.inCombat() }
+        if (available.isEmpty()) return
+        val until = GameWorld.ticks + 120
+        when (door) {
+            is Door.Key -> {
+                // Keys exist on the ground only in rooms the party has already revealed.
+                if (door.keyRoom !in map.opened || layout.pathTo(door.keyRoom).any { it !in map.opened }) return
+                val n = layout.doors.values.filterIsInstance<Door.Key>().filter { it.keyRoom == door.keyRoom }.indexOf(door)
+                if (n < 0) return
+                val tile = keyTile(door.keyRoom, n)
+                val helper = available.first()
+                val key = GroundItemManager.get(door.obj, tile, helper) ?: return
+                help = Help(p, helper, room, beyond, door.keyRoom, key, until)
+                sendMessage(p, "${helper.username} is heading for the ${door.name.lowercase()}.")
+            }
+            is Door.Skill -> {
+                val skill = SkillDoor.of(door.skill) ?: return
+                val helper = available.firstOrNull { getDynLevel(it, door.skill) >= door.level && skill.hasTool(it) } ?: return
+                help = Help(p, helper, room, beyond, room, null, until)
+                sendMessage(p, "${helper.username} will try the obstacle.")
+            }
+            else -> return
+        }
+    }
+
+    internal fun tryObstacle(p: Player, h: Help) {
+        if (helpFor(p) !== h || h.key != null || map.roomAt(p.location) != h.room) return
+        val side = Side.values().first { layout.neighbour(h.room, it) == h.beyond }
+        if (!p.location.withinMaxnormDistance(front(h.room, side), 1)) return
+        val door = door(h.room, side) ?: return
+        help = null
+        use(p, h.room, side, door)
+    }
+
     private fun unlock(p: Player, room: Int, beyond: Int, door: Scenery): Boolean {
         when (val d = layout.doors.getValue(beyond)) {
             is Door.Key -> {
-                if (!keys.remove(d.obj)) { sendMessage(p, "This door needs the ${d.name.lowercase()}."); return false }
+                if (!keys.remove(d.obj)) {
+                    sendMessage(p, "This door needs the ${d.name.lowercase()}.")
+                    askForHelp(p, room, beyond, d)
+                    return false
+                }
                 DungeonMapView.refresh(this)
                 DungeonKeyBag.refresh(this)
                 sendMessage(p, "You unlock the door.")
@@ -288,7 +344,10 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             is Door.Skill -> {
                 val side = Side.values().first { layout.neighbour(room, it) == beyond }
                 val obstacle = if (SkillDoor.of(d.skill)?.opened != null) door else obstacle(room, side)
-                if (obstacle != null && !SkillDoor.open(p, d, obstacle)) return false
+                if (obstacle != null && !SkillDoor.open(p, d, obstacle)) {
+                    askForHelp(p, room, beyond, d)
+                    return false
+                }
             }
             // hard mode: every door holds until the room's monsters are dead (2013's message)
             Door.Open -> if (settings.hard && guardians(room) > 0) { sendMessage(p, "The door won't unlock until all the guardians in the room have been slain."); return false }
