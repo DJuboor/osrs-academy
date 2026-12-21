@@ -83,6 +83,34 @@ class WorkshopRoutesTest {
         }
     }
 
+    @Test fun theSpinnersDoorClosesAfterTheWalkStarts() {
+        TestUtils.getMockPlayer("DoorVisitor").use { visitor ->
+            TestUtils.getMockPlayer("FlaxRunner", isBot = true).use { p ->
+                val spinner = SeersFlax()
+                spinner.bot = p
+                spinner.init(false)
+                p.location = Location(2738, 3444, 0)
+                repeat(28) { p.inventory.add(core.game.node.item.Item(1779)) }
+                fun door() = Scan.objects(2714, 3471, 2716, 3473, 0) { it.name.equals("Door", true) }.single()
+                visitor.location = Location(2716, 3472, 0)
+                if (door().definition.options[0] == "Open") {
+                    core.game.global.action.DoorActionHandler.handleDoor(visitor, door())
+                    TestUtils.advanceTicks(2, false)
+                }
+                assertEquals("Close", door().definition.options[0])
+                spinner.tick()
+                TestUtils.advanceTicks(2, false)
+                assertTrue(Nav.travelling(p) || p.walkingQueue.isMoving)
+                core.game.global.action.DoorActionHandler.handleDoor(visitor, door())
+                TestUtils.advanceTicks(2, false)
+                assertEquals("Open", door().definition.options[0])
+                run(spinner) { p.bank.getAmount(1777) == 28 }
+                assertEquals(0, p.location.z)
+                assertFalse(p.inventory.contains(1779, 1))
+            }
+        }
+    }
+
     @Test fun westBank() {
         TestUtils.getMockPlayer("WestSmith", isBot = true).use { p ->
             val smith = VarrockSmither()
