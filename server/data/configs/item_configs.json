@@ -133222,6 +133222,38 @@
     "tradeable": "false"
   },
   {
+    "id": "16670",
+    "name": "Air rune pack"
+  },
+  {
+    "id": "16671",
+    "name": "Water rune pack"
+  },
+  {
+    "id": "16672",
+    "name": "Earth rune pack"
+  },
+  {
+    "id": "16673",
+    "name": "Fire rune pack"
+  },
+  {
+    "id": "16674",
+    "name": "Mind rune pack"
+  },
+  {
+    "id": "16675",
+    "name": "Chaos rune pack"
+  },
+  {
+    "id": "16676",
+    "name": "Vial of water pack"
+  },
+  {
+    "id": "16677",
+    "name": "Eye of newt pack"
+  },
+  {
     "id": "16700",
     "name": "Bones",
     "examine": "Warning: may contain bones.",
