@@ -184,6 +184,60 @@ class DungeonDoorwaysTest {
         for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool)) // pickaxe, hatchet, tinderbox, hammer, knife, vial
     }
 
+    @Test fun aCompanionReturnsTheSharedToolWhenTheLeaderLeaves() = toolTrip(cancel = true)
+
+    @Test fun aCompanionBringsTheSharedToolAndUsesItAtTheDoor() = toolTrip(cancel = false)
+
+    private fun toolTrip(cancel: Boolean) {
+        TestUtils.getMockPlayer("dg-tools").use { p ->
+            TestUtils.getMockPlayer("dg-runner", isBot = true).use { runner ->
+                for (seed in 1L..40L) {
+                    val d = Dungeon(DungeonSettings(1, 6, DungeonSize.MEDIUM, 2), listOf(p, runner), seed)
+                    d.start()
+                    try {
+                        TestUtils.advanceTicks(2, false)
+                        val beyond = d.layout.rooms.firstOrNull {
+                            val lock = d.layout.doors[it] as? Door.Skill
+                            lock != null && SkillDoor.of(lock.skill)?.tool in listOf("pickaxe", "hatchet")
+                        } ?: continue
+                        val room = d.layout.parent[beyond]
+                        val side = Side.values().first { d.layout.neighbour(room, it) == beyond }
+                        d.layout.pathTo(room).forEach { d.open(it) }
+                        if (d.puzzles[room]?.solved == false) continue
+                        p.location = d.front(room, side)
+                        runner.location = p.location
+                        p.inventory.clear()
+                        runner.inventory.clear()
+                        val skill = (d.layout.doors.getValue(beyond) as Door.Skill).skill
+                        runner.skills.setStaticLevel(skill, 120)
+                        runner.skills.setLevel(skill, 120)
+                        d.use(p, room, side, requireNotNull(d.door(room, side)))
+                        val h = requireNotNull(d.helpFor(runner)) { "no errand for seed $seed" }
+                        val tool = requireNotNull(h.tool)
+                        assertEquals(d.layout.start, h.destination)
+                        assertFalse(runner.inventory.contains(tool.id, 1))
+                        runner.location = tool.location.transform(0, -1, 0)
+                        d.collectTool(runner, h)
+                        assertTrue(runner.inventory.contains(tool.id, 1))
+                        assertEquals(room, h.destination)
+                        runner.location = p.location
+                        if (cancel) d.leave(p, false) else d.tryObstacle(runner, h)
+                        assertNull(d.helpFor(runner))
+                        assertFalse(runner.inventory.contains(tool.id, 1))
+                        val back = core.game.node.item.GroundItemManager.get(tool.id, runner.location, runner)
+                        assertTrue(back != null && back.forceVisible)
+                        assertEquals(!cancel, beyond in d.map.opened)
+                        return
+                    } finally {
+                        d.leave(runner, false)
+                        d.leave(p, false)
+                    }
+                }
+                error("No tool door on the test floors")
+            }
+        }
+    }
+
     @Test fun companionsWaitBesideTheLeaderAtTheBossDoor() {
         TestUtils.getMockPlayer("dg-rally").use { leader ->
             TestUtils.getMockPlayer("dg-left", isBot = true).use { left ->

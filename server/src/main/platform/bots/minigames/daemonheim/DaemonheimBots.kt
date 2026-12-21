@@ -147,7 +147,11 @@ object DaemonheimBots : PopulationController("dg") {
         if (help != null) {
             if (mine != help.destination) { follow(bot, d, mine, help.destination); return }
             val item = help.key
-            if (item != null) {
+            val tool = help.tool
+            if (tool != null && !help.collected) {
+                bot.task = "collecting a tool from the start room"
+                if (bot.near(tool.location, 1)) d.collectTool(p, help) else bot.walkTo(tool.location)
+            } else if (item != null) {
                 bot.task = "fetching a party key"
                 if (bot.near(item.location, 1)) bot.pickUp(item) else bot.walkTo(item.location)
             } else {

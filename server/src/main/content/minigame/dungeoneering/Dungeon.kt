@@ -92,6 +92,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
 
     fun leave(p: Player, logout: Boolean) {
         if (!players.remove(p)) return
+        if (help?.helper === p || help?.leader === p) finishHelp()
         if (!logout) clearLogoutListener(p, LOGOUT)
         removeAttribute(p, ATTR)
         removeAttribute(p, INSIDE)
@@ -273,15 +274,41 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
 
     /** Trying a locked door signals one available companion. No route may go through an unopened room. */
     internal class Help(val leader: Player, val helper: Player, val room: Int, val beyond: Int,
-                       val destination: Int, val key: GroundItem?, val until: Int)
+                       var destination: Int, val key: GroundItem?, val until: Int, val tool: GroundItem? = null) {
+        var collected = false
+    }
 
     private var help: Help? = null
+
+    /** A borrowed tool goes back to the party where the helper finishes, including on cancellation. */
+    private fun finishHelp() {
+        val h = help ?: return
+        help = null
+        val tool = h.tool ?: return
+        if (!h.collected || players.isEmpty()) return
+        val p = h.helper
+        if (p.inventory.remove(core.game.node.item.Item(tool.id))) {
+            DungeonDrops.place(tool.id, 1, p.location.takeIf { map.roomAt(it) != null } ?: home)
+        }
+    }
+
+    internal fun collectTool(p: Player, h: Help) {
+        val tool = h.tool ?: return
+        if (helpFor(p) !== h || h.collected || !p.location.withinMaxnormDistance(tool.location, 1) ||
+            p.inventory.freeSlots() == 0 || p.inventory.contains(tool.id, 1)) return
+        core.game.global.action.PickupHandler.take(p, tool)
+        if (!p.inventory.contains(tool.id, 1)) return
+        h.collected = true
+        h.destination = h.room
+    }
 
     internal fun helpFor(p: Player): Help? {
         val h = help ?: return null
         if (GameWorld.ticks >= h.until || h.beyond in unlocked || h.leader !in players || h.helper !in players ||
-            map.roomAt(h.leader.location) != h.room || h.key?.let { it.id in keys || !GroundItemManager.getItems().contains(it) } == true) {
-            help = null
+            map.roomAt(h.leader.location) != h.room ||
+            h.tool?.let { if (h.collected) !h.helper.inventory.contains(it.id, 1) else it.isRemoved || !it.isActive } == true ||
+            h.key?.let { it.id in keys || !GroundItemManager.getItems().contains(it) } == true) {
+            finishHelp()
             return null
         }
         return h.takeIf { it.helper === p }
@@ -289,6 +316,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
 
     private fun askForHelp(p: Player, room: Int, beyond: Int, door: Door) {
         if (p.isArtificial || !Parties.isLeader(p) || map.roomAt(p.location) != room) return
+        help?.let { if (helpFor(it.helper) != null) return }
         val available = players.filter { it.isArtificial && map.roomAt(it.location) == room && !it.inCombat() }
         if (available.isEmpty()) return
         val until = GameWorld.ticks + 120
@@ -306,9 +334,27 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             }
             is Door.Skill -> {
                 val skill = SkillDoor.of(door.skill) ?: return
-                val helper = available.firstOrNull { getDynLevel(it, door.skill) >= door.level && skill.hasTool(it) } ?: return
-                help = Help(p, helper, room, beyond, room, null, until)
-                sendMessage(p, "${helper.username} will try the obstacle.")
+                val capable = available.filter { getDynLevel(it, door.skill) >= door.level }
+                val equipped = capable.firstOrNull { skill.hasTool(it) }
+                if (equipped != null) {
+                    help = Help(p, equipped, room, beyond, room, null, until)
+                    sendMessage(p, "${equipped.username} will try the obstacle.")
+                    return
+                }
+                val name = skill.tool ?: return
+                val runner = capable.firstOrNull { it.inventory.freeSlots() > 0 } ?: return
+                if (layout.pathTo(room).any { it !in map.opened }) return
+                // Only search the party's shared side tables, never private drops or unexplored rooms.
+                for ((x, y) in StartRoom.SIDE) {
+                    val at = map.tile(layout.start, x, y)
+                    val tool = RegionManager.peekRegionChunk(at)?.items?.firstOrNull {
+                        it.location == at && it.forceVisible && it.isActive && !it.isRemoved &&
+                            it.amount == 1 && it.name.lowercase().endsWith(name)
+                    } ?: continue
+                    help = Help(p, runner, room, beyond, layout.start, null, until, tool)
+                    sendMessage(p, "${runner.username} will bring the ${tool.name.lowercase()} from the start room.")
+                    return
+                }
             }
             else -> return
         }
@@ -319,8 +365,8 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         val side = Side.values().first { layout.neighbour(h.room, it) == h.beyond }
         if (!p.location.withinMaxnormDistance(front(h.room, side), 1)) return
         val door = door(h.room, side) ?: return
-        help = null
-        use(p, h.room, side, door)
+        if (h.tool != null && !h.collected) return
+        try { use(p, h.room, side, door) } finally { finishHelp() }
     }
 
     private fun unlock(p: Player, room: Int, beyond: Int, door: Scenery): Boolean {
