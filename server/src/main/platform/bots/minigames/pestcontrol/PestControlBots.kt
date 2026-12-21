@@ -229,7 +229,7 @@ object PestControlBots : PopulationController("pc") {
     /**
      * The portal the team is on (the first whose shield dropped and still stands: a team took them one at a time, and
      * the knight got its 50 back from each before the next), else the one it picked to wait at: out through that
-     * portal's gate (opening it if shut), then a spinner healing it, then the portal; while the shield is up, the pests
+     * portal's gate (opening it if shut), splitting off a pair to fight any spinner healing it; while the shield is up, the pests
      * about it.
      */
     private fun portals(bot: MinigameBot, s: PestControlSession) {
@@ -250,7 +250,15 @@ object PestControlBots : PopulationController("pc") {
         }
         val fighting = p.properties.combatPulse.getVictim()
         if (portal === open) {
-            val want = pests(bot, portal.centerLocation, 6).firstOrNull { it.name.equals("spinner", true) } ?: portal.takeIf { bot.canAttack(it) } ?: return
+            // Keep damage on the portal even when spinners keep spawning. The closest pair
+            // peel off to stop the healing, leaving at least one attacker on the portal.
+            val spinner = pests(bot, portal.centerLocation, 6).firstOrNull { it.name.equals("spinner", true) }
+            val intercept = spinner != null && bots.asSequence()
+                .filter { it.player.isActive && role(it) == PcRole.PORTALS && session(it.player) === s &&
+                    it.memory["fellBack"] != true && it.near(portal.location, 9) }
+                .sortedBy { it.player.location.getDistance(spinner.location) }
+                .take(3).toList().dropLast(1).contains(bot)
+            val want = if (intercept && spinner != null) spinner else portal.takeIf { bot.canAttack(it) } ?: return
             if (fighting !== want) bot.attack(want)
             return
         }
