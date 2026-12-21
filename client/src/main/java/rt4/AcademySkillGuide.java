@@ -5,10 +5,12 @@ package rt4;
  * per skill (script14 picks it by the skill in varbit 3288), called with a sub-tab and a row number and returning the
  * row's level, item, text and level-up message; the guide asks for rows 0, 1, 2... until one has no item. So a row
  * goes in at that call: the client answers the row's own number itself and asks the script for the row before it
- * for every number after it, which moves the script's later rows down one.
+ * for every number after it, which moves the script's later rows down one. A row the cache's own scripts hold
+ * (server/tools/cache GUIDE_ROWS) is never
+ * added here as well.
  */
 public final class AcademySkillGuide {
-	static final int DEFENCE = 978, ATTACK = 982, HERBLORE = 1002, MINING = 1016; // the skills' row scripts
+	static final int DEFENCE = 978, ATTACK = 982; // the skills' row scripts
 
 	static final class Row {
 		final int script, tab, index, level, obj;
@@ -35,12 +37,6 @@ public final class AcademySkillGuide {
 		// Defence, Equipment: after the blessed spirit shield (70), before the dragonfire shield (75)
 		new Row(DEFENCE, 11, 93, 70, 14671, "Members: Avernic defender<br> (with 70 Attack)",
 			"Members now have the Defence level required to wield <col=000080>avernic defenders</col>. (They also need level 70 Attack.)"),
-		// Herblore, Potions: after weapon poison++ (82), the last
-		new Row(HERBLORE, 0, 39, 96, 14713, "Overload<br>Torstol potion (unf) with super attack, strength, defence, ranging and magic potions",
-			"You can now make <col=000080>overloads</col>."),
-		// Mining, Pickaxes: after the rune pickaxe and the Inferno Adze (41), the last
-		new Row(MINING, 1, 7, 61, 14680, "Dragon pickaxe<br> (requires 60 Attack to wield)",
-			"You now have the Mining level required to use <col=000080>dragon pickaxes</col>. (You also need level 60 Attack.)"),
 	};
 
 	/** The added row at (script, tab, index) as shown, or null. */
@@ -65,7 +61,7 @@ public final class AcademySkillGuide {
 	}
 
 	public static boolean guide(int script) {
-		return script == ATTACK || script == DEFENCE || script == HERBLORE || script == MINING;
+		return script == ATTACK || script == DEFENCE;
 	}
 
 	private AcademySkillGuide() {
