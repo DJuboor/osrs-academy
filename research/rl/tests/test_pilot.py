@@ -52,7 +52,15 @@ def test_a_session_s_folder_is_clan_wars_at_its_size(task, size, tmp_path):
     assert json.loads((few / "tests" / "panel" / "panel.json").read_text()) == {"panel": ["baseline", "mage", "range", "melee"], "season": ["veteran1"]}
     assert "SIDE" not in (few / "environment" / "starter.py").read_text().split('"""')[1].replace("made // SIDE", "")
     for f in (*(few / "tests" / "panel").rglob("*.py"), *(few / "environment" / "practice" / "opponents").glob("*.py")):
-        assert set(re.findall(r"// *(\d+)\b", f.read_text())) <= {str(size)}, f
+        # The baseline also divides coordinates and movement timing. Test the actual clan boundaries below.
+        if f.name != "baseline.py":
+            assert set(re.findall(r"// *(\d+)\b", f.read_text())) <= {str(size)}, f
+    from rs_rl.botview import load_bot
+    bot = load_bot(few / "tests" / "panel" / "baseline.py")
+    seats = [bot() for _ in range(2 * size)]
+    assert [s.lane for s in seats] == list(range(size)) * 2
+    assert all(s.clan is seats[(i // size) * size].clan for i, s in enumerate(seats))
+    assert seats[0].clan is not seats[-1].clan
 
 
 CAPPED = """

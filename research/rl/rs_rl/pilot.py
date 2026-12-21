@@ -52,6 +52,7 @@ STYLES = {"mage": 1, "range": 2, "melee": 3}  # the baseline held to one style e
 def sized(code: str, size: int) -> str:
     """A clan-wars bot's file for a side of [size]: its shared state by that many seats, its muster as large a share."""
     code = re.sub(r"// *20\b", f"// {size}", code).replace("SIDE = 20", f"SIDE = {size}")
+    code = code.replace("Bot.made % 20", f"Bot.made % {size}")
     return re.sub(r"(?m)^MUSTER = 14\b", f"MUSTER = {max(1, round(0.7 * size))}", code)
 
 

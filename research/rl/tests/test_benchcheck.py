@@ -108,7 +108,7 @@ def test_parity_detects_world_drift_even_when_late_replays_agree():
         check_reset("castle-wars", match, dict(match, info=[dict(own_score=0, their_score=0)]))
 
 
-@pytest.mark.parametrize(("task", "shared"), [("castle-wars", "team"), ("clan-wars", "clan"), ("stealing-creation", "team")])
+@pytest.mark.parametrize(("task", "shared"), [("castle-wars", "squad"), ("clan-wars", "clan"), ("stealing-creation", "team")])
 def test_mirror_teams_share_calls_only_with_their_own_side(task, shared):
     from rs_rl.botview import load_bot
     from test_bench_parity import BENCH, opponent
@@ -117,6 +117,12 @@ def test_mirror_teams_share_calls_only_with_their_own_side(task, shared):
     home = load_bot(path)
     away = opponent(task, path, None).bot
     seats = [side() for _ in range(20) for side in (home, away)]
+    if task == "castle-wars":
+        # team() answers a roster request. Only actual playing seats join the squad on their first step.
+        assert home.made == away.made == 0
+        for seat in seats:
+            seat.join()
+        assert home.made == away.made == 20
     calls = [getattr(seat, shared) for seat in seats]
     assert calls[0] is not calls[1]
     assert all(call is calls[i % 2] for i, call in enumerate(calls))
