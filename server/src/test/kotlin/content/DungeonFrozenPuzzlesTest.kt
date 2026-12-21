@@ -1,6 +1,10 @@
 package content
 
 import TestUtils
+import platform.bots.minigames.BotProfile
+import platform.bots.minigames.Competence
+import platform.bots.minigames.MinigameBot
+import platform.bots.minigames.daemonheim.DaemonheimBots
 import content.minigame.dungeoneering.*
 import core.api.inInventory
 import core.game.node.entity.player.Player
@@ -24,7 +28,7 @@ class DungeonFrozenPuzzlesTest {
      * player in it, every skill 99 (boosted to 120, past any room's level), the floor's tools in hand; the door on is
      * tried, and must stay shut, before [body].
      */
-    private fun withPuzzle(puzzle: Puzzle, body: (Player, Dungeon, Int, PuzzleRoom) -> Unit) {
+    private fun withPuzzle(puzzle: Puzzle, companions: List<Player> = emptyList(), body: (Player, Dungeon, Int, PuzzleRoom) -> Unit) {
         for (seed in 1L..300L) {
             val p = TestUtils.getMockPlayer("dg-fz-${puzzle.name}-$seed")
             var dungeon: Dungeon? = null
@@ -41,6 +45,7 @@ class DungeonFrozenPuzzlesTest {
                 p.skills.lifepoints = 990
                 p.inventory.clear()
                 for (tool in listOf("Novite pickaxe", "Novite hatchet", "Hammer", "Knife", "Fly fishing rod")) p.inventory.add(Item(Supplies.byName.getValue(tool)))
+                companions.forEach(d::join)
                 d.open(room)
                 p.location = d.map.tile(room, 7, 2); TestUtils.advanceTicks(1, false)
                 val (side, beyond) = onward(d, room)
@@ -53,7 +58,7 @@ class DungeonFrozenPuzzlesTest {
                 tryDoor(p, d, room, side)
                 assertTrue(beyond in d.map.opened, "the door on stayed shut once solved")
                 return
-            } finally { dungeon?.leave(p, false); p.close() }
+            } finally { companions.filter { dungeon?.players?.contains(it) == true }.forEach { dungeon?.leave(it, false) }; dungeon?.leave(p, false); p.close() }
         }
         fail<Unit>("no seed in 300 put a ${puzzle.name} room with a room beyond it")
     }
@@ -140,6 +145,34 @@ class DungeonFrozenPuzzlesTest {
         assertEquals(-1, r.given[4])
         assertTrue((0 until 4).all { r.given[it] >= 0 })
         p.inventory.add(Item(Dg.obj(StoneWeapons.WEAPONS[StoneWeapons.beats(r.weapons[4])]))); r.arm(p, 4, StoneWeapons.beats(r.weapons[4]))
+    }
+
+    @Test fun companionsWaitForAPersonThenTakeDistinctPadsAndCopyVisibleEmotes() {
+        val party = (1..2).map { TestUtils.getMockPlayer("dg-copy-$it", isBot = true) }
+        try {
+            withPuzzle(Puzzle.FOLLOW_THE_LEADER, party) { p, _, _, puzzle ->
+                val r = puzzle as FollowTheLeader
+                val bots = party.map { MinigameBot(it, BotProfile("DG", emptyMap(), 0, 0.5, Competence.NOVICE)) }
+                party.forEach { it.location = p.location }
+                assertNull(r.companionPad(party.first()))
+                p.location = r.tile(6, 7)
+                party.forEach { it.location = p.location }
+                r.tick()
+                assertNull(r.asked, "three players on one pad")
+                val pads = party.map { requireNotNull(r.companionPad(it)) }
+                assertEquals(2, pads.distinct().size)
+                assertFalse(p.location in pads)
+                party.forEachIndexed { i, bot -> bot.location = pads[i] }
+                repeat(60) {
+                    if (!r.solved) {
+                        TestUtils.advanceTicks(1, false)
+                        bots.forEach { assertTrue(DaemonheimBots.copyStatue(it, r)) }
+                        r.prompt(p)?.let { r.emoted(p, it) }
+                    }
+                }
+                assertTrue(r.solved)
+            }
+        } finally { party.forEach { it.close() } }
     }
 
     @Test fun follow_the_leader_three_copied_emotes_solve_it_and_a_wrong_one_hurts() = withPuzzle(Puzzle.FOLLOW_THE_LEADER) { p, _, _, pz ->

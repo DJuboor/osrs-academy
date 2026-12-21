@@ -44,13 +44,24 @@ class FollowTheLeader(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
     /** Those standing on the pads in use. */
     fun onPads(): List<Player> = party().filter { p -> PADS.take(active).any { tile(it.first, it.second) == p.location } }
 
+    /** Reserve the human players' pads first. Companions take the other pads in party order. */
+    internal fun companionPad(p: Player): core.game.world.map.Location? {
+        if (solved || !p.isArtificial || p !in party()) return null
+        val people = onPads().filterNot { it.isArtificial }.map { it.location }.toSet()
+        if (people.isEmpty()) return null
+        val index = dungeon.players.filter { it.isArtificial }.indexOf(p)
+        return PADS.take(active).map { tile(it.first, it.second) }.filterNot { it in people }.getOrNull(index)
+    }
+
+    internal fun prompt(p: Player) = asked?.takeIf { p !in copied && p in onPads() }
+
     fun tick() {
         // a member gone from the floor: their statue breaks, and the rest can still fill the pads
         while (active > dungeon.players.size.coerceAtLeast(1)) statues[--active].transform(Dg.npc(BROKEN, dungeon.theme))
         val on = onPads()
         val e = asked
         if (e == null) {
-            if (on.size < active) return
+            if (on.map { it.location }.distinct().size < active) return
             val next = EMOTES[rnd.nextInt(EMOTES.size)]
             asked = next
             askedAt = GameWorld.ticks
@@ -58,13 +69,13 @@ class FollowTheLeader(dungeon: Dungeon, room: Int) : PuzzleRoom(dungeon, room) {
             statues.take(active).forEach { animate(it, next.animation.id) }
             return
         }
-        if (on.size < active || GameWorld.ticks - askedAt > TIME) fail(on)
+        if (on.map { it.location }.distinct().size < active || GameWorld.ticks - askedAt > TIME) fail(on)
     }
 
     fun emoted(p: Player, e: Emotes) {
         val want = asked ?: return
         val on = onPads()
-        if (p !in on) return
+        if (p !in on || on.map { it.location }.distinct().size < active) return
         if (e != want) { fail(on); return }
         copied += p
         if (!on.all { it in copied }) return

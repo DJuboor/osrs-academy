@@ -1,5 +1,7 @@
 package platform.bots.minigames.daemonheim
 
+import content.minigame.dungeoneering.FollowTheLeader
+import core.game.node.entity.player.link.emote.Emotes
 import content.minigame.dungeoneering.Dg
 import content.minigame.dungeoneering.Dungeon
 import content.minigame.dungeoneering.Door
@@ -139,6 +141,8 @@ object DaemonheimBots : PopulationController("dg") {
         if (bot.busy()) return
         bot.acted()
         if (mine != his) { follow(bot, d, mine, his); return }
+        val puzzle = d.puzzleAt(p.location) as? FollowTheLeader
+        if (puzzle != null && copyStatue(bot, puzzle)) return
         // Only look at keys actually on the ground in our shared room. Let the closest
         // companion walk up before Take, which sends a key directly to the party bag.
         val companions = d.players.filter { it.isArtificial && d.map.roomAt(it.location) == mine }
@@ -154,6 +158,20 @@ object DaemonheimBots : PopulationController("dg") {
         }
         bot.task = "with ${person.username}"
         bot.idleAround(person.location, 2)
+    }
+
+    /** Start only after a person stands on a pad. Use the normal emote checks and room hook. */
+    internal fun copyStatue(bot: MinigameBot, puzzle: FollowTheLeader): Boolean {
+        val p = bot.player
+        val pad = puzzle.companionPad(p) ?: return false
+        if (p.location != pad) {
+            bot.task = "walking to a free statue pad"
+            bot.walkTo(pad)
+        } else {
+            bot.task = "following the statue"
+            puzzle.prompt(p)?.let { Emotes.handle(p, it.buttonId) }
+        }
+        return true
     }
 
     /** The monster to fight in [room]: one fighting [person] or a bot of the party first, else the nearest alive. */
