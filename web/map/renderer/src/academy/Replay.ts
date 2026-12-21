@@ -13,7 +13,7 @@ import { WebGLMapViewerRenderer } from "../mapviewer/webgl/WebGLMapViewerRendere
 import { Scene } from "../rs/scene/Scene";
 import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./Entity";
-import { BOSSES, Game, Sheet, Team, showcased, sideColours, teamsOf } from "./Game";
+import { BOSSES, Game, Sheet, Team, showcased, teamsOf } from "./Game";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { key, kingFaces, sideOnPartner } from "./Partner";
@@ -136,7 +136,8 @@ export type ReplayEvent = {
 /** A line of the fight's log: who (a side, or an NPC's name) and what. */
 export type LogLine = { i: number; s: number; who: string; text: string };
 
-/** An NPC's colour in the log. */
+/** Each side's colour (a red, b blue), and an NPC's in the log. */
+export const SIDE_COLOURS = ["#f2555a", "#5aa8f2", "#5ad27a", "#f2c84b", "#c27af2", "#f28f4b"];
 export const NPC_COLOUR = "#ffff00";
 /** Where a camera preset goes: a point on a plane, the camera's distance and pitch. */
 export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
@@ -279,8 +280,8 @@ export const releases = (): Promise<void> =>
 export function shortName(raw?: string | null): string {
     const s = String(raw ?? "").trim();
     if (/^(baseline|scripted bots?)$/i.test(s)) return "Baseline";
-    const team = /^baseline-(blue|red)(?: (\d+))?$/i.exec(s);
-    if (team) return cap(team[1]) + (team[2] ? " #" + team[2] : " baseline");
+    const side = /^baseline-(?:blue|red)(?: (\d+))?$/i.exec(s);
+    if (side) return "Baseline" + (side[1] ? " #" + side[1] : "");
     const rl = /^(r\d+-\S+?)[-/](u\d+)$/.exec(s);
     if (rl) {
         const v = RELEASES[`${rl[1]}/${rl[2]}`];
@@ -1940,7 +1941,7 @@ export class Replay {
         const t = this.teamOf(k);
         if (t) return t.colour;
         const s = this.sides.indexOf(k);
-        return s >= 0 ? sideColours(this.body?.labels?.[this.sides[0]])[s] ?? "#ffffff" : "#ffffff";
+        return s >= 0 ? SIDE_COLOURS[s] ?? "#ffffff" : "#ffffff";
     }
 
     // ---- over the scene: names, health bars, hitsplats, overhead prayers, what is said ----
