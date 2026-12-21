@@ -11,6 +11,7 @@ import core.storage.InMemoryStorageProvider
 import core.worker.MajorUpdateWorker
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -56,7 +57,9 @@ class PlayerMcpCrowdTest {
         return McpTokens.issue(name, "")!!
     }
 
-    init {
+    // JUnit can construct the test for a disabled method without invoking teardown.
+    // Only an enabled test may install the login store and start a world tick loop.
+    @BeforeEach fun startWorld() {
         LoginTokens.connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
         Auth.authenticator = ProductionAuthenticator().also { it.configureFor(accounts) }
         world()
@@ -74,6 +77,7 @@ class PlayerMcpCrowdTest {
 
     @AfterEach fun off() {
         loop.stop(); loop.worker.join(5000)
+        assertTrue(!loop.worker.isAlive, "The test world must stop before the next one starts")
         GameWorld.tickListeners.remove(layer)
         ServerConstants.TICK_MS = was.first; ServerConfigParser.tomlData = was.second; was.third?.let { Auth.authenticator = it }
         LoginTokens.connect = null; db.delete()
