@@ -98,7 +98,7 @@ public final class AgilityHandler {
 	 * @param delay The amount of ticks before teleporting to the destination
 	 * and hitting.
 	 * @param dest The destination.
-	 * @param anim The animation.
+	 * @param anim The animation, or null for an instant fall (no wait).
 	 * @param hit The amount of damage to hit.
 	 * @param message The message to send.
 	 */
@@ -127,6 +127,18 @@ public final class AgilityHandler {
 					return player.getLocation().equals(dest);
 				}
 			});
+			return;
+		}
+		// academy: no animation is an instant fall (a missed rope swing), as 2004's agility_instant_fail: straight down to
+		// [dest], hurt, and told. It did nothing at all before, so the Barbarian and Wilderness rope swings never failed.
+		teleport(player, dest, TeleportManager.TeleportType.INSTANT);
+		if (hit > 0) {
+			player.getImpactHandler().setDisabledTicks(0);
+			impact(player, hit, HitsplatType.NORMAL);
+			playHurtAudio(player, 0);
+		}
+		if (message != null) {
+			sendMessage(player, message);
 		}
 	}
 

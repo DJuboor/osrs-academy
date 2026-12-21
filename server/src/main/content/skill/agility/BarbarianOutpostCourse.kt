@@ -94,8 +94,8 @@ class BarbarianOutpostCourse
 			sendMessage(player, "The rope is being used.")
             return
         }
-        if (AgilityHandler.hasFailed(player, 1, 0.1)) {
-            AgilityHandler.fail(player, 0, Location.create(2549, 9951, 0), null, getHitAmount(player), "You slip and fall to the pit below.")
+        if (ropeSwingFails(player, 280.0)) {
+            AgilityHandler.fail(player, 0, Location.create(2549, 9951, 0), null, ropeSwingHit(player), "You slip and fall to the pit below.")
             return
         }
         ropeDelay = GameWorld.ticks + 2

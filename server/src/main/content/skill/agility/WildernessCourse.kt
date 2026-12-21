@@ -156,8 +156,8 @@ class WildernessCourse
 			sendMessage(player, "The rope is being used.")
             return
         }
-        if (AgilityHandler.hasFailed(player, 1, 0.1)) {
-            AgilityHandler.fail(player, 0, Location.create(3005, 10357, 0), null, getHitAmount(player), "You slip and fall to the pit below.")
+        if (ropeSwingFails(player, 250.0)) {
+            AgilityHandler.fail(player, 0, Location.create(3005, 10357, 0), null, ropeSwingHit(player), "You slip and fall to the pit below.")
             return
         }
         ropeDelay = GameWorld.ticks + 2
