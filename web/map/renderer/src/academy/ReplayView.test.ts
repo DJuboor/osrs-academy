@@ -75,3 +75,11 @@ test("only skip long empty rooms, retaining deaths, a stray shot, a returning fi
     expect(skips.get(21)).toBe(39);
     expect(skips.has(39)).toBe(false);
 });
+
+test("legacy marauder casts use the caster sequence without changing the recorded entity", () => {
+    const caster = {n: "#10", id: 8803, hp: 25, anim: 11427};
+    const guard = {...caster, n: "#11", id: 8804};
+    const result = withFalls([{n: [caster, guard]}]);
+    expect(result[0].map(e => e.anim)).toEqual([11439, 11427]);
+    expect(caster.anim).toBe(11427);
+});

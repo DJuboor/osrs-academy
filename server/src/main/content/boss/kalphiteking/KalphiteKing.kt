@@ -131,19 +131,19 @@ object KalphiteKing {
     // RuneScape 2013's own (the cache tool's KING_ANIMS: seq 11400 + its index there): the melee swing (19449), the spit
     // (19450), the cast (19448), the quake's stomp (19435), the stun aura (19462), Beetlejuice (19464), the wings folding as
     // the stance turns (19483), sinking into the sand (19455), rising out of it (19451), a flinch (19446), the collapse
-    // (19480); the exiles' bite (19439), flinch (19441) and fall (19442), the marauder's and the guardian's, one rig
+    // (19480); the exiles' bite (19439), flinch (19441) and fall (19442), the guardian bites, the marauder casts like the paragon on the same rig
     private const val KING_MELEE = 11405
     private const val KING_RANGED = 11406
     private const val KING_MAGIC = 11404
     private const val KING_DEFEND = 11402
     private const val KING_DEATH = 11419
-    private const val MARAUDER_ATTACK = 11427
+    private const val GUARDIAN_BITE = 11427
     private const val MARAUDER_DEFEND = 11429
     private const val MARAUDER_DEATH = 11430
 
     /** Tape actors are plain NPCs. Their default human sequences do not fit either skeleton. */
     internal fun replayAnimation(id: Int, action: String?, death: Boolean): Int? = when (id) {
-        MARAUDER -> if (death) MARAUDER_DEATH else if (action != null) MARAUDER_ATTACK else MARAUDER_DEFEND
+        MARAUDER -> if (death) MARAUDER_DEATH else if (action != null) PARAGON_ANIMS.first else MARAUDER_DEFEND
         in STANCES -> when {
             death -> KING_DEATH
             action == null -> KING_DEFEND
@@ -1102,9 +1102,9 @@ object KalphiteKing {
         // both games), 5,000 life points, weak to arrows; the cache's swing every 6 ticks and rating of 2,178,
         // 2.5 F(85), which lands 79% on a 99 in Torva by the King's rule; the guardian 7,000, melee
         stats(MARAUDER, MARAUDER_HP, 1, 1, 70, 1, 70, 6, CombatStyle.MAGIC, intArrayOf(0, 0, 0, 180, 0, 60, 60, 60, 100, 0, 0, 0, 0, 0, 0),
-            MARAUDER_ATTACK, MARAUDER_DEFEND, MARAUDER_DEATH, true, "An exile of the hive, loyal to its King.")
+            PARAGON_ANIMS.first, MARAUDER_DEFEND, MARAUDER_DEATH, true, "An exile of the hive, loyal to its King.")
         stats(GUARDIAN, 70, 110, 110, 110, 1, 1, 4, CombatStyle.MELEE, intArrayOf(0, 0, 0, 0, 0, 25, 25, 5, 50, 50, 0, 0, 0, 0, 0),
-            MARAUDER_ATTACK, MARAUDER_DEFEND, MARAUDER_DEATH, true, "It guards the way to the exiled King.")
+            GUARDIAN_BITE, MARAUDER_DEFEND, MARAUDER_DEATH, true, "It guards the way to the exiled King.")
         // the wiki's infoboxes of early 2014: the worker 5,400 life points, Attack and Defence 54, melee, not aggressive;
         // the soldier and the paragon 6,000, Attack, Defence and Magic 60, aggressive, melee and magic; weak to water
         // spells (magic) but the paragon, weak to arrows

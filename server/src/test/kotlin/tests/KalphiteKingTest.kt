@@ -28,6 +28,13 @@ import org.rs09.consts.Items
 class KalphiteKingTest {
     companion object { init { TestUtils.preTestSetup(); KalphiteKing.configure() } }
 
+    @Test fun replayCastsUseTheExileRigAndNeverOverrideDeath() {
+        Assertions.assertEquals(11439, KalphiteKing.replayAnimation(KalphiteKing.MARAUDER, "attack", false))
+        Assertions.assertEquals(11430, KalphiteKing.replayAnimation(KalphiteKing.MARAUDER, "attack", true))
+        Assertions.assertEquals(11406, KalphiteKing.replayAnimation(KalphiteKing.RANGED, "attack", false))
+        Assertions.assertEquals(11419, KalphiteKing.replayAnimation(KalphiteKing.RANGED, "attack", true))
+    }
+
     private fun walkable(l: Location) = RegionManager.isTeleportPermitted(l)
 
     @Test fun theWayInIsASpikeInTheDesertAndAHiveBelow() {

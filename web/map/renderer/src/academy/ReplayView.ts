@@ -67,7 +67,9 @@ export function withFalls<T extends {n: string; id?: number; hp?: number; anim?:
             if (e.hp !== 0) {
                 // Older Jal-Zek recordings used the death sequence for blocks. Its rig has no block.
                 const falseFall = (e.id === 9008 || e.id === 9012) && e.anim === 11954 && (e.hp ?? 0) > 0;
-                out.push(falseFall ? {...e, anim: undefined} : e);
+                // Legacy tapes showed the melee guardian's bite for an exiled marauder casting from a distance.
+                const cast = e.id === 8803 && e.anim === 11427;
+                out.push(falseFall ? {...e, anim: undefined} : cast ? {...e, anim: 11439} : e);
             } else if (!falling.has(e.n)) falling.set(e.n, {first: i, npc: e});
         }
         for (const [n, {first, npc}] of falling) {
