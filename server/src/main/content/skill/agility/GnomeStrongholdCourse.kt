@@ -10,6 +10,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.game.world.GameWorld
+import org.rs09.consts.Sounds
 
 /**
  * Handles the gnome stronghold agility course.
@@ -33,24 +34,28 @@ class GnomeStrongholdCourse
                 TRAINERS[0]!!.sendChat("Okay get over that log, quick quick!")
 				sendMessage(player, "You walk carefully across the slippery log...")
                 AgilityHandler.walk(player, 0, Location.create(2474, 3436, 0), Location.create(2474, 3429, 0), Animation.create(155), 7.5, "...You make it safely to the other side.")
+                AgilitySounds.across(player, Sounds.LOG_BALANCE_2470, 7)
                 return true
             }
             2285 -> {
                 TRAINERS[1]!!.sendChat("Move it, move it, move it!")
 				sendMessage(player, "You climb the netting...")
                 AgilityHandler.climb(player, 1, Animation.create(828), `object`.location.transform(0, -1, 1), 7.5, null)
+                AgilitySounds.play(player, Sounds.ROPECLIMB_2482)
                 return true
             }
             35970 -> {
                 TRAINERS[2]!!.sendChat("That's it - straight up.")
 				sendMessage(player, "You climb the tree..")
                 AgilityHandler.climb(player, 2, Animation.create(828), Location.create(2473, 3420, 2), 5.0, "...To the platform above.")
+                AgilitySounds.play(player, Sounds.TREE_CLIMBING_1705)
                 return true
             }
             2312 -> {
                 TRAINERS[3]!!.sendChat("Come on scaredy cat, get across that rope!")
 				sendMessage(player, "You carefully cross the tightrope.")
                 AgilityHandler.walk(player, 3, Location.create(2477, 3420, 2), Location.create(2483, 3420, 2), Animation.create(155), 7.5, null)
+                AgilitySounds.across(player, Sounds.TIGHTROPE_2495, 6)
                 return true
             }
             4059 -> {
@@ -60,6 +65,7 @@ class GnomeStrongholdCourse
             2314, 2315 -> {
 				sendMessage(player, "You climb down the tree..")
                 AgilityHandler.climb(player, 4, Animation.create(828), Location.create(2487, 3420, 0), 5.0, "You land on the ground.")
+                AgilitySounds.play(player, Sounds.TREE_CLIMBING_1705)
                 return true
             }
             2286 -> {
@@ -67,6 +73,7 @@ class GnomeStrongholdCourse
                 player.faceLocation(player.location.transform(0, 2, 0))
 				sendMessage(player, "You climb the netting...")
                 AgilityHandler.climb(player, 5, Animation.create(828), player.location.transform(0, 2, 0), 7.5, null)
+                AgilitySounds.play(player, Sounds.ROPECLIMB_2482)
                 return true
             }
             4058, 154 -> {
@@ -90,6 +97,7 @@ class GnomeStrongholdCourse
                 AgilityHandler.forceWalk(player, -1, Location.create(x, 3433, 0), Location.create(x, 3435, 0), Animation.create(844), 10, 0.0, null, 5)
                 player.lock()
                 AgilityHandler.forceWalk(player, 6, Location.create(x, 3435, 0), Location.create(x, 3437, 0), Animation.create(10579), 20, 7.5, null, 8)
+                AgilitySounds.play(player, Sounds.SQUEEZE_OUT_2490, 8) // the squeeze in is the crawl's own (seq 10580's frames)
                 return true
             }
         }

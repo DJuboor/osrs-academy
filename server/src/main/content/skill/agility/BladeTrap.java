@@ -1,5 +1,6 @@
 package content.skill.agility;
 
+import org.rs09.consts.Sounds;
 import content.skill.agility.AgilityHandler;
 import core.game.node.entity.Entity;
 import core.game.node.entity.player.Player;
@@ -51,6 +52,7 @@ public final class BladeTrap implements MovementHook {
 					}
 					Location loc = player.getLocation();
 					AgilityHandler.failWalk(player, 1, loc, loc.transform(direction), loc.transform(direction), Animation.create(846), 10, 3, "You were hit by the saw blade!").setDirection(d);
+					AgilitySounds.play(player, Sounds.SAW_HIT_1389);
 					player.logoutListeners.remove("blade-trap");
 					return true;
 				}

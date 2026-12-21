@@ -60,6 +60,7 @@ public final class AgilityHandler {
 				if (hit > 0) {
 					player.getImpactHandler().setDisabledTicks(0);
 					impact(player, hit, HitsplatType.NORMAL);
+					playHurtAudio(player, 0); // academy: a fall that hurts grunts, as 2004's agility_delay_fail does
 				}
 				if (message != null) {
 					player.getPacketDispatch().sendMessage(message);
@@ -115,6 +116,7 @@ public final class AgilityHandler {
 						if (hit > 0) {
 							player.getImpactHandler().setDisabledTicks(0);
 							impact(player, hit, HitsplatType.NORMAL);
+							playHurtAudio(player, 0); // academy: a fall that hurts grunts, as 2004's agility_delay_fail does
 						}
 						if (message != null) {
 							sendMessage(player, message);

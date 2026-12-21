@@ -1,5 +1,6 @@
 package content.skill.agility
 
+import org.rs09.consts.Sounds
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.NPCDefinition
@@ -51,6 +52,7 @@ class BarbarianOutpostCourse
                     return true
                 }
                 AgilityHandler.climb(player, 2, core.game.global.action.ClimbActionHandler.CLIMB_UP, player.location.transform(-1, 0, 1), 8.0, "You climb the netting...")
+                AgilitySounds.play(player, Sounds.ROPECLIMB_2482)
             }
             1948 -> {
                 if (player.location.x > node.location.x) {
@@ -99,6 +101,7 @@ class BarbarianOutpostCourse
         ropeDelay = GameWorld.ticks + 2
         player.packetDispatch.sendSceneryAnimation(`object`, Animation.create(497), true)
         AgilityHandler.forceWalk(player, 0, player.location, Location.create(2551, 3549, 0), Animation.create(751), 50, 22.0, "You skillfully swing across.", 1)
+        AgilitySounds.play(player, Sounds.SWING_ACROSS_2494, 1)
     }
 
     /**
@@ -111,6 +114,7 @@ class BarbarianOutpostCourse
         val end = if (failed) Location.create(2545, 3546, 0) else Location.create(2541, 3546, 0)
 		sendMessage(player, "You walk carefully across the slippery log...")
         AgilityHandler.walk(player, if (failed) -1 else 1, Location.create(2551, 3546, 0), end, Animation.create(155), if (failed) 0.0 else 13.5, if (failed) null else "...You make it safely to the other side.")
+        AgilitySounds.across(player, Sounds.LOG_BALANCE_2470, if (failed) 6 else 10)
         if (failed) {
             AgilityHandler.walk(player, -1, player.location, Location.create(2545, 3546, 0), Animation.create(155), 0.0, null)
             GameWorld.Pulser.submit(getSwimPulse(player))
@@ -134,8 +138,10 @@ class BarbarianOutpostCourse
                     }
                     7 -> {
                         player.graphics(Graphics.create(68))
+                        AgilitySounds.play(player, Sounds.WATERSPLASH_2496)
                         player.properties.teleportLocation = Location.create(2545, 3545, 0)
                         player.impactHandler.manualHit(player, getHitAmount(player), HitsplatType.NORMAL)
+                        playHurtAudio(player)
                         AgilityHandler.walk(player, -1, Location.create(2545, 3545, 0), Location.create(2545, 3543, 0), Animation.create(152), 0.0, null)
                     }
                     11 -> {
@@ -157,9 +163,11 @@ class BarbarianOutpostCourse
         val failed = AgilityHandler.hasFailed(player, 1, 0.3)
         val end = if (failed) Location.create(2534, 3547, 1) else Location.create(2532, 3547, 1)
         AgilityHandler.walk(player, if (failed) -1 else 3, Location.create(2536, 3547, 1), end, Animation.create(157), if (failed) 0.0 else 22.0, if (failed) null else "You skillfully edge across the gap.")
+        AgilitySounds.across(player, Sounds.BALANCING_LEDGE_2451, if (failed) 2 else 4)
 		sendMessage(player, "You put your foot on the ledge and try to edge across..")
         if (failed) {
             AgilityHandler.fail(player, 3, Location.create(2534, 3545, 0), Animation(760), getHitAmount(player), "You slip and fall to the pit below.")
+            AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation(760).duration) // fail lands when its animation ends
             return
         }
     }

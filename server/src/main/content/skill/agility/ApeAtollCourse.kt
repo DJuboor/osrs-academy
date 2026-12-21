@@ -1,5 +1,6 @@
 package content.skill.agility
 
+import org.rs09.consts.Sounds
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.Node
@@ -45,27 +46,48 @@ class ApeAtollCourse @JvmOverloads constructor(player: Player? = null) : Agility
             STEPPING_STONE -> {
                 if (fails(player)) {
                     AgilityHandler.fail(player, 0, STONE_START, Animation(JUMP), getHitAmount(player), "You lose your footing and fall into the water.")
+                    AgilitySounds.play(player, Sounds.JUMP_2461)
+                    AgilitySounds.play(player, Sounds.WATERSPLASH_2496, Animation(JUMP).duration)
                     return true
                 }
                 AgilityHandler.forceWalk(player, 0, STONE_START, STONE_END, Animation(JUMP), 10, 40.0, "You jump across the stepping stone.")
+                AgilitySounds.play(player, Sounds.JUMP_2461)
             }
-            TREE_UP -> AgilityHandler.climb(player, 1, Animation(CLIMB), TREE_UP_TOP, 40.0, "You climb the tree.")
-            MONKEY_BARS_EAST, MONKEY_BARS_WEST -> swing(player, 2, BARS_START, BARS_END, BARS_LANDING, Animation(SWING), 10, 40.0, "You swing across the monkey bars.")
-            SKULL_SLOPE -> AgilityHandler.forceWalk(player, 3, SLOPE_START, SLOPE_END, Animation(CLIMB), 10, 60.0, "You climb up the slope.")
-            ROPE -> swing(player, 4, ROPE_START, ROPE_END, null, Animation(ROPE_SWING), 20, 100.0, "You swing across the rope.")
+            TREE_UP -> {
+                AgilityHandler.climb(player, 1, Animation(CLIMB), TREE_UP_TOP, 40.0, "You climb the tree.")
+                AgilitySounds.play(player, Sounds.TREE_CLIMBING_1705)
+            }
+            MONKEY_BARS_EAST, MONKEY_BARS_WEST -> {
+                swing(player, 2, BARS_START, BARS_END, BARS_LANDING, Animation(SWING), 10, 40.0, "You swing across the monkey bars.")
+                AgilitySounds.play(player, Sounds.MONKEYBARS_ON_2474)
+                AgilitySounds.across(player, Sounds.MONKEYBARS_LOOP_2466, 3, 1)
+                AgilitySounds.play(player, Sounds.MONKEYBARS_OFF_2473, 3)
+            }
+            SKULL_SLOPE -> {
+                AgilityHandler.forceWalk(player, 3, SLOPE_START, SLOPE_END, Animation(CLIMB), 10, 60.0, "You climb up the slope.")
+                AgilitySounds.play(player, Sounds.CLIMB_WALL_2453)
+            }
+            ROPE -> {
+                swing(player, 4, ROPE_START, ROPE_END, null, Animation(ROPE_SWING), 20, 100.0, "You swing across the rope.")
+                AgilitySounds.play(player, Sounds.SWING_ACROSS_2494)
+            }
             TREE_DOWN -> {
                 lock(player, 3)
                 player.animate(Animation(CLIMB))
+                AgilitySounds.play(player, Sounds.TREE_CLIMBING_1705)
                 if (fails(player)) {
                     runTask(player, 2) {
                         teleport(player, ZIP_START)
                         AgilityHandler.failWalk(player, 3, ZIP_START, ZIP_FALL, ZIP_FALL.transform(0, 0, -1), Animation(ZIP), 20, getHitAmount(player), "You lose your grip and fall to the ground.")
+                        AgilitySounds.play(player, Sounds.SWING_ACROSS_2494, 3)
+                        AgilitySounds.play(player, Sounds.FALL_LAND_2455, 5)
                     }
                     return true
                 }
                 runTask(player, 2) {
                     teleport(player, ZIP_START)
                     swing(player, 5, ZIP_START, ZIP_END, LAP_END, Animation(ZIP), 20, 0.0, "You climb down the tree.")
+                    AgilitySounds.play(player, Sounds.SWING_ACROSS_2494)
                 }
             }
         }
