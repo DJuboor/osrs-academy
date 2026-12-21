@@ -161,6 +161,12 @@ object DaemonheimBots : PopulationController("dg") {
         if (mine != his) { follow(bot, d, mine, his); return }
         val puzzle = d.puzzleAt(p.location) as? FollowTheLeader
         if (puzzle != null && copyStatue(bot, puzzle)) return
+        val rally = regroupTile(d, person, p)
+        if (rally != null) {
+            bot.task = "regrouping at the boss door"
+            if (p.location != rally) bot.walkTo(rally)
+            return
+        }
         // Only look at keys actually on the ground in our shared room. Let the closest
         // companion walk up before Take, which sends a key directly to the party bag.
         val companions = d.players.filter { it.isArtificial && d.map.roomAt(it.location) == mine }
@@ -193,6 +199,25 @@ object DaemonheimBots : PopulationController("dg") {
     }
 
     /** The monster to fight in [room]: one fighting [person] or a bot of the party first, else the nearest alive. */
+    /** Join the leader at the visible boss door. Only the player decides when to go in. */
+    internal fun regroupTile(d: Dungeon, leader: Player, companion: Player): Location? {
+        val room = d.layout.parent[d.layout.boss]
+        if (room !in d.map.opened || d.layout.boss in d.map.opened || d.puzzles[room]?.solved == false ||
+            d.map.roomAt(leader.location) != room || d.map.roomAt(companion.location) != room) return null
+        val side = Side.values().first { d.layout.neighbour(room, it) == d.layout.boss }
+        val front = d.front(room, side)
+        if (!leader.location.withinMaxnormDistance(front, 3)) return null
+        val index = d.players.filter { it.isArtificial }.indexOf(companion)
+        if (index < 0) return null
+        val spots = ArrayList<Location>()
+        for (back in 1..3) for (across in listOf(-1, 1, 0, -2, 2)) {
+            val at = front.transform(side.dy * across - side.dx * back, -side.dx * across - side.dy * back, 0)
+            if (d.players.none { !it.isArtificial && it.location == at } &&
+                core.game.world.map.RegionManager.isTeleportPermitted(at)) spots += at
+        }
+        return spots.getOrNull(index)
+    }
+
     private fun foe(d: Dungeon, room: Int, person: Player): NPC? {
         val here = (d.guards[room].orEmpty() + listOfNotNull(d.bossMonster?.takeIf { it.room == room })).filter { it.isActive && it.skills.lifepoints > 0 }
         if (here.isEmpty()) return null

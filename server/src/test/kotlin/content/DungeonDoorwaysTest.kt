@@ -2,6 +2,7 @@ package content
 
 import TestUtils
 import content.minigame.dungeoneering.Dg
+import platform.bots.minigames.daemonheim.DaemonheimBots
 import content.minigame.dungeoneering.Door
 import content.minigame.dungeoneering.Dungeon
 import content.minigame.dungeoneering.DungeonListeners
@@ -181,6 +182,34 @@ class DungeonDoorwaysTest {
     @Test fun aSkillDoorOpensAtItsLevel() = opens("skill", { it is Door.Skill && SkillDoor.of(it.skill) != null }) { p, _, _, _ ->
         for (s in 0 until 25) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
         for (tool in listOf(1265, 1351, 590, 2347, 946, 229)) p.inventory.add(Item(tool)) // pickaxe, hatchet, tinderbox, hammer, knife, vial
+    }
+
+    @Test fun companionsWaitBesideTheLeaderAtTheBossDoor() {
+        TestUtils.getMockPlayer("dg-rally").use { leader ->
+            TestUtils.getMockPlayer("dg-left", isBot = true).use { left ->
+                TestUtils.getMockPlayer("dg-right", isBot = true).use { right ->
+                    val d = Dungeon(DungeonSettings(1, 1, DungeonSize.SMALL, 3), listOf(leader, left, right), 17L)
+                    d.start()
+                    try {
+                        TestUtils.advanceTicks(2, false)
+                        val room = d.layout.parent[d.layout.boss]
+                        d.layout.pathTo(room).forEach { d.open(it) }
+                        val side = Side.values().first { d.layout.neighbour(room, it) == d.layout.boss }
+                        for (p in d.players) p.location = d.map.roomBase(room).transform(7, 7, 0)
+                        assertNull(DaemonheimBots.regroupTile(d, leader, left))
+                        leader.location = d.front(room, side)
+                        val a = requireNotNull(DaemonheimBots.regroupTile(d, leader, left))
+                        val b = requireNotNull(DaemonheimBots.regroupTile(d, leader, right))
+                        assertTrue(a != b && a != leader.location && b != leader.location)
+                        assertEquals(room, d.map.roomAt(a))
+                        assertEquals(room, d.map.roomAt(b))
+                        assertFalse(d.layout.boss in d.map.opened)
+                        d.open(d.layout.boss)
+                        assertNull(DaemonheimBots.regroupTile(d, leader, right))
+                    } finally { d.leave(right, false); d.leave(left, false); d.leave(leader, false) }
+                }
+            }
+        }
     }
 
     @Test fun theBossDoorOpens() = opens("boss", { it == Door.Boss })
