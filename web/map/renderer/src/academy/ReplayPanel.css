@@ -680,3 +680,24 @@
 .rp-compare:hover { color: yellow; }
 .rp-compare { width: 100%; padding: 5px; }
 .rp-shows { padding: 5px; }
+
+.rp-stock {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    width: min(310px, 92vw);
+    max-height: 60vh;
+    overflow-y: auto;
+    color: white;
+    padding: 6px;
+    pointer-events: auto;
+}
+.rp-stock header, .rp-stock div { display: flex; gap: 8px; align-items: center; padding: 3px 8px; }
+.rp-stock header { position: sticky; top: -6px; background: #3d342b; color: #ffcf89; }
+.rp-stock button { cursor: pointer; color: inherit; background: #251f18; border: 1px solid #796953; padding: 5px; }
+.rp-stock button[aria-pressed=true] { border-color: #ffb640; color: yellow; }
+.rp-stock button:last-child, .rp-stock b { margin-left: auto; }
+.rp-stock div:nth-child(even) { background: #0003; }
+.rp-stock img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }

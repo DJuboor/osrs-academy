@@ -41,7 +41,12 @@ pub fn frame(f: &mut Fight, fams: &[Familiar]) {
     // an NPC once seen keeps its place, hidden once the lair holds fewer
     for (k, m) in f.mobs[..f.n.max(t.actors().saturating_sub(2 * np))].iter().enumerate() {
         let at = m.w.at();
-        let shown = k < f.n && m.id > 0 && (m.died >= 0 && m.died >= f.tick - 4 || m.respawn <= f.tick && m.hp > 0);
+        // Restoration can tick while dying. Wait for mob_tick to finish moving the fresh spawn.
+        let shown = k < f.n && m.id > 0 && if m.died >= 0 {
+            m.died >= f.tick - 4
+        } else {
+            !m.gone && !m.respawning && m.respawn <= f.tick && m.hp > 0
+        };
         // its victim: 0 the player (the one in focus as the record has it), k a mob's place + 1
         let target = match m.c.victim {
             _ if !m.c.running => -1,
@@ -50,7 +55,7 @@ pub fn frame(f: &mut Fight, fams: &[Familiar]) {
             v if v > 0 => 2 * np as i32 + v - 1,
             _ => -1,
         };
-        actors.push(Actor { x: at.0, y: at.1, hp: m.hp, max: m.max, target, id: m.id.max(0), shown, worn: [-1; 14], ..Actor::default() });
+        actors.push(Actor { x: at.0, y: at.1, hp: if m.died >= 0 { 0 } else { m.hp }, max: m.max, target, id: m.id.max(0), shown, worn: [-1; 14], ..Actor::default() });
     }
     t.frame(f.tick, &actors, "");
     f.tape = Some(t);

@@ -174,6 +174,8 @@ export class Game {
     private charges?: Map<string, number[]>; // Fist of Guthix: each seat's stone, tick by tick
     private rounds: { from: number; hunted: string }[] = [];
     private fellAgree = true;
+    private prayerTicks?: number;
+    private brewDoses?: number;
 
     constructor(
         readonly body: ReplayBody,
@@ -196,6 +198,21 @@ export class Game {
             if (f.f) this.flags.push([i, f.f]);
         });
         this.end = this.endOf();
+        if (this.task === "jad" && seats.length === 1) {
+            // Frame zero is the starting kit. Exclude the tail the exporter appends for death animations.
+            const ticks = this.field(seats[0], 10);
+            if (ticks != null && ticks > 0 && ticks < kitAt.length) {
+                const run = kitAt.slice(1, ticks + 1);
+                if (run.every(k => Array.isArray(k[0]?.prayer?.active)))
+                    this.prayerTicks = run.filter(k => k[0]?.prayer?.active?.length).length;
+                const brews = (k: Kit | null) => k?.inventory?.reduce((n, it) => {
+                    const i = [6685, 6687, 6689, 6691].indexOf(it.id);
+                    return i < 0 ? n : n + (4 - i) * (it.count ?? 1);
+                }, 0);
+                const start = brews(kitAt[0][0]), left = brews(kitAt[ticks][0]);
+                if (start != null && left != null && start >= left) this.brewDoses = start - left;
+            }
+        }
         if (this.task === "fist-of-guthix") this.stones();
         if (BOSSES[this.task] && this.task !== "jad" && this.task !== "zuk") {
             const kills = this.bossKills(frames);
@@ -455,11 +472,19 @@ export class Game {
             const ticks = fight?.ticks ?? this.field(first, jad ? 10 : 8);
             if (killed != null) stat("Final kills", killed ? 1 : 0);
             if (ticks != null) stat("Run time", clock(ticks), `${ticks} game ticks`);
+            if (jad) {
+                const ate = this.field(first, 20), drank = this.field(first, 14);
+                if (ate != null) stat("Food eaten", ate, "Solid food over the full run");
+                if (drank != null) stat("Doses used", drank, "All potion doses, including brews");
+                if (this.brewDoses != null) stat("Brew doses", this.brewDoses, "Saradomin brew doses used over the full run");
+                if (this.prayerTicks != null) stat("Prayer ticks", this.prayerTicks, "Ticks with any prayer active over the full run");
+            }
         } else {
-            if (this.task === "kalphite-king" && !npcs.some(n => n.name === "Kalphite King")) {
+            if ((this.task === "kalphite-king" || this.task === "rise-of-the-six") &&
+                !npcs.some(n => BOSSES[this.task].test(n.name ?? ""))) {
                 const next = this.body.frames.findIndex((f, j) => j > i &&
-                    f.n?.some(n => n.name === "Kalphite King" && (n.hp ?? 0) > 0));
-                if (next > i) stat("Next fight", clock(next - i), "King returns at tick " + next);
+                    f.n?.some(n => BOSSES[this.task].test(n.name ?? "") && (n.hp ?? 0) > 0));
+                if (next > i) stat("Next fight", clock(next - i), "Encounter resumes at tick " + next);
             }
             const total = this.tripKills();
             if (this.kills) stat("Kills", this.kills.filter((k) => k <= i).length, "Kills so far");

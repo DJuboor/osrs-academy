@@ -524,18 +524,22 @@ export class SceneBuilder {
                         collisionMap = scene.collisionMaps[transformedLevel];
                     }
 
-                    const to = swap?.find(
+                    const change = swap?.find(
                         (w) => w[0] === sceneX + baseX && w[1] === sceneY + baseY && w[2] === level && w[3] === id,
-                    )?.[4];
+                    );
+                    const to = change?.[4];
                     if (to === -1) continue;
+                    // An open door occupies the neighbouring tile. Paired leaves turn in opposite directions.
+                    const turn = change?.[5];
+                    const offset = turn === undefined ? 0 : type === 9 ? -1 : 1;
                     this.addLoc(
                         scene,
                         level,
-                        sceneX,
-                        sceneY,
+                        sceneX + offset * [-1, 0, 1, 0][rotation],
+                        sceneY + offset * [0, 1, 0, -1][rotation],
                         to ?? id,
                         type,
-                        rotation,
+                        turn === undefined ? rotation : turn < 0 ? (rotation + offset + 4) % 4 : turn,
                         collisionMap,
                         locLoadType,
                     );

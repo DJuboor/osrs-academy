@@ -105,10 +105,6 @@ function draw(box: HTMLElement, d: PanelData, tab: Tab, inline: boolean): void {
         comps = comps.map(c => ({ ...c, x: 7, y: 3, invMarginX: 16 }));
     }
     if (tab === "inventory") hooks.items = () => d.inventory || [];
-    // A yak has 30 spaces. The normal four-by-seven backpack silently loses slots 28 and 29.
-    if (tab === "familiar") comps = comps.map(c => c.type === "inventory"
-        ? { ...c, x: 3, y: 25, w: 5, h: 6, invMarginX: 6, invMarginY: 6 } : c);
-    if (tab === "familiar") hooks.items = () => (d.familiar?.items || []).map((it, i) => ({ ...it, slot: it.slot ?? i }));
     if (tab === "worn")
         hooks.items = () =>
             Object.entries(d.worn || {})
@@ -124,10 +120,21 @@ function Contents({ d, tab, ready, inline = false }: { d: PanelData; tab: Tab; r
         if (ready && box.current) draw(box.current, d, tab, inline);
     });
     if (tab === "skills") return <SkillGrid d={d} />;
-    if (tab === "familiar") return <>
-        <div className="sp-pack-title">{d.familiar?.name} · {d.familiar?.items?.length} stacks</div>
-        <div className="sp-if" ref={box} />
-    </>;
+    if (tab === "familiar") {
+        const pack = new Map((d.familiar?.items ?? []).map((it, i) => [it.slot ?? i, it]));
+        return <>
+            <div className="sp-pack-title">{d.familiar?.name} · {pack.size} stacks</div>
+            <div className="sp-pack-grid">
+                {Array.from({length: Math.max(30, ...Array.from(pack.keys(), k => k + 1))}, (_, i) => {
+                    const it = pack.get(i);
+                    return <div key={i} className="sp-pack-cell" data-tip={it?.name}>
+                        {it && <img src={`/sprite/item/${it.id}.png`} alt={it.name} draggable={false} />}
+                        {it?.count != null && it.count > 1 && <b>{it.count}</b>}
+                    </div>;
+                })}
+            </div>
+        </>;
+    }
     return <div className="sp-if" ref={box} />;
 }
 

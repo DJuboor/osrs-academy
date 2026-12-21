@@ -438,7 +438,9 @@ object LeagueReplays {
             if (e !is core.game.node.entity.npc.NPC || e.id != content.minigame.inferno.Inferno.SUPPORT) return@mapNotNull null
             val (dx, dy) = homeShift(tile.x, tile.y)
             val hp = tape.life[e] ?: return@mapNotNull null
-            val state = (3 - hp * 4 / e.skills.maximumLifepoints.coerceAtLeast(1)).coerceIn(0, 3)
+            if (hp <= 0) return@mapNotNull null
+            val maximum = tape.maximum[e] ?: e.skills.maximumLifepoints
+            val state = (3 - hp * 4 / maximum.coerceAtLeast(1)).coerceIn(0, 3)
             listOf(content.minigame.inferno.Inferno.SUPPORT_LOC + state, tile.x + dx, tile.y + dy, tile.z)
         } else (content.minigame.inferno.Inferno.run(seated[0]) ?: return null).supports.map { val (dx, dy) = homeShift(it.sw.x, it.sw.y); listOf(it.loc.id, it.sw.x + dx, it.sw.y + dy, it.sw.z) }
         return now.takeIf { it != s.supports }?.also { s.supports = it }

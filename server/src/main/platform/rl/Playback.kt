@@ -3,6 +3,7 @@ package platform.rl
 import content.area.tzhaar.TzhaarFightCavesPlugin
 import content.area.tzhaar.TzhaarFightCaveNPC
 import content.boss.kalphiteking.KalphiteKing
+import content.item.tier90.DualWield
 import content.minigame.inferno.Inferno
 import content.minigame.castlewars.CastleWars
 import content.minigame.castlewars.CastleWarsBarricade
@@ -93,6 +94,7 @@ object Playback {
         val prayers = HashMap<Player, List<String>>()
         val swings = HashMap<Entity, String>()
         val fallen = HashSet<Entity>()
+        val aimed = HashMap<Entity, Entity>()
         val casts = HashMap<Entity, Int>()
         val packs = HashMap<Int, List<Map<String, Any>>>()
         val followers = HashMap<Player, Map<String, Any>>()
@@ -127,6 +129,7 @@ object Playback {
             if (e is NPC && (e in swings || e in fallen || out["anim"] in listOf(404, 422, 9055))) {
                 KalphiteKing.replayAnimation(e.id, swings[e], e in fallen)?.let { out["anim"] = it }
             }
+            aimed[e]?.let { out["target"] = if (it is Player) Live.key(it) else "#${it.index}" }
             // Keep a simultaneous block from hiding the launch, but always let a death win.
             if (!fall && e !in fallen) casts[e]?.let { out["anim"] = it }
             if (e is NPC && e.id == 2745) {
@@ -219,6 +222,7 @@ object Playback {
         view.stores = null
         view.swings.clear()
         view.casts.clear()
+        view.aimed.clear()
         view.fallen.clear()
         view.followers.clear()
         view.visible.clear()
@@ -351,6 +355,7 @@ object Playback {
     private fun swing(r: Run, by: Int, at: Int, style: Int, spellId: Int, special: Boolean, weapon: Int) {
         val e = r.actors.getOrNull(by) ?: return
         val v = r.actors.getOrNull(at) ?: return
+        r.view.aimed[e] = v
         if (e is NPC) r.view.swings[e] = "attack"
         val cs = CombatStyle.values()[style.coerceIn(0, 2)]
         val spell = when {
@@ -363,8 +368,12 @@ object Playback {
         try {
             if (e is Player) {
                 if (cs == CombatStyle.RANGE) (cs.swingHandler as RangeSwingHandler).configureRangeData(e, state)
-                val h = if (special) cs.swingHandler.getSpecial(weapon) ?: cs.swingHandler else cs.swingHandler
+                val h = if (special) cs.swingHandler.getSpecial(weapon) ?: cs.swingHandler
+                    else DualWield.swingHandler(e, weapon, cs) ?: cs.swingHandler
                 if (spell != null) spell.visualize(e, v) else h.visualize(e, v, state)
+            } else if (r.task == "kalphite-king" && e.id == KalphiteKing.MARAUDER && cs == CombatStyle.MAGIC) {
+                val flight = 2 + kotlin.math.ceil(e.location.getDistance(v.location) / 2.0).toInt()
+                Projectile.create(e, v, KalphiteKing.ORB, 40, 36, 24, 30 * flight).send()
             } else if (r.task == "jad" && TzhaarFightCaveNPC.maxHit(e.id) > 0) {
                 if (e.id == 2745) r.view.jadSwing = TzhaarFightCaveNPC.jadAnimation(cs)
                 if (cs == CombatStyle.MAGIC && e.id != 2745) r.view.casts[e] = 9266

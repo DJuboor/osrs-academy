@@ -236,3 +236,21 @@ test("a trip uses its full budget and ignores the partial kill, a dungeon report
     expect(row(dungeon, 0, "Glyph")).toEqual(["Covered"]);
     expect(row(dungeon, 1, "Glyph")).toEqual(["Exposed"]);
 });
+
+test("Jad separates food from healing doses and excludes prayer before and after the run", () => {
+    const info = Array(22).fill(0);
+    info[10] = 2;
+    info[14] = 3;
+    const frame = (t: number, id: number, active: string[]) => ({
+        t, e: [{n: "solo", x: 1, y: 1, z: 0}], k: {solo: {inventory: [{ id }], prayer: {active}}},
+    });
+    const { body, kits, seats } = whole({ ticks: 4, seats: ["solo"], info: [info], frames: [
+        frame(0, 6685, ["Eagle Eye"]), frame(1, 6687, []),
+        frame(2, 6689, ["Protect From Magic"]), frame(3, 6691, ["Protect From Magic"]),
+    ] }, {task: "jad"});
+    const g = new Game(body, seats, [], kits);
+    expect(row(g, 1, "Food eaten")).toEqual(["0"]);
+    expect(row(g, 1, "Doses used")).toEqual(["3"]);
+    expect(row(g, 1, "Brew doses")).toEqual(["2"]);
+    expect(row(g, 1, "Prayer ticks")).toEqual(["1"]);
+});

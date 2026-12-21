@@ -466,6 +466,13 @@ export function ReplayBox({
     const focused = chosen ?? replay.focus ?? replay.sides[0];
     const [tab, setTab] = useState<Tab>("inventory");
     const [peek, setPeek] = useState<Tab>();
+    useEffect(() => {
+        if (!replay.sides.length) return;
+        setCompare(replay.sides.length === 1);
+        setTab("inventory");
+        setPeek(undefined);
+    }, [replay.id, replay.sides.length]);
+
     const tabs = kits.flatMap((k, i) => full || replay.sides[i] === focused ? tabsOf(kitPanel(k)) : []);
     const open = peek && tabs.includes(peek) ? peek : tabs.includes(tab) ? tab : tabs[0];
     const fighter = (n: string) => (

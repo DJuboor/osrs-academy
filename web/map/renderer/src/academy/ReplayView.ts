@@ -7,20 +7,20 @@ export function onFloor(mask: number, level: number): boolean {
     return (mask & (1 << level)) !== 0;
 }
 
-// A closed leaf's cache model blocks the doorway. Remove only that model while the passage is open.
+// A closed leaf's cache model blocks the doorway. Swing it onto the adjacent tile while open.
 // The two main gates use different pairs of IDs. Lookup includes the tile to leave all other gates alone.
 export function openPassages(doors: number): number[][] {
     const swap: number[][] = [];
     for (const [bit, x, y] of [[0, 2426, 3088], [0, 2427, 3088], [1, 2373, 3119], [1, 2372, 3119]]) {
-        if (doors & (1 << bit)) for (const id of [4423, 4424, 4427, 4428]) swap.push([x, y, 0, id, -1]);
+        if (doors & (1 << bit)) for (const id of [4423, 4424, 4427, 4428]) swap.push([x, y, 0, id, id + 2, x === 2426 || x === 2372 ? 0 : 2]);
     }
-    if (doors & 4) swap.push([2415, 3073, 0, 4465, -1]);
-    if (doors & 8) swap.push([2385, 3134, 0, 4467, -1]);
+    if (doors & 4) swap.push([2415, 3073, 0, 4465, 4466, -1]);
+    if (doors & 8) swap.push([2385, 3134, 0, 4467, 4468, -1]);
     return swap;
 }
 
 /** Release on a primary click or tap. Orbit drags, pinch gestures and cancelled presses keep the camera attached. */
-export function onSceneTap(canvas: HTMLCanvasElement, release: () => void): () => void {
+export function onSceneTap(canvas: HTMLCanvasElement, release: (e: PointerEvent) => void): () => void {
     let start: PointerEvent | undefined;
     const down = (e: PointerEvent) => { start = e.isPrimary && e.button === 0 ? e : undefined; };
     const cancel = () => { start = undefined; };
@@ -29,7 +29,7 @@ export function onSceneTap(canvas: HTMLCanvasElement, release: () => void): () =
     };
     const up = (e: PointerEvent) => {
         move(e);
-        if (start && e.pointerId === start.pointerId && e.timeStamp - start.timeStamp <= 600) release();
+        if (start && e.pointerId === start.pointerId && e.timeStamp - start.timeStamp <= 600) release(e);
         cancel();
     };
     canvas.addEventListener("pointerdown", down);

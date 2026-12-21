@@ -26,9 +26,11 @@ test("a death plays once, expires even in a retained slot, and yields to a respa
 });
 
 test("gate and side door changes affect only the correct passages", () => {
+    expect(openPassages(1)).toContainEqual([2426, 3088, 0, 4423, 4425, 0]);
+    expect(openPassages(2)).toContainEqual([2373, 3119, 0, 4428, 4430, 2]);
     expect(openPassages(0)).toEqual([]);
-    expect(openPassages(4)).toEqual([[2415, 3073, 0, 4465, -1]]);
-    expect(openPassages(8)).toEqual([[2385, 3134, 0, 4467, -1]]);
+    expect(openPassages(4)).toEqual([[2415, 3073, 0, 4465, 4466, -1]]);
+    expect(openPassages(8)).toEqual([[2385, 3134, 0, 4467, 4468, -1]]);
     expect([...new Set(openPassages(1).map(s => s[0]))]).toEqual([2426, 2427]);
     expect([...new Set(openPassages(2).map(s => s[0]))]).toEqual([2373, 2372]);
 });

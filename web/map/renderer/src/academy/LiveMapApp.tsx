@@ -33,7 +33,7 @@ import { Players } from "./Players";
 import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
 import { BracketPanel } from "./BracketPanel";
 import { AI_PLAY, ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, tournamentQueue, useVersion as useReplayVersion } from "./ReplayPanels";
-import { GameButton, GameWindow } from "./GameWindow";
+import { GameButton, GameWindow, openGameWindow } from "./GameWindow";
 import { SidePanel, livePanel } from "./SidePanel";
 
 /** The farthest a phone draws, in tiles: the most that kept Safari's page under about 500 MB on an iPhone while
@@ -476,8 +476,49 @@ function GroundLoading({ live }: { live: LiveMap }): JSX.Element | null {
 /** A replay's game window, at the tick shown. */
 function ReplayGame({ replay }: { replay: Replay }): JSX.Element | null {
     useReplayVersion(replay, 100);
+    useEffect(() => {
+        if (replay.body?.task === "castle-wars") openGameWindow();
+    }, [replay.id, replay.body?.task]);
     const sheet = replay.sheet();
-    return sheet ? <GameWindow sheet={sheet} follow={(n) => replay.choose(n, false)} nameOf={(n) => (replay.sides.includes(n) ? replay.nameOf(n) : shortName(n))} colourOf={(n) => replay.colourOf(n)} /> : null;
+    return <>
+        {sheet && <GameWindow sheet={sheet} follow={(n) => replay.choose(n, false)} nameOf={(n) => (replay.sides.includes(n) ? replay.nameOf(n) : shortName(n))} colourOf={(n) => replay.colourOf(n)} />}
+        {replay.storeSide !== undefined && <BaseStore replay={replay} side={replay.storeSide} />}
+    </>;
+}
+
+const clayItems: Record<number, string> = {
+    14122:"Pickaxe", 14132:"Hatchet", 14142:"Harpoon", 14152:"Net", 14162:"Food",
+    14172:"Barrier", 14182:"Clay", 14192:"Bow", 14202:"Arrows", 14215:"Potion",
+    14287:"Scimitar", 14297:"Dagger", 14307:"Warhammer", 14317:"Robe top", 14327:"Robe bottom",
+    14337:"Hat", 14347:"Platebody", 14357:"Platelegs", 14367:"Helm", 14377:"Staff",
+    14391:"Leather body", 14401:"Chaps", 14411:"Coif", 14422:"Pouch",
+};
+
+function clayStock(id: number): string {
+    if (id === 12850 || id === 12851) return id === 12850 ? "Elemental runes" : "Catalytic runes";
+    for (const [base, name] of Object.entries(clayItems)) {
+        const tier = (id - Number(base)) / (name === "Arrows" ? 1 : name === "Potion" ? -2 : 2) + 1;
+        if (Number.isInteger(tier) && tier >= 1 && tier <= 5) return `T${tier} ${name}`;
+    }
+    return "Item " + id;
+}
+
+function BaseStore({ replay, side }: { replay: Replay; side: number }): JSX.Element {
+    // Stores are sparse, absolute snapshots, including empty ones. Seek backwards as well as forwards.
+    let items: number[][] | undefined;
+    for (let i = replay.i; i >= 0 && !items; i--) items = replay.frames[i].stores?.[side];
+    return <section className="rp-stock rs-border rs-background" aria-label="Team supplies">
+        <header>
+            {["Blue", "Red"].map((team, i) => <button key={team} aria-pressed={side === i}
+                onClick={() => replay.showStore(i)}>{team}</button>)}
+            Base · tick {replay.i}
+            <button aria-label="Close supplies" onClick={() => replay.showStore()}>×</button>
+        </header>
+        {!items ? <p>No stock recorded yet</p> : !items.length ? <p>Store empty</p> :
+            items.map(([id, count]) => <div key={id}>
+                <img src={`/sprite/item/${id}.png`} alt="" />{clayStock(id)}<b>{count.toLocaleString()}</b>
+            </div>)}
+    </section>;
 }
 
 /** The live map's game window, while it looks at a game its feed says something of. */

@@ -16,7 +16,9 @@ const read = (): { at?: { x: number; y: number }; closed?: boolean } => {
 };
 const was = read();
 let closed = !!was.closed;
-const write = () => localStorage.setItem(KEY, JSON.stringify({ at: place.at, closed }));
+const write = () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ at: place.at, closed })); } catch { /* storage disabled */ }
+};
 const place: Dragged = { at: was.at && Number.isFinite(was.at.x) && Number.isFinite(was.at.y) ? was.at : undefined, keep: write };
 const watching = new Set<() => void>();
 const setClosed = (c: boolean) => {
@@ -24,6 +26,9 @@ const setClosed = (c: boolean) => {
     write();
     watching.forEach((f) => f());
 };
+export function openGameWindow(): void {
+    if (closed) setClosed(false);
+}
 /** Whether the window is closed, everywhere it is shown or opened from. */
 function useClosed(): boolean {
     const [, redraw] = useState(0);

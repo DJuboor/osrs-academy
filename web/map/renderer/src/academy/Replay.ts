@@ -278,6 +278,8 @@ export const releases = (): Promise<void> =>
 export function shortName(raw?: string | null): string {
     const s = String(raw ?? "").trim();
     if (/^(baseline|scripted bots?)$/i.test(s)) return "Baseline";
+    const team = /^baseline-(blue|red)(?: (\d+))?$/i.exec(s);
+    if (team) return cap(team[1]) + (team[2] ? " #" + team[2] : " baseline");
     const rl = /^(r\d+-\S+?)[-/](u\d+)$/.exec(s);
     if (rl) {
         const v = RELEASES[`${rl[1]}/${rl[2]}`];
@@ -513,6 +515,37 @@ export class Replay {
     };
     private leave = () => { this.pointer = undefined; };
     private stopTap?: () => void;
+    storeSide?: number;
+
+    showStore(side?: number): void {
+        this.storeSide = side;
+        this.version++;
+    }
+
+    /** Hit-test the projected 8 by 8 footprint, even when the camera is nearly side-on. */
+    private inspectBase(e: PointerEvent): boolean {
+        if (!this.nodes.length) return false;
+        const box = this.names.getBoundingClientRect();
+        const mx = e.clientX - box.left, my = e.clientY - box.top;
+        const bases = this.nodes.filter(n => n.label.startsWith("Base")).sort((a, b) => a.x - b.x);
+        return bases.some(({x, y}, side) => {
+            const ground = this.renderer.getGroundHeight(x, y, 0);
+            if (ground === undefined) return false;
+            const corners = [[-4,-4], [4,-4], [4,4], [-4,4]].map(([dx, dy]) => {
+                const v = vec4.fromValues(x + dx, ground / 128, y + dy, 1);
+                vec4.transformMat4(v, v, this.mapViewer.camera.viewProjMatrix);
+                return [(1 + v[0] / v[3]) * box.width / 2, (1 - v[1] / v[3]) * box.height / 2, v[3]];
+            });
+            if (corners.some(c => c[2] <= 0)) return false;
+            const cross = corners.map(([a,b], i) => {
+                const [c,d] = corners[(i + 1) % corners.length];
+                return (c - a) * (my - b) - (d - b) * (mx - a);
+            });
+            if (!cross.every(n => n > 0) && !cross.every(n => n < 0)) return false;
+            this.showStore(side);
+            return true;
+        });
+    }
 
     floorSelected(level: number): boolean {
         return (this.floors ?? throughFloor(this.roofWas ?? 3)) === throughFloor(level);
@@ -652,7 +685,9 @@ export class Replay {
         this.renderer.academyLive = this;
         this.renderer.canvas.addEventListener("pointermove", this.point);
         this.renderer.canvas.addEventListener("pointerleave", this.leave);
-        this.stopTap = onSceneTap(this.renderer.canvas, () => this.releaseCamera());
+        this.stopTap = onSceneTap(this.renderer.canvas, e => {
+            if (!this.inspectBase(e)) this.releaseCamera();
+        });
         this.renderer.academyHoldMaps = true; // until the camera stands at the fight: its squares load first
         window.addEventListener("keydown", this.onKey);
         window.addEventListener("keyup", this.onKey);
@@ -1116,11 +1151,11 @@ export class Replay {
             m.faceEntity = o ? this.movers.get(o.n) : undefined;
             // one that never turns (turn speed 0: the Ancestral Glyph) faces south whatever the server says (Protocol)
             if (m.turnSpeed === 0) continue;
-            if (i === this.simFrom && e.dir && DIRECTION[e.dir] !== undefined) {
+            if (i === this.simFrom && !e.target && e.dir && DIRECTION[e.dir] !== undefined) {
                 // the way the server had it face when the client starts
                 m.currentAngle = m.targetAngle = DIRECTION[e.dir];
-            } else if (i === this.simFrom && m.faceEntity) {
-                // already facing it when the replay starts (it stood so before the first tick)
+            } else if (m.faceEntity && (i === this.simFrom || (e.target && (e.anim ?? -1) > 0))) {
+                // Face the recorded victim on the launch frame, including a cast immediately after running.
                 const a =
                     Math.round(
                         Math.atan2(m.xFine - m.faceEntity.xFine, m.yFine - m.faceEntity.yFine) *
@@ -1846,6 +1881,7 @@ export class Replay {
 
     /** An entity's size in tiles (an NPC's type's). */
     private size(t: Track): number {
+        if (t.e.id === 9018) return 3; // The support is scenery. Its invisible NPC anchors the south-west tile.
         return t.e.id != null ? this.mapViewer.npcTypeLoader.load(t.e.id).size || 1 : 1;
     }
 
@@ -1938,7 +1974,7 @@ export class Replay {
             const npc = t.e.id != null;
             // the health bar's and head icons' point: the bar's 5 px and 10 more over the head
             const { head, base } = this.players.heights(t.e.n, t.e.id);
-            const top = project(base + 15);
+            const top = project((t.e.id === 9018 ? 360 : base) + 15);
             if (!top) continue;
             // the health bar over the head for a few seconds after the last hit, 30 x 5 as the client draws it, 3 px over
             // its point
@@ -2005,7 +2041,7 @@ export class Replay {
             }
             // hitsplats: the hitmark sprite (298: miss, hit, poison, ...) with the damage on it, in the client's four slots
             // round the chest (rt4 ScriptRunner: slot 1 20 px up, 2 and 3 10 px up and 15 px to each side)
-            const chest = project(Math.floor(base / 2)); // half the head's height
+            const chest = project(t.e.id === 9018 ? 180 : Math.floor(base / 2)); // half the head's height
             // slot by slot, a later slot over an earlier (rt4 ScriptRunner.drawOverheads)
             const hits = t.hits
                 .filter((h) => this.showing(h, this.cycleNow()))

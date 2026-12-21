@@ -670,3 +670,16 @@
 .live-player.followed .live-name { color: #ffff00; }
 
 .sp-pack-title { text-align: center; color: #ffcd7a; font-size: 13px; line-height: 22px; }
+
+.sp-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 36px);
+    grid-auto-rows: 37px;
+    gap: 1px;
+    justify-content: center;
+    max-height: 232px;
+    overflow-y: auto;
+}
+.sp-pack-cell { position: relative; display: grid; place-items: center; background: #211b1660; }
+.sp-pack-cell img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.sp-pack-cell b { position: absolute; top: 0; left: 1px; font-size: 12px; color: yellow; text-shadow: 1px 1px black; }
