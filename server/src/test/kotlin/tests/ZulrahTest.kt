@@ -154,6 +154,39 @@ class ZulrahTest {
             listOf(ZulAndra.BOAT, ZulAndra.CHEST).firstNotNullOfOrNull { core.game.world.map.RegionManager.getObject(x, y, 0, it) }, "the old shore's stand-in at $x,$y")
     }
 
+    @Test fun quickBoardFromThePierShowsTheSerpentAndReturnsADeadPlayer() {
+        for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
+            core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
+        ZulAndra.Listener().defineListeners()
+        TestUtils.getMockPlayer("zul-pier", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
+            p.location = core.game.world.map.Location.create(2212, 3056, 0)
+            core.api.setAttribute(p, Zulrah.OFFERED, true)
+            TestUtils.advanceTicks(1, false)
+            val view = ClientView.watch(p)
+            TestUtils.advanceTicks(2, false)
+            val boat = core.game.world.map.RegionManager.getObject(2214, 3056, 0, ZulAndra.BOAT)!!
+            TestUtils.simulateInteraction(p, boat, 1)
+            TestUtils.advanceTicks(12, false)
+            val f = requireNotNull(Zulrah.fight(p)) { "Quick-Board failed from ${p.location}" }
+            try {
+                Assertions.assertTrue(f.inShrine(p))
+                val z = requireNotNull(f.zulrah)
+                Assertions.assertTrue(z in p.renderInfo.localNPCs)
+                Assertions.assertTrue(view.differences().isEmpty(), view.differences().take(5).toString())
+                p.skills.lifepoints = 1
+                for (i in 1..160) {
+                    TestUtils.advanceTicks(1, false)
+                    if (Zulrah.fight(p) == null) break
+                }
+                TestUtils.advanceTicks(10, false)
+                Assertions.assertNull(Zulrah.fight(p))
+                Assertions.assertEquals(ZulAndra.SHORE, p.location)
+                Assertions.assertFalse(z.isActive)
+                Assertions.assertEquals(0, core.api.getVarp(p, Zulrah.VARP_PHASE))
+            } finally { f.end() }
+        }
+    }
+
     @Test fun theBoatRowsFromTheVillageToTheShrineAndADeathThereWakesInTheVillage() {
         TestUtils.getMockPlayer("zulrah-boat").use { p ->
             p.location = ZulAndra.SHORE

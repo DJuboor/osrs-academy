@@ -206,7 +206,12 @@ object OsrsMap {
                 14, 15, 19, 28, 29, 39, 69, 75, 81 -> { val v = u8(); w(op, v) }
                 17, 18, 21, 22, 23, 27, 62, 64, 73, 74 -> w(op)
                 65, 66, 67, 70, 71, 72 -> { val v = u16(); w(op); w16(v) }
-                68 -> { val v = u16(); w(102); w16(v) }
+                68 -> {
+                    val v = u16()
+                    // Modern water decorations use mapscene sprites that are unrelated icons
+                    // in 530. Keep the actual scenery and let the water floor colour the minimap.
+                    if (v !in 205..207 && v !in 211..212 && v != 221) { w(102); w16(v) }
+                }
                 40 -> { val n = u8(); val pairs = List(n) { u16() to u16() }; w(40, n); pairs.forEach { (f, r) -> w16(f); w16(r) } }
                 41 -> { val n = u8(); val pairs = List(n) { u16() to u16() }.mapNotNull { (f, r) ->
                         val a = OsrsModel.TEXTURES[f]; val b = OsrsModel.TEXTURES[r]; if (a != null && b != null) a to b else null }
@@ -402,7 +407,16 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
             }
             val under = OsrsMap.floors(osrsDir, "under", underlays530, 174)
             val over = OsrsMap.floors(osrsDir, "over", overlays530, 255)
-            val osrsTiles = OsrsMap.terrain(file("map/${port.from}.terrain.dat"), under, over)
+            // Match the adjacent 530 water by material. Nearest RGB includes transparent
+            // minimap-only overlays that leave a black void on tiles with no underlay.
+            val osrsTiles = OsrsMap.terrain(file("map/${port.from}.terrain.dat"), under) { raw ->
+                when {
+                    raw - 1 !in OSRS_WATER -> over(raw)
+                    port.region == 8495 && raw - 1 !in 579..582 -> 112 // sea, continuing 8496's overlay 111
+                    port.region in setOf(8495, 8751, 7720, 7721) -> 85 // swamp, as in 8752 and 9008
+                    else -> over(raw)
+                }
+            }
             val osrsLocs = placed.mapNotNull { l -> locIds.getValue(l.id).takeIf { it >= 0 }?.let { l.copy(id = it) } }
             val key = key(port.region)
             val oldLocs = if (!cache.exists(MAPS, "l${rx}_$ry")) null else cache.read(MAPS, "l${rx}_$ry", 0, key).let { try { ByteBufUtil.getBytes(it) } finally { it.release() } }
