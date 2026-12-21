@@ -24,7 +24,7 @@ class ResidentTripsTest {
             core.game.ge.GEDB.init(java.io.File.createTempFile("residents", ".db").apply { deleteOnExit() }.absolutePath)
             ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin())
             ClassScanner.loadContentInterface(NavTicker())
-            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595))
+            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317))
         }
     }
 
@@ -45,6 +45,49 @@ class ResidentTripsTest {
             WorldBots.releaseSpot(bot)
             assertNull(bot.memory["w:node"])
             assertNull(bot.memory["w:nodeAt"])
+        } finally { spot.clear() }
+    }
+
+    @Test fun afterTheSpotMovesTheFisherFinishesTheCatchCooksAndBanks() {
+        content.skill.fishing.FishingListener().defineListeners()
+        val home = WorldBots.HOMES.single { it.name == "catherby" }
+        val trip = home.trips.first { it.make != null }
+        val at = Location(2836, 3431, 0)
+        val bot = WorldBots.spawn(at.transform(0, 1, 0))
+        val p = bot.player
+        for (skill in listOf(Skills.FISHING, Skills.COOKING)) {
+            p.skills.setStaticLevel(skill, 99)
+            p.skills.setLevel(skill, 99)
+        }
+        p.inventory.clear()
+        p.inventory.add(Item(303))
+        platform.bots.BotTrade.keeps(bot).add(303)
+        repeat(26) { p.inventory.add(Item(317)) }
+        bot.memory["w:trip"] = trip
+        val spot = NPC(316, at).also { it.isNeverWalks = true; it.init() }
+        try {
+            WorldBots.skill(bot, home)
+            assertSame(spot, bot.memory["w:node"])
+            spot.location = at.transform(4, 0, 0)
+            WorldBots.releaseSpot(bot)
+            assertNull(bot.memory["w:node"])
+            var reclaimed = false
+            var cooked = false
+            for (tick in 0..850) {
+                if (bot.memory["w:leg"] == "rest") break
+                if (!bot.busy()) WorldBots.skill(bot, home)
+                if (bot.memory["w:nodeAt"] == spot.location) reclaimed = true
+                TestUtils.advanceTicks(1, false)
+                if (p.inventory.contains(315, 1)) cooked = true
+            }
+            val details = "${bot.task} at ${p.location}, ${bot.memory["w:leg"]} with ${p.inventory.freeSlots()} free"
+            assertTrue(reclaimed, details)
+            assertTrue(cooked, details)
+            assertEquals("rest", bot.memory["w:leg"], details)
+            assertTrue(p.inventory.contains(303, 1))
+            assertFalse(p.inventory.contains(317, 1))
+            assertFalse(p.inventory.contains(315, 1))
+            assertTrue(p.location.withinDistance(home.bank, 3), details)
         } finally { spot.clear() }
     }
 
