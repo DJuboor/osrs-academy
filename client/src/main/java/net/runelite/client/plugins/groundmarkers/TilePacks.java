@@ -78,11 +78,18 @@ final class TilePacks
 
 	static void add(List<ColorTileMarker> points, int region, List<ColorTileMarker> pack)
 	{
+		add(points, region, pack, List::of);
+	}
+
+	static void add(List<ColorTileMarker> points, int region, List<ColorTileMarker> pack,
+		java.util.function.Function<WorldPoint, List<WorldPoint>> copies)
+	{
 		for (ColorTileMarker marker : pack)
 		{
-			WorldPoint tile = marker.getWorldPoint();
-			if (tile.getRegionID() == region && points.stream().noneMatch(p -> tile.equals(p.getWorldPoint())))
-				points.add(marker);
+			if (marker.getWorldPoint().getRegionID() != region) continue;
+			for (WorldPoint tile : copies.apply(marker.getWorldPoint()))
+				if (points.stream().noneMatch(p -> tile.equals(p.getWorldPoint())))
+					points.add(new ColorTileMarker(tile, marker.getColor(), marker.getLabel()));
 		}
 	}
 }

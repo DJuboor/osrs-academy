@@ -45,6 +45,12 @@ public interface Client
 	/** Whether the scene is an instance (530's dynamic map region). */
 	boolean isInInstancedRegion();
 
+	/** Copies of a reference tile in the current scene. A template chunk may be repeated or rotated. */
+	default java.util.List<net.runelite.api.coords.WorldPoint> sceneCopies(net.runelite.api.coords.WorldPoint tile)
+	{
+		return isInInstancedRegion() ? java.util.List.of() : java.util.List.of(tile);
+	}
+
 	/** WildernessZone.show opens the level overlay, except in safe halls inside the same map region. */
 	default boolean isInWilderness()
 	{

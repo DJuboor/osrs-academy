@@ -7,6 +7,21 @@ import static org.junit.Assert.*;
 
 public class TilePacksTest
 {
+	@Test public void privateMarkerOverridesOnlyItsOwnCopy()
+	{
+		var start = TilePacks.GRAARDOR.get(TilePacks.GRAARDOR.size() - 1);
+		var tile = start.getWorldPoint();
+		var own = tile.dx(64);
+		var second = tile.dx(128);
+		List<ColorTileMarker> points = new ArrayList<>();
+		points.add(new ColorTileMarker(own, null, "Walk here"));
+		TilePacks.add(points, tile.getRegionID(), List.of(start), ignored -> List.of(own, second));
+		assertEquals(2, points.size());
+		assertEquals("Walk here", points.get(0).getLabel());
+		assertEquals("start", points.get(1).getLabel());
+		assertEquals(second, points.get(1).getWorldPoint());
+	}
+
 	@Test public void publicGodWarsRoomBoundsAndFloors()
 	{
 		checkRoom(TilePacks.GRAARDOR, 2864, 5351, 2876, 5369, 2);

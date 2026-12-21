@@ -324,6 +324,31 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 	}
 
 	@Override
+	public List<WorldPoint> sceneCopies(WorldPoint tile) {
+		if (!isInInstancedRegion()) return List.of(tile);
+		return sceneCopies(tile, Protocol.buildAreaChunks, getBaseX(), getBaseY());
+	}
+
+	static List<WorldPoint> sceneCopies(WorldPoint tile, int[][][] chunks, int baseX, int baseY) {
+		List<WorldPoint> copies = new java.util.ArrayList<>();
+		int x = tile.getX(), y = tile.getY();
+		for (int z = 0; z < chunks.length; z++) {
+			for (int cx = 0; cx < chunks[z].length; cx++) {
+				for (int cy = 0; cy < chunks[z][cx].length; cy++) {
+					int chunk = chunks[z][cx][cy];
+					if (chunk == -1 || (chunk >> 24 & 3) != tile.getPlane()
+							|| (chunk >> 14 & 1023) != (x >> 3) || (chunk >> 3 & 2047) != (y >> 3)) continue;
+					int rotation = chunk >> 1 & 3;
+					int tx = SceneGraph.rotateX(rotation, y & 7, x & 7);
+					int ty = SceneGraph.rotateY(rotation, x & 7, y & 7);
+					copies.add(new WorldPoint(baseX + cx * 8 + tx, baseY + cy * 8 + ty, z));
+				}
+			}
+		}
+		return copies;
+	}
+
+	@Override
 	public int[] getMapRegions() {
 		return LoginManager.regionBitPacked;
 	}

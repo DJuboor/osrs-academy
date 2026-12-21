@@ -156,19 +156,33 @@ public class GroundMarkerPlugin extends Plugin
 			return;
 		}
 
+		// Personal markers are stored where they were clicked, including inside a copy.
+		// getMapRegions names the source map squares of a dynamic scene.
+		if (client.isInInstancedRegion())
+		{
+			for (int x = client.getBaseX() >> 6; x <= (client.getBaseX() + 103) >> 6; x++)
+				for (int y = client.getBaseY() >> 6; y <= (client.getBaseY() + 103) >> 6; y++)
+					loadPersonal(x << 8 | y);
+		}
+		else for (int regionId : regions) loadPersonal(regionId);
+
 		for (int regionId : regions)
 		{
-			log.debug("Loading points for region {}", regionId);
-			for (GroundMarkerPoint point : getPoints(regionId))
-			{
-				WorldPoint worldPoint = WorldPoint.fromRegion(point.getRegionId(), point.getRegionX(), point.getRegionY(), point.getZ());
-				points.add(new ColorTileMarker(worldPoint, point.getColor(), point.getLabel()));
-			}
-			if (config.graardorPack()) TilePacks.add(points, regionId, TilePacks.GRAARDOR);
-			if (config.zilyanaPack()) TilePacks.add(points, regionId, TilePacks.ZILYANA);
-			if (config.krilPack()) TilePacks.add(points, regionId, TilePacks.KRIL);
-			if (config.barrowsPack()) TilePacks.add(points, regionId, TilePacks.BARROWS);
-			if (config.ruinsPack()) TilePacks.add(points, regionId, TilePacks.RUINS);
+			if (config.graardorPack()) TilePacks.add(points, regionId, TilePacks.GRAARDOR, client::sceneCopies);
+			if (config.zilyanaPack()) TilePacks.add(points, regionId, TilePacks.ZILYANA, client::sceneCopies);
+			if (config.krilPack()) TilePacks.add(points, regionId, TilePacks.KRIL, client::sceneCopies);
+			if (config.barrowsPack()) TilePacks.add(points, regionId, TilePacks.BARROWS, client::sceneCopies);
+			if (config.ruinsPack()) TilePacks.add(points, regionId, TilePacks.RUINS, client::sceneCopies);
+		}
+	}
+
+	private void loadPersonal(int regionId)
+	{
+		log.debug("Loading points for region {}", regionId);
+		for (GroundMarkerPoint point : getPoints(regionId))
+		{
+			WorldPoint worldPoint = WorldPoint.fromRegion(point.getRegionId(), point.getRegionX(), point.getRegionY(), point.getZ());
+			points.add(new ColorTileMarker(worldPoint, point.getColor(), point.getLabel()));
 		}
 	}
 
