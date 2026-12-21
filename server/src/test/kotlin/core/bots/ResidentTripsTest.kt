@@ -16,6 +16,7 @@ import platform.agent.nav.NavTicker
 import platform.bots.minigames.Route
 import platform.bots.minigames.Scan
 import platform.bots.world.WorldBots
+import platform.bots.world.BankApproach
 
 class ResidentTripsTest {
     companion object {
@@ -24,7 +25,7 @@ class ResidentTripsTest {
             core.game.ge.GEDB.init(java.io.File.createTempFile("residents", ".db").apply { deleteOnExit() }.absolutePath)
             ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin())
             ClassScanner.loadContentInterface(NavTicker())
-            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317))
+            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317, 12084, 12598))
         }
     }
 
@@ -89,6 +90,28 @@ class ResidentTripsTest {
             assertFalse(p.inventory.contains(315, 1))
             assertTrue(p.location.withinDistance(home.bank, 3), details)
         } finally { spot.clear() }
+    }
+
+    @Test fun visitorsCanTakeAResidentsDestinationBeforeItGetsThere() {
+        TestUtils.getMockPlayer("BoothVisitor").use { visitor ->
+            for (home in WorldBots.HOMES.filter { it.name == "ge" || it.name == "falador" }) {
+                val start = (-5..5).flatMap { x -> (-5..5).map { y -> home.bank.transform(x, y, 0) } }
+                    .first { home.free(it) && !it.withinMaxnormDistance(home.bank, 2) }
+                val bot = WorldBots.spawn(start)
+                assertFalse(home.approach(bot, home.bank, 2))
+                val trip = requireNotNull(BankApproach.of(bot))
+                val target = requireNotNull(trip.destination)
+                core.api.teleport(visitor, target)
+                TestUtils.advanceTicks(2, false)
+                assertFalse(home.free(target, bot), home.name)
+                BankApproach.watch(bot)
+                assertNull(trip.destination, home.name)
+                assertFalse(bot.player.walkingQueue.isMoving)
+                TestUtils.advanceTicks(15, false)
+                home.approach(bot, home.bank, 2)
+                assertNotEquals(target, requireNotNull(trip.destination), home.name)
+            }
+        }
     }
 
     @Test fun minersResumeOnTheRightFloorAfterTheReturnWalkIsInterrupted() {

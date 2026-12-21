@@ -1,6 +1,7 @@
 package platform.bots.world
 
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.Route
 import kotlin.random.Random
@@ -56,7 +57,11 @@ internal class BankApproach(val goal: Location) {
 
         fun watch(bot: MinigameBot) {
             val trip = of(bot) ?: return
-            if (trip.observe(bot.player.location, bot.now)) {
+            val at = trip.destination ?: return
+            // The player can take this tile after the route starts, while the resident is busy walking.
+            val occupied = RegionManager.getLocalPlayers(at, 0).any { it !== bot.player && !it.isArtificial }
+            if (occupied) trip.defer(bot.now)
+            if (occupied || trip.observe(bot.player.location, bot.now)) {
                 Route.stop(bot)
                 bot.player.walkingQueue.reset()
             }
