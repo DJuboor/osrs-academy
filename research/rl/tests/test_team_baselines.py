@@ -166,10 +166,101 @@ def test_duel_guard_prioritises_incoming_projectile_over_weapon_swap():
     class Incoming(dict):
         incoming_ticks = 1 / 8
 
-    for task in ("duel-kits", "duel-byok"):
+    for task in ("duel-kits", "duel-byok", "bounty-hunter", "wilderness", "fight-pit"):
         b = bot(task)
         s = Incoming(incoming_ranged=1, incoming_magic=0, incoming_melee=0)
         v = SimpleNamespace(self=s, opponent=SimpleNamespace(weapon_melee=True, distance=0.1))
         assert b.guard(v) == 2
         s.incoming_ticks = 0
         assert b.guard(v) == 3
+
+
+def test_courtyard_and_wall_have_distinct_paths_linked_by_the_stair():
+    b = bot("castle-wars")
+    b.k = 17
+    b.mask = {"act": [True] * 20, "walk": [True] * 19}
+    b.supplied = True
+    b.col = lambda key: float(key == "own_safe")
+    b.fight = lambda action, reach: False
+    for side, foot, head in ((0, (2417, 3078), (2416, 3075)), (1, (2382, 3129), (2383, 3132))):
+        b.side, b.me, b.post_until = side, foot, 0
+        a = {}
+        assert b.outpost(a) and a == {"act": 10}
+        b.me, a = head, {}
+        assert b.outpost(a) and 1 <= a["walk"] <= 8
+        b.t = b.post_until + 1
+        a = {}
+        assert b.outpost(a) and a == {"act": 10}
+
+
+def test_spread_avoids_a_barrage_pile_and_respects_freeze():
+    b = bot("castle-wars")
+    b.t, b.fl, b.me, b.carrying = 4, 0, (2400, 3104), False
+    b.mask = {"walk": [False] * 19}
+    ally, mage = [0] * 19, [0] * 19
+    ally[0] = ally[1] = mage[0] = mage[13] = 1
+    b.slots = [ally, mage]
+    assert not b.spread({})
+    b.mask["walk"] = [True] * 19
+    a = {}
+    assert b.spread(a) and 1 <= a["walk"] <= 8
+    assert not b.spread({})
+
+
+def test_scout_pairs_get_opposite_edges_regardless_of_seat_numbers():
+    b = bot("stealing-creation")
+    b.team["roles"] = {1: "fighter", 3: "gatherer", 9: "fighter"}
+    b.role = "fighter"
+    for blue in (True, False):
+        b.team["blue"] = blue
+        targets = set()
+        for seat in (1, 9):
+            b.seat = seat
+            targets.add(b.edge(b.assignment()))
+        assert targets == {(9, 86), (86, 9)}
+
+
+def pvp_view():
+    from types import SimpleNamespace
+
+    class Row(dict):
+        __getattr__ = dict.__getitem__
+
+    own = Row(hitpoints=1, max_hitpoints=1, incoming_ticks=0, prayer=1, ticks_to_next_attack=0,
+              weapon_ranged=True, weapon_magic=False, under_opponent=False)
+    enemy = Row(weapon_melee=True, weapon_ranged=False, weapon_magic=False, distance=0.1, hitpoints=0.6,
+                protect_melee=False, protect_magic=False, protect_missiles=False, frozen_ticks=0, ticks_to_next_attack=0)
+    masks = {k: [False] * n for k, n in dict(walk=12, attack=4, melee=6, mage=3, food=2, karambwan=2,
+                                             potion=7, prayer=5, bounty=4, wild=7, move=5, farcast=7).items()}
+    masks["attack"][2] = masks["attack"][3] = masks["melee"][1] = masks["melee"][3] = True
+    return SimpleNamespace(tick=0, self=own, opponent=enemy, mask=masks, wild=Row(opp_teleblocked=0))
+
+
+def test_special_requires_reach_and_timer_and_checks_the_current_prayer():
+    for task in ("duel-kits", "duel-byok", "bounty-hunter", "wilderness"):
+        v, b = pvp_view(), bot(task)
+        v.opponent["distance"] = 0.5
+        assert b.step(v)["attack"] == 2
+        v.opponent.update(distance=0.1, protect_melee=True)
+        assert b.step(v)["attack"] == 2
+        v.opponent["protect_melee"] = False
+        v.self["ticks_to_next_attack"] = 0.5
+        assert b.step(v).get("melee") != 3
+        v.self["ticks_to_next_attack"] = 0
+        assert b.step(v)["melee"] == 3
+
+
+def test_a_failed_teleblock_leaves_a_window_for_combat_and_a_frozen_target_allows_spacing():
+    v, b = pvp_view(), bot("wilderness")
+    v.mask["wild"][3] = True
+    assert b.step(v)["wild"] == 3
+    v.tick = 4
+    assert b.step(v)["attack"] == 3
+    v.tick = 5
+    v.opponent["frozen_ticks"] = 0.5
+    v.self["ticks_to_next_attack"] = 0.5
+    v.mask["walk"][11] = True
+    a = b.step(v)
+    assert a["walk"] == 11 and "attack" not in a
+    v.tick = 6
+    assert not b.step(v).get("walk")

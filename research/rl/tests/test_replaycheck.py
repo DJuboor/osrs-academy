@@ -173,3 +173,15 @@ def test_barrier_clear_is_not_an_omitted_update():
     assert check.audit(tape, body) == ["wrong barrier scenery at frame 2"]
     frames[2]["barriers"] = []
     assert check.audit(tape, body) == []
+
+
+def test_field_counts_use_whole_rings_real_players_and_new_construction_only():
+    a = [[2, 89, 0, 99], [80, 71, 0, 99], [3, 85, 0, 99]]
+    ring = [[2, 89, 39615, 39619, 8, 0, 1], [3, 89, 39615, 39619, 8, 0, 1]]
+    frames = [dict(a=a, s=dict(size=12, barriers=ring)), dict(a=a), dict(a=a, s=dict(barriers=[]))]
+    tape = dict(task="stealing-creation", seats=2, frames=frames)
+    assert check.field_report(tape) == dict(builds_by_third=[1, 0, 0], tiles_by_team=[1, 1], remote_corner_visitors=1)
+    team = [[2396, 3106, 0, 99], [2397, 3106, 0, 99], [2395, 3107, 0, 99], [2399, 9499, 0, 99]]
+    frame = dict(a=team, e=[["s", 0], ["s", 3]])
+    assert check.field_report(dict(task="castle-wars", seats=4, frames=[frame])) == dict(
+        builds_by_third=None, swings=dict(island=1, tunnel=1), middle_player_ticks=3, with_adjacent_ally=2)

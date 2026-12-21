@@ -174,6 +174,56 @@ def verify_export(encoded: str, recording: str, tape: dict) -> None:
         raise ValueError(f"{recording}: " + ", ".join(issues))
 
 
+def field_report(tape: dict) -> dict:
+    """Measure routes and construction from practice frames. These numbers never contribute to score."""
+    frames, seats = tape["frames"], tape["seats"]
+    castle = tape["task"] == "castle-wars"
+    tiles = [set(), set()]
+    scouts = set()
+    swings = Counter()
+    builds = [0, 0, 0]
+    standing = set()
+    observed = False
+    width = 0 if castle else frames[0]["s"]["size"] * 8
+    middle = stacked = 0
+    for i, f in enumerate(frames):
+        s = f.get("s", {})
+        if ("bars" if castle else "barriers") in s:
+            observed = True
+            # One SC ring has many segments. Its model also changes as it takes damage.
+            current = {b[0] for b in s["bars"]} if castle else {(b[4], b[5]) for b in s["barriers"]}
+            builds[min(2, 3 * i // len(frames))] += len(current - standing)
+            standing = current
+        people = f["a"][:seats]
+        if not castle:
+            # The tape uses contiguous team halves for SC, alternating seats for Castle Wars.
+            for j, (x, y, _, hp, *_) in enumerate(people):
+                if hp <= 0 or not (0 <= x < width and 0 <= y < width):
+                    continue
+                tiles[int(j >= seats // 2)].add((x, y))
+                if min(x, y) < 20 and max(x, y) >= width - 20:
+                    scouts.add(j)
+            continue
+        for j, (x, y, z, hp, *_) in enumerate(people):
+            if hp <= 0 or z or not (2391 <= x <= 2408 and abs(y - 3104) <= 9):
+                continue
+            middle += 1
+            stacked += any(k != j and k % 2 == j % 2 and not v[2] and v[3] > 0
+                           and max(abs(v[0]-x), abs(v[1]-y)) <= 1 for k, v in enumerate(people))
+        for event in f.get("e", ()):
+            if event[0] != "s" or not 0 <= event[1] < seats:
+                continue
+            x, y, z = people[event[1]][:3]
+            if y > 9000:
+                swings["tunnel"] += 1
+            if not z and (2394 <= x <= 2397 and 3105 <= y <= 3108 or 2402 <= x <= 2405 and 3099 <= y <= 3102):
+                swings["island"] += 1
+    report = {"builds_by_third": builds if observed else None}
+    if castle:
+        return report | {"swings": dict(swings), "middle_player_ticks": middle, "with_adjacent_ally": stacked}
+    return report | {"tiles_by_team": list(map(len, tiles)), "remote_corner_visitors": len(scouts)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tape", type=Path)
@@ -181,6 +231,8 @@ def main() -> None:
     args = parser.parse_args()
     with gzip.open(args.tape) as f, gzip.open(args.body) as g:
         tape, body = json.load(f), json.load(g)
+    if tape["task"] in ("castle-wars", "stealing-creation") and tape["frames"]:
+        print(json.dumps(field_report(tape)))
     if tape["task"] == "castle-wars":
         print("Longest mixed stack without a swing (duration, start frame, tile)", longest_standoff(tape["frames"]))
     issues = audit(tape, body)

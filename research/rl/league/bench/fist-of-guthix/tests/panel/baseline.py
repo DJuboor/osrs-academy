@@ -92,8 +92,14 @@ class Bot:
             elif mask["move"][11]:
                 a["move"] = 11
             return a
-        if melee and s.frozen > 0 and dist <= 2 and g.house_open > 0.5 and mask["fog"][3]:  # frozen beside the melee
+        # Break sight when pinned or when the stone has sapped defence against sustained ranged fire.
+        pinned = melee and s.frozen > 0 and dist <= 2
+        pressured = seen and dist <= 7 and hp < 0.48 and s.defence_drained > 0.2
+        if (pinned or pressured) and g.house_open > 0.5 and mask["fog"][3]:
             a["fog"] = 3
+            return a
+        if pressured and not melee and g.house_open and g.fist_distance * 48 > 3 and mask["move"][10]:
+            a["move"] = 10
             return a
         if dist <= 1 and hp < 0.3 and mask["fog"][6] and g.house_open < 0.5:
             a["fog"] = 6
@@ -124,12 +130,15 @@ class Bot:
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         if not open_:
             return a
-        spec = next((k for k in SPECS if o.hitpoints < 0.65 and mask["attack"][3] and mask["melee"][k]), None)
+        spec = next((k for k in SPECS if o.distance * 48 <= 2 and (o.hitpoints < 0.7 or s.special >= 0.99) and mask["attack"][3] and mask["melee"][k]), None)
         if spec is not None and not o.protect_melee:
             a["attack"], a["melee"] = 3, spec
             return a
         ice = next((x for x in open_ if x == (1, "mage", 1)), None)
-        if ice and o.frozen <= 0 and not o.protect_magic and o.distance * 48 > 1:
+        blood = next((x for x in open_ if x == (1, "mage", 2)), None)
+        if blood and s.hitpoints < 0.68 and not o.protect_magic and o.frozen > 0:
+            pick = blood
+        elif ice and o.frozen <= 0 and not o.protect_magic and o.distance * 48 > 1:
             pick = ice
         else:
             fits = [x for x in open_ if not o[PROTECTS[x[0]]] and not (x[1] == "mage" and x[2] == 1 and o.frozen > 0)]

@@ -60,6 +60,14 @@ class Bot:
         self.move_by = self.build_by = self.restock_by = self.next_drink = 0
         self.changed = False
         self.last_take = {}
+        self.next_build = self.explore_by = 0
+
+    def assignment(self):
+        # Work from the actual roster. The cheap teams have different numbers of specialists.
+        return sum(role == self.role and seat < self.seat for seat, role in self.team["roles"].items())
+
+    def edge(self, lane):
+        return (9, 86) if (lane % 2 == 0) == self.team["blue"] else (86, 9)
 
     # ---- the team ----
     def report(self, s, sc):
@@ -162,6 +170,9 @@ class Bot:
             return a
         if mask["act"][2]:
             return {"act": 2}
+        if s.at_table and self.still >= 3 and not self.clay(s):
+            self.home = False
+            return self.through_field(s, mask, True) or {}
         if mask["act"][9]:
             return {"act": 9}
         return {"go": 16} if mask["go"][16] else {}
@@ -169,6 +180,9 @@ class Bot:
     def trip(self, s, mask, clay):
         """A full pack (or clay with the clock nearly out): shaped at a kiln, then banked; None while it gathers. A
         gatherer with four clay of a class above its tools goes to the kiln for that class's tools first."""
+        builder = self.role == "gatherer" and self.assignment() < (4 if self.route_tick < 1250 else 6) and self.route_tick >= self.next_build
+        if builder and clay >= 8 and self.sites.own_barriers < 0.9 and s.time_left > 0.07:
+            self.home = True
         if s.free <= 0 or clay >= 14 or (clay > 0 and s.time_left < 0.05):
             self.home = True
         elif s.free >= 1:  # an empty pack (a death empties it) has nothing to bank
@@ -186,21 +200,27 @@ class Bot:
         if not self.home:
             return None
         # Craft a matching set of four before leaving the kiln for a defensible site.
-        if self.seat % 4 == 0 and not s.in_base and self.role == "gatherer":
-            # Leave kilns accessible. Take four pieces to a deposit away from the team entrance.
-            on_site = min(round(s.x*64),round(s.y*64)) > 16 or abs(s.x-s.y)*64 > 24
-            if mask["act"][25] and on_site and self.sites.kiln_distance * 64 > 6:
-                self.build_by = 0
-                return {"act": 25}
-            if s.barriers * 28 >= 3.9 and mask["go"][22]:
+        if builder and not s.in_base and self.sites.own_barriers < 0.99 and s.time_left > 0.04:
+            x, y = round(s.x*64), round(s.y*64)
+            lane = self.assignment()
+            # Protect the side deposits and the forward approaches. Keep the team kilns clear.
+            if round(s.barriers * 28) >= 4:
                 if not self.build_by:
-                    self.build_by = self.route_tick + 32
+                    self.build_by = self.route_tick + 68
+                exposed = abs(x-y) > 28 if lane < 2 else min(x,y,95-x,95-y) >= 17
+                if exposed and self.sites.kiln_distance * 64 > 6 and mask["act"][25]:
+                    self.build_by = 0
+                    self.next_build = self.route_tick + 90
+                    return {"act": 25}
                 if self.route_tick < self.build_by:
-                    if self.sites.kiln_distance * 64 <= 6 or not on_site:
-                        goal = (48, 48) if self.seat % 8 else self.enemy_base()
-                        return self.walk(s, mask, *goal)
-                    return {"go": 22}
-            elif clay and s.at_kiln and mask["make"][24] and (s.barriers or any(s[f"clay{c}"] * 28 >= 3.9 for c in range(1,6))):
+                    if exposed and self.sites.kiln_distance * 64 > 7 and mask["go"][22] and self.still < 3:
+                        return {"go": 22}
+                    goal = self.edge(lane) if lane < 2 else ((35, 54) if lane == 2 else (59, 40))
+                    return self.walk(s, mask, *goal)
+                self.build_by = 0
+                self.next_build = self.route_tick + 65
+            elif clay and s.at_kiln and mask["make"][24] and any(
+                    round(s[f"clay{c}"] * 28) + round(s.barriers * 28) >= 4 for c in range(1, 6)):
                 return {"make": 24}
         if clay > 0 and s.time_left >= 0.06 and s.in_base < 0.5:
             got = self.kiln(s, mask, self.shape_order(s))
@@ -275,13 +295,21 @@ class Bot:
         trip = self.trip(s, mask, clay)
         if trip is not None:
             return trip
-        if mask["act"][7]:
-            return {"act": 7}
         a2 = self.through_field(s, mask, True)
         if a2 is not None:
             return a2
         if s.gathering > 0.5:
             return a
+        # A pair of prospectors work outwards after gearing up, then mine the best nearby class.
+        lane = self.assignment()
+        if lane < 2 and self.route_tick > 100 and not clay and s.time_left > 0.09:
+            if self.route_tick >= self.explore_by + 155:
+                self.explore_by = self.route_tick + 56
+            if self.route_tick < self.explore_by:
+                tx, ty = self.edge(lane)
+                if max(abs(s.x*64-tx), abs(s.y*64-ty)) > 10:
+                    return self.walk(s, mask, tx, ty)
+                self.explore_by = self.route_tick
         c = self.pick_class(s, sc, mask)
         if c is None:
             return a
@@ -324,8 +352,6 @@ class Bot:
         trip = self.trip(s, mask, clay)
         if trip is not None:
             return trip
-        if mask["act"][7]:
-            return {"act": 7}
         a2 = self.through_field(s, mask, True)
         if a2 is not None:
             return a2
@@ -361,6 +387,14 @@ class Bot:
 
     def roam(self, s, mask, tick, here, carriers):
         """Toward the nearest enemy a seat of the team saw lately (carrying clay first), else the enemy's base."""
+        lane = self.assignment()
+        if lane < 2 and (tick + 43 * lane) % 240 < 156:
+            # Local enemies still take priority. Don't drag both scouts into every mid-field call.
+            x, y = self.edge(lane)
+            shift = (0, 18, 38, 18)[(tick // 45) % 4]
+            if max(abs(here[0]-x), abs(here[1]-y)) > 42:
+                shift = 0
+            return self.walk(s, mask, x + (shift if x < 48 else -shift), y)
         seen = self.team["seen"]
         pts = [(p, v) for p, v in seen.items() if v[0] >= tick - 15 and (v[1] > 0 or not carriers)]
         if not pts and carriers:
@@ -404,9 +438,11 @@ class Bot:
         clay = self.clay(s)
         if clay >= 6 or (clay and (s.at_kiln or s.free <= 0)):
             return self.kiln(s, mask, order)
-        if s.gathering:
+        if s.gathering and self.still < 45:
             return {}
-        if mask["act"][1]:
+        if self.still > 40 and clay:
+            return self.kiln(s, mask, order)
+        if mask["act"][1] and self.still < 40:
             return {"act": 1}
         return {"go": 10} if mask["go"][10] else None
 
@@ -415,8 +451,6 @@ class Bot:
         e = self.eat(s, mask)
         if e:
             return e
-        if mask["act"][7]:
-            return {"act": 7}
         armed = s.weapon_class > 0
         # Return for a higher-class set when workers have stocked the corresponding tables.
         style = self.seat % 3
@@ -476,7 +510,7 @@ class Bot:
         if clay > 0 and s.free <= 0:
             return self.bank(s, mask)
         hp_out = s.hitpoints < 0.35 and round(s.food * 28) == 0
-        if hp_out:
+        if hp_out and sc.store_food and not s.in_base:
             return self.bank(s, mask)
         a2 = self.through_field(s, mask, True)
         if a2 is not None:
@@ -524,7 +558,8 @@ class Bot:
         e = self.eat(s, mask)
         if e:
             return e
-        if mask["act"][7]:
+        # Repeated attempts to equip a spare stack must not strand a seat at the table.
+        if mask["act"][7] and (self.still < 4 or self.still % 9 == 0):
             if s.in_base and self.role == "fighter":
                 self.changed = True
             return {"act": 7}
@@ -540,9 +575,11 @@ class Bot:
                 return {"go": 21}
         if s.bashing and not s.attackers:
             return {}
+        if mask["act"][26] and view.sc.barrier_own and view.sc.barrier_hp < 0.55 and not s.in_combat:
+            return {"act": 26}
         if mask["act"][27] and self.still >= 3 and not s.gathering:
             return {"act": 27}
-        if mask["act"][28] and self.role == "fighter" and not s.in_combat and not self.attackers(view.players):
+        if mask["act"][28] and (self.role == "fighter" or self.still >= 5 and not s.gathering) and not s.in_combat and not self.attackers(view.players):
             return {"act": 28}
         if self.role == "thief":
             return self.thief(view, a, tick)

@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""The duel-byok baseline, held at 1000: the scripted fighter of rs_rl.policies.MacroBaseline on the bot view, in the
-bracket's anchor kit (it brings no team of its own: teams.json holds the anchors).
-
-Pray against the expected attack, use a ready special on a short approach, prefer open melee
-up close and step away from a frozen opponent between swings. Eat and restore while fighting."""
+"""The duel-byok baseline. Protect against incoming hits, switch on the swing, and separate after a freeze.
+Combines food with a fast second eat under burst pressure and restores after brewing."""
 
 # (attack, its kind's head, kind): ice barrage, range, melee with the set's weapon, blood barrage
 STYLES = ((1, "mage", 1), (2, None, 0), (3, "melee", 1), (1, "mage", 2))
@@ -12,7 +9,9 @@ PROTECTS = {1: "protect_magic", 2: "protect_missiles", 3: "protect_melee"}  # wh
 
 class Bot:
     def __init__(self):
-        self.pick = None  # the style of its last swing (STYLES)
+        self.pick = None
+        self.brewed = False
+        self.next_boost = self.next_escape = 0
 
     def guard(self, view):
         """Protect against the hit about to land, then the opponent's visible weapon."""
@@ -34,35 +33,69 @@ class Bot:
         a = {}
         a["prayer"] = next((k for k in (self.guard(view), 1, 2, 3, 4) if mask["prayer"][k]), 0)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
-        if hp < 0.5 and mask["food"][1]:
-            a["food"] = 1
-        if hp < 0.34 and mask["karambwan"][1]:
-            a["karambwan"] = 1
-        low_prayer = s.prayer * 99 < 15
-        a["potion"] = next((k for k, want in ((2, low_prayer), (6, low_prayer), (1, hp < 0.4), (3, True), (4, True), (5, True))
-                            if want and mask["potion"][k]), 0)
-        open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
-        fits = [(att, head, kind) for att, head, kind in open_
-                if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen_ticks > 0)]
-        if self.pick in open_ and s.ticks_to_next_attack * 8 > 1:  # its gear stays on between its swings
-            fits = [self.pick]
-        close = o.distance * 10 <= 1.5
+        distance = o.distance * 10
+        close = distance <= 1.5
         ready = s.ticks_to_next_attack * 8 <= 1
-        # A special can initiate the short approach. Never run across the arena with a spec weapon out.
+        threat = (close and o.weapon_melee and o.ticks_to_next_attack * 8 <= 1) or 0 < s.incoming_ticks * 8 <= 1
+        if hp < (0.68 if threat else 0.51) and mask["food"][1]:
+            a["food"] = 1
+        if hp < (0.49 if threat else 0.34) and mask["karambwan"][1]:
+            a["karambwan"] = 1
+        low = s.prayer * 99 < 15
+        if hp < (0.41 if threat else 0.30) and mask["potion"][1]:
+            self.brewed = True
+            a["potion"] = 1
+        elif (self.brewed or low) and mask["potion"][2]:
+            self.brewed = False
+            a["potion"] = 2
+        elif low and mask["potion"][6]:
+            a["potion"] = 6
+        elif view.tick >= self.next_boost and distance <= 8:
+            # Don't spend all the boosts at the opening, or range pots on a melee-only loadout.
+            options = (4, 3, 5) if close or not mask["attack"][2] else (5, 4, 3)
+            for k in options:
+                if mask["potion"][k] and mask["attack"][2 if k == 5 else 3]:
+                    a["potion"] = k
+                    self.next_boost = view.tick + 12
+                    break
+        open_ = [x for x in STYLES if mask["attack"][x[0]] and (x[1] is None or mask[x[1]][x[2]])]
+        # Avoid showing a special weapon during cooldown or chasing a distant target into a freeze.
         spec = next((k for k in (6, 3, 2, 5, 4, *range(7, len(mask["melee"])))
-                     if ready and k < len(mask["melee"]) and o.distance * 10 <= 2
-                     and (not o.protect_melee or o.hitpoints < 0.65 or close and s.ticks_to_next_attack == 0) and mask["attack"][3] and mask["melee"][k]), None)
-        if close and ready:
-            fits.sort(key=lambda x: (x[0] == 2, x[0] != 3))
-        if close and o.frozen_ticks > 0 and not ready and mask["move"][3]:
-            away = next((k for k in (3, 2, 4, 1) if mask["farcast"][k]), None)
-            if away:
-                a["move"], a["farcast"] = 3, away
-        if spec is not None:
+                     if k < len(mask["melee"]) and mask["melee"][k]), None)
+        if ready and distance <= 2 and mask["attack"][3] and spec and (not o.protect_melee or o.hitpoints < 0.28):
             a["attack"], a["melee"] = 3, spec
-        elif fits or open_:
-            att, head, kind = self.pick = (fits or open_)[0]
-            a["attack"] = att
-            if head:
-                a[head] = kind
+            return a
+        if ready and len(mask["attack"]) > 5 and mask["attack"][5] and not o.protect_missiles and o.hitpoints < 0.68:
+            a["attack"] = 5
+            return a
+        if not ready and close and o.frozen_ticks > 0:
+            if not o.protect_melee and mask["move"][2] and s.ticks_to_next_attack * 8 > 2:
+                a["move"] = 2
+            elif mask["move"][3]:
+                away = next((k for k in (3, 2, 4, 1) if mask["farcast"][k]), None)
+                if away:
+                    a["move"], a["farcast"] = 3, away
+        elif not ready and s.under_opponent and mask["move"][1]:
+            a["move"] = 1
+        if not open_:
+            return a
+        def priority(x):
+            att, head, kind = x
+            if att == 3 and not close:
+                return 5
+            if o[PROTECTS[att]]:
+                return 4
+            if att == 3:
+                return 0
+            if head == "mage":
+                if kind == 1:
+                    return 0 if not o.frozen_ticks else 3
+                return 0 if hp < 0.72 else 2
+            return 1
+        if ready or self.pick not in open_:
+            self.pick = min(open_, key=priority)
+        att, head, kind = self.pick
+        a["attack"] = att
+        if head:
+            a[head] = kind
         return a

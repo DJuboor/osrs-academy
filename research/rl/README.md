@@ -265,6 +265,8 @@ Known failures:
 
 ## 🧪 Testing
 
+The [minigame bot upgrade draft](league/minigame-bots.md) maps the Bench tactics to game scripts and includes the public roster test command.
+
 Run these checks from the repository root. Start with the smallest check that exercises the change.
 
 | Command | Evidence |

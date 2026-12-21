@@ -68,6 +68,10 @@ class Bot:
     def prayer(self, view, foes):
         """Against the style most of the enemies attacking it swing; with none, its focus's next swing."""
         s, o, c = view.self, view.opponent, view.clanwars
+        if 0 < s.incoming_ticks * 8 <= 1:
+            for i, style in enumerate(("melee", "ranged", "magic")):
+                if s["incoming_" + style]:
+                    return PRAYERS[i]
         hitting = [k for k in foes if c[f"foe{k}_attacking_me"] > 0.5]
         if hitting:
             counts = [sum(c[f"foe{k}_{w}"] > 0.5 for k in hitting) for w in WEAPONS]
@@ -79,7 +83,7 @@ class Bot:
         return PRAYERS[style]
 
     def step(self, view):
-        s, o, mask, c = view.self, view.opponent, view.mask, view.clanwars
+        s, mask, c = view.self, view.mask, view.clanwars
         tick = view.tick
         a = {}
         if self.start is None and max(abs(c.x), abs(c.y)) * 32 <= 24:  # on the field (the countdown holds it off it)
@@ -107,15 +111,15 @@ class Bot:
                 self.clan["call"] = (tick, spots[mine])
         a["prayer"] = next((k for k in (self.prayer(view, foes), 1, 2, 3, 4) if mask["prayer"][k]), 0)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
-        if hp < 0.5 and mask["food"][1]:
+        hitting = sum(1 for k in foes if c[f"foe{k}_attacking_me"] > 0.5)
+        if hp < (0.72 if hitting >= 3 else 0.5) and mask["food"][1]:
             a["food"] = 1
-        if hp < 0.34 and mask["karambwan"][1]:
+        if hp < (0.52 if hitting >= 3 else 0.34) and mask["karambwan"][1]:
             a["karambwan"] = 1
         low_prayer = s.prayer * 99 < 15
         a["potion"] = next((k for k, want in ((2, low_prayer), (6, low_prayer), (1, hp < 0.4), (3, True), (4, True), (5, True))
                             if want and mask["potion"][k]), 0)
         out = not mask["food"][1] and not mask["karambwan"][1] and not mask["potion"][1]
-        hitting = sum(1 for k in foes if c[f"foe{k}_attacking_me"] > 0.5)
         if hp < RETREAT and (out or hitting >= 2) and mine is not None and mask["walk"][11]:
             a["walk"] = 11
             return a
@@ -140,24 +144,31 @@ class Bot:
             if d:
                 a["walk"] = d
                 return a
+        if mine is None:
+            return a
+        # Target and attack resolve together. The opponent view still describes last tick's focus.
+        distance = c[f"foe{mine}_distance"] * 32
+        health = c[f"foe{mine}_hitpoints"]
+        frozen = c[f"foe{mine}_frozen"] > 0
+        protects = {att: c[f"foe{mine}_{column}"] > 0.5 for att, column in PROTECTS.items()}
         open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
         fits = [(att, head, kind) for att, head, kind in open_
-                if not o[PROTECTS[att]] and not (head == "mage" and kind == 1 and o.frozen_ticks > 0)]
+                if not protects[att] and not (head == "mage" and kind == 1 and frozen)]
         if self.pick in open_ and s.ticks_to_next_attack * 8 > 1:  # its gear stays on between its swings
             fits = [self.pick]
-        close = o.distance * 10 <= 1.5
+        close = distance <= 1.5
         ready = s.ticks_to_next_attack * 8 <= 1
         # A special can initiate the short approach. Never run across the arena with a spec weapon out.
         spec = next((k for k in (6, 3, 2, 5, 4, *range(7, len(mask["melee"])))
-                     if k < len(mask["melee"]) and ready and o.distance * 10 <= 3
-                     and (not o.protect_melee or o.hitpoints < 0.4) and mask["attack"][3] and mask["melee"][k]), None)
+                     if k < len(mask["melee"]) and ready and distance <= 3
+                     and (not protects[3] or health < 0.4) and mask["attack"][3] and mask["melee"][k]), None)
         if close and ready:
             fits.sort(key=lambda x: (x[0] == 2, x[0] != 3))
         if not close and self.lane % 3 == 1:
             fits.sort(key=lambda x: x[0] != 2)
-        if mine is not None and clump(mine) >= 1 and spec is None and not close and not o.protect_magic and (self.lane % 3 == 0 or o.frozen_ticks <= 0):
+        if clump(mine) >= 1 and spec is None and not close and not protects[1] and (self.lane % 3 == 0 or not frozen):
             ice, blood = (1, "mage", 1), (1, "mage", 2)
-            pick = ice if ice in open_ and o.frozen_ticks <= 0 and not o.protect_magic else blood if blood in open_ else None
+            pick = ice if ice in open_ and not frozen and not protects[1] else blood if blood in open_ else None
             if pick:
                 a["attack"], a["mage"] = 1, pick[2]
                 return a

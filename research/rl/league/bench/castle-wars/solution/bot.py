@@ -19,10 +19,11 @@ tunnellers, seven attackers, two healers and three hunters.
 - Attackers take an explosive potion and go in by the front door (opened where it is shut), blowing up, burning or
   hacking down the barricades in their way, and fight round their carrier on its way home.
 - Healers bandage hurt teammates beside them and go with the attack.
-- Hunters hold the field's middle and go with a carrier of their own.
+- Hunters watch the wall and the island ramps before redeploying. One attacker takes the direct tunnel
+  while the other two tunnel seats alternate between the island hatches and the castle ladders.
 
 Every seat takes the standard act whenever it opens (take the enemy's, capture at its own stand, pick one up), prays
-against the style that hits it, eats, drinks and uses its bandages, takes four bandages in the respawn room, and
+against the style that hits it, eats, drinks and uses its bandages, restocks bandages in batches in the respawn room, and
 fights the enemy its team has called (a carrier first, then one hitting it, then the most hurt) with a style its focus
 is not protecting. A team shares what its seats see (TEAMS): its carrier, the enemy's carrier, its calls, the gate.
 While its own standard is away the guards, hunters, healers and the attackers not escorting a carrier go after it,
@@ -40,6 +41,15 @@ WORN = {1: "weapon_magic", 2: "weapon_ranged", 3: "weapon_melee"}
 PRAY = {0: 3, 1: 2, 2: 1}  # an incoming weapon style (melee, ranged, magic) -> the prayer head's protection
 ROLES = ("keeper",) * 2 + ("guard",) * 2 + ("flank",) * 2 + ("tunneller",) * 2 + ("attacker",) * 7 + ("healer",) * 2 + ("hunter",) * 3
 DIRS = ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))  # walk 1-8, a step each (a walk takes two)
+# The wall stairs and the island ramps reach raised walkways on logical ground (bridge tiles).
+WALL_UP = ((2417, 3077), (2382, 3130))
+WALL_DOWN = ((2417, 3075), (2382, 3132))
+WALL_POST = ((2421, 3088), (2378, 3119))
+ISLAND_POST = ((2403, 3100), (2396, 3107))
+HATCH = ((2399, 3099), (2400, 3108))
+HATCH_AT = ((2399, 3100), (2400, 3107))
+ISLAND_LADDER = ((2399, 3579), (2400, 3588))
+ISLAND_AT = ((2399, 3578), (2400, 3589))
 MID = (2400, 3104)  # the field's middle, the entry's origin
 UNDER = 480  # a tunnel tile's y in the map below: the entry's (under the field) + 480
 # each team's tiles (Saradomin's, Zamorak's): its large doors, the side door, the gate (the foot of the stair up to the
@@ -130,7 +140,17 @@ class Bot:
             'stats=99,99,99,99,99,99,99;sets=7462,11732,6585,6737,16007,16008,16301,16304/5698/4153;items=;food=385x0;combo=3144x0;pots=0,0,2,0,3,1;boosts=26;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern',
             'stats=99,99,99,99,99,99,99;sets=9185,11283,6585,13870,13873,7462,4131,6733;items=;food=385x0;combo=3144x0;pots=0,0,2,1,4,1;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x550;runes=0;book=modern',
         )
-        return [loadouts[k] + ";quests=" + quests for k in (0, 1, 2, 0, 1, 2, 1, 0, 1, 0, 2, 2, 1, 1, 0, 1, 0, 2, 2, 0)]
+        melee = ("16300,16303", "16302,16305", "4151,11283", "11694", "16301,16304")
+        bows = ("16012", "9185", "16012")
+        team = []
+        for seat, role in enumerate((0, 1, 2, 0, 1, 2, 1, 0, 1, 0, 2, 2, 1, 1, 0, 1, 0, 2, 2, 0)):
+            kit = loadouts[role]
+            if role == 1:
+                kit = kit.replace("16301,16304", melee[seat % len(melee)])
+            elif role == 2:
+                kit = kit.replace("9185", bows[seat % len(bows)])
+            team.append(kit + ";quests=" + quests)
+        return team
 
     def __init__(self):
         self.k = 0
@@ -151,6 +171,9 @@ class Bot:
         self.last_tile = None
         self.supplied = False
         self.stock_ticks = self.home_ticks = 0
+        self.post_until = self.next_spread = self.post_ticks = 0
+        self.post = "approach"
+        self.island_route = False
 
     # ---- the view ----
 
@@ -361,6 +384,78 @@ class Bot:
         self.squad = TEAMS.setdefault(Bot.made // TEAM, {"calls": {}, "gate": False, "carrier": None, "foe_carrier": None})
         Bot.made += 1
 
+    def spread(self, a):
+        """Move out of a barrage splash if there's a safer reachable tile. Stagger these steps by seat."""
+        if self.fl or self.carrying or self.t < self.next_spread or (self.t + self.k) % 4:
+            return False
+        allies = []
+        mage = False
+        for sl in self.slots:
+            if not sl[0]:
+                break
+            if sl[5] or sl[16]:
+                continue
+            if sl[1] and sl[6]*32 <= 3:
+                allies.append((round(sl[3]*32), round(sl[4]*32)))
+            elif not sl[1] and sl[13] and sl[6]*32 <= 10:
+                mage = True
+        def danger(x, y):
+            return sum(max(abs(x-u), abs(y-v)) <= 1 for u, v in allies)
+        crowded = danger(0, 0)
+        if not mage or not crowded:
+            return False
+        exits = opens(*self.me)
+        choices = []
+        for d, (x, y) in enumerate(DIRS):
+            if exits >> d & 1 and self.mask["walk"][d+1]:
+                run = 2 if opens(self.me[0]+x, self.me[1]+y) >> d & 1 else 1
+                choices.append((danger(run*x, run*y), (d-self.k)%8, d))
+        if choices and min(choices)[0] < crowded:
+            self.next_spread = self.t + 7
+            return self.walk(a, min(choices)[2]+1)
+        return False
+
+    def outpost(self, a):
+        """A ranged watch on the ramparts or the island. Redeploy when the approach is quiet."""
+        if self.k not in (17, 18, 19) or self.post == "done" or not self.supplied:
+            return False
+        side = self.side
+        if self.col("locked"):
+            return True
+        self.post_ticks += 1
+        if self.k == 17:
+            up, down, post = WALL_UP[side], WALL_DOWN[side], WALL_POST[side]
+            if self.me in dist(post):
+                if not self.post_until:
+                    self.post_until = self.t + 95
+                if self.t >= self.post_until or self.col("own_safe") < 0.5:
+                    return self.climb(a, down, ((2416, 3075), (2383, 3132))[side])
+                if self.fight(a, 9):
+                    return True
+                if dist(post)[self.me] <= 1:
+                    return True
+                return self.go(a, post)
+            if self.post_until or self.post_ticks > 55:
+                self.post_until = 0
+                self.post = "done"
+                return False
+            return self.climb(a, up, ((2417, 3078), (2382, 3129))[side]) or self.walk(a, 15)
+        if self.fl != 0:
+            return self.walk(a, 14)
+        post = ISLAND_POST[side if self.k == 18 else 1-side]
+        if self.me not in dist(post):
+            return self.walk(a, 14)
+        if dist(post)[self.me] <= 1 and not self.post_until:
+            self.post_until = self.t + 72
+        if self.post_until and self.t <= self.post_until:
+            if self.fight(a, 9) or dist(post)[self.me] <= 1:
+                return True
+        if self.post_ticks > 115 or self.post_until and self.t > self.post_until:
+            self.post_until = 0
+            self.post = "done"
+            return False
+        return self.go(a, post)
+
     def step(self, view):
         if not self.t:
             self.join()
@@ -368,9 +463,10 @@ class Bot:
         self.read(view)
         team, mask = self.squad, self.mask
         a = {}
-        if self.col("respawn_room") > 0.5 or self.col("dying") > 0.5:
-            if self.stage != "stock" or self.t == 1:
-                self.life()
+        room = bool(self.col("respawn_room") or self.col("dying"))
+        if room and not getattr(self, "was_home", False):
+            self.life()
+        self.was_home = room
         self.idle = self.idle + 1 if self.last_tile == self.me else 0
         self.last_tile = self.me
         self.carrying = self.col("carrying_theirs") > 0.5 or self.col("carrying_own") > 0.5
@@ -405,6 +501,10 @@ class Bot:
                 x, y = self.me
                 self.walk(a, 1 + min(range(8), key=lambda j: (x+DIRS[j][0]-tx)**2+(y+DIRS[j][1]-ty)**2))
             return a
+        # There's no combat in sanctuary. A visible enemy outside used to keep respawns firing forever.
+        if self.col("respawn_room"):
+            self.walk(a, 15)
+            return a
         if mask["act"][3] and self.fl == 0:
             # a large door shut in its way: opened (the enemy's on the way in, its own on the way home)
             mine = self.col("carrying_theirs") > 0.5 or self.col("carrying_own") > 0.5
@@ -415,14 +515,25 @@ class Bot:
                 a["act"] = 3
                 self.deeds["doors_opened"] += 1
                 return a
-        if self.t < self.hack_until and self.col("barricade_near"):
-            return a
-        if self.idle >= 7 and self.fl == 0 and not self.col("locked") and not self.col("respawn_room"):
-            if self.fight(a, 9):
+        if self.col("barricade_near"):
+            # Hacking is a weak script. A repeated attack, walk or supply click cancels it.
+            if self.t < self.hack_until:
+                if a.get("act") == 2 and self.s.hitpoints < 0.35 * self.s.max_hitpoints:
+                    self.hack_until = 0
+                    return a
+                return {}
+            if (self.carrying or self.idle >= 2 or self.col("explosive_potions") or not self.foes(5)) and not a.get("act") and self.breach(a):
                 return a
-            if self.col("barricade_near") and self.breach(a):
-                return a
-            if self.step_clear(a):
+        else:
+            self.hack_until = 0
+        if not a.get("act") and not self.col("locked") and not self.col("respawn_room"):
+            if self.fl >= 0 and self.idle >= 5 and (self.carrying or not self.foes(8)) and not self.post_until:
+                if self.carrying and self.col("explosive_potions") and mask["act"][16]:
+                    a["act"] = 16
+                    return a
+                if self.role != "keeper" and self.step_clear(a):
+                    return a
+            if self.supplied and self.spread(a):
                 return a
         if self.carrying and self.idle >= 3 and not a.get("act") and self.foes(0) and self.step_clear(a):
             return a
@@ -445,9 +556,11 @@ class Bot:
                 if self.walk(a, 11):
                     return a
         # Leave two runners free to press the flag while escorts and hunters engage.
-        if self.k in (8, 12, 13) and (self.k != 12 or self.col("their_catapult_broken")) and not own_away and not team["carrier"] and self.supplied and self.t % 14 < 11:
+        if self.k in (8, 12, 13) and (self.k != 12 or self.col("their_catapult_broken")) and not own_away and not team["carrier"] and self.supplied and (self.k == 8 or self.t % 14 < 11):
             if self.breach(a) or self.walk(a, 11):
                 return a
+        if self.fl < 0 and self.mining is not None and self.dig(a):
+            return a if a.get("act") in (7, 11) else {}
         if self.fl < 0 and self.fight(a, 8):
             return a
         carrier = team["carrier"]
@@ -460,6 +573,10 @@ class Bot:
             if self.fight(a, 8):
                 return a
             self.walk(a, 11)
+            return a
+        # The third seat always uses the direct castle route, covering the island pair underground.
+        if self.k in (6, 7, 10) and self.stage in ("stock", "down", "through") and not a.get("act"):
+            self.tunneller(a)
             return a
         if self.k == 11 and self.role == "attacker" and not a.get("act") and self.col("own_catapult_broken"):
             if self.take(a, 5, self.col("toolkits")):
@@ -480,12 +597,14 @@ class Bot:
                 if self.k in (4, 5, 12, 13) and self.take(a, 12, self.col("tinderboxes")):
                     return a
             self.supplied = True
+        if not a.get("act") and self.outpost(a):
+            return a
         if self.fl == 0 and not a.get("act") and self.col("respawn_room") < 0.5:
             side = SIDE_OUT[self.side][0] if self.col("own_side_open") else None
             if side and mask["act"][3] and max(abs(x-y) for x,y in zip(self.me, side)) <= 3:
                 a["act"] = 3
                 return a
-            if mask["act"][9] and self.col("barricades") and self.foes(7) and not self.col("in_own_castle") and self.k in (4, 5, 10, 17, 18, 19) and self.t % 6 == 0:
+            if mask["act"][9] and self.col("barricades") and self.foes(8) and not self.col("in_own_castle") and self.k in (3, 4, 5, 9, 10, 14, 15, 16, 18, 19):
                 a["act"] = 9
                 return a
             if self.k == 12 and not self.col("their_catapult_broken") and (self.col("tinderboxes") or self.col("explosive_potions")):
@@ -542,7 +661,7 @@ class Bot:
         if self.role == "guard" and self.t > 68 and not self.foes(10) and not own_away:
             self.hunter(a)
             return a
-        if self.role == "keeper" and self.k == 1 and self.t > 95 and not self.foes(10) and team["gate"] and not own_away:
+        if self.role == "keeper" and self.k == 1 and self.t > 95 and not self.foes(10) and not own_away:
             self.attacker(a)
             return a
         getattr(self, self.role)(a)
@@ -575,7 +694,7 @@ class Bot:
         """Home with the enemy's standard: by the tunnels where it came that way, else the castles' ways."""
         if self.idle >= 2 and not a.get("act") and self.breach(a):
             return
-        if (self.fl < 0 or self.role == "tunneller" or self.k in (8, 13)) and self.tunnel_home(a):
+        if (self.fl < 0 or self.role == "tunneller" or self.k == 13) and self.tunnel_home(a):
             return
         self.walk(a, 11)
 
@@ -607,7 +726,7 @@ class Bot:
             if self.mask["act"][act] and (act != 7 or self.col("explosive_potions") > 0):
                 a["act"] = act
                 if act == 19:
-                    self.hack_until = self.t + 12
+                    self.hack_until = self.t + 23
                 self.deeds[deed] += 1
                 return True
         return False
@@ -786,6 +905,7 @@ class Bot:
             if self.take(a, 11, self.col("pickaxes")) or self.take(a, 7, self.col("explosive_potions")):
                 return
             self.stage = "down" if self.col("pickaxes") > 0 else "go"
+            self.island_route = self.t < 150 or (self.t // 210 + self.side) % 3 == 0
         if self.stage == "go" and self.fl >= 0:
             return self.attacker(a)
         if self.fl < 0:
@@ -797,6 +917,13 @@ class Bot:
                 return
             if self.stage == "down":
                 self.stage = "through"
+            if self.k == 7 and (self.island_route or self.t % 200 < 100):
+                # Surface at the far island hatch and cut off traffic on the bridge.
+                end = 1 - self.side
+                if self.climb(a, ISLAND_LADDER[end], ISLAND_AT[end]):
+                    if a.get("act") == 10:
+                        self.stage = "in"
+                    return
             if self.climb(a, LADDER[1 - self.side], LADDER_AT[1 - self.side]):
                 if a.get("act") == 10:
                     self.stage = "in"
@@ -807,6 +934,11 @@ class Bot:
                 self.stage = "go"
             return
         if self.stage == "down":
+            if self.k == 6 and (self.island_route or self.t % 200 < 100):
+                if self.fl == 0 and self.climb(a, HATCH[self.side], HATCH_AT[self.side]):
+                    return
+                self.walk(a, 14)
+                return
             if self.fl == 0 and self.climb(a, TRAPDOOR[self.side], TRAP_AT[self.side]):
                 return
             self.walk(a, 15)
@@ -828,17 +960,17 @@ class Bot:
                 continue
             if self.mining == k and self.t - self.mine_t < 14:
                 return True  # its swings run on
-            if self.view.fight.moving > 0 or self.view.fight.destination_distance > 0:
+            if self.mask["act"][7] and self.col("explosive_potions") > 0:
+                a["act"] = 7
+                self.deeds["rocks_blown"] += 1
+                return True
+            if self.idle < 3 and (self.view.fight.moving > 0 or self.view.fight.destination_distance > 0):
                 return True  # the walk ends first (a walk's pulse would stop the swings)
             if self.mask["act"][11] and self.col("pickaxes") > 0:
                 a["act"] = 11
                 if self.mining != k:
                     self.deeds["rocks_mined"] += 1
                 self.mining, self.mine_t = k, self.t
-                return True
-            if self.mask["act"][7] and self.col("explosive_potions") > 0:
-                a["act"] = 7
-                self.deeds["rocks_blown"] += 1
                 return True
         self.mining = None
         return False
