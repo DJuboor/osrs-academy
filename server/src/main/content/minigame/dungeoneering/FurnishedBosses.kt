@@ -157,6 +157,10 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
 
     override fun spawned() {
         npc.isWalks = false; npc.setNeverWalks(true)
+        val front = dungeon.map.tile(npc.room, 7, 2)
+        npc.direction = core.game.world.map.Direction.getDirection(dungeon.map.tile(npc.room, 7, 10), front)
+        npc.face(null)
+        npc.faceLocation(front)
         lodestones += listOf(IDLE, IDLE + 1).mapNotNull { id -> FurnishedBosses.find(this, listOf(id)).firstOrNull()?.location }
     }
 
@@ -213,13 +217,13 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
         stopFighting()
         stance = STANCE
         colour = RandomFunction.random(3)
-        animate(npc, Bosses.anim(13451)); npc.graphics(Bosses.gfx(2407))
+        animate(npc, Bosses.anim(13451))
         for (p in party()) sendMessage(p, "Stomp enters a defensive stance. It is currently invulnerable, but no longer protecting the portal's lodestones!")
         charged.fill(false)
         for (i in 0..1) setLodestone(i, CHARGE + 2 * colour + i)
         val free = FurnishedBosses.free(this, 3, 12).shuffled()
         shadows.clear()
-        free.take(11).forEach { SceneryBuilder.add(Scenery(Dg.loc(SHADOW), it, 22, 0), STANCE); shadows += it }
+        free.take(11).forEach { SceneryBuilder.add(Scenery(Dg.loc(SHADOW), it, 22, 0), FALL); shadows += it }
         free.drop(11).take(2).forEach { crystals += DungeonDrops.place(Dg.obj(CRYSTALS[colour]), 1, it) }
     }
 
@@ -243,10 +247,35 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
         if (charged.all { it }) party().forEach { sendMessage(it, "The lodestone has been fully activated.") }
     }
 
+    /** Cover lasts only as long as a real debris object lies between the portal and this tile. */
+    internal fun sheltered(at: Location): Boolean {
+        val from = npc.centerLocation
+        val dx = at.x - from.x
+        val dy = at.y - from.y
+        val steps = maxOf(abs(dx), abs(dy))
+        for (i in 1 until steps) {
+            val x = from.x + Math.round(i * dx.toDouble() / steps).toInt()
+            val y = from.y + Math.round(i * dy.toDouble() / steps).toInt()
+            if (RegionManager.getObject(x, y, at.z, Dg.loc(DEBRIS)) != null) return true
+        }
+        return false
+    }
+
     private fun stanceTick() {
-        if (stance == STANCE - 3) for (s in shadows) {
-            SceneryBuilder.add(Scenery(Dg.loc(DEBRIS), s, 10, 0), 50)
-            for (p in party()) if (p.location == s) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints * 8 / 10), HitsplatType.NORMAL)
+        val elapsed = STANCE - stance + 1
+        if (elapsed == FALL) {
+            party().forEach { sendMessage(it, "Take cover behind fallen rocks before Stomp fires!") }
+            for (s in shadows) {
+                SceneryBuilder.add(Scenery(Dg.loc(DEBRIS), s, 10, 0), 50)
+                for (p in party()) if (p.location == s) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints * 8 / 10), HitsplatType.NORMAL)
+            }
+        }
+        if (elapsed == BEAM && !charged.all { it }) {
+            npc.graphics(Bosses.gfx(2407))
+            for (p in party()) {
+                if (sheltered(p.location)) sendMessage(p, "The fallen rocks shield you from Stomp's beam.")
+                else AbandonedBosses.strike(this, p, CombatStyle.MAGIC, max(CombatStyle.MAGIC, p))
+            }
         }
         if (--stance > 0) return
         if (charged.all { it }) {
@@ -263,6 +292,8 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
 
     companion object {
         const val STANCE = 37
+        const val FALL = 3
+        const val BEAM = FALL + 6
         const val SHADOW = 49269; const val DEBRIS = 49268
         const val IDLE = 49270; const val CHARGE = 49274
         /** Red, green, blue: the crystals and the lodestones they power. */

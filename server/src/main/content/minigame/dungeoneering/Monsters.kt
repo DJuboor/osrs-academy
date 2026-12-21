@@ -34,6 +34,10 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         fight?.spawned()
     }
 
+    // Stomp's model includes the portal behind it. Turning towards a fighter shows
+    // the back of the portal and hides the boss.
+    override fun face(entity: Entity?): Boolean = if (fight is Stomp && entity != null) false else super.face(entity)
+
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: super.getSwingHandler(swing)
     override fun getAudio(index: Int): core.game.node.entity.player.link.audio.Audio? = MonsterSounds.audio(name, index) ?: super.getAudio(index)
     override fun getAttackAudio(style: core.game.node.entity.combat.CombatStyle?): core.game.node.entity.player.link.audio.Audio? =

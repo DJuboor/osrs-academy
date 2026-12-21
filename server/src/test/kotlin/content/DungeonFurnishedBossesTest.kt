@@ -60,6 +60,25 @@ class DungeonFurnishedBossesTest {
         assertTrue(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.NICE_TO_MEET_YOU_WALL))
     }
 
+    @Test fun stomp_faces_the_room_and_cover_works_only_behind_fallen_debris() = withBoss(Boss.STOMP, "cover") { p, d, f ->
+        val s = f as Stomp
+        val npc = s.npc
+        val toward = core.game.world.map.Direction.getDirection(d.map.tile(npc.room, 7, 10), d.map.tile(npc.room, 7, 2))
+        assertEquals(toward, npc.direction)
+        assertFalse(npc.face(p))
+        s.stand()
+        val rock = npc.centerLocation.transform(toward, 4)
+        val behind = rock.transform(toward, 1)
+        s.shadows.clear()
+        s.shadows.add(rock)
+        repeat(Stomp.FALL - 1) { TestUtils.advanceTicks(1, false) }
+        assertFalse(s.sheltered(behind))
+        TestUtils.advanceTicks(1, false)
+        assertTrue(s.sheltered(behind))
+        assertFalse(s.sheltered(rock))
+        assertTrue(Stomp.BEAM > Stomp.FALL)
+    }
+
     @Test fun stomp_s_lodestones_take_a_bar_only_with_both_crystals_in() = withBoss(Boss.STOMP, "stomp") { p, _, f ->
         val s = f as Stomp
         s.npc.skills.lifepoints = s.npc.skills.maximumLifepoints * 6 / 10
