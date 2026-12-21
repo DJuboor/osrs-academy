@@ -452,7 +452,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 	}
 
 	// the scene's NPCs at the last tick, by list index: one wrapper for each while it stays
-	private java.util.Map<Integer, AcademyNpc> sceneNpcs = new java.util.HashMap<>();
+	java.util.Map<Integer, AcademyNpc> sceneNpcs = new java.util.HashMap<>();
 	private int ticks;
 
 	/** RuneLite's NpcSpawned, NpcChanged (another type) and NpcDespawned: the NPC list against the last tick's. */
