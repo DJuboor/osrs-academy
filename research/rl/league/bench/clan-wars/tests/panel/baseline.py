@@ -1,16 +1,49 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""Clan Wars. Call a target together, but split the approach across both wings and the centre.
-Vary each wave with the visible starting draw. Keep the policy reproducible on the same seed.
-Casters barrage the group worth most from the edge of their reach; bows pile the weakest enemy in theirs.
+"""Clan Wars. A mixed clan: casters freeze, archers hold their weapon's reach, skirmishers throw and then run a frozen
+enemy down with a blade, and anyone with a special weapon to hand uses it up close. The clan calls targets together,
+but each war's draw (read from where its first fighter stands) picks how it comes: which wing leads, who scouts, who trails.
 """
 
 CLANS = {}  # what each clan's seats share: CLANS[made // 20]
 FOES, ALLIES = 20, 19
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))
 WEAPONS = ("weapon_melee", "weapon_ranged", "weapon_magic")
+STYLES = ("melee", "ranged", "magic")
 PRAYERS = (3, 2, 1)  # against melee, ranged, magic
-SPELL, BOW = 100, 49  # a spell's and a bow's reach in tiles, squared
+SPELL = 100  # a spell's reach in tiles, squared
 RECAST = 3  # ticks between two spells
+# A weapon's reach in tiles and ticks between its swings at this arena's speed, where they are not a crossbow's 7 and 3.
+REACH = {868: 5, 13879: 5, 6522: 5, 11230: 5, 11235: 10, 4212: 10}
+SPEED = {868: 1, 11230: 1, 6522: 2, 4212: 2, 4734: 2, 861: 2, 11235: 4}
+SPECIALS = {11694: 2, 14484: 3, 4153: 4, 5698: 5}  # the melee head's option for each special's weapon
+
+TEAMS = {
+    3500: [
+        (6, 'stats=1,20,1,40,1,40,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x8;combo=3144x3;pots=0,0,0,0,7,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (9, 'stats=1,1,1,48,62,40,1;sets=9185,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,7,3;boosts=;eagle=0;mystic=0;smite=0;ammo=9243x70;runes=0;book=modern;quests='),
+        (1, 'stats=1,1,1,48,62,40,1;sets=868,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,7,3;boosts=;eagle=0;mystic=0;smite=0;ammo=868x70;runes=0;book=modern;quests='),
+        (4, 'stats=60,1,40,40,1,43,1;sets=4587,1725,3105,1059,6568,1035,1033,2550/5698;items=;food=385x9;combo=3144x4;pots=1,1,0,0,7,2;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests='),
+    ],
+    6500: [
+        (8, 'stats=1,70,1,99,1,44,94;sets=20994,2414,1704,4712,4714,4708,4097,7462,4156,6731;items=;food=385x7;combo=3144x3;pots=0,0,0,0,8,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (5, 'stats=60,45,70,99,75,44,1;sets=4587,10499,1704,2503,2497,7462,6131,6328,2550,8850/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
+        (4, 'stats=1,45,1,99,90,44,1;sets=9185,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,8,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
+        (3, 'stats=1,45,1,99,90,44,1;sets=868,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,8,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x200;runes=0;book=modern;quests='),
+    ],
+    10000: [
+        (8, 'stats=1,99,1,99,1,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,6889,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140'),
+        (6, 'stats=75,99,99,99,99,70,1;sets=4151,10499,6585,13870,13873,13876,7462,11732,2550,13736/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (4, 'stats=1,99,1,99,99,99,1;sets=9185,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (1, 'stats=1,99,1,99,99,99,1;sets=11235,10499,6585,13870,13873,13876,7462,6328,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=11212x200;runes=0;book=modern;quests='),
+        (1, 'stats=1,99,1,99,99,99,1;sets=868,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x250;runes=0;book=modern;quests='),
+    ],
+    13860: [
+        (8, 'stats=99,99,99,99,99,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,13740,6731/14484;items=;food=385x5;combo=3144x2;pots=0,0,0,0,8,5;boosts=26;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (6, 'stats=99,99,99,99,99,99,99;sets=13899,10499,6585,13870,13873,13876,7462,11732,2550,13740/9185;items=14484;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (3, 'stats=99,99,99,99,99,99,99;sets=9185,10499,6585,13870,13873,13876,7462,11732,2550,13740/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,7,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (3, 'stats=99,99,99,99,99,99,99;sets=11235,10499,6585,13870,13873,13876,7462,11732,2550/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,7,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=11212x250;runes=0;book=modern;quests='),
+    ],
+}
 
 
 class Foe:
@@ -28,29 +61,24 @@ class Foe:
         self.on_me, self.frozen = c[p + "attacking_me"] > 0.5, c[p + "frozen"] > 0.5
         self.piled, self.focus = round(c[p + "attacked"] * 20), c[p + "focus"] > 0.5
 
-TEAMS = {
-    10000: [
-        (5, 'stats=1,99,1,99,1,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,6889,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140'),
-        (5, 'stats=1,99,1,99,99,99,99;sets=9185,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x14;combo=3144x4;pots=0,0,0,3,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (5, 'stats=1,99,1,99,1,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,6889,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140'),
-        (5, 'stats=1,99,1,99,99,99,99;sets=9185,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x14;combo=3144x4;pots=0,0,0,3,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-    ],
-}
-
 
 class Bot:
     made = 0
 
     def __init__(self):
         self.lane = Bot.made % 20
-        self.pick = None  # the melee style of its last swing
-        self.clan = CLANS.setdefault(Bot.made // 20, {"call": None})
+        self.clan = CLANS.setdefault(Bot.made // 20, {"call": None, "swings": {}})
         Bot.made += 1
         self.start = None  # its first tile on the field, from the field's middle
         self.cast = -RECAST  # the tick of its last spell
+        self.felt = [0.0, 0.0, 0.0]  # hits it has lately taken by style, fading
+        self.blade = False  # whether its last swing was a blade's: it stays in hand until the next
+        self.moved = 0  # the tick it last stepped clear
+        self.bow = None  # its bow's reach and ticks a swing, once read from its loadout
 
     def team(self, gold, levels, seats):
-        return [text for n, text in TEAMS.get(levels, ()) for _ in range(n)][:seats] or None
+        # Each kit is dealt evenly over the seats, so every wing and every wave has some of each.
+        return [text for _, _, text in sorted(((j + 0.5) / n, k, text) for k, (n, text) in enumerate(TEAMS.get(levels, ())) for j in range(n))][:seats] or None
 
     def deploy(self, c, tick):
         # Use the first scout's spawn for a shared left/right preference. A different spawn
@@ -63,8 +91,9 @@ class Bot:
         pos = (seat * 7 + draw) % 20
         wing = -1 if draw % 2 else 1
         self.offset = wing * ((pos % 10) * 3 - 13 + (pos // 10) + (draw % 3 - 1) * 2)
-        self.leave = tick + (pos // 10) * 2 + (pos + x) % 3
-        self.peel = tick
+        # The wave: scouts first, the body behind them, a rear guard after; each war's draw says who is which.
+        order = (seat * 3 + draw * 7) % 20
+        self.leave = tick + (0 if order < 5 else 3 if order < 15 else 2 * 3) + (pos + x) % 3
         self.last, self.stuck = None, 0
 
     def advance(self, c, mask, a, tick, target=None):
@@ -111,17 +140,8 @@ class Bot:
         a["walk"] = d + 1
         return a
 
-    def apart(self, c, mask):
-        """The walk that leaves fewest clanmates beside it (a barrage's 3x3 reaches them all), 0 where it stands well."""
-        spots = [(round(c[f"ally{k}_dx"] * 32), round(c[f"ally{k}_dy"] * 32)) for k in range(ALLIES) if c[f"ally{k}_present"] > 0.5]
-
-        def near(x, y):
-            return sum(max(abs(ax - x), abs(ay - y)) <= 1 for ax, ay in spots)
-        here = near(0, 0)
-        if here == 0:
-            return 0
-        best = min((d for d in range(8) if mask["walk"][d + 1]), key=lambda d: (near(*DIRS[d]), (d - self.lane) % 8), default=None)
-        return best + 1 if best is not None and near(*DIRS[best]) < here else 0
+    def crowded(self, c):
+        return any(c[f"ally{k}_present"] > 0.5 and c[f"ally{k}_distance"] * 32 <= 1 for k in range(3))
 
     def shift(self, c, mask, foes, reach, hurt):
         """Between swings: the two-tile step to where more enemies are in reach, fewer clanmates stand beside it
@@ -138,23 +158,39 @@ class Bot:
                 gap = (e.dx - x) ** 2 + (e.dy - y) ** 2
                 if e.style == 0 and gap <= 8:
                     score -= 1
-                elif hurt and e.on_me and gap <= (SPELL, BOW, SPELL)[e.style]:
+                elif hurt and e.on_me and gap <= (SPELL, 49, SPELL)[e.style]:
                     score -= 1
             return score
         here = worth(0, 0)
         best = max((d for d in range(8) if mask["walk"][d + 1]), key=lambda d: (worth(*DIRS[d]), -((d - self.lane) % 8)), default=None)
         return best + 1 if best is not None and worth(*DIRS[best]) > here + 0.5 else 0
 
-    def prayer(self, view, foes):
-        """Against the hit about to land; else the style most of the enemies attacking it swing; with none, the nearest's."""
-        s = view.self
-        if 0 < s.incoming_ticks * 8 <= 1:
-            for i, style in enumerate(("melee", "ranged", "magic")):
-                if s["incoming_" + style]:
-                    return PRAYERS[i]
-        hitting = [e for e in foes if e.on_me] or foes[:1]
-        counts = [sum(e.style == i for e in hitting) for i in range(3)]
-        return PRAYERS[max(range(3), key=lambda i: counts[i])]
+    def watch(self, view, foes, tick):
+        """What the clan calls out: when each seat's focus swings next, by its tile; and the hits this seat has felt."""
+        s, o = view.self, view.opponent
+        for i, style in enumerate(STYLES):
+            self.felt[i] *= 0.85
+            if 0 < s.incoming_ticks * 8 <= 1 and s["incoming_" + style]:
+                self.felt[i] += 1
+        focus = next((e for e in foes if e.focus), None)
+        if focus is not None:
+            self.clan["swings"][(focus.x, focus.y)] = (tick, round(o.ticks_to_next_attack * 8), max(1, round(o.weapon_speed * 8) // 2))
+
+    def prayer(self, foes, tick):
+        """Protection counts as a swing goes out: against the style most likely to swing at it this tick."""
+        fear = [0.35 * x for x in self.felt]
+        for e in foes:
+            if e.style == 0 and e.far > (3 if e.on_me else 1) or e.d2 > 121:
+                continue
+            weight = 1.0 if e.on_me else 0.25 if e.style == 2 else 0.3
+            told = self.clan["swings"].get((e.x, e.y))
+            if told and tick - told[0] <= 6:
+                left = told[1] - (tick - told[0])
+                while left < 0:
+                    left += told[2]
+                weight *= 2.0 if left <= 1 else 0.5
+            fear[e.style] += weight
+        return PRAYERS[max(range(3), key=lambda i: fear[i])]
 
     def barrage(self, foes, volleys, hurt, ice, blood):
         """The spell and the enemy to cast it on: every enemy in the 3x3 about that one takes the hit."""
@@ -172,111 +208,181 @@ class Bot:
             return None, 0
         return best, 2 if blood and (not ice or held or hurt) else 1
 
-    def step(self, view):
-        s, mask, c = view.self, view.mask, view.clanwars
-        tick = view.tick
-        a = {}
-        if self.start is None and mask["walk"][1]:  # on the field (the countdown holds it off it)
-            self.deploy(c, tick)
-        foes = [Foe(c, k) for k in range(FOES) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
-        mine = next((e for e in foes if e.focus), None)
-        call = self.clan["call"]
-        called = call[1] if call and call[0] >= tick - 3 else None
-        if self.clan.get("volley_tick") != tick:
-            self.clan.update(volley_tick=tick, volleys={}, rush=[])
-        volleys, rush = self.clan["volleys"], self.clan["rush"]
+    def arm(self, view):
+        """Its bow's reach and speed, from the loadout it fights in."""
+        reach = speed = None
+        for part in getattr(self, "loadout", None) and self.loadout.split("sets=")[1].split(";")[0].split("/") or ():
+            for i in part.split(","):
+                if int(i) in REACH or int(i) in SPEED:
+                    reach, speed = REACH.get(int(i), 7), SPEED.get(int(i), 3)
+        self.bow = (reach or 7, speed or 3)
 
-        if foes:
-            a["prayer"] = next((k for k in (self.prayer(view, foes), 1, 2, 3, 4) if mask["prayer"][k]), 0)
+    def supplies(self, view, a, foes, tick, caster, archer):
+        """Eating, drinking. A shark or a karambwan holds the next swing back, a brew does not."""
+        s, mask = view.self, view.mask
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
         missing = round((s.max_hitpoints - s.hitpoints) * 99)
         hitting = sum(1 for e in foes if e.on_me)
         magic = round(s.magic_level * 99)
-        ice = s.on_ancients > 0.5 and s.ice_barrage_casts > 0 and s.magic_base * 99 >= 93.5
-        blood = s.on_ancients > 0.5 and s.blood_barrage_casts > 0 and s.magic_base * 99 >= 91.5
-        caster = ice or blood  # by the book, level and runes: worn pieces change as they wear down
-        archer = not caster and bool(mask["attack"][2])
-        # A shark holds the next swing back, so it waits for a real hole; the more enemies on it, the sooner.
         points, burst = round(s.hitpoints * 99), 10 * min(hitting, 5)
         if missing >= 20 and (points <= 20 + burst or hp < 0.5) and mask["food"][1]:
             a["food"] = 1
         if missing >= (38 if "food" in a else 18) and points <= 12 + burst and mask["karambwan"][1]:
             a["karambwan"] = 1
-        # A brew heals without holding the swing back, but drains the level a barrage asks: a caster sips just
-        # after a cast and restores before the next, and before the fight every seat drinks itself over its most.
-        drained = magic < (94 if ice else 92) if caster else False
-        low_prayer = s.prayer * 99 < 15
+        # A brew drains the level a barrage asks: a caster sips just after a cast and restores before the next,
+        # and before the fight every seat drinks itself over its most.
+        ice = s.ice_barrage_casts > 0
+        drained = magic < (94 if ice else 92) if caster else archer and s.ranged_level < 0.88 * s.ranged_base
+        low_prayer = s.prayer * 99 < 15 and s.prayer_base * 99 > 30
         dose = int(s.max_hitpoints * 99 * 0.15) + 2
         spare = not caster or drained or s.potion_6_doses > 0  # a caster with no restore left keeps its level
-        sip = spare and (missing >= dose and (hp < 0.5 or not caster or tick == self.cast + 1 or tick > self.cast + RECAST)
+        sip = spare and (missing >= (2 if caster else 1) * dose and (hp < 0.5 or not caster or tick == self.cast + 1 or tick > self.cast + RECAST)
                          or not foes and missing <= 0 and tick < 12 and s.defence_level_now <= s.defence_base)
+        blade = mask["attack"][3] or view.kit.has_melee_set > 0.5
         a["potion"] = next((k for k, want in ((1, spare and hp < 0.35), (2, drained or low_prayer), (6, low_prayer), (1, sip),
-                                              (5, archer), (3, not caster and not archer), (4, not caster and not archer))
-                            if want and mask["potion"][k]), 0)
+                                              (5, archer), (3, blade), (4, blade)) if want and mask["potion"][k]), 0)
+
+    def step(self, view):
+        s, mask, c, kit = view.self, view.mask, view.clanwars, view.kit
+        tick = view.tick
+        a = {}
+        if self.start is None and mask["walk"][1]:  # on the field (the countdown holds it off it)
+            self.deploy(c, tick)
+        if self.bow is None:
+            self.arm(view)
+        foes = [Foe(c, k) for k in range(FOES) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
+        if self.clan.get("volley_tick") != tick:
+            self.clan.update(volley_tick=tick, volleys={}, rush=[])
+        if foes:
+            self.watch(view, foes, tick)
+            a["prayer"] = next((k for k in (self.prayer(foes, tick), 1, 2, 3, 4) if mask["prayer"][k]), 0)
+        ice = s.on_ancients > 0.5 and s.ice_barrage_casts > 0 and s.magic_base * 99 >= 93.5
+        blood = s.on_ancients > 0.5 and s.blood_barrage_casts > 0 and s.magic_base * 99 >= 91.5
+        caster = ice or blood  # by the book, level and runes: worn pieces change as they wear down
+        archer = not caster and kit.has_ranged_set > 0.5
+        self.supplies(view, a, foes, tick, caster, archer)
         if not foes:
             return self.advance(c, mask, a, tick)
-
-        def aim(e):
-            if not e.focus and mask["target"][e.k + 1]:
-                a["target"] = e.k + 1
-
+        hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
         ready = s.ticks_to_next_attack * 8 <= 1
-        ice, blood = ice and magic >= 94, blood and magic >= 92
-
-        if caster:
-            # A cast and its target resolve together, so any enemy in reach will do, whatever the focus was.
-            if ready and tick >= self.cast + RECAST and "food" not in a and "karambwan" not in a and (ice or blood):
-                e, spell = self.barrage(foes, volleys, hp < 0.8, ice, blood)
-                if e is not None:
-                    aim(e)
-                    a["attack"], a["mage"] = 1, spell
-                    self.cast = tick
-                    volleys[(e.x, e.y)] = volleys.get((e.x, e.y), 0) + 1
-                    self.clan["call"] = (tick, (e.x, e.y))
-                    return a
-            near = min(foes, key=lambda e: e.d2)
-            if near.d2 > SPELL - 10:
-                aim(near)
-                return self.advance(c, mask, a, tick, (near.x, near.y))
-            if d := self.shift(c, mask, foes, 81, hp < 0.5):
-                a["walk"] = d
+        fed = "food" in a or "karambwan" in a
+        if not fed and (ready or self.blade) and self.strike(view, a, foes, caster, archer, ready):
             return a
-
+        if caster:
+            return self.conjure(view, a, foes, tick, ready and not fed, hp, ice, blood)
         if archer:
-            def rank(e):
-                near = called is not None and max(abs(e.x - called[0]), abs(e.y - called[1])) <= 1
-                return e.hp + 0.3 * e.missiles - 0.05 * min(e.piled, 6) - 0.1 * near - 0.1 * e.focus + 0.004 * e.d2
-            reach = [e for e in foes if e.d2 <= BOW]
-            if reach:
-                e = min(reach, key=rank)
-                if not ready and (d := self.shift(c, mask, foes, 36, hp < 0.5)):
-                    a["walk"] = d
-                    return a
-                aim(e)
-                a["attack"] = 2
-                return a
-            e = min(foes, key=lambda e: (e.d2, e.hp))
-            aim(e)
-            return self.advance(c, mask, a, tick, (e.x, e.y))
+            return self.shoot(view, a, foes, tick, ready and not fed, hp)
+        return self.charge(view, a, foes, tick)
 
+    def aim(self, a, mask, e):
+        if not e.focus and mask["target"][e.k + 1]:
+            a["target"] = e.k + 1
+
+    def strike(self, view, a, foes, caster, archer, ready):
+        """A blade for whoever carries one: the special first, then the weapon itself where it beats the bow."""
+        s, mask, b = view.self, view.mask, view.build
+        self.blade = False
+        if not mask["attack"][3]:
+            return False
+        held, c = s.frozen_ticks > 0, view.clanwars
+        friends = [(round(c[f"ally{k}_dx"] * 32), round(c[f"ally{k}_dy"] * 32)) for k in range(ALLIES)
+                   if c[f"ally{k}_present"] > 0.5 and c[f"ally{k}_distance"] * 32 <= 6]
+        spec = next((k for k in (3, 2, 5, 4) if mask["melee"][k]), 0) if ready else 0
+        best, top = None, 0.0
+        for e in foes:
+            beside = abs(e.dx) + abs(e.dy) == 1
+            if held and not beside or e.far > (3 if e.frozen else 2):
+                continue
+            if e.melee and not (spec and e.hp < 0.3):
+                continue
+            # A pile round one enemy gives their casters a free barrage: two at a victim are enough.
+            if e.hp > 0.3 and sum(max(abs(e.dx - u), abs(e.dy - v)) <= 1 for u, v in friends) >= 2:
+                continue
+            value = 2.0 - e.hp + 0.5 * e.frozen + 0.1 * min(e.piled, 5) - 0.2 * e.far + 0.3 * e.focus
+            if value > top:
+                best, top = e, value
+        if best is None:
+            return False
+        if caster and not spec:
+            return False
+        if archer and ready and not spec and not beside_blade(b, self.bow, best):
+            return False
+        self.blade = True
+        self.aim(a, mask, best)
+        a["attack"], a["melee"] = 3, spec or 1
+        return True
+
+    def conjure(self, view, a, foes, tick, ready, hp, ice, blood):
+        s, mask, c = view.self, view.mask, view.clanwars
+        magic = round(s.magic_level * 99)
+        ice, blood = ice and magic >= 94, blood and magic >= 92
+        # A cast and its target resolve together, so any enemy in reach will do, whatever the focus was.
+        if ready and tick >= self.cast + RECAST and (ice or blood):
+            volleys = self.clan["volleys"]
+            e, spell = self.barrage(foes, volleys, hp < 0.8, ice, blood)
+            if e is not None:
+                self.aim(a, mask, e)
+                a["attack"], a["mage"] = 1, spell
+                self.cast = tick
+                volleys[(e.x, e.y)] = volleys.get((e.x, e.y), 0) + 1
+                self.clan["call"] = (tick, (e.x, e.y))
+                return a
+        near = min(foes, key=lambda e: e.d2)
+        if near.d2 > SPELL - 10:
+            self.aim(a, mask, near)
+            return self.advance(c, mask, a, tick, (near.x, near.y))
+        if d := self.shift(c, mask, foes, 81, hp < 0.5):
+            a["walk"] = d
+        return a
+
+    def shoot(self, view, a, foes, tick, ready, hp):
+        mask, c = view.mask, view.clanwars
+        call = self.clan["call"]
+        called = call[1] if call and call[0] >= tick - 3 else None
+        reach = self.bow[0] ** 2
+
+        def rank(e):
+            near = called is not None and max(abs(e.x - called[0]), abs(e.y - called[1])) <= 1
+            return e.hp + 0.3 * e.missiles - 0.05 * min(e.piled, 6) - 0.1 * near - 0.1 * e.focus - 0.1 * e.frozen + 0.004 * e.d2
+        near = [e for e in foes if e.d2 <= reach]
+        if near:
+            e = min(near, key=rank)
+            # A quick thrower has no tick between its throws: it gives one up now and then to stand clear of a clanmate.
+            loose = not ready or 1 and tick >= self.moved + 4 and any(e.style == 2 for e in foes) and self.crowded(c)
+            if loose and (d := self.shift(c, mask, foes, (self.bow[0] - 1) ** 2, hp < 0.5)):
+                a["walk"], self.moved = d, tick
+                return a
+            self.aim(a, mask, e)
+            a["attack"] = 2
+            return a
+        e = min(foes, key=lambda e: (e.d2, e.hp))
+        self.aim(a, mask, e)
+        return self.advance(c, mask, a, tick, (e.x, e.y))
+
+    def charge(self, view, a, foes, tick):
+        mask, c = view.mask, view.clanwars
+        rush = self.clan["rush"]
         # A melee pile gives their casters a free barrage. Leave a victim to the first pair in reach.
         friends = [(round((c.x + c[f"ally{k}_dx"]) * 32), round((c.y + c[f"ally{k}_dy"]) * 32))
                    for k in range(ALLIES) if c[f"ally{k}_present"] > 0.5]
 
         def press(e):
             crowd = sum(max(abs(e.x - u), abs(e.y - v)) <= 2 for u, v in friends + rush)
-            return 5 * crowd + e.far, e.hp
+            return 5 * crowd + e.far - 2 * e.frozen, e.hp
+        mine = next((e for e in foes if e.focus), None)
         e = min(foes, key=press)
         if mine is None or press(e) < press(mine):
-            aim(e)
+            self.aim(a, mask, e)
             mine = e
         rush.append((mine.x, mine.y))
-        if not mask["attack"][3]:
+        if not mask["attack"][3] or mine.far > 2 and mask["walk"][9]:
             return self.advance(c, mask, a, tick, (mine.x, mine.y))
-        if mine.far > 2 and mask["walk"][9]:
-            return self.advance(c, mask, a, tick, (mine.x, mine.y))
-        # A special can start the short approach; through a prayer only to finish.
-        spec = next((k for k in (3, 2, 5, 4) if k < len(mask["melee"]) and ready and mine.far <= 2
-                     and (not mine.melee or mine.hp < 0.4) and mask["melee"][k]), None)
-        a["attack"], a["melee"] = 3, spec or 1
+        a["attack"], a["melee"] = 3, 1
         return a
+
+
+def beside_blade(b, bow, e):
+    """Whether the blade out-hits the bow on [e] from here (the hits are read against the focus)."""
+    blade = b.melee_hit_chance * b.melee_max_hit / 2 * (0.6 if e.melee else 1.0)
+    shot = b.ranged_hit_chance * b.ranged_max_hit / bow[1] * (0.6 if e.missiles else 1.0)
+    return blade > 1.1 * shot
