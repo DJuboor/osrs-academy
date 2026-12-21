@@ -1081,7 +1081,7 @@ class Bot:
             return a2
         here = (round(s.x * 64), round(s.y * 64))
         bars = self.team.get("bars", {})
-        near_loot = self.loot(s, sc, mask) if sc.clay_present and sc.clay_distance * 64 <= 3 and s.hitpoints > 0.4 else None
+        near_loot = self.loot(s, sc, mask) if sc.clay_present and sc.clay_distance * 64 <= 3 and s.hitpoints > 0.4 and (style != 1 or self.ammo(s) < 20 or not self.attackers(pl)) else None
         if near_loot:
             return near_loot
         foes = [k for k in self.foe_slots(pl) if pl[f"p{k}_in_base"] < 0.5 and pl[f"p{k}_dying"] < 0.5 and pl[f"p{k}_in_fog"] < 0.5
