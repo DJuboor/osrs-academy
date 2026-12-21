@@ -4,8 +4,7 @@ import core.game.node.entity.Entity
 import core.game.system.timer.*
 import core.game.node.entity.player.Player
 
-import core.tools.ticksToSeconds
-import java.util.concurrent.TimeUnit
+import platform.clock.GameClock
 import org.json.simple.*
 
 class StumpGrowth : PersistTimer (1, "farming:stump", isSoft = true) {
@@ -13,10 +12,11 @@ class StumpGrowth : PersistTimer (1, "farming:stump", isSoft = true) {
     lateinit var player: Player
 
     fun addStump(varbit: Int, ttl: Int){
+        stumps.removeAll { it.varbit == varbit }
         stumps.add(
             Stump(
                 varbit,
-                platform.clock.GameClock.millis() + TimeUnit.SECONDS.toMillis(ticksToSeconds(ttl).toLong()) // academy: game clock
+                GameClock.millis() + GameClock.TICK_MS * ttl
             )
         )
     }

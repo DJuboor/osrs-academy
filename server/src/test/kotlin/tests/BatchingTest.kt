@@ -24,6 +24,20 @@ class BatchingTest {
     private fun noted(id: Int) = ItemDefinition.forId(id).noteId
     private fun held(p: core.game.node.entity.player.Player, id: Int) = p.inventory.getAmount(id) + p.inventory.getAmount(noted(id))
 
+    @Test fun farmedStumpsCanBeDugUpEvenWithInstantResources() = at("express") {
+        val trees = content.skill.woodcutting.WoodcuttingNode.values().filter { it.isFarming }
+        assertEquals(5, trees.size)
+        assertEquals(1, platform.scaling.Scaling.resourceRespawn(100))
+        val timer = content.skill.farming.StumpGrowth()
+        for (tree in trees) {
+            val duration = tree.respawnDuration
+            assertTrue(duration >= tree.minimumRespawn && duration > 1)
+            timer.addStump(42, duration)
+            assertEquals(1, timer.stumps.size)
+            assertTrue(timer.stumps.single().TTL > platform.clock.GameClock.millis() + 600)
+        }
+    }
+
     @Test fun anActionTakesABatchOfSetsAndMakesABatch() = at("express") {
         TestUtils.getMockPlayer("batcher").use { p ->
             p.inventory.add(Item(Items.IRON_BAR_2351, 2), Item(noted(Items.IRON_BAR_2351), 10))

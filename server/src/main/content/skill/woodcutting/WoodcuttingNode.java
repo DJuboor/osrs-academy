@@ -470,6 +470,8 @@ public enum WoodcuttingNode {
         int minimum = respawnRate & 0xFFFF;
         int maximum = (respawnRate >> 16) & 0xFFFF;
         double playerRatio = Math.max(1.0, (double) ServerConstants.RESPAWN_FULL_WORLD / Repository.getPlayers().size());
-        return platform.scaling.Scaling.resourceRespawn((int) (minimum + ((maximum - minimum) / playerRatio))); // academy: faster x the preset's respawn
+        int duration = (int) (minimum + ((maximum - minimum) / playerRatio));
+        // A planted tree must leave a stump long enough to dig up its roots, even on Express.
+        return farming ? duration : platform.scaling.Scaling.resourceRespawn(duration);
     }
 }
