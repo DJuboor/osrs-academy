@@ -17,7 +17,9 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.tools.RandomFunction
 import org.rs09.consts.Items
+import org.rs09.consts.Music
 import org.rs09.consts.NPCs
+import org.rs09.consts.Sounds
 
 /**
  * Pinball (2006-2009): the Mysterious Old Man takes the player to a room with five rune pillars and two trolls, Tilt
@@ -25,6 +27,9 @@ import org.rs09.consts.NPCs
  * and the exit lets the player out with noted cut gems and the Pinball Wizard tune; leaving early, the trolls knock
  * the player back onto the pillars (no damage since Jagex's change). Mandatory: logging out and in puts the player
  * back in a fresh room.
+ *
+ * Sound: Pinball Wizard plays in the room; every tag makes the pinball tag sound, a scoring post its own pinball
+ * sound (the five pinball_pillar sounds, one a post, west to east), and the trolls' swat their troll_pinball sound.
  */
 class PinballNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.MYSTERIOUS_OLD_MAN_410) {
     override fun init() {
@@ -64,9 +69,14 @@ object Pinball {
     private const val SCORE_CHILD = 1
     const val ATTR_SCORE = "pinball:score"
     private const val ATTR_LIT = "pinball:lit"
+    /** Each post's own sound when it scores, in [POSTS] order. */
+    val POST_SOUNDS = intArrayOf(Sounds.PINBALL_PILLAR1_2279, Sounds.PINBALL_PILLAR2_2280, Sounds.PINBALL_PILLAR3_2281,
+        Sounds.PINBALL_PILLAR4_2282, Sounds.PINBALL_PILLAR5_2283)
 
     fun enter(player: Player): Location {
         val region = RandomEventInstance.create(player, RandomEventInstance.REGION_GRAVEDIGGER_PINBALL_BEES)
+        // the copy has no music of its own (the real region's track is another), so the room gets the event's tune
+        region.setMusicId(Music.PINBALL_WIZARD_614)
         RandomEventInstance.spawn(region, NPC(NPCs.TILT_3913), local(player, TILT_AT), Direction.NORTH)
         RandomEventInstance.spawn(region, NPC(NPCs.FLIPPA_3912), local(player, FLIPPA_AT), Direction.NORTH)
         setAttribute(player, ATTR_SCORE, 0)
@@ -107,11 +117,13 @@ object Pinball {
         val index = POSTS.indexOfFirst { local(player, it.second) == post.location }
         if (index < 0) return
         animate(player, 832)
+        playAudio(player, Sounds.PILLARTAG_PINBALL_2278)
         if (getAttribute(player, ATTR_SCORE, 0) >= 10) {
             sendMessage(player, "You've already scored 10 points. Leave through the cave exit.")
             return
         }
         if (index == getAttribute(player, ATTR_LIT, -1)) {
+            playAudio(player, POST_SOUNDS[index])
             val score = getAttribute(player, ATTR_SCORE, 0) + 1
             setAttribute(player, ATTR_SCORE, score)
             if (score >= 10) sendMessage(player, "Congratulations - you can now leave the arena.")
@@ -129,6 +141,7 @@ object Pinball {
             val tilt = findLocalNPC(player, NPCs.TILT_3913)
             tilt?.let { face(it, player); animate(it, 1932) }
             findLocalNPC(player, NPCs.FLIPPA_3912)?.let { face(it, player); animate(it, 1932) }
+            playAudio(player, Sounds.TROLL_PINBALL_2284)
             sendChat(player, "Ouch!")
             teleport(player, local(player, KNOCKBACK), TeleportManager.TeleportType.INSTANT)
             setAttribute(player, ATTR_SCORE, 0)
