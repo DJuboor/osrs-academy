@@ -30,6 +30,7 @@ import com.google.common.base.MoreObjects;
 import java.awt.Color;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -53,6 +54,7 @@ import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.MenuEntryAdded;
@@ -93,6 +95,10 @@ public class NpcIndicatorsPlugin extends Plugin
 
 	private static final String TAG_ALL = "Tag-All";
 	private static final String UNTAG_ALL = "Un-tag-All";
+
+	// academy: the same tag on a Daemonheim monster, whose shift-click it is
+	private static final String MARK = "Mark";
+	private static final String UNMARK = "Unmark";
 
 	private static final String STYLE_HULL = "hull";
 	private static final String STYLE_TILE = "tile";
@@ -163,6 +169,12 @@ public class NpcIndicatorsPlugin extends Plugin
 	private final Set<Integer> npcTags = new HashSet<>();
 
 	/**
+	 * academy: a floor's marked monsters' ids by index. A floor's monster does not respawn, and the next to spawn has its
+	 * index: that one is not marked.
+	 */
+	private final Map<Integer, Integer> floorMarks = new HashMap<>();
+
+	/**
 	 * Tagged NPCs that spawned this tick, which need to be verified that
 	 * they actually spawned and didn't just walk into view range.
 	 */
@@ -227,6 +239,7 @@ public class NpcIndicatorsPlugin extends Plugin
 			despawnedNpcsThisTick.clear();
 			teleportGraphicsObjectSpawnedThisTick.clear();
 			npcTags.clear();
+			floorMarks.clear();
 			highlightedNpcs.clear();
 		});
 	}
@@ -295,12 +308,19 @@ public class NpcIndicatorsPlugin extends Plugin
 				.anyMatch(highlight -> WildcardMatcher.matches(highlight, npcName));
 			int idx = -1;
 
-			client.createMenuEntry(idx--)
-				.setOption(idMatch ? UNTAG : TAG)
-				.setTarget(event.getTarget())
-				.setIdentifier(event.getIdentifier())
-				.setType(MenuAction.RUNELITE)
-				.onClick(this::tag);
+			if (!dungeonMonster(rt4.AcademyDungeonKeys.onFloor(), npc.getComposition())) // academy: its Mark is onClientTick's
+			{
+				client.createMenuEntry(idx--)
+					.setOption(idMatch ? UNTAG : TAG)
+					.setTarget(event.getTarget())
+					.setIdentifier(event.getIdentifier())
+					.setType(MenuAction.RUNELITE)
+					.onClick(this::tag);
+			}
+			else
+			{
+				idx--;
+			}
 
 			// Only add Untag-All option to npcs not highlighted by a wildcard entry, because untag-all will not remove wildcards
 			if (!wildcardMatch)
@@ -341,6 +361,38 @@ public class NpcIndicatorsPlugin extends Plugin
 				return;
 			}
 		}
+	}
+
+	/**
+	 * academy: with Shift held, a Daemonheim monster's Mark is the menu's top row and so the left click, above the Mark
+	 * Tile of the ground under it: ClientTick comes after every row's MenuEntryAdded, and the last row made is the top one.
+	 */
+	@Subscribe
+	public void onClientTick(ClientTick event)
+	{
+		if (!client.isKeyPressed(KeyCode.KC_SHIFT) || !rt4.AcademyDungeonKeys.onFloor())
+		{
+			return;
+		}
+		for (MenuEntry entry : client.getMenuEntries())
+		{
+			final NPC npc = entry.getType() == MenuAction.EXAMINE_NPC ? entry.getNpc() : null;
+			if (npc != null && npc.getName() != null && dungeonMonster(true, npc.getComposition()))
+			{
+				client.createMenuEntry(-1)
+					.setOption(npcTags.contains(npc.getIndex()) ? UNMARK : MARK)
+					.setTarget(entry.getTarget())
+					.setIdentifier(entry.getIdentifier())
+					.setType(MenuAction.RUNELITE)
+					.onClick(this::tag);
+			}
+		}
+	}
+
+	/** Whether an NPC is one to fight on a Daemonheim floor: it has a combat level or an Attack option (the Smuggler has neither). */
+	static boolean dungeonMonster(boolean onFloor, NPCComposition type)
+	{
+		return onFloor && (type.getCombatLevel() > 0 || Arrays.asList(type.getActions()).contains("Attack"));
 	}
 
 	private static String recolorMenuTarget(String target, NpcIndicatorsConfig.MenuHighlightStyle style, Color color)
@@ -502,13 +554,14 @@ public class NpcIndicatorsPlugin extends Plugin
 			return;
 		}
 
-		if (entry.getOption().equals(TAG) || entry.getOption().equals(UNTAG))
+		if (Set.of(TAG, UNTAG, MARK, UNMARK).contains(entry.getOption()))
 		{
 			final boolean exists = highlightedNpcs.containsKey(npc);
 
 			if (exists)
 			{
 				npcTags.remove(id);
+				floorMarks.remove(id);
 				if (!highlightMatchesNPCName(npc.getName()))
 				{
 					highlightedNpcs.remove(npc);
@@ -519,6 +572,10 @@ public class NpcIndicatorsPlugin extends Plugin
 			{
 				memorizeNpc(npc);
 				npcTags.add(id);
+				if (rt4.AcademyDungeonKeys.onFloor())
+				{
+					floorMarks.put(id, npc.getId());
+				}
 				highlightedNpcs.put(npc, highlightedNpc(npc));
 			}
 
@@ -548,6 +605,11 @@ public class NpcIndicatorsPlugin extends Plugin
 		if (npcName == null)
 		{
 			return;
+		}
+
+		if (floorMarks.containsKey(npc.getIndex()) && floorMarks.get(npc.getIndex()) != npc.getId())
+		{
+			unmark(npc.getIndex());
 		}
 
 		if (npcTags.contains(npc.getIndex()))
@@ -580,6 +642,18 @@ public class NpcIndicatorsPlugin extends Plugin
 		}
 
 		highlightedNpcs.remove(npc);
+
+		if (floorMarks.containsKey(npc.getIndex()) && npcUtil.isDying(npc))
+		{
+			unmark(npc.getIndex());
+		}
+	}
+
+	private void unmark(int index)
+	{
+		floorMarks.remove(index);
+		npcTags.remove(index);
+		memorizedNpcs.remove(index);
 	}
 
 	@Subscribe
