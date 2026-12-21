@@ -36,8 +36,9 @@ private var waitingPlayerList: ArrayList<Player> = ArrayList()
 private var activePlayerList : ArrayList<Player> = ArrayList()
 var lastEmote: Int = 0 // academy: readable, so an agent in the mime event can be told what the mime just did
 
-val MIME_SUCCESS = "ame:mime_success"
+val MIME_SUCCESS = "ame:mime_success" // this round's pick: true right, false wrong, unset none yet
 val MIME_SUCCESS_COUNT = "ame:mime_success_count"
+const val MIME_COPIES_NEEDED = 4 // as OSRS: four right copies end the event
 
 val mimeEmotes = listOf(Emotes.GLASS_BOX, Emotes.CLIMB_ROPE, Emotes.LEAN, Emotes.GLASS_WALL)
 val mimeItems = listOf(Items.MIME_MASK_3057, Items.MIME_TOP_3058, Items.MIME_LEGS_3059, Items.MIME_GLOVES_3060, Items.MIME_BOOTS_3061)
@@ -87,7 +88,14 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
         queueScript(mimeNpc, 1, QueueStrength.SOFT, persist = true) { stage ->
             when (stage % 5) {
                     0 ->  {
-                        addWaitingPlayers()
+                        // the stage is filled only here, before the mime performs: nobody joins a round already under way
+                        val newcomers = addWaitingPlayers()
+                        // nobody on stage, or a newcomer still walking onto it (2 ticks): the mime waits, so he never
+                        // performs a round before the player stands in place to watch it
+                        if (activePlayerList.isEmpty() || newcomers) {
+                            setCurrentScriptState(mimeNpc, 0)
+                            return@queueScript delayScript(mimeNpc, if (newcomers) 4 else 1)
+                        }
                         spotlightMime()
                         face(mimeNpc,mimeNpc.location.transform(Direction.SOUTH))
                         return@queueScript delayScript(mimeNpc, 2)
@@ -104,11 +112,9 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
                     }
                     3 ->  {
                         sendMimeEmoteIface()
-                        addWaitingPlayers()
                         return@queueScript delayScript(mimeNpc, 11)
                     }
                     4 ->  { checkSuccess()
-                        addWaitingPlayers()
                         return@queueScript delayScript(mimeNpc, 2)
                     }
                 }
@@ -128,8 +134,9 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
         return Animation(currentEmote)
     }
 
-    fun addWaitingPlayers() {
-        if (waitingPlayerList.isEmpty()) return
+    /** Walks the waiting players onto the stage; true if anyone was walked on. */
+    fun addWaitingPlayers(): Boolean {
+        if (waitingPlayerList.isEmpty()) return false
         val iterator = waitingPlayerList.iterator()
 
         while (iterator.hasNext()) {
@@ -138,6 +145,7 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
             forceMove(player, player.location, activeLocation, 0, ticksToCycles(2), dir = Direction.SOUTH, 819)
             iterator.remove()
         }
+        return true
     }
 
     private fun sendMimeEmoteIface() {
@@ -149,8 +157,9 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
     }
 
     fun resetMimeRound() {
+        // each round starts with no pick: a right pick must not carry over and pass every later round
         for (player in activePlayerList) {
-            getAttribute(player, MIME_SUCCESS, false)
+            removeAttribute(player, MIME_SUCCESS)
         }
     }
 
@@ -179,17 +188,20 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
             val player = iterator.next()
             closeInterface(player)
             var currentSuccessCount = getAttribute(player, MIME_SUCCESS_COUNT, 0)
-            if (getAttribute(player,MIME_SUCCESS, false)) {
-                animate(player,Animation(Animations.HUMAN_CHEER_862))
-                currentSuccessCount++
-            } else {
-                animate(player,Animation(Animations.HUMAN_CRY_860))
+            when (getAttribute<Boolean?>(player, MIME_SUCCESS, null)) {
+                true -> {
+                    animate(player,Animation(Animations.HUMAN_CHEER_862))
+                    currentSuccessCount++
+                }
+                false -> animate(player,Animation(Animations.HUMAN_CRY_860))
+                null -> {} // took too long: as OSRS, the mime just performs another
             }
+            removeAttribute(player, MIME_SUCCESS)
 
             setAttribute(player, MIME_SUCCESS_COUNT, currentSuccessCount)
             player.debug("[MIME_DEBUG] success count $currentSuccessCount")
 
-            if (currentSuccessCount >= 3) {
+            if (currentSuccessCount >= MIME_COPIES_NEEDED) {
                 iterator.remove()
                 removeAttribute(player, MIME_SUCCESS)
                 removeAttribute(player, MIME_SUCCESS_COUNT)
@@ -287,11 +299,11 @@ class MimeInterface() : ComponentPlugin() {
         val emote = MimeEmote.values().firstOrNull { it.buttonId == button }
         if (emote == null) return true
         val entry = activePlayerList.firstOrNull { it == player } ?: return true
+        // one pick a round: the first one counts, right or wrong
+        if (getAttribute<Boolean?>(player, MIME_SUCCESS, null) != null) return true
 
         animate(entry, Animation(emote.anim))
-        if (emote.anim == lastEmote) {
-            setAttribute(player, MIME_SUCCESS,true)
-        }
+        setAttribute(player, MIME_SUCCESS, emote.anim == lastEmote)
         closeInterface(player)
         return true
     }

@@ -4,6 +4,9 @@ import TestUtils
 import content.event.random.Beekeeper
 import content.event.random.EvilTwin
 import content.event.random.InstancedRandomEventBorders
+import content.event.random.MIME_SUCCESS_COUNT
+import content.event.random.MimeActivity
+import content.event.random.MimeInterface
 import content.event.random.Pinball
 import content.event.random.RandomEventInstance
 import core.api.*
@@ -157,6 +160,44 @@ class RandomEventsPlayTest {
             Assertions.assertEquals(x to y, claw())
             EvilTwin.succeed(p)
             Assertions.assertNull(p.interfaceManager.singleTab, "the panel closed with the event")
+        }
+    }
+
+    /** The mime performs only once a newcomer stands on the stage; only a round's first pick counts, and a right pick never
+     *  carries over: a wrong pick, or none, doesn't count, and four right copies send the player home. */
+    @Test fun theMimeWaitsForThePlayerOnStageAndOnlyRightCopiesCount() {
+        val mime = MimeActivity()
+        TestUtils.getMockPlayer("mimeplay").use { p ->
+            content.event.random.lastEmote = 0
+            mime.configure()
+            TestUtils.advanceTicks(8, false)
+            Assertions.assertEquals(0, content.event.random.lastEmote, "nobody on stage: the mime waits")
+
+            setAttribute(p, "/save:original-loc", Location.create(3222, 3218, 0))
+            mime.areaEnter(p)
+            var t = 0
+            while (content.event.random.lastEmote == 0 && t++ < 30) TestUtils.advanceTicks(1, false)
+            Assertions.assertEquals(mime.activeLocation, p.location, "the player stands on the stage before the mime's first emote")
+
+            val iface = MimeInterface()
+            fun button(right: Boolean) = MimeActivity.MimeEmote.values().first { (it.anim == content.event.random.lastEmote) == right }.buttonId
+            fun waitFor(open: Boolean) { var n = 0; while ((p.interfaceManager.opened?.id == 188) != open && n++ < 40) TestUtils.advanceTicks(1, false) }
+            fun round(pick: List<Boolean>): Int {
+                waitFor(true)
+                pick.forEach { iface.handle(p, null, 0, button(it), -1, -1) }
+                waitFor(false)
+                TestUtils.advanceTicks(12, false) // past the round's end
+                return getAttribute(p, MIME_SUCCESS_COUNT, 0)
+            }
+            Assertions.assertEquals(0, round(listOf(false, true)), "a wrong pick fails the round; a second pick is not taken")
+            Assertions.assertEquals(1, round(listOf(true)), "a right copy counts")
+            Assertions.assertEquals(1, round(listOf(false)), "the right copy before doesn't carry over")
+            Assertions.assertEquals(1, round(listOf()), "no pick, no count")
+            Assertions.assertEquals(2, round(listOf(true)))
+            Assertions.assertEquals(3, round(listOf(true)))
+            Assertions.assertEquals(0, round(listOf(true)), "the fourth right copy ends the event")
+            TestUtils.advanceTicks(6, false)
+            Assertions.assertNull(getAttribute<Location?>(p, "/save:original-loc", null), "sent back home")
         }
     }
 }
