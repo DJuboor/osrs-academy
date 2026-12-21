@@ -25,7 +25,7 @@ class ResidentTripsTest {
             core.game.ge.GEDB.init(java.io.File.createTempFile("residents", ".db").apply { deleteOnExit() }.absolutePath)
             ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin())
             ClassScanner.loadContentInterface(NavTicker())
-            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317, 12084, 12598))
+            Nav.init(listOf(12850, 12594, 12849, 12593, 12851, 12595, 11061, 11317, 12084, 12598, 12338))
         }
     }
 
@@ -112,6 +112,66 @@ class ResidentTripsTest {
                 assertNotEquals(target, requireNotNull(trip.destination), home.name)
             }
         }
+    }
+
+    @Test fun aWoodcutterGivesTheWillowToAPlayer() {
+        val home = WorldBots.HOMES.single { it.name == "draynor" }
+        val trip = home.trips.first { it.skill == Skills.WOODCUTTING }
+        val bot = WorldBots.spawn(trip.at)
+        val p = bot.player
+        p.skills.setStaticLevel(Skills.WOODCUTTING, 30)
+        p.skills.setLevel(Skills.WOODCUTTING, 30)
+        p.inventory.clear()
+        p.inventory.add(Item(1351))
+        bot.memory["w:trip"] = trip
+        WorldBots.organise()
+        WorldBots.skill(bot, home)
+        val first = requireNotNull(bot.memory["w:nodeAt"] as? Location)
+        assertTrue((bot.memory["w:node"] as core.game.node.scenery.Scenery).name.contains("willow", true))
+        TestUtils.getMockPlayer("WillowVisitor").use { visitor ->
+            visitor.location = (-1..1).flatMap { x -> (-1..1).map { y -> first.transform(x, y, 0) } }
+                .first { core.game.world.map.RegionManager.isTeleportPermitted(it) }
+            WorldBots.organise()
+            WorldBots.releaseSpot(bot)
+            assertNull(bot.memory["w:node"])
+            WorldBots.skill(bot, home)
+            val next = requireNotNull(bot.memory["w:nodeAt"] as? Location)
+            assertNotEquals(first, next)
+            assertFalse(next.withinDistance(visitor.location, 2))
+        }
+        WorldBots.organise()
+    }
+
+    @Test fun theMinerSmeltsTheHaulBanksUpstairsAndReturnsWithAPick() {
+        val home = WorldBots.HOMES.single { it.name == "lumbridge" }
+        val trip = home.trips.single { it.skill == Skills.MINING }
+        val bot = WorldBots.spawn(trip.at)
+        val p = bot.player
+        bot.memory["w:trip"] = trip
+        p.skills.setStaticLevel(Skills.SMITHING, 40)
+        p.skills.setLevel(Skills.SMITHING, 40)
+        p.inventory.clear()
+        p.inventory.add(Item(1265))
+        platform.bots.BotTrade.keeps(bot).add(1265)
+        repeat(13) { p.inventory.add(Item(436)); p.inventory.add(Item(438)) }
+        p.inventory.add(Item(436))
+        var smelted = false
+        var banked = false
+        for (tick in 0..1000) {
+            if (banked && p.location.z == 0 && p.location.withinDistance(trip.at, trip.radius)) break
+            if (bot.memory["w:leg"] == "back") WorldBots.rememberStairs(bot)
+            if (!bot.busy()) WorldBots.skill(bot, home)
+            if (p.inventory.getAmount(2349) == 13) smelted = true
+            if (bot.memory["w:leg"] == "rest" && p.location.z == 2) banked = true
+            TestUtils.advanceTicks(1, false)
+        }
+        val details = "${bot.task} at ${p.location}, ${bot.memory["w:leg"]}, banked=$banked"
+        assertTrue(smelted, details)
+        assertTrue(banked, details)
+        assertEquals(13, p.bank.getAmount(2349) + p.inventory.getAmount(2350), details)
+        assertTrue(p.inventory.contains(1265, 1))
+        assertEquals(0, p.location.z, details)
+        assertTrue(p.location.withinDistance(trip.at, trip.radius), details)
     }
 
     @Test fun minersResumeOnTheRightFloorAfterTheReturnWalkIsInterrupted() {
