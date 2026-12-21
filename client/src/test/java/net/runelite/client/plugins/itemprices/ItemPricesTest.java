@@ -41,6 +41,16 @@ public class ItemPricesTest {
 	}
 
 	@Test
+	public void onADungeonFloorHoverAndExamineSayWhatTheSmugglerPays() {
+		assertEquals("Smuggler: 165 coins", ItemPricesPlugin.smugglerValueText(1, 165, true));
+		assertEquals("Smuggler: 30 coins (3 ea)", ItemPricesPlugin.smugglerValueText(10, 3, true));
+		assertNull("what he does not buy", ItemPricesPlugin.smugglerValueText(1, 0, true));
+		assertEquals("Price of <col=0000ff>2 x Salve nettles</col>: the Smuggler pays <col=0000ff>6</col> coins (<col=0000ff>3</col> ea)",
+			ItemPricesPlugin.smugglerText("Salve nettles", 2, 3));
+		assertNull(ItemPricesPlugin.smugglerText("Banana", 1, 0));
+	}
+
+	@Test
 	public void theExamineTextIsTheFirstLineThatIsNoDevDebugLine() {
 		assertTrue(ItemPricesPlugin.debugLine("[ITEM] ID: 2353 Value: 125 Model: 2408"));
 		assertTrue(ItemPricesPlugin.debugLine("------------------------"));

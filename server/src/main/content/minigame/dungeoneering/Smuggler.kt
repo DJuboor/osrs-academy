@@ -76,6 +76,9 @@ object Smuggler {
         return (def.value * 3 / 10).takeIf { it >= 1 } ?: -1
     }
 
+    /** What he [pays] for one of each thing he buys, by our obj id: the price the client shows for an item on a floor (/api/prices). */
+    val prices: Map<Int, Int> by lazy { (Dg.DUNGEON_OBJS + Dg.objs634.values).associateWith { pays(it) }.filterValues { it > 0 } }
+
     /**
      * The items the Smuggler pages (2011-10, 2014-11) name as ones he has "never seen anything like": ashes, journals,
      * bananas, power crystals, blastboxes, arrowtips, the orb of oculus, potatoes but the plain baked one, and 634's

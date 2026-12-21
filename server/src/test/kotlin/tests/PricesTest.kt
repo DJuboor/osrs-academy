@@ -77,6 +77,13 @@ import java.util.concurrent.CompletableFuture
         assertEquals(900, shark["guide"])
     }
 
+    @Test fun theFullListHasWhatTheSmugglerPays() {
+        val pays = Prices.all()["smuggler"] as? Map<*, *>
+        assertEquals(content.minigame.dungeoneering.Smuggler.pays(content.minigame.dungeoneering.Supplies.byName.getValue("Fire staff")),
+            pays?.get("${content.minigame.dungeoneering.Supplies.byName.getValue("Fire staff")}"))
+        assertEquals(null, pays?.get("${content.minigame.dungeoneering.Smuggler.COINS}"), "he does not buy his own coins")
+    }
+
     private fun ids(m: Map<String, Any?>) = items(m).map { it["id"] }
     private fun row(id: Int) = items(Prices.all()).single { it["id"] == id }
     private fun cost(id: Int) = (row(id)["botSell"] ?: row(id)["guide"]) as Int

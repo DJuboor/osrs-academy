@@ -27,7 +27,10 @@ object Prices {
 
     private val world get() = GameWorld.settings?.worldId
 
-    /** Every tradeable item's id, guide, botBuy, botSell and highAlch: the compact list the wiki and the client cache. */
+    /**
+     * Every tradeable item's id, guide, botBuy, botSell and highAlch: the compact list the wiki and the client cache; and
+     * "smuggler", what Daemonheim's Smuggler pays for each thing he buys, the price the client shows on a floor.
+     */
     @Volatile private var list: Pair<Long, Map<String, Any?>>? = null
     fun all(): Map<String, Any?> {
         list?.takeIf { System.currentTimeMillis() - it.first < LIST_TTL_MS }?.let { return it.second }
@@ -46,7 +49,7 @@ object Prices {
             }
             group
         }
-        val out = mapOf("world" to world, "items" to items)
+        val out = mapOf("world" to world, "items" to items, "smuggler" to content.minigame.dungeoneering.Smuggler.prices.mapKeys { it.key.toString() })
         list = System.currentTimeMillis() to out
         return out
     }
