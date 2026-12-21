@@ -16,7 +16,9 @@ import javax.imageio.ImageIO;
  *   token for this one is kept with the accounts, AcademyAccounts.computer, Remember me or not);
  * - Create (name, password, confirm) on 530's own register calls (CreateManager), with the world's suggestions,
  *   clickable, when a name is taken; a made account logs straight in;
- * - Welcome back (HOME): the account's characters on every world (AcademyCharacters), the last chosen first, each with its
+ * - Welcome back (PLAY), where the client starts with a remembered account: one click (or Enter) for the character last
+ *   played, and "Different character" for the list;
+ * - the list (HOME): the account's characters on every world (AcademyCharacters), the last chosen first, each with its
  *   world, combat and total level; a click hops to the character's world and logs it in with the account's token, the ×
  *   of a hovered row deletes it (DELETE: the account's password, and its code where two-factor is on), New character
  *   makes one on the world the World button has selected, Switch account lists the accounts this computer remembers
@@ -48,6 +50,8 @@ public final class AcademyLogin {
 	private static final int CREATE_Y = 62, CREATE_ROW = 22;
 	/** A field's label column on the login and create screens: labels end here, their wells start 8 px on. */
 	private static final int LABEL_X = CX - 52, WELL_W = 170;
+	private static final int PLAY_W = 300, PLAY_H = 56, PLAY_Y = 94, OTHER_Y = 150; // Welcome back's two buttons (their middles)
+	private static final String OTHER = "Different character";
 	private static final String TICK_LABEL = "Remember me";
 	private static final String NAME_RULE = "Names are 1-12 letters, numbers and spaces.";
 	/** The widest line under a title: wider text wraps to a second line. */
@@ -57,7 +61,7 @@ public final class AcademyLogin {
 	private static final int STARS = 16; // the most stars a password is drawn as: 20 and the caret ran past the box
 
 	/** The box's state (tc login sets it to WELCOME, then clicks Existing User, then the first row of HOME). */
-	static final int WELCOME = 0, FORM = 1, CREATE = 2, HOME = 3, CONFIRM = 4, ACCOUNTS = 5, NEWCHAR = 6, DELETE = 7, CODE = 8;
+	static final int WELCOME = 0, FORM = 1, CREATE = 2, HOME = 3, CONFIRM = 4, ACCOUNTS = 5, NEWCHAR = 6, DELETE = 7, CODE = 8, PLAY = 9;
 	// HOME's and ACCOUNTS' list: an inset of rows as the world switcher draws its list, scrolled by the wheel and a slim bar
 	static final int LIST_TOP = 32, LIST_W = 336, ROW_H = 18, ROWS = 5, BAR_W = 6;
 	static final int COL_NAME = 8, COL_WORLD = 120, COL_CB = 186, COL_TOTAL = 246, COL_COUNT = 150;
@@ -78,7 +82,7 @@ public final class AcademyLogin {
 	private static List<AcademyCharacters.Char> counted;
 
 	private static boolean loaded;
-	private static SoftwareSprite bg, logo, box, button, frame, tickOn, tickOff, combatIcon, totalIcon;
+	private static SoftwareSprite bg, logo, box, button, play, frame, tickOn, tickOff, combatIcon, totalIcon;
 	static AcademyAccounts accounts;
 	private static final StringBuilder user = new StringBuilder(), pass = new StringBuilder(), confirm = new StringBuilder();
 	private static final StringBuilder code = new StringBuilder(); // CODE's field; the password it goes with stays in [pass]
@@ -113,6 +117,7 @@ public final class AcademyLogin {
 		logo = load("title/logo.png");
 		box = load("title/titlebox.png");
 		button = load("title/titlebutton.png");
+		play = button == null ? null : wideButton(PLAY_W, PLAY_H);
 		tickOn = resource("/academy/login/tick-on.png");
 		tickOff = resource("/academy/login/tick-off.png");
 		combatIcon = resource("/academy/login/combat.png"); // the quest tab's own icons (sprites/academy/questtab): crossed swords, the stats bars
@@ -185,11 +190,12 @@ public final class AcademyLogin {
 		}
 	}
 
-	/** The screen to start from: the account's characters (HOME) for the last account in one click, else its name in the
-	 *  form, else the Welcome box. */
+	/** The screen to start from: Welcome back's one click (PLAY) for the last account, else its name in the form, else the
+	 *  Welcome box. */
 	private static void home() {
 		if (homeAccount() != null) {
 			openHome();
+			screen = PLAY;
 			return;
 		}
 		List<AcademyAccounts.Account> all = accounts.all(world());
@@ -249,6 +255,68 @@ public final class AcademyLogin {
 		return s;
 	}
 
+	/** [src] stretched to w x h by 9-slice: the corners kept, the edges and middle tiled. */
+	static int[] nine(int[] src, int sw, int sh, int w, int h, int e) {
+		int[] out = new int[w * h];
+		int mw = sw - 2 * e, mh = sh - 2 * e;
+		for (int y = 0; y < h; y++) {
+			int sy = y < e ? y : y >= h - e ? sh - (h - y) : e + (y - e) % mh;
+			for (int x = 0; x < w; x++) {
+				int sx = x < e ? x : x >= w - e ? sw - (w - x) : e + (x - e) % mw;
+				out[x + y * w] = src[sx + sy * sw];
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * The title button at any size: its border 9-sliced, its face cut from the login box's stone and toned to the
+	 * button's own (each colour's mean and spread), so a wide button keeps the stone's grain without tiling seams.
+	 */
+	private static SoftwareSprite wideButton(int w, int h) {
+		SoftwareSprite out = new SoftwareSprite(w, h);
+		System.arraycopy(nine(button.pixels, button.width, button.height, w, h, 5), 0, out.pixels, 0, w * h);
+		if (box == null || box.width < w + 20 || box.height < h + 20) {
+			return out;
+		}
+		double[][] src = stats(button.pixels, button.width, 6, 6, button.width - 12, button.height - 12);
+		double[][] stone = stats(box.pixels, box.width, 30, 30, w - 10, h - 10);
+		for (int y = 0; y < h - 10; y++) {
+			for (int x = 0; x < w - 10; x++) {
+				int p = box.pixels[30 + x + (30 + y) * box.width], rgb = 0;
+				for (int c = 0; c < 3; c++) {
+					int v = (p >> (16 - 8 * c)) & 0xff;
+					double k = stone[1][c] == 0 ? 1 : src[1][c] / stone[1][c];
+					rgb |= Math.max(0, Math.min(255, (int) ((v - stone[0][c]) * k + src[0][c]))) << (16 - 8 * c);
+				}
+				out.pixels[5 + x + (5 + y) * w] = Math.max(rgb, 1);
+			}
+		}
+		return out;
+	}
+
+	/** Each colour's mean and standard deviation over a region. */
+	private static double[][] stats(int[] px, int stride, int x0, int y0, int w, int h) {
+		double[] sum = new double[3], sq = new double[3];
+		for (int y = y0; y < y0 + h; y++) {
+			for (int x = x0; x < x0 + w; x++) {
+				int p = px[x + y * stride];
+				for (int c = 0; c < 3; c++) {
+					int v = (p >> (16 - 8 * c)) & 0xff;
+					sum[c] += v;
+					sq[c] += v * v;
+				}
+			}
+		}
+		double n = (double) w * h;
+		double[][] out = new double[2][3];
+		for (int c = 0; c < 3; c++) {
+			out[0][c] = sum[c] / n;
+			out[1][c] = Math.sqrt(Math.max(0, sq[c] / n - out[0][c] * out[0][c]));
+		}
+		return out;
+	}
+
 	private static JagString text(String s) {
 		return JagString.of(s); // not parse(): parse treats bytes 40-45 ('(' to '-', '*' among them) as escapes
 	}
@@ -264,12 +332,16 @@ public final class AcademyLogin {
 		}
 		init();
 		learnGroup();
-		if (screen == HOME) {
+		if (screen == HOME || screen == PLAY) {
 			AcademyAccounts.Account a = homeAccount();
 			if (a == null) { // a hop to a world this computer has no token for
 				home();
 			} else {
 				charactersOf(a);
+				if (screen == PLAY && !AcademyCharacters.busy && AcademyCharacters.state.isEmpty() && AcademyCharacters.list.isEmpty()
+						&& AcademyAccounts.key(a.name).equals(AcademyCharacters.account)) {
+					openHome(); // no character to play yet: the list says so, with New character
+				}
 			}
 		}
 		handleCreateReply();
@@ -628,6 +700,7 @@ public final class AcademyLogin {
 		switch (screen) {
 			case FORM: drawForm(); break;
 			case CREATE: drawCreate(mx, my); break;
+			case PLAY: drawPlay(); break;
 			case HOME: drawHome(mx, my); break;
 			case ACCOUNTS: drawAccounts(mx, my); break;
 			case CONFIRM: drawConfirm(); break;
@@ -741,6 +814,45 @@ public final class AcademyLogin {
 			scroll += MouseWheel.wheelRotation;
 		}
 		scroll = clampScroll(scroll, total);
+	}
+
+	/** PLAY: the character last played, in one click. */
+	private static void drawPlay() {
+		AcademyAccounts.Account a = homeAccount();
+		if (a == null) {
+			return;
+		}
+		title("Welcome back", 34);
+		say(message(), 49);
+		int cx = ox + CX, cy = y(PLAY_Y), w = AcademyHop.number(lastWorld(a));
+		if (play != null) {
+			play.render(cx - PLAY_W / 2, cy - PLAY_H / 2);
+		} else {
+			SoftwareRaster.fillRect(cx - PLAY_W / 2, cy - PLAY_H / 2, PLAY_W, PLAY_H, 0x202020);
+			SoftwareRaster.drawRect(cx - PLAY_W / 2, cy - PLAY_H / 2, PLAY_W, PLAY_H, WHITE);
+		}
+		Fonts.b12Full.renderCenter(text("Play as " + shown(last(a))), cx, cy + 1, WHITE, 0);
+		Fonts.p11Full.renderCenter(text(w > 0 ? "World " + w : "Click to play"), cx, cy + 16, YELLOW, 0);
+		button(cx, y(OTHER_Y), OTHER);
+	}
+
+	/** The character PLAY plays: the account's last chosen, or its first where the list has come without that one. */
+	static String last(AcademyAccounts.Account a) {
+		List<AcademyCharacters.Group> rows = homeRows();
+		return rows.isEmpty() ? chosen(a) : rows.get(0).name;
+	}
+
+	private static int lastWorld(AcademyAccounts.Account a) {
+		List<AcademyCharacters.Group> rows = homeRows();
+		return !rows.isEmpty() ? worldOf(a, rows.get(0)).worldId : a.world > 0 ? a.world : AcademyHop.currentWorld();
+	}
+
+	private static void playLast() {
+		AcademyAccounts.Account a = homeAccount();
+		if (a != null) {
+			status = "";
+			playAs(a, last(a), lastWorld(a));
+		}
 	}
 
 	/** HOME: the account's characters, a row each with its world, combat and total; a click plays one, a hovered row's ×
@@ -1211,7 +1323,7 @@ public final class AcademyLogin {
 			return status;
 		}
 		String said = AcademyCharacters.state;
-		return screen == NEWCHAR || screen == HOME && !AcademyCharacters.busy ? said : "";
+		return screen == NEWCHAR || (screen == HOME || screen == PLAY) && !AcademyCharacters.busy ? said : "";
 	}
 
 	/** [said] as the lines under a title: sentence case, a long line wrapped at a space, two at most. */
@@ -1530,6 +1642,13 @@ public final class AcademyLogin {
 				}
 				break;
 			}
+			case PLAY:
+				if (Math.abs(y - BOX_Y - PLAY_Y) <= PLAY_H / 2 && Math.abs(x - CX) <= PLAY_W / 2) {
+					playLast();
+				} else if (hit(CX, BOX_Y + OTHER_Y, x, y)) {
+					openHome();
+				}
+				break;
 			case HOME:
 				clickHome(x, y);
 				break;
@@ -1577,6 +1696,12 @@ public final class AcademyLogin {
 	private static void key(int code, int c) {
 		if (code > 0 && code == AcademyBugReport.keyCode()) { // Report a bug works here too: unsigned, from the login screen
 			AcademyBugReport.key();
+			return;
+		}
+		if (screen == PLAY) {
+			if (code == Keyboard.KEY_ENTER) {
+				playLast();
+			}
 			return;
 		}
 		if (screen == HOME) { // Enter plays the first row: the last chosen character
