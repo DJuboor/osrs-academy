@@ -358,6 +358,42 @@ class MinigameBotsTest {
         }
     }
 
+    @Test fun twoLivingEscortsStayWithTheCarrierWhenBothFlagsAreOut() {
+        CastleWarsGame.reset()
+        only("cw", 0)
+        val team = CastleWarsTeam.SARADOMIN
+        val middle = Location(2400, 3100, 0)
+        TestUtils.getMockPlayer("cw-run").use { runner ->
+            TestUtils.getMockPlayer("cw-steal").use { thief ->
+                try {
+                    runner.location = middle
+                    thief.location = team.other.standLocation
+                    CastleWarsGame.playing.getValue(team).add(runner)
+                    CastleWarsGame.playing.getValue(team.other).add(thief)
+                    CastleWarsGame.flagCarrier[team.other] = runner
+                    CastleWarsGame.flagCarrier[team] = thief
+                    val squad = (1..4).map { index ->
+                        CastleWarsBots.spawn(middle.transform(index, 0, 0)).also {
+                            CastleWarsGame.playing.getValue(team).add(it.player)
+                        }
+                    }
+                    fun decide(i: Int) {
+                        assertTrue(platform.bots.minigames.castlewars.CwBrains.instincts(squad[i], team))
+                    }
+                    squad.indices.forEach { decide(it) }
+                    assertEquals(listOf(0, 1), squad.indices.filter { squad[it].task.startsWith("covering ") })
+                    assertTrue(squad.drop(2).all { it.task.startsWith("chasing ") })
+                    squad[0].player.skills.lifepoints = 0
+                    decide(2)
+                    assertTrue(squad[2].task.startsWith("covering "))
+                    CastleWarsGame.flagCarrier.remove(team.other)
+                    decide(1)
+                    assertTrue(squad[1].task.startsWith("chasing "))
+                } finally { CastleWarsGame.reset() }
+            }
+        }
+    }
+
     @Test
     fun a_castle_wars_bot_of_any_role_holding_the_enemy_standard_keeps_it_through_a_fight_takes_it_home_and_breaks_a_barricade_in_its_way() {
         CastleWarsGame.waitTicks = 5

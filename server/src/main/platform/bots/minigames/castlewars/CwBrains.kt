@@ -87,7 +87,7 @@ object CwBrains {
     }
 
     /** True when the bot did something here and its role should wait. */
-    private fun instincts(bot: MinigameBot, team: CastleWarsTeam): Boolean {
+    internal fun instincts(bot: MinigameBot, team: CastleWarsTeam): Boolean {
         val p = bot.player
         val carrying = CastleWarsGame.carrying(p)
         // our own standard in hand (picked up off the field): walking into the castle puts it back
@@ -98,7 +98,8 @@ object CwBrains {
         // Two close escorts stay with the runner even when both standards are out.
         val runner = escorting(team)
         val escorts = if (runner == null) emptyList() else CastleWarsBots.bots.asSequence()
-            .filter { it.player !== runner && it.player.isActive && CastleWarsGame.teamOf(it.player) == team &&
+            .filter { it.player !== runner && it.player.isActive && it.hp > 0 && !team.respawnRoom.insideBorder(it.player.location) &&
+                CastleWarsGame.teamOf(it.player) == team &&
                 it.player.location.z == runner.location.z && it.near(runner.location, 14) }
             .sortedBy { it.player.location.getDistance(runner.location) }.take(2).toList()
         if (bot in escorts && runner != null) {
