@@ -32,6 +32,22 @@ class MaxCapeTest {
         }
     }
 
+    @Test fun eternalRingInAHoodCanBeTakenBackOut() {
+        TestUtils.getMockPlayer("eternalhood").use { p ->
+            p.inventory.add(Item(SuperiorItems.ETERNAL_RING), Item(Items.ATTACK_HOOD_9749, 1, MaxHood.HELMET))
+            Assertions.assertTrue(InteractionListeners.run(p.inventory[0], p.inventory[1], IntType.ITEM, p))
+            val hood = p.inventory[1]
+            Assertions.assertEquals(SlayerHelmetRing.ETERNAL, MaxHood.helmet(hood))
+            Assertions.assertEquals(0, p.inventory.getAmount(SuperiorItems.ETERNAL_RING))
+            MaxHood.remove(p, hood)
+            Assertions.assertEquals(SlayerHelmetRing.HELM, p.inventory[0].id)
+            SlayerHelmetRing.disassemble(p, p.inventory[0])
+            Assertions.assertEquals(1, p.inventory.getAmount(SuperiorItems.ETERNAL_RING))
+            Assertions.assertEquals(1, p.inventory.getAmount(Items.SLAYER_HELMET_13263))
+            Assertions.assertEquals(null, MaxHood.helmet(hood))
+        }
+    }
+
     private fun bonuses(id: Int): IntArray? = ItemDefinition.forId(id).getConfiguration<IntArray>("bonuses")
 
     @Test fun capeAndHoodAreBestInSlotInEveryBonus() {

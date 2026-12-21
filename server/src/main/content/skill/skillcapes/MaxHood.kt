@@ -92,6 +92,8 @@ object MaxHood {
     }
 
     private fun tellCharges(player: Player, hood: Item, n: Int) =
+        if (n == SlayerHelmetRing.ETERNAL) sendMessage(player, "${your(hood)} holds an eternal slayer ring with unlimited charges.")
+        else
         sendMessage(player, "${your(hood)}'s ring of slaying has $n teleport charge${if (n == 1) "" else "s"} left.") // the client's charge overlay reads this line
 
     fun check(player: Player, hood: Item) {
@@ -109,6 +111,7 @@ object MaxHood {
     fun teleport(player: Player, hood: Item, index: Int) {
         val charges = helmet(hood)
         if (charges == null || charges == 0) return sendMessage(player, "${your(hood)}'s slayer helmet has no ring of slaying set in it.")
+        if (charges == SlayerHelmetRing.ETERNAL) return SuperiorItems.ringTeleport(player, hood, index)
         player.pulseManager.clear(PulseType.STANDARD)
         if (!content.data.EnchantedJewellery.RING_OF_SLAYING.attemptTeleport(player, Item(SlayerHelmetRing.RINGS[0]), index, false, ItemOps.isWorn(player, hood))) return
         hood.charge = hood.charge - 1
@@ -123,6 +126,18 @@ object MaxHood {
     fun ring(player: Player, ring: Item, hood: Item): Boolean {
         val charges = helmet(hood) ?: return sendMessage(player, "${your(hood)} holds no slayer helmet.").let { true }
         if (hood.charge - HELMET >= STRIDE) return sendMessage(player, "Only a plain slayer helmet takes a ring of slaying.").let { true }
+        if (ring.id !in SlayerHelmetRing.FITTABLE || player.inventory[ring.slot] !== ring || player.inventory[hood.slot] !== hood) return false
+        if (charges == SlayerHelmetRing.ETERNAL || (charges > 0 && ring.id == SuperiorItems.ETERNAL_RING)) {
+            sendMessage(player, "Remove the helmet and disassemble it to take out its ring first.")
+            return true
+        }
+        if (ring.id == SuperiorItems.ETERNAL_RING) {
+            if (!player.inventory.remove(ring, ring.slot, true)) return false
+            hood.charge += SlayerHelmetRing.ETERNAL
+            refresh(player, hood)
+            tellCharges(player, hood, SlayerHelmetRing.ETERNAL)
+            return true
+        }
         val room = SlayerHelmetRing.MAX_CHARGES - charges
         if (room <= 0) {
             sendMessage(player, "${your(hood)}'s ring already holds ${SlayerHelmetRing.MAX_CHARGES} charges.")
@@ -146,7 +161,8 @@ object MaxHood {
     fun examine(player: Player, id: Int): String? {
         if (!isHood(id)) return null
         val hood = player.equipment.toArray().firstOrNull { it?.id == id } ?: player.inventory.toArray().firstOrNull { it?.id == id }
-        val charges = helmet(hood)?.takeIf { it > 0 } ?: return null
+        val charges = helmet(hood ?: return null)?.takeIf { it > 0 } ?: return null
+        if (charges == SlayerHelmetRing.ETERNAL) return "${your(hood)} holds a slayer helmet with an eternal slayer ring."
         return "${core.cache.def.impl.ItemDefinition.forId(id).examine} Its slayer helmet's ring has $charges teleport charge${if (charges == 1) "" else "s"}."
     }
 
@@ -156,7 +172,7 @@ object MaxHood {
         override fun defineListeners() {
             val hoods = HOODS
             onUseWith(IntType.ITEM, intArrayOf(*VARIANTS, SlayerHelmetRing.HELM), *hoods) { player, helmet, hood -> fit(player, helmet.asItem(), hood.asItem()) }
-            onUseWith(IntType.ITEM, SlayerHelmetRing.RINGS, *hoods) { player, ring, hood -> ring(player, ring.asItem(), hood.asItem()) }
+            onUseWith(IntType.ITEM, SlayerHelmetRing.FITTABLE, *hoods) { player, ring, hood -> ring(player, ring.asItem(), hood.asItem()) }
             on(hoods, IntType.ITEM, "check") { player, node -> check(player, node.asItem()); true }
             on(hoods, IntType.ITEM, "get new task") { player, node -> newTask(player, node.asItem()); true }
             on(hoods, IntType.ITEM, "remove helmet") { player, node -> remove(player, node.asItem()); true }

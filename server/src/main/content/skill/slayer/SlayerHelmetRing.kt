@@ -37,19 +37,28 @@ object SlayerHelmetRing {
     /** A ring of slaying's charges when new. */
     const val CHARGES = 8
     const val MAX_CHARGES = 100
+    // Outside the 1..100 ordinary charges and inside the hood's per-variant range.
+    const val ETERNAL = MAX_CHARGES + 1
     val RINGS = SlayerItems.RINGS
+    val FITTABLE = RINGS + SuperiorItems.ETERNAL_RING
     private val RING = EnchantedJewellery.RING_OF_SLAYING
 
     /** The ring's destinations by option name, as the ring of slaying's own options name them. */
     val PLACES: List<String> = JewelleryOptions.PLACES.getValue(RING)
 
     /** Charges of the ring of slaying [ringId] (13281 is 8, 13288 is 1). */
-    fun charges(ringId: Int): Int = CHARGES - RINGS.indexOf(ringId)
+    fun charges(ringId: Int): Int = when (ringId) {
+        SuperiorItems.ETERNAL_RING -> ETERNAL
+        in RINGS -> CHARGES - RINGS.indexOf(ringId)
+        else -> 0
+    }
 
     fun ringWith(charges: Int): Int = RINGS[CHARGES - charges.coerceIn(1, CHARGES)]
 
     /** Sets the ring into the helmet: the helmet takes the ring's charges, the ring is used up. */
     fun combine(player: Player, ring: Item, helmet: Item): Boolean {
+        if (ring.id !in FITTABLE || helmet.id != Items.SLAYER_HELMET_13263 ||
+            player.inventory[helmet.slot] !== helmet || player.inventory[ring.slot] !== ring) return false
         if (!player.inventory.remove(ring, ring.slot, true)) return false
         player.inventory.replace(Item(HELM, 1, charges(ring.id)), helmet.slot)
         sendMessage(player, "You set the ring of slaying into your slayer helmet.")
@@ -58,6 +67,10 @@ object SlayerHelmetRing {
 
     /** A ring used on the helmet: adds its charges up to [MAX_CHARGES]; the ring is used up, or keeps what didn't fit. */
     fun topUp(player: Player, ring: Item, helm: Item): Boolean {
+        if (ring.id == SuperiorItems.ETERNAL_RING || helm.charge == ETERNAL) {
+            sendMessage(player, "Disassemble your helmet to take out its ring before changing it.")
+            return true
+        }
         val room = MAX_CHARGES - helm.charge
         if (room <= 0) {
             sendMessage(player, "Your slayer helmet's ring already holds $MAX_CHARGES charges.")
@@ -76,7 +89,11 @@ object SlayerHelmetRing {
     }
 
     /** The rings of slaying [charges] make, eight charges to a ring and the rest in the last. */
-    fun rings(charges: Int): List<Int> = List((charges + CHARGES - 1) / CHARGES) { ringWith(minOf(CHARGES, charges - it * CHARGES)) }
+    fun rings(charges: Int): List<Int> = when (charges) {
+        ETERNAL -> listOf(SuperiorItems.ETERNAL_RING)
+        in 1..MAX_CHARGES -> List((charges + CHARGES - 1) / CHARGES) { ringWith(minOf(CHARGES, charges - it * CHARGES)) }
+        else -> emptyList()
+    }
 
     fun disassemble(player: Player, helm: Item) {
         val rings = rings(helm.charge)
@@ -91,10 +108,12 @@ object SlayerHelmetRing {
 
     /** Teleports to the ring's place [index] (0-3) and uses a charge; false if the teleport was refused. */
     fun teleport(player: Player, helm: Item, index: Int): Boolean {
+        if (helm.charge == ETERNAL && platform.scaling.Power.off(player, "The ring")) return false
         val worn = ItemOps.isWorn(player, helm)
         player.pulseManager.clear(PulseType.STANDARD)
         // the ring's own teleport (its rules, the Tarn's Lair quest check) with a stand-in ring it doesn't replace
         if (!RING.attemptTeleport(player, Item(RINGS[0]), index, false, worn)) return false
+        if (helm.charge == ETERNAL) return true
         if (helm.charge > 1) {
             helm.charge = helm.charge - 1
         } else {
@@ -107,6 +126,7 @@ object SlayerHelmetRing {
 
     fun check(player: Player, helm: Item) {
         SlayerItems.check(player)
+        if (helm.charge == ETERNAL) return sendMessage(player, "Your helmet holds an eternal slayer ring with unlimited charges.")
         val n = helm.charge
         sendMessage(player, "Your helmet's ring of slaying has $n teleport charge${if (n == 1) "" else "s"} left.")
     }
@@ -114,9 +134,12 @@ object SlayerHelmetRing {
     /** The helmet's examine with its charges (the examine packet names only the obj: the worn one, else the first carried). */
     @JvmStatic
     fun examine(player: Player, id: Int): String? {
+        if (id in SlayerItems.HELMETS && (player.inventory.contains(id, 1) || player.equipment.contains(id, 1)))
+            return "${ItemDefinition.forId(id).examine} Check, Get new task and Task master work without a ring."
         if (id != HELM) return null
         val helm = player.equipment.toArray().firstOrNull { it?.id == HELM } ?: player.inventory.toArray().firstOrNull { it?.id == HELM }
         val base = ItemDefinition.forId(HELM).examine
+        if (helm?.charge == ETERNAL) return "$base It holds an eternal slayer ring with unlimited charges."
         return if (helm == null) base else "$base It has ${helm.charge} teleport charge${if (helm.charge == 1) "" else "s"}."
     }
 
@@ -140,8 +163,8 @@ object SlayerHelmetRing {
         override fun defineListeners() {
             for ((k, v) in ItemDefinition.forId(Items.SLAYER_HELMET_13263).handlers) if (k !in ItemConfigParser.DATA) ItemDefinition.forId(HELM).handlers[k] = v // its data is item_configs.json's
             onEquip(HELM) { player, _ -> hasRequirement(player, Quests.SMOKING_KILLS) }
-            onUseWith(IntType.ITEM, RINGS, Items.SLAYER_HELMET_13263) { player, ring, helmet -> combine(player, ring.asItem(), helmet.asItem()) }
-            onUseWith(IntType.ITEM, RINGS, HELM) { player, ring, helm -> topUp(player, ring.asItem(), helm.asItem()) }
+            onUseWith(IntType.ITEM, FITTABLE, Items.SLAYER_HELMET_13263) { player, ring, helmet -> combine(player, ring.asItem(), helmet.asItem()) }
+            onUseWith(IntType.ITEM, FITTABLE, HELM) { player, ring, helm -> topUp(player, ring.asItem(), helm.asItem()) }
             on(HELM, IntType.ITEM, "disassemble") { player, node -> disassemble(player, node.asItem()); true }
             on(HELM, IntType.ITEM, "check") { player, node -> check(player, node.asItem()); true }
             on(HELM, IntType.ITEM, "get new task") { player, _ -> SlayerItems.newTask(player); true }

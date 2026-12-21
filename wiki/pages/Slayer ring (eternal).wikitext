@@ -10,7 +10,7 @@ The eternal gem is a drop of [[Superior slayer monster]]s only.
 * '''Check''' and '''Get new task''': as the [[Enchanted gem]]'s.
 * '''Teleport''' (worn, each place is its own option): Sumona in Pollnivneach, the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair (after [[Haunted Mine]]). No charge is used.
 
-It does not fit into a [[Slayer helmet]]: the [[Slayer helmet (ring)]] takes a ring of slaying.
+Use it on a plain [[Slayer helmet]] or a hood holding a plain helmet. If the helmet already has a ring, remove the helmet from its hood and disassemble it first. The fitted eternal ring keeps its unlimited teleports. Disassemble the [[Slayer helmet (ring)]] to recover both items. The separate [[Eternal gem]] removes the Task master cooldown.
 
 == Keeping it ==
 It can't be traded. It is always kept on death [[Death#Items always kept|outside player-versus-player]].

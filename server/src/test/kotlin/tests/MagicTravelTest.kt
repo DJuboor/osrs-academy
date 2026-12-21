@@ -42,6 +42,22 @@ class MagicTravelTest {
         }
     }
 
+    @Test fun eternalRingGoesIntoTheHelmetAndCannotBeToppedUpOrDuplicated() {
+        TestUtils.getMockPlayer("eternalhelm").use { p ->
+            val eternal = content.skill.slayer.SuperiorItems.ETERNAL_RING
+            p.inventory.add(Item(eternal), Item(Items.SLAYER_HELMET_13263), Item(Items.RING_OF_SLAYING8_13281))
+            Assertions.assertTrue(InteractionListeners.run(p.inventory[0], p.inventory[1], IntType.ITEM, p))
+            val helm = p.inventory[1]
+            Assertions.assertEquals(SlayerHelmetRing.ETERNAL, helm.charge)
+            Assertions.assertTrue(InteractionListeners.run(p.inventory[2], helm, IntType.ITEM, p))
+            Assertions.assertEquals(Items.RING_OF_SLAYING8_13281, p.inventory[2].id)
+            Assertions.assertEquals(listOf(eternal), SlayerHelmetRing.rings(helm.charge))
+            SlayerHelmetRing.disassemble(p, helm)
+            Assertions.assertEquals(1, p.inventory.getAmount(eternal))
+            Assertions.assertEquals(1, p.inventory.getAmount(Items.SLAYER_HELMET_13263))
+        }
+    }
+
     @Test fun ringOnHelmetCarriesItsChargesAndComesBackOut() {
         val player = TestUtils.getMockPlayer("helm-combine")
         player.inventory.add(Item(Items.RING_OF_SLAYING5_13284), Item(Items.SLAYER_HELMET_13263))
@@ -127,6 +143,7 @@ class MagicTravelTest {
 
         InteractionListeners.run(SlayerHelmetRing.HELM, IntType.ITEM, "disassemble", player, player.inventory[0])
         Assertions.assertEquals(Items.SLAYER_HELMET_13263, player.inventory[0].id)
+        Assertions.assertTrue(SlayerHelmetRing.examine(player, Items.SLAYER_HELMET_13263)!!.contains("without a ring"))
         Assertions.assertEquals(listOf(Items.RING_OF_SLAYING8_13281, Items.RING_OF_SLAYING8_13281, Items.RING_OF_SLAYING4_13285), (1..3).map { player.inventory[it].id })
     }
 
