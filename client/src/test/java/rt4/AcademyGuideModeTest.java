@@ -9,12 +9,10 @@ import org.junit.Test;
 public class AcademyGuideModeTest {
 	@Test
 	public void theWholeRowIsHoveredWhileItIsDrawn() {
-		Component row = new Component();
-		row.id = AcademyGuideMode.ROW;
-		row.createdComponentId = -1;
-		row.width = 190;
-		row.height = 29;
-		AcademyGuideMode.drawn(row, 560, 400);
+		Component label = new Component(); // the row's own layer is never drawn, only what is in it
+		label.id = AcademyGuideMode.LABEL;
+		label.createdComponentId = -1;
+		AcademyGuideMode.drawn(label, 564, 405);
 		assertTrue("its label", AcademyGuideMode.hovered(565, 410));
 		assertTrue("its box", AcademyGuideMode.hovered(725, 410));
 		assertFalse("the row under it", AcademyGuideMode.hovered(565, 430));
