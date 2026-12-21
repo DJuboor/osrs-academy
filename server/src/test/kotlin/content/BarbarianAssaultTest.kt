@@ -55,6 +55,39 @@ class BarbarianAssaultTest {
     /** Moves [p] by its pending teleport, a tick at a time, [ticks] times. */
     private fun walk(p: Player, ticks: Int) = repeat(ticks) { settle(1, p) }
 
+    @Test fun aPlayerCanRelieveAVolunteerBetweenWaves() {
+        TestUtils.getMockPlayer("ba-lead").use { lead ->
+            TestUtils.getMockPlayer("ba-human").use { recruit ->
+                TestUtils.getMockPlayer("ba-heal", isBot = true).use { bot ->
+                    val spot = BarbAssault.roomSpot(2)
+                    BarbAssault.setWave(recruit, 2)
+                    recruit.location = spot
+                    BALobby.afterWave(linkedMapOf(lead to Role.ATTACKER, bot to Role.HEALER), 2)
+                    val team = requireNotNull(BALobby.teamOf(lead))
+                    try {
+                        val left = team.countdown
+                        BALobby.recruit(lead, recruit)
+                        BALobby.answer(recruit, null)
+                        assertEquals(Role.HEALER, team.roles[bot])
+                        BALobby.recruit(lead, recruit)
+                        recruit.location = BarbAssault.LOBBY
+                        BALobby.answer(recruit, Role.HEALER)
+                        assertNull(BALobby.teamOf(recruit))
+                        assertEquals(Role.HEALER, team.roles[bot])
+                        recruit.location = spot
+                        BALobby.recruit(lead, recruit)
+                        BALobby.answer(recruit, Role.HEALER)
+                        assertEquals(Role.HEALER, team.roles[recruit])
+                        assertFalse(bot in team.roles)
+                        assertEquals(left, team.countdown)
+                        BALobby.setLeaderRole(lead, Role.HEALER)
+                        assertEquals(Role.ATTACKER, team.roles[lead])
+                    } finally { BALobby.disband(lead) }
+                }
+            }
+        }
+    }
+
     @Test
     fun a_wave_rooms_door_lets_a_player_out_from_beside_it_and_back_in() {
         TestUtils.getMockPlayer("ba-door").use { p ->

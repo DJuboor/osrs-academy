@@ -45,11 +45,18 @@ object BALobby {
 
     fun setLeaderRole(p: Player, role: Role) {
         val t = teamOf(p)?.takeIf { it.leader === p } ?: lead(p, BarbAssault.roomAt(p.location).coerceAtLeast(1))
-        if (t.taken(role, p)) { sendMessage(p, "Someone in your team is already the ${role.title.lowercase()}."); return }
+        if (t.taken(role, p)) {
+            val bot = volunteer(t, role) ?: run { sendMessage(p, "Someone in your team is already the ${role.title.lowercase()}."); return }
+            removeMember(t, bot)
+        }
         t.roles[p] = role
         sendMessage(p, "You write your role on the scroll: ${role.title}.")
         refresh(t)
     }
+
+    /** A waiting volunteer yields only when the person commits to that role. */
+    private fun volunteer(t: BATeam, role: Role): Player? =
+        t.roles.entries.firstOrNull { (m, r) -> r == role && m.isArtificial && BASessions.of(m) == null }?.key
 
     /** The leader uses the scroll on [target]: they are offered a place (interface 493), the leader sees the team (492). */
     fun recruit(leader: Player, target: Player) {
@@ -57,7 +64,10 @@ object BALobby {
         if (target === leader) return
         if (BarbAssault.roomAt(target.location) != t.wave) { sendMessage(leader, "${target.username} isn't in this wave room."); return }
         if (teamOf(target) != null) { sendMessage(leader, "${target.username} is already in a team."); return }
-        if (t.roles.size >= 5) { sendMessage(leader, "Your team is full."); return }
+        if (t.roles.size >= 5 && (target.isArtificial || Role.values().none { volunteer(t, it) != null })) {
+            sendMessage(leader, "Your team is full.")
+            return
+        }
         if (BarbAssault.wave(target) < t.wave) { sendMessage(leader, "${target.username} hasn't reached wave ${t.wave} yet."); return }
         if (target.isArtificial) {
             // a barbarian volunteer: takes the first role the team lacks
@@ -78,8 +88,16 @@ object BALobby {
         removeAttribute(p, INVITE)
         closeInterface(p)
         if (role == null || t !in teams) { sendMessage(t.leader, "${p.username} declined your offer."); return }
-        if (t.taken(role)) { sendMessage(p, "That role is already taken."); return }
-        if (t.roles.size >= 5) { sendMessage(p, "That team is full."); return }
+        // The team may have changed, started the wave or lost this player since the invitation.
+        if (!p.isActive || BASessions.of(p) != null || teamOf(p) != null ||
+            BarbAssault.roomAt(p.location) != t.wave || BarbAssault.wave(p) < t.wave) {
+            sendMessage(p, "You must be free in the team's wave room to join.")
+            return
+        }
+        if (t.taken(role) || t.roles.size >= 5) {
+            val bot = volunteer(t, role) ?: run { sendMessage(p, "That place is already taken."); return }
+            removeMember(t, bot)
+        }
         t.roles[p] = role
         sendMessage(t.leader, "${p.username} joins your team as the ${role.title.lowercase()}.")
         refresh(t)
@@ -200,7 +218,7 @@ object BALobby {
         t.countdown = NEXT_WAVE
         teams.add(t)
         addItem(t.leader, BarbAssault.SCROLL)
-        for (h in humans) sendMessage(h, "The next wave starts in 60 seconds. Leave the room to drop out of the team.")
+        for (h in humans) sendMessage(h, "The next wave starts in 60 seconds. Your leader can recruit players to replace volunteers. Leave the room to drop out.")
     }
 
     /** Once a tick (BALobbyTicker): the countdowns, and members who wandered off. */
