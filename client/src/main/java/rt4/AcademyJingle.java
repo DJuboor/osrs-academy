@@ -53,6 +53,9 @@ public final class AcademyJingle {
 		song = null;
 		bank = null;
 		JINGLE.reset();
+		// The previous song released the sound tables for its programs. A new jingle
+		// may need different keys of the same instrument, so reload its definition.
+		JINGLE.clearInstruments();
 		if (!paused && music != null) {
 			pausedGroup = MusicPlayer.groupId;
 			MIXER.removeSubStream(music);

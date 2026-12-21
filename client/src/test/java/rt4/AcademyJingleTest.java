@@ -51,6 +51,21 @@ public class AcademyJingleTest {
 	}
 
 	@Test
+	public void a_second_jingle_cannot_reuse_an_instrument_with_a_freed_sound_table() throws Exception {
+		java.lang.reflect.Field stream = AcademyJingle.class.getDeclaredField("JINGLE");
+		stream.setAccessible(true);
+		MidiPcmStream jingle = (MidiPcmStream) stream.get(null);
+		java.lang.reflect.Field field = MidiPcmStream.class.getDeclaredField("instrumentCache");
+		field.setAccessible(true);
+		HashTable programs = (HashTable) field.get(jingle);
+		programs.put(new MidiInstrument(new byte[1024]), 1);
+		jingle.releaseInstruments();
+		assertTrue(programs.get(1) != null);
+		AcademyJingle.play(null, 9, 200);
+		assertTrue(programs.get(1) == null);
+	}
+
+	@Test
 	public void a_track_fades_in_over_a_second_and_a_half() {
 		music.setVolume(0);
 		MidiPlayer.fadeIn(255);
