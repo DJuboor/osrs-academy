@@ -202,6 +202,26 @@ class DungeonPlayTest {
         assertEquals(had + 1, tools.getContainer(p).getAmount(pick), "among his tools, not his ores")
     }
 
+    /** The prices the client shows on a floor (/api/prices' "smuggler") are what a sale there pays, item by item; one he won't take has none. */
+    @Test fun the_smugglers_price_list_is_what_he_pays() = with("pricelist", DungeonSettings(1, 5, DungeonSize.SMALL, 1)) { (p), d ->
+        val list = Smuggler.prices
+        val shop = d.smuggler.first()
+        Smuggler.trade(p, d)
+        val wrong = (Dg.DUNGEON_OBJS + Dg.objs634.values).filter { core.cache.def.impl.ItemDefinition.forId(it).isUnnoted }.mapNotNull { id ->
+            p.inventory.clear(); p.inventory.add(Item(id))
+            val slot = p.inventory.getSlot(Item(id)).takeIf { it >= 0 } ?: return@mapNotNull null
+            val offer = shop.getSellPrice(p, slot).second
+            val pays = if (offer.id == Smuggler.COINS && offer.amount > 0) offer.amount else null
+            if (pays == list[id]) null else "$id ${Item(id).name}: pays $pays, listed ${list[id]}"
+        }
+        assertEquals(emptyList<String>(), wrong)
+        assertTrue(list.size > 500, "${list.size} priced")
+        val staff = Supplies.byName.getValue("Fire staff")
+        p.inventory.clear(); p.inventory.add(Item(staff))
+        shop.sell(p, 0, 1)
+        assertEquals(list[staff], p.inventory.getAmount(Smuggler.COINS), "the coins a sale puts in the pack")
+    }
+
     /** No room on the way to the boss or a key asks a level past the party; none asks Prayer past 99. */
     @Test fun a_puzzle_on_the_way_to_a_key_is_of_the_partys_level() {
         var checked = 0

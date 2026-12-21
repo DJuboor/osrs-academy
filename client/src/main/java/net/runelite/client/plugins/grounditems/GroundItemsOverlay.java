@@ -215,40 +215,7 @@ public class GroundItemsOverlay extends Overlay
 					.append(')');
 			}
 
-			if (item.getId() != GroundItemsPlugin.COINS)
-			{
-				PriceDisplayMode displayMode = config.priceDisplayMode();
-				if (displayMode == PriceDisplayMode.BOTH)
-				{
-					if (item.getGePrice() > 0)
-					{
-						itemStringBuilder.append(" (GE: ")
-							.append(QuantityFormatter.quantityToStackSize(item.getGePrice()))
-							.append(" gp)");
-					}
-
-					if (item.getHaPrice() > 0)
-					{
-						itemStringBuilder.append(" (HA: ")
-							.append(QuantityFormatter.quantityToStackSize(item.getHaPrice()))
-							.append(" gp)");
-					}
-				}
-				else if (displayMode != PriceDisplayMode.OFF)
-				{
-					final long price = displayMode == PriceDisplayMode.GE
-						? item.getGePrice()
-						: item.getHaPrice();
-
-					if (price > 0)
-					{
-						itemStringBuilder
-							.append(" (")
-							.append(QuantityFormatter.quantityToStackSize(price))
-							.append(" gp)");
-					}
-				}
-			}
+			itemStringBuilder.append(priceText(config.priceDisplayMode(), item, rt4.AcademyDungeonKeys.onFloor(), plugin.smugglerPrice(item)));
 
 			final String itemString = itemStringBuilder.toString();
 			itemStringBuilder.setLength(0);
@@ -372,5 +339,32 @@ public class GroundItemsOverlay extends Overlay
 				);
 		}
 
+	}
+
+	/** The price after an item's name: the guide's and high alchemy's by the display mode, or on a Daemonheim floor what the Smuggler pays. */
+	static String priceText(PriceDisplayMode displayMode, GroundItem item, boolean onFloor, long smuggler)
+	{
+		if (item.getId() == GroundItemsPlugin.COINS || displayMode == PriceDisplayMode.OFF)
+		{
+			return "";
+		}
+		if (onFloor)
+		{
+			return price("Smuggler: ", smuggler, smuggler == 1 ? " coin" : " coins");
+		}
+		switch (displayMode)
+		{
+			case BOTH:
+				return price("GE: ", item.getGePrice(), " gp") + price("HA: ", item.getHaPrice(), " gp");
+			case GE:
+				return price("", item.getGePrice(), " gp");
+			default:
+				return price("", item.getHaPrice(), " gp");
+		}
+	}
+
+	private static String price(String of, long price, String unit)
+	{
+		return price > 0 ? " (" + of + QuantityFormatter.quantityToStackSize(price) + unit + ")" : "";
 	}
 }

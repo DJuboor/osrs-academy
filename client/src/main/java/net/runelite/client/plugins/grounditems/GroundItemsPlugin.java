@@ -552,7 +552,7 @@ public class GroundItemsPlugin extends Plugin
 			return itemColor;
 		}
 
-		final long price = getValueByMode(groundItem.getGePrice(), groundItem.getHaPrice());
+		final long price = getValue(groundItem);
 		for (PriceHighlight highlight : priceChecks)
 		{
 			if (price > highlight.getPrice())
@@ -568,11 +568,11 @@ public class GroundItemsPlugin extends Plugin
 	{
 		final int hiddenOrHighlighted = isHiddenOrHighlighted(groundItem);
 		final boolean canBeHidden = groundItem.getGePrice() > 0 || groundItem.isTradeable() || !config.dontHideUntradeables();
-		final boolean underGe = groundItem.getGePrice() < config.getHideUnderValue();
-		final boolean underHa = groundItem.getHaPrice() < config.getHideUnderValue();
+		final boolean under = rt4.AcademyDungeonKeys.onFloor() ? smugglerPrice(groundItem) < config.getHideUnderValue()
+			: groundItem.getGePrice() < config.getHideUnderValue() && groundItem.getHaPrice() < config.getHideUnderValue();
 
 		// Explicit highlight takes priority over implicit hide
-		return hiddenOrHighlighted == HIDDEN || (hiddenOrHighlighted != HIGHLIGHTED && canBeHidden && underGe && underHa);
+		return hiddenOrHighlighted == HIDDEN || (hiddenOrHighlighted != HIGHLIGHTED && canBeHidden && under);
 	}
 
 	private static final int NONE = 0;
@@ -638,7 +638,7 @@ public class GroundItemsPlugin extends Plugin
 
 		// academy: a coin pile is never a valuable drop, however big
 		final boolean shouldNotifyTier = config.notifyTier() != HighlightTier.OFF && item.getItemId() != 995 && // coins
-			getValueByMode(item.getGePrice(), item.getHaPrice()) > config.notifyTier().getValueFromTier(config) &&
+			getValue(item) > config.notifyTier().getValueFromTier(config) &&
 			hiddenOrHighlighted != HIDDEN;
 
 		final String dropType;
@@ -671,8 +671,20 @@ public class GroundItemsPlugin extends Plugin
 		notifier.notify(notificationStringBuilder.toString());
 	}
 
-	private long getValueByMode(long gePrice, int haPrice)
+	/** academy: what Daemonheim's Smuggler pays for the pile, the one price an item has on a floor. */
+	long smugglerPrice(GroundItem item)
 	{
+		return (long) itemManager.getSmugglerPrice(item.getItemId()) * item.getQuantity();
+	}
+
+	private long getValue(GroundItem item)
+	{
+		if (rt4.AcademyDungeonKeys.onFloor())
+		{
+			return smugglerPrice(item);
+		}
+		final long gePrice = item.getGePrice();
+		final int haPrice = item.getHaPrice();
 		switch (config.valueCalculationMode())
 		{
 			case GE:
