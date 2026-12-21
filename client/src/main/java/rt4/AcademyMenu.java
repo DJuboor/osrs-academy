@@ -68,7 +68,7 @@ public final class AcademyMenu {
 		}
 		order.sort(java.util.Comparator.<Integer>comparingInt(AcademyMenu::kind).thenComparingInt(i -> first.get(String.valueOf(MiniMenu.opBases[i])))
 			.thenComparingInt(i -> SWAP_SHIFT.equals(String.valueOf(MiniMenu.ops[i])) ? 1 : 0) // under Swap left-click
-			.thenComparingInt(i -> AcademyHouseTeleport.rank(MiniMenu.opBases[i], MiniMenu.ops[i])));
+			.thenComparingInt(i -> i == n - 1 ? -1 : AcademyHouseTeleport.rank(MiniMenu.opBases[i], MiniMenu.ops[i]))); // the left click stays on top
 		JagString[] ops = MiniMenu.ops.clone(), bases = MiniMenu.opBases.clone();
 		short[] actions = MiniMenu.actions.clone();
 		int[] cursors = MiniMenu.cursors.clone(), args1 = MiniMenu.intArgs1.clone(), args2 = MiniMenu.intArgs2.clone();
@@ -135,9 +135,9 @@ public final class AcademyMenu {
 	/** The left click: the top entry's target's swap, else OSRS's defaults, promoted to the top. */
 	static void swapLeftClick() {
 		int top = MiniMenu.size - 1;
-		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) { // Shift puts Mark Tile (a plugin's row, of no target) on top: a chosen shift-click is over it
+		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT]) { // Shift puts the plugins' rows (Mark Tile, Label Tile) on top: a chosen shift-click is over them
 			int under = top;
-			while (under > 0 && MiniMenu.actions[under] == AcademyRuneLiteClient.ACTION && target(under).isEmpty()) {
+			while (under > 0 && MiniMenu.actions[under] == AcademyRuneLiteClient.ACTION) {
 				under--;
 			}
 			String chosen = swaps().get(SHIFT_PREFIX + target(under));
