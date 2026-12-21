@@ -143,6 +143,7 @@ COPY web/serve.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/ma
 COPY web/pages ./pages
 COPY web/static ./static
 COPY web/credits.json web/league.json ./
+COPY web/baselines ./baselines
 COPY web/trades ./trades
 COPY web/traces ./traces
 COPY research/rl/league/releases.json ./releases.json

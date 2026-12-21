@@ -101,6 +101,10 @@ log = logging.getLogger("web")
 HERE = Path(__file__).resolve().parent
 # the released RL checkpoints by version: beside this file in the image, the tree's own here
 RELEASES = (HERE / "releases.json", HERE.parent / "research/rl/league/releases.json")
+# Packaged practice matches are independent of model results and survive a board refresh.
+BASELINES = HERE / "baselines"
+BASELINE_ROWS = {r["arena"]: r for r in json.loads((BASELINES / "index.json").read_text())}
+BASELINE_IDS = frozenset(r["id"] for r in BASELINE_ROWS.values())
 TRADES = HERE / "trades"  # a trading session's trace by its job (research/rl/rs_rl/tradetrace.py): /bench/economy
 TRACES = HERE / "traces"  # a Bench session's transcript by its job (research/rl/rs_rl/benchtrace.py): /bench's Traces
 # the Bench's models (each one's title): beside this file in the image, the tree's own here
@@ -213,7 +217,7 @@ TASK_GROUPS = (
                   ("zilyana", "Zilyana", "Maximize solo kills per hour", "kills an hour, damage a tick", (True, "share of the boss's hitpoints taken"), SEEDS),
                   ("zuk", "Inferno", "Clear the waves and defeat Zuk quickly", "Zuk kills, kill time, waves cleared",
                    (True, "waves cleared, Zuk's hitpoints taken"), SEEDS))),
-    ("Team PvP", (("clan-wars", "Clan Wars", "Keep your clan alive in a 20v20 battle", "win rate, fighters left",
+    ("Team PvP", (("clan-wars", "Clan Wars", "Keep your clan alive in a 20v20 battle on Plateau", "win rate, fighters left",
                    (False, "last clan standing, else most left"), "every bot's clan of 20"),
                   ("castle-wars", "Castle Wars", "Capture the enemy flag in a 20v20 battle", "win rate, capture margin",
                    (False, "more captures win, then standards taken"), "every bot's team of 20"),
@@ -657,18 +661,22 @@ class Site:
                 or (fmt and not REPLAY_FORMAT.fullmatch(fmt))):
             return 400, {"error": "bad request"}
         ask = {"view": view, **({"name": name} if view == "bot" else {}), **({"tournament": tournament} if tournament else {}), **({"format": fmt} if fmt else {})}
+        def with_examples(items):
+            return [i for i in items if i.get("id") not in BASELINE_IDS] + list(BASELINE_ROWS.values())
+
         kept = self.bench_kept / "index.json" if view in ("bench", "picks", "bot") and self.bench_kept else None
         try:
             status, d = self.ask(self.worlds[wid]["url"] + "/api/league/replays?" + urlencode(ask))
         except Exception as e:
             log.warning("world %s: replays failed (%s)", wid, e)
-            if view == "bench" and kept and kept.is_file():  # the Bench's list is here: it stands while the world is down
-                return 200, {"live": [], "items": json.loads(kept.read_text()), "world": wid}
+            if view == "bench":
+                return 200, {"live": [], "items": with_examples(json.loads(kept.read_text()) if kept and kept.is_file() else []), "world": wid}
             return 502, {"error": f"{self.worlds[wid]['name']} not answering: replays back when it is"}
+        if view == "bench":
+            rows = json.loads(kept.read_text()) if kept and kept.is_file() else d.get("items", []) if status == 200 else []
+            return 200, {"live": d.get("live", []) if status == 200 else [], "items": with_examples(rows), "world": wid}
         if kept and kept.is_file() and status in (200, 404):
             runs = json.loads(kept.read_text())
-            if view == "bench":
-                return 200, {"live": d.get("live", []) if status == 200 else [], "items": runs, "world": wid}
             # Keep world events and ladder picks, but source every Bench link from the
             # same release as the Bench tab. Never mutate a cached world response.
             def current(items):
@@ -703,6 +711,8 @@ class Site:
         rid = q.get("id", "")
         if wid not in self.worlds or not REPLAY_ID.fullmatch(rid):
             return 404, b'{"error": "no such replay"}'
+        if rid in BASELINE_IDS:
+            return 200, (BASELINES / f"{rid}.json.gz").read_bytes()
         if self.bench_kept and (kept := self.bench_kept / f"{rid}.json.gz").is_file():
             return 200, kept.read_bytes()
         url = self.worlds[wid]["url"] + "/api/league/replay?" + urlencode({"id": rid})
@@ -1604,10 +1614,12 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
         elif measure.get("fights"):
             details.append(f'{measure["fights"]:,} runs')
         card = tip(name, span(x["rating"], x.get("lo", x["rating"]), x.get("hi", x["rating"])), ", ".join(details), e(measure.get("said") or ""))
+        if economy and r.get("kind") == "panel" and r.get("name") == "baseline" and (watch := baseline_link(t)):
+            card = tip(name, "Baseline · 1000", f'<a href="{e(watch)}">Watch baseline</a>')
         run = f' data-row="{e(r["name"])}" data-task="{e(t)}"' if r.get("kind") == "bench" else ""
         return f'<td class="{shade(x["rating"], cols[t], level=TIED)}" data-v="{x["rating"]:.1f}" data-tip{run}>{card}{round(x["rating"])}</td>'
 
-    def economy(r: dict, of: str = "") -> str:  # its card: each trading task's rating, then one Watch where a session has a trace
+    def economy_cell(r: dict, of: str = "") -> str:  # its card: each trading task's rating, then one Watch where a session has a trace
         if not economies:
             return ""
         if r.get("economy") is None:
@@ -1615,6 +1627,8 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
         each = [(e(meta[t][1]), str(round(x["rating"]))) for t in trades if (x := r.get("tasks", {}).get(t)) and "status" not in x]
         q = {"model": r.get("model", "")} | ({"effort": r.get("effort") or "default"} if of else {})
         watch = f'<a href="/bench/economy?{e(urlencode(q))}">Watch</a>' if r.get("kind") == "bench" and any(traced(r.get("tasks", {}).get(t)) for t in trades) else ""
+        if r.get("kind") == "panel" and r.get("name") == "baseline":
+            watch = '<a href="/bench/economy?model=baseline">Watch baseline</a>'
         return f'<td class="hl {shade(r["economy"], economies)}" data-v="{r["economy"]:.1f}" data-tip>{tip("Economy", "Trading tasks, mean rating", *each, watch)}{round(r["economy"])}</td>'
 
     def mean(r: dict) -> str:  # a row that played no fight (the trading tasks only) has no mean
@@ -1626,7 +1640,7 @@ def results_table(board: dict, rows: list[dict], empty: str, economy: bool = Tru
     def row(r: dict, group: str = "", of: str = "") -> str:
         cls = " ".join(c for c in ("" if r.get("kind") == "bench" else "ref", "sub" if of else "") if c)
         return (f'<tr{f' class="{cls}"' if cls else ""}{age(r)}{f' data-grp="{e(group)}"' if group else ""}{f' data-of="{e(of)}" hidden' if of else ""}>'
-                f'{name_cell(r, board, group, bool(of))}{mean(r)}{economy(r, of)}{"".join(cell(r, t) for t in fights)}</tr>')
+                f'{name_cell(r, board, group, bool(of))}{mean(r)}{economy_cell(r, of)}{"".join(cell(r, t) for t in fights)}</tr>')
     body = "".join(row(shown, shown["model"] if levels else "") + "".join(row(r, of=shown["model"]) for r in levels)
                    for shown, levels in by_model(rows)) or f'<tr><td colspan="{len(fights) + 2 + bool(economies)}" class="dim lg-empty">{e(empty)}</td></tr>'
     eco_head = (f'<th scope="col" data-sort data-tip>{tip("Economy", "Trading tasks, mean rating")}'
@@ -1695,6 +1709,12 @@ def economy_page(board: dict, model: str, effort: str = "") -> tuple[str, str] |
     a task (economy_task), each from its first session with a trace. The line read is the results table's: the model's
     shown line (by_model), or with [effort] that level's own ("default" the agent's own level); None without an Economy
     rating."""
+    if model == "baseline" and not effort:
+        cards = "".join(economy_task(t, None, json.loads((BASELINES / f"{t}.json").read_text())) for t in trading_tasks())
+        return "Baseline trades", ('<section class="hero small lg-hero"><h1>Baseline trades</h1>'
+            '<p class="lead">The scripted bot in each practice market</p>'
+            '<a class="btn quiet" href="/bench#tasks">Back to Bench</a></section>'
+            f'<div class="eco-grid">{cards}</div>')
     found = next(((r, levels) for r, levels in by_model(bench_rows(board)) if r.get("kind") == "bench" and r.get("model") == model), None)
     r = found and (next((x for x in found[1] or [found[0]] if (x.get("effort") or "default") == effort), None) if effort else found[0])
     if not r or r.get("economy") is None:
@@ -1766,6 +1786,14 @@ def chart_data(board: dict) -> str:
     return json.dumps({"points": points, "refs": refs}).replace("</", "<\\/")
 
 
+def baseline_link(key: str, world: int | None = None) -> str:
+    if key in trading_tasks():
+        return f"/bench/economy?model=baseline#{key}"
+    if row := BASELINE_ROWS.get(key):
+        return f'/map?replay={row["id"]}' + (f"&world={world}" if world else "")
+    return ""
+
+
 def replays_link(world: int, key: str) -> str:
     """A fight's replays on the map: the Replays tab's Bench list on [world], the task's chip on."""
     return f'/map?{urlencode({"world": world, "replays": "bench", "task": key})}'
@@ -1793,7 +1821,8 @@ def task_cards(world: int, board: dict | None = None) -> str:
             if cap := budget(board.get("budgets", {}).get(key)):
                 facts.append(("Budget", cap))
             rules = "".join(f"<dt>{label}</dt><dd>{e(value)}</dd>" for label, value in facts)
-            actions = []
+            watch = baseline_link(key, world)
+            actions = [f'<a class="lg-play" href="{e(watch)}" aria-label="Watch baseline for {e(name)}">Watch baseline</a>'] if watch else []
             if any(trace_job(r.get("tasks", {}).get(key)) for r in submissions):
                 actions.append(f'<a class="lg-play" href="/bench?task={e(key)}#traces" aria-label="{e(name)} session trace">Trace</a>')
             if group != ECONOMY:

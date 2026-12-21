@@ -596,6 +596,7 @@ def test_a_replay_is_asked_of_its_world_once_and_only_by_a_kept_replays_id():
 
 
 def test_the_bench_list_and_its_replays_are_the_sites_own_kept_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(serve, "BASELINE_ROWS", {})
     # Given a folder of the Bench's fights exported from the world that played them, and Express, which keeps none
     item = {"id": "bench-1-0", "title": "Inferno: opus v baseline", "arena": "zuk", "a": "claude-opus-5-5@max", "at": 5}
     body = gzip.compress(json.dumps({"id": "bench-1-0", "frames": []}).encode())
@@ -1830,3 +1831,24 @@ def test_the_rl_pages_bench_table_has_no_economy_column():
     # Then the Bench page shows the column and the RL page, whose policy trades nothing, does not
     assert ">Economy" in serve.results_table(board, serve.bench_rows(board), "none")
     assert ">Economy" not in serve.results_table(board, serve.bench_rows(board), "none", economy=False)
+
+
+def test_watch_one_baseline_per_task_without_a_world_or_model_results():
+    site = serve.Site(CONFIG, fetch=World({}))
+    cards = serve.task_cards(6, {"tasks": [], "rows": []})
+    assert cards.count(">Watch baseline</a>") == 20
+    assert "20v20 battle on Plateau" in cards
+    status, feed = site.league_replays({"view": "bench"})
+    assert status == 200 and len(feed["items"]) == len(serve.BASELINE_IDS) == 16
+    for item in feed["items"]:
+        url = serve.baseline_link(item["arena"], 6)
+        assert serve.html.escape(url) in cards and item["id"] in url
+        status, body = site.league_replay({"id": item["id"]})
+        replay = json.loads(gzip.decompress(body))
+        assert status == 200 and replay["league"]["scripted"]
+        assert item["id"] == replay["id"] and item["arena"] == replay["task"]
+        assert len(replay["frames"]) == item["ticks"] > 1
+    _, body = serve.economy_page({}, "baseline")
+    for task in serve.trading_tasks():
+        assert serve.baseline_link(task) in cards and f'id="{task}"' in body
+    assert body.count("Trade log (") == 4
