@@ -48,8 +48,8 @@ import core.game.node.entity.skill.Skills
  * - Strange box: which shapes and numbers each of the six box models (comps 1-6, models 3678-3680, 11031-11033)
  *   shows. The FACES table in `strangebox/StrangeBox.kt` is a guess; if it does not match the models, answers will
  *   look wrong. Needs eyes on the six models.
- * - Beekeeper iface 420: which arrow is which (1 left, 2 up, 4 down, 5 right), parts 10-13 as top-to-bottom order,
- *   target positions and tolerance (12 px).
+ * - Beekeeper iface 420: the arrows (1 up, 2 down, 4 left, 5 right) and the parts' order were seen in game; where the
+ *   hive goes is worked out from the cache's models (see Beekeeper.TARGET).
  * - Pinball: even post id = lit; player start, troll and knock-back tiles inside region 7758.
  * - Evil Twin: Molly k matches suspect 3852+k and caged 3872+k; Molly's spot, arrival tile, pen bounds (1866-1875,
  *   5124-5131), cage tile; claw grab anim 4041 and floor-mark graphic 1243 are guesses.
@@ -132,9 +132,6 @@ enum class RandomEvents(val npc: RandomEventNPC, val loot: WeightBasedTable? = n
             for (event in values()) {
                 if (!ServerConstants.INAUTHENTIC_CANDLELIGHT_RANDOM && event == CANDLELIGHT) {
                     continue
-                }
-                if (event == BEEKEEPER) {
-                    continue // its hive screen can't be played yet: players could not finish it or leave
                 }
                 for (id in event.skillIds) {
                     val list = skillMap[id] ?: ArrayList<RandomEvents>().also { skillMap[id] = it }
