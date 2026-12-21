@@ -42,6 +42,7 @@ It swings in melee at whoever stands beside it, and every 4 to 6 ticks it fights
 '''The defensive stance''': when its life points fall to two thirds, then to one third, then to 1, Stomp stands guard for 37 ticks ("Stomp enters a defensive stance. It is currently invulnerable, but no longer protecting the portal's lodestones!"). Nothing hurts it while it does.
 * Two '''crystals''' of one colour (red, green or blue) land on the floor, and eleven '''shadows''' appear on the tiles of the room's middle.
 * Three ticks in, rocks fall on the shadows: anyone standing on one takes from 1 up to 80% of their life points. The debris lies there for 50 ticks.
+* Six ticks after the rocks fall, Stomp fires a magic beam unless both lodestones are charged. Put a fallen rock between you and Stomp to take cover.
 * Pick up the crystals and ''Charge'' each of the room's two '''lodestones''' with one ("You place the crystal into the device and it powers up.", then "The lodestone has been fully activated."). Without a crystal: "You need a ... to activate this lodestone."
 * If both are charged when the stance ends, a bar is gone for good ("The portal weakens, harming Stomp!"): its life points can't be above two thirds after the first, a third after the second, and the third kills it.
 * If not, it heals a third of its life points and the crystals vanish. The stance comes again when its life points fall back to the mark.
