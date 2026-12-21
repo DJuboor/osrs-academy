@@ -7,6 +7,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import content.interfaces.BankPreset
+import content.interfaces.PresetShares
 import content.interfaces.BankPresets
 import content.interfaces.BankPresetsSave
 import content.skill.skillcapes.MaxCape
@@ -348,5 +349,35 @@ class BankPresetsTest {
         assertEquals(ant.container.capacity(), v shr BankPresets.PREVIEW_CAPACITY_SHIFT)
         BankPresets.click(player, BankPresets.PREVIEW_INVENTORY, 155)
         assertEquals(0, getVarp(player, BankPresets.VARP_PREVIEW) and BankPresets.PREVIEW_FAMILIAR_BIT)
+    }
+
+    @Test fun setupCodesCopySlotsWithoutMovingItemsOrOverwritingPresets() {
+        var time = 0L
+        val shares = PresetShares { time }
+        val setup = BankPreset("Team", 123)
+        setup.inventory[24] = Item(385)
+        setup.worn[3] = Item(4151)
+        setup.familiar.add(Item(385, 2))
+        setup.pouch = linkedMapOf(560 to 70)
+        player.bank.add(Item(1277))
+        val before = owned()
+        val slots = BankPresets.of(player)
+        val code = shares.share(setup)
+        setup.inventory[24] = null
+        assertNull(shares.importInto(slots, 0, "invalid"))
+        val first = shares.importInto(slots, 0, code.lowercase())!!
+        assertEquals(123, first.icon)
+        assertEquals(385, first.inventory[24]?.id)
+        assertEquals(4151, first.worn[3]?.id)
+        assertEquals(2, first.familiar.single().amount)
+        assertEquals(70, first.pouch?.get(560))
+        assertTrue(PresetShares.alternatives(player, first).single().contains("Bronze sword"))
+        first.name = "Mine"
+        assertNull(shares.importInto(slots, 0, code))
+        assertEquals("Mine", slots[0]?.name)
+        assertEquals("Team", shares.importInto(slots, 1, code)?.name)
+        time = 30L * 60 * 1_000_000_000
+        assertNull(shares.importInto(slots, 2, code))
+        assertEquals(before, owned())
     }
 }

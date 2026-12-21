@@ -10,11 +10,14 @@ import org.junit.Test;
 
 public class AcademyBankPresetsTest {
 	@Test
-	public void aSavedTabViewsOnItsLeftClickAndAnEmptyOneOnlySaves() {
+	public void aSavedTabCanShareAndOnlyAnEmptyOneCanImport() {
 		String[] empty = AcademyBankPresets.ops(false), saved = AcademyBankPresets.ops(true);
 		assertNull(empty[0]);
 		assertEquals("Save current setup", empty[1]);
-		assertEquals(2, empty.length);
+		assertNull(empty[6]);
+		assertEquals("Import setup", empty[7]);
+		assertEquals("Share setup", saved[6]);
+		assertEquals(7, saved.length);
 		assertEquals("View", saved[0]);
 		assertEquals(empty[1], saved[1]); // the same op, so the same click for the world
 		assertEquals("Load", saved[5]);

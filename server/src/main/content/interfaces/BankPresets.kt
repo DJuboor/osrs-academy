@@ -147,6 +147,9 @@ object BankPresets {
     private const val OP_ICON = 199
     private const val OP_DELETE = 234
     private const val OP_LOAD = 168
+    private const val OP_SHARE = 166
+    private const val OP_IMPORT = 64
+    private val shares = PresetShares()
 
     private const val KEY = "academy:bank-presets"
 
@@ -206,6 +209,30 @@ object BankPresets {
     private fun tab(player: Player, i: Int, opcode: Int) {
         val presets = of(player)
         val preset = presets[i]
+        if (opcode == OP_SHARE || opcode == OP_IMPORT) {
+            if (!player.bank.isOpen) return
+            if (opcode == OP_SHARE && preset != null) {
+                val code = shares.share(preset)
+                sendMessage(player, "Setup code $code lasts 30 minutes on this world. Right-click an empty preset to import.")
+            } else if (opcode == OP_IMPORT && preset == null) {
+                sendInputDialogue(player, InputType.STRING_SHORT, "Enter the setup code from this world") { value ->
+                    if (player.bank.isOpen && !content.system.groupironman.GroupStorage.shown(player)) {
+                        val copy = shares.importInto(of(player), i, value.toString())
+                        when {
+                            copy != null -> {
+                                send(player)
+                                preview(player, i)
+                                sendMessage(player, "Imported ${copy.name}. Check the preview before choosing Load.")
+                                PresetShares.alternatives(player, copy).take(3).forEach { sendMessage(player, it) }
+                            }
+                            of(player)[i] != null -> sendMessage(player, "Choose an empty preset.")
+                            else -> sendMessage(player, "Unknown or expired code. Check that you are on the same world.")
+                        }
+                    }
+                }
+            }
+            return
+        }
         if (preset == null || opcode == OP_SAVE) {
             if (opcode == OP_SAVE || opcode == OP_VIEW) saveAs(player, i)
             return

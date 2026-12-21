@@ -220,9 +220,9 @@ public final class AcademyBankPresets {
 		u.anchor(field);
 	}
 
-	/** A tab's ops: View first (the left click); an empty tab has only Save current setup, op 2 as on a saved one. */
+	/** A tab's ops: View first (the left click); Import is available only on an empty tab. */
 	static String[] ops(boolean saved) {
-		return saved ? new String[] {"View", "Save current setup", "Rename", "Change icon", "Delete", "Load"} : new String[] {null, "Save current setup"};
+		return saved ? new String[] {"View", "Save current setup", "Rename", "Change icon", "Delete", "Load", "Share setup"} : new String[] {null, "Save current setup", null, null, null, null, null, "Import setup"};
 	}
 
 	/** An icon as the world sends it: {objId, spriteId}, -1 where unused (0 is no icon). */
