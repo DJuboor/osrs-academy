@@ -69,6 +69,10 @@ object HouseOptions {
         if (teleportsInside(player)) v = v or TELEPORT_INSIDE
         setVarp(player, VARP, v)
         val house = player.houseManager
+        HouseLastTeleport.send(player)
+        core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(2, player) { // and once he stands in the house, whose nexus it is
+            override fun pulse(): Boolean { HouseLastTeleport.send(player); return true }
+        })
         sendString(player, "Number of rooms: ${house.roomAmount}", IFACE, ROOMS_TEXT)
         sendString(player, "House value: ${"%,d".format(value(house))} coins", IFACE, VALUE_TEXT)
     }

@@ -1253,7 +1253,7 @@ public class MiniMenu {
 									if (j == 4) {
 										actionId = 1001;
 									}
-									add(cursorId, pickKey, JagString.concatenate(new JagString[]{COLOR_CYAN, locType.name}), x, actionId, AcademyFairyRing.locOp(locOps[j]), y); // academy: as above
+									add(cursorId, pickKey, JagString.concatenate(new JagString[]{COLOR_CYAN, locType.name}), x, actionId, AcademyHouseTeleport.op(locType.id, j, AcademyFairyRing.locOp(locOps[j])), y); // academy: as above
 								}
 							}
 						}

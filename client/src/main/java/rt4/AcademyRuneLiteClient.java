@@ -816,6 +816,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 			e.at = -1;
 		}
 		flushMenu();
+		AcademySubmenu.overflow(GameShell.canvasHeight);
 		int width = Fonts.b12Full.getStringWidth(LocalizedText.CHOOSE_OPTION);
 		for (int i = 0; i < MiniMenu.size; i++) {
 			width = Math.max(width, Fonts.b12Full.getStringWidth(MiniMenu.getOp(i)));

@@ -1514,9 +1514,11 @@ public class LoginManager {
 			SoftwareRaster.resetClip();
 		}
 		AcademyRecipe.draw(); // academy: what a greyed Make-X item or anvil cell needs, over everything but the menu
-		MiniMenu.sort();
+		if (!Cs1ScriptRunner.isMenuOpen) { // academy: an open menu keeps the order it opened with (AcademyMenu.arrange)
+			MiniMenu.sort();
+		}
 		AcademyRuneLite.menuBuilt(); // academy: RuneLite's MenuEntryAdded, and the plugins' own entries
-		AcademyMenu.apply(); // academy: menu entry swaps; also while open, as the sort above runs every frame
+		AcademyMenu.apply(); // academy: menu entry swaps
 		if (Cs1ScriptRunner.isMenuOpen) {
 			if (AcademySubmenu.alone) {
 				// academy: a sub-menu open on its own is the whole menu (AcademySubmenu.draw)
