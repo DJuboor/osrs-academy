@@ -227,14 +227,24 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
         };
     }, [mapViewer, players, renderer]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // a replay opened by its link: Prev and Next go through the world's Picks
+    // Direct links to the bundled Bench games should page through the other baselines,
+    // including when the world's live Picks feed is offline.
     useEffect(() => {
         if (!replay || queue) return;
-        fetch(`/api/league/replays?view=picks${replay.world ? `&world=${replay.world}` : ""}`)
+        const controller = new AbortController();
+        const view = replay.id.startsWith("bench-") ? "bench" : "picks";
+        const world = replay.world ? `&world=${replay.world}` : "";
+        fetch(`/api/league/replays?view=${view}${world}`, { signal: controller.signal })
             .then((r) => (r.ok ? r.json() : null))
-            .then((d) => d?.items?.length && setQueue({ items: d.items }))
+            .then((d) => {
+                const items: ReplayRow[] = d?.items ?? [];
+                if (!items.length || controller.signal.aborted) return;
+                const baselines = items.filter((r) => r.a === "baseline-blue" || r.a === "baseline");
+                setQueue({ items: baselines.some((r) => r.id === replay.id) ? baselines : items });
+            })
             .catch(() => undefined);
-    }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
+        return () => controller.abort();
+    }, [replay, queue]);
 
     // a tournament's queue plays on: a replay over (its last tick held a moment for the knockout, or one that could not be
     // read) is followed by the next round's, until the final's
