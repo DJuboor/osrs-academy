@@ -6,6 +6,8 @@ import content.minigame.pestcontrol.PestControlSession
 import core.game.activity.ActivityManager
 import core.game.global.action.EquipHandler
 import core.game.node.entity.player.Player
+import core.game.node.scenery.Scenery
+import core.game.world.map.Location
 import core.game.world.repository.Repository
 import core.plugin.ClassScanner
 import org.junit.jupiter.api.AfterEach
@@ -25,6 +27,16 @@ class PestControlBotsTest {
             ClassScanner.loadContentInterface(EquipHandler())
             ClassScanner.loadContentInterface(MinigameBotsTicker())
         }
+    }
+
+    @Test fun aThreatenedKnightGetsTheGateReopenedBeforeMinorRepairs() {
+        val from = Location(3000, 3000, 0)
+        val rail = Scenery(14227, from.transform(1, 0, 0))
+        val gate = Scenery(14245, from.transform(8, 0, 0))
+        val choices = listOf(Scenery(14233, from), rail, gate)
+        assertSame(rail, PestControlBots.repairTarget(choices, from, false))
+        assertSame(gate, PestControlBots.repairTarget(choices, from, true))
+        assertNull(PestControlBots.repairTarget(choices.take(1), from, true))
     }
 
     @AfterEach

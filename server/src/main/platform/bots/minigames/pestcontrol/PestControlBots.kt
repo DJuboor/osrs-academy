@@ -225,8 +225,10 @@ object PestControlBots : PopulationController("pc") {
                 .minByOrNull { it.player.location.getDistance(s.squire.location) }
             if (relief === bot) return defend(bot, s)
         }
-        // a portal bot leaves a pest for its open portal, a guard leaves one for a pest on the knight; a repairer fights on
-        if (role == PcRole.REPAIRER && p.properties.combatPulse.isAttacking) return
+        // Let a repairer break off a fight to close an exposed gate.
+        if (role == PcRole.REPAIRER && p.properties.combatPulse.isAttacking &&
+            !(exposed(s) && p.inventory.contains(LOGS, 1) && p.inventory.contains(HAMMER, 1) &&
+                s.barricades.any { it.isActive && it.id in 14241..14248 })) return
         if (bot.fumble()) return
         when (role) {
             PcRole.PORTALS -> portals(bot, s)
@@ -310,20 +312,32 @@ object PestControlBots : PopulationController("pc") {
         }
     }
 
-    /**
-     * The nearest broken barricade or gate near the knight, mended with a hammer and a log; a guard when there is none,
-     * no logs, or the one it tried three times is still broken (out of its reach).
-     */
+    private fun exposed(s: PestControlSession) = s.squire.skills.lifepoints * 4 < s.squire.skills.maximumLifepoints * 3
+
+    /** A gate beyond 14240 cannot be opened or closed until someone mends it. */
+    internal fun repairTarget(options: List<Scenery>, from: Location, exposed: Boolean): Scenery? =
+        options.filter { it.id in BROKEN }.minWithOrNull(compareBy<Scenery> {
+            if (exposed && it.id in 14241..14248) 0 else 1
+        }.thenBy { it.location.getDistance(from) })
+
     private fun repair(bot: MinigameBot, s: PestControlSession) {
         val p = bot.player
         if (!p.inventory.contains(HAMMER, 1) || !p.inventory.contains(LOGS, 1)) { defend(bot, s); return }
         @Suppress("UNCHECKED_CAST")
-        val given = bot.memory.getOrPut("unreachable") { HashSet<Location>() } as HashSet<Location>
-        val broken = s.barricades.filter { it.isActive && it.id in BROKEN && it.location !in given && it.location.withinDistance(s.squire.location, 25) }
-            .minByOrNull { it.location.getDistance(p.location) } ?: run { defend(bot, s); return }
-        val tries = if (bot.memory["mending"] == broken.location) (bot.memory["tries"] as Int) + 1 else 1
-        bot.memory["mending"] = broken.location; bot.memory["tries"] = tries
-        if (tries > 3) { given.add(broken.location); defend(bot, s); return }
+        val retry = bot.memory.getOrPut("repairRetry") { HashMap<Location, Int>() } as HashMap<Location, Int>
+        val options = s.barricades.filter { it.isActive && (retry[it.location] ?: 0) <= bot.now &&
+            it.location.withinDistance(s.squire.location, 25) }
+        val broken = repairTarget(options, p.location, exposed(s)) ?: run { defend(bot, s); return }
+        // Each successful repair transforms the object. A second stage on the same tile starts fresh.
+        val tries = if (bot.memory["mending"] === broken) (bot.memory["tries"] as Int) + 1 else 1
+        bot.memory["mending"] = broken
+        bot.memory["tries"] = tries
+        if (tries > 3) {
+            retry[broken.location] = bot.now + 30
+            bot.memory.remove("mending")
+            defend(bot, s)
+            return
+        }
         bot.task = "repairing"
         bot.interact(broken, "repair")
     }
