@@ -484,8 +484,8 @@ object Castle {
                     "rope (climbed where one hangs over the battlements it stands on, a tile over the wall; else set over them for " +
                     "${CastleWars.ropeAliveTicks} ticks; else one from the table), 9 a barricade (set up where it stands: its team's " +
                     "${CastleWars.maxBarricades} at most, one a tile, not in a respawn room; it blocks the tile to everyone's steps and " +
-                    "the enemy's area spells hit it; else one from the table), 10 climb the ladder or trapdoor within a tile (not the " +
-                    "castles' stairs: the field's trapdoors down to the tunnels, the castles' cellars, their ladders), 11 a pickaxe (mine a " +
+                    "the enemy's area spells hit it; else one from the table), 10 climb the ladder, wall steps or trapdoor within a tile (not the " +
+                    "routed flag stairs: the field's trapdoors down to the tunnels, the castles' cellars, their ladders), 11 a pickaxe (mine a " +
                     "tunnel mouth's rocks within a tile: from the third swing every 4 ticks a 20 + 10 x its tier + Mining / 4 in 100 chance " +
                     "to clear them, any other click, walk or attack on this player stopping it; else collapse the cave wall within a tile, " +
                     "which brings its mouth's rocks down 3 ticks on, or 1 with an explosive potion and no pickaxe, killing whoever stands " +
@@ -767,17 +767,17 @@ object Castle {
     private fun ropeAt(l: Location) = if (l.z == 0) RegionManager.getObject(l.x, l.y, 0, CastleWars.cwCastleClimbingRope) else null
     private fun wallAt(l: Location) = if (l.z == 0) CastleWars.cwCastleBattlementsMap.keys.firstNotNullOfOrNull { RegionManager.getObject(l.x, l.y, 0, it) } else null
 
-    /** A ladder or trapdoor (not the castles' stairs): where it is and the option that climbs it. */
+    /** A ladder or trapdoor (except the routed flag stairs): where it is and the option that climbs it. */
     class Climb(val at: Location, val option: String) {
         fun scenery(): Scenery? = RegionManager.getObject(at)
     }
-    /** The arena's ladders and trapdoors on every floor and in the tunnels (the map's, by floor, x, then y; each with its
+    /** The arena's ladders, wall steps and trapdoors on every floor and in the tunnels (the map's, by floor, x, then y; each with its
      *  first climb option: none has two), as KernelCastleWarsGoldenTest's `climb` lines. */
     val CLIMBS: List<Climb> by lazy {
         val out = ArrayList<Climb>()
         for (z in 0..3) for (x in 2368..2431) for (y in (3072..3135) + (if (z == 0) (9472..9535) else IntRange.EMPTY)) {
             val o = RegionManager.getObject(Location(x, y, z)) ?: continue
-            if (o.id in CastleWars.stairFeet || o.id == CastleWars.stairHead) continue
+            if (STAIRS.values.any { stairs -> stairs.any { it.at == o.location } }) continue
             o.definition.options?.filterNotNull()?.map { it.lowercase() }?.firstOrNull { it == "climb-up" || it == "climb-down" }?.let { out.add(Climb(o.location, it)) }
         }
         out

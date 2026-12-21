@@ -484,12 +484,12 @@ class KernelCastleWarsGoldenTest {
                 "${if (b.definition.hasAttackOption()) 1 else 0}\n")
             b.clear()
         }
-        // the ladders and trapdoors (not the castles' stairs): each with its options and where each climb lands, the tunnels' band
+        // the ladders and trapdoors (except the routed flag stairs): each with its options and where each climb lands, the tunnels' band
         // under the field (y 9472-9535 on plane 0) at kernel y = y - 5920
         fun ky(l: Location) = if (l.y > 9000) l.y - 5920 else l.y + 128 * l.z
         for (z in 0..3) for (x in 2368..2431) for (y in (3072..3135) + (if (z == 0) (9472..9535) else IntRange.EMPTY)) {
             val o = RegionManager.getObject(Location(x, y, z)) ?: continue
-            if (o.id in CastleWars.stairFeet || o.id == CastleWars.stairHead) continue
+            if (Castle.STAIRS.values.any { stairs -> stairs.any { it.at == o.location } }) continue
             val opts = o.definition.options?.filterNotNull()?.map { it.lowercase() }?.filter { it.startsWith("climb") } ?: continue
             for (opt in opts) {
                 val end = when (opt) { "climb-up" -> ClimbActionHandler.getLadder(o, false); "climb-down" -> ClimbActionHandler.getLadder(o, true); else -> null }
