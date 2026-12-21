@@ -1,4 +1,4 @@
-import { clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { emptyRooms, clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 
 test("each castle selection keeps every supporting floor", () => {
     expect([0, 1, 2, 3].map(throughFloor)).toEqual([1, 3, 7, 15]);
@@ -60,4 +60,18 @@ test("both Jal-Zeks roll only on death in legacy recordings", () => {
         expect(frames[1][0].anim).toBe(11954);
         expect(block.anim).toBe(11954);
     }
+});
+
+test("only skip long empty rooms, retaining deaths, a stray shot, a returning fighter and the final frame", () => {
+    const frames = Array.from({length: 40}, (_, t) => ({e: t === 20 ? [{}] : [], p: t === 8 ? [{}] : null}));
+    const visible = frames.map((_, t) => t < 4 ? [{}] : []);
+    const skips = emptyRooms(frames, visible);
+    expect(skips.has(2)).toBe(false);
+    expect(skips.has(5)).toBe(false);
+    expect(skips.has(8)).toBe(false);
+    expect(skips.get(9)).toBe(20);
+    expect(skips.get(14)).toBe(20);
+    expect(skips.has(20)).toBe(false);
+    expect(skips.get(21)).toBe(39);
+    expect(skips.has(39)).toBe(false);
 });

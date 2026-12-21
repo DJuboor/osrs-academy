@@ -5,7 +5,7 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
-import { clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { clayPiece, emptyRooms, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
@@ -506,6 +506,8 @@ export class Replay {
     private camWas?: { pos: vec3; pitch: number; yaw: number };
     private roofWas?: number;
     private floors?: number;
+    emptyRooms = new Map<number, number>();
+    skipEmpty = true;
     private visualNpcs: Entity[][] = [];
     private roomAnchor?: Entity;
     private nodes: {x: number; y: number; label: string}[] = [];
@@ -643,6 +645,7 @@ export class Replay {
                     else if (e && looks.has(e.n)) e.look = looks.get(e.n);
             placed(d);
             this.visualNpcs = withFalls<Entity>(d.frames);
+            this.emptyRooms = BOSSES[d.task] ? emptyRooms(d.frames, this.visualNpcs) : new Map();
             if (BOSSES[d.task]) this.roomAnchor = d.frames[0].n?.find((e: Entity) => BOSSES[d.task].test(e.name ?? ""))
                 ?? d.frames[0].e.find(Boolean);
             if (d.task === "stealing-creation") for (const [x, y, , sx, sy] of d.chunks ?? []) {
@@ -1788,7 +1791,8 @@ export class Replay {
                     this.version++;
                 } else {
                     this.wait -= this.speed;
-                    this.show(this.i + 1);
+                    const next = this.i + 1;
+                    this.show(this.skipEmpty ? this.emptyRooms.get(next) ?? next : next);
                 }
             }
             this.wait = Math.min(this.wait, this.i >= n - 1 ? LAST_TICK_MS * this.speed / TICK_MS : this.speed);

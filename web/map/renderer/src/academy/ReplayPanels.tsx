@@ -193,6 +193,16 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                 (e) => e.preventDefault() /* the buttons never take the keys (Space and K) */
             }
         >
+            {replay.emptyRooms.size > 0 && (
+                <div className="rp-cams">
+                    <button className={"live-button" + (replay.skipEmpty ? " on" : "")} type="button"
+                        aria-pressed={replay.skipEmpty}
+                        title={`Skip ${replay.emptyRooms.size} empty ticks during playback. You can still step through them.`}
+                        onClick={() => { replay.skipEmpty = !replay.skipEmpty; replay.version++; }}>
+                        Skip empty room {replay.skipEmpty ? "✓" : ""}
+                    </button>
+                </div>
+            )}
             {presets.length > 0 && (
                 <div className="rp-cams" role="group" aria-label="Camera">
                     {[...new Set(presets.map((p) => p.row ?? 0))].map((row) => (

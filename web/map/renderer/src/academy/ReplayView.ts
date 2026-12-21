@@ -77,3 +77,16 @@ export function withFalls<T extends {n: string; id?: number; hp?: number; anim?:
         return out;
     });
 }
+
+/** Only skip sustained, fully empty stretches. Preserve visual deaths, projectiles and the final tick.
+ *  Index by the next frame so Play also works from a direct link inside a walk back. */
+export function emptyRooms(frames: {e: unknown[]; p?: unknown[] | null}[], visible: unknown[][]): Map<number, number> {
+    const skips = new Map<number, number>();
+    let start = 0;
+    for (let i = 0; i < frames.length; i++) {
+        if (i + 1 < frames.length && !frames[i].e.some(Boolean) && !visible[i]?.length && !frames[i].p?.length) continue;
+        if (i - start >= 8) for (let j = start; j < i; j++) skips.set(j, i);
+        start = i + 1;
+    }
+    return skips;
+}
