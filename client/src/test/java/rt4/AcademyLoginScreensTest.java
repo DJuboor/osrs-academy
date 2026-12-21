@@ -57,6 +57,27 @@ public class AcademyLoginScreensTest {
 		assertEquals("none chosen: by progress", Arrays.asList("zander", "kestrel", "gwen"), names(AcademyLogin.homeOrder(chars, "nobody")));
 	}
 
+	/** Welcome back: the last character in one click, and the list a click away. */
+	@Test
+	public void welcomeBackPlaysTheLastCharacterOrOpensTheList() {
+		AcademyLogin.screen = AcademyLogin.PLAY;
+		AcademyLogin.click(CX, BOX_Y + 94);
+		assertEquals("gwen", AcademyLogin.pendingName);
+		AcademyLogin.pendingName = null;
+		AcademyLogin.click(CX, BOX_Y + 150);
+		assertEquals(AcademyLogin.HOME, AcademyLogin.screen);
+		assertNull(AcademyLogin.pendingName);
+	}
+
+	/** Its button names the account's own choice before the list has come, and one that exists after. */
+	@Test
+	public void welcomeBackNamesACharacterTheAccountHas() {
+		AcademyLogin.memory.character = "deleted";
+		assertEquals("zander", AcademyLogin.last(AcademyLogin.memory));
+		AcademyCharacters.list = Collections.emptyList();
+		assertEquals("deleted", AcademyLogin.last(AcademyLogin.memory));
+	}
+
 	/** Signed in without Remember me, a row plays from the token kept in memory. */
 	@Test
 	public void aRowClickPlaysItsCharacter() {
