@@ -313,6 +313,8 @@ class LiveSeatsTest {
                 // Given the two at level 11 of the Wilderness, off the task's stretch, the other attacking, and the AI's
                 // session asked for there
                 strong(o)
+                // This case needs both fighters alive for the exit. Keep the 30 combat ticks reproducible.
+                platform.rl.Rolls.group(listOf(p, o), 0L, 0)
                 for (q in listOf(p, o)) { q.location = Location.create(3100, 3600, 0); q.skullManager.isWilderness = true; q.skullManager.level = 11 }
                 o.location = Location.create(3101, 3600, 0)
                 tick(p, o)
