@@ -38,7 +38,8 @@ class RoutePreview : Commands {
         p.setAttribute("route:next", now + 10)
         val missing = mutableListOf<String>()
         val spells = spells(p, goal, missing)
-        val future = Nav.preview(p, goal, spells, !wild)
+        val view = PlayerView.of(p)
+        val future = Nav.preview(p, goal, spells, !wild, view)
         GameWorld.Pulser.submit(object : Pulse(1, p) {
             override fun pulse(): Boolean {
                 if (!p.isActive || p.getAttribute("route:next", 0) != now + 10) return true
@@ -50,10 +51,10 @@ class RoutePreview : Commands {
                 val (ground, best) = future.join()
                 val chosen = if (best.found && (!ground.found || best.cost < ground.cost)) best else ground
                 p.sendMessage("Route to ${goal.x}, ${goal.y} " + if (wild) "(Wilderness allowed)." else "(avoiding Wilderness).")
-                p.sendMessage("On foot and crossings " + summary(ground))
+                p.sendMessage("On foot and crossings " + summary(ground, view))
                 if (chosen !== ground) {
                     val via = crossings(chosen).firstOrNull()?.name ?: "Travel"
-                    p.sendMessage("$via " + summary(chosen))
+                    p.sendMessage("$via " + summary(chosen, view))
                 } else if (ground.found) p.sendMessage("No faster available teleport found.")
                 missing.firstOrNull()?.let { p.sendMessage(it) }
                 val next = crossings(chosen).firstOrNull { it.kind != EdgeKind.TELEPORT }
@@ -69,10 +70,21 @@ class RoutePreview : Commands {
 
     private fun crossings(plan: Plan) = plan.legs.orEmpty().filterIsInstance<Leg.Cross>().map { it.edge }
 
-    private fun summary(plan: Plan): String {
+    /** Quote a paid alternative only if the player cannot take the free crossing. */
+    internal fun fare(requirements: List<Req>, view: PlayerView): Long {
+        fun price(req: Req): Long = when (req) {
+            is Req.Coins -> req.amount.toLong()
+            is Req.Any -> req.of.filter { it.met(view) }.minOfOrNull { price(it) } ?: 0L
+            else -> 0L
+        }
+        return requirements.sumOf { price(it) }
+    }
+
+    private fun summary(plan: Plan, view: PlayerView): String {
         if (!plan.found) return "unavailable (${plan.reason})."
         val steps = plan.legs.orEmpty().filterIsInstance<Leg.Walk>().sumOf { it.tiles.size - 1 }
-        val fare = crossings(plan).flatMap { it.reqs }.filterIsInstance<Req.Coins>().sumOf { it.amount }
+        val fare = fare(crossings(plan).flatMap { it.reqs }, view)
+        if (fare > view.coins) return "$steps steps, $fare coins. Bring ${fare - view.coins} more for all crossings."
         return "$steps steps" + if (fare > 0) ", $fare coins." else "."
     }
 

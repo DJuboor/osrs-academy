@@ -179,9 +179,11 @@ object Nav {
     }
 
     /** Compare routes without injecting clicks. Only immutable snapshots go to the planner pool. */
-    fun preview(player: Player, goal: Location, spells: List<Teleport>, excludeWilderness: Boolean): CompletableFuture<Pair<Plan, Plan>> {
+    fun preview(player: Player, goal: Location, spells: List<Teleport>, excludeWilderness: Boolean) =
+        preview(player, goal, spells, excludeWilderness, PlayerView.of(player))
+
+    fun preview(player: Player, goal: Location, spells: List<Teleport>, excludeWilderness: Boolean, view: PlayerView): CompletableFuture<Pair<Plan, Plan>> {
         val p = ready()
-        val view = PlayerView.of(player)
         val avoid = avoided(player)
         val from = player.location.key()
         val to = goal.key()
