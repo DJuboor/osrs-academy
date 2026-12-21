@@ -1196,8 +1196,13 @@ function worthCharts() {
         node(svg, 'text', { class: 'lbl', x: X(end[0]) - 4, y: Y(end[1]) - 8, 'text-anchor': 'end' }, short(end[1]));
     };
     boxes.forEach(draw);
-    let wide = innerWidth;
-    addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; boxes.forEach(draw); } });
+    // The replay iframe can load or resize its panel without resizing the viewport.
+    const resize = new ResizeObserver(entries => {
+        for (const {target} of entries) {
+            if (target.firstElementChild?.viewBox.baseVal.width !== Math.max(280, target.clientWidth)) draw(target);
+        }
+    });
+    boxes.forEach(box => resize.observe(box));
 }
 if (page === 'economy') worthCharts();
 
