@@ -1,61 +1,41 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The stealing-creation baseline, held at 1000: a team of twenty in roles, as a strong team plays the game.
 
-The team spends its levels itself (team): gatherers at 80 in one gathering skill, the skill that makes its tool and
-Runecrafting, with what is left on a second gathering skill, Prayer and Hitpoints; fighters at Strength, Attack, Prayer,
-Hitpoints and Defence. At max levels every seat has every level and the last seat to report assigns the roles.
-
 The team's seats share one process, so they share what they see (TEAMS[made // 20]): each seat's levels, the enemies
-any seat has in view lately (where they stood, carrying clay or not), the enemy the fighters last called and where a
-gatherer was last attacked. Each seat's role is what its team spent its levels on (thief: 70 Thieving or more; fighter:
-150 or more over Attack, Strength and Defence; else gatherer):
+any seat has in view lately (where they stood, carrying clay or not) and the enemy the fighters last called. Each seat's role is
+what its team spent its levels on (thief: 70 Thieving or more; fighter: 150 or more over Attack, Strength and Defence;
+else gatherer). At max levels or without a loadout, the last seat to report assigns the team's roles:
 
 - thieves (the two best Thieving levels at 80 or more): walk to enemies carrying clay out of their base and pick their
   pockets beside them (the game's Thieving roll, no stun on a failure; a mark it cannot rob is left a while), then shape
   the loot at a kiln and bank it;
-- fighters: a first kit of fragments shaped at the kiln (a dagger, which swings fastest, and plate), then the best clay
-  weapon and armour the team's store holds; they hunt enemies out of their base, the team's called target first when it
-  is armed, then whoever hits them, carries clay, is hurt or wears less; they pray against the target's style, pick its
-  pocket between swings, eat under half their hitpoints, go home when out of food and hurt, and pick up and bank what
-  the fallen drop; with nobody in view they walk to the team's latest sighting, else toward the enemy's base;
+- fighters (the six best melee levels of the rest, gatherers at 80 or more kept back): a first kit of fragments shaped
+  at the kiln, then the best clay weapon and armour the team's store holds and food; they hunt enemies out of their
+  base, the team's called target first, then whoever hits them, carries clay, is hurt or wears less; they pray against
+  the target's style, eat under half their hitpoints, go home when out of food and hurt, and pick up the clay the fallen
+  drop; with nobody in view they walk to the team's latest sighting, else toward the enemy's base;
 - gatherers (the rest): the class of clay that pays most a tick from where they stand (its points, the odds with the
-  tools they carry, the walk, the stock left; fragments by hand), tools of the best class their clay and skills make,
-  every pack shaped at the kiln into runes, which stack, so the pack is free again without the walk home; the runes are
-  banked through the base's force field once they are worth the trip, sooner after an attack and in time for the
-  clock. The smiths among them shape a dagger and plate of their best clay for the store and carry it home at once.
-  A gatherer that can fight wears its own and turns on an enemy that hits it; one that cannot runs for the fog or home,
-  and the team keeps off a deposit where one was attacked for a while.
+  tools they carry, the walk, the stock left; fragments by hand), a set of tools of a class above theirs shaped at the
+  kiln from the first four clay of it, every full pack shaped at the kiln into mixed combat kits, food and tools
+  (each item scores again as it is made and banks for twice its clay) and banked through the base's force field. Armed,
+  a gatherer turns on an enemy that hits it or stands beside it to pick its pocket; hit under half its hitpoints with
+  clay, it runs home to bank it.
 
 Every seat eats under half its hitpoints and wears the best it holds."""
 
 TEAMS = {}  # what each team's seats share: TEAMS[made // 20]
 SLOTS = 39  # the players entry's slots, the other team's first
-# make: 3 dagger, 7 elemental runes, 9 helm, 10 platebody, 11 platelegs, 18 food, 20-23 pickaxe, hatchet, harpoon, net
+# make: 1 scimitar, 9 helm, 10 platebody, 11 platelegs, 18 food, 20-23 pickaxe, hatchet, harpoon, net
 GEAR = (1, 10, 11, 9, 4, 5, 12, 13, 14, 6, 7, 8, 15, 16, 17)
 TOOLS = ((20, "pickaxe"), (21, "hatchet"), (22, "harpoon"), (23, "net"))
-KIT = (3, 10, 11, 9)  # a melee kit: a dagger and plate
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))  # go 1-8
 THIEVES, FIGHTERS = 2, 6
-FOOD = 4  # food a fighter carries
-EMPTY = "sets=;items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="
-# a loadout's skills: mining, woodcutting, fishing, hunter, smithing, crafting, fletching, cooking, herblore,
-# runecrafting, construction, summoning, agility, thieving; here each tool's gathering skill and the skill that shapes it
-TOOL_SKILLS = ((0, 4), (1, 4), (2, 5), (3, 5))
-BANK = 2600  # runes a gatherer carries before the walk home pays
-BANK_HUNTED = 900  # after an attack on it
-RAID_MEMORY = 150  # ticks the team keeps off a deposit where a gatherer was attacked
+FOOD = 4  # food a fighter carries; a gatherer two
 
 
 def chance(tool: int, c: int) -> float:
     """A gather roll's odds (every fourth tick) with a tool of class [tool] at a deposit of class [c]."""
     return 1.0 if c == 1 else (0.06 if tool == 0 else min(1.0, (20 + 30 * tool // c) / 100))
-
-
-def spend(levels: list, at: int, most: int, left: int) -> int:
-    """Raise levels[at] toward [most] with what is [left]; what remains."""
-    add = max(0, min(left, most - levels[at]))
-    levels[at] += add
-    return left - add
 
 
 class Bot:
@@ -81,50 +61,6 @@ class Bot:
         self.changed = False
         self.last_take = {}
         self.next_build = self.explore_by = 0
-        self.tools = TOOLS  # the tools its gathering skills use
-        self.cap = 5  # the best class of tool its skills shape
-        self.style = None  # a fighter's: 0 melee, 1 ranged, 2 magic; None: by seat
-        self.ready = self.fights = self.smith = False
-        self.shaping = False  # at the kiln, or on its way, until the clay is shaped
-        self.hunted = -1000  # the tick an enemy last hit it
-        self.kit = []  # what is left to shape of a kit for the store
-        self.own = []  # and of its own
-        self.next_kit = 0
-        self.haul = False  # a kit for the store in the pack
-        self.hide_by = self.shape_by = 0
-
-    # ---- the team ----
-    def team(self, gold, levels, seats):  # noqa: F811 (asked of the class; a seat's self.team is what its team shares)
-        """The team's levels: fighters and gatherers, each its own. Every seat alike at max levels."""
-        if levels >= seats * 21 * 99:
-            return [self.text([99] * 7, [99] * 14)] * seats
-        fighters = min(FIGHTERS, seats // 3)
-        stats, left = [1, 1, 1, 10, 1, 1, 1], levels // seats + 20 - 30
-        left = spend(stats, 2, 99, left)
-        left = spend(stats, 0, 99, left)
-        left = spend(stats, 5, 43, left)
-        left = spend(stats, 3, min(99, 10 + left * 2 // 3), left)
-        left = spend(stats, 1, 99, left)
-        spend(stats, 3, 99, left)
-        fighter, out = self.text(stats, [1] * 14), []
-        for seat in range(seats - fighters):
-            left = (levels - fighters * (sum(stats) + 14)) // (seats - fighters) - 30
-            mine, skills = [1, 1, 1, 10, 1, 1, 1], [1] * 14
-            gather, shape = TOOL_SKILLS[seat % 4]
-            for at in (gather, shape, 9):
-                left = spend(skills, at, 80, left)
-            if left >= 100:  # a second deposit to choose from: the other gathering skill its tool skill shapes for
-                left = spend(skills, gather ^ 1, 80, left)
-            if left >= 60:
-                left = spend(mine, 5, 43, left)
-            left = spend(mine, 3, 99, left)
-            spend(mine, 1, 99, left)
-            out.append(self.text(mine, skills))
-        return out + [fighter] * fighters
-
-    @staticmethod
-    def text(stats, skills):
-        return "stats=" + ",".join(map(str, stats)) + ";" + EMPTY + ";skills=" + ",".join(map(str, skills))
 
     def assignment(self):
         # Work from the actual roster. The cheap teams have different numbers of specialists.
@@ -133,6 +69,7 @@ class Bot:
     def edge(self, lane):
         return (9, 86) if (lane % 2 == 0) == self.team["blue"] else (86, 9)
 
+    # ---- the team ----
     def report(self, s, sc):
         t = self.team
         # At reset both teams are still at the camp. Their own deposit table is already in arena coordinates.
@@ -151,21 +88,6 @@ class Bot:
             fighters = sorted(rest, key=lambda k: (seats[k][0] >= 80, -seats[k][1]))[:FIGHTERS]
             for k in seats:
                 t["roles"][k] = "thief" if k in thieves else "fighter" if k in fighters else "gatherer"
-
-    def skills(self, s):
-        """What its own levels make of it: its tools, the class its tool skill shapes, whether it fights and how."""
-        self.ready = True
-        self.fights = s.attack + s.strength >= 1.2
-        self.style = 0  # a dagger swings fastest, and a staff's runes are the team's points
-        text = getattr(self, "loadout", None)
-        if not text or "skills=" not in text:
-            self.smith = True
-            return
-        skills = [int(x) for x in text.split("skills=")[1].split(";")[0].split(",")]
-        mine = sorted((k for k in range(4) if skills[k] >= 20), key=lambda k: -skills[k]) or list(range(4))
-        self.tools = tuple(TOOLS[k] for k in mine)
-        self.cap = min(min(5, skills[TOOL_SKILLS[k][1]] // 20 + 1) for k in mine)
-        self.smith = skills[4] >= 60
 
     def see(self, view, tick):
         """Every enemy in view into the team's sightings, by where it stands."""
@@ -255,94 +177,76 @@ class Bot:
             return {"act": 9}
         return {"go": 16} if mask["go"][16] else {}
 
+    def trip(self, s, mask, clay):
+        """A full pack (or clay with the clock nearly out): shaped at a kiln, then banked; None while it gathers. A
+        gatherer with four clay of a class above its tools goes to the kiln for that class's tools first."""
+        builder = self.role == "gatherer" and self.assignment() < (4 if self.route_tick < 1250 else 6) and self.route_tick >= self.next_build
+        if builder and clay >= 8 and self.sites.own_barriers < 0.9 and s.time_left > 0.07:
+            self.home = True
+        if s.free <= 0 or clay >= 14 or (clay > 0 and s.time_left < 0.05):
+            self.home = True
+        elif s.free >= 1:  # an empty pack (a death empties it) has nothing to bank
+            self.home = False
+        if not self.home and self.role == "gatherer" and s.time_left > 0.2:
+            tool = min(round(s[col] * 5) for _, col in TOOLS)
+            c = max((c for c in range(1, 6) if s[f"clay{c}"] > 0), default=0)
+            if c > tool and (c == 1 or s[f"clay{c}"] * 28 >= 4) and s.in_base < 0.5:
+                if s.at_kiln > 0.5:
+                    k = next((k for k, col in TOOLS if round(s[col] * 5) < c and mask["make"][k]), None)
+                    if k:
+                        return {"make": k}
+                elif mask["go"][15]:
+                    return {"go": 15}
+        if not self.home:
+            return None
+        # Craft a matching set of four before leaving the kiln for a defensible site.
+        if builder and not s.in_base and self.sites.own_barriers < 0.99 and s.time_left > 0.04:
+            x, y = round(s.x*64), round(s.y*64)
+            lane = self.assignment()
+            # Protect the side deposits and the forward approaches. Keep the team kilns clear.
+            if round(s.barriers * 28) >= 4:
+                if not self.build_by:
+                    self.build_by = self.route_tick + 68
+                exposed = abs(x-y) > 28 if lane < 2 else min(x,y,95-x,95-y) >= 17
+                if exposed and self.sites.kiln_distance * 64 > 6 and mask["act"][25]:
+                    self.build_by = 0
+                    self.next_build = self.route_tick + 90
+                    return {"act": 25}
+                if self.route_tick < self.build_by:
+                    if exposed and self.sites.kiln_distance * 64 > 7 and mask["go"][22] and self.still < 3:
+                        return {"go": 22}
+                    goal = self.edge(lane) if lane < 2 else ((35, 54) if lane == 2 else (59, 40))
+                    return self.walk(s, mask, *goal)
+                self.build_by = 0
+                self.next_build = self.route_tick + 65
+            elif clay and s.at_kiln and mask["make"][24] and any(
+                    round(s[f"clay{c}"] * 28) + round(s.barriers * 28) >= 4 for c in range(1, 6)):
+                return {"make": 24}
+        if clay > 0 and s.time_left >= 0.06 and s.in_base < 0.5:
+            got = self.kiln(s, mask, self.shape_order(s))
+            if got:
+                return got
+        a = self.bank(s, mask)
+        if a.get("act") in (2, 9):
+            self.home = False
+        return a
+
     def clay(self, s):
         return round(sum(s[f"clay{c}"] for c in range(1, 6)) * 28)
 
-    def runes(self, s):
-        return round((s.elemental + s.catalytic) * 300)
-
-    def closing(self, s, sc):
-        """The ticks left once the walk home and the tables are paid for."""
-        return s.time_left * 2000 - 22 - sc.table_distance * 48
-
-    def trip(self, s, sc, mask, clay):
-        """A gatherer's errands, None while it gathers: its clay to the kiln when the pack is full, a better tool is in
-        it or the clock runs out (tools first, a kit for the store, the rest into runes); its runes home when they are
-        worth the walk, an enemy has been at it, the store waits for its kit or the clock runs out."""
-        tick, runes = self.route_tick, self.runes(s)
-        closing = self.closing(s, sc)
-        if s.free >= 1:  # a death emptied the pack
-            self.home = self.haul = False
-            self.kit, self.own = [], []
-        if (clay or runes) and closing <= 0:
-            self.home = True
-        elif not clay and (runes >= (BANK_HUNTED if tick - self.hunted < 100 else BANK) or (runes >= BANK // 2 and sc.table_distance * 64 <= 18)):
-            self.home = True
-        tool = min(round(s[col] * 5) for _, col in self.tools)
-        best = max((c for c in range(1, 6) if s[f"clay{c}"] > 0), default=0)
-        near = sc.kiln_distance * 64
-        if self.home and not self.shaping:
-            a = self.bank(s, mask)
-            if a.get("act") in (2, 9):
-                self.home = self.haul = False
-            return a
-        if clay and not self.shaping:
-            # Fragments enough for the first tools and a stack of runes; later the first clay of a better class.
-            upgrade = min(best, self.cap) > tool and round(s[f"clay{best}"] * 28) >= (10 if tool == 0 else len(self.tools)) and s.time_left > 0.1
-            last = closing < near * 0.75 + clay + 6  # no time for another: shape what it has while the kiln can be reached
-            self.shaping = s.free <= 0 or upgrade or (last and closing > near * 0.6 + clay)
-            self.shape_by = tick + 30 + near
-        if not clay:
-            self.shaping = False
-        if not self.shaping:
-            return None
-        if s.in_base > 0.5:
-            return self.through_field(s, mask, True)
-        order = [k for k, col in self.tools if round(s[col] * 5) < min(best, self.cap)]
-        if s.at_kiln > 0.5 and not order:
-            order = self.own_kit(s, best) or self.store_kit(sc, best, clay, tick)
-        got = self.kiln(s, mask, order + [7] + list(GEAR) + [18, 19])
-        if got is None or (tick > self.shape_by and not s.at_kiln):  # nothing its skills shape of this clay, or no way there
-            self.shaping, self.home = False, True
-            return self.bank(s, mask)
-        if got.get("make") in self.own:
-            self.own.remove(got["make"])
-        elif got.get("make") in self.kit:
-            self.kit.remove(got["make"])
-            self.haul = True
-            if not self.kit and tick < 900:
-                self.home = True  # the fighters wait for the first of them
-        return got
-
-    def own_kit(self, s, best):
-        """A gatherer that fights shapes its own dagger and plate of clay of class 4 or 5, once a life."""
-        if not self.fights or self.role != "gatherer":
-            return []
-        if s.weapon_class <= 0 and s.armour <= 0 and best >= 4 and not self.own:
-            self.own = list(KIT)
-        return list(self.own)
-
-    def store_kit(self, sc, best, clay, tick):
-        """A smith shapes a dagger and plate for the store when it holds none as good: one kit a smith at a time."""
-        t = self.team
-        if self.kit:
-            return list(self.kit)
-        want = t.get("kits", 0) < FIGHTERS + 2 or min(sc.store_melee_weapon, sc.store_melee_armour) * 5 < 4
-        if self.smith and self.role == "gatherer" and best >= 4 and clay >= len(KIT) and want and tick >= self.next_kit and not self.haul:
-            t["kits"] = t.get("kits", 0) + 1
-            self.kit, self.next_kit = list(KIT), tick + 400
-        return list(self.kit)
-
     def shape_order(self, s):
-        """What a thief's pack is shaped into: food, then gear for the store."""
-        order = []
-        if round(s.food * 28) < 2:
+        """What a pack is shaped into: missing tools of the best class it holds, food, then the fighters' gear."""
+        best = max((c for c in range(1, 6) if s[f"clay{c}"] > 0), default=0)
+        order = [k for k, col in TOOLS if round(s[col] * 5) < best and self.role == "gatherer"]
+        if round(s.food * 28) < (FOOD if self.role == "fighter" else 2):
             order.append(18)
         if s.potions <= 0:
             order.append(19)
+        if s.familiar < 0.5 and s.pouch <= 0:
+            order.append(25)
         self.made_n += 1
         g = GEAR[self.made_n % len(GEAR):] + GEAR[:self.made_n % len(GEAR)]
-        return order + [7] + list(g) + [18, 19, 4, 6, 3, 2]
+        return order + list(g) + [18, 19, 4, 6, 3, 2]
 
     def foe_slots(self, pl):
         for k in range(SLOTS):
@@ -364,51 +268,31 @@ class Bot:
         if pl[f"p{k}_focus"] < 0.5:
             if mask["target"][k + 1]:
                 a["target"] = k + 1
-            a["fight"] = 1  # the focus is set before the swing
             return a
         style = max(range(3), key=lambda i: pl[f"p{k}_weapon_{('melee', 'ranged', 'magic')[i]}"])
         pray = (3, 2, 1)[style]
-        if pl[f"p{k}_weapon_class"] > 0 and mask["prayer"][pray]:
+        if mask["prayer"][pray]:
             a["prayer"] = pray
         if mask["fight"][2]:
             a["fight"] = 2
         elif mask["fight"][1]:
             a["fight"] = 1
-        if mask["act"][29] and pl[f"p{k}_clay"] > 0:
-            a["act"] = 29  # its pocket between swings
         return a
 
     # ---- the roles ----
     def gatherer(self, view, a):
         s, sc, pl, mask = view.self, view.sc, view.players, view.mask
-        tick = self.route_tick
         clay = self.clay(s)
         hit = self.attackers(pl)
-        here = (round(s.x * 64), round(s.y * 64))
-        if hit:
-            self.hunted = tick
-            self.team.setdefault("raids", {})[(here[0] // 8, here[1] // 8)] = tick
-            if self.fights and s.weapon_class > 0 and s.hitpoints > 0.3:
-                return self.strike(pl, mask, min(hit, key=lambda k: pl[f"p{k}_hitpoints"]), a)
-            style = max(range(3), key=lambda i: sum(pl[f"p{k}_weapon_{('melee', 'ranged', 'magic')[i]}"] for k in hit))
-            if mask["prayer"][(3, 2, 1)[style]]:
-                a["prayer"] = (3, 2, 1)[style]
-            # No weapon to answer with: the fog hides it, else its runes are safest at home.
-            if s.in_base < 0.5 and mask["act"][22]:
-                self.hide_by = tick + 14
-                return dict(a, act=22)
-            if s.in_base < 0.5 and sc.fog_present > 0.5 and sc.fog_distance * 64 <= 7 and mask["go"][19]:
-                return dict(a, go=19)
-            if self.runes(s) >= 150 or clay >= 8:
-                self.home, self.shaping = True, False
-                return dict(self.bank(s, mask), **a)
-        elif s.in_fog > 0.5 and tick < self.hide_by:
-            return a
+        if hit and s.hitpoints < 0.5 and clay > 0:  # run home with the pack
+            return self.bank(s, mask)
         thief = next((k for k in self.foe_slots(pl) if pl[f"p{k}_distance"] * 64 <= 1.5 and pl[f"p{k}_in_base"] < 0.5
                       and pl[f"p{k}_dying"] < 0.5), None)
-        if thief is not None and self.fights and s.weapon_class > 0:
-            return self.strike(pl, mask, thief, a)
-        trip = self.trip(s, sc, mask, clay)
+        if (hit or thief is not None) and clay > 0 and s.weapon_class > 0:
+            return self.strike(pl, mask, hit[0] if hit else thief, a)
+        if hit and clay == 0 and s.weapon_class > 0:
+            return self.strike(pl, mask, hit[0], a)
+        trip = self.trip(s, mask, clay)
         if trip is not None:
             return trip
         a2 = self.through_field(s, mask, True)
@@ -435,19 +319,16 @@ class Bot:
 
     def pick_class(self, s, sc, mask):
         """The class of clay that pays most a tick from here: its points, the odds with its tools, the walk."""
-        tool = min(round(s[col] * 5) for _, col in self.tools)
+        tool = min(round(s[col] * 5) for _, col in TOOLS)
         free = max(1, round(s.free * 28))
         best, rate = None, 0.0
         claims = self.team.setdefault("claims", {})
-        raids = self.team.setdefault("raids", {})
         kiln = (sc.kiln_dx, sc.kiln_dy)
         home = max(abs(kiln[0] - sc.table_dx), abs(kiln[1] - sc.table_dy)) * 32
         for c in range(1, 6):
             if sc[f"class{c}_present"] < 0.5 or not mask["go"][9 + c]:
                 continue
-            # The first clay of a class above its tools shapes better ones, so it works the rest with those.
-            with_tool = max(tool, min(c, self.cap)) if tool else 0
-            per = 4 / chance(with_tool, c) if c > 1 else 1.0
+            per = 4 / chance(tool, c) if c > 1 else 1.0
             dx, dy = sc[f"class{c}_dx"], sc[f"class{c}_dy"]
             tile = (round((s.x + dx) * 64), round((s.y + dy) * 64))
             others = sum(1 for seat, (spot, tick) in claims.items()
@@ -457,8 +338,9 @@ class Bot:
             walk = sc[f"class{c}_distance"] * 32
             back = max(abs(dx - kiln[0]), abs(dy - kiln[1])) * 32 + home
             r = 60 * c * n / (walk + n * (per + 1) + back)
-            if raids.get((tile[0] // 8, tile[1] // 8), -1000) > self.route_tick - RAID_MEMORY:
-                r *= 0.4
+            # Keep skilled workers on high-class deposits even when hand gathering nearby looks cheaper.
+            if self.seat % 3 and tool > 0:
+                r *= 1 + c * c
             if r > rate:
                 best, rate = c, r
                 claims[self.seat] = (tile, self.route_tick)
@@ -467,19 +349,9 @@ class Bot:
     def thief(self, view, a, tick):
         s, pl, mask = view.self, view.players, view.mask
         clay = self.clay(s)
-        if s.free <= 0 or clay >= 14 or ((clay or self.runes(s)) and self.closing(s, view.sc) <= 0):
-            self.home = True
-        elif s.free >= 1 and not clay:
-            self.home = False
-        if self.home:
-            if clay > 0 and s.time_left >= 0.06 and s.in_base < 0.5:
-                got = self.kiln(s, mask, self.shape_order(s))
-                if got:
-                    return got
-            got = self.bank(s, mask)
-            if got.get("act") in (2, 9):
-                self.home = False
-            return got
+        trip = self.trip(s, mask, clay)
+        if trip is not None:
+            return trip
         a2 = self.through_field(s, mask, True)
         if a2 is not None:
             return a2
@@ -581,10 +453,10 @@ class Bot:
             return e
         armed = s.weapon_class > 0
         # Return for a higher-class set when workers have stocked the corresponding tables.
-        style = self.seat % 3 if self.style is None else self.style
+        style = self.seat % 3
         weapon = (sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon)[style]
         armour = (sc.store_melee_armour, sc.store_ranger_armour, sc.store_mage_armour)[style]
-        if tick > 120 and weapon > s.weapon_class + 0.3 and not self.attackers(pl) and tick % 25 == self.seat % 25:
+        if tick > 180 and weapon > s.weapon_class + 0.1 and not self.attackers(pl) and tick % 100 == self.seat:
             self.refit = True
         if self.refit and s.in_base < 0.5:
             if weapon <= s.weapon_class + 0.1:
@@ -610,37 +482,23 @@ class Bot:
                     self.changed = False
                 else:
                     return {"go": 16}
-        clay, runes = self.clay(s), self.runes(s) if style != 2 else 0
+        clay = self.clay(s)
         if s.in_base > 0.5 and armed and s.hitpoints < 0.35 and self.still < 10:
             return a
-        # What the fallen dropped goes home once it is worth the walk, and before the clock runs out.
-        if s.in_base > 0.5 and (clay or runes or self.home):
-            got = self.bank(s, mask)
-            if got.get("act") in (2, 9):
-                self.home = False
-            return got
-        loot = clay or runes or s.free * 28 < 12
-        if loot and (self.closing(s, sc) <= 0 or runes >= 1500 or s.free * 28 <= 2):
-            self.home = True
-        if self.home:
-            if not loot:
-                self.home = False
-            elif not self.attackers(pl):
-                return self.bank(s, mask)
         # Finish the kit before leaving the kiln. The first weapon alone used to end this trip.
-        load = (KIT, (4, 5, 13, 14, 12), (6, 7, 8, 16, 17, 15))[style]
         if clay and s.at_kiln > 0.5:
-            order = list(load[self.made_n:]) + ([19] if s.prayer > 0.3 and s.potions <= 0 else []) + [18]
+            load = ((1, 10, 11, 9), (4, 5, 13, 14, 12), (6, 7, 8, 16, 17, 15))[self.seat % 3]
+            order = ([25] if s.familiar < 0.5 and s.pouch <= 0 else []) + list(load[self.made_n:]) + [18]
             got = self.kiln(s, mask, order)
             if got:
                 if got["make"] in load:
                     self.made_n = load.index(got["make"]) + 1
                 return got
-        if not armed and s.time_left > 0.05:
+        if not armed and tick < 1200:
             self.made_n = 0
             # its first kit: fragments, shaped at the kiln into a weapon and armour
-            if clay >= 9 or (clay > 0 and s.free <= 0):
-                got = self.kiln(s, mask, list(load) + [18])
+            if clay >= 8 or (clay > 0 and s.free <= 0):
+                got = self.kiln(s, mask, [1, 10, 11, 9, 18])
                 if got:
                     return got
             a2 = self.through_field(s, mask, True)
@@ -649,6 +507,8 @@ class Bot:
             if s.at_deposit > 0.5 and mask["act"][1]:
                 return {"act": 1}
             return {"go": 10} if mask["go"][10] else a
+        if clay > 0 and s.free <= 0:
+            return self.bank(s, mask)
         hp_out = s.hitpoints < 0.35 and round(s.food * 28) == 0
         if hp_out and sc.store_food and not s.in_base:
             return self.bank(s, mask)
@@ -656,22 +516,18 @@ class Bot:
         if a2 is not None:
             return a2
         here = (round(s.x * 64), round(s.y * 64))
-        foes = [k for k in self.foe_slots(pl) if pl[f"p{k}_in_base"] < 0.5 and pl[f"p{k}_dying"] < 0.5 and pl[f"p{k}_in_fog"] < 0.5
-                and self.skip.get(self.spot(s, pl, k), -1) < tick]
+        foes = [k for k in self.foe_slots(pl) if pl[f"p{k}_in_base"] < 0.5 and pl[f"p{k}_dying"] < 0.5 and pl[f"p{k}_in_fog"] < 0.5]
         hit = [k for k in foes if pl[f"p{k}_attacking_me"] > 0.5]
         if foes:
             call = self.team["call"]
             def score(k):
                 at = (here[0] + pl[f"p{k}_dx"] * 64, here[1] + pl[f"p{k}_dy"] * 64)
-                called = (call is not None and call[0] >= tick - 2 and max(abs(at[0] - call[1][0]), abs(at[1] - call[1][1])) <= 3
-                          and pl[f"p{k}_weapon_class"] > 0)
+                called = call is not None and call[0] >= tick - 2 and max(abs(at[0] - call[1][0]), abs(at[1] - call[1][1])) <= 3
                 return (pl[f"p{k}_distance"] * 64 - 12 * called - 6 * (k in hit) - 4 * (pl[f"p{k}_clay"] > 0)
                         + 8 * pl[f"p{k}_hitpoints"] + 3 * pl[f"p{k}_armour"])
             k = min(foes, key=score)
             at = (here[0] + pl[f"p{k}_dx"] * 64, here[1] + pl[f"p{k}_dy"] * 64)
             self.team["call"] = (tick, at)
-            if self.still >= 12 and pl[f"p{k}_distance"] * 64 > 2.5 and style == 0:
-                self.skip[self.spot(s, pl, k)] = tick + 40  # no way to it from here
             return self.strike(pl, mask, k, a)
         loot = self.loot(s, sc, mask)
         if loot:
@@ -693,8 +549,6 @@ class Bot:
             return {}
         if self.seat not in self.team["roles"]:
             self.report(s, view.sc)
-        if not self.ready:
-            self.skills(s)
         self.role = self.team["roles"].get(self.seat, "gatherer")
         self.see(view, tick)
         here = (round(s.x * 64), round(s.y * 64))
@@ -704,20 +558,17 @@ class Bot:
         e = self.eat(s, mask)
         if e:
             return e
-        # Repeated attempts to equip a spare stack must not strand a seat at the table. A kit for the store stays in the pack.
-        if mask["act"][7] and self.role == "gatherer":
-            if self.fights and not self.haul:
-                return {"act": 7}
-        elif mask["act"][7] and (self.still < 4 or self.still % 9 == 0):
+        # Repeated attempts to equip a spare stack must not strand a seat at the table.
+        if mask["act"][7] and (self.still < 4 or self.still % 9 == 0):
             if s.in_base and self.role == "fighter":
                 self.changed = True
             return {"act": 7}
         if mask["act"][30]:
             return {"act": 30}
-        if mask["act"][5] and self.attackers(view.players) and tick >= self.next_drink and s.prayer < 0.2:
+        if mask["act"][5] and self.attackers(view.players) and tick >= self.next_drink:
             self.next_drink = tick + 80
             return {"act": 5}
-        if s.prayer < 0.7 and not s.in_combat and not s.in_base and not s.gathering and view.sc.altar_present and self.role != "gatherer":
+        if s.prayer < 0.7 and not s.in_combat and not s.in_base and not s.gathering and view.sc.altar_present:
             if mask["act"][24]:
                 return {"act": 24}
             if mask["go"][21] and view.sc.altar_distance * 64 <= 32 and (tick + self.seat * 7) % 150 < 44:
@@ -726,7 +577,7 @@ class Bot:
             return {}
         if mask["act"][26] and view.sc.barrier_own and view.sc.barrier_hp < 0.55 and not s.in_combat:
             return {"act": 26}
-        if mask["act"][27] and self.still >= 3 and not s.gathering and not s.at_kiln:
+        if mask["act"][27] and self.still >= 3 and not s.gathering:
             return {"act": 27}
         if mask["act"][28] and (self.role == "fighter" or self.still >= 5 and not s.gathering) and not s.in_combat and not self.attackers(view.players):
             return {"act": 28}
