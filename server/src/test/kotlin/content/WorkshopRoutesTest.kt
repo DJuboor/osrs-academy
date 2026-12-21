@@ -2,6 +2,8 @@ package content
 
 import TestUtils
 import content.bots.SeersFlax
+import content.bots.atWorkshop
+import platform.bots.minigames.Scan
 import content.bots.VarrockSmither
 import content.scenery.DoorManagingPlugin
 import content.scenery.FieldPickingPlugin
@@ -48,6 +50,36 @@ class WorkshopRoutesTest {
             run(spinner) { p.bank.getAmount(1777) == 1 }
             assertEquals(30, p.inventory.getAmount(995))
             assertEquals(0, p.location.z)
+        }
+    }
+
+    @Test fun aVisitorClaimsTheSmithsFirstChoiceDuringTheWalk() {
+        TestUtils.getMockPlayer("WestVisitor").use { visitor ->
+            TestUtils.getMockPlayer("WestWorker", isBot = true).use { smith ->
+                val forge = Location(3186, 3425, 0)
+                val anvils = Scan.objects(3183, 3422, 3189, 3428, 0) { it.name.equals("Anvil", true) }
+                assertTrue(anvils.size > 1)
+                visitor.location = Location(3185, 3434, 0)
+                smith.location = Location(3189, 3436, 0)
+                val first = anvils.minByOrNull { smith.location.getDistance(it.location) }!!
+                assertNull(smith.atWorkshop(forge, 3) { it in anvils })
+                TestUtils.advanceTicks(1, false)
+                visitor.location = (-1..1).flatMap { x -> (-1..1).map { y -> first.location.transform(x, y, 0) } }
+                    .first { at -> core.game.world.map.RegionManager.isTeleportPermitted(at) &&
+                        anvils.any { !it.location.withinMaxnormDistance(at, 1) } }
+                repeat(150) {
+                    if (!Nav.travelling(smith) && !smith.walkingQueue.isMoving) {
+                        val station = smith.atWorkshop(forge, 3) { it.name.equals("Anvil", true) }
+                        if (station != null) {
+                            assertNotEquals(first.location, station.location)
+                            assertFalse(station.location.withinMaxnormDistance(visitor.location, 1))
+                            return
+                        }
+                    }
+                    TestUtils.advanceTicks(1, false)
+                }
+                error("Smith stopped at ${smith.location} when the visitor arrived at ${visitor.location}")
+            }
         }
     }
 
