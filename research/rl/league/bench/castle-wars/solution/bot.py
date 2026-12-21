@@ -193,14 +193,18 @@ def kit(stats, *sets, food, combo, pots, runes="", ammo="0x0", boosts=""):
 
 def roster(gold, levels):
     """A capped bracket's team in seat order, None for a bracket it has none for: casters on the gate and in the attack,
-    the four sturdy seats (the flank runners and the tunnellers) dressed to carry the standard home. Every pack keeps
-    room for the standard's hands and the supply tables."""
+    crossbows on the high ground, blades with a special among the escorts, the four sturdy seats (the flank runners and
+    the tunnellers) dressed to carry the standard home. Every pack keeps room for the standard's hands and the supply
+    tables."""
+    dagger, maul = (5698,), (4153,)
     if (gold, levels) == (5_000_000, 3500):
         runes = "560x180,565x135,555x140,566x18"
         mage = kit((1, 20, 1, 63, 1, 1, 94), (1383, 1727, 4101, 4103, 4095, 4097, 9731, 2550), food=12, combo=3, pots=(0, 0, 0, 0, 2, 1), runes=runes)
         ranger = kit((1, 20, 1, 68, 70, 1, 20), (9185, 1133, 2495, 2489, 1712, 9731, 2550), food=13, combo=4, pots=(0, 0, 0, 2, 1, 1), ammo="9243x355")
-        runner = kit((1, 20, 1, 49, 1, 37, 42), (9731, 4091, 4093, 4095, 4097, 11090, 2550), food=12, combo=4, pots=(0, 0, 2, 0, 3, 0))
-        return [mage] * 3 + [ranger] + [runner] * 4 + [ranger] * 2 + [mage] * 5 + [ranger] * 5
+        runner = kit((1, 20, 1, 45, 46, 37, 1), (9183, 1133, 1099, 1712, 9731, 2550), food=12, combo=4, pots=(0, 0, 2, 0, 2, 0), ammo="9242x200")
+        blade = kit((60, 20, 50, 48, 1, 1, 1), (4587, 1121, 1071, 1725, 9731, 2550), dagger, maul, food=10, combo=3, pots=(1, 0, 0, 0, 1, 0))
+        fire = mage.replace("1383", "1387")
+        return [mage] * 3 + [ranger] + [runner] * 4 + [ranger, blade, fire] + [mage] * 3 + [fire, blade] + [ranger] * 4
     if (gold, levels) == (40_000_000, 6500):
         runes = "560x320,565x270,555x270,566x28"
         bow = (9185, 2503, 2497, 1712, 9731, 7462, 4097, 2550)
@@ -208,22 +212,23 @@ def roster(gold, levels):
         mage = kit((1, 41, 1, 78, 70, 45, 94), (6914, 4101, 4103, 1712, 9731, 7462, 4097, 2550), bow, food=9, combo=3, pots=(0, 0, 1, 1, 0, 1),
                    runes=runes, ammo="9243x400")
         runner = kit((1, 60, 1, 94, 74, 45, 44), bow, food=11, combo=4, pots=(0, 0, 1, 2, 2, 2), ammo="9243x650")
-        return [guard] * 4 + [runner] * 4 + [mage] * 12
+        blade = kit((70, 60, 70, 69, 1, 45, 1), (4151, 1127, 4087, 1712, 9731, 7462, 4131, 2550), dagger, maul, food=11, combo=3, pots=(1, 0, 0, 0, 2, 1))
+        fire = mage.replace("6914", "1387")
+        return [guard] * 2 + [blade, guard] + [runner] * 4 + [mage, blade, fire, mage, mage, fire, blade] + [mage] * 5
     if (gold, levels) != (200_000_000, 10000):
         return None
     runes = "560x510,565x430,555x350,566x60"
     robes = (20990, 20986, 7462, 1712)
     bow = (9185, 2503, 2497, 7462, 1712, 4097, 6731)
-    battlemage = kit((75, 85, 83, 96, 1, 60, 99), (16329, 13736, *robes, 11732, 6731), (4151, 14670, *robes, 11732, 6731), food=8, combo=3,
-                     pots=(1, 1, 1, 0, 0, 1), runes=runes, boosts="14,15")
+    stabber, crusher = (kit((75, 85, 83, 96, 1, 60, 99), (16329, 13736, *robes, 11732, 6731), (4151, 14670, *robes, 11732, 6731), extra, food=7, combo=3,
+                            pots=(1, 1, 1, 0, 0, 1), runes=runes, boosts="14,15") for extra in (dagger, maul))
     mage = kit((75, 85, 1, 99, 70, 70, 99), (16329, *robes, 4097, 6731, 9731), (*bow, 9731), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
                runes=runes, ammo="9243x540")
-    scholar = kit((75, 85, 1, 99, 70, 70, 99), (16329, *robes, 4097, 6731, 6889), (*bow, 6889), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
-                  runes=runes, ammo="9243x540")
     held = (13736, 7462, 6585, 6328, 2550)
     runner = kit((1, 99, 1, 99, 99, 99, 99), (9185, 2503, 2497, *held), (6914, 20990, 20986, *held), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
                  runes=runes, ammo="9243x740")
-    return [battlemage] * 4 + [runner] * 4 + [mage] * 6 + [battlemage] * 4 + [scholar] * 2
+    sage = mage.replace("16329", "4675")
+    return [stabber, crusher] * 2 + [runner] * 4 + [mage, sage] * 3 + [stabber, crusher] * 2 + [mage.replace("16329", "4710").replace(",9731/", "/")] * 2
 
 
 def cheb(a, b):
@@ -736,7 +741,7 @@ class Bot:
             return bool(self.mask["act"][9]) and self.place(a)
         w = self.plan(at, exact=True)
         if w and self.mask["walk"][w]:
-            a["walk"] = w
+            self.stride(a, w)
             return True
         return False
 
@@ -970,7 +975,7 @@ class Bot:
     def step(self, view):
         a = self.turn(view)
         if (a and not a.get("act") and not a.get("attack") and self.t > 1 and not self.carrying and self.mask["act"][14]
-                and self.col("bandages") > 0.25 and (self.t + self.k) % 3 == 0 and self.t >= self.hack_until and self.stage != "stones"):
+                and self.col("bandages") > 0.35 and (self.t + self.k) % 6 == 0 and self.t >= self.hack_until and self.stage != "stones"):
             a["act"] = 14  # a hurt teammate beside it
             self.deeds["bandages_used"] += 1
         return a
@@ -1094,7 +1099,7 @@ class Bot:
                 and not self.col("in_own_castle") and self.room(a)):
             return a  # the pack too full to take the standard up
         if self.stage == "in" and self.fl == 0 and self.col("in_own_castle"):
-            self.stage = "out" if self.role == "flank" else "down" if self.col("pickaxes") else "stock"  # home again: its way round once more
+            self.stage = "out" if self.role in ("flank", "healer") else "down" if self.col("pickaxes") else "stock"  # home again: its way round once more
         if self.tools(a, own_away):
             return a
         if self.fl < 0 and self.mining is not None and self.dig(a):
@@ -1118,7 +1123,7 @@ class Bot:
                 self.step_clear(a)
             return a
         # The third seat always uses the direct castle route, covering the island pair underground.
-        if self.k in (6, 7, 10) and self.stage in ("stock", "down", "through") and not a.get("act"):
+        if self.k in (6, 7, 10, 13) and self.stage in ("stock", "down", "through") and not a.get("act"):
             self.tunneller(a)
             return a
         if self.k == 11 and self.role == "attacker" and not a.get("act") and self.col("own_catapult_broken"):
@@ -1156,12 +1161,12 @@ class Bot:
                         return a
                 if self.walk(a, 18):
                     return a
-            if self.k in (1, 2) and not own_away and self.t % 130 < 48:
+            if self.k in (1, 2) and not own_away and self.t % 130 < 60:
                 if self.fight(a, 9):
                     return a
                 if self.col("own_doors_open") and self.t >= self.shut_at:
                     if mask["act"][3]:
-                        self.shut_at = self.t + 18
+                        self.shut_at = self.t + 14
                         a["act"] = 3
                         return a
                     if self.walk(a, 17):
@@ -1269,12 +1274,15 @@ class Bot:
         self.walk(a, 11)
 
     def breach(self, a):
-        """An enemy barricade in the way: a potion on it, else a tinderbox, else an attack."""
+        """An enemy barricade in the way: a potion on it, else a tinderbox, else an attack. The attack keeps its potions
+        for the enemy's gate while it can walk round."""
         if self.col("barricade_near") < 0.5:
             return False
         # the potion where it is in a hurry, else the tinderbox, and its weapon on what burns
         order = ((7, "barricades_blown"), (12, "barricades_lit"), (19, "barricades_hacked"))
         for act, deed in order if self.carrying or self.fl == 2 or self.foes(6) else order[1:] + order[:1]:
+            if act == 7 and self.role == "attacker" and self.fl == 0 and not self.carrying and self.idle < 2 and not self.col("in_their_castle"):
+                continue
             if self.mask["act"][act] and (act != 7 or self.col("explosive_potions") > 0):
                 a["act"] = act
                 if act == 19:
@@ -1285,6 +1293,8 @@ class Bot:
 
     def healer(self, a):
         mask = self.mask
+        if self.k == 16 and self.stage != "in" and not self.squad["carrier"]:
+            return self.flank(a)  # one goes round with the flank runners
         if mask["act"][14] and self.col("bandages") > 0 and (self.t + self.k) % 6 < 3:
             a["act"] = 14
             self.deeds["bandages_used"] += 1
@@ -1314,7 +1324,7 @@ class Bot:
         """Off the barricade's tiles: a barrage cast on a defender beside it would hit it too."""
         off = self.gate_off()
         if off is not None and off <= 1 and self.squad["gate"]:
-            return self.walk(a, AWAY[self.side])
+            return self.beat(a, TOP_BEATS[self.side]) or self.walk(a, AWAY[self.side])
         return False
 
     def gunner(self, a):
@@ -1379,6 +1389,7 @@ class Bot:
             return
         if off == 1 and self.last_walk == 12 and self.me == self.last_me:
             team["gate"] = True  # the foot of the stair refuses it: a barricade stands there
+            team["bars"].setdefault((gate[0], gate[1] + 2 * FLOOR), [self.t, True])
         self.last_me, self.last_walk = self.me, None
         if bars == 0 or (pots == 0 and team["gate"]):
             self.stage = "stock"  # restocks what it lacks
