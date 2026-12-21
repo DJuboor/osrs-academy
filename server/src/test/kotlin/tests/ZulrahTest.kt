@@ -391,6 +391,39 @@ class ZulrahTest {
         }
     }
 
+    @Test fun aSnakelingCannotLockThePlayerOutOfAttackingZulrah() {
+        for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
+            core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
+        TestUtils.getMockPlayer("zul-snake").use { p ->
+            p.location = ZulAndra.SHORE
+            p.properties.isRetaliating = false
+            TestUtils.advanceTicks(1, false)
+            ClientView.watch(p)
+            TestUtils.advanceTicks(2, false)
+            Zulrah.enter(p) { 3 }
+            val fight = Zulrah.fight(p)!!
+            try {
+                for (tick in 0..180) {
+                    p.skills.lifepoints = 1000
+                    TestUtils.advanceTicks(1, false)
+                    if (fight.snakelings.any { it.isActive }) break
+                }
+                val snake = fight.snakelings.first { it.isActive }
+                val boss = fight.zulrah!!
+                core.api.setAttribute(p, "combat-attacker", snake)
+                core.api.setAttribute(p, "combat-time", platform.clock.GameClock.millis() + 6000L)
+                Assertions.assertTrue(core.game.world.map.zone.MapZone.checkMulti(p, boss, false))
+                Assertions.assertTrue(Zulrah.ShrineZone.ignoreMultiBoundaries(snake, p))
+                val stranger = core.game.node.entity.npc.NPC(boss.id, boss.location)
+                Assertions.assertFalse(Zulrah.ShrineZone.ignoreMultiBoundaries(p, stranger))
+                core.api.setAttribute(p, "combat-attacker", boss)
+                Assertions.assertTrue(core.game.world.map.zone.MapZone.checkMulti(p, snake, false))
+                fight.end()
+                Assertions.assertFalse(Zulrah.ShrineZone.ignoreMultiBoundaries(p, boss))
+            } finally { if (!fight.over) fight.end() }
+        }
+    }
+
     @Test fun aPlayerCanFinishTheFightWithARuneCrossbow() {
         for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
             core.game.node.entity.npc.NPCBehavior.register(b.ids, b)

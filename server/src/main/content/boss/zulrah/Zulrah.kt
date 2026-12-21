@@ -396,6 +396,15 @@ object Zulrah {
     }
 
     object ShrineZone : MapZone("zulrah's shrine", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON) {
+        // A snakeling hitting the player must not lock their next attack to that snake.
+        override fun ignoreMultiBoundaries(attacker: Entity, victim: Entity): Boolean {
+            val player = attacker as? Player ?: victim as? Player ?: return false
+            val other = if (player === attacker) victim else attacker
+            val f = fight(player) ?: return false
+            return !f.over && f.player === player && f.inShrine(player) && f.inShrine(other) &&
+                other is NPC && getAttribute<Fight?>(other, ATTR_FIGHT, null) === f
+        }
+
         override fun death(e: Entity, killer: Entity?): Boolean {
             val player = e as? Player ?: return false
             if (fight(player) == null) return false
