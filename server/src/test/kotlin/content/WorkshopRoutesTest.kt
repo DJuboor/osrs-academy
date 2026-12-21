@@ -1,0 +1,78 @@
+package content
+
+import TestUtils
+import content.bots.SeersFlax
+import content.bots.VarrockSmither
+import content.scenery.DoorManagingPlugin
+import content.scenery.FieldPickingPlugin
+import content.scenery.LadderManagingPlugin
+import core.game.bots.Script
+import core.game.world.map.Location
+import core.plugin.ClassScanner
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import platform.agent.nav.Nav
+import platform.agent.nav.NavTicker
+
+class WorkshopRoutesTest {
+    companion object {
+        init {
+            TestUtils.preTestSetup()
+            ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin(), FieldPickingPlugin())
+            ClassScanner.loadContentInterface(NavTicker())
+            Nav.init(listOf(12597, 12853, 10805, 10806, 11061, 11062))
+        }
+    }
+
+    private fun run(script: Script, done: () -> Boolean) {
+        val p = script.bot
+        val path = mutableListOf<String>()
+        repeat(750) { tick ->
+            if (done()) return
+            if (tick % 40 == 0) path.add("${p.location} nav=${Nav.travelling(p)} moving=${p.walkingQueue.isMoving} pulse=${p.pulseManager.current}")
+            if (!p.pulseManager.hasPulseRunning() && p.scripts.getActiveScript() == null) script.tick()
+            TestUtils.advanceTicks(1, false)
+        }
+        error("Stuck at ${p.location} bag ${p.inventory.toArray().filterNotNull().groupingBy { it.id }.eachCount()} via $path")
+    }
+
+    @Test fun playerKeepsOtherItemsAndCanResumeUpstairs() {
+        TestUtils.getMockPlayer("Spinning").use { p ->
+            val spinner = SeersFlax()
+            spinner.bot = p
+            spinner.init(true)
+            spinner.setLevel(core.game.node.entity.skill.Skills.CRAFTING, 10)
+            p.inventory.add(core.game.node.item.Item(995, 30))
+            p.inventory.add(core.game.node.item.Item(1779))
+            p.location = Location(2711, 3471, 1)
+            run(spinner) { p.bank.getAmount(1777) == 1 }
+            assertEquals(30, p.inventory.getAmount(995))
+            assertEquals(0, p.location.z)
+        }
+    }
+
+    @Test fun westBank() {
+        TestUtils.getMockPlayer("WestSmith", isBot = true).use { p ->
+            val smith = VarrockSmither()
+            smith.bot = p
+            smith.init(false)
+            p.location = Location(3189, 3436, 0)
+            val bars = p.bank.getAmount(2353)
+            run(smith) { p.bank.getAmount(41) >= 26 * 15 }
+            assertEquals(1, p.inventory.getAmount(2347))
+            assertEquals(bars - 26, p.bank.getAmount(2353) + p.inventory.getAmount(2353))
+        }
+    }
+
+    @Test fun seersRoundTrip() {
+        TestUtils.getMockPlayer("VillageFlax", isBot = true).use { p ->
+            val spinner = SeersFlax()
+            spinner.bot = p
+            spinner.init(false)
+            p.location = Location(2738, 3444, 0)
+            run(spinner) { p.bank.getAmount(1777) >= 28 && p.inventory.getAmount(1779) > 0 }
+            assertEquals(0, p.location.z)
+            assertTrue(p.location.withinDistance(Location(2738, 3444, 0), 8))
+        }
+    }
+}

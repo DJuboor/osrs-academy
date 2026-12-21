@@ -115,7 +115,7 @@ object WorldBots : PopulationController("world") {
             Trip(Skills.FISHING, Location(2837, 3432, 0), 15, make = Make(Skills.COOKING, Location(2816, 3443, 0))),
             Trip(Skills.FISHING, Location(2845, 3429, 0), 14)), BANK_CHAT),
         Home("draynor", 5, ZoneBorders(3088, 3240, 3097, 3248), Location(3092, 3243, 0), listOf(
-            Trip(Skills.FISHING, Location(3087, 3229, 0), 8), Trip(Skills.WOODCUTTING, Location(3104, 3250, 0), 12)), BANK_CHAT),
+            Trip(Skills.FISHING, Location(3087, 3229, 0), 8), Trip(Skills.WOODCUTTING, Location(3087, 3234, 0), 7, 30)), BANK_CHAT),
         // the classic loops: iron from the mine up the road smelted at the furnace, shrimps cooked on the range, the palace's warriors
         Home("alkharid", 8, ZoneBorders(3269, 3161, 3272, 3173), Location(3269, 3167, 0), listOf(
             Trip(Skills.MINING, Location(3299, 3300, 0), 14, 15, make = Make(Skills.SMITHING, Location(3275, 3186, 0))),

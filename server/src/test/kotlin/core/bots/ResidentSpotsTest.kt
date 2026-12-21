@@ -1,6 +1,8 @@
 package core.bots
 
 import TestUtils
+import core.game.node.entity.skill.Skills
+import platform.bots.minigames.Scan
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -11,6 +13,15 @@ import platform.bots.world.WorldBots
 /** Residents log in and stand only where a person can walk to: never behind a bank's booths. */
 class ResidentSpotsTest {
     companion object { init { TestUtils.preTestSetup() } }
+
+    @Test fun draynorWoodcuttersHaveSeveralWillowsByTheWater() {
+        val trip = WorldBots.HOMES.single { it.name == "draynor" }.trips.single { it.skill == Skills.WOODCUTTING }
+        val at = trip.at
+        val r = trip.radius
+        val trees = Scan.objects(at.x - r, at.y - r, at.x + r, at.y + r, at.z) { it.name.contains("willow", true) }
+        assertTrue(trees.map { it.location }.distinct().size >= 2)
+        assertTrue(trip.minLevel >= 30)
+    }
 
     @Test fun everyHomesSpotsAreWalkedToFromItsBank() {
         for (home in WorldBots.HOMES) {
