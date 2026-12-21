@@ -239,7 +239,10 @@ object PotionStore {
             take(item)
             bank.removeFromSlot(slot, item.amount)
         }
-        if (anchor == null) bank.addPlaceholder(kind.key)
+        if (anchor == null && !bank.addPlaceholder(kind.key)) {
+            state.shown.remove(kind.key)
+            sendMessage(player, "Make a space in your bank, then use Show in bank on this potion.")
+        }
         bank.refresh()
         bank.setTabConfigurations()
         refresh(player)
@@ -457,7 +460,10 @@ object PotionStore {
                 if (op == 1) return true.also { show(player, kind, kind.key !in state.shown) }
                 if (!state.favourites.remove(kind.key)) {
                     if (state.favourites.size >= FAVOURITES) sendMessage(player, "You can have at most $FAVOURITES favourite potions.")
-                    else state.favourites.add(kind.key)
+                    else {
+                        state.favourites.add(kind.key)
+                        if (kind.key !in state.shown) show(player, kind, true)
+                    }
                 }
                 refresh(player)
             }

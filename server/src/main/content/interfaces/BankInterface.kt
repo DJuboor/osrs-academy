@@ -141,6 +141,7 @@ class BankInterface : InterfaceListener {
 
         when (opcode) {
             OP_SET_TAB -> {
+                PotionStore.closeView(player)
                 if (player.bank.tabIndex != clickedTabIndex) {
                     player.bank.tabIndex = clickedTabIndex
                 }

@@ -206,7 +206,7 @@ public class AcademyBankTest {
 			InterfaceList.components[752] = new Component[] {null, null, null, prompt};
 			Component title = new Component();
 			title.text = JagString.of("Bank of RuneScape");
-			InterfaceList.components[762] = new Component[25];
+			InterfaceList.components[762] = new Component[101];
 			InterfaceList.components[762][24] = title;
 			VarcDomain.varcs[188] = 0;
 			AcademyBank.searchAgain(); // no search on: the title as it reads
@@ -228,6 +228,18 @@ public class AcademyBankTest {
 			AcademyBank.doAction(0);
 			assertEquals("its one click asks for the next search", 0, VarcDomain.varcs[188]);
 			assertEquals("under the bank's own title, not the last search's", "Bank of RuneScape", title.text.toString());
+			Component empty = new Component();
+			InterfaceList.components[762][100] = empty;
+			title.text = JagString.of("Bank of RuneScape (no search entered)");
+			VarcDomain.varcs[188] = 1;
+			prompt.hidden = false;
+			AcademyBank.searchAgain();
+			assertFalse(empty.hidden);
+			prompt.hidden = true;
+			AcademyBank.searchAgain();
+			assertTrue(empty.hidden);
+			assertEquals(0, VarcDomain.varcs[188]);
+			assertEquals("Bank of RuneScape", title.text.toString());
 		} finally {
 			InterfaceList.openInterfaces = savedOpen;
 			InterfaceList.components = savedComponents;

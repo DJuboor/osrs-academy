@@ -150,6 +150,21 @@ class PotionStoreTest {
         Assertions.assertFalse(bank.tidy(), "its tab one shorter, nothing left to put right")
     }
 
+    @Test fun selectingEvenTheCurrentTabClosesTheStoreAndLeavesFullDoseCounts() {
+        content.interfaces.BankInterface().defineInterfaceListeners()
+        store.doses[prayer.key] = 11
+        view()
+        Assertions.assertTrue(getVarp(player, PotionStore.VARP_STATE) and PotionStore.OPEN != 0)
+        PotionStore.click(player, PotionStore.HEART, CLICK)
+        core.game.interaction.InterfaceListeners.run(player, Component(PotionStore.BANK), 155, 41, -1, -1)
+        Assertions.assertEquals(0, getVarp(player, PotionStore.VARP_STATE) and PotionStore.OPEN)
+        Assertions.assertTrue(prayer.key in store.shown)
+        val entry = PotionStore.view(player, bank.toArray()).filterNotNull().single()
+        Assertions.assertEquals(prayer.key, entry.id)
+        Assertions.assertEquals(2, entry.amount)
+        Assertions.assertEquals(11, store.doses[prayer.key])
+    }
+
     @Test fun favouritesLeadTheRowsAndThereAreEight() {
         val kinds = PotionStore.KINDS.filter { !it.unfinished }.take(9)
         kinds.forEach { store.doses[it.key] = 4 }

@@ -602,6 +602,18 @@ public final class AcademyBank {
 	 */
 	static void searchAgain() {
 		Component[] all = InterfaceList.components[BANK];
+		// An empty or cancelled prompt can leave 530's message over a populated grid.
+		// Do not clear a real filtered search, even one matching no items.
+		if (all != null && all.length > NO_SEARCH && all[NO_SEARCH] != null
+				&& !all[NO_SEARCH].hidden && open() && !AcademyChat.promptOpen()) {
+			all[NO_SEARCH].hidden = true;
+			InterfaceList.redraw(all[NO_SEARCH]);
+			VarcDomain.varcs[VARC_SEARCHING] = 0;
+			if (plainTitle != null && all[TITLE_TEXT] != null) {
+				all[TITLE_TEXT].text = plainTitle;
+				InterfaceList.redraw(all[TITLE_TEXT]);
+			}
+		}
 		if (VarcDomain.varcs[VARC_SEARCHING] == 0 && all != null && all.length > TITLE_TEXT && all[TITLE_TEXT] != null) {
 			plainTitle = all[TITLE_TEXT].text;
 		}
