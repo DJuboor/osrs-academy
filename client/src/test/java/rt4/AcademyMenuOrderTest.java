@@ -71,6 +71,12 @@ public class AcademyMenuOrderTest {
 		row("Teleport", "Portal Nexus", 42, 0);
 		AcademyMenu.arrange();
 		assertEquals("Teleport Portal Nexus\nTeleport Menu Portal Nexus\nLast-destination (Draynor Manor) Portal Nexus\nConfiguration Portal Nexus\nWalk here\nCancel\n", shown());
+		MiniMenu.size = 0;
+		row("Cancel", "", 1005, 0);
+		row("Teleport", "Portal Nexus", 42, 0);
+		row(last, "Portal Nexus", 1001, 0); // swapped to the left click
+		AcademyMenu.arrange();
+		assertEquals("Last-destination (Draynor Manor) Portal Nexus\nTeleport Portal Nexus\nCancel\n", shown());
 		VarpDomain.varp[AcademyHouseTeleport.VARP] = 0;
 		assertEquals("Remove", AcademyHouseTeleport.op(42005, 4, JagString.of("Remove")).toString());
 	}
@@ -96,7 +102,7 @@ public class AcademyMenuOrderTest {
 		java.util.Map<String, String> saved = AcademyMenu.swapsCopy();
 		try {
 			Keyboard.pressedKeys[Keyboard.KEY_SHIFT] = true;
-			for (String[] k : new String[][] {{null, "Mark Tile"}, {"Last-destination", "Last-destination (Barrows)"}, {"Teleport", "Teleport"}}) {
+			for (String[] k : new String[][] {{null, "Unmark"}, {"Last-destination", "Last-destination (Barrows)"}, {"Teleport", "Teleport"}}) {
 				MiniMenu.size = 0;
 				AcademyMenu.swaps().clear();
 				if (k[0] != null) {
@@ -106,7 +112,8 @@ public class AcademyMenuOrderTest {
 				row("Last-destination (Barrows)", "Portal Nexus", 1001, 0);
 				row("Walk here", "", 60, 0);
 				row("Teleport", "Portal Nexus", 42, 0);
-				row("Mark Tile", "", AcademyRuneLiteClient.ACTION, 0);
+				row("Label", "Tile", AcademyRuneLiteClient.ACTION, 0);
+				row("Unmark", "Tile", AcademyRuneLiteClient.ACTION, 0);
 				AcademyMenu.swapLeftClick();
 				assertEquals(k[1], MiniMenu.ops[MiniMenu.size - 1].toString());
 			}
