@@ -14,8 +14,8 @@ tunnellers, seven attackers, two healers and three hunters.
 - Flank runners go round by the river's stepping stones (Saradomin's the south-west crossing, Zamorak's the north-east)
   to the enemy castle's side door, pick its lock and go in by it, the way no one holds.
 - Tunnellers take a pickaxe and an explosive potion, go down their own castle's trapdoor, mine the rocks at the tunnel
-  mouths (a potion where the pickaxe is gone) and climb into the enemy's castle by its ladder; they bring the standard
-  home the same way. One standing by a cave wall that sees an enemy on that wall's mouth brings the wall down on it.
+  mouths (a potion where the pickaxe is gone) and climb into the enemy's castle by its ladder. One standing by a cave
+  wall that sees an enemy on that wall's mouth brings the wall down on it.
 - Attackers take an explosive potion and go in by the front door (opened where it is shut), blowing up, burning or
   hacking down the barricades in their way, and fight round their carrier on its way home.
 - Healers bandage hurt teammates beside them and go with the attack.
@@ -25,9 +25,13 @@ tunnellers, seven attackers, two healers and three hunters.
 Every seat takes the standard act whenever it opens (take the enemy's, capture at its own stand, pick one up), prays
 against the style that hits it, eats, drinks and uses its bandages, restocks bandages in batches in the respawn room, and
 fights the enemy its team has called (a carrier first, then one hitting it, then the most hurt) with a style its focus
-is not protecting. A team shares what its seats see (TEAMS): its carrier, the enemy's carrier, its calls, the gate.
-While its own standard is away the guards, hunters, healers and the attackers not escorting a carrier go after it,
-where they see it or where the team last saw it. The ways it walks by its own steps (to the stones' bank, the side
+is not protecting; a caster barrages where its spell would hit several. A team shares what its seats see (TEAMS): its
+carrier, the enemy's carrier, its calls, the gate. A carrier comes home by the tunnels, down the enemy's trapdoor, where
+no rocks it cannot clear shut that way, else over the field; its escorts keep by it and off its tile. While its own
+standard is away the guards, hunters, healers and the attackers not escorting a carrier go after it, where they see it
+or where the team last saw it, and keep by the teammate who brings it home. The only barricade it sets is the gate's:
+one on the field stops its own team's steps too. Its team for each bracket (roster) leaves every pack room for the
+standard and the supply room's items. The ways it walks by its own steps (to the stones' bank, the side
 door, the trapdoors and through the tunnels) are on the arena's ground, held below as each tile's open steps."""
 import base64
 import collections
@@ -86,10 +90,11 @@ def opens(x, y):
     return 0
 
 
-def dist(goal):
-    """Every tile's steps to [goal], the map's own walk."""
-    d = DIST.get(goal)
+def dist(goal, shut=()):
+    """Every tile's steps to [goal], the map's own walk, round the mouths [shut] whose rocks stand."""
+    d = DIST.get((goal, shut))
     if d is None:
+        rocks = {(x, y) for k in shut for x in (MOUTHS[k][0], MOUTHS[k][0] + 1) for y in (MOUTHS[k][1], MOUTHS[k][1] + 1)}
         d = {goal: 0}
         q = collections.deque([goal])
         while q:
@@ -97,17 +102,17 @@ def dist(goal):
             n0 = d[c] + 1
             for k, (dx, dy) in enumerate(DIRS):
                 n = (c[0] - dx, c[1] - dy)
-                if n not in d and opens(*n) >> k & 1:
+                if n not in d and n not in rocks and opens(*n) >> k & 1:
                     d[n] = n0
                     q.append(n)
-        DIST[goal] = d
+        DIST[(goal, shut)] = d
     return d
 
 
-def toward(me, goal):
+def toward(me, goal, shut=()):
     """The walk (1-8) that brings [me] nearest [goal] by the map's walk, two steps a walk (one where the second is shut);
     0 at it or with no way."""
-    d = dist(goal)
+    d = dist(goal, shut)
     here = d.get(me)
     if here is None or here == 0:
         return 0
@@ -124,6 +129,49 @@ def toward(me, goal):
     return pick
 
 
+def kit(stats, *sets, food, combo, pots, runes="", ammo="0x0", boosts=""):
+    """A loadout text: its levels, its gear [sets] (the first worn), its supplies; [runes] puts it on the Ancient book."""
+    return (f"stats={','.join(map(str, stats))};sets={'/'.join(','.join(map(str, x)) for x in sets)};items=;food=385x{food};"
+            f"combo=3144x{combo};pots={','.join(map(str, pots))};boosts={boosts};eagle={int(ammo != '0x0' and stats[5] >= 44)};"
+            f"mystic={int(bool(runes) and stats[5] >= 45)};smite=0;ammo={ammo};runes=0;book={'ancient' if runes else 'modern'};"
+            f"quests=;more_runes={runes}")
+
+
+def roster(gold, levels):
+    """A capped bracket's team in seat order, None for a bracket it has none for: casters on the gate and in the attack,
+    the four sturdy seats (the flank runners and the tunnellers) dressed to carry the standard home. Every pack keeps
+    room for the standard's hands and the supply tables."""
+    if (gold, levels) == (5_000_000, 3500):
+        runes = "560x180,565x135,555x140,566x18"
+        mage = kit((1, 20, 1, 63, 1, 1, 94), (1383, 1727, 4101, 4103, 4095, 4097, 9731, 2550), food=12, combo=3, pots=(0, 0, 0, 0, 2, 1), runes=runes)
+        ranger = kit((1, 20, 1, 68, 70, 1, 20), (9185, 1133, 2495, 2489, 1712, 9731, 2550), food=13, combo=4, pots=(0, 0, 0, 2, 1, 1), ammo="9243x355")
+        runner = kit((1, 20, 1, 49, 1, 37, 42), (9731, 4091, 4093, 4095, 4097, 11090, 2550), food=12, combo=4, pots=(0, 0, 2, 0, 3, 0))
+        return [mage] * 3 + [ranger] + [runner] * 4 + [ranger] * 2 + [mage] * 5 + [ranger] * 5
+    if (gold, levels) == (40_000_000, 6500):
+        runes = "560x320,565x270,555x270,566x28"
+        bow = (9185, 2503, 2497, 1712, 9731, 7462, 4097, 2550)
+        guard = kit((1, 70, 1, 99, 1, 45, 99), (6914, 1727, 4712, 4714, 7462, 4097, 9731, 6731), food=10, combo=3, pots=(0, 0, 1, 0, 2, 2), runes=runes)
+        mage = kit((1, 41, 1, 78, 70, 45, 94), (6914, 4101, 4103, 1712, 9731, 7462, 4097, 2550), bow, food=9, combo=3, pots=(0, 0, 1, 1, 0, 1),
+                   runes=runes, ammo="9243x400")
+        runner = kit((1, 60, 1, 94, 74, 45, 44), bow, food=11, combo=4, pots=(0, 0, 1, 2, 2, 2), ammo="9243x650")
+        return [guard] * 4 + [runner] * 4 + [mage] * 12
+    if (gold, levels) != (200_000_000, 10000):
+        return None
+    runes = "560x510,565x430,555x350,566x60"
+    robes = (20990, 20986, 7462, 1712)
+    bow = (9185, 2503, 2497, 7462, 1712, 4097, 6731)
+    battlemage = kit((75, 85, 83, 96, 1, 60, 99), (16329, 13736, *robes, 11732, 6731), (4151, 14670, *robes, 11732, 6731), food=8, combo=3,
+                     pots=(1, 1, 1, 0, 0, 1), runes=runes, boosts="14,15")
+    mage = kit((75, 85, 1, 99, 70, 70, 99), (16329, *robes, 4097, 6731, 9731), (*bow, 9731), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
+               runes=runes, ammo="9243x540")
+    scholar = kit((75, 85, 1, 99, 70, 70, 99), (16329, *robes, 4097, 6731, 6889), (*bow, 6889), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
+                  runes=runes, ammo="9243x540")
+    held = (13736, 7462, 6585, 6328, 2550)
+    runner = kit((1, 99, 1, 99, 99, 99, 99), (9185, 2503, 2497, *held), (6914, 20990, 20986, *held), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
+                 runes=runes, ammo="9243x740")
+    return [battlemage] * 4 + [runner] * 4 + [mage] * 6 + [battlemage] * 4 + [scholar] * 2
+
+
 TEAMS = {}  # what each team's seats share: TEAMS[made // 20]
 
 
@@ -131,9 +179,11 @@ class Bot:
     made = 0
 
     def team(self, gold, levels, seats):
-        """Max practice roster. Leave room for the bandage table and ground-floor supplies."""
-        if gold is not None or levels != 13860 or seats != 20:
+        """Its side for a bracket. Leave room for the bandage table and ground-floor supplies."""
+        if seats != 20:
             return None
+        if gold is not None:
+            return roster(gold, levels)
         quests = "LOST_CITY,DEATH_PLATEAU,MONKEY_MADNESS,DESERT_TREASURE,THE_FREMENNIK_ISLES,RECIPE_FOR_DISASTER,THE_FREMENNIK_TRIALS,SUMMERS_END,DRAGON_SLAYER,ANIMAL_MAGNETISM,HEROES_QUEST,LEGENDS_QUEST,REGICIDE,ANOTHER_SLICE_OF_HAM,SHADOW_OF_THE_STORM,DEATH_TO_THE_DORGESHUUN,RECRUITMENT_DRIVE,THE_SLUG_MENACE,ICTHLARINS_LITTLE_HELPER"
         loadouts = (
             'stats=99,99,99,99,99,99,99;sets=4675,6585,7462,6920,16010,16011,13738;items=;food=385x0;combo=3144x0;pots=0,0,0,0,2,0;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=0;book=ancient;more_runes=560x2000,565x1000,555x3000,566x300',
@@ -157,6 +207,7 @@ class Bot:
         self.role = ROLES[0]
         self.deeds = collections.Counter()
         self.t = 0
+        self.arms, self.blood = (False, False, False), False  # what the kit attacks with: ice barrage, a bow, a blade; blood barrage
         self.life()
 
     def life(self):
@@ -191,6 +242,8 @@ class Bot:
         x, fy = MID[0] + round(a[ix["x"]] * 32), MID[1] + round(a[ix["y"]] * 32)
         self.fl, self.me = fl, (x, fy + UNDER if fl < 0 else fy)
         self.slots = a[Bot.P0:Bot.P0 + SLOTS * SLOT].reshape(SLOTS, SLOT)
+        kit = view.kit
+        self.arms, self.blood = (kit.has_ice_barrage > 0.5, kit.has_ranged_set > 0.5, kit.has_melee_set > 0.5), kit.has_blood_barrage > 0.5
 
     def col(self, name):
         return float(self.a[Bot.IX[name]])
@@ -225,34 +278,61 @@ class Bot:
                 return True
         return False
 
+    def clump(self, slot):
+        """The enemies a barrage on [slot] would hit (those within a tile of it), and how many of them are not frozen."""
+        sl = self.slots[slot]
+        n = free = 0
+        for o in self.slots:
+            if o[0] < 0.5:
+                break
+            if o[1] < 0.5 and abs(o[5]) < 0.01 and o[16] < 0.5 and max(abs(o[3] - sl[3]), abs(o[4] - sl[4])) * 32 < 1.5:
+                n += 1
+                free += o[17] < 0.5
+        return n, free
+
     def attack(self, a, slot):
-        """A swing at the focus: the style it holds, unless the focus protects against it."""
+        """A swing at [slot], made the focus in the same click: a barrage where it would hit several, else the style it
+        holds, unless the slot protects against it."""
         if self.at(slot) == (self.me, self.fl) and self.step_clear(a):
             return True
-        s, o, mask = self.s, self.o, self.mask
-        open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
+        s, mask = self.s, self.mask
+        sl = self.slots[slot]
+        focus = sl[2] > 0.5
+        if focus:
+            open_ = [(att, head, kind) for att, head, kind in STYLES if mask["attack"][att] and (head is None or mask[head][kind])]
+        else:
+            # the masks are the old focus's: what the kit holds goes out, and the game refuses what cannot
+            open_ = [x for x, has in zip(STYLES, self.arms) if has]
         if not open_:
             return False
-        sl = self.slots[slot]
+        if not focus:
+            a["target"] = slot + 1
         prot = {1: sl[10], 2: sl[9], 3: sl[8]}  # the slot's protect magic, missiles, melee
         pick = next((x for x in open_ if s[WORN[x[0]]] > 0.5 and prot[x[0]] < 0.5), None)
         distance = sl[6] * 32
-        if distance <= 2.5 and prot[3] < 0.5 and mask["attack"][3]:
+        if focus and distance <= 2.5 and prot[3] < 0.5 and mask["attack"][3]:
             special = next((k for k in (6, 3, 2, 5, 4) if k < len(mask["melee"]) and mask["melee"][k]), None)
             if special:
                 a["attack"], a["melee"] = 3, special
                 return True
-        if sl[17] > 0.5 or distance <= 1.5:
+        hit, free = self.clump(slot)
+        if hit >= 2 and open_[0][0] == 1:
+            pick = open_[0]
+        elif sl[17] > 0.5 or distance <= 1.5:
             pick = next((x for x in open_ if x[0] == (3 if distance <= 1.5 else 2) and prot[x[0]] < 0.5), pick)
         elif prot[1] < 0.5:
             pick = next((x for x in open_ if x[0] == 1), pick)
         if pick is None:
-            free = [x for x in open_ if prot[x[0]] < 0.5]
-            pick = (free or open_)[0]
+            free_ = [x for x in open_ if prot[x[0]] < 0.5]
+            pick = (free_ or open_)[0]
             if sl[15] > 0.5 or sl[6] * 32 > 1.5:  # a carrier, or one at range: ice barrage first, where it is open
-                pick = next((x for x in free if x[0] == 1), pick)
+                pick = next((x for x in free_ if x[0] == 1), pick)
         a["attack"] = pick[0]
-        if pick[1]:
+        if pick[0] == 1:
+            # ice while it would freeze someone, else blood, which heals
+            blood = mask["mage"][2] if focus else self.blood
+            a["mage"] = 2 if blood and not free else 1
+        elif pick[1]:
             a[pick[1]] = pick[2]
         return True
 
@@ -265,6 +345,7 @@ class Bot:
         if not foes:
             return False
         calls = self.squad["calls"]
+        caster = self.arms[0]
         def score(f):
             k, d = f
             s = self.slots[k]
@@ -278,6 +359,8 @@ class Bot:
             here, _ = self.at(k)
             if calls.get((here, self.fl), -9) >= self.t - 1:
                 v -= 2.5
+            if caster:
+                v -= 1.5 * min(self.clump(k)[0] - 1, 5)  # a barrage hits everyone within a tile of it
             return v
         k, d = min(foes, key=score)
         here, _ = self.at(k)
@@ -287,13 +370,7 @@ class Bot:
         calls[(here, self.fl)] = self.t
         if d == 0 and self.step_clear(a):
             return True
-        if self.slots[k][2] < 0.5:
-            if self.mask["target"][k + 1]:
-                a["target"] = k + 1
-            return True
-        if self.attack(a, k):
-            return True
-        return False
+        return self.attack(a, k)
 
     def keep(self, a):
         """Prayer, food and potions, every tick."""
@@ -306,6 +383,8 @@ class Bot:
             if sl[1] < 0.5 and sl[14] > 0.5:
                 for st in range(3):
                     styles[st] += sl[11 + st]
+            elif self.carrying and sl[1] < 0.5 and sl[13] > 0.5 and abs(sl[5]) < 0.01 and sl[6] * 32 <= 10:
+                styles[2] += 0.6  # a caster in reach of a carrier freezes it next
         if max(styles) > 0:
             want = PRAY[styles.index(max(styles))]
         elif self.foes(8):
@@ -321,26 +400,35 @@ class Bot:
         if hp < 0.89 and self.col("bandages") > 0 and mask["act"][2] and "act" not in a and not self.col("respawn_room"):
             a["act"] = 2
             self.deeds["bandages_used"] += 1
-        if hp < 0.55 and mask["food"][1]:
+        # a carrier has no swing to lose by eating: it eats early
+        if hp < (0.8 if self.carrying else 0.55) and mask["food"][1]:
             a["food"] = 1
-            if hp < 0.35 and mask["karambwan"][1]:
+            if hp < (0.6 if self.carrying else 0.35) and mask["karambwan"][1]:
                 a["karambwan"] = 1
-        elif hp < (0.75 if self.carrying else 0.45) and mask["potion"][1]:
+        elif hp < (0.9 if self.carrying else 0.45) and mask["potion"][1]:
             a["potion"] = 1  # a brew
         elif s.prayer < 0.12 and (mask["potion"][6] or mask["potion"][2]):
             a["potion"] = 6 if mask["potion"][6] else 2
 
     # ---- the way ----
 
-    def go(self, a, goal):
-        """A walk toward [goal] (a map tile) by the map; whether it walks."""
-        w = toward(self.me, goal)
+    def go(self, a, goal, shut=()):
+        """A walk toward [goal] (a map tile) by the map, round the mouths [shut]; whether it walks."""
+        w = toward(self.me, goal, shut)
         if w and self.mask["walk"][w]:
             a["walk"] = w
             return True
         return False
 
     def walk(self, a, w):
+        # the enemy's standard in its own team's hands and out of its view: the game's go to it would lead to its own
+        # stand, so it goes where the team sees that carrier, else to the field's middle
+        if (w == 11 and not self.carrying and self.col("their_safe") < 0.5 and self.col("their_dropped") < 0.5 and not self.squad["carrier"]
+                and not any(self.slots[k][15] > 0.5 for k, _ in self.foes())):
+            seen = self.squad["foe_carrier"]
+            if seen and seen[0] >= self.t - 5 and seen[2] == 0 and self.fl == 0 and self.go(a, seen[1]):
+                return True
+            w = 14
         if self.mask["walk"][w]:
             a["walk"] = w
             return True
@@ -381,7 +469,7 @@ class Bot:
         # Count playing seats only. Roster questions can construct a temporary Bot.
         self.k = getattr(self, "seat", Bot.made % TEAM)
         self.role = ROLES[self.k]
-        self.squad = TEAMS.setdefault(Bot.made // TEAM, {"calls": {}, "gate": False, "carrier": None, "foe_carrier": None})
+        self.squad = TEAMS.setdefault(Bot.made // TEAM, {"calls": {}, "gate": False, "carrier": None, "foe_carrier": None, "back": None})
         Bot.made += 1
 
     def spread(self, a):
@@ -541,6 +629,7 @@ class Bot:
             self.carry(a)
             return a
         if self.col("carrying_own") > 0.5:
+            team["back"] = (self.t, self.me, self.fl)
             if self.col("in_own_castle") > 0.5 and mask["act"][15]:
                 a["act"] = 15
             else:
@@ -564,7 +653,8 @@ class Bot:
         if self.fl < 0 and self.fight(a, 8):
             return a
         carrier = team["carrier"]
-        if carrier and carrier[0] >= self.t - 1 and self.k in (9, 10, 14, 15, 16):
+        # a carrier waiting on its top floor for its own standard keeps three by it: the other escorts go for that standard
+        if carrier and carrier[0] >= self.t - 1 and self.k in (9, 10, 14, 15, 16) and not (own_away and carrier[2] == 3 and self.k in (10, 14)):
             distance = max(abs(x-y) for x, y in zip(self.me, carrier[1])) if self.fl == carrier[2] else 100
             if distance > 3 and self.walk(a, 11):
                 return a
@@ -572,7 +662,11 @@ class Bot:
                 a["act"] = 14
             if self.fight(a, 8):
                 return a
-            self.walk(a, 11)
+            # by the carrier, off its tile: a barrage on it would take them all
+            if distance > 2:
+                self.walk(a, 11)
+            elif distance == 0:
+                self.step_clear(a)
             return a
         # The third seat always uses the direct castle route, covering the island pair underground.
         if self.k in (6, 7, 10) and self.stage in ("stock", "down", "through") and not a.get("act"):
@@ -592,7 +686,7 @@ class Bot:
         if not a.get("act") and self.role not in ("keeper", "tunneller") and self.k != 11 and not self.supplied and self.stage == "stock":
             self.stock_ticks += 1
             if self.stock_ticks < 28:
-                if self.take(a, 7, self.col("explosive_potions")) or self.take(a, 9, self.col("barricades")):
+                if self.take(a, 7, self.col("explosive_potions")):
                     return a
                 if self.k in (4, 5, 12, 13) and self.take(a, 12, self.col("tinderboxes")):
                     return a
@@ -603,9 +697,6 @@ class Bot:
             side = SIDE_OUT[self.side][0] if self.col("own_side_open") else None
             if side and mask["act"][3] and max(abs(x-y) for x,y in zip(self.me, side)) <= 3:
                 a["act"] = 3
-                return a
-            if mask["act"][9] and self.col("barricades") and self.foes(8) and not self.col("in_own_castle") and self.k in (3, 4, 5, 9, 10, 14, 15, 16, 18, 19):
-                a["act"] = 9
                 return a
             if self.k == 12 and not self.col("their_catapult_broken") and (self.col("tinderboxes") or self.col("explosive_potions")):
                 x,y = ((2384,3117),(2413,3088))[self.side]
@@ -658,9 +749,6 @@ class Bot:
         if own_away and (self.role in ("guard", "hunter", "healer") or (self.role == "attacker" and not escort) or both_out):
             self.recover(a)
             return a
-        if self.role == "guard" and self.t > 68 and not self.foes(10) and not own_away:
-            self.hunter(a)
-            return a
         if self.role == "keeper" and self.k == 1 and self.t > 95 and not self.foes(10) and not own_away:
             self.attacker(a)
             return a
@@ -674,13 +762,18 @@ class Bot:
         if carrier is not None:
             if self.slots[carrier][6] == 0 and self.step_clear(a):
                 return
-            if self.slots[carrier][2] < 0.5:
-                if self.mask["target"][carrier + 1]:
-                    a["target"] = carrier + 1
-            elif self.slots[carrier][6] * 32 <= 8 and self.attack(a, carrier):
+            if self.slots[carrier][6] * 32 <= 8 and self.attack(a, carrier):
                 return
+            if self.slots[carrier][2] < 0.5 and self.mask["target"][carrier + 1]:
+                a["target"] = carrier + 1
             if self.slots[carrier][2] > 0.5 and self.walk(a, 9):
                 return
+        back = self.squad["back"]
+        if back and back[0] >= self.t - 1 and self.fl == back[2] and max(abs(self.me[0] - back[1][0]), abs(self.me[1] - back[1][1])) <= 2:
+            # a teammate brings it home: it keeps by that one, off its tile, and fights what comes
+            if not self.fight(a, 8) and self.me == back[1]:
+                self.step_clear(a)
+            return
         if self.fight(a, 2):
             return
         seen = self.squad["foe_carrier"]
@@ -694,7 +787,7 @@ class Bot:
         """Home with the enemy's standard: by the tunnels where it came that way, else the castles' ways."""
         if self.idle >= 2 and not a.get("act") and self.breach(a):
             return
-        if (self.fl < 0 or self.role == "tunneller" or self.k == 13) and self.tunnel_home(a):
+        if self.tunnel_home(a):
             return
         self.walk(a, 11)
 
@@ -977,20 +1070,25 @@ class Bot:
 
     def tunnel_home(self, a):
         """The enemy's standard home by the tunnels: down the enemy's trapdoor, along them, up its own ladder."""
+        # without a tool it goes round the mouths whose rocks stand, and stays above where they shut the way
+        shut = () if self.col("pickaxes") or self.col("explosive_potions") else tuple(k for k in range(4) if self.col(f"rocks_{k}") > 0)
+        home = dist(LADDER_AT[self.side], shut)
         if self.fl < 0:
             if self.dig(a):
                 return True
-            return self.climb(a, LADDER[self.side], LADDER_AT[self.side])
-        if self.fl == 0 and self.col("in_their_castle") > 0.5:
+            if self.me in home:
+                return self.climb(a, LADDER[self.side], LADDER_AT[self.side], shut)
+            return self.climb(a, LADDER[1 - self.side], LADDER_AT[1 - self.side], shut)
+        if self.fl == 0 and self.col("in_their_castle") > 0.5 and LADDER_AT[1 - self.side] in home:
             return self.climb(a, TRAPDOOR[1 - self.side], TRAP_AT[1 - self.side])
         return False
 
-    def climb(self, a, it, beside):
+    def climb(self, a, it, beside, shut=()):
         """The ladder or trapdoor [it]: climbed within a tile, else a walk to the tile [beside] it; whether it goes."""
         if max(abs(self.me[0] - it[0]), abs(self.me[1] - it[1])) <= 1 and self.mask["act"][10]:
             a["act"] = 10
             return True
-        return self.go(a, beside)
+        return self.go(a, beside, shut)
 
     def collapse(self, a):
         """A cave wall it stands by brought down on an enemy at that wall's mouth."""
