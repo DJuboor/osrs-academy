@@ -34,10 +34,11 @@ object NPCRenderer {
         val maskBuffer = scratch.second.clear()
         buffer.setBitAccess()
         buffer.putBits(8, localNPCs.size)
+        val far = distantSerpent(player, info)
         val it = localNPCs.iterator()
         while (it.hasNext()) {
             val npc = it.next()
-            if (drops(player, npc)) {
+            if (if (npc === far) npc.properties.isTeleporting else drops(player, npc)) {
                 buffer.putBits(1, 1).putBits(2, 3)
                 it.remove()
             } else if (npc.walkingQueue.runDir != -1) {
@@ -56,7 +57,8 @@ object NPCRenderer {
         }
         // academy: what the view holds as a set: a contains on the held list for each NPC in range was a scan of up to 255
         val held = Collections.newSetFromMap(IdentityHashMap<NPC, Boolean>()).apply { addAll(localNPCs) }
-        for (npc in RegionManager.getLocalNPCs(player.location, MapDistance.RENDERING.distance)) {
+        val nearby = RegionManager.getLocalNPCs(player.location, MapDistance.RENDERING.distance)
+        for (npc in if (far == null) nearby else nearby + far) {
             if (localNPCs.size >= 255) {
                 break
             }
@@ -65,17 +67,15 @@ object NPCRenderer {
             }
             buffer.putBits(15, npc.index).putBits(1, if (npc.properties.isTeleporting) 1 else 0).putBits(3, npc.direction.ordinal)
             flagMaskUpdate(player, buffer, maskBuffer, npc, true)
-            var offsetX = npc.location.x - player.location.x
-            var offsetY = npc.location.y - player.location.y
-            if (offsetX < 0) {
-                offsetX += 32
+            val dx = npc.location.x - player.location.x
+            val dy = npc.location.y - player.location.y
+            if (npc === far) {
+                // (-16,-16) is outside the ordinary 15-tile search. Follow it with signed six-bit offsets.
+                buffer.putBits(5, 16).putBits(14, npc.id).putBits(5, 16)
+                buffer.putBits(6, dy and 63).putBits(6, dx and 63)
+            } else {
+                buffer.putBits(5, dy and 31).putBits(14, npc.id).putBits(5, dx and 31)
             }
-            if (offsetY < 0) {
-                offsetY += 32
-            }
-            buffer.putBits(5, offsetY)
-            buffer.putBits(14, npc.id)
-            buffer.putBits(5, offsetX)
             localNPCs.add(npc)
             held.add(npc) // academy: once: an NPC the search finds twice is added once
         }
@@ -89,6 +89,17 @@ object NPCRenderer {
             PlayerRenderer.byteAccess(buffer)
         }
         return PlayerRenderer.packet(32, buffer)
+    }
+
+    /** The opposite arm can see the serpent's body while its south-west corner is outside the add radius.
+     * Only its owner on a capable game client gets the extended add. Watchers use a separate view. */
+    private fun distantSerpent(player: Player, info: core.game.node.entity.player.info.RenderInfo): NPC? {
+        if (info !== player.renderInfo || player.session?.clientInfo?.capabilities?.contains('Z') != true) return null
+        val fight = content.boss.zulrah.Zulrah.fight(player) ?: return null
+        val boss = fight.zulrah ?: return null
+        val at = player.location
+        return boss.takeIf { !fight.over && it.isActive && !it.isHidden(player) &&
+            at.withinMaxnormDistance(it.location, 20) && !at.withinMaxnormDistance(it.location, MapDistance.RENDERING.distance) }
     }
 
     /** academy: whether [observer]'s view lets go of [npc], one of its local NPCs, this render (PlayerRenderer.drops). */

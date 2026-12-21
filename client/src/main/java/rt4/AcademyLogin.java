@@ -1946,7 +1946,7 @@ public final class AcademyLogin {
 	 *  public chat its filter hid, replayed into the chat box when shown (AcademyChatReplay, server ChatFilter); L, a
 	 *  player's look as a patch of the one it holds (AcademyLook, server UpdateMasks.lookPatch); C, a two-factor code
 	 *  asked by a login's reply (24, 25: server TwoFactor.game). */
-	static final String CAPABILITIES = "PLC";
+	static final String CAPABILITIES = "PLCZ";
 
 	/** The login says it comes from the phone's client: the world draws the mobile name icon (LoginManager, server Login.mobile).
 	 *  -Dacademy.phone, as the phone's layout in a desktop client, lets the test client log in as one. */

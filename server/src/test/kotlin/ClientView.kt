@@ -231,6 +231,8 @@ class ClientView(val player: Player) {
         return out
     }
 
+    fun npcTile(index: Int) = npcs[index]?.let { it.x to it.y }
+
     private fun npcs(b: In) {
         val masks = ArrayList<Int>()
         npcList = held(b, npcList, npcs) { masks += it }
@@ -242,7 +244,12 @@ class ClientView(val player: Player) {
             val dy = b.bits(5).let { if (it > 15) it - 32 else it }
             val id = b.bits(14)
             val dx = b.bits(5).let { if (it > 15) it - 32 else it }
-            npcs[index] = Body(id, x + dx, y + dy); npcList.add(index)
+            if (dx == -16 && dy == -16 && id in 8720..8722) {
+                val farY = b.bits(6).let { if (it > 31) it - 64 else it }
+                val farX = b.bits(6).let { if (it > 31) it - 64 else it }
+                npcs[index] = Body(id, x + farX, y + farY)
+            } else npcs[index] = Body(id, x + dx, y + dy)
+            npcList.add(index)
         }
         npcs.keys.retainAll(npcList.toSet())
         b.endBits()

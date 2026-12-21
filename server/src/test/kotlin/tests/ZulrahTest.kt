@@ -359,6 +359,38 @@ class ZulrahTest {
         }
     }
 
+    @Test fun theWestFormIsVisibleFromTheEastArmWithExtendedNpcOffsets() {
+        for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
+            core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
+        TestUtils.getMockPlayer("zul-east").use { p ->
+            p.location = ZulAndra.SHORE
+            TestUtils.advanceTicks(1, false)
+            val view = ClientView.watch(p)
+            TestUtils.advanceTicks(2, false)
+            Zulrah.enter(p) { 3 }
+            val fight = requireNotNull(Zulrah.fight(p))
+            try {
+                TestUtils.advanceTicks(8, false)
+                val z = requireNotNull(fight.zulrah)
+                core.api.teleport(p, fight.local(1953, 2623))
+                TestUtils.advanceTicks(2, false)
+                core.api.teleport(z, fight.spot(Spot.WEST))
+                TestUtils.advanceTicks(2, false)
+                Assertions.assertEquals(-17, z.location.x - p.location.x)
+                Assertions.assertNull(view.npcTile(z.index))
+                p.session.clientInfo = core.game.node.entity.player.info.ClientInfo(0, 0, 765, 503).also { it.capabilities = "Z" }
+                repeat(3) {
+                    TestUtils.advanceTicks(1, false)
+                    Assertions.assertEquals(z.location.x to z.location.y, view.npcTile(z.index))
+                }
+                core.api.teleport(z, fight.spot(Spot.EAST))
+                TestUtils.advanceTicks(2, false)
+                Assertions.assertEquals(z.location.x to z.location.y, view.npcTile(z.index))
+                Assertions.assertTrue(view.found.isEmpty(), view.found.values.take(4).toString())
+            } finally { fight.end() }
+        }
+    }
+
     @Test fun aPlayerCanFinishTheFightWithARuneCrossbow() {
         for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
             core.game.node.entity.npc.NPCBehavior.register(b.ids, b)

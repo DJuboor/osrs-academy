@@ -3149,6 +3149,11 @@ public class Protocol {
 					if (dx > 15) {
 						dx -= 32;
 					}
+					// Capability Z. The shrine can place a large NPC across the water, beyond a five-bit offset.
+					if (dx == -16 && dy == -16 && npc.type.id >= 8720 && npc.type.id <= 8722) {
+						dy = signedNpcOffset(inboundBuffer.gBits(6));
+						dx = signedNpcOffset(inboundBuffer.gBits(6));
+					}
 					npc.setSize(npc.type.size);
 					npc.basTypeId = npc.type.bastypeid;
 					npc.turnSpeed = npc.type.rotationspeed;
@@ -3165,6 +3170,10 @@ public class Protocol {
 			inboundBuffer.accessBytes();
 			return;
 		}
+	}
+
+	static int signedNpcOffset(int bits) {
+		return bits > 31 ? bits - 64 : bits;
 	}
 
 	@OriginalMember(owner = "client!uc", name = "a", descriptor = "(IB)Z")

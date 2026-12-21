@@ -8,6 +8,14 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class AcademyLoginTest {
+	@Test
+	public void theShrineCanShowTheOppositeBank() {
+		assertTrue(AcademyLogin.CAPABILITIES.indexOf('Z') >= 0);
+		for (int delta = -32; delta <= 31; delta++) {
+			assertEquals(delta, Protocol.signedNpcOffset(delta & 63));
+		}
+	}
+
 	/** The create window checks 530's rules before it asks the world, with the world's own reply codes. */
 	@Test
 	public void theCreateWindowChecksTheWorldsRules() {
