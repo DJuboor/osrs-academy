@@ -326,8 +326,14 @@ public final class EquipmentContainer extends Container {
 		for (Item item : player.getEquipment().toArray()) {
 			if (item != null) {
 				int[] bonus = item.getDefinition().getConfiguration(ItemConfigParser.BONUS, new int[15]);
-				for (int i = 0; i < bonus.length; i++) {
-					bonuses[i] += bonus[i];
+				// A skillcape hood can be statless. Use the better bonus in each slot without
+				// stacking a second helmet's bonuses on a Max hood.
+				Item fitted = item == player.getEquipment().get(SLOT_HAT)
+					? content.skill.skillcapes.MaxHood.INSTANCE.held(item) : null;
+				int[] inner = fitted == null ? null : fitted.getDefinition().getConfiguration(ItemConfigParser.BONUS, new int[15]);
+				for (int i = 0; i < bonuses.length; i++) {
+					int value = i < bonus.length ? bonus[i] : 0;
+					bonuses[i] += inner != null && i < inner.length ? Math.max(value, inner[i]) : value;
 				}
 			}
 		}
@@ -352,6 +358,9 @@ public final class EquipmentContainer extends Container {
 			bonuses[9] += increase;
 			bonuses[10] += increase;
 		}
+		// Container listeners can run before EquipHandler, or without it on a preset swap.
+		// Both the equipment window and the bank need the flags for the new outfit.
+		content.skill.slayer.SlayerEquipmentFlags.updateFlags(player);
 		player.getProperties().setBonuses(bonuses);
 		if (player.getInterfaceManager().hasMainComponent(Components.EQUIP_SCREEN2_667)) {
 			update(player);

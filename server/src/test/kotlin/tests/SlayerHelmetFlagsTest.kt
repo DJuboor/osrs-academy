@@ -1,6 +1,10 @@
 package tests
 
 import TestUtils
+import content.interfaces.EquipStats
+import content.skill.skillcapes.MaxHood
+import content.skill.slayer.SuperiorItems
+import core.game.container.impl.EquipmentContainer
 import content.skill.slayer.SlayerEquipmentFlags
 import core.game.node.item.Item
 import org.junit.jupiter.api.Assertions
@@ -9,6 +13,29 @@ import org.junit.jupiter.api.Test
 class SlayerHelmetFlagsTest {
     companion object { init { TestUtils.preTestSetup() } }
     private val player = TestUtils.getMockPlayer("helmflags")
+
+    @Test fun equipmentLinesReflectTheCurrentHeadEvenWhenARingWasTheLastClick() {
+        TestUtils.getMockPlayer("maskstats").use { p ->
+            core.api.setAttribute(p, "slayer-manager", content.skill.slayer.SlayerManager())
+            fun stats(): String {
+                EquipmentContainer.updateBonuses(p)
+                return EquipStats.lines(p).single { it.startsWith("Slayer:") }
+            }
+            p.equipment.replace(Item(13263), EquipmentContainer.SLOT_HAT)
+            Assertions.assertEquals("Slayer: +16.67%", stats())
+            val defence = p.properties.bonuses[5]
+            Assertions.assertTrue(defence > 0)
+            p.equipment.replace(Item(SuperiorItems.ETERNAL_RING), EquipmentContainer.SLOT_RING)
+            Assertions.assertEquals("Slayer: +16.67%", stats())
+            p.equipment.replace(Item(9749), EquipmentContainer.SLOT_HAT)
+            Assertions.assertEquals("Slayer: +0%", stats())
+            p.equipment.replace(Item(9749, 1, MaxHood.HELMET), EquipmentContainer.SLOT_HAT)
+            Assertions.assertEquals("Slayer: +16.67%", stats())
+            Assertions.assertTrue(p.properties.bonuses[5] >= defence)
+            p.equipment.replace(null, EquipmentContainer.SLOT_HAT)
+            Assertions.assertEquals("Slayer: +0%", stats())
+        }
+    }
 
     @Test fun theHelmetWithARingAndTheMaxHoodsRefreshTheFlagsAndKeepTheStenchOut() {
         Assertions.assertTrue(SlayerEquipmentFlags.isSlayerEq(content.skill.slayer.SlayerHelmetRing.HELM), "equipping it refreshes the flags")
