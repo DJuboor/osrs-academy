@@ -12,6 +12,7 @@ import { GameButton } from "./GameWindow";
 import { Bar, PanelData, PanelTabs, SidePanel, Tab, tabsOf } from "./SidePanel";
 import { Entity, PHONE } from "./Entity";
 import { Bracket, coins, playOrder } from "./BracketPanel";
+import { ReplayHeatmap } from "./ReplayHeatmap";
 import "./ReplayPanel.css";
 
 /** A replay as the lists give it (the world's /api/league/replays). */
@@ -150,6 +151,7 @@ const ItemIcon = ({ x }: { x: Item }) => (
 /** The fight's log as the game's chatbox, bottom left, and the timeline strip with its controls under the scene. */
 export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay, 100);
+    const [heatId, setHeatId] = useState<string>();
     const strip = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(700);
     const [copied, setCopied] = useState(false);
@@ -203,8 +205,14 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                     </button>
                 </div>
             )}
-            {presets.length > 0 && (
+            {heatId === replay.id && replay.teams.length > 0 && n > 0 && <ReplayHeatmap key={replay.id} replay={replay} />}
+            {(presets.length > 0 || replay.teams.length > 0) && (
                 <div className="rp-cams" role="group" aria-label="Camera">
+                    {replay.teams.length > 0 && <button type="button" aria-pressed={heatId === replay.id}
+                        className={"live-button" + (heatId === replay.id ? " on" : "")}
+                        onClick={() => setHeatId(heatId === replay.id ? undefined : replay.id)}>
+                        {heatId === replay.id ? "Hide heatmap" : "Heatmap"}
+                    </button>}
                     {[...new Set(presets.map((p) => p.row ?? 0))].map((row) => (
                         <div key={row} className="rp-cams-row">
                             {presets
