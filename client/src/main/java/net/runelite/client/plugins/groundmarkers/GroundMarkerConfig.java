@@ -80,4 +80,24 @@ public interface GroundMarkerConfig extends Config
 	{
 		return 50;
 	}
+
+	@ConfigItem(keyName = "graardorPack", name = "Tile pack - Graardor 6:0",
+		description = "Show General Graardor 6:0 5 tick reference tiles in the public God Wars room.")
+	default boolean graardorPack() { return false; }
+
+	@ConfigItem(keyName = "zilyanaPack", name = "Tile pack - Zilyana",
+		description = "Show Zilyana Tbow reference tiles in the public God Wars room.")
+	default boolean zilyanaPack() { return false; }
+
+	@ConfigItem(keyName = "krilPack", name = "Tile pack - K'ril 6:0",
+		description = "Show K'ril Tsutsaroth 6:0 reference tiles in the public God Wars room.")
+	default boolean krilPack() { return false; }
+
+	@ConfigItem(keyName = "barrowsPack", name = "Tile pack - Barrows",
+		description = "Label the six brothers' mounds. Your own markers take priority.")
+	default boolean barrowsPack() { return false; }
+
+	@ConfigItem(keyName = "ruinsPack", name = "Tile pack - Rune altars",
+		description = "Label the entrances to the twelve mysterious ruins.")
+	default boolean ruinsPack() { return false; }
 }

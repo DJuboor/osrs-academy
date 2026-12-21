@@ -67,11 +67,22 @@ object Batching {
     @JvmStatic fun cook(player: Player, raw: Item, cooked: Int, burned: Boolean) =
         processBatch(player, listOf(raw), cooked, 1, awardXp = !burned)
 
+    /** Spend bars directly. Expanding a stack into five loose bars can fail even with room for a platebody. */
+    @JvmStatic fun smithFirst(player: Player, bars: Item, product: Item): Boolean {
+        if (held(player, bars.id) < bars.amount) return false
+        val used = content.minigame.dungeoneering.RewardScrolls.barsUsed(player, bars.id, bars.amount)
+        val input = Item(bars.id, used)
+        val noted = if (room(player) > 0 && player.inventory.getAmount(bars.id) == 0) noteOf(product.id) else -1
+        val id = if (noted > 0) noted else product.id
+        if (!fits(player, listOf(input), 1, id, product.amount, -1) || !take(player, input)) return false
+        return player.inventory.add(Item(id, product.amount))
+    }
+
     @JvmStatic fun smith(player: Player, bars: Item, product: Item) =
-        processBatch(player, listOf(bars), product.id, product.amount, smithing = bars.amount >= 3)
+        processBatch(player, listOf(bars), product.id, product.amount, smithing = bars.amount >= 3, prepareNext = false)
 
     fun processBatch(player: Player, inputs: List<Item>, product: Int, made: Int, byproduct: Int = -1,
-                     awardXp: Boolean = true, smithing: Boolean = false): Int {
+                     awardXp: Boolean = true, smithing: Boolean = false, prepareNext: Boolean = true): Int {
         if (room(player) < 1) return 0
         val recipe = recipe(inputs)
         var sets = more(player, recipe)
@@ -92,7 +103,7 @@ object Batching {
             if (byproduct > 0) give(player, byproduct, sets)
             if (awardXp) extra(player, sets.toDouble())
         }
-        ready(player, recipe)
+        if (prepareNext) ready(player, recipe)
         return sets
     }
 

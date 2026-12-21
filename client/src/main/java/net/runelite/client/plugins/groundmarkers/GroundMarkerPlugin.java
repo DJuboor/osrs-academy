@@ -46,6 +46,8 @@ import net.runelite.api.KeyCode;
 import net.runelite.api.MenuAction;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
+import net.runelite.api.events.GameTick;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.api.events.MenuEntryAdded;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -129,8 +131,23 @@ public class GroundMarkerPlugin extends Plugin
 		// CHECKSTYLE:ON
 	}
 
+	private volatile boolean packsChanged;
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (CONFIG_GROUP.equals(event.getGroup())) packsChanged = true;
+	}
+
+	@Subscribe
+	public void onGameTick(GameTick event)
+	{
+		if (packsChanged) loadPoints();
+	}
+
 	void loadPoints()
 	{
+		packsChanged = false;
 		points.clear();
 
 		int[] regions = client.getMapRegions();
@@ -147,6 +164,11 @@ public class GroundMarkerPlugin extends Plugin
 				WorldPoint worldPoint = WorldPoint.fromRegion(point.getRegionId(), point.getRegionX(), point.getRegionY(), point.getZ());
 				points.add(new ColorTileMarker(worldPoint, point.getColor(), point.getLabel()));
 			}
+			if (config.graardorPack()) TilePacks.add(points, regionId, TilePacks.GRAARDOR);
+			if (config.zilyanaPack()) TilePacks.add(points, regionId, TilePacks.ZILYANA);
+			if (config.krilPack()) TilePacks.add(points, regionId, TilePacks.KRIL);
+			if (config.barrowsPack()) TilePacks.add(points, regionId, TilePacks.BARROWS);
+			if (config.ruinsPack()) TilePacks.add(points, regionId, TilePacks.RUINS);
 		}
 	}
 

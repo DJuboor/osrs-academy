@@ -55,6 +55,59 @@ public final class AcademyBugReport {
 	private static int[] frame;
 	private static int frameW, frameH;
 
+	static boolean bot(int kind) {
+		return kind == AcademyNameIcons.BOT || kind == AcademyNameIcons.RL_AGENT || kind == AcademyNameIcons.RESIDENT;
+	}
+
+	static final class Trail {
+		final java.util.ArrayDeque<String> steps = new java.util.ArrayDeque<>();
+		void add(String tile) {
+			if (tile.equals(steps.peekLast())) return;
+			if (steps.size() == 32) steps.removeFirst();
+			steps.addLast(tile);
+		}
+	}
+
+	private static final java.util.Map<Player, Trail> trails = new java.util.WeakHashMap<>();
+
+	static void observeBots() {
+		for (int i = 0; i < PlayerList.size; i++) {
+			Player p = PlayerList.players[PlayerList.ids[i]];
+			if (p != null && bot(p.nameKind)) {
+				trails.computeIfAbsent(p, key -> new Trail()).add((Camera.originX + (p.xFine >> 7)) + "," +
+					(Camera.originY + (p.yFine >> 7)) + "," + Player.plane);
+			}
+		}
+	}
+
+	static void reportBot(int index, String label) {
+		if (index < 0 || index >= PlayerList.players.length || PlayerList.self == null || PlayerList.self.username == null) return;
+		Player p = PlayerList.players[index];
+		if (p == null || !bot(p.nameKind) || p.username == null || !label.contains(p.username.toString())) {
+			message("That bot is out of view.");
+			return;
+		}
+		String name = p.username.toString(), player = PlayerList.self.username.toString();
+		String path = String.join(" / ", trails.getOrDefault(p, new Trail()).steps);
+		AcademyPrompt.open("Report Bug · " + name + " (Enter sends, Esc cancels)", "", 1500, answer -> {
+			if (answer.trim().isEmpty()) return;
+			Map<String, String> data = new LinkedHashMap<>();
+			data.put("player", player);
+			data.put("bot", name);
+			data.put("text", answer.trim());
+			data.put("trail", path);
+			String url = GlobalJsonConfig.agentUrl() + "/api/bugreport";
+			new Thread(() -> {
+				try {
+					String error = post(url, new Gson().toJson(data).getBytes(StandardCharsets.UTF_8))[0];
+					if (error != null) AcademyRuneLite.clientThreadLater(() -> message(error));
+				} catch (Exception ex) {
+					AcademyRuneLite.clientThreadLater(() -> message("Could not send the bot report."));
+				}
+			}, "bot-report").start();
+		}, null);
+	}
+
 	private AcademyBugReport() {
 	}
 

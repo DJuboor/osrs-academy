@@ -436,6 +436,9 @@ public abstract class MovementPulse extends Pulse {
                 usingTruncatedPath = false;
             }
             near = !path.isSuccessful() || path.isMoveNear();
+            if (!path.isSuccessful() && mover instanceof Player && !platform.rl.Lockstep.getOn()) {
+                platform.live.BugReports.missedRoute((Player) mover, loc != null ? loc : destination.getLocation());
+            }
 
             if (!path.getPoints().isEmpty()) {
                 Point point = path.getPoints().getLast();

@@ -5,7 +5,7 @@ import core.game.node.entity.player.Player
 /**
  * Zulrah's four rotations, phase by phase, as the OSRS wiki's strategy guide gives them (archive/online/osrs/
  * bosses-zulrah/Zulrah_Strategies.wikitext). Each phase is a [Form] at a [Spot] doing its [Act]s in order; after the
- * last phase the rotation starts again from its first. The fight ([Zulrah.Fight]) plays them; [observe] tells the
+ * closing phase a new rotation starts at phase two. The fight ([Zulrah.Fight]) plays them; [observe] tells the
  * agents and the co-pilot (platform.agent.Tools' observe) the phase now and the next, so they can move and pray ahead.
  */
 object ZulrahRotation {
@@ -99,30 +99,48 @@ object ZulrahRotation {
     val NAMES = listOf("Crimson A", "Crimson B", "Serp", "Tanz")
 
     /**
-     * The phase after [phase] of [rotation]: the next, or after the last the second of the same rotation (the last
+     * The phase after [phase] of [rotation]: the next, or after the last the second of a fresh rotation (the last
      * phase, green in the middle with its clouds, is the next rotation's first).
      */
     fun next(rotation: Int, phase: Int): Int = if (phase + 1 < ROTATIONS[rotation].size) phase + 1 else 1
 
-    /**
-     * For an agent's observe, while [player] fights Zulrah: the rotation (once the second phase gives it away, as a
-     * player would know it), the phase now and the next, and where to stand against the form now.
-     */
+    /** Infer from the surfaced forms only. Both crimson rotations share their first three phases. */
+    internal fun visibleRotation(rotation: Int, phase: Int): String? =
+        if (phase == 0 || (rotation < 2 && phase < 3)) null else "${rotation + 1} (${NAMES[rotation]})"
+
+    internal fun visibleNext(rotation: Int, phase: Int): Phase? = when {
+        phase == 0 || phase == ROTATIONS[rotation].lastIndex -> null
+        rotation < 2 && phase == 2 -> null
+        else -> ROTATIONS[rotation][phase + 1]
+    }
+
+    internal fun prayer(phase: Phase): String {
+        val attack = phase.acts.firstOrNull { it !is Act.Clouds && it !is Act.Snakelings && it !is Act.CloudsAndSnakelings }
+        return when (attack) {
+            is Act.Jad -> if (attack.rangedFirst) "alternate missiles and magic, starting with missiles"
+                else "alternate magic and missiles, starting with magic"
+            is Act.Melee -> "move away from the targeted tile"
+            is Act.Ranged -> "protect from missiles"
+            is Act.Mixed -> "protect from magic (ranged is also possible)"
+            else -> "no direct attacks"
+        }
+    }
+
     @JvmStatic fun observe(player: Player): Map<String, Any?>? {
         val fight = Zulrah.fight(player) ?: return null
-        val phases = ROTATIONS[fight.rotation]
-        val now = phases[fight.phase]
-        val next = phases[next(fight.rotation, fight.phase)]
-        val known = fight.phase >= 1 || fight.cycles > 0
+        if (fight.over || fight.zulrah == null) return null
+        val now = ROTATIONS[fight.rotation][fight.phase]
+        val next = visibleNext(fight.rotation, fight.phase)
         return linkedMapOf(
-            "rotation" to if (known) "${fight.rotation + 1} (${NAMES[fight.rotation]})" else "not yet known (the second phase shows it)",
+            "rotation" to (visibleRotation(fight.rotation, fight.phase) ?: "not yet known"),
+            "diving" to fight.diving,
             "phase" to fight.phase + 1,
             "now" to now.describe(),
             "form" to now.form.colour,
-            "attacks" to now.form.attacks,
+            "attacks" to now.acts.joinToString(", then ") { it.describe() },
             "weakTo" to now.form.weakTo,
-            "pray" to when (now.form) { Form.GREEN -> "protect from missiles"; Form.BLUE -> "protect from magic"; Form.RED -> "none: move away from the targeted tile" },
-            "next" to if (known) next.describe() else null,
+            "pray" to if (fight.diving) "submerged" else prayer(now),
+            "next" to next?.describe(),
             "zulrahHitpoints" to fight.zulrah?.skills?.lifepoints,
         )
     }

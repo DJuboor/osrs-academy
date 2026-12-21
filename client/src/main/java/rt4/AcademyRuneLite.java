@@ -91,6 +91,7 @@ public final class AcademyRuneLite {
 			rl.diffGroundItems(RuneLite.eventBus());
 			rl.diffInteracting(RuneLite.eventBus());
 			if (ticking()) {
+				AcademyBugReport.observeBots();
 				RuneLite.eventBus().post(new GameTick());
 			}
 		}

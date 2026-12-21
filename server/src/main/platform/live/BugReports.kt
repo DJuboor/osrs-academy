@@ -45,6 +45,14 @@ import java.util.concurrent.TimeUnit
  * owner or an administrator) is held to the outbox's caps too.
  */
 object BugReports {
+    private const val ROUTE_MISS = "bot:last-route-failure"
+
+    @JvmStatic fun missedRoute(bot: core.game.node.entity.player.Player, to: core.game.world.map.Location?) {
+        if (to == null || platform.bots.NameIcon.kind(bot) !in platform.bots.NameIcon.BOT..platform.bots.NameIcon.RESIDENT) return
+        val from = bot.location
+        bot.setAttribute(ROUTE_MISS, listOf(core.game.world.GameWorld.ticks, from.x, from.y, from.z, to.x, to.y, to.z))
+    }
+
     const val MAX_BYTES = 3 shl 20
     const val TEXT_MAX = 4000
     /** An unsigned request is read this far, for its player's name only ([handle]). */
@@ -112,6 +120,11 @@ object BugReports {
         if (screen != null && !(screen.size > 4 && screen.copyOf(4).contentEquals(PNG))) return Http.json(ex, mapOf("error" to "screen is a PNG"), 400)
         try {
             val screens = (b["screens"] as? List<*>).orEmpty().mapNotNull { (it as? String)?.let { s -> try { Base64.getDecoder().decode(s) } catch (e: IllegalArgumentException) { null } } }.take(12)
+            if (b["bot"] is String) {
+                val id = file(player, b["text"]?.toString().orEmpty(), "bot", address = Access.address(ex),
+                    bot = b["bot"].toString(), trail = b["trail"]?.toString().orEmpty())
+                return Http.json(ex, mapOf("id" to id))
+            }
             val id = file(player, b["text"]?.toString() ?: "", "client", client = b["client"] as? Map<*, *>, clientLog = b["log"]?.toString(), screen = screen, kind = b["kind"]?.toString(), screens = screens, address = Access.address(ex))
             Http.json(ex, mapOf("id" to id))
         } catch (e: Refused) {
@@ -159,7 +172,7 @@ object BugReports {
      * Files a report for [player] (online): the world's view is read on the game thread, the report written to the
      * outbox and its id returned. [Refused] when it may not be filed. [kind] is [FEATURE] for a feature request; anything else is a [BUG].
      */
-    fun file(player: String, text: String, source: String, client: Map<*, *>? = null, clientLog: String? = null, screen: ByteArray? = null, agent: Agent? = null, kind: String? = null, dry: Boolean = false, screens: List<ByteArray> = emptyList(), address: String? = null): String {
+    fun file(player: String, text: String, source: String, client: Map<*, *>? = null, clientLog: String? = null, screen: ByteArray? = null, agent: Agent? = null, kind: String? = null, dry: Boolean = false, screens: List<ByteArray> = emptyList(), address: String? = null, bot: String? = null, trail: String = ""): String {
         val feature = kind == FEATURE
         val said = text.lines().map { it.trim().replace(Regex("\\s+"), " ") }.filter { it.isNotEmpty() }.joinToString("\n").take(TEXT_MAX)
         if (said.isEmpty()) throw Refused(if (feature) "say what you would like" else "say what went wrong", 400)
@@ -168,6 +181,31 @@ object BugReports {
         val developer = developer(name)
         if (!developer) take(name)
         if (!developer) ReportOutbox.take(name, address)
+        if (bot != null) {
+            // Only a visible machine's route. Never attach the reporter's save, chat, screenshots or log.
+            val target = bot.take(32)
+            val path = trail.take(1024).split(" / ").filter { it.matches(Regex("[0-9]{1,5},[0-9]{1,5},[0-3]")) }.takeLast(32)
+            val (route, at) = game {
+                val p = Repository.getPlayerByName(name) ?: throw Refused("log in to report a bot", 400)
+                val other = Repository.getPlayerByName(target)
+                var miss: List<Int>? = null
+                val goal = if (other != null && p.location.withinDistance(other.location, 32)
+                    && platform.bots.NameIcon.kind(other) in platform.bots.NameIcon.BOT..platform.bots.NameIcon.RESIDENT) {
+                    miss = other.getAttribute<List<Int>?>(ROUTE_MISS, null)?.takeIf { core.game.world.GameWorld.ticks - it.first() in 0..100 }
+                    val steps = other.walkingQueue.queue
+                    if (steps.isEmpty()) null else listOf(other.location.x + steps.sumOf { it.diffX }, other.location.y + steps.sumOf { it.diffY }, other.location.z)
+                } else null
+                mapOf("name" to target, "observedTiles" to path, "queuedDestination" to goal, "lastFailureTickFromTo" to miss) to world()
+            }
+            val id = id("bot")
+            val data = mapOf("id" to id, "player" to "", "kind" to BUG, "source" to "bot", "text" to said,
+                "time" to java.time.Instant.ofEpochMilli(now()).toString(), "world" to at, "bot" to route, "files" to listOf("report.json"))
+            if (!dry) {
+                ReportOutbox.write(id, linkedMapOf("report.json" to JSONValue.toJSONString(data).toByteArray()))
+                Agents.onGame { Repository.getPlayerByName(name)?.sendMessage(SENT) }
+            }
+            return id
+        }
         // on the Questing world the run's block (content.minigame.questing.Questing.report), in state.json with its start in
         // setup form; on Beta the test's setup and repro
         val (view, at, extra) = game { Repository.getPlayerByName(name)?.takeIf { it.isActive }?.let { p ->

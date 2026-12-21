@@ -86,6 +86,14 @@ public final class FurnaceOptionPlugin extends OptionHandler {
 		}
 
 		@Override
+		public boolean nodeAllowed(int id) {
+			if (super.nodeAllowed(id)) return true;
+			if (platform.scaling.Batching.INSTANCE.getBatch() <= 1) return false;
+			core.cache.def.impl.ItemDefinition def = core.cache.def.impl.ItemDefinition.forId(id);
+			return def != null && !def.isUnnoted() && super.nodeAllowed(def.getNoteId());
+		}
+
+		@Override
 		public Plugin<Object> newInstance(Object arg) throws Throwable {
 			for (int i : furnaceIDS) {
 				addHandler(i, OBJECT_TYPE, this);

@@ -171,14 +171,16 @@ class BatchingTest {
             val before = p.skills.getExperience(Skills.SMITHING)
             val pulse = content.skill.smithing.SmeltingPulse(p, Item(ore), content.skill.smithing.Bar.GOLD, 1, true)
             pulse.reward()
-            assertEquals(if (full) 0 else n, held(p, Items.GOLD_BAR_2357))
-            assertEquals(if (full) n else 0, held(p, ore))
+            val made = if (full && n > 5) 0 else n
+            assertEquals(made, held(p, Items.GOLD_BAR_2357))
+            assertEquals(n - made, held(p, ore))
             p.skills.getExperience(Skills.SMITHING) - before
         }
         val one = smelt(1, false)
         assertTrue(one > 0)
         assertEquals(one * 5, smelt(5, false), 0.1)
-        assertEquals(0.0, smelt(5, true))
+        assertEquals(0.0, smelt(6, true), "a partial stack leaves no room")
+        assertEquals(one * 5, smelt(5, true), 0.1, "using the last five notes frees the output slot")
     }
 
     @Test fun glassNeedsRoomForBothOutputsAndBurnsNeverBoostTheNextXpDrop() = at("express") {
@@ -201,6 +203,51 @@ class BatchingTest {
             p.inventory.add(Item(Items.RAW_SHRIMPS_317, 4))
             assertEquals(4, Batching.cook(p, Item(Items.RAW_SHRIMPS_317), 323, true))
             assertEquals(10.0, Batching.xp(p, Skills.WOODCUTTING, 10.0, true))
+        }
+    }
+
+    @Test fun fiveBarRecipeNeedsOnlyItsOutputSlot() = at("express") {
+        TestUtils.getMockPlayer("platepack").use { p ->
+            p.skills.setStaticLevel(Skills.SMITHING, 99)
+            p.inventory.add(Item(2347, 26), Item(noted(2349), 60))
+            val sm = content.skill.smithing.SmithingPulse(p, Item(1117), content.skill.smithing.Bars.BRONZE_PLATEBODY, 2)
+            assertTrue(sm.checkRequirements())
+            sm.reward()
+            repeat(2) {
+                sm.reward()
+                assertEquals(5 * (it + 1), p.inventory.getAmount(noted(1117)))
+                assertEquals(60 - 25 * (it + 1), p.inventory.getAmount(noted(2349)))
+                assertEquals(0, p.inventory.getAmount(2349))
+            }
+        }
+    }
+
+    @Test fun notesOpenTheFurnaceAndAnvilOnlyOnBatchWorlds() {
+        val bar = noted(2349)
+        val ore = noted(436)
+        val anvil = content.item.SmithingPlugin()
+        val furnace = content.skill.smithing.FurnaceOptionPlugin.SmeltUseWithHandler()
+        for (world in listOf("express", "authentic")) at(world) {
+            val enabled = world == "express"
+            assertEquals(enabled, furnace.nodeAllowed(ore))
+            assertEquals(enabled, anvil.nodeAllowed(bar))
+            assertEquals(enabled, content.item.SmithingPlugin.smithableBar(1, intArrayOf(bar)) != null)
+            assertTrue(anvil.nodeAllowed(2349) && furnace.nodeAllowed(436))
+        }
+    }
+
+    @Test fun notedOnlySmeltingKeepsOneOutputStackAndContinuesWhenFull() = at("express") {
+        TestUtils.getMockPlayer("notebars").use { p ->
+            p.inventory.add(Item(noted(436), 14), Item(noted(438), 14), Item(2347, 25))
+            val pulse = content.skill.smithing.SmeltingPulse(p, null, content.skill.smithing.Bar.BRONZE, 2, true)
+            repeat(2) {
+                assertTrue(pulse.checkRequirements())
+                pulse.reward()
+                assertEquals(0, p.inventory.freeSlots())
+                assertEquals(5 * (it + 1), p.inventory.getAmount(noted(2349)))
+                assertEquals(14 - 5 * (it + 1), held(p, 436))
+                assertEquals(held(p, 436), held(p, 438))
+            }
         }
     }
 

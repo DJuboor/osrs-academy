@@ -1,6 +1,8 @@
 package tests
 
 import TestUtils
+import core.game.container.impl.EquipmentContainer
+import core.game.node.entity.skill.Skills
 import core.api.registerTimer
 import core.api.spawnTimer
 import core.game.node.item.Item
@@ -243,6 +245,126 @@ class ZulrahTest {
             for (seq in List(2) { bas.short.toInt() and 0xffff }) {
                 val moved = moves(seq)
                 Assertions.assertTrue(moved != null && moved.any { it in model }, "npc $npc's seq $seq moves none of its labels")
+            }
+        }
+    }
+
+    @Test fun observationsDoNotDiscloseTheUnseenForkOrNextRotation() {
+        for (r in 0..1) {
+            Assertions.assertNull(ZulrahRotation.visibleRotation(r, 2))
+            Assertions.assertNull(ZulrahRotation.visibleNext(r, 2))
+            Assertions.assertNotNull(ZulrahRotation.visibleRotation(r, 3))
+        }
+        for ((r, phases) in ZulrahRotation.ROTATIONS.withIndex()) {
+            Assertions.assertNull(ZulrahRotation.visibleNext(r, phases.lastIndex))
+            Assertions.assertTrue(ZulrahRotation.prayer(phases.single { it.acts.first() is Act.Jad }).startsWith("alternate"))
+        }
+    }
+
+    @Test fun aLiveShrineSurfacesAtEveryPhaseAndWraps() {
+        // The lightweight test world skips ClassScanner. Install the production behaviours.
+        for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
+            core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
+        for (rotation in ZulrahRotation.ROTATIONS.indices) exerciseRotation(rotation)
+    }
+
+    private fun exerciseRotation(rotation: Int) {
+        TestUtils.getMockPlayer("zul-tick$rotation").use { p ->
+            p.location = ZulAndra.SHORE
+            core.api.setAttribute(p, Zulrah.OFFERED, true)
+            var draws = 0
+            Zulrah.enter(p) { (rotation + draws++) % ZulrahRotation.ROTATIONS.size }
+            val fight = Zulrah.fight(p)!!
+            try {
+                val expected = ZulrahRotation.ROTATIONS[fight.rotation].indices.toSet()
+                val seen = mutableSetOf<Int>()
+                var clouds = false
+                var snakes = false
+                for (tick in 0..900) {
+                    p.skills.lifepoints = 1000
+                    TestUtils.advanceTicks(1, false)
+                    // The mock session omits the client viewport. Keep adjacent regions awake as the client does.
+                    if (fight.inShrine(p)) {
+                        p.playerFlags.lastSceneGraph = p.location
+                        core.game.world.update.MapChunkRenderer.render(p, false)
+                    }
+                    val z = fight.zulrah ?: continue
+                    val state = core.api.getVarp(p, Zulrah.VARP_PHASE)
+                    Assertions.assertEquals(fight.phase, state shr 4)
+                    Assertions.assertTrue((state and (1 shl fight.rotation)) != 0)
+                    if (fight.phase == 0) Assertions.assertEquals(15, state)
+                    if (tick > 8) {
+                        Assertions.assertTrue(z.isActive, "despawned at tick $tick, phase ${fight.phase}, hp ${z.skills.lifepoints}")
+                        Assertions.assertTrue(z in core.game.world.repository.Repository.renderableNpcs, "off-list tick $tick, position ${z.location}, active ${z.location.region.isActive}")
+                        Assertions.assertTrue(z.behavior is Zulrah.Behavior, "wrong behavior ${z.behavior}")
+                        Assertions.assertTrue(z.location.region.isActive, "asleep at ${z.location}, player ${p.location}, active ${p.location.region.isActive}")
+                        Assertions.assertTrue(fight.inShrine(p), "player still at ${p.location}")
+                    }
+                    Assertions.assertFalse(fight.over, "fight ended on tick $tick")
+                    if (fight.diving) {
+                        // Simulate a new player action replacing the current movement/combat pulse.
+                        p.pulseManager.clear()
+                        continue
+                    }
+                    val phase = ZulrahRotation.ROTATIONS[fight.rotation][fight.phase]
+                    Assertions.assertEquals(phase.form.npc, z.id, "form on tick $tick")
+                    Assertions.assertEquals(fight.spot(phase.spot), z.location, "position on tick $tick")
+                    seen.add(fight.phase)
+                    clouds = clouds || fight.clouds.isNotEmpty()
+                    snakes = snakes || fight.snakelings.any { it.isActive }
+                    if (fight.cycles > 0) break
+                }
+                Assertions.assertEquals(expected, seen)
+                Assertions.assertTrue(clouds && snakes)
+                Assertions.assertEquals(1, fight.cycles)
+                Assertions.assertEquals(2, draws)
+                Assertions.assertEquals((rotation + 1) % 4, fight.rotation)
+                Assertions.assertEquals(1, fight.phase)
+            } finally {
+                fight.end()
+            }
+        }
+    }
+
+    @Test fun aPlayerCanFinishTheFightWithARuneCrossbow() {
+        for (b in listOf(Zulrah.Behavior(), Zulrah.SnakelingBehavior()))
+            core.game.node.entity.npc.NPCBehavior.register(b.ids, b)
+        TestUtils.getMockPlayer("zul-bolts").use { p ->
+            p.location = ZulAndra.SHORE
+            p.skills.setStaticLevel(Skills.RANGE, 99)
+            p.skills.setStaticLevel(Skills.HITPOINTS, 99)
+            p.properties.isRetaliating = false
+            p.equipment.replace(Item(Items.RUNE_CROSSBOW_9185), EquipmentContainer.SLOT_WEAPON)
+            // Fixed combat rolls isolate the crossbow's reach from runs of missed shots.
+            platform.rl.Rolls.group(listOf(p), 0L, 0)
+            p.equipment.replace(Item(9144, 1000), EquipmentContainer.SLOT_ARROWS)
+            EquipmentContainer.updateBonuses(p)
+            Assertions.assertEquals(0, Zulrah.killCount(p))
+            Zulrah.enter(p) { 0 }
+            val fight = Zulrah.fight(p)!!
+            try {
+                // Isolate reachability and damage from eating and prayer policy.
+                for (tick in 0..1800) {
+                    p.skills.lifepoints = 1000
+                    TestUtils.advanceTicks(1, false)
+                    if (fight.inShrine(p)) {
+                        p.playerFlags.lastSceneGraph = p.location
+                        core.game.world.update.MapChunkRenderer.render(p, false)
+                    }
+                    if (fight.over) break
+                    val z = fight.zulrah ?: continue
+                    val state = core.api.getVarp(p, Zulrah.VARP_PHASE)
+                    Assertions.assertEquals(fight.phase, state shr 4)
+                    Assertions.assertTrue((state and (1 shl fight.rotation)) != 0)
+                    if (fight.phase == 0) Assertions.assertEquals(15, state)
+                    val pulse = p.properties.combatPulse
+                    if (!fight.diving && (pulse.getVictim() !== z || !pulse.isAttacking)) p.attack(z)
+                }
+                TestUtils.advanceTicks(32, false) // finish the death animation and drops
+                Assertions.assertEquals(1, Zulrah.killCount(p), "hp=${fight.zulrah?.skills?.lifepoints} phase=${fight.phase} bolts=${p.equipment.getNew(EquipmentContainer.SLOT_ARROWS).amount}")
+                Assertions.assertTrue(fight.snakelings.isEmpty() && fight.clouds.isEmpty())
+            } finally {
+                fight.end()
             }
         }
     }
