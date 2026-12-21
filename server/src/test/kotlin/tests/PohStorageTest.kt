@@ -111,7 +111,11 @@ class PohStorageTest {
             panels[5].startsWith("${Items.AMULET_OF_GLORY4_1712}~0~"), panels.toString())
         assertEquals(24, JewelleryBox.held(JewelleryBox.ORNATE).size, "the ornate box's places fill the window's 24 keys")
         val row = JewelleryBox.held(JewelleryBox.FANCY).indexOfFirst { it.name == "Warriors' Guild" }
+        assertFalse(JewelleryBox.LAST in JewelleryBox.buttons(p))
         JewelleryBox.click(p, JewelleryBox.ROW + row)
+        assertEquals(null, JewelleryBox.last(p, JewelleryBox.BASIC))
+        assertEquals("Warriors' Guild", JewelleryBox.last(p, JewelleryBox.FANCY)?.name)
+        assertEquals("Warriors' Guild", JewelleryBox.last(p, JewelleryBox.ORNATE)?.name)
         TestUtils.advanceTicks(10, false)
         assertEquals(Location.create(2878, 3546, 0), p.location)
         leaveHome(p)

@@ -20,7 +20,7 @@ public final class AcademyPortalNexus {
 	public static final int IFACE = 770;
 	// the components the world handles or fills in (the server's content.poh.PortalNexus)
 	static final int CLOSE = 1, DATA = 2, TELEPORT_MODE = 3, SCRY_MODE = 4, ADD = 5, REMOVE = 6, LEFT_CLICK = 7, DONE = 8,
-		CONFIRM = 9, CANCEL = 10, SET_LEFT = 11, ROW = 20, AVAILABLE = 61, SLOT = 102, ROWS = 41;
+		CONFIRM = 9, CANCEL = 10, SET_LEFT = 11, LAST = 12, ROW = 20, AVAILABLE = 61, SLOT = 102, ROWS = 41;
 	private static final int START = SLOT + ROWS;
 	static final int W = 492, H = 314, X0 = (512 - W) / 2, Y0 = (334 - H) / 2;
 	private static final String KEYS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -49,7 +49,7 @@ public final class AcademyPortalNexus {
 
 	static AcademyOsrsUi ui;
 	static Component root, back, teleport, config, closeFace, model, modelConfig, leftName, overlay, confirmText, availHeader, slotsHeader;
-	static Component teleportRadio, scryRadio, check, confirmFace, cancelFace, doneFace;
+	static Component last, teleportRadio, scryRadio, check, confirmFace, cancelFace, doneFace;
 	static final Component[] costs = new Component[4];
 	static final ListBox tele = new ListBox(31, 49, 262, 244, 24, ROW);
 	static final ListBox avail = new ListBox(16, 81, 128, 215, 18, AVAILABLE);
@@ -86,6 +86,8 @@ public final class AcademyPortalNexus {
 		teleport = ui.layer(win, 0, 0, W, H);
 		list(teleport, tele, true);
 		model = model(teleport, 300, 140, 176, 120, 2500);
+		last = ui.text(teleport, 304, 48, 170, 36, Sprites.p12FullId, ORANGE, 1);
+		last.hidden = ui.hit(LAST, teleport, 304, 48, 170, 36, "Last destination").hidden = true;
 		ui.sprite(teleport, FACE_MODES, 327, 229, 144, 66);
 		teleportRadio = ui.sprite(teleport, AcademyOsrsUi.osrs(RADIO_ON), 339, 236, 16, 16);
 		ui.text(teleport, 356, 233, 112, 22, Sprites.p12FullId, ORANGE, 1).text = JagString.of("Teleport Mode");
@@ -240,6 +242,10 @@ public final class AcademyPortalNexus {
 			slotNames[i] = inSlots[i].split("~", 2)[1];
 		}
 		boolean scry = field(4).equals("1");
+		String previous = field(10);
+		last.hidden = ui.all[LAST].hidden = configMode || scry || previous.isEmpty();
+		last.text = JagString.of("Last destination<br><col=ffffff><u>" + previous + "</u></col>");
+		AcademyOsrsUi.setOps(ui.all[LAST], "Teleport to " + previous);
 		teleportRadio.spriteId = AcademyOsrsUi.osrs(scry ? RADIO_OFF : RADIO_ON);
 		scryRadio.spriteId = AcademyOsrsUi.osrs(scry ? RADIO_ON : RADIO_OFF);
 		fill(tele, inSlots, true);

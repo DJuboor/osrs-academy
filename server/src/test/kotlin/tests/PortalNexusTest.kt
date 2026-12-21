@@ -114,6 +114,34 @@ class PortalNexusTest {
             PortalNexus.byId(1)!!.runes.associate { it.id to it.amount })
     }
 
+    @Test fun lastDestinationRechecksSlotsAndDoesNotChangeTheDefault() {
+        TestUtils.getMockPlayer("nexusrepeat").use { p ->
+            p.skills.setStaticLevel(Skills.MAGIC, 99)
+            for (id in listOf(1, 2, 3, 4, 21)) {
+                val d = PortalNexus.byId(id)!!
+                runesFor(p, d)
+                assertTrue(PortalNexus.add(p, PortalNexus.GILDED, d))
+            }
+            val default = PortalNexus.leftClick(p, PortalNexus.GILDED)
+            PortalNexus.openMenu(p, PortalNexus.GILDED)
+            assertFalse(PortalNexus.LAST in PortalNexus.buttons(p))
+            PortalNexus.click(p, PortalNexus.ROW + 4)
+            TestUtils.advanceTicks(14, false)
+            assertEquals(null, PortalNexus.last(p, PortalNexus.MARBLE))
+            assertEquals(21, PortalNexus.last(p, PortalNexus.CRYSTALLINE)?.id)
+            assertEquals(default, PortalNexus.leftClick(p, PortalNexus.GILDED))
+            PortalNexus.openMenu(p, PortalNexus.GILDED)
+            assertTrue(PortalNexus.LAST in PortalNexus.buttons(p))
+            PortalNexus.click(p, PortalNexus.SCRY_MODE)
+            assertFalse(PortalNexus.LAST in PortalNexus.buttons(p))
+            PortalNexus.click(p, PortalNexus.TELEPORT_MODE)
+            PortalNexus.remove(p, PortalNexus.byId(21)!!)
+            PortalNexus.click(p, PortalNexus.LAST)
+            assertFalse(PortalNexus.LAST in PortalNexus.buttons(p))
+            assertEquals(null, PortalNexus.last(p, PortalNexus.GILDED))
+        }
+    }
+
     @Test fun addingPaysTheRunesOnceAndTheTierCapsTheSlots() {
         TestUtils.getMockPlayer("nexuspayer").use { player ->
             player.skills.setStaticLevel(Skills.MAGIC, 99)

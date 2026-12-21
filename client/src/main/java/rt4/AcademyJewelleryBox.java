@@ -15,7 +15,8 @@ public final class AcademyJewelleryBox {
 	public static final int IFACE = 760;
 	// the components the world handles or fills in (the server's content.poh.JewelleryBox)
 	static final int CLOSE = 1, PANELS = 2, ROW = 3, MAX = 24; // ROW..ROW+23
-	private static final int START = ROW + MAX, PANEL_COUNT = 6, LINES = 7;
+	static final int LAST = ROW + MAX;
+	private static final int START = LAST + 1, PANEL_COUNT = 6, LINES = 7;
 	static final int W = 475, H = 315, X0 = (512 - W) / 2, Y0 = (334 - H) / 2;
 	// OSRS's panels, measured off its window: 225 by 85, 10 in from either side, 40 down and 5 apart; a 1 px dark rim, a
 	// 1 px light one and the lighter fill; the icon and name in the left 80, the places centred in the rest
@@ -24,7 +25,7 @@ public final class AcademyJewelleryBox {
 	private static final String KEYS = "123456789ABCDEFGHIJKLMNO";
 
 	private static AcademyOsrsUi ui;
-	private static Component closeFace, title;
+	private static Component closeFace, title, last;
 	private static final Component[] panel = new Component[PANEL_COUNT], icon = new Component[PANEL_COUNT], name = new Component[PANEL_COUNT];
 	private static final Component[][] line = new Component[PANEL_COUNT][LINES];
 	/** For each row hit (ROW + n): the panel and line it sits on, or -1. */
@@ -50,6 +51,9 @@ public final class AcademyJewelleryBox {
 		Component win = ui.layer(root, X0, Y0, W, H);
 		title = ui.text(win, 0, 7, W, 20, Sprites.b12FullId, AcademyOsrsUi.ORANGE, 1);
 		title.text = JagString.of("Jewellery Box");
+		last = ui.text(win, 12, 6, 128, 22, Sprites.p12FullId, KEY, 1);
+		last.text = JagString.of("<u>Last destination</u>");
+		last.hidden = ui.hit(LAST, win, 12, 6, 128, 22, "Last destination").hidden = true;
 		closeFace = ui.sprite(win, AcademyOsrsUi.osrs(AcademyOsrsUi.CLOSE), W - 33, 6, 26, 23);
 		ui.hit(CLOSE, win, W - 33, 6, 26, 23, "Close");
 		Component sent = ui.make(PANELS, win, 4, 0, 0, 0, 0);
@@ -93,11 +97,14 @@ public final class AcademyJewelleryBox {
 	}
 
 	/** The title and panels from the world's text: names, icons and places, and the row hits over the places held. */
-	private static void layout(String sent) {
+	static void layout(String sent) {
 		int hash = sent.indexOf('#');
 		title.text = JagString.of(hash < 0 ? "Jewellery Box" : sent.substring(0, hash));
 		sent = sent.substring(hash + 1);
 		String[] panels = sent.isEmpty() ? new String[0] : sent.split("\\|");
+		String previous = panels.length > PANEL_COUNT ? panels[PANEL_COUNT] : "";
+		last.hidden = ui.all[LAST].hidden = previous.isEmpty();
+		AcademyOsrsUi.setOps(ui.all[LAST], "Teleport to " + previous);
 		java.util.List<String> held = new java.util.ArrayList<>();
 		java.util.Arrays.fill(rowPanel, -1);
 		for (int p = 0; p < PANEL_COUNT; p++) {

@@ -39,6 +39,19 @@ public class AcademyPortalNexusTest {
 	}
 
 	@Test
+	public void lastDestinationRequiresATeleportAndStaysOutOfScryMode() {
+		String data = "T|45721|8|Lumbridge|0|||1256~Mind Altar|27~Varrock,30~Lumbridge|23";
+		Component hit = AcademyPortalNexus.ui.all[AcademyPortalNexus.LAST];
+		AcademyPortalNexus.layout(data);
+		assertTrue(hit.hidden);
+		AcademyPortalNexus.layout(data + "|Varrock");
+		assertFalse(hit.hidden);
+		assertEquals("Teleport to Varrock", hit.ops[0].toString());
+		AcademyPortalNexus.layout(data.replace("|0|", "|1|") + "|Varrock");
+		assertTrue(hit.hidden);
+	}
+
+	@Test
 	public void addingAsksForTheRunesAsItems() {
 		AcademyPortalNexus.layout("C|45720|4||0|a0|add:563*1000,554*1000,556*3000|27~Varrock|30~Lumbridge|23");
 		assertFalse(AcademyPortalNexus.config.hidden);
