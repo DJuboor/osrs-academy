@@ -132,6 +132,7 @@ public final class AcademyChat {
 		// behind it was left open (after an Enter nobody saw take, space typed into the hidden line)
 		boolean dialogue = !prompt && dialogueButtons() != null;
 		int kept = 0;
+		String pasted = "";
 		for (int i = 0; i < n; i++) {
 			int code = InterfaceList.keyCodes[i], c = InterfaceList.keyChars[i];
 			boolean line = typing && !dialogue; // the chat line has the keys
@@ -143,7 +144,12 @@ public final class AcademyChat {
 				break;
 			}
 			boolean keep;
-			if (prompt) {
+			if (prompt && pasteKey(code, c)) {
+				if (code == KEY_V) {
+					pasted += clipboardLine().trim(); // into a prompt (a setup code, a friend's name) as if typed, after this frame's keys
+				}
+				keep = false;
+			} else if (prompt) {
 				keep = true;
 			} else if (line && code == KEY_ESCAPE && listShown()) { // Esc closes the command list first
 				dismissed = input();
@@ -163,7 +169,7 @@ public final class AcademyChat {
 			} else if (line && (code == Keyboard.KEY_UP || code == Keyboard.KEY_DOWN)) {
 				recall(code == Keyboard.KEY_UP ? -1 : 1);
 				keep = false;
-			} else if (line && shortcut() && (code == KEY_V || code == KEY_C || c == 'v' || c == 'V' || c == 'c' || c == 'C' || c == 22 || c == 3)) {
+			} else if (line && (pasteKey(code, c) || shortcut() && (code == KEY_C || c == 'c' || c == 'C' || c == 3))) {
 				if (code == KEY_V) { // the key's press pastes; its typed character (or Ctrl+V's 22) goes nowhere
 					paste();
 				} else if (code == KEY_C) {
@@ -230,6 +236,10 @@ public final class AcademyChat {
 				kept++;
 			}
 		}
+		for (int i = 0; i < pasted.length() && kept < InterfaceList.keyCodes.length; i++) {
+			InterfaceList.keyCodes[kept] = -1;
+			InterfaceList.keyChars[kept++] = pasted.charAt(i);
+		}
 		InterfaceList.keyQueueSize = kept;
 	}
 
@@ -274,10 +284,34 @@ public final class AcademyChat {
 		setInput(recalled < history.size() ? history.get(recalled) : "");
 	}
 
+	/** Ctrl+V: the key's press, or the character it types (a v, or 22). */
+	private static boolean pasteKey(int code, int c) {
+		return shortcut() && (code == KEY_V || c == 'v' || c == 'V' || c == 22);
+	}
+
+	private static String clipboardLine() {
+		return clipboard.get().replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^\\x20-\\x7e]", "");
+	}
+
+	private static final java.util.regex.Pattern SETUP_CODE = java.util.regex.Pattern.compile("^Setup code ([A-Z0-9]{10}) ");
+
+	/** The world's line for a shared setup (BankPresets) puts its code on the clipboard; the line, saying so once it has. */
+	static JagString setupCode(int type, JagString message) {
+		java.util.regex.Matcher m = type != 0 || message == null ? null : SETUP_CODE.matcher(message.toString());
+		if (m == null || !m.find()) {
+			return message;
+		}
+		try {
+			copy.accept(m.group(1));
+		} catch (Exception | LinkageError e) {
+			return message; // no clipboard here: the line still has the code
+		}
+		return JagString.of("Setup code " + m.group(1) + " copied: " + message.toString().substring(m.end()));
+	}
+
 	/** The clipboard's text at the end of the line, on one line and as long as the server takes. */
 	private static void paste() {
-		String text = clipboard.get().replaceAll("[\\r\\n\\t]+", " ").replaceAll("[^\\x20-\\x7e]", "");
-		String line = input() + text;
+		String line = input() + clipboardLine();
 		setInput(line.length() > MAX_LINE ? line.substring(0, MAX_LINE) : line);
 	}
 

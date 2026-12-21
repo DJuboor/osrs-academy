@@ -256,6 +256,42 @@ public class AcademyChatTest {
 	}
 
 	@Test
+	public void aSetupCodeIsCopiedAndPastesIntoItsPrompt() {
+		Component[][] saved = InterfaceList.components;
+		java.util.function.Supplier<String> clip = AcademyChat.clipboard;
+		java.util.function.Consumer<String> copy = AcademyChat.copy;
+		String[] copied = {null};
+		try {
+			AcademyChat.copy = text -> copied[0] = text;
+			AcademyChat.clipboard = () -> copied[0] + "\n";
+			JagString line = JagString.of("Setup code ABCDEFGH23 lasts 30 minutes on this world.");
+			assertEquals("another player's words copy nothing", line, AcademyChat.setupCode(2, line));
+			assertEquals(null, copied[0]);
+			assertEquals("Setup code ABCDEFGH23 copied: lasts 30 minutes on this world.", AcademyChat.setupCode(0, line).toString());
+			assertEquals("ABCDEFGH23", copied[0]);
+
+			InterfaceList.components = new Component[800][];
+			Component layer = new Component(), title = new Component();
+			title.overlayer = 752 << 16 | 3;
+			InterfaceList.components[752] = new Component[] {null, null, null, layer, title};
+			Keyboard.pressedKeys[Keyboard.KEY_CTRL] = true;
+			press(67, -1); // V's press
+			StringBuilder typed = new StringBuilder();
+			for (int i = 0; i < InterfaceList.keyQueueSize; i++) {
+				typed.append((char) InterfaceList.keyChars[i]);
+			}
+			assertEquals("the prompt gets the code as typed keys", "ABCDEFGH23", typed.toString());
+			assertFalse("and not V's own character", press(0, 22));
+		} finally {
+			InterfaceList.components = saved;
+			AcademyChat.clipboard = clip;
+			AcademyChat.copy = copy;
+			Keyboard.pressedKeys[Keyboard.KEY_CTRL] = false;
+			InterfaceList.keyQueueSize = 0;
+		}
+	}
+
+	@Test
 	public void tabCompletesAChannelCommandThenAFriendsName() {
 		Component[][] saved = InterfaceList.components;
 		int friends = FriendsList.size;
