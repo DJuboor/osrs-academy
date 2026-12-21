@@ -2,6 +2,8 @@ package platform.bots.minigames.daemonheim
 
 import content.minigame.dungeoneering.Dg
 import content.minigame.dungeoneering.Dungeon
+import content.minigame.dungeoneering.Door
+import core.game.node.item.GroundItemManager
 import content.minigame.dungeoneering.FloorEnd
 import content.minigame.dungeoneering.Floors
 import content.minigame.dungeoneering.Parties
@@ -137,6 +139,19 @@ object DaemonheimBots : PopulationController("dg") {
         if (bot.busy()) return
         bot.acted()
         if (mine != his) { follow(bot, d, mine, his); return }
+        // Only look at keys actually on the ground in our shared room. Let the closest
+        // companion walk up before Take, which sends a key directly to the party bag.
+        val companions = d.players.filter { it.isArtificial && d.map.roomAt(it.location) == mine }
+        val keys = d.layout.doors.values.filterIsInstance<Door.Key>().filter { it.keyRoom == mine }
+        for ((n, key) in keys.withIndex()) {
+            val tile = d.keyTile(mine, n)
+            if (!bot.near(tile, 12) || person.location.withinDistance(tile, 1)) continue
+            val item = GroundItemManager.get(key.obj, tile, p) ?: continue
+            if (companions.minByOrNull { it.location.getDistance(tile) } !== p) continue
+            if (bot.near(tile, 1)) bot.pickUp(item)
+            else { bot.task = "collecting a party key"; bot.walkTo(tile) }
+            return
+        }
         bot.task = "with ${person.username}"
         bot.idleAround(person.location, 2)
     }

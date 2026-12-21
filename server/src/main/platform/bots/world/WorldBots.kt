@@ -111,6 +111,9 @@ object WorldBots : PopulationController("world") {
             Trip(Skills.WOODCUTTING, Location(3193, 3243, 0), 14), Trip(Skills.FISHING, Location(3242, 3152, 0), 10), // (the castle's range is the cook's until his quest is done)
             Trip(Skills.MINING, Location(3227, 3147, 0), 8, make = Make(Skills.SMITHING, Location(3226, 3254, 0))),
             Trip(Skills.ATTACK, Location(3247, 3240, 0), 10, 1, 30), Trip(Skills.ATTACK, Location(3258, 3270, 0), 10, 1, 40)), BANK_CHAT), // goblins over the bridge, the cow field
+        Home("catherby", 4, ZoneBorders(2806, 3436, 2813, 3441), Location(2809, 3439, 0), listOf(
+            Trip(Skills.FISHING, Location(2837, 3432, 0), 15, make = Make(Skills.COOKING, Location(2816, 3443, 0))),
+            Trip(Skills.FISHING, Location(2845, 3429, 0), 14)), BANK_CHAT),
         Home("draynor", 5, ZoneBorders(3088, 3240, 3097, 3248), Location(3092, 3243, 0), listOf(
             Trip(Skills.FISHING, Location(3087, 3229, 0), 8), Trip(Skills.WOODCUTTING, Location(3104, 3250, 0), 12)), BANK_CHAT),
         // the classic loops: iron from the mine up the road smelted at the furnace, shrimps cooked on the range, the palace's warriors
@@ -440,7 +443,9 @@ object WorldBots : PopulationController("world") {
     private fun choose(bot: MinigameBot, trip: Trip): Pair<Node, String>? {
         val lv = bot.level(trip.skill)
         val here = bot.player.location
-        fun gap(n: Node) = abs(n.location.x - here.x) + abs(n.location.y - here.y)
+        val occupied = bots.asSequence().filter { it !== bot && !it.retiring && it.memory["w:node"] != null }
+            .mapNotNull { it.memory["w:nodeAt"] as? Location }.groupingBy { it }.eachCount()
+        fun gap(n: Node) = abs(n.location.x - here.x) + abs(n.location.y - here.y) + 8 * (occupied[n.location] ?: 0)
         if (trip.skill == Skills.FISHING) {
             val inv = bot.player.inventory
             return RegionManager.getLocalNPCs(trip.at, trip.radius).mapNotNull { npc ->

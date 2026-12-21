@@ -72,6 +72,14 @@ object CwBrains {
         val barricade = enemyBarricadeNear(p.location, 2, team)?.takeIf { bot.near(it.location, 1) } ?: return false
         if (victim(bot) !== barricade) {
             if (p.walkingQueue.isMoving || (victim(bot) is Player && CastleWarsGame.carrying(p) == null)) return false
+            if (p.inventory.contains(CastleWars.cwExplosivePotion, 1) && bot.useItemOn(CastleWars.cwExplosivePotion, barricade)) {
+                bot.task = "blowing up a barricade"
+                return true
+            }
+            if (barricade.id != CastleWars.burningBarricade && p.inventory.contains(590, 1) && bot.useItemOn(590, barricade)) {
+                bot.task = "lighting a barricade"
+                return true
+            }
             bot.attack(barricade)
         }
         bot.task = "breaking down a barricade"
@@ -87,17 +95,21 @@ object CwBrains {
         // theirs in hand, whatever the bot's role: home with it (a fighter who picked it up off the field fought on with
         // it in hand for the rest of the game)
         if (carrying != null) { carryHome(bot, team); return true }
-        // the thief, run down from anywhere: every floor, the tunnels, the other castle
-        thief(team)?.let { bot.task = "chasing ${it.username} for our standard"; hunt(bot, it); return true }
-        // a teammate carries their standard home: crowd round, and hit anyone who comes at them
-        escorting(team)?.let { carrier ->
-            if (CastleWarsBots.role(bot) == CwRole.DEFENDER && !bot.near(carrier.location, 12)) return@let
-            val threat = enemiesNear(carrier.location, team, 6).firstOrNull()
-            if (threat != null && (bot.near(threat.location, 10))) { bot.task = "covering ${carrier.username}"; engage(bot, threat); return true }
-            bot.task = "escorting ${carrier.username}"
-            follow(bot, carrier, 3)
+        // Two close escorts stay with the runner even when both standards are out.
+        val runner = escorting(team)
+        val escorts = if (runner == null) emptyList() else CastleWarsBots.bots.asSequence()
+            .filter { it.player !== runner && it.player.isActive && CastleWarsGame.teamOf(it.player) == team &&
+                it.player.location.z == runner.location.z && it.near(runner.location, 14) }
+            .sortedBy { it.player.location.getDistance(runner.location) }.take(2).toList()
+        if (bot in escorts && runner != null) {
+            val threat = enemiesNear(runner.location, team, 7).firstOrNull { bot.near(it.location, 10) }
+            if (threat != null) engage(bot, threat)
+            else follow(bot, runner, if (escorts.first() === bot) 2 else 4)
+            bot.task = "covering ${runner.username}"
             return true
         }
+        // the thief, run down from anywhere: every floor, the tunnels, the other castle
+        thief(team)?.let { bot.task = "chasing ${it.username} for our standard"; hunt(bot, it); return true }
         // a standard on the ground, wherever it fell: ours is fetched by our defenders and runners (and anyone of ours
         // near it), theirs carried on by our runners and whoever of ours is near. Left where it lay (out of sight of
         // everyone's fifteen tiles) it stopped both teams' runners for the rest of the game.
@@ -106,6 +118,14 @@ object CwBrains {
             val at = CastleWarsGame.droppedAt(flagTeam) ?: continue
             val close = at.z == p.location.z && bot.near(at, 15)
             if (!close && role != CwRole.RUNNER && !(flagTeam == team && role == CwRole.DEFENDER)) continue
+            // Leave a nearby teammate the pickup. Stop the other team from getting it back.
+            if (close && allies(bot, team).any { it.near(at, 2) && !bot.near(at, 1) }) {
+                enemiesNear(at, team, 8).firstOrNull { bot.near(it.location, 10) }?.let {
+                    bot.task = "covering the dropped standard"
+                    engage(bot, it)
+                    return true
+                }
+            }
             val obj = Scan.objects(at.x, at.y, at.x, at.y, at.z) { it.id == flagTeam.droppedFlag }.firstOrNull() ?: continue
             bot.task = if (flagTeam == team) "fetching our standard" else "taking the dropped ${flagTeam.teamName} standard"
             if (bot.near(at, 1)) bot.interact(obj, "Take") else Route.go(bot, at, 1)
@@ -166,6 +186,8 @@ object CwBrains {
             .minByOrNull { it.location.getDistance(p.location) } ?: return
         bot.task = "out of the respawn room"
         bot.interact(barrier, "Pass")
+        bot.memory.remove("resupply")
+        bot.memory.remove("rallySince")
         bot.memory.remove("phase") // back from a death: the runner gathers again
     }
 
@@ -188,13 +210,23 @@ object CwBrains {
         val enemy = team.other
         if (CastleWarsGame.flagState[enemy] != FlagState.SAFE) return pker(bot, team)
         if (near(bot, enemy.standLocation)) { bot.task = "taking the ${enemy.teamName} standard"; standAt(enemy)?.let { bot.interact(it, "Capture") }; return }
+        // On the way out take a way through the enemy gate. Never spend a life clicking a blocked table.
+        if (bot.memory["phase"] != "push" && team.castle.insideBorder(bot.player.location.x, bot.player.location.y) &&
+            bot.player.location.z == 0 && !bot.player.inventory.isFull && !bot.player.inventory.contains(CastleWars.cwExplosivePotion, 1)) {
+            val since = bot.memory.getOrPut("resupply") { bot.now } as Int
+            if (bot.now - since < 12) supplyTable(team, CastleWars.cwExplosivePotion)?.let { table ->
+                bot.task = "taking an explosive for the gate"
+                if (bot.near(table.location, 1)) bot.interact(table, "take-from") else Route.go(bot, table.location, 1)
+                return
+            }
+        }
         // attackers go in groups: gather outside our gate until a few have come, then push together
         if (bot.memory["phase"] != "push") {
             val rally = bot.memory.getOrPut("rally") { rallyPoint(team) } as Location
             if (!bot.near(rally, 4)) { bot.task = "gathering at the gate"; return Route.go(bot, rally, 2) }
             val since = bot.memory.getOrPut("rallySince") { bot.now } as Int
             val group = attackersNear(team, rally, 7)
-            if (group < 3 && bot.now - since < 40) { bot.task = "waiting for the group ($group)"; bot.idleAround(rally, 2); return }
+            if (group < 2 && bot.now - since < 6 + (bot.player.index and 7)) { bot.task = "waiting for the group ($group)"; bot.idleAround(rally, 2); return }
             bot.memory["phase"] = "push"
             bot.memory.remove("rallySince"); bot.memory.remove("rally")
             if (Random.nextInt(3) == 0) CwCalls.say(bot, listOf("Go go go!", "Push!", "Attack!", "Charge!", "With me!", "To their flag!").random())

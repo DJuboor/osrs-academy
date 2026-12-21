@@ -173,9 +173,14 @@ object ScBrains {
         val ready = (5 downTo 1).filter { p.inventory.getAmount(Kind.BARRIER.item(it)) >= StealingCreationBarriers.PIECES && bot.level(Skills.CONSTRUCTION) >= StealingCreation.levelFor(it) }
         if (ready.isNotEmpty()) {
             val worked = claims(game, team, bot).keys.filter { plotClass(game, it) >= 3 }
-            val anchor = worked.randomOrNull() ?: home(game, team)
+            // Keep a destination on the walk to a build site. Re-evaluate it once the ring goes up.
+            val advance = game.stock.keys.filter { (game.stock[it] ?: 0) > 0 && !enemyRinged(game, team, it) }
+                .minByOrNull { it.getDistance(home(game, other(team))) }
+            val anchor = bot.memory.getOrPut("buildAt") {
+                (if (Random.nextInt(3) == 0) advance else null) ?: worked.randomOrNull() ?: home(game, team)
+            } as Location
             val spot = ready.firstNotNullOfOrNull { StealingCreationBarriers.bestSite(game, it, anchor) }
-            if (spot != null) { bot.task = "building a barrier"; return go(bot, game, team, spot) { bot.interact(it, "build") } }
+            if (spot != null) { bot.task = "building a barrier"; return go(bot, game, team, spot) { bot.memory.remove("buildAt"); bot.interact(it, "build") } }
         }
         if (clay(bot.player) >= 1 && StealingCreationKiln.usableClass(p, Kind.BARRIER) > 0 && Random.nextInt(3) > 0) { process(bot, game, Kind.BARRIER); return }
         cycle(bot, game, team) { Kind.BARRIER }
@@ -235,7 +240,8 @@ object ScBrains {
     private fun roam(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team, hunting: Boolean) {
         val p = bot.player
         var to = bot.memory["roam"] as? Location
-        if (to == null || bot.near(to, 4)) {
+        if (to == null || bot.near(to, 4) || bot.now >= (bot.memory["roamUntil"] as? Int ?: 0)) {
+            bot.memory["roamUntil"] = bot.now + 50
             val enemyBase = home(game, other(team))
             val spots = game.stock.filter { (loc, left) -> left > 0 && plotClass(game, loc) >= 2 && !enemyRinged(game, team, loc) }.keys
                 .sortedByDescending { loc ->
@@ -245,6 +251,15 @@ object ScBrains {
             to = spots.take(6).randomOrNull() ?: game.borders.randomLoc
             // now and then a blitzer waits outside the other team's base for the gatherers coming out
             if (hunting && Random.nextInt(5) == 0) to = enemyBase.transform(if (team == StealingCreationGame.Team.BLUE) -9 else 9, if (team == StealingCreationGame.Team.BLUE) -9 else 9, 0)
+            // Alternate the two corners away from the bases between hunting trips.
+            val trip = (bot.memory["patrol"] as? Int ?: bot.player.index) + 1
+            bot.memory["patrol"] = trip
+            if (trip % 3 == 0 && spots.isNotEmpty()) {
+                val b = game.borders
+                val west = trip % 2 == 0
+                val corner = Location(if (west) b.southWestX else b.northEastX, if (west) b.northEastY else b.southWestY, p.location.z)
+                to = spots.minByOrNull { it.getDistance(corner) }
+            }
             bot.memory["roam"] = to
         }
         bot.task = if (hunting) "hunting" else "looking for pockets"
@@ -316,6 +331,8 @@ object ScBrains {
             ?.takeIf { it.id in Plot.ALL_FULL && classFor(bot, it) in 1..maxClass }
         if (plot == null) {
             val claimed = claims(game, team, bot)
+            val base = home(game, team)
+            val kilns = arena(game).kilns.map { it.location }.filterNot { enemyRinged(game, team, it) }
             var bestScore = Double.NEGATIVE_INFINITY
             for ((loc, left) in game.stock) {
                 if (left <= 0 || enemyRinged(game, team, loc)) continue
@@ -324,8 +341,9 @@ object ScBrains {
                 if (clazz == 0 || clazz > maxClass) continue
                 val tool = Plot.of(o.id)?.let { StealingCreation.toolClass(p, it.tool) } ?: 1
                 val enemies = game.players.count { game.teamOf(it) != team && it.location.withinDistance(loc, 6) }
+                val via = kilns.minOfOrNull { loc.getDistance(it) + it.getDistance(base) } ?: loc.getDistance(base)
                 val score = Math.pow(clazz.toDouble(), 1.6) * 12 * (if (tool == 0 && clazz > 1) 0.4 else 1.0) -
-                    loc.getDistance(p.location) * 0.35 - (claimed[loc] ?: 0) * 18 +
+                    loc.getDistance(p.location) * 0.35 - via * 0.18 - (claimed[loc] ?: 0) * 32 +
                     enemies * (if (bot.profile.aggression > 0.5) 6 else -12) + Random.nextDouble(0.0, 14.0)
                 if (score > bestScore) { bestScore = score; plot = o }
             }

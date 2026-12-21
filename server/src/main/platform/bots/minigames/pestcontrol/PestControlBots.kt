@@ -208,6 +208,14 @@ object PestControlBots : PopulationController("pc") {
         if (Pvp.beaten(bot, *Gear.FOOD)) bot.memory["fellBack"] = true
         if (bot.memory["fellBack"] == true && !bot.near(s.squire.location, 6)) { bot.flee(s.squire.location); return }
         val role = if (bot.memory["fellBack"] == true) PcRole.DEFENDER else role(bot)
+        // Recall just the closest portal fighter under pressure. Keep the others on exposed portals.
+        if (role == PcRole.PORTALS && bot.near(s.squire.location, 18) &&
+            s.squire.skills.lifepoints * 2 < s.squire.skills.maximumLifepoints &&
+            pests(bot, s.squire.location, 14).any { it.properties.combatPulse.getVictim() === s.squire }) {
+            val relief = bots.filter { session(it.player) === s && role(it) == PcRole.PORTALS && it.player.isActive }
+                .minByOrNull { it.player.location.getDistance(s.squire.location) }
+            if (relief === bot) return defend(bot, s)
+        }
         // a portal bot leaves a pest for its open portal, a guard leaves one for a pest on the knight; a repairer fights on
         if (role == PcRole.REPAIRER && p.properties.combatPulse.isAttacking) return
         if (bot.fumble()) return

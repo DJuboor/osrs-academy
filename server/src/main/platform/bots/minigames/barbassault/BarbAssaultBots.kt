@@ -126,7 +126,12 @@ object BarbAssaultBots : PopulationController("ba") {
         val role = s.role(p) ?: return
         if (!bot.ready()) return
         if (call(bot, s, role)) return
-        if (bot.hp < bot.maxHp * 0.35 && !s.medicUntil.containsKey(p)) { horn(bot, "medic"); return }
+        if (bot.hp < bot.maxHp * 0.35 && !s.medicUntil.containsKey(p) && bot.now >= (bot.memory["medicAt"] as? Int ?: 0)) {
+            bot.memory["medicAt"] = bot.now + 10
+            horn(bot, "medic")
+            bot.acted()
+            return
+        }
         if (bot.fumble()) return
         when (role) {
             Role.ATTACKER -> attacker(bot, s)
@@ -151,7 +156,9 @@ object BarbAssaultBots : PopulationController("ba") {
         val last = bot.memory[CALLED_AT] as? Int ?: 0
         if (bot.now - last < 3) return false
         val opts = OPTIONS.getValue(role)
-        val choice = if (Random.nextDouble() < bot.profile.competence.mistakeRate) Random.nextInt(opts.size) else s.correct[ch]
+        // Correct a bad call before a partner acts on another wrong instruction.
+        val correction = s.called[ch] >= 0
+        val choice = if (!correction && Random.nextDouble() < bot.profile.competence.mistakeRate) Random.nextInt(opts.size) else s.correct[ch]
         bot.memory[CALLED_AT] = bot.now
         horn(bot, opts[choice])
         bot.acted()
