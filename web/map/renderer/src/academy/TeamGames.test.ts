@@ -202,6 +202,20 @@ test("recorded charges follow seat names through score changes and backward seek
     expect(row(g, 0, "Charge")).toEqual(["0", "0"]);
 });
 
+test("clay barriers count rings, survive sparse frames and disappear when cleared, including after a seek", () => {
+    const { body, seats, kits } = whole(D.stealingCreation);
+    body.frames[1].barriers = [
+        [2, 3, 0, 39615, 39619, 1, 0, 1],
+        [2, 4, 0, 39617, 39650, 1, 0, 1],
+        [9, 6, 0, 39615, 39623, 3, 1, 2],
+    ];
+    body.frames[4].barriers = [];
+    const g = new Game(body, seats, teamsOf(body, seats), kits);
+    expect(row(g, 5, "Barriers")).toEqual(["0", "0"]);
+    expect(row(g, 3, "Barriers")).toEqual(["1", "1"]);
+    expect(row(g, 0, "Barriers")).toBeUndefined();
+});
+
 test("clay scores use team keys and distinguish carried class 5 weapons and tools from armour and ammunition", () => {
     const { body, seats, kits } = whole(D.stealingCreation);
     const teams = teamsOf(body, seats);
@@ -253,4 +267,24 @@ test("Jad separates food from healing doses and excludes prayer before and after
     expect(row(g, 1, "Doses used")).toEqual(["3"]);
     expect(row(g, 1, "Brew doses")).toEqual(["2"]);
     expect(row(g, 1, "Prayer ticks")).toEqual(["1"]);
+});
+
+test("Inferno counts doses from inventory, not Jad's indices, through a backward seek", () => {
+    const info = Array(15).fill(0);
+    info[8] = 2;
+    info[10] = -0.6;
+    info[13] = 2;
+    info[14] = -1;
+    const frame = (t: number, ids: number[]) => ({
+        t, e: [{n: "p", x: 1, y: 1, z: 0}], k: {p: {inventory: ids.map(id => ({id})), food: 4 - t, prayer: {active: ["Eagle Eye"]}}},
+    });
+    const { body, kits, seats } = whole({ticks: 4, seats: ["p"], info: [info], frames: [
+        frame(0, [6685, 3024, 2444]), frame(1, [6687, 3024, 169]), frame(2, [6687, 3028, 169]), frame(3, []),
+    ]}, {task: "zuk"});
+    const g = new Game(body, seats, [], kits);
+    for (const [name, value] of [["Doses used","4"],["Brew doses","1"],["Restore doses","2"],["Food eaten","2"],["Prayer ticks","2"]])
+        expect(row(g, 2, name)).toEqual([value]);
+    expect(row(g, 2, "Restores left")).toEqual(["2"]);
+    expect(row(g, 0, "Restores left")).toEqual(["4"]);
+    expect(row(g, 1, "Food left")).toEqual(["3"]);
 });

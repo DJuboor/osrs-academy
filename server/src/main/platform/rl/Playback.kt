@@ -99,6 +99,7 @@ object Playback {
         val packs = HashMap<Int, List<Map<String, Any>>>()
         val followers = HashMap<Player, Map<String, Any>>()
         var stores: List<List<List<Int>>>? = null
+        var barriers: List<List<Int>>? = null
         var jadSwing: Int? = null
         var wave: Int? = null
         var frame = -1
@@ -220,6 +221,7 @@ object Playback {
         view.frame = k
         view.jadSwing = null
         view.stores = null
+        view.barriers = null
         view.swings.clear()
         view.casts.clear()
         view.aimed.clear()
@@ -337,6 +339,10 @@ object Playback {
                 "castle-wars" -> castle(r, s)
                 "stealing-creation" -> {
                     r.score = listOf("blue", "red").zip(ints(s["score"])).toMap()
+                    view.barriers = (s["barriers"] as? List<*>)?.map {
+                        val b = ints(it)
+                        listOf(b[0] + r.dx, b[1] + r.dy, r.dz) + b.drop(2)
+                    }
                     view.stores = (s["stores"] as? List<*>)?.map { team -> (team as List<*>).map(::ints) }
                 }
                 "fist-of-guthix" -> r.score = r.seats.zip(ints(s["score"])).toMap()

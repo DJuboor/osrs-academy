@@ -159,6 +159,19 @@ export function showcased(d: ReplayBody, seats: string[], teams: Team[], bot?: s
 
 type Down = { from: number; to: number };
 
+// Match the kernel loadout groups. Each four consecutive entries run from four doses to one.
+function supplies(k: Kit | null) {
+    if (!k?.inventory) return undefined;
+    const doses = (ids: number[]) => k.inventory!.reduce((n, it) => {
+        const i = ids.indexOf(it.id);
+        return i < 0 ? n : n + (4 - i % 4) * (it.count ?? 1);
+    }, 0);
+    const brew = doses([6685, 6687, 6689, 6691]);
+    const restore = doses([3024, 3026, 3028, 3030, 2434, 139, 141, 143]);
+    const boost = doses([2444, 169, 171, 173, 2440, 157, 159, 161, 2436, 145, 147, 149]);
+    return { brew, restore, total: brew + restore + boost };
+}
+
 /** A replay's game: who fell when, and its numbers at any tick. */
 export class Game {
     readonly task: string;
@@ -167,6 +180,7 @@ export class Game {
     /** The tick the game ended on, where the replay shows it: its players sent out of the arena. */
     readonly end?: number;
     private at: Map<string, Entity>[] = [];
+    private barriers: [number, number[][]][] = [];
     private stores: [number, number[][][]][] = [];
     private scores: [number, number[]][] = [];
     private flags: [number, Record<string, { state: string; by?: string }>][] = [];
@@ -175,7 +189,7 @@ export class Game {
     private rounds: { from: number; hunted: string }[] = [];
     private fellAgree = true;
     private prayerTicks?: number;
-    private brewDoses?: number;
+    private used?: ReturnType<typeof supplies>;
 
     constructor(
         readonly body: ReplayBody,
@@ -189,6 +203,7 @@ export class Game {
         for (const f of frames) this.at.push(new Map(f.e.filter((e): e is Entity => !!e && mine.has(e.n)).map((e) => [e.n, e])));
         for (const n of seats) this.downs.set(n, this.fallsOf(n));
         frames.forEach((f, i) => {
+            if (f.barriers) this.barriers.push([i, f.barriers]);
             if (f.stores) this.stores.push([i, f.stores]);
             if (f.s) {
                 const keys = this.task === "fist-of-guthix" ? seats : this.task === "stealing-creation" ? ["blue", "red"] : FLAG_TEAMS;
@@ -198,19 +213,16 @@ export class Game {
             if (f.f) this.flags.push([i, f.f]);
         });
         this.end = this.endOf();
-        if (this.task === "jad" && seats.length === 1) {
+        if ((this.task === "jad" || this.task === "zuk") && seats.length === 1) {
             // Frame zero is the starting kit. Exclude the tail the exporter appends for death animations.
-            const ticks = this.field(seats[0], 10);
-            if (ticks != null && ticks > 0 && ticks < kitAt.length) {
+            const ticks = this.info(seats[0])?.fight?.ticks ?? this.field(seats[0], this.task === "jad" ? 10 : 8);
+            if (Number.isInteger(ticks) && ticks > 0 && ticks < kitAt.length) {
                 const run = kitAt.slice(1, ticks + 1);
                 if (run.every(k => Array.isArray(k[0]?.prayer?.active)))
                     this.prayerTicks = run.filter(k => k[0]?.prayer?.active?.length).length;
-                const brews = (k: Kit | null) => k?.inventory?.reduce((n, it) => {
-                    const i = [6685, 6687, 6689, 6691].indexOf(it.id);
-                    return i < 0 ? n : n + (4 - i) * (it.count ?? 1);
-                }, 0);
-                const start = brews(kitAt[0][0]), left = brews(kitAt[ticks][0]);
-                if (start != null && left != null && start >= left) this.brewDoses = start - left;
+                const start = supplies(kitAt[0][0]), left = supplies(kitAt[ticks][0]);
+                if (start && left && start.brew >= left.brew && start.restore >= left.restore && start.total >= left.total)
+                    this.used = { brew: start.brew - left.brew, restore: start.restore - left.restore, total: start.total - left.total };
             }
         }
         if (this.task === "fist-of-guthix") this.stones();
@@ -332,6 +344,11 @@ export class Game {
             if (won != null) return won;
         }
         return latest(this.scores, i)?.[t.at];
+    }
+
+    /** The same sparse state drives both the team totals and the scene after a seek. */
+    barriersAt(i: number): number[][] | undefined {
+        return latest(this.barriers, i);
     }
 
     /** The first tick most of the seats are out of the arena: a Castle Wars or Stealing Creation game sends everyone out as
@@ -472,13 +489,21 @@ export class Game {
             const ticks = fight?.ticks ?? this.field(first, jad ? 10 : 8);
             if (killed != null) stat("Final kills", killed ? 1 : 0);
             if (ticks != null) stat("Run time", clock(ticks), `${ticks} game ticks`);
-            if (jad) {
-                const ate = this.field(first, 20), drank = this.field(first, 14);
-                if (ate != null) stat("Food eaten", ate, "Solid food over the full run");
-                if (drank != null) stat("Doses used", drank, "All potion doses, including brews");
-                if (this.brewDoses != null) stat("Brew doses", this.brewDoses, "Saradomin brew doses used over the full run");
-                if (this.prayerTicks != null) stat("Prayer ticks", this.prayerTicks, "Ticks with any prayer active over the full run");
+            const ate = this.field(first, jad ? 20 : 13);
+            const drank = (jad ? this.field(first, 14) : undefined) ?? this.used?.total;
+            if (ate != null) stat("Food eaten", ate, "Solid food over the full run");
+            if (drank != null) stat("Doses used", drank, "All potion doses over the full run");
+            if (this.used) {
+                stat("Brew doses", this.used.brew, "Saradomin brew doses used over the full run");
+                stat("Restore doses", this.used.restore, "Super restore and prayer doses used over the full run");
             }
+            if (this.prayerTicks != null) stat("Prayer ticks", this.prayerTicks, "Ticks with any prayer active over the full run");
+            const kit = this.kitAt[i]?.[0], now = supplies(kit);
+            if (now) {
+                stat("Brews left", now.brew, "Doses at this tick");
+                stat("Restores left", now.restore, "Restore and prayer doses at this tick");
+            }
+            if (kit?.food != null) stat("Food left", kit.food, "Solid food at this tick");
         } else {
             if ((this.task === "kalphite-king" || this.task === "rise-of-the-six") &&
                 !npcs.some(n => BOSSES[this.task].test(n.name ?? ""))) {
@@ -551,6 +576,8 @@ export class Game {
         if (this.fellAgree) row(this.task === "clan-wars" ? "Players" : "Alive", (t) => this.alive(t.seats, i));
         if (this.fellAgree) row("Kills", (t) => num(this.killsOf(t, i)));
         if (this.task === "stealing-creation") {
+            const barriers = this.barriersAt(i);
+            if (barriers) row("Barriers", t => num(new Set(barriers.filter(b => b[6] === t.at).map(b => b[5])).size));
             const stores = latest(this.stores, i);
             if (stores) row("Bank stacks", t => num(stores[t.at]?.length));
             row("Clay", (t) => ({ ...num(this.clayOf(t, i))!, icon: CLAY + 8, title: "Sacred clay carried" }));

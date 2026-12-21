@@ -333,6 +333,7 @@ object LeagueReplays {
         var mouths: List<Int>? = null
         /** a dungeon run's wave kept last ([wave]) */
         var stores: List<List<List<Int>>>? = null
+        var barriers: List<List<Int>>? = null
         var wave: Int? = null
         /** an Inferno run's rocky supports kept last ([supports]) */
         var supports: List<List<Int>>? = null
@@ -549,6 +550,7 @@ object LeagueReplays {
                 platform.rl.Playback.plays(s.seats) -> platform.rl.Playback.doors(s.seats)
                 else -> platform.rl.Castle.openDoors()
             }, "stores" to tape?.stores?.takeIf { it != s.stores }?.also { s.stores = it },
+            "barriers" to tape?.barriers?.takeIf { it != s.barriers }?.also { s.barriers = it },
             "w" to wave(s, seated), "r" to supports(s, seated)))
         val foe = s.meta["opponent"]?.toString()
         // A recorded team can wipe and respawn many times within the same graded attempt.

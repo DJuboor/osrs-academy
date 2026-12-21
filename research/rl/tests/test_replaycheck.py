@@ -160,3 +160,16 @@ def test_only_a_verified_playback_reaches_the_index(monkeypatch, corrupt):
         result = confirm.graded(path, "corp", "", None, {"master": 1}, scripted=True)
         assert "gzip" not in result and result["verified_frames"] == 3
     assert calls == ["start", "finish", "discard" if corrupt else "accept", "env_playback", "env_logout"]
+
+
+def test_barrier_clear_is_not_an_omitted_update():
+    actor = [2, 1, 0, 99, -1, 1]
+    tape = dict(task="stealing-creation", seats=1, frames=[
+        dict(a=[actor], s=dict(size=1, plan=[4], barriers=[[5, 6, 39615, 39619, 1, 0, 1]])),
+        dict(a=[actor]), dict(a=[actor], s=dict(barriers=[]))])
+    frames = [dict(t=i, e=[dict(n="p", x=258, y=1, z=0, hp=99)]) for i in range(3)]
+    body = dict(task=tape["task"], seats=["p"], chunks=[[256, 0, 0, 1920, 5728, 0, 2]], ticks=3, frames=frames)
+    frames[0]["barriers"] = [[261, 6, 0, 39615, 39619, 1, 0, 1]]
+    assert check.audit(tape, body) == ["wrong barrier scenery at frame 2"]
+    frames[2]["barriers"] = []
+    assert check.audit(tape, body) == []

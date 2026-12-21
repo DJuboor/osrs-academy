@@ -169,7 +169,7 @@ export class SceneBuilder {
         const gone = new Set(academyScenery?.gone ?? []);
         for (const c of chunks) {
             const data = this.getLocData(c[3] >> 6, c[4] >> 6);
-            if (data) this.academyChunkLocs(scene, data, c, baseX, baseY, locLoadType, gone);
+            if (data) this.academyChunkLocs(scene, data, c, baseX, baseY, locLoadType, gone, academyScenery?.swap);
         }
         // the scenery the server swapped in once it built them, sent to the client as changes
         for (const [id, x, y, level, type, rotation] of academyScenery?.added ?? []) {
@@ -352,6 +352,7 @@ export class SceneBuilder {
         baseY: number,
         locLoadType: LocLoadType,
         gone: Set<number>,
+        swap?: number[][],
     ): void {
         const [x, y, level, fromX, fromY, fromLevel, rotation] = c;
         const srcX = fromX & 0x38;
@@ -387,7 +388,7 @@ export class SceneBuilder {
                         level,
                         dx,
                         dy,
-                        id,
+                        swap?.find(w => w[0] === dx + baseX && w[1] === dy + baseY && w[2] === level && w[3] === id)?.[4] ?? id,
                         attributes >> 2,
                         (locRotation + rotation) & 3,
                         collisionLevel >= 0 ? scene.collisionMaps[collisionLevel] : undefined,

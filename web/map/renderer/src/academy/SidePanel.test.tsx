@@ -21,3 +21,15 @@ test("The skills tab includes Dungeoneering and counts base levels while showing
         expect(Array.from(values, v => v.textContent)).toEqual([current, base]);
     }
 });
+
+test("changing equipment to familiar discards all cache-rendered gear", () => {
+    const data = {worn: {}, familiar: {name: "Pack yak", items: [{id: 385, name: "Shark"}]}};
+    const {container, rerender} = render(<SidePanel inline="worn" d={data} note="" />);
+    const equipment = container.querySelector(".sp-if")!;
+    equipment.innerHTML = '<span class="ic">Old gear</span>';
+    rerender(<SidePanel inline="familiar" d={data} note="" />);
+    expect(container.contains(equipment)).toBe(false);
+    expect(container.querySelector(".ic")).toBeNull();
+    expect(container.querySelectorAll(".sp-pack-cell")).toHaveLength(30);
+    expect(container.querySelector(".sp-pack-title")?.textContent).toContain("Pack yak");
+});

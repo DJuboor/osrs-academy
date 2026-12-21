@@ -120,6 +120,7 @@ function Contents({ d, tab, ready, inline = false }: { d: PanelData; tab: Tab; r
         if (ready && box.current) draw(box.current, d, tab, inline);
     });
     if (tab === "skills") return <SkillGrid d={d} />;
+    // Cache interfaces write innerHTML. The keyed Contents boundary discards their DOM on every tab change.
     if (tab === "familiar") {
         const pack = new Map((d.familiar?.items ?? []).map((it, i) => [it.slot ?? i, it]));
         return <>
@@ -216,10 +217,10 @@ export function SidePanel({ d, note, inline }: { d?: PanelData | null; note: str
             {!inline && <PanelTabs tabs={tabs} open={open} setTab={setTab} setPeek={setPeek} familiar={d?.familiar?.name} />}
             <div className="sp-body">
                 <div className="sp-box" data-view={inline} style={inline ? undefined : PANEL_BG}>
-                    {d && open ? <Contents d={d} tab={open} ready={ready} inline={!!inline} /> : <p className="sp-note">{note}</p>}
+                    {d && open ? <Contents key={open} d={d} tab={open} ready={ready} inline={!!inline} /> : <p className="sp-note">{note}</p>}
                     {!inline && d && peek && peek !== open && (
                         <div className="sp-box sp-peek" style={PANEL_BG} aria-hidden>
-                            <Contents d={d} tab={peek} ready={ready} />
+                            <Contents key={peek} d={d} tab={peek} ready={ready} />
                         </div>
                     )}
                 </div>

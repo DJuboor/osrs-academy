@@ -83,6 +83,7 @@ def audit(tape: dict, body: dict) -> list[str]:
         return tuple(a[:2]) == (-4096, -4096) or (task in ("kalphite-king", "rise-of-the-six") and a[0] == a[1] == 0)
 
     state = {}
+    barriers = None
     wave = None
     npc_ids = {}
     maxima = {}
@@ -93,6 +94,13 @@ def audit(tape: dict, body: dict) -> list[str]:
     for i, (raw, public) in enumerate(zip(src, frames)):
         actors = {e["n"]: e for e in public["e"] if e}
         state.update(raw.get("s", {}))
+        if task == "stealing-creation" and "barriers" in state:
+            if public.get("barriers") is not None:
+                barriers = public["barriers"]
+            if raw.get("s") or public.get("barriers") is not None:
+                expected = [[x + offset[0], y + offset[1], offset[2], *data] for x, y, *data in state["barriers"]]
+                if barriers != expected:
+                    errors.setdefault("wrong barrier scenery", i)
         for name, delta in (public.get("k") or {}).items():
             kits[name].update(delta)
         maxima.update((int(k), v[1]) for k, v in raw.get("n", {}).items() if v[0] == -1 and v[1] > 0)

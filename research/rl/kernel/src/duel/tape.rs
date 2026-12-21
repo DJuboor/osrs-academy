@@ -65,6 +65,17 @@ fn state(f: &Fight) -> String {
             }
             s.push(']');
         }
+        // Record only changes to the models. Every segment retains its template rotation.
+        s.push_str("],\"barriers\":[");
+        let mut sep = "";
+        for (ring, r) in g.rings.iter().enumerate() {
+            let Some(bar) = &r.bar else { continue };
+            for b in &r.bases {
+                let id = crate::stealingcreation::built_id(bar, b);
+                let _ = write!(s, "{sep}[{},{},{},{id},{ring},{},{}]", b.x, b.y, b.id, bar.team, bar.class);
+                sep = ",";
+            }
+        }
         s.push_str("]}");
     } else if let Some(w) = f.cl.as_deref() {
         let _ = write!(s, "{{\"standing\":[{},{}],\"winner\":{}}}", w.standing[0], w.standing[1], w.winner);

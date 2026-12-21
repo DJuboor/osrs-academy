@@ -713,7 +713,7 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             minimizeDrawCalls: !this.hasMultiDraw,
             loadedTextureIds: this.loadedTextureIds,
             academyChunks: this.academyChunksAbout(mapX, mapY),
-            academyScenery: this.academyChunksAbout(mapX, mapY) ? this.academyScenery : this.academyLocsAbout(mapX, mapY),
+            academyScenery: this.academyLocsAbout(mapX, mapY),
             academyGround: ground,
         });
         this.academyLoads.set(id, task);
@@ -820,8 +820,19 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     private academyLocs?: AcademyScenery;
 
     academySetLocs(locs?: AcademyScenery): void {
-        const at = (l?: AcademyScenery) => [...(l?.swap ?? []).map((w) => [w[0], w[1]]), ...(l?.added ?? []).map((a) => [a[1], a[2]])];
-        const squares = new Set([...at(this.academyLocs), ...at(locs)].map(([x, y]) => getMapSquareId(x >> 6, y >> 6)));
+        // A barrier changing on one side of an island must not rebuild the other side.
+        const bySquare = (l?: AcademyScenery) => {
+            const rows = new Map<number, string>();
+            const add = (row: number[], i: number) => {
+                const id = getMapSquareId(row[i] >> 6, row[i + 1] >> 6);
+                rows.set(id, (rows.get(id) ?? "") + i + ":" + row.join(",") + "|");
+            };
+            for (const row of l?.swap ?? []) add(row, 0);
+            for (const row of l?.added ?? []) add(row, 1);
+            return rows;
+        };
+        const old = bySquare(this.academyLocs), next = bySquare(locs);
+        const squares = new Set([...old.keys(), ...next.keys()].filter(id => old.get(id) !== next.get(id)));
         this.academyLocs = locs;
         // the squares they touch are built again, each drawn as it was until its new build lands: the client's loc
         // change, here a square's scene at a time
@@ -831,6 +842,12 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
     /** academy: the scenery changes within a square, none where it has none. */
     private academyLocsAbout(mapX: number, mapY: number): AcademyScenery | undefined {
         const l = this.academyLocs;
+        // Keep template removals and placed resources when an instance gains or loses barriers.
+        if (this.academyChunksAbout(mapX, mapY)) {
+            const base = this.academyScenery;
+            if (!l) return base;
+            return { added: [...(base?.added ?? []), ...l.added], gone: base?.gone ?? [], swap: l.swap };
+        }
         if (!l) return undefined;
         const ours = (x: number, y: number) => x >> 6 === mapX && y >> 6 === mapY;
         const swap = (l.swap ?? []).filter((w) => ours(w[0], w[1]));

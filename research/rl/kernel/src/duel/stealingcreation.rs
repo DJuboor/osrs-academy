@@ -540,7 +540,7 @@ fn state_of(hp: i32, max: i32) -> i32 {
     if hp * 4 > max * 3 { 0 } else if hp * 2 > max { 1 } else if hp * 4 > max { 2 } else { 3 }
 }
 /// Barrier.idOf: the id a base shows built (a pillar of the class and state, a door of the team and class).
-fn built_id(b: &Barrier, base: &Base) -> i32 {
+pub(crate) fn built_id(b: &Barrier, base: &Base) -> i32 {
     if base.id == CORNER { PILLAR + 4 * (b.class - 1) + b.state } else { (if b.team == 0 { BLUE_DOOR } else { RED_DOOR }) + 2 * (b.class - 1) + (base.id == DOOR_B) as i32 }
 }
 

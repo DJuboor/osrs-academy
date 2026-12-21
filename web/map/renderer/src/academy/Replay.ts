@@ -50,6 +50,8 @@ export type Frame = {
     m?: number[] | null;
     doors?: number | null;
     /** Stealing Creation store changes, each team's [item, quantity] stacks. */
+    // Stealing Creation segments [x, y, level, original, built, ring, team, class]. An empty list clears the field.
+    barriers?: number[][] | null;
     stores?: number[][][] | null;
     /** A dungeon run's wave (the Fight Caves', the Inferno's), when it changed. */
     w?: number | null;
@@ -569,6 +571,7 @@ export class Replay {
     private simTick = -1;
     /** The standards' scenery shown (standards), as its key. */
     private locs?: string;
+    private drawnBarriers?: number[][];
     /** The first tick the Ancestral Glyph stands in, -1 for none (standards). */
     private glyphFrom = -1;
     /** The first tick the client ran from (its entities face the way that tick has them). */
@@ -701,7 +704,8 @@ export class Replay {
         this.renderer.academyRoom = undefined;
         this.renderer.academyPlanes = throughFloor(3);
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
-        if (this.locs) this.renderer.academySetLocs(undefined);
+        if (this.locs || this.drawnBarriers) this.renderer.academySetLocs(undefined);
+        this.drawnBarriers = undefined;
         this.locs = undefined;
         if (this.renderer.academyLive === this) this.renderer.academyLive = undefined;
         this.renderer.academyHoldMaps = false;
@@ -780,6 +784,14 @@ export class Replay {
      *  away as the Ancestral Glyph comes, and a replay of an instance keeps no loc change); and the Inferno's rocky
      *  supports as they stand, worn down. A replay without the record keeps the map's. */
     private standards(): void {
+        if (this.body?.task === "stealing-creation") {
+            const barriers = this.game?.barriersAt(this.i);
+            if (barriers === this.drawnBarriers) return;
+            this.drawnBarriers = barriers;
+            const swap = barriers?.map(segment => segment.slice(0, 5));
+            this.renderer.academySetLocs(swap?.length ? { added: [], gone: [], swap } : undefined);
+            return;
+        }
         let at: Record<string, Standard> | undefined;
         for (let k = this.i; k >= 0 && !at; k--) at = this.frames[k]?.f ?? undefined;
         let rocks: number[] | undefined;
