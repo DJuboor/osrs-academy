@@ -38,6 +38,9 @@ public final class BuildOptionPlugin extends OptionHandler {
 	@Override
 	public boolean handle(Player player, Node node, String option) {
 		if (!player.getHouseManager().isBuildingMode()) {
+			if (option.equals("remove") && content.skill.construction.HouseLastTeleport.travel(player, (Scenery) node)) {
+				return true; // academy: the nexus' and jewellery box's Last-destination, in Remove's slot
+			}
 			player.getPacketDispatch().sendMessage("You have to be in building mode to do this.");
 			return true;
 		}

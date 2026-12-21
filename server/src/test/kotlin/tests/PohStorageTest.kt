@@ -6,6 +6,7 @@ import content.skill.construction.BuildHotspot
 import content.skill.construction.BuildingUtils
 import content.skill.construction.Decoration
 import content.skill.construction.HouseLocation
+import content.skill.construction.HouseLastTeleport
 import content.skill.construction.Room
 import content.skill.construction.RoomProperties
 import content.skill.construction.Servant
@@ -111,13 +112,14 @@ class PohStorageTest {
             panels[5].startsWith("${Items.AMULET_OF_GLORY4_1712}~0~"), panels.toString())
         assertEquals(24, JewelleryBox.held(JewelleryBox.ORNATE).size, "the ornate box's places fill the window's 24 keys")
         val row = JewelleryBox.held(JewelleryBox.FANCY).indexOfFirst { it.name == "Warriors' Guild" }
-        assertFalse(JewelleryBox.LAST in JewelleryBox.buttons(p))
         JewelleryBox.click(p, JewelleryBox.ROW + row)
         assertEquals(null, JewelleryBox.last(p, JewelleryBox.BASIC))
         assertEquals("Warriors' Guild", JewelleryBox.last(p, JewelleryBox.FANCY)?.name)
         assertEquals("Warriors' Guild", JewelleryBox.last(p, JewelleryBox.ORNATE)?.name)
+        assertEquals(0, core.api.getVarp(p, HouseLastTeleport.VARP), "building mode keeps Remove")
         TestUtils.advanceTicks(10, false)
         assertEquals(Location.create(2878, 3546, 0), p.location)
+        assertEquals("Warriors' Guild", HouseLastTeleport.PLACES[(HouseLastTeleport.value(p) shr 8) - 1])
         leaveHome(p)
     }
 

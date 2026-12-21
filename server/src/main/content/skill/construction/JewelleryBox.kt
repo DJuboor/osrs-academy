@@ -75,7 +75,6 @@ object JewelleryBox {
     const val CLOSE = 1
     const val PANELS = 2
     const val ROW = 3
-    const val LAST = 27 // 3..26 are the 24 places
     private const val PREVIOUS = "/save:academy:box-last"
 
     fun last(player: Player, box: Int): Place? {
@@ -99,8 +98,7 @@ object JewelleryBox {
             true
         }
         player.setAttribute(OPEN_BOX, box)
-        val shortcut = last(player, box)?.let { "|${it.name}" } ?: ""
-        sendString(player, "${title(box)}#${panels(box)}$shortcut", IFACE, PANELS)
+        sendString(player, "${title(box)}#${panels(box)}", IFACE, PANELS)
     }
 
     /** The open window's buttons as a player reads them (the client draws them from [panels]): component to label and option. */
@@ -108,14 +106,13 @@ object JewelleryBox {
         buildMap {
             val box = player.getAttribute(OPEN_BOX, -1)
             put(CLOSE, "Close" to listOf("Close"))
-            last(player, box)?.let { put(LAST, it.name to listOf("Last destination")) }
             held(box).forEachIndexed { i, place -> put(ROW + i, place.name to listOf("Teleport")) }
         }
 
     /** A click on the window: Close, or row n (its key sends the same), the nth place the box holds. */
     fun click(player: Player, button: Int) {
         val box = player.getAttribute(OPEN_BOX, -1)
-        val place = if (button == LAST) last(player, box) else held(box).getOrNull(button - ROW)
+        val place = held(box).getOrNull(button - ROW)
         player.interfaceManager.close()
         if (button != CLOSE && place != null) teleport(player, place)
     }
@@ -125,7 +122,10 @@ object JewelleryBox {
             sendMessage(player, "A magical force prevents you from teleporting.")
             return
         }
-        if (player.teleporter.send(place.location, TeleportType.NORMAL)) player.setAttribute(PREVIOUS, place.name)
+        if (player.teleporter.send(place.location, TeleportType.NORMAL)) {
+            player.setAttribute(PREVIOUS, place.name)
+            HouseLastTeleport.send(player)
+        }
     }
 }
 

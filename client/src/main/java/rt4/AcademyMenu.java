@@ -38,14 +38,64 @@ public final class AcademyMenu {
 		}
 	}
 
-	/** Called after every MiniMenu.sort. */
+	/** A row's place in the open menu, by kind, from the top. */
+	private static final int DO = 0, EXAMINE = 1, SWAPS = 2, GROUND = 3, CANCEL = 4;
+
+	private static int kind(int i) {
+		String op = String.valueOf(MiniMenu.ops[i]);
+		int action = MiniMenu.actions[i] >= 2000 ? MiniMenu.actions[i] - 2000 : MiniMenu.actions[i];
+		boolean bare = MiniMenu.opBases[i] == null || MiniMenu.opBases[i].length() == 0;
+		if (action == 1005) {
+			return CANCEL;
+		}
+		if (action == MiniMenu.WALK_HERE || bare && action == AcademyRuneLiteClient.ACTION) { // Walk here, and a plugin's Mark tile
+			return GROUND;
+		}
+		return op.equals(SWAP) || op.equals(SWAP_SHIFT) ? SWAPS : op.equals("Examine") ? EXAMINE : DO;
+	}
+
+	/**
+	 * The menu is about to open: its rows in the order a player wants them. What the targets do comes first, each target's
+	 * options together and the left click's target on top; then their Examines, the Swap rows, Walk here and Cancel. The
+	 * sort behind the left click (530's) leaves Examine between Walk here and Cancel, and splits a target's options.
+	 */
+	public static void arrange() {
+		int n = MiniMenu.size;
+		java.util.Map<String, Integer> first = new java.util.HashMap<>();
+		java.util.List<Integer> order = new java.util.ArrayList<>();
+		for (int i = n - 1; i >= 0; i--) { // from the top of the menu down
+			first.putIfAbsent(String.valueOf(MiniMenu.opBases[i]), order.size());
+			order.add(i);
+		}
+		order.sort(java.util.Comparator.<Integer>comparingInt(AcademyMenu::kind).thenComparingInt(i -> first.get(String.valueOf(MiniMenu.opBases[i])))
+			.thenComparingInt(i -> AcademyHouseTeleport.rank(MiniMenu.opBases[i], MiniMenu.ops[i])));
+		JagString[] ops = MiniMenu.ops.clone(), bases = MiniMenu.opBases.clone();
+		short[] actions = MiniMenu.actions.clone();
+		int[] cursors = MiniMenu.cursors.clone(), args1 = MiniMenu.intArgs1.clone(), args2 = MiniMenu.intArgs2.clone();
+		long[] keys = MiniMenu.keys.clone();
+		for (int k = 0; k < n; k++) {
+			int from = order.get(k), to = n - 1 - k;
+			MiniMenu.ops[to] = ops[from];
+			MiniMenu.opBases[to] = bases[from];
+			MiniMenu.actions[to] = actions[from];
+			MiniMenu.cursors[to] = cursors[from];
+			MiniMenu.intArgs1[to] = args1[from];
+			MiniMenu.intArgs2[to] = args2[from];
+			MiniMenu.keys[to] = keys[from];
+		}
+		AcademySubmenu.overflow(GameShell.canvasHeight); // a menu taller than the screen: its lowest rows under More options
+	}
+
+	/** Called every frame, after MiniMenu.sort; an open menu's rows stay as they are. */
 	public static void apply() {
+		if (Cs1ScriptRunner.isMenuOpen) {
+			AcademyDriver.menuBuilt();
+			return;
+		}
 		renameRunOrb();
 		AcademySubmenu.fold(); // "Teleport>Rimmington" entries under one "Teleport" entry
 		if (MiniMenu.size < 2) {
-			if (!Cs1ScriptRunner.isMenuOpen) {
-				AcademyWiki.lookupMenu();
-			}
+			AcademyWiki.lookupMenu();
 			AcademyDriver.menuBuilt();
 			return;
 		}
@@ -57,12 +107,10 @@ public final class AcademyMenu {
 		AcademyHouseOptions.firstOption(); // in building mode, Build and Remove are the house's left clicks
 		addDropAll();
 		swapLeftClick();
-		if (!Cs1ScriptRunner.isMenuOpen && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && shiftSwaps) {
+		if (Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && shiftSwaps) {
 			addSwapEntries();
 		}
-		if (!Cs1ScriptRunner.isMenuOpen) {
-			AcademyWiki.lookupMenu();
-		}
+		AcademyWiki.lookupMenu();
 		AcademyCopilot.menu();
 		AcademySettings.menu();
 		AcademyXpSetup.menu();
@@ -70,17 +118,19 @@ public final class AcademyMenu {
 		AcademyTests.menu();
 		AcademyQuestingOrb.menu();
 		AcademyWatchStrip.menu();
-		AcademySubmenu.overflow(GameShell.canvasHeight); // a menu taller than the screen: its lowest rows under More options
 		AcademyDriver.menuBuilt();
 	}
 
 	/** Drop all, in the Shift menu (above the Swap entries) and wherever it is the target's chosen left click. */
 	static void addDropAll() {
-		boolean shift = !Cs1ScriptRunner.isMenuOpen && Keyboard.pressedKeys[Keyboard.KEY_SHIFT];
+		boolean shift = Keyboard.pressedKeys[Keyboard.KEY_SHIFT];
 		if (shift || MiniMenu.size > 0 && AcademyDropAll.DROP_ALL.equals(swaps().get(target(MiniMenu.size - 1)))) {
 			AcademyDropAll.addEntry();
 		}
 	}
+
+	/** A shop's window and the backpack beside it, the Smuggler's too. */
+	static final int SHOP = 620, SHOP_SIDE = 621;
 
 	/** The left click: the top entry's target's swap, else OSRS's defaults, promoted to the top. */
 	static void swapLeftClick() {
@@ -88,10 +138,14 @@ public final class AcademyMenu {
 		String target = target(top);
 		if (!target.isEmpty() && MiniMenu.actions[top] != ACTION) {
 			String chosen = choice(target, Keyboard.pressedKeys[Keyboard.KEY_SHIFT]);
-			if (chosen != null && AcademySubmenu.separator(chosen) > 0 && !Cs1ScriptRunner.isMenuOpen) {
+			if (chosen != null && AcademySubmenu.separator(chosen) > 0) {
 				// a child of a folded group (the construction cape's Teleport>Home): its own entry on top, one click
 				AcademySubmenu.unfold(chosen, MiniMenu.opBases[top]);
 				return;
+			}
+			int shop = MiniMenu.intArgs2[top] >>> 16;
+			if (chosen == null && Keyboard.pressedKeys[Keyboard.KEY_SHIFT] && (shop == SHOP || shop == SHOP_SIDE)) {
+				chosen = shop == SHOP ? "Buy 1" : "Sell 1"; // Shift + click in a shop: one bought, or one of yours sold
 			}
 			int i = chosen != null ? find(chosen, top) : MiniMenu.ops[top].toString().equals("Talk-to") ? talkToSwap(top) : AcademyFairyRing.lastDestinationEntry(top);
 			if (i >= 0) {
@@ -112,11 +166,16 @@ public final class AcademyMenu {
 		return i;
 	}
 
+	/** An option as a swap keeps it: Last-destination without its place, which changes with every trip. */
+	static String kept(String op) {
+		return op.startsWith(AcademyFairyRing.LAST_OP + " (") ? AcademyFairyRing.LAST_OP : op;
+	}
+
 	/** The entry of the top entry's target with this op, or -1. */
 	private static int find(String op, int top) {
 		for (int i = top - 1; i >= 0; i--) {
 			if (String.valueOf(MiniMenu.opBases[i]).equals(String.valueOf(MiniMenu.opBases[top]))) {
-				if (MiniMenu.ops[i].toString().equalsIgnoreCase(op)) {
+				if (kept(MiniMenu.ops[i].toString()).equalsIgnoreCase(kept(op))) {
 					return i;
 				}
 			}
@@ -193,8 +252,8 @@ public final class AcademyMenu {
 						ops.add(child);
 					}
 				}
-			} else if (!op.equals("Examine") && !ops.contains(op)) {
-				ops.add(op);
+			} else if (!op.equals("Examine") && !ops.contains(kept(op))) {
+				ops.add(kept(op));
 			}
 		}
 		for (java.util.Map.Entry<String, java.util.List<String>> e : targets.entrySet()) {

@@ -6,6 +6,8 @@ import content.skill.construction.BuildHotspot
 import content.skill.construction.BuildingUtils
 import content.skill.construction.Decoration
 import content.skill.construction.HouseLocation
+import core.game.node.scenery.Scenery
+import content.skill.construction.HouseLastTeleport
 import content.skill.construction.Room
 import content.skill.construction.RoomProperties
 import content.skill.construction.PortalChamberPlugin
@@ -124,21 +126,22 @@ class PortalNexusTest {
             }
             val default = PortalNexus.leftClick(p, PortalNexus.GILDED)
             PortalNexus.openMenu(p, PortalNexus.GILDED)
-            assertFalse(PortalNexus.LAST in PortalNexus.buttons(p))
             PortalNexus.click(p, PortalNexus.ROW + 4)
             TestUtils.advanceTicks(14, false)
             assertEquals(null, PortalNexus.last(p, PortalNexus.MARBLE))
             assertEquals(21, PortalNexus.last(p, PortalNexus.CRYSTALLINE)?.id)
             assertEquals(default, PortalNexus.leftClick(p, PortalNexus.GILDED))
-            PortalNexus.openMenu(p, PortalNexus.GILDED)
-            assertTrue(PortalNexus.LAST in PortalNexus.buttons(p))
-            PortalNexus.click(p, PortalNexus.SCRY_MODE)
-            assertFalse(PortalNexus.LAST in PortalNexus.buttons(p))
-            PortalNexus.click(p, PortalNexus.TELEPORT_MODE)
+            assertEquals(21, core.api.getVarp(p, HouseLastTeleport.VARP))
+            p.teleport(Location.create(3222, 3218, 0))
+            TestUtils.advanceTicks(2, false)
+            val nexus = Scenery(PortalNexus.GILDED, p.location)
+            assertTrue(HouseLastTeleport.travel(p, nexus)) // the menu's Last-destination
+            TestUtils.advanceTicks(14, false)
+            assertTrue(p.location.withinDistance(PortalNexus.byId(21)!!.location, 3), p.location.toString())
+            assertFalse(HouseLastTeleport.travel(p, Scenery(13641, p.location)))
             PortalNexus.remove(p, PortalNexus.byId(21)!!)
-            PortalNexus.click(p, PortalNexus.LAST)
-            assertFalse(PortalNexus.LAST in PortalNexus.buttons(p))
-            assertEquals(null, PortalNexus.last(p, PortalNexus.GILDED))
+            assertEquals(0, core.api.getVarp(p, HouseLastTeleport.VARP))
+            assertFalse(HouseLastTeleport.travel(p, nexus))
         }
     }
 

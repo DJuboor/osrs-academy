@@ -64,7 +64,6 @@ object PortalNexus {
     const val CONFIRM = 9
     const val CANCEL = 10
     const val SET_LEFT = 11 // the >> to the right panel, as the Left-click tick
-    const val LAST = 12
     private const val PREVIOUS = "/save:academy:nexus-last"
     const val ROW = 20 // 20..60: the teleport menu's rows, in slot order
     const val AVAILABLE = 61 // 61..101: Configuration's available list
@@ -148,7 +147,10 @@ object PortalNexus {
     /** The paid destinations [nexus] has slots for, in slot order: a lesser nexus shows only its tier's. */
     fun slots(player: Player, nexus: Int): List<Destination> = paid(player).take(SLOTS.getValue(nexus))
 
-    private fun setSlots(player: Player, slots: List<Destination>) = setAttribute(player, PAID, slots.joinToString(",") { it.id.toString() })
+    private fun setSlots(player: Player, slots: List<Destination>) {
+        setAttribute(player, PAID, slots.joinToString(",") { it.id.toString() })
+        HouseLastTeleport.send(player)
+    }
 
     /** The destinations that can be added: eligible and not paid for. */
     fun available(player: Player): List<Destination> = paid(player).let { s -> DESTINATIONS.filter { it !in s && eligible(player, it) } }
@@ -211,7 +213,10 @@ object PortalNexus {
             return
         }
         val landing = if (d.id == 11) content.travel.Trollheim.landing() else d.location
-        if (player.teleporter.send(landing, TeleportType.NORMAL)) setAttribute(player, PREVIOUS, d.id)
+        if (player.teleporter.send(landing, TeleportType.NORMAL)) {
+            setAttribute(player, PREVIOUS, d.id)
+            HouseLastTeleport.send(player)
+        }
     }
 
     /** Scry Mode: the scrying pool's look at [d]; a Wilderness place only counts the players there, as OSRS's. */
@@ -263,7 +268,7 @@ object PortalNexus {
         }
         return listOf(if (getAttribute(player, CONFIG, false)) "C" else "T", MODELS.getValue(nexus), SLOTS.getValue(nexus),
             leftClick(player, nexus)?.name ?: "", if (getAttribute(player, SCRY, false)) 1 else 0, getAttribute(player, SELECTED, ""), confirm,
-            list(available(player)), list(slots(player, nexus)), DESTINATIONS.size, last(player, nexus)?.name ?: "").joinToString("|")
+            list(available(player)), list(slots(player, nexus)), DESTINATIONS.size).joinToString("|")
     }
 
     private fun send(player: Player) = player.packetDispatch.sendString(data(player), IFACE, DATA)
@@ -273,7 +278,6 @@ object PortalNexus {
         val nexus = getAttribute(player, OPEN, MARBLE)
         val out = linkedMapOf(CLOSE to ("Close" to listOf("Close")))
         if (!getAttribute(player, CONFIG, false)) {
-            if (!getAttribute(player, SCRY, false)) last(player, nexus)?.let { out[LAST] = it.name to listOf("Last destination") }
             out[TELEPORT_MODE] = "Teleport Mode" to listOf("Select"); out[SCRY_MODE] = "Scry Mode" to listOf("Select")
             slots(player, nexus).forEachIndexed { i, d -> out[ROW + i] = d.name to listOf(if (getAttribute(player, SCRY, false)) "Scry" else "Teleport") }
             return out
@@ -294,11 +298,6 @@ object PortalNexus {
         val pick = selected.drop(1).toIntOrNull()
         if (button in intArrayOf(ADD, REMOVE, CONFIRM, LEFT_CLICK, SET_LEFT) && owner(player) !== player) return // only the owner configures
         when (button) {
-            LAST -> {
-                if (!getAttribute(player, CONFIG, false) && !getAttribute(player, SCRY, false))
-                    last(player, nexus)?.let { teleport(player, it) }
-                return
-            }
             CLOSE, DONE -> { player.interfaceManager.close(); return }
             TELEPORT_MODE, SCRY_MODE -> setAttribute(player, SCRY, button == SCRY_MODE)
             in ROW until ROW + ROWS -> {

@@ -163,7 +163,7 @@ public final class AcademySubmenu {
 	 * A menu taller than the canvas (a Daemonheim floor's pile of items, past the foot of the phone's
 	 * 503 pixels) keeps its top rows, and its lowest rows go under one [MORE] row where the first of them was, its
 	 * sub-menu in columns ([layout]), each child its op and target, so every row is reached and the menu fits. Cancel
-	 * and group rows stay (a sub-menu holds no sub-menu). Each frame the menu is built (AcademyMenu.apply), last.
+	 * and group rows stay (a sub-menu holds no sub-menu). As the menu opens (AcademyMenu.arrange), last.
 	 */
 	public static void overflow(int canvasHeight) {
 		int fit = (canvasHeight - (InterfaceList.useStyledMenu ? 26 : 22)) / row();

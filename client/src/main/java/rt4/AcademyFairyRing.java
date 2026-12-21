@@ -228,6 +228,10 @@ public final class AcademyFairyRing {
 
 	/** For a fairy ring's left click (menu entry top): its Last-destination entry, as OSRS's left click once a code is known; else -1. */
 	public static int lastDestinationEntry(int top) {
+		String target = AcademyMenu.name(String.valueOf(MiniMenu.opBases[top]));
+		if (target.equals("portal nexus") || target.endsWith("jewellery box")) {
+			return -1; // theirs is an option, the left click only where a swap makes it so
+		}
 		for (int i = top - 1; i >= 0; i--) {
 			if (String.valueOf(MiniMenu.opBases[i]).equals(String.valueOf(MiniMenu.opBases[top])) && MiniMenu.ops[i] != null && MiniMenu.ops[i].toString().startsWith(LAST_OP + " (")) {
 				return i;
