@@ -56,6 +56,55 @@ class StealingCreationGame @JvmOverloads constructor(blueTeam: List<Player>, red
     val id = platform.live.Games.newId("stealing_creation")
     /** what each base's tables hold: item id -> count */
     val stores = mapOf(Team.BLUE to HashMap<Int, Int>(), Team.RED to HashMap<Int, Int>())
+    /** One outstanding request per player. A supplier can carry an order for a minute.
+     * A delivery goes onto the shared table and costs the ordinary withdrawal points. */
+    private class Order(val kind: Kind, val expires: Int, var carrier: Player? = null, var retry: Int = 0)
+    private val orders = linkedMapOf<Player, Order>()
+
+    internal fun request(player: Player, kind: Kind): Boolean {
+        val team = teamOf(player) ?: return false
+        if (player.isArtificial || of(player) !== this || teamAt(player.location) != team ||
+            ticksLeft <= ticksPerMinute || StealingCreation.ITEM_TABLES.values.none { kind in it }) return false
+        if (stores.getValue(team).any { (id, count) -> count > 0 && Kind.of(id)?.first == kind }) {
+            sendMessage(player, "Your team already has that on the table.")
+            return false
+        }
+        if (orders[player]?.kind != kind || ticksLeft <= orders.getValue(player).expires) {
+            orders.remove(player)
+            orders[player] = Order(kind, ticksLeft - 3 * ticksPerMinute)
+        }
+        sendMessage(player, "Requested ${kind.label.lowercase()}. Check this table when it arrives.")
+        return true
+    }
+
+    /** Take the oldest feasible request. An interrupted trip can be picked up by another supplier. */
+    internal fun orderFor(maker: Player): Kind? {
+        if (orders.isEmpty() || ticksLeft <= ticksPerMinute) return null
+        val team = teamOf(maker) ?: return null
+        orders.entries.removeIf { (owner, order) -> ticksLeft <= order.expires || teamOf(owner) == null }
+        for ((owner, order) in orders) {
+            if (teamOf(owner) != team || owner === maker) continue
+            if (order.carrier != null && ticksLeft > order.retry && teamOf(order.carrier!!) == team) {
+                if (order.carrier === maker) return order.kind
+                continue
+            }
+            if (StealingCreationKiln.usableClass(maker, order.kind) < 1) continue
+            order.carrier = maker
+            order.retry = ticksLeft - ticksPerMinute
+            return order.kind
+        }
+        return null
+    }
+
+    private fun delivered(team: Team, kind: Kind) {
+        if (orders.isEmpty()) return
+        val owner = orders.entries.firstOrNull { (owner, order) ->
+            teamOf(owner) == team && order.kind == kind && ticksLeft > order.expires
+        }?.key ?: return
+        orders.remove(owner)
+        sendMessage(owner, "Your team deposited ${kind.label.lowercase()}. Take it from the table at your base.")
+    }
+
     /** the bases' take tables by location (the table's loc id), and what each shows: item id -> its ground item on the table */
     val tables = HashMap<Location, Int>()
     private val shown = HashMap<Location, HashMap<Int, GroundItem>>()
@@ -300,6 +349,7 @@ class StealingCreationGame @JvmOverloads constructor(blueTeam: List<Player>, red
             if (!player.inventory.remove(item)) continue
             stores[team]!!.merge(item.id, item.amount, Int::plus)
             show(team, item.id)
+            delivered(team, kind)
             points += worth(kind, clazz, item.amount)
         }
         if (points == 0) sendMessage(player, "You have nothing to deposit.") else addScore(player, points, "depositing")
@@ -317,6 +367,7 @@ class StealingCreationGame @JvmOverloads constructor(blueTeam: List<Player>, red
             if (!container.remove(item)) continue
             stores[team]!!.merge(item.id, item.amount, Int::plus)
             show(team, item.id)
+            delivered(team, kind)
             points += worth(kind, clazz, item.amount)
         }
         if (points > 0) addScore(player, points, "your familiar's load sent home")
@@ -392,6 +443,8 @@ class StealingCreationGame @JvmOverloads constructor(blueTeam: List<Player>, red
 
     fun leave(p: Player, logout: Boolean) {
         teams.remove(p) ?: return
+        orders.remove(p)
+        orders.values.filter { it.carrier === p }.forEach { it.carrier = null }
         if (!logout) clearLogoutListener(p, "sc-game")  // a logout is already walking the listeners
         removeAttribute(p, ATTR)
         playing.decrementAndGet()

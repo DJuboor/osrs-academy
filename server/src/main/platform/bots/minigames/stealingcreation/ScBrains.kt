@@ -151,6 +151,14 @@ object ScBrains {
     }
 
     private fun supplier(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team) {
+        // A team order gets one kiln action and a direct trip back with the finished item.
+        val p = bot.player
+        val order = game.orderFor(p)
+        if (order != null) {
+            if (p.inventory.toArray().any { it != null && Kind.of(it.id)?.first == order })
+                return depositEach(bot, game, team)
+            if (process(bot, game, order)) return
+        }
         // tools on the table first, then the fighters' kit
         if (carriesDepositable(bot.player, toolsToo = true) && (clay(bot.player) == 0 || freeSlots(bot.player) < 4)) {
             return depositEach(bot, game, team)

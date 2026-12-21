@@ -24,6 +24,42 @@ import org.rs09.consts.Scenery
 class StealingCreationUiTest {
     companion object { init { TestUtils.preTestSetup(); content.scenery.BankChestListener().defineListeners() } }
 
+    @Test fun aRequestRequiresRealClayAndADeliveryToTheRightBase() {
+        TestUtils.getMockPlayer("sc-ask").use { buyer ->
+            TestUtils.getMockPlayer("sc-shape", isBot = true).use { maker ->
+                TestUtils.getMockPlayer("sc-other", isBot = true).use { other ->
+                    val game = StealingCreationGame(listOf(buyer, maker), listOf(other))
+                    buyer.location = game.base.transform(2, 2, 0)
+                    assertFalse(game.request(buyer, Kind.BOW))
+                    buyer.setAttribute(StealingCreationGame.ATTR, game)
+                    assertFalse(game.request(buyer, Kind.CLAY))
+                    assertTrue(game.request(buyer, Kind.BOW))
+                    assertNull(game.orderFor(maker))
+                    val clay = Kind.CLAY.item(1)
+                    maker.inventory.add(Item(clay, 2))
+                    other.inventory.add(Item(clay, 1))
+                    assertNull(game.orderFor(other))
+                    assertEquals(Kind.BOW, game.orderFor(maker))
+                    assertEquals(0, buyer.inventory.getAmount(Kind.BOW.item(1)))
+                    assertEquals(1, StealingCreationKiln.make(maker, game, Kind.BOW))
+                    val id = Kind.BOW.item(1)
+                    assertFalse(game.withdraw(buyer, id))
+                    assertTrue(game.deposit(maker, id) > 0)
+                    assertNull(game.orderFor(maker))
+                    assertFalse(game.request(buyer, Kind.BOW))
+                    assertFalse(game.withdraw(other, id))
+                    val score = game.teamScore(StealingCreationGame.Team.BLUE)
+                    assertTrue(game.withdraw(buyer, id))
+                    assertTrue(game.teamScore(StealingCreationGame.Team.BLUE) < score)
+                    assertEquals(1, buyer.inventory.getAmount(id))
+                    assertTrue(game.request(buyer, Kind.FOOD))
+                    game.ticksLeft -= 3 * core.tools.ticksPerMinute
+                    assertNull(game.orderFor(maker))
+                }
+            }
+        }
+    }
+
     @Test
     fun the_kiln_window_makes_1_4_8_or_all_of_an_item_a_click() {
         val p = TestUtils.getMockPlayer("sc-kiln")

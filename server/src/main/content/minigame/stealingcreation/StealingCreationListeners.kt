@@ -70,8 +70,20 @@ class StealingCreationListeners : InteractionListener {
             val game = StealingCreationGame.of(player) ?: return@on true
             if (!ownBase(player, game, node.location)) return@on true
             val items = tableItems(game, player, node.id)
-            if (items.isEmpty()) { sendMessage(player, "There is nothing on this table."); return@on true }
-            pickItem(player, game, items) { id -> if (Kind.of(id)!!.first.stackable) chooseAmount(player, game, id) else game.withdraw(player, id) }
+            val missing = StealingCreation.ITEM_TABLES[node.id].orEmpty().filter { kind ->
+                items.none { Kind.of(it)?.first == kind }
+            }
+            if (!player.isArtificial && missing.isNotEmpty() && game.ticksLeft > core.tools.ticksPerMinute) {
+                val store = game.stores.getValue(game.teamOf(player)!!)
+                val choices = items.map { "Take ${getItemName(it)} x${store[it]}" } + missing.map { "Request ${it.label.lowercase()}" }
+                openDialogue(player, PickDialogue("Team supplies", choices) { i ->
+                    if (StealingCreationGame.of(player) !== game || game.teamAt(node.location) != game.teamOf(player) ||
+                        !player.location.withinMaxnormDistance(node.location, 2)) return@PickDialogue
+                    if (i >= items.size) game.request(player, missing[i - items.size])
+                    else takeItem(player, game, items[i])
+                })
+            } else if (items.isEmpty()) sendMessage(player, "There is nothing on this table.")
+            else pickItem(player, game, items) { id -> takeItem(player, game, id) }
             return@on true
         }
         // academy: Take-1, Take-5, Take-X and Take-All (server/tools/cache Edits): of the table's one item, or the one picked;
@@ -259,6 +271,10 @@ class StealingCreationListeners : InteractionListener {
         if (items.size == 1) return then(items[0])
         val store = game.stores[game.teamOf(player)]!!
         openDialogue(player, PickDialogue("Take what?", items.map { "${getItemName(it)} x${store[it] ?: 0}" }) { then(items[it]) })
+    }
+
+    private fun takeItem(player: Player, game: StealingCreationGame, id: Int) {
+        if (Kind.of(id)!!.first.stackable) chooseAmount(player, game, id) else game.withdraw(player, id)
     }
 
     /** How many runes or arrows to take: 1, 5, X or All. */
