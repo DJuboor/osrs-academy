@@ -1,5 +1,6 @@
 package content.skill.agility;
 
+import org.rs09.consts.Sounds;
 import core.game.node.entity.skill.Skills;
 import content.skill.agility.AgilityHandler;
 import core.game.node.entity.Entity;
@@ -42,6 +43,7 @@ public final class SpinningBlades implements MovementHook {
 			@Override
 			public boolean pulse() {
 				sendObjectAnimation(player, l);
+				AgilitySounds.play(player, Sounds.BLADE_SWING_DOUBLE_1375);
 				if (AgilityHandler.hasFailed(player, 40, 0.15)) {
 					if (player.getSkills().getLevel(Skills.AGILITY) < 40) {
 						player.getPacketDispatch().sendMessage("You need an agility of at least 40 to get past this trap!");
@@ -51,8 +53,10 @@ public final class SpinningBlades implements MovementHook {
 						hit = 2;
 					}
 					AgilityHandler.failWalk(player, 1, player.getLocation(), start, start, Animation.create(1114), 10, hit, "You were hit by the spinning blades.").setDirection(dir);
+					AgilitySounds.play(player, Sounds.BLADE_HIT_1376);
 				} else {
 					AgilityHandler.forceWalk(player, -1, l, l.transform(dir.getStepX() << 1, dir.getStepY() << 1, 0), Animation.create(1115), 20, 26, null);
+					AgilitySounds.play(player, Sounds.JUMP_BLADES_2464);
 				}
 				player.logoutListeners.remove("spin-blades");
 				return true;

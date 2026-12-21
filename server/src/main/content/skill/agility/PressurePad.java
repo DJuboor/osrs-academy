@@ -1,5 +1,6 @@
 package content.skill.agility;
 
+import org.rs09.consts.Sounds;
 import core.game.node.entity.skill.Skills;
 import content.skill.agility.AgilityHandler;
 import core.game.node.entity.Entity;
@@ -43,6 +44,7 @@ public final class PressurePad implements MovementHook {
 			@Override
 			public boolean pulse() {
 				Graphics.send(Graphics.create(271), dest);
+				AgilitySounds.play(player, Sounds.ROOF_COLLAPSE_1384);
 				if (AgilityHandler.hasFailed(player, 20, 0.25)) {
 					if (player.getSkills().getLevel(Skills.AGILITY) < 20) {
 						player.getPacketDispatch().sendMessage("You need an agility of at least 20 to get past this trap!");
@@ -55,6 +57,7 @@ public final class PressurePad implements MovementHook {
 					;
 				} else {
 					AgilityHandler.forceWalk(player, -1, dest, dest.transform(dir.getStepX() << 1, dir.getStepY() << 1, 0), Animation.create(1115), 20, 26, null);
+					AgilitySounds.play(player, Sounds.COLLAPSE_AVOID_1379);
 				}
 				player.logoutListeners.remove("pressure-pad");
 				return true;

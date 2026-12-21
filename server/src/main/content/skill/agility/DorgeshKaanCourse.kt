@@ -1,5 +1,6 @@
 package content.skill.agility
 
+import org.rs09.consts.Sounds
 import content.data.Quests
 import core.api.*
 import core.game.global.action.SpecialLadders
@@ -102,6 +103,7 @@ class DorgeshKaanCourse : InteractionListener {
         fun fall(player: Player, over: Location) {
             breakParts(player, HEAVY); breakParts(player, DELICATE)
             AgilityHandler.fail(player, 0, floorBelow(over), Animation(764), FALL_HIT, "You fall to the cavern floor below.")
+            AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation(764).duration)
         }
 
         /** The delivery's bonus for a part taken out by [out] and brought back by [back]: (Agility, Ranged). */
@@ -184,12 +186,31 @@ class DorgeshKaanCourse : InteractionListener {
         }
         if (o.kind == Kind.TUNNEL && breakParts(player, DELICATE)) sendMessage(player, "The part you are carrying breaks in the tunnel.")
         if (o === OBSTACLES.last() && forward) setAttribute(player, ATTR_ARRIVED, AGILITY)
+        val tiles = from.getDistance(to).toInt()
         when (o.kind) {
-            Kind.CABLE -> AgilityHandler.walk(player, -1, from, to, Animation(155), o.xp, null)
-            Kind.LADDER -> AgilityHandler.walk(player, -1, from, to, Animation(662), o.xp, null)
-            Kind.WALL -> AgilityHandler.walk(player, -1, from, to, Animation(756), o.xp, null)
-            Kind.SWING -> AgilityHandler.forceWalk(player, -1, from, to, Animation(751), 50, o.xp, null, 1)
-            Kind.TUNNEL -> AgilityHandler.forceWalk(player, -1, from, to, Animation(2590), 60, o.xp, null)
+            Kind.CABLE -> {
+                AgilityHandler.walk(player, -1, from, to, Animation(155), o.xp, null)
+                AgilitySounds.across(player, Sounds.TIGHTROPE_2495, tiles)
+            }
+            Kind.LADDER -> {
+                AgilityHandler.walk(player, -1, from, to, Animation(662), o.xp, null)
+                AgilitySounds.play(player, Sounds.MONKEYBARS_ON_2474)
+                AgilitySounds.across(player, Sounds.MONKEYBARS_LOOP_2466, tiles - 1, 1)
+                AgilitySounds.play(player, Sounds.MONKEYBARS_OFF_2473, tiles)
+            }
+            Kind.WALL -> {
+                AgilityHandler.walk(player, -1, from, to, Animation(756), o.xp, null)
+                AgilitySounds.across(player, Sounds.SIDESTEP_2485, tiles)
+            }
+            Kind.SWING -> {
+                AgilityHandler.forceWalk(player, -1, from, to, Animation(751), 50, o.xp, null, 1)
+                AgilitySounds.play(player, Sounds.SWING_ACROSS_2494, 1)
+            }
+            Kind.TUNNEL -> {
+                AgilityHandler.forceWalk(player, -1, from, to, Animation(2590), 60, o.xp, null)
+                AgilitySounds.play(player, Sounds.SQUEEZE_IN_2489)
+                AgilitySounds.play(player, Sounds.SQUEEZE_OUT_2490, 2)
+            }
         }
     }
 
@@ -206,6 +227,7 @@ class DorgeshKaanCourse : InteractionListener {
         lock(player, 6)
         face(player, to)
         animate(player, 4230)
+        AgilitySounds.play(player, Sounds.CROSSBOW_2695, 1)
         queueScript(player, 3, QueueStrength.SOFT) {
             if (fails) {
                 fall(player, Location((from.x + to.x) / 2, (from.y + to.y) / 2, 3))

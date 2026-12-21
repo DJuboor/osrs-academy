@@ -1,5 +1,6 @@
 package content.skill.agility
 
+import org.rs09.consts.Sounds
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.QueueStrength
@@ -76,10 +77,12 @@ class WildernessCourse
                         val start = if (`object`.id < 2309) player.location else Location.create(2998, 3917, 0)
 						sendMessage(player, "You go through the gate and try to edge over the ridge...")
                         AgilityHandler.walk(player, -1, start, end, Animation.create(155), if (fail) 0.0 else 15.00, if (fail) "You lose your footing and fail into the wolf pit." else "You skillfully balance across the ridge...")
+                        AgilitySounds.across(player, Sounds.LOG_BALANCE_2470, start.getDistance(end).toInt())
                     }
                     9 -> {
                         if (fail) {
                             AgilityHandler.fail(player, 0, player.location.transform(if (`object`.id < 2309) -2 else 2, 0, 0), Animation.create(if (`object`.id < 2309) 771 else 771), getHitAmount(player), null)
+                            AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation.create(771).duration)
                         }
                         return fail
                     }
@@ -120,6 +123,7 @@ class WildernessCourse
                         player.teleporter.send(Location.create(3004, 3947, 0), TeleportManager.TeleportType.INSTANT, TeleportManager.WILDY_TELEPORT)
                         counter++
                         AgilityHandler.forceWalk(player, 0, Location.create(x, 3948, 0), Location.create(x, 3950, 0), Animation.create(10579), 20, 12.5, null, 5) //20
+                        AgilitySounds.play(player, Sounds.SQUEEZE_OUT_2490, 5) // the squeeze in is the crawl's own (seq 10580's frames)
                         return true
                     }
                     2 -> {
@@ -152,13 +156,14 @@ class WildernessCourse
 			sendMessage(player, "The rope is being used.")
             return
         }
-        if (AgilityHandler.hasFailed(player, 1, 0.1)) {
-            AgilityHandler.fail(player, 0, Location.create(3005, 10357, 0), null, getHitAmount(player), "You slip and fall to the pit below.")
+        if (ropeSwingFails(player, 250.0)) {
+            AgilityHandler.fail(player, 0, Location.create(3005, 10357, 0), null, ropeSwingHit(player), "You slip and fall to the pit below.")
             return
         }
         ropeDelay = GameWorld.ticks + 2
         player.packetDispatch.sendSceneryAnimation(`object`, Animation.create(497), true)
         AgilityHandler.forceWalk(player, 1, player.location, Location.create(3005, 3958, 0), Animation.create(751), 50, 20.0, "You skillfully swing across.", 1)
+        AgilitySounds.play(player, Sounds.SWING_ACROSS_2494, 1)
     }
 
     /**
@@ -177,11 +182,13 @@ class WildernessCourse
             val xp = if (stage == 5) 20.0 else 0.0
             val message = if (stage == 0) "You carefully start crossing the stepping stones..." else null
             AgilityHandler.forceWalk(player, courseIndex, start, end, anim, 10, xp, message)
+            AgilitySounds.play(player, Sounds.JUMP_2461)
             if (stage == 2 && fail) {
                 val dest = Location(3001, 3963, 0)
                 val failanim = Animation(771)
                 val hit = (player.skills.lifepoints * 0.26).toInt()
                 AgilityHandler.fail(player, -1, dest, failanim, hit, "... You lose your footing and fall into the lava.")
+                AgilitySounds.play(player, Sounds.SIZZLE_2412, failanim.duration) // 2004's wilderness_stepping_stone
                 return@queueScript stopExecuting(player)
             }
             if (stage == 5) {
@@ -202,11 +209,13 @@ class WildernessCourse
         val end = if (failed) Location.create(2998, 3945, 0) else Location.create(2994, 3945, 0)
 		sendMessage(player, "You walk carefully across the slippery log...")
         AgilityHandler.walk(player, if (failed) -1 else 3, player.location, end, Animation.create(155), if (failed) 0.0 else 20.0, if (failed) null else "You skillfully edge across the gap.")
+        AgilitySounds.across(player, Sounds.LOG_BALANCE_2470, if (failed) 4 else 8)
         if (failed) {
             GameWorld.Pulser.submit(object : Pulse(5, player) {
                 override fun pulse(): Boolean {
                     player.faceLocation(Location.create(2998, 3944, 0))
                     AgilityHandler.fail(player, 3, Location.create(2998, 10345, 0), Animation.create(770), getHitAmount(player), "You slip and fall onto the spikes below.")
+                    AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation.create(770).duration)
                     return true
                 }
             })
@@ -221,6 +230,7 @@ class WildernessCourse
      */
     private fun handleRockClimb(player: Player, `object`: Scenery) {
         AgilityHandler.forceWalk(player, 4, Location.create(2994, 3937, 0), Location.create(2994, 3933, 0), Animation.create(740), 8, 0.0, "You reach the top.")
+        AgilitySounds.play(player, Sounds.CLIMBING_LOOP_2454, 0, 6) // as the Pyramid's rock climb (the same seq 740)
         GameWorld.Pulser.submit(object : Pulse(4, player) {
             override fun pulse(): Boolean {
                 player.animator.reset()

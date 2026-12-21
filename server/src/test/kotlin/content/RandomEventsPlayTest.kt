@@ -4,6 +4,9 @@ import TestUtils
 import content.event.random.Beekeeper
 import content.event.random.EvilTwin
 import content.event.random.InstancedRandomEventBorders
+import content.event.random.MIME_SUCCESS_COUNT
+import content.event.random.MimeActivity
+import content.event.random.MimeInterface
 import content.event.random.Pinball
 import content.event.random.RandomEventInstance
 import core.api.*
@@ -47,22 +50,67 @@ class RandomEventsPlayTest {
 
     @Test fun theHiveBuildsOnlyWithEveryPartInPlaceAndTheSixthMissBringsTheBees() {
         TestUtils.getMockPlayer("beekeeperplay").use { p ->
-            val right = arrayOf(intArrayOf(140, 20), intArrayOf(137, 129), intArrayOf(139, 158), intArrayOf(143, 230))
-            setAttribute(p, "beekeeper:positions", right.map { it.copyOf() }.toTypedArray())
+            val right = Beekeeper.TARGET.map { intArrayOf(it.first, it.second) }.toTypedArray()
+            setAttribute(p, Beekeeper.ATTR_POS, right.map { it.copyOf() }.toTypedArray())
             setAttribute(p, Beekeeper.ATTR_FAILS, 0)
             Beekeeper.button(p, 3) // Build
             Assertions.assertEquals(0, getAttribute(p, Beekeeper.ATTR_FAILS, 0), "the example's stack is right")
 
-            val wrong = right.map { it.copyOf() }.toTypedArray().also { it[3][1] -= 40 }
-            setAttribute(p, "beekeeper:positions", wrong)
+            // stacked by eye with small gaps, as players do, is right too; a part under the one below it is not
+            val gaps = right.map { it.copyOf() }.toTypedArray().also { it[0][1] -= 3 * Beekeeper.STEP; it[1][1] -= 2 * Beekeeper.STEP; it[2][1] -= Beekeeper.STEP }
+            Assertions.assertTrue(Beekeeper.stacked(gaps), "small gaps between the parts are fine")
+            Assertions.assertFalse(Beekeeper.stacked(gaps.also { it[0][1] -= 2 * Beekeeper.STEP }), "a roof floating far above is not")
+            Assertions.assertFalse(Beekeeper.stacked(right.map { it.copyOf() }.toTypedArray().also { it[2][0] += 2 * Beekeeper.STEP }), "a part off to the side is not")
+            val swapped = right.map { it.copyOf() }.toTypedArray().also { it[0][1] = right[3][1] + 64; it[3][1] = right[0][1] }
+            Assertions.assertFalse(Beekeeper.stacked(swapped), "parts in the wrong order are not")
+            val wrong = right.map { it.copyOf() }.toTypedArray().also { it[3][1] -= 2 * Beekeeper.STEP }
+            setAttribute(p, Beekeeper.ATTR_POS, wrong)
             repeat(5) { Beekeeper.button(p, 3) }
             Assertions.assertEquals(5, getAttribute(p, Beekeeper.ATTR_FAILS, 0), "a part out of place is a miss")
 
-            Beekeeper.button(p, 13); Beekeeper.button(p, 4) // select the bottom part, move it down a step
-            Assertions.assertEquals(right[3][1] - 32, (getAttribute<Array<IntArray>?>(p, "beekeeper:positions", null)!!)[3][1])
+            setAttribute(p, Beekeeper.ATTR_SEL, -1)
+            Beekeeper.button(p, 2) // an arrow with nothing picked up moves nothing
+            Assertions.assertEquals(right[3][1] - 2 * Beekeeper.STEP, wrong[3][1])
+            Beekeeper.button(p, 12) // a click on any part picks up the next one, roof first, whichever box the client reports
+            Assertions.assertEquals(0, getAttribute(p, Beekeeper.ATTR_SEL, -1))
+            Beekeeper.button(p, 10); Beekeeper.button(p, 11)
+            Assertions.assertEquals(2, getAttribute(p, Beekeeper.ATTR_SEL, -1))
+            Beekeeper.button(p, 10); Beekeeper.button(p, 2); Beekeeper.button(p, 2) // the bottom part, down twice
+            Assertions.assertEquals(right[3][1], (getAttribute<Array<IntArray>?>(p, Beekeeper.ATTR_POS, null)!!)[3][1], "back in place")
+            Beekeeper.button(p, 2) // below its place its box would cover the arrows
+            Assertions.assertEquals(right[3][1], (getAttribute<Array<IntArray>?>(p, Beekeeper.ATTR_POS, null)!!)[3][1], "no lower")
+            Beekeeper.button(p, 13) // after the bottom part, the roof again
+            Assertions.assertEquals(0, getAttribute(p, Beekeeper.ATTR_SEL, -1))
 
             Beekeeper.reward(p)
             Assertions.assertTrue(amountInInventory(p, 1780) in 1..28, "noted flax")
+        }
+    }
+
+    /** Jumbled parts start apart, above the arrows, a whole number of steps from their place, never already built. */
+    @Test fun theJumbledPartsCanAllBeMovedHome() {
+        repeat(50) {
+            val pos = Beekeeper.jumble()
+            for (i in 0 until 4) {
+                Assertions.assertEquals(0, (pos[i][0] - Beekeeper.TARGET[i].first) % Beekeeper.STEP)
+                Assertions.assertEquals(0, (pos[i][1] - Beekeeper.TARGET[i].second) % Beekeeper.STEP)
+                Assertions.assertTrue(pos[i][0] >= 0 && pos[i][1] >= 0)
+            }
+            Assertions.assertTrue((0 until 4).any { pos[it][0] != Beekeeper.TARGET[it].first || pos[it][1] != Beekeeper.TARGET[it].second })
+        }
+    }
+
+    /** A player the bee keeper still holds goes back where they were taken from at login, not to the field. */
+    @Test fun theBeeKeeperLetsAHeldPlayerGoAtLogin() {
+        Assertions.assertTrue(content.event.random.RandomEvents.nonSkillList.contains(content.event.random.RandomEvents.BEEKEEPER), "given again")
+        TestUtils.getMockPlayer("beekeeperheld").use { p ->
+            val home = Location.create(3222, 3218, 0)
+            setAttribute(p, "/save:original-loc", home)
+            RandomEventInstance.makeMandatory(p, content.event.random.RandomEvents.BEEKEEPER)
+            RandomEventInstance.recapture(p)
+            Assertions.assertNull(getAttribute<String?>(p, RandomEventInstance.MANDATORY, null), "no longer held")
+            Assertions.assertNull(getAttribute<Location?>(p, "/save:original-loc", null), "sent back")
+            Assertions.assertNull(RandomEventInstance.region(p), "no field copy")
         }
     }
 
@@ -123,6 +171,44 @@ class RandomEventsPlayTest {
             Assertions.assertEquals(x to y, claw())
             EvilTwin.succeed(p)
             Assertions.assertNull(p.interfaceManager.singleTab, "the panel closed with the event")
+        }
+    }
+
+    /** The mime performs only once a newcomer stands on the stage; only a round's first pick counts, and a right pick never
+     *  carries over: a wrong pick, or none, doesn't count, and four right copies send the player home. */
+    @Test fun theMimeWaitsForThePlayerOnStageAndOnlyRightCopiesCount() {
+        val mime = MimeActivity()
+        TestUtils.getMockPlayer("mimeplay").use { p ->
+            content.event.random.lastEmote = 0
+            mime.configure()
+            TestUtils.advanceTicks(8, false)
+            Assertions.assertEquals(0, content.event.random.lastEmote, "nobody on stage: the mime waits")
+
+            setAttribute(p, "/save:original-loc", Location.create(3222, 3218, 0))
+            mime.areaEnter(p)
+            var t = 0
+            while (content.event.random.lastEmote == 0 && t++ < 30) TestUtils.advanceTicks(1, false)
+            Assertions.assertEquals(mime.activeLocation, p.location, "the player stands on the stage before the mime's first emote")
+
+            val iface = MimeInterface()
+            fun button(right: Boolean) = MimeActivity.MimeEmote.values().first { (it.anim == content.event.random.lastEmote) == right }.buttonId
+            fun waitFor(open: Boolean) { var n = 0; while ((p.interfaceManager.opened?.id == 188) != open && n++ < 40) TestUtils.advanceTicks(1, false) }
+            fun round(pick: List<Boolean>): Int {
+                waitFor(true)
+                pick.forEach { iface.handle(p, null, 0, button(it), -1, -1) }
+                waitFor(false)
+                TestUtils.advanceTicks(12, false) // past the round's end
+                return getAttribute(p, MIME_SUCCESS_COUNT, 0)
+            }
+            Assertions.assertEquals(0, round(listOf(false, true)), "a wrong pick fails the round; a second pick is not taken")
+            Assertions.assertEquals(1, round(listOf(true)), "a right copy counts")
+            Assertions.assertEquals(1, round(listOf(false)), "the right copy before doesn't carry over")
+            Assertions.assertEquals(1, round(listOf()), "no pick, no count")
+            Assertions.assertEquals(2, round(listOf(true)))
+            Assertions.assertEquals(3, round(listOf(true)))
+            Assertions.assertEquals(0, round(listOf(true)), "the fourth right copy ends the event")
+            TestUtils.advanceTicks(6, false)
+            Assertions.assertNull(getAttribute<Location?>(p, "/save:original-loc", null), "sent back home")
         }
     }
 }

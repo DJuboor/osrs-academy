@@ -16,6 +16,7 @@ import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
+import org.rs09.consts.Sounds;
 
 /**
  * The brimhaven course handling plugin.
@@ -36,9 +37,12 @@ public final class BrimhavenCourse extends OptionHandler {
 			Location end = object.getLocation().transform(-dir.getStepX() * 3, -dir.getStepY() * 3, 0);
 			if (AgilityHandler.hasFailed(player, 1, 0.1)) {
 				AgilityHandler.failWalk(player, 2, start, start.transform(-dir.getStepX(), -dir.getStepY(), 0), player.getLocation().transform(0, 0, -3), Animation.create(1105), 26, getHitAmount(player), "You missed the rope!").setEndAnimation(Animation.RESET);
+				AgilitySounds.play(player, Sounds.JUMP_NO_LAND_2467, 2);
+				AgilitySounds.play(player, Sounds.FALL_LAND_2455, 3);
 				return true;
 			}
 			AgilityHandler.forceWalk(player, -1, start, end, Animation.create(751), 25, getExp(player, 20.0), null);
+			AgilitySounds.play(player, Sounds.SWING_ACROSS_2494);
 			GameWorld.getPulser().submit(new Pulse(1, player) {
 				boolean finish;
 
@@ -72,9 +76,11 @@ public final class BrimhavenCourse extends OptionHandler {
 				end = start.transform(dir);
 				AgilityHandler.failWalk(player, 2, start, end, end, Animation.create(1106), 15, getHitAmount(player), "You lost your balance!");
 				AgilityHandler.forceWalk(player, -1, end, player.getLocation(), ForceMovement.WALK_ANIMATION, 10, 0.0, null, 4);
+				AgilitySounds.play(player, Sounds.FALL_LAND_2455, 3);
 				return true;
 			}
 			AgilityHandler.forceWalk(player, -1, start, start.transform(dir.getStepX() * 3, dir.getStepY() * 3, 0), Animation.create(1252), 6, getExp(player, 8.0), null);
+			AgilitySounds.play(player, Sounds.CLIMB_WALL_2453); // as the Pyramid's low wall (the same seq 1252)
 			return true;
 		case 3553:
 		case 3557:
@@ -130,6 +136,7 @@ public final class BrimhavenCourse extends OptionHandler {
 		player.getAppearance().setAnimations(Animation.create(1118 + m));
 		player.getAppearance().sync();
 		AgilityHandler.climb(player, -1, new Animation(1117 + m), start.transform(dir), 0.0, null);
+		AgilitySounds.play(player, Sounds.HANDHOLDS_GRAB_2456);
 		player.logoutListeners.put("brimcourse", p -> {
 			p.setLocation(start);
 			return Unit.INSTANCE;
@@ -145,6 +152,7 @@ public final class BrimhavenCourse extends OptionHandler {
 						player.getAppearance().setAnimations();
 						player.getAppearance().sync();
 						AgilityHandler.fail(player, 2, last.transform(0, 0, -3), Animation.create(1119 + m), getHitAmount(player), "You missed a hand hold!");
+						AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation.create(1119 + m).getDuration());
 						player.logoutListeners.remove("brimcourse");
 						return true;
 					}
@@ -152,11 +160,13 @@ public final class BrimhavenCourse extends OptionHandler {
 					player.getAppearance().setAnimations();
 					player.getAppearance().sync();
 					AgilityHandler.forceWalk(player, -1, last, last.transform(dir), Animation.create(1120 + m), 5, getExp(player, 22.0), null, faceDirection);
+					AgilitySounds.play(player, Sounds.HANDHOLDS_OFF_2460);
 					player.logoutListeners.remove("brimcourse");
 					return true;
 				}
 				player.logoutListeners.remove("brimcourse");
 				AgilityHandler.forceWalk(player, -1, last, last = last.transform(dir), Animation.create(1118 + m), 5, 0.0, null, faceDirection);
+				AgilitySounds.play(player, Sounds.HANDHOLDS_GRAB2_2457);
 				return false;
 			}
 		});
@@ -173,6 +183,8 @@ public final class BrimhavenCourse extends OptionHandler {
 		if (failed) {
 			Location end = player.getLocation().transform(dir);
 			AgilityHandler.forceWalk(player, -1, player.getLocation(), end, Animation.create(762), 10, 0.0, null);
+			AgilitySounds.play(player, Sounds.TIGHTROPE_2495);
+			AgilitySounds.play(player, Sounds.FALL_LAND_2455, 2 + Animation.create(764).getDuration());
 			GameWorld.getPulser().submit(new Pulse(2, player) {
 				@Override
 				public boolean pulse() {
@@ -184,6 +196,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			return;
 		}
 		AgilityHandler.walk(player, -1, player.getLocation(), player.getLocation().transform(dir.getStepX() * 7, dir.getStepY() * 7, 0), Animation.create(155), getExp(player, 10.0), null);
+		AgilitySounds.across(player, Sounds.TIGHTROPE_2495, 7);
 	}
 
 	/**
@@ -197,6 +210,7 @@ public final class BrimhavenCourse extends OptionHandler {
 		player.getAppearance().setAnimations(Animation.create(745));
 		final Location start = player.getLocation();
 		ForceMovement.run(player, start.transform(dir), start.transform(dir.getStepX() << 1, dir.getStepY() << 1, 0), Animation.create(742), Animation.create(744));
+		AgilitySounds.play(player, Sounds.MONKEYBARS_ON_2474);
 		player.logoutListeners.put("brimcourse", p -> {
 			p.setLocation(start);
 			return Unit.INSTANCE;
@@ -215,16 +229,19 @@ public final class BrimhavenCourse extends OptionHandler {
 					}
 					setDelay(7);
 					AgilityHandler.walk(player, -1, player.getLocation().transform(dir), player.getLocation().transform(dir.getStepX() * 7, dir.getStepY() * 7, 0), Animation.create(662), 0.0, null);
+					AgilitySounds.across(player, Sounds.MONKEYBARS_LOOP_2466, 6);
 				} else if (count == 2) {
 					if (failed) {
 						player.getAppearance().setAnimations();
 						player.getAppearance().sync();
 						AgilityHandler.fail(player, 2, player.getLocation().transform(0, 0, -3), Animation.create(768), getHitAmount(player), "You missed a hand hold!");
+						AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation.create(768).getDuration());
 						player.logoutListeners.remove("brimcourse");
 						return true;
 					}
 					player.logoutListeners.remove("brimcourse");
 					AgilityHandler.forceWalk(player, -1, player.getLocation(), player.getLocation().transform(dir), Animation.create(743), 10, getExp(player, 14.0), null);
+					AgilitySounds.play(player, Sounds.MONKEYBARS_OFF_2473);
 					return true;
 				}
 				return false;
@@ -250,6 +267,7 @@ public final class BrimhavenCourse extends OptionHandler {
 				public boolean pulse() {
 					Direction d = Direction.get((dir.toInteger() + 1) % 4);
 					AgilityHandler.fail(player, 1, player.getLocation().transform(d.getStepX(), d.getStepY(), -3), Animation.create(761 - diff), getHitAmount(player), "You lost your balance!");
+					AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation.create(761 - diff).getDuration());
 					return true;
 				}
 			});
@@ -258,6 +276,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			end = object.getLocation().transform(dir.getStepX() * 6, dir.getStepY() * 6, 0);
 		}
 		AgilityHandler.walk(player, -1, player.getLocation(), end, Animation.create(157 - diff), getExp(player, xp), null);
+		AgilitySounds.across(player, Sounds.BALANCING_LEDGE_2451, xp > 0.0 ? 6 : 2);
 	}
 
 	/**
@@ -273,6 +292,9 @@ public final class BrimhavenCourse extends OptionHandler {
 		if (object.getCharge() == 500) { // Plank is broken
 			player.lock(7);
 			AgilityHandler.walk(player, -1, start, start.transform(dir.getStepX() * 2, dir.getStepY() * 2, 0), new Animation(1426), 0.0, null);
+			AgilitySounds.across(player, Sounds.PLANKWALK_2480, 2);
+			AgilitySounds.play(player, Sounds.PLANK_BREAK_2479, 3);
+			AgilitySounds.play(player, Sounds.FALL_LAND_2455, 3 + Animation.create(768).getDuration());
 			GameWorld.getPulser().submit(new Pulse(3) {
 				boolean finish;
 
@@ -291,6 +313,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			return;
 		}
 		AgilityHandler.walk(player, -1, start, end, Animation.create(1426), getExp(player, 6.0), null);
+		AgilitySounds.across(player, Sounds.PLANKWALK_2480, 7);
 	}
 
 	/**
@@ -301,6 +324,7 @@ public final class BrimhavenCourse extends OptionHandler {
 	private static void handlePillarObstacle(final Player player, Scenery object) {
 		final Direction dir = Direction.getLogicalDirection(player.getLocation(), object.getLocation());
 		AgilityHandler.forceWalk(player, -1, player.getLocation(), object.getLocation(), Animation.create(741), 10, 0, null);
+		AgilitySounds.play(player, Sounds.JUMP_2461);
 		final Location start = player.getLocation();
 		player.logoutListeners.put("brimcourse", p -> {
 			p.setLocation(start);
@@ -317,10 +341,12 @@ public final class BrimhavenCourse extends OptionHandler {
 					player.unlock();
 					player.lock(2);
 					AgilityHandler.fail(player, 2, player.getLocation().transform(d.getStepX() << 1, d.getStepY() << 1, -3), Animation.create(764), getHitAmount(player), "You lost your balance!");
+					AgilitySounds.play(player, Sounds.FALL_LAND_2455, Animation.create(764).getDuration());
 					player.logoutListeners.remove("brimcourse");
 					return true;
 				}
 				AgilityHandler.forceWalk(player, -1, player.getLocation(), player.getLocation().transform(dir), Animation.create(741), 10, count == 5 ? getExp(player, 18.0) : 0, null);
+				AgilitySounds.play(player, Sounds.JUMP_2461);
 				player.logoutListeners.remove("brimcourse");
 				return ++count == 6;
 			}
@@ -338,6 +364,8 @@ public final class BrimhavenCourse extends OptionHandler {
 		if (failed) {
 			Location end = player.getLocation().transform(dir);
 			AgilityHandler.forceWalk(player, -1, player.getLocation(), end, Animation.create(762), 10, 0.0, null);
+			AgilitySounds.play(player, Sounds.LOG_BALANCE_2470);
+			AgilitySounds.play(player, Sounds.FALL_LAND_2455, 2 + Animation.create(764).getDuration());
 			GameWorld.getPulser().submit(new Pulse(2, player) {
 				@Override
 				public boolean pulse() {
@@ -349,6 +377,7 @@ public final class BrimhavenCourse extends OptionHandler {
 			return;
 		}
 		AgilityHandler.walk(player, -1, player.getLocation(), player.getLocation().transform(dir.getStepX() * 7, dir.getStepY() * 7, 0), Animation.create(155), getExp(player, 12.0), null);
+		AgilitySounds.across(player, Sounds.LOG_BALANCE_2470, 7);
 	}
 
 	@Override

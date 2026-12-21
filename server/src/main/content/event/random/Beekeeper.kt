@@ -11,7 +11,6 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -54,10 +53,8 @@ class BeekeeperNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC
         }
     }
 
-    override fun mandatoryInstanceRecapture(player: Player) {
-        teleport(player, Beekeeper.enter(player), TeleportManager.TeleportType.INSTANT)
-        sendMessage(player, "The bee keeper still needs your help building a new hive.")
-    }
+    /** A player held here goes back where they were taken from at login, not to the field. */
+    override fun mandatoryInstanceRecapture(player: Player) = Beekeeper.release(player)
 }
 
 object Beekeeper {
@@ -65,22 +62,41 @@ object Beekeeper {
     /** The four parts (models 16036, 16025, 16022, 16034), top to bottom as the EXAMPLE box stacks them. */
     private val PARTS = intArrayOf(10, 11, 12, 13)
     private val PART_SIZE = arrayOf(120 to 96, 126 to 112, 122 to 128, 114 to 112)
-    /** Where each part belongs: a column in the middle of the screen, spaced as the example hive. */
-    private val TARGET = arrayOf(140 to 20, 137 to 129, 139 to 158, 143 to 230)
-    private const val LEFT = 1
-    private const val UP = 2
+    private val PART_NAME = arrayOf("the roof", "the top layer", "the middle layer", "the bottom layer")
+    /**
+     * Where each part belongs: stacked as the EXAMPLE box stacks them (its spacing scaled from its zoom 900 to the parts'
+     * 800), centred between the rack's posts in the middle of the screen (x 190-322, read from model 16033 as component
+     * 0 draws it) and resting above the arrows. A part's model is drawn at the centre of its box.
+     */
+    val TARGET = arrayOf(196 to 60, 192 to 99, 194 to 104, 197 to 142)
+    /** The buttons under the rack, as they are drawn: up, down, Build, left, right. */
+    private const val UP = 1
+    private const val DOWN = 2
     private const val BUILD = 3
-    private const val DOWN = 4
+    private const val LEFT = 4
     private const val RIGHT = 5
     private const val CLOSE = 25
-    private const val STEP = 8
-    private const val TOLERANCE = 12
+    const val STEP = 16
+    /**
+     * Where each part's model shows inside its box, top and bottom (from the models as the screen draws them).
+     * The hive counts as built when the parts stand in the example's order, one under the other, centred on the rack:
+     * gaps of up to two arrow steps between parts are fine (players stack them by eye), parts may not cover each other.
+     */
+    private val SHOWS = arrayOf(25 to 68, 27 to 54, 50 to 78, 38 to 74)
+    private const val CENTRE_SLACK = STEP
+    private const val MOST_OVERLAP = 4
+    private const val MOST_GAP = 2 * STEP + 4
+    /** A part's box (bigger than the part) must stay above the arrows (y 258), or its click would hide them. */
+    private const val LOWEST = 254
+    private const val WIDTH = 522
+    /** Where the jumbled parts start (box centres): two each side of the rack, never over another part's model. */
+    private val LOOSE = arrayOf(70 to 60, 70 to 190, 390 to 60, 390 to 140)
 
     private val FIELD = Location.create(1927, 5045, 0)
     private val KEEPER_AT = Location.create(1928, 5046, 0)
 
-    private const val ATTR_POS = "beekeeper:positions"
-    private const val ATTR_SEL = "beekeeper:selected"
+    const val ATTR_POS = "beekeeper:positions"
+    const val ATTR_SEL = "beekeeper:selected"
     const val ATTR_FAILS = "beekeeper:fails"
 
     fun enter(player: Player): Location {
@@ -95,15 +111,34 @@ object Beekeeper {
 
     fun inField(player: Player) = getAttribute<String?>(player, RandomEventInstance.MANDATORY, null) == RandomEvents.BEEKEEPER.name
 
+    /** Each part on a loose spot of its own, a whole number of arrow steps from where it belongs. */
+    fun jumble(): Array<IntArray> {
+        val spots = LOOSE.toList().shuffled()
+        return Array(4) { i ->
+            val (w, h) = PART_SIZE[i]
+            val (cx, cy) = spots[i]
+            intArrayOf(snap(cx - w / 2, TARGET[i].first, WIDTH - w), snap(cy - h / 2, TARGET[i].second, LOWEST - h))
+        }
+    }
+
+    /** [want] moved onto the grid of steps through [target], kept within 0..[max]. */
+    private fun snap(want: Int, target: Int, max: Int): Int {
+        var v = target + Math.round((want - target) / STEP.toDouble()).toInt() * STEP
+        while (v < 0) v += STEP
+        while (v > max) v -= STEP
+        return v
+    }
+
     fun open(player: Player) {
         var pos = getAttribute<Array<IntArray>?>(player, ATTR_POS, null)
         if (pos == null) {
-            pos = Array(4) { intArrayOf(RandomFunction.random(10, 380), RandomFunction.random(10, 220)) }
+            pos = jumble()
             setAttribute(player, ATTR_POS, pos)
         }
         openInterface(player, IFACE)
         for (i in PARTS.indices) place(player, i, pos[i])
-        setAttribute(player, ATTR_SEL, 0)
+        setAttribute(player, ATTR_SEL, -1)
+        sendMessage(player, "Click any part of the hive to pick up the next part; chat names it. Move it with the arrows and Build when it looks like the example.")
     }
 
     private fun place(player: Player, part: Int, at: IntArray) =
@@ -112,29 +147,59 @@ object Beekeeper {
     fun button(player: Player, button: Int) {
         val pos = getAttribute<Array<IntArray>?>(player, ATTR_POS, null) ?: return
         val part = PARTS.indexOf(button)
-        if (part >= 0) { setAttribute(player, ATTR_SEL, part); return }
-        val sel = getAttribute(player, ATTR_SEL, 0)
-        when (button) {
-            LEFT -> pos[sel][0] = maxOf(0, pos[sel][0] - STEP)
-            RIGHT -> pos[sel][0] = minOf(522 - PART_SIZE[sel].first, pos[sel][0] + STEP)
-            UP -> pos[sel][1] = maxOf(0, pos[sel][1] - STEP)
-            DOWN -> pos[sel][1] = minOf(351 - PART_SIZE[sel].second, pos[sel][1] + STEP)
-            BUILD -> { build(player, pos); return }
-            CLOSE -> { closeInterface(player); return }
+        if (part >= 0) {
+            // A part's click box is much bigger than the part, and on the rack the boxes lie over each other, so the
+            // client often reports a different part than the one clicked. A click on any part picks up the next one,
+            // roof first, and chat names it.
+            val pick = (getAttribute(player, ATTR_SEL, -1) + 1) % PARTS.size
+            setAttribute(player, ATTR_SEL, pick)
+            sendMessage(player, "You pick up ${PART_NAME[pick]}.")
+            return
+        }
+        if (button == BUILD) { build(player, pos); return }
+        if (button == CLOSE) { closeInterface(player); return }
+        val (dx, dy) = when (button) {
+            UP -> 0 to -STEP
+            DOWN -> 0 to STEP
+            LEFT -> -STEP to 0
+            RIGHT -> STEP to 0
             else -> return
         }
+        val sel = getAttribute(player, ATTR_SEL, -1)
+        if (sel !in PARTS.indices) { sendMessage(player, "Click a part of the hive first."); return }
+        val x = pos[sel][0] + dx
+        val y = pos[sel][1] + dy
+        if (x < 0 || y < 0 || x > WIDTH - PART_SIZE[sel].first || y > LOWEST - PART_SIZE[sel].second) {
+            sendMessage(player, "It won't go any further that way.")
+            return
+        }
+        pos[sel][0] = x
+        pos[sel][1] = y
         place(player, sel, pos[sel])
     }
 
     private fun build(player: Player, pos: Array<IntArray>) {
         closeInterface(player)
-        val right = pos.indices.all { kotlin.math.abs(pos[it][0] - TARGET[it].first) <= TOLERANCE && kotlin.math.abs(pos[it][1] - TARGET[it].second) <= TOLERANCE }
+        val right = stacked(pos)
         val keeper = keeper(player) ?: NPC(NPCs.BEE_KEEPER_4416)
         if (right) { openDialogue(player, BeekeeperDoneDialogue(), keeper); return }
         val fails = getAttribute(player, ATTR_FAILS, 0) + 1
         setAttribute(player, ATTR_FAILS, fails)
         if (fails >= 6) { openDialogue(player, BeekeeperBeesDialogue(), keeper); return }
         openDialogue(player, BeekeeperWrongDialogue(6 - fails), keeper)
+    }
+
+    /** The parts stand like the example: in order, centred on the rack, touching or nearly. */
+    fun stacked(pos: Array<IntArray>): Boolean {
+        val centre = TARGET[0].first + PART_SIZE[0].first / 2
+        for (i in pos.indices) {
+            if (kotlin.math.abs(pos[i][0] + PART_SIZE[i].first / 2 - centre) > CENTRE_SLACK) return false
+            if (i == 0) continue
+            val above = pos[i - 1][1] + SHOWS[i - 1].second
+            val top = pos[i][1] + SHOWS[i].first
+            if (top < above - MOST_OVERLAP || top > above + MOST_GAP) return false
+        }
+        return true
     }
 
     fun reward(player: Player) {
@@ -161,6 +226,13 @@ object Beekeeper {
                 }
             }
         }
+    }
+
+    /** Ends the event with no reward and puts the player back where the bee keeper found them. */
+    fun release(player: Player) {
+        cleanup(player)
+        returnPlayer(player)
+        sendMessage(player, "The bee keeper teleports you away.")
     }
 
     private fun cleanup(player: Player) {
@@ -224,11 +296,14 @@ class BeekeeperAgainDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             0 -> npcl(FacialExpression.NEUTRAL, "Ready to try again?").also { stage++ }
-            1 -> options("First remind me of what I'm doing.", "Yeah, let me get on with it.").also { stage++ }
+            1 -> options("First remind me of what I'm doing.", "Yeah, let me get on with it.", "I'd like to leave, please.").also { stage++ }
             2 -> when (buttonID) {
                 1 -> playerl(FacialExpression.ASKING, "First remind me of what I'm doing.").also { stage = 10 }
+                3 -> playerl(FacialExpression.NEUTRAL, "I'd like to leave, please.").also { stage = 30 }
                 else -> playerl(FacialExpression.NEUTRAL, "Yeah, let me get on with it.").also { stage = 20 }
             }
+            30 -> npcl(FacialExpression.NEUTRAL, "Oh, very well. I'll find someone else to help.").also { stage++ }
+            31 -> { end(); Beekeeper.release(player!!) }
             10 -> npcl(FacialExpression.NEUTRAL, "All the parts of the beehive are jumbled up. You've got to put them in the correct order for building a hive.").also { stage = 20 }
             20 -> { end(); Beekeeper.open(player!!) }
         }

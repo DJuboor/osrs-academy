@@ -1,5 +1,6 @@
 package content.skill.agility;
 
+import org.rs09.consts.Sounds;
 import core.game.component.Component;
 import core.game.global.action.ClimbActionHandler;
 import core.game.interaction.Option;
@@ -61,6 +62,9 @@ public final class BrimhavenArena extends MapZone implements Plugin<Object> {
      * If the saw blade is currently active.
      */
     public static boolean sawBladeActive;
+
+    /** The three saw blades' tiles. */
+    private static final Location[] SAWS = { Location.create(2788, 9579, 3), Location.create(2783, 9551, 3), Location.create(2761, 9584, 3) };
 
     /**
      * Constructs a new {@code BrimhavenArena} {@code Object}.
@@ -137,6 +141,7 @@ public final class BrimhavenArena extends MapZone implements Plugin<Object> {
                     return true;
                 }
                 player.setAttribute("brim-tagged", true);
+                AgilitySounds.play(player, Sounds.PILLARTAG_1385);
                 int tags = player.getAttribute("brim-tagcount", 0) + 1;
                 player.setAttribute("brim-tagcount", tags);
                 setVarp(player, 309, 4);
@@ -250,6 +255,10 @@ public final class BrimhavenArena extends MapZone implements Plugin<Object> {
                 if (GameWorld.getTicks() % ticks == 0) {
                     sawBladeActive = !sawBladeActive;
                     if (sawBladeActive) {
+                        // academy: each saw is heard rising and spinning around it
+                        for (Location saw : SAWS) {
+                            playGlobalAudio(saw, Sounds.SAW_RISE_AND_SPIN_1386);
+                        }
                         Scenery object = RegionManager.getObject(2788, 9579, 3);
                         SceneryBuilder.replace(object, object.transform(3567, object.getRotation(), 10), ticks);
                         object = RegionManager.getObject(2789, 9579, 3);

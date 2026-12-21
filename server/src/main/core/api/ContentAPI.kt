@@ -3450,19 +3450,6 @@ fun calculateDragonfireMaxHit(entity: Entity, maxDamage: Int, wyvern: Boolean = 
         hasShield = hasDragonfireShieldProtection(entity, wyvern)
         hasPotion = !wyvern && hasTimerActive<DragonFireImmunity>(entity)
         hasPrayer = entity.prayer.get(PrayerType.PROTECT_FROM_MAGIC)
-
-        if (sendMessage) {
-            var message = "You are horribly burnt by the ${if (wyvern) "icy" else "fiery"} breath."
-            if (hasShield && hasPotion)
-                message = "Your potion and shield fully absorb the ${if (wyvern) "icy" else "fiery"} breath."
-            else if (hasShield)
-                message = "Your shield absorbs most of the ${if (wyvern) "icy" else "fiery"} breath."
-            else if (hasPotion)
-                message = "Your potion absorbs some of the fiery breath."
-            else if (hasPrayer)
-                message = "Your prayer absorbs some of the ${if (wyvern) "icy" else "fiery"} breath."
-            sendMessage(entity, message)
-        }
     } else {
         val dragonfireTokens = entity.getDragonfireProtection(!wyvern)
         hasShield = dragonfireTokens and 0x2 != 0
@@ -3480,7 +3467,24 @@ fun calculateDragonfireMaxHit(entity: Entity, maxDamage: Int, wyvern: Boolean = 
             effectiveDamage -= 0.1 * maxDamage
     }
 
-    return Math.max(unprotectableDamage, effectiveDamage.toInt())
+    val maxHit = Math.max(unprotectableDamage, effectiveDamage.toInt())
+
+    if (entity is Player && sendMessage) {
+        val breath = if (wyvern) "icy" else "fiery"
+        var message = "You are horribly burnt by the $breath breath."
+        // "fully" only when nothing can get through: Elvarg's breath and the King Black Dragon's other breaths still can
+        if (hasShield && hasPotion)
+            message = if (maxHit > 0) "Your potion and shield absorb most of the $breath breath." else "Your potion and shield fully absorb the $breath breath."
+        else if (hasShield)
+            message = "Your shield absorbs most of the $breath breath."
+        else if (hasPotion)
+            message = "Your potion absorbs some of the fiery breath."
+        else if (hasPrayer)
+            message = "Your prayer absorbs some of the $breath breath."
+        sendMessage(entity, message)
+    }
+
+    return maxHit
 }
 
 /**

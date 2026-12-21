@@ -1,5 +1,6 @@
 package content.skill.agility;
 
+import org.rs09.consts.Sounds;
 import core.game.node.entity.skill.Skills;
 import content.skill.agility.AgilityHandler;
 import core.game.node.entity.Entity;
@@ -55,11 +56,13 @@ public final class DartTrap implements MovementHook {
 							player.getPacketDispatch().sendMessage("You need an agility of at least 40 to get past this trap!");
 						}
 						Projectile.create(startProj, l, 270, 0, 10, 46, 85, 5, 11).send();
+						AgilitySounds.play(player, Sounds.DART_FIRE_1380);
 						setDelay(3);
 					} else {
 						PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.POSITION, startProj.getX() + (dir.getStepX() * 4), startProj.getY() + (dir.getStepY() * 4), 350, 1, 100));
 						PacketRepository.send(CameraViewPacket.class, new CameraContext(player, CameraType.ROTATION, l.getX(), l.getY(), 350, 1, 100));
 						Projectile.create(startProj, l.transform(-dir.getStepX() * 4, -dir.getStepY() * 4, 0), 270, 0, 0, 46, 200, 5, 11).send();
+						AgilitySounds.play(player, Sounds.DART_FIRE_1380);
 					}
 				} else if (count == 2) {
 					if (failed) {
@@ -69,6 +72,7 @@ public final class DartTrap implements MovementHook {
 						}
 						setDelay(1);
 						AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(1114), 10, hit, null).setDirection(dir);
+						AgilitySounds.play(player, Sounds.DART_FIRE_HIT_1382);
 					} else {
 						if (dir.toInteger() % 2 != 0) {
 							int mod = dir == Direction.WEST ? -1 : 1;
@@ -81,6 +85,7 @@ public final class DartTrap implements MovementHook {
 						}
 						player.lock(7);
 						player.animate(new Animation(1110, 20));
+						AgilitySounds.play(player, Sounds.DART_FIRE_AVOID_1378);
 						setDelay(5);
 					}
 				} else if (count == 3) {

@@ -135,6 +135,20 @@ public abstract class AgilityCourse extends OptionHandler {
 	 * @param player The player.
 	 * @return The amount of damage.
 	 */
+	/**
+	 * academy: whether a rope swing is missed, by the OSRS wiki's success chart for it (Jagex's numbers, out of 256 from
+	 * level 1 to 99: 200 to [high], 280 at the Barbarian Outpost, 250 in the Wilderness), at the current Agility level.
+	 */
+	protected static boolean ropeSwingFails(Player player, double high) {
+		double success = core.tools.RandomFunction.getSkillSuccessChance(200.0, high, player.getSkills().getLevel(Skills.AGILITY));
+		return core.tools.RandomFunction.random(0.0, 100.0) >= success;
+	}
+
+	/** academy: a missed rope swing's damage, as the OSRS wiki gives it: floor(hitpoints x 3/20) + 1. */
+	protected static int ropeSwingHit(Player player) {
+		return player.getSkills().getLifepoints() * 3 / 20 + 1;
+	}
+
 	protected static int getHitAmount(Player player) {
 		int hit = player.getSkills().getLifepoints() / 12;
 		if (hit < 2) {
