@@ -10,6 +10,7 @@ import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.EntityFlag
 import core.game.world.update.flag.context.ChatMessage
+import platform.bots.minigames.Arms
 import platform.bots.minigames.BotBudget
 import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
@@ -44,7 +45,8 @@ enum class DuelRole {
  * each other at close combat levels, friendly or staked, under a rule set both can fight with. They accept a person's
  * challenge, friendly or staked (matching the person's stake with their own coins), and now and then challenge a person
  * near their level. The duel itself is [DuelFight]. A bot logs out after a few duels or a spell of standing about, and
- * the whole crowd logs out a few minutes after the last person leaves.
+ * the whole crowd logs out a few minutes after the last person leaves. Half the crowd is of the levels of the people who
+ * are there, a bell curve about them with a maxed duellist in it ([Levels.matched]); the rest are the arena's own mix.
  *
  * Money (rule E9: staking is real, and it is not a fountain). A bot's purse is [purseFor]: 5k to 2M by combat level.
  * The crowd's first fill arrives with its purses; after that every coin a bot is given, a newcomer's purse or a top-up
@@ -72,6 +74,9 @@ object DuelArenaBots : PopulationController("duel") {
     val ROLES = RoleMix(listOf(DuelRole.MAIN to 45, DuelRole.PURE to 20, DuelRole.TANK to 15, DuelRole.RANGER to 20))
     val BANDS = listOf(30 to 20, 55 to 30, 75 to 30, 95 to 20)
 
+    /** ticks between bots leaving to make room for one of a person's level */
+    private const val MAKE_ROOM = 20
+
     private var nextBotDuel = 0
     private var nextPersonChallenge = 600
     private var nextChat = 0
@@ -83,11 +88,53 @@ object DuelArenaBots : PopulationController("duel") {
         ?: ServerConfigParser.tomlData?.getLong("world.minigame_bots_duel", CROWD.toLong())?.toInt() ?: CROWD
 
     // the staged live check (Seats.staged): the competences drawn evenly, so each meets its own often enough to read
-    override fun newProfile(): BotProfile = profile(ROLES.roll(), if (platform.rl.Seats.staged(key)) Competence.values().random() else null)
+    override fun newProfile(): BotProfile {
+        val c = if (platform.rl.Seats.staged(key)) Competence.values().random() else null
+        nextPlace = open()
+        val want = nextPlace?.let { Levels.matched(near(), it) } ?: return profile(ROLES.roll(), c)
+        return matched(want, c)
+    }
 
-    /** A dueller of [role]: its levels from one of the [BANDS], the gear tier those levels wear, a competence. */
-    fun profile(role: DuelRole, competence: Competence? = null): BotProfile {
-        val centre = pick(BANDS) { it.second }.first
+    // ---- levels: duellists for the people who are here ----------------------------------------------------------
+
+    private fun near() = people().filter { NEAR.insideBorder(it) }
+    /** the place the next bot takes among those built around the people here ([Levels.matched]), if one is open */
+    private var nextPlace: Int? = null
+    /** half the crowd is built around the people who are here, one of them maxed; the rest keep the arena's own mix */
+    private fun places() = wanted / 2
+
+    /** How far a duellist may be off the combat level its place asks and still hold it. */
+    private const val PLACE_SLACK = 6
+
+    /** Whether [b] holds its place: it was built for a level that place still asks. */
+    private fun holds(b: MinigameBot, people: List<Player>): Boolean {
+        val want = Levels.matched(people, b.memory["place"] as? Int ?: return false) ?: return false
+        return Math.abs(cb(b.player) - want) <= PLACE_SLACK
+    }
+
+    /** The place to fill next, the maxed one before the rest, or null with nobody here to build around or every place held. */
+    private fun open(): Int? {
+        val people = near().ifEmpty { return null }
+        val held = bots.filter { !it.retiring && holds(it, people) }.mapTo(HashSet()) { it.memory["place"] as Int }
+        return (0 until places()).filter { it !in held }.minByOrNull { if (Levels.maxed(it)) -1 else it }
+    }
+
+    /** With a place open and the crowd full, one idle bot that holds none logs out, and the next to log in takes the place. */
+    private fun makeRoom() {
+        if (open() == null || bots.any { it.retiring } || bots.size < wanted) return
+        val people = near()
+        bots.filter { idle(it) && !holds(it, people) }.randomOrNull()?.let { it.gamesPlayed = it.gamesToPlay }
+    }
+
+    /** A dueller whose combat level comes out about [combat], of a role that can: a maxed one has every level at 99. */
+    private fun matched(combat: Int, competence: Competence?): BotProfile {
+        if (combat >= Levels.MAXED) return BotProfile(DuelRole.MAIN.name, Levels.maxed(), 7, 0.6, competence ?: Competence.roll())
+        return (1..60).map { profile(ROLES.roll(), competence, Levels.centreFor(combat) + Random.nextInt(-8, 9)) }.minByOrNull { Math.abs(Levels.combatOf(it.levels) - combat) }!!
+    }
+
+    /** A dueller of [role]: its levels about [around] (one of the [BANDS]), the gear tier those levels wear, a competence. */
+    fun profile(role: DuelRole, competence: Competence? = null, around: Int? = null): BotProfile {
+        val centre = around?.coerceIn(1, 99) ?: pick(BANDS) { it.second }.first
         val levels = HashMap(Levels.combat(centre, 10))
         when (role) {
             DuelRole.PURE -> { levels[Skills.DEFENCE] = 1; levels[Skills.STRENGTH] = Levels.around(centre + 15, 6) }
@@ -140,6 +187,8 @@ object DuelArenaBots : PopulationController("duel") {
     override fun dress(bot: MinigameBot) {
         outfit(bot.player, role(bot), bot.profile.gearTier)
         val p = bot.player
+        if (!platform.rl.Seats.rl(bot, key)) Gear.swaps(bot) // a policy fights with what it was trained in
+        nextPlace?.let { bot.memory["place"] = it }
         val purse = purseFor(cb(p))
         if (seeded < population()) { seeded++; p.inventory.add(Item(DuelFight.COINS, purse)) } else fund(p, purse)
         val m = bot.memory
@@ -182,6 +231,7 @@ object DuelArenaBots : PopulationController("duel") {
             b.memory["dueling"] = dueling
             if (!dueling && now > (b.memory["leaveAt"] as? Int ?: Int.MAX_VALUE)) b.gamesPlayed = b.gamesToPlay
         }
+        if (now % MAKE_ROOM == 0) makeRoom()
         if (platform.rl.Seats.staged(key)) stageDuels()
         else if (now >= nextBotDuel) { nextBotDuel = now + Random.nextInt(25, 90); pairBots() }
         if (now >= nextPersonChallenge) { nextPersonChallenge = now + Random.nextInt(300, 800); challengePerson() }
@@ -211,6 +261,7 @@ object DuelArenaBots : PopulationController("duel") {
         val want = if (role(b) == DuelRole.TANK) 10 else 6
         val have = b.player.inventory.getAmount(food)
         if (have < want && b.player.inventory.freeSlots() > 0) b.player.inventory.add(Item(food, minOf(want - have, b.player.inventory.freeSlots())))
+        Gear.restock(b)
     }
 
     private fun idle(b: MinigameBot) = !b.retiring && session(b.player) == null && b.memory["plan"] == null &&
@@ -347,7 +398,7 @@ object DuelArenaBots : PopulationController("duel") {
     private fun nextActivity(bot: MinigameBot) {
         val m = bot.memory
         val p = bot.player
-        val poor = (coins(p) < (m["purse"] as? Int ?: 0) / 4 && now >= (m["topUpAfter"] as? Int ?: 0)) || Gear.FOOD.none { p.inventory.containsItem(Item(it)) } || p.inventory.freeSlots() < 6
+        val poor = (coins(p) < (m["purse"] as? Int ?: 0) / 4 && now >= (m["topUpAfter"] as? Int ?: 0)) || Gear.FOOD.none { p.inventory.containsItem(Item(it)) } || p.inventory.freeSlots() < (if (Arms.of(p).isEmpty()) 6 else 2)
         val watchable = duelToWatch(bot)
         m["act"] = when {
             !ARENA.insideBorder(p) -> "home"
@@ -378,7 +429,7 @@ object DuelArenaBots : PopulationController("duel") {
         if (bot.memory["banked"] == null) { bot.memory["banked"] = now + Random.nextInt(5, 20); return }
         if (now < bot.memory["banked"] as Int) return
         bot.memory.remove("banked")
-        val keep = Gear.FOOD.toSet() + setOf(DuelFight.COINS, p.getAttribute(Gear.SPEC, 0), p.getAttribute(Gear.MAIN, 0))
+        val keep = Gear.FOOD.toSet() + setOf(DuelFight.COINS, p.getAttribute(Gear.SPEC, 0), p.getAttribute(Gear.MAIN, 0)) + Arms.items(p)
         for (i in 0 until p.inventory.capacity()) p.inventory.get(i)?.let { if (it.id !in keep) p.inventory.replace(null, i) }
         // a top-up back to the purse it came with, out of the hour's budget for all the arena's bots
         val purse = bot.memory["purse"] as? Int ?: 0

@@ -16,6 +16,7 @@ import platform.bots.minigames.BotLoot
 import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
 import platform.bots.minigames.Crowd
+import platform.bots.minigames.Footwork
 import platform.bots.minigames.Gear
 import platform.bots.minigames.Levels
 import platform.bots.minigames.MinigameBot
@@ -101,9 +102,14 @@ object BountyHunterBots : PopulationController("bh") {
             return BotProfile(BhRole.CROWD.name + ":" + nextCrater.name, levels, Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE)), 0.0, Competence.roll())
         }
         val role = ROLES.roll()
-        // a combat level inside the crater's band: low 3..55, mid 50..100, high 95 and up
-        val centre = when (nextCrater) { CraterType.LOW_LEVEL -> Random.nextInt(18, 42); CraterType.MID_LEVEL -> Random.nextInt(55, 78); else -> Random.nextInt(86, 99) }
-        val levels = HashMap(Levels.combat(centre, 8))
+        // a combat level inside the crater's band: every other bot near the people it is for, the rest anywhere in the band;
+        // and one in ten of the high crater maxed
+        val place = bots.count { !it.retiring && role(it) != BhRole.CROWD && craterOf(it) == nextCrater }
+        val want = if (place % 2 == 0) matched(nextCrater, place / 2) else null
+        if (nextCrater == CraterType.HIGH_LEVEL && (want == Levels.MAXED || place % 10 == 9)) return BotProfile(role.name + ":" + nextCrater.name, Levels.maxed(), 7, 0.8, Competence.roll())
+        val centre = want?.let { Levels.centreFor(it) }
+            ?: when (nextCrater) { CraterType.LOW_LEVEL -> Random.nextInt(18, 42); CraterType.MID_LEVEL -> Random.nextInt(55, 78); else -> Random.nextInt(86, 99) }
+        val levels = HashMap(Levels.combat(centre, if (want == null) 8 else 4))
         when (role) {
             BhRole.PURE -> { levels[Skills.DEFENCE] = Random.nextInt(1, 11); levels[Skills.STRENGTH] = Levels.around(centre + 15, 8) }
             BhRole.TANK -> levels[Skills.DEFENCE] = Levels.around(centre + 12, 6)
@@ -112,6 +118,20 @@ object BountyHunterBots : PopulationController("bh") {
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE)).coerceAtMost(when (nextCrater) { CraterType.LOW_LEVEL -> 3; CraterType.MID_LEVEL -> 5; else -> 7 })
         val aggression = when (role) { BhRole.PKER -> 1.0; BhRole.ROGUE -> 0.9; BhRole.PURE -> 0.8; BhRole.HUNTER -> 0.6; BhRole.TANK -> 0.4; else -> 0.2 }
         return BotProfile(role.name + ":" + nextCrater.name, levels, tier, aggression, Competence.roll())
+    }
+
+    /** The combat level each crater's bots keep to: what its entrance lets in. */
+    private val BANDS = mapOf(CraterType.LOW_LEVEL to 3..55, CraterType.MID_LEVEL to 50..100, CraterType.HIGH_LEVEL to 95..Levels.MAXED)
+
+    /** The people [crater] is for now: in it, or at the entrances with its levels. */
+    private fun peopleFor(crater: CraterType) = people().filter { (ENTRANCES.insideBorder(it) || crater(it) != null) && band(it) == crater }
+    private fun band(p: Player) = crater(p) ?: p.properties.currentCombatLevel.let { if (it >= 95) CraterType.HIGH_LEVEL else if (it > 55) CraterType.MID_LEVEL else CraterType.LOW_LEVEL }
+
+    /** [Levels.matched] for the people of [crater], turned back at its band's ends; null with nobody there, or for a maxed place where none may enter. */
+    private fun matched(crater: CraterType, place: Int): Int? {
+        val band = BANDS.getValue(crater)
+        val want = Levels.matched(peopleFor(crater), place) ?: return null
+        return if (want in band) want else if (Levels.maxed(place)) null else if (want > band.last) band.last - (want - band.last) / 2 else band.first + (band.first - want) / 2
     }
 
     fun role(bot: MinigameBot) = BhRole.valueOf(bot.profile.role.substringBefore(':'))
@@ -123,6 +143,7 @@ object BountyHunterBots : PopulationController("bh") {
         val roll = Random.nextInt(100)
         val mage = roll < 20 && role(bot) != BhRole.TANK
         Gear.dress(bot.player, bot.profile.gearTier, ranged = !mage && (roll < 45 || bot.level(Skills.RANGE) > bot.level(Skills.ATTACK) + 5), helm = role(bot) != BhRole.PURE, food = food, mage = mage)
+        if (role(bot) != BhRole.CROWD && role(bot) != BhRole.PICKER) Gear.swaps(bot)
         // a PKer's stack, never dropped, so the crater's wealth skull shows over it
         if (role(bot) == BhRole.PKER) bot.player.inventory.add(Item(COINS, Random.nextInt(120, 1500) * 1000))
     }
@@ -133,7 +154,6 @@ object BountyHunterBots : PopulationController("bh") {
         // every crater keeps its share, so each is busy whenever someone walks in; the next bot is for the emptiest, and a
         // crater a person is in (or can enter, standing at the entrances) counts as emptier than it is, so it fills first
         val ps = people().filter { ENTRANCES.insideBorder(it) || crater(it) != null }
-        fun band(p: Player) = crater(p) ?: p.properties.currentCombatLevel.let { if (it >= 95) CraterType.HIGH_LEVEL else if (it > 55) CraterType.MID_LEVEL else CraterType.LOW_LEVEL }
         nextCrater = CRATERS.minByOrNull { c -> bots.count { craterOf(it) == c && role(it) != BhRole.CROWD } - ps.count { band(it) == c } * 4 }!!
         for (b in bots) {
             val inside = crater(b.player) != null
@@ -147,6 +167,7 @@ object BountyHunterBots : PopulationController("bh") {
     override fun think(bot: MinigameBot) {
         val p = bot.player
         if (role(bot) == BhRole.CROWD) return crowd.think(bot, this, bots.filter { role(it) == BhRole.CROWD })
+        if (Footwork.isAway(bot) && crater(p) != null) { Pvp.pray(bot, Pvp.target(bot)); return } // off to eat; it goes back in healed
         if (!bot.ready()) return
         if (Pvp.sustain(bot, *Gear.FOOD)) { bot.acted(); return }
         val activity = p.getExtension<BountyHunterActivity>(BountyHunterActivity::class.java)
@@ -200,7 +221,12 @@ object BountyHunterBots : PopulationController("bh") {
         }
         // prayers against whoever is on it (the crater is single combat: one at a time), by its skill
         Pvp.pray(bot, Pvp.attackers(bot, near).firstOrNull() ?: victim?.takeIf { it.properties.combatPulse.getVictim() === p })
-        if (victim != null) { Pvp.engage(bot, victim); return }
+        if (victim != null) {
+            Pvp.engage(bot, victim)
+            // from whoever is on it, not from a target it only chases
+            if (victim.properties.combatPulse.getVictim() === p) Footwork.breakOff(bot, victim, *Gear.FOOD)
+            return
+        }
         if (bot.fighting()) return
         if (target != null) { bot.task = "hunting ${target.username}"; return Route.go(bot, target.location, 3) }
         bot.task = "roaming the crater"

@@ -20,13 +20,17 @@ import core.game.system.config.ItemConfigParser
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.zone.ZoneBorders
+import platform.bots.minigames.Arm
+import platform.bots.minigames.Arms
 import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
+import platform.bots.minigames.Footwork
 import platform.bots.minigames.Gear
 import platform.bots.minigames.Levels
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.PopulationController
+import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.pick
 import kotlin.random.Random
@@ -64,7 +68,9 @@ enum class FogRole(val style: FogStyle, val nerve: Int, val houses: Boolean) {
  * nearest dispenser and wield it, circle the Fist on their lean's ring ([orbit]) away from the hunter and never on a
  * tile someone else is on, bind and cast at the hunter by their skill ([castBack]), punch when held fast ([cornered]),
  * shelter in the houses and break the orb when it goes badly; as the hunter they run the hunted down wherever it goes
- * and wait on a tile of their own outside a house the hunted hides in.
+ * and wait on a tile of their own outside a house the hunted hides in. The better ones ([Pvp.Trick]) also put a wall
+ * between them and a bow or a spell, bind themselves up inside a house when hurt, and as hunters bind or freeze a runner
+ * with the best they have and hit a held one with whatever hurts it most.
  * With `world.minigames_solo` a person waiting alone is brought a bot at once, whether minigame bots are on or not.
  */
 object FistOfGuthixBots : PopulationController("fog") {
@@ -72,11 +78,12 @@ object FistOfGuthixBots : PopulationController("fog") {
     val ROLES = RoleMix(listOf(FogRole.BRAWLER to 28, FogRole.ARCHER to 20, FogRole.MAGE to 20, FogRole.RUNNER to 20, FogRole.TANK to 12))
     /** combat-level centres and their weights: pures and mid-levels to maxed mains, as the 2009 game had them */
     val BANDS = listOf(45 to 20, 65 to 25, 85 to 22, 100 to 15, 115 to 10, 128 to 8)
-    /** a melee weapon for a ranger's pack, by gear tier (iron to dragon scimitar, then a whip) */
+    /** a melee weapon for a ranger's or a mage's pack, by gear tier (iron to dragon scimitar, then a whip) */
     private val BACKUP_MELEE = intArrayOf(1323, 1325, 1329, 1331, 1333, 4587, 4151)
     /** standard spells best first: fire and water wave, blast, bolt, strike (the spellbook's button ids) */
     private val SPELLS = intArrayOf(55, 48, 38, 27, 20, 14, 8, 4)
     private const val BIND = 12
+    private const val ANCIENT_STAFF = 4675
     /** the binding spells best first: entangle, snare, bind */
     private val BINDS = intArrayOf(56, 30, BIND)
     /** the share of the population kept in a game or the waiting room; the rest stand about the lobby */
@@ -161,7 +168,12 @@ object FistOfGuthixBots : PopulationController("fog") {
         // no food: the passage turns it away; the game hands out bandages instead
         val role = role(bot)
         Gear.dress(bot.player, bot.profile.gearTier, ranged = role.style == FogStyle.RANGED, mage = role.style == FogStyle.MAGIC, runes = false)
-        if (role.style == FogStyle.RANGED) bot.player.inventory.add(Item(BACKUP_MELEE[(bot.profile.gearTier - 1).coerceIn(0, BACKUP_MELEE.size - 1)]))
+        val p = bot.player
+        // the game's runes pay for any combat spell: a mage with an ancient staff and the Magic for it casts ice and blood
+        val policy = platform.rl.Seats.rl(bot, key)
+        if (!policy && role.style == FogStyle.MAGIC && p.equipment.get(EquipmentContainer.SLOT_WEAPON)?.id == ANCIENT_STAFF && p.skills.getStaticLevel(Skills.MAGIC) >= 58 && Pvp.knows(bot, Pvp.Trick.STEP))
+            p.spellBookManager.setSpellBook(SpellBook.ANCIENT)
+        if (role.style == FogStyle.RANGED || role.style == FogStyle.MAGIC && !policy) bot.player.inventory.add(Item(BACKUP_MELEE[(bot.profile.gearTier - 1).coerceIn(0, BACKUP_MELEE.size - 1)]))
         // most players prayed in this game; a novice often forgets
         bot.memory["prays"] = bot.profile.competence != Competence.NOVICE || Random.nextBoolean()
         setAttribute(bot.player, Fog.MET_FIARA, true)
@@ -335,9 +347,14 @@ object FistOfGuthixBots : PopulationController("fog") {
      * A step round the bot's ring: away from [hunter] when one is near (a long stride, turning back only when the
      * hunter has got ahead of it), else a short shuffle the way it was going. Always to a tile nobody is on.
      */
-    private fun orbit(bot: MinigameBot, hunter: Location?) {
+    private fun orbit(bot: MinigameBot, hunter: Location?, shooter: Player? = null) {
         val p = bot.player
         val r = ring(bot)
+        // hurt by a bow or a spell: a house or a wall between them, still in the ring's reach of the Fist
+        if (shooter != null && p.skills.lifepoints < p.skills.maximumLifepoints * 0.6 && Pvp.knows(bot, Pvp.Trick.SPREAD)) {
+            if (!Footwork.sees(shooter.location, p.location) && crowd(p.location, p) == 0 && gap(shooter.location, p.location) > 3) return
+            Footwork.cover(p, shooter) { Fog.houseAt(it) == null && Fog.distance(it) <= r + 1 && gap(it, shooter.location) >= gap(p.location, shooter.location) && crowd(it, p) == 0 }?.let { bot.task = "behind cover"; bot.walkTo(it); return }
+        }
         val here = Math.atan2((p.location.y - Fog.FIST.y).toDouble(), (p.location.x - Fog.FIST.x).toDouble())
         var dir = bot.memory["dir"] as? Int ?: if (Random.nextBoolean()) 1 else -1
         if (hunter != null) {
@@ -392,7 +409,11 @@ object FistOfGuthixBots : PopulationController("fog") {
         // then by the portal, to come out of another house)
         if (m.inHouse(p)) {
             pray(bot, null)
-            if (now < (bot.memory["houseUntil"] as? Int ?: 0)) return
+            // hurt, it binds itself up while it waits in here, where no hunter reaches; not longer: nothing charges inside
+            if (now < (bot.memory["houseUntil"] as? Int ?: 0)) {
+                if (p.skills.lifepoints < p.skills.maximumLifepoints * 0.6 && Pvp.knows(bot, Pvp.Trick.HEAL) && bandage(bot)) bot.task = "bandaging inside"
+                return
+            }
             val house = Fog.houseAt(p.location)!!
             val portal = if (skill.ordinal >= Competence.SKILLED.ordinal && Random.nextInt(3) == 0) RegionManager.getObject(house.x, house.y, house.z, Fog.HOUSE_PORTAL) else null
             if (portal != null && bot.interact(portal, "use")) { bot.memory["houseUntil"] = now + Random.nextInt(3, 9); return }
@@ -425,7 +446,8 @@ object FistOfGuthixBots : PopulationController("fog") {
             val orb = p.inventory.getSlot(Item(Fog.TELE_ORB))
             if (orb >= 0) { bot.interact(p.inventory.get(orb), "teleport"); return }
         }
-        // a hugger (and any elite bot) shelters in the nearest house when the hunter closes in
+        // a hugger (and any elite bot) shelters in the nearest house when the hunter closes in; the rest run on even when
+        // hurt, since nothing charges inside
         val hugs = role(bot).houses || skill == Competence.ELITE
         if (close && hugs && m.canEnterHouse(p) == null) {
             bot.task = "sheltering"
@@ -448,7 +470,7 @@ object FistOfGuthixBots : PopulationController("fog") {
             }
             // and keeps moving, every decision, round the Fist away from the hunter
             bot.task = "running"
-            orbit(bot, hunter.location)
+            orbit(bot, hunter.location, hunter.takeIf { styleOf(it) != FogStyle.MELEE })
             return
         }
         // nobody on it: gather on its ring, shifting now and then and never sharing a tile
@@ -521,6 +543,13 @@ object FistOfGuthixBots : PopulationController("fog") {
         var s = bot.memory["style"] as? FogStyle ?: role(bot).style
         if (s !in have) s = if (role(bot).style in have) role(bot).style else have.first()
         val blocked = protecting(target)
+        // held where it stands, with no way to hit back worth the name: whatever hurts it most, a blade beside it often
+        if (Pvp.held(target) >= 3 && have.size > 1 && Pvp.knows(bot, Pvp.Trick.STEP)) {
+            val main = bot.player.getAttribute(Gear.MAIN, 0)
+            s = have.maxByOrNull { Arms.worth(bot, Arm(Pvp.Style.valueOf(it.name), if (it == FogStyle.MELEE) meleeWeapon(bot) ?: main else main, hashMapOf()), target) }!!
+            if (s != bot.memory["style"]) { bot.memory["style"] = s; bot.player.properties.combatPulse.stop() }
+            return s
+        }
         val notices = when (bot.profile.competence) { Competence.NOVICE -> 0; Competence.AVERAGE -> 3; Competence.SKILLED -> 2; Competence.ELITE -> 1 }
         if (s == blocked && notices > 0 && Random.nextInt(notices) == 0) s = have.filter { it != blocked }.randomOrNull() ?: s
         if (s != bot.memory["style"]) { bot.memory["style"] = s; bot.player.properties.combatPulse.stop() }
@@ -532,11 +561,16 @@ object FistOfGuthixBots : PopulationController("fog") {
         bot.task = "hunting ${target.username} (${style.name.lowercase()})"
         when (style) {
             FogStyle.MAGIC -> {
+                bot.player.getAttribute(Gear.MAIN, 0).takeIf { isStaff(it) }?.let { wieldWeapon(bot, it) } // back from a blade
+                if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) { Pvp.engage(bot, target); return } // ice, then blood while it holds
                 val book = SpellBook.MODERN
-                // a runner gets bound now and then, as 2009's hunters did
+                // a runner gets bound now and then, as 2009's hunters did, and whenever it is loose by those who know their freezes, with the best they have
+                val can = { id: Int -> (book.getSpell(id) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
                 val running = target.walkingQueue.isMoving && !bot.near(target.location, 2)
-                val bind = running && (bot.memory["boundAt"] as? Int ?: -99) < now - 20 && (book.getSpell(BIND) as? CombatSpell)?.meetsRequirements(p, false, false) == true
-                val spell = if (bind) BIND else SPELLS.firstOrNull { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
+                val knows = Pvp.knows(bot, Pvp.Trick.STEP)
+                val hold = if (Pvp.held(target) > 0) null else if (knows) BINDS.firstOrNull(can) else BIND.takeIf(can)
+                val bind = hold != null && running && (bot.memory["boundAt"] as? Int ?: -99) < now - (if (knows) 10 else 20)
+                val spell = if (bind) hold else SPELLS.firstOrNull { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
                 if (spell != null) {
                     if (bind) bot.memory["boundAt"] = now
                     platform.bots.minigames.Route.stop(bot)
