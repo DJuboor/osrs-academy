@@ -564,8 +564,8 @@ pub struct Game {
     pub gen: u32,
     /// each seat's way along the stepping stones it last jumped onto (1 north, -1 south)
     pub stone_dir: [i8; MAX],
-    /// each floor spawn on the ground (arena().spawns' order; taken till its respawn: kept from game to game, as the world's)
-    pub spawned: Vec<bool>,
+    /// each floor spawn's respawn tick while it is taken, -1 on the ground (arena().spawns' order)
+    pub taken: Vec<i32>,
     /// each seat's Attack on an enemy barricade (its queued script)
     pub hack: [Hack; MAX],
     /// each seat's role (ROLES' index, -1 none), each game's rosters drawn (from `roster`, the kernel's own generator) or
@@ -682,7 +682,7 @@ impl Game {
             dropped_left: [0; 2], playing: [false; MAX], entered: [-1; MAX], respawn: [(0, 0, 0); MAX], dying: [-1; MAX], shield: [0; MAX], lock: [0; MAX],
             climb: [(0, 0, 0); MAX], pass: [((0, 0, 0), -1); MAX], forced: vec![Vec::new(); MAX], doors: 0, door_left: [0; 2], door_gen: [0; 2], captured: [0; MAX], took: [0; MAX], died: [false; MAX], homeward: [false; MAX], raiding: [false; MAX], arrived: 0, shown: [[255; SLOTS]; MAX], door_hp: [DOOR_HP; 2], bash: [Bash { door: -1, weak: 0, next: 0, stage: 0 }; MAX], catapult_broken: [false; 2], catapult_fire: [0; 2], fire_by: [0; 2], rocks: Vec::new(), rope_left: vec![0; arena().battlements.len()], bars: Vec::new(), seen_bars: Vec::new(),
             mouths: [WHOLE; 4], mine: [Mine { site: -1, state: 0, weak: 0, next: 0, stage: 0 }; MAX], collapse: [(0, 0, 0); MAX], gen: 0, stone_dir: [0; MAX],
-            spawned: vec![true; arena().spawns.len()], hack: [Hack { bar: -1, id: 0, weak: 0, next: 0 }; MAX], roles: [-1; MAX], draw_roles: false, roster: JavaRandom::new(0), drill: 0, goals: [0; 2], goals_paid: [0; 2], froze: [false; 2], tally: [[0; TALLY.len()]; MAX], was_frozen: [false; MAX] }
+            taken: vec![-1; arena().spawns.len()], hack: [Hack { bar: -1, id: 0, weak: 0, next: 0 }; MAX], roles: [-1; MAX], draw_roles: false, roster: JavaRandom::new(0), drill: 0, goals: [0; 2], goals_paid: [0; 2], froze: [false; 2], tally: [[0; TALLY.len()]; MAX], was_frozen: [false; MAX] }
     }
 }
 
@@ -1259,15 +1259,18 @@ fn floor_item(f: &Fight, i: usize) -> Option<usize> {
     if f.p[i].free_slots() == 0 {
         return None;
     }
-    arena().spawns.iter().enumerate().position(|(k, s)| r(f).spawned[k] && s.1 .2 == l.2 && (s.1 .1 > 9000) == (l.1 > 9000) && cheb3(s.1, l) <= 1)
+    arena().spawns.iter().enumerate().position(|(k, s)| r(f).taken[k] < 0 && s.1 .2 == l.2 && (s.1 .1 > 9000) == (l.1 > 9000) && cheb3(s.1, l) <= 1)
 }
 
-/// A floor spawn's respawn (GroundSpawn.respawn's Pulse(its ticks)): back on the ground at its end.
+/// A floor spawn's respawn (GroundSpawn.respawn's Pulse(its ticks)): back on the ground at its end, unless a new
+/// game has put it back (GroundSpawn.restore).
 pub(crate) fn spawn_pulse(f: &mut Fight, k: usize, end: i32) -> bool {
     if f.tick < end {
         return true;
     }
-    rm(f).spawned[k] = true;
+    if r(f).taken[k] == end {
+        rm(f).taken[k] = -1;
+    }
     false
 }
 
@@ -2303,7 +2306,7 @@ impl Fight {
                     let p = &mut self.p[i];
                     p.weak = p.weak.wrapping_add(1);
                     p.add(id, 1, None);
-                    rm(self).spawned[k] = false;
+                    rm(self).taken[k] = tick + ticks - 1;
                     self.q.push(Pulse::CwSpawn(k as u8, tick + ticks - 1));
                 }
             }
@@ -2515,10 +2518,9 @@ impl Fight {
         let (n, gt) = (self.p.len(), self.cr().game_ticks);
         let door_gen = self.cr().door_gen;
         let pulses = self.cr().gen; // the barricades' ids run on from game to game
-        let spawned = self.cr().spawned.clone(); // the floors' items lie as they lay
         let mut g = Game::new(n, gt);
         self.sight.clear(); // a new game's views start empty (Castle.start's)
-        (g.gen, g.spawned) = (pulses, spawned);
+        g.gen = pulses;
         (g.roles, g.draw_roles, g.roster, g.drill) = (self.cr().roles, self.cr().draw_roles, self.cr().roster, self.cr().drill);
         g.door_gen = door_gen; // the doors shut (CastleWarsGame.reset's resetScenery); a restore still queued knows its opening is over
         g.running = true;
@@ -2913,6 +2915,7 @@ fn end_game(f: &mut Fight) {
         return_flag(f, t);
     }
     rm(f).mouths = [WHOLE; 4]; // resetScenery: the rocks back
+    rm(f).taken.fill(-1); // the floors' items too
     rm(f).door_hp = [DOOR_HP; 2]; // and the large doors whole (doorHealth cleared)
     set_doors(f, 0);
     rm(f).ticks_left = 500;

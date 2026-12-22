@@ -309,6 +309,20 @@ class CastleWarsTest {
     }
 
     @Test
+    fun a_new_game_finds_the_floors_tinderboxes_and_buckets_back() {
+        if (core.game.node.item.GroundItemManager.getItems().none { it is core.game.system.config.GroundSpawnLoader.GroundSpawn }) core.game.system.config.GroundSpawnLoader().load()
+        val spawns = platform.rl.Castle.SPAWNS
+        fun down() = spawns.map { s -> core.game.node.item.GroundItemManager.getItems().count { it === s } }
+        assertEquals(List(6) { 1 }, down())
+        spawns.forEach { core.game.node.item.GroundItemManager.destroy(it) }
+        assertEquals(List(6) { 0 }, down())
+        CastleWarsGame.reset()
+        assertEquals(List(6) { 1 }, down())
+        TestUtils.advanceTicks(200, false)
+        assertEquals(List(6) { 1 }, down(), "the old respawn does not add a second one")
+    }
+
+    @Test
     fun a_side_door_shut_again_leaves_the_walls_about_it_as_they_were() {
         for (door in platform.rl.Castle.SIDE_DOORS.values) {
             fun walls() = (-3..3).flatMap { dx -> (-3..3).map { dy -> door.transform(dx, dy, 0) } }

@@ -216,7 +216,7 @@ public abstract class MagicSpell implements Plugin<SpellType> {
 		if (caster instanceof Player) {
 			Player p = (Player) caster;
 			if(p.getEquipment().get(3) != null && p.getEquipment().get(3).getId() == content.item.tier90.Tier90.STAFF_OF_LIGHT && this instanceof CombatSpell){ // academy: the staff of light, its id in our cache, combat spells only
-				if(RandomFunction.getRandom(100) < 13){
+				if(RandomFunction.random(101) < 13){ // academy: from the caster's own rolls in a seeded fight
 					p.sendMessage("Your staff negates the rune requirement of the spell.");
 					return true;
 				}

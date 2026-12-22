@@ -16,6 +16,30 @@ import core.tools.Log
 import java.io.*
 
 class GroundSpawnLoader {
+    /** A taken spawn on its way back. */
+    private class Respawn(val spawn: GroundSpawn) : Pulse(spawn.respawnDuration) {
+        override fun pulse(): Boolean {
+            waiting.remove(this)
+            GroundItemManager.create(spawn)
+            return true
+        }
+    }
+
+    companion object {
+        private val waiting = ArrayList<Respawn>()
+
+        /** academy: the taken spawns [where] holds no longer come back on their own timers: a place laid again whole. */
+        fun forget(where: (Location) -> Boolean): List<GroundSpawn> {
+            val gone = waiting.filter { where(it.spawn.location) }
+            gone.forEach { it.stop() }
+            waiting.removeAll(gone)
+            return gone.map { it.spawn }
+        }
+
+        /** academy: the taken spawns [where] holds back on the ground now (a minigame's arena put back for its next game). */
+        fun restore(where: (Location) -> Boolean) = forget(where).forEach { GroundItemManager.create(it) }
+    }
+
     val parser = JSONParser()
     var reader: FileReader? = null
 
@@ -85,12 +109,7 @@ class GroundSpawnLoader {
         }
 
         override fun respawn() {
-            GameWorld.Pulser.submit(object : Pulse(respawnDuration) {
-                override fun pulse(): Boolean {
-                    GroundItemManager.create(this@GroundSpawn)
-                    return true
-                }
-            })
+            GameWorld.Pulser.submit(Respawn(this).also { waiting.add(it) })
         }
 
         /**

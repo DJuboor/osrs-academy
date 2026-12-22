@@ -268,6 +268,7 @@ object Episodes {
             GroundItemManager.getItems().remove(g)
             RegionManager.getRegionChunk(g.location).remove(g)
         }
+        GroundSpawnLoader.forget(::inArea) // one taken is laid again below, not a second time on its old timer
         for ((id, count, how) in itemSpawns) if (inArea(how.first) && !PlayArea.copied(how.first)) GroundSpawnLoader.GroundSpawn(how.second, core.game.node.item.Item(id, count), how.first).init()
         // the NPCs tick in this list's order and draw from one generator in turn: by index, the order is the same however
         // the area's regions woke (an NPC made into an awake region joins at once, one in a sleeping region when it wakes)

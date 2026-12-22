@@ -474,6 +474,8 @@ object CastleWarsGame {
         CastleWarsTeam.values().forEach { returnFlag(it) }
         barricades.values.forEach { list -> list.forEach { if (it.isActive) it.clear() }; list.clear() }
         CastleWarsListeners.resetScenery()
+        // the floors' tinderboxes and buckets
+        core.game.system.config.GroundSpawnLoader.restore { at -> CastleWarsGameArea.borders.any { it.insideBorder(at) } }
     }
 
     /** For the tests: forget everything. */
