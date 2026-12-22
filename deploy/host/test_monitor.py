@@ -125,6 +125,27 @@ def test_swap_is_judged_by_what_is_written_out_to_it_never_by_how_full_it_is():
     assert monitor.swapping(mem, None, T, {})["value"] == "64% of 8.6 GB in use"
 
 
+def test_the_wait_for_memory_is_read_from_the_kernel_or_unknown(tmp_path, monkeypatch):
+    monkeypatch.setattr(monitor, "PRESSURE", tmp_path / "memory")
+    assert monitor.stalled() is None
+    (tmp_path / "memory").write_text("some avg10=9.00 avg60=4.00 avg300=1.25 total=77\nfull avg10=0.00 avg60=0.00 avg300=0.50 total=5\n")
+    assert monitor.stalled() == 1.25
+
+
+def test_swap_written_out_while_nothing_waits_for_memory_is_no_warning():
+    # Given a build that pushes 1.2 GB of idle pages out in five minutes, run after run
+    mem, mb = {"SwapTotal": 8_388_608, "SwapFree": 6_800_000}, lambda n: int(n * 1e6 / monitor.PAGE)
+
+    def told(stall):
+        state, out = {}, []
+        for i in range(4):
+            out += monitor.changes([monitor.swapping(mem, mb(1200) * i, T, state, 300 * i, stall)], state, {})
+        return out
+    # Then it is told only while programs wait for memory, or where the kernel does not say whether they do
+    assert told(0.0) == told(0.24) == []
+    assert len(told(1.0)) == len(told(12.5)) == len(told(None)) == 1
+
+
 def test_an_alert_reaches_the_webhook_and_one_nothing_took_is_kept_for_the_next_run(tmp_path, server, monkeypatch, capsys):
     # Given a host with a full disk threshold of 0 (every disk is "full"), a load, memory and swap no machine reaches (the
     # test runs on a real one: a busy Mac's load was a second alert, a Linux box's swap in use another), and a webhook
