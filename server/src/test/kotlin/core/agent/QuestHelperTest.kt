@@ -208,6 +208,22 @@ class QuestHelperTest {
         }
     }
 
+    /** The Dig Site's own guide: both cups of tea count, a note of it does not, and it is named once. */
+    @Test fun eitherCupOfTeaIsCarried() {
+        val page = File("../wiki/pages/The Dig Site/Quick guide.wikitext").readText()
+        val items = Regex("\\{\\s*\"item\": \"Cup of tea\",\\s*\"id\": 1978,.*?\\]\\s*\\}", RegexOption.DOT_MATCHES_ALL).findAll(page).map { it.value }.toList()
+        assertEquals(2, items.size)
+        for ((n, item) in items.withIndex()) for ((id, status) in listOf(712 to "carried", 1978 to "carried", 1979 to "missing"))
+            TestUtils.getMockPlayer("qhtea$n-$id").use { p ->
+                withDraft("qhtea$n-$id", """{"requirements": {"items": [$item]}, "steps": [{"id": "start", "text": "Start"}]}""") {
+                    p.inventory.add(Item(id))
+                    val it = ((QuestHelper.helper(p, "Ernest the Chicken")["requirements"] as Map<*, *>)["items"] as List<*>).single() as Map<*, *>
+                    assertEquals(status, it["status"], "$id")
+                    assertEquals(listOf("Nettle tea"), it["or"])
+                }
+            }
+    }
+
     /** A required item is listed only while a step at or past the player's stage still uses it. */
     @Test fun requiredItemsDropOnceNoLaterStepUsesThem() {
         val steps = listOf(mapOf("id" to "a", "when" to mapOf("stage" to 10L), "items" to listOf(mapOf("item" to "Bucket", "id" to 1925L))),

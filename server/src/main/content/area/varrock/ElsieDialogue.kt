@@ -1,5 +1,6 @@
 package content.area.varrock
 
+import core.api.anyInInventory
 import core.api.inInventory
 import core.api.removeItem
 import core.api.sendItemDialogue
@@ -115,8 +116,8 @@ class ElsieDialogue(player: Player? = null) : DialoguePlugin(player) {
                 "Aww. Maybe another time, then... Anyway, what can old Elsie do for you?"
             ).also { stage = START_DIALOGUE }
 
-            12 -> sendItemDialogue(player, Items.CUP_OF_TEA_712, "Elsie takes a sip from the cup of tea.")
-                 .also { stage++; removeItem(player, Items.CUP_OF_TEA_712) }
+            12 -> sendItemDialogue(player, Items.CUP_OF_TEA_1978, "Elsie takes a sip from the cup of tea.")
+                 .also { stage++; TEAS.any { inInventory(player, it) && removeItem(player, it) } }
 
             13 -> npcl(
                 FacialExpression.HAPPY,
@@ -207,6 +208,11 @@ class ElsieDialogue(player: Player? = null) : DialoguePlugin(player) {
     override fun getIds(): IntArray = intArrayOf(NPCs.ELSIE_5915)
 
     private fun hasTea(): Boolean {
-        return inInventory(player, Items.CUP_OF_TEA_712)
+        return anyInInventory(player, *TEAS)
+    }
+
+    companion object {
+        /** The cup of tea, and the withdrawn one of the same name this world once gave out. */
+        private val TEAS = intArrayOf(Items.CUP_OF_TEA_1978, Items.CUP_OF_TEA_712)
     }
 }

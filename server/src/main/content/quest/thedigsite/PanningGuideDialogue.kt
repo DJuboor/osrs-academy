@@ -7,7 +7,6 @@ import core.game.dialogue.DialoguePlugin
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
-import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 
 @Initializable
@@ -56,21 +55,17 @@ class PanningGuideDialogueFile : DialogueBuilderFile() {
                 .npcl(FacialExpression.FRIENDLY, "I'm not supposed to let people pan here unless they have permission. Mind you, I could let you have a go if you're willing to do me a favour...")
                 .playerl(FacialExpression.FRIENDLY, "What's that?")
                 .npcl(FacialExpression.FRIENDLY, "Well, to be honest, what I would really like is a nice cup of tea!")
-                .branch { player -> if (inInventory(player, Items.CUP_OF_TEA_712)) { 1 } else { 0 } }
+                .branch { player -> TheDigSite.PANNING_GUIDE_TEAS.indexOf(TheDigSite.panningGuideTea(player) ?: 0) }
                 .let { branch ->
-                    branch.onValue(0)
+                    branch.onValue(-1)
                             .playerl(FacialExpression.FRIENDLY, "Tea?")
                             .npcl(FacialExpression.FRIENDLY, "Absolutely, I'm parched!")
                             .npcl(FacialExpression.FRIENDLY, "If you could bring me one of those, I would be more than willing to let you pan here. I usually get some from the main campus building, but I'm busy at the moment.")
                             .end()
-                    branch.onValue(1)
+                    for ((value, tea) in TheDigSite.PANNING_GUIDE_TEAS.withIndex()) branch.onValue(value)
                             .playerl(FacialExpression.FRIENDLY, "I've some here that you can have.")
-                            .npcl(FacialExpression.FRIENDLY, "Ah! Lovely! You can't beat a good cuppa! You're free to pan all you want.")
-                            .endWith { _, player ->
-                                if(removeItem(player, Items.CUP_OF_TEA_712)) {
-                                    setAttribute(player, TheDigSite.attributePanningGuideTea, true)
-                                }
-                            }
+                            .npcl(FacialExpression.FRIENDLY, TheDigSite.panningGuideThanks(tea))
+                            .endWith { _, player -> TheDigSite.giveTea(player, tea) }
                 }
     }
 }
@@ -90,21 +85,17 @@ class PanningGuideCannotPanDialogueFile : DialogueBuilderFile() {
                 .npcl(FacialExpression.FRIENDLY, "I'm not supposed to let people pan here unless they have permission. Mind you, I could let you have a go if you're willing to do me a favour.")
                 .playerl(FacialExpression.FRIENDLY, "What's that?")
                 .npcl(FacialExpression.FRIENDLY, "Well, to be honest, what I would really like is a nice cup of tea!")
-                .branch { player -> if (inInventory(player, Items.CUP_OF_TEA_712)) { 1 } else { 0 } }
+                .branch { player -> TheDigSite.PANNING_GUIDE_TEAS.indexOf(TheDigSite.panningGuideTea(player) ?: 0) }
                 .let { branch ->
-                    branch.onValue(0)
+                    branch.onValue(-1)
                             .playerl(FacialExpression.FRIENDLY, "Tea?")
                             .npcl(FacialExpression.FRIENDLY, "Absolutely, I'm parched!")
                             .npcl(FacialExpression.FRIENDLY, "If you could bring me one of those, I would be more than willing to let you pan here. I usually get some from the main campus building, but I'm busy at the moment.")
                             .end()
-                    branch.onValue(1)
+                    for ((value, tea) in TheDigSite.PANNING_GUIDE_TEAS.withIndex()) branch.onValue(value)
                             .playerl(FacialExpression.FRIENDLY, "I've some here that you can have.")
-                            .betweenStage { _, player, _, _ ->
-                                if(removeItem(player, Items.CUP_OF_TEA_712)) {
-                                    setAttribute(player, TheDigSite.attributePanningGuideTea, true)
-                                }
-                            }
-                            .npcl(FacialExpression.FRIENDLY, "Ah! Lovely! You can't beat a good cuppa! You're free to pan all you want.")
+                            .betweenStage { _, player, _, _ -> TheDigSite.giveTea(player, tea) }
+                            .npcl(FacialExpression.FRIENDLY, TheDigSite.panningGuideThanks(tea))
                             .end()
                 }
 

@@ -34,7 +34,7 @@ The mounds are at these spots; stand within two tiles of the centre and dig with
 # Open the chest in the middle room. If its brother is still alive he rises; kill him, then search the chest. You can loot it once per run.
 # After looting, rocks fall in the tunnels: every few ticks there is a small chance of a hit of up to 5. Leave promptly.
 
-'''Prayer drain.''' While you are in the crypts and tunnels, every 30 game ticks your Prayer drops by 8, plus 1 for each brother you have killed this run (up to 14 with all six). Bring Prayer potions if you plan to pray against the brothers.
+'''Prayer drain.''' While you are in the crypts and tunnels, every 30 game ticks, counted from when you go down, your Prayer drops by 8, plus 1 for each brother you have killed this run (up to 14 with all six). Bring Prayer potions if you plan to pray against the brothers.
 
 == The chest ==
 The chest rolls once for each brother killed, plus one. Each roll first has a chance of a Barrows piece: 1 in (450 − 58 × brothers killed) in the real game's terms, raised by this world's rare drop dials. With all six killed that is 1 in 102, which is 1 in {{World|rare_one_in|102}} here. A piece is always from a brother you killed, and no piece repeats in one chest. A roll that misses gives one item from the table below instead. With all six killed that is 7 rolls, so even at the real game's rates the chance of at least one piece is about 1 in 15.

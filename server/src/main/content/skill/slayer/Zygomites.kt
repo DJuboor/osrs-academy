@@ -100,7 +100,8 @@ class Zygomites : NPCBehavior(*FUNGI, *ZYGOMITES), InteractionListener {
         return true
     }
 
-    override fun onDeathFinished(self: NPC, killer: Entity) {
+    // A fungus again only at respawn: the kill event follows onDeathFinished and a Slayer task counts by the dead npc's id.
+    override fun onRespawn(self: NPC) {
         self.reTransform()
     }
 

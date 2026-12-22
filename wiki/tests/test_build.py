@@ -25,12 +25,15 @@ QUEST = {"slug": "quest/cooks-assistant", "kind": "quest", "title": "Cook's Assi
 
 ASHES = {"slug": "item/ashes", "kind": "item", "title": "Ashes", "name": "Ashes", "ids": ["592"], "facts": {"value": 3}, "links": []}
 
+ORE = {"slug": "item/silver-ore", "kind": "item", "title": "Silver ore", "name": "Silver ore", "ids": ["442"], "facts": {"value": 170}, "links": []}
+
 
 def fiend(slug: str, name: str, ids: list[str], level: int, **more) -> dict:
     return {"slug": f"npc/{slug}", "kind": "npc", "title": f"{name} (level {level})", "name": name, "ids": ids, "facts": {"level": level}, "links": [], **more}
 
 
-FIENDS = [fiend("icefiend", "Icefiend", ["6217"], 13, title="Icefiend", links=[{"rel": "drops", "to": "item/ashes", "count": "1", "rate": "3/128"}], where=[{"x": 2884, "y": 5307, "z": 2}]),
+FIENDS = [fiend("icefiend", "Icefiend", ["6217"], 13, title="Icefiend", links=[{"rel": "drops", "to": "item/ashes", "count": "1", "rate": "3/128"}],
+                dropRolls=[[[592, 3.0, None], [1, 1.0, None], [31, 1.0, None], [0, 123.0, None]]], sharedRolls=[[1, 1, 1, "1/128"], [31, 1, 1, "1/128"]], where=[{"x": 2884, "y": 5307, "z": 2}]),
           fiend("icefiend-level-12", "Icefiend", ["10501"], 12), fiend("icefiend-level-128", "Icefiend", ["10506"], 128),
           fiend("edimmu", "Edimmu", ["10993"], 121)]
 DUNGEON = [{"name": "Icefiend", "levels": "12", "ids": [10501], "drops": [[592, "item/ashes", "1", "always"]]},
@@ -50,7 +53,9 @@ def site(tmp_path_factory) -> sqlite3.Connection:
             f.write(json.dumps({"title": t, "revid": 1, "timestamp": "2009-01-01", "redirect_to_or_null": None, "text": w,
                                 "source_url": ""}) + "\n")
         f.write(json.dumps({"title": "Hitpoint", "redirect_to_or_null": "Hitpoints", "text": "#REDIRECT [[Hitpoints]]"}) + "\n")
-    (d / "facts.json").write_text(json.dumps({"pages": [CAT, QUEST, ASHES, *FIENDS], "dungeonDrops": DUNGEON}))
+    (d / "facts.json").write_text(json.dumps({"pages": [CAT, QUEST, ASHES, *FIENDS, ORE], "sharedTables": {
+        "1": {"name": "easy clue scroll", "item": 2677, "total": 0, "rows": []},
+        "31": {"name": "rare drop table", "total": 2.0, "rows": [[442, ORE["slug"], "100 noted", 1.0], [0, None, "1", 1.0]]}}, "dungeonDrops": DUNGEON}))
     (d / "moves.json").write_text(json.dumps({"Hitpoints": "Constitution"}))
     argv = sys.argv
     sys.argv = ["build.py", "--snapshot", str(d / "snap.jsonl.gz"), "--pages", str(d / "none"), "--dokuwiki", str(d / "none.jsonl.gz"), "--facts", str(d / "facts.json"),
@@ -139,6 +144,45 @@ def test_a_made_item_shows_how_it_is_made_at_this_worlds_xp_and_what_it_makes():
     assert "How it's made" in html_ and "<td>30</td><td>1,312.5</td>" in world.fill(html_, world.DEFAULTS)
     assert '<a href="/w/Iron_ore">Iron ore</a>, <a href="/w/Coal">Coal</a> ×2' in html_ and "furnace" in html_
     assert "Used to make" in html_ and '<a href="/w/Steel_platebody">Steel platebody</a>' in html_
+
+
+SHARED = {"31": {"name": "rare drop table", "total": 343.0, "rows": [[995, "item/coins", "3000", 12.0], [442, "item/silver-ore", "100 noted", 160.0], [0, None, "1", 171.0]]},
+          "1": {"name": "easy clue scroll", "item": 2677, "total": 0, "rows": []},
+          "14424": {"name": "herb table", "total": 128.0, "rows": [[199, "item/grimy-guam", "1", 128.0]]}}
+THINGS = {s: {"slug": s, "name": n, "facts": {"value": v}} for s, n, v in
+          (("item/coins", "Coins", 1), ("item/silver-ore", "Silver ore", 170), ("item/grimy-guam", "Grimy guam", 488))}
+AUTHENTIC = {**world.DEFAULTS, "drop_multiplier": 1.0, "clue_floor": 0.0}
+
+
+def test_a_monsters_shared_tables_give_each_drops_chance_with_and_without_a_ring_of_wealth():
+    # Given a minotaur's table of 640 with the rare drop table and an easy clue at 5 each, and half the rare drop table nothing
+    minotaur = {"dropRolls": [[[1155, 630.0, "item/bronze-full-helm"], [1, 5.0, None], [31, 5.0, None]]],
+                "sharedRolls": [[1, 1, 1, "5/640"], [31, 1, 1, "5/640"]]}
+    tables = json.loads(world.fill(json.dumps(build.shared_drops(minotaur, SHARED, THINGS), ensure_ascii=False), AUTHENTIC))
+    clue, rare = tables
+    assert (clue["table"], clue["item"], clue["rate"], clue["drops"]) == ("Easy clue scroll", 2677, "5/640", [])
+    # Then the roll is 5/640, something comes 1 in 255 kills, and with the ring, which takes the nothing off, every roll gives
+    assert (rare["rate"], rare["any"], rare["ring"]) == ("5/640", "1/255", "1/128")
+    assert rare["drops"][1] == {"item": "Coins", "id": 995, "quantity": "3000", "value": "1", "rate": "1/3,659", "ring": "1/1,835"}
+    assert rare["drops"][0]["quantity"] == "100 noted"
+    # And at Express's dials the roll is boosted as the engine boosts it
+    express = json.loads(world.fill(json.dumps(build.shared_drops(minotaur, SHARED, THINGS), ensure_ascii=False), world.DEFAULTS))
+    assert (express[1]["rate"], express[1]["ring"]) == ("50/640", "1/13")
+
+
+def test_a_shared_table_rolled_twice_or_every_kill_and_one_the_ring_does_not_touch():
+    twice = {"dropRolls": [[[2347, 96.0, "item/hammer"], [14424, 16.0, None], [14424, 16.0, None]]], "sharedRolls": [[14424, 1, 1, "16/128"]]}
+    [herbs] = build.shared_drops(twice, SHARED, THINGS)
+    assert world.fill(herbs["any"], AUTHENTIC) == "1/4" and "ring" not in herbs and "ring" not in herbs["drops"][0]
+    [always] = build.shared_drops({"sharedRolls": [[14424, 1, 1, "always"]]}, SHARED, THINGS)
+    assert (always["rate"], world.fill(always["any"], AUTHENTIC)) == ("always", "always")
+
+
+def test_a_monsters_page_names_its_shared_tables_and_keeps_their_items_out_of_the_text(site):
+    agent = json.loads(site.execute("select json from pages where title='Icefiend'").fetchone()[0])
+    assert [t["table"] for t in agent["world"][0]["sharedDrops"]] == ["Easy clue scroll", "Rare drop table"]
+    assert "Shared drop tables" in page(site, "Icefiend") and "<summary>Rare drop table</summary>" in page(site, "Icefiend")
+    assert "Silver ore" not in agent["text"]
 
 
 def test_a_drop_rate_is_the_asking_worlds():
