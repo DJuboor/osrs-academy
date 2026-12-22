@@ -61,6 +61,7 @@ fun main(args: Array<String>) {
     editOsrsTextures(root, dryRun)
     editOsrsRegions(root, dryRun)
     editRs2013Squares(root, dryRun)
+    editSynths(root, dryRun)
     editRs575(root, dryRun)
     editRs601(root, dryRun)
     editStillBridges(root, dryRun)

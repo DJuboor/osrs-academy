@@ -39,9 +39,13 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     override fun face(entity: Entity?): Boolean = if (fight is Stomp && entity != null) false else super.face(entity)
 
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: super.getSwingHandler(swing)
-    override fun getAudio(index: Int): core.game.node.entity.player.link.audio.Audio? = MonsterSounds.audio(name, index) ?: super.getAudio(index)
+    override fun getAudio(index: Int): core.game.node.entity.player.link.audio.Audio? =
+        if (MonsterSounds.voiced(when (index) { 0 -> properties.attackAnimation; 1 -> properties.defenceAnimation; else -> properties.deathAnimation })) null
+        else MonsterSounds.audio(name, index) ?: super.getAudio(index)
+    /** Asked as the swing's animation has just started: a boss's special has sounds its plain swing may lack. */
     override fun getAttackAudio(style: core.game.node.entity.combat.CombatStyle?): core.game.node.entity.player.link.audio.Audio? =
-        if (MonsterSounds.BY_NAME.containsKey(name?.trim())) MonsterSounds.attack(name, style) else super.getAttackAudio(style)
+        if (MonsterSounds.voiced(animator.animation)) null
+        else if (MonsterSounds.BY_NAME.containsKey(name?.trim())) MonsterSounds.attack(name, style) else super.getAttackAudio(style)
 
     override fun initConfig() {
         super.initConfig()

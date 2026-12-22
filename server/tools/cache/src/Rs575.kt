@@ -347,7 +347,7 @@ fun editRs575(root: Path, dryRun: Boolean) {
         val translate = if (build == 699) Rs699Def.translator(tools.resolve("rs699")) else null
         val pins = IdPins(tools.resolve("ids/$build.txt"))
         openCache(root).use { cache ->
-            Rs575Porter(cache, tools.resolve("rs$build"), root, dryRun, build, ports, translate = translate).also { it.pins = pins; it.run(); pins.save(listOf(it), dryRun) }
+            Rs575Porter(cache, tools.resolve("rs$build"), root, dryRun, build, ports, translate = translate).also { it.pins = pins; if (build < 634) it.sounds = synthIds(cache); it.run(); pins.save(listOf(it), dryRun) }
         }
     }
 }
@@ -382,6 +382,9 @@ internal class Rs575Porter(
     /** The fixed ids the lists give objs, kept for an obj first reached by another's link (an item's note). */
     private val fixedObjs = mutableMapOf<Int, Int>()
     var changed = 0
+
+    /** The cache's sound ids ([synthIds]): a seq new to 530 keeps the sounds it names. None: it keeps none. */
+    var sounds: Set<Int> = emptySet()
 
     /** Ids kept from earlier builds ([IdPins]); null: allocated afresh in port order. */
     var pins: IdPins? = null
@@ -504,7 +507,8 @@ internal class Rs575Porter(
     /**
      * 601's Dungeoneering pickaxe and hatchet seqs (13074-13084, 13118-13128): their frame sounds are 530's own sounds at
      * 530's ids (MINE1-6 and WOODCHOP1-6, the very list 530's pickaxe and hatchet seqs carry), so they keep them and a
-     * floor's mining and woodcutting sound as the overworld's do. Every other seq's sounds are dropped.
+     * floor's mining and woodcutting sound as the overworld's do. Another seq's are left out of the comparison with 530's
+     * own, and written ([ownSounds]) when it is new to 530.
      */
     private val SEQ_SOUNDS_601 = (13074..13084) + (13118..13128)
 
@@ -517,7 +521,7 @@ internal class Rs575Porter(
                 for (i in 0 until n) q.put16(start + 2 * i, frameset(u16(p, start + 2 * i), ids))
                 op to q
             }
-            13 -> if (build == 601 && s in SEQ_SOUNDS_601) op to p else null.also { notes += "seq $s: its sounds dropped (575's sound ids)" }
+            13 -> if (build == 601 && s in SEQ_SOUNDS_601) op to p else null
             in 17..20 -> null // 601's, which 530's SeqType hasn't
             6, 7 -> { val o = u16(p, 0); when {
                 o == 0xffff || o <= RS530_LAST.OBJ -> op to p
@@ -528,11 +532,32 @@ internal class Rs575Porter(
         }
     }
 
+    /**
+     * The people's seqs whose sounds stay dropped: the server plays its own with a floor's skilling (RESOURCE_SEQS) and
+     * with the curses.
+     */
+    private fun silenced(s: Int) = if (build == 575) s in 12563..12592 else s in RESOURCE_SEQS
+
+    /** Seq [s]'s own sounds (opcode 13), unless [silenced], a sound the cache lacks, or recorded voices (18), which 530 can't play. */
+    fun ownSounds(s: Int): Ops {
+        val ops = Rs575Def.split("seq", file("seq/$s.dat"), build)
+        val own = ops.filter { it.first == 13 }
+        if (own.isEmpty()) return own
+        val why = when {
+            silenced(s) -> "the server plays its own"
+            ops.any { it.first == 18 } -> "recorded voices"
+            !sounds.containsAll(own.flatMap { soundsOf(it.second) }) -> "not in the cache"
+            else -> return own
+        }
+        notes += "seq $s: its sounds dropped ($why)"
+        return emptyList()
+    }
+
     fun seq(s: Int, ids: Rs575Ids, fixed: Int? = null): Int = seqs.getOrPut(s) {
         val ops = seqOps(s, ids)
         if (fixed == null && s <= RS530_LAST.SEQ) ours(SEQS, s ushr 7, s and 0x7f)?.let { if (Rs575Def.same(Rs575Def.split("seq", it), ops)) return@getOrPut s }
         val id = fixed ?: alloc("seq", ids.seqs, "seq $s", s)
-        put(SEQS, id ushr 7, id and 0x7f, Rs575Def.encode(ops))
+        put(SEQS, id ushr 7, id and 0x7f, Rs575Def.encode(if (ops.any { it.first == 13 }) ops else ops + ownSounds(s)))
         id
     }
 
