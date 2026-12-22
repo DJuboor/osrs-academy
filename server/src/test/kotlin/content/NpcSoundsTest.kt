@@ -36,7 +36,7 @@ class NpcSoundsTest {
             assertTrue(audio.split(',').all { it.toInt() in sounds }, "npc $id: sounds the game has")
         }
         val fightable = npcs.filter { (it["lifepoints"] as String?)?.toIntOrNull()?.let { lp -> lp > 0 } == true }
-        assertTrue(fightable.count { it["combat_audio"] != null } >= 2830, "monsters with sounds: ${fightable.count { it["combat_audio"] != null }}")
+        assertTrue(fightable.count { it["combat_audio"] != null } >= 3030, "monsters with sounds: ${fightable.count { it["combat_audio"] != null }}")
     }
 
     /**
@@ -46,7 +46,7 @@ class NpcSoundsTest {
      */
     @Test fun a_creatures_sounds_go_to_that_creature() {
         fun given(audio: String) = npcs.filter { it["combat_audio"] == audio }.map { it["name"] as String }.distinct()
-        assertEquals(emptyList<String>(), given("703,705,704").filterNot { Regex("""(?i)\brats?\b""").containsMatchIn(it) }, "a rat's sounds")
+        assertEquals(emptyList<String>(), given("710,713,711").filterNot { Regex("""(?i)\brats?\b""").containsMatchIn(it) }, "a rat's sounds")
         assertEquals(emptyList<String>(), given("481,491,490").filterNot { it.contains("werewolf", ignoreCase = true) }, "a werewolf's sounds")
         assertEquals(emptyList<String>(), given("498,500,499").filter { Regex("""(?i)\bbear""").containsMatchIn(it) || it.contains("beard", ignoreCase = true) }, "a jungle horror's sounds")
         assertEquals(emptyList<String>(), given("3609,3608,3610").filter { it.contains("snake", ignoreCase = true) }, "a spider's sounds")
@@ -84,8 +84,48 @@ class NpcSoundsTest {
         }
         fun given(audio: String) = npcs.filter { it["combat_audio"] == audio }.map { it["name"] as String }.distinct()
         for ((audio, kind) in mapOf("3795,3797,3796" to "warped terrorbird", "3326,3330,3328" to "terror dog",
-                "626,628,627" to "minotaur", "453,455,454" to "gnome", "2399,849,866" to "ice troll", "714,716,715" to "ravager")) {
-            assertEquals(emptyList<String>(), given(audio).filterNot { it.contains(kind, ignoreCase = true) }, "$kind sounds")
+                "626,628,627" to "minotaur", "453,455,454" to "gnome|leprechaun", "2399,849,866" to "ice troll", "714,716,715" to "ravager")) {
+            assertEquals(emptyList<String>(), given(audio).filterNot { Regex(kind, RegexOption.IGNORE_CASE).containsMatchIn(it) }, "$kind sounds")
         }
+    }
+
+    /**
+     * Monsters still silent after that, or missing one of their three sounds, whose sounds are known for certain: the sounds
+     * 2004's npc configs name (2004scape), those named as Jagex names the monster itself in its npc list (A Doubt is
+     * "dream_razorbeast"), those of a creature with the very same animations, or those 2010 played for it.
+     */
+    @Test fun monsters_known_by_their_own_data_have_their_sounds() {
+        val byId = npcs.associateBy { it["id"] as String }
+        val expected = mapOf(
+            "1125" to "862,864,863",     // Dad: troll champion
+            "879" to "397,399,398",      // Delrith: black demon
+            "870" to "2509,22,450",      // an enclave guard, an ogre with a weapon
+            "1442" to "2548,634,632",    // Duke, an ape's guard
+            "507" to "918,923,922", "508" to "2548,923,922", "509" to "436,439,438",  // Nazastarool: zombie, armed zombie, ghost
+            "5906" to "3634,3636,3635",  // A Doubt: dream_razorbeast
+            "2782" to "749,751,750",     // the Mourner tunnels' Shadow: shadow_beast
+            "1813" to "303,305,304",     // The Kendal: bearman
+            "2892" to "898,900,899",     // Spinolyp: water_creature
+            "5996" to "3674,3685,3684",  // Glod: grim_giant
+            "1348" to "1615,1622,1621",  // the dagannoth mother: a dagannoth's
+            "6271" to "648,650,649", "6610" to "648,650,649",  // orks, and their revenants
+            "3062" to "534,536,535",     // the Imp Champion
+            "7158" to "4550,4548,4547")  // cockroach drone
+        for ((id, audio) in expected) assertEquals(audio, byId.getValue(id)["combat_audio"], "npc $id ${byId.getValue(id)["name"]}")
+    }
+
+    /** Old npc data had these swapped or another thing's altogether: live servers' recordings and Jagex's sound names agree. */
+    @Test fun common_monsters_swing_with_their_own_attack_sound() {
+        val byId = npcs.associateBy { it["id"] as String }
+        val expected = mapOf(
+            "73" to "918,923,922",   // Zombie: attacked with a player-owned house's man trap
+            "3066" to "921,923,922", // Zombies Champion: a sound of its own
+            "90" to "776,774,777",   // Skeleton: attacked with its hit sound
+            "132" to "630,634,632",  // Monkey: died with its attack sound
+            "1241" to "745,747,746", // Loar Shade: attack and hit swapped
+            "6006" to "909,491,490", // Werewolf: attacked with a gorilla's hit
+            "86" to "710,713,711")   // Giant rat: the Tolna rift's angry rat's
+        for ((id, audio) in expected) assertEquals(audio, byId.getValue(id)["combat_audio"], "npc $id ${byId.getValue(id)["name"]}")
+        assertEquals(emptyList<String>(), npcs.filter { (it["combat_audio"] as? String)?.split(",")?.contains("931") == true }.map { it["name"] as String }, "a house trap's sound")
     }
 }

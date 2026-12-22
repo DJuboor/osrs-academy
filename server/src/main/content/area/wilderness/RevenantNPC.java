@@ -8,7 +8,6 @@ import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.npc.AbstractNPC;
 import core.game.node.entity.player.Player;
-import core.game.node.entity.player.link.audio.Audio;
 import core.game.node.entity.skill.Skills;
 import content.skill.summoning.Familiar;
 import core.game.world.map.Location;
@@ -170,11 +169,6 @@ public class RevenantNPC extends AbstractNPC {
 		if (state.getEstimatedHit() > type.getMaxHit()) {
 			state.setEstimatedHit(RandomFunction.random(type.getMaxHit() - 5, type.getMaxHit() + 1));
 		}
-	}
-
-	@Override
-	public Audio getAudio(int index) {
-		return null;
 	}
 
 	@Override
