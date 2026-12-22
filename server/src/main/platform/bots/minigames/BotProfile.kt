@@ -16,6 +16,9 @@ enum class Competence(val reaction: IntRange, val mistakeRate: Double, val eatAt
 
     companion object {
         fun roll(): Competence = pick(values().toList()) { it.weight }
+
+        /** One for a side's [maxed] player, who is no beginner, or for anyone else. */
+        fun roll(maxed: Boolean): Competence = roll().let { if (maxed) maxOf(it, SKILLED) else it }
     }
 }
 
@@ -65,6 +68,21 @@ object Levels {
         return (base + maxOf(melee, range, magic)).toInt()
     }
 
+    /**
+     * [levels] with the fighting skills the build has trained moved together, a level at a time, until it comes out at
+     * [combat]: a pure keeps its 1 Defence and a ranger stays a ranger.
+     */
+    fun tuned(levels: Map<Int, Int>, combat: Int): HashMap<Int, Int> {
+        val m = HashMap(levels)
+        val trained = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC, Skills.HITPOINTS, Skills.PRAYER).filter { (m[it] ?: 1) > 1 }
+        for (i in 0 until 99) {
+            val off = combat - combatOf(m)
+            if (off == 0) break
+            for (s in trained) m[s] = (m.getValue(s) + Integer.signum(off)).coerceIn(if (s == Skills.HITPOINTS) 10 else 1, 99)
+        }
+        return m
+    }
+
     /** What a combat build's skills centre on for its combat level to come out about [combat]. */
     fun centreFor(combat: Int): Int = ((combat - 0.75) / 1.233).toInt().coerceIn(1, 99)
 
@@ -88,7 +106,8 @@ object Levels {
     fun matched(people: Collection<Player>, place: Int): Int? {
         if (people.isEmpty()) return null
         if (maxed(place)) return MAXED
-        val levels = people.map { it.properties.currentCombatLevel }.sorted()
+        // (a person's Summoning counts in their combat level and no bot's does: past MAXED the curve would lose its lower half)
+        val levels = people.map { it.properties.currentCombatLevel.coerceAtMost(MAXED) }.sorted()
         val k = place - (place + MAXED_EVERY - 1 - MAXED_PLACE) / MAXED_EVERY // the places before this one that are not a maxed player's
         return (levels[k % levels.size] + OFFSETS[k / levels.size % OFFSETS.size]).coerceIn(3, MAXED)
     }

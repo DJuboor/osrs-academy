@@ -218,7 +218,10 @@ class MinigameBot(val player: Player, profile: BotProfile) {
         if (victim == null || settings.specialEnergy < cost || settings.isSpecialToggled) return
         if (wielding != spec && !player.inventory.containsItem(Item(spec))) return
         val hurt = victim.skills.lifepoints < victim.skills.maximumLifepoints * 0.6
-        if (Random.nextInt(if (hurt) 3 else 10) != 0) return
+        // a target its side has called ("spec:for", the brain's to set): the special is kept for it and spent on it at once
+        val called = memory["spec:for"]
+        if (called != null && called !== victim && !hurt) return
+        if (Random.nextInt(if (called === victim) 2 else if (hurt) 3 else 10) != 0) return
         if (wielding != spec) {
             player.equipment.get(EquipmentContainer.SLOT_SHIELD)?.let { if (Gear.twoHanded(spec)) memory["shield"] = it.id }
             // Wield answers true when it refuses too (its message sent): the bar stays off unless the weapon is in hand, or
@@ -232,9 +235,9 @@ class MinigameBot(val player: Player, profile: BotProfile) {
         player.attack(victim)
     }
 
-    /** Eats the first of [foods] it carries when hitpoints are under its competence's threshold. True if it ate. */
-    fun eatIfLow(vararg foods: Int): Boolean {
-        if (hp > maxHp * profile.competence.eatAt) return false
+    /** Eats the first of [foods] it carries when hitpoints are under [at] of its most (its competence's threshold). True if it ate. */
+    fun eatIfLow(vararg foods: Int, at: Double = profile.competence.eatAt): Boolean {
+        if (hp > maxHp * at) return false
         for (id in foods) {
             val slot = player.inventory.getSlot(Item(id))
             if (slot < 0) continue

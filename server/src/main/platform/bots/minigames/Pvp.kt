@@ -39,6 +39,8 @@ object Pvp {
     private val ANCIENT = intArrayOf(3, 7, 1, 5, 2, 6, 0, 4)
     /** standard spells best first: fire and water wave, blast, bolt, strike */
     private val MODERN = intArrayOf(55, 48, 38, 27, 20, 14, 8, 4)
+    /** what a mage casts from each book, best first */
+    val SPELLS = mapOf(SpellBook.ANCIENT to ANCIENT, SpellBook.MODERN to MODERN)
     private const val ANCIENT_STAFF = 4675
 
     /** The style of the weapon in [p]'s hand (or of its autocast). */

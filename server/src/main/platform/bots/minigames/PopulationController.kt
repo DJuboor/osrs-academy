@@ -2,6 +2,7 @@ package platform.bots.minigames
 
 import core.game.bots.AIPlayer
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.SpellBookManager
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
@@ -103,6 +104,7 @@ abstract class PopulationController(val key: String) {
     fun refit(bot: MinigameBot, profile: BotProfile) {
         bot.profile = profile
         bot.player.equipment.clear(); bot.player.inventory.clear()
+        bot.player.spellBookManager.setSpellBook(SpellBookManager.SpellBook.MODERN) // [dress] opens the ancients for a mage who can cast them
         bot.applyLevels()
         dress(bot)
         bot.player.fullRestore()
