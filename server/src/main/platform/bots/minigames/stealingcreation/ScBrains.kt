@@ -293,6 +293,8 @@ object ScBrains {
                 if (clay(p) == 0) return gather(bot, game, 1)
                 if (process(bot, game, toolKind(bot))) { bot.memory.remove("plot"); return }
             }
+            // and a better one out of clay two classes above it: a weak tool works good clay half as fast
+            if (StealingCreationKiln.usableClass(p, toolKind(bot)) >= StealingCreation.toolClass(p, toolKind(bot)) + 2 && process(bot, game, toolKind(bot))) return
             val c = ringClass(p)
             if (c != null && process(bot, game, Kind.BARRIER, c)) return
             // what breaks off its gathering ([interruptible]) is seen to here: gathering again, it was broken off every tick

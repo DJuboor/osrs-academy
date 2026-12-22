@@ -116,21 +116,25 @@ object StealingCreationBots : PopulationController("sc") {
     // ---- the level of the people in the game --------------------------------------------------------------------------
 
     /**
-     * As a game with people in it begins, its bots become the match of those people ([Levels.matched]): the first of each
-     * team is built around the same person at the same combat level and plays as well, and so on down both teams, so
-     * neither is the stronger; and their gathering and making skills are about that person's own, so the clay a team
+     * As a game with people in it begins, its bots become the match of those people ([Levels.matched]): the first of a role
+     * on each team is built around the same person at the same combat level and plays as well, and so on down the roles, so
+     * neither team is the stronger (paired by their order in teams of nine and ten, a maxed fighter met a maxed pickpocket); and their gathering and making skills are about that person's own, so the clay a team
      * works and the kit it makes are of the classes that person can use. A full team has one maxed player, on both sides
-     * alike, who works the best clay there is. It happens as the teams land in their bases. A game of bots alone keeps
+     * alike, a gatherer, who works the best clay there is. It happens as the teams land in their bases. A game of bots alone keeps
      * its own mix.
      */
     private fun fit(game: StealingCreationGame) {
         val people = game.teams.keys.filter { isPerson(it) }.sortedBy { it.properties.currentCombatLevel }
         if (people.isEmpty()) return
-        val teams = StealingCreationGame.Team.values().map { team -> bots.filter { game.teamOf(it.player) == team && !member(it) }.sortedBy { role(it) } }
-        val full = teams.minOf { it.size }
-        val top = if (full < FULL) -1 else minOf(full, FULL + 1) - 1
+        // each team's bots by role and which of that role they are; the pairs stand first, so both teams run down the same places
+        val teams = StealingCreationGame.Team.values().map { team ->
+            bots.filter { game.teamOf(it.player) == team && !member(it) }.groupBy { role(it) }.flatMap { (r, of) -> of.mapIndexed { i, b -> (r to i) to b } }.toMap()
+        }
+        val places = teams.flatMap { it.keys }.distinct().sortedWith(compareBy({ k -> teams.any { k !in it } }, { it.first }, { it.second }))
+        val top = if (teams.minOf { it.size } < FULL) -1 else places.indexOfLast { k -> k.first == ScRole.SKILLER && teams.all { k in it } }
         val able = HashMap<Int, Competence>()
-        for (mine in teams) for ((place, b) in mine.withIndex()) {
+        for (mine in teams) for ((place, key) in places.withIndex()) {
+            val b = mine[key] ?: continue
             val person = people[place % people.size]
             fun about(skills: IntArray) = skills.map { person.skills.getStaticLevel(it) }.let { (it.average() + it.maxOrNull()!!) / 2 }.toInt()
             val combat = if (place == top) Levels.MAXED else Levels.matched(people, if (Levels.maxed(place)) place + 1 else place)!!

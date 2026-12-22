@@ -66,13 +66,22 @@ class StealingCreationBotsTest {
         // and one maxed player on each side, who can work the best clay
         val maxed = bots.filter { it.player.skills.getStaticLevel(Skills.HITPOINTS) == 99 && it.level(Skills.MINING) == 99 && it.level(Skills.SMITHING) == 99 }
         assertEquals(StealingCreationGame.Team.values().toSet(), maxed.map { game.teamOf(it.player) }.toSet()); assertEquals(2, maxed.size)
-        assertTrue(maxed.all { it.profile.competence >= Competence.SKILLED })
+        assertTrue(maxed.all { it.profile.competence >= Competence.SKILLED && StealingCreationBots.role(it) == ScRole.SKILLER })
+        // and the fighters of one team are the match of the other's
+        val fighters = StealingCreationGame.Team.values().map { t -> bots.filter { game.teamOf(it.player) == t && StealingCreationBots.role(it) in setOf(ScRole.COLLECTOR, ScRole.BLITZER) }.map { it.player.properties.currentCombatLevel } }
+        assertTrue(Math.abs(fighters[0].average() - fighters[1].average()) <= 8, "fighters of $fighters")
         val teams = StealingCreationGame.Team.values().map { t -> game.teams.filter { it.value == t }.keys.map { it.properties.currentCombatLevel } }
         assertTrue(Math.abs(teams[0].average() - teams[1].average()) <= 4, "teams of $teams")
         // its gatherers work about the person's class of clay (level 42: class 3), not the top one
         for (b in bots.filter { StealingCreationBots.role(it) == ScRole.SKILLER && it !in maxed }) assertTrue(b.level(Skills.MINING) in 25..70, "Mining ${b.level(Skills.MINING)}")
         // and nobody brought more in than the game gives
         for (b in bots) assertTrue(b.player.inventory.toArray().all { it == null || StealingCreation.isArenaItem(it.id) }, "${b.name} carries its own")
+        // and a bot whose stay is over plays the game out: no team loses its place in it, the maxed one's included
+        val places = bots.associate { it.player to it.profile }
+        for (b in bots) b.gamesPlayed = 99
+        MinigameBots.countOverride["sc"] = 2
+        TestUtils.advanceTicks(200, false)
+        assertEquals(places, StealingCreationBots.bots.filter { game.teamOf(it.player) != null }.associate { it.player to it.profile })
     }
 
     @Test fun a_mage_without_runes_is_not_armed_and_a_familiar_carries_the_haul_home() = game("scb-kit", 60) { game, _ ->
