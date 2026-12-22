@@ -1375,8 +1375,8 @@ impl Fight {
             max = sp.base; // Duel.swung: the spell's most
             est[0] = if self.chance(i, 1.0) { self.r.random(top) } else { -1 };
             // a burst's or barrage's other targets in the 3x3 about the victim, in a multi-combat zone (BloodSpells, IceSpells.getTargets)
-            if (self.pit.is_some() || self.cw.is_some() || self.cl.is_some()) && matches!(sp.kind, 6 | 8) {
-                for t in if self.cw.is_some() { crate::castlewars::multihit(self, i, o) } else if self.cl.is_some() { crate::clanwars::multihit(self, i, o) } else { crate::pit::multihit(self, i, o) } {
+            if (self.pit.is_some() || self.cw.is_some() || self.cl.is_some() || self.sc.is_some()) && matches!(sp.kind, 6 | 8) {
+                for t in if self.cw.is_some() { crate::castlewars::multihit(self, i, o) } else if self.cl.is_some() { crate::clanwars::multihit(self, i, o) } else if self.sc.is_some() { crate::stealingcreation::multihit(self, i, o) } else { crate::pit::multihit(self, i, o) } {
                     let hits = if t >= crate::castlewars::BAR { crate::castlewars::bar_chance(self, i) } else { self.chance_on(i, t, 1.0) };
                     let e = if hits { self.r.random(top) } else { -1 };
                     aoe[naoe] = (t as u16, e);

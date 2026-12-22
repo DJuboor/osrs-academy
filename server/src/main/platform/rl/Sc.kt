@@ -169,7 +169,8 @@ object Sc {
     }
 
     /** [b]'s fixture for the game in the camp, the set's [i]th player, its skills at a level drawn from [LEVELS] (after the
-     *  build, from the set's rolls) but where [b] names one (a role's kit); the standard book (the game's spells). */
+     *  build, from the set's rolls) but where [b] names one (a role's kit); the Ancient book for a mage with the level for
+     *  one of its spells ([ANCIENT_LEVEL]), else the standard one. */
     fun fixture(b: Duel.Build, i: Int): Map<String, Any?> {
         ready()
         val level = LEVELS[core.tools.RandomFunction.random(LEVELS.size)]
@@ -177,7 +178,7 @@ object Sc {
         @Suppress("UNCHECKED_CAST") val stats = (f["stats"] as Map<String, Int>).toMutableMap()
         for (s in SKILLS) stats[Skills.SKILL_NAME[s]] = b.stats[Skills.SKILL_NAME[s]] ?: level
         f["stats"] = stats
-        f["spellbook"] = "modern"
+        f["spellbook"] = if (stats.getValue(Skills.SKILL_NAME[Skills.MAGIC]) >= ANCIENT_LEVEL) "ancient" else "modern"
         return f
     }
 
@@ -353,9 +354,9 @@ object Sc {
         "carried / 28, has a familiar", PLAYERS)
     private val MATE = PlayerBuilds.MATE + listOf("combat_level", "overhead_melee", "overhead_missiles", "overhead_magic")
     internal val BUILDS = PlayerBuilds.entry("players", (0 until SLOTS).flatMap { k -> MATE.map { "p${k}_$it" } }, mates = true,
-        more = "Here a teammate's styles are those of the melee weapon, or the bow and arrows, it wears or carries and of a standard spell it has the level and runes for. " +
+        more = "Here a teammate's styles are those of the melee weapon, or the bow and arrows, it wears or carries and of a spell it has the staff, level and runes for. " +
             "combat_level: an enemy's combat level / 126; overhead_melee, overhead_missiles, overhead_magic: the protection prayer over an enemy's head. ")
-    private val BUILD = Duel.Entry(BuildView.ENTRY, BuildView.COLUMNS.size, BuildView.DOC + ". Here the gear is what it wears now and magic the best standard spell " +
+    private val BUILD = Duel.Entry(BuildView.ENTRY, BuildView.COLUMNS.size, BuildView.DOC + ". Here the gear is what it wears now and magic the best spell " +
         "its runes and level pay for; nothing freezes or heals another player", BuildView.COLUMNS)
     private val OBS = listOf(SELF, ARENA, OTHERS, BUILDS, BUILD)
     internal val PRIV = Duel.Entry("privileged", 2, "for a critic only: the clay each team carries / 50, this player's team first")
@@ -367,7 +368,10 @@ object Sc {
     val sizes: Pair<Int, Int> get() = (OBS.sumOf { it.n } + PRIV.n) to HEADS.values.sum()
     private val DIRS = listOf(0 to 2, 2 to 2, 2 to 0, 2 to -2, 0 to -2, -2 to -2, -2 to 0, -2 to 2)
     private val OVERHEADS = listOf(PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_MELEE)
-    /** the standard book's spells the cast tries, best first (Pvp.MODERN) */
+    /** the Ancient book's spells the cast tries, best first (Pvp.ANCIENT), and the level its weakest ice asks */
+    private val ANCIENT = intArrayOf(3, 7, 1, 5, 2, 6, 0, 4)
+    private const val ANCIENT_LEVEL = 58
+    /** the standard book's (Pvp.MODERN) */
     private val MODERN = intArrayOf(55, 48, 38, 27, 20, 14, 8, 4)
     val WEAPONS = listOf(Kind.SCIMITAR, Kind.WARHAMMER, Kind.DAGGER, Kind.BOW, Kind.STAFF)
     private val ARMOUR = listOf(Kind.HELM, Kind.PLATEBODY, Kind.PLATELEGS, Kind.COIF, Kind.LEATHER_BODY, Kind.CHAPS, Kind.HAT, Kind.ROBE_TOP, Kind.ROBE_BOTTOM)
@@ -391,7 +395,7 @@ object Sc {
                 "first; ${SUMMON + 2} its familiar's scroll (its load to the base's store); ${SUMMON + 3} attack the nearest familiar of the other " +
                 "team's it may, within $FAMILIAR_REACH tiles; ${SUMMON + 4} take everything its familiar carries back into its pack (the summoning " +
                 "orb's Take BoB: the familiar in sight within ${core.game.world.map.MapDistance.RENDERING.distance} tiles). make: k shapes one clay " +
-                "at the kiln beside into ${MAKES.joinToString { it.label.lowercase() }}. fight: 1 attack the focus; 2 cast the best standard spell the " +
+                "at the kiln beside into ${MAKES.joinToString { it.label.lowercase() }}. fight: 1 attack the focus; 2 cast the best spell of its book (the Ancient one from 58 Magic, with a staff in hand) the " +
                 "runes allow at it. target: k the players entry's slot k - 1 (one of the other team) as the focus. prayer: 1-3 protect from magic, missiles, melee; 4 off. Masks " +
                 "close what the game would refuse."),
         "masks" to HEADS.map { (k, n) -> linkedMapOf("name" to k, "shape" to listOf(n)) })
@@ -416,7 +420,7 @@ object Sc {
         val w = weapon(p)?.first
         return listOf(b(w == Kind.SCIMITAR || w == Kind.WARHAMMER || w == Kind.DAGGER), b(w == Kind.BOW), b(w == Kind.STAFF))
     }
-    /** The styles [p] could attack in with what it wears and carries: a melee weapon, a bow with arrows, a standard spell its runes and level pay for. */
+    /** The styles [p] could attack in with what it wears and carries: a melee weapon, a bow with arrows, a spell of its book its staff, runes and level pay for. */
     private fun styles(p: Player): List<Boolean> {
         fun has(k: Kind) = weapon(p)?.first == k || count(p, k) > 0
         val quiver = p.equipment[EquipmentContainer.SLOT_ARROWS]?.let { Kind.of(it.id)?.first } == Kind.ARROWS
@@ -506,7 +510,14 @@ object Sc {
     private fun attackable(r: Round, p: Player, o: Player) = inGame(r, o) && !dying(o) && r.game.teamOf(o) != r.game.teamOf(p) &&
         r.game.borders.insideBorder(p.location) && r.game.borders.insideBorder(o.location) && // the camp (before the start lands) is no place to fight
         !r.game.inFog(p.location) && !r.game.inFog(o.location) && r.game.teamAt(o.location) == null
-    private fun castable(p: Player): Int? = MODERN.indices.firstOrNull { (SpellBookManager.SpellBook.MODERN.getSpell(MODERN[it]) as? core.game.node.entity.combat.spell.CombatSpell)?.meetsRequirements(p, false, false) == true }
+    private fun book(p: Player) = if (p.spellBookManager.spellBook == SpellBookManager.SpellBook.ANCIENT.interfaceId) SpellBookManager.SpellBook.ANCIENT else SpellBookManager.SpellBook.MODERN
+    /** The best spell of [p]'s book its level and runes pay for; an Ancient one only with a staff in hand that autocasts them (the game's all do). */
+    private fun castable(p: Player): Int? {
+        val book = book(p)
+        val ancient = book == SpellBookManager.SpellBook.ANCIENT
+        if (ancient && weapon(p)?.first != Kind.STAFF) return null
+        return (if (ancient) ANCIENT else MODERN).firstOrNull { (book.getSpell(it) as? core.game.node.entity.combat.spell.CombatSpell)?.meetsRequirements(p, false, false) == true }
+    }
 
     // ---- the fog, the obstacles, the altar, the barriers, the take tables, pickpocketing ----
 
@@ -621,7 +632,7 @@ object Sc {
             i(atTable && Kind.CLAY in held), i(atTable && held.any { it in Kind.GATHER_TOOLS })) +
             TABLES.indices.map { k -> i(storeBest(r, i, k) != null && (walk || besideTake(r, i, k) != null)) } +
             listOf(i(besideFog(r, p) != null), i(besideObstacle(r, i) != null), i(besideAltar(r, p) != null && prayable(p)),
-                i(ringAt(r, p) != null && buildable(p).isNotEmpty()), i(repairable(r, i) != null), i(ownDoor(r, i) != null), i(barrierAt(r, i, false) != null),
+                i(ringAt(r, p)?.let { !StealingCreationBarriers.enemyInside(r.game, Location(it.location.x and 7.inv(), it.location.y and 7.inv(), 0), r.team(i)) } == true && buildable(p).isNotEmpty()), i(repairable(r, i) != null), i(ownDoor(r, i) != null), i(barrierAt(r, i, false) != null),
                 i(pickable(r, i) != null), i(summonable(r, p)), i(storable(p)), i(scrollable(p)), i(famTarget(r, i) != null), i(withdrawable(p)))
         val kiln = besideKiln(r, p) != null
         val make = listOf(1) + MAKES.map { k -> i(kiln && StealingCreationKiln.usableClass(p, k) > 0) }
@@ -717,7 +728,7 @@ object Sc {
         val fighting = o != null && attacking(p, o)
         when (head("fight")) {
             1 -> if (o != null && attackable(r, p, o) && (wore || !fighting)) { a.send(Packet.PlayerAttack(p, o)); did.add("attack") } // behind the wields that clear it
-            2 -> if (o != null && attackable(r, p, o)) castable(p)?.let { k -> a.send(Packet.ComponentPlayerAction(p, o.index, SpellBookManager.SpellBook.MODERN.interfaceId, MODERN[k])); did.add("cast ${MODERN[k]}") }
+            2 -> if (o != null && attackable(r, p, o)) castable(p)?.let { k -> a.send(Packet.ComponentPlayerAction(p, o.index, book(p).interfaceId, k)); did.add("cast $k") }
         }
         return if (did.isEmpty()) "noop" else did.joinToString(", ")
     }
@@ -792,7 +803,7 @@ object Sc {
         // what it wears and the spell it could cast, against its focus in view, else the nearest of the other team in view
         val foe = f?.takeIf { inGame(r, it) && !dying(it) && sees(p, it) } ?: near.firstOrNull { r.team(it) != team && !dying(r.players[it]) }?.let { r.players[it] }
         val none = 0.0 to 0
-        val spell = castable(p)?.let { k -> (SpellBookManager.SpellBook.MODERN.getSpell(MODERN[k]) as core.game.node.entity.combat.spell.CombatSpell).getMaximumImpact(p, p, core.game.node.entity.combat.BattleState(p, p)) }
+        val spell = castable(p)?.let { k -> (book(p).getSpell(k) as core.game.node.entity.combat.spell.CombatSpell).getMaximumImpact(p, p, core.game.node.entity.combat.BattleState(p, p)) }
         val own = if (foe == null) List(3) { none } else listOf(
             if (w == null || w.first == Kind.BOW) none else DuelMacro.asWorn(p, foe, 0),
             if (w?.first == Kind.BOW) DuelMacro.asWorn(p, foe, 1) else none,

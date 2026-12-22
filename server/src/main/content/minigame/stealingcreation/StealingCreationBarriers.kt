@@ -92,6 +92,12 @@ object StealingCreationBarriers {
         return best
     }
 
+    /** Whether one of the other team stands within the ring at [origin] or on it: no barrier goes up round them. */
+    fun enemyInside(game: StealingCreationGame, origin: Location, team: Team): Boolean = game.players.any {
+        val l = it.location
+        game.teamOf(it) != team && l.z == origin.z && l.x in origin.x + 1..origin.x + 6 && l.y in origin.y + 1..origin.y + 6
+    }
+
     /**
      * The class of barrier to put round a site of [site] class from the [buildable] ones: the strongest that isn't
      * above the site's worth (no class 5 wall round the fragments), else the weakest there is.
@@ -101,10 +107,10 @@ object StealingCreationBarriers {
     /**
      * Where a class [clazz] barrier is best spent: a free ring whose site is worth at least [clazz], the closest worth
      * first (a class 2 barrier takes a class 2 deposit before a class 5 one, which waits for a stronger wall), then the
-     * nearest to [from]. Returns a base to Build on, or null when no site is worth the barrier. The bots' builders
+     * nearest to [from]; none an enemy of [team] stands in. Returns a base to Build on, or null when no site is worth the barrier. The bots' builders
      * choose by this (platform.bots.minigames.stealingcreation.ScBrains).
      */
-    fun bestSite(game: StealingCreationGame, clazz: Int, from: Location): Scenery? {
+    fun bestSite(game: StealingCreationGame, clazz: Int, from: Location, team: Team): Scenery? {
         val origins = LinkedHashMap<Location, Scenery>()
         for (r in game.regions) for (o in r.assembleObjectList(0)) {
             if (o.id !in BASES || !game.borders.insideBorder(o.location)) continue
@@ -112,7 +118,7 @@ object StealingCreationBarriers {
             if (origin !in game.barriers) origins.putIfAbsent(origin, o)
         }
         return origins.entries.map { (origin, base) -> Triple(siteClass(game, origin), origin, base) }
-            .filter { it.first >= clazz }
+            .filter { it.first >= clazz && !enemyInside(game, it.second, team) }
             .minWithOrNull(compareBy<Triple<Int, Location, Scenery>> { it.first - clazz }.thenBy { it.second.getDistance(from) })?.third
     }
 
@@ -124,6 +130,7 @@ object StealingCreationBarriers {
         val team = game.teamOf(player) ?: return null
         val origin = originOf(base.location)
         if (game.barriers.containsKey(origin)) { sendMessage(player, "There is already a barrier here."); return null }
+        if (enemyInside(game, origin, team)) { sendMessage(player, "You can't build a barrier with an enemy inside it."); return null }
         val level = getStatLevel(player, Skills.CONSTRUCTION)
         val held = (5 downTo 1).filter { player.inventory.getAmount(Kind.BARRIER.item(it)) > 0 }
         val clazz = classFor(siteClass(game, origin), held.filter { player.inventory.getAmount(Kind.BARRIER.item(it)) >= PIECES && level >= StealingCreation.levelFor(it) })

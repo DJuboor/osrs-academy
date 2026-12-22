@@ -37,6 +37,7 @@ GEAR = (1, 10, 11, 9, 4, 5, 12, 13, 14, 6, 7, 8, 15, 16, 17)
 TOOLS = ((20, "pickaxe"), (21, "hatchet"), (22, "harpoon"), (23, "net"))
 # a fighter's kit by style: dagger and plate; bow, arrows and leather; staff, runes and robes
 KITS = ((3, 10, 11, 9), (5, 4, 13, 14, 12, 5, 5, 5), (7, 8, 6, 16, 7, 7, 17, 7, 8, 15, 7, 7, 7))
+CASTS = ((94, 6, 6), (82, 3, 4), (70, 4, 6), (58, 2, 4), (0, 6, 1))  # a mage's best ice, or a wave, by Magic: elemental and catalytic runes a cast
 STORE_KITS = ((3, 10), (4, 13, 5, 5, 5), (6, 16))  # what a worker shapes of one for the store: its weapon and the body
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))  # go 1-8
 THIEVES, FIGHTERS = 2, 6
@@ -260,6 +261,8 @@ class Bot:
         self.crew.setdefault("con", {})[self.seat] = 99
         self.fights = s.attack + s.strength >= 1.2
         text = getattr(self, "loadout", None)
+        magic = int(text.split("stats=")[1].split(";")[0].split(",")[6]) if text and "stats=" in text else 99
+        self.cast = next(c[1:] for c in CASTS if magic >= c[0])
         if not text or "skills=" not in text:
             self.smith = self.crafts = True
             self.con = self.summons = self.fletch = 99
@@ -985,7 +988,7 @@ class Bot:
         if style == 1:
             return round(s.arrows * 300)
         if style == 2:
-            return min(round(s.elemental * 300) // 6, round(s.catalytic * 300))
+            return min(round(s.elemental * 300) // self.cast[0], round(s.catalytic * 300) // self.cast[1])
         return 99
 
     def fights_as(self, s):
@@ -1016,7 +1019,7 @@ class Bot:
         if n >= want and not clay or tick > self.restock_by:
             self.restock_by = 0
             return None
-        order = [5] if style == 1 else [8 if s.catalytic * 300 < 15 or s.catalytic * 6 < s.elemental else 7]
+        order = [5] if style == 1 else [8 if s.catalytic * 300 < 15 or s.catalytic * self.cast[0] < s.elemental * self.cast[1] else 7]
         if s.familiar < 0.5 and s.pouch <= 0 and n > 0:
             order.insert(0, 25)
         if n >= want and round(s.food * 28) < FOOD:
@@ -1158,6 +1161,8 @@ class Bot:
                 return self.bank(s, mask)
         # Its kit is finished before it leaves the kiln.
         kit = KITS[style]
+        if style == 2 and self.cast[1] > 1:
+            kit = tuple(8 if k == 7 and i % 2 else k for i, k in enumerate(kit))
         if clay and s.at_kiln > 0.5:
             extra = ([25] if s.familiar < 0.5 and s.pouch <= 0 else []) + ([19] if s.potions * 28 < 2.5 else []) + ([18] if s.food * 28 < 2.5 else [])
             first = [k for k in kit[self.made_n:][:2] if k != 5 or self.ammo(s) < 30] if s.weapon_class <= 0 and self.packed <= 0 else []

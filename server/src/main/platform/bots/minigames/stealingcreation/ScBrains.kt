@@ -293,7 +293,7 @@ object ScBrains {
             val anchor = bot.memory.getOrPut("buildAt") {
                 lost(game, team).minByOrNull { it.getDistance(p.location) } ?: (if (Random.nextInt(3) == 0) advance else null) ?: worked.randomOrNull() ?: home(game, team)
             } as Location
-            val spot = ready.firstNotNullOfOrNull { StealingCreationBarriers.bestSite(game, it, anchor) }
+            val spot = ready.firstNotNullOfOrNull { StealingCreationBarriers.bestSite(game, it, anchor, team) }
             if (spot != null) { bot.task = "building a barrier"; return go(bot, game, team, spot) { bot.memory.remove("buildAt"); bot.interact(it, "build") } }
         }
         if (ready.isEmpty() && !lastMinutes(game)) {
