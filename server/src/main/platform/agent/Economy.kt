@@ -204,7 +204,7 @@ object Economy {
             if (!take) continue
             val n = if (keep != null) p.inventory.getAmount(it) else (amount ?: p.inventory.getAmount(it))
             if (potions) {
-                if (PotionStore.kind(it.id) == null && it.id != PotionStore.VIAL) { if (keep == null) throw ToolError("${it.name} is not a potion or a vial: the potion storage takes only those"); continue }
+                if (PotionStore.accepts(it.id) == null && it.id != PotionStore.VIAL) { if (keep == null) throw ToolError("${it.name} is not a potion or a vial: the potion storage takes only those"); continue }
                 val stored = PotionStore.deposit(p, slot, n)
                 if (stored > 0) done.add("${it.name} x$stored (potion storage)")
             } else if (group) {

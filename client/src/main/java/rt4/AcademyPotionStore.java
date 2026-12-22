@@ -4,9 +4,11 @@ package rt4;
  * academy: OSRS's potion storage in the bank (the server's content.interfaces.PotionStore),
  * a view over the item grid like Show worn items, laid out from the OSRS wiki's screenshot of it ("Potion storage
  * interface.png", measured at 1:1): sections headed in bold orange with "Vials: n" at the right and a rule under them
- * (Favourites n/8, Potions, Unfinished potions), under each its potions two to a row, every other row darker, a line
- * between the columns; a potion is its item, its name in orange, "Doses: n" in white under it and at the right the
- * favourite heart (OSRS's sprites 1341 to add, 1340 to remove). The title reads Potion storage while it is open.
+ * (Favourites n/8, Potions, Unfinished Potions; as in OSRS's script 6080 a section holding nothing has no heading, and
+ * with none at all its text on what the storage is for stands there), under each its potions two to a row, every other
+ * row darker, a line between the columns; a potion is its item, its name in orange, "Doses: n" ("Quantity: n" for one
+ * that comes in a single dose) in white under it and at the right the favourite heart (OSRS's sprites 1341 to add, 1340
+ * to remove). The title reads Potion storage while it is open.
  *
  * The button is OSRS's: its face and OSRS's potion storage icon (sprite 7420), the bar's last button in resizable mode
  * and left of Show worn items in fixed mode (AcademyBank.Layout), red while the storage is open. Where it differs
@@ -42,9 +44,14 @@ public final class AcademyPotionStore {
 	private static final int LIST_X = 7, BAR_GAP = 4, SECTION_MAX = 3;
 	private static final int GRID = 73, TITLE = 24, ROOT = 61, RIGHT = 494; // the grid's band's right end (the panel's, from 19, 475 wide)
 	static final String NAME = "Potion storage";
+	/** OSRS's text for an empty storage (script 6080), its heart sprite in words. */
+	static final String EMPTY = "In this potion storage space, you can store your potions, including unfinished ones.<br><br>"
+		+ "When you deposit potions, their vials will be stored here, and you can deposit empty vials too. The vials will be needed when you withdraw your potions again.<br><br>"
+		+ "The heart icon allows you to mark up to 8 potions as your favourites. These will appear at the top of the list.";
+	private static final int EMPTY_Y = 24, EMPTY_H = 136, EMPTY_LINE = 14; // under the vials' count, which stays while there are vials
 
 	private static AcademyOsrsUi ui;
-	private static Component back, panel, list, face, icon, toggle, title, storeFace, storeText;
+	private static Component back, panel, list, face, icon, toggle, title, storeFace, storeText, empty;
 	static Component barAnchor;
 	private static final Component[] headers = new Component[SECTION_MAX], vials = new Component[SECTION_MAX], rules = new Component[SECTION_MAX], dividers = new Component[SECTION_MAX];
 	private static final Component[] stripes = new Component[CELLS], items = new Component[CELLS], names = new Component[CELLS], doses = new Component[CELLS], hearts = new Component[CELLS];
@@ -100,6 +107,10 @@ public final class AcademyPotionStore {
 			u.hit(CELL + i, list, 0, 0, 0, ROW);
 			u.hit(HEART + i, list, 0, 0, HEART_W + 6, HEART_H + 6, "Add favourite");
 		}
+		empty = u.text(list, 10, EMPTY_Y, 0, EMPTY_H, Sprites.p12FullId, AcademyOsrsUi.ORANGE, 1);
+		empty.valign = 0;
+		empty.vpadding = EMPTY_LINE;
+		empty.text = JagString.of(EMPTY);
 		storeFace = u.sprite(list, STORE_FACE, 0, 0, STORE_W, STORE_H);
 		storeText = u.text(list, 0, 0, STORE_W, STORE_H, Sprites.p11FullId, AcademyOsrsUi.ORANGE, 1);
 		storeHit.overlayer = list.id; // after its face: the hit is the world's id, made above
@@ -216,18 +227,18 @@ public final class AcademyPotionStore {
 
 	/**
 	 * Where OSRS puts things, for sections starting at slots [starts] of [count] rows: each section's header y in
-	 * [headerY] (-1 for one that is left out: a third, empty one), each row's x in [xs] (0 or the second column's) and
+	 * [headerY] (-1 for one that is left out: an empty one), each row's x in [xs] (0 or the second column's) and
 	 * y in [ys]; returns the content's height. A column is [column] wide with a 1 px line between the two.
 	 */
 	static int place(int[] starts, int count, int column, int[] headerY, int[] xs, int[] ys) {
 		int y = 0;
 		for (int s = 0; s < starts.length; s++) {
 			int from = Math.min(starts[s], count), to = s + 1 < starts.length ? Math.min(starts[s + 1], count) : count;
-			if (s >= 2 && to <= from) {
-				headerY[s] = -1; // Favourites and Potions are always headed
+			if (to <= from) {
+				headerY[s] = -1;
 				continue;
 			}
-			headerY[s] = s == 0 ? HEAD_TOP : y + HEAD_GAP;
+			headerY[s] = y == 0 ? HEAD_TOP : y + HEAD_GAP;
 			int top = headerY[s] + RULE_DROP + 1;
 			for (int k = from; k < to; k++) {
 				xs[k] = (k - from) % 2 * (column + 1);
@@ -249,6 +260,11 @@ public final class AcademyPotionStore {
 		int[] headerY = new int[SECTION_MAX], xs = new int[CELLS], ys = new int[CELLS];
 		java.util.Arrays.fill(headerY, -1);
 		contentH = place(java.util.Arrays.copyOf(starts, Math.min(starts.length, SECTION_MAX)), count, column, headerY, xs, ys);
+		empty.hidden = contentH > 0 || starts.length == 0;
+		if (!empty.hidden) {
+			empty.width = empty.baseWidth = w - 20;
+			contentH = EMPTY_Y + EMPTY_H;
+		}
 		// Store the bank's potions, under the rows while the bank's slots hold any
 		int banked = VarpDomain.varp[VARP_BANKED];
 		Component storeHit = all[STORE];
@@ -267,9 +283,13 @@ public final class AcademyPotionStore {
 		for (int i = 0; i < potionsFrom; i++) {
 			favourites.add(Inv.getItemType(INV, i));
 		}
+		int top = -1; // the first heading
 		for (int s = 0; s < SECTION_MAX; s++) {
 			boolean shown = s < starts.length && headerY[s] >= 0;
 			headers[s].hidden = vials[s].hidden = rules[s].hidden = dividers[s].hidden = !shown;
+			if (shown && top < 0) {
+				top = headerY[s];
+			}
 			if (!shown) {
 				continue;
 			}
@@ -277,7 +297,6 @@ public final class AcademyPotionStore {
 			headers[s].text = JagString.of(s == 0 ? sectionNames.get(s) + " " + (to - from) + "/" + FAVOURITES : sectionNames.get(s));
 			move(headers[s], 1, headerY[s]);
 			vials[s].text = JagString.of(vialsText);
-			vials[s].hidden = s > 1; // OSRS counts the vials beside Favourites and Potions
 			move(vials[s], w - 204, headerY[s] + 2);
 			move(rules[s], 0, headerY[s] + RULE_DROP);
 			rules[s].width = rules[s].baseWidth = w;
@@ -285,7 +304,14 @@ public final class AcademyPotionStore {
 			dividers[s].height = dividers[s].baseHeight = (to - from + 1) / 2 * ROW;
 		}
 		Component vialsHit = all[VIALS];
-		move(vialsHit, w - 100, headerY[0]);
+		vialsHit.hidden = top < 0 && VarpDomain.varp[VARP_VIALS] <= 0;
+		if (!vialsHit.hidden && top < 0) { // vials and no potions: OSRS shows no count, and no way to them
+			top = HEAD_TOP;
+			vials[0].hidden = false;
+			vials[0].text = JagString.of(vialsText);
+			move(vials[0], w - 204, top + 2);
+		}
+		move(vialsHit, w - 100, top);
 		vialsHit.width = vialsHit.baseWidth = 100;
 		vialsHit.height = vialsHit.baseHeight = 16;
 		int lastX = VarpDomain.varp[VARP_LAST_X];
@@ -314,7 +340,7 @@ public final class AcademyPotionStore {
 			move(items[i], x + 1, y + 2);
 			names[i].text = JagString.of(name);
 			move(names[i], x + NAME_X, y + NAME_Y);
-			doses[i].text = JagString.of("Doses: " + String.format("%,d", held));
+			doses[i].text = JagString.of((full == 1 ? "Quantity: " : "Doses: ") + String.format("%,d", held));
 			move(doses[i], x + NAME_X, y + DOSES_Y);
 			boolean favourite = favourites.contains(obj);
 			hearts[i].spriteId = AcademyOsrsUi.osrs(favourite ? HEART_REMOVE : HEART_ADD);
