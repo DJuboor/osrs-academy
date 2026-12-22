@@ -192,7 +192,7 @@ object BALobby {
         return true
     }
 
-    /** Fills every empty role with a bot, the Group Finder group's own first, and starts the wave. */
+    /** Fills every empty role with a bot, the Group Finder group's own first, and the fifth place with a second attacker; starts the wave. */
     fun start(wave: Int, people: LinkedHashMap<Player, Role>, team: BATeam?) {
         val all = LinkedHashMap(people)
         val grouped = BarbAssaultBots.groupBots(people.keys)
@@ -202,6 +202,8 @@ object BALobby {
                 ?: BarbAssaultBots.draft(role, BarbAssault.roomSpot(wave)) ?: continue
             all[bot] = role
         }
+        if (all.size < 5 && all.values.count { it == Role.ATTACKER } < 2) BarbAssaultBots.draft(Role.ATTACKER, BarbAssault.roomSpot(wave))?.let { all[it] = Role.ATTACKER }
+        BarbAssaultBots.fit(all, wave)
         for (p in all.keys) if (!p.isArtificial) { BAInterfaces.closeLobby(p); removeItem(p, Item(BarbAssault.SCROLL)) }
         BASessions.start(wave, all)
     }
@@ -214,7 +216,8 @@ object BALobby {
             return
         }
         val t = BATeam(humans.first(), next)
-        for ((p, r) in team) if (p.isActive) { t.roles[p] = r; teleport(p, BarbAssault.roomSpot(next).transform((0..2).random(), (0..2).random(), 0)) }
+        // west and north of the ladder: its own tile is by the east wall, and past that is the next room
+        for ((p, r) in team) if (p.isActive) { t.roles[p] = r; teleport(p, BarbAssault.roomSpot(next).transform(-(0..3).random(), (1..3).random(), 0)) }
         t.countdown = NEXT_WAVE
         teams.add(t)
         addItem(t.leader, BarbAssault.SCROLL)
@@ -225,7 +228,8 @@ object BALobby {
     fun tick() {
         for (t in teams.toList()) {
             for (m in t.roles.keys.toList()) {
-                if (!m.isActive || (!m.isArtificial && BarbAssault.roomAt(m.location) != t.wave && BASessions.of(m) == null)) removeMember(t, m)
+                // one just sent to the room from the arena still stands there till the tick's movement: where they are going counts
+                if (!m.isActive || (!m.isArtificial && BarbAssault.roomAt(m.properties.teleportLocation ?: m.location) != t.wave && BASessions.of(m) == null)) removeMember(t, m)
             }
             if (t.humans().isEmpty()) { teams.remove(t); for (m in t.roles.keys) BarbAssaultBots.release(m); continue }
             if (t.leader !in t.roles) t.leader = t.humans().first()

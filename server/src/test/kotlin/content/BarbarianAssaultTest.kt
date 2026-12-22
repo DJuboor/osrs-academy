@@ -173,11 +173,12 @@ class BarbarianAssaultTest {
     }
 
     @Test
-    fun a_solo_player_gets_three_bot_teammates_one_per_other_role_and_their_horn() {
+    fun a_solo_player_gets_a_bot_in_every_other_role_a_second_attacker_and_their_horn() {
         TestUtils.getMockPlayer("ba-solo").use { p ->
             val s = solo(p, Role.DEFENDER)
-            assertEquals(4, s.members.size)
+            assertEquals(5, s.members.size)
             assertEquals(Role.values().toSet(), s.members.values.toSet())
+            assertEquals(2, s.members.values.count { it == Role.ATTACKER })
             assertTrue(s.members.keys.filter { it !== p }.all { it.isArtificial })
             assertTrue(inInventory(p, BarbAssault.DEFENDER_HORN))
         }

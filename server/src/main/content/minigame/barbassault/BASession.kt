@@ -4,6 +4,7 @@ import content.minigame.barbassault.BarbAssault.Channel
 import content.minigame.barbassault.BarbAssault.Role
 import core.api.*
 import core.game.node.entity.Entity
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.Projectile
@@ -390,12 +391,13 @@ class BASession(val wave: Int) {
     // ---- runners --------------------------------------------------------------------------------------------------
 
     private val escape: Location get() = at(29, 13)
-    private val traps: Array<Location> get() = arrayOf(at(15, 33), at(45, 34))
+    val traps: Array<Location> get() = arrayOf(at(15, 33), at(45, 34))
 
     private fun runner(npc: NPC, mind: RunnerMind, now: Int) {
         if ((stunnedUntil[npc] ?: 0) > now) return
         val (rx, ry) = rel(npc.location)
-        if (npc.location.withinDistance(escape, 1)) { escaped(npc); return }
+        // on any tile beside the cave's mouth, a corner included: no step leads in from one
+        if (npc.location.withinMaxnormDistance(escape, 1)) { escaped(npc); return }
         mind.target?.let { b ->
             if (!b.item.isActive || b.item.isRemoved) { mind.target = null; return@let }
             if (npc.location.withinDistance(b.item.location, 1)) { eat(npc, mind, b); return }
@@ -437,7 +439,8 @@ class BASession(val wave: Int) {
             return
         }
         npc.sendChat("Chomp, chomp.")
-        val t = traps.indexOfFirst { npc.location.withinDistance(it, 1) }
+        // "When a runner eats good food on any tile adjacent or on top of the trap, it dies" (OSRS wiki, Strategies)
+        val t = traps.indexOfFirst { b.item.location.withinMaxnormDistance(it, 1) || npc.location.withinMaxnormDistance(it, 1) }
         if (t >= 0 && trapCharges[t] > 0) {
             trapCharges[t]--
             setTrap(t)
@@ -548,7 +551,8 @@ class BASession(val wave: Int) {
         val target: NPC = if (egg == 3 || kind == null) {
             val q = queen?.takeIf { it.isActive && !DeathTask.isDead(it) } ?: run { sendMessage(p, "There is nothing to shoot."); return false }
             if (egg != 3) { sendMessage(p, "Only an omega egg will hurt the Penance Queen."); return false }
-            if (penance.any { it.isActive && !DeathTask.isDead(it) }) { sendMessage(p, "The queen is protected while her Penance live."); return false }
+            // "The penance queen is immune until they are dead": the normal Penance, not her or her spawn (OSRS wiki, Strategies)
+            if (Kind.values().any { alive(it).isNotEmpty() }) { sendMessage(p, "The queen is protected while her Penance live."); return false }
             q
         } else {
             alive(kind).filter { (stunnedUntil[it] ?: 0) <= GameWorld.ticks }.minByOrNull { it.location.getDistance(p.location) }
@@ -650,7 +654,10 @@ class BASession(val wave: Int) {
                 for (v in members.keys) {
                     if (!v.location.withinDistance(q.location, 20)) continue
                     Projectile.create(q, v, 871).send()
-                    runTask(v, 2) { v.graphics(Graphics(872)); v.impactHandler.manualHit(q, Random.nextInt(0, 14), HitsplatType.NORMAL) }
+                    runTask(v, 2) { v.graphics(Graphics(872)); 
+                        // "maximising ranged defence ... to withstand attacks from the Penance Queen" (OSRS wiki, Strategies): armour turns it
+                        val hit = if (CombatStyle.RANGE.swingHandler.isAccurateImpact(q, v, CombatStyle.RANGE)) Random.nextInt(0, 14) else 0
+                        v.impactHandler.manualHit(q, hit, HitsplatType.NORMAL) }
                 }
             }
         }
