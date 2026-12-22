@@ -7,7 +7,7 @@ panel bot's. Each tick a seat reads the view (its own state, its focus's, the ga
 the players in its view: those its client would show, within 15 tiles on its floor) and answers one action (walk or go
 somewhere by the castles' ways, attack, pray, eat, drink, take or capture a standard, doors, bandages, the game's
 tools). A seat takes a standard as the game has it: its weapon and shield go to its pack, so it needs a free pack slot
-for each it wields (the starter's kits fill the pack, so its seats never take one).
+for each it wields (the starter's kits leave the one they need).
 
 ## Your team
 
