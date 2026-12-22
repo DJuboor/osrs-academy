@@ -34,7 +34,9 @@ import platform.bots.minigames.PopulationController
 import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.Scan
+import platform.bots.minigames.Tactics
 import platform.bots.minigames.pick
+import java.util.WeakHashMap
 import kotlin.random.Random
 
 /** Clan Wars roles. */
@@ -86,27 +88,27 @@ class BotClan(val spec: ClanSpec) {
     /** the war it is in, as last seen, and the tick it was first seen */
     var war: ClanWarsActivityPlugin? = null
     var warSince = 0
-    /** the enemy its leader last called, and the tick of the next call */
-    var pile: Player? = null
-    var nextCall = 0
+    /** the enemy its leader last called, while the call stands */
+    val pile: Player? get() = repo?.let { r -> war?.let { w -> ClanWarsBots.call(w, w.clans.indexOfFirst { it === r }) } }
     /** what has been said once in this war */
     val said = HashSet<String>()
 }
 
 /**
  * Clan Wars bots: several bot clans in the Challenge Hall ([TABLE]: a twenty-man main clan, a five-man pure clan, a
- * mid-level clan, a free-to-play clan in rune and a clan of mages and rangers), each a [BotClan] with its own leader,
- * clan chat, size and levels, and around them a crowd ([Crowd], `minigame_bots_clanwars_crowd`) of clanless players who
+ * mid-level clan, a low-level free-to-play clan and a clan of mages and rangers), each a [BotClan] with its own leader,
+ * clan chat, size and levels (the free-to-play clan is the one a beginner can war), and around them a crowd ([Crowd], `minigame_bots_clanwars_crowd`) of clanless players who
  * stand about the hall and its doors, run to the banker, chat, advertise and trade.
  *
  * A person can war any clan that is not in a war: a challenge to any member goes to its leader ([answerer]), who takes
  * it up within a few seconds by challenging back; a clan in a war says so ([intercept]). The person picks the arena,
  * the rule and the size, and the bot clan fields that many, its best first ([field]); the person's side is made up to
  * the same number by bots from the crowd and from idle clans who join the person's clan chat for the war ([evenUp]),
- * if it lets anyone in. A person with no clan who challenges a clan member is offered a place in that clan's chat for
+ * if it lets anyone in, each of them the match of one the other clan fields ([fitted]). A person with no clan who challenges a clan member is offered a place in that clan's chat for
  * its next war. Leaders also challenge clan captains in the hall, and when no person is asking, two idle clans war each
  * other every few minutes ([botWars]). In a war the leader gathers the clan, calls the charge when the wall falls and
- * calls targets in clan chat; members pile them. Wars are safe, so gear comes back untouched.
+ * calls targets in clan chat; members pile them until the call runs out ([call]). On a person's side the call is whoever
+ * the person is on. Wars are safe, so gear comes back untouched.
  */
 object ClanWarsBots : PopulationController("clanwars") {
     override val spawnArea = ZoneBorders(3265, 3676, 3278, 3692)
@@ -121,7 +123,7 @@ object ClanWarsBots : PopulationController("clanwars") {
         ClanSpec("Dark Legion", 20, 84..94, maxed = 3, familiars = 3, casters = 30, build = CwarBuild.MAIN),
         ClanSpec("Pure Ownage", 5, 0..0, maxed = 0, familiars = 0, casters = 40, build = CwarBuild.PURE),
         ClanSpec("Midlvl Mafia", 10, 60..78, maxed = 0, familiars = 1, casters = 30, build = CwarBuild.MAIN),
-        ClanSpec("F2P Warlords", 8, 56..72, maxed = 0, familiars = 0, casters = 25, build = CwarBuild.F2P),
+        ClanSpec("F2P Warlords", 8, 28..48, maxed = 0, familiars = 0, casters = 25, build = CwarBuild.F2P),
         ClanSpec("Barrage Inc", 8, 76..90, maxed = 0, familiars = 1, casters = 90, build = CwarBuild.MAIN),
     )
     val clans = TABLE.map { BotClan(it) }
@@ -206,8 +208,8 @@ object ClanWarsBots : PopulationController("clanwars") {
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE)).coerceAtMost(if (s.build == CwarBuild.F2P) 5 else 7)
         val aggression = when (role) { CwarRole.BRAWLER -> 0.9; CwarRole.PICKER -> 0.7; CwarRole.GUARD -> 0.4; CwarRole.LEADER -> 0.6; CwarRole.CROWD -> 0.0 }
         joining = c to kit
-        // a leader plays well enough to pick a target worth calling
-        return BotProfile(role.name, levels, tier, aggression, if (leading) listOf(Competence.SKILLED, Competence.ELITE).random() else Competence.roll())
+        // a leader plays well enough to pick a target worth calling, and nobody maxed is a beginner
+        return BotProfile(role.name, levels, tier, aggression, if (leading || top) listOf(Competence.SKILLED, Competence.ELITE).random() else Competence.roll())
     }
 
     /** A 1 Defence build, combat about 44 to 71: Strength well over Attack, Ranged and Magic to match, little Prayer. */
@@ -223,20 +225,24 @@ object ClanWarsBots : PopulationController("clanwars") {
 
     override fun dress(bot: MinigameBot) {
         val p = bot.player
+        (bot.memory["as"] as? Pair<*, *>)?.let { (build, kit) -> return kitOut(bot, build as CwarBuild, kit as CwarKit, 5) }
         val (c, kit) = joining ?: run {
             Gear.dress(p, bot.profile.gearTier, ranged = bot.level(Skills.RANGE) > bot.level(Skills.ATTACK) + 5); return
         }
         joining = null
         bot.side = c
-        val food = if (role(bot) == CwarRole.GUARD) 8 else 5
-        when (c.spec.build) {
-            CwarBuild.MAIN -> Gear.dress(p, bot.profile.gearTier, ranged = kit == CwarKit.RANGED, mage = kit == CwarKit.MAGE, food = food)
-            CwarBuild.PURE -> dressPure(bot, kit, food)
-            CwarBuild.F2P -> dressF2p(bot, kit, food)
-        }
+        kitOut(bot, c.spec.build, kit, if (role(bot) == CwarRole.GUARD) 8 else 5)
         summon(bot)
         if (role(bot) == CwarRole.LEADER) found(c, bot) else enlist(bot, c)
     }
+
+    private fun kitOut(bot: MinigameBot, build: CwarBuild, kit: CwarKit, food: Int) = when (build) {
+        CwarBuild.MAIN -> Gear.dress(bot.player, bot.profile.gearTier, ranged = kit == CwarKit.RANGED, mage = kit == CwarKit.MAGE, food = food)
+        CwarBuild.PURE -> dressPure(bot, kit, food)
+        CwarBuild.F2P -> dressF2p(bot, kit, food)
+    }
+
+    private fun kitOf(bot: MinigameBot) = when (Pvp.kit(bot)) { Pvp.Style.MELEE -> CwarKit.MELEE; Pvp.Style.RANGED -> CwarKit.RANGED; Pvp.Style.MAGIC -> CwarKit.MAGE }
 
     /** A pure wears nothing that asks for Defence: robes and chaps, a strength amulet, the best scimitar or a magic shortbow. */
     private fun dressPure(bot: MinigameBot, kit: CwarKit, food: Int) {
@@ -254,11 +260,11 @@ object ClanWarsBots : PopulationController("clanwars") {
         p.inventory.add(Item(Gear.FOOD[2], food))
     }
 
-    /** Free-to-play kit: rune with a kiteshield and a strength amulet, a maple shortbow in green d'hide, or wizard robes. */
+    /** Free-to-play kit: up to rune with a kiteshield and a strength amulet, a maple shortbow in green d'hide, or wizard robes. */
     private fun dressF2p(bot: MinigameBot, kit: CwarKit, food: Int) {
         val p = bot.player
-        if (kit != CwarKit.MELEE) return Gear.dress(p, 4, ranged = kit == CwarKit.RANGED, mage = kit == CwarKit.MAGE, food = food)
-        Gear.dress(p, 5, food = food)
+        if (kit != CwarKit.MELEE) return Gear.dress(p, bot.profile.gearTier.coerceAtMost(4), ranged = kit == CwarKit.RANGED, mage = kit == CwarKit.MAGE, food = food)
+        Gear.dress(p, bot.profile.gearTier.coerceAtMost(5), food = food)
         // the rune tier's members' pieces come off: the defender, the glory, the dragon dagger
         if (p.equipment.get(EquipmentContainer.SLOT_SHIELD)?.id == 8850) p.equipment.replace(Item(1201), EquipmentContainer.SLOT_SHIELD)
         p.equipment.replace(Item(1725), EquipmentContainer.SLOT_AMULET)
@@ -387,7 +393,7 @@ object ClanWarsBots : PopulationController("clanwars") {
             // the leader logged out: the next bot into the clan leads it, and its chat's members follow ([found])
             if (c.leader?.player?.isActive != true && war == null) c.leader = null
             if (war != null && war !== c.war) muster(c, war)
-            if (war == null && c.war != null) { c.war = null; c.pile = null; c.nextWar = now + ticks(botWarEverySeconds.random()) }
+            if (war == null && c.war != null) { c.war = null; c.nextWar = now + ticks(botWarEverySeconds.random()) }
             if (war != null) { evenUp(c, war); callTime(c, war) }
         }
         botWars()
@@ -398,6 +404,7 @@ object ClanWarsBots : PopulationController("clanwars") {
                 if (b.memory["atWar"] == true && role(b) != CwarRole.LEADER) b.gamesPlayed++
                 b.player.fullRestore()
                 b.closeInterfaces()
+                own(b)
                 if (Random.nextInt(3) == 0) b.say(listOf("gg", "gf", "good fight", "rematch?").random())
                 home(b)
                 restock(b)
@@ -413,8 +420,100 @@ object ClanWarsBots : PopulationController("clanwars") {
         val p = bot.player
         val food = Gear.FOOD.sumOf { p.inventory.getAmount(it) }
         if (food < 5) p.inventory.add(Item(Gear.foodFor(bot.profile.gearTier), 5 - food))
-        p.equipment.get(EquipmentContainer.SLOT_ARROWS)?.let { if (it.amount < 100) p.equipment.replace(Item(it.id, 200), EquipmentContainer.SLOT_ARROWS) }
+        Tactics.refill(bot)
         if (!p.familiarManager.hasFamiliar()) summon(bot)
+    }
+
+    // ---- the person's side ------------------------------------------------------------------------------------------
+
+    /**
+     * One who fights for a person's clan goes into the arena as the match of the enemy it is there for: that one's build,
+     * kit and competence, and the combat level [evenUp] gave it. It is refitted as it comes out of the portal, and is
+     * itself again when the war is over ([own]).
+     */
+    private fun fitted(bot: MinigameBot) {
+        val match = bot.memory["match"] as? MinigameBot ?: return
+        if (bot.memory["own"] != null) return
+        val build = (match.side as? BotClan)?.spec?.build ?: CwarBuild.MAIN
+        bot.memory["own"] = bot.profile to kitOf(bot)
+        bot.memory["as"] = build to kitOf(match)
+        bot.player.familiarManager.dismiss()
+        val role = if (role(match) == CwarRole.LEADER) CwarRole.BRAWLER.name else match.profile.role
+        val levels = Levels.tuned(match.profile.levels - Skills.SUMMONING, bot.memory["level"] as Int)
+        val lead = levels.getValue(when (kitOf(match)) { CwarKit.MELEE -> Skills.ATTACK; CwarKit.RANGED -> Skills.RANGE; CwarKit.MAGE -> Skills.MAGIC })
+        val tier = if (build == CwarBuild.MAIN) Levels.tierFor(lead, levels.getValue(Skills.DEFENCE)) else match.profile.gearTier
+        refit(bot, match.profile.copy(role = role, levels = levels, gearTier = tier))
+    }
+
+    /** [bot]'s own levels and kit back after a war it fought as another's match. */
+    private fun own(bot: MinigameBot) {
+        val (profile, kit) = bot.memory["own"] as? Pair<*, *> ?: return
+        bot.memory.remove("as")
+        (bot.side as? BotClan)?.let { joining = it to kit as CwarKit }
+        refit(bot, profile as BotProfile)
+    }
+
+    /**
+     * The bots of [c] in [war] whom nobody on the other side matches yet, strongest first: each person there stands for
+     * the one nearest their level. Second, the levels the rest must make up between them for people who are weaker (or
+     * stronger) than the one they stand for.
+     */
+    private fun unmatched(war: ClanWarsActivityPlugin, side: Int, theirs: ClanRepository): Pair<List<MinigameBot>, Int> {
+        val left = field(war, side).sortedByDescending { combat(it) }.toMutableList()
+        for (b in bots) if (b.player.communication.clan === theirs) left.remove(b.memory["match"])
+        var short = 0
+        for (p in peopleOf(theirs, war)) {
+            val level = p.properties.currentCombatLevel
+            val foe = left.minByOrNull { Math.abs(combat(it) - level) } ?: break
+            left.remove(foe)
+            short += combat(foe) - level
+        }
+        return left to short
+    }
+
+    // ---- calls ------------------------------------------------------------------------------------------------------
+
+    /** What one side of a war is told to hit: [target] until the tick [until], and no new call before [next]. */
+    private class Call(var target: Player? = null, var until: Int = 0, var next: Int = 0)
+    private val calls = WeakHashMap<ClanWarsActivityPlugin, List<Call>>()
+    private fun callOf(war: ClanWarsActivityPlugin, side: Int) = calls.getOrPut(war) { listOf(Call(), Call()) }[side]
+
+    /** ticks a call stands, and tiles from which it is worth crossing the field for */
+    private const val CALL_TICKS = 20
+    private const val CALL_REACH = 12
+
+    /** The enemy [side] of [war] is told to hit now: null once they are down or the call has run out. */
+    fun call(war: ClanWarsActivityPlugin, side: Int): Player? =
+        if (side !in 0..1) null else callOf(war, side).let { c -> c.target?.takeIf { now < c.until && it.skills.lifepoints > 0 && it in war.fighters[1 - side] } }
+
+    /**
+     * Who calls for a side: its clan's leader while standing, then the ablest left. Where people fight, whoever a person
+     * is on is the call and no bot makes another.
+     */
+    private fun caller(war: ClanWarsActivityPlugin, side: Int, lead: MinigameBot?): MinigameBot? =
+        lead ?: bots.filter { it.player in war.fighters[side] && it.profile.competence.ordinal >= Competence.SKILLED.ordinal }.maxByOrNull { it.profile.competence.ordinal }
+
+    /** [bot]'s side hears of [foe]: named in clan chat as it is called, and called again when that has run out. */
+    private fun callOut(bot: MinigameBot, war: ClanWarsActivityPlugin, side: Int, foe: Player) {
+        val c = callOf(war, side)
+        if (foe === call(war, side) || now < c.next) return
+        c.target = foe; c.until = now + CALL_TICKS; c.next = now + 10
+        cc(bot, "pile ${foe.username}")
+    }
+
+    /** A person's own fight is their side's call, for as long as they are on it. */
+    private fun follow(war: ClanWarsActivityPlugin, side: Int) {
+        val foe = war.fighters[side].firstOrNull { isPerson(it) && it.properties.combatPulse.isAttacking }?.properties?.combatPulse?.getVictim() as? Player ?: return
+        val c = callOf(war, side)
+        c.target = foe; c.until = now + 5
+    }
+
+    /** Whether [bot] goes with this call, decided once a call: a novice never hears it, an elite player never misses it. */
+    private fun heeds(bot: MinigameBot, called: Player): Boolean {
+        (bot.memory["heard"] as? Pair<*, *>)?.let { (who, goes) -> if (who === called) return goes as Boolean }
+        val goes = Random.nextInt(100) < when (bot.profile.competence) { Competence.NOVICE -> 0; Competence.AVERAGE -> 60; Competence.SKILLED -> 90; Competence.ELITE -> 100 }
+        bot.memory["heard"] = called to goes
+        return goes
     }
 
     /** [c]'s war has been declared: its leader (already in the arena) calls the clan in, and a member says so in the hall. */
@@ -422,7 +521,6 @@ object ClanWarsBots : PopulationController("clanwars") {
         c.war = war
         c.warSince = now
         c.said.clear()
-        c.pile = null
         c.challenging = null
         val foe = war.clans.firstOrNull { it != null && it !== c.repo }?.name ?: "them"
         c.leader?.let { cc(it, "war vs $foe on ${war.settings.arena.title}, ${war.settings.sizeTitle.lowercase()}. purple portal now") }
@@ -486,7 +584,7 @@ object ClanWarsBots : PopulationController("clanwars") {
         val war = myClan?.clanWar as? ClanWarsActivityPlugin
         val inHall = HALL.insideBorder(p.location)
         // in the arena a fight is not "busy": the bot keeps deciding through it (whom to hit, when to eat, what to pray)
-        if (war != null && !inHall) { if (bot.ready() && !p.locks.isMovementLocked) { bot.closeInterfaces(); fight(bot, war); bot.acted() }; return }
+        if (war != null && !inHall) { fitted(bot); if (bot.ready() && !p.locks.isMovementLocked) { bot.closeInterfaces(); fight(bot, war); bot.acted() }; return }
         if (!bot.ready() || bot.busy()) return
         bot.closeInterfaces()
         val home = bot.side as? BotClan
@@ -555,6 +653,9 @@ object ClanWarsBots : PopulationController("clanwars") {
     /** on a person: the tick a bot clan last challenged them, so five leaders don't ask at once */
     private const val ASKED = "clanwars:asked"
 
+    /** combat levels at most that a side's bots stand above the enemies they match, to make up for a weaker person */
+    private const val MAKE_UP = 10
+
     private fun captain(p: Player): Boolean {
         val c = p.communication.clan ?: return false
         return !c.isDefault && c.clanWar == null && !ClanWarsSetup.isPending(c) && c.getRank(p).ordinal >= ClanRank.CAPTAIN.ordinal
@@ -562,8 +663,8 @@ object ClanWarsBots : PopulationController("clanwars") {
 
     /**
      * While the sides form, a person's clan short of the war's size (for a war of everyone: of what [c] fields) gets
-     * bots who join its chat for the war: the hall's crowd first, then members of clans not in a war, nearest [c]'s
-     * level. A chat that does not let anyone in can't be joined: the leader says so once, in a game message as well,
+     * bots who join its chat for the war: the hall's crowd first, then members of clans not in a war, each to go in as
+     * the match of one [c] fields ([fitted]). A chat that does not let anyone in can't be joined: the leader says so once, in a game message as well,
      * and looks again every few ticks until the battle begins, so the person can open it or fight short-handed.
      */
     private fun evenUp(c: BotClan, war: ClanWarsActivityPlugin) {
@@ -582,7 +683,10 @@ object ClanWarsBots : PopulationController("clanwars") {
             }
             return
         }
-        val level = members(c).map { combat(it) }.sorted().let { if (it.isEmpty()) 60 else it[it.size / 2] }
+        // (people fight for bot clans too: once every bot of theirs has its match, the next to join match them over again)
+        val (left, short) = unmatched(war, side, theirs)
+        val foes = left.ifEmpty { field(war, side) }.ifEmpty { return }
+        val level = foes[foes.size / 2].let { combat(it) }
         val pool = bots.filter { b ->
             val home = (b.side as? BotClan)
             val idle = if (home == null) b.player.communication.clan == null
@@ -597,6 +701,9 @@ object ClanWarsBots : PopulationController("clanwars") {
             p.communication.clan = theirs
             if (!theirs.enter(p)) { p.communication.clan = null; home(b); continue }
             b.memory["mercenary"] = true
+            val match = foes[joined % foes.size]
+            b.memory["match"] = match
+            b.memory["level"] = (combat(match) + (short / gap).coerceIn(-MAKE_UP, MAKE_UP)).coerceIn(3, 126)
             if (Gear.FOOD.none { p.inventory.containsItem(Item(it)) }) p.inventory.add(Item(Gear.foodFor(b.profile.gearTier), 5))
             joined++
         }
@@ -635,7 +742,7 @@ object ClanWarsBots : PopulationController("clanwars") {
             }
         }
         if (bot.now < (bot.memory["war:spread"] as? Int ?: 0) || allies.none { it.near(here, 1) } ||
-            foes.none { it.location.withinDistance(here, 10) && Pvp.styleOf(it) == Pvp.Style.MAGIC }) return false
+            bot.profile.competence == Competence.NOVICE || foes.none { it.location.withinDistance(here, 10) && Pvp.styleOf(it) == Pvp.Style.MAGIC }) return false
         val field = war.box(war.settings.arena.copy)
         val options = listOf(2 to 0, -2 to 0, 0 to 2, 0 to -2, 2 to 2, -2 to 2, 2 to -2, -2 to -2)
         val to = options.shuffled().map { (dx, dy) -> here.transform(dx, dy, 0) }.firstOrNull { tile ->
@@ -662,6 +769,8 @@ object ClanWarsBots : PopulationController("clanwars") {
         // the bot clan this side is, and its leader while still in the fight (a person's side has neither)
         val clan = clanOf(war.clans[side])
         val lead = clan?.leader?.takeIf { it.player.isActive && it.player in war.fighters[side] }
+        // whom a guard keeps to: the leader, or on a person's side the person
+        val ward = lead?.player ?: war.fighters[side].firstOrNull { isPerson(it) }
         if (lead === bot && clan != null) {
             if (!war.started && clan.said.add("gather")) cc(bot, "gather on me, wait for the wall")
             if (war.started && clan.said.add("charge")) { cc(bot, "wall's down - CHARGE"); bot.say("charge!") }
@@ -671,7 +780,7 @@ object ClanWarsBots : PopulationController("clanwars") {
         val foes = war.fighters[1 - side].filter { it.isActive && it.location.z == p.location.z }
         val enemies = foes.filter { it.location.withinDistance(p.location, 40) && bot.canAttack(it) }
         // a guard keeps to the leader: only those near the leader, or on top of it, are its business
-        val reach = if (role(bot) == CwarRole.GUARD) enemies.filter { it.location.withinDistance(lead?.player?.location ?: p.location, 6) || it.location.withinDistance(p.location, 4) } else enemies
+        val reach = if (role(bot) == CwarRole.GUARD) enemies.filter { it.location.withinDistance(ward?.location ?: p.location, 6) || it.location.withinDistance(p.location, 4) } else enemies
         // this war's fighters on this side and nobody else's: another war's bots are not allies
         val allies = bots.filter { it !== bot && it.player in war.fighters[side] }
         if (manoeuvre(bot, war, side, allies, foes)) return
@@ -680,21 +789,19 @@ object ClanWarsBots : PopulationController("clanwars") {
             val committed = allies.filter { Pvp.kit(it) == Pvp.Style.MELEE }.mapNotNull { Pvp.target(it) }.groupingBy { it }.eachCount()
             reach.filter { (committed[it] ?: 0) < 2 }.ifEmpty { reach }
         } else reach
-        // the leader's call: all but the novices turn to it more often than not
-        val called = clan?.pile?.takeIf { it in candidates && it.skills.lifepoints > 0 }
-        if (called != null && lead !== bot && bot.profile.competence != Competence.NOVICE && Pvp.target(bot) !== called && Random.nextInt(10) < 6) bot.memory["pvp:target"] = called
-        if (Pvp.fight(bot, candidates, allies)) {
-            val on = Pvp.target(bot)
-            if (lead === bot && clan != null && on != null && on !== clan.pile && bot.now >= clan.nextCall) {
-                clan.pile = on
-                clan.nextCall = bot.now + 10
-                cc(bot, "pile ${on.username}")
-            }
+        follow(war, side)
+        val calling = caller(war, side, lead) === bot
+        // the call, for those near enough to answer it and awake enough to hear it; the able keep their specials for it
+        val called = call(war, side)?.takeIf { calling || (it in candidates && it.location.withinDistance(p.location, CALL_REACH) && heeds(bot, it)) }
+        bot.memory["spec:for"] = called?.takeIf { bot.profile.competence.ordinal >= Competence.SKILLED.ordinal }
+        val field = war.box(war.settings.arena.copy)
+        if (Tactics.fight(bot, candidates, allies, called) { field.insideBorder(it.x, it.y) }) {
+            if (calling && war.started) Pvp.target(bot)?.let { callOut(bot, war, side, it) }
             return
         }
         if (Pvp.beaten(bot, *Gear.FOOD)) { val away = foes.minByOrNull { it.location.getDistance(p.location) }; if (away != null) { bot.task = "backing off"; bot.walkTo(p.location.transform(Integer.signum(p.location.x - away.location.x) * 6, Integer.signum(p.location.y - away.location.y) * 6, 0)); return } }
         // nobody to hit yet: gathered on the leader until the wall falls, then across the field toward the other clan
-        val l = lead?.takeIf { it !== bot }?.player?.location
+        val l = ward?.takeIf { it !== p }?.location
         val foe = foes.minByOrNull { it.location.getDistance(p.location) }
         bot.task = if (!war.started) "gathering" else if (foe == null) "waiting for the enemy" else "advancing on ${foe.username}"
         when {
