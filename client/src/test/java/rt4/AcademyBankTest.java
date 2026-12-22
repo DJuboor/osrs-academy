@@ -33,6 +33,13 @@ public class AcademyBankTest {
 	}
 
 	@Test
+	public void aStandingSearchIsReadOffTheTitle() {
+		assertEquals("dragon's", AcademyBank.searchedIn("Bank of RuneScape (search: 'dragon's')"));
+		assertEquals(null, AcademyBank.searchedIn("Bank of RuneScape (no search entered)"));
+		assertEquals(null, AcademyBank.searchedIn("Bank of RuneScape"));
+	}
+
+	@Test
 	public void theNewTabMarkHoldsWhileLogicLoopsOutrunFrames() {
 		int marked = VarpDomain.varp[3403];
 		try {

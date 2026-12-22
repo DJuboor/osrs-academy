@@ -624,6 +624,27 @@ public final class AcademyBank {
 		}
 	}
 
+	/**
+	 * The search whose results stand in the grid, read off its title ("... (search: 'sha')"), or null. 530's layout script
+	 * keeps a search through a change of the bank only while the tab viewed is 0, which the world never sends, and takes its
+	 * text from the last prompt, which Withdraw-X's amount writes over: it is answered from here (ScriptRunner).
+	 */
+	static String searched() {
+		Component[] all = InterfaceList.components[BANK];
+		if (VarcDomain.varcs[VARC_SEARCHING] != 1 || all == null || all.length <= TITLE_TEXT || all[TITLE_TEXT] == null || all[TITLE_TEXT].text == null) {
+			return null;
+		}
+		return searchedIn(all[TITLE_TEXT].text.toString());
+	}
+
+	static String searchedIn(String title) {
+		int from = title.indexOf(SEARCHED);
+		return from < 0 || !title.endsWith("')") ? null : title.substring(from + SEARCHED.length(), title.length() - 2);
+	}
+
+	private static final String SEARCHED = "(search: '";
+	static final int LAYOUT_SCRIPT = 1452, VARBIT_TAB = 4893, VARCSTR_TYPED = 22;
+
 	private static final int VARC_SEARCHING = 188; // 1: a search is on (its prompt, then its results)
 	private static final int TITLE_TEXT = 24;
 	private static JagString plainTitle; // the bank's title as it reads with no search on
