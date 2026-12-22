@@ -16,6 +16,20 @@ enum class Competence(val reaction: IntRange, val mistakeRate: Double, val eatAt
 
     companion object {
         fun roll(): Competence = pick(values().toList()) { it.weight }
+
+        /**
+         * How well the bot in [place] of a side plays, for a side built around people of about combat level [combat]: every
+         * level of play has a few of each, more novices among low levels and more sharp players near the top. The same place
+         * gives the same answer on both sides, and the maxed player's ([Levels.maxed]) is a sharp one.
+         */
+        fun at(place: Int, combat: Int): Competence {
+            val t = ((combat - 3) / 123.0).coerceIn(0.0, 1.0)
+            val shares = doubleArrayOf(0.40 - 0.32 * t, 0.45 - 0.13 * t, 0.12 + 0.26 * t)
+            var f = ((place + 1) * 0.618034) % 1.0 // spread evenly however many places a side has
+            var c = ELITE
+            for ((i, share) in shares.withIndex()) { if (f < share) { c = values()[i]; break }; f -= share }
+            return if (Levels.maxed(place)) maxOf(c, SKILLED) else c
+        }
     }
 }
 
@@ -40,6 +54,14 @@ class RoleMix<R>(val weights: List<Pair<R, Int>>) {
         val n = have.size + 1
         return weights.maxByOrNull { (r, w) -> w / total * n - have.count { it == r } + Random.nextDouble(0.0, 0.01) }!!.first
     }
+
+    /** The role of [place] (0, 1, 2, ...) on a side: dealt by weight, and the same on every side that asks. */
+    fun at(place: Int): R {
+        val total = weights.sumOf { it.second }.toDouble()
+        while (dealt.size <= place) dealt.add(weights.maxByOrNull { (r, w) -> w / total * (dealt.size + 1) - dealt.count { it == r } }!!.first)
+        return dealt[place]
+    }
+    private val dealt = ArrayList<R>()
 }
 
 /** Level rolls: a centre and spread, clamped to 1..99 (hitpoints at least 10). */
@@ -78,6 +100,19 @@ object Levels {
 
     /** Whether [place] of a side is the maxed player's. */
     fun maxed(place: Int): Boolean = place % MAXED_EVERY == MAXED_PLACE
+
+    /**
+     * A combat build of combat level [combat], or as near as levels go: each skill a few levels off the rest, and those of
+     * [lean] that many levels over them (a ranger's Ranged), the whole then set so the combat level comes out right. A maxed
+     * player's ([MAXED]) is 99 in everything.
+     */
+    fun build(combat: Int, lean: Map<Int, Int> = emptyMap(), spread: Int = 4): Map<Int, Int> {
+        val skills = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC, Skills.HITPOINTS)
+        if (combat >= MAXED) return (skills + Skills.PRAYER).associateWith { 99 }
+        val off = skills.associateWith { Random.nextInt(-spread, spread + 1) + (lean[it] ?: 0) }
+        fun of(c: Int) = HashMap(off.mapValues { (s, d) -> (c + d).coerceIn(if (s == Skills.HITPOINTS) 10 else 1, 99) }).also { it[Skills.PRAYER] = (c * 2 / 3).coerceAtLeast(1) + if (c > 90) (c - 90) * 3 else 0 }
+        return (1..130).map { of(it) }.minByOrNull { Math.abs(combatOf(it) - combat) }!!.also { m -> m[Skills.PRAYER] = m.getValue(Skills.PRAYER).coerceAtMost(99) }
+    }
 
     /**
      * The combat level of the bot in [place] (0, 1, 2, ...) of its side, for a game [people] are in: a bell curve around

@@ -17,9 +17,11 @@ import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
 import platform.bots.minigames.Gear
 import platform.bots.minigames.Levels
+import platform.bots.minigames.Matching
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.PopulationController
+import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.pick
 import kotlin.random.Random
@@ -61,15 +63,37 @@ object SoulWarsBots : PopulationController("sw") {
         val levels = HashMap(Levels.combat(centre.coerceAtLeast(10), 12))
         levels[Skills.SLAYER] = Levels.around(centre + if (role == SwRole.SLAYER) 15 else 0, 20)
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE))
-        val aggression = when (role) { SwRole.FIGHTER -> 0.9; SwRole.DEFENDER -> 0.8; SwRole.SLAYER -> 0.5; SwRole.BURIER -> 0.3 }
-        return BotProfile(role.name, levels, tier.coerceIn(1, 6), aggression, Competence.roll())
+        return BotProfile(role.name, levels, tier.coerceIn(1, 6), AGGRESSION.getValue(role), Competence.roll())
+    }
+
+    private val AGGRESSION = mapOf(SwRole.FIGHTER to 0.9, SwRole.DEFENDER to 0.8, SwRole.SLAYER to 0.5, SwRole.BURIER to 0.3)
+    /** The styles of a side built around people. */
+    private val STYLES = RoleMix(listOf(Pvp.Style.MELEE to 60, Pvp.Style.RANGED to 25, Pvp.Style.MAGIC to 15))
+
+    /** The player for [place] on either side of a game built around people, of combat level [combat]: a burier's a few lower. */
+    fun matched(place: Int, combat: Int, style: Pvp.Style): BotProfile {
+        val role = ROLES.at(place)
+        val maxed = Levels.maxed(place)
+        val levels = HashMap(Levels.build(if (maxed) combat else maxOf(3, combat + if (role == SwRole.FIGHTER) 3 else if (role == SwRole.BURIER) -6 else 0), Matching.lean(style)))
+        val slayer = Levels.around(Levels.centreFor(combat) + if (role == SwRole.SLAYER) 15 else 0, 10)
+        // a slayer hunts at least the pyrefiends (30), or its team never has a fragment
+        levels[Skills.SLAYER] = if (maxed) 99 else if (role == SwRole.SLAYER) maxOf(slayer, 30) else slayer
+        return BotProfile(role.name, levels, Matching.tier(levels, style), AGGRESSION.getValue(role), Competence.at(place, combat))
+    }
+
+    /** [bot] as it goes into the game on [team], in its spawn room: refitted for the people in it (Castle Wars' pattern). */
+    private fun match(bot: MinigameBot, team: SoulWarsTeam) {
+        val side = SoulWarsGame.playing.getValue(team)
+        val people = SoulWarsGame.playing.values.flatten().filter { isPerson(it) }
+        if (Matching.fit(bot, this, side.size, side.filter { isPerson(it) }, people, bots.filter { it.player in side }, STYLES, ::matched)) SoulWarsGame.wearCape(bot.player, team)
     }
 
     fun role(bot: MinigameBot) = SwRole.valueOf(bot.profile.role)
 
     /** No capes and no food over the barriers (the wiki): the kit is armour and a weapon only. */
     override fun dress(bot: MinigameBot) {
-        Gear.dress(bot.player, bot.profile.gearTier, ranged = Random.nextInt(4) == 0, food = 0, mage = Random.nextInt(6) == 0)
+        Gear.dress(bot.player, bot.profile.gearTier, food = 0,
+            ranged = Matching.style(bot)?.let { it == Pvp.Style.RANGED } ?: (Random.nextInt(4) == 0), mage = Matching.style(bot)?.let { it == Pvp.Style.MAGIC } ?: (Random.nextInt(6) == 0))
         bot.player.equipment.replace(null, core.game.container.impl.EquipmentContainer.SLOT_CAPE)
     }
 
@@ -86,12 +110,14 @@ object SoulWarsBots : PopulationController("sw") {
 
     override fun organise() {
         for (b in bots) {
-            val inGame = SoulWarsGame.teamOf(b.player) != null
+            val team = SoulWarsGame.teamOf(b.player)
+            val inGame = team != null
+            if (team != null && b.memory["inGame"] != true) match(b, team)
             if (b.memory["inGame"] == true && !inGame) {
                 b.gamesPlayed++
                 b.memory.clear()
                 if (Random.nextInt(3) == 0) b.say(listOf("gg", "gg wp", "ggs", "zeal pls", "again?").random())
-                b.player.fullRestore()
+                refit(b, profile(role(b))) // one of the camp's mixed crowd again
             }
             b.memory["inGame"] = inGame
         }

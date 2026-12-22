@@ -3,7 +3,9 @@ package platform.bots.minigames.castlewars
 import content.minigame.castlewars.CastleWars
 import content.minigame.castlewars.CastleWarsGame
 import content.minigame.castlewars.CastleWarsTeam
+import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
@@ -12,9 +14,11 @@ import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
 import platform.bots.minigames.Gear
 import platform.bots.minigames.Levels
+import platform.bots.minigames.Matching
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.PopulationController
+import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.Scan
 import platform.bots.minigames.pick
@@ -36,7 +40,8 @@ enum class CwRole {
  * Castle Wars bots ([CwBrains] plays them, [CwCalls] gives their team calls). Bots log in by the lobby bank while a
  * person is about and mill about the bank and the portals; when a person waits in a team's room, bots step through
  * the god portals until both rooms hold [perSide] (or match the bigger human side), and leave through the room's
- * portal if the people go before the game starts.
+ * portal if the people go before the game starts. As they go into the arena the bots become two even sides built around the
+ * people in the game ([Matching]); the lobby's crowd is of every level.
  */
 object CastleWarsBots : PopulationController("cw") {
     /** inside the lobby's walls: the columns x 2438 and 2446 hold tiles that are walkable and walled off, and a bot logged in on one never reached a portal */
@@ -44,7 +49,8 @@ object CastleWarsBots : PopulationController("cw") {
     private val LOBBY = ZoneBorders(2430, 3075, 2450, 3100)
 
     val ROLES = RoleMix(listOf(CwRole.RUNNER to 26, CwRole.DEFENDER to 30, CwRole.UTILITY to 16, CwRole.PKER to 28))
-    /** combat-level bands: centre and share */
+    private val AGGRESSION = mapOf(CwRole.PKER to 0.95, CwRole.DEFENDER to 0.85, CwRole.RUNNER to 0.4, CwRole.UTILITY to 0.5)
+    /** the lobby crowd's combat-level bands, and a game's without people: centre and share */
     val BANDS = listOf(25 to 25, 45 to 40, 70 to 28, 90 to 7)
 
     private val portals = mapOf(CastleWarsTeam.SARADOMIN to Location(2438, 3096, 0), CastleWarsTeam.ZAMORAK to Location(2438, 3082, 0))
@@ -63,8 +69,32 @@ object CastleWarsBots : PopulationController("cw") {
         levels[Skills.MINING] = Levels.around(centre - 5, 20)
         levels[Skills.THIEVING] = Levels.around(centre - 10, 20)
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE)) + (if (Random.nextInt(4) == 0) -1 else 0)
-        val aggression = when (role) { CwRole.PKER -> 0.95; CwRole.DEFENDER -> 0.85; CwRole.RUNNER -> 0.4; CwRole.UTILITY -> 0.5 }
-        return BotProfile(role.name, levels, tier.coerceIn(1, 6), (aggression + Random.nextDouble(-0.1, 0.1)).coerceIn(0.0, 1.0), Competence.roll())
+        return BotProfile(role.name, levels, tier.coerceIn(1, 6), (AGGRESSION.getValue(role) + Random.nextDouble(-0.1, 0.1)).coerceIn(0.0, 1.0), Competence.roll())
+    }
+
+    /** The styles of a side built around people: about one in six a mage, one in four a ranger. */
+    private val STYLES = RoleMix(listOf(Pvp.Style.MELEE to 58, Pvp.Style.RANGED to 26, Pvp.Style.MAGIC to 16))
+
+    /** The player for [place] on either side of a game built around people, of combat level [combat]; a fighter's a little higher. */
+    fun matched(place: Int, combat: Int, style: Pvp.Style): BotProfile {
+        val role = ROLES.at(place)
+        val levels = HashMap(Levels.build(minOf(combat + if (role == CwRole.PKER) 4 else 0, Levels.MAXED), Matching.lean(style)))
+        val centre = Levels.centreFor(combat)
+        for ((skill, less) in listOf(Skills.AGILITY to 0, Skills.MINING to 5, Skills.THIEVING to 10)) levels[skill] = if (Levels.maxed(place)) 99 else Levels.around(centre - less, 12)
+        return BotProfile(role.name, levels, Matching.tier(levels, style), AGGRESSION.getValue(role), Competence.at(place, combat))
+    }
+
+    /**
+     * [bot] as it goes into the game on [team]: refitted for the people in it, so both sides are the same row of players
+     * around them, one replacing another in mid-game included. Everyone is on their way into the arena then, so nobody sees it.
+     */
+    private fun match(bot: MinigameBot, team: CastleWarsTeam) {
+        val side = CastleWarsGame.playing.getValue(team)
+        val people = CastleWarsGame.playing.values.flatten().filter { isPerson(it) }
+        if (Matching.fit(bot, this, side.size, side.filter { isPerson(it) }, people, bots.filter { it.player in side }, STYLES, ::matched)) {
+            bot.player.equipment.replace(Item(team.cloak), EquipmentContainer.SLOT_CAPE)
+            CastleWarsGame.wearHood(bot.player, team)
+        }
     }
 
     fun role(bot: MinigameBot) = CwRole.valueOf(bot.profile.role)
@@ -72,13 +102,14 @@ object CastleWarsBots : PopulationController("cw") {
     override fun dress(bot: MinigameBot) {
         // one in six a mage (the ancients' ice spells held many a flag room), one in four a ranger, the rest melee
         val roll = Random.nextInt(100)
-        val mage = roll < 16
-        val ranged = !mage && (roll < 40 || bot.level(Skills.RANGE) > bot.level(Skills.ATTACK) + 5 && Random.nextInt(3) == 0)
+        val style = Matching.style(bot)
+        val mage = if (style != null) style == Pvp.Style.MAGIC else roll < 16
+        val ranged = if (style != null) style == Pvp.Style.RANGED else !mage && (roll < 40 || bot.level(Skills.RANGE) > bot.level(Skills.ATTACK) + 5 && Random.nextInt(3) == 0)
         val food = when (role(bot)) { CwRole.RUNNER -> 4; CwRole.DEFENDER -> 6; CwRole.PKER -> 8; CwRole.UTILITY -> 3 }
         // no helms or capes: the arena turns them away
         Gear.dress(bot.player, bot.profile.gearTier, ranged = ranged, helm = false, food = food, mage = mage)
-        bot.player.equipment.replace(null, core.game.container.impl.EquipmentContainer.SLOT_CAPE) // the tier's cape comes off: the portal lets no cape in
-        if (role(bot) == CwRole.UTILITY) bot.player.inventory.add(core.game.node.item.Item(590)) // a tinderbox, for the enemy's barricades and catapult
+        bot.player.equipment.replace(null, EquipmentContainer.SLOT_CAPE) // the tier's cape comes off: the portal lets no cape in
+        if (role(bot) == CwRole.UTILITY) bot.player.inventory.add(Item(590)) // a tinderbox, for the enemy's barricades and catapult
     }
 
     override fun committed(bot: MinigameBot): Boolean {
@@ -95,13 +126,15 @@ object CastleWarsBots : PopulationController("cw") {
     override fun organise() {
         CwCalls.tick(bots, now)
         for (b in bots) {
-            val inGame = CastleWarsGame.teamOf(b.player) != null
+            val team = CastleWarsGame.teamOf(b.player)
+            val inGame = team != null
+            if (team != null && b.memory["inGame"] != true) match(b, team)
             if (b.memory["inGame"] == true && !inGame) {
                 b.gamesPlayed++
                 b.memory.clear()
                 if (Random.nextInt(3) == 0) b.say(listOf("gg", "gg wp", "ggs", "rematch?", "gf").random())
-                // back from a game: the colours and the arena's things are gone, the kit is restocked
-                restock(b)
+                // back from a game: one of the lobby's mixed crowd again
+                refit(b, profile(role(b)))
             }
             b.memory["inGame"] = inGame
         }
@@ -134,15 +167,6 @@ object CastleWarsBots : PopulationController("cw") {
                 mine.sortedBy { if (CastleWarsGame.waitingTeamOf(it.player) == null) 0 else 1 }.take(mine.size - n).forEach { it.side = null }
             }
         }
-    }
-
-    private fun restock(b: MinigameBot) {
-        val p = b.player
-        val food = Gear.foodFor(b.profile.gearTier)
-        val want = when (role(b)) { CwRole.RUNNER -> 4; CwRole.DEFENDER -> 6; CwRole.PKER -> 8; CwRole.UTILITY -> 3 }
-        val have = p.inventory.getAmount(food)
-        if (have < want) p.inventory.add(core.game.node.item.Item(food, want - have))
-        p.fullRestore()
     }
 
     /** Ticks a bot sent to a side may take to get into its room before another goes in its place. */
