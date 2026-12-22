@@ -73,6 +73,12 @@ object Playback {
         var doors: Int? = null
     }
 
+    /** A monster made for a record: it goes when the record says so ([join], [end]), not as the world ends its death, which
+     *  would give its index, its name in the replay, to the next while it still falls. */
+    private class StandIn(id: Int, at: Location) : NPC(id, at) {
+        override fun finalizeDeath(killer: Entity?) {}
+    }
+
     private val HEALERS = setOf(Inferno.HURKOT, Inferno.ZUK_HURKOT, Inferno.MEJJAK)
     private val STILL = core.game.node.entity.npc.NPCBehavior()
 
@@ -212,7 +218,7 @@ object Playback {
             val own = r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
                 ?: Repository.npcs.filter { it.id == id && it !in taken && it.location.z == at.z && it.location.withinDistance(at, 32) }.minByOrNull { it.location.getDistance(at) }
             // the Inferno's own behaviour takes away a monster of no live run: a stand-in has none
-            (own ?: NPC(id, at).also { if (r.task == "zuk") it.behavior = STILL; it.init(); r.made.add(it) }).also {
+            (own ?: StandIn(id, at).also { if (r.task == "zuk") it.behavior = STILL; it.init(); r.made.add(it) }).also {
                 if (r.task == "zuk") it.behavior = STILL
                  it.setWalks(false); it.setNeverWalks(true); it.setAggressive(false) }
         }
