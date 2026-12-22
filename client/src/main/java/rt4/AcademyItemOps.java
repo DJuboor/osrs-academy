@@ -20,7 +20,8 @@ package rt4;
  * An obj with param 9459 (the toolbelt's materials: leather's Craft, logs' Fletch, uncut gems' Cut) lists its options
  * only while that bit of the toolbelt's varp is set: the tool is on the belt (the server's content.toolbelt.Toolbelt).
  *
- * A slayer helmet's or hood's Remove gem is listed only while an eternal gem is set in it, and a Max cape's Invigorate
+ * A slayer helmet's or hood's Remove gem is listed only while an eternal gem is set in it, a helmet's Task master only then
+ * or with a ring of slaying in it (the obj that has the ring's places too), and a Max cape's Invigorate
  * and Remove heart only while an imbued heart is: the world sets [GEM_BIT] and [HEART_BIT] of [HELD_VARP]
  * (the server's content.slayer.SuperiorItems.VARP). An obj with param 9508 lists its options only while those bits of that
  * varp are set: the Skilling master's cape while the satchel is in it (the server's content.skilling.Satchel.BIT), a Max or
@@ -71,7 +72,7 @@ public final class AcademyItemOps {
 		int[] order = order(ops);
 		for (int k = order.length - 1; k >= 0; k--) {
 			int i = order[k];
-			if (shown(ops[i])) {
+			if (shown(ops[i], ops)) {
 				MiniMenu.add(-1, (long) i << 32 | obj.id, name, slot, ACTION, ops[i], component.id);
 			}
 		}
@@ -107,14 +108,32 @@ public final class AcademyItemOps {
 		return order;
 	}
 
-	/** Whether an option belongs on the menu: Remove gem only with the eternal gem set, Invigorate and Remove heart only with the heart. */
-	static boolean shown(JagString op) {
+	/**
+	 * Whether an option of the item's [ops] belongs on the menu: Remove gem only with the eternal gem set, Task master only with
+	 * it or beside a ring's places, Invigorate and Remove heart only with the heart.
+	 */
+	static boolean shown(JagString op, JagString[] ops) {
 		if (op == null) {
 			return false;
 		}
 		String s = op.toString();
-		int bit = s.equalsIgnoreCase("Remove gem") ? GEM_BIT : s.equalsIgnoreCase("Invigorate") || s.equalsIgnoreCase("Remove heart") ? HEART_BIT : 0;
+		boolean gem = s.equalsIgnoreCase("Remove gem") || isPlace(s, "Task master") && !hasPlace(ops, "Slayer Tower");
+		int bit = gem ? GEM_BIT : s.equalsIgnoreCase("Invigorate") || s.equalsIgnoreCase("Remove heart") ? HEART_BIT : 0;
 		return (VarpDomain.varp[HELD_VARP] & bit) == bit;
+	}
+
+	/** Whether the option is the teleport to place, worn or in the backpack's sub-menu. */
+	private static boolean isPlace(String op, String place) {
+		return op.equalsIgnoreCase(place) || op.equalsIgnoreCase("Teleport>" + place);
+	}
+
+	private static boolean hasPlace(JagString[] ops, String place) {
+		for (JagString op : ops) {
+			if (op != null && isPlace(op.toString(), place)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The item's options in params base..base+7 then the 16 more; null where it has none. */

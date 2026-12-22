@@ -65,18 +65,23 @@ public class AcademyItemOpsTest {
 	@Test
 	public void gemAndHeartOptionsShowOnlyWhileSet() {
 		JagString gem = JagString.of("Remove gem"), invigorate = JagString.of("Invigorate"), heart = JagString.of("Remove heart");
+		JagString[] plain = {null, JagString.of("Get new task"), JagString.of("Teleport>Task master"), gem};
 		int saved = VarpDomain.varp[AcademyItemOps.HELD_VARP];
 		try {
 			VarpDomain.varp[AcademyItemOps.HELD_VARP] = 0;
-			assertFalse(AcademyItemOps.shown(gem) || AcademyItemOps.shown(invigorate) || AcademyItemOps.shown(heart));
-			assertTrue("Task master is everyone's", AcademyItemOps.shown(JagString.of("Teleport>Task master")));
-			assertFalse(AcademyItemOps.shown(null));
+			assertFalse(AcademyItemOps.shown(gem, plain) || AcademyItemOps.shown(invigorate, plain) || AcademyItemOps.shown(heart, plain));
+			for (String op : new String[]{"Task master", "Teleport>Task master"}) {
+				assertFalse("a plain helmet", AcademyItemOps.shown(JagString.of(op), plain));
+				assertTrue("a ring in it", AcademyItemOps.shown(JagString.of(op), new JagString[]{null, JagString.of(op.replace("Task master", "Slayer Tower"))}));
+			}
+			assertFalse(AcademyItemOps.shown(null, plain));
 			VarpDomain.varp[AcademyItemOps.HELD_VARP] = AcademyItemOps.GEM_BIT;
-			assertTrue(AcademyItemOps.shown(gem));
-			assertFalse(AcademyItemOps.shown(invigorate) || AcademyItemOps.shown(heart));
+			assertTrue(AcademyItemOps.shown(gem, plain));
+			assertTrue("the gem set", AcademyItemOps.shown(JagString.of("Teleport>Task master"), plain));
+			assertFalse(AcademyItemOps.shown(invigorate, plain) || AcademyItemOps.shown(heart, plain));
 			VarpDomain.varp[AcademyItemOps.HELD_VARP] = AcademyItemOps.HEART_BIT;
-			assertTrue(AcademyItemOps.shown(invigorate) && AcademyItemOps.shown(heart));
-			assertFalse(AcademyItemOps.shown(gem));
+			assertTrue(AcademyItemOps.shown(invigorate, plain) && AcademyItemOps.shown(heart, plain));
+			assertFalse(AcademyItemOps.shown(gem, plain));
 		} finally {
 			VarpDomain.varp[AcademyItemOps.HELD_VARP] = saved;
 		}

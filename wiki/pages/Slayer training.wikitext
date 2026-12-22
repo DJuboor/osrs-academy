@@ -5,7 +5,7 @@
 * '''Getting a task''': right-click a master and choose '''Assignment''', or ask in conversation. A master gives you a task only if you meet their combat level (and Slayer level, for Sumona and Duradel). Each task is chosen from that master's list among the monsters your combat and Slayer levels allow, leaving out blocked tasks and the ones that need an unlock.
 * '''Task size''': the master's 2009 range, scaled by this world's task size dial, never under 5 kills.
 * '''Anywhere''': an [[Enchanted gem]], a [[Slayer helmet]] or a hood holding one has '''Check''' (task, kills left, master) and '''Get new task''' (a new task from the same master, wherever you are). If you still have a task, Get new task offers to cancel it for {{World|point_price|30}} points.
-* '''Back to your master''': '''Teleport > Task master''' on a slayer helmet or a hood holding one takes you to the master who gave your task, once every 10 minutes. The [[Eternal gem]] has the same teleport, and setting one into your helmet removes the cooldown.
+* '''Back to your master''': '''Teleport > Task master''' on a [[Slayer helmet (ring)|slayer helmet with a ring of slaying in it]], or a hood holding one, takes you to the master who gave your task, once every 10 minutes. The [[Eternal gem]] has the same teleport, and setting one into any slayer helmet gives the helmet the teleport with no cooldown.
 * '''Points''': with the points dial above x1, every finished task pays points, Turael's too; at x1 they follow 2009's rules (see [[Slayer points]]). Every 10th and 50th task in a row pays more. Cancelling or blocking a task doesn't reset your streak. You can hold at most 64,000.
 
 {| class="wikitable"

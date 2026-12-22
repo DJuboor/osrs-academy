@@ -199,7 +199,7 @@ class MaxCapeTest {
         }
     }
 
-    @Test fun taskMasterIsEveryHelmetsAndTheGemTakesItsCooldownAway() {
+    @Test fun taskMasterNeedsARingOrTheGemAndTheGemTakesItsCooldownAway() {
         val player = TestUtils.getMockPlayer("hood-task-master")
         val slayer = SlayerManager(player).also { player.setAttribute("slayer-manager", it) }
         slayer.master = content.skill.slayer.Master.VANNAKA
@@ -214,18 +214,27 @@ class MaxCapeTest {
             TestUtils.advanceTicks(10, false)
         }
         teleport()
-        Assertions.assertEquals(vannaka, player.location, "no gem needed")
+        Assertions.assertEquals(lumbridge, player.location, "a plain helmet goes nowhere")
+        player.location = lumbridge
+        InteractionListeners.run(Items.SLAYER_HELMET_13263, IntType.ITEM, "Task master", player, Item(Items.SLAYER_HELMET_13263))
+        TestUtils.advanceTicks(10, false)
+        Assertions.assertEquals(lumbridge, player.location, "nor out of a hood")
+        player.inventory.replace(Item(Items.ATTACK_HOOD_9749, 1, MaxHood.HELMET + 3), 0)
+        teleport()
+        Assertions.assertEquals(vannaka, player.location, "with a ring in it")
+        Assertions.assertEquals(3, MaxHood.helmet(player.inventory[0]), "no charge used")
         teleport()
         Assertions.assertEquals(lumbridge, player.location, "then a cooldown")
         player.setAttribute(SuperiorItems.GEM_SET, true)
+        player.inventory.replace(Item(Items.ATTACK_HOOD_9749, 1, MaxHood.HELMET), 0)
         teleport()
-        Assertions.assertEquals(vannaka, player.location, "none with the gem set")
+        Assertions.assertEquals(vannaka, player.location, "the gem alone, and no cooldown")
         Assertions.assertTrue(InteractionListeners.get(Items.ATTACK_HOOD_9749, IntType.ITEM.ordinal, "Sumona") == null, "Sumona's slot is Task master")
 
         val fresh = TestUtils.getMockPlayer("hood-task-master-none")
         fresh.setAttribute("slayer-manager", SlayerManager(fresh))
         fresh.location = lumbridge
-        fresh.inventory.add(Item(Items.ATTACK_HOOD_9749, 1, MaxHood.HELMET))
+        fresh.inventory.add(Item(Items.ATTACK_HOOD_9749, 1, MaxHood.HELMET + 3))
         InteractionListeners.run(Items.ATTACK_HOOD_9749, IntType.ITEM, "Task master", fresh, fresh.inventory[0])
         TestUtils.advanceTicks(10, false)
         Assertions.assertEquals(Location(3358, 2993, 0), fresh.location, "no master yet: Sumona")

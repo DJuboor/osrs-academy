@@ -26,8 +26,9 @@ import content.skill.skillcapes.MaxHood
  * The superior slayer monsters' own drop ([Superiors.unique]), new objs added by server/tools/cache (Edits.kt NEW_OBJS):
  * OSRS's imbued heart (Invigorate: Magic up by 1 + 10%, every [HEART_COOLDOWN] minutes) and eternal gem (the enchanted gem's
  * Activate, Check and Get new task, and Teleport to the master who gave the task, every [GEM_COOLDOWN] minutes).
- * Every slayer helmet and hood holding one has Teleport > Task master ([helmetTeleport]) on the same cooldown; the gem
- * used on one is set in it ([setGem]) and takes that cooldown away, and Remove gem gives it back. The heart used on a
+ * A slayer helmet with a ring of slaying in it, or a hood holding one, has Teleport > Task master ([helmetTeleport]) on the
+ * same cooldown; the gem used on any helmet is set in it ([setGem]), gives it that teleport with no cooldown, and Remove gem
+ * gives it back. The heart used on a
  * Max cape is fused into it ([setHeart]): every Max cape offers Invigorate, on the heart's own cooldown, and Remove
  * heart. Either is the player's, kept in a saved attribute ([GEM_SET], [HEART_SET]), not the item's; [VARP] tells the
  * client which is set, so it lists Remove gem, Invigorate and Remove heart only then. Where the preset's power is off
@@ -148,10 +149,13 @@ object SuperiorItems {
             (if (content.skill.Satchel.isSet(player)) content.skill.Satchel.BIT else 0) or
             (if (content.skill.skillcapes.MaxHood.anyHelmet(player)) HOOD_BIT else 0))
 
-    /** Teleport > Task master on a helmet or a hood holding one: [teleportToMaster], with no cooldown once the gem is set. */
+    /** Teleport > Task master on a helmet or a hood holding one: [teleportToMaster], for a ring in the helmet or the gem set, with no cooldown for the gem. */
     fun helmetTeleport(player: Player, helmet: Item) {
         if (!holdsHelmet(helmet)) return sendMessage(player, "Your ${helmet.name} holds no slayer helmet.")
-        teleportToMaster(player, cooldown = !(player.getAttribute(GEM_SET, false) && platform.scaling.Power.on))
+        val gem = player.getAttribute(GEM_SET, false) && platform.scaling.Power.on
+        val ring = helmet.id == SlayerHelmetRing.HELM || (MaxHood.helmet(helmet) ?: 0) > 0
+        if (!gem && !ring) return sendMessage(player, "Your slayer helmet needs a ring of slaying or an eternal gem in it to teleport.")
+        teleportToMaster(player, cooldown = !gem)
     }
 
     /** The heart used on a Max cape: fused into it. */
