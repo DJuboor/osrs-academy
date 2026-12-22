@@ -1060,7 +1060,7 @@ class Bot:
                 x, y = self.me
                 self.walk(a, 1 + min(range(8), key=lambda j: (x+DIRS[j][0]-tx)**2+(y+DIRS[j][1]-ty)**2))
             return a
-        # There's no combat in sanctuary. A visible enemy outside used to keep respawns firing forever.
+        # There's no combat in sanctuary, and an enemy seen outside it would keep respawns firing forever.
         if self.col("respawn_room"):
             self.walk(a, 15)
             return a
