@@ -30,6 +30,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import smtplib
 import socket
 import ssl
@@ -52,6 +53,7 @@ DEFAULTS = {
     "disk_warn": 80, "disk_alert": 90,      # percent used, of space and of inodes
     "mem_warn": 15, "mem_alert": 7,         # percent of memory still available
     "swapout_warn_mb": 100,                 # MB written out to swap in five minutes, two runs in a row (how full is not judged)
+    "swap_stall_warn": 1,                   # and only while programs wait for memory this percent of those five minutes
     "load_warn": 1.5, "load_alert": 3.0,    # the five-minute load for each core
     "tick_warn": 0.5, "tick_alert": 1.0,    # a tick's mean work as a share of the tick's length
     "queue_warn_ms": 5000,                  # the oldest call waiting for the game thread
@@ -69,6 +71,7 @@ try:
     PAGE = os.sysconf("SC_PAGE_SIZE")  # /proc/vmstat counts pages
 except (AttributeError, OSError, ValueError):
     PAGE = 4096
+PRESSURE = Path("/proc/pressure/memory")
 Row = dict  # key, level, value, and `hold`: the runs a new level must last before it is told
 
 
@@ -186,11 +189,23 @@ def swapped_out() -> int | None:
         return None
 
 
-def swapping(mem: dict, pages: int | None, t: dict, state: dict, now: float | None = None) -> Row:
+def stalled() -> float | None:
+    """The percent of the last five minutes in which a program waited for memory (/proc/pressure/memory, some avg300);
+    None where the kernel does not tell."""
+    try:
+        m = re.search(r"^some .*avg300=([\d.]+)", PRESSURE.read_text(), re.M)
+        return float(m[1]) if m else None
+    except OSError:
+        return None
+
+
+def swapping(mem: dict, pages: int | None, t: dict, state: dict, now: float | None = None, stall: float | None = None) -> Row:
     """Swap, judged by what is written out to it, never by how full it is: Linux parks idle pages in swap and leaves them
     there until they are needed, so a full swap on a machine with memory to spare says nothing. Pages pushed out run after
-    run do: the kernel is short of memory. The MB written out since the last run, as five minutes' worth; a warning holds
-    for two runs. The first run, a reboot (the count starts again) and a long gap only show how full it is."""
+    run while programs wait for memory (`stall`) do: the kernel is short of it. Without the wait it is a big build whose
+    file cache pushes idle pages out, which costs nobody anything; where the kernel does not tell the wait, the pages alone
+    are judged. The MB written out since the last run, as five minutes' worth; a warning holds for two runs. The first
+    run, a reboot (the count starts again) and a long gap only show how full it is."""
     now = time.time() if now is None else now
     used = 100 * (mem["SwapTotal"] - mem["SwapFree"]) / mem["SwapTotal"]
     full = f"{used:.0f}% of {size(mem['SwapTotal'] * 1024)} in use"
@@ -200,7 +215,8 @@ def swapping(mem: dict, pages: int | None, t: dict, state: dict, now: float | No
     if not last or pages < last[0] or not 60 <= now - last[1] <= 1800:
         return row("swap", "ok", full)
     out = (pages - last[0]) * PAGE * 300 / (now - last[1])
-    return row("swap", grade(out / 1e6, t["swapout_warn_mb"]), f"{full}; {size(out)} written out in 5 min", hold=2)
+    level = "ok" if stall is not None and stall < t["swap_stall_warn"] else grade(out / 1e6, t["swapout_warn_mb"])
+    return row("swap", level, f"{full}; {size(out)} written out in 5 min", hold=2)
 
 
 def machine(data: Path, t: dict, state: dict) -> list[Row]:
@@ -224,7 +240,7 @@ def machine(data: Path, t: dict, state: dict) -> list[Row]:
         rows.append(row("memory", "alert" if free < t["mem_alert"] else "warn" if free < t["mem_warn"] else "ok",
                         f"{free:.0f}% available of {size(mem['MemTotal'] * 1024)}", hold=2))
         if mem.get("SwapTotal"):
-            rows.append(swapping(mem, swapped_out(), t, state))
+            rows.append(swapping(mem, swapped_out(), t, state, stall=stalled()))
     except (OSError, KeyError, ValueError):
         pass  # not Linux: a checkout's own machine
     load, cores = os.getloadavg(), os.cpu_count() or 1
