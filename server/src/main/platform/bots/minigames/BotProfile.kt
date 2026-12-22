@@ -35,7 +35,7 @@ enum class Competence(val reaction: IntRange, val mistakeRate: Double, val eatAt
 
 /**
  * A bot's part in a game. [role] is the game's own role name, [levels] the skills that differ from 1 (hitpoints 10),
- * [gearTier] 0 (nothing) to 6 (dragon weapon, rune armour), [aggression] 0..1: how readily it picks a fight.
+ * [gearTier] 0 (nothing) to 7 (Barrows, whip, godsword), [aggression] 0..1: how readily it picks a fight.
  */
 data class BotProfile(
     val role: String,

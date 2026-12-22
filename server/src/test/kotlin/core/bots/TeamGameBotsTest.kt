@@ -3,10 +3,14 @@ package core.bots
 import TestUtils
 import content.minigame.castlewars.*
 import content.minigame.soulwars.*
+import content.scenery.DoorManagingPlugin
+import content.scenery.LadderManagingPlugin
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
@@ -14,11 +18,22 @@ import core.plugin.ClassScanner
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.agent.nav.Nav
+import platform.agent.nav.NavTicker
+import platform.bots.minigames.BotProfile
+import platform.bots.minigames.Competence
 import platform.bots.minigames.Levels
+import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.MinigameBotsTicker
+import platform.bots.minigames.Tactics
 import platform.bots.minigames.castlewars.CastleWarsBots
+import platform.bots.minigames.castlewars.CwBrains
+import platform.bots.minigames.castlewars.CwPlan
+import platform.bots.minigames.castlewars.CwRole
+import platform.bots.minigames.castlewars.CwWay
 import platform.bots.minigames.soulwars.SoulWarsBots
+import platform.rl.Castle
 
 /** Castle Wars' and Soul Wars' bots: two even sides built around the people, and the tactics they play with. */
 class TeamGameBotsTest {
@@ -26,8 +41,9 @@ class TeamGameBotsTest {
         init {
             TestUtils.preTestSetup()
             GameWorld.settings?.enable_castle_wars = true
+            ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin())
             for (c in listOf(CastleWarsClock(), CastleWarsListeners(), CastleWarsWaitingArea(), CastleWarsGameArea(), CastleWarsCatapult(),
-                SoulWarsClock(), SoulWarsListeners(), SoulWarsWaitingArea(), SoulWarsGameArea(), MinigameBotsTicker())) ClassScanner.loadContentInterface(c)
+                SoulWarsClock(), SoulWarsListeners(), SoulWarsWaitingArea(), SoulWarsGameArea(), NavTicker(), MinigameBotsTicker())) ClassScanner.loadContentInterface(c)
         }
     }
 
@@ -83,7 +99,7 @@ class TeamGameBotsTest {
                 even(CastleWarsTeam.values().map { CastleWarsGame.playing.getValue(it) }, p, "a person of ${p.properties.currentCombatLevel}")
                 val sharp = CastleWarsBots.bots.filter { Levels.maxed(it.memory["match:place"] as? Int ?: 0) && it.player.properties.currentCombatLevel >= Levels.MAXED && CastleWarsGame.teamOf(it.player) != null }
                 assertEquals(2, sharp.size)
-                assertTrue(sharp.all { it.profile.gearTier == 7 && it.profile.competence >= platform.bots.minigames.Competence.SKILLED }, "the maxed one has the top gear and plays well")
+                assertTrue(sharp.all { it.profile.gearTier == 7 && it.profile.competence >= Competence.SKILLED }, "the maxed one has the top gear and plays well")
                 for (b in CastleWarsBots.bots) CastleWarsGame.teamOf(b.player)?.let { assertTrue(b.player.equipment.contains(it.cloak, 1), "${b.name} in its colours") }
             }
             off()
@@ -128,5 +144,92 @@ class TeamGameBotsTest {
             TestUtils.advanceTicks(2, false)
             assertEquals(1, CastleWarsGame.playing.getValue(CastleWarsTeam.ZAMORAK).count { it.isArtificial && it.properties.currentCombatLevel >= Levels.MAXED }, "${side(CastleWarsTeam.ZAMORAK)}")
         } }
+    }
+
+    // ---- Castle Wars' tactics ---------------------------------------------------------------------------------------
+
+    /** A bot of [skill] on [team] at [at], in a game nobody has started: it decides when asked. */
+    private fun fighter(team: CastleWarsTeam, at: Location, skill: Competence, role: CwRole = CwRole.PKER): MinigameBot = CastleWarsBots.spawn(at).also {
+        CastleWarsBots.refit(it, BotProfile(role.name, Levels.combat(70, 0), 5, 0.9, skill))
+        CastleWarsGame.playing.getValue(team).add(it.player)
+    }
+
+    @Test fun a_good_player_steps_out_of_a_clump_with_a_mage_about_and_a_novice_does_not() {
+        only("cw", 0)
+        val at = Location(2400, 3100, 0)
+        TestUtils.getMockPlayer("cw-mage").use { mage ->
+            mage.location = at.transform(6, 0, 0)
+            mage.equipment.replace(Item(4675), EquipmentContainer.SLOT_WEAPON)
+            val good = fighter(CastleWarsTeam.SARADOMIN, at, Competence.ELITE)
+            val novice = fighter(CastleWarsTeam.SARADOMIN, at.transform(1, 0, 0), Competence.NOVICE)
+            val side = listOf(good.player, novice.player)
+            assertFalse(Tactics.spread(novice, side, listOf(mage)))
+            assertFalse(Tactics.spread(good, side, emptyList()), "no mage, no need")
+            assertTrue(Tactics.spread(good, side, listOf(mage)))
+            until(5) { good.player.location.getDistance(novice.player.location) >= 2 }
+        }
+    }
+
+    @Test fun a_castle_wars_side_goes_after_only_who_its_players_can_see() {
+        CastleWarsGame.reset(); CwPlan.reset(); only("cw", 0)
+        val team = CastleWarsTeam.SARADOMIN
+        TestUtils.getMockPlayer("cw-hid").use { intruder ->
+            intruder.location = team.standLocation
+            CastleWarsGame.playing.getValue(team.other).add(intruder)
+            val guard = fighter(team, Location(2373, 3105, 0), Competence.ELITE, CwRole.DEFENDER)
+            assertFalse(CwBrains.instincts(guard, team), "nobody of the side has seen the intruder: ${guard.task}")
+            fighter(team, team.standLocation.transform(-1, 0, 0), Competence.NOVICE)
+            TestUtils.advanceTicks(1, false)
+            assertTrue(CwBrains.instincts(guard, team))
+            assertTrue(guard.task.startsWith("defending the castle"), guard.task)
+        }
+    }
+
+    @Test fun a_side_two_down_sends_a_guard_forward_and_novices_keep_their_job() {
+        CastleWarsGame.reset(); CwPlan.reset(); only("cw", 0)
+        val team = CastleWarsTeam.SARADOMIN
+        val guards = listOf(Competence.NOVICE, Competence.SKILLED, Competence.NOVICE).mapIndexed { i, c -> fighter(team, Location(2400 + i, 3100, 0), c, CwRole.DEFENDER) }
+        CastleWarsGame.score[team.other] = 3
+        val plan = CwPlan.of(team)
+        repeat(3) { plan.settle(guards) }
+        assertEquals(listOf(CwRole.DEFENDER, CwRole.RUNNER, CwRole.DEFENDER), guards.map { plan.job(it) })
+    }
+
+    @Test fun with_both_standards_gone_the_carrier_shelters_by_its_stand_and_its_side_goes_for_theirs() {
+        CastleWarsGame.reset(); CwPlan.reset(); only("cw", 0)
+        val team = CastleWarsTeam.SARADOMIN
+        TestUtils.getMockPlayer("cw-keeper").use { thief ->
+            thief.location = team.other.standLocation
+            CastleWarsGame.playing.getValue(team.other).add(thief)
+            val carrier = fighter(team, team.standLocation.transform(-1, 0, 0), Competence.SKILLED, CwRole.RUNNER)
+            val rest = (1..3).map { fighter(team, Location(2400 + it, 3100, 0), Competence.SKILLED) }
+            CastleWarsGame.flagCarrier[team.other] = carrier.player; CastleWarsGame.flagCarrier[team] = thief
+            CastleWarsTeam.values().forEach { CastleWarsGame.flagState[it] = FlagState.TAKEN }
+            CwBrains.instincts(carrier, team)
+            assertEquals("holding their standard by our stand", carrier.task)
+            rest.forEach { CwBrains.instincts(it, team) }
+            assertTrue(rest.all { it.task.startsWith("chasing ") }, "${rest.map { it.task }}")
+        }
+    }
+
+    @Test fun runners_go_round_by_the_stepping_stones_and_under_by_the_tunnels() {
+        Nav.init(listOf(9520, 9620, 9876))
+        TestUtils.getMockPlayer("cw-ways").use { p ->
+            p.levels(60); castleGame(p, 12)
+            val team = CastleWarsTeam.SARADOMIN
+            val mine = CastleWarsBots.bots.filter { CastleWarsGame.teamOf(it.player) == team }.take(2)
+            for ((bot, way) in mine.zip(listOf(CwWay.STONES, CwWay.TUNNEL))) {
+                bot.profile = BotProfile(CwRole.RUNNER.name, bot.profile.levels, bot.profile.gearTier, 0.4, Competence.ELITE)
+                bot.memory["way"] = way
+            }
+            var stones = false; var under = false; var up = false
+            until(400) {
+                for (bot in mine) { if (bot.memory["way"] == null) bot.memory["way"] = if (bot === mine[0]) CwWay.STONES else CwWay.TUNNEL }
+                stones = stones || mine[0].player.location in Castle.STONES
+                under = under || mine[1].player.location.y > 9000
+                up = up || under && team.other.castle.insideBorder(mine[1].player.location.x, mine[1].player.location.y)
+                stones && up
+            }
+        }
     }
 }
