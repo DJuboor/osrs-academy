@@ -15,8 +15,10 @@ the kits on their way to the store.
   kiln: tools first, then a pouch, their own dagger and body, barriers, kits for the store, and the rest into runes,
   which stack. The last load before the walk home is gear, worth the same on the table. An enemy that hits one is fought
   if it can fight, else it runs for the fog or home;
-- the builders among them ring the kilns and deposits the team works, and one in three (one in two at max levels) those
-  in the enemy's half; the team passes its own barriers by their doors, and repairs them;
+- the builders among them ring the kilns and the clay the team works or will next, never a poor deposit beside a better
+  one, of the best clay their Construction works; three to six of them, drawn each game, are sappers: they carry two
+  barriers at a time to what the enemy works and to the kilns and best clay of its half, all game, and work there behind
+  them. The team passes its own barriers by their doors, and repairs them;
 - fighters: a first kit of fragments, then the best of their own style that the store holds, or its class 5 of another
   while a teammate fights in theirs; what they wore goes back on the table. Rangers and mages shape arrows and runes of
   fragments before they run out and never swing a staff. They
@@ -24,6 +26,8 @@ the kits on their way to the store.
   pocket between swings, eat, drink, use the altar near by, bank what the fallen drop and break the enemy's barriers.
   Two of them sweep the far corners, where gatherers hide;
 - thieves: walk to enemies carrying clay out of their base and pick their pockets, then shape the loot and bank it."""
+
+import random
 
 TEAMS = {}  # what each team's seats share: TEAMS[made // 20]
 SLOTS = 39  # the players entry's slots, the other team's first
@@ -110,10 +114,10 @@ def roster(levels, seats=20):
     for k in range(n):
         g = k % 4
         extra = {13: 22}
+        if k < (4 if levels < 7000 else 8 if levels < 9000 else 12):
+            extra[10] = 80
         if levels < 7000:
             gather = (g,)
-            if k in (0, 1):
-                extra[10] = 80
             if k in (2, 5):
                 extra[6] = 80
             if k in (3, 4, 6):
@@ -121,7 +125,7 @@ def roster(levels, seats=20):
         else:
             gather = (g, g ^ 1)
             if k in (0, 1, 4, 5):
-                gather, extra[10] = (g,), 80
+                gather = (g,)
             if k in (2, 3, 8):
                 gather, extra[6] = (g,), 80
             if k in (6, 7, 9, 10):
@@ -253,6 +257,7 @@ class Bot:
     def skills(self, s):
         """What its own levels make of it: its tools, the class its tool skill shapes, whether it fights and how."""
         self.ready = True
+        self.crew.setdefault("con", {})[self.seat] = 99
         self.fights = s.attack + s.strength >= 1.2
         text = getattr(self, "loadout", None)
         if not text or "skills=" not in text:
@@ -266,6 +271,7 @@ class Bot:
         self.smith = skills[4] >= 60
         self.crafts = skills[5] >= 60
         self.fletch, self.cook, self.con, self.summons = skills[6], skills[7], skills[10], skills[11]
+        self.crew["con"][self.seat] = self.con
 
     def see(self, view, tick):
         """Every enemy in view into the team's sightings, by where it stands."""
@@ -277,11 +283,24 @@ class Bot:
             if pl[f"p{k}_in_base"] > 0.5 or pl[f"p{k}_dying"] > 0.5:
                 continue
             x, y = round((s.x + pl[f"p{k}_dx"]) * 64), round((s.y + pl[f"p{k}_dy"]) * 64)
+            if seen.get((x, y), (-1,))[0] != tick and self.inside(x, y):
+                self.tally("theirs", self.inside(x, y), tick)
             seen[(x, y)] = (tick, pl[f"p{k}_clay"])
+        here = self.inside(round(s.x * 64), round(s.y * 64))
+        if here and (s.gathering or s.at_kiln):
+            self.tally("ours", here, tick)
         if tick % 10 == 0:
             for key in [k for k, v in seen.items() if v[0] < tick - 20]:
                 del seen[key]
         self.chart(s, view.sc, tick)
+
+    def tally(self, whose, p, tick):
+        self.crew.setdefault(whose, {})[p] = (self.lately(whose, p, tick) + 1, tick)
+
+    def lately(self, whose, p, tick):
+        """The ticks a team's players have lately spent at piece p's kiln or deposit ("ours", "theirs"), halved every 100."""
+        n, at = self.crew.get(whose, {}).get(p, (0, tick))
+        return n * 0.5 ** ((tick - at) / 100)
 
     def chart(self, s, sc, tick):
         """The team's map: the kilns, the deposits in sight of a seat's skills and every barrier it knows, by the 8x8
@@ -467,7 +486,9 @@ class Bot:
             # Fragments enough for the first tools and a stack of runes; later the first clay of a better class.
             upgrade = min(best, self.cap) > tool and round(s[f"clay{best}"] * 28) >= (14 if tool == 0 else len(self.tools)) and s.time_left > 0.1
             last = closing < near * 0.75 + clay + load + 6  # no time for another: shape what it has while the kiln can be reached
-            self.shaping = s.free <= 0 or upgrade or (last and closing > near * 0.6 + clay)
+            load_up = (self.sapper() and s.barriers * 28 < 3.5 and self.con >= 20 * (best - 1) and best >= 3 and round(s[f"clay{best}"] * 28) >= 12
+                       and tick < 1750 and self.next_site(s, tick) is not None)
+            self.shaping = s.free <= 0 or upgrade or load_up or (last and closing > near * 0.6 + clay)
             self.shape_by = tick + 30 + near
         if not clay:
             if self.shaping and load and mask["act"][34]:
@@ -479,7 +500,7 @@ class Bot:
             return self.through_field(s, mask, True)
         order = [k for k, col in self.tools if round(s[col] * 5) < min(best, self.cap)]
         if s.at_kiln > 0.5 and not order:
-            order = self.pouch(s, best, tick) + self.own_kit(s, best) or self.barriers(s, sc, clay, tick) or self.store_kit(s, sc, best, clay, tick)
+            order = [18] if self.sapper() and s.hitpoints < 0.7 and round(s.food * 28) < 3 and mask["make"][18] else self.pouch(s, best, tick) + self.own_kit(s, best) or self.barriers(s, sc, clay, tick) or self.store_kit(s, sc, best, clay, tick)
         if s.at_kiln > 0.5 and not order and tick < 1800 and runes + 15 * (clay + load) >= (bank // 2 if self.fletch >= 60 and not self.fights else bank) and best >= 2:
             # Its last load before the walk home is gear: worth the same on the table, and the fighters wear it.
             order = self.gear_for(s)
@@ -539,7 +560,7 @@ class Bot:
         t = self.crew
         if self.kit:
             return list(self.kit)
-        if self.haul or best < (2 if tick < 400 else 3) or tick < self.next_kit or s.time_left < 0.12:
+        if self.haul or self.sapper() or best < (2 if tick < 400 else 3) or tick < self.next_kit or s.time_left < 0.12:
             return []
         on_way = t.setdefault("kit_by", {})
         have = {0: (sc.store_melee_weapon, sc.store_melee_armour), 1: (sc.store_bow, sc.store_ranger_armour), 2: (sc.store_mage_weapon, sc.store_mage_armour)}
@@ -558,59 +579,92 @@ class Bot:
         return list(self.kit)
 
     # ---- barriers ----
-    def ring_worth(self, p, tick):
-        """What a barrier round piece p is worth: a kiln either team shapes at, a deposit worth working or one with the
-        enemy's workers in it. 0: nothing."""
+    def plan(self):
+        """The team's own way with its barriers this game, drawn from the arena and its side: how many of its builders are
+        sappers, the flank they lean to and how it ranks the sites."""
         t = self.crew
-        if p in t.get("bars", {}) or tick > 1900:
-            return 0
-        far = self.far_side(p)
-        if p in t.get("kilns", {}):
-            return 9 + (far >= 6) * 3
-        c, stock, when = t.get("deps", {}).get(p, (0, 0, 0))
-        if c < 2 or stock < 40 or tick > 1870:
-            return 0
-        # Some sites are left for the middle and the end of the game.
-        if sum(own for own, *_ in t.get("bars", {}).values()) >= (8 if tick < 667 else 11 if tick < 1334 else 99) + 6 * (far >= 1):
-            return 0
-        mine = sum(1 for tile, at in t.get("claims", {}).values() if (tile[0] // 8, tile[1] // 8) == p and at >= tick - 40)
-        theirs = sum(1 for at, v in t["seen"].items() if self.inside(*at) == p and v[0] >= tick - 6)
-        return c - 1 + 2 * mine + 3 * theirs + (far >= 3)  # an empty one in the enemy's half is shut to them
+        if "draw" not in t:
+            sites = sorted(t.get("kilns", {})) + sorted((p, c) for p, (c, *_) in t.get("deps", {}).items())
+            draw = random.Random(f"{t.get('blue')} {sites}")
+            builders = sorted((-self.crew["con"].get(k, 0), draw.random(), k) for k, role in t["roles"].items() if role == "gatherer")
+            t["sappers"] = {k for *_, k in builders[:draw.choice((3, 4, 4, 5)) + (len(builders) < 12)]}
+            t["draw"], t["flank"], t["taste"] = draw.random(), draw.choice((-1, 0, 1)), {}
+
+    def outclassed(self, p):
+        """Better clay than piece p's lies near it, not shut by the other team: nobody works p while it lasts."""
+        t = self.crew
+        return any(c > t["deps"][p][0] and stock >= 100 and max(abs(q[0] - p[0]), abs(q[1] - p[1])) <= 3 and t["bars"].get(q, (True,))[0]
+                   for q, (c, stock, _) in t["deps"].items())
+
+    def reasons(self, p, tick):
+        """What a barrier round piece p is worth to those who hold it (the kilns and the deposits the team works, or will
+        next: the best clay near by) and to those who shut the other team out of it (what it works, and the kilns and
+        richest clay of its half)."""
+        t = self.crew
+        kiln = p in t.get("kilns", {})
+        c, stock, _ = (5, 999, 0) if kiln else t.get("deps", {}).get(p, (0, 0, 0))
+        if p in t.get("bars", {}) or c < 2 or stock < 40 or tick > (1900 if kiln else 1870):
+            return 0, 0
+        far, ours, theirs = self.far_side(p), self.lately("ours", p, tick), self.lately("theirs", p, tick)
+        better = not kiln and self.outclassed(p)
+        hold = shut = 0
+        if ours >= (5 if kiln else 60 if better else 15) or not better and far <= 1 and max(abs(p[0] - t["home"][0]), abs(p[1] - t["home"][1])) <= (7 if c >= 3 else 5):
+            hold = c + min(8, ours / 20) + 2 * kiln
+        if c >= 3 and (theirs >= 10 and theirs > ours or far >= 3 and (c >= 4 or not better or tick > 900)):  # late, what it turns to next too
+            shut = c + min(8, theirs / 15)
+        return hold, shut
+
+    def ring_worth(self, p, tick):
+        return max(self.reasons(p, tick))
+
+    def sapper(self):
+        return self.seat in self.crew.get("sappers", ())
 
     def barriers(self, s, sc, clay, tick):
-        """The four pieces of a barrier while a kiln or a deposit is worth one: the ring round this kiln at once, the rest
-        for the best site it can carry them to."""
-        have = round(s.barriers * 28)
-        if have >= 4 or self.role != "gatherer" or s.time_left < 0.05:
+        """The four pieces of a barrier, a sapper's eight, while a site is worth one: the ring round this kiln at once, the
+        rest for the best site it can carry them to."""
+        have, need = round(s.barriers * 28), 8 if self.sapper() or tick < 150 else 4
+        if have >= need or self.role != "gatherer" or s.time_left < 0.05:
             return []
         if self.dug and have:
             return [24]
         self.dug = 0
-        usable = max((round(s[f"clay{c}"] * 28) for c in range(1, 6) if s[f"clay{c}"] > 0 and self.con >= (20 * (c - 1) or 1)), default=0)
-        if usable < 6 - have:
+        able = [c for c in range(1, 6) if s[f"clay{c}"] > 0 and self.con >= (20 * (c - 1) or 1)]
+        if not able or round(s[f"clay{max(able)}"] * 28) < need + 2 - have:
             return []
-        self.wall = max(c for c in range(1, 6) if s[f"clay{c}"] > 0 and self.con >= (20 * (c - 1) or 1))
+        self.wall = max(able)
+        if tick > 200 and self.wall < 3 and self.sapper():
+            return []  # it waits for clay that makes a barrier worth breaking
         p = self.next_site(s, tick)
-        if p is None:
+        if p is None and (self.wall < 3 or tick > 1700 or self.sapper()):
             return []
-        self.site, self.site_by, self.dug = p, tick + 130, tick
-        self.crew.setdefault("ringing", {})[p] = (self.seat, tick)
+        self.site, self.site_by, self.dug = p, tick + 130, tick  # good ones without a site are spares for the next that falls
+        if p:
+            self.crew.setdefault("ringing", {})[p] = (self.seat, tick)
         return [24]
 
     def next_site(self, s, tick):
+        """The site it carries its barriers to: a sapper's one that shuts the other team out, deep in its half; another
+        builder's one its own team holds, near by."""
         t = self.crew
+        self.plan()
         x, y = round(s.x * 64), round(s.y * 64)
-        sapper = self.assignment() % (2 if self.fights else 3) == 1  # one in four carries its barriers into the enemy's half
         best, top = None, 0
         for p in set(t.get("kilns", {})) | set(t.get("deps", {})):
             seat, when = t.get("ringing", {}).get(p, (None, -1000))
-            if seat not in (None, self.seat) and when > tick - 110:
+            if seat not in (None, self.seat) and when > tick - 110 or self.spoilt.get(p, -1) > tick:
                 continue
-            w = self.ring_worth(p, tick)
-            if not w or p not in t.get("kilns", {}) and t["deps"][p][0] < self.wall or self.spoilt.get(p, -1) > tick:
-                continue  # a barrier goes up on clay of its class or better
+            hold, shut = self.reasons(p, tick)
             away, far = max(0, self.ring_away(p, x, y)), self.far_side(p)
-            w = w * 6 + (30 + far * 6 if sapper and far >= 1 else far * 5 if sapper else -2 * max(0, far)) - away * 0.6
+            if p not in t["taste"]:
+                t["taste"][p] = 12 * random.Random(f"{t['draw']} {p}").random()
+            taste = t["taste"][p]
+            if self.sapper() and shut:
+                w = shut * 6 + 40 + far * 4 + 3 * t["flank"] * (p[0] - p[1]) + taste - away * 0.5
+            elif hold:
+                w = hold * 6 + taste - away * 0.6
+            else:
+                continue
             if w > top:
                 best, top = p, w
         return best
@@ -622,11 +676,11 @@ class Bot:
         if s.in_base or round(s.barriers * 28) < 4:
             return None
         here = (x // 8, y // 8)
-        if mask["act"][25] and (here == self.site or self.ring_worth(here, tick)):
+        if mask["act"][25] and (here == self.site or self.reasons(here, tick)[1] or not self.sapper() and self.ring_worth(here, tick)):
             self.dug = 0
             return {"act": 25}
         if self.site is None or not self.ring_worth(self.site, tick) and self.site not in self.crew.get("kilns", {}) or self.site in self.crew["bars"] or tick > self.site_by:
-            self.site = self.next_site(s, tick)
+            self.site = self.next_site(s, tick) if (tick + self.seat) % 5 == 0 else None
             self.site_by = tick + 110
             if self.site is None:
                 return None
@@ -754,12 +808,18 @@ class Bot:
         if thief is not None and self.fights and s.weapon_class > 0:
             return self.strike(pl, mask, thief, a)
         if not self.shaping or here[0] // 8 == round((s.x + sc.kiln_dx) * 64) // 8 and here[1] // 8 == round((s.y + sc.kiln_dy) * 64) // 8:
-            ring = self.carry_barriers(s, sc, mask) if not self.home else None
+            late = self.home and (tick - self.hunted < 60 or self.closing(s, sc) < 60)  # else they go up before the walk home
+            ring = self.carry_barriers(s, sc, mask) if not late else None
             if ring is not None and (not self.shaping or ring.get("act")):
                 return ring
         trip = self.trip(s, sc, mask, clay)
         if trip is not None:
             return trip
+        if not s.in_base:
+            self.takes = 0
+        elif self.sapper() and mask["act"][21] and round(s.food * 28) < (3 if s.hitpoints > 0.6 else 6) and s.free * 28 > 6 and self.takes < 8:
+            self.takes += 1
+            return {"act": 21}  # food for the far side
         a2 = self.through_field(s, mask, True)
         if a2 is not None:
             return a2
