@@ -108,7 +108,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 							drain += 1;
 						}
 					}
-					if (getWorldTicks() % 30 == 0) {
+					if (drains(p)) {
 						p.getSkills().decrementPrayerPoints(drain);
 						p.getLocks().lock("barrow:drain", (3 + RandomFunction.random(15)) * 3);
 						index = 1 + RandomFunction.random(6);
@@ -121,6 +121,16 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 			return end;
 		}
 	};
+
+	/**
+	 * Whether the crypts drain a player's prayer this tick: every 30 ticks from when they went down, so leaving starts it over.
+	 * @param player The player.
+	 * @return {@code True} if so.
+	 */
+	public static boolean drains(Player player) {
+		int below = getWorldTicks() - player.getAttribute("barrow:entered", getWorldTicks());
+		return below > 0 && below % 30 == 0;
+	}
 
 	/**
 	 * Constructs a new {@code BarrowsActivityPlugin} {@code Object}.
@@ -152,6 +162,7 @@ public final class BarrowsActivityPlugin extends ActivityPlugin {
 			Player player = (Player) e;
 			PacketRepository.send(MinimapState.class, new MinimapStateContext(player, 2));
 			player.getInterfaceManager().openOverlay(OVERLAY);
+			player.setAttribute("barrow:entered", getWorldTicks());
 			if (getVarp(player, 452) == 0) {
 				shuffleCatacombs(player);
 			}

@@ -25,6 +25,19 @@ class BarrowsPuzzleTest {
         }
     }
 
+    @Test fun theCryptsDrainPrayerThirtyTicksAfterEachWayDown() {
+        TestUtils.getMockPlayer("barrows_drain").use { p ->
+            val barrows = BarrowsActivityPlugin()
+            fun ticksToDrain() = (1..60).first { TestUtils.advanceTicks(1, false); BarrowsActivityPlugin.drains(p) }
+            barrows.enter(p)
+            assertEquals(30, ticksToDrain())
+            TestUtils.advanceTicks(20, false)
+            barrows.leave(p, false)
+            barrows.enter(p)
+            assertEquals(30, ticksToDrain(), "leaving starts it over")
+        }
+    }
+
     @Test fun aBrotherRisesBesideTheDoorNeverOnIt() {
         val door = Location.create(3541, 9694, 0)
         repeat(20) { assertNotEquals(door, BarrowsActivityPlugin.besideDoor(door)) }
