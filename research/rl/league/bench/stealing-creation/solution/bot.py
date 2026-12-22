@@ -605,7 +605,7 @@ class Bot:
         far, ours, theirs = self.far_side(p), self.lately("ours", p, tick), self.lately("theirs", p, tick)
         better = not kiln and self.outclassed(p)
         hold = shut = 0
-        if ours >= (5 if kiln else 60 if better else 15) or not better and c >= 3 and far <= 1:
+        if ours >= (5 if kiln else 60 if better else 15) or not better and c >= 3 and far <= 1 and max(abs(p[0] - t["home"][0]), abs(p[1] - t["home"][1])) <= 7:
             hold = c + min(8, ours / 20) + 2 * kiln
         if c >= 3 and (theirs >= 10 and theirs > ours or far >= 3 and (c >= 4 or not better)):
             shut = c + min(8, theirs / 15)
@@ -805,7 +805,8 @@ class Bot:
         if thief is not None and self.fights and s.weapon_class > 0:
             return self.strike(pl, mask, thief, a)
         if not self.shaping or here[0] // 8 == round((s.x + sc.kiln_dx) * 64) // 8 and here[1] // 8 == round((s.y + sc.kiln_dy) * 64) // 8:
-            ring = self.carry_barriers(s, sc, mask) if not self.home else None
+            late = self.home and (tick - self.hunted < 60 or self.closing(s, sc) < 60)  # else they go up before the walk home
+            ring = self.carry_barriers(s, sc, mask) if not late else None
             if ring is not None and (not self.shaping or ring.get("act")):
                 return ring
         trip = self.trip(s, sc, mask, clay)
