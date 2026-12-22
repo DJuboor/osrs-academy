@@ -82,8 +82,15 @@ class ScriptProcessor(val entity: Entity) {
         }
         if (canProcess && (apScript != null || opScript != null)) {
             if (!interacted && !didMove && finishedMoving(entity)) {
-                sendMessage(entity, "I can't reach that!")
-                reset()
+                if (reachesFromHere()) {
+                    // academy: the walk stopped beside the object on another tile than the one kept: act from here
+                    targetDestination = entity.location
+                    face(entity, interactTarget?.centerLocation ?: return reset())
+                    processInteractScript(opScript ?: apScript ?: return reset())
+                } else {
+                    sendMessage(entity, "I can't reach that!")
+                    reset()
+                }
             }
         }
         if (interacted && !apRangeCalled && !persistent) reset()
@@ -224,6 +231,27 @@ class ScriptProcessor(val entity: Entity) {
         return false
     }
 
+    /**
+     * academy: the search a walk to the target runs (MovementPulse.searcher): a person's own walk the client's breadth-first
+     * route (Pathfinder.WALK), the rest Pathfinder.SMART. The tile kept to act from is searched the same way, else the two
+     * could stop on different sides of a tree or rock and the walk ended beside it with "I can't reach that!".
+     */
+    private fun searcher(): Pathfinder = if (Pathfinder.isPerson(entity)) Pathfinder.WALK else Pathfinder.SMART
+
+    /**
+     * academy: whether the entity, its walk over, stands where it can act on the scenery it walked to (a search from here
+     * ends here, nothing in the way), though not on the tile kept for it: a walk cut short and searched again on the way can
+     * stop on another side. Searched only then, so once a walk at most.
+     */
+    private fun reachesFromHere(): Boolean {
+        val target = interactTarget as? Scenery ?: return false
+        if (!target.isActive) return false
+        val path = Pathfinder.find(entity, target, false, searcher())
+        if (!path.isSuccessful || path.isMoveNear) return false
+        val last = path.points.lastOrNull() ?: return true
+        return last.x == entity.location.x && last.y == entity.location.y
+    }
+
     fun reset() {
         apScript = null
         opScript = null
@@ -256,7 +284,7 @@ class ScriptProcessor(val entity: Entity) {
             targetDestination = when (interactTarget) {
                 is NPC -> DestinationFlag.ENTITY.getDestination(entity, interactTarget)
                 is Scenery -> {
-                    val basicPath = Pathfinder.find(entity, interactTarget)
+                    val basicPath = Pathfinder.find(entity, interactTarget, true, searcher())
                     val path = basicPath.points.lastOrNull()
                     if (basicPath.isMoveNear) {
                         target.location
