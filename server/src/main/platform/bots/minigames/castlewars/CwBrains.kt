@@ -11,6 +11,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import platform.bots.minigames.Footwork
 import platform.bots.minigames.Gear
 import platform.bots.minigames.Competence
 import platform.bots.minigames.MinigameBot
@@ -40,6 +41,7 @@ object CwBrains {
         val p = bot.player
         if (!bot.ready()) return
         if (p.locks.isMovementLocked) return // in the middle of a jump
+        if (Footwork.isAway(bot)) { Pvp.pray(bot, Pvp.target(bot)); return } // out of its fight to eat: it goes back in healed
         val carries = CastleWarsGame.carrying(p) == team.other
         // a carrier can't fight back: a good one tops up well before a fighter would
         val eatAt = if (carries && Tactics.knows(bot, Competence.SKILLED)) 0.75 else bot.profile.competence.eatAt
@@ -206,8 +208,9 @@ object CwBrains {
         if (current == null && on == null && Random.nextDouble() >= 0.4 + bot.profile.aggression * 0.6) return false
         val pick = Tactics.clump(bot, foes) ?: Pvp.choose(bot, foes, allies(bot, team)) ?: return false
         // the less skilled stay on whoever they are already hitting
-        if (current != null && pick !== current && bot.profile.competence.ordinal < Competence.SKILLED.ordinal) return true
+        if (current != null && pick !== current && bot.profile.competence.ordinal < Competence.SKILLED.ordinal) { engage(bot, current); return true }
         engage(bot, pick)
+        Footwork.breakOff(bot, pick, *Gear.FOOD)
         return true
     }
 
@@ -263,7 +266,7 @@ object CwBrains {
         // what comes off its hands when it holds a standard and a few things more
         val want = maxOf(bandagesWanted(bot), if (Gear.FOOD.none { p.inventory.contains(it, 1) }) 3 else 0)
         val takes = bot.memory["takes"] as? Int ?: 0
-        if (p.inventory.getAmount(CastleWars.cwBandages) < want && p.inventory.freeSlots() >= 8 && takes < 3) {
+        if (p.inventory.getAmount(CastleWars.cwBandages) < want && p.inventory.freeSlots() >= 7 && takes < 3) {
             supplyTable(team, CastleWars.cwBandages)?.let { bot.memory["takes"] = takes + 1; bot.task = "taking bandages"; bot.interact(it, "Take-4"); return }
         }
         if (bot.memory["refit"] == true && bot.hp < bot.maxHp * 0.8 && Tactics.heal(bot, CastleWars.cwBandages, 0.8)) { bot.task = "bandaging myself"; return }
@@ -506,9 +509,8 @@ object CwBrains {
     /** Who the bot is swinging at now, if anyone. */
     fun victim(bot: MinigameBot): Entity? = bot.player.properties.combatPulse.let { if (it.isAttacking) it.getVictim() else null }
 
-    /** Attacks [target] unless already on it; a target the zone won't allow yet is walked up to instead. */
+    /** Attacks [target], or keeps at it; a target the zone won't allow yet is walked up to instead. */
     private fun engage(bot: MinigameBot, target: Player) {
-        if (victim(bot) === target && Pvp.kit(bot) != Pvp.Style.MAGIC) return
         if (bot.canAttack(target)) Pvp.engage(bot, target) else follow(bot, target, 1)
     }
 

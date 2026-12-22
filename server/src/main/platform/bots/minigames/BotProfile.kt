@@ -87,6 +87,9 @@ object Levels {
         return (base + maxOf(melee, range, magic)).toInt()
     }
 
+    /** A maxed player's combat skills, combat level [MAXED]: every one at 99, Prayer too, which [combat] keeps at two thirds of the rest. */
+    fun maxed(): Map<Int, Int> = combat(99, 0) + (Skills.PRAYER to 99)
+
     /** What a combat build's skills centre on for its combat level to come out about [combat]. */
     fun centreFor(combat: Int): Int = ((combat - 0.75) / 1.233).toInt().coerceIn(1, 99)
 

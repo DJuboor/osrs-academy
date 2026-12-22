@@ -38,10 +38,10 @@ object Gear {
     )
 
     // members' pieces
-    private const val WHIP = 4151; private const val DDS = 5698; private const val DRAGON_DAGGER = 1215; private const val DLONG = 1305
-    private const val DSCIM = 4587; private const val DMACE = 1434; private const val GMAUL = 4153; private const val DCLAWS = 14484
-    private const val AGS = 11694; private const val BGS = 11696; private const val SGS = 11698; private const val ZGS = 11700
-    private const val DARK_BOW = 11235; private const val MSB = 861; private const val KARIL_CBOW = 4734
+    private const val WHIP = 4151; const val DDS = 5698; const val DRAGON_DAGGER = 1215; private const val DLONG = 1305
+    private const val DSCIM = 4587; private const val DMACE = 1434; const val GMAUL = 4153; const val DCLAWS = 14484
+    const val AGS = 11694; private const val BGS = 11696; private const val SGS = 11698; private const val ZGS = 11700
+    const val DARK_BOW = 11235; const val MSB = 861; private const val KARIL_CBOW = 4734
     private const val RUNE_DEFENDER = 8850; private const val DRAGON_DEFENDER = Defenders.DRAGON; private const val AVERNIC = Defenders.AVERNIC
     private const val DRAGON_BOOTS = 11732; private const val FURY = 6585; private const val GLORY = 1712
     private val CAPES_HIGH = intArrayOf(6570, 6570, 2412, 2413, 2414, 6568)      // fire cape, god capes, obsidian
@@ -203,6 +203,89 @@ object Gear {
         }
     }
 
+    /** What casts ice and blood from the pack: water, chaos, death and blood runes; and natures for a bind. */
+    val RUNES = intArrayOf(555, 562, 560, 565, 561)
+    private const val KARAMBWAN = 3144
+
+    /**
+     * Packs [bot], dressed already, the second style (for the best a third) a player of its levels and [Competence] carries into
+     * a fight against others, and karambwans: no novice does, one average player in three, most skilled ones and every elite one.
+     * A ranger or a mage takes a blade for a foe that prays against it or stands beside it; a meleer a crossbow with bolts,
+     * and dragonhide if it knows to change more than a weapon; with the Magic for it, an ancient staff and robes. Weapons are
+     * what its levels wield. [Arms] fights with them. A game calls it after [dress]; not for a bot a policy plays.
+     */
+    fun swaps(bot: MinigameBot) {
+        val p = bot.player
+        p.removeAttribute(Arms.KEY); p.removeAttribute(COMBO)
+        polish(p)
+        val c = bot.profile.competence
+        if (c == Competence.NOVICE || Random.nextDouble() >= doubleArrayOf(0.0, 0.35, 0.75, 1.0)[c.ordinal]) return
+        val weapon = p.getAttribute(MAIN, 0)
+        if (weapon == 0) return
+        fun lv(s: Int) = p.skills.getStaticLevel(s)
+        fun on(slot: Int) = p.equipment.get(slot)?.id ?: 0
+        val whole = c.ordinal >= Competence.SKILLED.ordinal
+        val own = Arm(Pvp.kit(bot), weapon, hashMapOf(EquipmentContainer.SLOT_SHIELD to on(EquipmentContainer.SLOT_SHIELD),
+            EquipmentContainer.SLOT_CHEST to on(EquipmentContainer.SLOT_CHEST), EquipmentContainer.SLOT_LEGS to on(EquipmentContainer.SLOT_LEGS)))
+        val arms = linkedMapOf(own.style to own)
+        fun pack(arm: Arm, vararg extra: Item) {
+            val items = (listOf(arm.weapon) + arm.worn.values.filter { it != 0 && it !in own.worn.values }).map { Item(it) } + extra
+            // room for it all, and for a shield a two-handed weapon puts in the pack; a few fish make way
+            while (p.inventory.freeSlots() < items.size + 1) { val fish = FOOD.firstOrNull { p.inventory.getAmount(it) > 5 } ?: return; p.inventory.remove(Item(fish)) }
+            items.forEach { p.inventory.add(it) }
+            arms[arm.style] = arm
+        }
+        val def = lv(Skills.DEFENCE)
+        if (own.style != Pvp.Style.MELEE) {
+            val att = lv(Skills.ATTACK)
+            val blade = when { att >= 70 -> WHIP; att >= 60 -> DSCIM; att >= 40 -> 1333; att >= 30 -> 1331; else -> 0 }
+            val shield = when { on(EquipmentContainer.SLOT_SHIELD) != 0 -> 0; minOf(att, def) >= 60 -> DRAGON_DEFENDER; def >= 40 -> 1201; def >= 30 -> 1199; else -> 0 }
+            if (blade != 0) pack(Arm(Pvp.Style.MELEE, blade, hashMapOf(EquipmentContainer.SLOT_SHIELD to shield)))
+        }
+        if (own.style == Pvp.Style.MELEE) {
+            val r = lv(Skills.RANGE)
+            val bow = when { r >= 61 -> 9185 to 9144; r >= 46 -> 9183 to 9143; else -> null }
+            if (bow != null) {
+                val hide = if (!whole || def < 40) hashMapOf() else if (r >= 70) hashMapOf(EquipmentContainer.SLOT_CHEST to 2503, EquipmentContainer.SLOT_LEGS to 2497) else hashMapOf(EquipmentContainer.SLOT_CHEST to 1135, EquipmentContainer.SLOT_LEGS to 1099)
+                pack(Arm(Pvp.Style.RANGED, bow.first, hide))
+                if (Pvp.Style.RANGED in arms) p.equipment.replace(Item(bow.second, 100), EquipmentContainer.SLOT_ARROWS)
+            }
+        }
+        if (own.style != Pvp.Style.MAGIC && whole && lv(Skills.MAGIC) >= 70 && lv(Skills.ATTACK) >= 50 && Random.nextInt(4) < (if (c == Competence.ELITE) 3 else 1)) {
+            val robes = if (def >= 20) hashMapOf(EquipmentContainer.SLOT_CHEST to 4091, EquipmentContainer.SLOT_LEGS to 4093) else hashMapOf<Int, Int>()
+            pack(Arm(Pvp.Style.MAGIC, 4675, robes), *CASTS.map { Item(it.key, it.value) }.toTypedArray())
+            if (Pvp.Style.MAGIC in arms) p.spellBookManager.setSpellBook(core.game.node.entity.player.link.SpellBookManager.SpellBook.ANCIENT)
+        }
+        if (own.style == Pvp.Style.MAGIC && p.spellBookManager.spellBook == core.game.node.entity.player.link.SpellBookManager.SpellBook.MODERN.interfaceId && Pvp.knows(bot, Pvp.Trick.STEP) && p.inventory.freeSlots() > 0) p.inventory.add(Item(RUNES[4], 60))
+        if (bot.profile.gearTier >= 5 && Pvp.knows(bot, Pvp.Trick.COMBO)) p.setAttribute(COMBO, true)
+        if (arms.size > 1) p.setAttribute(Arms.KEY, arms)
+        restock(bot)
+    }
+
+    /** What a bot's second styles and combos ran down, back in its pack between fights: karambwans, runes, bolts. */
+    fun restock(bot: MinigameBot) {
+        val p = bot.player
+        if (p.getAttribute(COMBO, false)) while (p.inventory.getAmount(KARAMBWAN) < 3 && p.inventory.freeSlots() > 1) p.inventory.add(Item(KARAMBWAN))
+        val arms = Arms.of(p)
+        if (arms.size < 2) return
+        if (Pvp.Style.MAGIC in arms) for ((rune, n) in CASTS) if (p.inventory.getAmount(rune) in 1 until n) p.inventory.add(Item(rune, n - p.inventory.getAmount(rune)))
+        if (Pvp.Style.RANGED in arms) p.equipment.get(EquipmentContainer.SLOT_ARROWS)?.let { if (it.amount < 100) p.equipment.replace(Item(it.id, 100), EquipmentContainer.SLOT_ARROWS) }
+    }
+    private const val COMBO = "bot:combo"
+    /** some thirty barrages */
+    private val CASTS = mapOf(555 to 180, 562 to 60, 560 to 120, 565 to 60)
+
+    /**
+     * The best of its kind on an account maxed in melee and defence, where [dress] draws among what a tier-7 account may wear:
+     * bandos for rune and dragon, Ahrim's for mystic, a fury, a fire cape, barrows gloves and a neitiznot helm.
+     */
+    fun polish(p: Player) {
+        if (intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).any { p.skills.getStaticLevel(it) < 99 }) return
+        for (slot in 0 until p.equipment.capacity()) MAXED[p.equipment.get(slot)?.id ?: continue]?.let { wear(p, it, slot) }
+    }
+    private val MAXED = mapOf(1127 to 11724, 4087 to 11726, 1149 to 10828, 1163 to 10828, GLORY to FURY, 7461 to 7462, 6568 to 6570,
+        4089 to 4708, 4091 to 4712, 4093 to 4714)
+
     /** The top tier's defender: an avernic for the very top (attack and defence 85 or more, or one in four), else a dragon. */
     private fun topDefender(p: Player): Int {
         val lv = minOf(p.skills.getStaticLevel(Skills.ATTACK), p.skills.getStaticLevel(Skills.DEFENCE))
@@ -214,6 +297,10 @@ object Gear {
         p.inventory.add(Item(id))
         p.setAttribute(SPEC, id)
     }
+
+    /** Whether [p]'s levels are enough for [id], whatever quests it asks. */
+    fun levelsFor(p: Player, id: Int): Boolean =
+        Item(id).definition.getConfiguration<Map<Int, Int>?>(core.game.system.config.ItemConfigParser.REQUIREMENTS, null)?.all { (skill, lv) -> p.skills.getStaticLevel(skill) >= lv } ?: true
 
     /** True for a weapon that takes both hands, so the shield comes off for it. */
     fun twoHanded(id: Int) = id in TWO_HANDED

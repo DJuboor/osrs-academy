@@ -1,14 +1,17 @@
 package core.bots
 
 import TestUtils
+import content.item.ItemQuestRequirementListener
 import content.minigame.castlewars.*
 import content.minigame.soulwars.*
 import content.scenery.DoorManagingPlugin
 import content.scenery.LadderManagingPlugin
+import core.game.global.action.EquipHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
@@ -20,12 +23,16 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import platform.agent.nav.Nav
 import platform.agent.nav.NavTicker
+import platform.bots.minigames.Arm
+import platform.bots.minigames.Arms
 import platform.bots.minigames.BotProfile
 import platform.bots.minigames.Competence
+import platform.bots.minigames.Gear
 import platform.bots.minigames.Levels
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.MinigameBotsTicker
+import platform.bots.minigames.Pvp
 import platform.bots.minigames.Tactics
 import platform.bots.minigames.castlewars.CastleWarsBots
 import platform.bots.minigames.castlewars.CwBrains
@@ -45,7 +52,7 @@ class TeamGameBotsTest {
             TestUtils.preTestSetup()
             GameWorld.settings?.enable_castle_wars = true
             ClassScanner.definePlugins(DoorManagingPlugin(), LadderManagingPlugin())
-            for (c in listOf(CastleWarsClock(), CastleWarsListeners(), CastleWarsWaitingArea(), CastleWarsGameArea(), CastleWarsCatapult(),
+            for (c in listOf(EquipHandler(), ItemQuestRequirementListener(), CastleWarsClock(), CastleWarsListeners(), CastleWarsWaitingArea(), CastleWarsGameArea(), CastleWarsCatapult(),
                 SoulWarsClock(), SoulWarsListeners(), SoulWarsWaitingArea(), SoulWarsGameArea(), NavTicker(), MinigameBotsTicker())) ClassScanner.loadContentInterface(c)
         }
     }
@@ -215,6 +222,37 @@ class TeamGameBotsTest {
         }
     }
 
+    @Test fun a_carrier_keeps_the_standard_in_hand_where_a_fighter_would_change_its_weapon() {
+        CastleWarsGame.reset(); CwPlan.reset(); only("cw", 0)
+        val team = CastleWarsTeam.SARADOMIN
+        TestUtils.getMockPlayer("cw-praying").use { foe ->
+            // Given a bot with a whip and a crossbow, its swing due at someone praying against the whip
+            val whip = 4151; val crossbow = 9185
+            val bot = fighter(team, Location(2400, 3100, 0), Competence.ELITE)
+            val p = bot.player
+            p.levels(99); foe.levels(99)
+            foe.location = p.location.transform(1, 0, 0)
+            CastleWarsGame.playing.getValue(team.other).add(foe)
+            TestUtils.advanceTicks(1, false)
+            foe.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+            fun dueIn(held: Int): Int? {
+                p.equipment.clear(); p.inventory.clear()
+                p.equipment.replace(Item(held), EquipmentContainer.SLOT_WEAPON); p.setAttribute(Gear.MAIN, whip); p.setAttribute(Gear.SPEC, 0)
+                p.inventory.add(Item(crossbow)); if (held != whip) p.inventory.add(Item(whip))
+                p.equipment.replace(Item(9144, 100), EquipmentContainer.SLOT_ARROWS)
+                p.setAttribute(Arms.KEY, linkedMapOf(Pvp.Style.MELEE to Arm(Pvp.Style.MELEE, whip, hashMapOf()), Pvp.Style.RANGED to Arm(Pvp.Style.RANGED, crossbow, hashMapOf())))
+                Pvp.engage(bot, foe)
+                p.properties.combatPulse.setNextAttack(1)
+                repeat(6) { bot.memory.remove("pvp:swapAt"); Pvp.tick(bot) }
+                return p.equipment.get(EquipmentContainer.SLOT_WEAPON)?.id
+            }
+            assertEquals(crossbow, dueIn(whip), "a fighter shoots past the prayer")
+            // When it carries their standard, Then that stays in its hands
+            CastleWarsGame.flagCarrier[team.other] = p
+            assertEquals(team.other.flag, dueIn(team.other.flag))
+        }
+    }
+
     @Test fun runners_go_round_by_the_stepping_stones_and_under_by_the_tunnels() {
         Nav.init(listOf(9520, 9620, 9876))
         TestUtils.getMockPlayer("cw-ways").use { p ->
@@ -294,10 +332,8 @@ class TeamGameBotsTest {
             SoulWarsGame.playing.getValue(team.other).add(person)
             TestUtils.advanceTicks(1, false)
             SoulWarsGame.addActivity(bot.player, -SoulWarsGame.ACTIVITY_MAX * 6 / 10)
-            // Then it is at the enemy's base, where they come back into the game, with some of the bar left
-            var n = 0
-            while (!bot.near(team.other.baseOut, 12) && n++ < 220) TestUtils.advanceTicks(1, false)
-            assertTrue(bot.near(team.other.baseOut, 12), "at ${bot.player.location}, '${bot.task}', bar ${SoulWarsGame.activity(bot.player)}")
+            // Then it is in the enemy's base, where they come back into the game, with some of the bar left
+            until(220) { team.other.base.insideBorder(bot.player.location) }
             assertTrue(SoulWarsGame.activity(bot.player) > 0 && SoulWarsGame.teamOf(bot.player) == team)
         }
     }

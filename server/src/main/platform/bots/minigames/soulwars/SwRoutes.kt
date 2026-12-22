@@ -6,6 +6,7 @@ import content.minigame.soulwars.SoulWarsGame
 import content.minigame.soulwars.SoulWarsTeam
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import platform.bots.minigames.Footwork
 import platform.bots.minigames.MinigameBot
 import kotlin.math.abs
 
@@ -76,6 +77,7 @@ object SwRoutes {
         }
         if (to !in back) return bot.walkTo(to)
         p.pulseManager.clear()
+        Footwork.turnAway(bot)
         p.walkingQueue.reset()
         generateSequence(to) { back[it] }.toList().reversed().drop(1).forEach { p.walkingQueue.addPath(it.x, it.y) }
     }

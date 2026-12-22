@@ -108,6 +108,7 @@ object CastleWarsBots : PopulationController("cw") {
         val food = when (role(bot)) { CwRole.RUNNER -> 4; CwRole.DEFENDER -> 6; CwRole.PKER -> 8; CwRole.UTILITY -> 3 }
         // no helms or capes: the arena turns them away
         Gear.dress(bot.player, bot.profile.gearTier, ranged = ranged, helm = false, food = food, mage = mage)
+        if (!platform.rl.Seats.rl(bot, key)) Gear.swaps(bot)
         bot.player.equipment.replace(null, EquipmentContainer.SLOT_CAPE) // the tier's cape comes off: the portal lets no cape in
         if (role(bot) == CwRole.UTILITY) bot.player.inventory.add(Item(590)) // a tinderbox, for the enemy's barricades and catapult
     }
@@ -131,6 +132,7 @@ object CastleWarsBots : PopulationController("cw") {
             if (team != null && b.memory["inGame"] != true) match(b, team)
             if (b.memory["inGame"] == true && !inGame) {
                 b.gamesPlayed++
+                Pvp.forget(b)
                 b.memory.clear()
                 if (Random.nextInt(3) == 0) b.say(listOf("gg", "gg wp", "ggs", "rematch?", "gf").random())
                 // back from a game: one of the lobby's mixed crowd again

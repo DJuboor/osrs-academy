@@ -9,6 +9,7 @@ import core.game.global.action.ClimbActionHandler
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.path.Pathfinder
 import core.game.world.map.RegionManager
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.Pvp
@@ -200,7 +201,13 @@ internal object CwRoutes {
             return
         }
         bot.task = "coming down off the wall"
-        if (!bot.near(head(team), 1)) { bot.walkTo(head(team)); return }
+        if (!bot.near(head(team), 1)) {
+            val end = Pathfinder.find(bot.player, head(team), true, Pathfinder.SMART).points.peekLast()
+            // no way to the steps' top: a fight broke into its climb, and it is still at their foot
+            if (end == null || !head(team).equals(end.x, end.y, 0)) { bot.memory.remove(WALL); return }
+            bot.walkTo(head(team))
+            return
+        }
         val down = Castle.climbNear(bot.player)
         if (down?.option != "climb-down") { bot.memory.remove(WALL); return }
         // the click's own walk to the steps finds no way from this side of them

@@ -18,6 +18,7 @@ object Route {
     /** Heads for [goal] (within [reach] tiles); a trip already on its way there carries on. */
     fun go(bot: MinigameBot, goal: Location, reach: Int = 1) {
         if (bot.near(goal, reach)) return
+        Footwork.turnAway(bot)
         if (Nav.planner == null) { bot.walkTo(goal); return }
         @Suppress("UNCHECKED_CAST")
         val trip = bot.memory[TRIP_KEY] as? CompletableFuture<TravelResult>

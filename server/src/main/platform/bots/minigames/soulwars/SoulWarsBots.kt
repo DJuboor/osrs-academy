@@ -89,6 +89,8 @@ object SoulWarsBots : PopulationController("sw") {
     override fun dress(bot: MinigameBot) {
         Gear.dress(bot.player, bot.profile.gearTier, food = 0,
             ranged = Matching.style(bot)?.let { it == Pvp.Style.RANGED } ?: (Random.nextInt(4) == 0), mage = Matching.style(bot)?.let { it == Pvp.Style.MAGIC } ?: (Random.nextInt(6) == 0))
+        if (!platform.rl.Seats.rl(bot, key)) Gear.swaps(bot)
+        bot.player.inventory.removeAll(intArrayOf(3144)) // its karambwans are food
         bot.player.equipment.replace(null, EquipmentContainer.SLOT_CAPE)
     }
 
@@ -110,6 +112,7 @@ object SoulWarsBots : PopulationController("sw") {
             if (team != null && b.memory["inGame"] != true) match(b, team)
             if (b.memory["inGame"] == true && !inGame) {
                 b.gamesPlayed++
+                Pvp.forget(b)
                 b.memory.clear()
                 if (Random.nextInt(3) == 0) b.say(listOf("gg", "gg wp", "ggs", "zeal pls", "again?").random())
                 refit(b, profile(role(b))) // one of the camp's mixed crowd again

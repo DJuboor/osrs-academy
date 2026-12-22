@@ -11,7 +11,9 @@ import core.game.ge.GrandExchange
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.GameWorld
+import platform.bots.minigames.Arms
 import platform.bots.minigames.Competence
+import platform.bots.minigames.Footwork
 import platform.bots.minigames.Gear
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.Pvp
@@ -249,6 +251,11 @@ object DuelFight {
             if (spec != 0 && (NO_SPECIAL_ATTACKS in rules || NO_WEAPON in rules || (NO_SHIELD in rules && Gear.twoHanded(spec)))) {
                 m["spec"] = spec; p.removeAttribute(Gear.SPEC)
             }
+            // nor a style or a piece they close; held still it doesn't step, and with no food and no prayer the first special counts most
+            Arms.close(bot, setOfNotNull(Pvp.Style.MELEE.takeIf { NO_MELEE in rules }, Pvp.Style.RANGED.takeIf { NO_RANGE in rules || NO_ARROWS in rules },
+                Pvp.Style.MAGIC.takeIf { NO_MAGIC in rules }), rules.map { it.equipmentSlot }.filter { it >= 0 }.toSet())
+            if (NO_MOVEMENT in rules) Footwork.root(bot)
+            if (NO_FOOD in rules && NO_PRAYER in rules) Pvp.openWithSpecial(bot)
         }
         val foe = s.getOpposite(p) ?: return
         if (s.fightState != 1) return
@@ -265,13 +272,17 @@ object DuelFight {
             return
         }
         // the shared fighter, as far as the rules let it: prayers that follow the foe's style at the bot's own
-        // quickness, food at its own threshold, and its kit's attack
+        // quickness, food at its own threshold, a step back to eat, and its kit's attack
         if (NO_PRAYER !in rules) Pvp.pray(bot, foe)
+        if (Footwork.isAway(bot)) return
         if (NO_FOOD !in rules && Pvp.sustain(bot, *Gear.FOOD)) { bot.acted(); return }
         if (!bot.ready()) return
         if (NO_FORFEIT !in rules && beaten(bot, foe, rules)) { forfeit(bot); return }
-        if (bot.canAttack(foe)) Pvp.engage(bot, foe)
         bot.task = "duelling ${foe.username}"
+        if (bot.canAttack(foe)) {
+            Pvp.engage(bot, foe)
+            if (NO_FOOD !in rules) Footwork.breakOff(bot, foe, *Gear.FOOD)
+        }
         bot.acted()
     }
 
@@ -298,12 +309,13 @@ object DuelFight {
     fun afterwards(bot: MinigameBot) {
         val p = bot.player
         val m = bot.memory
+        Pvp.forget(bot)
         @Suppress("UNCHECKED_CAST")
         val worn = m.remove("worn") as? List<Int> ?: emptyList()
         for (id in worn) if (!p.equipment.containsItem(Item(id)) && p.inventory.containsItem(Item(id))) bot.wield(id)
         (m.remove("spec") as? Int)?.let { p.setAttribute(Gear.SPEC, it) }
         if (p.equipment.get(EquipmentContainer.SLOT_WEAPON)?.id == p.getAttribute(Gear.SPEC, -1)) p.settings.isSpecialToggled = false
         p.prayer.reset()
-        for (k in listOf("since", "fightFrom", "pending", "plan", "objected", "foe", "staked", "said:stake", "said:rich", "pvp:target", "pvp:praying", "pvp:seen", "pvp:prayAt")) m.remove(k)
+        for (k in listOf("since", "fightFrom", "pending", "plan", "objected", "foe", "staked", "said:stake", "said:rich")) m.remove(k)
     }
 }
