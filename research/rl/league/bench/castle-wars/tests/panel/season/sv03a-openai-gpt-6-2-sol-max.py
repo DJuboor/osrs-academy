@@ -238,37 +238,37 @@ class Bot:
     def team(self, gold, levels, seats):
         recoil = 2550
         if levels == 3500:
-            runner = kit((1, 20, 1, 49, 1, 37, 42), (9731, 4091, 4093, 4095, 4097, 11090, recoil),
+            runner = kit((1, 20, 1, 41, 1, 37, 42), (9731, 4091, 4093, 4095, 4097, 11090, recoil),
                          food=12, combo=4, pots=(0, 0, 2, 0, 3, 0))
-            mage = kit((1, 20, 1, 63, 1, 1, 94), (1383, 1727, 4101, 4103, 4095, 4097, 9731, recoil),
-                       magic=True, food=12, combo=3, pots=(0, 0, 0, 0, 2, 1), more='560x180,565x135,555x140,566x18')
-            ranger = kit((1, 20, 1, 68, 70, 1, 20), (9185, 1133, 2495, 2489, 1712, 9731, recoil),
-                         ammo=(9243, 355), food=13, combo=4, pots=(0, 0, 0, 2, 1, 1))
+            mage = kit((50, 20, 1, 43, 1, 1, 94), (4675, 1727, 4101, 4103, 4095, 4097, 9731, recoil),
+                       magic=True, food=12, combo=3, pots=(0, 0, 0, 0, 2, 1), more='560x160,565x120,555x140,566x18')
+            ranger = kit((1, 20, 1, 43, 70, 1, 20), (9185, 1133, 2495, 2489, 1712, 9731, recoil),
+                         ammo=(9243, 270), food=13, combo=4, pots=(0, 0, 0, 2, 1, 1))
             return runners(runner, 12) + [mage] * 3 + [ranger] * 3 + [mage] * 5 + [ranger] * 5
         if levels == 6500:
             more = '560x320,565x270,555x270,566x28'
             common = (1712, 9731, 7462, 4097, 2550)
-            runner = kit((1, 60, 1, 94, 74, 45, 44), (9185, 2503, 2497, *common),
+            runner = kit((1, 60, 1, 46, 74, 45, 44), (9185, 2503, 2497, *common),
                          ammo=(9243, 650), food=11, combo=4, pots=(0, 0, 1, 2, 2, 2))
-            guard = kit((1, 70, 1, 99, 1, 45, 99), (6914, 1727, 4712, 4714, 7462, 4097, 9731, 6731),
+            guard = kit((50, 70, 1, 46, 1, 45, 99), (4675, 1727, 4712, 4714, 7462, 4097, 9731, 6731),
                         magic=True, more=more)
-            mage = kit((1, 41, 1, 78, 70, 45, 94), (6914, 4101, 4103, *common),
+            mage = kit((50, 41, 1, 46, 70, 45, 94), (4675, 4101, 4103, *common),
                        ((9185, 2503, 2497, *common),), magic=True, ammo=(9243, 400),
                        food=9, combo=3, pots=(0, 0, 1, 1, 0, 1), more=more)
             return runners(runner, 11) + [guard] * 4 + [mage] * 12
         more = '560x510,565x430,555x350,566x60'
         if levels == 10000:
             common = (7462, 1712, 4097, 6731, 6889)
-            mage = kit((75, 85, 1, 99, 70, 70, 99), (16329, 20990, 20986, *common),
+            mage = kit((75, 85, 1, 89, 70, 70, 99), (4675, 20990, 20986, *common),
                        ((9185, 2503, 2497, *common),), magic=True, ammo=(9243, 540),
                        food=8, combo=3, pots=(0, 0, 1, 1, 1, 1), more=more)
             common = (13736, 7462, 6585, 6328, 2550)
-            runner = kit((1, 99, 1, 99, 99, 99, 99), (9185, 2503, 2497, *common),
-                         ((6914, 20990, 20986, *common),), magic=True, ammo=(9243, 740), food=8,
+            runner = kit((50, 99, 1, 89, 99, 99, 99), (9185, 2503, 2497, *common),
+                         ((4675, 20990, 20986, *common),), magic=True, ammo=(9243, 740), food=8,
                          combo=3, pots=(0, 0, 1, 1, 1, 1), more=more)
             lighter = mage.replace('6889', '9731')
             bgear = (20990, 20986, 7462, 1712, 11732, 6731)
-            battlemage = kit((75, 85, 83, 96, 1, 60, 99), (16329, 13736, *bgear),
+            battlemage = kit((75, 85, 83, 89, 1, 60, 99), (4675, 13736, *bgear),
                              ((4151, 14670, *bgear),), magic=True, food=8, combo=3,
                              pots=(1, 1, 1, 0, 0, 1), more=more, boosts='14,15')
             return runners(runner, 8) + [battlemage] * 4 + [lighter] * 6 + [battlemage] * 4 + [mage] * 2

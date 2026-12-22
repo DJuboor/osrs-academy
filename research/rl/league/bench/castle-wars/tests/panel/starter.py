@@ -14,7 +14,7 @@ A seat sees only the players its client would show; one process runs every seat 
 what they see as players on a call do: a team's twenty Bots are made one after another, so TEAMS[made // 20] is its
 own (the starter keeps nothing in it yet)."""
 
-MAGE = ("stats=1,1,1,60,1,43,94;sets=1381,1727,577,1011,3105;items=;food=385x16;combo=3144x3;"
+MAGE = ("stats=50,1,1,53,1,1,94;sets=4675,1727,577,1011,3105;items=;food=385x16;combo=3144x3;"
         "pots=0,0,2,0,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests=")
 RUNNER = ("stats=1,40,1,70,1,43,1;sets=1201,1127,1079,4131,1704;items=;food=385x20;combo=3144x4;"
           "pots=0,0,1,0,2,1;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=")
