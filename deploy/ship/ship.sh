@@ -50,6 +50,20 @@ export SHA=${SHA:-$(git rev-parse --short "$ref")}   # the outer run's, in the p
 mux="-o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-academy-%C -o ControlPersist=60"
 on_at() { if [ "$1" = local ]; then bash -c "$2"; else ssh $mux -o ConnectTimeout=15 -o ConnectionAttempts=6 "$1" "$2"; fi; }   # a command on a host
 on() { on_at "$host" "$1"; }   # on config's host: the services' and the deploy history's
+# every commit from the last ship to [ref] is this checkout's identity's (author and committer), so a commit someone else
+# pushed or merged (a maintainer's, a leaked app key) never reaches this machine's deploy scripts, the worlds or the
+# players' clients unread: all of it runs
+authors() {
+  local prev me others
+  prev=$(on "tail -n 1 $data/ships.jsonl 2>/dev/null || true" < /dev/null) || { echo "ship: $host's deploy history cannot be read: nothing shipped"; exit 1; }
+  prev=$(printf '%s' "$prev" | python3 -c 'import json, sys; print(json.loads(sys.stdin.read() or "{}").get("sha", ""))' || true)
+  if [ -z "$prev" ] || ! git cat-file -e "$prev^{commit}" 2>/dev/null; then echo "ship: the last ship's commit (${prev:-none}) is not here: authors not checked"; return 0; fi
+  me=$(git config user.email)
+  others=$(git log --format='%h %ae %ce %s' "$prev..$1" | awk -v me="$me" '$2 != me || $3 != me')
+  [ -n "$others" ] || return 0
+  echo "ship: commits since the last ship ($prev) not written and committed by $me:"; echo "$others"
+  if [ "$force" = true ]; then echo "ship: --force: shipping them"; else echo "ship: read them (git diff $prev..$1), then ship with --force"; exit 1; fi
+}
 # what this ship does, from what runs: the deploy history's last line (its commit, the client the worlds serve) and the
 # build each world runs (stack.sh moved, the worlds asked at once). Sets last, lastclient, why_client (empty: the client
 # stays), go_devs and go_players (the worlds that restart), moved (why), still and since (the worlds that stay, on what)
@@ -118,13 +132,15 @@ fi
 [ -n "$players" ] || { echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"; exit 1; }
 # the public ship runs from its own tree at main's commit: this script re-run there
 if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
-  # what was merged on GitHub (a maintainer's merge) first: main fast-forwarded to origin's, its commits then read like
-  # any other's below
+  # what was merged on GitHub (a maintainer's merge) first: main fast-forwarded to origin's, once its authors are checked:
+  # the scripts run from here on are its own
   if git remote get-url origin >/dev/null 2>&1 && git fetch -q origin main && ! git merge-base --is-ancestor origin/main main; then
+    authors origin/main
     if git merge-base --is-ancestor main origin/main && [ "$(git symbolic-ref -q --short HEAD)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
       git merge -q --ff-only origin/main && echo "ship: main fast-forwarded to GitHub's ($(git rev-parse --short main))"
     else echo "ship: GitHub's main has commits this main lacks: merge origin/main into main here first"; exit 1; fi
   fi
+  authors main
   # a research image behind main's folder is published from main and pinned first: the ship then runs main with that pin
   for n in rl agents; do
     why=$(cfg stale "$n" main); [ -n "$why" ] || continue
@@ -147,17 +163,7 @@ if [ -n "$why_client" ]; then
   signkey=$(cfg get client_signing_key); signkey="${signkey/#\~/$HOME}"
   [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
 fi
-# every commit since the last ship is this checkout's identity's (author and committer), so a commit someone else pushed
-# or merged (a maintainer's, a leaked app key) never reaches the worlds and the players' clients unread: all of it runs on
-# the host
-if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
-  me=$(git config user.email)
-  others=$(git log --format='%h %ae %ce %s' "$last..$SHA" | awk -v me="$me" '$2 != me || $3 != me')
-  if [ -n "$others" ]; then
-    echo "ship: commits since the last ship ($last) not written and committed by $me:"; echo "$others"
-    if [ "$force" = true ]; then echo "ship: --force: shipping them"; else echo "ship: read them, then ship with --force"; exit 1; fi
-  fi
-else echo "ship: the last ship's commit (${last:-none}) is not here: authors not checked"; fi
+authors "$SHA"
 # the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
 # restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
 parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
