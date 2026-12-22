@@ -125,12 +125,12 @@ class RandomEventsPlayTest {
             Assertions.assertEquals(EvilTwin.DOOR, getScenery(tile(1864, 5137))?.id)
             p.location = tile(1864, 5137)
             EvilTwin.setState(p, 1)
-            EvilTwin.door(p)
-            Assertions.assertEquals(1865 to 5137, at(p.properties.teleportLocation ?: p.location), "through to the claw")
-            p.location = p.properties.teleportLocation
+            fun door() { EvilTwin.door(p, getScenery(tile(1864, 5137))!!); TestUtils.advanceTicks(6, false) }
+            door()
+            Assertions.assertEquals(1865 to 5137, at(p.location), "through to the claw")
             EvilTwin.setState(p, 2)
-            EvilTwin.door(p)
-            Assertions.assertEquals(1864 to 5137, at(p.properties.teleportLocation), "and back to Molly")
+            door()
+            Assertions.assertEquals(1864 to 5137, at(p.location), "and back to Molly")
             // no suspect starts walled in, where the claw's catch is put
             val suspects = region.NPCs.filter { it.id in 3852..3871 }
             Assertions.assertEquals(5, suspects.size)
