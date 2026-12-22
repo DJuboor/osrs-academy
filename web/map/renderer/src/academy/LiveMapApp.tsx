@@ -33,7 +33,7 @@ import { Players } from "./Players";
 import { Replay, fetchEarly, shortName, taskOf } from "./Replay";
 import { BracketPanel } from "./BracketPanel";
 import { AI_PLAY, ListSpot, ListView, Queue, ReplayBar, ReplayBox, ReplayNpcs, ReplayRow, ReplaysBox, tournamentQueue, useVersion as useReplayVersion } from "./ReplayPanels";
-import { GameButton, GameWindow, openGameWindow } from "./GameWindow";
+import { GameButton, GameWindow } from "./GameWindow";
 import { SidePanel, livePanel } from "./SidePanel";
 
 /** The farthest a phone draws, in tiles: the most that kept Safari's page under about 500 MB on an iPhone while
@@ -486,9 +486,6 @@ function GroundLoading({ live }: { live: LiveMap }): JSX.Element | null {
 /** A replay's game window, at the tick shown. */
 function ReplayGame({ replay }: { replay: Replay }): JSX.Element | null {
     useReplayVersion(replay, 100);
-    useEffect(() => {
-        if (replay.body?.task === "castle-wars") openGameWindow();
-    }, [replay.id, replay.body?.task]);
     const sheet = replay.sheet();
     return <>
         {sheet && <GameWindow sheet={sheet} follow={(n) => replay.choose(n, false)} nameOf={(n) => (replay.sides.includes(n) ? replay.nameOf(n) : shortName(n))} colourOf={(n) => replay.colourOf(n)} />}

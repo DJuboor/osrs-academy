@@ -1,6 +1,6 @@
 // academy: the map's game window: a team game's own numbers in one place (Game.sheet: its score, players, kills, flags,
 // clock), a column a side, small beside the fight, in a replay and, as far as the feed carries them, on the live map. Moved
-// by its title bar, closed by its x and opened again by the Game button, both kept between visits.
+// by its title bar, closed by its x and opened again by its button (a replay's Stats), both kept between visits.
 import { useState, useEffect } from "react";
 
 import type { Cell, Sheet } from "./Game";
@@ -26,9 +26,6 @@ const setClosed = (c: boolean) => {
     write();
     watching.forEach((f) => f());
 };
-export function openGameWindow(): void {
-    if (closed) setClosed(false);
-}
 /** Whether the window is closed, everywhere it is shown or opened from. */
 function useClosed(): boolean {
     const [, redraw] = useState(0);
@@ -41,11 +38,11 @@ function useClosed(): boolean {
 }
 
 /** Opens and closes the window. */
-export function GameButton(): JSX.Element {
+export function GameButton({ label = "Game" }: { label?: string }): JSX.Element {
     const shut = useClosed();
     return (
-        <button type="button" className={"live-button" + (shut ? "" : " on")} title="Game window" onClick={() => setClosed(!shut)}>
-            Game
+        <button type="button" className={"live-button" + (shut ? "" : " on")} title={`${shut ? "Show" : "Hide"} the game's numbers`} aria-pressed={!shut} onClick={() => setClosed(!shut)}>
+            {label}
         </button>
     );
 }

@@ -13,6 +13,7 @@ import { Bar, PanelData, PanelTabs, SidePanel, Tab, tabsOf } from "./SidePanel";
 import { Entity, PHONE } from "./Entity";
 import { Bracket, coins, playOrder } from "./BracketPanel";
 import { ReplayHeatmap } from "./ReplayHeatmap";
+import { Panel, togglePanel, usePanel } from "./Panels";
 import "./ReplayPanel.css";
 
 /** A replay as the lists give it (the world's /api/league/replays). */
@@ -148,6 +149,17 @@ const ItemIcon = ({ x }: { x: Item }) => (
     <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" data-tip={x.name} draggable={false} />
 );
 
+/** Shows or hides one of a replay's panels. */
+function PanelChip({ panel, label }: { panel: Panel; label: string }): JSX.Element {
+    const on = usePanel(panel);
+    return (
+        <button type="button" className={"live-button" + (on ? " on" : "")} aria-pressed={on}
+            title={`${on ? "Hide" : "Show"} the ${label.toLowerCase()}`} onClick={() => togglePanel(panel)}>
+            {label}
+        </button>
+    );
+}
+
 /** The fight's log as the game's chatbox, bottom left, and the timeline strip with its controls under the scene. */
 export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay, 100);
@@ -155,6 +167,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const strip = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(700);
     const [copied, setCopied] = useState(false);
+    const logged = usePanel("log");
     const tabs = useTabsWidth();
     useEffect(() => {
         const box = strip.current;
@@ -233,14 +246,19 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                     ))}
                 </div>
             )}
-            <div className="rp-chat rs-border rs-background" aria-label="Log">
+            <div className="rp-panels rp-cams-row" role="group" aria-label="Panels">
+                {!PHONE && replay.sheet() && <GameButton label="Stats" />}
+                {!PHONE && BOSSES[taskOf(replay.body.task)] && <PanelChip panel="health" label="Health" />}
+                <PanelChip panel="log" label="Log" />
+            </div>
+            {logged && <div className="rp-chat rs-border rs-background" aria-label="Log">
                 {lines.map((l, k) => (
                     <div key={`${l.i}-${k}`} className={"rp-line" + (l.i < i - 8 ? " old" : "")}>
                         {who(l.s, l.who)} {l.text}.
                     </div>
                 ))}
                 {!lines.length && <div className="rp-line live-dim">Fight starts.</div>}
-            </div>
+            </div>}
             <div className="rp-timeline rs-border rs-background">
                 <div className="rp-strip" ref={strip} onClick={seek} title="Go to tick">
                     <div className="rp-done" style={{ width: `${pct(i)}%` }} />
@@ -306,7 +324,6 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         tick <span className="live-value">{i}</span> / {n - 1} ·{" "}
                         {((i * replay.speed) / 1000).toFixed(1)} s
                     </span>
-                    {!PHONE && replay.sheet() && <GameButton />}
                     <button
                         type="button"
                         className="live-button rp-copy"
@@ -593,9 +610,10 @@ export function ReplayBox({
  *  about that are no part of the fight are not listed. */
 export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay);
+    const shown = usePanel("health");
     const boss = BOSSES[taskOf(replay.body?.task)];
     const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp && e.name);
-    if (!boss) return null;
+    if (!boss || !shown) return null;
     const mine = npcs.filter((e) => boss.test(e.name!)).sort((a, b) => (b.maxHp ?? 0) - (a.maxHp ?? 0));
     if (!mine.length) return null;
     const groups: [string, Entity[]][] = [[taskName(replay.body?.task), mine]];

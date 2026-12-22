@@ -274,11 +274,13 @@
     gap: 4px;
 }
 
-.rp-cams .live-button {
+.rp-cams .live-button,
+.rp-panels .live-button {
     margin-left: 0;
 }
 
-.rp-cams .live-button.on {
+.rp-cams .live-button.on,
+.rp-panels .live-button.on {
     color: #ffff00;
     border-color: #ff981f;
 }
@@ -511,11 +513,11 @@
 .gw-carrier:hover, .gw-carrier:focus-visible { background: #21190f99; }
 .gw-carrier .gw-who { text-decoration: underline; }
 
-/* the game window: a team game's numbers, a column a side, beside the minimap until moved; the client's overlays' brown
+/* the game window: a team game's numbers, a column a side, right of the minimap until moved; the client's overlays' brown
    labels and orange numbers (interfaces 265 and 730) on the map's windows' stone */
 .gw {
     position: absolute;
-    left: 204px;
+    left: 256px; /* clear of a boss fight's health box */
     top: 10px;
     z-index: 3;
     box-sizing: border-box;
