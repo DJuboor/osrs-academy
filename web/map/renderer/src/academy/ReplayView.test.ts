@@ -1,4 +1,4 @@
-import { emptyRooms, clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { followZoom, emptyRooms, clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 
 test("each castle selection keeps every supporting floor", () => {
     expect([0, 1, 2, 3].map(throughFloor)).toEqual([1, 3, 7, 15]);
@@ -82,4 +82,12 @@ test("legacy marauder casts use the caster sequence without changing the recorde
     const result = withFalls([{n: [caster, guard]}]);
     expect(result[0].map(e => e.anim)).toEqual([11439, 11427]);
     expect(caster.anim).toBe(11427);
+});
+
+test("a pinch scales a followed player's camera from close in to the whole room", () => {
+    const tiles = (zoom: number) => (zoom + 3 * 300) / 128;
+    const pinch = (span: number) => Math.log(1 / span) * 670; // InputManager's wheel for fingers spread to [span] times
+    expect(tiles(followZoom(600, -300, pinch(0.5)))).toBeCloseTo(tiles(600) * 2, 0);
+    expect(tiles(followZoom(600, -300, pinch(20)))).toBeCloseTo(4);
+    expect(tiles(followZoom(600, -300, pinch(0.05)))).toBeCloseTo(40);
 });

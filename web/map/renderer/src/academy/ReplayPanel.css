@@ -349,10 +349,6 @@
     text-shadow: 1px 1px 0 black;
 }
 
-.mobile .rp-npcs {
-    display: none;
-}
-
 /* a boss's NPCs: a name and its hitpoints on one line */
 .rp-npc .rp-name {
     flex: 0 1 46%;
@@ -425,11 +421,55 @@
     flex: 1;
 }
 
-/* a phone: the strip across the bottom, two lines of the log over it, the dock above them */
+/* a phone: the tabs along the bottom, playback and two lines of the log over them, an open box over those */
+.mobile.replaying {
+    --edge-b: max(10px, env(safe-area-inset-bottom));
+    --edge-t: max(10px, env(safe-area-inset-top));
+    --tabs: 48px;
+}
+
 .mobile .rp-bottom {
     left: max(10px, env(safe-area-inset-left));
     right: max(10px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: calc(var(--edge-b) + var(--tabs));
+}
+
+.mobile.replaying .live-tabs {
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: var(--edge-b);
+}
+
+.mobile .rp-show {
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(var(--edge-t) + 184px);
+}
+
+.mobile .rp-show .live-button,
+.mobile .rp-controls .live-button {
+    min-height: 28px; /* a finger's */
+}
+
+.mobile .rp-npcs {
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(var(--edge-t) + 218px);
+    width: 200px;
+    max-height: calc(100% - 218px - 220px);
+}
+
+/* its minimap is smaller there (MapViewerContainer.css) */
+@media (max-width: 400px) {
+    .mobile .rp-show { top: calc(var(--edge-t) + 148px); }
+    .mobile .rp-npcs { top: calc(var(--edge-t) + 182px); }
+}
+
+/* on its side: the tabs at the top right, the chips beside the minimap */
+@media (orientation: landscape) {
+    .mobile.replaying { --tabs: 0px; }
+    .mobile.replaying .live-tabs { left: auto; bottom: auto; top: var(--edge-t); width: 270px; }
+    .mobile .rp-show { left: calc(max(10px, env(safe-area-inset-left)) + 196px); top: var(--edge-t); }
+    .mobile .rp-npcs { left: calc(max(10px, env(safe-area-inset-left)) + 196px); top: calc(var(--edge-t) + 34px); max-height: calc(100% - 190px); }
 }
 
 .mobile .rp-chat {
@@ -454,7 +494,7 @@
 }
 
 .mobile.replaying .live-hud {
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px);
+    bottom: calc(var(--edge-b) + var(--tabs) + var(--rp-bottom, 130px) + 6px);
 }
 
 /* a fighter's bars (SidePanel's Bar, lying down): hitpoints, prayer and special in a row */
@@ -602,6 +642,10 @@
     left: auto;
     right: max(4px, env(safe-area-inset-right));
     top: max(10px, env(safe-area-inset-top));
+}
+
+@media (orientation: landscape) {
+    .mobile.replaying .gw { top: calc(var(--edge-t) + 48px); max-height: calc(100% - 68px); overflow-y: auto; }
 }
 
 .mobile .gw td,

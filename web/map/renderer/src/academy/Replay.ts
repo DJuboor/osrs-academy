@@ -6,7 +6,7 @@
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
 import { arenaOf } from "./Arena";
-import { clayPiece, emptyRooms, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { clayPiece, emptyRooms, followZoom, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
@@ -187,14 +187,11 @@ const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
 const TOGETHER = 15; // tiles: seats this near one of a group fight together (together)
 const SWING_MS = 480; // ms: the held camera turns to a new side-on and stands back at this time constant
-// a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
-// the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
+// a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM;
+// the visitor's reaches further, followZoom), its pitches (128 to 383), the point 50 fine units over
 // the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
 // cutting to it past 500 fine units
 const FOLLOW_ZOOM = 600;
-const FOLLOW_ZOOM_MIN = 250;
-const FOLLOW_ZOOM_MAX = 1200;
-const FOLLOW_ZOOM_STEP = 50;
 const FOLLOW_MIN_PITCH = -383;
 const FOLLOW_MAX_PITCH = -128;
 const FOLLOW_LIFT = 50;
@@ -1497,12 +1494,10 @@ export class Replay {
         const t = this.tracks.get(this.follow!);
         if (!t) return false;
         const cam = this.mapViewer.camera;
-        let took = false;
-        if (wheel !== 0) {
-            this.zoom = Math.min(Math.max(this.zoom + (wheel / 100) * FOLLOW_ZOOM_STEP, FOLLOW_ZOOM_MIN), FOLLOW_ZOOM_MAX);
-            took = true;
-        }
         cam.pitch = Math.min(Math.max(cam.pitch, FOLLOW_MIN_PITCH), FOLLOW_MAX_PITCH);
+        // the wheel or a pinch scales the whole distance, as far in and out as a fight of two goes
+        const took = wheel !== 0;
+        if (took) this.zoom = followZoom(this.zoom, cam.pitch, wheel);
         const half = (this.size(t) - 1) / 2;
         const [px, pz] = this.at(t, now).map((v) => v + half + 0.5);
         const a = this.aim;
@@ -1517,7 +1512,10 @@ export class Replay {
         const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), t.level));
         // the GL client's longer reach on a taller view (ScriptRunner: 256 to 320 / 256 as it grows from 334 to 434 high)
         const reach = ((Math.min(Math.max(this.renderer.canvas.clientHeight - 334, 0), 100) * 64) / 100 + 256) / 256;
-        placeOrbit(cam, x, (ground - FOLLOW_LIFT) / 128, z, ((this.zoom - 3 * cam.pitch) / 128) * reach);
+        // no higher than the camera may go, as the fight's own
+        const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
+        placeOrbit(cam, x, (ground - FOLLOW_LIFT) / 128, z,
+            Math.min(((this.zoom - 3 * cam.pitch) / 128) * reach, (this.renderer.maxCameraHeight + FOLLOW_LIFT / 128) / down));
         this.lastYaw = cam.yaw;
         this.renderer.academyHoldMaps = false;
         return took;

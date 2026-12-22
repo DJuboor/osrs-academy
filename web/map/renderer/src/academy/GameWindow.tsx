@@ -3,6 +3,7 @@
 // by its title bar, closed by its x and opened again by its button (a replay's Stats), both kept between visits.
 import { useState, useEffect } from "react";
 
+import { PHONE } from "./Entity";
 import type { Cell, Sheet } from "./Game";
 import { Dragged, useDrag } from "./ReplayPanels";
 
@@ -15,7 +16,7 @@ const read = (): { at?: { x: number; y: number }; closed?: boolean } => {
     }
 };
 const was = read();
-let closed = !!was.closed;
+let closed = was.closed ?? PHONE; // a phone starts on the fight: the window covers half of it
 const write = () => {
     try { localStorage.setItem(KEY, JSON.stringify({ at: place.at, closed })); } catch { /* storage disabled */ }
 };

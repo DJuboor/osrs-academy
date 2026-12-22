@@ -137,6 +137,18 @@ function useTabsWidth(): number {
     return w;
 }
 
+/** Keeps an element's height in a page variable: on a phone the dock's boxes open above the playback bar and its log. */
+function useHeight(name: string): (el: HTMLElement | null) => void {
+    const [el, setEl] = useState<HTMLElement | null>(null);
+    useEffect(() => {
+        if (!el) return;
+        const seen = new ResizeObserver(() => document.documentElement.style.setProperty(name, `${el.offsetHeight}px`));
+        seen.observe(el);
+        return () => seen.disconnect();
+    }, [el, name]);
+    return setEl;
+}
+
 const Icon = ({ src, title }: { src: string; title?: string }) => (
     <img className="rp-icon" src={`/sprite/${src}.png`} alt="" title={title} draggable={false} />
 );
@@ -179,6 +191,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const [copied, setCopied] = useState(false);
     const logged = usePanel("log");
     const tabs = useTabsWidth();
+    const bottom = useHeight("--rp-bottom");
     useEffect(() => {
         const box = strip.current;
         if (!box) return;
@@ -213,8 +226,8 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const keep = (e: React.MouseEvent) => e.preventDefault(); // the buttons never take the keys (Space and K)
     const chips = (
         <>
-            {!PHONE && replay.sheet() && <GameButton label="Stats" />}
-            {!PHONE && BOSSES[taskOf(replay.body.task)] && <PanelChip panel="health" label="Health" />}
+            {replay.sheet() && <GameButton label="Stats" />}
+            {BOSSES[taskOf(replay.body.task)] && <PanelChip panel="health" label="Health" />}
             <PanelChip panel="log" label="Log" />
             {!PHONE && replay.teams.length > 0 && <button type="button" aria-pressed={heatId === replay.id}
                 className={"live-button" + (heatId === replay.id ? " on" : "")}
@@ -226,10 +239,11 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     );
     return (
         <>
-        {!PHONE && <div className="rp-show rp-tool-row" role="group" aria-label="Panels" onMouseDown={keep}>{chips}</div>}
+        <div className="rp-show rp-tool-row" role="group" aria-label="Panels" onMouseDown={keep}>{chips}</div>
         {!PHONE && heatId === replay.id && replay.teams.length > 0 && n > 0 && <ReplayHeatmap key={replay.id} replay={replay} />}
         <div
             className="rp-bottom"
+            ref={bottom}
             style={PHONE ? undefined : { right: tabs + 20 }}
             onMouseDown={keep}
         >
@@ -266,7 +280,6 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         </ToolRow>
                     ),
                 )}
-                {PHONE && <ToolRow label="Show">{chips}</ToolRow>}
             </div>
             {logged && <div className="rp-chat rs-border rs-background" aria-label="Log">
                 {lines.map((l, k) => (
@@ -314,7 +327,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         title="Tick back (,)"
                         onClick={() => replay.stepBy(-1)}
                     >
-                        ‹ tick
+                        {PHONE ? "‹" : "‹ tick"}
                     </button>
                     <button
                         type="button"
@@ -322,7 +335,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         title="Tick on (.)"
                         onClick={() => replay.stepBy(1)}
                     >
-                        tick ›
+                        {PHONE ? "›" : "tick ›"}
                     </button>
                     <span className="rp-speeds">
                         {SPEEDS.map(([x, label]) => (
@@ -573,7 +586,6 @@ export function ReplayBox({
                             {label}
                         </button>
                     ))}
-                    {PHONE && replay.sheet() && <GameButton />}
                 </div>
             )}
             {body && replay.sides.length > 0 && (
