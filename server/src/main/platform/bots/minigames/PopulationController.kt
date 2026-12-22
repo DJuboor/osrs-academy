@@ -96,6 +96,18 @@ abstract class PopulationController(val key: String) {
         return bot
     }
 
+    /**
+     * Gives [bot], out of sight and in no game, the levels and kit of [profile] (one built for the people it is about to
+     * play with: [Levels.matched]). What it wore and carried goes; what [dress] gives comes in its place.
+     */
+    fun refit(bot: MinigameBot, profile: BotProfile) {
+        bot.profile = profile
+        bot.player.equipment.clear(); bot.player.inventory.clear()
+        bot.applyLevels()
+        dress(bot)
+        bot.player.fullRestore()
+    }
+
     /** Logs the bot out as a disconnect would: the world's logout listeners first (an AIPlayer skips them), then gone. */
     fun despawn(bot: MinigameBot) {
         bots.remove(bot)

@@ -26,7 +26,10 @@ import kotlin.random.Random
 
 /** One minigame bot: its player, its profile, its brain's memory, and the behaviour toolkit the brains share. The player
  *  is an AIPlayer a controller spawned, or an environment's character a scripted fighter plays ([platform.rl.Scripted]). */
-class MinigameBot(val player: Player, val profile: BotProfile) {
+class MinigameBot(val player: Player, profile: BotProfile) {
+    /** Its part, levels and gear tier; [PopulationController.refit] gives it another for the game it is about to play. */
+    var profile = profile
+        internal set
     /** the world tick before which the bot does not decide again (its reaction time) */
     var nextAct = 0
     /** games finished; the controller retires the bot after [gamesToPlay] */

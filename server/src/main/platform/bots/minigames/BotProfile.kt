@@ -1,5 +1,6 @@
 package platform.bots.minigames
 
+import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import kotlin.random.Random
 
@@ -52,6 +53,33 @@ object Levels {
         m[Skills.HITPOINTS] = around(centre + 3, spread).coerceAtLeast(10)
         m[Skills.PRAYER] = around(centre * 2 / 3, spread).coerceAtLeast(1)
         return m
+    }
+
+    /** The combat level [levels] give (Skills.calculateCombatLevel's, Summoning left out). */
+    fun combatOf(levels: Map<Int, Int>): Int {
+        fun l(s: Int) = levels[s] ?: if (s == Skills.HITPOINTS) 10 else 1
+        val base = 0.25 * (l(Skills.DEFENCE) + l(Skills.HITPOINTS) + l(Skills.PRAYER) / 2)
+        val melee = 0.325 * (l(Skills.ATTACK) + l(Skills.STRENGTH))
+        val range = 0.325 * (l(Skills.RANGE) / 2 * 3)
+        val magic = 0.325 * (l(Skills.MAGIC) / 2 * 3)
+        return (base + maxOf(melee, range, magic)).toInt()
+    }
+
+    /** What a combat build's skills centre on for its combat level to come out about [combat]. */
+    fun centreFor(combat: Int): Int = ((combat - 0.75) / 1.233).toInt().coerceIn(1, 99)
+
+    /** Combat levels the places of a side stand off the person each is built around: some under, some over, even on the whole. */
+    private val OFFSETS = intArrayOf(0, -6, 6, -12, 12, -3, 3, -9, 9)
+
+    /**
+     * The combat level of the bot in [place] (0, 1, 2, ...) of its side, for a game [people] are in: built around each person
+     * in turn, a few levels either way. Both sides ask with the same places, so they come out as strong as each other and
+     * neither is above what the people can fight. Null with no person in the game: the game's own mix of levels.
+     */
+    fun matched(people: Collection<Player>, place: Int): Int? {
+        if (people.isEmpty()) return null
+        val levels = people.map { it.properties.currentCombatLevel }.sorted()
+        return (levels[place % levels.size] + OFFSETS[place / levels.size % OFFSETS.size]).coerceIn(3, 126)
     }
 
     /** Gear a bot of these attack and defence levels can wear: one tier per 10 levels, as the metals ask (1/5/20/30/40/60), and members' kit (Barrows, whip, godsword) from 70. */
