@@ -59,22 +59,20 @@ class Bot:
         elif ask:  # or left open a coin under the bots' ask, for a buyer who would have paid them
             price = max(1, ask - 1)
             chance = min(1, (HIGH - price / q["guide"]) / (HIGH - LOW)) * min(2, (q["limit"] / 10_000) ** .5)
-            if chance > 0:
+            if chance > 0:  # 48: the looks a buyer of a 10,000 limit's item is apart; it stays open even where it gains nothing
                 out.append((chance / 48 * min(n, LOT * q["limit"]) * max(net(price) - worth, price / 1000), "sell", i, n, price))
         return out
 
     def buy(self, i, have, q, coins):
         """The cheapest open offer of an item, if a unit is worth its price: (margin, item, amount, price)."""
         price = q["people_ask"]
-        most = min(q["limit_left"], coins // price) if price else 0
-        if most < 1 or self.worth(i, have) < price:
+        if not price:
             return None
-        n = 1  # as many as are each worth it: the more it holds, the longer the last one waits
-        while most - n > n // 50 and self.worth(i, have + most) < price:
+        n, most = 0, min(q["limit_left"], coins // price)
+        while n < most:  # as many as are each worth the price: the more it holds, the longer the last one waits
             half = (n + most + 1) // 2
             n, most = (half, most) if self.worth(i, have + half) >= price else (n, half - 1)
-        n = most if self.worth(i, have + most) >= price else n
-        return self.worth(i, have + n / 2) / price - 1, i, n, price
+        return (self.worth(i, have + n / 2) / price - 1, i, n, price) if n else None
 
     def worth(self, i, n):
         k = self.ids.index(i)

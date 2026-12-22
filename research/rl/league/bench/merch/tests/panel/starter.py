@@ -1,25 +1,22 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A starter bot for merch: it buys the item in the news at the bots' ask the moment the news comes, and sells it all to
-the bots once the shock has run half its hours. Copy it to /app/bot.py and make it better."""
+"""A starter bot for merch: on news of more demand it buys the item from people who sell it under the guide, and sells
+it to the bots once the shock has begun and they pay over the guide. Copy it to /app/bot.py and make it better."""
 
 
 class Bot:
     def step(self, view):
-        acts = [{"collect": "all"}]
+        acts = [{"abort": k} for k, s in enumerate(view.slots) if s and s["state"] == "active"]
+        acts.append({"collect": "all"})
         news = view.get("news") or []  # [{"item", "name", "kind", "factor", "starts_in" (minutes), "hours"}]
-        if not news:
+        if not news or news[0]["kind"] != "demand":
             return acts
         n = news[0]
         i, q = n["item"], view.market[n["item"]]
-        busy = any(s and s["state"] == "active" for s in view.slots)
-        if busy:
-            return acts
         have = view["items"].get(i, 0)
-        if -n["starts_in"] >= n["hours"] * 60 / 2:
-            if have and q["bid"]:
-                acts.append({"sell": i, "amount": have, "price": q["bid"]})
-        elif q["ask"]:
-            k = min(q["limit_left"], view.coins // q["ask"])
+        if n["starts_in"] < 0 and have and q["bid"] and (q["bid"] > q["guide"] or view.minutes_left < 600):
+            acts.append({"sell": i, "amount": have, "price": q["bid"]})
+        elif n["starts_in"] > -n["hours"] * 30 and q["people_ask"] and q["people_ask"] < 0.98 * q["guide"]:
+            k = min(q["limit_left"], view.coins // q["people_ask"], q["bots_buy_per_hour"] * n["hours"] // 2 - have)
             if k > 0:
-                acts.append({"buy": i, "amount": k, "price": q["ask"]})
+                acts.append({"buy": i, "amount": k, "price": q["people_ask"]})
         return acts
