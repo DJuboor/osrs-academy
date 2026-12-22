@@ -76,12 +76,12 @@ const LOG_LINES = 5;
 const MARK_PX = 26; // a mark's width on the strip: marks nearer than this fold into one
 
 /** Why a row is listed, where it tells rows apart: a Bench run's median or best, never its practice seed (every
- *  run the lists keep is one). */
-const why = (r: ReplayRow) => (/^practice( seed \d+)?$/.test(r.why ?? "") ? "" : r.why);
+ *  run the lists keep is one) nor the budget and what each side spent of it, which its bracket says short. */
+const why = (r: ReplayRow) => (/(^|, |· )practice( seed \d+)?$/i.test(r.why ?? "") ? "" : r.why);
+/** A bracket as its row says it: a budget ("<10M", "Max") as it is, one of levels alone spelled out. */
+const bracketOf = (r: ReplayRow) => r.bracket?.replace(/ lv$/, " levels");
 /** What a row says on its right: its bracket where it has one, and why it is listed. */
-const rightOf = (r: ReplayRow) => [r.bracket, why(r)].filter(Boolean).join(" · ");
-/** A bracket chip's name across every task: the one-fighter duels' budgets (a task's own when one is picked). */
-const TIERS = ["<1M", "<10M", "<100M", "Max"];
+const rightOf = (r: ReplayRow) => [bracketOf(r), why(r)].filter(Boolean).join(" · ");
 /** The Ladder's formats by its ladders' ids: the fixed kits, then each own-kit bracket (the Bench's duel-byok brackets). */
 const FORMATS: [string, string][] = [
     ["duel-kits", "Kits"],
@@ -753,10 +753,10 @@ export function ReplaysBox(props: {
         ? [...(data.items ?? []), ...(data.bot?.picks ?? []), ...(data.bot?.bench ?? [])]
         : [];
     const tasks = [...new Set(all.filter((r) => r.arena).map((r) => taskOf(r.arena)))];
-    // the Bench's brackets (its runs of a bracket task each name one): a chip a bracket, which keeps only its runs
-    const tiers = view === "bench" ? [...new Set(all.map((r) => r.tier).filter((x): x is number => x != null))].sort() : [];
-    const tierName = (n: number) =>
-        (task && all.find((r) => r.tier === n && taskOf(r.arena) === task)?.bracket) || TIERS[n] || `${n + 1}`;
+    // the picked task's own brackets (each task has its own budgets): a chip a bracket, which keeps only its runs
+    const ours = view === "bench" && task ? all.filter((r) => r.tier != null && taskOf(r.arena) === task) : [];
+    const tiers = [...new Set(ours.map((r) => r.tier!))].sort();
+    const tierName = (n: number) => bracketOf(ours.find((r) => r.tier === n)!) ?? "";
     const keep = (r: ReplayRow) =>
         (!task || taskOf(r.arena) === task) && (tier == null || !tiers.includes(tier) || r.tier === tier);
     const rows = (items: ReplayRow[] | undefined, queue: Queue) =>
@@ -1022,7 +1022,7 @@ export function ReplaysBox(props: {
                             key={n}
                             type="button"
                             className={"rp-chip" + (tier === n ? " on" : "")}
-                            title={task ? `${taskName(task)}: ${tierName(n)}` : "Each task's own budget at this step"}
+                            title={`${taskName(task!)}: ${tierName(n)}`}
                             onClick={() => setTier(tier === n ? undefined : n)}
                         >
                             {tierName(n)}

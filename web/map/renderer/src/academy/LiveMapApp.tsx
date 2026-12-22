@@ -167,6 +167,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     const [yaw, setYaw] = useState(mapViewer.camera.getYaw());
     const [worldMapOpen, setWorldMapOpen] = useState(false);
     const asked = new URLSearchParams(window.location.search).get("replay");
+    const [listed, setListed] = useState(false);
     const [tab, setTab] = useState<Tab | undefined>(listAsked() ? "replays" : isTouchDevice ? undefined : asked || first ? "replays" : "live"); // a phone opens with the map clear
     const [mine, setMine] = useState<Mine[]>([]);
     const [replay, setReplay] = useState<Replay>();
@@ -287,6 +288,7 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     };
     /** Back to the live map from a replay. */
     const goLive = () => {
+        setListed(false);
         if (!replay || !live) return;
         replay.stop();
         setReplay(undefined);
@@ -297,9 +299,9 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
         window.history.replaceState(null, "", u);
         live.start();
     };
-    /** Out of a replay to the Replays list it was played from (its view and place kept by the dock). */
+    /** The Replays list the replay was picked from (its view and place kept by the dock), the replay playing on. */
     const back = () => {
-        goLive();
+        setListed(true);
         setTab("replays");
     };
     // Esc while a replay plays: back to its list (not while the world map or a text field has the key)
@@ -395,6 +397,8 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
                     live={live}
                     tab={tab}
                     setTab={setTab}
+                    listed={listed}
+                    setListed={setListed}
                     mine={mine}
                     replay={replay}
                     queue={queue}
@@ -542,6 +546,9 @@ type DockProps = {
     live: LiveMap;
     tab?: Tab;
     setTab: (t?: Tab) => void;
+    /** whether Replays shows its lists over a playing replay (else the Replay panel) */
+    listed: boolean;
+    setListed: (on: boolean) => void;
     mine: Mine[];
     replay?: Replay;
     queue?: Queue;
@@ -562,11 +569,10 @@ function listAsked(): { view: ListView; bot: string } | undefined {
 }
 
 /** The dock: its tabs (the link home; Live; Panels while following someone; Replays; Info) and the one open above them. A tab's second click folds it; following no one, the Panels tab goes.
- *  While a replay plays, Replays opens its Replay panel and a second click its lists (their Back returns), and Live goes
- *  back to the live map; the Replay panel's Back (and Esc) stops it for the list it came from, where it was left. */
-function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, follow }: DockProps): JSX.Element {
+ *  While a replay plays, Replays (and the Replay panel's Back, and Esc) opens the list it came from, where it was left, the
+ *  replay playing on under it; the list's Back returns to the Replay panel. Only Live leaves it for the live map. */
+function Dock({ live, tab, setTab, listed, setListed, mine, replay, queue, play, goLive, back, follow }: DockProps): JSX.Element {
     useVersion(live);
-    const [listed, setListed] = useState(false);
     const [lists, setLists] = useState<{ view: ListView; bot: string }>(listAsked() ?? { view: "picks", bot: "" });
     const spot = useRef<ListSpot>(); // where the lists were when a replay was picked, for the way back
     const world = replay?.world || live.world;
@@ -585,8 +591,7 @@ function Dock({ live, tab, setTab, mine, replay, queue, play, goLive, back, foll
             goLive();
             return setTab("live");
         }
-        if (t === "replays" && open !== "replays") setListed(!replay);
-        else if (t === "replays" && replay && !listed) return setListed(true);
+        if (t === "replays" && replay && !(listed && open === "replays")) return back();
         setTab(open === t ? undefined : t);
     };
     // a replay picked from a list: its panel, and on a phone the fight in clear view
