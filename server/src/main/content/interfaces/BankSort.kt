@@ -10,6 +10,7 @@ import content.skill.herblore.Herbs
 import content.skill.herblore.UnfinishedPotion
 import content.skill.herblore.Overload
 import content.skill.mining.MiningNode
+import content.skill.prayer.Bones
 import content.skill.runecrafting.CombinationRune
 import content.skill.runecrafting.Rune
 import content.skill.runecrafting.UltraPouch
@@ -17,10 +18,13 @@ import content.skill.skillcapes.MaxCape
 import content.skill.slayer.RewardItems
 import content.skill.slayer.SuperiorItems
 import content.skill.smithing.Bar
+import content.skill.summoning.SummoningPouch
+import content.skill.summoning.SummoningScroll
 import content.skill.woodcutting.WoodcuttingNode
 import content.system.CollectorItems
 import core.api.EquipmentSlot
 import core.cache.def.impl.ItemDefinition
+import core.game.consumable.Drink
 import core.game.consumable.Food
 import core.game.consumable.Potion
 import core.game.global.Skillcape
@@ -69,7 +73,13 @@ import org.rs09.consts.Items
  *    tab the potions themselves are its supplies (3) and the parts stay here. Then food, the most healing first.
  * 8. Materials, each from the highest level down (as first asked: rune bar to bronze bar, runite ore to copper): bars,
  *    ores, gems (every cut gem, then every uncut one), logs, seeds, raw food.
- * 9. Everything else by name.
+ * 9. What no kind above takes, group by group, known by its name ([GROUPS], each in its own order): Summoning's (charms:
+ *    gold, green, crimson, blue; spirit shards, pouches, scrolls), bones and ashes, talismans, Crafting's, Fletching's,
+ *    Construction's and Farming's materials, Hunter's jars, cooking ingredients, drinks, vessels, burnt food, teleport
+ *    tablets, clue items, tokens and tickets, keys, armour sets, the cannon and the parts of rare weapons and shields,
+ *    curios (beads, flowers, artefacts to sell, lights), books and papers. Tree seeds follow the other seeds, pyre logs and
+ *    firelighters the logs.
+ * 10. Everything else by name.
  *
  * A placeholder sorts exactly as its item would: the key is the item's id and what else the tab holds.
  */
@@ -77,7 +87,9 @@ object BankSort {
     const val BANK = 762
     const val BUTTON = 155 // after Show worn items' slots (BankWorn.SLOT, 141..154)
 
-    enum class Kind { COINS, REWARD, SUPPLY_FOOD, SUPPLY_POTION, TOOL, MELEE, RANGED, MAGIC, WORN, RUNE, STAFF, HERBLORE, FOOD, BAR, ORE, GEM, LOGS, SEED, RAW, OTHER }
+    enum class Kind { COINS, REWARD, SUPPLY_FOOD, SUPPLY_POTION, TOOL, MELEE, RANGED, MAGIC, WORN, RUNE, STAFF, HERBLORE, FOOD, BAR, ORE, GEM, LOGS, SEED, RAW,
+        SUMMONING, BONES, TALISMAN, CRAFTING, FLETCHING, CONSTRUCTION, FARMING, HUNTER, INGREDIENT, DRINK, VESSEL, BURNT, TELEPORT, CLUE, CURRENCY, KEY, SET, PART,
+        CURIO, PAPER, OTHER }
 
     /** An item's place: its kind, then each field in turn, smaller first. [supply]: its place as a combat tab's supply, if it is one. */
     data class Key(val kind: Kind, val group: Int = 0, val type: String = "", val level: Int = 0, val name: String = "", val sub: Int = 0, val supply: Key? = null)
@@ -107,6 +119,107 @@ object BankSort {
             Consumables.ATTACK, Consumables.STRENGTH, Consumables.DEFENCE, Consumables.COMBAT, Consumables.RANGING, Consumables.MAGIC, Consumables.PRAYER,
             Consumables.SUPER_RESTO, Consumables.RESTORE, Consumables.SANFEW, Consumables.ANTIPOISON, Consumables.SUPER_ANTIP, Consumables.ANTIPOISON_,
             Consumables.ANTIPOISON__, Consumables.ANTIFIRE, Consumables.ENERGY, Consumables.SUPER_ENERGY, Consumables.SUMMONING, Consumables.ZAMMY_BREW).map { it.consumable.ids }
+    }
+
+    /**
+     * A group of the items no kind above takes: those whose name [words] finds, the first group of [GROUPS] to find it. Its
+     * order: the names listed in [first], then the rest by name; if it has [tiers], by what the name says after its tier (every
+     * arrowtip together), the highest tier first.
+     */
+    private class Group(val kind: Kind, words: String, val tiers: Map<String, Int> = emptyMap(), val first: List<String> = emptyList()) {
+        val words = Regex(words)
+    }
+
+    /** The tiers a [Group] may go by, from the lowest. */
+    private fun tiers(vararg words: String) = words.withIndex().associate { it.value to it.index + 1 }
+    private val METALS = tiers("bronze", "blurite", "iron", "silver", "steel", "black", "mithril", "adamant", "adamantite", "rune", "runite", "dragon")
+    private val WOODS = tiers("wooden", "oak", "willow", "teak", "maple", "mahogany", "yew", "magic")
+    private val GEMS = tiers("gold", "opal", "jade", "pearl", "topaz", "sapphire", "emerald", "ruby", "diamond", "dragonstone", "dragon", "onyx")
+    private val HIDES = tiers("green", "blue", "red", "black")
+
+    private val GROUPS: List<Group> by lazy { listOf(
+        Group(Kind.LOGS, "\\bpyre logs?$", WOODS),
+        Group(Kind.LOGS, "\\bfirelighter$"),
+        Group(Kind.SEED, "^acorn$|^(?!.*(crystal|bird)).* seed$", first = listOf("spirit seed", "magic seed", "yew seed", "calquat tree seed", "palm tree seed", "papaya tree seed",
+            "pineapple seed", "maple seed", "curry tree seed", "orange tree seed", "banana tree seed", "willow seed", "apple tree seed", "acorn")),
+        Group(Kind.SUMMONING, "^(?!snake).* charm$", first = listOf("gold charm", "green charm", "crimson charm", "blue charm")),
+        Group(Kind.SUMMONING, "^(spirit shards|pouch)$", first = listOf("spirit shards", "pouch")),
+        Group(Kind.BONES, "\\bbones$"),
+        Group(Kind.BONES, "^(loar|phrin|riyl|asyn|fiyr) remains$", first = listOf("fiyr remains", "asyn remains", "riyl remains", "phrin remains", "loar remains")),
+        Group(Kind.BONES, "^((accursed |infernal )?ashes|bonemeal)$"),
+        Group(Kind.BONES, "^(accursed|infernal) urn\\b"),
+        Group(Kind.TALISMAN, "talisman$", first = RUNE_FAMILIES.flatten().map { it.name.lowercase() + " talisman" } + "elemental talisman" + "omni-talisman"),
+        Group(Kind.CRAFTING, "(hide|^snake hide|snakeskin)$", HIDES),
+        Group(Kind.CRAFTING, "leather$", HIDES),
+        Group(Kind.CRAFTING, "\\bfur$"),
+        Group(Kind.CRAFTING, "^(flax|bow string|crossbow string|magic string|wool|ball of wool|jute fibre|silk|strip of cloth|fine cloth)$"),
+        Group(Kind.CRAFTING, "^(bucket of sand|soda ash|seaweed|molten glass|empty light orb|light orb|unpowered orb|(air|water|earth|fire) orb|lantern lens)$",
+            first = listOf("bucket of sand", "seaweed", "soda ash", "molten glass", "unpowered orb", "air orb", "water orb", "earth orb", "fire orb")),
+        Group(Kind.CRAFTING, "^(clay|soft clay|unfired .*)$"),
+        Group(Kind.CRAFTING, " dye$"),
+        Group(Kind.CRAFTING, "^(gold|sapphire|emerald|ruby|diamond|dragonstone|dragon|onyx) (ring|necklace|amulet|ammy)$|^unstrung (symbol|emblem)$", GEMS),
+        Group(Kind.FLETCHING, "^(arrow shaft|headless arrow|flighted ogre arrow|ogre arrow shaft|(stripy |red |blue |yellow |orange )?feather)$",
+            first = listOf("arrow shaft", "headless arrow", "feather")),
+        Group(Kind.FLETCHING, "(arrowtips|arrow ?heads)$", METALS),
+        Group(Kind.FLETCHING, "dart tip$", METALS),
+        Group(Kind.FLETCHING, "^unfinished .*bolts$|bolts ?\\(unf\\)$", METALS),
+        Group(Kind.FLETCHING, "bolt ?tips$", GEMS),
+        Group(Kind.FLETCHING, "\\blimbs$", METALS),
+        Group(Kind.FLETCHING, "\\bstock$", WOODS),
+        Group(Kind.FLETCHING, "c'bow \\(u\\)$", METALS),
+        Group(Kind.FLETCHING, "bow ?\\(u\\)$|^unstrung comp bow$", WOODS),
+        Group(Kind.CONSTRUCTION, "^(oak |teak |mahogany )?plank$", WOODS),
+        Group(Kind.CONSTRUCTION, "^(?!nail).*\\bnails$", METALS),
+        Group(Kind.CONSTRUCTION, "^(bolt of cloth|limestone|limestone brick|gold leaf|marble block|magic stone|saw)$",
+            first = listOf("magic stone", "marble block", "gold leaf", "limestone brick", "limestone", "bolt of cloth")),
+        Group(Kind.CONSTRUCTION, "^bagged |\\bhedge$"),
+        Group(Kind.CONSTRUCTION, "\\b(armchair|chair|bed|4-poster|bench|table|bookcase|b'kcase|cape rack|wardrobe|'drobe|clock|dresser|drawers|armour case|" +
+            "arm'r case|costume box|cos box|toy box|treasure chest|treas' chest|shaving stand)$"),
+        Group(Kind.FARMING, "\\b(sapling|seedling)$"),
+        Group(Kind.FARMING, "^(super)?compost$|^plant pot$|^plant cure$", first = listOf("supercompost", "compost")),
+        Group(Kind.FARMING, "\\bhops$|^barley( malt)?$"),
+        Group(Kind.FARMING, "^(empty sack|basket)$|^(potatoes|onions|cabbages|apples|bananas|oranges|strawberries|tomatoes) ?\\(\\d+\\)$"),
+        Group(Kind.HUNTER, "\\b(impling|butterfly) jar$"),
+        Group(Kind.INGREDIENT, "\\b(dough|pie shell|pizza base)$"),
+        Group(Kind.INGREDIENT, "^(raw|part|incomplete|uncooked|half (baked|made)|unfinished) .*(pie|batta|bowl|gnomebowl|crunchy|crunchies|stew|curry|pizza)$"),
+        Group(Kind.RAW, "^raw "),
+        Group(Kind.INGREDIENT, "berries$|^(cooking apple|grapes|pineapple|coconut|calquat fruit|lemon|lime)$"),
+        Group(Kind.INGREDIENT, "^(egg|garlic|onion|spice|gnome spice|curry leaf|pat of butter|flour|pot of flour|grain|pot of cream|chocolate dust|equa leaves|minced meat|chopped .*|" +
+            "ale yeast)$"),
+        Group(Kind.VESSEL, "^(empty )?(vial|bucket|jug|bowl|pot|cup|beer glass|pie dish|cake tin)( of .*)?$"),
+        Group(Kind.BURNT, "^burnt (?!diary)"),
+        Group(Kind.TELEPORT, "( teleport|^teleport to house)$|^teleport crystal|^watchtower t'port$"),
+        Group(Kind.TELEPORT, "^enchant (sapphire|emerald|ruby|diamond|dragonstn\\.|onyx)$|^bones to (bananas|peaches)$"),
+        Group(Kind.CLUE, "^(clue scroll|challenge scroll|casket|puzzle box|sextant|watch|chart)\\b", first = listOf("clue scroll", "challenge scroll", "puzzle box", "casket")),
+        Group(Kind.CURRENCY, "\\b(tokens?|tickets?|tokkul|trading sticks)$"),
+        Group(Kind.KEY, "\\bkeys?\\b(?! notes)", first = listOf("crystal key", "tooth half of a key", "loop half of a key")),
+        Group(Kind.SET, "\\bset( \\(\\w+\\))?$"),
+        Group(Kind.PART, "^cannon ?(base|stand|barrels|furnace|balls?)$", first = listOf("cannon base", "cannon stand", "cannon barrels", "cannon furnace")),
+        Group(Kind.PART, "\\bhilt$|^godsword |^(arcane|divine|elysian|spectral) sigil$|\\bvisage$|^shield (left|right) half$"),
+        Group(Kind.CURIO, "^(black|red|white|yellow) bead$"),
+        Group(Kind.CURIO, "\\bflowers$|^(marigolds|nasturtiums|rosemary|lavender)$"),
+        Group(Kind.CURIO, "^(ivory comb|(pottery|stone|gold|golden) (scarab|statuette|seal))$"),
+        Group(Kind.CURIO, "\\b(candles?|torch|lantern|lantern frame|oil lamp)$"),
+        Group(Kind.PAPER, "\\b(books?|journal|diary|notes?|letter|scroll|manual|guide|tome|map|pages?|blueprints|newspaper)\\b"))}
+
+    /** How much a sack, a basket or a keg holds: the fullest first. */
+    private val CHARGES = Regex("\\(m?(\\d+)\\)$")
+
+    /** The brews of name, whose mature kegs are no [Drink] here; and the vessels a drink leaves, which are none. */
+    private val DRINKS = Regex("^[^(]*\\b(ale|respite|mead|dragon bitter|chef's delight|wizard blizzard)( ?\\(m?\\d?\\))?$")
+    private val EMPTY = Regex("(empty )?(vial|bucket|jug|bowl|pot|cup|beer glass|cocktail glass|tankard|wine bottle)")
+
+    /** [name]'s place among [GROUPS], or null: it is a thing of its own. */
+    private fun grouped(name: String): Key? {
+        val i = GROUPS.indexOfFirst { it.words.containsMatchIn(name) }
+        val group = GROUPS.getOrNull(i) ?: return null
+        if (group.tiers.isNotEmpty()) {
+            val tier = group.tiers[name.substringBefore(' ')] ?: 0
+            return Key(group.kind, i, if (tier > 0) name.substringAfter(' ') else name, -tier, name)
+        }
+        val listed = group.first.indexOf(name)
+        val charges = CHARGES.find(name)?.groupValues?.get(1)?.toInt() ?: 0
+        return Key(group.kind, i, level = if (listed < 0) group.first.size else listed, name = name.replace(CHARGES, "").trim(), sub = -charges)
     }
 
     /** The slots of wearables with no combat use, in bank order. */
@@ -183,6 +296,9 @@ object BankSort {
         CookableItems.values().forEach { material(it.raw, Kind.RAW, it.level) }
         MiningNode.values().forEach { material(it.reward, Kind.ORE, it.level) }
         WoodcuttingNode.values().forEach { material(it.reward, Kind.LOGS, it.level) }
+        SummoningPouch.values().forEach { material(it.pouchId, Kind.SUMMONING, it.levelRequired, GROUPS.size) } // after the charms and shards they are made of
+        SummoningScroll.values().forEach { material(it.itemId, Kind.SUMMONING, it.level, GROUPS.size + 1) }
+        Bones.values().forEach { material(it.itemId, Kind.BONES, (it.experience * 10).toInt(), -1) }
         m
     }
 
@@ -246,7 +362,8 @@ object BankSort {
                     supply = Key(Kind.SUPPLY_POTION, fight[id] ?: POTIONS.size, level = -(level ?: 0), name = stem(name), sub = -doses))
             }
         }
-        return Key(Kind.OTHER, name = name)
+        if (DRINKS.containsMatchIn(name) || consumable is Drink && !EMPTY.matches(name)) return Key(Kind.DRINK, name = name.replace(CHARGES, "").trim(), sub = -(CHARGES.find(name)?.groupValues?.get(1)?.toInt() ?: 0))
+        return grouped(name) ?: Key(Kind.OTHER, name = name)
     }
 
     /** A ranged weapon's or ammunition's family, each launcher's ammunition after it: 0 bows and arrows, 1 crossbows and bolts, 2 the rest (thrown weapons). */
