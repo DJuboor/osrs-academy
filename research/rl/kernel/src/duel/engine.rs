@@ -2050,6 +2050,13 @@ impl Fight {
             return;
         }
         let es = d.slot as usize;
+        let count = p.inv[slot].n; // a stack (thrown weapons, arrows) is worn whole, onto the same one already worn
+        if d.stackable && p.wears(id) {
+            p.put(slot, Slot::default());
+            p.equip[es].n += count;
+            p.worn_changed(false);
+            return;
+        }
         let mut off = [0usize; 2];
         let mut n = 0;
         if p.equip[es].n > 0 {
@@ -2065,7 +2072,7 @@ impl Fight {
         }
         p.put(slot, Slot::default());
         if p.free_slots() < n {
-            p.add(id, 1, None); // no room for what comes off: the item goes back
+            p.add(id, count, None); // no room for what comes off: the item goes back
             return;
         }
         let mut weapon = es == 3;
@@ -2075,7 +2082,7 @@ impl Fight {
             p.add(old.id, old.n, Some(slot));
             weapon |= s == 3;
         }
-        p.equip[es] = Slot { id, n: 1 };
+        p.equip[es] = Slot { id, n: count };
         p.worn_changed(weapon);
     }
 

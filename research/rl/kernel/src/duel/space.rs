@@ -1365,6 +1365,28 @@ mod tests {
         }
     }
 
+    /// A stack of thrown weapons swapped off and on again is still the whole stack, and joins one already worn.
+    #[test]
+    fn a_stack_is_worn_whole() {
+        const AXE: i32 = 805; // a rune thrownaxe
+        const SWORD: i32 = 1289; // a rune sword
+        let mut f = Fight::new(1, 0, [2, 2], Cfg::default());
+        f.reset(&mut vec![0.0; 2 * ROW], &mut vec![0; 2 * MASKS], &mut [Out::default(); 2]);
+        let p = &mut f.p[0];
+        for s in 0..p.inv.len() {
+            p.put(s, Slot::default());
+        }
+        (p.equip[3], p.equip[5]) = (Slot { id: AXE, n: 40 }, Slot::default());
+        p.put(0, Slot { id: SWORD, n: 1 });
+        f.wield(0, 0, SWORD);
+        assert_eq!((f.p[0].equip[3].id, f.p[0].inv[0].id, f.p[0].inv[0].n), (SWORD, AXE, 40));
+        f.wield(0, 0, AXE);
+        assert_eq!((f.p[0].equip[3].id, f.p[0].equip[3].n), (AXE, 40), "all forty go back on");
+        f.p[0].put(5, Slot { id: AXE, n: 7 });
+        f.wield(0, 5, AXE);
+        assert_eq!((f.p[0].equip[3].n, f.p[0].inv[5].n), (47, 0), "a second stack joins the first");
+    }
+
     /// A side in a loadout written out ends a fight at the levels it came with, whatever it dealt; one of the kits gains.
     #[test]
     fn a_written_loadout_keeps_its_levels() {
