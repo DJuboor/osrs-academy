@@ -162,8 +162,7 @@ class BankInterface : InterfaceListener {
 
     private fun handleBankMenu(player: Player, component: Component, opcode: Int, buttonID: Int, slot: Int, itemID: Int): Boolean {
         val item = player.bank.get(slot)
-            ?: return true
-        resetSearch(player)
+            ?: return true // academy: a search stays on through withdrawals and deposits, as OSRS's does
 
         if (PotionStore.bankClick(player, slot, opcode)) return true // academy: a potion kind's linked slot withdraws from the potion storage
         // academy: a placeholder's menu is Release (the client puts it where "Withdraw-All but one" was) and Examine
@@ -234,7 +233,6 @@ class BankInterface : InterfaceListener {
             }
             return true
         }
-        resetSearch(player)
         if (opcode != OP_EXAMINE && content.system.LootingBag.bankClicked(player, item)) return true // academy: a looting bag holding loot banks its contents; an empty one banks itself
         if (item.id == content.skill.runecrafting.UltraPouch.ID && (opcode == OP_AMOUNT_ONE || opcode == OP_AMOUNT_FIVE)) { // academy: the ultra pouch's Fill and Empty at a bank
             if (opcode == OP_AMOUNT_ONE) content.skill.runecrafting.UltraPouch.fillFromBank(player) else content.skill.runecrafting.UltraPouch.emptyToBank(player)
