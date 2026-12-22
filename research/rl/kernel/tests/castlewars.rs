@@ -86,7 +86,6 @@ fn the_games_ticks_are_the_engines() {
         let field = |k: &str| head[head.iter().position(|&x| x == k).unwrap() + 1];
         let (game, n, steps): (usize, usize, usize) = (field("game").parse().unwrap(), field("players").parse().unwrap(), field("steps").parse().unwrap());
         let (rolls, ticks): (i64, i32) = (field("rolls").parse().unwrap(), field("ticks").parse().unwrap());
-        let scarred = field("scarred") == "1";
         let carry: Vec<&str> = head.iter().position(|&x| x == "carry").map_or(Vec::new(), |k| head[k + 1].split(',').collect());
         let kits: Vec<i8> = field("kits").split(',').map(rs_kernel::duel::kit_id).collect();
         let mut f = Fight::new(rolls, 0, [kits[0], kits[1]], Cfg { attack_speed: 1.0, ..Cfg::default() });
@@ -106,12 +105,6 @@ fn the_games_ticks_are_the_engines() {
             f.cw_roles(&rs, false, 0);
         }
         f.cw_reset(ticks, &mut rows, &mut masks, &mut outs);
-        if scarred {
-            f.cw_scar(15);
-            for i in 0..n {
-                f.cw_observe(i, 0, &mut rows[i * ROW..(i + 1) * ROW], &mut masks[i * MASKS..(i + 1) * MASKS]);
-            }
-        }
         for i in 0..n {
             (f.p[i].restore, f.p[i].spec_restore) = (counters[i][0], counters[i][1]);
         }

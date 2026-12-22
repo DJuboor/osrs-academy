@@ -198,11 +198,10 @@ pub struct Arena {
     /// each respawn room's barriers and their rotations
     pub barriers: [[(Loc, i32); 2]; 2],
     /// the ground for each set of open doors (bit k: door k open; 0 Saradomin's large doors, 1 Zamorak's, 2 and 3 the side
-    /// doors) and of doors shut again (bit 4 + k: what door k left when it shut, as Zamorak's side door leaves a flag)
+    /// doors) and of the mouths' rocks
     grounds: Vec<OnceLock<Ground>>,
     base: String,
     deltas: [String; 4],
-    scars: [String; 4],
     /// each stand's tiles emptied (takeFlag's swap: the empty stand stops no projectile), absolute flags; a dropped
     /// standard's flags added about its tile (it is solid scenery), dx, dy
     stands: [Vec<(i32, i32, i32, i32)>; 2],
@@ -251,7 +250,7 @@ pub fn arena() -> &'static Arena {
     static A: OnceLock<Arena> = OnceLock::new();
     A.get_or_init(|| {
         let text = include_str!("../../tests/golden/castlewars_data.txt");
-        let mut a = Arena { stairs: [[Stair::default(); 6]; 2], barriers: [[((0, 0, 0), 0); 2]; 2], grounds: (0..256 * ROCK_KEYS).map(|_| OnceLock::new()).collect(), base: String::new(), deltas: Default::default(), scars: Default::default(), stands: Default::default(), drops: Default::default(), tables: Default::default(), battlements: Vec::new(), barricade: (0, 0, 0, 6), land: vec![0; ((X1 - X0) * HEIGHT / 64 + 1) as usize],
+        let mut a = Arena { stairs: [[Stair::default(); 6]; 2], barriers: [[((0, 0, 0), 0); 2]; 2], grounds: (0..16 * ROCK_KEYS).map(|_| OnceLock::new()).collect(), base: String::new(), deltas: Default::default(), stands: Default::default(), drops: Default::default(), tables: Default::default(), battlements: Vec::new(), barricade: (0, 0, 0, 6), land: vec![0; ((X1 - X0) * HEIGHT / 64 + 1) as usize],
             climbs: Vec::new(), mouths: [(0, 0, 0); 4], rocks: Default::default(), walls: Vec::new(), pickaxe: (0, 1), taps: Vec::new(), stones: Vec::new(), burns: Default::default(), fronts: Default::default(), lands: Default::default(), spawns: Vec::new() };
         let mut nb = [0usize; 2];
         for line in text.lines() {
@@ -271,10 +270,6 @@ pub fn arena() -> &'static Arena {
                         let k = ((n(1) - X0) * HEIGHT + (y - Y0)) as usize;
                         a.land[k / 64] |= 1 << (k % 64);
                     }
-                }
-                Some(&"e") => {
-                    let (x, y) = kernel((n(2), n(3), 0));
-                    a.scars[n(1) as usize] += &format!("g {x} {y} {y} {} {}\n", t[4], t[5]);
                 }
                 Some(&"s") => a.stands[n(1) as usize].push((n(2), n(3), i32::from_str_radix(t[4], 16).unwrap(), i32::from_str_radix(t[5], 16).unwrap())),
                 Some(&"f") => a.drops[n(1) as usize].push((n(2), n(3), i32::from_str_radix(t[4], 16).unwrap(), i32::from_str_radix(t[5], 16).unwrap())),
@@ -309,29 +304,24 @@ pub fn arena() -> &'static Arena {
     })
 }
 
-/// A game's ground key: its doors open (bits 0-3) and shut again (4-7), each mouth's rocks (256 x their states in base 3).
+/// A game's ground key: its doors open (bits 0-3), each mouth's rocks (16 x their states in base 3).
 fn key(g: &Game) -> u16 {
     let rocks = (0..4).rev().fold(0u16, |m, k| m * 3 + g.mouths[k] as u16);
-    (g.doors | g.scars << 4) as u16 | rocks << 8
+    g.doors as u16 | rocks << 4
 }
 
-/// The ground with the doors of `open`'s low bits open and those of its next bits shut once, and its high bits' rocks
+/// The ground with the doors of `open`'s low bits open, and its high bits' rocks
 /// (Ground.read takes a later line for a tile over an earlier one).
 pub fn ground(open: u16) -> &'static Ground {
     let a = arena();
-    a.grounds[(open & 255) as usize + 256 * (open >> 8) as usize].get_or_init(|| {
+    a.grounds[open as usize].get_or_init(|| {
         let mut text = a.base.clone();
-        let mut rocks = open >> 8;
+        let mut rocks = open >> 4;
         for k in 0..4 {
             let state = (rocks % 3) as usize;
             rocks /= 3;
             if state > 0 {
                 text += &a.rocks[k][state - 1];
-            }
-        }
-        for k in 0..4 {
-            if open >> (4 + k) & 1 != 0 {
-                text += &a.scars[k];
             }
         }
         for k in 0..4 {
@@ -531,8 +521,6 @@ pub struct Game {
     pub forced: Vec<Vec<(Loc, i32)>>,
     /// the doors open (bit k), each large door's restore count and its pulse's generation
     pub doors: u8,
-    /// the doors shut again since the world began (bit k: door k), whose leftover the ground keeps
-    pub scars: u8,
     pub door_left: [i32; 2],
     pub door_gen: [u16; 2],
     /// this step's captures and standards taken, each seat's (info)
@@ -692,7 +680,7 @@ impl Game {
     fn new(n: usize, game_ticks: i32) -> Game {
         Game { n, running: false, over: false, ticks_left: 0, game_ticks, score: [0; 2], paid: [0; 2], flag: [Flag::Safe; 2], carrier: [-1; 2], dropped: [(0, 0, 0); 2],
             dropped_left: [0; 2], playing: [false; MAX], entered: [-1; MAX], respawn: [(0, 0, 0); MAX], dying: [-1; MAX], shield: [0; MAX], lock: [0; MAX],
-            climb: [(0, 0, 0); MAX], pass: [((0, 0, 0), -1); MAX], forced: vec![Vec::new(); MAX], doors: 0, scars: 0, door_left: [0; 2], door_gen: [0; 2], captured: [0; MAX], took: [0; MAX], died: [false; MAX], homeward: [false; MAX], raiding: [false; MAX], arrived: 0, shown: [[255; SLOTS]; MAX], door_hp: [DOOR_HP; 2], bash: [Bash { door: -1, weak: 0, next: 0, stage: 0 }; MAX], catapult_broken: [false; 2], catapult_fire: [0; 2], fire_by: [0; 2], rocks: Vec::new(), rope_left: vec![0; arena().battlements.len()], bars: Vec::new(), seen_bars: Vec::new(),
+            climb: [(0, 0, 0); MAX], pass: [((0, 0, 0), -1); MAX], forced: vec![Vec::new(); MAX], doors: 0, door_left: [0; 2], door_gen: [0; 2], captured: [0; MAX], took: [0; MAX], died: [false; MAX], homeward: [false; MAX], raiding: [false; MAX], arrived: 0, shown: [[255; SLOTS]; MAX], door_hp: [DOOR_HP; 2], bash: [Bash { door: -1, weak: 0, next: 0, stage: 0 }; MAX], catapult_broken: [false; 2], catapult_fire: [0; 2], fire_by: [0; 2], rocks: Vec::new(), rope_left: vec![0; arena().battlements.len()], bars: Vec::new(), seen_bars: Vec::new(),
             mouths: [WHOLE; 4], mine: [Mine { site: -1, state: 0, weak: 0, next: 0, stage: 0 }; MAX], collapse: [(0, 0, 0); MAX], gen: 0, stone_dir: [0; MAX],
             spawned: vec![true; arena().spawns.len()], hack: [Hack { bar: -1, id: 0, weak: 0, next: 0 }; MAX], roles: [-1; MAX], draw_roles: false, roster: JavaRandom::new(0), drill: 0, goals: [0; 2], goals_paid: [0; 2], froze: [false; 2], tally: [[0; TALLY.len()]; MAX], was_frozen: [false; MAX] }
     }
@@ -818,7 +806,6 @@ pub(crate) fn door_pulse(f: &mut Fight, k: usize, gen: u16) -> bool {
         return true;
     }
     g.doors &= !(1 << k);
-    g.scars |= 1 << k;
     reground(f);
     false
 }
@@ -1600,18 +1587,8 @@ fn bandage_ok(f: &Fight, i: usize) -> i32 {
 
 fn set_doors(f: &mut Fight, doors: u8) {
     let g = rm(f);
-    g.scars |= g.doors & !doors; // a door shut leaves what it leaves
     g.doors = doors;
     reground(f);
-}
-
-impl Fight {
-    /// The doors shut again before this game (the golden worlds': every door tried once at the first game's start).
-    pub fn cw_scar(&mut self, scars: u8) {
-        let g = rm(self);
-        g.scars |= scars;
-        reground(self);
-    }
 }
 
 /// A large door's Open (both leaves, restored 500 ticks on) or Close (both back, the restore stopped); a broken one
@@ -2536,22 +2513,19 @@ impl Fight {
     /// each to its respawn room, Saradomin's set first (each team's in seat order), drawn from the game's generator.
     fn cw_start(&mut self) {
         let (n, gt) = (self.p.len(), self.cr().game_ticks);
-        let doors = self.cr().doors & 3;
-        let scars = self.cr().scars | self.cr().doors & 12;
-        let (left, gen) = (self.cr().door_left, self.cr().door_gen);
+        let door_gen = self.cr().door_gen;
         let pulses = self.cr().gen; // the barricades' ids run on from game to game
         let spawned = self.cr().spawned.clone(); // the floors' items lie as they lay
         let mut g = Game::new(n, gt);
         self.sight.clear(); // a new game's views start empty (Castle.start's)
         (g.gen, g.spawned) = (pulses, spawned);
         (g.roles, g.draw_roles, g.roster, g.drill) = (self.cr().roles, self.cr().draw_roles, self.cr().roster, self.cr().drill);
-        // CastleWarsGame.reset: the side doors shut (resetScenery); the large doors as they stand, their restores running on
-        (g.doors, g.scars, g.door_left, g.door_gen) = (doors, scars, left, gen);
+        g.door_gen = door_gen; // the doors shut (CastleWarsGame.reset's resetScenery); a restore still queued knows its opening is over
         g.running = true;
         g.ticks_left = gt;
         self.cw = Some(Box::new(g));
         sync_bars(self); // CastleWarsGame.resetArena: the barricades cleared
-        self.ground = Some(ground((doors | scars << 4) as u16));
+        self.ground = Some(ground(0));
         for i in 0..n {
             let t = team(i);
             rm(self).playing[i] = true;
@@ -2911,7 +2885,7 @@ impl Fight {
 }
 
 /// CastleWarsGame.endGame: the tickets (2 to the winners, 1 each at a draw), each player out (leave: a standard home,
-/// the arena's items gone, the walk out to the lobby), the arena reset (the standards home, the side doors shut, the
+/// the arena's items gone, the walk out to the lobby), the arena reset (the standards home, the doors shut, the
 /// rocks and the large doors whole).
 fn end_game(f: &mut Fight) {
     rm(f).running = false;
@@ -2938,10 +2912,9 @@ fn end_game(f: &mut Fight) {
         rm(f).carrier[t] = -1;
         return_flag(f, t);
     }
-    let d = r(f).doors & 3;
     rm(f).mouths = [WHOLE; 4]; // resetScenery: the rocks back
     rm(f).door_hp = [DOOR_HP; 2]; // and the large doors whole (doorHealth cleared)
-    set_doors(f, d);
+    set_doors(f, 0);
     rm(f).ticks_left = 500;
 }
 

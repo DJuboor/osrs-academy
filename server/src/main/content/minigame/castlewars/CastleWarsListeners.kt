@@ -47,7 +47,7 @@ class CastleWarsListeners : InteractionListener {
             return to
         }
 
-        /** Puts the arena back as the map has it: rocks down, catapults whole, side doors shut and locked. */
+        /** Puts the arena back as the map has it: rocks down, catapults whole, large doors shut, side doors shut and locked. */
         fun resetScenery() {
             for ((from, to) in changed.asReversed()) {
                 val now = getScenery(to.location)
@@ -56,6 +56,11 @@ class CastleWarsListeners : InteractionListener {
             }
             changed.clear()
             doorHealth.clear()
+            // an open large door swings shut on its own timer, which would run on into the next game
+            for (leaf in platform.rl.Castle.DOORS.values.flatten()) for (dx in -1..1) for (dy in -1..1) {
+                val open = getScenery(leaf.transform(dx, dy, 0))?.takeIf { it.id in CastleWars.largeDoorsOpen } ?: continue
+                (open as? Constructed)?.replaced?.let { SceneryBuilder.replace(open, it) }
+            }
             for (door in openSideDoors.toList()) getScenery(door.location)?.takeIf { it.id == door.id }?.let { closeSideDoor(it) }
             openSideDoors.clear()
         }
@@ -63,18 +68,35 @@ class CastleWarsListeners : InteractionListener {
         // academy: side doors open on Unlock and shut on Lock (the cache gives them no Open)
         /** The side doors standing open; each remembers the locked door it replaced, which locking or the reset puts back. */
         private val openSideDoors = mutableListOf<Scenery>()
+        /** What opening each side door changed of the clipping about it, by the open door's location. */
+        private val swung = HashMap<Location, List<Int>>()
+
+        /** The clipping about [loc], a step's and a projectile's a tile. */
+        private fun clipping(loc: Location) = (-1..1).flatMap { dx -> (-1..1).flatMap { dy -> listOf(false, true).map { Triple(loc.transform(dx, dy, 0), it, RegionManager.getClippingFlag(loc.transform(dx, dy, 0), it)) } } }
 
         fun openSideDoor(door: Scenery) {
             val open = if (door.id == CastleWars.saradominSideDoor) CastleWars.sideDoorsOpen[0] else CastleWars.sideDoorsOpen[1]
-            DoorActionHandler.open(door, null, open, -1, true, -1, false)
             val p = DoorActionHandler.getRotationPoint(door.rotation)
             val mod = if (door.type == 9) -1 else 1
-            getScenery(door.location.transform(p.x.toInt() * mod, p.y.toInt() * mod, 0))?.takeIf { it.id == open }?.let { openSideDoors.add(it) }
+            val at = door.location.transform(p.x.toInt() * mod, p.y.toInt() * mod, 0)
+            val before = clipping(at)
+            DoorActionHandler.open(door, null, open, -1, true, -1, false)
+            getScenery(at)?.takeIf { it.id == open }?.let { openSideDoors.add(it); swung[at] = clipping(at).zip(before) { a, b -> a.third xor b.third } }
         }
 
         fun closeSideDoor(open: Scenery) {
             val shut = (open.wrapper as? Constructed)?.replaced ?: return
+            val stood = clipping(open.location)
             SceneryBuilder.replace(open, shut)
+            // the open door shares flags with the walls beside it, which its going would take off them: exactly what opening changed goes back
+            swung.remove(open.location)?.let { change ->
+                for ((k, now) in clipping(open.location).withIndex()) {
+                    val (tile, projectile, flag) = now
+                    val was = stood[k].third xor change[k]
+                    RegionManager.addClippingFlag(tile, projectile, was and flag.inv())
+                    RegionManager.removeClippingFlag(tile, projectile, flag and was.inv())
+                }
+            }
             openSideDoors.removeAll { it.location == open.location }
         }
 

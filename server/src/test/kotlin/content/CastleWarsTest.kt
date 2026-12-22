@@ -292,6 +292,35 @@ class CastleWarsTest {
         }
     }
 
+    @Test
+    fun a_new_game_finds_the_large_doors_shut() {
+        val doors = platform.rl.Castle.DOORS.values.flatten()
+        TestUtils.getMockPlayer("cw-large-doors").use { p ->
+            playing(p, CastleWarsTeam.SARADOMIN, SIDE_DOOR_INSIDE)
+            val shut = doors.map { getScenery(it)?.id ?: -1 }
+            assertTrue(shut.all { it in CastleWars.largeDoorsClosed }, "$shut")
+            for (leaves in platform.rl.Castle.DOORS.values) interact(p, getScenery(leaves[0])!!, "Open")
+            assertTrue(doors.none { (getScenery(it)?.id ?: -1) in CastleWars.largeDoorsClosed }, "both castles stand open")
+
+            CastleWarsGame.reset()
+
+            assertEquals(shut, doors.map { getScenery(it)?.id ?: -1 })
+        }
+    }
+
+    @Test
+    fun a_side_door_shut_again_leaves_the_walls_about_it_as_they_were() {
+        for (door in platform.rl.Castle.SIDE_DOORS.values) {
+            fun walls() = (-3..3).flatMap { dx -> (-3..3).map { dy -> door.transform(dx, dy, 0) } }
+                .map { core.game.world.map.RegionManager.getClippingFlag(it) to core.game.world.map.RegionManager.getClippingFlag(it, true) }
+            val before = walls()
+            CastleWarsListeners.openSideDoor(getScenery(door)!!)
+            assertNotEquals(before, walls())
+            CastleWarsListeners.resetScenery()
+            assertEquals(before, walls(), "$door")
+        }
+    }
+
     private fun interact(p: Player, node: core.game.node.Node, option: String) {
         val handler = InteractionListeners.get(node.id, IntType.SCENERY.ordinal, option) ?: fail("no handler for ${node.id} $option")
         p.setAttribute("interact:option", option.lowercase())

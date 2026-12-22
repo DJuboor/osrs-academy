@@ -21,9 +21,8 @@ import java.io.File
 /**
  * Castle Wars' golden files: server/src/test/kernel-golden/castlewars.txt (forced-roll games in the `castlewars` space,
  * each tick's state of each player and of the game) and castlewars_data.txt (the arena's ground on its four floors, what
- * each door's opening changes of it and what one shut again leaves, the stairs' fronts and landings, the arena's
- * items), in a JVM of their own. The data's door trial happens at the first game's start, so every game here plays on a
- * world whose doors have each been opened and shut once (the header's `scarred`).
+ * each door's opening changes of it, the stairs' fronts and landings, the arena's
+ * items), in a JVM of their own.
  * -Dkernel.regen=1 writes them.
  */
 class KernelCastleWarsGoldenTest {
@@ -345,7 +344,7 @@ class KernelCastleWarsGoldenTest {
             var rs = k.tool("env_reset", "players" to names, "task" to "castlewars", "seed" to 11L, "rolls" to ROLLS + n, "kits" to game.kits, "roles" to game.roles)["agents"] as List<Map<String, Any?>>
             if (n == 0) data = data(k.p(names[0]))
             val rng = java.util.Random(6161L + n)
-            out.append("castlewars game $n players ${names.size} steps ${game.steps} rolls ${ROLLS + n} ticks ${game.ticks} scarred 1 kits ${game.kits.joinToString(",") { it ?: "-" }}${game.carry?.let { " carry ${it.joinToString(",")}" } ?: ""}${game.roles?.let { " roles ${it.joinToString(",") { r -> r ?: "-" }}" } ?: ""}\n")
+            out.append("castlewars game $n players ${names.size} steps ${game.steps} rolls ${ROLLS + n} ticks ${game.ticks} kits ${game.kits.joinToString(",") { it ?: "-" }}${game.carry?.let { " carry ${it.joinToString(",")}" } ?: ""}${game.roles?.let { " roles ${it.joinToString(",") { r -> r ?: "-" }}" } ?: ""}\n")
             @Suppress("UNCHECKED_CAST")
             for ((i, r) in rs.withIndex()) out.append("I $i ${((r["info"] as Map<String, Any?>)["rolls"] as List<Int>).joinToString(" ")} ${k.p(names[i]).index}\n")
             val seats = names.map { k.p(it) }
@@ -436,9 +435,7 @@ class KernelCastleWarsGoldenTest {
             open()
             for ((j, l) in box.withIndex()) { val f = flags(0, l.x, l.y); if (f != before[j]) out.append("d $d ${l.x} ${l.y} ${Integer.toHexString(f.first)} ${Integer.toHexString(f.second)}\n") }
             CastleWarsListeners.resetScenery()
-            if (d < 2) (-2..2).flatMap { dx -> (-2..2).map { dy -> at.transform(dx, dy, 0) } }.firstNotNullOfOrNull { l -> RegionManager.getObject(l)?.takeIf { it.id in CastleWars.largeDoorsOpen } }?.let { DoorActionHandler.handleDoor(p, it) }
-            // shut again, a door can leave the ground changed (Zamorak's side door's lock leaves a flag behind): what it leaves
-            for ((j, l) in box.withIndex()) { val f = flags(0, l.x, l.y); if (f != before[j]) out.append("e $d ${l.x} ${l.y} ${Integer.toHexString(f.first)} ${Integer.toHexString(f.second)}\n") }
+            org.junit.jupiter.api.Assertions.assertEquals(before, box.map { flags(0, it.x, it.y) }, "a door shut again leaves the ground as it was")
         }
         // each stand emptied (CastleWarsGame.takeFlag's swap): the tiles whose flags it changes
         for (t in CastleWarsTeam.values()) {
