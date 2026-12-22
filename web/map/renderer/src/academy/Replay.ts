@@ -145,7 +145,7 @@ export const NPC_COLOUR = "#ffff00";
 export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
 /** A camera preset's button: a place to glide to, a seat to follow, or a team's standard to keep wherever it is; the
  *  row of buttons it stands in. */
-export type Preset = { label: string; title: string; floor?: number; to?: Place; follow?: string; flag?: string; row?: number };
+export type Preset = { label: string; title: string; colour?: string; floor?: number; to?: Place; follow?: string; flag?: string };
 /** Who is drawn: everyone, only the seats, only the focus's team, or only the focus. */
 export type Only = "all" | "seats" | "team" | "one";
 const GLIDE_MS = 900;
@@ -1532,18 +1532,17 @@ export class Replay {
         const add = (label: string, tip: string, x: number, z: number, level: number, dist: number, pitch = -300) =>
             out.push({ label, title: tip, to: { x: x + 0.5, z: z + 0.5, level, dist, pitch } });
         if (task === "castle-wars") {
-            ["Ground", "Floor 1", "Floor 2", "Flags"].forEach((label, floor) =>
-                out.push({ label, floor, title: "Show through " + (floor === 3 ? "flag platforms (floor 3)" : label.toLowerCase()) }),
+            ["Ground", "1", "2", "Top"].forEach((label, floor) =>
+                out.push({ label, floor, title: "Show through " + ["the ground", "floor 1", "floor 2", "the flag platforms (floor 3)"][floor] }),
             );
             const all = this.spot("all") ?? { x: 2400, z: 3104, level: 0, spread: 60 };
-            out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
-            add("Under", "Tunnels under field", 2400, 9505, 0, 40, -420);
-            out[out.length - 1].row = 1;
-            out.push({ label: "Flag (red)", title: "Zamorak standard: stand, carrier or drop tile", flag: "Zamorak", row: 1 });
-            out.push({ label: "Flag (blue)", title: "Saradomin standard: stand, carrier or drop tile", flag: "Saradomin", row: 1 });
+            out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 } });
+            add("Tunnels", "Tunnels under field", 2400, 9505, 0, 40, -420);
+            out.push({ label: "Red flag", colour: "#ff5a4a", title: "Zamorak standard: stand, carrier or drop tile", flag: "Zamorak" });
+            out.push({ label: "Blue flag", colour: "#6aa5ff", title: "Saradomin standard: stand, carrier or drop tile", flag: "Saradomin" });
             for (const t of this.teams) {
                 const s = this.spot(t);
-                if (s) out.push({ label: shortName(t.name), title: `${shortName(t.name)} team`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 }, row: 1 });
+                if (s) out.push({ label: shortName(t.name), colour: t.colour, title: `${shortName(t.name)} team`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 } });
             }
             return out;
         } else if (task === "duel" || task === "duel-kits" || task === "duel-byok") {
@@ -1574,7 +1573,9 @@ export class Replay {
             if (all) add(label, tip, all.x, all.z, all.level, Math.max(14, all.spread * 0.9), -420);
             for (const t of this.teams) {
                 const s = this.spot(t);
-                if (s) add(shortName(t.name), `${shortName(t.name)} team`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
+                if (!s) continue;
+                add(shortName(t.name), `${shortName(t.name)} team`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
+                out[out.length - 1].colour = t.colour;
             }
         }
         return out;

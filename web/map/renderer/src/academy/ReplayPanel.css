@@ -261,28 +261,40 @@
     padding: 2px 4px;
 }
 
-/* the camera's places for this arena, over the log */
-.rp-cams {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+/* a replay's tools over the log, a row each: the floors shown, the camera's places in this arena */
+.rp-tools {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 8px;
 }
 
-.rp-cams-row {
+.rp-tool {
+    color: #c8bba6;
+}
+
+.rp-tool-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
 }
 
-.rp-cams .live-button,
-.rp-panels .live-button {
-    margin-left: 0;
+.rp-tool-row .live-button {
+    margin: 0 -1px 0 0; /* joined: one rule between two */
+    min-width: 32px;
 }
 
-.rp-cams .live-button.on,
-.rp-panels .live-button.on {
+.rp-tool-row .live-button.on {
+    position: relative; /* its lit edge over its neighbours' */
     color: #ffff00;
     border-color: #ff981f;
+}
+
+/* the panels' chips, under the minimap */
+.rp-show {
+    position: absolute;
+    left: 10px;
+    top: 190px;
+    z-index: 3;
 }
 
 /* the Replays lists' task chips: each task's icon, a click keeps only its replays */
@@ -326,9 +338,9 @@
 .rp-npcs {
     position: absolute;
     left: 10px;
-    top: 190px;
+    top: 216px; /* under its chip */
     width: 240px;
-    max-height: calc(100vh - 190px - 230px); /* clear of the camera's places and the log */
+    max-height: calc(100vh - 216px - 230px); /* clear of the camera's places and the log */
     z-index: 3;
     overflow-y: auto;
     font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -337,8 +349,7 @@
     text-shadow: 1px 1px 0 black;
 }
 
-.mobile .rp-npcs,
-.mobile .rp-cams {
+.mobile .rp-npcs {
     display: none;
 }
 
@@ -704,29 +715,32 @@
 .rp-stock div:nth-child(even) { background: #0003; }
 .rp-stock img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 
-.rp-heat {
+.rp-heat { /* under its chip, as the health box is (no fight has both) */
+    position: absolute;
+    left: 10px;
+    top: 216px;
+    z-index: 3;
     display: grid;
-    gap: 5px;
-    padding: 9px;
-    width: min(265px, 100%);
+    gap: 4px;
+    padding: 6px 8px;
+    width: 240px;
     box-sizing: border-box;
-    max-height: min(55vh, 425px);
+    max-height: calc(100vh - 216px - 250px); /* clear of the tools and the log */
     overflow-y: auto;
+    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    text-shadow: 1px 1px 0 black;
     color: #ffe9bc;
 }
 .rp-heat canvas {
-    width: min(100%, 29vh);
+    width: min(100%, 17vh);
     justify-self: center;
     background: #151d20;
     border: 1px solid #85745a;
 }
-.rp-heat .live-button {
-    margin: 0;
-    padding: 3px 6px;
-}
 .rp-heat .live-button[aria-pressed="true"] {
+    position: relative;
     border-color: #ffb458;
     background: #50361c;
 }
 .rp-heat strong { color: #ffda79; }
-.rp-cams > button { align-self: flex-start; }
