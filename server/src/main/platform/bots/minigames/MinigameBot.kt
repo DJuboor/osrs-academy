@@ -102,7 +102,7 @@ class MinigameBot(val player: Player, profile: BotProfile) {
     /** Walks toward [loc] as a click on the map would; a far target is approached a pathfinder's span at a time. */
     fun walkTo(loc: Location) {
         player.pulseManager.clear() // a walk click ends whatever the bot was doing
-        Footwork.leave(this); memory.remove("pvp:on")
+        Footwork.turnAway(this)
         val from = player.location
         val dx = loc.x - from.x; val dy = loc.y - from.y
         val far = maxOf(Math.abs(dx), Math.abs(dy))
@@ -192,7 +192,7 @@ class MinigameBot(val player: Player, profile: BotProfile) {
         })
     }
 
-    fun attack(target: Entity) { Route.stop(this); task = "fighting ${(target as? Player)?.username ?: target.name}"; player.attack(target) }
+    fun attack(target: Entity) { Route.stop(this); if (target !is Player) Footwork.turnAway(this); task = "fighting ${(target as? Player)?.username ?: target.name}"; player.attack(target) }
 
     fun fighting() = player.properties.combatPulse.isAttacking || player.inCombat()
 

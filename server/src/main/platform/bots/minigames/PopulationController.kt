@@ -107,6 +107,7 @@ abstract class PopulationController(val key: String) {
     fun refit(bot: MinigameBot, profile: BotProfile) {
         bot.profile = profile
         bot.player.equipment.clear(); bot.player.inventory.clear()
+        bot.player.spellBookManager.setSpellBook(core.game.node.entity.player.link.SpellBookManager.SpellBook.MODERN)
         bot.applyLevels()
         dress(bot)
         Gear.polish(bot.player)

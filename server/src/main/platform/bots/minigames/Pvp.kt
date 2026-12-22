@@ -160,16 +160,17 @@ object Pvp {
     /** The click that attacks [foe] with what the bot holds. */
     internal fun swing(bot: MinigameBot, foe: Player) {
         val p = bot.player
-        if (kit(bot) == Style.MAGIC) {
-            val spell = spellId(bot, foe)
-            if (spell != null) {
-                Route.stop(bot)
-                MagicSpell.castSpell(p, book(p), spell, foe) // false while the last cast's delay runs: the next decision tries again
-                return
-            }
-            // out of runes: the staff, as a mage with an empty pouch did
-        }
+        if (kit(bot) == Style.MAGIC && cast(bot, foe)) return
         if (p.properties.combatPulse.getVictim() !== foe || !p.properties.combatPulse.isAttacking) bot.attack(foe)
+    }
+
+    /** The mage's spell at [foe], a player or a creature; false when it has the runes or the level for none: then the staff, as a mage with an empty pouch did. */
+    fun cast(bot: MinigameBot, foe: Entity): Boolean {
+        val spell = spellId(bot, foe as? Player) ?: return false
+        Route.stop(bot)
+        if (foe !is Player) Footwork.turnAway(bot)
+        MagicSpell.castSpell(bot.player, book(bot.player), spell, foe) // false while the last cast's delay runs: the next decision tries again
+        return true
     }
 
     private fun book(p: Player) = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
@@ -449,7 +450,14 @@ object Pvp {
             val delay = when (bot.profile.competence) { Competence.NOVICE -> 8..16; Competence.AVERAGE -> 4..9; Competence.SKILLED -> 2..4; Competence.ELITE -> 0..1 }
             bot.memory["pvp:prayAt"] = bot.now + delay.random()
         }
-        if (bot.now < (bot.memory["pvp:prayAt"] as? Int ?: 0)) return
+        if (bot.now >= (bot.memory["pvp:prayAt"] as? Int ?: 0)) raise(bot, style)
+    }
+
+    /** Protection from [style] and, for the skilled, the boost of the bot's own, all else of the kind off: against a creature too, whose style never changes. */
+    fun raise(bot: MinigameBot, style: Style) {
+        val p = bot.player
+        if (!prays(bot) || p.skills.prayerPoints <= 0) return
+        bot.memory["pvp:praying"] = true
         val level = p.skills.getStaticLevel(Skills.PRAYER)
         val want = ArrayList<PrayerType>()
         if (level >= style.protect.level) want.add(style.protect)
