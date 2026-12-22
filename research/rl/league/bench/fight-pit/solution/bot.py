@@ -141,7 +141,7 @@ class Bot:
         else:
             walk = 0 if goes else self.move(view, target, foes, style)
         act["prayer"] = self.guard(view, foes, fresh, bool(walk), goes)
-        self.sustain(view, act, foes, goes, bool(under) and not target.far)
+        self.sustain(view, act, foes, goes, not fresh and not target.far)
         if walk:
             act["walk"] = walk
         elif not under and (goes or style == MELEE or style == RANGED and target.far <= self.reach[style] - 0.5):
@@ -289,13 +289,14 @@ class Bot:
             self.hiding = False
             return False
         me = view.self
-        cure = me.potion_5_doses > 0 or me.food > 0
+        heals = 16 if me.potion_5_doses > 0 else 20 if me.food > 0 else 18 if me.combo_food > 0 else 999  # its next one's
+        whole = self.hp > self.max_hp - max(8, heals - 8) or target.hp < 0.35 and self.hp > 45  # or the kill is there
         steps = math.ceil(max(abs(target.dx), abs(target.dy)) / 2)
         shoots = self.hits_from(target) > 1
         others = any(e is not target and e.on_me and e.far <= self.hits_from(e, True) for e in foes)
         if self.hiding:
-            self.hiding = self.hp < 0.92 * self.max_hp and cure and not others
-        elif shoots and cure and not others and self.hp <= 62 and steps <= 3 and left > steps + 3:
+            self.hiding = not whole and not others
+        elif shoots and not whole and not others and self.hp <= 62 and steps <= 3 and left > steps + 3:
             self.hiding = True
         if self.hiding:
             return True
@@ -361,10 +362,10 @@ class Bot:
         elif potion[ATTACK] and MELEE in self.ticks and me.attack_level < build.attack + 0.04:
             act["potion"] = ATTACK
         healed = hp + (16 if act.get("potion") == BREW else 0)
-        if mask["food"][1] and (healed <= (75 if safe else 40 + 12 * hit if hit else 36) or not paid and hp <= (60 if hit else 70) and not swinging):
+        if mask["food"][1] and (healed <= (top - 20 if safe else 40 + 12 * hit if hit else 36) or not paid and hp <= (60 if hit else 70) and not swinging):
             act["food"] = 1
             healed += 20
-        if mask["karambwan"][1] and healed <= 24 + 12 * hit and hit:
+        if mask["karambwan"][1] and (hit and healed <= 24 + 12 * hit or safe and not act.get("food") and healed <= top - 18):
             act["karambwan"] = 1
 
     # ---- where to stand
