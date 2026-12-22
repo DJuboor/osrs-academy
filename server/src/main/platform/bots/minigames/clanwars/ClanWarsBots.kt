@@ -655,6 +655,8 @@ object ClanWarsBots : PopulationController("clanwars") {
 
     /** combat levels at most that a side's bots stand above the enemies they match, to make up for a weaker person */
     private const val MAKE_UP = 10
+    /** levels more for those who fight the free-to-play clan: at its own level beside a beginner they won one war in four */
+    private const val BEGINNERS_HELP = 4
 
     private fun captain(p: Player): Boolean {
         val c = p.communication.clan ?: return false
@@ -662,8 +664,8 @@ object ClanWarsBots : PopulationController("clanwars") {
     }
 
     /**
-     * While the sides form, a person's clan short of the war's size (for a war of everyone: of what [c] fields) gets
-     * bots who join its chat for the war: the hall's crowd first, then members of clans not in a war, each to go in as
+     * While the sides form, a person's clan short of what [c] fields (which is fewer than the war's size when [c] has no
+     * more: eight met ten, and never won) gets bots who join its chat for the war: the hall's crowd first, then members of clans not in a war, each to go in as
      * the match of one [c] fields ([fitted]). A chat that does not let anyone in can't be joined: the leader says so once, in a game message as well,
      * and looks again every few ticks until the battle begins, so the person can open it or fight short-handed.
      */
@@ -672,7 +674,7 @@ object ClanWarsBots : PopulationController("clanwars") {
         val side = war.clans.indexOfFirst { it === c.repo }
         val theirs = war.clans.getOrNull(1 - side) ?: return
         if (side < 0 || clanOf(theirs) != null) return
-        val target = if (war.settings.size > 0) war.settings.size else field(war, side).size
+        val target = field(war, side).size + (c.repo?.let { peopleOf(it, war).size } ?: 0)
         val have = peopleOf(theirs, war).size + bots.count { it.player.communication.clan === theirs }
         val gap = target - have
         if (gap <= 0) return
@@ -703,7 +705,7 @@ object ClanWarsBots : PopulationController("clanwars") {
             b.memory["mercenary"] = true
             val match = foes[joined % foes.size]
             b.memory["match"] = match
-            b.memory["level"] = (combat(match) + (short / gap).coerceIn(-MAKE_UP, MAKE_UP)).coerceIn(3, 126)
+            b.memory["level"] = (combat(match) + (short / gap).coerceIn(-MAKE_UP, MAKE_UP) + if (c.spec.build == CwarBuild.F2P) BEGINNERS_HELP else 0).coerceIn(3, 126)
             if (Gear.FOOD.none { p.inventory.containsItem(Item(it)) }) p.inventory.add(Item(Gear.foodFor(b.profile.gearTier), 5))
             joined++
         }

@@ -66,16 +66,16 @@ class ClanWarsSidesTest {
             val clan = ClanWarsBots.clans.single { it.spec.name == "F2P Warlords" }
             val levels = ClanWarsBots.members(clan).map { it.player.combat() }
             assertTrue(levels.all { it <= me.combat() + 20 } && levels.count { Math.abs(it - me.combat()) <= 15 } >= 4, "a level ${me.combat()} person's clan to war: $levels")
-            // When the person wars it five a side
+            // When the person wars it ten a side, and it has eight
             var asked = 0
             until(180, "the challenge taken") {
                 if (asked++ % 60 == 0 && !ClanWarsSetup.isPending(mine)) CWChallengeOption.OPTION.handler.handle(me, clan.leader!!.player, "challenge")
                 ClanWarsSetup.isPending(mine)
             }
-            for (button in intArrayOf(2, 2, 3)) { PacketProcessor.enqueue(Packet.ContinueOption(me, 234, button, -1, 0)); ClanWarsBots.tick(); TestUtils.advanceTicks(1, false) }
+            for (button in intArrayOf(2, 2, 4)) { PacketProcessor.enqueue(Packet.ContinueOption(me, 234, button, -1, 0)); ClanWarsBots.tick(); TestUtils.advanceTicks(1, false) }
             val war = mine.clanWar as ClanWarsActivityPlugin
             val my = war.sideOf(me)!!
-            until(90, "five a side in the arena") { war.fighters.all { it.size == 5 } }
+            until(90, "eight a side in the arena: ${war.fighters.map { it.size }}") { war.fighters.all { it.size == 8 } }
             until(2, "refitted") { war.fighters[my].none { p -> p !== me && ClanWarsBots.bots.any { it.player === p && it.memory["own"] == null } } }
             // Then the two sides are as strong as each other
             val sides = listOf(war.fighters[my], war.fighters[1 - my]).map { s -> s.map { it.combat() } }
