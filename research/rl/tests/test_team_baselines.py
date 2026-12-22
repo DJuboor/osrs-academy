@@ -74,7 +74,7 @@ def test_each_clay_budget_fields_both_workers_and_fighters():
             b = type(first)() if seat else first
             b.loadout, b.levels = loadout, levels
             b.report(SimpleNamespace(x=0, level=1, attack=1, strength=1, defence=1), SimpleNamespace(table_dx=0))
-        assert {"gatherer", "fighter"} <= set(first.team["roles"].values())
+        assert {"gatherer", "fighter"} <= set(first.crew["roles"].values())
 
 
 def test_unarmed_runner_does_not_walk_back_onto_the_carrier():
@@ -194,10 +194,10 @@ def test_spread_avoids_a_barrage_pile_and_respects_freeze():
 
 def test_scout_pairs_get_opposite_edges_regardless_of_seat_numbers():
     b = bot("stealing-creation")
-    b.team["roles"] = {1: "fighter", 3: "gatherer", 9: "fighter"}
+    b.crew["roles"] = {1: "fighter", 3: "gatherer", 9: "fighter"}
     b.role = "fighter"
     for blue in (True, False):
-        b.team["blue"] = blue
+        b.crew["blue"] = blue
         targets = set()
         for seat in (1, 9):
             b.seat = seat

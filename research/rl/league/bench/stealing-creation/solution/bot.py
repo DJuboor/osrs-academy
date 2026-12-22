@@ -161,7 +161,7 @@ class Bot:
     made = 0
 
     def __init__(self):
-        self.team = TEAMS.setdefault(Bot.made // 20, {"seats": {}, "roles": {}, "seen": {}, "call": None})
+        self.crew = TEAMS.setdefault(Bot.made // 20, {"seats": {}, "roles": {}, "seen": {}, "call": None})
         self.seat = Bot.made % 20
         Bot.made += 1
         self.role = "-"
@@ -212,7 +212,7 @@ class Bot:
         self.course, self.side, self.round_by = None, 1, 0  # a walk's goal and progress, the side it goes round by
 
     # ---- the team ----
-    def team(self, gold, levels, seats):  # noqa: F811 (asked of the class; a seat's self.team is what its team shares)
+    def team(self, gold, levels, seats):
         """The team's levels: workers, each its gathering skills and the skills that shape what it gathers, then thieves
         (at max levels) and fighters of the three styles."""
         return [self.text(j["stats"], j["skills"]) for j in roster(levels, seats)]
@@ -223,13 +223,13 @@ class Bot:
 
     def assignment(self):
         # Work from the actual roster. The cheap teams have different numbers of specialists.
-        return sum(role == self.role and seat < self.seat for seat, role in self.team["roles"].items())
+        return sum(role == self.role and seat < self.seat for seat, role in self.crew["roles"].items())
 
     def edge(self, lane):
-        return (9, 86) if (lane % 2 == 0) == self.team["blue"] else (86, 9)
+        return (9, 86) if (lane % 2 == 0) == self.crew["blue"] else (86, 9)
 
     def report(self, s, sc):
-        t = self.team
+        t = self.crew
         # At reset both teams are still at the camp. Their own deposit table is already in arena coordinates.
         t["blue"] = s.x + sc.table_dx < 0.75
         t["seats"][self.seat] = (round(s.level * 99), s.attack + s.strength + s.defence)
@@ -270,7 +270,7 @@ class Bot:
     def see(self, view, tick):
         """Every enemy in view into the team's sightings, by where it stands."""
         s, pl = view.self, view.players
-        seen = self.team["seen"]
+        seen = self.crew["seen"]
         for k in range(SLOTS):
             if pl[f"p{k}_present"] < 0.5 or pl[f"p{k}_enemy"] < 0.5:
                 break
@@ -286,7 +286,7 @@ class Bot:
     def chart(self, s, sc, tick):
         """The team's map: the kilns, the deposits in sight of a seat's skills and every barrier it knows, by the 8x8
         piece they stand in (a ring stands round the middle four by four of its piece)."""
-        t = self.team
+        t = self.crew
         x, y = round(s.x * 64), round(s.y * 64)
         piece = lambda dx, dy: (round((s.x + dx) * 64) // 8, round((s.y + dy) * 64) // 8)
         t.setdefault("kilns", {})[piece(sc.kiln_dx, sc.kiln_dy)] = tick
@@ -320,7 +320,7 @@ class Bot:
     def far_side(self, p):
         """How far into the enemy's half piece p lies: under 0 its own half, over 0 the enemy's."""
         d = p[0] + p[1] - 11
-        return d if self.team.get("blue", True) else -d
+        return d if self.crew.get("blue", True) else -d
 
     # ---- moving ----
     def walk(self, s, mask, tx, ty):
@@ -350,7 +350,7 @@ class Bot:
             tx, ty = x - round(12 * self.side * (ty - y) / size), y + round(12 * self.side * (tx - x) / size)
             tx, ty = min(95, max(0, tx)), min(95, max(0, ty))
         choices = []
-        bars, mine, theirs = self.team.get("bars", {}), (x // 8, y // 8), (tx // 8, ty // 8)
+        bars, mine, theirs = self.crew.get("bars", {}), (x // 8, y // 8), (tx // 8, ty // 8)
         for offset in range(8):
             d = (self.seat + offset) % 8
             if not mask["go"][d + 1]:
@@ -382,7 +382,7 @@ class Bot:
         return None
 
     def enemy_base(self):
-        return (88, 88) if self.team.get("blue", True) else (7, 7)
+        return (88, 88) if self.crew.get("blue", True) else (7, 7)
 
     # ---- the pieces of every role ----
     def eat(self, s, mask, at=0.5):
@@ -395,12 +395,12 @@ class Bot:
                 if mask["make"][k]:
                     return {"make": k}
             return None
-        bars, sites = self.team.get("bars", {}), getattr(self, "sites", None)
+        bars, sites = self.crew.get("bars", {}), getattr(self, "sites", None)
         if bars and sites is not None:
             x, y = round(s.x * 64), round(s.y * 64)
             shut = lambda p: p in bars and not bars[p][0]
             if shut(((x + round(sites.kiln_dx * 64)) // 8, (y + round(sites.kiln_dy * 64)) // 8)):
-                free = [p for p in self.team["kilns"] if not shut(p)]
+                free = [p for p in self.crew["kilns"] if not shut(p)]
                 if free:
                     p = min(free, key=lambda p: self.ring_away(p, x, y))
                     return self.walk(s, mask, 8 * p[0] + 1, 8 * p[1] + 3)
@@ -454,10 +454,10 @@ class Bot:
         if self.home and not self.shaping:
             a = self.bank(s, mask)
             if a.get("act") in (2, 3, 9):
-                if self.haul and self.seat in self.team.get("kit_by", {}):
-                    self.team["kits"][self.team["kit_by"].pop(self.seat)[0]] += 1
+                if self.haul and self.seat in self.crew.get("kit_by", {}):
+                    self.crew["kits"][self.crew["kit_by"].pop(self.seat)[0]] += 1
                 if self.batch and self.crafts:
-                    self.team.setdefault("kits", {0: 0, 1: 0, 2: 0})[2] += 1
+                    self.crew.setdefault("kits", {0: 0, 1: 0, 2: 0})[2] += 1
                 self.batch = 0
                 self.home = self.haul = False
             return a
@@ -509,7 +509,7 @@ class Bot:
         if self.cook >= 80 and not self.fights and self.batch % 4:  # the team's cooks: three of four are food
             return [18]
         if not self.batch:
-            self.suit = self.team["suits"] = self.team.get("suits", -1) + 1
+            self.suit = self.crew["suits"] = self.crew.get("suits", -1) + 1
         turn = [sets[(self.suit + i) % len(sets)] for i in range(len(sets))]
         order = [q[0] for q in turn] + [k for q in turn for k in q[1:]]  # its weapons first, of its best clay
         return [order[self.batch % len(order)]]
@@ -536,7 +536,7 @@ class Bot:
     def store_kit(self, s, sc, best, clay, tick):
         """A weapon and a body of class 4 or 5 for the store, of the style it is shortest of that this worker's skills
         shape: one kit a style on its way at a time."""
-        t = self.team
+        t = self.crew
         if self.kit:
             return list(self.kit)
         if self.haul or best < (2 if tick < 400 else 3) or tick < self.next_kit or s.time_left < 0.12:
@@ -561,7 +561,7 @@ class Bot:
     def ring_worth(self, p, tick):
         """What a barrier round piece p is worth: a kiln either team shapes at, a deposit worth working or one with the
         enemy's workers in it. 0: nothing."""
-        t = self.team
+        t = self.crew
         if p in t.get("bars", {}) or tick > 1900:
             return 0
         far = self.far_side(p)
@@ -594,11 +594,11 @@ class Bot:
         if p is None:
             return []
         self.site, self.site_by, self.dug = p, tick + 130, tick
-        self.team.setdefault("ringing", {})[p] = (self.seat, tick)
+        self.crew.setdefault("ringing", {})[p] = (self.seat, tick)
         return [24]
 
     def next_site(self, s, tick):
-        t = self.team
+        t = self.crew
         x, y = round(s.x * 64), round(s.y * 64)
         sapper = self.assignment() % (2 if self.fights else 3) == 1  # one in four carries its barriers into the enemy's half
         best, top = None, 0
@@ -625,12 +625,12 @@ class Bot:
         if mask["act"][25] and (here == self.site or self.ring_worth(here, tick)):
             self.dug = 0
             return {"act": 25}
-        if self.site is None or not self.ring_worth(self.site, tick) and self.site not in self.team.get("kilns", {}) or self.site in self.team["bars"] or tick > self.site_by:
+        if self.site is None or not self.ring_worth(self.site, tick) and self.site not in self.crew.get("kilns", {}) or self.site in self.crew["bars"] or tick > self.site_by:
             self.site = self.next_site(s, tick)
             self.site_by = tick + 110
             if self.site is None:
                 return None
-        self.team.setdefault("ringing", {})[self.site] = (self.seat, tick)
+        self.crew.setdefault("ringing", {})[self.site] = (self.seat, tick)
         self.beside = self.beside + 1 if self.ring_away(self.site, x, y) <= 1 else 0
         if self.beside > 5:  # nothing can be raised here
             self.spoilt[self.site], self.beside, self.site = tick + 300, 0, None
@@ -644,7 +644,7 @@ class Bot:
     def doors(self, a, view):
         """Its team's barriers are passed by their doors: out of the ring it stands in, or into the one it walks to. A ring
         of the other team's round it is broken."""
-        s, sc, mask, bars = view.self, view.sc, view.mask, self.team.get("bars", {})
+        s, sc, mask, bars = view.self, view.sc, view.mask, self.crew.get("bars", {})
         go = a.get("go", 0)
         if not bars or s.in_base or not (go or a.get("fight")) or a.get("act"):
             return a
@@ -726,13 +726,13 @@ class Bot:
         clay = self.clay(s)
         hit = self.attackers(pl)
         here = (round(s.x * 64), round(s.y * 64))
-        bars = self.team.get("bars", {})
+        bars = self.crew.get("bars", {})
         walled = self.inside(*here) in bars and bars[self.inside(*here)][0]  # behind its own barrier: they cannot follow
         if hit and walled and s.hitpoints > 0.4:
             hit = []
         if hit:
             self.hunted = tick
-            self.team.setdefault("raids", {})[(here[0] // 8, here[1] // 8)] = tick
+            self.crew.setdefault("raids", {})[(here[0] // 8, here[1] // 8)] = tick
             if self.fights and s.weapon_class > 0 and s.hitpoints > 0.3:
                 return self.strike(pl, mask, min(hit, key=lambda k: pl[f"p{k}_hitpoints"]), a)
             style = max(range(3), key=lambda i: sum(pl[f"p{k}_weapon_{('melee', 'ranged', 'magic')[i]}"] for k in hit))
@@ -796,7 +796,7 @@ class Bot:
             tiles = sorted(((8 * p[0] + a, 8 * p[1] + b) for a, b in BESIDE), key=lambda t: (t[0] - x) ** 2 + (t[1] - y) ** 2)
             self.place = (p, tiles[self.seat % 4], self.route_tick + 9)
         _, tile, by = self.place
-        if (x, y) == tile or self.route_tick > by or self.still >= 2 or p in self.team.get("bars", {}) and self.inside(x, y) != p:
+        if (x, y) == tile or self.route_tick > by or self.still >= 2 or p in self.crew.get("bars", {}) and self.inside(x, y) != p:
             return None
         return self.walk(s, mask, *tile)
 
@@ -805,8 +805,8 @@ class Bot:
         tool = min(round(s[col] * 5) for _, col in self.tools)
         free = max(1, round(s.free * 28))
         best, rate = None, 0.0
-        claims = self.team.setdefault("claims", {})
-        raids = self.team.setdefault("raids", {})
+        claims = self.crew.setdefault("claims", {})
+        raids = self.crew.setdefault("raids", {})
         kiln = (sc.kiln_dx, sc.kiln_dy)
         home = max(abs(kiln[0] - sc.table_dx), abs(kiln[1] - sc.table_dy)) * 32
         for c in range(1, 6):
@@ -817,7 +817,7 @@ class Bot:
             per = 4 / chance(with_tool, c) if c > 1 else 1.0
             dx, dy = sc[f"class{c}_dx"], sc[f"class{c}_dy"]
             tile = (round((s.x + dx) * 64), round((s.y + dy) * 64))
-            ring = self.team.get("bars", {}).get((tile[0] // 8, tile[1] // 8))
+            ring = self.crew.get("bars", {}).get((tile[0] // 8, tile[1] // 8))
             if ring and not ring[0] and self.inside(round(s.x * 64), round(s.y * 64)) != (tile[0] // 8, tile[1] // 8):
                 continue  # the other team's barrier stands round it
             others = sum(1 for seat, (spot, tick) in claims.items()
@@ -896,11 +896,11 @@ class Bot:
             if max(abs(here[0]-x), abs(here[1]-y)) > 42:
                 shift = 0
             return self.walk(s, mask, x + (shift if x < 48 else -shift), y)
-        seen = self.team["seen"]
+        seen = self.crew["seen"]
         pts = [(p, v) for p, v in seen.items() if v[0] >= tick - 15 and (v[1] > 0 or not carriers)]
         if not pts and carriers:
             pts = [(p, v) for p, v in seen.items() if v[0] >= tick - 15]
-        call = self.team["call"]
+        call = self.crew["call"]
         if call and not carriers and tick - call[0] <= 5:
             return self.walk(s, mask, *map(round, call[1]))
         if pts:
@@ -908,7 +908,7 @@ class Bot:
             return self.walk(s, mask, *p)
         # Hold a destination long enough to reach the remote deposits. Stagger patrols by seat.
         route = [(84, 74), (82, 42), (88, 8), (54, 18), (44, 48), (12, 86), (50, 82), (71, 68)]
-        if not self.team.get("blue", True):
+        if not self.crew.get("blue", True):
             route = [(95-x, 95-y) for x,y in route]
         goal = route[self.patrol % len(route)]
         if self.move_by == 0:
@@ -979,10 +979,10 @@ class Bot:
         its style only while another of the team fights in it."""
         stores = [sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon]
         # A class 1 stack on the mage's table is the workers' runes, theirs to score with, unless a staff is known there.
-        if stores[2] <= 0.3 and self.team.get("kits", {}).get(2, 0) <= 0:
+        if stores[2] <= 0.3 and self.crew.get("kits", {}).get(2, 0) <= 0:
             stores[2] = 0
         have, own = max(s.weapon_class, self.packed), stores[style]
-        near = [k for seat, (k, at) in self.team.get("arms", {}).items() if at >= self.route_tick - 5 and seat != self.seat]
+        near = [k for seat, (k, at) in self.crew.get("arms", {}).items() if at >= self.route_tick - 5 and seat != self.seat]
         spare = (self.holds if s.weapon_class > 0 else style) in near
         if have <= 0 and style and 0 < stores[0] < own - 0.1:
             return 0, stores[0]
@@ -1001,7 +1001,7 @@ class Bot:
         if self.asked is not None and self.asked[3] != style:
             self.asked = None
         free, arrows = round(s.free * 28), round(getattr(s, "arrows", 0) * 300)
-        kits = self.team.setdefault("kits", {0: 0, 1: 0, 2: 0})
+        kits = self.crew.setdefault("kits", {0: 0, 1: 0, 2: 0})
         if weapon > max(s.weapon_class, self.packed) + 0.1 and mask["act"][14 + style * 2] and free > 0 and tick >= self.no_weapon:
             if self.asked is None:
                 self.asked = (free, arrows, tick, style)
@@ -1127,7 +1127,7 @@ class Bot:
         if a2 is not None:
             return a2
         here = (round(s.x * 64), round(s.y * 64))
-        bars = self.team.get("bars", {})
+        bars = self.crew.get("bars", {})
         near_loot = self.loot(s, sc, mask) if sc.clay_present and sc.clay_distance * 64 <= 3 and s.hitpoints > 0.4 and (style != 1 or self.ammo(s) < 20 or not self.attackers(pl)) else None
         if near_loot:
             return near_loot
@@ -1135,7 +1135,7 @@ class Bot:
                 and self.skip.get(self.spot(s, pl, k), -1) < tick]
         hit = [k for k in foes if pl[f"p{k}_attacking_me"] > 0.5]
         if foes:
-            call = self.team["call"]
+            call = self.crew["call"]
             def score(k):
                 at = (here[0] + pl[f"p{k}_dx"] * 64, here[1] + pl[f"p{k}_dy"] * 64)
                 called = (call is not None and call[0] >= tick - 2 and max(abs(at[0] - call[1][0]), abs(at[1] - call[1][1])) <= 3
@@ -1145,7 +1145,7 @@ class Bot:
                         + 8 * pl[f"p{k}_hitpoints"] + 3 * pl[f"p{k}_armour"])
             k = min(foes, key=score)
             at = (here[0] + pl[f"p{k}_dx"] * 64, here[1] + pl[f"p{k}_dy"] * 64)
-            self.team["call"] = (tick, at)
+            self.crew["call"] = (tick, at)
             if self.still >= 8 and pl[f"p{k}_distance"] * 64 > 1.5 and not s.in_combat and (style == 0 or self.still % 9 == 8):
                 self.skip[self.spot(s, pl, k)] = tick + 40  # no way to it from here
             return self.strike(pl, mask, k, a)
@@ -1173,11 +1173,11 @@ class Bot:
         tick = self.route_tick = view.tick
         if s.in_game < 0.5 or s.dying > 0.5:
             return {}
-        if self.seat not in self.team["roles"]:
+        if self.seat not in self.crew["roles"]:
             self.report(s, view.sc)
         if not self.ready:
             self.skills(s)
-        self.role = self.team["roles"].get(self.seat, "gatherer")
+        self.role = self.crew["roles"].get(self.seat, "gatherer")
         self.see(view, tick)
         here = (round(s.x * 64), round(s.y * 64))
         self.still = self.still + 1 if here == self.last else 0
@@ -1188,7 +1188,7 @@ class Bot:
             return e
         if self.role == "fighter" and s.weapon_class > 0:
             self.holds = 1 if s.weapon_ranged else 2 if s.weapon_magic else 0
-            self.team.setdefault("arms", {})[self.seat] = (self.holds, tick)
+            self.crew.setdefault("arms", {})[self.seat] = (self.holds, tick)
         ammo = self.ammo(s) > 0 if self.role == "fighter" else True
         # Repeated attempts to equip a spare stack must not strand a seat at the table. A kit for the store stays in the pack.
         if mask["act"][7] and self.role == "gatherer":
