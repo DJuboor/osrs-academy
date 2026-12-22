@@ -245,11 +245,20 @@ object ScBrains {
                 return depositEach(bot, game, team)
             if (process(bot, game, order)) return
         }
+        if (order == null && fortifies(bot, game, team)) return builder(bot, game, team)
         // tools on the table first, then the fighters' kit
         if (carriesDepositable(bot.player, toolsToo = true) && (clay(bot.player) == 0 || freeSlots(bot.player) < 4)) {
             return depositEach(bot, game, team)
         }
         cycle(bot, game, team, toolsToo = true) { lacking(game, team, bot) }
+    }
+
+    /** While few of the team's rings stand, one of its crafters at a time lays them beside the builder, its first haul done. */
+    private fun fortifies(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team): Boolean {
+        val short = game.barriers.values.count { it.team == team } < 3 && !lastMinutes(game) &&
+            StealingCreation.GAME_MINUTES * ticksPerMinute - game.ticksLeft > 2 * ticksPerMinute
+        val taken = StealingCreationBots.bots.any { it !== bot && game.teamOf(it.player) == team && it.memory["fortifies"] == true }
+        return (short && !taken).also { bot.memory["fortifies"] = it }
     }
 
     /** Only same-class pieces make a ring. Finish a partial set before spending clay on a new one. */
@@ -738,8 +747,8 @@ object ScBrains {
     private fun foodCount(p: Player) = FOODS.sumOf { p.inventory.getAmount(it) }
 
     private fun haul(bot: MinigameBot): Int = bot.memory.getOrPut("haul") {
-        // a builder's is a ring or two
-        if (StealingCreationBots.role(bot) == ScRole.BARRIER) StealingCreationBarriers.PIECES * Random.nextInt(1, 3) else Random.nextInt(5, 14)
+        // a builder's is two rings
+        if (StealingCreationBots.role(bot) == ScRole.BARRIER) StealingCreationBarriers.PIECES * 2 else Random.nextInt(5, 14)
     } as Int
 
     private fun haulIn(bot: MinigameBot) = clay(bot.player) >= haul(bot)

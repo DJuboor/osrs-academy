@@ -105,4 +105,15 @@ class StealingCreationBotsTest {
         val before = game.score(p)
         until(600, "its load home: ${bot.task}") { beast.container.isEmpty && game.score(p) > before }
     }
+
+    @Test fun a_crafter_lays_rings_beside_the_builder_while_few_stand() = game("scb-ring", 60, 20) { game, _ ->
+        fun crafters() = StealingCreationBots.bots.filter { game.teamOf(it.player) != null && StealingCreationBots.role(it) == ScRole.SUPPLIER && it.memory["fortifies"] == true }
+        until(600, "a crafter on rings") { crafters().isNotEmpty() }
+        assertTrue(crafters().groupBy { game.teamOf(it.player) }.values.all { it.size == 1 }, "one a team at a time")
+        val bot = crafters().first()
+        val p = bot.player
+        // When it holds the four walls of a ring, Then it puts them up
+        p.inventory.clear(); p.inventory.add(Item(Kind.BARRIER.item(1), StealingCreationBarriers.PIECES))
+        until(600, "its ring up: ${bot.task}") { p.inventory.getAmount(Kind.BARRIER.item(1)) == 0 && game.barriers.values.any { it.team == game.teamOf(p) } }
+    }
 }
