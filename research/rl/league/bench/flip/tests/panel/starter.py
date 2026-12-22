@@ -1,28 +1,22 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A starter bot for flip: it buys the busiest item a coin over the market makers' bid and sells it a coin under their
-ask, one slot each side, collecting every step. Copy it to /app/bot.py and make it better."""
+"""A starter bot for flip: it looks for a person selling an item for less than the bots pay for it after the tax, buys a
+few hours' worth of what the bots take, and sells it to them. Copy it to /app/bot.py and make it better."""
 
 
 class Bot:
-    def __init__(self):
-        self.item = None
-
     def step(self, view):
-        m = view.market  # {item id: {"guide", "bid", "ask", "book_bid", "book_ask", "limit_left", ...}}
-        if self.item is None:  # the most coins traded an hour: the buy limit stands for the flow
-            # (one the bots pay near its guide for: a batched product's bid is a fraction of it)
-            self.item = max((i for i in m if m[i]["book_bid"] and m[i]["bid"] >= 0.7 * m[i]["guide"]), key=lambda i: m[i]["limit"] * m[i]["guide"])
-        q = m[self.item]
-        acts = [{"collect": "all"}]  # finished offers' coins and items back to the inventory, their slots free again
-        open_ = {s["sell"] for s in view.slots if s and s["state"] == "active"}
-        if not q["book_bid"] or not q["book_ask"]:
-            return acts
-        if False not in open_:
-            price = q["book_bid"] + 1
-            n = min(q["limit_left"], view.coins // 2 // price)
+        m = view.market  # {item id: {"guide", "bid", "ask", "people_ask", "limit_left", "bots_buy_left", ...}}
+        acts = [{"abort": k} for k, s in enumerate(view.slots) if s and s["state"] == "active"]
+        acts.append({"collect": "all"})  # the boxes' coins and items to the inventory, their slots free again
+        for i, n in list(view["items"].items())[:6]:
+            k = min(n, m[i]["bots_buy_left"])
+            if k > 0 and m[i]["bid"]:
+                acts.append({"sell": i, "amount": k, "price": m[i]["bid"]})
+        margin = {i: q["bid"] * (1 - view.tax) / q["people_ask"] for i, q in m.items() if q["bid"] and q["people_ask"]}
+        i = max(margin, key=margin.get, default=None)
+        if i is not None and margin[i] > 1.01:
+            q = m[i]
+            n = min(q["limit_left"], view.coins // q["people_ask"], 4 * q["bots_buy_per_hour"] - view["items"].get(i, 0))
             if n > 0:
-                acts.append({"buy": self.item, "amount": n, "price": price})
-        have = view["items"].get(self.item, 0)
-        if have and True not in open_:
-            acts.append({"sell": self.item, "amount": have, "price": q["book_ask"] - 1})
+                acts.append({"buy": i, "amount": n, "price": q["people_ask"]})
         return acts
