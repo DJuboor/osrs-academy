@@ -171,7 +171,7 @@ class Bot:
                 self.ticks.setdefault(style, max(1, round(me[f"set_{k}_speed"] * 8) // EXPRESS))
         if MAGIC in self.ticks:
             self.ticks[MAGIC] = CAST_WAIT
-        bow = SPELL_REACH if getattr(self, "loadout", "").partition("sets=")[2].partition(",")[0] == LONG_BOW else BOW_REACH
+        bow = SPELL_REACH if (getattr(self, "loadout", None) or "").partition("sets=")[2].partition(",")[0] == LONG_BOW else BOW_REACH
         self.reach = {MAGIC: SPELL_REACH, RANGED: bow, MELEE: 1}
         self.main = next(iter(self.ticks))  # what it lives by: the style of the set it comes in
         self.hp, self.max_hp = me.hitpoints * 99, me.max_hitpoints * 99
