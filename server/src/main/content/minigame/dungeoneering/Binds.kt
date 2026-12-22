@@ -56,6 +56,12 @@ object Binds {
     fun ammo(p: Player): List<Pair<Int, Int>> = listOfNotNull(p.getAttribute(AMMO_KIND, -1).takeIf { it > 0 }?.let { it to p.getAttribute(AMMO_COUNT, 0) })
     private fun saveItems(p: Player, ids: List<Int>) = setAttribute(p, ITEMS, ids.joinToString(","))
 
+    /** [p]'s binds are [ids], bound copies, all in the start-with loadout, and [AMMO] of [ammo]: a bot companion comes with some. */
+    fun keep(p: Player, ids: List<Int>, ammo: Int? = null) {
+        saveItems(p, ids); saveLoadout(p, start(p), ids)
+        if (ammo != null) { setAttribute(p, AMMO_KIND, ammo); setAttribute(p, AMMO_COUNT, AMMO) }
+    }
+
     /** The bound items [p] may take onto a floor at their Dungeoneering level. */
     fun active(p: Player): Int = Floors.binds(getStatLevel(p, core.game.node.entity.skill.Skills.DUNGEONEERING))
 

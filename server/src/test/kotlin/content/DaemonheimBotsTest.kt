@@ -1,0 +1,85 @@
+package content
+
+import TestUtils
+import content.minigame.dungeoneering.*
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
+import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.repository.Repository
+import core.plugin.ClassScanner
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import platform.bots.minigames.MinigameBots
+import platform.bots.minigames.MinigameBotsTicker
+import platform.bots.minigames.daemonheim.DaemonheimBots
+
+/** Daemonheim's companions beside one person: suited to them, armed for the floor, and never left behind for good. */
+class DaemonheimBotsTest {
+    companion object {
+        init {
+            TestUtils.preTestSetup(); DungeonListeners().defineListeners(); KinshipListeners().defineListeners(); DgSpellbook.Spells().defineListeners()
+            ClassScanner.loadContentInterface(MinigameBotsTicker())
+        }
+    }
+
+    @AfterEach fun off() { MinigameBots.enabledOverride = false; MinigameBots.countOverride.clear(); DaemonheimBots.clear() }
+
+    private fun delver(name: String, dg: Int, combat: Int) = TestUtils.getMockPlayer(name).also { p ->
+        MinigameBots.enabledOverride = true
+        for (k in MinigameBots.DEFAULTS.keys + listOf("bh_crowd", "clanwars_crowd", "tb")) MinigameBots.countOverride[k] = 0
+        p.inventory.clear(); p.equipment.clear(); p.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
+        for (s in 0..6) { p.skills.setStaticLevel(s, combat); p.skills.setLevel(s, combat) }
+        p.skills.setStaticLevel(Skills.DUNGEONEERING, dg); p.skills.setLevel(Skills.DUNGEONEERING, dg)
+        p.skills.updateCombatLevel()
+        p.location = Location.create(3449, 3732, 0)
+    }
+
+    private fun settle(p: Player) {
+        for (q in Repository.players.toList()) q?.let { RegionManager.forId(it.location.regionId).flagActive() }
+        TestUtils.advanceTicks(1, false)
+        p.properties.teleportLocation?.let { p.location = it; p.properties.teleportLocation = null }
+    }
+
+    @Test fun companions_are_near_the_person_and_go_down_armed() {
+        val p = delver("dg-suited", 50, 65)
+        try {
+            val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
+            val mine = p.properties.currentCombatLevel
+            for (b in bots) {
+                assertTrue(b.player.properties.currentCombatLevel in mine - 20..mine + 20, "combat ${b.player.properties.currentCombatLevel} beside $mine")
+                assertTrue(b.level(Skills.DUNGEONEERING) in 45..66, "Dungeoneering ${b.level(Skills.DUNGEONEERING)} beside 50")
+            }
+            val d = Dungeon(DungeonSettings(22, 5, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
+            d.start()
+            repeat(30) { settle(p) }
+            for (b in bots) assertNotNull(b.player.equipment[3], "${b.name} has no weapon in hand")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
+    /** The room of [d] whose puzzle is the fallen rock. */
+    private fun rock(d: Dungeon) = d.plan.entries.firstOrNull { it.value.template.let { t -> Puzzle.of(t)?.name?.startsWith("COLLAPS") == true } }?.key
+
+    @Test fun a_companion_with_no_way_on_comes_back_by_the_start_rooms_portal() {
+        val p = delver("dg-cut-off", 20, 50)
+        try {
+            val bot = DaemonheimBots.spawn(p.location.transform(1, 1, 0))
+            // a floor with fallen rock across one of its rooms, the person gone on past it
+            val d = (1L..200L).asSequence().map { Dungeon(DungeonSettings(8, 4, DungeonSize.SMALL, 2), listOf(p, bot.player), it) }
+                .first { d -> rock(d)?.let { r -> d.layout.rooms.any { it != d.layout.boss && d.layout.parent[it] == r } } == true }
+            val rock = rock(d)!!
+            val beyond = d.layout.rooms.first { it != d.layout.boss && d.layout.parent[it] == rock }
+            d.start(); repeat(3) { settle(p) }
+            for (r in d.layout.pathTo(beyond)) if (r != d.layout.start) { d.unlocked += r; d.open(r); for (g in d.guards[r].orEmpty().toList()) g.clear() }
+            d.puzzles[rock]!!.solve()
+            p.location = d.keyTile(beyond)
+            bot.player.location = d.front(rock, Side.values().first { d.layout.neighbour(rock, it) == d.layout.parent[rock] })
+            var portal = false
+            for (t in 0 until 300) { settle(p); portal = portal || bot.task == "through the group gatestone portal"; if (d.map.roomAt(bot.player.location) == beyond) break }
+            assertEquals(beyond, d.map.roomAt(bot.player.location), "${bot.name} is still ${bot.task}")
+            assertTrue(portal, "there was a way on foot")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+}
