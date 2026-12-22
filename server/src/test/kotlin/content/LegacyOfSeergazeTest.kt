@@ -3,6 +3,7 @@ package content
 import TestUtils
 import content.data.Quests
 import content.quest.legacyofseergaze.*
+import core.api.getScenery
 import core.api.getVarbit
 import core.api.setAttribute
 import core.game.interaction.IntType
@@ -91,6 +92,19 @@ class LegacyOfSeergazeTest {
             stage(p, Q.RESEARCH)
             search(p, SeergazeListeners.BUNK_BED, Location(3631, 9632, 0))
             assertTrue(p.inventory.contains(Q.COMBAT_BOOK, 1))
+        }
+    }
+
+    @Test
+    fun the_furnace_rooms_door_is_barred_from_the_street_only() {
+        TestUtils.getMockPlayer("seer-furnace-door").use { p ->
+            stage(p, Q.FIND_FURNACE)
+            val at = Location.create(3633, 3323, 0)
+            fun open() { InteractionListeners.run(30503, IntType.SCENERY, "open", p, getScenery(at)!!); TestUtils.advanceTicks(3, false) }
+            p.location = Location.create(3632, 3323, 0)
+            open(); assertEquals(30503, getScenery(at)?.id)
+            p.location = at // inside: the door is on its own tile's west edge
+            open(); assertTrue(getScenery(at)?.id != 30503)
         }
     }
 

@@ -11,6 +11,14 @@ import java.util.HashMap;
 public enum SpecialLadders implements LadderAchievementCheck {
     HAM_STORAGE_UP(new Location(2567,5185,0), new Location(3166,9623,0)),
     DORGESH_KAAN_NW_STAIRS_UP(Location.create(2720, 5359, 0), Location.create(2720, 5362, 1)), // academy: no side of the top (22940) is free beside it, so the climb led nowhere; this is the nearest free tile
+    DORGESH_KAAN_SOUTH_STAIRS_UP(Location.create(2722, 5252, 1), Location.create(2722, 5249, 3)), // academy: the long flight skips a floor, so it led nowhere (OSRS)
+    DORGESH_KAAN_SOUTH_STAIRS_DOWN(Location.create(2722, 5250, 3), Location.create(2722, 5255, 1)),
+    SOPHANEM_ROOF_WEST_UP(Location.create(3279, 2771, 1), Location.create(3279, 2770, 3)), // academy: Sophanem's roof ladders climb two floors, so they led nowhere (OSRS)
+    SOPHANEM_ROOF_WEST_DOWN(Location.create(3279, 2771, 3), Location.create(3279, 2772, 1)),
+    SOPHANEM_ROOF_MIDDLE_UP(Location.create(3283, 2771, 1), Location.create(3283, 2770, 3)),
+    SOPHANEM_ROOF_MIDDLE_DOWN(Location.create(3283, 2771, 3), Location.create(3283, 2772, 1)),
+    SOPHANEM_ROOF_EAST_UP(Location.create(3308, 2803, 0), Location.create(3307, 2803, 2)),
+    SOPHANEM_ROOF_EAST_DOWN(Location.create(3308, 2803, 2), Location.create(3309, 2803, 0)),
     BLUE_MOON_INN_DOWN(Location.create(3228, 3393, 1), Location.create(3226, 3393, 0)), // academy: the inn's stairs down led nowhere
     GEM_MINE(new Location(2821,2996,0), new Location(2838,9387,0)),
     GEM_MINE_UP(new Location(2838,9388,0), new Location(2820, 2996, 0)),

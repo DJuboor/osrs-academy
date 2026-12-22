@@ -96,12 +96,13 @@ class ShiloVillageListeners : InteractionListener {
 
         // metal gates into the village
         on(intArrayOf(Scenery.METAL_GATE_2259, Scenery.METAL_GATE_2260), IntType.SCENERY, "open") { player, node ->
-            // the gates sit in the fence at x 2875: the village is west of them, Mosol Rei and the jungle east
-            if (player.location.x >= 2876 && !isQuestComplete(player, Quests.SHILO_VILLAGE)) {
+            // the gates stand on the west edge of x 2875: the village is west of them, Mosol Rei and the jungle east from the gates' own tile on (2004 tests the same)
+            val outside = player.location.x >= node.location.x
+            if (outside && !isQuestComplete(player, Quests.SHILO_VILLAGE)) {
                 sendDialogue(player, "The gates are barred from the inside. You need to complete the Shilo Village quest before you can enter the village.") // need authentic message
                 return@on true
             }
-            if (player.location.x >= 2876) sendMessage(player, "You open the gates and make your way through into the village.")
+            if (outside) sendMessage(player, "You open the gates and make your way through into the village.")
             else sendMessage(player, "You open the gates and make your way out of the village.") // need authentic text
             handleAutowalkDoor(player, node.asScenery())
             return@on true

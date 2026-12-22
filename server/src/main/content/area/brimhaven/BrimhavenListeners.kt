@@ -62,6 +62,12 @@ class BrimhavenListeners : InteractionListener {
             return@on true
         }
 
+        // the ropes out of the pit lead to the platform straight above them (2004 and OSRS), not to the nearest ladder
+        on(Scenery.CLIMBING_ROPE_3610, IntType.SCENERY, "climb") { player, node ->
+            ClimbActionHandler.climb(player, ClimbActionHandler.CLIMB_UP, node.location.transform(0, 0, 3))
+            return@on true
+        }
+
         on(NPCs.CAPN_IZZY_NO_BEARD_437, IntType.NPC, "talk-to") { player, node ->
             if (content.quest.rockingout.RockingOut.answer(player, node as core.game.node.entity.npc.NPC)) return@on true // academy: Rocking Out
             openDialogue(player, CapnIzzyDialogue(0), node)

@@ -88,7 +88,7 @@ class HeroesQuestListener: InteractionListener {
 
         // Mansion backdoor
         on(Scenery.DOOR_2622, IntType.SCENERY, "open") { player, node ->
-            if (getAttribute(player, HeroesQuest.attributeHasOpenedBackdoor, false)) {
+            if (player.location.y == node.location.y || getAttribute(player, HeroesQuest.attributeHasOpenedBackdoor, false)) { // from inside it needs no key (2004)
                 handleAutowalkDoor(player, node.asScenery())
             } else {
                 sendDialogue(player, "This door is locked.")
@@ -103,7 +103,7 @@ class HeroesQuestListener: InteractionListener {
 
         // Chest door
         on(Scenery.DOOR_2621, IntType.SCENERY, "open") { player, node ->
-            if (getAttribute(player, HeroesQuest.attributeHasOpenedChestDoor, false)) {
+            if (player.location == node.location || getAttribute(player, HeroesQuest.attributeHasOpenedChestDoor, false)) { // from inside it needs no key (2004)
                 handleAutowalkDoor(player, node.asScenery())
             } else {
                 sendDialogue(player, "This door is locked.")

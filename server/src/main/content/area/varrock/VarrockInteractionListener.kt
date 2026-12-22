@@ -63,7 +63,7 @@ class VarrockInteractionListener : InteractionListener {
                 Scenery.DOOR_1804 -> {
                     // academy: from inside the shed (north of the door, where the ladder up from the dungeon is) it opens
                     // without the key, as 2009's did; a resident who climbed up stood in it for 551 tries
-                    val inside = player.location.y > node.location.y
+                    val inside = player.location.y >= node.location.y // the door is on its own tile's south edge, so whoever stands at it inside is on that tile
                     if (inside || content.quest.KeyRing.hasKey(player, Items.BRASS_KEY_983)) { // academy: or on the steel key ring
                         handleAutowalkDoor(player, node.asScenery())
                     } else {

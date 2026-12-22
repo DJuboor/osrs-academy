@@ -3,6 +3,7 @@ package content
 import TestUtils
 import content.data.Quests
 import content.quest.mountaindaughter.*
+import core.api.getScenery
 import core.api.getVarbit
 import core.api.setVarbit
 import core.game.interaction.IntType
@@ -92,6 +93,38 @@ class MountainDaughterTest {
             useOn(p, 1265, MountainDaughterListeners.ANCIENT_ROCK, Location(2799, 3660, 0))
             assertEquals(1, p.inventory.getAmount(MountainDaughterListeners.HALF_ROCK))
             assertEquals(MountainDaughter.REL_MINED_ROCK, MountainDaughter.relations(p))
+        }
+    }
+
+    @Test
+    fun the_rock_tents_flaps_open_both_ways() {
+        TestUtils.getMockPlayer("md-tent").use { p ->
+            stage(p, MountainDaughter.STARTED)
+            val door = Location(2799, 3665, 0)
+            fun flaps() = listOf(door, Location(2800, 3665, 0)).map { getScenery(it)?.id }
+            fun goThrough() = InteractionListeners.run(5891, IntType.SCENERY, "go-through", p, getScenery(door)!!)
+            assertEquals(listOf(5891, 5893), flaps())
+            // In: the flaps stand open while you walk, and shut behind you
+            p.location = Location(2799, 3666, 0)
+            goThrough(); TestUtils.advanceTicks(2, false)
+            assertEquals(listOf(5892, 5894), flaps())
+            TestUtils.advanceTicks(6, false)
+            assertEquals(door, p.location) // the door's own tile is inside
+            assertEquals(listOf(5891, 5893), flaps())
+            // Out again, straight away
+            goThrough(); TestUtils.advanceTicks(8, false)
+            assertEquals(Location(2799, 3666, 0), p.location)
+            // And with half the rock: the guard asks, then lets you go
+            p.location = door
+            p.inventory.add(Item(MountainDaughterListeners.HALF_ROCK))
+            goThrough(); TestUtils.advanceTicks(2, false)
+            assertTrue(p.dialogueInterpreter.dialogue != null)
+            dialogue(p, 0, 0, 0, 0)
+            TestUtils.advanceTicks(6, false)
+            assertEquals(Location(2799, 3666, 0), p.location)
+            // but there is no going back in for another
+            goThrough(); TestUtils.advanceTicks(6, false)
+            assertEquals(Location(2799, 3666, 0), p.location)
         }
     }
 

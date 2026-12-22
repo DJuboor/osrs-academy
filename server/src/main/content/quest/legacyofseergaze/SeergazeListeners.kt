@@ -315,7 +315,7 @@ class SeergazeListeners : InteractionListener {
             return@onUseWith true
         }
         on(FURNACE_DOOR, IntType.SCENERY, "open") { player, node ->
-            val inside = player.location.x >= 3634
+            val inside = player.location.x >= node.location.x // the door is on its own tile's west edge, so the furnace room starts at the door
             if (inside || Q.furnace(player) >= 4) {
                 core.game.global.action.DoorActionHandler.handleDoor(player, node as Scenery)
             } else {

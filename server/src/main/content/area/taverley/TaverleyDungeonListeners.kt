@@ -24,16 +24,9 @@ class TaverleyDungeonListeners : InteractionListener {
 
 
         on(JAIL_DOOR, IntType.SCENERY, "open"){ player, node ->
-            when(player.location.y){
-                9689 -> handleAutowalkDoor(player, node.asScenery()) //inside the cell going out
-                9690 -> {                                                              //outside the cell going in
-                    if(!inInventory(player, Items.JAIL_KEY_1591)){
-                        sendMessage(player, "This door is locked.")
-                    } else {
-                        handleAutowalkDoor(player, node.asScenery())
-                    }
-                }
-            }
+            // both cells (Velrak's, door at y 9689, and the one north of it, at y 9695) have their door on its own tile's outer edge: a player on the door's row is inside
+            if (player.location.y == node.location.y || inInventory(player, Items.JAIL_KEY_1591)) handleAutowalkDoor(player, node.asScenery())
+            else sendMessage(player, "This door is locked.")
 
             return@on true
         }

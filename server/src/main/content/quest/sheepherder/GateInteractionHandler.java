@@ -33,6 +33,7 @@ public class GateInteractionHandler extends PluginInteraction {
     }
 
     public boolean handleGate(Player player, Node obj){
+        if (player.getLocation().getX() > obj.getLocation().getX()) return false; // academy: the gear is asked for on the way in only (2004)
         if(!player.getEquipment().containsAll(SheepHerder.PLAGUE_BOTTOM.getId(),SheepHerder.PLAGUE_TOP.getId())) {
             player.getPulseManager().run(new MovementPulse(player, DestinationFlag.OBJECT.getDestination(player, obj)) {
                 @Override

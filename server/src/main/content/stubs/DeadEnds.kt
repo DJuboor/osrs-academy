@@ -15,7 +15,7 @@ import core.game.world.map.RegionManager
  * - Every twin is inferred from map placements, not a 2009 source; the farthest pairs (Feldip cave 16 tiles, Duel
  *   Arena cave 14, Shilo ladder 13, Harmony ladder 12) are the least certain. Rejected as likely wrong and left out
  *   of the table: 102 farther or mismatched candidates (Watchtower caves 2804-2822, Castle Wars trapdoors 4471/4472,
- *   Sophanem rooftop ladders 20357, Goblin Village window 24774, escape ropes 4161, climbing ropes 3610, etc.).
+ *   Goblin Village window 24774, escape ropes 4161, etc.).
  * - The Kalphite tunnel refusal line ("The tunnel leads somewhere dark and unknown. You decide not to go in.") is
  *   written, not verbatim; no transcript for it was found.
  */
@@ -67,6 +67,8 @@ object DeadEnds {
         at(1758, 4959, 0) to at(3255, 3451, 0), // and up
         at(2363, 3799, 0) to at(2363, 3799, 2), // Jatizso tower: the one ladder, ground to top
         at(2363, 3799, 2) to at(2363, 3799, 0), // and down
+        at(2142, 3123, 0) to at(2142, 3124, 1), // Port Tyras gangplank: aboard
+        at(2142, 3124, 1) to at(2142, 3123, 0), // and ashore
         at(3515, 9520, 2) to at(2710, 5206, 0), // Kalphite Lair tunnel to the Dorgesh-Kaan South Dungeon
         at(2710, 5206, 0) to at(3515, 9520, 2), // the blocked tunnel back to the Kalphite Lair
         at(2710, 5207, 0) to at(3515, 9520, 2),
