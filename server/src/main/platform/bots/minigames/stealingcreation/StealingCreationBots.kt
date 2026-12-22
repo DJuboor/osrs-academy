@@ -82,8 +82,11 @@ object StealingCreationBots : PopulationController("sc") {
 
     override fun newProfile(): BotProfile = profile(ROLES.next(bots.map { role(it) }), STYLES.next(bots.map { ScCombat.style(it) }))
 
-    fun profile(role: ScRole, style: ScStyle = STYLES.roll()): BotProfile {
-        val centre = pick(BANDS) { it.second }.first
+    fun profile(role: ScRole, style: ScStyle = STYLES.roll()): BotProfile = profile(role, style, pick(BANDS) { it.second }.first.let { Triple(it, it, it) })
+
+    /** A [role]'s bot of [style], its gathering, making and fighting skills about the three [centres]. */
+    private fun profile(role: ScRole, style: ScStyle, centres: Triple<Int, Int, Int>): BotProfile {
+        val (gather, make, fight) = centres
         val levels = HashMap<Int, Int>()
         val (gatherBoost, makeBoost, combatBoost) = when (role) {
             ScRole.SKILLER -> Triple(10, 5, -8)
@@ -93,11 +96,12 @@ object StealingCreationBots : PopulationController("sc") {
             ScRole.BLITZER -> Triple(-15, -10, 12)
             ScRole.PICKPOCKET -> Triple(0, -5, 0)
         }
-        for (s in GATHER) levels[s] = Levels.around(centre + gatherBoost, 15)
-        for (s in MAKE) levels[s] = Levels.around(centre + makeBoost, 15)
-        levels[Skills.CONSTRUCTION] = Levels.around(centre + if (role == ScRole.BARRIER) 15 else -5, 15)
-        levels[Skills.THIEVING] = Levels.around(centre + if (role == ScRole.PICKPOCKET) 25 else -5, 12)
-        levels.putAll(Levels.combat(centre + combatBoost, 10))
+        for (s in GATHER) levels[s] = Levels.around(gather + gatherBoost, 15)
+        for (s in MAKE) levels[s] = Levels.around(make + makeBoost, 15)
+        levels[Skills.CONSTRUCTION] = Levels.around(make + if (role == ScRole.BARRIER) 15 else -5, 15)
+        levels[Skills.THIEVING] = Levels.around(gather + if (role == ScRole.PICKPOCKET) 25 else -5, 12)
+        levels[Skills.SUMMONING] = Levels.around(make - 10, 15)
+        levels.putAll(Levels.combat(fight + combatBoost, 10))
         // the style's own skills lead and the others trail, as accounts were built
         fun shift(s: Int, by: Int) { levels[s] = (levels.getValue(s) + by).coerceIn(1, 99) }
         when (style) {
@@ -109,14 +113,55 @@ object StealingCreationBots : PopulationController("sc") {
         return BotProfile(role.name, levels, 0, (aggression + Random.nextDouble(-0.1, 0.1)).coerceIn(0.0, 1.0), Competence.roll())
     }
 
+    // ---- the level of the people in the game --------------------------------------------------------------------------
+
+    /**
+     * As a game with people in it begins, its bots become the match of those people ([Levels.matched]): the first of each
+     * team is built around the same person at the same combat level and plays as well, and so on down both teams, so
+     * neither is the stronger; and their gathering and making skills are about that person's own, so the clay a team
+     * works and the kit it makes are of the classes that person can use. A full team has one maxed player, on both sides
+     * alike, who works the best clay there is. It happens as the teams land in their bases. A game of bots alone keeps
+     * its own mix.
+     */
+    private fun fit(game: StealingCreationGame) {
+        val people = game.teams.keys.filter { isPerson(it) }.sortedBy { it.properties.currentCombatLevel }
+        if (people.isEmpty()) return
+        val teams = StealingCreationGame.Team.values().map { team -> bots.filter { game.teamOf(it.player) == team && !member(it) }.sortedBy { role(it) } }
+        val full = teams.minOf { it.size }
+        val top = if (full < FULL) -1 else minOf(full, FULL + 1) - 1
+        val able = HashMap<Int, Competence>()
+        for (mine in teams) for ((place, b) in mine.withIndex()) {
+            val person = people[place % people.size]
+            fun about(skills: IntArray) = skills.map { person.skills.getStaticLevel(it) }.let { (it.average() + it.maxOrNull()!!) / 2 }.toInt()
+            val combat = if (place == top) Levels.MAXED else Levels.matched(people, if (Levels.maxed(place)) place + 1 else place)!!
+            val style = ScCombat.style(b)
+            val made = if (place == top) maxed(role(b), style)
+                else profile(role(b), style, Triple(about(GATHER), about(MAKE), Levels.centreFor(combat))).let { it.copy(levels = Levels.tuned(it.levels, combat - it.levels.getValue(Skills.SUMMONING) / 8)) }
+            b.profile = made.copy(competence = able.getOrPut(place) { Competence.roll(place == top) })
+            b.applyLevels()
+            bookOf(b)
+            b.memory["fitted"] = true
+        }
+    }
+
+    /** bots a team has when it is full enough for a maxed player among them */
+    private const val FULL = 9
+
+    /** 99 in everything, but for the hair that makes an archer or a mage of it ([ScCombat.style]). */
+    private fun maxed(role: ScRole, style: ScStyle): BotProfile = profile(role, style).let { p ->
+        p.copy(levels = p.levels.mapValues { (s, _) -> if (style != ScStyle.MELEE && s in setOf(Skills.ATTACK, Skills.STRENGTH) || style == ScStyle.MAGIC && s == Skills.RANGE) 98 else 99 })
+    }
+
     fun role(bot: MinigameBot) = ScRole.valueOf(bot.profile.role)
 
     /** A mage who can cast the ancients has learnt them (most had, by 2009); the book is the bot's for its whole stay. */
     override fun dress(bot: MinigameBot) {
-        if (ScCombat.style(bot) == ScStyle.MAGIC && bot.level(Skills.MAGIC) >= 58 && Random.nextInt(10) < 7)
-            bot.player.spellBookManager.setSpellBook(SpellBookManager.SpellBook.ANCIENT)
+        bookOf(bot)
         wearOwnGear(bot)
     }
+
+    private fun bookOf(bot: MinigameBot) = bot.player.spellBookManager.setSpellBook(
+        if (ScCombat.style(bot) == ScStyle.MAGIC && bot.level(Skills.MAGIC) >= 58 && Random.nextInt(10) < 7) SpellBookManager.SpellBook.ANCIENT else SpellBookManager.SpellBook.MODERN)
 
     /** About the camp a bot wears its account's own gear (it goes in the deposit box before the stile, as the arena asks). */
     private fun wearOwnGear(bot: MinigameBot) {
@@ -148,6 +193,7 @@ object StealingCreationBots : PopulationController("sc") {
     override fun readyToLeave(bot: MinigameBot) = !inPen(bot)
 
     override fun organise() {
+        for (game in bots.filter { it.memory["inGame"] != true }.mapNotNull { StealingCreationGame.of(it.player) }.toSet()) if (game.active) fit(game)
         for (b in bots) {
             val game = StealingCreationGame.of(b.player)
             if (game != null) {
@@ -276,6 +322,8 @@ object StealingCreationBots : PopulationController("sc") {
         b.gamesPlayed++
         val lead = b.memory["lead"] as? Int ?: 0
         if (b.memory["rl"] == true) b.applyLevels() // an RL member's own levels back after its role's
+        // the kit it stored is for the levels it had before it was fitted to the game's people
+        if (b.memory["fitted"] == true) { b.player.removeAttribute(StealingCreation.OWN_KIT); b.player.equipment.clear(); b.player.inventory.clear() }
         b.memory.clear()
         b.side = null
         // its own kit back on, as it was before the stile (one that came in bare dresses as a new arrival does)

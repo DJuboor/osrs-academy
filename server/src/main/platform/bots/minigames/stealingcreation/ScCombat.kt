@@ -2,8 +2,13 @@ package platform.bots.minigames.stealingcreation
 
 import content.minigame.stealingcreation.StealingCreation.Kind
 import content.minigame.stealingcreation.StealingCreationGame
+import core.game.container.impl.EquipmentContainer
+import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
+import platform.bots.minigames.Competence
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.Pvp
 import java.util.WeakHashMap
@@ -17,7 +22,8 @@ enum class ScStyle { MELEE, RANGED, MAGIC }
  * and who else is about on both sides), fighting back when hit instead of carrying on with the errand, running home
  * when it goes badly, and piling onto the target a teammate has called. The fighting itself is the shared fighter's
  * ([Pvp]: the attack by the kit in hand, a mage's spells from its book with the arena's runes, prayers and eating by
- * the bot's competence), so a bot fights here as well as it does in any other game and no better.
+ * the bot's competence), so a bot fights here as well as it does in any other game and no better. Nobody swings a staff
+ * or an empty bow: a mage or an archer with nothing to fire is out of the fight until it has more ([armed]).
  */
 object ScCombat {
     val WEAPONS = listOf(Kind.SCIMITAR, Kind.WARHAMMER, Kind.DAGGER, Kind.BOW, Kind.STAFF)
@@ -58,6 +64,21 @@ object ScCombat {
             else if (o === foe || o.location.withinDistance(foe.location, 8)) theirs += power(o)
         }
         return ours / theirs.coerceAtLeast(1.0)
+    }
+
+    /** Holds a weapon and what it fires: runes for one spell of its book, or an arrow. */
+    fun armed(bot: MinigameBot): Boolean {
+        val p = bot.player
+        if (!ScBrains.hasWeapon(p)) return false
+        return when (Pvp.kit(p)) {
+            Pvp.Style.MELEE -> true
+            Pvp.Style.RANGED -> p.equipment.get(EquipmentContainer.SLOT_ARROWS) != null
+            Pvp.Style.MAGIC -> {
+                val book = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
+                p.inventory.containsItem(Item(Kind.ELEMENTAL_RUNES.first)) && p.inventory.containsItem(Item(Kind.CATALYTIC_RUNES.first)) &&
+                    Pvp.SPELLS.getValue(book).any { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
+            }
+        }
     }
 
     // ---- being attacked ---------------------------------------------------------------------------------------------
@@ -105,9 +126,9 @@ object ScCombat {
         val hp = bot.hp.toDouble() / bot.maxHp
         val losing = odds < 0.55 || (hp < 0.5 && odds < 0.9) || (hp < bot.profile.competence.eatAt && food == 0)
         val timid = StealingCreationBots.role(bot) in setOf(ScRole.SKILLER, ScRole.SUPPLIER, ScRole.PICKPOCKET) && target == null && odds < 1.2
-        // bare hands win nothing here: a bot with no weapon yet leaves a fight to those who have one, whoever started it
+        // bare hands win nothing here, nor a staff without runes: a bot with no weapon yet leaves a fight to those who have one, whoever started it
         // (two of them once punched each other for seven minutes)
-        val unarmed = !ScBrains.hasWeapon(p)
+        val unarmed = !armed(bot)
         if (unarmed && target != null && hitters.isEmpty()) { bot.memory.remove("target"); p.properties.combatPulse.stop(); return false }
         if (hitters.isNotEmpty() && (losing || timid || unarmed)) { flee(bot, game, team); return true }
         if (target == null && odds < 0.75) { flee(bot, game, team); return true }
@@ -119,6 +140,7 @@ object ScCombat {
     fun flee(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team) {
         val p = bot.player
         bot.memory["fleeUntil"] = bot.now + Random.nextInt(15, 35)
+        ScBrains.raided(bot, game)
         bot.memory.remove("target")
         p.properties.isRetaliating = false
         p.properties.combatPulse.stop()
@@ -174,6 +196,9 @@ object ScCombat {
         calls.getOrPut(game) { HashMap() }[team] = foe to now
     }
 
+    /** Whether [bot] looks up at a teammate's call this time: a novice hunts on its own. */
+    private fun heeds(bot: MinigameBot) = Random.nextInt(100) < when (bot.profile.competence) { Competence.NOVICE -> 20; Competence.AVERAGE -> 65; Competence.SKILLED -> 90; Competence.ELITE -> 100 }
+
     /** The enemy a teammate is fighting (called in the last twenty ticks), if still in the open and within [range] of the bot. */
     fun called(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team, range: Int): Player? {
         val (foe, at) = calls[game]?.get(team) ?: return null
@@ -187,7 +212,7 @@ object ScCombat {
      */
     fun pickTarget(bot: MinigameBot, game: StealingCreationGame, team: StealingCreationGame.Team, range: Int): Player? {
         val p = bot.player
-        called(bot, game, team, range + 6)?.let { if (!shunned(bot, it) && odds(bot, game, team, it) >= 0.7) return it }
+        if (heeds(bot)) called(bot, game, team, range + 6)?.let { if (!shunned(bot, it) && odds(bot, game, team, it) >= 0.7) return it }
         return game.players.filter { o ->
             game.teamOf(o) != team && o.isActive && game.teamAt(o.location) == null && !game.inFog(o.location) && o.location.withinDistance(p.location, range) && !shunned(bot, o)
         }.map { it to odds(bot, game, team, it) }
