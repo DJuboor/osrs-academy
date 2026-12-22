@@ -422,10 +422,11 @@ object BarbAssaultBots : PopulationController("ba") {
     // ---- defender ----------------------------------------------------------------------------------------------------
 
     /**
-     * Where good bait goes to walk a runner from the north-east caves on to the east trap: beside the trap first, then
-     * back up the way they come, each pile in smelling range of where the last one leaves them. A novice only knows the trap.
+     * Where good bait goes to walk a runner from either north-east cave on to the east trap: beside the trap first, then
+     * back up the way they come, each pile in smelling range of where the last one leaves them, the last by the west cave.
+     * A novice only knows the trap.
      */
-    private val TRAIL = listOf(Pair(44, 34), Pair(42, 37), Pair(39, 40))
+    private val TRAIL = listOf(Pair(44, 34), Pair(41, 37), Pair(40, 39), Pair(37, 45))
 
     private fun defender(bot: MinigameBot, s: BASession) {
         val p = bot.player
@@ -457,9 +458,10 @@ object BarbAssaultBots : PopulationController("ba") {
         }
         if (heard < 0) { if (!bot.near(s.at(42, 35), 4)) bot.walkTo(s.at(42, 35)); return } // no call: dropping now would be a guess
         val want = minOf(if (sharp) 2 else 1, runners.size + toCome)
-        for ((n, at) in (if (sharp) TRAIL else TRAIL.take(1)).withIndex()) {
+        // the trap last as well as first: of what it smells a runner goes for the newest
+        for ((n, at) in (if (sharp) TRAIL + TRAIL[0] else TRAIL.take(1)).withIndex()) {
             val spot = s.at(at.first, at.second)
-            if (s.baits.count { it.good && it.item.isActive && it.item.location.withinMaxnormDistance(spot, 1) } >= want + (if (n == 0) 1 else 0)) continue
+            if (s.baits.count { it.good && it.item.isActive && it.item.location.withinMaxnormDistance(spot, 1) } >= want + (if (n == TRAIL.size || !sharp) 1 else 0)) continue
             if (n > 0 && stray != null) break
             if (!bot.near(spot, 0)) { bot.task = "laying bait"; bot.walkTo(spot); bot.acted(); return }
             lay(bot, s, BarbAssault.BAIT[heard])
