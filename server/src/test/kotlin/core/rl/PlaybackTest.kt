@@ -122,6 +122,38 @@ class PlaybackTest {
         }
     }
 
+    /** Each of the Inferno's monsters keeps a name of its own while it stands, attacks as itself, and goes once its death has played. */
+    @Test fun infernoMonstersKeepTheirPlacesAttackAndLeaveWhenDead() {
+        KernelInfernoGoldenTest()
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        platform.rl.Lean.forced = true
+        platform.rl.PlayArea.forced = emptyList()
+        LockstepTest.lockstep {
+            val names = listOf("rlinf1")
+            k.tool("env_reset", "player" to names.first(), "task" to "inferno", "wave" to 1, "seed" to 0L)
+            val seat = listOf(31, 18, 0, 99, -1, 1)
+            fun tiles(jad: Int) = listOf(seat, listOf(30, 34, 0, jad, 0, 1), listOf(28, 40, 0, 90, 0, 1), listOf(34, 40, 0, 90, 0, 1))
+            val first = mapOf("a" to listOf(seat), "n" to mapOf("0" to listOf(-1, 99)))
+            val come = mapOf("a" to tiles(350), "n" to mapOf("1" to listOf(9013, 350, 1), "2" to listOf(9010, 90, 1), "3" to listOf(9010, 90, 1)))
+            val frames = listOf(first, come) + List(6) { mapOf("a" to tiles(350)) } +
+                (mapOf("a" to tiles(350), "e" to listOf(listOf("s", 1, 0, 2, -1, 0, -1)))) + List(40) { mapOf("a" to tiles(0)) }
+            try {
+                k.tool("env_playback", "record" to mapOf("task" to "zuk", "frames" to frames), "players" to names)
+                k.tool("env_playback", "ticks" to 8)
+                val view = platform.rl.Playback.view(names)!!
+                fun npcs() = view.visible.keys.filterIsInstance<core.game.node.entity.npc.NPC>()
+                assertEquals(listOf(9013, 9010, 9010), npcs().map { it.id })
+                assertEquals(3, npcs().filter { it.isActive }.map { it.index }.toSet().size, "each its own place in the world")
+                assertEquals(content.minigame.inferno.Inferno.seq(7592), view.casts[npcs().first()], "Jad's magic attack")
+                k.tool("env_playback", "ticks" to 40)
+                assertEquals(listOf(9010, 9010), npcs().map { it.id }, "the dead Jad gone")
+            } finally {
+                k.tool("env_playback", "end" to true, "players" to names)
+                k.tool("env_logout", "players" to names)
+            }
+        }
+    }
+
     @Test fun playbackExportHasEveryFrameOnceEvenWhenTheWorldRunsAhead(@org.junit.jupiter.api.io.TempDir tmp: File) {
         KernelEpisodeGoldenTest().setup()
         val replays = platform.live.LeagueReplays

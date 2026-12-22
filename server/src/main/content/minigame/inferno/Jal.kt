@@ -71,6 +71,31 @@ object Jal {
         }
     }
 
+    /** [id]'s attack of [style], for a record of a fight to draw (platform.rl.Playback): its animation and what it throws. */
+    fun drawn(id: Int, style: CombatStyle): JalAttack? = when (id) {
+        Inferno.NIB -> melee(4, 7574)
+        Inferno.MEJRAH -> ranged(19, 7578, Inferno.MEJRAH_BALL)
+        Inferno.AK -> when (style) {
+            CombatStyle.MELEE -> melee(29, 7582)
+            CombatStyle.MAGIC -> magic(29, 7581, Inferno.AK_MAGIC)
+            else -> ranged(29, 7583, Inferno.AK_RANGED)
+        }
+        Inferno.AK_MEJ -> magic(18, 7581, Inferno.SPLIT_MAGIC)
+        Inferno.AK_XIL -> ranged(18, 7583, Inferno.SPLIT_RANGED)
+        Inferno.AK_KET -> melee(18, 7582)
+        Inferno.IMKOT -> melee(49, 7597)
+        Inferno.XIL, Inferno.ZUK_XIL -> if (style == CombatStyle.MELEE) melee(19, 7604) else ranged(46, 7605, Inferno.XIL_SPINES)
+        Inferno.ZEK, Inferno.ZUK_ZEK -> if (style == CombatStyle.MELEE) melee(52, 7612) else magic(70, 7610, Inferno.ZEK_BALL)
+        Inferno.JAD, Inferno.ZUK_JAD -> when (style) {
+            CombatStyle.MELEE -> melee(113, 7590)
+            CombatStyle.MAGIC -> JalAttack(style, 113, seq(7592), 1627, lands = JAD_LANDS)
+            else -> JalAttack(style, 113, seq(7593), impact = 451, lands = JAD_LANDS)
+        }
+        Inferno.HURKOT, Inferno.ZUK_HURKOT -> JalAttack(CombatStyle.MELEE, 18, 9252)
+        Inferno.ZUK -> JalAttack(style, 251, seq(7566), Inferno.ZUK_BLAST, lands = 4)
+        else -> null
+    }
+
     /** Jal-Ak: a style the prayer it saw 3 ticks ago leaves open (melee only from beside), random when unprayed. */
     private fun akAttack(npc: NPC, victim: Entity, close: Boolean): JalAttack {
         val prayed = Inferno.run(npc)?.prayerAgo(3)
