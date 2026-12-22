@@ -16,6 +16,7 @@ parity`)."""
 import json
 import os
 import pathlib
+import random
 import shutil
 
 import numpy as np
@@ -189,6 +190,7 @@ def test_a_baseline_scores_alike_in_the_kernel_and_on_the_engine(case, tmp_path)
     player = Local("baseline", load_bot(str(bot)), Schema(task))
     # When the kernel plays it and the engine plays each seed
     def play(j):
+        random.seed(j)  # a baseline that draws its build brings the same one each time it plays this seed
         run = confirm.run(str(bot), task, WORLD, os.environ.get("ACADEMY_TOKEN"), j, seeds, scripted=True, record=False,
                           against=against and [str(against)], player=f"rlpar{TASKS.index(case)}")
         assert not run["failed"] and not run["errors"], (case, j, run["failed"], run["error"])
