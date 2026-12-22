@@ -37,7 +37,8 @@ walks round them (plan). One keeper keeps the castle's up: a leaf of the door, t
 ladder beside it), the corridor above. The gate's own floor is narrowed with more, and the keeper there steps at each
 now and then to know it still stands. Every seat carries one with a potion or a tinderbox: it sets it at the bridges, by
 the enemy's door and in the tunnels as it passes, and behind it as enemies come, wherever its own side still gets by
-(keeps_open). A defender short of a potion or a tinderbox fetches one from its castle's table or floor. One that shuts a seat in is lit, blown up or hacked down.
+(keeps_open). One that shuts a seat in is lit, blown up or hacked down. A defender short of a potion or a tinderbox
+fetches one from its castle's table or floor.
 
 Defenders walk rounds between fights (beat) and one in the attack and one hunter take turns on the ramparts, two
 hunters on the island. Its team for each bracket (roster) leaves every pack room for the
