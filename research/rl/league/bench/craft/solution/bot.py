@@ -19,8 +19,7 @@ TAX = 0.02
 GROWTH = 0.08  # what a coin earns in a day of trading
 LAST = 12  # hours from the end in which it earns nothing more
 EDGE = 0.015  # the least gain on a purchase
-SETTLE = 30  # hours in which most of a quote's swing passes
-PRESSURE = 0.2  # how far a day of selling the bots all they take lowers their bid, for an item they take an hour's flow of
+PRESSURE = 0.2  # how far selling the bots all they take lowers their bid, for an item they take an hour's flow of
 GRID = 40  # steps of stock the plan counts in
 PLAN = 180  # minutes between plans
 SLOTS = 8
@@ -30,20 +29,9 @@ SIZES = (0.15, 0.215, 0.29)  # how many they want, of an hour's flow (an eighth 
 LARGEST = 0.33
 
 
-def held(W, x):
-    """W read at x steps of stock (between the grid's points too)."""
-    lo = np.clip(x.astype(int), 0, GRID - 1)
-    row = np.arange(len(W))[:, None]
-    return W[row, lo] + (x - lo) * (W[row, lo + 1] - W[row, lo])
-
-
-def most(gain, room):
-    """The most, up to room, that still gains (gain falls as the amount grows)."""
-    lo, hi = 0, int(room) + 1
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        lo, hi = (mid, hi) if gain(mid) >= 0 else (lo, mid)
-    return lo
+def players(q):
+    """Players a look on each side of an item."""
+    return PLAYERS * min(4, q["limit"] / 10_000) ** 0.5 / 144
 
 
 class Bot:
@@ -57,39 +45,38 @@ class Bot:
     # ---- plan ----
 
     def plan(self, view, wealth):
-        """self.W[h][item, n]: the coins at the end from n steps of an item with h hours left."""
+        """self.gains[h][item, n]: the coins at the end that the nth step of an item brings with h hours left."""
         items = list(view.market.values())
         guide, limit, cap, bid, ask = (np.array(x, float) for x in zip(*(
             (q["guide"], q["limit"], q["bots_buy_per_hour"], q["bid"] or 0, q["book_ask"] or 9 * q["guide"]) for q in items)))
         self.row = {i: k for k, i in enumerate(view.market)}
         hours = math.ceil(view.minutes_left / 60)
-        keep = np.where(guide >= 50, 1 - TAX, 1.0) * guide
+        keep = np.where(guide >= 50, 1 - TAX, 1.0)
         flow = limit / 8
-        chance = PLAYERS * np.minimum(4, limit / 10_000) ** 0.5 / 24
+        chance = np.array([6 * players(q) for q in items])[:, None]
         self.unit = np.maximum(1, np.minimum(wealth / guide, cap * hours + 2 * flow) / GRID)
-        spread = 0.015 + 0.105 * 100 / (100 + flow)
-        bid, ask = bid / guide, ask / guide
         steps = np.arange(GRID + 1)
-        sold = np.minimum((cap / self.unit)[:, None], steps)
+        rows = np.arange(len(items))[:, None]
 
-        def later(now, usual, h, fixed):
-            return np.where(fixed, now, usual + (now - usual) * math.exp(-(hours - h) / SETTLE))
-        last = np.minimum(1, later(bid, 1 - spread, 0, bid <= 0.81))
-        W = ((sold * last[:, None] + (steps - sold) * np.minimum(0.8, bid)[:, None]) * (self.unit * keep)[:, None])
-        self.W = [W]
+        def after(W, n):
+            """W with n steps of the stock sold."""
+            x = steps - n
+            lo = np.minimum(x.astype(int), GRID - 1)
+            return W[rows, lo] + (x - lo) * (W[rows, lo + 1] - W[rows, lo])
+        sold = np.minimum((cap / self.unit)[:, None], steps)
+        pays = (bid * (1 - np.minimum(0.3, PRESSURE * cap / flow)) * keep * self.unit)[:, None]
+        buyers = [(np.minimum((size * flow / self.unit)[:, None], steps), (np.minimum(b * guide, ask) * keep * self.unit)[:, None])
+                  for size in SIZES for b in BIDS]
+        # at the end an hour's sales count at the lower of the guide and the bots' bid, the rest at the backstop's
+        last, rest = (np.minimum(guide * k, bid) * keep * self.unit for k in (1, 0.8))
+        W = sold * last[:, None] + (steps - sold) * rest[:, None]
+        self.gains = [np.diff(W)]
         for h in range(1, hours + 1):
-            coin = self.coin(h) * self.unit * keep
-            pays = later(bid, 1 - spread, h, bid <= 0.81) * (1 - np.minimum(0.3, PRESSURE * cap / flow))
-            W = np.maximum(W, held(W, steps - sold) + sold * (pays * coin)[:, None])
-            asks = later(ask, 1 + spread, h, ask >= 1.08)
-            came = 0
-            for size in SIZES:
-                n = np.minimum((size * flow / self.unit)[:, None], steps)
-                rest = held(W, steps - n)
-                for b in BIDS:
-                    came = came + np.maximum(W, rest + n * (np.minimum(b, asks) * coin)[:, None])
-            W = W + chance[:, None] * (came / (len(SIZES) * len(BIDS)) - W)
-            self.W.append(W)
+            coin = self.coin(h)
+            W = np.maximum(W, after(W, sold) + sold * pays * coin)
+            came = sum(np.maximum(W, after(W, n) + n * price * coin) for n, price in buyers) / len(buyers)
+            W = W + chance * (came - W)
+            self.gains.append(np.diff(W))
 
     def worth(self, i, n):
         """What one more of [i] brings by the end, n held already."""
@@ -98,9 +85,17 @@ class Bot:
         k = int(x)
         if k >= GRID:
             return 0.0
-        gains = self.gains[r]
+        gains = self.gains[self.hours][r]
         after = gains[min(k + 1, GRID - 1)]
         return (gains[k] + (x - k) * (after - gains[k])) / self.unit[r]
+
+    def most(self, i, n, price, room, sign):
+        """The most of [i], up to room, to buy (sign 1) or sell (-1) at [price] with n held: while the next is worth it."""
+        lo, hi = 0, int(room) + 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            lo, hi = (mid, hi) if sign * (self.worth(i, n + sign * mid) - price) >= 0 else (lo, mid)
+        return lo
 
     # ---- craft ----
 
@@ -142,17 +137,16 @@ class Bot:
             crowd = max(1, int(LARGEST * q["limit"] / 8))
             keep = self.now * (1 - TAX if q["guide"] >= 50 else 1)
             for bid, room in sorted(((q["people_bid"] or 0, crowd), (q["bid"] or 0, q["bots_buy_left"])), reverse=True):
-                n = most(lambda n: bid * keep - self.worth(i, left - n), min(room, left)) if bid else 0
+                n = self.most(i, left, bid * keep, min(room, left), -1) if bid else 0
                 if n:
                     gain += n * (bid * keep - self.worth(i, left - n / 2))
                     left, price = left - n, bid
             if price:
                 offers.append((gain, 0, {"sell": i, "amount": int(have[i]) - left, "price": int(price)}))
             ask = q["book_ask"] or 0
-            if left and 0 < ask < 1.08 * q["guide"]:
+            if left and 0 < ask < 1.08 * q["guide"]:  # level with the bots, it sells first to a player who meets their ask
                 n = min(left, crowd)
-                chance = PLAYERS * min(4, q["limit"] / 10_000) ** 0.5 / 144 * (1.08 - ask / q["guide"]) / 0.11
-                gain = n * (ask * keep - self.worth(i, left - n / 2)) * chance
+                gain = players(q) * (1.08 - ask / q["guide"]) / 0.11 * n * (ask * keep - self.worth(i, left - n / 2))
                 if gain > 0:
                     offers.append((gain, 0, {"sell": i, "amount": n, "price": int(ask)}))
         return offers
@@ -232,20 +226,19 @@ class Bot:
         if self.planned is None or self.planned - view.minutes_left >= PLAN:
             self.plan(view, coins + sum(n * view.market[i]["guide"] for i, n in have.items()))
             self.planned = view.minutes_left
-        hours = view.minutes_left / 60
-        self.now = self.coin(hours)
-        self.gains = np.diff(self.W[min(len(self.W) - 1, math.ceil(hours))])
+        self.hours = math.ceil(view.minutes_left / 60)
+        self.now = self.coin(view.minutes_left / 60)
         crafts, coins = self.craft(view, have, coins)
         acts += crafts
         offers = self.sales(view, have) + self.purchases(view, dict(have), coins)
-        busy = {}
+        side, made = {}, 0
         for gain, cost, offer in sorted(offers, key=lambda o: -o[0]):
             item = offer.get("buy", offer.get("sell"))
-            if len(busy) and sum(len(x) for x in busy.values()) == SLOTS:
+            if made == SLOTS:
                 break
-            if cost > coins or busy.get(item, [cost > 0])[0] != (cost > 0):
-                continue  # it never trades with itself
-            busy.setdefault(item, []).append(cost > 0)
+            if cost > coins or side.setdefault(item, cost > 0) != (cost > 0):
+                continue  # out of coins, or against its own offer
             coins -= cost
+            made += 1
             acts.append(offer)
         return acts
