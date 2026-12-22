@@ -19,7 +19,7 @@ import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.update.flag.context.Graphics
+import core.game.world.map.build.LandscapeParser
 import core.tools.RandomFunction
 import org.rs09.consts.NPCs
 
@@ -68,6 +68,10 @@ object EvilTwin {
     const val DOOR = 14982
     const val PANEL = 14978
     private const val CLAW = 14976
+    /** The red mark on the floor under the claw, the room's own scenery (OSRS: Evil claw, 20811 and its target 20812). */
+    private const val MARK = 14977
+    /** The claw drops open, closes and goes up: the claw's own (its idle 3998 is of the same frames). */
+    private const val CLAW_GRAB = 4000
     private val CLAW_HOME = Location.create(1870, 5132, 0)
     private val MOLLY_AT = Location.create(1860, 5136, 0)
     private val ARRIVE = Location.create(1862, 5136, 0)
@@ -88,6 +92,9 @@ object EvilTwin {
     fun enter(player: Player, look: Int): Location {
         val region = RandomEventInstance.create(player, RandomEventInstance.REGION_EVIL_TWIN)
         RandomEventInstance.spawn(region, NPC(NPCs.MOLLY_3892 + look), local(player, MOLLY_AT), Direction.EAST)
+        // a floor mark without options is only in the client's map: put in the server's copy too, or it can't be moved with the claw
+        val rest = local(player, CLAW_HOME)
+        LandscapeParser.flagScenery(RegionManager.getRegionChunk(rest), rest.chunkOffsetX, rest.chunkOffsetY, Scenery(MARK, rest, 22, 0), true, true)
         // The twin and four civilians with other looks wander the pen.
         val others = (0 until LOOKS).filter { it != look }.shuffled().take(4)
         val pen = (PEN_SW.x..PEN_NE.x).flatMap { x -> (PEN_SW.y..PEN_NE.y).map { y -> local(player, Location.create(x, y, 0)) } }
@@ -126,7 +133,6 @@ object EvilTwin {
         val from = local(player, VIEW_FROM); val at = local(player, VIEW_AT)
         camera.panTo(from.x, from.y, 1100, 100)
         camera.rotateTo(at.x, at.y, 300, 100)
-        mark(player)
     }
 
     private fun closePanel(player: Player) {
@@ -152,8 +158,8 @@ object EvilTwin {
         return local(player, Location.create(c[0], c[1], 0))
     }
 
-    /** The glowing mark on the floor under the claw. */
-    private fun mark(player: Player) = sendGraphics(Graphics(1243), clawTile(player))
+    /** The claw or its mark on [tile]. */
+    private fun part(id: Int, tile: Location): Scenery? = RegionManager.getObject(tile.x, tile.y, tile.z, id)
 
     fun button(player: Player, button: Int) {
         val c = getAttribute(player, ATTR_CLAW, intArrayOf(CLAW_HOME.x, CLAW_HOME.y))
@@ -164,11 +170,11 @@ object EvilTwin {
         }
         val (dx, dy) = step(button) ?: return
         c[0] = (c[0] + dx).coerceIn(PEN_SW.x, PEN_NE.x)
-        c[1] = (c[1] + dy).coerceIn(PEN_SW.y, PEN_NE.y)
+        c[1] = (c[1] + dy).coerceIn(PEN_SW.y, CLAW_HOME.y) // its rest is a row nearer the panel than the suspects start
         setAttribute(player, ATTR_CLAW, c)
-        val claw = getScenery(before)
-        if (claw != null && claw.id == CLAW) SceneryBuilder.replace(claw, claw.transform(CLAW, claw.rotation, clawTile(player)))
-        mark(player)
+        val tile = clawTile(player)
+        if (tile == before) return
+        for (id in intArrayOf(CLAW, MARK)) part(id, before)?.let { SceneryBuilder.replace(it, it.transform(id, it.rotation, tile), true, true) }
     }
 
     private fun grab(player: Player) {
@@ -176,7 +182,7 @@ object EvilTwin {
         val tile = clawTile(player)
         val look = look(player)
         val caught = findLocalNPCs(player, (0 until LOOKS).map { suspectFor(it) }.toIntArray()).firstOrNull { it.location == tile }
-        getScenery(tile)?.let { if (it.id == CLAW) animateScenery(player, it, 4041) }
+        part(CLAW, tile)?.let { animateScenery(player, it, CLAW_GRAB) }
         lock(player, 3)
         queueScript(player, 3, QueueStrength.SOFT) {
             val molly = NPC(NPCs.MOLLY_3892 + look)
