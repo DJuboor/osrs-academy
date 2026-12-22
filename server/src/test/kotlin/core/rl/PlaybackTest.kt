@@ -137,12 +137,16 @@ class PlaybackTest {
             val come = mapOf("a" to tiles(350), "n" to mapOf("1" to listOf(9013, 350, 1), "2" to listOf(9010, 90, 1), "3" to listOf(9010, 90, 1), "4" to listOf(9015, 1200, 1)))
             val frames = listOf(first, come) + List(6) { mapOf("a" to tiles(350)) } +
                 (mapOf("a" to tiles(350), "e" to listOf(listOf("s", 1, 0, 2, -1, 0, -1), listOf("s", 4, 0, 2, -1, 0, -1)))) + List(40) { mapOf("a" to tiles(0)) }
+            var stray: core.game.node.entity.npc.NPC? = null
             try {
                 k.tool("env_playback", "record" to mapOf("task" to "zuk", "frames" to frames), "players" to names)
+                // one of the world's own in the arena: its death is the world's to end, its place then the next one's
+                stray = core.game.node.entity.npc.NPC(9010, k.p(names.first()).location.transform(2, 2, 0)).also { it.init() }
                 k.tool("env_playback", "ticks" to 8)
                 val view = platform.rl.Playback.view(names)!!
                 fun npcs() = view.visible.keys.filterIsInstance<core.game.node.entity.npc.NPC>()
                 assertEquals(listOf(9013, 9010, 9010, 9015), npcs().map { it.id })
+                assertEquals(false, stray in npcs(), "a record's monsters are made for it")
                 assertEquals(4, npcs().filter { it.isActive }.map { it.index }.toSet().size, "each its own place in the world")
                 assertEquals(content.minigame.inferno.Inferno.seq(7592), view.casts[npcs().first()], "Jad's magic attack")
                 val zuk = npcs().last()
@@ -151,6 +155,7 @@ class PlaybackTest {
                 k.tool("env_playback", "ticks" to 40)
                 assertEquals(listOf(9010, 9010, 9015), npcs().map { it.id }, "the dead Jad gone")
             } finally {
+                stray?.clear()
                 k.tool("env_playback", "end" to true, "players" to names)
                 k.tool("env_logout", "players" to names)
             }

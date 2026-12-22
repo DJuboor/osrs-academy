@@ -218,7 +218,8 @@ object Playback {
         }
         val e: Entity = if (id < 0) r.players.getOrNull(r.actors.count { it is Player }) ?: throw ToolError("record: more players than seats") else {
             val taken = r.actors.filterIsInstance<NPC>().toSet()
-            val own = r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
+            // the caves' monsters are all made for the record: one the world would end gives its name to the next as it falls
+            val own = if (r.task == "zuk" || r.task == "jad") null else r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
                 ?: Repository.npcs.filter { it.id == id && it !in taken && it.location.z == at.z && it.location.withinDistance(at, 32) }.minByOrNull { it.location.getDistance(at) }
             // the Inferno's own behaviour takes away a monster of no live run: a stand-in has none
             (own ?: StandIn(id, at).also { if (r.task == "zuk") it.behavior = STILL; it.init(); r.made.add(it) }).also {
