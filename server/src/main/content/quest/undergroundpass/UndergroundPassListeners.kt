@@ -34,15 +34,16 @@ class UndergroundPassListeners : InteractionListener {
         val BRIDGE_WEST = Location(2441, 9716, 0)
         val SWING_WEST = Location(2460, 9692, 0)      // the rope swing spans 2461-2463 at y 9692
         val SWING_EAST = Location(2465, 9692, 0)
+        val WELL_TOP = Location(2418, 9674, 0)          // beside the well (2004)
         val BELOW_WELL = Location(2419, 9657, 0)
         val TUNNEL_EXIT = Location(2371, 9646, 0)        // where the dug tunnel comes out, the pocket north of the ledge
         val LEDGE_NORTH = Location(2373, 9644, 0)       // the ledge runs down x 2374 from y 9644 to 9639
         val LEDGE_SOUTH = Location(2373, 9638, 0)
-        /** Tunnels and pipes bore through the rock: the object's tile -> the two mouths. */
+        /** The unicorn's tunnel (2004 and OSRS): one end is by its cage, y 9611, the other by the temple, y 9665. */
+        val UNICORN_TUNNEL_CAGE = Location(2401, 9610, 0)
+        val UNICORN_TUNNEL_TEMPLE = Location(2371, 9666, 0)
+        /** Pipes bore through the rock: the object's tile -> the two mouths. */
         val BORES = mapOf(
-            Location(2375, 9611, 0) to (Location(2375, 9610, 0) to Location(2375, 9617, 0)), Location(2376, 9611, 0) to (Location(2376, 9610, 0) to Location(2375, 9617, 0)),
-            Location(2400, 9611, 0) to (Location(2400, 9610, 0) to Location(2400, 9619, 0)), Location(2401, 9611, 0) to (Location(2401, 9610, 0) to Location(2400, 9619, 0)),
-            Location(2370, 9665, 0) to (Location(2372, 9659, 0) to Location(2371, 9667, 0)), Location(2371, 9665, 0) to (Location(2372, 9659, 0) to Location(2371, 9667, 0)),
             Location(2388, 9605, 0) to (Location(2387, 9605, 0) to Location(2395, 9605, 0)),
             Location(2413, 9605, 0) to (Location(2412, 9605, 0) to Location(2419, 9605, 0)), Location(2418, 9605, 0) to (Location(2412, 9605, 0) to Location(2419, 9605, 0)),
         )
@@ -127,6 +128,12 @@ class UndergroundPassListeners : InteractionListener {
         // Rocks to climb over, everywhere in the pass
         on(intArrayOf(SceneryObj.ROCKSLIDE_3309, SceneryObj.PILE_OF_ROCKS_3265, SceneryObj.ROCKPILE_3307, SceneryObj.ROCK_PILE_3343, SceneryObj.PROTRUDING_ROCKS_3365, 3927),
             IntType.SCENERY, "climb-over", "climb") { player, node ->
+            if (node.id == SceneryObj.ROCKPILE_3307) {   // the mud under the well: back up into it and out at the top
+                animate(player, 828)
+                sendMessage(player, "You climb up into the pipe...")
+                runTask(player, 1) { teleport(player, WELL_TOP); sendMessage(player, "...and out of the well.") }
+                return@on true
+            }
             if (RegicideListeners.climbOutOfPit(player, node)) return@on true   // Isafdar's leaf-trap pits share the rocks' id
             stepOver(player, node.asScenery())
             return@on true
@@ -341,12 +348,10 @@ class UndergroundPassListeners : InteractionListener {
         }
 
         // The cells: pick a lock to get inside; the first cell's floor hides a tunnel
-        // The cells are reached along their east face (x 2394); the first cell's door at 2393 lets you into its floor at 2393,9652
         on(SceneryObj.CAGE_3266, IntType.SCENERY, "pick-lock") { player, node ->
             if (thievingRoll(player, 1)) {
                 sendMessage(player, "You pick the lock and slip through the cell door.")
-                val l = node.location
-                teleport(player, if (player.location.x >= l.x + 1 || player.location.y >= 9655) Location(l.x, 9652, 0) else Location(2394, 9656, 0))
+                handleAutowalkDoor(player, node.asScenery())
             } else sendMessage(player, "You fail to pick the lock.")
             return@on true
         }
@@ -398,16 +403,18 @@ class UndergroundPassListeners : InteractionListener {
         on(SceneryObj.CAGE_3268, IntType.SCENERY, "pick-lock") { player, node ->
             when {
                 getStatLevel(player, Skills.THIEVING) < 50 -> sendMessage(player, "You need a Thieving level of 50 to pick this lock.")
-                thievingRoll(player, 50) -> { sendMessage(player, "You pick the lock and slip through."); stepOver(player, node.asScenery(), 819, 45) }
+                thievingRoll(player, 50) -> { sendMessage(player, "You pick the lock and slip through."); handleAutowalkDoor(player, node.asScenery()) }
                 else -> sendMessage(player, "You fail to pick the lock.")
             }
             return@on true
         }
         on(SceneryObj.CAGE_3268, IntType.SCENERY, "search") { player, _ -> sendMessage(player, "The gate is locked. A skilled thief could pick it."); return@on true }
         setDest(IntType.SCENERY, intArrayOf(SceneryObj.OBSTACLE_PIPE_3237), "squeeze-through") { entity, node -> mouth(entity.location, node.location) }
-        setDest(IntType.SCENERY, intArrayOf(SceneryObj.TUNNEL_3218, SceneryObj.TUNNEL_3219), "pass-through") { entity, node -> mouth(entity.location, node.location) }
         on(SceneryObj.OBSTACLE_PIPE_3237, IntType.SCENERY, "squeeze-through") { player, node -> bore(player, node.asScenery(), SQUEEZE, 90); return@on true }
-        on(intArrayOf(SceneryObj.TUNNEL_3218, SceneryObj.TUNNEL_3219), IntType.SCENERY, "pass-through") { player, node -> bore(player, node.asScenery(), 819, 90); return@on true }
+        on(intArrayOf(SceneryObj.TUNNEL_3218, SceneryObj.TUNNEL_3219), IntType.SCENERY, "pass-through") { player, node ->
+            teleport(player, if (node.location.y < 9650) UNICORN_TUNNEL_TEMPLE else UNICORN_TUNNEL_CAGE)
+            return@on true
+        }
 
         // The caged unicorn: a loose railing, a boulder, and what is left of its horn
         on(SceneryObj.CAGE_3267, IntType.SCENERY, "search") { player, _ ->

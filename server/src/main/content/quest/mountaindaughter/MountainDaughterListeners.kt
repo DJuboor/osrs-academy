@@ -99,6 +99,9 @@ class MountainDaughterListeners : InteractionListener {
         const val SWAMP = 5883
         val ROOTS = intArrayOf(5885, 5886)
         val ROCK_TENT_DOORS = intArrayOf(5891, 5893)
+        /** The rock's tent: its doors stand on this row, on its north edge, so a player at them from within stands on it too. */
+        const val ROCK_TENT_ROW = 3665
+        private val ROCK_TENT_DOORWAY = listOf(Location.create(2799, ROCK_TENT_ROW, 0), Location.create(2800, ROCK_TENT_ROW, 0))
         const val ANCIENT_ROCK = 5895
         const val ANCIENT_ROCK_SPLIT = 5896
         const val POOL = 5897
@@ -174,9 +177,14 @@ class MountainDaughterListeners : InteractionListener {
         }
 
         /** Out of the ancient rock's tent, the way you came. */
-        fun leaveRockTent(player: Player) {
-            val out = Location.create(player.location.x, 3666, 0)
-            AgilityHandler.forceWalk(player, -1, player.location, out, Animation.create(819), 10, 0.0, null)
+        fun leaveRockTent(player: Player) = passRockTentDoor(player, ROCK_TENT_ROW + 1)
+
+        /** Through the tent's flaps to row [y]: both stand open (the cache's 5892 and 5894, on the same tiles) while the player walks through. */
+        private fun passRockTentDoor(player: Player, y: Int) {
+            for (tile in ROCK_TENT_DOORWAY) getScenery(tile)?.let { if (it.id in ROCK_TENT_DOORS) replaceScenery(it, it.id + 1, 3) }
+            lock(player, 3)
+            player.walkingQueue.reset()
+            player.walkingQueue.addPath(player.location.x, y)
         }
 
         /** The screen goes dark and comes back on another tile: the transcripts' "screen fades out and in". */
@@ -340,7 +348,7 @@ class MountainDaughterListeners : InteractionListener {
 
         // The ancient rock's tent and its guard
         on(ROCK_TENT_DOORS, IntType.SCENERY, "go-through") { player, _ ->
-            val inside = player.location.y < 3665
+            val inside = player.location.y <= ROCK_TENT_ROW
             when {
                 inside && inInventory(player, HALF_ROCK) -> {
                     val guard = findLocalNPC(player, GUARD_ROCK)
@@ -358,7 +366,7 @@ class MountainDaughterListeners : InteractionListener {
                 }
                 else -> {
                     sendMessage(player, "You go into the peculiar looking tent.")
-                    AgilityHandler.forceWalk(player, -1, player.location, Location.create(player.location.x, 3664, 0), Animation.create(819), 10, 0.0, null)
+                    passRockTentDoor(player, ROCK_TENT_ROW)
                 }
             }
             return@on true

@@ -21,7 +21,7 @@ public final class EntranaObjectPlugin extends OptionHandler {
 	/**
 	 * Represents the location to teleport to.
 	 */
-	private static final Location LOCATION = Location.create(3208, 3764, 0);// magic door
+	private static final Location LOCATION = Location.create(3250, 3772, 0);// magic door: the same tile in 2004 and OSRS (it was 3208, 3764)
 
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {

@@ -161,6 +161,11 @@ public final class ShieldArravPlugin extends OptionHandler {
 			player.getInterfaceManager().open(MESSAGE_COMPONENT);
 			break;
 		case 2398:
+			if (player.getLocation().getY() < ((Scenery) node).getLocation().getY()) { // academy: from inside the store it opens without the key (2004)
+				player.getPacketDispatch().sendMessage("You slip out through the door.");
+				ContentAPIKt.handleAutowalkDoor(player, (Scenery) node);
+				return true;
+			}
 			if (quest.getStage(player) == 60 && ShieldofArrav.isBlackArmMission(player) && !content.quest.KeyRing.hasKey(player, ShieldofArrav.KEY.getId())) { // academy: or on the steel key ring
 				// academy: a lone Black Arm recruit forces the lock (this is mostly a one-player world; the door used to send them
 				// to find a Phoenix member with the key); the Weaponsmaster inside still stands in the way
