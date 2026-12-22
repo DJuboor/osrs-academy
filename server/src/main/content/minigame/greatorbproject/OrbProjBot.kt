@@ -3,7 +3,6 @@ package content.minigame.greatorbproject
 import content.minigame.greatorbproject.OrbProjUtils.guildStartLoc
 import core.api.Container
 import core.api.EquipmentSlot
-import core.api.findLocalNPC
 import core.api.replaceSlot
 import core.game.bots.AIPBuilder
 import core.game.bots.AIPlayer
@@ -14,12 +13,18 @@ import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.node.entity.player.Player
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import org.rs09.consts.Scenery
+import platform.bots.minigames.Competence
+import platform.bots.minigames.Levels
 import kotlin.math.abs
 
 /**
@@ -49,10 +54,17 @@ class OrbProjBot : Script() {
     private var isAlchingThisRound = false
     private var alchActionDelay = 0
 
-    // variables to keep bot on task and not distracted every tick
-    private var currentTaskDuration = 0
-    private var currentTarget: NPC? = null
-    private var currentActionType = -1 // 0 = attract, 1 = repel
+    // how good a player it is: its pace, and how often it misjudges
+    var competence = Competence.AVERAGE
+
+    // the orb it is on, which way it is moving it, and where it stands for that
+    private var target: OrbProjRound.StackedOrb? = null
+    private var attracting = true
+    private var spot: Location? = null
+    private var stuck = 0
+    private var age = 0
+    private var lastOrbLocation: Location? = null
+    private var pause = 0
 
     // ---------------------------------------------------------------------------
     // bot lifecycle tick
@@ -68,6 +80,7 @@ class OrbProjBot : Script() {
         // The session gets set to null if all the players leave and only bots are remaining.
         if (session == null && (gameCompleted || gameTerminated)) {
             this.running = false
+            TARGETS.remove(bot)
             return
         }
 
@@ -102,6 +115,7 @@ class OrbProjBot : Script() {
         // roll for a 2% chance the bot is useless this round
         if (session != null && session.currentAltarIndex != roundTracker) {
             roundTracker = session.currentAltarIndex
+            forget()
             isAlchingThisRound = RandomFunction.random(100) < 2
         }
 
@@ -132,195 +146,108 @@ class OrbProjBot : Script() {
     // ---------------------------------------------------------------------------
 
     private fun botAction(session: OrbProjSession) {
-
-        // get team. if there is no team, return early
         val team = bot.getAttribute(OrbProjUtils.ATTR_GOP_TEAM, Team.NONE)
         if (team == Team.NONE || attractorId == -1) return
+        val round = session.currentRound ?: return
+        val zone = session.altarScoreZones[session.currentAltarIndex] ?: return
+        val center = Location.create((zone.northEastX + zone.southWestX) / 2, (zone.southWestY + zone.northEastY) / 2, 0)
 
-        // get locations
-        val scoreZone = session.altarScoreZones[session.currentAltarIndex]
-        val altarCenter = scoreZone?.let {
-            Location.create((it.northEastX + it.southWestX) / 2, (it.southWestY + it.northEastY) / 2, 0)
+        // its own speed: a novice stands a while between orbs, a sharp player is on the next one at once
+        if (pause > 0) { pause--; return }
+
+        // on with the orb in hand until it is home, taken, or going nowhere
+        val orb = target
+        if (orb != null) {
+            val holder = round.holder(orb)
+            val out = orb in round.orbsOf(if (attracting) team else other(team))
+            val here = orb.primary.location
+            if (here != lastOrbLocation) { stuck = 0; lastOrbLocation = here } else if (bot.location == spot) stuck++
+            val beaten = !attracting && here.getDistance(center) > 9
+            if (out && !beaten && (holder == null || holder == bot) && stuck < 6 && age++ < 40) { work(orb, zone, round); return }
+            forget()
+            pause = competence.reaction.random() - 1
+            return
         }
 
-        // get nearest team and enemy orbs
-        val teamOrb = api.getNearestNode(if (team == Team.GREEN) "Green orb" else "Yellow orb") as? NPC
-        val enemyOrb = api.getNearestNode(if (team == Team.GREEN) "Yellow orb" else "Green orb") as? NPC
-
-        // find the nearest barrier
-        val barrier = api.getNearestNode("barrier")
-
-        // continue current task
-        if (currentTaskDuration > 0
-            && currentTarget != null
-            && currentTarget!!.isActive) {
-            if (currentTarget!!.location == null
-                || currentTarget!!.id !in OrbProjUtils.greenOrbs + OrbProjUtils.yellowOrbs) {
-                currentTaskDuration = 0
-            } else {
-                currentTaskDuration--
-                when (currentActionType) {
-                    0 -> attractOrb(currentTarget!!, altarCenter)
-                    1 -> if (canRepel) repelOrb(currentTarget!!, altarCenter)
-                }
-                return
-            }
-        }
-
-        // roll for initiative.
-        // 70% chance attract
-        // 15% chance to repel
-        // 5% chance move towards altar center
-        // 5% chance to create barrier
-        // 5% chance to destroy barrier
+        // now and then it wanders off, builds a barrier or breaks one instead
         val action = RandomFunction.random(100)
-
-        // sets the bots task, target, and duration where applicable
-        if (teamOrb != null && enemyOrb != null) {
-            when (action) {
-                in 0..69 -> { // attract
-                    currentTarget = teamOrb
-                    currentActionType = 0
-                    currentTaskDuration = RandomFunction.random(6, 7)
-                    attractOrb(teamOrb, altarCenter)
-                }
-                in 70..84 -> { // repel
-                    if (canRepel) {
-                        currentTarget = enemyOrb
-                        currentActionType = 1
-                        currentTaskDuration = RandomFunction.random(6, 7)
-                        repelOrb(enemyOrb, altarCenter)
-                    }
-                }
-                in 85..89 -> { // move to some random location
-                    if (altarCenter != null) {
-                        val diffX = RandomFunction.random(-4, 4)
-                        val diffY = RandomFunction.random(-4, 4)
-                        api.walkTo(altarCenter.transform(diffX, diffY, 0))
-                    }
-                    currentTaskDuration = 3
-                }
-                in 90..94 -> { // create barrier at current location
-                    if (canBarrier) {
-                        api.interact(bot, Item(barrierGenId), "make-barrier")
-                    }
-                }
-                in 95..100 -> { // try to destroy nearest barrier
-                    if (canBarrier) {
-                        api.interact(bot, barrier, "destroy")
-                    }
-                }
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------------------
-    // attract an orb toward the altar
-    // ---------------------------------------------------------------------------
-
-    // tracks how many consecutive ticks bot has been locked onto this orb without it moving. used to trigger a reposition.
-    private var attractTicksWithoutProgress = 0
-    private var lastOrbLocation: Location? = null
-
-    private fun attractOrb(baseOrb: NPC, altarCenter: Location?) {
-        // equip the attract wand
-        equipWand(attractorId)
-
-        // find the orb visible to the bot based on its equipped wand
-        val team = bot.getAttribute(OrbProjUtils.ATTR_GOP_TEAM, Team.NONE)
-        val wantedId = if (team == Team.GREEN) OrbProjUtils.greenOrbs[1] else OrbProjUtils.yellowOrbs[1]
-        val orb = getVisibleOrb(baseOrb, wantedId)
-
-        // prevent interacts with the inactive orbs
-        if (orb.id == NPCs.GREEN_ORB_8026 || orb.id == NPCs.YELLOW_ORB_8022) {
-            return
-        }
-
-        val orbLoc = orb.location
-        val dist   = api.distance(bot, orb)
-        val hasLOS = CombatSwingHandler.isProjectileClipped(bot, orb, false)
-
-        // if bot has no LOS or too far, strafe tangentially to find LOS
-        if (!hasLOS || dist > 10) {
-            // build a vector from the bot toward the orb, then take the perpendicular
-            val dx = orbLoc.x - bot.location.x
-            val dy = orbLoc.y - bot.location.y
-            // pick one of the perpendicular candidates (+ or -)
-            val (perpX, perpY) = if (RandomFunction.nextBool()) Pair(dy, -dx) else Pair(-dy, dx)
-            val norm = maxOf(abs(perpX), abs(perpY), 1)
-            // strafe 2 tiles in the chosen direction
-            val strafe = bot.location.transform((perpX / norm) * 2, (perpY / norm) * 2, 0)
-            api.walkTo(strafe)
-            attractTicksWithoutProgress = 0
-            return
-        }
-
-        // if the orb is close, move towards altar and try to attract it again
-        if (dist <= 1.5 && altarCenter != null) {
-            val dx = (altarCenter.x - orbLoc.x).coerceIn(-1, 1)
-            val dy = (altarCenter.y - orbLoc.y).coerceIn(-1, 1)
-            // walk 3 tiles past the altar center so the bot drags the orb through the scoring zone
-            val pullTarget = altarCenter.transform(dx * 3, dy * 3, 0)
-            if (bot.location.getDistance(pullTarget) > 1) {
-                api.walkTo(pullTarget)
-                attractTicksWithoutProgress = 0
-                return
+        val slip = (competence.mistakeRate * 100).toInt()
+        when {
+            action < slip -> { api.walkTo(center.transform(RandomFunction.random(-4, 4), RandomFunction.random(-4, 4), 0)); pause = 3; return }
+            action < slip + 3 && canBarrier -> { api.interact(bot, bot.inventory.get(bot.inventory.getSlot(Item(barrierGenId))), "make-barrier"); pause = 2; return }
+            action < slip + 6 && canBarrier -> {
+                val theirs = if (team == Team.GREEN) Scenery.BARRIER_38378 else Scenery.BARRIER_38377
+                val barrier = api.getNearestNode(theirs, true)
+                if (barrier != null && barrier.location.withinDistance(bot.location, 6)) { api.interact(bot, barrier, "destroy"); pause = 2; return }
             }
         }
 
-        // reposition if the orb hasn't moved in ~6 ticks
-        if (orbLoc == lastOrbLocation) {
-            attractTicksWithoutProgress++
-        } else {
-            lastOrbLocation = orbLoc
-            attractTicksWithoutProgress = 0
-        }
-
-        if (attractTicksWithoutProgress >= 6) {
-            attractTicksWithoutProgress = 0
-            // walk to a random offset around the orb to try again
-            val diffX = RandomFunction.random(-3, 4)
-            val diffY = RandomFunction.random(-3, 4)
-            api.walkTo(orbLoc.transform(diffX, diffY, 0))
-            return
-        }
-
-        // attract
-        api.interact(bot, orb, "attract")
+        // an orb of its own that nobody has a wand on and no other bot is after; with none left, or by choice now and then,
+        // the enemy orb nearest home, to send it away
+        val claimed = session.participants.filter { it !== bot }.mapNotNull { TARGETS[it] }
+        fun free(of: Team) = round.orbsOf(of).filter { round.holder(it) == null && it !in claimed }
+        val mine = free(team).minByOrNull { it.primary.location.getDistance(bot.location) }
+        // in the last 30 seconds a wand works on its own team's orbs alone
+        val theirs = if (canRepel && session.ticksRemaining >= 50) free(other(team)).minByOrNull { it.primary.location.getDistance(center) } else null
+        val pick = if (theirs != null && (mine == null || RandomFunction.random(100) < 15)) theirs else mine ?: return
+        forget()
+        target = pick
+        TARGETS[bot] = pick
+        attracting = pick.team == team
+        spot = null
+        work(pick, zone, round)
     }
 
-    // ---------------------------------------------------------------------------
-    // repel an enemy orb away from the altar
-    // ---------------------------------------------------------------------------
+    private fun other(team: Team) = if (team == Team.GREEN) Team.YELLOW else Team.GREEN
 
-    private fun repelOrb(baseOrb: NPC, altarCenter: Location?) {
-        // equip the repel wand
-        equipWand(repellerId)
+    private fun forget() { target = null; spot = null; stuck = 0; age = 0; lastOrbLocation = null; TARGETS.remove(bot) }
 
-        // find the orb visible to the bot based on its equipped wand
-        val team = bot.getAttribute(OrbProjUtils.ATTR_GOP_TEAM, Team.NONE)
-        val wantedId = if (team == Team.GREEN) OrbProjUtils.greenOrbs[2] else OrbProjUtils.yellowOrbs[2]
-        val orb = getVisibleOrb(baseOrb, wantedId)
-
-        // prevent interacts with the inactive orbs
-        if (orb.id == NPCs.GREEN_ORB_8026 || orb.id == NPCs.YELLOW_ORB_8022) {
-            return
-        }
-
-        // walk towards altar center
-        val diffX = RandomFunction.random(-2, 3)
-        val diffY = RandomFunction.random(-2, 3)
-        if (altarCenter != null) {
-            api.walkTo(altarCenter.transform(diffX, diffY, 0))
-        }
-
-        // repel
-        api.interact(bot, orb, "repel")
+    /** To the place the wand moves [orb] the right way from, and the wand on it. */
+    private fun work(orb: OrbProjRound.StackedOrb, zone: ZoneBorders, round: OrbProjRound) {
+        equipWand(if (attracting) attractorId else repellerId)
+        if (round.holder(orb) == bot && stuck == 0) return // it is on its way
+        val stand = spot?.takeIf { stuck < 4 } ?: standFor(orb.primary.location, zone).also { spot = it }
+        if (stand == null) { forget(); return }
+        if (bot.location != stand) { api.walkTo(stand); if (stuck >= 4) stuck = 0; return }
+        api.interact(bot, if (attracting) orb.attract else orb.repel, if (attracting) "attract" else "repel")
     }
 
-    // find the actual layer in the stack of orbs that is currently visible to this bot
-    private fun getVisibleOrb(baseOrb: NPC, wantedOrbId: Int): NPC {
-        return findLocalNPC(bot, wantedOrbId) ?: baseOrb
+    /**
+     * Where to stand for the orb at [at]: the nearest tile, by the walk and the pull together, that it can be seen from and
+     * that takes it over the altar's zone (an orb moves a tile a tick straight at the wand, corner to corner first), or for
+     * an enemy orb the nearest tile that sends it off. A poor player settles for the altar's other side by eye.
+     */
+    private fun standFor(at: Location, zone: ZoneBorders): Location? {
+        val cx = (zone.northEastX + zone.southWestX) / 2; val cy = (zone.southWestY + zone.northEastY) / 2
+        if (attracting && RandomFunction.random(100) < competence.mistakeRate * 200) {
+            val guess = Location.create(cx + Integer.signum(cx - at.x) * RandomFunction.random(3, 5), cy + Integer.signum(cy - at.y) * RandomFunction.random(3, 5), 0)
+            if (RegionManager.isTeleportPermitted(guess)) return guess
+        }
+        var best: Location? = null
+        var least = Int.MAX_VALUE
+        for (x in cx - 8..cx + 8) for (y in cy - 8..cy + 8) {
+            val stand = Location.create(x, y, 0)
+            val walk = maxOf(abs(x - bot.location.x), abs(y - bot.location.y))
+            if (walk >= least || stand == at || stand.getDistance(at) > 9 || !RegionManager.isTeleportPermitted(stand)) continue
+            val pull = moves(at, stand, zone) ?: continue
+            if (walk + pull >= least || !CombatSwingHandler.isProjectileClipped(NPC(orbShape, stand), NPC(orbShape, at), false)) continue
+            best = stand; least = walk + pull
+        }
+        return best
+    }
+
+    /** Ticks for the orb at [from] to score (or, repelled, to be six tiles further off) with the wand at [stand]; null when it doesn't. */
+    private fun moves(from: Location, stand: Location, zone: ZoneBorders): Int? {
+        var at = from
+        for (n in 1..14) {
+            val way = if (attracting) 1 else -1
+            val next = at.transform(way * Integer.signum(stand.x - at.x), way * Integer.signum(stand.y - at.y), 0)
+            if (next == at || next == stand || !RegionManager.isTeleportPermitted(next)) return null
+            if (zone.insideBorder(next)) return if (attracting) n else null
+            at = next
+            if (!attracting && n >= 4) return n
+        }
+        return null
     }
 
     // ---------------------------------------------------------------------------
@@ -484,12 +411,16 @@ class OrbProjBot : Script() {
 
     companion object {
         var gameTerminated = false
+
+        /** The orb each bot is after: two on a side don't run for the same one. */
+        private val TARGETS = java.util.WeakHashMap<Player, OrbProjRound.StackedOrb>()
+        private const val orbShape = NPCs.GREEN_ORB_8026
         const val ALCH_ANIM = 713
         const val ALCH_GFX = 113
 
         // makes a new bot
-        fun newBot(team: Team){
-            val bot = spawn(guildStartLoc)
+        fun newBot(team: Team, competence: Competence = Competence.roll(), combat: Int? = null, runecrafting: Int = 99){
+            val bot = spawn(guildStartLoc, competence, combat, runecrafting)
             OrbProjLobby.joinLobby(bot, team)
         }
 
@@ -515,7 +446,7 @@ class OrbProjBot : Script() {
             intArrayOf(Items.SHADE_ROBE_546, Items.SHADE_ROBE_548, Items.AMULET_OF_MAGICT_10366), // shade robes
         )
 
-        fun spawn(loc: Location) : AIPlayer {
+        fun spawn(loc: Location, competence: Competence = Competence.roll(), combat: Int? = null, runecrafting: Int = 99) : AIPlayer {
             // create the bot
             val bot = AIPBuilder.create(loc)
             bot.isHighPriority = true
@@ -523,14 +454,10 @@ class OrbProjBot : Script() {
             // create the script
             val script = OrbProjBot()
 
-            // set script skills
-            script.skills[Skills.ATTACK] = RandomFunction.random(10, 99)
-            script.skills[Skills.STRENGTH] = RandomFunction.random(10, 99)
-            script.skills[Skills.DEFENCE] = RandomFunction.random(10, 99)
-            script.skills[Skills.HITPOINTS] = RandomFunction.random(10, 99)
-            script.skills[Skills.MAGIC] = 99
-            script.skills[Skills.RUNECRAFTING] = 99
-            script.skills[Skills.SLAYER] = 99
+            // set script skills: about the person's own, the guild's Runecrafting at least
+            script.competence = competence
+            script.skills.putAll(Levels.combat(combat?.let { Levels.centreFor(it) } ?: RandomFunction.random(10, 99)))
+            script.skills[Skills.RUNECRAFTING] = Levels.around(runecrafting, 15).coerceAtLeast(50)
 
             // set script equipment
             val outfit = botOutfits.random()
