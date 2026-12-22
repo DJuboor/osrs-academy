@@ -2,6 +2,7 @@
 // replay's room and camera hold steady from wave to wave.
 import { getMapSquareId } from "../rs/map/MapFileIndex";
 import { MapManager, MapSquare } from "../mapviewer/MapManager";
+import { arenaOf } from "./Arena";
 import { key, sideOnPartner } from "./Partner";
 import run from "./testdata/zuk-waves.json";
 
@@ -65,4 +66,12 @@ test("a rocky support worn down builds the arena's square again without taking i
         builds++;
     }
     expect(builds).toBe(3); // ticks 57, 99 and 115
+});
+
+test("a Bench arena is drawn alone, and a fight in the open with the world about it", () => {
+    const at = (x: number, y: number) => ({ e: [{ n: "a", x, y, z: 0 }], n: [] });
+    const zuk = [at(2271, 5330), at(2275, 5350)] as any;
+    expect(arenaOf({ kind: "bench", task: "zuk" }, zuk)).toEqual(new Set([getMapSquareId(35, 83)]));
+    expect(arenaOf({ kind: "bench", task: "wilderness" }, zuk)).toBeUndefined();
+    expect(arenaOf({ kind: "duel" }, zuk)).toBeUndefined();
 });

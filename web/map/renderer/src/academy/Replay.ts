@@ -5,6 +5,7 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
+import { arenaOf } from "./Arena";
 import { clayPiece, emptyRooms, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
@@ -678,6 +679,7 @@ export class Replay {
         for (const id of new Set(this.frames.flatMap((f) => (f.p ?? []).map((s) => s.id))))
             looks.push({ spot: id });
         this.players.prepare(looks);
+        this.renderer.mapManager.academyRoom = arenaOf(this.body!, this.frames);
         this.show(0);
         this.hold();
         this.follow = this.focus;
@@ -704,7 +706,7 @@ export class Replay {
         this.stopTap?.();
         this.renderer.canvas.removeEventListener("pointermove", this.point);
         this.renderer.canvas.removeEventListener("pointerleave", this.leave);
-        this.renderer.academyRoom = undefined;
+        this.renderer.mapManager.academyRoom = undefined;
         this.renderer.academyPlanes = throughFloor(3);
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
         if (this.locs || this.drawnBarriers) this.renderer.academySetLocs(undefined);
@@ -1813,10 +1815,6 @@ export class Replay {
         if (!this.held) this.lastYaw = undefined;
         if (this.focusHeld) this.snapToFocus();
         this.renderer.academyTurnOnly = this.held || this.focusHeld;
-        const task = this.body?.task;
-        // These instance templates share a map edge with unrelated rooms.
-        this.renderer.academyRoom = task === "corp" ? [46, 68]
-            : task === "castle-wars" && this.lookAt()[1] > 6000 ? [37, 148] : undefined;
         this.renderer.academyPlanes = this.floors ?? throughFloor(this.roofPlane());
         this.players.set(this.draws(now));
         return took;
