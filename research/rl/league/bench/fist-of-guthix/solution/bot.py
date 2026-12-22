@@ -9,11 +9,12 @@ game's projectile line) and where a step lands (`route`, the game's walk).
 
 Hunted: takes and wields a stone and runs to the house the hunter is farthest from, where a packet still pays. There
 it plays from a table worked out as the file loads (`hiding`): for each tile of its own and of the hunter's, the ticks
-a step there can expect to stay out of the hunter's line, against a hunter that comes for it and now and then takes its
-best step. Each tick it takes the step worth most: it stands while the hunter is far, goes round the house ahead of a
-hunter that comes round, and walks while a walk is worth enough, which restores its run energy. With ticks to spare it
-prefers the tiles nearer the Fist, whose packets are richer, and with the hunter far off it goes out to the Fist itself
-or changes houses. With no step worth taking it passes the house's barrier. It sits there a few ticks: a house gathers
+a step there can expect to stay out of the hunter's line, against a hunter that comes for it and now and then takes
+its best step. Each tick it takes the step worth most: it stands while the hunter is far, goes round the house ahead
+of a hunter that comes round, and walks while a walk is worth enough, which restores its run energy. With ticks to
+spare it prefers the tiles nearer the Fist, whose packets are richer, and with the hunter far off it goes out to the
+Fist itself or changes houses. Tired of a house, it breaks for another while the walls hide it, so the two do not lap
+one for long. With no step worth taking it passes the house's barrier. It sits there a few ticks: a house gathers
 nothing and lets it out only by the door it came in, so each tick it asks less of the tile outside, and when that is
 still in the hunter's line it takes the portal to another house. It prays against the blade beside it, else the
 hunter's bow, else its staff, bandages as soon as none of a bandage is wasted, and keeps the tele-orb for a freeze in
@@ -60,6 +61,7 @@ DARE = 12  # it gathers at the Fist with the hunter this far from there and from
 PATIENCE = 10  # the ticks it waits in a house at most
 HOP = 12  # it changes houses with the hunter this far off
 REST = 25  # and this many ticks after its last change
+TIRED, NEAR = 30, 6  # or after this many at one, once the walls hide it with the hunter this far off
 RICHER = 1.0  # what a charge more a packet is worth in the table's ticks, where it has a few to spare
 SPECIALS = (3, 5)  # the melee head's: claws, the dragon dagger
 MAXED = "99,99,99,99,99,99,99"
@@ -291,7 +293,7 @@ class Bot:
                 a["move"] = 9
             return
         if self.house is None:  # the house the hunter is farthest from, for its own way there
-            self.house = min(HOUSES, key=lambda h: cheb(me, h) - cheb(foe, h))
+            self.house, self.moved = min(HOUSES, key=lambda h: cheb(me, h) - cheb(foe, h)), view.tick
         hx, hy = self.house
         spot, him = MINE.get((me[0] - hx, me[1] - hy)), HIS.get((foe[0] - hx, foe[1] - hy))
         steps = 2 if s.running > 0.5 or fog[7] else 1
@@ -337,12 +339,15 @@ class Bot:
             self.going = False
 
     def hop(self, view, me, foe):
-        """Whether it sets out for another house: the hunter far enough off to be outrun, a while after its last change."""
-        if cheb(me, foe) < HOP or view.tick - self.moved < REST or view.self.run_energy < 0.3:
+        """Whether it sets out for another house: the hunter far enough off to be outrun, or a long while at this one and
+        the hunter behind its walls."""
+        here = view.tick - self.moved
+        off = cheb(me, foe) >= HOP and here >= REST or here >= TIRED and cheb(me, foe) >= NEAR and not sight(foe, me)
+        if not off or view.self.run_energy < 0.3:
             return False
         lead = {h: cheb(foe, h) - cheb(me, h) for h in HOUSES if h != self.house}
         best = max(lead, key=lead.get)
-        if lead[best] < 2:
+        if lead[best] < 0:
             return False
         self.house, self.moved = best, view.tick
         return True
