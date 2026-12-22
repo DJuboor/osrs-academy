@@ -45,13 +45,17 @@ object SwBrains {
         val let = if (bot.now < (bot.memory["leaveUntil"] as? Int ?: 0)) bot.memory["leave"] else null
         val foes = plan.enemies().filter { it !== let && bot.canAttack(it) }
         val on = Pvp.attackers(bot, foes).firstOrNull()
-        Pvp.pray(bot, on)
+        // the avatar only ever strikes with its fists, and a boost is worth most on something so well armoured
+        val avatar = p.properties.combatPulse.let { it.isAttacking && it.getVictim() === SoulWarsGame.avatars[team.other] } && team.other.avatarPen.insideBorder(p.location)
+        if (on == null && avatar) Pvp.raise(bot, Pvp.Style.MELEE) else Pvp.pray(bot, on)
         if (Tactics.heal(bot, SoulWars.BANDAGES, bot.profile.competence.eatAt)) { bot.task = "bandaging myself"; return }
         if (barred(bot, team)) return
         if (bot.busy() && !bot.fighting() && on == null) return
         if (!bot.fighting() && bot.fumble()) return
 
         val job = plan.job(bot)
+        val storming = job == SwJob.PUSH && team.other.base.insideBorder(p.location)
+        if (!storming && (on == null && loot(bot) || deliver(bot, team))) return
         // one without the Slayer for any creature has only the enemy to keep its activity bar up with, and starts in time to find them
         val bar = SoulWarsGame.activity(p)
         if (!bot.fighting() && (bar < SoulWarsGame.ACTIVITY_MAX / 3 || bar < SoulWarsGame.ACTIVITY_MAX / 2 && prey(bot, 64) == null) && reinforce(bot, team, foes)) return
@@ -60,7 +64,7 @@ object SwBrains {
         if (react(bot, team, plan, job, foes, on)) return
         // the activity bar: a bot whose job has had nothing to do keeps it up as a player does, on a creature, else off to
         // where the creatures roam
-        if (bar < SoulWarsGame.ACTIVITY_MAX / 2) { if (!bot.fighting() && !reinforce(bot, team, foes)) hunt(bot); return }
+        if (bar < SoulWarsGame.ACTIVITY_MAX / 2) { if (!hitting(bot) && !reinforce(bot, team, foes)) hunt(bot); return }
         if (stock(bot, team, job)) return
         when (job) {
             SwJob.PUSH -> push(bot, team, plan)
@@ -96,8 +100,6 @@ object SwBrains {
             if (p.properties.combatPulse.let { it.isAttacking && it.getVictim() is Player }) p.properties.combatPulse.stop()
             return false
         }
-        // with a load for an obelisk that is theirs: straight on
-        if (job == SwJob.HUNT && SoulWarsGame.obeliskOwner == team && p.inventory.getAmount(SoulWars.SOUL_FRAGMENT) >= load(bot)) return false
         val notice = when (job) { SwJob.OBELISK, SwJob.GRAVE, SwJob.GUARD -> 12; SwJob.PUSH -> 7; SwJob.HUNT, SwJob.BURY -> 4 }
         val near = (about.filter { it.location.withinDistance(p.location, notice) } + listOfNotNull(on)).distinct()
         if (near.isEmpty()) return false
@@ -266,22 +268,32 @@ object SwBrains {
     /** Fragments worth the walk to the obelisk: a novice runs over with each, a good player saves some up. */
     private fun load(bot: MinigameBot) = when (bot.profile.competence) { Competence.NOVICE -> 1; Competence.AVERAGE -> 2; else -> 3 }
 
-    /** Creatures for fragments; with a load in hand the obelisk, taken first if it isn't its side's. */
+    /** Hitting something that is still alive: what lies about a dead creature doesn't wait for the fight to be forgotten. */
+    private fun hitting(bot: MinigameBot) = bot.player.properties.combatPulse.let { it.isAttacking && (it.getVictim()?.skills?.lifepoints ?: 0) > 0 }
+
+    /** The fragments of what it has just killed, whatever its job. */
+    private fun loot(bot: MinigameBot) = !hitting(bot) && pickUp(bot, SoulWars.SOUL_FRAGMENT, 5)
+
+    /** Whoever carries a load, or a few and passes by, offers them while the obelisk is its side's. */
+    private fun deliver(bot: MinigameBot, team: SoulWarsTeam): Boolean {
+        val n = bot.player.inventory.getAmount(SoulWars.SOUL_FRAGMENT)
+        if (n == 0 || SoulWarsGame.obeliskOwner != team || n < load(bot) && !bot.near(SoulWars.OBELISK_TILE, 20) && SoulWarsGame.ticksLeft >= 120) return false
+        bot.task = "offering fragments"
+        if (bot.near(SoulWars.OBELISK_TILE, 2)) SoulWarsGame.offerFragments(bot.player) else SwRoutes.go(bot, SoulWars.OBELISK_TILE)
+        return true
+    }
+
+    /** Creatures for fragments; with a load in hand and the obelisk not its side's, off to take that. */
     private fun slay(bot: MinigameBot, team: SoulWarsTeam) {
         val p = bot.player
         val n = p.inventory.getAmount(SoulWars.SOUL_FRAGMENT)
         // with the obelisk in the enemy's hands a creature at hand comes before the walk there to fight for it
-        if (n >= load(bot) && (SoulWarsGame.obeliskOwner == team || n >= 6 || prey(bot, 8) == null) || n > 0 && (bot.near(SoulWars.OBELISK_TILE, 14) || SoulWarsGame.ticksLeft < 120)) {
-            if (SoulWarsGame.obeliskOwner == team) {
-                bot.task = "offering fragments"
-                if (bot.near(SoulWars.OBELISK_TILE, 2)) SoulWarsGame.offerFragments(p) else SwRoutes.go(bot, SoulWars.OBELISK_TILE)
-            } else {
-                if (Random.nextInt(12) == 0) CwCalls.say(bot, listOf("$n frags, take the ob!", "Need the obelisk!", "Everyone to the ob!").random())
-                hold(bot, SoulWars.OBELISK_AREA, "taking the obelisk")
-            }
+        if (n >= load(bot) && SoulWarsGame.obeliskOwner != team && (n >= 6 || prey(bot, 8) == null)) {
+            if (Random.nextInt(12) == 0) CwCalls.say(bot, listOf("$n frags, take the ob!", "Need the obelisk!", "Everyone to the ob!").random())
+            hold(bot, SoulWars.OBELISK_AREA, "taking the obelisk")
             return
         }
-        if (bot.fighting()) return
+        if (hitting(bot)) return
         if (pickUp(bot, SoulWars.SOUL_FRAGMENT)) return
         hunt(bot)
     }
@@ -306,7 +318,7 @@ object SwBrains {
      */
     private fun bury(bot: MinigameBot, team: SoulWarsTeam) {
         val p = bot.player
-        if (bot.fighting()) return
+        if (hitting(bot)) return
         val bones = p.inventory.getAmount(SoulWars.BONES)
         val lying = if (bones < 4) pickUp(bot, SoulWars.BONES) else false
         if (lying) return
@@ -325,9 +337,9 @@ object SwBrains {
     private fun wanted(team: SoulWarsTeam) = SwPlan.home(team).takeIf { SoulWarsGame.owner(it) != team } ?: SwPlan.home(team.other)
 
     /** A ground item of [id] in sight that the bot may take. */
-    private fun pickUp(bot: MinigameBot, id: Int): Boolean {
+    private fun pickUp(bot: MinigameBot, id: Int, within: Int = 10): Boolean {
         val p = bot.player
-        val item = GroundItemManager.getItems().filter { it.id == id && it.isActive && it.location.withinDistance(p.location, 10) && (!it.isPrivate || it.droppedBy(p)) }
+        val item = GroundItemManager.getItems().filter { it.id == id && it.isActive && it.location.withinDistance(p.location, within) && (!it.isPrivate || it.droppedBy(p)) }
             .minByOrNull { it.location.getDistance(p.location) } ?: return false
         bot.pickUp(item)
         bot.task = "picking up ${item.name.lowercase()}"

@@ -284,10 +284,11 @@ class TeamGameBotsTest {
         SoulWarsGame.playing.getValue(team).add(it.player)
     }
 
-    @Test fun a_side_goes_for_the_avatar_together_once_enough_of_it_have_the_slayer() {
+    @Test fun a_side_goes_for_the_avatar_once_enough_of_it_have_the_slayer_and_a_third_hunts_on() {
         soulGame()
         val team = SoulWarsTeam.BLUE
-        val side = List(6) { soldier(team, Location(1880 + it, 3231, 0), if (it < 4) SwRole.SLAYER else SwRole.FIGHTER, if (it < 4) 80 else 40) }
+        val side = List(8) { soldier(team, Location(1880 + it, 3231, 0), if (it < 6) SwRole.SLAYER else SwRole.FIGHTER, if (it < 4) 80 else if (it < 6) 40 else 20) }
+        val hunters = { side.filter { SwPlan.of(team).job(it) == SwJob.HUNT } }
         SoulWarsGame.graveOwner[Graveyard.WEST] = team; SoulWarsGame.graveOwner[Graveyard.EAST] = team
         SwPlan.of(team).settle(side)
         assertTrue(side.none { SwPlan.of(team).job(it) == SwJob.PUSH }, "nobody can hurt it at level 100")
@@ -295,13 +296,32 @@ class TeamGameBotsTest {
         SwPlan.of(team).settle(side)
         val push = side.filter { SwPlan.of(team).job(it) == SwJob.PUSH }
         assertTrue(push.count { it.level(Skills.SLAYER) == 80 } >= 3, "those with the Slayer for it")
-        assertTrue(push.any { it.level(Skills.SLAYER) == 40 }, "and fighters to cover them")
+        assertTrue(push.any { SoulWarsBots.role(it) == SwRole.FIGHTER }, "and fighters to cover them")
+        assertEquals(3, hunters().size, "a third still brings fragments")
+        assertEquals(2, hunters().count { it.level(Skills.SLAYER) == 40 }, "those who can't hurt it yet first")
+        SoulWarsGame.avatars.getValue(team.other).let { it.skills.lifepoints = it.skills.maximumLifepoints / 3 }
+        SwPlan.of(team).settle(side)
+        assertTrue(side.count { SwPlan.of(team).job(it) == SwJob.PUSH } >= 5, "all in once it is nearly down")
         // on it, one with the Slayer stays on it
         val hitter = push.first { it.level(Skills.SLAYER) == 80 }
         hitter.player.location = team.other.avatarSpawn.transform(0, 5, 0)
         TestUtils.advanceTicks(1, false)
-        hitter.memory.clear()
-        until(20) { hitter.nextAct = 0; SoulWarsBots.play(hitter, team); hitter.player.properties.combatPulse.getVictim() === SoulWarsGame.avatars[team.other] }
+        hitter.memory.clear(); hitter.memory["pvp:prays"] = true
+        until(20) { hitter.nextAct = 0; SoulWarsBots.play(hitter, team); hitter.player.properties.combatPulse.getVictim() === SoulWarsGame.avatars[team.other] && hitter.player.prayer.get(PrayerType.PROTECT_FROM_MELEE) }
+    }
+
+    @Test fun a_load_of_fragments_is_offered_whatever_its_carrier_was_about() {
+        soulGame()
+        val team = SoulWarsTeam.BLUE
+        TestUtils.getMockPlayer("sw-offer").use { person -> // a game with nobody in it is over
+            person.location = SoulWars.OBELISK_TILE
+            SoulWarsGame.playing.getValue(team).add(person)
+            val holder = soldier(team, SoulWars.OBELISK_TILE.transform(-12, 0, 0), SwRole.FIGHTER, 40)
+            TestUtils.advanceTicks(2, false) // fitted to the person first, which empties its pack
+            assertTrue(holder.player.inventory.add(Item(SoulWars.SOUL_FRAGMENT, 4)))
+            until(200) { holder.nextAct = 0; SoulWarsBots.play(holder, team); !holder.player.inventory.contains(SoulWars.SOUL_FRAGMENT, 1) }
+            assertEquals(96, SoulWarsGame.avatarLevel.getValue(team.other))
+        }
     }
 
     @Test fun a_raid_on_the_base_and_a_lost_graveyard_each_draw_the_nearest_of_the_side() {

@@ -26,6 +26,14 @@ object SwRoutes {
     private fun index(l: Location) = if (field.insideBorder(l)) (l.x - field.southWestX) * height + l.y - field.southWestY else -1
     private fun far(a: Location, b: Location) = maxOf(abs(a.x - b.x), abs(a.y - b.y))
 
+    /** Whether a walk goes [d] onto [next]: a corner isn't cut, as the game's own way-finding never does, or it could not walk back out. */
+    private fun opens(d: Direction, next: Location): Boolean {
+        if (!d.canMove(next)) return false
+        if (d.stepX == 0 || d.stepY == 0) return true
+        val from = next.transform(-d.stepX, -d.stepY, 0)
+        return SIDES.all { s -> s.stepX != d.stepX && s.stepY != d.stepY || s.canMove(from.transform(s.stepX, s.stepY, 0)) }
+    }
+
     /** Steps to [to] from every tile, -1 where there is no way. */
     private fun stepsTo(to: Location) = steps.getOrPut(to) {
         val out = IntArray(width * height) { -1 }
@@ -36,7 +44,7 @@ object SwRoutes {
             for (d in Direction.values()) {
                 val next = at.transform(d.stepX, d.stepY, 0)
                 val i = index(next)
-                if (i >= 0 && out[i] < 0 && d.canMove(next)) { out[i] = out[index(at)] + 1; queue.add(next) }
+                if (i >= 0 && out[i] < 0 && opens(d, next)) { out[i] = out[index(at)] + 1; queue.add(next) }
             }
         }
         out
@@ -51,7 +59,7 @@ object SwRoutes {
         val map = stepsTo(landmark)
         repeat(SPAN) {
             val here = index(at).let { if (it < 0) -1 else map[it] }
-            at = Direction.values().firstOrNull { d -> at.transform(d.stepX, d.stepY, 0).let { val i = index(it); i >= 0 && map[i] in 0 until here && d.canMove(it) } }
+            at = Direction.values().firstOrNull { d -> at.transform(d.stepX, d.stepY, 0).let { val i = index(it); i >= 0 && map[i] in 0 until here && opens(d, it) } }
                 ?.let { at.transform(it.stepX, it.stepY, 0) } ?: return@repeat
         }
         walk(bot, if (at == bot.player.location) to else at)
@@ -72,7 +80,7 @@ object SwRoutes {
             val at = queue.removeFirst()
             for (d in Direction.values()) {
                 val next = at.transform(d.stepX, d.stepY, 0)
-                if (next !in back && next !in walls && far(next, from) <= 2 * SPAN && d.canMove(next)) { back[next] = at; queue.add(next) }
+                if (next !in back && next !in walls && far(next, from) <= 2 * SPAN && opens(d, next)) { back[next] = at; queue.add(next) }
             }
         }
         if (to !in back) return bot.walkTo(to)
@@ -82,4 +90,5 @@ object SwRoutes {
         generateSequence(to) { back[it] }.toList().reversed().drop(1).forEach { p.walkingQueue.addPath(it.x, it.y) }
     }
     private const val SPAN = 16
+    private val SIDES = listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
 }

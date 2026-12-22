@@ -450,7 +450,14 @@ object Pvp {
             val delay = when (bot.profile.competence) { Competence.NOVICE -> 8..16; Competence.AVERAGE -> 4..9; Competence.SKILLED -> 2..4; Competence.ELITE -> 0..1 }
             bot.memory["pvp:prayAt"] = bot.now + delay.random()
         }
-        if (bot.now < (bot.memory["pvp:prayAt"] as? Int ?: 0)) return
+        if (bot.now >= (bot.memory["pvp:prayAt"] as? Int ?: 0)) raise(bot, style)
+    }
+
+    /** Protection from [style] and, for the skilled, the boost of the bot's own, all else of the kind off: against a creature too, whose style never changes. */
+    fun raise(bot: MinigameBot, style: Style) {
+        val p = bot.player
+        if (!prays(bot) || p.skills.prayerPoints <= 0) return
+        bot.memory["pvp:praying"] = true
         val level = p.skills.getStaticLevel(Skills.PRAYER)
         val want = ArrayList<PrayerType>()
         if (level >= style.protect.level) want.add(style.protect)

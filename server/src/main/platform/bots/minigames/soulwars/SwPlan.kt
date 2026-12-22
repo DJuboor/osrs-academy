@@ -69,7 +69,7 @@ class SwPlan private constructor(val team: SoulWarsTeam, private val match: Stri
     private fun base(role: SwRole) = when (role) { SwRole.FIGHTER -> SwJob.OBELISK; SwRole.SLAYER -> SwJob.HUNT; SwRole.BURIER -> SwJob.BURY; SwRole.DEFENDER -> SwJob.GUARD }
 
     /**
-     * Jobs for the state of the game. Raiders in the base are met by about their number, the nearest first; once
+     * Jobs for the state of the game. A third of the side keeps hunting for fragments. Raiders in the base are met by about their number, the nearest first; once
      * enough of the side have the Slayer for the enemy avatar they go for it together with the fighters; a graveyard that
      * isn't theirs draws two; a guard whose base stays quiet joins the fight for the obelisk. Novices keep to their role,
      * the raid on their own base apart.
@@ -82,16 +82,25 @@ class SwPlan private constructor(val team: SoulWarsTeam, private val match: Stri
             free.filter(who).sortedBy { it.player.location.getDistance(near) - if (was[it] == job) 15 else 0 }.take(n).forEach { jobs[it] = job; free.remove(it) }
         val willing = { b: MinigameBot -> Tactics.knows(b, Competence.AVERAGE) }
 
+        val able = mates().count { able(it) }
+        // the push starts with [PUSHERS] able to hurt the avatar and goes on while two are, or it is nearly down
+        val hurt = SoulWarsGame.avatars[team.other]?.let { it.skills.lifepoints < it.skills.maximumLifepoints / 2 } == true
+        val going = able >= PUSHERS || able >= 2 && (pushSince != 0 || hurt)
+        // all in once the avatar is under half its health, or its level so low that nearly all of the side can hurt it and
+        // more fragments change nothing
+        val allIn = going && hurt || SoulWarsGame.avatarLevel.getValue(team.other) <= SoulWars.START_SLAYER_LEVEL / 2 && able >= mates().size * 3 / 4
+        // a third of the side hunts whatever else goes on: every fragment offered is a level off the enemy avatar. The
+        // best Slayers do it, who can kill jellies, until a push is on: then those who can't hurt the avatar yet
+        if (!allIn) free.filter { it.level(Skills.SLAYER) >= 30 && (SoulWarsBots.role(it) == SwRole.SLAYER || SoulWarsBots.role(it) == SwRole.FIGHTER && willing(it)) }
+            .sortedBy { (if (going && able(it.player)) 200 else 0) + (if (going && SoulWarsBots.role(it) != SwRole.SLAYER) 100 else 0) - it.level(Skills.SLAYER) - (if (was[it] == SwJob.HUNT) 5 else 0) }
+            .take((bots.size + 2) / 3).forEach { jobs[it] = SwJob.HUNT; free.remove(it) }
+
         val raid = raiders()
         if (raid.isNotEmpty()) take(raid.size * 3 / 4 + 1, SwJob.GUARD, team.avatarSpawn) { SoulWarsBots.role(it) == SwRole.DEFENDER || it.player.location.withinDistance(team.avatarSpawn, 60) }
 
-        // the push starts with [PUSHERS] able to hurt the avatar and goes on while two are, or it is nearly down
-        val able = mates().count { able(it) }
-        val hurt = SoulWarsGame.avatars[team.other]?.let { it.skills.lifepoints < it.skills.maximumLifepoints / 2 } == true
-        val going = able >= PUSHERS || able >= 2 && (pushSince != 0 || hurt)
         if (!going) pushSince = 0 else if (pushSince == 0) { pushSince = GameWorld.ticks; bots.filter { able(it.player) }.randomOrNull()?.let { CwCalls.say(it, listOf("Avatar time, all in!", "Everyone on their avatar!", "Push avatar!").random()) } }
         if (going) {
-            take(bots.size / 2, SwJob.PUSH, team.other.avatarSpawn) { able(it.player) && it.player.inventory.getAmount(SoulWars.SOUL_FRAGMENT) < 5 }
+            take(if (allIn) bots.size * 3 / 4 else bots.size / 2, SwJob.PUSH, team.other.avatarSpawn) { able(it.player) && it.player.inventory.getAmount(SoulWars.SOUL_FRAGMENT) < 5 }
             take(3, SwJob.PUSH, team.other.avatarSpawn) { SoulWarsBots.role(it) == SwRole.FIGHTER && willing(it) }
         }
 
@@ -120,7 +129,7 @@ class SwPlan private constructor(val team: SoulWarsTeam, private val match: Stri
         /** Ticks without a raider before a guard goes forward. */
         private const val QUIET = 60
         /** Players able to hurt the avatar that make a push worth starting. */
-        private const val PUSHERS = 4
+        private const val PUSHERS = 3
 
         fun alive(p: Player) = p.isActive && p.skills.lifepoints > 0 && !SoulWarsGame.isGhost(p)
         /** A spawn room or a graveyard's pen, where nobody can be got at. */
