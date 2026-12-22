@@ -110,8 +110,7 @@ class Bot:
   and `combo` (id x count); `pots` (super attack, super strength, prayer, ranging, Saradomin brew, super restore, in
   4-dose potions); `boosts` (prayers by number: 14 and 15 Ultimate Strength and Incredible Reflexes, 26 Piety); `eagle`,
   `mystic`, `smite`; `ammo`; `runes=1` (the barrages' runes, 30 casts of them; nine casts in ten use none, as on Express;
-  `;more_runes=560x200,...` after `quests=` for more); `book`. Between players an Ancient spell (`book=ancient`) goes out only with an ancient staff, Ahrim's staff
-  or Zuriel's staff in hand, the staves that autocast it: the set your magic attack wears has one.
+  `;more_runes=560x200,...` after `quests=` for more); `book`.
 - Nobody attacks from its victim's own tile: it steps off first. A fighter standing under a frozen opponent is out of its
   reach, in every style, and out of its own.
 - The rules: a piece in its own slot, worn at the character's levels; no shield with a two-handed weapon; 28 slots carried;

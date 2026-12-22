@@ -368,10 +368,10 @@ def test_the_board_says_the_benchs_version_and_the_kernels_fingerprint(tmp_path)
     shutil.copytree(src / "kernel" / "src", rl / "kernel" / "src")
     bench = rl / "league" / "bench"
     first = lb.versions(bench)
-    assert first["bench"] == "0.4.0" and len(first["kernel"]) == 64
+    assert first["bench"] == "0.3.0" and len(first["kernel"]) == 64
     # When the kernel's source changes, its fingerprint moves and the Bench's version holds
     (rl / "kernel" / "src" / "lib.rs").write_text((rl / "kernel" / "src" / "lib.rs").read_text() + "\n")
-    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.4.0"
+    assert lb.versions(bench)["kernel"] != first["kernel"] and lb.versions(bench)["bench"] == "0.3.0"
 
 
 def test_a_checkpoints_row_keeps_the_panels_games_and_counts_a_task_it_does_not_play_0(tmp_path, monkeypatch):

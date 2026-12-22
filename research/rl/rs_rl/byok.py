@@ -87,9 +87,6 @@ TASK_FAMILIARS = {**dict.fromkeys(GENERALS, ("yak", "unicorn", "titan", "tortois
 # what their rooms play as the world does (the kernel's boss.rs, gwd.rs and pvm.rs): the weapons whose special the attack
 # head swings, the staves the one spell (Blood Barrage, at this Magic level) is cast from, the foods the food head eats
 BOSS_SPECIALS = (11696, 11698, 11700, 11694, 14484, 1215, 11235, 1305, 1434)
-# the staves that autocast the Ancient book, which the Bench's fights between players ask of its spells (the kernel's Cfg.staves)
-AUTOCASTS = (4675, 4710, 4862, 4863, 4864, 4865, 13867, 13869, 13941, 13943)
-SLAYERS_STAFF = 4170  # asks 55 Slayer, which no loadout's levels hold
 ZAMORAK_GODSWORD, BOSS_STAVES, BARRAGE, BOSS_FOODS = 11700, (4675, 4710), 92, (385, 373, 379)
 # pieces whose effect a boss's room does not play, why
 BOSS_REFUSED = {2550: "hurts whoever hits its wearer", 2570: "teleports its wearer out when low", 11133: "doubles its wearer's healing over time",
@@ -390,10 +387,6 @@ def rules(task: str, k: dict) -> None:
     if (bad := next((i for i in gear(k) if i not in table), None)) is not None:
         raise KitError(f"{bad} is neither an equippable item nor one of the kit table's supplies")
     slots = [table[i]["slot"] for i in gear(k)]
-    if SLAYERS_STAFF in gear(k):
-        raise KitError("the Slayer's staff asks 55 Slayer, which a loadout has no levels for")
-    if task not in GENERALS + PARTIES and k["book"] == "ancient" and not any(i in AUTOCASTS for s in k["sets"] for i in s):
-        raise KitError("book=ancient casts from an ancient staff, Ahrim's staff or Zuriel's staff: one of the sets wears it")
     if task == "fist-of-guthix" and [st for st in stacks(k) if st != k["ammo"]]:
         raise KitError("Fist of Guthix lets no food, potions or runes into its arena: it hands out its own bandages and runes")
     if task == "castle-wars" and any(x in (0, 1) for x in slots):
