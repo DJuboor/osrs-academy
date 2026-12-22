@@ -160,20 +160,6 @@ def test_castle_does_not_target_a_player_directly_overhead():
     assert b.foes(5) == [(1, 2)]
 
 
-def test_duel_guard_prioritises_incoming_projectile_over_weapon_swap():
-    from types import SimpleNamespace
-
-    class Incoming(dict):
-        incoming_ticks = 1 / 8
-
-    b = bot("duel-byok")
-    s = Incoming(incoming_ranged=1, incoming_magic=0, incoming_melee=0)
-    v = SimpleNamespace(self=s, opponent=SimpleNamespace(weapon_melee=True, distance=0.1))
-    assert b.guard(v) == 2
-    s.incoming_ticks = 0
-    assert b.guard(v) == 3
-
-
 def test_courtyard_and_wall_have_distinct_paths_linked_by_the_stair():
     b = bot("castle-wars")
     b.k = 17
@@ -219,33 +205,46 @@ def test_scout_pairs_get_opposite_edges_regardless_of_seat_numbers():
         assert targets == {(9, 86), (86, 9)}
 
 
-def pvp_view():
+def duel_view(**foe):
+    from collections import defaultdict
     from types import SimpleNamespace
 
-    class Row(dict):
-        __getattr__ = dict.__getitem__
+    class Row(defaultdict):
+        __getattr__ = defaultdict.__getitem__
 
-    own = Row(hitpoints=1, max_hitpoints=1, incoming_ticks=0, prayer=1, ticks_to_next_attack=0,
-              weapon_ranged=True, weapon_magic=False, under_opponent=False)
-    enemy = Row(weapon_melee=True, weapon_ranged=False, weapon_magic=False, distance=0.1, hitpoints=0.6,
-                protect_melee=False, protect_magic=False, protect_missiles=False, frozen_ticks=0, ticks_to_next_attack=0)
-    masks = {k: [False] * n for k, n in dict(walk=12, attack=4, melee=6, mage=3, food=2, karambwan=2,
-                                             potion=7, prayer=5, bounty=4, wild=7, move=5, farcast=7).items()}
-    masks["attack"][2] = masks["attack"][3] = masks["melee"][1] = masks["melee"][3] = True
-    return SimpleNamespace(tick=0, self=own, opponent=enemy, mask=masks, wild=Row(opp_teleblocked=0))
+    own = Row(float, hitpoints=1, max_hitpoints=1, prayer=1, special_energy=1, attacking_opponent=1, weapon_melee=1,
+              set_1_present=1, set_1_speed=5 / 8, attack_level=1, attack_base=1, strength_level=1, strength_base=1)
+    enemy = Row(float, hitpoints=1, distance=0.1, dx=0.1, prayer_now=1, attacking_you=1)
+    enemy.update(foe)
+    fight = Row(float, in_melee_range=1, my_melee_max_hit=0.3, my_melee_hit_chance=0.8)
+    sizes = dict(attack=6, melee=19, mage=9, food=2, karambwan=2, potion=7, prayer=5, move=5, farcast=7)
+    masks = {k: [False] * n for k, n in sizes.items()}
+    masks["attack"][3] = masks["melee"][1] = masks["melee"][3] = True
+    masks["prayer"][1:4] = [True] * 3
+    return SimpleNamespace(tick=0, self=own, opponent=enemy, fight=fight, gear=Row(float), kit=Row(float), mask=masks)
 
 
-def test_special_requires_reach_and_timer_and_checks_the_current_prayer():
-    v, b = pvp_view(), bot("duel-byok")
-    v.opponent["distance"] = 0.5
-    assert b.step(v)["attack"] == 2
-    v.opponent.update(distance=0.1, protect_melee=True)
-    assert b.step(v)["attack"] == 2
-    v.opponent["protect_melee"] = False
-    v.self["ticks_to_next_attack"] = 0.5
-    assert b.step(v).get("melee") != 3
-    v.self["ticks_to_next_attack"] = 0
-    assert b.step(v)["melee"] == 3
+def test_duel_prays_the_next_swing_not_the_hit_in_flight():
+    # the engine cuts a hit by the prayer worn as it leaves the weapon, so none put on now changes the bolt in the air
+    v = duel_view(weapon_melee=1)
+    v.self.update(incoming_ticks=1 / 8, incoming_ranged=1)
+    assert bot("duel-byok").step(v)["prayer"] == 3
+    assert bot("duel-byok").step(duel_view(weapon_ranged=1))["prayer"] == 2
+
+
+def test_duel_special_requires_reach_and_timer_and_checks_the_current_prayer():
+    def sent(wait, near=1, **foe):
+        v = duel_view(weapon_melee=1, **foe)
+        v.self.update(ticks_to_next_attack=wait / 8)
+        v.fight.update(in_melee_range=near)
+        return bot("duel-byok").step(v).get("melee")
+
+    assert sent(wait=1) == 3  # claws go on a tick ahead of the swing
+    assert sent(wait=3) != 3
+    assert sent(wait=1, near=0) != 3
+    b, v = bot("duel-byok"), duel_view(weapon_melee=1)
+    scene = b.step.__globals__["Scene"](0, 3, 3, 3, True, False, False, True, True)
+    assert b.special(v, scene, {("show", 3): 4.0, ("show", 1): 12.0}) is None  # the prayer leaves a cast worth more
 
 
 def test_a_special_waits_for_a_due_swing_that_can_finish_the_opponent():
