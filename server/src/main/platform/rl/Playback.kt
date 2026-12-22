@@ -79,6 +79,9 @@ object Playback {
         override fun finalizeDeath(killer: Entity?) {}
     }
 
+    /** Zuk and his glyph face south whatever they strike, as the fight never turns them (Zuk.begin). */
+    private fun still(e: Entity) = e is NPC && (e.id == Inferno.ZUK || e.id == Inferno.GLYPH)
+
     private val HEALERS = setOf(Inferno.HURKOT, Inferno.ZUK_HURKOT, Inferno.MEJJAK)
     private val STILL = core.game.node.entity.npc.NPCBehavior()
 
@@ -323,7 +326,7 @@ object Playback {
                 }
             }
             if (e is NPC) e.isInvisible = hidden
-            val victim = r.actors.getOrNull(a[4])
+            val victim = r.actors.getOrNull(a[4]).takeUnless { still(e) }
             if (e.properties.combatPulse.getVictim() !== victim) {
                 e.properties.combatPulse.setVictim(victim)
                 e.face(victim)
@@ -379,7 +382,7 @@ object Playback {
     private fun swing(r: Run, by: Int, at: Int, style: Int, spellId: Int, special: Boolean, weapon: Int) {
         val e = r.actors.getOrNull(by) ?: return
         val v = r.actors.getOrNull(at) ?: return
-        r.view.aimed[e] = v
+        if (!still(e)) r.view.aimed[e] = v
         if (e is NPC) r.view.swings[e] = "attack"
         val cs = CombatStyle.values()[style.coerceIn(0, 2)]
         val spell = when {
