@@ -95,15 +95,24 @@ object PestControlBots : PopulationController("pc") {
 
     fun lander(bot: MinigameBot): Lander? = Lander.values().firstOrNull { it.name == bot.profile.role.substringAfter(':') }
 
-    /** A bot for the lander with the fewest, its levels rolled until its combat level is in that lander's band. */
+    /**
+     * A bot for the lander with the fewest, its levels rolled until its combat level is in that lander's band: a bell curve
+     * about the people at the outpost who may board it (what the curve has under the lander's least is as far over it), and on every full boat a maxed player, whichever lander it is (a
+     * lander asks for a level at least, not at most).
+     */
     override fun newProfile(): BotProfile {
         val lander = Lander.values().minByOrNull { l -> bots.count { lander(it) == l } }!!
+        val place = bots.count { lander(it) == lander }
+        val around = people().filter { OUTPOST.insideBorder(it) && it.properties.currentCombatLevel >= lander.levels.first }
+        val band = if (Levels.maxed(place)) Levels.MAXED..Levels.MAXED
+            else Levels.matched(around, place)?.let { (if (it < lander.levels.first) 2 * lander.levels.first - it else it).coerceIn(lander.levels) }?.let { maxOf(it - 4, lander.levels.first)..minOf(it + 4, lander.levels.last) } ?: lander.levels
         val role = (if (lander == Lander.VETERAN) VETERAN_ROLES else ROLES).next(bots.filter { lander(it) == lander }.map { role(it) })
         // combat level is about 1.23 times an even build's level
-        val lo = ((lander.levels.first - 0.75) / 1.233).toInt() + 1
-        val hi = ((minOf(lander.levels.last, 126) - 0.75) / 1.233).toInt().coerceAtMost(99)
+        val lo = (((band.first - 0.75) / 1.233).toInt() + 1).coerceAtMost(99)
+        val hi = ((minOf(band.last, 126) - 0.75) / 1.233).toInt().coerceIn(lo, 99)
         var levels = Levels.combat(Random.nextInt(lo, hi + 1), 6)
-        repeat(50) { if (combatOf(levels) !in lander.levels) levels = Levels.combat(Random.nextInt(lo, hi + 1), 6) }
+        repeat(50) { if (combatOf(levels) !in band) levels = Levels.combat(Random.nextInt(lo, hi + 1), 6) }
+        if (Levels.maxed(place)) levels = levels.keys.associateWith { 99 }
         val tier = Levels.tierFor(levels.getValue(Skills.ATTACK), levels.getValue(Skills.DEFENCE))
         return BotProfile("${role.name}:${lander.name}", levels, tier, if (role == PcRole.PORTALS) 0.8 else 0.5, Competence.roll())
     }

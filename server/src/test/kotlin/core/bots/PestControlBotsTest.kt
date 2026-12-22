@@ -66,6 +66,26 @@ class PestControlBotsTest {
     private fun session(p: Player) = p.getExtension<PestControlSession>(PestControlSession::class.java)
 
     @Test
+    fun a_landers_crowd_is_a_bell_curve_about_its_person_with_one_maxed() {
+        only(60)
+        val p = TestUtils.getMockPlayer("pc-curve")
+        try {
+            for (s in 0..6) { p.skills.setStaticLevel(s, 45); p.skills.setLevel(s, 45) }
+            p.skills.updateCombatLevel()
+            p.location = Lander.NOVICE.activity!!.leaveLocation
+            until(120, "60 bots on the jetty") { PestControlBots.bots.size == 60 }
+            for (l in Lander.values()) {
+                val levels = PestControlBots.bots.filter { PestControlBots.lander(it) == l }.map { it.player.properties.currentCombatLevel }
+                assertTrue(levels.all { it >= l.type.requirement }, "$l: $levels")
+                assertTrue(levels.any { it >= 124 }, "$l has nobody maxed: $levels")
+            }
+            val mine = p.properties.currentCombatLevel
+            val novices = PestControlBots.bots.filter { PestControlBots.lander(it) == Lander.NOVICE }.map { it.player.properties.currentCombatLevel }
+            assertTrue(novices.count { it in mine - 20..mine + 20 } >= 13, "about a person of $mine: $novices")
+        } finally { p.close() }
+    }
+
+    @Test
     fun one_person_at_each_lander_gets_a_full_boat_and_the_bots_play_the_round_for_the_persons_points() {
         only(60) // the default: twenty a lander, the person and nineteen bots (the game's minimum of five met by the bots)
         val persons = Lander.values().map { l -> TestUtils.getMockPlayer("pc-${l.name.lowercase()}").also { it.location = l.activity!!.leaveLocation } }

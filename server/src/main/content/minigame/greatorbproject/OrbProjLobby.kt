@@ -8,9 +8,12 @@ import core.game.bots.AIPlayer
 import core.game.component.Component
 import core.game.dialogue.FacialExpression
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.tools.ticksToSeconds
 import org.rs09.consts.*
+import platform.bots.minigames.Competence
+import platform.bots.minigames.Levels
 
 /**
  * Handles the lobby for Great Orb Project:
@@ -86,13 +89,14 @@ object OrbProjLobby {
 
                 // if this is the first player to join, spawn some bots
                 if (greenLobby.size + yellowLobby.size < 2 && !player.isArtificial) {
-                    repeat(2) {
-                        newBot(Team.YELLOW)
-                        newBot(Team.GREEN)
-
-                        // reset the terminator. "I'll be back"
-                        OrbProjBot.gameTerminated = false
+                    // three a side counting the person, as able as each other and about the person's own level
+                    val rc = getStatLevel(player, Skills.RUNECRAFTING)
+                    for (place in 0 until 3) {
+                        val competence = if (place == 2) Competence.AVERAGE else Competence.roll()
+                        for (side in listOf(Team.YELLOW, Team.GREEN)) if (place < 2 || side != team) newBot(side, competence, Levels.matched(listOf(player), place), rc)
                     }
+                    // reset the terminator. "I'll be back"
+                    OrbProjBot.gameTerminated = false
                 }
 
                 // open overlay

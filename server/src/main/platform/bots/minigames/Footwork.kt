@@ -40,6 +40,9 @@ object Footwork {
     /** A brain that walks the bot somewhere has the last word: a step of the fight's own is over. */
     fun leave(bot: MinigameBot) { bot.memory.remove(STEPPED); bot.memory.remove(AWAY) }
 
+    /** The bot goes elsewhere (a walk, a creature): [Pvp.tick] doesn't pull it back to whom it was on until it is sent at them again. */
+    fun turnAway(bot: MinigameBot) { leave(bot); bot.memory.remove("pvp:on") }
+
     /** Whether the bot is out of its fight to eat ([breakOff]): its game leaves it be until it is back. */
     fun isAway(bot: MinigameBot) = bot.memory[AWAY] != null
 

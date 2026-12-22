@@ -21,13 +21,14 @@ import platform.bots.minigames.PopulationController
 import platform.bots.minigames.RoleMix
 import kotlin.random.Random
 
-/** What a Trouble Brewing crewman does all game. */
+/** A Trouble Brewing crewman's jobs: the one it likes best is its profile's, the one it does is what the still is shortest of. */
 enum class TbRole { WATER, WOOD, GRUBS, BARK, NUTS, COLOUR, PACKER, REPAIR, SABOTEUR }
 
 /**
  * Trouble Brewing's regulars: pirates who hang about Honest Jimmy's hut and sign on with both crews whenever a person
- * waits or plays, so a lone player always has a game against a full still. Each works one job the way a player would:
- * the same hoppers, boilers, pumps and benches through the same listeners (a bench's choice and a recruiter's welcome,
+ * waits or plays, so a lone player always has a game against a full still. Each works a job a load at a time, then looks at
+ * the still and at what the rest of the crew, people first, are carrying, and takes up what is short ([shortest]). It works
+ * the way a player would: the same hoppers, boilers, pumps and benches through the same listeners (a bench's choice and a recruiter's welcome,
  * which are menus, are called directly, as the kiln is in Stealing Creation). When no person is left in a game the bots
  * walk out and the game ends (M-1).
  */
@@ -61,11 +62,14 @@ object TroubleBrewingBots : PopulationController("tb") {
 
     override fun newProfile(): BotProfile {
         val role = ROLES.next(bots.map { role(it) })
-        val levels = HashMap<Int, Int>()
-        levels[Skills.COOKING] = Levels.around(60, 30).coerceAtLeast(40)
-        for (s in intArrayOf(Skills.FIREMAKING, Skills.WOODCUTTING, Skills.CRAFTING, Skills.FLETCHING, Skills.HUNTER, Skills.AGILITY, Skills.STRENGTH))
-            levels[s] = Levels.around(45, 35)
-        levels[Skills.HITPOINTS] = Levels.around(40, 20).coerceAtLeast(10)
+        // as able as the people at the hut, a bell curve about them with one maxed pirate among a full house
+        val around = people().filter { LOBBY.insideBorder(it) || TroubleBrewing.teamOf(it) != null }
+        val place = bots.size
+        val near = around.getOrNull(if (around.isEmpty()) 0 else place % around.size)
+        val levels = Levels.combat(Levels.matched(around, place)?.let { Levels.centreFor(it) } ?: Levels.around(45, 30), 8).toMutableMap()
+        for (s in intArrayOf(Skills.COOKING, Skills.FIREMAKING, Skills.WOODCUTTING, Skills.CRAFTING, Skills.FLETCHING, Skills.HUNTER, Skills.AGILITY))
+            levels[s] = if (near != null && Levels.maxed(place)) 99 else Levels.around(near?.skills?.getStaticLevel(s) ?: 50, 25)
+        levels[Skills.COOKING] = levels.getValue(Skills.COOKING).coerceAtLeast(40) // the crews' own rule
         return BotProfile(role.name, levels, 1, 0.0, Competence.roll())
     }
 
@@ -81,6 +85,8 @@ object TroubleBrewingBots : PopulationController("tb") {
         val humanInGame = TroubleBrewing.crews.keys.any { isPerson(it) }
         for (b in bots) {
             val p = b.player
+            // a crew signs on nobody with anything in their pack, the last game's pay included: that is banked
+            if (!committed(b) && !p.inventory.isEmpty) { p.inventory.clear(); b.closeInterfaces(); b.memory.clear() }
             // M-1: no person left in the game, or in the rooms: the bots walk out
             if (TroubleBrewing.teamOf(p) != null && !humanInGame) { TroubleBrewing.leave(p); b.gamesPlayed++; b.side = null; continue }
             if (TroubleBrewing.waitingTeamOf(p) != null && !anyone) { TroubleBrewing.leave(p); b.side = null; continue }
@@ -105,17 +111,78 @@ object TroubleBrewingBots : PopulationController("tb") {
         if (!bot.ready() || bot.busy()) return
         bot.acted()
         if (packIfHolding(bot, team) || takeRumIfReady(bot, team)) return
-        when (role(bot)) {
+        when (job(bot, team)) {
             TbRole.WATER -> water(bot, team)
             TbRole.WOOD -> wood(bot, team)
             TbRole.GRUBS -> grubs(bot, team)
             TbRole.BARK -> bark(bot, team)
             TbRole.NUTS -> nuts(bot, team)
             TbRole.COLOUR -> colour(bot, team)
-            TbRole.PACKER -> water(bot, team)
-            TbRole.REPAIR -> if (!repair(bot, team)) water(bot, team)
-            TbRole.SABOTEUR -> if (!sabotage(bot, team)) wood(bot, team)
+            TbRole.PACKER -> bot.idleAround(team.conveyor, 2)
+            TbRole.REPAIR -> if (!repair(bot, team)) done(bot)
+            TbRole.SABOTEUR -> if (!sabotage(bot, team)) done(bot)
         }
+    }
+
+    // ---- who does what ----
+    private val PRODUCTS = mapOf(
+        TbRole.WATER to { _: Team -> intArrayOf(TroubleBrewing.BUCKET_OF_WATER) },
+        TbRole.COLOUR to { t: Team -> intArrayOf(t.water, t.flowers) },
+        TbRole.GRUBS to { _: Team -> intArrayOf(TroubleBrewing.SWEETGRUBS, TroubleBrewing.RAT_MEAT) },
+        TbRole.BARK to { _: Team -> intArrayOf(TroubleBrewing.SCRAPEY_BARK, TroubleBrewing.SCRAPEY_LOGS) },
+        TbRole.NUTS to { t: Team -> intArrayOf(TroubleBrewing.BITTERNUT, TroubleBrewing.MONKEY) + t.monkeys },
+        TbRole.WOOD to { _: Team -> intArrayOf(TroubleBrewing.LOGS) })
+    private val INGREDIENTS = mapOf(TbRole.WATER to Ingredient.WATER, TbRole.COLOUR to Ingredient.COLOUR, TbRole.GRUBS to Ingredient.SWEETGRUBS,
+        TbRole.BARK to Ingredient.BARK, TbRole.NUTS to Ingredient.BITTERNUT)
+
+    private const val JOB = "tb:job"
+    private const val SINCE = "tb:since"
+    private const val LOADED = "tb:loaded"
+    private const val GAVE_UP = "tb:gave-up"
+    /** Ticks a job may take without a load delivered before it is given up as not working, and left alone as long. */
+    private const val PATIENCE = 350
+
+    fun jobOf(bot: MinigameBot) = bot.memory[JOB] as? TbRole
+    private fun done(bot: MinigameBot) { bot.memory.remove(JOB); bot.memory.remove(LOADED) }
+
+    private fun carried(p: Player, team: Team, job: TbRole) = PRODUCTS[job]?.invoke(team)?.sumOf { amountInInventory(p, it) } ?: 0
+
+    /** The job in hand until its load is in the still; then what the still is shortest of. */
+    private fun job(bot: MinigameBot, team: Team): TbRole {
+        val had = jobOf(bot)
+        if (had != null) {
+            val loaded = carried(bot.player, team, had) > 0
+            if (bot.memory[LOADED] == true && !loaded) done(bot)
+            else if (now - (bot.memory[SINCE] as? Int ?: now) > PATIENCE) { bot.memory[GAVE_UP] = had to now + PATIENCE; done(bot) }
+            else { if (loaded) bot.memory[LOADED] = true; return had }
+        }
+        val job = shortest(bot, team)
+        bot.memory[JOB] = job; bot.memory[SINCE] = now
+        return job
+    }
+
+    /**
+     * The job the still needs most: for each ingredient, the bottles its hopper and what the crew carry would make, a
+     * bottle and more off for each of the crew already at it (a person is at whatever they carry). Fires, breakages and a boiler going out come first, for one bot; with plenty of
+     * everything somebody takes a torch to the other still. A poor crewman misjudges it now and then.
+     */
+    private fun shortest(bot: MinigameBot, team: Team): TbRole {
+        val s = TroubleBrewing.stills.getValue(team)
+        val crew = TroubleBrewing.players(team).filter { it !== bot.player }
+        val mates = bots.filter { it !== bot && TroubleBrewing.teamOf(it.player) == team }
+        fun at(job: TbRole) = mates.count { jobOf(it) == job } + crew.count { isPerson(it) && carried(it, team, job) > 0 }
+        val given = (bot.memory[GAVE_UP] as? Pair<*, *>)?.takeIf { (it.second as Int) > now }?.first
+        val worth = INGREDIENTS.mapValues { (job, ing) ->
+            (s.stock[ing.ordinal] + crew.sumOf { carried(it, team, job) }).toDouble() / ing.per + 1.5 * at(job)
+        }
+        if (Random.nextDouble() < bot.profile.competence.mistakeRate * 2) return worth.keys.filter { it != given }.random()
+        val broken = TroubleBrewing.facilities.values.any { it.side == team && it.broken && it.kind != Kind.TREE && it.kind != Kind.SCRAPEY }
+        if (broken && at(TbRole.REPAIR) == 0 && given != TbRole.REPAIR) return TbRole.REPAIR
+        val ready = Ingredient.values().all { s.stock[it.ordinal] >= it.per }
+        val cold = (0 until 3).any { s.boilerLogs[it] < 6 || ready && !s.boilerLit[it] }
+        if (cold && at(TbRole.WOOD) < (if (ready) 2 else 1) && given != TbRole.WOOD) return TbRole.WOOD
+        if (at(TbRole.SABOTEUR) == 0 && given != TbRole.SABOTEUR && worth.values.all { it >= if (role(bot) == TbRole.SABOTEUR) 1.5 else 4.0 }) return TbRole.SABOTEUR
+        return worth.entries.filter { it.key != given }.minByOrNull { (job, n) -> n - (if (job == role(bot)) 0.5 else 0.0) + Random.nextDouble(0.3) }!!.key
     }
 
     // ---- the lobby ----
@@ -187,13 +254,19 @@ object TroubleBrewingBots : PopulationController("tb") {
         val s = TroubleBrewing.stills.getValue(team)
         val logs = count(bot, TroubleBrewing.LOGS)
         val i = (0 until 3).minByOrNull { (if (s.boilerLit[it]) 0 else -100) + s.boilerLogs[it] }!!
-        if (s.boilerLogs[i] >= 8 && s.boilerLit[i]) { if (logs > 0 && s.logStore < 20) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.LOGS, team.logStore) } else bot.idleAround(team.spawn, 3); return }
-        if (s.boilerLogs[i] > 0 && !s.boilerLit[i]) {
+        if (s.boilerLogs[i] >= 8 && s.boilerLit[i]) { if (logs > 0) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.LOGS, team.logStore) } else done(bot); return }
+        // a lit boiler eats logs whether or not there is anything to brew: filled first, lit when there is
+        val ready = Ingredient.values().all { s.stock[it.ordinal] >= it.per }
+        if (!s.boilerLit[i] && !ready && s.boilerLogs.all { it >= 6 }) { if (logs > 0) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.LOGS, team.logStore) } else done(bot); return }
+        if (!s.boilerLit[i] && ready && s.boilerLogs[i] >= (if (logs > 0) 6 else 3)) {
             if (!has(bot, TroubleBrewing.TINDERBOX)) { take(bot, team, TroubleBrewing.TINDERBOX); return }
             if (floor(bot, team, 0)) use(bot, TroubleBrewing.TINDERBOX, team.boilers[i])
             return
         }
-        if (logs > 0) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.LOGS, team.boilers[i]); return }
+        // an armful at a time while it stands at the store or the trees, not a log a walk
+        val armful = (0 until 3).sumOf { 10 - s.boilerLogs[it] }.coerceAtMost(if (bot.profile.competence == Competence.NOVICE) 4 else 12)
+        val gathering = logs < armful && (if (s.logStore > 0) bot.near(team.logStore, 2) else JUNGLE.any { bot.near(it, 2) && (getScenery(it)?.id ?: 0) in TroubleBrewing.JUNGLE_TREES.toList() })
+        if (logs > 0 && !gathering) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.LOGS, team.boilers[i]); return }
         if (s.logStore > 0) {
             if (!floor(bot, team, 0)) return
             val store = getScenery(team.logStore) ?: return
@@ -203,7 +276,7 @@ object TroubleBrewingBots : PopulationController("tb") {
         // the store is empty: cut more
         if (!has(bot, TroubleBrewing.BRONZE_AXE)) { take(bot, team, TroubleBrewing.BRONZE_AXE); return }
         if (!floor(bot, team, 0)) return
-        val tree = nearestOf(bot, JUNGLE, team)
+        val tree = nearestOf(bot, JUNGLE.filter { (getScenery(it)?.id ?: 0) in TroubleBrewing.JUNGLE_TREES.toList() }.ifEmpty { JUNGLE }, team)
         val obj = getScenery(tree) ?: return
         if (!bot.near(tree, 1)) bot.walkTo(tree) else bot.interact(obj, "cut-down")
     }
@@ -212,7 +285,8 @@ object TroubleBrewingBots : PopulationController("tb") {
         when {
             has(bot, TroubleBrewing.SWEETGRUBS) && (count(bot, TroubleBrewing.SWEETGRUBS) >= 3 || !has(bot, TroubleBrewing.RAT_MEAT)) ->
                 deposit(bot, team, TroubleBrewing.SWEETGRUBS, Ingredient.SWEETGRUBS)
-            !has(bot, TroubleBrewing.RAT_MEAT) -> take(bot, team, TroubleBrewing.RAT_MEAT)
+            // meat for a few tries: the bench is a long walk from the mounds
+            !has(bot, TroubleBrewing.RAT_MEAT) || count(bot, TroubleBrewing.RAT_MEAT) < 4 && bot.near(team.toolBench, 2) -> take(bot, team, TroubleBrewing.RAT_MEAT)
             !floor(bot, team, 0) -> {}
             else -> {
                 val mound = MOUNDS.filter { getScenery(it)?.id == TroubleBrewing.SWEETGRUB_MOUND && !TroubleBrewing.swarms.containsKey(it) }
@@ -225,7 +299,8 @@ object TroubleBrewingBots : PopulationController("tb") {
     private fun bark(bot: MinigameBot, team: Team) {
         val p = bot.player
         when {
-            has(bot, TroubleBrewing.SCRAPEY_BARK) -> deposit(bot, team, TroubleBrewing.SCRAPEY_BARK, Ingredient.BARK)
+            count(bot, TroubleBrewing.SCRAPEY_BARK) >= 2 || has(bot, TroubleBrewing.SCRAPEY_BARK) &&
+                SCRAPEY.none { getScenery(it)?.id == TroubleBrewing.SCRAPEY_TREE && it.withinDistance(p.location, 15) } -> deposit(bot, team, TroubleBrewing.SCRAPEY_BARK, Ingredient.BARK)
             has(bot, TroubleBrewing.SCRAPEY_LOGS) && has(bot, TroubleBrewing.KNIFE) -> {
                 val logs = p.inventory.get(p.inventory.getSlot(Item(TroubleBrewing.SCRAPEY_LOGS)))
                 bot.useItemOn(TroubleBrewing.KNIFE, logs)
@@ -247,19 +322,21 @@ object TroubleBrewingBots : PopulationController("tb") {
         val s = TroubleBrewing.stills.getValue(team)
         if (count(bot, TroubleBrewing.BOWL) + count(bot, team.water) < want) { take(bot, team, TroubleBrewing.BOWL); return true }
         if (s.kettle > 0) { if (floor(bot, team, 0)) use(bot, TroubleBrewing.BOWL, team.kettle); return true }
-        if (has(bot, team.flowers)) { if (floor(bot, team, 0)) use(bot, team.flowers, team.kettle); return true }
-        if (!floor(bot, team, 0)) return true
+        // the patch is by the other still: as many flowers as there is a use for, while it is there
         val patch = FLOWER_PATCH.getValue(team)
+        val picking = count(bot, team.flowers) < want.coerceAtMost(5) && bot.near(patch, 1)
+        if (has(bot, team.flowers) && !picking) { if (floor(bot, team, 0)) use(bot, team.flowers, team.kettle); return true }
+        if (!floor(bot, team, 0)) return true
         val obj = getScenery(patch) ?: return true
-        if (!bot.near(patch, 1)) bot.walkTo(patch) else repeat(1) { bot.interact(obj, "pick") }
+        if (!bot.near(patch, 1)) bot.walkTo(patch) else bot.interact(obj, "pick")
         return true
     }
 
     private fun colour(bot: MinigameBot, team: Team) {
-        if (count(bot, team.water) >= 3 || (has(bot, team.water) && TroubleBrewing.stills.getValue(team).kettle == 0 && !has(bot, team.flowers))) {
+        if (count(bot, team.water) >= 5 || (has(bot, team.water) && TroubleBrewing.stills.getValue(team).kettle == 0 && !has(bot, team.flowers))) {
             deposit(bot, team, team.water, Ingredient.COLOUR); return
         }
-        colouredWater(bot, team, 3)
+        colouredWater(bot, team, 5)
     }
 
     private fun nuts(bot: MinigameBot, team: Team) {
@@ -302,9 +379,11 @@ object TroubleBrewingBots : PopulationController("tb") {
     }
 
     private fun sabotage(bot: MinigameBot, team: Team): Boolean {
-        if (Random.nextInt(4) != 0 && !has(bot, TroubleBrewing.LIT_TORCH)) return false
+        // one fire set, or its torch out, is a job done
+        if (bot.memory.remove("tb:lit") == true && !has(bot, TroubleBrewing.LIT_TORCH)) return false
         when {
             has(bot, TroubleBrewing.LIT_TORCH) -> {
+                bot.memory["tb:lit"] = true
                 if (!floor(bot, team, 0)) return true
                 val enemy = team.other
                 val targets = PIPES.getValue(enemy) + enemy.pump
@@ -332,14 +411,16 @@ object TroubleBrewingBots : PopulationController("tb") {
         val s = TroubleBrewing.stills.getValue(team)
         val crew = TroubleBrewing.crews[bot.player] ?: return false
         if (s.bottle == 0 || !TroubleBrewing.spendShare(crew, false)) return false
-        if (role(bot) != TbRole.PACKER && !bot.near(team.conveyor, 12)) return false
+        // one goes for it: a person beside the belt, else a packer, else whoever is nearest
+        val people = TroubleBrewing.players(team).filter { isPerson(it) && it.location.withinMaxnormDistance(team.conveyor, 3) && TroubleBrewing.spendShare(TroubleBrewing.crews.getValue(it), false) }
+        if (people.isNotEmpty() && s.bottle > TroubleBrewing.bottleLifeTicks / 2) return false
+        fun way(b: MinigameBot) = b.player.location.let { maxOf(Math.abs(it.x - team.conveyor.x), Math.abs(it.y - team.conveyor.y)) + it.z * 8 } - (if (role(b) == TbRole.PACKER) 15 else 0)
+        val nearest = bots.filter { b -> TroubleBrewing.crews[b.player]?.let { it.team == team && TroubleBrewing.spendShare(it, false) } == true }.minByOrNull { way(it) }
+        if (nearest !== bot) return false
         if (!floor(bot, team, 0)) return true
         val belt = getScenery(team.conveyor) ?: return false
         if (belt.id != TroubleBrewing.CONVEYOR_RUM) return false
         bot.interact(belt, "take-rum")
         return true
     }
-
-    @Suppress("unused")
-    private fun person(p: Player) = isPerson(p)
 }

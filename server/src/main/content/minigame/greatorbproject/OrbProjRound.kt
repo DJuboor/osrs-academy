@@ -34,6 +34,10 @@ class OrbProjRound(private val session: OrbProjSession) {
     private data class OrbInteracterData(val player: Player, val isAttracting: Boolean, val startLocation: Location, val team: Team, var tickTimer: Int = 0)
     private val orbInteracters = mutableMapOf<StackedOrb, OrbInteracterData>()
 
+    /** The orbs out for [team] that a wand can be used on, and who has theirs on each: what anyone at the altar sees (OrbProjBot). */
+    fun orbsOf(team: Team): List<StackedOrb> = activeOrbs.filter { it.team == team && it.ticksAlive >= 5 }
+    fun holder(orb: StackedOrb): Player? = orbInteracters[orb]?.player
+
     // there are 3 orbs of each color at a time. this triggers at round start
     fun start() {
         // spawn Green Orbs

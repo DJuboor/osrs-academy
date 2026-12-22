@@ -15,7 +15,7 @@
 Every 30 seconds (50 game ticks) the Penance change their weakness. Each role is told its weakness by its partner, through the horn in the pack, and tells its partner theirs:
 * attacker and collector call to each other: the collector calls the '''attack style''' (Controlled/Bronze/Wind, Accurate/Iron/Water, Aggressive/Steel/Earth, Defensive/Mithril/Fire); the attacker calls the '''egg colour''' (red, green, blue);
 * defender and healer call to each other: the healer calls the '''bait''' (tofu, worms, crackers); the defender calls the '''poisoned food''' (tofu, worms, meat).
-The screen at the top shows the wave, what you were told and what you must call (yellow once you have called it right). '''Medic''' on any horn alerts the healer. The '''Horn of Glory''' in the south-east corner calls anything for anyone, until the queen appears. A barbarian acts on what it was called: one whose partner never calls has to wait.
+The screen at the top shows the wave, what you were told and what you must call (yellow once you have called it right). '''Medic''' on any horn alerts the healer. The '''Horn of Glory''' in the south-east corner calls anything for anyone, until the queen appears. A barbarian acts on what it was called: one whose partner never calls waits a while, then tries one and sees.
 
 == The roles ==
 * '''Attacker''': kills the Penance '''fighters and rangers''', which only the attacker may hit. Only the called style hurts them: melee by attack style, ranged by arrow (bronze, iron, steel, mithril), magic by element. A wrong hit does nothing to them, 2 damage to you and costs the team a point (the first one each wave is free). The attacker machine gives arrows and runes.
@@ -39,6 +39,6 @@ Each won wave gives every player points in their own role: team points for the w
 * '''Gambles''' of one role's points: low 200, medium 400, high 500, a random prize of herbs, seeds, ores, logs, runes, armour or coins; a high gamble has a 1 in 16,000 chance each of a dragon med helm and a '''dragon chainbody'''.
 
 == Barbarians ==
-A few barbarians wait in the lobby. They take any role a team leaves empty and play it as people do: they call, stock from the machines, drop bait at the traps, poison the healers, pick up and load eggs, fire the launcher when their own work is done, and pass eggs along for the queen. They vary from clumsy to sharp. A barbarian that falls is back on its feet at the south end of the arena; a person who falls returns to the lobby, losing nothing.
+A few barbarians wait in the lobby. They are near your own combat level, or a little stronger where a later wave needs it. They take any role a team leaves empty and play it as people do: they call, stock from the machines, drop bait at the traps, poison the healers, pick up and load eggs, fire the launcher when their own work is done, and pass eggs along for the queen. They vary from clumsy to sharp. A barbarian that falls is back on its feet at the south end of the arena; a person who falls returns to the lobby, losing nothing.
 
 {{2009 article}}
