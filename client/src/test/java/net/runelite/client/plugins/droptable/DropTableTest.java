@@ -46,6 +46,45 @@ public class DropTableTest {
 		assertEquals(new DropTable.Drop("Chefs hat", "1", "3/128", "", -1), t.getDrops().get(0));
 	}
 
+	private static final String SHARED = "\"sharedDrops\":["
+		+ "{\"table\":\"Easy clue scroll\",\"quantity\":\"1\",\"rate\":\"5/640\",\"item\":2677,\"any\":\"1/128\",\"drops\":[]},"
+		+ "{\"table\":\"Rare drop table\",\"quantity\":\"1\",\"rate\":\"5/640\",\"any\":\"1/255\",\"ring\":\"1/128\",\"drops\":["
+		+ "{\"item\":\"Coins\",\"id\":995,\"quantity\":\"3000\",\"value\":\"\u2014\",\"rate\":\"1/3,659\",\"ring\":\"1/1,835\"}]}],";
+
+	@Test
+	public void aMonstersSharedTablesComeWithTheirItemsAndTheRingOfWealth() {
+		// the page's own monster and a variant each have their own
+		for (int id : new int[]{100, 4410}) {
+			String key = id == 100 ? "\"slug\":\"npc/goblin\"," : "\"slug\":\"npc/goblin-level-16\",";
+			DropTable t = DropTable.parse(JsonParser.parseString(PAGE.replace(key, SHARED + key)).getAsJsonObject(), id).named(n -> n);
+			assertEquals(2, t.getShared().size());
+			DropTable.Shared clue = t.getShared().get(0), rare = t.getShared().get(1);
+			assertEquals(new DropTable.Drop("Easy clue scroll", "1", "1/128", "", 2677), clue.getDrop());
+			assertEquals("", clue.getRing());
+			assertEquals("1/255", rare.getDrop().getRate());
+			assertEquals("1/128", rare.getRing());
+			assertEquals(new DropTable.SharedDrop(new DropTable.Drop("Coins", "3000", "1/3,659", "", 995), "1/1,835"), rare.getDrops().get(0));
+		}
+		assertTrue(DropTable.parse(page(), 100).getShared().isEmpty()); // a wiki that does not give them
+	}
+
+	@Test
+	public void ratesReadAsPercentagesAndOneIn() {
+		assertEquals("7.8%", DropTable.percent("50/640"));
+		assertEquals("0.78%", DropTable.percent("5/640"));
+		assertEquals("0.027%", DropTable.percent("1/3,659"));
+		assertEquals("50%", DropTable.percent("1/2"));
+		assertEquals("100%", DropTable.percent("128/128"));
+		assertEquals("0.78%, 27.3%", DropTable.percent("1/128, 35/128"));
+		assertEquals("3.6%", DropTable.percent("4.6/128"));
+		assertEquals("always", DropTable.percent("always"));
+		assertEquals("", DropTable.percent(""));
+		assertEquals("\u2014", DropTable.percent("\u2014"));
+		assertEquals("1 in 12.8", DropTable.oneIn("50/640"));
+		assertEquals("1 in 3,659", DropTable.oneIn("1/3,659"));
+		assertEquals("always", DropTable.oneIn("always"));
+	}
+
 	private static String dungeon(String name, String levels, String ids, String drops) {
 		return "{\"name\":\"" + name + "\",\"levels\":\"" + levels + "\",\"ids\":[" + ids + "],\"drops\":[" + drops + "]}";
 	}

@@ -44,7 +44,7 @@ class HolyGrail : Quest(Quests.HOLY_GRAIL, 76, 75, 2, VARP, 0, 1, VARP_COMPLETE)
         const val FEATHER = 18
         const val GRAIL = 19
         const val EXCALIBUR = 35
-        const val TEA = 712
+        const val TEA = 1978
 
         // People
         const val GRAIL_MAIDEN = 210
