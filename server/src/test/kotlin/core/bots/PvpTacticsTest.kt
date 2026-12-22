@@ -139,6 +139,21 @@ class PvpTacticsTest {
         assertEquals(7, Pvp.spell(bot, foe)?.spellId, "blood barrage on a frozen one")
     }
 
+    @Test fun ancient_spells_go_out_only_from_a_staff_that_autocasts_them() = ring(ANCIENT_STAFF, 5) {
+        val p = bot.player
+        p.spellBookManager.setSpellBook(SpellBook.ANCIENT)
+        p.inventory.add(Item(555, 600), Item(560, 400), Item(565, 200))
+        // a special's blade, a Castle Wars standard, an elemental staff, the Slayer's staff, the master wand
+        for (held in intArrayOf(WHIP, 4037, 1381, 4170, 6914)) {
+            p.equipment.replace(Item(held), EquipmentContainer.SLOT_WEAPON)
+            assertFalse(Pvp.cast(bot, foe), "$held casts no ancients")
+        }
+        for (held in intArrayOf(4710, 13867, ANCIENT_STAFF)) {
+            p.equipment.replace(Item(held), EquipmentContainer.SLOT_WEAPON)
+            assertTrue(Pvp.cast(bot, foe), "$held casts them")
+        }
+    }
+
     @Test fun a_mage_steps_out_of_a_frozen_foes_reach_and_is_back_to_cast() = ring(ANCIENT_STAFF, 1) {
         bot.player.spellBookManager.setSpellBook(SpellBook.ANCIENT)
         for (r in intArrayOf(555, 560, 565)) bot.player.inventory.add(Item(r, 500))

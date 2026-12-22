@@ -2057,7 +2057,8 @@ public final class ScriptRunner {
 					}
 					if (opcode == 25) {
 						id = intOperands[pc];
-						intStack[isp++] = VarpDomain.getVarbit(id);
+						intStack[isp++] = id == AcademyBank.VARBIT_TAB && script.key == AcademyBank.LAYOUT_SCRIPT && AcademyBank.searched() != null
+							? 0 : VarpDomain.getVarbit(id); // academy: a bank search stands through a change of the bank
 						continue;
 					}
 					if (opcode == 27) {
@@ -2213,6 +2214,9 @@ public final class ScriptRunner {
 					}
 					if (opcode == 47) {
 						value = VarcDomain.varcstrs[intOperands[pc]];
+						if (intOperands[pc] == AcademyBank.VARCSTR_TYPED && script.key == AcademyBank.LAYOUT_SCRIPT && AcademyBank.searched() != null) {
+							value = JagString.of(AcademyBank.searched()); // academy: the bank search's text, not the last prompt's
+						}
 						if (value == null) {
 							value = VarpDomain.NULL_STRING;
 						}

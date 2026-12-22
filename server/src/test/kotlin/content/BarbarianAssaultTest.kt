@@ -158,6 +158,24 @@ class BarbarianAssaultTest {
     }
 
     @Test
+    fun barbarians_wait_in_every_wave_room_and_a_teams_worth_in_the_one_a_person_is_on() {
+        val m = platform.bots.minigames.MinigameBots
+        m.enabledOverride = true
+        for (k in m.DEFAULTS.keys + listOf("bh_crowd", "clanwars_crowd", "tb")) m.countOverride[k] = 0
+        m.countOverride["ba"] = 24
+        try {
+            TestUtils.getMockPlayer("ba-wave-six").use { p ->
+                ready(p)
+                BarbAssault.setWave(p, 6)
+                p.location = BarbAssault.LOBBY
+                fun rooms() = BarbAssaultBots.bots.groupingBy { BarbAssault.roomAt(it.player.location) }.eachCount()
+                for (i in 0 until 400) { if ((rooms()[6] ?: 0) >= 4 && (1..10).all { it in rooms() }) break; settle(1, p) }
+                assertTrue((rooms()[6] ?: 0) >= 4 && (1..10).all { it in rooms() }, "rooms: ${rooms()}")
+            }
+        } finally { m.enabledOverride = null; m.countOverride.clear() }
+    }
+
+    @Test
     fun a_group_finder_groups_bots_are_the_team_that_goes_down() {
         TestUtils.getMockPlayer("ba-grouped").use { p ->
             ready(p)

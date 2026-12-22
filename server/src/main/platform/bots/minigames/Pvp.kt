@@ -6,6 +6,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.combat.spell.MagicSpell
 import core.game.node.entity.player.Player
@@ -166,12 +167,16 @@ object Pvp {
 
     /** The mage's spell at [foe], a player or a creature; false when it has the runes or the level for none: then the staff, as a mage with an empty pouch did. */
     fun cast(bot: MinigameBot, foe: Entity): Boolean {
+        if (!staffed(bot.player)) return false
         val spell = spellId(bot, foe as? Player) ?: return false
         Route.stop(bot)
         if (foe !is Player) Footwork.turnAway(bot)
         MagicSpell.castSpell(bot.player, book(bot.player), spell, foe) // false while the last cast's delay runs: the next decision tries again
         return true
     }
+
+    /** Ancient spells go out only from a staff that autocasts them, never with a special's weapon or a standard in hand. */
+    internal fun staffed(p: Player) = book(p) != SpellBook.ANCIENT || WeaponInterface.autocastsAncients(p.equipment.get(EquipmentContainer.SLOT_WEAPON))
 
     private fun book(p: Player) = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
 

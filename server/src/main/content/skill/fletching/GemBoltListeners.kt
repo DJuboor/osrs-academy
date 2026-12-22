@@ -4,6 +4,7 @@ import core.api.amountInInventory
 import core.api.getDynLevel
 import core.api.hasSpaceFor
 import core.api.sendDialogue
+import core.api.sendMessage
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -44,7 +45,12 @@ class GemBoltListeners : InteractionListener {
             GemBoltsCraftInfo.untippedBoltIds,
             *GemBoltsCraftInfo.boltTipIds
         ) { player, untippedBolt, boltTip ->
-            val bolt = GemBoltsCraftInfo.forBolts(untippedBolt.id, boltTip.id) ?: return@onUseWith false
+            val bolt = GemBoltsCraftInfo.forBolts(untippedBolt.id, boltTip.id) ?: run {
+                // academy: another metal's bolts: the ones these tips do fit
+                val fits = GemBoltsCraftInfo.values().filter { it.tipItemId == boltTip.id }.map { Item(it.untippedBoltItemId).name.lowercase() }.distinct()
+                sendMessage(player, "${boltTip.name} only fit ${fits.joinToString(" or ")}.")
+                return@onUseWith true
+            }
 
             val handler: SkillDialogueHandler =
                 object : SkillDialogueHandler(player, SkillDialogue.MAKE_SET_ONE_OPTION, Item(bolt.tippedBoltItemId)) {

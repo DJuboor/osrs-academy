@@ -528,18 +528,25 @@ public final class WeaponInterface extends Component {
 			}
 			return false;
 		}
-		boolean ancientStaff = player.getEquipment().getNew(3).getName().contains("ncient staff") || player.getEquipment().getNew(3).getName().contains("uriel's staff");;
-		// academy: Stealing Creation's clay staves autocast both books, as in 2009
-		boolean clayStaff = content.minigame.stealingcreation.StealingCreation.Kind.STAFF.classOf(player.getEquipment().getNew(3).getId()) > 0;
-		// academy: Ahrim's staff autocasts both books too
-		clayStaff = clayStaff || player.getEquipment().getNew(3).getName().startsWith("Ahrim's staff");
-		if (!clayStaff && ((player.getSpellBookManager().getSpellBook() == Components.MAGIC_192 && ancientStaff) || (player.getSpellBookManager().getSpellBook() == Components.MAGIC_ZAROS_193 && !ancientStaff))) {
+		Item weapon = player.getEquipment().getNew(3);
+		boolean zaros = player.getSpellBookManager().getSpellBook() == Components.MAGIC_ZAROS_193;
+		// academy: an ancient staff and Zuriel's autocast the Ancient book alone, Ahrim's and Stealing Creation's clay staves both, as in 2009
+		if (zaros ? !autocastsAncients(weapon) : autocastsAncients(weapon) && !autocastsBoth(weapon)) {
 			if (message) {
 				player.getPacketDispatch().sendMessage("You can only autocast Ancient Magicks with an ancient staff, Ahrim's staff or Zuriel's staff.");
 			}
 			return false;
 		}
 		return true;
+	}
+
+	/** academy: whether [weapon] is a staff that autocasts the Ancient Magicks. */
+	public static boolean autocastsAncients(Item weapon) {
+		return weapon != null && (weapon.getName().contains("ncient staff") || weapon.getName().contains("uriel's staff") || autocastsBoth(weapon));
+	}
+
+	private static boolean autocastsBoth(Item weapon) {
+		return weapon.getName().startsWith("Ahrim's staff") || content.minigame.stealingcreation.StealingCreation.Kind.STAFF.classOf(weapon.getId()) > 0;
 	}
 
 	/**

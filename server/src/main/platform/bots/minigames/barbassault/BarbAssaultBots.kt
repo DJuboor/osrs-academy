@@ -28,7 +28,7 @@ import platform.bots.minigames.PopulationController
 import kotlin.random.Random
 
 /**
- * Barbarian Assault's barbarians: bots who wait in the wave rooms people are in, where a leader's scroll recruits them, and
+ * Barbarian Assault's barbarians: bots who wait in the ten wave rooms, most where people are, where a leader's scroll recruits them, and
  * fill every role a team leaves empty, so one person can play a whole wave (a person always takes the role first, the bot
  * gets what is left; a Group Finder group's own bots first, in the roles the group gave them). Each plays its role
  * through the same clicks a player makes (horn options, machines, bait dropped by hand, food used on a healer, the
@@ -95,7 +95,8 @@ object BarbAssaultBots : PopulationController("ba") {
 
     /** A bot for [role]: an idle one from the lobby, or a fresh one logged in at [near]. Works with the world's bots off. */
     fun draft(role: Role, near: Location): Player? {
-        val bot = bots.firstOrNull { !it.retiring && !committed(it) && groupOf(it.player) == null } ?: spawn(near)
+        val room = BarbAssault.roomAt(near)
+        val bot = bots.filter { !it.retiring && !committed(it) && groupOf(it.player) == null }.minByOrNull { if (BarbAssault.roomAt(it.player.location) == room) 0 else 1 } ?: spawn(near)
         draft(bot.player, role)
         return bot.player
     }
@@ -117,12 +118,35 @@ object BarbAssaultBots : PopulationController("ba") {
             .groupBy({ m -> Role.values().firstOrNull { it.title == m.role } ?: Role.ATTACKER }, { it.player!! })
     }
 
-    /** The wave room an idle bot waits in: its Group Finder group's person's, else the room of a person in one, else none. */
-    private fun roomFor(p: Player): Int {
-        groupOf(p)?.let { g -> g.members.firstNotNullOfOrNull { m -> m.player?.takeIf { !it.isArtificial && it.isActive }?.let { BarbAssault.roomAt(it.location) }?.takeIf { it > 0 } }?.let { return it } }
-        val rooms = people().map { BarbAssault.roomAt(it.location) }.filter { it > 0 }.distinct().sorted()
-        return if (rooms.isEmpty()) 0 else rooms[Math.floorMod(p.index, rooms.size)]
+    /** The rooms people are in or, about the lobby, may go to next: each keeps enough barbarians for a team. */
+    private fun wanted(): Set<Int> = people().filter { it.location.regionId == LOBBY_CENTRE.regionId && BASessions.of(it) == null }
+        .flatMap { listOf(BarbAssault.roomAt(it.location), BarbAssault.wave(it)) }.filter { it > 0 }.toSet()
+
+    private fun home(bot: MinigameBot) = bot.memory[HOME] as? Int ?: 0
+    private fun waiting(room: Int) = bots.count { home(it) == room && !it.retiring && !committed(it) }
+
+    /** A newcomer is one already waiting in the emptiest room, unless somebody is there to see it appear. */
+    override fun spawnLoc(): Location {
+        val seen = people().map { BarbAssault.roomAt(it.location) }
+        val room = (1..10).filter { it !in seen }.shuffled().minByOrNull { waiting(it) } ?: return super.spawnLoc()
+        return BarbAssault.roomSpot(room).transform(-(1..4).random(), (1..3).random(), 0)
     }
+
+    /** Every idle barbarian has a wave room it waits in, spread over the ten, the wanted ones filled from the others. */
+    override fun organise() {
+        for (b in bots) if (home(b) == 0) b.memory[HOME] = BarbAssault.roomAt(b.player.location).takeIf { it > 0 } ?: (1..10).minByOrNull { waiting(it) }!!
+        val wanted = wanted()
+        for (room in wanted) while (waiting(room) < TEAM) {
+            val spare = bots.filter { !it.retiring && !committed(it) && groupOf(it.player) == null && home(it) !in wanted }.maxByOrNull { waiting(home(it)) } ?: break
+            spare.memory[HOME] = room
+        }
+    }
+    private const val HOME = "ba:home"
+    private const val TEAM = 4
+
+    /** The wave room an idle bot waits in: its Group Finder group's person's, else its own. */
+    private fun roomFor(bot: MinigameBot): Int =
+        groupOf(bot.player)?.members?.firstNotNullOfOrNull { m -> m.player?.takeIf { !it.isArtificial && it.isActive }?.let { BarbAssault.roomAt(it.location) }?.takeIf { it > 0 } } ?: home(bot)
 
     /** Into [room] by its door (out of any other room first), then milling about in it to be recruited. */
     private fun waitIn(bot: MinigameBot, room: Int) {
@@ -152,7 +176,7 @@ object BarbAssaultBots : PopulationController("ba") {
         if (s == null) {
             if (BALobby.teamOf(p) != null || bot.memory[DRAFTED] == true) return // waiting with its team for the next wave
             if (!bot.ready() || bot.busy()) return
-            val room = roomFor(p)
+            val room = roomFor(bot)
             if (room > 0 || BarbAssault.roomAt(p.location) > 0) { waitIn(bot, if (room > 0) room else BarbAssault.roomAt(p.location)); bot.acted(Random.nextInt(3, 8)) }
             else { bot.task = "in the lobby"; bot.idleAround(LOBBY_CENTRE, 3); bot.acted(Random.nextInt(4, 12)) }
             return

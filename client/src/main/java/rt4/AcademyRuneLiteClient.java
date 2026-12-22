@@ -1210,13 +1210,15 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		};
 	}
 
-	// the item components as last drawn (IF1 inventories, IF3 items): where on screen, and in which frame
+	// the item components as last drawn (IF1 inventories, IF3 items): where on screen, in which frame, and the clip they were drawn in
 	private static final java.util.Map<Component, int[]> itemsDrawn = new java.util.WeakHashMap<>();
 
 	/** A component was drawn at x, y (AcademyComponentDraw): an item slot's place, for getWidgetItems. */
 	public static void componentDrawn(Component c, int x, int y) {
 		if (c.type == 2 || c.if3 && c.objId != -1) {
-			itemsDrawn.put(c, new int[]{x, y, InterfaceList.currentRenderLoop});
+			itemsDrawn.put(c, GlRenderer.enabled
+				? new int[]{x, y, InterfaceList.currentRenderLoop, GlRaster.clipLeft, GlRaster.clipTop, GlRaster.clipRight, GlRaster.clipBottom}
+				: new int[]{x, y, InterfaceList.currentRenderLoop, SoftwareRaster.clipLeft, SoftwareRaster.clipTop, SoftwareRaster.clipRight, SoftwareRaster.clipBottom});
 		}
 	}
 
@@ -1269,6 +1271,10 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return item.getCanvasBounds() != null && AcademyPhone.chatCovers(item.getCanvasBounds());
 	}
 
+	private static java.awt.Rectangle clip(int[] drawn, java.awt.Rectangle bounds) {
+		return bounds == null ? null : new java.awt.Rectangle(drawn[3], drawn[4], drawn[5] - drawn[3], drawn[6] - drawn[4]);
+	}
+
 	/** A slot's item, with where it was drawn this frame (Cs1ScriptRunner's slot layout; an item sprite is 36x32). */
 	private static net.runelite.api.widgets.WidgetItem widgetItem(Component c, int slot, int[] drawn) {
 		java.awt.Rectangle bounds = null;
@@ -1276,7 +1282,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 			if (drawn != null && drawn[2] == InterfaceList.currentRenderLoop) {
 				bounds = new java.awt.Rectangle(drawn[0], drawn[1], c.width, c.height);
 			}
-			return new net.runelite.api.widgets.WidgetItem(c.objId, c.objCount, slot, c.id, bounds);
+			return new net.runelite.api.widgets.WidgetItem(c.objId, c.objCount, slot, c.id, bounds, clip(drawn, bounds));
 		}
 		if (slot < 0 || slot >= c.objTypes.length || c.objTypes[slot] <= 0) {
 			return null;
@@ -1290,7 +1296,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 			}
 			bounds = new java.awt.Rectangle(x, y, 36, 32);
 		}
-		return new net.runelite.api.widgets.WidgetItem(c.objTypes[slot] - 1, c.objCounts[slot], slot, c.id, bounds);
+		return new net.runelite.api.widgets.WidgetItem(c.objTypes[slot] - 1, c.objCounts[slot], slot, c.id, bounds, clip(drawn, bounds));
 	}
 
 	/**
