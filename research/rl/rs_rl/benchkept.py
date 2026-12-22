@@ -18,6 +18,9 @@ import urllib.request
 from typing import Callable
 
 
+TICK_MS = 600  # the game's tick, which the page plays at: the recording world's own is faster, and shots timed by it chase the dead
+
+
 def fetch(url: str) -> bytes:
     with urllib.request.urlopen(urllib.request.Request(url, headers={"Accept-Encoding": "gzip"}), timeout=120) as r:
         return r.read()
@@ -31,8 +34,8 @@ def export(url: str, rows: set[str], out: pathlib.Path, get: Callable[[str], byt
     for i in items:
         f = out / f"{i['id']}.json.gz"
         if not f.is_file():
-            body = get(f"{url}/api/league/replay?id={i['id']}")
-            f.write_bytes(body if body[:2] == b"\x1f\x8b" else gzip.compress(body))
+            body = json.loads(unzip(get(f"{url}/api/league/replay?id={i['id']}")))
+            f.write_bytes(gzip.compress(json.dumps(body | {"tickMs": TICK_MS}, separators=(",", ":")).encode()))
     for f in out.glob("*.json.gz"):
         if f.name.removesuffix(".json.gz") not in {i["id"] for i in items}:
             f.unlink()

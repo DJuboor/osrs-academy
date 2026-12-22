@@ -841,7 +841,7 @@ async function benchRuns() {
     }
     const run = (bot, task) => (rd.items || []).find(x => x.id && x.a === bot && (x.arena === task || String(x.arena).startsWith(task + '/')));
     for (const td of document.querySelectorAll('td[data-row][data-task]')) {
-        const x = run(td.dataset.row, td.dataset.task);
+        const x = run(td.dataset.row.split('/').pop(), td.dataset.task); // a recording's name has no lab: "gpt-6.2-sol@max"
         if (x) td.querySelector('.tip').insertAdjacentHTML('beforeend', `<a href="${esc(`/map?${new URLSearchParams({ replay: x.id, world: rd.world })}`)}">Watch</a>`);
     }
 }
