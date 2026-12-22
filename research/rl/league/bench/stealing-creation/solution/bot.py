@@ -15,8 +15,10 @@ the kits on their way to the store.
   kiln: tools first, then a pouch, their own dagger and body, barriers, kits for the store, and the rest into runes,
   which stack. The last load before the walk home is gear, worth the same on the table. An enemy that hits one is fought
   if it can fight, else it runs for the fog or home;
-- the builders among them ring the kilns and deposits the team works, and one in three (one in two at max levels) those
-  in the enemy's half; the team passes its own barriers by their doors, and repairs them;
+- the builders among them ring the kilns and the clay the team works or will next, never a poor deposit beside a better
+  one, of the best clay their Construction works; three to six of them, drawn each game, are sappers: they carry two
+  barriers at a time to what the enemy works and to the kilns and best clay of its half, all game, and work there behind
+  them. The team passes its own barriers by their doors, and repairs them;
 - fighters: a first kit of fragments, then the best of their own style that the store holds, or its class 5 of another
   while a teammate fights in theirs; what they wore goes back on the table. Rangers and mages shape arrows and runes of
   fragments before they run out and never swing a staff. They
@@ -576,7 +578,7 @@ class Bot:
         return list(self.kit)
 
     # ---- barriers ----
-    def plan(self, s):
+    def plan(self):
         """The team's own way with its barriers this game, drawn from the arena and its side: how many of its builders are
         sappers, the flank they lean to and how it ranks the sites."""
         t = self.crew
@@ -644,7 +646,7 @@ class Bot:
         """The site it carries its barriers to: a sapper's one that shuts the other team out, deep in its half; another
         builder's one its own team holds, near by."""
         t = self.crew
-        self.plan(s)
+        self.plan()
         x, y = round(s.x * 64), round(s.y * 64)
         best, top = None, 0
         for p in set(t.get("kilns", {})) | set(t.get("deps", {})):
