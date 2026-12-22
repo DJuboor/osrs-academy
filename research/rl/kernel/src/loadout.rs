@@ -2212,7 +2212,7 @@ impl Loadout {
             click(&[self.build.food]);
         }
         if (1..=6).contains(&a[H_POTION]) {
-            if let Some((s, id)) = p.sip(&POTIONS[a[H_POTION] as usize - 1]) { out.push((s as u8, id)) }
+            click(&p.sip(&POTIONS[a[H_POTION] as usize - 1]).map_or([0], |(_, id)| [id]));
         }
         if a[H_KARAMBWAN] == 1 {
             click(&[KARAMBWAN]);

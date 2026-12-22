@@ -1022,10 +1022,12 @@ impl Fight {
         }
         if now >= self.next_attack {
             self.next_attack = now + if self.enraged { 7 } else { 10 };
+            let zk = self.mobs[z].key;
             if !self.shielded() {
                 let hit = self.r.random(MAX_HIT + 1);
-                let zk = self.mobs[z].key;
                 self.late(zk, 0, hit, 4);
+            } else if let Some(g) = self.glyph() {
+                self.swing_of(zk, self.mobs[g].key, 1, -1); // a blast the glyph takes, on the record
             }
         }
         // the minions (the run's monsters but Jad's healers), in the order they came
@@ -1039,6 +1041,7 @@ impl Fight {
                 if now % 3 == 0 {
                     let heal = self.r.random2(15, 25);
                     self.mobs[z].hp = (self.mobs[z].hp + heal).min(self.mobs[z].max);
+                    self.swing_of(m.key, self.mobs[z].key, 2, -1);
                 }
             } else if m.id == MEJJAK {
                 self.lava(k, now);
@@ -1097,6 +1100,7 @@ impl Fight {
         self.mobs[h].next = self.tick + 4;
         let heal = self.r.random2(15, 25);
         self.mobs[j].hp = (self.mobs[j].hp + heal).min(self.mobs[j].max);
+        self.swing_of(self.mobs[h].key, self.mobs[j].key, 0, -1);
     }
 
     /// ZukFight.lava: a MejJak no longer healing rains lava every 3 ticks on a tile 2-5 south of it, 5-10 to the player
@@ -1106,6 +1110,7 @@ impl Fight {
             return;
         }
         self.mobs[k].lava_at = now + 3;
+        self.swing_of(self.mobs[k].key, 0, 2, -1);
         let dx = self.r.random2(-2, 3);
         let dy = self.r.random2(2, 6);
         let to = (self.mobs[k].w.x + dx, self.mobs[k].w.y - dy);

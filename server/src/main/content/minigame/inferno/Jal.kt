@@ -93,6 +93,7 @@ object Jal {
         }
         Inferno.HURKOT, Inferno.ZUK_HURKOT -> JalAttack(CombatStyle.MELEE, 18, 9252)
         Inferno.ZUK -> JalAttack(style, 251, seq(7566), Inferno.ZUK_BLAST, lands = 4)
+        Inferno.MEJJAK -> JalAttack(style, 0, seq(2868))
         else -> null
     }
 

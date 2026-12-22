@@ -73,6 +73,7 @@ object Playback {
         var doors: Int? = null
     }
 
+    private val HEALERS = setOf(Inferno.HURKOT, Inferno.ZUK_HURKOT, Inferno.MEJJAK)
     private val STILL = core.game.node.entity.npc.NPCBehavior()
 
     /** The records being played, by their first seat: two Bench runs on one world each play their own. */
@@ -412,6 +413,8 @@ object Playback {
         } catch (t: Exception) {
             e.animate(e.properties.attackAnimation) // a handler that wants a real swing's state: the plain attack
         }
+        // a heal, a lava cast and a blast the glyph takes land no hit of their own
+        if (r.task == "zuk" && (v is NPC && e is NPC && (v.id == Inferno.GLYPH && e.id == Inferno.ZUK || e.id in HEALERS) || e.id == Inferno.MEJJAK)) return
         r.pending.getOrPut(at) { ArrayDeque() }.addLast(Swing(e, cs, spell))
     }
 
