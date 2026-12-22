@@ -19,22 +19,21 @@ SPECIALS = {11694: 2, 14484: 3, 4153: 4, 5698: 5}  # the melee head's option for
 
 TEAMS = {
     3500: [
-        (6, 'stats=1,20,1,37,1,40,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x8;combo=3144x3;pots=0,0,0,0,3,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (7, 'stats=1,1,1,44,62,40,1;sets=9185,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x8;combo=3144x4;pots=0,0,0,2,3,3;boosts=;eagle=0;mystic=0;smite=0;ammo=9243x70;runes=0;book=modern;quests='),
-        (1, 'stats=1,1,1,44,62,40,1;sets=868,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x8;combo=3144x4;pots=0,0,0,2,3,3;boosts=;eagle=0;mystic=0;smite=0;ammo=868x70;runes=0;book=modern;quests='),
-        (6, 'stats=60,1,40,37,1,43,1;sets=4587,1725,3105,1059,6568,1035,1033,2550/5698;items=;food=385x8;combo=3144x4;pots=1,1,0,0,2,2;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests='),
+        (6, 'stats=1,20,1,49,1,40,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,0,3,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (9, 'stats=1,1,1,41,61,40,1;sets=9185,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x11;combo=3144x5;pots=0,0,0,2,3,2;boosts=;eagle=0;mystic=0;smite=0;ammo=9244x33;runes=0;book=modern;quests='),
+        (5, 'stats=60,1,1,43,40,44,1;sets=868,10499,1704,1129,1099,1065,1169,2550/4587;items=5698;food=385x8;combo=3144x4;pots=1,1,0,1,3,2;boosts=;eagle=1;mystic=0;smite=0;ammo=868x60;runes=0;book=modern;quests='),
     ],
     6500: [
-        (8, 'stats=1,70,1,93,1,44,94;sets=20994,2414,1704,4712,4714,4708,4097,7462,4156,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (7, 'stats=60,45,70,88,75,44,1;sets=4587,10499,1704,2503,2497,7462,6131,6328,2550,8850/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
-        (2, 'stats=1,45,1,92,90,44,1;sets=9185,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
-        (3, 'stats=1,45,1,92,90,44,1;sets=868,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x200;runes=0;book=modern;quests='),
+        (8, 'stats=1,70,1,95,1,45,94;sets=20994,2414,1704,4712,4714,4708,4097,7462,4156,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
+        (8, 'stats=60,45,40,88,90,44,1;sets=4587,10499,1704,2503,2497,7462,6131,6328,2550,8850/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
+        (3, 'stats=1,45,1,93,90,44,1;sets=11235,10499,1704,2503,2497,7462,6131,6328,2550;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=11212x60;runes=0;book=modern;quests='),
+        (1, 'stats=1,45,1,93,90,44,1;sets=868,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x200;runes=0;book=modern;quests='),
     ],
     10000: [
         (8, 'stats=1,99,1,99,1,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,6889,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140'),
         (6, 'stats=75,99,99,99,99,70,1;sets=4151,10499,6585,13870,13873,13876,7462,11732,2550,13736/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (4, 'stats=1,99,1,99,99,99,1;sets=9185,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (1, 'stats=1,99,1,99,99,99,1;sets=11235,10499,6585,13870,13873,13876,7462,6328,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=11212x200;runes=0;book=modern;quests='),
+        (3, 'stats=1,99,1,99,99,99,1;sets=9185,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
+        (2, 'stats=1,99,1,99,99,99,1;sets=11235,10499,6585,13870,13873,13876,7462,6328,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=11212x150;runes=0;book=modern;quests='),
         (1, 'stats=1,99,1,99,99,99,1;sets=868,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x250;runes=0;book=modern;quests='),
     ],
     13860: [
@@ -67,11 +66,13 @@ class Bot:
 
     def __init__(self):
         self.lane = Bot.made % 20
-        self.clan = CLANS.setdefault(Bot.made // 20, {"call": None, "swings": {}})
+        self.clan = CLANS.setdefault(Bot.made // 20, {"call": None, "swings": {}, "casts": [0.0] * RECAST})
         Bot.made += 1
         self.start = None  # its first tile on the field, from the field's middle
+        self.hardy = True  # whether it can take more than two hits
         self.cast = -RECAST  # the tick of its last spell
         self.felt = [0.0, 0.0, 0.0]  # hits it has lately taken by style, fading
+        self.struck = False  # whether a spell was on its way to it last tick
         self.blade = False  # whether its last swing was a blade's: it stays in hand until the next
         self.moved = 0  # the tick it last stepped clear
         self.bow = None  # its bow's reach and ticks a swing, once read from its loadout
@@ -80,7 +81,7 @@ class Bot:
         # Each kit is dealt evenly over the seats, so every wing and every wave has some of each.
         return [text for _, _, text in sorted(((j + 0.5) / n, k, text) for k, (n, text) in enumerate(TEAMS.get(levels, ())) for j in range(n))][:seats] or None
 
-    def deploy(self, c, tick, hardy=True):
+    def deploy(self, c, tick):
         # Use the first scout's spawn for a shared left/right preference. A different spawn
         # also changes which fighters get there first, without reading the grader's RNG.
         x, y = round(c.x * 32), round(c.y * 32)
@@ -94,7 +95,7 @@ class Bot:
         # The wave: scouts first, the body behind them, a rear guard after; each war's draw says who is which.
         order = (seat * 3 + draw * 7) % 20
         # Fighters who fall to two hits cannot wait for a second wave: they come close together.
-        gap = 5 if hardy else 2
+        gap = 4 if self.hardy else 1
         self.leave = tick + (0 if order < 4 else gap if order < 15 else 2 * gap) + (pos + x) % 3
         self.last, self.stuck = None, 0
 
@@ -174,6 +175,13 @@ class Bot:
             self.felt[i] *= 0.85
             if 0 < s.incoming_ticks * 8 <= 1 and s["incoming_" + style]:
                 self.felt[i] += 1
+        # Casters keep a beat of three ticks and nothing shows whom one aims at: a spell seen in the air tells the clan
+        # which ticks theirs fall on.
+        if s.incoming_magic and not self.struck:
+            casts = self.clan["casts"]
+            casts[:] = [x * 0.97 for x in casts]
+            casts[(tick - 1) % RECAST] += 1
+        self.struck = s.incoming_magic > 0
         focus = next((e for e in foes if e.focus), None)
         if focus is not None:
             self.clan["swings"][(focus.x, focus.y)] = (tick, round(o.ticks_to_next_attack * 8), max(1, round(o.weapon_speed * 8) // 2))
@@ -181,10 +189,12 @@ class Bot:
     def prayer(self, foes, tick):
         """Protection counts as a swing goes out: against the style most likely to swing at it this tick."""
         fear = [0.35 * x for x in self.felt]
+        casts = self.clan["casts"]
+        due = 0.35 * (RECAST * (casts[tick % RECAST] + 0.3) / (sum(casts) + RECAST * 0.3))
         for e in foes:
             if e.style == 0 and e.far > (3 if e.on_me else 1) or e.d2 > 121:
                 continue
-            weight = 1.0 if e.on_me else 0.45 if e.style == 2 else 0.3
+            weight = 1.0 if e.on_me else due if e.style == 2 else 0.3
             told = self.clan["swings"].get((e.x, e.y))
             if told and tick - told[0] <= 6:
                 left = told[1] - (tick - told[0])
@@ -202,7 +212,7 @@ class Bot:
                 continue
             group = [o for o in foes if abs(o.x - e.x) <= 1 and abs(o.y - e.y) <= 1]
             # A hit counts for more on the weak, less through a prayer; a freeze on one still free to walk.
-            value = sum((0.6 if o.magic else 1.0) * (1.5 - 0.5 * o.hp) + (0.35 if ice and not o.frozen else 0.0) for o in group)
+            value = sum((0.6 if o.magic else 1.0) * (1.5 - 0.5 * o.hp) + (0.2 if ice and not o.frozen else 0.0) for o in group)
             value += 0.4 * (1.0 - e.hp) - 0.002 * e.d2 - 0.3 * volleys.get((e.x, e.y), 0)
             if value > top:
                 best, top, held = e, value, all(o.frozen for o in group)
@@ -226,8 +236,8 @@ class Bot:
         missing = round((s.max_hitpoints - s.hitpoints) * 99)
         hitting = sum(1 for e in foes if e.on_me)
         magic = round(s.magic_level * 99)
-        points, burst = round(s.hitpoints * 99), 10 * min(hitting, 5)
-        if missing >= 20 and (points <= 20 + burst or hp < 0.5) and mask["food"][1]:
+        points, burst = round(s.hitpoints * 99), 15 * min(hitting, 5)
+        if missing >= 20 and (points <= 20 + burst or hp < 0.65) and mask["food"][1]:
             a["food"] = 1
         if missing >= (38 if "food" in a else 18) and points <= 12 + burst and mask["karambwan"][1]:
             a["karambwan"] = 1
@@ -238,7 +248,8 @@ class Bot:
         low_prayer = s.prayer * 99 < 15 and s.prayer_base * 99 > 30
         dose = int(s.max_hitpoints * 99 * 0.15) + 2
         spare = not caster or drained or s.potion_6_doses > 0  # a caster with no restore left keeps its level
-        sip = spare and (missing >= (2 if caster else 1) * dose and (hp < 0.5 or not caster or tick == self.cast + 1 or tick > self.cast + RECAST)
+        sip = spare and (missing >= (2 if caster else 0.6) * dose
+                         and (hp < 0.5 or not caster or tick == self.cast + 1 or tick > self.cast + RECAST)
                          or not foes and missing <= 0 and tick < 12 and s.defence_level_now <= s.defence_base)
         blade = mask["attack"][3] or view.kit.has_melee_set > 0.5
         a["potion"] = next((k for k, want in ((1, spare and hp < 0.35), (2, drained or low_prayer), (6, low_prayer), (1, sip),
@@ -249,7 +260,8 @@ class Bot:
         tick = view.tick
         a = {}
         if self.start is None and mask["walk"][1]:  # on the field (the countdown holds it off it)
-            self.deploy(c, tick, s.max_hitpoints * 99 > 60)
+            self.hardy = s.max_hitpoints * 99 > 60
+            self.deploy(c, tick)
         if self.bow is None:
             self.arm(view)
         foes = [Foe(c, k) for k in range(FOES) if c[f"foe{k}_present"] > 0.5 and c[f"foe{k}_dying"] < 0.5]
@@ -290,10 +302,12 @@ class Bot:
         friends = [(round(c[f"ally{k}_dx"] * 32), round(c[f"ally{k}_dy"] * 32)) for k in range(ALLIES)
                    if c[f"ally{k}_present"] > 0.5 and c[f"ally{k}_distance"] * 32 <= 6]
         spec = next((k for k in (3, 2, 5, 4) if mask["melee"][k]), 0) if ready else 0
+        # A special is worth a run. The frail go from further off: they seldom live to be offered a nearer one.
+        free, frozen = (4, 7) if spec and not self.hardy else (2, 3)
         best, top = None, 0.0
         for e in foes:
             beside = abs(e.dx) + abs(e.dy) == 1
-            if held and not beside or e.far > (3 if e.frozen else 2):
+            if held and not beside or e.far > (frozen if e.frozen else free):
                 continue
             if e.melee and not spec:
                 continue
@@ -345,7 +359,7 @@ class Bot:
 
         def rank(e):
             near = called is not None and max(abs(e.x - called[0]), abs(e.y - called[1])) <= 1
-            return e.hp + 0.3 * e.missiles - 0.05 * min(e.piled, 6) - 0.2 * near - 0.1 * e.focus - 0.6 * e.frozen + 0.004 * e.d2
+            return e.hp + 0.3 * e.missiles - 0.2 * near - 0.1 * e.focus - 0.6 * e.frozen + 0.004 * e.d2
         near = [e for e in foes if e.d2 <= reach]
         if near:
             e = min(near, key=rank)
@@ -388,4 +402,4 @@ def beside_blade(b, bow, e):
     """Whether the blade out-hits the bow on [e] from here (the hits are read against the focus)."""
     blade = b.melee_hit_chance * b.melee_max_hit / 2 * (0.6 if e.melee else 1.0)
     shot = b.ranged_hit_chance * b.ranged_max_hit / bow[1] * (0.6 if e.missiles else 1.0)
-    return blade > 1.1 * shot
+    return blade > 0.5 * shot
