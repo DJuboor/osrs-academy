@@ -662,6 +662,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             // answer, good while both stand where they did at their sizes and no clipping under them has changed
             // (RegionManager.clipEpoch: the lines read only the map, inside the two's bounding box).
             if (entity !is Entity) return projectileClipped(entity, victim, checkClose)
+            if (!checkClose && victim is NPC && content.minigame.inferno.Inferno.jal(victim.id)) return content.minigame.inferno.Inferno.sees(entity, victim) // academy: OSRS's one ray, as the Inferno's monsters see
             val el = entity.location; val vl = victim!!.location; val es = entity.size(); val vs = victim.size()
             val from = (el.x.toLong() shl 34) or (el.y.toLong() shl 20) or (el.z.toLong() shl 16) or es.toLong()
             val to = (vl.x.toLong() shl 34) or (vl.y.toLong() shl 20) or (vl.z.toLong() shl 16) or vs.toLong()

@@ -100,8 +100,9 @@ class InfernoRlTest {
             platform.rl.Rolls.area(Inferno.run(q)!!.regionIds, q)
         }.get()
         var ret = 0.0
+        val paid = ArrayList<Double>()
         for (i in 0 until 4000) {
-            r = step(ZukPlan.act(r, cover)); ret += r["reward"] as Double
+            r = step(ZukPlan.act(r, cover)); ret += r["reward"] as Double; paid.add(ret)
             each?.invoke(r)
             if (over(r)) break
         }
@@ -109,7 +110,7 @@ class InfernoRlTest {
         println("BENCH ${InfernoRl.ZUK_TASK} scripted ${if (cover) "in the glyph's cover" else "in the open"} seed $seed: return ${"%.3f".format(ret)} $f")
         assertEquals(ret, info(r)["return"] as Double, 1e-9)
         tool("env_logout", "players" to listOf(NAME)); Lockstep.step(15)
-        return f + ("return" to ret)
+        return f + ("return" to ret) + ("paid" to paid)
     }
 
     @Test fun standingInTheGlyphsCoverIsPaidAndTheOpenIsNot() = world {
@@ -128,7 +129,9 @@ class InfernoRlTest {
         assertEquals(0, mismatched, "covered as ZukFight.shielded reads it")
         assertEquals(true, open["died"], "in the open Zuk's blasts kill: $open")
         assertTrue(covered["ticks"] as Int > open["ticks"] as Int, "in the cover the fight lasts longer: $covered vs $open")
-        assertTrue(covered["return"] as Double > open["return"] as Double, "and is paid more: $covered vs $open")
+        // over the ticks the open lasted: the set and Jad, which this plan fights badly, come after
+        val paid = (covered["paid"] as List<Double>)[(open["paid"] as List<Double>).size - 1]
+        assertTrue(paid > open["return"] as Double, "and is paid more by then: $paid, $covered vs $open")
         assertTrue(covered["dealt_zuk"] as Int > open["dealt_zuk"] as Int, "and deals Zuk more: $covered vs $open")
     }
 }

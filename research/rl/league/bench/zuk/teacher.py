@@ -3,8 +3,8 @@
 glyph's cover.
 
 Each monster's swing reads the overhead on the tick it goes out (a JalTok-Jad's as it lands), so the bot looks at every
-monster fighting it, the ticks to its next swing and the style that swing will take (Jal-Xil and Jal-Zek melee from
-beside, else their own; a Jal-Ak the style the overhead of three ticks before it leaves open), and picks the overhead of
+monster fighting it, the ticks to its next swing and the style that swing will take (Jal-Xil and Jal-Zek melee half the
+time from beside, a corner too, else their own; a Jal-Ak the style the overhead of three ticks before it leaves open), and picks the overhead of
 the next few ticks that blocks the most of the damage due, its first tick played. Through the waves it shoots the
 blowpipe (no ruby bolt's cost in its own hitpoints) at the most hurt monster. On Zuk's wave it steps into the glyph's
 cover as the baseline does and shoots only what the crossbow reaches from there on longrange (an attack out of reach
@@ -30,11 +30,11 @@ def sign(x):
     return (x > 0) - (x < 0)
 
 
-def beside(dx, dy, size):
-    """The player's tile on a side of a monster of [size] whose south-west tile is (dx, dy) from it (not diagonal)."""
+def beside(dx, dy, size, corner=False):
+    """The player's tile on a side of a monster of [size] whose south-west tile is (dx, dy) from it, or with [corner] on its corner."""
     ox = -dx - (size - 1) if -dx > size - 1 else (-dx if -dx < 0 else 0)
     oy = -dy - (size - 1) if -dy > size - 1 else (-dy if -dy < 0 else 0)
-    return (abs(ox) == 1 and oy == 0) or (ox == 0 and abs(oy) == 1)
+    return max(abs(ox), abs(oy)) == 1 if corner else (abs(ox) == 1 and oy == 0) or (ox == 0 and abs(oy) == 1)
 
 
 class Bot:
@@ -61,7 +61,7 @@ class Bot:
             if t >= HORIZON:
                 continue
             far, near, hit = SWING[kind]
-            close = beside(round(n[f"npc{k}_dx"] * 16), round(n[f"npc{k}_dy"] * 16), SIZE[kind])
+            close = beside(round(n[f"npc{k}_dx"] * 16), round(n[f"npc{k}_dy"] * 16), SIZE[kind], corner=kind in ("xil", "zek"))
             style = "ak" if kind == "ak" else (near if close else far)
             if style in (MELEE,) and not close and kind not in ("xil", "zek"):
                 continue  # a melee monster away from the player does not swing

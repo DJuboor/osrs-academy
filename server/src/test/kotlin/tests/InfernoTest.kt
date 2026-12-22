@@ -348,9 +348,10 @@ class InfernoTest {
     private fun zukOpen(f: ZukFight, z: NPC, live: List<NPC>, now: Int, setAfterJad: Boolean): Boolean {
         if (live.any { it.id == Inferno.ZUK_XIL || it.id == Inferno.ZUK_JAD || it.id == Inferno.ZUK_HURKOT }) return false
         val after = z.skills.lifepoints - ZUK_SHOT
-        if (live.any { it.id == Inferno.ZUK_ZEK }) return after > 240 && (f.jadCalled || after > 480)
+        val window = f.setPaused || after > 600 || f.setAt + 175 - now >= JAD_WINDOW
+        if (live.any { it.id == Inferno.ZUK_ZEK }) return after > 240 && (f.jadCalled || after > 480 && window)
         if (f.jadCalled) return after > 240 || setAfterJad
-        return f.setPaused || after > 600 || f.setAt + 175 - now >= JAD_WINDOW
+        return window
     }
 
     internal data class Result(val won: Boolean, val ticks: Int, val detail: String) {
@@ -450,14 +451,16 @@ class InfernoTest {
                     else -> PrayerType.PROTECT_FROM_MAGIC
                 })
                 // players' order: a healer still healing (a tag stops it), anything still on the glyph (the one in reach, else
-                // the nearest), Jad, the Xil, Jad's tagged healers, Zuk, and last the tagged Zek
+                // the nearest), Jad's tagged healers, Jad, the Xil, Zuk's tagged healers, Zuk, and last the tagged Zek
                 fun healing(n: NPC) = if (n.id == Inferno.MEJJAK) f.isHealing(n) else n.id == Inferno.ZUK_HURKOT && getAttribute<NPC?>(n, Jal.HEALING, null) != null
                 val order = listOfNotNull(
                     live.filter { healing(it) }.minByOrNull { reach(p, it) },
                     // what is on the glyph: whichever the weapon reaches now, else the nearest
                     live.filter { it.id != Inferno.MEJJAK && it.id != Inferno.ZUK_HURKOT && it.properties.combatPulse.getVictim() !== p }.let { on -> on.firstOrNull { inReach(p, it) } ?: on.minByOrNull { reach(p, it) } },
+                    // a tagged healer left alive goes back to its Jad once the glyph has taken the player off, and Zuk's rain lava
+                    live.filter { it.id == Inferno.ZUK_HURKOT }.minByOrNull { reach(p, it) },
                     live.firstOrNull { it.id == Inferno.ZUK_JAD }, live.firstOrNull { it.id == Inferno.ZUK_XIL },
-                    live.firstOrNull { it.id == Inferno.ZUK_HURKOT }, z.takeIf { zukOpen(f, z, live, now, setAfterJad) },
+                    live.filter { it.id == Inferno.MEJJAK }.minByOrNull { reach(p, it) }, z.takeIf { zukOpen(f, z, live, now, setAfterJad) },
                     live.firstOrNull { it.id == Inferno.ZUK_ZEK })
                 val g = f.glyph
                 if (g == null || !f.alive(g)) {
@@ -524,7 +527,7 @@ class InfernoTest {
     }
 
     /**
-     * Played, Zuk falls in at least a third of the fights; ignored, never. The bot wins about 3 in 5 (66 of 114).
+     * Played, Zuk falls in at least a third of the fights; ignored, never. The bot wins about 2 in 3 (20 of 30).
      * A fight does not replay exactly from its seed in a JVM's first fights, so the bar sits near 3 sigma under.
      */
     @Test fun aPlayerPlayingZuksMechanicsWinsAndOneIgnoringThemLoses() {

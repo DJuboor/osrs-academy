@@ -385,6 +385,11 @@ object Playback {
         val v = r.actors.getOrNull(at) ?: return
         if (!still(e)) r.view.aimed[e] = v
         if (e is NPC) r.view.swings[e] = "attack"
+        if (r.task == "zuk" && e is NPC && special) { // no attack: a Jal's dig, its way up or a raise, the animation in the weapon's place
+            r.view.casts[e] = Inferno.seq(weapon)
+            e.animate(Animation(Inferno.seq(weapon)))
+            return
+        }
         val cs = CombatStyle.values()[style.coerceIn(0, 2)]
         val spell = when {
             cs != CombatStyle.MAGIC -> null

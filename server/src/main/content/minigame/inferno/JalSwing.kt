@@ -11,9 +11,9 @@ import core.game.node.entity.impl.Animator.Priority
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
-import kotlin.math.ceil
 
 /**
  * One of a Jal monster's attacks: its [style], OSRS's max hit, the animation ([Inferno.seq] of OSRS's), the projectile
@@ -24,13 +24,18 @@ data class JalAttack(val style: CombatStyle, val max: Int, val anim: Int, val pr
                      val impact: Int = -1, val lands: Int = 0)
 
 /**
- * A Jal monster's swing: [pick] chooses the attack each time (its [range] in tiles for the ranged and magic ones, a
- * melee only from beside its target), OSRS's max hits stand in place of the level formula's, and accuracy and defence are
- * the style's own rolls. A [JalAttack.lands] attack is read for prayer as it lands, as JalTok-Jad's is.
+ * A Jal monster's swing: [Jal.pick] chooses the attack as it goes out. One that fights with melee alone needs its target
+ * beside it; any other swings from [range] tiles, edge to edge, once it sees its target ([Inferno.sees]), and from under it
+ * never. OSRS's max hits stand in place of the level formula's, and accuracy and defence are the style's own rolls. A
+ * [JalAttack.lands] attack is read for prayer as it lands, as JalTok-Jad's is.
  */
-class JalSwing(val npc: NPC, val range: Int, val pick: (NPC, Entity) -> JalAttack?) : CombatSwingHandler(CombatStyle.RANGE) {
+class JalSwing(val npc: NPC, val range: Int) : CombatSwingHandler(CombatStyle.RANGE) {
     var current: JalAttack? = null
-    /** Called after a swing goes out (a bat's drain, the blob's switch). */
+    /** Jal-Ak's look at the player: the protection it saw prayed (null: none) while [scanned], and whether it had them in sight. */
+    var scan: CombatStyle? = null
+    var scanned = false
+    private var saw = false
+    /** Called as a swing lands (a bat's drain, an ImKot's dig timer). */
     var onHit: ((NPC, Entity, JalAttack, Int) -> Unit)? = null
 
     private fun handler(style: CombatStyle) = style.swingHandler
@@ -38,37 +43,44 @@ class JalSwing(val npc: NPC, val range: Int, val pick: (NPC, Entity) -> JalAttac
     private fun adjacent(entity: Entity, victim: Entity) = CombatStyle.MELEE.swingHandler.canSwing(entity, victim) == InteractionType.STILL_INTERACT
 
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-        val next = pick(npc, victim) ?: return InteractionType.NO_INTERACT
-        if (next.style == CombatStyle.MELEE) return CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
-        if (!isProjectileClipped(entity, victim, false)) return InteractionType.NO_INTERACT
-        if (!victim.centerLocation.withinDistance(entity.centerLocation, getCombatDistance(entity, victim, range))) return InteractionType.NO_INTERACT
+        if (Jal.meleeOnly(npc.id)) return CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+        val sees = Inferno.sees(victim, npc) && Inferno.gap(npc, victim) <= range
+        if (npc.id == Inferno.AK) look(victim, sees)
+        if (!sees) return if (scanned) InteractionType.MOVE_INTERACT else InteractionType.NO_INTERACT
         entity.walkingQueue.reset()
         return InteractionType.STILL_INTERACT
+    }
+
+    /** Jal-Ak looks at the player's overhead when they come into sight and when its last look is spent, and attacks by what it
+     *  saw [Jal.SCAN] ticks on, out of sight by then or not. */
+    private fun look(victim: Entity, sees: Boolean) {
+        val pulse = npc.properties.combatPulse
+        if (sees && (!saw || !scanned && pulse.getNextAttack() <= GameWorld.ticks)) {
+            scan = (victim as? Player)?.let { Inferno.overhead(it) }
+            scanned = true
+            pulse.setNextAttack(Jal.SCAN)
+        }
+        saw = sees
     }
 
     override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
         val e = entity ?: return 1
         val v = victim ?: return 1
         val s = state ?: return 1
-        var a = pick(npc, v) ?: return 1
-        if (a.style == CombatStyle.MELEE && !adjacent(e, v)) a = pick(npc, v)?.takeIf { it.style != CombatStyle.MELEE } ?: return 1
+        if (Inferno.run(npc)?.raise(npc) == true) return -1 // in place of its attack
+        if (Jal.meleeOnly(npc.id) && !adjacent(e, v)) return -1 // not beside its target yet: it swings once it is
+        val a = Jal.pick(npc, v) ?: return 1
+        scanned = false
         aim(e, a)
         type = a.style
         s.style = a.style
         s.maximumHit = a.max
-        s.estimatedHit = if (handler(a.style).isAccurateImpact(e, v, a.style)) rollHit(a.max) else 0
+        s.estimatedHit = if (npc.id == Inferno.NIB || handler(a.style).isAccurateImpact(e, v, a.style)) rollHit(a.max) else 0 // a Jal-Nib never misses
         if (a.lands > 0) return a.lands
         if (a.style == CombatStyle.MELEE) return 1
         // magic lands as OSRS's does (wiki, Hit delay): 1 + (1 + distance) / 3 ticks on, the distance edge to edge in tiles
-        if (a.style == CombatStyle.MAGIC) return 1 + (1 + gap(e, v)) / 3
-        return 1 + ceil(e.location.getDistance(v.location) * 0.3).toInt()
-    }
-
-    /** Tiles from [a]'s nearest edge to [b]'s (1 beside it, 0 overlapping), as OSRS counts distance. */
-    private fun gap(a: Entity, b: Entity): Int {
-        val dx = maxOf(a.location.x - (b.location.x + b.size() - 1), b.location.x - (a.location.x + a.size() - 1), 0)
-        val dy = maxOf(a.location.y - (b.location.y + b.size() - 1), b.location.y - (a.location.y + a.size() - 1), 0)
-        return maxOf(dx, dy)
+        if (a.style == CombatStyle.MAGIC) return 1 + (1 + Inferno.gap(e, v)) / 3
+        return 1 + (3 + Inferno.gap(e, v)) / 6 // and ranged 1 + (3 + distance) / 6
     }
 
     /**
