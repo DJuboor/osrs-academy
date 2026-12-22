@@ -2,7 +2,7 @@
 """The duel-byok baseline.
 
 Each bracket's kit pairs Ancient Magicks with a second style, so that no overhead and no armour answers both: a magic
-shortbow, a crossbow, a longsword and claws, a rapier and claws. Ice holds the opponent and the bot steps out of its
+shortbow, a crossbow, a longsword and claws, a mace and claws. Ice holds the opponent and the bot steps out of its
 reach; between two casts, three ticks apart, the other weapon swings. The points go on Defence and Hitpoints and the
 pack on brews, restores and sharks, as a duel lasts hundreds of ticks.
 
@@ -10,11 +10,18 @@ A swing is rolled against the set its victim wears and the overhead it has on as
 is running swings the weapon it holds before any set sent that tick goes on, so its style shows a tick ahead and the
 opponent can pray against it; one that starts over this tick (after a cast, a dose, a bite or a step) goes out
 behind its wields, in a style nobody saw coming. The bot plays for that: between swings it breaks its attack off with
-a step or a dose, wears the set the opponent's next swing does least against, then swings the style its beliefs
-leave most open, drawn among the best so that no habit shows. The beliefs are counts of what the opponent wore,
+a dose, wears the set the opponent's next swing does least against, then swings the style its beliefs leave most
+open, drawn among the best so that no habit shows. The beliefs are counts of what the opponent wore,
 prayed and swung in each scene it has been seen in. It prays against the swing it expects as that swing comes due,
 puts Smite or Soul Split on for its own swing when none can answer, drinks between swings, eats when one more swing
-could kill, and spends a special as soon as it is worth more than the swing it replaces."""
+could kill, and spends a special as soon as it is worth more than the swing it replaces.
+
+Nobody can attack from the tile the other stands on, so a frozen opponent's own tile is the safest there is: every
+style needs a tile between the two, where distance only answers melee. The bot freezes, and gets under before the
+opponent's next swing is due: hurt, it stays there and eats and drinks back to full; whole, it stands there while its
+own swing is ticks away. It steps out with its swing on the tick that is due, goes back under after it, and is out
+before the ice gives. Frozen itself with the opponent under it, it eats and drinks as freely, the prayer up against
+what will step out and its own swing ready for it."""
 import collections
 import math
 import random
@@ -26,14 +33,14 @@ BLOCK = 0.4            # the share of a hit a protection prayer takes off
 FORGET = 0.9           # how fast an old observation fades from the counts
 MIX = 0.2              # a swing the opponent cannot see coming: how far below the best a style is still picked
 STALE = 0.3            # what a cast is worth when it goes out in the set of an attack still running
-SAVE, HOLD = 0.3, 2.0  # the damage a change of set must save: with a step, and where it gives next swing's style away
+SAVE, HOLD = 0.3, 2.0  # the damage a change of set must save: with an attack running, and with none
 # the mage head's Ancient spells by their most damage: the ice spells hold, the blood spells heal
 ICE, BLOOD = {1: 30, 3: 26, 5: 22, 7: 16}, {2: 29, 4: 25, 6: 21, 8: 15}
 # the melee head's specials: the energy each takes and what it is worth in ordinary swings of the kit's weapon
 # (godsword, claws, granite maul, dragon dagger, dragon scimitar); the maul's lands at once, outside the swing's timer
 SPECIALS = {2: (50, 2.0), 3: (50, 2.4), 4: (50, 1.0), 5: (25, 1.6), 12: (55, 1.3)}
 SET_SPECIAL = 1.4       # the same for a set's own weapon: a longsword's
-ICE_WORTH, ICE_KITING = 1.15, 2.0  # what a hold adds to an ice spell, and to one that puts the opponent out of reach
+ICE_WORTH = 3         # what the hold makes an ice spell worth
 CAST_WAIT = 3           # ticks from one cast to the next: a swing of another style fits between two
 MAUL, BOW_SPECIAL = 4, 5
 # eating: the share of an unguarded style's hardest hit to stay above, what a special adds to it, and the margin
@@ -41,21 +48,26 @@ EAT = (0.8, 1.4, 4.0)
 FLYING, CAP = 0.8, 0.75  # the share of a hit in the air kept on top of a swing's, and the most hitpoints kept
 DRAINED = 0.17         # the share of an attacking level lost that calls for a restore between brews
 BOOST = 0.93           # a boosting dose goes in below this share of the boosted level
+# a frozen opponent's own tile: the share of its hitpoints under which this side goes there from any distance, the ticks
+# of the freeze it leaves before, and the ticks it must have left over to walk in from a few tiles off
+UNDER, THAW, LONG = 0.65, 3, 12
 DOSES = 8              # the scale of the dose columns
 # each bracket's kit, by its total levels
 TEAMS = {
-    350: "stats=1,45,1,95,70,44,94;sets=861,2503,2497,6570,1704,1163,7460,4131,2550/4170,7399,4093,1201;"
-         "items=;food=385x8;combo=3144x3;pots=0,0,0,1,5,3;"
-         "boosts=;eagle=1;mystic=0;smite=0;ammo=892x100;runes=1;book=ancient;quests=",
-    450: "stats=1,99,1,99,94,62,94;sets=9185,13736,13870,13873,13896,10499,1704,7462,6328,2550/6914,2414;"
-         "items=;food=385x6;combo=3144x2;pots=0,0,0,2,6,3;"
-         "boosts=;eagle=1;mystic=1;smite=1;ammo=9244x100;runes=1;book=ancient;quests=",
-    560: "stats=78,95,99,96,1,95,96;sets=4675,2414,13896,13887,13890,7462,11732,6731,13736,6585/13899,6570,6737;"
-         "items=14484;food=385x4;combo=3144x1;pots=1,1,0,0,8,5;"
-         "boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;runes=1;book=ancient;quests=;curses=1",
-    693: "stats=99,99,99,99,99,99,99;sets=16300,16303,14690,6737,6585,16310,16311,16309,7462,11732/6914,14723,13738;"
-         "items=14484;food=385x8;combo=3144x1;pots=1,1,0,0,6,3;"
-         "boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;runes=1;book=ancient;quests=;curses=1",
+    350: "stats=50,41,1,50,70,44,94;sets=861,2503,2497,10499,1704,1163,7462,4131,2550/4675,7399,4093,1201,2414;"
+         "items=;food=385x6;combo=3144x3;pots=0,0,0,1,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=892x100;runes=1;"
+         "book=ancient;quests=",
+    450: "stats=50,78,1,85,82,60,94;sets=9185,13736,13870,13873,13896,10499,1704,7462,6328,2550/4675,2414;items=;"
+         "food=385x5;combo=3144x2;pots=0,0,0,2,8,5;boosts=;eagle=1;mystic=1;smite=1;ammo=9244x100;runes=1;"
+         "book=ancient;quests=",
+    560: "stats=78,95,99,96,1,95,96;"
+         "sets=13899,14671,13887,13890,13896,6570,6585,7462,11732,6737/13867,13864,13858,13861,2414;items=14484;"
+         "food=385x3;combo=3144x1;pots=1,1,0,0,8,4;boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;runes=1;"
+         "book=ancient;quests=;curses=1",
+    693: "stats=99,99,99,99,99,99,99;"
+         "sets=16302,13740,13884,13890,13896,14690,6737,6585,7462,11732/13867,13864,13858,13861,14723;items=14484;"
+         "food=385x6;combo=3144x1;pots=1,1,0,0,6,3;boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;runes=1;"
+         "book=ancient;quests=;curses=1",
 }
 
 
@@ -173,7 +185,9 @@ class Bot:
         guard = loss(now.my_set)[1] if theirs else now.my_over if now.my_over in prayers else 0
         need = self.need(view, theirs, guard, near, top)
         fed = self.eat(view, act, hp, need)
-        if wait == 0 and mine and not fed:
+        if self.shelter(view, act, hp, top, wait, their_wait, near):
+            pass
+        elif wait == 0 and mine and not fed:
             swing = self.strike(view, now, mine, gain, cost)
             act.update(swing)
             # a dose stops an attack that is running, and a brew can take a spell's level away under its cast: it goes
@@ -262,8 +276,7 @@ class Bot:
             self.spells = {k: hit for k, hit in (ICE | BLOOD).items() if mask["mage"][k]}
         if self.spells and view.tick + (s.ticks_to_next_attack > 0) >= self.cast + CAST_WAIT:
             holds = not o.frozen_ticks and not f.opp_freeze_immunity
-            ice = ICE_KITING if self.kites(view, now) else ICE_WORTH
-            worth = {k: hit * (ice if k in ICE and holds else 1.0 + 0.25 * (k in BLOOD and hp < top - 8)) for k, hit in self.spells.items()}
+            worth = {k: hit * (ICE_WORTH if k in ICE and holds else 1.0 + 0.25 * (k in BLOOD and hp < top - 8)) for k, hit in self.spells.items()}
             spell = max(worth, key=worth.get)
             out[MAGIC] = (worth[spell] / 2, 2, {"attack": MAGIC, "mage": spell})
         return out
@@ -325,6 +338,42 @@ class Bot:
         if mask["karambwan"][1] and (hp <= need - 6 or "food" not in act):
             act["karambwan"] = 1
         return "food" in act or "karambwan" in act
+
+    def shelter(self, view, act, hp, top, wait, their_wait, near):
+        """The tick, where a frozen opponent's tile takes it: under there to heal back to full or to sit out a swing of its
+        own while this side's is ticks away, and out for the tick its own is due. The one frozen with the opponent under
+        it heals as freely."""
+        s, o, mask = view.self, view.opponent, view.mask
+        held, shark = round(o.frozen_ticks * 32), round(view.gear.food_heal * 30)
+        fits = [heal for heal, n in ((shark, s.food), (18, s.combo_food), (int(top * 0.15) + 1, s.potion_5_doses)) if n > 0]
+        mends = bool(fits) and hp <= top - min(fits)  # something it carries heals it whole
+
+        def bite():
+            if mask["food"][1] and hp <= top - shark:
+                act["food"] = 1
+            elif mask["karambwan"][1] and hp <= top - 18:
+                act["karambwan"] = 1
+            return "food" in act or "karambwan" in act
+
+        if s.under_opponent and s.frozen_ticks:
+            self.drink(view, act, hp, top, 0)
+            return bite()
+        if s.under_opponent and held:
+            if (not mends or held <= THAW) and wait < 2:
+                return False  # out, with the swing on the tick it is due
+            bite()
+            self.drink(view, act, hp, top, 0)
+            return True
+        steps = max(abs(o.dx), abs(o.dy)) * 10
+        if s.frozen_ticks or wait == 0 or held <= THAW + steps or not self.threats(view, near):
+            return False
+        hurt, behind = mends and hp < UNDER * top, mends and hp < o.hitpoints_now * 99
+        if not (hurt or steps > 1.5 and held > LONG + steps or steps < wait + 0.5 and (behind or wait > 1 and their_wait < 2)):
+            return False
+        if mask["move"][2]:
+            act["move"] = 2
+        self.drink(view, act, hp, top, 0)
+        return True
 
     def drink(self, view, act, hp, top, need):
         """One dose. A brew heals without holding the next swing back, so brews go before food, and the first goes
@@ -406,9 +455,8 @@ class Bot:
 
     def between(self, view, now, act, mine, gain, cost, wait, fed):
         """A tick between swings: the set for the tick to come and, on the last, how the next swing goes out. Shown:
-        its set goes on now, a tick early, and the attack runs on. Hidden: the attack is broken off, by a dose alone or
-        by a step (which lets a set go on with it), and the swing changes style unseen as it starts over."""
-        s, o = view.self, view.opponent
+        its set goes on now, a tick early, and the attack runs on. Hidden: a dose has broken the attack off, and the swing
+        changes style unseen as it starts over."""
         reach = self.reach(view, now, mine)
         worn, step = now.my_set, self.step_off(view, now)
         wearable = [k for k in mine if reach[k]]
@@ -419,33 +467,25 @@ class Bot:
             # the maul's special lands as it is clicked: with two ticks to the swing, the weapon is back in time
             act.update({"attack": MELEE, "melee": MAUL})
             self.back = worn if worn in (RANGED, MELEE) else MELEE
-        elif step and (s.under_opponent or "farcast" in step and (now.near or self.kites(view, now))):
+        elif step:
             act.update(step)  # out from under, or away from an opponent held in place
         elif list(mine) == [MELEE] and not now.near:
             if not now.running and not fed:
                 act.update({"attack": MELEE, "melee": 1})  # keep walking in
         elif wait > 1:
             safest = min(wearable, key=cost, default=worn)
-            if cost(worn) - cost(safest) >= (SAVE if now.running or step else HOLD) and "potion" not in act:
+            if cost(worn) - cost(safest) >= (SAVE if now.running else HOLD) and "potion" not in act:
                 act.update(mine[safest][2])
         else:
             plans = {("show", k): gain(k, k, True) * reach[k] - cost(k) for k in wearable}
             if not now.running or "potion" in act or fed:
                 plans["hide", worn] = max(gain(k, worn, False) * reach[k] for k in mine) - cost(worn)
-            if step and len(mine) > 1:
-                there = dict(reach)  # the step leaves a melee swing a walk away unless it ends beside the opponent
-                if MELEE in mine:
-                    there[MELEE] = 1.0 if step["move"] == 1 and o.distance * 10 < 3 else 0.5 if step["move"] == 4 else 0.25
-                for k in {worn, *wearable}:
-                    plans["step", k] = max(gain(j, k, False) * there[j] for j in mine) - cost(k)
             how, style = max(plans, key=plans.get, default=("hide", worn))
             special = None if fed or not plans else self.special(view, now, plans)
             if special:
                 act.update(special)
                 self.charge = special
                 return
-            if how == "step":
-                act.update(step)
             if how != "hide" and style != worn:
                 act.update(mine[style][2])
                 if how == "show" and style == MAGIC:
@@ -468,8 +508,8 @@ class Bot:
         return out
 
     def step_off(self, view, now):
-        """A step open now, which costs no swing: out from under the opponent, away from one that is frozen, else
-        between the tiles beside it and the tiles cornering it."""
+        """A step open now, which costs no swing: out from under the opponent, or away from one that ice keeps
+        out of its reach."""
         s, o, mask = view.self, view.opponent, view.mask
         move = mask["move"]
         if s.frozen_ticks or not any(move[1:]):
@@ -478,7 +518,6 @@ class Bot:
             if move[3] and mask["farcast"][2] and self.rng.random() < 0.5:
                 return {"move": 3, "farcast": 2}
             return {"move": 1}
-        far = next((k for k in (1, 2, 3) if mask["farcast"][k]), 0) if move[3] else 0
         if self.kites(view, now) and now.their_set:
             gap, short = math.hypot(o.dx, o.dy) * 10, self.their_styles == {MELEE}
             want = 6.5 if o.frozen_ticks * 32 < 8 else 3 if short else 5.1
@@ -486,9 +525,3 @@ class Bot:
                 far = next((k for k in (6, 5, 4, 3, 2) if move[3] and mask["farcast"][k]), 0)
                 return {"move": 3, "farcast": far} if far else None
             return None
-        apart = mask["attack"][RANGED] or s.on_ancients
-        if o.frozen_ticks * 32 > 4 and apart and far:
-            return {"move": 3, "farcast": far}
-        if mask["attack"][MELEE] and (move[1] or move[4]):
-            return {"move": 1 if move[1] else 4}
-        return {"move": 3, "farcast": far} if far else None

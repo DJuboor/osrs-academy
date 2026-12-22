@@ -1,8 +1,8 @@
 """Bounty Hunter fighter with bracket-specific equipment and combat tactics."""
 
-LOW = 'stats=1,96,1,99,99,55,99;sets=9185,13734,10828,10499,1712,2503,2497,7462,4117,2550/4170,13734,2414;items=;food=385x3;combo=3144x1;pots=0,0,0,2,9,3;boosts=;eagle=1;mystic=1;smite=1;ammo=9244x100;runes=0;book=ancient;quests=;more_runes=560x320,565x360,555x180,566x80'
+LOW = 'stats=50,77,1,99,74,55,94;sets=9185,13734,10828,10499,1712,2503,2497,7462,4117,2550/4675,13734,2414;items=;food=385x3;combo=3144x1;pots=0,0,0,2,9,3;boosts=;eagle=1;mystic=1;smite=1;ammo=9244x100;runes=0;book=ancient;quests=;more_runes=560x320,565x290,555x180,566x80'
 MID = 'stats=1,99,1,99,99,80,71;sets=9185,13736,13896,10499,6585,13870,13873,7462,4117,2550/1205;items=;food=385x4;combo=3144x1;pots=0,0,0,3,14,5;boosts=42;eagle=1;mystic=0;smite=0;ammo=9244x225;runes=0;book=modern;quests=;curses=1'
-HIGH = 'stats=1,99,1,99,99,52,99;sets=9185,11283,13896,10499,1712,13870,13873,7462,6920,2550/20994,11283,20982,20990,20986,2414;items=;food=385x3;combo=3144x1;pots=0,0,0,2,9,3;boosts=;eagle=1;mystic=1;smite=1;ammo=9244x240;runes=0;book=ancient;quests=;more_runes=560x320,565x360,555x180,566x80'
+HIGH = 'stats=50,85,1,90,78,52,94;sets=9185,11283,13896,10499,1712,13870,13873,7462,6920,2550/4675,11283,20982,20990,20986,2414;items=;food=385x3;combo=3144x1;pots=0,0,0,2,9,3;boosts=;eagle=1;mystic=1;smite=1;ammo=9244x240;runes=0;book=ancient;quests=;more_runes=560x320,565x360,555x180,566x80'
 MAX = 'stats=99,99,99,99,99,99,99;sets=14305,13740,18111,14663,18691,18659,18089,7462,17759,15663/14385,13740,20990/16012,13740;items=;food=385x2;combo=3144x0;pots=1,1,0,2,11,5;boosts=48;eagle=1;mystic=1;smite=1;ammo=9245x900;runes=0;book=ancient;quests=;curses=1;more_runes=560x560,565x310,555x550'
 
 
