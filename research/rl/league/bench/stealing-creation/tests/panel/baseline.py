@@ -486,7 +486,8 @@ class Bot:
             # Fragments enough for the first tools and a stack of runes; later the first clay of a better class.
             upgrade = min(best, self.cap) > tool and round(s[f"clay{best}"] * 28) >= (14 if tool == 0 else len(self.tools)) and s.time_left > 0.1
             last = closing < near * 0.75 + clay + load + 6  # no time for another: shape what it has while the kiln can be reached
-            load_up = self.sapper() and s.barriers * 28 < 3.5 and self.con >= 20 * (best - 1) and best >= 3 and round(s[f"clay{best}"] * 28) >= 12 and tick < 1750
+            load_up = (self.sapper() and s.barriers * 28 < 3.5 and self.con >= 20 * (best - 1) and best >= 3 and round(s[f"clay{best}"] * 28) >= 12
+                       and tick < 1750 and self.next_site(s, tick) is not None)
             self.shaping = s.free <= 0 or upgrade or load_up or (last and closing > near * 0.6 + clay)
             self.shape_by = tick + 30 + near
         if not clay:
@@ -499,7 +500,7 @@ class Bot:
             return self.through_field(s, mask, True)
         order = [k for k, col in self.tools if round(s[col] * 5) < min(best, self.cap)]
         if s.at_kiln > 0.5 and not order:
-            order = self.pouch(s, best, tick) + self.own_kit(s, best) or self.barriers(s, sc, clay, tick) or self.store_kit(s, sc, best, clay, tick)
+            order = [18] if self.sapper() and s.hitpoints < 0.7 and round(s.food * 28) < 3 and mask["make"][18] else self.pouch(s, best, tick) + self.own_kit(s, best) or self.barriers(s, sc, clay, tick) or self.store_kit(s, sc, best, clay, tick)
         if s.at_kiln > 0.5 and not order and tick < 1800 and runes + 15 * (clay + load) >= (bank // 2 if self.fletch >= 60 and not self.fights else bank) and best >= 2:
             # Its last load before the walk home is gear: worth the same on the table, and the fighters wear it.
             order = self.gear_for(s)
@@ -559,7 +560,7 @@ class Bot:
         t = self.crew
         if self.kit:
             return list(self.kit)
-        if self.haul or best < (2 if tick < 400 else 3) or tick < self.next_kit or s.time_left < 0.12:
+        if self.haul or self.sapper() or best < (2 if tick < 400 else 3) or tick < self.next_kit or s.time_left < 0.12:
             return []
         on_way = t.setdefault("kit_by", {})
         have = {0: (sc.store_melee_weapon, sc.store_melee_armour), 1: (sc.store_bow, sc.store_ranger_armour), 2: (sc.store_mage_weapon, sc.store_mage_armour)}
@@ -635,7 +636,7 @@ class Bot:
         if tick > 200 and self.wall < 3 and self.sapper():
             return []  # it waits for clay that makes a barrier worth breaking
         p = self.next_site(s, tick)
-        if p is None and (self.wall < 3 or tick > 1700):
+        if p is None and (self.wall < 3 or tick > 1700 or self.sapper()):
             return []
         self.site, self.site_by, self.dug = p, tick + 130, tick  # good ones without a site are spares for the next that falls
         if p:
@@ -814,6 +815,11 @@ class Bot:
         trip = self.trip(s, sc, mask, clay)
         if trip is not None:
             return trip
+        if not s.in_base:
+            self.takes = 0
+        elif self.sapper() and mask["act"][21] and round(s.food * 28) < (3 if s.hitpoints > 0.6 else 6) and s.free * 28 > 6 and self.takes < 8:
+            self.takes += 1
+            return {"act": 21}  # food for the far side
         a2 = self.through_field(s, mask, True)
         if a2 is not None:
             return a2
