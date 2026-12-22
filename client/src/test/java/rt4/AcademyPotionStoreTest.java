@@ -28,8 +28,11 @@ public class AcademyPotionStoreTest {
 		assertEquals(221 - 88 + 3 * 36, ys[10]); // the seventh potion: the fourth row's first
 		assertEquals("an empty third section has no header", -1, headerY[2]);
 		assertEquals(ys[10] + 36, height);
-		AcademyPotionStore.place(new int[] {0, 0}, 0, 204, headerY, xs, ys);
-		assertEquals("nothing stored: Favourites 0/8 and Potions are still headed", 7 + 17 + 1 + 18, headerY[1]);
+		AcademyPotionStore.place(new int[] {0, 0}, 2, 204, headerY, xs, ys);
+		assertEquals("no favourites: no heading for them", -1, headerY[0]);
+		assertEquals("and Potions is at the top", 95 - 88, headerY[1]);
+		assertEquals(113 - 88, ys[0]);
+		assertEquals("nothing stored: no headings, the text instead", 0, AcademyPotionStore.place(new int[] {0, 0}, 0, 204, headerY, xs, ys));
 	}
 
 	/** The scrollbar hangs off its anchor being drawn, so no other part of the bank may take the anchor's id. */

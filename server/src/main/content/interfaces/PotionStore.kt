@@ -29,10 +29,10 @@ import platform.agent.AgentSession
  *
  * Every potion of a kind is held as that kind's doses, and the vials they came in as one count, as OSRS holds them:
  * storing a potion adds its doses and a vial, taking one out takes its doses and a vial. A kind is listed once, as the
- * potion its doses are withdrawn as (the full dose until the player picks another with Doses > (n), OSRS's right-click
- * dosage), with how many of those the doses make and the doses themselves. Withdraw-1/5/10/X/All take that many
+ * potion its doses are withdrawn as: the dose of the first potion stored, kept until every dose is out, as OSRS
+ * remembers it, or the one the player picks with Doses > (n), OSRS's right-click dosage. With it, how many of those the doses make and the doses themselves. Withdraw-1/5/10/X/All take that many
  * potions, the last one smaller when the doses run short, noted if the bank is withdrawing notes; with no vial left,
- * "You don't have any vials." Up to [FAVOURITES] kinds are favourites, listed first. Nothing here takes bank space.
+ * "You don't have any vials." Up to [FAVOURITES] kinds are favourites, listed first and, as in OSRS, there only. Nothing here takes bank space.
  *
  * What goes in: with the view open, a storable potion or an empty vial deposited from the inventory (one, or Deposit
  * inventory); from any view while "Deposit potions here" is on (OSRS's bank setting "Always deposit to potion store"):
@@ -56,13 +56,14 @@ import platform.agent.AgentSession
  * where the kind first stood (else the new item's place: the tab viewed or the "new" one); hiding it, or Release on the
  * slot, takes the slot away. The slot still fills one of the bank's slots; the bank's space count leaves it out.
  *
- * Storable ([KINDS]): every four-dose potion in Consumables (the overload and anti-venoms with them), the barbarian
- * mixes (two doses) and Herblore's unfinished potions (one "dose" each); not Stealing Creation's five-dose potions,
- * which never leave that game.
+ * Storable ([KINDS]): OSRS's list (its cache's enums 4826 and 4829) as far as this world has the potions: every
+ * four-dose potion in Consumables, the potions that are not drunk ([UNDRUNK]), the barbarian mixes (two doses) and
+ * Herblore's unfinished potions (one "dose" each) but those OSRS keeps out ([KEPT_OUT]). Past OSRS's list: the overload,
+ * Guthix rest and the potions OSRS does not have. Not Stealing Creation's five-dose potions, which never leave that game.
  *
  * To the client: the rows as one container ([INV]), each the kind's item at its withdraw dose with the kind's doses as
- * its amount, favourites first, then potions and mixes by name, then unfinished potions; where each section starts in
- * the hidden text [SECTIONS] ("Favourites:0,Potions:2,Unfinished potions:9"); the vials in [VARP_VIALS]; how many storable
+ * its amount, favourites first, then potions by name, mixes by name, unfinished potions by name (OSRS's order); where each section starts in
+ * the hidden text [SECTIONS] ("Favourites:0,Potions:2,Unfinished Potions:9"); the vials in [VARP_VIALS]; how many storable
  * potions the bank's slots hold in [VARP_BANKED]; and [VARP_STATE]: bit 0 this world has the store, bit 1 the view is
  * open, bit 2 deposits of potions go to it.
  */
@@ -95,23 +96,40 @@ object PotionStore {
     private val AMOUNTS = intArrayOf(1, 5, 10, LAST_X, X, Int.MAX_VALUE)
 
     /** A kind of potion: its items from the most doses to one. */
-    class Kind(val ids: IntArray, val unfinished: Boolean) {
+    class Kind(val ids: IntArray, val unfinished: Boolean, val mix: Boolean = false) {
         /** The kind's name in the save and its place in the lists: its full-dose item. */
         val key get() = ids[0]
         val full get() = ids.size
+        /** Whether it goes in; one that does not ([KEPT_OUT]) but was stored before still lists and comes out. */
+        val storable get() = key !in KEPT_OUT
         fun item(dose: Int) = ids[ids.size - dose]
         fun dose(id: Int) = ids.size - ids.indexOf(id)
         val name: String by lazy { ItemDefinition.forId(key).name.orEmpty() }
     }
 
+    /** OSRS's storable potions that are not drunk: compost potion, Guthix balance, serum 207 and the weapon poisons. */
+    private val UNDRUNK = listOf(
+        intArrayOf(Items.COMPOST_POTION4_6470, Items.COMPOST_POTION3_6472, Items.COMPOST_POTION2_6474, Items.COMPOST_POTION1_6476),
+        intArrayOf(Items.GUTHIX_BALANCE4_7660, Items.GUTHIX_BALANCE3_7662, Items.GUTHIX_BALANCE2_7664, Items.GUTHIX_BALANCE1_7666),
+        intArrayOf(Items.SERUM_207_4_3408, Items.SERUM_207_3_3410, Items.SERUM_207_2_3412, Items.SERUM_207_1_3414),
+        intArrayOf(Items.WEAPON_POISON_187), intArrayOf(Items.WEAPON_POISON_PLUS_5937), intArrayOf(Items.WEAPON_POISON_PLUS_PLUS_5940))
+
+    /** The unfinished potions OSRS's storage does not take. */
+    private val KEPT_OUT = setOf(Items.ROGUES_PURSE_POTIONUNF_4840, Items.MAGIC_ESSENCEUNF_9019, Items.WEAPON_POISON_PLUSUNF_5936,
+        Items.WEAPON_POISON_PLUS_PLUSUNF_5939, Items.ANTIPOISON_PLUSUNF_5942, Items.ANTIPOISON_PLUS_PLUSUNF_5951)
+
     val KINDS: List<Kind> by lazy {
-        (Consumables.values().map { it.consumable }.filterIsInstance<Potion>().filter { it.ids.size == 4 || it is BarbarianMix }.map { Kind(it.ids, false) } +
+        (Consumables.values().map { it.consumable }.filterIsInstance<Potion>().filter { it.ids.size == 4 || it is BarbarianMix }.map { Kind(it.ids, false, it is BarbarianMix) } +
+            UNDRUNK.map { Kind(it, false) } +
             UnfinishedPotion.values().map { Kind(intArrayOf(it.potion.id), true) }).distinctBy { it.key }
     }
     private val byItem: Map<Int, Kind> by lazy { KINDS.flatMap { k -> k.ids.map { it to k } }.toMap() }
 
     /** The kind [id] (a potion, noted or not) is a dose of, or null. */
     @JvmStatic fun kind(id: Int): Kind? = byItem[unnoted(id)]
+
+    /** The kind [id] goes into the store as, or null: [kind] without those OSRS keeps out. */
+    @JvmStatic fun accepts(id: Int): Kind? = kind(id)?.takeIf { it.storable }
 
     private fun unnoted(id: Int): Int = ItemDefinition.forId(id).let { if (it.isUnnoted) id else it.noteId }
 
@@ -121,13 +139,22 @@ object PotionStore {
         val doses = HashMap<Int, Int>()
         var vials = 0
         val favourites = HashSet<Int>()
-        /** The dose a kind is withdrawn as, where the player picked one. */
+        /** The dose a kind is withdrawn as: its first stored potion's, or the player's pick. */
         val withdrawAs = HashMap<Int, Int>()
         /** The kinds shown in the bank, each as one linked slot ([Kind.key]). */
         val shown = HashSet<Int>()
 
         /** The whole full-dose potions [kind]'s doses make: its linked slot's count. */
         fun count(kind: Kind) = (doses[kind.key] ?: 0) / kind.full
+
+        /** [n] potions of [kind] at [dose] in, with their vials; the first in sets the dose the kind comes out as. */
+        fun add(kind: Kind, dose: Int, n: Int) {
+            if (n < 1) return
+            val held = doses[kind.key] ?: 0
+            if (held < 1) withdrawAs[kind.key] = dose
+            doses[kind.key] = held + n * dose
+            vials += n
+        }
 
         fun dose(kind: Kind) = withdrawAs[kind.key]?.coerceIn(1, kind.full) ?: kind.full
     }
@@ -147,11 +174,11 @@ object PotionStore {
 
     private fun viewing(player: Player) = open(player) && getVarp(player, VARP_STATE) and OPEN != 0
 
-    /** The rows as the client lists them: favourites, potions and mixes holding doses, unfinished potions holding any. */
+    /** The rows as the client lists them: favourites, then the other potions, mixes and unfinished potions holding doses; a kind has one row. */
     fun rows(state: State): List<Kind> {
-        val byName = compareBy<Kind> { it.name.lowercase() }
-        val held = KINDS.filter { (state.doses[it.key] ?: 0) > 0 || it.key in state.shown }.sortedWith(byName) // a shown kind stays listed, to hide it again
-        return KINDS.filter { it.key in state.favourites }.sortedWith(byName) + held.filter { !it.unfinished } + held.filter { it.unfinished }
+        val inOrder = compareBy<Kind>({ it.unfinished }, { it.mix }, { it.name.lowercase() })
+        val (favourites, others) = KINDS.sortedWith(inOrder).partition { it.key in state.favourites }
+        return favourites + others.filter { (state.doses[it.key] ?: 0) > 0 || it.key in state.shown } // a shown kind stays listed, to hide it again
     }
 
     /** The bank opened: the client may show the button; the view starts closed. */
@@ -168,7 +195,7 @@ object PotionStore {
         PacketRepository.send(ContainerPacket::class.java, ContainerContext(player, -1, -2, INV, items, CELLS, false))
         val potions = state.favourites.size.coerceAtMost(rows.size)
         val unfinished = rows.indices.firstOrNull { it >= potions && rows[it].unfinished } ?: rows.size
-        sendString(player, "Favourites:0,Potions:$potions" + (if (unfinished < rows.size) ",Unfinished potions:$unfinished" else ""), BANK, SECTIONS)
+        sendString(player, "Favourites:0,Potions:$potions" + (if (unfinished < rows.size) ",Unfinished Potions:$unfinished" else ""), BANK, SECTIONS)
         // the shown rows, for their hearts' Show in bank or Hide from bank, and the linked slots' items, for the bank's value
         sendString(player, rows.indices.filter { rows[it].key in state.shown }.joinToString(",") + ";" + state.shown.joinToString(","), BANK, SHOWN)
         setVarp(player, VARP_VIALS, state.vials)
@@ -180,7 +207,7 @@ object PotionStore {
     @JvmStatic fun linked(player: Player, id: Int): Kind? = if (id in of(player).shown) kind(id) else null
 
     /** Whether the bank's adding [id] goes to the store: a shown kind's potions never take a bank slot. */
-    @JvmStatic fun routes(player: Player, id: Int): Boolean = kind(id)?.let { it.key in of(player).shown } == true
+    @JvmStatic fun routes(player: Player, id: Int): Boolean = accepts(id)?.let { it.key in of(player).shown } == true
 
     /** The bank as the client is sent it: each linked slot (a shown kind's placeholder) at its kind's count. */
     @JvmStatic fun view(player: Player, items: Array<Item?>): Array<Item?> {
@@ -203,10 +230,8 @@ object PotionStore {
 
     /** A shown kind's potions the bank was given ([routes]) into the store, doses and vials; true. */
     @JvmStatic fun store(player: Player, item: Item): Boolean {
-        val kind = kind(item.id) ?: return false
-        val state = of(player)
-        state.doses[kind.key] = (state.doses[kind.key] ?: 0) + item.amount * kind.dose(unnoted(item.id))
-        state.vials += item.amount
+        val kind = accepts(item.id) ?: return false
+        of(player).add(kind, kind.dose(unnoted(item.id)), item.amount)
         refresh(player)
         return true
     }
@@ -226,9 +251,11 @@ object PotionStore {
             refresh(player)
             return
         }
+        if (!kind.storable) return
         state.shown.add(kind.key)
         val anchor = slotOf() ?: (0 until bank.capacity()).firstOrNull { bank.get(it)?.let { i -> kind(i.id) == kind } == true }
-        fun take(item: Item) { state.doses[kind.key] = (state.doses[kind.key] ?: 0) + item.amount * kind.dose(item.id); state.vials += item.amount }
+        val first = if ((state.doses[kind.key] ?: 0) > 0) null else bank.toArray().firstOrNull { it != null && it.amount > 0 && kind(it.id) == kind }?.let { kind.dose(it.id) }
+        fun take(item: Item) = state.add(kind, kind.dose(item.id), item.amount)
         if (anchor != null) {
             take(bank.get(anchor))
             bank.replace(Item(kind.key, 0), anchor, false) // a placeholder stays one (BankContainer.replace)
@@ -239,6 +266,7 @@ object PotionStore {
             take(item)
             bank.removeFromSlot(slot, item.amount)
         }
+        if (first != null) state.withdrawAs[kind.key] = first // the bank's first of the kind, though its last went in first
         if (anchor == null && !bank.addPlaceholder(kind.key)) {
             state.shown.remove(kind.key)
             sendMessage(player, "Make a space in your bank, then use Show in bank on this potion.")
@@ -292,13 +320,13 @@ object PotionStore {
 
     /** How many storable potions the bank's own slots hold, for the view's Store the bank's potions; as the bank changes too (BankContainer). */
     @JvmStatic fun sendBanked(player: Player) {
-        val n = player.bank.toArray().sumOf { if (it != null && kind(it.id) != null) it.amount.toLong() else 0L }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val n = player.bank.toArray().sumOf { if (it != null && accepts(it.id) != null) it.amount.toLong() else 0L }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         setVarp(player, VARP_BANKED, n) // every time, as BankTabIcons.send
     }
 
     /** Whether a deposit of [item] from the inventory goes to the store and not the bank's tabs. */
     @JvmStatic fun takes(player: Player, item: Item): Boolean = when {
-        kind(item.id) != null -> viewing(player) || deposits(player) || routes(player, item.id)
+        accepts(item.id) != null -> viewing(player) || deposits(player) || routes(player, item.id)
         unnoted(item.id) == VIAL -> viewing(player)
         else -> false
     }
@@ -307,15 +335,14 @@ object PotionStore {
     @JvmStatic fun deposit(player: Player, slot: Int, amount: Int): Int {
         val item = player.inventory.get(slot) ?: return 0
         val state = of(player)
-        val kind = kind(item.id)
+        val kind = accepts(item.id)
         if (kind == null && unnoted(item.id) != VIAL) return 0
         val each = kind?.dose(unnoted(item.id)) ?: 0
         val held = if (kind != null) state.doses[kind.key] ?: 0 else 0
         val room = minOf(Int.MAX_VALUE - state.vials, if (each > 0) (Int.MAX_VALUE - held) / each else Int.MAX_VALUE)
         val n = minOf(amount, player.inventory.getAmount(item), room)
         if (n < 1 || !player.inventory.remove(Item(item.id, n), slot, false)) return 0
-        if (kind != null) state.doses[kind.key] = held + n * each
-        state.vials += n
+        if (kind != null) state.add(kind, each, n) else state.vials += n
         player.inventory.update()
         refresh(player)
         if (!viewing(player) && player.getAttribute(TOLD, false) != true) { // once a login: where it went, and how to choose otherwise
@@ -407,17 +434,19 @@ object PotionStore {
     fun storeBank(player: Player): Int {
         val state = of(player)
         var moved = 0
+        val first = HashMap<Kind, Int>() // each kind's first dose in the bank, for the kinds the store has none of
+        for (item in player.bank.toArray()) if (item != null && item.amount > 0) accepts(item.id)?.let { if ((state.doses[it.key] ?: 0) < 1) first.putIfAbsent(it, it.dose(item.id)) }
         for (slot in player.bank.capacity() - 1 downTo 0) {
             val item = player.bank.get(slot) ?: continue
-            val kind = kind(item.id) ?: continue
+            val kind = accepts(item.id) ?: continue
             val each = kind.dose(item.id)
             val held = state.doses[kind.key] ?: 0
             val n = minOf(item.amount, Int.MAX_VALUE - state.vials, (Int.MAX_VALUE - held) / each)
             if (n < 1 || !player.bank.removeFromSlot(slot, n)) continue
-            state.doses[kind.key] = held + n * each
-            state.vials += n
+            state.add(kind, each, n)
             moved += n
         }
+        first.forEach { (kind, dose) -> if ((state.doses[kind.key] ?: 0) > 0) state.withdrawAs[kind.key] = dose }
         if (moved > 0) player.bank.refresh()
         refresh(player)
         return moved

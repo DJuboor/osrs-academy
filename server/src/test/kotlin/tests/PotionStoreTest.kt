@@ -171,12 +171,11 @@ class PotionStoreTest {
         val byName = kinds.sortedBy { it.name.lowercase() }
         Assertions.assertEquals(byName, PotionStore.rows(store))
         Assertions.assertTrue(PotionStore.click(player, PotionStore.HEART + 3, CLICK))
-        Assertions.assertEquals(byName[3], PotionStore.rows(store)[0], "listed first, and still in its place below")
-        Assertions.assertEquals(10, PotionStore.rows(store).size)
+        Assertions.assertEquals(listOf(byName[3]) + (byName - byName[3]), PotionStore.rows(store), "listed first, and there only")
         Assertions.assertTrue(PotionStore.click(player, PotionStore.HEART, CLICK))
         Assertions.assertTrue(store.favourites.isEmpty(), "its heart again takes it out")
         store.favourites.addAll(kinds.take(8).map { it.key })
-        PotionStore.click(player, PotionStore.HEART + 8 + byName.indexOf(kinds[8]), CLICK)
+        PotionStore.click(player, PotionStore.HEART + 8, CLICK)
         Assertions.assertEquals(8, store.favourites.size, "a ninth is refused")
     }
 
@@ -209,6 +208,49 @@ class PotionStoreTest {
         Assertions.assertNull(PotionStore.kind(14207), "Stealing Creation's potions stay in their game")
         Assertions.assertNull(PotionStore.kind(Items.SHARK_385))
         Assertions.assertEquals(prayer, PotionStore.kind(Item(Items.PRAYER_POTION2_141).noteChange), "a note is its potion")
+    }
+
+    private val antipoison = PotionStore.kind(Items.SUPER_ANTIPOISON3_181)!!
+
+    /** OSRS's rule: the storage withdraws the dose of the first potion stored until every dose is out. */
+    @Test fun theFirstPotionStoredSetsTheDoseUntilTheKindRunsOut() {
+        view()
+        inv.add(Item(Items.SUPER_ANTIPOISON3_181), Item(Items.SUPER_ANTIPOISON4_2448))
+        depositAll()
+        Assertions.assertEquals(7, store.doses[antipoison.key])
+        Assertions.assertEquals(3, store.dose(antipoison), "a (3) went in first")
+        store.vials = 3 // seven doses are three potions at (3)
+        PotionStore.withdraw(player, antipoison, Int.MAX_VALUE)
+        Assertions.assertEquals(listOf(2, 1), listOf(held(Items.SUPER_ANTIPOISON3_181), held(Items.SUPER_ANTIPOISON1_185)))
+        inv.clear()
+        store.vials = 0
+        bank.add(Item(Items.SUPER_ANTIPOISON2_183, 2), Item(Items.SHARK_385), Item(Items.SUPER_ANTIPOISON4_2448))
+        PotionStore.storeBank(player)
+        Assertions.assertEquals(listOf(8, 3), listOf(store.doses[antipoison.key], store.vials))
+        Assertions.assertEquals(2, store.dose(antipoison), "the bank's first, once the kind had run out")
+        PotionStore.click(player, PotionStore.CELL, 9) // op 10: Doses > (4)
+        bank.add(Item(Items.SUPER_ANTIPOISON1_185))
+        PotionStore.storeBank(player)
+        Assertions.assertEquals(4, store.dose(antipoison), "the player's pick stays while there are doses")
+    }
+
+    @Test fun whatGoesInIsOsrsListWithGuthixRestAndOverloads() {
+        for (id in listOf(Items.COMPOST_POTION2_6474, Items.GUTHIX_BALANCE4_7660, Items.SERUM_207_1_3414, Items.WEAPON_POISON_187, Items.WEAPON_POISON_PLUS_PLUS_5940,
+            4417, content.skill.herblore.Overload.IDS[0])) Assertions.assertNotNull(PotionStore.accepts(id), "$id")
+        for (id in listOf(4840, 9019, 5936, 5939, 5942, 5951)) {
+            Assertions.assertNull(PotionStore.accepts(id), "$id")
+            Assertions.assertNotNull(PotionStore.kind(id), "$id still comes out")
+        }
+        Assertions.assertTrue(PotionStore.KINDS.size <= PotionStore.CELLS, "a row for every kind")
+        store.doses[Items.ANTIPOISON_PLUSUNF_5942] = 2 // stored before it was kept out
+        store.vials = 2
+        view()
+        inv.add(Item(Items.ANTIPOISON_PLUSUNF_5942))
+        depositAll()
+        Assertions.assertEquals(1, bank.getAmount(Items.ANTIPOISON_PLUSUNF_5942), "one more goes to the bank")
+        Assertions.assertTrue(PotionStore.click(player, PotionStore.CELL, 168)) // op 6: Withdraw-All
+        Assertions.assertEquals(2, held(Items.ANTIPOISON_PLUSUNF_5942))
+        Assertions.assertTrue(PotionStore.rows(store).isEmpty())
     }
 
     @Test fun theStoreIsSavedAndLoaded() {
