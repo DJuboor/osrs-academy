@@ -96,12 +96,28 @@ class DungeonPlayTest {
 
     @Test fun a_floors_monsters_sound_as_their_surface_kinds_do() = with("sounds", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
         val room = d.layout.start
-        for ((name, attack) in listOf("Giant rat" to org.rs09.consts.Sounds.ANGER_RAT_ATTACK_703, "Hydra" to org.rs09.consts.Sounds.BIG_SEASNAKE_ATTACK_791)) {
+        for ((name, attack) in listOf("Giant rat" to org.rs09.consts.Sounds.RAT_ATTACK_710, "Hydra" to org.rs09.consts.Sounds.BIG_SEASNAKE_ATTACK_791)) {
             val m = DungeonMonster(Monsters.byName.getValue(name).first().first, d.map.tile(room, 8, 8), d, room).also { it.init() }
             assertEquals(attack, m.getAudio(0)?.id, name)
             for (i in 1..2) assertNotNull(m.getAudio(i), "$name $i")
             m.clear()
         }
+    }
+
+    /** Daemonheim's own creatures make 2010's sounds with their animations: nothing is played over one of those. */
+    @Test fun a_monster_whose_animation_sounds_has_no_stand_in_over_it() = with("voiced", DungeonSettings(1, 1, DungeonSize.SMALL, 1)) { _, d ->
+        val room = d.layout.start
+        fun m(name: String) = DungeonMonster(Monsters.byName.getValue(name).first().first, d.map.tile(room, 8, 8), d, room).also { it.init() }
+        val ram = m("Rammernaut"); val elemental = m("Ice elemental"); val rat = m("Giant rat")
+        for (m in listOf(ram, elemental)) for (i in 0..2) assertNull(m.getAudio(i), "${m.name} $i: its animation's own")
+        ram.animator.animate(ram.properties.attackAnimation)
+        assertNull(ram.getAttackAudio(core.game.node.entity.combat.CombatStyle.MELEE), "its swing sounds by itself")
+        assertFalse(MonsterSounds.voiced(rat.properties.attackAnimation), "a rat's doesn't: the surface rat's sounds are played")
+        // every sound a floor's animation names is in the cache
+        val sounds = core.cache.Cache.getIndexes()[4]
+        for (m in listOf(ram, elemental)) for (a in listOf(m.properties.attackAnimation, m.properties.defenceAnimation, m.properties.deathAnimation))
+            for (s in core.cache.def.impl.AnimationDefinition.forId(a.id).handledSounds.filterNotNull()) assertNotNull(sounds.getFileData(s[0] shr 8, 0), "sound ${s[0] shr 8}")
+        listOf(ram, elemental, rat).forEach { it.clear() }
     }
 
     /** Each kind swings at its own rate (the wiki's Attack rate page); a spell or a shot has no melee grunt before it. */
