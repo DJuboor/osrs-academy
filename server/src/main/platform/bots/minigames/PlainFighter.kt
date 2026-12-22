@@ -64,7 +64,7 @@ object PlainFighter {
         bot.memory["pvp:target"] = foe
         bot.task = "fighting ${foe.username}"
         p.settings.isRunToggled = true
-        if (Pvp.kit(bot) == Pvp.Style.MAGIC) {
+        if (Pvp.kit(bot) == Pvp.Style.MAGIC && Pvp.staffed(p)) {
             val book = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
             val spell = (if (book == SpellBook.ANCIENT) ANCIENT else MODERN).firstOrNull { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
             if (spell != null) {
