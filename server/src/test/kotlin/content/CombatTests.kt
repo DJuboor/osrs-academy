@@ -160,4 +160,17 @@ class CombatTests {
             npc.clear()
         }
     }
+
+    /** Nobody attacks from its victim's own tile, whichever of the two logged in first and in any style. */
+    @Test fun nobodyAttacksAPlayerFromItsOwnTile() {
+        TestUtils.getMockPlayer("tile-one").use { a -> TestUtils.getMockPlayer("tile-two").use { b ->
+            val at = core.game.world.map.Location(3101, 3500, 0)
+            a.location = at; b.location = at
+            a.properties.combatPulse.setVictim(b); b.properties.combatPulse.setVictim(a)
+            for (style in core.game.node.entity.combat.CombatStyle.values()) for ((me, them) in listOf(a to b, b to a))
+                Assertions.assertEquals(core.game.node.entity.combat.InteractionType.NO_INTERACT, style.swingHandler.isAttackable(me, them), "$style on one tile")
+            b.location = at.transform(1, 0, 0)
+            Assertions.assertEquals(core.game.node.entity.combat.InteractionType.STILL_INTERACT, MeleeSwingHandler().isAttackable(a, b), "beside it")
+        } }
+    }
 }

@@ -88,7 +88,7 @@ four, from scarce to generous, the same for both sides of a seed; the last is ma
 every level 99; `academy describe <task>` lists them.
 
 ```python
-MAGE = "stats=1,1,1,60,1,43,94;sets=1381,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;"\
+MAGE = "stats=50,1,1,60,1,43,94;sets=4675,2414,1727,577,1011,3105;items=;food=385x16;combo=3144x3;pots=0,0,2,0,2,1;"\
        "boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests="
 
 class Bot:
@@ -110,7 +110,10 @@ class Bot:
   and `combo` (id x count); `pots` (super attack, super strength, prayer, ranging, Saradomin brew, super restore, in
   4-dose potions); `boosts` (prayers by number: 14 and 15 Ultimate Strength and Incredible Reflexes, 26 Piety); `eagle`,
   `mystic`, `smite`; `ammo`; `runes=1` (the barrages' runes, 30 casts of them; nine casts in ten use none, as on Express;
-  `;more_runes=560x200,...` after `quests=` for more); `book`.
+  `;more_runes=560x200,...` after `quests=` for more); `book`. Between players an Ancient spell (`book=ancient`) goes out only with an ancient staff, Ahrim's staff
+  or Zuriel's staff in hand, the staves that autocast it: the set your magic attack wears has one.
+- Nobody attacks from its victim's own tile: it steps off first. A fighter standing under a frozen opponent is out of its
+  reach, in every style, and out of its own.
 - The rules: a piece in its own slot, worn at the character's levels; no shield with a two-handed weapon; 28 slots carried;
   what a game takes away at its door stays out (Castle Wars' hats and capes, Fist of Guthix' food, potions and runes).
   `rs_rl.byok.refused(task, team, gold, levels, seats)` says the first rule a team breaks, or None.

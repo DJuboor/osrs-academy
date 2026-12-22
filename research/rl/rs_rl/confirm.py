@@ -51,7 +51,7 @@ LEAGUE = pathlib.Path(__file__).resolve().parents[1] / "league"
 # attack speed whatever the world's dial, and the games' clocks in ticks (the kernel's), not the world's twenty minutes
 # Express's dials as the grader plays them: rune saving for a spell loadout's casts, bolt effects for a ranged one's
 BOSS = {k: SEAT_ARGS[k] for k in ("attack_speed", "rune_saving", "bolt_effects", "one_trip")}
-FIGHT = dict(GAME_ARGS)
+FIGHT = {k: v for k, v in GAME_ARGS.items() if k != "staves"}  # the kernel's own: the engine casts from any weapon
 SIX_DAY = 1_233_489_600_000 // 86_400_000  # the kernel's Six rises on launch day's sides (six.rs LOCKSTEP_DAY); the world's on its own day
 RESET: dict[str, dict] = {
     "duel-kits": {"arms": True, "engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": DUEL_ARGS["rune_saving"]},

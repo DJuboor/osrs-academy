@@ -253,6 +253,13 @@ def rune_saving(lib: ctypes.CDLL, prefix: str, k, share: float | None) -> None:
         lib.rtd_rune_saving(DUEL_KINDS[prefix], k, float(share))
 
 
+def staves(lib: ctypes.CDLL, prefix: str, k, on: bool | None) -> None:
+    """reset_args' staves, the Bench's: the Ancient book goes out only from a staff that autocasts it."""
+    if on:
+        lib.rtd_staves.argtypes = [ctypes.c_int32, ctypes.c_void_p]
+        lib.rtd_staves(DUEL_KINDS[prefix], k)
+
+
 def seat_pool(lib: ctypes.CDLL, prefix: str, k, pool: list | None, seed: int) -> None:
     """reset_args' pool: the loadouts every game draws its seats' from, each game from a generator of its own (a kit the
     env fixes stays fixed). A list of entries, or of brackets, each a list of entries, one drawn a game for all its seats; an entry is one
@@ -344,6 +351,7 @@ class KernelDuelEnv(Counted):
             self.lib.rsk_free(self.k)
         self.k = self.lib.rsk_new(self.agents // 2, seed, kits.ctypes.data_as(ctypes.c_void_p), float(self.reset_args.get("attack_speed", 1.0)),
                                   int(bool(self.reset_args.get("engage", False))), float(self.reset_args.get("rune_saving", 0.0)), self.threads)
+        staves(self.lib, "rsk", self.k, self.reset_args.get("staves"))
         self.lib.rsk_scripted(self.k, said.ctypes.data_as(ctypes.c_void_p))
         if gear := self.reset_args.get("gear"):  # how a side with no kit is drawn
             self.lib.rsk_gear.argtypes = [ctypes.c_void_p, ctypes.c_int32]
@@ -490,6 +498,7 @@ class KernelFogEnv(Counted):
         seat_loadouts(self.lib, "rsf", self.k, self.kits, 2)
         seat_pool(self.lib, "rsf", self.k, self.reset_args.get("pool"), seed)
         rune_saving(self.lib, "rsf", self.k, self.reset_args.get("rune_saving"))
+        staves(self.lib, "rsf", self.k, self.reset_args.get("staves"))
         self.lib.rsf_reset(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -600,6 +609,7 @@ class KernelBountyEnv(Counted):
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, 2)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
         rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
+        staves(self.lib, self.PREFIX, self.k, self.reset_args.get("staves"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -690,6 +700,7 @@ class KernelPitEnv(KernelBountyEnv):
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
         rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
+        staves(self.lib, self.PREFIX, self.k, self.reset_args.get("staves"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()
@@ -805,6 +816,7 @@ class KernelCastleWarsEnv(KernelPitEnv):
             seat_loadouts(self.lib, self.PREFIX, h, self.kits and self.kits[a0:a0 + m], n)
             seat_pool(self.lib, self.PREFIX, h, self.reset_args.get("pool"), seed + 7919 * k)
             rune_saving(self.lib, self.PREFIX, h, self.reset_args.get("rune_saving"))
+            staves(self.lib, self.PREFIX, h, self.reset_args.get("staves"))
             self._fn("reset")(h, *self._out_at(a0, m))
         self.k = self.handles[0]
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
@@ -947,6 +959,7 @@ class KernelStealingCreationEnv(KernelBountyEnv):
         seat_loadouts(self.lib, self.PREFIX, self.k, self.kits, self.seats)
         seat_pool(self.lib, self.PREFIX, self.k, self.reset_args.get("pool"), seed)
         rune_saving(self.lib, self.PREFIX, self.k, self.reset_args.get("rune_saving"))
+        staves(self.lib, self.PREFIX, self.k, self.reset_args.get("staves"))
         self._fn("reset")(self.k, *self._out())
         self.done[:], self.returned[:], self.ticks = False, 0.0, 0
         obs, mask, priv = self._arrays()

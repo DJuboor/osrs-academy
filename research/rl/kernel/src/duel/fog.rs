@@ -572,7 +572,7 @@ impl Fight {
     }
     fn fog_castable(&self, i: usize, k: usize) -> bool {
         let p = &self.p[i];
-        p.ancient && p.dynamic[MAG] >= data().spells[k].level && self.fog_casts(i, k) > 0 && p.magic_delay <= self.tick && self.dist() <= 10.0
+        p.ancient && self.staff_set(i) && p.dynamic[MAG] >= data().spells[k].level && self.fog_casts(i, k) > 0 && p.magic_delay <= self.tick && self.dist() <= 10.0
     }
     fn fog_melee_ok(&self, i: usize, k: usize) -> bool {
         let p = &self.p[i];
@@ -814,7 +814,7 @@ impl Fight {
         v.extend(ev);
         // the build entry: its styles against the opponent in view, magic by the game's own runes
         let seen = !in_house(self, o);
-        let cast = |k: usize| p.lay.loads[0].is_some() && p.ancient && p.dynamic[MAG] >= data().spells[k].level && self.fog_casts(i, k) > 0;
+        let cast = |k: usize| p.lay.loads[0].is_some() && p.ancient && self.staff_set(i) && p.dynamic[MAG] >= data().spells[k].level && self.fog_casts(i, k) > 0;
         let mut styles = if seen { self.own_sets(i, o) } else { [(0.0, 0); 3] };
         styles[2] = match (0..2).find(|&k| cast(k)) { Some(k) if seen => (styles[2].0, data().spells[k].base), _ => (0.0, 0) };
         v.extend(crate::build::block(&p.fixed, styles, cast(0), false).map(|x| x as f64));

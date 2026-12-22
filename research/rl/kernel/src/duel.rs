@@ -945,6 +945,9 @@ impl<T: Copy> Grow<T> {
     }
 }
 
+/// The staves that autocast the Ancient book (WeaponInterface.canAutocast): the ancient staff, Ahrim's and Zuriel's.
+pub const AUTOCASTS: [i32; 10] = [4675, 4710, 4862, 4863, 4864, 4865, 13867, 13869, 13941, 13943];
+
 #[derive(Clone, Copy, Debug)]
 pub struct Cfg {
     /// env_reset's attack_speed (the world's player_attack_speed otherwise)
@@ -952,6 +955,8 @@ pub struct Cfg {
     pub engage: bool,
     /// the world's rune_saving dial: the share of casts that use no runes
     pub rune_saving: f64,
+    /// the Bench's: an Ancient spell goes out only from a staff that autocasts the book ([AUTOCASTS])
+    pub staves: bool,
     /// the world's XP rate (a hit's experience can take a low level up mid-fight)
     pub xp: f64,
     /// a drill's start, which the engine's duel has no option for: each side's hitpoints and prayer as a share of its own (0: full),
@@ -996,7 +1001,7 @@ pub struct Cfg {
 
 impl Default for Cfg {
     fn default() -> Self {
-        Cfg { attack_speed: 2.0, engage: true, rune_saving: 0.0, xp: 1.0, hp: [0.0; 2], prayer: [0.0; 2], no_food: false, hit_scale: 1.0, fog_drill: 0, frozen: 0, league: false, bounty_run_pay: false,
+        Cfg { attack_speed: 2.0, engage: true, rune_saving: 0.0, staves: false, xp: 1.0, hp: [0.0; 2], prayer: [0.0; 2], no_food: false, hit_scale: 1.0, fog_drill: 0, frozen: 0, league: false, bounty_run_pay: false,
             venge: false, tank: false, stack: false, clicks: (0, 0), clicks_drawn: false, clicks_side: [-1; 2], gear: 0, arms: false, roam: false }
     }
 }

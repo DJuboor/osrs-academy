@@ -884,10 +884,6 @@ impl Fight {
     fn same_tile(&self, i: usize, j: usize) -> bool {
         (self.p[i].x, self.p[i].y) == (self.p[j].x, self.p[j].y)
     }
-    /// Whether side i logged in before side o (its clientIndex the lower): a pair's `low`, the Fight Pit's indices.
-    pub(crate) fn earlier(&self, i: usize, o: usize) -> bool {
-        if self.pit.is_some() || self.cw.is_some() || self.sc.is_some() || self.cl.is_some() { self.p[i].index < self.p[o].index } else { i == self.low }
-    }
     /// Whether side o's combat pulse is on side i (CombatPulse.getVictim() === i).
     fn on(&self, o: usize, i: usize) -> bool {
         self.p[o].victim && self.target(o) == i
@@ -948,9 +944,7 @@ impl Fight {
 
     /// CombatSwingHandler.isAttackable's own-tile rule after the style's range check.
     fn attackable(&self, i: usize) -> bool {
-        // on one tile only the earlier player, and only at one fighting it back
-        let o = self.target(i);
-        !self.same_tile(i, o) || (self.earlier(i, o) && self.on(o, i))
+        !self.same_tile(i, self.target(i)) // a side on its victim's tile steps off first
     }
     fn mark(&mut self, m: u64) {
         self.cover |= m;
@@ -1034,7 +1028,7 @@ impl Fight {
         }
         // checkAllowMovement: a victim on its way here is waited for
         let v = &self.p[o];
-        if v.qlen > 0 && v.running && v.victim && v.target as usize == i && !(v.qlen == 1 && (v.queue[v.qhead].x as i32, v.queue[v.qhead].y as i32) == them) {
+        if v.qlen > 0 && !(me == them && v.frozen_now()) && v.running && v.victim && v.target as usize == i && !(v.qlen == 1 && (v.queue[v.qhead].x as i32, v.queue[v.qhead].y as i32) == them) {
             return;
         }
         if self.p[i].chase_prev.is_some() && self.p[i].chase_prev == loc && self.p[i].qlen > 0 {
@@ -1352,7 +1346,7 @@ impl Fight {
             spell = self.p[i].spell;
             let sp = spell_def(spell);
             // meetsRequirements: the level and the runes, which the swing takes (the world's rune_saving draws either way)
-            if self.p[i].dynamic[MAG] < sp.level || !self.p[i].has_runes(sp) || (sp.bind > 0 && self.p[i].bind_delay > tick) {
+            if self.p[i].dynamic[MAG] < sp.level || !self.staff_held(i, sp) || !self.p[i].has_runes(sp) || (sp.bind > 0 && self.p[i].bind_delay > tick) {
                 self.p[i].spell = -1;
                 return false;
             }
@@ -2221,12 +2215,17 @@ impl Fight {
         false
     }
 
+    /// Whether side i holds what the Bench lets it cast `sp` from (Cfg.staves).
+    fn staff_held(&self, i: usize, sp: &Spell) -> bool {
+        !self.cfg.staves || !sp.ancient || AUTOCASTS.contains(&self.p[i].weapon())
+    }
+
     /// MagicSpell.castSpell on the opponent: the spell clock, the book, 15 tiles; CombatSpell.cast: level and runes.
     pub(crate) fn cast(&mut self, i: usize, spell: i32) {
         let tick = self.tick;
         let sp = spell_def(spell);
         let p = &self.p[i];
-        if p.magic_delay > tick || p.ancient != sp.ancient || self.dist_of(i, self.foe(i)) > 15.0 || p.dynamic[MAG] < sp.level || !p.has_runes(sp) || (sp.bind > 0 && p.bind_delay > tick) {
+        if p.magic_delay > tick || p.ancient != sp.ancient || !self.staff_held(i, sp) || self.dist_of(i, self.foe(i)) > 15.0 || p.dynamic[MAG] < sp.level || !p.has_runes(sp) || (sp.bind > 0 && p.bind_delay > tick) {
             return;
         }
         if spell == crate::wild::TELEBLOCK as i32 && !(self.wild.is_some() && crate::wild::can_cast_teleblock(self, i)) {

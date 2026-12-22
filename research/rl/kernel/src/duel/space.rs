@@ -318,9 +318,9 @@ impl Fight {
         if p.lay.loads[0].is_none() {
             return (None, false);
         }
-        let barrages = (0..2).filter(|&k| p.ancient && p.dynamic[MAG] >= data().spells[k].level && p.casts(k) > 0).map(|k| &data().spells[k]);
+        let barrages = (0..2).filter(|&k| p.ancient && self.staff_set(i) && p.dynamic[MAG] >= data().spells[k].level && p.casts(k) > 0).map(|k| &data().spells[k]);
         let more = CASTS.iter().filter(|_| self.cfg.arms).flat_map(|ks| ks.iter()).map(|&k| spell_def(k))
-            .filter(|sp| p.ancient == sp.ancient && (sp.ancient || !p.build.lunar) && p.dynamic[MAG] >= sp.level && p.has_runes(sp));
+            .filter(|sp| p.ancient == sp.ancient && (!sp.ancient || self.staff_set(i)) && (sp.ancient || !p.build.lunar) && p.dynamic[MAG] >= sp.level && p.has_runes(sp));
         barrages.chain(more).fold((None, false), |(m, f), sp| (m.max(Some(sp.base)), f || sp.ice))
     }
     /// DuelMacro.build: side i's build entry, `sets` its own against its focus (own_sets); magic's max the strongest spell's.
@@ -427,17 +427,21 @@ impl Fight {
         };
         to.filter(|&t| t != self.p[i].at())
     }
+    /// Whether side i's magic set holds a staff the Bench lets it cast the Ancient book from (Cfg.staves; any set where that is off).
+    pub(crate) fn staff_set(&self, i: usize) -> bool {
+        !self.cfg.staves || self.p[i].lay.loads[0].as_ref().is_some_and(|l| l.ids[..l.n].iter().any(|id| AUTOCASTS.contains(id)))
+    }
     /// Duel.castable.
     fn castable(&self, i: usize, k: usize) -> bool {
         let p = &self.p[i];
-        p.ancient && p.dynamic[MAG] >= data().spells[k].level && p.casts(k) > 0 && p.magic_delay <= self.tick && self.dist_of(i, self.foe(i)) <= 10.0
+        p.ancient && self.staff_set(i) && p.dynamic[MAG] >= data().spells[k].level && p.casts(k) > 0 && p.magic_delay <= self.tick && self.dist_of(i, self.foe(i)) <= 10.0
     }
     /// DuelMacro.castableSpell (the arms): spell k (engine::spell_def's) would go out on the opponent now: its book
     /// (the Ancient's, or the standard book's: neither Ancient nor Lunar), the level, the runes or the staff in hand
     /// (SpellUtils.hasRunes), a binding spell's wait since the last, the spell clock, 10 tiles.
     fn cast_ok(&self, i: usize, k: i32) -> bool {
         let (p, sp) = (&self.p[i], spell_def(k));
-        p.ancient == sp.ancient && (sp.ancient || !p.build.lunar) && p.dynamic[MAG] >= sp.level && p.has_runes(sp) && (sp.bind == 0 || p.bind_delay <= self.tick)
+        p.ancient == sp.ancient && (!sp.ancient || self.staff_set(i)) && (sp.ancient || !p.build.lunar) && p.dynamic[MAG] >= sp.level && p.has_runes(sp) && (sp.bind == 0 || p.bind_delay <= self.tick)
             && p.magic_delay <= self.tick && self.dist_of(i, self.foe(i)) <= 10.0
     }
     /// The spell mage option `m` (3-15) casts now: the first of its CASTS that would go out.
@@ -1263,7 +1267,7 @@ impl Fight {
             put!(K + 8 + k, (p.has_specs >> k & 1) as f64);
         }
         for k in 0..2 {
-            put!(K + 12 + k, b(p.ancient && p.fixed[MAG] >= data().spells[k].level && p.casts(k) > 0));
+            put!(K + 12 + k, b(p.ancient && self.staff_set(i) && p.fixed[MAG] >= data().spells[k].level && p.casts(k) > 0));
         }
         put!(K + 14, b(bd.boosts[0] == P_PIETY || bd.boosts[..bd.nboosts].contains(&P_TURMOIL)));
         put!(K + 15, b(bd.eagle));
@@ -1362,6 +1366,35 @@ mod tests {
             f.step([&idle, &idle], &mut rows, &mut masks, &mut outs);
             let s = f.p[0].swing.expect("a swing");
             assert_eq!((s.tick - at, s.special), (wait, melee > 1), "melee {melee}");
+        }
+    }
+
+    /// Nobody swings from its victim's own tile, whoever logged in first: it steps off, out from over a frozen one too, and swings.
+    #[test]
+    fn a_shared_tile_is_stepped_off_before_a_swing() {
+        let (mut rows, mut masks, mut outs) = (vec![0.0; 2 * ROW], vec![0; 2 * MASKS], [Out::default(); 2]);
+        for (low, frozen) in [(0, true), (1, true), (0, false), (1, false)] {
+            let mut f = Fight::new(1, 0, [2, 2], Cfg::default());
+            f.reset(&mut rows, &mut masks, &mut outs);
+            f.low = low;
+            (f.p[0].x, f.p[0].y, f.p[1].x, f.p[1].y) = (0, 0, 0, 0);
+            if frozen {
+                (f.p[1].frozen, f.p[1].frozen_at) = (2, f.tick + 30);
+            }
+            let mut a = [0; HEADS.len()];
+            a[H_ATTACK] = 3;
+            let mut swung = [false; 2];
+            for _ in 0..8 {
+                let (from, tick) = ([f.p[0].at(), f.p[1].at()], f.tick);
+                f.step([&a, &a], &mut rows, &mut masks, &mut outs);
+                for i in 0..2 {
+                    if f.p[i].swing.is_some_and(|s| s.tick >= tick) {
+                        assert!(from[0] != from[1] || f.p[0].at() != f.p[1].at(), "side {i} swung from a shared tile (low {low}, frozen {frozen})");
+                        swung[i] = true;
+                    }
+                }
+            }
+            assert_eq!(swung, [true; 2], "both fight on once apart (low {low}, frozen {frozen})");
         }
     }
 

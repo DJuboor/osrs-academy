@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 
+import numpy as np
 import pytest
 
 from rs_rl import byok
@@ -371,3 +372,33 @@ def test_every_item_a_kit_may_hold_can_be_carried_and_lost(task):
     assert r.returncode == 0, r.stderr[-600:]
     _, lost, _, games = r.stdout.split()
     assert int(lost) > 0.9 * int(games), r.stdout
+
+
+ICE = ("stats=99,99,99,99,99,99,99;sets={},2414,1712,4712,4714,7462/4151,1201;items=;food=385x4;combo=3144x0;pots=0,0,0,0,0,0;"
+       "boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests=")
+
+
+def test_a_kit_on_the_ancient_book_wears_a_staff_that_autocasts_it():
+    refused = lambda kit: byok.refused("duel-byok", [kit], None, 693, 1)  # noqa: E731
+    assert refused(ICE.format(4675)) is None
+    assert "ancient staff" in refused(ICE.format(6914))
+    assert "55 Slayer" in refused(ICE.format(4675).replace("4151", "4170"))
+
+
+@kernel
+@pytest.mark.parametrize("staff, rule, casts", [(4675, True, True), (6914, True, False), (6914, False, True)])
+def test_an_ancient_spell_goes_out_only_from_a_staff_that_autocasts_the_book(staff, rule, casts):
+    from rs_rl.botview import Schema
+    from rs_rl.kernel import KernelDuelEnv
+    schema = Schema("duel-byok")
+    env = KernelDuelEnv(2, "duel_macro_mixed", reset_args={**g.DUEL_ARGS, "staves": rule})
+    env.kits = [ICE.format(staff)] * 2
+    env.reset(seed=3)
+    opened = cast = False
+    for t in range(60):
+        views = [schema.view_of_row(env.rows[i], env.masks[i], t) for i in range(2)]
+        opened |= bool(views[0].mask["mage"][1])
+        cast |= views[1].self.frozen > 0
+        env.tick(np.stack([schema.encode({"attack": 1, "mage": 1} if i == 0 else {}) for i in range(2)]))
+    env.close()
+    assert (opened, cast) == (casts, casts)

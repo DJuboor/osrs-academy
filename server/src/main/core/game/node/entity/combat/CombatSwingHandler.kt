@@ -229,11 +229,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             weapEx?.updateInterface()
             entity.debug("Adjusting attack style")
         }
-        if (entity.location == victim.location) {
-            return if (entity is Player && victim is Player && entity.clientIndex < victim.clientIndex && victim.properties.combatPulse.getVictim() === entity) {
-                InteractionType.STILL_INTERACT
-            } else InteractionType.NO_INTERACT
-        }
+        if (entity.location == victim.location) return InteractionType.NO_INTERACT // academy: nobody attacks from its victim's own tile: it steps off first
         val el = entity.location
         val vl = victim.location
         val evl = vl.transform(victim.size(), victim.size(), 0)

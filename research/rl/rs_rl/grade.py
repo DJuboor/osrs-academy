@@ -69,8 +69,8 @@ from .record import elo, elo_ci
 
 log = logging.getLogger("rs_rl.grade")
 ATTACK_SPEED = 2.0
-DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "arms": True}  # a duel seat's options (env_seat opens the arms)
-GAME_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": DUEL_ARGS["rune_saving"]}  # a PvP minigame's, as Express's dials have them
+DUEL_ARGS = {"engage": False, "attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "arms": True, "staves": True}  # a duel seat's options (env_seat opens the arms)
+GAME_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": DUEL_ARGS["rune_saving"], "staves": True}  # a PvP minigame's, as Express's dials have them
 JAD_ARGS = {"attack_speed": ATTACK_SPEED, "bolt_effects": 2.0}
 RESPAWN = 2.0  # Express's respawn dial: a trip's boss stands again in half his delay
 SEAT_ARGS = {"attack_speed": ATTACK_SPEED, "rune_saving": 0.9, "bolt_effects": 2.0, "one_trip": True, "respawn": RESPAWN}  # a boss trip from the bank, the hour's first

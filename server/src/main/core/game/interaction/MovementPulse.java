@@ -547,7 +547,8 @@ public abstract class MovementPulse extends Pulse {
             Entity e = (Entity) destination;
             Location l = e.getLocation();
             Deque<Point> npcPath = e.getWalkingQueue().getQueue();
-            if (e.getWalkingQueue().hasPath() && e.getProperties().getCombatPulse().isRunning() && e.getProperties().getCombatPulse().getVictim() == mover)
+            if (e.getWalkingQueue().hasPath() && e.getProperties().getCombatPulse().isRunning() && e.getProperties().getCombatPulse().getVictim() == mover
+                && !(hasTimerActive(e, "frozen") && l.equals(mover.getLocation()))) // academy: a frozen one never steps off a shared tile, so the mover does
                 canMove = false;
             if (!canMove) { //If we normally shouldn't move, but the NPC's pathfinding is not letting them move, then move.
                 if (npcPath.size() == 1) {

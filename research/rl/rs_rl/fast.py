@@ -789,8 +789,8 @@ def freeze_terms(wire: Wire, raw: torch.Tensor, coef: float) -> tuple[torch.Tens
 def under_terms(wire: Wire, raw: torch.Tensor, coef: float) -> tuple[torch.Tensor, torch.Tensor]:
     """R24 re-scoped: a tick under a frozen target holding a melee weapon pays [coef], and only
     where the fighter's kit is melee alone (no magic or ranged set, no ice barrage). By the engine's rules a frozen
-    meleer cannot reach an adjacent tile and on one tile only the lower PID swings, so for a meleer under is the
-    frozen target's hits denied with its own kept (at PID) or the step out ready; a hybrid does better out of reach
+    meleer cannot reach an adjacent tile and nobody swings from a shared one, so for a meleer under is the
+    frozen target's hits denied with the step out ready; a hybrid does better out of reach
     with its ranged and magic (freeze_terms' reach), so it is not paid here. Returns the term a row and the counts
     frozen-meleer ticks in a melee kit, under."""
     S, O, K = (lambda c: raw[:, wire.own[c]]), (lambda c: raw[:, wire.opp[c]]), (lambda c: raw[:, wire.kit[c]])  # noqa: E731
