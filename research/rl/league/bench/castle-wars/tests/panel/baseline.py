@@ -15,12 +15,13 @@ tunnellers, seven attackers, two healers and three hunters.
   to the enemy castle's side door, pick its lock and go in by it, the way no one holds.
 - Tunnellers take a pickaxe and an explosive potion, go down their own castle's trapdoor, mine the rocks at the tunnel
   mouths (a potion where the pickaxe is gone) and climb into the enemy's castle by its ladder. One standing by a cave
-  wall that sees an enemy on that wall's mouth brings the wall down on it.
+  wall that sees an enemy on that wall's mouth brings the wall down on it. Two of the attackers go down with them; a seat
+  shut in below leaves by the nearest ladder it can reach.
 - Attackers take an explosive potion and go in by the front door (opened where it is shut), blowing up, burning or
   hacking down the barricades in their way, and fight round their carrier on its way home.
 - Healers bandage hurt teammates beside them and go with the attack.
-- Hunters watch the wall and the island ramps before redeploying. One attacker takes the direct tunnel
-  while the other two tunnel seats alternate between the island hatches and the castle ladders.
+- Hunters watch the wall and the island ramps before redeploying. One attacker works its castle's catapult and mends
+  it, and a third runner goes round with the flank.
 
 Every seat takes the standard act whenever it opens (take the enemy's, capture at its own stand, pick one up), prays
 against the style that hits it, eats, drinks and uses its bandages, restocks bandages in batches in the respawn room, and
@@ -33,9 +34,10 @@ or where the team last saw it, and keep by the teammate who brings it home.
 
 Barricades stop its own team's steps too, so the team keeps a note of every one standing (survey) and each seat plans its
 walks round them (plan). One keeper keeps the castle's up: a leaf of the door, the stair's foot (its own seats climb the
-ladder beside it), the corridor above. Every seat carries one with a potion or a tinderbox: it sets it at the bridges, by
+ladder beside it), the corridor above. The gate's own floor is narrowed with more, and the keeper there steps at each
+now and then to know it still stands. Every seat carries one with a potion or a tinderbox: it sets it at the bridges, by
 the enemy's door and in the tunnels as it passes, and behind it as enemies come, wherever its own side still gets by
-(keeps_open). One that shuts a seat in is lit, blown up or hacked down.
+(keeps_open). A defender short of a potion or a tinderbox fetches one from its castle's table or floor. One that shuts a seat in is lit, blown up or hacked down.
 
 Defenders walk rounds between fights (beat) and one in the attack and one hunter take turns on the ramparts, two
 hunters on the island. Its team for each bracket (roster) leaves every pack room for the
@@ -213,8 +215,7 @@ def roster(gold, levels):
                    runes=runes, ammo="9243x400")
         runner = kit((1, 60, 1, 94, 74, 45, 44), bow, food=11, combo=4, pots=(0, 0, 1, 2, 2, 2), ammo="9243x650")
         blade = kit((70, 60, 70, 69, 1, 45, 1), (4151, 1127, 4087, 1712, 9731, 7462, 4131, 2550), dagger, maul, food=11, combo=3, pots=(1, 0, 0, 0, 2, 1))
-        fire = mage.replace("6914", "1387")
-        return [guard] * 2 + [blade, guard] + [runner] * 4 + [mage, blade, fire, mage, mage, fire, blade] + [mage] * 5
+        return [guard] * 2 + [blade, guard] + [runner] * 4 + [mage] * 12
     if (gold, levels) != (200_000_000, 10000):
         return None
     runes = "560x510,565x430,555x350,566x60"
@@ -274,7 +275,7 @@ class Bot:
         self.was = None
         self.rubble = ()
         self.strode, self.shut, self.slots, self.side, self.fl = None, {}, (), 0, 0
-        self.squad = dict(calls={}, gate=False, carrier=None, foe_carrier=None, back=None, bars={}, foe_bars={}, claims={})
+        self.squad = dict(calls={}, gate=False, carrier=None, foe_carrier=None, back=None, bars={}, foe_bars={}, claims={}, seen={}, spark=0)
         self.life()
 
     def life(self):
@@ -693,7 +694,9 @@ class Bot:
                 elif b not in theirs:
                     own[b][1] = True
         self.was = self.pos
-        for b in [b for b in own if own[b][0] < t - 500]:
+        x, y = GATE[self.side]
+        self.squad["gate"] = (x, y + 2 * FLOOR) in own
+        for b in [b for b in own if own[b][0] < t - 1500]:
             del own[b]
         if len(own) >= 10 and self.col("barricades") and self.mask["act"][9] and self.fl >= 0:
             del own[min(own, key=lambda b: own[b][0])]
@@ -715,8 +718,10 @@ class Bot:
         return all(n in seen for n in around)
 
     def spare(self):
-        """Whether the team may set one more: ten stand at most, the gate's kept back on the floor below the top."""
-        return len(self.squad["bars"]) < (10 if self.fl == 2 else 8)
+        """Whether the team may set one more: ten stand at most, one kept back for each the gate lacks but by who sets those."""
+        x, y = GATE[self.side]
+        lacks = sum(b not in self.squad["bars"] for b in (*NARROW[self.side], (x, y + 2 * FLOOR)))
+        return len(self.squad["bars"]) < 10 - (0 if self.fl == 2 else lacks)
 
     def place(self, a):
         a["act"] = 9
@@ -896,12 +901,12 @@ class Bot:
         if self.me not in dist(post):
             return self.walk(a, 14)
         if dist(post)[self.me] <= 1 and not self.post_until:
-            self.post_until = self.t + 72
+            self.post_until = self.t + 90
         if self.post_until and self.t <= self.post_until:
             return self.watch(a, ISLAND_POST)
-        if self.post_ticks > 115 or self.post_until and self.t > self.post_until:
+        if self.post_ticks > 133 or self.post_until and self.t > self.post_until:
             self.post_until = 0
-            self.post, self.post_again = "done", self.t + 110
+            self.post, self.post_again = "done", self.t + 60
             return False
         return self.go(a, post)
 
@@ -945,6 +950,10 @@ class Bot:
             a["act"] = 7
             return True
         if self.fl == 0 and self.col("in_own_castle"):
+            if mask["act"][18] and not self.col("tinderboxes"):
+                a["act"] = 18  # the tinderbox on its castle's floor, which lights barricade after barricade
+                self.squad["spark"] = self.t + 140
+                return True
             for act, have in ((9, "barricades"), (7, "explosive_potions")):
                 if mask["act"][act] and not self.col(have):
                     a["act"] = act  # the tables in reach: what it lacks
@@ -989,7 +998,7 @@ class Bot:
     def step(self, view):
         a = self.turn(view)
         if (a and not a.get("act") and not a.get("attack") and self.t > 1 and not self.carrying and self.mask["act"][14]
-                and self.col("bandages") > 0.35 and (self.t + self.k) % 8 == 0 and self.t >= self.hack_until and self.stage != "stones"):
+                and self.col("bandages") > 0.35 and (self.t + self.k) % 12 == 0 and self.t >= self.hack_until and self.stage != "stones"):
             a["act"] = 14  # a hurt teammate beside it
             self.deeds["bandages_used"] += 1
         return a
@@ -1143,6 +1152,19 @@ class Bot:
         if self.k in (6, 7, 10, 13) and self.stage in ("stock", "down", "through") and not a.get("act"):
             self.tunneller(a)
             return a
+        if (self.role in ("guard", "hunter", "healer", "attacker") and self.k != 11 and self.fl == 0 and self.col("in_own_castle") and self.supplied
+                and not own_away and not a.get("act") and not self.col("explosive_potions") and not self.foes(6) and self.stock_ticks < 120):
+            self.stock_ticks += 1
+            if self.take(a, 7, 0):
+                return a
+        if (self.role in ("guard", "hunter", "attacker") and self.k != 11 and self.fl == 0 and self.col("in_own_castle") and self.supplied and not own_away
+                and not a.get("act") and not self.col("tinderboxes") and self.t >= team["spark"] and not self.foes(6) and self.stock_ticks < 120):
+            self.stock_ticks += 1
+            at = ((2430, 3072), (2369, 3135))[self.side]
+            if cheb(self.me, at) <= 1:
+                team["spark"] = self.t + 40  # not back yet
+            elif self.go(a, at):
+                return a
         if self.k == 11 and self.role == "attacker" and not a.get("act") and self.col("own_catapult_broken"):
             if self.take(a, 5, self.col("toolkits")):
                 return a
@@ -1178,7 +1200,7 @@ class Bot:
                         return a
                 if self.walk(a, 18):
                     return a
-            if self.k in (1, 2) and not own_away and self.t % 130 < 60:
+            if self.k in (1, 2, 3) and not own_away and self.t % 130 < 60:
                 if self.fight(a, 9):
                     return a
                 if self.col("own_doors_open") and self.t >= self.shut_at:
@@ -1223,7 +1245,10 @@ class Bot:
                 self.recover(a)
             return a
         if self.role == "guard" and self.t > 68 and not own_away:
-            if not self.fight(a, 10):
+            x, y = GATE[self.side]
+            if self.k == 2 and not carrier and any(b not in team["bars"] for b in (*NARROW[self.side], (x, y + 2 * FLOOR))):
+                self.engineer(a)  # the gate wants barricades: a third hand at it
+            elif not self.fight(a, 10):
                 self.hunter(a)
             return a
         if self.role == "keeper" and self.k == 1 and self.t > 95 and not own_away:
@@ -1425,10 +1450,7 @@ class Bot:
             if self.fight(a, 4):
                 return
             if off is not None and off <= 6:
-                if self.t - team.get("checked", 0) > 60 and off == 2:
-                    team["checked"] = self.t  # still up? a step at it tells
-                    if self.walk(a, 12):
-                        self.last_walk = 12
+                if self.probe(a):
                     return
                 self.beat(a, TOP_BEATS[self.side])
                 return
@@ -1438,6 +1460,21 @@ class Bot:
             return
         if off != 0 and self.walk(a, 12):
             self.last_walk = 12
+
+    def probe(self, a):
+        """Whether each barricade of the gate still stands, one every so often: a step at it tells."""
+        team, (x, y) = self.squad, GATE[self.side]
+        if self.t < team.get("checked", 0) + 20 or self.foes(6):
+            return False
+        at = min((b for b in (*NARROW[self.side], (x, y + 2 * FLOOR)) if b in team["bars"]), key=lambda b: team["seen"].get(b, 0), default=None)
+        if at is None:
+            return False
+        step = next((k + 1 for k in range(8) if strides(self.pos, k)[:1] == (at,)), 0)
+        if step:
+            a["walk"] = step
+            team["checked"] = team["seen"][at] = self.t
+            return True
+        return self.go(a, at)
 
     def flank(self, a):
         """Round by the stepping stones and in by the enemy's side door, its lock picked: the way nobody holds."""
