@@ -319,6 +319,65 @@ def rate_here(rate, slug: str, rolls: list) -> str:
     return ", ".join(here.get(part, html.escape(part)) for part in str(rate or "—").split(", "))
 
 
+def shared_drops(page: dict, shared: dict[str, dict], by_slug: dict[str, dict]) -> list[dict]:
+    """The tables a monster shares with others (the rare drop table, gems, herbs, seeds) and its clue scrolls, the likeliest
+    first: {table, item (the id of a clue scroll's picture), quantity, rate, any, ring, drops}. rate is the roll's, any the chance of it
+    giving something, ring the same with a ring of wealth on, where the ring counts; so for each of drops."""
+    by_slot: dict[int, list] = defaultdict(list)
+    for slot, lo, hi, rate in page.get("sharedRolls", []):
+        by_slot[slot].append((lo, hi, rate))
+    out = []
+    for slot, rolled in by_slot.items():
+        t = shared[str(slot)]
+        # the first of the monster's own tables with the slot in it; none has it where it is rolled every kill
+        roll = next((r for r in page.get("dropRolls", []) if any(i == slot for i, _, _ in r)), [])
+        total = sum(w for _, w, _ in roll)
+        kinds, boosted = combat_money.roll_kinds(roll) if roll else ([], [])
+        times = {rate: (lo + hi) / 2 for lo, hi, rate in rolled}
+        args, rates = [], []
+        if (every := [r for r in rolled if r[2] == "always"]):
+            total, boosted, rates = 0, [], ["always"]
+            args = [x for lo, hi, _ in every for x in (1, 0, (lo + hi) / 2)]
+        else:
+            for (i, w, _), k in zip(roll, kinds):
+                if i == slot:
+                    args += [w, k, times.get(f"{w:g}/{total:g}", 1)]
+                    rates.append(formula("drop_rate", w, total, k, *boosted))
+        chance = lambda share, of: formula("shared_chance", share, of, total, len(boosted) // 2, *boosted, *args)
+        counts = list(dict.fromkeys(str(lo) if lo == hi else f"{lo}-{hi}" for lo, hi, _ in rolled))
+        entry = {"table": t["name"][0].upper() + t["name"][1:], "quantity": ", ".join(counts), "rate": ", ".join(dict.fromkeys(rates)), "order": max(chance_of(r[2]) for r in rolled)}
+        if not t["rows"]:
+            out.append({**entry, "item": t["item"], "any": chance(1, 1), "drops": []})
+            continue
+        gives = sum(w for _, slug, _, w in t["rows"] if slug)
+        ring = slot == combat_money.RDT and gives < t["total"]  # RareDropTable: a ring of wealth takes the nothing off it
+        both = lambda w: {"rate": chance(w, t["total"])} | ({"ring": chance(w, gives)} if ring else {})
+        whole = both(gives)
+        out.append({**entry, "any": whole["rate"], **({"ring": whole["ring"]} if ring else {}), "drops": [
+            {"item": by_slug[slug]["name"], "id": i, "quantity": amount, "value": value(by_slug[slug].get("facts", {})), **both(w)}
+            for i, slug, amount, w in sorted(t["rows"], key=lambda r: -r[3]) if slug]})
+    out.sort(key=lambda e: (bool(e["drops"]), -e.pop("order")))
+    return out
+
+
+def shared_section(tables: list[dict]) -> str:
+    """The shared tables a monster rolls, each with its chances; what is on them follows at the page's end (shared_tables)."""
+    return '<h3 id="Shared_tables">Shared drop tables</h3>' + _tbl(["Table", "Rolled", "Gives something", "With a ring of wealth"], [
+        [t["table"], t["rate"], t["any"], t.get("ring", "—")] for t in tables]) if tables else ""
+
+
+def shared_tables(tables: list[dict]) -> str:
+    """Each shared table's items with their chances a kill, folded."""
+    out = []
+    for t in tables:
+        if t["drops"]:
+            ring = "ring" in t
+            head = ["Item", "Quantity", "Chance a kill"] + (["With a ring of wealth"] if ring else [])
+            rows = [[f'<a href="{url(d["item"])}">{html.escape(d["item"])}</a>', html.escape(d["quantity"]), d["rate"]] + ([d["ring"]] if ring else []) for d in t["drops"]]
+            out.append(f'<details class="journal"><summary>{t["table"]}</summary>{_tbl(head, rows)}</details>')
+    return "".join(out)
+
+
 SLOTS = {0: "Head", 1: "Cape", 2: "Neck", 3: "Weapon", 4: "Body", 5: "Shield", 7: "Legs", 9: "Hands", 10: "Feet", 12: "Ring", 13: "Ammunition"}
 BONUS = [("Attack", ["astab", "aslash", "acrush", "amagic", "arange"]), ("Defence", ["dstab", "dslash", "dcrush", "dmagic", "drange", "dsummon"]),
          ("Other", ["str", "rstr", "mdmg", "prayer"])]
@@ -734,6 +793,8 @@ def main() -> None:
             box, af = facts_box(p, title_of, exchange.get(p["slug"]))
             if p in lead_things:
                 boxes.append(box)
+            if p["kind"] == "npc" and p.get("sharedRolls"):  # the client's drop viewer takes them from the NPC clicked
+                af["sharedDrops"] = shared_drops(p, facts["sharedTables"], kby)
             agent_facts.append(af)
         tails = [m for b in boxes for m in re.findall(r"<!--journal-->(.*?)<!--/journal-->", b, re.S)]
         boxes = [re.sub(r"<!--journal-->.*?<!--/journal-->", "", b, flags=re.S) for b in boxes]
@@ -747,6 +808,9 @@ def main() -> None:
         else:
             body_html = "".join(lead(p) for p in lead_things)
         world = "".join(world_sections(p, title_of, kby, [q for q in things if q is not p and q["kind"] == p["kind"]]) for p in lead_things)
+        shared = next((af["sharedDrops"] for p, af in zip(things, agent_facts) if p in lead_things and "sharedDrops" in af), [])
+        if shared:
+            world = (world or '<h2 id="In_this_world">In this world</h2>') + shared_section(shared)
         if dungeon:
             world = (world or '<h2 id="In_this_world">In this world</h2>') + dungeon_lead(t, dungeon)
         if m:
@@ -767,7 +831,7 @@ def main() -> None:
             secs[0]["text"] = "\n".join(facts_lines + ([secs[0]["text"]] if secs[0]["text"] else []))
         # the tables after the text is taken: a hundred items a level would bury the page for a search and for the agents, who
         # find them under dungeonDrops
-        page_html += search_links(dungeon_tables(t, dungeon, title_of, kby), ctx.exists)
+        page_html += search_links(shared_tables(shared) + dungeon_tables(t, dungeon, title_of, kby), ctx.exists)
         full = "\n\n".join((f"== {x['heading']} ==\n" if x["heading"] else "") + x["text"] for x in secs)
         agent = {"title": t, "url": url(t), "source": source.get(t), "categories": r.categories, "links": r.links,
                  "infobox": r.infobox, "text": full, "sections": secs, "world": agent_facts}

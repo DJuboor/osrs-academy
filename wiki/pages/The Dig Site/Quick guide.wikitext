@@ -12,7 +12,22 @@ The steps follow the player's actual state: each applies when its condition hold
     "items": [
       {
         "item": "Cup of tea",
-        "id": 712
+        "id": 1978,
+        "noted": false,
+        "alt": [
+          {
+            "item": "Cup of tea",
+            "id": 712
+          },
+          {
+            "item": "Nettle tea",
+            "id": 4239
+          },
+          {
+            "item": "Cup of tea",
+            "id": 4242
+          }
+        ]
       },
       {
         "item": "Opal",
@@ -657,7 +672,22 @@ The steps follow the player's actual state: each applies when its condition hold
       "items": [
         {
           "item": "Cup of tea",
-          "id": 712
+          "id": 1978,
+          "noted": false,
+          "alt": [
+            {
+              "item": "Cup of tea",
+              "id": 712
+            },
+            {
+              "item": "Nettle tea",
+              "id": 4239
+            },
+            {
+              "item": "Cup of tea",
+              "id": 4242
+            }
+          ]
         }
       ]
     },

@@ -38,6 +38,21 @@ class TheDigSite : Quest(Quests.THE_DIG_SITE, 47, 46, 2, 131, 0, 1, 9) {
         const val attributeStudentBrownExam1Talked = "/save:quest:thedigsite-studentbrownexam1talked"
         const val attributeStudentBrownExam1ObtainAnswer = "/save:quest:thedigsite-studentbrownexam1obtainanswer"
         const val attributePanningGuideTea = "/save:quest:thedigsite-panningguidetea"
+        /** The cup of tea, and the withdrawn one of the same name (712) this world once gave out. */
+        private val TEAS = intArrayOf(Items.CUP_OF_TEA_1978, Items.CUP_OF_TEA_712)
+        /** What the panning guide takes: a cup of tea or, grudgingly, nettle tea (OSRS wiki, Transcript:The Dig Site). */
+        val PANNING_GUIDE_TEAS = TEAS + intArrayOf(Items.CUP_OF_TEA_4242, Items.NETTLE_TEA_4239)
+
+        /** The tea the panning guide would get from this backpack, the proper cup first; null with none. */
+        fun panningGuideTea(player: Player): Int? = PANNING_GUIDE_TEAS.firstOrNull { inInventory(player, it) }
+        fun panningGuideThanks(tea: Int): String =
+            if (tea in TEAS) "Ah! Lovely! You can't beat a good cuppa! You're free to pan all you want."
+            else "Urg! Is that what you call tea? Oh well, I suppose it will do; you can pan all you want."
+        fun giveTea(player: Player, tea: Int): Boolean {
+            if (!removeItem(player, tea)) return false
+            setAttribute(player, attributePanningGuideTea, true)
+            return true
+        }
         const val attributeStudentGreenExam2ObtainAnswer = "/save:quest:thedigsite-studentgreenexam2obtainanswer"
         const val attributeStudentPurpleExam2ObtainAnswer = "/save:quest:thedigsite-studentpurplexam2obtainanswer"
         const val attributeStudentBrownExam2ObtainAnswer = "/save:quest:thedigsite-studentbrownexam2obtainanswer"

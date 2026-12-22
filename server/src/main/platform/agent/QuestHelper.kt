@@ -132,7 +132,9 @@ object QuestHelper {
         val pack = if (s.worn) count(p, Spec(s.item, s.id, s.count, false, s.alt, null, null, null, noted = s.noted), setOf("inv")) else 0
         val status = when { have >= s.count -> "carried"; have + pack >= s.count -> "unworn"; have + pack + bank >= s.count -> "bank"; else -> "missing" }
         return linkedMapOf<String, Any?>("item" to if (s.food) "Food (${s.item} or better)" else s.item, "need" to s.count, "have" to have, "bank" to bank, "ok" to (have >= s.count), "status" to status).apply {
-            s.note?.let { put("note", it) }; if (s.worn) put("worn", true); if (s.alt.isNotEmpty()) put("or", s.alt.map { it.item })
+            s.note?.let { put("note", it) }; if (s.worn) put("worn", true)
+            // an alternative of the item's own name (the two cups of tea) counts and is not said twice
+            s.alt.map { it.item }.distinct().filter { !it.equals(s.item, true) }.let { if (it.isNotEmpty()) put("or", it) }
             if (s.consumed == false) put("consumed", false); s.from?.let { put("from", it) }
         }
     }

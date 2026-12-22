@@ -161,7 +161,19 @@ class RandomEventsPlayTest {
             EvilTwin.openPanel(p)
             Assertions.assertEquals(EvilTwin.IFACE, p.interfaceManager.singleTab?.id, "the panel is the side panel")
             fun claw() = getAttribute(p, "eviltwin:claw", intArrayOf(0, 0)).let { it[0] to it[1] }
+            // the claw and the red mark under it (both the room's scenery) are on the claw's tile, and nowhere else
+            val base = RandomEventInstance.region(p)!!.baseLocation
+            fun tiles(id: Int) = (1865..1875).flatMap { cx -> (5123..5133).map { cy -> cx to cy } }
+                .filter { (cx, cy) -> RegionManager.getObject(base.x + (cx and 63), base.y + (cy and 63), 0, id) != null }
+            fun together(step: String) { for (id in intArrayOf(14976, 14977)) Assertions.assertEquals(listOf(claw()), tiles(id), "$step: $id") }
+            together("at rest")
+            val rest = claw()
+            EvilTwin.button(p, 31); together("left from the rest")
+            Assertions.assertEquals(rest.first + 1 to rest.second, claw(), "one tile, not a slant")
+            EvilTwin.button(p, 32); together("and back")
+            Assertions.assertEquals(rest, claw())
             EvilTwin.button(p, 29) // into the pen from the claw's rest
+            together("into the pen")
             val (x, y) = claw()
             EvilTwin.button(p, 29) // up: away from the panel
             Assertions.assertEquals(x to y - 1, claw())
@@ -169,6 +181,8 @@ class RandomEventsPlayTest {
             Assertions.assertEquals(x + 1 to y - 1, claw())
             EvilTwin.button(p, 30); EvilTwin.button(p, 32) // down and right bring it back
             Assertions.assertEquals(x to y, claw())
+            repeat(15) { EvilTwin.button(p, 32) }
+            together("against the wall")
             EvilTwin.succeed(p)
             Assertions.assertNull(p.interfaceManager.singleTab, "the panel closed with the event")
         }

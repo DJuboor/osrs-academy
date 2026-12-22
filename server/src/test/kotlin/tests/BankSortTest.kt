@@ -83,6 +83,31 @@ class BankSortTest {
             sorted(Items.YEW_SHORTBOW_857, Items.RUNE_SPEAR_1247, Items.SHORTBOW_841, Items.BRONZE_SPEAR_1237))
     }
 
+    /** The untabbed items of a player's screenshot: a brass key and a frog token stood between the charms, all by name alone. */
+    @Test fun charmsStandTogetherAndNoKeyOrTokenBetweenThem() {
+        Assertions.assertEquals(listOf(
+            Items.COINS_995, Items.LOBSTER_379, Items.COPPER_ORE_436, Items.LOGS_1511,
+            Items.GOLD_CHARM_12158, Items.GREEN_CHARM_12159, Items.CRIMSON_CHARM_12160, Items.BLUE_CHARM_12163,
+            Items.BONES_526, Items.FROG_TOKEN_6183, Items.BRASS_KEY_983),
+            sorted(Items.BLUE_CHARM_12163, Items.BRASS_KEY_983, Items.CRIMSON_CHARM_12160, Items.FROG_TOKEN_6183, Items.GOLD_CHARM_12158,
+                Items.GREEN_CHARM_12159, Items.BONES_526, Items.LOGS_1511, Items.COPPER_ORE_436, Items.LOBSTER_379, Items.COINS_995))
+    }
+
+    /** What no skill's table names goes by group, each in its order; a thing of its own comes last. */
+    @Test fun whatNoTableHoldsGoesGroupByGroup() {
+        val order = listOf(
+            Items.SPIRIT_SHARDS_12183, Items.SPIRIT_WOLF_POUCH_12047, Items.HOWL_SCROLL_12425, // a pouch, then its scroll, after what they are made of
+            Items.DRAGON_BONES_536, Items.BIG_BONES_532, Items.BONES_526, // the most Prayer experience first
+            Items.AIR_TALISMAN_1438, Items.LAW_TALISMAN_1458, // as the runes
+            Items.BLACK_DRAGONHIDE_1747, Items.GREEN_DRAGONHIDE_1753, Items.FLAX_1779,
+            Items.ARROW_SHAFT_52, Items.FEATHER_314, Items.RUNE_ARROWTIPS_44, Items.BRONZE_ARROWTIPS_39, Items.RUNE_DART_TIP_824,
+            Items.MAHOGANY_PLANK_8782, Items.PLANK_960, Items.STEEL_NAILS_1539,
+            Items.VIAL_229, Items.FALADOR_TELEPORT_8009, Items.CRYSTAL_KEY_989, Items.BRASS_KEY_983,
+            Items.CANNON_BASE_6, Items.CANNONBALL_2, Items.CHRISTMAS_CRACKER_962)
+        Assertions.assertEquals(order, sorted(*order.sortedBy { ItemDefinition.forId(it).name }.toIntArray()))
+        Assertions.assertEquals(order, sorted(*order.reversed().toIntArray()))
+    }
+
     /** -202900: "needle, small fish net, small puch, thread?"; -202634: tools at the top in an order that makes sense. */
     @Test fun toolsSitSkillBySkill() {
         Assertions.assertEquals(listOf(
