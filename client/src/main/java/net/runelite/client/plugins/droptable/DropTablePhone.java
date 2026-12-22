@@ -18,6 +18,7 @@ final class DropTablePhone implements AcademyPhonePanel
 	private volatile String looking, message;
 	private volatile DropTable table;
 	private volatile int world;
+	private final java.util.Set<String> open = java.util.concurrent.ConcurrentHashMap.newKeySet(); // the shared tables shown with their items
 	private final java.util.Map<String, java.awt.Image> pictures = new java.util.HashMap<>(); // a drop's picture, made once
 
 	DropTablePhone(DropTablePlugin plugin)
@@ -73,11 +74,46 @@ final class DropTablePhone implements AcademyPhonePanel
 			out.add(new Row(t.note(rt4.AcademyHop.number(world))).colour(GREY));
 			for (DropTable.Drop d : t.getDrops())
 			{
-				String note = (d.getQuantity() == null || d.getQuantity().isEmpty() ? "" : "x " + d.getQuantity()) + (d.getValue() == null || d.getValue().isEmpty() ? "" : "   " + d.getValue() + " gp each");
-				out.add(new Row(d.getName()).note(note.trim()).right(d.getRate(), null)
-					.icon(pictures.computeIfAbsent(d.getItem() + "|" + d.getName() + "|" + d.getQuantity(), k -> plugin.image(d))));
+				out.add(row(d, ""));
+			}
+			for (DropTable.Shared s : t.getShared())
+			{
+				DropTable.Drop d = s.getDrop();
+				if (s.getDrops().isEmpty())
+				{
+					out.add(row(d, s.getRing())); // a clue scroll
+					continue;
+				}
+				boolean shown = open.contains(d.getName());
+				out.add(new Row(d.getName()).note((shown ? "Tap to hide its items" : "Tap for its " + s.getDrops().size() + " items") + ring(s.getRing()))
+					.right(DropTable.percent(d.getRate()), null).tap(() ->
+					{
+						if (!open.remove(d.getName()))
+						{
+							open.add(d.getName());
+						}
+					}));
+				if (shown)
+				{
+					for (DropTable.SharedDrop i : s.getDrops())
+					{
+						out.add(row(i.getDrop(), i.getRing()));
+					}
+				}
 			}
 		}
 		return out;
+	}
+
+	private Row row(DropTable.Drop d, String ring)
+	{
+		String note = (d.getQuantity() == null || d.getQuantity().isEmpty() ? "" : "x " + d.getQuantity()) + (d.getValue() == null || d.getValue().isEmpty() ? "" : "   " + d.getValue() + " gp each");
+		return new Row(d.getName()).note((note + ring(ring)).trim()).right(DropTable.percent(d.getRate()), null)
+			.icon(pictures.computeIfAbsent(d.getItem() + "|" + d.getName() + "|" + d.getQuantity(), k -> plugin.image(d)));
+	}
+
+	private static String ring(String rate)
+	{
+		return rate.isEmpty() ? "" : "   " + DropTable.percent(rate) + " with a ring of wealth";
 	}
 }

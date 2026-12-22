@@ -144,6 +144,18 @@ def drop_rate(d: dict, w: float, total: float, kind: float, *boosted: float) -> 
     return f"{drop_weight(d, w, total, kind, boosted):g}/{total:g}"
 
 
+def shared_chance(d: dict, share: float, of: float, total: float, nb: float, *rest: float) -> str:
+    """The chance of a kill giving a share/of part of a table monsters share (an item of it, or anything at all), as
+    "1/N", at this world's drop dials. rest: the monster's own table's nb boosted weight, kind pairs, then a weight,
+    kind, rolls triple for each of its entries that roll the shared table; a total of 0 is a table rolled every kill."""
+    boosted, entries = rest[:2 * int(nb)], rest[2 * int(nb):]
+    p = 0.0
+    for w, kind, rolls in zip(entries[::3], entries[1::3], entries[2::3], strict=True):
+        p += (drop_weight(d, w, total, kind, boosted) / total if total else 1.0) * (1 - (1 - share / of) ** rolls)
+    n = 1 / min(p, 1.0)
+    return "always" if n < 1.0005 else f"1/{num(round(n) if n >= 10 else round(n, 1))}"
+
+
 def rare_chance(d: dict, one_in: float) -> float:
     """A rare rolled outside the tables, 1 in one_in, boosted by the world's drop dials (Drops.chance)."""
     p, m = 1 / one_in, d["drop_multiplier"]
@@ -350,6 +362,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "ge_bot_premium": lambda d: num(d["ge_bot_premium"]),
     "shop_run": lambda d, high, value, n: num(shop_run(d, high, value, n)),
     "drop_rate": drop_rate,
+    "shared_chance": shared_chance,
     "drop_value": lambda d, *args: num(round(drop_value(d, *args))),
     "farming_growth": lambda d: num(d["farming_growth"]),
     "slayer_points": lambda d: num(max(1.0, d["slayer_points"])),

@@ -7,7 +7,8 @@ server/data/configs); prose comes from the 2009-02-01 wiki snapshot, checked aga
 Writes OUT_DIR/knowledge.json (one page per item, NPC, object, shop and quest, in LostCity's page shape: slug, kind,
 title, name, ids, facts, where, links, plus `wiki` with the period prose and its revision, for an item `categories`
 (item_categories), and for a monster
-`dropRolls`, each weighted table it rolls a kill on as [id, weight, item slug] rows; beside the pages `dungeonDrops`, what
+`dropRolls`, each weighted table it rolls a kill on as [id, weight, item slug] rows, and `sharedRolls`, its rolls of the
+tables monsters share as [slot, fewest, most, rate]; beside the pages `sharedTables`, those tables by slot, and `dungeonDrops`, what
 Daemonheim's monsters drop by name and level, apart from the pages' drop links, which the money and gear pages read: a
 dungeon's items never leave it), OUT_DIR/review.json
 (infobox fields that disagree with the facts; they never reach a page), OUT_DIR/unhandled.json (options no listener
@@ -36,6 +37,7 @@ BONUSES = ["astab", "aslash", "acrush", "amagic", "arange", "dstab", "dslash", "
 SLOTS = {31: "rare drop table", 1: "easy clue scroll", 5733: "medium clue scroll", 12070: "hard clue scroll",
          799: "CELE minor table", 14422: "uncommon seed table", 14424: "herb table", 14426: "gem table",
          14428: "rare seed table", 14430: "allotment seed table"}
+CLUE_ITEMS = {1: 2677, 5733: 2801, 12070: 2722}  # a clue scroll of each level, for its picture
 SHARED = {31: "RDT", 799: "CELEDT", 14422: "USDT", 14424: "HDT", 14426: "GDT", 14428: "RSDT", 14430: "ASDT"}
 OFFMAP = range(4000, 6400)  # the squares between the surface and the underground band: instances, altars, islands
 CLUSTER_TILES = 64  # a place cluster lists all its tiles up to this many, else a box (Places.cluster)
@@ -278,7 +280,7 @@ def build_facts(dump):
 
 
 def shops_and_drops(s, shops, items):
-    noted = {i["id"] for i in items.values() if "noteOf" in i}
+    noted = s.note_of = {i["id"]: i["noteOf"] for i in items.values() if "noteOf" in i}
     for sh in shops:
         p = s.page("shop", sh["title"], {"general": sh.get("general_store") == "true", "highAlch": str(sh.get("high_alch")) in ("1", "true")})
         p["ids"].append(sh["id"])
@@ -329,6 +331,9 @@ def shops_and_drops(s, shops, items):
                     continue
                 if iid in SLOTS:
                     tables.append(SLOTS[iid])
+                    for np_ in pages:
+                        if (entry := [iid, lo, hi, label or f"{w:g}/{total:g}"]) not in (rolled := np_.setdefault("sharedRolls", [])):
+                            rolled.append(entry)
                     continue
                 ip = s.of.get(("item", iid))
                 if not ip:
@@ -340,6 +345,17 @@ def shops_and_drops(s, shops, items):
         for np_ in pages:
             if tables:
                 np_["facts"]["dropTables"] = sorted(set(np_["facts"].get("dropTables", [])) | set(tables))
+
+
+def shared_tables(s):
+    """The tables monsters share, by slot: {name, total, rows of [item id, its page's slug, amount, weight]}, the id 0 row
+    (slug None) the share that is nothing. A clue scroll's slot is one `item` and no rows."""
+    out = {str(slot): {"name": SLOTS[slot], "item": iid, "total": 0, "rows": []} for slot, iid in CLUE_ITEMS.items()}
+    for slot, rows in s.shared.items():
+        out[str(slot)] = {"name": "minor drop table" if slot == 799 else SLOTS[slot], "total": sum(w for *_, w in rows), "rows": [
+            [s.note_of.get(iid, iid), s.of[("item", iid)]["slug"] if iid else None, (str(lo) if lo == hi else f"{lo}-{hi}") + (" noted" if iid in s.note_of else ""), w]
+            for iid, lo, hi, w in rows if not iid or ("item", iid) in s.of]}
+    return out
 
 
 def dungeon_drops(s):
@@ -1428,7 +1444,7 @@ def main(argv):
     out.mkdir(parents=True, exist_ok=True)
     (out / "knowledge.json").write_text(json.dumps({"schema": 1, "counts": counts, "stats": stats, "attribution": attribution,
                                                     "labels": labels, "pages": s.pages, "skilling": skilling(dump, places, out, s.pages),
-                                                    "dungeonDrops": dungeon_drops(s)},
+                                                    "sharedTables": shared_tables(s), "dungeonDrops": dungeon_drops(s)},
                                                    separators=(",", ":")))
     (out / "review.json").write_text(json.dumps(sorted(review, key=lambda r: (r["slug"], r["field"])), indent=1))
     (out / "unhandled.json").write_text(json.dumps([{"slug": u["slug"]["slug"], "options": u["options"]} for u in s.unhandled], indent=1))
