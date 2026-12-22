@@ -154,6 +154,8 @@ class BASession(val wave: Int) {
     fun role(p: Player): Role? = members[p]
     fun player(role: Role): Player? = members.entries.firstOrNull { it.value == role }?.key
     fun alive(kind: Kind) = penance.filter { it.isActive && !DeathTask.isDead(it) && Kind.of(it.id) == kind }
+    /** Every [kind] this wave sends, its reserve too, has come out and died. */
+    fun allDead(kind: Kind) = (spawned[kind] ?: 0) >= Kind.initial(kind, wave) + Kind.reserve(kind, wave) && alive(kind).isEmpty()
     val queenOut: Boolean get() = queen != null
 
     // ---- start and the tick -------------------------------------------------------------------------------------
@@ -336,6 +338,9 @@ class BASession(val wave: Int) {
             Kind.HEALER -> healersKilled++
             Kind.RUNNER -> runnersKilled++
             null -> {}
+        }
+        Kind.of(npc.id)?.let { k ->
+            if (allDead(k)) for (p in humans) sendMessage(p, "All of the Penance ${k.name.lowercase().replaceFirstChar { it.uppercase() }}s have been killed!")
         }
         // every Penance drops two of each egg (OSRS wiki, Penance Runner/Healer drops)
         if (wave < 10 || !queenOut) for (id in BarbAssault.EGGS) repeat(2) { dropEgg(id, npc.location) }
@@ -728,6 +733,7 @@ class BASession(val wave: Int) {
 
     private fun reward(p: Player, role: Role) {
         if (p.isArtificial) return
+        BATrackerVarps.won(p, this)
         if (wave == 10) {
             BarbAssault.addPoints(p, role, 80)
             for (r in Role.values()) if (r != role) BarbAssault.addPoints(p, r, 5)

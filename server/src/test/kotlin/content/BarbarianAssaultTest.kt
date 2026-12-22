@@ -312,4 +312,45 @@ class BarbarianAssaultTest {
         assertEquals(5044, Kind.FIGHTER.id(1))
         assertTrue(GameWorld.ticks >= 0)
     }
+
+    @Test
+    fun the_clients_tracker_varps_follow_the_wave_the_score_and_the_points() {
+        TestUtils.getMockPlayer("ba-varps").use { p ->
+            val s = solo(p, Role.COLLECTOR, 3)
+            for (r in Role.values()) BarbAssault.setPoints(p, r, 1000 + r.ordinal)
+            s.stock[0] = 5; s.stock[3] = 2
+            s.eggsCollected = 9; s.eggsExploded = 1; s.hpHealed = 504
+            // the client's BaVarps reads the same bits (its BaMinigameTest holds these very numbers)
+            assertEquals(3 or (2 shl 4) or (5 shl 6) or (2 shl 15), BATrackerVarps.state(p))
+            assertEquals(9 or (1 shl 7) or (504 shl 14), BATrackerVarps.score(p))
+            assertEquals(1000 or (1001 shl 13), BATrackerVarps.points(p, Role.ATTACKER, Role.DEFENDER))
+            BATrackerVarps().tick()
+            for (r in 0..3) assertEquals(listOf(BATrackerVarps.state(p), BATrackerVarps.score(p), 1000 or (1001 shl 13), 1002 or (1003 shl 13))[r],
+                core.api.getVarp(p, BATrackerVarps.STATE + r))
+            // When the wave is won, Then each role's points are sent and the wave's own varps go back to nothing
+            val collector = s.teamPoints() + s.rolePoints(Role.COLLECTOR)
+            s.end(true)
+            assertEquals(collector, core.api.getVarp(p, BATrackerVarps.GAINED) shr 14 and 127)
+            assertEquals(28, core.api.getVarp(p, BATrackerVarps.BREAKDOWN) shr 15 and 31, "504 healed is 28 points")
+            BATrackerVarps().tick()
+            assertEquals(0, core.api.getVarp(p, BATrackerVarps.STATE))
+            assertEquals(1002 + collector, core.api.getVarp(p, BATrackerVarps.POINTS + 1) and 8191)
+        }
+    }
+
+    @Test
+    fun a_kind_is_all_dead_once_its_reserve_has_died_too() {
+        TestUtils.getMockPlayer("ba-dead").use { p ->
+            val s = solo(p, Role.ATTACKER) // wave 1 sends two fighters and holds two back
+            val first = List(2) { s.spawn(Kind.FIGHTER) }
+            for (n in first) { n.clear(); s.died(n, p) }
+            assertFalse(s.allDead(Kind.FIGHTER))
+            val last = List(Kind.initial(Kind.FIGHTER, 1) + Kind.reserve(Kind.FIGHTER, 1) - 2) { s.spawn(Kind.FIGHTER) }
+            for (n in last.drop(1)) { n.clear(); s.died(n, p) }
+            assertFalse(s.allDead(Kind.FIGHTER))
+            last[0].clear(); s.died(last[0], p)
+            assertTrue(s.allDead(Kind.FIGHTER))
+            assertEquals(1, BATrackerVarps.state(p) shr 18 and 15, "only the fighters")
+        }
+    }
 }

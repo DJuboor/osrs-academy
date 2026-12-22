@@ -401,6 +401,17 @@ public final class AcademyRuneLite {
 		Chat.add(JagString.EMPTY, 0, JagString.of(text));
 	}
 
+	/** RuneLite's MessageNode.setValue for the line a ChatMessage has just told of: the newest line reading so reads this instead. */
+	public static void replaceMessage(String from, String to) {
+		for (int i = 0; i < Chat.messages.length && Chat.messages[i] != null; i++) {
+			if (Chat.messages[i].toString().equals(from)) {
+				Chat.messages[i] = JagString.of(to);
+				Chat.transmitAt = InterfaceList.transmitTimer; // the chat box is laid out again
+				return;
+			}
+		}
+	}
+
 	/** A chosen menu row; true when it was a plugin's own (its onClick runs). */
 	public static boolean doAction(int i) {
 		menuOptionClicked(i);
