@@ -1032,7 +1032,8 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             .set(5, renderDistance as any)
             .set(6, fogDepth as any)
             .set(7, timeSec as any)
-            .set(8, this.brightness as any)
+            // academy: a replay's arena at the client's own default brightness (Preferences.brightness 3)
+            .set(8, (this.mapManager.academyRoom ? 0.7 : this.brightness) as any)
             .set(9, this.colorBanding as any)
             .set(10, this.mapViewer.isNewTextureAnim as any)
             .set(11, this.academyPlanes as any) // academy
