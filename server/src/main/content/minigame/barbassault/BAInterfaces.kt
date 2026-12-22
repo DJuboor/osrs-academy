@@ -21,10 +21,10 @@ class BAInterfaces : InterfaceListener {
             if (!isOpen(p, HORN)) return@on true
             val s = BASessions.of(p) ?: return@on true
             when (button) {
-                in 13..15 -> s.call(p, Channel.EGG, button - 13)
-                in 16..19 -> s.call(p, Channel.STYLE, button - 16)
-                in 20..22 -> s.call(p, Channel.BAIT, button - 20)
-                in 23..25 -> s.call(p, Channel.POISON, button - 23)
+                in 13..15 -> s.call(p, Channel.EGG, button - 13, glory = true)
+                in 16..19 -> s.call(p, Channel.STYLE, button - 16, glory = true)
+                in 20..22 -> s.call(p, Channel.BAIT, button - 20, glory = true)
+                in 23..25 -> s.call(p, Channel.POISON, button - 23, glory = true)
             }
             closeInterface(p)
             return@on true

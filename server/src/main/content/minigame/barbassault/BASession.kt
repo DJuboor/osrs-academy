@@ -182,6 +182,7 @@ class BASession(val wave: Int) {
         if (role == Role.COLLECTOR) addItem(p, BarbAssault.COLLECTION_BAGS[lvl - 1])
         teleport(p, at(Random.nextInt(24, 31), Random.nextInt(17, 19)))
         if (!p.isArtificial) {
+            closeInterface(p) // the last wave's tally, left open
             openOverlay(p, role.overlay)
             sendMessage(p, "Wave $wave: you are the ${role.title.lowercase()}. Listen to your ${role.partner.title.lowercase()}'s calls and call to them.")
         }
@@ -227,10 +228,10 @@ class BASession(val wave: Int) {
         for (p in humans) sendMessage(p, "<col=ff0000>The Penance have changed their weaknesses. Listen for your new call.")
     }
 
-    /** [p] blows their horn (or the Horn of Glory) with [choice] on [channel]. */
-    fun call(p: Player, channel: Channel, choice: Int) {
+    /** [p] blows their horn (or the Horn of Glory) with [choice] on [channel]; only the Horn of Glory is big enough to lean into. */
+    fun call(p: Player, channel: Channel, choice: Int, glory: Boolean = false) {
         called[channel.ordinal] = choice
-        animate(p, 5436)
+        if (glory) animate(p, 5436)
         val listener = members.entries.firstOrNull { it.value.hears == channel }?.key
         val text = channel.labels[choice]
         sendChat(p, text)
@@ -241,7 +242,6 @@ class BASession(val wave: Int) {
 
     fun medic(p: Player) {
         medicUntil[p] = GameWorld.ticks + 25
-        animate(p, 5436)
         sendChat(p, "Medic!")
         sendMessage(p, "You call for a medic.")
         player(Role.HEALER)?.let { if (!it.isArtificial) sendMessage(it, "<col=ff0000>${p.username} calls for a medic!") }
