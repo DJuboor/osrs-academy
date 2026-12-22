@@ -159,7 +159,9 @@ object Castle {
         class Open(val team: CastleWarsTeam) : Hop()
     }
 
-    fun doorOpen(t: CastleWarsTeam) = (RegionManager.getObject(DOORS.getValue(t)[0])?.id ?: -1) !in CastleWars.largeDoorsClosed
+    fun doorOpen(t: CastleWarsTeam) = shutLeaf(t) == null
+    /** [t]'s large door's first leaf where it stands shut, looked up by id: a standard may lie on its tile. */
+    private fun shutLeaf(t: CastleWarsTeam) = DOORS.getValue(t)[0].let { l -> CastleWars.largeDoorsClosed.asSequence().firstNotNullOfOrNull { id -> RegionManager.getObject(l.x, l.y, l.z, id)?.takeIf { it.id == id } } }
 
     fun sideOpen(t: CastleWarsTeam) = RegionManager.getObject(SIDE_DOORS.getValue(t))?.id != (if (t == CastleWarsTeam.SARADOMIN) CastleWars.saradominSideDoor else CastleWars.zamorakSideDoor)
 
@@ -656,7 +658,7 @@ object Castle {
             }
             // a click: what it queued before goes (InteractionListeners.run's removeWeakScripts)
             4 -> if (breakOk(p)) { p.scripts.removeWeakScripts(); p.scripts.removeNormalScripts()
-                RegionManager.getObject(DOORS.getValue(team.other)[0])?.let { CastleWarsListeners.attackDoor(p, it) }; did.add("attack door") }
+                shutLeaf(team.other)?.let { CastleWarsListeners.attackDoor(p, it) }; did.add("attack door") }
             5 -> when (toolkitOk(p)) {
                 2 -> { p.scripts.removeWeakScripts(); CastleWarsListeners.repairDoor(p, Item(CastleWars.cwToolkit), openLeaf(team)!!); did.add("repair door") }
                 3 -> { p.scripts.removeWeakScripts(); CastleWarsListeners.repairCatapult(p, catapult(team)!!); did.add("repair catapult") }
@@ -730,9 +732,7 @@ object Castle {
 
     /** A large door's Open or Close (the listener's DoorActionHandler.handleDoor on the leaf in [DOORS], or its open leaf). */
     private fun largeDoor(p: Player, t: CastleWarsTeam) {
-        val leaf = DOORS.getValue(t)[0]
-        val shut = RegionManager.getObject(leaf)?.takeIf { it.id in CastleWars.largeDoorsClosed }
-        val door = shut ?: openLeaf(t) ?: return
+        val door = shutLeaf(t) ?: openLeaf(t) ?: return
         if (broken(t)) return // the listener's Open ("The door is broken.") and Close ("it needs a toolkit")
         DoorActionHandler.handleDoor(p, door)
     }
@@ -747,7 +747,7 @@ object Castle {
     /** Whether act 4 would attack the enemy's large door: it stands shut within a tile. */
     fun breakOk(p: Player): Boolean {
         val t = CastleWarsGame.teamOf(p)?.other ?: return false
-        return p.location.z == 0 && DOORS.getValue(t).any { cheb(it, p.location) <= 1 } && (RegionManager.getObject(DOORS.getValue(t)[0])?.id ?: -1) in CastleWars.largeDoorsClosed
+        return p.location.z == 0 && DOORS.getValue(t).any { cheb(it, p.location) <= 1 } && !doorOpen(t)
     }
 
     /** The catapult on [t]'s side (its south-west tile is CastleWarsTeam.catapult). */

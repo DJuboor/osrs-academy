@@ -52,7 +52,7 @@ class KernelDrawnGoldenTest {
 
     /** Every special: specials_kits.txt's loadouts, the arms open, each loadout in two pairs (the file, then the file
      *  turned by one: each against the one before and the one after it). */
-    @Test fun theSpecialsTicksAreTheGoldenFiles() = fights("specials_kits.txt", "duel_specials.txt", "ks", '&', ARMS_STEPS, arms = true, turned = true)
+    @Test fun theSpecialsTicksAreTheGoldenFiles() = fights("specials_kits.txt", "duel_specials.txt", "ks", '&', ARMS_STEPS, arms = true, turned = true, draws = 5L) // draws that pick every special
 
     /** The kernel's item lines for specials_kits.txt's pieces and ammunition (data.rs takes the ones its tables lack). */
     @Test fun theSpecialsItemsAreTheGoldenFile() {
@@ -67,7 +67,7 @@ class KernelDrawnGoldenTest {
         k.hold("specials_data.txt", out.toString())
     }
 
-    internal fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean, turned: Boolean = false) {
+    internal fun fights(file: String, golden: String, prefix: String, mark: Char, steps: Int, arms: Boolean, turned: Boolean = false, draws: Long = 4545L) {
         ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
         val book = loadouts(file)
         val at = book.indices.toList().let { if (turned) it + (it.drop(1) + it.take(1)) else it }
@@ -78,7 +78,7 @@ class KernelDrawnGoldenTest {
                 "rolls" to KernelGoldenTest.ROLLS, "kits" to kits, "arms" to arms)["agents"] as List<Map<String, Any?>>
             try {
                 val out = StringBuilder(); val full = StringBuilder()
-                val rng = java.util.Random(4545L)
+                val rng = java.util.Random(draws)
                 val anchors = names.map { n -> k.p(n).getAttribute("rl:duel-anchor", Duel.ANCHOR) }
                 out.append("duel_macro_mixed pairs ${names.size / 2} steps $steps rolls ${KernelGoldenTest.ROLLS} attack_speed 2 engage 1 kits ${at.joinToString(",") { "$mark$it" }} gear 1${if (arms) " arms 1" else ""}\n")
                 for ((i, r) in rs.withIndex()) out.append("I $i ${((r["info"] as Map<String, Any?>)["rolls"] as List<Int>).joinToString(" ")} ${k.p(names[i]).index}\n")

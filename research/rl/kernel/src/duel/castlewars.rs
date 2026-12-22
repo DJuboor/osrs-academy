@@ -1674,7 +1674,12 @@ fn front(g: &Ground, t: usize, k: usize) -> Loc {
 /// special ladder's fixed landing, or a tile beside it ([beside]).
 fn landing(g: &Ground, t: usize, k: usize) -> Option<Loc> {
     let a = arena();
-    if a.lands[t][k].is_empty() { Some(beside(g, a.stairs[t][k].dest)) } else { open_of(g, &a.lands[t][k]) }
+    if a.lands[t][k].is_empty() {
+        return Some(beside(g, a.stairs[t][k].dest));
+    }
+    // the top floor's trapdoor has no ladder right under it: with the nearest one's landings blocked (a standard on them)
+    // the climb takes the next nearest's (ClimbActionHandler.findLadder)
+    open_of(g, &a.lands[t][k]).or_else(|| (k == 5).then_some([(2429, 3075, 2), (2370, 3132, 2)][t]).filter(|&l| permitted(g, l)))
 }
 /// ClimbActionHandler.landing: the tile itself, or where it is blocked (a standard dropped on it, a barricade) the first
 /// open one beside it, north, east, south, west; with none the tile.
