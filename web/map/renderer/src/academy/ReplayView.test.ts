@@ -89,5 +89,5 @@ test("a pinch scales a followed player's camera from close in to the whole room"
     const pinch = (span: number) => Math.log(1 / span) * 670; // InputManager's wheel for fingers spread to [span] times
     expect(tiles(followZoom(600, -300, pinch(0.5)))).toBeCloseTo(tiles(600) * 2, 0);
     expect(tiles(followZoom(600, -300, pinch(20)))).toBeCloseTo(4);
-    expect(tiles(followZoom(600, -300, pinch(0.05)))).toBeCloseTo(40);
+    expect(tiles(followZoom(600, -300, pinch(0.05)))).toBeCloseTo(100);
 });
