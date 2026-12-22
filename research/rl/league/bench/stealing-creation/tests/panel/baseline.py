@@ -462,10 +462,10 @@ class Bot:
         if s.free >= 1:  # a death emptied the pack
             self.home = self.haul = False
             self.kit, self.own = [], []
-            self.geared = 0
+            self.geared = self.batch = 0
         if (clay or runes) and closing <= 0:
             self.home = True
-        elif not clay and (not load or s.free <= 0) and (self.batch > 4 or runes >= (BANK_HUNTED if tick - self.hunted < 100 else bank) or (runes >= bank // 2 and sc.table_distance * 64 <= 18)):
+        elif not clay and (not load or s.free <= 0) and (s.free <= 0 or self.batch > 4 or runes >= (BANK_HUNTED if tick - self.hunted < 100 else bank) or (runes >= bank // 2 and sc.table_distance * 64 <= 18)):
             self.home = True
         tool = min(round(s[col] * 5) for _, col in self.tools)
         best = max((c for c in range(1, 6) if s[f"clay{c}"] > 0), default=0)
