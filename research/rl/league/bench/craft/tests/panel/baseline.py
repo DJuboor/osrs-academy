@@ -1,84 +1,244 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""craft's baseline: every three hours it prices each recipe by the hour, its inputs at the bots' ask and its outputs
-sold to the bots at once (their bid, less the tax), as many actions an hour as the character's time, the bots' hourly
-buying of the outputs and the inputs' buy limits allow; it works the recipe that pays most, if any does, buying an
-hour's inputs at a time while it holds no more than an hour's outputs, crafting what its time allows and selling the
-outputs to the bots; it buys nothing in the last
-two hours, crafts what it holds, and in the last hour sells the inputs left over. A product the batch multiplies is one
-the bots pay little for, so it never pays here."""
+"""craft's baseline, a merchant who knows what each thing is worth to them. It works in three steps:
 
+- plan: what n of an item will bring by the end, worked back from the end an hour at a time: what the bots buy in an
+  hour, and now and then a player who wants some (the crowd bids 0.97 to 1.08 of the guide). From it comes the worth of
+  one more, which falls the more it holds and the less time is left.
+- craft: whatever it holds is turned into its product when the product is worth more.
+- trade: every look it takes back its offers and makes new ones, the eight that gain most: it sells to a player or the
+  bots who pay over the worth, keeps an ask level with the bots' for the next player, and buys what a player or the bots
+  sell under the worth, for itself or for what can be made of it (with the rest of the recipe beside it).
+
+A coin today is worth more than one at the end (GROWTH a day), so slow stock has to pay for the coins it ties up."""
+import math
+
+import numpy as np
+
+COINS = 995
 TAX = 0.02
+GROWTH = 0.08  # what a coin earns in a day of trading
+LAST = 12  # hours from the end in which it earns nothing more
+EDGE = 0.015  # the least gain on a purchase
+PRESSURE = 0.2  # how far selling the bots all they take lowers their bid, for an item they take an hour's flow of
+GRID = 40  # steps of stock the plan counts in
+PLAN = 180  # minutes between plans
+SLOTS = 8
+PLAYERS = 3.0  # players a day on each side of an item of a 10,000 limit
+BIDS = 0.97 + 0.11 * (np.arange(8) + 0.5) / 8  # what they bid, of the guide
+SIZES = (0.15, 0.215, 0.29)  # how many they want, of an hour's flow (an eighth of the buy limit)
+LARGEST = 0.33
+
+
+def players(q):
+    """Players a look on each side of an item."""
+    return PLAYERS * min(4, q["limit"] / 10_000) ** 0.5 / 144
 
 
 class Bot:
     def __init__(self):
-        self.recipe = None
-        self.priced = -1e9
+        self.planned = None
 
-    def per_hour(self, view, r) -> float:
-        """The actions an hour the recipe can run: the character's time, the bots' buying of its outputs, the inputs' limits."""
+    def coin(self, hours):
+        """What a coin with hours left becomes by the end."""
+        return math.exp(GROWTH * max(0.0, hours - LAST) / 24)
+
+    # ---- plan ----
+
+    def plan(self, view, wealth):
+        """self.gains[h][item, n]: the coins at the end that the nth step of an item brings with h hours left."""
+        items = list(view.market.values())
+        guide, limit, cap, bid, ask = (np.array(x, float) for x in zip(*(
+            (q["guide"], q["limit"], q["bots_buy_per_hour"], q["bid"] or 0, q["book_ask"] or 9 * q["guide"]) for q in items)))
+        self.row = {i: k for k, i in enumerate(view.market)}
+        hours = math.ceil(view.minutes_left / 60)
+        keep = np.where(guide >= 50, 1 - TAX, 1.0)
+        flow = limit / 8
+        chance = np.array([6 * players(q) for q in items])[:, None]
+        self.unit = np.maximum(1, np.minimum(wealth / guide, cap * hours + 2 * flow) / GRID)
+        steps = np.arange(GRID + 1)
+        rows = np.arange(len(items))[:, None]
+
+        def after(W, n):
+            """W with n steps of the stock sold."""
+            x = steps - n
+            lo = np.minimum(x.astype(int), GRID - 1)
+            return W[rows, lo] + (x - lo) * (W[rows, lo + 1] - W[rows, lo])
+        sold = np.minimum((cap / self.unit)[:, None], steps)
+        pays = (bid * (1 - np.minimum(0.3, PRESSURE * cap / flow)) * keep * self.unit)[:, None]
+        buyers = [(np.minimum((size * flow / self.unit)[:, None], steps), (np.minimum(b * guide, ask) * keep * self.unit)[:, None])
+                  for size in SIZES for b in BIDS]
+        # at the end an hour's sales count at the lower of the guide and the bots' bid, the rest at the backstop's
+        last, rest = (np.minimum(guide * k, bid) * keep * self.unit for k in (1, 0.8))
+        W = sold * last[:, None] + (steps - sold) * rest[:, None]
+        self.gains = [np.diff(W)]
+        for h in range(1, hours + 1):
+            coin = self.coin(h)
+            W = np.maximum(W, after(W, sold) + sold * pays * coin)
+            came = sum(np.maximum(W, after(W, n) + n * price * coin) for n, price in buyers) / len(buyers)
+            W = W + chance * (came - W)
+            self.gains.append(np.diff(W))
+
+    def worth(self, i, n):
+        """What one more of [i] brings by the end, n held already."""
+        r = self.row[i]
+        x = max(0.0, n / self.unit[r])
+        k = int(x)
+        if k >= GRID:
+            return 0.0
+        gains = self.gains[self.hours][r]
+        after = gains[min(k + 1, GRID - 1)]
+        return (gains[k] + (x - k) * (after - gains[k])) / self.unit[r]
+
+    def most(self, i, n, price, room, sign):
+        """The most of [i], up to room, to buy (sign 1) or sell (-1) at [price] with n held: while the next is worth it."""
+        lo, hi = 0, int(room) + 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            lo, hi = (mid, hi) if sign * (self.worth(i, n + sign * mid) - price) >= 0 else (lo, mid)
+        return lo
+
+    # ---- craft ----
+
+    def craft(self, view, have, coins):
+        """The crafts that add most, a batch at a time; have and coins change as they are made."""
+        acts, minutes = [], view.craft_minutes
+        while len(acts) < 24:
+            best = (0, None, 0)
+            for r in view.recipes:
+                n = min([(coins if i == COINS else have[i]) / k for i, k in r["inputs"]] + [minutes / r["minutes"]])
+                if n < 1:
+                    continue
+                n = int(min(n, max(1, n / 10, min(self.unit[self.row[i]] / k for i, k in r["outputs"]) / 2)))
+                gain = sum(k * self.worth(i, have[i] + k * n / 2) for i, k in r["outputs"])
+                gain -= sum(k * (self.now if i == COINS else self.worth(i, have[i] - k * n / 2)) for i, k in r["inputs"])
+                if gain * n > best[0]:
+                    best = (gain * n, r, n)
+            _, r, n = best
+            if r is None:
+                break
+            acts.append({"craft": r["name"], "times": n})
+            minutes -= n * r["minutes"]
+            for i, k in r["inputs"]:
+                if i == COINS:
+                    coins -= math.ceil(k * n)
+                else:
+                    have[i] -= math.ceil(k * n)
+            for i, k in r["outputs"]:
+                have[i] += int(k * n)
+        return acts, coins
+
+    # ---- sell ----
+
+    def sales(self, view, have):
+        """(gain, coins needed, offer) for each sale worth making."""
+        offers = []
+        for i, q in view.market.items():
+            left, price, gain = int(have[i]), 0, 0.0
+            crowd = max(1, int(LARGEST * q["limit"] / 8))
+            keep = self.now * (1 - TAX if q["guide"] >= 50 else 1)
+            for bid, room in sorted(((q["people_bid"] or 0, crowd), (q["bid"] or 0, q["bots_buy_left"])), reverse=True):
+                n = self.most(i, left, bid * keep, min(room, left), -1) if bid else 0
+                if n:
+                    gain += n * (bid * keep - self.worth(i, left - n / 2))
+                    left, price = left - n, bid
+            if price:
+                offers.append((gain, 0, {"sell": i, "amount": int(have[i]) - left, "price": int(price)}))
+            ask = q["book_ask"] or 0
+            if left and 0 < ask < 1.08 * q["guide"]:  # level with the bots, it sells first to a player who meets their ask
+                n = min(left, crowd)
+                gain = players(q) * (1.08 - ask / q["guide"]) / 0.11 * n * (ask * keep - self.worth(i, left - n / 2))
+                if gain > 0:
+                    offers.append((gain, 0, {"sell": i, "amount": n, "price": int(ask)}))
+        return offers
+
+    # ---- buy ----
+
+    def purchases(self, view, have, coins):
+        """The same for what is worth buying: the best return first, a step at a time until none is left."""
         m = view.market
-        n = 60 / max(1e-6, r["minutes"])
-        for i, k in r["outputs"]:
-            n = min(n, m[i]["bots_buy_per_hour"] / k)
-        for i, k in r["inputs"]:
-            if i != 995:
-                n = min(n, m[i]["limit"] / 4 / k)
-        return n
+        price, room, buys = {}, {}, {}
+        for i, q in m.items():
+            price[i] = min(x for x in (q["people_ask"], q["ask"], 1e12) if x)
+            room[i] = min(q["limit_left"], q["limit"] / 8 * (LARGEST if price[i] == q["people_ask"] else 0.6))
 
-    def margin(self, view, r) -> float | None:
-        """Coins an action: its outputs at the bots' bid less the tax, less its inputs at the bots' ask."""
-        m = view.market
-        out = 0.0
-        for i, n in r["outputs"]:
-            if not m[i]["bid"]:
-                return None
-            out += n * m[i]["bid"] * (1 - TAX)
-        cost = 0.0
-        for i, n in r["inputs"]:
-            if i == 995:
-                cost += n
-            elif not m[i]["ask"]:
-                return None
-            else:
-                cost += n * m[i]["ask"]
-        return out - cost
+        def use(i, depth=0):
+            """What one more of [i] is worth, as it is or made into something: (worth, recipe or None)."""
+            best = (self.worth(i, have[i]), None)
+            for r in view.recipes if depth < 4 else ():
+                k = next((k for j, k in r["inputs"] if j == i), None)
+                if k:
+                    v = sum(n * use(o, depth + 1)[0] for o, n in r["outputs"])
+                    v -= sum(n * self.now * (1 if j == COINS else price[j] * (1 + EDGE)) for j, n in r["inputs"] if j != i)
+                    best = max(best, (v / k, r), key=lambda b: b[0])
+            return best
 
-    def choose(self, view):
-        best = (0.0, None)
-        for r in view.recipes:
-            v = self.margin(view, r)
-            if v is not None and v > 0 and v * self.per_hour(view, r) > best[0]:
-                best = (v * self.per_hour(view, r), r)
-        self.recipe = best[1]
+        def buy(i, n, gain):
+            nonlocal coins
+            n = min(math.ceil(n), int(room[i]))
+            old = buys.get(i, (0, 0.0))
+            buys[i] = (old[0] + n, old[1] + gain)
+            room[i] -= n
+            coins -= n * price[i]
+        for _ in range(25):
+            best = (1 + EDGE, None)
+            for i in m:
+                if room[i] >= 1 and price[i] <= coins:
+                    best = max(best, (use(i)[0] / (self.now * price[i]), i), key=lambda b: b[0])
+            back, i = best
+            if i is None:
+                break
+            n = min(room[i], coins / price[i])
+            chain, j, per = [], i, 1.0  # what it is made into, and how many of that each one bought makes
+            while True:
+                n = min(n, self.unit[self.row[j]] / per)
+                r = use(j)[1]
+                if r is None:
+                    break
+                k = next(k for a, k in r["inputs"] if a == j)
+                chain.append((r, j, per / k))
+                j, made = r["outputs"][0]
+                per *= made / k
+            n = max(1, int(n))
+            gain = n * price[i] * self.now * (back - 1)
+            buy(i, n, gain)
+            for r, a, times in chain:
+                for b, k in r["inputs"]:
+                    if b not in (a, COINS):
+                        short = n * times * k - have[b]
+                        have[b] = max(0, -short)
+                        if short > 0 and room[b] >= 1:
+                            buy(b, short, gain)
+            have[j] += n * per
+        return [(gain, n * price[i], {"buy": i, "amount": n, "price": int(price[i])}) for i, (n, gain) in buys.items() if n]
+
+    # ---- the step ----
 
     def step(self, view):
-        m = view.market
-        acts = [{"collect": "all"}]
-        if view.minute - self.priced >= 180:
-            self.priced = view.minute
-            self.choose(view)
-        live = {(s["item"], s["sell"]) for s in view.slots if s and s["state"] == "active"}
-        free = [k for k, s in enumerate(view.slots) if s is None or s["state"] != "active"]
-        outputs = {i for r in view.recipes for i, _ in r["outputs"]}
-        for i, n in view["items"].items():
-            q = m[i]
-            if (i in outputs or view.minutes_left < 60) and (i, True) not in live and free and q["bid"]:
-                k = min(n, q["bots_buy_left"]) if q["bots_buy_left"] else n
-                acts.append({"sell": i, "amount": int(k), "price": int(q["bid"]), "slot": free.pop(0)})
-        r = self.recipe
-        if r is None:
-            return acts
-        acts.append({"craft": r["name"], "times": 10 ** 6})
-        if view.minutes_left < 120 or any(view["items"].get(i, 0) > m[i]["bots_buy_per_hour"] for i, _ in r["outputs"]):
-            return acts  # an hour's outputs still unsold: no more inputs until the bots take them
-        actions = self.per_hour(view, r)
-        for i, n in r["inputs"]:
-            if i == 995 or (i, False) in live or not free:
-                continue
-            q = m[i]
-            need = int(n * actions) - view["items"].get(i, 0)
-            k = min(need, q["limit_left"], view.coins // 4 // max(1, q["ask"] or 1))
-            if k > 0 and q["ask"]:
-                acts.append({"buy": i, "amount": int(k), "price": int(q["ask"]), "slot": free.pop(0)})
+        coins, have = view.coins, {i: view["items"].get(i, 0) for i in view.market}
+        acts = []
+        for k, s in enumerate(view.slots):
+            if s:
+                left = s["amount"] - s["done"] if s["state"] == "active" else 0
+                coins += s["box_coins"] + (0 if s["sell"] else left * s["price"])
+                have[s["item"]] += s["box_items"] + (left if s["sell"] else 0)
+                acts.append({"abort": k})
+        acts.append({"collect": "all"})
+        if self.planned is None or self.planned - view.minutes_left >= PLAN:
+            self.plan(view, coins + sum(n * view.market[i]["guide"] for i, n in have.items()))
+            self.planned = view.minutes_left
+        self.hours = math.ceil(view.minutes_left / 60)
+        self.now = self.coin(view.minutes_left / 60)
+        crafts, coins = self.craft(view, have, coins)
+        acts += crafts
+        offers = self.sales(view, have) + self.purchases(view, dict(have), coins)
+        side, made = {}, 0
+        for gain, cost, offer in sorted(offers, key=lambda o: -o[0]):
+            item = offer.get("buy", offer.get("sell"))
+            if made == SLOTS:
+                break
+            if cost > coins or side.setdefault(item, cost > 0) != (cost > 0):
+                continue  # out of coins, or against its own offer
+            coins -= cost
+            made += 1
+            acts.append(offer)
         return acts
