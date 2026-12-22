@@ -109,6 +109,8 @@ class BAInterfaces : InterfaceListener {
             if (!isOpen(p, COMPLETE)) return@on true
             when (button) {
                 73 -> closeInterface(p)
+                66 -> breakdown(p, advanced = false)
+                71 -> breakdown(p, advanced = true)
                 74, 75, 77, 78 -> { closeInterface(p); shop(p) }
             }
             return@on true
@@ -273,27 +275,44 @@ class BAInterfaces : InterfaceListener {
             for ((i, t) in TOPICS.withIndex()) setInterfaceText(p, (if (seen and (1 shl i) != 0) "<col=00ff00>" else "") + t.first, TUTORIAL, 3 + i)
         }
 
-        /** The wave-complete screen (497): the team's tally, the team's points, the player's own, and the reward. */
+        /**
+         * The wave-complete screen (497): the role, its points for the wave and in all, and whether they buy its next level (layer
+         * 70), and behind "Advanced Breakdown" the tally row by row (layer 60), the team's points and the player's own.
+         */
         fun waveComplete(p: Player, role: Role, s: BASession, team: Int, own: Int, total: Int) {
             openInterface(p, COMPLETE)
             val counts = intArrayOf(s.runnersEscaped, s.rangersKilled, s.fightersKilled, s.healersKilled, s.runnersKilled, s.hpHealed,
                 s.wrongPoison, s.eggsCollected - s.eggsExploded, s.wrongAttacks)
-            for (i in counts.indices) setInterfaceText(p, "${counts[i]}", COMPLETE, 15 + i)
-            setInterfaceText(p, "$team", COMPLETE, 35)
-            setInterfaceText(p, role.title, COMPLETE, 38)
+            val teams = s.teamRows(); val owns = s.roleRows(role)
+            for (i in counts.indices) {
+                setInterfaceText(p, "${counts[i]}", COMPLETE, 15 + i)
+                setInterfaceText(p, "${teams[i]}", COMPLETE, 25 + i)
+                setInterfaceText(p, "${owns[i]}", COMPLETE, OWN_ROWS[i])
+            }
+            setInterfaceText(p, "$team", COMPLETE, 34)
             setInterfaceText(p, "$own", COMPLETE, 48)
-            setInterfaceText(p, "$total", COMPLETE, 50)
-            setInterfaceText(p, "${BarbAssault.points(p, role)}", COMPLETE, 58)
-            for (c in 62..72) setComponentVisibility(p, COMPLETE, c, true)
+            for (c in intArrayOf(50, 68)) setInterfaceText(p, "$total", COMPLETE, c)
+            for (c in intArrayOf(38, 65)) setInterfaceText(p, role.title, COMPLETE, c)
+            for (c in intArrayOf(58, 69)) setInterfaceText(p, "${BarbAssault.points(p, role)}", COMPLETE, c)
+            val level = BarbAssault.level(p, role)
+            val buys = level < 5 && BarbAssault.points(p, role) >= BarbAssault.LEVEL_COST[level + 1]
+            setComponentVisibility(p, COMPLETE, 76, buys)
+            setComponentVisibility(p, COMPLETE, 79, !buys)
+            breakdown(p, advanced = false)
+        }
+        /** The player's own points by row, top to bottom. */
+        private val OWN_ROWS = intArrayOf(39, 43, 42, 40, 41, 44, 46, 45, 47)
+
+        private fun breakdown(p: Player, advanced: Boolean) {
+            setComponentVisibility(p, COMPLETE, 60, !advanced)
+            setComponentVisibility(p, COMPLETE, 70, advanced)
         }
 
         fun queenComplete(p: Player, role: Role, s: BASession) {
             openInterface(p, COMPLETE)
-            for (c in 4..59) setComponentVisibility(p, COMPLETE, c, true)
-            setInterfaceText(p, "The Queen is dead!", COMPLETE, 62)
-            setInterfaceText(p, "80 ${role.title} points, 5 in each other role", COMPLETE, 68)
-            setInterfaceText(p, role.title, COMPLETE, 65)
-            setInterfaceText(p, "${BarbAssault.points(p, role)}", COMPLETE, 69)
+            for (c in intArrayOf(4, 5, 60, 70)) setComponentVisibility(p, COMPLETE, c, true)
+            setComponentVisibility(p, COMPLETE, 61, false)
+            setInterfaceText(p, "80 ${role.title} points<br>5 points in each other role<br><br>Total Honour Points in role:<br>${BarbAssault.points(p, role)}", COMPLETE, 64)
         }
 
         /** Captain Cain's training: each topic's title and his words (written from the OSRS wiki's role guides). */

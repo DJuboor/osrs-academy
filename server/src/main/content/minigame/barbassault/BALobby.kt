@@ -221,6 +221,7 @@ object BALobby {
         t.countdown = NEXT_WAVE
         teams.add(t)
         addItem(t.leader, BarbAssault.SCROLL)
+        refresh(t)
         for (h in humans) sendMessage(h, "The next wave starts in 60 seconds. Your leader can recruit players to replace volunteers. Leave the room to drop out.")
     }
 
