@@ -97,7 +97,7 @@ object PestControlBots : PopulationController("pc") {
 
     /**
      * A bot for the lander with the fewest, its levels rolled until its combat level is in that lander's band: a bell curve
-     * about the people at the outpost who may board it, and on every full boat a maxed player, whichever lander it is (a
+     * about the people at the outpost who may board it (what the curve has under the lander's least is as far over it), and on every full boat a maxed player, whichever lander it is (a
      * lander asks for a level at least, not at most).
      */
     override fun newProfile(): BotProfile {
@@ -105,7 +105,7 @@ object PestControlBots : PopulationController("pc") {
         val place = bots.count { lander(it) == lander }
         val around = people().filter { OUTPOST.insideBorder(it) && it.properties.currentCombatLevel >= lander.levels.first }
         val band = if (Levels.maxed(place)) Levels.MAXED..Levels.MAXED
-            else Levels.matched(around, place)?.coerceIn(lander.levels)?.let { maxOf(it - 4, lander.levels.first)..minOf(it + 4, lander.levels.last) } ?: lander.levels
+            else Levels.matched(around, place)?.let { (if (it < lander.levels.first) 2 * lander.levels.first - it else it).coerceIn(lander.levels) }?.let { maxOf(it - 4, lander.levels.first)..minOf(it + 4, lander.levels.last) } ?: lander.levels
         val role = (if (lander == Lander.VETERAN) VETERAN_ROLES else ROLES).next(bots.filter { lander(it) == lander }.map { role(it) })
         // combat level is about 1.23 times an even build's level
         val lo = (((band.first - 0.75) / 1.233).toInt() + 1).coerceAtMost(99)
