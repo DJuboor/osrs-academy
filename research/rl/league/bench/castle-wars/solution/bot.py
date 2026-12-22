@@ -520,7 +520,9 @@ class Bot:
         hitting it, the most hurt; whether it fights."""
         if self.carrying:
             return False
+        # One on its own tile cannot be swung at, and a frozen seat cannot step off it: another in reach first.
         foes = self.foes(reach)
+        foes = [f for f in foes if f[1]] or (foes if self.s.frozen_ticks <= 0 else ())
         if not foes:
             return False
         calls = self.squad["calls"]
