@@ -1163,6 +1163,9 @@ object Duel {
         ) + (0 until ITEMS).associate { k -> "item${k + 1}" to listOf(1, i(alive && bd.items.getOrNull(k)?.let { p.inventory.containsItem(Item(it)) } == true)) }
     }
 
+    /** A dose drunk of the first kind carried ([ids] four a kind, 4 doses to 1), from its emptiest potion, as players do. */
+    internal fun sip(a: Agent, p: Player, ids: List<Int>): Boolean = click(a, p, ids.chunked(4).flatMap { it.reversed() }, "Drink")
+
     /** The client's item click on the first slot holding one of [ids], by its option named [option]. */
     internal fun click(a: Agent, p: Player, ids: List<Int>, vararg option: String): Boolean {
         for (id in ids) {

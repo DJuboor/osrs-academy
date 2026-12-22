@@ -296,7 +296,8 @@ def graded(bot_py: str, task: str, url: str, token: str | None, seeds: dict, see
         teams = Teams(task, seeds) if "brackets" in seeds else None
         rec = tape.graded(task, bot, others if arena.kind == "round" else others[0], seeds, seed, teams=teams)
         for player_bot in (bot, *others):
-            if player_bot.failed or player_bot.errors:
+            # the bot's own errors are steps it stood still, as in its grade; a panel bot's are a fault of ours
+            if player_bot.failed or player_bot.errors and player_bot is not bot:
                 raise RuntimeError(f"{task}: {player_bot.name} failed during recording: {player_bot.failed or player_bot.error}")
         # the teams the graded fight was fought with, not ones the world draws
         kits, note = brought(task, seeds, seed, [bot, *others], rec["sides"], teams)

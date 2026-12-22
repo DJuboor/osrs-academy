@@ -77,6 +77,17 @@ def test_missing_or_displaced_boss_even_with_correct_player():
     assert "NPC" in check.audit(tape, body)[0]
 
 
+def test_two_monsters_under_one_name_are_rejected():
+    tape, body = corp()
+    tape["frames"][0]["n"] = {"1": [8133, 2000], "2": [8127, 25]}
+    tape["frames"][0]["a"] += [[19, 11, 0, 2000, -1, 1], [18, 11, 0, 25, -1, 1]]
+    boss, core = dict(n="#7", id=8133, x=2993, y=4380, z=2, hp=2000), dict(n="#7", id=8127, x=2992, y=4380, z=2, hp=25)
+    body["frames"][0]["n"] = [boss, core]
+    assert "sharing a name" in check.audit(tape, body)[0]
+    core["n"] = "#8"
+    assert check.audit(tape, body) == []
+
+
 def test_summon_still_offstage_on_first_tick_back():
     tape, body = corp()
     tape["frames"][0]["n"] = {"1": [6873, -1]}

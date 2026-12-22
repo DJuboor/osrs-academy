@@ -240,9 +240,9 @@ object InfernoRl {
         val did = ArrayList<String>()
         val kit = f.kit
         if (kit == null) when (head("consume")) {
-            1 -> if (Duel.click(a, p, BREWS, "Drink")) did.add("brew")
-            2 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
-            3 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
+            1 -> if (Duel.sip(a, p, BREWS)) did.add("brew")
+            2 -> if (Duel.sip(a, p, RESTORES)) did.add("restore")
+            3 -> if (Duel.sip(a, p, BOOSTS)) did.add("boost potion")
         }
         if (kit == null) when (head("weapon")) {
             1 -> if (piped(p) && Duel.click(a, p, listOf(CROSSBOW), "Wield")) { Duel.click(a, p, listOf(ELYSIAN), "Wear", "Wield"); did.add("crossbow") }
@@ -393,7 +393,17 @@ object InfernoRl {
             listOf(1.0, s.npc.skills.lifepoints.toDouble() / max(1, s.npc.skills.maximumLifepoints), (s.sw.x - at.x) / 16.0, (s.sw.y - at.y) / 16.0) } ?: List(4) { 0.0 } }
         val fight = listOf(f.wave / 69.0, (r?.monsters?.count { alive(it) } ?: 0) / 9.0, e.ticks.toDouble() / e.task.budget, (z?.skills?.lifepoints ?: 0) / 1200.0)
         val foe = (p.properties.combatPulse.getVictim() as? NPC)?.takeIf { alive(it) && it in f.slots } ?: f.slots.filter { alive(it) }.minByOrNull { cheb(it.location, at) }
-        val terrain = Terrain.view(at, foe?.let { it.location to it.size() }, f.kit?.let { LoadoutHeads.range(p, it) } ?: if (piped(p)) (if (longrange(p)) 7 else 5) else (if (longrange(p)) 10 else 8))
+        val reach = f.kit?.let { LoadoutHeads.range(p, it) } ?: if (piped(p)) (if (longrange(p)) 7 else 5) else (if (longrange(p)) 10 else 8)
+        val terrain = Terrain.view(at, foe?.let { it.location to it.size() }, reach).toMutableList()
+        if (foe != null) for (k in 0..8) { // the Inferno's own sight (Inferno.sees) in the view's foe_sight and reach
+            val t = if (k == 0) at else at.transform(Terrain.COMPASS[k - 1].first, Terrain.COMPASS[k - 1].second, 0)
+            val m = foe.location; val s = foe.size()
+            val x = t.x.coerceIn(m.x, m.x + s - 1); val y = t.y.coerceIn(m.y, m.y + s - 1)
+            val off = max(abs(x - t.x), abs(y - t.y))
+            val sees = off > 0 && Inferno.ray(t.x, t.y, x, y)
+            terrain[k * Terrain.BITS.size + 2] = b(sees)
+            if (reach > 0) terrain[k * Terrain.BITS.size + 4] = b(sees && off <= reach)
+        }
         val obs = linkedMapOf("self" to self, "npcs" to npcs, "zuk" to zuk, "supports" to sups, "fight" to fight, "events" to ev.toList(), "terrain" to terrain,
             LoadoutHeads.ENTRY to LoadoutHeads.view(p, f.shown!!), BuildView.ENTRY to LoadoutHeads.build(p, f.shown!!, foe))
         return linkedMapOf("obs" to obs, "mask" to masks(p, f), "privileged" to listOf((z?.skills?.lifepoints ?: 0) / 1000.0, p.skills.lifepoints / 1000.0))

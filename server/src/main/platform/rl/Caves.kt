@@ -355,9 +355,9 @@ object Caves {
         val kit = f.kit
         if (kit == null) when (head("consume")) {
             1 -> if (Duel.click(a, p, SHARKS, "Eat")) did.add("eat")
-            2 -> if (Duel.click(a, p, BREWS, "Drink")) did.add("brew")
-            3 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
-            4 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
+            2 -> if (Duel.sip(a, p, BREWS)) did.add("brew")
+            3 -> if (Duel.sip(a, p, RESTORES)) did.add("restore")
+            4 -> if (Duel.sip(a, p, BOOSTS)) did.add("boost potion")
         }
         // a loadout's gear, food and potions; a click of theirs takes the attack off: its own click goes in behind them
         val was = p.properties.combatPulse.let { if (it.isAttacking) it.getVictim() as? NPC else null }

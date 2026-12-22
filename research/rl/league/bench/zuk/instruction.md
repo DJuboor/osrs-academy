@@ -4,10 +4,12 @@ The task is `zuk`: the whole Inferno, wave 1 through TzKal-Zuk at wave 69, in Ru
 twice 2009's speed), in the Inferno's ranged kit (a zaryte crossbow with ruby dragon bolts (e), a toxic blowpipe to
 switch to, Morrigan's leather, an Elysian spirit shield, Saradomin brews, super restores, ranging potions; 99s and
 Rigour) carried through every wave. Three supports stand in the arena until wave 67: Jal-Nibs chew them, and a
-falling support hurts everyone beside it. Jal-MejRah drain, a Jal-Ak splits in three and dodges the prayer you held,
-Jal-ImKot dig to your side, Jal-Xil range, Jal-Zek cast and raise the fallen, JalTok-Jad call healers. On Zuk's wave
+falling support hurts everyone beside it. A monster attacks along one straight ray to you, as you do to it, and a support
+on that ray stops both. Jal-MejRah drain, a Jal-Ak looks at your overhead, attacks past it three ticks later and splits in
+three, Jal-ImKot dig to your side, Jal-Xil range, Jal-Zek cast and raise the fallen, JalTok-Jad call healers. On Zuk's wave
 his blast hits up to 148 every 10 ticks unless you stand in the cover of the Ancestral Glyph, which slides east and west
-in front of him; he calls a set of monsters, JalTok-Jad, and healers as his hitpoints fall. Each tick your bot reads
+in front of him; a set of monsters comes 72 ticks in and every 350 after, JalTok-Jad and healers as his hitpoints
+fall. Each tick your bot reads
 the view (its own state, the NPCs, the supports, the wave, the glyph and the blast's timer, the ground) and answers one
 action (attack, weapon, pray, boost, eat or drink, move).
 

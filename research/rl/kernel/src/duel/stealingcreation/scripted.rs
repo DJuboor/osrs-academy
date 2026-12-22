@@ -12,7 +12,7 @@
 //!
 //! The kernel's own: a click on a thing (bot.interact, reachThen, pickUp) is a walk to its tile and the act when it
 //! stands beside it (the MovementPulse's arrival); a far target is walked to in one click (MinigameBot.walkTo's spans
-//! are the engine pathfinder's search limit); a mage casts the standard book (the arena's runes are the Fist of
+//! are the engine pathfinder's search limit); a mage casts its book's best (the arena's runes are the Fist of
 //! Guthix's, which the kernel's Sc space casts); the base mystic's Talk-to heals nothing in the engine, so it is left
 //! out; nothing is said.
 
@@ -404,7 +404,7 @@ impl Fight {
             Job::Make(_, kind) => self.make(i, kind),
             Job::Take(_, id, n) => self.withdraw(i, id, n),
             Job::Build(k) => {
-                if self.sg().rings[k].bar.is_none() {
+                if self.sg().rings[k].bar.is_none() && !self.enemy_inside(k, self.tm(i)) {
                     let all = self.buildable(i);
                     if let Some(&low) = all.last() {
                         let site = self.site_class(k);
@@ -704,7 +704,7 @@ impl Fight {
         if !ready.is_empty() {
             let worked: Vec<usize> = self.claims(i).into_iter().map(|x| x.0).filter(|&d| self.sg().deps[d].class >= 3).collect();
             let anchor = if worked.is_empty() { self.home(t) } else { let d = worked[self.t.next_int(worked.len() as i32) as usize]; (self.sg().deps[d].x, self.sg().deps[d].y) };
-            if let Some(k) = ready.iter().find_map(|&c| self.best_site(c, anchor)) {
+            if let Some(k) = ready.iter().find_map(|&c| self.best_site(c, anchor, self.tm(i))) {
                 let s = self.sg().rings[k].bases[0];
                 b.task = Task::Other;
                 return self.go(i, b, (s.x, s.y), Job::Build(k));
@@ -718,14 +718,14 @@ impl Fight {
     }
 
     /// StealingCreationBarriers.bestSite: the free ring worth at least the class, the closest in worth, then to `from`.
-    fn best_site(&self, class: i32, from: (i32, i32)) -> Option<usize> {
+    fn best_site(&self, class: i32, from: (i32, i32), t: usize) -> Option<usize> {
         let mut best: Option<((i32, f64), usize)> = None;
         for (k, r) in self.sg().rings.iter().enumerate() {
             if r.bar.is_some() {
                 continue;
             }
             let site = self.site_class(k);
-            if site < class {
+            if site < class || self.enemy_inside(k, t) {
                 continue;
             }
             let key = (site - class, ed(r.origin, from));
@@ -1263,7 +1263,7 @@ impl Fight {
         }
         if b.style == MAGIC {
             if let Some(j) = self.castable_k(i) {
-                self.packets.push(Packet::Cast(i as u8, (MODERN + j) as u8));
+                self.packets.push(Packet::Cast(i as u8, (CASTS + j) as u8));
                 return;
             }
         }

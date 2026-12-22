@@ -347,6 +347,8 @@ class Bot:
         return roster(gold, levels)
 
     def __init__(self):
+        self.packed = 0  # until when its pack has no room for the supply room's
+        self.trail, self.settle = [], 0  # where its last ticks stood; until when it leaves an errand that rocks it
         self.k = 0
         self.role = ROLES[0]
         self.deeds = collections.Counter()
@@ -905,14 +907,17 @@ class Bot:
     def take(self, a, act, have):
         """Its supply room's item by [act] when it has none: there (walk 15) and from the table, a slot freed for it where
         the pack is full; whether it is still about it (False: it has one, or there is no room to be made)."""
-        if have > 0:
+        if have > 0 or self.t < self.packed:
             return False
         if self.mask["act"][act]:
             a["act"] = act
             return True
         at = (2427, 3074) if self.side == 0 else (2372, 3133)
         if self.fl == 0 and max(abs(self.me[0] - at[0]), abs(self.me[1] - at[1])) <= 2:
-            return self.room(a)
+            if self.room(a):
+                return True
+            self.packed = self.t + 100  # nothing to part with: it goes about its errand without
+            return False
         self.walk(a, 15)
         return True
 
@@ -1029,10 +1034,10 @@ class Bot:
         return True
 
     def beat(self, a, beats):
-        """Its round of [beats] (map tiles), a stretch at a time: a post is walked, not stood on."""
+        """Its round of [beats] (map tiles), a stretch at a time: it stands at the end of one until the next begins."""
         for k in range(len(beats)):
             at = beats[(self.t // 6 + self.k + k) % len(beats)]
-            if self.pos != at and self.go(a, at):
+            if cheb(self.pos, at) <= 1 or self.go(a, at):
                 return True
         return False
 
@@ -1102,6 +1107,15 @@ class Bot:
                 and self.col("bandages") > 0.35 and (self.t + self.k) % 12 == 0 and self.t >= self.hack_until and self.stage != "stones"):
             a["act"] = 14  # a hurt teammate beside it
             self.deeds["bandages_used"] += 1
+        # Two errands that undo each other would rock it between two tiles: it takes a turn of the courtyard, or stands, instead.
+        self.trail = (self.trail + [(self.me, self.fl)])[-5:]
+        if len(self.trail) == 5 and len(set(self.trail[::2])) == len(set(self.trail[1::2])) == 1 and self.trail[0] != self.trail[1]:
+            self.settle = self.t + 20
+        if self.t < self.settle and "walk" in a and not a.get("act") and not a.get("attack") and not self.carrying and not self.foes(5):
+            del a["walk"]
+            self.tried, self.strode = 0, None
+            if self.fl == 0 and self.col("in_own_castle") > 0.5 and not self.foes(9):
+                self.beat(a, BEATS[self.side])
         return a
 
     def turn(self, view):
@@ -1548,13 +1562,13 @@ class Bot:
         if team["gate"]:
             if not at_gate and not crowd and self.fortify(a, NARROW[self.side], 30):
                 return
+            if off is not None and off <= 6 and self.probe(a):
+                return  # up to the gate for a look, before it stands off it
             if self.clear(a):
                 return
             if self.fight(a, 4):
                 return
             if off is not None and off <= 6:
-                if self.probe(a):
-                    return
                 self.beat(a, TOP_BEATS[self.side])
                 return
             self.walk(a, 12)

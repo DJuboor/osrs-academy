@@ -182,7 +182,7 @@ fn replay(name: &str) {
         if dbg == Some(seed) {
             eprintln!("{step} t{} p@{},{} v{} na{} run{} cur{} wo{} i{:?} q{} e{:.1} spec{}{} | {}", f.tick, f.p.w.x, f.p.w.y, f.p.c.victim, f.p.c.next_attack - f.tick, f.p.c.running as i32, f.p.current, f.p.walk_on as i32, f.p.c.interact, f.p.w.qlen, f.p.run_energy,
                 f.p.spec_energy, if f.p.spec_on { "*" } else { "" },
-                f.mobs[..f.nmobs].iter().map(|m| format!("{}#{}@{},{} hp{} v{} run{} to{} q{}", m.id, m.key, m.w.x, m.w.y, m.hp, m.c.victim, m.c.running as i32, m.c.timeout, m.w.qlen)).collect::<Vec<_>>().join(" "));
+                f.mobs[..f.nmobs].iter().map(|m| format!("{}#{}@{},{} hp{} na{} v{} run{} to{} q{}", m.id, m.key, m.w.x, m.w.y, m.hp, m.c.next_attack - f.tick, m.c.victim, m.c.running as i32, m.c.timeout, m.w.qlen)).collect::<Vec<_>>().join(" "));
         }
         let want = &t[2..];
         let got = zuk_line(&f, &o, &row, &mask, whole, kits);
@@ -218,7 +218,7 @@ fn a_full_arenas_pulses_all_run() {
     let (mut row, mut mask) = ([0f32; ROW], [0i8; MASKS]);
     let mut most = 0;
     for seed in 0..100 {
-        let mut f = Fight::new(seed, 0, Cfg { wave: 63, budget: RUN_BUDGET, ..Cfg::default() });
+        let mut f = Fight::new(seed, 0, Cfg { wave: 62, budget: RUN_BUDGET, ..Cfg::default() });
         f.reset(&mut row, &mut mask);
         for _ in 0..1500 {
             (f.p.hp, f.p.prayer_points) = (99, 99.0);

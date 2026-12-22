@@ -123,7 +123,10 @@ def audit(tape: dict, body: dict) -> list[str]:
             away_summons = {j for j, a in enumerate(raw["a"]) if len(seats) <= j < 2 * len(seats)
                             and (offstage(raw["a"][j - len(seats)]) or min(a[:2]) < 0)}
         expected_npcs = Counter((npc_ids[j], a[0] + offset[0], a[1] + offset[1], a[2] + offset[2])
-                                for j, a in enumerate(raw["a"]) if npc_ids.get(j, -1) >= 0 and a[5] and j not in away_summons)
+                                for j, a in enumerate(raw["a"]) if npc_ids.get(j, -1) >= 0 and a[5] and j not in away_summons
+                                and (task != "zuk" or a[3] > 0))  # the Inferno's record lists its dead, which leave the replay
+        if max(Counter(n["n"] for n in public.get("n") or [] if "n" in n).values(), default=0) > 1:
+            errors.setdefault("NPCs sharing a name", i)
         if expected_npcs or away_summons:
             shown = Counter((n["id"], n["x"], n["y"], n["z"]) for n in public.get("n") or [])
             if expected_npcs - shown:

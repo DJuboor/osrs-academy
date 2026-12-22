@@ -12,7 +12,7 @@
 //! before loadouts came, and play them alike to the draw.
 
 use crate::data::{data, Item, Spell, ATT, DEF, HP, MAG, PRAY, RNG, STR};
-use crate::duel::{self, curses, Build, Slot, P_CURSES, P_DEFLECT_MAGIC, P_DEFLECT_MELEE, P_DEFLECT_MISSILES, P_MAGIC, P_MELEE, P_MISSILES, P_SMITE, P_SOUL_SPLIT, P_TURMOIL, VIAL};
+use crate::duel::{self, curses, Build, Slot, P_CURSES, P_DEFLECT_MAGIC, P_DEFLECT_MELEE, P_DEFLECT_MISSILES, P_MAGIC, P_MELEE, P_MISSILES, P_SMITE, P_SOUL_SPLIT, P_TURMOIL};
 use crate::formulas::{chance, Rolls, ACCURATE, AGGRESSIVE, CONTROLLED, DEFENSIVE, LONG_RANGE, RANGE_ACCURATE};
 use crate::path::{clipped, euclid, Combat, Ground, Walker};
 use crate::rng::JavaRandom;
@@ -547,6 +547,10 @@ impl Player {
     pub(crate) fn first_of(&self, ids: &[i32]) -> Option<(usize, i32)> {
         ids.iter().find_map(|&id| self.inv.iter().position(|s| s.n > 0 && s.id == id).map(|k| (k, id)))
     }
+    /// A drink's slot and id: of the first kind carried (`ids` four a kind, 4 doses to 1), its emptiest potion, as players do.
+    pub(crate) fn sip(&self, ids: &[i32]) -> Option<(usize, i32)> {
+        ids.chunks(4).find_map(|kind| kind.iter().rev().find_map(|&id| self.first_of(&[id])))
+    }
     pub fn has(&self, id: i32) -> bool {
         self.inv.iter().any(|s| s.n > 0 && s.id == id)
     }
@@ -659,7 +663,7 @@ impl Player {
                 }
                 let Some((kind, dose)) = POTIONS.iter().enumerate().find_map(|(k, ids)| ids.iter().position(|&x| x == id).map(|d| (k, d))) else { return };
                 if self.inv[slot].id == id {
-                    self.inv[slot] = Slot { id: if dose < 3 { POTIONS[kind][dose + 1] } else { VIAL }, n: 1 };
+                    self.inv[slot] = if dose < 3 { Slot { id: POTIONS[kind][dose + 1], n: 1 } } else { Slot::default() }; // the empty vial smashed (VialSmash)
                 }
                 let st = self.fixed;
                 let boost = |p: &mut Player, s: usize, base: f64, bonus: f64| {
@@ -2208,7 +2212,7 @@ impl Loadout {
             click(&[self.build.food]);
         }
         if (1..=6).contains(&a[H_POTION]) {
-            click(&POTIONS[a[H_POTION] as usize - 1]);
+            click(&p.sip(&POTIONS[a[H_POTION] as usize - 1]).map_or([0], |(_, id)| [id]));
         }
         if a[H_KARAMBWAN] == 1 {
             click(&[KARAMBWAN]);

@@ -96,8 +96,10 @@ pub const CAMP: (i32, i32) = (3134, 3633);
 pub const BASE: (i32, i32) = (0, 0);
 const DIRS: [(i32, i32); 8] = [(0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2)];
 const OVERHEADS: [u8; 3] = [P_MAGIC, P_MISSILES, P_MELEE];
-/// Pvp.MODERN as the spell table's (crate::data casts after the Ancient book's eight).
-const MODERN: usize = 3 + 8;
+/// The spell table's place (engine's spell_def) of crate::data's casts: the Ancient book's eight, then Pvp.MODERN.
+const CASTS: usize = 3;
+/// Sc.ANCIENT_LEVEL: a player with this Magic is on the Ancient book.
+const ANCIENT_LEVEL: i32 = 58;
 
 // ---- the game's items (StealingCreation.Kind) ----
 
@@ -1043,7 +1045,26 @@ pub(crate) fn shielded(f: &Fight, v: usize) -> bool {
 /// The arena zone's continueAttack: both in the game, the other team, neither in fog, the victim out of the bases; a
 /// familiar's fights by their own rules (fam_may_hit, fam_open_to).
 pub(crate) fn attackable(f: &Fight, i: usize) -> bool {
-    let o = f.target(i);
+    open_to(f, i, f.target(i))
+}
+/// findMultihitTargets for a burst or barrage of side i on side o: up to eight others in the 3x3 about o that i may
+/// attack, familiars too, in RegionManager.getLocalEntities' order (chunk column by column, each chunk's players in the
+/// order they came into it, then its NPCs).
+pub(crate) fn multihit(f: &Fight, i: usize, o: usize) -> Vec<usize> {
+    let (t, n) = ((f.p[o].x, f.p[o].y), f.p.len());
+    let mut out = Vec::new();
+    for cx in (t.0 >> 3) - 1..=(t.0 >> 3) + 1 {
+        for cy in (t.1 >> 3) - 1..=(t.1 >> 3) + 1 {
+            let mut here: Vec<usize> = (0..n).filter(|&j| (f.p[j].x >> 3, f.p[j].y >> 3) == (cx, cy)).collect();
+            here.sort_by_key(|&j| (npc(f, j), f.p[j].chunk_seq));
+            out.extend(here.into_iter().filter(|&j| j != i && j != o && cheb((f.p[j].x, f.p[j].y), t) <= 1 && !dead(f, j) && open_to(f, i, j)));
+        }
+    }
+    out.truncate(8);
+    out
+}
+/// Whether side i may attack side o.
+fn open_to(f: &Fight, i: usize, o: usize) -> bool {
     match (owner(f, i), owner(f, o)) {
         (None, None) => {}
         (None, Some(s)) => return fam_open_to(f, s, i),
@@ -2040,7 +2061,7 @@ impl Fight {
         [b(matches!(w, Some(SCIMITAR) | Some(WARHAMMER) | Some(DAGGER))), b(w == Some(BOW)), b(w == Some(STAFF))]
     }
     /// Sc.styles: the styles player i could attack in with what it wears and carries: a melee weapon, a bow with arrows, a
-    /// standard spell its runes and level pay for.
+    /// spell of its book its staff, runes and level pay for.
     fn sc_styles(&self, i: usize) -> [bool; 3] {
         let worn = self.weapon_of(i).map(|w| w.0);
         let has = |k: usize| worn == Some(k) || self.kind_count(i, k) > 0;
@@ -2245,10 +2266,14 @@ impl Fight {
         let inside = |l: (i32, i32)| (0..side).contains(&l.0) && (0..side).contains(&l.1);
         inside(self.sc_at(i)) && inside(self.sc_at(o)) && self.sc_in(o) && !self.sc_dying(o) && team(gm.n, i) != team(gm.n, o) && !gm.in_fog(self.sc_at(i)) && !gm.in_fog(self.sc_at(o)) && gm.team_at(self.sc_at(o)).is_none()
     }
-    /// The first standard spell the runes and the level allow (Sc.castable).
+    /// The best spell of its book the runes and the level allow, in crate::data's casts; an Ancient one only with the
+    /// game's staff in hand (Sc.castable).
     fn castable_k(&self, i: usize) -> Option<usize> {
         let p = &self.p[i];
-        (0..8).find(|&j| { let sp = &data().casts[8 + j]; p.dynamic[MAG] >= sp.level && p.has_runes(sp) })
+        if p.ancient && self.weapon_of(i).map(|w| w.0) != Some(STAFF) {
+            return None;
+        }
+        (if p.ancient { 0..8 } else { 8..16 }).find(|&j| { let sp = &data().casts[j]; p.dynamic[MAG] >= sp.level && p.has_runes(sp) })
     }
     /// StealingCreationKiln.usableClass: the best clay it holds the kind's skill works.
     fn usable(&self, i: usize, kind: usize) -> i32 {
@@ -2356,6 +2381,11 @@ impl Fight {
     fn ring_at(&self, i: usize) -> Option<(usize, usize)> {
         let me = self.sc_at(i);
         self.sg().rings.iter().enumerate().filter(|(_, r)| r.bar.is_none()).find_map(|(k, r)| r.bases.iter().position(|b| cheb((b.x, b.y), me) <= 1).map(|b| (k, b)))
+    }
+    /// StealingCreationBarriers.enemyInside: one of the other team stands within ring k or on it.
+    fn enemy_inside(&self, k: usize, t: usize) -> bool {
+        let (n, o) = (self.sg().n, self.sg().rings[k].origin);
+        (0..n).any(|j| team(n, j) != t && self.sc_in(j) && { let l = self.sc_at(j); (o.0 + 1..=o.0 + 6).contains(&l.0) && (o.1 + 1..=o.1 + 6).contains(&l.1) })
     }
     /// The barrier classes it could build: four carried and the Construction for it (the best first).
     fn buildable(&self, i: usize) -> Vec<i32> {
@@ -2504,7 +2534,7 @@ impl Fight {
         put(self.beside_fog(i).is_some());
         put(self.beside_obstacle(i).is_some());
         put(self.beside_altar(i) && self.prayable(i));
-        put(self.ring_at(i).is_some() && !self.buildable(i).is_empty());
+        put(self.ring_at(i).is_some_and(|(k, _)| !self.enemy_inside(k, team(self.sg().n, i))) && !self.buildable(i).is_empty());
         put(self.repairable(i).is_some());
         put(self.own_door(i).is_some());
         put(self.barrier_at(i, false).is_some());
@@ -2665,7 +2695,7 @@ impl Fight {
                 }
             }
             m if m == FOG as i32 + 3 => {
-                if let (Some((k, _)), Some(&c)) = (self.ring_at(i), self.buildable(i).first()) {
+                if let (Some((k, _)), Some(&c)) = (self.ring_at(i).filter(|&(k, _)| !self.enemy_inside(k, team(self.sg().n, i))), self.buildable(i).first()) {
                     let site = self.site_class(k);
                     let all = self.buildable(i);
                     let class = all.iter().copied().filter(|&x| x <= site).max().unwrap_or(*all.last().unwrap_or(&c));
@@ -2752,7 +2782,7 @@ impl Fight {
             2 => {
                 if seen && self.sc_attackable(i, o) {
                     if let Some(j) = self.castable_k(i) {
-                        self.packets.push(Packet::Cast(i as u8, (MODERN + j) as u8));
+                        self.packets.push(Packet::Cast(i as u8, (CASTS + j) as u8));
                     }
                 }
             }
@@ -3185,7 +3215,7 @@ impl Fight {
         // the build entry: what it wears and the spell it could cast, against its focus in view, else the nearest of the
         // other team in view
         let foe = if self.focus_ok(i) { Some(f) } else { near[..k].iter().copied().find(|&j| team(n, j) != t && !self.sc_dying(j)) };
-        let spell = self.castable_k(i).map(|j| data().casts[8 + j].base);
+        let spell = self.castable_k(i).map(|j| data().casts[j].base);
         let mut styles = [(0.0, 0); 3];
         if let Some(o) = foe {
             match w.map(|w| w.0) {
@@ -3240,7 +3270,7 @@ impl Fight {
             }
             let p = &mut self.p[i];
             p.agility = levels[i][S_AGILITY];
-            p.ancient = false;
+            p.ancient = p.fixed[MAG] >= ANCIENT_LEVEL;
             p.origin = Some(base);
             let f = if i < n / 2 { n / 2 } else { 0 } as u8;
             (p.foe, p.target, p.watch_v) = (f, f, f);

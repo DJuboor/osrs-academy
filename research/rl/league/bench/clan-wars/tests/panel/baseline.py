@@ -159,6 +159,8 @@ class Bot:
             # Sweep back across the field if a lone survivor slipped past.
             depth = (tick - self.leave) // 28
             tx, ty = (self.offset if y * self.forward < 4 else self.offset // 2), self.forward * (19 if depth % 2 == 0 else -19)
+            if abs(x - tx) <= 2 and abs(y - ty) <= 1:
+                return a  # the end of its sweep: it looks about until the next
         else:
             tx, ty = target
         self.stuck = self.stuck + 1 if (x, y) == self.last else 0
@@ -324,8 +326,13 @@ class Bot:
         caster = ice or blood  # by the book, level and runes: worn pieces change as they wear down
         archer = not caster and kit.has_ranged_set > 0.5
         self.supplies(view, a, foes, tick, caster, archer)
-        if not foes:
-            return self.advance(c, mask, a, tick)
+        if foes:
+            near = min(foes, key=lambda e: e.d2)
+            self.clan["seen"] = (tick, (near.x, near.y))
+        else:  # to the fight its clan last saw, once it is on its way, else across the field
+            seen = self.clan.get("seen")
+            fresh = seen and self.start and tick >= self.leave and 0 <= tick - seen[0] <= 5
+            return self.advance(c, mask, a, tick, seen[1] if fresh else None)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
         if len(foes) == 1 and self.duck(a, mask, foes[0], hp):
             return a

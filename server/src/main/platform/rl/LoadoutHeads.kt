@@ -133,6 +133,7 @@ object LoadoutHeads {
     fun begin(e: Episodes.Episode, p: Player) {
         if (e.params["close_in"] == true) p.setAttribute(CLOSE_IN, true) else p.removeAttribute(CLOSE_IN)
         Env.runes(p, e)
+        for (bar in content.area.barcrawl.BarcrawlManager.NAMES.indices) content.area.barcrawl.BarcrawlManager.getInstance(p).complete(bar) // its empty vials smashed (VialSmash)
         p.skills.experienceMultiplier = if (e.kit == null) 1.0 else e.params["xp"] as? Double ?: 0.0
     }
 
@@ -219,7 +220,7 @@ object LoadoutHeads {
         k.build.sets.getOrNull(head("gear") - 1)?.let { set -> for (id in set) if (!worn(p, id)) click(listOf(id), "Wield", "Wear"); did.add("gear ${head("gear")}") }
         k.build.items.getOrNull(head("item") - 1)?.let { id -> if (!worn(p, id)) click(listOf(id), "Wield", "Wear"); did.add("item ${head("item")}") }
         if (head("food") == 1) click(listOf(k.build.food), "Eat")
-        POTIONS.getOrNull(head("potion") - 1)?.let { click(it, "Drink"); did.add("potion ${head("potion")}") }
+        POTIONS.getOrNull(head("potion") - 1)?.let { if (Duel.sip(a, p, it)) clicked = true; did.add("potion ${head("potion")}") }
         if (head("karambwan") == 1) click(listOf(Items.COOKED_KARAMBWAN_3144), "Eat")
         stances(p).getOrNull(head("stance") - 1)?.let { p.properties.attackStyle = WeaponInterface.AttackStyle(it.style, it.bonusType); did.add("stance ${head("stance")}") }
         return clicked

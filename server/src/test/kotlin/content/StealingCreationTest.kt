@@ -634,7 +634,7 @@ class StealingCreationTest {
         val c = requireNotNull(ScBrains.ringClass(p))
         assertEquals(2, c)
         StealingCreationKiln.make(p, game, Kind.BARRIER, c)
-        val site = requireNotNull(StealingCreationBarriers.bestSite(game, c, game.base))
+        val site = requireNotNull(StealingCreationBarriers.bestSite(game, c, game.base, game.teamOf(p)!!))
         assertEquals(2, StealingCreationBarriers.build(p, game, site)?.clazz)
         assertEquals(4, p.inventory.getAmount(Kind.CLAY.item(5)))
         assertEquals(1, ScBrains.ringClass(p))
@@ -652,7 +652,7 @@ class StealingCreationTest {
     }
 
     @Test
-    fun a_barrier_goes_round_the_site_its_class_is_worth() = withGame("site") { game, b1, _, _, _ ->
+    fun a_barrier_goes_round_the_site_its_class_is_worth() = withGame("site") { game, b1, _, r1, _ ->
         // Given a choice of classes, Then a site gets the strongest not above its worth, else the weakest
         assertEquals(1, StealingCreationBarriers.classFor(1, listOf(5, 1)))
         assertEquals(3, StealingCreationBarriers.classFor(4, listOf(5, 3, 1)))
@@ -660,12 +660,20 @@ class StealingCreationTest {
         // and a class 5 barrier's best site is a class 5 deposit or a kiln, a class 1's the fragments
         val home = game.base
         fun origin(base: core.game.node.scenery.Scenery) = Location(base.location.x and 7.inv(), base.location.y and 7.inv(), 0)
-        assertEquals(5, StealingCreationBarriers.siteClass(game, origin(StealingCreationBarriers.bestSite(game, 5, home)!!)))
-        assertEquals(1, StealingCreationBarriers.siteClass(game, origin(StealingCreationBarriers.bestSite(game, 1, home)!!)))
+        assertEquals(5, StealingCreationBarriers.siteClass(game, origin(StealingCreationBarriers.bestSite(game, 5, home, game.teamOf(b1)!!)!!)))
+        assertEquals(1, StealingCreationBarriers.siteClass(game, origin(StealingCreationBarriers.bestSite(game, 1, home, game.teamOf(b1)!!)!!)))
         // When b1 holds class 1 and class 5 barriers and builds round the fragments, Then the class 1 ones go up
         b1.skills.setStaticLevel(Skills.CONSTRUCTION, 80); b1.skills.setLevel(Skills.CONSTRUCTION, 80)
         b1.inventory.add(Item(Kind.BARRIER.item(1), 4)); b1.inventory.add(Item(Kind.BARRIER.item(5), 4))
-        val barrier = StealingCreationBarriers.build(b1, game, StealingCreationBarriers.bestSite(game, 1, home)!!) ?: fail("no barrier built")
+        // but not while one of the other team stands in the ring, which is then nobody's best site either
+        val base = StealingCreationBarriers.bestSite(game, 1, home, game.teamOf(b1)!!)!!
+        val away = r1.location
+        r1.location = origin(base).transform(3, 3, 0)
+        assertNull(StealingCreationBarriers.build(b1, game, base))
+        assertEquals(4, b1.inventory.getAmount(Kind.BARRIER.item(1)))
+        assertNotEquals(origin(base), StealingCreationBarriers.bestSite(game, 1, home, game.teamOf(b1)!!)?.let { origin(it) })
+        r1.location = away
+        val barrier = StealingCreationBarriers.build(b1, game, base) ?: fail("no barrier built")
         assertEquals(1, barrier.clazz)
         assertEquals(4, b1.inventory.getAmount(Kind.BARRIER.item(5)))
     }

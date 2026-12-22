@@ -5,6 +5,7 @@ import content.area.tzhaar.TzhaarFightCaveNPC
 import content.boss.kalphiteking.KalphiteKing
 import content.item.tier90.DualWield
 import content.minigame.inferno.Inferno
+import content.minigame.inferno.Jal
 import content.minigame.castlewars.CastleWars
 import content.minigame.castlewars.CastleWarsBarricade
 import content.minigame.castlewars.CastleWarsTeam
@@ -61,6 +62,8 @@ object Playback {
         val hp = ArrayList<Int>()
         val deaths = ArrayList<Int>()
         val pending = HashMap<Int, ArrayDeque<Swing>>()
+        /** the frame each actor's hitpoints ran out on */
+        val fell = HashMap<Int, Int>()
         var score: Map<String, Int>? = null
         var standards: Map<String, Map<String, Any>>? = null
         /** each barricade standing, by the record's id, and the ones whose death has played; each mouth's rocks */
@@ -69,6 +72,18 @@ object Playback {
         var mouths: List<Int>? = null
         var doors: Int? = null
     }
+
+    /** A monster made for a record: it goes when the record says so ([join], [end]), not as the world ends its death, which
+     *  would give its index, its name in the replay, to the next while it still falls. */
+    private class StandIn(id: Int, at: Location) : NPC(id, at) {
+        override fun finalizeDeath(killer: Entity?) {}
+    }
+
+    /** Zuk and his glyph face south whatever they strike, as the fight never turns them (Zuk.begin). */
+    private fun still(e: Entity) = e is NPC && (e.id == Inferno.ZUK || e.id == Inferno.GLYPH)
+
+    private val HEALERS = setOf(Inferno.HURKOT, Inferno.ZUK_HURKOT, Inferno.MEJJAK)
+    private val STILL = core.game.node.entity.npc.NPCBehavior()
 
     /** The records being played, by their first seat: two Bench runs on one world each play their own. */
     private val runs = java.util.concurrent.ConcurrentHashMap<String, Run>()
@@ -199,12 +214,17 @@ object Playback {
             r.actors[k] = null
             r.hp[k] = -1
             r.pending.remove(k)
+            r.fell.remove(k)
         }
         val e: Entity = if (id < 0) r.players.getOrNull(r.actors.count { it is Player }) ?: throw ToolError("record: more players than seats") else {
             val taken = r.actors.filterIsInstance<NPC>().toSet()
-            val own = r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
+            // the caves' monsters are all made for the record: one the world would end gives its name to the next as it falls
+            val own = if (r.task == "zuk" || r.task == "jad") null else r.fight?.npcs?.firstOrNull { it != null && it.id == id && it !in taken }
                 ?: Repository.npcs.filter { it.id == id && it !in taken && it.location.z == at.z && it.location.withinDistance(at, 32) }.minByOrNull { it.location.getDistance(at) }
-            (own ?: NPC(id, at).also { it.init(); r.made.add(it) }).also { it.setWalks(false); it.setNeverWalks(true); it.setAggressive(false) }
+            // the Inferno's own behaviour takes away a monster of no live run: a stand-in has none
+            (own ?: StandIn(id, at).also { if (r.task == "zuk") it.behavior = STILL; it.init(); r.made.add(it) }).also {
+                if (r.task == "zuk") it.behavior = STILL
+                 it.setWalks(false); it.setNeverWalks(true); it.setAggressive(false) }
         }
         e.properties.combatPulse.stop()
         e.pulseManager.clear()
@@ -287,7 +307,9 @@ object Playback {
             }
             val to = Location.create(a[0] + r.dx, a[1] + r.dy, a[2] + r.dz)
             val at = e.location
-            val hidden = e is NPC && a[5] == 0
+            // the Inferno's record keeps its dead in the list: each is gone once its death has played
+            val fell = r.fell.getOrPut(i) { k }.let { if (a[3] > 0) { r.fell[i] = k + 1; k + 1 } else it }
+            val hidden = e is NPC && (a[5] == 0 || r.task == "zuk" && a[3] == 0 && k - fell >= (e.properties.deathAnimation.duration.takeIf { it in 1..30 } ?: 6))
             if (!hidden) {
                 view.visible[e] = to
                 val owner = if (teamBoss || r.task == "stealing-creation") i - party else 0
@@ -305,7 +327,7 @@ object Playback {
                 }
             }
             if (e is NPC) e.isInvisible = hidden
-            val victim = r.actors.getOrNull(a[4])
+            val victim = r.actors.getOrNull(a[4]).takeUnless { still(e) }
             if (e.properties.combatPulse.getVictim() !== victim) {
                 e.properties.combatPulse.setVictim(victim)
                 e.face(victim)
@@ -361,8 +383,13 @@ object Playback {
     private fun swing(r: Run, by: Int, at: Int, style: Int, spellId: Int, special: Boolean, weapon: Int) {
         val e = r.actors.getOrNull(by) ?: return
         val v = r.actors.getOrNull(at) ?: return
-        r.view.aimed[e] = v
+        if (!still(e)) r.view.aimed[e] = v
         if (e is NPC) r.view.swings[e] = "attack"
+        if (r.task == "zuk" && e is NPC && special) { // no attack: a Jal's dig, its way up or a raise, the animation in the weapon's place
+            r.view.casts[e] = Inferno.seq(weapon)
+            e.animate(Animation(Inferno.seq(weapon)))
+            return
+        }
         val cs = CombatStyle.values()[style.coerceIn(0, 2)]
         val spell = when {
             cs != CombatStyle.MAGIC -> null
@@ -384,15 +411,14 @@ object Playback {
                 if (e.id == 2745) r.view.jadSwing = TzhaarFightCaveNPC.jadAnimation(cs)
                 if (cs == CombatStyle.MAGIC && e.id != 2745) r.view.casts[e] = 9266
                 TzhaarFightCaveNPC.visualizeSwing(e, v, cs)
-            } else if (r.task == "zuk" && (e.id == Inferno.ZEK || e.id == Inferno.ZUK_ZEK)) {
+            } else if (r.task == "zuk" && e is NPC) {
                 // The generic NPC has no JalSwing state. Use the recorded style without picking a new attack.
-                val magic = cs == CombatStyle.MAGIC
-                val seq = Inferno.seq(if (magic) 7610 else 7612)
-                r.view.casts[e] = seq
-                e.animate(Animation(seq))
-                if (magic) {
-                    val distance = e.location.getDistance(v.location).toInt()
-                    Projectile.create(e, v, Inferno.ZEK_BALL, 40, 36, 30, maxOf(31, 10 + distance * 5)).send()
+                val a = Jal.drawn(e.id, cs)
+                if (a != null) {
+                    r.view.casts[e] = a.anim
+                    e.animate(Animation(a.anim))
+                    val speed = if (a.lands > 0) a.lands * 30 - 30 else maxOf(31, 10 + e.location.getDistance(v.location).toInt() * 5)
+                    if (a.projectile >= 0) Projectile.create(e, v, a.projectile, if (e.id == Inferno.ZUK) 120 else 40, 36, 30, speed).send()
                 }
             } else {
                 // an NPC's own handler (a general's slam) where it has one, else its style's
@@ -402,6 +428,8 @@ object Playback {
         } catch (t: Exception) {
             e.animate(e.properties.attackAnimation) // a handler that wants a real swing's state: the plain attack
         }
+        // a heal, a lava cast and a blast the glyph takes land no hit of their own
+        if (r.task == "zuk" && (v is NPC && e is NPC && (v.id == Inferno.GLYPH && e.id == Inferno.ZUK || e.id in HEALERS) || e.id == Inferno.MEJJAK)) return
         r.pending.getOrPut(at) { ArrayDeque() }.addLast(Swing(e, cs, spell))
     }
 

@@ -960,15 +960,15 @@ arena 63 0 63 200100 0
 arena 63 64 65 ffffffff ffffffff
 arena 64 -1 65 ffffffff ffffffff
 arena 65 -1 65 ffffffff ffffffff
-item 169 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Ranging_potion(3)
+item 171 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Ranging_potion(2)
 item 229 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Vial
 item 2444 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Ranging_potion(4)
 item 2577 10 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 40 0 0 0 0 0 -10 8 2 3 4 2 0 10 0 0 0 0 Ranger_boots
 item 3024 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_restore(4)
-item 3026 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_restore(3)
+item 3028 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Super_restore(2)
 item 6585 2 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 10 10 10 10 10 15 15 15 15 15 15 8 5 0 0 Amulet_of_fury
 item 6685 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Saradomin_brew(4)
-item 6687 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Saradomin_brew(3)
+item 6689 -1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 Saradomin_brew(2)
 item 6733 12 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 0 4 0 0 0 0 0 Archers_ring
 item 10499 1 4 0 0 0 2 -1 -1 0 0 -1 0 0 0 0 0 0 0 0 0 0 0 4 0 1 0 4 0 0 0 0 0 0 Ava's_accumulator
 item 13742 5 4 0 0 0 2 -1 -1 0 0 -1 0 75 0 0 0 75 0 0 0 0 0 0 63 65 75 2 57 65 0 3 0 0 Elysian_spirit_shield
