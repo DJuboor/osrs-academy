@@ -178,10 +178,11 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 ## minigame/dungeoneering: monster sounds and rates (MonsterSounds.kt, Monsters.kt)
 
-- 601's floor npcs have no combat sounds in this cache. Surface kinds (rats, spiders, dragons, demons, skeletons) take
-  their surface npc configs' sounds; Daemonheim's own creatures and every boss take a chosen stand-in, the nearest
-  surface creature's (hydra: big sea snake; brute: zogre; seeker and Hope devourer: abyssal; golem-like bosses: golem).
-  No 2010 source for their own sounds was read.
+- Daemonheim's own creatures and bosses make 2010's own sounds, carried frame by frame by their animations (cache tool,
+  Synths634.kt), and nothing is played over such an animation (MonsterSounds.voiced). A surface kind's (rats, spiders,
+  dragons, demons, skeletons) that carries none takes its surface npc configs' sounds. Where a creature of Daemonheim's
+  own has a silent animation, it takes a chosen stand-in, the nearest surface creature's (hydra: big sea snake). The
+  bosses whose animations name 2010's recorded voices, which this client cannot play, keep their stand-in too.
 - A humanoid's or skeleton's arrow sounds as the surface's shortbow and longbow (2700), not its melee grunt; a spell
   only as its own cast. Cooking sizzles as the surface's (2577); consecrating the poltergeist's herbs sounds as burying
   bones (2738), piling them in a censer as cleaning a herb (5153): chosen stand-ins, no source for the room's own.

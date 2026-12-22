@@ -250,6 +250,7 @@ fun editRs601(root: Path, dryRun: Boolean) {
         // each seq and spot keeps the id an earlier build gave it: the npc configs name ours
         val pins = IdPins(dir.parent.resolve("ids/dungeoneering.txt"))
         porter.pins = pins; fallback.pins = pins
+        porter.sounds = synthIds(cache); fallback.sounds = porter.sounds
         // 601's own textures (Rs601Textures), those 634's models use alike, and 634's own (Occult's and Warped's), which
         // the Occult squares' floors use too
         val own634 = Rs601Textures.ids(dir.resolve("634"))

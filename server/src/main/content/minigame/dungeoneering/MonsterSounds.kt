@@ -1,26 +1,30 @@
 package content.minigame.dungeoneering
 
+import core.cache.def.impl.AnimationDefinition
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.player.link.audio.Audio
+import core.game.world.update.flag.context.Animation
 import org.rs09.consts.Sounds as S
 
 /**
- * Daemonheim's monsters' and bosses' sounds as they attack, are hit and die. 601's floor npcs carry no "combat_audio"
- * in npc_configs.json; each kind takes the 530 cache's sounds of its surface kind from that kind's npc configs (giant
- * rat, ice warrior, dragons, demons, ...), and Daemonheim's own creatures and bosses, whose sounds this cache lacks, the
- * nearest surface creature's (a hydra a big sea snake's, a brute a zogre's, a golem-like boss a golem's; open-notes.md).
+ * Daemonheim's monsters' and bosses' sounds as they attack, are hit and die. Daemonheim's own creatures and bosses make
+ * 2010's own, which their animations carry (Synths634.kt of the cache tool); [voiced] tells such an animation, and nothing
+ * is played over it. For the rest: 601's floor npcs carry no "combat_audio" in npc_configs.json; each kind takes the 530
+ * cache's sounds of its surface kind from that kind's npc configs (giant rat, ice warrior, dragons, demons, ...), and where
+ * a creature of Daemonheim's has an animation with no sound, the nearest surface creature's (a hydra a big sea snake's, a
+ * brute's hit a zogre's; open-notes.md).
  * In npc_configs' order: attack, hit, death (NPC.getAudio's 0, 1, 2).
  */
 object MonsterSounds {
     private fun s(attack: Int, hit: Int, death: Int) = intArrayOf(attack, hit, death)
 
     private val HUMAN = s(S.HUMAN_BLOCK_1_511, S.HUMAN_HIT_513, S.HUMAN_DEATH_512) // the surface's guards, men, wizards
-    private val RAT = s(S.ANGER_RAT_ATTACK_703, S.ANGER_RAT_HIT_705, S.ANGER_RAT_DEATH_704)
+    private val RAT = s(S.RAT_ATTACK_710, S.RAT_HIT_713, S.RAT_DEATH_711)
     private val INSECT = s(S.INSECT_ATTACK_537, S.INSECT_HIT_539, S.INSECT_DEATH_538) // the surface's giant and ice spiders
     private val GIANT = s(S.GIANT_ATTACK_448, S.GIANT_HIT_451, S.GIANT_DEATH_450)
     private val TROLL = s(S.TROLL_ATTACK_861, S.ICE_TROLL_HIT_849, S.TROLL_DEATH_866)
     private val DRAGON = s(S.DRAGON_ATTACK_408, S.DRAGON_HIT_410, S.DRAGON_DEATH_409)
-    private val SKELETON = s(S.ARMED_SKELETON_HIT_774, S.ARMED_SKELETON_775, S.SKELETON_DEATH_777) // the surface skeletons' own triple
+    private val SKELETON = s(S.SKELETON_ATTACK_776, S.ARMED_SKELETON_HIT_774, S.SKELETON_DEATH_777) // the surface skeletons' own triple
     private val ZOMBIE = s(S.ZOMBIE_ATTACK_918, S.ZOMBIE_HIT_923, S.ZOMBIE_DEATH_922)
     private val BAT = s(S.BAT_ATTACK_292, S.BAT_HIT_294, S.BAT_DEATH_293)
     private val DOG = s(S.DOG_ATTACK_3717, S.DOG_HIT_3719, S.DOG_DEATH_3718)
@@ -96,6 +100,10 @@ object MonsterSounds {
         }
     }
     const val BOW_SHOT = 2700
+
+    /** Whether [animation] makes its own sounds, frame by frame: the client plays them with it. */
+    @JvmStatic fun voiced(animation: Animation?): Boolean =
+        animation != null && AnimationDefinition.forId(animation.id)?.handledSounds?.any { it != null } == true
 
     /** Npc [name]'s sound [index] (0 attack, 1 hit, 2 death), or null for a name not listed. */
     @JvmStatic fun audio(name: String?, index: Int): Audio? = BY_NAME[name?.trim()]?.getOrNull(index)?.takeIf { it > 0 }?.let { Audio(it) }

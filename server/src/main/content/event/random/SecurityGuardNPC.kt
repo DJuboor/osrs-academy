@@ -16,32 +16,43 @@ import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 
 /**
- * The Security Guard (2007-2009): hands out a security book (not a second one), a small reward, and a word for the
- * Stronghold of Security. He can be fought: 250 hitpoints, high Defence, max hit 2, immune to poison, a quarter of
- * the usual xp; if the player teleports away he says they got away.
+ * The Security Guard (2006-2014): hands out a security book (not a second one), a small reward, and a word for the
+ * Stronghold of Security. He calls the player five times, 20 ticks apart, and attacks 20 ticks after the last call; a
+ * word with him calls him off. He can be fought from the start, as in 2009 (his first option is Attack): 250 hitpoints,
+ * high Defence, max hit 2, immune to poison, a quarter of the usual xp. His lines are the OSRS wiki's transcript's.
  */
 class SecurityGuardNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.SECURITY_GUARD_4375) {
-    private val phrases by lazy { arrayOf(
-        "Excuse me, ${player.username}!",
-        "${player.username}, do you have a moment?",
-        "Security check, ${player.username}!",
-        "I have something for you, ${player.username}."
-    ) }
+    /** Ticks he has gone unanswered. */
+    private var ignored = 0
 
     override fun tick() {
-        sayLine(this, phrases, true, false)
-        if (initialized && !finalized && (!player.isActive || !player.location.withinDistance(location, 10))) {
-            sendChat(if (player.isMale) "He got away!" else "She got away!")
+        if (initialized && !finalized) when {
+            !player.isActive -> sendChat("Drat!")
+            !player.location.withinDistance(location, 10) -> sendChat(if (player.isMale) "He got away!" else "She got away!")
+            !properties.combatPulse.isAttacking -> call()
         }
         super.tick()
     }
 
+    private fun call() {
+        if (ignored >= CALL_TICKS * CALLS.size) return attack(player)
+        if (ignored % CALL_TICKS == 0) sendChat(CALLS[ignored / CALL_TICKS].replace("@name", player.username))
+        ignored++
+    }
+
     override fun talkTo(npc: NPC) {
+        ignored = 1 // answered: a player who walks off mid-talk is called again, from the second call on
+        properties.combatPulse.stop()
+        player.properties.combatPulse.stop()
         pulseManager.clear()
         openDialogue(player, SecurityGuardDialogue(), this.asNpc())
     }
 
     companion object {
+        const val CALL_TICKS = 20
+        val CALLS = listOf("Stop right there @name!", "@name, I'm talking to you!", "Are you there @name?!",
+            "Don't ignore me, @name!", "Right, that does it @name!")
+
         /** 2009 list: 20-640 coins, uncut gems, half key, cosmic talisman, spinach roll, kebab, or nothing. */
         val LOOT: WeightBasedTable = WeightBasedTable.create(
             WeightedItem(Items.COINS_995, 20, 20, 1.1),
@@ -64,23 +75,18 @@ class SecurityGuardNPC(override var loot: WeightBasedTable? = null) : RandomEven
     }
 }
 
-/** RuneScape wiki transcript (random event): "Hiya. I'm giving out free books..." */
+/** OSRS wiki transcript (random event), for a player with recovery questions set: there are none to set here. */
 class SecurityGuardDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         val p = player!!
-        val hasBook = inInventory(p, Items.SECURITY_BOOK_9003)
         when (stage) {
-            0 -> npcl(FacialExpression.HAPPY, "Hiya. I'm giving out free books that teach you how to keep your account secure.").also { stage = if (hasBook) 10 else 1 }
-            1 -> {
-                addItemOrDrop(p, Items.SECURITY_BOOK_9003)
-                sendItemDialogue(p, Items.SECURITY_BOOK_9003, "The Security Guard hands you a book about security.")
-                stage = 2
+            0 -> {
+                val gift = if (inInventory(p, Items.SECURITY_BOOK_9003)) "this small gift" else "this small gift and book"
+                npcl(FacialExpression.NEUTRAL, "My records show you have your recovery questions set. Here, take $gift and explore the Stronghold of Security. There's some great rewards to be had there!")
+                stage = 1
             }
-            2 -> playerl(FacialExpression.HAPPY, "Oh? Thanks.").also { stage = 3 }
-            3 -> npcl(FacialExpression.HAPPY, "You're welcome. If you want to learn more, visit the Stronghold of Security under Barbarian Village.").also { stage = 20 }
-            10 -> playerl(FacialExpression.NEUTRAL, "Got one already, thanks.").also { stage = 11 }
-            11 -> npcl(FacialExpression.HAPPY, "Okay. Have a nice day.").also { stage = 20 }
-            20 -> {
+            1 -> {
+                if (!inInventory(p, Items.SECURITY_BOOK_9003)) addItemOrDrop(p, Items.SECURITY_BOOK_9003)
                 AntiMacro.rollEventLoot(p).filter { it.id > 0 }.forEach { addItemOrDrop(p, it.id, it.amount) }
                 AntiMacro.terminateEventNpc(p)
                 end()
