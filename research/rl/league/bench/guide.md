@@ -299,14 +299,14 @@ The tasks' scores, each a seed's (the higher wins):
 - `merch`: 10M coins, three days, one item's demand or supply shocked from a time the `news` names up to a day ahead;
   scored as flip.
 - `source`: an order of four to six items, each one and a half to three times its buy limit, two days, and coins for the
-  order at the backstop's ask and half again: the order's cost at the start's backstop ask over what the bot spent, less
-  one (its leftovers counted as flip counts them, each missing unit at twice the backstop ask): 0 for paying the ask.
+  order at the backstop's ask and half again: the order's cost at the bots' asks as the game starts over what the bot
+  spent, less one (its leftovers count nothing, each missing unit twice the backstop's ask): 0 for paying those asks.
 - `craft`: 20M coins, three days, the market's recipes at Express's batch (a product the batch multiplies is one the
   bots pay little for: at most 90% of one unit's inputs, less their share); each action takes its ticks of the
   character's time: scored as flip.
 
 Their measurement is the score itself, its mean and 95% interval: the return of flip, merch and craft, and source's
-share of the order filled and its cost against the ask. The panels are the same kind as the fights': the baseline, the
+share of the order filled and its cost against the start's asks. The panels are the same kind as the fights': the baseline, the
 starter, Rando, a band harvester (bids at the band's floor, asks at its ceiling: the exploit of bots fixed to the
 guide), the baseline a step behind and Donut, which never trades.
 

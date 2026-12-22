@@ -16,7 +16,7 @@ actions (buy, sell, abort, modify, collect; craft in `craft`). The tasks (TASKS)
 - merch: 10M coins and three days, and one item's demand or supply shocked (three to five times the world's flow for
   one to two days) from a time the news names a day ahead; scored as flip.
 - source: an order of four to six items, each one and a half to three times its buy limit, and coins for them at the
-  bots' ask and half again; two days. The score is the order's cost at the start's backstop ask over what the bot spent,
+  backstop's ask and half again; two days. The score is the order's cost at the start's best ask over what the bot spent,
   less one (the coins it ends short, each unit missing at twice the backstop ask; anything held past the order counts
   nothing): 0 for paying the ask, what it saved against it above, as flip's return is 0 for breaking even.
 - craft: 20M coins, three days, and the recipes of the market (market_items.json's: Express's batch, doses and rune
@@ -166,8 +166,8 @@ class World:
             pool = sorted(m.items)
             picks = rng.choice(pool, size=int(rng.integers(4, 7)), replace=False)
             self.order = {int(i): int(m.items[int(i)].limit * (1.5 + 1.5 * rng.random())) for i in picks}
-            self.reference = sum(n * m.ask(i) for i, n in self.order.items())
-            coins = int(self.reference * 1.5)
+            self.reference = sum(n * (m.sells(i) or m.ask(i)) for i, n in self.order.items())  # the least anyone asks at the start
+            coins = int(sum(n * m.ask(i) for i, n in self.order.items()) * 1.5)
         m.account(YOU, coins=coins)
         self.coins0 = coins
         self.worth0 = self.worth()
