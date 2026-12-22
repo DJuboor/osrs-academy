@@ -10,7 +10,7 @@ import platform.agent.ToolError
 import platform.bots.minigames.Competence
 import platform.bots.minigames.Gear
 import platform.bots.minigames.MinigameBot
-import platform.bots.minigames.Pvp
+import platform.bots.minigames.PlainFighter
 import platform.bots.minigames.duel.DuelArenaBots
 import platform.bots.minigames.duel.DuelRole
 
@@ -20,7 +20,7 @@ import platform.bots.minigames.duel.DuelRole
  *
  * Its kit is the Duel Arena crowd's, drawn per episode: a role (main, pure, tank, ranger, or mage) of the ones the task's
  * rules leave a weapon for, levels from one of the crowd's bands, the gear tier those levels wear in that style (Gear),
- * the role's food, and a competence. Each step it fights as [platform.bots.minigames.duel.DuelFight] has a bot fight:
+ * the role's food, and a competence. Each step it fights as [PlainFighter] does (fixed, so what is measured against it stays comparable):
  * its spec switch, prayer against the foe's style at its competence's quickness, food at its competence's threshold,
  * and its kit's attack once its reaction time has passed. It never forfeits: a fight here ends by a death or the budget.
  * The actions env_step sends for it are ignored.
@@ -96,11 +96,11 @@ object Scripted {
         val bot = f.bot
         val p = bot.player
         if (Duel.dead(p) || Duel.dead(foe)) return "the fight is over"
-        bot.specials()
-        Pvp.pray(bot, foe)
-        if (Pvp.sustain(bot, *Gear.FOOD)) { bot.acted(); return "eat" }
+        PlainFighter.specials(bot)
+        PlainFighter.pray(bot, foe)
+        if (PlainFighter.sustain(bot, *Gear.FOOD)) { bot.acted(); return "eat" }
         if (!bot.ready()) return "noop"
-        if (bot.canAttack(foe)) Pvp.engage(bot, foe)
+        if (bot.canAttack(foe)) PlainFighter.engage(bot, foe)
         bot.acted()
         return "attack"
     }

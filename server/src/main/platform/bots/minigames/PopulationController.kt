@@ -54,11 +54,14 @@ abstract class PopulationController(val key: String) {
 
     fun people(): List<Player> = Repository.players.filter { isPerson(it) }
 
+    /** How many bots to keep now: fewer as the world fills with people ([MinigameBots.share]). */
+    val wanted: Int get() = if (MinigameBots.enabled) (population() * MinigameBots.share).toInt() else 0
+
     fun tick() {
+        val wanted = wanted
         // the bots live here whether or not a person is about: someone who walks up finds the place as busy as it will
         // be, not a lobby that fills while they watch
         // fewer as the world fills with people (MinigameBots.share): a bot never holds the slot a person logs into
-        val wanted = if (MinigameBots.enabled) (population() * MinigameBots.share).toInt() else 0
         val active = bots.count { !it.retiring }
         if (active < wanted && now >= nextSpawn) {
             spawn()
@@ -75,7 +78,7 @@ abstract class PopulationController(val key: String) {
             if (!b.player.isActive) { bots.remove(b); BotNames.release(b.name); platform.bots.BotTalk.unregister(b); continue }
             if (b.retiring && !committed(b) && readyToLeave(b)) { despawn(b); continue }
             // one bot's exception is that bot's: the rest of the game's bots still think this tick
-            try { b.specials(); think(b) } catch (e: Exception) { MinigameBots.failed("$key ${b.name}", e) }
+            try { Pvp.tick(b); think(b) } catch (e: Exception) { MinigameBots.failed("$key ${b.name}", e) }
         }
     }
 
@@ -91,6 +94,7 @@ abstract class PopulationController(val key: String) {
         platform.bots.BotTalk.register(bot, key) // spoken to, it answers (platform.bots.BotTalk)
         bot.applyLevels()
         dress(bot)
+        Gear.polish(player)
         bot.acted(Random.nextInt(0, 5))
         bots.add(bot)
         return bot
@@ -105,6 +109,7 @@ abstract class PopulationController(val key: String) {
         bot.player.equipment.clear(); bot.player.inventory.clear()
         bot.applyLevels()
         dress(bot)
+        Gear.polish(bot.player)
         bot.player.fullRestore()
     }
 
