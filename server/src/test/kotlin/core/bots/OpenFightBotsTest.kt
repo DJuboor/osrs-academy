@@ -93,28 +93,24 @@ class OpenFightBotsTest {
             near.location = at.transform(1, 0, 0); hurt.location = at.transform(4, 0, 0)
             hurt.skills.lifepoints = 10
             val foes = listOf<Player>(near, hurt)
-            assertSame(near, Tactics.choose(fighter(Competence.NOVICE, false, at), foes))
+            fun choice(b: MinigameBot, called: Player? = null) = Pvp.choose(b, Tactics.picks(b, foes, called = called))
+            assertSame(near, choice(fighter(Competence.NOVICE, false, at)))
             val skilled = fighter(Competence.SKILLED, false, at)
-            assertSame(hurt, Tactics.choose(skilled, foes))
+            assertSame(hurt, choice(skilled))
             hurt.fullRestore()
-            assertSame(near, Tactics.choose(skilled, foes))
-            assertSame(hurt, Tactics.choose(skilled, foes, called = hurt))
+            assertSame(near, choice(skilled))
+            assertSame(hurt, choice(skilled, hurt))
         } }
     }
 
-    @Test fun a_skilled_ranger_steps_away_from_a_frozen_fighter_and_a_novice_stands() {
+    @Test fun a_skilled_blade_alone_leaves_two_side_by_side_for_the_one_apart_and_a_novice_does_not_look() {
         only("sc", 0)
         val at = Location(2815, 5530, 0)
-        person("tac-frozen", 70).use { foe ->
-            foe.location = at.transform(1, 0, 0)
-            core.api.registerTimer(foe, core.api.spawnTimer<core.game.system.timer.impl.Frozen>(20, true))
-            val archer = fighter(Competence.SKILLED, true, at); val novice = fighter(Competence.NOVICE, true, at)
-            for (b in listOf(archer, novice)) {
-                foe.properties.combatPulse.attack(b.player)
-                assertEquals(b === archer, Tactics.footwork(b, listOf(foe)) { true }, "${b.profile.competence}")
-            }
-            TestUtils.advanceTicks(4, false)
-            assertTrue(maxOf(Math.abs(archer.player.location.x - foe.location.x), Math.abs(archer.player.location.y - foe.location.y)) >= 2, "still beside it")
-        }
+        person("tac-one", 70).use { one -> person("tac-two", 70).use { two -> person("tac-apart", 70).use { apart ->
+            one.location = at.transform(1, 0, 0); two.location = at.transform(1, 1, 0); apart.location = at.transform(-4, 0, 0)
+            val foes = listOf<Player>(one, two, apart)
+            assertEquals(listOf<Player>(apart), Tactics.picks(fighter(Competence.ELITE, false, at), foes))
+            assertEquals(foes, Tactics.picks(fighter(Competence.NOVICE, false, at), foes))
+        } } }
     }
 }

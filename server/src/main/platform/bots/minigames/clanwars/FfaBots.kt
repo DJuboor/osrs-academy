@@ -24,13 +24,13 @@ import kotlin.random.Random
  * The Challenge Hall's free-for-all arenas, as busy as they were: two thirds of the bots (`minigame_bots_ffa`) in the
  * white portal's safe arena and the rest in the red portal's dangerous one. They fight as the arenas' regulars did, in a
  * knot just north of the non-combat line: in over the line with a pack of food, onto whoever their skill picks
- * ([Tactics.choose]: the nearest, their attacker, or the hurt), back over the line when the food is gone to eat up and
+ * ([Pvp.choose] of [Tactics.picks]: the nearest, their attacker, or the hurt), back over the line when the food is gone to eat up and
  * restock (the bank trip, which those arenas' players made through the portal), and in again. A death in the safe arena
  * puts a bot back by the portal like anyone; one that dies in the dangerous arena is gone, and another logs in.
  *
  * While a person is in an arena, or in the hall outside with nobody in, three of its bots in four are built around their
  * level ([Levels.matched]: a bell curve, a maxed player or two among them) and the fourth is whoever it was. A bot changes only where nobody sees it, or as
- * it comes back in by the portal ([fit]). How they fight is [Tactics].
+ * it comes back in by the portal ([fit]). How they fight is [Pvp].
  */
 object FfaBots : PopulationController("ffa") {
     private val SAFE = ClanWarsFreeForAll.SAFE
@@ -80,6 +80,7 @@ object FfaBots : PopulationController("ffa") {
     override fun dress(bot: MinigameBot) {
         val style = bot.profile.role.substringBefore(':')
         Gear.dress(bot.player, bot.profile.gearTier, ranged = style == "ranged", mage = style == "mage")
+        if (!platform.rl.Seats.rl(bot, key)) Gear.swaps(bot) // a policy fights with what it was trained in
         restock(bot)
         Place.give(bot, place)
     }
@@ -135,6 +136,7 @@ object FfaBots : PopulationController("ffa") {
         if (!fightZone) {
             // south of the line: safe. Eat up, restock, a word, then back in
             Pvp.pray(bot, null)
+            if ("rest" !in bot.memory) Pvp.forget(bot)
             val until = bot.memory.getOrPut("rest") { bot.now + Random.nextInt(8, 30) } as Int
             if (bot.now < until) {
                 bot.task = "resting behind the line"
@@ -158,7 +160,7 @@ object FfaBots : PopulationController("ffa") {
             return
         }
         val foes = RegionManager.getLocalPlayers(p.location, 9).filter { it !== p && it.isActive && arena.fighting(it.location) && bot.canAttack(it) }
-        if (Tactics.fight(bot, foes, foods = intArrayOf(food(bot))) { arena.fighting(it) && arena.arena.insideBorder(it) }) {
+        if (Pvp.fight(bot, foes, foods = intArrayOf(food(bot)), picks = Tactics.picks(bot, foes))) {
             if (Random.nextInt(120) == 0) bot.say(LINES.random())
             return
         }

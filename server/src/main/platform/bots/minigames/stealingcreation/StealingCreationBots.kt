@@ -18,6 +18,7 @@ import platform.bots.minigames.Levels
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.PopulationController
+import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.Scan
 import platform.bots.minigames.pick
@@ -324,6 +325,7 @@ object StealingCreationBots : PopulationController("sc") {
     /** Back from a game: a word, an emote, then a while about the camp before queueing again (or logging out). */
     private fun afterGame(b: MinigameBot) {
         b.gamesPlayed++
+        Pvp.forget(b)
         val lead = b.memory["lead"] as? Int ?: 0
         if (b.memory["rl"] == true) b.applyLevels() // an RL member's own levels back after its role's
         // the kit it stored is for the levels it had before it was fitted to the game's people

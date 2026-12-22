@@ -34,6 +34,7 @@ import platform.bots.minigames.PopulationController
 import platform.bots.minigames.Pvp
 import platform.bots.minigames.RoleMix
 import platform.bots.minigames.Scan
+import platform.bots.minigames.Footwork
 import platform.bots.minigames.Tactics
 import platform.bots.minigames.pick
 import java.util.WeakHashMap
@@ -236,10 +237,14 @@ object ClanWarsBots : PopulationController("clanwars") {
         if (role(bot) == CwarRole.LEADER) found(c, bot) else enlist(bot, c)
     }
 
-    private fun kitOut(bot: MinigameBot, build: CwarBuild, kit: CwarKit, food: Int) = when (build) {
-        CwarBuild.MAIN -> Gear.dress(bot.player, bot.profile.gearTier, ranged = kit == CwarKit.RANGED, mage = kit == CwarKit.MAGE, food = food)
-        CwarBuild.PURE -> dressPure(bot, kit, food)
-        CwarBuild.F2P -> dressF2p(bot, kit, food)
+    private fun kitOut(bot: MinigameBot, build: CwarBuild, kit: CwarKit, food: Int) {
+        when (build) {
+            CwarBuild.MAIN -> Gear.dress(bot.player, bot.profile.gearTier, ranged = kit == CwarKit.RANGED, mage = kit == CwarKit.MAGE, food = food)
+            CwarBuild.PURE -> dressPure(bot, kit, food)
+            CwarBuild.F2P -> dressF2p(bot, kit, food)
+        }
+        // (the second styles are members' weapons, and a policy fights with what it was trained in)
+        if (build != CwarBuild.F2P && !platform.rl.Seats.rl(bot, key)) Gear.swaps(bot)
     }
 
     private fun kitOf(bot: MinigameBot) = when (Pvp.kit(bot)) { Pvp.Style.MELEE -> CwarKit.MELEE; Pvp.Style.RANGED -> CwarKit.RANGED; Pvp.Style.MAGIC -> CwarKit.MAGE }
@@ -404,6 +409,7 @@ object ClanWarsBots : PopulationController("clanwars") {
                 if (b.memory["atWar"] == true && role(b) != CwarRole.LEADER) b.gamesPlayed++
                 b.player.fullRestore()
                 b.closeInterfaces()
+                Pvp.forget(b)
                 own(b)
                 if (Random.nextInt(3) == 0) b.say(listOf("gg", "gf", "good fight", "rematch?").random())
                 home(b)
@@ -777,6 +783,7 @@ object ClanWarsBots : PopulationController("clanwars") {
             if (!war.started && clan.said.add("gather")) cc(bot, "gather on me, wait for the wall")
             if (war.started && clan.said.add("charge")) { cc(bot, "wall's down - CHARGE"); bot.say("charge!") }
         }
+        if (Footwork.isAway(bot)) { Pvp.pray(bot, Pvp.target(bot)); return } // out of reach to eat; it goes back in healed
         if (bot.fumble()) return
         // everyone fighting for the other clan, wherever they stand in the arena
         val foes = war.fighters[1 - side].filter { it.isActive && it.location.z == p.location.z }
@@ -793,11 +800,9 @@ object ClanWarsBots : PopulationController("clanwars") {
         } else reach
         follow(war, side)
         val calling = caller(war, side, lead) === bot
-        // the call, for those near enough to answer it and awake enough to hear it; the able keep their specials for it
+        // the call, for those near enough to answer it and awake enough to hear it
         val called = call(war, side)?.takeIf { calling || (it in candidates && it.location.withinDistance(p.location, CALL_REACH) && heeds(bot, it)) }
-        bot.memory["spec:for"] = called?.takeIf { bot.profile.competence.ordinal >= Competence.SKILLED.ordinal }
-        val field = war.box(war.settings.arena.copy)
-        if (Tactics.fight(bot, candidates, allies, called) { field.insideBorder(it.x, it.y) }) {
+        if (Pvp.fight(bot, candidates, allies, picks = Tactics.picks(bot, candidates, allies, called))) {
             if (calling && war.started) Pvp.target(bot)?.let { callOut(bot, war, side, it) }
             return
         }

@@ -102,6 +102,7 @@ class MinigameBot(val player: Player, profile: BotProfile) {
     /** Walks toward [loc] as a click on the map would; a far target is approached a pathfinder's span at a time. */
     fun walkTo(loc: Location) {
         player.pulseManager.clear() // a walk click ends whatever the bot was doing
+        Footwork.leave(this); memory.remove("pvp:on")
         val from = player.location
         val dx = loc.x - from.x; val dy = loc.y - from.y
         val far = maxOf(Math.abs(dx), Math.abs(dy))
@@ -114,6 +115,9 @@ class MinigameBot(val player: Player, profile: BotProfile) {
             for ((ox, oy) in arrayOf(0 to 0, -sy / 2 to sx / 2, sy / 2 to -sx / 2, -sy to sx, sy to -sx)) if (step(from.transform(sx + ox, sy + oy, 0))) return
         }
     }
+
+    /** A few steps to [to] in the middle of a fight ([Footwork]); false when there is no way. */
+    internal fun stepTo(to: Location): Boolean { player.pulseManager.clear(); Route.stop(this); return step(to) }
 
     /** Walks to [target] or as near as there is a way; false when there is none at all. */
     private fun step(target: Location): Boolean {
@@ -192,52 +196,12 @@ class MinigameBot(val player: Player, profile: BotProfile) {
 
     fun fighting() = player.properties.combatPulse.isAttacking || player.inCombat()
 
-    /**
-     * Spec switching, as players did: in a fight with energy for it, now and then (more often on a hurt target) the bot
-     * wields the spec weapon from its pack ([Gear.SPEC]), turns the special bar on and swings; once the energy is spent
-     * or the fight is over it wields its main weapon ([Gear.MAIN]) and shield again. A bow that specs itself only needs
-     * the bar. The game's own rules (a duel's, an arena's) still decide whether the spec lands. A Castle Wars standard
-     * in hand stays there: wielding anything else drops it, and a carrier that specced dropped it every few ticks.
-     */
-    fun specials() {
-        val spec = player.getAttribute(Gear.SPEC, 0)
-        if (spec == 0 || content.minigame.castlewars.CastleWarsGame.carrying(player) != null) return
-        if (platform.rl.Seats.driven(player)) return // a seated bot's specials are its policy's
-        val main = player.getAttribute(Gear.MAIN, 0)
-        val cost = Gear.SPEC_COST[spec] ?: return
-        val settings = player.settings
-        val victim = player.properties.combatPulse.getVictim() as? Entity
-        val wielding = player.equipment.get(EquipmentContainer.SLOT_WEAPON)?.id
-        if (wielding == spec && spec != main) {
-            if (victim == null || settings.specialEnergy < cost) {
-                if (rewear(main, EquipmentContainer.SLOT_WEAPON)) memory.remove("shield")?.let { rewear(it as Int, EquipmentContainer.SLOT_SHIELD) }
-                victim?.let { player.attack(it) }
-            } else if (!settings.isSpecialToggled) settings.isSpecialToggled = true
-            return
-        }
-        if (victim == null || settings.specialEnergy < cost || settings.isSpecialToggled) return
-        if (wielding != spec && !player.inventory.containsItem(Item(spec))) return
-        val hurt = victim.skills.lifepoints < victim.skills.maximumLifepoints * 0.6
-        // a target its side has called ("spec:for", the brain's to set): the special is kept for it and spent on it at once
-        val called = memory["spec:for"]
-        if (called != null && called !== victim && !hurt) return
-        if (Random.nextInt(if (called === victim) 2 else if (hurt) 3 else 10) != 0) return
-        if (wielding != spec) {
-            player.equipment.get(EquipmentContainer.SLOT_SHIELD)?.let { if (Gear.twoHanded(spec)) memory["shield"] = it.id }
-            // Wield answers true when it refuses too (its message sent): the bar stays off unless the weapon is in hand, or
-            // it went on with the main in hand and stayed on
-            if (!wield(spec) || player.equipment.get(EquipmentContainer.SLOT_WEAPON)?.id != spec) {
-                memory.remove("shield")
-                return
-            }
-        }
-        settings.isSpecialToggled = true
-        player.attack(victim)
-    }
+    /** Its special, if this is the moment ([Pvp.specials]). */
+    fun specials() = Pvp.specials(this)
 
-    /** Eats the first of [foods] it carries when hitpoints are under [at] of its most (its competence's threshold). True if it ate. */
-    fun eatIfLow(vararg foods: Int, at: Double = profile.competence.eatAt): Boolean {
-        if (hp > maxHp * at) return false
+    /** Eats the first of [foods] it carries when hitpoints are under its competence's threshold. True if it ate. */
+    fun eatIfLow(vararg foods: Int): Boolean {
+        if (hp > maxHp * profile.competence.eatAt) return false
         for (id in foods) {
             val slot = player.inventory.getSlot(Item(id))
             if (slot < 0) continue
@@ -260,7 +224,7 @@ class MinigameBot(val player: Player, profile: BotProfile) {
      * A bot lacks the quests its kit asks (Monkey Madness for a dragon scimitar), so Wield refused its own main and it
      * held the special's weapon for the rest of the game.
      */
-    private fun rewear(id: Int, slot: Int): Boolean {
+    internal fun rewear(id: Int, slot: Int): Boolean {
         if (wield(id) && player.equipment.get(slot)?.id == id) return true
         val at = player.inventory.getSlot(Item(id))
         if (at < 0) return false

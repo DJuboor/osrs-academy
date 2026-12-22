@@ -3,9 +3,7 @@ package platform.bots.minigames.stealingcreation
 import content.minigame.stealingcreation.StealingCreation.Kind
 import content.minigame.stealingcreation.StealingCreationGame
 import core.game.container.impl.EquipmentContainer
-import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import platform.bots.minigames.Competence
@@ -73,11 +71,7 @@ object ScCombat {
         return when (Pvp.kit(p)) {
             Pvp.Style.MELEE -> true
             Pvp.Style.RANGED -> p.equipment.get(EquipmentContainer.SLOT_ARROWS) != null
-            Pvp.Style.MAGIC -> {
-                val book = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
-                p.inventory.containsItem(Item(Kind.ELEMENTAL_RUNES.first)) && p.inventory.containsItem(Item(Kind.CATALYTIC_RUNES.first)) &&
-                    Pvp.SPELLS.getValue(book).any { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
-            }
+            Pvp.Style.MAGIC -> Pvp.spell(bot, null) != null
         }
     }
 

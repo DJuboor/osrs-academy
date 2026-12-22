@@ -15,6 +15,7 @@ import platform.bots.minigames.Levels
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.Place
 import platform.bots.minigames.PopulationController
+import platform.bots.minigames.Pvp
 import platform.bots.minigames.Tactics
 import platform.bots.minigames.pick
 import kotlin.random.Random
@@ -24,7 +25,7 @@ import kotlin.random.Random
  * of bots (`minigame_bots_pits`, default 6) go in through the door like anyone (object 9369, so the pit's own plugin
  * counts them), wait in the lobby, are taken into the pit when a round starts, and fight until one is left. The pit is
  * a safe death: a beaten bot wakes in the lobby and waits for the next round. The bots come at the levels of the people
- * about ([Levels.matched]), and walk out one by one for others when those people go and others come; how they fight is [Tactics]. A bot's combat level counts for a quarter
+ * about ([Levels.matched]), and walk out one by one for others when those people go and others come; how they fight is [Pvp], and whom [Tactics]. A bot's combat level counts for a quarter
  * towards the winner's Tokkul (TzhaarFightPitsPlugin), so a person beating bots is paid less than beating people.
  * When nobody is about, they walk out and log off.
  */
@@ -81,6 +82,7 @@ object FightPitsBots : PopulationController("pits") {
 
     override fun dress(bot: MinigameBot) {
         Gear.dress(bot.player, bot.profile.gearTier, ranged = bot.profile.role == "ranged", mage = bot.profile.role == "mage")
+        if (!platform.rl.Seats.rl(bot, key)) Gear.swaps(bot) // a policy fights with what it was trained in
         restock(bot)
         Place.give(bot, place)
     }
@@ -128,7 +130,7 @@ object FightPitsBots : PopulationController("pits") {
             inPit(bot) -> {
                 bot.memory["pit"] = true
                 val foes = RegionManager.getLocalPlayers(p.location, 14).filter { it !== p && it.isActive && !it.isInvisible && PIT.insideBorder(it.location) && bot.canAttack(it) }
-                if (Tactics.fight(bot, foes, foods = intArrayOf(food(bot))) { PIT.insideBorder(it) }) {
+                if (Pvp.fight(bot, foes, foods = intArrayOf(food(bot)), picks = Tactics.picks(bot, foes))) {
                     if (Random.nextInt(150) == 0) bot.say(LINES.random())
                     return
                 }
@@ -139,7 +141,7 @@ object FightPitsBots : PopulationController("pits") {
                 if (near != null) bot.walkTo(near.location) else if (Random.nextInt(6) == 0) bot.idleAround(Location(2398, 5150, 0), 6)
             }
             inLobby(bot) -> {
-                if (bot.memory.remove("pit") != null) bot.gamesPlayed++
+                if (bot.memory.remove("pit") != null) { bot.gamesPlayed++; Pvp.forget(bot) }
                 p.fullRestore()
                 restock(bot)
                 if (bot.retiring) { bot.task = "leaving"; door(bot); return }
