@@ -85,12 +85,12 @@ def test_unarmed_runner_does_not_walk_back_onto_the_carrier():
     b.read = lambda view: None
     b.keep = lambda action: None
     b.col = lambda name: float(name == "own_safe")
-    b.mask = {"act": [False] * 20, "walk": [True] * 19, "attack": [True, False, False, False]}
+    b.mask = {"act": [False] * 20, "walk": [True] * 19, "attack": [True, False, False, False], "food": [True, False]}
     b.slots = [[0.0] * 19 for _ in range(49)]
     b.slots[0][0] = b.slots[0][2] = b.slots[0][15] = 1
     b.slots[0][3] = -2 / 32
     b.slots[0][6] = 2 / 32
-    b.s = b.o = SimpleNamespace()
+    b.s = b.o = SimpleNamespace(frozen_ticks=0)
     assert "walk" not in b.step(None)
 
 
@@ -278,7 +278,7 @@ def test_pit_reads_the_next_swing_not_the_hit_in_flight():
 
     b = bot("fight-pit")
     foe = b.guard.__globals__["Foe"]
-    me, o = Row(float), Row(float)
+    me, o = Row(float, set_1_present=1, set_1_melee=1, set_1_speed=0.5), Row(float)
     pit = Row(float, foe0_focus=1, foe0_attacking_me=1, foe0_dx=1 / 26, foe0_hitpoints=1, foe0_weapon_ranged=1)
     v = SimpleNamespace(self=me, opponent=o, pit=pit, mask={"prayer": [True] * 5})
 
