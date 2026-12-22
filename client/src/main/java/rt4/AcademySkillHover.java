@@ -1,10 +1,10 @@
 package rt4;
 
-import java.util.function.ToIntFunction;
+import java.util.function.Function;
 
 /**
  * academy: the skill tooltip of the Skills tab (interface 320, its script's box under component 202) gains two lines
- * from the XP Tracker: "Xp/hour:" and "Level in:" for the time to the next level at that rate, on the game's own paper,
+ * from the XP Tracker: "Xp/hour:" and "Level in:" for its time to the next level (RuneLite's TTL), on the game's own paper,
  * border and font. The tracker starts over when the character in the client changes (a watch included), so its figures
  * are always this character's; with no XP gained in the skill this session the tooltip is the game's.
  */
@@ -15,8 +15,27 @@ public final class AcademySkillHover {
 	/** The script's rows are this far apart. */
 	private static final int ROW = 17;
 
-	/** The skill's XP an hour by its name, the XP Tracker's (0: none this session); null while the tracker is off. */
-	public static volatile ToIntFunction<String> xpHour;
+	/** The XP Tracker's figures of a skill by its name on the tooltip, null with none this session; null while the tracker is off. */
+	public static volatile Function<String, Rate> rates;
+
+	/** A skill's XP an hour and time to the next level, as the XP Tracker's panel has them. */
+	public static final class Rate {
+		private final int xpHour;
+		private final String timeToLevel;
+
+		public Rate(int xpHour, String timeToLevel) {
+			this.xpHour = xpHour;
+			this.timeToLevel = timeToLevel;
+		}
+
+		public int xpHour() {
+			return xpHour;
+		}
+
+		public String timeToLevel() {
+			return timeToLevel;
+		}
+	}
 
 	private static int boxX, boxY, boxFrame = -1, tabY, tabH;
 
@@ -34,7 +53,7 @@ public final class AcademySkillHover {
 
 	/** After the interfaces: the open skill tooltip again, two lines taller, kept inside the tab. */
 	public static void draw() {
-		ToIntFunction<String> rate = xpHour;
+		Function<String, Rate> rate = rates;
 		if (rate == null || boxFrame != AcademyOsrsUi.frame()) {
 			return;
 		}
@@ -49,7 +68,7 @@ public final class AcademySkillHover {
 		if (colon <= 0) {
 			return;
 		}
-		String[][] more = lines(rate.applyAsInt(title.substring(0, colon)), parse(cc[8].text.toString()));
+		String[][] more = lines(rate.apply(title.substring(0, colon)), parse(cc[8].text.toString()));
 		if (more.length == 0) {
 			return;
 		}
@@ -76,18 +95,13 @@ public final class AcademySkillHover {
 		}
 	}
 
-	/** The lines for [xpHour] XP an hour with [remainder] XP to the next level; none without a rate. */
-	static String[][] lines(int xpHour, int remainder) {
-		if (xpHour <= 0) {
+	/** The lines for a skill's [rate] with [remainder] XP to the next level (none at the top level); none without a rate. */
+	static String[][] lines(Rate rate, int remainder) {
+		if (rate == null || rate.xpHour <= 0) {
 			return new String[0][];
 		}
-		String[][] out = {{"Xp/hour:", String.format("%,d", xpHour)}, null};
-		if (remainder <= 0) {
-			return new String[][] {out[0]};
-		}
-		long minutes = Math.max(1, (remainder * 60L + xpHour - 1) / xpHour); // rounded up: never sooner than it is
-		out[1] = new String[] {"Level in:", minutes < 60 ? minutes + " min" : minutes / 60 + " hr " + minutes % 60 + " min"};
-		return out;
+		String[] xp = {"Xp/hour:", String.format("%,d", rate.xpHour)};
+		return remainder <= 0 ? new String[][] {xp} : new String[][] {xp, {"Level in:", rate.timeToLevel}};
 	}
 
 	private static void text(Component like, JagString s, int x, int y) {

@@ -1,6 +1,7 @@
 package net.runelite.client.plugins.xptracker;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import com.google.gson.Gson;
 import java.lang.invoke.MethodHandles;
@@ -97,5 +98,31 @@ public class XpTrackerPluginTest
 		plugin.onGameTick(new GameTick());
 
 		assertEquals(100, state.getTotalSnapshot().getXpGainedInSession());
+	}
+
+	/** The skill tooltip has the panel's own figures, for every skill by the name the game gives it. */
+	@Test
+	public void theTooltipHasThePanelsFiguresForEverySkill() throws Exception
+	{
+		XpTrackerConfig config = (XpTrackerConfig) Proxy.newProxyInstance(XpTrackerConfig.class.getClassLoader(), new Class<?>[]{XpTrackerConfig.class}, (p, m, a) ->
+			MethodHandles.privateLookupIn(XpTrackerConfig.class, MethodHandles.lookup()).unreflectSpecial(m, XpTrackerConfig.class).bindTo(p).invokeWithArguments(a));
+		XpState state = new XpState();
+		set(state, "xpTrackerConfig", config);
+		XpTrackerPlugin plugin = new XpTrackerPlugin();
+		set(plugin, "xpState", state);
+		for (Skill skill : Skill.values())
+		{
+			String name = skill == Skill.RUNECRAFT ? "Runecrafting" : skill.getName();
+			assertNull(name, plugin.rateOf(name));
+			state.updateSkill(skill, XP, -1, -1);
+			assertNull(name, plugin.rateOf(name));
+			state.updateSkill(skill, XP + 5_000, -1, -1);
+			state.tick(skill, 600_000);
+			XpSnapshotSingle panel = state.getSkillSnapshot(skill);
+			assertEquals(30_000, panel.getXpPerHour());
+			rt4.AcademySkillHover.Rate rate = plugin.rateOf(name);
+			assertEquals(name, panel.getXpPerHour(), rate.xpHour());
+			assertEquals(name, panel.getTimeTillGoalShort(), rate.timeToLevel());
+		}
 	}
 }

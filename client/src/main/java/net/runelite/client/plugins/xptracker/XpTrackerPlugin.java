@@ -146,26 +146,32 @@ public class XpTrackerPlugin extends Plugin
 		// academy: RuneLite's @Schedule methods, as its scheduler runs them (the second's tick on the client thread)
 		skillTimes = executor.scheduleAtFixedRate(() -> clientThread.invokeLater(this::tickSkillTimes), 1, 1, TimeUnit.SECONDS);
 		stateSave = executor.scheduleAtFixedRate(this::tickStateSave, 1, 1, TimeUnit.MINUTES);
-		rt4.AcademySkillHover.xpHour = this::xpHourOf; // academy: the skill tooltip's Xp/hour and Level in
+		rt4.AcademySkillHover.rates = this::rateOf; // academy: the skill tooltip's Xp/hour and Level in
 	}
 
-	/** The XP an hour this session of the skill named [name] (the skill tooltip's title), 0 when none. */
-	private int xpHourOf(String name)
+	/** The panel's XP an hour and time to level of the skill the tooltip names [name], null with no XP this session. */
+	rt4.AcademySkillHover.Rate rateOf(String name)
 	{
+		String wanted = name.equalsIgnoreCase("Runecrafting") ? Skill.RUNECRAFT.getName() : name; // the game's name for it
 		for (Skill skill : Skill.values())
 		{
-			if (skill.getName().equalsIgnoreCase(name))
+			if (skill.getName().equalsIgnoreCase(wanted))
 			{
-				return xpState.isInitialized(skill) ? xpState.getSkillSnapshot(skill).getXpPerHour() : 0;
+				if (!xpState.isInitialized(skill))
+				{
+					return null;
+				}
+				XpSnapshotSingle snapshot = xpState.getSkillSnapshot(skill);
+				return snapshot.getXpPerHour() <= 0 ? null : new rt4.AcademySkillHover.Rate(snapshot.getXpPerHour(), snapshot.getTimeTillGoalShort());
 			}
 		}
-		return 0;
+		return null;
 	}
 
 	@Override
 	protected void shutDown() throws Exception
 	{
-		rt4.AcademySkillHover.xpHour = null;
+		rt4.AcademySkillHover.rates = null;
 		skillTimes.cancel(false);
 		stateSave.cancel(false);
 		xpState.reset();
