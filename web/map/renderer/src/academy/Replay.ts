@@ -5,7 +5,8 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
-import { clayPiece, emptyRooms, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { arenaOf } from "./Arena";
+import { clayPiece, emptyRooms, followZoom, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
@@ -71,6 +72,7 @@ const STANDS: Record<string, { full: number; empty: number; dropped: number; at:
 const ROCKS = { at: [[2391, 9501], [2401, 9494], [2409, 9503], [2400, 9512]], whole: 4437, loose: 4438 };
 /** TzKal-Zuk's dormant glyph, the loc on its tile in the arena (Inferno.GLYPH_LOC at Zuk.GLYPH_TEMPLATE), which his fight
  *  takes away as it starts (Zuk.begin) for the Ancestral Glyph, the NPC that slides in front of him. */
+const ZUK = { npc: 9015, blast: 11907, lands: 4 };
 const GLYPH = { npc: 9016, loc: 63411, at: [2270, 5363, 0] };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
@@ -143,7 +145,7 @@ export const NPC_COLOUR = "#ffff00";
 export type Place = { x: number; z: number; level: number; dist: number; pitch?: number };
 /** A camera preset's button: a place to glide to, a seat to follow, or a team's standard to keep wherever it is; the
  *  row of buttons it stands in. */
-export type Preset = { label: string; title: string; floor?: number; to?: Place; follow?: string; flag?: string; row?: number };
+export type Preset = { label: string; title: string; colour?: string; floor?: number; to?: Place; follow?: string; flag?: string };
 /** Who is drawn: everyone, only the seats, only the focus's team, or only the focus. */
 export type Only = "all" | "seats" | "team" | "one";
 const GLIDE_MS = 900;
@@ -185,14 +187,11 @@ const MAX_PITCH = -16;
 const PIVOT = 96; // fine units above the feet
 const TOGETHER = 15; // tiles: seats this near one of a group fight together (together)
 const SWING_MS = 480; // ms: the held camera turns to a new side-on and stands back at this time constant
-// a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM,
-// the wheel's 50 a notch between 250 and 1200 as AcademyZoom has it), its pitches (128 to 383), the point 50 fine units over
+// a followed player's camera, the client's own (rt4 Camera, ScriptRunner's calculateRenderPosition): its zoom (Camera.ZOOM;
+// the visitor's reaches further, followZoom), its pitches (128 to 383), the point 50 fine units over
 // the player's tile it circles at ZOOM + 3 x pitch, and the 16th of the way a cycle (20 ms) it eases after the player,
 // cutting to it past 500 fine units
 const FOLLOW_ZOOM = 600;
-const FOLLOW_ZOOM_MIN = 250;
-const FOLLOW_ZOOM_MAX = 1200;
-const FOLLOW_ZOOM_STEP = 50;
 const FOLLOW_MIN_PITCH = -383;
 const FOLLOW_MAX_PITCH = -128;
 const FOLLOW_LIFT = 50;
@@ -678,6 +677,7 @@ export class Replay {
         for (const id of new Set(this.frames.flatMap((f) => (f.p ?? []).map((s) => s.id))))
             looks.push({ spot: id });
         this.players.prepare(looks);
+        this.renderer.mapManager.academyRoom = arenaOf(this.body!, this.frames);
         this.show(0);
         this.hold();
         this.follow = this.focus;
@@ -704,7 +704,7 @@ export class Replay {
         this.stopTap?.();
         this.renderer.canvas.removeEventListener("pointermove", this.point);
         this.renderer.canvas.removeEventListener("pointerleave", this.leave);
-        this.renderer.academyRoom = undefined;
+        this.renderer.mapManager.academyRoom = undefined;
         this.renderer.academyPlanes = throughFloor(3);
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
         if (this.locs || this.drawnBarriers) this.renderer.academySetLocs(undefined);
@@ -961,6 +961,8 @@ export class Replay {
                     ) ??
                     (all.length === 2 ? all.find((o) => o !== e) : undefined);
                 if (!by) continue;
+                // Zuk's blast lands four ticks after he throws it: any other loss before him is the fighter's own ruby bolt's
+                if (by.id === ZUK.npc && !this.frames[i - ZUK.lands]?.n?.some((o) => o.n === by.n && o.anim === ZUK.blast)) continue;
                 const k = by.id != null ? `#${colName(by.name).text}` : by.n;
                 dealt.set(k, [...(dealt.get(k) ?? []), ...e.hits.map((h) => h.damage)]);
             }
@@ -1492,12 +1494,10 @@ export class Replay {
         const t = this.tracks.get(this.follow!);
         if (!t) return false;
         const cam = this.mapViewer.camera;
-        let took = false;
-        if (wheel !== 0) {
-            this.zoom = Math.min(Math.max(this.zoom + (wheel / 100) * FOLLOW_ZOOM_STEP, FOLLOW_ZOOM_MIN), FOLLOW_ZOOM_MAX);
-            took = true;
-        }
         cam.pitch = Math.min(Math.max(cam.pitch, FOLLOW_MIN_PITCH), FOLLOW_MAX_PITCH);
+        // the wheel or a pinch scales the whole distance, as far in and out as a fight of two goes
+        const took = wheel !== 0;
+        if (took) this.zoom = followZoom(this.zoom, cam.pitch, wheel);
         const half = (this.size(t) - 1) / 2;
         const [px, pz] = this.at(t, now).map((v) => v + half + 0.5);
         const a = this.aim;
@@ -1512,7 +1512,10 @@ export class Replay {
         const ground = this.ground(x, z, this.drawLevel(Math.floor(x), Math.floor(z), t.level));
         // the GL client's longer reach on a taller view (ScriptRunner: 256 to 320 / 256 as it grows from 334 to 434 high)
         const reach = ((Math.min(Math.max(this.renderer.canvas.clientHeight - 334, 0), 100) * 64) / 100 + 256) / 256;
-        placeOrbit(cam, x, (ground - FOLLOW_LIFT) / 128, z, ((this.zoom - 3 * cam.pitch) / 128) * reach);
+        // no higher than the camera may go, as the fight's own
+        const down = Math.max(Math.sin((-cam.pitch * Math.PI) / 1024), 0.05);
+        placeOrbit(cam, x, (ground - FOLLOW_LIFT) / 128, z,
+            Math.min(((this.zoom - 3 * cam.pitch) / 128) * reach, (this.renderer.maxCameraHeight + FOLLOW_LIFT / 128) / down));
         this.lastYaw = cam.yaw;
         this.renderer.academyHoldMaps = false;
         return took;
@@ -1527,18 +1530,17 @@ export class Replay {
         const add = (label: string, tip: string, x: number, z: number, level: number, dist: number, pitch = -300) =>
             out.push({ label, title: tip, to: { x: x + 0.5, z: z + 0.5, level, dist, pitch } });
         if (task === "castle-wars") {
-            ["Ground", "Floor 1", "Floor 2", "Flags"].forEach((label, floor) =>
-                out.push({ label, floor, title: "Show through " + (floor === 3 ? "flag platforms (floor 3)" : label.toLowerCase()) }),
+            ["Ground", "1", "2", "Top"].forEach((label, floor) =>
+                out.push({ label, floor, title: "Show through " + ["the ground", "floor 1", "floor 2", "the flag platforms (floor 3)"][floor] }),
             );
             const all = this.spot("all") ?? { x: 2400, z: 3104, level: 0, spread: 60 };
-            out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 }, row: 1 });
-            add("Under", "Tunnels under field", 2400, 9505, 0, 40, -420);
-            out[out.length - 1].row = 1;
-            out.push({ label: "Flag (red)", title: "Zamorak standard: stand, carrier or drop tile", flag: "Zamorak", row: 1 });
-            out.push({ label: "Flag (blue)", title: "Saradomin standard: stand, carrier or drop tile", flag: "Saradomin", row: 1 });
+            out.push({ label: "All", title: "Everyone", to: { x: all.x, z: all.z, level: all.level, dist: Math.max(14, all.spread * 0.9), pitch: -420 } });
+            add("Tunnels", "Tunnels under field", 2400, 9505, 0, 40, -420);
+            out.push({ label: "Red flag", colour: "#ff5a4a", title: "Zamorak standard: stand, carrier or drop tile", flag: "Zamorak" });
+            out.push({ label: "Blue flag", colour: "#6aa5ff", title: "Saradomin standard: stand, carrier or drop tile", flag: "Saradomin" });
             for (const t of this.teams) {
                 const s = this.spot(t);
-                if (s) out.push({ label: shortName(t.name), title: `${shortName(t.name)} team`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 }, row: 1 });
+                if (s) out.push({ label: shortName(t.name), colour: t.colour, title: `${shortName(t.name)} team`, to: { x: s.x, z: s.z, level: s.level, dist: Math.max(12, s.spread * 0.9), pitch: -400 } });
             }
             return out;
         } else if (task === "duel" || task === "duel-kits" || task === "duel-byok") {
@@ -1569,7 +1571,9 @@ export class Replay {
             if (all) add(label, tip, all.x, all.z, all.level, Math.max(14, all.spread * 0.9), -420);
             for (const t of this.teams) {
                 const s = this.spot(t);
-                if (s) add(shortName(t.name), `${shortName(t.name)} team`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
+                if (!s) continue;
+                add(shortName(t.name), `${shortName(t.name)} team`, s.x, s.z, s.level, Math.max(12, s.spread * 0.9), -400);
+                out[out.length - 1].colour = t.colour;
             }
         }
         return out;
@@ -1813,10 +1817,6 @@ export class Replay {
         if (!this.held) this.lastYaw = undefined;
         if (this.focusHeld) this.snapToFocus();
         this.renderer.academyTurnOnly = this.held || this.focusHeld;
-        const task = this.body?.task;
-        // These instance templates share a map edge with unrelated rooms.
-        this.renderer.academyRoom = task === "corp" ? [46, 68]
-            : task === "castle-wars" && this.lookAt()[1] > 6000 ? [37, 148] : undefined;
         this.renderer.academyPlanes = this.floors ?? throughFloor(this.roofPlane());
         this.players.set(this.draws(now));
         return took;

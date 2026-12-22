@@ -4,7 +4,7 @@ import type { Frame, Replay } from "./Replay";
 
 type Layer = { west: number; east: number; south: number; north: number };
 const floorOf = (castle: boolean, y: number, z: number) => castle && y > 9000 ? -1 : z;
-const floorName = (z: number) => z < 0 ? "Under" : z === 0 ? "Ground" : "Floor " + z;
+const floorName = (z: number) => z < 0 ? "Under" : ["Ground", "1", "2", "Top"][z]; // as the replay's Floor row
 
 /** Use the same extent for both teams and every time window. Ignore spectators and pets. */
 export function movementBounds(frames: Frame[], teams: Team[], castle: boolean, game?: Pick<Game, "down">): Map<number, Layer> {
@@ -86,17 +86,17 @@ export function ReplayHeatmap({ replay }: { replay: Replay }) {
     }, [bounds, cells, peak, team]);
     if (!bounds) return null;
     return <section className="rp-heat rs-border rs-background" aria-label="Movement heatmap">
-        <div className="rp-cams-row">
+        <div className="rp-tool-row">
             {teams.map((t, n) => <button type="button" key={n} className="live-button" aria-pressed={side === n}
                     style={{ color: t.colour }} onClick={() => setSide(n)}>{replay.nameOf(t.name)}</button>)}
         </div>
-        {levels.size > 1 && <div className="rp-cams-row">
+        {levels.size > 1 && <div className="rp-tool-row">
             {[...levels.keys()].sort((a, b) => a - b).map(z => <button type="button" key={z} className="live-button"
                 aria-pressed={level === z} onClick={() => setFloor(z)}>{floorName(z)}</button>)}
         </div>}
-        <div className="rp-cams-row">
+        <div className="rp-tool-row">
             {[100, 500, 0].map(n => <button type="button" key={n} className="live-button"
-                aria-pressed={span === n} onClick={() => setSpan(n)}>{n ? n + " ticks" : "From start"}</button>)}
+                aria-pressed={span === n} onClick={() => setSpan(n)}>{n ? n + " ticks" : "All"}</button>)}
         </div>
         <div>Ticks {from}–{i} · {cells.size} tiles · North ↑</div>
         <canvas width="480" height="480" ref={canvas} aria-label={team.name + " activity, north up"} />

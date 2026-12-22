@@ -46,6 +46,8 @@ export class MapManager<T extends MapSquare> {
     mapSquares: Map<number, T> = new Map();
 
     /** academy: the ground the camera looks at (tiles), which is not under it when it looks ahead: squares load nearest it first */
+    /** academy: the only map squares drawn (ids), a replay's arena; undefined for the whole world. */
+    academyRoom?: Set<number>;
     academyFocus?: () => [number, number] | undefined;
     /** academy: a square's load not yet started is called off: the camera left its reach before a worker took it */
     academyCancel?: (mapX: number, mapY: number) => void;
@@ -264,7 +266,7 @@ export class MapManager<T extends MapSquare> {
             const mapId = this.renderDistMapIds[i];
             const mapX = mapId >> 8;
             const mapY = mapId & 0xff;
-            if (!this.isMapVisible(camera, mapX, mapY)) {
+            if ((this.academyRoom && !this.academyRoom.has(mapId)) || !this.isMapVisible(camera, mapX, mapY)) {
                 continue;
             }
             const mapSquare = this.mapSquares.get(mapId);

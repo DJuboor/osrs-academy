@@ -13,6 +13,7 @@ import { Bar, PanelData, PanelTabs, SidePanel, Tab, tabsOf } from "./SidePanel";
 import { Entity, PHONE } from "./Entity";
 import { Bracket, coins, playOrder } from "./BracketPanel";
 import { ReplayHeatmap } from "./ReplayHeatmap";
+import { Panel, togglePanel, usePanel } from "./Panels";
 import "./ReplayPanel.css";
 
 /** A replay as the lists give it (the world's /api/league/replays). */
@@ -136,6 +137,18 @@ function useTabsWidth(): number {
     return w;
 }
 
+/** Keeps an element's height in a page variable: on a phone the dock's boxes open above the playback bar and its log. */
+function useHeight(name: string): (el: HTMLElement | null) => void {
+    const [el, setEl] = useState<HTMLElement | null>(null);
+    useEffect(() => {
+        if (!el) return;
+        const seen = new ResizeObserver(() => document.documentElement.style.setProperty(name, `${el.offsetHeight}px`));
+        seen.observe(el);
+        return () => seen.disconnect();
+    }, [el, name]);
+    return setEl;
+}
+
 const Icon = ({ src, title }: { src: string; title?: string }) => (
     <img className="rp-icon" src={`/sprite/${src}.png`} alt="" title={title} draggable={false} />
 );
@@ -148,6 +161,27 @@ const ItemIcon = ({ x }: { x: Item }) => (
     <img className="rp-icon" src={`/sprite/item/${x.id}.png`} alt="" data-tip={x.name} draggable={false} />
 );
 
+/** One row of the replay's tools: what they do, then its buttons joined. */
+function ToolRow({ label, children }: { label: string; children: React.ReactNode }): JSX.Element {
+    return (
+        <>
+            <span className="rp-tool">{label}</span>
+            <div className="rp-tool-row" role="group" aria-label={label}>{children}</div>
+        </>
+    );
+}
+
+/** Shows or hides one of a replay's panels. */
+function PanelChip({ panel, label }: { panel: Panel; label: string }): JSX.Element {
+    const on = usePanel(panel);
+    return (
+        <button type="button" className={"live-button" + (on ? " on" : "")} aria-pressed={on}
+            title={`${on ? "Hide" : "Show"} the ${label.toLowerCase()}`} onClick={() => togglePanel(panel)}>
+            {label}
+        </button>
+    );
+}
+
 /** The fight's log as the game's chatbox, bottom left, and the timeline strip with its controls under the scene. */
 export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay, 100);
@@ -155,7 +189,9 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
     const strip = useRef<HTMLDivElement>(null);
     const [width, setWidth] = useState(700);
     const [copied, setCopied] = useState(false);
+    const logged = usePanel("log");
     const tabs = useTabsWidth();
+    const bottom = useHeight("--rp-bottom");
     useEffect(() => {
         const box = strip.current;
         if (!box) return;
@@ -187,60 +223,72 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
         replay.world
     }`;
     const presets = replay.presets();
+    const keep = (e: React.MouseEvent) => e.preventDefault(); // the buttons never take the keys (Space and K)
+    const chips = (
+        <>
+            {replay.sheet() && <GameButton label="Stats" />}
+            {BOSSES[taskOf(replay.body.task)] && <PanelChip panel="health" label="Health" />}
+            <PanelChip panel="log" label="Log" />
+            {!PHONE && replay.teams.length > 0 && <button type="button" aria-pressed={heatId === replay.id}
+                className={"live-button" + (heatId === replay.id ? " on" : "")}
+                title={`${heatId === replay.id ? "Hide" : "Show"} where each team has been`}
+                onClick={() => setHeatId(heatId === replay.id ? undefined : replay.id)}>
+                Heatmap
+            </button>}
+        </>
+    );
     return (
+        <>
+        <div className="rp-show rp-tool-row" role="group" aria-label="Panels" onMouseDown={keep}>{chips}</div>
+        {!PHONE && heatId === replay.id && replay.teams.length > 0 && n > 0 && <ReplayHeatmap key={replay.id} replay={replay} />}
         <div
             className="rp-bottom"
+            ref={bottom}
             style={PHONE ? undefined : { right: tabs + 20 }}
-            onMouseDown={
-                (e) => e.preventDefault() /* the buttons never take the keys (Space and K) */
-            }
+            onMouseDown={keep}
         >
-            {replay.emptyRooms.size > 0 && (
-                <div className="rp-cams">
-                    <button className={"live-button" + (replay.skipEmpty ? " on" : "")} type="button"
-                        aria-pressed={replay.skipEmpty}
-                        title={`Skip ${replay.emptyRooms.size} empty ticks during playback. You can still step through them.`}
-                        onClick={() => { replay.skipEmpty = !replay.skipEmpty; replay.version++; }}>
-                        Skip empty room {replay.skipEmpty ? "✓" : ""}
-                    </button>
-                </div>
-            )}
-            {heatId === replay.id && replay.teams.length > 0 && n > 0 && <ReplayHeatmap key={replay.id} replay={replay} />}
-            {(presets.length > 0 || replay.teams.length > 0) && (
-                <div className="rp-cams" role="group" aria-label="Camera">
-                    {replay.teams.length > 0 && <button type="button" aria-pressed={heatId === replay.id}
-                        className={"live-button" + (heatId === replay.id ? " on" : "")}
-                        onClick={() => setHeatId(heatId === replay.id ? undefined : replay.id)}>
-                        {heatId === replay.id ? "Hide heatmap" : "Heatmap"}
-                    </button>}
-                    {[...new Set(presets.map((p) => p.row ?? 0))].map((row) => (
-                        <div key={row} className="rp-cams-row">
-                            {presets
-                                .filter((p) => (p.row ?? 0) === row)
-                                .map((p) => (
+            <div className="rp-tools">
+                {!PHONE && replay.emptyRooms.size > 0 && (
+                    <ToolRow label="Skip">
+                        <button className={"live-button" + (replay.skipEmpty ? " on" : "")} type="button"
+                            aria-pressed={replay.skipEmpty}
+                            title={`Skip ${replay.emptyRooms.size} empty ticks during playback. You can still step through them.`}
+                            onClick={() => { replay.skipEmpty = !replay.skipEmpty; replay.version++; }}>
+                            Empty room
+                        </button>
+                    </ToolRow>
+                )}
+                {!PHONE && ([["Floor", presets.filter((p) => p.floor !== undefined)], ["View", presets.filter((p) => p.floor === undefined)]] as const).map(
+                    ([label, row]) => row.length > 0 && (
+                        <ToolRow key={label} label={label}>
+                            {row.map((p) => {
+                                const on = p.floor !== undefined ? replay.floorSelected(p.floor) : p.flag ? replay.flagTeam === p.flag : !!p.follow && replay.follow === p.follow;
+                                return (
                                     <button
                                         key={p.title + p.label + p.to?.x}
                                         type="button"
-                                        className={"live-button" + ((p.floor !== undefined ? replay.floorSelected(p.floor) : p.flag ? replay.flagTeam === p.flag : p.follow && replay.follow === p.follow) ? " on" : "")}
-                                        aria-pressed={p.floor === undefined ? undefined : replay.floorSelected(p.floor)}
+                                        className={"live-button" + (on ? " on" : "")}
+                                        style={p.colour ? { color: p.colour } : undefined}
+                                        aria-pressed={p.floor === undefined ? undefined : on}
                                         title={p.title}
                                         onClick={() => replay.goTo(p)}
                                     >
                                         {p.label}
                                     </button>
-                                ))}
-                        </div>
-                    ))}
-                </div>
-            )}
-            <div className="rp-chat rs-border rs-background" aria-label="Log">
+                                );
+                            })}
+                        </ToolRow>
+                    ),
+                )}
+            </div>
+            {logged && <div className="rp-chat rs-border rs-background" aria-label="Log">
                 {lines.map((l, k) => (
                     <div key={`${l.i}-${k}`} className={"rp-line" + (l.i < i - 8 ? " old" : "")}>
                         {who(l.s, l.who)} {l.text}.
                     </div>
                 ))}
                 {!lines.length && <div className="rp-line live-dim">Fight starts.</div>}
-            </div>
+            </div>}
             <div className="rp-timeline rs-border rs-background">
                 <div className="rp-strip" ref={strip} onClick={seek} title="Go to tick">
                     <div className="rp-done" style={{ width: `${pct(i)}%` }} />
@@ -279,7 +327,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         title="Tick back (,)"
                         onClick={() => replay.stepBy(-1)}
                     >
-                        ‹ tick
+                        {PHONE ? "‹" : "‹ tick"}
                     </button>
                     <button
                         type="button"
@@ -287,7 +335,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         title="Tick on (.)"
                         onClick={() => replay.stepBy(1)}
                     >
-                        tick ›
+                        {PHONE ? "›" : "tick ›"}
                     </button>
                     <span className="rp-speeds">
                         {SPEEDS.map(([x, label]) => (
@@ -306,7 +354,6 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                         tick <span className="live-value">{i}</span> / {n - 1} ·{" "}
                         {((i * replay.speed) / 1000).toFixed(1)} s
                     </span>
-                    {!PHONE && replay.sheet() && <GameButton />}
                     <button
                         type="button"
                         className="live-button rp-copy"
@@ -321,6 +368,7 @@ export function ReplayBar({ replay }: { replay: Replay }): JSX.Element | null {
                 </div>
             </div>
         </div>
+        </>
     );
 }
 
@@ -538,7 +586,6 @@ export function ReplayBox({
                             {label}
                         </button>
                     ))}
-                    {PHONE && replay.sheet() && <GameButton />}
                 </div>
             )}
             {body && replay.sides.length > 0 && (
@@ -593,9 +640,10 @@ export function ReplayBox({
  *  about that are no part of the fight are not listed. */
 export function ReplayNpcs({ replay }: { replay: Replay }): JSX.Element | null {
     useVersion(replay);
+    const shown = usePanel("health");
     const boss = BOSSES[taskOf(replay.body?.task)];
     const npcs = (replay.frames[replay.i]?.n ?? []).filter((e) => e.maxHp && e.name);
-    if (!boss) return null;
+    if (!boss || !shown) return null;
     const mine = npcs.filter((e) => boss.test(e.name!)).sort((a, b) => (b.maxHp ?? 0) - (a.maxHp ?? 0));
     if (!mine.length) return null;
     const groups: [string, Entity[]][] = [[taskName(replay.body?.task), mine]];

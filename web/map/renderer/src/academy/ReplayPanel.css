@@ -261,26 +261,40 @@
     padding: 2px 4px;
 }
 
-/* the camera's places for this arena, over the log */
-.rp-cams {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+/* a replay's tools over the log, a row each: the floors shown, the camera's places in this arena */
+.rp-tools {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 8px;
 }
 
-.rp-cams-row {
+.rp-tool {
+    color: #c8bba6;
+}
+
+.rp-tool-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
 }
 
-.rp-cams .live-button {
-    margin-left: 0;
+.rp-tool-row .live-button {
+    margin: 0 -1px 0 0; /* joined: one rule between two */
+    min-width: 32px;
 }
 
-.rp-cams .live-button.on {
+.rp-tool-row .live-button.on {
+    position: relative; /* its lit edge over its neighbours' */
     color: #ffff00;
     border-color: #ff981f;
+}
+
+/* the panels' chips, under the minimap */
+.rp-show {
+    position: absolute;
+    left: 10px;
+    top: 190px;
+    z-index: 3;
 }
 
 /* the Replays lists' task chips: each task's icon, a click keeps only its replays */
@@ -324,20 +338,15 @@
 .rp-npcs {
     position: absolute;
     left: 10px;
-    top: 190px;
+    top: 216px; /* under its chip */
     width: 240px;
-    max-height: calc(100vh - 190px - 230px); /* clear of the camera's places and the log */
+    max-height: calc(100vh - 216px - 230px); /* clear of the camera's places and the log */
     z-index: 3;
     overflow-y: auto;
     font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 16px;
     color: #ff981f;
     text-shadow: 1px 1px 0 black;
-}
-
-.mobile .rp-npcs,
-.mobile .rp-cams {
-    display: none;
 }
 
 /* a boss's NPCs: a name and its hitpoints on one line */
@@ -412,11 +421,55 @@
     flex: 1;
 }
 
-/* a phone: the strip across the bottom, two lines of the log over it, the dock above them */
+/* a phone: the tabs along the bottom, playback and two lines of the log over them, an open box over those */
+.mobile.replaying {
+    --edge-b: max(10px, env(safe-area-inset-bottom));
+    --edge-t: max(10px, env(safe-area-inset-top));
+    --tabs: 48px;
+}
+
 .mobile .rp-bottom {
     left: max(10px, env(safe-area-inset-left));
     right: max(10px, env(safe-area-inset-right));
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: calc(var(--edge-b) + var(--tabs));
+}
+
+.mobile.replaying .live-tabs {
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    bottom: var(--edge-b);
+}
+
+.mobile .rp-show {
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(var(--edge-t) + 184px);
+}
+
+.mobile .rp-show .live-button,
+.mobile .rp-controls .live-button {
+    min-height: 28px; /* a finger's */
+}
+
+.mobile .rp-npcs {
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(var(--edge-t) + 218px);
+    width: 200px;
+    max-height: calc(100% - 218px - 220px);
+}
+
+/* its minimap is smaller there (MapViewerContainer.css) */
+@media (max-width: 400px) {
+    .mobile .rp-show { top: calc(var(--edge-t) + 148px); }
+    .mobile .rp-npcs { top: calc(var(--edge-t) + 182px); }
+}
+
+/* on its side: the tabs at the top right, the chips beside the minimap */
+@media (orientation: landscape) {
+    .mobile.replaying { --tabs: 0px; }
+    .mobile.replaying .live-tabs { left: auto; bottom: auto; top: var(--edge-t); width: 270px; }
+    .mobile .rp-show { left: calc(max(10px, env(safe-area-inset-left)) + 196px); top: var(--edge-t); }
+    .mobile .rp-npcs { left: calc(max(10px, env(safe-area-inset-left)) + 196px); top: calc(var(--edge-t) + 34px); max-height: calc(100% - 190px); }
 }
 
 .mobile .rp-chat {
@@ -441,7 +494,7 @@
 }
 
 .mobile.replaying .live-hud {
-    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px);
+    bottom: calc(var(--edge-b) + var(--tabs) + var(--rp-bottom, 130px) + 6px);
 }
 
 /* a fighter's bars (SidePanel's Bar, lying down): hitpoints, prayer and special in a row */
@@ -511,11 +564,11 @@
 .gw-carrier:hover, .gw-carrier:focus-visible { background: #21190f99; }
 .gw-carrier .gw-who { text-decoration: underline; }
 
-/* the game window: a team game's numbers, a column a side, beside the minimap until moved; the client's overlays' brown
+/* the game window: a team game's numbers, a column a side, right of the minimap until moved; the client's overlays' brown
    labels and orange numbers (interfaces 265 and 730) on the map's windows' stone */
 .gw {
     position: absolute;
-    left: 204px;
+    left: 256px; /* clear of a boss fight's health box */
     top: 10px;
     z-index: 3;
     box-sizing: border-box;
@@ -589,6 +642,10 @@
     left: auto;
     right: max(4px, env(safe-area-inset-right));
     top: max(10px, env(safe-area-inset-top));
+}
+
+@media (orientation: landscape) {
+    .mobile.replaying .gw { top: calc(var(--edge-t) + 48px); max-height: calc(100% - 68px); overflow-y: auto; }
 }
 
 .mobile .gw td,
@@ -702,29 +759,32 @@
 .rp-stock div:nth-child(even) { background: #0003; }
 .rp-stock img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
 
-.rp-heat {
+.rp-heat { /* under its chip, as the health box is (no fight has both) */
+    position: absolute;
+    left: 10px;
+    top: 216px;
+    z-index: 3;
     display: grid;
-    gap: 5px;
-    padding: 9px;
-    width: min(265px, 100%);
+    gap: 4px;
+    padding: 6px 8px;
+    width: 240px;
     box-sizing: border-box;
-    max-height: min(55vh, 425px);
+    max-height: calc(100vh - 216px - 250px); /* clear of the tools and the log */
     overflow-y: auto;
+    font-family: "OSRS Small", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px;
+    text-shadow: 1px 1px 0 black;
     color: #ffe9bc;
 }
 .rp-heat canvas {
-    width: min(100%, 29vh);
+    width: min(100%, 17vh);
     justify-self: center;
     background: #151d20;
     border: 1px solid #85745a;
 }
-.rp-heat .live-button {
-    margin: 0;
-    padding: 3px 6px;
-}
 .rp-heat .live-button[aria-pressed="true"] {
+    position: relative;
     border-color: #ffb458;
     background: #50361c;
 }
 .rp-heat strong { color: #ffda79; }
-.rp-cams > button { align-self: flex-start; }
