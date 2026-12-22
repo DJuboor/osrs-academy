@@ -17,8 +17,8 @@ tradeable or not, but none of Daemonheim's own (Dungeoneering's bound pieces, it
 Ranged, Prayer, Magic), Hitpoints from 10 and the others from 1, each at most 99: a maxed fighter is 693. The coins pay
 for every piece and supply at the Grand Exchange's guide prices; they buy what the exchange sells and a few untradeables
 the kit tables wear (the fire cape, the Barrows gloves, the defenders and the like). A Bot knows its `self.loadout` and
-the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team, the
-baseline's: `academy team /app/bot.py fist-of-guthix` says what yours is worth and why one is refused, and `academy
+the bracket (`self.gold`, `self.levels`). A team that breaks a rule, or none, fights as the bracket's anchor team:
+`academy team /app/bot.py fist-of-guthix` says what yours is worth and why one is refused, and `academy
 describe fist-of-guthix` how a loadout is written.
 
 - The bot interface and the rules of grading: `/opt/academy-league/guide.md`. Every column of the view and every option
