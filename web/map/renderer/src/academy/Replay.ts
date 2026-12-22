@@ -72,6 +72,7 @@ const STANDS: Record<string, { full: number; empty: number; dropped: number; at:
 const ROCKS = { at: [[2391, 9501], [2401, 9494], [2409, 9503], [2400, 9512]], whole: 4437, loose: 4438 };
 /** TzKal-Zuk's dormant glyph, the loc on its tile in the arena (Inferno.GLYPH_LOC at Zuk.GLYPH_TEMPLATE), which his fight
  *  takes away as it starts (Zuk.begin) for the Ancestral Glyph, the NPC that slides in front of him. */
+const ZUK = { npc: 9015, blast: 11907, lands: 4 };
 const GLYPH = { npc: 9016, loc: 63411, at: [2270, 5363, 0] };
 /** A projectile: its spot animation, its source and target tiles, whom it flies from and at, its start and end heights
  *  (a quarter of fine units, as the packet carries them), the client cycles until it shows and until it lands, its
@@ -963,6 +964,8 @@ export class Replay {
                     ) ??
                     (all.length === 2 ? all.find((o) => o !== e) : undefined);
                 if (!by) continue;
+                // Zuk's blast lands four ticks after he throws it: any other loss before him is the fighter's own ruby bolt's
+                if (by.id === ZUK.npc && !this.frames[i - ZUK.lands]?.n?.some((o) => o.n === by.n && o.anim === ZUK.blast)) continue;
                 const k = by.id != null ? `#${colName(by.name).text}` : by.n;
                 dealt.set(k, [...(dealt.get(k) ?? []), ...e.hits.map((h) => h.damage)]);
             }
