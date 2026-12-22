@@ -10,23 +10,25 @@ import pytest
 
 from rs_rl import grade as g
 from rs_rl import trading
-from rs_rl.botview import TASKS, Schema
+from rs_rl.botview import TASKS, schema_of
 
 BENCH = pathlib.Path(__file__).resolve().parents[1] / "league" / "bench"
 SEEDS = pathlib.Path(os.environ.get("BENCH_SEEDS", "/nonexistent"))
+ALL = sorted(t for t in (*TASKS, *trading.TASKS) if (BENCH / t / "task.toml").exists())
 MARGIN = 100  # Elo points under the baseline's 1000: the baseline expected to score at least 64% against each
 # Panel bots a task's baseline need not clear by MARGIN, and why. In the team games the lagged copy is its baseline a
 # tick late, and a tick barely counts. Stealing Creation's games are long gathering runs that the seed's arena and
 # rosters decide, and the lag costs nothing measurable: the two rate alike. Clan Wars' knock-outs are a brawl of 40
 # decided by who piles onto whom: a tick late changes no pile, and the copy rates about even with its baseline.
 # A duel is one short fight that the kits and the hits decide: its baseline a tick late, or three, rates 915 to 930.
-EXEMPT = {t: {"lagged"} for t in ("stealing-creation", "clan-wars", "duel-kits", "duel-byok")}
+# An exchange offer rests for hours: ten minutes late costs flip, merch and craft little (973 to 982).
+EXEMPT = {t: {"lagged"} for t in ("stealing-creation", "clan-wars", "duel-kits", "duel-byok", "flip", "merch", "craft")}
 
 
 def panel_ratings(task: str, threads: int = 8) -> dict[str, float]:
     """The task's panel among itself on the private seeds, rated with the baseline at 1000."""
     seeds, _ = g.seeds_of(SEEDS / f"{task}.json")
-    schema = Schema(task)
+    schema = schema_of(task)
     panel = BENCH / task / "tests" / "panel"
     players = g.local_bots(panel, schema, json.loads((panel / "panel.json").read_text())["panel"])
     h2h, _ = g.play_panel(task, players, seeds, threads, kits=g.kits_for(task, seeds))
@@ -35,7 +37,7 @@ def panel_ratings(task: str, threads: int = 8) -> dict[str, float]:
 
 
 @pytest.mark.skipif(not SEEDS.is_dir(), reason="the private seeds are on the host: BENCH_SEEDS=<data_dir>/league/seeds")
-@pytest.mark.parametrize("task", sorted(t for t in TASKS if (BENCH / t / "task.toml").exists()))
+@pytest.mark.parametrize("task", ALL)
 def test_the_baseline_clearly_leads_its_panel_and_the_starter_beats_rando_and_donut(task):
     # Given the task's panel on its private seeds
     # When they play among themselves
@@ -45,9 +47,6 @@ def test_the_baseline_clearly_leads_its_panel_and_the_starter_beats_rando_and_do
              if n != g.BASELINE and n not in EXEMPT.get(task, ()) and x > 1000 - MARGIN}
     assert not close, (task, {n: round(x) for n, x in r.items()})
     assert r["starter"] > max(r["rando"], r["donut"]), (task, {n: round(x) for n, x in r.items()})
-
-
-ALL = sorted(t for t in TASKS if (BENCH / t / "task.toml").exists())
 
 
 @pytest.mark.parametrize("task", ALL)
