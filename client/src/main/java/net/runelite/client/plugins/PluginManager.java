@@ -82,6 +82,8 @@ public class PluginManager
 		net.runelite.client.plugins.cannon.CannonPlugin.class,
 		net.runelite.client.plugins.fairyring.FairyRingPlugin.class,
 		net.runelite.client.plugins.pestcontrol.PestControlPlugin.class,
+		net.runelite.client.plugins.baminigame.BaMinigamePlugin.class, // academy: BegOSRS's Barbarian Assault plugin
+		net.runelite.client.plugins.bacallhighlight.BaCallHighlightPlugin.class, // academy: rugg0064's, beside it
 		net.runelite.client.plugins.keyremapping.KeyRemappingPlugin.class,
 		net.runelite.client.plugins.worldhopper.WorldHopperPlugin.class,
 		net.runelite.client.plugins.questing.QuestingPlugin.class,
