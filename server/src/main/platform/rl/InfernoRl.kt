@@ -240,9 +240,9 @@ object InfernoRl {
         val did = ArrayList<String>()
         val kit = f.kit
         if (kit == null) when (head("consume")) {
-            1 -> if (Duel.click(a, p, BREWS, "Drink")) did.add("brew")
-            2 -> if (Duel.click(a, p, RESTORES, "Drink")) did.add("restore")
-            3 -> if (Duel.click(a, p, BOOSTS, "Drink")) did.add("boost potion")
+            1 -> if (Duel.sip(a, p, BREWS)) did.add("brew")
+            2 -> if (Duel.sip(a, p, RESTORES)) did.add("restore")
+            3 -> if (Duel.sip(a, p, BOOSTS)) did.add("boost potion")
         }
         if (kit == null) when (head("weapon")) {
             1 -> if (piped(p) && Duel.click(a, p, listOf(CROSSBOW), "Wield")) { Duel.click(a, p, listOf(ELYSIAN), "Wear", "Wield"); did.add("crossbow") }

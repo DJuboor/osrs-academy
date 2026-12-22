@@ -1182,9 +1182,9 @@ impl Fight {
             return;
         }
         match a[3] {
-            2 => if let Some((s, id)) = self.p.first_of(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
-            3 => if let Some((s, id)) = self.p.first_of(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
-            4 => if let Some((s, id)) = self.p.first_of(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
+            2 => if let Some((s, id)) = self.p.sip(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
+            3 => if let Some((s, id)) = self.p.sip(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
+            4 => if let Some((s, id)) = self.p.sip(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
             _ => {}
         }
         let points = self.p.prayer_points > 0.0;

@@ -1486,9 +1486,9 @@ impl Fight {
         let heads: [i32; loadout::NHEADS] = if self.lo.own { [0; loadout::NHEADS] } else { std::array::from_fn(|k| a.get(7 + k).copied().unwrap_or(0)) };
         match a[3] {
             _ if !self.lo.own => {}
-            2 => if let Some((s, id)) = self.p.first_of(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
-            3 => if let Some((s, id)) = self.p.first_of(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
-            4 => if let Some((s, id)) = self.p.first_of(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
+            2 => if let Some((s, id)) = self.p.sip(&BREWS) { self.packets.push(Packet::Item(s as u8, id)) },
+            3 => if let Some((s, id)) = self.p.sip(&RESTORES) { self.packets.push(Packet::Item(s as u8, id)) },
+            4 => if let Some((s, id)) = self.p.sip(&BOOSTS) { self.packets.push(Packet::Item(s as u8, id)) },
             _ => {}
         }
         // a gear, item, food or dose click's packet clears the attack the engine has under way: its own click goes in behind them
