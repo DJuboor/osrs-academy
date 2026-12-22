@@ -29,6 +29,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.Shape;
 import net.runelite.api.Client;
 import net.runelite.api.ItemComposition;
 import net.runelite.api.widgets.WidgetItem;
@@ -94,7 +95,10 @@ class ItemIdentificationOverlay extends Overlay
 		}
 
 		graphics.setFont(FontManager.getRunescapeSmallFont());
+		final Shape whole = graphics.getClip();
+		graphics.clip(widgetItem.getClip()); // a half-scrolled row's label ends with its item
 		renderText(graphics, widgetItem.getCanvasBounds(), iden);
+		graphics.setClip(whole);
 	}
 
 	private void renderText(Graphics2D graphics, Rectangle bounds, ItemIdentification iden)

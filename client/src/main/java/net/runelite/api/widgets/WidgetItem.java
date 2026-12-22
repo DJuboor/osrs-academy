@@ -17,4 +17,6 @@ public class WidgetItem
 	int widgetId;
 	/** Where it was drawn on the canvas this frame, null if it wasn't. */
 	Rectangle canvasBounds;
+	/** The part of the canvas it was drawn in (a scrolled bank's rows end at the list's edge), null with the bounds. */
+	Rectangle clip;
 }
