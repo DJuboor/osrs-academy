@@ -1,36 +1,45 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The wilderness baseline: a tank on the Ancient Curses in every bracket, armoured before anything else.
 
-With a million coins it throws poisoned knives, which never run out; with ten million, Morrigan's axes from behind
-Vesta's and Statius's armour; with a hundred million it swings Vesta's longsword under Turmoil and finishes with dragon
-claws and a granite maul; with everything, the same behind a divine spirit shield.
+With a million coins it is a mage in mystic robes; with ten million it throws Morrigan's axes from behind Vesta's and
+Statius's armour; with a hundred million it casts in Ahrim's robes behind a dragonfire shield; with everything it swings
+Vesta's longsword under Turmoil, barrages with Zuriel's staff and finishes with dragon claws and a granite maul.
 
 It prays the Deflect of the swing it expects (the weapon in the opponent's hands, corrected by what its swings turned
 out to be), and flicks to Soul Split on its own swing when the opponent's is not due. It heals with brews and restores
 what they drain, keeps its hitpoints above what the opponent's best swing and a special could take, eats only when a
-sip is not enough, and saves its specials for an opponent they can finish."""
+sip is not enough, and saves its specials for an opponent they can finish.
 
-RANGER = ("stats=1,99,1,99,99,92,59;sets={};items=;food=385x7;combo=3144x2;pots=0,0,0,2,11,5;{};mystic=0;smite=1;"
-          "ammo={};runes=0;book=modern;quests=;curses=1")
-WARRIOR = ("stats={};sets={}/14484/4153;items=;food=385x3;combo=3144x2;pots=3,3,0,0,10,4;boosts=48;eagle=0;mystic=0;"
-           "smite=1;ammo=0x0;runes=0;book=modern;quests=;curses=1")
-CASTER = ("stats=1,80,1,99,99,76,94;sets=5667,6570,6585,13870,7462,11732,2550,13896,13873,11283/20994;items=;food=385x5;"
-          "combo=3144x2;pots=0,0,0,2,10,4;boosts=;eagle=1;mystic=0;smite=0;ammo=5667x1000;runes=0;book=ancient;quests=;curses=1;"
-          "more_runes=560x1300,565x1000,555x500,566x200")
+Where it carries a staff it freezes, and fights from under the frozen: nobody can attack from the tile the other stands
+on, so no style reaches it there. A cast comes round every three ticks, and in, out and the cast take three: it stands
+under between its own casts at no cost, and hurt it stays there to drink back to full, until the ice is about to give.
+Frozen itself with the opponent under it, it drinks as freely, the prayer up against what will step out."""
+
 TEAMS = {
-    # knives in dragonhide: a thousand cost less than six of the axes, and the coins left go to the helm and cape
-    1_000_000: RANGER.format("5667,6570,1712,2503,7462,4131,2550,10828,2497,13734", "boosts=;eagle=1", "5667x1000"),
-    # the axes hit twice as hard; Leech Ranged and Leech Defence go on with them
-    10_000_000: RANGER.format("13883,10499,1712,13887,7462,11732,2550,13896,13873,13736", "boosts=40,42;eagle=0", "13883x97"),
-    100_000_000: CASTER,
-    None: WARRIOR.format("99,99,99,99,99,99,99", "13899,14664,6585,14663,7462,11732,6737,13887,13890,13740"),
+    # its runes come one by one: a caster whose runes come as a set is on the standard book half the time
+    1_000_000: "stats=50,99,1,99,1,95,99;sets=4675,13734,10828,4091,4093,1712,2414,7462,4131,2550;items=;food=385x2;"
+               "combo=3144x2;pots=0,0,0,0,12,8;boosts=;eagle=0;mystic=1;smite=1;ammo=0x0;runes=0;book=ancient;quests=;"
+               "curses=1;more_runes=560x120,565x80,555x120,566x10",
+    # Leech Ranged and Leech Defence go on with the axes
+    10_000_000: "stats=1,99,1,99,99,92,59;sets=13883,10499,1712,13887,7462,11732,2550,13896,13873,13736;items=;"
+                "food=385x7;combo=3144x2;pots=0,0,0,2,11,5;boosts=40,42;eagle=0;mystic=0;smite=1;ammo=13883x97;runes=0;"
+                "book=modern;quests=;curses=1",
+    100_000_000: "stats=50,99,1,99,1,95,99;sets=4675,11283,13896,4712,4714,6585,2414,7462,11732,2550;items=;food=385x2;"
+                 "combo=3144x2;pots=0,0,0,0,12,8;boosts=;eagle=0;mystic=1;smite=1;ammo=0x0;runes=0;book=ancient;quests=;"
+                 "curses=1;more_runes=560x120,565x80,555x120,566x10",
+    None: "stats=99,99,99,99,99,99,99;sets=13899,13740,6585,14663,7462,11732,6737,13887,13890,13896/13867,2414;"
+          "items=14484,4153;food=385x3;combo=3144x1;pots=1,1,0,0,10,4;boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;"
+          "runes=0;book=ancient;quests=;curses=1;more_runes=560x120,565x80,555x120,566x10",
 }
 
 MAGIC, RANGED, MELEE = 1, 2, 3  # an attack's style, the attack head's option and the prayer head's protection from it
 SOUL_SPLIT = 4  # the prayer head's fourth on the curses
 ICE, BLOOD = 1, 2  # the mage head's barrages
 BREW, RESTORE, SUPER_ATTACK, SUPER_STRENGTH, RANGING = 1, 2, 3, 4, 5  # the potion head
+CAST_WAIT = 3  # ticks from one cast to the next
+UNDER, THAW = .8, 3  # the share of its hitpoints that sends it under a frozen opponent to heal, the ticks of ice it leaves before
 CLAWS, MAUL = 3, 4  # the melee head's specials
+STAVES = ("4675", "4710", "13867")
 AXE, KNIFE = "13883", "5667"  # thrown weapons: the axe sits on the melee head, the knife on the ranged one
 STEPS = ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))  # walk 1-8, north first
 
@@ -48,6 +57,8 @@ class Bot:
 
     def __init__(self):
         self.ready = False
+        self.cast_at = -9  # the tick of its last cast
+        self.resting = False  # it stays under the opponent until it is whole
         self.fought = False  # the opponent has swung at it
         self.swung = (0, -9)  # the opponent's last swing: its style and tick
         self.context = None  # what it saw before the opponent's next swing: the weapon's style and its own overhead
@@ -57,12 +68,11 @@ class Bot:
         self.special = (0, 0, 0)  # the special it is waiting on: the option, the tick it was clicked, the energy then
         self.walked = (-9, 0)  # its last walk away: the tick and the walk
         self.refused = [-9] * 8  # by walk, the tick the ground last refused it
-        self.casting = False  # the staff is in its hands: thrown weapons do not come back out of the pack
 
     def setup(self, view):
         s = view.self
         weapon = getattr(self, "loadout", "").partition("sets=")[2].partition(",")[0]
-        self.style = RANGED if weapon in (AXE, KNIFE) else MELEE
+        self.style = MAGIC if weapon in STAVES else RANGED if weapon in (AXE, KNIFE) else MELEE
         self.head = RANGED if weapon == KNIFE else MELEE
         self.caster = "book=ancient" in getattr(self, "loadout", "")
         self.max_hp = round(99 * s.hitpoints_base)
@@ -117,7 +127,8 @@ class Bot:
         return max(8, min(85, top))
 
     def away(self, view):
-        """The walk that leaves the opponent farthest behind, kept inside the levels where the two can fight, 0 when none leaves it farther."""
+        """The walk that leaves the opponent farthest behind, kept inside the levels where the two can fight, 0 when none leaves it
+        farther."""
         o, tick = view.opponent, view.tick
         x, y, level = round(10 * o.dx), round(10 * o.dy), round(41 * view.wild.level)
         if self.walked[0] == tick - 1:
@@ -151,6 +162,8 @@ class Bot:
             attack_first = pots[SUPER_ATTACK] and (not pots[SUPER_STRENGTH] or lost_attack > lost_strength + 2)
             boost, gap = (SUPER_ATTACK, lost_attack) if attack_first else (SUPER_STRENGTH, lost_strength)
             drained = min(99 * s.attack_level - self.attack, 99 * s.strength_level - self.strength)
+        elif self.style == MAGIC:
+            boost, gap, drained = 0, 0, 99 * s.magic_level - 99 * s.magic_base
         else:
             boost, gap = RANGING, self.ranged + 4 + self.ranged // 10 - 99 * s.ranged_level
             drained = 99 * s.ranged_level - self.ranged
@@ -191,7 +204,7 @@ class Bot:
                 act["potion"] = boost
         if hp >= self.max_hp - 4 and prayer < 9 and pots[RESTORE]:
             act["potion"] = RESTORE
-        if kite and 99 * s.magic_level < 94 and pots[RESTORE] and hp >= floor - 9:
+        if (kite or self.freezes(view)) and 99 * s.magic_level < 94 and pots[RESTORE] and hp >= floor - 9:
             act["potion"] = RESTORE  # a barrage asks its whole Magic
 
     def finisher(self, view):
@@ -213,6 +226,35 @@ class Bot:
         self.special = (option, tick, energy) if option > 1 else (0, 0, 0)
         return option
 
+    def freezes(self, view):
+        """Whether ice can hold the opponent by the time this side's next swing goes out."""
+        s, o, f = view.self, view.opponent, view.fight
+        return bool(self.caster and s.ice_barrage_casts > 0 and not o.frozen_ticks and 32 * f.opp_freeze_immunity <= 2)
+
+    def shelter(self, view, act, hp, threat, distance, can_hit, held):
+        """Under a frozen opponent, where none of its swings lands: there to heal, or to sit out one of its swings."""
+        s, o, walk = view.self, view.opponent, view.mask["walk"]
+        wait = round(8 * s.ticks_to_next_attack)
+        if self.style == MAGIC:
+            wait = max(wait, self.cast_at + CAST_WAIT - view.tick)
+        hurt = hp < self.max_hp - 14 and (view.mask["potion"][BREW] or view.mask["food"][1])
+        if s.under_opponent:
+            if held > THAW and (wait > 1 or hurt and (self.resting or hp < UNDER * self.max_hp)):
+                self.resting = hurt and (self.resting or hp < UNDER * self.max_hp)
+                return True
+            self.resting = False
+            if self.style == MAGIC and walk[1]:
+                act["walk"] = self.away(view) or 1 + view.tick % 8  # out, and the cast goes out next tick
+                return True
+            return False  # the attack steps off by itself, a tick ahead of its swing
+        self.resting = False
+        if held <= THAW + distance / 2 or not can_hit or not walk[9] or wait == 0:
+            return False
+        if hurt and hp < UNDER * self.max_hp or wait > 1 and (distance <= 2 or self.style == MAGIC):
+            act["walk"] = 9
+            return True
+        return False
+
     def step(self, view):
         s, o, f, w, mask = view.self, view.opponent, view.fight, view.wild, view.mask
         if not w.in_wild or w.dying or w.opp_dying:
@@ -228,7 +270,7 @@ class Bot:
         walk = mask["walk"]
         threat = self.threat(view, distance)
         can_hit = bool(w.in_range) and distance <= (2.3 if threat == MELEE else 8 if threat == RANGED else 10)
-        if o.frozen_ticks and threat == MELEE and not f.in_melee_range:
+        if s.under_opponent and (s.frozen_ticks or o.frozen_ticks) or o.frozen_ticks and threat == MELEE and not f.in_melee_range:
             can_hit = False
 
         act = {}
@@ -252,7 +294,9 @@ class Bot:
             if walk[1] and s.attacking_opponent:
                 act["walk"] = 1
             return act
-        if s.under_opponent and not s.acts_first and walk[1] and (not f.opp_moving or not f.opp_freeze_immunity):
+        if self.caster and held and self.shelter(view, act, hp, threat, distance, can_hit, held):
+            return act
+        if s.under_opponent and self.style == MAGIC and walk[1] and not held:
             act["walk"] = self.away(view) or 1 + view.tick % 8
             return act
 
@@ -268,12 +312,14 @@ class Bot:
                 if step:
                     act["walk"] = step
                     return act
-        if not cast and (kite or self.casting) and s.ticks_to_next_attack == 0:
+        elif self.freezes(view) and mask["mage"][ICE] and s.ticks_to_next_attack <= .125 and not eating:
+            cast = ICE
+        if not cast and (kite or self.style == MAGIC) and s.ticks_to_next_attack == 0:
             cast = BLOOD if mask["mage"][BLOOD] else ICE if mask["mage"][ICE] and held > 8 else 0
         if cast:
             act["attack"], act["mage"] = MAGIC, cast
-            self.casting = True
-        elif kite or self.casting:
+            self.cast_at = view.tick
+        elif kite or self.style == MAGIC:
             if not kite and distance > 9 and walk[9]:
                 act["walk"] = 9
             return act

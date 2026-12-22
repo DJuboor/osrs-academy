@@ -274,7 +274,7 @@ class Bot:
 
         if self.caster and held and self.shelter(view, act, hp, threat, distance, can_hit, held):
             return act
-        if s.under_opponent and not held and walk[1] and not f.opp_moving:
+        if s.under_opponent and self.style == MAGIC and walk[1] and not held:
             act["walk"] = self.away(view) or 1 + view.tick % 8
             return act
 
