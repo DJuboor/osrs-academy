@@ -159,7 +159,8 @@ val INFERNO_OBJS = listOf(
  */
 val INFERNO_REGIONS = listOf(
     OsrsRegion(9043, firstLoc = 63420, maxLocs = 80, firstModel = 71000, environment = 9551, extra = setOf(30284, 30285, 30286, 30287),
-        ids = mapOf(30284 to 63400, 30285 to 63401, 30286 to 63402, 30287 to 63403, 30283 to 63410, 30338 to 63411)), // the Fight Cave's
+        ids = mapOf(30284 to 63400, 30285 to 63401, 30286 to 63402, 30287 to 63403, 30283 to 63410, 30338 to 63411),
+        square = (30284..30287).associateWith { 3 }), // the Fight Cave's
     OsrsRegion(9807, firstLoc = 63500, maxLocs = 50, firstModel = 71200, environment = 9808, ids = mapOf(30266 to 63413)),
     OsrsRegion(10063, firstLoc = 61900, maxLocs = 50, firstModel = 71400, environment = 9808),
     OsrsRegion(9808, firstLoc = 63550, maxLocs = 50, firstModel = 71600, ids = mapOf(30352 to 63412), shows = mapOf(30352 to 30282), // the mouth as its Jump-in default

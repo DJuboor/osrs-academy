@@ -22,13 +22,14 @@ import java.nio.file.Path
  * none of OSRS's varbits. Floors keep their ids, which both games share, but for one this cache hasn't got or has
  * in another colour, which takes 530's nearest. The port is rebuilt from the files each run, so rerunning is a no-op.
  * [extra] ports OSRS locs the square does not place (ones the content spawns), into [ids] like the rest; [shows] has a
- * multiloc shown as another of its children (or its default) than the first.
+ * multiloc shown as another of its children (or its default) than the first. [square] makes a loc that many tiles a side:
+ * one OSRS defines as a single tile and lets the monster standing in it block the rest.
  * With [rects] (world tiles, x by y) only those rectangles are OSRS's, every plane's tiles and the locs placed there
  * (by their south-west tile), and the rest of this cache's square is kept as it was, its environment too: a merge
  * into a square both games have, rebuilt from 530's tiles outside the rectangles each run, so rerunning is a no-op.
  */
 data class OsrsRegion(val region: Int, val firstLoc: Int, val firstModel: Int, val maxLocs: Int = 100, val locs: Map<Int, Int> = emptyMap(), val ids: Map<Int, Int> = emptyMap(), val from: Int = region,
-    val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null)
+    val environment: Int? = null, val planes: Set<Int>? = null, val extra: Set<Int> = emptySet(), val shows: Map<Int, Int> = emptyMap(), val square: Map<Int, Int> = emptyMap(), val rects: List<Pair<IntRange, IntRange>>? = null)
 
 val OSRS_REGIONS = listOf(
     // the Ancient Prison (content.boss.nex): OSRS's own, in place of the Corporeal Beast's cave; its ancient barrier and
@@ -398,6 +399,7 @@ fun editOsrsRegions(root: Path, dryRun: Boolean) {
                 val id = locIds.getValue(osrs)
                 val b = OsrsMap.translate(file("loc/${shown(osrs)}.dat"), modelIds::getValue, ByteArrayOutputStream(),
                     anim = { seqs[it] ?: error("OSRS loc $osrs: its seq $it is in neither OSRS_LOC_ANIMS nor NEW_ANIMS") })!!
+                    .let { d -> port.square[osrs]?.let { n -> d.copyOf(d.size - 1) + byteArrayOf(14, n.toByte(), 15, n.toByte(), 0) } ?: d }
                 if (bytes(LOCS, id ushr 8, id and 0xff)?.contentEquals(b) == true) continue
                 changed++
                 // an id the content names ([ids]) was put on the archive's end as a new loc is, the gap below it held
