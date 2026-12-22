@@ -9,18 +9,24 @@ game's projectile line) and where a step lands (`route`, the game's walk).
 
 Hunted: takes and wields a stone and runs to the house the hunter is farthest from, where a packet still pays. There
 it plays from a table worked out as the file loads (`hiding`): for each tile of its own and of the hunter's, the ticks
-a step there can expect to stay out of the hunter's line, against a hunter that comes for it and now and then takes its
-best step. Each tick it takes the step worth most: it stands while the hunter is far, goes round the house ahead of a
-hunter that comes round, and walks while a walk is worth enough, which restores its run energy. With no step worth
-taking it passes the house's barrier; inside it comes out once the tile outside is worth it, and takes the portal to
-another house once waiting has cost more than the portal does. It prays against the hunter's bow, else its staff,
-else its melee, bandages as soon as none of a bandage is wasted, and keeps the tele-orb for a freeze in the hunter's
-line with no barrier to pass.
+a step there can expect to stay out of the hunter's line, against a hunter that comes for it and now and then takes
+its best step. Each tick it takes the step worth most: it stands while the hunter is far, goes round the house ahead
+of a hunter that comes round, and walks while a walk is worth enough, which restores its run energy. With ticks to
+spare it prefers the tiles nearer the Fist, whose packets are richer, and with the hunter far off it goes out to the
+Fist itself or changes houses. Tired of a house, it breaks for another while the walls hide it, so the two do not lap
+one for long. With no step worth taking it passes the house's barrier. It sits there a few ticks: a house gathers
+nothing and lets it out only by the door it came in, so each tick it asks less of the tile outside, and when that is
+still in the hunter's line it takes the portal to another house. It prays against the blade beside it, else the
+hunter's bow, else its staff, bandages as soon as none of a bandage is wasted, and keeps the tele-orb for a freeze in
+the hunter's line with no barrier to pass.
 
-Hunter: with a clear line in reach it freezes the hunted with ice barrage, then attacks with the style the hunted is
-not protecting, a shot between two casts. Without a line it steps to the tile that sees most of where the hunted can
-be next, and otherwise lets the attack path round the house. With the hunted inside a house it goes to the Fist, the
-middle of the four. It keeps its bandages for its own round as the hunted."""
+Hunter: a bow with the Ancient book, a crossbow in armour or a blade with the Ancient book (BUILDS), one drawn a
+bracket. With a clear line in reach it freezes a hunted that has no barrier beside it to slip through, then attacks with
+the style the hunted is not protecting, a shot between two casts; a blade runs in on one in ice, its special first.
+Without a line it steps to the tile that sees most of where the hunted can be next, and otherwise lets the attack path
+round the house. With the hunted inside a house it goes to the Fist, the middle of the four. It keeps its bandages for
+its own round as the hunted."""
+import random
 from functools import lru_cache
 
 import numpy as np
@@ -49,13 +55,48 @@ RISK = 0.2  # the weight of the hunter's best step in the table
 CAUGHT = -4.0  # seen where no barrier is in reach, in the table's ticks
 ENTER = 1.5  # the hunted passes a barrier when its best step is worth under this many ticks
 CALM = 8.0  # and walks, its run energy restoring, while a walked step is worth this many
-LEAVE = 6.0  # and comes out when the tile outside is worth this many
-PACKET = 3  # charges a tick the stone gathers at a house
-KITS = {
-    1_000_000: ("1,99,1,99,99,52,99", "11235,10499,1712,2503,2497,7460,10828,10958,2550/1381,577,4093,4089,2414,4117,9731", "11229x32"),
-    10_000_000: ("1,99,1,99,99,52,99", "9185,6524,6570,6585,13870,13873,7462,10828,10958,6733/6914,7399,4093,3755,2414,4117,9731,6731", "9244x210"),
-    100_000_000: ("1,99,1,99,99,52,99", "11235,10499,6585,13870,13873,13876,7462,2577,6733/6914,13858,13861,13864,2414,6920,6889,6731", "11229x350"),
-    None: ("99,99,99,99,99,99,99", "9185,10499,6585,13870,13873,13876,6733,2577,13736,16013", "9244x60"),
+LEAVE = 6.0  # and comes out when the tile outside is worth this many, fewer with each tick it has waited
+SPARE = 4.0  # the ticks out of sight past which a richer packet counts
+DARE = 12  # it gathers at the Fist with the hunter this far from there and from itself
+PATIENCE = 10  # the ticks it waits in a house at most
+HOP = 12  # it changes houses with the hunter this far off
+REST = 25  # and this many ticks after its last change
+TIRED, NEAR = 30, 6  # or after this many at one, once the walls hide it with the hunter this far off
+RICHER = 1.0  # what a charge more a packet is worth in the table's ticks, where it has a few to spare
+SPECIALS = (3, 5)  # the melee head's: claws, the dragon dagger
+MAXED = "99,99,99,99,99,99,99"
+STAFF, PLAIN = "boosts=;mystic=1;book=ancient", "boosts=;mystic=0;book=modern"
+BLADE, PIETY = "boosts=14,15;mystic=1;book=ancient", "boosts=26;mystic=1;book=ancient"
+
+
+def kit(stats, sets, book, ammo="0x0"):
+    return (f"stats={stats};sets={sets};items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;eagle={int(ammo != '0x0')};smite=0;"
+            f"ammo={ammo};runes=0;quests=;{book}")
+
+
+# a bracket's cash stack -> its players, one drawn for the team: a bow with the Ancient book, a crossbow in armour, a
+# blade with the Ancient book. Both books' spells go out from an ancient staff or Zuriel's.
+BUILDS = {
+    1_000_000: (
+        kit("50,55,1,99,99,52,94", "11235,10499,1712,2503,2497,7460,10828,10958,2550/4675,577,2414,4117,9731", STAFF, "11229x32"),
+        kit("1,99,1,99,99,70,81", "9185,1201,10499,1704,2503,2497,7462,3749,4131,2550", PLAIN, "9243x240"),
+        kit("70,60,83,99,1,43,94", "4587,8850,10551,1079,3751,6570,1704,7462,4131,2550/4675,7399,7398/5698", BLADE.replace("mystic=1", "mystic=0")),
+    ),
+    10_000_000: (
+        kit("50,78,1,99,83,45,94", "9185,6524,10499,6585,13870,13873,7462,10828,11732,6733/4675,7399,7398,2414,9731", STAFF, "9244x210"),
+        kit("1,99,1,99,99,70,81", "9185,6524,10499,6585,13870,13873,7462,13876,11732,6733", PLAIN, "9244x240"),
+        kit("70,60,81,99,1,45,94", "4151,8850,10551,4087,10828,6570,6585,7462,11732,6735/4675,6916,6924/5698", BLADE),
+    ),
+    100_000_000: (
+        kit("50,78,1,99,83,45,94", "11235,10499,6585,13870,13873,13876,7462,2577,6733/4675,20978,20974,2414,6889", STAFF, "11212x350"),
+        kit("1,99,1,99,99,70,81", "9185,11283,10499,6585,11720,11722,7462,11718,2577,6733", PLAIN, "9244x240"),
+        kit("78,78,55,99,1,45,94", "13899,14671,11724,11726,10828,6570,6585,7462,11732,6737/13867,13858,13861,2414,6889/14484", BLADE),
+    ),
+    None: (
+        kit(MAXED, "16012,16307,14663,6585,13870,13873,16013,14664,2577,6733/13867,16010,16011", STAFF, "9244x240"),
+        kit(MAXED, "11235,10499,6585,11720,11722,11718,16013,2577,6733", PLAIN, "11212x350"),
+        kit(MAXED, "16301,16304,16007,16008,16006,6570,6585,7462,11732,6737/13867,16308,16010,16011/14484", PIETY),
+    ),
 }
 
 
@@ -124,6 +165,12 @@ def land(at, move, steps):
     return walk(at, (at[0] + DIRS[move - 1][0], at[1] + DIRS[move - 1][1]), steps)
 
 
+def packet(at):
+    """The charges a packet brings on a tile."""
+    far = max(abs(at[0]), abs(at[1]))
+    return next(c for d, c in ((3, 28), (8, 21), (16, 15), (24, 10), (32, 6), (99, 3)) if far <= d)
+
+
 def within(a, b, reach):
     return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 <= reach * reach
 
@@ -185,15 +232,13 @@ class Bot:
         self.bow = self.armed = False  # whether the hunter has held a bow, and a bow or a staff
         self.going = False  # whether the hunted's last walk has tiles left
         self.hurry = True  # whether to run again once it can
-        self.sat = 0  # ticks in a house
+        self.sat = 0  # ticks in this house
+        self.moved = 0  # the tick it last set out for another house
         self.cast = -9  # the tick of the hunter's last spell
         self.was = None  # where the hunted stood a tick ago
 
     def team(self, gold, levels, seats):
-        stats, sets, ammo = KITS[gold]
-        book = "ancient" if "/" in sets else "modern"
-        return [f"stats={stats};sets={sets};items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=1;"
-                f"mystic={int('/' in sets)};smite=0;ammo={ammo};runes=0;book={book};quests="]
+        return [random.choice(BUILDS[gold])]
 
     def step(self, view):
         s, o, g, mask = view.self, view.opponent, view.game, view.mask
@@ -225,7 +270,8 @@ class Bot:
         fog = mask["fog"]
         self.bow |= o.weapon_ranged > 0.5
         self.armed |= o.weapon_ranged > 0.5 or o.weapon_magic > 0.5
-        self.pray(view, a, (2 if self.bow else 1 if self.armed else 3) if cheb(me, foe) <= REACH + 6 else 0)
+        blade = o.weapon_melee > 0.5 and cheb(me, foe) <= 3 or not self.armed
+        self.pray(view, a, (3 if blade else 2 if self.bow else 1) if cheb(me, foe) <= REACH + 6 else 0)
         if fog[5] and s.hitpoints <= view.build.hitpoints - 15 / 99:
             a["fog"] = 5
         worth = HIDE[REACH + 1 if self.armed else 2]
@@ -240,8 +286,14 @@ class Bot:
             elif mask["move"][11]:
                 a["move"] = 11
             return
+        # with the hunter this far from the Fist, out to it for its packets, and back to a house as it comes
+        if not s.frozen and cheb(foe, (0, 0)) >= DARE and cheb(me, foe) >= DARE and cheb(me, (0, 0)) <= 16:
+            self.house = None
+            if cheb(me, (0, 0)) > 2 and mask["move"][9]:
+                a["move"] = 9
+            return
         if self.house is None:  # the house the hunter is farthest from, for its own way there
-            self.house = min(HOUSES, key=lambda h: cheb(me, h) - cheb(foe, h))
+            self.house, self.moved = min(HOUSES, key=lambda h: cheb(me, h) - cheb(foe, h)), view.tick
         hx, hy = self.house
         spot, him = MINE.get((me[0] - hx, me[1] - hy)), HIS.get((foe[0] - hx, foe[1] - hy))
         steps = 2 if s.running > 0.5 or fog[7] else 1
@@ -256,16 +308,21 @@ class Bot:
             if spot is None and fog[6] and cheb(foe, (0, 0)) >= 14 and cheb(me, foe) <= REACH + 2:
                 a["fog"] = 6
             return
+        if not held and self.hop(view, me, foe):
+            return self.hunted(view, a, me, foe)
         # at the house: the step worth most, standing still when that is as good; a walk while a walk is worth enough
-        stay = worth[spot, him] + 0.05 if held or not self.going else -9.0
+        def pays(k, to):  # the ticks out of sight, and where there are some to spare the richer packets nearer the Fist
+            return worth[k, him] + (RICHER * (packet(to) - 15) if worth[k, him] > SPARE else 0)
+
+        stay = pays(spot, me) + 0.05 if held or not self.going else -9.0
 
         def choose(steps):
             best, most = 0, stay
             for move in range(1, 9):
                 to = land(me, move, steps)
                 k = MINE.get((to[0] - hx, to[1] - hy))
-                if k is not None and to != me and worth[k, him] > most:
-                    best, most = move, worth[k, him]
+                if k is not None and to != me and pays(k, to) > most:
+                    best, most = move, pays(k, to)
             return best, most
 
         best, most = (0, stay) if held else choose(steps)
@@ -281,22 +338,36 @@ class Bot:
         else:
             self.going = False
 
+    def hop(self, view, me, foe):
+        """Whether it sets out for another house: the hunter far enough off to be outrun, or a long while at this one and
+        the hunter behind its walls."""
+        here = view.tick - self.moved
+        off = cheb(me, foe) >= HOP and here >= REST or here >= TIRED and cheb(me, foe) >= NEAR and not sight(foe, me)
+        if not off or view.self.run_energy < 0.3:
+            return False
+        lead = {h: cheb(foe, h) - cheb(me, h) for h in HOUSES if h != self.house}
+        best = max(lead, key=lead.get)
+        if lead[best] < 0:
+            return False
+        self.house, self.moved = best, view.tick
+        return True
+
     def inside(self, view, a, me, foe, worth):
-        """In a house: out when the tile outside is worth it; by the portal once waiting for that has cost more than
-        the portal's twentieth of the charges, later with the hunter at the Fist, where one warp in five lands."""
-        s, g, fog = view.self, view.game, view.mask["fog"]
+        """In a house: out by the door it came in once the tile outside is worth it, less with each tick it has waited;
+        with none after PATIENCE ticks, the portal to another house, a twentieth of the charges."""
+        fog = view.mask["fog"]
         hx, hy = self.house = min(HOUSES, key=lambda h: cheb(me, h))
         self.sat += 1
         self.going = False
-        out, him = (3 * me[0] - 2 * hx, 3 * me[1] - 2 * hy), HIS.get((foe[0] - hx, foe[1] - hy))
-        if s.frozen * 16 > max(0, cheb(foe, out) - REACH) / 2:  # a freeze outlasts the hunter's way here
-            return
-        if him is None or worth[MINE[out[0] - hx, out[1] - hy], him] >= LEAVE:
-            if fog[3]:
-                a["fog"] = 3
-        elif fog[4] and self.sat * PACKET > g.my_charges * 5000 / 20 + (30 if cheb(foe, (0, 0)) < 12 else 0):
+        out, him = (3 * (me[0] - hx), 3 * (me[1] - hy)), HIS.get((foe[0] - hx, foe[1] - hy))
+        if view.self.frozen * 16 > max(0, cheb(foe, (hx + out[0], hy + out[1])) - REACH) / 2:
+            return  # a freeze outlasts the hunter's way here
+        cover = FAR if him is None else worth[MINE[out], him]
+        if cover >= max(ENTER, LEAVE * (1 - self.sat / PATIENCE)):
+            a["fog"] = 3
+        elif self.sat >= PATIENCE and fog[4]:
             a["fog"] = 4
-            self.house, self.sat = None, 0
+            self.house, self.sat, self.moved = None, 0, view.tick
 
     # ---- the hunter ----
 
@@ -318,10 +389,17 @@ class Bot:
         moved = (foe[0] - self.was[0], foe[1] - self.was[1]) if self.was else (0, 0)
         self.was = foe
         reach = REACH if attack[1] else 7
+        magic = b.magic_hit_chance * b.magic_max_hit * (0.6 if o.protect_magic > 0.5 else 1)
+        ranged = b.ranged_hit_chance * b.ranged_max_hit * (0.6 if o.protect_missiles > 0.5 else 1)
+        blade = b.melee_hit_chance * b.melee_max_hit * (0.6 if o.protect_melee > 0.5 else 1)
+        # a blade for one in ice for longer than the way to it, or beside it; its special on the first swings that land
+        if attack[3] and blade > max(magic, ranged) and (o.frozen * 16 > cheb(me, foe) / 2 or cheb(me, foe) <= 1 and not (attack[1] and mage[1])):
+            a["attack"] = 3
+            a["melee"] = next((k for k in SPECIALS if mask["melee"][k]), 1) if cheb(me, foe) <= 1 and o.protect_melee < 0.5 else 1
+            return
         if sight(me, foe) and within(me, foe, reach):
-            magic = b.magic_hit_chance * b.magic_max_hit * (0.6 if o.protect_magic > 0.5 else 1)
-            ranged = b.ranged_hit_chance * b.ranged_max_hit * (0.6 if o.protect_missiles > 0.5 else 1)
-            freeze = attack[1] and mage[1] and o.frozen <= 0
+            beside = any(cheb(foe, (hx + dx, hy + dy)) <= 1 for hx, hy in HOUSES for dx, dy in DOORS)  # a barrier: ice does not bar it
+            freeze = attack[1] and mage[1] and o.frozen <= 0 and not beside
             if attack[1] and (freeze or not attack[2] or (magic > ranged and view.tick - self.cast >= 5)):
                 a["attack"], a["mage"] = 1, 1 if freeze or not mage[2] else 2
                 self.cast = view.tick
@@ -344,5 +422,7 @@ class Bot:
             a["attack"] = 2
         elif attack[1]:
             a["attack"], a["mage"] = 1, 1
+        elif attack[3]:
+            a["attack"], a["melee"] = 3, 1
         elif mask["move"][9]:
             a["move"] = toward(me, foe, 2)
