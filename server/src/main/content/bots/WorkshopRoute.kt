@@ -4,11 +4,15 @@ import core.game.bots.Script
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
+import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
 import core.game.world.repository.Repository
 import platform.agent.nav.Nav
 import platform.bots.minigames.Scan
+
+private const val NO_WAY = "workshop:no-way"
+private const val NO_WAY_TICKS = 100
 
 /** Re-evaluate after each trip. A closed door, depletion or a player taking the anvil can change the next leg. */
 internal fun Player.atWorkshop(centre: Location, radius: Int, matches: (Scenery) -> Boolean): Scenery? {
@@ -23,7 +27,10 @@ internal fun Player.atWorkshop(centre: Location, radius: Int, matches: (Scenery)
         faceLocation(station.location)
         return station
     }
-    if (Nav.planner != null) Nav.travel(this, station.location, reach = 1, run = true)
+    // no way there from here (penned in, a door shut on it): a search that finds none costs over a second, so not again at once
+    if (Nav.planner != null) { if (getAttribute(NO_WAY, 0) <= GameWorld.ticks) Nav.travel(this, station.location, reach = 1, run = true).thenAccept {
+        if (it.result != "arrived" && it.result != "in_progress") setAttribute(NO_WAY, GameWorld.ticks + NO_WAY_TICKS)
+    } }
     else if (location.z == centre.z) Pathfinder.find(this, station.location).walk(this)
     return null
 }
