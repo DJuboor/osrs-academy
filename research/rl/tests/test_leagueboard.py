@@ -146,8 +146,12 @@ def test_claude_codes_cost_is_its_own_logs_requests_each_priced_by_its_model_its
 
 
 def test_a_session_that_died_of_the_harness_or_the_provider_is_listed_but_never_rated(tmp_path, monkeypatch):
-    # Given two sessions on jad, one ended by the provider's rate limit, and a row whose only session was throttled
+    # Given two sessions on jad, one told its plan is three quarters used and one ended by the provider's rate limit, and
+    # a row whose only session was throttled
     trial(tmp_path, "a", "jad", "claude-opus-5-5", "max")
+    (tmp_path / "a" / "jad__x" / "agent").mkdir()
+    (tmp_path / "a" / "jad__x" / "agent" / "claude-code.txt").write_text(
+        json.dumps({"type": "rate_limit_event", "rate_limit_info": {"status": "allowed_warning"}}) + "\n")
     trial(tmp_path, "b", "jad", "claude-opus-5-5", "max")
     r = json.loads((tmp_path / "b" / "jad__x" / "result.json").read_text())
     (tmp_path / "b" / "jad__x" / "result.json").write_text(json.dumps(r | {"exception_info": {"exception_type": "ApiRateLimitError"}}))

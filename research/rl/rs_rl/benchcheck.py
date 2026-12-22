@@ -45,15 +45,15 @@ INFRA = {"ApiRateLimitError", "ApiUsageLimitError", "ApiInternalServerError", "A
 
 
 def throttled(trial: Path) -> bool:
-    """Whether Claude Code's plan refused or throttled a session's requests (a rate_limit_event not "allowed" in its
-    output)."""
+    """Whether Claude Code's plan refused or throttled a session's requests (a rate_limit_event neither "allowed" nor
+    "allowed_warning", which says only that the plan is three quarters used, in its output)."""
     f = trial / "agent" / "claude-code.txt"
     if not f.is_file():
         return False
     for line in f.read_text(errors="replace").splitlines():
         if '"rate_limit_event"' in line:
             try:
-                if (json.loads(line).get("rate_limit_info") or {}).get("status", "allowed") != "allowed":
+                if not (json.loads(line).get("rate_limit_info") or {}).get("status", "allowed").startswith("allowed"):
                     return True
             except ValueError:
                 continue
