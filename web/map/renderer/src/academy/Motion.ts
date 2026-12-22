@@ -207,7 +207,9 @@ export class Mover {
             this.catchupTicks = 0;
             return;
         }
-        if (this.seqId !== -1 && this.seqDelay === 0) {
+        // held no further than a run's step behind: a fighter that shoots again before its shot's sequence ends would never
+        // leave its tile, while the recording walks on
+        if (this.seqId !== -1 && this.seqDelay === 0 && this.queueSize <= 2) {
             const seq = this.types.seq(this.seqId);
             if (seq) {
                 if (this.seqMovementSteps > 0 && looptype(seq) === 0) {
