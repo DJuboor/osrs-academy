@@ -29,6 +29,7 @@ public class GateInteraction extends PluginInteraction {
 
     public boolean handleGate(Player player, Node node){
         if (content.quest.landofthegoblins.LotgListeners.hemensterGate(player, node.asScenery())) return true; // academy: Land of the Goblins' whitefish
+        if (player.getLocation().getX() <= node.getLocation().getX()) return false; // academy: the pass is asked for on the way in; anyone already inside may leave
         if(!player.getAttribute("fishing_contest:pass-shown",false) || player.getQuestRepository().getStage(Quests.FISHING_CONTEST) < 10) {
             player.getPulseManager().run(new MovementPulse(player, node.asScenery().getLocation().transform(1, 0, 0)) {
                 @Override

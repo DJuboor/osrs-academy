@@ -214,7 +214,9 @@ public final class ClimbActionHandler {
      */
     public static Scenery getLadder(Scenery object, boolean down) { // academy: public, so the route planner reads where a ladder leads
         int mod = down ? -1 : 1;
-        Scenery ladder = RegionManager.getObject(object.getLocation().transform(0, 0, mod));
+        int plane = object.getLocation().getZ() + mod;
+        boolean floor = plane >= 0 && plane <= 3; // academy: there is no floor under the ground one, nor over the top one (the plane wrapped round: the Astral ground stairs offered a way down to the roof)
+        Scenery ladder = floor ? RegionManager.getObject(object.getLocation().transform(0, 0, mod)) : null;
         if (ladder == null || !isLadder(ladder)) {
             if (ladder != null && ladder.getName().equals(object.getName())) {
                 ladder = RegionManager.getObject(ladder.getLocation().transform(0, 0, mod));
@@ -222,7 +224,7 @@ public final class ClimbActionHandler {
                     return ladder;
                 }
             }
-            ladder = findLadder(object.getLocation().transform(0, 0, mod));
+            ladder = floor ? findLadder(object.getLocation().transform(0, 0, mod)) : null;
             if (ladder == null) {
                 ladder = RegionManager.getObject(object.getLocation().transform(0, mod * -6400, 0));
                 if (ladder == null) {
@@ -237,21 +239,25 @@ public final class ClimbActionHandler {
     }
 
     /**
-     * Finds a ladder (by searching a 10x10 area around the given location).
+     * Finds the ladder nearest the given location, within 5 tiles.
      *
      * @param l The location.
      * @return The ladder.
      */
-    private static Scenery findLadder(Location l) {
+    private static Scenery findLadder(Location l) { // academy: the nearest, not the first of the search: where two stairs stand close together (Dorgesh-Kaan) one of them led to the other's landing
+        Scenery best = null;
+        int bestDistance = Integer.MAX_VALUE;
         for (int x = -5; x < 6; x++) {
             for (int y = -5; y < 6; y++) {
                 Scenery object = RegionManager.getObject(l.transform(x, y, 0));
-                if (object != null && isLadder(object)) {
-                    return object;
+                int distance = x * x + y * y;
+                if (object != null && distance < bestDistance && isLadder(object) && getDestination(object) != null) {
+                    best = object;
+                    bestDistance = distance;
                 }
             }
         }
-        return null;
+        return best;
     }
 
     // academy: the nearest ladder within the radius, for the wider dungeon-offset pass of getLadder
