@@ -175,7 +175,7 @@ class KernelInfernoGoldenTest {
         val f = run?.zuk; val z = f?.zuk
         val glyph = f?.glyph
         fun victim(n: NPC) = when (val v = n.properties.combatPulse.getVictim()) { null -> "-"; q -> "p"; glyph -> "g"; else -> v.id.toString() }
-        val npcs = run?.let { (it.monsters + (f?.minions ?: emptyList()) + listOfNotNull(z)).distinct().filter { n -> n.isActive } }
+        val npcs = run?.let { (it.monsters + (f?.minions?.filter { n -> f.alive(n) } ?: emptyList()) + listOfNotNull(z)).distinct().filter { n -> n.isActive } }
             ?.joinToString(";") { n -> "${n.id}:${n.skills.lifepoints}:${n.location.x - base.x}:${n.location.y - base.y}:${victim(n)}" }?.ifEmpty { "-" } ?: "-"
         val fight = if (f == null) "-" else listOf(z?.skills?.lifepoints ?: 0, f.nextAttack - t, glyph?.let { it.location.x - base.x } ?: -1, f.glyphDir, f.glyphPause,
             f.setAt - t, if (f.setPaused) 1 else 0, if (f.jadCalled) 1 else 0, if (f.enraged) 1 else 0).joinToString(",")
@@ -211,7 +211,7 @@ class KernelInfernoGoldenTest {
         val all = listOf(Inferno.NIB, Inferno.MEJRAH, Inferno.AK, Inferno.AK_MEJ, Inferno.AK_XIL, Inferno.AK_KET, Inferno.IMKOT, Inferno.XIL, Inferno.ZEK,
             Inferno.JAD, Inferno.HURKOT, Inferno.SUPPORT).map { g.monster(it) }
         for (n in all) out.append(g.npcData(n))
-        for (n in all) out.append("death ${n.id} ${n.properties.deathAnimation.duration.let { if (it < 1 || it > 30) 6 else it }}\n")
+        for (n in all + listOf(Inferno.ZUK_XIL, Inferno.ZUK_ZEK, Inferno.ZUK_JAD, Inferno.ZUK_HURKOT, Inferno.MEJJAK).map { g.monster(it) }) out.append("death ${n.id} ${n.properties.deathAnimation.duration.let { if (it < 1 || it > 30) 6 else it }}\n")
         val rng = java.util.Random(107L)
         val range = core.game.node.entity.combat.CombatStyle.RANGE.swingHandler; val melee = core.game.node.entity.combat.CombatStyle.MELEE.swingHandler
         val magic = core.game.node.entity.combat.CombatStyle.MAGIC.swingHandler

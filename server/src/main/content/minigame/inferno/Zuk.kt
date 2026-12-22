@@ -8,6 +8,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -22,12 +23,13 @@ import content.minigame.inferno.Inferno.seq
 
 /**
  * Wave 69, TzKal-Zuk (OSRS wiki): 1,200 hitpoints, hit only by ranged and magic. Every 10 ticks (7 once enraged) a
- * typeless blast of 0-148 at the player, stopped by the Ancestral Glyph sliding east and west in front of him (1 tile a
- * tick, a 5-tick pause at each end) when the player stands behind it. Every 350 ticks a Jal-Xil and a Jal-Zek; at 600
- * hitpoints that timer pauses and gains 175 ticks, to run again when JalTok-Jad comes at 480 (its 3 Yt-HurKot at half its
+ * typeless blast of 0-148 at the player, its accuracy and their defence each the average of ranged's and magic's, stopped
+ * by the Ancestral Glyph sliding east and west in front of him (first either way, 1 tile a tick, a 5-tick pause at each
+ * end) when the player stands behind it, where the wave puts them. A Jal-Xil and a Jal-Zek come 72 ticks in, then every
+ * 350, each still a moment as it comes; at 600 hitpoints that timer pauses and gains 175 ticks, to run again when JalTok-Jad comes at 480 (its 3 Yt-HurKot at half its
  * hitpoints). The Zuk wave's monsters go for the glyph (600 hitpoints against them) until the player hits them. At 240
- * he enrages and four Jal-MejJak heal him 15-24 every 3 ticks until the player hits them, after which they rain lava in
- * front of them (5-10 to the 3x3 it lands on). His death takes all of them with him.
+ * he enrages and four Jal-MejJak heal him 15-24 every 3 ticks until the player hits them, after which nothing hurts them
+ * for a moment and they rain lava in front of them, three at a time (5-10 to the 3x3 each lands on). His death takes all of them with him.
  */
 class ZukFight(val run: InfernoRun) {
     var zuk: NPC? = null
@@ -80,7 +82,13 @@ class ZukFight(val run: InfernoRun) {
         z.animate(Animation(seq(7563)))
         zuk = z
         nextAttack = now + 14
-        setAt = now + SET_EVERY
+        setAt = now + FIRST_SET
+        dir = if (RandomFunction.random(2) == 0) 1 else -1
+        val p = run.player
+        p.properties.combatPulse.stop()
+        p.pulseManager.clear()
+        p.walkingQueue.reset()
+        p.properties.teleportLocation = local(START.first, START.second)
     }
 
     fun alive(n: NPC?) = n != null && run.alive(n)
@@ -97,12 +105,12 @@ class ZukFight(val run: InfernoRun) {
             jadCalled = true
             if (setPaused) setAt += now - pausedAt
             setPaused = false
-            minion(Inferno.ZUK_JAD, local(JAD_AT.first, JAD_AT.second))
+            minion(Inferno.ZUK_JAD, local(JAD_AT.first, JAD_AT.second), 7)
         }
         if (!setPaused && now >= setAt) {
             setAt = now + SET_EVERY
-            minion(Inferno.ZUK_XIL, local(XIL_AT.first, XIL_AT.second))
-            minion(Inferno.ZUK_ZEK, local(ZEK_AT.first, ZEK_AT.second))
+            minion(Inferno.ZUK_XIL, local(XIL_AT.first, XIL_AT.second), 9)
+            minion(Inferno.ZUK_ZEK, local(ZEK_AT.first, ZEK_AT.second), 7)
         }
         if (!enraged && hp <= 240) enrage()
         if (now >= nextAttack) attack(z)
@@ -164,14 +172,30 @@ class ZukFight(val run: InfernoRun) {
             return
         }
         Projectile.create(z, p, Inferno.ZUK_BLAST, 120, 40, 30, delay * 30 - 30).send()
-        p.impactHandler.manualHit(z, RandomFunction.random(MAX_HIT + 1), HitsplatType.NORMAL, delay)
+        p.impactHandler.manualHit(z, if (lands(z, p)) RandomFunction.random(MAX_HIT + 1) else 0, HitsplatType.NORMAL, delay)
     }
 
-    private fun minion(id: Int, at: Location): NPC {
+    /** The blast's one roll (OSRS wiki, TzKal-Zuk): his ranged and magic accuracy averaged, against the player's ranged and magic defence averaged. */
+    private fun lands(z: NPC, p: Player): Boolean {
+        val own = z.properties.attackStyle
+        var attack = 0; var defence = 0
+        for ((style, bonus) in listOf(CombatStyle.RANGE to WeaponInterface.BONUS_RANGE, CombatStyle.MAGIC to WeaponInterface.BONUS_MAGIC)) {
+            z.properties.attackStyle = WeaponInterface.AttackStyle(WeaponInterface.STYLE_CONTROLLED, bonus) // the rolls read the attacker's style
+            attack += style.swingHandler.calculateAccuracy(z); defence += style.swingHandler.calculateDefence(p, z)
+        }
+        z.properties.attackStyle = own
+        val a = (attack / 2).toDouble(); val d = (defence / 2).toDouble()
+        return platform.rl.Rolls.chance() < if (a > d) 1 - (d + 2) / (2 * (a + 1)) else a / (2 * (d + 1)) // CombatSwingHandler.hitChance's
+    }
+
+    /** One of the set, or Jad: it stands [still] ticks before it walks or attacks (it turns on whoever hits it meanwhile). */
+    private fun minion(id: Int, at: Location, still: Int): NPC {
         val n = run.spawn(id, at, null)
         minions.add(n)
         val g = glyph
         if (g != null && alive(g)) { onGlyph.add(n); n.attack(g) } else n.attack(run.player)
+        n.properties.combatPulse.setNextAttack(still)
+        n.locks.lockMovement(still)
         return n
     }
 
@@ -187,32 +211,39 @@ class ZukFight(val run: InfernoRun) {
     }
 
     /**
-     * A Jal-MejJak no longer healing rains lava on the ground in front of it (OSRS wiki) every 3 ticks: a 3x3 2-5 tiles
-     * south of it (the arena's side), 5-10 to the player if they stand in it as it lands. How far in front is guessed.
+     * A Jal-MejJak no longer healing rains lava on the ground in front of it (OSRS wiki) every 3 ticks: three 3x3s on the
+     * arena's northern rows across from it, the first on the player when they are there, each 5-10 to the player if they stand
+     * in it as it lands 3 ticks on. The rows, the width and the three are the trainer's.
      */
     private fun lava(m: NPC, now: Int) {
         if (now < (lavaAt[m] ?: 0)) return
         lavaAt[m] = now + 3
-        val target = m.location.transform(RandomFunction.random(-2, 3), -RandomFunction.random(2, 6), 0)
+        val west = m.location.x - 5
+        val south = local(0, LAVA_Y.first).y
+        fun anywhere() = Location.create(west + RandomFunction.random(10), south + RandomFunction.random(4), 0)
+        val at = run.player.location
+        val first = if (at.x in west until west + 10 && at.y in south until south + 4) at else anywhere()
         m.animate(Animation(seq(2868)))
-        Projectile.create(m.location, target, Inferno.MEJRAH_BALL, 60, 0, 20, 50, 30, 0).send()
-        GameWorld.Pulser.submit(object : core.game.system.task.Pulse(2) {
-            override fun pulse(): Boolean {
-                val p = run.player
-                if (!run.over && Math.abs(p.location.x - target.x) <= 1 && Math.abs(p.location.y - target.y) <= 1) {
-                    p.impactHandler.manualHit(m, platform.rl.Rolls.with(p) { RandomFunction.random(5, 11) }, HitsplatType.NORMAL)
+        for (target in listOf(first, anywhere(), anywhere())) {
+            Projectile.create(m.location, target, Inferno.MEJRAH_BALL, 60, 0, 20, 80, 30, 0).send()
+            GameWorld.Pulser.submit(object : core.game.system.task.Pulse(3) {
+                override fun pulse(): Boolean {
+                    val p = run.player
+                    if (!run.over && Math.abs(p.location.x - target.x) <= 1 && Math.abs(p.location.y - target.y) <= 1) {
+                        p.impactHandler.manualHit(m, platform.rl.Rolls.with(p) { RandomFunction.random(5, 11) }, HitsplatType.NORMAL)
+                    }
+                    return true
                 }
-                return true
-            }
-        })
+            })
+        }
     }
 
     fun isHealing(m: NPC) = m in healing
 
-    /** The player hit [n]: a minion leaves the glyph for them; a MejJak stops healing. */
+    /** The player hit [n]: a minion leaves the glyph for them; a MejJak stops healing, and no hit counts on it for a moment. */
     fun attacked(n: NPC) {
         if (onGlyph.remove(n)) n.attack(run.player)
-        healing.remove(n)
+        if (healing.remove(n)) n.impactHandler.setDisabledTicks(UNTOUCHED)
     }
 
     fun killed() {
@@ -231,24 +262,32 @@ class ZukFight(val run: InfernoRun) {
 
     companion object {
         const val MAX_HIT = 148
+        const val FIRST_SET = 72
         const val SET_EVERY = 350
+        /** Ticks a Jal-MejJak takes no harm once first hit: the wiki has "a few seconds", this many is chosen. */
+        const val UNTOUCHED = 5
+        /** Where the wave puts the player, in front of him. */
+        val START = 2271 to 5357
+        /** The rows the healers' lava falls on. */
+        val LAVA_Y = 5355..5358
         /** Zuk's south-west tile; the glyph's lane; where the player is behind it (template coordinates). */
         val ZUK_AT = 2268 to 5363
-        val GLYPH_X = 2257..2282
+        val GLYPH_X = 2257..2283
         const val GLYPH_Y = 5360
         val SHIELD_Y = 5356..5358
         val GLYPH_TEMPLATE = 2270 to 5363
         /**
-         * Where the set and Jad come, behind the player: OSRS's wiki (Inferno/Strategies, "Attack ranges") has the mager 6
-         * tiles from the west corner safespot, the ranger 5 from the east one, and Jad 10 from the west and 8 from the
-         * east; the corners are its tile markers' (2260,5358) and (2282,5358). South-west tiles, template coordinates.
+         * Where the set and Jad come, behind the player: the trainer's tiles, which put them at the distances OSRS's wiki has
+         * (Inferno/Strategies, "Attack ranges"): the mager 6 from the west corner safespot, the ranger 5 from the east one, Jad
+         * 10 from the west and 8 from the east; the corners are its tile markers' (2260,5358) and (2282,5358). South-west tiles,
+         * template coordinates.
          */
-        val ZEK_AT = 2258 to 5349
-        val XIL_AT = 2280 to 5351
-        val JAD_AT = 2270 to 5346
+        val ZEK_AT = 2266 to 5351
+        val XIL_AT = 2275 to 5351
+        val JAD_AT = 2270 to 5347
         val CORNERS = listOf(2260 to 5358, 2282 to 5358)
-        /** The four Jal-MejJak, on the lava in front of him: the tiles beside the rocks there, from which the player on the glyph's rows can see them (as OSRS's can), not on the rocks. */
-        val MEJJAKS = listOf(2264 to 5363, 2266 to 5364, 2276 to 5364, 2278 to 5363)
+        /** The four Jal-MejJak, on the lava in front of him: the trainer's tiles, which every tile of the northern rows sees. */
+        val MEJJAKS = listOf(2262 to 5363, 2266 to 5363, 2276 to 5363, 2280 to 5363)
     }
 
     /** TzKal-Zuk: never by melee; his death ends the run. */

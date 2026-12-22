@@ -9,6 +9,7 @@ import core.api.removeScenery
 import core.api.sendMessage
 import core.api.setAttribute
 import core.api.teleport
+import core.cache.def.impl.NPCDefinition
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
@@ -19,6 +20,7 @@ import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
@@ -35,14 +37,14 @@ import core.tools.RandomFunction
  *
  * Entry is by the Inferno's mouth once a fire cape has been given to TzHaar-Ket-Keh (once). Three rocky supports
  * stand in the arena, damaged only by Jal-Nibs and collapsing (half the hitpoints of anyone beside them) when they
- * fall, or all together once wave 66 is cleared. A wave starts 9 ticks after the last is cleared. Logging out asks
- * first, as the Fight Cave does: the run pauses at the end of the wave and resumes at the next one on login (a forced
- * logout repeats the wave). A death, or leaving by the cave exit, puts the player back at the mouth with everything
+ * fall, or all together once wave 66 is cleared, hurting alike; while they stand they hide the player from the monsters
+ * behind them ([sees]). A wave starts 9 ticks after the last is cleared. Logging out asks first, as the Fight Cave does: the
+ * run pauses at the end of the wave and resumes at the next one on login (a forced logout repeats the wave). A death, or leaving by the cave exit, puts the player back at the mouth with everything
  * they had and Tokkul for the waves they cleared ([InfernoWaves.tokkul]); TzKal-Zuk's death gives the infernal cape,
  * 16,440 Tokkul and a 1/100 roll for Jal-Nib-Rek.
  *
- * Not from a source (guessed, the wiki gives none): the nine spawn tiles, the Nibs' damage to the supports, the
- * Tokkul for an unfinished run.
+ * Not from a source (guessed, the wiki gives none): the Tokkul for an unfinished run. Where its numbers come from, and which
+ * are chosen: README.md.
  */
 object Inferno {
     const val NIB = 9000
@@ -120,11 +122,23 @@ object Inferno {
     /** The arena's floor (template), inside its walls. */
     val FLOOR_X = 2257..2285
     val FLOOR_Y = 5329..5358
-    /** The nine spawn tiles (south-west corners), north to south. */
-    val SPOTS = listOf(2258 to 5354, 2270 to 5354, 2281 to 5354, 2258 to 5344, 2270 to 5344, 2281 to 5344, 2258 to 5336, 2270 to 5336, 2281 to 5336)
+    /** The nine spawn tiles (south-west corners), north to south, as the OldSchoolSDK Inferno trainer has them
+     *  (InfernoWaves.spawns), and the nine the Jal-Nibs come on, midway between the supports. */
+    val SPOTS = listOf(2258 to 5353, 2279 to 5353, 2260 to 5347, 2280 to 5346, 2273 to 5341, 2262 to 5335, 2280 to 5333, 2258 to 5330, 2272 to 5330)
+    val NIB_SPOTS = (0 until 9).map { 2265 + it % 3 to 5345 + it / 3 }
     /** The rocky supports' south-west tiles. */
     val SUPPORTS = listOf(2257 to 5349, 2274 to 5351, 2267 to 5335)
     const val SUPPORT_RADIUS = 1
+    /** The last wave the supports stand in. */
+    const val LAST_SUPPORTED = 66
+    /** Wave 67's JalTok-Jad and wave 68's three (south-west corners), the trainer's. */
+    val JAD_SPOT = 2269 to 5345
+    val JAD_SPOTS = listOf(2264 to 5348, 2274 to 5348, 2269 to 5337)
+    /** Where a Jal-Zek raises the fallen (south-west corners, the first free, west to east and each column north to south), and
+     *  where when none is: the trainer's. */
+    val RAISE_X = 2272..2278
+    val RAISE_Y = 5348 downTo 5336
+    val RAISE_ELSE = 2267 to 5350
     /** Ticks from a wave's clearing to the next. */
     const val WAVE_DELAY = 9
 
@@ -132,6 +146,62 @@ object Inferno {
     @JvmStatic fun run(npc: NPC): InfernoRun? = getAttribute<InfernoRun?>(npc, ATTR_RUN, null)
     @JvmStatic fun killCount(player: Player): Int = getAttribute(player, KC, 0)
     @JvmStatic fun sacrificed(player: Player): Boolean = getAttribute(player, SACRIFICED, false)
+
+    /** Tiles from [a]'s nearest edge to [b]'s (1 beside it, a corner too, 0 overlapping), as OSRS counts distance. */
+    fun gap(a: Entity, b: Entity): Int {
+        val dx = maxOf(a.location.x - (b.location.x + b.size() - 1), b.location.x - (a.location.x + a.size() - 1), 0)
+        val dy = maxOf(a.location.y - (b.location.y + b.size() - 1), b.location.y - (a.location.y + a.size() - 1), 0)
+        return maxOf(dx, dy)
+    }
+
+    /** Whether the footprint of [sa] tiles at [a] and that of [sb] at [b] share a tile. */
+    fun overlap(a: Location, sa: Int, b: Location, sb: Int) = a.x < b.x + sb && b.x < a.x + sa && a.y < b.y + sb && b.y < a.y + sa
+
+    /**
+     * OSRS's line of sight between [p] (the player; a glyph) and the monster [m]: one ray, from [p]'s tile to the monster's
+     * nearest, whichever of the two attacks. It goes a tile at a time along its longer axis, and every tile it crosses must let a
+     * projectile by. None from under the monster. A support so hides whoever stands behind it, however wide the monster is.
+     */
+    fun sees(p: Entity, m: Entity): Boolean {
+        if (gap(p, m) == 0) return false
+        fun near(v: Int, lo: Int, size: Int) = v.coerceIn(lo, lo + size - 1)
+        val x1 = near(m.location.x, p.location.x, p.size()); val y1 = near(m.location.y, p.location.y, p.size())
+        return ray(x1, y1, near(x1, m.location.x, m.size()), near(y1, m.location.y, m.size()))
+    }
+
+    /** As [sees], from tile ([x1], [y1]) to tile ([x2], [y2]). */
+    fun ray(x1: Int, y1: Int, x2: Int, y2: Int): Boolean {
+        val dx = x2 - x1; val dy = y2 - y1
+        val across = Math.abs(dx) > Math.abs(dy)
+        val far = if (across) dx else dy; val off = if (across) dy else dx
+        if (far == 0) return true
+        val slope = off * 65536 / Math.abs(far)
+        var side = ((if (across) y1 else x1) shl 16) + 0x8000 - (if (off < 0) 1 else 0)
+        var at = if (across) x1 else y1
+        fun solid(side: Int): Boolean {
+            val x = if (across) at else side; val y = if (across) side else at
+            return (RegionManager.getProjectileFlag(0, x, y) or RegionManager.getClippingFlag(0, x, y)) and 0x20000 != 0
+        }
+        while (at != (if (across) x2 else y2)) {
+            at += Integer.signum(far)
+            val was = side shr 16
+            if (solid(was)) return false
+            side += slope
+            if (side shr 16 != was && solid(side shr 16)) return false
+        }
+        return true
+    }
+
+    /** One of the Inferno's monsters a player shoots ([sees] decides whether they can). */
+    @JvmStatic fun jal(id: Int) = id in NIB..ZUK || id == MEJJAK
+
+    /** The protection prayer [p] has up, null for none. */
+    fun overhead(p: Player): CombatStyle? = when {
+        p.prayer[PrayerType.PROTECT_FROM_MELEE] -> CombatStyle.MELEE
+        p.prayer[PrayerType.PROTECT_FROM_MISSILES] -> CombatStyle.RANGE
+        p.prayer[PrayerType.PROTECT_FROM_MAGIC] -> CombatStyle.MAGIC
+        else -> null
+    }
 
     private var zoneConfigured = false
 
@@ -221,16 +291,24 @@ object Inferno {
 class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>, var wave: Int) {
     /** The wave's monsters still standing (and what they made: splits, healers, revived). */
     val monsters = ArrayList<NPC>()
-    /** The wave's dead a Jal-Zek may raise: id and where it fell. */
-    val fallen = ArrayList<Pair<Int, Location>>()
+    /** The wave's dead a Jal-Zek may raise. */
+    val fallen = ArrayList<Int>()
+    /** The Jal-Aks dying: the tick each splits and where it lies. */
+    private val splits = ArrayList<Pair<Int, Location>>()
     val supports = ArrayList<Support>()
+
+    /** The support the Jal-Nibs are at: one of those standing at random, drawn anew each wave and when it falls (OSRS wiki,
+     *  Inferno: they "randomly pick any remaining pillar"). */
+    private var chewed: Support? = null
+    fun chewed(): Support? {
+        if (chewed !in supports) chewed = if (supports.isEmpty()) null else supports[RandomFunction.RANDOM.nextInt(supports.size)]
+        return chewed
+    }
     var zuk: ZukFight? = null
     var waveStarted = 0
     private var nextWave = -1
     var logoutAsked = false
     var over = false
-    /** The player's protection prayer each tick, newest last (Jal-Ak reads it 3 ticks late). */
-    private val prayers = ArrayDeque<CombatStyle?>()
     private var pulse: Pulse? = null
 
     class Support(val sw: Location, var loc: Scenery, val npc: NPC, var state: Int = 0)
@@ -239,7 +317,7 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
     fun inArena(e: Entity): Boolean = e.location.regionId in regionIds
 
     fun begin() {
-        if (wave < InfernoWaves.ZUK_WAVE) for ((x, y) in Inferno.SUPPORTS) addSupport(local(x, y))
+        if (wave <= Inferno.LAST_SUPPORTED) for ((x, y) in Inferno.SUPPORTS) addSupport(local(x, y))
         nextWave = GameWorld.ticks + Inferno.WAVE_DELAY + 3
         val p = object : Pulse(1) {
             override fun pulse(): Boolean { platform.rl.Rolls.with(player) { tick() }; return over } // academy: an RL fight's own rolls (platform.rl.Rolls)
@@ -259,27 +337,16 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
         supports.add(Support(sw, loc, npc))
     }
 
-    /** Protection prayer [ago] ticks before now (0 = now). */
-    fun prayerAgo(ago: Int): CombatStyle? = prayers.getOrNull(prayers.size - 1 - ago)
-
-    private fun protectionNow(): CombatStyle? = when {
-        player.prayer[PrayerType.PROTECT_FROM_MELEE] -> CombatStyle.MELEE
-        player.prayer[PrayerType.PROTECT_FROM_MISSILES] -> CombatStyle.RANGE
-        player.prayer[PrayerType.PROTECT_FROM_MAGIC] -> CombatStyle.MAGIC
-        else -> null
-    }
-
     fun tick() {
         if (over) return
         if (!player.isActive) { pause(); return }
-        prayers.addLast(protectionNow())
-        while (prayers.size > 8) prayers.removeFirst()
         monsters.removeAll { !it.isActive }
         updateSupports()
-        zuk?.tick()
         val now = GameWorld.ticks
+        while (splits.isNotEmpty() && splits[0].first <= now) split(splits.removeAt(0).second)
+        zuk?.tick()
         if (nextWave in 0..now) { nextWave = -1; spawnWave() }
-        else if (nextWave < 0 && zuk == null && monsters.none { alive(it) }) cleared()
+        else if (nextWave < 0 && zuk == null && splits.isEmpty() && monsters.none { alive(it) }) cleared()
     }
 
     fun alive(n: NPC) = n.isActive && n.skills.lifepoints > 0
@@ -287,6 +354,8 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
     private fun spawnWave() {
         waveStarted = GameWorld.ticks
         fallen.clear()
+        splits.clear()
+        chewed = null
         sendMessage(player, "<col=ff0000>Wave: $wave</col>")
         if (wave == InfernoWaves.ZUK_WAVE) {
             for (s in ArrayList(supports)) collapse(s, false)
@@ -295,17 +364,24 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
         }
         val kinds = InfernoWaves.monsters(wave)
         val spots = Inferno.SPOTS.shuffled(RandomFunction.RANDOM)
+        val nibSpots = Inferno.NIB_SPOTS.shuffled(RandomFunction.RANDOM)
+        val turns = if (wave == 68) listOf(0, 1, 2).shuffled(RandomFunction.RANDOM) else listOf(0)
         var spot = 0
         var nib = 0
         for (k in kinds) {
             if (k == InfernoWaves.Kind.NIB) {
-                spawn(Inferno.NIB, local(2270 + nib % 3, 5340 + nib / 3))
-                nib++
+                val (x, y) = nibSpots[nib++]
+                spawn(Inferno.NIB, local(x, y))
+                continue
+            }
+            if (k == InfernoWaves.Kind.JAD) {
+                val (x, y) = if (wave == 67) Inferno.JAD_SPOT else Inferno.JAD_SPOTS[spot]
+                // wave 68's three attack 3 ticks apart (OSRS wiki), in any order
+                spawn(Inferno.JAD, local(x, y)).properties.combatPulse.setNextAttack(1 + 3 * turns[spot++])
                 continue
             }
             val (x, y) = spots[spot++ % spots.size]
-            val n = spawn(idOf(k), local(x, y))
-            if (k == InfernoWaves.Kind.JAD && wave == 68) n.properties.attackSpeed = 9
+            spawn(idOf(k), local(x, y))
         }
     }
 
@@ -328,6 +404,8 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
         n.isAggressive = id != Inferno.NIB
         setAttribute(n, Inferno.ATTR_RUN, this)
         n.init()
+        n.aggressiveHandler?.isAllowTolerance = false // however long the player has been in the arena
+        if (id == Inferno.AK) n.properties.attackSpeed = Jal.SCAN // from its attack to its next look, which is that long before the next
         monsters.add(n)
         if (target != null && (id != Inferno.NIB || supports.isEmpty())) n.attack(target)
         return n
@@ -338,26 +416,40 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
     fun died(n: NPC) {
         if (!monsters.remove(n)) return
         val id = n.id
-        if (id == Inferno.AK) {
-            spawn(Inferno.AK_MEJ, n.location)
-            spawn(Inferno.AK_XIL, n.location.transform(1, 0, 0))
-            spawn(Inferno.AK_KET, n.location.transform(0, 1, 0))
-        }
-        if (id in RAISABLE && !getAttribute(n, RAISED, false)) fallen.add(id to n.location)
+        if (id == Inferno.AK) splits.add(GameWorld.ticks + (n.properties.deathAnimation.duration.takeIf { it in 1..30 } ?: 6) to n.location) // DeathTask's length
+        if (id in RAISABLE && !getAttribute(n, RAISED, false)) fallen.add(id)
     }
 
-    /** Jal-Zek's resurrection: the first of the fallen back at half its hitpoints, never raised again. */
-    fun raise(): NPC? {
-        val (id, at) = fallen.removeFirstOrNull() ?: return null
+    /** A Jal-Ak's three, once its death has played, corner to corner over where it lay, to attack 4 ticks on. */
+    private fun split(at: Location) {
+        for ((k, id) in listOf(Inferno.AK_KET, Inferno.AK_XIL, Inferno.AK_MEJ).withIndex()) spawn(id, at.transform(k, k, 0)).properties.combatPulse.setNextAttack(4)
+    }
+
+    /**
+     * A wave's Jal-Zek as it is about to attack: 1 time in 10, while the wave has fallen, it raises one of them at random
+     * instead, on the first tile in the arena's middle clear of the others ([Inferno.RAISE_X]), at half its hitpoints and
+     * never again, and attacks 8 ticks on. Whether it did.
+     */
+    fun raise(zek: NPC): Boolean {
+        if (zek.id != Inferno.ZEK || fallen.isEmpty() || RandomFunction.random(10) != 0) return false
+        val id = fallen.removeAt(RandomFunction.random(fallen.size))
+        val size = NPCDefinition.forId(id).size
+        val at = Inferno.RAISE_X.asSequence().flatMap { x -> Inferno.RAISE_Y.asSequence().map { y -> local(x, y) } }.firstOrNull { t ->
+            monsters.none { alive(it) && Inferno.overlap(t, size, it.location, it.size()) } && supports.none { Inferno.overlap(t, size, it.sw, 3) }
+        } ?: local(Inferno.RAISE_ELSE.first, Inferno.RAISE_ELSE.second)
         val n = spawn(id, at)
         setAttribute(n, RAISED, true)
         n.skills.lifepoints = n.skills.maximumLifepoints / 2
-        return n
+        n.properties.combatPulse.setNextAttack(n.properties.attackSpeed)
+        if (id == Inferno.IMKOT) setAttribute(n, Jal.DIG_AT, GameWorld.ticks + RandomFunction.random(40, 61))
+        zek.animate(Animation(Inferno.seq(7611)))
+        zek.properties.combatPulse.setNextAttack(8)
+        return true
     }
 
     private fun cleared() {
         if (wave >= InfernoWaves.LAST) return
-        if (wave == 66) for (s in ArrayList(supports)) collapse(s, false)
+        if (wave == Inferno.LAST_SUPPORTED) for (s in ArrayList(supports)) collapse(s, true)
         wave++
         setAttribute(player, Inferno.SAVED_WAVE, wave)
         if (logoutAsked) {
@@ -382,7 +474,7 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
         }
     }
 
-    /** A support falls: gone, and (unless wave 66's clearing brought it down) half the hitpoints of anyone beside it. */
+    /** A support falls: gone, and (unless Zuk's wave cleared it away) half the hitpoints of anyone beside it. */
     fun collapse(s: Support, hurts: Boolean) {
         if (!supports.remove(s)) return
         removeScenery(s.loc)
@@ -448,7 +540,7 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
 
     companion object {
         const val RAISED = "academy:inferno:raised"
-        /** What a Jal-Zek may raise: never a Nib, a split or a Zek. */
-        val RAISABLE = setOf(Inferno.MEJRAH, Inferno.AK, Inferno.IMKOT, Inferno.XIL)
+        /** What a Jal-Zek may raise: never a Nib or a split. */
+        val RAISABLE = setOf(Inferno.MEJRAH, Inferno.AK, Inferno.IMKOT, Inferno.XIL, Inferno.ZEK)
     }
 }

@@ -53,20 +53,34 @@ and `JalSwing.kt` the monsters; `Zuk.kt` the last wave.
 - **Where Zuk's monsters come** (OSRS wiki, Inferno/Strategies "Attack ranges", and its Zuk safespot tile markers):
   the set's mager 6 tiles from the west corner safespot (2260,5358), its ranger 5 from the east one (2282,5358), Jad
   10 from the west and 8 from the east (`ZukFight.ZEK_AT`, `XIL_AT`, `JAD_AT`). Jad's healers
-  come along his north edge ("always spawn north of it"); the four Jal-MejJak stand on the lava beside the rocks in
-  front of Zuk, not on them (the rocks block projectiles, so the player could not hit them).
+  come along his north edge ("always spawn north of it"); the four Jal-MejJak stand on the lava in front of Zuk where
+  every tile of the northern rows sees them (`MEJJAKS`). A set's monster, and Jad, stand 7-9 ticks before they act. The
+  first set comes 72 ticks in, the next every 350; the wave puts the player in front of Zuk (`START`).
+- **Where the wiki gives no number the timings and tiles are the Inferno Trainer's**
+  (https://github.com/OldSchoolSDK/InfernoTrainer): the spawn tiles, the ray below, the first set, the holds, the glyph's
+  first way at random, Jal-Zek's 1 in 10 raise with its tiles and its 8 ticks, a Jal-ImKot's 6 ticks under and where it
+  comes up, the healers' three lava sparks. Where the two disagree the wiki's stands.
+- **Sight is one ray** (`Inferno.sees`): from the player's tile to the monster's nearest, a tile at a time along its longer
+  axis, whichever of the two attacks. A support so hides the player from every monster whose ray crosses it, and those
+  from the player. Distance is edge to edge: a Jal-MejRah swings from 4 tiles, the others from 15. From under a monster
+  neither attacks. The player's own shots at the Inferno's monsters go by it (`CombatSwingHandler.isProjectileClipped`);
+  nowhere else does.
+- **No two monsters share a tile** but the Jal-Nibs (`Jal.step`), so a support or another monster holds one where it stands.
+- **Chosen, where no source has a number**: a Jal-MejRah's hit drains the combat levels 1 time in 4 (`Jal.BAT_DRAIN`; "a
+  chance"), a healer goes back to its Jad once the player is over 15 tiles off (`HEALER_LEASH`; "too far"), a Jal-MejJak
+  takes no harm for 5 ticks once first hit (`ZukFight.UNTOUCHED`; "a few seconds").
+- **A Jad's ranged and magic are read for prayer as they land**, as this world's Fight Cave has them.
 - **The set timer at 600 stands still until Jad** (OSRS wiki, TzKal-Zuk): it gains 175 ticks at 600 and runs again
   only once Jad comes.
 - **The scripted fight** (`InfernoTest`, ZCB kit with a toxic blowpipe for the ranger and the healers) plays OSRS's
   guide: behind the glyph for every blast, out of its cover only for a tag that fits between two blasts; tag whatever
-  is on the glyph first; healers that are healing before the set; the set's mager kept tagged on Protect from Magic
+  is on the glyph first; healers that are healing before the set, and
+  those tagged killed when in reach (Jad's go back to him once the glyph has taken the player off, Zuk's rain lava); the set's mager kept tagged on Protect from Magic
   and killed only before Jad (480) or the healers (240); Zuk not pushed under 240 while a set is up, nor across 600
-  unless Jad then has 330 ticks before the next set. It won 60 of 72 fights; a player who stands and
-  shoots Zuk never wins. Its losses are the glyph worn out over three or four sets: each set costs it 100-250, most
-  in the ticks before both minions are tagged and from the mager's magic still in flight after. With OSRS's magic
-  delay (below) it won 30 of 36.
-- **Magic lands as OSRS's does** (wiki, Hit delay): 1 + (1 + distance) / 3 ticks after the cast, the distance edge to
-  edge in tiles (`JalSwing.swing`). Ranged keeps its own delay.
+  unless Jad then has 330 ticks before the next set. It won 20 of 30 fights; a player who stands and
+  shoots Zuk never wins. Its losses are the brews run out: Jad still up when the next set comes, or the healers' lava.
+- **Magic and ranged land as OSRS's do** (wiki, Hit delay): 1 + (1 + distance) / 3 ticks after the cast, the distance edge to
+  edge in tiles; ranged 1 + (3 + distance) / 6 (`JalSwing.swing`).
 
 ## Open notes
 
