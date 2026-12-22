@@ -438,6 +438,24 @@ class SlayerRewardsTest {
         Assertions.assertEquals(325, slayer.slayerPoints)
     }
 
+    @Test fun aMonsterThatHidesAsAnotherCountsForItsTaskWhenItDies() {
+        val slayer = SlayerManager.getInstance(player)
+        player.hook(core.api.Event.NPCKilled, slayer) // as a login does
+        for (b in listOf(content.skill.slayer.Zygomites(), content.area.lumbridge.WallBeastBehavior())) core.game.node.entity.npc.NPCBehavior.register(b.ids, b) // as ClassScanner does
+        for ((hidden, fought, task) in listOf(Triple(3344, 3346, content.skill.slayer.Tasks.MUTATED_ZYGOMITES), Triple(2058, 7823, content.skill.slayer.Tasks.WALL_BEASTS))) {
+            slayer.task = task
+            slayer.amount = 40
+            val npc = core.game.node.entity.npc.NPC.create(hidden, player.location).also { it.init() }
+            try {
+                npc.transform(fought)
+                npc.finalizeDeath(player)
+                Assertions.assertEquals(39, slayer.amount, "$task")
+                npc.behavior.onRespawn(npc)
+                Assertions.assertEquals(hidden, npc.id, "hidden again once it is back")
+            } finally { npc.clear() }
+        }
+    }
+
     @Test fun rewardsWindowCancelsBlocksAndUnblocksTasks() {
         val slayer = SlayerManager.getInstance(player)
         slayer.slayerPoints = 200

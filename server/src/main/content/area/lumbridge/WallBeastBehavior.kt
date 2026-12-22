@@ -30,9 +30,9 @@ class WallBeastBehavior : NPCBehavior(NPCs.HOLE_IN_THE_WALL_2058, NPCs.WALL_BEAS
         self.isNeverWalks = true
     }
 
-    override fun onDeathFinished(self: NPC, entity: Entity) {
+    // A hole again only at respawn: the kill event follows onDeathFinished and a Slayer task counts by the dead npc's id.
+    override fun onRespawn(self: NPC) {
         self.reTransform()
-        // I don't think this is needed since the respawn will be immediate.
     }
 }
 
