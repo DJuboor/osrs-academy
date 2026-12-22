@@ -47,7 +47,7 @@ TEAMS = {
     6500: (
         dressed(8, "stats=50,{levels},1,45,94;sets=4675,{off},2414,1704,{robes},{hands},{feet},6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;"
                 "eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=",
-                levels=("70,1,79", "25,1,95"), off=("4156", "6889", "9731", "1540", "1187", "2890", "9731", "4156"),
+                levels=("70,1,79", "25,1,95"), off=("4156", "6889", "9731", "1540", "1187", "2890", "1540", "4156"),
                 robes=("4708,4712,4714", "6918,6916,6924", "4708,4712,4714", "14499,14497,14501"), hands=("7462", "6922"), feet=("4097", "6920", "4107", "2579")),
         dressed(4, "stats=1,45,1,84,90,44,1;sets={arms},{head},10499,1704,{body},{hands},{feet},2550;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;"
                 "eagle=1;mystic=0;smite=0;ammo={shots};runes=0;book=modern;quests=",

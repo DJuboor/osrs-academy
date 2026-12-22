@@ -109,7 +109,7 @@
    [1, "stats=50,25,1,95,1,45,94;sets=4675,2890,2414,1704,6918,6916,6924,6922,6920,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests="],
    [1, "stats=60,45,40,80,90,44,1;sets=4587,8850,6131,10499,1704,2503,2497,7462,4131,2550/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests="],
    [1, "stats=70,70,70,72,1,44,1;sets=4718,4716,4720,4722,6568,1725,7462,11732,2550;items=5698;food=385x9;combo=3144x4;pots=1,1,0,0,4,2;boosts=14,15;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="],
-   [1, "stats=50,70,1,79,1,45,94;sets=4675,9731,2414,1704,4708,4712,4714,7462,4107,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests="],
+   [1, "stats=50,70,1,79,1,45,94;sets=4675,1540,2414,1704,4708,4712,4714,7462,4107,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests="],
    [1, "stats=1,45,1,84,90,44,1;sets=4734,10382,10499,1704,2503,2497,7462,4131,2550;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=4740x300;runes=0;book=modern;quests="],
    [1, "stats=60,45,40,80,90,44,1;sets=1249,3749,10499,1704,10370,10372,7462,6328,2550/9185,3488;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests="],
    [1, "stats=50,25,1,95,1,45,94;sets=4675,4156,2414,1704,14499,14497,14501,6922,2579,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests="]
