@@ -17,11 +17,16 @@ class MatchedLevelsTest {
             for (s in 0 until Skills.NUM_SKILLS) { mid.skills.setStaticLevel(s, 50); max.skills.setStaticLevel(s, 99) }
             mid.skills.updateCombatLevel(); max.skills.updateCombatLevel()
             val cb = mid.properties.currentCombatLevel
-            val alone = (0 until 13).map { Levels.matched(listOf(mid), it)!! }
-            assertTrue(alone.all { it in cb - 12..cb + 12 }, "a level $cb alone meets $alone")
-            assertTrue(Math.abs(alone.average() - cb) <= 2, "even on the whole: ${alone.average()} for $cb")
-            val both = (0 until 12).map { Levels.matched(listOf(max, mid), it)!! }
-            assertEquals(6, both.count { it <= cb + 12 }, "half the side is the lower person's: $both")
+            val side = (0 until 13).map { Levels.matched(listOf(mid), it)!! }
+            assertEquals(1, side.count { it == Levels.MAXED }, "a full side has one maxed player: $side")
+            val rest = side - Levels.MAXED
+            assertTrue(Math.abs(rest.average() - cb) <= 2, "the rest are even about $cb: $rest")
+            assertTrue(rest.count { Math.abs(it - cb) <= 15 } in 7..9, "about two in three within a spread of $cb: $rest")
+            assertTrue(rest.any { it > cb + 20 } && rest.any { it < cb - 20 }, "and a few far off: $rest")
+            assertEquals(listOf(9, 22), (0 until 25).filter { Levels.maxed(it) })
+            assertTrue((0 until 5).none { Levels.maxed(it) }, "a handful has none")
+            val both = (0 until 9).map { Levels.matched(listOf(max, mid), it)!! }
+            assertEquals(5, both.count { it <= cb + 12 }, "about half the side is the lower person's: $both")
             assertNull(Levels.matched(emptyList(), 0))
             for (want in listOf(20, 60, 100, 120)) assertTrue(Math.abs(Levels.combatOf(Levels.combat(Levels.centreFor(want), 0)) - want) <= 4, "$want")
         } }

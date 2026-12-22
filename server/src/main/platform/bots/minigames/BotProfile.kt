@@ -68,18 +68,29 @@ object Levels {
     /** What a combat build's skills centre on for its combat level to come out about [combat]. */
     fun centreFor(combat: Int): Int = ((combat - 0.75) / 1.233).toInt().coerceIn(1, 99)
 
-    /** Combat levels the places of a side stand off the person each is built around: some under, some over, even on the whole. */
-    private val OFFSETS = intArrayOf(0, -6, 6, -12, 12, -3, 3, -9, 9)
+    /** Combat levels a side's places stand off the person each is built around: a bell curve (a spread of 15), the middle first. */
+    private val OFFSETS = intArrayOf(2, -2, 5, -5, 8, -8, 12, -12, 17, -17, 26, -26)
+
+    /** One place in this many is a maxed player's, whoever is playing: the tenth, so a full side has one and a handful none. */
+    private const val MAXED_EVERY = 13
+    private const val MAXED_PLACE = 9
+    const val MAXED = 126
+
+    /** Whether [place] of a side is the maxed player's. */
+    fun maxed(place: Int): Boolean = place % MAXED_EVERY == MAXED_PLACE
 
     /**
-     * The combat level of the bot in [place] (0, 1, 2, ...) of its side, for a game [people] are in: built around each person
-     * in turn, a few levels either way. Both sides ask with the same places, so they come out as strong as each other and
-     * neither is above what the people can fight. Null with no person in the game: the game's own mix of levels.
+     * The combat level of the bot in [place] (0, 1, 2, ...) of its side, for a game [people] are in: a bell curve around
+     * each person in turn, most of a side near them and a few far off, with a maxed player on every full side
+     * ([maxed]). Both sides ask with the same places, so they come out as strong as each other. Null with no person in
+     * the game: the game's own mix of levels.
      */
     fun matched(people: Collection<Player>, place: Int): Int? {
         if (people.isEmpty()) return null
+        if (maxed(place)) return MAXED
         val levels = people.map { it.properties.currentCombatLevel }.sorted()
-        return (levels[place % levels.size] + OFFSETS[place / levels.size % OFFSETS.size]).coerceIn(3, 126)
+        val k = place - (place + MAXED_EVERY - 1 - MAXED_PLACE) / MAXED_EVERY // the places before this one that are not a maxed player's
+        return (levels[k % levels.size] + OFFSETS[k / levels.size % OFFSETS.size]).coerceIn(3, MAXED)
     }
 
     /** Gear a bot of these attack and defence levels can wear: one tier per 10 levels, as the metals ask (1/5/20/30/40/60), and members' kit (Barrows, whip, godsword) from 70. */
