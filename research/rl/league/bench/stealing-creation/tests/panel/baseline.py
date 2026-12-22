@@ -112,7 +112,7 @@ def roster(levels, seats=20):
     for k in range(n):
         g = k % 4
         extra = {13: 22}
-        if k < (6 if levels < 7000 else 8 if levels < 9000 else 12):
+        if k < (4 if levels < 7000 else 8 if levels < 9000 else 12):
             extra[10] = 80
         if levels < 7000:
             gather = (g,)
@@ -584,7 +584,7 @@ class Bot:
             sites = sorted(t.get("kilns", {})) + sorted((p, c) for p, (c, *_) in t.get("deps", {}).items())
             draw = random.Random(f"{t.get('blue')} {sites}")
             builders = sorted((-self.crew["con"].get(k, 0), draw.random(), k) for k, role in t["roles"].items() if role == "gatherer")
-            t["sappers"] = {k for *_, k in builders[:draw.choice((3, 4, 4, 5))]}
+            t["sappers"] = {k for *_, k in builders[:draw.choice((3, 4, 4, 5)) + (len(builders) < 12)]}
             t["draw"], t["flank"], t["taste"] = draw.random(), draw.choice((-1, 0, 1)), {}
 
     def outclassed(self, p):
@@ -605,9 +605,9 @@ class Bot:
         far, ours, theirs = self.far_side(p), self.lately("ours", p, tick), self.lately("theirs", p, tick)
         better = not kiln and self.outclassed(p)
         hold = shut = 0
-        if ours >= (5 if kiln else 60 if better else 15) or not better and c >= 3 and far <= 1 and max(abs(p[0] - t["home"][0]), abs(p[1] - t["home"][1])) <= 7:
+        if ours >= (5 if kiln else 60 if better else 15) or not better and far <= 1 and max(abs(p[0] - t["home"][0]), abs(p[1] - t["home"][1])) <= (7 if c >= 3 else 5):
             hold = c + min(8, ours / 20) + 2 * kiln
-        if c >= 3 and (theirs >= 10 and theirs > ours or far >= 3 and (c >= 4 or not better)):
+        if c >= 3 and (theirs >= 10 and theirs > ours or far >= 3 and (c >= 4 or not better or tick > 900)):  # late, what it turns to next too
             shut = c + min(8, theirs / 15)
         return hold, shut
 
@@ -620,7 +620,7 @@ class Bot:
     def barriers(self, s, sc, clay, tick):
         """The four pieces of a barrier, a sapper's eight, while a site is worth one: the ring round this kiln at once, the
         rest for the best site it can carry them to."""
-        have, need = round(s.barriers * 28), 8 if self.sapper() else 4
+        have, need = round(s.barriers * 28), 8 if self.sapper() or tick < 150 else 4
         if have >= need or self.role != "gatherer" or s.time_left < 0.05:
             return []
         if self.dug and have:
