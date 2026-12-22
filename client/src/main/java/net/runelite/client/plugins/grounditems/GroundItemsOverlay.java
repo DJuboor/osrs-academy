@@ -165,6 +165,11 @@ public class GroundItemsOverlay extends Overlay
 
 		for (GroundItem item : groundItemList)
 		{
+			if (net.runelite.client.plugins.baminigame.BaMinigamePlugin.drawsGroundItem(item.getItemId(), item.getItemLayer().getWorldLocation()))
+			{
+				continue; // academy: Barbarian Assault's eggs, bait, logs and hammers are the BA Minigame plugin's to mark
+			}
+
 			final LocalPoint groundPoint = LocalPoint.fromWorld(client, item.getItemLayer().getWorldLocation());
 
 			if (groundPoint == null || localLocation.distanceTo(groundPoint) > MAX_DISTANCE)

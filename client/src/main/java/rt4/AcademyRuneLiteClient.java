@@ -98,6 +98,11 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return varpId >= 0 && varpId < VarpDomain.activeVarps.length ? VarpDomain.activeVarps[varpId] : 0;
 	}
 
+	/** A varp as the world last sent it (RuneLite's getServerVarpValue): getVarpValue follows it a client cycle later, after VarbitChanged. */
+	public static int serverVarp(int varpId) {
+		return varpId >= 0 && varpId < VarpDomain.varp.length ? VarpDomain.varp[varpId] : 0;
+	}
+
 	@Override
 	public EnumSet<WorldType> getWorldType() {
 		return EnumSet.noneOf(WorldType.class);
@@ -1406,6 +1411,12 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 	public static String componentText(int componentId) {
 		Component c = loadedComponent(componentId);
 		return c == null || c.text == null ? null : c.text.toString().replaceAll("<[^>]*>", "");
+	}
+
+	/** How many components a loaded interface has, 0 for one that isn't loaded. */
+	public static int componentCount(int interfaceId) {
+		Component[][] all = InterfaceList.components;
+		return all == null || interfaceId >= all.length || all[interfaceId] == null ? 0 : all[interfaceId].length;
 	}
 
 	/** The marker slot a plugin's hint arrow uses: the world fills its slots from 0, so the last is the freest. */

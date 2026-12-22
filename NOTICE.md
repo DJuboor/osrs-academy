@@ -12,6 +12,8 @@ original work is MIT (`LICENSE-MIT`, which lists it).
 | Server (`server/`) | 2009scape, https://gitlab.com/2009scape/2009scape | AGPL-3.0 (`LICENSE`, unchanged) | `4082f9d19`, 2026-11-05 |
 | Client (`client/`, with `client/lib/`) | 2009scape's rt4-client, https://gitlab.com/2009scape/rt4-client, itself a fork of Pazaz's RT4-Client, https://github.com/Pazaz/RT4-Client | AGPL-3.0 (`LICENSE`, unchanged) | `61b952d2`, 2026-09-17 |
 | Client plugin layer and plugins (`client/src/main/java/net/runelite/`, `client/src/main/resources/net/runelite/`) | RuneLite, https://github.com/runelite/runelite | BSD 2-Clause (text below; each ported file keeps its own header) | |
+| BA Minigame plugin (`plugins/baminigame/`, code and icons) | BegOSRS's Barbarian Assault Minigame, https://github.com/SkylerPIlot/Ba-Minigame | BSD 2-Clause (each ported file keeps its header) | `5ce2e61`, 2026-09-11 |
+| BA Call Highlight plugin (`plugins/bacallhighlight/`) | Rugg0064's BA Call Highlight, https://github.com/rugg0064/ba-call-highlight | BSD 2-Clause (the ported file keeps its header) | `e98baa8`, 2023-07-16 |
 | Map renderer (`web/map/renderer/`) | rs-map-viewer by dennisdev, https://github.com/dennisdev/rs-map-viewer | BSD 2-Clause (`web/map/renderer/LICENSE`) | |
 | RL kernel (`research/rl/kernel/`) | a port of the server's combat and monster code | AGPL-3.0 (`LICENSE`) | |
 | Agents, harness, RL (`research/rl/` but the kernel), deploy, the website (`web/` but the map renderer), the wiki's site and tools | original work | MIT (`LICENSE-MIT`) | |
