@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
-"""A panel bot for duel-byok: the baseline with its overhead a tick behind (it puts on the prayer the baseline chose
-last tick)."""
+"""A panel bot for duel-byok: the baseline a tick late (each tick it plays what the baseline chose from the last
+tick's view, where the mask still allows it)."""
 import pathlib
 
 from rs_rl.botview import load_bot
@@ -11,11 +11,8 @@ Baseline = load_bot(pathlib.Path(__file__).with_name("baseline.py"))
 class Bot(Baseline):
     def __init__(self):
         super().__init__()
-        self.last = None
+        self.last = {}
 
     def step(self, view):
-        a = super().step(view)
-        prayer, self.last = self.last, a.get("prayer", 0)
-        if prayer is not None and view.mask["prayer"][prayer]:
-            a["prayer"] = prayer
-        return a
+        a, self.last = self.last, super().step(view)
+        return {head: o for head, o in a.items() if view.mask[head][o]}

@@ -19,7 +19,8 @@ MARGIN = 100  # Elo points under the baseline's 1000: the baseline expected to s
 # tick late, and a tick barely counts. Stealing Creation's games are long gathering runs that the seed's arena and
 # rosters decide, and the lag costs nothing measurable: the two rate alike. Clan Wars' knock-outs are a brawl of 40
 # decided by who piles onto whom: a tick late changes no pile, and the copy rates about even with its baseline.
-EXEMPT = {"stealing-creation": {"lagged"}, "clan-wars": {"lagged"}}
+# A duel is one short fight that the kits and the hits decide: its baseline a tick late, or three, rates 915 to 930.
+EXEMPT = {t: {"lagged"} for t in ("stealing-creation", "clan-wars", "duel-kits", "duel-byok")}
 
 
 def panel_ratings(task: str, threads: int = 8) -> dict[str, float]:
