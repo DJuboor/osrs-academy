@@ -1,4 +1,5 @@
-# What runs or decides how the worlds run on the hosts: a pull request touching it needs the owner's review
+# What runs or decides how the worlds run on the hosts: a maintainer may merge it, and the owner reads it before it is
+# deployed (deploy/ship/ship.sh refuses another author's commits without --force)
 /deploy/ @DJuboor
 /.github/ @DJuboor
 justfile @DJuboor
