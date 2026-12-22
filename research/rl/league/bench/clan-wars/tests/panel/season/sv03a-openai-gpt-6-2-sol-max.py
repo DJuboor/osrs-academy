@@ -15,29 +15,29 @@ CLAN_SIZE = 20
 
 
 LOW_MAGE = (
-    'stats=1,20,1,40,1,45,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x12;'
+    'stats=50,20,1,34,1,45,94;sets=4675,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x12;'
     'combo=3144x4;pots=0,0,1,0,2,2;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;'
     'more_runes=566x15'
 )
 
 LOW_RANGER = (
-    'stats=1,1,1,37,70,37,1;sets=9185,10499,1704,1129,2497,2491,1169,1540,2550;items=;food=385x16;combo=3144x6;'
-    'pots=0,0,1,2,3,0;boosts=;eagle=0;mystic=0;smite=0;ammo=9244x33;runes=0;book=modern;quests='
+    'stats=1,1,1,34,70,37,1;sets=9185,10499,1704,1129,2497,2491,1169,1540,2550;items=;food=385x16;combo=3144x6;'
+    'pots=0,0,1,2,3,0;boosts=;eagle=0;mystic=0;smite=0;ammo=9244x30;runes=0;book=modern;quests='
 )
 
 MID_MAGE = (
-    'stats=1,70,1,98,1,55,99;sets=20994,2414,1704,4712,4714,4708,4097,7462,13734,6731;items=;food=385x10;'
+    'stats=50,70,1,64,1,55,99;sets=4675,2414,1704,4712,4714,4708,4097,7462,13734,6731;items=;food=385x10;'
     'combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;'
     'more_runes=566x35,560x80,565x100'
 )
 
 MID_RANGER = (
-    'stats=1,40,1,80,99,44,60;sets=9185,10499,1704,2503,2497,7460,6326,6328,2550,1540;items=;food=385x14;'
+    'stats=1,40,1,64,99,44,60;sets=9185,10499,1704,2503,2497,7460,6326,6328,2550,1540;items=;food=385x14;'
     'combo=3144x4;pots=0,0,1,3,4,2;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x220;runes=0;book=modern;quests='
 )
 
 HIGH_MAGE = (
-    'stats=75,99,1,99,1,99,99;sets=16329,2414,1704,20990,20986,20982,4097,7462,13736,6731;items=;food=385x10;'
+    'stats=75,99,1,99,1,99,99;sets=4675,2414,1704,20990,20986,20982,4097,7462,13736,6731;items=;food=385x10;'
     'combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;'
     'curses=1;more_runes=566x45,560x140,565x140'
 )
@@ -68,9 +68,9 @@ MAX_RANGER_2 = (
 
 TEAM_ROSTERS = {
     3500: (
-        LOW_MAGE, LOW_MAGE, LOW_MAGE, LOW_MAGE, LOW_MAGE,
+        LOW_MAGE, LOW_MAGE, LOW_MAGE, LOW_RANGER, LOW_RANGER,
         LOW_RANGER, LOW_RANGER, LOW_RANGER, LOW_RANGER, LOW_RANGER,
-        LOW_MAGE, LOW_MAGE, LOW_MAGE, LOW_MAGE, LOW_MAGE,
+        LOW_MAGE, LOW_MAGE, LOW_MAGE, LOW_RANGER, LOW_RANGER,
         LOW_RANGER, LOW_RANGER, LOW_RANGER, LOW_RANGER, LOW_RANGER,
     ),
     6500: (

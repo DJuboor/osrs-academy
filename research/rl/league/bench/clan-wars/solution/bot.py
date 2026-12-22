@@ -13,35 +13,84 @@ PRAYERS = (3, 2, 1)  # against melee, ranged, magic
 SPELL = 100  # a spell's reach in tiles, squared
 RECAST = 3  # ticks between two spells
 # A weapon's reach in tiles and ticks between its swings at this arena's speed, where they are not a crossbow's 7 and 3.
-REACH = {868: 5, 13879: 5, 6522: 5, 11230: 5, 11235: 10, 4212: 10}
-SPEED = {868: 1, 11230: 1, 6522: 2, 4212: 2, 4734: 2, 861: 2, 11235: 4}
+REACH = {868: 5, 805: 5, 13879: 5, 6522: 5, 11230: 5, 11235: 10, 4212: 10}
+SPEED = {868: 1, 11230: 1, 805: 2, 6522: 2, 4212: 2, 4734: 2, 861: 2, 11235: 4}
 SPECIALS = {11694: 2, 14484: 3, 4153: 4, 5698: 5}  # the melee head's option for each special's weapon
 
+def dressed(n, text, **wardrobe):
+    """[n] fighters of one kit, no two of them dressed alike: each {piece} of [text] is dealt round from its own list."""
+    return [text.format(**{piece: of[j % len(of)] for piece, of in wardrobe.items()}) for j in range(n)]
+
+
+# Each bracket's kits: casters, archers, skirmishers who shoot or throw and then close in with a blade, and in the two smaller
+# ones blades alone.
 TEAMS = {
-    3500: [
-        (6, 'stats=1,20,1,49,1,40,94;sets=1383,2414,1704,7399,7398,4109,4097,7460,4156,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,0,3,4;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (9, 'stats=1,1,1,41,61,40,1;sets=9185,10499,1704,1129,2495,2489,1169,1540,2550;items=;food=385x11;combo=3144x5;pots=0,0,0,2,3,2;boosts=;eagle=0;mystic=0;smite=0;ammo=9244x33;runes=0;book=modern;quests='),
-        (5, 'stats=60,1,1,43,40,44,1;sets=868,10499,1704,1129,1099,1065,1169,2550/4587;items=5698;food=385x8;combo=3144x4;pots=1,1,0,1,3,2;boosts=;eagle=1;mystic=0;smite=0;ammo=868x60;runes=0;book=modern;quests='),
-    ],
-    6500: [
-        (8, 'stats=1,70,1,95,1,45,94;sets=20994,2414,1704,4712,4714,4708,4097,7462,4156,6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (8, 'stats=60,45,40,88,90,44,1;sets=4587,10499,1704,2503,2497,7462,6131,6328,2550,8850/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests='),
-        (3, 'stats=1,45,1,93,90,44,1;sets=11235,10499,1704,2503,2497,7462,6131,6328,2550;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=11212x60;runes=0;book=modern;quests='),
-        (1, 'stats=1,45,1,93,90,44,1;sets=868,10499,1704,2503,2497,7462,6131,6328,2550,1540;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x200;runes=0;book=modern;quests='),
-    ],
-    10000: [
-        (8, 'stats=1,99,1,99,1,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,6889,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140'),
-        (6, 'stats=75,99,99,99,99,70,1;sets=4151,10499,6585,13870,13873,13876,7462,11732,2550,13736/9185;items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (3, 'stats=1,99,1,99,99,99,1;sets=9185,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (2, 'stats=1,99,1,99,99,99,1;sets=11235,10499,6585,13870,13873,13876,7462,6328,2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=11212x150;runes=0;book=modern;quests='),
-        (1, 'stats=1,99,1,99,99,99,1;sets=868,10499,6585,13870,13873,13876,7462,6328,2550,13736;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;eagle=1;mystic=0;smite=0;ammo=868x250;runes=0;book=modern;quests='),
-    ],
-    13860: [
-        (8, 'stats=99,99,99,99,99,99,99;sets=20994,2414,6585,20990,20986,20982,6920,7462,13740,6731/14484;items=;food=385x5;combo=3144x2;pots=0,0,0,0,7,5;boosts=26;eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests='),
-        (6, 'stats=99,99,99,99,99,99,99;sets=13899,10499,6585,13870,13873,13876,7462,11732,2550,13740/9185;items=14484;food=385x7;combo=3144x3;pots=1,1,0,2,5,3;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (3, 'stats=99,99,99,99,99,99,99;sets=9185,10499,6585,13870,13873,13876,7462,11732,2550,13740/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,5,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests='),
-        (3, 'stats=99,99,99,99,99,99,99;sets=11235,10499,6585,13870,13873,13876,7462,11732,2550/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,5,4;boosts=26;eagle=1;mystic=0;smite=0;ammo=11212x250;runes=0;book=modern;quests='),
-    ],
+    3500: (
+        dressed(4, "stats=50,20,1,43,1,37,94;sets=4675,2414,1704,{robes},{hands},{off},2550;items=;food=385x10;combo=3144x4;pots=0,0,0,0,3,4;boosts=;"
+                "eagle=0;mystic=0;smite=0;ammo=0x0;runes=1;book=ancient;quests=",
+                robes=("7400,7399,7398,4097", "4099,4101,4103,4107", "4109,4111,4113,4117", "4089,4091,4093,4097"), hands=("7460", "4105", "7460", "4095"),
+                off=("9731", "4156", "2890", "1540")),
+        dressed(9, "stats=1,1,1,39,61,40,1;sets={arms},{head},10499,1704,{body},{legs},{hands},{feet},2550;items=;food=385x11;combo=3144x5;pots=0,0,0,2,3,2;boosts=;"
+                "eagle=0;mystic=0;smite=0;ammo={shots};runes=0;book=modern;quests=",
+                arms=("9185,1540", "9185,1191", "861", "9185,9731", "9185,1175"), shots=("9244x33", "9244x33", "892x150", "9244x33", "9244x33"),
+                head=("1169", "10045", "10051", "10039"), body=("10049", "10043", "10037", "1129", "10053", "10065", "10057"), legs=("2495", "2493", "2495"),
+                hands=("2489", "10083"), feet=("3105", "1061", "6145", "6143")),
+        dressed(4, "stats=60,1,1,41,40,44,1;sets={arms},{head},10499,1704,{body},1099,{hands},{feet},2550/{blade};items=5698;food=385x8;combo=3144x4;pots=1,1,0,1,3,2;"
+                "boosts=;eagle=1;mystic=0;smite=0;ammo={shots};runes=0;book=modern;quests=",
+                arms=("868,1540", "868,1191", "805,1175", "868,2890"), shots=("868x60", "868x60", "805x60", "868x60"), head=("1169", "10039", "10051", "10045"),
+                body=("1129", "10037", "10049", "10043"), hands=("1065", "10079"), feet=("3105", "6145"), blade=("4587", "1305", "4587", "1434")),
+        dressed(3, "stats=60,20,30,43,1,1,1;sets={arms},{head},{cape},1725,{body},{legs},7460,3105,2550;items=5698;food=385x10;combo=3144x4;pots=1,1,0,0,3,1;boosts=;"
+                "eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=",
+                arms=("4587,1540", "1249", "1305,1181"), head=("1159", "5574", "1143"), cape=("6570", "1007", "6568"), body=("1121", "5575", "1109"),
+                legs=("1071", "5576", "1085")),
+    ),
+    6500: (
+        dressed(8, "stats=50,{levels},1,45,94;sets=4675,{off},2414,1704,{robes},{hands},{feet},6731;items=;food=385x8;combo=3144x3;pots=0,0,0,0,4,4;boosts=;"
+                "eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=",
+                levels=("70,1,79", "25,1,95"), off=("4156", "6889", "9731", "1540", "1187", "2890", "1540", "4156"),
+                robes=("4708,4712,4714", "6918,6916,6924", "4708,4712,4714", "14499,14497,14501"), hands=("7462", "6922"), feet=("4097", "6920", "4107", "2579")),
+        dressed(4, "stats=1,45,1,84,90,44,1;sets={arms},{head},10499,1704,{body},{hands},{feet},2550;items=;food=385x9;combo=3144x4;pots=0,0,0,2,4,3;boosts=;"
+                "eagle=1;mystic=0;smite=0;ammo={shots};runes=0;book=modern;quests=",
+                arms=("11235", "868,1540", "11235", "4734"), shots=("11212x60", "868x200", "11212x60", "4740x300"), head=("6131", "3749", "10390", "10382"),
+                body=("2503,2497", "10378,10380", "10386,10388"), hands=("7462", "10376", "7462"), feet=("6328", "4131")),
+        dressed(6, "stats=60,45,40,80,90,44,1;sets={blade},{head},10499,1704,{body},7462,{feet},2550/9185{off};items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,4,3;"
+                "boosts=14,15;eagle=1;mystic=0;smite=0;ammo=9244x150;runes=0;book=modern;quests=",
+                blade=("4587,8850", "1305,8850", "4587,1201", "1434,8850", "4587,8850", "1249"), off=("", "", "", "", "", ",3488"),
+                head=("6131", "3749", "10374", "6326"), body=("2503,2497", "10370,10372", "2503,10380", "10386,2497"), feet=("6328", "4131", "6328")),
+        dressed(2, "stats=70,70,70,72,1,44,1;sets={arms},{cape},1725,7462,11732,2550;items=5698;food=385x9;combo=3144x4;pots=1,1,0,0,4,2;boosts=14,15;"
+                "eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests=", arms=("4151,8850,10828,10551,4087", "4718,4716,4720,4722"), cape=("6570", "6568")),
+    ),
+    10000: (
+        dressed(8, "stats={levels},1,99,1,99,99;sets={staff},2414,6585,{robes},6920,7462,6731;items=;food=385x10;combo=3144x4;pots=0,0,0,0,4,3;boosts=;"
+                "eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=;more_runes=566x45,560x140,565x140",
+                levels=("50,99", "50,99", "78,99", "50,99"),
+                staff=("4675,6889", "4675,13736", "13867,13734", "4675,13736", "4675,6889", "4675,13736", "13867,1187", "4675,4156"),
+                robes=("20982,20990,20986", "4708,20990,20986", "20982,20990,20986", "20982,20990,4714", "13864,20990,20986", "20982,4712,20986", "13864,13858,13861")),
+        dressed(6, "stats=1,99,1,99,99,99,1;sets={arms},10499,6585,{body},7462,{feet},2550;items=;food=385x10;combo=3144x4;pots=0,0,0,2,6,3;boosts=;"
+                "eagle=1;mystic=0;smite=0;ammo={shots};runes=0;book=modern;quests=",
+                arms=("9185,13736", "11235", "9185,13734", "868,1187", "9185,1187", "11235"), shots=("9244x250", "11212x150", "9244x250", "868x250", "9244x250", "11212x150"),
+                body=("13876,13870,13873", "10390,13870,13873", "13876,13870,2497", "13876,2503,13873", "4732,13870,13873", "13876,13870,13873"), feet=("6328",)),
+        dressed(6, "stats=99,99,99,99,99,99,1;sets={blade},10499,6585,{body},7462,{feet},2550/9185,{off};items=5698;food=385x7;combo=3144x3;pots=1,1,0,2,6,3;"
+                "boosts=26;eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests=",
+                blade=("4151,13736", "4151,14671", "4151,14670", "4151,1187", "4151,8850", "4755,14670"), off=("13736", "1187", "13734", "1187", "3488", "13734"),
+                body=("13876,13870,13873", "10828,13870,13873", "13876,13870,2497", "13876,2503,13873", "10390,13870,13873", "13876,10378,13873"), feet=("11732",)),
+    ),
+    13860: (
+        dressed(8, "stats=99,99,99,99,99,99,99;sets={staff},2414,6585,{robes},6920,7462,6731/14484;items=;food=385x5;combo=3144x2;pots=0,0,0,0,7,5;boosts=26;"
+                "eagle=0;mystic=1;smite=0;ammo=0x0;runes=1;book=ancient;quests=",
+                staff=("4675,13740", "13867,13742", "4675,13740", "13867,13742", "4675,13740", "13867,13742", "4675,13738", "13867,13744"),
+                robes=("20982,20990,20986", "16009,20990,20986", "13864,20990,20986", "20982,20990,16011", "20982,16010,20986", "4708,20990,20986", "10342,20990,20986", "20982,20990,13861")),
+        dressed(6, "stats=99,99,99,99,99,99,99;sets={arms},10499,6585,{body},7462,11732,2550/11694;items=;food=385x8;combo=3144x3;pots=0,0,0,2,5,4;boosts=26;"
+                "eagle=1;mystic=0;smite=0;ammo={shots};runes=0;book=modern;quests=",
+                arms=("16012,13740", "16012,13742", "9185,16307", "11235", "16012,11283", "11235"),
+                shots=("9244x250", "9244x250", "9244x250", "11212x250", "9244x250", "11212x250"),
+                body=("13876,13870,13873", "11718,13870,13873", "13876,11720,13873", "10334,13870,13873", "13876,13870,11722", "13876,13870,13873")),
+        dressed(6, "stats=99,99,99,99,99,99,99;sets={blade},10499,6585,{body},7462,11732,2550/{bow};items=14484;food=385x7;combo=3144x3;pots=1,1,0,2,5,3;boosts=26;"
+                "eagle=1;mystic=0;smite=0;ammo=9244x250;runes=0;book=modern;quests=",
+                blade=("13899,14671", "16301,16304", "4151,14671", "16302,16305", "16300,16303", "13899,13740"),
+                bow=("16012,13742", "9185,11283", "16012,13736", "9185,16307", "16012,11283", "9185,13740"),
+                body=("16006,13870,13873", "11718,13870,13873", "13876,13870,13873", "13876,16007,13873", "13876,13870,16008", "10828,13870,13873")),
+    ),
 }
 
 
@@ -79,7 +128,7 @@ class Bot:
 
     def team(self, gold, levels, seats):
         # Each kit is dealt evenly over the seats, so every wing and every wave has some of each.
-        return [text for _, _, text in sorted(((j + 0.5) / n, k, text) for k, (n, text) in enumerate(TEAMS.get(levels, ())) for j in range(n))][:seats] or None
+        return [text for _, _, text in sorted(((j + 0.5) / len(kits), k, text) for k, kits in enumerate(TEAMS.get(levels, ())) for j, text in enumerate(kits))][:seats] or None
 
     def deploy(self, c, tick):
         # Use the first scout's spawn for a shared left/right preference. A different spawn
@@ -223,10 +272,10 @@ class Bot:
     def arm(self, view):
         """Its bow's reach and speed, from the loadout it fights in."""
         reach = speed = None
-        for part in getattr(self, "loadout", None) and self.loadout.split("sets=")[1].split(";")[0].split("/") or ():
-            for i in part.split(","):
-                if int(i) in REACH or int(i) in SPEED:
-                    reach, speed = REACH.get(int(i), 7), SPEED.get(int(i), 3)
+        # A kit dealt by the war names no pieces.
+        for i in (getattr(self, "loadout", None) or "").partition("sets=")[2].split(";")[0].replace("/", ",").split(","):
+            if i and (int(i) in REACH or int(i) in SPEED):
+                reach, speed = REACH.get(int(i), 7), SPEED.get(int(i), 3)
         self.bow = (reach or 7, speed or 3)
 
     def supplies(self, view, a, foes, tick, caster, archer):
@@ -278,6 +327,9 @@ class Bot:
         if not foes:
             return self.advance(c, mask, a, tick)
         hp = s.hitpoints / max(s.max_hitpoints, 1e-6)
+        if len(foes) == 1 and self.duck(a, mask, foes[0], hp):
+            return a
+        foes = [e for e in foes if e.far] or foes  # one on its own tile cannot be swung at: any other first
         ready = s.ticks_to_next_attack * 8 <= 1
         fed = "food" in a or "karambwan" in a
         if not fed and (ready or self.blade) and self.strike(view, a, foes, caster, archer, ready):
@@ -291,6 +343,16 @@ class Bot:
     def aim(self, a, mask, e):
         if not e.focus and mask["target"][e.k + 1]:
             a["target"] = e.k + 1
+
+    def duck(self, a, mask, e, hp):
+        """Hurt beside the only enemy in view, and it frozen: eat standing under it, where it cannot swing, until mended."""
+        if not e.frozen or e.far > 2 or not mask["food"][1] or hp > (0.8 if e.far == 0 else 0.65) or e.far and not mask["walk"][9]:
+            return False
+        self.aim(a, mask, e)
+        a["food"] = 1
+        if e.far:
+            a["walk"] = 9
+        return True
 
     def strike(self, view, a, foes, caster, archer, ready):
         """A blade for whoever carries one: the special first, then the weapon itself where it beats the bow."""

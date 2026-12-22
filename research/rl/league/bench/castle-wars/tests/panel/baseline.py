@@ -195,42 +195,139 @@ def kit(stats, *sets, food, combo, pots, runes="", ammo="0x0", boosts=""):
 
 
 def roster(gold, levels):
-    """A capped bracket's team in seat order, None for a bracket it has none for: casters on the gate and in the attack,
-    crossbows on the high ground, blades with a special among the escorts, the four sturdy seats (the flank runners and
-    the tunnellers) dressed to carry the standard home. Every pack keeps room for the standard's hands and the supply
-    tables."""
+    """A team in seat order (ROLES), no two seats of a role dressed alike: casters on the gate, among the guards and in the
+    attack, their off-hands and robes their own; crossbows, bows and thrown weapons on the high ground and with the
+    runners, who wear what carries a standard home; blades, axes and spears as engineer, escorts and healers. Every pack
+    keeps room for the standard's hands and the supply tables."""
     dagger, maul = (5698,), (4153,)
     if (gold, levels) == (5_000_000, 3500):
-        runes = "560x180,565x135,555x140,566x18"
-        mage = kit((1, 20, 1, 63, 1, 1, 94), (1383, 1727, 4101, 4103, 4095, 4097, 9731, 2550), food=12, combo=3, pots=(0, 0, 0, 0, 2, 1), runes=runes)
-        ranger = kit((1, 20, 1, 68, 70, 1, 20), (9185, 1133, 2495, 2489, 1712, 9731, 2550), food=13, combo=4, pots=(0, 0, 0, 2, 1, 1), ammo="9243x355")
-        runner = kit((1, 20, 1, 45, 46, 37, 1), (9183, 1133, 1099, 1712, 9731, 2550), food=12, combo=4, pots=(0, 0, 2, 0, 2, 0), ammo="9242x200")
-        blade = kit((60, 20, 50, 48, 1, 1, 1), (4587, 1121, 1071, 1725, 9731, 2550), dagger, maul, food=10, combo=3, pots=(1, 0, 0, 0, 1, 0))
-        fire = mage.replace("1383", "1387")
-        return [mage] * 3 + [ranger] + [runner] * 4 + [ranger, blade, fire] + [mage] * 3 + [fire, blade] + [ranger] * 4
+        def mage(off, top, legs, gloves, boots, hp=50):
+            return kit((50, 20, 1, hp, 1, 1, 94), (4675, 1727, top, legs, gloves, boots, off, 2550), food=12, combo=3, pots=(0, 0, 0, 0, 2, 1), runes="560x180,565x135,555x140,566x18")
+
+        def bow(weapon, off, body, legs, gloves, boots, shots, defence=20, ranged=61, hp=58):
+            return kit((1, defence, 1, hp, ranged, 1, 1), (weapon, body, legs, gloves, boots, 1712, 2550) + off, food=13, combo=4, pots=(0, 0, 0, 2, 1, 1), ammo=shots)
+
+        def runner(weapon, off, body, legs, boots, shots):
+            return kit((1, 20, 1, 46, 46, 37, 1), (weapon, body, legs, boots, off, 1712, 2550), food=12, combo=4, pots=(0, 0, 2, 0, 2, 0), ammo=shots)
+
+        def blade(weapon, off, body, legs, boots, *more, strength=50):
+            return kit((60, 40, strength, 43, 1, 1, 1), (weapon, body, legs, boots, 1725, 7460, 2550) + off, *more, food=10, combo=3, pots=(1, 0, 0, 0, 1, 0))
+        return [mage(9731, 4101, 4103, 4105, 4107),
+                blade(4587, (8850,), 10551, 1079, 4131, dagger),
+                mage(4156, 7399, 7398, 4095, 4097),
+                bow(9185, (1540,), 10954, 2495, 2489, 10958, "9243x300", defence=25),
+                runner(9183, 1191, 1133, 1099, 6145, "9242x200"), runner(868, 1181, 10822, 10824, 3105, "868x120"),
+                runner(9183, 1171, 1121, 1099, 3791, "9242x200"), runner(9183, 2890, 10822, 1099, 6143, "9241x200"),
+                bow(861, (), 1133, 2495, 2487, 3105, "892x300"),
+                blade(1305, (1201,), 1127, 1093, 3105, dagger),
+                mage(2890, 4091, 4093, 4095, 4097),
+                bow(9185, (1181,), 1133, 2495, 1065, 3105, "9242x200"),
+                mage(1540, 4111, 4113, 4115, 4117),
+                blade(4587, (1185,), 1113, 1079, 4131, maul),
+                mage(9731, 7399, 4103, 4115, 4107),
+                blade(1249, (), 6129, 6130, 4131, dagger),
+                bow(9185, (1199,), 6322, 6324, 6330, 6328, "9242x200", defence=30, hp=54),
+                bow(861, (), 6322, 2495, 2489, 6328, "892x300", defence=30, hp=54),
+                bow(9185, (1195,), 1133, 2495, 2489, 6145, "9243x300"),
+                bow(9185, (1540,), 10954, 2493, 2487, 10958, "9243x300", defence=25)]
     if (gold, levels) == (40_000_000, 6500):
         runes = "560x320,565x270,555x270,566x28"
-        bow = (9185, 2503, 2497, 1712, 9731, 7462, 4097, 2550)
-        guard = kit((1, 70, 1, 99, 1, 45, 99), (6914, 1727, 4712, 4714, 7462, 4097, 9731, 6731), food=10, combo=3, pots=(0, 0, 1, 0, 2, 2), runes=runes)
-        mage = kit((1, 41, 1, 78, 70, 45, 94), (6914, 4101, 4103, 1712, 9731, 7462, 4097, 2550), bow, food=9, combo=3, pots=(0, 0, 1, 1, 0, 1),
-                   runes=runes, ammo="9243x400")
-        runner = kit((1, 60, 1, 94, 74, 45, 44), bow, food=11, combo=4, pots=(0, 0, 1, 2, 2, 2), ammo="9243x650")
-        blade = kit((70, 60, 70, 69, 1, 45, 1), (4151, 1127, 4087, 1712, 9731, 7462, 4131, 2550), dagger, maul, food=11, combo=3, pots=(1, 0, 0, 0, 2, 1))
-        return [guard] * 2 + [blade, guard] + [runner] * 4 + [mage] * 12
-    if (gold, levels) != (200_000_000, 10000):
+
+        def mage(staff, off, top, legs, gloves, boots, ring, neck=1712, stats=(50, 70, 1, 92, 1, 45, 94)):
+            return kit(stats, (staff, top, legs, gloves, boots, ring, neck) + off, food=10, combo=3, pots=(0, 0, 1, 0, 2, 2), runes=runes)
+
+        def hybrid(off, top, legs, body, chaps, boots, shield):
+            return kit((50, 41, 1, 70, 70, 45, 94), (4675, top, legs, 1712, 7462, boots, off, 2550), (9185, body, chaps, 1712, 7462, boots, shield, 2550),
+                       food=8, combo=3, pots=(0, 0, 1, 1, 0, 1), runes=runes, ammo="9243x400")
+
+        def bow(weapon, off, body, legs, gloves, boots, shots, stats=(1, 60, 1, 92, 75, 45, 1)):
+            return kit(stats, (weapon, body, legs, gloves, boots, 1712, 2550) + off, food=11, combo=4, pots=(0, 0, 1, 2, 2, 2), ammo=shots)
+
+        def blade(weapon, off, body, legs, boots, spec, neck=1712, ring=2550, defence=70):
+            return kit((70, defence, 70, 74, 1, 45, 1), (weapon, body, legs, boots, neck, 7462, ring) + off, spec, food=11, combo=3, pots=(1, 0, 0, 0, 2, 1), boosts="14,15")
+        return [mage(4675, (6889,), 4712, 4714, 7462, 4097, 6731),
+                blade(4151, (14670,), 10551, 4087, 11732, dagger),
+                mage(4675, (13736,), 4712, 4714, 6922, 6920, 6731, stats=(50, 70, 1, 92, 1, 60, 94)),
+                bow(4734, (), 4736, 4738, 7462, 6328, "4740x600", stats=(1, 70, 1, 92, 80, 45, 1)),
+                bow(9185, (1187,), 2503, 2497, 7462, 11732, "9243x500"), bow(868, (3488,), 10378, 10380, 10376, 4131, "868x400"),
+                bow(9185, (6524,), 10386, 10388, 7462, 11732, "9243x500"), bow(9185, (1201,), 10370, 10372, 7462, 4131, "9243x500"),
+                hybrid(9731, 4101, 4103, 2503, 2497, 4107, 1201),
+                blade(4718, (), 4720, 4722, 11732, dagger, neck=1725),
+                mage(4710, (), 4712, 4714, 7462, 6920, 6731, stats=(70, 70, 1, 85, 1, 45, 94)),
+                bow(11235, (), 2503, 2497, 2491, 6328, "11212x120"),
+                hybrid(2890, 4111, 4113, 10378, 10380, 4117, 2675),
+                blade(4151, (3122,), 4749, 4751, 4131, maul),
+                mage(4675, (13734,), 6916, 6924, 6922, 4097, 2550, stats=(50, 41, 1, 92, 1, 55, 94)),
+                blade(11716, (), 4728, 4730, 11732, dagger),
+                mage(4675, (4156,), 14497, 14501, 7462, 2579, 6731, stats=(50, 41, 1, 92, 1, 45, 94)),
+                bow(861, (), 10370, 2497, 2491, 4131, "892x600"),
+                hybrid(13734, 7399, 7398, 2503, 10388, 4097, 1185).replace("50,41,1,70,70,45,94", "50,41,1,70,70,55,94"),
+                bow(9185, (2659,), 2503, 10380, 7462, 6328, "9243x500")]
+    if (gold, levels) == (200_000_000, 10000):
+        runes = "560x510,565x430,555x350,566x60"
+
+        def mage(staff, off, top, legs, gloves, boots, ring, bow=9185, body=2503, chaps=2497, shield=()):
+            worn = (7462, 1712, boots, ring)
+            return kit((78, 85, 1, 99, 70, 65, 99), (staff, top, legs, gloves, *worn[1:]) + off, (bow, body, chaps, *worn) + shield, food=8, combo=3,
+                       pots=(0, 0, 1, 1, 1, 1), runes=runes, ammo="9243x540" if bow == 9185 else "4740x600")
+
+        def blend(staff, off, top, legs, weapon, hand, spec):
+            robes = (top, legs, 7462, 1712, 11732, 6731)
+            return kit((78, 85, 83, 96, 1, 60, 99), (staff, *robes) + off, (weapon, *robes) + hand, spec, food=7, combo=3, pots=(1, 1, 1, 0, 0, 1), runes=runes, boosts="14,15")
+
+        def bow(weapon, off, body, legs, boots, shots, gloves=7462):
+            return kit((1, 99, 1, 99, 99, 77, 99), (weapon, body, legs, 1712, gloves, boots, 2550) + off, food=11, combo=3, pots=(0, 0, 1, 1, 2, 2), ammo=shots)
+
+        def blade(weapon, off, body, legs, boots, spec, neck=6585, ring=6737):
+            return kit((99, 99, 99, 99, 1, 92, 40), (weapon, body, legs, neck, 7462, boots, ring) + off, spec, food=10, combo=3, pots=(1, 1, 1, 0, 2, 1), boosts="26")
+        return [blend(4675, (13736,), 20990, 20986, 4151, (14670,), dagger),
+                blade(13899, (14671,), 13887, 13893, 11732, dagger),
+                blend(4710, (), 4712, 4714, 11716, (), dagger),
+                bow(9185, (13736,), 13870, 13873, 6328, "9244x500"),
+                bow(9185, (2659,), 13870, 13873, 11732, "9244x500"), bow(13879, (1187,), 13870, 13873, 11728, "13879x120"),
+                bow(9185, (2675,), 4736, 4738, 11732, "9244x500"), bow(9185, (11283,), 10370, 10372, 4131, "9244x500", gloves=10368),
+                mage(13867, (6889,), 13858, 13861, 6922, 6920, 6731, shield=(1187,)),
+                blade(4151, (6524,), 11724, 11726, 11728, maul, neck=1712, ring=6735),
+                mage(4675, (9731,), 20990, 20986, 7462, 6920, 6731, bow=4734, body=4736, chaps=4738, shield=()),
+                bow(11235, (), 10386, 10388, 6328, "11212x250"),
+                mage(4675, (2890,), 4712, 4714, 7462, 4097, 2550, body=10378, chaps=10380, shield=(1201,)),
+                blade(4718, (), 4720, 4722, 11732, dagger, neck=1712, ring=6735),
+                blend(4675, (13734,), 4712, 4714, 4151, (14671,), maul),
+                blade(13902, (1187,), 13884, 13890, 11732, dagger),
+                mage(13867, (13736,), 6916, 6924, 6922, 2579, 6731, body=10386, chaps=10388, shield=(6524,)),
+                bow(4734, (), 4736, 4738, 11732, "4740x700"),
+                mage(4710, (), 20990, 20986, 7462, 6920, 6731, body=10370, chaps=10372, shield=(3488,)),
+                bow(9185, (2667,), 11720, 11722, 11732, "9244x400")]
+    if gold is not None:
         return None
-    runes = "560x510,565x430,555x350,566x60"
-    robes = (20990, 20986, 7462, 1712)
-    bow = (9185, 2503, 2497, 7462, 1712, 4097, 6731)
-    stabber, crusher = (kit((75, 85, 83, 96, 1, 60, 99), (16329, 13736, *robes, 11732, 6731), (4151, 14670, *robes, 11732, 6731), extra, food=7, combo=3,
-                            pots=(1, 1, 1, 0, 0, 1), runes=runes, boosts="14,15") for extra in (dagger, maul))
-    mage = kit((75, 85, 1, 99, 70, 70, 99), (16329, *robes, 4097, 6731, 9731), (*bow, 9731), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
-               runes=runes, ammo="9243x540")
-    held = (13736, 7462, 6585, 6328, 2550)
-    runner = kit((1, 99, 1, 99, 99, 99, 99), (9185, 2503, 2497, *held), (6914, 20990, 20986, *held), food=8, combo=3, pots=(0, 0, 1, 1, 1, 1),
-                 runes=runes, ammo="9243x740")
-    sage = mage.replace("16329", "4675")
-    return [stabber, crusher] * 2 + [runner] * 4 + [mage, sage] * 3 + [stabber, crusher] * 2 + [mage.replace("16329", "4710").replace(",9731/", "/")] * 2
+    full = (99,) * 7
+
+    def mage(staff, off, top, legs, gloves, boots, neck=6585, ring=6731):
+        return kit(full, (staff, top, legs, gloves, boots, neck, ring) + off, food=0, combo=0, pots=(0, 0, 0, 0, 2, 0), runes="560x2000,565x1000,555x3000,566x300")
+
+    def blade(weapon, off, body, legs, boots, *spec, ring=6737):
+        return kit(full, (weapon, body, legs, 7462, boots, 6585, ring) + off, *spec, food=0, combo=0, pots=(0, 0, 2, 0, 3, 1), boosts="26")
+
+    def bow(weapon, off, body, legs, gloves, boots, shots="9244x550", ring=6733):
+        return kit(full, (weapon, body, legs, gloves, boots, 6585, ring) + off, dagger, food=0, combo=0, pots=(0, 0, 2, 1, 4, 1), ammo=shots)
+    return [mage(4675, (13738,), 16010, 16011, 7462, 6920),
+            blade(16300, (16303,), 16007, 16008, 11732, dagger, maul),
+            mage(13867, (16308,), 20990, 20986, 7462, 6920),
+            bow(16012, (16307,), 13870, 13873, 7462, 11732),
+            bow(16012, (11283,), 11720, 11722, 16013, 11728), bow(13879, (13742,), 13870, 13873, 16013, 11732, "13879x400"),
+            blade(16302, (16305,), 16310, 16311, 11728, maul), blade(13899, (14671,), 13887, 13893, 11732, dagger),
+            mage(4675, (13740,), 10338, 10340, 6922, 6920, neck=10344),
+            blade(4151, (11283,), 11724, 11726, 11728, (11694,)),
+            mage(4710, (), 4712, 4714, 7462, 2579),
+            bow(11235, (), 10330, 10332, 10336, 2577, "11212x400"),
+            mage(13867, (13744,), 13858, 13861, 6922, 6920),
+            blade(11694, (), 13884, 13890, 11728, dagger, ring=6735),
+            mage(4675, (6889,), 20990, 20986, 7462, 4097),
+            blade(19753, (), 4720, 4722, 11732, dagger),
+            blade(16301, (16304,), 10348, 10346, 11728, (14484,)),
+            bow(4212, (), 11720, 11722, 7462, 6328, "0x0"),
+            bow(9185, (13742,), 4736, 4738, 7462, 4131),
+            mage(4675, (16308,), 16010, 16011, 6922, 6920)]
 
 
 def cheb(a, b):
@@ -247,25 +344,7 @@ class Bot:
         """Its side for a bracket. Leave room for the bandage table and ground-floor supplies."""
         if seats != 20:
             return None
-        if gold is not None:
-            return roster(gold, levels)
-        quests = "LOST_CITY,DEATH_PLATEAU,MONKEY_MADNESS,DESERT_TREASURE,THE_FREMENNIK_ISLES,RECIPE_FOR_DISASTER,THE_FREMENNIK_TRIALS,SUMMERS_END,DRAGON_SLAYER,ANIMAL_MAGNETISM,HEROES_QUEST,LEGENDS_QUEST,REGICIDE,ANOTHER_SLICE_OF_HAM,SHADOW_OF_THE_STORM,DEATH_TO_THE_DORGESHUUN,RECRUITMENT_DRIVE,THE_SLUG_MENACE,ICTHLARINS_LITTLE_HELPER"
-        loadouts = (
-            'stats=99,99,99,99,99,99,99;sets=4675,6585,7462,6920,16010,16011,13738;items=;food=385x0;combo=3144x0;pots=0,0,0,0,2,0;boosts=;eagle=0;mystic=1;smite=0;ammo=0x0;runes=0;book=ancient;more_runes=560x2000,565x1000,555x3000,566x300',
-            'stats=99,99,99,99,99,99,99;sets=7462,11732,6585,6737,16007,16008,16301,16304/5698/4153;items=;food=385x0;combo=3144x0;pots=0,0,2,0,3,1;boosts=26;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern',
-            'stats=99,99,99,99,99,99,99;sets=9185,11283,6585,13870,13873,7462,4131,6733/5698;items=;food=385x0;combo=3144x0;pots=0,0,2,1,4,1;boosts=;eagle=1;mystic=0;smite=0;ammo=9244x550;runes=0;book=modern',
-        )
-        melee = ("16300,16303", "16302,16305", "4151,11283", "11694", "16301,16304")
-        bows = ("16012", "9185", "16012")
-        team = []
-        for seat, role in enumerate((0, 1, 2, 0, 1, 2, 1, 0, 1, 0, 2, 2, 1, 1, 0, 1, 0, 2, 2, 0)):
-            kit = loadouts[role]
-            if role == 1:
-                kit = kit.replace("16301,16304", melee[seat % len(melee)])
-            elif role == 2:
-                kit = kit.replace("9185", bows[seat % len(bows)])
-            team.append(kit + ";quests=" + quests)
-        return team
+        return roster(gold, levels)
 
     def __init__(self):
         self.k = 0
@@ -359,6 +438,25 @@ class Bot:
                 return True
         return False
 
+    def duck(self, a):
+        """Hurt with one enemy about, frozen a stride away: it eats standing under that one, where it cannot be swung at,
+        until mended."""
+        foes = self.foes(12)
+        if len(foes) != 1 or self.carrying or self.s.frozen_ticks > 0 or not self.mask["food"][1] and a.get("act") != 2:
+            return False
+        k, d = foes[0]
+        if self.slots[k][17] < 0.5 or self.s.hitpoints > (0.8 if d == 0 else 0.55) * self.s.max_hitpoints:
+            return False
+        if d:
+            x, y = self.at(k)[0]
+            step = next((j for j in range(8) if self.lands(self.pos, j) == (x, y + FLOOR * max(self.fl, 0)) and self.mask["walk"][j + 1]), None)
+            if step is None:
+                return False
+            a["walk"] = step + 1
+        if self.mask["food"][1]:
+            a["food"] = 1
+        return True
+
     def clump(self, slot):
         """The enemies a barrage on [slot] would hit (those within a tile of it), and how many of them are not frozen."""
         sl = self.slots[slot]
@@ -422,7 +520,9 @@ class Bot:
         hitting it, the most hurt; whether it fights."""
         if self.carrying:
             return False
+        # One on its own tile cannot be swung at, and a frozen seat cannot step off it: another in reach first.
         foes = self.foes(reach)
+        foes = [f for f in foes if f[1]] or (foes if self.s.frozen_ticks <= 0 else ())
         if not foes:
             return False
         calls = self.squad["calls"]
@@ -1063,6 +1163,8 @@ class Bot:
         # There's no combat in sanctuary, and an enemy seen outside it would keep respawns firing forever.
         if self.col("respawn_room"):
             self.walk(a, 15)
+            return a
+        if self.duck(a):
             return a
         if mask["act"][3] and self.fl == 0:
             # a large door shut in its way: opened (the enemy's on the way in, its own on the way home)
