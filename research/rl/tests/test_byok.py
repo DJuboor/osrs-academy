@@ -398,7 +398,7 @@ def test_an_ancient_spell_goes_out_only_from_a_staff_that_autocasts_the_book(sta
     for t in range(60):
         views = [schema.view_of_row(env.rows[i], env.masks[i], t) for i in range(2)]
         opened |= bool(views[0].mask["mage"][1])
-        cast |= views[1].self.frozen > 0
+        cast |= views[0].opponent.frozen_ticks > 0
         env.tick(np.stack([schema.encode({"attack": 1, "mage": 1} if i == 0 else {}) for i in range(2)]))
     env.close()
     assert (opened, cast) == (casts, casts)
