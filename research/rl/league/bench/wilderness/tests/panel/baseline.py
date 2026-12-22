@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT (research/rl/league/bench/LICENSE)
 """The wilderness baseline: a tank on the Ancient Curses in every bracket, armoured before anything else.
 
-With a million coins it is a mage in mystic robes; with ten million it throws Morrigan's axes from behind Vesta's and
-Statius's armour; with a hundred million it casts in Ahrim's robes behind a dragonfire shield; with everything it swings
-Vesta's longsword under Turmoil, barrages with Zuriel's staff and finishes with dragon claws and a granite maul.
+With a million coins it is a mage in mystic robes, a dragon dagger in the pack; with ten million it throws Morrigan's
+axes from behind Vesta's and Statius's armour; with a hundred million it casts in Ahrim's robes behind a dragonfire
+shield, dragon claws in the pack; with everything it swings Vesta's longsword under Turmoil, barrages with Zuriel's
+staff and finishes with dragon claws and a granite maul.
 
 It prays the Deflect of the swing it expects (the weapon in the opponent's hands, corrected by what its swings turned
 out to be), and flicks to Soul Split on its own swing when the opponent's is not due. It heals with brews and restores
@@ -13,23 +14,25 @@ sip is not enough, and saves its specials for an opponent they can finish.
 Where it carries a staff it freezes, and fights from under the frozen: nobody can attack from the tile the other stands
 on, so no style reaches it there. A cast comes round every three ticks, and in, out and the cast take three: it stands
 under between its own casts at no cost, and hurt it stays there to drink back to full, until the ice is about to give.
+A mage throws its special in from there: the swing steps out by itself, on an opponent praying against the barrages.
 Frozen itself with the opponent under it, it drinks as freely, the prayer up against what will step out."""
 
+# a mage's runes pay for 140 barrages; the special's weapon and a free slot for the shield take the food's room
 TEAMS = {
     # its runes come one by one: a caster whose runes come as a set is on the standard book half the time
-    1_000_000: "stats=50,99,1,99,1,95,99;sets=4675,13734,10828,4091,4093,1712,2414,7462,4131,2550;items=;food=385x2;"
-               "combo=3144x2;pots=0,0,0,0,12,8;boosts=;eagle=0;mystic=1;smite=1;ammo=0x0;runes=0;book=ancient;quests=;"
-               "curses=1;more_runes=560x120,565x80,555x120,566x10",
+    1_000_000: "stats=60,99,1,95,1,95,99;sets=4675,13734,10828,4091,4093,1712,2414,7462,4131,2550/5698;items=;"
+               "food=385x1;combo=3144x1;pots=0,0,0,0,11,9;boosts=;eagle=0;mystic=1;smite=1;ammo=0x0;runes=0;"
+               "book=ancient;quests=;curses=1;more_runes=560x560,565x280,555x840,566x70",
     # Leech Ranged and Leech Defence go on with the axes
     10_000_000: "stats=1,99,1,99,99,92,59;sets=13883,10499,1712,13887,7462,11732,2550,13896,13873,13736;items=;"
                 "food=385x7;combo=3144x2;pots=0,0,0,2,11,5;boosts=40,42;eagle=0;mystic=0;smite=1;ammo=13883x97;runes=0;"
                 "book=modern;quests=;curses=1",
-    100_000_000: "stats=50,99,1,99,1,95,99;sets=4675,11283,13896,4712,4714,6585,2414,7462,11732,2550;items=;food=385x2;"
-                 "combo=3144x2;pots=0,0,0,0,12,8;boosts=;eagle=0;mystic=1;smite=1;ammo=0x0;runes=0;book=ancient;quests=;"
-                 "curses=1;more_runes=560x120,565x80,555x120,566x10",
+    100_000_000: "stats=60,99,1,95,1,95,99;sets=4675,11283,13896,4712,4714,6585,2414,7462,11732,2550/14484;items=;"
+                 "food=385x0;combo=3144x1;pots=0,0,0,0,11,9;boosts=;eagle=0;mystic=1;smite=1;ammo=0x0;runes=0;"
+                 "book=ancient;quests=;curses=1;more_runes=560x560,565x280,555x840,566x70",
     None: "stats=99,99,99,99,99,99,99;sets=13899,13740,6585,14663,7462,11732,6737,13887,13890,13896/13867,2414;"
-          "items=14484,4153;food=385x3;combo=3144x1;pots=1,1,0,0,10,4;boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;"
-          "runes=0;book=ancient;quests=;curses=1;more_runes=560x120,565x80,555x120,566x10",
+          "items=14484,4153;food=385x0;combo=3144x1;pots=1,1,0,0,8,7;boosts=48;eagle=0;mystic=0;smite=1;ammo=0x0;"
+          "runes=0;book=ancient;quests=;curses=1;more_runes=560x560,565x280,555x840,566x70",
 }
 
 MAGIC, RANGED, MELEE = 1, 2, 3  # an attack's style, the attack head's option and the prayer head's protection from it
@@ -38,7 +41,8 @@ ICE, BLOOD = 1, 2  # the mage head's barrages
 BREW, RESTORE, SUPER_ATTACK, SUPER_STRENGTH, RANGING = 1, 2, 3, 4, 5  # the potion head
 CAST_WAIT = 3  # ticks from one cast to the next
 UNDER, THAW = .8, 3  # the share of its hitpoints that sends it under a frozen opponent to heal, the ticks of ice it leaves before
-CLAWS, MAUL = 3, 4  # the melee head's specials
+CLAWS, MAUL, DAGGER = 3, 4, 5  # the melee head's specials
+CLAW_TOP, MAUL_TOP, DAGGER_TOP = 1.3, .8, 1.5  # the most each is trusted to take, in the hardest hits of its weapon
 STAVES = ("4675", "4710", "13867")
 AXE, KNIFE = "13883", "5667"  # thrown weapons: the axe sits on the melee head, the knife on the ranged one
 STEPS = ((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))  # walk 1-8, north first
@@ -226,6 +230,33 @@ class Bot:
         self.special = (option, tick, energy) if option > 1 else (0, 0, 0)
         return option
 
+    def blow(self, view, held, hp, distance):
+        """A mage's special: the melee head's option, thrown in while the opponent does not protect from it, 0 for none.
+        One goes out at full energy on an opponent held in the ice; the rest are kept for one they can finish."""
+        s, o, f, mask, tick = view.self, view.opponent, view.fight, view.mask["melee"], view.tick
+        option, clicked, had = self.special
+        energy = round(100 * s.special_energy)
+        if option and energy >= had and tick <= clicked + 3 and mask[option]:
+            return option  # its weapon is wielded a tick before it swings
+        self.special = (0, 0, 0)
+        ready = max(8 * s.ticks_to_next_attack, self.cast_at + CAST_WAIT - 1 - tick)
+        if not (f.in_melee_range or s.under_opponent and held and not s.frozen_ticks) or hp < 45:
+            return 0  # out from under it the swing steps by itself; from a corner it would walk round
+        left = 99 * (o.hitpoints_now - (f.pending_on_opponent * o.hitpoints_base if f.ticks_to_my_hit <= .25 else 0))
+        top = 99 * f.my_melee_max_hit * (.6 if o.protect_melee else 1)
+        option = 0
+        if mask[MAUL] and 0 < left <= MAUL_TOP * top:
+            option = MAUL
+        elif mask[CLAWS] and ready <= 1 and 0 < left <= CLAW_TOP * top:
+            option = CLAWS
+        elif energy >= 100 and held > 2 and not o.protect_melee and ready <= 1:
+            option = CLAWS if mask[CLAWS] else DAGGER if mask[DAGGER] else 0
+        elif mask[DAGGER] and ready <= 1 and 0 < left <= DAGGER_TOP * top:
+            option = DAGGER
+        if option:
+            self.special = (option, tick, energy)
+        return option
+
     def freezes(self, view):
         """Whether ice can hold the opponent by the time this side's next swing goes out."""
         s, o, f = view.self, view.opponent, view.fight
@@ -293,6 +324,10 @@ class Bot:
         if not w.in_range and 41 * w.opp_level < self.depth - .1:
             if walk[1] and s.attacking_opponent:
                 act["walk"] = 1
+            return act
+        blow = self.blow(view, held, hp, distance) if self.style == MAGIC and not kite and not eating else 0
+        if blow:
+            act["attack"], act["melee"] = MELEE, blow
             return act
         if self.caster and held and self.shelter(view, act, hp, threat, distance, can_hit, held):
             return act
