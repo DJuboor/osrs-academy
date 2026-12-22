@@ -5,6 +5,7 @@
 // animations as the client runs them (Motion: each tick hands the entities what the server sent, the 20 ms client
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
+import { AUTO_RENDER_DISTANCE_BASE, AUTO_RENDER_DISTANCE_PER_HEIGHT } from "../mapviewer/MapViewerRenderer";
 import { arenaOf } from "./Arena";
 import { clayPiece, emptyRooms, followZoom, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
@@ -447,14 +448,19 @@ const replayUrl = (world: number, id: string) => `/api/league/replay?world=${wor
  *  the answer instead of asking again. */
 const early = new Map<string, Promise<Response>>();
 
+/** A replay as the site has it, never the browser's own copy: a recording may be made again under its id. */
+const fetchReplay = (url: string) => fetch(url, { cache: "no-cache" });
+
 /** Asks for a replay now, for its [Replay.load] once the map is ready. */
 export function fetchEarly(world: number, id: string): void {
     const u = replayUrl(world, id);
-    if (!early.has(u)) early.set(u, fetch(u));
+    if (!early.has(u)) early.set(u, fetchReplay(u));
 }
 
 export class Replay {
     body?: ReplayBody;
+    /** The render distance and camera height kept outside an arena, put back when the replay closes. */
+    private reachWas?: [number, number];
     error = "";
     /** Bumped on any change the panels show. */
     version = 0;
@@ -616,7 +622,7 @@ export class Replay {
         releases(); // its sides' names, an RL checkpoint's by its version
         try {
             const u = replayUrl(this.world, this.id);
-            const r = await (early.get(u) ?? fetch(u));
+            const r = await (early.get(u) ?? fetchReplay(u));
             early.delete(u);
             const d = await r.json();
             if (!r.ok || !d?.frames?.length)
@@ -677,7 +683,14 @@ export class Replay {
         for (const id of new Set(this.frames.flatMap((f) => (f.p ?? []).map((s) => s.id))))
             looks.push({ spot: id });
         this.players.prepare(looks);
-        this.renderer.mapManager.academyRoom = arenaOf(this.body!, this.frames);
+        const room = arenaOf(this.body!, this.frames);
+        this.renderer.mapManager.academyRoom = room;
+        // only the arena is drawn, so a phone may stand as far back as a desktop: the whole of it on a narrow screen
+        if (room) {
+            this.reachWas ??= [this.renderer.autoRenderDistanceMax, this.renderer.maxCameraHeight];
+            this.renderer.autoRenderDistanceMax = 512;
+            this.renderer.maxCameraHeight = (512 - AUTO_RENDER_DISTANCE_BASE) / AUTO_RENDER_DISTANCE_PER_HEIGHT;
+        }
         this.show(0);
         this.hold();
         this.follow = this.focus;
@@ -705,6 +718,8 @@ export class Replay {
         this.renderer.canvas.removeEventListener("pointermove", this.point);
         this.renderer.canvas.removeEventListener("pointerleave", this.leave);
         this.renderer.mapManager.academyRoom = undefined;
+        if (this.reachWas) [this.renderer.autoRenderDistanceMax, this.renderer.maxCameraHeight] = this.reachWas;
+        this.reachWas = undefined;
         this.renderer.academyPlanes = throughFloor(3);
         if (this.body?.chunks?.length) this.renderer.academySetChunks([]);
         if (this.locs || this.drawnBarriers) this.renderer.academySetLocs(undefined);

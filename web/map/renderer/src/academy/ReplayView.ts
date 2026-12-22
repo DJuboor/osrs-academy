@@ -94,7 +94,7 @@ export function emptyRooms(frames: {e: unknown[]; p?: unknown[] | null}[], visib
 }
 
 /** A followed player's camera zoom (Camera.ZOOM) after the wheel or a pinch: its distance, zoom less three times the pitch
- *  in fine units, scaled and kept from 4 tiles to 40. */
+ *  in fine units, scaled and kept from 4 tiles to 100 (an arena whole on a phone held upright). */
 export function followZoom(zoom: number, pitch: number, wheel: number): number {
-    return Math.min(Math.max((zoom - 3 * pitch) * Math.exp(wheel * 0.0015), 4 * 128), 40 * 128) + 3 * pitch;
+    return Math.min(Math.max((zoom - 3 * pitch) * Math.exp(wheel * 0.0015), 4 * 128), 100 * 128) + 3 * pitch;
 }
