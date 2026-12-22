@@ -70,13 +70,6 @@ object Tactics {
         return true
     }
 
-    /** Eats what it carries under [share] of its hitpoints, whatever its habit: a runner who can't fight back eats early. */
-    fun eat(bot: MinigameBot, share: Double, vararg foods: Int): Boolean {
-        if (bot.hp >= bot.maxHp * share) return false
-        val slot = foods.map { bot.player.inventory.getSlot(Item(it)) }.firstOrNull { it >= 0 } ?: return false
-        return bot.interact(bot.player.inventory.get(slot), "eat")
-    }
-
     /** Whether [bot] has been told to fight someone it can't get at: it stands still, out of its weapon's reach, for a few ticks. */
     fun stalled(bot: MinigameBot, target: Player): Boolean {
         val at = bot.player.location

@@ -1,6 +1,7 @@
 package platform.bots.minigames
 
 import core.game.container.impl.EquipmentContainer
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.combat.spell.MagicSpell
@@ -87,17 +88,18 @@ object Pvp {
         bot.memory["pvp:target"] = foe
         bot.task = "fighting ${foe.username}"
         p.settings.isRunToggled = true
-        if (kit(bot) == Style.MAGIC) {
-            val book = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
-            val spell = (if (book == SpellBook.ANCIENT) ANCIENT else MODERN).firstOrNull { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true }
-            if (spell != null) {
-                Route.stop(bot)
-                MagicSpell.castSpell(p, book, spell, foe) // false while the last cast's delay runs: the next decision tries again
-                return
-            }
-            // out of runes: the staff, as a mage with an empty pouch did
-        }
+        if (kit(bot) == Style.MAGIC && cast(bot, foe)) return
         if (p.properties.combatPulse.getVictim() !== foe || !p.properties.combatPulse.isAttacking) bot.attack(foe)
+    }
+
+    /** The mage's best spell at [foe], a player or a creature; false when it has the runes or the level for none: then the staff, as a mage with an empty pouch did. */
+    fun cast(bot: MinigameBot, foe: Entity): Boolean {
+        val p = bot.player
+        val book = if (p.spellBookManager.spellBook == SpellBook.ANCIENT.interfaceId) SpellBook.ANCIENT else SpellBook.MODERN
+        val spell = (if (book == SpellBook.ANCIENT) ANCIENT else MODERN).firstOrNull { (book.getSpell(it) as? CombatSpell)?.meetsRequirements(p, false, false) == true } ?: return false
+        Route.stop(bot)
+        MagicSpell.castSpell(p, book, spell, foe) // false while the last cast's delay runs: the next decision tries again
+        return true
     }
 
     /** The player the bot is on, while they are still worth being on. */

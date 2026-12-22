@@ -33,6 +33,9 @@ import platform.bots.minigames.castlewars.CwPlan
 import platform.bots.minigames.castlewars.CwRole
 import platform.bots.minigames.castlewars.CwWay
 import platform.bots.minigames.soulwars.SoulWarsBots
+import platform.bots.minigames.soulwars.SwJob
+import platform.bots.minigames.soulwars.SwPlan
+import platform.bots.minigames.soulwars.SwRole
 import platform.rl.Castle
 
 /** Castle Wars' and Soul Wars' bots: two even sides built around the people, and the tactics they play with. */
@@ -230,6 +233,72 @@ class TeamGameBotsTest {
                 up = up || under && team.other.castle.insideBorder(mine[1].player.location.x, mine[1].player.location.y)
                 stones && up
             }
+        }
+    }
+
+    // ---- Soul Wars' tactics -----------------------------------------------------------------------------------------
+
+    /** A game under way of nobody but the bots a test adds with [soldier]. */
+    private fun soulGame() { SoulWarsGame.gameTicks = 2000; SoulWarsGame.reset(); SwPlan.reset(); only("sw", 0); SoulWarsGame.startGame() }
+
+    private fun soldier(team: SoulWarsTeam, at: Location, role: SwRole, slayer: Int, skill: Competence = Competence.SKILLED): MinigameBot = SoulWarsBots.spawn(at).also {
+        SoulWarsBots.refit(it, BotProfile(role.name, Levels.combat(70, 0) + (Skills.SLAYER to slayer), 5, 0.9, skill))
+        SoulWarsGame.playing.getValue(team).add(it.player)
+    }
+
+    @Test fun a_side_goes_for_the_avatar_together_once_enough_of_it_have_the_slayer() {
+        soulGame()
+        val team = SoulWarsTeam.BLUE
+        val side = List(6) { soldier(team, Location(1880 + it, 3231, 0), if (it < 4) SwRole.SLAYER else SwRole.FIGHTER, if (it < 4) 80 else 40) }
+        SoulWarsGame.graveOwner[Graveyard.WEST] = team; SoulWarsGame.graveOwner[Graveyard.EAST] = team
+        SwPlan.of(team).settle(side)
+        assertTrue(side.none { SwPlan.of(team).job(it) == SwJob.PUSH }, "nobody can hurt it at level 100")
+        SoulWarsGame.avatarLevel[team.other] = 75
+        SwPlan.of(team).settle(side)
+        val push = side.filter { SwPlan.of(team).job(it) == SwJob.PUSH }
+        assertTrue(push.count { it.level(Skills.SLAYER) == 80 } >= 3, "those with the Slayer for it")
+        assertTrue(push.any { it.level(Skills.SLAYER) == 40 }, "and fighters to cover them")
+        // on it, one with the Slayer stays on it
+        val hitter = push.first { it.level(Skills.SLAYER) == 80 }
+        hitter.player.location = team.other.avatarSpawn.transform(0, 5, 0)
+        TestUtils.advanceTicks(1, false)
+        hitter.memory.clear()
+        until(20) { hitter.nextAct = 0; SoulWarsBots.play(hitter, team); hitter.player.properties.combatPulse.getVictim() === SoulWarsGame.avatars[team.other] }
+    }
+
+    @Test fun a_raid_on_the_base_and_a_lost_graveyard_each_draw_the_nearest_of_the_side() {
+        soulGame()
+        val team = SoulWarsTeam.BLUE
+        val home = soldier(team, team.avatarSpawn.transform(0, 7, 0), SwRole.FIGHTER, 40)
+        val field = List(4) { soldier(team, Location(1860 + it, 3228, 0), SwRole.FIGHTER, 20) }
+        SwPlan.of(team).settle(listOf(home) + field)
+        assertEquals(2, (field + home).count { SwPlan.of(team).job(it) == SwJob.GRAVE }, "two for the graveyard on its side of the field")
+        TestUtils.getMockPlayer("sw-raid").use { raider ->
+            raider.location = team.avatarSpawn.transform(3, 4, 0)
+            SoulWarsGame.playing.getValue(team.other).add(raider)
+            TestUtils.advanceTicks(1, false)
+            SwPlan.of(team).raiders()
+            SwPlan.of(team).settle(listOf(home) + field)
+            assertEquals(SwJob.GUARD, SwPlan.of(team).job(home), "the one at home meets the raider")
+        }
+    }
+
+    @Test fun one_who_can_hit_no_creature_goes_to_the_enemy_before_its_activity_bar_is_empty() {
+        soulGame()
+        val team = SoulWarsTeam.BLUE
+        SoulWarsGame.graveOwner[Graveyard.WEST] = team; SoulWarsGame.graveOwner[Graveyard.EAST] = team
+        // Given a side that holds everything, and one of it at the far graveyard without the Slayer for any creature
+        val bot = soldier(team, Graveyard.WEST.barrier, SwRole.BURIER, 1)
+        TestUtils.getMockPlayer("sw-red").use { person -> // a game without a person is given up
+            person.location = team.other.spawnRoom.randomWalkableLoc
+            SoulWarsGame.playing.getValue(team.other).add(person)
+            TestUtils.advanceTicks(1, false)
+            SoulWarsGame.addActivity(bot.player, -SoulWarsGame.ACTIVITY_MAX * 6 / 10)
+            // Then it is at the enemy's base, where they come back into the game, with some of the bar left
+            var n = 0
+            while (!bot.near(team.other.baseOut, 12) && n++ < 220) TestUtils.advanceTicks(1, false)
+            assertTrue(bot.near(team.other.baseOut, 12), "at ${bot.player.location}, '${bot.task}', bar ${SoulWarsGame.activity(bot.player)}")
+            assertTrue(SoulWarsGame.activity(bot.player) > 0 && SoulWarsGame.teamOf(bot.player) == team)
         }
     }
 }
