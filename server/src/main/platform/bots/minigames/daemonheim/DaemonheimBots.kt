@@ -14,7 +14,10 @@ import content.minigame.dungeoneering.Door
 import core.game.node.item.GroundItemManager
 import content.minigame.dungeoneering.FloorEnd
 import content.minigame.dungeoneering.Floors
+import content.minigame.dungeoneering.DungeonMonster
 import content.minigame.dungeoneering.Necrolord
+import content.minigame.dungeoneering.TrioMember
+import core.game.node.entity.combat.CombatStyle
 import content.minigame.dungeoneering.Parties
 import content.minigame.dungeoneering.RuneboundBehemoth
 import content.minigame.dungeoneering.Side
@@ -80,19 +83,21 @@ object DaemonheimBots : PopulationController("dg") {
         bot.player.inventory.add(Item(Dg.obj(Dungeon.RING_OF_KINSHIP)))
         setAttribute(bot.player, "/save:dg:unlocked", Floors.deepest(bot.level(Skills.DUNGEONEERING)))
         setAttribute(bot.player, "/save:dg:complexity", 6)
-        val archer = Random.nextInt(3) == 0
+        val archer = bots.count { Binds.ammo(it.player).isNotEmpty() } * 3 <= bots.size - 1 // one in three, so most parties have one
         val tier = minOf(bot.level(if (archer) Skills.RANGE else Skills.ATTACK) / 10, bot.level(Skills.DEFENCE) / 10, 1 + bot.level(Skills.DUNGEONEERING) / 13).coerceIn(0, 8)
         Binds.keep(bot.player, binds(bot, archer, tier), if (archer) bound("${Supplies.METALS[tier]} arrows") else null)
     }
 
     private fun bound(name: String): Int? = Supplies.byName[name]?.let { Binds.boundOf[it] }
 
-    /** What the bot has bound: a weapon (one in three a bow), then armour, as many as its Dungeoneering level takes in, of a tier it can use (ours). */
+    /** What the bot has bound: a weapon (one in three a bow, with a blade in the pack for when the arrows are gone), then armour, as many as its Dungeoneering level takes in, of a tier it can use (ours). */
     private fun binds(bot: MinigameBot, archer: Boolean, tier: Int): List<Int> {
-        val kit = if (archer) listOf("${Supplies.WOODS[tier]} shortbow") + listOf("body", "chaps", "coif", "vambraces").map { "${Supplies.LEATHERS[tier]} $it" }
+        val kit = if (archer) listOf("${Supplies.METALS[tier]} longsword", "${Supplies.WOODS[tier]} shortbow") + listOf("body", "chaps", "coif", "vambraces").map { "${Supplies.LEATHERS[tier]} $it" }
             else (listOf(listOf("longsword", "battleaxe", "warhammer", "rapier").random()) + listOf("platebody", "platelegs", "full helm", "kiteshield")).map { "${Supplies.METALS[tier]} $it" }
         return kit.mapNotNull(::bound).take(Binds.active(bot.player))
     }
+
+    private fun quiver(p: Player): Int = p.equipment[EquipmentSlot.AMMO.ordinal]?.amount ?: 0
 
     /** Whether it fights from a distance: a bow in hand. */
     internal fun archer(p: Player): Boolean = p.equipment[EquipmentSlot.WEAPON.ordinal]?.name?.contains("bow") == true
@@ -181,6 +186,11 @@ object DaemonheimBots : PopulationController("dg") {
         // he has gone on: after him, and what is left in this room stays in it
         val left = mine != his && d.helpFor(p) == null
         if (!left && crystal(bot, d, mine)) return
+        // an empty quiver first: there is no fighting without it
+        if (!left && archer(p) && quiver(p) == 0 && !bot.busy()) {
+            if (arm(bot, d, person, mine)) return
+            p.inventory.toArray().firstOrNull { it != null && it.name.contains("longsword") }?.let { bot.task = "drawing its sword"; if (bot.wield(it.id)) { bot.acted(); return } }
+        }
         val target = if (left) null else foe(d, mine, person, archer(p))
         if (target != null) {
             // together on one monster; what fell while the rest of the room stands is left for later
@@ -272,7 +282,7 @@ object DaemonheimBots : PopulationController("dg") {
 
     /**
      * What a companion picks up on its way: on the start room's tables the arms it lacks, two pieces and no more, and in a
-     * cleared room a fish when it is short of food. The best piece of a kind the person lacks stays for them, and so does
+     * cleared room its own arrows and a fish when it is short of them. The best piece of a kind the person lacks stays for them, and so does
      * anything they are standing by.
      */
     private fun arm(bot: MinigameBot, d: Dungeon, person: Player, room: Int): Boolean {
@@ -280,6 +290,10 @@ object DaemonheimBots : PopulationController("dg") {
         val carried = p.inventory.toArray().filterNotNull()
         // on with what it took
         carried.firstOrNull { lacks(p, it.id) }?.let { bot.task = "putting on ${it.name}"; if (bot.wield(it.id)) return true }
+        val short = archer(p) && quiver(p) < 100
+        val shooting = p.equipment[EquipmentSlot.AMMO.ordinal]?.id
+        fun arrows(id: Int) = if (shooting != null) id == shooting else ItemDefinition.forId(id).name.contains("arrows")
+        if (short) carried.firstOrNull { arrows(it.id) }?.let { bot.task = "filling its quiver"; if (bot.wield(it.id)) return true }
         val lying = GroundItemManager.getItems().filter { it.isActive && !it.isRemoved && it.location.z == p.location.z && d.map.roomAt(it.location) == room &&
             !person.location.withinMaxnormDistance(it.location, 1) }
         val skip = bot.memory.getOrPut(LEFT) { HashSet<Location>() } as HashSet<Location>
@@ -289,10 +303,14 @@ object DaemonheimBots : PopulationController("dg") {
             .maxByOrNull { (if (equipSlot(it.id) == EquipmentSlot.WEAPON) 100 else 0) + (Supplies.tier(it.id) ?: 0) } else null
         val food = if (carried.count { edible(it.id) } < 3 && p.inventory.freeSlots() > 0) lying.filter { edible(it.id) && it.location !in skip }
             .minByOrNull { it.location.getDistance(p.location) } else null
-        val want = gear ?: food ?: return false
+        val shot = if (short && p.inventory.freeSlots() > 0) lying.filter { arrows(it.id) && it.location !in skip }
+            .minByOrNull { it.location.getDistance(p.location) } else null
+        val want = gear ?: shot ?: food ?: return false
         if (bot.near(want.location, 1)) {
-            // one try at it: something it can't reach or is refused is left alone
-            skip += want.location
+            // one try at it: something it can't reach or is refused is left alone; arrows fall on one tile again and again
+            val tries = (bot.memory[TRIES] as? Int ?: 0) + 1
+            bot.memory[TRIES] = if (tries > 8) 0 else tries
+            if (want !== shot || tries > 8) skip += want.location
             if (want === gear) bot.memory[TAKEN] = taken + 1
             bot.pickUp(want)
         } else {
@@ -325,12 +343,15 @@ object DaemonheimBots : PopulationController("dg") {
         val boss = d.bossMonster?.takeIf { it.room == room }
         // the Necrolord stands behind a barrier: only a bow reaches him, and a blade has the dead he raises
         val lord = boss?.fight as? Necrolord
-        val here = (d.guards[room].orEmpty() + listOfNotNull(boss?.takeIf { lord == null || archer }) + lord?.minions.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
+        val trio = (boss?.fight as? TrioMember)?.trio.orEmpty()
+        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { lord == null || archer }) }) + lord?.minions.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
         if (here.isEmpty()) return null
         return here.minByOrNull { n ->
             val at = n.properties.combatPulse.getVictim()
             val rank = if (person.properties.combatPulse.getVictim() === n) 0 else if (at === person) 1 else if (at is Player && at in d.players) 2 else 3
-            rank * 1000 + n.skills.lifepoints * 100 / n.skills.maximumLifepoints.coerceAtLeast(1) + n.location.getDistance(person.location)
+            // of a trio, one whose prayer isn't up against its own style
+            val shut = (n as? DungeonMonster)?.fight.let { it is TrioMember && it.protects() == if (archer) CombatStyle.RANGE else CombatStyle.MELEE }
+            (if (shut) 5000 else 0) + rank * 1000 + n.skills.lifepoints * 100 / n.skills.maximumLifepoints.coerceAtLeast(1) + n.location.getDistance(person.location)
         }
     }
 
