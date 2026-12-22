@@ -135,7 +135,7 @@ object SlayerHelmetRing {
     @JvmStatic
     fun examine(player: Player, id: Int): String? {
         if (id in SlayerItems.HELMETS && (player.inventory.contains(id, 1) || player.equipment.contains(id, 1)))
-            return "${ItemDefinition.forId(id).examine} Check, Get new task and Task master work without a ring."
+            return "${ItemDefinition.forId(id).examine} Check and Get new task work without a ring."
         if (id != HELM) return null
         val helm = player.equipment.toArray().firstOrNull { it?.id == HELM } ?: player.inventory.toArray().firstOrNull { it?.id == HELM }
         val base = ItemDefinition.forId(HELM).examine

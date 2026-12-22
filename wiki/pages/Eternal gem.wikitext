@@ -1,4 +1,4 @@
-{{Academy note|The eternal gem is a rare drop from [[Superior slayer monster]]s. It does everything an [[Enchanted gem]] does and also teleports you to the master who gave your task. Set it into a slayer helmet, and the helmet's '''Task master''' teleport loses its cooldown.}}
+{{Academy note|The eternal gem is a rare drop from [[Superior slayer monster]]s. It does everything an [[Enchanted gem]] does and also teleports you to the master who gave your task. Set it into a slayer helmet, and the helmet gets the '''Task master''' teleport with no cooldown.}}
 The '''eternal gem''' is a teal enchanted gem dropped only by [[Superior slayer monster]]s.
 
 == Getting one ==
@@ -27,7 +27,7 @@ Every superior has its own roll for an eternal gem or an [[Imbued heart]] (equal
 |}
 
 == Set into a slayer helmet ==
-Use the gem on a [[Slayer helmet]] (any kind, including the [[Slayer helmet (ring)]]) or on a skillcape or Max hood that holds one. The gem is then set for you, not in one helmet: every slayer helmet and helmet-holding hood you have gets '''Teleport > Task master''' with no cooldown, and '''Remove gem''' gives the gem back (it needs a free backpack slot). Only one gem can be set at a time. Without a gem, a helmet's Task master teleport has the same cooldown as the gem's own Teleport.
+Use the gem on a [[Slayer helmet]] (any kind, including the [[Slayer helmet (ring)]]) or on a skillcape or Max hood that holds one. The gem is then set for you, not in one helmet: every slayer helmet and helmet-holding hood you have gets '''Teleport > Task master''' with no cooldown, and '''Remove gem''' gives the gem back (it needs a free backpack slot). Only one gem can be set at a time. Without a gem, only a helmet with a ring of slaying in it has the Task master teleport, on the same cooldown as the gem's own Teleport.
 
 == Made into a ring ==
 With [[Slayer rewards|Ring bling]] unlocked and Crafting 75, the gem, a gold bar and a ring mould at a furnace make the [[Slayer ring (eternal)]]: pick the slayer ring in the furnace's window while you carry no [[Enchanted gem]] (with both gems the window makes an ordinary [[Ring of slaying]]). The gem is used up and does not come back out of the ring.

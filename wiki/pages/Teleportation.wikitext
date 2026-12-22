@@ -174,7 +174,7 @@ Cape teleports are ordinary teleports with no charges and no daily limit; they w
 |-
 | [[Max cape]] || one Teleport > menu by category: Home & POH (Home and the six portals), Guilds (Warriors', Fishing, Crafting, Mining), Skilling areas (Otto's Grotto, Catherby patches, Carnivorous chinchompas), Misc (Wizards' Tower)
 |}
-A cape with one teleport lists it as its own option, named for the place; two or more sit in a Teleport > sub-menu. Slayer helmets and skillcape hoods holding one have Task master (the master who gave your task, on a 10-minute cooldown, none with an eternal gem set) and, with a ring of slaying in the helmet, the ring's three other places; see [[Slayer helmet (ring)]]. Full details per cape: [[Skillcape]], [[Max cape]].
+A cape with one teleport lists it as its own option, named for the place; two or more sit in a Teleport > sub-menu. Slayer helmets with a ring of slaying in them, and skillcape hoods holding one, have Task master (the master who gave your task, on a 10-minute cooldown) and the ring's three other places; an eternal gem set in any slayer helmet gives it Task master with no cooldown; see [[Slayer helmet (ring)]]. Full details per cape: [[Skillcape]], [[Max cape]].
 
 == Teleport tablets ==
 Break a tablet to teleport; it is used up. No Magic level is needed to break one. The city tablets are made at a lectern in a player-owned house from soft clay and the spell's runes, with the spell's Magic level; the lectern needed is in the last column.
