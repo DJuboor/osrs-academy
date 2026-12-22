@@ -879,7 +879,7 @@
     "general_store": "false",
     "id": "100",
     "title": "Tea Shop",
-    "stock": "{712,10,100}"
+    "stock": "{1978,10,100}"
   },
   {
     "npcs": "704,874",

@@ -262,11 +262,8 @@ class TheDigSiteListeners : InteractionListener {
 
 
         // 8/9: Pouring CHEMICAL_COMPOUND_707 on brick. Transitions to stage 11.
-        onUseWith(NPC, Items.CUP_OF_TEA_712, NPCs.PANNING_GUIDE_620) { player, used, with ->
-            if(removeItem(player, used)) {
-                sendNPCDialogue(player, with.id, "Ah! Lovely! You can't beat a good cuppa! You're free to pan all you want.")
-                setAttribute(player, TheDigSite.attributePanningGuideTea, true)
-            }
+        onUseWith(NPC, TheDigSite.PANNING_GUIDE_TEAS, NPCs.PANNING_GUIDE_620) { player, used, with ->
+            if (TheDigSite.giveTea(player, used.id)) sendNPCDialogue(player, with.id, TheDigSite.panningGuideThanks(used.id))
             return@onUseWith true
         }
 

@@ -13,8 +13,8 @@ public enum ServantType {
 	NONE(-1, -1, -1, -1, -1),
 	RICK(4235, 500,  6, 20, 60),
 	MAID(4237, 1000, 10, 25, 50, new Item(Items.STEW_2003)),
-	COOK(4239, 3000, 16, 30, 17, new Item(Items.PINEAPPLE_PIZZA_2301), new Item(Items.CUP_OF_TEA_712)),
-	BUTLER(4241, 5000, 20, 40, 12, new Item(Items.CHOCOLATE_CAKE_1897), new Item(Items.CUP_OF_TEA_712)),
+	COOK(4239, 3000, 16, 30, 17, new Item(Items.PINEAPPLE_PIZZA_2301), new Item(Items.CUP_OF_TEA_1978)),
+	BUTLER(4241, 5000, 20, 40, 12, new Item(Items.CHOCOLATE_CAKE_1897), new Item(Items.CUP_OF_TEA_1978)),
 	DEMON_BUTLER(4243, 10000, 26, 50, 7, new Item(Items.CURRY_2011))
 	;
 
