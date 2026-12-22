@@ -17,8 +17,9 @@ the kits on their way to the store.
   if it can fight, else it runs for the fog or home;
 - the builders among them ring the kilns and deposits the team works, and one in three (one in two at max levels) those
   in the enemy's half; the team passes its own barriers by their doors, and repairs them;
-- fighters: a first kit of fragments, then the best of their own style that the store holds; what they wore goes back on
-  the table. Rangers and mages shape arrows and runes of fragments before they run out and never swing a staff. They
+- fighters: a first kit of fragments, then the best of their own style that the store holds, or its class 5 of another
+  while a teammate fights in theirs; what they wore goes back on the table. Rangers and mages shape arrows and runes of
+  fragments before they run out and never swing a staff. They
   hunt enemies out of their base, the team's called target first, pray against its style while they fight, pick its
   pocket between swings, eat, drink, use the altar near by, bank what the fallen drop and break the enemy's barriers.
   Two of them sweep the far corners, where gatherers hide;
@@ -35,17 +36,18 @@ KITS = ((3, 10, 11, 9), (5, 4, 13, 14, 12, 5, 5, 5), (7, 8, 6, 16, 7, 7, 17, 7, 
 STORE_KITS = ((3, 10), (4, 13, 5, 5, 5), (6, 16))  # what a worker shapes of one for the store: its weapon and the body
 DIRS = ((0, 2), (2, 2), (2, 0), (2, -2), (0, -2), (-2, -2), (-2, 0), (-2, 2))  # go 1-8
 THIEVES, FIGHTERS = 2, 6
-STYLES = {6000: (2, 2, 2), 8000: (3, 2, 2), 10000: (3, 2, 2), 41580: (3, 2, 2)}  # fighters by style: melee, ranged, magic
+STYLES = {6000: (1, 4, 3), 8000: (1, 4, 2), 10000: (2, 3, 2), 41580: (1, 3, 3)}  # fighters by style: melee, ranged, magic
 BESIDE = ((2, 3), (2, 4), (5, 3), (5, 4), (3, 2), (4, 2), (3, 5), (4, 5))  # a piece's tiles beside its kiln or deposit
 DOORS = ((1, 3), (1, 4), (3, 1), (4, 1), (6, 3), (6, 4), (3, 6), (4, 6))  # a barrier ring's doors in its 8x8 piece
 LOADS = (0, 1, 6, 12, 18, 24)  # what a familiar of each class carries
-FOOD = 6  # food a fighter carries
+FOOD = 10  # food a fighter carries
 EMPTY = "sets=;items=;food=385x0;combo=3144x0;pots=0,0,0,0,0,0;boosts=;eagle=0;mystic=0;smite=0;ammo=0x0;runes=0;book=modern;quests="
 # a loadout's skills: mining, woodcutting, fishing, hunter, smithing, crafting, fletching, cooking, herblore,
 # runecrafting, construction, summoning, agility, thieving; here each tool's gathering skill and the skill that shapes it
 TOOL_SKILLS = ((0, 4), (1, 4), (2, 5), (3, 5))
-BANK = 2600  # runes a gatherer carries before the walk home pays
-BANK_HUNTED = 900  # after an attack on it
+BANK = 1350  # runes a gatherer carries before the walk home pays; the cheapest team, short of gear, goes sooner
+BANK_CHEAP = 1000
+BANK_HUNTED = 700  # after an attack on it
 RAID_MEMORY = 150  # ticks the team keeps off a deposit where a gatherer was attacked
 
 
@@ -112,14 +114,18 @@ def roster(levels, seats=20):
             gather = (g,)
             if k in (0, 1):
                 extra[10] = 80
-            if k == 2:
+            if k in (2, 5):
                 extra[6] = 80
+            if k in (3, 4, 6):
+                extra[7] = 80
         else:
             gather = (g, g ^ 1)
             if k in (0, 1, 4, 5):
                 gather, extra[10] = (g,), 80
-            if k in (2, 3):
+            if k in (2, 3, 8):
                 gather, extra[6] = (g,), 80
+            if k in (6, 7, 9, 10):
+                extra[7] = 80
             if levels >= 9000:
                 extra[13] = 66
                 extra[11] = 60
@@ -185,7 +191,7 @@ class Bot:
         self.haul = False  # a kit for the store in the pack
         self.hide_by = self.shape_by = 0
         self.goal = None  # where its own steps head (walk), for the barriers' doors
-        self.con = self.summons = self.fletch = 0  # its Construction, Summoning and Fletching
+        self.con = self.summons = self.fletch = self.cook = 0  # its Construction, Summoning, Fletching and Cooking
         self.dug = 0  # the tick it last made barriers
         self.site = None  # the ring it carries its barriers to
         self.site_by = 0
@@ -195,8 +201,10 @@ class Bot:
         self.crafts = False  # its Crafting shapes leather, robes and staffs
         self.batch = self.suit = 0  # gear made of its last load; the style that load began with
         self.takes = self.quivers = 0  # armour and arrows taken on this visit to the store
-        self.asked = None  # a weapon asked of the table: its free slots, arrows and the tick
+        self.asked = None  # a weapon asked of the table: its free slots, arrows, the tick and the style
         self.packed = 0  # the class of a weapon it holds until it has the ammunition
+        self.pick = None  # that weapon's style
+        self.holds = 0  # the style of the weapon it wears
         self.no_weapon = self.next_refit = 0  # when it may ask for a weapon, and come home for one, again
         self.spoils = False  # the fallen's things in the pack
         self.worn, self.wear_from = None, 0  # what its last wear left it with; no other before this tick
@@ -257,7 +265,7 @@ class Bot:
         self.cap = min(min(5, skills[TOOL_SKILLS[k][1]] // 20 + 1) for k in mine)
         self.smith = skills[4] >= 60
         self.crafts = skills[5] >= 60
-        self.fletch, self.con, self.summons = skills[6], skills[10], skills[11]
+        self.fletch, self.cook, self.con, self.summons = skills[6], skills[7], skills[10], skills[11]
 
     def see(self, view, tick):
         """Every enemy in view into the team's sightings, by where it stands."""
@@ -429,6 +437,7 @@ class Bot:
         into runes); its runes home when they are worth the walk, an enemy has been at it, the store waits for its kit or
         the clock runs out."""
         tick, runes = self.route_tick, self.runes(s)
+        bank = BANK_CHEAP if (getattr(self, "levels", None) or 9999) < 7000 else BANK
         closing = self.closing(s, sc)
         load = round(s.familiar_load * 24) if s.familiar > 0.5 else 0
         if s.free >= 1:  # a death emptied the pack
@@ -437,7 +446,7 @@ class Bot:
             self.geared = 0
         if (clay or runes) and closing <= 0:
             self.home = True
-        elif not clay and not load and (self.batch > 4 or runes >= (BANK_HUNTED if tick - self.hunted < 100 else BANK) or (runes >= BANK // 2 and sc.table_distance * 64 <= 18)):
+        elif not clay and (not load or s.free <= 0) and (self.batch > 4 or runes >= (BANK_HUNTED if tick - self.hunted < 100 else bank) or (runes >= bank // 2 and sc.table_distance * 64 <= 18)):
             self.home = True
         tool = min(round(s[col] * 5) for _, col in self.tools)
         best = max((c for c in range(1, 6) if s[f"clay{c}"] > 0), default=0)
@@ -471,7 +480,7 @@ class Bot:
         order = [k for k, col in self.tools if round(s[col] * 5) < min(best, self.cap)]
         if s.at_kiln > 0.5 and not order:
             order = self.pouch(s, best, tick) + self.own_kit(s, best) or self.barriers(s, sc, clay, tick) or self.store_kit(s, sc, best, clay, tick)
-        if s.at_kiln > 0.5 and not order and tick < 1800 and runes + 15 * (clay + load) >= (BANK // 2 if self.fletch >= 60 and not self.fights else BANK) and best >= 2:
+        if s.at_kiln > 0.5 and not order and tick < 1800 and runes + 15 * (clay + load) >= (bank // 2 if self.fletch >= 60 and not self.fights else bank) and best >= 2:
             # Its last load before the walk home is gear: worth the same on the table, and the fighters wear it.
             order = self.gear_for(s)
         got = self.kiln(s, mask, order + [7] + list(GEAR) + [18, 19])
@@ -492,21 +501,24 @@ class Bot:
 
     def gear_for(self, s):
         """The next piece of a full set of a style its skills shape, a set a style in turn."""
-        if self.fletch >= 60 and not self.fights:  # the team's one or two fletchers keep its rangers in bows and arrows
+        if self.fletch >= 60 and not self.fights:  # the team's fletchers keep its rangers in bows and arrows
             return [(4, 5, 5, 5, 13, 5, 5, 5)[self.batch % 8]]
-        sets = ([(3, 10, 11, 9, 18, 18)] if self.smith else []) + ([(4, 5, 5, 13, 5, 5, 14, 12, 5, 5)] if self.crafts and self.fletch >= 60 else []) + ([(6, 16, 17, 15)] if self.crafts else [])
+        sets = ([(3, 10, 18, 11, 9, 18, 19, 18, 18)] if self.smith else []) + ([(4, 5, 5, 13, 5, 18, 14, 12, 5, 18)] if self.crafts and self.fletch >= 60 else []) + ([(6, 16, 18, 17, 15, 18, 19, 18)] if self.crafts else [])
         if not sets:
             return []
+        if self.cook >= 80 and not self.fights and self.batch % 4:  # the team's cooks: three of four are food
+            return [18]
         if not self.batch:
             self.suit = self.team["suits"] = self.team.get("suits", -1) + 1
-        order = [k for i in range(len(sets)) for k in sets[(self.suit + i) % len(sets)]]
+        turn = [sets[(self.suit + i) % len(sets)] for i in range(len(sets))]
+        order = [q[0] for q in turn] + [k for q in turn for k in q[1:]]  # its weapons first, of its best clay
         return [order[self.batch % len(order)]]
 
     def pouch(self, s, best, tick):
         """A pouch for the familiar it lacks: of the class its Summoning works, or of what it has once that takes long."""
         if s.familiar > 0.5 or s.pouch > 0:
             return []
-        return [25] if best >= min(5, self.summons // 20 + 1) or tick > 260 or self.role == "fighter" else []
+        return [25] if best >= min(5, self.summons // 20 + 1) or tick > 130 or self.role == "fighter" else []
 
     def own_kit(self, s, best):
         """Its own gear, once a life and again for clay of class 4 or 5: a dagger and plate, all of it when it can fight; a
@@ -527,7 +539,7 @@ class Bot:
         t = self.team
         if self.kit:
             return list(self.kit)
-        if self.haul or best < 3 or tick < self.next_kit or s.time_left < 0.12:
+        if self.haul or best < (2 if tick < 400 else 3) or tick < self.next_kit or s.time_left < 0.12:
             return []
         on_way = t.setdefault("kit_by", {})
         have = {0: (sc.store_melee_weapon, sc.store_melee_armour), 1: (sc.store_bow, sc.store_ranger_armour), 2: (sc.store_mage_weapon, sc.store_mage_armour)}
@@ -917,7 +929,9 @@ class Bot:
         return 99
 
     def fights_as(self, s):
-        """The style of the weapon it wears, else its own."""
+        """The style of the weapon it holds for its ammunition, else of the one it wears, else its own."""
+        if self.packed and self.pick is not None:
+            return self.pick
         if s.weapon_class > 0:
             return 1 if s.weapon_ranged else 2 if s.weapon_magic else 0
         return self.seat % 3 if self.style is None else self.style
@@ -931,6 +945,9 @@ class Bot:
             return None
         n, tick, clay = self.ammo(s), self.route_tick, self.clay(s)
         calm = not self.attackers(pl)
+        in_hand = self.packed > 0 and s.weapon_class > 0  # a dagger in hand until the bow or the staff has its ammunition
+        if in_hand and not calm:
+            return None
         want = (0, 90, 30)[style]
         if not self.restock_by:
             if n > (12 if calm else 0):
@@ -940,9 +957,13 @@ class Bot:
             self.restock_by = 0
             return None
         order = [5] if style == 1 else [8 if s.catalytic * 300 < 15 or s.catalytic * 6 < s.elemental else 7]
+        if s.familiar < 0.5 and s.pouch <= 0 and n > 0:
+            order.insert(0, 25)
+        if n >= want and round(s.food * 28) < FOOD:
+            order.insert(0, 18)
         if s.in_base:
             return self.through_field(s, mask, True)
-        if clay >= (6 if style == 1 else 9 if n <= 0 else 16) or (clay and (s.at_kiln or s.free <= 0)):
+        if clay >= (6 if style == 1 else 9 if n <= 0 else 16) + 4 * (s.weapon_class > 0) or (clay and (s.at_kiln or s.free <= 0)):
             return self.kiln(s, mask, order)
         if s.gathering and self.still < 45:
             return {}
@@ -952,37 +973,62 @@ class Bot:
             return self.kiln(s, mask, order)
         return {"go": 10} if mask["go"][10] else None
 
+    def table(self, s, sc, style):
+        """The style whose weapon it takes at home, and that weapon's class: its own, but class 5 of another where its own
+        table has less, and with empty hands a melee weapon to hold until a bow or a staff has its ammunition. It leaves
+        its style only while another of the team fights in it."""
+        stores = [sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon]
+        # A class 1 stack on the mage's table is the workers' runes, theirs to score with, unless a staff is known there.
+        if stores[2] <= 0.3 and self.team.get("kits", {}).get(2, 0) <= 0:
+            stores[2] = 0
+        have, own = max(s.weapon_class, self.packed), stores[style]
+        near = [k for seat, (k, at) in self.team.get("arms", {}).items() if at >= self.route_tick - 5 and seat != self.seat]
+        spare = (self.holds if s.weapon_class > 0 else style) in near
+        if have <= 0 and style and 0 < stores[0] < own - 0.1:
+            return 0, stores[0]
+        if have <= 0 and style and stores[0] > 0 and spare and near.count(0) < 4:
+            return 0, stores[0]
+        if own > 0.9 or have > 0.9 or not spare:
+            return style, own
+        best = max((k for k in range(3) if k != style), key=lambda k: stores[k])
+        if stores[best] > 0.9:
+            return best, stores[best]
+        return style, own
+
     def dress(self, s, sc, mask, style, tick):
-        """At home: the store's best weapon and armour of its style where they beat what it has, food and potions."""
-        weapon = (sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon)[style]
-        armour = (sc.store_melee_armour, sc.store_ranger_armour, sc.store_mage_armour)[style]
+        """At home: the store's best weapon and the armour of its style where they beat what it has, food and potions."""
+        style, weapon = self.table(s, sc, style)
+        if self.asked is not None and self.asked[3] != style:
+            self.asked = None
         free, arrows = round(s.free * 28), round(getattr(s, "arrows", 0) * 300)
         kits = self.team.setdefault("kits", {0: 0, 1: 0, 2: 0})
-        # A class 1 stack on the mage's table is the workers' runes, theirs to score with, unless a staff is known there.
-        if weapon > max(s.weapon_class, self.packed) + 0.1 and (style != 2 or weapon > 0.3 or kits[2] > 0) and mask["act"][14 + style * 2] and free > 0 and tick >= self.no_weapon:
+        if weapon > max(s.weapon_class, self.packed) + 0.1 and mask["act"][14 + style * 2] and free > 0 and tick >= self.no_weapon:
             if self.asked is None:
-                self.asked = (free, arrows, tick)
+                self.asked = (free, arrows, tick, style)
             if free < self.asked[0] and arrows == self.asked[1]:
-                self.packed, self.changed, self.asked = weapon, True, None
+                self.packed, self.pick, self.changed, self.asked = weapon, style, True, None
                 kits[style] = max(0, kits[style] - 1)
             elif tick - self.asked[2] > 20:
                 self.asked, self.no_weapon = None, tick + 60
             else:
                 if arrows > self.asked[1]:  # its arrows came first
-                    self.asked = (free, arrows, tick)
+                    self.asked = (free, arrows, tick, style)
                 return {"act": 14 + style * 2}
+        style = self.fights_as(s)
+        armour = (sc.store_melee_armour, sc.store_ranger_armour, sc.store_mage_armour)[style]
         if style == 1 and self.ammo(s) < 30 and self.quivers < 10 and sc.store_bow > 0.3 and mask["act"][16] and s.free * 28 > 4:
             self.quivers += 1
             self.changed = True
             return {"act": 16}
+        light = self.packed > 0 and s.weapon_class <= 0  # it wears nothing until its weapon has ammunition: off to shape that
         # The table gives the same piece again while it has two, so a few takes and the rest goes back.
-        if armour > 0 and armour * 5 > s.armour * 15 / 3 + 0.1 and mask["act"][15 + style * 2] and free > 6 and self.takes < 5:
+        if armour > 0 and armour * 5 > s.armour * 15 / 3 + 0.1 and mask["act"][15 + style * 2] and free > 6 and self.takes < (1 if light else 5):
             self.takes += 1
             self.changed = True
             return {"act": 15 + style * 2}
         if round(getattr(s, "potions", 1) * 28) < 2 and sc.store_potion > 0 and mask["act"][20] and s.free * 28 > 4:
             return {"act": 20}
-        if round(getattr(s, "food", 1) * 28) < FOOD and sc.store_food > 0 and mask["act"][21] and s.free * 28 > 4:
+        if round(getattr(s, "food", 1) * 28) < (4 if light else FOOD) and sc.store_food > 0 and mask["act"][21] and s.free * 28 > 4:
             return {"act": 21}
         return None
 
@@ -997,9 +1043,9 @@ class Bot:
             self.takes = self.quivers = 0
         armed = max(s.weapon_class, self.packed) > 0
         style = self.seat % 3 if self.style is None else self.style
-        weapon = (sc.store_melee_weapon, sc.store_bow, sc.store_mage_weapon)[style]
+        weapon = self.table(s, sc, style)[1]
         # Return for a higher-class set when workers have stocked the corresponding tables.
-        if tick > 120 and tick >= self.next_refit and weapon > max(s.weapon_class, self.packed) + (0.1 if weapon > 0.9 else 0.3) and not self.attackers(pl) and (weapon > 0.9 or tick % 25 == self.seat % 25):
+        if tick > 120 and tick >= (self.no_weapon if weapon > 0.9 else self.next_refit) and weapon > max(s.weapon_class, self.packed) + (0.1 if weapon > 0.9 else 0.3) and not self.attackers(pl) and (weapon > 0.9 or tick % 25 == self.seat % 25):
             self.refit = True
         if self.refit and s.in_base < 0.5:
             if weapon <= max(s.weapon_class, self.packed) + 0.1:
@@ -1030,6 +1076,7 @@ class Bot:
         else:
             self.takes = self.quivers = 0
             self.asked = None
+        style = self.fights_as(s)
         clay, runes = self.clay(s), self.runes(s) if style != 2 else 0
         if s.in_base > 0.5 and armed and s.hitpoints < 0.35 and self.still < 10:
             return a
@@ -1052,7 +1099,7 @@ class Bot:
         # Its kit is finished before it leaves the kiln.
         kit = KITS[style]
         if clay and s.at_kiln > 0.5:
-            extra = ([25] if s.familiar < 0.5 and s.pouch <= 0 else []) + ([19] if s.potions * 28 < 2.5 else [])
+            extra = ([25] if s.familiar < 0.5 and s.pouch <= 0 else []) + ([19] if s.potions * 28 < 2.5 else []) + ([18] if s.food * 28 < 2.5 else [])
             first = [k for k in kit[self.made_n:][:2] if k != 5 or self.ammo(s) < 30] if s.weapon_class <= 0 and self.packed <= 0 else []
             order = first + extra + list(kit[self.made_n:]) + ([5] if style == 1 else [7, 8] if style == 2 else []) + [18]
             got = self.kiln(s, mask, order)
@@ -1073,7 +1120,7 @@ class Bot:
             if s.at_deposit > 0.5 and mask["act"][1]:
                 return {"act": 1}
             return {"go": 10} if mask["go"][10] else a
-        hp_out = s.hitpoints < 0.35 and round(s.food * 28) == 0
+        hp_out = s.hitpoints < (0.35 if self.attackers(pl) else 0.7) and round(s.food * 28) == 0
         if hp_out and sc.store_food and not s.in_base:
             return self.bank(s, mask)
         a2 = self.through_field(s, mask, True)
@@ -1136,19 +1183,22 @@ class Bot:
         self.still = self.still + 1 if here == self.last else 0
         self.last = here
         a = {}
-        e = self.eat(s, mask)
+        e = self.eat(s, mask, 0.65 if self.role == "fighter" else 0.5)
         if e:
             return e
+        if self.role == "fighter" and s.weapon_class > 0:
+            self.holds = 1 if s.weapon_ranged else 2 if s.weapon_magic else 0
+            self.team.setdefault("arms", {})[self.seat] = (self.holds, tick)
         ammo = self.ammo(s) > 0 if self.role == "fighter" else True
         # Repeated attempts to equip a spare stack must not strand a seat at the table. A kit for the store stays in the pack.
         if mask["act"][7] and self.role == "gatherer":
             if not self.haul:
                 return {"act": 7}
-        elif mask["act"][7] and self.role == "fighter" and (tick < self.wear_from or self.spoils and self.style and 0 < s.weapon_class < 0.9):
+        elif mask["act"][7] and self.role == "fighter" and (tick < self.wear_from and s.weapon_class > 0 or self.spoils and self.style and 0 < s.weapon_class < 0.9):
             pass  # a stack it swaps to and fro; a fallen fighter's weapon of another style
         elif mask["act"][7] and self.role == "fighter" and s.in_combat and ammo:
             a["act"] = 7  # between swings
-        elif mask["act"][7] and ammo and (self.still < 4 or self.still % 9 == 0):
+        elif mask["act"][7] and ammo and (self.still < 4 or s.weapon_class <= 0 or self.still % 9 == 0):
             if s.in_base and self.role == "fighter":
                 self.changed = True
             return {"act": 7}
