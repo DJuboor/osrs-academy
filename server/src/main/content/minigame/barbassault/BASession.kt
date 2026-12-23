@@ -33,6 +33,7 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import org.rs09.consts.Music
 import org.rs09.consts.Sounds
+import platform.scaling.Scaling
 import kotlin.random.Random
 
 /*
@@ -71,7 +72,10 @@ import kotlin.random.Random
  *     looks full once a kind has its five;
  *   - machine amounts (30 arrows, 100 elemental and 30 catalyst runes);
  *   - cave barricade lasts 100 ticks;
- *   - the trap is fixed without logs or a hammer;
+ *   - the logs' and the hammer's tiles are read off the OSRS wiki's two food placement pictures, which show them lying
+ *     there (the logs' second tile is also a marked one in its tile markers); they come back after the 100 ticks its item
+ *     pages give for both. One log makes a trap whole: its count of logs needed by wave fits two runners a log on every
+ *     wave. That a barricade takes one log too is a guess;
  *   - wave 10 Penance use wave 7's NPC ids (same hitpoints).
  * - **Behaviour choices**:
  *   - a bot that dies in the arena is put back at its south end, so a solo team isn't left a role short; a person
@@ -154,8 +158,12 @@ class BASession(val wave: Int) {
     fun rel(l: Location): Pair<Int, Int> = Pair(l.x - base.x, l.y - base.y)
 
     val members = LinkedHashMap<Player, Role>()
-    /** arrows, runes, logs and hammers each player took from the machines, given back on leaving */
+    /** arrows and runes each player took from the machines, given back on leaving */
     val given = HashMap<Player, HashMap<Int, Int>>()
+    /** the logs and hammers each player came in with: any more on leaving are the arena's */
+    private val brought = HashMap<Player, Map<Int, Int>>()
+    /** the defender's logs and hammer lying in the north of the arena */
+    val materials = ArrayList<GroundItem>()
     val penance = ArrayList<NPC>()
     val runners = HashMap<NPC, RunnerMind>()
     val healers = HashMap<NPC, HealerMind>()
@@ -216,6 +224,7 @@ class BASession(val wave: Int) {
             cannon.init()
             cannons[l] = cannon
         }
+        for ((id, x, y) in if (wave == 10) QUEEN_MATERIALS else MATERIALS) layMaterial(id, at(x, y))
         for ((p, role) in team) join(p, role)
         // the first Penance come out a few ticks after the team lands
         GameWorld.Pulser.submit(object : Pulse(1) {
@@ -230,6 +239,7 @@ class BASession(val wave: Int) {
     fun join(p: Player, role: Role) {
         members[p] = role
         given[p] = HashMap()
+        brought[p] = BarbAssault.MATERIALS.associateWith { amountInInventory(p, it) }
         setAttribute(p, BASessions.ATTR, this)
         registerLogoutListener(p, BASessions.LOGOUT) { pl -> leave(pl, false); pl.location = BarbAssault.LOBBY }
         val lvl = BarbAssault.level(p, role)
@@ -250,7 +260,7 @@ class BASession(val wave: Int) {
         if (members.remove(p) == null) return
         removeAttribute(p, BASessions.ATTR)
         clearLogoutListener(p, BASessions.LOGOUT)
-        BarbAssault.strip(p, given.remove(p) ?: emptyMap())
+        BarbAssault.strip(p, handedOut(p))
         firing.remove(p)
         if (!p.isArtificial) closeOverlay(p)
         if (!DeathTask.isDead(p)) restore(p)
@@ -580,6 +590,76 @@ class BASession(val wave: Int) {
         animateScenery(getScenery(loc) ?: return, 5076)
     }
 
+    /** A log or the hammer laid at [where]; once taken, another comes in its place. */
+    private fun layMaterial(id: Int, where: Location) {
+        val g = object : GroundItem(Item(id), where) {
+            override fun isActive() = true // it lies there until it is taken
+            override fun isPrivate() = false
+            override fun isAutoSpawn() = true
+            override fun respawn() {
+                materials.remove(this)
+                if (!over) later(Scaling.respawn(MATERIAL_RESPAWN)) { if (!over) layMaterial(id, where) }
+            }
+        }
+        materials.add(g)
+        GroundItemManager.create(g)
+    }
+
+    /** What the arena gave [p], to be taken back: from the machines, and the logs and hammers they didn't bring themselves. */
+    private fun handedOut(p: Player): Map<Int, Int> {
+        val own = brought.remove(p) ?: emptyMap()
+        return (given.remove(p) ?: emptyMap<Int, Int>()) + BarbAssault.MATERIALS.associateWith { (amountInInventory(p, it) - (own[it] ?: 0)).coerceAtLeast(0) }
+    }
+
+    /**
+     * Whether [p] has a hammer and a log for a repair; they are told if not. A barbarian always has: it doesn't fetch them,
+     * its bait trail would be left to run out meanwhile.
+     */
+    fun canBuild(p: Player): Boolean {
+        if (p.isArtificial || BarbAssault.MATERIALS.all { inInventory(p, it) }) return true
+        sendMessage(p, "You need a hammer and some logs to do that. You can find them at the north end of the arena.")
+        return false
+    }
+
+    /** The log a repair takes, as it is finished; the hammer is kept. */
+    fun spendLog(p: Player): Boolean = p.isArtificial || removeItem(p, Item(BarbAssault.LOGS))
+
+    /** The defender mends trap [t], whole again for one log. */
+    fun fixTrap(p: Player, t: Int) {
+        if (!canBuild(p)) return
+        lock(p, 3)
+        animate(p, 5416)
+        playAudioNearby(p, Sounds.BARBASSAULT_BUILD_TRAPDOOR_3298)
+        runTask(p, 3) {
+            if (over || trapCharges[t] == 2 || !spendLog(p)) return@runTask
+            trapCharges[t] = 2; setTrap(t); sendMessage(p, "You repair the trap.")
+        }
+    }
+
+    /** The defender boards up a cave mouth, or mends the boards the Penance broke; they break it down again before long. */
+    fun barricade(p: Player, cave: Location) {
+        if (!canBuild(p)) return
+        lock(p, 4)
+        animate(p, 5417)
+        playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
+        runTask(p, 4) {
+            val open = getScenery(cave)
+            if (over || open == null || open.id == BarbAssault.PENANCE_CAVES[1] || !spendLog(p)) return@runTask
+            replaceScenery(open, BarbAssault.PENANCE_CAVES[1], -1)
+            val until = GameWorld.ticks + 100
+            blocked[cave] = until
+            sendMessage(p, "You block the cave mouth. The Penance will break it down before long.")
+            // the Penance smash the barricade from inside; one demolished and built anew since has its own time
+            later(100) {
+                val boards = getScenery(cave)
+                if (over || blocked[cave] != until || boards?.id != BarbAssault.PENANCE_CAVES[1]) return@later
+                animateScenery(boards, 5418)
+                playGlobalAudio(boards.location, Sounds.BARBASSAULT_SMASH_3306)
+                replaceScenery(boards, BarbAssault.PENANCE_CAVES[2], -1)
+            }
+        }
+    }
+
     /** The defender drops a bait: it stays good or bad whatever the call does later. */
     fun dropBait(p: Player, bait: Int, where: Location = p.location) {
         val kind = BarbAssault.BAIT.indexOf(bait)
@@ -881,14 +961,15 @@ class BASession(val wave: Int) {
         penance.clear(); runners.clear(); healers.clear()
         for (b in baits) GroundItemManager.destroy(b.item)
         for (e in eggs) if (e.isActive) GroundItemManager.destroy(e)
-        baits.clear(); eggs.clear()
+        for (m in materials.toList()) GroundItemManager.destroy(m) // over: none comes back
+        baits.clear(); eggs.clear(); materials.clear()
         val team = LinkedHashMap(members)
         if (won) for ((p, role) in team) reward(p, role)
         for (p in team.keys.toList()) {
             members.remove(p)
             removeAttribute(p, BASessions.ATTR)
             clearLogoutListener(p, BASessions.LOGOUT)
-            BarbAssault.strip(p, given.remove(p) ?: emptyMap())
+            BarbAssault.strip(p, handedOut(p))
             removeAttribute(p, BASessions.BAG)
             for (id in BarbAssault.EGGS) removeAttribute(p, BASessions.BAG + ":" + id)
             if (!p.isArtificial) closeOverlay(p)
@@ -948,6 +1029,10 @@ class BASession(val wave: Int) {
         val EGG_SOUNDS = intArrayOf(Sounds.BARBASSAULT_EGG_EXPLODE_1044, Sounds.BARBASSAULT_POISON_3305, Sounds.BARBASSAULT_STUN_3309, Sounds.BARBASSAULT_ATOMIC_3296)
         /** The same colours bursting in the hands: red, green, blue. */
         val HAND_BURSTS = intArrayOf(868, 867, 869)
+        /** The logs and the hammer, and where they lie: waves 1 to 9, and the queen's arena. */
+        private val MATERIALS = listOf(Triple(BarbAssault.LOGS, 28, 47), Triple(BarbAssault.LOGS, 29, 46), Triple(BarbAssault.HAMMER, 32, 42))
+        private val QUEEN_MATERIALS = listOf(Triple(BarbAssault.LOGS, 29, 47), Triple(BarbAssault.LOGS, 30, 46), Triple(BarbAssault.HAMMER, 32, 42))
+        private const val MATERIAL_RESPAWN = 100
         /** The eggs in flight: red, green, blue, omega. */
         val EGG_FLIGHTS = intArrayOf(978, 977, 979, 980)
         /** OSRS wiki, Penance Queen and Omega egg: 250 hitpoints, 30 to 39 an egg, so about eight. */

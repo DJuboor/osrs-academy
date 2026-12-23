@@ -11,7 +11,6 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItem
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
-import core.game.world.GameWorld
 import core.game.world.map.Location
 import org.rs09.consts.Sounds
 
@@ -224,25 +223,20 @@ class BAListeners : InteractionListener {
         on(intArrayOf(BarbAssault.RUNNER_TRAPS[1], BarbAssault.RUNNER_TRAPS[2]), IntType.SCENERY, "fix") { p, node ->
             val s = needRole(p, Role.DEFENDER) ?: return@on true
             val t = s.trapAt(node.location)
-            if (t < 0) return@on true
-            lock(p, 3)
-            animate(p, 5416)
-            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_TRAPDOOR_3298)
-            runTask(p, 3) { s.trapCharges[t] = 2; s.setTrap(t); sendMessage(p, "You repair the trap.") }
+            if (t >= 0) s.fixTrap(p, t)
             return@on true
         }
-        on(BarbAssault.PENANCE_CAVES[0], IntType.SCENERY, "block") { p, node ->
-            val s = needRole(p, Role.DEFENDER) ?: return@on true
-            lock(p, 4); animate(p, 5417)
-            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
-            runTask(p, 4) {
-                replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[1], -1)
-                s.blocked[node.location] = GameWorld.ticks + 100
-                sendMessage(p, "You block the cave mouth. The Penance will break it down before long.")
-                // the Penance smash the barricade from inside
-                runWorldTask(100) { getScenery(node.location)?.let { if (it.id == BarbAssault.PENANCE_CAVES[1]) { animateScenery(it, 5418); playGlobalAudio(it.location, Sounds.BARBASSAULT_SMASH_3306); replaceScenery(it, BarbAssault.PENANCE_CAVES[2], -1) } } }
-            }
-            return@on true
+        onUseWith(IntType.SCENERY, BarbAssault.MATERIALS, BarbAssault.RUNNER_TRAPS[1], BarbAssault.RUNNER_TRAPS[2]) { p, _, with ->
+            val s = needRole(p, Role.DEFENDER) ?: return@onUseWith true
+            val t = s.trapAt(with.location)
+            if (t >= 0) s.fixTrap(p, t)
+            return@onUseWith true
+        }
+        on(BarbAssault.PENANCE_CAVES[0], IntType.SCENERY, "block") { p, node -> needRole(p, Role.DEFENDER)?.barricade(p, node.location); return@on true }
+        on(BarbAssault.PENANCE_CAVES[2], IntType.SCENERY, "fix") { p, node -> needRole(p, Role.DEFENDER)?.barricade(p, node.location); return@on true }
+        onUseWith(IntType.SCENERY, BarbAssault.MATERIALS, BarbAssault.PENANCE_CAVES[0], BarbAssault.PENANCE_CAVES[2]) { p, _, with ->
+            needRole(p, Role.DEFENDER)?.barricade(p, with.location)
+            return@onUseWith true
         }
         on(BarbAssault.PENANCE_CAVES[1], IntType.SCENERY, "demolish") { p, node ->
             val s = session(p) ?: return@on true
@@ -250,13 +244,6 @@ class BAListeners : InteractionListener {
             playAudioNearby(p, Sounds.BARBASSAULT_SMASH_3306)
             replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[0], -1)
             s.blocked.remove(node.location)
-            return@on true
-        }
-        on(BarbAssault.PENANCE_CAVES[2], IntType.SCENERY, "fix") { p, node ->
-            val s = needRole(p, Role.DEFENDER) ?: return@on true
-            lock(p, 4); animate(p, 5417)
-            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
-            runTask(p, 4) { replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[1], -1); s.blocked[node.location] = GameWorld.ticks + 100 }
             return@on true
         }
 

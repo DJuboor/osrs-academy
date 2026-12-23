@@ -5,19 +5,25 @@ import content.minigame.barbassault.*
 import content.minigame.barbassault.BarbAssault.Channel
 import content.minigame.barbassault.BarbAssault.Role
 import core.api.addItem
+import core.api.amountInInventory
+import core.api.getScenery
 import core.api.inInventory
 import core.cache.Cache
 import core.cache.def.impl.AnimationDefinition
+import core.game.global.action.PickupHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.plugin.ClassScanner
 import platform.bots.minigames.barbassault.BarbAssaultBots
+import platform.scaling.Scaling
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -291,6 +297,98 @@ class BarbarianAssaultTest {
             s.tick()
             settle(3, p)
             assertEquals(1, s.trapCharges[1])
+        }
+    }
+
+    private fun lying(s: BASession) = s.materials.map { Triple(it.id, s.rel(it.location).first, s.rel(it.location).second) }.toSet()
+
+    /** The logs and the hammer lie where the OSRS wiki's pictures of both arenas show them, on tiles a player can stand on. */
+    @Test
+    fun two_logs_and_a_hammer_lie_in_the_north_and_come_back_once_taken() {
+        TestUtils.getMockPlayer("ba-logs").use { p ->
+            for (wave in intArrayOf(1, 10)) {
+                val s = solo(p, Role.DEFENDER, wave)
+                val east = if (wave == 10) 1 else 0
+                val laid = setOf(Triple(BarbAssault.LOGS, 28 + east, 47), Triple(BarbAssault.LOGS, 29 + east, 46), Triple(BarbAssault.HAMMER, 32, 42))
+                assertEquals(laid, lying(s), "wave $wave")
+                for (m in s.materials) {
+                    assertTrue(RegionManager.isTeleportPermitted(m.location), "wave $wave, ${m.id} at ${s.rel(m.location)}")
+                    assertSame(m, GroundItemManager.get(m.id, m.location, p), "everyone sees it")
+                }
+                if (wave == 1) {
+                    TestUtils.advanceTicks(1, false)
+                    for (m in s.materials.toList()) { p.location = m.location; assertTrue(PickupHandler.take(p, m)) }
+                    assertEquals(2, amountInInventory(p, BarbAssault.LOGS))
+                    assertEquals(1, amountInInventory(p, BarbAssault.HAMMER))
+                    assertTrue(s.materials.isEmpty(), "taken")
+                    val back = Scaling.respawn(100)
+                    TestUtils.advanceTicks(back - 2, false)
+                    assertTrue(s.materials.isEmpty(), "not back yet")
+                    TestUtils.advanceTicks(4, false)
+                    assertEquals(laid, lying(s), "back again")
+                    PickupHandler.take(p, s.materials.first())
+                }
+                val left = s.materials.toList()
+                s.end(false)
+                TestUtils.advanceTicks(Scaling.respawn(100) + 2, false)
+                assertTrue(left.none { it in GroundItemManager.getItems() } && s.materials.isEmpty(), "gone with the wave, and none comes back")
+                assertEquals(0, amountInInventory(p, BarbAssault.LOGS) + amountInInventory(p, BarbAssault.HAMMER), "the arena's stay in the arena")
+            }
+        }
+    }
+
+    @Test
+    fun a_repair_takes_a_hammer_and_a_log_and_makes_the_trap_whole() {
+        TestUtils.getMockPlayer("ba-fix").use { p ->
+            ready(p)
+            addItem(p, BarbAssault.HAMMER) // their own
+            BALobby.start(1, linkedMapOf(p to Role.DEFENDER), null)
+            val s = BASessions.of(p)!!
+            settle(2, p)
+            p.inventory.remove(Item(BarbAssault.HAMMER))
+            p.location = s.traps[1].transform(0, 1, 0)
+            s.trapCharges[1] = 0; s.setTrap(1)
+            s.fixTrap(p, 1); TestUtils.advanceTicks(5, false)
+            assertEquals(0, s.trapCharges[1], "nothing to mend it with")
+            addItem(p, BarbAssault.LOGS); addItem(p, BarbAssault.LOGS)
+            s.fixTrap(p, 1); TestUtils.advanceTicks(5, false)
+            assertEquals(0, s.trapCharges[1], "no hammer")
+            addItem(p, BarbAssault.HAMMER)
+            s.fixTrap(p, 1); TestUtils.advanceTicks(5, false)
+            assertEquals(2, s.trapCharges[1], "whole again")
+            assertEquals(BarbAssault.RUNNER_TRAPS[0], getScenery(s.traps[1])!!.id)
+            assertEquals(1, amountInInventory(p, BarbAssault.LOGS), "one log spent")
+            assertEquals(1, amountInInventory(p, BarbAssault.HAMMER), "the hammer kept")
+
+            val cave = s.at(35, 48)
+            s.barricade(p, cave); TestUtils.advanceTicks(6, false)
+            assertEquals(BarbAssault.PENANCE_CAVES[1], getScenery(cave)!!.id, "boarded up")
+            assertEquals(0, amountInInventory(p, BarbAssault.LOGS))
+            TestUtils.advanceTicks(100, false)
+            assertEquals(BarbAssault.PENANCE_CAVES[2], getScenery(cave)!!.id, "smashed from inside")
+            s.barricade(p, cave); TestUtils.advanceTicks(6, false)
+            assertEquals(BarbAssault.PENANCE_CAVES[2], getScenery(cave)!!.id, "no log left to mend it with")
+            addItem(p, BarbAssault.LOGS)
+            s.barricade(p, cave); TestUtils.advanceTicks(6, false)
+            assertEquals(BarbAssault.PENANCE_CAVES[1], getScenery(cave)!!.id, "mended")
+
+            addItem(p, BarbAssault.HAMMER); addItem(p, BarbAssault.LOGS)
+            assertEquals(2, amountInInventory(p, BarbAssault.HAMMER))
+            s.end(false)
+            assertEquals(1, amountInInventory(p, BarbAssault.HAMMER), "their own hammer is theirs still")
+            assertEquals(0, amountInInventory(p, BarbAssault.LOGS))
+        }
+    }
+
+    /** A barbarian defender mends without fetching: its hands are full of bait. */
+    @Test
+    fun a_barbarian_mends_a_trap_with_nothing_in_hand() {
+        TestUtils.getMockPlayer("ba-atk").use { p ->
+            val s = solo(p, Role.ATTACKER)
+            val bot = s.player(Role.DEFENDER)!!
+            s.trapCharges[1] = 0; s.setTrap(1)
+            s.fixTrap(bot, 1); TestUtils.advanceTicks(5, false)
+            assertEquals(2, s.trapCharges[1])
         }
     }
 
