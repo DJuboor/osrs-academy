@@ -12,6 +12,8 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import org.rs09.consts.Sounds
 
 /**
  * The Penance: who may hurt each, and how. Fighters and rangers take hits only from the attacker, and only in the
@@ -33,6 +35,7 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
         if (attack > 0) self.properties.attackAnimation = Animation(attack)
         self.properties.defenceAnimation = Animation(defend)
         self.properties.deathAnimation = Animation(death)
+        if (Kind.of(self.id) == Kind.FIGHTER || self.id == BarbAssault.QUEEN_SPAWN) self.properties.attackStyle = WeaponInterface.AttackStyle(WeaponInterface.STYLE_CONTROLLED, WeaponInterface.BONUS_CRUSH)
     }
 
     override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
@@ -40,6 +43,7 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
         val s = BASessions.of(self) ?: return true
         fun no(msg: String): Boolean { if (shouldSendMessage) sendMessage(p, msg); return false }
         return when {
+            s.stunned(self) -> no("It's stunned: you can't harm it until it comes round.")
             self.id == BarbAssault.QUEEN_SPAWN -> true
             self.id == BarbAssault.QUEEN -> no("The Penance Queen can only be harmed by omega eggs from the egg launcher.")
             Kind.of(self.id) == Kind.RUNNER -> no("You can't attack a Penance runner. The defender lures them into the traps.")
@@ -69,11 +73,15 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
 
     override fun beforeAttackFinalized(self: NPC, victim: Entity, state: BattleState) {
         when (Kind.of(self.id)) {
-            Kind.RANGER -> spawnProjectile(self, victim, 866)
-            Kind.HEALER -> {
-                // a healer's touch is weak but poisonous (OSRS wiki: max hit 2, poison)
-                if (state.estimatedHit > 2) state.estimatedHit = 2
-                if (state.estimatedHit > 0) applyPoison(victim, self, 2)
+            Kind.RANGER -> {
+                // a shot comes by here on its way and again as it lands: one landing for the two
+                if (getAttribute<BattleState?>(self, LANDED, null) !== state) {
+                    setAttribute(self, LANDED, state)
+                    later(1) {
+                        victim.graphics(Graphics(865, 96))
+                        playGlobalAudio(victim.location, Sounds.PENANCE_RANGER_RANGE_HIT_679)
+                    }
+                }
             }
             else -> {}
         }
@@ -86,6 +94,7 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
     }
 
     companion object {
+        private const val LANDED = "ba:landed"
         /**
          * The style index (0 controlled/bronze/wind, 1 accurate/iron/water, 2 aggressive/steel/earth, 3
          * defensive/mithril/fire) of the hit [p] is landing, or -1 for anything else.

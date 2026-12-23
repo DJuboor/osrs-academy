@@ -13,6 +13,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import org.rs09.consts.Sounds
 
 /** Every click in the outpost, the lobby and the arena, and the arena's items. */
 class BAListeners : InteractionListener {
@@ -54,11 +55,14 @@ class BAListeners : InteractionListener {
             return@on true
         }
         on(BarbAssault.ROOM_DOORS, IntType.SCENERY, "pass") { p, node -> passDoor(p, node as Scenery); return@on true }
+        on(BarbAssault.ROOM_DOORS[0], IntType.SCENERY, "reset-wave") { p, _ -> resetWave(p); return@on true }
         on(BarbAssault.SCROLL_TABLE, IntType.SCENERY, "take-from") { p, _ ->
             val room = BarbAssault.roomAt(p.location)
             if (room == 0) return@on true
             if (BALobby.teamOf(p)?.let { it.leader !== p } == true) { sendMessage(p, "You are already in someone else's team."); return@on true }
-            if (inInventory(p, BarbAssault.SCROLL)) { sendMessage(p, "You already have a recruitment scroll."); return@on true }
+            // one left over from another team is no use: it is written anew
+            if (inInventory(p, BarbAssault.SCROLL) && BALobby.teamOf(p) != null) { sendMessage(p, "You already have a recruitment scroll."); return@on true }
+            BALobby.takeScroll(p)
             if (addItem(p, BarbAssault.SCROLL)) {
                 BALobby.lead(p, room)
                 sendMessage(p, "You take a recruitment scroll. Use it on other players to recruit them to your team.")
@@ -67,19 +71,23 @@ class BAListeners : InteractionListener {
         }
         on(BarbAssault.WAVE_LADDER, IntType.SCENERY, "climb-down") { p, node -> BALobby.climbDown(p, BarbAssault.roomAt(node.location)); return@on true }
         on(BarbAssault.INFORMATION_SCROLL, IntType.SCENERY, "read") { p, _ ->
-            sendDialogue(p, "To form a team, take a scroll from the table in a wave room and use it on the players you want. Each recruit picks a role. The leader climbs down the ladder when ready; any role left empty is filled by a barbarian.")
+            sendDialogue(p, "To form a team, take a scroll from the table in a wave room and use it on the players you want. Each recruit picks a role. The leader climbs down the ladder when ready; any role left empty is filled by a barbarian. In the room marked with an arrow a team is made for you.")
             return@on true
         }
         on(BarbAssault.BLACKBOARD, IntType.SCENERY, "read") { p, _ -> BAInterfaces.status(p); return@on true }
         on(BarbAssault.STATUES, IntType.SCENERY, "inspect") { p, node -> sendDialogue(p, PLAQUES[node.id - 20164]); return@on true }
 
         // ---- the scroll ------------------------------------------------------------------------------------------
-        on(BarbAssault.SCROLL, IntType.ITEM, "read") { p, _ -> BALobby.showTeam(p); return@on true }
+        on(BarbAssault.SCROLL, IntType.ITEM, "read") { p, _ ->
+            BALobby.showTeam(p)
+            BALobby.teamOf(p)?.takeIf { it.leader === p }?.let { BAInterfaces.leaderScreen(p, it) }
+            return@on true
+        }
         on(BarbAssault.SCROLL, IntType.ITEM, "write-role") { p, _ ->
             choose(p, "Choose your role", "Attacker", "Defender", "Collector", "Healer") { i -> BALobby.setLeaderRole(p, Role.values()[i]) }
             return@on true
         }
-        on(BarbAssault.SCROLL, IntType.ITEM, "clear") { p, _ -> BALobby.disband(p); sendMessage(p, "You clear the scroll. Your team is disbanded."); return@on true }
+        on(BarbAssault.SCROLL, IntType.ITEM, "clear") { p, _ -> BALobby.clearScroll(p); return@on true }
         onUseWith(IntType.PLAYER, -1, BarbAssault.SCROLL) { p, _, with -> BALobby.recruit(p, with as Player); return@onUseWith true }
 
         // ---- the arena's ladder out -------------------------------------------------------------------------------
@@ -219,24 +227,27 @@ class BAListeners : InteractionListener {
             if (t < 0) return@on true
             lock(p, 3)
             animate(p, 5416)
+            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_TRAPDOOR_3298)
             runTask(p, 3) { s.trapCharges[t] = 2; s.setTrap(t); sendMessage(p, "You repair the trap.") }
             return@on true
         }
         on(BarbAssault.PENANCE_CAVES[0], IntType.SCENERY, "block") { p, node ->
             val s = needRole(p, Role.DEFENDER) ?: return@on true
             lock(p, 4); animate(p, 5417)
+            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
             runTask(p, 4) {
                 replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[1], -1)
                 s.blocked[node.location] = GameWorld.ticks + 100
                 sendMessage(p, "You block the cave mouth. The Penance will break it down before long.")
                 // the Penance smash the barricade from inside
-                runWorldTask(100) { getScenery(node.location)?.let { if (it.id == BarbAssault.PENANCE_CAVES[1]) { animateScenery(it, 5418); replaceScenery(it, BarbAssault.PENANCE_CAVES[2], -1) } } }
+                runWorldTask(100) { getScenery(node.location)?.let { if (it.id == BarbAssault.PENANCE_CAVES[1]) { animateScenery(it, 5418); playGlobalAudio(it.location, Sounds.BARBASSAULT_SMASH_3306); replaceScenery(it, BarbAssault.PENANCE_CAVES[2], -1) } } }
             }
             return@on true
         }
         on(BarbAssault.PENANCE_CAVES[1], IntType.SCENERY, "demolish") { p, node ->
             val s = session(p) ?: return@on true
             animate(p, 5418)
+            playAudioNearby(p, Sounds.BARBASSAULT_SMASH_3306)
             replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[0], -1)
             s.blocked.remove(node.location)
             return@on true
@@ -244,6 +255,7 @@ class BAListeners : InteractionListener {
         on(BarbAssault.PENANCE_CAVES[2], IntType.SCENERY, "fix") { p, node ->
             val s = needRole(p, Role.DEFENDER) ?: return@on true
             lock(p, 4); animate(p, 5417)
+            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
             runTask(p, 4) { replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[1], -1); s.blocked[node.location] = GameWorld.ticks + 100 }
             return@on true
         }
@@ -259,6 +271,7 @@ class BAListeners : InteractionListener {
         on(BarbAssault.MUSHROOM, IntType.SCENERY, "get-spikes") { p, _ ->
             val s = needRole(p, Role.ATTACKER) ?: return@on true
             animate(p, 827)
+            playAudioNearby(p, Sounds.BARBASSAULT_SPIKES_3307)
             give(p, s, BarbAssault.SPIKES, 1)
             return@on true
         }
@@ -266,7 +279,7 @@ class BAListeners : InteractionListener {
         on(BarbAssault.POISON_CRATERS, IntType.SCENERY, "dunk") { p, _ -> dunkPoison(p); return@on true }
         onUseWith(IntType.ITEM, BarbAssault.SPIKES, BarbAssault.POISONED_EGG) { p, used, with ->
             needRole(p, Role.ATTACKER) ?: return@onUseWith true
-            if (removeItem(p, Item(used.id)) && removeItem(p, Item(BarbAssault.POISONED_EGG))) { addItem(p, BarbAssault.SPIKED_EGG); sendMessage(p, "You push the spikes into the poisoned egg.") }
+            if (removeItem(p, Item(used.id)) && removeItem(p, Item(BarbAssault.POISONED_EGG))) { addItem(p, BarbAssault.SPIKED_EGG); playAudioNearby(p, Sounds.BARBASSAULT_SPIKES_3307); sendMessage(p, "You push the spikes into the poisoned egg.") }
             return@onUseWith true
         }
         on(BarbAssault.LAVA_CRATERS, IntType.SCENERY, "dunk") { p, _ -> dunkLava(p); return@on true }
@@ -314,6 +327,7 @@ class BAListeners : InteractionListener {
     private fun vend(p: Player, machine: Scenery) {
         animate(p, 5419)
         animateScenery(machine, 5420)
+        playAudioNearby(p, Sounds.BARBASSAULT_VENDING_3310)
     }
 
     private fun stockUp(p: Player, s: BASession, ids: IntArray) {
@@ -326,6 +340,7 @@ class BAListeners : InteractionListener {
         val v = BarbAssault.VIALS.firstOrNull { inInventory(p, it) } ?: run { sendMessage(p, "You need a healing vial to fill."); return }
         if (v == BarbAssault.VIALS[4]) { sendMessage(p, "Your vial is already full."); return }
         animate(p, 5400)
+        playAudioNearby(p, Sounds.BARBASSAULT_FILL_VIAL_1045)
         replaceSlot(p, p.inventory.getSlot(Item(v)), Item(BarbAssault.VIALS[4]))
         sendMessage(p, "You fill the vial at the spring.")
     }
@@ -333,7 +348,8 @@ class BAListeners : InteractionListener {
     private fun dunkPoison(p: Player) {
         needRole(p, Role.HEALER) ?: return
         if (!removeItem(p, Item(BarbAssault.YELLOW_EGG))) { sendMessage(p, "You need a yellow egg to dunk in the crater."); return }
-        animate(p, 5401)
+        animate(p, 827)
+        playAudioNearby(p, Sounds.BARBASSAULT_EGG_DIPPING_3299)
         addItem(p, BarbAssault.POISONED_EGG)
         sendMessage(p, "You dunk the egg in the poison crater.")
     }
@@ -341,7 +357,8 @@ class BAListeners : InteractionListener {
     private fun dunkLava(p: Player) {
         needRole(p, Role.DEFENDER) ?: return
         if (!removeItem(p, Item(BarbAssault.SPIKED_EGG))) { sendMessage(p, "You need a spiked, poisoned egg to dunk in the lava."); return }
-        animate(p, 5401)
+        animate(p, 827)
+        playAudioNearby(p, Sounds.BARBASSAULT_EGG_DIPPING_3299)
         addItem(p, BarbAssault.OMEGA_EGG)
         sendMessage(p, "You dunk the egg in the lava. It glows with a fearsome power: an omega egg!")
     }
@@ -356,14 +373,25 @@ class BAListeners : InteractionListener {
         s.call(p, role.calls, v)
     }
 
+    /** The wave 1 door's "Reset-wave" (OSRS, 11 September 2014), asked as Captain Cain asks it. */
+    private fun resetWave(p: Player) {
+        val wave = BarbAssault.wave(p)
+        if (wave == 1) { sendMessage(p, "You are already on wave one."); return }
+        choose(p, "Reset your current wave to one?", "Yes, reset my wave to one.", "No, I want to stay on wave $wave.") { i ->
+            if (i != 0) return@choose
+            BarbAssault.setWave(p, 1)
+            sendDialogue(p, "Your current Barbarian Assault wave is now: 1")
+        }
+    }
+
     private fun passDoor(p: Player, door: Scenery) {
         val i = door.id - BarbAssault.ROOM_DOORS[0]
         val wave = if (i in 0..9) i + 1 else 0
         // the door is on its tile's north edge: the tile itself is the room's, the one north of it the corridor's
         val inside = p.location.y <= door.location.y
-        if (!inside && wave > 0) {
+        if (!inside) {
             if (BarbAssault.tutorial(p) < 2) { sendMessage(p, "You should finish Captain Cain's training before you join a wave."); return }
-            if (BarbAssault.wave(p) < wave) { sendMessage(p, "You haven't reached wave $wave yet. You are on wave ${BarbAssault.wave(p)}."); return }
+            if (wave > 0 && BarbAssault.wave(p) < wave) { sendMessage(p, "You haven't reached wave $wave yet. You are on wave ${BarbAssault.wave(p)}."); return }
         }
         val to = Location(door.location.x, door.location.y + if (inside) 1 else 0, 0)
         p.walkingQueue.reset()

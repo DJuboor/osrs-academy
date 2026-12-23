@@ -151,6 +151,8 @@ public class BaMinigamePlugin extends Plugin
 	private RolePointsOverlay rolePointsOverlay;
 	@Inject
 	private BrokenTrapsOverlay brokenTrapsOverlay;
+	@Inject
+	private RoleNamesOverlay roleNamesOverlay;
 
 	@Getter(AccessLevel.PACKAGE)
 	private final List<TileObject> hoppers = new ArrayList<>();
@@ -194,7 +196,7 @@ public class BaMinigamePlugin extends Plugin
 	private Overlay[] overlays()
 	{
 		return new Overlay[]{waveInfoOverlay, callFlashOverlay, attackStyleOverlay, inventoryOverlay, groundItemsOverlay, hoppersOverlay,
-			teamHealthBarOverlay, rolePointsOverlay, brokenTrapsOverlay};
+			teamHealthBarOverlay, rolePointsOverlay, brokenTrapsOverlay, roleNamesOverlay};
 	}
 
 	@Override
@@ -239,6 +241,17 @@ public class BaMinigamePlugin extends Plugin
 	Role getRole()
 	{
 		return wave == null ? null : wave.getRole();
+	}
+
+	/** The role of a player in the wave's team, null for anyone else. */
+	Role getRole(Player player)
+	{
+		Role role = null;
+		for (int i = 0; wave != null && role == null && i < BaIds.TEAM_ROLES_VARPS; i++)
+		{
+			role = BaIds.teamRole(AcademyRuneLiteClient.serverVarp(BaIds.TEAM_ROLES + i), player.getId());
+		}
+		return role;
 	}
 
 	int getLauncherEggs(CollectorEgg egg)

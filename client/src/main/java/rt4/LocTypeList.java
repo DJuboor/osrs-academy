@@ -32,6 +32,10 @@ public class LocTypeList {
 		if (data != null) {
 			loc.decode(new Buffer(data));
 		}
+		// academy: OSRS's "Reset-wave" (2014) on Barbarian Assault's wave 1 door, after the cache's own Pass; the world answers it
+		if (id == 20199 && loc.ops[1] == null) {
+			loc.ops[1] = JagString.of("Reset-wave");
+		}
 		loc.postDecode();
 		if (!allowMembers && loc.members) {
 			loc.ops = null;

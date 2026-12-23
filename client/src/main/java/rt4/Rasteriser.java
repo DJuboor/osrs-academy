@@ -3097,23 +3097,11 @@ public final class Rasteriser {
 				pixels[offset++] = color;
 			}
 		} else if (alpha == 254) {
-			while (true) {
-				length--;
-				if (length < 0) {
-					length = xB - xA & 0x3;
-					while (true) {
-						length--;
-						if (length < 0) {
-							return;
-						}
-						pixels[offset++] = pixels[offset];
-					}
-				}
-
-				pixels[offset++] = color;
-				pixels[offset++] = color;
-				pixels[offset++] = color;
-				pixels[offset++] = color;
+			// academy: heat haze: each pixel takes the one to its right, so what is behind it wavers, as in OSRS's client. The
+			// deob painted most of the face in its own colour, black: the jagged shapes over Barbarian Assault's craters. The
+			// screen's last pixel has none to its right.
+			for (@Pc(24) int end = Math.min(offset + xB - xA, pixels.length - 1); offset < end; offset++) {
+				pixels[offset] = pixels[offset + 1];
 			}
 		} else {
 			@Pc(119) int alpha = Rasteriser.alpha;

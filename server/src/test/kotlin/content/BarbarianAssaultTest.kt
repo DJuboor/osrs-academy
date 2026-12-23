@@ -6,9 +6,14 @@ import content.minigame.barbassault.BarbAssault.Channel
 import content.minigame.barbassault.BarbAssault.Role
 import core.api.addItem
 import core.api.inInventory
+import core.cache.Cache
+import core.cache.def.impl.AnimationDefinition
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.ClassScanner
@@ -62,26 +67,31 @@ class BarbarianAssaultTest {
                     val spot = BarbAssault.roomSpot(2)
                     BarbAssault.setWave(recruit, 2)
                     recruit.location = spot
+                    if (!recruit.settings.isAcceptAid) recruit.settings.toggleAcceptAid()
                     BALobby.afterWave(linkedMapOf(lead to Role.ATTACKER, bot to Role.HEALER), 2)
                     val team = requireNotNull(BALobby.teamOf(lead))
                     try {
                         val left = team.countdown
                         BALobby.recruit(lead, recruit)
-                        BALobby.answer(recruit, null)
+                        BALobby.answer(recruit, false)
                         assertEquals(Role.HEALER, team.roles[bot])
                         BALobby.recruit(lead, recruit)
+                        BALobby.pick(recruit, Role.HEALER)
+                        BALobby.answer(recruit, true)
                         recruit.location = BarbAssault.LOBBY
-                        BALobby.answer(recruit, Role.HEALER)
+                        BALobby.decide(lead, true)
                         assertNull(BALobby.teamOf(recruit))
                         assertEquals(Role.HEALER, team.roles[bot])
                         recruit.location = spot
                         BALobby.recruit(lead, recruit)
-                        BALobby.answer(recruit, Role.HEALER)
+                        BALobby.pick(recruit, Role.HEALER)
+                        BALobby.answer(recruit, true)
+                        BALobby.decide(lead, true)
                         assertEquals(Role.HEALER, team.roles[recruit])
                         assertFalse(bot in team.roles)
                         assertEquals(left, team.countdown)
                         BALobby.setLeaderRole(lead, Role.HEALER)
-                        assertEquals(Role.ATTACKER, team.roles[lead])
+                        assertEquals(Role.HEALER, team.roles[lead], "a role may be held twice")
                     } finally { BALobby.disband(lead) }
                 }
             }
@@ -149,6 +159,8 @@ class BarbarianAssaultTest {
                 // When the person leads a team and recruits one with the scroll, Then it joins
                 BALobby.lead(p, 1)
                 BALobby.recruit(p, inRoom[0])
+                assertNull(BALobby.teamOf(inRoom[0]), "it joined before the leader accepted")
+                BALobby.decide(p, true)
                 assertEquals(p, BALobby.teamOf(inRoom[0])?.leader)
             }
         } finally {
@@ -228,6 +240,29 @@ class BarbarianAssaultTest {
         }
     }
 
+    /** The skeleton animation [id]'s frames move: 0 is a person's, and any other throws a player's body about. */
+    private fun skeletons(id: Int): Set<Int> = AnimationDefinition.forId(id).anIntArray2139.map { frame ->
+        val data = Cache.getIndexes()[0].getFileData(frame ushr 16, frame and 0xffff)
+        ((data[0].toInt() and 0xff) shl 8) or (data[1].toInt() and 0xff)
+    }.toSet()
+
+    @Test
+    fun dunking_an_egg_in_a_crater_moves_the_player_as_a_person() {
+        val dunks = listOf(
+            Triple(Role.HEALER, BarbAssault.POISON_CRATERS[0], BarbAssault.YELLOW_EGG to BarbAssault.POISONED_EGG),
+            Triple(Role.DEFENDER, BarbAssault.LAVA_CRATERS[0], BarbAssault.SPIKED_EGG to BarbAssault.OMEGA_EGG))
+        for ((role, crater, eggs) in dunks) TestUtils.getMockPlayer("ba-dunk-$role").use { p ->
+            val s = solo(p, role)
+            settle(1, p)
+            addItem(p, eggs.first)
+            InteractionListeners.get(crater, IntType.SCENERY.ordinal, "dunk")!!.invoke(p, Scenery(crater, p.location))
+            assertTrue(inInventory(p, eggs.second), "$role has the dunked egg")
+            assertEquals(setOf(0), skeletons(p.animator.animation.id), "$role's move is a person's")
+            s.end(false)
+        }
+        assertNotEquals(setOf(0), skeletons(5401), "the poison cloud's own is not")
+    }
+
     @Test
     fun wrong_poisoned_food_is_a_penalty_and_the_right_food_poisons_the_healer() {
         TestUtils.getMockPlayer("ba-heal").use { p ->
@@ -274,6 +309,83 @@ class BarbarianAssaultTest {
         }
     }
 
+    /** Hurts [p] in every way a wave can. */
+    private fun wearDown(p: Player) {
+        p.skills.lifepoints = 7
+        p.skills.prayerPoints = 3.0
+        p.skills.setLevel(Skills.DEFENCE, 60)
+        p.skills.setLevel(Skills.RANGE, 85)
+        p.settings.runEnergy = 12.0
+        p.settings.specialEnergy = 25
+        core.api.applyPoison(p, p, 20)
+        assertTrue(core.api.isPoisoned(p))
+    }
+
+    @Test
+    fun a_won_wave_leaves_everyone_healed_and_the_next_one_starts_by_itself() {
+        TestUtils.getMockPlayer("ba-ready").use { p ->
+            TestUtils.getMockPlayer("ba-ready2").use { q ->
+                ready(p); ready(q)
+                BALobby.start(1, linkedMapOf(p to Role.ATTACKER, q to Role.DEFENDER), null)
+                val s = BASessions.of(p)!!
+                val bot = s.members.keys.first { it.isArtificial }
+                settle(2, p, q)
+                for (m in listOf(p, q, bot)) wearDown(m)
+                s.end(true)
+                for (m in listOf(p, q, bot)) {
+                    assertEquals(m.skills.maximumLifepoints, m.skills.lifepoints, m.username)
+                    assertEquals(m.skills.getStaticLevel(Skills.PRAYER).toDouble(), m.skills.prayerPoints, m.username)
+                    assertEquals(100.0, m.settings.runEnergy, m.username)
+                    assertEquals(100, m.settings.specialEnergy, m.username)
+                    assertFalse(core.api.isPoisoned(m), m.username)
+                    assertTrue(m.skills.getLevel(Skills.DEFENCE) >= m.skills.getStaticLevel(Skills.DEFENCE), "a drained level is back")
+                    assertTrue(m.skills.getLevel(Skills.RANGE) >= 85, "a boost is kept")
+                }
+                // When nobody does anything for the minute, Then both are down in wave 2 in their own roles
+                settle(BALobby.NEXT_WAVE + 2, p, q)
+                val next = BASessions.of(p)
+                assertEquals(2, next?.wave)
+                assertSame(next, BASessions.of(q))
+                assertEquals(Role.ATTACKER, next!!.role(p)); assertEquals(Role.DEFENDER, next.role(q))
+                assertEquals(p.skills.maximumLifepoints, p.skills.lifepoints)
+            }
+        }
+    }
+
+    @Test
+    fun a_lost_wave_heals_nobody() {
+        TestUtils.getMockPlayer("ba-lost").use { p ->
+            val s = solo(p, Role.ATTACKER)
+            wearDown(p)
+            s.end(false)
+            assertEquals(7, p.skills.lifepoints)
+        }
+    }
+
+    @Test
+    fun one_who_falls_as_the_last_penance_dies_keeps_their_items() {
+        TestUtils.getMockPlayer("ba-fall", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
+            TestUtils.getMockPlayer("ba-stand").use { q ->
+                ready(p); ready(q)
+                BALobby.start(1, linkedMapOf(p to Role.ATTACKER, q to Role.DEFENDER), null)
+                val s = BASessions.of(p)!!
+                settle(1, p, q)
+                p.inventory.add(Item(4151)); p.inventory.add(Item(11694)); p.inventory.add(Item(1127)); p.inventory.add(Item(1079)); p.inventory.add(Item(1163))
+                // Given every Penance of the wave is out and dead, and one player on the way down in that same moment
+                for (k in Kind.values()) s.spawned[k] = Kind.initial(k, 1) + Kind.reserve(k, 1)
+                for (n in s.penance.toList()) n.clear()
+                s.penance.clear()
+                p.impactHandler.manualHit(p, 200, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+                assertTrue(core.game.node.entity.combat.DeathTask.isDead(p))
+                settle(15, p, q)
+                // Then the fall was the arena's safe one, and the wave is won for the one still standing
+                for (id in intArrayOf(4151, 11694, 1127, 1079, 1163)) assertTrue(inInventory(p, id), "lost $id")
+                assertNull(BASessions.of(p))
+                assertEquals(2, BarbAssault.wave(q))
+            }
+        }
+    }
+
     @Test
     fun connad_sells_levels_for_points_and_the_torso_only_after_a_queen_kill() {
         TestUtils.getMockPlayer("ba-shop").use { p ->
@@ -313,6 +425,134 @@ class BarbarianAssaultTest {
         assertTrue(GameWorld.ticks >= 0)
     }
 
+    /** OSRS wiki, Penance Ranger: attack, defence, ranged, hitpoints and max hit in waves 1 to 9; wave 10's are wave 7's. */
+    @Test
+    fun every_waves_rangers_shoot_with_their_own_levels() {
+        val table = arrayOf(intArrayOf(22, 21, 23, 20, 3), intArrayOf(27, 29, 24, 28, 4), intArrayOf(32, 33, 34, 29, 4), intArrayOf(41, 42, 40, 34, 5),
+            intArrayOf(44, 46, 45, 41, 6), intArrayOf(51, 54, 52, 50, 6), intArrayOf(63, 61, 62, 50, 7), intArrayOf(69, 68, 70, 54, 8), intArrayOf(79, 80, 78, 58, 9))
+        TestUtils.getMockPlayer("ba-ranger-levels").use { p ->
+            for (wave in 1..10) {
+                val r = BASession(wave).spawn(Kind.RANGER)
+                val handler = r.getSwingHandler(false)
+                assertEquals(core.game.node.entity.combat.CombatStyle.RANGE, handler.type, "wave $wave")
+                assertEquals(table[if (wave == 10) 6 else wave - 1].toList(),
+                    listOf(Skills.ATTACK, Skills.DEFENCE, Skills.RANGE).map { r.skills.getLevel(it) } + r.skills.lifepoints + handler.calculateHit(r, p, 1.0), "wave $wave")
+                assertEquals(4, r.properties.attackSpeed, "wave $wave")
+                r.clear()
+            }
+        }
+    }
+
+    /** The same for its Penance Fighter, with strength for ranged. */
+    @Test
+    fun every_waves_fighters_have_their_own_levels() {
+        val table = arrayOf(intArrayOf(26, 25, 26, 28, 4), intArrayOf(28, 27, 29, 29, 3), intArrayOf(33, 34, 32, 32, 4), intArrayOf(36, 37, 38, 37, 5),
+            intArrayOf(41, 44, 43, 38, 5), intArrayOf(50, 48, 48, 49, 6), intArrayOf(56, 52, 55, 50, 6), intArrayOf(60, 62, 61, 55, 7), intArrayOf(71, 66, 73, 56, 8))
+        TestUtils.getMockPlayer("ba-fighter-levels").use { p ->
+            for (wave in 1..10) {
+                val f = BASession(wave).spawn(Kind.FIGHTER)
+                assertEquals(table[if (wave == 10) 6 else wave - 1].toList(),
+                    listOf(Skills.ATTACK, Skills.DEFENCE, Skills.STRENGTH).map { f.skills.getLevel(it) } + f.skills.lifepoints + f.getSwingHandler(false).calculateHit(f, p, 1.0), "wave $wave")
+                assertEquals(4, f.properties.attackSpeed, "wave $wave")
+                f.clear()
+            }
+        }
+    }
+
+    /** OSRS wiki, Queen spawn; its combat level of 63 comes out of the same numbers. */
+    @Test
+    fun the_queens_spawn_has_its_own_levels() {
+        TestUtils.getMockPlayer("ba-spawn-levels").use { p ->
+            val n = core.game.node.entity.npc.NPC.create(BarbAssault.QUEEN_SPAWN, p.location)
+            n.init()
+            assertEquals(listOf(60, 62, 50, 45, 7, 4), listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).map { n.skills.getLevel(it) } +
+                n.skills.lifepoints + n.getSwingHandler(false).calculateHit(n, p, 1.0) + n.properties.attackSpeed)
+            n.clear()
+        }
+    }
+
+    @Test
+    fun a_healer_poisons_a_player_then_mends_a_runner_and_without_runners_leaves_players_be() {
+        TestUtils.getMockPlayer("ba-healer-mind").use { p ->
+            val s = solo(p, Role.DEFENDER)
+            walk(p, 3)
+            for (k in Kind.values()) s.spawned[k] = 99
+            for (n in s.penance.toList()) { s.penance.remove(n); s.runners.remove(n); s.healers.remove(n); n.clear() }
+            for (m in s.members.keys.toList()) if (m !== p) s.leave(m, false)
+            // Given a hurt runner that stands still, and a healer
+            val runner = s.spawn(Kind.RUNNER)
+            s.stunnedUntil[runner] = Int.MAX_VALUE
+            runner.properties.teleportLocation = p.location.transform(-4, 2, 0)
+            runner.skills.lifepoints = 1
+            val healer = s.spawn(Kind.HEALER)
+            healer.properties.teleportLocation = p.location.transform(4, 2, 0)
+            settle(2, p)
+            // Then the player is poisoned first, and the runner is mended after
+            var poisonedAt = -1; var mendedAt = -1
+            for (t in 0 until 100) {
+                settle(1, p)
+                if (poisonedAt < 0 && core.api.isPoisoned(p)) poisonedAt = t
+                if (mendedAt < 0 && runner.skills.lifepoints == 5) mendedAt = t
+                if (mendedAt >= 0) break
+            }
+            assertTrue(poisonedAt in 0 until mendedAt, "poisoned at $poisonedAt, mended at $mendedAt")
+            assertFalse(healer.properties.combatPulse.isAttacking)
+            // and with no runner about it goes for nobody
+            s.penance.remove(runner); s.runners.remove(runner); runner.clear()
+            core.api.curePoison(p)
+            repeat(60) { settle(1, p); assertFalse(core.api.isPoisoned(p)); assertNull(s.healers[healer]?.target) }
+        }
+    }
+
+    @Test
+    fun a_runner_looks_for_food_zone_by_zone_from_the_north_east() {
+        TestUtils.getMockPlayer("ba-runner-zones").use { p ->
+            val s = solo(p, Role.DEFENDER)
+            walk(p, 3)
+            for (k in Kind.values()) s.spawned[k] = 99
+            val runner = s.spawn(Kind.RUNNER)
+            runner.location = s.at(31, 28)
+            // Given food dropped to its west after food to its east, in the next zone
+            s.dropBait(p, BarbAssault.BAIT[0], s.at(33, 28))
+            s.baits.add(Bait(core.game.node.item.GroundItemManager.create(Item(BarbAssault.BAIT[1]), s.at(29, 28), p), 1, true, Int.MAX_VALUE))
+            val mind = s.runners.getValue(runner)
+            mind.hunting = false; mind.cycle = 4
+            s.tick()
+            assertEquals(s.at(33, 28), mind.target?.item?.location)
+        }
+    }
+
+    @Test
+    fun a_ranger_shoots_from_where_it_stands_and_comes_out_of_its_cave() {
+        TestUtils.getMockPlayer("ba-ranger-far").use { p ->
+            val s = solo(p, Role.DEFENDER, 4)
+            walk(p, 3)
+            for (k in Kind.values()) s.spawned[k] = 99
+            for (n in s.penance.toList()) { s.penance.remove(n); n.clear() }
+            for (m in s.members.keys.toList()) if (m !== p) s.leave(m, false)
+            s.stunnedUntil[s.spawn(Kind.RUNNER)] = Int.MAX_VALUE // one left at its cave, so the wave goes on
+            val r = s.spawn(Kind.RANGER)
+            val cave = r.location
+            var furthest = 0.0 // it wanders, and may be back by its cave at any one moment
+            repeat(100) { settle(1, p); furthest = maxOf(furthest, r.location.getDistance(cave)) }
+            assertTrue(furthest > 2, "it stood at its cave")
+            r.isWalks = false // it stays where it is put
+            r.walkingQueue.reset()
+            r.properties.teleportLocation = p.location.transform(6, 0, 0)
+            settle(2, p)
+            r.walkingQueue.reset()
+            val from = r.location
+            assertEquals(6.0, from.getDistance(p.location), "$from, ${p.location}")
+            p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setLevel(Skills.DEFENCE, 1)
+            p.skills.lifepoints = p.skills.maximumLifepoints
+            r.attack(p)
+            var hurt = false
+            repeat(40) { settle(1, p); if (p.skills.lifepoints < p.skills.maximumLifepoints) hurt = true }
+            assertEquals(from, r.location, "it walked up")
+            assertTrue(hurt, "none of its shots hit: $from to ${p.location}, attacking ${r.properties.combatPulse.isAttacking}")
+        }
+    }
+
     @Test
     fun the_clients_tracker_varps_follow_the_wave_the_score_and_the_points() {
         TestUtils.getMockPlayer("ba-varps").use { p ->
@@ -335,6 +575,30 @@ class BarbarianAssaultTest {
             BATrackerVarps().tick()
             assertEquals(0, core.api.getVarp(p, BATrackerVarps.STATE))
             assertEquals(1002 + collector, core.api.getVarp(p, BATrackerVarps.POINTS + 1) and 8191)
+        }
+    }
+
+    @Test
+    fun the_clients_team_varps_give_every_member_and_their_role() {
+        TestUtils.getMockPlayer("ba-roles").use { p ->
+            TestUtils.getMockPlayer("ba-roles-bot", isBot = true).use { bot ->
+                val s = solo(p, Role.ATTACKER)
+                for (m in s.members.keys.toList()) if (m !== p) s.leave(m, false)
+                s.members[p] = Role.DEFENDER
+                s.members[bot] = Role.HEALER
+                val was = p.index to bot.index
+                try {
+                    p.index = 7; bot.index = 2047
+                    // the client's BaIds reads the same bits (its BaMinigameTest holds this very number)
+                    assertEquals(listOf(7 or (1 shl 11) or ((2047 or (3 shl 11)) shl 13), 0, 0), BATrackerVarps.team(p).toList())
+                } finally { p.index = was.first; bot.index = was.second }
+                BATrackerVarps().tick()
+                for (i in 0..2) assertEquals(BATrackerVarps.team(p)[i], core.api.getVarp(p, BATrackerVarps.TEAM + i))
+                s.members.remove(bot)
+                s.leave(p, false)
+                BATrackerVarps().tick()
+                for (i in 0..2) assertEquals(0, core.api.getVarp(p, BATrackerVarps.TEAM + i), "out of the wave, the team is forgotten")
+            }
         }
     }
 
