@@ -128,6 +128,7 @@ object PacketProcessor {
     private fun process(pkt: Packet) {
         platform.agent.Copilot.seen(pkt) // academy: a human's own click or walk pauses a co-pilot agent playing their character
         platform.beta.Recorder.seen(pkt) // academy: on Beta, the player's actions for a test's or a report's recording
+        platform.live.BotWatch.seen(pkt) // academy: the staff's Bot watch (world.staff_tools)
         when (pkt) {
             is Packet.ItemAction -> processItemAction(pkt)
             is Packet.NpcAction -> processNpcAction(pkt)

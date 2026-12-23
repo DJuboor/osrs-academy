@@ -201,9 +201,9 @@ def item_lines(items: list[dict], infobox: dict, review: dict[str, list[dict]]) 
         by_field[r["field"]].add(r["wiki"])
     seen = set()
     # one name, several values (a quest's "(Destroy)" copy): no knowing which the article means
-    values = {p["facts"].get("value") for p in items if p["name"] == items[0]["name"]}
+    values = {p["facts"].get("cost", p["facts"].get("value")) for p in items if p["name"] == items[0]["name"]}
     value = values.pop() if len(values) == 1 else None
-    for field, mult in (("high", 0.6), ("low", 0.4)):  # ItemDefinition.getAlchemyValue: Math.rint(value * 0.6), as round()
+    for field, mult in (("high", 0.6), ("low", 0.4)):  # ItemDefinition.getAlchemyValue: Math.rint of the item's own value (cost) * 0.6, as round()
         wiki = coins(infobox.get(field, ""))
         if value is not None and wiki is not None and abs(round(value * mult) - wiki) > 1:
             out.append(("alch", f"{field} alchemy gives {round(value * mult):,} coin{'s' if round(value * mult) != 1 else ''}, not {wiki:,}"))

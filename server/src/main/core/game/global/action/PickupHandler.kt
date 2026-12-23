@@ -68,6 +68,7 @@ object PickupHandler {
         if (item.isActive && (if (sacked) content.skill.slayer.HerbSack.store(player, add) else if (collected) content.system.Collectors.store(player, add) else player.inventory.add(add))) { // academy: or the herb sack or a collector
             if (item.dropper is Player && item.dropper.details.uid != player.details.uid){
                 PlayerMonitor.log(item.dropper, LogType.DROP_TRADE, "${getItemName(item.id)} x${item.amount} picked up by ${player.name}.")
+                platform.live.GoldWatch.picked("drop", item.dropper as Player, player, listOf(add)) // academy: the staff's Gold tab (world.staff_tools)
             }
             if (!RegionManager.isTeleportPermitted(item.location)) {
                 player.animate(Animation.create(535))

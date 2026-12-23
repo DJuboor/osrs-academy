@@ -169,6 +169,6 @@ def test_slayer_masters_pay_and_points_buy_by_the_worlds_dials():
 
 def test_a_coin_drop_comes_coin_drops_times_as_many():
     """Given a kill that always drops 30 coins, Then it is worth 300 at prod's x10 and 30 where coins aren't scaled."""
-    table = (0, 0, 1, 0, 0, 30, 1, 4)
+    table = (0, 0, 1, 0, 0, 30, 1, 4, 0)
     assert world.drop_value(world.DEFAULTS, 0, 1, 0, *table) == 300
     assert world.drop_value({**world.DEFAULTS, "coin_drops": 1}, 0, 1, 0, *table) == 30
