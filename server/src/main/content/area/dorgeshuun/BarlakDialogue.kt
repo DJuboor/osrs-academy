@@ -23,7 +23,7 @@ class BarlakDialogue(player: Player? = null) : DialoguePlugin(player){
     private var ntalk1 = FacialExpression.OLD_CALM_TALK1
     private var ntalk2 = FacialExpression.OLD_CALM_TALK2
 
-    private var curItem = 0
+    internal var curItem = 0
 
     val sets = arrayOf(
         intArrayOf(Items.LONG_BONE_10976, 1000, 1500, Skills.CONSTRUCTION),
@@ -199,13 +199,13 @@ class BarlakDialogue(player: Player? = null) : DialoguePlugin(player){
     }
 
 
-    private fun exchange() {
+    internal fun exchange() {
         val item = getItemForCurItem()
         val numToExchange = getNumToExchange()
         removeAll(player, item, Container.INVENTORY)
         removeAll(player, item, Container.BANK)
-        addItemOrDrop(player, Items.COINS_995, getCoinsForCurItem() * numToExchange)
-        rewardXP(player, getSkillForCurItem(), (getXpForCurItem() * numToExchange).toDouble())
+        payCoins(player, getCoinsForCurItem().toLong() * numToExchange)
+        rewardXP(player, getSkillForCurItem(), getXpForCurItem().toDouble() * numToExchange)
     }
 
     private fun getNumToExchange(): Int {
@@ -213,8 +213,8 @@ class BarlakDialogue(player: Player? = null) : DialoguePlugin(player){
         return amountInInventory(player, itemId) + amountInBank(player, itemId)
     }
 
-    private fun getTotalCoinsForCurItem(): Int {
-        return getCoinsForCurItem() * getNumToExchange()
+    private fun getTotalCoinsForCurItem(): Long {
+        return getCoinsForCurItem().toLong() * getNumToExchange()
     }
 
     private fun getItemForCurItem(): Item {

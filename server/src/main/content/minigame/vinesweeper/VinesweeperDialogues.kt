@@ -134,11 +134,12 @@ class BlinkinDialogue : FarmerDialogue() {
             42 -> {
                     sendInputDialogue(player!!, InputType.AMOUNT, "Enter an amount:") { value ->
                     val amount = value as Int
-                    val price = Item(Items.COINS_995, 10 * amount)
-                    if(price.amount <= 0){
+                    if(amount <= 0){
                         return@sendInputDialogue
                     }
-                    if(player!!.inventory.containsItem(price) && player!!.inventory.remove(price)) {
+                    val cost = 10L * amount // academy: a Long: 429,496,730 roots wrapped round to 4 gp
+                    val price = Item(Items.COINS_995, cost.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                    if(amountInInventory(player!!, Items.COINS_995) >= cost && player!!.inventory.remove(price)) {
                         if(player!!.inventory.add(Item(Items.OGLEROOT_12624, amount))) {
                             npcl("There ya go! Good luck!")
                             stage = END_DIALOGUE

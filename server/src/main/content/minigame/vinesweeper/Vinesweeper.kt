@@ -74,7 +74,7 @@ class Vinesweeper : InteractionListener, InterfaceListener, MapArea {
                 val roots = entity.inventory.getAmount(Item(Items.OGLEROOT_12624))
                 if (roots > 0) {
                     entity.inventory.remove(Item(Items.OGLEROOT_12624, roots))
-                    entity.inventory.add(Item(Items.COINS_995, roots * 10))
+                    payCoins(entity, roots * 10L)
                 }
             }
         }
@@ -331,14 +331,14 @@ class Vinesweeper : InteractionListener, InterfaceListener, MapArea {
 
         fun buy(player: Player, buttonID: Int, amount: Int) {
             val reward = REWARDS[buttonID] ?: return
-            val cost = amount * reward.points
+            val cost = amount.toLong() * reward.points
             val points = player.getAttribute("vinesweeper:points", 0)
             if (cost in 1 until points) {
                 val item = Item(reward.itemID, amount)
                 if (!player.inventory.add(item)) {
                     GroundItemManager.create(item, player)
                 }
-                player.incrementAttribute("/save:vinesweeper:points", -cost)
+                player.incrementAttribute("/save:vinesweeper:points", -cost.toInt())
                 sendUpdatedPoints(player)
             } else {
                 // TODO (crash): authenticity

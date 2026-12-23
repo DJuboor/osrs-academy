@@ -40,7 +40,7 @@ class TokenExchangeInterface : InterfaceListener {
                 setInterfaceText(player, "Tokens: ${amountInInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650)}", RC_EXCHANGE, TOKENS_INV)
                 setInterfaceText(player, "${item.name} (1)", RC_EXCHANGE, ITEM_BUY)
                 setAttribute(player, SELECTED_QTY, 1)
-                setAttribute(player, PURCH_PRICE, item.price)
+                setAttribute(player, PURCH_PRICE, item.price.toLong())
 
             } else if (opcode == 196 && buttonID != 163) {
                 val item = getItem(buttonID)
@@ -48,7 +48,7 @@ class TokenExchangeInterface : InterfaceListener {
 
                 sendInputDialogue(player, InputType.AMOUNT, "Enter the amount to buy:") { value ->
                     val amt = value as Int
-                    val price = item.price * amt
+                    val price = item.price.toLong() * amt
                     if (amt > 0) {
                         setAttribute(player, SELECTED_QTY, amt)
                         setAttribute(player, PURCH_PRICE, price)
@@ -63,7 +63,7 @@ class TokenExchangeInterface : InterfaceListener {
                 // purchase
                 val selected = getAttribute(player, SELECTED_ITEM, 0)
                 val quantity = getAttribute(player, SELECTED_QTY, 0)
-                val price = getAttribute(player, PURCH_PRICE, 0)
+                val price = getAttribute(player, PURCH_PRICE, 0L)
 
                 if (selected != 0 && quantity > 0) {
                     attemptPurchase(player, selected, price, quantity)
@@ -129,14 +129,14 @@ class TokenExchangeInterface : InterfaceListener {
         }
     }
 
-    fun attemptPurchase(player: Player, item: Int, price: Int, qty: Int) {
+    fun attemptPurchase(player: Player, item: Int, price: Long, qty: Int) {
         if (amountInInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650) < price) {
             sendDialogue(player, "You don't have enough tokens for that.")
             return
         }
 
         if (player.inventory.add(Item(item, qty))) {
-            removeItem(player, Item(Items.RUNECRAFTING_GUILD_TOKEN_13650, price), Container.INVENTORY, )
+            removeItem(player, Item(Items.RUNECRAFTING_GUILD_TOKEN_13650, price.toInt()), Container.INVENTORY, )
             setInterfaceText(player, "Tokens: ${amountInInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650)}", RC_EXCHANGE, TOKENS_INV)
             setInterfaceText(player, "", RC_EXCHANGE, ITEM_BUY)
             sendMessage(player, "Your purchase has been added to your inventory.")

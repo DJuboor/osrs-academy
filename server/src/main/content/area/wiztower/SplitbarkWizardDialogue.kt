@@ -88,26 +88,30 @@ class SplitbarkWizardDialogueFile : DialogueLabeller() {
     }
 
     // TODO: add fine cloth code back in once Shades of Mort'ton is ready
-    private fun make(player: Player, npc: NPC, splitBark: SplitbarkWizardDialogue.SplitBark, amount: Int) {
+    internal fun make(player: Player, npc: NPC, splitBark: SplitbarkWizardDialogue.SplitBark, amount: Int) {
         val barkAmt = amountInInventory(player, Items.BARK_3239)
         val clothAmt = amountInInventory(player, Items.FINE_CLOTH_3470)
 
-        val money = Item(Items.COINS_995, amount * splitBark.cost)
-        val barkRemove = Item(Items.BARK_3239, amount * splitBark.amt)
-        val clothRemove = Item(Items.FINE_CLOTH_3470, amount * splitBark.amt)
+        // academy: as Longs: a billion bodies' bark and coins wrapped round to 0
+        val bark = amount.toLong() * splitBark.amt
+        val cost = amount.toLong() * splitBark.cost
 
         // various checks. even if you have full inv, there will always be more free space cleared with the removal of mats, so don't check free space.
         if (amount < 1) {
             return
         }
-        if (barkAmt < amount * splitBark.amt) {
+        if (barkAmt < bark) {
             sendDialogue(player, "You don't have enough bark to make that many.")
             return
         }
-        if (!inInventory(player, Items.COINS_995, splitBark.cost * amount)) {
+        if (amountInInventory(player, Items.COINS_995) < cost) {
             sendNormalDialogue(player, FacialExpression.SAD, "Sorry, I don't seem to have enough coins.")
             return
         }
+
+        val money = Item(Items.COINS_995, cost.toInt())
+        val barkRemove = Item(Items.BARK_3239, bark.toInt())
+        val clothRemove = Item(Items.FINE_CLOTH_3470, bark.toInt())
 
         // remove materials and add armour
         if (removeItem(player, money) && removeItem(player, barkRemove) /*&& removeItem(player, clothRemove)*/) {

@@ -176,13 +176,13 @@ class ScabarasListeners : InteractionListener {
         /** After the mummy's rebuke Simon buys certificates of anything but the gold artefacts, at his own prices. */
         private val NOTED_PRICES = mapOf(9027 to 50, 9033 to 75, 9037 to 100, 9043 to 150, 9031 to 175, 9039 to 200)
         fun sellNotedArtefacts(player: Player) {
-            var total = 0
+            var total = 0L
             for ((id, price) in NOTED_PRICES) {
                 val n = amountInInventory(player, id)
-                if (n > 0 && removeItem(player, Item(id, n))) total += n * price
+                if (n > 0 && removeItem(player, Item(id, n))) total += n.toLong() * price
             }
             if (total > 0) {
-                addItemOrDrop(player, 995, total)
+                payCoins(player, total)
                 sendMessage(player, "Simon takes your certificates of artefacts and pays you $total coins.")
             }
         }
