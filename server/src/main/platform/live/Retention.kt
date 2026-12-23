@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
  * What a world keeps on disk is bounded by default: at startup and once a day, on a thread of its own, the chat log's
  * day files (data/logs/chat/<date>.jsonl) older than `chat_log_days` (14), the hiscores' daily snapshots older than
  * `hiscore_snapshot_days` (400) and the rows of the player log database (data/logs/playerlogs.db) older than
- * `player_log_days` (30) are removed. Each is a key under [world] in the world's config; 0 keeps everything. Bug reports
+ * `player_log_days` (30) are removed, and the staff tools' rows older than their own setting (platform.live.StaffTools). Each is a key under [world] in the world's config; 0 keeps everything. Bug reports
  * are kept on GitHub, not here (platform.live.BugReports).
  */
 object Retention {
@@ -33,7 +33,8 @@ object Retention {
             val logs = File("data/logs")
             val files = sweep(File(logs, "chat"), days("chat_log_days", 14)) + sweep(File(logs, "live/snapshots"), days("hiscore_snapshot_days", 400))
             val rows = PlayerMonitor.prune(days("player_log_days", 30))
-            if (files + rows > 0) core.api.log(this::class.java, Log.INFO, "retention: removed $files dated log files and $rows player log rows")
+            val watched = StaffTools.prune()
+            if (files + rows + watched > 0) core.api.log(this::class.java, Log.INFO, "retention: removed $files dated log files and ${rows + watched} player log rows")
         } catch (e: Exception) {
             core.api.log(this::class.java, Log.WARN, "retention: $e")
         }

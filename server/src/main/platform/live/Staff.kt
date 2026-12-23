@@ -48,7 +48,7 @@ object Staff {
     private val OWN = linkedMapOf(
         "me" to Action(1, "Who is signed in, its role and what it may do."),
         "staff" to Action(1, "The owners, administrators and moderators, and who granted what."),
-        "players" to Action(1, "Who has played the world and who is on it now: people and players' own AIs, the house's characters only counted."),
+        "visitors" to Action(1, "Who has played the world and who is on it now: people and players' own AIs, the house's characters only counted."),
         "log" to Action(1, "The audit log: every staff action on every world, or those about one player or address."),
         "reports" to Action(1, "The world's Report Abuse queue with what each reported player last said."),
         "dismiss" to Action(1, "Closes the open reports about a player without acting on them."),
@@ -69,14 +69,14 @@ object Staff {
         "verify" to Action(1, "Gives this sign-in's two-factor code, or a recovery code."),
         "totp_begin" to Action(1, "Starts two-factor for the signed-in account: its secret, shown once. From then every sign-in on a new computer asks for a code."),
         "totp_confirm" to Action(1, "Turns two-factor on with the app's first code: ten recovery codes, shown once."))
-    /** The portal's actions: the Player reports tab's too where world.player_reports is on. */
-    val ACTIONS: Map<String, Action> get() = if (ServerConstants.PLAYER_REPORTS) OWN + PlayerReports.ACTIONS else OWN
+    /** The portal's actions: the Player reports tab's too where world.player_reports is on, and the Players, Bot watch and Gold tabs' where world.staff_tools is. */
+    val ACTIONS: Map<String, Action> get() = OWN + (if (ServerConstants.PLAYER_REPORTS) PlayerReports.ACTIONS else emptyMap()) + (if (StaffTools.on) StaffTools.ACTIONS else emptyMap())
     /** The least role each action needs. */
     val MAY get() = ACTIONS.mapValues { it.value.need }
     /** What an owner or administrator who must turn two-factor on is still answered. */
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
-    val OFF_TICK = setOf("players", "account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys
+    val OFF_TICK = setOf("visitors", "account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys + StaffTools.ACTIONS.keys
     /** The host agent's operations the Capacity page asks for (deploy/host/hostagent.py). */
     private val CAPACITY = setOf("list", "add", "stop", "start", "remove")
     /** The log's actions that answer a report: one about its player after it was made closes it. */
@@ -194,7 +194,7 @@ object Staff {
                     Moderation.record(by, "twofactor", me, 1, "turned on")
                     mapOf("ok" to true, "recovery" to codes)
                 }
-                "players" -> {
+                "visitors" -> {
                     val playing = Repository.players.filterNotNull().filter { it.isActive && !it.isArtificial }.associate { Live.key(it) to Actor.kind(it) }
                     Visitors.page(role >= 2, staffAccounts(), playing, Actor.counts())
                 }
@@ -224,6 +224,7 @@ object Staff {
                 "preset" -> preset(by, b)
                 "capacity" -> capacity(by, b, on)
                 in PlayerReports.ACTIONS -> PlayerReports.act(by, action, b)
+                in StaffTools.ACTIONS -> StaffTools.act(by, action, b)
                 else -> return 404 to mapOf("error" to "not found")
             }
         } catch (e: Moderation.Refused) {
@@ -257,7 +258,7 @@ object Staff {
     }
 
     /** [name]'s account as staff see it, the look logged. Built field by field: never its password's hash or a token. */
-    private fun lookup(by: Moderation.By, name: String): Map<String, Any?> {
+    internal fun lookup(by: Moderation.By, name: String): Map<String, Any?> {
         val login = known(name)
         val info = Auth.storageProvider.getAccountInfo(name)
         val held = AccountEmail.of(login)

@@ -725,8 +725,10 @@ public class Player extends Entity {
 				if (coins > 0) {
 					GroundItemManager.create(new Item(Items.COINS_995, coins), location, (Player) killer);
 				}
-				if (killer instanceof Player)
+				if (killer instanceof Player) {
 					PlayerMonitor.log((Player) killer, LogType.PK, "Killed " + name + ", who dropped: " + itemsLost);
+					platform.live.GoldWatch.picked("kill", this, (Player) killer, Arrays.stream(c[1].toArray()).filter(Objects::nonNull).collect(java.util.stream.Collectors.toList())); // academy: the staff's Gold tab (world.staff_tools)
+				}
 				sendMessage(colorize("%RDue to the circumstances of your death, you do not have a grave."));
 			}
 

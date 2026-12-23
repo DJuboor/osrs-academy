@@ -1253,7 +1253,7 @@ if (page === 'player') player();
 // the sign-in's two-factor, each the world's /api/staff, which reads who is signed in and their role itself; what a
 // role may not do is not offered ----
 function admin() {
-    let me = null, world = null, tab = 'players', view = null;
+    let me = null, world = null, tab = 'visitors', view = null;
     const post = async (action, body = {}) => {
         const r = await fetch('/api/admin/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ world, ...body }) }).catch(() => null);
         return r ? await r.json().catch(() => ({ error: 'failed' })) : { error: 'unavailable' };
@@ -1272,12 +1272,13 @@ function admin() {
 
     // players: who is on now, who has ever been, and each of them a page of its own (below)
     let people = null, showing = 'visitors';
-    const HOW = { person: 'Person', ai: 'Their AI', both: 'Person and their AI' };
+    const HOW = { person: 'Person', ai: 'AI', both: 'Person, AI' };
+    const unfolded = new Set(); // the accounts whose characters are shown
     const ago = ms => { const m = (Date.now() - ms) / 60000; return !ms ? 'over a month ago' : m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? 'yesterday' : `${Math.floor(m / 1440)} days ago`; };
     const day = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
     const hours = s => s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
-    async function players() {
-        const at = world, d = await post('players');
+    async function visitors() {
+        const at = world, d = await post('visitors');
         if (at !== world) return; // another world was picked meanwhile
         people = d.ok ? d : null;
         $('#pl-stats').innerHTML = ''; $('#pl-days').innerHTML = ''; $('#pl-count').textContent = ''; $('#pl-note').textContent = '';
@@ -1297,14 +1298,25 @@ function admin() {
     function list() {
         const l = people.players.filter(p => showing === 'all' || (showing === 'online' ? p.online : !p.ours));
         $('#pl-count').textContent = `${l.length} ${l.length === 1 ? 'account' : 'accounts'}`;
-        rows('#pl-list', l, p => {
-            const others = p.characters.filter(c => c !== p.account);
-            return [`<button type="button" class="who" data-open="${esc(p.account)}">${esc(shown(p.account))}</button>`
-                + (p.staff ? ' <span class="dim">staff</span>' : p.near ? ` <span class="dim">same address as ${esc(shown(p.near))}</span>` : p.ours ? ' <span class="dim">yours</span>' : '')
-                + (others.length ? `<small>${esc(others.map(shown).join(', '))}</small>` : ''),
-                p.how ? HOW[p.how] : '<span class="dim">Unknown</span>', p.online ? '<span class="good">Online</span>' : esc(ago(p.last)), esc(day(p.first)), hours(p.playedS), p.total ? fmt(p.total) : ''];
-        }, showing === 'online' ? 'Nobody is on now.' : 'Nobody yet.');
+        const cells = (p, name) => [name, p.how ? HOW[p.how] : '<span class="dim">Unknown</span>', p.online ? '<span class="good">Online</span>' : esc(ago(p.last)), esc(day(p.first)), hours(p.playedS), p.total ? fmt(p.total) : '']
+            .map(c => `<td>${c}</td>`).join('');
+        $('#pl-list').innerHTML = l.map(p => {
+            const open = unfolded.has(p.account), n = p.characters.length;
+            const only = n === 1 && p.characters[0].name !== p.account ? ` <span class="dim">${esc(shown(p.characters[0].name))}</span>` : '';
+            // an account a person has played is a person's: which of its characters an AI plays is said on theirs
+            return `<tr>${cells({ ...p, how: p.how === 'both' ? 'person' : p.how }, `<button type="button" class="who" data-open="${esc(p.account)}">${esc(shown(p.account))}</button>`
+                + (p.staff ? ' <span class="dim">staff</span>' : p.near ? ` <span class="dim">same address as ${esc(shown(p.near))}</span>` : p.ours ? ' <span class="dim">yours</span>' : '') + only
+                + (n > 1 ? `<button type="button" class="fold" data-fold="${esc(p.account)}" aria-expanded="${open}">${n} characters</button>` : ''))}</tr>`
+                + (open && n > 1 ? p.characters.map(c => `<tr class="of">${cells(c, esc(shown(c.name)))}</tr>`).join('') : '');
+        }).join('') || `<tr><td colspan="6" class="dim">${showing === 'online' ? 'Nobody is on now.' : 'Nobody yet.'}</td></tr>`;
     }
+    $('#pl-list').addEventListener('click', e => {
+        const name = e.target.closest('[data-fold]')?.dataset.fold;
+        if (!name) return;
+        if (!unfolded.delete(name)) unfolded.add(name);
+        list();
+        $(`#pl-list [data-fold="${CSS.escape(name)}"]`).focus();
+    });
     $('#pl-show').addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b || !people) return;
@@ -1313,7 +1325,7 @@ function admin() {
         list();
     });
     for (const id of ['#pl-list', '#reports']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) lookup(b.dataset.open); });
-    $('#acct-back').addEventListener('click', () => show('players'));
+    $('#acct-back').addEventListener('click', () => show('visitors'));
 
     // reports: the world's Report Abuse queue
     async function reports() {
@@ -1340,7 +1352,7 @@ function admin() {
     const find = $('#acct-find'), resetLink = $('#acct-reset'), erase = $('#acct-delete');
     async function lookup(name) {
         const d = await busy($('button', find), 'Opening...', () => post('account', { target: name }));
-        if (!d.ok) { if (tab !== 'players') show('players'); return say('#acct-msg', refusal(d), 'bad'); }
+        if (!d.ok) { if (tab !== 'visitors') show('visitors'); return say('#acct-msg', refusal(d), 'bad'); }
         if (acct?.account !== d.account) { for (const id of ['#mod-msg', '#reset-msg', '#delete-msg', '#chat-msg']) say(id, ''); resetLink.reset(); erase.reset(); act.reset(); timed(); $('#chat-lines').hidden = true; $('#acct-more').open = false; }
         acct = d; find.reset(); say('#acct-msg', '');
         show('account');
@@ -1388,7 +1400,7 @@ function admin() {
         if (!confirm(`Delete ${shown(acct.account)} and every character it has? This cannot be undone.`)) return;
         const d = await busy($('button', erase), 'Deleting...', () => post('delete', { target: acct.account, confirm: erase.confirm.value.trim(), reason: erase.reason.value }));
         if (!d.ok) return say('#delete-msg', refusal(d), 'bad');
-        acct = null; show('players'); say('#acct-msg', d.message, 'good');
+        acct = null; show('visitors'); say('#acct-msg', d.message, 'good');
     });
 
     // roles: owners, administrators and moderators, who granted what, and (owners) setting one
@@ -1545,17 +1557,18 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
-    const OF_WORLD = new Set(['players', 'account', 'moderation', 'playerreports', 'settings', 'controls']); // the pages about the world picked
-    const LOAD = { playerreports: () => window.playerReports && window.playerReports(post, world), players, account: () => {}, moderation: reports, roles, settings, capacity, log: audit, controls, security };
-    function show(name) {
+    const OF_WORLD = new Set(['visitors', 'account', 'moderation', 'playerreports', 'settings', 'controls', 'attention', 'players', 'botwatch', 'gold']); // the pages about the world picked
+    const tools = name => () => window.staffTools && window.staffTools(name, { post, may, go: show });
+    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), playerreports: () => window.playerReports && window.playerReports(post, world), visitors, account: () => {}, moderation: reports, roles, settings, capacity, log: audit, controls, security };
+    function show(name, fresh = true) {
         tab = name;
         for (const b of document.querySelectorAll('#staff-tabs button')) {
-            const on = b.dataset.tab === (name === 'account' ? 'players' : name);
+            const on = b.dataset.tab === (name === 'account' ? 'visitors' : name);
             b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
         }
         $('#staff-world').hidden = me.twofactor.required || !OF_WORLD.has(name);
         for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
-        LOAD[name]();
+        if (fresh) LOAD[name]();
     }
     $('#staff-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
     $('#staff-world').addEventListener('click', e => {
@@ -1579,11 +1592,12 @@ function admin() {
         role.hidden = !may('role');
         // an owner or administrator who must turn two-factor on gets only that until it is on
         for (const b of document.querySelectorAll('#staff-tabs button'))
-            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports');
+            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports')
+                || ['attention', 'players', 'botwatch', 'gold'].includes(b.dataset.tab) && !may(b.dataset.tab);
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'players'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'visitors'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));

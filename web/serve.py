@@ -117,7 +117,7 @@ TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "dow
           "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
-STAFF = {"me": (), "staff": (), "players": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
+STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
          "mute": ("target", "duration", "reason"), "unmute": ("target", "reason"), "ban": ("target", "duration", "reason"),
          "unban": ("target", "reason"), "kick": ("target", "reason"), "role": ("account", "role", "reason"),
          "preset": ("preset", "overrides", "flags", "restart", "reset"),
@@ -125,7 +125,12 @@ STAFF = {"me": (), "staff": (), "players": (), "log": ("target", "limit"), "repo
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
          # the Capacity page: the host agent's operation, asked of the agent once the world says the owner may
-         "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open")}
+         "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open"),
+         # the Players, Bot watch and Gold tabs (platform.live.StaffTools, where the world has them on)
+         "attention": (), "handled": ("target", "reason"), "players": ("find", "show"), "player": ("target", "days", "part"), "alts": ("target",), "note": ("target", "reason"), "signout": ("target", "reason"),
+         "sendhome": ("target", "reason"), "ipban": ("target", "duration", "reason"), "unipban": ("target", "reason"), "rename": ("target", "name", "reason"),
+         "twofactor_reset": ("target", "reason"), "delete_character": ("target", "confirm", "reason"), "botwatch": (), "botflag": ("id", "verdict", "reason"),
+         "gold": ("days", "kind", "least"), "tool_settings": (), "tool_save": ("settings",)}
 # the staff actions about an account, the sign-in itself or the host: asked of the account home, whatever world the portal shows
 STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm", "capacity"}
 # what the host agent takes (deploy/host/hostagent.py checks them again): its operations, an added world's name, a role or preset

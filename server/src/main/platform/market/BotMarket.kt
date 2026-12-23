@@ -300,6 +300,7 @@ object BotMarket {
         CoinFlow.intoUid(offer.playerUID, "ge_bots", (n * price - tax).toLong())
         offer.totalCoinExchange += n * price
         History.trade(offer.itemID, n, price, sellerBot = false, buyerBot = true)
+        platform.live.GoldWatch.sold(offer.playerUID, null, offer.itemID, n, price, tax)
     }
 
     /** A person bought [n] of [offer]'s item from the bots at [price] each, getting back what they bid over it. */
@@ -310,6 +311,7 @@ object BotMarket {
         offer.addWithdrawItem(995, n * (offer.offeredValue - price))
         offer.totalCoinExchange += n * price
         History.trade(offer.itemID, n, price, sellerBot = true, buyerBot = false)
+        platform.live.GoldWatch.sold(null, offer.playerUID, offer.itemID, n, price, 0)
         CoinFlow.outOfUid(offer.playerUID, "ge_bots", n.toLong() * price)
     }
 

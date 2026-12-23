@@ -315,6 +315,7 @@ class GrandExchange : StartupListener, Commands {
 
             val totalCoinXC = (if(sellerBias) buyer.offeredValue else seller.offeredValue) * amount
             platform.market.History.trade(seller.itemID, amount, price, seller.isBot, buyer.isBot) // academy: the market's history
+            platform.live.GoldWatch.sold(seller.playerUID.takeIf { !seller.isBot }, buyer.playerUID.takeIf { !buyer.isBot }, seller.itemID, amount, price, tax) // academy: the staff's Gold tab (world.staff_tools)
 
             seller.totalCoinExchange += totalCoinXC
             buyer.totalCoinExchange += totalCoinXC

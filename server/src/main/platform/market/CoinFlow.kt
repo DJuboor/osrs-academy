@@ -36,14 +36,16 @@ object CoinFlow {
     private fun hourOf(ms: Long) = ms - ms % HOUR_MS
 
     /** Coins a person gained from outside the people: [source] names the faucet. */
-    @JvmStatic fun into(player: Player?, source: String, amount: Long) { if (player != null) { add(player, source, amount, true); platform.live.Progress.coins(player, source, amount, true) } }
+    @JvmStatic fun into(player: Player?, source: String, amount: Long) { if (player != null) { add(player, source, amount, true); platform.live.Progress.coins(player, source, amount, true); booked(player, source, amount, true) } }
 
     /** Coins a person lost to outside the people: [sink] names it. */
-    @JvmStatic fun outOf(player: Player?, sink: String, amount: Long) { if (player != null) { add(player, sink, amount, false); platform.live.Progress.coins(player, sink, amount, false) } }
+    @JvmStatic fun outOf(player: Player?, sink: String, amount: Long) { if (player != null) { add(player, sink, amount, false); platform.live.Progress.coins(player, sink, amount, false); booked(player, sink, amount, false) } }
 
     /** The same for a GE offer's owner, by account id: an offline person counts; a scripted bot does not. */
-    @JvmStatic fun intoUid(uid: Int, source: String, amount: Long) { if (person(uid)) { add(null, source, amount, true); platform.live.Progress.coinsUid(uid, source, amount, true) } }
-    @JvmStatic fun outOfUid(uid: Int, sink: String, amount: Long) { if (person(uid)) { add(null, sink, amount, false); platform.live.Progress.coinsUid(uid, sink, amount, false) } }
+    @JvmStatic fun intoUid(uid: Int, source: String, amount: Long) { if (person(uid)) { add(null, source, amount, true); platform.live.Progress.coinsUid(uid, source, amount, true); platform.live.GoldWatch.coins(uid, source, amount, true) } }
+    @JvmStatic fun outOfUid(uid: Int, sink: String, amount: Long) { if (person(uid)) { add(null, sink, amount, false); platform.live.Progress.coinsUid(uid, sink, amount, false); platform.live.GoldWatch.coins(uid, sink, amount, false) } }
+    /** The staff's Gold tab (world.staff_tools): a person's coins by source, by the hour. */
+    private fun booked(player: Player, key: String, amount: Long, gained: Boolean) { if (platform.live.StaffTools.on && !player.isArtificial) platform.live.GoldWatch.coins(player.details.uid, key, amount, gained) }
     // a bot's account uid is negative (AIPlayer), so an offline one is no person either: its trades counted as a person's
     // and waited in Progress's pending map for a login that never comes
     private fun person(uid: Int) = core.game.world.repository.Repository.uid_map[uid]?.let { !it.isArtificial } ?: (uid > 0)

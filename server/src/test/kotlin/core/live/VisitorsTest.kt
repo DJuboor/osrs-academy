@@ -30,6 +30,19 @@ class VisitorsTest {
         PlayerMonitor.log(it, LogType.IP_LOG, address)
     }
 
+    /** An account's characters are its row's, each with who plays it: a person's own and the one their AI plays. */
+    @Test fun anAccountHoldsItsCharacters() {
+        signedIn("vt_owner", "203.0.113.4"); signedIn("vt_helper", "203.0.113.4")
+        platform.accounts.McpTokens.adopt("vt_owner", "vt_helper", System.currentTimeMillis())
+        Academy.sawPerson("vt_owner"); Academy.sawPlayersAi("vt_helper")
+        PlayerMonitor.flushRemainingEventsImmediately()
+        @Suppress("UNCHECKED_CAST") val row = (Visitors.page(true, emptySet(), mapOf("vt_helper" to Actor.AI), emptyMap())["players"] as List<Map<String, Any?>>).single()
+        assertEquals("vt_owner" to "both", row["account"] to row["how"])
+        @Suppress("UNCHECKED_CAST") val each = (row["characters"] as List<Map<String, Any?>>).associateBy { it["name"] }
+        assertEquals("person" to null, each["vt_owner"]!!.let { it["how"] to it["online"] })
+        assertEquals("ai" to "ai", each["vt_helper"]!!.let { it["how"] to it["online"] })
+    }
+
     @Test fun eachVisitorIsARowAndTheHouseIsNone() {
         signedIn("vt_boss", "203.0.113.1"); signedIn("vt_kin", "203.0.113.1"); signedIn("vt_guest", "203.0.113.2"); signedIn("vt_robot", "203.0.113.3")
         signedIn("vt_house", "agent"); signedIn("load0042", "203.0.113.1")
