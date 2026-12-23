@@ -64,7 +64,7 @@ private val OSRS_MODELS = mapOf(
     72006 to 33010, 72007 to 33014, 72008 to 33000, 72009 to 33012, 72010 to 33011, // ImKot, Xil, Zek, Jad, Zuk
     72011 to 33036, 72012 to 33099, 72013 to 32999, 72014 to 33136, // the Ancestral Glyph, Jal-MejJak, a rocky support's, Jal-Nib-Rek's chathead
     72020 to 33006, 72021 to 33007, 72022 to 33013, 72023 to 33015, 72024 to 33016, 72025 to 33008, 72026 to 33009, 72027 to 33017, // projectiles
-    72040 to 33039, 72041 to 33035, 72042 to 33044, 72043 to 33043, 72044 to 33042, 72045 to 33045, // what falls: the prison's east and west walls, a rocky support as it wears
+    72040 to 33039, 72041 to 33035, 72042 to 33046, // what falls: the prison's east and west walls, a rocky support (OSRS's NPC 7710)
     72050 to 3116, 72051 to 9341, 72052 to 9334, 72053 to 9337, 72054 to 9338, 72055 to 9339, 72056 to 9342, 72057 to 14760, 72058 to 14759, // the TzHaar's effects
     72030 to 33144, 72031 to 33103, 72032 to 33111, // the infernal cape: inventory, worn male, worn female
 )
@@ -135,11 +135,10 @@ val INFERNO_SPOTS = listOf(
     NewSpot(2505, model = 72025, anim = infernoSeq(7616), ambient = 60), // Jal-Ak's magic (1380)
     NewSpot(2506, model = 72026, anim = infernoSeq(7616), ambient = 60), // Jal-AkRek-Mej's (1381)
     NewSpot(2507, model = 72027, anim = infernoSeq(7614), ambient = 60), // Jal-MejRah's (1382)
-    // the arena's falling rock as spotanims, which the replay viewer draws the tick it falls (OSRS and the game animate the
-    // loc): the prison's east and west walls, then a rocky support's four looks
+    // the arena's falling rock as spotanims: the prison's east and west walls, which the replay viewer draws (the game
+    // animates their locs), and a rocky support's fall, which both draw where its loc stood
     NewSpot(2508, model = 72040, anim = infernoSeq(7559)), NewSpot(2509, model = 72041, anim = infernoSeq(7560)),
-    NewSpot(2510, model = 72042, anim = infernoSeq(7561)), NewSpot(2511, model = 72043, anim = infernoSeq(7561)),
-    NewSpot(2512, model = 72044, anim = infernoSeq(7561)), NewSpot(2513, model = 72045, anim = infernoSeq(7561)),
+    NewSpot(2510, model = 72042, anim = infernoSeq(7561)),
     // the TzHaar's effects in OSRS's plain colours, on 530's own animations: 530's models of them wear its HD textures
     NewSpot(2514, model = 72050, anim = 693, ambient = 60, contrast = 60), // a fireball bursting on whom it hurts (157)
     NewSpot(2515, model = 72051, anim = 2640, scaleX = 200, scaleY = 200, ambient = 60, contrast = 60), // a Yt-HurKot's heal on its Jad (444)

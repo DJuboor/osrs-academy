@@ -1,7 +1,7 @@
 // What falls in the Inferno's arena, which a replay of an instance keeps no scenery change of: TzKal-Zuk's prison walls as
 // his fight starts (content/minigame/inferno Zuk.fall) and the rocky supports (InfernoRun.collapse). The game animates the
 // loc it has; the viewer builds scenery a square at a time, so each fall is drawn as its spot animation (server/tools/cache
-// Inferno.kt, 2508-2513), standing from [LEAD] ticks before, while the square is built again without the loc.
+// Inferno.kt, 2508-2510), standing from [LEAD] ticks before, while the square is built again without the loc.
 
 /** Ticks a square is given to be built again before the fall it is for. */
 export const LEAD = 3;
@@ -14,8 +14,8 @@ const WALLS = [
     { stands: 63408, fallen: 63406, at: [2273, 5364, 0], spot: 2508 },
     { stands: 63409, fallen: 63407, at: [2268, 5364, 0], spot: 2509 },
 ];
-/** A rocky support's loc at its fullest, and its fall's spot animation; each of its four looks is one on. */
-const SUPPORT = { loc: 63400, spot: 2510 };
+/** A rocky support's fall. */
+const SUPPORT_FALLS = 2510;
 
 type Held = { r?: number[][] | null };
 const same = (a: number[], b: number[]) => a[1] === b[1] && a[2] === b[2];
@@ -32,7 +32,7 @@ export function falls(frames: Held[], zukFrom: number): Fall[] {
         if (!f.r) return;
         for (const s of was)
             if (!f.r.some((o) => same(o, s)))
-                out.push({ spot: SUPPORT.spot + s[0] - SUPPORT.loc, x: s[1] + 1, y: s[2] + 1, level: s[3], yaw: 0, at });
+                out.push({ spot: SUPPORT_FALLS, x: s[1] + 1, y: s[2] + 1, level: s[3], yaw: 0, at });
         was = f.r;
     });
     return out;
