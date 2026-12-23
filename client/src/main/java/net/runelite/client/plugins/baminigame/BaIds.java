@@ -48,6 +48,8 @@ final class BaIds
 	static final int TEAM = 256, TEAM_ROW = 6;
 
 	static final int STATE = 3580, SCORE = 3581, POINTS = 3582, GAINED = 3584, BREAKDOWN = 3585;
+	/** The team in the wave, two to a varp. */
+	static final int TEAM_ROLES = 3586, TEAM_ROLES_VARPS = 3;
 
 	private BaIds()
 	{
@@ -67,6 +69,19 @@ final class BaIds
 	static Role role(int state)
 	{
 		return Role.values()[bits(state, 4, 2)];
+	}
+
+	/** The role a varp of the team gives the player with an index, null if it doesn't hold them. */
+	static Role teamRole(int team, int playerId)
+	{
+		for (int at = 0; at <= 13; at += 13)
+		{
+			if (playerId > 0 && bits(team, at, 11) == playerId)
+			{
+				return Role.values()[bits(team, at + 11, 2)];
+			}
+		}
+		return null;
 	}
 
 	/** Eggs in the launchers: red, green, blue, omega. */

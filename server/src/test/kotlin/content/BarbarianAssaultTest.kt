@@ -543,6 +543,30 @@ class BarbarianAssaultTest {
     }
 
     @Test
+    fun the_clients_team_varps_give_every_member_and_their_role() {
+        TestUtils.getMockPlayer("ba-roles").use { p ->
+            TestUtils.getMockPlayer("ba-roles-bot", isBot = true).use { bot ->
+                val s = solo(p, Role.ATTACKER)
+                for (m in s.members.keys.toList()) if (m !== p) s.leave(m, false)
+                s.members[p] = Role.DEFENDER
+                s.members[bot] = Role.HEALER
+                val was = p.index to bot.index
+                try {
+                    p.index = 7; bot.index = 2047
+                    // the client's BaIds reads the same bits (its BaMinigameTest holds this very number)
+                    assertEquals(listOf(7 or (1 shl 11) or ((2047 or (3 shl 11)) shl 13), 0, 0), BATrackerVarps.team(p).toList())
+                } finally { p.index = was.first; bot.index = was.second }
+                BATrackerVarps().tick()
+                for (i in 0..2) assertEquals(BATrackerVarps.team(p)[i], core.api.getVarp(p, BATrackerVarps.TEAM + i))
+                s.members.remove(bot)
+                s.leave(p, false)
+                BATrackerVarps().tick()
+                for (i in 0..2) assertEquals(0, core.api.getVarp(p, BATrackerVarps.TEAM + i), "out of the wave, the team is forgotten")
+            }
+        }
+    }
+
+    @Test
     fun a_kind_is_all_dead_once_its_reserve_has_died_too() {
         TestUtils.getMockPlayer("ba-dead").use { p ->
             val s = solo(p, Role.ATTACKER) // wave 1 sends two fighters and holds two back

@@ -11,7 +11,7 @@ import core.game.world.repository.Repository
 /**
  * What this client's BA Minigame plugin needs that the game's own screens don't show (RuneLite reads it from OSRS's
  * varbits): the wave a player is in with its launcher eggs, the eggs and healing scored so far, their honour points in
- * each role, and what the wave just won gave each role. Looked at every tick and sent where changed; all of it at login,
+ * each role, what the wave just won gave each role, and who in the team has which role. Looked at every tick and sent where changed; all of it at login,
  * as the client may still hold another account's. Players only; bots get none. The client's BaVarps holds the same layout.
  */
 class BATrackerVarps : LoginListener, TickListener {
@@ -34,6 +34,9 @@ class BATrackerVarps : LoginListener, TickListener {
         const val GAINED = 3584
         /** the wave just won, points for or lost to: wrong attacks, runners past, eggs, healing, wrong poison (5 bits each) */
         const val BREAKDOWN = 3585
+        /** the team in the wave, two to a varp (3586-3588): a player's index (11 bits, 0 for none), then their role (2) */
+        const val TEAM = 3586
+        private const val TEAM_VARPS = 3
 
         private fun pack(bits: Int, vararg values: Int): Int {
             var v = 0
@@ -55,9 +58,19 @@ class BATrackerVarps : LoginListener, TickListener {
 
         fun points(p: Player, a: Role, b: Role): Int = pack(13, BarbAssault.points(p, a), BarbAssault.points(p, b))
 
+        fun team(p: Player): IntArray {
+            val out = IntArray(TEAM_VARPS)
+            val s = BASessions.of(p) ?: return out
+            s.members.entries.take(2 * TEAM_VARPS).forEachIndexed { i, (m, role) ->
+                out[i / 2] = out[i / 2] or ((m.index and 2047 or (role.ordinal shl 11)) shl (i % 2 * 13))
+            }
+            return out
+        }
+
         private fun send(p: Player, all: Boolean) {
             val now = intArrayOf(state(p), score(p), points(p, Role.ATTACKER, Role.DEFENDER), points(p, Role.COLLECTOR, Role.HEALER))
             for (i in now.indices) if (all || getVarp(p, STATE + i) != now[i]) setVarp(p, STATE + i, now[i])
+            team(p).forEachIndexed { i, v -> if (all || getVarp(p, TEAM + i) != v) setVarp(p, TEAM + i, v) }
         }
 
         /** A won wave's points for all four roles (wave-complete's screen shows the player's own), ahead of its chat line. */

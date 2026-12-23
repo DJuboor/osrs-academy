@@ -285,6 +285,18 @@ public interface BaMinigameConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "showRoleNames",
+		name = "Show role names",
+		description = "Writes each teammate's role, and your own, above their head in the role's color",
+		section = inGameSection,
+		position = 14
+	)
+	default boolean showRoleNames()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "highlightArrows",
 		name = "Highlight arrows",
 		description = "Highlights arrows called by your teammate",
