@@ -11,10 +11,13 @@ import content.system.groupfinder.GroupFinder
 import core.api.getScenery
 import core.api.inInventory
 import core.api.teleport
+import core.game.interaction.MovementPulse
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItem
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -186,21 +189,29 @@ object BarbAssaultBots : PopulationController("ba") {
         }
         bot.memory.remove(DRAFTED)
         val role = s.role(p) ?: return
+        // its legs give out with its run energy, which turns running off for good: on again once it has some back
+        if (!p.settings.isRunToggled && p.settings.runEnergy >= 20) p.settings.isRunToggled = true
         if (!bot.ready()) return
-        if (call(bot, s, role)) return
-        if (bot.hp < bot.maxHp * 0.35 && !s.medicUntil.containsKey(p) && bot.now >= (bot.memory["medicAt"] as? Int ?: 0)) {
+        val open = open(s)
+        if (!open && call(bot, s, role)) return // nothing is left to call about once only the queen stands
+        if (bot.hp < bot.maxHp * 0.35 && !(open && s.player(Role.HEALER)?.isArtificial != false) && !s.medicUntil.containsKey(p) && bot.now >= (bot.memory["medicAt"] as? Int ?: 0)) {
             bot.memory["medicAt"] = bot.now + 10
             horn(bot, "medic")
-            bot.acted()
+            if (s.queenOut) bot.nextAct = bot.now + 1 else bot.acted()
             return
         }
-        if (bot.fumble()) return
+        // the queen's eggs come before all else, and nobody dithers over them
+        if (s.queenOut && eggs(bot, s, role)) return
+        if (open || s.queenOut && ownDead(s, role)) { queenDuty(bot, s, role); return }
+        if (!s.queenOut && bot.fumble()) return
         when (role) {
             Role.ATTACKER -> attacker(bot, s)
             Role.COLLECTOR -> collector(bot, s)
             Role.DEFENDER -> defender(bot, s)
             Role.HEALER -> healer(bot, s)
         }
+        // the last of her Penance keep her safe: even a novice is wide awake then
+        if (s.queenOut) bot.nextAct = minOf(bot.nextAct, bot.now + 1)
     }
 
     // ---- calling -----------------------------------------------------------------------------------------------------
@@ -257,44 +268,219 @@ object BarbAssaultBots : PopulationController("ba") {
         return true
     }
 
-    /** Hands [itemId] to whoever holds [role] in the omega-egg chain. */
-    private fun pass(bot: MinigameBot, s: BASession, itemId: Int, role: Role): Boolean {
-        // a person first; one who sits on the last is passed over for a barbarian in the same role
-        val to = s.members.filter { it.value == role && it.key !== bot.player }.keys
-            .minByOrNull { m -> (if (m.isArtificial) 1 else 0) + (if (bots.any { it.player === m && holds(it, s) }) 2 else 0) + EGG_CHAIN.sumOf { m.inventory.getAmount(Item(it)) } } ?: return false
-        return use(bot, itemId, to)
+    // ---- the queen's eggs ----------------------------------------------------------------------------------------------
+
+    /*
+     * The queen's yellow egg goes collector, healer (poison crater), attacker (spikes), defender (lava crater), collector
+     * (launcher). A bot in the chain acts every tick, as a player clicking through it does: whatever it holds that is its
+     * own work first, then what it made handed on. The healer, attacker and defender stand together at the craters in the
+     * south-west ([STATIONS]), where a poison crater, a mushroom and a lava crater are all within three tiles, half way
+     * between the queen and the foot of the launcher's ramp (it is climbed from the south only).
+     */
+
+    /** The egg each role works on, handed to it by the one before: its owner. */
+    private val WORKS_ON = mapOf(Role.HEALER to BarbAssault.YELLOW_EGG, Role.ATTACKER to BarbAssault.POISONED_EGG,
+        Role.DEFENDER to BarbAssault.SPIKED_EGG, Role.COLLECTOR to BarbAssault.OMEGA_EGG)
+    private val EGG_CHAIN = intArrayOf(BarbAssault.YELLOW_EGG, BarbAssault.POISONED_EGG, BarbAssault.SPIKED_EGG, BarbAssault.OMEGA_EGG)
+    private const val DOING = "ba:doing"
+    private const val NAGGED = "ba:nagged"
+
+    /** Whether the queen is up with none of her Penance left: only then does an omega egg hurt her. */
+    private fun open(s: BASession) = s.queenOut && Kind.values().none { s.alive(it).isNotEmpty() }
+
+    /** Whether every Penance that is [role]'s own work has come out and died. */
+    private fun ownDead(s: BASession, role: Role) = when (role) {
+        Role.ATTACKER -> s.allDead(Kind.FIGHTER) && s.allDead(Kind.RANGER)
+        Role.HEALER -> s.allDead(Kind.HEALER)
+        Role.DEFENDER -> s.allDead(Kind.RUNNER)
+        Role.COLLECTOR -> false // the launcher's red and green eggs are for them all
     }
 
-    private val EGG_CHAIN = intArrayOf(BarbAssault.YELLOW_EGG, BarbAssault.POISONED_EGG, BarbAssault.SPIKED_EGG, BarbAssault.OMEGA_EGG)
+    private fun held(p: Player, id: Int) = p.inventory.getAmount(Item(id))
+    private fun chainEggs(p: Player) = EGG_CHAIN.sumOf { held(p, it) }
 
-    /** Whether the queen takes more eggs than the team already has on the way to her. */
-    private fun wantsEggs(s: BASession) = s.stock[3] + s.members.keys.sumOf { m -> EGG_CHAIN.sumOf { m.inventory.getAmount(Item(it)) } } < ((s.queen?.skills?.lifepoints ?: 0) + 34) / 35 + 2
+    /** Omega eggs that still have to hit her, at the least each does. */
+    private fun needed(s: BASession) = ((s.queen?.skills?.lifepoints ?: 0) + BASession.OMEGA_DAMAGE.first - 1) / BASession.OMEGA_DAMAGE.first
 
-    /**
-     * The queen up: bait or poisoned food nobody is left to eat is dropped, for the room to be passed eggs; then an omega
-     * egg in the launcher is fired.
-     */
-    private fun queenWork(bot: MinigameBot, s: BASession): Boolean {
-        if (!s.queenOut) return false
+    /** Whether she takes more eggs than are on their way to her. A person's don't count: they may be sitting on them. */
+    private fun wantsEggs(s: BASession) = s.stock[3] + s.members.keys.sumOf { if (it.isArtificial) chainEggs(it) else 0 } < needed(s)
+
+    /** The nearest yellow egg on the floor for [bot], while she needs more and it has room. */
+    private fun yellow(bot: MinigameBot, s: BASession) = if (bot.player.inventory.freeSlots() == 0 || !wantsEggs(s)) null
+        else s.eggs.filter { it.isActive && !it.isRemoved && it.id == BarbAssault.YELLOW_EGG }.minByOrNull { it.location.getDistance(bot.player.location) }
+
+    /** Clicks [act] and is ready again next tick; the same click still walking there is left to arrive. */
+    private fun click(bot: MinigameBot, what: String, act: () -> Unit) {
+        val arriving = bot.memory[DOING] == what && bot.player.pulseManager.current is MovementPulse && bot.player.pulseManager.hasPulseRunning() && bot.busy()
+        if (!arriving) { bot.memory[DOING] = what; bot.task = what; act() }
+        bot.nextAct = bot.now + 1
+    }
+
+    /** On its way to within [d] of [spot]: false once there. */
+    private fun going(bot: MinigameBot, spot: Location, d: Int, what: String): Boolean {
+        bot.nextAct = bot.now + 1
+        bot.task = what
+        if (bot.near(spot, d)) return false
+        if (bot.memory[DOING] != what || !bot.player.walkingQueue.isMoving) { bot.memory[DOING] = what; bot.walkTo(spot) }
+        return true
+    }
+
+    /** Hands [egg] to whoever holds [role], a person before a barbarian; false when nobody there can take it now. */
+    private fun pass(bot: MinigameBot, s: BASession, egg: Int, role: Role): Boolean {
+        val all = s.members.filter { it.value == role && it.key !== bot.player && !DeathTask.isDead(it.key) }.keys
+        // one who sits on the last is passed over for a barbarian in the same role, as is the one busy with the queen
+        val to = all.filter { it.inventory.hasSpaceFor(Item(egg)) }
+            .minByOrNull { m -> (if (m.isArtificial) 1 else 0) + (if (bots.any { it.player === m && holds(it, s) }) 2 else 0) + chainEggs(m) }
+        if (to == null) {
+            if (open(s) && all.any { !it.isArtificial } && bot.now >= (bot.memory[NAGGED] as? Int ?: 0)) { bot.memory[NAGGED] = bot.now + 20; bot.say("Make some room, I have an egg for you!") }
+            return false
+        }
+        click(bot, "passing an egg to ${to.username}") { bot.useItemOn(egg, to) }
+        return true
+    }
+
+    /** What [bot] has to do for the queen's eggs now, before anything else; false when there is nothing. */
+    private fun eggs(bot: MinigameBot, s: BASession, role: Role): Boolean {
         val p = bot.player
-        if (s.alive(Kind.RUNNER).isEmpty()) for (i in BarbAssault.BAIT) p.inventory.getAmount(Item(i)).let { if (it > 0) p.inventory.remove(Item(i, it)) }
-        if (s.alive(Kind.HEALER).isEmpty()) for (i in BarbAssault.POISON_FOOD) p.inventory.getAmount(Item(i)).let { if (it > 0) p.inventory.remove(Item(i, it)) }
-        if (s.stock[3] > 0 && Kind.values().none { s.alive(it).isNotEmpty() }) return fire(bot, s, 3, null)
+        val open = open(s)
+        if (role == Role.HEALER && mend(bot, s)) return true
+        // at a loaded launcher: every egg in it, one after the other
+        if (open && s.stock[3] > 0 && atLauncher(bot, s)) { fireAtQueen(bot, s); return true }
+        // an attacker with its own Penance to fight, and nobody else fighting them, fights: she is safe while they live
+        if (role == Role.ATTACKER && !free(bot, s)) return false
+        val mine = WORKS_ON.getValue(role)
+        if (role == Role.COLLECTOR && handedMore(bot, s)) { bot.task = "taking the omega eggs"; bot.nextAct = bot.now + 1; if (!bot.busy()) return true }
+        if (held(p, mine) > 0) when (role) {
+            // (a healer of hers alive is food's work, not the crater's)
+            Role.HEALER -> if (s.alive(Kind.HEALER).isEmpty()) workplace(bot, s, POISON, role)?.let { click(bot, "poisoning an egg") { bot.useItemOn(mine, it) }; return true }
+            Role.ATTACKER -> {
+                val egg = item(p, mine)!!
+                if (inInventory(p, BarbAssault.SPIKES)) click(bot, "spiking an egg") { bot.useItemOn(BarbAssault.SPIKES, egg) } else gather(bot, s)
+                return true
+            }
+            Role.DEFENDER -> workplace(bot, s, LAVA, role)?.let { click(bot, "dunking an egg in the lava") { bot.useItemOn(mine, it) }; return true }
+            Role.COLLECTOR -> if (s.stock[3] < 5) nearestObj(bot, s, LAUNCHERS)?.let { click(bot, "loading the launcher") { bot.useItemOn(mine, it) }; return true }
+        }
+        // (with eggs in hand, only one that lies nearer than the healer: a new one laid behind it would turn it round for ever)
+        if (role == Role.COLLECTOR) {
+            val toHealer = if (held(p, BarbAssault.YELLOW_EGG) == 0) Double.MAX_VALUE else s.player(Role.HEALER)?.location?.getDistance(p.location) ?: Double.MAX_VALUE
+            yellow(bot, s)?.takeIf { it.location.getDistance(p.location) < toHealer }?.let { fetch(bot, it); return true }
+        }
+        // the furthest made first; one that isn't its work, however it came by it, goes to whose work it is
+        for (egg in EGG_CHAIN.reversed()) {
+            if (egg == mine || held(p, egg) == 0) continue
+            val owner = WORKS_ON.entries.first { it.value == egg }.key
+            if (egg == BarbAssault.YELLOW_EGG && s.alive(Kind.HEALER).isNotEmpty()) continue // they keep the healer busy
+            // a barbarian collector is by with the next eggs before long: no running after it, away from the craters
+            if (egg == BarbAssault.OMEGA_EGG && open && s.player(owner)?.let { it.isArtificial && !bot.near(it.location, 8) } == true) continue
+            if (pass(bot, s, egg, owner)) return true
+        }
+        // loaded, with the last of her Penance still about: at the launcher, for the moment they are gone. A runner that gets
+        // away is a few ticks in coming back, and she can be hit for as long
+        if (role == Role.COLLECTOR && !open && s.stock[3] > 0 && (s.stock[0] > 0 || !redToFetch(bot, s))) {
+            if (!atLauncher(bot, s) || !launcher(bot, s)) fireAtQueen(bot, s)
+            return true
+        }
         return false
     }
+
+    /** The one of [tiles] least out of the way between [bot] and where its [role] stands with the others. */
+    private fun workplace(bot: MinigameBot, s: BASession, tiles: List<Pair<Int, Int>>, role: Role): Scenery? {
+        val post = STATIONS.getValue(role).let { s.at(it.first, it.second) }
+        return tiles.mapNotNull { obj(s, it.first, it.second) }.minByOrNull { it.location.getDistance(bot.player.location) + it.location.getDistance(post) }
+    }
+
+    /**
+     * Whether a defender beside the collector [bot] has more omega eggs for it: it stands still for the rest. A barbarian's
+     * are all but made; a person's only while they keep coming.
+     */
+    private fun handedMore(bot: MinigameBot, s: BASession): Boolean {
+        val p = bot.player
+        val omegas = held(p, BarbAssault.OMEGA_EGG)
+        if (omegas > (bot.memory[HANDED] as? Int ?: 0)) bot.memory[HANDED_AT] = bot.now
+        bot.memory[HANDED] = omegas
+        if (p.inventory.freeSlots() == 0) return false
+        return s.members.any { (d, r) -> r == Role.DEFENDER && d !== p && !DeathTask.isDead(d) && held(d, BarbAssault.OMEGA_EGG).let { made ->
+            if (d.isArtificial) bot.near(d.location, 6) && made + held(d, BarbAssault.SPIKED_EGG) > 0
+            else bot.near(d.location, 3) && made > 0 && bot.now - (bot.memory[HANDED_AT] as? Int ?: -HAND_WAIT) < HAND_WAIT } }
+    }
+    private const val HANDED = "ba:handed"
+    private const val HANDED_AT = "ba:handed-at"
+    /** Ticks the collector gives a person to hand over the next egg. */
+    private const val HAND_WAIT = 6
+
+    /** Whether the collector has red eggs to load, or to fetch as called: two of them kill a runner. */
+    private fun redToFetch(bot: MinigameBot, s: BASession) = held(bot.player, BarbAssault.RED_EGG) > 0 ||
+        bot.player.inventory.freeSlots() > 1 && heard(bot, s, Role.COLLECTOR) == 0 && s.eggs.any { it.isActive && it.id == BarbAssault.RED_EGG }
+
+    private fun atLauncher(bot: MinigameBot, s: BASession) = nearestObj(bot, s, LAUNCHERS)?.let { bot.near(it.location, 2) } == true
+
+    /** To the foot of the launcher, and an omega egg at the queen as soon as she can be hurt. */
+    private fun fireAtQueen(bot: MinigameBot, s: BASession) {
+        val l = nearestObj(bot, s, LAUNCHERS) ?: return
+        if (!going(bot, l.location.transform(0, -1, 0), 1, "firing at the queen") && open(s)) s.fire(bot.player, 3, null)
+    }
+
+    /** Whether [bot] is the one to go and fire what is loaded: not while a barbarian who loads is at it, else the nearest with no egg in hand. */
+    private fun fires(bot: MinigameBot, s: BASession): Boolean {
+        val l = nearestObj(bot, s, LAUNCHERS)?.location ?: return false
+        if (s.player(Role.COLLECTOR)?.let { it.isArtificial && !DeathTask.isDead(it) && it.location.withinDistance(l, 4) } == true) return false
+        return bots.filter { it.player in s.members && !DeathTask.isDead(it.player) && chainEggs(it.player) == 0 && !holds(it, s) }
+            .minByOrNull { it.player.location.getDistance(l) }.let { it == null || it === bot }
+    }
+
+    private fun fetch(bot: MinigameBot, egg: GroundItem) = click(bot, "fetching the egg at ${egg.location.x},${egg.location.y}") { bot.interact(egg, "take") }
+
+    private fun gather(bot: MinigameBot, s: BASession) { workplace(bot, s, MUSHROOMS, Role.ATTACKER)?.let { click(bot, "gathering spikes") { bot.interact(it, "get-spikes") } } }
+
+    /** Whether an attacker can leave its own Penance be: none are left, or the other attacker has them in hand. */
+    private fun free(bot: MinigameBot, s: BASession): Boolean {
+        val foes = s.alive(Kind.RANGER) + s.alive(Kind.FIGHTER)
+        return foes.isEmpty() || s.members.any { (m, r) -> m !== bot.player && r == Role.ATTACKER && m.properties.combatPulse.isAttacking && m.properties.combatPulse.getVictim().let { v -> foes.any { it === v } } }
+    }
+
+    /** Only the queen is left, or none of [bot]'s own Penance at least, and it has no egg to see to: ready for the next one. */
+    private fun queenDuty(bot: MinigameBot, s: BASession, role: Role) {
+        val p = bot.player
+        // what is of no more use makes room for eggs
+        for (i in BarbAssault.BAIT + BarbAssault.POISON_FOOD + BarbAssault.EGGS) held(p, i).let { if (it > 0) p.inventory.remove(Item(i, it)) }
+        if (!open(s) && launcher(bot, s)) return
+        // full, and she is still protected: everyone with nothing to do stands by, for the few ticks a runner's escape leaves
+        val standBy = s.stock[3] >= 5 && !open(s) && !holds(bot, s)
+        if (s.stock[3] > 0 && (standBy || fires(bot, s))) { fireAtQueen(bot, s); return }
+        when (role) {
+            Role.HEALER -> {
+                val vial = BarbAssault.VIALS.firstOrNull { inInventory(p, it) }
+                val coming = s.members.keys.any { held(it, BarbAssault.YELLOW_EGG) > 0 }
+                if (vial == null) { obj(s, 35, 14)?.let { click(bot, "taking a vial") { bot.interact(it, "take-vial") } }; return }
+                if (vial == BarbAssault.VIALS[0] || !coming && vial != BarbAssault.VIALS[4]) { fill(bot, s); return }
+                // a person who collects and leaves an egg lying: anyone may pick up a yellow one
+                if (s.player(Role.COLLECTOR)?.let { !it.isArtificial && held(it, BarbAssault.YELLOW_EGG) == 0 } == true) yellow(bot, s)?.takeIf { bot.now - it.ticks >= LEFT_LYING }
+                    ?.let { fetch(bot, it); return }
+            }
+            Role.ATTACKER -> {
+                if (holds(bot, s)) {
+                    s.queen?.let { going(bot, it.location.transform(0, -1, 0), 1, "holding the queen") }
+                    return
+                }
+                val made = s.stock[3] + s.members.keys.sumOf { held(it, BarbAssault.SPIKED_EGG) + held(it, BarbAssault.OMEGA_EGG) }
+                if (held(p, BarbAssault.SPIKES) < needed(s) - made && p.inventory.freeSlots() > 5) { gather(bot, s); return }
+            }
+            // nothing on its way: by the queen for the next egg she lays, out of reach of her claws
+            Role.COLLECTOR -> if (s.stock[3] == 0 && s.members.keys.none { chainEggs(it) > 0 }) { s.queen?.let { going(bot, it.location.transform(-3, -3, 0), 1, "waiting for an egg") }; return }
+            Role.DEFENDER -> {}
+        }
+        val spots = STATIONS.getValue(role)
+        going(bot, s.at(spots.first, spots.second), 0, "at the craters")
+    }
+
+    /** Ticks a yellow egg lies before a barbarian healer fetches it for a person. */
+    private const val LEFT_LYING = 30
+    private val STATIONS = mapOf(Role.HEALER to Pair(16, 22), Role.ATTACKER to Pair(17, 22), Role.DEFENDER to Pair(16, 24), Role.COLLECTOR to Pair(18, 24))
 
     /** The last barbarian of two attackers: it keeps the queen busy at arm's length, where she claws at one rather than shooting at all. */
     private fun holds(bot: MinigameBot, s: BASession) = s.role(bot.player) == Role.ATTACKER && bot.player.isArtificial &&
         s.members.count { it.value == Role.ATTACKER } > 1 && s.members.entries.last { it.value == Role.ATTACKER && it.key.isArtificial }.key === bot.player
-
-    /** With nothing to do while the queen is up: between the pool, the craters and the mushrooms in the south-west, where the healer and the eggs come by. */
-    private fun atPool(bot: MinigameBot, s: BASession) {
-        val n = s.members.keys.indexOf(bot.player)
-        val spot = s.at(21 + n % 3, 20 + n / 3)
-        bot.task = "by the healing pool"
-        if (!bot.busy() && !bot.near(spot, 1)) bot.walkTo(spot)
-        bot.acted(1)
-    }
 
     /** What a bot makes of one call: what it goes by, what it has seen fail, and when it last tried it. */
     private class Guess(val cycle: Int) { var value = -1; val wrong = HashSet<Int>(); var tried = -1; var bait: content.minigame.barbassault.Bait? = null }
@@ -352,18 +538,8 @@ object BarbAssaultBots : PopulationController("ba") {
     private fun attacker(bot: MinigameBot, s: BASession) {
         val p = bot.player
         val foes = s.alive(Kind.RANGER) + s.alive(Kind.FIGHTER)
-        val eggs = p.inventory.getAmount(Item(BarbAssault.POISONED_EGG))
-        val spikes = p.inventory.getAmount(Item(BarbAssault.SPIKES))
-        // the eggs, while its own Penance are down or the other attacker has them in hand; all it holds, then all passed on
-        val free = foes.isEmpty() || s.members.any { (m, r) -> m !== p && r == Role.ATTACKER && m.properties.combatPulse.isAttacking && m.properties.combatPulse.getVictim().let { v -> foes.any { it === v } } }
-        if (eggs > 0 && spikes > 0) { item(p, BarbAssault.POISONED_EGG)?.let { use(bot, BarbAssault.SPIKES, it) }; return }
-        if (inInventory(p, BarbAssault.SPIKED_EGG) && (eggs == 0 || !free)) { pass(bot, s, BarbAssault.SPIKED_EGG, Role.DEFENDER); return }
-        // wave 10: spikes for the eggs it has and a few to come
-        if (s.wave == 10 && (foes.isEmpty() && spikes < maxOf(4, eggs) || eggs > 0 && free)) {
-            if (!bot.busy()) nearestObj(bot, s, MUSHROOMS)?.let { bot.task = "gathering spikes"; bot.interact(it, "get-spikes"); bot.acted() }
-            return
-        }
-        if (queenWork(bot, s)) return
+        // wave 10 with a moment to spare: the spikes her eggs will want
+        if (s.wave == 10 && foes.isEmpty() && !holds(bot, s) && held(p, BarbAssault.SPIKES) < BASession.QUEEN_HP / BASession.OMEGA_DAMAGE.first) { gather(bot, s); return }
         // a sharp attacker lets go just before the calls change
         val changing = s.nextCycle - bot.now <= 1 && bot.profile.competence.ordinal >= Competence.SKILLED.ordinal
         val heard = heard(bot, s, Role.ATTACKER)
@@ -389,14 +565,6 @@ object BarbAssaultBots : PopulationController("ba") {
         val target = foes.minByOrNull { it.location.getDistance(p.location) + if (it in taken && foes.size > 1) 20 else 0 }
         if (target != null) { bot.attack(target); bot.acted(); return }
         if (launcher(bot, s)) return
-        if (s.queenOut) {
-            val q = s.queen
-            if (q == null || !holds(bot, s) || bot.hp < bot.maxHp / 2) { atPool(bot, s); return }
-            bot.task = "holding the queen"
-            if (!q.location.withinDistance(p.location, 2) && !bot.busy()) bot.walkTo(q.location.transform(Random.nextInt(-1, 2), -1, 0))
-            bot.acted()
-            return
-        }
         // the next of them come out of the north-west caves
         if (!bot.busy()) { val post = s.at(21, 40); if (!bot.near(post, 4)) { bot.walkTo(post); bot.task = "waiting at the caves" } }
         bot.acted()
@@ -406,14 +574,6 @@ object BarbAssaultBots : PopulationController("ba") {
 
     private fun collector(bot: MinigameBot, s: BASession) {
         val p = bot.player
-        if (inInventory(p, BarbAssault.OMEGA_EGG) && s.stock[3] < 5) { load(bot, s, BarbAssault.OMEGA_EGG); return }
-        if (s.queenOut) {
-            if (queenWork(bot, s)) return
-            // every egg lying about in one go, then off with them
-            val y = s.eggs.filter { it.isActive && it.id == BarbAssault.YELLOW_EGG }.minByOrNull { it.location.getDistance(p.location) }
-            if (y != null && p.inventory.freeSlots() > 0 && wantsEggs(s)) { bot.interact(y, "take"); bot.acted(); return }
-        }
-        if (inInventory(p, BarbAssault.YELLOW_EGG)) { pass(bot, s, BarbAssault.YELLOW_EGG, Role.HEALER); return }
         if (bot.busy()) return
         if (inInventory(p, BarbAssault.BLUE_EGG)) { p.inventory.remove(Item(BarbAssault.BLUE_EGG)); bot.acted(); return } // blue eggs are binned, never fired
         // the launcher short of a colour in the pack: load it, sooner when it is at hand
@@ -457,13 +617,10 @@ object BarbAssaultBots : PopulationController("ba") {
 
     private fun defender(bot: MinigameBot, s: BASession) {
         val p = bot.player
-        if (inInventory(p, BarbAssault.SPIKED_EGG)) { if (!bot.busy()) nearestObj(bot, s, LAVA)?.let { bot.interact(it, "dunk"); bot.acted() }; return }
-        if (inInventory(p, BarbAssault.OMEGA_EGG)) { pass(bot, s, BarbAssault.OMEGA_EGG, Role.COLLECTOR); return }
-        if (queenWork(bot, s)) return
         if (bot.busy()) return
         val runners = s.alive(Kind.RUNNER)
         val toCome = Kind.initial(Kind.RUNNER, s.wave) + Kind.reserve(Kind.RUNNER, s.wave) - (s.spawned[Kind.RUNNER] ?: 0)
-        if (runners.isEmpty() && toCome <= 0) { if (!launcher(bot, s)) { if (s.queenOut) atPool(bot, s) else bot.acted(2) }; return }
+        if (runners.isEmpty() && toCome <= 0) { if (!launcher(bot, s)) bot.acted(2); return }
         val heard = heard(bot, s, Role.DEFENDER)
         val held = BarbAssault.BAIT.map { p.inventory.getAmount(Item(it)) }
         if (held.any { it == 0 } && (heard < 0 || held[heard] == 0)) {
@@ -474,7 +631,7 @@ object BarbAssaultBots : PopulationController("ba") {
             bot.interact(m, "stock-up"); bot.acted(); return
         }
         // the runner furthest down its way out, past the trail: turned back with bad bait, or coaxed on with good
-        val sharp = bot.profile.competence.ordinal >= Competence.AVERAGE.ordinal
+        val sharp = s.queenOut || bot.profile.competence.ordinal >= Competence.AVERAGE.ordinal
         val stray = runners.filter { s.rel(it.location).second in 15..33 }.minByOrNull { it.location.y }
         // the trap mended when it is broken, and by the sharp before it breaks, while no runner is at it
         val east = s.at(45, 34)
@@ -498,7 +655,8 @@ object BarbAssaultBots : PopulationController("ba") {
             val bad = BarbAssault.BAIT.indices.firstOrNull { it != heard && held[it] > 0 }
             if (s.baits.any { it.item.isActive && it.item.location.withinDistance(stray.location, 4) }) { bot.acted(1); return }
             // almost out: bad bait below it turns it back; else good bait a few tiles on toward the nearer trap, and again from there
-            val back = sharp && bad != null && s.rel(stray.location).second < 22
+            // (not with the queen up: its escape costs nothing on wave 10, and turned back it would only go on protecting her)
+            val back = sharp && bad != null && s.rel(stray.location).second < 22 && !s.queenOut
             val at = if (back) stray.location.transform(0, -3, 0) else towardTrap(s, stray.location)
             bot.task = if (back) "heading a runner off" else "leading a runner to a trap"
             if (!bot.near(at, 1)) { bot.walkTo(at); bot.acted(); return }
@@ -526,32 +684,37 @@ object BarbAssaultBots : PopulationController("ba") {
 
     // ---- healer ------------------------------------------------------------------------------------------------------
 
+    private fun fill(bot: MinigameBot, s: BASession) { obj(s, 26, 14)?.let { click(bot, "filling the vial") { bot.interact(it, "take-from") } } }
+
+    /**
+     * A teammate who called for a medic, or is badly hurt, comes first, a person before a barbarian. Under the queen's fire
+     * a barbarian who falls is up again at once, so only people are healed: sooner, and before two of her shots could kill.
+     */
+    private fun mend(bot: MinigameBot, s: BASession): Boolean {
+        val p = bot.player
+        val vial = BarbAssault.VIALS.firstOrNull { inInventory(p, it) } ?: return false
+        val low = if (!s.queenOut) 0.5 else if (chainEggs(p) > 0) 0.35 else 0.7
+        val hurt = s.members.keys.filter { it !== p && !DeathTask.isDead(it) && !(s.queenOut && it.isArtificial) &&
+                (s.medicUntil.containsKey(it) || it.skills.lifepoints < (it.skills.maximumLifepoints * low).coerceAtLeast(if (s.queenOut) 27.0 else 0.0)) }
+            .minByOrNull { it.skills.lifepoints + if (it.isArtificial) 200 else 0 } ?: return false
+        if (vial == BarbAssault.VIALS[0]) fill(bot, s)
+        else if (s.queenOut) click(bot, "healing ${hurt.username}") { bot.useItemOn(vial, hurt) }
+        else { bot.task = "healing ${hurt.username}"; use(bot, vial, hurt) }
+        return true
+    }
+
     private fun healer(bot: MinigameBot, s: BASession) {
         val p = bot.player
+        if (mend(bot, s)) return
         val vial = BarbAssault.VIALS.firstOrNull { inInventory(p, it) }
-        // a teammate who called for a medic, or is badly hurt, comes first, a person before a barbarian; under the queen's fire sooner, and
-        // before two of her shots could kill
-        val low = if (!s.queenOut) 0.5 else if (EGG_CHAIN.any { inInventory(p, it) }) 0.35 else 0.7
-        val hurt = s.members.keys.filter { it !== p && (s.medicUntil.containsKey(it) || it.skills.lifepoints < (it.skills.maximumLifepoints * (if (it.isArtificial) 0.5 else low)).coerceAtLeast(if (it.isArtificial || !s.queenOut) 0.0 else 27.0)) }
-            .minByOrNull { it.skills.lifepoints + if (it.isArtificial) 200 else 0 }
-        if (hurt != null && vial != null && !(s.queenOut && hurt.isArtificial)) {
-            bot.task = "healing ${hurt.username}"
-            if (vial == BarbAssault.VIALS[0]) { if (!bot.busy()) { obj(s, 26, 14)?.let { bot.interact(it, "take-from") }; bot.acted() }; return }
-            use(bot, vial, hurt); return
-        }
-        // (her Penance first: she can't be hurt while a healer of hers lives)
-        val done = s.alive(Kind.HEALER).isEmpty()
-        if (done && inInventory(p, BarbAssault.YELLOW_EGG)) { if (!bot.busy()) nearestObj(bot, s, POISON)?.let { use(bot, BarbAssault.YELLOW_EGG, it) }; return }
-        if (done && inInventory(p, BarbAssault.POISONED_EGG)) { pass(bot, s, BarbAssault.POISONED_EGG, Role.ATTACKER); return }
-        if (queenWork(bot, s)) return
         if (bot.busy()) return
         val machine = obj(s, 35, 14)
         if (vial == null) { machine?.let { bot.interact(it, "take-vial") }; bot.acted(); return }
         val foes = s.alive(Kind.HEALER)
         if (foes.isEmpty()) {
             // a lull: the vial filled for the next hurt, then the launcher
-            if (vial == BarbAssault.VIALS[0] || s.queenOut && vial != BarbAssault.VIALS[4]) { bot.task = "filling the vial"; obj(s, 26, 14)?.let { bot.interact(it, "take-from") }; bot.acted(); return }
-            if (!launcher(bot, s)) { if (s.queenOut) atPool(bot, s) else bot.acted(1) }
+            if (vial == BarbAssault.VIALS[0] || s.wave == 10 && vial != BarbAssault.VIALS[4]) { fill(bot, s); return }
+            if (!launcher(bot, s)) bot.acted(1)
             return
         }
         val heard = heard(bot, s, Role.HEALER)

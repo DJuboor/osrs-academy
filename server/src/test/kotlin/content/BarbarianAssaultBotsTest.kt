@@ -37,7 +37,7 @@ class BarbarianAssaultBotsTest {
 
     private fun settle(ticks: Int = 1, vararg ps: Player) = repeat(ticks) {
         TestUtils.advanceTicks(1, false)
-        for (p in ps) p.properties.teleportLocation?.let { p.location = it; p.properties.teleportLocation = null }
+        for (p in ps) p.properties.teleportLocation?.let { p.walkingQueue.reset(); p.location = it; p.properties.teleportLocation = null }
     }
 
     private fun start(p: Player, role: Role, wave: Int, level: Int = 60): BASession {
@@ -141,6 +141,96 @@ class BarbarianAssaultBotsTest {
                 play(p, s, 2000).also { settle(3, p); BASessions.of(p)?.end(false); BALobby.teams.clear(); BALobby.inRooms.clear() }
             }
             assertTrue(won, "three teams fell to the queen")
+        }
+    }
+
+    /** Wave 10 for [p] with none of the queen's Penance but her: she comes up at once. */
+    private fun queenAlone(p: Player, role: Role): BASession {
+        val s = start(p, role, 10, 75)
+        for (k in Kind.values()) s.spawned[k] = 99
+        settle(4, p)
+        assertTrue(s.queenOut, "no queen")
+        return s
+    }
+
+    private fun tick(p: Player) { core.game.world.map.RegionManager.forId(p.location.regionId).flagActive(); p.fullRestore(); settle(1, p) }
+
+    @Test
+    fun the_omega_eggs_reach_the_queen_without_delay() {
+        TestUtils.getMockPlayer("bab-eggs").use { p ->
+            // Given the queen alone and a person who plays their part, When the team makes and fires her eggs, five times over
+            val took = List(5) {
+                val s = queenAlone(p, Role.values()[it % 4])
+                val me = MinigameBot(p, BotProfile("person", emptyMap(), 0, 0.5, Competence.SKILLED))
+                var t = 0
+                while (!s.over && t++ < 600) { BarbAssaultBots.think(me); tick(p) }
+                assertTrue(s.queenDead, "she lived through 600 ticks: ${s.members.keys.map { m -> m.inventory.toArray().filterNotNull().map { i -> i.id } }}")
+                settle(3, p); BASessions.of(p)?.end(false); BALobby.teams.clear(); BALobby.inRooms.clear()
+                t
+            }
+            // Then she is down some two minutes after she came up: she lays an egg every ten ticks and takes about eight
+            assertTrue(took.sorted()[2] <= 210, "$took")
+        }
+    }
+
+    @Test
+    fun an_attacker_who_sits_on_the_eggs_does_not_save_the_queen() {
+        TestUtils.getMockPlayer("bab-idle").use { p ->
+            val s = queenAlone(p, Role.ATTACKER)
+            var t = 0
+            while (!s.over && t++ < 900) tick(p)
+            assertTrue(s.queenDead, "the eggs all went to a person who does nothing with them")
+        }
+    }
+
+    @Test
+    fun a_loaded_launcher_is_manned_and_fires_the_moment_her_last_penance_is_gone() {
+        TestUtils.getMockPlayer("bab-window").use { p ->
+            // Given the queen up, five omega eggs loaded, and one runner still about
+            val s = queenAlone(p, Role.HEALER)
+            val runner = s.spawn(Kind.RUNNER)
+            s.stock[3] = 5
+            repeat(60) { runner.location = s.at(30, 40); runner.skills.lifepoints = 5; tick(p) }
+            assertEquals(5, s.stock[3])
+            // When it is gone, Then all five are on their way before another could take its place
+            s.penance.remove(runner); s.runners.remove(runner); runner.clear()
+            repeat(6) { tick(p) }
+            assertEquals(0, s.stock[3])
+        }
+    }
+
+    @Test
+    fun an_egg_handed_to_the_wrong_barbarian_still_reaches_the_launcher() {
+        TestUtils.getMockPlayer("bab-wrong").use { p ->
+            // Given one egg of each kind in the hands of a barbarian whose work it isn't, and none from the queen
+            val s = queenAlone(p, Role.HEALER)
+            val fired = { s.queen!!.skills.lifepoints }
+            for ((role, egg) in listOf(Role.COLLECTOR to BarbAssault.POISONED_EGG, Role.ATTACKER to BarbAssault.OMEGA_EGG, Role.DEFENDER to BarbAssault.POISONED_EGG)) {
+                val before = fired()
+                s.player(role)!!.inventory.add(core.game.node.item.Item(egg))
+                var t = 0
+                while (fired() == before && t++ < 90) {
+                    for (e in s.eggs.toList()) core.game.node.item.GroundItemManager.destroy(e)
+                    s.eggs.clear()
+                    tick(p)
+                }
+                assertTrue(fired() < before, "a $egg given to the ${role.title} got nowhere")
+            }
+        }
+    }
+
+    @Test
+    fun a_person_with_a_full_pack_gets_the_egg_once_they_have_room() {
+        TestUtils.getMockPlayer("bab-full").use { p ->
+            val s = queenAlone(p, Role.DEFENDER)
+            while (p.inventory.freeSlots() > 0) p.inventory.add(core.game.node.item.Item(BarbAssault.TOFU))
+            s.player(Role.ATTACKER)!!.inventory.add(core.game.node.item.Item(BarbAssault.SPIKED_EGG))
+            repeat(30) { tick(p) }
+            assertFalse(core.api.inInventory(p, BarbAssault.SPIKED_EGG))
+            p.inventory.remove(core.game.node.item.Item(BarbAssault.TOFU, 10))
+            var t = 0
+            while (!core.api.inInventory(p, BarbAssault.SPIKED_EGG) && t++ < 30) tick(p)
+            assertTrue(core.api.inInventory(p, BarbAssault.SPIKED_EGG), "the attacker kept the egg")
         }
     }
 
