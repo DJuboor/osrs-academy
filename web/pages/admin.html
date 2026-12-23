@@ -10,61 +10,80 @@
     <p class="msg" id="code-msg" role="status" aria-live="polite"></p>
   </form>
 </section>
-<section class="panel admin" id="staff-in" hidden>
-  <div class="admin-head">
-    <h1>Staff</h1>
-    <p id="staff-who" class="dim"></p>
-  </div>
-  <div class="hs-bar">
-    <div class="seg" id="staff-tabs" role="tablist" aria-label="Section">
-      <button data-tab="attention">Overview</button><button data-tab="moderation" class="on">Moderation</button><button data-tab="players">Players</button><button data-tab="botwatch">Bot watch</button><button data-tab="gold">Gold</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="capacity">Capacity</button><button data-tab="log">Audit log</button><button data-tab="playerreports">Player reports</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
+<section class="admin" id="staff-in" hidden>
+  <aside class="panel admin-side">
+    <p id="staff-who"></p>
+    <nav id="staff-tabs" aria-label="Staff pages">
+      <h2>People</h2>
+      <button data-tab="visitors">Players</button>
+      <button data-tab="attention">Overview</button>
+      <button data-tab="players">Account records</button>
+      <button data-tab="botwatch">Bot watch</button>
+      <button data-tab="gold">Gold</button>
+      <button data-tab="moderation">Reports</button>
+      <button data-tab="playerreports">Bug reports</button>
+      <h2>Worlds</h2>
+      <button data-tab="settings">Settings</button>
+      <button data-tab="capacity">Capacity</button>
+      <h2>Staff</h2>
+      <button data-tab="roles">Roles</button>
+      <button data-tab="log">Audit log</button>
+      <button data-tab="controls">Commands</button>
+      <button data-tab="security">Security</button>
+    </nav>
+  </aside>
+  <div class="panel admin-main">
+  <div class="seg" id="staff-world" role="group" aria-label="World"></div>
+
+  <div data-pane="visitors">
+    <h1>Players</h1>
+    <dl class="admin-stats" id="pl-stats"></dl>
+    <figure class="admin-days">
+      <figcaption>Visitors signing in, each day (UTC)</figcaption>
+      <div id="pl-days"></div>
+    </figure>
+    <div class="admin-title">
+      <h2 id="pl-count"></h2>
+      <div class="seg" id="pl-show" role="group" aria-label="Show"><button data-show="visitors" class="on">Visitors</button><button data-show="online">Online</button><button data-show="all">Yours too</button></div>
+      <form id="acct-find" class="admin-find" novalidate role="search">
+        <input name="target" maxlength="12" placeholder="Any account or character" aria-label="Any account or character" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <button class="btn primary" type="submit">Open</button>
+      </form>
     </div>
-    <div class="seg" id="staff-world" role="group" aria-label="World"></div>
+    <p class="msg" id="acct-msg" role="status" aria-live="polite"></p>
+    <table class="admin-table admin-people"><thead><tr><th>Account</th><th>Played by</th><th>Last on</th><th>First seen</th><th>Played</th><th>Total level</th></tr></thead><tbody id="pl-list"></tbody></table>
+    <p class="hint" id="pl-note"></p>
   </div>
 
-  <div data-pane="moderation">
-    <form id="mod-act" class="admin-form" novalidate>
-      <h2>Act on player</h2>
-      <div class="admin-row">
-        <label>Player<input name="target" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-        <label>Action<select name="action"><option value="mute">Mute</option><option value="ban">Ban</option><option value="kick">Kick</option><option value="unmute">Unmute</option><option value="unban">Unban</option></select></label>
-        <label>For<select name="duration"><option>1h</option><option>12h</option><option selected>2d</option><option>7d</option><option value="perm">Permanent</option></select></label>
-        <label class="grow">Reason<input name="reason" maxlength="255" autocomplete="off"></label>
-        <button class="btn primary" type="submit">Do it</button>
+  <div data-pane="account" hidden>
+    <button type="button" class="admin-back" id="acct-back">&lt; Players</button>
+    <h1 id="acct-name" tabindex="-1"></h1>
+    <div class="admin-two">
+      <div>
+        <table class="admin-table facts"><tbody id="acct-facts"></tbody></table>
       </div>
-      <p class="hint">A moderator mutes and bans for at most 7 days and never staff; longer ones and staff are an administrator's. Every action goes in the audit log with your name.</p>
-      <p class="msg" id="mod-msg" role="status" aria-live="polite"></p>
-    </form>
-    <h2>Reports <span class="dim" id="reports-world"></span></h2>
-    <p class="hint">Report Abuse from the game, newest first, with what the reported player last said. One stays open until its player is muted, banned or kicked, or it is dismissed.</p>
-    <table class="admin-table"><thead><tr><th>When</th><th>Reported</th><th>By</th><th>Rule</th><th>Chat</th><th></th></tr></thead><tbody id="reports"></tbody></table>
-    <form id="chat-look" class="admin-form" novalidate>
-      <h2>Chat lookup</h2>
-      <div class="admin-row">
-        <label class="grow">Player<input name="target" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-        <button class="btn" type="submit">Look</button>
-      </div>
-      <p class="hint">Their last public lines on the world picked above, since it started. Looking is logged.</p>
-      <pre id="chat-lines" hidden></pre>
-      <p class="msg" id="chat-msg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-
-  <div data-pane="accounts" hidden>
-    <form id="acct-find" class="admin-form" novalidate>
-      <h2>Account lookup</h2>
-      <div class="admin-row">
-        <label class="grow">Account or character<input name="target" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-        <button class="btn primary" type="submit">Look up</button>
-      </div>
-      <p class="hint">Looking is logged. A password, a token or an email address is never shown.</p>
-      <p class="msg" id="acct-msg" role="status" aria-live="polite"></p>
-    </form>
-    <div id="acct" hidden>
-      <h2 id="acct-name"></h2>
-      <table class="admin-table facts"><tbody id="acct-facts"></tbody></table>
-      <h2>Characters</h2>
-      <table class="admin-table"><thead><tr><th>Character</th><th>World</th><th>Combat</th><th>Total</th><th>Now</th></tr></thead><tbody id="acct-chars"></tbody></table>
+      <form id="mod-act" class="admin-form admin-box" novalidate>
+        <h2>Moderate</h2>
+        <div class="admin-row">
+          <label>Action<select name="action"><option value="mute">Mute</option><option value="ban">Ban</option><option value="kick">Kick</option><option value="unmute">Unmute</option><option value="unban">Unban</option></select></label>
+          <label>For<select name="duration"><option>1h</option><option>12h</option><option selected>2d</option><option>7d</option><option value="perm">Permanent</option></select></label>
+          <label class="grow">Reason<input name="reason" maxlength="255" autocomplete="off"></label>
+          <button class="btn primary" type="submit">Mute</button>
+        </div>
+        <p class="hint" id="mod-hint"></p>
+        <p class="msg" id="mod-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <h2>Characters</h2>
+    <table class="admin-table"><thead><tr><th>Character</th><th>World</th><th>Combat</th><th>Total level</th><th>Now</th></tr></thead><tbody id="acct-chars"></tbody></table>
+    <h2>Chat</h2>
+    <button class="btn" type="button" id="chat-look">Show last lines</button>
+    <pre id="chat-lines" hidden></pre>
+    <p class="msg" id="chat-msg" role="status" aria-live="polite"></p>
+    <h2>Staff history</h2>
+    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Who</th><th>Did</th><th>Until</th><th>Why</th></tr></thead><tbody id="acct-log"></tbody></table>
+    <details class="admin-more" id="acct-more">
+      <summary>Reset password or delete account</summary>
       <form id="acct-reset" class="admin-form" novalidate hidden>
         <h2>Reset link</h2>
         <div class="admin-row">
@@ -84,12 +103,71 @@
         <p class="hint">Every character on every world is deleted, then its login, its email and every device <!--ai-->and AI <!--/ai-->it signed in. It cannot be undone. Every character must be logged out.</p>
         <p class="msg" id="delete-msg" role="status" aria-live="polite"></p>
       </form>
-      <h2>Log</h2>
-      <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Who</th><th>Did</th><th>Until</th><th>Why</th></tr></thead><tbody id="acct-log"></tbody></table>
+    </details>
+  </div>
+
+  <div data-pane="moderation" hidden>
+    <h1>Reports <span class="dim" id="reports-world"></span></h1>
+    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>Reported</th><th>By</th><th>Rule</th><th>Chat</th><th></th></tr></thead><tbody id="reports"></tbody></table>
+    <p class="hint">Report Abuse from the game, newest first. One stays open until its player is muted, banned or kicked, or it is dismissed.</p>
+    <p class="msg" id="report-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div data-pane="playerreports" hidden>
+    <h1>Bug reports <span class="dim" id="pr-world"></span></h1>
+    <p class="hint">Bug reports and feature requests from the game, newest first. They stay on this server. Open one to see its screenshot and files; Mark handled moves it out of the waiting pile (the world stops taking reports once 100 MB wait there).</p>
+    <div class="admin-row">
+      <div class="seg" id="pr-filter" role="group" aria-label="Show"><button data-show="open" class="on">Waiting</button><button data-show="all">All, handled too</button></div>
+      <div class="seg" id="pr-kind" role="group" aria-label="Kind"><button data-kind="" class="on">Both</button><button data-kind="bug">Bugs</button><button data-kind="feature">Feature requests</button></div>
+      <span class="dim" id="pr-count"></span>
+    </div>
+    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>Kind</th><th>Player</th><th>What they wrote</th><th>Size</th><th></th></tr></thead><tbody id="pr-list"></tbody></table>
+    <p class="msg" id="pr-msg" role="status" aria-live="polite"></p>
+    <div id="pr-one" hidden>
+      <h2 id="pr-title"></h2>
+      <p class="row"><button class="btn" type="button" id="pr-zip">Download zip</button> <button class="btn" type="button" id="pr-done"></button> <button class="btn quiet" type="button" id="pr-close">Close</button></p>
+      <pre id="pr-text"></pre>
+      <div id="pr-screens"></div>
+      <div id="pr-files"></div>
     </div>
   </div>
 
+  <div data-pane="settings" hidden>
+    <h1>World settings</h1>
+    <form id="settings" class="admin-form" novalidate>
+      <p id="settings-state" class="hint"></p>
+      <div class="admin-row">
+        <label>Preset<select name="preset" id="preset"></select></label>
+        <p class="hint grow" id="preset-about"></p>
+      </div>
+      <h2>Minigames</h2>
+      <div id="flags" class="admin-flags"></div>
+      <h2>Dials</h2>
+      <p class="hint">A dial left at its preset's value follows the preset. Changes take effect when the world next starts.</p>
+      <table class="admin-table dials"><thead><tr><th>Dial</th><th>Now</th><th>Next start</th></tr></thead><tbody id="dials"></tbody></table>
+      <p class="row" id="settings-buttons" hidden><button class="btn primary" type="submit" data-restart="false">Save for next start</button><button class="btn" type="button" id="settings-restart">Save and restart (60 s warning)</button><button class="btn quiet" type="button" id="settings-reset">Back to config</button></p>
+      <p class="msg" id="settings-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div data-pane="capacity" hidden>
+    <h1>Capacity</h1>
+    <p class="hint">The worlds on the host. One added here takes a role's defaults and a preset at the next free id, on the build the newest world runs; it is stopped, started and removed here, and the config's worlds only by a ship. A world is removed only after its backup, taken once it is stopped. Each change goes in the audit log; two-factor must be on.</p>
+    <table class="admin-table"><thead><tr><th>World</th><th>Id</th><th>Role</th><th>Preset</th><th>State</th><th></th></tr></thead><tbody id="cap-worlds"></tbody></table>
+    <p class="msg" id="cap-msg" role="status" aria-live="polite"></p>
+    <form id="cap-add" class="admin-form" novalidate>
+      <h2>Add world</h2>
+      <div class="admin-row">
+        <label>Role<select name="role" id="cap-role"></select></label>
+        <label>Preset<select name="preset" id="cap-preset"></select></label>
+        <button class="btn primary" type="submit">Add and start</button>
+      </div>
+      <p class="hint">Players outside the host reach its game port after the next <code>just aws up</code>, which opens it.</p>
+    </form>
+  </div>
+
   <div data-pane="roles" hidden>
+    <h1>Roles</h1>
     <h2>Owners</h2>
     <table class="admin-table"><thead><tr><th>Account</th><th>From</th></tr></thead><tbody id="owners"></tbody></table>
     <h2>Administrators and moderators</h2>
@@ -109,39 +187,8 @@
     <table class="admin-table"><thead><tr><th>When</th><th>By</th><th>Account</th><th>Change</th><th>Why</th></tr></thead><tbody id="history"></tbody></table>
   </div>
 
-  <div data-pane="settings" hidden>
-    <form id="settings" class="admin-form" novalidate>
-      <p id="settings-state" class="hint"></p>
-      <div class="admin-row">
-        <label>Preset<select name="preset" id="preset"></select></label>
-        <p class="hint grow" id="preset-about"></p>
-      </div>
-      <h2>Minigames</h2>
-      <div id="flags" class="admin-flags"></div>
-      <h2>Dials</h2>
-      <p class="hint">A dial left at its preset's value follows the preset. Changes take effect when the world next starts.</p>
-      <table class="admin-table dials"><thead><tr><th>Dial</th><th>Now</th><th>Next start</th></tr></thead><tbody id="dials"></tbody></table>
-      <p class="row" id="settings-buttons" hidden><button class="btn primary" type="submit" data-restart="false">Save for next start</button><button class="btn" type="button" id="settings-restart">Save and restart (60 s warning)</button><button class="btn quiet" type="button" id="settings-reset">Back to config</button></p>
-      <p class="msg" id="settings-msg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-
-  <div data-pane="capacity" hidden>
-    <p class="hint">The worlds on the host. One added here takes a role's defaults and a preset at the next free id, on the build the newest world runs; it is stopped, started and removed here, and the config's worlds only by a ship. A world is removed only after its backup, taken once it is stopped. Each change goes in the audit log; two-factor must be on.</p>
-    <table class="admin-table"><thead><tr><th>World</th><th>Id</th><th>Role</th><th>Preset</th><th>State</th><th></th></tr></thead><tbody id="cap-worlds"></tbody></table>
-    <p class="msg" id="cap-msg" role="status" aria-live="polite"></p>
-    <form id="cap-add" class="admin-form" novalidate>
-      <h2>Add world</h2>
-      <div class="admin-row">
-        <label>Role<select name="role" id="cap-role"></select></label>
-        <label>Preset<select name="preset" id="cap-preset"></select></label>
-        <button class="btn primary" type="submit">Add and start</button>
-      </div>
-      <p class="hint">Players outside the host reach its game port after the next <code>just aws up</code>, which opens it.</p>
-    </form>
-  </div>
-
   <div data-pane="log" hidden>
+    <h1>Audit log</h1>
     <form id="log-find" class="admin-form" novalidate>
       <div class="admin-row">
         <label class="grow">Player or address<input name="target" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
@@ -151,26 +198,6 @@
     <p class="hint">Every staff action on every world: the portal's, the game's commands and the host's.</p>
     <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Who</th><th>Did</th><th>To</th><th>Until</th><th>Why</th></tr></thead><tbody id="audit"></tbody></table>
   </div>
-
-  <div data-pane="playerreports" hidden>
-    <h2>Player reports <span class="dim" id="pr-world"></span></h2>
-    <p class="hint">Bug reports and feature requests from the game, newest first. They stay on this server. Open one to see its screenshot and files; Mark handled moves it out of the waiting pile (the world stops taking reports once 100 MB wait there).</p>
-    <div class="admin-row">
-      <div class="seg" id="pr-filter" role="group" aria-label="Show"><button data-show="open" class="on">Waiting</button><button data-show="all">All, handled too</button></div>
-      <div class="seg" id="pr-kind" role="group" aria-label="Kind"><button data-kind="" class="on">Both</button><button data-kind="bug">Bugs</button><button data-kind="feature">Feature requests</button></div>
-      <span class="dim" id="pr-count"></span>
-    </div>
-    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>Kind</th><th>Player</th><th>What they wrote</th><th>Size</th><th></th></tr></thead><tbody id="pr-list"></tbody></table>
-    <p class="msg" id="pr-msg" role="status" aria-live="polite"></p>
-    <div id="pr-one" hidden>
-      <h2 id="pr-title"></h2>
-      <p class="row"><button class="btn" type="button" id="pr-zip">Download zip</button> <button class="btn" type="button" id="pr-done"></button> <button class="btn quiet" type="button" id="pr-close">Close</button></p>
-      <pre id="pr-text"></pre>
-      <div id="pr-screens"></div>
-      <div id="pr-files"></div>
-    </div>
-  </div>
-<script src="/static/player-reports.js" defer></script>
 
   <div data-pane="attention" hidden>
     <h2>Needs your attention</h2>
@@ -183,7 +210,7 @@
   </div>
 
   <div data-pane="players" hidden>
-    <h2>Players</h2>
+    <h2>Account records</h2>
     <form id="st-find" class="admin-form" novalidate>
       <div class="admin-row">
         <label class="grow">Name, or part of one<input name="find" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
@@ -277,6 +304,7 @@
 <script src="/static/staff-tools.js" defer></script>
 
   <div data-pane="controls" hidden>
+    <h1>Commands</h1>
     <p class="hint">Every staff and developer control, read from the world's own lists. Each use goes in the audit log with who did it.</p>
     <h2>Portal</h2>
     <table class="admin-table controls"><thead><tr><th>Action</th><th>Who</th><th>What it does</th></tr></thead><tbody id="ctl-portal"></tbody></table>
@@ -293,7 +321,7 @@
   </div>
 
   <div data-pane="security" hidden>
-    <h2>Two-factor</h2>
+    <h1>Security</h1>
     <p id="tf-state"></p>
     <p class="hint">A code from an authenticator app at each sign-in here, and once on each new computer in the game and on the Account page. An owner or an administrator must have it on while anyone else is staff; an owner turns it on before making a second person staff.</p>
     <p class="row" id="tf-start" hidden><button class="btn primary" type="button" id="tf-begin">Turn two-factor on</button></p>
@@ -318,4 +346,6 @@
     </div>
     <p class="msg" id="tf-msg" role="status" aria-live="polite"></p>
   </div>
+  </div>
 </section>
+<script src="/static/player-reports.js" defer></script>

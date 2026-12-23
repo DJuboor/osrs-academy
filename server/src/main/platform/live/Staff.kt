@@ -4,6 +4,7 @@ import core.ServerConstants
 import core.auth.Auth
 import core.game.system.command.CommandMapping
 import core.game.world.GameWorld
+import core.game.world.repository.Repository
 import platform.accounts.AccountEmail
 import platform.accounts.Characters
 import platform.accounts.LoginGuard
@@ -47,6 +48,7 @@ object Staff {
     private val OWN = linkedMapOf(
         "me" to Action(1, "Who is signed in, its role and what it may do."),
         "staff" to Action(1, "The owners, administrators and moderators, and who granted what."),
+        "visitors" to Action(1, "Who has played the world and who is on it now: people and players' own AIs, the house's characters only counted."),
         "log" to Action(1, "The audit log: every staff action on every world, or those about one player or address."),
         "reports" to Action(1, "The world's Report Abuse queue with what each reported player last said."),
         "dismiss" to Action(1, "Closes the open reports about a player without acting on them."),
@@ -74,7 +76,7 @@ object Staff {
     /** What an owner or administrator who must turn two-factor on is still answered. */
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
-    val OFF_TICK = setOf("account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys + StaffTools.ACTIONS.keys
+    val OFF_TICK = setOf("visitors", "account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys + StaffTools.ACTIONS.keys
     /** The host agent's operations the Capacity page asks for (deploy/host/hostagent.py). */
     private val CAPACITY = setOf("list", "add", "stop", "start", "remove")
     /** The log's actions that answer a report: one about its player after it was made closes it. */
@@ -191,6 +193,10 @@ object Staff {
                     TwoFactor.pass(session, me)
                     Moderation.record(by, "twofactor", me, 1, "turned on")
                     mapOf("ok" to true, "recovery" to codes)
+                }
+                "visitors" -> {
+                    val playing = Repository.players.filterNotNull().filter { it.isActive && !it.isArtificial }.associate { Live.key(it) to Actor.kind(it) }
+                    Visitors.page(role >= 2, staffAccounts(), playing, Actor.counts())
                 }
                 "account" -> lookup(by, key(s("target")))
                 "reset" -> sendReset(by, key(s("target")), s("reason"))

@@ -117,7 +117,7 @@ TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "dow
           "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
-STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
+STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
          "mute": ("target", "duration", "reason"), "unmute": ("target", "reason"), "ban": ("target", "duration", "reason"),
          "unban": ("target", "reason"), "kick": ("target", "reason"), "role": ("account", "role", "reason"),
          "preset": ("preset", "overrides", "flags", "restart", "reset"),

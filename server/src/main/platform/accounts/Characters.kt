@@ -171,6 +171,14 @@ object Characters {
         } ?: emptyList()
     }
 
+    /** Every character recorded on [world]. */
+    fun on(world: Int): List<Char> = db { c ->
+        c.prepareStatement("SELECT name, world, combat, total, created FROM $TABLE WHERE world = ?").use { s ->
+            s.setInt(1, world)
+            s.executeQuery().use { r -> generateSequence { if (r.next()) Char(r.getString(1), r.getInt(2), r.getInt(3), r.getInt(4), r.getLong(5)) else null }.toList() }
+        }
+    } ?: emptyList()
+
     /** What a sign-in may be given to play ([McpTokens.Scope]): [of]'s, and the account's own name on this world, which a
      *  call with no `character` plays, if no world has recorded it yet. */
     fun choices(account: String): List<Char> = of(account).let { all ->

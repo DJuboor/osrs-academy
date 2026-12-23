@@ -1253,7 +1253,7 @@ if (page === 'player') player();
 // the sign-in's two-factor, each the world's /api/staff, which reads who is signed in and their role itself; what a
 // role may not do is not offered ----
 function admin() {
-    let me = null, world = null, tab = 'moderation', view = null;
+    let me = null, world = null, tab = 'visitors', view = null;
     const post = async (action, body = {}) => {
         const r = await fetch('/api/admin/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ world, ...body }) }).catch(() => null);
         return r ? await r.json().catch(() => ({ error: 'failed' })) : { error: 'unavailable' };
@@ -1270,51 +1270,92 @@ function admin() {
     const until = e => !['mute', 'ban', 'ipban'].includes(e.action) || !e.until ? '' : e.until - Date.now() > 3e11 ? 'permanent' : new Date(e.until).toISOString().slice(5, 16).replace('T', ' ');
     const worldName = () => { const w = me.worlds.find(x => x.id === world); return w ? `World ${w.number} - ${w.name}` : 'the world'; };
 
-    // moderation: an action on a player, the world's report queue, a player's chat
+    // players: who is on now, who has ever been, and each of them a page of its own (below)
+    let people = null, showing = 'visitors';
+    const HOW = { person: 'Person', ai: 'AI', both: 'Person, AI' };
+    const unfolded = new Set(); // the accounts whose characters are shown
+    const ago = ms => { const m = (Date.now() - ms) / 60000; return !ms ? 'over a month ago' : m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? 'yesterday' : `${Math.floor(m / 1440)} days ago`; };
+    const day = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const hours = s => s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+    async function visitors() {
+        const at = world, d = await post('visitors');
+        if (at !== world) return; // another world was picked meanwhile
+        people = d.ok ? d : null;
+        $('#pl-stats').innerHTML = ''; $('#pl-days').innerHTML = ''; $('#pl-count').textContent = ''; $('#pl-note').textContent = '';
+        if (!d.ok) return rows('#pl-list', [], () => [], esc(refusal(d)));
+        const guests = d.players.filter(p => !p.ours), week = Date.now() - 7 * 864e5;
+        const stat = (n, label) => `<div><dt>${label}</dt><dd>${fmt(n)}</dd></div>`;
+        $('#pl-stats').innerHTML = stat(d.now.humans, 'People online') + stat(guests.filter(p => p.online).length, 'Visitors online')
+            + stat(guests.filter(p => p.last > week).length, 'Visitors this week') + stat(guests.length, 'Visitors ever');
+        const most = Math.max(1, ...d.days.map(x => x.visitors));
+        $('#pl-days').innerHTML = d.days.map(x => `<div title="${esc(x.day)}: ${x.visitors} visitors, ${x.ours} of yours"><b>${x.visitors || ''}</b><i></i><span>${Number(x.day.slice(8))}</span></div>`).join('');
+        document.querySelectorAll('#pl-days i').forEach((bar, i) => { bar.style.height = `${Math.round(56 * d.days[i].visitors / most)}px`; }); // the site's policy takes no style in the markup
+        const rest = d.now.rl + d.now.bots;
+        $('#pl-note').textContent = `A visitor is an account that is not staff and never signed in from a staff account's address. `
+            + (rest ? `The world's own ${fmt(rest)} bots online are not listed.` : '');
+        list();
+    }
+    function list() {
+        const l = people.players.filter(p => showing === 'all' || (showing === 'online' ? p.online : !p.ours));
+        $('#pl-count').textContent = `${l.length} ${l.length === 1 ? 'account' : 'accounts'}`;
+        const cells = (p, name) => [name, p.how ? HOW[p.how] : '<span class="dim">Unknown</span>', p.online ? '<span class="good">Online</span>' : esc(ago(p.last)), esc(day(p.first)), hours(p.playedS), p.total ? fmt(p.total) : '']
+            .map(c => `<td>${c}</td>`).join('');
+        $('#pl-list').innerHTML = l.map(p => {
+            const open = unfolded.has(p.account), n = p.characters.length;
+            const only = n === 1 && p.characters[0].name !== p.account ? ` <span class="dim">${esc(shown(p.characters[0].name))}</span>` : '';
+            // an account a person has played is a person's: which of its characters an AI plays is said on theirs
+            return `<tr>${cells({ ...p, how: p.how === 'both' ? 'person' : p.how }, `<button type="button" class="who" data-open="${esc(p.account)}">${esc(shown(p.account))}</button>`
+                + (p.staff ? ' <span class="dim">staff</span>' : p.near ? ` <span class="dim">same address as ${esc(shown(p.near))}</span>` : p.ours ? ' <span class="dim">yours</span>' : '') + only
+                + (n > 1 ? `<button type="button" class="fold" data-fold="${esc(p.account)}" aria-expanded="${open}">${n} characters</button>` : ''))}</tr>`
+                + (open && n > 1 ? p.characters.map(c => `<tr class="of">${cells(c, esc(shown(c.name)))}</tr>`).join('') : '');
+        }).join('') || `<tr><td colspan="6" class="dim">${showing === 'online' ? 'Nobody is on now.' : 'Nobody yet.'}</td></tr>`;
+    }
+    $('#pl-list').addEventListener('click', e => {
+        const name = e.target.closest('[data-fold]')?.dataset.fold;
+        if (!name) return;
+        if (!unfolded.delete(name)) unfolded.add(name);
+        list();
+        $(`#pl-list [data-fold="${CSS.escape(name)}"]`).focus();
+    });
+    $('#pl-show').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || !people) return;
+        showing = b.dataset.show;
+        for (const x of document.querySelectorAll('#pl-show button')) x.classList.toggle('on', x === b);
+        list();
+    });
+    for (const id of ['#pl-list', '#reports']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) lookup(b.dataset.open); });
+    $('#acct-back').addEventListener('click', () => show('visitors'));
+
+    // reports: the world's Report Abuse queue
     async function reports() {
         $('#reports-world').textContent = 'on ' + worldName();
         const d = await post('reports');
         if (!d.ok) return rows('#reports', [], () => [], esc(refusal(d)));
-        rows('#reports', d.reports, r => [esc(when(r.time)), `<b>${esc(shown(r.target))}</b>`, esc(shown(r.reporter)), esc(r.rule),
+        rows('#reports', d.reports, r => [esc(when(r.time)), `<button type="button" class="who" data-open="${esc(r.target)}">${esc(shown(r.target))}</button>`, esc(shown(r.reporter)), esc(r.rule),
             r.chat && r.chat.length ? `<details><summary>${r.chat.length} lines</summary><pre>${esc(r.chat.join('\n'))}</pre></details>` : '<span class="dim">none</span>',
             r.open ? `<button class="btn" data-mute="${esc(r.target)}">Mute 2d</button><button class="btn quiet" data-dismiss="${esc(r.target)}">Dismiss</button>` : `<span class="dim">${esc(r.handledBy || 'handled')}</span>`],
             'No reports.');
     }
     $('#reports').addEventListener('click', async e => {
-        const b = e.target.closest('button');
+        const b = e.target.closest('[data-mute], [data-dismiss]');
         if (!b) return;
         const d = await busy(b, '...', () => b.dataset.mute ? post('mute', { target: b.dataset.mute, duration: '2d', reason: 'Report Abuse' }) : post('dismiss', { target: b.dataset.dismiss, reason: 'report dismissed' }));
-        say('#mod-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
+        say('#report-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
         reports();
     });
-    const act = $('#mod-act');
-    const timed = () => { act.duration.parentElement.hidden = !['mute', 'ban'].includes(act.action.value); };
-    act.action.addEventListener('change', timed); timed();
-    act.addEventListener('submit', async e => {
-        e.preventDefault();
-        if (!NAME.test(act.target.value.trim())) return say('#mod-msg', RULE.name, 'bad');
-        const d = await busy($('button[type=submit]', act), 'Doing...', () => post(act.action.value, { target: act.target.value.trim(), duration: act.duration.value, reason: act.reason.value }));
-        say('#mod-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
-        if (d.ok) { act.reset(); timed(); reports(); }
-    });
-    $('#chat-look').addEventListener('submit', async e => {
-        e.preventDefault();
-        const f = e.currentTarget, d = await busy($('button', f), 'Looking...', () => post('chat', { target: f.target.value.trim() }));
-        if (!d.ok) { $('#chat-lines').hidden = true; return say('#chat-msg', refusal(d), 'bad'); }
-        $('#chat-lines').textContent = d.lines.length ? d.lines.join('\n') : `Nothing said on ${worldName()} since it started.`;
-        $('#chat-lines').hidden = false; say('#chat-msg', '');
-    });
 
-    // accounts: a lookup by name, a reset link to its confirmed email (administrators), deletion on its player's request (owners)
+    // one account's page: its facts, what staff may do to it, its chat and its history; a reset link to its confirmed email (administrators), deletion on its player's request (owners)
     let acct = null;
     const stamp = s => s ? String(s).slice(0, 16).replace('T', ' ') + ' UTC' : 'never';
     const held = ms => !ms ? 'no' : ms - Date.now() > 3e11 ? 'permanently' : 'until ' + stamp(new Date(ms).toISOString());
     const find = $('#acct-find'), resetLink = $('#acct-reset'), erase = $('#acct-delete');
     async function lookup(name) {
-        const d = await busy($('button', find), 'Looking...', () => post('account', { target: name }));
-        $('#acct').hidden = !d.ok; acct = d.ok ? d : null;
-        if (!d.ok) return say('#acct-msg', refusal(d), 'bad');
-        say('#acct-msg', ''); say('#reset-msg', ''); say('#delete-msg', ''); resetLink.reset(); erase.reset();
+        const d = await busy($('button', find), 'Opening...', () => post('account', { target: name }));
+        if (!d.ok) { if (tab !== 'visitors') show('visitors'); return say('#acct-msg', refusal(d), 'bad'); }
+        if (acct?.account !== d.account) { for (const id of ['#mod-msg', '#reset-msg', '#delete-msg', '#chat-msg']) say(id, ''); resetLink.reset(); erase.reset(); act.reset(); timed(); $('#chat-lines').hidden = true; $('#acct-more').open = false; }
+        acct = d; find.reset(); say('#acct-msg', '');
+        show('account');
         $('#acct-name').textContent = shown(d.account);
         const facts = [['Role', d.role], ['Created', stamp(d.created)], ['Last login', stamp(d.lastLogin)], ['Muted', held(d.muted)], ['Banned', held(d.banned)],
             ['Email', { none: 'none', confirmed: 'confirmed', unconfirmed: 'set, not confirmed' }[d.email]], ['Two-factor', d.twofactor ? 'on' : 'off']];
@@ -1324,8 +1365,26 @@ function admin() {
         $('#acct-facts').innerHTML = facts.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('');
         rows('#acct-chars', d.characters, c => [`<b>${esc(shown(c.character.split('@')[0]))}</b>`, esc(`World ${c.number} - ${shown(c.character.split('@')[1])}`), fmt(c.combat), fmt(c.total), c.online ? 'online' : ''], 'No characters yet.');
         rows('#acct-log', d.log, e => [esc(when(e.at)), esc(String(e.world)), esc(shown(e.actor)), esc(change(e)), esc(until(e)), esc(e.reason)], 'Nothing logged.');
-        resetLink.hidden = !may('reset'); erase.hidden = !may('delete');
+        resetLink.hidden = !may('reset'); erase.hidden = !may('delete'); $('#acct-more').hidden = !may('reset');
+        $('#mod-hint').textContent = me.role === 'moderator' ? 'At most 7 days, and never staff. Logged with your name.' : 'Logged with your name.';
     }
+    const act = $('#mod-act');
+    const timed = () => { act.duration.parentElement.hidden = !['mute', 'ban'].includes(act.action.value); $('button', act).textContent = act.action.selectedOptions[0].text; };
+    act.action.addEventListener('change', timed);
+    act.addEventListener('submit', async e => {
+        e.preventDefault();
+        const d = await busy($('button', act), 'Doing...', () => post(act.action.value, { target: acct.account, duration: act.duration.value, reason: act.reason.value }));
+        if (d.ok) { act.reset(); await lookup(acct.account); }
+        timed();
+        say('#mod-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
+    });
+    $('#chat-look').addEventListener('click', async e => {
+        const d = await busy(e.currentTarget, 'Looking...', () => post('chat', { target: acct.account }));
+        $('#chat-lines').hidden = !d.ok || !d.lines.length;
+        if (!d.ok) return say('#chat-msg', refusal(d), 'bad');
+        $('#chat-lines').textContent = d.lines.join('\n');
+        say('#chat-msg', d.lines.length ? '' : `Nothing said on ${worldName()} since it started.`);
+    });
     find.addEventListener('submit', e => {
         e.preventDefault();
         if (!NAME.test(find.target.value.trim())) return say('#acct-msg', RULE.name, 'bad');
@@ -1341,7 +1400,7 @@ function admin() {
         if (!confirm(`Delete ${shown(acct.account)} and every character it has? This cannot be undone.`)) return;
         const d = await busy($('button', erase), 'Deleting...', () => post('delete', { target: acct.account, confirm: erase.confirm.value.trim(), reason: erase.reason.value }));
         if (!d.ok) return say('#delete-msg', refusal(d), 'bad');
-        $('#acct').hidden = true; acct = null; find.reset(); say('#acct-msg', d.message, 'good');
+        acct = null; show('visitors'); say('#acct-msg', d.message, 'good');
     });
 
     // roles: owners, administrators and moderators, who granted what, and (owners) setting one
@@ -1498,11 +1557,16 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
+    const OF_WORLD = new Set(['visitors', 'account', 'moderation', 'playerreports', 'settings', 'controls', 'attention', 'players', 'botwatch', 'gold']); // the pages about the world picked
     const tools = name => () => window.staffTools && window.staffTools(name, { post, may, go: show });
-    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), playerreports: () => window.playerReports && window.playerReports(post, world), moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
+    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), playerreports: () => window.playerReports && window.playerReports(post, world), visitors, account: () => {}, moderation: reports, roles, settings, capacity, log: audit, controls, security };
     function show(name, fresh = true) {
         tab = name;
-        for (const b of document.querySelectorAll('#staff-tabs button')) b.classList.toggle('on', b.dataset.tab === name);
+        for (const b of document.querySelectorAll('#staff-tabs button')) {
+            const on = b.dataset.tab === (name === 'account' ? 'visitors' : name);
+            b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        }
+        $('#staff-world').hidden = me.twofactor.required || !OF_WORLD.has(name);
         for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
         if (fresh) LOAD[name]();
     }
@@ -1510,7 +1574,7 @@ function admin() {
     $('#staff-world').addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b) return;
-        world = Number(b.dataset.world);
+        world = Number(b.dataset.world); $('#chat-lines').hidden = true; say('#chat-msg', '');
         for (const x of document.querySelectorAll('#staff-world button')) x.classList.toggle('on', x === b);
         show(tab);
     });
@@ -1523,18 +1587,17 @@ function admin() {
         if (!d.ok) { say('#staff-out-msg', refusal(d), 'bad'); return false; }
         me = d;
         world ??= (d.worlds.find(w => w.home) || d.worlds[0] || {}).id ?? null;
-        $('#staff-who').textContent = `Signed in as ${shown(d.name)}, ${d.role}.`;
+        $('#staff-who').innerHTML = `<b>${esc(shown(d.name))}</b> ${esc(d.role)}`;
         $('#staff-world').innerHTML = d.worlds.map(w => `<button data-world="${w.id}"${w.id === world ? ' class="on"' : ''}>World ${esc(String(w.number))} - ${esc(w.name)}</button>`).join('');
         role.hidden = !may('role');
         // an owner or administrator who must turn two-factor on gets only that until it is on
         for (const b of document.querySelectorAll('#staff-tabs button'))
             b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports')
-                || ['attention', 'players', 'botwatch', 'gold'].includes(b.dataset.tab) && !may(b.dataset.tab) || b.dataset.tab === 'accounts' && may('players'); // Players does all Accounts does
-        $('#staff-world').hidden = d.twofactor.required;
+                || ['attention', 'players', 'botwatch', 'gold'].includes(b.dataset.tab) && !may(b.dataset.tab);
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : may('attention') ? 'attention' : 'moderation'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'visitors'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));

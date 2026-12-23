@@ -6,7 +6,7 @@ from pathlib import Path
 import serve
 
 HERE = Path(__file__).resolve().parent
-TABS = {"attention": "Overview", "players": "Players", "botwatch": "Bot watch", "gold": "Gold"}
+TABS = {"attention": "Overview", "players": "Account records", "botwatch": "Bot watch", "gold": "Gold"}
 KT = (HERE.parent / "server" / "src" / "main" / "platform" / "live" / "StaffTools.kt").read_text()
 ACTIONS = dict(re.findall(r'"(\w+)" to Staff\.Action\((\d),', KT))
 PAGE = (HERE / "pages" / "admin.html").read_text()

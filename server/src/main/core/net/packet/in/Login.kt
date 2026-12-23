@@ -277,6 +277,8 @@ object Login {
         if (!player.isArtificial) try { platform.accounts.Characters.seen(player.details.username) } catch (_: Exception) {}
         // academy: its trades count against its login's exchange limits (platform.market.LimitHolder)
         if (!player.isArtificial) try { platform.market.LimitHolder.seen(player) } catch (_: Exception) {}
+        // academy: at a game client, however short the visit (the staff portal's Players page: platform.live.Visitors)
+        if (!player.isArtificial && session !is platform.agent.AgentSession) platform.live.Academy.sawPerson(platform.live.Live.key(player))
         Repository.addPlayer(player)
         session.lastPing = System.currentTimeMillis()
         try {
