@@ -346,20 +346,14 @@ their own machine with their own `gh` login.
 crontab (every five minutes, `<data_dir>/discord.log`). Its state is `<data_dir>/discord/state.json`.
 
 - **#updates**: `NOTES=$'Graves keep items through a restart\nBarrows puzzles stay open' just ship "<line>"` posts a bullet a
-  line once the ship is done, under its version (the ship's tag, `v<n>`) with a link to its changes. `# ` starts the
+  line once the ship is done (the day's later ships add theirs to the same post), under its version (the ship's tag, `v<n>`) with a link to its changes. `# ` starts the
   headline, `## ` a section (with its emoji), `> ` a plain sentence, `image: <url>` the post's picture, and `**bold**`
   stays. `NOTES_PING=1` tells the Update pings role. Every public ship posts to #updates. The ship summary is the default when `NOTES` is empty.
   A Discord failure logs a warning and leaves the rollout in place. Dev-only ships stay private.
-- **The feed**, from the website's public APIs, posts nothing on its first run (it records where things stand):
-  - #ladder: once a day, the day before (each ladder's top three and a new #1, the duels and tournaments played, the
-    tournaments' winners, the biggest upset among settled ratings and the top band's final to watch); at once, a Duel
-    Tournament a player entered, six a day at most.
-  - #bench: each model new to the board (its rank, rating, best and weakest tasks, a run's cost); a board cleared for a
-    rerun, or of a new Bench version, tells each model again.
-  - #lab: a release, one a day at most: what moved past the intervals and the model card's known failures.
+- **The feed**, from the website's public APIs, posts nothing on its first run (it records where things stand), and only in
+  #bench: a new leader of the Bench's board, in a sentence, once three models are on it; and a release of the RL model, one a
+  day at most (what moved past the intervals and the model card's known failures).
 - **Other repositories**: `WATCH_REPOS=<owner>/<name> ...` in `discord.env` posts their new commits to #staff once a day.
-- **No player is named**: an entrant is called by what its id says, house ids only (the anchors, the lobby's champions, the
-  Bench's bots); a player is counted or "a player", and no match or replay with one on a side is shown.
 - **The bugs and ideas forums**: each new post is a report of world `discord` in `just bugs inbox` (its title, text,
   tags, link, and up to four images of 4 MB). `just bugs dismiss <id> <why>` posts `<why>` in the thread, so write it for its
   reader, and tags it; a shipped `fixes #<n>` of a promoted one answers "Live now." and tags it Fixed or Done.
