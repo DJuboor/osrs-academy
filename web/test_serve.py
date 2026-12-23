@@ -56,6 +56,22 @@ def test_the_world_list_counts_who_plays_by_kind_and_lists_a_silent_world_as_off
     assert len(world.calls) == 2
 
 
+def test_a_worlds_holiday_event_goes_with_it_in_the_list_with_its_rares_and_nothing_else():
+    # Given Express with the seasons on in December, saying more than the page shows, and Normal between its events
+    hat = {"id": 1050, "name": "Santa hat", "oneIn": 200001}
+    event = {"season": "christmas", "title": "Christmas", "on": True, "until": "2026-12-31", "rares": [{**hat, "more": 1}], "more": 1}
+    world = World({"http://express/api/world": (200, {"event": event}),
+                   "http://normal/api/world": (200, {"event": {"season": "easter", "title": "Easter", "on": False, "starts": "2027-04-01"}})})
+    normal, express = serve.Site(CONFIG, fetch=world).world_list()
+    # Then each row carries what the home page draws
+    assert express["event"] == {"season": "christmas", "title": "Christmas", "on": True, "until": "2026-12-31", "rares": [hat]}
+    assert normal["event"] == {"season": "easter", "title": "Easter", "on": False, "starts": "2027-04-01"}
+    # And a world with the seasons off, or an event the site doesn't know, says nothing and stays online
+    for other in ({}, {"event": None}, {"event": {"season": "<b>"}}):
+        row = serve.Site(CONFIG, fetch=World({"http://express/api/world": (200, other)})).world_list()[1]
+        assert "event" not in row and row["online"]
+
+
 def test_a_world_says_updating_through_a_ships_countdown_and_restart_and_offline_only_outside_one(tmp_path):
     # Given Express counting down to a ship's restart (its update timer), Normal down, and the host's status file
     status = tmp_path / "status.json"
