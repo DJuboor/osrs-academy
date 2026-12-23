@@ -410,6 +410,7 @@ object PlayerMcp {
                 catch (e: Exception) { throw ToolError(e.message ?: "login refused") }
                 finally { waitingToLogIn.decrementAndGet() }
             clientless.add(account)
+            platform.live.Academy.sawPlayersAi(Live.key(account))
             fresh
         }
         // three ticks in the world first: the welcome screen pressed and a new character's tutorial skipped (Agent.tick)

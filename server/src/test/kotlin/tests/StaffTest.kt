@@ -111,7 +111,7 @@ class StaffTest {
         val pleb = account("pleb"); val mod = account("moddy", 1); val admin = account("admin", 2); val rude = account("rude")
         assertEquals(403 to "staff", act(pleb, "me").let { it.first to it.second["error"] })
         assertEquals(403, act(pleb, "mute", "target" to rude, "duration" to "1h").first)
-        assertEquals(listOf("me", "staff", "log", "reports", "dismiss", "chat", "settings", "mute", "unmute", "ban", "unban", "kick", "account", "controls", "verify", "totp_begin", "totp_confirm"), act(mod, "me").second["may"])
+        assertEquals(listOf("me", "staff", "players", "log", "reports", "dismiss", "chat", "settings", "mute", "unmute", "ban", "unban", "kick", "account", "controls", "verify", "totp_begin", "totp_confirm"), act(mod, "me").second["may"])
 
         assertEquals(200, act(mod, "mute", "target" to rude, "duration" to "1h", "reason" to "spam").first)
         assertTrue(store.getAccountInfo(rude).muteEndTime > System.currentTimeMillis())

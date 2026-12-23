@@ -68,6 +68,18 @@ object Academy {
 
     fun isPerson(name: String) = name in people
 
+    /** The names a player's own AI has played (PlayerMcp's `login`): the staff portal tells them from people ([Visitors]). */
+    private val playersAiFile = File(dir, "player-ais.txt")
+    private val playersAi: MutableSet<String> = java.util.Collections.synchronizedSet(HashSet<String>().also { s ->
+        try { if (playersAiFile.isFile) s.addAll(playersAiFile.readLines().filter { it.isNotBlank() }) } catch (_: Exception) {}
+    })
+
+    fun sawPlayersAi(name: String) {
+        if (playersAi.add(name)) try { dir.mkdirs(); playersAiFile.appendText("$name\n") } catch (_: Exception) {}
+    }
+
+    fun isPlayersAi(name: String) = name in playersAi
+
     fun kind(name: String) = if (name in agents && name !in people) "resident" else "person"
 
     /** An alt is named "<owner> <role><n>" ("thorn_pker1" in the engine; the agents daemon's convention, e.g. "thorn pker1"); anyone else has no owner. */

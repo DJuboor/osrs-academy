@@ -695,8 +695,45 @@ table.chars .del:hover, table.chars .del:focus-visible { color: var(--red); bord
 .acct-menu a:hover, .acct-menu button:hover, .acct-menu a:focus-visible, .acct-menu button:focus-visible { color: var(--yellow); background: #3b3124; }
 
 /* ---- the staff portal (/admin) ---- */
-.admin-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
-.admin-head p { margin: 0; }
+body[data-page="admin"] main { max-width: 1240px; }
+.admin { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.admin-side { position: sticky; top: 12px; }
+#staff-who { margin: 0 0 4px; color: var(--dim); }
+#staff-who b { display: block; color: var(--yellow); }
+#staff-tabs h2 { margin: 12px 0 2px; }
+#staff-tabs button { display: block; width: 100%; min-height: 32px; padding: 4px 8px; text-align: left; font: inherit; color: var(--text); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
+#staff-tabs button:hover { color: var(--yellow); }
+#staff-tabs button.on { color: var(--yellow); background: rgba(0, 0, 0, 0.5); }
+.admin-main { min-height: 480px; }
+.admin-main h1 { font-size: 24px; }
+#staff-world { float: right; }
+.admin-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.admin .admin-title h2 { margin: 0; }
+.admin-find { display: flex; gap: 8px; margin-left: auto; }
+.admin-main .msg:empty { min-height: 0; margin: 0; }
+.admin-find input { width: 230px; }
+.admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; clear: both; }
+.admin-stats div { display: flex; flex-direction: column-reverse; padding: 8px 12px; background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; }
+.admin-stats dt { color: #ebe4d0; }
+.admin-stats dd { margin: 0; color: var(--yellow); font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.admin-days { margin: 0; padding: 8px 12px; background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; }
+.admin-days figcaption { color: #ebe4d0; }
+#pl-days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; align-items: end; min-height: 98px; }
+#pl-days div { display: grid; justify-items: center; }
+#pl-days b { color: var(--yellow); min-height: 20px; }
+#pl-days i { width: 100%; max-width: 40px; background: var(--orange); }
+#pl-days span { width: 100%; text-align: center; color: var(--dim); border-top: 1px solid #6b6453; }
+.who { padding: 4px 0; font: inherit; font-weight: 700; color: var(--yellow); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
+.who:hover, .admin-back:hover { color: #fff; }
+.admin-people small { color: var(--dim); }
+.admin-people :is(th, td):nth-child(n+5) { text-align: right; }
+.admin-people td:nth-child(n+3) { white-space: nowrap; }
+.admin-back { min-height: 32px; padding: 0; font: inherit; color: var(--orange); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
+.admin-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.admin-box { margin-top: 8px; padding: 8px 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid #6b6453; }
+.admin .admin-box h2 { margin-top: 0; }
+.admin-more { margin-top: 20px; }
+.admin-more summary { min-height: 32px; color: var(--orange); cursor: pointer; }
 .admin h2 { margin-top: 20px; }
 .admin-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .admin-row label { margin-top: 8px; }
@@ -723,7 +760,16 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 #acct-log td:first-child, #acct-log td:nth-child(5) { white-space: nowrap; overflow-wrap: normal; }
 /* a phone: a control's name and who may use it wrap, and a table still too wide scrolls inside its tab, never the page */
 @media (max-width: 720px) {
-    .panel.admin { min-width: 0; }
+    .admin { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .admin-side { position: relative; top: 0; }
+    #staff-tabs { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    #staff-tabs h2 { width: 100%; margin-top: 6px; }
+    #staff-tabs button { width: auto; min-height: 40px; }
+    #staff-world { float: none; margin-bottom: 8px; }
+    .admin-find { width: 100%; } .admin-find input { flex: 1; width: auto; min-width: 0; }
+    .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .admin-people :is(th, td):is(:nth-child(4), :nth-child(6)) { display: none; }
     .admin [data-pane] { overflow-x: auto; }
     .controls td:first-child, .controls td:nth-child(2) { white-space: normal; }
 }
