@@ -908,7 +908,9 @@ def wiki_args(c: dict) -> dict:
     e = services_env(c)
     site = {"MAP_URL": f"https://{c['domain']}/map"} if c["domain"] else {}  # the pages' tiles open the website's live map
     no_ai = {} if ai_play(c) else {"AI_PLAY": "0"}  # its pages about AI play left out (wiki/site/build.py without_ai_play)
-    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai}
+    # its notes on the holiday rares by where this server's come from (wiki/site/differences.py)
+    seasons = {"HOLIDAY_SEASONS": "1"} if c["defaults"].get("holiday_seasons") is True else {}
+    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai, **seasons}
 
 
 def image(c: dict, target: str, sha: str) -> str:

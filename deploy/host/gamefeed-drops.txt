@@ -99,6 +99,14 @@ Gilded *
 * partyhat
 Santa hat
 * h'ween mask
+# the holidays' other rares (world.holiday_seasons)
+Pumpkin
+Scythe
+Yo-yo
+Snow globe
+Easter ring
+Rubber chicken
+Bunny ears
 Ranger boots
 Robin hood hat
 # earned

@@ -91,3 +91,9 @@ def test_the_box_is_one_sentence_of_facts_then_each_rule():
 def test_a_discontinued_rare_says_where_this_world_gives_it():
     lines = d.note("Blue partyhat", "", "", {}, "item", [], {}, {}, set())
     assert kinds(lines) == ["source"] and "hard clue" in lines[0][1]
+
+
+def test_the_holiday_rares_sources_name_the_same_articles_with_the_seasons_on():
+    assert set(d.SEASON_SOURCE) == set(d.SOURCE)
+    assert "Christmas event is the only source" in d.SEASON_SOURCE["Santa hat"] and "Diango" in d.SEASON_SOURCE["Scythe"]
+    assert not any("clue" in s or "Questing" in s for s in d.SEASON_SOURCE.values())
