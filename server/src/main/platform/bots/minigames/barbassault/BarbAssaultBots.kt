@@ -268,7 +268,7 @@ object BarbAssaultBots : PopulationController("ba") {
     private val EGG_CHAIN = intArrayOf(BarbAssault.YELLOW_EGG, BarbAssault.POISONED_EGG, BarbAssault.SPIKED_EGG, BarbAssault.OMEGA_EGG)
 
     /** Whether the queen takes more eggs than the team already has on the way to her. */
-    private fun wantsEggs(s: BASession) = s.stock[3] + s.members.keys.sumOf { m -> EGG_CHAIN.sumOf { m.inventory.getAmount(Item(it)) } } < (s.queen?.skills?.lifepoints ?: 0) / 10 + 2
+    private fun wantsEggs(s: BASession) = s.stock[3] + s.members.keys.sumOf { m -> EGG_CHAIN.sumOf { m.inventory.getAmount(Item(it)) } } < ((s.queen?.skills?.lifepoints ?: 0) + 34) / 35 + 2
 
     /**
      * The queen up: bait or poisoned food nobody is left to eat is dropped, for the room to be passed eggs; then an omega

@@ -99,9 +99,10 @@ class BarbarianAssaultBotsTest {
             s.stock[3] = 2
             assertFalse(s.fire(p, 3, null))
             s.penance.remove(last); last.clear()
+            p.location = s.at(21, 33)
             assertTrue(s.fire(p, 3, null))
-            settle(4, p)
-            assertEquals(70, queen.skills.lifepoints)
+            settle(8, p)
+            assertTrue(queen.skills.lifepoints in 211..220, "${queen.skills.lifepoints}")
         }
     }
 

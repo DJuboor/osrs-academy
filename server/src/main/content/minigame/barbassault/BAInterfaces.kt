@@ -124,6 +124,7 @@ class BAInterfaces : InterfaceListener {
         const val RECRUIT = 493
         const val TIMER = 494
         const val LAUNCHER = 495
+        private const val NO_EGG = 20542
         const val TUTORIAL = 496
         const val COMPLETE = 497
         const val TEAM = 256
@@ -144,6 +145,7 @@ class BAInterfaces : InterfaceListener {
         }
 
         fun launcher(p: Player, s: BASession) {
+            if (s.stock.all { it <= 0 }) { sendMessage(p, "There are no eggs in the hopper."); return } // OSRS wiki, Egg launcher
             openInterface(p, LAUNCHER)
             launcherCounts(p, s)
         }
@@ -156,6 +158,10 @@ class BAInterfaces : InterfaceListener {
                 setInterfaceText(p, "${s.stock[2]}", LAUNCHER, 59 + col * 3)
             }
             setInterfaceText(p, "${s.stock[3]}", LAUNCHER, 69)
+            // a kind that has run out shows an empty slot (OSRS's script barbassault_turret_data, the same models)
+            fun egg(child: Int, slot: Int, model: Int) = p.packetDispatch.sendModelOnInterface(if (s.stock[slot] > 0) model else NO_EGG, LAUNCHER, child, 0)
+            for (first in intArrayOf(2, 15, 28, 41)) { egg(first, 1, 20544); egg(first + 1, 0, 20545); egg(first + 2, 2, 20543) }
+            egg(53, 3, 20572)
         }
 
         /** The blackboard: points, levels and the next level's cost per role, and the player's wave. */

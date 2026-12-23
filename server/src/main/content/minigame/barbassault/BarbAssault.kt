@@ -115,8 +115,11 @@ object BarbAssault {
     const val HEALER_MACHINE = 20243
     const val HORN_OF_GLORY = 20247
     const val MUSHROOM = 20250
-    val EGG_HOPPERS = intArrayOf(20264, 20265, 20266)
+    val EGG_HOPPERS = intArrayOf(20264, 20265, 20266) // empty, half full, full: the arena's 20267 shows one by HOPPER_VARBIT
+    const val HOPPER_VARBIT = 3268
+    const val EGG_BLAST = 20246 // a red egg's explosion, 3 by 3
 
+    const val EGG_CANNON = 5028 // the launcher's cannon: a creature, so that it can turn
     const val CONNAD = 5029
     const val CAIN = 5030
     val PRIVATES = intArrayOf(5031, 5032, 5033, 5034)

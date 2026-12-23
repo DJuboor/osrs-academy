@@ -43,6 +43,7 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
         val s = BASessions.of(self) ?: return true
         fun no(msg: String): Boolean { if (shouldSendMessage) sendMessage(p, msg); return false }
         return when {
+            s.stunned(self) -> no("It's stunned: you can't harm it until it comes round.")
             self.id == BarbAssault.QUEEN_SPAWN -> true
             self.id == BarbAssault.QUEEN -> no("The Penance Queen can only be harmed by omega eggs from the egg launcher.")
             Kind.of(self.id) == Kind.RUNNER -> no("You can't attack a Penance runner. The defender lures them into the traps.")
@@ -76,7 +77,7 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
                 // a shot comes by here on its way and again as it lands: one landing for the two
                 if (getAttribute<BattleState?>(self, LANDED, null) !== state) {
                     setAttribute(self, LANDED, state)
-                    runTask(victim, 1) {
+                    later(1) {
                         victim.graphics(Graphics(865, 96))
                         playGlobalAudio(victim.location, Sounds.PENANCE_RANGER_RANGE_HIT_679)
                     }

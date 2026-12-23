@@ -16,10 +16,12 @@ import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
 import core.game.system.timer.impl.Disease
 import core.game.system.timer.impl.PoisonImmunity
 import core.game.world.GameWorld
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.zone.MapZone
@@ -62,7 +64,11 @@ import kotlin.random.Random
  *     2012 caches. A strength bonus gives wave 2's fighters and waves 2 and 5's rangers the max hits it lists. How far off
  *     a ranger sees a player (7, as far as it shoots), that they roam the whole arena and how long a healer wanders
  *     between two of its rounds (HEALER_REST) are guesses;
- *   - queen 80 HP with omega 10 damage (to keep "8 omega hits");
+ *   - the launcher in use is cannon 5426, player 5428, eggs 867-869/876/974/975/981 and object 20246: 5075 and 5079 are an
+ *     older launcher's;
+ *   - an egg leaves the cannon as it kicks back (a second into its animation) and lands five to seven ticks after the
+ *     shot, later further off (OSRS wiki: one every 3 to 4 seconds "depending on how far the egg must fly"); a hopper
+ *     looks full once a kind has its five;
  *   - machine amounts (30 arrows, 100 elemental and 30 catalyst runes);
  *   - cave barricade lasts 100 ticks;
  *   - the trap is fixed without logs or a hammer;
@@ -82,6 +88,14 @@ import kotlin.random.Random
  * - **Not in 2009, so not built**: the OSRS collector converter and its conversion chance (530's reward screen lists
  *   bag size only).
  */
+
+/**
+ * [task] in [ticks], whatever those it concerns do meanwhile. The API's runTask would be the entity's own task: its next
+ * step or blow calls it off, and it calls off theirs (a shot landing would stop a player fighting).
+ */
+internal fun later(ticks: Int, task: () -> Unit) = GameWorld.Pulser.submit(object : Pulse(ticks) {
+    override fun pulse(): Boolean { task(); return true }
+})
 
 /** The Penance a wave sends, and the table of how many (out at once + held in reserve) and how tough, by wave. */
 enum class Kind(val ids: IntArray) {
@@ -147,8 +161,9 @@ class BASession(val wave: Int) {
     val healers = HashMap<NPC, HealerMind>()
     /** penance healers' poison: steps left of 4,4,3,3,2,2,1,1 */
     val poison = HashMap<NPC, Int>()
-    /** egg poison from the launcher's green eggs: hits of 1 left */
-    val eggPoison = HashMap<NPC, Int>()
+    /** egg poison from the launcher's green eggs: hits of 1 left, and when the next is due */
+    class EggPoison(var left: Int, var next: Int)
+    val eggPoison = HashMap<NPC, EggPoison>()
     val stunnedUntil = HashMap<NPC, Int>()
     val spawned = HashMap<Kind, Int>()
     val baits = ArrayList<Bait>()
@@ -160,6 +175,10 @@ class BASession(val wave: Int) {
     val called = IntArray(4) { -1 }
     /** the egg launchers' shared stock: red, green, blue, omega (five of each at most) */
     val stock = IntArray(4)
+    /** the launchers' cannons, by the tile of their base */
+    val cannons = HashMap<Location, NPC>()
+    /** who has an egg in the air, and until when: one at a time each */
+    private val firing = HashMap<Player, Int>()
     val medicUntil = HashMap<Player, Int>()
     val blocked = HashMap<Location, Int>()
 
@@ -190,6 +209,13 @@ class BASession(val wave: Int) {
     fun start(team: Map<Player, Role>) {
         BASessions.configure(this)
         rollCalls()
+        for (l in listOf(at(21, 34), at(40, 34))) if (getScenery(l)?.id == BarbAssault.EGG_LAUNCHER) {
+            val cannon = NPC.create(BarbAssault.EGG_CANNON, l)
+            cannon.setRespawn(false); cannon.isWalks = false; cannon.isNeverWalks = true
+            cannon.direction = Direction.NORTH // to the caves, away from whoever stands at it
+            cannon.init()
+            cannons[l] = cannon
+        }
         for ((p, role) in team) join(p, role)
         // the first Penance come out a few ticks after the team lands
         GameWorld.Pulser.submit(object : Pulse(1) {
@@ -210,6 +236,7 @@ class BASession(val wave: Int) {
         addItem(p, BarbAssault.horn(role, lvl))
         if (role == Role.COLLECTOR) addItem(p, BarbAssault.COLLECTION_BAGS[lvl - 1])
         teleport(p, at(Random.nextInt(24, 31), Random.nextInt(17, 19)))
+        hopper(p)
         if (!p.isArtificial) {
             closeInterface(p) // the last wave's tally, left open
             openOverlay(p, role.overlay)
@@ -224,6 +251,7 @@ class BASession(val wave: Int) {
         removeAttribute(p, BASessions.ATTR)
         clearLogoutListener(p, BASessions.LOGOUT)
         BarbAssault.strip(p, given.remove(p) ?: emptyMap())
+        firing.remove(p)
         if (!p.isArtificial) closeOverlay(p)
         if (toLobby) teleport(p, BarbAssault.LOBBY)
         if (humans.isEmpty()) { end(false); return }
@@ -238,6 +266,7 @@ class BASession(val wave: Int) {
         spawnDue(now)
         for ((npc, mind) in runners.entries.toList()) if (npc.isActive && !DeathTask.isDead(npc)) runner(npc, mind, now)
         if (now % 5 == 0) poisonTicks()
+        eggPoisonTicks(now)
         for ((npc, mind) in healers.entries.toList()) if (npc.isActive && !DeathTask.isDead(npc)) healer(npc, mind, now)
         if (wave == 10) queenTick(now)
         if (now >= hudAt) { hudAt = now + 3; for (p in humans) if (role(p) == Role.HEALER) hud(p) }
@@ -385,7 +414,7 @@ class BASession(val wave: Int) {
         return g
     }
 
-    /** Every 3 seconds the healers' poison and the launcher's green eggs bite. */
+    /** Every 3 seconds the healers' poison bites. */
     private fun poisonTicks() {
         for ((npc, left) in poison.entries.toList()) {
             if (!npc.isActive || DeathTask.isDead(npc) || left <= 0) { poison.remove(npc); continue }
@@ -393,12 +422,22 @@ class BASession(val wave: Int) {
             npc.impactHandler.manualHit(player(Role.HEALER) ?: npc, dmg, HitsplatType.POISON)
             poison[npc] = left - 1
         }
-        for ((npc, left) in eggPoison.entries.toList()) {
-            if (!npc.isActive || DeathTask.isDead(npc) || left <= 0) { eggPoison.remove(npc); continue }
+    }
+
+    /** A green egg's poison: 1 every 3 seconds, on a healer every 18, five times over (OSRS wiki, Green egg). */
+    private fun eggPoisonTicks(now: Int) {
+        for ((npc, ill) in eggPoison.entries.toList()) {
+            if (!npc.isActive || DeathTask.isDead(npc) || ill.left <= 0) { eggPoison.remove(npc); continue }
+            if (now < ill.next) continue
             npc.impactHandler.manualHit(npc, 1, HitsplatType.POISON)
-            eggPoison[npc] = left - 1
+            ill.left--; ill.next = now + eggPoisonEvery(npc)
         }
     }
+
+    private fun eggPoisonEvery(npc: NPC) = if (Kind.of(npc.id) == Kind.HEALER) 30 else 5
+
+    /** Held by a blue egg: it can't move, fight, or be harmed or fed. */
+    fun stunned(npc: NPC): Boolean = (stunnedUntil[npc] ?: 0) > GameWorld.ticks
 
     /**
      * OSRS wiki, Penance Healer: it chases any player it sees and poisons them, wanders a little, then chases any runner it
@@ -431,6 +470,7 @@ class BASession(val wave: Int) {
             playGlobalAudio(npc.location, Sounds.PENANCE_HEALER_HEAL_673)
             t.graphics(Graphics(864))
             t.skills.lifepoints = t.skills.maximumLifepoints
+            eggPoison.remove(t) // "unless healed" (OSRS wiki, Green egg)
         }
         npc.face(null)
         mind.target = null
@@ -440,6 +480,7 @@ class BASession(val wave: Int) {
 
     /** The healer role's poisoned food on a Penance healer. True when it was the right food. */
     fun poisonHealer(p: Player, npc: NPC, food: Int): Boolean {
+        if (stunned(npc)) { sendMessage(p, "It's stunned: it can't eat until it comes round."); return false }
         val right = BarbAssault.POISON_FOOD[correct[Channel.POISON.ordinal]] == food
         removeItem(p, food)
         animate(p, 5390)
@@ -561,7 +602,7 @@ class BASession(val wave: Int) {
         if (colour != correct[Channel.EGG.ordinal]) {
             GroundItemManager.destroy(g); eggs.remove(g)
             if (wave < 10) eggsExploded++
-            p.graphics(Graphics(867 + colour.coerceAtLeast(0)))
+            p.graphics(Graphics(HAND_BURSTS[colour.coerceAtLeast(0)]))
             playAudioNearby(p, Sounds.BARBASSAULT_EGG_EXPLODE_1044)
             impact(p, 5)
             sendMessage(p, "The egg explodes in your hands!")
@@ -609,7 +650,7 @@ class BASession(val wave: Int) {
         if (role(p) != Role.COLLECTOR) { sendMessage(p, "Only the collector loads the egg launcher."); return true }
         var n = 0
         while (stock[slot] < 5 && removeItem(p, egg)) { stock[slot]++; n++ }
-        if (n > 0) playAudioNearby(p, Sounds.BARBASSAULT_LOAD_EGG_3304)
+        if (n > 0) { playAudioNearby(p, Sounds.BARBASSAULT_LOAD_EGG_3304); hoppers() }
         sendMessage(p, if (n == 0) "The egg launcher can't hold any more of those." else "You load $n egg${if (n == 1) "" else "s"} into the egg launcher.")
         return true
     }
@@ -619,7 +660,10 @@ class BASession(val wave: Int) {
      * [kind] the creature to aim at, or null for the queen.
      */
     fun fire(p: Player, egg: Int, kind: Kind?): Boolean {
+        val cannon = cannonNear(p) ?: run { sendMessage(p, "You need to be at the egg launcher to fire it."); return false }
         if (stock[egg] <= 0) { sendMessage(p, "The egg launcher has no eggs of that colour."); return false }
+        // one egg at a time each, until it lands; omega eggs have no such wait (OSRS wiki, Egg launcher)
+        if (egg != 3 && reloading(p)) return false
         val target: NPC = if (egg == 3 || kind == null) {
             val q = queen?.takeIf { it.isActive && !DeathTask.isDead(it) } ?: run { sendMessage(p, "There is nothing to shoot."); return false }
             if (egg != 3) { sendMessage(p, "Only an omega egg will hurt the Penance Queen."); return false }
@@ -627,41 +671,77 @@ class BASession(val wave: Int) {
             if (Kind.values().any { alive(it).isNotEmpty() }) { sendMessage(p, "The queen is protected while her Penance live."); return false }
             q
         } else {
-            alive(kind).filter { (stunnedUntil[it] ?: 0) <= GameWorld.ticks }.minByOrNull { it.location.getDistance(p.location) }
+            alive(kind).filter { !stunned(it) }.minByOrNull { it.location.getDistance(p.location) }
                 ?: run { sendMessage(p, "There are no ${kind.name.lowercase()}s to aim at."); return false }
         }
         stock[egg]--
-        animate(p, 5079)
+        hoppers()
+        val flight = 4 + (cannon.location.getDistance(target.centerLocation) / 10).toInt().coerceAtMost(2)
+        firing[p] = GameWorld.ticks + 1 + flight
+        p.faceLocation(cannon.location)
+        animate(p, 5428)
         playAudioNearby(p, Sounds.BARBASSAULT_FIRE_EGG_3301)
-        val from = launcherNear(p)
-        from?.let { animateScenery(it, 5075) }
-        Projectile.create(from?.location ?: p.location, target.location, 977 + egg, 40, 30, 20, 60, 15, 0).send()
-        runTask(target, 2) {
-            if (!target.isActive || DeathTask.isDead(target)) return@runTask
-            playGlobalAudio(target.location, EGG_SOUNDS[egg])
-            if (egg == 3) playGlobalAudio(target.location, Sounds.PENANCE_QUEEN_HIT_677)
-            when (egg) {
-                0 -> { // explosive: 3, and a splash of 0-1 on the Penance around
-                    target.graphics(Graphics(867))
-                    target.impactHandler.manualHit(p, 3, HitsplatType.NORMAL)
-                    for (o in penance.toList()) if (o !== target && o.isActive && o.location.withinDistance(target.location, 3) && o.id != BarbAssault.QUEEN)
-                        o.impactHandler.manualHit(p, Random.nextInt(2), HitsplatType.NORMAL)
-                }
-                1 -> { target.graphics(Graphics(876)); target.impactHandler.manualHit(p, 1, HitsplatType.NORMAL); eggPoison[target] = 5 }
-                2 -> { target.graphics(Graphics(974)); stunnedUntil[target] = GameWorld.ticks + 10; target.walkingQueue.reset(); target.properties.combatPulse.stop() }
-                3 -> { target.graphics(Graphics(975)); target.impactHandler.manualHit(p, 10, HitsplatType.NORMAL) }
-            }
-        }
+        cannon.faceLocation(target.centerLocation)
+        animate(cannon, 5426)
+        Projectile.create(cannon, target, EGG_FLIGHTS[egg], 28, 20, 50, 30 * (1 + flight), 25, 32).send()
+        later(1 + flight) { if (!over && target.isActive && !DeathTask.isDead(target)) land(p, egg, target) }
         return true
     }
 
-    private fun launcherNear(p: Player): Scenery? {
-        for (l in listOf(at(21, 34), at(40, 34))) {
-            val s = getScenery(l)
-            if (s != null && s.id == BarbAssault.EGG_LAUNCHER && s.location.withinDistance(p.location, 3)) return s
+    /** An egg comes down on [target]. */
+    private fun land(p: Player, egg: Int, target: NPC) {
+        if (egg != 3 && stunned(target)) return // held by a blue egg that landed first
+        playGlobalAudio(target.location, EGG_SOUNDS[egg], radius = 15) // as far as an area sound goes: eggs fly
+        when (egg) {
+            0 -> { // explosive: 3, and 0 or 1 on the Penance around, no more on each than on the one before (Mod Ash, 2019-07-15)
+                blast(target.location, target)
+                target.impactHandler.manualHit(p, 3, HitsplatType.NORMAL)
+                var splash = 1
+                for (o in penance.toList()) {
+                    if (o === target || !o.isActive || DeathTask.isDead(o) || stunned(o) || o.id == BarbAssault.QUEEN || !o.location.withinDistance(target.location, 3)) continue
+                    splash = Random.nextInt(splash + 1)
+                    o.impactHandler.manualHit(p, splash, HitsplatType.NORMAL)
+                }
+            }
+            1 -> {
+                target.graphics(Graphics(876))
+                target.impactHandler.manualHit(p, 1, HitsplatType.NORMAL)
+                eggPoison[target] = EggPoison(5, GameWorld.ticks + eggPoisonEvery(target))
+            }
+            2 -> { // held for 6 seconds, as long as the stars (981) turn
+                target.graphics(Graphics(974))
+                later(1) { if (stunned(target)) target.graphics(Graphics(981, 96)) }
+                stunnedUntil[target] = GameWorld.ticks + STUN
+                target.properties.combatPulse.stop(); target.walkingQueue.reset()
+                target.locks.lock(STUN)
+            }
+            3 -> {
+                target.graphics(Graphics(975))
+                playGlobalAudio(target.location, Sounds.PENANCE_QUEEN_HIT_677, radius = 15)
+                target.impactHandler.manualHit(p, OMEGA_DAMAGE.random(), HitsplatType.NORMAL)
+            }
         }
-        return null
     }
+
+    /** Whether [p]'s last egg is still in the air: until it lands only an omega egg can be fired. */
+    fun reloading(p: Player): Boolean = (firing[p] ?: 0) > GameWorld.ticks
+
+    private fun cannonNear(p: Player): NPC? = cannons.values.firstOrNull { it.location.withinDistance(p.location, 3) }
+
+    /** The explosion of a red egg; where something already stands on the tile it is placed by, the red cloud instead. */
+    private fun blast(l: Location, target: NPC) {
+        val corner = l.transform(-1, -1, 0)
+        if (getScenery(corner) == null) SceneryBuilder.add(Scenery(BarbAssault.EGG_BLAST, corner, 10, 0), 3)
+        else target.graphics(Graphics(868))
+    }
+
+    /** How full the hoppers look: empty, half full, or full once a kind has its five (when it turns full is a guess). */
+    private fun hopper(p: Player) {
+        if (p.isArtificial) return
+        setVarbit(p, BarbAssault.HOPPER_VARBIT, if (stock.all { it <= 0 }) 0 else if (stock.any { it >= 5 }) 2 else 1)
+    }
+
+    private fun hoppers() { for (m in members.keys) hopper(m) }
 
     // ---- healing ----------------------------------------------------------------------------------------------------
 
@@ -698,7 +778,7 @@ class BASession(val wave: Int) {
             q.setRespawn(false)
             setAttribute(q, BASessions.ATTR, this)
             q.init()
-            q.skills.setStaticLevel(Skills.HITPOINTS, 80); q.skills.lifepoints = 80
+            q.skills.setStaticLevel(Skills.HITPOINTS, QUEEN_HP); q.skills.lifepoints = QUEEN_HP
             animate(q, 5414)
             getScenery(at(30, 31))?.let { animateScenery(it, 5077) }
             for (p in humans) playAudio(p, Sounds.BARBASSAULT_TRAPDOOR_1047) // the whole arena hears it
@@ -733,7 +813,9 @@ class BASession(val wave: Int) {
                 for (v in members.keys) {
                     if (!v.location.withinDistance(q.location, 20)) continue
                     Projectile.create(q, v, 871).send()
-                    runTask(v, 2) { v.graphics(Graphics(872))
+                    later(2) {
+                        if (over || v !in members) return@later // out of the wave a death is no longer safe
+                        v.graphics(Graphics(872))
                         playAudio(v, Sounds.PENANCE_QUEEN_RANGE_IMPACT_669) // each hears their own: one for everybody would be five at once
                         // "maximising ranged defence ... to withstand attacks from the Penance Queen" (OSRS wiki, Strategies): armour turns it
                         val hit = if (CombatStyle.RANGE.swingHandler.isAccurateImpact(q, v, CombatStyle.RANGE)) Random.nextInt(0, 14) else 0
@@ -786,6 +868,8 @@ class BASession(val wave: Int) {
         if (over) return
         over = true
         for (n in penance.toList()) if (n.isActive) n.clear()
+        for (c in cannons.values) c.clear()
+        cannons.clear(); firing.clear()
         penance.clear(); runners.clear(); healers.clear()
         for (b in baits) GroundItemManager.destroy(b.item)
         for (e in eggs) if (e.isActive) GroundItemManager.destroy(e)
@@ -854,6 +938,15 @@ class BASession(val wave: Int) {
         const val VICTORY = 142
         /** An egg from the launcher landing: red explodes, green poisons, blue stuns, the omega egg's blast. */
         val EGG_SOUNDS = intArrayOf(Sounds.BARBASSAULT_EGG_EXPLODE_1044, Sounds.BARBASSAULT_POISON_3305, Sounds.BARBASSAULT_STUN_3309, Sounds.BARBASSAULT_ATOMIC_3296)
+        /** The same colours bursting in the hands: red, green, blue. */
+        val HAND_BURSTS = intArrayOf(868, 867, 869)
+        /** The eggs in flight: red, green, blue, omega. */
+        val EGG_FLIGHTS = intArrayOf(978, 977, 979, 980)
+        /** OSRS wiki, Penance Queen and Omega egg: 250 hitpoints, 30 to 39 an egg, so about eight. */
+        const val QUEEN_HP = 250
+        /** A blue egg holds a creature for 6 seconds (OSRS wiki), ticks. */
+        const val STUN = 10
+        val OMEGA_DAMAGE = 30..39
         /** Wave 10: the queen comes up when her Penance are dead or four minutes (400 ticks) have passed. */
         const val QUEEN_DELAY = 400
         /** Team points per wave before penalties (index = wave). Guessed: the wiki gives only the role formulas. */

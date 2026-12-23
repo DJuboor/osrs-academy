@@ -128,6 +128,7 @@ class BarbarianAssaultSoundsTest {
             s.takeEgg(p, s.dropEgg(BarbAssault.EGGS[(right + 1) % 3], p.location))
             assertTrue(Sounds.BARBASSAULT_EGG_EXPLODE_1044 in sounds(p), "the wrong egg explodes")
             assertEquals(4, BASession.EGG_SOUNDS.distinct().size)
+            put(p, s.at(21, 33))
             for (egg in 0..2) {
                 s.stock[egg] = 0
                 p.inventory.clear()
@@ -140,7 +141,7 @@ class BarbarianAssaultSoundsTest {
                 assertTrue(s.fire(p, egg, Kind.FIGHTER))
                 assertEquals(listOf(Sounds.BARBASSAULT_FIRE_EGG_3301), sounds(p))
                 val heard = ArrayList<Int>()
-                repeat(3) { TestUtils.advanceTicks(1, false); heard += sounds(p) }
+                repeat(8) { TestUtils.advanceTicks(1, false); heard += sounds(p) }
                 assertTrue(BASession.EGG_SOUNDS[egg] in heard, "egg $egg: $heard")
                 f.clear(); s.penance.remove(f)
             }
@@ -162,8 +163,9 @@ class BarbarianAssaultSoundsTest {
                 assertTrue(id in heard, "$id of $heard")
             heard.clear()
             s.stock[3] = 1
+            put(p, s.at(21, 33))
             assertTrue(s.fire(p, 3, null))
-            repeat(3) { TestUtils.advanceTicks(1, false); heard += sounds(p) }
+            repeat(8) { TestUtils.advanceTicks(1, false); heard += sounds(p) }
             assertTrue(Sounds.BARBASSAULT_ATOMIC_3296 in heard && Sounds.PENANCE_QUEEN_HIT_677 in heard, "$heard")
         }
     }
