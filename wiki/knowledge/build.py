@@ -151,7 +151,7 @@ def build_facts(dump):
         key = (i["name"], c.get("examine"), tuple(i["options"]), i["members"])
         p = groups.get(key)
         if p is None:
-            facts = {"examine": c.get("examine"), "value": i["value"], "members": i["members"],
+            facts = {"examine": c.get("examine"), "value": i["value"], "cost": i.get("engineValue"), "members": i["members"],
                      "tradeable": c.get("tradeable") == "true" or bool(i.get("tradeable")), "stackable": i["stackable"] or None,
                      "options": i["options"] or None, "weight": float(c["weight"]) if c.get("weight") else None,
                      "batched": i.get("batched"), "botKind": i.get("botKind")}
@@ -977,8 +977,9 @@ def compare(p, r, wiki, text, items_by_name, items_by_id={}, shared={}):
                 diff("examine", ex, f["examine"])
             for key, mult in (("high", 0.6), ("low", 0.4)):
                 v = ints(F.get(key, ""))
-                if v and f.get("value") is not None and len(v) == 1 and abs(v[0] - int(f["value"] * mult)) > 1:
-                    diff(f"{key} alch", v[0], int(f["value"] * mult))
+                base = f.get("cost", f.get("value"))  # alchemy pays by the item's own value, not a remapped one
+                if v and base is not None and len(v) == 1 and abs(v[0] - int(base * mult)) > 1:
+                    diff(f"{key} alch", v[0], int(base * mult))
             for key in ("quest", "use"):
                 if plain(F.get(key, "")) and key == "use":
                     extra["use"] = plain(F[key])[:120]

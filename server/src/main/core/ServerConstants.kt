@@ -380,6 +380,10 @@ class ServerConstants {
          *  whose reports stay on it (no reports_s3) */
         @JvmField
         var PLAYER_REPORTS = false
+        /** academy: the staff portal's Players, Bot watch and Gold tabs (world.staff_tools): account controls, players who
+         *  play like a script flagged, and each player's net worth with where it came from (platform.live.StaffTools) */
+        @JvmField
+        var STAFF_TOOLS = false
 
         /** academy: the three holidays as one yearly event each (world.holiday_seasons; content.event.holiday.Seasons):
          *  the holiday rares come from training in their season and from nothing else in the world. Off, the holiday

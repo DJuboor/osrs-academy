@@ -17,7 +17,7 @@
   </div>
   <div class="hs-bar">
     <div class="seg" id="staff-tabs" role="tablist" aria-label="Section">
-      <button data-tab="moderation" class="on">Moderation</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="capacity">Capacity</button><button data-tab="log">Audit log</button><button data-tab="playerreports">Player reports</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
+      <button data-tab="attention">Overview</button><button data-tab="moderation" class="on">Moderation</button><button data-tab="players">Players</button><button data-tab="botwatch">Bot watch</button><button data-tab="gold">Gold</button><button data-tab="accounts">Accounts</button><button data-tab="roles">Roles</button><button data-tab="settings">World settings</button><button data-tab="capacity">Capacity</button><button data-tab="log">Audit log</button><button data-tab="playerreports">Player reports</button><button data-tab="controls">Controls</button><button data-tab="security">Security</button>
     </div>
     <div class="seg" id="staff-world" role="group" aria-label="World"></div>
   </div>
@@ -171,6 +171,110 @@
     </div>
   </div>
 <script src="/static/player-reports.js" defer></script>
+
+  <div data-pane="attention" hidden>
+    <h2>Needs your attention</h2>
+    <p id="at-say" role="status" aria-live="polite"></p>
+    <p class="row" id="at-also"></p>
+    <p class="msg" id="at-msg" role="status" aria-live="polite"></p>
+    <div id="at-list"></div>
+    <p class="row"><button class="btn" type="button" id="at-again">Look again</button></p>
+    <p class="hint">The last 7 days, the most pressing first. "Nothing wrong" takes a player off this list, and clears a bot flag, until something new happens. Big sums are set on the Gold tab, bot signs on Bot watch.</p>
+  </div>
+
+  <div data-pane="players" hidden>
+    <h2>Players</h2>
+    <form id="st-find" class="admin-form" novalidate>
+      <div class="admin-row">
+        <label class="grow">Name, or part of one<input name="find" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <button class="btn primary" type="submit">Find</button>
+      </div>
+    </form>
+    <div class="admin-row">
+      <div class="seg" id="st-show" role="group" aria-label="Show"><button data-show="" class="on">All</button><button data-show="online">Online</button><button data-show="new">Newest</button><button data-show="banned">Banned</button><button data-show="muted">Muted</button><button data-show="staff">Staff</button></div>
+      <span class="dim" id="st-count"></span>
+    </div>
+    <p class="msg" id="st-msg" role="status" aria-live="polite"></p>
+    <div id="st-one" hidden>
+      <div class="admin-head"><h2 id="st-title"></h2><button class="btn quiet" type="button" id="st-close">Close</button></div>
+      <table class="admin-table facts"><tbody id="st-facts"></tbody></table>
+      <p class="row"><button class="btn" type="button" id="st-look">Other accounts from their address</button></p>
+      <p id="st-alts" role="status" aria-live="polite"></p>
+      <form id="st-do" class="admin-form" novalidate>
+        <h2>Account controls</h2>
+        <div class="admin-row">
+          <label>Action<select name="action"></select></label>
+          <label hidden>For<select name="duration"><option>1h</option><option>12h</option><option selected>2d</option><option>7d</option><option>30d</option><option value="perm">Permanent</option></select></label>
+          <label hidden>Role<select name="role"><option value="player">Player (none)</option><option value="moderator">Moderator</option><option value="administrator">Administrator</option><option value="owner">Owner</option></select></label>
+          <label hidden><span id="st-typed"></span><input name="typed" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <label class="grow"><span id="st-why">Reason</span><input name="reason" maxlength="255" autocomplete="off"></label>
+          <button class="btn primary" type="submit">Do it</button>
+        </div>
+        <p class="hint">Every action goes in the audit log with your name. Deleting and renaming need the player logged out: kick them first. Staff never set or see a password.</p>
+        <p class="msg" id="st-do-msg" role="status" aria-live="polite"></p>
+      </form>
+      <h2>Bot signs</h2>
+      <table class="admin-table facts"><tbody id="st-bot"></tbody></table>
+      <div id="st-week"></div>
+      <div id="st-flags"></div>
+      <h2>Net worth and where it came from</h2>
+      <table class="admin-table facts"><tbody id="st-worth"></tbody></table>
+      <div class="seg" id="st-days" role="group" aria-label="Over"><button data-days="1">Day</button><button data-days="7" class="on">Week</button><button data-days="30">Month</button></div>
+      <div id="st-line"></div>
+      <table class="admin-table facts"><tbody id="st-from"></tbody></table>
+      <div class="st-two"><div><h3>Coins made</h3><table class="admin-table"><thead><tr><th>From</th><th>Coins</th></tr></thead><tbody id="st-in"></tbody></table></div><div><h3>Coins spent</h3><table class="admin-table"><thead><tr><th>On</th><th>Coins</th></tr></thead><tbody id="st-out"></tbody></table></div></div>
+      <h3>Who they dealt with</h3>
+      <table class="admin-table"><thead><tr><th>Player</th><th>Times</th><th>Got from them</th><th>Gave them</th></tr></thead><tbody id="st-partners"></tbody></table>
+      <h3>Movements</h3>
+      <table class="admin-table"><thead><tr><th>When (UTC)</th><th>How</th><th>From</th><th>To</th><th>Given</th><th>Back</th><th>Net</th></tr></thead><tbody id="st-moves"></tbody></table>
+      <h3>Exchange: sold and bought</h3>
+      <table class="admin-table"><thead><tr><th></th><th>Item</th><th>With</th><th>Coins</th></tr></thead><tbody id="st-sales"></tbody></table>
+      <h3>Exchange offers now</h3>
+      <table class="admin-table"><thead><tr><th></th><th>Item</th><th>Done</th><th>Price each</th><th>State</th><th>Made (UTC)</th></tr></thead><tbody id="st-offers"></tbody></table>
+      <details><summary>What they own, most valuable first</summary><table class="admin-table"><thead><tr><th>Item</th><th>Where</th><th>Worth</th></tr></thead><tbody id="st-top"></tbody></table></details>
+      <details><summary>Coins since the character began</summary><p class="hint">The game's own count, from before this page too. A sale to the game's stock can stand in both exchange lines.</p><table class="admin-table"><thead><tr><th></th><th>What</th><th>Coins</th></tr></thead><tbody id="st-ledger"></tbody></table></details>
+      <h2>Log</h2>
+      <table class="admin-table"><thead><tr><th>When (UTC)</th><th>Who</th><th>Did</th><th>Until</th><th>Why</th></tr></thead><tbody id="st-log"></tbody></table>
+    </div>
+    <div id="st-all"><table class="admin-table"><thead><tr><th>Player</th><th>Role</th><th>Last login (UTC)</th><th>Created</th><th>State</th><th>Net worth</th></tr></thead><tbody id="st-list"></tbody></table></div>
+  </div>
+
+  <div data-pane="botwatch" hidden>
+    <h2>Flags waiting</h2>
+    <p class="hint">Players who play like a script: for longer than a person can, at every hour, or with too little variation from one hour to the next. The longer a player is watched, the more the signs can say: some need a week. A flag is a reason to look, not proof: watch them in the game or speak to them before you act. Nothing is ever done to a player by itself.</p>
+    <p class="msg" id="bw-msg" role="status" aria-live="polite"></p>
+    <div id="bw-open"></div>
+    <h2>Online now</h2>
+    <p class="row"><button class="btn" type="button" id="bw-again">Look again</button></p>
+    <table class="admin-table"><thead><tr><th>Player</th><th>Points</th><th>Signs</th><th>Clicks</th><th>Actions</th><th>No break</th><th>In 24 h</th></tr></thead><tbody id="bw-online"></tbody></table>
+    <h2>Answered</h2>
+    <table class="admin-table"><thead><tr><th>Last seen (UTC)</th><th>Player</th><th>Answer</th><th>By</th><th>Signs</th><th>Note</th></tr></thead><tbody id="bw-answered"></tbody></table>
+    <details><summary>Settings</summary><div id="set-bots"></div></details>
+  </div>
+
+  <div data-pane="gold" hidden>
+    <h2>Gold</h2>
+    <p class="hint">Everything is valued at the exchange's guide prices. Net worth is the bank, what is carried and worn, and exchange offers, noted at login, logout and once an hour. Pick a player to see where theirs came from.</p>
+    <p class="msg" id="gd-msg" role="status" aria-live="polite"></p>
+    <div class="seg" id="gd-days" role="group" aria-label="Over"><button data-days="1">Day</button><button data-days="7" class="on">Week</button><button data-days="30">Month</button></div>
+    <table class="admin-table facts"><tbody id="gd-facts"></tbody></table>
+    <h2>Movements, most one-sided first</h2>
+    <form id="gd-find" class="admin-form" novalidate>
+      <div class="admin-row">
+        <label>Kind<select id="gd-kind"><option value="">All</option></select></label>
+        <label>Worth at least<input id="gd-least" type="number" min="0" step="1" value="0"></label>
+        <button class="btn" type="submit">Show</button>
+      </div>
+    </form>
+    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>How</th><th>From</th><th>To</th><th>Given</th><th>Back</th><th>Net</th></tr></thead><tbody id="gd-moves"></tbody></table>
+    <h2>Richest</h2>
+    <table class="admin-table"><thead><tr><th>Player</th><th>Net worth</th><th>Coins</th><th>Change</th><th>Seen (UTC)</th></tr></thead><tbody id="gd-rich"></tbody></table>
+    <h2>Rose the most</h2>
+    <table class="admin-table"><thead><tr><th>Player</th><th>Net worth</th><th>Coins</th><th>Change</th><th>Seen (UTC)</th></tr></thead><tbody id="gd-risen"></tbody></table>
+    <div class="st-two"><div><h2>Coins made, everyone</h2><table class="admin-table"><thead><tr><th>From</th><th>Coins</th></tr></thead><tbody id="gd-in"></tbody></table></div><div><h2>Coins spent, everyone</h2><table class="admin-table"><thead><tr><th>On</th><th>Coins</th></tr></thead><tbody id="gd-out"></tbody></table></div></div>
+    <details><summary>Settings</summary><div id="set-gold"></div></details>
+  </div>
+<script src="/static/staff-tools.js" defer></script>
 
   <div data-pane="controls" hidden>
     <p class="hint">Every staff and developer control, read from the world's own lists. Each use goes in the audit log with who did it.</p>

@@ -176,6 +176,7 @@ object ServerConfigParser {
         ServerConstants.CLOSED_ECONOMY_VALUES = data.getBoolean("world.closed_economy_values", false)
         ServerConstants.DG_START_ONE_SET = data.getBoolean("world.dg_start_one_set", false)
         ServerConstants.PLAYER_REPORTS = data.getBoolean("world.player_reports", false)
+        ServerConstants.STAFF_TOOLS = data.getBoolean("world.staff_tools", false)
         ServerConstants.HOLIDAY_SEASONS = data.getBoolean("world.holiday_seasons", false)
         ServerConstants.HOLIDAY_ZONE = data.getString("world.holiday_zone", "")
         ServerConstants.HOLIDAY_EVENT_RANDOMS = data.getBoolean("world.holiday_event_randoms", false)

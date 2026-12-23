@@ -356,6 +356,7 @@ class TradeModule
         val oContainer: Container = getExtension(module.target)!!.container ?: return
 
         PlayerMonitor.logTrade(module.player!!, module.target!!, pContainer, oContainer)
+        platform.live.GoldWatch.passed("trade", module.player, module.target, pContainer, oContainer) // academy: the staff's Gold tab (world.staff_tools)
         platform.bots.BotTrade.completed(module.player!!, module.target!!, pContainer, oContainer) // academy: a trading bot settles with the world's trade budget
         platform.market.CoinFlow.traded(module.player!!, module.target!!, pContainer, oContainer) // academy: coins a person trades with a bot are flow (E-9)
 

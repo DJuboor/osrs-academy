@@ -68,6 +68,11 @@ def test_alchemy_is_read_with_its_suffix_and_rounded_as_the_engine_does():
     assert d.item_lines([bones], {"high": "3"}, {}) == [("alch", "high alchemy gives 1 coin, not 3")]
 
 
+def test_alchemy_goes_by_the_items_own_value_not_the_one_it_trades_at():
+    hat = {"slug": "item/santa-hat", "kind": "item", "name": "Santa hat", "facts": {"value": 13_500_000, "cost": 160}}
+    assert d.item_lines([hat], {"high": "96", "low": "64"}, {}) == []
+
+
 def test_a_farming_article_stating_a_growth_time_gets_this_worlds():
     # Given a herb seed's article saying how long it grows, Then its note gives the world's stage and whole growth time
     lines = d.note("Ranarr seed", "Plant it with [[Farming]].", "After about 70 minutes it should be ready to harvest.", {}, "item",
