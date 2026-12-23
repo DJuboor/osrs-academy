@@ -51,6 +51,12 @@ public interface Client
 		return isInInstancedRegion() ? java.util.List.of() : java.util.List.of(tile);
 	}
 
+	/** The map tile a scene tile is a copy of, the other way round from sceneCopies; outside an instance, the tile itself. */
+	default net.runelite.api.coords.WorldPoint sceneSource(net.runelite.api.coords.WorldPoint tile)
+	{
+		return tile;
+	}
+
 	/** WildernessZone.show opens the level overlay, except in safe halls inside the same map region. */
 	default boolean isInWilderness()
 	{

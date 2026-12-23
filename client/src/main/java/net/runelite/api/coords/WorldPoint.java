@@ -51,10 +51,10 @@ public class WorldPoint
 		return new WorldPoint((x >>> 7) + client.getBaseX(), (y >>> 7) + client.getBaseY(), plane);
 	}
 
-	/** 530 instances are not mapped back to their template: the point as it is. */
+	/** In an instance, the map tile this one is a copy of: a mark kept there is found again in the next copy. */
 	public static WorldPoint fromLocalInstance(Client client, LocalPoint localPoint)
 	{
-		return fromLocal(client, localPoint);
+		return client.sceneSource(fromLocal(client, localPoint));
 	}
 
 	public static WorldPoint fromScene(Client client, int x, int y, int plane)
