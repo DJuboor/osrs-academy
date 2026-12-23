@@ -485,7 +485,7 @@ class BASession(val wave: Int) {
         if (stunned(npc)) { sendMessage(p, "It's stunned: it can't eat until it comes round."); return false }
         val right = BarbAssault.POISON_FOOD[correct[Channel.POISON.ordinal]] == food
         removeItem(p, food)
-        animate(p, 5390)
+        animate(p, 832) // holding it out; 5390 is the Penance healer's own attack, on its own skeleton
         if (!right) {
             if (wave < 10) wrongPoison++
             sendMessage(p, "<col=ff0000>That's the wrong type of poisoned food to use! Penalty!")

@@ -275,6 +275,7 @@ class BarbarianAssaultTest {
             assertEquals(1, s.wrongPoison)
             assertTrue(s.poisonHealer(p, healer, right))
             assertEquals(8, s.poison[healer])
+            assertEquals(setOf(0), skeletons(p.animator.animation.id), "feeding it is a person's move, not the Penance's")
         }
     }
 
