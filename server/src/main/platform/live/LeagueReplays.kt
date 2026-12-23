@@ -368,14 +368,23 @@ object LeagueReplays {
         shot(p)?.let { flying.add(it) }
     }
 
+    private val splats = java.util.concurrent.ConcurrentLinkedQueue<Map<String, Any?>>()
+
+    /** Graphics.send: a graphic on a tile as clients get it (its spot animation, height, and the client cycles until it
+     *  shows), kept as [projectile]s are. */
+    @JvmStatic fun splat(g: core.game.world.update.flag.context.Graphics, at: core.game.world.map.Location) {
+        if (scenes.isNotEmpty()) splats.add(linkedMapOf("id" to g.id, "x" to at.x, "y" to at.y, "z" to at.z, "h" to g.height, "delay" to g.delay))
+    }
+
     /** A projectile as clients get it, as a replay and the live map keep it; null for one from nowhere. */
     internal fun shot(p: core.game.node.entity.impl.Projectile): Map<String, Any?>? {
         val from = p.sourceLocation ?: return null
         val to = p.endLocation ?: p.victim?.location
         fun who(e: core.game.node.entity.Entity?) = when (e) { null -> null; is Player -> Live.key(e); else -> "#${e.index}" }
-        return linkedMapOf("id" to p.projectileId, "x" to from.x, "y" to from.y, "z" to from.z, "toX" to to?.x, "toY" to to?.y,
+        return linkedMapOf<String, Any?>("id" to p.projectileId, "x" to from.x, "y" to from.y, "z" to from.z, "toX" to to?.x, "toY" to to?.y,
             "from" to who(p.source), "at" to who(p.victim), "startH" to p.startHeight, "endH" to p.endHeight, "delay" to p.startDelay,
             "speed" to p.speed, "angle" to p.angle, "distance" to p.distance)
+            .also { if (p.asideX != 0 || p.asideY != 0) it["aside"] = listOf(p.asideX, p.asideY) } // half tiles off its source's middle
     }
 
     /** Changed scores only. A graded replay follows its tape even when it has no score data. */
@@ -500,16 +509,17 @@ object LeagueReplays {
     /** Feed.capture's tick, on the game thread: each scene's frame. */
     fun tick(online: List<Player>) {
         val shot = generateSequence { flying.poll() }.toList()
+        val splat = generateSequence { splats.poll() }.toList()
         if (scenes.isEmpty()) return
         val byName = online.associateBy { Live.key(it) }
-        for (s in scenes.values) if (s.count < minOf(MAX_SCENE_FRAMES, s.stopAt)) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot) }
+        for (s in scenes.values) if (s.count < minOf(MAX_SCENE_FRAMES, s.stopAt)) s.seats.mapNotNull { byName[it] }.takeIf { it.isNotEmpty() }?.let { frame(s, it, online, shot, splat) }
     }
 
     private fun near(a: core.game.world.map.Location, b: core.game.world.map.Location) = a.z == b.z && Math.abs(a.x - b.x) <= RADIUS && Math.abs(a.y - b.y) <= RADIUS
 
     /** One tick of [s]: [seated] (its seats online), the players of [online] near any of them, and the NPCs near them (a
      *  boss task's bystanders only those in its room: [room]). */
-    internal fun frame(s: Scene, seated: List<Player>, online: List<Player>, shot: List<Map<String, Any?>> = emptyList()) {
+    internal fun frame(s: Scene, seated: List<Player>, online: List<Player>, shot: List<Map<String, Any?>> = emptyList(), splat: List<Map<String, Any?>> = emptyList()) {
         val room = room(seated)
         val tape = platform.rl.Playback.view(s.seats)
         if (s.meta["tape"] == true) {
@@ -545,6 +555,7 @@ object LeagueReplays {
             // a shot that starts or lands near a seat: a big boss's leave its middle, past the scene's edge (Zuk's)
             "p" to shot.filter { p -> seated.any { near(it.location, core.game.world.map.Location.create(p["x"] as Int, p["y"] as Int, p["z"] as Int)) ||
                 p["toX"] != null && near(it.location, core.game.world.map.Location.create(p["toX"] as Int, p["toY"] as Int, p["z"] as Int)) } }.map(::home).ifEmpty { null },
+            "g" to splat.filter { g -> seated.any { near(it.location, core.game.world.map.Location.create(g["x"] as Int, g["y"] as Int, g["z"] as Int)) } }.map(::home).ifEmpty { null },
             "k" to kits.ifEmpty { null }, "s" to score(s, seated), "f" to standards(s), "m" to mouths(s), "doors" to when {
                 s.meta["task"] != "castle-wars" -> null
                 platform.rl.Playback.plays(s.seats) -> platform.rl.Playback.doors(s.seats)

@@ -4,7 +4,7 @@
 == What it does ==
 * '''Against monsters''': a ranged hit you are praying against does 0 damage. The [[Kalphite King]] and the [[Rise of the Six]] brothers' hits are only halved, and some bosses' specials ignore prayer.
 * '''Against players''': a ranged hit you are praying against does 40% less (60% of the roll, rounded down). An enchanted bolt's effect that takes a share of the target's hitpoints (ruby's) is not cut.
-* The hit is rolled, and the prayer read, in the tick the attack goes out, except [[TzTok-Jad]]'s and [[JalTok-Jad]]'s ranged attack, read as it lands 4 ticks after he starts it. See [[Prayer flicking]].
+* The hit is rolled, and the prayer read, in the tick the attack goes out, except [[TzTok-Jad]]'s ranged attack, read as it lands 4 ticks after he starts it, and [[JalTok-Jad]]'s, read 3 ticks after he starts it. See [[Prayer flicking]].
 * A [[Dragon scimitar]] special that lands on a player switches their protection prayers off.
 
 == Drain ==

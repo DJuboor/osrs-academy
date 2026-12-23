@@ -2,6 +2,7 @@ package content.minigame.inferno
 
 import core.api.addItemOrDrop
 import core.api.addScenery
+import core.api.animateScenery
 import core.api.getAttribute
 import core.api.lock
 import core.api.removeAttribute
@@ -20,6 +21,7 @@ import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.build.LandscapeParser
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.map.zone.MapZone
@@ -27,6 +29,7 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
 import core.game.world.map.zone.ZoneRestriction
 import core.game.world.map.zone.impl.MultiwayCombatZone
+import core.game.world.update.flag.chunk.ObjectUpdateFlag
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 
@@ -74,6 +77,11 @@ object Inferno {
 
     /** The rocky support's loc at 100, 75, 50 and 25% of its hitpoints. */
     const val SUPPORT_LOC = 63400
+    /** TzKal-Zuk's prison: its east wall and its west, as they stand, as they fall ([seq] 7559 and 7560) and fallen, on
+     *  [ZukFight.WALLS]. */
+    val WALLS = listOf(63408, 63409)
+    val WALLS_FALLING = listOf(63404, 63405)
+    val WALLS_FALLEN = listOf(63406, 63407)
     const val EXIT = 63410
     const val GLYPH_LOC = 63411
     const val MOUTH = 63412
@@ -96,6 +104,15 @@ object Inferno {
     const val AK_MAGIC = 2505
     const val SPLIT_MAGIC = 2506
     const val MEJRAH_BALL = 2507
+    // 530's own, OSRS's by the same ids: Jad's fireball (its launch, then its head, middle and tail), his rock, a fire's
+    // hit, a healer's heal, and Jal-MejJak's lava in flight and as it lands (the Chaos Temple's in OSRS)
+    const val FIRE_SPIT_LAUNCH = 447
+    const val FIRE_SPIT = 448
+    const val ROCK_SMASH = 451
+    const val FIRE_IMPACT = 157
+    const val HEAL = 444
+    const val LAVA = 660
+    const val LAVA_LANDS = 659
 
     /** OSRS seq [osrs] as this cache has it (the cache tool's infernoSeq). */
     fun seq(osrs: Int): Int = when (osrs) {
@@ -103,6 +120,8 @@ object Inferno {
         2863 -> 11958
         2867 -> 11959
         2868 -> 11960
+        2864 -> 11967
+        2866 -> 11968
         else -> error("no Inferno seq for OSRS $osrs")
     }
 
@@ -477,7 +496,13 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
     /** A support falls: gone, and (unless Zuk's wave cleared it away) half the hitpoints of anyone beside it. */
     fun collapse(s: Support, hurts: Boolean) {
         if (!supports.remove(s)) return
-        removeScenery(s.loc)
+        // out of the way at once, and off the players' screens once its fall has played
+        val loc = s.loc
+        LandscapeParser.removeScenery(loc)
+        animateScenery(loc, Inferno.seq(7561))
+        GameWorld.Pulser.submit(object : Pulse(COLLAPSE) {
+            override fun pulse(): Boolean { RegionManager.getRegionChunk(loc.location).flag(ObjectUpdateFlag(loc, true)); return true }
+        })
         if (s.npc.isActive) s.npc.clear()
         if (!hurts) return
         fun near(e: Entity): Boolean {
@@ -540,6 +565,8 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
 
     companion object {
         const val RAISED = "academy:inferno:raised"
+        /** Ticks a support's fall plays. */
+        const val COLLAPSE = 2
         /** What a Jal-Zek may raise: never a Nib or a split. */
         val RAISABLE = setOf(Inferno.MEJRAH, Inferno.AK, Inferno.IMKOT, Inferno.XIL, Inferno.ZEK)
     }

@@ -16,6 +16,7 @@
 //! - `["g", who, plot, tool]` gathering clay at a resource plot
 //! - `["u", who, item]` an item eaten or drunk
 //! - `["v", who]` Vengeance cast
+//! - `["l", by, x, y]` a Jal-MejJak's lava ball on its way to a tile (the Inferno's own coordinates)
 
 pub mod boss;
 pub mod caves;
@@ -97,6 +98,7 @@ enum Ev {
     Gather { by: u16, plot: usize, tool: i32 },
     Swing { by: u16, at: i32, style: i8, spell: i16, special: bool, weapon: i32 },
     Hit { to: u16, dmg: i32, kind: i8 },
+    Lava { by: u16, x: i32, y: i32 },
 }
 
 #[derive(Clone, Debug, Default)]
@@ -154,6 +156,11 @@ impl Tape {
     /// A swing going out from actor `by` at `at`.
     pub fn swing(&mut self, by: usize, at: i32, style: i32, spell: i32, special: bool, weapon: i32) {
         self.ev.push(Ev::Swing { by: by as u16, at, style: style as i8, spell: spell as i16, special, weapon });
+    }
+
+    /// A Jal-MejJak's lava ball on its way from actor `by` to a tile.
+    pub fn lava(&mut self, by: usize, at: (i32, i32)) {
+        self.ev.push(Ev::Lava { by: by as u16, x: at.0, y: at.1 });
     }
 
     /// A hitsplat landing on actor `to` (kind: 1 a hit, 2 poison, -1 a splash).
@@ -247,6 +254,9 @@ impl Tape {
                     let sp = special || specials.get(by as usize).copied().unwrap_or(false);
                     let _ = write!(e, "[\"s\",{by},{at},{style},{spell},{},{weapon}]", sp as i32);
                 }
+                Ev::Lava { by, x, y } => {
+                    let _ = write!(e, "[\"l\",{by},{x},{y}]");
+                }
                 Ev::Hit { to, dmg, kind } => {
                     let _ = write!(e, "[\"h\",{to},{dmg},{kind}]");
                 }
@@ -281,7 +291,7 @@ impl Tape {
         for e in &mut self.ev {
             match e {
                 Ev::Swing { by, at, .. } => (*by, *at) = (f(*by as i32) as u16, if *at >= 0 { f(*at) } else { *at }),
-                Ev::Gather { by, .. } | Ev::KingMove { by, .. } => *by = f(*by as i32) as u16,
+                Ev::Gather { by, .. } | Ev::KingMove { by, .. } | Ev::Lava { by, .. } => *by = f(*by as i32) as u16,
                 Ev::Hit { to, .. } => *to = f(*to as i32) as u16,
             }
         }

@@ -197,6 +197,53 @@ class InfernoTest {
         }
     }
 
+    /** JalTok-Jad's ranged and magic: the prayer is read 3 ticks after he starts them, as his rock falls or his fireball leaves
+     *  him, and they land a tick later. */
+    @Test fun jadsPrayerIsReadAsHisRockFallsAndItLandsATickLater() {
+        TestUtils.getMockPlayer("inferno-jad-reads").use { p ->
+            val r = Inferno.enter(p, 67)
+            p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+            p.skills.setStaticLevel(Skills.HITPOINTS, 99)
+            // the overhead on for the third tick alone, then for every tick but it
+            for (right in listOf(true, false)) {
+                val jad = r.spawn(Inferno.ZUK_JAD, r.local(2262, 5340), null)
+                p.location = r.local(2272, 5342)
+                p.skills.lifepoints = 200
+                p.properties.combatPulse.stop()
+                val swing = Jal.swing(jad)
+                do { // his ranged, one that would hurt
+                    val s = BattleState(jad, p)
+                    val lands = swing.swing(jad, p, s)
+                    if (s.style == CombatStyle.RANGE && s.estimatedHit > 0) {
+                        Assertions.assertEquals(4, lands)
+                        p.prayer.reset()
+                        for (t in 1..lands) {
+                            if ((t == Jal.JAD_READS) == right) { if (!p.prayer.get(PrayerType.PROTECT_FROM_MISSILES)) p.prayer.toggle(PrayerType.PROTECT_FROM_MISSILES) } else p.prayer.reset()
+                            TestUtils.advanceTicks(1, false)
+                        }
+                        swing.impact(jad, p, s)
+                        break
+                    }
+                    TestUtils.advanceTicks(Jal.JAD_READS + 1, false)
+                } while (true)
+                Assertions.assertEquals(right, p.impactHandler.impactQueue.none { it.amount > 0 } && p.skills.lifepoints == 200, "the overhead ${if (right) "on" else "off"} as the rock falls")
+                p.impactHandler.impactQueue.clear()
+                jad.clear()
+            }
+            r.end()
+        }
+    }
+
+    @Test fun aJalXilsSpinesLandTwoTicksLateFromEitherShoulder() {
+        TestUtils.getMockPlayer("inferno-xil-delay").use { p ->
+            val r = Inferno.enter(p, InfernoWaves.ZUK_WAVE)
+            p.location = r.local(2270, 5340)
+            val xil = r.spawn(Inferno.ZUK_XIL, p.location.transform(-8, 0, 0), null) // its east edge 6 tiles off
+            Assertions.assertEquals(1 + (3 + 6) / 6 + 2, Jal.swing(xil).swing(xil, p, BattleState(xil, p)))
+            r.end()
+        }
+    }
+
     // ---- TzKal-Zuk fought out ----
 
     /**
@@ -436,12 +483,12 @@ class InfernoTest {
                 val on = live.filter { it.properties.combatPulse.getVictim() === p }
                 val jad = on.firstOrNull { it.id == Inferno.ZUK_JAD }
                 upkeep(p, s, t, when {
-                    // Jad's magic and range are read as they land, 4 ticks on: pray what he just threw; between throws,
+                    // Jad's magic and range are read 3 ticks after he starts them: pray what he just threw; between throws,
                     // beside him, melee (read as it goes out, no time to see it)
                     jad != null -> {
                         val a = Jal.swing(jad).current
                         if (a !== jadSeen) { jadSeen = a; jadAt = t }
-                        if (a != null && a.lands > 0 && t - jadAt <= a.lands) prayerFor(a.style)
+                        if (a != null && a.told && t - jadAt <= Jal.JAD_READS) prayerFor(a.style)
                         else if (CombatStyle.MELEE.swingHandler.canSwing(jad, p) == InteractionType.STILL_INTERACT) PrayerType.PROTECT_FROM_MELEE
                         else prayerFor(a?.style)
                     }

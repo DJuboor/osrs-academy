@@ -80,6 +80,7 @@ public class Graphics {
 	 */
 	public static void send(Graphics graphic, Location l) {
 		RegionManager.getRegionChunk(l).flag(new GraphicUpdateFlag(graphic, l));
+		platform.live.LeagueReplays.splat(graphic, l); // academy: a League replay keeps the graphics its scene's clients see
 	}
 
 	/**

@@ -44,7 +44,7 @@ There is a bank chest, a deposit box and the banker TzHaar-Ket-Yil in Mor Ul Rek
 |-
 | [[Jal-Zek]] || 490 || 220 || 70 magic, 52 melee || Magic; melee up to 52 from beside you. It raises the wave's dead, one at a time, each once, at half their hitpoints.
 |-
-| [[JalTok-Jad]] || 900 || 350 || 113 ranged, magic or melee || Ranged or Magic at random every 8 ticks, melee too from beside you. His ranged and magic land 4 ticks after he starts them, and your prayer counts when they land: the right prayer then makes the hit 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
+| [[JalTok-Jad]] || 900 || 350 || 113 ranged, magic or melee || Ranged or Magic at random every 8 ticks, melee too from beside you. Your prayer counts 3 ticks after he starts a ranged or magic attack, as his rock falls or his fireball leaves him, and the hit lands a tick later: the right prayer then makes it 0. At half his hitpoints he calls his healers, the Yt-HurKot (90 hitpoints): five on wave 67, three otherwise. Each heals him 15 to 24 every 4 ticks until you hit it.
 |-
 | Yt-HurKot || 141 || 90 || 18 melee || Jad's healers. Each heals him 15 to 24 every 4 ticks until you hit it, then fights you in melee.
 |}

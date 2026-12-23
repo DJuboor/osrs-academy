@@ -11,23 +11,53 @@ import core.game.node.entity.impl.Animator.Priority
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 
 /**
- * One of a Jal monster's attacks: its [style], OSRS's max hit, the animation ([Inferno.seq] of OSRS's), the projectile
- * (a spotanim, -1 for none) and, for a hit the protection prayer is read for as it lands rather than as it goes out
- * ([lands]), the ticks it takes to land. OSRS reads most NPCs' prayers as the attack goes out: what the engine's swing does.
+ * One of a Jal monster's attacks: its [style], OSRS's max hit, the animation ([Inferno.seq] of OSRS's) and its spotanims:
+ * the [projectile] (-1 for none), those that [trail] it, the one on the monster as it [start]s, on its target as it falls
+ * on them ([impact]) and on a target it [hurt]s. The projectile shows [leaves] ticks after the swing, as its animation
+ * ends, and flies on [past] ticks after its hit. A hit lands by the style's distance ([lands]) and [late] ticks more, or
+ * always [fixed] ticks on. A [told] attack (JalTok-Jad's ranged and magic) is read for the protection prayer
+ * [Jal.JAD_READS] ticks after its swing; every other as it goes out, which the engine's swing does.
  */
-data class JalAttack(val style: CombatStyle, val max: Int, val anim: Int, val projectile: Int = -1, val start: Int = -1,
-                     val impact: Int = -1, val lands: Int = 0)
+data class JalAttack(val style: CombatStyle, val max: Int, val anim: Int, val projectile: Int = -1, val trail: List<Int> = emptyList(),
+                     val start: Int = -1, val impact: Int = -1, val hurt: Int = -1, val leaves: Int = 1, val past: Int = 0,
+                     val late: Int = 0, val fixed: Int = 0, val told: Boolean = false) {
+    /** Ticks from the swing to its hit, its target [gap] tiles off edge to edge: magic 1 + (1 + gap) / 3 and ranged
+     *  1 + (3 + gap) / 6 (OSRS wiki, Hit delay); a [told] one is thrown as it is read, and lands a tick on at the soonest. */
+    fun lands(gap: Int): Int {
+        if (fixed > 0) return fixed
+        val flight = when (style) { CombatStyle.MAGIC -> 1 + (1 + gap) / 3; CombatStyle.RANGE -> 1 + (3 + gap) / 6; else -> 1 }
+        return if (told) Jal.JAD_READS + maxOf(1, flight - Jal.JAD_READS) else flight + late
+    }
+
+    /** [e]'s attack on [v] as clients see it go out: its animation, its start and what it throws. A projectile's delay and
+     *  speed are the client cycles (30 a tick) it shows and ends on. */
+    fun draw(e: Entity, v: Entity) {
+        e.visualize(Animation(anim, Priority.HIGH), if (start >= 0) Graphics(start) else null)
+        if (projectile < 0) return
+        val end = lands(Inferno.gap(e, v)) + past
+        val from = minOf(leaves, end - 1) * 30
+        for ((k, id) in (listOf(projectile) + trail).withIndex()) {
+            fun shot(side: Int) = Projectile.create(e, v, id, Jal.height(e.id), 36, from + k * TRAIL, end * 30 + k * TRAIL).also { if (side != 0) it.aside(side) }.send()
+            if (id == Inferno.XIL_SPINES) { shot(-1); shot(1) } else shot(0)
+        }
+    }
+
+    companion object {
+        /** Client cycles between the parts of Jad's fireball. */
+        const val TRAIL = 4
+    }
+}
 
 /**
  * A Jal monster's swing: [Jal.pick] chooses the attack as it goes out. One that fights with melee alone needs its target
  * beside it; any other swings from [range] tiles, edge to edge, once it sees its target ([Inferno.sees]), and from under it
- * never. OSRS's max hits stand in place of the level formula's, and accuracy and defence are the style's own rolls. A
- * [JalAttack.lands] attack is read for prayer as it lands, as JalTok-Jad's is.
+ * never. OSRS's max hits stand in place of the level formula's, and accuracy and defence are the style's own rolls.
  */
 class JalSwing(val npc: NPC, val range: Int) : CombatSwingHandler(CombatStyle.RANGE) {
     var current: JalAttack? = null
@@ -35,6 +65,8 @@ class JalSwing(val npc: NPC, val range: Int) : CombatSwingHandler(CombatStyle.RA
     var scan: CombatStyle? = null
     var scanned = false
     private var saw = false
+    /** Whether the last [JalAttack.told] attack met the right prayer as it was read. */
+    private var met = false
     /** Called as a swing lands (a bat's drain, an ImKot's dig timer). */
     var onHit: ((NPC, Entity, JalAttack, Int) -> Unit)? = null
 
@@ -76,11 +108,14 @@ class JalSwing(val npc: NPC, val range: Int) : CombatSwingHandler(CombatStyle.RA
         s.style = a.style
         s.maximumHit = a.max
         s.estimatedHit = if (npc.id == Inferno.NIB || handler(a.style).isAccurateImpact(e, v, a.style)) rollHit(a.max) else 0 // a Jal-Nib never misses
-        if (a.lands > 0) return a.lands
-        if (a.style == CombatStyle.MELEE) return 1
-        // magic lands as OSRS's does (wiki, Hit delay): 1 + (1 + distance) / 3 ticks on, the distance edge to edge in tiles
-        if (a.style == CombatStyle.MAGIC) return 1 + (1 + Inferno.gap(e, v)) / 3
-        return 1 + (3 + Inferno.gap(e, v)) / 6 // and ranged 1 + (3 + distance) / 6
+        if (a.told) GameWorld.Pulser.submit(object : Pulse(Jal.JAD_READS, e, v) {
+            override fun pulse(): Boolean {
+                met = v.hasProtectionPrayer(a.style)
+                if (a.impact >= 0 && v.skills.lifepoints > 0) v.graphics(Graphics(a.impact))
+                return true
+            }
+        })
+        return a.lands(Inferno.gap(e, v))
     }
 
     /**
@@ -99,35 +134,29 @@ class JalSwing(val npc: NPC, val range: Int) : CombatSwingHandler(CombatStyle.RA
     }
 
     override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
-        val a = current ?: return
-        entity.visualize(Animation(a.anim, Priority.HIGH), if (a.start >= 0) Graphics(a.start) else null)
-        if (a.projectile >= 0 && victim != null) {
-            val speed = if (a.lands > 0) a.lands * 30 - 30 else 10 + entity.location.getDistance(victim.location).toInt() * 5
-            Projectile.create(entity, victim, a.projectile, 40, 36, 30, speed).send()
-        }
+        current?.draw(entity, victim ?: return)
     }
 
-    /** A [JalAttack.lands] attack is formatted as it lands (prayer then); every other the engine's way, as it goes out. */
+    /** A [JalAttack.told] attack is formatted as it lands; every other the engine's way, as it goes out. */
     override fun adjustBattleState(entity: Entity, victim: Entity, state: BattleState) {
-        if ((current?.lands ?: 0) > 0) return
+        if (current?.told == true) return
         super.adjustBattleState(entity, victim, state)
     }
 
     override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
-        val a = current ?: return
         val v = victim ?: return
         val s = state ?: return
+        val a = Jal.attack(npc.id, s.style ?: return) ?: return // the swing's own: another may have gone out since
         var hit = s.estimatedHit
-        if (a.lands > 0 && v.hasProtectionPrayer(a.style)) hit = 0
+        if (a.told && met) hit = 0
         if (hit > 0) hit = formatHit(v, hit)
         if (hit > -1) v.impactHandler.handleImpact(entity, hit, a.style, s)
+        if (hit > 0 && a.hurt >= 0) v.graphics(Graphics(a.hurt, 96))
         onHit?.invoke(npc, v, a, hit)
     }
 
     override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
-        val a = current ?: return
-        val v = victim ?: return
-        v.visualize(v.properties.defenceAnimation, if (a.impact >= 0) Graphics(a.impact) else null)
+        victim?.animate(victim.properties.defenceAnimation)
     }
 
     override fun calculateAccuracy(entity: Entity?): Int = handler(current?.style ?: CombatStyle.MELEE).calculateAccuracy(entity)
