@@ -5,6 +5,7 @@ import content.minigame.pestcontrol.PestControlSession;
 import core.game.interaction.MovementPulse;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
+import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.combat.ImpactHandler.HitsplatType;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.impl.PulseType;
@@ -17,6 +18,7 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
+import org.rs09.consts.Sounds;
 import core.tools.RandomFunction;
 
 import static core.api.ContentAPIKt.*;
@@ -26,6 +28,23 @@ import static core.api.ContentAPIKt.*;
  * @author Emperor
  */
 public final class PCSpinnerNPC extends AbstractNPC {
+
+	/**
+	 * The spin and burst of a spinner whose portal fell (seq pest_spinner_explode and its spotanim); what is left of it is gone by the last tick.
+	 */
+	private static final Animation EXPLODE = new Animation(6876, Priority.VERY_HIGH);
+	private static final Graphics EXPLODE_GRAPHICS = Graphics.create(1175);
+	private static final int EXPLODE_TICKS = 6;
+
+	/**
+	 * The tick of it the burst comes at, 1.2 seconds in.
+	 */
+	private static final int BURST_TICK = 2;
+
+	/**
+	 * If the spinner is exploding.
+	 */
+	private boolean exploding;
 
 	/**
 	 * The current session.
@@ -63,7 +82,7 @@ public final class PCSpinnerNPC extends AbstractNPC {
 	@Override
 	public void tick() {
 		super.tick();
-		if (session != null && RandomFunction.RANDOM.nextInt(10) < 2) {
+		if (session != null && !exploding && RandomFunction.RANDOM.nextInt(10) < 2) {
 			NPC portal = session.getPortals()[portalIndex];
 			if (portal.isActive() && portal.getSkills().getLifepoints() > 0) {
 				if (portal.getSkills().getLifepoints() < portal.getSkills().getMaximumLifepoints()) {
@@ -91,26 +110,54 @@ public final class PCSpinnerNPC extends AbstractNPC {
 		}
 		faceTemporary(portal, 1);
 		visualize(new Animation(3911, Priority.HIGH), Graphics.create(658));
+		playGlobalAudio(getLocation(), Sounds.SPINNER_SPIN_808);
 		portal.getSkills().heal(portal.getSkills().getMaximumLifepoints() / 10);
 		((PCPortalNPC) portal).updateLifepoints = true;
 	}
 
 	/**
-	 * Handles the exploding of a spinner.
+	 * Handles the exploding of a spinner whose portal fell: it spins round, then bursts.
 	 */
 	public void explode() {
-		animate(getProperties().getDeathAnimation());
-		for (Player p : RegionManager.getLocalPlayers(location, 1)) {
-			p.getImpactHandler().manualHit(this, 5, HitsplatType.POISON);
-			applyPoison(p, this, 1);
+		if (exploding || DeathTask.isDead(this)) {
+			return;
 		}
+		exploding = true;
+		getProperties().getCombatPulse().stop();
+		getPulseManager().clear();
+		getWalkingQueue().reset();
+		lock(EXPLODE_TICKS + 1);
+		visualize(EXPLODE, EXPLODE_GRAPHICS);
+		playGlobalAudio(getLocation(), Sounds.SPINNER_SPIN_808);
 		GameWorld.getPulser().submit(new Pulse(1, this) {
+			int ticks;
+
 			@Override
 			public boolean pulse() {
+				if (DeathTask.isDead(PCSpinnerNPC.this)) {
+					return true; // killed before it burst
+				}
+				if (++ticks == BURST_TICK) {
+					burst();
+				}
+				if (ticks < EXPLODE_TICKS) {
+					return false;
+				}
 				clear();
 				return true;
 			}
 		});
+	}
+
+	/**
+	 * The burst itself: all beside it are hit and poisoned.
+	 */
+	private void burst() {
+		playGlobalAudio(getLocation(), Sounds.SPINNER_DEATH_806);
+		for (Player p : RegionManager.getLocalPlayers(location, 1)) {
+			p.getImpactHandler().manualHit(this, 5, HitsplatType.POISON);
+			applyPoison(p, this, 1);
+		}
 	}
 
 	@Override

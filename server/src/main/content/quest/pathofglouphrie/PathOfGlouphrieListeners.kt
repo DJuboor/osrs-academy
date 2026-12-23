@@ -327,7 +327,7 @@ class PathOfGlouphrieListeners : InteractionListener {
             return@on true
         }
         on(BOWL, IntType.SCENERY, "sing-glass") { player, _ ->
-            animate(player, Animation(4542))
+            animate(player, Animation(832))
             if (!removeItem(player, SEED)) {
                 sendMessage(player, "You need a small crystal seed to grow something. You can make the bowl sing for fun, though.")
                 return@on true
@@ -343,7 +343,7 @@ class PathOfGlouphrieListeners : InteractionListener {
                 sendMessage(player, "You have nothing made of crystal that the bowl could revert.")
                 return@on true
             }
-            animate(player, Animation(4542))
+            animate(player, Animation(832))
             removeItem(player, item)
             addItem(player, SEED)
             sendMessage(player, "The bowl's loud chant overcharges the crystal, and it reverts to a small crystal seed.")
@@ -410,7 +410,7 @@ class PathOfGlouphrieListeners : InteractionListener {
         on(CHIME, IntType.ITEM, "ring") { player, _ ->
             val tree = Location(2339, 3111, 0)
             if (player.location.withinDistance(tree, 8)) useChimeOnTree(player)
-            else { animate(player, Animation(4542)); sendMessage(player, "The chime rings with a pure, clear note.") }
+            else { animate(player, Animation(3674)); sendMessage(player, "The chime rings with a pure, clear note.") }
             return@on true
         }
 
@@ -461,7 +461,7 @@ class PathOfGlouphrieListeners : InteractionListener {
         when {
             st < MIND_MELD -> sendMessage(player, "You should talk to the tree before trying to interfere with it.")
             st < TREE_HEALED -> PathOfGlouphrieCutscenes.heal(player)
-            else -> { animate(player, Animation(4542)); sendMessage(player, "The chime rings with a pure, clear note.") }
+            else -> { animate(player, Animation(3674)); sendMessage(player, "The chime rings with a pure, clear note.") }
         }
     }
 }
@@ -694,7 +694,7 @@ class WarpedCreatures : NPCBehavior(*ALL) {
         fun vulnerableOf(id: Int) = if (id == 6296) 6297 else 6322 + (id - 6285)
 
         fun cleanse(player: Player, npc: NPC) {
-            animate(player, Animation(4542))
+            animate(player, Animation(3674))
             if (npc.id in IMMUNE) npc.transform(vulnerableOf(npc.id))
             npc.setAttribute(ATTR_LEFT, CLEANSED_TICKS)
             sendMessage(player, "The chime's pure note washes over the creature. It looks a little more vulnerable now.")

@@ -113,7 +113,7 @@ object PathOfGlouphrieCutscenes {
 
     /** The chime rung at Incomitatus: it is cleansed and parts its roots. */
     fun heal(player: Player) = Scene(player, TREE, 0, intArrayOf(35, 37), intArrayOf(35, 35, 35, 39), emptyList(), listOf(
-        act { it.player.faceLocation(it.base.transform(35, 39, 0)); animate(it.player, Animation(4542)); it.timedUpdate(3) },
+        act { it.player.faceLocation(it.base.transform(35, 39, 0)); animate(it.player, Animation(3674)); it.timedUpdate(3) },
         narrate("You feel a wave of relief wash over you and, for a brief second, you feel cries of joy and friendship from all of the spirit trees on Gielinor."),
         act { PathOfGlouphrie.setStage(it.player, PathOfGlouphrie.TREE_HEALED); PathOfGlouphrie.refresh(it.player); it.timedUpdate(3) },
         say(INCOMITATUS, "Thank you. You truly are a friend of spirit trees; a true tree whisperer. Now that my connection with the anima mundi has cleared I sense that my roots have been blocking your path into the caves underground."),

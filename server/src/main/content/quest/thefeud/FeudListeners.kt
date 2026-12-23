@@ -241,7 +241,7 @@ class FeudListeners : InteractionListener {
                 sendMessage(player, "Nothing interesting happens.")
                 return@onUseWith true
             }
-            animate(player, 6352)
+            animate(player, 1877)
             val charmed = RandomFunction.roll(2) // not in any source: half the attempts, as the transcript has a failure
             setAttribute(player, FeudHooks.ATTR_CHARMED, charmed)
             if (charmed && removeItem(player, F.SNAKE_BASKET)) addItem(player, F.SNAKE_BASKET_FULL)

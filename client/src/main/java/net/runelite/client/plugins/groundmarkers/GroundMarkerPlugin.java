@@ -156,15 +156,8 @@ public class GroundMarkerPlugin extends Plugin
 			return;
 		}
 
-		// Personal markers are stored where they were clicked, including inside a copy.
-		// getMapRegions names the source map squares of a dynamic scene.
-		if (client.isInInstancedRegion())
-		{
-			for (int x = client.getBaseX() >> 6; x <= (client.getBaseX() + 103) >> 6; x++)
-				for (int y = client.getBaseY() >> 6; y <= (client.getBaseY() + 103) >> 6; y++)
-					loadPersonal(x << 8 | y);
-		}
-		else for (int regionId : regions) loadPersonal(regionId);
+		// getMapRegions names the source map squares of a dynamic scene, where its markers are stored
+		for (int regionId : regions) loadPersonal(regionId);
 
 		for (int regionId : regions)
 		{
@@ -182,7 +175,8 @@ public class GroundMarkerPlugin extends Plugin
 		for (GroundMarkerPoint point : getPoints(regionId))
 		{
 			WorldPoint worldPoint = WorldPoint.fromRegion(point.getRegionId(), point.getRegionX(), point.getRegionY(), point.getZ());
-			points.add(new ColorTileMarker(worldPoint, point.getColor(), point.getLabel()));
+			for (WorldPoint tile : client.sceneCopies(worldPoint))
+				points.add(new ColorTileMarker(tile, point.getColor(), point.getLabel()));
 		}
 	}
 
@@ -222,7 +216,9 @@ public class GroundMarkerPlugin extends Plugin
 		if (hotKeyPressed && menuAction == MenuAction.WALK)
 		{
 			// a walk entry's params are its scene tile, as on OSRS
-			final WorldPoint worldPoint = WorldPoint.fromScene(client, event.getMenuEntry().getParam0(), event.getMenuEntry().getParam1(), client.getPlane());
+			// In an instance the marker belongs to the map tile it copies: the next copy (another Barbarian Assault wave) is laid elsewhere
+			final WorldPoint worldPoint = client.sceneSource(
+				WorldPoint.fromScene(client, event.getMenuEntry().getParam0(), event.getMenuEntry().getParam1(), client.getPlane()));
 			final int regionId = worldPoint.getRegionID();
 			var regionPoints = getPoints(regionId);
 			var existingOpt = regionPoints.stream()

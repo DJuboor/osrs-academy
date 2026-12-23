@@ -42,7 +42,6 @@ class BAInterfaces : InterfaceListener {
                 // each target's row reads Poison (green), Explosive (red), Stun (blue)
                 s.fire(p, intArrayOf(1, 0, 2)[button - first], kind)
             }
-            launcherCounts(p, s)
             return@on true
         }
         on(SHOP) { p, _, _, button, _, _ ->
@@ -150,7 +149,8 @@ class BAInterfaces : InterfaceListener {
             launcherCounts(p, s)
         }
 
-        private fun launcherCounts(p: Player, s: BASession) {
+        /** The eggs left, on the launcher's screen: when it opens, and again whenever anybody loads or fires one. */
+        fun launcherCounts(p: Player, s: BASession) {
             // per target the counts read poison (green), explosive (red), stun (blue); 69 is the omega eggs
             for (col in 0 until 4) {
                 setInterfaceText(p, "${s.stock[1]}", LAUNCHER, 57 + col * 3)
@@ -357,7 +357,7 @@ class BAInterfaces : InterfaceListener {
             "Attacker" to arrayOf("The attacker fights the Penance fighters and rangers. They're only hurt by one style at a time: controlled, accurate, aggressive or defensive; bronze, iron, steel or mithril arrows; wind, water, earth or fire spells.",
                 "Your collector calls the style. Hit them wrong and you'll take the blow yourself, and the team loses honour. You call the egg colour to your collector."),
             "Defender" to arrayOf("The defender stops the runners getting to the lure cave in the south wall. Drop the bait your healer calls - tofu, worms or crackers - by the traps, and a runner that eats it there dies.",
-                "Bait dropped on the wrong call makes them sick and sends them north. A trap takes two runners, then you fix it. You call the poisoned food to your healer."),
+                "Bait dropped on the wrong call makes them sick and sends them north. A trap takes two runners, then you fix it with a hammer and a log from the north of the arena. You call the poisoned food to your healer."),
             "Collector" to arrayOf("The collector picks up the eggs the Penance drop, but only the colour the attacker calls. Pick the wrong one up and it explodes in your hands!",
                 "Load red, green and blue eggs into the egg launchers on the hills. You call the attack style to your attacker."),
             "Healer" to arrayOf("The healer kills the Penance healers with poisoned food: tofu, worms or meat, whichever the defender calls. Use it on them. The wrong food costs the team honour.",
