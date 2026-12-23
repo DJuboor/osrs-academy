@@ -13,7 +13,7 @@ import java.util.Random
  * from the cavern floor under Iban's walkways.
  */
 
-/** A ten by ten grid; each player has their own safe path, the same every time, and any other stone drops them. */
+/** A grid of five by five stones, ten tiles by ten; each player has their own safe path, the same every time, and any other stone drops them. */
 class UndergroundPassGrid : MapArea {
     override fun defineAreaBorders() = arrayOf(ZoneBorders(2467, 9673, 2476, 9682))
 
@@ -35,26 +35,26 @@ class UndergroundPassGrid : MapArea {
         private val paths = HashMap<String, Set<Location>>()
 
         /**
-         * The east column is safe to step onto and the west column safe to walk along to the lever; between them, from
-         * the path's own row, a walk west with at most three sideways steps. The same for a player every time, different
-         * between players.
+         * The path is of whole stones, as they look: five by five, each two tiles across, from a stone of the east side
+         * west with at most three sideways steps. The east column of tiles is safe to step onto and the west column safe
+         * to walk along to the lever. The same for a player every time, different between players.
          */
         fun pathFor(player: Player): Set<Location> = paths.getOrPut(player.name) {
             val rnd = Random(player.name.hashCode().toLong())
             val safe = HashSet<Location>()
             for (y in 9673..9682) { safe.add(Location(2476, y, 0)); safe.add(Location(2467, y, 0)) }  // both edges: on, and along to the lever
-            var x = 2476
-            var y = 9673 + rnd.nextInt(10)
+            var column = 0
+            var row = rnd.nextInt(5)
             var sideways = 0
-            while (x > 2467) {
+            while (true) {
+                for (x in 0..1) for (y in 0..1) safe.add(Location(2475 - 2 * column + x, 9673 + 2 * row + y, 0))
                 val r = rnd.nextInt(10)
                 when {
-                    r < 7 || sideways >= 3 -> x--
-                    r < 9 && y > 9673 -> { y--; sideways++ }
-                    y < 9682 -> { y++; sideways++ }
-                    else -> x--
+                    r < 6 || sideways >= 3 -> if (++column == 5) break
+                    r < 8 && row > 0 -> { row--; sideways++ }
+                    row < 4 -> { row++; sideways++ }
+                    else -> if (++column == 5) break
                 }
-                safe.add(Location(x, y, 0))
             }
             safe
         }
