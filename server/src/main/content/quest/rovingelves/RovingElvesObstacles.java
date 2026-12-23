@@ -7,8 +7,10 @@ import core.game.interaction.OptionHandler;
 import core.game.node.Node;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
+import core.game.node.scenery.Scenery;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
+import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
 import java.util.Arrays;
@@ -53,7 +55,7 @@ public final class RovingElvesObstacles extends OptionHandler {
 
 	private final Location LEAF_TRAP_CLIMB = new Location(2274, 3172, 0);
 
-	private final List<Integer> illegalJumpsY = Arrays.asList(3174);
+	private static final int LEAF_MIDDLE = 3924, LEAF_EDGE = 3925;
 	private static final List<Integer> DENSE_FOREST = Arrays.asList(3937, 3938, 3939, 3998, 3999);
 
 	private Location nodeCenter(Node node){
@@ -78,6 +80,26 @@ public final class RovingElvesObstacles extends OptionHandler {
 		return this;
 	}
 
+
+	/**
+	 * Where a jump over the leaf trap [leaf] is part of starts and lands for a player at [from]. The trap is a cross three
+	 * tiles long each way with trees at two of its ends, so the jump is along the way that has ground at both ends,
+	 * whichever leaf was clicked.
+	 */
+	public static Location[] leafJump(Location from, Location leaf) {
+		Location middle = leaf;
+		for (Direction d : new Direction[] { Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST }) {
+			Scenery o = RegionManager.getObject(leaf.transform(d, 1));
+			if (o != null && o.getId() == LEAF_MIDDLE) middle = o.getLocation();
+		}
+		Location north = middle.transform(Direction.NORTH, 2), south = middle.transform(Direction.SOUTH, 2);
+		if (!RegionManager.isClipped(north) && !RegionManager.isClipped(south))
+			return from.getY() > middle.getY() ? new Location[] { north, south } : new Location[] { south, north };
+		Location east = middle.transform(Direction.EAST, 2), west = middle.transform(Direction.WEST, 2);
+		if (!RegionManager.isClipped(east) && !RegionManager.isClipped(west))
+			return from.getX() > middle.getX() ? new Location[] { east, west } : new Location[] { west, east };
+		return null;
+	}
 
 	@Override
 	public boolean handle(final Player player, Node node, String option) {
@@ -188,29 +210,11 @@ public final class RovingElvesObstacles extends OptionHandler {
 								nodeCenter(node).transform(FOREST_WEST), OVER, 25, 0, null);
 				}
 				break;
-			// Leaf Trap Center
-			case 3924:
-				if(!illegalJumpsY.contains(player.getLocation().getY())){
-					if (isNorthOrSouth) {
-						AgilityHandler.forceWalk(player, -1, node.getLocation().transform(NORTH_SOUTH,-1),
-								node.getLocation().transform(NORTH_SOUTH, 2), LEAF_TRAP, 25, 0, LEAF_SUCCESS_MSG);
-					} else {
-						AgilityHandler.forceWalk(player, -1, node.getLocation().transform(EAST_WEST,-2),
-								node.getLocation().transform(EAST_WEST, 2), LEAF_TRAP, 25, 0, LEAF_SUCCESS_MSG);
-					}
-				}
-				break;
-			// Leaf Trap Edges
-			case 3925:
-				if(!illegalJumpsY.contains(node.getLocation().getY())){
-					if (!isNorthOrSouth) {
-						AgilityHandler.forceWalk(player, -1, node.getLocation().transform(NORTH_SOUTH,-1),
-								node.getLocation().transform(NORTH_SOUTH, 3), LEAF_TRAP, 25, 0, LEAF_SUCCESS_MSG);
-					} else {
-						AgilityHandler.forceWalk(player, -1, nodeCenter(node).transform(EAST_WEST,-1),
-								node.getLocation().transform(EAST_WEST, 3), LEAF_TRAP, 25, 0, LEAF_SUCCESS_MSG);
-					}
-				}
+			// Leaf Trap: its middle and its four edges
+			case LEAF_MIDDLE:
+			case LEAF_EDGE:
+				Location[] jump = leafJump(player.getLocation(), node.getLocation());
+				if (jump != null) AgilityHandler.forceWalk(player, -1, jump[0], jump[1], LEAF_TRAP, 25, 0, LEAF_SUCCESS_MSG);
 				break;
 			case 3927:
 				player.teleport(LEAF_TRAP_CLIMB);
