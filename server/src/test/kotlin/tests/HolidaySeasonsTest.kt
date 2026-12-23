@@ -51,6 +51,7 @@ import org.junit.jupiter.api.Test
 import org.rs09.consts.Items
 import platform.clock.GameClock
 import platform.live.GameFeed
+import platform.market.HolidayValues
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -333,6 +334,40 @@ class HolidaySeasonsTest {
         val ids = Seasons.RARE_ITEMS + listOf(962, 1961, 1962, 11027) + ItemDefinition.forId(1050).noteId
         for (id in ids) { assertTrue(Seasons.closed(id), "$id"); assertFalse(GrandExchange.addBotOffer(id, 1), "$id") }
         for (id in listOf(1420, 1039 + 1000, 4151, 995, 14659)) assertFalse(Seasons.closed(id), "$id")
+    }
+
+    @Test fun theTradeableRaresHaveTheirPricesAndAreAlchedForNoMore() {
+        assertEquals(Seasons.RARE_ITEMS.filter { ItemDefinition.forId(it).isTradeable }.toSet(), HolidayValues.PRICES.keys)
+        GEDB.init("ge_test.db")
+        val before = HolidayValues.PRICES.keys.associateWith { ItemDefinition.forId(it).value }
+        val alch = HolidayValues.PRICES.keys.associateWith { ItemDefinition.forId(it).getAlchemyValue(true) }
+        try {
+            HolidayValues.apply()
+            HolidayValues.resetGuides()
+            for ((id, price) in HolidayValues.PRICES) {
+                assertEquals(price, core.game.ge.PriceIndex.getValue(id), "$id")
+                assertEquals(alch[id], ItemDefinition.forId(id).getAlchemyValue(true), "$id")
+                val shop = TestUtils.getMockShop("general", true, false).getGPSell(Item(id), 0, 0)
+                assertTrue(shop < 1000, "a shop pays $shop for $id")
+            }
+        } finally {
+            before.forEach { (id, v) -> ItemDefinition.forId(id).value = v; ItemDefinition.forId(ItemDefinition.forId(id).noteId).value = v }
+            File(ServerConstants.GRAND_EXCHANGE_DATA_PATH!!, "holiday-values-version").delete()
+        }
+    }
+
+    @Test fun aGeneralStoreRefusesARareAndTakesTheRest() {
+        val shop = TestUtils.getMockShop("general", true, false, Item(Items.BUCKET_1925, 5))
+        person("hs-store").use { p ->
+            shop.openFor(p)
+            p.inventory.add(Item(1048)); p.inventory.add(Item(Items.IRON_DAGGER_1203))
+            assertEquals(-1, shop.getSellPrice(p, p.inventory.getSlot(Item(1048))).second.amount)
+            shop.sell(p, p.inventory.getSlot(Item(1048)), 1)
+            assertEquals(1, amountInInventory(p, 1048))
+            assertEquals(Items.COINS_995, shop.getSellPrice(p, p.inventory.getSlot(Item(Items.IRON_DAGGER_1203))).second.id)
+            ServerConstants.HOLIDAY_SEASONS = false
+            assertEquals(Items.COINS_995, shop.getSellPrice(p, p.inventory.getSlot(Item(1048))).second.id, "as before with the seasons off")
+        }
     }
 
     @Test fun theLogListsTheRaresUnderHoliday() {

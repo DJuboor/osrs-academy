@@ -106,6 +106,9 @@ object Seasons {
     @JvmStatic fun closed(id: Int): Boolean =
         on && unnoted(id).let { it in RARE_ITEMS || it in KIN || it in CollectionLog.REWARDS }
 
+    /** With the seasons on, whether [id] (noted or not) is one of the seasons' rares. */
+    @JvmStatic fun rare(id: Int): Boolean = on && unnoted(id) in RARE_ITEMS
+
     /** With the seasons on, whether the Questing shop leaves [item] to its holiday. */
     @JvmStatic fun fromHoliday(item: Int): Boolean = on && (item in RARE_ITEMS || SETS.values.any { item in it })
 
