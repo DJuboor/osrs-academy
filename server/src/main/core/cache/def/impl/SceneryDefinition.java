@@ -538,6 +538,10 @@ public class SceneryDefinition extends Definition<Scenery> {
 			//	SystemLogger.logErr("Could not load object definitions for id " + objectId + " - no definitions found!");
 				return;
 			}
+			// academy: OSRS's "Reset-wave" (2014) on Barbarian Assault's wave 1 door, after the cache's own Pass; the client's LocTypeList adds the same
+			if (objectId == 20199 && def.options[1] == null) {
+				def.options[1] = "Reset-wave";
+			}
 			SceneryDefinition.getDefinitions().put(objectId, def);
 			data = null;
 		}

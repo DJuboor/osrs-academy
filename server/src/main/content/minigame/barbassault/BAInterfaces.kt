@@ -64,30 +64,26 @@ class BAInterfaces : InterfaceListener {
         on(RECRUIT) { p, _, _, button, _, _ ->
             if (!isOpen(p, RECRUIT)) return@on true
             when (button) {
-                8, 9 -> setAttribute(p, ROLE_PICK, Role.ATTACKER.ordinal)
-                10, 11 -> setAttribute(p, ROLE_PICK, Role.DEFENDER.ordinal)
-                12, 13 -> setAttribute(p, ROLE_PICK, Role.COLLECTOR.ordinal)
-                14, 15 -> setAttribute(p, ROLE_PICK, Role.HEALER.ordinal)
-                16, 17 -> {
-                    val r = getAttribute(p, ROLE_PICK, -1)
-                    if (r < 0) { sendMessage(p, "Please select a role!"); return@on true }
-                    BALobby.answer(p, Role.values()[r])
-                    return@on true
-                }
-                7, 18 -> { BALobby.answer(p, null); return@on true }
+                8, 9 -> BALobby.pick(p, Role.ATTACKER)
+                10, 11 -> BALobby.pick(p, Role.DEFENDER)
+                12, 13 -> BALobby.pick(p, Role.COLLECTOR)
+                14, 15 -> BALobby.pick(p, Role.HEALER)
+                16, 17 -> BALobby.answer(p, true)
+                7, 18 -> BALobby.answer(p, false)
             }
-            getAttribute(p, ROLE_PICK, -1).takeIf { it >= 0 }?.let { setInterfaceText(p, "Please select a role!<br>Current Role: ${Role.values()[it].title}", RECRUIT, 44) }
             return@on true
         }
         on(LEADER) { p, _, _, button, _, _ ->
             if (!isOpen(p, LEADER)) return@on true
             when (button) {
-                2, 3 -> closeInterface(p)
-                4, 35 -> closeInterface(p)
-                27 -> BALobby.kick(p, 0)
-                28 -> BALobby.kick(p, 1)
-                29 -> BALobby.kick(p, 2)
-                47 -> BALobby.kick(p, 3)
+                2, 3 -> { BALobby.decide(p, false); return@on true }
+                4, 35 -> { BALobby.decide(p, true); return@on true }
+                // the red crosses beside the second to the fifth name, top to bottom
+                47 -> BALobby.kick(p, 0)
+                27 -> BALobby.kick(p, 1)
+                28 -> BALobby.kick(p, 2)
+                29 -> BALobby.kick(p, 3)
+                else -> return@on true
             }
             BALobby.teamOf(p)?.let { leaderScreen(p, it) }
             return@on true
@@ -134,7 +130,6 @@ class BAInterfaces : InterfaceListener {
         const val CONFIRM = 213
         private const val PICK = "ba:shop-pick"
         private const val ROOM_SENT = "ba:room-sent"
-        private const val ROLE_PICK = "ba:role-pick"
         /** The reward shop's clickable rows, top to bottom: four level-ups, then [BARewards.NAMES]' items. */
         val ROWS = intArrayOf(81, 90, 97, 104, 111, 118, 125, 132, 139, 146, 153, 160, 167, 174, 181, 188)
 
@@ -206,27 +201,39 @@ class BAInterfaces : InterfaceListener {
             }
         }
 
+        /** The recruit's screen: the team, the role they have picked, and once they accept, that it is the leader's turn. */
         fun recruitScreen(p: Player, t: BATeam) {
-            openInterface(p, RECRUIT)
-            removeAttribute(p, ROLE_PICK)
-            setInterfaceText(p, "Waiting for ${t.leader.username} to accept...", RECRUIT, 22)
-            fillTeam(p, RECRUIT, t, 28, 39)
+            if (!isOpen(p, RECRUIT)) openInterface(p, RECRUIT)
+            val offer = t.offer
+            setInterfaceText(p, p.username, RECRUIT, 6)
+            setInterfaceText(p, "", RECRUIT, 19)
+            setInterfaceText(p, "Please select a role!<br>Current Role: ${offer?.role?.title ?: "none"}", RECRUIT, 44)
+            setInterfaceText(p, if (offer?.answered == true) "Waiting for ${t.leader.username} to accept..." else "", RECRUIT, 22)
+            fillTeam(p, RECRUIT, t, 28, intArrayOf(39, 40, 41, 42, 43))
         }
 
+        /** The leader's screen: the team with a cross to remove each, and the recruit's role and level in it while a place is on offer. */
         fun leaderScreen(p: Player, t: BATeam) {
             if (!isOpen(p, LEADER)) openInterface(p, LEADER)
-            fillTeam(p, LEADER, t, 15, 26)
+            val offer = t.offer
+            val role = offer?.role
+            setInterfaceText(p, p.username, LEADER, 1)
+            setInterfaceText(p, if (offer == null) "" else "${offer.target.username} selected role:", LEADER, 5)
+            setInterfaceText(p, if (offer == null) "" else role?.title ?: "Waiting ...", LEADER, 6)
+            setInterfaceText(p, if (offer == null) "" else "Level in role:", LEADER, 45)
+            setInterfaceText(p, if (offer == null) "" else role?.let { "${BarbAssault.level(offer.target, it)}" } ?: "Waiting ...", LEADER, 46)
+            fillTeam(p, LEADER, t, 15, intArrayOf(26, 31, 32, 33, 34))
         }
 
-        /** Names in the first five "none set" rows, roles in the next five, the wave after. */
-        private fun fillTeam(p: Player, iface: Int, t: BATeam, first: Int, waveText: Int) {
-            val members = t.roles.entries.toList()
+        /** Names in the first five "none set" rows, the leader's on top, roles in the next five, and each one's wave (a barbarian's is the team's). */
+        private fun fillTeam(p: Player, iface: Int, t: BATeam, first: Int, waves: IntArray) {
+            val members = t.roles.entries.sortedBy { it.key !== t.leader }
             for (i in 0 until 5) {
                 val e = members.getOrNull(i)
                 setInterfaceText(p, e?.key?.username ?: "none set", iface, first + i)
                 setInterfaceText(p, e?.value?.title ?: "none set", iface, first + 5 + i)
+                setInterfaceText(p, "${e?.key?.let { if (it.isArtificial) t.wave else BarbAssault.wave(it) } ?: 0}", iface, waves[i])
             }
-            setInterfaceText(p, "${t.wave}", iface, waveText)
         }
 
         /** The current team overlay (256): leader then players 1-4, with their roles. */
@@ -239,11 +246,11 @@ class BAInterfaces : InterfaceListener {
             }
         }
 
-        /** The wave room's count of players per wanted role (489), opened with [open], else its lines sent when they changed. */
+        /** The room's count of players per role taken or, in the arrow room, wanted (489), opened with [open], else its lines sent when they changed. */
         fun roomCount(p: Player, wave: Int, open: Boolean) {
-            val inRoom = core.game.world.repository.Repository.players.filter { it.isActive && BarbAssault.roomAt(it.location) == wave }
+            val inRoom = core.game.world.repository.Repository.players.filter { it.isActive && BarbAssault.lobbyRoom(it.location) == wave }
             val counts = IntArray(5)
-            for (o in inRoom) { val r = BALobby.teamOf(o)?.roles?.get(o); counts[r?.ordinal ?: 4]++ }
+            for (o in inRoom) { val r = BALobby.teamOf(o)?.roles?.get(o) ?: BALobby.signedUp[o]; counts[r?.ordinal ?: 4]++ }
             val lines = listOf("# Players in room: ${inRoom.size}") + counts.map { "$it" }
             if (!open && getAttribute<List<String>?>(p, ROOM_SENT, null) == lines) return
             if (open) openOverlay(p, ROOM)

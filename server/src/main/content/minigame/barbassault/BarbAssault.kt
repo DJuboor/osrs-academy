@@ -154,6 +154,12 @@ object BarbAssault {
         return 0
     }
 
+    /** The arrow room, where a team is made for whoever signs up: [lobbyRoom]'s number for it. */
+    const val ARROW_ROOM = 11
+
+    /** The room of the lobby [loc] is in: a wave's (1 to 10), the arrow room, or 0 for the corridors and anywhere else. */
+    fun lobbyRoom(loc: Location): Int = roomAt(loc).takeIf { it > 0 } ?: if (loc.z == 0 && loc.x in 2595..2610 && loc.y in 5271..5278) ARROW_ROOM else 0
+
     // ---- the player's record ----------------------------------------------------------------------------------------
     const val POINT_CAP = 5000
     /** Honour points a level costs, to reach level 2, 3, 4, 5. */

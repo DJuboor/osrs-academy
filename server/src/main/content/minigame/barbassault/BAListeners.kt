@@ -55,11 +55,14 @@ class BAListeners : InteractionListener {
             return@on true
         }
         on(BarbAssault.ROOM_DOORS, IntType.SCENERY, "pass") { p, node -> passDoor(p, node as Scenery); return@on true }
+        on(BarbAssault.ROOM_DOORS[0], IntType.SCENERY, "reset-wave") { p, _ -> resetWave(p); return@on true }
         on(BarbAssault.SCROLL_TABLE, IntType.SCENERY, "take-from") { p, _ ->
             val room = BarbAssault.roomAt(p.location)
             if (room == 0) return@on true
             if (BALobby.teamOf(p)?.let { it.leader !== p } == true) { sendMessage(p, "You are already in someone else's team."); return@on true }
-            if (inInventory(p, BarbAssault.SCROLL)) { sendMessage(p, "You already have a recruitment scroll."); return@on true }
+            // one left over from another team is no use: it is written anew
+            if (inInventory(p, BarbAssault.SCROLL) && BALobby.teamOf(p) != null) { sendMessage(p, "You already have a recruitment scroll."); return@on true }
+            BALobby.takeScroll(p)
             if (addItem(p, BarbAssault.SCROLL)) {
                 BALobby.lead(p, room)
                 sendMessage(p, "You take a recruitment scroll. Use it on other players to recruit them to your team.")
@@ -68,19 +71,23 @@ class BAListeners : InteractionListener {
         }
         on(BarbAssault.WAVE_LADDER, IntType.SCENERY, "climb-down") { p, node -> BALobby.climbDown(p, BarbAssault.roomAt(node.location)); return@on true }
         on(BarbAssault.INFORMATION_SCROLL, IntType.SCENERY, "read") { p, _ ->
-            sendDialogue(p, "To form a team, take a scroll from the table in a wave room and use it on the players you want. Each recruit picks a role. The leader climbs down the ladder when ready; any role left empty is filled by a barbarian.")
+            sendDialogue(p, "To form a team, take a scroll from the table in a wave room and use it on the players you want. Each recruit picks a role. The leader climbs down the ladder when ready; any role left empty is filled by a barbarian. In the room marked with an arrow a team is made for you.")
             return@on true
         }
         on(BarbAssault.BLACKBOARD, IntType.SCENERY, "read") { p, _ -> BAInterfaces.status(p); return@on true }
         on(BarbAssault.STATUES, IntType.SCENERY, "inspect") { p, node -> sendDialogue(p, PLAQUES[node.id - 20164]); return@on true }
 
         // ---- the scroll ------------------------------------------------------------------------------------------
-        on(BarbAssault.SCROLL, IntType.ITEM, "read") { p, _ -> BALobby.showTeam(p); return@on true }
+        on(BarbAssault.SCROLL, IntType.ITEM, "read") { p, _ ->
+            BALobby.showTeam(p)
+            BALobby.teamOf(p)?.takeIf { it.leader === p }?.let { BAInterfaces.leaderScreen(p, it) }
+            return@on true
+        }
         on(BarbAssault.SCROLL, IntType.ITEM, "write-role") { p, _ ->
             choose(p, "Choose your role", "Attacker", "Defender", "Collector", "Healer") { i -> BALobby.setLeaderRole(p, Role.values()[i]) }
             return@on true
         }
-        on(BarbAssault.SCROLL, IntType.ITEM, "clear") { p, _ -> BALobby.disband(p); sendMessage(p, "You clear the scroll. Your team is disbanded."); return@on true }
+        on(BarbAssault.SCROLL, IntType.ITEM, "clear") { p, _ -> BALobby.clearScroll(p); return@on true }
         onUseWith(IntType.PLAYER, -1, BarbAssault.SCROLL) { p, _, with -> BALobby.recruit(p, with as Player); return@onUseWith true }
 
         // ---- the arena's ladder out -------------------------------------------------------------------------------
@@ -366,14 +373,25 @@ class BAListeners : InteractionListener {
         s.call(p, role.calls, v)
     }
 
+    /** The wave 1 door's "Reset-wave" (OSRS, 11 September 2014), asked as Captain Cain asks it. */
+    private fun resetWave(p: Player) {
+        val wave = BarbAssault.wave(p)
+        if (wave == 1) { sendMessage(p, "You are already on wave one."); return }
+        choose(p, "Reset your current wave to one?", "Yes, reset my wave to one.", "No, I want to stay on wave $wave.") { i ->
+            if (i != 0) return@choose
+            BarbAssault.setWave(p, 1)
+            sendDialogue(p, "Your current Barbarian Assault wave is now: 1")
+        }
+    }
+
     private fun passDoor(p: Player, door: Scenery) {
         val i = door.id - BarbAssault.ROOM_DOORS[0]
         val wave = if (i in 0..9) i + 1 else 0
         // the door is on its tile's north edge: the tile itself is the room's, the one north of it the corridor's
         val inside = p.location.y <= door.location.y
-        if (!inside && wave > 0) {
+        if (!inside) {
             if (BarbAssault.tutorial(p) < 2) { sendMessage(p, "You should finish Captain Cain's training before you join a wave."); return }
-            if (BarbAssault.wave(p) < wave) { sendMessage(p, "You haven't reached wave $wave yet. You are on wave ${BarbAssault.wave(p)}."); return }
+            if (wave > 0 && BarbAssault.wave(p) < wave) { sendMessage(p, "You haven't reached wave $wave yet. You are on wave ${BarbAssault.wave(p)}."); return }
         }
         val to = Location(door.location.x, door.location.y + if (inside) 1 else 0, 0)
         p.walkingQueue.reset()

@@ -109,6 +109,9 @@ object BarbAssaultBots : PopulationController("ba") {
         bot.task = "drafted as ${role.title.lowercase()}"
     }
 
+    /** Whether [p], one of these bots, is already in a wave, in a team or drafted for one. */
+    fun taken(p: Player): Boolean = bots.firstOrNull { it.player === p }?.let { it.retiring || committed(it) } == true
+
     private fun groupOf(p: Player) = GroupFinder.groupOf(p)?.takeIf { it.activity.key == "ba" }
 
     /** The scripted bots of [people]'s Group Finder group, by the role the group gave each. */

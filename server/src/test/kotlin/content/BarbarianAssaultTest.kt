@@ -62,26 +62,31 @@ class BarbarianAssaultTest {
                     val spot = BarbAssault.roomSpot(2)
                     BarbAssault.setWave(recruit, 2)
                     recruit.location = spot
+                    if (!recruit.settings.isAcceptAid) recruit.settings.toggleAcceptAid()
                     BALobby.afterWave(linkedMapOf(lead to Role.ATTACKER, bot to Role.HEALER), 2)
                     val team = requireNotNull(BALobby.teamOf(lead))
                     try {
                         val left = team.countdown
                         BALobby.recruit(lead, recruit)
-                        BALobby.answer(recruit, null)
+                        BALobby.answer(recruit, false)
                         assertEquals(Role.HEALER, team.roles[bot])
                         BALobby.recruit(lead, recruit)
+                        BALobby.pick(recruit, Role.HEALER)
+                        BALobby.answer(recruit, true)
                         recruit.location = BarbAssault.LOBBY
-                        BALobby.answer(recruit, Role.HEALER)
+                        BALobby.decide(lead, true)
                         assertNull(BALobby.teamOf(recruit))
                         assertEquals(Role.HEALER, team.roles[bot])
                         recruit.location = spot
                         BALobby.recruit(lead, recruit)
-                        BALobby.answer(recruit, Role.HEALER)
+                        BALobby.pick(recruit, Role.HEALER)
+                        BALobby.answer(recruit, true)
+                        BALobby.decide(lead, true)
                         assertEquals(Role.HEALER, team.roles[recruit])
                         assertFalse(bot in team.roles)
                         assertEquals(left, team.countdown)
                         BALobby.setLeaderRole(lead, Role.HEALER)
-                        assertEquals(Role.ATTACKER, team.roles[lead])
+                        assertEquals(Role.HEALER, team.roles[lead], "a role may be held twice")
                     } finally { BALobby.disband(lead) }
                 }
             }
@@ -149,6 +154,8 @@ class BarbarianAssaultTest {
                 // When the person leads a team and recruits one with the scroll, Then it joins
                 BALobby.lead(p, 1)
                 BALobby.recruit(p, inRoom[0])
+                assertNull(BALobby.teamOf(inRoom[0]), "it joined before the leader accepted")
+                BALobby.decide(p, true)
                 assertEquals(p, BALobby.teamOf(inRoom[0])?.leader)
             }
         } finally {
@@ -498,8 +505,9 @@ class BarbarianAssaultTest {
             s.stunnedUntil[s.spawn(Kind.RUNNER)] = Int.MAX_VALUE // one left at its cave, so the wave goes on
             val r = s.spawn(Kind.RANGER)
             val cave = r.location
-            repeat(100) { settle(1, p) }
-            assertTrue(r.location.getDistance(cave) > 2, "it stood at its cave")
+            var furthest = 0.0 // it wanders, and may be back by its cave at any one moment
+            repeat(100) { settle(1, p); furthest = maxOf(furthest, r.location.getDistance(cave)) }
+            assertTrue(furthest > 2, "it stood at its cave")
             r.isWalks = false // it stays where it is put
             r.walkingQueue.reset()
             r.properties.teleportLocation = p.location.transform(6, 0, 0)

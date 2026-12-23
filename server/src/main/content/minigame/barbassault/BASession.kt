@@ -171,6 +171,8 @@ class BASession(val wave: Int) {
     val startedAt = GameWorld.ticks
     var nextCycle = GameWorld.ticks + CYCLE
     var over = false
+    /** Someone left or fell: the whole team starts the wave again (OSRS wiki). */
+    private var broken = false
     private var hudAt = 0
 
     val humans: List<Player> get() = members.keys.filter { !it.isArtificial }
@@ -222,7 +224,10 @@ class BASession(val wave: Int) {
         BarbAssault.strip(p, given.remove(p) ?: emptyMap())
         if (!p.isArtificial) closeOverlay(p)
         if (toLobby) teleport(p, BarbAssault.LOBBY)
-        if (humans.isEmpty()) end(false)
+        if (humans.isEmpty()) { end(false); return }
+        if (p.isArtificial || over || broken || done()) return // the last Penance already dead: the wave is won for those left
+        broken = true
+        for (h in humans) sendMessage(h, "${p.username} is out of the arena, so your team must start the wave again.")
     }
 
     fun tick() {
@@ -236,7 +241,8 @@ class BASession(val wave: Int) {
         if (now >= hudAt) { hudAt = now + 3; for (p in humans) if (role(p) == Role.HEALER) hud(p) }
         medicUntil.entries.removeIf { it.value < now }
         // one who is falling falls first, while the wave still makes it a safe death: after the end it would cost them their items
-        if (!over && members.keys.none { DeathTask.isDead(it) } && done()) end(true)
+        // no end while somebody is falling: out of the wave their death would no longer be safe
+        if (!over && members.keys.none { DeathTask.isDead(it) }) { if (broken) end(false) else if (done()) end(true) }
     }
 
     // ---- calls --------------------------------------------------------------------------------------------------
