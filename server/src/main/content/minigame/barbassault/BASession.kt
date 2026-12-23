@@ -52,8 +52,10 @@ import kotlin.random.Random
  *   arrival (2593,5262) and outpost return (2534,3573) are guesses. Wave-room bounds are within 6/3 of each room's
  *   ladder.
  * - **Animations and graphics**: OSRS gameval numbers (fighter, ranger, healer, runner, queen, horn 5436, machines
- *   5419/5420, spring 5407, vial 5400, crater 5401, trap 5416/5076, barricade 5417/5418, launcher 5075/5079, eggs
+ *   5419/5420, spring 5407, vial 5400, trap 5416/5076, barricade 5417/5418, launcher 5075/5079, eggs
  *   863/867/876/974/975, projectiles 866/871/977-980, push-ups 872). Queen 5408-5414 matches the 530 config.
+ *   Dunking an egg in a crater has no move of its own in any cache: players bend down (827). 5401 and 5402 are the
+ *   poison and stun clouds' own, on their own skeletons.
  * - **Numbers**:
  *   - team base points per wave (3-11);
  *   - Penance levels are the OSRS wiki's, and the fighters' and rangers' come to the combat levels of the 2009 and

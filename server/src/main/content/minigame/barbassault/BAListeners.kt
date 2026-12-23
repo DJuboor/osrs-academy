@@ -348,7 +348,7 @@ class BAListeners : InteractionListener {
     private fun dunkPoison(p: Player) {
         needRole(p, Role.HEALER) ?: return
         if (!removeItem(p, Item(BarbAssault.YELLOW_EGG))) { sendMessage(p, "You need a yellow egg to dunk in the crater."); return }
-        animate(p, 5401)
+        animate(p, 827)
         playAudioNearby(p, Sounds.BARBASSAULT_EGG_DIPPING_3299)
         addItem(p, BarbAssault.POISONED_EGG)
         sendMessage(p, "You dunk the egg in the poison crater.")
@@ -357,7 +357,7 @@ class BAListeners : InteractionListener {
     private fun dunkLava(p: Player) {
         needRole(p, Role.DEFENDER) ?: return
         if (!removeItem(p, Item(BarbAssault.SPIKED_EGG))) { sendMessage(p, "You need a spiked, poisoned egg to dunk in the lava."); return }
-        animate(p, 5401)
+        animate(p, 827)
         playAudioNearby(p, Sounds.BARBASSAULT_EGG_DIPPING_3299)
         addItem(p, BarbAssault.OMEGA_EGG)
         sendMessage(p, "You dunk the egg in the lava. It glows with a fearsome power: an omega egg!")

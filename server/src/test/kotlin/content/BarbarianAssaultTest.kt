@@ -6,9 +6,14 @@ import content.minigame.barbassault.BarbAssault.Channel
 import content.minigame.barbassault.BarbAssault.Role
 import core.api.addItem
 import core.api.inInventory
+import core.cache.Cache
+import core.cache.def.impl.AnimationDefinition
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.plugin.ClassScanner
@@ -233,6 +238,29 @@ class BarbarianAssaultTest {
             assertEquals(1, s.eggsCollected)
             assertTrue(s.bagContents(p).contains("1"))
         }
+    }
+
+    /** The skeleton animation [id]'s frames move: 0 is a person's, and any other throws a player's body about. */
+    private fun skeletons(id: Int): Set<Int> = AnimationDefinition.forId(id).anIntArray2139.map { frame ->
+        val data = Cache.getIndexes()[0].getFileData(frame ushr 16, frame and 0xffff)
+        ((data[0].toInt() and 0xff) shl 8) or (data[1].toInt() and 0xff)
+    }.toSet()
+
+    @Test
+    fun dunking_an_egg_in_a_crater_moves_the_player_as_a_person() {
+        val dunks = listOf(
+            Triple(Role.HEALER, BarbAssault.POISON_CRATERS[0], BarbAssault.YELLOW_EGG to BarbAssault.POISONED_EGG),
+            Triple(Role.DEFENDER, BarbAssault.LAVA_CRATERS[0], BarbAssault.SPIKED_EGG to BarbAssault.OMEGA_EGG))
+        for ((role, crater, eggs) in dunks) TestUtils.getMockPlayer("ba-dunk-$role").use { p ->
+            val s = solo(p, role)
+            settle(1, p)
+            addItem(p, eggs.first)
+            InteractionListeners.get(crater, IntType.SCENERY.ordinal, "dunk")!!.invoke(p, Scenery(crater, p.location))
+            assertTrue(inInventory(p, eggs.second), "$role has the dunked egg")
+            assertEquals(setOf(0), skeletons(p.animator.animation.id), "$role's move is a person's")
+            s.end(false)
+        }
+        assertNotEquals(setOf(0), skeletons(5401), "the poison cloud's own is not")
     }
 
     @Test
