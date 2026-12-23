@@ -106,13 +106,13 @@ object Inferno {
     const val MEJRAH_BALL = 2507
     // 530's own, OSRS's by the same ids: Jad's fireball (its launch, then its head, middle and tail), his rock, a fire's
     // hit, a healer's heal, and Jal-MejJak's lava in flight and as it lands (the Chaos Temple's in OSRS)
-    const val FIRE_SPIT_LAUNCH = 447
-    const val FIRE_SPIT = 448
-    const val ROCK_SMASH = 451
-    const val FIRE_IMPACT = 157
-    const val HEAL = 444
-    const val LAVA = 660
-    const val LAVA_LANDS = 659
+    const val FIRE_SPIT_LAUNCH = 2516
+    const val FIRE_SPIT = 2517
+    const val ROCK_SMASH = 2520
+    const val FIRE_IMPACT = 2514
+    const val HEAL = 2515
+    const val LAVA = 2522
+    const val LAVA_LANDS = 2521
 
     /** OSRS seq [osrs] as this cache has it (the cache tool's infernoSeq). */
     fun seq(osrs: Int): Int = when (osrs) {
