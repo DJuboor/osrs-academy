@@ -1,6 +1,7 @@
 package platform.agent.nav
 
 import content.event.random.RandomEventInstance
+import content.minigame.inferno.Inferno
 import core.ServerConstants
 import core.api.LoginListener
 import core.api.log
@@ -18,13 +19,15 @@ import core.tools.Log
  * 136,38) logs in where nothing is walkable within a few tiles; they are returned home instead of standing in the void.
  * A player saved on a tile no step leaves (a disconnect inside an obstacle: the Wilderness course's pipe) logs in on the
  * nearest tile from which they can walk away.
- * A player a random event has just taken back into its copy of a room stays there: that copy is off the map on purpose.
+ * A player a random event has just taken back into its copy of a room stays there, and one whose paused Inferno run has
+ * resumed: those copies are off the map on purpose.
  */
 class OffMap : LoginListener {
     override fun login(player: Player) {
         queueScript(player, 2, QueueStrength.SOFT) {
             val l = player.location
-            if (player.getAttribute<Any?>("activity", null) == null && RandomEventInstance.region(player) == null) {
+            if (player.getAttribute<Any?>("activity", null) == null && RandomEventInstance.region(player) == null &&
+                Inferno.run(player) == null) {
                 val map = Nav.map
                 val lost = map != null && (-3..3).none { dx -> (-3..3).any { dy -> map.walkable(l.x + dx, l.y + dy, l.z) } }
                 if (lost) {
