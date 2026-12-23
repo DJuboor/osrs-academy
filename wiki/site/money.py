@@ -6,10 +6,9 @@ money page's numbers are the game's.
     {{Profit|alch|Rune 2h sword|per 5}}                        ... times 5 (an inventory, a trip)
 
 What pays what (ItemDefinition.getAlchemyValue, Shop.getGPSell, platform.market.BotMarket and Classes): high alchemy
-rint(60% of value), low alchemy rint(40%), each at most the world's alch_payout_cap. The engine works alchemy from the
-lower of the cache's own value and the value here (Batching.alchemyBase); the knowledge store holds only the value here,
-so an item the market remap valued above its cache value (a whip: 1,480,000 here, 120,001 in the cache) is shown alching
-for more than it does until the store carries the cache value. A shop pays its alchemy value for the first one over its
+rint(60% of value), low alchemy rint(40%), each at most the world's alch_payout_cap. The value alchemy goes by is the
+item's own, the cache's (ItemDefinition.getCost; the store's "cost", there where the market remap moved the value): a whip
+trades around 1,480,000 here and alchs on its 120,001. A shop pays its alchemy value for the first one over its
 stock and 3% less of the value that payout came from for each one more it holds, down to ten less; a general store pays
 low alchemy (Bandit Duty Free too), keeps what it is sold, and an item it doesn't stock starts from none held, so every
 one after the first pays less, down to a quarter of low alchemy. Those figures depend on the cap, so they are stored as
@@ -78,6 +77,7 @@ class Item(NamedTuple):
     slug: str = ""  # its knowledge store page
     id: int = 0  # its lowest item id, the one the live prices are keyed by
     kind: int = COMMODITY  # its class to the bots (kind())
+    cost: int = 0  # its own value, the cache's, which alchemy and shops pay by
 
     def pays(self, fn: str, *head: float, less: float = 0, per: int = 1, inputs: float = 0, bought: tuple = ()) -> str:
         """A world formula for coins from it, less coins and the inputs of making it (plain coins, and earned gear as
@@ -160,7 +160,8 @@ def _item(p: dict, shops: dict[str, dict]) -> Item:
     sold = [shops[l["to"]] for l in p.get("links", []) if l.get("rel") == "sold_at" and l["to"] in shops]
     f = p.get("facts", {})
     return Item(p["name"], f.get("value") or 0, bool(sold), any(s["facts"].get("highAlch") and not s["facts"].get("general") for s in sold), p["slug"],
-                min((int(i) for i in p.get("ids", []) if str(i).isdigit()), default=0), kind(p, bool(sold)))
+                min((int(i) for i in p.get("ids", []) if str(i).isdigit()), default=0), kind(p, bool(sold)),
+                f.get("cost", f.get("value")) or 0)
 
 
 def index(pages: list[dict]) -> dict[str, Item]:
@@ -196,22 +197,22 @@ def exchange(it: Item, style: int = 0) -> list[tuple[str, str]]:
 
 MEASURES = {  # item, a nature rune's cost -> the figure as served
     "value": lambda it, nat: fmt(it.value),
-    "shop": lambda it, nat: it.pays("alch", 0, it.value),
-    "high alch": lambda it, nat: it.pays("alch", 1, it.value),
-    "alch profit": lambda it, nat: it.pays("alch", 1, it.value, less=nat),
+    "shop": lambda it, nat: it.pays("alch", 0, it.cost),
+    "high alch": lambda it, nat: it.pays("alch", 1, it.cost),
+    "alch profit": lambda it, nat: it.pays("alch", 1, it.cost, less=nat),
     "bot buys": lambda it, nat: it.bid(),
     "bot sells": lambda it, nat: "—" if it.ask is None else it.ask if isinstance(it.ask, str) else fmt(it.ask),
     "bot trip": lambda it, nat: it.bid(0, TRIP),
     "bot cap": lambda it, nat: it.cap,
     # a shop pays less for each one it holds over its stock, and a general store keeps what it's sold: 28 in a row
-    "general 28": lambda it, nat: formula("shop_run", 0, it.value, TRIP),
-    "high shop 28": lambda it, nat: formula("shop_run", 1, it.value, TRIP),
+    "general 28": lambda it, nat: formula("shop_run", 0, it.cost, TRIP),
+    "high shop 28": lambda it, nat: formula("shop_run", 1, it.cost, TRIP),
 }
 SINKS = {  # product, a nature rune's cost, inputs bought (money.cost), times -> the profit as served
     "bots": lambda it, nat, inputs, per: it.bid(inputs[0], per, inputs[1]),
-    "alch": lambda it, nat, inputs, per: it.pays("alch", 1, it.value, less=nat, inputs=inputs[0], per=per, bought=inputs[1]),
-    "shop": lambda it, nat, inputs, per: it.pays("alch", 0, it.value, inputs=inputs[0], per=per, bought=inputs[1]),
-    "high shop": lambda it, nat, inputs, per: it.pays("alch", 1, it.value, inputs=inputs[0], per=per, bought=inputs[1]),
+    "alch": lambda it, nat, inputs, per: it.pays("alch", 1, it.cost, less=nat, inputs=inputs[0], per=per, bought=inputs[1]),
+    "shop": lambda it, nat, inputs, per: it.pays("alch", 0, it.cost, inputs=inputs[0], per=per, bought=inputs[1]),
+    "high shop": lambda it, nat, inputs, per: it.pays("alch", 1, it.cost, inputs=inputs[0], per=per, bought=inputs[1]),
 }
 
 

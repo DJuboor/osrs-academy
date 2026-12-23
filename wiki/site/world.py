@@ -249,7 +249,8 @@ def drop_value(d: dict, alch: float, scale: float, nat: float, *tables: float) -
     count times what the bots pay (coins times the world's coin_drops), or with alch 1 high alchemy less a nature rune
     where that pays more. tables is flat:
     per table its total weight (0: always dropped), its boosted entries as a count then weight, kind pairs, then its
-    valued entries as a count then (weight, kind, count, value, mode) each; mode as in bid_here."""
+    valued entries as a count then (weight, kind, count, value, mode, cost) each; mode as in bid_here, cost the value
+    alchemy goes by."""
     out, i = 0.0, 0
     while i < len(tables):
         total, nb = tables[i], int(tables[i + 1])
@@ -257,13 +258,13 @@ def drop_value(d: dict, alch: float, scale: float, nat: float, *tables: float) -
         i += 2 + 2 * nb
         ne = int(tables[i])
         for k in range(ne):
-            w, kind, count, value, mode = tables[i + 1 + 5 * k:i + 6 + 5 * k]
+            w, kind, count, value, mode, cost = tables[i + 1 + 6 * k:i + 7 + 6 * k]
             each = bid_here(d, value, mode) * (d["coin_drops"] if mode == 4 else 1)  # Drops.coins
             if alch and mode != 4:
-                each = max(each, alch_value(d, 1, value) - nat)
+                each = max(each, alch_value(d, 1, cost) - nat)
             p = drop_weight(d, w, total, kind, boosted) / total if total else 1.0
             out += p * count * each
-        i += 1 + 5 * ne
+        i += 1 + 6 * ne
     return out * scale
 
 
