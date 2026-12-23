@@ -10,6 +10,7 @@ import core.game.node.scenery.Scenery;
 import core.game.world.map.Location;
 import core.game.world.map.Point;
 import core.game.world.map.build.DynamicRegion;
+import core.game.world.map.path.Pathfinder;
 import core.game.world.update.flag.context.Animation;
 import core.tools.RandomFunction;
 
@@ -364,6 +365,25 @@ public final class PestControlSession {
 		npc.addExtension(PestControlSession.class, this);
 		npc.init();
 		return npc;
+	}
+
+	/**
+	 * Checks if an entity standing at a location would stand in a portal, shielded or not: none may, for a pest inside
+	 * can't be reached.
+	 * @param l The location.
+	 * @param size The entity's size.
+	 * @return {@code True} if so.
+	 */
+	public boolean isInPortal(Location l, int size) {
+		for (NPC portal : portals) {
+			if (portal != null && portal.isActive()) {
+				Location p = portal.getLocation();
+				if (Pathfinder.isStandingIn(l.getX(), l.getY(), size, size, p.getX(), p.getY(), portal.size(), portal.size())) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
