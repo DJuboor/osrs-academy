@@ -56,7 +56,9 @@ public final class BurdenInterfacePlugin extends ComponentPlugin {
 			return true;
 		case 234:
 			sendInputDialogue(player, true, "Enter the amount:", (value) -> {
-				beast.transfer(item, (int) value, withdraw);
+				if (player.getFamiliarManager().hasFamiliar() && player.getFamiliarManager().getFamiliar() == beast) { // academy: it may have gone while the prompt was open
+					beast.transfer(item, (int) value, withdraw);
+				}
 				return Unit.INSTANCE;
 			});
 			break;

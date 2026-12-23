@@ -88,7 +88,7 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
 		}
 
         npc("Hello and welcome to my pie shop, how can I help you?");
-        if (pieId != 0 && pieAmt != 0) {
+        if (pieId != 0 && pieAmt > 0) { // academy: an amount below 0 was left by a hand-in of more than asked
             stage = 2;
         } else {
             stage = 0;
@@ -177,9 +177,9 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
                 stage = 999;
                 break;
             case 50:
-                final int piesInInventory = player.getInventory().getAmount(pieId);
+                final int piesInInventory = Math.min(pieAmt, player.getInventory().getAmount(pieId)); // academy: no more than he asked for
                 final int deficit = pieAmt - piesInInventory;
-                if (piesInInventory == 0) {
+                if (piesInInventory < 1) {
                     npc("Doesn't look like you have any of the", pieAmt + " " + new Item(pieId).getName() + "s I requested.");
                     stage = 999;
                     break;
@@ -191,8 +191,9 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
                     npc("Thank you, if you could bring me the other " + deficit + " that'd", "be great!");
                     player.setAttribute("/save:" + keyAmt, deficit);
                 }
-                player.getInventory().remove(new Item(pieId, piesInInventory));
-                player.getInventory().add(new Item(995, pieReward.reward * piesInInventory));
+                if (player.getInventory().remove(new Item(pieId, piesInInventory))) {
+                    player.getInventory().add(new Item(995, pieReward.reward * piesInInventory));
+                }
                 stage = 999;
                 break;
             case 60:

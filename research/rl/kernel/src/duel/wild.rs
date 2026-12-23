@@ -398,10 +398,9 @@ pub(crate) fn tele_pulse(f: &mut Fight, i: usize) -> bool {
 
 /// The glory's soft script (EnchantedJewellery.attemptTeleport, queued at the act on tick `start`): its stage 0 a tick on
 /// locks the side and refuses impacts for 4 ticks, its stage 1 three ticks after lands it at Edgeville, unlocks it and
-/// puts the glory a charge down (GLORY[g + 1]) in the slot the glory GLORY[g] had at the act (28 + the worn slot when
-/// worn) as EnchantedJewellery.replaceJewellery does: a pack slot overwritten whatever it holds now; a worn slot
-/// replaced if it still holds that glory, else (replaceSlot's other container) the glory taken from the pack and the
-/// worn slot overwritten. A new episode drops it (Wild.start).
+/// puts the glory a charge down (GLORY[g + 1]) where it lies by then, as EnchantedJewellery.replaceJewellery does: the slot
+/// it had at the act (28 + the worn slot when worn) if it still holds that glory, else its first slot there, then the same
+/// of the other of pack and worn; what lies in its old slot by then is left alone. A new episode drops it (Wild.start).
 pub(crate) fn glory_pulse(f: &mut Fight, i: usize, slot: u8, g: u8, start: i32) -> bool {
     let tick = f.tick;
     if start < w(f).s[i].started {
@@ -418,21 +417,20 @@ pub(crate) fn glory_pulse(f: &mut Fight, i: usize, slot: u8, g: u8, start: i32) 
             wm(f).s[i].lock_until = tick + 1; // unlocked: from the next tick (the tick's hits came before the script)
             let (id, next) = (GLORY[g as usize], GLORY[g as usize + 1]);
             let p = &mut f.p[i];
-            if slot >= 28 {
-                let k = slot as usize - 28;
-                // the amulet's slot, no weapon: the combat pulse's style stays as it was (R35, wild.txt step 255: a magic
-                // style left by a Teleblock cast fails the crossbow's next swing in the engine, which the kernel's weapon
-                // refresh here had put right)
-                if p.equip[k].id == id {
+            let (k, worn) = if slot >= 28 { (slot as usize - 28, true) } else { (slot as usize, false) };
+            for on in [worn, !worn] {
+                if on {
+                    let Some(k) = Some(k).filter(|&k| k < 14 && p.equip[k].id == id).or_else(|| p.equip.iter().position(|e| e.id == id)) else { continue };
+                    // the amulet's slot, no weapon: the combat pulse's style stays as it was (R35, wild.txt step 255: a magic
+                    // style left by a Teleblock cast fails the crossbow's next swing in the engine, which the kernel's weapon
+                    // refresh here had put right)
                     p.equip[k] = Slot { id: next, n: 1 };
                     p.worn_changed(false);
-                } else if let Some(s) = p.slot_of(id) {
-                    p.put(s, Slot::default());
-                    p.equip[k] = Slot { id: next, n: 1 };
-                    p.worn_changed(false);
+                } else {
+                    let Some(k) = Some(k).filter(|&k| p.inv[k].id == id && p.inv[k].n > 0).or_else(|| p.slot_of(id)) else { continue };
+                    p.put(k, Slot { id: next, n: 1 });
                 }
-            } else {
-                p.put(slot as usize, Slot { id: next, n: 1 });
+                break;
             }
             false
         }
