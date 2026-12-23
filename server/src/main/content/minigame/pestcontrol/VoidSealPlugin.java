@@ -23,20 +23,20 @@ public final class VoidSealPlugin extends OptionHandler {
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		for (int i = 0; i < 8; i++) {
 			ItemDefinition.forId(11666 + i).getHandlers().put("option:rub", this);
+			ItemDefinition.forId(11666 + i).getHandlers().put("option:operate", this);
 		}
 		return this;
 	}
 
 	@Override
 	public boolean handle(Player player, Node node, String option) {
-		if (player.getLocation().getRegionId() != 10536) {
+		if (player.getExtension(PestControlSession.class) == null) { // a game runs on a copy of the island
 			player.getPacketDispatch().sendMessage("You can only use the seal in Pest Control.");
 			return true;
 		}
 		boolean operate = option.equals("operate");
 		player.lock(1);
 		Item item = (Item) node;
-		// TODO: check if the seal is used in inventory or equipment operate.
 		player.getPacketDispatch().sendMessage("You unleash the power of the Void Knights!");
 		Item replace = null;
 		if (item.getId() != 11673) {

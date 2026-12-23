@@ -290,7 +290,7 @@ public final class PCPortalNPC extends AbstractNPC {
 					npc.explode();
 				}
 			}
-			session.sendString("<col=FF0000>0", 13 + getPortalIndex());
+			session.sendPortalDestroyed(getPortalIndex());
 			session.getSquire().getSkills().heal(50);
 			((PCSquireNPC) session.getSquire()).FlagInterfaceUpdate();
 		}

@@ -66,7 +66,7 @@ public class SquireDialogue extends DialoguePlugin {
 	public boolean handle(int interfaceId, int buttonId) {
 		switch (stage) {
 		case 0:
-			if (npc.getId() == 3781) {
+			if (npc.getId() == 3781 || npc.getId() == 3800) {
 				interpreter.sendOptions("Select an Option", "I'd like to go back to Port Sarim please.", "I'm fine thanks.");
 				stage = 500;
 				return true;
@@ -234,6 +234,6 @@ public class SquireDialogue extends DialoguePlugin {
 
 	@Override
 	public int[] getIds() {
-		return new int[] { 3781, 3790 };
+		return new int[] { 3781, 3790, 3800 };
 	}
 }

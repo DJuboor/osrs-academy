@@ -17,7 +17,10 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
+import org.rs09.consts.Sounds;
 import core.tools.RandomFunction;
+
+import static core.api.ContentAPIKt.playGlobalAudio;
 
 /**
  * Handles the pest control splatter NPC.
@@ -69,6 +72,10 @@ public final class PCSplatterNPC extends AbstractNPC {
 		}
 		for (Scenery o : session.getBarricades()) {
 			if (o.getLocation().isNextTo(this)) {
+				getPulseManager().clear();
+				getWalkingQueue().reset();
+				lock(5);
+				playGlobalAudio(getLocation(), Sounds.SPLATTER_DEATH_810); // a killed one is heard by its death
 				commenceDeath(this);
 				break;
 			}
@@ -97,12 +104,23 @@ public final class PCSplatterNPC extends AbstractNPC {
 
 	@Override
 	public void commenceDeath(Entity killer) {
+		if (exploding) {
+			return;
+		}
 		exploding = true;
 		visualize(new Animation(3888, Priority.VERY_HIGH), Graphics.create(649 + (getId() - 3727)));
 		GameWorld.getPulser().submit(new Pulse(1, this) {
+			int ticks;
+
 			@Override
 			public boolean pulse() {
-				explode();
+				if (++ticks == 1) {
+					explode();
+				}
+				if (ticks < 3) { // the burst is seen to its end (1.3 seconds)
+					return false;
+				}
+				clear();
 				return true;
 			}
 		});
@@ -140,7 +158,6 @@ public final class PCSplatterNPC extends AbstractNPC {
 				npc.getImpactHandler().manualHit(this, RandomFunction.random(minimum, maximum), null);
 			}
 		}
-		clear();
 	}
 
 	/**

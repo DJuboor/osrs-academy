@@ -10,6 +10,7 @@ import core.game.node.scenery.Scenery;
 import core.game.world.map.Location;
 import core.game.world.map.Point;
 import core.game.world.map.build.DynamicRegion;
+import core.game.world.update.flag.context.Animation;
 import core.tools.RandomFunction;
 
 import static content.minigame.pestcontrol.PestControlActivityPlugin.MAX_TEAM_SIZE;
@@ -33,6 +34,27 @@ public final class PestControlSession {
 	public static final int[] INVALID_OBJECT_IDS = {14230, 14231, 14232, // Barricades
 			14245, 14246, 14247, 14248 // Gates
 	};
+
+	/**
+	 * A portal's shield falling, by portal: seq pest_portal_shield_death and its east and west facing kinds, which carry
+	 * their own sound (3811, pest_portal_shield_down).
+	 */
+	private static final int[] SHIELD_DROP = { 6885, 6886, 6884, 6884 };
+
+	/**
+	 * The ticks a shield takes to fall (3.3 seconds), after which its portal can be attacked.
+	 */
+	private static final int SHIELD_DROP_TICKS = 5;
+
+	/**
+	 * Which game's banners the lander on the island flies (objects 25634 and 25635): 1 novice, 2 intermediate, 3 veteran.
+	 */
+	private static final int LANDER_VARBIT = 3844;
+
+	/**
+	 * The red cross laid over a fallen portal's picture on the game's interface (components 7 to 10, pest_portal_n_done).
+	 */
+	private static final int CROSS_MODEL = 9095;
 
 	/**
 	 * The dynamic region.
@@ -104,6 +126,12 @@ public final class PestControlSession {
 			sendString(20 - (ticks / 100) + " min", 0);
 		}
 		switch (++ticks) {
+		case 50 - SHIELD_DROP_TICKS: // Each shield is seen falling first
+		case 100 - SHIELD_DROP_TICKS:
+		case 150 - SHIELD_DROP_TICKS:
+		case 200 - SHIELD_DROP_TICKS:
+			dropPortalShield(ids[ticks / 50]);
+			return false;
 		case 50: // Drop first portal shield
 		case 100: // Drop second portal shield
 		case 150: // Drop third portal shield
@@ -167,6 +195,27 @@ public final class PestControlSession {
 		for (Player p : region.assemblePlayerList(0)) {
 			if (p.isActive()) {
 				setVarp(p, 719, value);
+			}
+		}
+	}
+
+	/**
+	 * Lets a portal's shield fall, seen and heard, before {@link #removePortalShield} opens the portal.
+	 * @param index The index.
+	 */
+	private void dropPortalShield(int index) {
+		portals[index].animate(Animation.create(SHIELD_DROP[index]));
+	}
+
+	/**
+	 * Shows a portal as destroyed on the game's interface.
+	 * @param index The index.
+	 */
+	public void sendPortalDestroyed(int index) {
+		sendString("<col=FF0000>0", 13 + index);
+		for (Player p : region.assemblePlayerList(0)) {
+			if (p.isActive()) {
+				p.getPacketDispatch().sendModelOnInterface(CROSS_MODEL, 408, 7 + index, 0);
 			}
 		}
 	}
@@ -264,6 +313,7 @@ public final class PestControlSession {
 		Location l = region.getBaseLocation();
 		p.getProperties().setTeleportLocation(l.transform(32 + r.nextInt(4), 49 + r.nextInt(6), 0));
 		setVarp(p, 1147, 0);
+		setVarbit(p, LANDER_VARBIT, activity.getType().ordinal() + 1);
 		p.getDialogueInterpreter().sendDialogues(3781, FacialExpression.FURIOUS, "You must defend the Void Knight while the portals are", "unsummoned. The ritual takes twenty minutes though,", "so you can help out by destroying them yourselves!", "Now GO GO GO!");
 	}
 

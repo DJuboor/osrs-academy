@@ -13,6 +13,11 @@ import core.game.world.map.MapDistance;
 import core.game.node.entity.combat.CombatSwingHandler;
 import core.game.node.entity.combat.RangeSwingHandler;
 
+import core.game.world.update.flag.context.Graphics;
+import org.rs09.consts.Sounds;
+
+import static core.api.ContentAPIKt.playGlobalAudio;
+
 /**
  * Handles the Defiler NPCs.
  * @author Emperor
@@ -23,6 +28,11 @@ public final class PCDefilerNPC extends AbstractNPC {
 	 * The pest control session.
 	 */
 	private PestControlSession session;
+
+	/**
+	 * A spike landing (spotanim pest_defiler_impact; the spike's launch and flight, 655 and 656, are in npc_configs).
+	 */
+	private static final Graphics SPIKE_IMPACT = new Graphics(657, 96);
 
 	/**
 	 * The combat swing handler.
@@ -41,6 +51,13 @@ public final class PCDefilerNPC extends AbstractNPC {
 				return InteractionType.STILL_INTERACT;
 			}
 			return InteractionType.NO_INTERACT;
+		}
+
+		@Override
+		public void visualizeImpact(Entity entity, Entity victim, BattleState state) {
+			super.visualizeImpact(entity, victim, state);
+			victim.graphics(SPIKE_IMPACT);
+			playGlobalAudio(victim.getLocation(), Sounds.DEFILER_SPIKE_395);
 		}
 	};
 

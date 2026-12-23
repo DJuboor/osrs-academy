@@ -51,6 +51,11 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	protected static final int MAX_TEAM_SIZE = 25;
 
 	/**
+	 * The jingles at a game's end (the cache's "pest win" and "pest fail").
+	 */
+	private static final int WON_JINGLE = 145, LOST_JINGLE = 144;
+
+	/**
 	 * The amount of ticks passed.
 	 */
 	private int ticks;
@@ -134,6 +139,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 					RegionChunk chunk = chunks[x][y][z];
 					for (Player p : chunk.getPlayers()) {
 						p.getProperties().setTeleportLocation(getLeaveLocation());
+						playJingle(p, success ? WON_JINGLE : LOST_JINGLE);
 						if (!success) {
 							p.getDialogueInterpreter().open(3781, true, 0, true);
 							// default,
@@ -276,6 +282,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 		updatePlayerCount();
 		p.getPacketDispatch().sendString("Points: " + p.getSavedData().getActivityData().getPestPoints(), 407, 16);
 		p.getPacketDispatch().sendString(StringUtils.formatDisplayName(type.name()), 407, 3);
+		p.getPacketDispatch().sendModelOnInterface(type.getBannerModel(), 407, 1, 0);
 	}
 
 	/**
@@ -359,7 +366,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	 */
 	public static enum BoatType {
 
-		NOVICE(40), INTERMEDIATE(70), VETERAN(100);
+		NOVICE(40, 27182), INTERMEDIATE(70, 27187), VETERAN(100, 27186);
 
 		/**
 		 * The combat level requirement.
@@ -367,11 +374,26 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 		private final int requirement;
 
 		/**
+		 * The model of the lander's banner, shown while waiting aboard.
+		 */
+		private final int bannerModel;
+
+		/**
 		 * Constructs a new {@code BoatType} {@code Object}.
 		 * @param requirement The combat level requirement.
+		 * @param bannerModel The model of the lander's banner.
 		 */
-		BoatType(int requirement) {
+		BoatType(int requirement, int bannerModel) {
 			this.requirement = requirement;
+			this.bannerModel = bannerModel;
+		}
+
+		/**
+		 * Gets the banner's model.
+		 * @return The model id.
+		 */
+		public int getBannerModel() {
+			return bannerModel;
 		}
 
 		/**
