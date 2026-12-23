@@ -1,5 +1,6 @@
 package tests
 
+import content.event.holiday.Holiday
 import com.google.protobuf.Message
 import platform.accounts.GroupEvents
 import platform.accounts.LoginLock
@@ -59,6 +60,21 @@ class AccountGroupTest {
         assertEquals(7, WorldGroups.number(rows, 7))
         assertEquals(2, WorldGroups.flags(rows, 6, 5) ushr WorldGroups.NUMBER_SHIFT)
         assertEquals(WorldGroups.FLAG_UNLISTED, WorldGroups.flags(rows, 7, 6))
+    }
+
+    /** The login screen reads the holiday event on from its world's row: apart from the number and the hopper's bits, and
+     *  never on the quest speedrun world, which has none. */
+    @Test fun theListSaysWhichHolidayEventIsOn() {
+        val rows = WorldGroups.rows(listOf("6|Express|192.0.2.11|Express|express||2", "9|Questing|192.0.2.11|Quest Speedruns|express|ownsaves,questing|4"))
+        val express = WorldGroups.flags(rows, 6, 6)
+        val seasons = mapOf(Holiday.Season.HALLOWEEN to 1, Holiday.Season.CHRISTMAS to 2, Holiday.Season.EASTER to 3)
+        for ((season, bits) in seasons) {
+            val said = WorldGroups.withSeason(express, season)
+            assertEquals(bits, said shr WorldGroups.SEASON_SHIFT and 3)
+            assertEquals(express, said and (3 shl WorldGroups.SEASON_SHIFT).inv())
+            assertEquals(WorldGroups.flags(rows, 9, 6), WorldGroups.withSeason(WorldGroups.flags(rows, 9, 6), season))
+        }
+        assertEquals(express, WorldGroups.withSeason(express, null))
     }
 
     @Test fun oneAccountOnOneWorldOfTheGroup() {

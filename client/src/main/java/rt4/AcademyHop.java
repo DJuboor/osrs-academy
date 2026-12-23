@@ -30,6 +30,9 @@ public final class AcademyHop {
 	public static final int FLAG_MEMBERS = 0x1, FLAG_UNLISTED = 0x10000, FLAG_SAME_ACCOUNTS = 0x20000, FLAG_QUESTING = 0x40000, FLAG_SAME_LOGIN = 0x80000;
 	/** The flags' bits 24-30: the world's number as players see it (the server's WorldGroups.NUMBER_SHIFT); 0 from a world that predates it. */
 	public static final int NUMBER_SHIFT = 24;
+	/** The flags' bits 20-21: the holiday event on in the world now (the server's WorldGroups.SEASON_SHIFT): 1 Halloween, 2 Christmas,
+	 *  3 Easter, 0 none or a world that predates it. */
+	public static final int SEASON_SHIFT = 20;
 
 	/** A world on the world list. */
 	public static final class HopWorld {
@@ -62,6 +65,11 @@ public final class AcademyHop {
 
 		public boolean members() {
 			return (flags & FLAG_MEMBERS) != 0;
+		}
+
+		/** The holiday event on there: AcademySeason's HALLOWEEN, CHRISTMAS or EASTER, 0 for none. */
+		public int season() {
+			return flags >>> SEASON_SHIFT & 0x3;
 		}
 
 		/** The quest speedrun world (the server's platform.accounts.WorldGroups.FLAG_QUESTING): its teal star. */
@@ -200,6 +208,18 @@ public final class AcademyHop {
 			}
 		}
 		worlds = list;
+	}
+
+	/** The holiday event on in the current world, asked of the world itself (one short connection, off the game thread). */
+	static int askSeason() throws IOException {
+		int world = currentWorld();
+		List<HopWorld> list = decode(request(configHost(), port(world), null));
+		for (HopWorld w : list == null ? Collections.<HopWorld>emptyList() : list) {
+			if (w.id == world) {
+				return w.season();
+			}
+		}
+		return AcademySeason.NONE;
 	}
 
 	/** The world list request (opcode 255, as the lobby asks): its payload; ping[0] gets the connect time in ms. */
