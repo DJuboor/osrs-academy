@@ -253,8 +253,10 @@ class BASession(val wave: Int) {
         BarbAssault.strip(p, given.remove(p) ?: emptyMap())
         firing.remove(p)
         if (!p.isArtificial) closeOverlay(p)
+        if (!DeathTask.isDead(p)) restore(p)
         if (toLobby) teleport(p, BarbAssault.LOBBY)
-        if (humans.isEmpty()) { end(false); return }
+        // a barbarian on the way down gets up first (see tick): out of the wave its death would no longer be the arena's
+        if (humans.isEmpty()) { if (members.keys.any { DeathTask.isDead(it) }) broken = true else end(false); return }
         if (p.isArtificial || over || broken || done()) return // the last Penance already dead: the wave is won for those left
         broken = true
         for (h in humans) sendMessage(h, "${p.username} is out of the arena, so your team must start the wave again.")
@@ -884,13 +886,14 @@ class BASession(val wave: Int) {
             removeAttribute(p, BASessions.BAG)
             for (id in BarbAssault.EGGS) removeAttribute(p, BASessions.BAG + ":" + id)
             if (!p.isArtificial) closeOverlay(p)
-            if (won) restore(p)
+            restore(p)
+            if (!p.isArtificial) sendMessage(p, "You are fully healed.")
         }
         BASessions.ended(this, team, won)
     }
 
     /**
-     * A won wave leaves the whole team ready for the next: hitpoints, prayer, run energy and special attack full, poison
+     * However a wave ends, won, lost or left, it leaves the whole team, barbarians too, ready for the next: hitpoints, prayer, run energy and special attack full, poison
      * and disease gone, drained levels back (a boosted one is kept). Asked for by players; no OSRS source tells of it.
      */
     private fun restore(p: Player) {
@@ -905,7 +908,6 @@ class BASession(val wave: Int) {
         curePoison(p)
         removeTimer<Disease>(p)
         p.impactHandler.setDisabledTicks(4) // an arrow still in the air when the wave ended does nothing
-        if (!p.isArtificial) sendMessage(p, "You are fully healed.")
     }
 
     private fun reward(p: Player, role: Role) {
@@ -993,7 +995,7 @@ object BASessions {
             val s = of(p) ?: return false
             if (p.isArtificial) {
                 // a bot that falls is back on its feet at the arena's south end, so a solo team is never a role short
-                runTask(p, 1) { p.fullRestore(); teleport(p, s.at(27, 17)) }
+                runTask(p, 1) { p.fullRestore(); if (of(p) === s) teleport(p, s.at(27, 17)) }
                 p.properties.teleportLocation = s.at(27, 17)
                 return true
             }

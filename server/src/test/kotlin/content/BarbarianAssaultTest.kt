@@ -352,13 +352,51 @@ class BarbarianAssaultTest {
         }
     }
 
+    private fun assertReady(m: Player, how: String) {
+        assertEquals(m.skills.maximumLifepoints, m.skills.lifepoints, "$how: ${m.username}")
+        assertEquals(m.skills.getStaticLevel(Skills.PRAYER).toDouble(), m.skills.prayerPoints, "$how: ${m.username}")
+        assertEquals(100.0, m.settings.runEnergy, "$how: ${m.username}")
+        assertEquals(100, m.settings.specialEnergy, "$how: ${m.username}")
+        assertFalse(core.api.isPoisoned(m), "$how: ${m.username} is still poisoned")
+        assertTrue(m.skills.getLevel(Skills.DEFENCE) >= m.skills.getStaticLevel(Skills.DEFENCE), "$how: ${m.username}")
+    }
+
     @Test
-    fun a_lost_wave_heals_nobody() {
-        TestUtils.getMockPlayer("ba-lost").use { p ->
-            val s = solo(p, Role.ATTACKER)
-            wearDown(p)
-            s.end(false)
-            assertEquals(7, p.skills.lifepoints)
+    fun a_wave_lost_or_left_heals_everyone_too() {
+        // the queen's wave as well as the first; lost, left by the ladder, and ended by a teammate's leaving
+        for (wave in listOf(1, 10)) for (how in listOf("lost", "left", "teammate left")) TestUtils.getMockPlayer("ba-lost").use { p ->
+            TestUtils.getMockPlayer("ba-lost2").use { q ->
+                ready(p); ready(q)
+                BALobby.start(wave, if (how == "left") linkedMapOf(p to Role.ATTACKER) else linkedMapOf(p to Role.ATTACKER, q to Role.DEFENDER), null)
+                val s = BASessions.of(p)!!
+                settle(2, p, q)
+                val team = s.members.keys.toList()
+                for (m in team) wearDown(m)
+                when (how) { "lost" -> s.end(false); "left" -> s.leave(p, true); else -> s.leave(q, true) }
+                settle(3, p, q)
+                assertTrue(s.over, how)
+                for (m in team) assertReady(m, "wave $wave $how")
+            }
+        }
+    }
+
+    @Test
+    fun a_solo_players_fall_heals_the_barbarians_and_one_falling_with_them_comes_back_to_the_lobby() {
+        TestUtils.getMockPlayer("ba-fall-solo", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { p ->
+            val s = solo(p, Role.ATTACKER, 10)
+            settle(2, p)
+            val bots = s.members.keys.filter { it.isArtificial }
+            for (b in bots) wearDown(b)
+            val gear = bots[0].equipment.toArray().filterNotNull().map { it.id }
+            p.impactHandler.manualHit(p, 200, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            settle(3, p)
+            bots[0].impactHandler.manualHit(bots[0], 200, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            assertTrue(core.game.node.entity.combat.DeathTask.isDead(bots[0]))
+            settle(25, p, *bots.toTypedArray())
+            assertTrue(s.over); assertNull(BASessions.of(p))
+            for (m in bots + p) assertReady(m, "fell")
+            assertEquals(gear, bots[0].equipment.toArray().filterNotNull().map { it.id }, "the barbarian lost its gear")
+            for (b in bots) assertEquals(BarbAssault.LOBBY.regionId, b.location.regionId, "${b.username} at ${b.location}")
         }
     }
 
