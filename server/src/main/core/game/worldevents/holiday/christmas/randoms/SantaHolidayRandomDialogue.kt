@@ -5,7 +5,6 @@ import core.api.getAttribute
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FacialExpression
 import core.game.worldevents.holiday.HolidayRandoms
-import core.game.worldevents.holiday.christmas.Giftmas
 import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
 import org.rs09.consts.Items
@@ -36,7 +35,7 @@ class SantaHolidayRandomDialogue : DialogueFile() {
             }
             30 -> npcl(FacialExpression.HAPPY, "Since you have been a good ${if (player!!.isMale) "boy" else "girl"} this year, you get a gift. Merry Christmas, ${player!!.username}!").also { stage = 31 }
             31 -> {
-                val loot = Giftmas.MBOX_LOOT.roll().first()
+                val loot = content.event.holiday.Presents.loot() // academy: never empty
                 addItemOrDrop(player!!, loot.id, loot.amount)
                 HolidayRandoms.terminateEventNpc(player!!)
                 end()

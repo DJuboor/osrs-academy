@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.tools.RandomFunction
 import org.json.simple.JSONObject
 import org.rs09.consts.Items
+import core.ServerConstants
 import core.ServerStore
 import core.ServerStore.Companion.getBoolean
 import core.ServerStore.Companion.getInt
@@ -38,7 +39,7 @@ class Giftmas : Commands, StartupListener, LoginListener, InteractionListener {
         opening = true
         try {
             on(Items.MYSTERY_BOX_6199, IntType.ITEM, "open") { player, node ->
-                val loot = MBOX_LOOT.roll().first()
+                val loot = content.event.holiday.Presents.loot() // academy: never empty (the rare drop table's "nothing"); no jackpots with the seasons on
 
                 if (!removeItem(player, node.asItem())) return@on true
 
@@ -51,12 +52,13 @@ class Giftmas : Commands, StartupListener, LoginListener, InteractionListener {
     }
 
     override fun login(player: Player) {
-        if (!checkActive()) return
+        if (!checkActive() || ServerConstants.HOLIDAY_SEASONS) return // academy: with the seasons on, presents come from content.event.holiday.Presents
         player.hook(Event.XpGained, XpGainHook)
     }
 
     fun init() {
         openBoxes()
+        if (ServerConstants.HOLIDAY_SEASONS) return
         for (player in Repository.players)
             player.hook(Event.XpGained, XpGainHook)
     }
@@ -68,6 +70,7 @@ class Giftmas : Commands, StartupListener, LoginListener, InteractionListener {
 
     override fun defineCommands() {
         define("toggle-giftmas", Privilege.ADMIN, "", "Toggles the giftmas christmas event.") {player, args ->
+            if (ServerConstants.HOLIDAY_SEASONS) reject(player, "The holiday seasons are on: presents come in December by themselves. ::forcehrevents christmas brings them now.")
             val enabled = checkActive()
             getArchive()["active"] = !enabled
             notify(player, "Giftmas is now ${if (enabled) "DISABLED" else "ENABLED"}.")

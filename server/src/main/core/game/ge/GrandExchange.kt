@@ -214,6 +214,7 @@ class GrandExchange : StartupListener, Commands {
         {
             if (!PriceIndex.canTrade(itemID))
                 return false
+            if (content.event.holiday.Seasons.closed(itemID)) return false // academy: no holiday rare from a bot
 
             // noted offers can not be bought.
             val itemDef = ItemDefinition.forId(itemID)
@@ -398,6 +399,7 @@ class GrandExchange : StartupListener, Commands {
         platform.market.ClosedEconomyValues.resetGuides() // academy: the guides of a closed economy's values
         platform.market.BotMarket.correctOutliers() // academy: guide prices far below their reference (cowhide: 1 gp)
         platform.market.BotMarket.dropUnsoldStock() // academy: once: stock that was never for sale, before all of it sells
+        platform.market.BotMarket.dropHolidayStock() // academy: with the holiday seasons on, bots sell no holiday rare
         boot()
     }
 }

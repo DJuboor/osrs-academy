@@ -30,6 +30,10 @@ public final class ChristmasCrackerUsage extends UseWithHandler {
 
 	@Override
 	public boolean handle(NodeUsageEvent event) {
+		if (core.ServerConstants.HOLIDAY_SEASONS) { // academy: the partyhats come from Christmas alone (content.event.holiday.Seasons)
+			event.getPlayer().sendMessage("Nothing interesting happens.");
+			return true;
+		}
 		Player target = (Player) event.getUsedWith();
 		if (target == null || !target.isActive() || target.getLocks().isInteractionLocked() || target.getInterfaceManager().getOpened() != null) {
 			event.getPlayer().getPacketDispatch().sendMessage("The other player is currently busy.");

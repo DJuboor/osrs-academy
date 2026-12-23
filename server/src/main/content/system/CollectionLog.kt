@@ -1,6 +1,7 @@
 package content.system
 
 import content.data.BossKillCounter
+import content.event.holiday.Seasons
 import content.clue.ClueLevel
 import content.clue.TreasureTrailManager
 import content.skill.slayer.SlayerManager
@@ -55,7 +56,7 @@ object CollectionLog {
         CATEGORIES = (json["categories"] as List<*>).map { c ->
             c as Map<*, *>
             Category(TABS.indexOf(c["tab"].toString()), c["name"].toString(),
-                (c["counters"] as List<*>).map { it.toString() }, (c["items"] as List<*>).map { (it as Number).toInt() },
+                (c["counters"] as List<*>).map { it.toString() }, Seasons.logItems(c["name"].toString(), (c["items"] as List<*>).map { (it as Number).toInt() }),
                 (c["sources"] as? Map<*, *>).orEmpty().entries.associate { (id, names) -> id.toString().toInt() to (names as List<*>).map { it.toString() } })
         }
         ITEMS = CATEGORIES.flatMap { it.items }.toSet()
@@ -84,17 +85,24 @@ object CollectionLog {
     @JvmOverloads
     fun obtain(player: Player?, id: Int, amount: Int = 1): Boolean {
         if (player == null || amount <= 0) return false
+        val had = record(player, id, amount) ?: return false
         val item = canonical(id)
-        if (item !in ITEMS) return false
-        val log = of(player)
-        val had = log[item] ?: 0
-        log[item] = had + amount
         platform.agent.Copilot.obtained(player, item, amount)
         platform.live.GameFeed.obtained(player, item, amount, had == 0) // the game feed's hand-outs, where the world writes it
         if (had > 0) return false
         sendMessage(player, "$MESSAGE <col=ef1020>${ItemDefinition.forId(item).name}</col>")
         claimRewards(player)
         return true
+    }
+
+    /** Counts [amount] of [id] in [player]'s log with no line in chat; how many it had, or null when the log lists no such item. */
+    fun record(player: Player, id: Int, amount: Int = 1): Int? {
+        val item = canonical(id)
+        if (item !in ITEMS) return null
+        val log = of(player)
+        val had = log[item] ?: 0
+        log[item] = had + amount
+        return had
     }
 
     @JvmStatic
@@ -125,7 +133,8 @@ object CollectionLog {
      * The log's own rewards, as OSRS's log gives ranks: a collector's partyhat for every [REWARD_EVERY] slots filled,
      * in [REWARDS]' order. They are 530's lent copies of the partyhats (13531 to 13536: untradeable, no lending
      * here, so otherwise unused), worn like the real ones and worth nothing. Each is handed out once, when the slot
-     * that earns it is filled or the next time the log is opened ([claimRewards]); a lost one is not replaced.
+     * that earns it is filled or the next time the log is opened ([claimRewards]); a lost one is not replaced. None is given
+     * with the holiday seasons on ([Seasons]).
      */
     const val REWARD_EVERY = 100
     val REWARDS = listOf(13531, 13532, 13533, 13534, 13535, 13536)
@@ -138,7 +147,7 @@ object CollectionLog {
     /** Hands out the rewards [player]'s log has earned and not yet given; returns them. */
     @JvmStatic
     fun claimRewards(player: Player): List<Int> {
-        if (player.isArtificial) return emptyList()
+        if (player.isArtificial || Seasons.on) return emptyList() // with the seasons on, a partyhat comes from Christmas alone
         val given = player.getAttribute(REWARDS_ATTR, 0)
         val earned = rewardsEarned(total(player).first)
         if (earned <= given) return emptyList()

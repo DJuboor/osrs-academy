@@ -381,6 +381,15 @@ class ServerConstants {
         @JvmField
         var PLAYER_REPORTS = false
 
+        /** academy: the three holidays as one yearly event each (world.holiday_seasons; content.event.holiday.Seasons):
+         *  the holiday rares come from training in their season and from nothing else in the world. Off, the holiday
+         *  switches below, the hard clue's discontinued roll and the Questing shop's holiday items stay as they are */
+        @JvmField
+        var HOLIDAY_SEASONS = false
+        /** academy: the time zone whose midnight starts and ends a season (world.holiday_zone); blank, the system's */
+        @JvmField
+        var HOLIDAY_ZONE = ""
+
         @JvmField
         var HOLIDAY_EVENT_RANDOMS = false
 
