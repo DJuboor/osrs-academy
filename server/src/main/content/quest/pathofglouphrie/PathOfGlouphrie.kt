@@ -25,8 +25,8 @@ import org.rs09.consts.Items
  * - Boss spawn tiles in the final room.
  * - Cutscene local tiles and the speakers' NPC ids: Bolrie 6304 and 6306, Advisor 6307, Guard 21/72 6314/6315 with
  *   their "panicked" forms 6316/6317.
- * - Animations: push 3065, chime/bowl 4542, grapple 4230, Healthorg's turn to stone 7085, Hazelmere's seed pod 811
- *   plus gfx 1229.
+ * - Animations: push 3065, chime 3674 (playing wind chimes), bowl 832 (an arm held out), grapple 4230, Healthorg's
+ *   turn to stone 7085, Hazelmere's seed pod 811 plus gfx 1229.
  * - The sewer's way out is 2321,3098 (2323,3100 is not a tile to stand on).
  */
 

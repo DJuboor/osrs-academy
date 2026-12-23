@@ -22,7 +22,7 @@ import org.rs09.consts.Items
  * - Varbit values not in any helper: GRIM_BEARD_CLIMB 1/2/3/4 meaning, GRAMMA_CHECK 0/1/2, which UE..LG note varbit
  *   lights; Rupert 6000/6001 shown when climbing up.
  * - Animations: Grimgnash's lash 6508, climb 828/827, wall 839, take 832, watering 2293, planting 2291, piano key
- *   press animation 1 (placeholder).
+ *   press 3675 (playing a chapel organ; a guess).
  * - Lines with no transcript (written, not verbatim): drain pipe "Climb", beard and stalk level messages, follower-
  *   on-stalk message, drinking away from the hole, music-stand find, gramophone wind/kick/off messages, taking
  *   feathers while he is awake (he lashes out), the replacement helmet's purchase box.
