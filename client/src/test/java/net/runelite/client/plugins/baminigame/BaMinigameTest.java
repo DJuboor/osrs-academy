@@ -52,6 +52,16 @@ public class BaMinigameTest
 	}
 
 	@Test
+	public void aTeammatesRoleIsFoundByTheirIndex()
+	{
+		int team = 7 | 1 << 11 | (2047 | 3 << 11) << 13; // the server's BarbarianAssaultTest holds this very number
+		assertEquals(Role.DEFENDER, BaIds.teamRole(team, 7));
+		assertEquals(Role.HEALER, BaIds.teamRole(team, 2047));
+		assertNull(BaIds.teamRole(team, 8));
+		assertNull(BaIds.teamRole(7, 0)); // an empty place is nobody
+	}
+
+	@Test
 	public void aCallStandsForItsItem()
 	{
 		assertEquals(BaIds.STEEL_ARROW, Role.ATTACKER.getListenItemId("Aggressive/Steel/Earth"));

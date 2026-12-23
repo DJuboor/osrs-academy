@@ -24,6 +24,11 @@ final class AcademyPlayer implements net.runelite.api.Player {
 	}
 
 	@Override
+	public int getId() {
+		return index == PlayerList.SELF ? PlayerList.selfId : index;
+	}
+
+	@Override
 	public int getGraphic() {
 		return player.spotAnimId;
 	}

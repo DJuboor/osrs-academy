@@ -553,7 +553,7 @@ class NavTests {
 
     @Test @Order(8) fun travelCrossesTheGridOnThePlayersOwnPath() {
         // the grid's traps live: a player's own trip walks that player's safe tiles and is never dropped back
-        core.plugin.ClassScanner.loadContentInterface(content.quest.undergroundpass.UndergroundPassGrid())
+        ClassScanner.loadContentInterface(content.quest.undergroundpass.UndergroundPassGrid())
         TestUtils.getMockPlayer("navgrid").use { p ->
             p.location = Location(2478, 9678, 0)
             val hp = p.skills.lifepoints
@@ -1098,7 +1098,7 @@ class NavTests {
         // Trefaji or Aberab a step from a corridor tile the player steps on knocks a human back into the cell
         core.game.node.entity.player.link.quest.QuestRepository.register(content.quest.monkeymadness.MonkeyMadness())
         content.quest.monkeymadness.MonkeyMadnessListeners().defineListeners() // the cell door's Pick-lock
-        core.plugin.ClassScanner.loadContentInterface(content.quest.monkeymadness.JailCorridorArea())
+        ClassScanner.loadContentInterface(content.quest.monkeymadness.JailCorridorArea())
         val cell = Location(2773, 2794, 0)
         val out = Location(2765, 2798, 0) // west of the corridor, past it
         fun prisoner(name: String) = TestUtils.getMockPlayer(name).also {
@@ -1159,7 +1159,7 @@ class NavTests {
     @Test @Order(15) fun travelDisarmsTheUndergroundPassWallTrapsOnTheWay() {
         // the corridor west of the portcullis: a blade at each odd marking's columns unless its markings were searched lately
         content.quest.undergroundpass.UndergroundPassListeners().defineListeners() // Search on the markings
-        core.plugin.ClassScanner.loadContentInterface(content.quest.undergroundpass.UndergroundPassWallTraps())
+        ClassScanner.loadContentInterface(content.quest.undergroundpass.UndergroundPassWallTraps())
         val traps = content.quest.undergroundpass.UndergroundPassWallTraps.TRAP_COLUMNS
         val disarmed = content.quest.undergroundpass.UndergroundPassListeners.DISARMED
         TestUtils.getMockPlayer("navtraps").use { p ->
@@ -1539,6 +1539,25 @@ class NavTests {
             val r = drive(p, Location(2514, 3619, 0), 200)
             println("nav: over the basalt rocks: ${r.result} ${r.reason} ${r.legs}")
             assertEquals("arrived", r.result, "${r.reason} ${r.legs} at ${p.location}")
+        }
+    }
+
+    /** OffMap sends home a player saved off the map, but not one a random event has just taken back into its copy of a room. */
+    @Test @Order(16) fun aLoginMidEventStaysInTheEventsRoom() {
+        ClassScanner.loadContentInterface(content.event.random.InstancedRandomEventBorders())
+        TestUtils.getMockPlayer("navtwin").use { p ->
+            content.event.random.RandomEventInstance.makeMandatory(p, content.event.random.RandomEvents.EVIL_TWIN)
+            content.event.random.RandomEventInstance.recapture(p)
+            platform.agent.nav.OffMap().login(p)
+            TestUtils.advanceTicks(6, false)
+            val room = content.event.random.RandomEventInstance.region(p)!!
+            assertEquals(room.id, p.location.regionId, "back with Molly, at ${p.location}")
+            val there = p.location
+            content.event.random.EvilTwin.leave(p)
+            p.location = there // the room is gone: this is off the map
+            platform.agent.nav.OffMap().login(p)
+            TestUtils.advanceTicks(6, false)
+            assertEquals(core.ServerConstants.HOME_LOCATION, p.location)
         }
     }
 }

@@ -115,8 +115,11 @@ object BarbAssault {
     const val HEALER_MACHINE = 20243
     const val HORN_OF_GLORY = 20247
     const val MUSHROOM = 20250
-    val EGG_HOPPERS = intArrayOf(20264, 20265, 20266)
+    val EGG_HOPPERS = intArrayOf(20264, 20265, 20266) // empty, half full, full: the arena's 20267 shows one by HOPPER_VARBIT
+    const val HOPPER_VARBIT = 3268
+    const val EGG_BLAST = 20246 // a red egg's explosion, 3 by 3
 
+    const val EGG_CANNON = 5028 // the launcher's cannon: a creature, so that it can turn
     const val CONNAD = 5029
     const val CAIN = 5030
     val PRIVATES = intArrayOf(5031, 5032, 5033, 5034)
@@ -153,6 +156,12 @@ object BarbAssault {
         }
         return 0
     }
+
+    /** The arrow room, where a team is made for whoever signs up: [lobbyRoom]'s number for it. */
+    const val ARROW_ROOM = 11
+
+    /** The room of the lobby [loc] is in: a wave's (1 to 10), the arrow room, or 0 for the corridors and anywhere else. */
+    fun lobbyRoom(loc: Location): Int = roomAt(loc).takeIf { it > 0 } ?: if (loc.z == 0 && loc.x in 2595..2610 && loc.y in 5271..5278) ARROW_ROOM else 0
 
     // ---- the player's record ----------------------------------------------------------------------------------------
     const val POINT_CAP = 5000

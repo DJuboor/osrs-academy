@@ -8,6 +8,9 @@ public interface Player extends Actor
 {
 	String getName();
 
+	/** Its index in the world, the local player's too. */
+	int getId();
+
 	WorldPoint getWorldLocation();
 
 	LocalPoint getLocalLocation();
