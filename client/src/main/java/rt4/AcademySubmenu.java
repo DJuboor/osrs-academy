@@ -313,14 +313,18 @@ public final class AcademySubmenu {
 		return new int[]{col + 1, tallest + PAD * 2};
 	}
 
-	/** Where op's group ends: its first '>' that closes no tag, with text either side; -1 if it has none. */
+	/**
+	 * Where op's group ends: its first '>' that closes no tag, with text either side; -1 if it has none. An arrow is no
+	 * group's end: the egg launcher's buttons are "Poison egg -> Healer" in the game's own cache, and folded, a left click
+	 * opened a sub-menu of one and fired nothing.
+	 */
 	static int separator(String op) {
 		boolean tag = false;
 		for (int i = 0; i < op.length(); i++) {
 			char c = op.charAt(i);
 			if (c == '<') {
 				tag = true;
-			} else if (c == '>') {
+			} else if (c == '>' && (tag || i == 0 || op.charAt(i - 1) != '-')) {
 				if (!tag) {
 					return i > 0 && i < op.length() - 1 ? i : -1;
 				}

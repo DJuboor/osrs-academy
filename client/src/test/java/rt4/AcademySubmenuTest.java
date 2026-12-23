@@ -424,6 +424,17 @@ public class AcademySubmenuTest {
 	}
 
 	/**
+	 * Barbarian Assault's egg launcher (interface 495) names its buttons "Poison egg -> Healer": folded into a sub-menu, a
+	 * left click only opened it and no egg was ever fired.
+	 */
+	@Test
+	public void anArrowIsNotASeparator() {
+		assertEquals(-1, AcademySubmenu.separator("Poison egg -> Healer"));
+		assertEquals(-1, AcademySubmenu.separator("Omega egg -> Queen"));
+		assertEquals("a group's own '>' still ends it", 5, AcademySubmenu.separator("Shoot>Egg -> Healer"));
+	}
+
+	/**
 	 * A Daemonheim floor's pile of items made a menu taller than the phone's 503 pixels, its foot off
 	 * the screen. A menu that would not fit keeps its top rows and Cancel, and its lowest rows go under one "More
 	 * options" row above Cancel, whose sub-menu lists each with its target and runs its own action.

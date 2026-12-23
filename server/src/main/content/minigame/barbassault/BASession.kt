@@ -743,7 +743,13 @@ class BASession(val wave: Int) {
         setVarbit(p, BarbAssault.HOPPER_VARBIT, if (stock.all { it <= 0 }) 0 else if (stock.any { it >= 5 }) 2 else 1)
     }
 
-    private fun hoppers() { for (m in members.keys) hopper(m) }
+    /** The eggs have changed: everybody's hoppers, and the launcher's screen of whoever has it open. */
+    private fun hoppers() {
+        for (m in members.keys) {
+            hopper(m)
+            if (BAInterfaces.isOpen(m, BAInterfaces.LAUNCHER)) BAInterfaces.launcherCounts(m, this)
+        }
+    }
 
     // ---- healing ----------------------------------------------------------------------------------------------------
 

@@ -42,7 +42,6 @@ class BAInterfaces : InterfaceListener {
                 // each target's row reads Poison (green), Explosive (red), Stun (blue)
                 s.fire(p, intArrayOf(1, 0, 2)[button - first], kind)
             }
-            launcherCounts(p, s)
             return@on true
         }
         on(SHOP) { p, _, _, button, _, _ ->
@@ -150,7 +149,8 @@ class BAInterfaces : InterfaceListener {
             launcherCounts(p, s)
         }
 
-        private fun launcherCounts(p: Player, s: BASession) {
+        /** The eggs left, on the launcher's screen: when it opens, and again whenever anybody loads or fires one. */
+        fun launcherCounts(p: Player, s: BASession) {
             // per target the counts read poison (green), explosive (red), stun (blue); 69 is the omega eggs
             for (col in 0 until 4) {
                 setInterfaceText(p, "${s.stock[1]}", LAUNCHER, 57 + col * 3)
