@@ -1,6 +1,7 @@
 package content.item;
 
 import content.event.holiday.Holiday;
+import content.event.holiday.Seasons;
 import core.api.ContentAPIKt;
 import core.game.component.Component;
 import core.game.component.ComponentDefinition;
@@ -39,6 +40,15 @@ public class DiangoReclaimInterface extends ComponentPlugin {
     public static final String[] NO_COINS = {"Not for coins no more, partner. Holiday items are", "earned in Questing now. Once ya've got one, I'll",
         "keep it safe and hand it back free if ya lose it."};
 
+    /** The same with the holiday seasons on (content.event.holiday.Seasons), and his line when he has nothing to hand back. */
+    private static final String[] NO_COINS_SEASONS = {"Not for coins, partner. Holiday items come from joinin'", "in the holidays. Once ya've got one, I'll keep it", "safe and hand it back free if ya lose it."};
+    public static final String NOTHING = "I ain't got nothin' of yours right now, partner. Come see me when there's a holiday on!";
+
+    /** His answer about buying, by where this world's holiday items come from. */
+    public static String[] noCoins() {
+        return Seasons.getOn() ? NO_COINS_SEASONS : NO_COINS;
+    }
+
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
         ComponentDefinition.put(COMPONENT_ID, this);
@@ -54,6 +64,10 @@ public class DiangoReclaimInterface extends ComponentPlugin {
         List<Integer> bright = new ArrayList<>();
         for (Item i : getEligibleItems(player)) bright.add(i.getId());
         List<Pair<Integer, Boolean>> out = new ArrayList<>();
+        if (Seasons.getOn()) { // only what he can hand over now
+            for (int id : bright) out.add(new Pair<>(id, true));
+            return out.size() > CELLS ? out.subList(0, CELLS) : out;
+        }
         for (int id : Holiday.SOLD) out.add(new Pair<>(id, bright.contains(id)));
         for (int id : Holiday.EARNED_ONLY) if (earned.contains(id)) out.add(new Pair<>(id, bright.contains(id)));
         for (int id : Holiday.QUESTING) if (earned.contains(id)) out.add(new Pair<>(id, bright.contains(id)));
@@ -67,6 +81,10 @@ public class DiangoReclaimInterface extends ComponentPlugin {
         Component curOpen = player.getInterfaceManager().getOpened();
         if (curOpen != null) {
             curOpen.close(player);
+        }
+        if (Seasons.getOn() && rows(player).isEmpty()) {
+            ContentAPIKt.sendNPCDialogue(player, 970, NOTHING, core.game.dialogue.FacialExpression.HAPPY, false);
+            return;
         }
         StringBuilder list = new StringBuilder();
         for (Pair<Integer, Boolean> r : rows(player)) list.append(list.length() == 0 ? "" : ",").append(r.getFirst()).append(r.getSecond() ? ":1" : ":0");
@@ -92,7 +110,10 @@ public class DiangoReclaimInterface extends ComponentPlugin {
         if (cell < 0 || cell >= rows.size()) return true;
         Pair<Integer, Boolean> row = rows.get(cell);
         if (opcode == TAKE && row.getSecond()) {
-            if (take(player, cell)) open(player);
+            if (take(player, cell)) {
+                if (Seasons.getOn() && rows(player).isEmpty()) component.close(player); // the last one
+                else open(player);
+            }
         } else if (opcode == EXAMINE || opcode == TAKE) {
             Item item = new Item(row.getFirst());
             player.getPacketDispatch().sendMessage(item.getDefinition().getExamine() + (row.getSecond() || Holiday.earned(player).contains(row.getFirst()) ? "" : " Earned in Questing."));

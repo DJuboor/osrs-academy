@@ -1,6 +1,9 @@
 package core.game.worldevents.holiday
 
+import content.event.holiday.Holiday
+import content.event.holiday.Seasons
 import content.event.random.RandomEventNPC
+import content.event.random.RandomEventPlaces
 import core.ServerConstants
 import core.api.*
 import core.game.node.entity.Entity
@@ -35,6 +38,10 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
             return true
         }
 
+        if (Seasons.on && nextRandom == null) { // academy: the season now, whatever it was at login; none has visitors but these two
+            currentHoliday = checkIfHoliday()
+            if (currentHoliday != "halloween" && currentHoliday != "christmas") return true
+        }
         val eventSelection = rollEventPool()
         val eventNpc = eventSelection.npc.create(entity)
         if (eventNpc.spawnLocation == null) {
@@ -51,9 +58,12 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
     }
 
     override fun onRegister(entity: Entity) {
-        // academy: Hallowe'en by the world's calendar gives the account this year's past-event items, whether or not the randoms run
-        if (entity is Player && !entity.isArtificial && checkIfHoliday() == "halloween")
-            content.event.holiday.Holiday.seasonGift(entity, content.event.holiday.Holiday.Season.HALLOWEEN)
+        // academy: Hallowe'en's gift is SeasonListener's: a saved timer registers before what the account has earned is read
+        if (Seasons.on) { // academy: kept all year, so a season that begins while they play brings its visitors
+            if (entity !is Player || entity.isArtificial) entity.timers.removeTimer(this)
+            else if (runInterval == 0) setNextExecution()
+            return
+        }
         if (entity !is Player || entity.isArtificial || !ServerConstants.HOLIDAY_EVENT_RANDOMS) {
             entity.timers.removeTimer(this)
             return
@@ -77,6 +87,7 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
     }
 
     fun checkIfHoliday(): String {
+        if (Seasons.on) return Seasons.active()?.name?.lowercase() ?: "none"
         val currentDate = platform.clock.GameClock.localDate() // academy: game clock
         if ((!currentDate.isBefore(halloweenStartDate) && !currentDate.isAfter(halloweenEndDate)) || ServerConstants.FORCE_HALLOWEEN_EVENTS)
             return "halloween"
@@ -105,6 +116,10 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
             return false
 
         if (paused || entity.inCombat())
+            return false
+
+        // academy: not in a quest's or a private place, not at a bank
+        if (Seasons.on && entity is Player && (!Seasons.person(entity) || entity.bank.isOpen || RandomEventPlaces.blocked(entity)))
             return false
 
         return true
@@ -158,10 +173,18 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
 
         define("forcehrevents", Privilege.ADMIN, "::forcehrevents [eventname]", "Force enable holiday random events.") { player, args ->
             if (args.size == 1) {
-                notify(player, "Holidays: halloween, christmas, aprilfools")
+                notify(player, if (Seasons.on) "Holidays: halloween, christmas, easter, aprilfools" else "Holidays: halloween, christmas, aprilfools")
                 return@define
             }
             val event = args[1]
+            if (Seasons.on && event != "aprilfools") { // academy: a whole season, over the calendar's
+                val season = Holiday.Season.values().firstOrNull { it.name.equals(event, true) }
+                if (season == null) reject(player, "Invalid event!")
+                force(season)
+                notify(player, "${Seasons.title(season!!)} is on until ::stophrevents or a restart.")
+                for (p in Repository.players) if (Seasons.person(p)) Seasons.greet(p, season)
+                return@define
+            }
             if (checkIfHoliday() != "none")
                 reject(player, "Holiday randoms are already enabled: ${checkIfHoliday()}. Use ::stophrevents first.")
             ServerConstants.HOLIDAY_EVENT_RANDOMS = true
@@ -197,6 +220,11 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
         }
 
         define("stophrevents", Privilege.ADMIN, "::stophrevents", "Stops all holiday random events.") { player, _ ->
+            if (Seasons.on) {
+                force(null)
+                notify(player, "Back to the calendar: ${Seasons.active()?.let { Seasons.title(it) } ?: "no holiday"}.")
+                return@define
+            }
             if (checkIfHoliday() == "none" || !ServerConstants.HOLIDAY_EVENT_RANDOMS)
                 reject(player, "No holiday random events are currently active.")
             ServerConstants.HOLIDAY_EVENT_RANDOMS = false
@@ -218,6 +246,16 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
         const val EVENT_NPC = "holiday-npc"
         val MIN_DELAY_TICKS = minutesToTicks(30)
         val MAX_DELAY_TICKS = minutesToTicks(90)
+
+        /** academy: whether Hallowe'en is on with the seasons off: by the calendar, or forced. */
+        fun halloween() = ServerConstants.FORCE_HALLOWEEN_EVENTS || Holiday.season() == Holiday.Season.HALLOWEEN
+
+        /** academy: puts [season] on over the calendar's, or with null leaves it to the calendar ([Seasons.active]). */
+        fun force(season: Holiday.Season?) {
+            ServerConstants.FORCE_HALLOWEEN_EVENTS = season == Holiday.Season.HALLOWEEN
+            ServerConstants.FORCE_CHRISTMAS_EVENTS = season == Holiday.Season.CHRISTMAS
+            ServerConstants.FORCE_EASTER_EVENTS = season == Holiday.Season.EASTER
+        }
 
         fun terminateEventNpc (player: Player) {
             getEventNpc(player)?.terminate()

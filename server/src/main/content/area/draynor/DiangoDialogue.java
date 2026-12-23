@@ -75,7 +75,7 @@ public final class DiangoDialogue extends DialoguePlugin {
 			openItemReturn(player);
 			break;
 		case 30: // academy: no coin sale: holiday items are earned in Questing; he keeps them and hands them back
-			npc(content.item.DiangoReclaimInterface.NO_COINS);
+			npc(content.item.DiangoReclaimInterface.noCoins());
 			stage++;
 			break;
 		case 31:

@@ -146,7 +146,8 @@ public enum ClueLevel {
 
 		if (level == ClueLevel.HARD && platform.scaling.Drops.roll(100)) { // academy: the rare table's 1 in 100, boosted by the drop dials
 			// academy: 1 rare roll in DISCONTINUED_IN gives a discontinued rare in place of the third-age or dyed-hide one
-			if (RandomFunction.random(DISCONTINUED_IN) == 0) loot.addAll(ClueRewardParser.getDiscontinuedTable().roll(player));
+			// (none with the holiday seasons on: content.event.holiday.Seasons)
+			if (!core.ServerConstants.HOLIDAY_SEASONS && RandomFunction.random(DISCONTINUED_IN) == 0) loot.addAll(ClueRewardParser.getDiscontinuedTable().roll(player));
 			else
 			loot.addAll(ClueRewardParser.getRareTable().roll(player));
 		}

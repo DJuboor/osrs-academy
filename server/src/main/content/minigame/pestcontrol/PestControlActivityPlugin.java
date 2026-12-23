@@ -262,6 +262,15 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	}
 
 	@Override
+	public boolean move(Entity e, Location from, Location to) {
+		PestControlSession session = e.getExtension(PestControlSession.class);
+		if (session != null && session.isInPortal(to, e.size()) && !session.isInPortal(from, e.size())) {
+			return false; // the portals have no clipping of their own
+		}
+		return super.move(e, from, to);
+	}
+
+	@Override
 	public boolean start(Player p, boolean login, Object... args) {
 		if (p.getProperties().getCurrentCombatLevel() < type.getRequirement() && p.getRights() != Rights.ADMINISTRATOR) {
 			p.getPacketDispatch().sendMessage("You need a combat level of " + type.getRequirement() + " or higher to board this lander.");

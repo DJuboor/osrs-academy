@@ -62,6 +62,9 @@ object Holiday {
     /** Earned-only items of his: the April egg hunt's bunny ears, the staff of the raven's own purchase. */
     @JvmField val EARNED_ONLY = listOf(14658, 14654)
 
+    /** The 15th egg's bunny ears: with the seasons on ([Seasons]) a lost pair is gone until the next year's 15th egg. */
+    private const val EGG_HUNT_EARS = 14658
+
     /** Every holiday item he keeps (the collection log's Holiday category). */
     val ALL: List<Int> = SOLD + EARNED_ONLY
 
@@ -90,11 +93,11 @@ object Holiday {
     /** The account's earned items. */
     @JvmStatic fun earned(player: Player): MutableSet<Int> = state(player).earned
 
-    /** Marks [item] earned and logs it (a holiday item; a Questing cosmetic isn't in the log). True when it was new. */
-    @JvmStatic fun earn(player: Player, item: Int): Boolean {
+    /** Marks [item] earned and logs it (a holiday item; a Questing cosmetic isn't in the log), [quiet] with no line in chat. True when it was new. */
+    @JvmStatic @JvmOverloads fun earn(player: Player, item: Int, quiet: Boolean = false): Boolean {
         if (item !in KEPT || !state(player).earned.add(item)) return false
         if (item in QUESTING) return true
-        CollectionLog.obtain(player, item)
+        if (quiet) CollectionLog.record(player, item) else CollectionLog.obtain(player, item)
         HolidayUnlocks.onEarn(player, item)
         return true
     }
@@ -106,10 +109,10 @@ object Holiday {
      * lost; a tradeable item is never handed back, earned or not, so none can be sold and reclaimed.
      */
     @JvmStatic fun reclaimable(player: Player): List<Int> =
-        earned(player).let { e -> KEPT.filter { it in e && !ItemDefinition.forId(it).isTradeable && !holds(player, it) } }
+        earned(player).let { e -> KEPT.filter { it in e && !(Seasons.on && it == EGG_HUNT_EARS) && !ItemDefinition.forId(it).isTradeable && !holds(player, it) } }
 
     /** The season of [date], or null. */
-    @JvmStatic fun season(date: LocalDate = platform.clock.GameClock.localDate()): Season? = when {
+    @JvmStatic fun season(date: LocalDate = Seasons.today()): Season? = when {
         date.monthValue == 4 -> Season.EASTER
         (date.monthValue == 10 && date.dayOfMonth >= 17) || (date.monthValue == 11 && date.dayOfMonth <= 7) -> Season.HALLOWEEN
         date.monthValue == 12 -> Season.CHRISTMAS
@@ -121,12 +124,13 @@ object Holiday {
         earned(player).let { e -> EVENTS.firstOrNull { it.season == season && it.items.any { i -> i !in e } } }
 
     /**
+     * With the seasons on ([Seasons]) there is none: the whole set and the rares are the season's.
      * This year's gift of [season], once a year per account, and only in the season: its next event's items become
      * earned, and Diango hands them over (nothing is put in the pack here, so a hook can call this anywhere).
      */
     @JvmStatic @JvmOverloads
     fun seasonGift(player: Player, season: Season, date: LocalDate = platform.clock.GameClock.localDate()): Event? {
-        if (player.isArtificial || season(date) != season) return null
+        if (Seasons.on || player.isArtificial || season(date) != season) return null
         val s = state(player)
         if (s.seasons[season.name] == date.year) return null
         val event = nextGift(player, season) ?: return null

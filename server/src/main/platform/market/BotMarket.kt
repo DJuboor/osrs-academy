@@ -568,6 +568,18 @@ object BotMarket {
         conn.createStatement().execute("PRAGMA user_version = 1")
     }
 
+    /** At each startup with the holiday seasons on (content.event.holiday.Seasons): the bots' stock of holiday rares, crackers and Easter eggs is deleted. */
+    fun dropHolidayStock() {
+        if (!content.event.holiday.Seasons.on) return
+        GEDB.run { conn ->
+            val ids = ArrayList<Int>()
+            val r = conn.createStatement().executeQuery("SELECT item_id FROM bot_offers")
+            while (r.next()) ids.add(r.getInt(1))
+            val d = conn.prepareStatement("DELETE FROM bot_offers WHERE item_id = ?")
+            for (id in ids.distinct()) if (content.event.holiday.Seasons.closed(id)) { d.setInt(1, id); d.executeUpdate() }
+        }
+    }
+
     /**
      * At startup: guide prices far below the item's reference price or its own value are reset to it, and a shop's good's
      * guide over its store price comes down to that ([GuideGuard.ceiling]: a needle's 144 beside a shop's 1), and a guide
