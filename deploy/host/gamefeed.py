@@ -183,6 +183,8 @@ def chance(ev: dict) -> str:
         return f"Chance: 1 in {n} per chest for this piece" + (f" ({b} of 6 brothers killed)." if b else ".")
     if per == "casket":
         return f"Chance: 1 in {n} per casket."
+    if per == "minute":  # a holiday's rare (the world's Seasons.award)
+        return f"Chance: 1 in {n} per minute of training."
     return f"Drop chance: 1 in {n}."
 
 
@@ -463,6 +465,8 @@ SAMPLES = [
     {"kind": "drop", "player": "zander", "item": 8839, "name": "Void knight top", "amount": 1, "from": None, "first": False, "sources": ["Pest Control"]},
     {"kind": "drop", "player": "zander", "item": 15701, "name": "Tanzanite fang", "amount": 1, "from": "Zulrah", "first": True,
      "sources": ["Zulrah"], "odds": 985.0, "per": "kill"},
+    {"kind": "drop", "player": "zander", "item": 1050, "name": "Santa hat", "amount": 1, "from": None, "first": True,
+     "sources": ["the Christmas event"], "odds": 200001.0, "per": "minute"},
 ]
 
 

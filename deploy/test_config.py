@@ -1066,6 +1066,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     # And its own game dials: no strange box, no update chat line, shops at the item's value
     assert (world["strange_box"], world["update_chat_line"], world["shop_prices_from_value"]) == ("false", "false", "true")
     assert world["closed_economy_values"] == "true"
+    assert (world["holiday_seasons"], world["holiday_zone"]) == ("true", '"America/New_York"') and config.wiki_args(c)["HOLIDAY_SEASONS"] == "1"
     assert world["dg_start_one_set"] == "true"
     assert world["player_reports"] == "true"
     # And its owners and administrators sign in, and its staff portal answers, only from its own network
@@ -1116,7 +1117,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.ai_play(ours) and config.public_paths(ours) == config.PUBLIC_PATHS and config.web_config(ours)["hide"] == []
     assert "ai_play" not in keys(config.render(ours, "express")) and config.web_config(ours)["name"] == "OSRS Academy"
     assert (config.client(ours, "express")["ai_play"], config.client(ours, "express")["brand"]) == (True, "")
-    assert "AI_PLAY" not in config.wiki_args(ours)
+    assert not {"AI_PLAY", "HOLIDAY_SEASONS"} & set(config.wiki_args(ours))
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
     assert "WORLD_SUBNET" not in config.env(ours, "express")
@@ -1124,6 +1125,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.files(ours) == config.FILES
     assert "site_dir" not in config.web_config(ours) and "SITE_DIR" not in config.services_env(ours)
     assert not {"strange_box", "update_chat_line", "shop_prices_from_value", "closed_economy_values", "dg_start_one_set", "player_reports"} & set(keys(config.render(ours, "express")))
+    assert keys(config.render(ours, "express"))["holiday_seasons"] == "false"
     assert "owner_networks" not in keys(config.render(ours, "express")) and "@staff_away" not in config.caddyfile({**ours, "domain": "example.org"})
 
 

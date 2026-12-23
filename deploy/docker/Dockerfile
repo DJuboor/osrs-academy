@@ -88,7 +88,8 @@ ARG AGENT_URL=http://localhost:7796
 ARG DOWNLOADS_URL=
 ARG MAP_URL=
 ARG AI_PLAY=
-RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL AI_PLAY=$AI_PLAY python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
+ARG HOLIDAY_SEASONS=
+RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL AI_PLAY=$AI_PLAY HOLIDAY_SEASONS=$HOLIDAY_SEASONS python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
 
 # the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki
