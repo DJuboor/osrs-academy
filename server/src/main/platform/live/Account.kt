@@ -392,6 +392,7 @@ object Account {
         AccountEmail.set(name, ""); AccountEmail.unlink(name)
         val store = GameWorld.authenticator.storageProvider
         if (store.checkUsernameTaken(name)) store.remove(store.getAccountInfo(name))
+        try { NewAccounts.forget(name) } catch (_: Exception) {} // a login never played has no character for Erasure to forget
     }
 
     fun deleteCharacter(raw: String, password: String, character: String, confirm: String, address: String, code: String = ""): Pair<Int, Map<String, Any?>> {
