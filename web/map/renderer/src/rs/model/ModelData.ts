@@ -2882,6 +2882,8 @@ export class ModelData extends Entity {
             for (let i = 0; i < this.faceCount; i++) {
                 if (this.textureCoords[i] !== -1) {
                     model.textureCoords[i] = textureCoords[this.textureCoords[i] & 0xff];
+                    // the client's software renderer draws only a flat mapping: a face with another keeps its own colour
+                    if (model.textureCoords[i] === -1 && model.faceTextures) model.faceTextures[i] = -1;
                 } else {
                     model.textureCoords[i] = -1;
                 }
