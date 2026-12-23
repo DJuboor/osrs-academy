@@ -138,6 +138,7 @@ object BALobby {
     fun rooms() {
         for (p in Repository.players) {
             if (p.isArtificial || !p.isActive || BASessions.of(p) != null) continue
+            BAInterfaces.tutorOver(p)
             val room = BarbAssault.roomAt(p.location)
             if (room > 0 && inRooms[p] != room) { inRooms[p] = room; BAInterfaces.roomCount(p, room, open = true) }
         }

@@ -13,6 +13,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
+import org.rs09.consts.Sounds
 
 /** Every click in the outpost, the lobby and the arena, and the arena's items. */
 class BAListeners : InteractionListener {
@@ -219,24 +220,27 @@ class BAListeners : InteractionListener {
             if (t < 0) return@on true
             lock(p, 3)
             animate(p, 5416)
+            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_TRAPDOOR_3298)
             runTask(p, 3) { s.trapCharges[t] = 2; s.setTrap(t); sendMessage(p, "You repair the trap.") }
             return@on true
         }
         on(BarbAssault.PENANCE_CAVES[0], IntType.SCENERY, "block") { p, node ->
             val s = needRole(p, Role.DEFENDER) ?: return@on true
             lock(p, 4); animate(p, 5417)
+            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
             runTask(p, 4) {
                 replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[1], -1)
                 s.blocked[node.location] = GameWorld.ticks + 100
                 sendMessage(p, "You block the cave mouth. The Penance will break it down before long.")
                 // the Penance smash the barricade from inside
-                runWorldTask(100) { getScenery(node.location)?.let { if (it.id == BarbAssault.PENANCE_CAVES[1]) { animateScenery(it, 5418); replaceScenery(it, BarbAssault.PENANCE_CAVES[2], -1) } } }
+                runWorldTask(100) { getScenery(node.location)?.let { if (it.id == BarbAssault.PENANCE_CAVES[1]) { animateScenery(it, 5418); playGlobalAudio(it.location, Sounds.BARBASSAULT_SMASH_3306); replaceScenery(it, BarbAssault.PENANCE_CAVES[2], -1) } } }
             }
             return@on true
         }
         on(BarbAssault.PENANCE_CAVES[1], IntType.SCENERY, "demolish") { p, node ->
             val s = session(p) ?: return@on true
             animate(p, 5418)
+            playAudioNearby(p, Sounds.BARBASSAULT_SMASH_3306)
             replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[0], -1)
             s.blocked.remove(node.location)
             return@on true
@@ -244,6 +248,7 @@ class BAListeners : InteractionListener {
         on(BarbAssault.PENANCE_CAVES[2], IntType.SCENERY, "fix") { p, node ->
             val s = needRole(p, Role.DEFENDER) ?: return@on true
             lock(p, 4); animate(p, 5417)
+            playAudioNearby(p, Sounds.BARBASSAULT_BUILD_3297)
             runTask(p, 4) { replaceScenery(node as Scenery, BarbAssault.PENANCE_CAVES[1], -1); s.blocked[node.location] = GameWorld.ticks + 100 }
             return@on true
         }
@@ -259,6 +264,7 @@ class BAListeners : InteractionListener {
         on(BarbAssault.MUSHROOM, IntType.SCENERY, "get-spikes") { p, _ ->
             val s = needRole(p, Role.ATTACKER) ?: return@on true
             animate(p, 827)
+            playAudioNearby(p, Sounds.BARBASSAULT_SPIKES_3307)
             give(p, s, BarbAssault.SPIKES, 1)
             return@on true
         }
@@ -266,7 +272,7 @@ class BAListeners : InteractionListener {
         on(BarbAssault.POISON_CRATERS, IntType.SCENERY, "dunk") { p, _ -> dunkPoison(p); return@on true }
         onUseWith(IntType.ITEM, BarbAssault.SPIKES, BarbAssault.POISONED_EGG) { p, used, with ->
             needRole(p, Role.ATTACKER) ?: return@onUseWith true
-            if (removeItem(p, Item(used.id)) && removeItem(p, Item(BarbAssault.POISONED_EGG))) { addItem(p, BarbAssault.SPIKED_EGG); sendMessage(p, "You push the spikes into the poisoned egg.") }
+            if (removeItem(p, Item(used.id)) && removeItem(p, Item(BarbAssault.POISONED_EGG))) { addItem(p, BarbAssault.SPIKED_EGG); playAudioNearby(p, Sounds.BARBASSAULT_SPIKES_3307); sendMessage(p, "You push the spikes into the poisoned egg.") }
             return@onUseWith true
         }
         on(BarbAssault.LAVA_CRATERS, IntType.SCENERY, "dunk") { p, _ -> dunkLava(p); return@on true }
@@ -314,6 +320,7 @@ class BAListeners : InteractionListener {
     private fun vend(p: Player, machine: Scenery) {
         animate(p, 5419)
         animateScenery(machine, 5420)
+        playAudioNearby(p, Sounds.BARBASSAULT_VENDING_3310)
     }
 
     private fun stockUp(p: Player, s: BASession, ids: IntArray) {
@@ -326,6 +333,7 @@ class BAListeners : InteractionListener {
         val v = BarbAssault.VIALS.firstOrNull { inInventory(p, it) } ?: run { sendMessage(p, "You need a healing vial to fill."); return }
         if (v == BarbAssault.VIALS[4]) { sendMessage(p, "Your vial is already full."); return }
         animate(p, 5400)
+        playAudioNearby(p, Sounds.BARBASSAULT_FILL_VIAL_1045)
         replaceSlot(p, p.inventory.getSlot(Item(v)), Item(BarbAssault.VIALS[4]))
         sendMessage(p, "You fill the vial at the spring.")
     }
@@ -334,6 +342,7 @@ class BAListeners : InteractionListener {
         needRole(p, Role.HEALER) ?: return
         if (!removeItem(p, Item(BarbAssault.YELLOW_EGG))) { sendMessage(p, "You need a yellow egg to dunk in the crater."); return }
         animate(p, 5401)
+        playAudioNearby(p, Sounds.BARBASSAULT_EGG_DIPPING_3299)
         addItem(p, BarbAssault.POISONED_EGG)
         sendMessage(p, "You dunk the egg in the poison crater.")
     }
@@ -342,6 +351,7 @@ class BAListeners : InteractionListener {
         needRole(p, Role.DEFENDER) ?: return
         if (!removeItem(p, Item(BarbAssault.SPIKED_EGG))) { sendMessage(p, "You need a spiked, poisoned egg to dunk in the lava."); return }
         animate(p, 5401)
+        playAudioNearby(p, Sounds.BARBASSAULT_EGG_DIPPING_3299)
         addItem(p, BarbAssault.OMEGA_EGG)
         sendMessage(p, "You dunk the egg in the lava. It glows with a fearsome power: an omega egg!")
     }

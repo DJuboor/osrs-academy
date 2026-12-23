@@ -7,6 +7,8 @@ import core.game.diary.DiaryLevel
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
+import core.game.node.entity.player.link.music.MusicEntry
+import org.rs09.consts.Music
 
 /**
  * The game's own screens from the 530 cache: 484 Horn of Glory, 489 room count, 490 player status (the blackboard),
@@ -268,8 +270,28 @@ class BAInterfaces : InterfaceListener {
             setInterfaceText(p, "(Exit room to cancel)", TIMER, 2)
         }
 
+        /**
+         * Cain's tune plays while he teaches (OSRS wiki, Cain's Tutorial): from his topics to the end of what he says. Then
+         * the lobby's own comes back; [tutorOver] is asked every tick. The lobby is one area with the wave rooms, so no
+         * border would bring it back.
+         */
+        private const val CAINS_TUTORIAL = 212
+        private const val TUTOR = "ba:tutor-music"
+
+        fun tutorOver(p: Player) {
+            if (!getAttribute(p, TUTOR, false) || isOpen(p, TUTORIAL) || p.interfaceManager.hasChatbox()) return
+            // another track since (an area's, or one they chose): it stays
+            if (p.musicPlayer.currentMusicId == CAINS_TUTORIAL) {
+                p.musicPlayer.playArea(MusicEntry.forId(Music.LEGION_66))
+                if (p.musicPlayer.isPlaying) return
+            }
+            removeAttribute(p, TUTOR)
+        }
+
         fun tutorial(p: Player) {
             openInterface(p, TUTORIAL)
+            setAttribute(p, TUTOR, true)
+            p.musicPlayer.unlock(CAINS_TUTORIAL)
             setInterfaceText(p, "Barbarian Assault: Captain Cain's training", TUTORIAL, 2)
             val seen = getAttribute(p, "/save:ba:topics", 0)
             for ((i, t) in TOPICS.withIndex()) setInterfaceText(p, (if (seen and (1 shl i) != 0) "<col=00ff00>" else "") + t.first, TUTORIAL, 3 + i)
