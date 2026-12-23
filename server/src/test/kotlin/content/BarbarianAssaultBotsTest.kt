@@ -235,6 +235,113 @@ class BarbarianAssaultBotsTest {
     }
 
     @Test
+    fun the_collector_fills_the_hopper_before_anybody_shoots() {
+        TestUtils.getMockPlayer("bab-hopper").use { p ->
+            // Given six eggs of every colour lying about, a foe to shoot at that never dies, and more Penance to come
+            val s = start(p, Role.HEALER, 5)
+            settle(3, p)
+            for (k in Kind.values()) for (n in s.alive(k)) { s.penance.remove(n); n.clear() }
+            s.runners.clear(); s.healers.clear()
+            for (k in Kind.values()) s.spawned[k] = if (k == Kind.HEALER) 0 else 99
+            val foe = s.spawn(Kind.FIGHTER)
+            for (e in BarbAssault.EGGS) repeat(6) { s.dropEgg(e, s.at(24, 30)) }
+            // When the team is left to it, Then nothing is shot until five of one colour are in, and they go in together
+            var t = 0
+            var before = 0
+            val loads = ArrayList<Int>()
+            while (maxOf(s.stock[0], s.stock[1]) < 5 && t++ < 400) {
+                foe.skills.lifepoints = foe.skills.maximumLifepoints
+                s.spawned[Kind.HEALER] = 1
+                for (h in s.alive(Kind.HEALER)) h.skills.lifepoints = h.skills.maximumLifepoints
+                tick(p)
+                val now = s.stock.sum()
+                assertTrue(now >= before, "shot with ${s.stock.toList()} left, before it was full")
+                if (now > before) loads += now - before
+                before = now
+            }
+            assertTrue(maxOf(s.stock[0], s.stock[1]) == 5, "the hopper holds ${s.stock.toList()} after $t ticks")
+            assertTrue(loads.maxOrNull()!! >= 3, "loaded $loads")
+        }
+    }
+
+    @Test
+    fun packs_are_full_of_bait_and_food_until_the_queens_eggs_need_the_room() {
+        TestUtils.getMockPlayer("bab-room").use { p ->
+            // Given a wave, the defender's bait and the healer's food go by the packful
+            val s = start(p, Role.COLLECTOR, 9)
+            val full = HashSet<Role>()
+            repeat(100) { tick(p); for ((b, r) in s.members) if (b !== p && b.inventory.freeSlots() <= 2) full += r } // (the three kinds share the room alike)
+            assertEquals(setOf(Role.DEFENDER, Role.HEALER), full)
+            s.end(false); settle(3, p); BALobby.teams.clear(); BALobby.inRooms.clear()
+            // Given the queen out, one of her healers alive and packs full of food and bait
+            val q = queenAlone(p, Role.COLLECTOR)
+            q.spawn(Kind.HEALER)
+            for ((role, id) in listOf(Role.DEFENDER to BarbAssault.TOFU, Role.HEALER to BarbAssault.POISON_TOFU)) q.player(role)!!.inventory.let { i -> while (i.freeSlots() > 0) i.add(core.game.node.item.Item(id)) }
+            repeat(15) { tick(p) }
+            // Then there is room for the eggs that are handed on
+            for (role in listOf(Role.DEFENDER, Role.HEALER)) assertTrue(q.player(role)!!.inventory.freeSlots() >= 4, "the ${role.title} has ${q.player(role)!!.inventory.freeSlots()} slots free")
+        }
+    }
+
+    @Test
+    fun an_attacker_given_the_launchers_eggs_hands_them_to_the_collector() {
+        TestUtils.getMockPlayer("bab-stray").use { p ->
+            val s = start(p, Role.HEALER, 5)
+            settle(3, p)
+            val attacker = s.player(Role.ATTACKER)!!
+            attacker.inventory.add(core.game.node.item.Item(BarbAssault.RED_EGG))
+            attacker.inventory.add(core.game.node.item.Item(BarbAssault.SPIKES))
+            var t = 0
+            while (core.api.inInventory(attacker, BarbAssault.RED_EGG) && t++ < 100) tick(p)
+            assertFalse(core.api.inInventory(attacker, BarbAssault.RED_EGG), "it kept the egg")
+            assertTrue(core.api.inInventory(attacker, BarbAssault.SPIKES), "its own spikes went too")
+        }
+    }
+
+    @Test
+    fun now_and_then_a_barbarian_is_a_little_better_at_its_role_than_the_person() {
+        TestUtils.getMockPlayer("bab-veteran").use { p ->
+            val levels = ArrayList<Int>()
+            repeat(60) {
+                val s = start(p, Role.COLLECTOR, 1)
+                val team = s.members.filter { it.key !== p }
+                levels += team.map { (b, r) -> BarbAssault.level(b, r) }
+                s.end(false); settle(2, p); BALobby.teams.clear(); BALobby.inRooms.clear(); BarbAssaultBots.clear()
+            }
+            // most are the person's level 1, some 2, a few 3, never more
+            assertTrue(levels.all { it in 1..3 }, "$levels")
+            assertTrue(levels.count { it > 1 } in levels.size / 12..levels.size / 3, "${levels.groupingBy { it }.eachCount()}")
+        }
+    }
+
+    @Test
+    fun the_defender_lays_the_whole_trail_and_few_runners_get_away() {
+        TestUtils.getMockPlayer("bab-trail").use { p ->
+            // Given the runners of the ninth wave and of the queen's, none of the others, and a person who heals and does nothing
+            val escaped = ArrayList<Int>()
+            val laid = HashMap<Int, HashSet<Pair<Int, Int>>>()
+            for (wave in listOf(9, 10, 9, 10, 9, 9, 9)) {
+                val s = start(p, Role.HEALER, wave, 75)
+                for (k in Kind.values()) s.spawned[k] = if (k == Kind.RUNNER) 0 else 99
+                var t = 0
+                while (!s.over && !s.allDead(Kind.RUNNER) && t++ < 700) {
+                    s.called[BarbAssault.Channel.BAIT.ordinal] = s.correct[BarbAssault.Channel.BAIT.ordinal]
+                    tick(p)
+                    for (b in s.baits) laid.getOrPut(wave) { HashSet() } += s.rel(b.item.location)
+                }
+                if (wave == 9) escaped += s.runnersEscaped
+                if (!s.over) s.end(false)
+                settle(3, p); BALobby.teams.clear(); BALobby.inRooms.clear()
+            }
+            // Then it doesn't get stuck on the way to one of its spots: bait has lain on every one
+            for (spot in listOf(35 to 46, 37 to 39, 41 to 37, 43 to 25, 45 to 33)) assertTrue(spot in laid[9]!!, "none at $spot, only ${laid[9]}")
+            for (spot in listOf(44 to 34, 41 to 37, 40 to 39, 37 to 45)) assertTrue(spot in laid[10]!!, "none at $spot, only ${laid[10]}")
+            // and most of them die in the trap: before, some six of the nine got away
+            assertTrue(escaped.average() <= 3.5, "$escaped got away")
+        }
+    }
+
+    @Test
     fun a_barbarian_whose_partner_never_calls_guesses_after_a_while() {
         TestUtils.getMockPlayer("bab-silent").use { p ->
             // Given a person as healer who never tells the defender which bait
