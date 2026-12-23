@@ -1674,7 +1674,7 @@ function admin() {
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'visitors'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : may('attention') ? 'attention' : 'visitors'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));
