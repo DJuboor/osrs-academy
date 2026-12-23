@@ -171,6 +171,7 @@ public final class TelekineticGrabSpell extends MagicSpell {
 				}
 				player.getPacketDispatch().sendPositionedGraphics(END_GRAPHIC, ground.getLocation());
 				if (!teleZone) {
+					platform.live.GoldWatch.picked("drop", g.getDropper(), player, java.util.List.of(new Item(g.getId(), g.getAmount(), g.getCharge()))); // academy: the staff's Gold tab (world.staff_tools)
 					GroundItemManager.destroy(g);
 				}
 				return true;

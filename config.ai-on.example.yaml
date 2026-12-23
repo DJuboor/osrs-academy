@@ -66,6 +66,8 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # closed_economy_values: true: item values where nothing bought turns into more coins than it cost
                                # dg_start_one_set: true: a Dungeoneering start room holds one set for the whole party, a pack no gear
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
+                               # staff_tools: true: its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged for staff,
+                               # each player's net worth and where it came from
                                # holiday_seasons: true: Halloween, Christmas and Easter by the calendar: the holiday rares from training
                                # in their season and from nothing else, presents, visitors, Diango's sets; holiday_zone: America/Detroit:
                                # the time zone their days start in (unset: the server's, UTC in the container)

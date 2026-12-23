@@ -10,7 +10,7 @@ import java.io.File
 /**
  * A deleted character leaves this world's records (Account.dropHere: deletion means gone). By its
  * account uid: its Grand Exchange offers are cancelled (their items and coins go nowhere: the character is gone), its
- * kill counts and rare drops, and every play log row that names it (chat, misc, xp, wealth; a trade's whole row). By its
+ * kill counts and rare drops, and every play log row that names it (chat, misc, xp, wealth; a trade's whole row), the staff tools' too. By its
  * name: its lines in the milestone, progress, fight and chat logs (a fight's or a line's whole record), its entry in each
  * daily hiscores snapshot, its time and XP under an AI and its saved co-pilot goals. Counts that do not name it stay.
  * Each part is best effort on its own: one store that is not there (a test, a lean world) leaves the others.
@@ -30,6 +30,7 @@ object Erasure {
             part { GEDB.run { c -> c.prepareStatement("DELETE FROM player_offers WHERE player_uid = ?").use { it.setInt(1, uid); it.executeUpdate() } } }
             part { PlayerStatsCounter.forget(uid) }
             part { PlayerMonitor.forget(uid) }
+            part { StaffTools.forget(uid) }
         }
         part { Copilot.forget(name) }
         part { content.system.groupironman.GroupIronman.forget(name) }

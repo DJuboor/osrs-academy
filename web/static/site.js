@@ -1498,12 +1498,13 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
-    const LOAD = { playerreports: () => window.playerReports && window.playerReports(post, world), moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
-    function show(name) {
+    const tools = name => () => window.staffTools && window.staffTools(name, { post, may, go: show });
+    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), playerreports: () => window.playerReports && window.playerReports(post, world), moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
+    function show(name, fresh = true) {
         tab = name;
         for (const b of document.querySelectorAll('#staff-tabs button')) b.classList.toggle('on', b.dataset.tab === name);
         for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
-        LOAD[name]();
+        if (fresh) LOAD[name]();
     }
     $('#staff-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
     $('#staff-world').addEventListener('click', e => {
@@ -1527,12 +1528,13 @@ function admin() {
         role.hidden = !may('role');
         // an owner or administrator who must turn two-factor on gets only that until it is on
         for (const b of document.querySelectorAll('#staff-tabs button'))
-            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports');
+            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports')
+                || ['attention', 'players', 'botwatch', 'gold'].includes(b.dataset.tab) && !may(b.dataset.tab) || b.dataset.tab === 'accounts' && may('players'); // Players does all Accounts does
         $('#staff-world').hidden = d.twofactor.required;
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'moderation'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : may('attention') ? 'attention' : 'moderation'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));

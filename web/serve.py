@@ -125,7 +125,12 @@ STAFF = {"me": (), "staff": (), "log": ("target", "limit"), "reports": (), "dism
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
          # the Capacity page: the host agent's operation, asked of the agent once the world says the owner may
-         "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open")}
+         "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open"),
+         # the Players, Bot watch and Gold tabs (platform.live.StaffTools, where the world has them on)
+         "attention": (), "handled": ("target", "reason"), "players": ("find", "show"), "player": ("target", "days", "part"), "alts": ("target",), "note": ("target", "reason"), "signout": ("target", "reason"),
+         "sendhome": ("target", "reason"), "ipban": ("target", "duration", "reason"), "unipban": ("target", "reason"), "rename": ("target", "name", "reason"),
+         "twofactor_reset": ("target", "reason"), "delete_character": ("target", "confirm", "reason"), "botwatch": (), "botflag": ("id", "verdict", "reason"),
+         "gold": ("days", "kind", "least"), "tool_settings": (), "tool_save": ("settings",)}
 # the staff actions about an account, the sign-in itself or the host: asked of the account home, whatever world the portal shows
 STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm", "capacity"}
 # what the host agent takes (deploy/host/hostagent.py checks them again): its operations, an added world's name, a role or preset
