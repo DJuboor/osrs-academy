@@ -20,13 +20,14 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class JComboBox<T> extends JComponent {
-	private static final int ARROW = 18, ROWS = 12;
+	private static final int ARROW = 18;
 	private final List<ItemListener> items = new CopyOnWriteArrayList<>();
 	private final List<ActionListener> does = new CopyOnWriteArrayList<>();
 	private final List<T> all = new ArrayList<>();
 	private ListCellRenderer<? super T> renderer = new DefaultListCellRenderer();
 	private Object chosen;
 	private boolean hot;
+	private int rows = 12;
 
 	public JComboBox() {
 		setOpaque(true);
@@ -70,6 +71,10 @@ public class JComboBox<T> extends JComponent {
 	public void setRenderer(ListCellRenderer<? super T> renderer) {
 		this.renderer = renderer;
 		revalidate();
+	}
+
+	public void setMaximumRowCount(int n) {
+		rows = n;
 	}
 
 	public Object getSelectedItem() {
@@ -179,12 +184,12 @@ public class JComboBox<T> extends JComponent {
 		JScrollPane pane = new JScrollPane(list);
 		pane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 		int row = list.row();
-		pane.setPreferredSize(new Dimension(Math.max(getWidth() - 2, list.getPreferredSize().width + (all.size() > ROWS ? 7 : 0)), Math.min(all.size(), ROWS) * row));
+		pane.setPreferredSize(new Dimension(Math.max(getWidth() - 2, list.getPreferredSize().width + (all.size() > rows ? 7 : 0)), Math.min(all.size(), rows) * row));
 		menu.setLayout(new BorderLayout());
 		menu.add(pane, BorderLayout.CENTER);
 		menu.show(this, 0, getHeight());
 		pane.validate();
-		pane.getVerticalScrollBar().setValue((getSelectedIndex() - ROWS / 2) * row);
+		pane.getVerticalScrollBar().setValue((getSelectedIndex() - rows / 2) * row);
 	}
 
 	@Override
