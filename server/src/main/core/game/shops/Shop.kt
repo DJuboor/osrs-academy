@@ -161,9 +161,9 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                     pending = true
                     continue
                 }
-                // Player stock drains by a tenth. Native stock moves one unit towards its normal level.
-                val left = if (base == null) item.amount - max(1, item.amount / 10)
-                    else item.amount + target.compareTo(item.amount)
+                // A tenth of what is missing, or of what is over (all of it, for what players sold), and at least one.
+                val gap = target - item.amount
+                val left = item.amount + if (gap > 0) max(1, gap / 10) else min(-1, gap / 10)
                 if (left <= 0 && base == null) cont.replace(null, i, false)
                 else {
                     item.amount = left

@@ -474,4 +474,39 @@ class ShopTests {
         Assertions.assertEquals(3, stock[40].amount)
         Assertions.assertTrue(shop.needsUpdate.isEmpty())
     }
+
+    /** Each step moves a stock a tenth of the way to its normal level, at least one, from below and from above. */
+    @Test fun aBigShopRestocksAndDrainsInProportion() {
+        val shop = Shop("Big", arrayOf(core.game.shops.ShopItem(Items.MIND_RUNE_558, 1000, 1), core.game.shops.ShopItem(Items.RUNE_MED_HELM_1147, 5, 1)), forceShared = true)
+        val stock = shop.getContainer(testPlayer)
+        fun step() { for (k in shop.stockInstances.keys) shop.needsUpdate[k] = true; shop.restock() }
+        stock[0].amount = 0; stock[1].amount = 2
+        step()
+        Assertions.assertEquals(listOf(100, 3), listOf(stock[0].amount, stock[1].amount))
+        repeat(60) { step() }
+        Assertions.assertEquals(listOf(1000, 5), listOf(stock[0].amount, stock[1].amount), "full within an hour of 60-second steps")
+        stock[0].amount = 6000
+        step()
+        Assertions.assertEquals(5500, stock[0].amount)
+        repeat(80) { step() }
+        Assertions.assertEquals(1000, stock[0].amount)
+    }
+
+    /** The Culinaromancer's Chest, each player's own, restocks whatever tick they logged in on. */
+    @Test fun theCulinaromancersChestRestocksWhileItsPlayerIsOnline() {
+        TestUtils.getMockPlayer("chest-restock").use { p ->
+            p.questRepository.incrementPoints(40)
+            TestUtils.advanceTicks((150 - core.game.world.GameWorld.ticks % 100) % 100, false) // half way between two restocks
+            content.area.lumbridge.CulinomancerShop().login(p)
+            val shop = content.area.lumbridge.CulinomancerShop.getShop(p, true)
+            val stock = shop.getContainer(p)
+            p.setAttribute("shop-cont", stock)
+            p.inventory.add(Item(995, 10000))
+            val full = stock[0].amount
+            assertTransactionSuccess(shop.buy(p, 0, 1))
+            Assertions.assertEquals(full - 1, stock[0].amount)
+            TestUtils.advanceTicks(100, false)
+            Assertions.assertEquals(full, stock[0].amount)
+        }
+    }
 }
