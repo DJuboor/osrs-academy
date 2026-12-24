@@ -3,6 +3,8 @@
 const canvas = document.getElementById("game"), say = document.getElementById("say");
 const g = canvas.getContext("2d", { alpha: false });
 let image = null, frames = 0;
+/** This build's own files are beside this script; config.json, asked for anew each time, is beside the page. */
+const beside = document.currentScript.src.replace(/[^/]*$/, "");
 
 /** The client's frame: 0xRRGGBB ints, low byte first, so the bytes are B G R 0 and the canvas wants R G B 255. */
 function academyFrame(bytes, w, h) {
@@ -23,7 +25,7 @@ function academyFrame(bytes, w, h) {
 }
 
 function academyFile(name) {
-  return fetch(name).then((r) => {
+  return fetch(name === "config.json" ? name : beside + name).then((r) => {
     if (!r.ok) throw new Error(name + ": " + r.status);
     return r.arrayBuffer();
   }).then((b) => new Int8Array(b));
@@ -177,7 +179,7 @@ function academyInput(input) {
 
 (async () => {
   wire = (await (await fetch("config.json")).json()).wire;
-  const client = await TeaVM.wasmGC.load("client.wasm");
+  const client = await TeaVM.wasmGC.load(beside + "client.wasm");
   canvas.focus();
   await client.exports.main([String(innerWidth), String(innerHeight)]);
 })().catch((e) => { console.error(e); say.textContent = "The game did not start: " + e; });

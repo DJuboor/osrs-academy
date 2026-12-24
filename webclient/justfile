@@ -1,0 +1,39 @@
+# The browser client: the desktop client's own classes (../client) compiled to WebAssembly by TeaVM; from the repository
+# root `just webclient <recipe>`. Needs a JDK 21, Maven and uv; `look` a Chromium headless shell of Playwright's.
+
+set no-exit-message
+set positional-arguments
+
+[private]
+default:
+    @echo "The browser client (webclient/): the desktop client's classes compiled to WebAssembly. From the repository root:"
+    @echo "just webclient <recipe>; a world of config.yaml in this machine's browser in one command: just webclient run"
+    @just --justfile {{justfile()}} --list --unsorted --list-heading ''
+
+# target/site: level SIMPLE, ADVANCED (what players get) or FULL; debug names every function in a trace or a profile
+build level="ADVANCED" debug="":
+    scripts/build.sh {{level}} {{debug}}
+
+# build, then serve it on 127.0.0.1:8099 with a relay to that world of config.yaml
+run world="dev" level="SIMPLE": (build level)
+    @just --justfile {{justfile()}} serve "{{world}}"
+
+# serve what is built, with a relay to that world
+serve world="dev":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cfg() { uv run -q --script ../deploy/config.py "$@"; }
+    cfg client "{{world}}" | /usr/bin/python3 -c '
+    import json, sys
+    c = json.load(sys.stdin)
+    c.update(copilot_url="http://127.0.0.1:8099/agent", orb_url="http://127.0.0.1:8099/agent", wire="{origin}/wire/{host}/{port}")
+    json.dump(c, open("target/site/config.json", "w"), indent=2)'
+    exec uv run -q tools/serve.py target/site 8099 "$(cfg url "{{world}}")"
+
+# look at it in a headless browser, no window: look <seconds> [step...] (tools/look.py says the steps); shots in target/shots
+look *args:
+    @PROFILE="$PWD/target/profile" uv run -q tools/look.py http://127.0.0.1:8099/ target/shots "$@"
+
+# onto a public host's website at /play/ (config.yaml's web.play), built if its commit is not there; `just ship` runs it
+place:
+    @scripts/place.sh

@@ -2,7 +2,7 @@
 # says how to use it. config.yaml (made from config.ai-on.example.yaml by `just setup`) says where the worlds run and what
 # runs beside them; RA_CONFIG=<file> names another (config.aws.yaml, the public host's: `just aws up`, and what `just
 # ship` targets when it exists; `just dev <recipe>` takes config.yaml from any tree). Each folder has its own justfile
-# for its inner loops: `just <folder> <recipe>` for wiki, server, client, ios, viewer and web. The research half
+# for its inner loops: `just <folder> <recipe>` for wiki, server, client, ios, webclient, viewer and web. The research half
 # (research/README.md: the RL environment, the harness, the playing agents) is `just research ...`; nothing
 # above needs it.
 set positional-arguments
@@ -320,6 +320,11 @@ client *args:
 [group('folders')]
 ios *args:
     @deploy/folder.sh ios ios "$@"
+
+# the browser client's: `just webclient run`
+[group('folders')]
+webclient *args:
+    @deploy/folder.sh webclient webclient "$@"
 
 # the 3D viewer's review queue (server/tools/viewer): `just viewer reviews`
 [group('folders')]

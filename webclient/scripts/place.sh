@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# The browser client for a public host's website (config.yaml's web.play): built from this commit unless the host has it,
+# and laid out as the TLS proxy serves it at /play/ (deploy/config.py caddyfile): the page and its config.json, and the
+# build's own files under its name, each with a compressed copy. place.sh [--local OUT]: into the folder OUT instead.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cfg() { uv run -q --script ../deploy/config.py "$@"; }
+out=target/play; [ "${1:-}" != --local ] || out=$2
+build=$(git log -1 --format=%h -- . ../client ../ios)
+[ "$(cat target/site/build.txt 2>/dev/null)" = "$build" ] || { scripts/build.sh ADVANCED; echo "$build" > target/site/build.txt; }
+rm -rf "$out" && mkdir -p "$out/$build"
+for f in client.wasm client.wasm-runtime.js files.pack page.js; do cp "target/site/$f" "$out/$build/"; done
+uv run -q --no-project --with brotli==1.1.0 python - "$out/$build" <<'P'
+import brotli, gzip, pathlib, sys
+for f in list(pathlib.Path(sys.argv[1]).iterdir()):
+    d = f.read_bytes()
+    f.with_name(f.name + ".br").write_bytes(brotli.compress(d, quality=11, lgwin=24))
+    f.with_name(f.name + ".gz").write_bytes(gzip.compress(d, 9))
+P
+sed "s:src=\":src=\"$build/:" page/index.html > "$out/index.html"
+cfg web-client > "$out/config.json"
+[ "${1:-}" != --local ] || exit 0
+host=$(cfg get host) data=$(cfg get data_dir)
+# the build's files first, then the page that names them; of the builds there the three newest stay
+if [ "$host" = local ]; then to="${data/#\~/$HOME}/web/play"; on() { bash -c "$1"; }; mkdir -p "$to"
+else to="$host:${data#\~/}/web/play"; on() { ssh "$host" "$1"; }; on "mkdir -p $data/web/play"; fi
+rsync -a "$out/$build" "$to/"
+rsync -a "$out/config.json" "$out/index.html" "$to/"
+on "cd $data/web/play && touch $build && ls -1dt */ | tail -n +4 | xargs rm -rf"
+echo "the browser client $build is at https://$(cfg get domain)/play/"

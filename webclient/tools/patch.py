@@ -25,6 +25,11 @@ PATCHES = {
         ("generateGenericType(builder, cls, null, genericType);",
          "if (genericType == null) { builder.nullConst(WasmType.STRUCT); } else { generateGenericType(builder, cls, null, genericType); }"),
     ],
+    # java.nio.file named a relative path from the root, not from the working folder as java.io does
+    "org/teavm/runtime/fs/memory/InMemoryVirtualFileSystem.java": [
+        ("return new VirtualFileImpl(this, path);",
+         'return new VirtualFileImpl(this, path.isEmpty() || path.startsWith("/") ? path : userDir + (userDir.endsWith("/") ? "" : "/") + path);'),
+    ],
     # Properties.store asks for a charset by an old name TeaVM does not know
     "org/teavm/classlib/java/util/TProperties.java": [('"ISO8859_1"', '"ISO-8859-1"')],
 }

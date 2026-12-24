@@ -3,7 +3,7 @@
 # dependencies = ["playwright"]
 # ///
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
-"key NAME", "wait S", "size W H", "profile S" (where the
+"key NAME", "wait S", "size W H", "eval SCRIPT", "profile S" (where the
 time goes; tools/where.py names a debug build's functions; CALLERS: one of
 them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE. Prints the console and the frames drawn each second."""
 import collections, glob, os, pathlib, sys, time
@@ -45,6 +45,8 @@ with sync_playwright() as p:
             print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)
         elif what == "size":
             page.set_viewport_size(dict(zip(("width", "height"), map(int, rest.split()))))
+        elif what == "eval":
+            print("eval", page.evaluate(rest), flush=True)
         elif what == "profile":
             c = b.new_cdp_session(page); c.send("Profiler.enable"); c.send("Profiler.start")
             page.wait_for_timeout(float(rest) * 1000)
