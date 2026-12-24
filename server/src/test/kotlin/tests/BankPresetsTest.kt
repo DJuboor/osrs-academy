@@ -10,6 +10,9 @@ import content.interfaces.BankPreset
 import content.interfaces.PresetShares
 import content.interfaces.BankPresets
 import content.interfaces.BankPresetsSave
+import content.skill.prayer.QuickPrayers
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import core.game.node.entity.player.link.prayer.PrayerType
 import content.skill.skillcapes.MaxCape
 import content.skill.skillcapes.MaxHood
 import content.skill.slayer.RewardItems
@@ -352,8 +355,8 @@ class BankPresetsTest {
     }
 
     @Test fun setupCodesCopySlotsWithoutMovingItemsOrOverwritingPresets() {
-        var time = 0L
-        val shares = PresetShares { time }
+        val db = java.io.File.createTempFile("setups", ".db").apply { deleteOnExit() }
+        val shares = PresetShares { java.sql.DriverManager.getConnection("jdbc:sqlite:${db.path}") }
         val setup = BankPreset("Team", 123)
         setup.inventory[24] = Item(385)
         setup.worn[3] = Item(4151)
@@ -362,10 +365,13 @@ class BankPresetsTest {
         player.bank.add(Item(1277))
         val before = owned()
         val slots = BankPresets.of(player)
-        val code = shares.share(setup)
+        val code = shares.share(setup.toJson())
+        assertEquals(code, shares.share(setup.toJson()), "the same setup, the same code")
         setup.inventory[24] = null
-        assertNull(shares.importInto(slots, 0, "invalid"))
-        val first = shares.importInto(slots, 0, code.lowercase())!!
+        assertNull(shares.find("invalid"))
+        // another world, or this one after a restart: nothing but the database
+        BankPresets.import(player, 0, PresetShares { java.sql.DriverManager.getConnection("jdbc:sqlite:${db.path}") }.find(code.lowercase()))
+        val first = slots[0]!!
         assertEquals(123, first.icon)
         assertEquals(385, first.inventory[24]?.id)
         assertEquals(4151, first.worn[3]?.id)
@@ -373,11 +379,26 @@ class BankPresetsTest {
         assertEquals(70, first.pouch?.get(560))
         assertTrue(PresetShares.alternatives(player, first).single().contains("Bronze sword"))
         first.name = "Mine"
-        assertNull(shares.importInto(slots, 0, code))
+        BankPresets.import(player, 0, shares.find(code))
         assertEquals("Mine", slots[0]?.name)
-        assertEquals("Team", shares.importInto(slots, 1, code)?.name)
-        time = 30L * 60 * 1_000_000_000
-        assertNull(shares.importInto(slots, 2, code))
+        BankPresets.import(player, 1, shares.find(code))
+        assertEquals("Team", slots[1]?.name)
         assertEquals(before, owned())
+    }
+
+    @Test fun aSetupCarriesItsQuickPrayersAndNamesItsSpellbook() {
+        val p = PrayerType.values().first { it.name == "PROTECT_FROM_MAGIC" }
+        player.skills.setStaticLevel(Skills.PRAYER, 50); player.skills.setLevel(Skills.PRAYER, 50)
+        player.spellBookManager.setSpellBook(SpellBook.LUNAR)
+        QuickPrayers.choose(player, QuickPrayers.bit(p))
+        val saved = BankPreset.parse(BankPresets.save(player, "Trip").toJson())
+        QuickPrayers.choose(player, 0)
+        player.spellBookManager.setSpellBook(SpellBook.MODERN)
+        val said = BankPresets.load(player, saved).messages("Trip")
+        assertEquals(listOf(p), QuickPrayers.selected(player))
+        assertTrue(said.any { it == "This setup uses the Lunar spellbook." }, "$said")
+        player.skills.setStaticLevel(Skills.PRAYER, 1); player.skills.setLevel(Skills.PRAYER, 1)
+        BankPresets.load(player, saved)
+        assertTrue(QuickPrayers.selected(player).isEmpty(), "a prayer above the player's level was chosen")
     }
 }

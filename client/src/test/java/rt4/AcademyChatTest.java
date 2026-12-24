@@ -264,10 +264,10 @@ public class AcademyChatTest {
 		try {
 			AcademyChat.copy = text -> copied[0] = text;
 			AcademyChat.clipboard = () -> copied[0] + "\n";
-			JagString line = JagString.of("Setup code ABCDEFGH23 lasts 30 minutes on this world.");
+			JagString line = JagString.of("Setup code ABCDEFGH23 works on every world.");
 			assertEquals("another player's words copy nothing", line, AcademyChat.setupCode(2, line));
 			assertEquals(null, copied[0]);
-			assertEquals("Setup code ABCDEFGH23 copied: lasts 30 minutes on this world.", AcademyChat.setupCode(0, line).toString());
+			assertEquals("Setup code ABCDEFGH23 copied: works on every world.", AcademyChat.setupCode(0, line).toString());
 			assertEquals("ABCDEFGH23", copied[0]);
 
 			InterfaceList.components = new Component[800][];
