@@ -351,6 +351,11 @@ class AgentLayer : TickListener, StartupListener {
         Mcp.context("/mcp/tools") { ex -> platform.live.Http.json(ex, mapOf("tools" to PlayerMcp.catalogue())) }
         // the co-pilot tab's online/offline: whether a dispatcher and its model answer (public: it says nothing of a player)
         Mcp.context("/api/copilot/health") { ex -> platform.live.Http.json(ex, Copilot.health()) }
+        // the client's Party Panel: the hitpoints and prayer of the player's own Group Finder group
+        Mcp.context("/api/client/party") { ex ->
+            val player = platform.live.Http.query(ex)["player"] ?: ""
+            if (platform.live.Access.requirePlayer(ex, player)) platform.live.Http.jsonText(ex, content.system.groupfinder.PartyStatus.answer(player))
+        }
         // the client's quest helper: the quest_helper tool's own answer for a player (one quest), or their quest list
         Mcp.context("/api/quest-helper") { ex ->
             val q = platform.live.Http.query(ex)
