@@ -20,7 +20,8 @@ for f in list(pathlib.Path(sys.argv[1]).iterdir()):
     f.with_name(f.name + ".gz").write_bytes(gzip.compress(d, 9))
 P
 cp -R target/site/cache "$out/cache"   # the game's cache, its pieces named by what is in them: shared by the builds
-sed "s:src=\":src=\"$build/:" page/index.html > "$out/index.html"
+name=$(cfg get brand | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/[\\&|]/\\&/g') # the server's own, in the page's title
+sed -e "s:src=\":src=\"$build/:" -e "s|<title>.*</title>|<title>$name</title>|" page/index.html > "$out/index.html"
 cfg web-client > "$out/config.json"
 [ "${1:-}" != --local ] || exit 0
 [ -n "$(cfg get web_play)" ] || { echo "the browser client is off here: config.yaml's web.play, on a host with a domain"; exit 1; }
