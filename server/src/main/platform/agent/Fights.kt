@@ -379,6 +379,23 @@ object Fights {
         }
     }
 
+    /** Looks two ticks apart at a place where every target is another's fight, before the session ends: a minute. */
+    private const val WAIT_FREE = 50
+
+    /** Every [target] with an Attack option within an attack's range, nearest first. */
+    private fun targets(p: Player, target: String) = core.game.world.map.RegionManager.getLocalNPCs(p.location, 15).filter { n ->
+        n.isActive && n.skills.lifepoints > 0 && n.getShownNPC(p).let { it.name.equals(target, true) && it.interaction.options.any { o -> o != null && o.name.equals("Attack", true) } }
+    }.sortedBy { it.location.getDistance(p.location) }
+
+    /** The nearest [target] the game lets [p] fight (none that is another's where it allows one fight at a time), those not
+     *  in [tried] first: fifteen clicks on the nearest, already another's or behind a wall, ended the session. */
+    private fun open(p: Player, target: String, tried: MutableSet<Int>): core.game.node.entity.npc.NPC? {
+        val free = targets(p, target).filter { core.game.world.map.zone.MapZone.checkMulti(p, it, false) }
+        return free.firstOrNull { it.index !in tried } ?: free.firstOrNull()?.also { tried.clear() }
+    }
+
+    private fun taken(p: Player, target: String) = targets(p, target).isNotEmpty()
+
     /** Attack the next [Session.target] in range once the last is dead, eat below half hitpoints: a step once a tick on
      *  the game thread, as a person clicks (Tools.click's Attack, the pack's Eat). Where the game allows one fight at a
      *  time, what is already on the character is fought first, whatever it is: the game refuses an attack on another
@@ -400,6 +417,8 @@ object Fights {
         // not by hitpoints: a bad kebab hurts, and a heavy hitter's next hit outweighs a lobster
         val inedible = HashSet<Int>()
         val stuck = HashMap<Int, Int>()
+        val tried = HashSet<Int>() // clicked since the last kill, by index: one out of reach is not clicked again before the rest
+        var waited = 0
         var ate: Int? = null
         var held = 0
         Waits.park(Long.MAX_VALUE) { _ ->
@@ -449,13 +468,22 @@ object Fights {
                 idle = if (Tools.busy(p).isEmpty()) idle + 1 else 0
                 if (idle < 2) return@park null
                 attacked = false; idle = 0
-                if (s.kills > before) missed = 0 else if (!other && ++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
+                if (s.kills > before) { missed = 0; tried.clear() } else if (!other && ++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack"
             }
             before = s.kills
             val on = p.getAttribute<core.game.node.entity.Entity?>("combat-attacker", null).let { it as? core.game.node.entity.npc.NPC }
                 ?.takeIf { !p.properties.isMultiZone && it.isActive && it.skills.lifepoints > 0 && it.properties.combatPulse.getVictim() === p }
             other = on != null && !on.getShownNPC(p).name.equals(s.target, true)
-            try { Tools.closeTalk(a, p); Tools.click(a, p, s.target, "Attack", null, null, 15, on?.index); attacked = true }
+            val at = on ?: open(p, s.target, tried)
+            // every one near is another's fight: a person waits for one, or walks on after a while
+            if (at == null && taken(p, s.target)) {
+                waitUntil = now + 2
+                if (++waited >= WAIT_FREE) return@park "every ${s.target} in range is someone else's fight"
+                return@park null
+            }
+            waited = 0
+            at?.let { tried += it.index }
+            try { Tools.closeTalk(a, p); Tools.click(a, p, s.target, "Attack", null, null, 15, at?.index); attacked = true }
             catch (e: ToolError) { waitUntil = now + 2; if (++missed >= 15) return@park "no ${s.target} killed in 15 tries: none in range, or none it can attack" }
             null
         }.future.whenComplete { why, e -> end(s, why?.toString() ?: "error: ${(e?.cause ?: e)?.message?.take(200)}") }
