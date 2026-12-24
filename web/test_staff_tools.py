@@ -51,3 +51,9 @@ def test_nothing_goes_in_as_html():
 def test_the_worlds_switch_is_off_unless_set():
     parser = (HERE.parent / "server" / "src" / "main" / "core" / "game" / "system" / "config" / "ServerConfigParser.kt").read_text()
     assert 'STAFF_TOOLS = data.getBoolean("world.staff_tools", false)' in parser
+
+
+def test_only_a_page_about_one_world_shows_the_world_switch_and_no_list_drops_down():
+    js = (HERE / "static" / "site.js").read_text()
+    assert "const OF_WORLD = new Set(['playerreports', 'attention', 'players', 'botwatch', 'gold'])" in js
+    assert "for (const select of document.querySelectorAll('#staff-in select'))" in js and "select.hidden = true" in js

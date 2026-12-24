@@ -741,8 +741,16 @@ body[data-page="admin"] main { max-width: 1240px; }
 .admin-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .admin-row label { margin-top: 8px; }
 .admin-row .grow { flex: 1; min-width: 180px; }
-.admin-row .btn { min-height: 44px; }
-.admin select { display: block; min-height: 44px; padding: 8px 10px; color: var(--text); font: inherit; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; }
+.admin label { color: var(--dim); }
+.admin label .seg { display: flex; }
+.admin .seg button { min-height: 34px; }
+.admin .seg button:hover:not(:disabled) { color: #fff; }
+.admin .seg button:disabled { cursor: default; }
+.admin input:not([type="checkbox"]) { min-height: 34px; padding: 4px 10px; background: rgba(0, 0, 0, 0.45); border-color: #6b6453; box-shadow: inset 1px 1px 0 #000; }
+.admin input:not([type="checkbox"]):focus { outline: 0; border-color: var(--yellow); }
+.admin input::placeholder { color: var(--dim); opacity: 0.75; }
+.admin-row .btn, .admin-find .btn { min-height: 34px; padding: 0 12px; }
+#log-find input { max-width: 340px; margin-top: 10px; }
 .admin .msg, .admin .hint { text-shadow: 1px 1px 0 #000, 0 0 3px #000; }
 .admin-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .admin-table td small { display: block; }
@@ -750,7 +758,7 @@ table.admin-table { margin: 8px 0 4px; }
 table.admin-table th, table.admin-table td { text-align: left; padding: 6px 8px; overflow-wrap: break-word; }
 #audit td:last-child, #history td:last-child { overflow-wrap: anywhere; }
 table.admin-table td b { color: var(--yellow); }
-#reports td:first-child, #history td:first-child, #audit td:first-child, #audit td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+#reports td:first-child, #history td:first-child, #audit td:first-child, #audit td:nth-child(6), #cap-worlds td { white-space: nowrap; overflow-wrap: normal; }
 table.admin-table th:first-child { width: auto; }
 .dials td:nth-child(n+2), .dials th:nth-child(n+2) { text-align: right; white-space: nowrap; }
 .admin-table .btn { padding: 2px 8px; }
@@ -769,10 +777,13 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
     #staff-tabs h2 { width: 100%; margin-top: 6px; }
     #staff-tabs button { width: auto; min-height: 40px; }
     #staff-world { float: none; margin-bottom: 8px; }
+    .admin .seg button, .admin input:not([type="checkbox"]), .admin-row .btn, .admin-find .btn { min-height: 44px; }
+    #log-find input { max-width: none; }
     .admin-find { width: 100%; } .admin-find input { flex: 1; width: auto; min-width: 0; }
     .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .admin-two { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .admin-people :is(th, td):is(:nth-child(4), :nth-child(6)) { display: none; }
+    [data-pane="worlds"] .admin-table :is(th, td):is(:nth-child(4), :nth-child(5)) { display: none; }
     .admin [data-pane] { overflow-x: auto; }
     .controls td:first-child, .controls td:nth-child(2) { white-space: normal; }
 }

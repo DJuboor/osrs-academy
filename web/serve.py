@@ -36,7 +36,7 @@ A ranking or page a world answered stays as it was while that world is down (res
     POST /api/account/characters|create|attach        the account's characters on every world: list, make one on a world, join one by its password
     POST /api/account/delete_character|delete         deletes a character (name@world) or the whole account: the password and the name typed again
     POST /api/admin/<action> {world?, ...}            the staff portal (/admin): the world's /api/staff with the sign-in's session
-    POST /api/admin/capacity {op, target?, role?, preset?}   the Capacity page: the account home says the owner may (and logs
+    POST /api/admin/capacity {op, target?, role?, preset?}   the Worlds page: the account home says the owner may (and logs
                                                       it), then the host agent's socket does it (deploy/host/hostagent.py)
     GET  /map/export, POST /map/sprites?path=         a local run with --export-to only (`just web export`): the sprite export,
                                                       which writes each file it draws from the cache under that folder
@@ -45,7 +45,7 @@ The worlds never face the internet: this server is the only thing that does, and
 (SIGNUP_TOKEN in its environment; the world refuses a signup without it). The config (deploy/config.py web-config) names
 the worlds, the links, the reels and the mail sender (`mail`: smtp, ses or log; MAIL_USER and MAIL_PASSWORD in the
 environment). The world decides what is mailed (its answers' `mail`); this server writes and sends it and never passes
-that list to a visitor. Without a sender the site says recovery is not available. The staff portal's Capacity page
+that list to a visitor. Without a sender the site says recovery is not available. The staff portal's Worlds page
 reaches the host agent's socket (--hostagent, with HOSTAGENT_TOKEN from its environment), only once the account home
 has said the signed-in owner, with two-factor, may. With TURNSTILE_SITE_KEY and
 TURNSTILE_SECRET in its environment a signup carries a Cloudflare Turnstile token, checked with Cloudflare (and the
@@ -124,7 +124,7 @@ STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "rep
          # accounts (a lookup, a reset link to its confirmed email, deletion on request), the list of controls, two-factor
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
-         # the Capacity page: the host agent's operation, asked of the agent once the world says the owner may
+         # the Worlds page: the host agent's operation, asked of the agent once the world says the owner may
          "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open"),
          # the Players, Bot watch and Gold tabs (platform.live.StaffTools, where the world has them on)
          "attention": (), "handled": ("target", "reason"), "players": ("find", "show"), "player": ("target", "days", "part"), "alts": ("target",), "note": ("target", "reason"), "signout": ("target", "reason"),
@@ -504,7 +504,7 @@ class Site:
         self.signups, self.asks, self.accounts = Limit(10, 600), Limit(30, 60), Limit(30, 600)
         self.staffing = Limit(600, 600)  # the staff portal's requests an address: a working session's clicks, not a flood
         self.staffed = Cache(STAFF_SEEN)
-        self.hostagent = hostagent  # the host agent's socket as a call (hostagent()), or None: no Capacity page
+        self.hostagent = hostagent  # the host agent's socket as a call (hostagent()), or None: no Worlds page
         self.site_url, self.mail = (config.get("site") or "").rstrip("/"), mail or Mail()
         self.repo = config.get("repo_name") or REPO
         self.zips = config.get("downloads") or ""  # where a zip is: {build}, {file} and {key} are filled in
@@ -2420,7 +2420,7 @@ def main() -> None:
     ap.add_argument("--research", type=Path, help="the released models' directory (research/rl/rs_rl/release.py): the RL model page's block and /research/view; "
                     "its bench-replays folder, the Bench's fights for the map (rs_rl.confirm --export)")
     ap.add_argument("--status", type=Path, help="the host's status file (deploy/host/monitor.py): a ship's restart window and the incidents")
-    ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Capacity page")
+    ap.add_argument("--hostagent", type=Path, help="the host agent's socket (deploy/host/hostagent.py), with HOSTAGENT_TOKEN: the staff portal's Worlds page")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=7850)
     args = ap.parse_args()

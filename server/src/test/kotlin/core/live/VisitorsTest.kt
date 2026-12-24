@@ -58,6 +58,7 @@ class VisitorsTest {
         assertEquals(listOf("vt_boss", "vt_kin"), rows.values.filter { it["ours"] == true }.map { it["account"].toString() }.sorted())
         @Suppress("UNCHECKED_CAST") val today = (page["days"] as List<Map<String, Any?>>).last()
         assertEquals(2 to 2, today["visitors"] to today["ours"])
+        @Suppress("UNCHECKED_CAST") assertEquals(setOf("vt_boss", "vt_kin", "vt_guest", "vt_robot"), (today["accounts"] as Collection<String>).toSet(), "named, so one on two worlds is counted once")
         @Suppress("UNCHECKED_CAST") val hidden = Visitors.page(false, setOf("vt_boss"), emptyMap(), emptyMap())["players"] as List<Map<String, Any?>>
         assertEquals(listOf(null), hidden.map { it["near"] }.distinct(), "a moderator is not told whose address")
     }

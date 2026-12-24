@@ -454,7 +454,7 @@ within seconds; `just up` puts the tree's back).
 
 ## 🏗️ Capacity
 
-An owner adds, stops, starts and removes worlds on the services' host from the staff portal's Capacity page (`/admin`);
+An owner adds, stops, starts and removes worlds on the services' host from the staff portal's Worlds page (`/admin`);
 a new machine stays `just aws up`.
 
 - **The host agent** (`host/hostagent.py`): standard-library Python, a systemd user unit (`academy-hostagent`) that

@@ -22,9 +22,8 @@
       <button data-tab="gold">Gold</button>
       <button data-tab="moderation">Reports</button>
       <button data-tab="playerreports">Bug reports</button>
-      <h2>Worlds</h2>
-      <button data-tab="settings">Settings</button>
-      <button data-tab="capacity">Capacity</button>
+      <h2>Game</h2>
+      <button data-tab="worlds">Worlds</button>
       <h2>Staff</h2>
       <button data-tab="roles">Roles</button>
       <button data-tab="log">Audit log</button>
@@ -67,7 +66,9 @@
         <div class="admin-row">
           <label>Action<select name="action"><option value="mute">Mute</option><option value="ban">Ban</option><option value="kick">Kick</option><option value="unmute">Unmute</option><option value="unban">Unban</option></select></label>
           <label>For<select name="duration"><option>1h</option><option>12h</option><option selected>2d</option><option>7d</option><option value="perm">Permanent</option></select></label>
-          <label class="grow">Reason<input name="reason" maxlength="255" autocomplete="off"></label>
+        </div>
+        <div class="admin-row">
+          <label class="grow">Reason<input name="reason" maxlength="255" autocomplete="off" placeholder="Shown to the player"></label>
           <button class="btn primary" type="submit">Mute</button>
         </div>
         <p class="hint" id="mod-hint"></p>
@@ -107,8 +108,8 @@
   </div>
 
   <div data-pane="moderation" hidden>
-    <h1>Reports <span class="dim" id="reports-world"></span></h1>
-    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>Reported</th><th>By</th><th>Rule</th><th>Chat</th><th></th></tr></thead><tbody id="reports"></tbody></table>
+    <h1>Reports</h1>
+    <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Reported</th><th>By</th><th>Rule</th><th>Chat</th><th></th></tr></thead><tbody id="reports"></tbody></table>
     <p class="hint">Report Abuse from the game, newest first. One stays open until its player is muted, banned or kicked, or it is dismissed.</p>
     <p class="msg" id="report-msg" role="status" aria-live="polite"></p>
   </div>
@@ -132,14 +133,30 @@
     </div>
   </div>
 
+  <div data-pane="worlds" hidden>
+    <h1>Worlds</h1>
+    <table class="admin-table"><thead><tr><th>World</th><th>State</th><th>People</th><th>Bots</th><th>Preset</th><th></th></tr></thead><tbody id="cap-worlds"></tbody></table>
+    <p class="msg" id="cap-msg" role="status" aria-live="polite"></p>
+    <details class="admin-more" id="cap-more" hidden>
+      <summary>Add a world</summary>
+      <form id="cap-add" class="admin-form" novalidate>
+        <div class="admin-row">
+          <label>Kind<select name="role" id="cap-role"></select></label>
+          <label>Preset<select name="preset" id="cap-preset"></select></label>
+          <button class="btn primary" type="submit">Add and start</button>
+        </div>
+        <p class="hint">Starts on the build the newest world runs. Players reach it after the next <code>just aws up</code>, which opens its port.</p>
+      </form>
+    </details>
+  </div>
+
   <div data-pane="settings" hidden>
-    <h1>World settings</h1>
+    <button type="button" class="admin-back" id="settings-back">&lt; Worlds</button>
+    <h1 id="settings-name" tabindex="-1"></h1>
     <form id="settings" class="admin-form" novalidate>
       <p id="settings-state" class="hint"></p>
-      <div class="admin-row">
-        <label>Preset<select name="preset" id="preset"></select></label>
-        <p class="hint grow" id="preset-about"></p>
-      </div>
+      <label>Preset<select name="preset" id="preset"></select></label>
+      <p class="hint" id="preset-about"></p>
       <h2>Minigames</h2>
       <div id="flags" class="admin-flags"></div>
       <h2>Dials</h2>
@@ -147,22 +164,6 @@
       <table class="admin-table dials"><thead><tr><th>Dial</th><th>Now</th><th>Next start</th></tr></thead><tbody id="dials"></tbody></table>
       <p class="row" id="settings-buttons" hidden><button class="btn primary" type="submit" data-restart="false">Save for next start</button><button class="btn" type="button" id="settings-restart">Save and restart (60 s warning)</button><button class="btn quiet" type="button" id="settings-reset">Back to config</button></p>
       <p class="msg" id="settings-msg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-
-  <div data-pane="capacity" hidden>
-    <h1>Capacity</h1>
-    <p class="hint">The worlds on the host. One added here takes a role's defaults and a preset at the next free id, on the build the newest world runs; it is stopped, started and removed here, and the config's worlds only by a ship. A world is removed only after its backup, taken once it is stopped. Each change goes in the audit log; two-factor must be on.</p>
-    <table class="admin-table"><thead><tr><th>World</th><th>Id</th><th>Role</th><th>Preset</th><th>State</th><th></th></tr></thead><tbody id="cap-worlds"></tbody></table>
-    <p class="msg" id="cap-msg" role="status" aria-live="polite"></p>
-    <form id="cap-add" class="admin-form" novalidate>
-      <h2>Add world</h2>
-      <div class="admin-row">
-        <label>Role<select name="role" id="cap-role"></select></label>
-        <label>Preset<select name="preset" id="cap-preset"></select></label>
-        <button class="btn primary" type="submit">Add and start</button>
-      </div>
-      <p class="hint">Players outside the host reach its game port after the next <code>just aws up</code>, which opens it.</p>
     </form>
   </div>
 
@@ -189,11 +190,8 @@
 
   <div data-pane="log" hidden>
     <h1>Audit log</h1>
-    <form id="log-find" class="admin-form" novalidate>
-      <div class="admin-row">
-        <label class="grow">Player or address<input name="target" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-        <button class="btn" type="submit">Filter</button>
-      </div>
+    <form id="log-find" class="admin-form" novalidate role="search">
+      <input name="target" maxlength="64" placeholder="Filter by player or address" aria-label="Filter by player or address" autocomplete="off" autocapitalize="none" spellcheck="false">
     </form>
     <p class="hint">Every staff action on every world: the portal's, the game's commands and the host's.</p>
     <table class="admin-table"><thead><tr><th>When (UTC)</th><th>World</th><th>Who</th><th>Did</th><th>To</th><th>Until</th><th>Why</th></tr></thead><tbody id="audit"></tbody></table>
@@ -311,7 +309,7 @@
     <h2>Host: just mod</h2>
     <p class="hint">Run on the worlds' host by its operator, who stands above every role; logged as "operator".</p>
     <table class="admin-table controls"><thead><tr><th>Command</th><th>Who</th><th>What it does</th></tr></thead><tbody id="ctl-operator"></tbody></table>
-    <h2>Game: :: commands <span class="dim" id="ctl-world"></span></h2>
+    <h2>Game: :: commands <span class="dim" id="ctl-count"></span></h2>
     <p class="hint" id="ctl-about"></p>
     <div class="admin-row">
       <label class="grow">Find<input id="ctl-find" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"></label>

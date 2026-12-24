@@ -11,7 +11,7 @@ ACTIONS = {"bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip"
 
 def test_the_admin_page_has_the_tab_and_its_pane():
     s = (HERE / "pages" / "admin.html").read_text()
-    assert '<button data-tab="playerreports">Player reports</button>' in s
+    assert '<button data-tab="playerreports">Bug reports</button>' in s
     assert s.count('data-pane="playerreports"') == 1 and 'id="pr-list"' in s
     assert '<script src="/static/player-reports.js" defer></script>' in s
     assert "{{" not in s.split('data-pane="playerreports"')[1].split('data-pane="controls"')[0], "the shell's fill would eat it"
