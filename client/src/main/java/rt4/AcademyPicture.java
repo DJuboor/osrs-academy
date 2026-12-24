@@ -3,7 +3,7 @@ package rt4;
 import java.awt.image.BufferedImage;
 
 /**
- * academy: a picture of the character for the camera (deploy/camera.py), by the test driver's `picture scene|bank <file>`.
+ * academy: a picture of the character for the camera (deploy/camera.py), by the test driver's `picture scene|bank|game <file>`.
  *
  * The scene is the 3D world as it stands before anything flat is drawn over it, so it holds no name, overhead chat,
  * hitsplat, health bar, arrow, interface or chat box: they are drawn after [sceneDrawn] copies the frame. The camera
@@ -12,6 +12,9 @@ import java.awt.image.BufferedImage;
  * the ones nothing stands before. None of the views shows enough of it: no picture. Roofs are off throughout.
  *
  * The bank is its window alone, cut from the finished frame while the character has it open.
+ *
+ * The game is the whole finished frame, interfaces and all. The camera's client takes no chat but the game's own lines
+ * ([mayShow], OverheadChat), so it holds nobody's words.
  */
 public final class AcademyPicture {
 	/** The least of the character that shows (a share of its own pixels), and the fewest pixels it has. */
@@ -27,7 +30,7 @@ public final class AcademyPicture {
 	/** Quiet time in the game before the first view: everything asked for has come, and the scene is built. */
 	private static final long SETTLE_MS = 1500;
 
-	private static volatile boolean scene, bank;
+	private static volatile boolean scene, bank, game;
 	private static volatile BufferedImage taken;
 	private static volatile String why;
 	private static int view, frames;
@@ -46,11 +49,18 @@ public final class AcademyPicture {
 		why = kind.equals("bank") ? "the bank is not open" : "the world did not load";
 		scene = kind.equals("scene");
 		bank = kind.equals("bank");
-		for (long until = System.currentTimeMillis() + ms; (scene || bank) && System.currentTimeMillis() < until; ) {
+		game = kind.equals("game");
+		for (long until = System.currentTimeMillis() + ms; (scene || bank || game) && System.currentTimeMillis() < until; ) {
 			Thread.sleep(20);
 		}
-		scene = bank = false;
+		scene = bank = game = false;
 		return taken;
+	}
+
+	/** Chat.add on the [camera]'s client: the game's own lines only. Global chat and the News come as game lines too, each
+	 *  with a colon after whose it is. */
+	static boolean mayShow(boolean camera, int type, JagString name, JagString message) {
+		return !camera || type == 0 && (name == null || name.length() == 0) && !message.toString().contains(": ");
 	}
 
 	static String why() {
@@ -59,12 +69,15 @@ public final class AcademyPicture {
 
 	/** ScriptRunner.renderGameScene, before the camera is placed: this frame's view. */
 	public static void aim() {
-		if (!scene) {
+		if (!scene && !game) {
 			return;
 		}
 		if (Preferences.removeRoofsSelectively) {
 			Preferences.removeRoofsSelectively = false;
 			ScriptRunner.updateRoofRemovalMode();
+		}
+		if (game) {
+			return; // the camera as the game holds it
 		}
 		Camera.ZOOM = ZOOM;
 		Camera.cameraX = PlayerList.self.xFine;
@@ -157,8 +170,19 @@ public final class AcademyPicture {
 		return filled < width * height * FILLED ? "there is little but black around the character" : null;
 	}
 
-	/** client.java, the finished frame: the open bank's window. */
+	/** client.java, the finished frame: all of it, or the open bank's window. */
 	public static void framePresented() {
+		if (game) {
+			long now = System.currentTimeMillis();
+			if (client.gameState != 30 || ScriptRunner.loadingScene || client.js5NetQueue.getUrgentRequestCount() > 0 || quietSince == 0) {
+				quietSince = now;
+			}
+			if (now - quietSince >= SETTLE_MS) {
+				taken = copy(0, 0, SoftwareRaster.frameBuffer.width, SoftwareRaster.frameBuffer.height);
+				game = false;
+			}
+			return;
+		}
 		int[] at = bank ? AcademyBank.window() : null;
 		if (at == null) {
 			return;

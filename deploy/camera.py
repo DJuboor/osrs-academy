@@ -1,6 +1,6 @@
 """The camera: a picture of one character as the game draws it, for the Discord player (docker/services.yml camera).
 
-    POST /picture {"kind": "scene" | "bank", "character", "token"}  ->  a PNG, or {"error"} and why
+    POST /picture {"kind": "scene" | "bank" | "game", "character", "token"}  ->  a PNG, or {"error"} and why
 
 [token] is the world's look at that one character (platform.accounts.WatchTokens: ten minutes, watches and nothing else);
 the camera is given no other key. Asked, it starts the game client on a display of its own, watching; the client looks
@@ -33,7 +33,7 @@ LIMIT_S = 60
 HOURLY = 12
 SIZE = "1024x768"
 WORK, CLIENT, SPRITES = Path("/work"), Path("/client"), Path("/sprites")
-SHOTS = {"scene", "bank"}
+SHOTS = {"scene", "bank", "game"}
 
 
 class NoPicture(Exception):

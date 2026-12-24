@@ -34,6 +34,9 @@ public class Chat {
 
 	@OriginalMember(owner = "client!md", name = "a", descriptor = "(IILclient!na;Lclient!na;BLclient!na;)V")
 	public static void add(@OriginalArg(0) int phraseId, @OriginalArg(1) int type, @OriginalArg(2) JagString message, @OriginalArg(3) JagString clan, @OriginalArg(5) JagString name) {
+		if (!AcademyPicture.mayShow(AcademyWatch.CAMERA, type, name, message)) {
+			return; // academy: the camera's client holds nobody's words
+		}
 		if (AcademyLoot.received(type, message)) {
 			return; // academy: a kill's drops that went into containers, for the loot tracker, not the chat box
 		}

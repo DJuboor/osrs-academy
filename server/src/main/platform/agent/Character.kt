@@ -52,6 +52,10 @@ object Character {
         if (p.inventory.containsAtLeastOneItem(content.skill.slayer.RewardItems.POUCHES)) Economy.runePouch(p)?.let { out["runePouch"] = it }
         p.properties.autocastSpell?.let { s -> out["autocast"] = Spells.names(p.spellBookManager.spellBook).entries.firstOrNull { it.value == s.spellId }?.key ?: "spell ${s.spellId}" }
 
+        if (core.api.hasSlayerTask(p)) out["slayer"] = content.skill.slayer.SlayerManager.getInstance(p).let { s ->
+            mapOf("task" to s.taskName, "left" to s.amount, "master" to s.master?.let { m -> core.cache.def.impl.NPCDefinition.forId(m.npc).name })
+        }
+
         val effects = LinkedHashMap<String, Any?>()
         if (core.api.isPoisoned(p)) effects["poisoned"] = true
         if (core.api.hasTimerActive(p, "disease")) effects["diseased"] = true

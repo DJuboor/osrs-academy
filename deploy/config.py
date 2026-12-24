@@ -669,6 +669,7 @@ def world_agents(c: dict, world: str) -> list:
 def render(c: dict, world: str, db_password: str = "", db_user: str = "") -> str:
     values = {toml_key: toml(v) for toml_key, v in table(c, world).items() if toml_key not in ("unlisted", "list_name")}
     values.update(database_password=toml(db_password), world_list=world_list(c))
+    values["default_clan"] = toml(table(c, home(c, world))["name"])  # the group's worlds share the Global channel (platform.live.GlobalChannel)
     if db_user:  # the worlds' own user (deploy/host/db-user.sh), not upstream's root
         values["database_username"] = toml(db_user)
     if values.get("fixtures") == "true" and "express" in c["worlds"] and world != "express" and group(c, world) == group(c, "express"):

@@ -182,7 +182,7 @@ discord_player:
   map_url: ${DISCORD_PLAYER_MAP_URL:-}
   # dollars: the day's limit (UTC), the hour's, and the most `!budget` can set the day's to
   daily: ${DISCORD_PLAYER_DAILY:-2}
-  hourly: ${DISCORD_PLAYER_HOURLY:-0.25}
+  hourly: ${DISCORD_PLAYER_HOURLY:-0.5}
   ceiling: ${DISCORD_PLAYER_CEILING:-5}
   effort: low
   # its own big goal, worked when nobody has asked for anything
@@ -214,8 +214,9 @@ discord_player:
     talk_minute: 8
     talk_gap_s: 8
     talk_person_day: 60
-    talk_share: 0.1
+    talk_share: 0.25
     post_every_s: 60
+    board_every_s: 180   # how often the pinned card is written over, when it says something new
     own_posts_day: 4   # posts nobody asked for: a quest, a 99, a boss, a rare drop
     reply_every_s: 20
     follow_s: 300   # a person it just answered is still talking to it, without naming it

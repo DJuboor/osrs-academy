@@ -354,7 +354,7 @@ object Tools {
             game { status(a, a.player!!, since) } + mapOf("puzzle" to first.name, "moves" to moves, "left" to left,
                 "result" to if (left == 0) "solved" else "in_progress: call solve_puzzle again")
         },
-        Tool("make", "Answer a make menu (what to make, how many: fletching, smithing, cooking, crafting and so on) or the anvil's smithing screen, as clicking its buttons does: the product by name or number (1 = first) and an amount (1, 5, 10, any number, or \"all\"). observe lists the menu's products under open.make.",
+        Tool("make", "Answer a make menu (what to make, how many: fletching, smithing, cooking, crafting and so on) or a making screen (the anvil, the sawmill, the tanner, an obelisk's pouches and scrolls, a house's rooms and furniture), as clicking its buttons does: the product by name or number (1 = first) and an amount (1, 5, 10, any number, or \"all\"). observe lists the menu's products under open.make.",
             player + mapOf("item" to str("product name or number (1 = first); default the first"), "amount" to str("1, 5, 10, a number, or all; default 1"), "maxTicks" to int("default 100")), listOf("player")) { args ->
             val a = need(args)
             val since = a.log.last
@@ -362,15 +362,22 @@ object Tools {
                 val p = a.player!!
                 // the anvil's own screen (300): its products as the screen lists them for the bars it was opened with
                 if (p.interfaceManager.opened?.id == 300) return@game smith(p, args["item"]?.toString()?.trim(), args["amount"]?.toString()?.trim()?.lowercase())
-                // the Make-X menu (content.skill.MakeX): smelting, cooking, fletching, crafting and the rest
-                val m = makeMenu(p) ?: throw ToolError("no make menu is open")
-                val names = m.items.map { it.name }
                 val want = args["item"]?.toString()?.trim()
-                val index = when {
+                fun pick(names: List<String>) = when {
                     want.isNullOrEmpty() -> 0
                     want.toIntOrNull() != null -> want.toInt() - 1
                     else -> names.indexOfFirst { it.equals(want, true) }.takeIf { it >= 0 } ?: names.indexOfFirst { it.contains(want, true) }
                 }
+                Menus.open(a, p)?.let { rows ->
+                    // the first of a list is no choice: these screens spend coins, charms and planks
+                    val row = rows.getOrNull(if (want.isNullOrEmpty()) -1 else pick(rows.map { it.name })) ?: throw ToolError("name what to make; this screen makes: ${Menus.shown(a, p)!!.joinToString("; ")}")
+                    val n = args["amount"]?.toString()?.trim()?.lowercase()
+                    return@game row.press(if (n == "all") null else if (n.isNullOrEmpty()) 1 else n.toIntOrNull()?.coerceAtLeast(1) ?: throw ToolError("amount: 1, 5, 10, a number or all"))
+                }
+                // the Make-X menu (content.skill.MakeX): smelting, cooking, fletching, crafting and the rest
+                val m = makeMenu(p) ?: throw ToolError("no make menu is open" + (p.interfaceManager.opened?.let { "; interface ${it.id} is: read it with interface" } ?: ": use the item on its tool, fire or bench first"))
+                val names = m.items.map { it.name }
+                val index = pick(names)
                 if (index !in names.indices) throw ToolError("no product \"$want\"; this menu makes: ${names.joinToString()}")
                 val n = args["amount"]?.toString()?.trim()?.lowercase().let { if (it == null || it == "") 1 else if (it == "all") m.all(index) else it.toIntOrNull() ?: throw ToolError("amount: 1, 5, 10, a number or all") }
                 content.skill.MakeX.make(p, index, n)
@@ -570,18 +577,19 @@ object Tools {
             })
         },
         Tool("find", "Where is the nearest ...? Searches the whole world by name (a word of it is enough) for objects, NPCs and item spawns, and lists the places nearest you first: the nearest 12 by planned walk when close enough to plan (`walk`: tiles on foot, doors and ladders included; -1: no route exists), the others by straight line (`distance`: travel_to plans the whole way). Use the name as it appears in the game.",
-            player + mapOf("name" to str("name or part of it"), "kind" to str("object, npc or item (optional)"), "limit" to int("default 8")), listOf("player", "name")) { args ->
+            player + mapOf("name" to str("name or part of it"), "kind" to str("object, npc or item (optional)"), "option" to str("only those with this option, e.g. Infuse-pouch (optional)"), "limit" to int("default 8")), listOf("player", "name")) { args ->
             val a = need(args)
             val here = game { a.player!!.location }
+            val option = args["option"]?.toString()?.trim()?.takeIf { it.isNotEmpty() }
             val want = when (args["kind"]?.toString()?.lowercase()) { "object", "scenery", "loc" -> "loc"; "npc", "monster" -> "npc"; "item" -> "item"; else -> null }
-            val pages = Knowledge.rank(args["name"].toString(), want).filter { it.kind in setOf("loc", "npc", "item") && it.where.isNotEmpty() }.take(6)
-            if (pages.isEmpty()) throw ToolError("nothing named \"${args["name"]}\" has a known place; try lookup")
-            data class Hit(val name: String, val kind: String, val slug: String, val x: Int, val y: Int, val z: Int, val near: String?, val straight: Int)
+            val pages = Knowledge.rank(args["name"].toString(), want).filter { it.kind in setOf("loc", "npc", "item") && it.where.isNotEmpty() && (option == null || Knowledge.options(it).any { o -> o.equals(option, true) }) }.take(6)
+            if (pages.isEmpty()) throw ToolError("nothing named \"${args["name"]}\"${option?.let { " with the option \"$it\"" } ?: ""} has a known place; try lookup")
+            data class Hit(val name: String, val kind: String, val slug: String, val x: Int, val y: Int, val z: Int, val near: String?, val straight: Int, val options: List<String>)
             val under = { y: Int -> if (y >= 6400) y - 6400 else y }
             val hits = pages.flatMap { p -> p.where.map { w ->
                 val x = (w["x"] as Number).toInt(); val y = (w["y"] as Number).toInt(); val z = (w["z"] as Number).toInt()
                 Hit(p.title, mapOf("loc" to "object").getOrDefault(p.kind, p.kind), p.slug, x, y, z, w["near"]?.toString(),
-                    max(abs(x - here.x), abs(under(y) - under(here.y))) + 10 * abs(z - here.z) + (if ((y >= 6400) != (here.y >= 6400)) 30 else 0))
+                    max(abs(x - here.x), abs(under(y) - under(here.y))) + 10 * abs(z - here.z) + (if ((y >= 6400) != (here.y >= 6400)) 30 else 0), if (p.kind == "item") emptyList() else Knowledge.options(p))
             } }.sortedBy { it.straight }
             val nearest = hits.take(12)
             val walks = try { game { platform.agent.nav.Nav.walkCosts(here, nearest.map { Location.create(it.x, it.y, it.z) }, a.player) }.get(20, TimeUnit.SECONDS) } catch (e: Exception) { null }
@@ -590,7 +598,7 @@ object Tools {
             val ranked = nearest.mapIndexed { i, h -> h to walks?.getOrNull(i)?.takeIf { it != notSearched } }.sortedWith(compareBy({ it.second == -1 }, { it.second ?: it.first.straight })) +
                 hits.drop(12).map { it to null }
             mapOf("from" to mapOf("x" to here.x, "y" to here.y, "z" to here.z), "nearest" to ranked.take(limit).map { (h, w) ->
-                mapOf("name" to h.name, "type" to h.kind, "slug" to h.slug, "x" to h.x, "y" to h.y, "z" to h.z, "near" to h.near) +
+                mapOf("name" to h.name, "type" to h.kind, "slug" to h.slug, "x" to h.x, "y" to h.y, "z" to h.z, "near" to h.near) + (if (h.options.isEmpty()) emptyMap() else mapOf("options" to h.options)) +
                     (if (w != null) mapOf("walk" to w, "reachable" to (w >= 0)) else mapOf("distance" to h.straight))
             })
         },
@@ -922,11 +930,19 @@ object Tools {
             mapOf("query" to str("what the routine does, e.g. \"willow woodcutting\", \"smelt cannonballs\""), "limit" to int("results, default 3")), listOf("query")) { args ->
             BotScripts.search(args["query"].toString(), (n(args, "limit") ?: 3).coerceIn(1, 10))
         },
-        Tool("places", "Where to bank, smelt, smith, cook, pray, spin, weave, make pottery, fill water or tan: places of a kind with their tile and town, nearest you first when player is given. Without kind, the nearest 3 of every kind.",
-            mapOf("kind" to str("bank, furnace, anvil, range, altar, spinning wheel, loom, pottery, water or tannery (optional)"), "player" to str("optional: order by distance from this player"),
+        Tool("places", "Where to bank, smelt, smith, cook, pray, spin, weave, make pottery, fill water, tan or make summoning pouches: places of a kind with their tile and town, nearest you first when player is given. Without kind, the nearest 3 of every kind.",
+            mapOf("kind" to str("bank, furnace, anvil, range, altar, spinning wheel, loom, pottery, water, tannery or obelisk (optional)"), "player" to str("optional: order by distance from this player"),
                 "limit" to int("places listed, default 10")), emptyList()) { args ->
             val from = args["player"]?.toString()?.let { Agents.get(it) }?.let { a -> game { a.player?.let { Knowledge.From(it.location.x, it.location.y, it.location.z) } } }
-            game { Knowledge.places(args["kind"]?.toString()?.takeIf { it.isNotBlank() }, from, (n(args, "limit") ?: 10).coerceIn(1, 50)) } // on the game thread: a bank's tile is checked on the map
+            val all = game { Knowledge.places(args["kind"]?.toString()?.takeIf { it.isNotBlank() }, from, (n(args, "limit") ?: 10).coerceIn(1, 50)) } // on the game thread: a bank's tile is checked on the map
+            val a = args["player"]?.toString()?.let { Agents.get(it) }?.takeIf { it.player != null } ?: return@Tool all
+            // what the player can't get into as they are (the Crafting Guild's bank chest) says so and comes last
+            all.mapValues { (_, spots) ->
+                @Suppress("UNCHECKED_CAST") val rows = spots as List<Map<String, Any?>>
+                val near = rows.take(12)
+                val walks = try { game { platform.agent.nav.Nav.walkCosts(a.player!!.location, near.map { Location.create(it["x"] as Int, it["y"] as Int, it["z"] as Int) }, a.player) }.get(20, TimeUnit.SECONDS) } catch (e: Exception) { null }
+                rows.mapIndexed { i, r -> if (i < near.size && walks?.getOrNull(i) == -1) r + mapOf("reachable" to false) else r }.sortedBy { it["reachable"] == false }
+            }
         },
         Tool("wiki", "A page of this world's wiki: the RuneScape wiki as of 2009-02-01 with this world's notes, its training guides (where to train, nearest bank, dangers) and quest guides. Pass a slug from lookup, a page title, or a query; a long page comes as its lead and section list, and section reads one (e.g. query \"Mining training\", section \"Iron ore\").",
             mapOf("slug" to str("page slug from lookup"), "query" to str("or a page title or what to look up"),
@@ -1093,7 +1109,7 @@ object Tools {
             }
             game { Character.social(a.player!!) } + said(a, since)
         },
-        Tool("clan", "Clan chat: join a player's clan chat by its owner's name, leave the one you are in, or say a line in it (others in it hear a chat event with `clan`). Without action: the clan chat you are in and its members.",
+        Tool("clan", "Clan chat: join a player's clan chat by its owner's name, leave the one you are in, or say a line in it (others in it hear a chat event with `clan`). Without action: the clan chat you are in and its members. Global is the players' own on every world: a person's login joins it, you join it by that name.",
             player + mapOf("action" to str("join, leave or say (optional)"), "name" to str("for join: the clan chat owner's name"), "text" to str("for say: the line")), listOf("player")) { args ->
             val a = need(args)
             val since = a.log.last
@@ -1555,6 +1571,7 @@ object Tools {
             makeMenu(p)?.let { m -> out["make"] = m.items.map { it.name }; out["hint"] = "a make menu: answer it with make {item, amount}" }
         }
         if (main != null) out["interface"] = main.id
+        Menus.shown(a, p)?.let { rows -> out["make"] = rows; out["hint"] = "a making screen: answer it with make {item, amount}" }
         // the interface beside the main one, where the backpack is (a shop's or the bank's sell and deposit side)
         if (main != null) p.interfaceManager.singleTab?.let { out["tab"] = it.id }
         Puzzles.hint(p)?.let { h -> out["puzzle"] = h; out["hint"] = "a puzzle the server knows the answer to: solve_puzzle solves it" }

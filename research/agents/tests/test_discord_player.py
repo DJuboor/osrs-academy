@@ -149,7 +149,7 @@ class Api:
 
     def __init__(self, hidden=True):
         self.posts, self.messages, self.votes, self.n, self.gone = [], {"pub": [], "staff": []}, {}, 0, set()
-        self.marks, self.pictures = [], []
+        self.marks, self.pictures, self.boards, self.pins = [], [], [], []
         self.hidden = hidden
 
     def request(self, method, url, json=None, headers=None, data=None, files=None):
@@ -168,6 +168,15 @@ class Api:
             ]
         elif path == "/users/@me":
             out = {"id": "777"}
+        elif "/pins/" in path:
+            self.pins.append(path.split("/pins/")[1])
+        elif (
+            method in ("POST", "PATCH")
+            and (json.get("embeds") or [{}])[0].get("title") == "What I'm doing now"
+        ):
+            gone = method == "PATCH" and path.split("/messages/")[1] in self.gone
+            self.boards.append((method, json["embeds"][0]["description"]))
+            code, out = (404, []) if gone else (200, {"id": f"board{len(self.boards)}"})
         elif method == "PUT":
             self.marks.append(
                 (
@@ -785,7 +794,7 @@ def test_the_whole_loop(tmp_path, voice):
     p.crowd._posted = 0
     p.crowd.poll()
     text = "\n".join(api.said())
-    assert "Budget left today: $2.00 of $2.00" in text and "Done. Fished at Lumbridge." in text
+    assert "Budget left today: $1.99 of $2.00" in text and "Done. Fished at Lumbridge." in text
     assert api.marks == [(str(10**19), "👍"), (str(10**19), "▶️")]
     assert "Cooked a bit." not in text  # its own plans pass without a word
     assert not any(a["y"] > 3520 for a in world.did("travel_to"))

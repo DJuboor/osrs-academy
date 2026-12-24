@@ -27,7 +27,7 @@ import java.net.Socket;
  *   shot <path.png>        the game canvas's next finished frame
  *   screen <path.png>      the next finished frame as the canvas on screen shows it (Stretched Mode enlarged; software)
  *   picture scene|bank <path.png>   the character in plain sight with nothing written over the world, or its open bank's
- *                          window (AcademyPicture); "err <why>" when there is no such view
+ *                          window (AcademyPicture); "err <why>" when there is no such view. picture game: the whole frame
  *   wclick x y             a click at window x y on the Swing component there (plugin panels)
  *   wmove x y              the mouse onto the Swing component at window x y: its hover, and its tooltip for the next wshot
  *   wtype x y <text>       type the rest of the line into the Swing component at window x y (a panel's text box)
