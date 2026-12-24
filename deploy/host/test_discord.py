@@ -14,26 +14,7 @@ spec = importlib.util.spec_from_file_location("discord_host", ROOT / "deploy/hos
 discord = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(discord)
 
-SITE, HOUR, NOW = "https://x.org", 3_600_000, 1_800_000_000  # NOW: on the hour
-OPUS, HAIKU, BOT, PERSON = "@bench/claude-opus-5-5@max@2", "@bench/claude-haiku-5-5@max@2", "anchor:scripted", "zed/Claude Opus 5.5 max@1"
-TEXT = lambda posts: json.dumps(posts)
-
-
-def row(entrant, rating, rank, rd=30.0, **kw):
-    return {"entrant": entrant, "name": entrant.split("/")[-1], "rating": rating, "rank": rank, "rd": rd, "matches": 40, **kw}
-
-
-def match(a, b, winner, ago_s, kit="duel-byok/10m/main", replay="/map?replay=m&world=6"):
-    return {"kit": kit, "a": a, "b": b, "winner": winner, "end": NOW * 1000 - ago_s * 1000, "ticks": 60, "replay": replay}
-
-
-def board(matches=(), recent=(), rows=None):
-    return {"/api/ladder": {"world": 6, "arenas": [{"arena": "duel-byok/10m/main", "entrants": rows or [row(OPUS, 1880, 1), row(HAIKU, 1114, 2), row(BOT, 1000, 3), row(PERSON, 700, 4)]}],
-                            "matches": list(matches), "tournaments": {"recent": list(recent)}}}
-
-
-def ladder(site, old, now=NOW):
-    return discord.ladder(lambda p: site[p.split("?")[0]], old, now, SITE)
+SITE, NOW = "https://x.org", 1_800_000_000  # NOW: on the hour
 
 
 @pytest.fixture
@@ -42,7 +23,7 @@ def api(monkeypatch):
     class Api:
         sent: list = []
         answers = {"GET /users/@me": {"id": "1"}, "GET /users/@me/guilds": [{"id": "9"}], "GET /guilds/9/roles": [{"id": "77", "name": "Update pings"}],
-                   "GET /guilds/9/channels": [{"id": "20", "name": "🔧│updates"}, {"id": "21", "name": "🏆│ladder"},
+                   "GET /guilds/9/channels": [{"id": "20", "name": "🔧│updates"}, {"id": "21", "name": "bench"},
                        {"id": "30", "name": "🐛│bugs", "available_tags": [{"id": "5", "name": "Express"}, {"id": "6", "name": "Fixed"}, {"id": "7", "name": "Not a bug"}]},
                        {"id": "31", "name": "💡│ideas", "available_tags": []}]}
 
@@ -59,106 +40,67 @@ def api(monkeypatch):
     return a
 
 
-def test_an_update_is_a_bullet_a_line_pings_only_when_asked_and_is_nothing_without_notes(api):
-    discord.update("\n  \n", True)
+def update(tmp_path, notes, ping=False, version="", changes="", now=NOW):
+    discord.update(notes, ping, version, changes, kept=tmp_path / "discord/updates.json", now=now)
+
+
+def test_an_update_is_a_bullet_a_line_pings_only_when_asked_and_is_nothing_without_notes(api, tmp_path):
+    update(tmp_path, "\n  \n", True)
     assert api.sent == []
-    discord.update("- Graves keep items through a restart\n\nBarrows puzzle stays open", False)
-    discord.update("One thing", True)
+    update(tmp_path, "- Graves keep items through a restart\n\nBarrows puzzle stays open")
+    update(tmp_path, "One thing", True)
     (_, path, plain), (_, _, pinged) = api.sent
     assert path == "/channels/20/messages" and plain["embeds"][0]["description"] == "• Graves keep items through a restart\n• Barrows puzzle stays open"
     assert "content" not in plain and plain["allowed_mentions"] == {"parse": []}
     assert pinged["content"] == "<@&77>" and pinged["allowed_mentions"] == {"roles": ["77"]}
 
 
-def test_release_log_distinguishes_a_skipped_post_from_a_discord_receipt(api, capsys):
-    discord.update("# Headline only", False)
+def test_a_days_updates_are_one_post(api, tmp_path):
+    api.answers["POST /channels/20/messages"] = {"id": "42"}
+    api.answers["PATCH /channels/20/messages/42"] = {"id": "42"}
+    update(tmp_path, "The morning's", version="7")
+    update(tmp_path, "The evening's", version="8", now=NOW + 3600)
+    update(tmp_path, "The next day's", version="9", now=NOW + 86400)
+    assert [(m, p) for m, p, _ in api.sent] == [("POST", "/channels/20/messages"), ("PATCH", "/channels/20/messages/42"), ("POST", "/channels/20/messages")]
+    e = api.sent[1][2]["embeds"][0]
+    assert (e["title"], e["description"]) == ("Update 8", "• The evening's\n• The morning's") and api.sent[2][2]["embeds"][0]["description"] == "• The next day's"
+    # the day's post deleted by hand: the next one is a post again
+    api.answers["PATCH /channels/20/messages/42"] = HTTPError("", 404, "", {}, None)
+    update(tmp_path, "Later", now=NOW + 86400 + 60)
+    assert api.sent[-1][0] == "POST"
+
+
+def test_release_log_distinguishes_a_skipped_post_from_a_discord_receipt(api, capsys, tmp_path):
+    update(tmp_path, "# Headline only")
     assert "skipped" in capsys.readouterr().out and not api.sent
     api.answers["POST /channels/20/messages"] = {"id": "42"}
-    discord.update("A game change", False)
+    update(tmp_path, "A game change")
     assert "https://discord.com/channels/9/20/42" in capsys.readouterr().out
 
 
-def test_an_update_has_its_version_a_headline_sections_and_a_picture(api):
+def test_an_update_has_its_version_a_headline_sections_and_a_picture(api, tmp_path):
     notes = "# King's Ransom, start to end\n> The last of it.\n## ⚔️ Quests\n- **King's Ransom**: the cell's lock opens\n**Bork** hits 25\nimage: https://x.org/a.png"
-    discord.update(notes, False, "132", "https://x.org/compare")
+    update(tmp_path, notes, False, "132", "https://x.org/compare")
     (_, _, body), = api.sent
     e = body["embeds"][0]
     assert e["title"] == "Update 132: King's Ransom, start to end" and e["url"] == "https://x.org/compare" and e["image"] == {"url": "https://x.org/a.png"}
     assert e["description"] == "The last of it.\n### ⚔️ Quests\n• **King's Ransom**: the cell's lock opens\n• **Bork** hits 25"
 
 
-def test_only_the_houses_own_ids_have_a_name():
-    assert discord.house(OPUS) == "Claude Opus 5.5 max" and discord.house(BOT) == "Baseline" and discord.house("anchor:model") == "RL model"
-    assert discord.house("anchor:champion:kree") == "Kree (champion)"
-    assert [discord.house(x) for x in (PERSON, "zed/@bench/claude-opus-5-5@max@2", "bench/claude-opus-5-5@max@2", "anchor:zed", "anchor:champion:<@1>", "", None)] == [None] * 7
-
-
-SEEDS = [{"name": "Kree (champion)", "entrant": "anchor:champion:kree"}, {"name": "Scripted bots", "entrant": BOT}, {"name": "zed", "entrant": "zed/zed@1"}, None]
-
-
-def tournament(id, placed, seeds=SEEDS, registrar=5, final="f-2"):
-    return {"id": id, "registrar": registrar, "band": "3500 and up", "ladder": "duel-kits", "about": "Duel kits: Main for everyone", "size": 8, "seeds": seeds, "placed": placed,
-            "matches": [{"round": 1, "replay": "semi"}, {"round": 2, "a": placed[0], "b": placed[1], "replay": final}]}
-
-
-def test_the_ladder_tells_a_day_once_it_is_over_in_one_post():
-    # Given a day of an upset, an expected win, a match with a person, and two house-only tournaments
-    _, state = ladder(board(rows=[row(OPUS, 1880, 1, matches=50), row(HAIKU, 1114, 2, matches=40), row(BOT, 1000, 3, matches=10), row(PERSON, 700, 4)]), None)
-    site = board([match(HAIKU, OPUS, HAIKU, 60), match(OPUS, HAIKU, OPUS, 30), match(PERSON, OPUS, PERSON, 20, replay="/map?replay=zed&world=6")],
-                 [tournament("r5-2", ["Kree (champion)", "Scripted bots"], SEEDS[:2]), tournament("r4-1", ["Scripted bots", "Kree (champion)"], SEEDS[:2], 4)],
-                 rows=[row(OPUS, 1880, 1, matches=50), row(HAIKU, 1114, 2, matches=40), row(BOT, 1000, 3, matches=10), row(PERSON, 700, 4)])
-    posts, state = ladder(site, state)
-    assert posts == [] and ladder(site, state, NOW + 3600)[0] == []
-    # When the next day's first run comes, with a new leader
-    site["/api/ladder"]["arenas"][0]["entrants"] = [row(HAIKU, 1900, 1, matches=60), row(OPUS, 1880, 2, matches=50), row(BOT, 1000, 3, matches=10), row(PERSON, 700, 4)]
-    (channel, body), = ladder(site, state, NOW + 86400)[0]
-    e = body["embeds"][0]
-    assert channel == "ladder" and e["title"].startswith("⚔️ The Open Ladder, ") and e["url"] == "https://x.org/bench#ladder"
-    assert e["description"] == "**10** rated duels and **2** tournaments."
-    got = {f["name"]: f["value"] for f in e["fields"]}
-    assert got == {"Free-kit Duel Arena, 10M, main": "🥇 Claude Haiku 5.5 max 1,900 (new #1)\n🥈 Claude Opus 5.5 max 1,880\n🥉 Baseline 1,000",
-                   "Tournaments won": "Baseline 1 · Kree (champion) 1",
-                   "Upset of the day": "Claude Haiku 5.5 max (1,114) beat Claude Opus 5.5 max (1,880), Free-kit Duel Arena, 10M, main [Replay](https://x.org/map?replay=m&world=6)",
-                   "Final to watch": "Kree (champion) beat Baseline, Duel kits: Main for everyone [Replay](https://x.org/map?replay=f-2&world=6)"}
-    assert "zed" not in TEXT(posts := ladder(site, state, NOW + 86400)[0]) and ladder(site, ladder(site, state, NOW + 86400)[1], NOW + 86400 + 300)[0] == []
-
-
-def test_a_tournament_a_player_entered_is_told_at_once_without_their_name():
-    _, state = ladder(board(), None)
-    site = board(recent=[tournament(f"r1-{i}", ["Kree (champion)", "zed", "Scripted bots"]) for i in range(discord.TOURNAMENTS_A_DAY + 2)])
-    posts, state = ladder(site, state)
-    assert len(posts) == discord.TOURNAMENTS_A_DAY and "zed" not in TEXT(posts) and ladder(site, state)[0] == []
-    e = posts[0][1]["embeds"][0]
-    assert e["title"] == "🏆 Kree (champion) won a Duel Tournament"
-    assert e["description"] == "Duel kits: Main for everyone, 8 seats, rated 3500 and up\n1 player entered; the best placed 2nd"
-    assert state["day"]["players"] == discord.TOURNAMENTS_A_DAY + 2 and state["day"]["wins"] == {"Kree (champion)": discord.TOURNAMENTS_A_DAY + 2}
-
-
 def league(rows, version="0.2.0", tasks=("jad", "corp", "fight-pit")):
     return lambda p: {"bench": version, "tasks": list(tasks), "rows": rows}
 
 
-def test_each_model_new_to_the_board_gets_a_post_and_a_new_benchs_board_tells_them_again():
-    said = lambda v, s="": {"rating": v, **({"measure": {"said": s}} if s else {})}
-    r = lambda model, title, rank, headline, **tasks: {"name": model, "kind": "bench", "model": model, "title": title, "effort": "max", "rank": rank, "agent": "claude-code",
-                                                       "headline": headline, "headline_lo": headline - 50, "headline_hi": headline + 40, "cost_usd": 7.46, "runtime_s": 1552, "tool_calls": 56.8,
-                                                       "tasks": {k.replace("_", "-"): v for k, v in tasks.items()}}
-    opus = r("claude-opus-5-5", "Claude Opus 5.5", 1, 1300, jad=said(1200), corp=said(1600), fight_pit=said(1000))
-    fable = r("claude-fable-5-2", "Claude Fable 5.2", 1, 1400, jad=said(1500, "100% completed"), corp=said(1100), fight_pit=said(900))
-    posts, state = discord.bench(league([opus]), None, NOW, SITE)
-    assert posts == [] and discord.bench(league([opus]), state, NOW, SITE)[0] == []
-    ((channel, body),), state = discord.bench(league([fable, opus | {"rank": 2}]), state, NOW, SITE)
-    e = body["embeds"][0]
-    assert channel == "bench" and e["title"] == "📊 Claude Fable 5.2 max: 1st of 2 on the Bench" and e["url"] == "https://x.org/bench"
-    assert e["description"] == "Rating **1,400** (1,350 to 1,440), the new #1 ahead of Claude Opus 5.5 max."
-    assert {f["name"]: f["value"] for f in e["fields"]} == {"Best at": "👑 Fight Caves 1,500 (100% completed)\nCorp 1,100\nFight Pit 900", "Weakest at": "Corp 1,100\nFight Pit 900",
-                                                         "Leads 1 of 3 tasks": "Fight Caves", "A task's run": "$7.46, 26 min, 57 tool calls"}
-    assert e["footer"] == {"text": "Bench v0.2.0 · Claude Code"}
-    # a new Bench's board, or one cleared for a rerun: each model comes back as new
-    posts, _ = discord.bench(league([opus], "0.3.0"), state, NOW, SITE)
-    assert [p[1]["embeds"][0]["title"] for p in posts] == ["📊 Claude Opus 5.5 max: 1st of 1 on the Bench"]
-    posts, cleared = discord.bench(league([]), state, NOW, SITE)
-    assert posts == [] and len(discord.bench(league([opus]), cleared, NOW, SITE)[0]) == 1
+def test_the_bench_tells_only_a_new_leader_of_a_field():
+    r = lambda title, rank, headline: {"kind": "bench", "model": title.lower().replace(" ", "-"), "title": title, "effort": "max", "rank": rank, "headline": headline, "tasks": {"jad": {"rating": headline + 9}, "corp": {"rating": headline}}}
+    old = league([r("Claude Opus 5.5", 1, 1300), r("GPT-6.2 Sol", 2, 1191), r("Baseline", 3, 1000)])
+    posts, state = discord.bench(old, None, NOW, SITE)
+    assert posts == [] and discord.bench(old, state, NOW, SITE) == ([], state)
+    # a board cleared for a rerun says nothing while it fills, and nothing when its leader comes back
+    assert discord.bench(league([r("GPT-6.2 Sol", 1, 1191)]), state, NOW, SITE) == ([], state)
+    ((channel, body),), state = discord.bench(league([r("Claude Fable 5.2", 1, 1400), r("Claude Opus 5.5", 2, 1300), r("GPT-6.2 Sol", 3, 1191)]), state, NOW, SITE)
+    assert channel == "bench" and body["content"] == ("**Claude Fable 5.2 max** leads the Bench with 1,400, ahead of Claude Opus 5.5 max at 1,300. "
+                                                      "Its best task is Fight Caves. [Board and replays](<https://x.org/bench>)")
 
 
 def test_a_release_tells_what_moved_past_the_intervals_and_its_known_failures():
@@ -172,7 +114,7 @@ def test_a_release_tells_what_moved_past_the_intervals_and_its_known_failures():
     posts, state = discord.releases(site.__getitem__, state, NOW, SITE)
     (channel, body), = posts
     e = body["embeds"][0]
-    assert channel == "lab" and e["title"] == "🧠 RL v1.10.0: Bench 1,157, up from 963" and e["url"] == "https://x.org/research/view/models/b-2.md"
+    assert channel == "bench" and e["title"] == "🧠 RL v1.10.0: Bench 1,157, up from 963" and e["url"] == "https://x.org/research/view/models/b-2.md"
     assert {f["name"]: f["value"] for f in e["fields"]} == {"Better at": "Corp 900 → 1,600", "Worse at": "Clan Wars 990 → 860",
                                                          "Known failures": "• **Castle Wars:** its team loses (6-10).\n• **Live play is unmeasured:** the Bench plays the kernel."}
     assert discord.releases(site.__getitem__, state, NOW, SITE)[0] == []
@@ -185,7 +127,7 @@ def test_a_release_tells_what_moved_past_the_intervals_and_its_known_failures():
 
 
 def test_a_refused_post_is_dropped_and_one_discord_could_not_take_waits(api):
-    state, saves = {"outbox": [["ladder", {"n": 1}], ["updates", {"n": 2}]]}, []
+    state, saves = {"outbox": [["bench", {"n": 1}], ["updates", {"n": 2}]]}, []
     api.answers["POST /channels/21/messages"] = HTTPError("", 400, "", {}, None)
     api.answers["POST /channels/20/messages"] = HTTPError("", 503, "", {}, None)
     with pytest.raises(HTTPError):
