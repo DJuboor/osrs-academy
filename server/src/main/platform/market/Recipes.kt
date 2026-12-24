@@ -66,7 +66,7 @@ object Recipes {
     /** Every recipe. */
     val all: List<Recipe> get() = cached ?: build().also { cached = it }
 
-    /** The conversions made one set at a time ([Conversions]). */
+    /** The conversions ([Conversions]). */
     val conversions: List<Recipe> by lazy { Conversions.build() }
 
     /** A table changed (the enchant spells registered): built again when next asked. */
@@ -133,12 +133,12 @@ object Recipes {
         for (b in Bars.values()) addAt(out, "smith ${b.name}", listOf(Item(b.barType.barType, b.smithingType.required)), listOf(Item(b.product, b.smithingType.productAmount)), smith, b.level, Batch.PROCESS, null, skill)
         add("CANNONBALL", listOf(Item(Items.STEEL_BAR_2353)), listOf(Item(Items.CANNONBALL_2, 4)), 6, 35, Batch.PROCESS)
         skill = Skills.HERBLORE
-        // Herblore: a batch of sets an action, potions at the preset's doses; cleaning one herb an action (the clean_all dial cleans a whole pack at once), grinding one
+        // Herblore: a batch of sets an action, potions at the preset's doses; grinding too, cleaning one herb an action (the clean_all dial cleans a whole pack at once)
         for (h in Herbs.values()) addAt(out, "clean ${h.name}", listOf(h.herb), listOf(h.product), { if (Preset.dials["clean_all"] == true) 0.1 else 1.0 }, h.level, Batch.NONE, null, skill)
         for (u in UnfinishedPotion.values()) add("unf ${u.name}", listOf(u.base, u.ingredient), listOf(u.potion), 1, u.level, Batch.PROCESS)
         for (f in FinishedPotion.values()) add("mix ${f.name}", listOf(f.unfinished, f.ingredient), listOf(f.potion), 3, f.level, Batch.POTION)
         for (t in Tars.values()) add("tar ${t.name}", listOf(t.ingredient, Item(Items.SWAMP_TAR_1939, 15)), listOf(Item(t.tar.id, 15)), 4, t.level, Batch.PROCESS)
-        for (g in GrindingItem.values()) add("grind ${g.name}", g.items.take(1), listOf(g.product), 2)
+        for (g in GrindingItem.values()) add("grind ${g.name}", g.items.take(1), listOf(g.product), 2, batch = if (g == GrindingItem.FISHING_BAIT) Batch.NONE else Batch.PROCESS)
         skill = Skills.COOKING
         // Cooking: a batch of food a cook (CookableItems.batched)
         for (c in CookableItems.values()) {

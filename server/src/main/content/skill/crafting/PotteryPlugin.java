@@ -71,7 +71,7 @@ public final class PotteryPlugin extends UseWithHandler {
 
 			@Override
 			public int getAll(int index) {
-				return player.getInventory().getAmount(SOFT_CLAY);
+				return platform.scaling.Batching.held(player, SOFT_CLAY.getId()); // academy: noted ones too
 			}
 
 			@Override
@@ -168,7 +168,7 @@ public final class PotteryPlugin extends UseWithHandler {
 
 				@Override
 				public int getAll(int index) {
-					return player.getInventory().getAmount(PotteryItem.values()[index].getUnfinished());
+					return platform.scaling.Batching.held(player, PotteryItem.values()[index].getUnfinished().getId()); // academy: noted ones too
 				}
 
 				@Override

@@ -41,8 +41,8 @@ class GrindItemPlugin : UseWithHandler(233) {
                     var amt = 0
                     init {
                         amt = amount
-                        if(amt > amountInInventory(player, node.id)) {
-                            amt = amountInInventory(player, node.id)
+                        if(amt > platform.scaling.Batching.held(player, node.id)) { // academy: noted ones too
+                            amt = platform.scaling.Batching.held(player, node.id)
                         }
                         if (node.id == FISHING_BAIT) {
                             if(amt > (amountInInventory(player, node.id) / 10)) {
@@ -70,8 +70,10 @@ class GrindItemPlugin : UseWithHandler(233) {
                                 addItem(player, GrindingItem.forItem(node).product.id, quantity)
                             }
                         } else {
+                            if (!platform.scaling.Batching.ready(player, Item(node.id))) return true
                             if (removeItem(player, Item(node.id, 1))) {
                                 addItem(player, GrindingItem.forItem(node).product.id)
+                                platform.scaling.Batching.process(player, listOf(Item(node.id)), GrindingItem.forItem(node).product.id, 1) // academy: a batch an action from a batch of them
                             }
                         }
                         amt--
@@ -82,7 +84,7 @@ class GrindItemPlugin : UseWithHandler(233) {
             }
 
             override fun getAll(index: Int): Int {
-                return amountInInventory(player, event.usedItem.id)
+                return platform.scaling.Batching.held(player, event.usedItem.id)
             }
         }
         handler.open()

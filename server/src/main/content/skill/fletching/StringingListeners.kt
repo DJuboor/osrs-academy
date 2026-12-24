@@ -43,7 +43,7 @@ class StringingListeners : InteractionListener {
                     }
 
                     override fun getAll(index: Int): Int {
-                        return amountInInventory(player, string.id)
+                        return platform.scaling.Batching.held(player, string.id) // academy: noted ones too
                     }
 
                     // academy: the Make-X menu greys what can't be made

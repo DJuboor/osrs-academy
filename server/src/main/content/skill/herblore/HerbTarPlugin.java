@@ -42,7 +42,7 @@ public final class HerbTarPlugin extends UseWithHandler {
 			}
 			@Override
 			public int getAll(int index) {
-				return event.getPlayer().getInventory().getAmount(event.getUsedItem());
+				return platform.scaling.Batching.held(event.getPlayer(), event.getUsedItem().getId()); // academy: noted ones too
 			}
 
 			@Override

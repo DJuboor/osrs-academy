@@ -42,7 +42,7 @@ object PohBuild {
             return false
         }
         if (!platform.scaling.Scaling.freeConstruction && !player.inventory.containsItems(*cost)) { // academy: free_construction
-            sendMessage(player, "You don't have the right materials.")
+            if (cost.none { platform.scaling.Batching.refuse(player, it.id) }) sendMessage(player, "You don't have the right materials.") // academy: planks held only as notes
             return false
         }
         for (tool in deco.tools) {

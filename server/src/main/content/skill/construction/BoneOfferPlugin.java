@@ -110,7 +110,9 @@ public class BoneOfferPlugin extends UseWithHandler {
 						player.getSkills().addExperience(Skills.PRAYER, experience * getMod(altar, isLit(left), isLit(right)));
 					}
 				}
-				return !player.getLocation().equals(start) || !player.getInventory().containsItem(new Item(itemId));
+				boolean out = !player.getInventory().containsItem(new Item(itemId));
+				if (out) platform.scaling.Batching.refuse(player, itemId); // academy: the rest are notes
+				return out || !player.getLocation().equals(start);
 				
 			}
 			

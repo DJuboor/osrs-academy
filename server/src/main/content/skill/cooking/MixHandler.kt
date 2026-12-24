@@ -5,30 +5,25 @@ import core.game.dialogue.SkillDialogueHandler
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import platform.scaling.Batching.held // academy: noted ones too
 import kotlin.math.min
 
 fun standardMix(player: Player, used: Item, with: Item, product: Int, level: Int, experience: Double, message: String, failMessage: String): Boolean {
     // Avoids sending dialogue if not enough ingredients to create (relevant only for curry leaves)
-    if (amountInInventory(player, used.id) < used.amount || amountInInventory(player, with.id) < with.amount) {
+    if (held(player, used.id) < used.amount || held(player, with.id) < with.amount) {
         // Not sure about the authentic message
         sendMessage(player, "You don't have enough ingredients to make that.")
         return true
     }
 
     // Avoids sending dialogue if only one can be created
-    if (amountInInventory(player, used.id) == used.amount || amountInInventory(player, with.id) == with.amount) {
+    if (held(player, used.id) == used.amount || held(player, with.id) == with.amount) {
         if (getDynLevel(player, Skills.COOKING) < level) {
             sendDialogue(player, failMessage)
             return true
         }
 
-        if (removeItem(player, used) && removeItem(player, with)) {
-            sendMessage(player, message)
-            rewardXP(player, Skills.COOKING, experience)
-            addItem(player, product)
-            containerIngredient(player, used.id)
-            containerIngredient(player, with.id)
-        }
+        MixScript(player, used, with, product, 1, level, experience, message, failMessage).mix()
         return true
     }
 
@@ -63,8 +58,8 @@ private fun mixHandler(player: Player, used: Item, with: Item, product: Int, lev
 
             override fun getAll(index: Int): Int {
                 return min(
-                    amountInInventory(player, used.id)/used.amount,
-                    amountInInventory(player, with.id)/with.amount
+                    held(player, used.id)/used.amount,
+                    held(player, with.id)/with.amount
                 )
             }
         }

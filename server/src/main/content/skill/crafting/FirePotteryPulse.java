@@ -55,7 +55,7 @@ public final class FirePotteryPulse extends SkillPulse<Item> {
             player.getPacketDispatch().sendMessage("You need a crafting level of " + pottery.getLevel() + " in order to do this.");
             return false;
         }
-        if (!player.getInventory().containsItem(pottery.getUnfinished())) {
+        if (!platform.scaling.Batching.ready(player, pottery.getUnfinished())) { // academy: from noted ones
             player.getPacketDispatch().sendMessage("You need a " + pottery.name().toLowerCase() + " in order to do this.");
             return false;
         }
@@ -77,6 +77,7 @@ public final class FirePotteryPulse extends SkillPulse<Item> {
         if (player.getInventory().remove(pottery.getUnfinished())) {
             final Item item = pottery.getProduct();
             player.getInventory().add(item);
+            platform.scaling.Batching.process(player, java.util.List.of(pottery.getUnfinished()), item.getId(), 1); // academy: a batch an action from a batch of pots
             player.getSkills().addExperience(Skills.CRAFTING, pottery.getFireExp(), true);
             if (item.getId() == 4440) content.quest.backtomyroots.BackToMyRoots.firedPotLid(player); // academy: Cromperty's new pot lid (Back to my Roots)
             player.getPacketDispatch().sendMessage("You put the " + pottery.getUnfinished().getName().toLowerCase() + " in the oven.");
