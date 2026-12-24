@@ -118,6 +118,27 @@ public final class Main {
 		shown(() -> new Thread(() -> now.set(true)).start());
 	}
 
+	private static int width, height, leastWidth, leastHeight;
+
+	@JSBody(params = {"w", "h"}, script = "academyWindow.atLeast(w, h);")
+	private static native void least(int w, int h);
+
+	/** Between two frames: the window takes the page's size, so that no frame is half of one size and half of another. */
+	private static void between() {
+		if (width > 0) {
+			Host.width = width;
+			Host.height = height;
+			width = 0;
+		}
+		java.awt.Frame f = rt4.GameShell.frame;
+		if (f != null && f.isMinimumSizeSet()) {
+			java.awt.Dimension d = f.getMinimumSize();
+			if (d.width != leastWidth || d.height != leastHeight) {
+				least(leastWidth = d.width, leastHeight = d.height);
+			}
+		}
+	}
+
 	private static ByteBuffer shown;
 
 	private static void present(int[] pixels, int w, int h) {
@@ -130,6 +151,7 @@ public final class Main {
 		Screens.over(into, w, h);
 		frame(shown, w, h);
 		drawn = -1;
+		between();
 	}
 
 	@JSBody(params = {"x", "y", "w", "h", "stale"}, script = "academyHd(x, y, w, h, stale);")
@@ -154,6 +176,7 @@ public final class Main {
 				panel(b, left, top, w, h);
 			});
 		}
+		between();
 	}
 
 	/** HD has ended: the software's frames cover its canvas. */
@@ -163,8 +186,8 @@ public final class Main {
 
 	private static void input(int kind, int a, int b, int c, int d, int e, int f) {
 		if (kind == 3) {
-			Host.width = a;
-			Host.height = b;
+			width = a;
+			height = b;
 			return;
 		}
 		Canvas game = (Canvas) rt4.GameShell.canvas;

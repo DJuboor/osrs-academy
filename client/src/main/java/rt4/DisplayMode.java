@@ -63,6 +63,36 @@ public final class DisplayMode {
 		setWindowMode(replaceCanvas, newMode, useHD, currentMode, width, height);
 	}
 
+	private static final boolean BROWSER = "web".equals(System.getProperty("os.name"));
+	private static long tellAt;
+
+	/**
+	 * academy: in a browser a software frame of the window's new size takes the place of the old one as the window moves,
+	 * where a desktop's waits until the window rests and sets the whole display up again behind a black screen.
+	 */
+	static boolean follow() {
+		if (!BROWSER || GlRenderer.enabled || !resizableSD || SoftwareRaster.frameBuffer == null) {
+			return false;
+		}
+		SoftwareRaster.frameBuffer = FrameBuffer.create(GameShell.frameHeight, GameShell.frameWidth, GameShell.canvas);
+		for (int i = 0; i < 100; i++) {
+			InterfaceList.rectangleDirty[i] = true;
+		}
+		GameShell.fullRedraw = true;
+		tellAt = MonotonicClock.currentTimeMillis() + 500L;
+		return true;
+	}
+
+	/** academy: the world is told the window's size once it rests. */
+	static void settled() {
+		if (tellAt != 0L && tellAt < MonotonicClock.currentTimeMillis()) {
+			tellAt = 0L;
+			if (Protocol.socket != null && (client.gameState == 30 || client.gameState == 25)) {
+				ClientProt.sendWindowDetails();
+			}
+		}
+	}
+
 	@OriginalMember(owner = "client!le", name = "a", descriptor = "(I)I")
 	public static int getWindowMode() {
 		if (GameShell.fullScreenFrame != null) {

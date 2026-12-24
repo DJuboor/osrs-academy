@@ -386,6 +386,10 @@ public abstract class Component implements ImageObserver {
 		return new Dimension(Short.MAX_VALUE, Short.MAX_VALUE);
 	}
 
+	public boolean isMinimumSizeSet() {
+		return least != null;
+	}
+
 	public boolean isPreferredSizeSet() {
 		return preferred != null;
 	}

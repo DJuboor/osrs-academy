@@ -43,14 +43,24 @@ function academyFrame(bytes, w, h) {
 }
 
 /** The game's size on a computer: a pixel of it to one of the page's, as in the desktop client. A page zoomed out would only
- * make the game's fixed-size panels small and give it more to draw, so that zoom is taken back; zoomed in, it is larger. */
+ * make the game's fixed-size panels small and give it more to draw, so that zoom is taken back; zoomed in, it is larger.
+ * The client says how small its window may be (its panels lie over one another below that): a smaller page shows all of
+ * that window, scaled down. */
 const academyWindow = {
+  least: [1, 1], resize() {},
+  atLeast(w, h) { this.least = [w, h]; this.resize(); },
   zoom() { const z = outerWidth / innerWidth; return z > 0.3 && z < 0.97 ? z : 1; },
-  size() { const z = this.zoom(); return [Math.round(innerWidth * z), Math.round(innerHeight * z)]; },
+  size() {
+    const z = this.zoom(), w = innerWidth * z, h = innerHeight * z, k = Math.max(1, this.least[0] / w, this.least[1] / h);
+    return [Math.round(w * k), Math.round(h * k)];
+  },
+  /** How many of the page's pixels one of the game's takes; until the next frame comes, the last is stretched over the page. */
+  each() { return innerWidth / this.size()[0]; },
   fit() {
-    const z = this.zoom(), whole = (r) => Math.abs(r - Math.round(r)) < 0.03;
-    for (const c of [canvas, glCanvas]) { c.style.width = c.width / z + "px"; c.style.height = c.height / z + "px"; }
-    canvas.style.imageRendering = whole(devicePixelRatio) || whole(devicePixelRatio / z) ? "pixelated" : "";
+    const each = this.each(), ratio = devicePixelRatio * each, whole = (r) => Math.abs(r - Math.round(r)) < 0.03;
+    canvas.style.width = innerWidth + "px"; canvas.style.height = innerHeight + "px";
+    glCanvas.style.width = glCanvas.width * each + "px"; glCanvas.style.height = glCanvas.height * each + "px";
+    canvas.style.imageRendering = whole(ratio) || whole(ratio * this.zoom()) ? "pixelated" : ""; // Safari's ratio leaves the zoom out
   },
 };
 
@@ -63,7 +73,7 @@ function academyShown(done) {
 
 /** HD has shown a frame at [x], [y] of a window of [w] by [h]; [stale]: the panels over it are to be drawn again. */
 function academyHd(x, y, w, h, stale) {
-  if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; const z = academyWindow.zoom(); glCanvas.style.left = x / z + "px"; glCanvas.style.top = y / z + "px"; }
+  if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; const z = academyWindow.each(); glCanvas.style.left = x * z + "px"; glCanvas.style.top = y * z + "px"; }
   if (stale) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     if (!academyPhone.on) academyWindow.fit();
@@ -353,12 +363,13 @@ function academyInput(input, ask, said) {
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = at(e); input(1, x, y, Math.sign(e.deltaY), mods(e), 0, 0); }, { passive: false });
   const size = () => {
-    if (!academyPhone.on) return input(3, ...academyWindow.size(), 0, 0, 0, 0);
+    if (!academyPhone.on) { academyWindow.fit(); return input(3, ...academyWindow.size(), 0, 0, 0, 0); }
     if (academyPhone.upright()) return;
     input(3, ...academyPhone.size(), 0, 0, 0, 0);
     academyPhone.fit();
   };
   addEventListener("resize", size);
+  academyWindow.resize = size;
   window.academyHdSwitch = (on) => input(5, on ? 1 : 0, 0, 0, 0, 0, 0); // no player's switch: the desktop client has none either
   addEventListener("focus", () => input(4, 1, 0, 0, 0, 0, 0));
   addEventListener("blur", () => input(4, 0, 0, 0, 0, 0, 0));
