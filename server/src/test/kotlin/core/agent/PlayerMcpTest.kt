@@ -629,6 +629,15 @@ class PlayerMcpTest {
         val listed = PlayerMcp.catalogue()
         assertEquals(tools.map { it["name"] }.toSet() + PlayerMcp.QUESTING + PlayerMcp.BETA, listed.map { it["name"] }.toSet())
         assertTrue(listed.all { (it["about"] as String).let { a -> a.length > 8 && a.endsWith(".") && ". " !in a } }, listed.toString())
+        // with each one's arguments as tools/list has them, and the reference's example calls (web/api-examples.json) are calls it takes
+        val input = listed.associate { it["name"] to it["input"] as Map<*, *> }
+        tools.forEach { assertEquals(JSONValue.toJSONString(it["inputSchema"]), JSONValue.toJSONString(input[it["name"]]), it["name"].toString()) }
+        val examples = (JSONValue.parse(java.io.File("../web/api-examples.json").readText()) as List<*>).flatMap { ((it as Map<*, *>)["tools"] as Map<*, *>).entries }
+        for ((name, example) in examples) {
+            val given = ((example as Map<*, *>)["args"] as Map<*, *>).keys
+            val takes = input[name] ?: error("the example of $name is of no tool")
+            assertTrue((takes["properties"] as Map<*, *>).keys.containsAll(given) && given.containsAll(takes["required"] as Collection<*>), "$name $given")
+        }
         assertTrue(tools.none { ((it["inputSchema"] as Map<*, *>)["properties"] as Map<*, *>).let { p -> "player" in p || "key" in p } })
         // the players' list names nothing that sets state outright
         assertTrue(platform.agent.Tools.all.filter { it.name in PlayerMcp.TOOLS }.none { it.description.startsWith("Dev fixture") || it.description.startsWith("Harness") })

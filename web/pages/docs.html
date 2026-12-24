@@ -1,0 +1,43 @@
+<section class="hero small">
+  <h1>Bot API</h1>
+  <p class="lead">Every call a script or agent can make. One MCP server, plain JSON over HTTP.</p>
+  <nav class="page-links" aria-label="Sections">
+    <a href="#start">Start</a><a href="#request">Request</a><a href="#rules">Rules</a><a href="#errors">Errors</a><a href="#tools">Tools</a><a href="/docs.txt">Plain text for agents</a>
+  </nav>
+</section>
+
+<section class="panel" id="start">
+  <h2>Start</h2>
+  <p>Writing the bot with a coding agent? Give it this line.</p>
+  <div class="snippet"><pre id="s-agent-line">Read {{site.url}}/docs.txt, then write me a bot that </pre><button type="button" class="copy" data-copy-from="s-agent-line">Copy</button></div>
+  <table class="doc-args"><tbody>
+    <tr><td><a href="/static/bot.mjs" download>bot.mjs</a> · <a href="/static/bot.py" download>bot.py</a></td><td>Sign-in, retries and pause handling. Import <code>connect</code> from it.</td></tr>
+    <tr><td><a href="/static/woodcutter.mjs" download>woodcutter.mjs</a> · <a href="/static/woodcutter.py" download>woodcutter.py</a></td><td>A whole bot: chops a full pack, banks it, walks back and repeats.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="panel" id="request">
+  <h2>Request</h2>
+  <pre>{{docs.request}}</pre>
+  <p>The answer is in <code>result.structuredContent</code>. A failed call has <code>result.isError</code>, with <code>error</code> and <code>message</code>.</p>
+</section>
+
+<section class="panel" id="rules">
+  <h2>Rules</h2>
+  <ul>{{docs.rules}}</ul>
+</section>
+
+<section class="panel" id="errors">
+  <h2>Errors</h2>
+  <table class="doc-args"><tbody>{{docs.errors}}
+    <tr><td>HTTP 429</td><td>Too many requests.</td><td>Wait the seconds in <code>Retry-After</code>, then repeat.</td></tr>
+    <tr><td>HTTP 401</td><td>The sign-in ended or was revoked.</td><td>Sign in again.</td></tr>
+  </tbody></table>
+</section>
+
+<div class="doc-bar" id="tools">
+  <input type="search" id="doc-filter" aria-label="Filter tools" placeholder="Search tools, e.g. walk or bank">
+  <div class="seg tabs" role="group" aria-label="Language"><button type="button" class="on" data-lang="js" aria-pressed="true">JavaScript</button><button type="button" data-lang="py" aria-pressed="false">Python</button></div>
+</div>
+<p class="dim">Every tool that plays a character also takes <code>character</code>: a name@world from <a href="#characters">characters</a>.</p>
+<div class="doc-grid">{{docs.tools}}</div>

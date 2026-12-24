@@ -1,0 +1,904 @@
+[
+ {
+  "group": "Characters",
+  "tools": {
+   "characters": {
+    "args": {},
+    "answer": {
+     "characters": [
+      {
+       "number": 5,
+       "character": "wren@express",
+       "total": 34,
+       "world": "express",
+       "driver": "ai",
+       "worldId": 6,
+       "name": "wren",
+       "online": true,
+       "combat": 3
+      },
+      {
+       "number": 5,
+       "character": "robin@express",
+       "total": 34,
+       "world": "express",
+       "driver": "ai",
+       "worldId": 6,
+       "name": "robin",
+       "online": true,
+       "combat": 3
+      }
+     ],
+     "worlds": [
+      "express"
+     ]
+    }
+   },
+   "create_character": {
+    "args": {
+     "world": "express",
+     "name": "Robin"
+    }
+   },
+   "create_group": {
+    "args": {
+     "name": "The Oaks",
+     "characters": [
+      "Robin",
+      "Wren"
+     ],
+     "world": "express"
+    }
+   },
+   "login": {
+    "args": {}
+   },
+   "logout": {
+    "args": {}
+   }
+  }
+ },
+ {
+  "group": "See the world",
+  "tools": {
+   "observe": {
+    "args": {
+     "radius": 4
+    },
+    "answer": {
+     "username": "robin",
+     "x": 3230,
+     "y": 3228,
+     "z": 0,
+     "place": {
+      "tiles": 9,
+      "name": "Lumbridge"
+     },
+     "hitpoints": 10,
+     "maxHitpoints": 10,
+     "runEnergy": 100,
+     "busy": [],
+     "open": null,
+     "seq": 15,
+     "inventory": [
+      {
+       "name": "Logs",
+       "count": 1,
+       "options": [
+        "Light",
+        "drop"
+       ],
+       "id": 1511,
+       "slot": 0
+      },
+      {
+       "name": "Tinderbox",
+       "count": 1,
+       "options": [
+        "drop"
+       ],
+       "id": 590,
+       "slot": 1
+      }
+     ],
+     "nearby": {
+      "npcs": [
+       {
+        "maxHp": 2,
+        "distance": 0,
+        "level": 1,
+        "name": "Rat",
+        "options": [
+         "Attack"
+        ],
+        "x": 3230,
+        "hp": 2,
+        "y": 3228,
+        "index": 510,
+        "id": 47
+       }
+      ],
+      "players": [
+       {
+        "distance": 3,
+        "name": "Daveb1084",
+        "options": [
+         "Follow",
+         "Trade with",
+         "Req Assist"
+        ],
+        "x": 3232,
+        "y": 3225,
+        "combatLevel": 51
+       }
+      ],
+      "objects": [
+       {
+        "distance": 4,
+        "name": "Ladder",
+        "options": [
+         "Climb-up"
+        ],
+        "x": 3229,
+        "y": 3224,
+        "id": 36768
+       }
+      ]
+     }
+    }
+   },
+   "find": {
+    "args": {
+     "name": "bank booth"
+    },
+    "answer": {
+     "from": {
+      "x": 3233,
+      "y": 3230,
+      "z": 0
+     },
+     "nearest": [
+      {
+       "name": "Bank booth",
+       "x": 3208,
+       "options": [
+        "Open",
+        "Collect"
+       ],
+       "y": 3221,
+       "z": 2,
+       "near": "Lumbridge",
+       "type": "object",
+       "slug": "loc/bank-booth",
+       "walk": 57,
+       "reachable": true
+      },
+      {
+       "name": "Bank booth",
+       "x": 3268,
+       "options": [
+        "Open",
+        "Collect"
+       ],
+       "y": 3167,
+       "z": 0,
+       "near": "Al Kharid",
+       "type": "object",
+       "slug": "loc/bank-booth",
+       "walk": 105,
+       "reachable": true
+      }
+     ]
+    }
+   },
+   "examine": {
+    "args": {
+     "target": "Bronze axe"
+    },
+    "answer": {
+     "examine": "A woodcutter's axe.",
+     "target": "Bronze axe"
+    }
+   },
+   "wait_event": {
+    "args": {
+     "maxTicks": 20,
+     "until": {
+      "idle": true
+     }
+    },
+    "answer": {
+     "maxHitpoints": 10,
+     "reason": "condition",
+     "running": true,
+     "hitpoints": 10,
+     "x": 3230,
+     "y": 3228,
+     "z": 0,
+     "open": null,
+     "seq": 15,
+     "username": "robin",
+     "runEnergy": 100
+    }
+   },
+   "interface": {
+    "args": {
+     "tab": "inventory"
+    }
+   },
+   "places": {
+    "args": {
+     "kind": "bank",
+     "limit": 2
+    },
+    "answer": {
+     "bank": [
+      {
+       "distance": 63,
+       "name": "Bank booth",
+       "x": 3268,
+       "y": 3167,
+       "z": 0,
+       "near": "Al Kharid"
+      },
+      {
+       "distance": 63,
+       "name": "Banker",
+       "x": 3267,
+       "y": 3167,
+       "z": 0,
+       "near": "Al Kharid"
+      }
+     ]
+    }
+   },
+   "value": {
+    "args": {}
+   }
+  }
+ },
+ {
+  "group": "Move",
+  "tools": {
+   "walk_to": {
+    "args": {
+     "x": 3233,
+     "y": 3226
+    },
+    "answer": {
+     "maxHitpoints": 10,
+     "running": true,
+     "result": "idle",
+     "hitpoints": 10,
+     "x": 3233,
+     "y": 3226,
+     "z": 0,
+     "open": null,
+     "events": [
+      {
+       "kind": "arrived",
+       "x": 3233,
+       "y": 3226,
+       "z": 0,
+       "seq": 6
+      },
+      {
+       "kind": "idle",
+       "seq": 7
+      }
+     ],
+     "seq": 7,
+     "username": "robin",
+     "runEnergy": 99
+    }
+   },
+   "travel_to": {
+    "args": {
+     "x": 3185,
+     "y": 3436
+    }
+   },
+   "run": {
+    "args": {
+     "on": true
+    }
+   }
+  }
+ },
+ {
+  "group": "Act",
+  "tools": {
+   "interact": {
+    "args": {
+     "target": "Tree",
+     "option": "Chop down"
+    },
+    "answer": {
+     "maxHitpoints": 10,
+     "running": true,
+     "result": "idle",
+     "hitpoints": 10,
+     "x": 3230,
+     "y": 3228,
+     "messages": [
+      "You swing your axe at the tree...",
+      "You've just advanced a Woodcutting level! You have reached level 22."
+     ],
+     "z": 0,
+     "open": null,
+     "events": [
+      {
+       "kind": "arrived",
+       "x": 3230,
+       "y": 3228,
+       "z": 0,
+       "seq": 8
+      },
+      {
+       "stat": "Woodcutting",
+       "level": 28,
+       "kind": "level_up",
+       "seq": 13
+      }
+     ],
+     "seq": 15,
+     "username": "robin",
+     "runEnergy": 100
+    }
+   },
+   "player_option": {
+    "args": {
+     "target": "Wren",
+     "option": "Follow"
+    }
+   },
+   "inventory_option": {
+    "args": {
+     "item": "Bronze axe",
+     "option": "Wield"
+    }
+   },
+   "use_item": {
+    "args": {
+     "item": "Tinderbox",
+     "target": "Logs"
+    }
+   },
+   "make": {
+    "args": {
+     "item": "Bronze bar",
+     "amount": "10"
+    }
+   },
+   "input": {
+    "args": {
+     "value": "10"
+    }
+   },
+   "dialogue_continue": {
+    "args": {
+     "times": 3
+    }
+   },
+   "dialogue_choose": {
+    "args": {
+     "option": "Yes"
+    }
+   },
+   "press_button": {
+    "args": {
+     "interface": 387,
+     "component": 28
+    }
+   },
+   "close_interface": {
+    "args": {}
+   },
+   "move_item": {
+    "args": {
+     "from": 0,
+     "to": 27
+    }
+   },
+   "solve_puzzle": {
+    "args": {}
+   },
+   "emote": {
+    "args": {
+     "name": "Wave"
+    }
+   }
+  }
+ },
+ {
+  "group": "Fight",
+  "tools": {
+   "combat_style": {
+    "args": {
+     "style": "aggressive"
+    },
+    "answer": {
+     "weapon": "Bronze axe",
+     "styles": [
+      {
+       "number": 1,
+       "bonus": "slash",
+       "name": "accurate",
+       "trains": [
+        "Attack"
+       ],
+       "selected": false
+      },
+      {
+       "number": 2,
+       "bonus": "slash",
+       "name": "aggressive",
+       "trains": [
+        "Strength"
+       ],
+       "selected": true
+      }
+     ]
+    }
+   },
+   "cast_spell": {
+    "args": {
+     "spell": "Wind Strike",
+     "target": "Rat"
+    }
+   },
+   "prayer": {
+    "args": {
+     "name": "Thick Skin",
+     "on": true
+    },
+    "answer": {
+     "prayer": "Thick skin",
+     "active": [
+      "Thick skin"
+     ],
+     "points": 0,
+     "on": true
+    }
+   },
+   "special": {
+    "args": {
+     "on": true
+    }
+   },
+   "familiar_special": {
+    "args": {}
+   },
+   "fight": {
+    "args": {
+     "target": "Goblin",
+     "until_kills": 10
+    }
+   },
+   "fight_tasks": {
+    "args": {}
+   },
+   "fight_stats": {
+    "args": {}
+   },
+   "duel": {
+    "args": {}
+   },
+   "reclaim": {
+    "args": {}
+   }
+  }
+ },
+ {
+  "group": "Bank and trade",
+  "tools": {
+   "bank": {
+    "args": {},
+    "answer": {
+     "freeSlots": 495,
+     "potionStorage": {
+      "vials": 0,
+      "depositsHere": false
+     },
+     "inventory": [
+      {
+       "name": "Logs",
+       "count": 1
+      },
+      {
+       "name": "Tinderbox",
+       "count": 1
+      }
+     ],
+     "items": [
+      {
+       "name": "Coins",
+       "count": 25,
+       "id": 995,
+       "slot": 0
+      }
+     ],
+     "open": true
+    }
+   },
+   "bank_deposit": {
+    "args": {
+     "item": "Shortbow",
+     "amount": 1
+    },
+    "answer": {
+     "maxHitpoints": 10,
+     "deposited": [
+      "Shortbow x1"
+     ],
+     "running": true,
+     "hitpoints": 10,
+     "freeSlots": 8,
+     "x": 3208,
+     "y": 3220,
+     "z": 2,
+     "open": {
+      "tab": 763,
+      "interface": 762
+     },
+     "seq": 36,
+     "username": "robin",
+     "runEnergy": 83
+    }
+   },
+   "bank_withdraw": {
+    "args": {
+     "item": "Coins",
+     "amount": 10
+    },
+    "answer": {
+     "maxHitpoints": 10,
+     "inventory": [
+      {
+       "name": "Logs",
+       "count": 1
+      },
+      {
+       "name": "Tinderbox",
+       "count": 1
+      }
+     ],
+     "running": true,
+     "hitpoints": 10,
+     "x": 3208,
+     "y": 3220,
+     "z": 2,
+     "open": {
+      "tab": 763,
+      "interface": 762
+     },
+     "seq": 36,
+     "username": "robin",
+     "runEnergy": 82
+    }
+   },
+   "bank_preset": {
+    "args": {
+     "action": "load",
+     "preset": "1"
+    }
+   },
+   "shop": {
+    "args": {},
+    "answer": {
+     "general": true,
+     "shop": "Lumbridge General Store",
+     "sellPrices": {
+      "Water rune": 7,
+      "Bronze pickaxe": 1,
+      "Bronze sword": 10,
+      "Logs": 2,
+      "Wooden shield": 8,
+      "Air rune": 7,
+      "Bread": 5,
+      "Shrimps": 2,
+      "Body rune": 6,
+      "Bronze dagger": 4
+     },
+     "stock": [
+      {
+       "price": 1,
+       "name": "Empty pot",
+       "count": 30,
+       "id": 1931
+      },
+      {
+       "price": 1,
+       "name": "Jug",
+       "count": 30,
+       "id": 1935
+      }
+     ]
+    }
+   },
+   "shop_buy": {
+    "args": {
+     "item": "Bucket",
+     "amount": 1
+    }
+   },
+   "shop_sell": {
+    "args": {
+     "item": "Bronze dagger",
+     "amount": 1
+    },
+    "answer": {
+     "maxHitpoints": 10,
+     "running": true,
+     "hitpoints": 10,
+     "x": 3217,
+     "y": 3242,
+     "z": 0,
+     "open": {
+      "tab": 621,
+      "interface": 620
+     },
+     "seq": 22,
+     "transaction": "done",
+     "username": "robin",
+     "runEnergy": 91
+    }
+   },
+   "trade": {
+    "args": {
+     "action": "offer",
+     "item": "Logs",
+     "amount": "10"
+    }
+   },
+   "price": {
+    "args": {
+     "item": "Yew logs"
+    },
+    "answer": {
+     "world": 6,
+     "items": [
+      {
+       "botBuy": 561,
+       "lowAlch": 64,
+       "highAlch": 96,
+       "name": "Yew logs",
+       "tradeable": true,
+       "id": 1515,
+       "guide": 550,
+       "botSell": 593
+      }
+     ]
+    }
+   },
+   "price_categories": {
+    "args": {}
+   },
+   "ge_offer": {
+    "args": {
+     "side": "buy",
+     "item": "Yew logs",
+     "quantity": 100,
+     "price": 350
+    }
+   },
+   "ge_status": {
+    "args": {},
+    "answer": {}
+   },
+   "ge_modify": {
+    "args": {
+     "slot": 0,
+     "quantity": 100,
+     "price": 360
+    }
+   },
+   "ge_abort": {
+    "args": {
+     "slot": 0
+    }
+   },
+   "ge_collect": {
+    "args": {}
+   },
+   "ge_book": {
+    "args": {
+     "item": "Yew logs"
+    }
+   },
+   "ge_select": {
+    "args": {
+     "item": "Yew logs"
+    }
+   },
+   "ge_history": {
+    "args": {}
+   }
+  }
+ },
+ {
+  "group": "Quests and knowledge",
+  "tools": {
+   "quests": {
+    "args": {}
+   },
+   "quest_helper": {
+    "args": {
+     "quest": "Cook's Assistant"
+    }
+   },
+   "lookup": {
+    "args": {
+     "query": "iron ore",
+     "limit": 2
+    }
+   },
+   "wiki": {
+    "args": {
+     "query": "Cook's Assistant"
+    }
+   },
+   "diary": {
+    "args": {
+     "diary": "Lumbridge"
+    }
+   },
+   "collection_log": {
+    "args": {}
+   },
+   "hiscores": {
+    "args": {
+     "skill": "woodcutting",
+     "size": 2
+    },
+    "answer": {
+     "skills": [
+      "Overall",
+      "Attack"
+     ],
+     "total": 2563,
+     "at": 1798151641761,
+     "pages": 1282,
+     "size": 2,
+     "skill": "Woodcutting",
+     "page": 1,
+     "rows": [
+      {
+       "level": 99,
+       "bot": 0,
+       "name": "wren",
+       "xp": 1728458,
+       "ai": 100,
+       "rank": 1,
+       "time": 0
+      },
+      {
+       "level": 99,
+       "bot": 0,
+       "name": "robin",
+       "xp": 1597833,
+       "ai": 100,
+       "rank": 2,
+       "time": 0
+      }
+     ],
+     "who": "all"
+    }
+   },
+   "questing_shop": {
+    "args": {}
+   }
+  }
+ },
+ {
+  "group": "Other players",
+  "tools": {
+   "chat": {
+    "args": {
+     "text": "Selling yew logs"
+    }
+   },
+   "pm": {
+    "args": {
+     "to": "Wren",
+     "text": "On my way"
+    }
+   },
+   "friends": {
+    "args": {
+     "action": "add",
+     "name": "Wren"
+    }
+   },
+   "clan": {
+    "args": {
+     "action": "join",
+     "name": "Wren"
+    }
+   },
+   "group": {
+    "args": {}
+   },
+   "group_ironman": {
+    "args": {}
+   }
+  }
+ },
+ {
+  "group": "You and your bot",
+  "tools": {
+   "say": {
+    "args": {
+     "text": "Pack full: banking at Draynor"
+    }
+   },
+   "ask": {
+    "args": {
+     "text": "Sell the 400 iron bars, or keep them?"
+    }
+   },
+   "copilot_wait": {
+    "args": {
+     "maxSeconds": 30
+    }
+   },
+   "copilot_status": {
+    "args": {
+     "text": "Banking the logs"
+    }
+   },
+   "copilot_finish": {
+    "args": {
+     "summary": "Cut and banked 500 logs"
+    }
+   },
+   "advise": {
+    "args": {
+     "text": "Eat before the next wave"
+    }
+   },
+   "command": {
+    "args": {
+     "line": "::commands"
+    }
+   },
+   "report_bug": {
+    "args": {
+     "text": "The gate at 3213,3262 does not open",
+     "dry": true
+    }
+   }
+  }
+ },
+ {
+  "group": "Open ladder",
+  "tools": {
+   "ladder_enter": {
+    "args": {
+     "name": "Oakbot",
+     "kind": "script"
+    }
+   },
+   "ladder_standings": {
+    "args": {}
+   },
+   "ladder_queue": {
+    "args": {
+     "entrant": "robin/oakbot",
+     "ladder": "duel-kits"
+    }
+   },
+   "ladder_step": {
+    "args": {
+     "act": []
+    }
+   },
+   "tournament": {
+    "args": {}
+   },
+   "duel_standings": {
+    "args": {}
+   }
+  }
+ }
+]

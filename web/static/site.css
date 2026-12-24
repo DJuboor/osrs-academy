@@ -973,3 +973,32 @@ table.usage td:nth-child(3) { color: var(--yellow); }
     #ld-upcoming td:nth-child(5)::after { content: " seats"; }
     #lg-bot { font-size: 12px; }
 }
+
+/* ---- the bot makers' tool reference (/docs, apidocs.py) ---- */
+body[data-page=docs] main { max-width: 1220px; }
+body[data-page=docs] pre { overflow-x: auto; margin: 10px 0 0; }
+.doc-args { width: 100%; margin-top: 10px; border-collapse: collapse; }
+.doc-args td { padding: 4px 16px 4px 0; border-top: 1px solid #ffffff26; vertical-align: top; text-align: left; }
+.doc-args td:first-child { white-space: nowrap; }
+.doc-tool .doc-args td:first-child { width: 130px; }
+.doc-tool .doc-args td:nth-child(2) { width: 150px; }
+.doc-bar { display: flex; gap: 14px; align-items: center; margin-top: 20px; }
+.doc-bar input { flex: 1; min-width: 0; }
+.doc-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
+.doc-index { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; margin: 0; }
+.doc-index h3 { margin: 12px 0 2px; color: var(--orange); font-size: 16px; }
+.doc-index h3:first-child { margin-top: 0; }
+.doc-index ul { list-style: none; margin: 0; padding: 0; }
+.doc-group { margin: 22px 0 8px; }
+.doc-group:first-child { margin-top: 0; }
+.doc-tool { margin: 0 0 12px; scroll-margin-top: 10px; }
+.doc-tool h3 { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 0; }
+.doc-tool h3 small { font: normal 16px RuneScape, sans-serif; color: var(--dim); }
+.doc-tool p { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+    .doc-grid { grid-template-columns: minmax(0, 1fr); }
+    .doc-index { position: relative; top: 0; max-height: 220px; } /* not static: its ground is laid out from it */
+    .doc-bar { flex-wrap: wrap; }
+    .doc-args td, .doc-tool .doc-args td { display: block; width: auto; border-top: 0; padding: 0; white-space: normal; }
+    .doc-args tr { display: block; padding: 6px 0; border-top: 1px solid #ffffff26; }
+}
