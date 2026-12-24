@@ -187,4 +187,18 @@ class MourningsEndPartITest {
             assertTrue(MourningsEndPartI.lletyaOpen(p))
         }
     }
+
+    @Test
+    fun a_lost_outfit_can_be_made_again_after_the_quest() {
+        TestUtils.getMockPlayer("mep1-again").use { p ->
+            stage(p, 100)
+            p.location = Location.create(2917, 3421, 0)
+            val basket = Scenery(MourningsEndListeners.LAUNDRY_BASKET, Location.create(2917, 3420, 0))
+            InteractionListeners.run(basket.id, IntType.SCENERY, "search", p, basket)
+            TestUtils.advanceTicks(3, false)
+            assertTrue(p.dialogueInterpreter.dialogue != null, "Tegid's basket still has soap in it")
+            p.inventory.add(Item(MourningsEndPartI.BLOODY_TOP))
+            assertTrue(MourningsEndListeners.wantsSoap(p))
+        }
+    }
 }
