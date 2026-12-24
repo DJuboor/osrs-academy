@@ -47,6 +47,10 @@ public class SwingUtilities {
 		return e;
 	}
 
+	public static java.awt.Container getAncestorOfClass(Class<?> of, java.awt.Component c) {
+		return null;
+	}
+
 	public static java.awt.Window windowForComponent(java.awt.Component c) {
 		return null;
 	}

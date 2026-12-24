@@ -1033,6 +1033,16 @@ def test_every_page_is_served_with_its_links_and_the_security_headers(base):
     assert 'src="https://films.example/p.mp4"' in serve.reel("https://films.example/p.mp4", "player")
 
 
+def test_the_pages_offer_the_browser_client_only_where_there_is_one():
+    # Given the pages that say how to get into the game
+    for name in ("home", "download"):
+        text = (serve.HERE / "pages" / f"{name}.html").read_text()
+        # Then with the browser client on they link it, and without it they have no word of it, nor a stray mark
+        on, off = serve.ai_form(text, True, "play"), serve.ai_form(text, False, "play")
+        assert '<a class="btn big" href="{{link.play}}">Play in browser</a>' in on
+        assert "browser" not in off.lower() and "link.play" not in off and "play-->" not in on + off
+
+
 def test_a_sites_own_folder_takes_the_place_of_pages_and_static_files_of_the_same_name(tmp_path):
     # Given a site whose own folder has its home page, its terms and a film of its own, and nothing else
     own = tmp_path / "own"

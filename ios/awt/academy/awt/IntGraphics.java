@@ -9,6 +9,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.GradientPaint;
 import java.awt.Paint;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -167,22 +168,28 @@ public final class IntGraphics extends Graphics2D {
 		return color;
 	}
 
+	/** What fills a rectangle in place of the colour; other shapes take the colour. */
+	private GradientPaint gradient;
+
 	@Override
 	public void setColor(Color c) {
 		if (c != null) {
 			color = c;
+			gradient = null;
 		}
 	}
 
 	@Override
 	public Paint getPaint() {
-		return color;
+		return gradient != null ? gradient : color;
 	}
 
 	@Override
 	public void setPaint(Paint paint) {
 		if (paint instanceof Color) {
-			color = (Color) paint;
+			setColor((Color) paint);
+		} else if (paint instanceof GradientPaint) {
+			gradient = (GradientPaint) paint;
 		}
 	}
 
@@ -681,6 +688,17 @@ public final class IntGraphics extends Graphics2D {
 
 	@Override
 	public void fillRect(int x, int y, int w, int h) {
+		if (gradient != null) {
+			GradientPaint each = gradient;
+			for (int py = y; py < y + h; py++) {
+				for (int px = x; px < x + w; px++) {
+					setColor(each.at(px, py));
+					fillRect(px, py, 1, 1);
+				}
+			}
+			gradient = each;
+			return;
+		}
 		if (plain()) {
 			box(x + ox(), y + oy(), x + ox() + w, y + oy() + h);
 		} else {
@@ -822,7 +840,7 @@ public final class IntGraphics extends Graphics2D {
 	/** Scaled: each pixel the mean of the source pixels it covers when shrinking, the nearest when growing. */
 	@Override
 	public boolean drawImage(Image image, int x, int y, int width, int height, ImageObserver observer) {
-		if (!(image instanceof BufferedImage) || width <= 0 || height <= 0) {
+		if (!(image instanceof BufferedImage) || width == 0 || height == 0) {
 			return false;
 		}
 		BufferedImage src = (BufferedImage) image;
@@ -830,7 +848,7 @@ public final class IntGraphics extends Graphics2D {
 		if (sw == width && sh == height) {
 			return drawImage(image, x, y, observer);
 		}
-		if (!plain()) {
+		if (!plain() || width < 0 || height < 0) { // less than nothing: mirrored, to the left or upward
 			AffineTransform t = AffineTransform.getTranslateInstance(x, y);
 			t.scale(width / (double) sw, height / (double) sh);
 			return drawImage(image, t, observer);

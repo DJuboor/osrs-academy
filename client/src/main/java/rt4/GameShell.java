@@ -715,6 +715,8 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
                         frame.setIconImage(AcademyBrand.icon()); // academy: config's client_icon, else the game's own
 			@Pc(44) Insets insets = frame.getInsets();
 			frame.setSize(insets.left + frameWidth + insets.right, insets.top + frameHeight + insets.bottom);
+			canvasWidth = frameWidth = frame.getWidth() - insets.left - insets.right; // academy: a browser's window has a size of its own
+			canvasHeight = frameHeight = frame.getHeight() - insets.top - insets.bottom;
                         configureTargetFPS();
 			signLink2 = signLink = new SignLink(null, cacheId, cacheSubDir, 28);
 			@Pc(76) PrivilegedRequest request = signLink.startThread(1, this);

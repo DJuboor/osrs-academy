@@ -8,11 +8,8 @@ public class LoadingBar {
 	@OriginalMember(owner = "client!oj", name = "a", descriptor = "(BZLclient!rk;)V")
 	public static void render(@OriginalArg(1) boolean drawBackground, @OriginalArg(2) Font font) {
 		@Pc(9) int y;
-		if (GlRenderer.enabled || drawBackground) {
-			y = GameShell.canvasHeight;
-			@Pc(15) int bgWidth = y * 956 / 503;
-			TitleScreen.titleBg.renderResized((GameShell.canvasWidth - bgWidth) / 2, 0, bgWidth, y);
-			TitleScreen.logo.renderTransparent(GameShell.canvasWidth / 2 - TitleScreen.logo.width / 2, 18);
+		if (GlRenderer.enabled || drawBackground || TitleScreen.stale()) {
+			TitleScreen.draw();
 		}
 		font.renderCenter(LocalizedText.GAME0_LOADING, GameShell.canvasWidth / 2, GameShell.canvasHeight / 2 - 26, 16777215, -1);
 		y = GameShell.canvasHeight / 2 - 18;

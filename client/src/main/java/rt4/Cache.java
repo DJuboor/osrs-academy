@@ -23,6 +23,36 @@ public final class Cache {
 	@OriginalMember(owner = "client!ge", name = "l", descriptor = "I")
 	private int maxLen = 65000;
 
+	/** The browser client's cache (academy.web.Store), of which a part is fetched when it is first read; null: a disk's, all here. */
+	public interface Far {
+		/** Whether those bytes of the data file are here; [then] runs once they are, where not. */
+		boolean here(long from, int length, Runnable then);
+	}
+
+	public static Far far;
+
+	/** Whether [group] can be read at once; [then] runs once it can, where not. Such a cache holds a group's sectors in one run. */
+	final boolean here(int group, Runnable then) {
+		if (far == null) {
+			return true;
+		}
+		synchronized (this.data) {
+			try {
+				if (this.index.length() < group * 6L + 6) {
+					return true;
+				}
+				this.index.seek(group * 6);
+				this.index.read(0, buffer, 6);
+			} catch (IOException ex) {
+				return true;
+			}
+			int len = (buffer[0] & 0xFF) << 16 | (buffer[1] & 0xFF) << 8 | buffer[2] & 0xFF;
+			long sector = (buffer[3] & 0xFF) << 16 | (buffer[4] & 0xFF) << 8 | buffer[5] & 0xFF;
+			int held = group > 0xFFFF ? 510 : 512;
+			return far.here(sector * 520, (len + held - 1) / held * 520, then);
+		}
+	}
+
 	@OriginalMember(owner = "client!ge", name = "c", descriptor = "I")
 	private final int archive;
 

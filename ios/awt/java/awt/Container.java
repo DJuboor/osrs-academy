@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Container extends Component {
+	public Point getMousePosition(boolean allowChildren) {
+		return null;
+	}
+
 	private final List<Component> children = new ArrayList<>();
 
 	public synchronized Component add(Component c) {

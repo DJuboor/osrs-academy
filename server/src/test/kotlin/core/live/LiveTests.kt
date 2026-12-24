@@ -271,6 +271,8 @@ class LiveTests {
             assertEquals(403, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://evil.example"), list))
             assertEquals(200, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://play.example.org"), list))
             assertEquals(200, raw("POST", "/mcp", "play.example.org", token + ("Origin" to "https://example.org"), list), "the website beside it")
+            assertEquals(200, raw("POST", "/mcp", "w5.play.example.org", token + ("Origin" to "https://play.example.org"), list), "the browser client's page, on another world")
+            assertEquals(403, raw("POST", "/mcp", "w5.play.example.org", token + ("Origin" to "https://w6.play.example.org"), list), "another world's name")
         }
     }
 
