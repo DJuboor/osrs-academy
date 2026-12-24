@@ -5,7 +5,6 @@ import content.skill.herblore.FinishedPotion
 import content.skill.herblore.Herbs
 import content.skill.herblore.UnfinishedPotion
 import content.system.groupironman.GroupStorage
-import core.ServerConstants
 import core.api.InputType
 import core.api.addDialogueAction
 import core.api.isQuestComplete
@@ -15,7 +14,7 @@ import core.api.sendMessage
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
-import platform.scaling.Scaling
+import platform.scaling.XpRate
 import kotlin.math.ceil
 
 /** Read-only, using the world's XP curve and recipes. Includes cleaning, excludes temporary bonuses. */
@@ -103,7 +102,7 @@ object BankedHerblore {
     }
 
     private fun report(p: Player, goal: Int, first: FinishedPotion?) {
-        val rate = p.skills.experienceMultiplier * ServerConstants.XP_MULTIPLIER * Scaling.skillXp(Skills.HERBLORE)
+        val rate = XpRate.of(p, Skills.HERBLORE)
         val plan = plan(p, goal, first, rate)
         sendMessage(p, "Herblore with banked herbs and water vials (no bonuses) +${plan.xp.toLong()} XP, level ${plan.level}.")
         for (group in plan.batches.entries.chunked(3))

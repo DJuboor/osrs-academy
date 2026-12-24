@@ -315,7 +315,7 @@ class LiveTests {
             assertEquals(200, code("/mcp", token, post = list))
 
             // a player's own: that player's session key (or the operator's token), never another player's key
-            for (path in listOf("/api/player/panel?name=", "/api/player/bank?name=", "/api/copilot/spectate?player=", "/api/quest-helper?player=")) {
+            for (path in listOf("/api/player/panel?name=", "/api/player/bank?name=", "/api/copilot/spectate?player=", "/api/quest-helper?player=", "/api/banked-xp?skill=cooking&player=")) {
                 assertEquals(401, code(path + "keyholder"), path)
                 assertEquals(401, code(path + "keyholder", Access.KEY_HEADER to "0000000000000000"), path)
                 assertEquals(401, code(path + "someone_else", Access.KEY_HEADER to key), "$path for someone else")

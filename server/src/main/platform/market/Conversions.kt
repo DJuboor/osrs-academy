@@ -71,29 +71,29 @@ object Conversions {
 
     fun build(): List<Recipe> {
         val out = ArrayList<Recipe>()
-        fun addAt(skill: Int, name: String, inputs: List<Item>, outputs: List<Item>, level: Int, spell: Boolean, ticks: () -> Double) {
+        fun addAt(skill: Int, name: String, inputs: List<Item>, outputs: List<Item>, level: Int, spell: Boolean, xp: Double = 0.0, ticks: () -> Double) {
             if ((inputs + outputs).any { it.id <= 0 }) return
-            out.add(Recipe(name, inputs.map { Stack(it.id, it.amount, spell && it.id in RUNES) }, outputs.map { Stack(it.id, it.amount) }, ticks, level, Batch.NONE, skill))
+            out.add(Recipe(name, inputs.map { Stack(it.id, it.amount, spell && it.id in RUNES) }, outputs.map { Stack(it.id, it.amount) }, ticks, level, Batch.NONE, skill, xp))
         }
-        fun add(skill: Int, name: String, inputs: List<Item>, outputs: List<Item>, level: Int, ticks: Number, spell: Boolean = false) =
-            addAt(skill, name, inputs, outputs, level, spell) { ticks.toDouble() }
-        fun one(skill: Int, name: String, vararg inputs: Int, to: Int, level: Int, ticks: Number) = add(skill, name, inputs.map { Item(it) }, listOf(Item(to)), level, ticks)
+        fun add(skill: Int, name: String, inputs: List<Item>, outputs: List<Item>, level: Int, ticks: Number, spell: Boolean = false, xp: Double = 0.0) =
+            addAt(skill, name, inputs, outputs, level, spell, xp) { ticks.toDouble() }
+        fun one(skill: Int, name: String, vararg inputs: Int, to: Int, level: Int, ticks: Number, xp: Double = 0.0) = add(skill, name, inputs.map { Item(it) }, listOf(Item(to)), level, ticks, xp = xp)
         val none = ValueChain.NO_SKILL
 
         // Cooking: MixScript's two ticks, the containers it gives back (containerIngredient)
-        fun mix(name: String, a: Int, b: Int, to: Int, level: Int, n: Int = 1) = add(Skills.COOKING, name, listOf(Item(a), Item(b, n)), listOf(Item(to)) + listOf(a, b).mapNotNull {
+        fun mix(name: String, a: Int, b: Int, to: Int, level: Int, n: Int = 1, xp: Double = 0.0) = add(Skills.COOKING, name, listOf(Item(a), Item(b, n)), listOf(Item(to)) + listOf(a, b).mapNotNull {
             when (it) { Items.BUCKET_OF_WATER_1929, Items.COMPOST_6032 -> Item(Items.BUCKET_1925); Items.FRIED_MUSHROOMS_7082 -> Item(Items.BOWL_1923); else -> null }
-        }, level, 2)
+        }, level, 2, xp = xp)
         for (p in PieProduct.values()) mix("fill ${p.name}", p.base, p.added, p.product, p.minimumLevel)
-        for (p in PizzaProduct.values()) mix("top ${p.name}", p.base, p.added, p.product, p.minimumLevel)
+        for (p in PizzaProduct.values()) mix("top ${p.name}", p.added, p.base, p.product, p.minimumLevel, xp = p.experience)
         for (s in StewProduct.values()) mix("stew ${s.name}", s.base, s.added, s.product, s.minimumLevel)
-        for (t in ToppingProduct.values()) mix("topping ${t.name}", t.base, t.added, t.product, t.minimumLevel)
-        mix("butter a potato", Items.BAKED_POTATO_6701, Items.PAT_OF_BUTTER_6697, Items.POTATO_WITH_BUTTER_6703, 39) // PotatoListener
-        for (p in PotatoProduct.values()) mix("top ${p.name}", Items.POTATO_WITH_BUTTER_6703, p.added, p.product, p.minimumLevel)
+        for (t in ToppingProduct.values()) mix("topping ${t.name}", t.base, t.added, t.product, t.minimumLevel, xp = t.experience)
+        mix("butter a potato", Items.BAKED_POTATO_6701, Items.PAT_OF_BUTTER_6697, Items.POTATO_WITH_BUTTER_6703, 39, xp = 40.5) // PotatoListener
+        for (p in PotatoProduct.values()) mix("top ${p.name}", Items.POTATO_WITH_BUTTER_6703, p.added, p.product, p.minimumLevel, xp = p.experience)
         mix("pie shell", Items.PIE_DISH_2313, Items.PASTRY_DOUGH_1953, Items.PIE_SHELL_2315, 1) // PieShellListener
         mix("spice a curry", Items.UNCOOKED_STEW_2001, Items.SPICE_2007, Items.UNCOOKED_CURRY_2009, 60) // CurryListener
         mix("leaf a curry", Items.UNCOOKED_STEW_2001, Items.CURRY_LEAF_5970, Items.UNCOOKED_CURRY_2009, 60, 3)
-        for (c in listOf(Items.CHOCOLATE_BAR_1973, Items.CHOCOLATE_DUST_1975)) mix("ice a cake", Items.CAKE_1891, c, Items.CHOCOLATE_CAKE_1897, 50) // ChocolateCakeListener
+        for (c in listOf(Items.CHOCOLATE_BAR_1973, Items.CHOCOLATE_DUST_1975)) mix("ice a cake", Items.CAKE_1891, c, Items.CHOCOLATE_CAKE_1897, 50, xp = 30.0) // ChocolateCakeListener
         mix("wrap an oomlie", Items.RAW_OOMLIE_2337, Items.PALM_LEAF_2339, Items.WRAPPED_OOMLIE_2341, 50) // OomlieWrapListener
         for ((full, empty) in DoughMakingListener.FULL_WATER_CONTAINERS_TO_EMPTY_CONTAINERS) for (d in DoughMakingListener.DoughProduct.values())
             add(Skills.COOKING, "knead ${d.name}", listOf(Item(Items.POT_OF_FLOUR_1933), Item(full)), listOf(Item(d.itemId), Item(Items.EMPTY_POT_1931), Item(empty)), d.requiredCookingLevel, 2)
@@ -103,9 +103,9 @@ object Conversions {
         for (k in listOf(Items.KEBAB_1971, Items.UGTHANKI_KEBAB_1883, Items.UGTHANKI_KEBAB_1885)) one(none, "sauce a kebab", k, Items.RED_HOT_SAUCE_4610, to = Items.SUPER_KEBAB_4608, level = 1, ticks = 1) // SaucyKebabListener
         one(Skills.COOKING, "chocolate milk", Items.BUCKET_OF_MILK_1927, Items.CHOCOLATE_DUST_1975, to = Items.CHOCOLATEY_MILK_1977, level = 4, ticks = 1) // HangoverRecipe
         one(none, "hangover cure", Items.CHOCOLATEY_MILK_1977, Items.SNAPE_GRASS_231, to = Items.HANGOVER_CURE_1504, level = 1, ticks = 1)
-        one(Skills.COOKING, "ferment wine", Items.GRAPES_1987, Items.JUG_OF_WATER_1937, to = Items.JUG_OF_WINE_1993, level = 35, ticks = 1) // WineFermentListener
+        one(Skills.COOKING, "ferment wine", Items.GRAPES_1987, Items.JUG_OF_WATER_1937, to = Items.JUG_OF_WINE_1993, level = 35, ticks = 1, xp = 200.0) // WineFermentListener
         for (d in DairyProduct.values()) for (i in d.inputs) add(Skills.COOKING, "churn ${d.name}", listOf(i), // DairyChurnPulse
-            listOf(d.product) + (if (i.id == Items.BUCKET_OF_MILK_1927) listOf(Item(Items.BUCKET_1925)) else emptyList()), d.level, 8)
+            listOf(d.product) + (if (i.id == Items.BUCKET_OF_MILK_1927) listOf(Item(Items.BUCKET_1925)) else emptyList()), d.level, 8, xp = d.experience)
         // FishCuttingPulse: half the fish give roe or caviar, about half of those offcuts too
         for ((fish, roe) in listOf(Items.LEAPING_TROUT_11328 to Items.ROE_11324, Items.LEAPING_SALMON_11330 to Items.ROE_11324, Items.LEAPING_STURGEON_11332 to Items.CAVIAR_11326))
             add(Skills.COOKING, "cut a leaping fish", listOf(Item(fish, 4)), listOf(Item(roe, 2), Item(Items.FISH_OFFCUTS_11334)), 1, 4)
@@ -155,13 +155,13 @@ object Conversions {
 
         // Crafting
         for (p in PotteryItem.values()) {
-            add(Skills.CRAFTING, "shape ${p.name}", listOf(Item(Items.SOFT_CLAY_1761)), listOf(p.unfinished), p.level, 5)
-            add(Skills.CRAFTING, "fire ${p.name}", listOf(p.unfinished), listOf(p.product), p.level, 5)
+            add(Skills.CRAFTING, "shape ${p.name}", listOf(Item(Items.SOFT_CLAY_1761)), listOf(p.unfinished), p.level, 5, xp = p.exp)
+            add(Skills.CRAFTING, "fire ${p.name}", listOf(p.unfinished), listOf(p.product), p.level, 5, xp = p.fireExp)
         }
-        for (w in WeavingItem.values()) add(Skills.CRAFTING, "weave ${w.name}", listOf(w.required), listOf(w.product), w.level, 5)
-        for (s in StuddedArmour.values()) add(Skills.CRAFTING, "stud ${s.name}", listOf(s.item, Item(Items.STEEL_STUDS_2370)), listOf(s.studded), s.level, 5)
-        for ((shell, snelm) in SnelmCraftPlugin.DATA.map { it[0] to it[1] }) one(Skills.CRAFTING, "snelm", shell, to = snelm, level = 15, ticks = 1)
-        one(Skills.CRAFTING, "limestone brick", Items.LIMESTONE_3211, to = Items.LIMESTONE_BRICK_3420, level = 12, ticks = 2) // ChiselLimestonePulse
+        for (w in WeavingItem.values()) add(Skills.CRAFTING, "weave ${w.name}", listOf(w.required), listOf(w.product), w.level, 5, xp = w.experience)
+        for (s in StuddedArmour.values()) add(Skills.CRAFTING, "stud ${s.name}", listOf(s.item, Item(Items.STEEL_STUDS_2370)), listOf(s.studded), s.level, 5, xp = s.experience)
+        for ((shell, snelm) in SnelmCraftPlugin.DATA.map { it[0] to it[1] }) one(Skills.CRAFTING, "snelm", shell, to = snelm, level = 15, ticks = 1, xp = 32.5)
+        one(Skills.CRAFTING, "limestone brick", Items.LIMESTONE_3211, to = Items.LIMESTONE_BRICK_3420, level = 12, ticks = 2, xp = 6.0) // ChiselLimestonePulse
         for ((vamb, spiky) in listOf(1063 to 10077, 1065 to 10079, 2487 to 10081, 2489 to 10083, 2491 to 10085)) one(Skills.CRAFTING, "spike vambraces", vamb, Items.KEBBIT_CLAWS_10113, to = spiky, level = 32, ticks = 1) // SpikyVambraces
         for ((a, b, lantern) in listOf(Triple(4527, 36, 4529), Triple(4527, 38, 4532), Triple(4525, 4540, 4535), Triple(4544, 4542, 4546), Triple(4544, Items.SAPPHIRE_1607, 4700)))
             one(none, "lantern", a, b, to = lantern, level = 1, ticks = 1) // LanternCrafting
@@ -170,10 +170,10 @@ object Conversions {
             add(Skills.CRAFTING, "heraldic ${h.name}", listOfNotNull(Item(h.primaryMaterialId), h.secondaryMaterialId?.let { Item(it) }), listOf(Item(h.productForCrest(c))), h.craftingReq, 2)
 
         // Fletching, Smithing, Herblore
-        for (b in KebbitBoltListener.HuntingBolt.values()) add(Skills.FLETCHING, "bolts ${b.name}", listOf(Item(b.spike)), listOf(Item(b.bolts, KebbitBoltListener.PER_SPIKE)), b.level, KebbitBoltListener.DELAY)
+        for (b in KebbitBoltListener.HuntingBolt.values()) add(Skills.FLETCHING, "bolts ${b.name}", listOf(Item(b.spike)), listOf(Item(b.bolts, KebbitBoltListener.PER_SPIKE)), b.level, KebbitBoltListener.DELAY, xp = b.xp)
         one(Skills.FLETCHING, "grapple", Items.MITHRIL_BOLTS_9142, Items.MITH_GRAPPLE_TIP_9416, to = Items.MITH_GRAPPLE_9418, level = 59, ticks = 3) // GrappleListeners
         one(Skills.FLETCHING, "rope a grapple", Items.MITH_GRAPPLE_9418, Items.ROPE_954, to = Items.MITH_GRAPPLE_9419, level = 59, ticks = 3)
-        for (b in BarbSpearListener.SPEARS) for (made in listOf(b.spearId, b.hastaId)) one(Skills.SMITHING, "barbarian smithing", b.barId, b.logId, to = made, level = b.level, ticks = 4)
+        for (b in BarbSpearListener.SPEARS) for (made in listOf(b.spearId, b.hastaId)) one(Skills.SMITHING, "barbarian smithing", b.barId, b.logId, to = made, level = b.level, ticks = 4, xp = b.xp)
         one(Skills.SMITHING, "dragon sq shield", Items.SHIELD_LEFT_HALF_2366, Items.SHIELD_RIGHT_HALF_2368, to = Items.DRAGON_SQ_SHIELD_1187, level = 60, ticks = 5) // DragonShieldDialogue
         val (hilts, blade) = listOf(11702 to 11694, 11704 to 11696, 11706 to 11698, 11708 to 11700) to 11690 // GodswordDialogue
         add(Skills.SMITHING, "godsword blade", listOf(11710, 11712, 11714).map { Item(it) }, listOf(Item(blade)), 80, 5)

@@ -367,6 +367,20 @@ class AgentLayer : TickListener, StartupListener {
             }
             platform.live.Http.json(ex, answer)
         }
+        // the client's Banked Experience panel: what the player's bank holds for a skill, and what each item makes there
+        Mcp.context("/api/banked-xp") { ex ->
+            val q = platform.live.Http.query(ex)
+            if (!platform.live.Access.requirePlayer(ex, q["player"] ?: "")) return@context
+            val answer = try {
+                Agents.onGame {
+                    val p = Repository.getPlayerByName(q["player"] ?: "") ?: return@onGame mapOf("error" to "not online")
+                    content.interfaces.BankedXp.answer(p, q["skill"] ?: "")
+                }.get(5, java.util.concurrent.TimeUnit.SECONDS)
+            } catch (e: Exception) {
+                mapOf("error" to (e.cause?.message ?: e.message))
+            }
+            platform.live.Http.json(ex, answer)
+        }
     }
 }
 
