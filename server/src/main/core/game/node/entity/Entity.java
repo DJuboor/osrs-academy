@@ -364,6 +364,7 @@ public abstract class Entity extends Node {
 		}
 		if (properties.isRetaliating() && !properties.getCombatPulse().isAttacking() && !getLocks().isInteractionLocked() && properties.getCombatPulse().getNextAttack() < GameWorld.getTicks()
 				&& !getAttribute("return-to-spawn", false) // academy: a monster walking home fights back once there
+				&& !(this instanceof core.game.node.entity.player.Player && platform.live.FleetOrders.walks((core.game.node.entity.player.Player) this)) // academy: sent off by its player
 				&& content.minigame.dungeoneering.DungeonMonster.foughtBack(this, entity)) { // academy: not one beyond its room's door
 			if (!getWalkingQueue().hasPath() && !getPulseManager().isMovingPulse() || (this instanceof NPC)) {
 				properties.getCombatPulse().attack(entity);

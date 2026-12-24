@@ -81,7 +81,10 @@ Two kinds of sign-in, by the scope asked for (`McpTokens.Grant`), and the agents
   `/api/agents/mine/bank` is every bank of the account's characters in this world as one (the Fleet view's Bank),
   `/api/agents/mine/quests` their quest journal (each quest, how many finished it and each one's stage: the Fleet view's
   Quests), `/api/agents/mine/idle` how each one an AI drives spends its ticks (`Idle`: the share idle in the last hour
-  and since login, the longest idle stretch; the Fleet view's idle bars). It takes
+  and since login, the longest idle stretch; the Fleet view's idle bars), `/api/agents/mine/fleet` its Command page
+  (`platform/live/FleetOrders.kt`: where each is, what needs its player, why its last action failed), and
+  `/api/agents/mine/order` tells several at once: pause, resume, stop, send, retreat, tell. A script (`X-Driver: script`)
+  is told something only if it waits for words (`copilot_wait`, `ask`). It takes
   the session key in the game or the Remember-me token at the title screen, never nothing.
 - Every call is checked on the character's own world (`PlayerMcp.outOfScope`: `out_of_scope`), and one sign-in drives a
   character at a time (`Characters.hold`: `held`; an agent's runs are one holder) until it logs out, is revoked or goes
