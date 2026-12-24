@@ -277,7 +277,7 @@ class BankedCalculatorPanel extends PluginPanel
 		{
 			int made = banked.amount(item) / use.take * use.makes.amount;
 			out.add(heading("Outputs:"));
-			out.add(row(use.makes.id, made, use.makes.name, XP_FORMAT_COMMA.format(made) + " from " + use.take + " each"));
+			out.add(row(use.makes.id, made, use.makes.name, "from " + use.take + " x " + item.name + " each"));
 		}
 		return out;
 	}

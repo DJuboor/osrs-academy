@@ -5,7 +5,9 @@ import static org.junit.Assert.assertEquals;
 import com.google.gson.Gson;
 import java.util.Collections;
 import java.util.Set;
+import net.runelite.api.Skill;
 import org.junit.Test;
+import rt4.AcademyPhonePanel;
 
 public class BankedXpTest
 {
@@ -43,5 +45,71 @@ public class BankedXpTest
 		BankedXp b = banked(99, 0, Collections.singleton(1));
 		assertEquals(3 * 25, b.total(), 0);
 		assertEquals(0, b.secondaries().size());
+	}
+
+	private static AcademyPhonePanel.Row row(BankedExperiencePhone phone, String text)
+	{
+		return phone.rows().stream().filter(r -> !r.heading && r.text.equals(text)).findFirst().orElseThrow();
+	}
+
+	/** The phone goes from the skills to the items to an item's uses, and a tap on a use chooses it. */
+	@Test
+	public void thePhoneChoosesWhatToMake()
+	{
+		int[] use = {0};
+		BankedExperiencePhone phone = new BankedExperiencePhone(new BankedExperiencePlugin()
+		{
+			private Skill skill;
+
+			@Override
+			public Skill getSkill()
+			{
+				return skill;
+			}
+
+			@Override
+			void open(Skill s)
+			{
+				skill = s;
+			}
+
+			@Override
+			String message()
+			{
+				return null;
+			}
+
+			@Override
+			BankedXp banked()
+			{
+				return BankedXpTest.banked(99, use[0], Collections.emptySet());
+			}
+
+			@Override
+			void pick(BankedXp.Item item, BankedXp.Use u)
+			{
+				use[0] = item.uses.indexOf(u);
+			}
+
+			@Override
+			int xp()
+			{
+				return 0;
+			}
+
+			@Override
+			int level()
+			{
+				return 1;
+			}
+		}, (id, amount) -> null);
+		row(phone, "Smithing").tap.run();
+		assertEquals("450 xp", row(phone, "Total banked").right);
+		assertEquals("20", row(phone, "Coal").right);
+		row(phone, "Bar x 13").tap.run();
+		row(phone, "Body").tap.run();
+		assertEquals("Chosen", row(phone, "Body").right);
+		row(phone, "All items").tap.run();
+		assertEquals("375 xp", row(phone, "Total banked").right);
 	}
 }

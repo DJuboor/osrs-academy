@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import net.runelite.api.Experience;
 import net.runelite.api.Skill;
-import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.QuantityFormatter;
 import rt4.AcademyPhonePanel;
 
@@ -18,15 +18,15 @@ class BankedExperiencePhone implements AcademyPhonePanel
 	private static final Color GREY = new Color(0x9c9484), SHORT = new Color(0xe06050);
 
 	private final BankedExperiencePlugin plugin;
-	private final ItemManager itemManager;
+	private final BiFunction<Integer, Integer, Image> images; // an item's picture with its count
 	private final Map<Long, Image> pictures = new HashMap<>();
 	private boolean choosing = true; // the list of skills is up
 	private int item = -1; // the item whose uses are up
 
-	BankedExperiencePhone(BankedExperiencePlugin plugin, ItemManager itemManager)
+	BankedExperiencePhone(BankedExperiencePlugin plugin, BiFunction<Integer, Integer, Image> images)
 	{
 		this.plugin = plugin;
-		this.itemManager = itemManager;
+		this.images = images;
 	}
 
 	@Override
@@ -113,6 +113,6 @@ class BankedExperiencePhone implements AcademyPhonePanel
 
 	private Image picture(int id, int amount)
 	{
-		return pictures.computeIfAbsent((long) id << 32 | amount, k -> itemManager.getImage(id, amount, amount > 1));
+		return pictures.computeIfAbsent((long) id << 32 | amount, k -> images.apply(id, amount));
 	}
 }

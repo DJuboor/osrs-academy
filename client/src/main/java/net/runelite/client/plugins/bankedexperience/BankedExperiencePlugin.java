@@ -98,7 +98,7 @@ public class BankedExperiencePlugin extends Plugin
 			.panel(panel)
 			.build();
 		clientToolbar.addNavigation(navButton);
-		rt4.AcademyPhonePlugins.panel(this, new BankedExperiencePhone(this, itemManager)); // the phone has no sidebar: the panel as rows of its plugin sheet
+		rt4.AcademyPhonePlugins.panel(this, new BankedExperiencePhone(this, (id, amount) -> itemManager.getImage(id, amount, amount > 1))); // the phone has no sidebar: the panel as rows of its plugin sheet
 		poller = executor.scheduleWithFixedDelay(this::poll, POLL_MS, POLL_MS, TimeUnit.MILLISECONDS);
 	}
 
