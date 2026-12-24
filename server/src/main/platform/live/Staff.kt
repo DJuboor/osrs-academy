@@ -77,7 +77,7 @@ object Staff {
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
     val OFF_TICK = setOf("visitors", "account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys + StaffTools.ACTIONS.keys
-    /** The host agent's operations the Capacity page asks for (deploy/host/hostagent.py). */
+    /** The host agent's operations the Worlds page asks for (deploy/host/hostagent.py). */
     private val CAPACITY = setOf("list", "add", "stop", "start", "remove")
     /** The log's actions that answer a report: one about its player after it was made closes it. */
     val HANDLES = setOf("mute", "ban", "kick", "ipban", "dismiss")

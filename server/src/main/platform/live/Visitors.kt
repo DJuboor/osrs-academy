@@ -29,8 +29,8 @@ object Visitors {
         ?: File(ServerConstants.PLAYER_SAVE_PATH ?: "data/players", "$name.json").takeIf { it.isFile }?.let { Academy.saved(it)?.played } ?: 0L
 
     /**
-     * The page: `now` ([Actor.counts]), `players` (last seen first), `days` (the accounts that signed in on each of the
-     * last [DAYS] days, UTC, oldest first). A row holds its `characters`, each with its
+     * The page: `now` ([Actor.counts]), `players` (last seen first), `days` (how many signed in on each of the
+     * last [DAYS] days, UTC, oldest first, and their `accounts`, so the portal counts one on two worlds once). A row holds its `characters`, each with its
      * own `how`, `online`, `last` and time played. It is `ours` when it is staff, or signed in from an address a staff account
      * did ([addresses]: only then does `near` name that account). [playing]: who is on now and as which [Actor.kind].
      */
@@ -64,6 +64,6 @@ object Visitors {
         val today = now / DAY_MS
         val daily = PlayerMonitor.signInDays(now - DAYS * DAY_MS).mapNotNull { (n, day) -> owner[n]?.let { it to day } }.distinct().groupBy({ it.second }, { it.first })
         return linkedMapOf("ok" to true, "now" to counts, "players" to rows,
-            "days" to (today - DAYS + 1..today).map { d -> mapOf("day" to java.time.LocalDate.ofEpochDay(d).toString(), "visitors" to daily[d].orEmpty().count { it !in ours }, "ours" to daily[d].orEmpty().count { it in ours }) })
+            "days" to (today - DAYS + 1..today).map { d -> mapOf("day" to java.time.LocalDate.ofEpochDay(d).toString(), "visitors" to daily[d].orEmpty().count { it !in ours }, "ours" to daily[d].orEmpty().count { it in ours }, "accounts" to daily[d].orEmpty()) })
     }
 }
