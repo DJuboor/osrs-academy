@@ -2,21 +2,23 @@ package platform.agent.nav
 
 import content.skill.magic.SpellUtils
 import core.api.Commands
+import core.api.getVarp
+import core.api.setVarp
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.HintIconManager
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.system.command.PlayerCommands
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.zone.impl.WildernessZone
+import platform.agent.Spectate
 
 /** Map and clue route requests only display advice. Nothing here starts a trip or casts a spell. */
 class RoutePreview : Commands {
     override fun defineCommands() {
-        PlayerCommands.register("route", "/route x y plane [wild]", "Shift-click the map or use /route clue. Add wild to allow Wilderness paths.") { p, args ->
+        PlayerCommands.register("route", "/route x y plane [wild], /route off", "Shift-click the map or use /route clue. Add wild to allow Wilderness paths.") { p, args ->
+            if (args.singleOrNull() == "off") { draw(p, null, p.location); return@register }
             val x = args.getOrNull(0)?.toIntOrNull()
             val y = args.getOrNull(1)?.toIntOrNull()
             val z = args.getOrNull(2)?.toIntOrNull()
@@ -63,6 +65,7 @@ class RoutePreview : Commands {
                     p.sendMessage("Next crossing - ${c.option} ${next.name} at ${c.x}, ${c.y}.")
                     mark(p, Location(c.x, c.y, c.z))
                 } else if (chosen.found) mark(p, goal)
+                draw(p, chosen, goal)
                 return true
             }
         })
@@ -112,21 +115,38 @@ class RoutePreview : Commands {
     }
 
     private fun spells(p: Player, goal: Location, missing: MutableList<String>): List<Teleport> {
-        if (p.spellBookManager.spellBook != 192 || p.isTeleBlocked || WildernessZone.getWilderness(p) > 20) return emptyList()
+        if (p.isTeleBlocked || WildernessZone.getWilderness(p) > 20) return emptyList()
         val out = mutableListOf<Teleport>()
-        val seers = p.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE).level == 2 && p.equipment.get(0)?.id == 14631
-        val varrock = if (p.getAttribute("diaries:varrock:alttele", false)) Location(3165, 3472, 0) else Location(3213, 3424, 0)
-        fun add(name: String, level: Int, to: Location, vararg runes: Item) {
-            if (p.skills.getLevel(Skills.MAGIC) < level) return
-            val need = SpellUtils.missingRune(p, arrayOf(Item(563), *runes))
-            if (need == null) out += Teleport("$name Teleport", to, 12, { false })
-            else if (to.getDistance(goal) < 70 && to.getDistance(goal) < p.location.getDistance(goal))
-                missing += "$name Teleport needs ${need.name}. Check your runes."
+        for (t in BookTeleports.of(p)) {
+            if (!t.learnt || p.skills.getLevel(Skills.MAGIC) < t.level) continue
+            val need = SpellUtils.missingRune(p, t.runes)
+            if (need == null) out += Teleport("${t.name} Teleport", t.to, 12, { false })
+            else if (t.to.getDistance(goal) < 70 && t.to.getDistance(goal) < p.location.getDistance(goal))
+                missing += "${t.name} Teleport needs ${need.name}. Check your runes."
         }
-        add("Varrock", 25, varrock, Item(556, 3), Item(554))
-        add("Lumbridge", 31, Location(3221, 3219, 0), Item(556, 3), Item(557))
-        add("Falador", 37, Location(2965, 3378, 0), Item(556, 3), Item(555))
-        add("Camelot", 45, if (seers) Location(2725, 3485, 0) else Location(2758, 3478, 0), Item(556, 5))
         return out
+    }
+
+    companion object {
+        /** Counts the routes drawn for a player, so the client knows to ask for a new one (/api/route); 0 for none. */
+        const val VARP = 3995
+        /** The corners a drawn route holds at most: the longest walks have a few hundred. */
+        private const val POINTS = 1500
+        private const val DRAWN = "route:drawn"
+
+        /** The route on show for [p], as the client's Route Planner draws it. On the game thread. */
+        fun drawn(p: Player): Map<String, Any?> = p.getAttribute<Map<String, Any?>?>(DRAWN, null) ?: emptyMap()
+
+        private fun draw(p: Player, plan: Plan?, goal: Location) {
+            if (plan?.legs == null) { p.removeAttribute(DRAWN); setVarp(p, VARP, 0); return }
+            val pieces = ArrayList<List<Location>>()
+            val stops = ArrayList<Pair<Location, String?>>()
+            for (leg in plan.legs) when (leg) {
+                is Leg.Walk -> { pieces += leg.tiles.map { keyLoc(it) }; stops += keyLoc(leg.tiles.last()) to null }
+                is Leg.Cross -> leg.edge.let { e -> stops += (if (e.teleport != null) keyLoc(e.from) else Location(e.click.x, e.click.y, e.click.z)) to (e.teleport?.name ?: "${e.click.option} ${e.name}") }
+            }
+            p.setAttribute(DRAWN, Spectate.drawn(goal, pieces, stops, POINTS))
+            setVarp(p, VARP, getVarp(p, VARP) + 1)
+        }
     }
 }

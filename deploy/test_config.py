@@ -1,5 +1,6 @@
 """deploy/config.py: config.yaml's worlds rendered over upstream's server config."""
 
+import fnmatch
 import importlib.util
 import json
 import re
@@ -554,6 +555,10 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     # the AI Spectator's view of a player's own co-pilot session (the world checks their session key): a 404 at the proxy
     # left the plugin blank on the public worlds
     assert "/api/copilot/spectate" in public
+    # and so is every path the client calls on its world (/api/page/ is the wiki's, the preset passes by its own rule)
+    called = {p.rstrip("/") for f in (ROOT / "client/src/main/java").rglob("*.java") for p in re.findall(r'"(/api/[a-z/-]+)', f.read_text())}
+    assert {"/api/route", "/api/questing/run", "/api/quest-helper"} <= called
+    assert not [p for p in called - {"/api/page", "/api/world/preset"} if not any(fnmatch.fnmatch(p, q) for q in public) and not p.startswith("/api/beta/")]
     # the owner panel's staff route, exactly (an owner's session and login secret, the world checks)
     assert "/api/world/staff" in public and not [p for p in public if "staff" in p and p != "/api/world/staff"]
     # never the operator's: no path of theirs is passed, and a request with the operator token is refused first

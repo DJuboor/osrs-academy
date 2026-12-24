@@ -76,4 +76,31 @@ public class ZulrahHelperTest
 		assertEquals(CLOUD_W, p.agreed(false));
 		assertEquals(BS, p.agreed(true));
 	}
+
+	@Test public void tilesForNowAndNextWithTheirPrayers()
+	{
+		net.runelite.api.coords.WorldPoint middle = new net.runelite.api.coords.WorldPoint(1948, 2619, 0);
+		ZulrahHelperPlugin p = new ZulrahHelperPlugin();
+		p.sync(3 << 4 | 1); // Crimson A: green south, then red
+		java.util.List<ZulrahHelperPlugin.Mark> m = p.marks(middle, p.agreed(false).prayer());
+		assertEquals("one tile: the next phase is fought from it too", 1, m.size());
+		assertEquals(new net.runelite.api.coords.WorldPoint(1944, 2624, 0), m.get(0).tile);
+		assertEquals(1, m.get(0).prayer);
+		p.sync(5 << 4 | 1); // blue west, then green south's clouds from the other pillar
+		m = p.marks(middle, p.agreed(false).prayer());
+		assertEquals(2, m.get(0).prayer);
+		assertFalse(m.get(1).now);
+		assertEquals(new net.runelite.api.coords.WorldPoint(1952, 2623, 0), m.get(1).tile);
+		p.sync(2 << 4 | 3); // which crimson is not known: both tiles
+		assertEquals(3, p.marks(middle, 2).size());
+	}
+
+	@Test public void theAlternatingPhasePraysTheOtherOfTheLastShot()
+	{
+		assertEquals(1, ZulrahHelperPlugin.prayer(JW, 0));
+		assertEquals(2, ZulrahHelperPlugin.prayer(JW, 2040));
+		assertEquals(1, ZulrahHelperPlugin.prayer(JE, 2042));
+		assertEquals(-1, ZulrahHelperPlugin.prayer(RED, 0));
+		assertEquals("a tile for every phase", 11 + 11 + 12 + 13, java.util.Arrays.stream(ZulrahHelperPlugin.STANDS).mapToInt(a -> a.length).sum());
+	}
 }

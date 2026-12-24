@@ -2,6 +2,7 @@ package content.skill.prayer
 
 import core.api.LoginListener
 import core.api.getVarp
+import core.api.hasLevelStat
 import core.api.playAudio
 import core.api.sendMessage
 import core.api.setVarp
@@ -52,6 +53,23 @@ object QuickPrayers {
         val curses = AncientCurses.isCursing(player)
         val mask = getVarp(player, varp(player))
         return PrayerType.values().filter { it.isCurse == curses && mask and bit(it) != 0 }
+    }
+
+    /** The open book's choice as its bits ([bit]), as a bank preset keeps it. */
+    fun mask(player: Player): Int = getVarp(player, varp(player))
+
+    /** Chooses the prayers of [mask] in the open book, less those the player can't use. */
+    fun choose(player: Player, mask: Int) {
+        val curses = AncientCurses.isCursing(player)
+        val able = PrayerType.values().filter { it.isCurse == curses && mask and bit(it) != 0 && able(player, it) }
+        setVarp(player, varp(player), able.fold(0) { m, t -> m or bit(t) }, true)
+    }
+
+    private fun able(player: Player, type: PrayerType): Boolean = hasLevelStat(player, Skills.PRAYER, type.level) && hasLevelStat(player, Skills.DEFENCE, type.defenceReq) && when {
+        type.isCurse -> true
+        type == PrayerType.RIGOR || type == PrayerType.AUGURY -> ScrollPrayers.unlocked(player, type)
+        type == PrayerType.CHIVALRY || type == PrayerType.PIETY -> content.quest.kingsransom.KnightWaves.prayersUnlocked(player, false)
+        else -> true
     }
 
     private fun state(player: Player) = getVarp(player, VARP_STATE)

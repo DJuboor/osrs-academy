@@ -24,6 +24,7 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import content.minigame.inferno.Inferno.seq
+import platform.scaling.Scaling
 
 /**
  * Wave 69, TzKal-Zuk (OSRS wiki): 1,200 hitpoints, hit only by ranged and magic. Every 10 ticks (7 once enraged) a
@@ -292,13 +293,13 @@ class ZukFight(val run: InfernoRun) {
         /** A Jal-MejJak healing [zuk] as clients see it: its cast, and the lava it sends him. */
         fun mend(m: Entity, zuk: Entity) {
             m.animate(Animation(seq(2868)))
-            Projectile.create(m, zuk, Inferno.LAVA, 40, 96, 20, LAVA_LANDS * 30).send()
+            Projectile.create(m, zuk, Inferno.LAVA, 40, 96, 20, LAVA_LANDS * Scaling.cyclesPerTick()).send()
         }
 
         /** One of a Jal-MejJak's lava balls as clients see it: high over to [target], where it bursts as it lands. */
         fun spark(m: Entity, target: Location) {
-            Projectile.create(m.location, target, Inferno.LAVA, 40, 0, 20, LAVA_LANDS * 30, 40, 0).send()
-            sendGraphics(Graphics(Inferno.LAVA_LANDS, 0, LAVA_LANDS * 30), target)
+            Projectile.create(m.location, target, Inferno.LAVA, 40, 0, 20, LAVA_LANDS * Scaling.cyclesPerTick(), 40, 0).send()
+            sendGraphics(Graphics(Inferno.LAVA_LANDS, 0, LAVA_LANDS * Scaling.cyclesPerTick()), target)
         }
         const val FIRST_SET = 72
         const val SET_EVERY = 350

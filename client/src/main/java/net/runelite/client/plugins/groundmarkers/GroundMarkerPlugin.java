@@ -164,6 +164,7 @@ public class GroundMarkerPlugin extends Plugin
 			if (config.graardorPack()) TilePacks.add(points, regionId, TilePacks.GRAARDOR, client::sceneCopies);
 			if (config.zilyanaPack()) TilePacks.add(points, regionId, TilePacks.ZILYANA, client::sceneCopies);
 			if (config.krilPack()) TilePacks.add(points, regionId, TilePacks.KRIL, client::sceneCopies);
+			if (config.kingsPack()) TilePacks.add(points, regionId, TilePacks.KINGS, client::sceneCopies);
 			if (config.barrowsPack()) TilePacks.add(points, regionId, TilePacks.BARROWS, client::sceneCopies);
 			if (config.ruinsPack()) TilePacks.add(points, regionId, TilePacks.RUINS, client::sceneCopies);
 		}

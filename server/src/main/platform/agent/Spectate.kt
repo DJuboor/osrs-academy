@@ -244,10 +244,15 @@ object Spectate {
             if (steps.isEmpty()) return null
             pieces = listOf(listOf(p.location) + steps); stops = emptyList(); goal = steps.last()
         }
+        return drawn(goal, pieces, stops, POINTS)
+    }
+
+    /** A route as the client draws it: its [pieces] down to at most [max] corners, and its [stops]. */
+    fun drawn(goal: Location, pieces: List<List<Location>>, stops: List<Pair<Location, String?>>, max: Int): Map<String, Any?> {
         val path = ArrayList<List<Int>>()
-        for (piece in pieces) for ((i, l) in corners(piece).withIndex()) if (path.size < POINTS) path += listOf(l.x, l.y, l.z, if (i == 0) 1 else 0)
+        for (piece in pieces) for ((i, l) in corners(piece).withIndex()) if (path.size < max) path += listOf(l.x, l.y, l.z, if (i == 0) 1 else 0)
         return linkedMapOf("dest" to listOf(goal.x, goal.y, goal.z), "path" to path,
-            "stops" to stops.take(POINTS).map { (l, label) -> linkedMapOf("x" to l.x, "y" to l.y, "z" to l.z, "label" to label) },
+            "stops" to stops.take(max).map { (l, label) -> linkedMapOf("x" to l.x, "y" to l.y, "z" to l.z, "label" to label) },
             "next" to stops.firstOrNull { it.second != null }?.second)
     }
 

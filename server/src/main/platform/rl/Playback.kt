@@ -470,7 +470,7 @@ object Playback {
         sw ?: return
         val hurt = if (dmg <= 0) -1 else when { // a fireball's burst on whom it hurts
             r.task == "zuk" && sw.by is NPC -> Jal.attack(sw.by.id, sw.style)?.hurt ?: -1
-            r.task == "jad" && sw.by is NPC && sw.by.id == 2745 && sw.style != CombatStyle.MELEE -> 157
+            r.task == "jad" && sw.by is NPC && sw.by.id == 2745 && sw.style == CombatStyle.MAGIC -> 157
             else -> -1
         }
         if (hurt >= 0) v.graphics(Graphics(hurt, if (r.task == "zuk") 96 else 0))

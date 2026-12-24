@@ -360,11 +360,13 @@ object Zulrah {
         regions.forEach { ShrineZone.registerRegion(it.id) }
         val fight = Fight(player, regions.first().baseLocation, regions.map { it.id }.toSet(), drawRotation)
         setAttribute(player, ATTR_FIGHT, fight)
+        val first = !getAttribute(player, VISITED, false)
         setAttribute(player, VISITED, true)
         registerLogoutListener(player, LOGOUT) { p -> fight(p)?.end(); p.location = ZulAndra.SHORE }
         lock(player, 4)
         teleport(player, fight.local(ARRIVE))
         sendMessage(player, "The priestess rows you to Zulrah's shrine, then hurriedly paddles away.")
+        if (first) sendMessage(player, "The client's Zulrah Helper plugin marks where to stand and which prayer to use.")
         runWorldTask(3) { if (fight(player) === fight && player.isActive && fight.inShrine(player)) fight.begin() }
     }
 

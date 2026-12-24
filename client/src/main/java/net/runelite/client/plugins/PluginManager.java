@@ -73,6 +73,7 @@ public class PluginManager
 		net.runelite.client.plugins.party.PartyMarkersPlugin.class,
 		net.runelite.client.plugins.party.PartyPanelPlugin.class,
 		net.runelite.client.plugins.fightcaves.FightCaveWavesPlugin.class,
+		net.runelite.client.plugins.routeplanner.RoutePlannerPlugin.class,
 		net.runelite.client.plugins.zulrah.ZulrahHelperPlugin.class,
 		net.runelite.client.plugins.supplytracker.SupplyTrackerPlugin.class,
 		net.runelite.client.plugins.woodcutting.WoodcuttingPlugin.class,
