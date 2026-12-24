@@ -348,9 +348,10 @@ public final class AcademyTests {
 		}
 		int[] px;
 		int fw, fh;
-		if (GlRenderer.enabled && GlRenderer.pixelData != null && GlRenderer.pixelData.length >= GlRenderer.canvasWidth * GlRenderer.canvasHeight) {
-			fw = GlRenderer.canvasWidth;
-			fh = GlRenderer.canvasHeight;
+		if (GlRenderer.enabled) {
+			GlRenderer.readPixels();
+			fw = GlRenderer.shotWidth;
+			fh = GlRenderer.shotHeight;
 			px = AcademyBugReport.flip(GlRenderer.pixelData, fw, fh);
 		} else {
 			FrameBuffer fb = SoftwareRaster.frameBuffer;

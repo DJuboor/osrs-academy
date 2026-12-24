@@ -497,7 +497,7 @@ final class AcademyWorld {
 		scroll = Math.max(0, Math.min(scroll, names.size() - ROWS));
 		for (int i = scroll; i < Math.min(names.size(), scroll + ROWS); i++) {
 			int y = LIST + (i - scroll) * AcademySettings.ROW;
-			SoftwareRaster.fillRect(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + y, AcademySettings.CONTENT_R - AcademySettings.CONTENT_X, AcademySettings.ROW, i % 2 == 0 ? AcademySettings.ROW_A : AcademySettings.ROW_B);
+			AcademyDraw.fillRect(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + y, AcademySettings.CONTENT_R - AcademySettings.CONTENT_X, AcademySettings.ROW, i % 2 == 0 ? AcademySettings.ROW_A : AcademySettings.ROW_B);
 			dial(names.get(i), y, admin);
 		}
 		if (names.size() > ROWS) { // OSRS's scrollbar beside the dials
@@ -521,8 +521,8 @@ final class AcademyWorld {
 	/** The confirm before any Apply: a small window over the settings window, which takes every click until it closes. */
 	private static void popup() {
 		int w = 300, h = 132, x = (AcademySettings.W - w) / 2, y = (AcademySettings.H - h) / 2 + 10;
-		SoftwareRaster.setClip(AcademySettings.x0(), AcademySettings.y0(), AcademySettings.x0() + AcademySettings.W, AcademySettings.y0() + AcademySettings.H);
-		SoftwareRaster.fillRectAlpha(AcademySettings.x0(), AcademySettings.y0(), AcademySettings.W, AcademySettings.H, 0, 128);
+		AcademyDraw.setClip(AcademySettings.x0(), AcademySettings.y0(), AcademySettings.x0() + AcademySettings.W, AcademySettings.y0() + AcademySettings.H);
+		AcademyDraw.fillRectAlpha(AcademySettings.x0(), AcademySettings.y0(), AcademySettings.W, AcademySettings.H, 0, 128);
 		AcademySettings.hit(0, 0, AcademySettings.W, AcademySettings.H, () -> {
 		});
 		AcademySettings.bevel(x, y, w, h, AcademySettings.PANEL);
@@ -570,7 +570,7 @@ final class AcademyWorld {
 		scroll = Math.max(0, Math.min(scroll, reports.size() - ROWS));
 		for (int i = scroll; i < Math.min(reports.size(), scroll + ROWS); i++) {
 			int y = LIST + (i - scroll) * AcademySettings.ROW;
-			SoftwareRaster.fillRect(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + y, AcademySettings.CONTENT_R - AcademySettings.CONTENT_X, AcademySettings.ROW, i % 2 == 0 ? AcademySettings.ROW_A : AcademySettings.ROW_B);
+			AcademyDraw.fillRect(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + y, AcademySettings.CONTENT_R - AcademySettings.CONTENT_X, AcademySettings.ROW, i % 2 == 0 ? AcademySettings.ROW_A : AcademySettings.ROW_B);
 			wrap(reportLine(reports.get(i)), lx, y + 17, right - lx, AcademySettings.WHITE, 1);
 		}
 		if (reports.size() > ROWS) {
@@ -579,8 +579,8 @@ final class AcademyWorld {
 	}
 
 	private static void footer(int lx, int right, boolean admin) {
-		SoftwareRaster.drawHorizontalLine(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + FOOT, AcademySettings.CONTENT_R + 16 - AcademySettings.CONTENT_X, AcademySettings.GROOVE);
-		SoftwareRaster.drawHorizontalLine(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + FOOT + 1, AcademySettings.CONTENT_R + 16 - AcademySettings.CONTENT_X, AcademySettings.BLACK);
+		AcademyDraw.drawHorizontalLine(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + FOOT, AcademySettings.CONTENT_R + 16 - AcademySettings.CONTENT_X, AcademySettings.GROOVE);
+		AcademyDraw.drawHorizontalLine(AcademySettings.x0() + AcademySettings.CONTENT_X, AcademySettings.y0() + FOOT + 1, AcademySettings.CONTENT_R + 16 - AcademySettings.CONTENT_X, AcademySettings.BLACK);
 		String summary = summary();
 		String line = error != null ? error : status != null ? status : !admin ? "In force: " + summary + ". Only the world's owner can change it." : !dirty() ? "In force: " + summary + (restartPending ? ". A saved change waits for a restart." : ".") : summary + ", not applied yet.";
 		wrap(line, lx, FOOT + 14, admin && !busy ? right - lx - 148 : right - lx, error != null ? AcademySettings.ORANGE : AcademySettings.WHITE);

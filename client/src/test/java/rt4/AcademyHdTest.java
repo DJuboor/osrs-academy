@@ -32,4 +32,23 @@ public class AcademyHdTest {
 		assertTrue("fog that starts where it ends is undefined in OpenGL", GlobalConfig.VIEW_FADE_DISTANCE > 0);
 		assertTrue("the far plane fits the scene's short", GlobalConfig.VIEW_DISTANCE <= Short.MAX_VALUE);
 	}
+
+	/** SoftwareRaster has no picture to draw on in HD: one call from an open window ended the game (All Settings' World). */
+	@Test
+	public void theSettingsWindowsDrawInEitherMode() throws java.io.IOException {
+		for (String name : new String[] {"AcademySettings", "AcademyWorld"}) {
+			String code = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("src/main/java/rt4/" + name + ".java")), "UTF-8");
+			assertFalse(name + " draws through AcademyDraw", code.contains("SoftwareRaster."));
+		}
+	}
+
+	/** Stretched, the game's height scaled is up to a game pixel taller than the window: what is over goes off the bottom, as in software. */
+	@Test
+	public void theStretchedPictureKeepsItsTopEdge() {
+		AcademyStretch.Plan p = AcademyStretch.plan(true, 50, false, 1826, 1294);
+		int bottom = AcademyGlUi.bottom(p.shownH, p.gameH, p.scale);
+		assertTrue("under a game pixel is cut off: " + bottom, bottom <= 0 && bottom > -p.scale - 1);
+		assertEquals("the top is the window's top", p.shownH, bottom + (int) (p.gameH * p.scale + 0.5));
+		assertEquals("unstretched, nothing moves", 0, AcademyGlUi.bottom(1294, 1294, 1.0));
+	}
 }

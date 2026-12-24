@@ -51,7 +51,7 @@ final class AcademyGlOverlay {
 		gl.glPixelStorei(GL2.GL_UNPACK_SKIP_PIXELS, left);
 		gl.glPixelStorei(GL2.GL_UNPACK_SKIP_ROWS, top);
 		gl.glRasterPos2i(left, GlRenderer.canvasHeight - top);
-		gl.glPixelZoom((float) GameShell.canvasScale, (float) -GameShell.canvasScale);
+		gl.glPixelZoom((float) AcademyGlUi.scale(), (float) -AcademyGlUi.scale());
 		gl.glDrawPixels(w, h, GL2.GL_BGRA, GlRenderer.bigEndian ? GL2.GL_UNSIGNED_INT_8_8_8_8_REV : GL2.GL_UNSIGNED_BYTE, IntBuffer.wrap(pixels));
 		gl.glPixelZoom(1.0F, 1.0F);
 		gl.glPixelStorei(GL2.GL_UNPACK_ROW_LENGTH, 0);

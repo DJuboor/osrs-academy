@@ -222,9 +222,10 @@ public final class AcademyBugReport {
 			return;
 		}
 		frameWanted = false;
-		if (GlRenderer.enabled && GlRenderer.pixelData != null && GlRenderer.pixelData.length >= GlRenderer.canvasWidth * GlRenderer.canvasHeight) {
-			frameW = GlRenderer.canvasWidth;
-			frameH = GlRenderer.canvasHeight;
+		if (GlRenderer.enabled) {
+			GlRenderer.readPixels();
+			frameW = GlRenderer.shotWidth;
+			frameH = GlRenderer.shotHeight;
 			frame = flip(GlRenderer.pixelData, frameW, frameH);
 		} else {
 			FrameBuffer fb = SoftwareRaster.frameBuffer;

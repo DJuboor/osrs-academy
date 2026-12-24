@@ -105,10 +105,16 @@ public final class AcademyPhone {
 	// phone's way to start typing
 	private static volatile int inputX, inputY, inputW;
 	private static volatile boolean inputWaits;
+	private static volatile int promptY = -1; // the middle of the chat's box while it holds a prompt or a dialogue
 
 	/** Whether a tap at x, y is on the chat's typing line: on its words. */
 	public static boolean chatInputAt(int x, int y) {
 		return inputW > 0 && x >= inputX && x < inputX + inputW && y >= inputY - 3 && y < inputY + 20;
+	}
+
+	/** The middle of the line being typed on in the game, on the canvas, or -1 with none: the chat's own, or a prompt's box. */
+	public static int typedLine() {
+		return AcademyPhoneSheet.typing() ? AcademyPhoneSheet.typedLine() : inputW > 0 ? inputY + 8 : promptY;
 	}
 
 	/** The chat's line says "Press Enter to Chat...": typing starts with Enter. */
@@ -317,6 +323,7 @@ public final class AcademyPhone {
 		} else {
 			inputW = 0;
 		}
+		int prompt = -1;
 		for (ComponentPointer p = (ComponentPointer) InterfaceList.openInterfaces.head(); p != null; p = (ComponentPointer) InterfaceList.openInterfaces.next()) {
 			if (p.interfaceId != CHAT && p.interfaceId != FILTERS) {
 				continue;
@@ -341,8 +348,12 @@ public final class AcademyPhone {
 					coverW = slot.width;
 					coverH = slot.height;
 				}
+				if (!slot.hidden && !plain && p.interfaceId == CHAT) {
+					prompt = slot.y + slot.height / 2;
+				}
 			}
 		}
+		promptY = prompt;
 	}
 
 	private AcademyPhone() {

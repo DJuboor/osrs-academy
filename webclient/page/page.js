@@ -330,11 +330,18 @@ const academyPhone = {
     const view = window.visualViewport, shift = () => {
       const covered = document.activeElement === keys && view ? innerHeight - view.height : 0, up = covered > 100;
       const box = up ? ask(1, 0, 0) : -1;
-      this.up = box < 0 ? 0 : Math.max(0, Math.min(covered, box / this.scale + 6 - view.height));
+      let to = box < 0 ? 0 : Math.max(0, box / this.scale + 6 - view.height);
+      // a phone held sideways with its browser's bar on may leave less than the box's height: then the typed line is in the middle of what is left
+      const line = up ? ask(2, 0, 0) / this.scale : -1, at = line - to;
+      if (line >= 0 && (at < 14 || at > view.height - 14)) to = Math.max(0, line - view.height / 2);
+      this.up = Math.min(covered, to);
       for (const c of [canvas, glCanvas]) c.style.transform = this.up ? "translateY(" + -this.up + "px)" : "";
       if (up !== this.shown) { this.shown = up; input(8, up ? 1 : 0, 0, 0, 0, 0, 0); }
       scrollTo(0, 0);
+      clearTimeout(again);
+      if (up) again = setTimeout(shift, 200); // the next field (a tap, Enter) is another line
     };
+    let again = 0;
     view?.addEventListener("resize", shift); view?.addEventListener("scroll", shift);
     keys.addEventListener("focus", shift); keys.addEventListener("blur", shift);
     // the strip, as the iPhone app's: the keyboard, the chat, the plugins; the worlds and a report; the whole screen where a browser gives it

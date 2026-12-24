@@ -22,6 +22,11 @@ public final class GLContext implements GLDrawable {
 		return Web.GL;
 	}
 
+	/** The page itself. */
+	public int getDefaultDrawFramebuffer() {
+		return 0;
+	}
+
 	public int makeCurrent() {
 		if (current != this) {
 			if (!Web.open(((GLCapabilities) window.config.asked).samples)) {
