@@ -168,7 +168,7 @@ holds every route to its class.
 for ten minutes the game login takes it for a watch, never a login or a reconnect, and its watch sends no command and is not
 sent the session key. The camera (`deploy/camera.py`) holds nothing else. The TLS proxy does not pass the route.
 
-A player's own: `/api/quest-helper`, `/api/copilot/panel|spectate`, `/api/player/panel|bank|settings`, `/api/bugreport`, and
+A player's own: `/api/quest-helper`, `/api/client/party`, `/api/copilot/panel|spectate`, `/api/player/panel|bank|settings`, `/api/bugreport`, and
 `/mcp` with their token. An owner's session key and login secret (the client, told it is an owner by varp 3998) or
 the owner's password (a script): `POST /api/world/preset`, `/api/world/staff`. Its own token (`data/academy/update.token`): `/api/update`. The website's token (`data/academy/signup.token`): `/api/signup`.
 Everything else is the operator's.

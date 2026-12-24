@@ -43,7 +43,7 @@ public final class GemCutPlugin extends UseWithHandler {
 
 			@Override
 			public int getAll(int index) {
-				return player.getInventory().getAmount(gem.getUncut());
+				return platform.scaling.Batching.held(player, gem.getUncut().getId()); // academy: noted ones too
 			}
 
 			@Override
@@ -52,7 +52,7 @@ public final class GemCutPlugin extends UseWithHandler {
 			}
 
 		};
-		if (player.getInventory().getAmount(gem.getUncut()) == 1) {
+		if (platform.scaling.Batching.held(player, gem.getUncut().getId()) == 1) {
 			handler.create(0, 1);
 		} else {
 			handler.open();

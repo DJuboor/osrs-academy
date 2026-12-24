@@ -590,7 +590,8 @@ class LunarListeners : SpellListener("lunar"), Commands {
                 }
             }
         } else if (playerWeed == 0 || playerSand == 0 || size == 0) {
-            sendMessage(player, "You lack the required ingredients.")
+            if (!platform.scaling.Batching.refuse(player, Items.BUCKET_OF_SAND_1783) && !platform.scaling.Batching.refuse(player, *GLASS_WEEDS.toIntArray())) // academy: ingredients held only as notes
+                sendMessage(player, "You lack the required ingredients.")
         }
 
         if(index == size && size != 0) {
@@ -736,7 +737,7 @@ class LunarListeners : SpellListener("lunar"), Commands {
     private fun plankMake(player: Player, item: Item) {
         val plankType = PlankType.getForLog(item)
         if (plankType == null) {
-            sendMessage(player, "You need to use this spell on logs.")
+            if (item.definition.isUnnoted || !platform.scaling.Batching.refuse(player, item.noteChange)) sendMessage(player, "You need to use this spell on logs.") // academy: noted logs
             throw IllegalStateException()
         }
         if (amountInInventory(player, Items.COINS_995) < plankType.price || !removeItem(player, Item(Items.COINS_995, plankType.price)).also { if (it) platform.market.CoinFlow.outOf(player, "sawmill", plankType.price.toLong()) }) { // academy: coins out of the people

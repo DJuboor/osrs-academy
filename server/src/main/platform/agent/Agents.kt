@@ -358,6 +358,11 @@ class AgentLayer : TickListener, StartupListener {
             platform.live.Http.json(ex, Agents.onGame { Repository.getPlayerByName(name)?.let { platform.agent.nav.RoutePreview.drawn(it) } ?: emptyMap() }
                 .get(5, java.util.concurrent.TimeUnit.SECONDS))
         }
+        // the client's Party Panel: the hitpoints and prayer of the player's own Group Finder group
+        Mcp.context("/api/client/party") { ex ->
+            val player = platform.live.Http.query(ex)["player"] ?: ""
+            if (platform.live.Access.requirePlayer(ex, player)) platform.live.Http.jsonText(ex, content.system.groupfinder.PartyStatus.answer(player))
+        }
         // the client's quest helper: the quest_helper tool's own answer for a player (one quest), or their quest list
         Mcp.context("/api/quest-helper") { ex ->
             val q = platform.live.Http.query(ex)

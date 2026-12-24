@@ -127,6 +127,7 @@ public enum TanningProduct {
 			coins = 20;
 		}
 		if (amount == 0) {
+			platform.scaling.Batching.refuse(player, def.getItem()); // academy: hides held only as notes
 			return;
 		}
 		if (!player.getInventory().contains(def.getItem(), amount)) {

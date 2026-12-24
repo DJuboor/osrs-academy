@@ -31,7 +31,7 @@ class GemBoltListeners : InteractionListener {
                 }
 
                 override fun getAll(index: Int): Int {
-                    return amountInInventory(player, gemBoltCraftInfo.gemItemId)
+                    return platform.scaling.Batching.held(player, gemBoltCraftInfo.gemItemId) // academy: noted ones too
                 }
 
                 // academy: the Make-X menu greys what can't be made

@@ -18,6 +18,12 @@ class MixScript(
     private val failMessage: String
 ) {
 
+    companion object {
+        /** The mix no batch is made of: sliced by the batch, a mushroom potato made of bought mushrooms earns more than the
+         *  money-making guide's Cooking (EconomyLoopsTest). */
+        const val ONE_AT_A_TIME = Items.SLICED_MUSHROOMS_7080
+    }
+
     private val delay = 2
 
     fun invoke() {
@@ -27,17 +33,7 @@ class MixScript(
                 return@queueScript stopExecuting(player)
             }
 
-            if (inInventory(player, used.id, used.amount) && inInventory(player, with.id, with.amount)) {
-                if(removeItem(player, used) && removeItem(player, with)) {
-                    sendMessage(player, message)
-                    rewardXP(player, Skills.COOKING, experience)
-                    addItem(player, product)
-                    containerIngredient(player, used.id)
-                    containerIngredient(player, with.id)
-                }
-            } else {
-                return@queueScript stopExecuting(player)
-            }
+            if (!mix()) return@queueScript stopExecuting(player)
 
             if (stage >= sets - 1) {
                 return@queueScript stopExecuting(player)
@@ -46,12 +42,23 @@ class MixScript(
             return@queueScript delayScript(player, delay)
         }
     }
+
+    /** academy: one action: its own set, from noted ones where it is short, then a batch from a batch of sets; false when a set is not there. */
+    fun mix(): Boolean {
+        if (!platform.scaling.Batching.ready(player, used, with) || !removeItem(player, used) || !removeItem(player, with)) return false
+        sendMessage(player, message)
+        rewardXP(player, Skills.COOKING, experience)
+        addItem(player, product)
+        val containers = listOf(used.id, with.id).mapNotNull(::containerOf)
+        for (container in containers) addItem(player, container)
+        if (product != ONE_AT_A_TIME) platform.scaling.Batching.processBatch(player, listOf(used, with), product, 1, byproduct = containers.firstOrNull() ?: -1)
+        return true
+    }
 }
 
-fun containerIngredient(player: Player, ingredient: Int): Boolean{
-    return when (ingredient) {
-        Items.BUCKET_OF_WATER_1929, Items.COMPOST_6032 -> addItem(player, Items.BUCKET_1925)
-        Items.FRIED_MUSHROOMS_7082 -> addItem(player, Items.BOWL_1923)
-        else -> false
-    }
+/** What [ingredient] was carried in, given back when it is mixed. */
+private fun containerOf(ingredient: Int): Int? = when (ingredient) {
+    Items.BUCKET_OF_WATER_1929, Items.COMPOST_6032 -> Items.BUCKET_1925
+    Items.FRIED_MUSHROOMS_7082 -> Items.BOWL_1923
+    else -> null
 }

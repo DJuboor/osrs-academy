@@ -112,11 +112,11 @@ import kotlin.math.min
             }
             out
         }
-        /** How many an hour the coin shops sell of an item: each one's stock, and what it restocks in an hour (one every restock rate's ticks). */
+        /** How many an hour the coin shops sell of an item: each one's stock, and what it restocks in an hour kept bought out (Shop.restock: a tenth of its stock, at least one, every restock rate's ticks). */
         val shopSupply: Map<Int, Double> by lazy {
             val out = HashMap<Int, Double>()
             for (shop in open) for (si in shop.stock) if (si.amount > 0)
-                out[si.itemId] = (out[si.itemId] ?: 0.0) + si.amount + (if (si.restockRate > 0) ticksPerHour / si.restockRate else 0.0)
+                out[si.itemId] = (out[si.itemId] ?: 0.0) + si.amount + (if (si.restockRate > 0) ticksPerHour / si.restockRate * max(1, si.amount / 10) else 0.0)
             out
         }
         val nature by lazy { min(shopSells[Items.NATURE_RUNE_561] ?: Int.MAX_VALUE, BotMarket.ask(Items.NATURE_RUNE_561)).toDouble() }

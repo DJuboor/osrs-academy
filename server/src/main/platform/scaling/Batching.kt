@@ -13,7 +13,7 @@ import kotlin.math.min
  *
  * - Gathering ([gathered]: fish, logs, ore, Hunter catches) yields a batch an action, the extras noted.
  * - A making action ([process]: smelting, smithing, cooking, Herblore, Fletching, Crafting, Summoning's pouches and
- *   scrolls, enchanting bolts and jewellery) turns up to a batch of sets of its inputs into a batch of its products:
+ *   scrolls, enchanting bolts and jewellery, a lectern's tablets) turns up to a batch of sets of its inputs into a batch of its products:
  *   the action takes its own set as it always did, [process] takes up to batch - 1 more from what the player holds,
  *   loose items first, and gives what they make, noted. Nothing is made from nothing, so every product keeps its full
  *   price: shops, the bots and alchemy pay what they pay on a world with batch 1.
@@ -21,6 +21,7 @@ import kotlin.math.min
  *   is five actions' XP, as five actions on a world with batch 1.
  * - Noted inputs work: [ready] puts one set of an action's inputs in the inventory from their notes where the action
  *   reads them unnoted, and a noted input used on a range, an anvil, a knife or the like is used as the item ([forUse]).
+ * - What doesn't take notes (an altar, a fire, a tanner) says so to a player who holds them ([refuse]).
  * - Only where the dial batches (above 1): at batch 1 noted inputs count for nothing ([held], [take]), as in OSRS, so a
  *   furnace, an anvil or a range neither offers nor takes notes.
  */
@@ -115,7 +116,7 @@ object Batching {
             if (byproduct > 0) give(player, byproduct, sets)
             if (awardXp) extra(player, sets.toDouble())
         }
-        if (prepareNext) ready(player, recipe)
+        if (prepareNext) ready(player, recipe, quiet = true)
         return sets
     }
 
@@ -218,9 +219,9 @@ object Batching {
 
     /**
      * One set of [inputs] unnoted in [player]'s inventory, taken from their notes where short and there is room: what an
-     * action that reads its inputs unnoted needs to begin. True when the set is there.
+     * action that reads its inputs unnoted needs to begin. True when the set is there; where only a slot is missing the player is told, unless [quiet].
      */
-    @JvmStatic fun ready(player: Player, inputs: List<Item>): Boolean {
+    @JvmStatic @JvmOverloads fun ready(player: Player, inputs: List<Item>, quiet: Boolean = false): Boolean {
         val needed = recipe(inputs)
         val inv = player.inventory
         var slots = inv.freeSlots()
@@ -234,13 +235,34 @@ object Batching {
             if (inv.getAmount(note) == n) slots++
             missing.add(Item(i.id, n))
         }
-        if (slots < 0) return false
+        if (slots < 0) {
+            if (!quiet) player.sendMessage(NO_ROOM)
+            return false
+        }
         for (i in missing) inv.remove(Item(noteOf(i.id), i.amount))
         for (i in missing) inv.add(i)
         return true
     }
 
     @JvmStatic fun ready(player: Player, vararg inputs: Item): Boolean = ready(player, inputs.toList())
+
+    private const val NO_ROOM = "You need more free inventory space to take the materials out of your notes."
+
+    /** Tells [player], who holds any of [ids] only as notes, why they are not used here; false, with nothing said, when they hold none. */
+    @JvmStatic fun refuse(player: Player, vararg ids: Int): Boolean {
+        val id = ids.firstOrNull { id -> noteOf(id).let { it > -1 && player.inventory.getAmount(it) > 0 } } ?: return false
+        if (ids.any { player.inventory.getAmount(it) > 0 }) return false
+        player.sendMessage(notesOnly(id))
+        return true
+    }
+
+    /** Why a noted [item] used on something was not used as the item ([forUse]). */
+    fun refuseUse(player: Player, item: Item) {
+        val id = item.definition.noteId
+        player.sendMessage(if (batch > 1 && id in inputs) NO_ROOM else notesOnly(id))
+    }
+
+    private fun notesOnly(id: Int) = "Banknotes of ${ItemDefinition.forId(id).name.lowercase()} can't be used here. A bank will swap them for the items."
 
     /** The note of an unnoted [id], else -1. */
     private fun noteOf(id: Int): Int = ItemDefinition.forId(id)?.takeIf { it.isUnnoted && it.noteId > -1 && it.noteId != id }?.noteId ?: -1
@@ -255,17 +277,17 @@ object Batching {
         val def = item.definition ?: return null
         if (def.isUnnoted || def.noteId < 0) return null
         val id = def.noteId
-        if (id !in inputs || !ready(player, Item(id))) return null
+        if (id !in inputs || !ready(player, listOf(Item(id)), quiet = true)) return null
         val slot = player.inventory.getSlot(Item(id))
         return if (slot < 0) null else player.inventory[slot]
     }
 
-    /** Every input of a batched making action (platform.market.Recipes), with the most one action takes of it. */
+    /** Every input of a batched making action (platform.market.Recipes and Conversions), with the most one action takes of it. */
     private var inputsCache: Map<Int, Int>? = null
     private var inputsAt = -1
     private val inputs: Map<Int, Int> get() = inputsCache?.takeIf { inputsAt == platform.market.Recipes.version } ?: run {
         val out = HashMap<Int, Int>()
-        for (r in platform.market.Recipes.all) if (r.batch != platform.market.Recipes.Batch.NONE)
+        for (r in platform.market.Recipes.all + platform.market.Recipes.conversions) if (r.batch != platform.market.Recipes.Batch.NONE)
             for (i in r.inputs) if (!i.rune && i.id != org.rs09.consts.Items.COINS_995) out[i.id] = max(out[i.id] ?: 0, i.amount)
         inputsAt = platform.market.Recipes.version
         out.also { inputsCache = it }
@@ -274,7 +296,7 @@ object Batching {
     /** What a batched making action makes (platform.market.Recipes), each dose of a potion with it. */
     val made: Set<Int> by lazy {
         val out = HashSet<Int>()
-        for (r in platform.market.Recipes.all) if (r.batch != platform.market.Recipes.Batch.NONE) for (o in r.outputs) {
+        for (r in platform.market.Recipes.all + platform.market.Recipes.conversions) if (r.batch != platform.market.Recipes.Batch.NONE) for (o in r.outputs) {
             out.add(o.id)
             content.data.consumables.Consumables.getConsumableById(o.id)?.consumable?.ids?.forEach { out.add(it) }
         }

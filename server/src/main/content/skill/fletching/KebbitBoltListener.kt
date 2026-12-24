@@ -34,7 +34,7 @@ class KebbitBoltListener : InteractionListener {
                     fletch(player, bolt, amount)
                 }
 
-                override fun getAll(index: Int): Int = amountInInventory(player, bolt.spike)
+                override fun getAll(index: Int): Int = platform.scaling.Batching.held(player, bolt.spike) // academy: noted ones too
 
                 // academy: the Make-X menu greys what can't be made
                 override fun recipeOf(index: Int) = content.skill.MakeX.Recipe(Skills.FLETCHING, bolt.level, listOf(Item(bolt.spike)))
@@ -65,12 +65,13 @@ class KebbitBoltListener : InteractionListener {
             queueScript(player, 0) { stage ->
                 if (!clockReady(player, Clocks.SKILLING)) return@queueScript keepRunning(player)
                 if (!inInventory(player, Items.CHISEL_1755) || !canFletch(player, bolt)) return@queueScript stopExecuting(player)
-                if (!removeItem(player, Item(bolt.spike))) return@queueScript stopExecuting(player)
+                if (!platform.scaling.Batching.ready(player, Item(bolt.spike)) || !removeItem(player, Item(bolt.spike))) return@queueScript stopExecuting(player)
                 animate(player, ANIMATION)
                 addItem(player, bolt.bolts, PER_SPIKE)
+                platform.scaling.Batching.process(player, listOf(Item(bolt.spike)), bolt.bolts, PER_SPIKE) // academy: a batch an action from a batch of spikes
                 rewardXP(player, Skills.FLETCHING, bolt.xp)
                 sendMessage(player, "You fletch $PER_SPIKE ${getItemName(bolt.bolts).lowercase()}.")
-                if (stage >= amount - 1 || !inInventory(player, bolt.spike)) return@queueScript stopExecuting(player)
+                if (stage >= amount - 1 || platform.scaling.Batching.held(player, bolt.spike) < 1) return@queueScript stopExecuting(player)
                 return@queueScript delayClock(player, Clocks.SKILLING, DELAY, true)
             }
         }

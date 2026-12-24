@@ -21,8 +21,10 @@ class CulinomancerShop : LoginListener {
             setAttribute(player, "culino-tier", tier(player)) //Set this, so we can check if the player has gained a tier during server runtime
 
             //Restock pulse for this player (yes, this means the chest will only restock if the player has logged in. Shop system needs work in order to do otherwise.)
-            val restockPulse = object : Pulse(100){ //Run once a minute
+            // academy: every tick, for the ones Shop.restock moves stock on (its rate's multiples), whatever tick the player logged in on
+            val restockPulse = object : Pulse(1){
                 override fun pulse(): Boolean {
+                    if (GameWorld.ticks % 100 != 0) return false // the chest's one rate (ShopItem.restockRate)
                     getShop(player, false).restock()
                     getShop(player, true).restock()
                     return false
