@@ -1,12 +1,14 @@
 package rt4;
 
+import net.runelite.client.ui.ClientUI;
+
 /**
  * academy: this client takes a character over from another one that is playing it, without a logout (server
  * platform.live.Handover). The one playing asks for a ticket ([AcademyLoginToken.handover]); this one logs in with it in
  * the password's place and the opcode [LOGIN], is sent the game as the other shows it, and goes on from there.
  *
  * What only the client knows goes with it ([give], [Given]): the login it can reconnect with, the camera, the minimap's zoom,
- * the open side tab and the chat. From the world's word that the character has gone, the old client stands still on its last
+ * the open side tab and side panel, the chat and the line being typed. From the world's word that the character has gone, the old client stands still on its last
  * picture ([left]), until whoever runs both shows the new one in its place.
  */
 public final class AcademyHandover {
@@ -26,15 +28,17 @@ public final class AcademyHandover {
 	private AcademyHandover() {
 	}
 
-	/** What goes from the client that has the character to the one that takes it: a text, as it crosses to another build. */
+	/** What goes from the client that has the character to the one that takes it: a text, as it crosses to another build. What a
+	 *  later build adds goes at the end of the first part, and one that is not there reads as "". */
 	static final class Given {
 		String character, ticket, login, view;
+		String panel = "", typed = ""; // the open side panel; "*" and the chat line being typed, "" when none is
 		boolean givenBack; // the login is spent already (Remember me off): there is nothing to reconnect with, as before
 		int world;
 		final java.util.List<String[]> chat = new java.util.ArrayList<>(); // type, time, phrase, name, message, clan; the newest first
 
 		String text() {
-			StringBuilder b = new StringBuilder(String.join("\u0001", character, ticket, login, givenBack ? "1" : "0", String.valueOf(world), view));
+			StringBuilder b = new StringBuilder(String.join("\u0001", character, ticket, login, givenBack ? "1" : "0", String.valueOf(world), view, panel, typed));
 			for (String[] line : chat) {
 				b.append('\u0002').append(String.join("\u0001", line));
 			}
@@ -50,6 +54,8 @@ public final class AcademyHandover {
 			g.givenBack = f[3].equals("1");
 			g.world = Integer.parseInt(f[4]);
 			g.view = f[5];
+			g.panel = f.length > 6 ? f[6] : "";
+			g.typed = f.length > 7 ? f[7] : "";
 			for (int i = 1; i < parts.length; i++) {
 				g.chat.add(parts[i].split("\u0001", -1));
 			}
@@ -80,6 +86,9 @@ public final class AcademyHandover {
 			g.givenBack = AcademyLogin.givenBack();
 			g.world = AcademyHop.currentWorld();
 			g.view = AcademyRejoin.viewNow();
+			ClientUI ui = net.runelite.client.RuneLite.getInstance(ClientUI.class);
+			g.panel = ui == null ? "" : ui.opened();
+			g.typed = AcademyChat.line();
 			for (int i = 0; i < 100 && Chat.messages[i] != null; i++) {
 				g.chat.add(new String[] {String.valueOf(Chat.types[i]), String.valueOf(Chat.times[i]), String.valueOf(Chat.phraseIds[i]),
 					text(Chat.names[i]), text(Chat.messages[i]), text(Chat.clans[i])});
@@ -138,6 +147,11 @@ public final class AcademyHandover {
 	public static void take(String text) {
 		taken = Given.of(text);
 		AcademyRejoin.coveredByPage(taken.view);
+		AcademyHd.takesOver();
+		ClientUI ui = net.runelite.client.RuneLite.getInstance(ClientUI.class);
+		if (ui != null && !taken.panel.isEmpty()) {
+			ui.open(taken.panel);
+		}
 		take(taken.character, taken.ticket);
 	}
 
@@ -155,6 +169,7 @@ public final class AcademyHandover {
 		taken = null;
 		Player.password = JagString.of(g.login);
 		AcademyLogin.givenBack(g.givenBack);
+		AcademyChat.line(g.typed);
 		for (String[] c : g.chat) {
 			Chat.restore(Integer.parseInt(c[0]), Long.parseLong(c[1]), Integer.parseInt(c[2]), word(c[3]), word(c[4]), word(c[5]));
 		}

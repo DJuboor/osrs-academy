@@ -26,9 +26,11 @@ public class AcademyHandoverTest {
 		g.givenBack = true;
 		g.world = 6;
 		g.view = "1024,300,0,Inventory";
+		g.panel = "Configuration";
+		g.typed = "*hel";
 		g.chat.add(new String[] {"0", "1000", "-1", "", "Welcome, <col=ff0000>you</col>.", ""});
 		AcademyHandover.Given t = AcademyHandover.Given.of(g.text());
-		assertEquals("zander abc  true 6 1024,300,0,Inventory", t.character + " " + t.ticket + " " + t.login + " " + t.givenBack + " " + t.world + " " + t.view);
+		assertEquals("zander abc  true 6 1024,300,0,Inventory Configuration *hel", t.character + " " + t.ticket + " " + t.login + " " + t.givenBack + " " + t.world + " " + t.view + " " + t.panel + " " + t.typed);
 		assertArrayEquals(g.chat.get(0), t.chat.get(0));
 	}
 

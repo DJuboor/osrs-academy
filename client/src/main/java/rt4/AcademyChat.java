@@ -365,6 +365,19 @@ public final class AcademyChat {
 		return v == null ? "" : v.toString();
 	}
 
+	/** The chat line as it is being typed, after a "*"; "" when nothing is (AcademyHandover). */
+	static String line() {
+		return typing ? "*" + input() : "";
+	}
+
+	/** Goes on with what [line] said in another client. */
+	static void line(String was) {
+		if (!was.isEmpty()) {
+			typing = true;
+			setInput(was.substring(1));
+		}
+	}
+
 	private static void setInput(String text) {
 		VarcDomain.varcstrs[INPUT_VARCSTR] = JagString.of(text);
 		VarcDomain.updatedVarcstrs[VarcDomain.updatedVarcstrsWriterIndex++ & 0x1F] = INPUT_VARCSTR;
