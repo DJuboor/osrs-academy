@@ -657,8 +657,10 @@ public final class client extends GameShell {
 				Chat.messages[i] = null;
 			}
 			Chat.size = 0;
-			Camera.yawTarget = 0;
-			MiniMap.zoomOffset = 0;
+			if (!AcademyRejoin.pageCovers) {
+				Camera.yawTarget = 0;
+				MiniMap.zoomOffset = 0;
+			}
 		}
 		MiniMenu.itemTargetMode = 0;
 		Camera.cameraOffsetX = 0;

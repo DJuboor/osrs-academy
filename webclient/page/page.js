@@ -29,12 +29,12 @@ const beside = document.currentScript.src.replace(/[^/]*$/, "");
 const academyAnew = {
   was: null, picture: null, dismissed() {}, own: document.currentScript.getAttribute("src"),
   /** Loads the page anew if there is a new build and all of this can go with it; else false, and this page plays on. */
-  async go(account, character, world) {
+  async go(who) {
     if (document.fullscreenElement) return false; // a browser gives the whole screen only to a click
     const page = await fetch("index.html", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
     const now = page.match(/src="([^"]*page\.js)"/)?.[1];
     if (!now || now === this.own) return false;
-    const keep = (picture) => { try { sessionStorage.setItem("academy-anew", JSON.stringify({ account, character, world, at: Date.now(), picture })); return true; } catch { return false; } };
+    const keep = (picture) => { try { sessionStorage.setItem("academy-anew", JSON.stringify({ ...who, at: Date.now(), picture })); return true; } catch { return false; } };
     if (!keep(canvas.toDataURL("image/png")) && !keep(canvas.toDataURL("image/jpeg", 0.9))) return false;
     location.reload();
     return new Promise(() => {});

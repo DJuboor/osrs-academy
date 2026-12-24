@@ -47,8 +47,8 @@ public final class AcademyRejoin {
 	 */
 	public static java.util.function.Predicate<String[]> anew = who -> false;
 
-	/** The page such a one replaced left its picture over this client: the title screen's music stays off under it. */
-	public static boolean pageCovers;
+	/** The page such a one replaced left its picture over this client: the title screen's music stays off under it, and its camera stays. */
+	static boolean pageCovers;
 
 	private static SoftwareSprite picture; // the game's last picture; null: nothing is covered
 	private static GlSprite hdPicture; // the same, in HD
@@ -218,7 +218,7 @@ public final class AcademyRejoin {
 	}
 
 	/** The game drew a frame under the picture, [ready] once its interface is there; true once the picture may go. */
-	static boolean drawn(boolean ready) {
+	public static boolean drawn(boolean ready) {
 		under = ready ? under + 1 : 0;
 		boolean opens = under > 0 && tab != null && !tab.equals(AcademyHotkeys.shown());
 		if (opens && under == UNDER) {
@@ -265,6 +265,21 @@ public final class AcademyRejoin {
 				titleMusic();
 			}
 		}
+	}
+
+	/** What a page loaded anew takes from this one for the game to look as its picture does: the camera, the minimap's zoom and the side tab. */
+	public static String view() {
+		return (int) Camera.yawTarget + "," + (int) Camera.pitchTarget + "," + MiniMap.zoomOffset + "," + (tab == null ? "" : tab);
+	}
+
+	/** The page before this one left its picture over this client, and [view]. */
+	public static void coveredByPage(String view) {
+		String[] v = view.split(",", 4);
+		Camera.yawTarget = Integer.parseInt(v[0]);
+		Camera.pitchTarget = Integer.parseInt(v[1]);
+		MiniMap.zoomOffset = Integer.parseInt(v[2]);
+		tab = v[3].isEmpty() ? null : v[3];
+		pageCovers = true;
 	}
 
 	/** The page's own picture has gone (webclient's Main). */

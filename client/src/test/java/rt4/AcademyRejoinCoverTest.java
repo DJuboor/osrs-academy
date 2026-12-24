@@ -98,6 +98,23 @@ public class AcademyRejoinCoverTest {
 		}
 	}
 
+	/** A page loaded anew has the camera and the side tab of the one before it. */
+	@Test
+	public void aNewPageLooksTheSameWay() {
+		double yaw = Camera.yawTarget, pitch = Camera.pitchTarget;
+		try {
+			AcademyRejoin.coveredByPage("600,200,3,Worn Equipment");
+			assertEquals("600,200,3,Worn Equipment", AcademyRejoin.view());
+			AcademyRejoin.coveredByPage("5,128,0,");
+			assertEquals("5,128,0,", AcademyRejoin.view());
+		} finally {
+			AcademyRejoin.pageCovers = false;
+			Camera.yawTarget = yaw;
+			Camera.pitchTarget = pitch;
+			MiniMap.zoomOffset = 0;
+		}
+	}
+
 	/** A click or Escape ends it, and the box says so, but not in the first moment: what was pressed as the world went was the game's. */
 	@Test
 	public void theBoxSaysWhatAClickDoes() {

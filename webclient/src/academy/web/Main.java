@@ -132,8 +132,8 @@ public final class Main {
 		void on(boolean yes);
 	}
 
-	@JSBody(params = {"account", "character", "world", "stays"}, script = "academyAnew.go(account, character, world).then(stays, function(e) { console.error(e); stays(false); });")
-	private static native void anew(String account, String character, String world, Answer stays);
+	@JSBody(params = {"account", "character", "world", "view", "stays"}, script = "academyAnew.go({ account, character, world, view }).then(stays, function(e) { console.error(e); stays(false); });")
+	private static native void anew(String account, String character, String world, String view, Answer stays);
 
 	@JSBody(params = "what", script = "return academyAnew.was ? academyAnew.was[what] : null;")
 	private static native String was(String what);
@@ -142,13 +142,11 @@ public final class Main {
 	private static native void arrived();
 
 	private static boolean covered; // this page was loaded anew under a player (page.js academyAnew): its picture of their game is over the client
-	private static int ready;
 
 	/** That picture goes once the game has been drawn under it with its interface there, or the login has come to nothing. */
 	private static void uncover() {
 		int state = rt4.client.gameState;
-		ready = state == 30 && rt4.InterfaceList.topLevelInterface != -1 ? ready + 1 : 0;
-		if (ready > 10 || state == 1000 || state == 10 && !rt4.AcademyLogin.resuming()) {
+		if (rt4.AcademyRejoin.drawn(state == 30 && rt4.InterfaceList.topLevelInterface != -1) || state == 1000 || state == 10 && !rt4.AcademyLogin.resuming()) {
 			covered = false;
 			arrived();
 			rt4.AcademyRejoin.uncoveredByPage();
@@ -165,7 +163,8 @@ public final class Main {
 		h.character = was("character");
 		h.world = Integer.parseInt(was("world"));
 		rt4.AcademyUpdate.handoff = h;
-		covered = rt4.AcademyRejoin.pageCovers = true;
+		rt4.AcademyRejoin.coveredByPage(was("view"));
+		covered = true;
 	}
 
 	/** In the game: the rest of its cache is fetched, which someone who only looks at the title screen never needs. */
@@ -330,7 +329,7 @@ public final class Main {
 		listen((k, a, b, c, d, e, f) -> new Thread(() -> input(k, a, b, c, d, e, f)).start(), Touch::ask, (kind, text) -> new Thread(() -> report(kind, text)).start());
 		rt4.AcademyRejoin.anew = who -> {
 			Later<Boolean> stays = new Later<>();
-			anew(who[0], who[1], who[2], yes -> new Thread(() -> stays.set(yes)).start());
+			anew(who[0], who[1], who[2], rt4.AcademyRejoin.view(), yes -> new Thread(() -> stays.set(yes)).start());
 			return stays.get(); // never comes when the page goes
 		};
 		resume();
