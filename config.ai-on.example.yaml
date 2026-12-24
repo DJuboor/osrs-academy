@@ -68,6 +68,8 @@ defaults: {copilot_for_all: true}   # every account's own AI may play its charac
                                # player_reports: true: the staff portal's Player reports tab, for reports kept on the host (no reports_s3)
                                # staff_tools: true: its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged for staff,
                                # each player's net worth and where it came from
+                               # new_account_posts: true: each new account and character to a staff Discord channel, coloured by how many share its address
+                               # (the webhook's address in the world's data/academy/new-accounts.webhook; new_account_site: https://<website> for its pictures)
                                # holiday_seasons: true: Halloween, Christmas and Easter by the calendar: the holiday rares from training
                                # in their season and from nothing else, presents, visitors, Diango's sets; holiday_zone: America/Detroit:
                                # the time zone their days start in (unset: the server's, UTC in the container)

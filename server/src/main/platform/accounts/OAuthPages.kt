@@ -44,14 +44,14 @@ ul{margin:6px 0;padding-left:20px} li{margin:3px 0}
         val art = OAuth.website(o) ?: ""
         val html = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} - ${esc(name())}</title><meta name="referrer" content="no-referrer"><style>${css(art)}</style></head>
+<title>${esc(title)} - ${esc(name())}</title><meta name="referrer" content="same-origin"><style>${css(art)}</style></head>
 <body><div class="bar"><b>${esc(name())}</b></div><main><section class="panel">
 $body
 </section></main></body></html>"""
         val bytes = html.toByteArray()
         ex.responseHeaders.set("Content-Type", "text/html; charset=utf-8")
         ex.responseHeaders.set("Cache-Control", "no-store")
-        ex.responseHeaders.set("Referrer-Policy", "no-referrer")
+        ex.responseHeaders.set("Referrer-Policy", "same-origin") // under no-referrer a browser posts the form as "Origin: null": Mcp.foreign
         ex.responseHeaders.set("X-Frame-Options", "DENY")
         ex.responseHeaders.set("X-Content-Type-Options", "nosniff")
         // no script at all; a form posts only here (its answer then redirects to the client, which form-action would block)

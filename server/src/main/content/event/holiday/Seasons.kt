@@ -162,6 +162,31 @@ object Seasons {
         Holiday.Season.EASTER -> "Easter"
     }
 
+    /** When each season starts, by month and day ([Holiday.season]'s dates). */
+    private val STARTS = listOf(Holiday.Season.EASTER to (4 to 1), Holiday.Season.HALLOWEEN to (10 to 17), Holiday.Season.CHRISTMAS to (12 to 1))
+
+    /** The first day after [from] that is no longer [season]'s. */
+    private fun ends(season: Holiday.Season, from: LocalDate): LocalDate = generateSequence(from) { it.plusDays(1) }.first { Holiday.season(it) != season }
+
+    /**
+     * What the website's home page says of the seasons (/api/world's event): the one running with its last day (none for
+     * one an admin forces) and its rares, each with the 1 in N of an active minute; between seasons the next one and its
+     * first day; null with the seasons off.
+     */
+    fun view(): Map<String, Any>? {
+        if (!on || Questing.on) return null
+        val today = today()
+        val season = active()
+        if (season == null) {
+            val (next, day) = STARTS.map { (s, d) -> s to LocalDate.of(today.year, d.first, d.second).let { if (it > today) it else it.plusYears(1) } }.minByOrNull { it.second }!!
+            return mapOf("season" to next.name.lowercase(), "title" to title(next), "on" to false, "starts" to day.toString())
+        }
+        val rares = RARES[season]!!
+        val view = mapOf("season" to season.name.lowercase(), "title" to title(season), "on" to true,
+            "rares" to rares.table.map { mapOf("id" to it.item, "name" to ItemDefinition.forId(it.item).name, "oneIn" to Math.round(rares.odds(it.item))) })
+        return if (Holiday.season(today) == season) view + ("until" to ends(season, today).minusDays(1).toString()) else view
+    }
+
     // ---- who ----
 
     /** Whether [p] is a person's own character, past the tutorial (whose end takes the pack away). */

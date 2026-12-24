@@ -808,6 +808,8 @@ public final class RangingGuildPlugin extends OptionHandler {
                         int reward = platform.scaling.Scaling.minigamePoints(player.getArcheryTotal() / 10); // academy: x the preset's minigame_points
                         npc("Well done. Your score is: " + player.getArcheryTotal() + ".",
                                 "For that score you will receive " + reward + " Archery tickets.");
+                        player.setArcheryTargets(-1); // academy: a score is paid once, here as in open()
+                        player.setArcheryTotal(0);
                         if (!player.getInventory().add(new Item(1464, reward))) {
                             player.getBank().add(new Item(1464, reward));
                             player.sendMessage("Your reward was sent to your bank.");
