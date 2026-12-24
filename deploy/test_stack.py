@@ -424,3 +424,29 @@ def test_go_stops_the_saved_server_and_sets_the_standby_going_in_its_place(stack
     stop, rename, go = (box.index(c) for c in ("docker stop -t 90 academy-express-server-1", "docker rename c2 academy-express-server-1",
                                                 "docker exec c2 touch /tmp/academy.go"))
     assert stop < rename < go and "docker update --cpu-shares 8192 c2" in box
+
+
+def test_a_runs_launch_tree_goes_once_its_run_is_over_with_its_source_kept(tmp_path):
+    # Given launch trees (KEEP) whose run is over, waits in the queue, or was launched today, and an RL tree never launched
+    stub, compiled = tmp_path / "stub", tmp_path / "compile"
+    stub.mkdir()
+    for tree in ("over", "queued", "fresh", "synced"):
+        (compiled / tree / "rl/.venv/lib").mkdir(parents=True)
+        for f in ("rl/train.py", "rl/COMMIT", "rl/.venv/lib/torch.py"):
+            (compiled / tree / f).write_text(tree)
+        if tree != "synced":
+            (compiled / tree / "KEEP").write_text("its launcher")
+        if tree in ("over", "queued"):
+            os.utime(compiled / tree / "KEEP", (0, 0))
+    (tmp_path / "rl-runs").mkdir()
+    (tmp_path / "rl-runs/queue.txt").write_text("run-1 queued\n")
+    (stub / "docker").write_text(f'#!/bin/sh\ncase "$1" in run) for d; do :; done; rm -rf "{compiled}/${{d#/c/}}" ;; esac\n')
+    (stub / "docker").chmod(0o755)
+    # When a merge's tidy runs
+    out = subprocess.run(["bash", ROOT / "deploy/ship/remote-tidy.sh", tmp_path, "main"], capture_output=True, text=True,
+                         env={**os.environ, "PATH": f"{stub}:{os.environ['PATH']}"})
+    # Then only the finished run's tree is gone, and its source with its commit, not its environment, is in the archive
+    assert out.returncode == 0, out.stderr
+    assert sorted(p.name for p in compiled.iterdir()) == ["_kept", "fresh", "queued", "synced"]
+    kept = subprocess.run(["tar", "-tzf", compiled / "_kept/over.tgz"], capture_output=True, text=True, check=True).stdout.split()
+    assert sorted(kept) == ["./KEEP", "./rl/COMMIT", "./rl/train.py"]

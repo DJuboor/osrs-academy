@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # on the worlds' host (deploy/worktrees.sh copies it to <root>/compile/tidy.sh): usage tidy.sh <root> <live name ...>.
 # Removes the copies under <root>/compile of the worktrees just removed (GONE, their names) and the harness's workers'
-# (agent-*) that no live worktree owns; every other copy is an RL tree (`just research rl push`, host-compile.sh) and
+# (agent-*) that no live worktree owns, and an RL run's launch tree (one holding a file named KEEP) once its run is
+# over and KEEP is a day old; every other copy is an RL tree (`just research rl push`, host-compile.sh) and
 # never this script's to remove (one synced but not yet launched is still an RL tree). Kept: the live names,
-# a copy holding a file named KEEP, a copy a run waiting in rl-runs/queue.txt names (else a merge's tidy takes a
+# a copy a run waiting in rl-runs/queue.txt names (else a merge's tidy takes a
 # tree while its runs wait), and any copy a running container mounts or a process runs from (the live world's
 # arena services have run from workers' copies). A copy's files that the main checkout's copy lacks (a worker's
-# host-only scratch) are archived to compile/_kept/<name>.tgz before it goes; build output and logs are not.
+# host-only scratch) are archived to compile/_kept/<name>.tgz before it goes, and a launch tree's source whole;
+# build output and logs are not.
 set -uo pipefail
 root=$1; shift; live=" $* "
 C=$root/compile; cd "$C" || exit 0; mkdir -p _kept
@@ -20,11 +22,11 @@ trap 'rm -f "$ref" "$own" "$only"' EXIT
 [ -n "$main" ] && [ -d "$main" ] && (cd "$main" && find . -type f 2>/dev/null | filt | sort) > "$ref"
 n=0
 for d in */; do d=${d%/}
-  case "$d" in agent-*) ;; *) case " ${GONE:-} " in *" $d "*) ;; *) continue ;; esac ;; esac
+  if [ -e "$d/KEEP" ]; then [ -n "$(find "$d/KEEP" -mmin +1440)" ] || continue
+  else case "$d" in agent-*) ;; *) case " ${GONE:-} " in *" $d "*) ;; *) continue ;; esac ;; esac; fi
   case "$live$used" in *" $d "*) continue ;; esac
-  [ -e "$d/KEEP" ] && continue
   (cd "$d" && find . -type f 2>/dev/null | filt | sort) > "$own"
-  comm -23 "$own" "$ref" > "$only"
+  if [ -e "$d/KEEP" ]; then (cat "$own"; cd "$d" && find . -path '*/rl/COMMIT') > "$only"; else comm -23 "$own" "$ref" > "$only"; fi
   if [ -s "$only" ]; then tar -C "$d" -czf "_kept/$d.tgz" -T "$only" 2>/dev/null || { echo "host: kept $d (its own files would not archive)"; continue; }; fi
   docker run --rm -v "$C":/c alpine rm -rf "/c/$d" && n=$((n + 1))   # the builds wrote as root
 done
