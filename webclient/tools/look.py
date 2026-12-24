@@ -14,7 +14,7 @@ out.mkdir(parents=True, exist_ok=True)
 shell = sorted(glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/*headless*shell")))[-1]
 with sync_playwright() as p:
     size = dict(zip(("width", "height"), map(int, os.environ.get("SIZE", "1100x700").split("x"))))
-    b = p.chromium.launch_persistent_context(os.environ.get("PROFILE", ""), executable_path=shell, headless=True, viewport=size, args=["--use-angle=metal"] if os.environ.get("GPU") else [])
+    b = p.chromium.launch_persistent_context(os.environ.get("PROFILE", ""), executable_path=shell, headless=True, viewport=size, args=["--js-flags=--expose-gc"] + ["--use-angle=metal"] * bool(os.environ.get("GPU")))
     page = b.new_page()
     page.on("console", lambda m: print(f"[{m.type}]", m.text[:600], flush=True))
     page.on("pageerror", lambda e: print("[pageerror]", str(e)[:1500], flush=True))

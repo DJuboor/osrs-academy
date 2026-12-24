@@ -187,7 +187,8 @@ function academyInput(input) {
   addEventListener("paste", (e) => { academyClipboard.text = e.clipboardData.getData("text/plain"); if (paste) { const p = paste; paste = null; key(p, 401, true); } });
   const key = (e, id, waited) => {
     if (!waited && id === 401 && e.type === "keydown" && (e.ctrlKey || e.metaKey) && e.code === "KeyV" && !paste) { paste = e; setTimeout(() => { if (paste === e) { paste = null; key(e, 401, true); } }, 100); return; }
-    const code = KEYS[e.keyCode] || e.keyCode, char = e.key.length === 1 ? e.key.charCodeAt(0) : { Enter: 10, Backspace: 8, Tab: 9, Escape: 27, Delete: 127 }[e.key] || 0xffff;
+    const code = KEYS[e.keyCode] || e.keyCode, control = (e.ctrlKey || e.metaKey) && !e.altKey && /^[a-z]$/i.test(e.key); // Ctrl+V types the control character 22, as Java has it
+    const char = control ? e.key.toUpperCase().charCodeAt(0) - 64 : e.key.length === 1 ? e.key.charCodeAt(0) : { Enter: 10, Backspace: 8, Tab: 9, Escape: 27, Delete: 127 }[e.key] || 0xffff;
     input(2, id, code, char, mods(e), 0, 0);
     if (id === 401 && char !== 0xffff) input(2, 400, 0, char, mods(e), 0, 0);
     if (!(e.metaKey || e.ctrlKey && e.key !== "Control") && !/^F(5|11|12)$/.test(e.key)) e.preventDefault();

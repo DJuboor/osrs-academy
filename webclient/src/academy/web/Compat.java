@@ -157,6 +157,11 @@ public final class Compat {
 		return px;
 	}
 
+	/** The class @ConfigSerializer names on XpSave, the one class that has it: read out of an annotation, a class has no name or constructors here. */
+	public static Class<?> serializer(net.runelite.client.config.ConfigSerializer c) throws ClassNotFoundException {
+		return Class.forName("net.runelite.client.plugins.xptracker.XpSaveSerializer");
+	}
+
 	/** What stands for RuneLite's look (ui/laf): its fonts; swing/ draws in its colours. */
 	public static boolean noLook() {
 		javax.swing.UIManager.put("defaultFont", net.runelite.client.ui.FontManager.getRunescapeFont());

@@ -154,6 +154,9 @@ public final class Port {
 		if (owner.equals("net/runelite/client/ui/laf/RuneLiteLAF") && method.equals("setup")) {
 			return new String[] {COMPAT, "noLook", desc}; // swing/ draws in the look itself
 		}
+		if (owner.equals("net/runelite/client/config/ConfigSerializer")) {
+			return new String[] {COMPAT, "serializer", "(L" + owner + ";)Ljava/lang/Class;"};
+		}
 		if (owner.equals("rt4/GlRenderer") && method.equals("readPixels")) {
 			return new String[] {COMPAT, "unread", desc};
 		}
