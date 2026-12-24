@@ -164,6 +164,16 @@ public class AcademyOverlayFitTest {
 			assertEquals(535 - AcademyOverlayFit.GAP, time.y + 263 + 26); // over the chat box
 			assertEquals(-287, time.x);
 			ptr.unlink();
+			// Castle Wars' (58): the castle's state in the bottom left, a root of its own
+			Component state = part(58, 6, -1, 0, 0, 546, 106, 148);
+			Component door = part(58, 7, state.id, 3, 5, 6, 100, 137);
+			InterfaceList.components[58] = new Component[] {state, door};
+			ComponentPointer castle = new ComponentPointer();
+			castle.interfaceId = 58;
+			InterfaceList.openInterfaces.put(castle, 746 << 16 | 5);
+			AcademyOverlayFit.update();
+			assertEquals(535 - AcademyOverlayFit.GAP, state.y + 6 + 137);
+			castle.unlink();
 		} finally {
 			InterfaceList.components = saved;
 			InterfaceList.topLevelInterface = savedTop;

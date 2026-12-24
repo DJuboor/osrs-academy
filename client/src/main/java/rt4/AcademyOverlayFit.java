@@ -13,7 +13,8 @@ package rt4;
  * The side panel is the same in the other corner: the cache's scripts stand an overlay (Clan Wars' "On death: items
  * are safe", 789) a fixed way up from the bottom-right corner, just over 530's panel above its one row of tabs, and
  * the academy's panel (AcademySidePanel) stands a row of tabs higher. Such an overlay first moves up until it clears the
- * panel and the tabs, then left of the cluster if the window is so low that it meets it there.
+ * panel and the tabs, or the chat box in the left corner (Castle Wars' doors, tunnels and catapult, 58 and 59), then
+ * left of the cluster if the window is so low that it meets it there.
  *
  * Overlays keep clear of each other the same way: a slot's overlay moves left of what the slots before it show.
  */
@@ -50,7 +51,7 @@ public final class AcademyOverlayFit {
 				InterfaceList.calculatePosition(root, holder.height, holder.width); // its own place first
 				int[] box = shown(group, root, holder.x + root.x, holder.y + root.y, null);
 				if (box != null) {
-					int up = shiftUp(box, panel);
+					int up = shiftUp(box, corners);
 					root.y -= up;
 					box[1] -= up;
 					int left = shiftLeft(box, obstacles);
@@ -170,7 +171,7 @@ public final class AcademyOverlayFit {
 		java.util.List<int[]> parts = new java.util.ArrayList<>();
 		for (int id : slots) {
 			Component c = InterfaceList.getComponent(RESIZABLE << 16 | id);
-			if (c != null && c.width > 0 && c.height > 0) {
+			if (c != null && c.width > 0 && c.height > 0 && !(id == CHAT && c.hidden)) {
 				parts.add(new int[] {c.x, c.y, c.width, c.height});
 			}
 		}
