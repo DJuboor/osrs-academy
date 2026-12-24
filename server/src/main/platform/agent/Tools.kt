@@ -724,7 +724,7 @@ object Tools {
             // the coin ledger: where the account's coins came from and went (Progress), and the dropped coins it took
             mapOf("player" to key, "inventory" to i, "bank" to b, "total" to i + b, "ledger" to ledger)
         },
-        Tool("ge_history", "Grand Exchange: your last 5 finished offers.", player, listOf("player")) { args ->
+        Tool("ge_history", "Grand Exchange: your last ${platform.market.OsrsExchange.HISTORY_ROWS} finished offers.", player, listOf("player")) { args ->
             val a = need(args); mapOf("history" to game { Economy.history(a.player!!) })
         },
         Tool("quests", "Every quest with the player's state (not started / in progress / done), its stage (100 is done), whether this world implements it, and whether a step guide exists (helper: verified / unverified).", player, listOf("player")) { args ->

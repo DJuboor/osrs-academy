@@ -402,6 +402,7 @@ object OsrsExchange {
      */
     @JvmStatic fun modify(player: Player, slot: Int, amount: Int, price: Int): String? {
         if (platform.rl.Seat.seated(player)) return "You can't do that in a duel's kit." // a sale's more items would be the kit's (StockMarket.confirmOffer)
+        if (player.ironmanManager.checkRestriction()) return "You can't do that as an Ironman."
         val offer = GrandExchangeRecords.getInstance(player).getOffer(slot) ?: return "That offer has gone."
         // under GrandExchange.LOCK: the offer as it is now, with the exchange's thread kept out until it is written; else
         // that thread's stale copy, written after this, lost what the modify took from the inventory

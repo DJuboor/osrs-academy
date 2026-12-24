@@ -234,7 +234,8 @@ class StockMarket : InterfaceListener {
         TooManyCoins,
         NotEnoughItemsOrCoins,
         ItemRemovalFailure,
-        OfferPlacementError
+        OfferPlacementError,
+        Ironman
     }
 
     fun confirmOffer(player: Player, offer: GrandExchangeOffer, index: Int) : OfferConfirmResult
@@ -248,6 +249,7 @@ class StockMarket : InterfaceListener {
             sendMessage(player, "You can't do that in a duel's kit.")
             return OfferConfirmResult.OfferPlacementError
         }
+        if(player.ironmanManager.checkRestriction()) return OfferConfirmResult.Ironman // academy: the window's own check (openFor), for the agents' offers too
         if(offer.amount < 1)
         {
             playAudio(player, Sounds.GE_TRADE_ERROR_4039)
