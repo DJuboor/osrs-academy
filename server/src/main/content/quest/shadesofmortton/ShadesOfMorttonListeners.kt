@@ -219,6 +219,7 @@ class ShadesOfMorttonListeners : InteractionListener {
             if (statRandom(getDynLevel(player, Skills.CRAFTING), 20, 610)) {
                 sendMessage(player, "You use the chisel on the limestone and carve it into a building block.")
                 addItem(player, LIMESTONE_BRICK)
+                platform.scaling.Batching.process(player, listOf(Item(LIMESTONE)), LIMESTONE_BRICK, 1) // academy: a batch of bricks from a batch of limestone, loose or noted
                 rewardXP(player, Skills.CRAFTING, 6.0)
             } else {
                 sendMessage(player, "You're too heavy handed and smash the limestone into bits.")

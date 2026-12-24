@@ -100,6 +100,7 @@ class LecternPlugin : OptionHandler() {
                 player.sendMessage("You're unable to make this tab on this specific lectern.")
                 return false
             }
+            platform.scaling.Batching.ready(player, SOFT_CLAY) // academy: clay from noted ones
             for (item in requiredItems) {
                 val staff = MagicStaff.forId(item.id)
                 if (staff != null && player.equipment.containsAtLeastOneItem(staff.staves)) {
@@ -200,6 +201,7 @@ class LecternPlugin : OptionHandler() {
                                     if (player.inventory.remove(*requiredItemsCountingStaves)) {
                                         // Should never drop, since soft clay was successfully removed
                                         addItemOrDrop(player, ttb.tabItem.id)
+                                        platform.scaling.Batching.process(player, requiredItemsCountingStaves.toList(), ttb.tabItem.id, 1) // academy: a batch an action from a batch of sets
                                         player.skills.addExperience(Skills.MAGIC, ttb.xp, true)
                                         if (ttb == TeleTabButton.VARROCK
                                                 && (player.getAttribute("ttb:objectid", 0) == Decoration.MAHOGANY_EAGLE_LECTERN.objectId

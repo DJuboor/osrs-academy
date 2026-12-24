@@ -59,7 +59,7 @@ class LogCraftableListeners : InteractionListener {
                 }
 
                 override fun getAll(index: Int): Int {
-                    return amountInInventory(player, log.id)
+                    return platform.scaling.Batching.held(player, log.id) // academy: noted ones too
                 }
 
                 // academy: the Make-X menu greys what can't be made

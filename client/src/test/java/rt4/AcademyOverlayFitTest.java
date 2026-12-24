@@ -71,11 +71,15 @@ public class AcademyOverlayFitTest {
 			assertEquals(-9, root.x);
 			AcademyOverlayFit.update(); // from its own place again, not 9 more
 			assertEquals(-9, root.x);
+			AcademyXpOrb.counter = new int[] {900, 165, 50, 29}; // and left of the XP counter
+			AcademyOverlayFit.update();
+			assertEquals(900 - AcademyOverlayFit.GAP - 25 - 937, root.x);
 			swords.hidden = true;
 			AcademyOverlayFit.update();
 			assertEquals(0, root.x);
 			ptr.unlink();
 		} finally {
+			AcademyXpOrb.counter = null;
 			InterfaceList.components = saved;
 			InterfaceList.topLevelInterface = savedTop;
 		}
@@ -119,6 +123,57 @@ public class AcademyOverlayFitTest {
 			assertEquals(910 - shift, rank.x);
 			assertEquals(0, column.x);
 			ptr.unlink();
+		} finally {
+			InterfaceList.components = saved;
+			InterfaceList.topLevelInterface = savedTop;
+		}
+	}
+
+	@Test
+	public void panelsInOppositeCornersEachClearTheirOwn() {
+		Component[][] saved = InterfaceList.components;
+		int savedTop = InterfaceList.topLevelInterface;
+		try {
+			InterfaceList.components = new Component[747][];
+			Component[] top = new Component[71];
+			for (int i = 0; i < top.length; i++) {
+				top[i] = part(746, i, -1, 0, 0, 0, 0, 0);
+			}
+			top[5] = part(746, 5, -1, 0, 0, 0, 1000, 700);
+			top[7] = part(746, 7, -1, 0, 780, 0, 220, 186);
+			top[19] = part(746, 19, 746 << 16 | 7, 5, 56, 0, 164, 164); // the minimap's ring
+			top[19].spriteId = 2;
+			top[70] = part(746, 70, -1, 0, 0, 535, 519, 142); // the chat box
+			InterfaceList.components[746] = top;
+			// Fist of Guthix's (730): the charges top right and the time bottom left, under one root the canvas's size
+			Component root = stretched(part(730, 8, -1, 0, 0, 0, 1000, 700));
+			Component charges = part(730, 21, root.id, 0, 488, 7, 512, 334);
+			Component chargesBox = part(730, 9, charges.id, 3, 336, 17, 159, 50);
+			Component time = part(730, 24, root.id, 0, -287, 368, 512, 334);
+			Component timeBox = part(730, 0, time.id, 3, 306, 263, 190, 26);
+			InterfaceList.components[730] = new Component[] {timeBox, chargesBox, root, charges, time};
+			ComponentPointer ptr = new ComponentPointer();
+			ptr.interfaceId = 730;
+			InterfaceList.openInterfaces.put(ptr, 746 << 16 | 5);
+			InterfaceList.topLevelInterface = 746;
+
+			AcademyOverlayFit.update();
+			AcademyOverlayFit.update(); // from their own places again
+			assertEquals(836 - AcademyOverlayFit.GAP, charges.x + 336 + 159); // left of the ring
+			assertEquals(7, charges.y);
+			assertEquals(535 - AcademyOverlayFit.GAP, time.y + 263 + 26); // over the chat box
+			assertEquals(-287, time.x);
+			ptr.unlink();
+			// Castle Wars' (58): the castle's state in the bottom left, a root of its own
+			Component state = part(58, 6, -1, 0, 0, 546, 106, 148);
+			Component door = part(58, 7, state.id, 3, 5, 6, 100, 137);
+			InterfaceList.components[58] = new Component[] {state, door};
+			ComponentPointer castle = new ComponentPointer();
+			castle.interfaceId = 58;
+			InterfaceList.openInterfaces.put(castle, 746 << 16 | 5);
+			AcademyOverlayFit.update();
+			assertEquals(535 - AcademyOverlayFit.GAP, state.y + 6 + 137);
+			castle.unlink();
 		} finally {
 			InterfaceList.components = saved;
 			InterfaceList.topLevelInterface = savedTop;

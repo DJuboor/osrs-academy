@@ -19,7 +19,7 @@ class GlassMakeListener : InteractionListener {
     override fun defineListeners() {
         onUseWith(IntType.SCENERY, INPUTS, *FURNACES){ player, _, _ ->
 
-            if (!inInventory(player, SODA_ASH, 1) || !inInventory(player, BUCKET_OF_SAND, 1)) {
+            if (platform.scaling.Batching.held(player, SODA_ASH) < 1 || platform.scaling.Batching.held(player, BUCKET_OF_SAND) < 1) { // academy: noted ones too
                 sendMessage(player, "You need at least one heap of soda ash and one bucket of sand to do this.")
                 return@onUseWith true
             }
@@ -30,7 +30,7 @@ class GlassMakeListener : InteractionListener {
                     submitIndividualPulse(player, GlassMakePulse(player, id, amount))
                 }
                 calculateMaxAmount { _ ->
-                    min(amountInInventory(player, SODA_ASH), amountInInventory(player, BUCKET_OF_SAND))
+                    min(platform.scaling.Batching.held(player, SODA_ASH), platform.scaling.Batching.held(player, BUCKET_OF_SAND)) // academy: noted ones too
                 }
             }
 

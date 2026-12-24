@@ -23,6 +23,7 @@ class ThroneOfMiscellaniaTest {
         init {
             TestUtils.preTestSetup()
             QuestRepository.register(ThroneOfMiscellania())
+            QuestRepository.register(content.quest.royaltrouble.RoyalTrouble())
             ThroneListeners().defineListeners()
         }
     }
@@ -185,6 +186,32 @@ class ThroneOfMiscellaniaTest {
     fun the_talks_that_stopped_short_now_run_on() {
         TestUtils.getMockPlayer("throneofmisc-runon").use { p ->
             assertEquals(emptyList<Pair<String, String>>(), LabelRunOn.unreached(p, { content.quest.throneofmiscellania.HeirDialogue() }, "anthem-lost" to "anthem-copy"))
+        }
+    }
+
+    @Test
+    fun a_regent_cuts_the_islands_trees_and_kjallak_takes_the_hardwood() {
+        TestUtils.getMockPlayer("throne-trees").use { p ->
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.WOODCUTTING, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.WOODCUTTING, 99)
+            p.inventory.add(Item(Items.RUNE_AXE_1359))
+            ThroneListeners().login(p)
+            val woodcutting = content.skill.woodcutting.WoodcuttingListener()
+            fun may(tree: content.skill.woodcutting.WoodcuttingNode) =
+                woodcutting.checkWoodcuttingRequirements(p, tree, core.game.node.scenery.Scenery(tree.id, p.location))
+            val miscellania = core.game.world.map.Location.create(2550, 3869, 0)
+            val etceteria = core.game.world.map.Location.create(2594, 3874, 0)
+            p.location = miscellania
+            assertFalse(may(content.skill.woodcutting.WoodcuttingNode.MAPLE_TREE_1), "a stranger's axe is refused")
+            stage(p, 100)
+            assertTrue(may(content.skill.woodcutting.WoodcuttingNode.MAPLE_TREE_1))
+            p.location = etceteria
+            assertFalse(may(content.skill.woodcutting.WoodcuttingNode.MAHOGANY), "Etceteria's wait for Royal Trouble")
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.ROYAL_TROUBLE), 100)
+            assertTrue(may(content.skill.woodcutting.WoodcuttingNode.MAHOGANY))
+            val before = MiscKingdom.approval(p)
+            val tree = core.game.node.scenery.Scenery(9034, p.location)
+            assertTrue(core.game.event.ResourceProducedEvent(Items.MAHOGANY_LOGS_6332, 1, tree).also { p.dispatch(it) }.claimed)
+            assertEquals(before + 1, MiscKingdom.approval(p))
         }
     }
 }

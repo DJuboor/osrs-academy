@@ -52,7 +52,7 @@ class LimbingListener : InteractionListener {
                 }
 
                 override fun getAll(index: Int): Int {
-                    return player.inventory.getAmount(stock.asItem())
+                    return platform.scaling.Batching.held(player, stock.id) // academy: noted ones too
                 }
 
                 // academy: the Make-X menu greys what can't be made

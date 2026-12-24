@@ -20,7 +20,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-VERSION = "2026-12-19.1"
+VERSION = "2026-12-24.1"
 ASK, BID = 1.25, 0.8  # GE bots on shop items: over the shop's sell price, under its buy price
 OSRS_MIN_VOLUME = 100  # trades a day: a thin OSRS market's price is noise (Cider(m4): 425,000 gp, 0 traded)
 OSRS_NAMED_VOLUME = 10  # for the name fallback: the rares the cache edits add trade thinly (Ancient hilt: 15 a day at 22.6M)
@@ -39,6 +39,7 @@ SET = {
     16315: 5_000,  # chitin scraps: 20 mend a drygore, under Bob's cheapest drygore mend (150,000)
     16316: 500_000,  # reinforcing plate: what Saro sells them for
     15718: 35_000,  # jar of swamp: OSRS's 35,634 (18 a day), past OSRS_MAX_RATIO of its value 1, so the bots would not buy it
+    6581: 2_700_000,  # onyx amulet: the unstrung one's; at the engine's 201,000 the bots sold it, one enchantment from a 2.7M fury
 }
 # A product made from its parts at no cost but a level: worth at most its parts, where the sources priced it far over them.
 # The blessed spirit shield (content.item.SpiritShieldBlessListener: a holy elixir on a spirit shield at an altar): OSRS's

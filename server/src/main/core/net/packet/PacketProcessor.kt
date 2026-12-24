@@ -712,11 +712,12 @@ object PacketProcessor {
         player.scripts.reset()
         // academy: a noted input of a batched making action, used where only the item itself does anything (a range, an
         // anvil, a knife), is used as that item (platform.scaling.Batching.forUse)
+        var unspent: Item? = null
         if (type == IntType.SCENERY || type == IntType.ITEM) {
             val target = childNode ?: node
-            if (unnotedUse(item.id, target, type)) item = platform.scaling.Batching.forUse(player, item) ?: item
+            if (unnotedUse(item.id, target, type)) item = platform.scaling.Batching.forUse(player, item) ?: item.also { unspent = it }
             val with = node
-            if (with is Item && unnotedUse(with.id, item, type)) node = platform.scaling.Batching.forUse(player, with) ?: with
+            if (with is Item && unnotedUse(with.id, item, type)) node = platform.scaling.Batching.forUse(player, with) ?: with.also { unspent = it }
         }
         if (player.zoneMonitor.useWith(item, node))
             return
@@ -733,6 +734,7 @@ object PacketProcessor {
             NodeUsageEvent(player, 0, item, childNode ?: node)
         if (PluginInteractionManager.handle(player, event))
             return
+        unspent?.let { return platform.scaling.Batching.refuseUse(player, it) }
         UseWithHandler.run(event)
     }
 

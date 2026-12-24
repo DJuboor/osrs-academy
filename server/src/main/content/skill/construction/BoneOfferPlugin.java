@@ -107,10 +107,12 @@ public class BoneOfferPlugin extends UseWithHandler {
 						playAudio(player, Sounds.POH_OFFER_BONES_958);
 						player.getPacketDispatch().sendPositionedGraphics(GFX, gfxLoc);
 						player.sendMessage(getMessage(isLit(left), isLit(right)));
-						player.getSkills().addExperience(Skills.PRAYER, experience * getMod(altar, isLit(left), isLit(right)));
+						player.getSkills().addExperience(Skills.PRAYER, experience * getMod(altar.getId(), isLit(left), isLit(right)));
 					}
 				}
-				return !player.getLocation().equals(start) || !player.getInventory().containsItem(new Item(itemId));
+				boolean out = !player.getInventory().containsItem(new Item(itemId));
+				if (out) platform.scaling.Batching.refuse(player, itemId); // academy: the rest are notes
+				return out || !player.getLocation().equals(start);
 				
 			}
 			
@@ -131,12 +133,9 @@ public class BoneOfferPlugin extends UseWithHandler {
 	 * @param altar the altar object
 	 * @return the base bonus.
 	 */
-	private double getBase(Scenery altar) {
+	private static double getBase(int altar) {
 		double base = 150.0;
-		if (altar == null) {
-			return base;
-		}
-		switch (altar.getId()) {
+		switch (altar) {
 		case 13179: // academy: oak altar, 200% with both burners lit (2009 wiki)
 			base = 100.0;
 			break;
@@ -169,7 +168,7 @@ public class BoneOfferPlugin extends UseWithHandler {
 	 * @param isRight if the right is lit.
 	 * @return the mod.
 	 */
-	private double getMod(Scenery altar, boolean isLeft, boolean isRight) {
+	public static double getMod(int altar, boolean isLeft, boolean isRight) {
 		double total = getBase(altar);
 		if (isLeft) {
 			total += 50.0;

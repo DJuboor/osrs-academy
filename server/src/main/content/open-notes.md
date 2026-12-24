@@ -19,6 +19,12 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   before its start doubles (8, 16, 32, 64), each entrant paying the fee of the size it registered at.
 - Where 2009 set a round's two sides down after their duel is not recorded: here at the lobby's ladder landing (3232,5090), one tile for all, winner and loser.
 
+## Shops: how fast a stock comes back (core/game/shops/Shop.restock)
+
+- The OSRS wiki's Shop page gives one item a restock (the Ore seller's come in batches, of no stated size) and says
+  overstock goes "slowly". A tenth of what is missing, or of what is over, at least one, each time an item's restock
+  comes round is chosen here: at a restock of 100 ticks, 1,000 bought out are back in about 55 restocks.
+
 ## item: Korasi's sword and Disrupt
 
 - The source, The Void Stares Back, is not in this world: nothing gives the sword out (the owner's call). Its config is

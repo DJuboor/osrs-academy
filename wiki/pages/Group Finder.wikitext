@@ -32,6 +32,7 @@ The group is a clan chat channel, Group 1, Group 2 and so on, with only its memb
 * '''Teleport''' takes you to the activity. You can use it once every 20 minutes, as Old School's grouping teleport; the wait is real time and outlasts a logout.
 * '''Leave''' leaves the group. If the leader leaves, the next person leads. A group with no person left ends.
 * Logging out leaves the group.
+* The client's '''Party Panel''' shows every member's hitpoints and prayer while the group lasts, wherever they are: greyed, with "other floor" or "away", when you can't see them. A group of six or more is a row each, the most hurt first.
 
 == Loot ==
 The loot rule is chosen at Create, and the leader can change it in the group's panel until its first kill.

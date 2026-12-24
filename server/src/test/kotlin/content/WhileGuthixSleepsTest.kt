@@ -657,4 +657,14 @@ class WhileGuthixSleepsTest {
             assertEquals(W.PIT_CAUGHT, here().id)
         }
     }
+
+    @Test
+    fun the_temples_cave_opening_is_there_again_after_the_empty_area_unloads() {
+        content.area.lumbridge.LumbridgeBasementPlugin().newInstance(null)
+        val at = core.game.world.map.Location.create(2526, 5828, 2)
+        val region = core.game.world.map.RegionManager.forId(at.regionId)
+        assertTrue(region.unload(true))
+        core.game.world.map.Region.load(region)
+        assertEquals(40260, core.api.getScenery(at)?.id)
+    }
 }

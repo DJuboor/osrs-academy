@@ -57,6 +57,7 @@ object MiscKingdom {
     const val START_APPROVAL = 32
     const val MAX_APPROVAL = 127
     const val MAX_POINTS = 262_143
+    private val ETCETERIA_LOGS = intArrayOf(Items.LOGS_1511, Items.TEAK_LOGS_6333, Items.MAHOGANY_LOGS_6332)
 
     enum class Work(val attr: String, val varbit: Int, val add: Int, val remove: Int, val extended: Boolean) {
         WOOD("/save:misc:w-wood", 81, 62, 63, false),
@@ -328,12 +329,21 @@ object MiscKingdom {
     /** Helping at the islanders' work counts once the quest is begun; a newer account hands the catch over (2009). */
     fun helping(player: Player) = Q.stage(player) >= Q.STARTED && Q.MISCELLANIA.insideBorder(player)
 
+    /** The islands' trees: Miscellania's once the quest is begun, Etceteria's after Royal Trouble. */
+    fun mayChop(player: Player) = helping(player) || (Q.ETCETERIA.insideBorder(player) && isQuestComplete(player, Quests.ROYAL_TROUBLE))
+
     object Gathered : EventHook<ResourceProducedEvent> {
         override fun process(entity: Entity, event: ResourceProducedEvent) {
             val player = entity as? Player ?: return
             val src = event.source
             if (src is Scenery && (src.id == 4705 || src.id == 4706) && Q.MISCELLANIA.insideBorder(src)) {
                 setApproval(player, approval(player) - 4)
+                return
+            }
+            // Etceteria's trees give experience, never logs; Kjallak takes the hardwood, and it can be cut at full approval
+            if (src is Scenery && event.itemId in ETCETERIA_LOGS && Q.ETCETERIA.insideBorder(player)) {
+                event.claimed = true
+                if (event.itemId != Items.LOGS_1511) thank(player, NPCs.CARPENTER_KJALLAK_3916)
                 return
             }
             if (!helping(player)) return

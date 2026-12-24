@@ -61,8 +61,8 @@ class PotionMixingListener : InteractionListener {
      * Helper function to mix the potions
      */
     private fun mixPotion(player: Player, potion: GenericPotion) {
-        if (amountInInventory(player, potion.base.id) == 1
-            || amountInInventory(player, potion.ingredient.id) == 1
+        if (platform.scaling.Batching.held(player, potion.base.id) == 1 // academy: noted ones too
+            || platform.scaling.Batching.held(player, potion.ingredient.id) == 1
         ) {
             // If you only have 1, make the potion immediately without opening dialogue
             player.pulseManager.run(HerblorePulse(player, potion.base, 1, potion))
@@ -70,7 +70,7 @@ class PotionMixingListener : InteractionListener {
             // If you have multiple, open the creation dialogue
             sendSkillDialogue(player) {
                 withItems(potion.product)
-                calculateMaxAmount { amountInInventory(player, potion.base.id) }
+                calculateMaxAmount { platform.scaling.Batching.held(player, potion.base.id) }
                 recipe { content.skill.MakeX.Recipe(core.game.node.entity.skill.Skills.HERBLORE, potion.level, listOf(Item(potion.base.id), Item(potion.ingredient.id, potion.ingredient.amount))) } // academy: the Make-X menu greys what can't be made
                 create { _, amount ->
                     player.pulseManager.run(HerblorePulse(player, potion.base, amount, potion))

@@ -57,7 +57,7 @@ class BarbSpearListener : InteractionListener {
             return
         }
 
-        if (!inInventory(player, spearEntry.logId)) {
+        if (platform.scaling.Batching.held(player, spearEntry.logId) < 1) { // academy: noted ones too
             sendDialogue(player, "You need some wood to make the shaft of this weapon.")
             return
         }
@@ -78,7 +78,7 @@ class BarbSpearListener : InteractionListener {
                 player.pulseManager.run(BarbSpearPulse(player, spearEntry, isHasta = itemObjects[index].id == spearEntry.hastaId, amount = amount))
             }
             override fun getAll(index: Int): Int {
-                return min(amountInInventory(player, spearEntry.barId), amountInInventory(player, spearEntry.logId))
+                return min(platform.scaling.Batching.held(player, spearEntry.barId), platform.scaling.Batching.held(player, spearEntry.logId))
             }
             override fun getName(item: Item): String {
                 return GrammarHelpers.aOrAn(item.name) + " " + super.getName(item)

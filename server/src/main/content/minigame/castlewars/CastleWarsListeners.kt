@@ -212,6 +212,8 @@ class CastleWarsListeners : InteractionListener {
             CastleWarsGame.playing.getValue(team.other).forEach { sendMessage(it, "Your catapult has been destroyed! Repair it with a toolkit.") }
         }
 
+        fun catapultBroken(team: CastleWarsTeam) = changed.lastOrNull { it.second.location.withinDistance(team.catapult, 3) }?.let { it.second.id in CastleWars.catapultsBroken } == true
+
         /** A toolkit on its own team's broken catapult (Repair, or the toolkit used on it). */
         fun repairCatapult(player: Player, catapult: Scenery) {
             val team = teamOrNull(player) ?: return

@@ -1,6 +1,7 @@
 package content.skill.crafting
 
 import core.api.*
+import core.game.node.item.Item
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.player.Player
@@ -52,10 +53,13 @@ class SpikyVambraces: UseWithHandler(Items.KEBBIT_CLAWS_10113) {
 
     private fun craftVamb(player: Player, vamb: Int, product: Int, vambLeather: String){
         if (player.skills.getLevel(Skills.CRAFTING) >= 32){
-            if (removeItem(player,vamb,Container.INVENTORY) &&
+            val inputs = listOf(Item(vamb), Item(Items.KEBBIT_CLAWS_10113))
+            if (platform.scaling.Batching.ready(player, inputs) && // academy: a set from noted ones
+                removeItem(player,vamb,Container.INVENTORY) &&
                 removeItem(player,Items.KEBBIT_CLAWS_10113,Container.INVENTORY)
             ) {
                 addItem(player,product)
+                platform.scaling.Batching.process(player, inputs, product, 1) // academy: a batch an action from a batch of sets
                 player.skills.addExperience(Skills.CRAFTING,6.0)
                 sendMessage(player, "You carefully attach the sharp claws to the $vambLeather vambraces.")
             }

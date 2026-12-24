@@ -25,6 +25,15 @@ class KeptOnDeathTest {
 
     private val rewards = listOf(MaxCape.CAPE, Items.SLAYER_HELMET_13263, SuperiorItems.ETERNAL_GEM)
 
+    @Test fun theDeathAdviceOpensOnlyWhereADeathCostsSomething() {
+        for (safe in listOf(true, false)) TestUtils.getMockPlayer("deathadvice$safe", rights = Rights.REGULAR_PLAYER).use { p ->
+            p.location = Location.create(3222, 3218, 0)
+            p.properties.isSafeZone = safe
+            p.finalizeDeath(NPC(1, Location.create(0, 0, 0)))
+            Assertions.assertEquals(if (safe) null else 153, p.interfaceManager.opened?.id)
+        }
+    }
+
     @Test fun rewardsAreKeptBeyondTheThreeOutsidePvp() {
         val killers: List<(String) -> Entity> = listOf(
             { _ -> NPC(1, Location.create(0, 0, 0)) },

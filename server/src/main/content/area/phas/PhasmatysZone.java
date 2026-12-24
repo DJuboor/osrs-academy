@@ -35,6 +35,9 @@ import static core.api.ContentAPIKt.sendMessage;
  */
 @Initializable
 public final class PhasmatysZone extends MapZone implements Plugin<Object> {
+    /** What the Ectofuntus multiplies a bone's burying experience by. */
+    public static final int ECTOFUNTUS_XP = 4;
+
     int b;
     Bones[] bones;
     Player player;
@@ -168,7 +171,7 @@ public final class PhasmatysZone extends MapZone implements Plugin<Object> {
                 player.animate(Animation.create(1651));
                 playAudio(player, Sounds.PRAYER_BOOST_2671);
                 player.getInventory().add(new Item(1925));
-                player.getSkills().addExperience(Skills.PRAYER, content.skill.prayer.BoneBuryListener.ACCURSED_ASHES_XP * 4, true);
+                player.getSkills().addExperience(Skills.PRAYER, content.skill.prayer.BoneBuryListener.ACCURSED_ASHES_XP * ECTOFUNTUS_XP, true);
                 player.sendMessage("You put some ectoplasm and ashes into the Ectofuntus, and worship it.");
                 player.getSavedData().getGlobalData().setEctoCharges(player.getSavedData().getGlobalData().getEctoCharges() + 1);
             }
@@ -191,7 +194,7 @@ public final class PhasmatysZone extends MapZone implements Plugin<Object> {
             player.animate(Animation.create(1651));
             playAudio(player, Sounds.PRAYER_BOOST_2671);
             player.getInventory().add(new Item(1925), new Item(1931));
-            player.getSkills().addExperience(Skills.PRAYER, bone.getExperience() * 4, true);
+            player.getSkills().addExperience(Skills.PRAYER, bone.getExperience() * ECTOFUNTUS_XP, true);
             player.sendMessage("You put some ectoplasm and bonemeal into the Ectofuntus, and worship it.");
             player.getSavedData().getGlobalData().setEctoCharges(player.getSavedData().getGlobalData().getEctoCharges() + 1);
         }

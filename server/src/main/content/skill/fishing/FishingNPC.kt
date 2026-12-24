@@ -35,10 +35,8 @@ class FishingNPC : NPCBehavior(*fishingSpots) {
                 return
             }
             else -> {
-                val randLoc = spot.locations[RandomFunction.random(spot.locations.size)]
-                if(findLocalNPCs(randLoc, 0).isEmpty()) {
-                    teleport(self, randLoc)
-                }
+                // academy: to a free one of its places, never the one it is at: the client's timer counts down to this
+                spot.locations.filter { it != self.location && findLocalNPCs(it, 0).isEmpty() }.randomOrNull()?.let { teleport(self, it) }
                 setAttribute(self, "fishing:switchdelay", getWorldTicks() + getRandomDelay())
             }
         }

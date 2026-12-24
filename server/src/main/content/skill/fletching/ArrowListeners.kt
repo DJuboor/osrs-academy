@@ -38,7 +38,7 @@ class ArrowListeners : InteractionListener {
                     }
 
                     override fun getAll(index: Int): Int {
-                        return amountInInventory(player, headlessArrow)
+                        return amountInInventory(player, arrowShaft)
                     }
                 }
             handler.open()

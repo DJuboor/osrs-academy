@@ -43,7 +43,7 @@ public class SnakeSkinPlugin extends UseWithHandler {
 
 			@Override
 			public int getAll(int index) {
-				return player.getInventory().getAmount(new Item(6289));
+				return platform.scaling.Batching.held(player, 6289); // academy: noted ones too
 			}
 
 			@Override

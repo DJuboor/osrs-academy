@@ -23,6 +23,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
@@ -117,6 +118,14 @@ class Strykewyrms : NPCBehavior(*MOUNDS, *WYRMS), InteractionListener {
     // The wyrm goes back to its mound only at respawn: the kill event follows onDeathFinished and counts by the dead npc's id.
     override fun onRespawn(self: NPC) {
         self.reTransform()
+    }
+
+    /** Killed as its mound, on the way down or tunnelling: the wyrm it was dies, for its drop and the task. */
+    override fun onDeathStarted(self: NPC, killer: Entity) {
+        val kind = kind(self.id) ?: return
+        if (self.id != kind.mound) return
+        self.transformWithHpCarryover(kind.wyrm)
+        self.animator.forceAnimation(self.properties.deathAnimation)
     }
 
     override fun onDeathFinished(self: NPC, killer: Entity) {
@@ -267,6 +276,7 @@ class Strykewyrms : NPCBehavior(*MOUNDS, *WYRMS), InteractionListener {
             submitWorldPulse(object : Pulse(1) {
                 var ticks = 0
                 override fun pulse(): Boolean {
+                    if (DeathTask.isDead(wyrm) || wyrm.isInvisible) return true // onDeathFinished clears ATTR_BUSY
                     ticks++
                     when {
                         ticks == BURROW_TICKS -> {

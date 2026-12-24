@@ -58,4 +58,17 @@ class BotIdleTest {
         assertTrue(bot.player.walkingQueue.hasPath(), "it stood 16 tiles from where it waits")
         (bot.player as MockPlayer).close()
     }
+
+    @Test fun aBotJustOutsideWhereItWaitsWalksIn() {
+        val bot = bot("bot-idle-edge", YARD.transform(0, -6, 0))
+        var walked = false
+        repeat(120) {
+            bot.idleAround(YARD, 2)
+            walked = walked || bot.player.walkingQueue.queue.peekLast()?.let { Location(it.x, it.y, 0).withinDistance(YARD, 2) } == true
+            bot.player.walkingQueue.reset()
+            TestUtils.advanceTicks(1, false)
+        }
+        assertTrue(walked, "it stood a few tiles outside for 120 ticks")
+        (bot.player as MockPlayer).close()
+    }
 }

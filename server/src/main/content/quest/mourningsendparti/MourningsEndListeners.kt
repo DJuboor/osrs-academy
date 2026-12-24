@@ -308,7 +308,7 @@ class MourningsEndListeners : InteractionListener {
         const val MENDING = "/save:mourning:mending"
 
         /** Tegid talks about his soap while the bloodied top needs washing (asked by Eadgar's Ruse, which owns his talk-to). */
-        fun wantsSoap(player: Player) = MourningsEndPartI.stage(player) == GET_DISGUISE &&
+        fun wantsSoap(player: Player) = MourningsEndPartI.stage(player) >= GET_DISGUISE &&
             hasAnItem(player, BLOODY_TOP).exists() && !hasAnItem(player, SOAP).exists()
 
         private fun swap(player: Player, from: Int, to: Int): Boolean = removeItem(player, Item(from)) && addItem(player, to)
@@ -343,7 +343,7 @@ class MourningsEndListeners : InteractionListener {
         // Tegid's talk-to belongs to Eadgar's Ruse, which asks wantsSoap
         on(LAUNDRY_BASKET, IntType.SCENERY, "search") { player, _ ->
             val stage = MourningsEndPartI.stage(player)
-            if (stage in GET_DISGUISE until MourningsEndPartI.COMPLETE && !hasAnItem(player, SOAP).exists()) openDialogue(player, LaundryBasketDialogue(), NPC(TEGID))
+            if (stage >= GET_DISGUISE && !hasAnItem(player, SOAP).exists()) openDialogue(player, LaundryBasketDialogue(), NPC(TEGID))
             else sendMessage(player, "You search the laundry basket but find nothing of interest.")
             return@on true
         }
@@ -359,7 +359,7 @@ class MourningsEndListeners : InteractionListener {
         }
         on(ORONWEN, IntType.NPC, "talk-to") { player, node ->
             val mending = getAttribute(player, MENDING, 0) != 0
-            if (mending || (MourningsEndPartI.stage(player) == GET_DISGUISE && hasAnItem(player, RIPPED_TROUSERS).exists() && !hasAnItem(player, TROUSERS).exists()))
+            if (mending || (MourningsEndPartI.stage(player) >= GET_DISGUISE && hasAnItem(player, RIPPED_TROUSERS).exists() && !hasAnItem(player, TROUSERS).exists()))
                 DialogueLabeller.open(player, OronwenMendDialogue(), node as NPC)
             else player.dialogueInterpreter.open(node.id, node)
             return@on true

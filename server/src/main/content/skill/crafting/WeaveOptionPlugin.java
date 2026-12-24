@@ -40,6 +40,12 @@ public final class WeaveOptionPlugin extends OptionHandler {
 			}
 
 			@Override
+			public int getAll(int index) {
+				Item required = WeavingItem.values()[index].getRequired();
+				return platform.scaling.Batching.held(player, required.getId()) / required.getAmount();
+			}
+
+			@Override
 			public content.skill.MakeX.Recipe recipeOf(int index) { // academy: the Make-X menu greys what can't be made
 				WeavingItem w = WeavingItem.values()[index];
 				return new content.skill.MakeX.Recipe(core.game.node.entity.skill.Skills.CRAFTING, w.getLevel(), java.util.List.of(w.getRequired()));
@@ -93,7 +99,7 @@ public final class WeaveOptionPlugin extends OptionHandler {
 				player.getPacketDispatch().sendMessage("You need a Crafting level of at least " + type.getLevel() + " in order to do this.");
 				return false;
 			}
-			if (!player.getInventory().containsItem(type.getRequired())) {
+			if (!platform.scaling.Batching.ready(player, type.getRequired())) { // academy: from noted ones
 				player.getPacketDispatch().sendMessage("You need " + type.getRequired().getAmount() + " " + type.getRequired().getName().toLowerCase().replace("ball", "balls") + "" + (type == WeavingItem.SACK ? "s" : type == WeavingItem.CLOTH ? "" : "es") + " to weave " + (StringUtils.isPlusN(type.getProduct().getName().toLowerCase()) ? "an" : "a") + " " + type.getProduct().getName().toLowerCase() + ".");
 				return false;
 			}
@@ -114,6 +120,7 @@ public final class WeaveOptionPlugin extends OptionHandler {
 			}
 			if (player.getInventory().remove(type.getRequired())) {
 				player.getInventory().add(type.getProduct());
+				platform.scaling.Batching.process(player, java.util.List.of(type.getRequired()), type.getProduct().getId(), 1); // academy: a batch an action from a batch of sets
 				player.getSkills().addExperience(Skills.CRAFTING, type.getExperience(), true);
 				player.getPacketDispatch().sendMessage("You weave the "
 						+ type.getRequired().getName().toLowerCase().replace("ball", "balls")

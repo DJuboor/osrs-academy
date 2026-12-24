@@ -292,6 +292,33 @@ class CastleWarsTest {
         }
     }
 
+    /** The overlay's own words (cs2 1367, 1368): health in per cent, then 1 for unlocked, cleared, cleared, destroyed. */
+    @Test
+    fun the_overlay_tells_each_side_the_state_of_its_own_castle() {
+        inGame("cw-castle-state").use { sara ->
+            TestUtils.getMockPlayer("cw-castle-foe").use { zam ->
+                playing(zam, CastleWarsTeam.ZAMORAK, SIDE_DOOR_INSIDE)
+                CastleWarsGame.enterArena(zam, CastleWarsTeam.ZAMORAK)
+                fun shown(p: Player, first: Int) = (0..4).map { getVarbit(p, first + it) }
+                assertEquals(listOf(100, 0, 0, 0, 0), shown(sara, 136), "a whole castle at the start")
+
+                CastleWarsListeners.doorHealth[platform.rl.Castle.DOORS.getValue(CastleWarsTeam.SARADOMIN)[0]] = 40
+                interact(sara, getScenery(SIDE_DOOR)!!, "Unlock")
+                core.game.world.map.RegionManager.getObject(CastleWars.rockSites[2])!!.let { rocks ->
+                    repeat(2) { CastleWarsListeners.explodeRocks(zam, Item(CastleWars.cwExplosivePotion), getScenery(rocks.location)!!) }
+                }
+                val at = CastleWarsTeam.SARADOMIN.catapult
+                val catapult = (-3..3).flatMap { dx -> (-3..3).mapNotNull { dy -> getScenery(at.transform(dx, dy, 0)) } }.first { it.id in CastleWars.catapults }
+                CastleWarsListeners.explodeCatapult(zam, Item(CastleWars.cwExplosivePotion), catapult)
+                CastleWarsGame.tick()
+                assertEquals(listOf(40, 1, 0, 1, 1), shown(sara, 136))
+                assertEquals(listOf(100, 0, 0, 0, 0), shown(zam, 146), "the enemy's own castle is whole")
+
+                CastleWarsGame.reset()
+            }
+        }
+    }
+
     @Test
     fun a_new_game_finds_the_large_doors_shut() {
         val doors = platform.rl.Castle.DOORS.values.flatten()

@@ -140,6 +140,10 @@ enum class CastleWarsTeam(
     val overlay: Int,
     val flagVarbit: Int,
     val scoreVarbit: Int,
+    /** The first of the overlay's five about its castle (cs2 1367, 1368): the large door's health in per cent, the side door unlocked, each of its two tunnels cleared, the catapult destroyed. */
+    val castleVarbit: Int,
+    /** The tunnel mouths on its side (places in [CastleWars.rockSites]). */
+    val mouths: List<Int>,
     val waitingRoom: ZoneBorders,
     val respawnRoom: ZoneBorders,
     /** The castle on every plane: the inside of the outer walls. */
@@ -148,12 +152,12 @@ enum class CastleWarsTeam(
 ) {
     SARADOMIN("Saradomin", CastleWars.saradominTeamHoodedCloak, CastleWars.saradominFlag, CastleWars.saradominStand,
         CastleWars.saradominEmptyStand, CastleWars.saradominDroppedFlag, Location(2429, 3074, 3), NPCs.BARRICADE_1532,
-        Components.CASTLEWARS_STATUS_OVERLAY_SARADOMIN_58, 143, 145,
+        Components.CASTLEWARS_STATUS_OVERLAY_SARADOMIN_58, 143, 145, 136, listOf(1, 2),
         ZoneBorders(2369, 9481, 2394, 9497, 0, true), ZoneBorders(2423, 3072, 2430, 3080, 1, true),
         ZoneBorders(2414, 3072, 2431, 3089), Location(2413, 3088, 0)),
     ZAMORAK("Zamorak", CastleWars.zamorakTeamHoodedCloak, CastleWars.zamorakFlag, CastleWars.zamorakStand,
         CastleWars.zamorakEmptyStand, CastleWars.zamorakDroppedFlag, Location(2370, 3133, 3), NPCs.BARRICADE_1534,
-        Components.CASTLEWARS_STATUS_OVERLAY_ZAMORAK_59, 153, 155,
+        Components.CASTLEWARS_STATUS_OVERLAY_ZAMORAK_59, 153, 155, 146, listOf(0, 3),
         ZoneBorders(2407, 9510, 2432, 9534, 0, true), ZoneBorders(2369, 3127, 2376, 3135, 1, true),
         ZoneBorders(2368, 3118, 2385, 3135), Location(2384, 3117, 0));
 

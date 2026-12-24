@@ -1,5 +1,6 @@
 package tests
 
+import MockSession
 import TestUtils
 import com.moandjiezana.toml.Toml
 import core.cache.def.impl.ItemDefinition
@@ -298,5 +299,68 @@ class BatchingTest {
             assertTrue(recipe.met(p))
             assertTrue(recipe.encode(p).endsWith(";440:1:0:8,453:2:0:4"), recipe.encode(p))
         }
+    }
+
+    /** The hand-worked skills take a batch from their notes too: pottery, weaving, studding, limestone, kebbit bolts, a pie dish lined, a barbarian's spear. */
+    @Test fun handWorkSpendsNotesABatchAnAction() = at("express") {
+        /** What five of [inputs], all noted, make in one action of [act]; the inputs are all spent. */
+        fun five(name: String, product: Int, per: Int, inputs: List<Item>, tools: List<Item> = emptyList(), act: (core.game.node.entity.player.Player) -> Unit) = TestUtils.getMockPlayer(name).use { p ->
+            for (s in 0..23) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
+            for (t in tools) p.inventory.add(t)
+            for (i in inputs) p.inventory.add(Item(noted(i.id), i.amount * 5))
+            act(p)
+            assertEquals(5 * per, held(p, product), "$name: made")
+            for (i in inputs) assertEquals(0, held(p, i.id), "$name: ${i.name} left")
+        }
+        fun pulse(pulse: core.game.node.entity.skill.SkillPulse<*>, tries: Int) { assertTrue(pulse.checkRequirements()); repeat(tries) { pulse.reward() } }
+        val bowl = content.skill.crafting.PotteryItem.BOWL
+        five("n-shape", bowl.unfinished.id, 1, listOf(Item(Items.SOFT_CLAY_1761))) { pulse(content.skill.crafting.PotteryPulse(it, Item(Items.SOFT_CLAY_1761), 1, bowl), 5) }
+        five("n-fire", bowl.product.id, 1, listOf(bowl.unfinished)) { pulse(content.skill.crafting.FirePotteryPulse(it, bowl.unfinished, bowl, 1), 5) }
+        val sack = content.skill.crafting.WeaveOptionPlugin.WeavingItem.SACK
+        five("n-weave", sack.product.id, 1, listOf(sack.required)) { pulse(content.skill.crafting.WeaveOptionPlugin.WeavePulse(it, core.game.node.scenery.Scenery(8717, it.location), sack, 1), 5) }
+        five("n-brick", Items.LIMESTONE_BRICK_3420, 1, listOf(Item(Items.LIMESTONE_3211)), listOf(Item(Items.CHISEL_1755))) {
+            it.inventory.remove(Item(noted(Items.LIMESTONE_3211))); it.inventory.add(Item(Items.LIMESTONE_3211)) // the one put loose for the action (Batching.forUse)
+            content.quest.shadesofmortton.ShadesOfMorttonListeners.carveLimestone(it)
+        }
+        val kebbit = content.skill.fletching.KebbitBoltListener.HuntingBolt.KEBBIT
+        five("n-kebbit", kebbit.bolts, 6, listOf(Item(kebbit.spike)), listOf(Item(Items.CHISEL_1755))) { content.skill.fletching.KebbitBoltListener.fletch(it, kebbit, 1); TestUtils.advanceTicks(3, false) }
+        five("n-pie", Items.PIE_SHELL_2315, 1, listOf(Item(Items.PIE_DISH_2313), Item(Items.PASTRY_DOUGH_1953))) {
+            assertTrue(content.skill.cooking.MixScript(it, Item(Items.PIE_DISH_2313), Item(Items.PASTRY_DOUGH_1953), Items.PIE_SHELL_2315, 1, 1, 0.0, "", "").mix())
+        }
+        val spear = content.skill.smithing.BarbSpearListener.SPEARS[0]
+        five("n-spear", spear.spearId, 1, listOf(Item(spear.barId), Item(spear.logId)), listOf(Item(Items.HAMMER_2347))) { pulse(content.skill.smithing.BarbSpearPulse(it, spear, false, 1), 2) }
+    }
+
+    /** Noted logs on a tinderbox light, one from the notes: the lamp lighter's handler, which lists the tinderbox itself, does not claim them. */
+    @Test fun notedLogsLight() = at("express") {
+        content.skill.crafting.LightSourceLighter().newInstance(null)
+        content.skill.firemaking.FiremakingListener().defineListeners()
+        TestUtils.getMockPlayer("n-logs").use { p ->
+            p.inventory.add(Item(Items.TINDERBOX_590), Item(noted(Items.LOGS_1511), 5))
+            core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.UseWithItem(p, Items.TINDERBOX_590, noted(Items.LOGS_1511), 0, 1, 149, 149, 0, 0))
+            TestUtils.advanceTicks(1, false)
+            assertEquals(4, p.inventory.getAmount(noted(Items.LOGS_1511)))
+        }
+    }
+
+    /** Notes used where the item itself would do something and no batch takes them: the player is told why nothing happened. */
+    @Test fun notesThatCannotBeUsedSaySo() {
+        content.skill.crafting.GemCutPlugin().newInstance(null)
+        content.skill.cooking.WineFermentListener().defineListeners()
+        fun use(preset: String, id: Int, on: Int, full: Boolean): String = at(preset) {
+            TestUtils.getMockPlayer("n-refused-$preset$id$full").use { p ->
+                p.inventory.add(Item(noted(id), 5), Item(on))
+                if (full) while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.HAMMER_2347))
+                val session = p.details.session as MockSession
+                session.receivedPackets.clear()
+                core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.UseWithItem(p, noted(id), on, 0, 1, 149, 149, 0, 0))
+                TestUtils.advanceTicks(1, false)
+                assertEquals(5, p.inventory.getAmount(noted(id)))
+                session.receivedPackets.joinToString("|") { String(it.payload, Charsets.ISO_8859_1) }
+            }
+        }
+        assertTrue("can't be used here" in use("express", Items.GRAPES_1987, Items.JUG_OF_WATER_1937, false), "wine ferments one jug at a time")
+        assertTrue("can't be used here" in use("authentic", Items.UNCUT_SAPPHIRE_1623, Items.CHISEL_1755, false), "no batch, no notes")
+        assertTrue("more free inventory space" in use("express", Items.UNCUT_SAPPHIRE_1623, Items.CHISEL_1755, true), "no slot for the loose gem")
     }
 }

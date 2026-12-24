@@ -54,7 +54,7 @@ public final class PotteryPulse extends SkillPulse<Item> {
 
 	@Override
 	public boolean checkRequirements() {
-		if (!player.getInventory().contains(1761, 1)) {
+		if (!platform.scaling.Batching.ready(player, SOFT_CLAY)) { // academy: clay from noted ones
 			player.getPacketDispatch().sendMessage("You need soft clay in order to do this.");
 			return false;
 		}
@@ -92,6 +92,7 @@ public final class PotteryPulse extends SkillPulse<Item> {
 			}
 			final Item item = pottery.getUnfinished();
 		    player.getInventory().add(item);
+			platform.scaling.Batching.process(player, java.util.List.of(SOFT_CLAY), item.getId(), 1); // academy: a batch an action from a batch of clay
 			player.getSkills().addExperience(Skills.CRAFTING, pottery.getExp(), true);
 			player.getPacketDispatch().sendMessage("You make the soft clay into " + (StringUtils.isPlusN(pottery.getUnfinished().getName()) ? "an" : "a") + " " + pottery.getUnfinished().getName().toLowerCase() + ".");
 		}

@@ -64,6 +64,9 @@ public final class AcademyXpOrb {
 		return orb != null && drawnAt >= client.loop - 50 ? new int[] {drawnX, drawnY} : null;
 	}
 
+	/** The XP counter's box on the canvas (x, y, w, h) while it shows beside the button (XpDropOverlay draws it), else null. */
+	public static volatile int[] counter;
+
 	/** Every frame: lit while drops show, its hovered face under the mouse, Hide or Show. */
 	public static void update() {
 		if (orb == null) {

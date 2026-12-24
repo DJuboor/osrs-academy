@@ -76,6 +76,7 @@ class XpDropOverlay extends Overlay
 		int right = view.x + view.width - RIGHT_MARGIN - (view.width >= client.getCanvasWidth() - 8 ? RESIZABLE_MINIMAP : 0);
 		int base = view.y; // a drop's path: from base + START_Y up to base + END_Y
 		int[] orb = rt4.AcademyXpOrb.screen();
+		int[] counter = null;
 		if (orb != null)
 		{
 			right = orb[0] - COUNTER_GAP;
@@ -83,10 +84,12 @@ class XpDropOverlay extends Overlay
 			{
 				int boxY = Math.max(0, orb[1] - COUNTER_ABOVE);
 				drawCounter(graphics, right - COUNTER_W, boxY);
+				counter = new int[]{right - COUNTER_W, boxY, COUNTER_W, COUNTER_H};
 				graphics.setFont(FontManager.getRunescapeBoldFont());
 				base = boxY + COUNTER_H + fm.getAscent() - END_Y; // the drop's top reaches the counter's foot as it goes
 			}
 		}
+		rt4.AcademyXpOrb.counter = counter; // the minigames' overlays keep clear of it
 		for (XpDropPlugin.Drop drop : drops)
 		{
 			int y = base + dropY(now - drop.start);

@@ -103,6 +103,7 @@ public class SnelmCraftPlugin extends UseWithHandler {
 		public boolean reward() {
 			player.sendMessage("You craft the shell into a helmet.");
 			player.getInventory().replace(new Item(data[1]), node.getSlot());
+			platform.scaling.Batching.process(player, java.util.List.of(new Item(data[0])), data[1], 1); // academy: a batch an action from a batch of shells
 			player.getSkills().addExperience(Skills.CRAFTING, 32.5, true);
 			return true;
 		}

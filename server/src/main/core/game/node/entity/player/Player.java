@@ -661,8 +661,9 @@ public class Player extends Entity {
 		packetDispatch.sendTempMusic(90);
 		boolean zoneHandled = getZoneMonitor().handleDeath(killer); // academy: kept for afterDeath
 		platform.live.GameFeed.died(this, killer, zoneHandled); // academy: the game feed's deaths, where the world writes it
-		if (!zoneHandled && (!getProperties().isSafeZone() && getZoneMonitor().getType() != ZoneType.SAFE.getId()) && getDetails().getRights() != Rights.ADMINISTRATOR
-			&& !content.minigame.questing.QuestingRules.safeDeath(this)) { // academy: off a run on Questing a death is safe
+		boolean safe = zoneHandled || getProperties().isSafeZone() || getZoneMonitor().getType() == ZoneType.SAFE.getId()
+			|| content.minigame.questing.QuestingRules.safeDeath(this); // academy: off a run on Questing a death is safe
+		if (!safe && getDetails().getRights() != Rights.ADMINISTRATOR) {
 			//If player was a Hardcore Ironman, announce that they died; academy: as in OSRS they go on as a Standard Ironman, and the death is a normal one
 			if (this.getIronmanManager().getMode().equals(IronmanMode.HARDCORE)) { //if this was checkRestriction, ultimate irons would be moved to HARDCORE_DEAD as well
 				String gender = this.isMale() ? "man " : "woman ";
@@ -752,7 +753,8 @@ public class Player extends Entity {
 		super.finalizeDeath(killer);
 		afterDeath(zoneHandled);
 		appearance.sync();
-		if (!getSavedData().getGlobalData().isDeathScreenDisabled() && getInterfaceManager().getOpened() == openBefore // academy: not over a screen this death opened (the result scroll of the Clan War it ended)
+		if (!safe // academy: its advice is on replacing what was lost
+			&& !getSavedData().getGlobalData().isDeathScreenDisabled() && getInterfaceManager().getOpened() == openBefore // academy: not over a screen this death opened (the result scroll of the Clan War it ended)
 			&& content.minigame.dungeoneering.Dungeon.Companion.of(this) == null) { // academy: nor on a Daemonheim floor, as 2010 had it
 			getInterfaceManager().open(new Component(153));
 		}
