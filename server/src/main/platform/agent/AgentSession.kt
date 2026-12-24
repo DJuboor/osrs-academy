@@ -105,7 +105,7 @@ class AgentSession(val agentName: String, caller: String? = null) : IoSession(nu
             is GameMessageContext -> context.message.takeUnless { content.system.ContainerLoot.internal(it) }
             is MessageContext -> when (context.opcode) {
                 MessageContext.RECIEVE_MESSAGE -> "PM from ${context.other}: ${context.message}"
-                MessageContext.CLAN_MESSAGE -> "Bots from ${context.other}: ${context.message}"
+                MessageContext.CLAN_MESSAGE -> "Clan from ${context.other}: ${context.message}"
                 else -> null
             }
             else -> null

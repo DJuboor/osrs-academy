@@ -57,9 +57,10 @@ public final class AcademyPicture {
 		return taken;
 	}
 
-	/** Chat.add on the camera's client: the game's own lines only, never what a player said or a name. */
-	static boolean mayShow(int type, JagString name) {
-		return !AcademyWatch.CAMERA || type == 0 && (name == null || name.length() == 0);
+	/** Chat.add on the [camera]'s client: the game's own lines only. Global chat and the News come as game lines too, each
+	 *  with a colon after whose it is. */
+	static boolean mayShow(boolean camera, int type, JagString name, JagString message) {
+		return !camera || type == 0 && (name == null || name.length() == 0) && !message.toString().contains(": ");
 	}
 
 	static String why() {

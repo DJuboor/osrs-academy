@@ -426,14 +426,14 @@ class Agent(val name: String, val live: Boolean = false, caller: String? = null)
             // the loot lines the academy client keeps out of its chat box (its loot tracker reads them): no one's message
             if (text.startsWith(content.system.ContainerLoot.PREFIX) || text.startsWith(content.system.ContainerLoot.PICKPOCKET)) return@onText
             // another player's words (a PM, a clan line, global chat): marked untrusted, and never read as a game message below
-            val said = text.startsWith("PM from ") || text.startsWith("Bots from ") || text.startsWith("Global from ")
+            val said = text.startsWith("PM from ") || text.startsWith("Clan from ") || text.startsWith("Global from ")
             // a clan, trade or assist line as the client draws it: without the suffix that routes it to its channel
             log.add("message", if (said) mapOf("text" to text, UNTRUSTED to true) else mapOf("text" to CHANNEL.replace(text, "")))
             when {
                 text.startsWith("PM from ") -> text.removePrefix("PM from ").split(": ", limit = 2).let { log.add("pm", mapOf("from" to it[0], "text" to it.getOrElse(1) { "" }, UNTRUSTED to true)) }
                 text.startsWith("Global from ") -> text.removePrefix("Global from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "global", "from" to it[0], "text" to it[1], UNTRUSTED to true)) }
                 // a clan chat line (the layer's own Bots channel is added by the chat tool, without `clan`)
-                text.startsWith("Bots from ") -> text.removePrefix("Bots from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "bots", "from" to it[0], "text" to it.getOrElse(1) { "" }, "clan" to (player?.communication?.currentClan ?: ""), UNTRUSTED to true)) }
+                text.startsWith("Clan from ") -> text.removePrefix("Clan from ").split(": ", limit = 2).let { log.add("chat", mapOf("channel" to "clan", "from" to it[0], "text" to it.getOrElse(1) { "" }, "clan" to (player?.communication?.currentClan ?: ""), UNTRUSTED to true)) }
             }
             // a PM shaped like a request ("x:tradereq:") is still a PM: no trade or group request from it
             if (said) return@onText
