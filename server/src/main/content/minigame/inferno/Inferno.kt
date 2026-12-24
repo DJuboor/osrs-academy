@@ -534,6 +534,7 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
         Inferno.finish(player, InfernoWaves.LAST, true)
         end()
         player.animate(Animation(-1))
+        core.game.node.entity.combat.DeathTask.keepSafe(player, Inferno.OUTSIDE) // Zuk and the player down together
         GameWorld.Pulser.submit(object : Pulse(6) {
             override fun pulse(): Boolean { teleport(player, Inferno.OUTSIDE); return true }
         })

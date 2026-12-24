@@ -368,6 +368,12 @@ public class Player extends Entity {
 	 * If you think you need to call this manually, you're wrong. Stop. Turn around. Go back. Here be monsters.
 	 */
 	public void finishClear() {
+		// academy: forced out mid-death (a world's stop): a safe death ends here, or the login finishes it outside, for real
+		if (!isArtificial() && DeathTask.isDead(this)) {
+			boolean zoneHandled = getZoneMonitor().handleDeath(this);
+			if (zoneHandled && getProperties().getTeleportLocation() != null) setLocation(getProperties().getTeleportLocation());
+			if (zoneHandled || DeathTask.isSafe(this)) fullRestore();
+		}
 		if (!isArtificial())
 			GameWorld.getLogoutListeners().forEach((it) -> it.logout(this));
 		setPlaying(false);
@@ -661,7 +667,7 @@ public class Player extends Entity {
 		packetDispatch.sendTempMusic(90);
 		boolean zoneHandled = getZoneMonitor().handleDeath(killer); // academy: kept for afterDeath
 		platform.live.GameFeed.died(this, killer, zoneHandled); // academy: the game feed's deaths, where the world writes it
-		boolean safe = zoneHandled || getProperties().isSafeZone() || getZoneMonitor().getType() == ZoneType.SAFE.getId()
+		boolean safe = zoneHandled || DeathTask.isSafe(this) || getProperties().isSafeZone() || getZoneMonitor().getType() == ZoneType.SAFE.getId()
 			|| content.minigame.questing.QuestingRules.safeDeath(this); // academy: off a run on Questing a death is safe
 		if (!safe && getDetails().getRights() != Rights.ADMINISTRATOR) {
 			//If player was a Hardcore Ironman, announce that they died; academy: as in OSRS they go on as a Standard Ironman, and the death is a normal one

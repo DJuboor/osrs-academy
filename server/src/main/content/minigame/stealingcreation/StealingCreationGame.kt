@@ -461,6 +461,7 @@ class StealingCreationGame @JvmOverloads constructor(blueTeam: List<Player>, red
         clearPlayerState(p)
         p.skullManager.isWilderness = false
         p.interaction.remove(Option._P_ATTACK)
+        core.game.node.entity.combat.DeathTask.keepSafe(p, StealingCreation.CAMP_EXIT)
         if (logout) p.location = StealingCreation.CAMP_EXIT else p.properties.teleportLocation = StealingCreation.CAMP_EXIT
     }
 
