@@ -15,7 +15,7 @@ shell = sorted(glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chro
 with sync_playwright() as p:
     size = dict(zip(("width", "height"), map(int, os.environ.get("SIZE", "1100x700").split("x"))))
     webkit = os.environ.get("ENGINE") == "webkit"  # Safari's engine, where playwright has it
-    how = {} if webkit else dict(executable_path=shell, args=["--js-flags=--expose-gc"] + ["--use-angle=metal"] * bool(os.environ.get("GPU")))
+    how = dict(executable_path=sorted(glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/webkit-*/pw_run.sh")))[-1]) if webkit else dict(executable_path=shell, args=["--js-flags=--expose-gc"] + ["--use-angle=metal"] * bool(os.environ.get("GPU")))
     b = (p.webkit if webkit else p.chromium).launch_persistent_context(os.environ.get("PROFILE", ""), headless=True, viewport=size, **how, **(dict(has_touch=True, is_mobile=True, device_scale_factor=3) if os.environ.get("PHONE") else {}))
     page = b.new_page()
     page.on("console", lambda m: print(f"[{m.type}]", m.text[:600], flush=True))
@@ -49,6 +49,8 @@ with sync_playwright() as p:
             print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)
         elif what == "size":
             page.set_viewport_size(dict(zip(("width", "height"), map(int, rest.split()))))
+        elif what == "tap" and webkit:  # the other gestures are Chromium's alone to make
+            page.touchscreen.tap(*map(float, rest.split()))
         elif what in ("tap", "press", "drag", "pinch"):  # fingers (PHONE=1): tap X Y; press X Y SECONDS; drag X Y X Y; pinch X Y FROM TO (how far apart)
             v = [float(n) for n in rest.split()]; c = b.new_cdp_session(page)
             touch = lambda kind, *at: c.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(at)]})
