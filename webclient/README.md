@@ -32,8 +32,8 @@ just webclient place              # onto a public host, at https://play.<domain>
 
 Java's threads take turns in the browser's one thread (TeaVM's fibers), so a thread that never waits stops the page.
 
-The client offers a player no switch for HD, so the page has none either: `academyHdSwitch(true)` in the browser's
-console turns it on, as the test client's `hd on` does.
+HD is the desktop client's HD plugin, in the same list; `academyHdSwitch(true)` in the browser's console turns it on without
+the plugin, as the test client's `hd on` does.
 
 ## On a phone or a tablet
 
