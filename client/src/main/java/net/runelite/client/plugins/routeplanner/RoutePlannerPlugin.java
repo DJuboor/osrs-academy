@@ -34,7 +34,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
 public class RoutePlannerPlugin extends Plugin
 {
 	/** RoutePreview.VARP: the count of routes drawn, 0 for none. */
-	private static final int VARP = 3995;
+	private static final int VARP = 3988;
 	/** The line follows the player while they are this near it, and the route is done this near its end. */
 	private static final int NEAR = 5, DONE = 2;
 

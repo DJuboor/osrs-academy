@@ -142,6 +142,7 @@ public class XpDropPlugin extends Plugin
 	protected void shutDown()
 	{
 		overlayManager.remove(overlay);
+		rt4.AcademyXpOrb.counter = null;
 		drops.clear();
 		previousSkillExpTable.clear();
 		lastSkill = null;

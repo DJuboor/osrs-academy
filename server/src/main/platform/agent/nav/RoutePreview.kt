@@ -129,7 +129,7 @@ class RoutePreview : Commands {
 
     companion object {
         /** Counts the routes drawn for a player, so the client knows to ask for a new one (/api/route); 0 for none. */
-        const val VARP = 3995
+        const val VARP = 3988
         /** The corners a drawn route holds at most: the longest walks have a few hundred. */
         private const val POINTS = 1500
         private const val DRAWN = "route:drawn"

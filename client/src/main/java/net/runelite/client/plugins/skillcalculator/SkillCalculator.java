@@ -73,6 +73,8 @@ class SkillCalculator extends JPanel
 	static final int MAX_XP_MULTIPLIER = 1000;
 	/** the server's platform.scaling.XpRate: the rate in hundredths, 0 before a world that sends it. */
 	static final int XP_RATE_VARP = 3458;
+	/** The first of the world's rates by skill, in the skills' order: a world can pay some skills more than the rest. */
+	static final int SKILL_RATE_VARPS = 3920;
 
 	private final UICalculatorInputArea uiInput;
 	private final Client client;
@@ -142,6 +144,13 @@ class SkillCalculator extends JPanel
 		uiInput.getUiFieldXPMultiplier().addFocusListener(buildFocusAdapter(e -> onFieldXPMultiplierUpdated()));
 	}
 
+	/** The rate the world pays [skill]'s actions at, in hundredths; 0 before it has sent one. */
+	static int worldRate(Client client, Skill skill)
+	{
+		int own = client.getVarpValue(SKILL_RATE_VARPS + skill.ordinal());
+		return own > 0 ? own : client.getVarpValue(XP_RATE_VARP);
+	}
+
 	void openCalculator(CalculatorType calculatorType, boolean forceReload)
 	{
 		// Update internal skill/XP values.
@@ -149,7 +158,7 @@ class SkillCalculator extends JPanel
 		currentLevel = Experience.getLevelForXp(currentXP);
 
 		// the world's rate, whenever it is new to the calculator (a rate typed in stays until the world's changes)
-		int rate = client.getVarpValue(XP_RATE_VARP);
+		int rate = worldRate(client, calculatorType.getSkill());
 		if (rate > 0 && rate != worldRate)
 		{
 			worldRate = rate;
