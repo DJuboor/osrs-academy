@@ -28,6 +28,7 @@ public class JComboBox<T> extends JComponent {
 	private Object chosen;
 	private boolean hot;
 	private int rows = 12;
+	private final JList<T> list = new JList<>(new DefaultListModel<>()); // what a renderer asks for its colours, as the desktop's
 
 	public JComboBox() {
 		setOpaque(true);
@@ -123,7 +124,9 @@ public class JComboBox<T> extends JComponent {
 
 	@SuppressWarnings("unchecked")
 	private Component cell(Object value) {
-		return renderer.getListCellRendererComponent(null, (T) value, -1, false, false);
+		list.setBackground(getBackground());
+		list.setForeground(getForeground());
+		return renderer.getListCellRendererComponent(list, (T) value, -1, false, false);
 	}
 
 	@Override
@@ -198,7 +201,7 @@ public class JComboBox<T> extends JComponent {
 		g.fillRect(0, 0, getWidth(), getHeight());
 		Insets in = getInsets();
 		int w = getWidth() - in.left - in.right - ARROW, h = getHeight() - in.top - in.bottom;
-		if (chosen != null && w > 0) {
+		if (w > 0) { // nothing chosen too: a renderer may have words for it
 			Component c = cell(chosen);
 			c.setForeground(isEnabled() ? getForeground() : Look.FAINT);
 			c.setFont(getFont());
