@@ -74,6 +74,19 @@ class MourningsEndPartIITest {
     }
 
     @Test
+    fun aPlayerGivenTheQuestCanLeaveTheDeathAltar() {
+        TestUtils.getMockPlayer("mep2-given").use { p ->
+            fun door(obj: Int) = LightTemple.DOORS.first { it.obj == obj }
+            LightTemple.solve(p)
+            assertTrue(LightTemple.doorOpen(p, door(9788)), "the black door, from the altar")
+            LightTemple.set(p, LightTemple.BY_NAME["1_B"]!!, LightTemple.MIRROR + LightTemple.E)
+            assertTrue(LightTemple.doorOpen(p, door(9787)), "the last mirror turned back opens the way on")
+            LightTemple.solve(p)
+            assertTrue(LightTemple.doorOpen(p, door(9787)), "a temple the player set stays as they set it")
+        }
+    }
+
+    @Test
     fun theSolverNamesTheNextPillar() {
         TestUtils.getMockPlayer("mep2-solve").use { p ->
             assertEquals("2_9", LightTemple.nextMove(p, "blue-door")!!["pillar"])

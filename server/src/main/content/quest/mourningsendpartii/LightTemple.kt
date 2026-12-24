@@ -174,6 +174,17 @@ object LightTemple {
         refresh(player)
     }
 
+    /** The temple as finishing the quest leaves it, for a player given the quest who never touched a pillar: the light on
+     *  the black door, so the way out from the Death Altar is open, and past it the last mirror, which turns the light to the next door. */
+    fun solve(player: Player) {
+        if (getAttribute(player, ATTR, "").isNotEmpty()) return
+        val c = contents(player)
+        for (w in SOLUTIONS["black-door"]!!) c[BY_NAME[w.pillar]!!.index] = w.content
+        c[BY_NAME["1_B"]!!.index] = MIRROR + W
+        setAttribute(player, ATTR, String(CharArray(c.size) { 'a' + c[it] }))
+        refresh(player)
+    }
+
     /** Empties every pillar the player filled and turns the built-in mirrors back; returns the items that were in them. */
     fun reset(player: Player): List<Int> {
         val c = contents(player)
