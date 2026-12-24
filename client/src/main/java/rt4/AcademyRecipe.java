@@ -151,8 +151,8 @@ public final class AcademyRecipe {
 			return;
 		}
 		if (pinned) {
-			SoftwareRaster.drawRect(anchorX, anchorY, anchorW, anchorH, PIN);
-			SoftwareRaster.drawRect(anchorX + 1, anchorY + 1, anchorW - 2, anchorH - 2, PIN);
+			AcademyDraw.drawRect(anchorX, anchorY, anchorW, anchorH, PIN);
+			AcademyDraw.drawRect(anchorX + 1, anchorY + 1, anchorW - 2, anchorH - 2, PIN);
 		}
 		String[][] rows = r.rows();
 		int left = font.getStringWidth(JagString.of(shownName)), right = 0;
@@ -166,11 +166,11 @@ public final class AcademyRecipe {
 		if (y < 0) {
 			y = anchorY + anchorH + 2;
 		}
-		SoftwareRaster.fillRect(x, y, w, h, BACK);
-		SoftwareRaster.drawRect(x, y, w, h, EDGE);
+		AcademyDraw.fillRect(x, y, w, h, BACK);
+		AcademyDraw.drawRect(x, y, w, h, EDGE);
 		int top = y + 1 + PAD_Y - CAP_TOP; // the name's line
 		font.renderLeft(JagString.of(shownName), x + PAD_X, top + BASELINE, INK, -1);
-		SoftwareRaster.drawHorizontalLine(x + PAD_X - 1, top + CAP_BOTTOM + 1 + RULE_GAP, w - 2 * PAD_X + 2, RULE);
+		AcademyDraw.drawHorizontalLine(x + PAD_X - 1, top + CAP_BOTTOM + 1 + RULE_GAP, w - 2 * PAD_X + 2, RULE);
 		top += firstRow();
 		for (String[] row : rows) {
 			int c = row[2].isEmpty() ? INK : SHORT;

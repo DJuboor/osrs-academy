@@ -665,8 +665,8 @@ public final class AcademySettings {
 		acts.clear();
 		follows.clear();
 		int[] clip = new int[4];
-		SoftwareRaster.saveClip(clip);
-		SoftwareRaster.setClip(x0, y0, x0 + W, y0 + H);
+		AcademyDraw.saveClip(clip);
+		AcademyDraw.setClip(x0, y0, x0 + W, y0 + H);
 		frame();
 		// the title bar
 		int mx = Mouse.lastMouseX - x0, my = Mouse.lastMouseY - y0;
@@ -703,35 +703,35 @@ public final class AcademySettings {
 		boolean blink = System.currentTimeMillis() / 500 % 2 == 0;
 		Fonts.p12Full.renderLeft(JagString.of(clean(q) + (blink ? "*" : "")), x0 + CONTENT_X + 64, y0 + 55, q.isEmpty() ? ORANGE : WHITE, 0);
 		// the list
-		SoftwareRaster.setClip(x0 + CONTENT_X, y0 + CONTENT_Y, x0 + CONTENT_R + 16, y0 + CONTENT_B);
-		SoftwareRaster.fillRect(x0 + CONTENT_X, y0 + CONTENT_Y, CONTENT_R + 16 - CONTENT_X, CONTENT_B - CONTENT_Y, PANEL);
+		AcademyDraw.setClip(x0 + CONTENT_X, y0 + CONTENT_Y, x0 + CONTENT_R + 16, y0 + CONTENT_B);
+		AcademyDraw.fillRect(x0 + CONTENT_X, y0 + CONTENT_Y, CONTENT_R + 16 - CONTENT_X, CONTENT_B - CONTENT_Y, PANEL);
 		if (worldShown()) {
 			AcademyWorld.draw();
 		} else {
 			list(mx, my);
 		}
-		SoftwareRaster.setClip(x0, y0, x0 + W, y0 + H);
+		AcademyDraw.setClip(x0, y0, x0 + W, y0 + H);
 		if (dropFor != null) {
 			dropdown(mx, my);
 		}
-		SoftwareRaster.restoreClip(clip);
+		AcademyDraw.restoreClip(clip);
 	}
 
 	/** OSRS's window: a dark steel edge, the title bar over a groove, and the category column's groove. */
 	private static void frame() {
 		int[] edge = {BLACK, 0x252522, 0x121210, 0x252522, 0x36332c, 0x555551};
 		for (int i = 0; i < edge.length; i++) {
-			SoftwareRaster.drawRect(x0 + i, y0 + i, W - 2 * i, H - 2 * i, edge[i]);
+			AcademyDraw.drawRect(x0 + i, y0 + i, W - 2 * i, H - 2 * i, edge[i]);
 		}
-		SoftwareRaster.fillRect(x0 + 6, y0 + 6, W - 12, H - 12, COLUMN);
-		SoftwareRaster.fillRect(x0 + 6, y0 + 6, W - 12, 22, TITLE);
+		AcademyDraw.fillRect(x0 + 6, y0 + 6, W - 12, H - 12, COLUMN);
+		AcademyDraw.fillRect(x0 + 6, y0 + 6, W - 12, 22, TITLE);
 		int[] groove = {GROOVE, 0x0f0f0d, 0x141412, 0x474845};
 		for (int i = 0; i < groove.length; i++) {
-			SoftwareRaster.drawHorizontalLine(x0 + 6, y0 + 28 + i, W - 12, groove[i]);
+			AcademyDraw.drawHorizontalLine(x0 + 6, y0 + 28 + i, W - 12, groove[i]);
 		}
-		SoftwareRaster.drawVerticalLine(x0 + CONTENT_X - 6, y0 + 32, H - 38, GROOVE);
-		SoftwareRaster.drawVerticalLine(x0 + CONTENT_X - 5, y0 + 32, H - 38, BLACK);
-		SoftwareRaster.drawVerticalLine(x0 + CONTENT_X - 4, y0 + 32, H - 38, GROOVE);
+		AcademyDraw.drawVerticalLine(x0 + CONTENT_X - 6, y0 + 32, H - 38, GROOVE);
+		AcademyDraw.drawVerticalLine(x0 + CONTENT_X - 5, y0 + 32, H - 38, BLACK);
+		AcademyDraw.drawVerticalLine(x0 + CONTENT_X - 4, y0 + 32, H - 38, GROOVE);
 	}
 
 	private static void list(int mx, int my) {
@@ -760,7 +760,7 @@ public final class AcademySettings {
 				} else {
 					Setting s = (Setting) o;
 					boolean hover = pointer && in(mx, my, CONTENT_X, Math.max(y, CONTENT_Y), CONTENT_R - CONTENT_X, Math.min(y + h, CONTENT_B) - Math.max(y, CONTENT_Y));
-					SoftwareRaster.fillRect(x0 + CONTENT_X, y0 + y, CONTENT_R - CONTENT_X, h, hover ? ROW_OVER : stripe % 2 == 0 ? ROW_A : ROW_B);
+					AcademyDraw.fillRect(x0 + CONTENT_X, y0 + y, CONTENT_R - CONTENT_X, h, hover ? ROW_OVER : stripe % 2 == 0 ? ROW_A : ROW_B);
 					row(s, y, h, labelX, aboutW);
 				}
 			}
@@ -837,7 +837,7 @@ public final class AcademySettings {
 			String name = s.choices[Math.max(0, Math.min(s.choices.length - 1, v))];
 			int textX = cx + 5;
 			if (s.name.equals("Co-pilot's chat colour")) { // a sample of it
-				SoftwareRaster.fillRect(x0 + cx + 5, y0 + y + 8, 10, 10, AcademyChat.copilotColour);
+				AcademyDraw.fillRect(x0 + cx + 5, y0 + y + 8, 10, 10, AcademyChat.copilotColour);
 				textX += 14;
 			}
 			text(Fonts.p11Full, name, textX, y + 17, WHITE);
@@ -861,14 +861,14 @@ public final class AcademySettings {
 		Setting s = dropFor;
 		int n = Math.min(DROP_ROWS, s.choices.length), h = n * DROP_ROW + 2;
 		hit(0, 0, W, H, () -> dropFor = null);
-		SoftwareRaster.fillRect(x0 + dropX, y0 + dropY, CHOICE_W, h, FIELD);
-		SoftwareRaster.drawRect(x0 + dropX, y0 + dropY, CHOICE_W, h, BLACK);
+		AcademyDraw.fillRect(x0 + dropX, y0 + dropY, CHOICE_W, h, FIELD);
+		AcademyDraw.drawRect(x0 + dropX, y0 + dropY, CHOICE_W, h, BLACK);
 		int current = s.get.getAsInt();
 		for (int i = 0; i < n; i++) {
 			int c = dropScroll + i, ry = dropY + 1 + i * DROP_ROW;
 			boolean hover = in(mx, my, dropX + 1, ry, CHOICE_W - 2, DROP_ROW);
 			if (hover) {
-				SoftwareRaster.fillRect(x0 + dropX + 1, y0 + ry, CHOICE_W - 2, DROP_ROW, BOX_OVER);
+				AcademyDraw.fillRect(x0 + dropX + 1, y0 + ry, CHOICE_W - 2, DROP_ROW, BOX_OVER);
 			}
 			text(Fonts.p11Full, s.choices[c], dropX + 6, ry + 13, c == current ? YELLOW : hover ? WHITE : ORANGE);
 			hit(dropX + 1, ry, CHOICE_W - 2, DROP_ROW, () -> {
@@ -879,7 +879,7 @@ public final class AcademySettings {
 		}
 		if (s.choices.length > n) { // more above or below: a thin bar where the list is
 			int th = Math.max(8, h * n / s.choices.length), ty = dropY + (h - th) * dropScroll / Math.max(1, s.choices.length - n);
-			SoftwareRaster.fillRect(x0 + dropX + CHOICE_W - 4, y0 + ty, 3, th, LIGHT);
+			AcademyDraw.fillRect(x0 + dropX + CHOICE_W - 4, y0 + ty, 3, th, LIGHT);
 		}
 	}
 
@@ -922,30 +922,30 @@ public final class AcademySettings {
 			}
 			sprites.put(id, s);
 		}
-		s.render(x0 + x, y0 + y);
+		AcademyDraw.sprite((SoftwareSprite) s).render(x0 + x, y0 + y);
 	}
 
 	/** A value's box: a black edge, a lighter inner top and left, OSRS's field colour. */
 	static void field(int x, int y, int w, int h) {
 		x += x0;
 		y += y0;
-		SoftwareRaster.fillRect(x, y, w, h, FIELD);
-		SoftwareRaster.drawRect(x, y, w, h, 0x0c0c0a);
-		SoftwareRaster.drawHorizontalLine(x + 1, y + 1, w - 2, FIELD_LIGHT);
-		SoftwareRaster.drawVerticalLine(x + 1, y + 1, h - 2, FIELD_LIGHT);
+		AcademyDraw.fillRect(x, y, w, h, FIELD);
+		AcademyDraw.drawRect(x, y, w, h, 0x0c0c0a);
+		AcademyDraw.drawHorizontalLine(x + 1, y + 1, w - 2, FIELD_LIGHT);
+		AcademyDraw.drawVerticalLine(x + 1, y + 1, h - 2, FIELD_LIGHT);
 	}
 
 	/** The search's box: cut corners, a dark edge, a lighter line along its top. */
 	private static void searchField(int x, int y, int w, int h) {
 		x += x0;
 		y += y0;
-		SoftwareRaster.fillRect(x + 2, y + 1, w - 4, h - 2, SEARCH);
-		SoftwareRaster.fillRect(x + 1, y + 2, w - 2, h - 4, SEARCH);
-		SoftwareRaster.drawHorizontalLine(x + 2, y, w - 4, BOX_ON);
-		SoftwareRaster.drawHorizontalLine(x + 2, y + 1, w - 4, SEARCH_LINE);
-		SoftwareRaster.drawHorizontalLine(x + 2, y + h - 1, w - 4, SEARCH_LINE);
-		SoftwareRaster.drawVerticalLine(x, y + 2, h - 4, SEARCH_LINE);
-		SoftwareRaster.drawVerticalLine(x + w - 1, y + 2, h - 4, SEARCH_LINE);
+		AcademyDraw.fillRect(x + 2, y + 1, w - 4, h - 2, SEARCH);
+		AcademyDraw.fillRect(x + 1, y + 2, w - 2, h - 4, SEARCH);
+		AcademyDraw.drawHorizontalLine(x + 2, y, w - 4, BOX_ON);
+		AcademyDraw.drawHorizontalLine(x + 2, y + 1, w - 4, SEARCH_LINE);
+		AcademyDraw.drawHorizontalLine(x + 2, y + h - 1, w - 4, SEARCH_LINE);
+		AcademyDraw.drawVerticalLine(x, y + 2, h - 4, SEARCH_LINE);
+		AcademyDraw.drawVerticalLine(x + w - 1, y + 2, h - 4, SEARCH_LINE);
 	}
 
 	static void text(Font f, String s, int x, int y, int colour) {
@@ -956,19 +956,19 @@ public final class AcademySettings {
 	static void bevel(int x, int y, int w, int h, int fill) {
 		x += x0;
 		y += y0;
-		SoftwareRaster.fillRect(x + 2, y + 2, w - 4, h - 4, fill);
-		SoftwareRaster.drawHorizontalLine(x + 2, y, w - 4, DARK);
-		SoftwareRaster.drawHorizontalLine(x + 2, y + h - 1, w - 4, DARK);
-		SoftwareRaster.drawVerticalLine(x, y + 2, h - 4, DARK);
-		SoftwareRaster.drawVerticalLine(x + w - 1, y + 2, h - 4, DARK);
-		SoftwareRaster.drawHorizontalLine(x + 1, y + 1, 1, DARK);
-		SoftwareRaster.drawHorizontalLine(x + w - 2, y + 1, 1, DARK);
-		SoftwareRaster.drawHorizontalLine(x + 1, y + h - 2, 1, DARK);
-		SoftwareRaster.drawHorizontalLine(x + w - 2, y + h - 2, 1, DARK);
-		SoftwareRaster.drawHorizontalLine(x + 2, y + 1, w - 4, LIGHT);
-		SoftwareRaster.drawHorizontalLine(x + 2, y + h - 2, w - 4, LIGHT);
-		SoftwareRaster.drawVerticalLine(x + 1, y + 2, h - 4, LIGHT);
-		SoftwareRaster.drawVerticalLine(x + w - 2, y + 2, h - 4, LIGHT);
+		AcademyDraw.fillRect(x + 2, y + 2, w - 4, h - 4, fill);
+		AcademyDraw.drawHorizontalLine(x + 2, y, w - 4, DARK);
+		AcademyDraw.drawHorizontalLine(x + 2, y + h - 1, w - 4, DARK);
+		AcademyDraw.drawVerticalLine(x, y + 2, h - 4, DARK);
+		AcademyDraw.drawVerticalLine(x + w - 1, y + 2, h - 4, DARK);
+		AcademyDraw.drawHorizontalLine(x + 1, y + 1, 1, DARK);
+		AcademyDraw.drawHorizontalLine(x + w - 2, y + 1, 1, DARK);
+		AcademyDraw.drawHorizontalLine(x + 1, y + h - 2, 1, DARK);
+		AcademyDraw.drawHorizontalLine(x + w - 2, y + h - 2, 1, DARK);
+		AcademyDraw.drawHorizontalLine(x + 2, y + 1, w - 4, LIGHT);
+		AcademyDraw.drawHorizontalLine(x + 2, y + h - 2, w - 4, LIGHT);
+		AcademyDraw.drawVerticalLine(x + 1, y + 2, h - 4, LIGHT);
+		AcademyDraw.drawVerticalLine(x + w - 2, y + 2, h - 4, LIGHT);
 	}
 
 	static void hit(int x, int y, int w, int h, Runnable act) {

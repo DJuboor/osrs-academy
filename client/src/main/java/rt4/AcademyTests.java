@@ -709,7 +709,7 @@ public final class AcademyTests {
 		text(Fonts.p11Full, "Test", lx + 6, ly + 14, ORANGE);
 		Fonts.p11Full.renderRight(JagString.of("Steps"), stepsR, ly + 14, ORANGE, 0);
 		Fonts.p11Full.renderRight(JagString.of("Issue"), issueR, ly + 14, ORANGE, 0);
-		SoftwareRaster.fillRect(lx + 2, ly + 18, lw - 20, 1, RULE_INNER);
+		AcademyDraw.fillRect(lx + 2, ly + 18, lw - 20, 1, RULE_INNER);
 		int subW = stepsR - width(Fonts.p11Full, "Steps") - 10 - (lx + 10);
 		// the rows' heights, to scroll
 		List<Object> rows = rows(tab);
@@ -720,8 +720,8 @@ public final class AcademyTests {
 		int viewTop = ly + 20, viewH = lh - 22;
 		scroll = Math.max(0, Math.min(scroll, Math.max(0, content - viewH)));
 		int[] clip = new int[4];
-		SoftwareRaster.saveClip(clip);
-		SoftwareRaster.setClip(lx + 2, viewTop, lx + lw - 18, viewTop + viewH);
+		AcademyDraw.saveClip(clip);
+		AcademyDraw.setClip(lx + 2, viewTop, lx + lw - 18, viewTop + viewH);
 		int y = viewTop + 14 - scroll;
 		boolean first = true;
 		for (Object r : rows) {
@@ -737,7 +737,7 @@ public final class AcademyTests {
 			Test t = (Test) r;
 			boolean hover = in(mx, my, lx + 2, y - 11, lw - 20, 27) && in(mx, my, lx, viewTop, lw, viewH);
 			if (hover) {
-				SoftwareRaster.fillRect(lx + 2, y - 11, lw - 20, 27, SEL);
+				AcademyDraw.fillRect(lx + 2, y - 11, lw - 20, 27, SEL);
 			}
 			text(Fonts.p11Full, clip(Fonts.p11Full, t.title, subW), lx + 10, y, hover ? WHITE : t.failed ? GREY : RED);
 			Fonts.p11Full.renderRight(JagString.of(String.valueOf(t.steps == null ? 0 : t.steps.size())), stepsR - 6, y, WHITE, 0);
@@ -759,7 +759,7 @@ public final class AcademyTests {
 		if (rows.isEmpty()) {
 			text(Fonts.p11Full, d == null ? "Reading the tests..." : "Nothing to " + (tab == 0 ? "check" : "verify") + " on this build.", lx + 10, viewTop + 14, GREY);
 		}
-		SoftwareRaster.restoreClip(clip);
+		AcademyDraw.restoreClip(clip);
 		scrollbar(lx + lw - 18, ly + 2, lh - 4, content, viewH);
 		int fy = ly + lh + 6;
 		inset(x0 + 7, fy, w - 14, 34, CELL);
@@ -884,7 +884,7 @@ public final class AcademyTests {
 		for (Obj o : items) {
 			for (int[] s : AcademyOsrsUi.SLOTS) {
 				if (s[0] == o.slot) {
-					SoftwareRaster.fillRect(gx + s[1] + 2, gy + s[2] + 2, 32, 32, 0x3e3529); // the silhouette under the item hidden, as the tab hides it
+					AcademyDraw.fillRect(gx + s[1] + 2, gy + s[2] + 2, 32, 32, 0x3e3529); // the silhouette under the item hidden, as the tab hides it
 					item(o, gx + s[1] + 2, gy + s[2] + 2);
 				}
 			}
@@ -940,14 +940,14 @@ public final class AcademyTests {
 		inset(lx, ly, lw, lh, PANEL);
 		text(Fonts.p11Full, "Report", lx + 6, ly + 13, ORANGE);
 		Fonts.p11Full.renderRight(JagString.of("Issue"), lx + lw - 8, ly + 13, ORANGE, 0);
-		SoftwareRaster.fillRect(lx + 2, ly + 18, lw - 4, 1, RULE_INNER);
+		AcademyDraw.fillRect(lx + 2, ly + 18, lw - 4, 1, RULE_INNER);
 		chosenReport = Math.max(0, Math.min(chosenReport, all.size() - 1));
 		int y = ly + 32;
 		for (int i = 0; i < all.size() && y < ly + lh - 10; i++) {
 			Test t = all.get(i);
 			boolean sel = i == chosenReport, hover = in(mx, my, lx + 2, y - 11, lw - 4, 26);
 			if (sel || hover) {
-				SoftwareRaster.fillRect(lx + 2, y - 11, lw - 4, 26, SEL);
+				AcademyDraw.fillRect(lx + 2, y - 11, lw - 4, 26, SEL);
 			}
 			text(Fonts.p11Full, clip(Fonts.p11Full, t.title, lw - 56), lx + 6, y, sel ? WHITE : RED);
 			Fonts.p11Full.renderRight(JagString.of("#" + t.number), lx + lw - 8, y, WHITE, 0);
@@ -1042,9 +1042,9 @@ public final class AcademyTests {
 			bx = AcademyPhone.insetLeft + 5;
 			by = GameShell.canvasHeight - bh - 5;
 		}
-		SoftwareRaster.fillRectAlpha(bx, by, bw, bh, BOX, 156);
-		SoftwareRaster.drawRectAlpha(bx, by, bw - 1, bh - 1, 0x38312a, 218);
-		SoftwareRaster.drawRectAlpha(bx + 1, by + 1, bw - 3, bh - 3, 0x54493c, 218);
+		AcademyDraw.fillRectAlpha(bx, by, bw, bh, BOX, 156);
+		AcademyDraw.drawRectAlpha(bx, by, bw - 1, bh - 1, 0x38312a, 218);
+		AcademyDraw.drawRectAlpha(bx + 1, by + 1, bw - 3, bh - 3, 0x54493c, 218);
 		hit(bx, by, bw, bh, () -> { });
 		int mx = Mouse.lastMouseX, my = Mouse.lastMouseY;
 		for (int k = 0; k < title.size(); k++) {
@@ -1055,7 +1055,7 @@ public final class AcademyTests {
 		for (int i = 0; i < s.size(); i++) {
 			int step = i, r = s.result(i), rowH = rowHeight(lines.get(i));
 			if (i == s.chosen()) {
-				SoftwareRaster.fillRectAlpha(bx + 3, ry, bw - 6, rowH, 0x2a4a72, 150);
+				AcademyDraw.fillRectAlpha(bx + 3, ry, bw - 6, rowH, 0x2a4a72, 150);
 			}
 			int colour = r == AcademyTestSteps.PASS ? 0x00ff00 : r == AcademyTestSteps.NIT ? NIT : r == AcademyTestSteps.FAIL ? WHITE : i == s.chosen() ? WHITE : GREY;
 			for (int k = 0; k < lines.get(i).size(); k++) {
@@ -1138,9 +1138,9 @@ public final class AcademyTests {
 
 	/** OSRS's sunk panel: a darker fill with the two-tone rule round it. */
 	private static void inset(int x, int y, int ww, int hh, int fill) {
-		SoftwareRaster.fillRect(x, y, ww, hh, fill);
-		SoftwareRaster.drawRect(x, y, ww, hh, RULE_OUTER);
-		SoftwareRaster.drawRect(x + 1, y + 1, ww - 2, hh - 2, RULE_INNER);
+		AcademyDraw.fillRect(x, y, ww, hh, fill);
+		AcademyDraw.drawRect(x, y, ww, hh, RULE_OUTER);
+		AcademyDraw.drawRect(x + 1, y + 1, ww - 2, hh - 2, RULE_INNER);
 	}
 
 	private static void text(Font f, String s, int x, int y, int colour) {
@@ -1206,16 +1206,16 @@ public final class AcademyTests {
 			return;
 		}
 		int[] clip = new int[4];
-		SoftwareRaster.saveClip(clip);
-		SoftwareRaster.setClip(Math.max(clip[0], x), Math.max(clip[1], y), Math.min(clip[2], x + s.width), Math.min(clip[3], bottom));
+		AcademyDraw.saveClip(clip);
+		AcademyDraw.setClip(Math.max(clip[0], x), Math.max(clip[1], y), Math.min(clip[2], x + s.width), Math.min(clip[3], bottom));
 		s.render(x, y);
-		SoftwareRaster.restoreClip(clip);
+		AcademyDraw.restoreClip(clip);
 	}
 
-	private static final Map<Integer, Sprite> sprites = new java.util.HashMap<>();
+	private static final Map<Integer, SoftwareSprite> sprites = new java.util.HashMap<>();
 
 	private static Sprite loaded(int id) {
-		return sprites.computeIfAbsent(id, k -> SpriteLoader.loadSoftwareSprite(0, InterfaceList.spriteProvider, k));
+		return AcademyDraw.sprite(sprites.computeIfAbsent(id, k -> SpriteLoader.loadSoftwareSprite(0, InterfaceList.spriteProvider, k)));
 	}
 
 	/** The faces composed from OSRS's pieces, each size once, under ids of their own from [BASE]. */

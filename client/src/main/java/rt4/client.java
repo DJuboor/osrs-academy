@@ -906,6 +906,7 @@ public final class client extends GameShell {
 		AcademyTests.framePresented(); // academy: and Beta its ring of screens and a result's screenshot
 		if (GlRenderer.enabled && gameState != 0) {
 			GlRenderer.swapBuffers();
+			AcademyHd.drawn(); // academy: HD has started well once it has drawn for a while
 			for (w = 0; w < InterfaceList.rectangles; w++) {
 				InterfaceList.rectangleRedraw[w] = false;
 			}

@@ -697,11 +697,11 @@ public final class GlRenderer {
 			if (!canvas.isDisplayable()) {
 				return -1;
 			}
-			GLProfile profile = GLProfile.get(GLProfile.GL3bc);
+			GLProfile profile = GLProfile.get(new String[]{GLProfile.GL3bc, GLProfile.GL2}, true); // academy: macOS has no GL3bc
 			@Pc(8) GLCapabilities capabilities = new GLCapabilities(profile);
 			if (numSamples > 0) {
 				capabilities.setSampleBuffers(true);
-				capabilities.setNumSamples(numSamples * 4);
+				capabilities.setNumSamples(numSamples * 2); // academy: 4 or 8 of them; 16 is past what many cards take
 			}
 			@Pc(18) GLDrawableFactory factory = GLDrawableFactory.getFactory(profile);
 			AWTGraphicsConfiguration config = AWTGraphicsConfiguration.create(canvas.getGraphicsConfiguration(), capabilities, capabilities);
