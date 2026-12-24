@@ -503,21 +503,28 @@ def site_name(c: dict) -> str:
 
 
 # The browser client's page and its files, from the host's disk (webclient/scripts/place.sh lays them out: the page and its
-# config.json, asked for anew each time, and each build's files under its own name, which never change)
-PLAY = ("\t@www {\n\t\thost www.{domain}\n\t\tpath /play /play/*\n\t}\n\tredir @www https://{domain}/play/ 308\n"   # one address: a world takes writes from it alone
-        "\thandle /play {\n\t\tredir * /play/ 308\n\t}\n\thandle /play/* {\n\t\troot * /srv\n\t\troute {\n"
-        "\t\t\theader Cache-Control no-cache\n\t\t\theader /play/*/* Cache-Control \"public, max-age=31536000, immutable\"\n"
+# config.json, asked for anew each time, and each build's files under its own name, which never change), at
+# https://play.<domain>/: an origin apart from the website's, whose scripts can't read the logins the page keeps. The rest
+# of that name stays the first world's (/mcp and its sign-in)
+PLAY = ("\t@play {\n\t\thost play.{domain}\n\t\tpath_regexp ^/((index[.]html|config[.]json)?|[0-9a-f]{7,40}/[a-z.-]+)$\n\t}\n"
+        "\thandle @play {\n\t\troot * /srv/play\n\t\t@kept {\n\t\t\tpath /*/*\n\t\t\tfile\n\t\t}\n\t\troute {\n"
+        "\t\t\theader Cache-Control no-cache\n\t\t\theader @kept Cache-Control \"public, max-age=31536000, immutable\"\n"
         "\t\t\theader X-Content-Type-Options nosniff\n\t\t\theader X-Frame-Options DENY\n\t\t\theader Referrer-Policy same-origin\n"
         "\t\t\tfile_server {\n\t\t\t\tprecompressed br gzip\n\t\t\t}\n\t\t}\n\t}\n")
 
 
+def play_origin(c: dict) -> str:
+    """The browser client's page: https://play.<domain>."""
+    return f"https://play.{c['domain']}"
+
+
 def play_routes(c: dict, wid: int) -> str:
     """A world's own routes for the browser client: /wire, the game port over a WebSocket (the server's GameWebSocketServer,
-    which checks the page's address and counts the visitor's), and leave for the website's page to read what the world answers
+    which checks the page's address and counts the visitor's), and leave for the client's page to read what the world answers
     (">" sets it over the answer's own: sign-in's says *, and a browser refuses two)."""
-    origin = f"\t\theader Origin https://{c['domain']}\n"
+    origin = f"\t\theader Origin {play_origin(c)}\n"
     return ("\t@page {\n" + origin + "\t}\n\t@asks {\n\t\tmethod OPTIONS\n" + origin + "\t}\n"
-            f"\theader @page >Access-Control-Allow-Origin https://{c['domain']}\n\theader >Vary Origin\n"
+            f"\theader @page >Access-Control-Allow-Origin {play_origin(c)}\n\theader >Vary Origin\n"
             "\thandle @asks {\n\t\theader Access-Control-Allow-Methods \"GET, POST, PUT, DELETE\"\n"
             "\t\theader Access-Control-Allow-Headers \"Content-Type, X-Academy-Key, X-Academy-Login\"\n"
             "\t\theader Access-Control-Max-Age 600\n\t\trespond 204\n\t}\n"
@@ -568,12 +575,12 @@ def caddyfile(c: dict) -> str:
     # the wiki gets the safety headers the website sends itself (no CSP: the wiki loads Google's fonts)
     wiki = site.replace("\treverse_proxy", "\theader X-Content-Type-Options nosniff\n\theader X-Frame-Options DENY\n"
                         "\theader Referrer-Policy same-origin\n\treverse_proxy", 1)
-    if c["web"].get("play"):
-        web = web.replace("\thandle @files", PLAY.replace("{domain}", d).replace("{", "{{").replace("}", "}}") + "\thandle @files", 1)
     out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + wiki.format(names=f"wiki.{d}", port=c["wiki"]["port"])
     for k, wid in enumerate(here):
         site = world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
-        out += site.replace("\troute {", play_routes(c, wid) + "\troute {", 1) if c["web"].get("play") else site
+        if c["web"].get("play"):
+            site = site.replace("\troute {", (PLAY.replace("{domain}", d) if k == 0 else "") + play_routes(c, wid) + "\troute {", 1)
+        out += site
     # Caddy runs on the host's network, so its admin API (127.0.0.1:2019) would let any program on the host rewrite the
     # public sites; nothing needs it, since stack.sh restarts the proxy to read a new Caddyfile
     # web.server_header false: no answer names its server (Caddy's own, or the website's and wiki's "BaseHTTP/... Python/...");
@@ -636,7 +643,7 @@ def table(c: dict, world: str) -> dict:
     if w.get("open"):
         values["agent_http_open"] = True  # the agent layer's HTTP answers without the operator token (docs: SECURITY)
     if web_play(c, world):  # the browser client's way in, which the proxy's /wire passes on (caddyfile)
-        values.update(websocket_enabled=True, websocket_origins=f"https://{c['domain']}")
+        values.update(websocket_enabled=True, websocket_origins=play_origin(c))
     here = host(c, world) == c["host"]
     if c["seats"].get("serve"):  # the seat server's address; a game's bots use it only with its own rl_bots_<game> on
         values.setdefault("rl_seats_url", SEATS_URL if c["rl_image"] and here else f"http://{c['address']}:{c['seats'].get('port', SEATS_PORT)}")
@@ -1113,7 +1120,7 @@ def get(c: dict, key: str) -> str:
         return str(c["viewer"]["port"])
     if key in ("rl_image", "research"):
         return "true" if c[key] else ""
-    if key == "web_play":  # the browser client on the website, at /play/ (webclient/scripts/place.sh)
+    if key == "web_play":  # the browser client, at https://play.<domain>/ (webclient/scripts/place.sh)
         return "true" if c["web"].get("play") and c["domain"] else ""
     if key == "web_port":
         return str(c["web"]["port"])

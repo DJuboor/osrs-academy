@@ -13,7 +13,7 @@ Needs a JDK 21, Maven and `uv`. From the repository root, `just webclient <recip
 just webclient run [world]        # build, then http://127.0.0.1:8099 on a world of config.yaml, through a relay
 just webclient build ADVANCED     # target/site; add `debug` for names in traces and profiles
 just webclient look 5 "click 630 390" "wait 1" "shot title"   # in a headless browser, no window: target/shots (GPU=1: on the graphics card)
-just webclient place              # onto a public host's website at /play/ (a ship does this)
+just webclient place              # onto a public host, at https://play.<domain>/ (a ship does this)
 ```
 
 ## How it fits together
@@ -37,5 +37,6 @@ console turns it on, as the test client's `hd on` does.
 
 `web: {play: true}` in `config.yaml`, on a host with a `domain`. Then each players' world listens for browsers on
 53594 + id, on the machine itself only (`deploy/docker/world.web.yml`); the TLS proxy passes `wss://w<id>.play.<domain>/wire`
-to it and serves the page at `https://<domain>/play/` (`deploy/config.py caddyfile`); and `just ship` places each new
-build. The listener takes connections from the website's page alone and holds the game port's limits.
+to it and serves the page at `https://play.<domain>/` (`deploy/config.py caddyfile`), an origin
+apart from the website's, whose scripts can't read the logins the page keeps; and `just ship` places each new
+build. The listener takes a browser's connections from that page alone and holds the game port's limits.

@@ -106,7 +106,7 @@ Any Ubuntu machine (22.04 or later, x86 or arm) with ssh by key; `just aws up` d
 1. `ssh <host> 'sudo bash -s -- 43600' < deploy/host/host-setup.sh` with the game port of every public world (43594 +
    id). Afterwards only ssh, 80, 443 and those ports answer from outside (Docker's `DOCKER-USER` chain too); one
    address may hold 40 connections to the game ports.
-2. DNS, all A records to the machine: `@`, `www`, `wiki`, `play` and `*.play` (each world's MCP, `w<id>.play.<domain>`).
+2. DNS, all A records to the machine: `@`, `www`, `wiki`, `play` and `*.play` (each world's MCP, `w<id>.play.<domain>`; with `web: {play: true}`, the browser client at `play.<domain>`).
 3. `config.yaml`, then `just up`; `deploy/stack.sh login-key` once for `login_modulus`, then `just ship`:
 
    ```yaml

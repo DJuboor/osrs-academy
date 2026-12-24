@@ -92,7 +92,7 @@ object Mcp {
     /**
      * Whether [ex] is another site's browser asking to change something on the strength of what the browser holds or
      * where it is (an open world on this machine): a write whose Origin is not this origin, nor the
-     * website beside a public world. The MCP transport asks this of a local server. A bearer token carries its own
+     * website beside a public world or the browser client's page (https://play.<domain>). The MCP transport asks this of a local server. A bearer token carries its own
      * authority, and OAuth's own endpoints take any page.
      */
     fun foreign(ex: HttpExchange): Boolean {
@@ -103,7 +103,8 @@ object Mcp {
         val o = try { java.net.URI(origin.trim()) } catch (e: Exception) { return true }
         val from = o.host?.lowercase() ?: return true // "null": a sandboxed page, a file
         if ((if (o.port == -1) from else "$from:${o.port}") == host) return false
-        return platform.accounts.OAuth.website("https://$host")?.equals(origin.trim(), ignoreCase = true) != true
+        val site = platform.accounts.OAuth.website("https://$host")?.removePrefix("https://") ?: return true
+        return origin.trim().lowercase() !in setOf("https://$site", "https://play.$site")
     }
 
     /** Whether a POST's body is JSON as it says: application/json, or no type at all (a script's); a browser's plain

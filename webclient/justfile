@@ -34,6 +34,6 @@ serve world="dev":
 look *args:
     @PROFILE="$PWD/target/profile" uv run -q tools/look.py http://127.0.0.1:8099/ target/shots "$@"
 
-# onto a public host's website at /play/ (config.yaml's web.play), built if its commit is not there; `just ship` runs it
+# onto a public host, at https://play.<domain>/ (config.yaml's web.play), built if its commit is not there; `just ship` runs it
 place:
     @scripts/place.sh
