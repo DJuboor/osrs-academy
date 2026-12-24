@@ -62,6 +62,9 @@ public class Fonts {
 		@Pc(24) int maxWidth = p12Full.getMaxLineWidth(text, 250);
 		@Pc(31) int textHeight = p12Full.getParagraphLineCount(text, 250) * 13;
 		if (GlRenderer.enabled) {
+			if (swapBuffers) {
+				AcademyGlUi.begin(); // academy: a frame of its own
+			}
 			GlRaster.fillRect(6, 6, maxWidth + 4 + 4, textHeight + 8, 0);
 			GlRaster.drawRect(6, 6, maxWidth + 4 + 4, textHeight + 4 + 4, 16777215);
 		} else {

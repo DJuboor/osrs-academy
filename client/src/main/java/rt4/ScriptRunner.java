@@ -277,6 +277,7 @@ public final class ScriptRunner {
 		}
 		updateRoofVisibilityGroups();
 		if (GlRenderer.enabled) {
+			AcademyGlUi.world(); // academy: HD in Stretched Mode: the scene on the screen itself, at its full sharpness
 			GlRaster.setClip(left, top, left + width, top - -height);
 			@Pc(248) float pitchDegrees = (float) Camera.cameraPitch * 0.17578125F;
 			@Pc(253) float yawDegrees = (float) Camera.cameraYaw * 0.17578125F;
@@ -324,6 +325,8 @@ public final class ScriptRunner {
 			MaterialManager.setCameraTransform(0, 0, 0, 0, 0);
 			client.audioLoop();
 			clearSceneScenery();
+			AcademyGlUi.over(); // academy: names, chat and the interface go over it
+			GlRaster.setClip(left, top, left + width, top + height);
 			drawOverheads(top, width, left, viewportZoom, height, viewportZoom);
 			AcademyRuneLite.sceneDrawn(left, top, width, height, viewportZoom, viewportZoom); // academy: the camera, for RuneLite's Perspective
 			MiniMap.renderHeadHints(width, left, height, viewportZoom, viewportZoom, top);

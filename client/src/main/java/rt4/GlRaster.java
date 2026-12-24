@@ -65,10 +65,12 @@ public final class GlRaster {
 		GlRenderer.begin2DNoTexture();
 		@Pc(2) GL2 gl = GlRenderer.gl;
 		gl.glRasterPos2i(x, GlRenderer.canvasHeight - y);
-		gl.glPixelZoom((float) GameShell.canvasScale, (float) -GameShell.canvasScale);
+		gl.glPixelZoom((float) AcademyGlUi.scale(), (float) -AcademyGlUi.scale());
 		gl.glDisable(GL2.GL_BLEND);
 		gl.glDisable(GL2.GL_ALPHA_TEST);
+		gl.glPixelTransferf(GL2.GL_ALPHA_BIAS, 1.0F); // academy: the pixels have no alpha of their own, and AcademyGlUi's picture keeps it
 		gl.glDrawPixels(width, height, GL2.GL_BGRA, GlRenderer.bigEndian ? GL2.GL_UNSIGNED_INT_8_8_8_8_REV : GL2.GL_UNSIGNED_BYTE, IntBuffer.wrap(pixels));
+		gl.glPixelTransferf(GL2.GL_ALPHA_BIAS, 0.0F);
 		gl.glPixelZoom(1.0F, 1.0F);
 		gl.glEnable(GL2.GL_ALPHA_TEST);
 		gl.glEnable(GL2.GL_BLEND);
@@ -192,7 +194,7 @@ public final class GlRaster {
 		@Pc(21) GL2 gl = GlRenderer.gl;
 		gl.glEnable(GL2.GL_SCISSOR_TEST);
 		if (clipLeft <= clipRight && clipTop <= clipBottom) {
-			gl.glScissor((int) (clipLeft * GameShell.canvasScale + GameShell.subpixelX), (int) ((GlRenderer.canvasHeight - clipBottom) * GameShell.canvasScale + GameShell.subpixelY), (int) ((clipRight - clipLeft) * GameShell.canvasScale + GameShell.subpixelX), (int) ((clipBottom - clipTop) * GameShell.canvasScale + GameShell.subpixelY));
+			gl.glScissor((int) (clipLeft * AcademyGlUi.scale() + GameShell.subpixelX), (int) ((GlRenderer.canvasHeight - clipBottom) * AcademyGlUi.scale() + GameShell.subpixelY) + AcademyGlUi.bottom(), (int) ((clipRight - clipLeft) * AcademyGlUi.scale() + GameShell.subpixelX), (int) ((clipBottom - clipTop) * AcademyGlUi.scale() + GameShell.subpixelY));
 		} else {
 			gl.glScissor(0, 0, 0, 0);
 		}
@@ -257,7 +259,7 @@ public final class GlRaster {
 		@Pc(27) GL2 gl = GlRenderer.gl;
 		gl.glEnable(GL2.GL_SCISSOR_TEST);
 		if (clipLeft <= clipRight && clipTop <= clipBottom) {
-			gl.glScissor((int) (clipLeft * GameShell.canvasScale + GameShell.subpixelX), (int) ((GlRenderer.canvasHeight - clipBottom) * GameShell.canvasScale + GameShell.subpixelY), (int) ((clipRight - clipLeft) * GameShell.canvasScale + GameShell.subpixelX), (int) ((clipBottom - clipTop) * GameShell.canvasScale + GameShell.subpixelY));
+			gl.glScissor((int) (clipLeft * AcademyGlUi.scale() + GameShell.subpixelX), (int) ((GlRenderer.canvasHeight - clipBottom) * AcademyGlUi.scale() + GameShell.subpixelY) + AcademyGlUi.bottom(), (int) ((clipRight - clipLeft) * AcademyGlUi.scale() + GameShell.subpixelX), (int) ((clipBottom - clipTop) * AcademyGlUi.scale() + GameShell.subpixelY));
 		} else {
 			gl.glScissor(0, 0, 0, 0);
 		}
