@@ -110,6 +110,7 @@ object CastleWarsGame {
     fun tick() {
         if (running) {
             ticksLeft--
+            refreshCastles()
             // academy: a person who reaches a waiting room mid-game goes straight into it (people before AI characters)
             waiting.values.flatten().filter { !it.isArtificial }.sortedBy(TeamSeats::rank).forEach { joinRunning(it) }
             // academy: and a bot waiting for the side that is a player short goes in to make it up (platform.bots sends
@@ -150,6 +151,27 @@ object CastleWarsGame {
         for (team in CastleWarsTeam.values()) {
             setVarbit(player, team.flagVarbit, flagState.getValue(team).ordinal)
             setVarbit(player, team.scoreVarbit, score.getValue(team))
+        }
+    }
+
+    /** What [team]'s overlay says of its castle, in the order of its varbits (from [CastleWarsTeam.castleVarbit]). */
+    private fun castleState(team: CastleWarsTeam): List<Int> = listOf(
+        platform.rl.Castle.DOORS.getValue(team).minOf { CastleWarsListeners.doorHealth[it] ?: 100 }.coerceAtLeast(0),
+        if (platform.rl.Castle.sideOpen(team)) 1 else 0,
+        if (getScenery(CastleWars.rockSites[team.mouths[0]])?.id in rocks) 0 else 1,
+        if (getScenery(CastleWars.rockSites[team.mouths[1]])?.id in rocks) 0 else 1,
+        if (CastleWarsListeners.catapultBroken(team)) 1 else 0)
+    private val rocks = listOf(CastleWars.tunnelRocks, CastleWars.tunnelRocksWeakened)
+    private val castleShown = mutableMapOf<CastleWarsTeam, List<Int>>()
+
+    private fun sendCastle(player: Player, team: CastleWarsTeam) =
+        castleState(team).forEachIndexed { i, value -> setVarbit(player, team.castleVarbit + i, value) }
+
+    /** Each side's castle on its players' overlay, when something about it changed. */
+    private fun refreshCastles() {
+        for (team in CastleWarsTeam.values()) {
+            val now = castleState(team)
+            if (castleShown.put(team, now) != now) playing.getValue(team).forEach { sendCastle(it, team) }
         }
     }
 
@@ -222,6 +244,7 @@ object CastleWarsGame {
         wearHood(player, team) // academy: the hood shows in the head slot
         openOverlay(player, team.overlay)
         sendScore(player)
+        sendCastle(player, team)
         hint(player, team)
         setVarp(player, 380, (ticksLeft + ticksPerMinute - 1) / ticksPerMinute)
     }
