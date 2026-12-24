@@ -77,6 +77,9 @@ object Scaling {
      *  the God Wars Dungeon's followers never pick a player as a target themselves (GodWarsNPC). */
     @JvmStatic val gwdCalm: Boolean get() = Preset.dials["gwd_calm"] == true
 
+    /** The abyss_aggressive dial (Express): the Abyss's creatures attack a player of any combat level (AbyssalNPC). */
+    @JvmStatic val abyssAggressive: Boolean get() = Preset.dials["abyss_aggressive"] == true
+
     /** A skill's own XP rate on top of the world's (skill_xp: {skill name: factor}); 1 for a skill it doesn't name.
      *  Express speeds Smithing, Firemaking and Hunter, whose 99 took far longer than the rest. */
     @JvmStatic fun skillXp(slot: Int): Double =

@@ -347,7 +347,8 @@ object PotionStore {
         refresh(player)
         if (!viewing(player) && player.getAttribute(TOLD, false) != true) { // once a login: where it went, and how to choose otherwise
             player.setAttribute(TOLD, true)
-            sendMessage(player, "Your potions go to your potion storage. Right-click the potion rack button to change that.")
+            sendMessage(player, "Your potions are safe in the bank's potion storage: click the potion rack button to see them.")
+            sendMessage(player, "To keep potions in your bank tabs, right-click that button and choose Deposit potions here.")
         }
         return n
     }
