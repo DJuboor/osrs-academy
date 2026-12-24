@@ -250,7 +250,7 @@ class Bot:
         finish = MELEE in self.ticks and target.hp <= 0.5 and self.special(view, target, near)
         if finish:
             return MELEE, finish, True
-        best, best_rate = None, -1.0
+        best, best_rate = self.main, -1.0  # a mage with no cast left has no style to pick: it holds its attack
         for st in self.ticks:
             if st == MAGIC and not self.ice:
                 continue

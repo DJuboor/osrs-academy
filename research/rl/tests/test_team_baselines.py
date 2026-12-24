@@ -321,3 +321,15 @@ def test_clan_respects_a_freeze_even_when_flanking():
     b.start = (1, -20)
     a = {"prayer": 1}
     assert b.advance(None, {"walk": [True] + [False] * 11}, a, 20, (7, 4)) == {"prayer": 1}
+
+
+def test_a_pit_mage_out_of_casts_holds_its_attack():
+    from types import SimpleNamespace as NS
+    b = bot("fight-pit")
+    b.ticks, b.main, b.ice, b.ready, b.held, b.hp = {1: 4}, 1, False, True, False, 99
+    b.reach = {1: 10, 2: 7, 3: 1}
+    fight = NS(my_magic_hit_chance=0, my_ranged_hit_chance=0, my_melee_hit_chance=0, my_ranged_max_hit=0, my_melee_max_hit=0)
+    view = NS(fight=fight, tick=50, mask={"mage": [True] * 5})
+    target = NS(k=0, dx=3, dy=0, far=3, hp=1, frozen=False, protects=[], on_me=True, focus=True)
+    style, _, goes = b.swing(view, target, False, [target])
+    assert style == 1 and not goes
