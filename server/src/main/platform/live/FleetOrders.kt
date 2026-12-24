@@ -164,6 +164,7 @@ object FleetOrders {
             "tell" -> {
                 val line = Tools.ascii(text).trim().take(TEXT_MAX)
                 if (line.isEmpty()) return "say something"
+                if (s == null && !PlayerMcp.hears(k)) return "its script reads no messages"
                 answered(k)
                 when {
                     s != null -> { holds.remove(k); game { Copilot.instruct(s, line) } }
@@ -273,6 +274,7 @@ object FleetOrders {
             val danger = FleetAlerts.danger(p.skills.lifepoints, p.skills.maximumLifepoints, p.skullManager.isWilderness)
             linkedMapOf<String, Any?>("name" to k, "here" to true, "x" to at.x, "y" to at.y, "z" to at.z, "place" to placeName(at),
                 "ai" to ai, "held" to held, "need" to need(danger, q != null, ai, held, idleS, silent), "question" to q?.text,
+                "hears" to PlayerMcp.hears(k), "fault" to PlayerMcp.fault(k),
                 "foe" to p.properties.combatPulse.getVictim()?.takeIf { it.isActive }?.name, "silent" to silent / 1000,
                 "idleNow" to idleS, "hourIdle" to idle["hourIdle"], "hourTicks" to idle["hourTicks"],
                 "line" to (h?.text ?: if (s?.state == "paused") "Paused by you" else if (ai) Watch.line(k) else null)) + v

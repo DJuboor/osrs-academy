@@ -69,6 +69,10 @@ public class AcademyFleetCommandTest {
 		assertEquals(Arrays.asList("1 in danger", "1 has a question", "2 idle for 4m"), k.stream().map(x -> x.title).collect(Collectors.toList()));
 		assertEquals(Arrays.asList("Retreat", "Answer", "Tell..."), k.stream().map(x -> x.button).collect(Collectors.toList()));
 		assertEquals("Varrock", k.get(2).about);
+		idle.hears = idle2.hears = false;
+		idle.fault = idle2.fault = "Your bank is full.";
+		AcademyFleetCommand.Cause stuck = AcademyFleetCommand.causes(Arrays.asList(idle, idle2)).get(0);
+		assertEquals("a script reads no message: why it is stuck, and a look", Arrays.asList("Varrock. Your bank is full.", "Look"), Arrays.asList(stuck.about, stuck.button));
 		assertEquals("18% health: Dark wizard", AcademyFleetCommand.line(hurt));
 		assertEquals("No word from its AI yet", AcademyFleetCommand.line(c("eve", null, null)));
 		assertArrayEquals(new int[] {1, 4}, AcademyFleetCommand.counts(Arrays.asList(idle, c("eve", "Mining", null), ask, idle2, hurt)));

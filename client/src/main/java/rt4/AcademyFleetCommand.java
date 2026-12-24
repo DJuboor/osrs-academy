@@ -31,6 +31,10 @@ public final class AcademyFleetCommand {
 	/** One character as the feed gives it. */
 	static final class Char {
 		String name, need, line, question, place, foe, skill;
+		/** Why its last action failed; null: it did not. */
+		String fault;
+		/** Whether what the player types is read: by an AI, or a script that listens. */
+		boolean hears = true;
 		boolean here, ai, held;
 		Integer x, y, z, hp, maxHp;
 		long idleNow, silent;
@@ -169,7 +173,8 @@ public final class AcademyFleetCommand {
 			case "quiet":
 				return "Not heard from for " + AcademyFleet.duration(c.silent);
 			case "idle":
-				return "Idle " + AcademyFleet.duration(c.idleNow) + (c.line == null ? "" : ": " + c.line);
+				String why = c.fault != null ? c.fault : c.line;
+				return "Idle " + AcademyFleet.duration(c.idleNow) + (why == null ? "" : ": " + why);
 			default:
 				return c.line != null ? c.line : c.ai ? "No word from its AI yet" : "Played by you";
 		}
@@ -238,7 +243,7 @@ public final class AcademyFleetCommand {
 				continue;
 			}
 			String where = c.place == null ? "" : c.place;
-			String key = c.need + "|" + (c.need.equals("ask") ? c.name : where) + "|" + (c.need.equals("danger") ? c.foe : c.here);
+			String key = c.need + "|" + (c.need.equals("ask") ? c.name : where) + "|" + (c.need.equals("danger") ? c.foe : c.need.equals("idle") ? c.fault + c.hears : c.here);
 			Cause k = by.computeIfAbsent(key, x -> new Cause());
 			k.need = c.need;
 			k.characters.add(c);
@@ -263,8 +268,8 @@ public final class AcademyFleetCommand {
 					break;
 				case "idle":
 					k.title = n + " idle for " + AcademyFleet.duration(k.characters.stream().mapToLong(i -> i.idleNow).max().orElse(0));
-					k.about = who + place;
-					k.button = "Tell...";
+					k.about = who + place + (c.fault == null ? "" : ". " + c.fault);
+					k.button = c.hears ? "Tell..." : "Look";
 					break;
 				default:
 					k.title = n + " not heard from";
@@ -580,6 +585,10 @@ public final class AcademyFleetCommand {
 						open("tell", who, AcademyCharacters.shownName(who.get(0)) + " asks: " + c.characters.get(0).question);
 						break;
 					case "idle":
+						if (!c.characters.get(0).hears) {
+							look(c.characters);
+							break;
+						}
 						selected.clear();
 						selected.addAll(who);
 						open("tell", who, "Tell " + whom(who) + ":");
@@ -965,6 +974,10 @@ public final class AcademyFleetCommand {
 						entry = null;
 						break;
 					case 4:
+						if (fleet.stream().noneMatch(c -> c.hears && selected.contains(c.name))) {
+							say(who.size() == 1 ? "Its script reads no messages" : "Their scripts read no messages");
+							break;
+						}
 						open("tell", who, "Tell " + whom(who) + ":");
 						break;
 					case 5:

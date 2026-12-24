@@ -83,6 +83,11 @@ async def connect():
                     await asyncio.sleep(1)
                     continue
                 data = reply.structured_content or {}
+                if data.get("error") == "paused":  # from the Fleet view: wait for your Resume, then do this again
+                    held = {"state": "paused"}
+                    while held.get("state") == "paused":
+                        held = (await session.call_tool("copilot_wait", {"character": args.get("character"), "maxSeconds": 50})).structured_content or {}
+                    return await call(tool, **args)
                 if data.get("error") or reply.is_error:
                     raise RuntimeError(f"{tool}: {data.get('error', 'failed')} {data.get('message', '')}")
                 return data

@@ -348,6 +348,13 @@ class PlayerMcpTest {
                 order("tell", "keep them")
                 assertEquals(listOf("keep them"), waiting.get()["instructions"], "a message lets it go on")
                 assertNull(row()["question"], "answered")
+                // the same character run by a script that never waits for its player: nothing reads a message
+                TestUtils.getMockPlayer("pmscript").use { s ->
+                    s.details.session = AgentSession("pmscript")
+                    PlayerMcp.scripted.add("pmscript")
+                    try { assertEquals(mapOf("pmscript" to "its script reads no messages"), platform.live.FleetOrders.order("pmscript", listOf("pmscript"), "tell", "hello")["refused"]) }
+                    finally { PlayerMcp.scripted.remove("pmscript") }
+                }
                 order("stop")
                 until { Agents.get("pmheld") == null }
                 assertEquals("stopped by your player: stop playing pmheld", call(token, "login"))

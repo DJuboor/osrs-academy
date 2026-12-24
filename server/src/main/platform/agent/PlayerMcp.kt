@@ -157,6 +157,15 @@ object PlayerMcp {
     /** When [character]'s AI last called, or null when none has since the world started. */
     fun lastCall(character: String): Long? = uses[Live.key(character)]?.last
 
+    /** Why each character's last action failed, in the tool's words; gone with its next one that works. */
+    private val faults = ConcurrentHashMap<String, String>()
+    fun fault(character: String): String? = faults[Live.key(character)]
+
+    /** Scripts that wait for their player's word (copilot_wait while nothing holds them, or `ask`): the rest read no messages. */
+    private val listening = ConcurrentHashMap.newKeySet<String>()
+    /** Whether what [character]'s player types reaches anything that reads it: an AI, or a script that listens. */
+    fun hears(character: String): Boolean = Live.key(character).let { it !in scripted || it in listening }
+
     /** What [account]'s AI last said it is doing (`say`), or null: the agents board's line (platform.live.Watch.board). */
     fun said(account: String): String? = said[Live.key(account)]
 
@@ -199,10 +208,13 @@ object PlayerMcp {
         },
         Tool("copilot_wait","Wait for your player; also what to call when they say \"take my goal\" (it returns the goal they set). They give you goals and messages from the game client (the Co-pilot tab, or /copilot <text>), pause you by clicking, and resume or stop you. Blocks while there is nothing to do (no task, stopped, or paused) for at most maxSeconds, then returns state (running, paused, stopped, none), the goal, the messages typed since your last call, and next: what to do (\"resumed: continue <goal>\" after a pause). Call it when a tool says \"paused\", after copilot_finish to wait for the next goal, and whenever you want to hear from them.",
             mapOf("maxSeconds" to mapOf("type" to "integer", "description" to "default 30, at most 60")), emptyList()) { args ->
-            Copilot.waitOwn(args["player"].toString(), ((args["maxSeconds"] as? Number)?.toLong() ?: 30L).coerceIn(1, 60) * 1000)
+            val k = Live.key(args["player"].toString())
+            if (platform.live.FleetOrders.held(k) == null) listening.add(k) // a held script waits only to be let go
+            Copilot.waitOwn(k, ((args["maxSeconds"] as? Number)?.toLong() ?: 30L).coerceIn(1, 60) * 1000)
         },
         Tool("ask", "Ask your player a question only they can answer (sell or keep it, which quest first). It waits in their Fleet view; their answer comes after a later tool result as \"your player says: \", or from copilot_wait. Carry on meanwhile if you can.",
             mapOf("question" to mapOf("type" to "string", "description" to "the question, one or two short sentences")), listOf("question")) { args ->
+            listening.add(Live.key(args["player"].toString()))
             platform.live.FleetOrders.ask(args["player"].toString(), args["question"].toString())
         },
     )
@@ -762,6 +774,7 @@ object PlayerMcp {
                     c.last = System.currentTimeMillis() // a long call's end is a sign of life too
                     // what their player typed since (/copilot <text>) rides on the result, so the AI hears it mid-turn,
                     // and an AI acting in silence while they watch is asked to tell them what it is doing
+                    if (acts(name)) Live.key(character).let { k -> if (isError) faults[k] = text.orEmpty().take(120) else faults.remove(k) }
                     val reminder = if (!isError && acts(name)) { u.played(character); nudge(character) } else null
                     val heard = if (name == "observe" && given["peek"] == true) emptyList() else Copilot.heard(character) + platform.live.FleetOrders.heard(character)
                     Mcp.reply(ex, 200, Mcp.rpc(id, result(text, isError, code, heard, reminder, if (name == "fight") null else fightNews(character))))
