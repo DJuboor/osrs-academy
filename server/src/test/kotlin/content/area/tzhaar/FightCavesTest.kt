@@ -104,6 +104,21 @@ class FightCavesTest {
         }
     }
 
+    /** A world of shorter ticks (Express, 400 ms) hurries neither his animation nor the fireball: the hit waits for them. */
+    @Test fun onAFasterTickJadsHitStillWaitsForTheFireball() {
+        val was = core.ServerConstants.TICK_MS
+        TestUtils.getMockPlayer("fc-jad-tick").use { p ->
+            fighter(p, Location(3098, 3500, 0))
+            val jad = npc(2745, Location(3100, 3500, 0))
+            try {
+                for ((ms, ticks) in listOf(600L to 4, 400L to 6, 100L to 4)) { // 100: a research world, where programs play by the tick
+                    core.ServerConstants.TICK_MS = ms
+                    assertEquals(ticks, jad.getSwingHandler(true).swing(jad, p, BattleState(jad, p)), "at $ms ms")
+                }
+            } finally { core.ServerConstants.TICK_MS = was; jad.clear() }
+        }
+    }
+
     /** Kiting in the open buys nothing: a player walking in his sight and range is swung at as often as one standing still. */
     @Test fun jadSwingsAsOftenAtAPlayerWalkingInTheOpenAsAtOneStandingStill() {
         val base = Location(2368, 5056, 0) // region 9551, the cave's floor

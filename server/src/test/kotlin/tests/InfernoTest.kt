@@ -27,6 +27,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
 import core.game.world.update.UpdateSequence
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
@@ -199,6 +200,19 @@ class InfernoTest {
 
     /** JalTok-Jad's ranged and magic: the prayer is read 3 ticks after he starts them, as his rock falls or his fireball leaves
      *  him, and they land a tick later. */
+    /** On Express's 400 ms tick a Jad's prayer is read once his fireball leaves (1.8 s on), as at 600 ms, and it lands with its hit. */
+    @Test fun onAFasterTickAJadsPrayerIsReadAsTheFireballLeaves() {
+        val was = core.ServerConstants.TICK_MS
+        val fire = Jal.attack(Inferno.JAD, core.game.node.entity.combat.CombatStyle.MAGIC)!!
+        try {
+            for ((ms, lands, cycles) in listOf(Triple(600L, 4, 90 to 150), Triple(400L, 6, 90 to 140), Triple(100L, 4, 90 to 150))) {
+                core.ServerConstants.TICK_MS = ms
+                assertEquals(lands, fire.lands(5), "at $ms ms")
+                assertEquals(cycles, fire.flight(5), "its fireball's first and last client cycle at $ms ms")
+            }
+        } finally { core.ServerConstants.TICK_MS = was }
+    }
+
     @Test fun jadsPrayerIsReadAsHisRockFallsAndItLandsATickLater() {
         TestUtils.getMockPlayer("inferno-jad-reads").use { p ->
             val r = Inferno.enter(p, 67)

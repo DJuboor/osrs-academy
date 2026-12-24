@@ -60,7 +60,8 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 	private static final int[] MAX_HIT = { 4, 4, 7, 7, 4, 13, 13, 25, 25, 49, 49, 97, 14, 49 };
 
 	/**
-	 * academy: the ticks from Jad's ranged or magic animation to the hit, when the protection prayer is read.
+	 * academy: the 600 ms ticks from Jad's ranged or magic animation to the hit, when the protection prayer is read; a world of
+	 * shorter ticks counts as many more (Scaling.realTicks), as the animation and the fireball take as long there.
 	 */
 	public static final int JAD_HIT_DELAY = 4;
 
@@ -381,7 +382,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 				if (CombatStyle.MELEE.getSwingHandler().canSwing(entity, victim) != InteractionType.NO_INTERACT && RandomFunction.random(10) < 4) {
 					style = CombatStyle.MELEE;
 				} else if (jad) {
-					ticks = JAD_HIT_DELAY; // academy: a fixed telegraph, wherever the player stands
+					ticks = platform.scaling.Scaling.realTicks(JAD_HIT_DELAY); // academy: a fixed telegraph, wherever the player stands
 				} else {
 					ticks += (int) Math.ceil(entity.getLocation().getDistance(victim.getLocation()) * 0.4);
 				}
