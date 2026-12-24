@@ -414,6 +414,15 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return s == null ? null : image(s);
 	}
 
+	/** A prayer's icon as it stands over a head (530's headicons_prayer: 0 melee, 1 missiles, 2 magic) as a new image, or null; on the game thread. */
+	public static java.awt.image.BufferedImage overhead(int prayer) {
+		if (client.js5Archive8 == null || !client.js5Archive8.isFileReady(Sprites.headiconsPrayerId)) {
+			return null;
+		}
+		SoftwareSprite[] all = SpriteLoader.loadSoftwareSprites(Sprites.headiconsPrayerId, client.js5Archive8);
+		return all == null || prayer < 0 || prayer >= all.length || all[prayer] == null ? null : image(all[prayer]);
+	}
+
 	/** A hitsplat's sprite (530's hitmarks: 2 is poison's green) as a new image, or null; on the game thread. */
 	public static java.awt.image.BufferedImage hitmark(int type) {
 		if (client.js5Archive8 == null || !client.js5Archive8.isFileReady(Sprites.hitmarksId)) {
