@@ -248,7 +248,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 
 		val price = when (currency) {
 			// selling items authentically return 10x less tokkul (floored/truncated) than the item's shop price
-			Items.TOKKUL_6529 -> (item.definition.getConfiguration(ItemConfigParser.TOKKUL_PRICE, 1) / 10.0).toInt()
+			Items.TOKKUL_6529 -> (itemDefinition(shopItemId).getConfiguration(ItemConfigParser.TOKKUL_PRICE, 1) / 10.0).toInt() // academy: a note has no price of its own
 			Items.ARCHERY_TICKET_1464 -> -1 // academy: the Ranging Guild's exchange buys nothing: its goods cost coins elsewhere, and tickets are won
 			Items.CASTLE_WARS_TICKET_4067 -> item.definition.getConfiguration(ItemConfigParser.CASTLE_WARS_TICKET_PRICE, 1)
 			Items.PIECES_OF_EIGHT_8951 -> -1 // academy: Honest Jimmy buys nothing

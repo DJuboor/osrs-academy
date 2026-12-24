@@ -208,6 +208,17 @@ class ShopTests {
         Assertions.assertEquals((cost / 10.0).toInt(), testPlayer.inventory[0].amount, "Expected 10 times less for selling than for cost of buying.")
     }
 
+    /** A note carries no Tokkul price of its own: it sells for what the item does. */
+    @Test fun notedOresSellForTheOresTokkul() {
+        val ores = TestUtils.getMockTokkulShop("Ores", Item(Items.ADAMANTITE_ORE_449, 10))
+        testPlayer.setAttribute("shop-cont", ores.getContainer(testPlayer))
+        testPlayer.inventory.add(Item(Items.ADAMANTITE_ORE_449, 1))
+        testPlayer.inventory.add(Item(Item(Items.ADAMANTITE_ORE_449).noteChange, 5))
+        val ore = ores.getSellPrice(testPlayer, 0).second.amount
+        Assertions.assertTrue(ore > 0, "the ore itself pays $ore")
+        Assertions.assertEquals(ore, ores.getSellPrice(testPlayer, 1).second.amount, "noted")
+    }
+
     @Test fun shouldSellUnstockedItemToGeneralStoreAsIronman() {
         testIronman.inventory.add(Item(1511, 1))
         testIronman.setAttribute("shop-cont", general.getContainer(testIronman))
