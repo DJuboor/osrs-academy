@@ -197,7 +197,7 @@ object ManagementEvents {
                     if (was != null && was !== clan) was.leave(p, true) // academy: one channel at a time, also where no client asked to leave first
                     // academy: a refused join (a kick's hour, a rank too low) is no way to talk in it
                     p.communication.clan = if (clan.enter(p)) clan else null
-                    if (p.communication.clan != null) p.removeAttribute(platform.live.GlobalChannel.LEFT)
+                    if (p.communication.clan != null) core.api.removeAttribute(p, platform.live.GlobalChannel.LEFT)
                 }
             }
 
