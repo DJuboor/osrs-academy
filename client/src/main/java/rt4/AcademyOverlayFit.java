@@ -18,7 +18,7 @@ package rt4;
  * Overlays keep clear of each other the same way: a slot's overlay moves left of what the slots before it show.
  */
 public final class AcademyOverlayFit {
-	private static final int RESIZABLE = 746, MINIMAP = 7, TAB_BAR = 24, SIDE_PANEL = 73;
+	private static final int RESIZABLE = 746, MINIMAP = 7, TAB_BAR = 24, CHAT = 70, SIDE_PANEL = 73;
 	/** 746's slots that hold overlays: the walkable overlay (5), the one left of the minimap column (3), the area status (17). */
 	private static final int[] SLOTS = {5, 3, 17};
 	/** The space left between an overlay and the cluster. */
@@ -29,7 +29,7 @@ public final class AcademyOverlayFit {
 		if (InterfaceList.topLevelInterface != RESIZABLE) {
 			return;
 		}
-		int[][] cluster = cluster(), panel = panel();
+		int[][] cluster = cluster(), panel = boxes(SIDE_PANEL, TAB_BAR), corners = boxes(SIDE_PANEL, TAB_BAR, CHAT);
 		// what the slots before this one show: a later slot's overlay keeps clear of them as it does of the cluster
 		// (Clan Wars' "On death" box met the war's panel in a small window)
 		java.util.List<int[]> others = new java.util.ArrayList<>(java.util.Arrays.asList(cluster));
@@ -64,6 +64,7 @@ public final class AcademyOverlayFit {
 			// those of a fixed size move as one, so the panels keep their places to each other
 			java.util.List<Component> inner = new java.util.ArrayList<>();
 			java.util.List<int[]> was = new java.util.ArrayList<>();
+			java.util.List<int[]> boxes = new java.util.ArrayList<>();
 			int[] box = null;
 			for (Component root : group) {
 				if (root == null || root.overlayer != -1 || root.type != 0 || root.hidden || root.dynamicWidthValue == 0 && root.dynamicHeightValue == 0) {
@@ -77,7 +78,11 @@ public final class AcademyOverlayFit {
 					was.add(new int[] {c.x, c.y});
 					InterfaceList.calculatePosition(c, root.height, root.width); // its own place first
 					inner.add(c);
-					box = shown(group, c, holder.x + root.x + c.x, holder.y + root.y + c.y, box);
+					int[] own = shown(group, c, holder.x + root.x + c.x, holder.y + root.y + c.y, null);
+					boxes.add(own);
+					if (own != null) {
+						box = box == null ? own.clone() : union(box, own[0], own[1], own[2], own[3]);
+					}
 				}
 			}
 			if (box != null) {
@@ -85,9 +90,22 @@ public final class AcademyOverlayFit {
 				box[1] -= up;
 				int left = shiftLeft(box, obstacles);
 				box[0] -= left;
-				others.add(box);
+				// panels in opposite corners (Fist of Guthix's, 730: the charges top right, the time bottom left) have no
+				// room to move as one: each then clears what is in its own corner, the chat box too
+				boolean apart = left == 0 && meets(box, obstacles);
+				if (!apart) {
+					others.add(box);
+				}
 				for (int i = 0; i < inner.size(); i++) {
 					Component c = inner.get(i);
+					int[] own = boxes.get(i);
+					if (apart && own != null) {
+						own[1] -= up = shiftUp(own, corners);
+						own[0] -= left = shiftLeft(own, obstacles);
+						others.add(own);
+					} else if (apart) {
+						up = left = 0;
+					}
 					c.y -= up;
 					c.x -= left;
 					moved |= c.x != was.get(i)[0] || c.y != was.get(i)[1];
@@ -137,10 +155,20 @@ public final class AcademyOverlayFit {
 		return y < 0 ? 0 : box[1] - y;
 	}
 
-	/** The side panel and the tabs under it on the canvas (AcademySidePanel places both); the panel's place counts with no tab open too, so an overlay does not jump as tabs open and close. */
-	private static int[][] panel() {
+	/** Whether a box is within GAP of an obstacle. */
+	private static boolean meets(int[] box, int[][] obstacles) {
+		for (int[] o : obstacles) {
+			if (box[0] < o[0] + o[2] + GAP && o[0] < box[0] + box[2] + GAP && box[1] < o[1] + o[3] + GAP && o[1] < box[1] + box[3] + GAP) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Where 746's slots stand on the canvas: the side panel and the tabs under it (AcademySidePanel places both), the chat box. The panel's place counts with no tab open too, so an overlay does not jump as tabs open and close. */
+	private static int[][] boxes(int... slots) {
 		java.util.List<int[]> parts = new java.util.ArrayList<>();
-		for (int id : new int[] {SIDE_PANEL, TAB_BAR}) {
+		for (int id : slots) {
 			Component c = InterfaceList.getComponent(RESIZABLE << 16 | id);
 			if (c != null && c.width > 0 && c.height > 0) {
 				parts.add(new int[] {c.x, c.y, c.width, c.height});

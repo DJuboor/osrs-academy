@@ -129,6 +129,47 @@ public class AcademyOverlayFitTest {
 		}
 	}
 
+	@Test
+	public void panelsInOppositeCornersEachClearTheirOwn() {
+		Component[][] saved = InterfaceList.components;
+		int savedTop = InterfaceList.topLevelInterface;
+		try {
+			InterfaceList.components = new Component[747][];
+			Component[] top = new Component[71];
+			for (int i = 0; i < top.length; i++) {
+				top[i] = part(746, i, -1, 0, 0, 0, 0, 0);
+			}
+			top[5] = part(746, 5, -1, 0, 0, 0, 1000, 700);
+			top[7] = part(746, 7, -1, 0, 780, 0, 220, 186);
+			top[19] = part(746, 19, 746 << 16 | 7, 5, 56, 0, 164, 164); // the minimap's ring
+			top[19].spriteId = 2;
+			top[70] = part(746, 70, -1, 0, 0, 535, 519, 142); // the chat box
+			InterfaceList.components[746] = top;
+			// Fist of Guthix's (730): the charges top right and the time bottom left, under one root the canvas's size
+			Component root = stretched(part(730, 8, -1, 0, 0, 0, 1000, 700));
+			Component charges = part(730, 21, root.id, 0, 488, 7, 512, 334);
+			Component chargesBox = part(730, 9, charges.id, 3, 336, 17, 159, 50);
+			Component time = part(730, 24, root.id, 0, -287, 368, 512, 334);
+			Component timeBox = part(730, 0, time.id, 3, 306, 263, 190, 26);
+			InterfaceList.components[730] = new Component[] {timeBox, chargesBox, root, charges, time};
+			ComponentPointer ptr = new ComponentPointer();
+			ptr.interfaceId = 730;
+			InterfaceList.openInterfaces.put(ptr, 746 << 16 | 5);
+			InterfaceList.topLevelInterface = 746;
+
+			AcademyOverlayFit.update();
+			AcademyOverlayFit.update(); // from their own places again
+			assertEquals(836 - AcademyOverlayFit.GAP, charges.x + 336 + 159); // left of the ring
+			assertEquals(7, charges.y);
+			assertEquals(535 - AcademyOverlayFit.GAP, time.y + 263 + 26); // over the chat box
+			assertEquals(-287, time.x);
+			ptr.unlink();
+		} finally {
+			InterfaceList.components = saved;
+			InterfaceList.topLevelInterface = savedTop;
+		}
+	}
+
 	private static Component stretched(Component c) {
 		c.dynamicWidthValue = 1;
 		c.dynamicHeightValue = 1;
