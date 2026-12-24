@@ -22,7 +22,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 
 | Page | Reads |
 |---|---|
-| `/` | `/api/worlds`: who is playing on all worlds (humans, AI, RL agents, game bots); the player reel; the AI card's tool count in tens; the hiscores, wiki and research cards side by side |
+| `/` | `/api/worlds`: who is playing on all worlds (humans, AI, RL agents, game bots); under the hero, the holiday event running (its last day, its rares and their odds), from a world's `/api/world` `event`, nothing between events; the player reel; the AI card's tool count in tens; the hiscores, wiki and research cards side by side |
 | `/signup` | `/api/name`, `POST /api/signup` (an email is optional); without a signup token it gives the steps to create an account in the client |
 | `/account` | `POST /api/account/login`, `email`, `password`: log in with the game's name and password; the account's characters on every world (each with its delete), recovery email, two-factor (`qr.py` draws its key's code), the computers it is remembered on, password and account deletion |
 | `/forgot`, `/reset?token=`, `/confirm?token=` | `POST /api/account/forgot`, `link`, `reset`, `confirm`: a reset link by mail and the new password; an email's confirmation |

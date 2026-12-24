@@ -308,11 +308,17 @@ enum class EnchantedJewellery(
         return true
     }
 
+    /**
+     * academy: the piece is found where it is now: the teleport takes a few ticks, and in them it can be dragged to another slot,
+     * worn or taken off. What lies in its old slot by then is another item and is left alone.
+     */
     private fun replaceJewellery(player: Player, item: Item, nextJewellery: Item, isEquipped: Boolean) {
-        if (isEquipped) {
-            replaceSlot(player, item.slot, nextJewellery, item, Container.EQUIPMENT)
-        } else {
-            replaceSlot(player, item.slot, nextJewellery)
+        val places = if (isEquipped) listOf(player.equipment, player.inventory) else listOf(player.inventory, player.equipment)
+        for (place in places) {
+            val slot = if (place.get(item.slot)?.id == item.id) item.slot else place.getSlot(item)
+            if (slot < 0) continue
+            place.replace(nextJewellery, slot)
+            return
         }
     }
 

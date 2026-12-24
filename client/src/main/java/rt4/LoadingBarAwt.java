@@ -66,7 +66,7 @@ public class LoadingBarAwt {
 				g.setColor(Color.white);
 				client.mainLoadPrimaryText.drawString(GameShell.canvasHeight / 2 - 26, GameShell.canvasWidth / 2 - client.mainLoadPrimaryText.stringWidth(fontMetrics) / 2, g);
 			}
-			// academy: a phone reaches the world over the tailnet only: when the world has not answered for a while, say what
+			// academy: a phone reaches a world on its owner's network over the tailnet only: when the world has not answered for a while, say what
 			// to look at (with Tailscale off the bar stood at "Connecting to update server" and said nothing)
 			if (AcademyPhone.on && text == LocalizedText.MAINLOAD30) {
 				if (connectingSince == 0) {
@@ -74,7 +74,8 @@ public class LoadingBarAwt {
 				} else if (System.currentTimeMillis() - connectingSince > 6000) {
 					g.setFont(font);
 					g.setColor(new Color(255, 152, 31));
-					String[] hint = {"The world isn't answering.", "It is reached over Tailscale: check that Tailscale is on, on this phone."};
+					String[] hint = {"The world isn't answering.", AcademyLinks.local(GlobalJsonConfig.instance.ip_address)
+						? "It is reached over Tailscale: check that Tailscale is on, on this phone." : "It may be restarting: try again in a few minutes."};
 					for (int i = 0; i < hint.length; i++) {
 						g.drawString(hint[i], GameShell.canvasWidth / 2 - fontMetrics.stringWidth(hint[i]) / 2, GameShell.canvasHeight / 2 + 42 + i * 18);
 					}

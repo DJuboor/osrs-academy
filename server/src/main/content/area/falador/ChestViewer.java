@@ -214,7 +214,7 @@ public final class ChestViewer {
 			if (item == null) {
 				return;
 			}
-			int maximum = player.getInventory().getAmount(item);
+			int maximum = player.getInventory().getAmountHash(item); // academy: copies at another charge are other items (Container.removeHash)
 			if (amount > maximum) {
 				amount = maximum;
 			}
@@ -226,12 +226,12 @@ public final class ChestViewer {
 					return;
 				}
 			}
-			item = new Item(item.getId(), amount);
+			item = new Item(item.getId(), amount, item.getCharge()); // academy: worn as it is
 			if (!item.getDefinition().isTradeable()) {
 				player.getPacketDispatch().sendMessage("You can't add that item to the chest.");
 				return;
 			}
-			if (super.add(item) && player.getInventory().remove(item)) {
+			if (super.add(item) && player.getInventory().removeHash(item, slot, true)) {
 				listener.update(this, null);
 				player.getInventory().update();
 				PartyRoomPlugin.update(0, null);
@@ -259,7 +259,7 @@ public final class ChestViewer {
 					if (i == null) {
 						continue;
 					}
-					if (i != item && i.getId() == item.getId()) {
+					if (i != item && i.getIdHash() == item.getIdHash()) {
 						realAmt++;
 					}
 				}
@@ -267,7 +267,7 @@ public final class ChestViewer {
 			if (amount > realAmt) {
 				amount = realAmt;
 			}
-			item = new Item(item.getId(), amount);
+			item = new Item(item.getId(), amount, item.getCharge());
 			Item add = item;
 			int maxCount = player.getInventory().getMaximumAdd(add);
 			if (amount > maxCount) {
@@ -278,7 +278,7 @@ public final class ChestViewer {
 					return;
 				}
 			}
-			if (super.remove(item)) {
+			if (super.removeHash(item, slot, true)) {
 				player.getInventory().add(add);
 				PacketRepository.send(ContainerPacket.class, new ContainerContext(player, -1, -2, 94, player.getInventory(), false));
 			}

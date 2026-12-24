@@ -205,6 +205,10 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "d", descriptor = "()V")
 	public static void swapBuffers() {
 		try {
+			if (AcademyOffscreen.ON) { // academy: a Mac's frame goes on the canvas as a picture
+				AcademyOffscreen.present(gl);
+				return;
+			}
 			drawable.swapBuffers();
 			readPixels();
 		} catch (@Pc(3) Exception ex) {
@@ -219,6 +223,10 @@ public final class GlRenderer {
 	}
 
 	public static void readPixels() {
+		if (AcademyOffscreen.ON) { // academy
+			AcademyOffscreen.read(gl);
+			return;
+		}
 		// Ensure the pixel buffer is initialized with the correct size
 		if (pixelByteBuffer == null || pixelIntBuffer.capacity() != canvasWidth * canvasHeight) {
 			initializePixelBuffer(canvasWidth, canvasHeight);
@@ -332,6 +340,9 @@ public final class GlRenderer {
 
 	@OriginalMember(owner = "client!tf", name = "h", descriptor = "()V")
 	public static void draw() {
+		if (AcademyOffscreen.ON) { // academy: its picture keeps the last frame
+			return;
+		}
 		@Pc(2) int[] buffers = new int[2];
 		gl.glGetIntegerv(GL2.GL_DRAW_BUFFER, buffers, 0);
 		gl.glGetIntegerv(GL2.GL_READ_BUFFER, buffers, 1);
@@ -353,7 +364,7 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Ljava/awt/Canvas;)V")
 	public static void createAndDestroyContext(@OriginalArg(0) Canvas canvas) {
 		try {
-			if (!canvas.isDisplayable() || AcademyWatch.CAMERA) { // academy: the camera draws in software, and a virtual display's GL may crash here
+			if (!canvas.isDisplayable() || AcademyWatch.CAMERA || AcademyOffscreen.ON) { // academy: the camera draws in software, and a virtual display's GL may crash here
 				return;
 			}
 			GLProfile profile = GLProfile.getDefault();
@@ -514,23 +525,20 @@ public final class GlRenderer {
 			}
 		}
 
-		if (window != null) {
-			if (!window.getLock().isLocked()) {
-				window.lockSurface();
+		if (window != null && !window.getLock().isLocked()) {
+			window.lockSurface();
+		}
+		if (context != null) {
+			GlCleaner.clear(); // GlCleaner
+			try {
+				if (GLContext.getCurrent() == context) {
+					context.release();
+				}
+			} catch (@Pc(17) Throwable ex) {
 			}
-
-			if (context != null) {
-				GlCleaner.clear(); // GlCleaner
-				try {
-					if (GLContext.getCurrent() == context) {
-						context.release();
-					}
-				} catch (@Pc(17) Throwable ex) {
-				}
-				try {
-					context.destroy();
-				} catch (@Pc(21) Throwable ex) {
-				}
+			try {
+				context.destroy();
+			} catch (@Pc(21) Throwable ex) {
 			}
 		}
 
@@ -699,21 +707,26 @@ public final class GlRenderer {
 			}
 			GLProfile profile = GLProfile.get(new String[]{GLProfile.GL3bc, GLProfile.GL2}, true); // academy: macOS has no GL3bc
 			@Pc(8) GLCapabilities capabilities = new GLCapabilities(profile);
-			if (numSamples > 0) {
+			if (numSamples > 0 && !AcademyOffscreen.ON) {
 				capabilities.setSampleBuffers(true);
 				capabilities.setNumSamples(numSamples * 2); // academy: 4 or 8 of them; 16 is past what many cards take
 			}
 			@Pc(18) GLDrawableFactory factory = GLDrawableFactory.getFactory(profile);
-			AWTGraphicsConfiguration config = AWTGraphicsConfiguration.create(canvas.getGraphicsConfiguration(), capabilities, capabilities);
-			window = NewtFactoryAWT.getNativeWindow(canvas, config);
-			if (!window.getLock().isLocked()) {
-				window.lockSurface();
-			}
-			try {
-				drawable = factory.createGLDrawable(window);
+			if (AcademyOffscreen.ON) { // academy
+				drawable = AcademyOffscreen.drawable(factory, capabilities);
 				drawable.setRealized(true);
-			} finally {
-				window.unlockSurface();
+			} else {
+				AWTGraphicsConfiguration config = AWTGraphicsConfiguration.create(canvas.getGraphicsConfiguration(), capabilities, capabilities);
+				window = NewtFactoryAWT.getNativeWindow(canvas, config);
+				if (!window.getLock().isLocked()) {
+					window.lockSurface();
+				}
+				try {
+					drawable = factory.createGLDrawable(window);
+					drawable.setRealized(true);
+				} finally {
+					window.unlockSurface();
+				}
 			}
 			@Pc(29) int swapBuffersAttempts = 0;
 			@Pc(36) int result;
@@ -731,7 +744,7 @@ public final class GlRenderer {
 				}
 				ThreadUtils.sleep(1000L);
 			}
-			if (window.getLock().isLocked()) {
+			if (window != null && window.getLock().isLocked()) {
 				window.unlockSurface();
 			}
 			gl = GLContext.getCurrentGL().getGL2();
@@ -744,6 +757,9 @@ public final class GlRenderer {
 			if (result != 0) {
 				quit();
 				return result;
+			}
+			if (AcademyOffscreen.ON) { // academy
+				AcademyOffscreen.start(gl, numSamples * 2);
 			}
 			initDefaultTexture();
 			initGlState();
@@ -774,6 +790,9 @@ public final class GlRenderer {
 		canvasWidth = width;
 		canvasHeight = height;
 		orthographicActive = false;
+		if (AcademyOffscreen.ON && gl != null) { // academy
+			AcademyOffscreen.fit(gl);
+		}
 	}
 
 	public static int leftMargin;

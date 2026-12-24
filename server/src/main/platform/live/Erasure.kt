@@ -32,6 +32,7 @@ object Erasure {
             part { PlayerMonitor.forget(uid) }
             part { StaffTools.forget(uid) }
         }
+        part { NewAccounts.forget(name) }
         part { Copilot.forget(name) }
         part { FleetOrders.moved(name, null) }
         part { content.system.groupironman.GroupIronman.forget(name) }

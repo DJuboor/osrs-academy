@@ -72,6 +72,7 @@ object Signup {
         val info = UserAccountInfo.createDefault().also { it.username = n; it.password = password }
         if (!GameWorld.authenticator.createAccountWith(info)) return 500 to mapOf("error" to "failed")
         AccountRegister.CREATES.wrong(address); hourly.wrong(address)
+        NewAccounts.made(n, address, "on the website") // told to staff where world.new_account_posts is on
         val mails = if (mail.isNotEmpty() && AccountEmail.on()) Account.first(n, mail, address) else emptyList()
         return 201 to mapOf("ok" to true, "name" to n) + if (mails.isEmpty()) emptyMap() else mapOf("mail" to mails)
     }

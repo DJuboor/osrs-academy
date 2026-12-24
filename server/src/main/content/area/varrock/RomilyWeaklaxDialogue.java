@@ -6,6 +6,7 @@ import core.game.interaction.NodeUsageEvent;
 import core.game.interaction.UseWithHandler;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.link.diary.DiaryType;
+import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.plugin.Initializable;
 import core.game.node.entity.player.Player;
@@ -21,18 +22,32 @@ import core.tools.RandomFunction;
 @Initializable
 public class RomilyWeaklaxDialogue extends DialoguePlugin {
     private enum PieReward {
-        APPLE(Items.APPLE_PIE_2323, 84),
-        REDBERRY(Items.REDBERRY_PIE_2325, 90),
-        MEAT(Items.MEAT_PIE_2327, 96),
-        GARDEN(Items.GARDEN_PIE_7178, 112),
-        FISH(Items.FISH_PIE_7188, 125),
-        ADMIRAL(Items.ADMIRAL_PIE_7198, 387);
+        // by the Cooking level that bakes them, lowest first (academy: she only asks for pies the player can bake)
+        REDBERRY(Items.REDBERRY_PIE_2325, 90, 10),
+        MEAT(Items.MEAT_PIE_2327, 96, 20),
+        MUD(Items.MUD_PIE_7170, 67, 29),
+        APPLE(Items.APPLE_PIE_2323, 84, 30),
+        GARDEN(Items.GARDEN_PIE_7178, 112, 34),
+        FISH(Items.FISH_PIE_7188, 125, 47),
+        ADMIRAL(Items.ADMIRAL_PIE_7198, 387, 70);
 
-        int id, reward;
+        final int id, reward, level;
 
-        PieReward(int id, int reward) {
+        PieReward(int id, int reward, int level) {
             this.id = id;
             this.reward = reward;
+            this.level = level;
+        }
+
+        /** One of the pies a Cooking level of [level] bakes; a redberry pie under them all. */
+        protected static PieReward ask(int level) {
+            int able = 0;
+            for (PieReward pie : values()) {
+                if (pie.level <= level) {
+                    able++;
+                }
+            }
+            return values()[RandomFunction.nextInt(Math.max(1, able))];
         }
 
         protected static PieReward forId(int id) {
@@ -88,7 +103,7 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
 		}
 
         npc("Hello and welcome to my pie shop, how can I help you?");
-        if (pieId != 0 && pieAmt != 0) {
+        if (pieId != 0 && pieAmt > 0) { // academy: an amount below 0 was left by a hand-in of more than asked
             stage = 2;
         } else {
             stage = 0;
@@ -125,7 +140,7 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
                 break;
             case 2:
                 options("I'd like to buy some pies.", "I've got those pies you wanted.", "I'm good thanks.");
-                stage = 1;
+                stage = 3;
                 break;
             case 3:
 
@@ -177,9 +192,9 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
                 stage = 999;
                 break;
             case 50:
-                final int piesInInventory = player.getInventory().getAmount(pieId);
+                final int piesInInventory = Math.min(pieAmt, player.getInventory().getAmount(pieId)); // academy: no more than he asked for
                 final int deficit = pieAmt - piesInInventory;
-                if (piesInInventory == 0) {
+                if (piesInInventory < 1) {
                     npc("Doesn't look like you have any of the", pieAmt + " " + new Item(pieId).getName() + "s I requested.");
                     stage = 999;
                     break;
@@ -191,13 +206,14 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
                     npc("Thank you, if you could bring me the other " + deficit + " that'd", "be great!");
                     player.setAttribute("/save:" + keyAmt, deficit);
                 }
-                player.getInventory().remove(new Item(pieId, piesInInventory));
-                player.getInventory().add(new Item(995, pieReward.reward * piesInInventory));
+                if (player.getInventory().remove(new Item(pieId, piesInInventory))) {
+                    player.getInventory().add(new Item(995, pieReward.reward * piesInInventory));
+                }
                 stage = 999;
                 break;
             case 60:
-            	pieAmt = RandomFunction.random(1, 28);
-            	pieId = PieReward.values()[RandomFunction.nextInt(PieReward.values().length)].id;
+            	pieAmt = RandomFunction.random(4, 29); // academy: 4 to 28
+            	pieId = PieReward.ask(player.getSkills().getStaticLevel(Skills.COOKING)).id;
 				player.setAttribute("/save:" + keyAmt, pieAmt);
 				player.setAttribute("/save:" + keyId, pieId);
                 npc("Great, can you bake me " + pieAmt + " " + new Item(pieId).getName() + "s please.");
