@@ -24,6 +24,7 @@ public final class AcademyHandover {
 	private static long givenUntil, stillUntil;
 	private static Given taken; // on the new client, until it is in the game
 	private static Runnable ready;
+	private static String typed = "";
 
 	private AcademyHandover() {
 	}
@@ -69,7 +70,7 @@ public final class AcademyHandover {
 			done.accept(null);
 			return;
 		}
-		String character = AcademyAccounts.key(Player.usernameInput.toString()), ticket = AcademyLoginToken.handover(GlobalJsonConfig.agentUrl(), character);
+		String character = Player.usernameInput.toString(), ticket = AcademyLoginToken.handover(GlobalJsonConfig.agentUrl(), AcademyAccounts.key(character));
 		if (ticket == null) {
 			done.accept(null);
 			return;
@@ -169,10 +170,16 @@ public final class AcademyHandover {
 		taken = null;
 		Player.password = JagString.of(g.login);
 		AcademyLogin.givenBack(g.givenBack);
-		AcademyChat.line(g.typed);
+		typed = g.typed;
 		for (String[] c : g.chat) {
 			Chat.restore(Integer.parseInt(c[0]), Long.parseLong(c[1]), Integer.parseInt(c[2]), word(c[3]), word(c[4]), word(c[5]));
 		}
+	}
+
+	/** The game is on the screen: the line being typed, which the login's own scripts empty first. On the client's thread. */
+	public static void shown() {
+		AcademyChat.line(typed);
+		typed = "";
 	}
 
 	private static JagString word(String s) {

@@ -203,6 +203,9 @@ public final class Main {
 
 	private static void give(boolean yes) {
 		taking = false;
+		if (yes) {
+			rt4.AcademyHandover.shown();
+		}
 		took(yes);
 		rt4.AcademyRejoin.uncoveredByPage();
 	}
