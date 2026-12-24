@@ -152,7 +152,7 @@ public final class Port {
 			return new String[] {COMPAT, method, desc}; // its own ask a class for its generic supertypes, which TeaVM's do not know
 		}
 		if (owner.equals("net/runelite/client/ui/laf/RuneLiteLAF") && method.equals("setup")) {
-			return new String[] {COMPAT, "noLook", desc}; // the look of Swing's windows, of which there are none
+			return new String[] {COMPAT, "noLook", desc}; // swing/ draws in the look itself
 		}
 		if (owner.startsWith("java/lang/invoke/MethodHandle")) { // a config default's body on the desktop: here AcademyConfigs has it
 			String n = owner.substring(owner.lastIndexOf('/') + 1).replace('$', '_') + "_" + method, to = op == Opcodes.INVOKESTATIC ? desc : "(L" + owner + ";" + desc.substring(1);

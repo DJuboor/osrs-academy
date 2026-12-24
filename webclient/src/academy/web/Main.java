@@ -1,11 +1,8 @@
 package academy.web;
 
 import academy.awt.Host;
-import java.awt.Component;
-import java.awt.event.FocusEvent;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseWheelEvent;
+import java.awt.Canvas;
+import java.awt.Screens;
 import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -82,7 +79,9 @@ public final class Main {
 		if (shown == null || shown.capacity() != w * h * 4) {
 			shown = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
 		}
-		shown.asIntBuffer().put(pixels, 0, w * h);
+		java.nio.IntBuffer into = shown.asIntBuffer();
+		into.put(pixels, 0, w * h);
+		Screens.over(into, w, h);
 		frame(shown, w, h);
 	}
 
@@ -92,19 +91,18 @@ public final class Main {
 			Host.height = b;
 			return;
 		}
-		Component on = rt4.GameShell.canvas;
-		if (on == null) {
+		Canvas game = (Canvas) rt4.GameShell.canvas;
+		if (game == null) {
 			return;
 		}
-		long now = System.currentTimeMillis();
 		if (kind == 0) {
-			on.dispatchEvent(new MouseEvent(on, a, now, e, b, c, f, d == MouseEvent.BUTTON3, d));
+			Screens.mouse(game, a, b, c, d, e, f);
 		} else if (kind == 1) {
-			on.dispatchEvent(new MouseWheelEvent(on, MouseEvent.MOUSE_WHEEL, now, d, a, b, 0, false, MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, c));
+			Screens.wheel(game, a, b, c, d);
 		} else if (kind == 2) {
-			on.dispatchEvent(new KeyEvent(on, a, now, d, b, (char) c));
+			Screens.key(game, a, d, b, (char) c);
 		} else {
-			on.dispatchEvent(new FocusEvent(on, a == 1 ? FocusEvent.FOCUS_GAINED : FocusEvent.FOCUS_LOST));
+			Screens.page(game, a == 1);
 		}
 	}
 

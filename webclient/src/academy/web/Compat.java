@@ -140,8 +140,11 @@ public final class Compat {
 		return context instanceof ParameterizedType ? ((ParameterizedType) context).getActualTypeArguments() : new Type[] {Object.class, Object.class};
 	}
 
+	/** What stands for RuneLite's look (ui/laf): its fonts; swing/ draws in its colours. */
 	public static boolean noLook() {
-		return false;
+		javax.swing.UIManager.put("defaultFont", net.runelite.client.ui.FontManager.getRunescapeFont());
+		javax.swing.UIManager.put("boldFont", net.runelite.client.ui.FontManager.getRunescapeBoldFont());
+		return true;
 	}
 
 	public static boolean isDefault(java.lang.reflect.Method m) {

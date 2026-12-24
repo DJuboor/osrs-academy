@@ -19,7 +19,7 @@ rm -rf target/tools target/jre target/web && mkdir -p target/tools target/jre ta
 javac -nowarn -cp "$teavm" -d target/tools tools/*.java
 mkdir -p target/tools/META-INF/services && echo Reflect > target/tools/META-INF/services/org.teavm.extension.spi.reflection.ReflectionPolicy
 javac -source 8 -target 8 -Xlint:-options -nowarn -encoding UTF-8 -bootclasspath "../ios/target/awt:../ios/target/awt-stubs:$rt" \
-  -cp "target/patched:$teavm:../ios/target/client-ios.jar:$(cat ../ios/target/libs.txt)" -sourcepath jre -d target/web $(find jre src -name '*.java')
+  -cp "target/patched:$teavm:../ios/target/client-ios.jar:$(cat ../ios/target/libs.txt)" -sourcepath jre:swing -d target/web $(find jre swing src -name '*.java')
 for d in java javax; do mv "target/web/$d" target/jre/; done
 all=$(tr ':' '\n' < ../ios/target/libs.txt | grep -v -E '/(lombok|junit|hamcrest|error_prone|checker-qual|jsr305|j2objc|listenablefuture)[^/]*$')
 libs=$(echo "$all" | grep -v -E '/(flatlaf|gluegen|jogl)[^/]*$')
