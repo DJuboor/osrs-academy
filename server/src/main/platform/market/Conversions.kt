@@ -173,7 +173,7 @@ object Conversions {
         for (b in KebbitBoltListener.HuntingBolt.values()) add(Skills.FLETCHING, "bolts ${b.name}", listOf(Item(b.spike)), listOf(Item(b.bolts, KebbitBoltListener.PER_SPIKE)), b.level, KebbitBoltListener.DELAY, xp = b.xp)
         one(Skills.FLETCHING, "grapple", Items.MITHRIL_BOLTS_9142, Items.MITH_GRAPPLE_TIP_9416, to = Items.MITH_GRAPPLE_9418, level = 59, ticks = 3) // GrappleListeners
         one(Skills.FLETCHING, "rope a grapple", Items.MITH_GRAPPLE_9418, Items.ROPE_954, to = Items.MITH_GRAPPLE_9419, level = 59, ticks = 3)
-        for (b in BarbSpearListener.SPEARS) for (made in listOf(b.spearId, b.hastaId)) one(Skills.SMITHING, "barbarian smithing", b.barId, b.logId, to = made, level = b.level, ticks = 4, xp = b.xp)
+        for (b in BarbSpearListener.SPEARS) for (made in listOf(b.spearId, b.hastaId)) one(Skills.SMITHING, "barbarian smithing", b.barId, b.logId, to = made, level = b.level, ticks = 4)
         one(Skills.SMITHING, "dragon sq shield", Items.SHIELD_LEFT_HALF_2366, Items.SHIELD_RIGHT_HALF_2368, to = Items.DRAGON_SQ_SHIELD_1187, level = 60, ticks = 5) // DragonShieldDialogue
         val (hilts, blade) = listOf(11702 to 11694, 11704 to 11696, 11706 to 11698, 11708 to 11700) to 11690 // GodswordDialogue
         add(Skills.SMITHING, "godsword blade", listOf(11710, 11712, 11714).map { Item(it) }, listOf(Item(blade)), 80, 5)

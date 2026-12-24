@@ -29,6 +29,7 @@ class BankedXpTest {
         assertEquals(12.5 * XpRate.of(p, Skills.SMITHING), smelt.xp, 1e-6)
         val body = p.uses(Skills.SMITHING, Items.IRON_BAR_2351).first { it.makes!!.id == Items.IRON_PLATEBODY_1115 }
         assertEquals(5 to 125 * XpRate.of(p, Skills.SMITHING), body.take to body.xp)
+        assertEquals(Items.STEEL_BAR_2353, p.uses(Skills.SMITHING, Items.IRON_ORE_440).first().makes!!.id)
         // a use of the most XP comes first: ranarr is a prayer potion, its vial and snape grass beside it
         val unf = p.uses(Skills.HERBLORE, content.skill.herblore.Herbs.RANARR.product.id).first()
         assertEquals(listOf(Items.VIAL_OF_WATER_227), unf.with.map { it.id })

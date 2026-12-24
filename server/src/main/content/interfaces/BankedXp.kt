@@ -46,7 +46,7 @@ object BankedXp {
         mapOf("name" to u.name, "level" to u.level, "xp" to u.xp, "take" to u.take, "makes" to u.makes?.let { json(it) }, "with" to u.with.map { json(it) }) })
     private fun json(s: Stack) = mapOf("id" to s.id, "name" to s.name, "amount" to s.amount)
 
-    /** The items of [slot] in [bank] and all that can be made of them, each with its uses: those of the player's level first, the most XP an item first, then the most with what its product makes (bones as listed: burying them). */
+    /** The items of [slot] in [bank] and all that can be made of them, each with its uses: those of the player's level first, a quest's own things after the rest, the most XP an item first, then the most with what its product makes (bones as listed: burying them). */
     fun items(player: Player, slot: Int, bank: Map<Int, Int>): List<Entry> {
         val uses = if (slot == Skills.PRAYER) prayer(player) else recipes(player, slot)
         val level = player.skills.getStaticLevel(slot)
@@ -60,7 +60,7 @@ object BankedXp {
         while (open.isNotEmpty()) {
             val id = open.removeFirst()
             if (id in all) continue
-            all[id] = if (slot == Skills.PRAYER) uses.getValue(id) else uses.getValue(id).sortedWith(compareByDescending<Use> { it.level <= level }.thenByDescending { it.xp / it.take }.thenByDescending { total(it) })
+            all[id] = if (slot == Skills.PRAYER) uses.getValue(id) else uses.getValue(id).sortedWith(compareByDescending<Use> { it.level <= level }.thenByDescending { it.makes == null || ItemDefinition.forId(it.makes.id).isTradeable }.thenByDescending { it.xp / it.take }.thenByDescending { total(it) })
             for (u in all.getValue(id)) if (u.makes != null && u.makes.id in uses) open.add(u.makes.id)
         }
         return uses.keys.filter { it in all }.map { Entry(it, name(it), bank[it] ?: 0, all.getValue(it)) }

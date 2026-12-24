@@ -127,8 +127,9 @@ object Recipes {
         val furnace = { platform.scaling.Scaling.smithingTicks(5).toDouble() }
         val smith = { platform.scaling.Scaling.smithingTicks(4).toDouble() }
         for (b in Bar.values()) {
-            addAt(out, "smelt ${b.name}", b.ores.toList(), listOf(b.product), furnace, b.level, Batch.PROCESS, null, skill, b.experience)
-            add("superheat ${b.name}", b.ores.toList(), listOf(b.product), 3, b.level, Batch.PROCESS, arrayOf(Item(Items.NATURE_RUNE_561, 1), Item(Items.FIRE_RUNE_554, 4)), b.experience)
+            val ores = b.ores.sortedBy { it.id == Items.COAL_453 } // steel lists its coal first
+            addAt(out, "smelt ${b.name}", ores, listOf(b.product), furnace, b.level, Batch.PROCESS, null, skill, b.experience)
+            add("superheat ${b.name}", ores, listOf(b.product), 3, b.level, Batch.PROCESS, arrayOf(Item(Items.NATURE_RUNE_561, 1), Item(Items.FIRE_RUNE_554, 4)), b.experience)
         }
         for (b in Bars.values()) addAt(out, "smith ${b.name}", listOf(Item(b.barType.barType, b.smithingType.required)), listOf(Item(b.product, b.smithingType.productAmount)), smith, b.level, Batch.PROCESS, null, skill, b.barType.experience * b.smithingType.required)
         add("CANNONBALL", listOf(Item(Items.STEEL_BAR_2353)), listOf(Item(Items.CANNONBALL_2, 4)), 6, 35, Batch.PROCESS, xp = 25.6)
