@@ -92,12 +92,15 @@ class DaemonheimLobbyTest {
             val bots = Parties.members(g).filter { it.isArtificial }
             assertTrue(bots.isNotEmpty())
             bots.forEach { it.location = person.location }
-            // the leader's climb-down asks the size and difficulty; this is what it starts
-            val d = Dungeoneering.start(listOf(person) + bots) ?: fail("the party went down")
+            // a floor whose first door is open: a random one has now and then only locked doors off its start
+            val s = DungeonSettings(1, 1, DungeonSize.SMALL, 1 + bots.size)
+            fun way(l: DungeonLayout) = l.rooms.firstOrNull { l.parent[it] == l.start && l.doors[it] == Door.Open }
+            val seed = generateSequence(1L) { it + 1 }.first { way(DungeonGenerator.generate(Floors.rules(s) { 1 }, it)) != null }
+            val d = Dungeon(s, listOf(person) + bots, seed).also { it.start() }
             assertTrue(bots.all { Dungeon.of(it) === d }, "the bots with him")
             (d.players).forEach { settle(it) }
             // he goes through a door into the next room; the bots follow him there
-            val next = d.layout.rooms.first { d.layout.parent[it] == d.layout.start && d.layout.doors[it] == Door.Open }
+            val next = way(d.layout)!!
             d.open(next)
             person.location = d.map.tile(next, 7, 7)
             for (i in 0 until 200) { if (bots.all { d.map.roomAt(it.location) == next }) break; TestUtils.advanceTicks(1, false) }
