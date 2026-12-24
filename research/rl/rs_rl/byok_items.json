@@ -24089,9 +24089,9 @@
   "two_handed": false
  },
  "6581": {
-  "budgeted": false,
+  "budgeted": true,
   "name": "Onyx amulet",
-  "price": 120600,
+  "price": 2700000,
   "reqs": {},
   "slot": 2,
   "two_handed": false
