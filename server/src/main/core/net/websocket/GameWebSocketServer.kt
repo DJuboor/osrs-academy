@@ -1,6 +1,7 @@
 package core.net.websocket
 
 import core.api.log
+import core.net.IoEventHandler
 import core.net.IoSession
 import core.tools.Log
 import org.java_websocket.WebSocket
@@ -13,12 +14,14 @@ import org.java_websocket.handshake.ServerHandshakeBuilder
 import org.java_websocket.server.WebSocketServer
 import java.net.InetSocketAddress
 import java.nio.ByteBuffer
+import java.util.Timer
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.concurrent.schedule
 
 /**
- * The browser transport (server.websocket_enabled, off on every world). academy: a frame is at most [MAX_FRAME] bytes (a game
+ * The browser transport (server.websocket_enabled: on where config.yaml's web.play is). academy: a frame is at most [MAX_FRAME] bytes (a game
  * packet is a few KB), and a handshake whose Origin is not in [origins] (server.websocket_origins) is refused, so another
  * site's page can't drive a visitor's browser into the game; a client that sends no Origin (not a browser) is let in.
  */
@@ -48,7 +51,13 @@ class GameWebSocketServer(port: Int, poolSize: Int, private val origins: Set<Str
     }
 
     override fun onOpen(conn: WebSocket, handshake: ClientHandshake) {
-        sessions[conn] = WebSocketIoSession(conn, service)
+        val address = platform.live.Access.address(conn.remoteSocketAddress.address, handshake.getFieldValue("X-Forwarded-For"))
+        // the game port's limits (IoEventHandler): so many connections an address, and so long to log in
+        if (sessions.values.count { it.address == address } >= IoEventHandler.maxPerAddress) {
+            conn.close(CloseFrame.TRY_AGAIN_LATER, "too many connections")
+            return
+        }
+        sessions[conn] = WebSocketIoSession(conn, service, address)
     }
 
     override fun onClose(conn: WebSocket, code: Int, reason: String, remote: Boolean) {
@@ -83,11 +92,18 @@ class GameWebSocketServer(port: Int, poolSize: Int, private val origins: Set<Str
         }
     }
 
+    private val sweeper = Timer("WebSocketSweep", true)
+
     override fun onStart() {
+        sweeper.schedule(5_000L, 5_000L) {
+            val now = System.currentTimeMillis()
+            sessions.values.filter { it.loginOverdue(now) }.forEach { it.disconnect() }
+        }
         log(javaClass, Log.INFO, "WebSocket listener started on port $port.")
     }
 
     override fun stop(timeout: Int, closeMessage: String) {
+        sweeper.cancel()
         super.stop(timeout, closeMessage)
         service.shutdownNow()
     }
