@@ -112,11 +112,12 @@ object RatPits {
         if (other != null && other.player == player) { addItemOrDrop(player, Items.COINS_995, other.stake); waiting.remove(pit) }
         if (other == null && RandomFunction.random(2) == 0) {
             // a second owner may answer: the gambler holds the stake a moment
-            waiting[pit] = Waiting(player, stake, tactic)
+            val mine = Waiting(player, stake, tactic)
+            waiting[pit] = mine
             sendMessage(player, "The gambler calls for anyone with a cat to match your wager of $stake coins.")
             runTask(player, 8) {
-                val w = waiting[pit]
-                if (w != null && w.player == player) { waiting.remove(pit); houseMatch(player, pit, stake, tactic) }
+                // this wager, not a later one
+                if (waiting[pit] === mine) { waiting.remove(pit); houseMatch(player, pit, stake, tactic) }
             }
             return
         }
@@ -126,7 +127,9 @@ object RatPits {
     private fun houseMatch(player: Player, pit: Pit, stake: Int, tactic: Int) {
         val cat = fighter(player, pit) ?: run { addItemOrDrop(player, Items.COINS_995, stake); return }
         sendMessage(player, "The gambler puts his own cat up against yours.")
-        Match(pit, stake, Side(player, cat, tactic), Side(null, null, RandomFunction.random(0, 5))).start()
+        // the gambler's cat is of the same kind and fights the same way, so a bet against the house is even: with tactics drawn at
+        // random, a cat always told to go berserk won about 14% more than it was bet
+        Match(pit, stake, Side(player, cat, tactic), Side(null, null, tactic)).start()
     }
 
     class Side(val player: Player?, val pet: Pet?, val tactic: Int) {
@@ -176,6 +179,7 @@ object RatPits {
                     ticks++
                     for (side in listOf(a, b)) if (!side.out) round(side)
                     val winner = when {
+                        a.kills >= pit.kills && b.kills >= pit.kills -> null // both at once: a draw, not the first owner's
                         a.kills >= pit.kills || b.out && !a.out -> a
                         b.kills >= pit.kills || a.out && !b.out -> b
                         a.out && b.out -> null

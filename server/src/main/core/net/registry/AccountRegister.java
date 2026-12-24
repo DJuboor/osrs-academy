@@ -137,6 +137,7 @@ public class AccountRegister {
 					return;
 				}
 				CREATES.wrong(counted); // counted as made: Guesses keeps a rolling count per address
+				platform.live.NewAccounts.made(name, session.getAddress(), "in the game client"); // academy: told to staff where world.new_account_posts is on
 				GameWorld.getPulser().submit(new Pulse() {
 					@Override
 					public boolean pulse() {

@@ -59,6 +59,38 @@ async function worlds() {
         online.innerHTML = '<dl>' + KINDS.map(([k, name]) => `<dt>${name}</dt><dd>${fmt(sum(k))}</dd>`).join('') + '</dl>';
         online.hidden = false;
     }
+    if (page === 'home') holiday(on.map(w => w.event).filter(Boolean));
+}
+
+// ---- the holiday event (home, under the hero): the one running on a world, with its rares and how they are found; between
+// events a quiet line with the next one. Nothing where no world has its holiday seasons on (world.holiday_seasons). HOLIDAY: what else each holiday
+// has. The site's CSP takes no style attributes, so the drawing is all site.css's ----
+const HOLIDAY = {
+    halloween: 'Holiday visitors may also appear while you play. Diango in Draynor Village has the Halloween outfits for everyone who takes part.',
+    christmas: 'Training also earns Christmas presents, and holiday visitors may appear while you play. Diango in Draynor Village has the Christmas outfits for everyone who takes part.',
+    easter: 'Hunt for Easter eggs around the world too. Diango in Draynor Village has the Easter outfits for everyone who takes part.',
+};
+const dayOf = iso => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+let holidayShown = '';
+function holiday(events) {
+    const e = events.find(x => x.on) || events[0], key = JSON.stringify(e || null);
+    if (key === holidayShown) return; // asked every 30 s: drawn again only when it changed
+    holidayShown = key;
+    $('#event')?.remove();
+    if (!e || !HOLIDAY[e.season]) return;
+    const box = document.createElement('section');
+    box.id = 'event';
+    box.className = `panel event ${e.on ? 'on ' + e.season : 'quiet'}`;
+    if (!e.on) box.innerHTML = `<h2>No event right now</h2><p>${e.starts ? `The next one is ${esc(e.title)}, from ${dayOf(e.starts)}.` : `The next one is ${esc(e.title)}.`}</p>`;
+    else {
+        const rare = r => `<li><img src="/sprite/item/${Number(r.id)}.png" alt="" width="36" height="32"><b>${esc(r.name)}</b><span>1 in ${fmt(Number(Number(r.oneIn).toPrecision(3)))}</span></li>`;
+        box.innerHTML = `<div class="ev-lights" aria-hidden="true">${'<i></i>'.repeat(24)}</div><div class="ev-drift" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
+            <p class="ev-now">Happening now</p><h2>${esc(e.title)} event</h2>${e.until ? `<p class="ev-until">On until ${dayOf(e.until)}</p>` : ''}
+            <div class="ev-rares"><h3>Ultra rares you can find</h3><p>Train any skill. Every minute you gain experience is one roll, and this event is the only way to find them.</p>
+            <ul>${e.rares.map(rare).join('')}</ul><p class="ev-odds">About this chance for each minute of training.</p></div>
+            <p class="ev-more">${esc(HOLIDAY[e.season])}</p>`;
+    }
+    $('.hero').after(box);
 }
 if ($('#worlds') || $('#online')) { worlds(); setInterval(worlds, 30000); }
 
@@ -1674,7 +1706,7 @@ function admin() {
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'visitors'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : may('attention') ? 'attention' : 'visitors'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));
