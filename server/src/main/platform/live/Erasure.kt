@@ -32,6 +32,7 @@ object Erasure {
             part { PlayerMonitor.forget(uid) }
             part { StaffTools.forget(uid) }
         }
+        part { NewAccounts.forget(name) }
         part { Copilot.forget(name) }
         part { content.system.groupironman.GroupIronman.forget(name) }
         for ((f, keys) in lines()) part { without(f, name, keys) }

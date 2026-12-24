@@ -449,4 +449,22 @@ class HolidaySeasonsTest {
             frost.terminate()
         }
     }
+
+    /** What the website's home page says: the event running with its last day and rares, or the next one; nothing with the setting off. */
+    @Test fun theWebsiteIsToldTheEventItsRaresOrTheNextOne() {
+        Seasons.day = dec
+        val view = Seasons.view()!!
+        assertEquals(listOf("christmas", true, "2026-12-31"), listOf(view["season"], view["on"], view["until"]))
+        val rares = (view["rares"] as List<*>).map { it as Map<*, *> }
+        assertEquals(Seasons.RARES[Season.CHRISTMAS]!!.table.map { it.item }, rares.map { it["id"] })
+        assertEquals(200_001L, rares.first { it["id"] == Items.SANTA_HAT_1050 }["oneIn"])
+        for ((day, next, starts) in listOf(Triple(june, "halloween", "2027-10-17"), Triple(LocalDate.of(2027, 11, 8), "christmas", "2027-12-01"), Triple(LocalDate.of(2027, 1, 1), "easter", "2027-04-01"))) {
+            Seasons.day = day
+            assertEquals(mapOf("season" to next, "title" to next.replaceFirstChar { it.uppercase() }, "on" to false, "starts" to starts), Seasons.view())
+        }
+        Seasons.day = oct
+        assertEquals("2026-11-07", Seasons.view()!!["until"])
+        ServerConstants.HOLIDAY_SEASONS = false
+        assertNull(Seasons.view())
+    }
 }

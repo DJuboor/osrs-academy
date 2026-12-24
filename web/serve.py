@@ -269,6 +269,7 @@ REPLAY_TIMEOUT = 30.0  # seconds a world gets to send a replay: a team game's is
 # who plays a world, as its /api/world `actors` counts them (platform/live/Actor.kt): humans (each person once), AI, RL
 # agents and game bots
 KINDS = ("humans", "ai", "rl", "bots")
+SEASONS = ("halloween", "christmas", "easter")  # the holiday events a world may run (content.event.holiday.Seasons)
 # where a proxy in front of this server may sit: this machine and the home network (never ipaddress.is_private, which
 # also takes the documentation and other reserved ranges)
 PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
@@ -485,6 +486,19 @@ def fetch_gz(url: str) -> tuple[int, bytes]:
             return r.status, body if r.headers.get("Content-Encoding") == "gzip" else gzip.compress(body, 6)
     except HTTPError as e:
         return e.code, b""
+
+
+def holiday(e) -> dict | None:
+    """A world's holiday event as the home page shows it (/api/world's event: content.event.holiday.Seasons.view, there only
+    with world.holiday_seasons on): the season running, its last day and its rares, or the next one and its first day."""
+    if not isinstance(e, dict) or e.get("season") not in SEASONS:
+        return None
+    day = lambda k: {k: str(e[k])} if re.fullmatch(r"\d{4}-\d\d-\d\d", str(e.get(k))) else {}
+    row = {"season": e["season"], "title": str(e.get("title") or e["season"].title())[:40], "on": bool(e.get("on"))}
+    if not row["on"]:
+        return {**row, **day("starts")}
+    return {**row, **day("until"), "rares": [{"id": int(r["id"]), "name": str(r["name"])[:60], "oneIn": int(r["oneIn"])}
+                                             for r in e.get("rares") or []]}
 
 
 class Site:
@@ -762,6 +776,8 @@ class Site:
                 a = d.get("actors") or {}
                 row.update(online=True, players=int(d.get("players", 0)), status="updating" if d.get("updating") else "online",
                            kinds={k: int(a.get(k, 0)) for k in KINDS})
+                if event := holiday(d.get("event")):
+                    row["event"] = event
                 if d.get("tickMs"):
                     row["tickMs"] = int(d["tickMs"])  # the world's tick: the map walks its players at that pace
             except Exception as e:  # down or restarting: listed as offline, or as updating while a ship runs

@@ -127,7 +127,18 @@ public abstract class BurdenBeast extends Familiar {
 		}
 		Container to = withdraw ? owner.getInventory() : container;
 		Container from = withdraw ? container : owner.getInventory();
-		int fromAmount = from.getAmount(item);
+		// academy: only what is there now moves. An amount prompt answers after the item it was opened on may have moved, and copies
+		// at another charge are other items (Container.removeHash), so nothing is made and nothing worn comes back mended
+		int slot = item.getSlot();
+		Item held = from.get(slot);
+		if (held == null || held.getIdHash() != item.getIdHash()) {
+			slot = item.getDefinition().isStackable() ? from.getSlot(item) : from.getSlotHash(item);
+			held = from.get(slot);
+		}
+		if (held == null) {
+			return;
+		}
+		int fromAmount = from.getAmountHash(held);
 		if (amount > fromAmount) {
 			amount = fromAmount;
 		}
@@ -143,16 +154,9 @@ public abstract class BurdenBeast extends Familiar {
 			}
 			return;
 		}
-		if (!item.getDefinition().isStackable() && item.getSlot() > -1) {
-			from.replace(null, item.getSlot());
-			to.add(new Item(item.getId(), 1));
-			amount--;
-		}
-		if (amount > 0) {
-			item = new Item(item.getId(), amount);
-			if (from.remove(item)) {
-				to.add(item);
-			}
+		Item moved = new Item(held.getId(), amount, held.getCharge());
+		if (from.removeHash(moved, slot, true)) {
+			to.add(moved);
 		}
 	}
 

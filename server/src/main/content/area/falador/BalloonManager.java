@@ -280,7 +280,7 @@ public final class BalloonManager extends OptionHandler {
 			if (item == null) {
 				return null;
 			}
-			if (PartyRoomPlugin.getPartyChest().remove(item)) {
+			if (PartyRoomPlugin.getPartyChest().removeHash(item, PartyRoomPlugin.getPartyChest().getSlotHash(item), true)) { // academy: this one, at its own charge
 				final Item dropItem;
 				int newamt;
 				if (item.getAmount() > 1) {
