@@ -104,6 +104,29 @@ class StrykewyrmTest {
         }
     }
 
+    @Test fun aWyrmKilledAsItBurrowsStillCountsAsTheWyrm() {
+        for (tunnelling in listOf(false, true)) {
+            val mound = mound()
+            val p = slayer("wyrm-dig-$tunnelling", null)
+            SlayerManager().login(p)
+            SlayerManager.getInstance(p).also { it.task = Tasks.DESERT_STRYKEWYRMS; it.amount = 10 }
+            try {
+                InteractionListeners.run(mound.id, IntType.NPC, "investigate", p, mound)
+                TestUtils.advanceTicks(3, false)
+                Strykewyrms.dig(mound, p, Strykewyrms.kind(mound.id)!!)
+                TestUtils.advanceTicks(if (tunnelling) Strykewyrms.BURROW_TICKS + 1 else 1, false)
+                assertEquals(if (tunnelling) Strykewyrms.DESERT_MOUND else DESERT_WYRM, mound.id)
+                mound.skills.lifepoints = 0
+                core.game.node.entity.combat.DeathTask.startDeath(mound, p)
+                TestUtils.advanceTicks(20, false)
+                assertEquals(DESERT_WYRM, mound.id, "it dies as the wyrm")
+                assertEquals(9, SlayerManager.getInstance(p).amount, "the kill counts off the task")
+            } finally {
+                p.close(); mound.clear()
+            }
+        }
+    }
+
     @Test fun aWyrmLeftAloneBurrowsBackHealed() {
         val mound = mound()
         val p = slayer("wyrm-left", Tasks.DESERT_STRYKEWYRMS)
