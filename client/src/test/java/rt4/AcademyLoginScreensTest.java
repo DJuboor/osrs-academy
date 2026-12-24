@@ -69,6 +69,20 @@ public class AcademyLoginScreensTest {
 		assertNull(AcademyLogin.pendingName);
 	}
 
+	/** The line a phone's keyboard must leave in sight is the one being typed on, field by field. */
+	@Test
+	public void theTypedLineFollowsTheField() {
+		AcademyLogin.screen = AcademyLogin.CREATE;
+		AcademyLogin.field = 0;
+		int name = AcademyLogin.typedLine();
+		assertEquals(BOX_Y + 57, name);
+		AcademyLogin.field = 2;
+		assertEquals("the third field", name + 44, AcademyLogin.typedLine());
+		AcademyLogin.field = 0;
+		AcademyLogin.screen = AcademyLogin.HOME;
+		assertEquals("nothing is typed there", -1, AcademyLogin.typedLine());
+	}
+
 	/** Its button names the account's own choice before the list has come, and one that exists after. */
 	@Test
 	public void welcomeBackNamesACharacterTheAccountHas() {
