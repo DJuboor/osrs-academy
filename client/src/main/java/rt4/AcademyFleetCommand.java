@@ -528,8 +528,14 @@ public final class AcademyFleetCommand {
 		return (needsOpen != null ? needsOpen : !narrow) && counts(fleet)[1] > 0;
 	}
 
+	/** The rows and the box "Needs you" last drew. */
+	private static List<Cause> needsHeld;
+	private static int[] needsBox = new int[4];
+
 	private static void needs(List<Char> all, boolean narrow) {
-		List<Cause> causes = causes(all);
+		// under the mouse the rows stay where they are, so a press lands on the button that was there; a click lets them go
+		List<Cause> causes = needsHeld != null && over(needsBox) ? needsHeld : causes(all);
+		needsHeld = causes;
 		if (causes.isEmpty()) {
 			return;
 		}
@@ -554,6 +560,7 @@ public final class AcademyFleetCommand {
 			w = 160;
 			h = 26;
 		}
+		needsBox = new int[] {x, y, w, h};
 		panel(x, y, w, h);
 		b.renderLeft(JagString.of("Needs you"), x + 10, y + (open ? 21 : 18), ORANGE, 0);
 		p.renderRight(JagString.of(open ? "Hide" : need + "  Show"), x + w - 10, y + (open ? 21 : 18), YELLOW, 0);
@@ -911,10 +918,10 @@ public final class AcademyFleetCommand {
 		if (n[1] > 0) {
 			f.renderLeft(JagString.of(need), x + w + f.getStringWidth(JagString.of(working)) + 8, by + 21, ORANGE, 0);
 		}
-		barBoxes.clear();
-		barActs.clear();
 		banded = right - end < ORDERS_W;
-		if (!banded) {
+		if (!banded) { // else the band, drawn before the bar, has them
+			barBoxes.clear();
+			barActs.clear();
 			orders(right, by + 3, end + 12);
 		}
 	}
@@ -928,6 +935,8 @@ public final class AcademyFleetCommand {
 
 	/** The orders on a band over the bar, while something is selected and the bar has no room. */
 	private static void band(List<Char> all) {
+		barBoxes.clear();
+		barActs.clear();
 		boolean on = banded && (!selected.isEmpty() || System.currentTimeMillis() - saidAt < SAID_MS);
 		bandY = on ? map[1] + map[3] - 34 : -1;
 		if (!on) {
@@ -937,8 +946,6 @@ public final class AcademyFleetCommand {
 		AcademyFleetBank.ground(map[0], bandY, map[2], 34);
 		AcademyFleet.fill(map[0], bandY, map[2], 1, LIGHT);
 		hit(new int[] {map[0], bandY, map[2], 34}, () -> { });
-		barBoxes.clear();
-		barActs.clear();
 		orders(map[0] + map[2] - 4, bandY + 4, map[0] + 6);
 	}
 
@@ -1046,6 +1053,7 @@ public final class AcademyFleetCommand {
 
 	/** A left press: a button, else on the map where to send, or a box begun. */
 	static void click(int x, int y) {
+		needsHeld = null;
 		for (int i = 0; i < barBoxes.size(); i++) {
 			if (in(barBoxes.get(i), x, y)) {
 				barActs.get(i).run();
