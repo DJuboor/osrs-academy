@@ -128,6 +128,10 @@ public final class RuneCraftPulse extends SkillPulse<Item> {
             sendMessage(player, "You need a Runecrafting level of at least " + rune.getLevel() + " to craft this rune.");
             return false;
         }
+        // academy: essence held only as notes
+        if (platform.scaling.Batching.refuse(player, altar.isOurania() || combination || !rune.isNormal() ? new int[] { PURE_ESSENCE.getId() } : new int[] { PURE_ESSENCE.getId(), RUNE_ESSENCE.getId() })) {
+            return false;
+        }
         if (combination && amountInInventory(player, PURE_ESSENCE.getId()) == 0) {
             sendMessage(player, "You need pure essence to craft this rune.");
             return false;

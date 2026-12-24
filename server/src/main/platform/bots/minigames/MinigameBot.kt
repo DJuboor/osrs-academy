@@ -133,8 +133,8 @@ class MinigameBot(val player: Player, profile: BotProfile) {
      * ([IDLE_STAND] ticks apart), never across the area. A bot well away from it walks over at once.
      */
     fun idleAround(centre: Location, radius: Int) {
-        val there = near(centre, radius + IDLE_REACH)
-        if (there && !idleStepDue()) return
+        if (near(centre, radius + IDLE_REACH) && !idleStepDue()) return
+        val there = near(centre, radius) // a little outside it, every step from there would miss it: it walks in
         fun r(d: Int) = Random.nextInt(-d, d + 1)
         // a tile one can stand on: one in a wall or under a table had the pathfinder search the whole area for a way to
         // it, for every idle bot in a lobby, most of a bot-heavy tick

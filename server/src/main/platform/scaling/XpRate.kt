@@ -17,6 +17,9 @@ class XpRate : LoginListener {
     companion object {
         const val VARP = 3458
 
+        /** What [player]'s XP in [skill] is multiplied by, as Skills.getExperienceMod does for an action. */
+        fun of(player: Player, skill: Int): Double = player.skills.experienceMultiplier * ServerConstants.XP_MULTIPLIER * Scaling.skillXp(skill)
+
         @JvmStatic
         fun send(player: Player) {
             setVarp(player, VARP, (player.skills.experienceMultiplier * ServerConstants.XP_MULTIPLIER * 100).roundToInt())

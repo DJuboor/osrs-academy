@@ -72,7 +72,8 @@ class DoughMakingListener : InteractionListener {
                             return@runTask
                         }
 
-                        if (removeItem(player!!, waterContainer) && removeItem(player!!, flourContainer)) {
+                        val inputs = listOf(Item(waterContainer.id), Item(flourContainer.id))
+                        if (platform.scaling.Batching.ready(player!!, inputs) && removeItem(player!!, waterContainer) && removeItem(player!!, flourContainer)) { // academy: a set from noted ones
                             addItem(player!!, selectedDoughProduct.itemId)
                             player!!.dispatch(ResourceProducedEvent(selectedDoughProduct.itemId, 1, player!!))
 
@@ -80,6 +81,9 @@ class DoughMakingListener : InteractionListener {
                             addItem(player!!, emptyWaterContainerId)
 
                             addItem(player!!, Items.EMPTY_POT_1931)
+                            // academy: a batch an action from a batch of sets, each one's pot and water container given back
+                            val more = platform.scaling.Batching.processBatch(player!!, inputs, selectedDoughProduct.itemId, 1, byproduct = emptyWaterContainerId)
+                            platform.scaling.Batching.give(player!!, Items.EMPTY_POT_1931, more)
 
                             sendMessage(
                                 player!!,

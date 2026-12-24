@@ -36,17 +36,17 @@ class BarbSpearPulse(
             return false
         }
 
-        if (!inInventory(player, spearEntry.barId)) {
+        if (platform.scaling.Batching.held(player, spearEntry.barId) < 1) { // academy: noted ones too
             sendDialogue(player, "You don't have the required bar to make this.")
             return false
         }
 
-        if (!inInventory(player, spearEntry.logId)) {
+        if (platform.scaling.Batching.held(player, spearEntry.logId) < 1) {
             sendDialogue(player, "You need some wood to make the shaft of this weapon.")
             return false
         }
 
-        return true
+        return platform.scaling.Batching.ready(player, Item(spearEntry.barId), Item(spearEntry.logId)) // academy: a set from noted ones
     }
 
     override fun animate() {
@@ -69,6 +69,7 @@ class BarbSpearPulse(
 
         val productId = if (isHasta) spearEntry.hastaId else spearEntry.spearId
         addItem(player, productId)
+        platform.scaling.Batching.process(player, listOf(Item(spearEntry.barId), Item(spearEntry.logId)), productId, 1) // academy: a batch an action from a batch of sets
         rewardXP(player, Skills.SMITHING, spearEntry.xp)
         sendMessage(player, "You make a ${ItemDefinition.forId(productId).name}.")
 

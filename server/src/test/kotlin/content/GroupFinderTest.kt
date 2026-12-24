@@ -6,6 +6,7 @@ import content.system.groupfinder.GroupFinder
 import content.system.groupfinder.GroupFinder.Kind
 import content.system.groupfinder.GroupFinderWindow
 import content.system.groupfinder.Match
+import content.system.groupfinder.PartyStatus
 import content.system.groupfinder.RlMembers
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.Rights
@@ -663,4 +664,34 @@ class GroupFinderTest {
     }
 
     private fun assertNotSame(a: Any?, b: Any?, message: String) = org.junit.jupiter.api.Assertions.assertNotSame(a, b, message)
+
+    /** The Party Panel's answer: the whole group's hitpoints and prayer wherever they are, a varp counting each change,
+     *  to its members alone and only while the group lasts. */
+    @Test fun aGroupIsToldEachOthersHitpointsAndPrayer() {
+        val leader = person("gf_hp1"); val far = person("gf_hp2"); val stranger = person("gf_hp3")
+        val g = GroupFinder.create(leader, graardor, size = 3)!!
+        assertNull(GroupFinder.join(far, g))
+        far.location = Location.create(2850, 5300, 2)
+        fun told(p: Player) = (org.json.simple.JSONValue.parse(PartyStatus.answer(p.name)) as Map<*, *>)["members"] as List<*>
+        fun count(p: Player) = core.api.getVarp(p, PartyStatus.VARP_CHANGED)
+        GroupFinder.tick()
+        val before = count(leader)
+        assertTrue(before > 0)
+        GroupFinder.tick()
+        assertEquals(before, count(leader), "nothing changed, nothing sent")
+        far.skills.lifepoints = 3
+        GroupFinder.tick()
+        assertEquals(before + 1, count(leader))
+        val other = told(leader)[1] as Map<*, *>
+        assertEquals(listOf(3L, far.skills.maximumLifepoints.toLong(), "away"), listOf(other["hp"], other["maxHp"], other["where"]))
+        far.location = Location.create(3222, 3218, 1)
+        GroupFinder.tick()
+        assertEquals("floor", (told(leader)[1] as Map<*, *>)["where"])
+        assertEquals(2, told(far).size)
+        assertEquals(0, told(stranger).size)
+        assertEquals(0, count(stranger))
+        GroupFinder.end(g, "")
+        assertEquals(0, told(leader).size)
+        assertEquals(0, count(leader))
+    }
 }

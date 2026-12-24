@@ -14,6 +14,7 @@ import core.api.getAttribute
 import core.api.setAttribute
 import core.api.rewardXP
 import core.api.sendDialogue
+import core.game.node.item.Item
 import org.rs09.consts.Items
 
 /**
@@ -61,6 +62,7 @@ class BarbarianMixListener : InteractionListener {
             return false
         }
         addItem(player, potion.getProduct()) //Add output potion
+        platform.scaling.Batching.process(player, listOf(Item(potion.getItem()), Item(egg.id)), potion.getProduct(), 1) // academy: a batch an action from a batch of sets
         rewardXP(player, Skills.HERBLORE, potion.getExp()) //Add exp
         sendMessage(player, "You combine your potion with the fish eggs.")
         // Progress Barbarian training if this is your first attack mix

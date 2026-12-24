@@ -92,7 +92,7 @@ class ConstructionInterface : InterfaceListener {
                         }
                         if (!platform.scaling.Scaling.freeConstruction && !player.inventory.containsItems(*deco.items)) { // No clean ContentAPI substitute for this; academy: free_construction
                             closeInterface(player)
-                            sendMessage(player, "You don't have the right materials.")
+                            if (deco.items.none { platform.scaling.Batching.refuse(player, it.id) }) sendMessage(player, "You don't have the right materials.") // academy: planks held only as notes
                             return@on true
                         }
                         for (tool in deco.tools) {

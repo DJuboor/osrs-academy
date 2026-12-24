@@ -53,7 +53,7 @@ public final class StuddedArmourPlugin extends UseWithHandler {
 
 			@Override
 			public int getAll(int index) {
-				return player.getInventory().getAmount(STEEL_STUDS);
+				return Math.min(platform.scaling.Batching.held(player, armour.getItem().getId()), platform.scaling.Batching.held(player, STEEL_STUDS.getId())); // academy: noted ones too
 			}
 
 			@Override
@@ -62,7 +62,7 @@ public final class StuddedArmourPlugin extends UseWithHandler {
 			}
 
 		};
-		if (player.getInventory().getAmount(armour.getItem()) == 1) {
+		if (platform.scaling.Batching.held(player, armour.getItem().getId()) == 1) {
 			handler.create(1, 0);
 		} else {
 			handler.open();
@@ -206,11 +206,11 @@ public final class StuddedArmourPlugin extends UseWithHandler {
 				player.getPacketDispatch().sendMessage("You need a Crafting level of at least " + armour.getLevel() + " to do this.");
 				return false;
 			}
-			if (!player.getInventory().containsItem(STEEL_STUDS)) {
+			if (platform.scaling.Batching.held(player, STEEL_STUDS.getId()) < 1) {
 				player.getPacketDispatch().sendMessage("You need studs in order to make studded armour.");
 				return false;
 			}
-			if (!player.getInventory().containsItem(armour.getItem())) {
+			if (!platform.scaling.Batching.ready(player, armour.getItem(), STEEL_STUDS)) { // academy: a set from noted ones
 				return false;
 			}
 			return true;
@@ -230,6 +230,7 @@ public final class StuddedArmourPlugin extends UseWithHandler {
 			}
 			if (player.getInventory().remove(armour.getItem(), STEEL_STUDS)) {
 				player.getInventory().add(armour.getStudded());
+				platform.scaling.Batching.process(player, java.util.List.of(armour.getItem(), STEEL_STUDS), armour.getStudded().getId(), 1); // academy: a batch an action from a batch of sets
 				player.getSkills().addExperience(Skills.CRAFTING, armour.getExperience(), true);
 				player.getPacketDispatch().sendMessage("You make a " + armour.getStudded().getName().toLowerCase() + ".");
 			}

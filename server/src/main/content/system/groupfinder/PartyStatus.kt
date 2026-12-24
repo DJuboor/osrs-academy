@@ -1,0 +1,54 @@
+package content.system.groupfinder
+
+import core.api.getVarp
+import core.api.setVarp
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+import core.game.world.map.MapDistance
+import org.json.simple.JSONValue
+import platform.live.Live
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.ceil
+
+/**
+ * What a group's members are told of each other for the client's Party Panel: name, hitpoints and prayer (now and most),
+ * and whether they are near, on another floor or away. Looked at every tick a group exists (GroupFinder.tick); when a
+ * member's answer differs from the last, varp [VARP_CHANGED] counts up and their client reads it (GET /api/client/party,
+ * their own route). A member is only ever told of their own group.
+ */
+object PartyStatus {
+    /** Counts the answer's changes, from 1; 0 outside a group. The client's PartyPanelPlugin.CHANGED. */
+    const val VARP_CHANGED = 3989
+    private const val EMPTY = """{"members":[]}"""
+
+    /** Each member's answer by their key, read off the game thread. */
+    private val answers = ConcurrentHashMap<String, String>()
+
+    fun answer(player: String): String = answers[Live.key(player)] ?: EMPTY
+
+    fun tick(g: GroupFinder.Group) {
+        val players = g.members.mapNotNull { it.player }
+        for (m in g.members) {
+            val p = m.player ?: continue
+            if (m.bot) continue
+            val answer = JSONValue.toJSONString(mapOf("members" to players.map { status(it, p) }))
+            if (answers.put(Live.key(p), answer) != answer) setVarp(p, VARP_CHANGED, getVarp(p, VARP_CHANGED) % 1_000_000 + 1)
+        }
+    }
+
+    /** [p] is in no group. */
+    fun gone(p: Player) {
+        answers.remove(Live.key(p))
+        setVarp(p, VARP_CHANGED, 0)
+    }
+
+    private fun status(p: Player, seenBy: Player) = mapOf(
+        "name" to core.tools.StringUtils.formatDisplayName(p.username),
+        "hp" to p.skills.lifepoints, "maxHp" to p.skills.maximumLifepoints,
+        "prayer" to ceil(p.skills.prayerPoints).toInt(), "maxPrayer" to p.skills.getStaticLevel(Skills.PRAYER),
+        "where" to when {
+            maxOf(Math.abs(p.location.x - seenBy.location.x), Math.abs(p.location.y - seenBy.location.y)) > MapDistance.RENDERING.distance -> "away"
+            p.location.z != seenBy.location.z -> "floor"
+            else -> "here"
+        })
+}

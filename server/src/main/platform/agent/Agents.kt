@@ -358,6 +358,11 @@ class AgentLayer : TickListener, StartupListener {
             platform.live.Http.json(ex, Agents.onGame { Repository.getPlayerByName(name)?.let { platform.agent.nav.RoutePreview.drawn(it) } ?: emptyMap() }
                 .get(5, java.util.concurrent.TimeUnit.SECONDS))
         }
+        // the client's Party Panel: the hitpoints and prayer of the player's own Group Finder group
+        Mcp.context("/api/client/party") { ex ->
+            val player = platform.live.Http.query(ex)["player"] ?: ""
+            if (platform.live.Access.requirePlayer(ex, player)) platform.live.Http.jsonText(ex, content.system.groupfinder.PartyStatus.answer(player))
+        }
         // the client's quest helper: the quest_helper tool's own answer for a player (one quest), or their quest list
         Mcp.context("/api/quest-helper") { ex ->
             val q = platform.live.Http.query(ex)
@@ -368,6 +373,20 @@ class AgentLayer : TickListener, StartupListener {
                     val p = Repository.getPlayerByName(q["player"] ?: "") ?: return@onGame mapOf("error" to "not online")
                     val quest = q["quest"]
                     if (quest.isNullOrBlank()) QuestHelper.list(p) else QuestHelper.helper(p, quest)
+                }.get(5, java.util.concurrent.TimeUnit.SECONDS)
+            } catch (e: Exception) {
+                mapOf("error" to (e.cause?.message ?: e.message))
+            }
+            platform.live.Http.json(ex, answer)
+        }
+        // the client's Banked Experience panel: what the player's bank holds for a skill, and what each item makes there
+        Mcp.context("/api/banked-xp") { ex ->
+            val q = platform.live.Http.query(ex)
+            if (!platform.live.Access.requirePlayer(ex, q["player"] ?: "")) return@context
+            val answer = try {
+                Agents.onGame {
+                    val p = Repository.getPlayerByName(q["player"] ?: "") ?: return@onGame mapOf("error" to "not online")
+                    content.interfaces.BankedXp.answer(p, q["skill"] ?: "")
                 }.get(5, java.util.concurrent.TimeUnit.SECONDS)
             } catch (e: Exception) {
                 mapOf("error" to (e.cause?.message ?: e.message))

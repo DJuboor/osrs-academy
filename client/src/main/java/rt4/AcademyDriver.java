@@ -395,13 +395,18 @@ public final class AcademyDriver {
 				});
 				return "ok";
 			}
-			case "wtype": { // type the rest of the line into the Swing component at window x y (a panel's text box)
+			case "wtype": { // type the rest of the line into the Swing component at window x y (a panel's text box); on a dropdown, the number of the entry to choose, from 0
 				int x = Integer.parseInt(a[1]), y = Integer.parseInt(a[2]);
 				String text = line.trim().split(" ", 4).length == 4 ? line.trim().split(" ", 4)[3] : "";
 				java.awt.Frame f = GameShell.frame;
 				java.awt.EventQueue.invokeAndWait(() -> {
 					java.awt.Component t = f.findComponentAt(x, y);
 					if (t == null) {
+						return;
+					}
+					java.awt.Component box = t instanceof javax.swing.JComboBox ? t : javax.swing.SwingUtilities.getAncestorOfClass(javax.swing.JComboBox.class, t);
+					if (box != null) {
+						((javax.swing.JComboBox<?>) box).setSelectedIndex(Integer.parseInt(text));
 						return;
 					}
 					t.requestFocusInWindow();
@@ -596,6 +601,11 @@ public final class AcademyDriver {
 			case "agents": { // the Agents panel's answer as given (the world's JSON) until `agents off` (the panel's shots)
 				String json = line.trim().substring("agents".length()).trim();
 				AcademyAgents.pinned = json.equals("off") ? null : new com.google.gson.Gson().fromJson(json, AcademyAgents.View.class);
+				return "ok";
+			}
+			case "party": { // the Party Panel's answer as given (the world's JSON) until `party off` (the panel's shots)
+				String json = line.trim().substring("party".length()).trim();
+				net.runelite.client.plugins.party.PartyPanelPlugin.pin(json.equals("off") ? null : json);
 				return "ok";
 			}
 			case "fleet": { // fleet [tiles|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page

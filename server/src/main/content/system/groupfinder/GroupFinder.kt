@@ -461,6 +461,7 @@ object GroupFinder {
                 g.nextFill = now() + FILL_EVERY_MS
                 fill(g)
             }
+            PartyStatus.tick(g)
         }
         Match.tick()
     }
@@ -571,6 +572,7 @@ object GroupFinder {
         val v = if (g == null) 0 else g.state or (g.activity.index shl 3) or (if (g.leader == p.name) 1 shl 11 else 0) or (if (g.room > 0 && g.state == FORMING) 1 shl 12 else 0)
         setVarp(p, VARP_STATE, v)
         setVarp(p, VARP_CLAN, if (g == null) 0 else 1)
+        if (g == null) PartyStatus.gone(p)
     }
 
     /** Tests: every group gone. */
