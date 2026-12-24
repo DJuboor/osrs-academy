@@ -548,6 +548,10 @@ public final class GlRenderer {
 			} catch (@Pc(30) Throwable ex) {
 			}
 		}
+		// academy: a context that never became current unlocks nothing at its release, and on Linux this lock is AWT's own: the window froze
+		while (window != null && window.getLock().isOwner(Thread.currentThread())) {
+			window.unlockSurface();
+		}
 		window = null;
 		gl = null;
 		context = null;
