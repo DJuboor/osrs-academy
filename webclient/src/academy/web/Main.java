@@ -114,9 +114,19 @@ public final class Main {
 		if (last != null) {
 			last.get();
 		}
+		if (!playing && rt4.client.gameState == 30) {
+			playing = true;
+			rest();
+		}
 		Later<Boolean> now = last = new Later<>();
 		shown(() -> new Thread(() -> now.set(true)).start());
 	}
+
+	private static boolean playing;
+
+	/** In the game: the rest of its cache is fetched, which someone who only looks at the title screen never needs. */
+	@JSBody(script = "academyCache.rest();")
+	private static native void rest();
 
 	private static int width, height, leastWidth, leastHeight;
 

@@ -159,7 +159,6 @@ const academyCache = {
     this.names = await list.json();
     this.kept = await globalThis.caches?.open("academy-cache").catch(() => null);
     const first = new Int8Array(await (await this.get(this.names.shift())).arrayBuffer());
-    this.rest();
     return first;
   },
   async get(name) {
@@ -174,7 +173,7 @@ const academyCache = {
     this.asked++;
     try { return new Int8Array(await (await this.get(this.names[n])).arrayBuffer()); } finally { this.asked--; }
   },
-  async rest() {
+  async rest() { // once in the game (Main)
     if (!this.kept) return;
     const have = new Set((await this.kept.keys()).map((r) => r.url.replace(/.*\//, ""))), want = this.names.filter((n) => !have.has(n));
     const one = async () => {
@@ -257,8 +256,13 @@ const academyClipboard = {
   pay() { const t = this.owed; if (t !== null) navigator.clipboard?.writeText(t).then(() => { if (this.owed === t) this.owed = null; }, () => {}); },
   pasted(t) { this.text = this.owed ?? t; },
 };
-for (const e of ["mousedown", "mouseup", "touchend", "keydown"]) addEventListener(e, () => academyClipboard.pay(), true);
-addEventListener("blur", () => { academyClipboard.owed = null; }); // away: what is copied there is newer
+/** A link the game opens, a moment after the click that asked: a browser that will not have that opens it at the next click. */
+const academyLink = {
+  owed: null,
+  open(url) { this.owed = null; const w = window.open(url, "_blank"); if (w) w.opener = null; else this.owed = url; },
+};
+for (const e of ["mousedown", "mouseup", "touchend", "keydown"]) addEventListener(e, () => { academyClipboard.pay(); if (academyLink.owed) academyLink.open(academyLink.owed); }, true);
+addEventListener("blur", () => { academyClipboard.owed = academyLink.owed = null; }); // away: what is copied there is newer
 
 const MOUSE = { mousedown: 501, mouseup: 502, mousemove: 503, mouseenter: 504, mouseleave: 505, drag: 506, click: 500 };
 /** java.awt's key codes, where they are not the page's own keyCode. */

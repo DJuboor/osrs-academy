@@ -27,7 +27,7 @@ final class Page implements Host.Text, Host.Audio, Host.Desk {
 	@JSBody(params = "line", script = "line.flush();")
 	private static native void flush(JSObject line);
 
-	@JSBody(params = "url", script = "window.open(url, '_blank', 'noopener');")
+	@JSBody(params = "url", script = "academyLink.open(url);")
 	private static native void link(String url);
 
 	@JSBody(script = "return academyClipboard.text;")
