@@ -1,46 +1,54 @@
 package content.interfaces
 
+import core.ServerConstants
+import core.auth.Auth
 import core.game.node.entity.player.Player
 import core.game.system.config.ItemConfigParser
+import core.storage.SQLStorageProvider
 import org.json.simple.JSONObject
-import java.security.SecureRandom
+import org.json.simple.JSONValue
+import java.io.File
+import java.security.MessageDigest
+import java.sql.Connection
+import java.sql.DriverManager
 
-/** Only the saved setup is shared. Each world keeps its own short-lived copies. */
-class PresetShares(private val clock: () -> Long = System::nanoTime) {
-    private val random = SecureRandom()
-    private val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-    private class Entry(val setup: JSONObject, val created: Long)
-    private val entries = LinkedHashMap<String, Entry>()
-
-    @Synchronized fun share(preset: BankPreset): String {
-        val now = clock()
-        entries.entries.removeIf { now - it.value.created >= LIFETIME }
-        val setup = preset.toJson()
-        entries.entries.firstOrNull { it.value.setup == setup }?.let {
-            val code = it.key
-            entries.remove(code)
-            entries[code] = Entry(setup, now)
-            return code
+/**
+ * Setups shared by a code. They are kept in the database the worlds' accounts share, so a code works on each of them and
+ * outlives a restart (a world without that database keeps its own file). A code is made from the setup itself: the same
+ * setup has the same code whoever shares it, and a changed one another. Only the saved setup is shared, never its owner.
+ */
+class PresetShares(private val connect: () -> Connection = ::store) {
+    /** Keeps [setup] (BankPreset.toJson) and gives its code. Asks the database: not on the game thread. */
+    fun share(setup: JSONObject): String {
+        val text = setup.toJSONString()
+        val hash = MessageDigest.getInstance("SHA-256").digest(text.toByteArray())
+        val code = String(CharArray(10) { ALPHABET[hash[it].toInt() and 31] })
+        open().use { c ->
+            if (find(c, code) == null) c.prepareStatement("INSERT INTO $TABLE (code, setup, created) VALUES (?, ?, ?)").use {
+                it.setString(1, code); it.setString(2, text); it.setLong(3, System.currentTimeMillis()); it.executeUpdate()
+            }
         }
-        if (entries.size >= 2048) entries.remove(entries.keys.first())
-        var code: String
-        do {
-            code = buildString { repeat(10) { append(alphabet[random.nextInt(alphabet.length)]) } }
-        } while (entries.containsKey(code))
-        entries[code] = Entry(setup, now)
         return code
     }
 
-    /** The sender can edit their preset and several recipients can independently edit their imports. */
-    @Synchronized fun importInto(slots: Array<BankPreset?>, index: Int, code: String): BankPreset? {
-        if (index !in slots.indices || slots[index] != null) return null
-        val entry = entries[code.trim().uppercase()] ?: return null
-        if (clock() - entry.created >= LIFETIME) return null
-        return BankPreset.parse(entry.setup).also { slots[index] = it }
+    /** A copy of the setup [code] stands for, or null. Asks the database: not on the game thread. */
+    fun find(code: String): BankPreset? = open().use { find(it, code.trim().uppercase()) }?.let { BankPreset.parse(JSONValue.parse(it) as JSONObject) }
+
+    private fun find(c: Connection, code: String): String? = c.prepareStatement("SELECT setup FROM $TABLE WHERE code = ?").use { s ->
+        s.setString(1, code)
+        s.executeQuery().use { r -> if (r.next()) r.getString(1) else null }
+    }
+
+    private fun open(): Connection = connect().also { c ->
+        c.createStatement().use { it.executeUpdate("CREATE TABLE IF NOT EXISTS $TABLE (code CHAR(10) NOT NULL PRIMARY KEY, setup TEXT NOT NULL, created BIGINT NOT NULL)") }
     }
 
     companion object {
-        private const val LIFETIME = 30L * 60 * 1_000_000_000
+        private const val TABLE = "academy_setup_codes"
+        private const val ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+        private fun store(): Connection = (Auth.storageProvider as? SQLStorageProvider)?.getConnection()
+            ?: DriverManager.getConnection("jdbc:sqlite:${File(ServerConstants.DATA_PATH ?: "data", "academy/setup-codes.db").path}")
 
         /** A same-slot alternative is a suggestion only. Loading still uses the normal equip checks. */
         fun alternatives(player: Player, preset: BankPreset): List<String> {
