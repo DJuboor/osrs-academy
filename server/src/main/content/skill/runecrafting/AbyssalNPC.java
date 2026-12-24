@@ -4,10 +4,13 @@ import content.skill.runecrafting.RunePouch;
 import core.api.ContentAPIKt;
 import core.game.node.entity.Entity;
 import core.game.node.entity.npc.AbstractNPC;
+import core.game.node.entity.npc.agg.AggressiveBehavior;
+import core.game.node.entity.npc.agg.AggressiveHandler;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.game.world.map.Location;
 import core.tools.RandomFunction;
+import platform.scaling.Scaling;
 
 import static content.area.wiztower.WizardKorvakDialogue.medPouchObtainedAttr;
 
@@ -16,6 +19,14 @@ import static content.area.wiztower.WizardKorvakDialogue.medPouchObtainedAttr;
  * @author Vexia
  */
 public final class AbyssalNPC extends AbstractNPC {
+
+	/** The default behaviour, which a player over twice its level is no target of, unless the abyss_aggressive dial is on (academy: Express). */
+	private static final AggressiveBehavior ABYSS = new AggressiveBehavior() {
+		@Override
+		public boolean ignoreCombatLevelDifference() {
+			return Scaling.getAbyssAggressive();
+		}
+	};
 
 	/**
 	 * Constructs a new {@code AbyssalNPC} {@code Object}.
@@ -43,6 +54,16 @@ public final class AbyssalNPC extends AbstractNPC {
 	public void init() {
 		super.init();
 		this.setDefaultBehavior();
+	}
+
+	@Override
+	public void setDefaultBehavior() {
+		super.setDefaultBehavior();
+		if (getAggressiveHandler() != null) {
+			int radius = getAggressiveHandler().getRadius();
+			setAggressiveHandler(new AggressiveHandler(this, ABYSS));
+			getAggressiveHandler().setRadius(radius);
+		}
 	}
 
 	@Override

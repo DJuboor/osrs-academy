@@ -99,6 +99,24 @@ class PresetTest {
         }
     }
 
+    /** abyss_aggressive is Express's alone: there the Abyss's creatures attack a maxed player, whom a leech and a guardian leave be elsewhere. */
+    @Test fun theAbyssAttacksEveryCombatLevelOnExpressOnly() {
+        val spot = core.game.world.map.Location(3040, 4842, 0)
+        TestUtils.getMockPlayer("abyssmaxed", rights = core.game.node.entity.player.info.Rights.REGULAR_PLAYER).use { player ->
+            for (skill in 0..6) player.skills.setStaticLevel(skill, 99)
+            player.skills.updateCombatLevel()
+            player.location = spot
+            fun attackers() = listOf(2263, 2264, 2265).filter { id ->
+                val npc = content.skill.runecrafting.AbyssalNPC(id, spot)
+                npc.init()
+                npc.aggressiveHandler.chanceRatio = 10
+                npc.aggressiveHandler.selectTarget().also { npc.clear() }
+            }
+            assertEquals(listOf(2265), attackers(), "2009's rule: only the walker, level 81, reaches up to 126")
+            assertEquals(listOf(2263, 2264, 2265), with("[world]\npreset = \"express\"") { attackers() })
+        }
+    }
+
     /** Daemonheim's dials are Express's alone: a floor's XP 5 times, its tokens 10 times, and floors open by level. */
     @Test fun daemonheimPaysMoreAndOpensFloorsByLevelOnExpressOnly() {
         val set = listOf("authentic", "classic", "express", "research").associateWith { p ->
