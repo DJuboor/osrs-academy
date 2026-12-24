@@ -38,7 +38,25 @@ class PouchManager(val player: Player) {
         sendCounts()
     }
 
-    private fun fill(itemId: Int, amount: Int, essence: Int) {
+    /**
+     * academy: Fill with the bank open and no essence in the backpack, where the ultra pouch does it too (Express): from
+     * the bank, the kind the pouch holds, or when empty pure essence before rune essence.
+     */
+    fun fillFromBank(itemId: Int) {
+        val pouch = pouches[if (isDecayedPouch(itemId)) itemId - 1 else itemId] ?: return
+        val bank = player.bank
+        val kinds = intArrayOf(Items.PURE_ESSENCE_7936, Items.RUNE_ESSENCE_1436)
+        val kind = kinds.firstOrNull { pouch.container.contains(it, 1) } ?: kinds.firstOrNull { bank.getAmount(it) > 0 }
+        if (kind == null || bank.getAmount(kind) < 1) {
+            sendMessage(player, "Your bank has no essence to fill the pouch with.")
+            return
+        }
+        fill(itemId, bank.getAmount(kind), kind) { bank.getSlot(it).let { slot -> slot >= 0 && bank.removeFromSlot(slot, it.amount) } }
+        bank.refresh()
+        sendCounts()
+    }
+
+    private fun fill(itemId: Int, amount: Int, essence: Int, take: (Item) -> Boolean = { removeItem(player, it) }) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
         if (!checkRequirement(pouchId)) {
             sendMessage(player, "You lack the required level to use this pouch.")
@@ -104,7 +122,7 @@ class PouchManager(val player: Player) {
             }
         }
         val essItem = Item(essence, amt)
-        if (!disappeared && removeItem(player, essItem)) {
+        if (!disappeared && amt > 0 && take(essItem)) {
             pouch.container.add(essItem)
         }
     }

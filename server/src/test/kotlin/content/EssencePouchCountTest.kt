@@ -47,6 +47,24 @@ class EssencePouchCountTest {
     }
 
     @Test
+    fun a_fill_from_the_bank_takes_what_fits_of_the_kind_it_holds() {
+        val p = TestUtils.getMockPlayer("pouch-bank")
+        p.skills.setStaticLevel(Skills.RUNECRAFTING, 99); p.skills.setLevel(Skills.RUNECRAFTING, 99)
+        val medium = p.pouchManager.pouches[Items.MEDIUM_POUCH_5510]!!
+        p.inventory.add(Item(Items.MEDIUM_POUCH_5510))
+        p.pouchManager.fillFromBank(Items.MEDIUM_POUCH_5510)
+        assertEquals(0, medium.container.getAmount(Items.PURE_ESSENCE_7936), "an empty bank fills nothing")
+
+        p.bank.add(Item(Items.RUNE_ESSENCE_1436, 500)); p.bank.add(Item(Items.PURE_ESSENCE_7936, 500))
+        p.pouchManager.fillFromBank(Items.MEDIUM_POUCH_5510)
+        assertEquals(medium.capacity, medium.container.getAmount(Items.PURE_ESSENCE_7936))
+        assertEquals(500 - medium.capacity, p.bank.getAmount(Items.PURE_ESSENCE_7936), "the bank gave just that")
+        p.pouchManager.fillFromBank(Items.MEDIUM_POUCH_5510)
+        assertEquals(500 - medium.capacity, p.bank.getAmount(Items.PURE_ESSENCE_7936), "a full pouch takes no more")
+        assertEquals(500, p.bank.getAmount(Items.RUNE_ESSENCE_1436))
+    }
+
+    @Test
     fun a_decay_keeps_what_the_pouch_already_held() {
         val p = TestUtils.getMockPlayer("pouch-decay-keeps")
         p.skills.setStaticLevel(Skills.RUNECRAFTING, 99); p.skills.setLevel(Skills.RUNECRAFTING, 99)
