@@ -409,17 +409,19 @@ public final class AcademyFleetCommand {
 
 	/** The map centred over points [at] (map units), as close as shows them all; too far apart, over their middle one. */
 	private static void over(List<int[]> at) {
+		int covered = needsShown(map[2] + rosterW < 900) ? NEEDS_W + 8 : 0, room = map[2] - covered; // "Needs you" lies over the left
 		int l = at.stream().mapToInt(p -> p[0]).min().getAsInt(), r = at.stream().mapToInt(p -> p[0]).max().getAsInt();
 		int t = at.stream().mapToInt(p -> p[1]).min().getAsInt(), b = at.stream().mapToInt(p -> p[1]).max().getAsInt();
 		zoom = 0;
 		for (int i = ZOOMS.length - 1; i > 0; i--) {
-			if ((r - l + 40) * ZOOMS[i] / 2 <= map[2] && (b - t + 40) * ZOOMS[i] / 2 <= map[3]) {
+			if ((r - l + 40) * ZOOMS[i] / 2 <= room && (b - t + 40) * ZOOMS[i] / 2 <= map[3]) {
 				zoom = i;
 				break;
 			}
 		}
-		boolean fits = (r - l) * ZOOMS[zoom] / 2 <= map[2] && (b - t) * ZOOMS[zoom] / 2 <= map[3];
+		boolean fits = (r - l) * ZOOMS[zoom] / 2 <= room && (b - t) * ZOOMS[zoom] / 2 <= map[3];
 		viewX = fits ? (l + r) / 2.0 : at.stream().mapToInt(p -> p[0]).sorted().skip(at.size() / 2).findFirst().getAsInt();
+		viewX -= covered / ZOOMS[zoom];
 		viewY = fits ? (t + b) / 2.0 : at.stream().mapToInt(p -> p[1]).sorted().skip(at.size() / 2).findFirst().getAsInt();
 	}
 
@@ -514,26 +516,37 @@ public final class AcademyFleetCommand {
 
 	// ---- "Needs you" ----
 
+	private static final int NEEDS_W = 290;
+
+	/** Whether the panel lists its rows now. */
+	private static boolean needsShown(boolean narrow) {
+		return (needsOpen != null ? needsOpen : !narrow) && counts(fleet)[1] > 0;
+	}
+
 	private static void needs(List<Char> all, boolean narrow) {
 		List<Cause> causes = causes(all);
 		if (causes.isEmpty()) {
 			return;
 		}
-		boolean open = needsOpen != null ? needsOpen : !narrow;
-		int x = map[0] + 8, y = map[1] + 8, w = Math.min(290, map[2] - 16);
+		boolean open = needsShown(narrow);
+		int x = map[0] + 8, y = map[1] + 8, w = Math.min(NEEDS_W, map[2] - 16);
 		Font p = Fonts.p12Full, b = Fonts.b12Full;
 		int bottom = map[1] + map[3] - (selected.size() == 1 ? closeH(narrow) + 24 : 8) - (bandY >= 0 ? 34 : 0);
 		int rows = 0, h = 32;
+		List<List<String>> abouts = new ArrayList<>();
 		if (open) {
-			while (rows < causes.size() && y + h + 44 + (rows + 1 < causes.size() ? 18 : 0) <= bottom) {
-				h += 44;
+			for (Cause c : causes) {
+				abouts.add(wrap(p, c.about, w - p.getStringWidth(JagString.of(c.button)) - 46, 3));
+			}
+			while (rows < causes.size() && y + h + rowH(abouts.get(rows)) + (rows + 1 < causes.size() ? 18 : 0) <= bottom) {
+				h += rowH(abouts.get(rows));
 				rows++;
 			}
 			h += rows < causes.size() ? 18 : 0;
 		}
 		int need = counts(all)[1];
 		if (!open) {
-			w = 130;
+			w = 160;
 			h = 26;
 		}
 		panel(x, y, w, h);
@@ -541,15 +554,18 @@ public final class AcademyFleetCommand {
 		p.renderRight(JagString.of(open ? "Hide" : need + "  Show"), x + w - 10, y + (open ? 21 : 18), YELLOW, 0);
 		hit(new int[] {x, y, w, h}, () -> { }); // nothing behind it takes the click
 		hit(new int[] {x, y, w, open ? 28 : h}, () -> needsOpen = !open);
+		int ry = y + 32;
 		for (int i = 0; i < rows; i++) {
 			Cause c = causes.get(i);
-			int ry = y + 32 + i * 44, bw = p.getStringWidth(JagString.of(c.button)) + 18;
+			int rh = rowH(abouts.get(i)), bw = p.getStringWidth(JagString.of(c.button)) + 18;
 			AcademyFleet.fill(x + 6, ry - 2, w - 12, 1, LINE);
 			AcademyFleet.fill(x + 6, ry - 1, w - 12, 1, LIGHT);
-			int[] act = {x + w - bw - 10, ry + 8, bw, 24}, row = {x, ry, w - bw - 12, 42};
+			int[] act = {x + w - bw - 10, ry + (rh - 4 - 24) / 2, bw, 24}, row = {x, ry, w - bw - 12, rh - 2};
 			boolean hover = over(row);
 			p.renderLeft(JagString.of(fit(p, c.title, w - bw - 28)), x + 10, ry + 16, hover ? WHITE : text(c.characters.get(0)), 0);
-			p.renderLeft(JagString.of(fit(p, c.about, w - bw - 28)), x + 10, ry + 32, hover ? WHITE : DIM, 0);
+			for (int k = 0; k < abouts.get(i).size(); k++) {
+				p.renderLeft(JagString.of(abouts.get(i).get(k)), x + 10, ry + 32 + k * 15, hover ? WHITE : DIM, 0);
+			}
 			List<String> who = names(c.characters);
 			hit(row, () -> look(c.characters));
 			button(act, c.button, false);
@@ -559,6 +575,8 @@ public final class AcademyFleetCommand {
 						order("retreat", who, null);
 						break;
 					case "ask":
+						selected.clear();
+						selected.addAll(who);
 						open("tell", who, AcademyCharacters.shownName(who.get(0)) + " asks: " + c.characters.get(0).question);
 						break;
 					case "idle":
@@ -574,10 +592,15 @@ public final class AcademyFleetCommand {
 						}
 				}
 			});
+			ry += rh;
 		}
 		if (open && rows < causes.size()) {
 			p.renderLeft(JagString.of("+" + (causes.size() - rows) + " more"), x + 10, y + h - 6, DIM, 0);
 		}
+	}
+
+	private static int rowH(List<String> about) {
+		return 29 + about.size() * 15;
 	}
 
 	/** Those characters selected and the map moved over them. */
@@ -599,7 +622,7 @@ public final class AcademyFleetCommand {
 
 	/** The one selected character's tile, as the tiles draw it; a click watches it. */
 	private static void closeUp(boolean narrow) {
-		if (selected.size() != 1) {
+		if (selected.size() != 1 || narrow && entry != null) { // a small window has room for one: the text box
 			return;
 		}
 		String n = selected.iterator().next();
@@ -614,7 +637,7 @@ public final class AcademyFleetCommand {
 		AcademyFleet.restoreClip(clip);
 		hit(new int[] {x, y, w, h}, () -> { });
 		if (!drawn) {
-			Fonts.p12Full.renderCenter(JagString.of(AcademyCharacters.shownName(n) + " is not in the world."), x + w / 2, y + h / 2, DIM, 0);
+			Fonts.p12Full.renderCenter(JagString.of(fleet.stream().anyMatch(c -> c.here && c.name.equals(n)) ? "Loading..." : AcademyCharacters.shownName(n) + " is not in the world."), x + w / 2, y + h / 2, DIM, 0);
 			return;
 		}
 		int[] watch = {x + w - 64, y + h - 30, 56, 22};
@@ -672,7 +695,7 @@ public final class AcademyFleetCommand {
 				p.renderLeft(JagString.of(String.valueOf(i + 1)), left, at + 16, YELLOW, 0);
 			}
 			icon(AcademyFleet.skill(g.skill), left + 12, at + 2, 18);
-			String name = fit(b, g.name, inner - 120);
+			String name = fit(b, g.name, inner - (rosterW > 220 ? 120 : 84));
 			b.renderLeft(JagString.of(name), left + 36, at + 16, hover ? WHITE : ORANGE, 0);
 			p.renderLeft(JagString.of(String.valueOf(g.characters.size())), left + 42 + b.getStringWidth(JagString.of(name)), at + 16, WHITE, 0);
 			int need = counts(g.characters)[1];
@@ -752,10 +775,16 @@ public final class AcademyFleetCommand {
 			return;
 		}
 		Font p = Fonts.p12Full;
-		int w = Math.min(460, map[2] - 16), x = map[0] + (map[2] - w) / 2, h = 86, y = map[1] + map[3] - h - 44;
+		int left = map[0] + (selected.size() == 1 && map[2] > 700 ? NEEDS_W + 8 : 0), room = map[0] + map[2] - left; // clear of the close-up
+		int w = Math.min(460, room - 16), x = left + (room - w) / 2;
+		List<String> head = wrap(p, entryHead, w - 20, 5);
+		int more = (head.size() - 1) * 15, h = 86 + more, y = map[1] + map[3] - h - 44;
 		panel(x, y, w, h);
 		hit(new int[] {x, y, w, h}, () -> { });
-		p.renderLeft(JagString.of(fit(p, entryHead, w - 20)), x + 10, y + 19, ORANGE, 0);
+		for (int i = 0; i < head.size(); i++) {
+			p.renderLeft(JagString.of(head.get(i)), x + 10, y + 19 + i * 15, ORANGE, 0);
+		}
+		y += more;
 		AcademyFleet.fill(x + 10, y + 27, w - 20, 22, 0x1f1b17);
 		AcademyFleet.rect(x + 10, y + 27, w - 20, 22, LIGHT);
 		String t = safe(text.toString());
@@ -1234,6 +1263,28 @@ public final class AcademyFleetCommand {
 			t = t.substring(0, t.length() - 1);
 		}
 		return t + "...";
+	}
+
+	/** [t] in lines at most w px wide, broken between words; the [most]th takes what is left, cut to fit. */
+	private static List<String> wrap(Font f, String t, int w, int most) {
+		List<String> out = new ArrayList<>();
+		String line = "", rest = safe(t);
+		while (!rest.isEmpty() && out.size() < most - 1) {
+			int space = rest.indexOf(' ');
+			String word = space < 0 ? rest : rest.substring(0, space), next = line.isEmpty() ? word : line + " " + word;
+			if (!line.isEmpty() && f.getStringWidth(JagString.of(next)) > w) {
+				out.add(line);
+				line = "";
+				continue;
+			}
+			line = next;
+			rest = space < 0 ? "" : rest.substring(space + 1);
+		}
+		String last = (line + " " + rest).trim();
+		if (!last.isEmpty() || out.isEmpty()) {
+			out.add(fit(f, last, w));
+		}
+		return out;
 	}
 
 	private static boolean over(int[] r) {
