@@ -528,14 +528,18 @@ public final class AcademyFleetCommand {
 		return (needsOpen != null ? needsOpen : !narrow) && counts(fleet)[1] > 0;
 	}
 
-	/** The rows and the box "Needs you" last drew. */
-	private static List<Cause> needsHeld;
-	private static int[] needsBox = new int[4];
+	/** What the rows of "Needs you" are, in order, and when they last changed: a press within SETTLE_MS was meant for the button before. */
+	private static String needsRows = "";
+	private static long needsMovedAt;
+	private static final long SETTLE_MS = 500;
 
 	private static void needs(List<Char> all, boolean narrow) {
-		// under the mouse the rows stay where they are, so a press lands on the button that was there; a click lets them go
-		List<Cause> causes = needsHeld != null && !needsHeld.isEmpty() && over(needsBox) ? needsHeld : causes(all);
-		needsHeld = causes;
+		List<Cause> causes = causes(all);
+		String was = needsRows;
+		needsRows = causes.stream().map(c -> c.need + c.characters.get(0).name).collect(java.util.stream.Collectors.joining());
+		if (!was.equals(needsRows)) {
+			needsMovedAt = System.currentTimeMillis();
+		}
 		if (causes.isEmpty()) {
 			return;
 		}
@@ -560,7 +564,6 @@ public final class AcademyFleetCommand {
 			w = 160;
 			h = 26;
 		}
-		needsBox = new int[] {x, y, w, h};
 		panel(x, y, w, h);
 		b.renderLeft(JagString.of("Needs you"), x + 10, y + (open ? 21 : 18), ORANGE, 0);
 		p.renderRight(JagString.of(open ? "Hide" : need + "  Show"), x + w - 10, y + (open ? 21 : 18), YELLOW, 0);
@@ -582,6 +585,9 @@ public final class AcademyFleetCommand {
 			hit(row, () -> look(c.characters));
 			button(act, c.button, false);
 			hit(act, () -> {
+				if (System.currentTimeMillis() - needsMovedAt < SETTLE_MS) {
+					return;
+				}
 				switch (c.need) {
 					case "danger":
 						order("retreat", who, null);
@@ -1053,7 +1059,6 @@ public final class AcademyFleetCommand {
 
 	/** A left press: a button, else on the map where to send, or a box begun. */
 	static void click(int x, int y) {
-		needsHeld = null;
 		for (int i = 0; i < barBoxes.size(); i++) {
 			if (in(barBoxes.get(i), x, y)) {
 				barActs.get(i).run();
