@@ -443,7 +443,7 @@ public class LightingManager {
 		}
 		gl.glTexEnvi(GL2.GL_TEXTURE_ENV, GL2.GL_SRC0_RGB, GL2.GL_TEXTURE);
 		gl.glTexEnvi(GL2.GL_TEXTURE_ENV, GL2.GL_OPERAND0_RGB, GL2.GL_SRC_COLOR);
-		gl.glBlendFunc(GL2.GL_SRC_ALPHA, GL2.GL_ONE_MINUS_SRC_ALPHA);
+		AcademyGlUi.blend(gl);
 		gl.glDepthMask(true);
 		gl.glFogfv(GL2.GL_FOG_COLOR, FogManager.fogColor, 0);
 		gl.glEnableClientState(GL2.GL_TEXTURE_COORD_ARRAY);

@@ -112,13 +112,13 @@ class NewAccountsTest {
     @Test fun anAccountMadeOnTheWebsiteIsToldWithoutItsAddress() {
         assertEquals(201, Signup.create("Iron Bob", "hunter22", AT).first)
         val p = posts().single()
-        assertEquals("New account: Iron Bob", p["title"])
+        assertEquals("🚪 New account: Iron Bob", p["title"])
         assertEquals("A new account, made on the website.", p["description"])
         assertEquals(Level.NORMAL.colour.toLong(), p["color"])
         assertEquals("1 account, 1 character", p.field("From this address"))
         assertEquals("1 made", p.field("Last 48 hours"))
         assertEquals(null, p.field("Why"))
-        assertEquals("https://example.org/icon/friends.png", (p["thumbnail"] as Map<*, *>)["url"])
+        assertEquals("https://example.org/icon/logout.png", (p["thumbnail"] as Map<*, *>)["url"])
         assertFalse(sent.any { AT in it || "secret" in it || "hunter22" in it }, sent.toString())
         assertTrue("\"allowed_mentions\":{\"parse\":[]}" in sent.single(), sent.single())
     }
@@ -128,10 +128,25 @@ class NewAccountsTest {
         seen = listOf(PlayerMonitor.SignIn("zander", AT, 1L))
         Characters.create("zander", 6, "zan alt", AT)
         val p = posts().single()
-        assertEquals("New character: Zan Alt", p["title"])
+        assertEquals("⚔️ New character: Zan Alt", p["title"])
         assertEquals("A new character on **Zander**'s account.", p["description"])
         assertEquals("1 account, 2 characters", p.field("From this address"))
         assertEquals("Zander", p.field("Also from this address"))
+    }
+
+    @Test fun anAccountAndItsCharacterOfTheSameNameAreToldApart() {
+        assertEquals(201, Signup.create("Victor G", "hunter22", AT).first)
+        Characters.create("victor_g", 6, "victor_g", AT)
+        val (a, c) = posts()
+        assertEquals(listOf("🚪 New account: Victor G", "⚔️ New character: Victor G"), listOf(a["title"], c["title"]))
+        assertEquals("The account's own character, with the same name.", c["description"])
+        assertEquals(listOf("logout", "equipment"), listOf(a, c).map { (it["thumbnail"] as Map<*, *>)["url"].toString().substringAfterLast('/').removeSuffix(".png") })
+        assertEquals("1 account, 1 character", c.field("From this address"))
+        assertEquals("1 made", c.field("Last 48 hours")) // one name, not two
+        assertEquals(null, c.field("Also from this address"))
+        assertTrue((a["footer"] as Map<*, *>)["text"].toString().startsWith("1 account, 0 characters made on "))
+        assertTrue((c["footer"] as Map<*, *>)["text"].toString().startsWith("1 account, 1 character made on "))
+        assertTrue((c["footer"] as Map<*, *>)["icon_url"].toString().endsWith("/icon/friends.png"))
     }
 
     @Test fun aBannedPlayersAddressIsRedAndNamesThem() {
@@ -154,7 +169,7 @@ class NewAccountsTest {
         assertEquals("2 accounts, 2 characters", p[1].field("From this address"))
         for (q in p.drop(2)) { assertEquals(Level.UNKNOWN.colour.toLong(), q["color"]); assertEquals(null, q.field("From this address")) }
         assertEquals(6, p.size)
-        assertTrue((p[5]["footer"] as Map<*, *>)["text"].toString().startsWith("6 made on "))
+        assertTrue((p[5]["footer"] as Map<*, *>)["text"].toString().startsWith("6 accounts, 0 characters made on "))
     }
 
     @Test fun whatDiscordDidNotTakeWaitsAndGoesOutOnceInOrder() {
@@ -164,10 +179,10 @@ class NewAccountsTest {
         assertEquals(1, sent.size)
         sent.clear(); answer = 204
         account("two"); NewAccounts.made("two", AT, "in the game client")
-        assertEquals(listOf("New account: One", "New account: Two"), posts().map { it["title"] })
+        assertEquals(listOf("🚪 New account: One", "🚪 New account: Two"), posts().map { it["title"] })
         sent.clear()
         account("three"); NewAccounts.made("three", AT, "in the game client")
-        assertEquals(listOf("New account: Three"), posts().map { it["title"] })
+        assertEquals(listOf("🚪 New account: Three"), posts().map { it["title"] })
     }
 
     @Test fun oldNewsIsNotToldAndRowsGo() {

@@ -287,7 +287,7 @@ public final class AcademyDriver {
 			}
 			case "shot": {
 				if (GlRenderer.enabled) {
-					int w = GlRenderer.canvasWidth, h = GlRenderer.canvasHeight;
+					int w = AcademyGlUi.screenWidth(), h = AcademyGlUi.screenHeight();
 					int[] px = new int[w * h];
 					wantedW = w;
 					wanted = px;

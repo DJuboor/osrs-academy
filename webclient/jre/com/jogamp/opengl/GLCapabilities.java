@@ -9,10 +9,10 @@ public final class GLCapabilities implements GLCapabilitiesImmutable {
 	public void setSampleBuffers(boolean on) {
 	}
 
-	public void setNumSamples(int samples) {
-		this.samples = samples;
+	public void setOnscreen(boolean on) {
 	}
 
-	public void setOnscreen(boolean on) {
+	public void setNumSamples(int samples) {
+		this.samples = samples;
 	}
 }

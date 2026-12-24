@@ -88,7 +88,7 @@ public final class AcademyLogin {
 	private static final StringBuilder user = new StringBuilder(), pass = new StringBuilder(), confirm = new StringBuilder();
 	private static final StringBuilder code = new StringBuilder(); // CODE's field; the password it goes with stays in [pass]
 	private static boolean codeByGame; // the code was asked by the game login, not the sign-in
-	private static int field = 0; // FORM: 0 name, 1 password; CREATE: 0 name, 1 password, 2 confirm; DELETE: 0 password, 1 code
+	static int field = 0; // FORM: 0 name, 1 password; CREATE: 0 name, 1 password, 2 confirm; DELETE: 0 password, 1 code
 	private static long handledClick = -1L;
 	static String status = "";
 	private static String[] suggestions = new String[0];
@@ -1053,16 +1053,24 @@ public final class AcademyLogin {
 
 	/** Whether a tap at x, y is on a line typed into: the browser client opens the phone's keyboard there. */
 	public static boolean typesAt(int x, int y) {
-		if (Math.abs(x - ox - W / 2) > BOX_W / 2) {
-			return false;
-		}
+		return Math.abs(x - ox - W / 2) <= BOX_W / 2 && fieldAt(y, fieldRows()) >= 0;
+	}
+
+	/** The middle of the line being typed on, on the canvas, or -1 with none: a phone's keyboard must leave it in sight. */
+	public static int typedLine() {
+		int[] rows = fieldRows();
+		return rows.length == 0 ? -1 : y(rows[field >= 0 && field < rows.length ? field : 0]) - 5;
+	}
+
+	/** The screen's typed fields, as rows from the box's top. */
+	private static int[] fieldRows() {
 		int top = createTop();
 		switch (screen) {
-			case FORM: return fieldAt(y, USER_Y, PASS_Y) >= 0;
-			case CREATE: return fieldAt(y, top, top + CREATE_ROW, top + 2 * CREATE_ROW) >= 0;
-			case NEWCHAR: case CODE: return fieldAt(y, 82) >= 0;
-			case DELETE: return (deleteCode ? fieldAt(y, 76, 98) : fieldAt(y, 82)) >= 0;
-			default: return false;
+			case FORM: return new int[] {USER_Y, PASS_Y};
+			case CREATE: return new int[] {top, top + CREATE_ROW, top + 2 * CREATE_ROW};
+			case NEWCHAR: case CODE: return new int[] {82};
+			case DELETE: return deleteCode ? new int[] {76, 98} : new int[] {82};
+			default: return new int[0];
 		}
 	}
 
