@@ -9,6 +9,8 @@ import content.skill.firemaking.Log
 import content.skill.skillcapes.SkillcapePerks
 import content.skill.skillcapes.SkillcapePerks.Companion.isActive
 import content.area.miscellania.KjallakOnChopDialogue
+import content.quest.throneofmiscellania.MiscKingdom
+import content.quest.throneofmiscellania.ThroneOfMiscellania
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.container.impl.EquipmentContainer
@@ -238,8 +240,8 @@ class WoodcuttingListener : InteractionListener {
 
     fun checkWoodcuttingRequirements(player: Player, resource: WoodcuttingNode, node: Node): Boolean {
         var regionId = player.location.regionId
-        if (regionId == 10300 || regionId == 10044) { //miscellania then etceteria, respectively.
-            var npc = if (regionId == 10300) NPCs.CARPENTER_KJALLAK_3916 else NPCs.LUMBERJACK_LEIF_1395
+        if ((regionId == 10300 || regionId == 10044) && !MiscKingdom.mayChop(player)) {
+            var npc = if (ThroneOfMiscellania.ETCETERIA.insideBorder(player)) NPCs.CARPENTER_KJALLAK_3916 else NPCs.LUMBERJACK_LEIF_1395
             openDialogue(player, KjallakOnChopDialogue(), NPC(npc, player.location))
             return false
         }
@@ -282,7 +284,7 @@ class WoodcuttingListener : InteractionListener {
         var amount = amount
         var experience: Double = resource.getExperience()
         val reward = resource.reward
-        if (player.getLocation().regionId == 10300) {
+        if (ThroneOfMiscellania.ETCETERIA.insideBorder(player) && reward != Items.TEAK_LOGS_6333 && reward != Items.MAHOGANY_LOGS_6332) {
             return 1.0
         }
 
