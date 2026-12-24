@@ -29,9 +29,9 @@ function academyFile(name) {
   }).then((b) => new Int8Array(b));
 }
 
-/** A world's game port: config.json's "wire" is the address, with {host} and {port} where they go. */
+/** A world's game port: config.json's "wire" is the address, with {host}, {port} or {world} (the port less 43594) where they go. */
 function academyWire(host, port, event) {
-  const s = new WebSocket(wire.replace("{host}", encodeURIComponent(host)).replace("{port}", port).replace("{origin}", location.origin.replace(/^http/, "ws")));
+  const s = new WebSocket(wire.replace("{host}", encodeURIComponent(host)).replace("{port}", port).replace("{world}", port - 43594).replace("{origin}", location.origin.replace(/^http/, "ws")));
   s.binaryType = "arraybuffer";
   s.onopen = () => event(0, null);
   s.onmessage = (m) => event(1, new Int8Array(m.data));

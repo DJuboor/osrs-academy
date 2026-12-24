@@ -48,8 +48,12 @@ public final class Compat {
 	}
 
 	public static java.io.InputStream getResourceAsStream(Class<?> c, String name) {
+		java.io.File f = resource(c, name); // asked first: a browser spends more on the exception than on the file
+		if (!f.isFile()) {
+			return null;
+		}
 		try {
-			return new java.io.FileInputStream(resource(c, name));
+			return new java.io.FileInputStream(f);
 		} catch (java.io.FileNotFoundException e) {
 			return null;
 		}

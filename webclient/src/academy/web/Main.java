@@ -123,6 +123,8 @@ public final class Main {
 	private static void start(String[] args) throws Exception {
 		File home = new File("/client");
 		home.mkdirs();
+		// a file named without a folder is beside the client, as on a desktop
+		((org.teavm.runtime.fs.memory.InMemoryVirtualFileSystem) org.teavm.runtime.fs.VirtualFileSystemProvider.getInstance()).setUserDir("/client");
 		System.setProperty("user.home", "/client");
 		System.setProperty("user.dir", "/client");
 		System.setProperty("clientHomeOverride", "/client/");

@@ -3,8 +3,10 @@
 # dependencies = ["playwright"]
 # ///
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
-"key NAME", "wait S", "size W H" or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE. Prints the console and the frames drawn each second."""
-import glob, os, pathlib, sys, time
+"key NAME", "wait S", "size W H", "profile S" (where the
+time goes; tools/where.py names a debug build's functions; CALLERS: one of
+them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE. Prints the console and the frames drawn each second."""
+import collections, glob, os, pathlib, sys, time
 from playwright.sync_api import sync_playwright
 
 url, out, seconds, steps = sys.argv[1], pathlib.Path(sys.argv[2]), float(sys.argv[3]), sys.argv[4:]
@@ -43,6 +45,20 @@ with sync_playwright() as p:
             print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)
         elif what == "size":
             page.set_viewport_size(dict(zip(("width", "height"), map(int, rest.split()))))
+        elif what == "profile":
+            c = b.new_cdp_session(page); c.send("Profiler.enable"); c.send("Profiler.start")
+            page.wait_for_timeout(float(rest) * 1000)
+            r = c.send("Profiler.stop")["profile"]
+            names = {n["id"]: n["callFrame"]["functionName"] for n in r["nodes"]}
+            k = collections.Counter(names[i] for i in r["samples"])
+            for n, v in k.most_common(40): print(f"{100 * v / len(r['samples']):5.1f}% {n}", flush=True)
+            if of := os.environ.get("CALLERS"):  # and who calls that one: each chain of eight, by its share
+                up = {c: n["id"] for n in r["nodes"] for c in n.get("children", ())}
+                def chain(i):
+                    out = []
+                    while i in up and len(out) < 9: out.append(names[i]); i = up[i]
+                    return " < ".join(out)
+                for n, v in collections.Counter(chain(i) for i in r["samples"] if names[i] == of).most_common(12): print(f"{100 * v / len(r['samples']):5.1f}% {n}", flush=True)
         elif what == "shot":
             page.screenshot(path=out / f"{rest}.png")
     b.close()
