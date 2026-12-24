@@ -69,6 +69,15 @@ class GlobalChannelTest {
             p.setAttribute("/save:tutorial:complete", false)
             assertNull(GlobalChannel.atLogin(p), "not on Tutorial Island")
         }
+        person("gcagent").use { p ->
+            p.details.session = platform.agent.AgentSession("gcagent")
+            for (last in listOf("", ServerConstants.SERVER_NAME.lowercase(), GlobalChannel.owner)) {
+                p.communication.currentClan = last
+                assertNull(GlobalChannel.atLogin(p), "a character an AI logged in, last in '$last'")
+            }
+            p.communication.currentClan = "gcowner"
+            assertEquals("gcowner", GlobalChannel.atLogin(p), "a channel of its own stays")
+        }
         TestUtils.getMockPlayer("gcbot", isBot = true).use { assertNull(GlobalChannel.atLogin(it), "no bot") }
     }
 
