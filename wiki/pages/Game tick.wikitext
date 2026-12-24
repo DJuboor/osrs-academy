@@ -25,7 +25,7 @@ A '''game tick''' is the game's unit of time. The server handles everything once
 |}
 
 == When a hit is decided ==
-A hit is rolled the tick the attack goes out: its damage, and whether the target's [[Protect from Melee|protection prayer]] stops or cuts it, are settled then, and the hitsplat shows when it lands. A protection prayer switched on after a monster has swung does not stop that swing, and one switched off after it does not let it through. A few attacks are read as they land instead: [[TzTok-Jad]]'s and [[JalTok-Jad]]'s ranged and magic attacks, which land 4 ticks after he starts them.
+A hit is rolled the tick the attack goes out: its damage, and whether the target's [[Protect from Melee|protection prayer]] stops or cuts it, are settled then, and the hitsplat shows when it lands. A protection prayer switched on after a monster has swung does not stop that swing, and one switched off after it does not let it through. A few attacks are read later: [[TzTok-Jad]]'s ranged and magic as they land, 4 ticks after he starts them, and [[JalTok-Jad]]'s 3 ticks after he starts them, a tick before they land.
 
 == Doing several things in one tick ==
 * Food, a potion and a karambwan can all be taken in the same tick, in that order: see [[Combo eating]].

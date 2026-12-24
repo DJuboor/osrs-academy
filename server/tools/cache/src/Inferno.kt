@@ -6,7 +6,7 @@ package academy.cache
  * 10064 merged with the TzHaar city 530 has there). Models, animations and spotanims come from OSRS's cache
  * (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache); Yt-HurKot keeps 530's own.
  * Ids: npcs 9000-9025, objs 16600-16601, models 71000-72099 (the squares' from 71000, the rest from 72000), seqs
- * 11900-11966, framesets 3450-3520, framebases 3280-3301, BAS 1610-1619, spotanims 2500-2507, locs 63400-63599 and 61900-61999, textures
+ * 11900-11968, framesets 3450-3521, framebases 3280-3301, BAS 1610-1619, spotanims 2500-2522, locs 63400-63599 and 61900-61999, textures
  * 680-689 and sprite groups 4000-4009.
  */
 
@@ -19,12 +19,12 @@ val INFERNO_TEXTURES = listOf(NewTexture(680, osrsSprite = 318, sprite = 4000, l
 
 /** OSRS seqs 7559-7616 (every Inferno animation) at 11900 + (id - 7559), so content can name them by OSRS's id. */
 fun infernoSeq(osrs: Int): Int = if (osrs in 7559..7616) 11900 + osrs - 7559 else when (osrs) {
-    2863 -> 11958; 2867 -> 11959; 2868 -> 11960; else -> error("no Inferno seq for OSRS $osrs")
+    2863 -> 11958; 2867 -> 11959; 2868 -> 11960; 2864 -> 11967; 2866 -> 11968; else -> error("no Inferno seq for OSRS $osrs")
 }
 
 /** Each OSRS framebase the seqs use (1686-1700, 19), and each frame group (7262-7323, 4779-4783), at its own 530 id. */
 private fun base(osrs: Int) = if (osrs == 19) 3295 else 3280 + osrs - 1686
-private fun frameset(osrs: Int) = when (osrs) { 4783 -> 3512; 4780 -> 3513; 4781 -> 3514; else -> 3450 + osrs - 7262 }
+private fun frameset(osrs: Int) = when (osrs) { 4783 -> 3512; 4780 -> 3513; 4781 -> 3514; 4779 -> 3521; else -> 3450 + osrs - 7262 }
 
 /** (seq, OSRS framebase, OSRS frame group), as read from OSRS's cache. */
 private val INFERNO_SEQ_LIST = listOf(
@@ -46,6 +46,7 @@ private val INFERNO_SEQ_LIST = listOf(
     Triple(7608, 1686, 7264), Triple(7609, 1686, 7267), Triple(7610, 1686, 7262), Triple(7611, 1686, 7263), Triple(7612, 1686, 7265),
     Triple(7613, 1686, 7266), // Jal-Zek: walk, stand, magic, resurrect, melee, death
     Triple(2863, 19, 4783), Triple(2867, 19, 4780), Triple(2868, 19, 4781), // Jal-MejJak (OSRS's 2007 TzHaar rig): walk, stand, cast
+    Triple(2864, 19, 4779), Triple(2866, 19, 4779), // and its rise out of the lava and its death
 )
 
 /**
@@ -63,6 +64,8 @@ private val OSRS_MODELS = mapOf(
     72006 to 33010, 72007 to 33014, 72008 to 33000, 72009 to 33012, 72010 to 33011, // ImKot, Xil, Zek, Jad, Zuk
     72011 to 33036, 72012 to 33099, 72013 to 32999, 72014 to 33136, // the Ancestral Glyph, Jal-MejJak, a rocky support's, Jal-Nib-Rek's chathead
     72020 to 33006, 72021 to 33007, 72022 to 33013, 72023 to 33015, 72024 to 33016, 72025 to 33008, 72026 to 33009, 72027 to 33017, // projectiles
+    72040 to 33039, 72041 to 33035, 72042 to 33046, // what falls: the prison's east and west walls, a rocky support (OSRS's NPC 7710)
+    72050 to 3116, 72051 to 9341, 72052 to 9334, 72053 to 9337, 72054 to 9338, 72055 to 9339, 72056 to 9342, 72057 to 14760, 72058 to 14759, // the TzHaar's effects
     72030 to 33144, 72031 to 33103, 72032 to 33111, // the infernal cape: inventory, worn male, worn female
 )
 
@@ -122,7 +125,7 @@ val INFERNO_NPCS = listOf(
         look = NpcLook(listOf(72000), heads = listOf(72014), size = 1, bas = 1610)),
 )
 
-/** OSRS's spotanims 1375-1382 at 2500-2507. */
+/** OSRS's spotanims 1375-1382 at 2500-2507, and the arena's falls. */
 val INFERNO_SPOTS = listOf(
     NewSpot(2500, model = 72020, anim = infernoSeq(7571), ambient = 30), // TzKal-Zuk's blast (1375)
     NewSpot(2501, model = 72021, anim = infernoSeq(7571), scaleX = 90, scaleY = 90, ambient = 60), // Jal-Zek's fireball (1376)
@@ -132,6 +135,20 @@ val INFERNO_SPOTS = listOf(
     NewSpot(2505, model = 72025, anim = infernoSeq(7616), ambient = 60), // Jal-Ak's magic (1380)
     NewSpot(2506, model = 72026, anim = infernoSeq(7616), ambient = 60), // Jal-AkRek-Mej's (1381)
     NewSpot(2507, model = 72027, anim = infernoSeq(7614), ambient = 60), // Jal-MejRah's (1382)
+    // the arena's falling rock as spotanims: the prison's east and west walls, which the replay viewer draws (the game
+    // animates their locs), and a rocky support's fall, which both draw where its loc stood
+    NewSpot(2508, model = 72040, anim = infernoSeq(7559)), NewSpot(2509, model = 72041, anim = infernoSeq(7560)),
+    NewSpot(2510, model = 72042, anim = infernoSeq(7561)),
+    // the TzHaar's effects in OSRS's plain colours, on 530's own animations: 530's models of them wear its HD textures
+    NewSpot(2514, model = 72050, anim = 693, ambient = 60, contrast = 60), // a fireball bursting on whom it hurts (157)
+    NewSpot(2515, model = 72051, anim = 2640, scaleX = 200, scaleY = 200, ambient = 60, contrast = 60), // a Yt-HurKot's heal on its Jad (444)
+    NewSpot(2516, model = 72052, anim = 2658, ambient = 60, contrast = 60), // a Jad's fire as he spits it (447)
+    NewSpot(2517, model = 72053, anim = 2659, ambient = 60, contrast = 60), // its first part (448)
+    NewSpot(2518, model = 72054, anim = 2659, ambient = 60, contrast = 60), // its second (449)
+    NewSpot(2519, model = 72055, anim = 2659, ambient = 60, contrast = 60), // its third (450)
+    NewSpot(2520, model = 72056, anim = 2660, ambient = 60, contrast = 60), // a Jad's rock falling on his target (451)
+    NewSpot(2521, model = 72057, anim = 3941), // a Jal-MejJak's lava where it lands (659)
+    NewSpot(2522, model = 72058, anim = 3942), // on its way (660)
 )
 
 private fun look(model: Int, male: Int, female: Int, zoom: Int, xan: Int, yan: Int, zan: Int = 0, xoff: Int = 0, yoff: Int = 0) =
@@ -153,13 +170,15 @@ val INFERNO_OBJS = listOf(
  * wall and its hot vent door at 2436,5120); 10064 OSRS's whole width below y 5163, where 530 has only rock, the rest
  * (TokTz-Ket-Dill's wing to the north, whose rock line at y 5163 becomes Mor Ul Rek's north wall) kept. The OSRS doors
  * of 10064's east side (2494,5174 and 2495,5157) are 9808's and are left out with its north. The locs the content
- * names: the rocky supports (spawned per run, 63400-63403), the arena's exit (63410) and dormant glyph (63411), the
+ * names: the rocky supports (spawned per run, 63400-63403), the prison's east and west walls (63408, 63409), falling (63404,
+ * 63405) and fallen (63406, 63407), the arena's exit (63410) and dormant glyph (63411), the
  * Inferno's mouth (63412), the hot vent door (63413), the bank chest and deposit box (63414, 63415). The rest from 63420
  * and 61900, each square its own run of them ([OsrsRegion.maxLocs]): 63000-63399 are Soul Wars'.
  */
 val INFERNO_REGIONS = listOf(
-    OsrsRegion(9043, firstLoc = 63420, maxLocs = 80, firstModel = 71000, environment = 9551, extra = setOf(30284, 30285, 30286, 30287),
-        ids = mapOf(30284 to 63400, 30285 to 63401, 30286 to 63402, 30287 to 63403, 30283 to 63410, 30338 to 63411),
+    OsrsRegion(9043, firstLoc = 63420, maxLocs = 80, firstModel = 71000, environment = 9551, extra = setOf(30284, 30285, 30286, 30287, 30343, 30344, 30345, 30346),
+        ids = mapOf(30284 to 63400, 30285 to 63401, 30286 to 63402, 30287 to 63403, 30283 to 63410, 30338 to 63411,
+            30343 to 63404, 30344 to 63405, 30345 to 63406, 30346 to 63407, 30336 to 63408, 30337 to 63409),
         square = (30284..30287).associateWith { 3 }), // the Fight Cave's
     OsrsRegion(9807, firstLoc = 63500, maxLocs = 50, firstModel = 71200, environment = 9808, ids = mapOf(30266 to 63413)),
     OsrsRegion(10063, firstLoc = 61900, maxLocs = 50, firstModel = 71400, environment = 9808),

@@ -162,6 +162,60 @@ class PlaybackTest {
         }
     }
 
+    /** A Zuk record as the site gets it: Zuk rises, Jad's rock falls on the player 3 ticks after he slams and his fireball is
+     *  three parts, a healer's lava flies and bursts where the record says, and a Jal-Xil's spines leave both shoulders. */
+    @Test fun infernoReplayKeepsTheRockTheFireballAndTheLava(@org.junit.jupiter.api.io.TempDir tmp: File) {
+        KernelInfernoGoldenTest()
+        ServerConfigParser.tomlData = com.moandjiezana.toml.Toml(ReplayTest.conf).read("[world]\nfixtures = true")
+        platform.rl.Lean.forced = true
+        platform.rl.PlayArea.forced = emptyList()
+        val replays = platform.live.LeagueReplays
+        val old = replays.root
+        replays.root = tmp
+        try {
+            LockstepTest.lockstep {
+                val names = listOf("rlinf2")
+                k.tool("env_reset", "player" to names.first(), "task" to "inferno", "wave" to 1, "seed" to 0L)
+                val seat = listOf(31, 40, 0, 99, -1, 1)
+                val frame = mapOf("a" to listOf(seat, listOf(30, 30, 0, 350, 0, 1), listOf(28, 51, 0, 1200, 0, 1), listOf(22, 51, 0, 75, 0, 1), listOf(36, 38, 0, 125, 0, 1)))
+                val frames = MutableList<Map<String, Any>>(20) { frame }
+                frames[0] = mapOf("a" to listOf(seat), "n" to mapOf("0" to listOf(-1, 99)), "s" to mapOf("wave" to 69))
+                frames[1] = frame + ("n" to mapOf("1" to listOf(9013, 350, 1), "2" to listOf(9015, 1200, 1), "3" to listOf(9017, 75, 1), "4" to listOf(9011, 125, 1)))
+                fun s(by: Int, style: Int) = listOf("s", by, 0, style, -1, 0, -1)
+                frames[3] = frame + ("e" to listOf(s(1, 1)))
+                frames[7] = frame + ("e" to listOf(listOf("h", 0, 0, 1), s(3, 2), listOf("l", 3, 31, 44)))
+                frames[11] = frame + ("e" to listOf(s(1, 2), s(4, 1)))
+                val id = k.tool("league_bench", "start" to true, "tape" to true, "task" to "zuk", "players" to names, "bot" to "test")["id"]!!
+                try {
+                    play(mapOf("task" to "zuk", "frames" to frames), names)
+                    k.tool("league_bench", "finish" to id, "expected_frames" to frames.size)
+                    val stored = JSONValue.parse(GZIPInputStream(replays.file(id.toString())!!.inputStream()).reader().readText()) as Map<*, *>
+                    val out = stored["frames"] as List<Map<String, Any?>>
+                    fun npc(i: Int, npc: Long) = (out[i]["n"] as List<Map<*, *>>).single { it["id"] == npc }
+                    fun gfx(i: Int) = (out[i]["e"] as List<Map<*, *>>).single()["gfx"]
+                    fun shots(i: Int) = (out[i]["p"] as? List<Map<*, *>>).orEmpty()
+                    assertEquals(content.minigame.inferno.Inferno.seq(7563).toLong(), npc(1, 9015)["anim"], "Zuk's rise")
+                    assertEquals(content.minigame.inferno.Inferno.seq(2864).toLong(), npc(1, 9017)["anim"], "a healer's")
+                    assertEquals(content.minigame.inferno.Inferno.seq(7593).toLong(), npc(3, 9013)["anim"], "Jad's slam")
+                    assertEquals(listOf(null, null, 2520L, null), (4..7).map { gfx(it) }, "his rock, 3 ticks on")
+                    assertEquals(listOf(2522L), shots(7).map { it["id"] })
+                    val burst = (out[7]["g"] as List<Map<*, *>>).single()
+                    assertEquals(listOf(2521L, 2271L, 5356L, 90L), listOf("id", "x", "y", "delay").map { burst[it] }, "the lava's burst")
+                    assertEquals(2516L, npc(11, 9013)["gfx"], "Jad's fire as he spits it")
+                    assertEquals(listOf(2517L, 2518L, 2519L), shots(11).map { it["id"] }.filter { it != 2502L })
+                    assertEquals(setOf(listOf(0L, -1L), listOf(0L, 1L)), shots(11).filter { it["id"] == 2502L }.map { it["aside"] }.toSet(), "a spine a shoulder")
+                    assertEquals(true, shots(11).all { (it["speed"] as Long) > (it["delay"] as Long) && it["delay"] == 90L + 4 * maxOf(0, (it["id"] as Long).toInt() - 2517).coerceAtMost(2) || it["id"] == 2502L }, "each leaves 3 ticks on and is seen to fly")
+                } finally {
+                    k.tool("env_playback", "end" to true, "players" to names)
+                    k.tool("env_logout", "players" to names)
+                }
+            }
+        } finally {
+            replays.root = old
+            replays.reload()
+        }
+    }
+
     @Test fun playbackExportHasEveryFrameOnceEvenWhenTheWorldRunsAhead(@org.junit.jupiter.api.io.TempDir tmp: File) {
         KernelEpisodeGoldenTest().setup()
         val replays = platform.live.LeagueReplays
@@ -341,6 +395,7 @@ class PlaybackTest {
                     assertEquals(null, (kit(0)["prayer"] as Map<*, *>)["points"])
                     assertEquals(65L, kit(2)["spec"])
                     assertEquals(43L, (kit(2)["prayer"] as Map<*, *>)["points"])
+                    assertEquals(451L, (output[7]["e"] as List<Map<*, *>>).single()["gfx"], "his rock, the tick before it lands")
                     for ((i, animation) in listOf(4 to 9276L, 12 to 9300L)) {
                         val jad = (output[i]["n"] as List<Map<*, *>>).single()
                         assertEquals(2745L, jad["id"])

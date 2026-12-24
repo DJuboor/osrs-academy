@@ -16,6 +16,7 @@ import { Scene } from "../rs/scene/Scene";
 import { SceneBuilder } from "../rs/scene/SceneBuilder";
 import { Entity } from "./Entity";
 import { BOSSES, Game, Sheet, Team, showcased, teamsOf } from "./Game";
+import { Fall, LEAD, falls, standing, walls } from "./Inferno";
 import { placeOrbit, snapOrbit, typing } from "./LiveMap";
 import { MotionTypes, Mover, Projectile } from "./Motion";
 import { key, kingFaces, sideOnPartner } from "./Partner";
@@ -44,6 +45,8 @@ export type Frame = {
     k?: Record<string, Kit> | null;
     /** The projectiles sent this tick, as clients get them (platform/live/LeagueReplays.projectile). */
     p?: Shot[] | null;
+    /** The graphics put on tiles: each its spot animation, tile, height, and the client cycles until it shows. */
+    g?: { id: number; x: number; y: number; z: number; h: number; delay: number }[] | null;
     /** A team game's score when it changed, by team as the game names them (newer replays). */
     s?: Record<string, number> | null;
     /** Castle Wars' standards by team (the score's keys), on the first frame and when one changed; null unchanged. */
@@ -93,6 +96,8 @@ export type Shot = {
     speed: number;
     angle: number;
     distance: number;
+    /** half tiles east and north of its source's middle it leaves from (a Jal-Xil's spines, one a shoulder) */
+    aside?: [number, number];
 };
 export type ReplayBody = {
     id: string;
@@ -504,8 +509,11 @@ export class Replay {
     private tracks = new Map<string, Track>();
     /** Each entity as the client runs it, [loop] cycles in (ticks applied through [simTick]). */
     private movers = new Map<string, Mover>();
-    /** The projectiles in flight, and whom each flies at. */
-    private flying: { p: Projectile; at?: string; from?: string; level: number }[] = [];
+    /** The projectiles in flight, and whom each flies at; a graphic on a tile is one that stays where it is ([yaw] its
+     *  way, [still] one held on its first frame). */
+    private flying: { p: Projectile; at?: string; from?: string; level: number; yaw?: number; still?: boolean }[] = [];
+    /** What falls in an Inferno run's arena. */
+    private falls: Fall[] = [];
     private fovWas = 90;
     /** The camera as the replay found it (the live map's view), put back when it stops. */
     private camWas?: { pos: vec3; pitch: number; yaw: number };
@@ -631,6 +639,7 @@ export class Replay {
             this.body = d;
             this.roofWas = undefined;
             this.glyphFrom = (d.frames as Frame[]).findIndex((f) => f.n?.some((e) => e.id === GLYPH.npc));
+            this.falls = d.task === "zuk" ? falls(d.frames, this.glyphFrom) : [];
             // a Bench run is its seats' fight alone (both sides' in a two-bot task): the world's other players about them
             // (residents at an arena, another set in the same chamber, LeagueReplays.inRoom) are not of it; its NPCs (the
             // task's, the seats' familiars) stay as the recorder kept them, and so does a shot but one to or from those players
@@ -680,7 +689,7 @@ export class Replay {
         this.log = this.lines();
         const looks = this.frames[0].e.filter((e): e is Entity => !!e?.look).map((e) => e.look!);
         for (const e of this.frames[0].n ?? []) if (e.id != null) looks.push({ npc: e.id });
-        for (const id of new Set(this.frames.flatMap((f) => (f.p ?? []).map((s) => s.id))))
+        for (const id of new Set([...this.frames.flatMap((f) => [...(f.p ?? []), ...(f.g ?? [])].map((s) => s.id)), ...this.falls.map((f) => f.spot)]))
             looks.push({ spot: id });
         this.players.prepare(looks);
         const room = arenaOf(this.body!, this.frames);
@@ -817,7 +826,8 @@ export class Replay {
         const glyph = this.glyphFrom >= 0 && this.i >= this.glyphFrom;
         let supports: number[][] | undefined;
         for (let k = this.i; k >= 0 && !supports; k--) supports = this.frames[k]?.r ?? undefined;
-        if (!at && !rocks && !glyph && !supports && !this.locs && !this.frames[this.i]?.doors) return;
+        const fallen = this.falls.length ? walls(this.i, this.glyphFrom) : [];
+        if (!at && !rocks && !glyph && !fallen.length && !supports && !this.locs && !this.frames[this.i]?.doors) return;
         const swap = openPassages(this.frames[this.i]?.doors ?? 0),
             added: number[][] = [];
         for (const [team, f] of Object.entries(at ?? {})) {
@@ -830,7 +840,8 @@ export class Replay {
             if (m > 0) swap.push([...ROCKS.at[k], 0, ROCKS.whole, m === 1 ? ROCKS.loose : -1]);
         });
         if (glyph) swap.push([...GLYPH.at, GLYPH.loc, -1]);
-        for (const [loc, x, y, z] of supports ?? []) added.push([loc, x, y, z, 10, 0]);
+        swap.push(...fallen);
+        for (const [loc, x, y, z] of standing(supports ?? [], this.falls, this.i)) added.push([loc, x, y, z, 10, 0]);
         const key = JSON.stringify([swap, added]);
         if (key === (this.locs ?? JSON.stringify([[], []]))) return;
         this.locs = key;
@@ -1201,11 +1212,12 @@ export class Replay {
         for (const s of fr.p ?? []) {
             const level = this.drawLevel(s.x, s.y, s.z);
             const fine = (v: number) => v * 128 + 64;
+            const [ax, ay] = s.aside ?? [0, 0];
             const p = new Projectile(
                 types,
                 s.id,
-                fine(s.x),
-                fine(s.y),
+                fine(s.x) + ax * 64,
+                fine(s.y) + ay * 64,
                 this.groundFine(fine(s.x), fine(s.y), level) - s.startH * 4,
                 this.loop + s.delay,
                 this.loop + s.speed,
@@ -1218,14 +1230,30 @@ export class Replay {
             p.setTarget(tx, ty, this.groundFine(tx, ty, level) - p.baseZ, this.loop + s.delay);
             this.flying.push({ p, at: s.at ?? undefined, from: s.from ?? undefined, level });
         }
+        for (const g of fr.g ?? []) this.flying.push({ ...this.laid(types, g.id, g.x, g.y, this.drawLevel(g.x, g.y, g.z), g.h, g.delay) });
+        for (const f of this.falls) {
+            if (i >= f.at - LEAD && i < f.at) this.flying.push({ ...this.laid(types, f.spot, f.x, f.y, f.level, 0, 0, 29), yaw: f.yaw, still: true });
+            else if (i === f.at) this.flying.push({ ...this.laid(types, f.spot, f.x, f.y, f.level, 0, 0), yaw: f.yaw });
+        }
+    }
+
+    /** Spot animation [id] on a tile (its middle, tiles), shown [delay] cycles on for [cycles], or as long as it plays. */
+    private laid(types: MotionTypes, id: number, x: number, y: number, level: number, height: number, delay: number, cycles?: number): { p: Projectile; level: number } {
+        const fx = x * 128 + 64, fy = y * 128 + 64;
+        const seq = types.spotSeq(id);
+        const plays = cycles ?? (types.seq(seq)?.frameLengths ?? []).reduce((a: number, b: number) => a + b, 0);
+        const z = this.groundFine(fx, fy, level) - height * 4;
+        const p = new Projectile(types, id, fx, fy, z, this.loop + delay, this.loop + delay + plays, -1, 0, height * 4);
+        p.setTarget(fx, fy, z, this.loop + delay);
+        return { p, level };
     }
 
     /** ScriptRunner.updateSceneProjectiles for one cycle: a landed one goes; one under way is aimed again at its
      *  target where it stands now (one gone keeps its last aim) and moved on. */
     private fly(): void {
         this.flying = this.flying.filter((f) => f.p.lastCycle >= this.loop);
-        for (const { p, at, level } of this.flying) {
-            if (this.loop < p.firstCycle) continue;
+        for (const { p, at, level, still } of this.flying) {
+            if (this.loop < p.firstCycle || still) continue;
             const m = at ? this.movers.get(at) : undefined;
             if (m)
                 p.setTarget(
@@ -1286,7 +1314,7 @@ export class Replay {
                     pose: { seq: sp.seq, frame: sp.frame },
                 });
         }
-        for (const { p, level, from } of this.flying) {
+        for (const { p, level, from, yaw } of this.flying) {
             if (!this.floorVisible(level) || this.loop < p.firstCycle || (from && !from.startsWith("#") && !this.shows(from))) continue;
             const seq = this.players.spotSeq(p.spotanimId);
             out.push({
@@ -1294,7 +1322,7 @@ export class Replay {
                 x: (p.x - 64) / 128,
                 z: (p.y - 64) / 128,
                 level,
-                rotation: p.yaw,
+                rotation: yaw ?? p.yaw,
                 moving: false,
                 pose: seq !== -1 ? { seq, frame: p.seqFrame } : undefined,
                 lift: this.groundFine(p.x, p.y, level) - p.z,

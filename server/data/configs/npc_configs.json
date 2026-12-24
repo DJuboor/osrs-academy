@@ -92948,7 +92948,7 @@
     "lifepoints": "75",
     "attack_speed": "3",
     "bonuses": "0,0,0,0,0,-7,-7,-7,-7,-5,0,0,0,0,0",
-    "death_animation": "-1",
+    "death_animation": "11968",
     "defence_animation": "-1",
     "melee_animation": "11960",
     "magic_animation": "11960",

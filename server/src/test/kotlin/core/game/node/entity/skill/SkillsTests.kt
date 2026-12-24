@@ -43,6 +43,17 @@ class SkillsTests {
     }
 
     @Test
+    fun godModeHoldsAgainstAHitOverFullLifePoints() {
+        val player = getMockPlayer("godmode")
+        player.setAttribute("godMode", true)
+        player.skills.hit(player.skills.maximumLifepoints + 100)
+        Assertions.assertEquals(1, player.skills.lifepoints)
+        player.setAttribute("godMode", false)
+        player.skills.hit(player.skills.maximumLifepoints + 100)
+        Assertions.assertEquals(0, player.skills.lifepoints)
+    }
+
+    @Test
     fun dungeoneeringAloneGoesTo120() {
         val divisor = ServerConstants.XP_CURVE_DIVISOR
         ServerConstants.XP_CURVE_DIVISOR = 7.0 // RuneScape's curve: 120 at 104,273,167

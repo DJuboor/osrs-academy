@@ -28,7 +28,7 @@ Prayers that are on together drain the sum of their shares: Piety and Protect fr
 
 == When a protection prayer counts ==
 * Against almost every attack, a [[Protect from Melee|protection prayer]] counts if it is on in the tick the attack goes out: the hit is rolled and cut then, and lands later. Switching the prayer on after the swing does not stop that hit, and switching it off afterwards does not let it through.
-* [[TzTok-Jad]]'s and [[JalTok-Jad]]'s ranged and magic attacks are read as they land, 4 ticks after he starts them: the right prayer must be on in that tick.
+* [[TzTok-Jad]]'s ranged and magic attacks are read as they land, 4 ticks after he starts them, and [[JalTok-Jad]]'s 3 ticks after he starts them: the right prayer must be on in that tick.
 * Against monsters a protection prayer stops the hit (some bosses' attacks go through it); against players it takes 40% off.
 
 == Offensive prayers ==

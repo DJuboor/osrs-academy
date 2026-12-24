@@ -29,7 +29,7 @@ import content.minigame.inferno.Inferno.seq
  * splits in three once its death has played; Jal-ImKot burrows to the player when its timer runs out (50 ticks into a
  * wave, then every 40-60, reset by fighting); Jal-Ak, Jal-Xil, Jal-Zek and JalTok-Jad use melee half the time from beside
  * the player, a corner too; a wave's Jal-Zek raises one of the fallen in place of 1 attack in 10 ([InfernoRun.raise]);
- * JalTok-Jad's ranged and magic are read for prayer as they land, and at half its hitpoints it calls Yt-HurKot (5 on wave
+ * JalTok-Jad's ranged and magic are read for prayer 3 ticks after he starts them, and at half its hitpoints it calls Yt-HurKot (5 on wave
  * 67, 3 otherwise), who heal it 15-24 every 4 ticks until the player hits them and die with it. No two of them walk onto
  * each other's tiles, the Jal-Nibs aside ([step]).
  */
@@ -52,8 +52,9 @@ object Jal {
     const val NEXT = "academy:inferno:next"
     /** The Jad a Yt-HurKot is of. */
     const val OF = "academy:inferno:of"
-    /** The ticks a Jad's ranged and magic take to land; the prayer is read then (TzhaarFightCaveNPC's JAD_HIT_DELAY). */
-    const val JAD_LANDS = 4
+    /** Ticks from a Jad's ranged or magic swing to when the prayer is read, the rock falling or the fireball leaving him; it lands
+     *  a tick later (the trainer's). */
+    const val JAD_READS = 3
 
     /** Whether [v] stands beside [n] (not diagonally, not under). */
     fun adjacent(n: Entity, v: Entity): Boolean {
@@ -64,66 +65,72 @@ object Jal {
         return (dx == 1 && dy == 0) || (dx == 0 && dy == 1)
     }
 
-    private fun melee(max: Int, osrsAnim: Int) = JalAttack(CombatStyle.MELEE, max, seq(osrsAnim))
-    private fun ranged(max: Int, osrsAnim: Int, projectile: Int, lands: Int = 0, impact: Int = -1) = JalAttack(CombatStyle.RANGE, max, seq(osrsAnim), projectile, impact = impact, lands = lands)
-    private fun magic(max: Int, osrsAnim: Int, projectile: Int, lands: Int = 0) = JalAttack(CombatStyle.MAGIC, max, seq(osrsAnim), projectile, lands = lands)
-
     /** Whether [id] fights with melee alone. */
     fun meleeOnly(id: Int) = id == Inferno.NIB || id == Inferno.AK_KET || id == Inferno.IMKOT || id == Inferno.HURKOT || id == Inferno.ZUK_HURKOT
 
     /** [npc]'s attack on [victim] as it goes out: from beside it (a corner too), one that has a melee uses it half the time. */
     fun pick(npc: NPC, victim: Entity): JalAttack? {
         fun close() = Inferno.gap(npc, victim) == 1 && RandomFunction.random(2) == 0
-        return when (npc.id) {
-            Inferno.NIB -> melee(4, 7574)
-            Inferno.MEJRAH -> ranged(19, 7578, Inferno.MEJRAH_BALL)
-            Inferno.AK -> akAttack(swing(npc).scan, ::close)
-            Inferno.AK_MEJ -> magic(18, 7581, Inferno.SPLIT_MAGIC)
-            Inferno.AK_XIL -> ranged(18, 7583, Inferno.SPLIT_RANGED)
-            Inferno.AK_KET -> melee(18, 7582)
-            Inferno.IMKOT -> JalAttack(CombatStyle.MELEE, 49, seq(7597))
-            Inferno.XIL, Inferno.ZUK_XIL -> if (close()) melee(19, 7604) else ranged(46, 7605, Inferno.XIL_SPINES)
-            Inferno.ZEK, Inferno.ZUK_ZEK -> if (close()) melee(52, 7612) else magic(70, 7610, Inferno.ZEK_BALL)
-            Inferno.JAD, Inferno.ZUK_JAD -> jadAttack(close()).also {
+        val style = when (npc.id) {
+            Inferno.AK -> akStyle(swing(npc).scan, ::close)
+            Inferno.XIL, Inferno.ZUK_XIL -> if (close()) CombatStyle.MELEE else CombatStyle.RANGE
+            Inferno.ZEK, Inferno.ZUK_ZEK -> if (close()) CombatStyle.MELEE else CombatStyle.MAGIC
+            Inferno.JAD, Inferno.ZUK_JAD -> (if (close()) CombatStyle.MELEE else if (RandomFunction.random(2) == 0) CombatStyle.MAGIC else CombatStyle.RANGE).also {
                 // 4 ticks after a melee, else 8, and 9 among wave 68's three (OSRS wiki)
-                npc.properties.attackSpeed = if (it.style == CombatStyle.MELEE) 4 else if (Inferno.run(npc)?.wave == 68) 9 else 8
+                npc.properties.attackSpeed = if (it == CombatStyle.MELEE) 4 else if (Inferno.run(npc)?.wave == 68) 9 else 8
+            }
+            Inferno.MEJRAH, Inferno.AK_XIL -> CombatStyle.RANGE
+            Inferno.AK_MEJ -> CombatStyle.MAGIC
+            else -> CombatStyle.MELEE
+        }
+        return attack(npc.id, style)
+    }
+
+    /** [id]'s attack of [style]: one of its own, or of a record of a fight's to draw (platform.rl.Playback). */
+    fun attack(id: Int, style: CombatStyle): JalAttack? {
+        fun of(max: Int, osrsAnim: Int, projectile: Int = -1, leaves: Int = 1, past: Int = 0, late: Int = 0) =
+            JalAttack(style, max, seq(osrsAnim), projectile, leaves = leaves, past = past, late = late)
+        return when (id) {
+            Inferno.NIB -> of(4, 7574)
+            Inferno.MEJRAH -> of(19, 7578, Inferno.MEJRAH_BALL)
+            Inferno.AK -> when (style) {
+                CombatStyle.MELEE -> of(29, 7582)
+                CombatStyle.MAGIC -> of(29, 7581, Inferno.AK_MAGIC)
+                else -> of(29, 7583, Inferno.AK_RANGED)
+            }
+            Inferno.AK_MEJ -> of(18, 7581, Inferno.SPLIT_MAGIC)
+            Inferno.AK_XIL -> of(18, 7583, Inferno.SPLIT_RANGED)
+            Inferno.AK_KET -> of(18, 7582)
+            Inferno.IMKOT -> of(49, 7597)
+            Inferno.XIL, Inferno.ZUK_XIL -> if (style == CombatStyle.MELEE) of(19, 7604) else of(46, 7605, Inferno.XIL_SPINES, leaves = 3, late = 2)
+            Inferno.ZEK, Inferno.ZUK_ZEK -> if (style == CombatStyle.MELEE) of(52, 7612) else of(70, 7610, Inferno.ZEK_BALL, leaves = 2, past = 1)
+            Inferno.JAD, Inferno.ZUK_JAD -> when (style) {
+                CombatStyle.MELEE -> of(113, 7590)
+                CombatStyle.MAGIC -> JalAttack(style, 113, seq(7592), Inferno.FIRE_SPIT, listOf(Inferno.FIRE_SPIT + 1, Inferno.FIRE_SPIT + 2),
+                    start = Inferno.FIRE_SPIT_LAUNCH, hurt = Inferno.FIRE_IMPACT, leaves = JAD_READS, past = 1, told = true)
+                else -> JalAttack(style, 113, seq(7593), impact = Inferno.ROCK_SMASH, told = true)
             }
             Inferno.HURKOT, Inferno.ZUK_HURKOT -> JalAttack(CombatStyle.MELEE, 18, 9252)
+            Inferno.ZUK -> JalAttack(style, ZukFight.MAX_HIT, seq(7566), Inferno.ZUK_BLAST, leaves = 2, fixed = ZukFight.BLAST_LANDS)
             else -> null
         }
     }
 
-    /** [id]'s attack of [style], for a record of a fight to draw (platform.rl.Playback): its animation and what it throws. */
-    fun drawn(id: Int, style: CombatStyle): JalAttack? = when (id) {
-        Inferno.NIB -> melee(4, 7574)
-        Inferno.MEJRAH -> ranged(19, 7578, Inferno.MEJRAH_BALL)
-        Inferno.AK -> when (style) {
-            CombatStyle.MELEE -> melee(29, 7582)
-            CombatStyle.MAGIC -> magic(29, 7581, Inferno.AK_MAGIC)
-            else -> ranged(29, 7583, Inferno.AK_RANGED)
-        }
-        Inferno.AK_MEJ -> magic(18, 7581, Inferno.SPLIT_MAGIC)
-        Inferno.AK_XIL -> ranged(18, 7583, Inferno.SPLIT_RANGED)
-        Inferno.AK_KET -> melee(18, 7582)
-        Inferno.IMKOT -> melee(49, 7597)
-        Inferno.XIL, Inferno.ZUK_XIL -> if (style == CombatStyle.MELEE) melee(19, 7604) else ranged(46, 7605, Inferno.XIL_SPINES)
-        Inferno.ZEK, Inferno.ZUK_ZEK -> if (style == CombatStyle.MELEE) melee(52, 7612) else magic(70, 7610, Inferno.ZEK_BALL)
-        Inferno.JAD, Inferno.ZUK_JAD -> when (style) {
-            CombatStyle.MELEE -> melee(113, 7590)
-            CombatStyle.MAGIC -> JalAttack(style, 113, seq(7592), 1627, lands = JAD_LANDS)
-            else -> JalAttack(style, 113, seq(7593), impact = 451, lands = JAD_LANDS)
-        }
-        Inferno.HURKOT, Inferno.ZUK_HURKOT -> JalAttack(CombatStyle.MELEE, 18, 9252)
-        Inferno.ZUK -> JalAttack(style, 251, seq(7566), Inferno.ZUK_BLAST, lands = 4)
-        Inferno.MEJJAK -> JalAttack(style, 0, seq(2868))
-        else -> null
+    /** How high over the ground [id]'s projectiles leave it, a quarter of the client's fine units: 3/4 up it, as the
+     *  trainer has them, but a Jal-Xil's from its shoulders, Jad's from his mouth and Zuk's. */
+    fun height(id: Int): Int = when (id) {
+        Inferno.ZUK -> 120
+        Inferno.JAD, Inferno.ZUK_JAD, Inferno.ZEK, Inferno.ZUK_ZEK -> 96
+        Inferno.XIL, Inferno.ZUK_XIL -> 64
+        Inferno.AK, Inferno.MEJRAH -> 48
+        else -> 24
     }
 
     /** Jal-Ak: ranged against the magic it saw prayed, magic against missiles, either otherwise; its melee never into the prayer it saw. */
-    private fun akAttack(seen: CombatStyle?, close: () -> Boolean): JalAttack {
-        if (seen != CombatStyle.MELEE && close()) return melee(29, 7582)
+    private fun akStyle(seen: CombatStyle?, close: () -> Boolean): CombatStyle {
+        if (seen != CombatStyle.MELEE && close()) return CombatStyle.MELEE
         val casts = seen == CombatStyle.RANGE || seen != CombatStyle.MAGIC && RandomFunction.random(2) == 0
-        return if (casts) magic(29, 7581, Inferno.AK_MAGIC) else ranged(29, 7583, Inferno.AK_RANGED)
+        return if (casts) CombatStyle.MAGIC else CombatStyle.RANGE
     }
 
     /** Each one's melee as OSRS types it (its wiki infobox): the bonus its accuracy and the player's defence are read from. */
@@ -131,12 +138,6 @@ object Jal {
         Inferno.IMKOT -> WeaponInterface.BONUS_SLASH
         Inferno.ZEK, Inferno.ZUK_ZEK, Inferno.JAD, Inferno.ZUK_JAD -> WeaponInterface.BONUS_STAB
         else -> WeaponInterface.BONUS_CRUSH
-    }
-
-    private fun jadAttack(close: Boolean): JalAttack {
-        if (close) return melee(113, 7590)
-        return if (RandomFunction.random(2) == 0) JalAttack(CombatStyle.MAGIC, 113, seq(7592), 1627, lands = JAD_LANDS)
-        else JalAttack(CombatStyle.RANGE, 113, seq(7593), impact = 451, lands = JAD_LANDS)
     }
 
     private val COMBAT = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE, Skills.MAGIC)

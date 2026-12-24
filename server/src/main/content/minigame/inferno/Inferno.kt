@@ -6,6 +6,7 @@ import core.api.getAttribute
 import core.api.lock
 import core.api.removeAttribute
 import core.api.removeScenery
+import core.api.sendGraphics
 import core.api.sendMessage
 import core.api.setAttribute
 import core.api.teleport
@@ -74,6 +75,11 @@ object Inferno {
 
     /** The rocky support's loc at 100, 75, 50 and 25% of its hitpoints. */
     const val SUPPORT_LOC = 63400
+    /** TzKal-Zuk's prison: its east wall and its west, as they stand, as they fall ([seq] 7559 and 7560) and fallen, on
+     *  [ZukFight.WALLS]. */
+    val WALLS = listOf(63408, 63409)
+    val WALLS_FALLING = listOf(63404, 63405)
+    val WALLS_FALLEN = listOf(63406, 63407)
     const val EXIT = 63410
     const val GLYPH_LOC = 63411
     const val MOUTH = 63412
@@ -96,6 +102,17 @@ object Inferno {
     const val AK_MAGIC = 2505
     const val SPLIT_MAGIC = 2506
     const val MEJRAH_BALL = 2507
+    // 530's own, OSRS's by the same ids: Jad's fireball (its launch, then its head, middle and tail), his rock, a fire's
+    // hit, a healer's heal, and Jal-MejJak's lava in flight and as it lands (the Chaos Temple's in OSRS)
+    const val FIRE_SPIT_LAUNCH = 2516
+    const val FIRE_SPIT = 2517
+    const val ROCK_SMASH = 2520
+    const val FIRE_IMPACT = 2514
+    const val HEAL = 2515
+    /** A rocky support falling, where its loc stood. */
+    const val SUPPORT_FALLS = 2510
+    const val LAVA = 2522
+    const val LAVA_LANDS = 2521
 
     /** OSRS seq [osrs] as this cache has it (the cache tool's infernoSeq). */
     fun seq(osrs: Int): Int = when (osrs) {
@@ -103,6 +120,8 @@ object Inferno {
         2863 -> 11958
         2867 -> 11959
         2868 -> 11960
+        2864 -> 11967
+        2866 -> 11968
         else -> error("no Inferno seq for OSRS $osrs")
     }
 
@@ -478,6 +497,7 @@ class InfernoRun(val player: Player, val base: Location, val regionIds: Set<Int>
     fun collapse(s: Support, hurts: Boolean) {
         if (!supports.remove(s)) return
         removeScenery(s.loc)
+        sendGraphics(Inferno.SUPPORT_FALLS, s.sw.transform(1, 1, 0))
         if (s.npc.isActive) s.npc.clear()
         if (!hurts) return
         fun near(e: Entity): Boolean {

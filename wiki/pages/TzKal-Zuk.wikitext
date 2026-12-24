@@ -44,7 +44,7 @@ In [[The Inferno]], under [[Mor Ul Rek]]: a fire cape given to TzHaar-Ket-Keh le
 |-
 | [[Jal-Zek]] || 490 || 220 || Magic up to 70; melee up to 52 from beside you. Every 4 ticks.
 |-
-| [[JalTok-Jad]] || 900 || 350 || Ranged or magic up to 113 every 8 ticks, read for prayer as it lands 4 ticks later; melee too from beside you.
+| [[JalTok-Jad]] || 900 || 350 || Ranged or magic up to 113 every 8 ticks, read for prayer 3 ticks after he starts it and landing a tick later; melee too from beside you.
 |-
 | [[Yt-HurKot]] || 141 || 90 || Heals Jad; once hit, melee up to 18 every 4 ticks.
 |-

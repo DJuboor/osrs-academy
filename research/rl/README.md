@@ -265,7 +265,7 @@ Known failures:
 
 ## 🧪 Testing
 
-The [minigame bot upgrade draft](league/minigame-bots.md) maps the Bench tactics to game scripts and includes the public roster test command.
+`RUN_PRACTICE_ROSTERS=1 uv run pytest tests/test_practice_rosters.py`, with a release kernel, plays every public kit and team budget from both sides.
 
 Run these checks from the repository root. Start with the smallest check that exercises the change.
 

@@ -673,6 +673,8 @@ public final class Skills {
 			lifepoints = 1; // academy: a Beta test set up invulnerable, the whole hit still shown
 		} else if (lifepoints < 1 && platform.beta.Tester.spares(entity)) {
 			lifepoints = getMaximumLifepoints(); // academy: Beta's test account is refilled, never killed, the whole hit still shown
+		} else if (lifepoints < 1 && entity instanceof Player && entity.getAttribute("godMode", false)) {
+			lifepoints = 1; // academy: ::god holds against a hit over full life points too (ImpactHandler then heals)
 		}
 		int left = 0;
 		if (lifepoints < 0) {

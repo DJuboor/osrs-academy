@@ -6,6 +6,7 @@ import content.boss.kalphiteking.KalphiteKing
 import content.item.tier90.DualWield
 import content.minigame.inferno.Inferno
 import content.minigame.inferno.Jal
+import content.minigame.inferno.ZukFight
 import content.minigame.castlewars.CastleWars
 import content.minigame.castlewars.CastleWarsBarricade
 import content.minigame.castlewars.CastleWarsTeam
@@ -26,6 +27,7 @@ import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
 import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
 import org.json.simple.JSONValue
 import platform.agent.Agents
 import platform.agent.Tool
@@ -49,7 +51,8 @@ object Playback {
     private val EAT = Animation(829)
 
     /** A swing gone out and not yet landed: its hit draws the impact its handler draws. */
-    private class Swing(val by: Entity, val style: CombatStyle, val spell: CombatSpell?)
+    /** A swing out at an actor; [due] the frame its hit lands on where that is known (the Inferno's monsters'), else 0. */
+    private class Swing(val by: Entity, val style: CombatStyle, val spell: CombatSpell?, val due: Int = 0)
 
     private class Run(val frames: List<Map<*, *>>, val seats: List<String>, val players: List<Player>, val fight: Boss.Fight?, val dx: Int, val dy: Int, val dz: Int,
                       val task: String) {
@@ -62,6 +65,8 @@ object Playback {
         val hp = ArrayList<Int>()
         val deaths = ArrayList<Int>()
         val pending = HashMap<Int, ArrayDeque<Swing>>()
+        /** what a swing shows ticks after it goes out (a Jad's rock on its target), by the frame it shows on */
+        val later = HashMap<Int, ArrayList<() -> Unit>>()
         /** the frame each actor's hitpoints ran out on */
         val fell = HashMap<Int, Int>()
         var score: Map<String, Int>? = null
@@ -83,6 +88,8 @@ object Playback {
     private fun still(e: Entity) = e is NPC && (e.id == Inferno.ZUK || e.id == Inferno.GLYPH)
 
     private val HEALERS = setOf(Inferno.HURKOT, Inferno.ZUK_HURKOT, Inferno.MEJJAK)
+    /** The Inferno's that come with an animation, by OSRS's seq: Zuk out of his prison, a Jal-MejJak out of the lava. */
+    private val RISES = mapOf(Inferno.ZUK to 7563, Inferno.MEJJAK to 2864)
     private val STILL = core.game.node.entity.npc.NPCBehavior()
 
     /** The records being played, by their first seat: two Bench runs on one world each play their own. */
@@ -223,6 +230,7 @@ object Playback {
                 ?: Repository.npcs.filter { it.id == id && it !in taken && it.location.z == at.z && it.location.withinDistance(at, 32) }.minByOrNull { it.location.getDistance(at) }
             // the Inferno's own behaviour takes away a monster of no live run: a stand-in has none
             (own ?: StandIn(id, at).also { if (r.task == "zuk") it.behavior = STILL; it.init(); r.made.add(it) }).also {
+                RISES[id]?.let { osrs -> it.animate(Animation(Inferno.seq(osrs))); r.view.casts[it] = Inferno.seq(osrs) } // as the fight brings it (Zuk.begin, enrage)
                 if (r.task == "zuk") it.behavior = STILL
                  it.setWalks(false); it.setNeverWalks(true); it.setAggressive(false) }
         }
@@ -333,6 +341,7 @@ object Playback {
                 e.face(victim)
             }
         }
+        r.later.remove(k)?.forEach { it() }
         for (ev in (f["e"] as? List<*>).orEmpty()) {
             val v = ev as List<*>
             when (v[0]) {
@@ -343,6 +352,7 @@ object Playback {
                     val plot = content.minigame.stealingcreation.StealingCreation.Plot.values()[num(v[2])]
                     r.actors.getOrNull(num(v[1]))?.animate(Animation(plot.animation(num(v[3]))))
                 }
+                "l" -> r.actors.getOrNull(num(v[1]))?.let { ZukFight.spark(it, Location.create(num(v[2]) + r.dx, num(v[3]) + r.dy, r.dz)) } // a Jal-MejJak's lava ball
                 "u" -> r.actors.getOrNull(num(v[1]))?.animate(EAT)
                 "v" -> r.actors.getOrNull(num(v[1]))?.let { SpellBook.LUNAR.getSpell(14)?.visualize(it, it) } // Vengeance's cast
             }
@@ -408,17 +418,27 @@ object Playback {
                 val flight = 2 + kotlin.math.ceil(e.location.getDistance(v.location) / 2.0).toInt()
                 Projectile.create(e, v, KalphiteKing.ORB, 40, 36, 24, 30 * flight).send()
             } else if (r.task == "jad" && TzhaarFightCaveNPC.maxHit(e.id) > 0) {
-                if (e.id == 2745) r.view.jadSwing = TzhaarFightCaveNPC.jadAnimation(cs)
+                if (e.id == 2745) {
+                    r.view.jadSwing = TzhaarFightCaveNPC.jadAnimation(cs)
+                    // his rock falls the tick before it lands (its handler's visualizeImpact)
+                    if (cs == CombatStyle.RANGE) later(r, TzhaarFightCaveNPC.JAD_HIT_DELAY - 1) { v.graphics(Graphics.create(451)) }
+                }
                 if (cs == CombatStyle.MAGIC && e.id != 2745) r.view.casts[e] = 9266
                 TzhaarFightCaveNPC.visualizeSwing(e, v, cs)
             } else if (r.task == "zuk" && e is NPC) {
                 // The generic NPC has no JalSwing state. Use the recorded style without picking a new attack.
-                val a = Jal.drawn(e.id, cs)
-                if (a != null) {
-                    r.view.casts[e] = a.anim
-                    e.animate(Animation(a.anim))
-                    val speed = if (a.lands > 0) a.lands * 30 - 30 else maxOf(31, 10 + e.location.getDistance(v.location).toInt() * 5)
-                    if (a.projectile >= 0) Projectile.create(e, v, a.projectile, if (e.id == Inferno.ZUK) 120 else 40, 36, 30, speed).send()
+                val a = Jal.attack(e.id, cs)
+                when {
+                    e.id == Inferno.MEJJAK -> { // its lava's own events draw what it throws
+                        r.view.casts[e] = Inferno.seq(2868)
+                        if (v is NPC) ZukFight.mend(e, v) else e.animate(Animation(Inferno.seq(2868)))
+                    }
+                    a != null -> {
+                        r.view.casts[e] = a.anim
+                        a.draw(e, v)
+                        if (a.impact >= 0) later(r, Jal.JAD_READS) { v.graphics(Graphics(a.impact)) }
+                        if (v is NPC && e.id in HEALERS) v.graphics(Graphics(Inferno.HEAL, 96))
+                    }
                 }
             } else {
                 // an NPC's own handler (a general's slam) where it has one, else its style's
@@ -430,16 +450,30 @@ object Playback {
         }
         // a heal, a lava cast and a blast the glyph takes land no hit of their own
         if (r.task == "zuk" && (v is NPC && e is NPC && (v.id == Inferno.GLYPH && e.id == Inferno.ZUK || e.id in HEALERS) || e.id == Inferno.MEJJAK)) return
-        r.pending.getOrPut(at) { ArrayDeque() }.addLast(Swing(e, cs, spell))
+        val due = if (r.task == "zuk" && e is NPC) Jal.attack(e.id, cs)?.let { r.view.frame + it.lands(Inferno.gap(e, v)) } ?: 0 else 0
+        val out = r.pending.getOrPut(at) { ArrayDeque() }
+        out.add(out.indexOfFirst { it.due > due }.takeIf { due > 0 && it >= 0 } ?: out.size, Swing(e, cs, spell, due))
     }
+
+    /** [draw] [ticks] frames after the one being applied. */
+    private fun later(r: Run, ticks: Int, draw: () -> Unit) { r.later.getOrPut(r.view.frame + ticks) { ArrayList() }.add(draw) }
 
     /** A hit on [to]: its hitsplat (a miss, a hit or poison), and the impact its swing's handler draws (a splash). */
     private fun hit(r: Run, to: Int, dmg: Int, kind: Int) {
         val v = r.actors.getOrNull(to) ?: return
         val type = when { kind == 2 -> ImpactHandler.HitsplatType.POISON; dmg <= 0 -> ImpactHandler.HitsplatType.MISS; else -> ImpactHandler.HitsplatType.NORMAL }
-        val sw = if (kind == 2) null else r.pending[to]?.removeFirstOrNull()
+        val sw = if (kind == 2) null else r.pending[to]?.let { out ->
+            out.removeAll { it.due in 1 until r.view.frame - 1 } // one whose monster died before it landed
+            out.removeFirstOrNull()
+        }
         v.impactHandler.impactQueue.add(ImpactHandler.Impact(sw?.by, maxOf(dmg, 0), sw?.style, type))
         sw ?: return
+        val hurt = if (dmg <= 0) -1 else when { // a fireball's burst on whom it hurts
+            r.task == "zuk" && sw.by is NPC -> Jal.attack(sw.by.id, sw.style)?.hurt ?: -1
+            r.task == "jad" && sw.by is NPC && sw.by.id == 2745 && sw.style != CombatStyle.MELEE -> 157
+            else -> -1
+        }
+        if (hurt >= 0) v.graphics(Graphics(hurt, if (r.task == "zuk") 96 else 0))
         val state = state(sw.by, v, sw.style, sw.spell, if (kind < 0) -1 else dmg)
         try {
             if (sw.spell != null) sw.spell.visualizeImpact(sw.by, v, state) else sw.style.swingHandler.visualizeImpact(sw.by, v, state)

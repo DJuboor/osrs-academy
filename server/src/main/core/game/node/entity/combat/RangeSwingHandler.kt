@@ -175,6 +175,7 @@ open class RangeSwingHandler (vararg flags: SwingHandlerFlag) : CombatSwingHandl
                 Projectile.ranged(entity, victim, g.id, g.height, 36, 41, 5).send()
             }
         }
+        if (start?.id == -1) start = null // academy: a bolt has none, and sending it would end what plays on the shooter (a Jad's rock)
         val weapon: RangeWeapon? = state.weapon?.let { RangeWeapon.get(it.id) }
         val anim = entity.properties.attackAnimation.id
         weapon?.let {

@@ -1,7 +1,10 @@
 package content.minigame.inferno
 
+import core.api.animateScenery
 import core.api.getAttribute
 import core.api.removeScenery
+import core.api.replaceScenery
+import core.api.sendGraphics
 import core.api.sendMessage
 import core.api.setAttribute
 import core.game.node.entity.Entity
@@ -18,6 +21,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import content.minigame.inferno.Inferno.seq
 
@@ -66,6 +70,7 @@ class ZukFight(val run: InfernoRun) {
         val now = GameWorld.ticks
         glyphLoc = RegionManager.getObject(local(GLYPH_TEMPLATE.first, GLYPH_TEMPLATE.second))?.takeIf { it.id == Inferno.GLYPH_LOC }
         glyphLoc?.let { removeScenery(it) }
+        fall()
         val g = NPC.create(Inferno.GLYPH, local(GLYPH_X.first + (GLYPH_X.last - GLYPH_X.first) / 2, GLYPH_Y))
         g.setRespawn(false)
         g.isWalks = false
@@ -89,6 +94,25 @@ class ZukFight(val run: InfernoRun) {
         p.pulseManager.clear()
         p.walkingQueue.reset()
         p.properties.teleportLocation = local(START.first, START.second)
+    }
+
+    /** His prison's walls fall to either side: each its falling loc, its animation a tick on (a client animates the loc it
+     *  already has), then what is left of it. */
+    private fun fall() {
+        val walls = WALLS.mapNotNull { (x, y) -> RegionManager.getObject(local(x, y)) }.filter { it.id in Inferno.WALLS }
+        fun swap(to: List<Int>) { for (w in walls) RegionManager.getObject(w.location)?.let { replaceScenery(it, to[Inferno.WALLS.indexOf(w.id)], -1) } }
+        swap(Inferno.WALLS_FALLING)
+        GameWorld.Pulser.submit(object : core.game.system.task.Pulse(1) {
+            var fallen = false
+            override fun pulse(): Boolean {
+                if (run.over) return true
+                if (fallen) { swap(Inferno.WALLS_FALLEN); return true }
+                for (w in walls) RegionManager.getObject(w.location)?.let { animateScenery(it, seq(if (w.id == Inferno.WALLS[0]) 7559 else 7560)) }
+                fallen = true
+                delay = WALL_FALLS
+                return false
+            }
+        })
     }
 
     fun alive(n: NPC?) = n != null && run.alive(n)
@@ -115,7 +139,7 @@ class ZukFight(val run: InfernoRun) {
         if (!enraged && hp <= 240) enrage()
         if (now >= nextAttack) attack(z)
         for (m in ArrayList(minions)) when {
-            m.id == Inferno.MEJJAK && m in healing -> if (now % 3 == 0) { z.skills.heal(RandomFunction.random(15, 25)); m.animate(Animation(seq(2868))) }
+            m.id == Inferno.MEJJAK && m in healing -> if (now % 3 == 0) { z.skills.heal(RandomFunction.random(15, 25)); mend(m, z) }
             m.id == Inferno.MEJJAK -> lava(m, now)
             m in onGlyph && !alive(glyph) -> { onGlyph.remove(m); m.attack(run.player) }
         }
@@ -164,15 +188,11 @@ class ZukFight(val run: InfernoRun) {
 
     private fun attack(z: NPC) {
         nextAttack = GameWorld.ticks + if (enraged) 7 else 10
-        z.animate(Animation(seq(7566)))
         val p = run.player
-        val delay = 4
-        if (shielded()) {
-            Projectile.create(z, glyph, Inferno.ZUK_BLAST, 120, 40, 30, delay * 30 - 30).send()
-            return
-        }
-        Projectile.create(z, p, Inferno.ZUK_BLAST, 120, 40, 30, delay * 30 - 30).send()
-        p.impactHandler.manualHit(z, if (lands(z, p)) RandomFunction.random(MAX_HIT + 1) else 0, HitsplatType.NORMAL, delay)
+        val shielded = shielded()
+        Jal.attack(Inferno.ZUK, CombatStyle.RANGE)!!.draw(z, if (shielded) glyph!! else p)
+        if (shielded) return
+        p.impactHandler.manualHit(z, if (lands(z, p)) RandomFunction.random(MAX_HIT + 1) else 0, HitsplatType.NORMAL, BLAST_LANDS)
     }
 
     /** The blast's one roll (OSRS wiki, TzKal-Zuk): his ranged and magic accuracy averaged, against the player's ranged and magic defence averaged. */
@@ -205,6 +225,8 @@ class ZukFight(val run: InfernoRun) {
         for ((x, y) in MEJJAKS) {
             val m = run.spawn(Inferno.MEJJAK, local(x, y), null)
             m.isAggressive = false
+            m.animate(Animation(seq(2864)))
+            zuk?.let { m.face(it) }
             minions.add(m)
             healing.add(m)
         }
@@ -225,8 +247,8 @@ class ZukFight(val run: InfernoRun) {
         val first = if (at.x in west until west + 10 && at.y in south until south + 4) at else anywhere()
         m.animate(Animation(seq(2868)))
         for (target in listOf(first, anywhere(), anywhere())) {
-            Projectile.create(m.location, target, Inferno.MEJRAH_BALL, 60, 0, 20, 80, 30, 0).send()
-            GameWorld.Pulser.submit(object : core.game.system.task.Pulse(3) {
+            spark(m, target)
+            GameWorld.Pulser.submit(object : core.game.system.task.Pulse(LAVA_LANDS) {
                 override fun pulse(): Boolean {
                     val p = run.player
                     if (!run.over && Math.abs(p.location.x - target.x) <= 1 && Math.abs(p.location.y - target.y) <= 1) {
@@ -243,7 +265,7 @@ class ZukFight(val run: InfernoRun) {
     /** The player hit [n]: a minion leaves the glyph for them; a MejJak stops healing, and no hit counts on it for a moment. */
     fun attacked(n: NPC) {
         if (onGlyph.remove(n)) n.attack(run.player)
-        if (healing.remove(n)) n.impactHandler.setDisabledTicks(UNTOUCHED)
+        if (healing.remove(n)) { n.impactHandler.setDisabledTicks(UNTOUCHED); n.face(run.player) }
     }
 
     fun killed() {
@@ -262,6 +284,22 @@ class ZukFight(val run: InfernoRun) {
 
     companion object {
         const val MAX_HIT = 148
+        /** Ticks from his swing to the blast's hit. */
+        const val BLAST_LANDS = 4
+        /** Ticks from a healer's cast to its lava on the ground, or to its heal on Zuk. */
+        const val LAVA_LANDS = 3
+
+        /** A Jal-MejJak healing [zuk] as clients see it: its cast, and the lava it sends him. */
+        fun mend(m: Entity, zuk: Entity) {
+            m.animate(Animation(seq(2868)))
+            Projectile.create(m, zuk, Inferno.LAVA, 40, 96, 20, LAVA_LANDS * 30).send()
+        }
+
+        /** One of a Jal-MejJak's lava balls as clients see it: high over to [target], where it bursts as it lands. */
+        fun spark(m: Entity, target: Location) {
+            Projectile.create(m.location, target, Inferno.LAVA, 40, 0, 20, LAVA_LANDS * 30, 40, 0).send()
+            sendGraphics(Graphics(Inferno.LAVA_LANDS, 0, LAVA_LANDS * 30), target)
+        }
         const val FIRST_SET = 72
         const val SET_EVERY = 350
         /** Ticks a Jal-MejJak takes no harm once first hit: the wiki has "a few seconds", this many is chosen. */
@@ -276,6 +314,9 @@ class ZukFight(val run: InfernoRun) {
         const val GLYPH_Y = 5360
         val SHIELD_Y = 5356..5358
         val GLYPH_TEMPLATE = 2270 to 5363
+        /** The south-west tiles of his prison's walls ([Inferno.WALLS]' order), and the ticks their fall plays. */
+        val WALLS = listOf(2273 to 5364, 2268 to 5364)
+        const val WALL_FALLS = 6
         /**
          * Where the set and Jad come, behind the player: the trainer's tiles, which put them at the distances OSRS's wiki has
          * (Inferno/Strategies, "Attack ranges"): the mager 6 from the west corner safespot, the ranger 5 from the east one, Jad

@@ -67,6 +67,9 @@ public class Projectile {
 	 */
 	private Location endLocation;
 
+	/** academy: half tiles east and north of the source's middle it leaves from (a Jal-Xil's two spines, one a shoulder). */
+	private int asideX, asideY;
+
 	/**
 	 * Creates a new projectile.
 	 * @param source The source entity.
@@ -386,7 +389,25 @@ public class Projectile {
 		Projectile c = new Projectile(sourceLocation, endLocation, projectileId, startHeight, endHeight, startDelay, speed, angle, distance);
 		c.source = source;
 		c.victim = victim;
+		c.asideX = asideX;
+		c.asideY = asideY;
 		return c;
+	}
+
+	/** academy: leaves [half] half tiles to the side of its line to the victim (-1 one side, 1 the other), across the line's longer axis. */
+	public void aside(int half) {
+		Location to = victim != null ? victim.getLocation() : endLocation;
+		boolean across = Math.abs(to.getX() - sourceLocation.getX()) > Math.abs(to.getY() - sourceLocation.getY());
+		asideX = across ? 0 : half;
+		asideY = across ? half : 0;
+	}
+
+	public int getAsideX() {
+		return asideX;
+	}
+
+	public int getAsideY() {
+		return asideY;
 	}
 
 	/**

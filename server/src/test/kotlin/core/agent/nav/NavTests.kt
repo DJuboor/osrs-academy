@@ -1560,4 +1560,17 @@ class NavTests {
             assertEquals(core.ServerConstants.HOME_LOCATION, p.location)
         }
     }
+
+    /** A paused Inferno run resumes on login in a new copy of its arena, off the map as well: OffMap leaves the player there. */
+    @Test @Order(17) fun aPausedInfernoRunResumesInItsArena() {
+        TestUtils.getMockPlayer("navinferno").use { p ->
+            content.minigame.inferno.Inferno.enter(p, 5).pause()
+            content.minigame.inferno.Inferno.resume(p)
+            platform.agent.nav.OffMap().login(p)
+            TestUtils.advanceTicks(6, false)
+            val run = content.minigame.inferno.Inferno.run(p)
+            assertTrue(run != null && p.location.regionId in run.regionIds, "in the arena, at ${p.location}")
+            run!!.end()
+        }
+    }
 }

@@ -109,6 +109,8 @@ const LAST_SUPPORTED: i32 = 66;
 /// Jal.SCAN, DIG, BAT_DRAIN, HEALER_LEASH; ZukFight.UNTOUCHED
 const SCAN: i32 = 3;
 const DIG: i32 = 6;
+/// Jal.JAD_READS: ticks from a Jad's ranged or magic swing to when the prayer is read.
+const JAD_READS: i32 = 3;
 const BAT_DRAIN: i32 = 4;
 const HEALER_LEASH: i32 = 15;
 const UNTOUCHED: i32 = 5;
@@ -439,8 +441,9 @@ pub struct Hit {
     pub style: i32,
     /// the player's: its place in Fight::shots
     pub shot: u8,
-    /// a JalAttack read for prayer as it lands (JalTok-Jad's ranged and magic)
-    pub lands: bool,
+    /// a JalAttack read for prayer JAD_READS ticks after its swing (JalTok-Jad's ranged and magic), and whether it met the right one
+    pub told: bool,
+    pub met: bool,
     pub to: (i32, i32),
 }
 
@@ -1299,7 +1302,10 @@ impl Fight {
                 let x = west + self.r.random(10);
                 (x, LAVA_Y + self.r.random(4))
             };
-            let slot = self.put_hit(Hit { live: true, by: self.mobs[k].key, at: 0, delay: 3, passed: 0, impact: false, est: 0, style: 5, shot: 0, lands: false, to });
+            if let Some(t) = self.tape.as_deref_mut() {
+                t.lava(self.mobs[k].key as usize, to);
+            }
+            let slot = self.put_hit(Hit { live: true, by: self.mobs[k].key, at: 0, delay: 3, passed: 0, impact: false, est: 0, style: 5, shot: 0, told: false, met: false, to });
             self.q.push(Pulse::Late(slot));
         }
     }
@@ -1377,7 +1383,7 @@ impl Fight {
     /// ImpactHandler.manualHit with ticks: a pulse that lands `hit` after `ticks`.
     fn late(&mut self, by: i32, at: i32, hit: i32, ticks: i32) {
         self.swing_of(by, at, 1, -1);
-        let slot = self.put_hit(Hit { live: true, by, at, delay: ticks, passed: 0, impact: false, est: hit, style: 4, shot: 0, lands: false, to: (0, 0) });
+        let slot = self.put_hit(Hit { live: true, by, at, delay: ticks, passed: 0, impact: false, est: hit, style: 4, shot: 0, told: false, met: false, to: (0, 0) });
         self.q.push(Pulse::Late(slot));
     }
 
@@ -1450,7 +1456,7 @@ impl Fight {
             self.land_shot(at);
             return;
         }
-        let slot = self.put_hit(Hit { live: true, by: 0, at: victim, delay: shot.delay - 1, passed: 0, impact: false, est: 0, style: shot.style, shot: at as u8, lands: false, to: (0, 0) });
+        let slot = self.put_hit(Hit { live: true, by: 0, at: victim, delay: shot.delay - 1, passed: 0, impact: false, est: 0, style: shot.style, shot: at as u8, told: false, met: false, to: (0, 0) });
         self.q.push(Pulse::Hit(slot));
     }
 
@@ -1568,13 +1574,13 @@ impl Fight {
     /// A swing's hit landing (CombatSwingHandler.impact: the bolt's effect, then handleImpact).
     fn land(&mut self, h: Hit) {
         if h.at == 0 {
-            // JalSwing.impact: a hit read as it lands meets the prayer now; capped at the hitpoints
+            // JalSwing.impact: a told hit met the prayer as it was read; capped at the hitpoints
             // the hits after the one that kills still land (InfernoRl.intercept: no death sequence); the own kit's runs are held without
             if self.p.dead && self.lo.own {
                 return;
             }
             let mut est = h.est;
-            if h.lands && self.p.praying(OVERHEADS[h.style as usize]) {
+            if h.told && h.met {
                 est = 0;
             }
             self.hit_of(0, est.min(self.p.hp));
@@ -1847,7 +1853,7 @@ impl Fight {
         false
     }
 
-    /// Jal.pick: a Jal monster's attack at its victim as it goes out (style, max hit, read for prayer as it lands): from beside it
+    /// Jal.pick: a Jal monster's attack at its victim as it goes out (style, max hit, told: read for prayer JAD_READS ticks on): from beside it
     /// (a corner too) one that has a melee uses it half the time. A Jal-MejJak has none of its own: an NPC's default melee.
     fn pick(&mut self, k: usize) -> (i32, i32, bool) {
         let m = self.mobs[k];
@@ -1938,14 +1944,14 @@ impl Fight {
     }
 
     /// JalSwing.swing (an NPC's default melee for a MejJak): the attack picked, its accuracy and the player's
-    /// defence by its own style, the hit rolled, then adjustBattleState's prayer and Elysian unless it is read as it lands.
+    /// defence by its own style, the hit rolled, then adjustBattleState's prayer and Elysian unless it is told.
     fn mob_swing(&mut self, k: usize) {
         let m = self.mobs[k];
         let v = m.c.victim;
         if m.id == MEJJAK && self.melee_can_swing(k) != 1 {
             return; // nothing goes out
         }
-        let (style, max, lands) = self.pick(k);
+        let (style, max, told) = self.pick(k);
         self.mobs[k].scan = -1;
         self.mobs[k].style = style;
         self.swing_of(m.key, v, style, -1);
@@ -1962,16 +1968,15 @@ impl Fight {
         };
         let mut est = if m.id == NIB || self.m.next_double() < chance(acc, def, 1.0) { self.r.random(max + 1) } else { 0 };
         let (vat, vs) = self.place(v);
-        let delay = if lands {
-            4
-        } else if style == 0 {
-            1
-        } else if style == 2 {
-            1 + (1 + gap(m.w.at(), m.size, vat, vs)) / 3
-        } else {
-            1 + (3 + gap(m.w.at(), m.size, vat, vs)) / 6
+        // JalAttack.lands
+        let away = gap(m.w.at(), m.size, vat, vs);
+        let flight = match style {
+            2 => 1 + (1 + away) / 3,
+            1 => 1 + (3 + away) / 6,
+            _ => 1,
         };
-        if !lands && est > 0 && v == 0 {
+        let delay = if told { JAD_READS + (flight - JAD_READS).max(1) } else if style == 1 && matches!(m.id, XIL | W_XIL) { flight + 2 } else { flight };
+        if !told && est > 0 && v == 0 {
             // CombatSwingHandler.formatHit among it: capped at the hitpoints the player has as it goes out
             let back;
             (est, back) = self.p.formatted(est, style, &mut self.r, self.tick);
@@ -1979,7 +1984,7 @@ impl Fight {
                 self.q.push(Pulse::Back(m.key, back));
             }
         }
-        let slot = self.put_hit(Hit { live: true, by: m.key, at: v, delay: delay - 1, passed: 0, impact: false, est, style, shot: 0, lands, to: (0, 0) });
+        let slot = self.put_hit(Hit { live: true, by: m.key, at: v, delay: delay - 1, passed: 0, impact: false, est, style, shot: 0, told, met: false, to: (0, 0) });
         self.q.push(Pulse::Hit(slot));
     }
 
@@ -2224,6 +2229,9 @@ impl Fight {
                         false
                     } else {
                         self.hits[h].passed += 1;
+                        if hit.told && !hit.impact && self.hits[h].passed == JAD_READS {
+                            self.hits[h].met = hit.at == 0 && self.p.praying(OVERHEADS[hit.style as usize]);
+                        }
                         if self.hits[h].passed < hit.delay {
                             true
                         } else {
