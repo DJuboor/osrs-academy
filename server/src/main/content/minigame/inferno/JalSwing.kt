@@ -15,6 +15,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
+import platform.scaling.Scaling
 
 /**
  * One of a Jal monster's attacks: its [style], OSRS's max hit, the animation ([Inferno.seq] of OSRS's) and its spotanims:
@@ -32,18 +33,23 @@ data class JalAttack(val style: CombatStyle, val max: Int, val anim: Int, val pr
     fun lands(gap: Int): Int {
         if (fixed > 0) return fixed
         val flight = when (style) { CombatStyle.MAGIC -> 1 + (1 + gap) / 3; CombatStyle.RANGE -> 1 + (3 + gap) / 6; else -> 1 }
-        return if (told) Jal.JAD_READS + maxOf(1, flight - Jal.JAD_READS) else flight + late
+        return if (told) Scaling.realTicks(Jal.JAD_READS) + maxOf(1, flight - Jal.JAD_READS) else flight + late
     }
 
-    /** [e]'s attack on [v] as clients see it go out: its animation, its start and what it throws. A projectile's delay and
-     *  speed are the client cycles (30 a tick) it shows and ends on. */
+    /** The client cycles its projectile shows and ends on, [gap] tiles off: as its animation ends (30 a tick, whatever the
+     *  world's), and [past] ticks after its hit. */
+    fun flight(gap: Int): Pair<Int, Int> {
+        val end = lands(gap) + past
+        return minOf(leaves * 30, (end - 1) * Scaling.cyclesPerTick()) to end * Scaling.cyclesPerTick()
+    }
+
+    /** [e]'s attack on [v] as clients see it go out: its animation, its start and what it throws. */
     fun draw(e: Entity, v: Entity) {
         e.visualize(Animation(anim, Priority.HIGH), if (start >= 0) Graphics(start) else null)
         if (projectile < 0) return
-        val end = lands(Inferno.gap(e, v)) + past
-        val from = minOf(leaves, end - 1) * 30
+        val (from, end) = flight(Inferno.gap(e, v))
         for ((k, id) in (listOf(projectile) + trail).withIndex()) {
-            fun shot(side: Int) = Projectile.create(e, v, id, Jal.height(e.id), 36, from + k * TRAIL, end * 30 + k * TRAIL).also { if (side != 0) it.aside(side) }.send()
+            fun shot(side: Int) = Projectile.create(e, v, id, Jal.height(e.id), 36, from + k * TRAIL, end + k * TRAIL).also { if (side != 0) it.aside(side) }.send()
             if (id == Inferno.XIL_SPINES) { shot(-1); shot(1) } else shot(0)
         }
     }
@@ -108,7 +114,7 @@ class JalSwing(val npc: NPC, val range: Int) : CombatSwingHandler(CombatStyle.RA
         s.style = a.style
         s.maximumHit = a.max
         s.estimatedHit = if (npc.id == Inferno.NIB || handler(a.style).isAccurateImpact(e, v, a.style)) rollHit(a.max) else 0 // a Jal-Nib never misses
-        if (a.told) GameWorld.Pulser.submit(object : Pulse(Jal.JAD_READS, e, v) {
+        if (a.told) GameWorld.Pulser.submit(object : Pulse(Scaling.realTicks(Jal.JAD_READS), e, v) {
             override fun pulse(): Boolean {
                 met = v.hasProtectionPrayer(a.style)
                 if (a.impact >= 0 && v.skills.lifepoints > 0) v.graphics(Graphics(a.impact))

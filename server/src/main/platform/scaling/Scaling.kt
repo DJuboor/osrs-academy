@@ -161,6 +161,15 @@ object Scaling {
         return if (f == 1.0) ticks else max(1, kotlin.math.floor(ticks / f).toInt()) // rounded down: a 5-tick spell is 2, not 3
     }
 
+    /** Whether people play by this world's clock: a research world's shorter tick (100 ms) is a sped-up one that programs count. */
+    private val watched get() = ServerConstants.TICK_MS >= 300
+
+    /** The ticks here that last [ticks] of the game's 600 ms: an attack told by its animation, which clients play in real time, lands no sooner. */
+    @JvmStatic fun realTicks(ticks: Int): Int = if (watched) kotlin.math.ceil(ticks * 600.0 / ServerConstants.TICK_MS).toInt() else ticks
+
+    /** Client cycles (20 ms) a tick lasts: when a projectile is to arrive with its hit. */
+    @JvmStatic fun cyclesPerTick(): Int = if (watched) (ServerConstants.TICK_MS / 20).toInt() else 30
+
     @JvmStatic fun respawn(ticks: Int): Int = if (ticks <= 0) ticks else max(1, (ticks / Preset.double("respawn")).roundToInt())
 
     /** Points a minigame pays (Pest Control, the Mage Training Arena), x the preset's minigame_points. */

@@ -104,6 +104,40 @@ class FightCavesTest {
         }
     }
 
+    /** A world of shorter ticks (Express, 400 ms) hurries neither his animation nor the fireball: the hit waits for them. */
+    @Test fun onAFasterTickJadsHitStillWaitsForTheFireball() {
+        val was = core.ServerConstants.TICK_MS
+        TestUtils.getMockPlayer("fc-jad-tick").use { p ->
+            fighter(p, Location(3098, 3500, 0))
+            val jad = npc(2745, Location(3100, 3500, 0))
+            try {
+                for ((ms, ticks) in listOf(600L to 4, 400L to 6, 100L to 4)) { // 100: a research world, where programs play by the tick
+                    core.ServerConstants.TICK_MS = ms
+                    assertEquals(ticks, jad.getSwingHandler(true).swing(jad, p, BattleState(jad, p)), "at $ms ms")
+                }
+            } finally { core.ServerConstants.TICK_MS = was; jad.clear() }
+        }
+    }
+
+    /** The rock falls for longer than the tick it comes before its hit: the fireball's flames (157) never take its place. */
+    @Test fun onlyJadsFireballBurstsIntoFlamesOnThePlayer() {
+        TestUtils.getMockPlayer("fc-jad-rock").use { p ->
+            fighter(p, Location(3098, 3500, 0))
+            val jad = npc(2745, Location(3100, 3500, 0))
+            val handler = jad.getSwingHandler(true)
+            for ((style, spot) in listOf(CombatStyle.RANGE to 451, CombatStyle.MAGIC to 157)) {
+                p.skills.lifepoints = 99
+                val state = BattleState(jad, p)
+                do handler.swing(jad, p, state) while (state.style != style)
+                state.estimatedHit = 20
+                handler.visualizeImpact(jad, p, state)
+                handler.impact(jad, p, state)
+                assertEquals(spot, p.animator.graphics?.id, "on a player hurt by his $style")
+            }
+            jad.clear()
+        }
+    }
+
     /** Kiting in the open buys nothing: a player walking in his sight and range is swung at as often as one standing still. */
     @Test fun jadSwingsAsOftenAtAPlayerWalkingInTheOpenAsAtOneStandingStill() {
         val base = Location(2368, 5056, 0) // region 9551, the cave's floor

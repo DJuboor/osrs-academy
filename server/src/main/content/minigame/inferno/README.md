@@ -70,7 +70,8 @@ and `JalSwing.kt` the monsters; `Zuk.kt` the last wave.
   chance"), a healer goes back to its Jad once the player is over 15 tiles off (`HEALER_LEASH`; "too far"), a Jal-MejJak
   takes no harm for 5 ticks once first hit (`ZukFight.UNTOUCHED`; "a few seconds").
 - **A Jad's ranged and magic are read for prayer 3 ticks after he starts them** (`Jal.JAD_READS`), as his rock falls or his
-  fireball leaves him, and land a tick later (Inferno Trainer). This world's Fight Cave reads its Jad as the hit lands, 4 ticks on.
+  fireball leaves him, and land a tick later (Inferno Trainer). This world's Fight Cave reads its Jad as the hit lands, 4 ticks on. Both
+  count 600 ms ticks: a world of shorter ones waits as many more (`Scaling.realTicks`), since the animation plays in real time.
 - **An attack is drawn in one place** (`JalAttack.draw`), for a fight and for its replay (`platform/rl/Playback`). A
   projectile leaves as its monster's animation throws it: a tick on for most, 2 for a Jal-Zek and Zuk, 3 for a Jal-Xil and a
   Jad; it ends as its hit lands. A Jal-Xil throws two spines, one from each shoulder, and they land 2 ticks later than the
