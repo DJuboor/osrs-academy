@@ -33,13 +33,27 @@ public class TitleScreen {
 			SoftwareRaster.clear();
 		}
 
-		@Pc(20) int height = GameShell.canvasHeight;
-		@Pc(26) int width = height * 956 / 503;
 		titleBg = SpriteLoader.loadSpriteAutoDetect(archive, bgId);
 		logo = SpriteLoader.loadIndexedSpriteAutoDetect(logoId, archive);
-		titleBg.renderResized((GameShell.canvasWidth - width) / 2, 0, width, height);
-		logo.renderTransparent(GameShell.canvasWidth / 2 - logo.width / 2, 18);
+		AcademySeason.await(); // academy: a holiday's own background from the first picture on
+		draw();
 		loaded = true;
+	}
+
+	private static int drawnWidth, drawnHeight;
+
+	/** academy: whether the canvas has another size than the picture was last drawn for. */
+	static boolean stale() {
+		return drawnWidth != GameShell.canvasWidth || drawnHeight != GameShell.canvasHeight;
+	}
+
+	/** academy: the background over the whole canvas and the logo, both where the login screen (AcademyLogin) has them. */
+	static void draw() {
+		int cw = drawnWidth = GameShell.canvasWidth, ch = drawnHeight = GameShell.canvasHeight;
+		int width = Math.max(cw, ch * AcademyLogin.W / AcademyLogin.H), height = width * AcademyLogin.H / AcademyLogin.W;
+		SoftwareSprite season = GlRenderer.enabled ? null : AcademySeason.background(null);
+		(season != null ? season : titleBg).renderResized((cw - width) / 2, (ch - height) / 2, width, height);
+		logo.renderTransparent(cw / 2 - logo.width / 2, Math.max(0, ch / 2 - AcademyLogin.H / 2) + 18);
 	}
 
 	@OriginalMember(owner = "client!je", name = "f", descriptor = "(B)V")

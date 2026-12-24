@@ -1,6 +1,7 @@
 """deploy/loadtest/loadtest.py: the packets it sends are the client's. The same bytes are decoded by the server's own decoders
 in LoginTests.aLoadGeneratorsLoginDecodes and QuickChatTest.the_load_generators_walk_and_chat_decode."""
 
+import asyncio
 import importlib.util
 import struct
 from pathlib import Path
@@ -54,3 +55,25 @@ def test_each_ai_calls_from_its_own_address_counted_from_the_first():
     # Given fw.sh's block from 198.18.0.1, Then AI first+i takes the i-th address, across the byte's edge; none given: the machine's own
     assert [loadtest.source("198.18.0.1", i) for i in (0, 1, 254, 399)] == ["198.18.0.1", "198.18.0.2", "198.18.0.255", "198.18.1.144"]
     assert loadtest.source(None, 3) is None
+
+
+def test_a_browsers_frames_carry_the_bytes_and_the_worlds_come_back_whole():
+    # Given a browser's side of a WebSocket, When it writes a short packet and a long one
+    sent = bytearray()
+    w = loadtest.Frames(type("W", (), {"write": lambda _, data: sent.extend(data)})())
+    for data in (b"\x5d", bytes(300)):
+        sent.clear()
+        w.write(data)
+        # Then each is one masked binary frame of those bytes
+        at = 2 if len(data) < 126 else 4
+        assert sent[0] == 0x82 and sent[1] & 0x80
+        assert bytes(b ^ sent[at + (i & 3)] for i, b in enumerate(sent[at + 4:])) == data
+
+    async def back() -> bytes:
+        raw, r = asyncio.StreamReader(), asyncio.StreamReader()
+        raw.feed_data(b"\x82\x03abc" + b"\x82\x7e\x01\x2c" + bytes(300) + b"\x88\x00")
+        await loadtest.unframe(raw, w, r)
+        return await r.read()
+
+    # And the world's frames, short and long, come out as one stream until its close
+    assert asyncio.run(back()) == b"abc" + bytes(300)

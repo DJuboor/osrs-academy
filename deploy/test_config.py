@@ -1192,3 +1192,32 @@ def test_without_the_host_agent_the_website_keeps_every_other_volume():
     assert viewer["cap_drop"] == ["ALL"] and viewer["user"].startswith("${HOST_UID")
     stack = (ROOT / "deploy/stack.sh").read_text()
     assert 'dc="$dc -f deploy/docker/services.no-hostagent.yml"' in stack and 'dc="$dc -f deploy/docker/services.viewer.yml"' in stack
+
+
+def test_the_browser_client_is_served_only_where_web_play_is_on(tmp_path):
+    text = ("host: rs\naddress: play.example.org\ndomain: example.org\nweb: {%s}\nworlds:\n"
+            "  express: {id: 6}\n  normal: {id: 5}\n  dev: {id: 7, bind: 127.0.0.1}\n")
+    # Given a public host without web.play, Then no world listens for a browser and the proxy passes none on
+    off = conf(tmp_path, text % "")
+    assert "WEB_PLAY" not in config.env(off, "express") and "websocket_enabled = false" in config.render(off, "express")
+    assert "/wire" not in config.caddyfile(off) and "/srv/play" not in config.caddyfile(off)
+    # When it is on, Then the players' worlds listen, for the client's page alone; the world on loopback does not
+    on = conf(tmp_path, text % "play: true")
+    assert config.env(on, "express")["WEB_PLAY"] == "1" and "WEB_PLAY" not in config.env(on, "dev")
+    conf_ = config.render(on, "normal")
+    assert "websocket_enabled = true" in conf_ and "websocket_enabled = false" in config.render(on, "dev")
+    assert 'websocket_origins = "https://play.example.org"' in conf_
+    server = conf_.split("[server]")[1]
+    assert "websocket_origins" in server.split("\n[")[0]
+    # and the proxy serves the page, each world's /wire to its own listener, and answers the page's questions of a world
+    sites = config.caddyfile(on)
+    assert sites.count("handle @play {") == 1 and sites.count("handle /wire {") == 2
+    first = sites.split("w6.play.example.org, play.example.org {")[1].split("w5.play.example.org {")[0]
+    assert "\t\thost play.example.org\n" in first and "handle @play {" in first and "/mcp" in first  # not on the website; the world's own routes stay
+    w5 = sites.split("w5.play.example.org {")[1]
+    assert "reverse_proxy 127.0.0.1:53599\n" in w5 and "header Origin https://play.example.org\n" in w5 and "PUT" in w5
+    assert "respond @operator 403" in w5 and "X-Academy-Token" not in w5.split("Access-Control-Allow-Headers")[1].split("\n")[0]
+    # and the website links it, and has no word of it where it is off
+    assert (config.web_config(on)["links"]["play"], config.web_config(off)["links"]["play"]) == ("https://play.example.org/", "")
+    # and the client it configures dials each world's own name
+    assert config.web_client(on)["wire"] == "wss://w{world}.play.example.org/wire" and config.web_client(on)["world"] == 6

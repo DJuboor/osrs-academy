@@ -278,7 +278,7 @@ public final class AcademyUpdate {
 	 */
 	public static String refused(String account, String character, int world) {
 		if (jar == null) { // a client that does not update itself: the phone's app (TestFlight brings its builds), a build tree, a developer's install
-			return AcademyPhone.on ? "Update required: get the new build in TestFlight" : "Update required: restart the game";
+			return "web".equals(System.getProperty("os.name")) ? "Update required: refresh the page" : AcademyPhone.on ? "Update required: get the new build in TestFlight" : "Update required: restart the game";
 		}
 		required = true;
 		if (account != null && character != null) {

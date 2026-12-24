@@ -149,6 +149,11 @@ public abstract class Component implements ImageObserver {
 		return new Point(x, y);
 	}
 
+	/** The pointer over this component: a desktop panel's hover, which nothing here shows. */
+	public Point getMousePosition() {
+		return null;
+	}
+
 	public Point getLocationOnScreen() {
 		Point p = parent == null ? new Point() : parent.getLocationOnScreen();
 		p.translate(x, y);
@@ -167,6 +172,10 @@ public abstract class Component implements ImageObserver {
 	public void setLocation(int x, int y) {
 		this.x = x;
 		this.y = y;
+	}
+
+	public void setBounds(Rectangle r) {
+		setBounds(r.x, r.y, r.width, r.height);
 	}
 
 	public void setBounds(int x, int y, int width, int height) {

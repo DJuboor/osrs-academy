@@ -16,6 +16,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py home <world>                the world that runs the database of this world's account group
     config.py client <world>              the client's config.json for that world
     config.py friends                     the downloadable client's config.json (the zips a ship places, the phone's)
+    config.py web-client                  the browser client's config.json (config.yaml's web.play: webclient/)
     config.py caddyfile                   the TLS proxy's sites, when config.yaml names a `domain`
     config.py login-key-check             fails when other machines reach the worlds (a `domain`, a bind off loopback) but config has no `login_modulus`
     config.py test-host-check <host>      fails when <host> runs players' worlds or their site: no checkout's server is built there
@@ -177,7 +178,7 @@ META = {"id", "number", "heap", "group", "saves", "open", "unlisted", "host", "a
 # and the per-address limits lock them all out together
 PUBLIC = {"daily_accounts_per_ip": 5, "trusted_proxies": "172.16.0.0/12"}
 LEAN = {"enable_bots": False, "minigame_bots": False, "random_events": False}  # `lean: true` (RL), unless the world sets them
-ACADEMY_KEY_SECTION = {"auto_register": "server"}  # academy keys not in upstream's conf go under [world] unless named here
+ACADEMY_KEY_SECTION = {"auto_register": "server", "websocket_origins": "server"}  # academy keys not in upstream's conf go under [world] unless named here
 FIGHT_URL = "http://rlfight:7830"  # the fight server (services.yml rlfight), on each world's network on its machine (stack.sh connects it)
 FIGHT_PORT = 7830  # its port on the services' host, which a world on another machine is pointed at
 SEATS_PORT = 7840  # the seat server's (research/rl/rs_rl/seats.py, the services' `seats` profile)
@@ -501,6 +502,35 @@ def site_name(c: dict) -> str:
     return c["web"].get("name") or (table(c, "express")["name"] if "express" in c["worlds"] else ROLES["express"]["name"])
 
 
+# The browser client's page and its files, from the host's disk (webclient/scripts/place.sh lays them out: the page and its
+# config.json, asked for anew each time, and each build's files under its own name, which never change), at
+# https://play.<domain>/: an origin apart from the website's, whose scripts can't read the logins the page keeps. The rest
+# of that name stays the first world's (/mcp and its sign-in)
+PLAY = ("\t@play {\n\t\thost play.{domain}\n\t\tpath_regexp ^/((index[.]html|config[.]json)?|([0-9a-f]{7,40}|cache)/[a-z0-9.-]+)$\n\t}\n"
+        "\thandle @play {\n\t\troot * /srv/play\n\t\t@kept {\n\t\t\tpath /*/*\n\t\t\tfile\n\t\t}\n\t\troute {\n"
+        "\t\t\theader Cache-Control no-cache\n\t\t\theader @kept Cache-Control \"public, max-age=31536000, immutable\"\n"
+        "\t\t\theader X-Content-Type-Options nosniff\n\t\t\theader X-Frame-Options DENY\n\t\t\theader Referrer-Policy same-origin\n"
+        "\t\t\tfile_server {\n\t\t\t\tprecompressed br gzip\n\t\t\t}\n\t\t}\n\t}\n")
+
+
+def play_origin(c: dict) -> str:
+    """The browser client's page: https://play.<domain>."""
+    return f"https://play.{c['domain']}"
+
+
+def play_routes(c: dict, wid: int) -> str:
+    """A world's own routes for the browser client: /wire, the game port over a WebSocket (the server's GameWebSocketServer,
+    which checks the page's address and counts the visitor's), and leave for the client's page to read what the world answers
+    (">" sets it over the answer's own: sign-in's says *, and a browser refuses two)."""
+    origin = f"\t\theader Origin {play_origin(c)}\n"
+    return ("\t@page {\n" + origin + "\t}\n\t@asks {\n\t\tmethod OPTIONS\n" + origin + "\t}\n"
+            f"\theader @page >Access-Control-Allow-Origin {play_origin(c)}\n\theader >Vary Origin\n"
+            "\thandle @asks {\n\t\theader Access-Control-Allow-Methods \"GET, POST, PUT, DELETE\"\n"
+            "\t\theader Access-Control-Allow-Headers \"Content-Type, X-Academy-Key, X-Academy-Login\"\n"
+            "\t\theader Access-Control-Max-Age 600\n\t\trespond 204\n\t}\n"
+            f"\thandle /wire {{\n\t\treverse_proxy 127.0.0.1:{53594 + wid}\n\t}}\n")
+
+
 def caddyfile(c: dict) -> str:
     """The TLS proxy's sites (the services' `tls` profile, Caddy on the host's network, a certificate a name by ACME):
     <domain> and www. the website, with FILES (the client's and the released models') served from disk in ranges, each
@@ -547,7 +577,10 @@ def caddyfile(c: dict) -> str:
                         "\theader Referrer-Policy same-origin\n\treverse_proxy", 1)
     out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + wiki.format(names=f"wiki.{d}", port=c["wiki"]["port"])
     for k, wid in enumerate(here):
-        out += world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
+        site = world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
+        if c["web"].get("play"):
+            site = site.replace("\troute {", (PLAY.replace("{domain}", d) if k == 0 else "") + play_routes(c, wid) + "\troute {", 1)
+        out += site
     # Caddy runs on the host's network, so its admin API (127.0.0.1:2019) would let any program on the host rewrite the
     # public sites; nothing needs it, since stack.sh restarts the proxy to read a new Caddyfile
     # web.server_header false: no answer names its server (Caddy's own, or the website's and wiki's "BaseHTTP/... Python/...");
@@ -587,6 +620,11 @@ def toml(v: object) -> str:
     return json.dumps(v)  # TOML's strings, numbers and booleans are JSON's
 
 
+def web_play(c: dict, world: str) -> bool:
+    """Whether the browser client (webclient/) plays this world: config.yaml's web.play on a public host, a world others reach."""
+    return bool(c["web"].get("play") and c["domain"]) and not str(c["worlds"][world].get("bind", "")).startswith("127.")
+
+
 def table(c: dict, world: str) -> dict:
     """A world's settings before rendering: common, its role's, config's defaults, then its own."""
     w = c["worlds"][world]
@@ -604,6 +642,8 @@ def table(c: dict, world: str) -> dict:
         values.setdefault("site_name", c["worlds"]["express"].get("name") or ROLES["express"]["name"])
     if w.get("open"):
         values["agent_http_open"] = True  # the agent layer's HTTP answers without the operator token (docs: SECURITY)
+    if web_play(c, world):  # the browser client's way in, which the proxy's /wire passes on (caddyfile)
+        values.update(websocket_enabled=True, websocket_origins=play_origin(c))
     here = host(c, world) == c["host"]
     if c["seats"].get("serve"):  # the seat server's address; a game's bots use it only with its own rl_bots_<game> on
         values.setdefault("rl_seats_url", SEATS_URL if c["rl_image"] and here else f"http://{c['address']}:{c['seats'].get('port', SEATS_PORT)}")
@@ -716,6 +756,7 @@ def env(c: dict, world: str) -> dict:
             "LOGIN_KEY_REQUIRED": "1" if exposed(c, world) else "",
             "ACCOUNT_HOME": home(c, world), "SAVES": saves(c, world),
             "HOME_SAVES": "./data/players" if home(c, world) == world else f"../{home(c, world)}/data/players",
+            **({"WEB_PLAY": "1"} if web_play(c, world) else {}),  # deploy/docker/world.web.yml publishes WS_PORT on loopback
             "WALL_RUN": c["rl_wall_run"],  # world.yml: the one run under rl-runs whose match folders it mounts writable
             **({"CPUSET": str(c["worlds"][world]["cpuset"])} if c["worlds"][world].get("cpuset") else {}),
             # the world's network pinned to its `subnet` (CIDR) under its `bridge` name (default br-academy-<id>), for a host's
@@ -747,6 +788,12 @@ def client(c: dict, world: str) -> dict:
             "copilot_url": agent, "orb_url": c["orb_url"] or agent, "wiki_url": wiki_public_url(c),
             "discord_url": c["web"].get("discord", ""), "ai_play": ai_play(c), "brand": c["web"].get("name", ""),
             "mouseWheelZoom": True, "pluginsFolder": "plugins"}
+
+
+def web_client(c: dict) -> dict:
+    """The browser client's config.json: the downloadable client's, and `wire`, where a world's game port answers a
+    WebSocket ({world}: the port less 43594)."""
+    return {**friends(c), "update_url": "", "wire": f"wss://w{{world}}.play.{c['domain']}/wire"}
 
 
 def friends(c: dict) -> dict:
@@ -1040,7 +1087,8 @@ def web_config(c: dict) -> dict:
         "site": f"https://{c['domain']}" if c["domain"] else f"http://{c['address']}:{w['port']}",  # where a mailed link leads
         "mail": mail_config(c),
         "links": {"wiki": wiki, "mcp": f"{wiki}/w/{MCP_PAGE}", "repo": w.get("repo", ""), "discord": w.get("discord", ""), "writeup": w.get("writeup", ""),
-                  "testflight": w.get("testflight", ""), "contact": w.get("contact", "")},
+                  "testflight": w.get("testflight", ""), "contact": w.get("contact", ""),
+                  "play": play_origin(c) + "/" if w.get("play") and c["domain"] else ""},  # the browser client; the pages have no word of it without one
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes
         "name": site_name(c),
@@ -1073,6 +1121,8 @@ def get(c: dict, key: str) -> str:
         return str(c["viewer"]["port"])
     if key in ("rl_image", "research"):
         return "true" if c[key] else ""
+    if key == "web_play":  # the browser client, at https://play.<domain>/ (webclient/scripts/place.sh)
+        return "true" if c["web"].get("play") and c["domain"] else ""
     if key == "web_port":
         return str(c["web"]["port"])
     if key == "wiki_url":
@@ -1325,6 +1375,8 @@ def main(argv: list[str]) -> None:
         print(json.dumps(client(c, args[0]), indent=2))
     elif cmd == "friends":
         print(json.dumps(friends(c), indent=2))
+    elif cmd == "web-client":
+        print(json.dumps(web_client(c), indent=2))
     elif cmd == "login-key-check":
         if why := login_key_check(c):
             raise SystemExit(why)

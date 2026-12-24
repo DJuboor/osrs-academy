@@ -42,7 +42,7 @@ worlds:
   # beta: {id: 9}                     # Beta, the manual-test world: Express's build and accounts, its own characters
   # quest: {id: 8}                    # quest speedruns: Express's accounts with its own characters (group: express, saves: own)
 
-# web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: ""}
+# web: {wiki_url: "", repo: "", discord: "", repo_name: osrs-academy, writeup: "", testflight: "", contact: "", reel_player: "", reel_research: "", research_dir: "", play: false}
 #   the public website (port 7850, web/README.md). name: its brand, default the Express world's name, also the client's window title;
 #   hide: [/rl] the pages it does not have; discord: its links and the client's login-screen button. A world's about: is its line there.
 #   admin_networks: [192.0.2.0/24] the networks the staff portal answers (CIDR); unset: from anywhere
