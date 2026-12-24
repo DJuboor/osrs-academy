@@ -673,7 +673,9 @@ public class Player extends Entity {
 			}
 			GroundItemManager.create(new Item(BONES_526), GraveController.graveLocation(this, location), k);
 			content.system.LootingBag.onDeath(this, k); // academy: a carried looting bag is lost and its contents drop
-			content.skill.slayer.GearTiers.onDeath(this, k); // academy: the other carried containers drop what they hold
+			boolean canCreateGrave = !isArtificial() && GraveController.allowGenerate(this); // academy: a bot leaves no grave
+			// academy: the other carried containers drop what they hold, but where a grave keeps the container: it keeps its contents, as OSRS's rune pouch
+			if (!canCreateGrave || content.item.PvpRules.pvpDeath(this, killer)) content.skill.slayer.GearTiers.onDeath(this, k);
 			content.minigame.fistofguthix.FogShop.wearOutGauntlets(this); // academy: Fist of Guthix gauntlets lose their charge on a death that counts
 			final Container[] c = DeathTask.getContainers(this, content.item.PvpRules.pvpDeath(this, killer)); // academy: under the PvP rule nothing is always kept
 			for (Item item : c[1].toArray()) if (item != null && !dropsOnDeath(item, killer)) c[1].remove(item); // academy: a bot drops only what it may lose
@@ -685,7 +687,6 @@ public class Player extends Entity {
 				if (equipPlugin != null) equipPlugin.fireEvent("unequip", this, i);
 			}
 
-			boolean canCreateGrave = !isArtificial() && GraveController.allowGenerate(this); // academy: a bot leaves no grave
 			if (canCreateGrave) {
 				Grave g = GraveController.produceGrave(GraveController.getGraveType(this));
 				g.initialize(this, location, Arrays.stream(c[1].toArray()).filter(Objects::nonNull).toArray(Item[]::new)); //note: the amount of code required to filter nulls from an array in Java is atrocious.
@@ -725,8 +726,10 @@ public class Player extends Entity {
 				if (coins > 0) {
 					GroundItemManager.create(new Item(Items.COINS_995, coins), location, (Player) killer);
 				}
-				if (killer instanceof Player)
+				if (killer instanceof Player) {
 					PlayerMonitor.log((Player) killer, LogType.PK, "Killed " + name + ", who dropped: " + itemsLost);
+					platform.live.GoldWatch.picked("kill", this, (Player) killer, Arrays.stream(c[1].toArray()).filter(Objects::nonNull).collect(java.util.stream.Collectors.toList())); // academy: the staff's Gold tab (world.staff_tools)
+				}
 				sendMessage(colorize("%RDue to the circumstances of your death, you do not have a grave."));
 			}
 

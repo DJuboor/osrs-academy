@@ -304,6 +304,7 @@ public final class DuelSession extends ComponentPlugin {
 			Container c = new Container(28, ContainerType.ALWAYS_STACK);
 			c.addAll(targetContainer);
 			platform.market.CoinFlow.passed(getOpposite(player), player, c.getAmount(995), "bot_stakes"); // academy: a stake won from or lost to a bot is flow
+			platform.live.GoldWatch.passed("stake", getOpposite(player), player, c); // academy: the staff's Gold tab (world.staff_tools)
 			String log = "defeated => " + getOpposite(player).getName() + " and receieved {";
 			for (Item i : c.toArray()) {
 				if (i == null) {

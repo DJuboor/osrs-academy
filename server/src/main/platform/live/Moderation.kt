@@ -274,7 +274,7 @@ object Moderation {
 
     // ---- addresses ----
 
-    private fun isAddress(text: String) = text.contains('.') || text.contains(':')
+    fun isAddress(text: String) = text.contains('.') || text.contains(':')
 
     /** An address many people come from or none do: this machine's, a private network's (a proxy, the agents), or not an address. */
     internal fun shared(address: String): Boolean {

@@ -86,7 +86,7 @@ object RewardRunes {
     fun charge(p: Player, mode: Mode) {
         val box = mode.box
         if (mode(p, box) != mode && charges(p, box) > 0 && !empty(p, box)) return
-        val n = mode.runes.minOf { amountInInventory(p, it.id) / it.amount }
+        val n = mode.runes.minOf { amountInInventory(p, it.id) / it.amount }.coerceAtMost(Int.MAX_VALUE - if (mode(p, box) == mode) charges(p, box) else 0)
         if (n <= 0) { sendMessage(p, "You need ${mode.runes.joinToString(" and ") { "${it.amount} ${getItemName(it.id).lowercase()}" }} for each charge."); return }
         for (r in mode.runes) if (!removeItem(p, Item(r.id, r.amount * n))) return
         setAttribute(p, modeKey(box), mode.ordinal)
@@ -94,14 +94,16 @@ object RewardRunes {
         sendMessage(p, "You charge the box with $n ${mode.name.lowercase()} charges. It holds ${charges(p, box)}.")
     }
 
-    /** The box's charges back to the pack as runes; false if there's no room. */
+    /** The box's charges back to the pack as runes, as many as its stacks can hold; false if any had no room. */
     fun empty(p: Player, box: Int): Boolean {
         val m = mode(p, box); val n = charges(p, box)
         if (m == null || n <= 0) return true
         if (freeSlots(p) < m.runes.count { amountInInventory(p, it.id) == 0 }) { sendMessage(p, "You have no room for the runes."); return false }
-        for (r in m.runes) addItem(p, r.id, r.amount * n)
-        setAttribute(p, chargeKey(box), 0)
-        return true
+        val fit = minOf(n, m.runes.minOf { (Int.MAX_VALUE - amountInInventory(p, it.id)) / it.amount })
+        for (r in m.runes) if (fit > 0) addItem(p, r.id, r.amount * fit)
+        setAttribute(p, chargeKey(box), n - fit)
+        if (fit < n) sendMessage(p, "You have no room for the rest of the runes.")
+        return fit == n
     }
 
     /**

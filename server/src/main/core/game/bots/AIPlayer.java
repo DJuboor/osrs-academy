@@ -185,7 +185,7 @@ public class AIPlayer extends Player {
         if (e == null || e.getName().equalsIgnoreCase("null")) {
             return;
         }
-        if (e.getId() != 0)
+        if (e.getId() != 0 && !content.event.holiday.Seasons.closed(e.getId())) // academy: no holiday rare on a bot
             getEquipment().replace(e, slot);
 
     }

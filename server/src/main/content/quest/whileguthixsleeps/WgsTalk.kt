@@ -85,7 +85,14 @@ object WgsTalk : WgsHooks {
             W.HARRALLAK -> recruit(player, "harrallak", "$R2/Talking to Harrallak Menarous", s, Q.RECRUIT_TWO, "Talking to Harrallak again") ?: return false
             W.SLOANE -> recruit(player, "sloane", "$R2/Talking to Sloane", s, Q.RECRUIT_TWO) ?: return false
             W.HAZELMERE -> if (s == Q.BRIEFING) "$R2/Talking to Hazelmere" else return false
-            W.SIR_TIFFY -> if (s >= Q.COMPLETE) "$POST/Talking to Sir Tiffy Cashien" else return false
+            // what he says of it once, up to the menu: the menu itself is his own (his armour, jobs and respawns)
+            W.SIR_TIFFY -> {
+                if (s < Q.COMPLETE || !once(player, "tiffy")) return false
+                val news = WgsDialogue("$POST/Talking to Sir Tiffy Cashien", this, until = "Select an option")
+                news.after = { openDialogue(player, content.area.falador.SirTiffyCashienAfterRecruitmentDriveQuestDialogueFile(), npc) }
+                openDialogue(player, news, npc)
+                return true
+            }
             W.JUNA -> when (s) {
                 Q.FIND_ENTRANCE -> if (once(player, "juna")) "$CH/Talking to Juna" else "$CH/Talking to Juna again"
                 else -> return false

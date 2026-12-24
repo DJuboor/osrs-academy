@@ -1,5 +1,6 @@
 package content
 
+import MockSession
 import TestUtils
 import content.minigame.barbassault.*
 import content.minigame.barbassault.BarbAssault.Channel
@@ -104,6 +105,74 @@ class BarbarianAssaultLauncherTest {
             s.stock[1] = 1
             BAInterfaces.launcher(p, s)
             assertTrue(BAInterfaces.isOpen(p, BAInterfaces.LAUNCHER))
+        }
+    }
+
+    /** What the launcher's screen was last told each of its texts reads, since the last call, by component (StringPacket). */
+    private fun texts(p: Player): Map<Int, String> {
+        core.net.packet.PacketWriteQueue.flush()
+        val session = p.session as MockSession
+        val out = HashMap<Int, String>()
+        for (b in session.receivedPackets.map { it.payload }) for (at in 0 until b.size - 6) {
+            // the component as an "IntB" (bytes 2, 1, 4, 3 of it), then its text up to a zero
+            if ((b[at].toInt() and 0xff) != (495 and 0xff) || b[at + 1].toInt() != 495 shr 8 || b[at + 3].toInt() != 0) continue
+            out[b[at + 2].toInt()] = String(b, at + 4, b.size - at - 4, Charsets.ISO_8859_1).substringBefore('\u0000')
+        }
+        session.receivedPackets.clear()
+        return out
+    }
+
+    /** [red], [green], [blue] and [omega] eggs left, on every one of the screen's thirteen counts. */
+    private fun counts(red: Int, green: Int, blue: Int, omega: Int) =
+        (57..69).associateWith { if (it == 69) "$omega" else "${intArrayOf(green, red, blue)[(it - 57) % 3]}" }
+
+    @Test
+    fun an_open_screen_shows_the_eggs_left_whoever_fires_or_loads() {
+        TestUtils.getMockPlayer("bal-counts").use { p -> TestUtils.getMockPlayer("bal-counts2").use { other ->
+            // Given two at the launcher, one with its screen open
+            BarbAssault.setTutorial(p, 2); BarbAssault.setTutorial(other, 2)
+            val s = BASession(1)
+            s.start(linkedMapOf(p to Role.COLLECTOR, other to Role.ATTACKER))
+            for (k in Kind.values()) s.spawned[k] = 99
+            s.stunnedUntil[s.spawn(Kind.RUNNER)] = Int.MAX_VALUE
+            TestUtils.advanceTicks(2, false)
+            put(p, s.at(21, 33)); put(other, s.at(20, 33))
+            near(s, Kind.FIGHTER, p)
+            for (i in 0..2) s.stock[i] = 3
+            texts(p)
+            BAInterfaces.launcher(p, s)
+            assertEquals(counts(3, 3, 3, 0), texts(p).filterKeys { it in 57..69 })
+            // When the other fires, Then the open screen counts one less
+            assertTrue(s.fire(other, 0, Kind.FIGHTER))
+            assertEquals(counts(2, 3, 3, 0), texts(p).filterKeys { it in 57..69 })
+            // When they load some, Then it counts those too
+            addItem(p, BarbAssault.GREEN_EGG, 2)
+            s.load(p, BarbAssault.GREEN_EGG)
+            assertEquals(counts(2, 5, 3, 0), texts(p).filterKeys { it in 57..69 })
+            // and someone without the screen open is sent nothing
+            assertEquals(emptyMap<Int, String>(), texts(other).filterKeys { it in 57..69 })
+        } }
+    }
+
+    @Test
+    fun every_button_of_the_screen_fires_its_egg_at_its_target() {
+        // the buttons as the cache names them: "Poison egg -> Healer" and so on
+        for ((k, first) in listOf(Kind.HEALER to 11, Kind.RUNNER to 24, Kind.FIGHTER to 37, Kind.RANGER to 50)) for ((i, egg) in listOf(1, 0, 2).withIndex()) {
+            TestUtils.getMockPlayer("bal-b${first + i}").use { p ->
+                val s = alone(p)
+                val all = Kind.values().associateWith { near(s, it, p, dx = it.ordinal * 4) }
+                val hp = all.mapValues { it.value.skills.lifepoints }
+                for (e in 0..2) s.stock[e] = 5
+                BAInterfaces.launcher(p, s)
+                core.game.interaction.InterfaceListeners.run(p, p.interfaceManager.opened, 155, first + i, -1, -1)
+                assertEquals(List(3) { if (it == egg) 4 else 5 }, s.stock.take(3), "button ${first + i}")
+                TestUtils.advanceTicks(7, false)
+                val hit = all.filter { (kind, n) -> n.skills.lifepoints < hp.getValue(kind) || s.stunned(n) }.keys
+                assertEquals(setOf(k), hit, "button ${first + i}")
+                assertEquals(egg == 2, s.stunned(all.getValue(k)))
+                assertEquals(egg == 1, all.getValue(k) in s.eggPoison)
+                s.end(false)
+            }
         }
     }
 

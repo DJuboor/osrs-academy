@@ -97,7 +97,7 @@ def template(pages: list[dict], skilling: dict, title_of: dict | None = None):
                 it, n = items[p["name"].casefold()], m["amount"]
                 spent, bought = money.cost([(items[q["name"].casefold()], k / n) for q, k in ins])  # per item made
                 bots = it.bid(spent, bought=bought)
-                alch = it.pays("alch", 1, it.value, less=nat, inputs=spent, bought=bought)
+                alch = it.pays("alch", 1, it.cost, less=nat, inputs=spent, bought=bought)
                 made = f" <small>×{n} an action</small>" if n > 1 else ""
                 rows.append((_at_prod(bots), [
                     _link(p["name"], title(p)) + made, str(m["level"]), members(p),

@@ -19,6 +19,7 @@ class SkillingBotAssembler {
 
     fun equipSet(bot: AIPlayer, set: List<Int>): AIPlayer {
         for(i in set){
+            if (content.event.holiday.Seasons.closed(i)) continue // academy: no holiday rare on a bot
             val item = Item(i)
             val configs = item.definition.handlers
             val slot = configs["equipment_slot"] ?: continue

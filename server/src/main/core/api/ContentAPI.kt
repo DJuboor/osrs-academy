@@ -500,6 +500,21 @@ fun replaceAllItems(player: Player, itemId: Int, replaceId: Int) {
 }
 
 /**
+ * academy: pays [total] coins, which may be more than one stack holds: to the pack, else the bank, else the floor.
+ */
+fun payCoins(player: Player, total: Long) {
+    var left = total
+    while (left > 0) {
+        val stack = left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        addItemOrBank(player, Items.COINS_995, stack)
+        left -= stack
+    }
+}
+
+/** academy: the most items that do not stack [addItemOrDrop] hands over at once. */
+private const val MAX_SINGLE_ITEMS = 1000
+
+/**
  * Add an item with a variable quantity or drop it if a player does not have enough space
  * @param player the player whose inventory to add to
  * @param id the ID of the item to add to the player's inventory
@@ -511,7 +526,7 @@ fun addItemOrDrop(player: Player, id: Int, amount: Int = 1) {
         if (!player.inventory.add(item)) GroundItemManager.create(item, player)
     } else {
         val singleItem = Item(id, 1)
-        for(i in 0 until amount) {
+        for(i in 0 until amount.coerceAtMost(MAX_SINGLE_ITEMS)) { // academy: each is an item of its own: a wrong amount must not stall the world
             if(!player.inventory.add(singleItem)) GroundItemManager.create(singleItem, player)
         }
     }

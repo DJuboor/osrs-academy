@@ -189,7 +189,7 @@ object GearTiers {
     }
 
     /**
-     * On a death that loses items (Player.finalizeDeath): each carried container drops what it holds where the player
+     * On a PvP death, or one that leaves no grave (Player.finalizeDeath): each carried container drops what it holds where the player
      * died, for [looter] (the looting bag keeps OSRS's own rule, LootingBag.onDeath), as notes where it has them: a full
      * herb sack or gem bag is a stack a type, not hundreds of items on one tile. The items themselves go the way the
      * rest of the inventory does; a lost one can be reclaimed. A container put down within [CARRIED_WINDOW] of the

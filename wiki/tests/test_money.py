@@ -122,6 +122,14 @@ def test_a_general_store_keeps_what_it_is_sold_so_every_item_drops_along_the_cur
     assert price("price", ["general 28", "Coal"]) == f"{world.shop_run(world.DEFAULTS, 0, 176, 28):,}"
 
 
+def test_alchemy_and_shops_pay_by_the_items_own_value():
+    """Given a whip that trades at 1,480,000 and is worth 120,001 in the cache, Then alchemy and shops go by the cache's."""
+    price = template([*PAGES, item("Abyssal whip", 1_480_000, "4151", cost=120_001, equipSlot=3)])
+    assert price("price", ["value", "Abyssal whip"]) == "1,480,000"
+    assert price("price", ["high alch", "Abyssal whip"]) == "72,001"
+    assert price("price", ["shop", "Abyssal whip"]) == "48,000"
+
+
 def test_alchemy_and_shops_stop_at_the_worlds_payout_cap():
     """Given a 2,000,000-coin item, Then high alchemy pays the cap, and a lower cap on another world pays less."""
     price = money.template(PAGES + [item("Big gem", 2_000_000, "77")])

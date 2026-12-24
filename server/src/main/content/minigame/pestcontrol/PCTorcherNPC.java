@@ -17,6 +17,7 @@ import core.game.world.map.Location;
 import core.game.world.map.MapDistance;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
+import org.rs09.consts.Sounds;
 import core.plugin.Plugin;
 import core.game.node.entity.combat.CombatSwingHandler;
 import core.game.node.entity.combat.MagicSwingHandler;
@@ -135,7 +136,7 @@ class TorcherSpell extends CombatSpell {
 	 * Constructs a new {@code TorcherSpell} {@code Object}.
 	 */
 	public TorcherSpell() {
-		super(SpellType.STRIKE, SpellBook.MODERN, 0, 0.0, -1, -1, new Animation(3882, Priority.HIGH), Graphics.create(646), Projectile.create((Entity) null, null, 647, 40, 36, 52, 75, 15, 11), new Graphics(648, 96));
+		super(SpellType.STRIKE, SpellBook.MODERN, 0, 0.0, -1, Sounds.TORCHER_FIRE_847, new Animation(3882, Priority.HIGH), Graphics.create(646), Projectile.create((Entity) null, null, 647, 40, 36, 52, 75, 15, 11), new Graphics(648, 96));
 	}
 
 	@Override

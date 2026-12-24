@@ -170,6 +170,22 @@ object PlayerMonitor {
         return rows
     }
 
+    // academy: who signed in, from where, and when last, as the staff portal's Players page reads it (platform.live.Visitors)
+    class SignIn(val player: String, val address: String, val last: Long)
+    private const val NAME = "REPLACE(LOWER(player), ' ', '_')"
+
+    fun signIns(): List<SignIn> = rows("SELECT $NAME, details, MAX(timestamp) FROM misc_logs WHERE type = 'login_ip' GROUP BY 1, 2") { SignIn(it.getString(1), it.getString(2) ?: "", it.getLong(3)) }
+
+    /** Each name with each day (since 1970, UTC) it signed in on, from [since] on. */
+    fun signInDays(since: Long): List<Pair<String, Long>> = rows("SELECT DISTINCT $NAME, CAST(timestamp AS INTEGER) / 86400000 FROM misc_logs WHERE type = 'login_ip' AND timestamp >= $since") { it.getString(1) to it.getLong(2) }
+
+    private fun <T> rows(query: String, row: (java.sql.ResultSet) -> T): List<T> {
+        processQueuedEvents()
+        val got = ArrayList<T>()
+        db.run { c -> c.createStatement().use { s -> s.executeQuery(query).use { while (it.next()) got += row(it) } } }
+        return got
+    }
+
     fun processQueuedEvents() {
         init()
         if (activeTask?.isActive == true)

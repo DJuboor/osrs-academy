@@ -1253,11 +1253,13 @@ if (page === 'player') player();
 // the sign-in's two-factor, each the world's /api/staff, which reads who is signed in and their role itself; what a
 // role may not do is not offered ----
 function admin() {
-    let me = null, world = null, tab = 'moderation', view = null;
+    let me = null, world = null, tab = 'visitors', view = null;
     const post = async (action, body = {}) => {
         const r = await fetch('/api/admin/' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ world, ...body }) }).catch(() => null);
         return r ? await r.json().catch(() => ({ error: 'failed' })) : { error: 'unavailable' };
     };
+    // every world at once: each one's answer with the world it came from
+    const everywhere = (action, body = {}) => Promise.all(me.worlds.map(async w => ({ ...await post(action, { ...body, world: w.id }), from: w })));
     const refusal = d => d.why || ({ session: 'Sign-in ended: sign in again on the Account page.', role: 'Role does not allow that.',
         staff: 'Not staff.', limit: 'Too many requests: wait a minute.', closed: 'Portal closed.',
         code: 'Two-factor code needed: reload the page.', twofactor: 'Turn two-factor on first (Security).',
@@ -1268,64 +1270,178 @@ function admin() {
     const ROLE = ['player', 'moderator', 'administrator', 'owner'];
     const change = e => e.action === 'rights' ? 'role: ' + ROLE[e.until] : e.action === 'owner' ? (e.until ? 'made owner' : 'owner taken') : e.action === 'twofactor' ? (e.until ? 'two-factor' : 'two-factor reset') : e.action === 'twofactor_staff' ? (e.until ? 'two-factor required of staff' : 'two-factor not required of staff') : e.action;
     const until = e => !['mute', 'ban', 'ipban'].includes(e.action) || !e.until ? '' : e.until - Date.now() > 3e11 ? 'permanent' : new Date(e.until).toISOString().slice(5, 16).replace('T', ' ');
-    const worldName = () => { const w = me.worlds.find(x => x.id === world); return w ? `World ${w.number} - ${w.name}` : 'the world'; };
+    const ofId = id => me.worlds.find(w => w.id === id)?.name || String(id);
+    const called = w => w ? `World ${w.number} - ${w.name}` : 'the world';
+    // a list to pick from is a row of buttons: each select stays as the form's value, unseen, and its buttons follow it
+    for (const select of document.querySelectorAll('#staff-in select')) {
+        const seg = document.createElement('div');
+        seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', select.parentElement.firstChild.textContent.trim());
+        const draw = () => seg.replaceChildren(...[...select.options].filter(o => !o.hidden).map(o => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.textContent = o.text; b.dataset.value = o.value; b.disabled = select.disabled;
+            b.classList.toggle('on', o.selected); b.setAttribute('aria-pressed', o.selected);
+            return b;
+        }));
+        seg.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            e.preventDefault();
+            select.value = b.dataset.value; draw();
+            seg.querySelector('.on')?.focus();
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        new MutationObserver(draw).observe(select, { childList: true, subtree: true, attributes: true });
+        select.form?.addEventListener('reset', () => setTimeout(draw));
+        select.hidden = true; select.after(seg); draw();
+    }
 
-    // moderation: an action on a player, the world's report queue, a player's chat
+    // players: who is on now, who has ever been, and each of them a page of its own (below)
+    let people = null, showing = 'visitors';
+    const HOW = { person: 'Person', ai: 'AI', both: 'Person, AI' };
+    const unfolded = new Set(); // the accounts whose characters are shown
+    const ago = ms => { const m = (Date.now() - ms) / 60000; return !ms ? 'over a month ago' : m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? 'yesterday' : `${Math.floor(m / 1440)} days ago`; };
+    const day = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const hours = s => s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+    /** The worlds' answers as one: an account once, with its characters on each world. */
+    function together(answers) {
+        const all = new Map();
+        for (const d of answers) for (const p of d.players) {
+            const mine = p.characters.map(c => ({ ...c, world: d.from })), a = all.get(p.account);
+            if (!a) { all.set(p.account, { ...p, characters: mine }); continue; }
+            a.characters.push(...mine);
+            a.how = !a.how || !p.how || a.how === p.how ? a.how || p.how : 'both';
+            a.online = [a.online, p.online].includes('person') ? 'person' : a.online || p.online;
+            a.first = Math.min(a.first, p.first); a.last = Math.max(a.last || 0, p.last || 0) || null;
+            a.playedS += p.playedS; a.total = Math.max(a.total, p.total);
+            a.ours ||= p.ours; a.staff ||= p.staff; a.near ||= p.near;
+        }
+        for (const a of all.values()) a.characters.sort((x, y) => (y.last || 0) - (x.last || 0));
+        return [...all.values()].sort((x, y) => !!y.online - !!x.online || (y.last || 0) - (x.last || 0));
+    }
+    async function visitors() {
+        const answers = await everywhere('visitors'), up = answers.filter(d => d.ok);
+        people = up.length ? { players: together(up) } : null;
+        $('#pl-stats').innerHTML = ''; $('#pl-days').innerHTML = ''; $('#pl-count').textContent = ''; $('#pl-note').textContent = '';
+        if (!people) return rows('#pl-list', [], () => [], esc(refusal(answers[0] || {})));
+        const guests = people.players.filter(p => !p.ours), week = Date.now() - 7 * 864e5, sum = k => up.reduce((n, d) => n + (d.now[k] || 0), 0);
+        const stat = (n, label) => `<div><dt>${label}</dt><dd>${fmt(n)}</dd></div>`;
+        $('#pl-stats').innerHTML = stat(sum('humans'), 'People online') + stat(guests.filter(p => p.online).length, 'Visitors online')
+            + stat(guests.filter(p => p.last > week).length, 'Visitors this week') + stat(guests.length, 'Visitors ever');
+        // someone on two worlds in a day is one visitor
+        const ours = new Set(people.players.filter(p => p.ours).map(p => p.account));
+        const days = up[0].days.map(({ day }) => {
+            const who = new Set(up.flatMap(d => d.days.find(x => x.day === day)?.accounts || [])), mine = [...who].filter(a => ours.has(a)).length;
+            return { day, visitors: who.size - mine, ours: mine };
+        });
+        const most = Math.max(1, ...days.map(x => x.visitors));
+        $('#pl-days').innerHTML = days.map(x => `<div title="${esc(x.day)}: ${x.visitors} visitors, ${x.ours} of yours"><b>${x.visitors || ''}</b><i></i><span>${Number(x.day.slice(8))}</span></div>`).join('');
+        document.querySelectorAll('#pl-days i').forEach((bar, i) => { bar.style.height = `${Math.round(56 * days[i].visitors / most)}px`; }); // the site's policy takes no style in the markup
+        const rest = sum('rl') + sum('bots'), down = answers.filter(d => !d.ok).map(d => called(d.from));
+        $('#pl-note').textContent = `A visitor is an account that is not staff and never signed in from a staff account's address. `
+            + (rest ? `The worlds' own ${fmt(rest)} bots online are not listed. ` : '') + (down.length ? `Not answering: ${down.join(', ')}.` : '');
+        list();
+    }
+    function list() {
+        const l = people.players.filter(p => showing === 'all' || (showing === 'online' ? p.online : !p.ours));
+        $('#pl-count').textContent = `${l.length} ${l.length === 1 ? 'account' : 'accounts'}`;
+        const cells = (p, name) => [name, p.how ? HOW[p.how] : '<span class="dim">Unknown</span>', p.online ? '<span class="good">Online</span>' : esc(ago(p.last)), esc(day(p.first)), hours(p.playedS), p.total ? fmt(p.total) : '']
+            .map(c => `<td>${c}</td>`).join('');
+        $('#pl-list').innerHTML = l.map(p => {
+            const open = unfolded.has(p.account), n = p.characters.length;
+            const only = n === 1 ? ` <span class="dim">${p.characters[0].name !== p.account ? esc(shown(p.characters[0].name)) + ', ' : ''}${esc(p.characters[0].world.name)}</span>` : '';
+            // an account a person has played is a person's: which of its characters an AI plays is said on theirs
+            return `<tr>${cells({ ...p, how: p.how === 'both' ? 'person' : p.how }, `<button type="button" class="who" data-open="${esc(p.account)}">${esc(shown(p.account))}</button>`
+                + (p.staff ? ' <span class="dim">staff</span>' : p.near ? ` <span class="dim">same address as ${esc(shown(p.near))}</span>` : p.ours ? ' <span class="dim">yours</span>' : '') + only
+                + (n > 1 ? `<button type="button" class="fold" data-fold="${esc(p.account)}" aria-expanded="${open}">${n} characters</button>` : ''))}</tr>`
+                + (open && n > 1 ? p.characters.map(c => `<tr class="of">${cells(c, `${esc(shown(c.name))} <span class="dim">${esc(c.world.name)}</span>`)}</tr>`).join('') : '');
+        }).join('') || `<tr><td colspan="6" class="dim">${showing === 'online' ? 'Nobody is on now.' : 'Nobody yet.'}</td></tr>`;
+    }
+    $('#pl-list').addEventListener('click', e => {
+        const name = e.target.closest('[data-fold]')?.dataset.fold;
+        if (!name) return;
+        if (!unfolded.delete(name)) unfolded.add(name);
+        list();
+        $(`#pl-list [data-fold="${CSS.escape(name)}"]`).focus();
+    });
+    $('#pl-show').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b || !people) return;
+        showing = b.dataset.show;
+        for (const x of document.querySelectorAll('#pl-show button')) x.classList.toggle('on', x === b);
+        list();
+    });
+    for (const id of ['#pl-list', '#reports']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) lookup(b.dataset.open); });
+    $('#acct-back').addEventListener('click', () => show('visitors'));
+
+    // reports: the world's Report Abuse queue
     async function reports() {
-        $('#reports-world').textContent = 'on ' + worldName();
-        const d = await post('reports');
-        if (!d.ok) return rows('#reports', [], () => [], esc(refusal(d)));
-        rows('#reports', d.reports, r => [esc(when(r.time)), `<b>${esc(shown(r.target))}</b>`, esc(shown(r.reporter)), esc(r.rule),
+        const answers = await everywhere('reports'), up = answers.filter(d => d.ok);
+        if (!up.length) return rows('#reports', [], () => [], esc(refusal(answers[0] || {})));
+        const all = up.flatMap(d => d.reports.map(r => ({ ...r, from: d.from }))).sort((a, b) => String(b.time).localeCompare(String(a.time)));
+        rows('#reports', all, r => [esc(when(r.time)), esc(r.from.name), `<button type="button" class="who" data-open="${esc(r.target)}">${esc(shown(r.target))}</button>`, esc(shown(r.reporter)), esc(r.rule),
             r.chat && r.chat.length ? `<details><summary>${r.chat.length} lines</summary><pre>${esc(r.chat.join('\n'))}</pre></details>` : '<span class="dim">none</span>',
-            r.open ? `<button class="btn" data-mute="${esc(r.target)}">Mute 2d</button><button class="btn quiet" data-dismiss="${esc(r.target)}">Dismiss</button>` : `<span class="dim">${esc(r.handledBy || 'handled')}</span>`],
+            r.open ? `<button class="btn" data-w="${r.from.id}" data-mute="${esc(r.target)}">Mute 2d</button><button class="btn quiet" data-w="${r.from.id}" data-dismiss="${esc(r.target)}">Dismiss</button>` : `<span class="dim">${esc(r.handledBy || 'handled')}</span>`],
             'No reports.');
     }
     $('#reports').addEventListener('click', async e => {
-        const b = e.target.closest('button');
+        const b = e.target.closest('[data-mute], [data-dismiss]');
         if (!b) return;
-        const d = await busy(b, '...', () => b.dataset.mute ? post('mute', { target: b.dataset.mute, duration: '2d', reason: 'Report Abuse' }) : post('dismiss', { target: b.dataset.dismiss, reason: 'report dismissed' }));
-        say('#mod-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
+        const d = await busy(b, '...', () => b.dataset.mute ? post('mute', { world: Number(b.dataset.w), target: b.dataset.mute, duration: '2d', reason: 'Report Abuse' }) : post('dismiss', { world: Number(b.dataset.w), target: b.dataset.dismiss, reason: 'report dismissed' }));
+        say('#report-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
         reports();
     });
-    const act = $('#mod-act');
-    const timed = () => { act.duration.parentElement.hidden = !['mute', 'ban'].includes(act.action.value); };
-    act.action.addEventListener('change', timed); timed();
-    act.addEventListener('submit', async e => {
-        e.preventDefault();
-        if (!NAME.test(act.target.value.trim())) return say('#mod-msg', RULE.name, 'bad');
-        const d = await busy($('button[type=submit]', act), 'Doing...', () => post(act.action.value, { target: act.target.value.trim(), duration: act.duration.value, reason: act.reason.value }));
-        say('#mod-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
-        if (d.ok) { act.reset(); timed(); reports(); }
-    });
-    $('#chat-look').addEventListener('submit', async e => {
-        e.preventDefault();
-        const f = e.currentTarget, d = await busy($('button', f), 'Looking...', () => post('chat', { target: f.target.value.trim() }));
-        if (!d.ok) { $('#chat-lines').hidden = true; return say('#chat-msg', refusal(d), 'bad'); }
-        $('#chat-lines').textContent = d.lines.length ? d.lines.join('\n') : `Nothing said on ${worldName()} since it started.`;
-        $('#chat-lines').hidden = false; say('#chat-msg', '');
-    });
 
-    // accounts: a lookup by name, a reset link to its confirmed email (administrators), deletion on its player's request (owners)
+    // one account's page: its facts, what staff may do to it, its chat and its history; a reset link to its confirmed email (administrators), deletion on its player's request (owners)
     let acct = null;
     const stamp = s => s ? String(s).slice(0, 16).replace('T', ' ') + ' UTC' : 'never';
     const held = ms => !ms ? 'no' : ms - Date.now() > 3e11 ? 'permanently' : 'until ' + stamp(new Date(ms).toISOString());
     const find = $('#acct-find'), resetLink = $('#acct-reset'), erase = $('#acct-delete');
     async function lookup(name) {
-        const d = await busy($('button', find), 'Looking...', () => post('account', { target: name }));
-        $('#acct').hidden = !d.ok; acct = d.ok ? d : null;
-        if (!d.ok) return say('#acct-msg', refusal(d), 'bad');
-        say('#acct-msg', ''); say('#reset-msg', ''); say('#delete-msg', ''); resetLink.reset(); erase.reset();
+        const d = await busy($('button', find), 'Opening...', () => post('account', { target: name }));
+        if (!d.ok) { if (tab !== 'visitors') show('visitors'); return say('#acct-msg', refusal(d), 'bad'); }
+        if (acct?.account !== d.account) { for (const id of ['#mod-msg', '#reset-msg', '#delete-msg', '#chat-msg']) say(id, ''); resetLink.reset(); erase.reset(); act.reset(); timed(); $('#chat-lines').hidden = true; $('#acct-more').open = false; }
+        acct = d; find.reset(); say('#acct-msg', '');
+        show('account');
         $('#acct-name').textContent = shown(d.account);
-        const facts = [['Role', d.role], ['Created', stamp(d.created)], ['Last login', stamp(d.lastLogin)], ['Muted', held(d.muted)], ['Banned', held(d.banned)],
+        const seen = people?.players.find(p => p.account === d.login) || people?.players.find(p => p.account === d.account);
+        const facts = [['Role', d.role], ['Created', stamp(d.created)], ['Last on', seen?.online ? 'now' : seen?.last ? stamp(new Date(seen.last).toISOString()) : stamp(d.lastLogin)], ...(seen ? [['Played', hours(seen.playedS)]] : []), ['Muted', held(d.muted)], ['Banned', held(d.banned)],
             ['Email', { none: 'none', confirmed: 'confirmed', unconfirmed: 'set, not confirmed' }[d.email]], ['Two-factor', d.twofactor ? 'on' : 'off']];
         if (d.login !== d.account) facts.unshift(['A character of', shown(d.login)]);
         if (d.names.length > 1) facts.push(['Names', d.names.map(shown).join(', ')]);
         if (d.address != null) facts.push(['Last address', d.address || 'none yet']);
         $('#acct-facts').innerHTML = facts.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('');
         rows('#acct-chars', d.characters, c => [`<b>${esc(shown(c.character.split('@')[0]))}</b>`, esc(`World ${c.number} - ${shown(c.character.split('@')[1])}`), fmt(c.combat), fmt(c.total), c.online ? 'online' : ''], 'No characters yet.');
-        rows('#acct-log', d.log, e => [esc(when(e.at)), esc(String(e.world)), esc(shown(e.actor)), esc(change(e)), esc(until(e)), esc(e.reason)], 'Nothing logged.');
-        resetLink.hidden = !may('reset'); erase.hidden = !may('delete');
+        rows('#acct-log', d.log, e => [esc(when(e.at)), esc(ofId(e.world)), esc(shown(e.actor)), esc(change(e)), esc(until(e)), esc(e.reason)], 'Nothing logged.');
+        for (const [undo, on] of [['unmute', d.muted], ['unban', d.banned]]) act.action.querySelector(`[value="${undo}"]`).hidden = !on;
+        resetLink.hidden = !may('reset'); erase.hidden = !may('delete'); $('#acct-more').hidden = !may('reset');
+        $('#mod-hint').textContent = me.role === 'moderator' ? 'At most 7 days, and never staff. Logged with your name.' : 'Logged with your name.';
     }
+    const act = $('#mod-act');
+    const timed = () => { act.reason.placeholder = ['mute', 'ban'].includes(act.action.value) ? 'Shown to the player' : 'For the log'; act.duration.parentElement.hidden = !['mute', 'ban'].includes(act.action.value); $('[type=submit]', act).textContent = act.action.selectedOptions[0].text; };
+    /** Each of the account's characters, asked of the world it is on. */
+    const ofCharacters = action => Promise.all(acct.characters.map(async c => {
+        const [name] = c.character.split('@'), w = me.worlds.find(x => x.number === c.number);
+        return { ...await post(action, { world: w?.id, target: name, reason: act.reason.value }), name, from: w };
+    }));
+    async function kick() {
+        const done = (await ofCharacters('kick')).filter(d => d.ok);
+        return done.length ? { ok: true, message: done.map(d => `${shown(d.name)} kicked from ${called(d.from)}.`).join(' ') } : { why: `${shown(acct.account)} is not on any world.` };
+    }
+    act.action.addEventListener('change', timed);
+    act.addEventListener('submit', async e => {
+        e.preventDefault();
+        const d = await busy($('[type=submit]', act), 'Doing...', () => act.action.value === 'kick' ? kick() : post(act.action.value, { target: acct.account, duration: act.duration.value, reason: act.reason.value }));
+        if (d.ok) { act.reset(); await lookup(acct.account); }
+        timed();
+        say('#mod-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
+    });
+    $('#chat-look').addEventListener('click', async e => {
+        const answers = await busy(e.currentTarget, 'Looking...', () => ofCharacters('chat'));
+        const said = answers.filter(d => d.ok && d.lines.length), bad = answers.find(d => !d.ok);
+        $('#chat-lines').hidden = !said.length;
+        $('#chat-lines').textContent = said.map(d => `${shown(d.name)}, ${called(d.from)}\n${d.lines.join('\n')}`).join('\n\n');
+        say('#chat-msg', bad ? refusal(bad) : said.length ? '' : 'Nothing said on any world since it started.', bad ? 'bad' : '');
+    });
     find.addEventListener('submit', e => {
         e.preventDefault();
         if (!NAME.test(find.target.value.trim())) return say('#acct-msg', RULE.name, 'bad');
@@ -1341,7 +1457,7 @@ function admin() {
         if (!confirm(`Delete ${shown(acct.account)} and every character it has? This cannot be undone.`)) return;
         const d = await busy($('button', erase), 'Deleting...', () => post('delete', { target: acct.account, confirm: erase.confirm.value.trim(), reason: erase.reason.value }));
         if (!d.ok) return say('#delete-msg', refusal(d), 'bad');
-        $('#acct').hidden = true; acct = null; find.reset(); say('#acct-msg', d.message, 'good');
+        acct = null; show('visitors'); say('#acct-msg', d.message, 'good');
     });
 
     // roles: owners, administrators and moderators, who granted what, and (owners) setting one
@@ -1362,6 +1478,8 @@ function admin() {
 
     // world settings: the preset, its dials and the minigames for the next start (the owner's saved choice)
     const form = $('#settings');
+    let picked = null; // the world whose settings are open
+    $('#settings-back').addEventListener('click', () => show('worlds'));
     function dials(name, overrides = {}) {
         const t = view.table, base = t.presets[name].dials, owner = may('preset');
         $('#preset-about').textContent = t.presets[name].about || '';
@@ -1374,11 +1492,12 @@ function admin() {
         }).join('');
     }
     async function settings() {
-        const d = await post('settings');
+        $('#settings-name').textContent = called(picked);
+        const d = await post('settings', { world: picked.id });
         if (!d.ok) return say('#settings-msg', refusal(d), 'bad');
         view = d;
         const saved = d.saved || {}, owner = may('preset'), t = d.table;
-        $('#settings-state').textContent = `${worldName()} runs ${t.presets[d.preset].label}, from the ${d.source === 'owner' ? 'owner\'s choice' : 'config'}` + (d.restartPending ? '. A saved choice waits for its next start.' : '.');
+        $('#settings-state').textContent = `Runs ${t.presets[d.preset].label}, from the ${d.source === 'owner' ? 'owner\'s choice' : 'config'}` + (d.restartPending ? '. A saved choice waits for its next start.' : '.');
         form.preset.innerHTML = Object.entries(t.presets).map(([n, p]) => `<option value="${esc(n)}">${esc(p.label)}</option>`).join('');
         form.preset.value = saved.preset || d.preset; form.preset.disabled = !owner;
         $('#flags').innerHTML = d.flags.map(f => `<label class="pick"><input type="checkbox" data-flag="${f.key}"${(saved.flags && f.key in saved.flags ? saved.flags[f.key] : f.on) ? ' checked' : ''}${owner ? '' : ' disabled'}> ${esc(f.label)} <small>now ${f.on ? 'on' : 'off'}</small></label>`).join('');
@@ -1396,54 +1515,71 @@ function admin() {
         return { preset: form.preset.value, overrides, flags };
     }
     async function save(button, body, done) {
-        const d = await busy(button, 'Saving...', () => post('preset', body));
+        const d = await busy(button, 'Saving...', () => post('preset', { ...body, world: picked.id }));
         say('#settings-msg', d.ok ? done(d) : refusal(d), d.ok ? 'good' : 'bad');
         if (d.ok) settings();
     }
-    form.addEventListener('submit', e => { e.preventDefault(); save($('button[type=submit]', form), choice(), () => `Saved: ${worldName()} takes it when it next starts.`); });
+    form.addEventListener('submit', e => { e.preventDefault(); save($('button[type=submit]', form), choice(), () => `Saved: ${called(picked)} takes it when it next starts.`); });
     $('#settings-restart').addEventListener('click', e => {
-        if (confirm(`Restart ${worldName()} now? Everyone there gets a 60-second warning, and it starts on these settings.`))
-            save(e.currentTarget, { ...choice(), restart: true }, d => `Saved: ${worldName()} restarts in ${d.restartIn} s.`);
+        if (confirm(`Restart ${called(picked)} now? Everyone there gets a 60-second warning, and it starts on these settings.`))
+            save(e.currentTarget, { ...choice(), restart: true }, d => `Saved: ${called(picked)} restarts in ${d.restartIn} s.`);
     });
-    $('#settings-reset').addEventListener('click', e => save(e.currentTarget, { reset: true }, () => `Owner's choice cleared: ${worldName()} takes its config from its next start.`));
+    $('#settings-reset').addEventListener('click', e => save(e.currentTarget, { reset: true }, () => `Owner's choice cleared: ${called(picked)} takes its config from its next start.`));
 
-    // capacity (owners): the host's worlds; one added from a role and a preset, and stopped, started or removed (after its
-    // backup) here, by the host agent once the account home says the owner may
-    async function capacity() {
-        const d = await post('capacity', { op: 'list' });
-        if (!d.ok) return rows('#cap-worlds', [], () => [], esc(refusal(d)));
-        const f = $('#cap-add'), role = f.role.value, preset = f.preset.value;
-        f.role.innerHTML = d.roles.map(r => `<option>${esc(r)}</option>`).join('');
-        f.preset.innerHTML = d.presets.map(p => `<option value="${esc(p.name)}">${esc(p.label)}</option>`).join('');
-        if (role) { f.role.value = role; f.preset.value = preset; }
-        rows('#cap-worlds', d.worlds, w => [`<b>${esc(w.world)}</b>`, esc(String(w.id)), esc(w.role || ''), esc(w.preset || ''), esc(w.state),
-            !w.added ? '<span class="dim">the config\'s</span>' : w.state === 'running' ? `<button class="btn" data-op="stop" data-w="${esc(w.world)}">Stop</button>`
-            : `<button class="btn" data-op="start" data-w="${esc(w.world)}">Start</button><button class="btn quiet" data-op="remove" data-w="${esc(w.world)}">Remove</button>`], 'No worlds.');
+    // worlds: each one's state, who is on it and its preset; its settings open from here. An owner also sees the host's
+    // other worlds, and adds one from a role and a preset, or stops, starts or removes (after its backup) an added one, by
+    // the host agent once the account home says the owner may
+    async function worlds() {
+        const [seen, set, host] = await Promise.all([everywhere('visitors'), everywhere('settings'), may('capacity') ? post('capacity', { op: 'list' }) : {}]);
+        $('#cap-more').hidden = !host.ok;
+        if (host.ok) {
+            const f = $('#cap-add'), role = f.role.value, preset = f.preset.value;
+            f.role.innerHTML = host.roles.map(r => `<option value="${esc(r)}">${esc(shown(r))}</option>`).join('');
+            f.preset.innerHTML = host.presets.map(p => `<option value="${esc(p.name)}">${esc(p.label)}</option>`).join('');
+            if (role) { f.role.value = role; f.preset.value = preset; }
+        }
+        const held = new Map((host.worlds || []).map(w => [w.id, w]));
+        const listed = me.worlds.map((w, i) => {
+            const v = seen[i], t = set[i], h = held.get(w.id);
+            held.delete(w.id);
+            return { ...h, name: called(w), state: v.ok ? 'running' : h?.state === 'running' ? 'not answering' : h?.state || 'not answering', people: v.ok ? fmt(v.now.humans) : '', bots: v.ok ? fmt(v.now.rl + v.now.bots) : '',
+                preset: t.ok ? t.table.presets[t.preset].label : '', waits: t.ok && t.restartPending, open: t.ok && w.id };
+        });
+        const others = [...held.values()].map(h => ({ ...h, name: shown(h.world), people: '', bots: '', preset: (host.presets.find(p => p.name === h.preset) || {}).label || '', hidden: !h.added }));
+        rows('#cap-worlds', [...listed, ...others], w => [`<b>${esc(w.name)}</b>${w.hidden ? ' <span class="dim">not public</span>' : ''}`,
+            `<span class="${w.state === 'running' ? 'good' : 'bad'}">${esc(shown(w.state))}</span>`, w.people, w.bots, esc(w.preset) + (w.waits ? ' <span class="dim">change waits for restart</span>' : ''),
+            (w.open ? `<button class="btn" data-settings="${w.open}">Settings</button>` : '') + (!w.added ? '' : w.state === 'running' ? `<button class="btn quiet" data-op="stop" data-w="${esc(w.world)}">Stop</button>`
+            : `<button class="btn" data-op="start" data-w="${esc(w.world)}">Start</button><button class="btn quiet" data-op="remove" data-w="${esc(w.world)}">Remove</button>`)], 'No worlds.');
+        if (host.error) say('#cap-msg', refusal(host), 'bad');
     }
     $('#cap-worlds').addEventListener('click', async e => {
-        const b = e.target.closest('button[data-op]');
+        const b = e.target.closest('button');
         if (!b) return;
+        if (b.dataset.settings) { picked = me.worlds.find(w => w.id === Number(b.dataset.settings)); say('#settings-msg', ''); show('settings'); return $('#settings-name').focus(); }
         const { op, w } = b.dataset;
         if (op === 'stop' && !confirm(`Stop ${w}? Everyone on it is saved and logged out.`)) return;
         if (op === 'remove' && !confirm(`Remove ${w}? It is backed up first; then its containers go and its folder is kept aside on the host.`)) return;
         const d = await busy(b, op === 'remove' ? 'Backing up...' : '...', () => post('capacity', { op, target: w }));
         say('#cap-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
-        capacity();
+        worlds();
     });
     $('#cap-add').addEventListener('submit', async e => {
         e.preventDefault();
-        const f = e.currentTarget, d = await busy($('button', f), 'Starting...', () => post('capacity', { op: 'add', role: f.role.value, preset: f.preset.value }));
+        const f = e.currentTarget, d = await busy($('[type=submit]', f), 'Starting...', () => post('capacity', { op: 'add', role: f.role.value, preset: f.preset.value }));
         say('#cap-msg', d.ok ? d.message : refusal(d), d.ok ? 'good' : 'bad');
-        capacity();
+        worlds();
     });
 
     // the audit log: every staff action on every world, newest first
+    let asked = 0, typing = 0;
     async function audit() {
-        const d = await post('log', { target: $('#log-find').target.value.trim(), limit: 100 });
+        const mine = ++asked, d = { ...await post('log', { target: $('#log-find').target.value.trim(), limit: 100 }), asked: mine };
+        if (d.asked !== asked) return; // more was typed meanwhile
         if (!d.ok) return rows('#audit', [], () => [], esc(refusal(d)));
-        rows('#audit', d.log, e => [esc(when(e.at)), esc(String(e.world)), esc(shown(e.actor)), esc(change(e)), esc(e.target), esc(until(e)), esc(e.reason)], 'Nothing logged.');
+        rows('#audit', d.log, e => [esc(when(e.at)), esc(ofId(e.world)), esc(shown(e.actor)), esc(change(e)), esc(e.target), esc(until(e)), esc(e.reason)], 'Nothing logged.');
     }
     $('#log-find').addEventListener('submit', e => { e.preventDefault(); audit(); });
+    $('#log-find').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(audit, 300); });
 
     // controls: every staff and developer control, as the world's own lists have them
     let ctl = null, rank = '';
@@ -1460,7 +1596,7 @@ function admin() {
         ctl = d;
         rows('#ctl-portal', d.portal, a => [`<code>${esc(a.action)}</code>`, WHO[a.who], esc(a.what)], '');
         rows('#ctl-operator', d.operator, a => [`<code>just mod ${esc(a.action)}</code>` + (a.usage ? `<small>${esc(a.usage)}</small>` : ''), 'Host operator', esc(a.what)], '');
-        $('#ctl-world').textContent = `on ${worldName()}: ${d.commands.length}`;
+        $('#ctl-count').textContent = d.commands.length;
         $('#ctl-about').textContent = d.open ? 'This world runs in developer mode: every command answers to everyone on it.'
             : d.playerCommands ? 'An administrator has every command; a moderator and a player have those of their rank.'
             : 'Player commands are off on this world: an administrator has every command, a moderator the staff commands (moderation), a player none.';
@@ -1498,12 +1634,18 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
-    const LOAD = { playerreports: () => window.playerReports && window.playerReports(post, world), moderation: reports, accounts: () => {}, roles, settings, capacity, log: audit, controls, security };
-    function show(name) {
+    const OF_WORLD = new Set(['playerreports', 'attention', 'players', 'botwatch', 'gold']); // the pages about one world, picked at the top
+    const tools = name => () => window.staffTools && window.staffTools(name, { post, may, go: show });
+    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), playerreports: () => window.playerReports && window.playerReports(post, world), visitors, account: () => {}, moderation: reports, roles, worlds, settings, log: audit, controls, security };
+    function show(name, fresh = true) {
         tab = name;
-        for (const b of document.querySelectorAll('#staff-tabs button')) b.classList.toggle('on', b.dataset.tab === name);
+        for (const b of document.querySelectorAll('#staff-tabs button')) {
+            const on = b.dataset.tab === (({ account: 'visitors', settings: 'worlds' }[name] || name));
+            b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        }
+        $('#staff-world').hidden = me.twofactor.required || me.worlds.length < 2 || !OF_WORLD.has(name);
         for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name;
-        LOAD[name]();
+        if (fresh) LOAD[name]();
     }
     $('#staff-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
     $('#staff-world').addEventListener('click', e => {
@@ -1522,17 +1664,17 @@ function admin() {
         if (!d.ok) { say('#staff-out-msg', refusal(d), 'bad'); return false; }
         me = d;
         world ??= (d.worlds.find(w => w.home) || d.worlds[0] || {}).id ?? null;
-        $('#staff-who').textContent = `Signed in as ${shown(d.name)}, ${d.role}.`;
+        $('#staff-who').innerHTML = `<b>${esc(shown(d.name))}</b> ${esc(d.role)}`;
         $('#staff-world').innerHTML = d.worlds.map(w => `<button data-world="${w.id}"${w.id === world ? ' class="on"' : ''}>World ${esc(String(w.number))} - ${esc(w.name)}</button>`).join('');
         role.hidden = !may('role');
         // an owner or administrator who must turn two-factor on gets only that until it is on
         for (const b of document.querySelectorAll('#staff-tabs button'))
-            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'capacity' && !may('capacity') || b.dataset.tab === 'playerreports' && !may('bugreports');
-        $('#staff-world').hidden = d.twofactor.required;
+            b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'playerreports' && !may('bugreports')
+                || ['attention', 'players', 'botwatch', 'gold'].includes(b.dataset.tab) && !may(b.dataset.tab);
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }
-    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'moderation'); };
+    const start = async () => { if (await load()) show(me.twofactor.required ? 'security' : 'visitors'); };
     $('#staff-code').addEventListener('submit', async e => {
         e.preventDefault();
         const f = e.currentTarget, d = await busy($('button', f), 'Checking...', () => post('verify', { code: f.code.value.trim() }));

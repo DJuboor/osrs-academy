@@ -1,5 +1,7 @@
 package core.game.worldevents.holiday.easter
 
+import content.event.holiday.Holiday
+import content.event.holiday.Seasons
 import core.ServerConstants
 import core.api.*
 import core.api.utils.WeightBasedTable
@@ -32,6 +34,15 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
     private var currentLoc = ""
 
     override fun tick() {
+        if (Seasons.on && Seasons.active() != Holiday.Season.EASTER) { // academy: the seasons turn by the calendar, with no restart
+            if (spotted != null) {
+                for (egg in spawnedItems) GroundItemManager.destroy(egg)
+                spawnedItems.clear()
+                spotted = null
+            }
+            timeUntilNextEggSpawn = 0
+            return
+        }
         if (timeUntilNextEggSpawn-- > 0) return
         timeUntilNextEggSpawn = EGG_SPAWN_TIME
 
@@ -43,6 +54,7 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
 
         val (locName, locData) = getRandomLocations()
         currentLoc = locName
+        spotted = locName
 
         for (loc in locData)
         {
@@ -60,7 +72,7 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
     }
 
     override fun login(player: Player) {
-        if (spawnedItems.isNotEmpty())
+        if (spawnedItems.isNotEmpty() && !Seasons.on) // academy: with the seasons on, Seasons.greet says it
             sendMessage(player, colorize("%GEggs were last spotted in $currentLoc!"))
         player.hook(Event.XpGained, xpEventHook)
     }
@@ -75,7 +87,8 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
     object xpEventHook : EventHook<XPGainEvent>
     {
         override fun process(entity: Entity, event: XPGainEvent) {
-            if (entity !is Player) return
+            if (entity !is Player || entity.isArtificial) return // academy: no eggs for the bots
+            if (Seasons.on && (Seasons.active() != Holiday.Season.EASTER || !Seasons.person(entity))) return
 
             val lastRoll = getAttribute(entity, LAST_EGG_ROLL, 0)
             if (getWorldTicks() - lastRoll < 10) return
@@ -100,7 +113,7 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
     }
 
     override fun checkActive(cal: Calendar): Boolean {
-        return cal.get(Calendar.MONTH) == Calendar.APRIL || ServerConstants.FORCE_EASTER_EVENTS
+        return Seasons.on || cal.get(Calendar.MONTH) == Calendar.APRIL || ServerConstants.FORCE_EASTER_EVENTS
     }
 
     private fun onEggBroken (player: Player)
@@ -116,8 +129,8 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
         else if (eggsBroken == 15)
         {
             addItemOrDrop(player, BUN_EARS)
-            content.event.holiday.Holiday.earn(player, BUN_EARS) // academy: earned, so Diango replaces a lost pair
-            content.event.holiday.Holiday.seasonGift(player, content.event.holiday.Holiday.Season.EASTER) // academy: this Easter's past-event item
+            Holiday.earn(player, BUN_EARS) // academy: earned, so Diango replaces a lost pair
+            Holiday.seasonGift(player, Holiday.Season.EASTER) // academy: this Easter's past-event item
             sendMessage(player, colorize("%RYou have been given bunny ears!"))
         }
         else if (eggsBroken % 5 == 0)
@@ -223,7 +236,10 @@ class EasterEvent : WorldEvent("easter"), TickListener, InteractionListener, Log
         const val EGG_RATE = 64
         const val EGG_RATE_DEV = 3
 
-        val EGGS_BROKEN = "/save:easter${ServerConstants.STARTUP_MOMENT.get(Calendar.YEAR)}:eggs"
+        val EGGS_BROKEN get() = "/save:easter${if (Seasons.on) Seasons.today().year else ServerConstants.STARTUP_MOMENT.get(Calendar.YEAR)}:eggs" // academy: this year's, without a restart
+
+        /** academy: the town the eggs are out in, or null. */
+        @JvmField var spotted: String? = null
         val LAST_EGG_ROLL = "easter:lasteggroll"
         val tracks = arrayOf(TRACK_BSB, TRACK_EJ, TRACK_FB)
         val eggs = intArrayOf(EGG_A, EGG_B, EGG_C, EGG_D)

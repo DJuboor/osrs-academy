@@ -20,6 +20,7 @@ public final class PestControlSquire extends OptionHandler {
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
 		NPCDefinition.forId(3781).getHandlers().put("option:talk-to", this);
 		NPCDefinition.forId(3781).getHandlers().put("option:leave", this);
+		NPCDefinition.forId(3800).getHandlers().put("option:travel", this); // the one by the ship on the outpost
 		return this;
 	}
 
@@ -38,6 +39,7 @@ public final class PestControlSquire extends OptionHandler {
 			}
 			return true;
 		case "leave":
+		case "travel":
 			if (session == null) {
 				Ships.PEST_TO_PORT_SARIM.sail(player);
 				playJingle(player, 172);

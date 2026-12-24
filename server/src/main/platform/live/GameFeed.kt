@@ -205,7 +205,7 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
                 return n.withIndex().sumOf { (k, chance) -> chance * (1.0 - Math.pow(1.0 - p, (k + 1).toDouble())) }
             }
             val rare = platform.scaling.Drops.chance(100)
-            val old = 1.0 / content.clue.ClueLevel.DISCONTINUED_IN
+            val old = if (content.event.holiday.Seasons.on) 0.0 else 1.0 / content.clue.ClueLevel.DISCONTINUED_IN
             return rare * (1 - old) * share(ClueRewardParser.rareTable, item) + rare * old * share(ClueRewardParser.discontinuedTable, item)
         }
 
@@ -248,6 +248,17 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
                 write(p, "drop", "item" to item, "name" to core.cache.def.impl.ItemDefinition.forId(item)?.name, "amount" to amount, "from" to from,
                     "first" to first, "sources" to sources, "odds" to odds, "per" to per,
                     "brothers" to if (item in BARROWS) p.savedData.activityData.barrowBrothers.count { it } else null)
+            } catch (e: Exception) { e.printStackTrace() }
+        }
+
+        /** Seasons.award: [p] won the holiday rare [item], 1 in [odds] each active minute; the collection log's own line of it is left out. */
+        @JvmStatic fun rare(p: Player, item: Int, holiday: String, odds: Double) {
+            try {
+                if (!counts(p)) return
+                if (droppedAt != GameWorld.ticks) { dropped.clear(); droppedAt = GameWorld.ticks }
+                dropped.add(key(p, item))
+                write(p, "drop", "item" to item, "name" to core.cache.def.impl.ItemDefinition.forId(item)?.name, "amount" to 1, "from" to null,
+                    "first" to (content.system.CollectionLog.count(p, item) == 0), "sources" to listOf("the $holiday event"), "odds" to Math.round(odds).toDouble(), "per" to "minute")
             } catch (e: Exception) { e.printStackTrace() }
         }
 

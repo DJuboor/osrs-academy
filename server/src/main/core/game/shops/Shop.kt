@@ -231,6 +231,9 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             return Pair(null, Item(-1,-1))
         }
 
+        // academy: a shop would pay a coin or two for a holiday rare and sell it on to anyone (content.event.holiday.Seasons)
+        if (content.event.holiday.Seasons.rare(item.id)) return Pair(null, Item(-1,-1))
+
         val shopItemId = if (item.definition.isUnnoted) {
             item.id
         }

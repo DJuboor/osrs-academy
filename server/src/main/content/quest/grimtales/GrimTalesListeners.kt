@@ -97,7 +97,7 @@ class GrimTalesListeners : InteractionListener {
         fun pressKey(player: Player, comp: Int) {
             val upper = comp >= 31
             val name = NOTE_NAMES[(comp - 24) % 7]
-            animate(player, 1)
+            animate(player, 3675)
             sendMessage(player, if (upper) "Play an Upper $name" else "Play ${if (name == "A" || name == "E") "an" else "a"} $name")
             if (vb(player, GrimTales.VB_PIANO_USED) == 1) return
             val at = vb(player, GrimTales.VB_PIANOTRACK)

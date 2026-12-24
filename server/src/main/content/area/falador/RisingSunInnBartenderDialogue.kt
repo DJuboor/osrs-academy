@@ -141,7 +141,7 @@ class RisingSunInnBartenderDialogue(player: Player? = null) : DialoguePlugin(pla
         = inInventory(player, Items.BEER_GLASS_1919)
           || inInventory(player, Items.BEER_GLASS_1920)
 
-    private fun trySellAllBeerGlasses() {
+    internal fun trySellAllBeerGlasses() {
         val regularGlassAmount = amountInInventory(player, Items.BEER_GLASS_1919)
         val notedGlassAmount = amountInInventory(player, Items.BEER_GLASS_1920)
 
@@ -150,7 +150,7 @@ class RisingSunInnBartenderDialogue(player: Player? = null) : DialoguePlugin(pla
         }
 
         if (removeItem(player, Item(Items.BEER_GLASS_1920, notedGlassAmount))) {
-            addItem(player, Items.COINS_995, notedGlassAmount * 2)
+            payCoins(player, notedGlassAmount * 2L)
         }
     }
 }

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import html
 import math
+import os
 import re
 from collections import defaultdict
 
@@ -47,6 +48,18 @@ SOURCE = {**{t: RARE for t in ("Partyhats", "Red partyhat", "Yellow partyhat", "
                                 "Purple partyhat", "White partyhat", "Christmas cracker", "Santa hat")},
           "Easter ring": GIFT.format(season="Easter"), "Bunny ears": GIFT.format(season="Easter"),
           "Scythe": GIFT.format(season="Hallowe'en")}
+# the same with a server's holiday seasons on (config.yaml defaults.holiday_seasons: the wiki image's HOLIDAY_SEASONS=1)
+WON = ("this world's {season} event is the only source: a player's first experience in each minute of training has a very "
+       "small chance of one. ")
+TRADED = WON + "It trades between players as in 2009 (the Grand Exchange's bots never buy or sell it)."
+KEPT = WON + "Diango hands a lost one back free to whoever won it."
+SEASON_SOURCE = {**{t: TRADED.format(season="Christmas") for t in ("Partyhats", "Red partyhat", "Yellow partyhat", "Blue partyhat",
+                                                                     "Green partyhat", "Purple partyhat", "White partyhat", "Santa hat")},
+                 "Christmas cracker": "this world has none: its partyhats come from training during the Christmas event.",
+                 "Easter ring": KEPT.format(season="Easter"), "Bunny ears": KEPT.format(season="Easter"),
+                 "Scythe": KEPT.format(season="Halloween")}
+if os.environ.get("HOLIDAY_SEASONS") == "1":
+    SOURCE = SEASON_SOURCE
 BONUS_NAME = {"astab": "Stab attack", "aslash": "Slash attack", "acrush": "Crush attack", "amagic": "Magic attack",
               "arange": "Ranged attack", "dstab": "Stab defence", "dslash": "Slash defence", "dcrush": "Crush defence",
               "dmagic": "Magic defence", "drange": "Ranged defence", "str": "Strength",
@@ -188,9 +201,9 @@ def item_lines(items: list[dict], infobox: dict, review: dict[str, list[dict]]) 
         by_field[r["field"]].add(r["wiki"])
     seen = set()
     # one name, several values (a quest's "(Destroy)" copy): no knowing which the article means
-    values = {p["facts"].get("value") for p in items if p["name"] == items[0]["name"]}
+    values = {p["facts"].get("cost", p["facts"].get("value")) for p in items if p["name"] == items[0]["name"]}
     value = values.pop() if len(values) == 1 else None
-    for field, mult in (("high", 0.6), ("low", 0.4)):  # ItemDefinition.getAlchemyValue: Math.rint(value * 0.6), as round()
+    for field, mult in (("high", 0.6), ("low", 0.4)):  # ItemDefinition.getAlchemyValue: Math.rint of the item's own value (cost) * 0.6, as round()
         wiki = coins(infobox.get(field, ""))
         if value is not None and wiki is not None and abs(round(value * mult) - wiki) > 1:
             out.append(("alch", f"{field} alchemy gives {round(value * mult):,} coin{'s' if round(value * mult) != 1 else ''}, not {wiki:,}"))

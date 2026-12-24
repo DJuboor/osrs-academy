@@ -12,6 +12,8 @@ public final class AcademyFlames {
 	private static final int[] lineOffset = new int[FH];
 	private static int coolingCycle, gradientCycle0, gradientCycle1, loopCycle;
 	private static boolean ready;
+	/** The shapes the fire forms in place of the client's runes: a holiday's (AcademySeason), or null. */
+	static SoftwareIndexedSprite[] shapes;
 
 	private static void setup() {
 		for (int i = 0; i < 64; i++) {
@@ -72,7 +74,7 @@ public final class AcademyFlames {
 		coolingCycle += 128;
 		if (coolingCycle > buffer0.length) {
 			coolingCycle -= buffer0.length;
-			SoftwareIndexedSprite[] runes = Flames.runes;
+			SoftwareIndexedSprite[] runes = shapes != null ? shapes : Flames.runes;
 			generateCoolingMap(runes != null && runes.length > 0 ? runes[(int) (Math.random() * runes.length)] : null);
 		}
 		for (int y = 1; y < FH - 1; y++) {

@@ -1,6 +1,7 @@
 package content.minigame.questing
 
 import content.event.holiday.Holiday
+import content.event.holiday.Seasons
 import core.api.LoginListener
 import core.api.sendMessage
 import core.cache.def.impl.ItemDefinition
@@ -50,14 +51,17 @@ object QuestingShop {
     /** The year whose tier and price [item] has in the shop. */
     fun tierYear(item: Int): Int = TIER_YEAR[item] ?: Holiday.YEAR_OF[item]!!
 
-    val HOLIDAY_ENTRIES = Holiday.SOLD.map { Entry("holiday-$it", HOLIDAY, ItemDefinition.forId(it).name, listOf(it), YEAR_POINTS[tierYear(it)]!!) }
+    private val SOLD_ENTRIES = Holiday.SOLD.map { Entry("holiday-$it", HOLIDAY, ItemDefinition.forId(it).name, listOf(it), YEAR_POINTS[tierYear(it)]!!) }
+
+    /** The holiday items on sale; with the seasons on, only those no holiday gives (content.event.holiday.Seasons). */
+    val HOLIDAY_ENTRIES get() = SOLD_ENTRIES.filter { e -> e.items.none { Seasons.fromHoliday(it) } }
 
     /** The rares nothing else in the game gives: only Jangles, since a
      *  hard clue's discontinued roll gives the partyhats, h'ween masks, cracker and santa hat (clue_rewards.json). An
      *  untradeable Questing item like the rest, kept by Diango. */
     val RARE_ENTRIES = listOf(Entry("rare-${Items.JANGLES_THE_MONKEY_14648}", HOLIDAY, "Jangles the Monkey Backpack", listOf(Items.JANGLES_THE_MONKEY_14648), 1500))
 
-    val ENTRIES = SPEEDRUN_ENTRIES + HOLIDAY_ENTRIES + RARE_ENTRIES
+    val ENTRIES get() = SPEEDRUN_ENTRIES + HOLIDAY_ENTRIES + RARE_ENTRIES
 
     fun entry(id: String): Entry = ENTRIES.first { it.id == id }
     fun holidayEntry(item: Int): Entry = entry("holiday-$item")

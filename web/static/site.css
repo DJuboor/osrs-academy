@@ -695,14 +695,62 @@ table.chars .del:hover, table.chars .del:focus-visible { color: var(--red); bord
 .acct-menu a:hover, .acct-menu button:hover, .acct-menu a:focus-visible, .acct-menu button:focus-visible { color: var(--yellow); background: #3b3124; }
 
 /* ---- the staff portal (/admin) ---- */
-.admin-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
-.admin-head p { margin: 0; }
+body[data-page="admin"] main { max-width: 1240px; }
+.admin { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+.admin-side { position: sticky; top: 12px; }
+#staff-who { margin: 0 0 4px; color: var(--dim); }
+#staff-who b { display: block; color: var(--yellow); }
+#staff-tabs h2 { margin: 12px 0 2px; }
+#staff-tabs button { display: block; width: 100%; min-height: 32px; padding: 4px 8px; text-align: left; font: inherit; color: var(--text); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
+#staff-tabs button:hover { color: var(--yellow); }
+#staff-tabs button.on { color: var(--yellow); background: rgba(0, 0, 0, 0.5); }
+.admin-main { min-height: 480px; }
+.admin-main h1 { font-size: 24px; }
+#staff-world { float: right; }
+.admin-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
+.admin .admin-title h2 { margin: 0; }
+.admin-find { display: flex; gap: 8px; margin-left: auto; }
+.admin-main .msg:empty { min-height: 0; margin: 0; }
+.admin-find input { width: 230px; }
+.admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; clear: both; }
+.admin-stats div { display: flex; flex-direction: column-reverse; padding: 8px 12px; background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; }
+.admin-stats dt { color: #ebe4d0; }
+.admin-stats dd { margin: 0; color: var(--yellow); font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.admin-days { margin: 0; padding: 8px 12px; background: rgba(0, 0, 0, 0.45); border: 1px solid #6b6453; }
+.admin-days figcaption { color: #ebe4d0; }
+#pl-days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; align-items: end; min-height: 98px; }
+#pl-days div { display: grid; justify-items: center; }
+#pl-days b { color: var(--yellow); min-height: 20px; }
+#pl-days i { width: 100%; max-width: 40px; background: var(--orange); }
+#pl-days span { width: 100%; text-align: center; color: var(--dim); border-top: 1px solid #6b6453; }
+.who { padding: 4px 0; font: inherit; font-weight: 700; color: var(--yellow); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
+.who:hover, .admin-back:hover { color: #fff; }
+.admin-people .fold { display: block; min-height: 24px; padding: 0; font: inherit; color: var(--dim); background: none; border: 0; cursor: pointer; }
+.admin-people .fold::before { content: "+ "; } .admin-people .fold[aria-expanded="true"]::before { content: "- "; }
+.admin-people .fold:hover { color: var(--yellow); }
+.admin-people tr.of td { color: var(--dim); } .admin-people tr.of td:first-child { padding-left: 24px; }
+.admin-people :is(th, td):nth-child(n+5) { text-align: right; }
+.admin-people td:nth-child(n+3) { white-space: nowrap; }
+.admin-back { min-height: 32px; padding: 0; font: inherit; color: var(--orange); text-shadow: var(--shadow); background: none; border: 0; cursor: pointer; }
+.admin-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.admin-box { margin-top: 8px; padding: 8px 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid #6b6453; }
+.admin .admin-box h2 { margin-top: 0; }
+.admin-more { margin-top: 20px; }
+.admin-more summary { min-height: 32px; color: var(--orange); cursor: pointer; }
 .admin h2 { margin-top: 20px; }
 .admin-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .admin-row label { margin-top: 8px; }
 .admin-row .grow { flex: 1; min-width: 180px; }
-.admin-row .btn { min-height: 44px; }
-.admin select { display: block; min-height: 44px; padding: 8px 10px; color: var(--text); font: inherit; background: rgba(0, 0, 0, 0.6); border: 1px solid #8a826c; }
+.admin label { color: var(--dim); }
+.admin label .seg { display: flex; }
+.admin .seg button { min-height: 34px; }
+.admin .seg button:hover:not(:disabled) { color: #fff; }
+.admin .seg button:disabled { cursor: default; }
+.admin input:not([type="checkbox"]) { min-height: 34px; padding: 4px 10px; background: rgba(0, 0, 0, 0.45); border-color: #6b6453; box-shadow: inset 1px 1px 0 #000; }
+.admin input:not([type="checkbox"]):focus { outline: 0; border-color: var(--yellow); }
+.admin input::placeholder { color: var(--dim); opacity: 0.75; }
+.admin-row .btn, .admin-find .btn { min-height: 34px; padding: 0 12px; }
+#log-find input { max-width: 340px; margin-top: 10px; }
 .admin .msg, .admin .hint { text-shadow: 1px 1px 0 #000, 0 0 3px #000; }
 .admin-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .admin-table td small { display: block; }
@@ -710,7 +758,7 @@ table.admin-table { margin: 8px 0 4px; }
 table.admin-table th, table.admin-table td { text-align: left; padding: 6px 8px; overflow-wrap: break-word; }
 #audit td:last-child, #history td:last-child { overflow-wrap: anywhere; }
 table.admin-table td b { color: var(--yellow); }
-#reports td:first-child, #history td:first-child, #audit td:first-child, #audit td:nth-child(6) { white-space: nowrap; overflow-wrap: normal; }
+#reports td:first-child, #history td:first-child, #audit td:first-child, #audit td:nth-child(6), #cap-worlds td { white-space: nowrap; overflow-wrap: normal; }
 table.admin-table th:first-child { width: auto; }
 .dials td:nth-child(n+2), .dials th:nth-child(n+2) { text-align: right; white-space: nowrap; }
 .admin-table .btn { padding: 2px 8px; }
@@ -723,10 +771,38 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
 #acct-log td:first-child, #acct-log td:nth-child(5) { white-space: nowrap; overflow-wrap: normal; }
 /* a phone: a control's name and who may use it wrap, and a table still too wide scrolls inside its tab, never the page */
 @media (max-width: 720px) {
-    .panel.admin { min-width: 0; }
+    .admin { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .admin-side { position: relative; top: 0; }
+    #staff-tabs { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    #staff-tabs h2 { width: 100%; margin-top: 6px; }
+    #staff-tabs button { width: auto; min-height: 40px; }
+    #staff-world { float: none; margin-bottom: 8px; }
+    .admin .seg button, .admin input:not([type="checkbox"]), .admin-row .btn, .admin-find .btn { min-height: 44px; }
+    #log-find input { max-width: none; }
+    .admin-find { width: 100%; } .admin-find input { flex: 1; width: auto; min-width: 0; }
+    .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-two { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .admin-people :is(th, td):is(:nth-child(4), :nth-child(6)) { display: none; }
+    [data-pane="worlds"] .admin-table :is(th, td):is(:nth-child(4), :nth-child(5)) { display: none; }
     .admin [data-pane] { overflow-x: auto; }
     .controls td:first-child, .controls td:nth-child(2) { white-space: normal; }
 }
+/* the Players, Bot watch and Gold tabs (static/staff-tools.js) */
+.st-name { padding: 0; background: none; border: 0; color: var(--orange); font: inherit; text-align: left; text-shadow: var(--shadow); cursor: pointer; }
+.st-name:hover { color: var(--yellow); }
+.st-small { font-weight: 400; } table.admin-table td b.st-small { color: var(--text); }
+.st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
+.st-flag { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin: 10px 0; padding: 10px 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); }
+.st-flag > div { flex: 1; min-width: 240px; } .st-flag ul { margin: 6px 0; padding-left: 20px; }
+.st-flag.first { border-color: var(--yellow); } .st-first { padding: 1px 8px; background: var(--yellow); color: #000; font-weight: 400; text-shadow: none; }
+.st-flag li b { color: var(--yellow); font-weight: 400; } .st-flag li ul { color: var(--dim); }
+.st-dots { margin: 0; } .st-dots svg { background: rgba(0, 0, 0, 0.6); border: 1px solid #6b6453; } .st-dots circle { fill: var(--yellow); fill-opacity: 0.75; stroke: #000; stroke-width: 2; }
+.st-week { margin: 0; } .st-week svg { display: block; } .st-hour { fill: var(--yellow); }
+.st-week .st-tick { font-size: 11px; }
+#st-line svg { display: block; max-width: 100%; touch-action: pan-y; }
+.st-grid { stroke: #6b6453; stroke-opacity: 0.5; } .st-tick { fill: var(--dim); font-size: 14px; } .st-line { fill: none; stroke: var(--yellow); stroke-width: 2; }
+.st-cross { stroke: var(--dim); } .st-dot { fill: var(--yellow); stroke: #000; stroke-width: 2; }
+.admin details > summary { cursor: pointer; margin-top: 16px; color: var(--orange); }
 #tf-secret { font-size: 18px; letter-spacing: 1px; word-break: break-all; }
 #tf-codes { columns: 2; max-width: 360px; }
 .dials input[type="number"] { width: 110px; min-height: 36px; }

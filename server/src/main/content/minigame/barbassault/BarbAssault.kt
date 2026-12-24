@@ -66,6 +66,8 @@ object BarbAssault {
     const val QUEEN_HELP_BOOK = 10562
     const val LOGS = 1511
     const val HAMMER = 2347
+    /** What the defender repairs with. */
+    val MATERIALS = intArrayOf(LOGS, HAMMER)
 
     /** Bait in the order the channel names it: tofu, worms, crackers. */
     val BAIT = intArrayOf(TOFU, WORMS, CRACKERS)
@@ -211,7 +213,7 @@ object BarbAssault {
     }
 
     /**
-     * Takes back what the arena gave: its own items, and of arrows, runes, logs and hammers only as many as its machines
+     * Takes back what the arena gave: its own items, and of arrows, runes, logs and hammers only as many as it
      * handed this player ([given]), never one the player brought.
      */
     fun strip(p: Player, given: Map<Int, Int>) {

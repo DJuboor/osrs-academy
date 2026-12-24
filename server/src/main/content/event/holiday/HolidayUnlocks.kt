@@ -42,6 +42,10 @@ object HolidayUnlocks {
         )
     }
 
+    /** With the seasons on, the tracks the snowstorm and the egg hunt give out: they are found there, not with a set. */
+    private val FOUND = setOf(189, 208, 209, 273, 502)
+    private fun found(track: Int) = Seasons.on && track in FOUND
+
     val ZOMBIE_COSTUME = arrayOf(7592, 7593, 7594, 7595, 7596)
     val ZOMBIE_EMOTES = listOf(Emotes.ZOMBIE_WALK, Emotes.ZOMBIE_DANCE)
 
@@ -57,14 +61,14 @@ object HolidayUnlocks {
         return owed
     }
 
-    @JvmStatic fun tracksOwed(player: Player): List<Int> = TRACKS.filterKeys { done(player, it) }.values.flatMap { it.toList() }
+    @JvmStatic fun tracksOwed(player: Player): List<Int> = TRACKS.filterKeys { done(player, it) }.values.flatMap { it.toList() }.filter { !found(it) }
 
     /** Called when [item] becomes earned: its event's emotes and tracks unlock at once. */
     @JvmStatic fun onEarn(player: Player, item: Int) {
         for (e in Holiday.EVENTS) {
             if (item !in e.items) continue
             EMOTES[e]?.forEach { player.emoteManager.unlock(it) }
-            TRACKS[e]?.forEach { content.system.MusicUnlocks.unlock(player, it) }
+            TRACKS[e]?.filter { !found(it) }?.forEach { content.system.MusicUnlocks.unlock(player, it) }
         }
     }
 
@@ -74,10 +78,10 @@ object HolidayUnlocks {
     }
 
     /** The last ten days of November: the 2008 Thanksgiving event ran then. */
-    @JvmStatic @JvmOverloads fun thanksgiving(date: LocalDate = platform.clock.GameClock.localDate()) = date.monthValue == 11 && date.dayOfMonth >= 20
+    @JvmStatic @JvmOverloads fun thanksgiving(date: LocalDate = Seasons.today()) = date.monthValue == 11 && date.dayOfMonth >= 20
 
     /** Diango's "holiday items" branch: whatever is owed, and Give Thanks in its season. */
-    @JvmStatic @JvmOverloads fun diango(player: Player, date: LocalDate = platform.clock.GameClock.localDate()) {
+    @JvmStatic @JvmOverloads fun diango(player: Player, date: LocalDate = Seasons.today()) {
         emotesOwed(player).forEach { player.emoteManager.unlock(it) }
         tracksOwed(player).forEach { content.system.MusicUnlocks.unlock(player, it) }
         if (player.emoteManager.isUnlocked(Emotes.GIVE_THANKS)) return

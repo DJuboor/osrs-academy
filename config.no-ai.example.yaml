@@ -49,9 +49,12 @@ defaults:
   strange_box: false                 # no strange box random event; a box held opens straight to a prize
   update_chat_line: false            # an update's countdown is the client's timer alone, no chat line
   shop_prices_from_value: true       # coin shops price from the item's value, not its 2009 store price
+  holiday_seasons: true              # Halloween, Christmas and Easter by the calendar; the holiday rares from training in them, from nothing else
+  holiday_zone: America/New_York     # the time zone their days start in (unset: the container's, UTC)
   closed_economy_values: true        # item values where nothing bought turns into more coins than it cost, made into anything or not
   dg_start_one_set: true             # a Dungeoneering start room holds one set for the whole party, a pack no arms or armour
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
+  staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where
 
 host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
 backup_at: "04:30"                   # the nightly backup, in the host's own time

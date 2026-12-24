@@ -828,6 +828,7 @@ class ScriptAPI(private val bot: Player) {
         bot.appearance.parse(json["appearance"] as JSONObject)
         val equipment = json["equipment"] as JSONArray
         bot.equipment.parse(equipment)
+        for (item in bot.equipment.toArray()) if (item != null && content.event.holiday.Seasons.closed(item.id)) bot.equipment.remove(item) // academy: no holiday rare on a bot
         bot.appearance.sync()
         for (i in 0 until bot.equipment.capacity()) {
             val item = bot.equipment.get(i)

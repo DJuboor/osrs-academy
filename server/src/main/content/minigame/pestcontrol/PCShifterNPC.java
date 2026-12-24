@@ -127,7 +127,7 @@ public final class PCShifterNPC extends AbstractNPC {
 		}
 		Collections.shuffle(locations, RandomFunction.RANDOM);
 		for (Location l : locations) {
-			if (RegionManager.isTeleportPermitted(l)) {
+			if (RegionManager.isTeleportPermitted(l) && (session == null || !session.isInPortal(l, size()))) {
 				return l;
 			}
 		}

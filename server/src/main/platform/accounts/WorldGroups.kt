@@ -1,5 +1,7 @@
 package platform.accounts
 
+import content.event.holiday.Holiday
+import content.event.holiday.Seasons
 import core.ServerConstants
 import core.game.world.GameWorld
 
@@ -29,6 +31,9 @@ object WorldGroups {
     /** The world's number as players see it, in the flags' bits 24-30 (rt4.AcademyHop.HopWorld.number); a client that
      *  predates it reads only the low bits and shows the id. */
     const val NUMBER_SHIFT = 24
+    /** The holiday event on in the world now, in the flags' bits 20-21 (rt4.AcademyHop.HopWorld.season): 0 none, 1 Halloween,
+     *  2 Christmas, 3 Easter. The login screen shows it. */
+    const val SEASON_SHIFT = 20
 
     fun parse(spec: String): WorldRow {
         val f = spec.split("|").map { it.trim() }
@@ -55,6 +60,16 @@ object WorldGroups {
             (if (login) FLAG_SAME_LOGIN else 0) or ((row.number and 0x7f) shl NUMBER_SHIFT)
     }
 
+    /** [flags] with this world's holiday [season] on every world of the list but the quest speedrun one, which has none. */
+    fun withSeason(flags: Int, season: Holiday.Season?): Int =
+        if (season == null || flags and FLAG_QUESTING != 0) flags else flags or (seasonBits(season) shl SEASON_SHIFT)
+
+    private fun seasonBits(season: Holiday.Season): Int = when (season) {
+        Holiday.Season.HALLOWEEN -> 1
+        Holiday.Season.CHRISTMAS -> 2
+        Holiday.Season.EASTER -> 3
+    }
+
     /** The number players see for world [id]: its row's, else the id. */
     fun number(rows: List<WorldRow>, id: Int): Int = rows.firstOrNull { it.id == id }?.number?.takeIf { it > 0 } ?: id
 
@@ -62,5 +77,6 @@ object WorldGroups {
     @JvmStatic fun numberOf(id: Int): Int = number(rows(), id)
 
     /** The academy's bits for world [id] in this world's list. */
-    @JvmStatic fun flagsFor(id: Int): Int = flags(rows(), id, GameWorld.settings!!.worldId)
+    @JvmStatic fun flagsFor(id: Int): Int =
+        withSeason(flags(rows(), id, GameWorld.settings!!.worldId), Seasons.active())
 }

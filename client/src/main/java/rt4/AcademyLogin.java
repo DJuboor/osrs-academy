@@ -33,6 +33,7 @@ import javax.imageio.ImageIO;
  * doing (AcademyAgents: "Your AI is playing Kestrel on Quest (world 8)"); when an AI plays the character about to log in
  * on another world, the selector moves to that world once (logging in there takes over as co-pilot), and a world the
  * player picks instead gets "Go to world N". At the bottom right, the same button opens the Discord (GlobalJsonConfig.discordUrl).
+ * While the selected world has a holiday event on, its line shows at the bottom centre over its own background (AcademySeason).
  * The title art in title/ is optional: without it the box and
  * buttons are drawn plain on black.
  *
@@ -225,7 +226,7 @@ public final class AcademyLogin {
 		cancelTo = back;
 	}
 
-	private static SoftwareSprite load(String path) {
+	static SoftwareSprite load(String path) {
 		try {
 			java.awt.image.BufferedImage img = AcademyBundled.image(path);
 			return img != null ? sprite(img) : null;
@@ -332,6 +333,7 @@ public final class AcademyLogin {
 		}
 		init();
 		learnGroup();
+		AcademySeason.poll();
 		if (screen == HOME || screen == PLAY) {
 			AcademyAccounts.Account a = homeAccount();
 			if (a == null) { // a hop to a world this computer has no token for
@@ -653,8 +655,9 @@ public final class AcademyLogin {
 		// 1. the 2004-sized frame
 		SoftwareRaster.setSize(frame.pixels, W, H);
 		SoftwareRaster.clear();
-		if (bg != null) {
-			bg.renderResized(0, 0, W, H);
+		SoftwareSprite art = AcademySeason.background(bg);
+		if (art != null) {
+			art.renderResized(0, 0, W, H);
 		}
 		AcademyFlames.update();
 		AcademyFlames.draw(frame.pixels, W, H);
@@ -697,6 +700,10 @@ public final class AcademyLogin {
 			stone(discordX(), worldButtonY(), "Discord", "Click to open");
 		}
 		drawAi();
+		String event = AcademySeason.line();
+		if (event != null) { // a holiday event is on: its line at the bottom, between the two buttons
+			Fonts.b12Full.renderCenter(text(event), ox + CX, worldButtonY() + 21, AcademySeason.colour(), 0);
+		}
 		switch (screen) {
 			case FORM: drawForm(); break;
 			case CREATE: drawCreate(mx, my); break;

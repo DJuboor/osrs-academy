@@ -13,6 +13,8 @@ import core.game.node.item.Item
 import core.game.world.map.Location
 import content.interfaces.EquipStats
 import content.skill.skillcapes.MaxCape
+import content.skill.slayer.RewardItems
+import content.skill.slayer.SlayerRewards
 import content.skill.slayer.SuperiorItems
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -73,6 +75,21 @@ class KeptOnDeathTest {
         // and a player's killing blow is the PvP rule wherever it lands: three kept, the fourth gone
         p.finalizeDeath(TestUtils.getMockPlayer("keptpvppker", rights = Rights.REGULAR_PLAYER))
         Assertions.assertEquals(3, held.sumOf { p.inventory.getAmount(it) })
+    }
+
+    /** A rune pouch a grave keeps still holds its runes, as in OSRS; to a player's blow they drop with it. */
+    @Test fun aPouchInAGraveKeepsItsRunes() {
+        fun runesAfter(name: String, killer: Entity): Int {
+            val p = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER)
+            p.location = Location.create(3222, 3218, 0)
+            p.inventory.add(Item(RewardItems.RUNE_POUCH))
+            repeat(3) { p.inventory.add(Item(Items.ABYSSAL_WHIP_4151)) }
+            SlayerRewards.of(p).pouch.add(Items.LAW_RUNE_563, 40)
+            p.finalizeDeath(killer)
+            return SlayerRewards.of(p).pouch.amount(Items.LAW_RUNE_563)
+        }
+        Assertions.assertEquals(40, runesAfter("pouchgrave", NPC(1, Location.create(0, 0, 0))))
+        Assertions.assertEquals(0, runesAfter("pouchpvp", TestUtils.getMockPlayer("pouchpker", rights = Rights.REGULAR_PLAYER)))
     }
 
     /** Every skillcape, plain and trimmed, and its hood is untradeable, so it is always kept rather than lost for coins. */

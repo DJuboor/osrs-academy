@@ -46,7 +46,7 @@ log = logging.getLogger("build")
 HERE = Path(__file__).resolve().parent
 WIKI = HERE.parent  # pages, static, data, out
 KIND = {"item": "Item", "npc": "NPC", "loc": "Scenery", "shop": "Shop", "quest": "Quest"}
-FACT_SKIP = {"options", "examine", "stock", "made", "usedToMake", "batched"}
+FACT_SKIP = {"options", "examine", "stock", "made", "usedToMake", "batched", "cost"}
 
 
 def value(f: dict) -> str:

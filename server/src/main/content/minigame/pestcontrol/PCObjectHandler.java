@@ -14,12 +14,20 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
+import org.rs09.consts.Sounds;
+
+import static core.api.ContentAPIKt.playAudioNearby;
 
 /**
  * Handles pest control objects.
  * @author Sir Kermit & Emperor
  */
 public final class PCObjectHandler extends OptionHandler {
+
+	/**
+	 * Hammering a barricade or gate back together (seq pest_repair).
+	 */
+	private static final Animation REPAIR = Animation.create(3931);
 
 	@Override
 	public Plugin<Object> newInstance(Object arg) throws Throwable {
@@ -173,7 +181,8 @@ public final class PCObjectHandler extends OptionHandler {
 			return;
 		}
 		session.addZealGained(player, 5);
-		player.animate(Animation.create(898));
+		player.animate(REPAIR);
+		playAudioNearby(player, Sounds.PEST_HAMMER_1728);
 		if (session.getBarricades().remove(object)) {
 			Scenery replacement = object.transform(newId, object.getRotation(), getObjectType(newId));
 			session.getBarricades().add(replacement);
@@ -203,6 +212,7 @@ public final class PCObjectHandler extends OptionHandler {
 		if (session.getBarricades().contains(object) && session.getBarricades().contains(second)) {
 			session.getBarricades().remove(object);
 			session.getBarricades().remove(second);
+			playAudioNearby(player, open ? Sounds.GATE_OPEN_67 : Sounds.GATE_CLOSE_66);
 
 			Location l = object.getLocation().transform(direction.getStepX(), direction.getStepY(), 0);
 			Scenery replacement = new Scenery(object.getId() + (open ? 1 : -1), l, 0, open ? rotation : ((direction.toInteger() + 3) % 4));

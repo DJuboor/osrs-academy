@@ -43,13 +43,13 @@ def mean_count(s: str) -> float:
     return sum(nums) / len(nums)
 
 
-def price_args(it: money.Item | None, tradeable: bool, coins: bool) -> tuple[float, float]:
-    """(value, mode) for world.bid_here."""
+def price_args(it: money.Item | None, tradeable: bool, coins: bool) -> tuple[float, float, float]:
+    """(value, mode) for world.bid_here, and the value alchemy goes by."""
     if coins:
-        return 1, 4
+        return 1, 4, 0
     if it is None:
-        return 0, 0
-    return it.value, int(tradeable and it.kind != money.NEVER)
+        return 0, 0, 0
+    return it.value, int(tradeable and it.kind != money.NEVER), it.cost
 
 
 def tables(npc: dict, price: dict[str, tuple]) -> tuple[list[float], list[tuple]]:
@@ -129,7 +129,7 @@ def top_items(r: dict, title_of: dict, by_slug: dict) -> str:
     def worth(d: tuple) -> float:
         slug, n, rate = d
         p = 1.0 if rate is None else drop_weight(DEFAULTS, rate[0], rate[1], rate[2], rate[3:]) / rate[1]
-        return p * n * bid_here(DEFAULTS, *r["price"][slug])
+        return p * n * bid_here(DEFAULTS, *r["price"][slug][:2])
     out = []
     for slug, n, rate in [d for d in sorted(r["drops"], key=lambda d: -worth(d)) if worth(d) > 0][:3]:
         name = by_slug[slug]["title"] if slug in by_slug else slug
