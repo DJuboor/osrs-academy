@@ -135,10 +135,12 @@ public final class PulseManager {
 	 * @param e The entity.
 	 */
 	public static void cancelDeathTask(Entity e) {
-		if (!DeathTask.isDead(e) || e.getPulseManager().getCurrent() == null) {
+		// academy: the death's own pulse: getCurrent is the attack or walk it stopped, when there was one
+		Pulse death = e.getPulseManager().currentPulses.get(PulseType.STRONG);
+		if (!DeathTask.isDead(e) || death == null) {
 			return;
 		}
-		e.getPulseManager().getCurrent().stop();
+		death.stop();
 	}
 
 	/**

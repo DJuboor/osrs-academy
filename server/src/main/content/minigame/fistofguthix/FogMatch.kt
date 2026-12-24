@@ -339,6 +339,7 @@ class FogMatch(val first: Player, val second: Player, roundLength: Int? = null, 
         restore(p)
         unlock(p)
         closeOverlay(p)
+        core.game.node.entity.combat.DeathTask.keepSafe(p, Fog.LOBBY_EXIT)
         if (logout) p.location = Fog.LOBBY_EXIT else p.properties.teleportLocation = Fog.LOBBY_EXIT
     }
 

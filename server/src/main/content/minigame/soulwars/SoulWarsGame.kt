@@ -237,6 +237,7 @@ object SoulWarsGame {
         waiting.values.forEach { it.remove(player) }
         playing.values.forEach { it.remove(player) }
         unghost(player)
+        DeathTask.keepSafe(player, SoulWars.CAMP.randomWalkableLoc)
         player.properties.isSafeZone = false
         player.properties.safeRespawn = null
         player.interaction.remove(Option._P_ATTACK)

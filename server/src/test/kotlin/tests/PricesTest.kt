@@ -49,6 +49,22 @@ import java.util.concurrent.CompletableFuture
     @Suppress("UNCHECKED_CAST")
     private fun items(m: Map<String, Any?>) = m["items"] as List<Map<String, Any?>>
 
+    @Test fun aPotionsDoseIsNoItemId() {
+        assertEquals(setOf("Prayer potion(4)"), items(Prices.lookup("Prayer potion(4)")).map { it["name"] }.toSet())
+        assertEquals(listOf(Items.SHARK_385), items(Prices.lookup("Shark (385)")).map { it["id"] })
+    }
+
+    /** The exchange is shut to an Iron Man on every path, the agents' tools too; what an offer already holds can still come out. */
+    @Test fun anIronmanPlacesAndModifiesNoOffer() {
+        TestUtils.getMockPlayer("ge-iron", core.game.node.entity.player.link.IronmanMode.STANDARD).use { p ->
+            p.inventory.add(Item(Items.COINS_995, 10_000))
+            val o = GrandExchangeOffer().also { it.itemID = Items.LOBSTER_379; it.amount = 5; it.offeredValue = 200; it.player = p }
+            assertEquals(content.interfaces.StockMarket.OfferConfirmResult.Ironman, content.interfaces.StockMarket().confirmOffer(p, o, 0))
+            assertEquals(10_000, p.inventory.getAmount(Items.COINS_995), "no coins taken")
+            assertEquals("You can't do that as an Ironman.", platform.market.OsrsExchange.modify(p, 0, 6, 200))
+        }
+    }
+
     @Test fun anItemsEntryIsTheIndexAndTheBotsRules() {
         offer(Items.LOBSTER_379, 300, true); offer(Items.LOBSTER_379, 320, true); offer(Items.LOBSTER_379, 150, false)
         val (lobster, noted, shark) = items(Prices.of(listOf(Items.LOBSTER_379, Items.LOBSTER_380, Items.SHARK_385)))

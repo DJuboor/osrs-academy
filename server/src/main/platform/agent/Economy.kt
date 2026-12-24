@@ -337,6 +337,7 @@ object Economy {
         if (r == StockMarket.OfferConfirmResult.NotEnoughItemsOrCoins) throw ToolError(
             if (o.sell) "offer refused: you do not carry $quantity ${ItemDefinition.forId(id).name} (noted or not): an offer sells from your inventory, not your bank"
             else "offer refused: $quantity at $price each is ${quantity.toLong() * price} coins and you carry ${p.inventory.getAmount(995)}: an offer is paid from your inventory, not your bank")
+        if (r == StockMarket.OfferConfirmResult.Ironman) throw ToolError("an Iron Man can't use the Grand Exchange")
         if (r != StockMarket.OfferConfirmResult.Success) throw ToolError("offer refused: $r")
         return mapOf("slot" to slot, "item" to ItemDefinition.forId(id).name, "side" to if (o.sell) "sell" else "buy", "quantity" to quantity, "price" to price) +
             buyLimit(p, o)

@@ -9,7 +9,7 @@
 # with 214 GB of copies on the host. A ship runs this.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-root=$PWD; named=" $* "; live="$(basename "$root")"
+root=$PWD; named=" $* "; live="$(basename "$root")"; gone=""
 while IFS=$'\t' read -r wt br; do
   [ "$wt" = "$root" ] && continue
   case "$wt" in "$root"/.claude/worktrees/*|"$root"/.worktrees/*) ;; *) live="$live $(basename "$wt")"; continue ;; esac
@@ -22,7 +22,7 @@ while IFS=$'\t' read -r wt br; do
   fi
   if [ -n "$why" ]; then [ "$why" = "not named" ] || echo "kept $name: $why"; live="$live $name"; continue; fi
   git worktree unlock "$wt" 2>/dev/null
-  if git worktree remove --force "$wt" 2>/dev/null; then git branch -q -d "$b" 2>/dev/null; echo "removed $name"; else echo "kept $name: git could not remove it"; live="$live $name"; fi
+  if git worktree remove --force "$wt" 2>/dev/null; then git branch -q -d "$b" 2>/dev/null; echo "removed $name"; gone="$gone $name"; else echo "kept $name: git could not remove it"; live="$live $name"; fi
 done < <(git worktree list --porcelain | awk '/^worktree /{p=substr($0,10)} /^branch /{print p"\t"substr($0,8)}')
 git worktree prune
 # the copies of worktrees that are gone, on the worlds' host and the tests' (deploy/ship/remote-tidy.sh keeps what a
@@ -30,5 +30,5 @@ git worktree prune
 data=$(uv run -q --script deploy/config.py get data_dir)
 for host in $( (uv run -q --script deploy/config.py get host; uv run -q --script deploy/config.py get test_host) 2>/dev/null | sort -u); do
   [ "$host" != local ] || continue
-  rsync -a deploy/ship/remote-tidy.sh "$host:${data#\~/}/compile/tidy.sh" && ssh "$host" "bash $data/compile/tidy.sh $data $live"
+  rsync -a deploy/ship/remote-tidy.sh "$host:${data#\~/}/compile/tidy.sh" && ssh "$host" "GONE='$gone' bash $data/compile/tidy.sh $data $live"
 done

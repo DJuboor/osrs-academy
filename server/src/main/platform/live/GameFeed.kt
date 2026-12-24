@@ -140,7 +140,7 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
         @JvmStatic fun died(p: Player, killer: Entity?, zoneHandled: Boolean) {
             try {
                 if (!counts(p)) return
-                val safe = zoneHandled || p.properties.isSafeZone || p.zoneMonitor.type == ZoneType.SAFE.id || content.minigame.questing.QuestingRules.safeDeath(p)
+                val safe = zoneHandled || core.game.node.entity.combat.DeathTask.isSafe(p) || p.properties.isSafeZone || p.zoneMonitor.type == ZoneType.SAFE.id || content.minigame.questing.QuestingRules.safeDeath(p)
                 val by = when {
                     killer == null || killer === p -> null
                     killer is Player -> mapOf("kind" to if (killer.isArtificial) "bot" else "player", "name" to killer.username, "combat" to killer.properties.currentCombatLevel)

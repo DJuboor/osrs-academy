@@ -138,8 +138,9 @@ object Prices {
         return hits.sortedWith(order).take(SEARCH_LIMIT).map { it.second }
     }
 
-    /** "Name (id)", an id, or a name to search. */
+    /** "Name (id)", an id, or a name to search: an item's own name first, as a potion's dose is no id. */
     fun lookup(arg: String): Map<String, Any?> {
+        if (names.any { it.first == arg.trim().lowercase() }) return search(arg)
         val id = Regex("""\((\d+)\)\s*$""").find(arg)?.groupValues?.get(1)?.toInt() ?: arg.trim().toIntOrNull()
         return if (id != null) of(listOf(id)) else search(arg)
     }

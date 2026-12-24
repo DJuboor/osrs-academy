@@ -17,6 +17,7 @@ import core.game.system.task.NodeTask;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
 import core.game.world.map.Location;
+import core.game.world.map.zone.ZoneType;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -30,6 +31,9 @@ public final class DeathTask extends NodeTask {
 	 * The death task singleton.
 	 */
 	private static final DeathTask SINGLETON = new DeathTask();
+
+	/** academy: on a dying player whose death is a safe one: where they wake, or true for the usual place. */
+	private static final String SAFE = "state:death:safe";
 
 	/**
 	 * Constructs a new {@code DeathTask} {@Code Object}.
@@ -47,6 +51,8 @@ public final class DeathTask extends NodeTask {
 		e.getWalkingQueue().reset();
 		e.setAttribute("state:death", true);
 		e.setAttribute("tick:death", GameWorld.getTicks());
+		// academy: a death is as safe as the place it began in: the game may end, and its zone be left, before it is over
+		if (e instanceof Player && (e.getProperties().isSafeZone() || ((Player) e).getZoneMonitor().getType() == ZoneType.SAFE.getId())) e.setAttribute(SAFE, true);
 		e.lock(50);
 		e.face(null);
 		Entity killer = n.length > 0 ? (Entity) n[0] : e;
@@ -80,12 +86,13 @@ public final class DeathTask extends NodeTask {
 		Entity killer = n.length > 0 ? (Entity) n[0] : e;
 		e.removeAttribute("state:death");
 		e.removeAttribute("tick:death");
-		Location spawn = e.getProperties().isSafeZone() ? e.getProperties().safeRespawn : e.getProperties().getSpawnLocation();
+		Object safe = e.getAttribute(SAFE);
+		Location spawn = safe instanceof Location ? (Location) safe : e.getProperties().isSafeZone() ? e.getProperties().safeRespawn : e.getProperties().getSpawnLocation();
 		e.getAnimator().forceAnimation(Animator.RESET_A);
 		e.getProperties().setTeleportLocation(spawn);
 		e.unlock();
 		Object rolls = e instanceof core.game.node.entity.npc.NPC ? platform.rl.Rolls.own((core.game.node.entity.npc.NPC) e) : null; // academy: a boss chamber's NPC drops from its own rolls (platform.rl.Rolls.area)
-		try { e.finalizeDeath(killer); } finally { platform.rl.Rolls.exit(rolls); }
+		try { e.finalizeDeath(killer); } finally { platform.rl.Rolls.exit(rolls); e.removeAttribute(SAFE); }
 		e.getImpactHandler().getNpcImpactLog().clear();// check if this needs to be before finalize
 		e.getImpactHandler().getPlayerImpactLog().clear();// check if this needs to be before finalize
 		e.getImpactHandler().getDealtToPlayers().clear(); // academy: as the logs above
@@ -185,6 +192,16 @@ public final class DeathTask extends NodeTask {
 	public static boolean isDead(Entity e) {
 		if (e instanceof NPC) return ((NPC) e).getRespawnTick() > GameWorld.getTicks() || e.getAttribute("state:death", false);
 		else return e.getAttribute("state:death", false);
+	}
+
+	/** academy: a game that lets go of [player] while they die there keeps the death a safe one; they wake at [respawn]. */
+	public static void keepSafe(Player player, Location respawn) {
+		if (isDead(player)) player.setAttribute(SAFE, respawn);
+	}
+
+	/** academy: whether the death [player] is in the middle of is a safe one, wherever it ends. */
+	public static boolean isSafe(Player player) {
+		return player.getAttribute(SAFE) != null;
 	}
 
 	/**

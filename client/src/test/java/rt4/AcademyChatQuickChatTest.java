@@ -45,6 +45,23 @@ public class AcademyChatQuickChatTest {
 		}
 	}
 
+	@Test
+	public void aClickOnTheChatWindowNeverWalksThroughIt() {
+		Component[] window = {new Component(), new Component()}; // 752 and its parchment
+		Component[][] saved = InterfaceList.components;
+		InterfaceList.components = new Component[1000][];
+		try {
+			InterfaceList.components[752] = window;
+			AcademyChat.update();
+			assertTrue(window[0].noClickThrough);
+			window[1].hidden = true; // the phone's see-through chat: what stands behind it is still tapped
+			AcademyChat.update();
+			assertFalse(window[0].noClickThrough);
+		} finally {
+			InterfaceList.components = saved;
+		}
+	}
+
 	private static Component button(String... ops) {
 		Component c = new Component();
 		c.ops = new JagString[ops.length];

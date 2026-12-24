@@ -959,8 +959,18 @@ public final class AcademyChat {
 		}
 	}
 
-	/** Every frame: if a script shows the quick chat panel, the chat box goes back to the chat. */
+	private static final int BACKGROUND = 1; // 752:1, the chat window's background
+
+	/**
+	 * Every frame: the chat window takes the clicks on it, as OSRS's does (530's let them through to the ground, and the
+	 * player walked), while its parchment is drawn: the phone's chat without one is part of the view. And if a script
+	 * shows the quick chat panel, the chat box goes back to the chat.
+	 */
 	public static void update() {
+		Component[] window = InterfaceList.components.length > CHATTOP ? InterfaceList.components[CHATTOP] : null;
+		if (window != null && window[0] != null && window[BACKGROUND] != null) {
+			window[0].noClickThrough = !window[BACKGROUND].hidden;
+		}
 		if (quickChatPanel != null && !quickChatPanel.hidden) {
 			quickChatPanel.hidden = true;
 			InterfaceList.redraw(quickChatPanel);
