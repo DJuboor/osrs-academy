@@ -25,7 +25,7 @@ class PresetShares(private val connect: () -> Connection = ::store) {
         val code = String(CharArray(10) { ALPHABET[hash[it].toInt() and 31] })
         open().use { c ->
             if (find(c, code) == null) c.prepareStatement("INSERT INTO $TABLE (code, setup, created) VALUES (?, ?, ?)").use {
-                it.setString(1, code); it.setString(2, text); it.setLong(3, System.currentTimeMillis()); it.executeUpdate()
+                it.setString(1, code); it.setString(2, text); it.setLong(3, platform.clock.GameClock.wallMillis()); it.executeUpdate()
             }
         }
         return code

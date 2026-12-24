@@ -239,6 +239,9 @@ servers() { echo "docker ps -aq --no-trunc --filter label=com.docker.compose.pro
 # given back the name everything reads (logs, health, backup, monitor, the status)
 named() { echo "for c in \$($(servers "$1")); do [ \"\$(docker inspect -f '{{.Name}}' \$c)\" = /academy-$1-server-1 ] || docker rename \$c academy-$1-server-1; done"; }
 
+# whether a world's net container has the ports config gives it: one from before the browser client (WEB_PLAY) lacks its own
+wired() { local ws; ws=$(cfg env "$1" | sed -n 's/^WS_PORT=//p'); ! cfg env "$1" | grep -q '^WEB_PLAY=' || on "docker port academy-$1-net-1 $ws/tcp >/dev/null 2>&1"; }
+
 # up_world <world> [standby]: the world's folder from this build, its database, then its server; with standby, the
 # server's standby beside the running one instead, which go_world sets going; nothing the running one has is stopped
 up_world() {
@@ -252,6 +255,7 @@ up_world() {
     # the ports are the net container's (world.yml), where the standby takes them over: a world from before it restarts plainly
     on "[ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-net-1 2>/dev/null)\" = true ] && [ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-server-1 2>/dev/null)\" = true ]" \
       || { echo "standby: $w has no running server in a net container: up $w"; exit 3; }
+    wired "$w" || { echo "standby: $w's net container lacks the browser client's port: up $w"; exit 3; }
     # two servers' memory at once: this world's heap (its -Xmx) and 1 GiB available, after the heaps of the standbys
     # already starting on the host (any server not named *-server-1)
     local heap need avail x; heap=$(cfg env "$w" | sed -n 's/^HEAP=//p'); need=$(mib "$heap")
@@ -286,10 +290,11 @@ up_world() {
   on "umask 077; touch $d/config/default.conf; chmod 600 $d/config/default.conf"   # it carries the database's password
   # the server reaches its group's database as the worlds' own user (deploy/host/db-user.sh), never as root
   cfg conf "$w" --db-user game --db-password "$(secret DB_APP_PASSWORD)" | put "$d/config/default.conf"
-  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/world.subnet.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
+  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/world.subnet.yml $b/deploy/docker/world.web.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
   envs="$(cfg env "$w" | tr '\n' ' ') IMAGE=academy:$sha WIKI_URL=$(cfg get wiki_url) COMPOSE_FILE=world.yml"
   home=$(cfg home "$w"); [ "$home" = "$w" ] || envs="$envs:world.group.yml"
   if [[ $'\n'$(cfg env "$w") == *$'\n'WORLD_SUBNET=* ]]; then envs="$envs:world.subnet.yml"; fi   # its network on its config's subnet
+  if [[ $'\n'$(cfg env "$w") == *$'\n'WEB_PLAY=* ]]; then envs="$envs:world.web.yml"; fi   # the browser client's listener
   echo "up: $w on academy:$sha"
   # rl-runs is the world's read-only; the wall run's match requests and stops its own writable mounts (world.yml), made
   # here as this user before Docker would make them as root
@@ -312,6 +317,8 @@ up_world() {
   # stopped (its players saved) and removed first, or the net container could not take them
   on "[ -n \"\$(docker ps -aq --filter name=^academy-$w-net-1\$)\" ] || [ -z \"\$(docker ps -aq --filter name=^academy-$w-server-1\$)\" ] \
     || { docker stop -t 90 academy-$w-server-1 >/dev/null && docker rm academy-$w-server-1 >/dev/null; }"
+  # and one in a net container the up makes anew for a port, which would take the network from under its saves
+  wired "$w" || on "[ -z \"\$(docker ps -aq --filter name=^academy-$w-server-1\$)\" ] || { docker stop -t 90 academy-$w-server-1 >/dev/null && docker rm academy-$w-server-1 >/dev/null; }"
   # a server the up made anew (a new build) is starting already, and a restart would begin its boot twice; one it left
   # as it was restarts onto the data just copied
   on "cd $d && was=\$($(servers "$w")); env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null \
@@ -500,7 +507,7 @@ up_services() {
   cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
   # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's, the site's own files' (web.site_dir's default) and the host agent's socket's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
-  on "mkdir -p $data/web/client $data/web/status $data/web/site $data/hostagent 2>/dev/null || true"
+  on "mkdir -p $data/web/client $data/web/play $data/web/status $data/web/site $data/hostagent 2>/dev/null || true"
   # the Discord player's own folder, its user's alone, for the same reason
   if cfg services-env | grep -q '^DISCORD_PLAYER_'; then on "mkdir -p -m 700 $data/discordplayer"; fi
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"

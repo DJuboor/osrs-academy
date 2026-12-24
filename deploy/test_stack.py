@@ -27,6 +27,7 @@ case "$2" in
   *"{{.Config.Image}}"*) cat "$STUB/running" 2>/dev/null ;;   # the image a world's server runs and the sum of its last start
   "cat "*/standby.id*) cat "$STUB/standby" 2>/dev/null ;;
   *MemAvailable*) cat "$STUB/avail" 2>/dev/null || echo 65536 ;;   # MiB available on the host
+  "docker port "*) test -f "$STUB/wire" ;;   # the net container publishes the browser client's port (STUB/wire)
   *"{{.State.Running}}"*) echo true ;;
   "date +%s") echo 1000 ;;
   *login-rsa.pem*) cat "$STUB/modulus" 2>/dev/null || true ;;   # the host's login key, once a test gives it one
@@ -361,7 +362,7 @@ def test_the_services_bring_the_host_agent_up_and_the_website_its_socket(stack):
     assert "OSRS_PLAYER_PASSWORD HOSTAGENT_TOKEN; do" in box
     assert "cat > ~/rs/config.json" in told["box"] and "cat > ~/rs/hostagent.py.new" in told["box"]
     assert "python3 hostagent.py.new unit ~/rs > $u.new" in box and "systemctl --user restart academy-hostagent" in box
-    assert "mkdir -p ~/rs/web/client ~/rs/web/status ~/rs/web/site ~/rs/hostagent" in box
+    assert "mkdir -p ~/rs/web/client ~/rs/web/play ~/rs/web/status ~/rs/web/site ~/rs/hostagent" in box
     # And only the website has the socket's folder, by the host user's group
     import yaml
     svc = yaml.safe_load((ROOT / "deploy/docker/services.yml").read_text())["services"]
@@ -393,6 +394,25 @@ def test_a_standby_starts_beside_the_running_server_and_stops_nothing(stack, tmp
     (tmp_path / "stub/ssh.log").unlink()
     told = stack(HOME, "standby", "express", built=("box",), ok=False)
     assert "--scale server=2" not in " | ".join(told["box"]) and "up express" in told["out"]
+
+
+def test_a_world_the_browser_client_first_plays_restarts_plainly_once_for_its_port(stack, tmp_path):
+    # Given a public host with web.play on, and a world whose net container is from before it
+    (tmp_path / "stub/rsync.log").touch()
+    (tmp_path / "stub/standby").write_text("c2\n")
+    (tmp_path / "stub/modulus").write_text("1234567")
+    play = HOME + 'domain: x.org\nlogin_modulus: "1234567"\nweb: {play: true}\n'
+    # Then no standby takes the old container over, which would leave the page without a world
+    told = stack(play, "standby", "express", built=("box",), ok=False)
+    assert "--scale server=2" not in " | ".join(told["box"]) and "up express" in told["out"]
+    # And its up stops the server, saving its players, before the net container it lives in is made anew
+    (tmp_path / "stub/ssh.log").unlink()
+    box = " | ".join(stack(play, "up", "express", built=("box",))["box"])
+    assert box.index("docker port academy-express-net-1 53600/tcp") < box.rindex("docker stop -t 90 academy-express-server-1") < box.index("up -d --remove-orphans")
+    # When the port is there, Then the next ship has its standby as ever
+    (tmp_path / "stub/wire").touch()
+    (tmp_path / "stub/ssh.log").unlink()
+    assert "--scale server=2" in " | ".join(stack(play, "standby", "express", built=("box",))["box"])
 
 
 def test_go_stops_the_saved_server_and_sets_the_standby_going_in_its_place(stack, tmp_path):

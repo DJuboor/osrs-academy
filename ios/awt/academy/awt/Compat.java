@@ -69,6 +69,10 @@ public final class Compat {
 		return m.getParameterTypes().length;
 	}
 
+	public static boolean isBlank(String s) {
+		return s.trim().isEmpty();
+	}
+
 	private Compat() {
 	}
 

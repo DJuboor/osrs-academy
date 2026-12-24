@@ -103,10 +103,62 @@ def pct(xs: list[float], q: float) -> int | None:
 
 # ---- game: the connections ----
 
+class Frames:
+    """A browser's side of a WebSocket (RFC 6455), written to as a StreamWriter: each write a binary frame."""
+
+    def __init__(self, w: asyncio.StreamWriter):
+        self.w = w
+
+    def write(self, data: bytes, kind: int = 2) -> None:
+        n, mask = len(data), secrets.token_bytes(4)
+        head = bytes([0x80 | kind]) + (bytes([0x80 | n]) if n < 126 else bytes([0xFE]) + struct.pack(">H", n))
+        self.w.write(head + mask + bytes(b ^ mask[i & 3] for i, b in enumerate(data)))
+
+    def close(self) -> None:
+        self.w.close()
+
+
+async def unframe(raw: asyncio.StreamReader, w: Frames, r: asyncio.StreamReader) -> None:
+    """The bytes of the world's frames, into [r]."""
+    try:
+        while True:
+            kind, n = await raw.readexactly(2)
+            if n > 125:
+                n = int.from_bytes(await raw.readexactly(2 if n == 126 else 8), "big")
+            data = await raw.readexactly(n)
+            if kind & 15 == 8:
+                break
+            if kind & 15 == 9:
+                w.write(data, 10)
+            elif kind & 15 < 3:
+                r.feed_data(data)
+    except (OSError, asyncio.IncompleteReadError):
+        pass
+    r.feed_eof()
+
+
+async def connect(t: Target, i: int, keep: set = set()) -> tuple:
+    """Connection [i]'s two streams. Over a WebSocket each is of an address of its own (RFC 2544's 198.18.0.0/15), which a
+    world believes from its trusted proxies, so on the worlds' host alone."""
+    raw, w = await asyncio.open_connection(t.host, t.port)
+    if not t.ws:
+        return raw, w
+    w.write(f"GET /wire HTTP/1.1\r\nHost: {t.host}:{t.port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"
+            f"Sec-WebSocket-Key: {base64.b64encode(secrets.token_bytes(16)).decode()}\r\nX-Forwarded-For: 198.18.{i >> 8 & 255}.{i & 255}\r\n\r\n".encode())
+    if b" 101 " not in (await raw.readuntil(b"\r\n\r\n")).split(b"\r\n")[0]:
+        raise OSError("no WebSocket here")
+    r, framed = asyncio.StreamReader(), Frames(w)
+    task = asyncio.create_task(unframe(raw, framed, r))
+    keep.add(task)
+    task.add_done_callback(keep.discard)
+    return r, framed
+
+
 class Target:
     def __init__(self, spec: str, prefix: str):
         host, port, first, count = spec.rsplit(":", 3)
-        self.host, self.port = host, int(port)
+        self.ws = host.startswith("ws:")  # the browser client's listener
+        self.host, self.port = host.removeprefix("ws:"), int(port)
         self.names = [f"{prefix}{i:04d}" for i in range(int(first), int(first) + int(count))]
         self.up = self.dropped = self.retries = self.rx = self.tx = self.probe_failed = 0
         self.failed: collections.Counter = collections.Counter()
@@ -138,9 +190,9 @@ async def session(t: Target, name: str, a: argparse.Namespace, rnd: random.Rando
     try:
         for attempt in range(a.retries + 1):
             try:
-                r, w = await asyncio.wait_for(asyncio.open_connection(t.host, t.port), 20)
+                r, w = await asyncio.wait_for(connect(t, int(name[-4:])), 20)
                 home = await login(r, w, name, a)
-            except (OSError, asyncio.TimeoutError):
+            except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError):
                 home = "connect"
             if isinstance(home, tuple):
                 break
@@ -206,7 +258,7 @@ async def probe(t: Target) -> None:
     while True:
         try:
             t0 = time.monotonic()
-            r, w = await asyncio.wait_for(asyncio.open_connection(t.host, t.port), 10)
+            r, w = await asyncio.wait_for(connect(t, 65535), 10)
             t1 = time.monotonic()
             w.write(bytes([14, 0]))
             await asyncio.wait_for(r.readexactly(9), 10)
@@ -626,7 +678,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("game")
-    g.add_argument("--target", action="append", required=True, help="host:port:first:count, e.g. play.example.org:43600:1:500 (accounts load0001-load0500); may repeat")
+    g.add_argument("--target", action="append", required=True, help="host:port:first:count, e.g. play.example.org:43600:1:500 (accounts load0001-load0500), or ws:host:port:first:count for the browser client's listener; may repeat")
     g.add_argument("--modulus", required=True, help="the world's login key: config.yaml's login_modulus")
     g.add_argument("--build", default="", help="the client build the world expects: /api/client/version's build")
     g.add_argument("--prefix", default="load")

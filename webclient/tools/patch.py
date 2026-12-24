@@ -1,0 +1,45 @@
+"""Faults of TeaVM 0.17.1, mended in its own source: patch.py SOURCES.jar... OUT_DIR writes the files to compile ahead
+of its classes. An edit that no longer fits stops the build: TeaVM has changed there, so see whether it is still needed."""
+import pathlib, sys, zipfile
+
+PATCHES = {
+    # a thread's saved stack grew through Array.newInstance, which may itself save the stack: past its first size it called
+    # itself without end
+    "org/teavm/runtime/Fiber.java": [
+        ("objectValues = Arrays.copyOf(objectValues, objectValues.length * 3 / 2);",
+         "var grown = new Object[objectValues.length * 2]; for (var i = 0; i < objectValues.length; ++i) { grown[i] = objectValues[i]; } objectValues = grown;"),
+        # a thread was marked as suspending before the call that suspends it was set up. In that state any method that may
+        # block returns at once, so whatever that call did through one was skipped: a thread that waited for a lock was
+        # not put in its queue, and a POST was not sent, whenever some class in the program had a blocking Queue.add or
+        # OutputStream.write
+        ("""        fiber.state = STATE_SUSPENDING;
+        pendingCall.callback = new AsyncCallbackImpl(pendingCall, javaThread, fiber);
+        call.run(pendingCall.callback);
+""", """        pendingCall.callback = new AsyncCallbackImpl(pendingCall, javaThread, fiber);
+        call.run(pendingCall.callback);
+        fiber.state = STATE_SUSPENDING;
+"""),
+    ],
+    # a field with an annotation and no generic type (an @Inject one) failed the compile
+    "org/teavm/backend/wasm/intrinsics/reflection/ReflectionMetadataGenerator.java": [
+        ("generateGenericType(builder, cls, null, genericType);",
+         "if (genericType == null) { builder.nullConst(WasmType.STRUCT); } else { generateGenericType(builder, cls, null, genericType); }"),
+    ],
+    # java.nio.file named a relative path from the root, not from the working folder as java.io does
+    "org/teavm/runtime/fs/memory/InMemoryVirtualFileSystem.java": [
+        ("return new VirtualFileImpl(this, path);",
+         'return new VirtualFileImpl(this, path.isEmpty() || path.startsWith("/") ? path : userDir + (userDir.endsWith("/") ? "" : "/") + path);'),
+    ],
+    # Properties.store asks for a charset by an old name TeaVM does not know
+    "org/teavm/classlib/java/util/TProperties.java": [('"ISO8859_1"', '"ISO-8859-1"')],
+}
+
+out = pathlib.Path(sys.argv[-1])
+sources = [zipfile.ZipFile(j) for j in sys.argv[1:-1]]
+for name, edits in PATCHES.items():
+    text = next(z.read(name).decode() for z in sources if name in z.namelist())
+    for old, new in edits:
+        assert text.count(old) == 1, f"{name}: the text to mend is there {text.count(old)} times"
+        text = text.replace(old, new)
+    (out / name).parent.mkdir(parents=True, exist_ok=True)
+    (out / name).write_text(text)

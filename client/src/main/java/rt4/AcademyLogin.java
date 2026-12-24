@@ -42,7 +42,7 @@ import javax.imageio.ImageIO;
  * mapped back through the same transform.
  */
 public final class AcademyLogin {
-	private static final int W = 766, H = 503;
+	static final int W = 766, H = 503;
 	private static final int YELLOW = 0xffff00, WHITE = 0xffffff, X_RED = 0xff3030, ORANGE = 0xff981f, GREY = 0xc8c8c8;
 	private static final int BOX_X = 203, BOX_Y = 170, CX = W / 2, LEFT_X = 303, RIGHT_X = 463;
 	private static final int BOX_W = 360, BOX_H = 200, BUTTON_W = 147, BUTTON_H = 41; // the plain box and buttons, without the art
@@ -1014,6 +1014,21 @@ public final class AcademyLogin {
 	private static int pairX(String label, int w) {
 		int lw = width(label, Fonts.b12Full);
 		return CX - (lw + 8 + w) / 2 + lw;
+	}
+
+	/** Whether a tap at x, y is on a line typed into: the browser client opens the phone's keyboard there. */
+	public static boolean typesAt(int x, int y) {
+		if (Math.abs(x - ox - W / 2) > BOX_W / 2) {
+			return false;
+		}
+		int top = createTop();
+		switch (screen) {
+			case FORM: return fieldAt(y, USER_Y, PASS_Y) >= 0;
+			case CREATE: return fieldAt(y, top, top + CREATE_ROW, top + 2 * CREATE_ROW) >= 0;
+			case NEWCHAR: case CODE: return fieldAt(y, 82) >= 0;
+			case DELETE: return (deleteCode ? fieldAt(y, 76, 98) : fieldAt(y, 82)) >= 0;
+			default: return false;
+		}
 	}
 
 	/** Which of the fields at [rows] (from the box's top) a click at [y] is on, or -1. */

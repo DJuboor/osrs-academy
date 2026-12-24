@@ -824,6 +824,7 @@ public final class client extends GameShell {
 		if ((gameState == 30 || gameState == 10) && (GameShell.replaceCanvas || DisplayMode.canvasReplaceTime != 0L && DisplayMode.canvasReplaceTime < MonotonicClock.currentTimeMillis())) {
 			DisplayMode.setWindowMode(GameShell.replaceCanvas, DisplayMode.getWindowMode(), Preferences.fullScreenWidth, Preferences.fullScreenHeight);
 		}
+		DisplayMode.settled(); // academy: after follow
 		@Pc(80) int w;
 		@Pc(84) int h;
 		if (GameShell.fullScreenFrame == null) {
@@ -845,7 +846,9 @@ public final class client extends GameShell {
 			}
 			if (w != GameShell.frameWidth || h != GameShell.frameHeight) {
 				GameShell.updateCanvasSize();
-				DisplayMode.canvasReplaceTime = MonotonicClock.currentTimeMillis() + 500L;
+				if (!DisplayMode.follow()) { // academy: a browser's window: drawn at its new size at once
+					DisplayMode.canvasReplaceTime = MonotonicClock.currentTimeMillis() + 500L;
+				}
 			}
 		}
 		/**
@@ -1117,6 +1120,7 @@ public final class client extends GameShell {
 		if ((SignLink.clientMode == 3 && modeWhere != 2) || GlobalConfig.SELECT_DEFAULT_WORLD) {
 			Player.worldId = worldListId;
 		}
+		AcademySeason.poll(); // academy: answered by the time the title's picture is drawn
 
 		Keyboard.init();
 		Keyboard.start(GameShell.canvas);

@@ -7,6 +7,17 @@ import java.net.URL;
 public class ImageIcon implements Icon {
 	private Image image;
 
+	public ImageIcon() {
+	}
+
+	public ImageIcon(byte[] file) {
+		try {
+			image = academy.awt.Png.decode(new java.io.ByteArrayInputStream(file));
+		} catch (java.io.IOException | RuntimeException e) {
+			image = null;
+		}
+	}
+
 	public ImageIcon(URL url) {
 		if (url != null) {
 			try (InputStream in = url.openStream()) {

@@ -74,7 +74,7 @@ public final class Js5CachedResourceProvider extends Js5ResourceProvider {
 	public Js5CachedResourceProvider(@OriginalArg(0) int archive, @OriginalArg(1) Cache cache, @OriginalArg(2) Cache masterCache, @OriginalArg(3) Js5NetQueue netQueue, @OriginalArg(4) Js5CacheQueue cacheQueue, @OriginalArg(5) int expectedChecksum, @OriginalArg(6) int expectedVersion, @OriginalArg(7) boolean discardOrphans) {
 		this.archive = archive;
 		this.cache = cache;
-		if (this.cache == null) {
+		if (this.cache == null || Cache.far != null) { // a browser's is the build's own, each group checked as it is read
 			this.verifyAll = false;
 		} else {
 			this.verifyAll = true;
@@ -172,7 +172,7 @@ public final class Js5CachedResourceProvider extends Js5ResourceProvider {
 
 	@OriginalMember(owner = "client!bg", name = "a", descriptor = "(Z)V")
 	public final void prefetchAll() {
-		if (this.cache != null) {
+		if (this.cache != null && Cache.far == null) { // the page fetches a browser's
 			this.prefetchAll = true;
 			if (this.groupQueue == null) {
 				this.groupQueue = new LinkedList();

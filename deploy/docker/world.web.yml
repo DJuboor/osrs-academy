@@ -1,0 +1,7 @@
+# Added to world.yml for a world the browser client plays (config.py env: WEB_PLAY; config.yaml's web.play): the server's
+# WebSocket listener on the machine itself only, where the TLS proxy's /wire passes it on. The ports are the net
+# container's, which a ship leaves running: the first `just up <world>` with this restarts the world plainly
+services:
+  net:
+    ports:
+      - "127.0.0.1:${WS_PORT}:${WS_PORT}"

@@ -395,7 +395,8 @@ object OaknockMachine {
 
     /**
      * What to put into the exchanger when the discs do not fill the machine: never one of a group that is filled. The
-     * least that can come back as the disc the next group lacks, else the most of the rest, for other discs to try.
+     * least that can come back as the disc the next group lacks, else the most of the rest or,
+     * half the time, any of it: the most alone can come round again for ever.
      */
     fun give(have: List<Int>, t: IntArray): List<Int> {
         val filled = groups(have, t)
@@ -408,8 +409,9 @@ object OaknockMachine {
             if (last <= 0 || discsOfValue(last).isEmpty()) emptyList()
             else (1..3).flatMap { sets(spare - c.toSet(), it) }.filter { worth(it) in last..35 }.map { it to (worth(it) - last) * 4 + it.size }
         }
-        return toward.minByOrNull { it.second }?.first
-            ?: (1..3).flatMap { sets(spare.ifEmpty { have.indices.toList() }, it) }.filter { worth(it) <= 35 }.maxBy { worth(it) * 4 + it.size }
+        toward.minByOrNull { it.second }?.let { return it.first }
+        val any = (1..3).flatMap { sets(spare.ifEmpty { have.indices.toList() }, it) }.filter { worth(it) <= 35 }
+        return if (RandomFunction.random(2) == 0) any.random() else any.maxBy { worth(it) * 4 + it.size }
     }
 
     /** Assigns inventory discs to the open machine's three groups, or null if the inventory cannot. */
