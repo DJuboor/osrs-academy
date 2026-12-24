@@ -62,6 +62,7 @@ RuneLite's sidebar sits on the right of the window and is closed at start. Openi
 * '''Boosts Information''' shows your boosted and drained stats.
 * '''Item Stats''' shows what a food or potion would do when you hover it: the hitpoints healed or the stats boosted, from your current levels.
 * '''Skill Calculator''' (panel) works out the actions to a target level or XP with this world's actions, level curve and XP rate, and the bonuses this world applies (brawling gloves, sacred clay tools, flame gloves and ring of fire, the gilded altar, the Ectofuntus).
+* '''Banked Experience''' (panel) shows what your own bank is worth in Herblore, Prayer, Cooking, Smithing, Crafting and Fletching XP at this world's rate, and the level it takes you to. Choose what to make of each item, right-click one to leave it out, and see which secondaries you still need. It assumes nothing burns or fails.
 
 === Combat ===
 * '''Slayer''' shows your task and kills left, highlights task monsters, and shows when a finishing item (such as rock hammer or salt) is needed.
