@@ -208,7 +208,7 @@ public final class Screens {
 		Component r = panelAt(x, y);
 		Dialog modal = modal();
 		if (modal != null && r != modal && !(r instanceof JPopupMenu)) {
-			return modal;
+			return null;
 		}
 		if (r == null) {
 			return canvas;
@@ -255,7 +255,7 @@ public final class Screens {
 				return; // the press that closes a menu presses nothing else in the panels
 			}
 			held = to;
-			if (to == null || to instanceof Canvas) {
+			if (to instanceof Canvas) {
 				focus(null);
 			}
 			send(to, id, x, y, button, mods, clicks);
@@ -267,9 +267,12 @@ public final class Screens {
 			send(to, id, x, y, button, mods, clicks);
 			return;
 		}
-		// dragged, let go or clicked: what the button went down on
+		// dragged or let go: what the button went down on
 		send(held, id, x, y, button, mods, clicks);
 		if (id == MouseEvent.MOUSE_RELEASED) {
+			if (held != null && !(held instanceof Canvas) && held == target(x, y, false)) { // the canvas works by presses alone
+				send(held, MouseEvent.MOUSE_CLICKED, x, y, button, mods, clicks);
+			}
 			enter(target(x, y, false), x, y, mods);
 		}
 	}

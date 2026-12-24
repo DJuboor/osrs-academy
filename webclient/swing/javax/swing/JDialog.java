@@ -73,7 +73,7 @@ public class JDialog extends Dialog {
 	}
 
 	private boolean onCross(MouseEvent e) {
-		return e.getY() < TITLE && e.getX() >= getWidth() - TITLE;
+		return contains(e.getPoint()) && e.getY() < TITLE && e.getX() >= getWidth() - TITLE;
 	}
 
 	@Override

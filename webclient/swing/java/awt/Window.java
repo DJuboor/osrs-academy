@@ -36,6 +36,7 @@ public class Window extends Container {
 		if (on) {
 			visible = true;
 			Screens.show(this);
+			Screens.focus(this);
 		} else if (visible) {
 			visible = false;
 			Screens.hide(this);
