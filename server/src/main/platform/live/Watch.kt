@@ -372,14 +372,17 @@ object Watch {
     /** A game message that says nothing of what a character is doing (a music unlock, the login welcome): never its line. */
     fun noise(text: String): Boolean = text.startsWith("You have unlocked a new music track") || text.startsWith("Welcome to ")
 
+    /** What [name] is doing, in its AI's own words, else its session's last line, else the game's last message to it; null: nothing yet. */
+    fun line(name: String): String? = platform.agent.PlayerMcp.said(name)
+        ?: platform.agent.Copilot.session(name)?.let { synchronized(it.lines) { it.lines.lastOrNull()?.get("text") as? String } }
+        ?: platform.agent.Agents.get(name)?.log?.since(0, setOf("message"))?.map { it.data["text"] as? String }?.lastOrNull { it != null && !noise(it) }
+
     fun board(player: String, names: List<String>, now: Long = System.currentTimeMillis()): Map<String, Any?> {
         val rows = names.distinct().mapNotNull { name ->
             val p = Repository.getPlayerByName(name)?.takeIf { it.isActive && aiPlays(it) } ?: return@mapNotNull null
             val s = platform.agent.Copilot.session(name)
             val state = if (p.session is AgentSession) "playing" else s?.state ?: "playing"
-            val line = platform.agent.PlayerMcp.said(name)
-                ?: s?.let { synchronized(it.lines) { it.lines.lastOrNull()?.get("text") as? String } }
-                ?: platform.agent.Agents.get(name)?.log?.since(0, setOf("message"))?.map { it.data["text"] as? String }?.lastOrNull { it != null && !noise(it) }
+            val line = line(name)
             val (t0, xp0) = start[name] ?: (now to DoubleArray(0))
             val hours = (now - t0) / 3_600_000.0
             var skill = -1; var gained = 0.0

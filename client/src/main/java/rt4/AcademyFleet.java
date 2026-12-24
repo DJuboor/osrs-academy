@@ -24,7 +24,8 @@ import java.util.function.Function;
  * prayer orbs, its name and the skill it trains, and its action line as the Agents panel words it; a red frame while it
  * is in danger. The map's bar holds the view's sizes and the count. One click on a tile watches that character, as its
  * row in the panel does. A character off the surface map (a dungeon, a floor upstairs, an instance) is drawn from the
- * cache's map squares as the world map draws its own (AcademyFleetMap). The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
+ * cache's map squares as the world map draws its own (AcademyFleetMap). The bar's Command button shows them all as
+ * dots on the world map, for orders to many at once (AcademyFleetCommand). The bar's Bank button (or the Agents panel's) shows the characters' banks as one in the
  * map's place (AcademyFleetBank), its Quests button their quest journal across them (AcademyFleetQuests); a size goes back
  * to the tiles. Each tile of a character an AI drives has an idle bar (/api/agents/mine/idle), as the game's hitpoints bar
  * drawn: green for the share of the last hour's ticks it acted, red for idle, with that share, or how long it has stood
@@ -114,6 +115,8 @@ public final class AcademyFleet {
 	private static volatile boolean bank;
 	/** The Quests in the map's place, not the tiles. */
 	private static volatile boolean quests;
+	/** Command in the map's place, not the tiles (AcademyFleetCommand). */
+	private static volatile boolean command;
 	/** The idle feed by character name. */
 	private static volatile Map<String, Idle> idles = Collections.emptyMap();
 	private static boolean askingIdle;
@@ -141,8 +144,13 @@ public final class AcademyFleet {
 	private static int[][] drawnTiles = new int[0][];
 	private static final List<Near> drawnFleet = new ArrayList<>();
 	private static final int BUTTON_W = 42, BUTTON_H = 26;
-	/** The bar's buttons: 2x2, 3x3, 4x4, then Bank and Quests; on the title screen Close at its right end. */
-	private static final int BANK_BUTTON = 3, QUESTS_BUTTON = 4, CLOSE_BUTTON = 5, CLOSE_W = 52, QUESTS_W = 52;
+	/** The bar's buttons: 2x2, 3x3, 4x4, then Command, Bank and Quests; on the title screen Close at its right end. */
+	private static final int COMMAND_BUTTON = 3, BANK_BUTTON = 4, QUESTS_BUTTON = 5, CLOSE_BUTTON = 6;
+	private static final int[] BUTTON_WS = {BUTTON_W, BUTTON_W, BUTTON_W, 68, BUTTON_W, 52};
+	private static final int CLOSE_W = 52;
+	/** With more characters than the 4x4 tiles hold, the view opens on Command until a page is picked. */
+	static final int TILES_MOST = 16;
+	private static boolean chosen;
 	private static final Map<Integer, Sprite> sprites = new HashMap<>();
 	private static boolean spritesGl;
 
@@ -241,24 +249,37 @@ public final class AcademyFleet {
 	private static void showBank() {
 		bank = true;
 		quests = false;
+		command = false;
 		AcademyFleetBank.reset();
 	}
 
 	private static void showQuests() {
 		quests = true;
+		command = false;
 		closeBank();
 		AcademyFleetQuests.reset();
 	}
 
-	/** The view's page by name: "bank", "quests", else the tiles (the driver's `fleet`). */
+	private static void showCommand() {
+		closeBank();
+		closeQuests();
+		command = true;
+		AcademyFleetCommand.reset();
+	}
+
+	/** The view's page by name: "command", "bank", "quests", else the tiles (the driver's `fleet`). */
 	static void page(String name) {
-		if (name.equals("bank")) {
+		chosen = true;
+		if (name.equals("command")) {
+			showCommand();
+		} else if (name.equals("bank")) {
 			showBank();
 		} else if (name.equals("quests")) {
 			showQuests();
 		} else {
 			closeBank();
 			closeQuests();
+			command = false;
 		}
 	}
 
@@ -269,6 +290,10 @@ public final class AcademyFleet {
 
 	static boolean bankOn() {
 		return on && bank;
+	}
+
+	static boolean commandOn() {
+		return on && command && !bank && !quests;
 	}
 
 	/** The Bank's close button: the tiles again. */
@@ -282,6 +307,7 @@ public final class AcademyFleet {
 		bank = false;
 		quests = false;
 		AcademyFleetBank.typing = false;
+		AcademyFleetCommand.letGo();
 		restoreFrame(); // a window opened here while watching
 		if (title) {
 			title = false;
@@ -326,9 +352,18 @@ public final class AcademyFleet {
 			AcademyFleetQuests.render(x, y, w, h);
 			return true;
 		}
+		if (command) {
+			drawnTiles = new int[0][];
+			AcademyFleetCommand.render(x, y, w, h, title);
+			return true;
+		}
 		poll();
 		pollIdle();
 		List<Near> all = fleet;
+		if (!chosen && all.size() > TILES_MOST) {
+			chosen = true;
+			showCommand();
+		}
 		int[][] tiles = tiles(size, x, y, w, h);
 		drawnTiles = tiles;
 		drawnFleet.clear();
@@ -355,6 +390,19 @@ public final class AcademyFleet {
 			}
 		}
 		return true;
+	}
+
+	/** [name]'s tile in t, as the tiles draw it (Command's close-up); false: not in the feed yet. */
+	static boolean closeUp(String name, int[] t) {
+		poll();
+		pollIdle();
+		for (Near n : fleet) {
+			if (n.name.equals(name)) {
+				tile(n, t, over(t));
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void tile(Near n, int[] t, boolean hover) {
@@ -424,20 +472,43 @@ public final class AcademyFleet {
 
 	/** The world map's renderer in tile t, centred on map tile mapX, mapY (the map's own units, y down). */
 	private static void map(int[] t, int mapX, int mapY) {
+		map(t, mapX, mapY, ZOOM, false);
+	}
+
+	/** At [zoom] (px a tile, twice over), with the map's place names ([labels]) as that zoom writes them. */
+	static void map(int[] t, int mapX, int mapY, float zoom, boolean labels) {
 		int x = t[0], y = t[1], w = t[2], h = t[3];
-		int hw = (int) (w / ZOOM), hh = (int) (h / ZOOM);
+		int hw = (int) (w / zoom), hh = (int) (h / zoom);
 		int left = mapX - hw, right = mapX + hw, top = mapY - hh, bottom = mapY + hh;
 		if (GlRenderer.enabled) {
-			SoftwareSprite buffer = new SoftwareSprite(w, h);
+			if (buffer == null || buffer.width != w || buffer.height != h) {
+				buffer = new SoftwareSprite(w, h);
+			}
 			SoftwareRaster.setSize(buffer.pixels, w, h);
 			WorldMap.renderMapViewport(w, 0, right, top, 0, bottom, h, left);
 			WorldMap.renderMapIcons(w, 0, right, bottom, h, 0, left, top);
+			if (labels) {
+				labels(0, 0, w, h, left, top, right, bottom, zoom);
+			}
 			GlRaster.drawPixels(buffer.pixels, x, y, w, h);
 			SoftwareRaster.pixels = null;
 		} else {
 			WorldMap.renderMapViewport(x + w, y, right, top, x, bottom, y + h, left);
 			WorldMap.renderMapIcons(x + w, x, right, bottom, y + h, y, left, top);
+			if (labels) {
+				labels(x, y, x + w, y + h, left, top, right, bottom, zoom);
+			}
 		}
+	}
+
+	private static SoftwareSprite buffer;
+
+	/** The names' sizes go by the world map's own zoom, which its window keeps. */
+	private static void labels(int dstLeft, int dstTop, int dstRight, int dstBottom, int left, int top, int right, int bottom, float zoom) {
+		float was = WorldMap.zoom;
+		WorldMap.zoom = zoom;
+		WorldMap.renderMapLabels(dstLeft, dstTop, left, dstRight, bottom, top, right, dstBottom);
+		WorldMap.zoom = was;
 	}
 
 	/** A tile's idle bar at x, y: the game's hitpoints bar (green acting, red idle, over the last hour) and its words on a
@@ -610,7 +681,7 @@ public final class AcademyFleet {
 	public static void titleInput() {
 		if (AcademyFleetBank.typing()) {
 			AcademyFleetBank.keys();
-		} else {
+		} else if (!AcademyFleetCommand.keys()) {
 			for (int i = 0; i < InterfaceList.keyQueueSize; i++) {
 				if (InterfaceList.keyCodes[i] == 13) {
 					off();
@@ -644,11 +715,15 @@ public final class AcademyFleet {
 			fill(r[0], r[1] + r[3] - 1, r[2], 1, 0x312a1b);
 			fill(r[0] + r[2] - 1, r[1], 1, r[3], 0x312a1b);
 			int n = i + 2;
-			boolean lit = i == BANK_BUTTON ? bank : i == QUESTS_BUTTON ? quests : i < BANK_BUTTON && !bank && !quests && n == size;
-			String label = i == CLOSE_BUTTON ? "Close" : i == BANK_BUTTON ? "Bank" : i == QUESTS_BUTTON ? "Quests" : n + "x" + n;
+			boolean lit = i == COMMAND_BUTTON ? commandOn() : i == BANK_BUTTON ? bank : i == QUESTS_BUTTON ? quests : i < COMMAND_BUTTON && !bank && !quests && !command && n == size;
+			String label = i == CLOSE_BUTTON ? "Close" : i == COMMAND_BUTTON ? "Command" : i == BANK_BUTTON ? "Bank" : i == QUESTS_BUTTON ? "Quests" : n + "x" + n;
 			f.renderCenter(JagString.of(label), r[0] + r[2] / 2, r[1] + 18, lit || i == over ? WHITE : YELLOW, 0);
 		}
 		int[] last = buttons[QUESTS_BUTTON];
+		if (commandOn()) {
+			AcademyFleetCommand.bar(last[0] + last[2] + 14, by, title ? buttons[CLOSE_BUTTON][0] - 8 : areaX + areaW - 4);
+			return;
+		}
 		if (quests) {
 			AcademyFleetQuests.Journal j = AcademyFleetQuests.journal;
 			f.renderLeft(JagString.of(j == null ? "Reading your quests..." : summary(j.characters.size(), 0)), last[0] + last[2] + 14, by + 21, YELLOW, 0);
@@ -677,6 +752,10 @@ public final class AcademyFleet {
 		if (quests && drawn) {
 			AcademyFleetQuests.wheel(MouseWheel.wheelRotation);
 		}
+		if (commandOn() && drawn) {
+			AcademyFleetCommand.wheel(MouseWheel.wheelRotation);
+			AcademyFleetCommand.drag();
+		}
 		if (!on || Mouse.clickButton != 1 || Mouse.clickTime == handledClick) {
 			return;
 		}
@@ -691,15 +770,24 @@ public final class AcademyFleet {
 		}
 		if (b >= 0) {
 			handledClick = Mouse.clickTime;
-			if (b == BANK_BUTTON) {
+			chosen = true;
+			if (b == COMMAND_BUTTON) {
+				showCommand();
+			} else if (b == BANK_BUTTON) {
 				showBank();
 			} else if (b == QUESTS_BUTTON) {
 				showQuests();
 			} else {
 				size = b + 2;
+				command = false;
 				closeBank();
 				closeQuests();
 			}
+			return;
+		}
+		if (command && !bank && !quests) {
+			handledClick = Mouse.clickTime;
+			AcademyFleetCommand.click(Mouse.clickX, Mouse.clickY);
 			return;
 		}
 		if (quests) {
@@ -717,21 +805,26 @@ public final class AcademyFleet {
 		Near n = tileAt(Mouse.clickX, Mouse.clickY);
 		if (n != null) {
 			handledClick = Mouse.clickTime;
-			boolean onTitle = title;
-			off();
-			if (!onTitle && !AcademyWatch.on() && n.name.equals(self())) {
-				// the character this client plays: the game itself, the map's window closed by its Close as MiniMenu sends it
-				Protocol.outboundBuffer.p1isaac(10);
-				Protocol.outboundBuffer.p4(WORLD_MAP << 16 | 3);
-				return;
-			}
-			String said = watcher.apply(n.name, AcademyHop.currentWorld());
-			watchedFromTile = said == null;
-			if (said != null && onTitle) {
-				AcademyLogin.setStatus(said);
-			} else if (said != null) {
-				AcademyRuneLite.gameMessage(said);
-			}
+			watch(n.name);
+		}
+	}
+
+	/** [name] watched from the view, which closes; the character this client plays: the game itself. */
+	static void watch(String name) {
+		boolean onTitle = title;
+		off();
+		if (!onTitle && !AcademyWatch.on() && name.equals(self())) {
+			// its window closed by its Close, as MiniMenu sends it
+			Protocol.outboundBuffer.p1isaac(10);
+			Protocol.outboundBuffer.p4(WORLD_MAP << 16 | 3);
+			return;
+		}
+		String said = watcher.apply(name, AcademyHop.currentWorld());
+		watchedFromTile = said == null;
+		if (said != null && onTitle) {
+			AcademyLogin.setStatus(said);
+		} else if (said != null) {
+			AcademyRuneLite.gameMessage(said);
 		}
 	}
 
@@ -775,10 +868,10 @@ public final class AcademyFleet {
 	private static int[][] buttons() {
 		int by = barY(), x = areaX + 104;
 		int[][] out = new int[title ? CLOSE_BUTTON + 1 : QUESTS_BUTTON + 1][];
-		for (int i = 0; i <= BANK_BUTTON; i++) {
-			out[i] = new int[] {x + i * (BUTTON_W + 6), by + 3, BUTTON_W, BUTTON_H};
+		for (int i = 0; i <= QUESTS_BUTTON; i++) {
+			out[i] = new int[] {x, by + 3, BUTTON_WS[i], BUTTON_H};
+			x += BUTTON_WS[i] + 6;
 		}
-		out[QUESTS_BUTTON] = new int[] {x + QUESTS_BUTTON * (BUTTON_W + 6), by + 3, QUESTS_W, BUTTON_H};
 		if (title) {
 			out[CLOSE_BUTTON] = new int[] {areaX + areaW - CLOSE_W - 14, by + 3, CLOSE_W, BUTTON_H};
 		}
@@ -952,6 +1045,12 @@ public final class AcademyFleet {
 	}
 
 	// ---- drawing, in either renderer ----
+
+	/** The Skills tab's icon of [skill]; null: none. */
+	static Sprite skill(String skill) {
+		Integer icon = skill == null ? null : SKILL_SPRITE.get(skill);
+		return icon == null ? null : sprite(icon);
+	}
 
 	private static Sprite sprite(int id) {
 		if (spritesGl != GlRenderer.enabled) {

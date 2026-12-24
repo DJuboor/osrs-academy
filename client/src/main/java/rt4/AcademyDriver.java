@@ -608,7 +608,12 @@ public final class AcademyDriver {
 				net.runelite.client.plugins.party.PartyPanelPlugin.pin(json.equals("off") ? null : json);
 				return "ok";
 			}
-			case "fleet": { // fleet [tiles|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
+			case "command": { // the Fleet view's Command feed as given (the world's JSON) until `command off` (the page's shots)
+				String json = line.trim().substring("command".length()).trim();
+				AcademyFleetCommand.pin(json.equals("off") ? null : json);
+				return "ok";
+			}
+			case "fleet": { // fleet [tiles|command|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
 				String page = a.length < 2 ? "tiles" : a[1];
 				AcademyRuneLite.clientThreadLater(() -> {
 					AcademyFleet.open();

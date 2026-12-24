@@ -33,6 +33,7 @@ object Erasure {
             part { StaffTools.forget(uid) }
         }
         part { Copilot.forget(name) }
+        part { FleetOrders.moved(name, null) }
         part { content.system.groupironman.GroupIronman.forget(name) }
         for ((f, keys) in lines()) part { without(f, name, keys) }
         part { snapshots().listFiles { f -> f.name.endsWith(".json") }.orEmpty().forEach { snapshot(it, name) } }

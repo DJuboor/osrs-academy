@@ -168,7 +168,12 @@ object AgentRuns {
         c.prepareStatement("UPDATE $RUNS SET cmd = ? WHERE runkey = ? AND account = ? AND beat > ?").use {
             it.setString(1, word(cmd)); it.setString(2, character); it.setString(3, key(account)); it.setLong(4, now - STALE_MS); it.executeUpdate() > 0
         }.also { if (it) add(c, key(account), character, listOf(when (cmd) { Cmd.PAUSE -> "paused by you"; Cmd.STOP -> "stopped by you"; Cmd.NONE -> "resumed by you" }), now) }
-    } ?: false).also { if (it) known[character] = Known(cmd, known[character]?.goal, now) }
+    } ?: false).also {
+        if (!it) return@also
+        known[character] = Known(cmd, known[character]?.goal, now)
+        // resumed from any machine: the Fleet view's hold on it ends too
+        if (cmd == Cmd.NONE && character == id(character.substringBefore('@'), Characters.here())) platform.live.FleetOrders.release(character.substringBefore('@'))
+    }
 
     /** What [character] (a row key of this world) was last told, asked of the database at most every [CACHE_MS]: PlayerMcp
      *  refuses an agent's actions while its player paused or stopped it. Off the game thread. */

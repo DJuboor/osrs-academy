@@ -109,6 +109,9 @@ public final class AcademyChat {
 			AcademyFleetBank.keys();
 			return;
 		}
+		if (AcademyFleetCommand.keys()) { // the Fleet view's Command: its text box, its groups' numbers
+			return;
+		}
 		if (AcademyCopilot.typing) { // the co-pilot's goal box has the keyboard
 			AcademyCopilot.keys();
 			return;

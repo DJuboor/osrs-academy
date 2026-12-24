@@ -38,15 +38,15 @@ object Restart {
         stopped = true
         try {
             val copilot = Copilot.kept(); val clientless = PlayerMcp.kept(); val agents = Agents.kept()
-            val fights = Fights.kept(); val trips = platform.agent.nav.Nav.stopping(); val idle = Agents.idleKept()
-            if (copilot.isEmpty() && clientless.isEmpty() && agents.isEmpty() && fights.isEmpty() && trips.isEmpty() && idle.isEmpty()) file.delete()
+            val fights = Fights.kept(); val trips = platform.agent.nav.Nav.stopping(); val idle = Agents.idleKept(); val held = platform.live.FleetOrders.kept()
+            if (copilot.isEmpty() && clientless.isEmpty() && agents.isEmpty() && fights.isEmpty() && trips.isEmpty() && idle.isEmpty() && held.isEmpty()) file.delete()
             else {
                 file.parentFile.mkdirs()
                 // the agents' keys are in it: the world's own user's alone, as the operator token beside it
                 val tmp = File(file.path + ".new").also { it.delete() }
                 java.nio.file.Files.createFile(tmp.toPath(), java.nio.file.attribute.PosixFilePermissions.asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rw-------")))
                 tmp.writeText(JSONObject.toJSONString(mapOf("savedAt" to System.currentTimeMillis(), "copilot" to copilot, "clientless" to clientless, "agents" to agents,
-                    "fights" to fights, "trips" to trips, "idle" to idle)))
+                    "fights" to fights, "trips" to trips, "idle" to idle, "held" to held)))
                 tmp.renameTo(file)
             }
             core.api.log(Restart::class.java, core.tools.Log.INFO, "kept over the restart: ${copilot.size} co-pilot sessions, ${clientless.size} clientless characters, ${agents.size} agents, ${fights.size} fights, ${trips.size} trips")
@@ -70,6 +70,10 @@ object Restart {
         val trips = (kept["trips"] as? List<Map<String, Any?>>).orEmpty()
         val idle = (kept["idle"] as? List<Map<String, Any?>>).orEmpty()
         core.api.log(Restart::class.java, core.tools.Log.INFO, "back from the restart: ${copilot.size} co-pilot sessions, ${clientless.size} clientless characters, ${agents.size} agents, ${fights.size} fights, ${trips.size} trips")
+        // held before anything logs in: a paused character's AI does not get a call in first
+        val held = (kept["held"] as? List<Map<String, Any?>>).orEmpty()
+        held.forEach { platform.live.FleetOrders.keep(it) }
+        for (h in held) whenBack(h["name"].toString(), planner = true) { _, p -> if (p != null) platform.live.FleetOrders.goOn(h["name"].toString()) }
         Copilot.keep(copilot)
         for (c in clientless) PlayerMcp.relogin(c["account"].toString(), c["said"]?.toString(), (c["seq"] as? Number)?.toLong())
         // all in the next tick, not a tick each
