@@ -149,7 +149,7 @@ public final class AcademyOverlayFit {
 		return parts.toArray(new int[0][]);
 	}
 
-	/** The cluster's parts on the canvas: the minimap layer's shown children (map, compass, orbs, wiki, XP) and the spec orb. */
+	/** The cluster's parts on the canvas: the minimap layer's shown children (map, compass, orbs, wiki, XP), the spec orb and the XP counter. */
 	private static int[][] cluster() {
 		Component layer = InterfaceList.getComponent(RESIZABLE << 16 | MINIMAP);
 		Component[] top = InterfaceList.components[RESIZABLE];
@@ -166,6 +166,10 @@ public final class AcademyOverlayFit {
 		Component spec = circle == null ? null : InterfaceList.getComponent(circle.overlayer);
 		if (spec != null) {
 			parts.add(new int[] {spec.x, spec.y, spec.width, spec.height});
+		}
+		int[] counter = AcademyPhone.on ? null : AcademyXpOrb.counter; // the phone keeps its own room for it
+		if (counter != null) {
+			parts.add(counter);
 		}
 		return parts.toArray(new int[0][]);
 	}

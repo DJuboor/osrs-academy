@@ -71,11 +71,15 @@ public class AcademyOverlayFitTest {
 			assertEquals(-9, root.x);
 			AcademyOverlayFit.update(); // from its own place again, not 9 more
 			assertEquals(-9, root.x);
+			AcademyXpOrb.counter = new int[] {900, 165, 50, 29}; // and left of the XP counter
+			AcademyOverlayFit.update();
+			assertEquals(900 - AcademyOverlayFit.GAP - 25 - 937, root.x);
 			swords.hidden = true;
 			AcademyOverlayFit.update();
 			assertEquals(0, root.x);
 			ptr.unlink();
 		} finally {
+			AcademyXpOrb.counter = null;
 			InterfaceList.components = saved;
 			InterfaceList.topLevelInterface = savedTop;
 		}
