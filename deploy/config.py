@@ -506,10 +506,15 @@ def site_name(c: dict) -> str:
 # config.json, asked for anew each time, and each build's files under its own name, which never change), at
 # https://play.<domain>/: an origin apart from the website's, whose scripts can't read the logins the page keeps. The rest
 # of that name stays the first world's (/mcp and its sign-in)
+# What a script on that page could do with those logins is held to our own hosts: it calls the worlds and nothing else.
+# TeaVM's runtime makes functions from text ('unsafe-eval'); the page's own styles are inline
+PLAY_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "connect-src 'self' https://*.play.{domain} wss://*.play.{domain}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 PLAY = ("\t@play {\n\t\thost play.{domain}\n\t\tpath_regexp ^/((index[.]html|config[.]json)?|([0-9a-f]{7,40}|cache)/[a-z0-9.-]+)$\n\t}\n"
         "\thandle @play {\n\t\troot * /srv/play\n\t\t@kept {\n\t\t\tpath /*/*\n\t\t\tfile\n\t\t}\n\t\troute {\n"
         "\t\t\theader Cache-Control no-cache\n\t\t\theader @kept Cache-Control \"public, max-age=31536000, immutable\"\n"
         "\t\t\theader X-Content-Type-Options nosniff\n\t\t\theader X-Frame-Options DENY\n\t\t\theader Referrer-Policy same-origin\n"
+        "\t\t\theader Content-Security-Policy \"" + PLAY_CSP + "\"\n"
         "\t\t\tfile_server {\n\t\t\t\tprecompressed br gzip\n\t\t\t}\n\t\t}\n\t}\n")
 
 
