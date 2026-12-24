@@ -56,7 +56,7 @@ public class LumbridgeBasementPlugin extends OptionHandler {
 		SceneryDefinition.forId(40849).getHandlers().put("option:jump-down", this);
 		SceneryDefinition.forId(40260).getHandlers().put("option:climb-through", this);
 		SceneryDefinition.forId(41077).getHandlers().put("option:crawl-through", this);
-		SceneryBuilder.add(new Scenery(40260, Location.create(2526, 5828, 2), 2));
+		core.api.ContentAPIKt.addLastingScenery(new Scenery(40260, Location.create(2526, 5828, 2), 2)); // academy: kept when the empty temple unloads
 		return this;
 	}
 
