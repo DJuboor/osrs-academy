@@ -1,0 +1,53 @@
+package rt4;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+
+import org.junit.After;
+import org.junit.Test;
+
+/** A character taken over from another client: what goes with it, and which logout means that it has gone. */
+public class AcademyHandoverTest {
+	@After
+	public void off() {
+		java.util.Arrays.fill(Chat.messages, null);
+		Protocol.logoutOnDisconnectTimer = 0;
+	}
+
+	/** What the old client gives reads the same on the new one, with an empty login and chat lines that have no name. */
+	@Test
+	public void whatIsGivenIsWhatIsTaken() {
+		AcademyHandover.Given g = new AcademyHandover.Given();
+		g.character = "zander";
+		g.ticket = "abc";
+		g.login = "";
+		g.givenBack = true;
+		g.world = 6;
+		g.view = "1024,300,0,Inventory";
+		g.chat.add(new String[] {"0", "1000", "-1", "", "Welcome, <col=ff0000>you</col>.", ""});
+		AcademyHandover.Given t = AcademyHandover.Given.of(g.text());
+		assertEquals("zander abc  true 6 1024,300,0,Inventory", t.character + " " + t.ticket + " " + t.login + " " + t.givenBack + " " + t.world + " " + t.view);
+		assertArrayEquals(g.chat.get(0), t.chat.get(0));
+	}
+
+	/** The old chat goes under what the new client has been told already, in its order. */
+	@Test
+	public void theChatGoesUnderTheNewLines() {
+		Chat.messages[0] = JagString.of("new");
+		Chat.restore(2, 20, -1, JagString.of("Wren"), JagString.of("later"), null);
+		Chat.restore(0, 10, -1, null, JagString.of("sooner"), null);
+		assertEquals("later", Chat.messages[1].toString());
+		assertEquals("Wren", Chat.names[1].toString());
+		assertEquals("sooner", Chat.messages[2].toString());
+		assertNull(Chat.messages[3]);
+	}
+
+	/** With no ticket asked for, a logout is a logout. */
+	@Test
+	public void aLogoutWithNoTicketIsOne() {
+		assertFalse(AcademyHandover.left(1_000L));
+		assertFalse(AcademyHandover.still());
+	}
+}

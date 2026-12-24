@@ -817,7 +817,7 @@ public final class client extends GameShell {
 			}
 			java.util.Arrays.fill(InterfaceList.rectangleDirty, true);
 		}
-		if (gameState == 1000) {
+		if (gameState == 1000 || AcademyHandover.still()) {
 			return;
 		}
 		@Pc(15) boolean songStarted = MidiPlayer.tryStartLoadedSong();
@@ -1743,7 +1743,7 @@ public final class client extends GameShell {
 	@OriginalMember(owner = "client!client", name = "a", descriptor = "(B)V")
 	@Override
 	protected final void mainLoop() {
-		if (gameState == 1000) {
+		if (gameState == 1000 || AcademyHandover.still()) {
 			return;
 		}
 		loop++;
@@ -1788,6 +1788,7 @@ public final class client extends GameShell {
 			LoginManager.loopAuto();
 			LoginManager.loop();
 		} else if (gameState == 30) {
+			AcademyHandover.arrived(); // academy: taken over from another client
 			Protocol.loop();
 		} else if (gameState == 40) {
 			LoginManager.loop();

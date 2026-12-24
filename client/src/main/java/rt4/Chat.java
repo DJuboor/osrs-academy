@@ -97,6 +97,25 @@ public class Chat {
 		transmitAt = InterfaceList.transmitTimer;
 	}
 
+	/** academy: a line of the client this one took its character over from (AcademyHandover), the newest first: after all that are here. */
+	static void restore(int type, long at, int phraseId, JagString name, JagString message, JagString clan) {
+		int k = 0;
+		while (k < 100 && messages[k] != null) {
+			k++;
+		}
+		if (k == 100 || message == null) {
+			return;
+		}
+		size++;
+		types[k] = type;
+		names[k] = name;
+		messages[k] = message;
+		clans[k] = clan;
+		phraseIds[k] = phraseId;
+		times[k] = at;
+		transmitAt = InterfaceList.transmitTimer;
+	}
+
 	@OriginalMember(owner = "client!i", name = "a", descriptor = "(Lclient!na;ILclient!na;I)V")
 	public static void add(@OriginalArg(0) JagString name, @OriginalArg(1) int type, @OriginalArg(2) JagString message) {
 		add(-1, type, message, null, name);

@@ -28,11 +28,15 @@ const beside = document.currentScript.src.replace(/[^/]*$/, "");
  * Remember me's token; a click or Escape on it ends that at the title screen. The token is not in it: the client's own store has that. */
 const academyAnew = {
   was: null, picture: null, dismissed() {}, own: document.currentScript.getAttribute("src"),
+  /** The build the host has now: its page.js, as index.html names it. */
+  async newest() {
+    const page = await fetch("index.html", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
+    return page.match(/src="([^"]*page\.js)"/)?.[1];
+  },
   /** Loads the page anew if there is a new build and all of this can go with it; else false, and this page plays on. */
   async go(who) {
     if (document.fullscreenElement) return false; // a browser gives the whole screen only to a click
-    const page = await fetch("index.html", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
-    const now = page.match(/src="([^"]*page\.js)"/)?.[1];
+    const now = await this.newest();
     if (!now || now === this.own) return false;
     const keep = (picture) => { try { sessionStorage.setItem("academy-anew", JSON.stringify({ ...who, at: Date.now(), picture })); return true; } catch { return false; } };
     if (!keep(canvas.toDataURL("image/png")) && !keep(canvas.toDataURL("image/jpeg", 0.9))) return false;
@@ -55,6 +59,64 @@ const academyAnew = {
   dismiss() { this.end(); this.was = null; this.dismissed(); },
   end() { this.picture?.remove(); this.picture = null; removeEventListener("keydown", this.key, true); },
 };
+
+/** On a computer the page runs its game in a frame, so that a new build can take a running game over with nobody noticing: it is
+ * loaded in a second frame behind the first, logs in by a ticket the first one asked the world for (rt4.AcademyHandover), and is
+ * shown once it has drawn the game. If anything fails before that, it goes and the first plays on. A phone has no room for two:
+ * its page is the game itself, and a new build comes by academyAnew. The outer page stays as long as the tab does, whatever
+ * builds its frames are of, so what it asks of them ([academyGame]) keeps its shape. */
+const academyShell = {
+  on: self === top && !matchMedia("(hover: none) and (pointer: coarse)").matches,
+  frame: null, next: null, tried: new Map(), EVERY: 60000, LONGEST: 90000, TRIES: 3,
+  start() {
+    say.remove();
+    this.frame = this.add();
+    this.frame.style.zIndex = 1;
+    this.frame.addEventListener("load", () => this.frame.contentWindow.focus(), { once: true });
+    addEventListener("focus", () => this.frame.contentWindow.focus());
+    setInterval(() => this.look(), this.EVERY);
+  },
+  add() {
+    const f = document.createElement("iframe");
+    f.allow = "autoplay; clipboard-read; clipboard-write; fullscreen";
+    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000";
+    f.src = "index.html";
+    document.body.append(f);
+    return f;
+  },
+  game(f) { return f?.contentWindow?.academyGame; },
+  /** A new build beside a game that is being played: loaded behind it. */
+  async look() {
+    const old = this.game(this.frame);
+    if (this.next || !old?.playing) return;
+    const now = await academyAnew.newest();
+    if (!now || now === old.own || (this.tried.get(now) ?? 0) >= this.TRIES || this.next) return;
+    this.tried.set(now, (this.tried.get(now) ?? 0) + 1);
+    this.next = this.add();
+    this.late = setTimeout(() => this.took(false), this.LONGEST);
+  },
+  /** The frame behind has the game and has drawn it, or never will. */
+  took(yes) {
+    if (!this.next) return;
+    clearTimeout(this.late);
+    const gone = yes ? this.frame : this.next;
+    if (yes) { this.frame = this.next; this.frame.style.zIndex = 1; }
+    this.next = null;
+    gone.remove();
+    this.frame.contentWindow.focus();
+    if (yes) this.game(this.frame).shown();
+  },
+};
+/** The game in this page, as the page around it knows it. */
+const academyGame = window.academyGame = {
+  own: document.currentScript.getAttribute("src"), playing: false, world: null, give: null,
+  /** The game this one was loaded to take over, or null. */
+  from: self !== top && parent.academyShellOf?.(self) || null,
+  took(yes) { parent.academyShellTook(self, yes); },
+  shown() { this.from = null; canvas.focus(); },
+};
+window.academyShellOf = (w) => academyShell.next?.contentWindow === w ? academyShell.game(academyShell.frame) : null;
+window.academyShellTook = (w, yes) => { if (academyShell.next?.contentWindow === w) academyShell.took(yes); };
 
 /** The client's frame: 0xRRGGBB ints, low byte first, so the bytes are B G R 0 and the canvas wants R G B 255. */
 function academyFrame(bytes, w, h) {
@@ -146,7 +208,8 @@ let wire = "";
 const academyStore = {
   db: null, writes: false, puts: [], lengths: [], gone: [],
   async open() {
-    navigator.locks?.request("academy-store", { ifAvailable: true }, (lock) => { this.writes = !!lock; return lock && new Promise(() => {}); });
+    // one that takes a game over waits for the frame it takes it from to go
+    navigator.locks?.request("academy-store", { ifAvailable: !academyGame.from }, (lock) => { this.writes = !!lock; return lock && new Promise(() => {}); });
     this.db = await new Promise((yes, no) => {
       const r = indexedDB.open("academy", 2);
       r.onupgradeneeded = () => { for (const n of ["k", "n"]) { if (r.result.objectStoreNames.contains(n)) r.result.deleteObjectStore(n); r.result.createObjectStore(n); } };
@@ -207,6 +270,7 @@ const academyCache = {
     try { return new Int8Array(await (await this.get(this.names[n])).arrayBuffer()); } finally { this.asked--; }
   },
   async rest() { // once in the game (Main)
+    academyGame.playing = true;
     if (!this.kept) return;
     const have = new Set((await this.kept.keys()).map((r) => r.url.replace(/.*\//, ""))), want = this.names.filter((n) => !have.has(n));
     const one = async () => {
@@ -441,11 +505,11 @@ function academyInput(input, ask, said) {
   canvas.addEventListener("keyup", (e) => key(e, 402));
 }
 
-academyAnew.start();
-(async () => {
+if (academyShell.on) academyShell.start(); else (async () => {
+  if (!academyGame.from) academyAnew.start();
   wire = (await (await fetch("config.json")).json()).wire;
   const client = await TeaVM.wasmGC.load(beside + "client.wasm");
-  canvas.focus();
+  if (!academyGame.from) canvas.focus();
   if (academyPhone.on) await academyPhone.sideways();
   await client.exports.main(academyPhone.on ? academyPhone.args() : academyWindow.size().map(String));
 })().catch((e) => { console.error(e); academyAnew.end(); say.textContent = "The game did not start: " + e; });

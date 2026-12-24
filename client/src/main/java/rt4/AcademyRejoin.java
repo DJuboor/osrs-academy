@@ -272,6 +272,12 @@ public final class AcademyRejoin {
 		return (int) Camera.yawTarget + "," + (int) Camera.pitchTarget + "," + MiniMap.zoomOffset + "," + (tab == null ? "" : tab);
 	}
 
+	/** [view], of the game as it is played now (AcademyHandover). */
+	static String viewNow() {
+		tab = AcademyHotkeys.shown();
+		return view();
+	}
+
 	/** The page before this one left its picture over this client, and [view]. */
 	public static void coveredByPage(String view) {
 		String[] v = view.split(",", 4);

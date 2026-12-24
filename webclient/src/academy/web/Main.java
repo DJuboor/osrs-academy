@@ -121,6 +121,14 @@ public final class Main {
 		if (covered) {
 			uncover();
 		}
+		if (taking && asked) {
+			int state = rt4.client.gameState;
+			if (rt4.AcademyRejoin.drawn(state == 30 && rt4.InterfaceList.topLevelInterface != -1)) {
+				give(true);
+			} else if (state == 1000 || state == 10 && !rt4.AcademyHandover.waits()) {
+				give(false);
+			}
+		}
 		Later<Boolean> now = last = new Later<>();
 		shown(() -> new Thread(() -> now.set(true)).start());
 	}
@@ -140,6 +148,64 @@ public final class Main {
 
 	@JSBody(script = "academyAnew.end();")
 	private static native void arrived();
+
+	@JSFunctor
+	interface Give extends JSObject {
+		void on(Told done);
+	}
+
+	@JSFunctor
+	interface Told extends JSObject {
+		void on(String text);
+	}
+
+	@JSFunctor
+	interface World extends JSObject {
+		int id();
+	}
+
+	/** What the page around this one asks of the game in it (page.js academyShell): its world, and to give its character away. */
+	@JSBody(params = {"world", "give"}, script = "academyGame.world = world; academyGame.give = give;")
+	private static native void offers(World world, Give give);
+
+	/** The world of the game this page is to take over (page.js academyShell), or 0. */
+	@JSBody(script = "return academyGame.from ? academyGame.from.world() : 0;")
+	private static native int takesFrom();
+
+	@JSBody(params = "done", script = "academyGame.from.give(done);")
+	private static native void asks(Told done);
+
+	/** This page has the game and has drawn it, or never will. */
+	@JSBody(params = "yes", script = "academyGame.took(yes);")
+	private static native void took(boolean yes);
+
+	private static boolean taking, asked;
+
+	/** Loaded behind a running game to take it over (rt4.AcademyHandover): on its world, once the title screen is ready. */
+	private static void takeOver(int world) {
+		taking = true;
+		rt4.AcademyRejoin.coveredByPage("0,0,0,"); // no title music under the other one's game
+		rt4.AcademyHandover.whenReady(() -> {
+			if (world != rt4.AcademyHop.currentWorld() && rt4.AcademyHop.hop(world) != null) {
+				give(false);
+				return;
+			}
+			rt4.AcademyHandover.whenReady(() -> asks(text -> new Thread(() -> rt4.AcademyRuneLite.clientThreadLater(() -> {
+				if (text == null) {
+					give(false);
+				} else {
+					rt4.AcademyHandover.take(text);
+					asked = true;
+				}
+			})).start()));
+		});
+	}
+
+	private static void give(boolean yes) {
+		taking = false;
+		took(yes);
+		rt4.AcademyRejoin.uncoveredByPage();
+	}
 
 	private static boolean covered; // this page was loaded anew under a player (page.js academyAnew): its picture of their game is over the client
 
@@ -332,7 +398,13 @@ public final class Main {
 			anew(who[0], who[1], who[2], rt4.AcademyRejoin.view(), yes -> new Thread(() -> stays.set(yes)).start());
 			return stays.get(); // never comes when the page goes
 		};
-		resume();
+		offers(rt4.AcademyHop::currentWorld, done -> new Thread(() -> rt4.AcademyHandover.give(done::on)).start());
+		int world = takesFrom();
+		if (world != 0) {
+			takeOver(world);
+		} else {
+			resume();
+		}
 		System.out.println("academy.web: files in place, starting the client");
 		rt4.client.main(new String[] {"--config", "/client/config.json"});
 	}

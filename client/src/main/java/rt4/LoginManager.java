@@ -646,6 +646,9 @@ public class LoginManager {
 
 	@OriginalMember(owner = "client!wj", name = "b", descriptor = "(B)V")
 	public static void processLogout() {
+		if (AcademyHandover.left(System.currentTimeMillis())) {
+			return; // academy: the character plays on in another client
+		}
 		if (AcademyLogin.rejoins()) {
 			AcademyRejoin.cover(); // academy: an update's restart: the game's picture stays up while it is waited out
 		}

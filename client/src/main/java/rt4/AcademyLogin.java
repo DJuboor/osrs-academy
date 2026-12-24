@@ -353,6 +353,9 @@ public final class AcademyLogin {
 		handleList();
 		handleResume();
 		handleRejoin();
+		if (!busy() && LoginManager.step == 0 && !AcademyHop.hopping()) {
+			AcademyHandover.title();
+		}
 		handleAi();
 		if (AcademyFleet.onTitle()) { // the Fleet view covers the box: its keys and clicks
 			AcademyFleet.titleInput();
@@ -435,6 +438,14 @@ public final class AcademyLogin {
 		AcademyRejoin.start(AcademyHop.currentWorld(), System.currentTimeMillis());
 		status = AcademyRejoin.LINE;
 		AcademyUpdate.dropped(playing()); // a client update staged for this ship relaunches and logs back in itself (handleResume)
+	}
+
+	static boolean givenBack() {
+		return loginGivenBack;
+	}
+
+	static void givenBack(boolean is) {
+		loginGivenBack = is;
 	}
 
 	private static boolean loginGivenBack; // the session's login was a sign-in's one-time token, given back once in (Remember me off)
@@ -2158,6 +2169,7 @@ public final class AcademyLogin {
 			AcademyRejoin.say(watching.replace("\n", "<br>")); // the world is back: it is the character that is waited for
 			return;
 		}
+		AcademyHandover.answered(reply);
 		String refused = null;
 		if (reply == 6) { // the world takes only a newer client (a required ship): it is fetched now and this login picked up by it
 			String account = charLogin != null ? charLogin : tokenLogin;
