@@ -22,6 +22,7 @@ class AbyssSpawnsTest {
         for ((id, n) in want) {
             val at = abyss(id)
             Assertions.assertEquals(n, at.size, "npc $id")
+            Assertions.assertEquals(5, core.cache.def.impl.NPCDefinition.forId(id).getConfiguration(core.game.system.config.NPCConfigParser.RESPAWN_DELAY, 17), "npc $id is back in 5 ticks (OSRS wiki)")
             for ((x, y, z) in at) Assertions.assertTrue(RegionManager.isTeleportPermitted(Location(x, y, z)), "npc $id on a blocked tile $x,$y")
         }
     }

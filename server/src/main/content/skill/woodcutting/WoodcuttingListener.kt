@@ -143,7 +143,7 @@ class WoodcuttingListener : InteractionListener {
                 player.dispatch(produced)
                 if (!produced.claimed) {
                     val rest = content.skill.Satchel.collect(player, reward, rewardAmount) // academy: the task's logs to the bank with the Skilling master's satchel
-                    if (rest > 0) player.inventory.add(Item(reward, rest))
+                    if (rest > 0) platform.scaling.Batching.gather(player, reward, rest)
                     platform.scaling.Batching.gathered(player, reward, rewardAmount) // academy: a batch of logs, the extras noted
                 }
                 content.skill.RichPickings.haul(player, content.skill.Kind.CUT, experience, Item(reward, rewardAmount)) // academy: a Rich pickings bumper, when the tree had no room
@@ -255,7 +255,7 @@ class WoodcuttingListener : InteractionListener {
             //TODO: find out if there is any authentic message to be shown
             return false
         }
-        if (player.inventory.freeSlots() < 1 && node.isActive) {
+        if (node.isActive && !platform.scaling.Batching.mayGather(player, resource.getReward())) { // academy: a full backpack goes on while the notes in it grow
             player.sendMessage("Your inventory is too full to hold any more " + ItemDefinition.forId(resource.getReward()).name.lowercase(Locale.getDefault()) + ".")
             return false
         }

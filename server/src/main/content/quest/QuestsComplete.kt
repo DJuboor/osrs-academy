@@ -44,6 +44,7 @@ class QuestsComplete : LoginListener {
             if (!ShieldofArrav.isPhoenix(player) && !ShieldofArrav.isBlackArm(player)) {
                 if (RandomFunction.random(2) == 0) ShieldofArrav.setPhoenix(player) else ShieldofArrav.setBlackArm(player)
             }
+            content.quest.mourningsendpartii.LightTemple.solve(player) // Mourning's End Part II: the light as its solver leaves it
             val repo = player.questRepository
             var changed = false
             for (quest in QuestRepository.getQuests().values) {

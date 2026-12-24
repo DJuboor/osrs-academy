@@ -21,8 +21,8 @@ class ToyListeners : InteractionListener {
         private val MARIONETTE_WALK = Animation(3004)
         private val MARIONETTE_BOW = Animation(3005)
         private val MARIONETTE_DANCE = Animation(3006)
-        private val MARIONETTE_GFX =
-            arrayOf(intArrayOf(507, 508, 509, 510), intArrayOf(511, 512, 513, 514), intArrayOf(515, 516, 517, 518))
+        val MARIONETTE_GFX =
+            arrayOf(intArrayOf(507, 508, 509, 510), intArrayOf(515, 516, 517, 518), intArrayOf(511, 512, 513, 514)) // red, green, blue, as the cache colours them
         private val SNOWGLOBE_SHAKE = Animation(7535) //Initial Shake
         private val SNOWGLOBE_HOLDFACE = Animation(7536) //Immediately after shake, player holds the snow globe to face
         private val SNOWGLOBE_INTERFACE =

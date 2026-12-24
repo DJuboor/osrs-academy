@@ -130,7 +130,7 @@ class MiningListener : InteractionListener {
             // Give the mining reward, increment 'rocks mined' attribute
             if (!produced.claimed) {
                 val rest = content.system.MiningBag.collect(player, reward, content.skill.Satchel.collect(player, reward, rewardAmount)) // academy: the task's ore to the bank with the Skilling master's satchel, else into a carried mining bag first
-                if (rest > 0) addItemOrDrop(player, reward, rest)
+                if (rest > 0) platform.scaling.Batching.gather(player, reward, rest)
                 platform.scaling.Batching.gathered(player, reward, rewardAmount) // academy: a batch of ore, the extras noted
             }
             var rocksMined = getAttribute(player, "$STATS_BASE:$STATS_ROCKS", 0)
@@ -173,7 +173,7 @@ class MiningListener : InteractionListener {
 
             // For essence, check inventory and continue mining
             if (isEssence || stays) {
-                if (freeSlots(player) == 0) {
+                if (!platform.scaling.Batching.mayGather(player, reward)) { // academy: a full backpack goes on while the notes in it grow
                     return true
                 }
                 return delayScript(player, getDelay(resource, tool, player))
@@ -283,7 +283,8 @@ class MiningListener : InteractionListener {
             sendMessage(player, "You do not have a pickaxe to use.")
             return false
         }
-        if (freeSlots(player) == 0) {
+        val yields = if (resource == MiningNode.RUNE_ESSENCE && getDynLevel(player, Skills.MINING) >= 30) Items.PURE_ESSENCE_7936 else resource.reward
+        if (!platform.scaling.Batching.mayGather(player, yields)) {
             if(resource.identifier == 13.toByte()) {
                 sendDialogue(player,"Your inventory is too full to hold any more gems.")
                 return false

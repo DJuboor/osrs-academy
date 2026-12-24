@@ -113,6 +113,30 @@ class BatchingTest {
         }
     }
 
+    @Test fun aFullBackpackGathersOntoTheNotesInIt() {
+        fun full(name: String, notes: Int) = TestUtils.getMockPlayer(name).also { p ->
+            if (notes > 0) p.inventory.add(Item(noted(Items.PURE_ESSENCE_7936), notes))
+            while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.PURE_ESSENCE_7936))
+        }
+        at("express") {
+            full("gather-notes", 10).use { p ->
+                assertTrue(Batching.mayGather(p, Items.PURE_ESSENCE_7936), "a full backpack with a stack of its notes goes on")
+                Batching.gather(p, Items.PURE_ESSENCE_7936, 1)
+                Batching.gathered(p, Items.PURE_ESSENCE_7936, 1)
+                assertEquals(10 + Batching.batch, p.inventory.getAmount(noted(Items.PURE_ESSENCE_7936)), "the whole catch, noted")
+                assertTrue(!Batching.mayGather(p, Items.LOGS_1511), "nothing else fits")
+            }
+            full("gather-none", 0).use { p -> assertTrue(!Batching.mayGather(p, Items.PURE_ESSENCE_7936), "no notes held: full is full") }
+        }
+        at("authentic") { full("gather-one", 10).use { p -> assertTrue(!Batching.mayGather(p, Items.PURE_ESSENCE_7936), "a world without batches") } }
+    }
+
+    @Test fun marionettesDanceInTheirOwnColours() {
+        val gfx = content.item.ToyListeners.MARIONETTE_GFX.zip(content.item.ToyListeners.MARIONETTES.toList()).associate { (g, item) -> item to g[0] }
+        // the cache recolours model 10529 red in 507-510, blue in 511-514 and green in 515-518
+        assertEquals(mapOf(Items.RED_MARIONETTE_6867 to 507, Items.BLUE_MARIONETTE_6865 to 511, Items.GREEN_MARIONETTE_6866 to 515), gfx)
+    }
+
     @Test fun foodCooksABatchButABowlCooksOne() = at("express") {
         val range = core.game.node.scenery.Scenery(114, core.game.world.map.Location.create(3211, 3215, 0))
         // cooked made, raw left

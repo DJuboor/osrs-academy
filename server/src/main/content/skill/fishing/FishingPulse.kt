@@ -80,7 +80,7 @@ class FishingPulse(player: Player?, npc: NPC, private val option: FishingOption?
             stop()
             return false
         }
-        if (freeSlots(player) == 0) {
+        if (option.fish.none { platform.scaling.Batching.mayGather(player, it.id) }) { // academy: a full backpack goes on while the notes in it grow
             if (option.fish.contains(Fish.LOBSTER)) {
                 sendDialogue(player, "You can't carry any more lobsters.")
             } else {
@@ -123,7 +123,7 @@ class FishingPulse(player: Player?, npc: NPC, private val option: FishingOption?
             forager.handlePassiveAction()
         }
         if (success()) {
-            if (player.inventory.hasSpaceFor(Item(fish!!.id)) && option!!.removeBait(player)) {
+            if (platform.scaling.Batching.mayGather(player, fish!!.id) && option!!.removeBait(player)) {
                 if (player.skillTasks.hasTask()) {
                     updateSkillTask()
                 }
@@ -136,7 +136,7 @@ class FishingPulse(player: Player?, npc: NPC, private val option: FishingOption?
                         addItemOrDrop(player, item.id)
                         player.sendMessage(colorize("%RYour expert aim catches you a second fish."))
                     }
-                    addItemOrDrop(player, item.id)
+                    platform.scaling.Batching.gather(player, item.id, 1)
                     platform.scaling.Batching.gathered(player, item.id, 1) // academy: a batch of fish per catch, the extras noted
                 }
                 var fishCaught = player.getAttribute(STATS_BASE + ":" + STATS_FISH, 0)
@@ -145,7 +145,7 @@ class FishingPulse(player: Player?, npc: NPC, private val option: FishingOption?
                 message(2)
             }
         }
-        return player.inventory.freeSlots() == 0
+        return option!!.fish.none { platform.scaling.Batching.mayGather(player, it.id) }
     }
 
     fun updateSkillTask() {

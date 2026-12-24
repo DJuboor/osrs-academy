@@ -44,6 +44,11 @@ public final class AcademyDropAll {
 		}
 	}
 
+	/** Whether the menu's entry [i] is Drop all: as an item's left click it lets the item be dragged, as the item's own clicks do. */
+	static boolean isEntry(int i) {
+		return MiniMenu.actions[i] == AcademyMenu.ACTION && DROP_ALL.equals(String.valueOf(MiniMenu.ops[i]));
+	}
+
 	/** Drop all was chosen (AcademyMenu.run): every one of the item in [slot] of [comp], from now. */
 	static void start(int slot, int comp, long k) {
 		Component backpack = InterfaceList.getComponent(comp);

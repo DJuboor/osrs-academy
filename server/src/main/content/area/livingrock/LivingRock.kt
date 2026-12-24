@@ -146,12 +146,12 @@ class LivingRockListeners : InteractionListener, StartupListener {
         queueScript(player, 3) { sendMessage(player, found); return@queueScript stopExecuting(player) }
     }
 
-    private fun ready(player: Player, level: Int, what: String, node: Node): SkillingTool? {
+    private fun ready(player: Player, level: Int, what: String, product: Int, node: Node): SkillingTool? {
         val tool = SkillingTool.getPickaxe(player)
         when {
             getDynLevel(player, Skills.MINING) < level -> sendMessage(player, "You need a Mining level of $level to mine this rock.")
             tool == null -> sendMessage(player, "You do not have a pickaxe to use.")
-            freeSlots(player) == 0 && !(what == "living minerals" && inInventory(player, LivingRock.LIVING_MINERALS)) ->
+            !platform.scaling.Batching.mayGather(player, product) && !(what == "living minerals" && inInventory(player, LivingRock.LIVING_MINERALS)) ->
                 sendDialogue(player, "Your inventory is too full to hold any more $what.")
             !node.isActive -> {}
             else -> return tool
@@ -167,7 +167,7 @@ class LivingRockListeners : InteractionListener, StartupListener {
         val deposit = LivingRock.Deposit.forId(node.id) ?: return clearScripts(player)
         if (!finishedMoving(player)) return restartScript(player)
         val name = getItemName(deposit.ore).lowercase()
-        val tool = ready(player, deposit.level, name, node) ?: return clearScripts(player)
+        val tool = ready(player, deposit.level, name, deposit.ore, node) ?: return clearScripts(player)
         swing(player, tool)
         if (state == 0) {
             sendMessage(player, "You swing your pickaxe at the rock.")
@@ -183,7 +183,7 @@ class LivingRockListeners : InteractionListener, StartupListener {
             }
             sendMessage(player, "You manage to mine some ${name.removeSuffix(" ore")}.")
             val rest = content.system.MiningBag.collect(player, deposit.ore, content.skill.Satchel.collect(player, deposit.ore, ore))
-            if (rest > 0) addItemOrDrop(player, deposit.ore, rest)
+            if (rest > 0) platform.scaling.Batching.gather(player, deposit.ore, rest)
             platform.scaling.Batching.gathered(player, deposit.ore, ore)
             content.skill.SkillingTasks.gathered(player, content.skill.Kind.MINE, deposit.ore, ore, node)
             rewardXP(player, Skills.MINING, deposit.xp * ore)
@@ -194,7 +194,7 @@ class LivingRockListeners : InteractionListener, StartupListener {
     private fun mineRemains(player: Player, node: Node, state: Int): Boolean {
         val remains = node as? NPC ?: return clearScripts(player)
         if (!finishedMoving(player)) return restartScript(player)
-        val tool = ready(player, 73, "living minerals", node) ?: return clearScripts(player)
+        val tool = ready(player, 73, "living minerals", LivingRock.LIVING_MINERALS, node) ?: return clearScripts(player)
         if (!LivingRock.mayMine(player, remains)) {
             sendMessage(player, "These remains are not yours to mine yet.")
             return clearScripts(player)
