@@ -53,11 +53,11 @@ class GameWebSocketServer(port: Int, poolSize: Int, private val origins: Set<Str
     override fun onOpen(conn: WebSocket, handshake: ClientHandshake) {
         val address = platform.live.Access.address(conn.remoteSocketAddress.address, handshake.getFieldValue("X-Forwarded-For"))
         // the game port's limits (IoEventHandler): so many connections an address, and so long to log in
-        if (sessions.values.count { it.address == address } >= IoEventHandler.maxPerAddress) {
-            conn.close(CloseFrame.TRY_AGAIN_LATER, "too many connections")
-            return
+        // counted and added in one step: connections open on several threads at once
+        val added = synchronized(sessions) {
+            (sessions.values.count { it.address == address } < IoEventHandler.maxPerAddress).also { if (it) sessions[conn] = WebSocketIoSession(conn, service, address) }
         }
-        sessions[conn] = WebSocketIoSession(conn, service, address)
+        if (!added) conn.close(CloseFrame.TRY_AGAIN_LATER, "too many connections")
     }
 
     override fun onClose(conn: WebSocket, code: Int, reason: String, remote: Boolean) {

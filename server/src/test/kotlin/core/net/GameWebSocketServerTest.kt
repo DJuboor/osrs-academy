@@ -56,12 +56,17 @@ class GameWebSocketServerTest {
             Thread.sleep(300)
             IoEventHandler.maxPerAddress = 2
             Access.trustedProxies = { "127.0.0.1" }
-            // Given two visitors the proxy names, one of whom holds as many connections as an address may
-            val held = List(2) { Client(port, null, "203.0.113.7").also { c -> c.connectBlocking(5, TimeUnit.SECONDS) } }
-            // When that one opens another, Then it is closed, and the other visitor is let in
-            val past = Client(port, null, "203.0.113.7").also { it.connectBlocking(5, TimeUnit.SECONDS) }
-            assertTrue(past.closed.await(5, TimeUnit.SECONDS))
-            assertEquals(1013, past.code)
+            // When a visitor the proxy names opens twelve at once, Then as many as an address may hold stay, whichever
+            // the server took first, and the rest are closed
+            val all = List(12) { Client(port, null, "203.0.113.7") }
+            all.forEach { it.connect() }
+            val until = System.currentTimeMillis() + 10_000
+            while (all.count { it.closed.count == 0L } < 10 && System.currentTimeMillis() < until) Thread.sleep(20)
+            Thread.sleep(300)
+            val (past, held) = all.partition { it.closed.count == 0L }
+            assertEquals(2, held.size)
+            assertTrue(past.all { it.code == 1013 })
+            // and another visitor is let in
             val other = Client(port, null, "203.0.113.8").also { it.connectBlocking(5, TimeUnit.SECONDS) }
             assertFalse(other.closed.await(1, TimeUnit.SECONDS), "another visitor behind the same proxy")
             assertTrue(held.all { it.isOpen })
