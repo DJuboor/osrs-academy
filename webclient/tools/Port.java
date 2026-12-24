@@ -219,6 +219,11 @@ public final class Port {
 					}
 
 					@Override
+					public void visitLdcInsn(Object v) { // the generated Swing's values are made by its classes' names
+						super.visitLdcInsn(r.getClassName().equals("academy/awt/Nothing") && v instanceof String && ((String) v).matches("javax?\\.(awt|swing)\\..*") ? "academy.jre." + v : v);
+					}
+
+					@Override
 					public void visitInvokeDynamicInsn(String name, String desc, Handle b, Object... args) {
 						Object[] a = args.clone();
 						for (int i = 0; i < a.length; i++) {

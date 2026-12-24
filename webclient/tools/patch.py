@@ -1,4 +1,4 @@
-"""Two faults of TeaVM 0.17.1, mended in its own source: patch.py SOURCES.jar... OUT_DIR writes the files to compile ahead
+"""Three faults of TeaVM 0.17.1, mended in its own source: patch.py SOURCES.jar... OUT_DIR writes the files to compile ahead
 of its classes. An edit that no longer fits stops the build: TeaVM has changed there, so see whether it is still needed."""
 import pathlib, sys, zipfile
 
@@ -14,6 +14,8 @@ PATCHES = {
         ("generateGenericType(builder, cls, null, genericType);",
          "if (genericType == null) { builder.nullConst(WasmType.STRUCT); } else { generateGenericType(builder, cls, null, genericType); }"),
     ],
+    # Properties.store asks for a charset by an old name TeaVM does not know
+    "org/teavm/classlib/java/util/TProperties.java": [('"ISO8859_1"', '"ISO-8859-1"')],
 }
 
 out = pathlib.Path(sys.argv[-1])

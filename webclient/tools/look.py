@@ -3,7 +3,7 @@
 # dependencies = ["playwright"]
 # ///
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
-"key NAME", "wait S" or "shot NAME". Prints the console and the frames drawn each second."""
+"key NAME", "wait S", "size W H" or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE. Prints the console and the frames drawn each second."""
 import glob, os, pathlib, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -11,8 +11,9 @@ url, out, seconds, steps = sys.argv[1], pathlib.Path(sys.argv[2]), float(sys.arg
 out.mkdir(parents=True, exist_ok=True)
 shell = sorted(glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/*headless*shell")))[-1]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=shell, headless=True)
-    page = b.new_page(viewport={"width": 1100, "height": 700})
+    size = dict(zip(("width", "height"), map(int, os.environ.get("SIZE", "1100x700").split("x"))))
+    b = p.chromium.launch_persistent_context(os.environ.get("PROFILE", ""), executable_path=shell, headless=True, viewport=size)
+    page = b.new_page()
     page.on("console", lambda m: print(f"[{m.type}]", m.text[:600], flush=True))
     page.on("pageerror", lambda e: print("[pageerror]", str(e)[:1500], flush=True))
     page.on("websocket", lambda w: print("[ws]", w.url, flush=True))
@@ -40,6 +41,8 @@ with sync_playwright() as p:
         elif what == "wait":
             n = page.evaluate("frames"); page.wait_for_timeout(float(rest) * 1000)
             print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)
+        elif what == "size":
+            page.set_viewport_size(dict(zip(("width", "height"), map(int, rest.split()))))
         elif what == "shot":
             page.screenshot(path=out / f"{rest}.png")
     b.close()

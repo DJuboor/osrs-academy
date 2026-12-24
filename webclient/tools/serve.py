@@ -5,7 +5,7 @@
 """The page and a WebSocket relay to a world, on this machine: serve.py DIR PORT ALLOWED_HOST. For trying a build
 against a world whose own WebSocket listener is off; it connects to that one host and nothing else."""
 import asyncio, pathlib, sys
-from aiohttp import WSMsgType, web
+from aiohttp import ClientSession, WSMsgType, web
 
 root, port, allowed = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2]), sys.argv[3]
 
@@ -33,6 +33,12 @@ async def relay(request: web.Request) -> web.WebSocketResponse:
     return ws
 
 
+async def agent(request: web.Request) -> web.Response:
+    """The world's agent layer (prices, news), which is on the page's own address in public too."""
+    async with ClientSession() as c, c.request(request.method, f"http://{allowed}:7797/{request.match_info['path']}", params=request.query, data=await request.read()) as r:
+        return web.Response(status=r.status, body=await r.read(), content_type=r.content_type)
+
+
 async def file(request: web.Request) -> web.StreamResponse:
     p = (root / (request.match_info["path"] or "index.html")).resolve()
     if not p.is_relative_to(root) or not p.is_file():
@@ -41,5 +47,5 @@ async def file(request: web.Request) -> web.StreamResponse:
 
 
 app = web.Application()
-app.add_routes([web.get("/wire/{host}/{port}", relay), web.get("/{path:.*}", file)])
+app.add_routes([web.route("*", "/agent/{path:.*}", agent), web.get("/wire/{host}/{port}", relay), web.get("/{path:.*}", file)])
 web.run_app(app, host="127.0.0.1", port=port, print=None)

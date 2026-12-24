@@ -27,8 +27,12 @@ java -Xmx2g -cp "target/tools:$teavm" Port "$lib" target/ported.jar "$(echo "$al
   target/jre,../ios/target/awt,../ios/target/awt-stubs ../ios/target/client-ios.jar target/web $libs
 if [ ! -d target/patched ]; then
   v="$(sed -n 's:.*<teavm>\(.*\)</teavm>.*:\1:p' pom.xml)"
-  mvn -q -B dependency:get -Dartifact="org.teavm:teavm-core:$v:jar:sources" -Dtransitive=false
-  python3 tools/patch.py ~/.m2/repository/org/teavm/teavm-core/$v/teavm-core-$v-sources.jar target/patched-src
+  sources=()
+  for a in core classlib; do
+    mvn -q -B dependency:get -Dartifact="org.teavm:teavm-$a:$v:jar:sources" -Dtransitive=false
+    sources+=(~/.m2/repository/org/teavm/teavm-$a/$v/teavm-$a-$v-sources.jar)
+  done
+  python3 tools/patch.py "${sources[@]}" target/patched-src
   javac -nowarn -proc:none -cp "$teavm" -d target/patched $(find target/patched-src -name '*.java')
 fi
 nice java -Xmx6g -Xss16m -cp "target/patched:target/tools:$teavm" Compile target/ported.jar target/site "${1:-SIMPLE}" WEBASSEMBLY_GC ${2:-}

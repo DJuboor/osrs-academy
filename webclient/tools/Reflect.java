@@ -8,6 +8,7 @@ public final class Reflect extends SimpleReflectionPolicy {
 	protected void setup() {
 		Predicate<IntrospectMember> plain = m -> m instanceof IntrospectField || m.name().equals("<init>");
 		selectClasses(c -> c.name().startsWith("net.runelite.client.") && !c.name().contains("$$_")).reflectableMembers(m -> plain.test(m) || !m.allAnnotations().isEmpty()).foundByName();
+		selectClasses(c -> c.name().startsWith("academy.jre.java.awt.") || c.name().startsWith("academy.jre.javax.swing.")).reflectableMembers(m -> m.name().equals("<init>")).foundByName(); // academy.awt.Nothing
 		selectClasses(c -> c.name().endsWith("$Academy")).reflectablePublicMembers(); // the configs' implementations (ios/tools/Backport)
 		for (String n : new String[] {"java.lang.String", "java.lang.Object", "java.lang.Integer", "java.util.List", "java.util.ArrayList", "java.util.Set", "java.util.Map", "com.google.gson.reflect.TypeToken"}) {
 			selectClass(n).foundByName(); // named by a TypeToken (academy.web.Compat)
