@@ -24,7 +24,7 @@ The quickest spot at each level, from the engine's catch chances<ref name="fish"
 * '''One try every 5 game ticks''' ({{World|duration|5}} on this world). The fish you get is rolled from the option's fish that your level allows; the chance of a catch rises with level, and this world multiplies every skilling success chance by {{World|skill_success_multiplier}}.
 * '''Tools''': a small fishing net (shrimps, anchovies, later monkfish), a fishing rod and fishing bait (sardines, herring, pike), a fly fishing rod and feathers (trout, salmon), a big fishing net (mackerel, cod, bass), a lobster pot, a harpoon (tuna, swordfish, sharks). Bait and feathers are used up, so they stay in your backpack; the toolbelt holds every one of these tools, plus the barbarian rod, karambwan vessel and crayfish cage.
 * '''Spots move''' from time to time; when yours goes, look along the shore.
-* '''A batch of each catch''': every fish you catch comes as {{World|batch}}: one in your backpack, the rest noted beside it. Each fish earns its experience.
+* '''A batch of each catch''': every fish you catch comes as {{World|batch}}: one in your backpack, the rest noted beside it. Each fish earns its experience. With a full backpack and a noted stack of the fish in it you fish on, every catch noted.
 * The '''Fishing Guild''' tops this world's lists for many fish because its bank is close, but its door needs Fishing 68.
 
 == Skilling tasks and gear ==

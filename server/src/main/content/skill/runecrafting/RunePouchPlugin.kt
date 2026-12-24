@@ -29,6 +29,10 @@ class RunePouchPlugin : OptionHandler() {
         val rEssAmt = player.inventory.getAmount(Items.RUNE_ESSENCE_1436)
         val pEssAmt = player.inventory.getAmount(Items.PURE_ESSENCE_7936)
         var preferenceFlag = 0 //0 -> rune ess, 1 -> pure ess
+        if (option == "fill" && rEssAmt + pEssAmt == 0 && player.bank.isOpen && platform.scaling.Scaling.ultraPouch) { // academy
+            player.pouchManager.fillFromBank(node.id)
+            return true
+        }
         if(rEssAmt - pEssAmt == 0 && option == "fill") return true
         if(rEssAmt > pEssAmt) preferenceFlag = 0 else preferenceFlag = 1
 

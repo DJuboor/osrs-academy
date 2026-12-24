@@ -26,7 +26,7 @@ For comparison at 99 on Express: yews 5,916,630 an hour, maples 4,533,582, magic
 * '''One swing every 4 game ticks''' ({{World|duration|4}} on this world). A swing either gives a log or not; the chance rises with your level and your axe, and this world multiplies every skilling success chance by {{World|skill_success_multiplier}}.
 * '''Axes''' (Woodcutting level to use): bronze and iron 1, steel and black 6, mithril 21, adamant 31, rune 41, dragon 61. The game uses the best one you carry, counting the toolbelt.
 * '''Felling''': a normal or dead tree falls after every log; every other tree has a 1 in 8 chance to fall each log, so oaks, willows and up give several logs per tree. A felled tree grows back as its respawn says, or the next tick with "resources respawn at once" (this world: {{World|instant_resources}}).
-* '''A batch of logs''': every log you cut comes as {{World|batch}}: one in your backpack, the rest noted beside it. Each log earns its experience.
+* '''A batch of logs''': every log you cut comes as {{World|batch}}: one in your backpack, the rest noted beside it. Each log earns its experience. With a full backpack and a noted stack of the logs in it you cut on, every log noted.
 * '''Bird nests''': each log has a 1 in 282 chance of dropping a nest.
 
 == Skilling tasks and gear ==
