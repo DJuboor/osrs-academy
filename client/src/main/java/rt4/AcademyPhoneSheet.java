@@ -73,6 +73,11 @@ public final class AcademyPhoneSheet {
 		return typingLabel != null;
 	}
 
+	/** The typed line's middle on the canvas. */
+	static int typedLine() {
+		return sheetY + HEADER + ENTRY / 2;
+	}
+
 	private static void typedEnd() {
 		if (typingLabel == null) {
 			return;

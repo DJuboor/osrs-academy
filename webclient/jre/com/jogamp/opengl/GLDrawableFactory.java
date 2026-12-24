@@ -15,8 +15,8 @@ public final class GLDrawableFactory {
 		return new GLContext((JAWTWindow) surface);
 	}
 
-	/** A Mac's HD (rt4.AcademyOffscreen), which is never on here. */
-	public GLDrawable createOffscreenDrawable(AbstractGraphicsDevice device, GLCapabilitiesImmutable wanted, GLCapabilitiesChooser chooser, int w, int h) {
+	/** A Mac's HD off the screen (rt4.AcademyOffscreen), which the page never turns on. */
+	public GLDrawable createOffscreenDrawable(AbstractGraphicsDevice device, GLCapabilitiesImmutable capabilities, GLCapabilitiesChooser chooser, int w, int h) {
 		throw new UnsupportedOperationException();
 	}
 }

@@ -47,9 +47,19 @@ final class AcademyOffscreen {
 		fit(gl);
 	}
 
+	/** The picture's width or height for the game's. */
+	static int size(int game) {
+		return Math.max(1, (int) (game * GameShell.canvasScale + 0.5));
+	}
+
+	/** The framebuffer that stands for the screen. */
+	static int screen() {
+		return drawn[0];
+	}
+
 	/** The picture at the canvas's size on the screen, drawn to from here on. */
 	static void fit(GL2 gl) {
-		int w = Math.max(1, (int) (GlRenderer.canvasWidth * GameShell.canvasScale + 0.5)), h = Math.max(1, (int) (GlRenderer.canvasHeight * GameShell.canvasScale + 0.5));
+		int w = size(GlRenderer.canvasWidth), h = size(GlRenderer.canvasHeight);
 		if (w == width && h == height) {
 			return;
 		}
@@ -81,7 +91,7 @@ final class AcademyOffscreen {
 		}
 	}
 
-	/** The frame is drawn: it goes on the canvas, and into GlRenderer.pixelData at the game's own size (bottom row first). */
+	/** The frame is drawn: it goes on the canvas. */
 	static void present(GL2 gl) {
 		read(gl);
 		Graphics graphics = GameShell.canvas.getGraphics();
@@ -93,8 +103,20 @@ final class AcademyOffscreen {
 		fit(gl); // the canvas may have moved to a screen of another density
 	}
 
-	/** The frame as a picture, top row first. */
-	static BufferedImage read(GL2 gl) {
+	/** The frame into GlRenderer.pixelData, bottom row first. */
+	static void shot(GL2 gl) {
+		read(gl);
+		GlRenderer.shotWidth = width;
+		GlRenderer.shotHeight = height;
+		if (GlRenderer.pixelData == null || GlRenderer.pixelData.length != width * height) {
+			GlRenderer.pixelData = new int[width * height];
+		}
+		pixels.get(GlRenderer.pixelData);
+		pixels.rewind();
+	}
+
+	/** The frame into [image], top row first. */
+	private static void read(GL2 gl) {
 		gl.glBindFramebuffer(GL2.GL_READ_FRAMEBUFFER, drawn[0]);
 		if (samples > 0) {
 			gl.glBindFramebuffer(GL2.GL_DRAW_FRAMEBUFFER, plain[0]);
@@ -114,17 +136,6 @@ final class AcademyOffscreen {
 			pixels.get(rows, y * width, width);
 		}
 		pixels.rewind();
-		int gameW = GlRenderer.canvasWidth, gameH = GlRenderer.canvasHeight;
-		if (GlRenderer.pixelData == null || GlRenderer.pixelData.length != gameW * gameH) {
-			GlRenderer.pixelData = new int[gameW * gameH];
-		}
-		for (int y = 0; y < gameH; y++) {
-			int from = Math.min(height - 1, (int) ((gameH - 1 - y) * (long) height / gameH)) * width;
-			for (int x = 0; x < gameW; x++) {
-				GlRenderer.pixelData[y * gameW + x] = rows[from + (int) (x * (long) width / gameW)];
-			}
-		}
-		return image;
 	}
 
 	private AcademyOffscreen() {

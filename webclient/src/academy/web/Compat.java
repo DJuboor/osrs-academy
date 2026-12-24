@@ -140,8 +140,10 @@ public final class Compat {
 		return context instanceof ParameterizedType ? ((ParameterizedType) context).getActualTypeArguments() : new Type[] {Object.class, Object.class};
 	}
 
-	/** GlRenderer.readPixels after each frame of HD: a browser stops the card to read it, so only pixelData() does. */
+	/** GlRenderer.readPixels: only pixelData() reads the frame, of the game's own size. */
 	public static void unread() {
+		rt4.GlRenderer.shotWidth = rt4.GlRenderer.canvasWidth;
+		rt4.GlRenderer.shotHeight = rt4.GlRenderer.canvasHeight;
 	}
 
 	/** GlRenderer.pixelData: the frame as it is, bottom row first (a bug report's picture). */

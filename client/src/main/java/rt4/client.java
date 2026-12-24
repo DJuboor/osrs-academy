@@ -876,6 +876,7 @@ public final class client extends GameShell {
 				InterfaceList.rectangleDirty[w] = true;
 			}
 		}
+		AcademyGlUi.begin(); // academy: HD in Stretched Mode: the interface is drawn at the game's own size, then enlarged cleanly
 		if (gameState == 0) {
 			LoadingBarAwt.render(null, fullRedraw, mainLoadSecondaryText, mainLoadPercentage);
 		} else if (gameState == 5) {
@@ -913,6 +914,7 @@ public final class client extends GameShell {
 		if (!AcademyRejoin.covering()) {
 			AcademyRuneLite.drawOnTop(); // academy: RuneLite overlays over everything, the menu too
 		}
+		AcademyGlUi.end(); // academy: and the frame is whole
 		AcademyRejoin.framePresented(); // academy: HD's last picture before an update's restart
 		AcademyDriver.framePresented(); // academy: a test shot copies the finished frame here
 		AcademyPicture.framePresented(); // academy: the camera's picture of the bank

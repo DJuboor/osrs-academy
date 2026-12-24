@@ -177,8 +177,8 @@ public final class AcademyRejoin {
 			return;
 		}
 		GlRenderer.readPixels();
-		hdWidth = GlRenderer.canvasWidth;
-		hdHeight = GlRenderer.canvasHeight;
+		hdWidth = GlRenderer.shotWidth;
+		hdHeight = GlRenderer.shotHeight;
 		hdFrame = GlRenderer.pixelData.clone();
 	}
 

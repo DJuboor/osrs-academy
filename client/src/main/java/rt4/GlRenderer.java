@@ -29,6 +29,7 @@ public final class GlRenderer {
 	private static ByteBuffer pixelByteBuffer;
 	private static IntBuffer pixelIntBuffer;
 	public static int[] pixelData;
+	public static int shotWidth, shotHeight; // academy: pixelData's
 
 	@OriginalMember(owner = "client!tf", name = "c", descriptor = "F")
 	private static float projectionZScale;
@@ -205,12 +206,12 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "d", descriptor = "()V")
 	public static void swapBuffers() {
 		try {
+			AcademyGlUi.end(); // academy: Stretched Mode's interface laid over the world
 			if (AcademyOffscreen.ON) { // academy: a Mac's frame goes on the canvas as a picture
 				AcademyOffscreen.present(gl);
 				return;
 			}
 			drawable.swapBuffers();
-			readPixels();
 		} catch (@Pc(3) Exception ex) {
 		}
 	}
@@ -222,18 +223,22 @@ public final class GlRenderer {
 		pixelData = new int[width * height];
 	}
 
+	/** academy: the finished frame as the screen has it, into [pixelData] ([shotWidth] x [shotHeight], bottom row first); asked for by who wants one, before the swap. */
 	public static void readPixels() {
-		if (AcademyOffscreen.ON) { // academy
-			AcademyOffscreen.read(gl);
+		AcademyGlUi.end();
+		if (AcademyOffscreen.ON) {
+			AcademyOffscreen.shot(gl);
 			return;
 		}
+		shotWidth = AcademyGlUi.screenWidth();
+		shotHeight = AcademyGlUi.screenHeight();
 		// Ensure the pixel buffer is initialized with the correct size
-		if (pixelByteBuffer == null || pixelIntBuffer.capacity() != canvasWidth * canvasHeight) {
-			initializePixelBuffer(canvasWidth, canvasHeight);
+		if (pixelByteBuffer == null || pixelIntBuffer.capacity() != shotWidth * shotHeight) {
+			initializePixelBuffer(shotWidth, shotHeight);
 		}
 
 		// Read pixels into the direct ByteBuffer
-		gl.glReadPixels(0, 0, canvasWidth, canvasHeight, GL2.GL_BGRA,
+		gl.glReadPixels(0, 0, shotWidth, shotHeight, GL2.GL_BGRA,
 				GlRenderer.bigEndian ? GL2.GL_UNSIGNED_INT_8_8_8_8_REV : GL2.GL_UNSIGNED_BYTE,
 				pixelByteBuffer);
 
@@ -340,6 +345,7 @@ public final class GlRenderer {
 
 	@OriginalMember(owner = "client!tf", name = "h", descriptor = "()V")
 	public static void draw() {
+		AcademyGlUi.end(); // academy: a frame half drawn
 		if (AcademyOffscreen.ON) { // academy: its picture keeps the last frame
 			return;
 		}
@@ -354,8 +360,9 @@ public final class GlRenderer {
 		gl.glDisable(GL2.GL_BLEND);
 		gl.glDisable(GL2.GL_DEPTH_TEST);
 		gl.glDisable(GL2.GL_ALPHA_TEST);
-		gl.glRasterPos2i(0, 0);
-		gl.glCopyPixels(0, 0, canvasWidth, canvasHeight, GL2.GL_COLOR);
+		gl.glDisable(GL2.GL_SCISSOR_TEST);
+		gl.glWindowPos2i(0, 0);
+		gl.glCopyPixels(0, 0, AcademyGlUi.screenWidth(), AcademyGlUi.screenHeight(), GL2.GL_COLOR);
 		gl.glPopAttrib();
 		gl.glDrawBuffer(buffers[0]);
 		gl.glReadBuffer(buffers[1]);
@@ -401,6 +408,7 @@ public final class GlRenderer {
 		if (orthographicActive) {
 			return;
 		}
+		gl.glDisable(GL2.GL_MULTISAMPLE); // academy: letters, lines and sprites are whole pixels; smoothing smears a line over two rows
 		gl.glMatrixMode(GL2.GL_PROJECTION);		// Switch to the projection matrix so that we can manipulate how our scene is viewed
 		gl.glLoadIdentity();					// Reset the projection matrix to the identity matrix so that we don't get any artifacts (cleaning up)
 		gl.glOrtho(0, canvasWidth, 0, canvasHeight, -1.0D, 1.0D);
@@ -553,6 +561,7 @@ public final class GlRenderer {
 		context = null;
 		drawable = null;
 		LightingManager.destroy(); // LightingManager
+		AcademyGlUi.quit(); // academy
 		enabled = false;
 	}
 
@@ -577,6 +586,7 @@ public final class GlRenderer {
 		gl.glLoadIdentity();
 		setPerspectiveFrustum((float) screenLeft * NEAR_PLANE_SCALE, (float) screenRight * NEAR_PLANE_SCALE, (float) -screenBottom * NEAR_PLANE_SCALE, (float) -screenTop * NEAR_PLANE_SCALE, 50.0F, (float) GlobalConfig.VIEW_DISTANCE);
 		setViewportBounds(x, canvasHeight - y - height, width, height);
+		gl.glEnable(GL2.GL_MULTISAMPLE); // academy: off while flat things are drawn
 		gl.glMatrixMode(GL2.GL_MODELVIEW);
 		gl.glLoadIdentity();
 		gl.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
@@ -811,10 +821,16 @@ public final class GlRenderer {
 		resizeViewport();
 	}
 
+	/** academy: drawing goes to another picture, or back to the screen (AcademyGlUi): the views are set again, lines are a game pixel wide there. */
+	static void targetChanged() {
+		orthographicActive = false;
+		gl.glLineWidth((float) AcademyGlUi.scale());
+	}
+
 	@OriginalMember(owner = "client!gi", name = "b", descriptor = "()V")
 	private static void resizeViewport() {
-		gl.glViewport((int) (leftMargin * GameShell.canvasScale + GameShell.subpixelX), (int) (topMargin * GameShell.canvasScale + GameShell.subpixelY),
-			(int) (viewportWidth * GameShell.canvasScale + GameShell.subpixelX), (int) (viewportHeight * GameShell.canvasScale + GameShell.subpixelY));
+		gl.glViewport((int) (leftMargin * AcademyGlUi.scale() + GameShell.subpixelX), (int) (topMargin * AcademyGlUi.scale() + GameShell.subpixelY) + AcademyGlUi.bottom(),
+			(int) (viewportWidth * AcademyGlUi.scale() + GameShell.subpixelX), (int) (viewportHeight * AcademyGlUi.scale() + GameShell.subpixelY));
 	}
 
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(IIIIII)V")
@@ -830,6 +846,7 @@ public final class GlRenderer {
 		@Pc(37) float orthoScaleY = scale * (256.0F / (float) scaleY);
 		gl.glOrtho((float) left * orthoScaleX, (float) right * orthoScaleX, (float) -bottom * orthoScaleY, (float) -top * orthoScaleY, 50 - depthOffset, GlobalConfig.VIEW_DISTANCE - depthOffset);
 		setViewportBounds(0, 0, canvasWidth, canvasHeight);
+		gl.glEnable(GL2.GL_MULTISAMPLE); // academy: off while flat things are drawn
 		gl.glMatrixMode(GL2.GL_MODELVIEW);
 		gl.glLoadIdentity();
 		gl.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
