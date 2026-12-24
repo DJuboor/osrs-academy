@@ -395,13 +395,18 @@ public final class AcademyDriver {
 				});
 				return "ok";
 			}
-			case "wtype": { // type the rest of the line into the Swing component at window x y (a panel's text box)
+			case "wtype": { // type the rest of the line into the Swing component at window x y (a panel's text box); on a dropdown, the number of the entry to choose, from 0
 				int x = Integer.parseInt(a[1]), y = Integer.parseInt(a[2]);
 				String text = line.trim().split(" ", 4).length == 4 ? line.trim().split(" ", 4)[3] : "";
 				java.awt.Frame f = GameShell.frame;
 				java.awt.EventQueue.invokeAndWait(() -> {
 					java.awt.Component t = f.findComponentAt(x, y);
 					if (t == null) {
+						return;
+					}
+					java.awt.Component box = t instanceof javax.swing.JComboBox ? t : javax.swing.SwingUtilities.getAncestorOfClass(javax.swing.JComboBox.class, t);
+					if (box != null) {
+						((javax.swing.JComboBox<?>) box).setSelectedIndex(Integer.parseInt(text));
 						return;
 					}
 					t.requestFocusInWindow();
