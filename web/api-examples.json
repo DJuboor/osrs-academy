@@ -834,7 +834,7 @@
    },
    "ask": {
     "args": {
-     "text": "Sell the 400 iron bars, or keep them?"
+     "question": "Sell the 400 iron bars, or keep them?"
     }
    },
    "copilot_wait": {

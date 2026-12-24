@@ -631,7 +631,7 @@ class PlayerMcpTest {
         assertTrue(listed.all { (it["about"] as String).let { a -> a.length > 8 && a.endsWith(".") && ". " !in a } }, listed.toString())
         // with each one's arguments as tools/list has them, and the reference's example calls (web/api-examples.json) are calls it takes
         val input = listed.associate { it["name"] to it["input"] as Map<*, *> }
-        tools.forEach { assertEquals(JSONValue.toJSONString(it["inputSchema"]), JSONValue.toJSONString(input[it["name"]]), it["name"].toString()) }
+        tools.forEach { assertEquals(it["inputSchema"], JSONValue.parse(JSONValue.toJSONString(input[it["name"]])), it["name"].toString()) }
         val examples = (JSONValue.parse(java.io.File("../web/api-examples.json").readText()) as List<*>).flatMap { ((it as Map<*, *>)["tools"] as Map<*, *>).entries }
         for ((name, example) in examples) {
             val given = ((example as Map<*, *>)["args"] as Map<*, *>).keys

@@ -815,12 +815,13 @@ object PlayerMcp {
     }
 
     /** GET /mcp/tools (public: it names what any player's AI may call, nothing of a player): each tool a token reaches,
-     *  in the allowlist's order with the AI's own first, by its name, its description (and that's first sentence alone), its arguments as
-     *  tools/list gives them, and whether it only looks (and so also works while the person plays). The website's AI page
+     *  in the allowlist's order with the account's and the AI's own first, by its name, its description (`about`: the first
+     *  sentence of it), its arguments as tools/list gives them, and whether it only looks (and so also works while the person plays). The website's AI page
      *  and its tool reference (/docs) are made from it. */
-    fun catalogue(): List<Map<String, Any>> = (mine + fleet + TOOLS.mapNotNull { n -> Tools.all.find { it.name == n } }).map { t ->
+    fun catalogue(): List<Map<String, Any>> = (fleet.map { it to fleetSpec(it) } + (mine + TOOLS.mapNotNull { n -> Tools.all.find { it.name == n } }).map { it to spec(it) }).map { (t, shown) ->
         val first = t.description.substringBefore(". ").trimEnd('.')
-        mapOf("name" to t.name, "about" to "$first.", "description" to t.description, "input" to (if (t in fleet) fleetSpec(t) else spec(t))["inputSchema"]!!, "looks" to (t.name in LOOKS || t.name == "advise" || t.name == "say" || t.name == "characters")) +
+        mapOf("name" to t.name, "about" to "$first.", "description" to t.description, "input" to shown["inputSchema"]!!,
+            "looks" to (t.name in LOOKS || t.name == "advise" || t.name == "say" || t.name == "characters")) +
             (if (t.name in QUESTING) mapOf("world" to "quest") else if (t.name in BETA) mapOf("world" to "beta") else emptyMap())
     }
 
