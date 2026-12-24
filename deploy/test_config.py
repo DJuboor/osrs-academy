@@ -1217,5 +1217,7 @@ def test_the_browser_client_is_served_only_where_web_play_is_on(tmp_path):
     w5 = sites.split("w5.play.example.org {")[1]
     assert "reverse_proxy 127.0.0.1:53599\n" in w5 and "header Origin https://play.example.org\n" in w5 and "PUT" in w5
     assert "respond @operator 403" in w5 and "X-Academy-Token" not in w5.split("Access-Control-Allow-Headers")[1].split("\n")[0]
+    # and the website links it, and has no word of it where it is off
+    assert (config.web_config(on)["links"]["play"], config.web_config(off)["links"]["play"]) == ("https://play.example.org/", "")
     # and the client it configures dials each world's own name
     assert config.web_client(on)["wire"] == "wss://w{world}.play.example.org/wire" and config.web_client(on)["world"] == 6

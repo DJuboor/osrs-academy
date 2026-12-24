@@ -1113,10 +1113,11 @@ def client_address(peer: str, forwarded: str | None) -> str:
     return grouped(ip)
 
 
-def ai_form(text: str, ai_play: bool) -> str:
+def ai_form(text: str, ai_play: bool, name: str = "ai") -> str:
     """[text] in its form for AI play on or off: what is between <!--ai--> and <!--/ai--> is AI play's and goes while it
-    is off, what is between <!--noai--> and <!--/noai--> is the page's word for it then and goes while it is on."""
-    gone, kept = ("noai", "ai") if ai_play else ("ai", "noai")
+    is off, what is between <!--noai--> and <!--/noai--> is the page's word for it then and goes while it is on. The
+    browser client's words go the same way, by [name] play."""
+    gone, kept = ("no" + name, name) if ai_play else (name, "no" + name)
     text = re.sub(rf"<!--{gone}-->.*?<!--/{gone}-->", "", text, flags=re.S)
     return text.replace(f"<!--{kept}-->", "").replace(f"<!--/{kept}-->", "")
 
@@ -2167,6 +2168,7 @@ class Handler(BaseHTTPRequestHandler):
                          "ai.mcp": html.escape(mcp), "ai.connect": html.escape(mcp.removesuffix("/mcp") + "/connect" if mcp else "")})
         body = "\0doc\0" if doc else (s.part("pages", f"{name}.html") / f"{name}.html").read_text()
         text = (s.part("pages", "shell.html") / "shell.html").read_text().replace("{{body}}", body)
+        text = ai_form(text, bool(s.links.get("play")), "play")
         text = unlinked(ai_form(re.sub(r"\{\{([a-z.]+)\}\}", lambda m: fill.get(m[1], ""), text), s.ai_play), s.hidden)
         if doc:
             text = text.replace("\0doc\0", doc[1])
