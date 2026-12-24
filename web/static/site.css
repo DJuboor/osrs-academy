@@ -599,8 +599,6 @@ button.copy.icon:hover { border-color: var(--yellow); }
 
 /* ---- the holiday event on the home page: the holiday's login art behind it, a string of lights, and its shapes drifting by ---- */
 .event { text-align: center; overflow: hidden; }
-.event.quiet { padding: 8px 12px; }
-.event.quiet p { margin: 4px 0 2px; }
 .event.on { --shapes: 4; padding: 34px 20px 18px; }
 .event.on::before { background: linear-gradient(var(--veil), var(--veil2) var(--deep, 270px)), var(--art) center var(--at, 0px) / max(100%, 765px) auto no-repeat; background-blend-mode: normal; }
 .event.halloween { --at: -110px; --deep: 185px; --art: url(/static/event-halloween.jpg); --shape: url(/static/event-halloween.png); --veil: rgba(74, 16, 104, 0.62); --veil2: rgb(66, 26, 4); --hot: #ff9a2e; --a: #ff7a00; --b: #a64dff; --c: #59d83a; --d: #ffd23c; }
