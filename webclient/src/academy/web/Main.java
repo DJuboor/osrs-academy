@@ -23,7 +23,7 @@ import org.teavm.jso.JSObject;
 public final class Main {
 	@JSFunctor
 	interface Input extends JSObject {
-		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on), 6 a finger (Touch.on), 7 a button of the phone's strip, 8 the phone's keyboard (up), 9 one of its keys (code, char). */
+		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on), 6 a finger (Touch.on), 7 a button of the phone's strip, 8 the phone's keyboard (up), 9 one of its keys (code, char), 10 the picture over a page loaded anew is dismissed. */
 		void on(int kind, int a, int b, int c, int d, int e, int f);
 	}
 
@@ -118,11 +118,55 @@ public final class Main {
 			playing = true;
 			rest();
 		}
+		if (covered) {
+			uncover();
+		}
 		Later<Boolean> now = last = new Later<>();
 		shown(() -> new Thread(() -> now.set(true)).start());
 	}
 
 	private static boolean playing;
+
+	@JSFunctor
+	interface Answer extends JSObject {
+		void on(boolean yes);
+	}
+
+	@JSBody(params = {"account", "character", "world", "stays"}, script = "academyAnew.go(account, character, world).then(stays, function(e) { console.error(e); stays(false); });")
+	private static native void anew(String account, String character, String world, Answer stays);
+
+	@JSBody(params = "what", script = "return academyAnew.was ? academyAnew.was[what] : null;")
+	private static native String was(String what);
+
+	@JSBody(script = "academyAnew.end();")
+	private static native void arrived();
+
+	private static boolean covered; // this page was loaded anew under a player (page.js academyAnew): its picture of their game is over the client
+	private static int ready;
+
+	/** That picture goes once the game has been drawn under it with its interface there, or the login has come to nothing. */
+	private static void uncover() {
+		int state = rt4.client.gameState;
+		ready = state == 30 && rt4.InterfaceList.topLevelInterface != -1 ? ready + 1 : 0;
+		if (ready > 10 || state == 1000 || state == 10 && !rt4.AcademyLogin.resuming()) {
+			covered = false;
+			arrived();
+			rt4.AcademyRejoin.uncoveredByPage();
+		}
+	}
+
+	/** The login the page before this one left (page.js academyAnew), for the client to pick up as after a desktop's relaunch. */
+	private static void resume() {
+		if (was("account") == null) {
+			return;
+		}
+		rt4.AcademyRelaunch.Handoff h = new rt4.AcademyRelaunch.Handoff();
+		h.account = was("account");
+		h.character = was("character");
+		h.world = Integer.parseInt(was("world"));
+		rt4.AcademyUpdate.handoff = h;
+		covered = rt4.AcademyRejoin.pageCovers = true;
+	}
 
 	/** In the game: the rest of its cache is fetched, which someone who only looks at the title screen never needs. */
 	@JSBody(script = "academyCache.rest();")
@@ -198,6 +242,11 @@ public final class Main {
 		if (kind == 3) {
 			width = a;
 			height = b;
+			return;
+		}
+		if (kind == 10) {
+			covered = false;
+			rt4.AcademyRuneLite.clientThreadLater(rt4.AcademyLogin::forgetResume);
 			return;
 		}
 		Canvas game = (Canvas) rt4.GameShell.canvas;
@@ -279,6 +328,12 @@ public final class Main {
 			Touch.start(Double.parseDouble(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
 		}
 		listen((k, a, b, c, d, e, f) -> new Thread(() -> input(k, a, b, c, d, e, f)).start(), Touch::ask, (kind, text) -> new Thread(() -> report(kind, text)).start());
+		rt4.AcademyRejoin.anew = who -> {
+			Later<Boolean> stays = new Later<>();
+			anew(who[0], who[1], who[2], yes -> new Thread(() -> stays.set(yes)).start());
+			return stays.get(); // never comes when the page goes
+		};
+		resume();
 		System.out.println("academy.web: files in place, starting the client");
 		rt4.client.main(new String[] {"--config", "/client/config.json"});
 	}
