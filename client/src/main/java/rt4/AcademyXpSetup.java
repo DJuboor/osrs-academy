@@ -198,7 +198,7 @@ public final class AcademyXpSetup {
 			int ry = dropY + 1 + k * ROW, value = k;
 			boolean hover = in(mx, my, dropX + 1, ry, dropW - 2, ROW);
 			if (hover) {
-				SoftwareRaster.fillRect(x0 + dropX + 1, y0 + ry, dropW - 2, ROW, FIELD_OVER);
+				AcademyDraw.fillRect(x0 + dropX + 1, y0 + ry, dropW - 2, ROW, FIELD_OVER);
 			}
 			text(Fonts.p11Full, c.names[k], dropX + 5, ry + 12, k == current ? YELLOW : hover ? WHITE : ORANGE);
 			hit(dropX + 1, ry, dropW - 2, ROW, () -> {
@@ -247,20 +247,20 @@ public final class AcademyXpSetup {
 		}
 	}
 
-	private static final java.util.Map<Integer, Sprite> sprites = new java.util.HashMap<>();
+	private static final java.util.Map<Integer, SoftwareSprite> sprites = new java.util.HashMap<>();
 
 	private static Sprite loaded(int id) {
-		return sprites.computeIfAbsent(id, k -> SpriteLoader.loadSoftwareSprite(0, InterfaceList.spriteProvider, k));
+		return AcademyDraw.sprite(sprites.computeIfAbsent(id, k -> SpriteLoader.loadSoftwareSprite(0, InterfaceList.spriteProvider, k)));
 	}
 
 	/** A value's box, as All Settings' (a black edge, a lighter inner top and left). */
 	private static void field(int x, int y, int w, int h, int fill) {
 		x += x0;
 		y += y0;
-		SoftwareRaster.fillRect(x, y, w, h, fill);
-		SoftwareRaster.drawRect(x, y, w, h, EDGE);
-		SoftwareRaster.drawHorizontalLine(x + 1, y + 1, w - 2, FIELD_LIGHT);
-		SoftwareRaster.drawVerticalLine(x + 1, y + 1, h - 2, FIELD_LIGHT);
+		AcademyDraw.fillRect(x, y, w, h, fill);
+		AcademyDraw.drawRect(x, y, w, h, EDGE);
+		AcademyDraw.drawHorizontalLine(x + 1, y + 1, w - 2, FIELD_LIGHT);
+		AcademyDraw.drawVerticalLine(x + 1, y + 1, h - 2, FIELD_LIGHT);
 	}
 
 	private static void text(Font f, String s, int x, int y, int colour) {

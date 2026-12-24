@@ -2236,7 +2236,7 @@ public final class AcademyLogin {
 	}
 
 	/** The HD window mode the login screen left for software (it draws only there), restored at the next login; 0 when none. */
-	private static int hdMode;
+	static int hdMode;
 
 	/** In HD (a logout, a start in HD): to software, as ::wm0 and the test client's "hd off" switch, remembering the mode. */
 	private static void leaveHd() {
@@ -2249,7 +2249,7 @@ public final class AcademyLogin {
 	static void loggedIn() {
 		resume = null; // the login a client update interrupted is back in: the next logout stays one
 		AcademyRejoin.stop();
-		if (hdMode == 0 || GlRenderer.enabled) {
+		if (AcademyHd.loggedIn() || hdMode == 0 || GlRenderer.enabled) {
 			return;
 		}
 		int mode = hdMode;

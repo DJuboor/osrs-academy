@@ -195,6 +195,9 @@ public final class ScriptRunner {
 				}
 			}
 			viewportZoom = zoom * height / 334;
+			if (GameShell.canvasHeight > 503) {
+				viewportZoom = Math.min(viewportZoom, 256); // academy: a taller window shows more, as in software (512 pixels to a unit), not the same larger
+			}
 		}
 		viewportWidth = (short) width;
 		viewportHeight = (short) height;

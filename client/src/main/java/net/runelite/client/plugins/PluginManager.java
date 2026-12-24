@@ -113,6 +113,7 @@ public class PluginManager
 		net.runelite.client.plugins.escclose.EscClosePlugin.class,
 		net.runelite.client.plugins.stretchedmode.StretchedModePlugin.class, // academy: RuneLite's Stretched Mode (rt4.AcademyStretch)
 		net.runelite.client.plugins.unlockfps.UnlockFpsPlugin.class, // academy: Unlock FPS (rt4.AcademyFps)
+		net.runelite.client.plugins.hd.HdPlugin.class, // academy: HD, in the place of RuneLite's GPU (rt4.AcademyHd)
 		net.runelite.client.plugins.camera.CameraPlugin.class, // academy: RuneLite's Camera (rt4.AcademyCamera)
 		net.runelite.client.plugins.interfacedebug.InterfaceDebugPlugin.class,
 		net.runelite.client.plugins.overheaddebug.OverheadDebugPlugin.class,

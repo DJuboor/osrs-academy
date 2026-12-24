@@ -85,6 +85,7 @@ public class GlSprite extends Sprite {
 		GlRenderer.setTextureId(clipMask.textureId);
 		clipMask.setTextureFilter(1);
 		@Pc(11) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		gl.glActiveTexture(GL2.GL_TEXTURE1);
@@ -125,6 +126,7 @@ public class GlSprite extends Sprite {
 	public final void renderTiledAlpha(@OriginalArg(0) int x, @OriginalArg(1) int y, @OriginalArg(2) int alpha, @OriginalArg(3) int tilesX, @OriginalArg(4) int tilesY) {
 		GlRenderer.begin2DModulateAlt();
 		@Pc(2) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		@Pc(16) float texU = (float) this.width / (float) this.powerOfTwoWidth;
@@ -158,6 +160,7 @@ public class GlSprite extends Sprite {
 		GlRenderer.setTextureId(clipMask.textureId);
 		clipMask.setTextureFilter(1);
 		@Pc(11) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		if (GlobalConfig.BILINEAR_MINIMAP) {
 			this.setTextureFilter(2);
@@ -217,6 +220,7 @@ public class GlSprite extends Sprite {
 		@Pc(5) int drawX = x + this.xOffset;
 		@Pc(10) int drawY = y + this.yOffset;
 		@Pc(12) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		gl.glTranslatef((float) drawX, (float) (GlRenderer.canvasHeight - drawY), 0.0F);
@@ -242,6 +246,7 @@ public class GlSprite extends Sprite {
 		@Pc(5) int drawX = x + this.xOffset;
 		@Pc(10) int drawY = y + this.yOffset;
 		@Pc(12) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		gl.glTranslatef((float) drawX, (float) (GlRenderer.canvasHeight - drawY), 0.0F);
@@ -253,6 +258,7 @@ public class GlSprite extends Sprite {
 	public final void renderRotatedFixed(@OriginalArg(2) int centerX, @OriginalArg(3) int centerY, @OriginalArg(4) int angle) {
 		GlRenderer.begin2DReplace();
 		@Pc(2) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(2);
 		@Pc(15) int originX = 240 - (this.xOffset << 4);
@@ -297,6 +303,7 @@ public class GlSprite extends Sprite {
 			destHeight = ((srcHeight << 16) + scaleY - srcOffY - 1) / scaleY;
 		}
 		@Pc(123) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(2);
 		@Pc(132) float left = (float) x;
@@ -324,11 +331,24 @@ public class GlSprite extends Sprite {
 		@Pc(5) int drawX = x + this.xOffset;
 		@Pc(10) int drawY = y + this.yOffset;
 		@Pc(12) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		gl.glTranslatef((float) drawX, (float) (GlRenderer.canvasHeight - drawY), 0.0F);
 		gl.glCallList(this.displayListId);
 		gl.glLoadIdentity();
+	}
+
+	/** academy: made again where the HD session it was made in is over (a logout, HD off and on): its texture went with it. */
+	private void fresh() {
+		if (this.contextId != GlCleaner.contextId) {
+			this.textureId = -1;
+			this.displayListId = -1;
+			this.textureDataSize = 0;
+			this.filterMode = 0;
+			this.uploadPixels(this.pixels);
+			this.compileDisplayList();
+		}
 	}
 
 	@OriginalMember(owner = "client!cf", name = "finalize", descriptor = "()V")
@@ -351,6 +371,7 @@ public class GlSprite extends Sprite {
 	protected final void drawRotatedScaled(@OriginalArg(0) int pivotX, @OriginalArg(1) int pivotY, @OriginalArg(2) int centerX, @OriginalArg(3) int centerY, @OriginalArg(4) int angle, @OriginalArg(5) int scale) {
 		GlRenderer.begin2DReplace();
 		@Pc(2) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		@Pc(15) int originX = pivotX - (this.xOffset << 4);
@@ -398,6 +419,7 @@ public class GlSprite extends Sprite {
 			destHeight = ((srcHeight << 16) + scaleY - srcOffY - 1) / scaleY;
 		}
 		@Pc(123) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		@Pc(132) float left = (float) x;
@@ -424,6 +446,7 @@ public class GlSprite extends Sprite {
 	public final void renderTiled(@OriginalArg(0) int x, @OriginalArg(1) int y, @OriginalArg(2) int tilesX, @OriginalArg(3) int tilesY) {
 		GlRenderer.begin2DReplace();
 		@Pc(2) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		@Pc(16) float texU = (float) this.width / (float) this.powerOfTwoWidth;
@@ -489,6 +512,7 @@ public class GlSprite extends Sprite {
 		@Pc(5) int drawX = x + this.xOffset;
 		@Pc(10) int drawY = y + this.yOffset;
 		@Pc(12) GL2 gl = GlRenderer.gl;
+		this.fresh();
 		GlRenderer.setTextureId(this.textureId);
 		this.setTextureFilter(1);
 		gl.glColor4f(1.0F, 1.0F, 1.0F, (float) alpha / 256.0F);

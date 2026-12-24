@@ -383,7 +383,7 @@ function academyInput(input, ask, said) {
   };
   addEventListener("resize", size);
   academyWindow.resize = size;
-  window.academyHdSwitch = (on) => input(5, on ? 1 : 0, 0, 0, 0, 0, 0); // no player's switch: the desktop client has none either
+  window.academyHdSwitch = (on) => input(5, on ? 1 : 0, 0, 0, 0, 0, 0); // for a test: a player's switch is the HD plugin
   addEventListener("focus", () => input(4, 1, 0, 0, 0, 0, 0));
   addEventListener("blur", () => input(4, 0, 0, 0, 0, 0, 0));
   let paste = null; // Ctrl+V waits for the page's paste event, which alone may see the clipboard

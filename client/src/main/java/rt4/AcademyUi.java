@@ -71,6 +71,7 @@ public final class AcademyUi {
 						for (int[] pair : CHAT_SCROLLBAR) {
 							if (c != null && c.spriteId == pair[0]) {
 								c.spriteId = pair[1];
+								c.hasAlpha = false; // the see-through one's, by which HD drew these faint
 							}
 						}
 					}

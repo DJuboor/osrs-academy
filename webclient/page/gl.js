@@ -38,6 +38,7 @@ function academyGlOn(c) {
   // ---- what is drawn to: a picture of our own, so that a frame stays when the page has taken it, and with it the samples asked for
   let W = 1, H = 1, samples = 0;
   const target = c.createFramebuffer(), colour = c.createRenderbuffer(), depth = c.createRenderbuffer();
+  const plain = c.createFramebuffer(), plainColour = c.createRenderbuffer(); // the samples made one: WebGL copies samples only to a picture of the same format, which the canvas is not
   function size(w, h, s) {
     if (w === W && h === H && s === samples) return;
     [W, H, samples] = [w, h, s];
@@ -48,11 +49,26 @@ function academyGlOn(c) {
     c.bindFramebuffer(c.FRAMEBUFFER, target);
     c.framebufferRenderbuffer(c.FRAMEBUFFER, c.COLOR_ATTACHMENT0, c.RENDERBUFFER, colour);
     c.framebufferRenderbuffer(c.FRAMEBUFFER, c.DEPTH_ATTACHMENT, c.RENDERBUFFER, depth);
+    if (!s) return;
+    c.bindRenderbuffer(c.RENDERBUFFER, plainColour);
+    c.renderbufferStorage(c.RENDERBUFFER, c.RGBA8, w, h);
+    c.bindFramebuffer(c.FRAMEBUFFER, plain);
+    c.framebufferRenderbuffer(c.FRAMEBUFFER, c.COLOR_ATTACHMENT0, c.RENDERBUFFER, plainColour);
+    c.bindFramebuffer(c.FRAMEBUFFER, target);
+  }
+  function resolve() { // READ_FRAMEBUFFER: a picture without samples
+    c.bindFramebuffer(c.READ_FRAMEBUFFER, target);
+    if (!samples) return;
+    c.bindFramebuffer(c.DRAW_FRAMEBUFFER, plain);
+    if (caps.get(c.SCISSOR_TEST)) c.disable(c.SCISSOR_TEST);
+    c.blitFramebuffer(0, 0, W, H, 0, 0, W, H, c.COLOR_BUFFER_BIT, c.NEAREST);
+    if (caps.get(c.SCISSOR_TEST)) c.enable(c.SCISSOR_TEST);
+    c.bindFramebuffer(c.READ_FRAMEBUFFER, plain);
   }
   function show() {
     flush();
     if (glCanvas.width !== W || glCanvas.height !== H) { glCanvas.width = W; glCanvas.height = H; }
-    c.bindFramebuffer(c.READ_FRAMEBUFFER, target);
+    resolve();
     c.bindFramebuffer(c.DRAW_FRAMEBUFFER, null);
     if (caps.get(c.SCISSOR_TEST)) c.disable(c.SCISSOR_TEST);
     c.blitFramebuffer(0, 0, W, H, 0, 0, W, H, c.COLOR_BUFFER_BIT, c.NEAREST);
@@ -556,6 +572,8 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
       for (const b of [stream, flatBuffer]) c.deleteBuffer(b);
       c.deleteTexture(blit.texture);
       c.deleteFramebuffer(target);
+      c.deleteFramebuffer(plain);
+      c.deleteRenderbuffer(plainColour);
       c.deleteRenderbuffer(colour);
       c.deleteRenderbuffer(depth);
       for (const [k, is] of caps) if (is) c.disable(k);
