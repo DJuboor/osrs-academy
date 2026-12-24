@@ -43,8 +43,6 @@ import {
     createNpcProgram,
 } from "./shaders/Shaders";
 
-/** academy: the first row of map squares past the surface (caves, instances and minigame arenas lie beyond). */
-const SURFACE_END = 64;
 const MAX_TEXTURES = 2048;
 const TEXTURE_SIZE = 128;
 
@@ -869,9 +867,11 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
 
     /** academy: the sky as the client clears it, the fog colour of the camera's map square (academy/Sky.ts). */
     private academySky(mapX: number, mapY: number): void {
-        // a replay's arena drawn alone: its own sky wherever the camera stands
-        const room = this.mapManager.academyRoom;
-        if (room && !room.has((mapX << 8) | mapY)) [mapX, mapY] = [[...room][0] >> 8, [...room][0] & 0xff];
+        // a replay's arena is drawn alone, on black
+        if (this.mapManager.academyRoom) {
+            this.academySkySquare = -1;
+            return this.setSkyColor(0, 0, 0);
+        }
         const square = (mapX << 8) | mapY;
         if (square === this.academySkySquare) return;
         this.academySkySquare = square;
@@ -887,8 +887,6 @@ export class WebGLMapViewerRenderer extends MapViewerRenderer<WebGLMapSquare> {
             rgb = data ? fogOf(data) : DEFAULT_FOG;
             this.academyFogs.set((mapX << 8) | mapY, rgb);
         }
-        // academy: about an arena off the surface there is nothing: black, not the open air's default
-        if (this.mapManager.academyRoom && rgb === DEFAULT_FOG && mapY >= SURFACE_END) rgb = 0;
         this.setSkyColor((rgb >> 16) & 0xff, (rgb >> 8) & 0xff, rgb & 0xff);
     }
 

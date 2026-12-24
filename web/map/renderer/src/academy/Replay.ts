@@ -7,7 +7,7 @@
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
 import { AUTO_RENDER_DISTANCE_BASE, AUTO_RENDER_DISTANCE_PER_HEIGHT } from "../mapviewer/MapViewerRenderer";
 import { arenaOf } from "./Arena";
-import { clayPiece, emptyRooms, followZoom, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { clayPiece, dealer, emptyRooms, followZoom, onFloor, onSceneTap, openPassages, throughFloor, used, withFalls } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
 import { MapViewer } from "../mapviewer/MapViewer";
@@ -360,9 +360,7 @@ export function events(frames: Frame[], kitAt: (Kit | null)[][], names: string[]
             const was = kitAt[i - 1][s],
                 now = kitAt[i][s];
             if (!was || !now || was === now) continue;
-            const gone = (was.inventory || []).filter(
-                (x) => !(now.inventory || []).some((y) => y.slot === x.slot && y.id === x.id),
-            );
+            const gone = used(was, now);
             const food = gone.filter((x) => !potion(x.name));
             if ((now.food ?? 0) < (was.food ?? 0))
                 out.push({
@@ -971,21 +969,7 @@ export class Replay {
             const dealt = new Map<string, number[]>();
             for (const e of all) {
                 if (!e.hits?.length) continue;
-                // who hit them: one fighting them, else the one they fight, else (two fighters) the other
-                const by =
-                    all.find(
-                        (o) =>
-                            o !== e &&
-                            (key(o.target) === key(e.n) ||
-                                (e.name && key(o.target) === key(e.name))),
-                    ) ??
-                    all.find(
-                        (o) =>
-                            o !== e &&
-                            (key(e.target) === key(o.n) ||
-                                (o.name && key(e.target) === key(o.name))),
-                    ) ??
-                    (all.length === 2 ? all.find((o) => o !== e) : undefined);
+                const by = dealer(e, all);
                 if (!by) continue;
                 // Zuk's blast lands four ticks after he throws it: any other loss before him is the fighter's own ruby bolt's
                 if (by.id === ZUK.npc && !this.frames[i - ZUK.lands]?.n?.some((o) => o.n === by.n && o.anim === ZUK.blast)) continue;

@@ -1,3 +1,5 @@
+import { key } from "./Partner";
+
 /** Bits 0..3 mirror the map's four model planes. An explicit selection survives camera changes. */
 export function throughFloor(top: number): number {
     return (1 << (top + 1)) - 1;
@@ -97,4 +99,30 @@ export function emptyRooms(frames: {e: unknown[]; p?: unknown[] | null}[], visib
  *  in fine units, scaled and kept from 4 tiles to 100 (an arena whole on a phone held upright). */
 export function followZoom(zoom: number, pitch: number, wheel: number): number {
     return Math.min(Math.max((zoom - 3 * pitch) * Math.exp(wheel * 0.0015), 4 * 128), 100 * 128) + 3 * pitch;
+}
+
+/** The rocky support's NPC, scenery that is struck and strikes nobody. */
+const SUPPORT = 9018;
+
+interface Fighting { n: string; id?: number; name?: string; target?: string | null }
+
+/** Who hit [e], of a tick's [all]: one fighting them, else the one they fight, else the only other (of two, or the one
+ *  fighter of a cave, whose barrage strikes round its target). */
+export function dealer<T extends Fighting>(e: T, all: T[]): T | undefined {
+    const others = all.filter((o) => o !== e && o.id !== SUPPORT);
+    const at = (o: T, v: T) => key(o.target) === key(v.n) || (!!v.name && key(o.target) === key(v.name));
+    const fighters = others.filter((o) => o.id == null);
+    return (
+        others.find((o) => at(o, e)) ??
+        others.find((o) => at(e, o)) ??
+        (all.length === 2 ? others[0] : e.id != null && fighters.length === 1 && all.some((o) => o.id === SUPPORT) ? fighters[0] : undefined)
+    );
+}
+
+interface Pack { inventory?: { slot?: number; id: number; name: string }[]; equipment?: Record<string, { id: number } | null> }
+
+/** What left the pack in a tick, of a kit [was] and [now]: eaten or drunk, not what was put on. */
+export function used(was: Pack, now: Pack) {
+    const worn = new Set(Object.values(now.equipment ?? {}).map((x) => x?.id));
+    return (was.inventory ?? []).filter((x) => !worn.has(x.id) && !(now.inventory ?? []).some((y) => y.slot === x.slot && y.id === x.id));
 }

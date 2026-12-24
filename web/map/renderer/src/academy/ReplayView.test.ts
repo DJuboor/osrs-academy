@@ -1,4 +1,4 @@
-import { followZoom, emptyRooms, clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor } from "./ReplayView";
+import { dealer, followZoom, emptyRooms, clayPiece, withFalls, onFloor, onSceneTap, openPassages, throughFloor, used } from "./ReplayView";
 
 test("each castle selection keeps every supporting floor", () => {
     expect([0, 1, 2, 3].map(throughFloor)).toEqual([1, 3, 7, 15]);
@@ -90,4 +90,17 @@ test("a pinch scales a followed player's camera from close in to the whole room"
     expect(tiles(followZoom(600, -300, pinch(0.5)))).toBeCloseTo(tiles(600) * 2, 0);
     expect(tiles(followZoom(600, -300, pinch(20)))).toBeCloseTo(4);
     expect(tiles(followZoom(600, -300, pinch(0.05)))).toBeCloseTo(100);
+});
+
+test("a nibbler struck at a support is the fighter's hit, not the support's", () => {
+    const [ada, support] = [{ n: "Ada", target: "#3" }, { n: "#1", id: 9018, name: "Rocky support" }];
+    const nibbler = { n: "#2", id: 9005, name: "Jal-Nib", target: "#1" };
+    expect(dealer(nibbler, [ada, support, nibbler])).toBe(ada);
+    expect(dealer(support, [ada, support, nibbler])).toBe(nibbler);
+});
+
+test("a set put on in the tick of a shark is not eaten with it", () => {
+    const [shark, plate] = [{ slot: 1, id: 385, name: "Shark" }, { slot: 2, id: 11724, name: "Bandos chestplate" }];
+    const robe = { slot: 2, id: 6916, name: "Infinity top" };
+    expect(used({ inventory: [shark, plate], equipment: { body: robe } }, { inventory: [robe], equipment: { body: plate } })).toEqual([shark]);
 });
