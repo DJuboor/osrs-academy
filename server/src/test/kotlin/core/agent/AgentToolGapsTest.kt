@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -1299,6 +1300,28 @@ class AgentToolGapsTest {
             while (!s.done.isDone && System.currentTimeMillis() < end + 5000) { Agents.tick(); Thread.sleep(5) } // its record is written on the game thread
             assertEquals(1L, platform.agent.Fights.record(p)["Cow"]?.get("sessions"))
         }
+    }
+
+    /** Where the game allows one fight at a time, a session passes the nearest one that is another's for a free one
+     *  behind it, and with none free it waits: fifteen refused clicks on the nearest ended it. */
+    @Test fun aFightSessionLeavesAnothersFightAlone() {
+        object : InteractionListener {
+            override fun defineListeners() { on(org.rs09.consts.NPCs.COW_81, core.game.interaction.IntType.NPC, "attack") { pl, n -> pl.properties.combatPulse.attack(n); true } }
+        }.defineListeners()
+        agent("gapbusy").use { p -> TestUtils.getMockPlayer("gapbusy2").use { rival ->
+            core.game.world.map.RegionManager.getLocalNPCs(p.location, 15).filter { it.id == org.rs09.consts.NPCs.COW_81 }.forEach { it.clear() } // another test's
+            val (near, far) = (1..2).map { NPC.create(org.rs09.consts.NPCs.COW_81, p.location.transform(it, 0, 0)).also { c -> c.init(); c.isWalks = false; c.isRespawn = false } }
+            fun busy(n: NPC) { n.setAttribute("combat-attacker", rival); n.setAttribute("combat-time", platform.clock.GameClock.millis() + 600_000) }
+            busy(near)
+            val s = platform.agent.Fights.start("gapbusy", "Cow", platform.agent.Fights.Until(1, null, null, false))
+            fun run(ticks: Int) = repeat(ticks) { if (s.ended == null) { Agents.tick(); TestUtils.advanceTicks(1, false); Thread.sleep(5) } }
+            run(10)
+            assertSame(far, p.properties.combatPulse.getVictim() ?: far.takeIf { it.getAttribute<Any?>("combat-attacker", null) === p }, "the free cow, not the nearest")
+            busy(far); p.properties.combatPulse.stop()
+            run(60) // more than fifteen refusals' worth
+            assertNull(s.ended, "it waits for one to come free: ${s.ended}")
+            platform.agent.Fights.stop("gapbusy"); run(5)
+        } }
     }
 
     /** A rare drop is picked up before the fight goes on, as a player would: on a full pack a worthless thing is dropped for
