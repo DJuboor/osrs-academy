@@ -1,8 +1,6 @@
 package com.jogamp.opengl;
 
-import com.jogamp.nativewindow.CapabilitiesImmutable;
-
-public final class GLCapabilities implements CapabilitiesImmutable {
+public final class GLCapabilities implements GLCapabilitiesImmutable {
 	int samples;
 
 	public GLCapabilities(GLProfile profile) {
@@ -13,5 +11,8 @@ public final class GLCapabilities implements CapabilitiesImmutable {
 
 	public void setNumSamples(int samples) {
 		this.samples = samples;
+	}
+
+	public void setOnscreen(boolean on) {
 	}
 }

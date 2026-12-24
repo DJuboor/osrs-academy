@@ -112,4 +112,33 @@ public interface GL2 extends GL {
 	void glDrawPixels(int w, int h, int f, int type, Buffer b);
 	void glReadPixels(int x, int y, int w, int h, int f, int type, Buffer b);
 	boolean isExtensionAvailable(String name);
+
+	// what only a Mac's HD calls (rt4.AcademyOffscreen), which is never on here
+	default void glBindFramebuffer(int t, int id) {
+		throw new UnsupportedOperationException();
+	}
+	default void glBindRenderbuffer(int t, int id) {
+		throw new UnsupportedOperationException();
+	}
+	default void glBlitFramebuffer(int x, int y, int x2, int y2, int tx, int ty, int tx2, int ty2, int bits, int f) {
+		throw new UnsupportedOperationException();
+	}
+	default int glCheckFramebufferStatus(int t) {
+		throw new UnsupportedOperationException();
+	}
+	default void glFramebufferRenderbuffer(int t, int at, int rt, int id) {
+		throw new UnsupportedOperationException();
+	}
+	default void glGenFramebuffers(int n, int[] ids, int at) {
+		throw new UnsupportedOperationException();
+	}
+	default void glGenRenderbuffers(int n, int[] ids, int at) {
+		throw new UnsupportedOperationException();
+	}
+	default void glRenderbufferStorage(int t, int f, int w, int h) {
+		throw new UnsupportedOperationException();
+	}
+	default void glRenderbufferStorageMultisample(int t, int n, int f, int w, int h) {
+		throw new UnsupportedOperationException();
+	}
 }
