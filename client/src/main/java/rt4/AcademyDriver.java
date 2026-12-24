@@ -579,6 +579,14 @@ public final class AcademyDriver {
 				String w = why.get(10, java.util.concurrent.TimeUnit.SECONDS);
 				return w == null ? "ok" : "err " + w;
 			}
+			case "handover": { // AcademyHandover: handover, a ticket for this client's character; handover <character> <ticket>, on the title screen
+				if (a.length < 3) {
+					String ticket = AcademyLoginToken.handover(GlobalJsonConfig.agentUrl(), AcademyAccounts.key(PlayerList.self.username.toString()));
+					return ticket == null ? "err no ticket" : "ok " + ticket;
+				}
+				AcademyRuneLite.clientThreadLater(() -> AcademyHandover.take(a[1], a[2]));
+				return "ok";
+			}
 			case "logout": { // the Logout tab, then its button (framePresented)
 				logoutStep = 1;
 				return "ok";

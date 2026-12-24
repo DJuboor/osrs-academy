@@ -91,7 +91,7 @@ public final class PacketRepository {
                 if(context.getPlayer() instanceof AIPlayer) return;
 		if(context.getPlayer().getSession() == null) return;
 		// academy: what a watch's snapshot replays, and the snapshot's own packets: sent at once, to its watcher alone (platform.live.Watch)
-		platform.live.Watch.seen(context);
+		platform.live.Watch.seen((Class) clazz, context);
 		if (platform.live.Watch.snapshotting(context.getPlayer())) {
 			OutgoingPacket now = OUTGOING_PACKETS.get(clazz);
 			if (now != null) now.send(context);

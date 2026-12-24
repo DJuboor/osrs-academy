@@ -367,7 +367,7 @@ public class LoginManager {
 				}
 				Protocol.outboundBuffer.rsaenc(GlobalConfig.RSA_EXPONENT, AcademyLoginKey.modulus());
 				buffer.offset = 0;
-				buffer.p1(AcademyWatch.opcode(client.gameState == 40)); // academy: a watch's login (AcademyWatch), a reconnect's, a login's
+				buffer.p1(AcademyHandover.opcode(client.gameState == 40)); // academy: a handover's login (AcademyHandover), a watch's (AcademyWatch), a reconnect's, a login's
 				int offset = 0;
 				if (GlobalConfig.LOGIN_FAKE_IDX28) {
 					// pretend that we're loading the archive so we don't throw the packet size off

@@ -114,6 +114,8 @@ object LoginTokens {
      *   field cannot ask for one: it is told to update ([OLD]).
      * - POST /api/login-token/revoke, body {"player", "token"}: {"revoked"}. The token is its own proof: whoever holds it
      *   may end it, and a guess at one is a guess at 119 bits.
+     * - POST /api/login-token/handover?player=, signed as the first: {"ticket", "seconds"}, for another client to take the
+     *   character over from this one ([platform.live.Handover]).
      */
     // the login box's lines, each within its width
     const val ASK = "Enter the code from your\nauthenticator app."
@@ -131,6 +133,7 @@ object LoginTokens {
 
     fun handle(ex: HttpExchange) {
         if (ex.requestMethod != "POST") return Http.json(ex, mapOf("error" to "POST"), 405)
+        if (ex.requestURI.path.endsWith("/handover")) return platform.live.Handover.handle(ex)
         if (ex.requestURI.path.endsWith("/revoke")) {
             val body = Http.body(ex)
             return Http.json(ex, mapOf("revoked" to revoke(body["player"]?.toString() ?: "", body["token"]?.toString() ?: "")))

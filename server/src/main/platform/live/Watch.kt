@@ -17,21 +17,33 @@ import core.game.world.update.PlayerRenderer
 import core.net.IoSession
 import core.net.packet.Context
 import core.net.packet.IoBuffer
+import core.net.packet.OutgoingPacket
 import core.net.packet.PacketRepository
+import core.net.packet.context.AccessMaskContext
+import core.net.packet.context.AnimateInterfaceContext
+import core.net.packet.context.CSConfigContext
+import core.net.packet.context.CameraContext
+import core.net.packet.context.ChildPositionContext
+import core.net.packet.context.ClanContext
+import core.net.packet.context.ContactContext
 import core.net.packet.context.ContainerContext
+import core.net.packet.context.DisplayModelContext
 import core.net.packet.context.DynamicSceneContext
+import core.net.packet.context.GrandExchangeContext
+import core.net.packet.context.HintIconContext
+import core.net.packet.context.InteractionOptionContext
 import core.net.packet.context.InterfaceConfigContext
 import core.net.packet.context.InterfaceContext
 import core.net.packet.context.MinimapStateContext
+import core.net.packet.context.MusicContext
+import core.net.packet.context.RunScriptContext
 import core.net.packet.context.SceneGraphContext
 import core.net.packet.context.StringContext
+import core.net.packet.context.VarcUpdateContext
 import core.net.packet.context.WindowsPaneContext
 import core.net.packet.`in`.LoginInfo
 import core.net.packet.out.BuildDynamicScene
 import core.net.packet.out.ContainerPacket
-import core.net.packet.out.InterfaceConfig
-import core.net.packet.out.MinimapState
-import core.net.packet.out.StringPacket
 import core.net.packet.out.UpdateSceneGraph
 import core.net.packet.out.WindowsPane
 import core.net.producer.GameEventProducer
@@ -52,7 +64,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * What the watcher gets:
  * - the login's reply with the character's index, then a snapshot of its state when the world next draws it ([snapshot]):
  *   the scene, the game frame and every open interface, varps, the backpack, worn and (open) bank, skills, run energy,
- *   the texts and shown/hidden components the world last set ([seen]), and the map's objects and ground items in view;
+ *   what the world last set in them and round the screen ([seen]), and the map's objects and ground items in view;
  * - a copy of every packet the world sends the character after that ([intercept]): the bytes it already encoded, framed
  *   once and queued to each watcher (ISAAC is off on both sides here, so a packet is the same bytes on any connection);
  * - its own player and NPC updates, built from the character's view with the watcher's own [RenderInfo] ([render]): those
@@ -83,12 +95,13 @@ object Watch {
     /** The character's session key (Access): not a look-only watcher's, whose holder could pause its AI with it. */
     private val KEYS = intArrayOf(Access.VARP_KEY_HI, Access.VARP_KEY_LO, Access.VARP_OWNER)
 
-    /** [until]: a camera's look (platform.accounts.WatchTokens), over then; null: the account's own watch. */
-    class Watcher(@JvmField val session: IoSession, @JvmField val account: String, @JvmField val target: Player, @JvmField val until: Long? = null) {
+    /** [until]: a camera's look (platform.accounts.WatchTokens), over then; null: the account's own watch. [takes]: once it
+     *  has its snapshot it is the character's own connection (platform.live.Handover). */
+    class Watcher(@JvmField val session: IoSession, @JvmField val account: String, @JvmField val target: Player, @JvmField val until: Long? = null, @JvmField val takes: Boolean = false) {
         /** The players and NPCs this watcher's client holds: its own, not the character's client's. */
         @JvmField val info = RenderInfo(target)
-        /** The session it is attached to (the character's own, at the watch's start). */
-        @JvmField val attached: IoSession = target.session
+        /** The session it is attached to (the character's own, at the watch's start; the next one, once it is handed over). */
+        @Volatile @JvmField var attached: IoSession = target.session
         /** Whether the snapshot went: only then does it get the copies and its updates. */
         @Volatile @JvmField var live = false
     }
@@ -114,17 +127,18 @@ object Watch {
      * [session] asks to watch [info].username, whose login passed (its account's [rights]), or a camera's token good
      * [until] then. Answers the client: the character's index and
      * rights, as a login's reply, or why not ([AuthResponse.NotInWorld], or [AuthResponse.LoginLimitExceeded] past
-     * [PER_ACCOUNT]); the snapshot follows when the world next draws the character.
+     * [PER_ACCOUNT]); the snapshot follows when the world next draws the character. [takes]: the connection then becomes
+     * the character's own (platform.live.Handover).
      */
-    @JvmStatic fun login(session: IoSession, info: LoginInfo, rights: Int, until: Long? = null) {
+    @JvmStatic fun login(session: IoSession, info: LoginInfo, rights: Int, until: Long? = null, takes: Boolean = false) {
         val target = Repository.getPlayerByName(info.username)?.takeIf { it.isActive && it.session != null }
         if (target == null) { session.write(AuthResponse.NotInWorld); return }
         val owner = try { Characters.owner(info.username) } catch (e: Exception) { Characters.key(info.username) }
-        if (all.count { it.account == owner && it.session.isActive } >= PER_ACCOUNT) { session.write(AuthResponse.LoginLimitExceeded); return }
+        if (!takes && all.count { it.account == owner && it.session.isActive } >= PER_ACCOUNT) { session.write(AuthResponse.LoginLimitExceeded); return }
         session.clientInfo = ClientInfo(info.displayMode, info.windowMode, info.screenWidth, info.screenHeight).also { it.capabilities = info.capabilities }
         session.isaacPair = info.isaacPair
         session.lastPing = System.currentTimeMillis()
-        val w = Watcher(session, owner, target, until)
+        val w = Watcher(session, owner, target, until, takes)
         session.`object` = w
         // the login's reply as LoginWriteEvent writes it, with the character's index (the client keeps it as its own: its
         // updates place the character as the client's player); then the game's packets
@@ -133,7 +147,7 @@ object Watch {
         session.queue(reply)
         session.producer = GameEventProducer()
         attach(w)
-        core.api.log(this::class.java, core.tools.Log.INFO, "${Characters.key(info.username)} watched by $owner (${session.address})")
+        core.api.log(this::class.java, core.tools.Log.INFO, "${Characters.key(info.username)} ${if (takes) "handed over to" else "watched by"} $owner (${session.address})")
     }
 
     /** [w] starts receiving: it waits for its snapshot at the character's next render. */
@@ -145,7 +159,7 @@ object Watch {
         }
     }
 
-    private fun detach(w: Watcher) {
+    internal fun detach(w: Watcher) {
         all -= w
         synchronized(w.attached) {
             val left = w.attached.watchers?.filter { it !== w }
@@ -191,36 +205,99 @@ object Watch {
 
     private const val SEEN = "watch:seen"
 
-    /** The texts, shown/hidden components and minimap state the world last sent [context]'s player, for a snapshot. */
-    @JvmStatic fun seen(context: Context) {
-        val key = when (context) {
-            is StringContext -> 1L shl 40 or (context.interfaceId.toLong() shl 16) or context.lineId.toLong()
-            is InterfaceConfigContext -> 2L shl 40 or (context.interfaceId.toLong() shl 16) or context.childId.toLong()
-            is MinimapStateContext -> 3L shl 40
-            else -> return
-        }
+    /** What a client still shows of the packet [context] by [send]; [interfaceId]: only while that interface is open (null: always). */
+    private class Seen(val send: Class<out OutgoingPacket<*>>, val context: Context, val interfaceId: Int?, val order: Long)
+    private val order = java.util.concurrent.atomic.AtomicLong()
+
+    /** The input box's scripts (DialogueInterpreter.sendInput), and the one that shuts it. */
+    private val PROMPTS = 107..110
+    private const val PROMPT_SHUT = 101
+    /** Containers a snapshot sends from the character itself: the backpack's and the worn items'. */
+    private val CARRIED = intArrayOf(93, 94)
+
+    private fun seenBy(p: Player) = p.getAttribute<ConcurrentHashMap<Long, Seen>?>(SEEN, null)
+
+    /**
+     * Each packet built for a player: the last of each that its client still shows (a text, a component's place, model or
+     * clicks, a container, an open input box, a friend's line, an arrow, a camera), so that another client can be shown the
+     * same ([snapshot]). A step's own packets (a message, a sound, an object) are not kept.
+     */
+    @JvmStatic fun seen(send: Class<out OutgoingPacket<*>>, context: Context) {
         val p = context.player ?: return
-        var m = p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)
-        if (m == null) { m = ConcurrentHashMap(); p.setAttribute(SEEN, m) }
-        m[key] = context
+        fun keep(kind: Int, a: Int, b: Int = 0, interfaceId: Int? = null, c: Context = context) {
+            var m = seenBy(p)
+            if (m == null) { m = ConcurrentHashMap(); p.setAttribute(SEEN, m) }
+            m[kind.toLong() shl 56 or ((a.toLong() and 0xFFFFFF) shl 32) or (b.toLong() and 0xFFFFFFFFL)] = Seen(send, c, interfaceId, order.incrementAndGet())
+        }
+        when (context) {
+            is StringContext -> keep(1, context.interfaceId, context.lineId)
+            is InterfaceConfigContext -> keep(2, context.interfaceId, context.childId)
+            is MinimapStateContext -> keep(3, 0)
+            is AccessMaskContext -> keep(4, context.interfaceId, context.childId shl 16 or (context.offset and 0xFFFF), context.interfaceId)
+            is DisplayModelContext -> keep(5, context.interfaceId, context.childId, context.interfaceId)
+            is ChildPositionContext -> keep(6, context.interfaceId, context.childId, context.interfaceId)
+            is AnimateInterfaceContext -> keep(7, context.interfaceId, context.childId, context.interfaceId)
+            is ContainerContext -> if (!context.isClear && context.containerId !in CARRIED) keep(8, context.containerId, c = whole(p, context))
+            is GrandExchangeContext -> keep(9, context.idx.toInt())
+            is VarcUpdateContext -> keep(10, context.varcId)
+            is CSConfigContext -> keep(11, context.id)
+            is HintIconContext -> keep(12, context.slot)
+            is InteractionOptionContext -> keep(13, context.index)
+            is ContactContext -> keep(14, context.type, context.name?.hashCode() ?: 0)
+            is ClanContext -> keep(15, 0)
+            is MusicContext -> if (!context.isSecondary) keep(16, 0)
+            is CameraContext ->
+                if (context.type == CameraContext.CameraType.RESET) seenBy(p)?.values?.removeIf { it.context is CameraContext }
+                else keep(17, context.type.ordinal)
+            is RunScriptContext -> when (context.id) {
+                PROMPT_SHUT -> seenBy(p)?.values?.removeIf { (it.context as? RunScriptContext)?.id in PROMPTS }
+                in PROMPTS -> keep(18, 0)
+                else -> {
+                    // a script that sets up a component names it (its hash the last of the arguments, as they are sent last
+                    // first); another is the open window's
+                    val hash = context.objects.lastOrNull { it is Int && it ushr 16 in 1..MAX_INTERFACE } as Int?
+                    val id = hash?.ushr(16) ?: p.interfaceManager.opened?.id
+                    if (id != null) keep(19, context.id, hash ?: 0, id)
+                }
+            }
+        }
     }
 
-    private fun resend(c: Context) = when (c) {
-        is StringContext -> PacketRepository.send(StringPacket::class.java, c)
-        is InterfaceConfigContext -> PacketRepository.send(InterfaceConfig::class.java, c)
-        else -> PacketRepository.send(MinimapState::class.java, c)
+    private const val MAX_INTERFACE = 2000
+
+    /** [c] with every item of its container: an update of some slots put into what was last sent. */
+    private fun whole(p: Player, c: ContainerContext): Context {
+        val slots = c.slots ?: return c
+        val held = (seenBy(p)?.get(8L shl 56 or ((c.containerId.toLong() and 0xFFFFFF) shl 32))?.context as? ContainerContext)?.items
+        val items = arrayOfNulls<core.game.node.item.Item>(maxOf(held?.size ?: 0, c.items.size))
+        held?.copyInto(items)
+        for (s in slots) items[s] = c.items[s].takeIf { it != core.game.container.ContainerEvent.NULL_ITEM }
+        return ContainerContext(p, c.interfaceId, c.childId, c.containerId, items, c.isSplit)
+    }
+
+    /** The interfaces [p]'s client has up: only these keep what was set in them (a closed one is as the cache has it when it opens again). */
+    private fun shown(p: Player): Set<Int> {
+        val im = p.interfaceManager
+        return (im.tabs.toList() + listOf(im.opened, im.overlay, im.singleTab, im.chatbox)).mapNotNullTo(hashSetOf(im.windowPaneId, 137, 751, 752)) { it?.id }
+    }
+
+    private fun resend(s: Seen) {
+        val c = s.context
+        // an input box answered or walked away from is the client's own to shut: it is up while the world waits for the answer
+        if ((c as? RunScriptContext)?.id in PROMPTS && c.player.getAttribute<Any?>("runscript", null) == null) return
+        PacketRepository.send(s.send, c)
     }
 
     private fun onInterface(c: Context, id: Int) = (c as? StringContext)?.interfaceId == id || (c as? InterfaceConfigContext)?.interfaceId == id
 
     /** [p]'s client has interface [id] as the cache does (InterfaceManager: an overlay come back from behind a window): its texts and shown/hidden components, as last sent. */
     @JvmStatic fun again(p: Player, id: Int) {
-        p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.values?.filter { onInterface(it, id) }?.forEach { resend(it) }
+        seenBy(p)?.values?.filter { onInterface(it.context, id) }?.forEach { resend(it) }
     }
 
     /** Interface [id] is closed: [p]'s client drops what was written in it. */
     @JvmStatic fun forget(p: Player, id: Int) {
-        p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.values?.removeIf { onInterface(it, id) }
+        seenBy(p)?.values?.removeIf { onInterface(it.context, id) }
     }
 
     /** Whether [p]'s packets go to a watcher's snapshot now: PacketRepository sends them at once, to the watcher alone. */
@@ -231,11 +308,12 @@ object Watch {
     @JvmStatic fun render(p: Player) {
         val ws = p.session?.watchers ?: return
         TickTimes.part("watch") {
-            for (w in ws) if (w.session.isActive && w.target === p) {
+            for (w in ws) if (w.session.isActive && w.target === p && w.attached === p.session) {
                 val fresh = !w.live
                 if (fresh) { snapshot(p, w); w.live = true }
                 w.session.write(PlayerRenderer.build(p, w.info, fresh))
                 w.session.write(NPCRenderer.build(p, w.info))
+                if (w.takes) Handover.take(p, w)
             }
         }
     }
@@ -268,9 +346,10 @@ object Watch {
             if (im.opened?.id == 762) p.bank.refresh()
             for (i in 0 until Skills.NUM_SKILLS) PacketRepository.send(core.net.packet.out.SkillLevel::class.java, core.net.packet.context.SkillContext(p, i))
             p.packetDispatch.sendRunEnergy()
-            p.getAttribute<ConcurrentHashMap<Long, Context>?>(SEEN, null)?.entries?.sortedBy { it.key }?.forEach { (_, c) -> resend(c) }
+            val on = shown(p)
+            seenBy(p)?.values?.filter { it.interfaceId == null || it.interfaceId in on }?.sortedBy { it.order }?.forEach { resend(it) }
             for (row in p.playerFlags.lastViewport) for (chunk in row) chunk?.synchronize(p)
-            p.packetDispatch.sendMessage("You are watching ${p.username.replace('_', ' ')}: your clicks move nothing. Logout ends the watch.")
+            if (!w.takes) p.packetDispatch.sendMessage("You are watching ${p.username.replace('_', ' ')}: your clicks move nothing. Logout ends the watch.")
         } finally {
             redirects--
             redirect.remove()

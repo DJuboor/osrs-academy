@@ -113,9 +113,15 @@ object Update {
         val u = SystemManager.getUpdater()
         val ticks = (seconds * 1000L / ServerConstants.TICK_MS).toInt()
         u.delay = u.ticksPassed + ticks
+        for (p in Repository.players) if (p != null && p.isActive) show(p)
+    }
+
+    /** [p]'s client shows what is left of the countdown, while one runs. */
+    fun show(p: Player) {
+        if (!SystemManager.isUpdating()) return
         // the client counts its timer in 600 ms ticks whatever the world's tick (SystemUpdate.notifyPlayers)
-        val shown = (ticks.toLong() * ServerConstants.TICK_MS / 600).toInt()
-        for (p in Repository.players) if (p != null && p.isActive) p.packetDispatch.sendSystemUpdate(shown)
+        val u = SystemManager.getUpdater()
+        p.packetDispatch.sendSystemUpdate(((u.delay - u.ticksPassed).toLong() * ServerConstants.TICK_MS / 600).toInt())
     }
 
     /** On the game thread: start the update timer when a real player is online; the countdown started, in seconds (0: none). */

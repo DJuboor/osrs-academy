@@ -35,6 +35,21 @@ public final class AcademyLoginToken {
 		}
 	}
 
+	/**
+	 * A ticket for another client to take [player] over from this one while it plays (server platform.live.Handover): good
+	 * once, for a minute; null if the world gave none. The client it is for logs in with it ([AcademyHandover]).
+	 */
+	static String handover(String base, String player) {
+		try {
+			Map<?, ?> m = post(base + "/api/login-token/handover?player=" + URLEncoder.encode(player, "UTF-8"), AcademySession.key(), AcademySession.loginSecret(), map());
+			Object t = m == null ? null : m.get("ticket");
+			return t instanceof String && ((String) t).matches("[0-9A-Za-z]{20}") ? (String) t : null;
+		} catch (IOException e) {
+			System.err.println("academy handover: no ticket: " + e);
+			return null;
+		}
+	}
+
 	/** Asks the world to forget [token]; whether it did. */
 	static boolean revoke(String base, String player, String token) {
 		try {

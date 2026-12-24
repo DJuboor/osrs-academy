@@ -182,7 +182,7 @@ public class Player extends Entity {
 	/**
 	 * The rendering info.
 	 */
-	private final RenderInfo renderInfo = new RenderInfo(this);
+	private RenderInfo renderInfo = new RenderInfo(this);
 
 	/**
 	 * The interface manager.
@@ -1202,6 +1202,11 @@ public class Player extends Entity {
 	 */
 	public RenderInfo getRenderInfo() {
 		return renderInfo;
+	}
+
+	/** academy: the view the player's next connection holds (platform.live.Handover). */
+	public void setRenderInfo(RenderInfo renderInfo) {
+		this.renderInfo = renderInfo;
 	}
 
 	/**
