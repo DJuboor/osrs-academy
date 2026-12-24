@@ -451,7 +451,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 			}
 			if (state != null && state.getEstimatedHit() > 0) {
 				state.setEstimatedHit(formatHit(victim, state.getEstimatedHit()));
-				if (jad && state.getStyle() != CombatStyle.MELEE) {
+				if (jad && state.getStyle() == CombatStyle.MAGIC) { // academy: the fireball's flames; his rock is still falling
 					victim.graphics(Graphics.create(157));
 				}
 			}
