@@ -418,7 +418,7 @@ OAUTH_PATHS = ("/.well-known/oauth-protected-resource /.well-known/oauth-protect
                "/api/agents/beat /api/agents/say /api/agents/stop /api/agents/pause /api/agents/resume /api/agents/lines "
                "/api/agents/mine /api/agents/mine/pause /api/agents/mine/resume /api/agents/mine/stop /api/agents/mine/bank /api/agents/mine/near "
                "/api/agents/mine/quests /api/agents/mine/idle")
-PUBLIC_PATHS = ("/mcp /mcp/* /connect /connect/* /api/mcp-token* /api/characters* /api/client/* /api/login-token* /api/player/* /api/quest-helper* "
+PUBLIC_PATHS = ("/mcp /mcp/* /connect /connect/* /api/mcp-token* /api/characters* /api/client/* /api/login-token* /api/player/* /api/quest-helper* /api/route /api/banked-xp /api/questing/run "
                 "/api/copilot/panel* /api/copilot/health /api/copilot/spectate /api/copilot/agents /api/devices/approve /api/devices/deny /api/prices* /api/item-stats* /api/places* /api/world /api/hiscores/* /api/bugreport* /api/world/staff "
                 + OAUTH_PATHS)
 # a request path as sent (decoded, so %2e%2e is ..) with a . or .. element or an empty one (Caddy's CEL; RE2, no backslashes)
