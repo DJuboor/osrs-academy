@@ -50,6 +50,9 @@ MODEL = "claude-haiku-5-5"
 # A prompt over LONG tokens, cached ones counted, pays five times as much: none is ever sent
 PRICE = {"input": 100, "write": 125, "read": 10, "output": 500}
 LONG, LONG_TIMES = 100_000, 5
+# what answers people: a few calls a day, where the words matter; with its money spent the playing model answers
+TALKER = "claude-sonnet-5-6"
+TALK_PRICE = {"input": 2000, "write": 2500, "read": 100, "output": 10_000}
 DOLLAR = 1_000_000_000
 
 
@@ -325,17 +328,17 @@ class Purse:
             return f"${left / DOLLAR:.2f} of ${self.daily / DOLLAR:.2f}"
 
 
-def cost(usage: Any) -> int:
+def cost(usage: Any, price: dict[str, int] = PRICE) -> int:
     """What a call cost in nanodollars, from the API's own usage numbers."""
     read, write = usage.cache_read_input_tokens or 0, usage.cache_creation_input_tokens or 0
     total = usage.input_tokens + read + write
     n = (
-        usage.input_tokens * PRICE["input"]
-        + write * PRICE["write"]
-        + read * PRICE["read"]
-        + usage.output_tokens * PRICE["output"]
+        usage.input_tokens * price["input"]
+        + write * price["write"]
+        + read * price["read"]
+        + usage.output_tokens * price["output"]
     )
-    n *= LONG_TIMES if total > LONG else 1
+    n *= LONG_TIMES if total > LONG and price is PRICE else 1
     return (
         n * 11 // 10 if getattr(usage, "inference_geo", None) == "us" else n
     )  # US-only inference costs a tenth more
@@ -349,6 +352,7 @@ class Brain:
     """The one place a model is called: `ask` for play, with tools, and `write` for a plan or an answer, with none."""
 
     WRITE_TOKENS = 1500
+    TALK_TOKENS = 3000  # the talker thinks first, and that counts
 
     def __init__(self, client: Any, purse: Purse, effort: str, max_tokens: int) -> None:
         self.client, self.purse, self.effort, self.max_tokens = client, purse, effort, max_tokens
@@ -399,16 +403,26 @@ class Brain:
     def write(
         self, system: str, text: str, schema: dict[str, Any], talk: bool = False
     ) -> dict[str, Any] | None:
-        """One call with no tools and no history that fills in [schema]; None when it did not."""
-        tokens = size_of([system, text, schema]) + 2000
-        if tokens >= LONG:
+        """One call with no tools and no history that fills in [schema]; None when it did not. Talk is the better model's
+        while its share lasts, then the playing one's: an answer is never lost for want of the better one."""
+        size = size_of([system, text, schema])
+        if size + 2000 >= LONG:
             return None
-        worst = (tokens * PRICE["write"] + self.WRITE_TOKENS * PRICE["output"]) * 11 // 10
+        model, price, most = MODEL, PRICE, self.WRITE_TOKENS
+        worst = ((size + 2000) * price["write"] + most * price["output"]) * 11 // 10
+        if talk:  # two bytes a token at the least: the prompt is English, but for a message of a few hundred letters
+            better = (
+                ((size // 2 + 2000) * TALK_PRICE["write"] + self.TALK_TOKENS * TALK_PRICE["output"])
+                * 11
+                // 10
+            )
+            if not self.purse.closed(better, talk=True):
+                model, price, most, worst = TALKER, TALK_PRICE, self.TALK_TOKENS, better
         self.purse.reserve(worst, talk)
         try:
             r = self.client.messages.create(
-                model=MODEL,
-                max_tokens=self.WRITE_TOKENS,
+                model=model,
+                max_tokens=most,
                 thinking={"type": "adaptive"},
                 output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": schema}},
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
@@ -422,7 +436,7 @@ class Brain:
             if e.status_code < 500:
                 self.purse.settle(worst, 0, talk)
             raise
-        self.purse.settle(worst, cost(r.usage), talk)
+        self.purse.settle(worst, cost(r.usage, price), talk)
         if r.stop_reason != "end_turn":
             return None
         try:
@@ -1862,7 +1876,9 @@ class Crowd:
         got = None
         if self.talk and self._may_read(author["id"], to_me):
             try:
-                got = self.talk.read(words[:400], str(replied.get("content") or "")[:300], to_me)
+                got = self.talk.read(
+                    words[:400], str(replied.get("content") or "")[:300], to_me, author["id"]
+                )
             except Spent:
                 if to_me and not command:
                     return self._reply(truth(words, self.TALK_OUT), m["id"])
@@ -2023,6 +2039,7 @@ class Player:
             voice.plain(cfg["character"].split("@")[0]),
             self.about,
             big=lambda text: is_big(text, self.facts),
+            look_up=self.look_up,
         )
         self.refreshed = 0.0
         self.guard = Guard(self.body.ask, self.state, self.limits)
@@ -2051,6 +2068,14 @@ class Player:
             },
         )
         self.need = 0  # what the call that did not fit the budget may cost; 0 when awake
+
+    def look_up(self, what: str) -> str:
+        """What the game's wiki says of [what], for an answer: a page anyone may read, so the character is not in the call."""
+        for tool in ("wiki", "lookup"):
+            text = self.body.mcp.call(tool, {"query": what})
+            if not text.startswith("error:") and "noPage" not in text[:20]:
+                return for_model(text, 3000)
+        return ""
 
     def picture(self) -> bytes | None:
         """The character where it stands now, or None: out of the world, or no camera."""

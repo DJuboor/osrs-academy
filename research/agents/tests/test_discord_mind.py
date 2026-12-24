@@ -424,6 +424,36 @@ def test_with_its_share_spent_or_the_api_down_it_says_so_once(tmp_path, voice): 
     assert len(ask(crowd, api, f"{ME} hi", who=3)) == 1
 
 
+def test_the_better_model_talks_while_its_share_lasts_then_the_playing_one(tmp_path, voice):  # noqa: F811
+    crowd, api, client, clock = talker(tmp_path, voice, heard(answer="Combat 31."), share=0.5)
+    while not client.wrote or client.wrote[-1]["model"] == dp.TALKER:
+        assert ask(crowd, api, f"{ME} what level are you?", who=len(client.wrote) + 1)[-1] == "Combat 31."
+        clock.now += 10
+        assert len(client.wrote) < 60
+    assert client.wrote[0]["model"] == dp.TALKER and client.wrote[-1]["model"] == dp.MODEL
+    assert crowd.purse.d["hour_talk"] <= crowd.purse.hourly * 0.5
+
+
+def test_what_it_does_not_know_it_reads_up_on_and_it_follows_the_conversation(tmp_path, voice):  # noqa: F811
+    def says(request):
+        text = request["messages"][0]["content"]
+        return (
+            heard(answer="It drops an abyssal whip.")
+            if "WHIP PAGE" in text
+            else heard(answer="No idea.") | {"look_up": "Abyssal demon"}
+        )
+
+    crowd, api, client, clock = talker(tmp_path, voice, says)
+    asked = []
+    crowd.talk.look_up = lambda what: asked.append(what) or "WHIP PAGE"
+    assert ask(crowd, api, f"{ME} what do abyssal demons drop?", who=5) == ["It drops an abyssal whip."]
+    assert asked == ["Abyssal demon"] and len(client.wrote) == 2
+    clock.now += 30
+    ask(crowd, api, f"{ME} and is that any good?", who=5)
+    text = client.wrote[2]["messages"][0]["content"]
+    assert 'person 1: "what do abyssal demons drop?" you: "It drops an abyssal whip."' in text
+
+
 def test_paused_it_reads_nothing(tmp_path, voice):  # noqa: F811
     crowd, api, client, _ = talker(tmp_path, voice, heard(answer="Hi."))
     crowd.quiet = lambda: True

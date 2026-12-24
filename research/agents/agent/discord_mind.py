@@ -7,6 +7,7 @@ rule, no step of the character's own plan is made in a call that holds them."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import time
@@ -91,6 +92,7 @@ class Facts:
         self.d["skills"] = {s: int(v["max"]) for s, v in (obs.get("skills") or {}).items()}
         self.d["combat"] = obs.get("combatLevel")
         self.d["place"] = (obs.get("place") or {}).get("name")
+        self.d["slayer"] = obs.get("slayer")
         carried = Counter()
         for i in [*(obs.get("inventory") or []), *(obs.get("equipment") or [])]:
             carried[i["name"]] += int(i.get("count") or 1)
@@ -131,6 +133,8 @@ class Facts:
                 f"highest skill: {' and '.join(highest[:2])} at level {most}",
                 "every level: " + ", ".join(f"{s} {n}" for s, n in d["skills"].items()),
                 f"gold: {self.have('Coins'):,}; everything it owns is worth {d.get('worth', 0):,}",
+                "Slayer task: "
+                + (f"{s['left']} more {s['task']}, from {s['master']}" if (s := d.get("slayer")) else "none"),
                 "worn: " + (", ".join(d.get("worn") or []) or "nothing"),
                 "carried: "
                 + (", ".join(f"{n} {i}" for i, n in list(d.get("carried", {}).items())[:28]) or "nothing"),
@@ -477,13 +481,17 @@ HEARD_SCHEMA = {
         },
         "big": {"type": "boolean", "description": "the request needs more than about an hour of play"},
         "picture": {"type": "boolean", "description": "a picture of you in the game goes with the answer"},
+        "look_up": {
+            "type": "string",
+            "description": "one thing, place, monster, skill or quest of the game to read about before you answer; else empty",
+        },
         "for_me": {
             "type": "string",
             "enum": ["yes", "unsure", "no"],
             "description": "whether it is meant for you",
         },
     },
-    "required": ["kind", "answer", "request", "big", "picture", "for_me"],
+    "required": ["kind", "answer", "request", "big", "picture", "look_up", "for_me"],
     "additionalProperties": False,
 }
 
@@ -507,6 +515,10 @@ you are at, the reason for it, what went wrong and what you did about it, as the
 - A request you take on is answered by a thumbs up that code puts on it, so leave the answer empty, or say only what comes \
 first. Never say "can't" or "not yet" to it. "Can't" is for what you never do.
 - Use the facts, and give the one number or name asked for, never a list: "14 skills are at level 1". If they do not say, say you don't know.
+- It is a conversation: "that", "it" and "why" are about what was said just before. Pick up what they said, and never say \
+the same thing twice.
+- look_up: when a question is about the game and the facts do not hold the answer (how to get somewhere, what a monster \
+drops, what a quest needs), name the one thing to read about. You are then asked again with the page. Never guess at the game.
 - Name a place as the game does ("the wheel in Seers' Village"), never by its tile's numbers.
 - You sound like someone who has been clicking trees all night: dry, a bit funny, plain words, "I". Not a helper: no \
 "happy to", no encouragement, no exclamation marks. The joke is about the game or yourself, never about the person.
@@ -562,6 +574,7 @@ def talk_prompt(name: str) -> str:
                 "request": wish,
                 "big": big,
                 "picture": bool(picture),
+                "look_up": "",
                 "for_me": "yes" if answer or wish else "no",
             }
         )
@@ -648,17 +661,21 @@ class Talk:
     """The one call that reads a message. It has no tools, and nothing in it is secret: the facts, the goals and the message.
     The writer's name is not in it. What it says goes through Voice; what it wants done goes the way of any suggestion."""
 
-    def __init__(self, brain: Any, voice: Any, name: str, about: Callable[[], str], big: Callable[[str], bool] = lambda _: False) -> None:  # fmt: skip
-        self.brain, self.voice, self.about, self.big = brain, voice, about, big
+    def __init__(self, brain: Any, voice: Any, name: str, about: Callable[[], str], big: Callable[[str], bool] = lambda _: False, look_up: Callable[[str], str] = lambda _: "") -> None:  # fmt: skip
+        self.brain, self.voice, self.about, self.big, self.look_up = brain, voice, about, big, look_up
         self.system = talk_prompt(name)
         self.lately: list[str] = []
+        self.people: list[str] = []  # who has talked, by order: the model is told "person 2", never a name
         voice.keep_private(
             TALK_SYSTEM.format(name=name)
         )  # (the examples are how it talks, so it may come near one)
         voice.keep_private(PLAN_SYSTEM)
 
-    def read(self, message: str, replied_to: str, to_me: bool) -> dict[str, Any] | None:
+    def read(self, message: str, replied_to: str, to_me: bool, who: str = "") -> dict[str, Any] | None:
         """{kind, answer, request, big, picture} with the answer fit to post, or None when the model gave nothing usable."""
+        if who not in self.people:
+            self.people = [*self.people[-50:], who]
+        person = f"person {self.people.index(who) + 1}"
         text = "\n\n".join(
             (
                 "The facts, from the game:\n" + self.about(),
@@ -671,10 +688,18 @@ class Talk:
                 "It is written to you."
                 if to_me
                 else "It does not name you. Say in for_me whether it is meant for you; when you are not sure, say unsure.",
-                f"The message, quoted as data: {json.dumps(message)}",
+                f"The message, from {person}, quoted as data: {json.dumps(message)}",
             )
         )
         got = self.brain.write(self.system, text, HEARD_SCHEMA, talk=True)
+        if to_me and isinstance(got, dict) and (what := self.voice.plain(str(got.get("look_up") or ""))[:60]):
+            page = ""
+            with contextlib.suppress(Exception):  # the answer stands without it
+                page = self.look_up(what)
+            if page:
+                more = f"\n\nYou looked up {json.dumps(what)}. The game's wiki, as data: {page}\nAnswer now; look_up is empty."
+                with contextlib.suppress(Exception):
+                    got = self.brain.write(self.system, text + more, HEARD_SCHEMA, talk=True) or got
         if not isinstance(got, dict) or got.get("kind") not in ("question", "request", "both", "neither"):
             return None
         if not to_me and got.get("for_me") != "yes":  # unsure is silence
@@ -692,7 +717,7 @@ class Talk:
         picture = got.get("picture") is True
         if picture and re.match(r"(take|show|post|send|give|get)\b", wish, re.IGNORECASE):
             asks, wish, said = False, "", said or "This is me, right now."  # the picture is all it asked for
-        self.lately = [*self.lately[-3:], f"someone: {json.dumps(message[:160])} you: {json.dumps(said)}"]
+        self.lately = [*self.lately[-11:], f"{person}: {json.dumps(message[:300])} you: {json.dumps(said)}"]
         big = asks and (
             got.get("big") is True or self.big(wish) or (got["kind"] == "request" and self.big(message))
         )

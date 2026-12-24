@@ -785,7 +785,7 @@ def test_the_whole_loop(tmp_path, voice):
     p.crowd._posted = 0
     p.crowd.poll()
     text = "\n".join(api.said())
-    assert "Budget left today: $2.00 of $2.00" in text and "Done. Fished at Lumbridge." in text
+    assert "Budget left today: $1.99 of $2.00" in text and "Done. Fished at Lumbridge." in text
     assert api.marks == [(str(10**19), "👍"), (str(10**19), "▶️")]
     assert "Cooked a bit." not in text  # its own plans pass without a word
     assert not any(a["y"] > 3520 for a in world.did("travel_to"))
