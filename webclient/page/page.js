@@ -1,5 +1,22 @@
 // The page under the client: its frame, events, files and connections (academy.web.Main and Wire call these).
 "use strict";
+/** A browser slows the timers of a tab nobody sees to one a second, which the music does not survive; a worker's keep time. */
+{
+  const waiting = new Map(), own = window.setTimeout.bind(window);
+  const clock = new Worker(document.currentScript.src.replace(/[^/]*$/, "") + "clock.js");
+  const send = (id, at) => clock.postMessage([id, Math.max(0, at - performance.now())]);
+  let last = 0;
+  clock.onmessage = (e) => waiting.get(e.data)?.run();
+  window.setTimeout = (f, ms = 0, ...args) => {
+    const id = ++last, at = performance.now() + ms, run = () => { if (waiting.delete(id)) f(...args); };
+    waiting.set(id, { run, at });
+    own(run, ms);
+    if (document.hidden) send(id, at);
+    return id;
+  };
+  window.clearTimeout = (id) => { waiting.delete(id); };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) for (const [id, t] of waiting) send(id, t.at); });
+}
 const canvas = document.getElementById("game"), say = document.getElementById("say");
 const g = canvas.getContext("2d");
 let image = null, frames = 0; // in HD (gl.js) this canvas lies over the game's and has the panels alone
@@ -13,7 +30,7 @@ function academyFrame(bytes, w, h) {
     canvas.height = h;
     image = g.createImageData(w, h);
     image.ints = new Uint32Array(image.data.buffer);
-    if (academyPhone.on) academyPhone.fit();
+    academyPhone.on ? academyPhone.fit() : academyWindow.fit();
     say.remove();
   }
   const from = new Uint32Array(bytes.buffer, bytes.byteOffset, w * h), to = image.ints;
@@ -25,18 +42,31 @@ function academyFrame(bytes, w, h) {
   frames++;
 }
 
-/** Calls [done] once the browser has its turn to show what was drawn; a page nobody sees gets none, so it goes on at once. */
+/** The game's size on a computer: a pixel of it to one of the page's, as in the desktop client. A page zoomed out would only
+ * make the game's fixed-size panels small and give it more to draw, so that zoom is taken back; zoomed in, it is larger. */
+const academyWindow = {
+  zoom() { const z = outerWidth / innerWidth; return z > 0.3 && z < 0.97 ? z : 1; },
+  size() { const z = this.zoom(); return [Math.round(innerWidth * z), Math.round(innerHeight * z)]; },
+  fit() {
+    const z = this.zoom(), whole = (r) => Math.abs(r - Math.round(r)) < 0.03;
+    for (const c of [canvas, glCanvas]) { c.style.width = c.width / z + "px"; c.style.height = c.height / z + "px"; }
+    canvas.style.imageRendering = whole(devicePixelRatio) || whole(devicePixelRatio / z) ? "pixelated" : "";
+  },
+};
+
+/** Calls [done] once the browser has its turn to show what was drawn; a page nobody sees gets none, and ten frames a second do. */
 function academyShown(done) {
   let told = false;
   const tell = () => { if (!told) { told = true; done(); } };
-  if (document.hidden) setTimeout(tell); else { requestAnimationFrame(tell); setTimeout(tell, 250); }
+  if (document.hidden) setTimeout(tell, 100); else { requestAnimationFrame(tell); setTimeout(tell, 250); }
 }
 
 /** HD has shown a frame at [x], [y] of a window of [w] by [h]; [stale]: the panels over it are to be drawn again. */
 function academyHd(x, y, w, h, stale) {
-  if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; glCanvas.style.left = x + "px"; glCanvas.style.top = y + "px"; }
+  if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; const z = academyWindow.zoom(); glCanvas.style.left = x / z + "px"; glCanvas.style.top = y / z + "px"; }
   if (stale) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    if (!academyPhone.on) academyWindow.fit();
     g.clearRect(0, 0, w, h);
     image = null;
   }
@@ -323,7 +353,7 @@ function academyInput(input, ask, said) {
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = at(e); input(1, x, y, Math.sign(e.deltaY), mods(e), 0, 0); }, { passive: false });
   const size = () => {
-    if (!academyPhone.on) return input(3, innerWidth, innerHeight, 0, 0, 0, 0);
+    if (!academyPhone.on) return input(3, ...academyWindow.size(), 0, 0, 0, 0);
     if (academyPhone.upright()) return;
     input(3, ...academyPhone.size(), 0, 0, 0, 0);
     academyPhone.fit();
@@ -351,5 +381,5 @@ function academyInput(input, ask, said) {
   const client = await TeaVM.wasmGC.load(beside + "client.wasm");
   canvas.focus();
   if (academyPhone.on) await academyPhone.sideways();
-  await client.exports.main(academyPhone.on ? academyPhone.args() : [String(innerWidth), String(innerHeight)]);
+  await client.exports.main(academyPhone.on ? academyPhone.args() : academyWindow.size().map(String));
 })().catch((e) => { console.error(e); say.textContent = "The game did not start: " + e; });
