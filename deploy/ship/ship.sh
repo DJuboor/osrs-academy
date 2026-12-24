@@ -339,6 +339,8 @@ fi
 # rs_rl.seats without --game). rl_image's run the published image and need no copy.
 [ "$host" = local ] || ! cfg services-env | grep -qE '^COMPOSE_PROFILES=(.*,)?(seats|fight)(,|$)' || just research rl push >/dev/null
 deploy/stack.sh up services
+# the browser client on the website (config.yaml's web.play), once the worlds it plays are this build's; it never stops the ship
+[ -z "$(cfg get web_play)" ] || webclient/scripts/place.sh || echo "the browser client was NOT placed: just webclient place"
 if git remote get-url origin >/dev/null 2>&1; then
   before=$(git rev-parse -q --verify refs/remotes/origin/main || true)
   unpushed=""

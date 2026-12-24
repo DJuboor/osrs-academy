@@ -1201,14 +1201,14 @@ def test_the_browser_client_is_served_only_where_web_play_is_on(tmp_path):
     assert config.env(on, "express")["WEB_PLAY"] == "1" and "WEB_PLAY" not in config.env(on, "dev")
     conf_ = config.render(on, "normal")
     assert "websocket_enabled = true" in conf_ and "websocket_enabled = false" in config.render(on, "dev")
-    assert 'websocket_origins = "https://example.org,https://www.example.org"' in conf_
+    assert 'websocket_origins = "https://example.org"' in conf_
     server = conf_.split("[server]")[1]
     assert "websocket_origins" in server.split("\n[")[0]
     # and the proxy serves the page, each world's /wire to its own listener, and answers the page's questions of a world
     sites = config.caddyfile(on)
     assert sites.count("handle /play/* {") == 1 and sites.count("handle /wire {") == 2
     w5 = sites.split("w5.play.example.org {")[1]
-    assert "reverse_proxy 127.0.0.1:53599\n" in w5 and "header Origin https://example.org\n" in w5
+    assert "reverse_proxy 127.0.0.1:53599\n" in w5 and "header Origin https://example.org\n" in w5 and "PUT" in w5
     assert "respond @operator 403" in w5 and "X-Academy-Token" not in w5.split("Access-Control-Allow-Headers")[1].split("\n")[0]
     # and the client it configures dials each world's own name
     assert config.web_client(on)["wire"] == "wss://w{world}.play.example.org/wire" and config.web_client(on)["world"] == 6

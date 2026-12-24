@@ -20,6 +20,7 @@ P
 sed "s:src=\":src=\"$build/:" page/index.html > "$out/index.html"
 cfg web-client > "$out/config.json"
 [ "${1:-}" != --local ] || exit 0
+[ -n "$(cfg get web_play)" ] || { echo "the browser client is off here: config.yaml's web.play, on a host with a domain"; exit 1; }
 host=$(cfg get host) data=$(cfg get data_dir)
 # the build's files first, then the page that names them; of the builds there the three newest stay
 if [ "$host" = local ]; then to="${data/#\~/$HOME}/web/play"; on() { bash -c "$1"; }; mkdir -p "$to"

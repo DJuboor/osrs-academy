@@ -16,7 +16,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py home <world>                the world that runs the database of this world's account group
     config.py client <world>              the client's config.json for that world
     config.py friends                     the downloadable client's config.json (the zips a ship places, the phone's)
-    config.py web-client                  the browser client's config.json (web.play: webclient/)
+    config.py web-client                  the browser client's config.json (config.yaml's web.play: webclient/)
     config.py caddyfile                   the TLS proxy's sites, when config.yaml names a `domain`
     config.py login-key-check             fails when other machines reach the worlds (a `domain`, a bind off loopback) but config has no `login_modulus`
     config.py test-host-check <host>      fails when <host> runs players' worlds or their site: no checkout's server is built there
@@ -504,7 +504,8 @@ def site_name(c: dict) -> str:
 
 # The browser client's page and its files, from the host's disk (webclient/scripts/place.sh lays them out: the page and its
 # config.json, asked for anew each time, and each build's files under its own name, which never change)
-PLAY = ("\thandle /play {\n\t\tredir * /play/ 308\n\t}\n\thandle /play/* {\n\t\troot * /srv\n\t\troute {\n"
+PLAY = ("\t@www {\n\t\thost www.{domain}\n\t\tpath /play /play/*\n\t}\n\tredir @www https://{domain}/play/ 308\n"   # one address: a world takes writes from it alone
+        "\thandle /play {\n\t\tredir * /play/ 308\n\t}\n\thandle /play/* {\n\t\troot * /srv\n\t\troute {\n"
         "\t\t\theader Cache-Control no-cache\n\t\t\theader /play/*/* Cache-Control \"public, max-age=31536000, immutable\"\n"
         "\t\t\theader X-Content-Type-Options nosniff\n\t\t\theader X-Frame-Options DENY\n\t\t\theader Referrer-Policy same-origin\n"
         "\t\t\tfile_server {\n\t\t\t\tprecompressed br gzip\n\t\t\t}\n\t\t}\n\t}\n")
@@ -512,11 +513,12 @@ PLAY = ("\thandle /play {\n\t\tredir * /play/ 308\n\t}\n\thandle /play/* {\n\t\t
 
 def play_routes(c: dict, wid: int) -> str:
     """A world's own routes for the browser client: /wire, the game port over a WebSocket (the server's GameWebSocketServer,
-    which checks the page's address and counts the visitor's), and leave for the website's page to read what the world answers."""
-    origins = "".join(f"\t\theader Origin {o}\n" for o in web_origins(c))
-    return ("\t@page {\n" + origins + "\t}\n\t@asks {\n\t\tmethod OPTIONS\n" + origins + "\t}\n"
-            "\theader @page Access-Control-Allow-Origin {http.request.header.Origin}\n\theader @page Vary Origin\n"
-            "\thandle @asks {\n\t\theader Access-Control-Allow-Methods \"GET, POST\"\n"
+    which checks the page's address and counts the visitor's), and leave for the website's page to read what the world answers
+    (">" sets it over the answer's own: sign-in's says *, and a browser refuses two)."""
+    origin = f"\t\theader Origin https://{c['domain']}\n"
+    return ("\t@page {\n" + origin + "\t}\n\t@asks {\n\t\tmethod OPTIONS\n" + origin + "\t}\n"
+            f"\theader @page >Access-Control-Allow-Origin https://{c['domain']}\n\theader >Vary Origin\n"
+            "\thandle @asks {\n\t\theader Access-Control-Allow-Methods \"GET, POST, PUT, DELETE\"\n"
             "\t\theader Access-Control-Allow-Headers \"Content-Type, X-Academy-Key, X-Academy-Login\"\n"
             "\t\theader Access-Control-Max-Age 600\n\t\trespond 204\n\t}\n"
             f"\thandle /wire {{\n\t\treverse_proxy 127.0.0.1:{53594 + wid}\n\t}}\n")
@@ -567,7 +569,7 @@ def caddyfile(c: dict) -> str:
     wiki = site.replace("\treverse_proxy", "\theader X-Content-Type-Options nosniff\n\theader X-Frame-Options DENY\n"
                         "\theader Referrer-Policy same-origin\n\treverse_proxy", 1)
     if c["web"].get("play"):
-        web = web.replace("\thandle @files", PLAY.replace("{", "{{").replace("}", "}}") + "\thandle @files", 1)
+        web = web.replace("\thandle @files", PLAY.replace("{domain}", d).replace("{", "{{").replace("}", "}}") + "\thandle @files", 1)
     out = web.format(names=f"{d}, www.{d}", port=c["web"]["port"]) + wiki.format(names=f"wiki.{d}", port=c["wiki"]["port"])
     for k, wid in enumerate(here):
         site = world.format(names=f"w{wid}.play.{d}" + (f", play.{d}" if k == 0 else ""), port=7790 + wid)
@@ -616,11 +618,6 @@ def web_play(c: dict, world: str) -> bool:
     return bool(c["web"].get("play") and c["domain"]) and not str(c["worlds"][world].get("bind", "")).startswith("127.")
 
 
-def web_origins(c: dict) -> list[str]:
-    """The addresses the browser client's page has: the website's."""
-    return [f"https://{c['domain']}", f"https://www.{c['domain']}"]
-
-
 def table(c: dict, world: str) -> dict:
     """A world's settings before rendering: common, its role's, config's defaults, then its own."""
     w = c["worlds"][world]
@@ -639,7 +636,7 @@ def table(c: dict, world: str) -> dict:
     if w.get("open"):
         values["agent_http_open"] = True  # the agent layer's HTTP answers without the operator token (docs: SECURITY)
     if web_play(c, world):  # the browser client's way in, which the proxy's /wire passes on (caddyfile)
-        values.update(websocket_enabled=True, websocket_origins=",".join(web_origins(c)))
+        values.update(websocket_enabled=True, websocket_origins=f"https://{c['domain']}")
     here = host(c, world) == c["host"]
     if c["seats"].get("serve"):  # the seat server's address; a game's bots use it only with its own rl_bots_<game> on
         values.setdefault("rl_seats_url", SEATS_URL if c["rl_image"] and here else f"http://{c['address']}:{c['seats'].get('port', SEATS_PORT)}")
@@ -1116,6 +1113,8 @@ def get(c: dict, key: str) -> str:
         return str(c["viewer"]["port"])
     if key in ("rl_image", "research"):
         return "true" if c[key] else ""
+    if key == "web_play":  # the browser client on the website, at /play/ (webclient/scripts/place.sh)
+        return "true" if c["web"].get("play") and c["domain"] else ""
     if key == "web_port":
         return str(c["web"]["port"])
     if key == "wiki_url":

@@ -1,0 +1,37 @@
+# webclient
+
+The browser client: **the desktop client's own classes** (`../client`, RuneLite's plugins included) compiled to
+WebAssembly by [TeaVM](https://teavm.org), on the iPhone client's stand-in for the desktop's AWT (`../ios/awt`). One
+codebase: a change to the client is a change to the page at its next build. The game's cache comes from the world, as
+the desktop's does, and stays in the browser between visits.
+
+## Commands
+
+Needs a JDK 21, Maven and `uv`. From the repository root, `just webclient <recipe>`:
+
+```bash
+just webclient run [world]        # build, then http://127.0.0.1:8099 on a world of config.yaml, through a relay
+just webclient build ADVANCED     # target/site; add `debug` for names in traces and profiles
+just webclient look 5 "click 630 390" "wait 1" "shot title"   # in a headless browser, no window: target/shots
+just webclient place              # onto a public host's website at /play/ (a ship does this)
+```
+
+## How it fits together
+
+| | |
+|---|---|
+| `src/academy/web/` | the page's side of the client: `Main` (screen, input, start), `Wire` (the game port over a WebSocket), `Store` (files kept in the browser), `Page` (text, sound, clipboard), `Compat` (JDK calls TeaVM lacks) |
+| `jre/` | JDK classes TeaVM lacks, written small |
+| `page/` | the page and its script |
+| `tools/Port.java` | rewrites the client's class files: JDK calls to `Compat`, what is still missing to a stub that throws |
+| `tools/Reflect.java` | which classes reflection may see (config interfaces, plugins, what Gson reads) |
+| `tools/patch.py` | faults of TeaVM mended in its own source, checked against the version in `pom.xml` |
+
+Java's threads take turns in the browser's one thread (TeaVM's fibers), so a thread that never waits stops the page.
+
+## On a public host
+
+`web: {play: true}` in `config.yaml`, on a host with a `domain`. Then each players' world listens for browsers on
+53594 + id, on the machine itself only (`deploy/docker/world.web.yml`); the TLS proxy passes `wss://w<id>.play.<domain>/wire`
+to it and serves the page at `https://<domain>/play/` (`deploy/config.py caddyfile`); and `just ship` places each new
+build. The listener takes connections from the website's page alone and holds the game port's limits.

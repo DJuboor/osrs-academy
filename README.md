@@ -135,7 +135,7 @@ half runs what it uses of it only as published images. Every change passes the r
 | The server: layout, tests, the cache, the 3D viewer | [server/](server/README.md) |
 | Building content; its open questions | [content](server/src/main/content/README.md), [open-notes](server/src/main/content/open-notes.md) |
 | The agent layer (MCP), its sign-in and security | [platform/agent](server/src/main/platform/agent/README.md) |
-| Client, iPhone, website, wiki | [client](client/README.md), [ios](ios/README.md), [web](web/README.md), [wiki](wiki/README.md) |
+| Client, iPhone, browser, website, wiki | [client](client/README.md), [ios](ios/README.md), [webclient](webclient/README.md), [web](web/README.md), [wiki](wiki/README.md) |
 | Hosts, AWS, backups, monitoring, moderation, bug reports | [deploy](deploy/README.md) |
 | The RL environment and the released model | [research/rl](research/rl/README.md) |
 | Agents, the guide verifier | [agents](research/agents/README.md), [harness](research/harness/README.md) |
