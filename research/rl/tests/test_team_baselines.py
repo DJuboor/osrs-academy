@@ -333,3 +333,22 @@ def test_a_pit_mage_out_of_casts_holds_its_attack():
     target = NS(k=0, dx=3, dy=0, far=3, hp=1, frozen=False, protects=[], on_me=True, focus=True)
     style, _, goes = b.swing(view, target, False, [target])
     assert style == 1 and not goes
+
+
+def test_the_mages_leave_a_soaking_dharok_and_whoever_stands_by_him():
+    from collections import defaultdict
+
+    class Row(defaultdict):
+        __getattr__ = defaultdict.__getitem__
+
+    def target(soaking):
+        b, zero = bot("rise-of-the-six"), lambda **k: Row(float, {name: v / 16 if name.endswith(("_dx", "_dy")) else v for name, v in k.items()})
+        b.t = 20
+        near = dict(guard_1_alive=1, guard_1_hitpoints=0.9, guard_1_dy=1, guard_1_shielded=soaking, guard_2_alive=1, guard_2_hitpoints=0.9, guard_2_dy=1)
+        npcs = zero(**near, boss_alive=1, boss_hitpoints=0.9, boss_dx=3, boss_dy=3)
+        view = Row(None, self=zero(x=45 / 16, y=31 / 16, hitpoints=1, max_hitpoints=1, prayer=1), npcs=npcs, hazard=zero(), familiar=zero(),
+                   mask={head: [True] * 9 for head in ("attack", "target", "prayer", "boost", "potion", "food", "move", "familiar", "inventory", "tile")})
+        return b.step(view).get("target")
+
+    assert target(0) in (2, 3)
+    assert target(1) == 1
