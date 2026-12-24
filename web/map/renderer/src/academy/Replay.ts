@@ -6,7 +6,7 @@
 // cycles between walk, turn and animate them), and the camera holds the fight from the side (a two-fighter camera,
 // cam.side) as the live map's orbit: turning it circles the fight, the wheel changes the distance, moving it lets go.
 import { AUTO_RENDER_DISTANCE_BASE, AUTO_RENDER_DISTANCE_PER_HEIGHT } from "../mapviewer/MapViewerRenderer";
-import { arenaOf } from "./Arena";
+import { arenaOf, openYaw } from "./Arena";
 import { clayPiece, dealer, emptyRooms, followZoom, onFloor, onSceneTap, openPassages, throughFloor, used, withFalls } from "./ReplayView";
 import { vec3, vec4 } from "gl-matrix";
 
@@ -201,6 +201,7 @@ const FOLLOW_ZOOM = 600;
 const FOLLOW_MIN_PITCH = -383;
 const FOLLOW_MAX_PITCH = -128;
 const FOLLOW_LIFT = 50;
+const OPEN_REACH = 6; // tiles: how far off the followed player it stands at its steepest pitch (openYaw)
 const FOLLOW_CUT = 500 / 128;
 // the client's software projection: a point dx across at depth d lands (dx << 9) / d pixels from the viewport's centre
 // (rt4 ScriptRunner.projectToScreen), so the field of view is the one a 512 px focal length gives the canvas's height
@@ -701,6 +702,11 @@ export class Replay {
         this.show(0);
         this.hold();
         this.follow = this.focus;
+        const yaw = openYaw(this.body?.task, this.frames, Math.max(0, this.frames[0].e.findIndex((e) => e?.n === this.focus)), OPEN_REACH);
+        if (yaw !== undefined) {
+            this.mapViewer.camera.pitch = FOLLOW_MIN_PITCH;
+            this.mapViewer.camera.yaw = yaw;
+        }
         this.version++;
     }
 
