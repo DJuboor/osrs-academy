@@ -1,5 +1,6 @@
 package tests
 
+import MockSession
 import TestUtils
 import content.interfaces.EquipStats
 import content.skill.skillcapes.MaxHood
@@ -35,6 +36,22 @@ class SlayerHelmetFlagsTest {
             p.equipment.replace(null, EquipmentContainer.SLOT_HAT)
             Assertions.assertEquals("Slayer: +0%", stats())
         }
+    }
+
+    /** At the points cap a finished task says so; it counted down to a first point below nothing ("Complete -57 more"). */
+    @Test fun aTaskDoneAtThePointsCapSaysSo() = TestUtils.getMockPlayer("slaycap").use { p ->
+        val slayer = content.skill.slayer.SlayerManager(p)
+        core.api.setAttribute(p, "slayer-manager", slayer)
+        slayer.task = content.skill.slayer.Tasks.ABERRANT_SPECTRES
+        slayer.amount = 1
+        slayer.flags.completedTasks = 61
+        slayer.flags.setPoints(64000)
+        core.net.packet.PacketWriteQueue.flush()
+        (p.details.session as MockSession).receivedPackets.clear()
+        slayer.process(p, core.game.event.NPCKillEvent(core.game.node.entity.npc.NPC(content.skill.slayer.Tasks.ABERRANT_SPECTRES.npcs[0], p.location)))
+        core.net.packet.PacketWriteQueue.flush()
+        val said = (p.details.session as MockSession).getPacketsWithOpcode(70).map { String(it, Charsets.ISO_8859_1) }
+        Assertions.assertTrue(said.any { "the most Slayer points" in it } && said.none { "more task" in it }, "$said")
     }
 
     @Test fun theHelmetWithARingAndTheMaxHoodsRefreshTheFlagsAndKeepTheStenchOut() {

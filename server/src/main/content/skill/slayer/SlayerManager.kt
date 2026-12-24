@@ -135,6 +135,8 @@ class SlayerManager(val player: Player? = null) : LoginListener, PersistPlayer, 
                     flags.setPoints(64000)
                 }
                 player.sendMessages("You've completed " + flags.taskStreak + " tasks in a row and received " + points + " points, with a total of " + flags.getPoints(), "You have completed " + flags.completedTasks + " tasks in total. Return to a Slayer master.")
+            } else if (flags.getPoints() >= 64000) {
+                player.sendMessages("You've completed your task; you already have the most Slayer points you can hold.", "Return to a Slayer master.")
             } else if (flags.completedTasks == 4) {
                 player.sendMessage("You've completed your task; you will start gaining points on your next task!")
                 flags.flagCanEarnPoints()
