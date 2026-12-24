@@ -1,6 +1,7 @@
 package javax.swing;
 
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.EventQueue;
 import java.awt.Point;
 import java.awt.Window;
@@ -60,6 +61,15 @@ public class SwingUtilities {
 	public static MouseEvent convertMouseEvent(Component from, MouseEvent e, Component to) {
 		Point p = convertPoint(from, e.getX(), e.getY(), to);
 		return new MouseEvent(to, e.getID(), e.getWhen(), e.getModifiersEx(), p.x, p.y, e.getClickCount(), e.isPopupTrigger(), e.getButton());
+	}
+
+	public static Container getAncestorOfClass(Class<?> of, Component c) {
+		for (Container p = c == null ? null : c.getParent(); p != null; p = p.getParent()) {
+			if (of.isInstance(p)) {
+				return p;
+			}
+		}
+		return null;
 	}
 
 	public static Window windowForComponent(Component c) {
