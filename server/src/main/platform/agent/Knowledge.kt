@@ -168,12 +168,15 @@ object Knowledge {
         return if (f != null) "$at (~${dist(w, f)} tiles)" else at
     }
 
+    /** What a thing's click offers, as its page lists it. */
+    fun options(p: Page): List<String> = (p.facts["options"] as? List<*>).orEmpty().map { it.toString() }
+
     /** places: what a kind of place is called in the store (loc and NPC names). */
     val PLACE_KINDS = linkedMapOf(
         "bank" to listOf("Bank booth", "Banker", "Bank chest"), "furnace" to listOf("Furnace"), "anvil" to listOf("Anvil"),
         "range" to listOf("Range", "Cooking range", "Cooking pot"), "altar" to listOf("Altar", "Chaos altar"), "spinning wheel" to listOf("Spinning wheel"),
         "loom" to listOf("Loom"), "pottery" to listOf("Potter's wheel", "Pottery oven"), "water" to listOf("Fountain", "Well", "Sink", "Water pump"),
-        "tannery" to listOf("Ellis", "Tanner"))
+        "tannery" to listOf("Ellis", "Tanner"), "obelisk" to emptyList())
 
     /** Places of a kind (or the nearest few of every kind) with their tiles and town, nearest [from] first. */
     fun places(kind: String?, from: From?, limit: Int): Map<String, Any?> {
@@ -186,7 +189,8 @@ object Knowledge {
                 val bankers = hashSetOf("Banker")
                 // a bank is also whoever offers to open it, whatever the name: TzHaar-Ket-Zuh, the Nardah Banker, Magnus Gram
                 fun banker(p: Page) = k == "bank" && p.kind == "npc" && (p.facts["options"] as? List<*>)?.contains("Bank") == true
-                val spots = all.filter { (it.kind == "loc" || it.kind == "npc") && it.name.lowercase() in names || banker(it) }.flatMap { p ->
+                fun obelisk(p: Page) = k == "obelisk" && p.kind == "loc" && "Infuse-pouch" in options(p) // the small ones only renew points
+                val spots = all.filter { (it.kind == "loc" || it.kind == "npc") && it.name.lowercase() in names || banker(it) || obelisk(it) }.flatMap { p ->
                     if (banker(p)) bankers += p.name
                     p.where.map { w -> mapOf("name" to p.name, "x" to num(w, "x"), "y" to num(w, "y"), "z" to num(w, "z"), "near" to w["near"]) +
                         (if (from != null) mapOf("distance" to dist(w, from)) else emptyMap()) }

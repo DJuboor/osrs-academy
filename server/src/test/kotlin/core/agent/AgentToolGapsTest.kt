@@ -769,6 +769,41 @@ class AgentToolGapsTest {
         }
     }
 
+    /** make answers the game's other making screens by name, and observe lists what they make. */
+    @Test fun makeAnswersTheSawmillTheTannerAndTheObelisk() {
+        agent("gapmake").use { p ->
+            fun open() = (call("observe", "gapmake")["open"] as Map<String, Any?>)["make"] as List<String>
+            p.inventory.clear()
+            p.inventory.add(Item(Items.COINS_995, 5000), Item(Items.OAK_LOGS_1521, 3), Item(Items.COWHIDE_1739, 2))
+            p.interfaceManager.open(core.game.component.Component(403))
+            assertTrue(open().any { it.startsWith("Oak plank") && "250 coins" in it }, open().toString())
+            val e = assertThrows(ToolError::class.java) { call("make", "gapmake") }
+            assertTrue("Teak plank" in e.message!!, e.message)
+            call("make", "gapmake", "item" to "Oak plank", "amount" to "2", "maxTicks" to 5)
+            assertEquals(2, p.inventory.getAmount(Items.OAK_PLANK_8778))
+            content.skill.crafting.TanningProduct.open(p, 804)
+            call("make", "gapmake", "item" to "Hard leather", "amount" to "all", "maxTicks" to 5)
+            assertEquals(2, p.inventory.getAmount(Items.HARD_LEATHER_1743))
+            p.inventory.clear()
+            content.skill.summoning.SummoningPouch.SPIRIT_WOLF_POUCH.items.forEach { p.inventory.add(Item(it.id, it.amount)) }
+            content.skill.summoning.SummoningCreator.open(p, true)
+            assertTrue(open().any { it.startsWith("Spirit wolf pouch (level 1:") }, open().toString())
+            call("make", "gapmake", "item" to "Spirit wolf pouch", "maxTicks" to 20)
+            assertEquals(1, p.inventory.getAmount(12047))
+        }
+    }
+
+    /** observe tells the Slayer task: what to kill, how many are left and whose task it is. */
+    @Test fun observeTellsTheSlayerTask() {
+        agent("gapslayer").use { p ->
+            assertNull(call("observe", "gapslayer")["slayer"])
+            if (p.getAttribute<Any?>("slayer-manager", null) == null) content.skill.slayer.SlayerManager().login(p)
+            content.skill.slayer.SlayerManager.getInstance(p).flags.apply { setTask(content.skill.slayer.Tasks.CAVE_CRAWLERS); setTaskAmount(50) }
+            val task = call("observe", "gapslayer")["slayer"] as Map<String, Any?>
+            assertTrue(task["task"].toString().contains("crawler", true) && task["left"] == 50, task.toString())
+        }
+    }
+
     /** A buy offer the inventory's coins do not cover says what it costs and what is carried. */
     @Test fun anOfferRefusedForCoinsSaysWhatIsShort() {
         agent("gapgecoins").use { p ->
