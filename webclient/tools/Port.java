@@ -194,6 +194,21 @@ public final class Port {
 		}
 	}
 
+	/** A class of the client's that Gson reads and that has no plain constructor: the desktop's Gson makes one without
+	 *  calling any (sun.misc.Unsafe), so it is given one that does nothing. */
+	private static boolean unmade(ClassReader r) {
+		boolean[] plain = {(r.getAccess() & (Opcodes.ACC_INTERFACE | Opcodes.ACC_ENUM | Opcodes.ACC_ABSTRACT)) != 0 || !r.getSuperName().equals("java/lang/Object")
+			|| !r.getClassName().startsWith("net/runelite/client/") && !r.getClassName().startsWith("rt4/Academy")};
+		r.accept(new ClassVisitor(Opcodes.ASM9) {
+			@Override
+			public MethodVisitor visitMethod(int access, String n, String d, String s, String[] e) {
+				plain[0] |= n.equals("<init>") && d.equals("()V");
+				return null;
+			}
+		}, ClassReader.SKIP_CODE);
+		return !plain[0];
+	}
+
 	private static byte[] port(byte[] in) {
 		ClassReader r = new ClassReader(in);
 		ClassWriter w = new ClassWriter(0);
@@ -243,6 +258,15 @@ public final class Port {
 			}
 		};
 		r.accept(calls, 0);
+		if (unmade(r)) {
+			MethodVisitor m = w.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC, "<init>", "()V", null, null);
+			m.visitCode();
+			m.visitVarInsn(Opcodes.ALOAD, 0);
+			m.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+			m.visitInsn(Opcodes.RETURN);
+			m.visitMaxs(1, 1);
+			m.visitEnd();
+		}
 		return w.toByteArray();
 	}
 

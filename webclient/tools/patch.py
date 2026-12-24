@@ -8,46 +8,22 @@ PATCHES = {
     "org/teavm/runtime/Fiber.java": [
         ("objectValues = Arrays.copyOf(objectValues, objectValues.length * 3 / 2);",
          "var grown = new Object[objectValues.length * 2]; for (var i = 0; i < objectValues.length; ++i) { grown[i] = objectValues[i]; } objectValues = grown;"),
+        # a thread was marked as suspending before the call that suspends it was set up. In that state any method that may
+        # block returns at once, so whatever that call did through one was skipped: a thread that waited for a lock was
+        # not put in its queue, and a POST was not sent, whenever some class in the program had a blocking Queue.add or
+        # OutputStream.write
+        ("""        fiber.state = STATE_SUSPENDING;
+        pendingCall.callback = new AsyncCallbackImpl(pendingCall, javaThread, fiber);
+        call.run(pendingCall.callback);
+""", """        pendingCall.callback = new AsyncCallbackImpl(pendingCall, javaThread, fiber);
+        call.run(pendingCall.callback);
+        fiber.state = STATE_SUSPENDING;
+"""),
     ],
     # a field with an annotation and no generic type (an @Inject one) failed the compile
     "org/teavm/backend/wasm/intrinsics/reflection/ReflectionMetadataGenerator.java": [
         ("generateGenericType(builder, cls, null, genericType);",
          "if (genericType == null) { builder.nullConst(WasmType.STRUCT); } else { generateGenericType(builder, cls, null, genericType); }"),
-    ],
-    # a thread waiting for a lock was put in a java.util.Queue while already marked as suspending, a state in which any call
-    # that may block returns at once: with one class in the program whose add() may (a synchronized one), it was never put
-    # there and waited for ever. A list of the lock's own needs no such call
-    "org/teavm/classlib/java/lang/TObject.java": [
-        ("        Queue<PlatformRunnable> enteringThreads;\n", "        Entering enteringThreads, lastEntering;\n"),
-        ("    static class Monitor {\n", "    static class Entering {\n        PlatformRunnable action;\n        Entering next;\n    }\n\n    static class Monitor {\n"),
-        ("""        if (monitor.enteringThreads == null) {
-            monitor.enteringThreads = new ArrayDeque<>();
-        }
-        monitor.enteringThreads.add(() -> {""", """        var entering = new Entering();
-        if (monitor.enteringThreads == null) {
-            monitor.enteringThreads = entering;
-        } else {
-            monitor.lastEntering.next = entering;
-        }
-        monitor.lastEntering = entering;
-        entering.action = () -> {"""),
-        ("""            o.monitor.count += count;
-            callback.complete(null);
-        });""", """            o.monitor.count += count;
-            callback.complete(null);
-        };"""),
-        ("        if (monitor.enteringThreads != null && !monitor.enteringThreads.isEmpty()) {\n            EventQueue", "        if (monitor.enteringThreads != null) {\n            EventQueue"),
-        ("""        if (monitor.enteringThreads != null && !monitor.enteringThreads.isEmpty()) {
-            var enteringThreads = monitor.enteringThreads;
-            PlatformRunnable r = enteringThreads.remove();
-            if (enteringThreads.isEmpty()) {
-                monitor.enteringThreads = null;
-            }
-            r.run();""", """        if (monitor.enteringThreads != null) {
-            PlatformRunnable r = monitor.enteringThreads.action;
-            monitor.enteringThreads = monitor.enteringThreads.next;
-            r.run();"""),
-        ("(monitor.enteringThreads == null || monitor.enteringThreads.isEmpty())", "monitor.enteringThreads == null"),
     ],
     # Properties.store asks for a charset by an old name TeaVM does not know
     "org/teavm/classlib/java/util/TProperties.java": [('"ISO8859_1"', '"ISO-8859-1"')],
