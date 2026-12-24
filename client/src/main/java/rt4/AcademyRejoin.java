@@ -27,6 +27,8 @@ public final class AcademyRejoin {
 	static final int END_LOOPS = 15 * 50;
 	/** How many frames the game is drawn under the picture before it goes: the first ones lack sprites and models still loading. */
 	static final int UNDER = 10;
+	/** And how many at most for the side tab to open again: the world answers its click a tick on. */
+	static final int UNDER_TAB = 60;
 	static final int KEY_ESCAPE = 13;
 	static final String LINE = "Rejoining after the update...\nClick to cancel.";
 	static final String GAVE_UP = "The world is not back yet.\nPlease log in again in a minute.";
@@ -54,6 +56,7 @@ public final class AcademyRejoin {
 	private static int hdWidth, hdHeight;
 	private static String line = UPDATING;
 	private static int under;
+	private static String tab; // the side tab open in it, opened again under it
 
 	private AcademyRejoin() {
 	}
@@ -159,6 +162,7 @@ public final class AcademyRejoin {
 		picture = new SoftwareSprite(w, h, 0, 0, w, h, px);
 		line = UPDATING;
 		under = 0;
+		tab = AcademyHotkeys.shown();
 	}
 
 	/** The picture goes: what the client is on is drawn. */
@@ -216,7 +220,11 @@ public final class AcademyRejoin {
 	/** The game drew a frame under the picture, [ready] once its interface is there; true once the picture may go. */
 	static boolean drawn(boolean ready) {
 		under = ready ? under + 1 : 0;
-		if (under < UNDER) {
+		boolean opens = under > 0 && tab != null && !tab.equals(AcademyHotkeys.shown());
+		if (opens && under == UNDER) {
+			AcademyHotkeys.open(tab);
+		}
+		if (under < UNDER || opens && under < UNDER_TAB) {
 			return false;
 		}
 		uncover();

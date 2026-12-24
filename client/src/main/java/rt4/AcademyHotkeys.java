@@ -9,6 +9,7 @@ package rt4;
 public final class AcademyHotkeys {
 	/** The tabs, as their buttons' first op reads. "Co-pilot" is the client's own tab; "Report a bug" opens its box (AcademyBugReport). */
 	public static final String[] TABS = {"Combat Styles", "Stats", "Quest List", "Inventory", "Worn Equipment", "Prayer List", "Magic Spellbook", "Friends List", AcademyCopilot.TAB_NAME, "Clan Chat", "Options", "Follower Details", "Emotes", "Music Player", AcademyBugReport.KEY_NAME};
+	private static final int TAB_SELECTED = 1030; // a tab button's sprite while its panel is open
 	/** Each tab's key: 0 none, else the client's own key code (1-12 are F1-F12). */
 	public static final int[] keys = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 0, 0, 12};
 
@@ -92,7 +93,21 @@ public final class AcademyHotkeys {
 		return false;
 	}
 
-	private static void open(String tab) {
+	/** The side tab whose panel is open, or null. */
+	static String shown() {
+		int top = InterfaceList.topLevelInterface;
+		Component[] all = top >= 0 && top < InterfaceList.components.length ? InterfaceList.components[top] : null;
+		if (all != null) {
+			for (Component c : all) {
+				if (c != null && c.spriteId == TAB_SELECTED && c.ops != null && c.ops.length > 0 && c.ops[0] != null && java.util.Arrays.asList(TABS).contains(c.ops[0].toString())) {
+					return c.ops[0].toString();
+				}
+			}
+		}
+		return null;
+	}
+
+	static void open(String tab) {
 		if (tab.equals(AcademyBugReport.KEY_NAME)) {
 			AcademyBugReport.key();
 			return;

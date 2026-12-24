@@ -550,6 +550,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	}
 
 	public void mainInputLoop() {
+		if (AcademyRejoin.covering()) {
+			return; // academy: an arrow still held as the world goes turns nothing behind the last picture
+		}
 		if (Keyboard.pressedKeys[Keyboard.KEY_UP] || Keyboard.pressedKeys[Keyboard.KEY_DOWN] || Keyboard.pressedKeys[Keyboard.KEY_LEFT] || Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {
 			double vertical = calcRenderDelta(18.0d) * AcademyCamera.speed(); // academy: the Camera plugin's camera speed
 			if (Keyboard.pressedKeys[Keyboard.KEY_UP]) {

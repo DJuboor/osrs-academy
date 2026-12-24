@@ -61,6 +61,43 @@ public class AcademyRejoinCoverTest {
 		assertFalse(AcademyRejoin.covering());
 	}
 
+	/** An arrow still held as the world goes leaves the camera where the picture shows it. */
+	@Test
+	public void aHeldArrowTurnsNothingUnderIt() {
+		client c = new client();
+		double yaw = Camera.yawTarget;
+		c.renderDelta = 20_000_000L;
+		Keyboard.pressedKeys[Keyboard.KEY_LEFT] = true;
+		try {
+			AcademyRejoin.cover();
+			c.mainInputLoop();
+			assertEquals(yaw, Camera.yawTarget, 0);
+		} finally {
+			Keyboard.pressedKeys[Keyboard.KEY_LEFT] = false;
+			Camera.yawTarget = yaw;
+		}
+	}
+
+	/** The side tab that was open is the one whose button is lit. */
+	@Test
+	public void theOpenSideTabIsKnown() {
+		int top = InterfaceList.topLevelInterface;
+		Component[][] all = InterfaceList.components;
+		Component stats = new Component(), pack = new Component();
+		stats.ops = new JagString[] {JagString.of("Stats")};
+		pack.ops = new JagString[] {JagString.of("Inventory")};
+		try {
+			InterfaceList.topLevelInterface = 0;
+			InterfaceList.components = new Component[][] {{null, stats, pack}};
+			assertEquals(null, AcademyHotkeys.shown());
+			pack.spriteId = 1030;
+			assertEquals("Inventory", AcademyHotkeys.shown());
+		} finally {
+			InterfaceList.topLevelInterface = top;
+			InterfaceList.components = all;
+		}
+	}
+
 	/** A click or Escape ends it, and the box says so, but not in the first moment: what was pressed as the world went was the game's. */
 	@Test
 	public void theBoxSaysWhatAClickDoes() {
