@@ -23,7 +23,7 @@ import org.teavm.jso.JSObject;
 public final class Main {
 	@JSFunctor
 	interface Input extends JSObject {
-		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on). */
+		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on). */
 		void on(int kind, int a, int b, int c, int d, int e, int f);
 	}
 
@@ -83,6 +83,35 @@ public final class Main {
 		into.put(pixels, 0, w * h);
 		Screens.over(into, w, h);
 		frame(shown, w, h);
+		drawn = -1;
+	}
+
+	@JSBody(params = {"x", "y", "w", "h", "stale"}, script = "academyHd(x, y, w, h, stale);")
+	private static native void hd(int x, int y, int w, int h, boolean stale);
+
+	@JSBody(params = {"pixels", "x", "y", "w", "h"}, script = "academyPanel(pixels, x, y, w, h);")
+	private static native void panel(@JSBuffer(JSBufferType.UINT8) ByteBuffer pixels, int x, int y, int w, int h);
+
+	/** Which picture of the panels is on the page in HD (Screens.changes); -1 for none, a software frame. */
+	private static int drawn = -1;
+
+	/** HD has drawn a frame, its canvas at [x], [y] of the window. */
+	public static void hd(int x, int y) {
+		int now = Screens.changes();
+		hd(x, y, Host.width, Host.height, now != drawn);
+		if (now != drawn) {
+			drawn = now;
+			Screens.each((px, left, top, w, h) -> {
+				ByteBuffer b = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
+				b.asIntBuffer().put(px, 0, w * h);
+				panel(b, left, top, w, h);
+			});
+		}
+	}
+
+	/** HD has ended: the software's frames cover its canvas. */
+	public static void hdOff() {
+		drawn = -1;
 	}
 
 	private static void input(int kind, int a, int b, int c, int d, int e, int f) {
@@ -93,6 +122,13 @@ public final class Main {
 		}
 		Canvas game = (Canvas) rt4.GameShell.canvas;
 		if (game == null) {
+			return;
+		}
+		if (kind == 5) { // as the test client's "hd on"
+			rt4.AcademyRuneLite.clientThreadLater(() -> {
+				rt4.DisplayMode.resizableSD = a == 0;
+				rt4.DisplayMode.setWindowMode(true, a == 0 ? 0 : 2, -1, -1);
+			});
 			return;
 		}
 		if (kind == 0) {

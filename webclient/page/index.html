@@ -6,14 +6,16 @@
 <title>OSRS Academy</title>
 <style>
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
-canvas { display: block; outline: none; }
+canvas { display: block; outline: none; position: absolute; left: 0; top: 0; }
 #say { position: fixed; inset: 0; display: grid; place-items: center; color: #ffcf3f; font: 16px sans-serif; }
 </style>
 </head>
 <body>
+<canvas id="hd"></canvas>
 <canvas id="game" tabindex="0"></canvas>
 <div id="say">Loading...</div>
 <script src="client.wasm-runtime.js"></script>
+<script src="gl.js"></script>
 <script src="page.js"></script>
 </body>
 </html>

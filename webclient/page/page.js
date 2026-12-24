@@ -1,8 +1,8 @@
 // The page under the client: its frame, events, files and connections (academy.web.Main and Wire call these).
 "use strict";
 const canvas = document.getElementById("game"), say = document.getElementById("say");
-const g = canvas.getContext("2d", { alpha: false });
-let image = null, frames = 0;
+const g = canvas.getContext("2d");
+let image = null, frames = 0; // in HD (gl.js) this canvas lies over the game's and has the panels alone
 /** This build's own files are beside this script; config.json, asked for anew each time, is beside the page. */
 const beside = document.currentScript.src.replace(/[^/]*$/, "");
 
@@ -22,6 +22,24 @@ function academyFrame(bytes, w, h) {
   }
   g.putImageData(image, 0, 0);
   frames++;
+}
+
+/** HD has shown a frame at [x], [y] of a window of [w] by [h]; [stale]: the panels over it are to be drawn again. */
+function academyHd(x, y, w, h, stale) {
+  if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; glCanvas.style.left = x + "px"; glCanvas.style.top = y + "px"; }
+  if (stale) {
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    g.clearRect(0, 0, w, h);
+    image = null;
+  }
+  frames++;
+}
+
+/** A panel over HD's frame: opaque 0xRRGGBB ints. */
+function academyPanel(bytes, x, y, w, h) {
+  const from = new Uint32Array(bytes.buffer, bytes.byteOffset, w * h), to = g.createImageData(w, h), ints = new Uint32Array(to.data.buffer);
+  for (let i = 0; i < ints.length; i++) { const p = from[i]; ints[i] = 0xff000000 | (p & 0xff) << 16 | (p & 0xff00) | (p >> 16 & 0xff); }
+  g.putImageData(to, x, y);
 }
 
 function academyFile(name) {
@@ -162,12 +180,13 @@ function academyInput(input) {
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = at(e); input(1, x, y, Math.sign(e.deltaY), mods(e), 0, 0); }, { passive: false });
   const size = () => input(3, innerWidth, innerHeight, 0, 0, 0, 0);
   addEventListener("resize", size);
+  window.academyHdSwitch = (on) => input(5, on ? 1 : 0, 0, 0, 0, 0, 0); // no player's switch: the desktop client has none either
   addEventListener("focus", () => input(4, 1, 0, 0, 0, 0, 0));
   addEventListener("blur", () => input(4, 0, 0, 0, 0, 0, 0));
   let paste = null; // Ctrl+V waits for the page's paste event, which alone may see the clipboard
-  addEventListener("paste", (e) => { academyClipboard.text = e.clipboardData.getData("text/plain"); if (paste) { const p = paste; paste = null; key(p, 401); } });
-  const key = (e, id) => {
-    if (id === 401 && e.type === "keydown" && (e.ctrlKey || e.metaKey) && e.code === "KeyV" && !paste) { paste = e; setTimeout(() => { if (paste === e) { paste = null; key(e, 401); } }, 100); return; }
+  addEventListener("paste", (e) => { academyClipboard.text = e.clipboardData.getData("text/plain"); if (paste) { const p = paste; paste = null; key(p, 401, true); } });
+  const key = (e, id, waited) => {
+    if (!waited && id === 401 && e.type === "keydown" && (e.ctrlKey || e.metaKey) && e.code === "KeyV" && !paste) { paste = e; setTimeout(() => { if (paste === e) { paste = null; key(e, 401, true); } }, 100); return; }
     const code = KEYS[e.keyCode] || e.keyCode, char = e.key.length === 1 ? e.key.charCodeAt(0) : { Enter: 10, Backspace: 8, Tab: 9, Escape: 27, Delete: 127 }[e.key] || 0xffff;
     input(2, id, code, char, mods(e), 0, 0);
     if (id === 401 && char !== 0xffff) input(2, 400, 0, char, mods(e), 0, 0);

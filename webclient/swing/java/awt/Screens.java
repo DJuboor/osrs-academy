@@ -158,9 +158,34 @@ public final class Screens {
 				l.root.paint(g);
 				g.dispose();
 				l.image = image;
+				painted++;
 			}
 		} finally {
 			painting = false;
+		}
+	}
+
+	public interface Picture {
+		void at(int[] pixels, int x, int y, int w, int h);
+	}
+
+	private static int painted;
+
+	/** A number that differs once the panels look different: painted, moved, come or gone. */
+	public static int changes() {
+		int h = painted;
+		for (Layer l : layers) {
+			h = h * 31 + (l.image == null || !l.root.visible ? 0 : System.identityHashCode(l)) + l.root.x * 7919 + l.root.y;
+		}
+		return h == -1 ? 0 : h;
+	}
+
+	/** Each panel's picture, bottom to top. */
+	public static void each(Picture to) {
+		for (Layer l : layers) {
+			if (l.image != null && l.root.visible) {
+				to.at(l.image.pixels(), l.root.x, l.root.y, l.image.getWidth(), l.image.getHeight());
+			}
 		}
 	}
 
@@ -321,6 +346,11 @@ public final class Screens {
 		String text = c.getToolTipText(new MouseEvent(c, MouseEvent.MOUSE_MOVED, System.currentTimeMillis(), 0, mouseX - at.x, mouseY - at.y, 0, false));
 		if (tip != null || over != c || text == null || text.isEmpty()) {
 			return;
+		}
+		for (Layer l : layers) {
+			if (l.root instanceof JPopupMenu && l.root != root(c)) {
+				return; // under an open menu
+			}
 		}
 		tip = c.createToolTip();
 		tip.setTipText(text);

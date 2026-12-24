@@ -3,9 +3,9 @@
 # dependencies = ["playwright"]
 # ///
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
-"key NAME", "wait S", "size W H", "eval SCRIPT", "profile S" (where the
+"key NAME", "hold NAME S", "wait S", "size W H", "eval SCRIPT", "profile S" (where the
 time goes; tools/where.py names a debug build's functions; CALLERS: one of
-them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE. Prints the console and the frames drawn each second."""
+them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE; GPU: HD on the Mac's own card. Prints the console and the frames drawn each second."""
 import collections, glob, os, pathlib, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -14,7 +14,7 @@ out.mkdir(parents=True, exist_ok=True)
 shell = sorted(glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/*headless*shell")))[-1]
 with sync_playwright() as p:
     size = dict(zip(("width", "height"), map(int, os.environ.get("SIZE", "1100x700").split("x"))))
-    b = p.chromium.launch_persistent_context(os.environ.get("PROFILE", ""), executable_path=shell, headless=True, viewport=size)
+    b = p.chromium.launch_persistent_context(os.environ.get("PROFILE", ""), executable_path=shell, headless=True, viewport=size, args=["--use-angle=metal"] if os.environ.get("GPU") else [])
     page = b.new_page()
     page.on("console", lambda m: print(f"[{m.type}]", m.text[:600], flush=True))
     page.on("pageerror", lambda e: print("[pageerror]", str(e)[:1500], flush=True))
@@ -40,6 +40,8 @@ with sync_playwright() as p:
             page.keyboard.type(rest, delay=60)
         elif what == "key":
             page.keyboard.press(rest, delay=60)
+        elif what == "hold":
+            k, t = rest.split(); page.keyboard.down(k); page.wait_for_timeout(float(t) * 1000); page.keyboard.up(k)
         elif what == "wait":
             n = page.evaluate("frames"); page.wait_for_timeout(float(rest) * 1000)
             print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)

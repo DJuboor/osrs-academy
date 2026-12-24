@@ -140,6 +140,23 @@ public final class Compat {
 		return context instanceof ParameterizedType ? ((ParameterizedType) context).getActualTypeArguments() : new Type[] {Object.class, Object.class};
 	}
 
+	/** GlRenderer.readPixels after each frame of HD: a browser stops the card to read it, so only pixelData() does. */
+	public static void unread() {
+	}
+
+	/** GlRenderer.pixelData: the frame as it is, bottom row first (a bug report's picture). */
+	public static int[] pixelData() {
+		if (!rt4.GlRenderer.enabled) {
+			return null;
+		}
+		int n = rt4.GlRenderer.canvasWidth * rt4.GlRenderer.canvasHeight;
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.allocateDirect(n * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+		rt4.GlRenderer.gl.glReadPixels(0, 0, rt4.GlRenderer.canvasWidth, rt4.GlRenderer.canvasHeight, 0, 0, b);
+		int[] px = new int[n];
+		b.asIntBuffer().get(px);
+		return px;
+	}
+
 	/** What stands for RuneLite's look (ui/laf): its fonts; swing/ draws in its colours. */
 	public static boolean noLook() {
 		javax.swing.UIManager.put("defaultFont", net.runelite.client.ui.FontManager.getRunescapeFont());
