@@ -342,6 +342,14 @@ public final class AcademyHop {
 		state = CHECK;
 	}
 
+	/** The login that waits for the check is given up. */
+	static void forget() {
+		if (then != null) {
+			then = null;
+			state = IDLE;
+		}
+	}
+
 	/** The login that waited, or nothing when [leaveOut]. */
 	private static void go(boolean leaveOut) {
 		Runnable login = then;

@@ -392,6 +392,9 @@ public final class AcademyLogin {
 			case TRY:
 				AcademyHop.checked(() -> {
 					if (AcademyRejoin.on()) { // not cancelled while its new game files loaded
+						if (rememberedPlays() && AcademyRejoin.anew.test(playing())) {
+							return;
+						}
 						tokenLogin = passwordLogin = charLogin = null;
 						LoginManager.startLogin(Player.usernameInput, Player.password, 16);
 					}
@@ -405,16 +408,28 @@ public final class AcademyLogin {
 		}
 		if (AcademyRejoin.on()) {
 			status = AcademyRejoin.LINE;
+		} else if (AcademyRejoin.covering()) { // refused, or given up: the title screen says why
+			AcademyRejoin.uncover();
+			AcademyRejoin.titleMusic();
 		}
+	}
+
+	/**
+	 * Whether a session that ends now ends for the world's update and is one to go back into: not the person's own logout
+	 * or hop in the timer's last seconds, nor one this client holds no login for.
+	 */
+	static boolean rejoins() {
+		return AcademyRejoin.updateEnded(Player.rebootTimer) && Player.usernameInput != null && !loginGivenBack
+			&& Protocol.logoutOnDisconnectTimer == 0 && !AcademyHop.hopping();
 	}
 
 	/** Back on the title screen: a session the update timer ran out under rejoins by itself, if this client still holds its login. */
 	private static void rejoinAfterUpdate() {
-		if (!AcademyRejoin.updateEnded(Player.rebootTimer) || Player.usernameInput == null) {
+		if (AcademyRejoin.updateEnded(Player.rebootTimer) && loginGivenBack) {
+			status = AcademyRejoin.NO_LOGIN;
 			return;
 		}
-		if (loginGivenBack) {
-			status = AcademyRejoin.NO_LOGIN;
+		if (!rejoins()) {
 			return;
 		}
 		AcademyRejoin.start(AcademyHop.currentWorld(), System.currentTimeMillis());
@@ -438,6 +453,26 @@ public final class AcademyLogin {
 		JagString name = Player.usernameInput;
 		return a == null || a.token == null || name == null ? null
 			: new String[]{a.name, AcademyAccounts.key(name.toString()), String.valueOf(AcademyHop.currentWorld())};
+	}
+
+	/** Whether the character in the game is the remembered account's, which a client or a page started anew can log back in; a watch is not a login of it. */
+	private static boolean rememberedPlays() {
+		String[] who = playing();
+		return who != null && who[1].equals(selected()) && !AcademyWatch.on();
+	}
+
+	/** Whether the login an update interrupted is still to go on by itself in this client, the one started anew. */
+	public static boolean resuming() {
+		return resume != null || !resumeRead && AcademyUpdate.handoff != null && AcademyUpdate.handoff.resumes();
+	}
+
+	/** The person ended that login, on the page's picture of the game they left. */
+	public static void forgetResume() {
+		resume = null;
+		resumeRead = true;
+		pendingName = null;
+		AcademyHop.forget();
+		AcademyRejoin.cancel();
 	}
 
 	/** A character just made is played; a character waiting for its world's hop logs in once the hop is done. */
@@ -1703,12 +1738,18 @@ public final class AcademyLogin {
 		}
 	}
 
-	private static void handleKeys() {
+	static void handleKeys() {
 		// the client has already drained the keyboard into InterfaceList's per-loop queue; read it and clear it
 		int n = InterfaceList.keyQueueSize;
 		InterfaceList.keyQueueSize = 0;
-		if (n > 0) {
-			AcademyRejoin.stop(); // the person's own typing: no login goes on by itself
+		if (AcademyRejoin.on()) { // no key but Escape ends a rejoin, and none types into a box it is about to leave
+			for (int i = 0; i < n; i++) {
+				if (InterfaceList.keyCodes[i] == AcademyRejoin.KEY_ESCAPE) {
+					AcademyRejoin.stop();
+					status = "";
+				}
+			}
+			return;
 		}
 		for (int i = 0; i < n; i++) {
 			key(InterfaceList.keyCodes[i], InterfaceList.keyChars[i]);
@@ -2106,6 +2147,7 @@ public final class AcademyLogin {
 		String watching = AcademyWatch.onReply(reply); // a watch's login (AcademyWatch): its own line, and it tries again
 		if (watching != null) {
 			status = watching;
+			AcademyRejoin.say(watching.replace("\n", "<br>")); // the world is back: it is the character that is waited for
 			return;
 		}
 		String refused = null;
@@ -2239,7 +2281,7 @@ public final class AcademyLogin {
 	static int hdMode;
 
 	/** In HD (a logout, a start in HD): to software, as ::wm0 and the test client's "hd off" switch, remembering the mode. */
-	private static void leaveHd() {
+	static void leaveHd() {
 		hdMode = DisplayMode.getWindowMode();
 		DisplayMode.resizableSD = true;
 		DisplayMode.setWindowMode(false, 0, -1, -1);

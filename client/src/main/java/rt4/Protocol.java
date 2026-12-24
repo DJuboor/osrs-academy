@@ -3203,7 +3203,7 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!nm", name = "a", descriptor = "(Z)V")
 	public static void handleConnectionLost() {
-		if (logoutOnDisconnectTimer > 0) {
+		if (logoutOnDisconnectTimer > 0 || AcademyLogin.rejoins()) { // academy: or the world has gone for its update: no connection to win back
 			LoginManager.processLogout();
 		} else {
 			AcademyUpdate.dropped(AcademyLogin.playing()); // academy: a drop for a ship's restart: a staged client update starts and logs back in
