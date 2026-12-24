@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit
  */
 object FleetOrders {
     /** A held character: [text] is the line the board shows; [to] the tile it is being walked to; [stopped]: its AI was let go. */
-    class Hold(@Volatile var text: String, @Volatile var to: Location? = null, val stopped: Boolean = false, val at: Long = System.currentTimeMillis())
+    class Hold(@Volatile var text: String, @Volatile var to: Location? = null, val run: Boolean = false, val stopped: Boolean = false, val at: Long = System.currentTimeMillis())
     /** A question an AI asked its player with `ask`. */
     class Question(val text: String, val at: Long)
     /** A character whose AI stopped calling and which left the world for it: where it last stood. */
@@ -185,7 +185,7 @@ object FleetOrders {
                 val tiles = banks.map { Location.create(it["x"] as Int, it["y"] as Int, it["z"] as Int) }
                 val costs = game { Nav.walkCosts(p.location, tiles, p) }.get(10, TimeUnit.SECONDS)
                 val i = tiles.indices.filter { costs[it] >= 0 }.minByOrNull { costs[it] } ?: return "it knows no way to a bank from there"
-                hold(p, s, "Retreating to the bank", tiles[i]); walk(k, 3)
+                hold(p, s, "Retreating to the bank", tiles[i], run = true); walk(k, 3)
             }
             else -> return "no such order"
         }
@@ -195,16 +195,19 @@ object FleetOrders {
     private fun <T> game(block: () -> T): T = Agents.onGame(block).get(10, TimeUnit.SECONDS)
 
     /** [p] held where it stands: its AI's walk, action and fight end. */
-    private fun hold(p: Player, s: Copilot.Session?, text: String, to: Location? = null) {
+    private fun hold(p: Player, s: Copilot.Session?, text: String, to: Location? = null, run: Boolean = false) {
         val k = key(p.username)
         Fights.stop(k)
-        holds[k] = Hold(text, to)
+        holds[k] = Hold(text, to, run)
         game {
             if (s != null) Copilot.pause(s, "paused by the owner")
             if (Nav.planner != null) Nav.halt(p, "your player gave an order")
             p.pulseManager.clear(); p.walkingQueue.reset()
         }
     }
+
+    /** Whether [p] is on its way where its player sent it: it walks on when hit and does not hit back. */
+    @JvmStatic fun walks(p: Player): Boolean = holds.isNotEmpty() && holds[key(p.username)]?.to != null
 
     /** [name] is free again: whether it was held. */
     fun release(name: String): Boolean {
@@ -219,13 +222,13 @@ object FleetOrders {
     private fun walk(k: String, reach: Int, left: Int = TRIPS) {
         val h = holds[k] ?: return
         val to = h.to ?: return
-        Agents.onGame { Repository.getPlayerByName(k)?.takeIf { it.isActive }?.let { Nav.travel(it, to, TRIP_TICKS, reach) } }.whenComplete { trip, _ ->
+        Agents.onGame { Repository.getPlayerByName(k)?.takeIf { it.isActive }?.let { Nav.travel(it, to, TRIP_TICKS, reach, h.run, ordered = true) } }.whenComplete { trip, _ ->
             trip?.whenComplete { r, _ ->
                 if (holds[k] !== h) return@whenComplete
                 when {
                     r == null -> h.end("Stopped on the way")
                     r.result == "arrived" -> h.end("Waiting where you sent it")
-                    r.result in setOf("in_progress", "in_danger") && left > 1 -> walk(k, reach, left - 1)
+                    r.result == "in_progress" && left > 1 -> walk(k, reach, left - 1)
                     else -> h.end("Can't get there: ${r.reason ?: r.result}".take(TEXT_MAX))
                 }
             }

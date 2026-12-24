@@ -207,14 +207,15 @@ object Nav {
      * Walks [player] toward [goal] for at most [budget] ticks. The future completes on the game thread when the trip
      * ends; a later call picks up from wherever the player stands. A new call replaces a trip still running.
      */
-    /** [run] runs every step (ctrl-click); otherwise the player's run toggle decides, as for a player's clicks. */
-    fun travel(player: Player, goal: Location, budget: Int = 100, reach: Int = 0, run: Boolean = false): CompletableFuture<TravelResult> {
+    /** [run] runs every step (ctrl-click); otherwise the player's run toggle decides, as for a player's clicks. [ordered]: the
+     *  character's player sent it (the Fleet view), so neither harm on the way nor the pause of its AI ends the trip. */
+    fun travel(player: Player, goal: Location, budget: Int = 100, reach: Int = 0, run: Boolean = false, ordered: Boolean = false): CompletableFuture<TravelResult> {
         ready()
         val shift = copyShift(player.location)
         // a goal in the copy is moved onto the region's own map; one outside it (the way out, to the furnace in Al
         // Kharid) is already a tile of the world
         val inside = shift != null && goal.region is core.game.world.map.build.DynamicRegion
-        val trip = Trip(player, if (!inside) goal else Location(goal.x - shift!!.first, goal.y - shift.second, goal.z), budget, reach, run)
+        val trip = Trip(player, if (!inside) goal else Location(goal.x - shift!!.first, goal.y - shift.second, goal.z), budget, reach, run, ordered)
         starting.add(trip)
         return trip.done
     }
@@ -280,7 +281,7 @@ object Nav {
      * [goal] and every tile of the trip are the region's own (see [copyShift]); [shift] puts them in the copy the
      * player stands in now, so a trip carries on out of a copy (or into one) on the same map.
      */
-    private class Trip(val player: Player, val goal: Location, val budget: Int, val reach: Int, val run: Boolean) {
+    private class Trip(val player: Player, val goal: Location, val budget: Int, val reach: Int, val run: Boolean, val ordered: Boolean = false) {
         val shift: Pair<Int, Int>? get() = copyShift(player.location)
         fun inCopy(x: Int, y: Int, z: Int) = shift.let { if (it == null) Location(x, y, z) else Location(x + it.first, y + it.second, z) }
         fun walkTo(l: Location) = platform.agent.Agents.inject(Packet.WorldspaceWalk(player, inCopy(l.x, l.y, l.z).x, inCopy(l.x, l.y, l.z).y, run))
@@ -363,7 +364,7 @@ object Nav {
                 player.walkingQueue.reset()
                 return finish("interrupted", "a cutscene took over (the player is in an instance now): continue its dialogue, then travel again once it ends")
             }
-            if (platform.agent.Copilot.session(player.username)?.state == "paused") return finish("paused", "the owner took the controls; call copilot_wait")
+            if (!ordered && platform.agent.Copilot.session(player.username)?.state == "paused") return finish("paused", "the owner took the controls; call copilot_wait")
             // harm: count hits, hand back below half and again below a quarter
             val hp = player.skills.lifepoints
             val max = player.skills.maximumLifepoints
@@ -372,7 +373,7 @@ object Nav {
             lastHp = hp
             val level = warned[player.username] ?: 0
             if (hp * 2 > max) warned.remove(player.username)
-            else if (hits > 0 && (level == 0 || (level == 1 && hp * 4 < max))) {
+            else if (!ordered && hits > 0 && (level == 0 || (level == 1 && hp * 4 < max))) {
                 warned[player.username] = if (hp * 4 < max) 2 else 1
                 return finish("in_danger", "hit on the way, down to $hp/$max hitpoints; still ${cheb(here(), goal)} tiles from ${goal.x},${goal.y}: call travel again to keep going, or fight, eat or go elsewhere")
             }
