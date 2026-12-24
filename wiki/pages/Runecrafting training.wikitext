@@ -18,7 +18,7 @@ The [[#The Ourania altar|Ourania altar]] pays the most experience per essence at
 |-
 | '''1–99''' || '''2,305''' || '''740,289'''
 |}
-* '''Express: about 2,300 pure essence''' ({{Price|bot sells|Pure essence}} each from the bots). Essence pouches hold {{World|pouch_size|3}}, {{World|pouch_size|6}}, {{World|pouch_size|9}} and {{World|pouch_size|12}} here, and once the Abyss has dropped you a giant pouch its creatures drop the ultra pouch, which holds 10,000 and fills from the bank (Runecrafting 75 to fill): from 75, one filled pouch, emptied into your backpack at the altar, holds every essence you need to 99.
+* '''Express: about 2,300 pure essence''' ({{Price|bot sells|Pure essence}} each from the bots). Essence pouches hold {{World|pouch_size|3}}, {{World|pouch_size|6}}, {{World|pouch_size|9}} and {{World|pouch_size|12}} here and fill from an open bank when your backpack holds no essence, and once the Abyss has dropped you a giant pouch its creatures drop the ultra pouch, which holds 10,000 and fills from the bank (Runecrafting 75 to fill): from 75, one filled pouch, emptied into your backpack at the altar, holds every essence you need to 99.
 * '''Normal''': the quests' and Wizard Elriss's rewards (below) skip the first levels; then Ourania, or the Abyss to nature or law runes when you want the runes rather than the experience.
 
 == How runecrafting works here ==
