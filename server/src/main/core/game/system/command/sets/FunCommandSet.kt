@@ -119,6 +119,18 @@ class FunCommandSet : CommandSet(Privilege.ADMIN) {
 
 
         /**
+         * Lower the nearby NPCs of one id to so many life points, to reach a boss's later phases.
+         */
+        define("npchp", Privilege.ADMIN, "::npchp <lt>npc-id<gt> <lt>life points<gt>", "Sets the life points of nearby NPCs of that id.") { player, args ->
+            val id = args.getOrNull(1)?.toIntOrNull()
+            val points = args.getOrNull(2)?.toIntOrNull()
+            if (id == null || points == null) reject(player, "Usage: ::npchp <npc-id> <life points>")
+            for (n in RegionManager.getLocalNPCs(player.location, 40)) {
+                if (n.id == id) n.skills.lifepoints = points!!.coerceIn(1, n.skills.maximumLifepoints)
+            }
+        }
+
+        /**
          * Transform a player's appearance into that of an NPC.
          */
         define("pnpc", Privilege.MODERATOR, "::pnpc <lt>NPC ID<gt>", "Transforms the player into the given NPC."){ player, args ->
