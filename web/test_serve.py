@@ -1413,6 +1413,26 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     assert "<p>MCP server with 80+ tools</p>" in ask(base + "/")[2].decode()
 
 
+def test_the_bot_api_page_and_its_text_are_made_from_the_worlds_tools(base):
+    # Given a world listing a tool with an example call here, and one newer than the examples
+    takes = {"type": "object", "properties": {"x": {"type": "integer", "description": "tile x"}, "y": {"type": "integer"}, "run": {"type": "boolean", "description": "optional: run it"},
+                                              "character": {"type": "string"}}, "required": ["x", "y"]}
+    tools = [{**TOOLS[1], "description": "Walk to a <tile>. Or `unreachable`.", "input": takes},
+             {"name": "juggle", "about": "New.", "description": "New.", "looks": False, "input": {"properties": {"item": {"type": "string"}}, "required": ["item"]}}]
+    serve.Handler.site = serve.Site({**AI_CONFIG, "site": "https://example.org"}, fetch=World({"http://express/mcp/tools": (200, {"tools": tools})}))
+    page, text = ask(base + "/docs")[2].decode(), ask(base + "/docs.txt")[2].decode()
+    # Then the page has each one's whole description, arguments and call in both languages, the newer one under More
+    assert "Walk to a &lt;tile&gt;. Or <code>unreachable</code>." in page and "integer, optional" not in page and "boolean, optional</td><td>run it" in page
+    assert "await call(&#x27;walk_to&#x27;, { x: 3233, y: 3226 })" in page and "await call(&quot;walk_to&quot;, x=3233, y=3226)" in page
+    assert page.index("<h3>Move</h3>") < page.index("<h3>More</h3>") and "await call(&#x27;juggle&#x27;, { item: " in page
+    # And the text has them too, with the address and what every bot must handle
+    assert "https://w6.play.example.org/mcp" in text and "#### walk_to" in text and "- run (boolean, optional): run it" in text and "#### juggle" in text
+    assert "X-Driver: script" in text and "- paused: " in text and "https://example.org/static/woodcutter.mjs" in text and "{{" not in page + text
+    # And neither is there where AI play is off
+    serve.Handler.site = serve.Site({**AI_CONFIG, "ai_play": False}, fetch=World({}))
+    assert ask(base + "/docs")[0] == ask(base + "/docs.txt")[0] == 404
+
+
 def test_the_connect_page_shows_a_bot_and_its_tools(base):
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS})}))
     page = ask(base + "/connect")[2].decode()

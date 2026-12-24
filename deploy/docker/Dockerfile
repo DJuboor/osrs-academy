@@ -146,10 +146,10 @@ COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
 COPY web/map/ifaces.js /map/ifaces.js
 COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
-COPY web/serve.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
+COPY web/serve.py web/apidocs.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
 COPY web/pages ./pages
 COPY web/static ./static
-COPY web/credits.json web/league.json ./
+COPY web/credits.json web/league.json web/api-examples.json ./
 COPY web/baselines ./baselines
 COPY web/trades ./trades
 COPY web/traces ./traces

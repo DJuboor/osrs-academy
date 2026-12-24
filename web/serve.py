@@ -91,6 +91,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
+import apidocs
 import icons
 import mailcaps
 import mailstyle
@@ -111,10 +112,10 @@ TRACES = HERE / "traces"  # a Bench session's transcript by its job (research/rl
 MODELS = (HERE / "models.json", HERE.parent / "research/rl/league/bench/models.json")
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
-         "/admin": "admin", "/map": "map", "/bench": "bench"}
+         "/admin": "admin", "/map": "map", "/bench": "bench", "/docs": "docs"}
 TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "MCP & Bots", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
-          "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
+          "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench", "docs": "Bot API"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -185,7 +186,7 @@ NAME = re.compile(r"[A-Za-z0-9_ ]{1,12}")  # an account name as the world takes 
 # recipient the limits count; at most 254 characters ([email_ok])
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
 DOWNLOADS = {"windows": "Windows", "mac": "Mac", "linux": "Linux"}  # Linux only where a ship placed one (config client_linux)
-AI_FILES = {"/static/bot.py", "/static/bot.mjs"}  # AI play's own files (the connect page's bot script): not served while it is off
+AI_FILES = {"/static/bot.py", "/static/bot.mjs", "/static/woodcutter.py", "/static/woodcutter.mjs", "/docs", "/docs.txt"}  # AI play's own files (the connect page's bot script): not served while it is off
 WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
 REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
 # the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
@@ -824,7 +825,7 @@ class Site:
             except Exception as e:
                 log.warning("world %s: no tool list (%s)", w["id"], e)
                 return []
-            return [{k: t[k] for k in ("name", "about", "looks") if k in t} for t in d.get("tools", [])] if status == 200 else []
+            return [{k: t[k] for k in ("name", "about", "looks", "description", "input", "world") if k in t} for t in d.get("tools", [])] if status == 200 else []
         return self.catalogue.get("tools", ask)
 
     def hiscores(self, q: dict[str, str]) -> tuple[int, dict]:
@@ -2174,6 +2175,10 @@ class Handler(BaseHTTPRequestHandler):
         fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Staff portal</a></p>' if staff else ""
         if name == "credits":
             fill["credits.list"] = credit_list(HERE / "credits.json")
+        if name == "docs":
+            mcp = (s.ai_home() or {}).get("mcp", "")
+            fill.update({"docs.tools": apidocs.page(s.tools()), "docs.errors": apidocs.errors(), "docs.rules": "".join(f"<li>{html.escape(r)}</li>" for r in apidocs.RULES),
+                         "docs.request": html.escape(apidocs.REQUEST.replace("{{mcp}}", mcp)), "site.url": html.escape(s.site_url)})
         if name in ("connect", "home") and s.ai_play:
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
@@ -2206,6 +2211,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page("missing", 404)
             if path == "/live" and "/map" not in self.site.hidden:
                 return self.send(302, b"", "text/plain", {"Location": "/map" + ("?" + urlencode(q) if q else "")})
+            if path == "/docs.txt":
+                site = self.site
+                return self.send(200, apidocs.text(site.tools(), (site.ai_home() or {}).get("mcp", ""), site.site_url).encode(), "text/plain; charset=utf-8", {"Cache-Control": "max-age=300"})
             if path in PAGES:
                 return self.page(PAGES[path])
             if path in ("/league", "/ladder"):  # the Bench's old names: the page, and its Open ladder section
