@@ -42,7 +42,7 @@ import javax.imageio.ImageIO;
  * mapped back through the same transform.
  */
 public final class AcademyLogin {
-	private static final int W = 766, H = 503;
+	static final int W = 766, H = 503;
 	private static final int YELLOW = 0xffff00, WHITE = 0xffffff, X_RED = 0xff3030, ORANGE = 0xff981f, GREY = 0xc8c8c8;
 	private static final int BOX_X = 203, BOX_Y = 170, CX = W / 2, LEFT_X = 303, RIGHT_X = 463;
 	private static final int BOX_W = 360, BOX_H = 200, BUTTON_W = 147, BUTTON_H = 41; // the plain box and buttons, without the art

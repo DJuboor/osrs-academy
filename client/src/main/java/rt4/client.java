@@ -1116,6 +1116,7 @@ public final class client extends GameShell {
 		if ((SignLink.clientMode == 3 && modeWhere != 2) || GlobalConfig.SELECT_DEFAULT_WORLD) {
 			Player.worldId = worldListId;
 		}
+		AcademySeason.poll(); // academy: answered by the time the title's picture is drawn
 
 		Keyboard.init();
 		Keyboard.start(GameShell.canvas);

@@ -51,6 +51,13 @@ final class AcademySeason {
 		t.start();
 	}
 
+	/** Waits, a second at most, for the answer to [poll]: the first picture of the title is then already the event's. */
+	static void await() {
+		for (int i = 0; asking && i < 100; i++) {
+			ThreadUtils.sleep(10L);
+		}
+	}
+
 	/** The line that names the event, or null when none is on. */
 	static String line() {
 		String name = NAMES[season];
