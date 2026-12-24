@@ -95,9 +95,15 @@ public final class Js5CacheQueue implements Runnable {
 				queued = (Js5CacheRequest) this.queue.next();
 			}
 		}
+		request.urgent = true;
+		if (!cache.here(group, () -> {
+			request.data = cache.read(group);
+			request.incomplete = false;
+		})) {
+			return request; // still on its way: asked for again, as a group from the world is
+		}
 		request.data = cache.read(group);
 		request.incomplete = false;
-		request.urgent = true;
 		return request;
 	}
 

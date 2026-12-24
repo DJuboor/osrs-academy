@@ -9,7 +9,7 @@ out=target/play; [ "${1:-}" != --local ] || out=$2
 build=$(git log -1 --format=%h -- . ../client ../ios)
 [ "$(cat target/site/build.txt 2>/dev/null)" = "$build" ] || { scripts/build.sh ADVANCED; echo "$build" > target/site/build.txt; }
 rm -rf "$out" && mkdir -p "$out/$build"
-for f in client.wasm client.wasm-runtime.js files.pack; do cp "target/site/$f" "$out/$build/"; done
+for f in client.wasm client.wasm-runtime.js files.pack cache.json; do cp "target/site/$f" "$out/$build/"; done
 cp page/*.js "$out/$build/"
 uv run -q --no-project --with brotli==1.1.0 python - "$out/$build" <<'P'
 import brotli, gzip, pathlib, sys
@@ -18,6 +18,7 @@ for f in list(pathlib.Path(sys.argv[1]).iterdir()):
     f.with_name(f.name + ".br").write_bytes(brotli.compress(d, quality=11, lgwin=24))
     f.with_name(f.name + ".gz").write_bytes(gzip.compress(d, 9))
 P
+cp -R target/site/cache "$out/cache"   # the game's cache, its pieces named by what is in them: shared by the builds
 sed "s:src=\":src=\"$build/:" page/index.html > "$out/index.html"
 cfg web-client > "$out/config.json"
 [ "${1:-}" != --local ] || exit 0
@@ -26,7 +27,8 @@ host=$(cfg get host) data=$(cfg get data_dir)
 # the build's files first, then the page that names them; of the builds there the three newest stay
 if [ "$host" = local ]; then to="${data/#\~/$HOME}/web/play"; on() { bash -c "$1"; }; mkdir -p "$to"
 else to="$host:${data#\~/}/web/play"; on() { ssh "$host" "$1"; }; on "mkdir -p $data/web/play"; fi
+rsync -a --ignore-existing "$out/cache" "$to/"
 rsync -a "$out/$build" "$to/"
 rsync -a "$out/config.json" "$out/index.html" "$to/"
-on "cd $data/web/play && touch $build && ls -1dt */ | tail -n +4 | xargs rm -rf"
+on "cd $data/web/play && touch $build && ls -1dt */ | grep -v '^cache/' | tail -n +4 | xargs rm -rf; cd cache && ls | grep -v -F -f <(cat ../*/cache.json | tr -d '[]\" ' | tr , '\n') | xargs rm -f"
 echo "the browser client $build is at https://play.$(cfg get domain)/"

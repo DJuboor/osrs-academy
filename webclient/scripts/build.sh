@@ -45,3 +45,4 @@ echo "$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- .. || echo -dirty)
 echo "${ACADEMY_LOGIN_MODULUS:-$(uv run -q --script ../deploy/config.py get login_modulus)}" > target/res/academy-login-key.txt
 unzip -q -o target/ported.jar academy/tokens.txt -d target/res
 python3 tools/pack.py target/site/files.pack ../client/sprites=sprites/ target/res=res/
+python3 tools/cachepack.py ../server/data/cache target/site

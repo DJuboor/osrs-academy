@@ -68,8 +68,8 @@ const academyStore = {
   async open() {
     navigator.locks?.request("academy-store", { ifAvailable: true }, (lock) => { this.writes = !!lock; return lock && new Promise(() => {}); });
     this.db = await new Promise((yes, no) => {
-      const r = indexedDB.open("academy", 1);
-      r.onupgradeneeded = () => { r.result.createObjectStore("k"); r.result.createObjectStore("n"); };
+      const r = indexedDB.open("academy", 2);
+      r.onupgradeneeded = () => { for (const n of ["k", "n"]) { if (r.result.objectStoreNames.contains(n)) r.result.deleteObjectStore(n); r.result.createObjectStore(n); } };
       r.onsuccess = () => yes(r.result);
       r.onerror = () => no(r.error);
     });
@@ -99,6 +99,46 @@ const academyStore = {
     for (const [path, l] of lengths) n.put(l, path);
     for (const path of gone) k.delete(path);
     t.onabort = () => { this.writes = false; console.warn("the browser keeps no more: " + t.error); };
+  },
+};
+
+/** The game's cache (tools/cachepack.py): its indexes at once, its data in pieces of 1 MiB, named by what is in them, which the
+ * browser keeps from build to build. A piece the game asks for goes first; the rest follow in their order, off its thread. */
+const academyCache = {
+  names: [], kept: null, asked: 0,
+  async open() {
+    const list = await fetch(beside + "cache.json");
+    if (!list.ok) return null;
+    this.names = await list.json();
+    this.kept = await globalThis.caches?.open("academy-cache").catch(() => null);
+    const first = new Int8Array(await (await this.get(this.names.shift())).arrayBuffer());
+    this.rest();
+    return first;
+  },
+  async get(name) {
+    const url = new URL(beside + "../cache/" + name, location.href).href, kept = await this.kept?.match(url);
+    if (kept) return kept;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(name + ": " + r.status);
+    await this.kept?.put(url, r.clone()).catch(() => { this.kept = null; }); // no room: this visit fetches as it goes
+    return r;
+  },
+  async piece(n) {
+    this.asked++;
+    try { return new Int8Array(await (await this.get(this.names[n])).arrayBuffer()); } finally { this.asked--; }
+  },
+  async rest() {
+    if (!this.kept) return;
+    const have = new Set((await this.kept.keys()).map((r) => r.url.replace(/.*\//, ""))), want = this.names.filter((n) => !have.has(n));
+    const one = async () => {
+      while (want.length && this.kept) {
+        while (this.asked) await new Promise((r) => setTimeout(r, 50));
+        const r = await this.get(want.shift()).catch(() => null);
+        await r?.body?.cancel().catch(() => {});
+      }
+    };
+    await Promise.all([one(), one(), one(), one()]);
+    for (const r of await this.kept?.keys() ?? []) if (!this.names.includes(r.url.replace(/.*\//, "")) && !r.url.endsWith(".idx")) this.kept.delete(r); // an older build's
   },
 };
 

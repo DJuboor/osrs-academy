@@ -15,8 +15,8 @@ import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
 
 /**
- * What the client keeps between visits, in the browser's IndexedDB (page.js): its random-access files (the game's cache)
- * in blocks, each read back when it is first asked for, and its small files (settings) whole. Changes are written every
+ * What the client keeps between visits, in the browser's IndexedDB (page.js): its random-access files but the game's
+ * cache in blocks, each read back when it is first asked for, and its small files (settings) whole. Changes are written every
  * few seconds, all of them in one transaction, so what is stored is always one moment's. A second tab only reads.
  */
 public final class Store {
@@ -72,6 +72,12 @@ public final class Store {
 
 		private byte[] block(int i) {
 			byte[] b = i < blocks.size() ? blocks.get(i) : null;
+			if (b == FAR) {
+				Later<Boolean> here = new Later<>();
+				fetch(this, i / PIECE, () -> here.set(true));
+				here.get();
+				b = blocks.get(i);
+			}
 			if (b == STORED) {
 				b = load(path + "#" + i);
 				if (blocks.get(i) == STORED) { // else another thread has read it, and perhaps written to it, meanwhile
@@ -136,8 +142,103 @@ public final class Store {
 		}
 	}
 
+	// ---- the game's cache: the build's own (tools/cachepack.py), in pieces the page fetches (page.js academyCache) ----
+
+	private static final String CACHE = "main_file_cache.";
+	private static final int PIECE = 16; // in blocks
+	private static final Map<String, Blocks> CACHED = new HashMap<>();
+	private static final byte[] FAR = {}; // a block of a piece that is not here yet
+	private static final Map<Integer, List<Runnable>> COMING = new HashMap<>();
+
+	@JSBody(params = "done", script = "academyCache.open().then(done, function(e) { console.error(e); done(null); });")
+	private static native void cache(Bytes done);
+
+	@JSBody(params = {"n", "done"}, script = "academyCache.piece(n, true).then(done, function(e) { console.error(e); done(null); });")
+	private static native void piece(int n, Bytes done);
+
+	/** The cache's indexes, whole, and its data file's length; its pieces come as they are read. */
+	private static void cache() {
+		Later<byte[]> got = new Later<>();
+		cache(b -> new Thread(() -> got.set(b)).start());
+		if (got.get() == null) {
+			return; // none beside this build: the world sends each group, as it does a desktop
+		}
+		java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(got.get());
+		long length = in.getInt() * 520L;
+		while (in.hasRemaining()) {
+			Blocks f = cached("idx" + in.getInt());
+			byte[] b = new byte[in.getInt()];
+			in.get(b);
+			f.write(0, b, 0, b.length);
+		}
+		Blocks data = cached("dat2");
+		data.length = length;
+		for (int i = 0; i < (length + BLOCK - 1) / BLOCK; i++) {
+			data.blocks.add(FAR);
+		}
+		rt4.Cache.far = (from, len, then) -> {
+			int[] left = {1};
+			Runnable one = () -> {
+				if (--left[0] == 0) {
+					then.run();
+				}
+			};
+			for (int i = (int) (from / BLOCK); i <= (from + len - 1) / BLOCK && i < data.blocks.size(); i++) {
+				if (data.blocks.get(i) == FAR) {
+					left[0]++;
+					fetch(data, i / PIECE, one);
+				}
+			}
+			if (left[0] == 1) {
+				return true;
+			}
+			new Thread(one).start();
+			return false;
+		};
+	}
+
+	private static Blocks cached(String name) {
+		return CACHED.computeIfAbsent(CACHE + name, k -> new Blocks(k));
+	}
+
+	/** Has piece [n] of the data file here and then runs [then]; one that fails is asked for again. */
+	private static void fetch(Blocks data, int n, Runnable then) {
+		List<Runnable> waiting = COMING.get(n);
+		if (waiting != null) {
+			waiting.add(then);
+			return;
+		}
+		COMING.put(n, new ArrayList<>(java.util.Collections.singletonList(then)));
+		piece(n, b -> new Thread(() -> {
+			if (b == null) {
+				try {
+					Thread.sleep(2000);
+				} catch (InterruptedException e) {
+					return;
+				}
+				List<Runnable> again = COMING.remove(n);
+				for (Runnable r : again) {
+					fetch(data, n, r);
+				}
+				return;
+			}
+			for (int i = 0; i * BLOCK < b.length; i++) {
+				if (data.blocks.get(n * PIECE + i) == FAR) {
+					data.blocks.set(n * PIECE + i, java.util.Arrays.copyOf(java.util.Arrays.copyOfRange(b, i * BLOCK, Math.min(b.length, (i + 1) * BLOCK)), BLOCK));
+				}
+			}
+			for (Runnable r : COMING.remove(n)) {
+				r.run();
+			}
+		}).start());
+	}
+
 	/** The file of that path; null when it is not there and not to be made. */
 	public static Blocks open(String path, boolean make) {
+		String name = path.substring(path.lastIndexOf('/') + 1);
+		if (name.startsWith(CACHE)) {
+			return cached(name.substring(CACHE.length()));
+		}
 		Blocks f = FILES.get(path);
 		if (f == null && make) {
 			FILES.put(path, f = new Blocks(path));
@@ -147,6 +248,7 @@ public final class Store {
 
 	/** Puts the files of earlier visits back under [home], then keeps what changes there but [own], the page's. */
 	static void start(File home, Set<String> own) throws IOException {
+		cache();
 		Later<String> got = new Later<>();
 		list(t -> new Thread(() -> got.set(t)).start());
 		for (String line : got.get().split("\n")) {

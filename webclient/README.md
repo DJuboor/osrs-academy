@@ -2,8 +2,9 @@
 
 The browser client: **the desktop client's own classes** (`../client`, RuneLite's plugins included) compiled to
 WebAssembly by [TeaVM](https://teavm.org), on the iPhone client's stand-in for the desktop's AWT (`../ios/awt`). One
-codebase: a change to the client is a change to the page at its next build. The game's cache comes from the world, as
-the desktop's does, and stays in the browser between visits.
+codebase: a change to the client is a change to the page at its next build. The game's cache is laid beside the page in
+pieces (`tools/cachepack.py`): what the client starts with comes first, the rest while it is played, and the browser keeps
+them between visits and builds. A group a world has in another version comes from the world, as a desktop's does.
 
 ## Commands
 
@@ -26,6 +27,7 @@ just webclient place              # onto a public host, at https://play.<domain>
 | `page/` | the page and its script; `gl.js` is the client's fixed-function OpenGL on WebGL 2 (a shader made for each combination of states) |
 | `tools/Port.java` | rewrites the client's class files: JDK calls to `Compat`, what is still missing to a stub that throws |
 | `tools/Reflect.java` | which classes reflection may see (config interfaces, plugins, what Gson reads) |
+| `tools/cachepack.py` | the game's cache, written again archive by archive and cut into files; `page.js academyCache` fetches them, `rt4.Cache.far` waits for one |
 | `tools/patch.py` | faults of TeaVM mended in its own source, checked against the version in `pom.xml` |
 
 Java's threads take turns in the browser's one thread (TeaVM's fibers), so a thread that never waits stops the page.
