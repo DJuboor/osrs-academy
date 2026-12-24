@@ -93,6 +93,10 @@ public interface GroundMarkerConfig extends Config
 		description = "Show K'ril Tsutsaroth 6:0 reference tiles in the public God Wars room.")
 	default boolean krilPack() { return false; }
 
+	@ConfigItem(keyName = "kingsPack", name = "Tile pack - Dagannoth Kings",
+		description = "Mark the way down to the Kings with the prayer for each part, and Dagannoth Rex's safespots.")
+	default boolean kingsPack() { return false; }
+
 	@ConfigItem(keyName = "barrowsPack", name = "Tile pack - Barrows",
 		description = "Label the six brothers' mounds. Your own markers take priority.")
 	default boolean barrowsPack() { return false; }

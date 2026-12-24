@@ -60,6 +60,13 @@ public final class AncientTeleportPlugin extends MagicSpell {
 		this.location = location;
 	}
 
+	/** The book's teleports with a rune cost: their buttons on 193. */
+	public static final int[] BUTTONS = { 20, 21, 22, 23, 24, 25, 26, 27, BARROWS_BUTTON };
+
+	public Location getLocation() {
+		return location;
+	}
+
 	@Override
 	public boolean cast(Entity entity, Node target) {
 		if (entity.isTeleBlocked() || !super.meetsRequirements(entity, true, false)) {

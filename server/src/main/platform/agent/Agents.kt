@@ -351,6 +351,13 @@ class AgentLayer : TickListener, StartupListener {
         Mcp.context("/mcp/tools") { ex -> platform.live.Http.json(ex, mapOf("tools" to PlayerMcp.catalogue())) }
         // the co-pilot tab's online/offline: whether a dispatcher and its model answer (public: it says nothing of a player)
         Mcp.context("/api/copilot/health") { ex -> platform.live.Http.json(ex, Copilot.health()) }
+        // the client's route planner: the route its player asked for with /route or a shift-click on the map
+        Mcp.context("/api/route") { ex ->
+            val name = platform.live.Http.query(ex)["player"] ?: ""
+            if (!platform.live.Access.requirePlayer(ex, name)) return@context
+            platform.live.Http.json(ex, Agents.onGame { Repository.getPlayerByName(name)?.let { platform.agent.nav.RoutePreview.drawn(it) } ?: emptyMap() }
+                .get(5, java.util.concurrent.TimeUnit.SECONDS))
+        }
         // the client's quest helper: the quest_helper tool's own answer for a player (one quest), or their quest list
         Mcp.context("/api/quest-helper") { ex ->
             val q = platform.live.Http.query(ex)

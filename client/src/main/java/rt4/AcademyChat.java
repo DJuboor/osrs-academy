@@ -33,7 +33,7 @@ public final class AcademyChat {
 		{"clan", "<message>", "say it in your clan chat channel", "s", "Chat"},
 		{"private", "<name> <message>", "send a private message (Tab completes a friend's name)", "s", "Chat"},
 		{"reply", "<message>", "reply to the last private message you were sent", "s", "Chat"},
-		{"route", "[clue | x y plane] [wild]", "plan a trip or Shift-click the world map", "s", "Game"},
+		{"route", "[clue | x y plane | off] [wild]", "draw the way there, or Shift-click the world map", "s", "Game"},
 		{"bankprivacy", "", "hide your bank from the hiscores, or show it again", "s", "Game"},
 		{"bug", "<what went wrong>", "report a bug, with your screen and game state", "c", "Game"},
 		{"groupfinder", "", "open the Group Finder", "s", "Game"},

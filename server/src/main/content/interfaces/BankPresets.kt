@@ -17,15 +17,21 @@ import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import core.game.system.task.Pulse
+import core.game.world.GameWorld
 import core.net.packet.PacketRepository
 import core.net.packet.context.ContainerContext
 import core.net.packet.out.ContainerPacket
 import content.item.ItemFamily
+import content.skill.prayer.AncientCurses
+import content.skill.prayer.QuickPrayers
 import content.skill.slayer.RewardItems
 import content.skill.slayer.RunePouchVarps
 import content.skill.slayer.SlayerRewards
 import org.json.simple.JSONArray
 import org.json.simple.JSONObject
+import java.util.concurrent.CompletableFuture
 
 /**
  * One bank preset: what was worn (by equipment slot), the 28 inventory slots, what the beast of burden carried, and the
@@ -37,6 +43,10 @@ class BankPreset(var name: String, var icon: Int = 0) {
     val inventory = arrayOfNulls<Item>(28)
     val familiar = ArrayList<Item>()
     var pouch: LinkedHashMap<Int, Int>? = null
+    /** The spellbook (its interface) and the quick-prayers (QuickPrayers' bits, the curses' with [curses]) it was saved with; null in one saved before they were kept. */
+    var book: Int? = null
+    var prayers: Int? = null
+    var curses = false
 
     fun toJson(): JSONObject = JSONObject().also { json ->
         fun items(items: Array<Item?>) = JSONArray().also { a -> items.forEachIndexed { slot, it -> if (it != null) a.add(JSONArray().apply { add(slot); add(it.id); add(it.amount) }) } }
@@ -45,6 +55,8 @@ class BankPreset(var name: String, var icon: Int = 0) {
         json["worn"] = items(worn)
         json["inventory"] = items(inventory)
         json["familiar"] = items(familiar.toTypedArray())
+        book?.let { json["book"] = it }
+        prayers?.let { json["prayers"] = it; json["curses"] = curses }
         pouch?.let { p -> json["pouch"] = JSONObject().also { o -> p.forEach { (id, n) -> o[id.toString()] = n } } }
     }
 
@@ -59,6 +71,9 @@ class BankPreset(var name: String, var icon: Int = 0) {
             read("worn") { slot, item -> p.worn[slot] = item }
             read("inventory") { slot, item -> p.inventory[slot] = item }
             read("familiar") { _, item -> p.familiar.add(item) }
+            p.book = json["book"]?.let(::int)
+            p.prayers = json["prayers"]?.let(::int)
+            p.curses = json["curses"] == true
             (json["pouch"] as? JSONObject)?.let { o -> p.pouch = LinkedHashMap<Int, Int>().also { m -> o.forEach { (id, n) -> m[int(id)] = int(n) } } }
         }
     }
@@ -71,6 +86,8 @@ class PresetReport {
     var stayed = 0
     var noFamiliar = false
     var familiarFull = false
+    /** What the setup asks for that a bank can't give: another spellbook, the other prayer book. */
+    val notes = ArrayList<String>()
 
     fun miss(id: Int, n: Int) {
         if (n > 0) missing.merge(ItemDefinition.forId(id).name, n, Int::plus)
@@ -83,6 +100,7 @@ class PresetReport {
         if (stayed > 0) out += "Your bank is full: ${if (stayed == 1) "an item" else "$stayed items"} stayed where ${if (stayed == 1) "it was" else "they were"}."
         if (noFamiliar) out += "You have no beast of burden: its items were skipped."
         if (familiarFull) out += "Your familiar couldn't take everything."
+        out += notes
         return out
     }
 }
@@ -206,28 +224,56 @@ object BankPresets {
         if (getVarp(player, VARP_PREVIEW) and 0xFF == i + 1) preview(player, i)
     }
 
+    /** [question] to the setup store off the game thread; [then] with its answer on it, while the player is here. */
+    private fun <T> ask(player: Player, question: () -> T, then: (T) -> Unit) {
+        val answer = CompletableFuture.supplyAsync(question)
+        GameWorld.Pulser.submit(object : Pulse(1, player) {
+            override fun pulse(): Boolean {
+                if (!player.isActive) return true
+                if (!answer.isDone) return false
+                if (answer.isCompletedExceptionally) sendMessage(player, "Setup codes can't be reached right now. Try again in a moment.")
+                else then(answer.join())
+                return true
+            }
+        })
+    }
+
+    /** A shared setup put in the empty preset [i], shown before anything moves. */
+    internal fun import(player: Player, i: Int, copy: BankPreset?) {
+        if (copy == null) return sendMessage(player, "There is no setup with that code.")
+        if (of(player)[i] != null) return sendMessage(player, "Choose an empty preset.")
+        of(player)[i] = copy
+        send(player)
+        preview(player, i)
+        sendMessage(player, "Imported ${copy.name}. Check the preview before choosing Load.")
+        (notes(player, copy) + PresetShares.alternatives(player, copy)).take(4).forEach { sendMessage(player, it) }
+    }
+
+    private val BOOKS = mapOf(SpellBook.MODERN.interfaceId to "standard spellbook", SpellBook.ANCIENT.interfaceId to "Ancient Magicks", SpellBook.LUNAR.interfaceId to "Lunar spellbook")
+
+    /** The books [preset] was saved with that [player] doesn't have open. */
+    private fun notes(player: Player, preset: BankPreset): List<String> {
+        val out = ArrayList<String>()
+        val book = BOOKS[preset.book]
+        if (book != null && preset.book != player.spellBookManager.spellBook) out += "This setup uses the $book."
+        if (preset.prayers != null && preset.curses != AncientCurses.isCursing(player)) out += "This setup uses the ${if (preset.curses) "Ancient Curses" else "standard prayers"}."
+        return out
+    }
+
     private fun tab(player: Player, i: Int, opcode: Int) {
         val presets = of(player)
         val preset = presets[i]
         if (opcode == OP_SHARE || opcode == OP_IMPORT) {
             if (!player.bank.isOpen) return
             if (opcode == OP_SHARE && preset != null) {
-                val code = shares.share(preset)
-                sendMessage(player, "Setup code $code lasts 30 minutes on this world. To use it, right-click an empty preset and choose Import setup.") // the client copies the code (AcademyChat.setupCode)
+                val setup = preset.toJson()
+                ask(player, { shares.share(setup) }) { code ->
+                    sendMessage(player, "Setup code $code works on every world. To use it, right-click an empty preset and choose Import setup.") // the client copies the code (AcademyChat.setupCode)
+                }
             } else if (opcode == OP_IMPORT && preset == null) {
-                sendInputDialogue(player, InputType.STRING_SHORT, "Paste or enter a setup code from this world") { value ->
-                    if (player.bank.isOpen && !content.system.groupironman.GroupStorage.shown(player)) {
-                        val copy = shares.importInto(of(player), i, value.toString())
-                        when {
-                            copy != null -> {
-                                send(player)
-                                preview(player, i)
-                                sendMessage(player, "Imported ${copy.name}. Check the preview before choosing Load.")
-                                PresetShares.alternatives(player, copy).take(3).forEach { sendMessage(player, it) }
-                            }
-                            of(player)[i] != null -> sendMessage(player, "Choose an empty preset.")
-                            else -> sendMessage(player, "Unknown or expired code. Check that you are on the same world.")
-                        }
+                sendInputDialogue(player, InputType.STRING_SHORT, "Paste or enter a setup code") { value ->
+                    ask(player, { shares.find(value.toString()) }) { copy ->
+                        if (player.bank.isOpen && !content.system.groupironman.GroupStorage.shown(player)) import(player, i, copy)
                     }
                 }
             }
@@ -308,6 +354,9 @@ object BankPresets {
         for (slot in 0 until 28) p.inventory[slot] = player.inventory.get(slot)?.let { Item(it.id, it.amount) }
         (player.familiarManager.familiar as? BurdenBeast)?.container?.toArray()?.filterNotNull()?.forEach { p.familiar.add(Item(it.id, it.amount)) }
         if (player.inventory.containsAtLeastOneItem(RewardItems.POUCHES)) p.pouch = LinkedHashMap(SlayerRewards.of(player).pouch.contents)
+        p.book = player.spellBookManager.spellBook.takeIf { it in BOOKS }
+        p.curses = AncientCurses.isCursing(player)
+        p.prayers = QuickPrayers.mask(player)
         val first = player.equipment.get(3) ?: p.worn.firstOrNull { it != null } ?: p.inventory.firstOrNull { it != null }
         p.icon = icon ?: first?.let { it.toUnnotedItem().id + 1 } ?: SKILL_ICON
         return p
@@ -372,6 +421,8 @@ object BankPresets {
             fillPouch(player, preset, r)
             withdrawFamiliar(player, beast, preset, r)
             withdrawInventory(player, preset, r)
+            r.notes += notes(player, preset)
+            preset.prayers?.takeIf { it != 0 && preset.curses == AncientCurses.isCursing(player) }?.let { QuickPrayers.choose(player, it) }
         } finally {
             if (player.bank.isNoteItems != noting) player.bank.isNoteItems = noting
             player.bank.update()

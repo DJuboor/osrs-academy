@@ -18,7 +18,7 @@ import net.runelite.api.Skill;
  * on it: the dots of a route, the status, the panel's lines and columns, the stats' rates and numbers, and the
  * inventory's changes.
  */
-final class AiSpectatorView
+public final class AiSpectatorView
 {
 	boolean active;
 	String state;
@@ -99,7 +99,7 @@ final class AiSpectatorView
 	 * start. The first piece (the walk under way) starts at [from], the character's own place now (null: as sent): the
 	 * part of the line behind it is dropped.
 	 */
-	static List<int[]> dots(List<int[]> path, int baseX, int baseY, int plane, int spacing, int sceneSize, int[] from)
+	public static List<int[]> dots(List<int[]> path, int baseX, int baseY, int plane, int spacing, int sceneSize, int[] from)
 	{
 		List<int[]> out = new ArrayList<>();
 		if (path == null)
