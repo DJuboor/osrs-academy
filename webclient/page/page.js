@@ -13,6 +13,7 @@ function academyFrame(bytes, w, h) {
     canvas.height = h;
     image = g.createImageData(w, h);
     image.ints = new Uint32Array(image.data.buffer);
+    if (academyPhone.on) academyPhone.fit();
     say.remove();
   }
   const from = new Uint32Array(bytes.buffer, bytes.byteOffset, w * h), to = image.ints;
@@ -167,18 +168,119 @@ const MOUSE = { mousedown: 501, mouseup: 502, mousemove: 503, mouseenter: 504, m
 /** java.awt's key codes, where they are not the page's own keyCode. */
 const KEYS = { 13: 10, 46: 127, 45: 155, 91: 157, 93: 157, 186: 59, 187: 61, 188: 44, 189: 45, 190: 46, 191: 47, 192: 192, 219: 91, 220: 92, 221: 93, 222: 222 };
 
-function academyInput(input) {
+/** A phone or a tablet: the client's touch layout (academy.web.Touch), with the iPhone app's strip of buttons, a keyboard
+ * and a report sheet of the page's own. The game is at least 503 of its pixels high, as OSRS's phone app draws it. */
+const academyPhone = {
+  on: matchMedia("(hover: none) and (pointer: coarse)").matches,
+  scale: 1, input: null, ask: null, send: null,
+  keys: document.getElementById("keys"), sheet: document.getElementById("report"),
+  safe(side) { const d = document.createElement("div"); d.style.cssText = "position:fixed;width:env(safe-area-inset-" + side + ",0px)"; document.body.append(d); const w = d.offsetWidth; d.remove(); return w; },
+  /** The game's size in its own pixels. Held upright a phone is not asked: the page says to turn it. */
+  size() {
+    const w = innerWidth - this.safe("right"), h = innerHeight;
+    this.scale = Math.max(1, 503 / h);
+    return [Math.round(w * this.scale), Math.round(h * this.scale)];
+  },
+  upright() { return innerWidth < innerHeight && innerWidth <= 700; },
+  fit() { for (const c of [canvas, glCanvas]) { c.style.width = canvas.width / this.scale + "px"; c.style.height = canvas.height / this.scale + "px"; } },
+  async sideways() { while (this.upright()) await new Promise((r) => addEventListener("resize", r, { once: true })); },
+  args() {
+    const [w, h] = this.size(), left = this.safe("left");
+    return [w, h, this.scale, Math.ceil(Math.max(left, 42) * this.scale), left ? Math.ceil(17 * this.scale) : 0].map(String); // a round corner of 50: 0.293 of it, and 2
+  },
+  chat(shown) { this.chatButton.classList.toggle("off", !shown); },
+  keyboard(up) { if (up) this.keys.focus({ preventScroll: true }); else this.keys.blur(); },
+  report() { this.sheet.classList.add("open"); this.said("The game's screen and its recent log go with it."); this.sheet.querySelector("textarea").focus(); },
+  said(line) { if (line) this.sheet.lastElementChild.textContent = line; else { this.sheet.classList.remove("open"); this.sheet.querySelector("textarea").value = ""; } },
+  start(input, ask, send) {
+    this.input = input; this.ask = ask;
+    const at = (t) => [Math.round(t.clientX * this.scale), Math.round((t.clientY + this.up) * this.scale)];
+    const pair = (l) => { const [a, b] = [at(l[0]), at(l[1])]; return [(a[0] + b[0]) >> 1, (a[1] + b[1]) >> 1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]))]; };
+    const finger = (what, x, y, apart = 0) => input(6, what, x, y, apart, 0, 0);
+    let many = false, from = null;
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (e.touches.length >= 2) { many = true; finger(4, ...pair(e.touches)); } else { many = false; from = at(e.touches[0]); finger(0, ...from); }
+    }, { passive: false });
+    canvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!many) finger(1, ...at(e.touches[0])); else if (e.touches.length >= 2) finger(5, ...pair(e.touches)); }, { passive: false });
+    canvas.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      if (many) { if (!e.touches.length) finger(6, 0, 0); return; }
+      const to = at(e.changedTouches[0]);
+      if (Math.hypot(to[0] - from[0], to[1] - from[1]) <= 8 * this.scale && ask(0, ...from)) this.keyboard(true); // here: a browser opens its keyboard only in the finger's own event
+      finger(2, ...to);
+    }, { passive: false });
+    canvas.addEventListener("touchcancel", () => finger(3, 0, 0));
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    // the keyboard: what changed in a field nobody sees goes to the game as keys; a keyboard that still composes a word keeps it there
+    const keys = this.keys, rest = "  ";
+    let was = keys.value = rest;
+    const key = (code, char) => input(9, code, char, 0, 0, 0, 0);
+    keys.addEventListener("input", (e) => {
+      const now = keys.value;
+      let same = 0;
+      while (same < was.length && same < now.length && was[same] === now[same]) same++;
+      for (let i = same; i < was.length; i++) key(8, 8);
+      for (const c of now.slice(same)) { const n = c.charCodeAt(0); key(/[a-z]/.test(c) ? n - 32 : n, n); }
+      was = now;
+      if (!e.isComposing) was = keys.value = rest;
+    });
+    keys.addEventListener("compositionend", () => setTimeout(() => { was = keys.value = rest; }));
+    keys.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); key(10, 10); was = keys.value = rest; } });
+    const view = window.visualViewport, shift = () => {
+      const covered = document.activeElement === keys && view ? innerHeight - view.height : 0, up = covered > 100;
+      const box = up ? ask(1, 0, 0) : -1;
+      this.up = box < 0 ? 0 : Math.max(0, Math.min(covered, box / this.scale + 6 - view.height));
+      for (const c of [canvas, glCanvas]) c.style.transform = this.up ? "translateY(" + -this.up + "px)" : "";
+      if (up !== this.shown) { this.shown = up; input(8, up ? 1 : 0, 0, 0, 0, 0, 0); }
+      scrollTo(0, 0);
+    };
+    view?.addEventListener("resize", shift); view?.addEventListener("scroll", shift);
+    keys.addEventListener("focus", shift); keys.addEventListener("blur", shift);
+    // the strip, as the iPhone app's: the keyboard, the chat, the plugins; the worlds and a report; the whole screen where a browser gives it
+    const strip = document.getElementById("strip"), stone = (name, d, place, press) => {
+      const b = document.createElement("button");
+      b.ariaLabel = name; b.style.cssText = place; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+      b.addEventListener("pointerdown", (e) => e.preventDefault()); // the keyboard's field keeps the focus
+      b.addEventListener("click", press); strip.append(b); return b;
+    };
+    const press = (n) => () => input(7, n, 0, 0, 0, 0, 0);
+    stone("Keyboard", "M2 6h20v12H2zM6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10", "top:4px", () => this.keyboard(document.activeElement !== keys));
+    this.chatButton = stone("Chat", "M4 4h16v12H10l-5 4v-4H4z", "top:42px", press(0));
+    stone("Plugins", "M14 7a4 4 0 0 1 5-4l-2.500 2.500 2 2L21 5a4 4 0 0 1-5 5L7 19l-2-2z", "top:80px", press(1));
+    if (document.documentElement.requestFullscreen) stone("Full screen", "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", "bottom:80px", () => {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: "hide" }).then(() => screen.orientation.lock?.("landscape")).catch(() => {});
+    });
+    stone("Worlds", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18", "bottom:42px", press(2));
+    stone("Report", "M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM8 11H3M8 15l-4 3M16 11h5M16 15l4 3M9 5L7 3M15 5l2-2", "bottom:4px", () => this.report());
+    const [, cancel] = this.sheet.querySelectorAll("button");
+    cancel.addEventListener("click", () => this.said(""));
+    this.sheet.addEventListener("submit", (e) => { e.preventDefault(); this.said("Sending..."); send(this.sheet.querySelector("select").value, this.sheet.querySelector("textarea").value); });
+  },
+  up: 0, shown: false,
+};
+if (academyPhone.on) document.documentElement.classList.add("phone");
+
+function academyInput(input, ask, said) {
+  if (academyPhone.on) academyPhone.start(input, ask, said);
   const mods = (e) => (e.shiftKey ? 64 : 0) | (e.ctrlKey ? 128 : 0) | (e.metaKey ? 256 : 0) | (e.altKey ? 512 : 0)
     | (e.buttons & 1 ? 1024 : 0) | (e.buttons & 4 ? 2048 : 0) | (e.buttons & 2 ? 4096 : 0);
   const at = (e) => { const r = canvas.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * canvas.width / r.width), Math.round((e.clientY - r.top) * canvas.height / r.height)]; };
-  const mouse = (e, id) => { const [x, y] = at(e); input(0, id, x, y, e.type === "mousemove" ? 0 : e.button + 1, mods(e), e.detail | 0); };
+  const mouse = (e, id) => {
+    if (academyPhone.on && e.sourceCapabilities?.firesTouchEvents) return;
+     const [x, y] = at(e); input(0, id, x, y, e.type === "mousemove" ? 0 : e.button + 1, mods(e), e.detail | 0); };
   canvas.addEventListener("mousedown", (e) => { canvas.focus(); e.preventDefault(); mouse(e, MOUSE.mousedown); });
   addEventListener("mouseup", (e) => mouse(e, MOUSE.mouseup));
   addEventListener("mousemove", (e) => mouse(e, e.buttons ? MOUSE.drag : MOUSE.mousemove));
   canvas.addEventListener("mouseleave", (e) => mouse(e, MOUSE.mouseleave));
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = at(e); input(1, x, y, Math.sign(e.deltaY), mods(e), 0, 0); }, { passive: false });
-  const size = () => input(3, innerWidth, innerHeight, 0, 0, 0, 0);
+  const size = () => {
+    if (!academyPhone.on) return input(3, innerWidth, innerHeight, 0, 0, 0, 0);
+    if (academyPhone.upright()) return;
+    input(3, ...academyPhone.size(), 0, 0, 0, 0);
+    academyPhone.fit();
+  };
   addEventListener("resize", size);
   window.academyHdSwitch = (on) => input(5, on ? 1 : 0, 0, 0, 0, 0, 0); // no player's switch: the desktop client has none either
   addEventListener("focus", () => input(4, 1, 0, 0, 0, 0, 0));
@@ -201,5 +303,6 @@ function academyInput(input) {
   wire = (await (await fetch("config.json")).json()).wire;
   const client = await TeaVM.wasmGC.load(beside + "client.wasm");
   canvas.focus();
-  await client.exports.main([String(innerWidth), String(innerHeight)]);
+  if (academyPhone.on) await academyPhone.sideways();
+  await client.exports.main(academyPhone.on ? academyPhone.args() : [String(innerWidth), String(innerHeight)]);
 })().catch((e) => { console.error(e); say.textContent = "The game did not start: " + e; });

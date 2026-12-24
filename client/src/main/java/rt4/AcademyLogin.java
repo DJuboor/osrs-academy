@@ -1016,6 +1016,21 @@ public final class AcademyLogin {
 		return CX - (lw + 8 + w) / 2 + lw;
 	}
 
+	/** Whether a tap at x, y is on a line typed into: the browser client opens the phone's keyboard there. */
+	public static boolean typesAt(int x, int y) {
+		if (Math.abs(x - ox - W / 2) > BOX_W / 2) {
+			return false;
+		}
+		int top = createTop();
+		switch (screen) {
+			case FORM: return fieldAt(y, USER_Y, PASS_Y) >= 0;
+			case CREATE: return fieldAt(y, top, top + CREATE_ROW, top + 2 * CREATE_ROW) >= 0;
+			case NEWCHAR: case CODE: return fieldAt(y, 82) >= 0;
+			case DELETE: return (deleteCode ? fieldAt(y, 76, 98) : fieldAt(y, 82)) >= 0;
+			default: return false;
+		}
+	}
+
 	/** Which of the fields at [rows] (from the box's top) a click at [y] is on, or -1. */
 	private static int fieldAt(int y, int... rows) {
 		for (int i = 0; i < rows.length; i++) {

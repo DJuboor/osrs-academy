@@ -12,7 +12,7 @@ Needs a JDK 21, Maven and `uv`. From the repository root, `just webclient <recip
 ```bash
 just webclient run [world]        # build, then http://127.0.0.1:8099 on a world of config.yaml, through a relay
 just webclient build ADVANCED     # target/site; add `debug` for names in traces and profiles
-just webclient look 5 "click 630 390" "wait 1" "shot title"   # in a headless browser, no window: target/shots (GPU=1: on the graphics card)
+just webclient look 5 "click 630 390" "wait 1" "shot title"   # in a headless browser, no window: target/shots (GPU=1: on the graphics card; PHONE=1 SIZE=852x393: a phone)
 just webclient place              # onto a public host, at https://play.<domain>/ (a ship does this)
 ```
 
@@ -20,7 +20,7 @@ just webclient place              # onto a public host, at https://play.<domain>
 
 | | |
 |---|---|
-| `src/academy/web/` | the page's side of the client: `Main` (screen, input, start), `Wire` (the game port over a WebSocket), `Store` (files kept in the browser), `Page` (text, sound, clipboard), `Compat` (JDK calls TeaVM lacks) |
+| `src/academy/web/` | the page's side of the client: `Main` (screen, input, start), `Wire` (the game port over a WebSocket), `Store` (files kept in the browser), `Page` (text, sound, clipboard), `Touch` (fingers as the mouse), `Compat` (JDK calls TeaVM lacks) |
 | `swing/` | the side panel's Swing and AWT, drawn in software: layouts, text, menus, dialogs, tips |
 | `jre/` | JDK classes TeaVM lacks, written small; JOGL's `GL2` for the client's HD, with `Peers` freeing what the garbage collector finds |
 | `page/` | the page and its script; `gl.js` is the client's fixed-function OpenGL on WebGL 2 (a shader made for each combination of states) |
@@ -32,6 +32,12 @@ Java's threads take turns in the browser's one thread (TeaVM's fibers), so a thr
 
 The client offers a player no switch for HD, so the page has none either: `academyHdSwitch(true)` in the browser's
 console turns it on, as the test client's `hd on` does.
+
+## On a phone or a tablet
+
+A touch screen gets the iPhone client's layout and its rules for fingers (`rt4.AcademyPhone`, `Touch`), sideways, the game
+at least 503 of its pixels high; `page.js academyPhone` adds what the app keeps beside the game: a strip of buttons
+(keyboard, chat, plugins, whole screen, worlds, report), the keyboard's hidden field and the report sheet.
 
 ## On a public host
 

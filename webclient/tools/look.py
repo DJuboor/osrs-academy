@@ -3,9 +3,9 @@
 # dependencies = ["playwright"]
 # ///
 """The page in a headless browser, no window: look.py URL OUT_DIR SECONDS [step...], a step being "click X Y", "type TEXT",
-"key NAME", "hold NAME S", "wait S", "size W H", "eval SCRIPT", "profile S" (where the
+"key NAME", "hold NAME S", "wait S", "size W H", "eval SCRIPT", fingers (tap, press, drag, pinch: below), "profile S" (where the
 time goes; tools/where.py names a debug build's functions; CALLERS: one of
-them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE; GPU: HD on the Mac's own card. Prints the console and the frames drawn each second."""
+them whose callers to print too) or "shot NAME". PROFILE: a folder that keeps the browser's storage between looks; SIZE; GPU: HD on the Mac's own card; PHONE: a touch screen; ENGINE=webkit: Safari's engine. Prints the console and the frames drawn each second."""
 import collections, glob, os, pathlib, sys, time
 from playwright.sync_api import sync_playwright
 
@@ -14,7 +14,9 @@ out.mkdir(parents=True, exist_ok=True)
 shell = sorted(glob.glob(os.path.expanduser("~/Library/Caches/ms-playwright/chromium_headless_shell-*/*/*headless*shell")))[-1]
 with sync_playwright() as p:
     size = dict(zip(("width", "height"), map(int, os.environ.get("SIZE", "1100x700").split("x"))))
-    b = p.chromium.launch_persistent_context(os.environ.get("PROFILE", ""), executable_path=shell, headless=True, viewport=size, args=["--js-flags=--expose-gc"] + ["--use-angle=metal"] * bool(os.environ.get("GPU")))
+    webkit = os.environ.get("ENGINE") == "webkit"  # Safari's engine, where playwright has it
+    how = {} if webkit else dict(executable_path=shell, args=["--js-flags=--expose-gc"] + ["--use-angle=metal"] * bool(os.environ.get("GPU")))
+    b = (p.webkit if webkit else p.chromium).launch_persistent_context(os.environ.get("PROFILE", ""), headless=True, viewport=size, **how, **(dict(has_touch=True, is_mobile=True, device_scale_factor=3) if os.environ.get("PHONE") else {}))
     page = b.new_page()
     page.on("console", lambda m: print(f"[{m.type}]", m.text[:600], flush=True))
     page.on("pageerror", lambda e: print("[pageerror]", str(e)[:1500], flush=True))
@@ -47,6 +49,18 @@ with sync_playwright() as p:
             print("fps", (page.evaluate("frames") - n) / float(rest), flush=True)
         elif what == "size":
             page.set_viewport_size(dict(zip(("width", "height"), map(int, rest.split()))))
+        elif what in ("tap", "press", "drag", "pinch"):  # fingers (PHONE=1): tap X Y; press X Y SECONDS; drag X Y X Y; pinch X Y FROM TO (how far apart)
+            v = [float(n) for n in rest.split()]; c = b.new_cdp_session(page)
+            touch = lambda kind, *at: c.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(at)]})
+            spread = lambda d: ((v[0] - d / 2, v[1]), (v[0] + d / 2, v[1]))
+            if what == "pinch":
+                touch("touchStart", *spread(v[2]))
+                for i in range(1, 13): touch("touchMove", *spread(v[2] + (v[3] - v[2]) * i / 12)); page.wait_for_timeout(30)
+            else:
+                touch("touchStart", (v[0], v[1])); page.wait_for_timeout(1000 * v[2] if what == "press" else 60)
+                if what == "drag":
+                    for i in range(1, 13): touch("touchMove", (v[0] + (v[2] - v[0]) * i / 12, v[1] + (v[3] - v[1]) * i / 12)); page.wait_for_timeout(30)
+            touch("touchEnd")
         elif what == "eval":
             print("eval", page.evaluate(rest), flush=True)
         elif what == "profile":

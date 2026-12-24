@@ -23,7 +23,7 @@ import org.teavm.jso.JSObject;
 public final class Main {
 	@JSFunctor
 	interface Input extends JSObject {
-		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on). */
+		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on), 6 a finger (Touch.on), 7 a button of the phone's strip, 8 the phone's keyboard (up), 9 one of its keys (code, char). */
 		void on(int kind, int a, int b, int c, int d, int e, int f);
 	}
 
@@ -32,8 +32,31 @@ public final class Main {
 		void on(byte[] b);
 	}
 
-	@JSBody(params = "input", script = "academyInput(input);")
-	private static native void listen(Input input);
+	@JSFunctor
+	interface Ask extends JSObject {
+		int of(int what, int x, int y);
+	}
+
+	@JSFunctor
+	interface Said extends JSObject {
+		void of(String kind, String text);
+	}
+
+	@JSBody(params = {"input", "ask", "said"}, script = "academyInput(input, ask, said);")
+	private static native void listen(Input input, Ask ask, Said said);
+
+	@JSBody(params = "line", script = "academyPhone.said(line);")
+	private static native void told(String line);
+
+	/** A report from the phone's sheet, with the game's screen as it is behind it. */
+	private static void report(String kind, String text) {
+		if (rt4.client.gameState != 30) {
+			told("Log in first: a report goes with your character.");
+			return;
+		}
+		int w = Host.width, h = Host.height;
+		rt4.AcademyBugReport.submit(kind, text, java.util.Arrays.copyOf(Host.surface(), w * h), w, h, (ok, line) -> told(ok ? "" : line));
+	}
 
 	@JSBody(params = {"pixels", "w", "h"}, script = "academyFrame(pixels, w, h);")
 	private static native void frame(@JSBuffer(JSBufferType.UINT8) ByteBuffer pixels, int w, int h);
@@ -124,6 +147,22 @@ public final class Main {
 		if (game == null) {
 			return;
 		}
+		if (kind == 6) {
+			Touch.on(a, b, c, d);
+			return;
+		}
+		if (kind == 7) {
+			Touch.button(a);
+			return;
+		}
+		if (kind == 8) {
+			Touch.keyboardUp(a == 1);
+			return;
+		}
+		if (kind == 9) {
+			Touch.key(a, (char) b);
+			return;
+		}
 		if (kind == 5) { // as the test client's "hd on"
 			rt4.AcademyRuneLite.clientThreadLater(() -> {
 				rt4.DisplayMode.resizableSD = a == 0;
@@ -179,7 +218,10 @@ public final class Main {
 		Host.desk = page;
 		Host.text = page;
 		Host.audio = page;
-		listen((k, a, b, c, d, e, f) -> new Thread(() -> input(k, a, b, c, d, e, f)).start());
+		if (args.length > 2) { // a phone or a tablet: the game's pixels to one of the page's, the left and the corner it keeps clear
+			Touch.start(Double.parseDouble(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
+		}
+		listen((k, a, b, c, d, e, f) -> new Thread(() -> input(k, a, b, c, d, e, f)).start(), Touch::ask, (kind, text) -> new Thread(() -> report(kind, text)).start());
 		System.out.println("academy.web: files in place, starting the client");
 		rt4.client.main(new String[] {"--config", "/client/config.json"});
 	}
