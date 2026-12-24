@@ -277,7 +277,9 @@ object FistOfGuthixBots : PopulationController("fog") {
                 return
             }
             rearm(bot) // the stone's round left its weapon in the pack
-            bot.idleAround(Location(1706, 5600, 0), 6); bot.acted()
+            // back from a game: off the tile everyone comes back to, which a wave's end filled with bots standing in each other
+            if (p.location == Fog.LOBBY_EXIT) bot.walkTo(spawnArea.randomWalkableLoc) else bot.idleAround(Location(1706, 5600, 0), 6)
+            bot.acted()
             return
         }
         if (m.phase != FogMatch.Phase.PLAYING) return
