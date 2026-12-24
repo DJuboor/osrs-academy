@@ -249,7 +249,16 @@ function academySound(rate, channels, bytes) {
 }
 for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => academySpeaker?.state === "suspended" && academySpeaker.resume());
 
-const academyClipboard = { text: null, copy(t) { this.text = t; navigator.clipboard?.writeText(t).catch(() => {}); } };
+/** The clipboard. A browser may refuse a copy that does not come from a click (Safari always: a setup's code comes from the
+ * world a moment after it): it is then owed, made at the next click or key here, and what a paste in the game gives. */
+const academyClipboard = {
+  text: null, owed: null,
+  copy(t) { this.text = this.owed = t; this.pay(); },
+  pay() { const t = this.owed; if (t !== null) navigator.clipboard?.writeText(t).then(() => { if (this.owed === t) this.owed = null; }, () => {}); },
+  pasted(t) { this.text = this.owed ?? t; },
+};
+for (const e of ["mousedown", "mouseup", "touchend", "keydown"]) addEventListener(e, () => academyClipboard.pay(), true);
+addEventListener("blur", () => { academyClipboard.owed = null; }); // away: what is copied there is newer
 
 const MOUSE = { mousedown: 501, mouseup: 502, mousemove: 503, mouseenter: 504, mouseleave: 505, drag: 506, click: 500 };
 /** java.awt's key codes, where they are not the page's own keyCode. */
@@ -374,7 +383,7 @@ function academyInput(input, ask, said) {
   addEventListener("focus", () => input(4, 1, 0, 0, 0, 0, 0));
   addEventListener("blur", () => input(4, 0, 0, 0, 0, 0, 0));
   let paste = null; // Ctrl+V waits for the page's paste event, which alone may see the clipboard
-  addEventListener("paste", (e) => { academyClipboard.text = e.clipboardData.getData("text/plain"); if (paste) { const p = paste; paste = null; key(p, 401, true); } });
+  addEventListener("paste", (e) => { academyClipboard.pasted(e.clipboardData.getData("text/plain")); if (paste) { const p = paste; paste = null; key(p, 401, true); } });
   const key = (e, id, waited) => {
     if (!waited && id === 401 && e.type === "keydown" && (e.ctrlKey || e.metaKey) && e.code === "KeyV" && !paste) { paste = e; setTimeout(() => { if (paste === e) { paste = null; key(e, 401, true); } }, 100); return; }
     const code = KEYS[e.keyCode] || e.keyCode, control = (e.ctrlKey || e.metaKey) && !e.altKey && /^[a-z]$/i.test(e.key); // Ctrl+V types the control character 22, as Java has it
