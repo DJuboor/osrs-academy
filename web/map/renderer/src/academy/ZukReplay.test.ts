@@ -74,4 +74,5 @@ test("a Bench arena is drawn alone, and a fight in the open with the world about
     expect(arenaOf({ kind: "bench", task: "zuk" }, zuk)).toEqual(new Set([getMapSquareId(35, 83)]));
     expect(arenaOf({ kind: "bench", task: "wilderness" }, zuk)).toBeUndefined();
     expect(arenaOf({ kind: "duel" }, zuk)).toBeUndefined();
+    expect(arenaOf({ kind: "bench", task: "stealing-creation", chunks: [[128, 0], [200, 72]] }, [])).toEqual(new Set([getMapSquareId(2, 0), getMapSquareId(3, 1)]));
 });
