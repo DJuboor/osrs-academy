@@ -25,6 +25,13 @@ function academyFrame(bytes, w, h) {
   frames++;
 }
 
+/** Calls [done] once the browser has its turn to show what was drawn; a page nobody sees gets none, so it goes on at once. */
+function academyShown(done) {
+  let told = false;
+  const tell = () => { if (!told) { told = true; done(); } };
+  if (document.hidden) setTimeout(tell); else { requestAnimationFrame(tell); setTimeout(tell, 250); }
+}
+
 /** HD has shown a frame at [x], [y] of a window of [w] by [h]; [stale]: the panels over it are to be drawn again. */
 function academyHd(x, y, w, h, stale) {
   if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; glCanvas.style.left = x + "px"; glCanvas.style.top = y + "px"; }

@@ -96,9 +96,32 @@ public final class Main {
 		}
 	}
 
+	@JSFunctor
+	interface Done extends JSObject {
+		void on();
+	}
+
+	@JSBody(params = "done", script = "academyShown(done);")
+	private static native void shown(Done done);
+
+	private static Later<Boolean> last;
+
+	/**
+	 * Waits until the browser has shown the frame before this one. The game and the browser take turns in one thread, and a
+	 * game that always has more to do left it none: it drew 35 frames a second, of which the screen saw one.
+	 */
+	private static void turn() {
+		if (last != null) {
+			last.get();
+		}
+		Later<Boolean> now = last = new Later<>();
+		shown(() -> new Thread(() -> now.set(true)).start());
+	}
+
 	private static ByteBuffer shown;
 
 	private static void present(int[] pixels, int w, int h) {
+		turn();
 		if (shown == null || shown.capacity() != w * h * 4) {
 			shown = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
 		}
@@ -120,6 +143,7 @@ public final class Main {
 
 	/** HD has drawn a frame, its canvas at [x], [y] of the window. */
 	public static void hd(int x, int y) {
+		turn();
 		int now = Screens.changes();
 		hd(x, y, Host.width, Host.height, now != drawn);
 		if (now != drawn) {
