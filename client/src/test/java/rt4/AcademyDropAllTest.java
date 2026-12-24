@@ -57,6 +57,7 @@ public class AcademyDropAllTest {
 			AcademyMenu.swapLeftClick();
 			assertEquals(AcademyDropAll.DROP_ALL, MiniMenu.ops[MiniMenu.size - 1].toString());
 			assertEquals(AcademyMenu.ACTION, MiniMenu.actions[MiniMenu.size - 1]);
+			assertTrue("the item can still be dragged", AcademyDropAll.isEntry(MiniMenu.size - 1));
 		} finally {
 			AcademyMenu.swaps().remove("shark");
 			Keyboard.pressedKeys[Keyboard.KEY_SHIFT] = shift;

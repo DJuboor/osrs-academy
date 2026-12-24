@@ -44,6 +44,18 @@ object Batching {
         }.toSet()
     }
 
+    /** Whether [player] can take one more [product] from gathering: a free slot, or, where the dial batches, a stack of its notes. */
+    @JvmStatic fun mayGather(player: Player, product: Int): Boolean = player.inventory.freeSlots() > 0 || ontoNotes(player, product)
+
+    private fun ontoNotes(player: Player, product: Int): Boolean =
+        batch > 1 && !onTutorial(player) && noteOf(product).let { it > 0 && player.inventory.getAmount(it) > 0 }
+
+    /** What a gathering action itself gives: loose while there is a free slot, then onto the notes held. */
+    @JvmStatic fun gather(player: Player, product: Int, made: Int) {
+        if (player.inventory.freeSlots() == 0 && ontoNotes(player, product)) give(player, product, made)
+        else addItemOrDrop(player, product, made)
+    }
+
     /**
      * A batch of [made] x the batch dial for what gathering gives (fish, logs, ores, Hunter catches): the extras noted.
      */

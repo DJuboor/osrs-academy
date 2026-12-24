@@ -54,12 +54,33 @@ public class SoundPlayer {
 		if (Preferences.soundEffectVolume == 0 || loops == 0 || size >= 50 || id == -1) {
 			return;
 		}
+		if (repeats(id, client.loop + delay)) {
+			return;
+		}
 		ids[size] = id;
 		SoundPlayer.loops[size] = loops;
 		delays[size] = delay;
 		sounds[size] = null;
 		positions[size] = 0;
 		size++;
+	}
+
+	/** academy: the last sounds asked for and the client cycles they start on. */
+	private static final int[] recentIds = new int[50], recentStarts = new int[50];
+	private static int recent = 0;
+
+	/** academy: whether sound [id] already starts within a tenth of a second of [start]: a batch, Drop all or several levels
+	 *  at once ask for one many times over, and together they play as loud as all of them. */
+	static boolean repeats(int id, int start) {
+		for (int i = 0; i < recentIds.length; i++) {
+			if (recentIds[i] == id + 1 && Math.abs(recentStarts[i] - start) < 5) {
+				return true;
+			}
+		}
+		recentIds[recent] = id + 1; // 0 is an empty place
+		recentStarts[recent] = start;
+		recent = (recent + 1) % recentIds.length;
+		return false;
 	}
 
 	@OriginalMember(owner = "client!ed", name = "d", descriptor = "(B)V")

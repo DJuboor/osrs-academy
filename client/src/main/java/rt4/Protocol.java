@@ -3562,7 +3562,7 @@ public class Protocol {
 		if (!Cs1ScriptRunner.isMenuOpen) {
 			if (button == 1 && MiniMenu.size > 0) {
 				@Pc(37) short action = MiniMenu.actions[MiniMenu.size - 1];
-				if (action == 25 || action == 23 || action == 48 || action == 7 || action == 13 || action == 47 || action == 5 || action == 43 || action == 35 || action == 58 || action == 22 || action == 1006) {
+				if (action == 25 || action == 23 || action == 48 || action == 7 || action == 13 || action == 47 || action == 5 || action == 43 || action == 35 || action == 58 || action == 22 || action == 1006 || AcademyDropAll.isEntry(MiniMenu.size - 1)) {
 					mouseY = MiniMenu.intArgs1[MiniMenu.size - 1];
 					menuW = MiniMenu.intArgs2[MiniMenu.size - 1];
 					@Pc(103) Component comp = InterfaceList.getComponent(menuW);
