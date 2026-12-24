@@ -1,5 +1,6 @@
 package content.minigame.allfiredup
 
+import content.minigame.Minigames
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -142,7 +143,7 @@ class AFUBeaconListeners : InteractionListener {
                     setAttribute(player, "/save:afu-mini:adze", true)
                 }
                 val xp = beacon.experience + timer.getBonusExperience()
-                player.skills.addExperience(Skills.FIREMAKING, xp)
+                Minigames.paying(player) { player.skills.addExperience(Skills.FIREMAKING, xp) }
                 return@queueScript stopExecuting(player)
             }
         } else {

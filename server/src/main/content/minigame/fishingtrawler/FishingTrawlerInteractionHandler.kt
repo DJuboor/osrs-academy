@@ -1,5 +1,6 @@
 package content.minigame.fishingtrawler
 
+import content.minigame.Minigames
 import core.api.clearLogoutListener
 import core.game.activity.ActivityManager
 import core.game.node.entity.player.Player
@@ -176,7 +177,7 @@ class NetLootDialogue(player: Player? = null): core.game.dialogue.DialoguePlugin
             1 -> TrawlerLoot.addLootAndMessage(player, level, rolls, true)
             2 -> TrawlerLoot.addLootAndMessage(player, level, rolls, false)
         }
-        player.skills.addExperience(Skills.FISHING,(((0.015 * player.skills.getLevel(Skills.FISHING))) * player.skills.getLevel(Skills.FISHING)) * rolls)
+        Minigames.paying(player) { player.skills.addExperience(Skills.FISHING,(((0.015 * player.skills.getLevel(Skills.FISHING))) * player.skills.getLevel(Skills.FISHING)) * rolls) }
         player.removeAttribute("ft-rolls")
         end()
         return true

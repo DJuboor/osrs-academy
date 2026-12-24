@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.skill.Skills
@@ -60,7 +61,7 @@ class GnomeCrunchyGarnisher : UseWithHandler(9578,9580,9582,9584) {
         if(with.id != Items.GNOME_SPICE_2169)
             player.inventory.remove(with)
         player.inventory.add(Item(product))
-        player.skills.addExperience(Skills.COOKING,64.0)
+        Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,64.0) }
         return true
     }
 
