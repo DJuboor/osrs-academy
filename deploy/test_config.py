@@ -603,7 +603,7 @@ def test_the_proxy_passes_the_mcp_sign_in_and_the_agents_routes_by_their_exact_p
             "/register", "/authorize", "/token", "/revoke", "/device_authorization", "/device", "/api/agents", "/api/agents/token",
             "/api/agents/beat", "/api/agents/say", "/api/agents/stop", "/api/agents/pause", "/api/agents/resume", "/api/agents/lines",
             "/api/agents/mine", "/api/agents/mine/pause", "/api/agents/mine/resume", "/api/agents/mine/stop", "/api/agents/mine/bank", "/api/agents/mine/near",
-            "/api/agents/mine/quests", "/api/agents/mine/idle"} == set(oauth) and set(oauth) <= set(public)
+            "/api/agents/mine/quests", "/api/agents/mine/idle", "/api/agents/mine/fleet", "/api/agents/mine/groups", "/api/agents/mine/order"} == set(oauth) and set(oauth) <= set(public)
     assert not [p for p in oauth if "*" in p]
     # and it rides on no cookie: the proxy still drops them all, the operator's token is still refused first
     assert sites.index("request_header -Cookie") < sites.index("reverse_proxy @public") and sites.index("respond @operator 403") < sites.index("reverse_proxy @public")
