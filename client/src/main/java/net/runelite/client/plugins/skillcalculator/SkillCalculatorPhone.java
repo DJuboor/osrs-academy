@@ -58,7 +58,7 @@ final class SkillCalculatorPhone implements AcademyPhonePanel
 		}
 		int xp = client.getSkillExperience(type.getSkill()), level = Experience.getLevelForXp(xp);
 		int goal = Math.min(Experience.MAX_VIRT_LEVEL, Math.max(level + 1, target)), goalXp = Experience.getXpForLevel(goal);
-		int rate = client.getVarpValue(SkillCalculator.XP_RATE_VARP);
+		int rate = SkillCalculator.worldRate(client, type.getSkill());
 		double multiplier = rate > 0 ? rate / 100.0 : 1;
 		out.add(new Row("Skill").right(type.getSkill().getName(), null).tap(() -> type = null));
 		out.add(new Row("Your level").right(level + "   (" + QuantityFormatter.formatNumber(xp) + " xp)", Color.LIGHT_GRAY));
