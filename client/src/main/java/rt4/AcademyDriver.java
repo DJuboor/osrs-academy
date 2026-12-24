@@ -266,8 +266,9 @@ public final class AcademyDriver {
 				int x1 = Integer.parseInt(a[1]), y1 = Integer.parseInt(a[2]), x2 = Integer.parseInt(a[3]), y2 = Integer.parseInt(a[4]);
 				int held = a.length > 5 && a[5].equals("alt") ? InputEvent.ALT_DOWN_MASK : 0;
 				boolean middle = a.length > 5 && a[5].equals("middle"); // the middle button's drag (the Camera plugin's turn)
-				int button = middle ? MouseEvent.BUTTON2 : MouseEvent.BUTTON1;
-				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
+				boolean right = a.length > 5 && a[5].equals("right"); // the right button's drag (the Command page's map)
+				int button = middle ? MouseEvent.BUTTON2 : right ? MouseEvent.BUTTON3 : MouseEvent.BUTTON1;
+				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : right ? InputEvent.BUTTON3_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_MOVED, now, held, x1, y1, 0, false));
 				Thread.sleep(60);
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_PRESSED, now, mods, x1, y1, 1, false, button));
@@ -608,7 +609,12 @@ public final class AcademyDriver {
 				net.runelite.client.plugins.party.PartyPanelPlugin.pin(json.equals("off") ? null : json);
 				return "ok";
 			}
-			case "fleet": { // fleet [tiles|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
+			case "command": { // the Fleet view's Command feed as given (the world's JSON) until `command off` (the page's shots)
+				String json = line.trim().substring("command".length()).trim();
+				AcademyFleetCommand.pin(json.equals("off") ? null : json);
+				return "ok";
+			}
+			case "fleet": { // fleet [tiles|command|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
 				String page = a.length < 2 ? "tiles" : a[1];
 				AcademyRuneLite.clientThreadLater(() -> {
 					AcademyFleet.open();

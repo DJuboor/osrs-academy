@@ -111,6 +111,7 @@ object Rename {
             if (content.system.groupironman.GroupIronman.rename(old, new)) carried += "Iron Man group"
             Erasure.snapshots().listFiles { f -> f.name.endsWith(".json") }.orEmpty().count { snapshot(it, old, new) }.takeIf { it > 0 }?.let { carried += "$it daily snapshots" }
             Copilot.rename(old, new)
+            platform.live.FleetOrders.moved(old, new)
             File(ClientSettings.dir(), "$old.json").takeIf { it.isFile }?.let { if (it.renameTo(File(ClientSettings.dir(), "$new.json"))) carried += "client settings" }
             carried += Agents.onGame { inMemory(old, new) }.get(10, TimeUnit.SECONDS)
             McpTokens.renamed()

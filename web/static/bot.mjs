@@ -60,9 +60,14 @@ export async function connect() {
     }
     await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'academy-bot', version: '1' } });
     await rpc('notifications/initialized', {}, null);
-    return async (name, args = {}) => {
+    return async function callTool(name, args = {}) {
         const result = await rpc('tools/call', { name, arguments: args });
         const data = result.structuredContent || {};
+        // paused from the Fleet view: wait for your Resume, then do this again
+        if (data.error === 'paused') {
+            while ((await rpc('tools/call', { name: 'copilot_wait', arguments: { character: args.character, maxSeconds: 50 } })).structuredContent?.state === 'paused');
+            return callTool(name, args);
+        }
         if (result.isError || data.error) throw Error(name + ' failed. ' + [data.error, data.message].filter(Boolean).join(" "));
         return data;
     };

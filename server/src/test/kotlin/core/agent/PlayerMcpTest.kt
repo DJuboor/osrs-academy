@@ -317,6 +317,51 @@ class PlayerMcpTest {
         }
     }
 
+    /** A character played with no game client: the Fleet view's pause refuses its AI's actions and parks its wait,
+     *  Tell reaches it and lets it go on, and Stop keeps the AI from logging straight back in. */
+    @Test fun theFleetViewsOrdersReachACharacterWithNoClient() {
+        val token = McpTokens.issue("pmheld", "")!!
+        fun order(what: String, text: String = "") = assertEquals(listOf("pmheld"), platform.live.FleetOrders.order("pmheld", listOf("pmheld"), what, text)["done"], what)
+        TestUtils.getMockPlayer("pmheld").use { p ->
+            try {
+                p.details.session = AgentSession("pmheld")
+                Agents.online["pmheld"] = Agent("pmheld")
+                PlayerMcp.clientless.add("pmheld")
+                order("pause")
+                assertEquals("paused by your player; call copilot_wait to wait for them", call(token, "run", mapOf("on" to true)))
+                assertTrue(call(token, "find", mapOf("name" to "bank")).isNotEmpty(), "looking still works")
+                assertEquals("paused", wait(token, 1)["state"])
+                var waiting = CompletableFuture.supplyAsync { wait(token, 10) }
+                Thread.sleep(400); assertFalse(waiting.isDone, "it waits for them")
+                order("resume")
+                assertEquals("resumed: carry on from where your character stands", waiting.get()["next"])
+                order("tell", "sell the ore")
+                val blocks = (rpc(token, "tools/call", mapOf("name" to "run", "arguments" to mapOf("on" to true))).second["result"] as Map<*, *>)["content"] as List<*>
+                assertEquals(listOf("your player says: sell the ore"), blocks.drop(1).map { (it as Map<*, *>)["text"] })
+                call(token, "ask", mapOf("question" to "Keep the gems?"))
+                fun row() = Agents.onGame { platform.live.FleetOrders.board(listOf("pmheld")) }.get().single()
+                assertEquals(listOf("ask", "Keep the gems?"), row().let { listOf(it["need"], it["question"]) })
+                order("pause")
+                assertEquals(listOf(true, "Paused by you"), row().let { listOf(it["held"], it["line"]) })
+                waiting = CompletableFuture.supplyAsync { wait(token, 10) }
+                Thread.sleep(200)
+                order("tell", "keep them")
+                assertEquals(listOf("keep them"), waiting.get()["instructions"], "a message lets it go on")
+                assertNull(row()["question"], "answered")
+                // the same character run by a script that never waits for its player: nothing reads a message
+                TestUtils.getMockPlayer("pmscript").use { s ->
+                    s.details.session = AgentSession("pmscript")
+                    PlayerMcp.scripted.add("pmscript")
+                    try { assertEquals(mapOf("pmscript" to "its script reads no messages"), platform.live.FleetOrders.order("pmscript", listOf("pmscript"), "tell", "hello")["refused"]) }
+                    finally { PlayerMcp.scripted.remove("pmscript") }
+                }
+                order("stop")
+                until { Agents.get("pmheld") == null }
+                assertEquals("stopped by your player: stop playing pmheld", call(token, "login"))
+            } finally { platform.live.FleetOrders.clear(); core.game.world.repository.Repository.disconnectionQueue.remove("pmheld") }
+        }
+    }
+
     /** say is a Co-pilot line in their chat: a long one wraps into two lines between words, past its length it is cut,
      *  one a second, and the same line twice is skipped. */
     /** An argument a tool does not take is refused, naming the ones it does: count for amount withdrew 1 coin a call. */
@@ -577,7 +622,7 @@ class PlayerMcpTest {
             assertEquals("no tool named $tool", call(token, tool, mapOf("player" to "pmtools", "id" to "x")), tool)
         @Suppress("UNCHECKED_CAST")
         val tools = (rpc(token, "tools/list").second["result"] as Map<*, *>)["tools"] as List<Map<*, *>>
-        assertEquals(PlayerMcp.TOOLS - PlayerMcp.QUESTING - PlayerMcp.BETA + setOf("login", "logout", "copilot_wait", "advise", "say", "characters", "create_character", "create_group", "fight", "fight_tasks", "fight_stats", "ladder_enter", "ladder_standings"), tools.map { it["name"] }.toSet())
+        assertEquals(PlayerMcp.TOOLS - PlayerMcp.QUESTING - PlayerMcp.BETA + setOf("login", "logout", "copilot_wait", "ask", "advise", "say", "characters", "create_character", "create_group", "fight", "fight_tasks", "fight_stats", "ladder_enter", "ladder_standings"), tools.map { it["name"] }.toSet())
         assertTrue(tools.none { "delete" in it["name"].toString() || "remove" in it["name"].toString() }, "no AI deletes a character: a person does, on the website")
         assertTrue(PlayerMcp.TOOLS.containsAll(PlayerMcp.LOOKS + PlayerMcp.QUESTING + PlayerMcp.BETA))
         // the public catalogue (/mcp/tools, the website's list) names the same tools and the other kinds of world's, each by one sentence

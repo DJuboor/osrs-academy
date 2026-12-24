@@ -185,6 +185,8 @@ object Copilot {
         val arg = text.substring(word.length).trim()
         val s = sessions[Live.key(p.username)]
         val live = s != null && (s.state == "running" || s.state == "paused")
+        // at the client themselves: what the Fleet view held goes on by their word here
+        if (word == "resume" || word == "#goal" || (word[0] != '#' && word != "pause" && word != "stop")) platform.live.FleetOrders.release(p.username)
         when (word) {
             "#goal" -> {
                 if (arg.isEmpty()) return
@@ -248,17 +250,17 @@ object Copilot {
      *  logs the character out now. */
     private fun headless(p: Player, word: String) {
         val name = Live.key(p.username)
-        val world = platform.accounts.Characters.here()
         note(name, "headless agent: $word")
         Thread({
-            val cmd = when (word) { "pause" -> platform.accounts.AgentRuns.Cmd.PAUSE; "stop" -> platform.accounts.AgentRuns.Cmd.STOP; else -> platform.accounts.AgentRuns.Cmd.NONE }
-            val told = try { platform.accounts.AgentRuns.command(platform.accounts.Characters.owner(name), platform.accounts.AgentRuns.id(name, world), cmd) } catch (e: Exception) { false }
-            if (cmd == platform.accounts.AgentRuns.Cmd.STOP) PlayerMcp.letGo(name, world) // an AI with no run (an MCP client's login) is let go too
-            else if (!told) note(name, "no agent run to $word")
+            // its agent run, or an AI with none (an MCP client's login): the Fleet view's orders reach both
+            val said = try { platform.live.FleetOrders.order(platform.accounts.Characters.owner(name), listOf(name), word)["refused"] } catch (e: Exception) { e.message }
+            if (said is Map<*, *> && said.isEmpty()) return@Thread
+            note(name, "$word refused: $said")
         }, "agent-command").apply { isDaemon = true }.start()
     }
 
-    private fun instruct(s: Session, text: String) {
+    internal fun instruct(s: Session, text: String) {
+        platform.live.FleetOrders.answered(s.player)
         synchronized(s.instructions) { s.instructions.add(text) }
         if (s.state == "paused") resume(s)
     }
@@ -294,7 +296,7 @@ object Copilot {
         tell(p, "paused${if (reason.startsWith("paused")) "" else " ($reason)"}. /copilot resume or /copilot stop.")
     }
 
-    @Synchronized private fun resume(s: Session) {
+    @Synchronized internal fun resume(s: Session) {
         if (s.state != "paused") return
         note(s.player, "resumed")
         s.state = "running"
@@ -487,6 +489,8 @@ object Copilot {
         val parked = Waits.park(System.currentTimeMillis() + maxMs) { out ->
             val state = sessions[key]?.state
             if (state == "requested") Repository.getPlayerByName(key)?.takeIf { it.isActive }?.let { own(it) }
+            // a character no client is in has no session: its player speaks to it from the Fleet view
+            if (state != "running" && state != "requested") platform.live.FleetOrders.waited(key, out)?.let { return@park it }
             if (out || state == "running" || state == "requested") owned(key) else null
         }
         parked.future.whenComplete { _, _ -> waiting.computeIfPresent(key) { _, n -> (n - 1).takeIf { it > 0 } } }

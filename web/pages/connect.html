@@ -30,7 +30,7 @@
 state = await call("observe")
 print(state["inventory"])</pre></div>
     <p>To port an existing script, import <code>connect</code> from the file and pass <code>character</code> with each tool call. Use <a href="#tools">the tool list</a> to match your actions. Never paste sign-in tokens into chat.</p>
-    <p class="dim">Both starters send <code>X-Driver: script</code> for Bot XP. If you see <code>paused</code>, check the controls in the client. For <code>busy</code>, wait for the current action to finish.</p>
+    <p class="dim">Both starters send <code>X-Driver: script</code> for Bot XP. When you pause a character, from the client or the Fleet view, its next action answers <code>paused</code>; both starters wait for your Resume and carry on. For <code>busy</code>, wait for the current action to finish.</p>
   </details>
   <p><a href="{{link.discord}}" data-needs>Share your bot on Discord →</a></p>
 </section>
