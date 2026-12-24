@@ -586,6 +586,12 @@ public final class AcademyFleetBank {
 		AcademyFleet.fill(x + 19, y + h - 51, w - 38, 1, LINE);
 	}
 
+	/** The window's stone ground over x, y, w, h (Command's panels). */
+	static void ground(int x, int y, int w, int h) {
+		AcademyFleet.fill(x, y, w, h, 0x3e3529);
+		tile(BACKING, x, y, w, h);
+	}
+
 	/** A sprite of the cache as 762's components draw it (Component.getSprite: an alpha sprite where it has alpha), or
 	 *  OSRS's ([osrs]); one the cache has not fetched yet is asked for again next frame, as a component's is. */
 	private static Sprite load(int id, boolean osrs) {

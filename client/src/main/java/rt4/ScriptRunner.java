@@ -1536,6 +1536,9 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!sf", name = "b", descriptor = "(B)V")
 	public static void layoutMiniMenu() {
+		if (AcademyFleetCommand.pans(Mouse.clickX, Mouse.clickY)) {
+			return; // academy: the right button moves the Fleet view's Command map
+		}
 		AcademyMenu.arrange(); // academy: the rows in the order players want them, before they are measured
 		@Pc(16) int menuWidth = Fonts.b12Full.getStringWidth(LocalizedText.CHOOSE_OPTION);
 		@Pc(18) int menuHeight;

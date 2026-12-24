@@ -35,6 +35,13 @@ Java's threads take turns in the browser's one thread (TeaVM's fibers), so a thr
 HD is the desktop client's HD plugin, in the same list; `academyHdSwitch(true)` in the browser's console turns it on without
 the plugin, as the test client's `hd on` does.
 
+## A new build while someone plays
+
+A page keeps the build it loaded. When a world has restarted for an update and answers again, the page asks for
+`index.html`: if it names another build, the page loads itself anew before the login, with the game's last picture kept
+over the client (`page.js academyAnew`) until the character is back by Remember me's token. A player without that token,
+or in the browser's full screen, which a load would end, stays on the old build until the next visit.
+
 ## On a phone or a tablet
 
 A touch screen gets the iPhone client's layout and its rules for fingers (`rt4.AcademyPhone`, `Touch`), sideways, the game

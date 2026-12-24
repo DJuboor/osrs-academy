@@ -203,6 +203,8 @@ object AccountAgents {
      * - /api/agents/mine/near, /bank, /quests and /idle, as [overview]: the Fleet view's feed (platform.live.Watch.near),
      *   its swarm bank ([bank]), its quest journal across characters ([quests]) and its idle bars ([idle]), of the
      *   account's characters in this world.
+     * - /api/agents/mine/fleet, as those: the Command page's list and the account's saved groups; POST /api/agents/mine/order
+     *   {characters, order, text, x, y} its orders to several, /groups {groups} its groups (platform.live.FleetOrders).
      * - POST /api/agents/mine/pause|resume|stop {player, character} (the Agents panel's buttons): with the token, or the
      *   session key and this login's secret, as Hand over. The run of the character is told at its next beat, on any
      *   world (AgentRuns); a stop ends what an AI does with a character of this world now.
@@ -249,16 +251,25 @@ object AccountAgents {
         if (action == "idle") return try {
             Http.json(ex, mapOf("characters" to platform.agent.Agents.onGame { idle(Characters.names(account)) }.get(5, java.util.concurrent.TimeUnit.SECONDS)))
         } catch (e: Exception) { Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
+        if (action == "fleet") return try {
+            val names = Characters.names(account)
+            Http.json(ex, mapOf("characters" to platform.agent.Agents.onGame { platform.live.FleetOrders.board(names) }.get(5, java.util.concurrent.TimeUnit.SECONDS),
+                "groups" to platform.live.FleetOrders.groups(account)))
+        } catch (e: Exception) { Http.json(ex, mapOf("error" to "the world is busy; ask again"), 503) }
         val cmd = when (action) { "pause" -> AgentRuns.Cmd.PAUSE; "resume" -> AgentRuns.Cmd.NONE; "stop" -> AgentRuns.Cmd.STOP; else -> null }
-            ?: return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume or /stop; /api/agents/mine/near, /bank, /quests, /idle"), 404)
+        if (cmd == null && action != "order" && action != "groups")
+            return Http.json(ex, mapOf("error" to "POST /api/agents/mine/pause, /resume, /stop, /order or /groups; /api/agents/mine/near, /fleet, /bank, /quests, /idle"), 404)
         if (!post) return Http.json(ex, mapOf("error" to "POST"), 405)
         if (token.isEmpty() && !platform.live.Access.hasLogin(ex, player)) return Http.json(ex, mapOf("error" to "this login's secret is needed (${platform.live.Access.LOGIN_HEADER})"), 401)
+        if (action == "order") return platform.live.FleetOrders.handleOrder(ex, account, b)
+        if (action == "groups") return Http.json(ex, mapOf("groups" to platform.live.FleetOrders.keepGroups(account, b["groups"] as? List<*> ?: emptyList<Any>(), Characters.names(account))))
         val (n, w) = try { Characters.resolve(account, b["character"]?.toString()) } catch (e: Characters.Refused) { return Http.json(ex, mapOf("error" to e.message), 404) }
         val shown = "$n@${Characters.worldName(w)}"
-        val ran = AgentRuns.command(account, AgentRuns.id(n, w), cmd)
+        val ran = AgentRuns.command(account, AgentRuns.id(n, w), cmd!!)
         val here = w == Characters.here()
+        val held = here && !ran && cmd != AgentRuns.Cmd.STOP && (platform.live.FleetOrders.order(account, listOf(n), action)["done"] as List<*>).isNotEmpty() // an AI with no run
         if (cmd == AgentRuns.Cmd.STOP && here) platform.agent.PlayerMcp.letGo(n, w)
-        if (!ran && !(cmd == AgentRuns.Cmd.STOP && here)) return Http.json(ex, mapOf("error" to "no agent of yours is running $shown now" +
+        if (!ran && !held && !(cmd == AgentRuns.Cmd.STOP && here)) return Http.json(ex, mapOf("error" to "no agent of yours is running $shown now" +
             if (here) "" else ": an AI that is not an agent run is stopped from ${Characters.worldName(w)}"), 404)
         Http.json(ex, mapOf(when (cmd) { AgentRuns.Cmd.STOP -> "stopping"; AgentRuns.Cmd.PAUSE -> "paused"; AgentRuns.Cmd.NONE -> "resumed" } to shown))
     }

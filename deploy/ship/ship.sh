@@ -276,6 +276,9 @@ if [ -n "$why_client" ]; then
     else echo "the client's files were NOT placed for the proxy ($host:$data/web/client): clients update from their world"; fi
   fi
 fi
+# the browser client at play.<domain> (config.yaml's web.play), placed before the worlds restart as the desktop's jar is: a page
+# someone plays in takes its new build as their world comes back (webclient/page/page.js academyAnew); it never stops the ship
+[ -z "$(cfg get web_play)" ] || webclient/scripts/place.sh || echo "the browser client was NOT placed: just webclient place"
 # the players' worlds that moved restart (plan said which stay)
 beta_pid=""
 # the wiki's image first: a guide that names what the game does not have fails its build, and a ship that stops there has touched no world
@@ -339,8 +342,6 @@ fi
 # rs_rl.seats without --game). rl_image's run the published image and need no copy.
 [ "$host" = local ] || ! cfg services-env | grep -qE '^COMPOSE_PROFILES=(.*,)?(seats|fight)(,|$)' || just research rl push >/dev/null
 deploy/stack.sh up services
-# the browser client at play.<domain> (config.yaml's web.play), once the worlds it plays are this build's; it never stops the ship
-[ -z "$(cfg get web_play)" ] || webclient/scripts/place.sh || echo "the browser client was NOT placed: just webclient place"
 if git remote get-url origin >/dev/null 2>&1; then
   before=$(git rev-parse -q --verify refs/remotes/origin/main || true)
   unpushed=""

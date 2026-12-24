@@ -52,7 +52,7 @@ public class AcademyRejoinTest {
 		}
 	}
 
-	/** The person's own click, key or hop to another world stops it. */
+	/** The person's own word or hop to another world stops it. */
 	@Test
 	public void thePersonStopsIt() {
 		AcademyRejoin.start(7, T);
@@ -71,6 +71,24 @@ public class AcademyRejoinTest {
 		assertEquals(AcademyRejoin.Act.TRY, AcademyRejoin.tick(T + AcademyRejoin.EVERY_MS, false, false, 7));
 		assertEquals(AcademyRejoin.Act.NONE, AcademyRejoin.tick(T + 10 * AcademyRejoin.EVERY_MS, true, false, 7));
 		AcademyRejoin.stop(); // a click while the files load: the login that waited for them asks on() and stays out
+		assertFalse(AcademyRejoin.on());
+	}
+
+	private static void press(int code, char c) {
+		InterfaceList.keyQueueSize = 1;
+		InterfaceList.keyCodes[0] = code;
+		InterfaceList.keyChars[0] = c;
+		AcademyLogin.handleKeys();
+	}
+
+	/** An arrow or a chat line held as the world goes leaves it on, and types nothing into the box; Escape ends it. */
+	@Test
+	public void noKeyButEscapeEndsIt() {
+		AcademyRejoin.start(7, T);
+		press(Keyboard.KEY_LEFT, (char) 0);
+		press(0, 'h');
+		assertTrue(AcademyRejoin.on());
+		press(AcademyRejoin.KEY_ESCAPE, (char) 27);
 		assertFalse(AcademyRejoin.on());
 	}
 }

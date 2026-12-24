@@ -23,6 +23,39 @@ let image = null, frames = 0; // in HD (gl.js) this canvas lies over the game's 
 /** This build's own files are beside this script; config.json, asked for anew each time, is beside the page. */
 const beside = document.currentScript.src.replace(/[^/]*$/, "");
 
+/** A new build of the page while someone plays: the page loads itself anew when the world has restarted for an update (rt4.AcademyRejoin),
+ * the one moment nobody plays. What the game showed goes with it and lies over the client until the character is back, logged in by
+ * Remember me's token; a click or Escape on it ends that at the title screen. The token is not in it: the client's own store has that. */
+const academyAnew = {
+  was: null, picture: null, dismissed() {}, own: document.currentScript.getAttribute("src"),
+  /** Loads the page anew if there is a new build and all of this can go with it; else false, and this page plays on. */
+  async go(who) {
+    if (document.fullscreenElement) return false; // a browser gives the whole screen only to a click
+    const page = await fetch("index.html", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
+    const now = page.match(/src="([^"]*page\.js)"/)?.[1];
+    if (!now || now === this.own) return false;
+    const keep = (picture) => { try { sessionStorage.setItem("academy-anew", JSON.stringify({ ...who, at: Date.now(), picture })); return true; } catch { return false; } };
+    if (!keep(canvas.toDataURL("image/png")) && !keep(canvas.toDataURL("image/jpeg", 0.9))) return false;
+    location.reload();
+    return new Promise(() => {});
+  },
+  start() {
+    let was = null;
+    try { was = JSON.parse(sessionStorage.getItem("academy-anew")); sessionStorage.removeItem("academy-anew"); } catch {}
+    if (!was || Date.now() - was.at > 60000) return;
+    this.was = was;
+    this.picture = new Image();
+    this.picture.src = was.picture;
+    this.picture.style.cssText = "position:fixed;left:0;top:0;z-index:1;" + (academyPhone.on ? "height:100%" : "width:100%;height:100%");
+    document.body.append(this.picture);
+    this.picture.addEventListener("pointerdown", (e) => { e.preventDefault(); this.dismiss(); });
+    this.key = (e) => { if (!/^F\d+$/.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); } if (e.key === "Escape") this.dismiss(); };
+    addEventListener("keydown", this.key, true);
+  },
+  dismiss() { this.end(); this.was = null; this.dismissed(); },
+  end() { this.picture?.remove(); this.picture = null; removeEventListener("keydown", this.key, true); },
+};
+
 /** The client's frame: 0xRRGGBB ints, low byte first, so the bytes are B G R 0 and the canvas wants R G B 255. */
 function academyFrame(bytes, w, h) {
   if (!image || image.width !== w || image.height !== h) {
@@ -362,6 +395,7 @@ const academyPhone = {
 if (academyPhone.on) document.documentElement.classList.add("phone");
 
 function academyInput(input, ask, said) {
+  academyAnew.dismissed = () => input(10, 0, 0, 0, 0, 0, 0);
   if (academyPhone.on) academyPhone.start(input, ask, said);
   const mods = (e) => (e.shiftKey ? 64 : 0) | (e.ctrlKey ? 128 : 0) | (e.metaKey ? 256 : 0) | (e.altKey ? 512 : 0)
     | (e.buttons & 1 ? 1024 : 0) | (e.buttons & 4 ? 2048 : 0) | (e.buttons & 2 ? 4096 : 0);
@@ -400,10 +434,11 @@ function academyInput(input, ask, said) {
   canvas.addEventListener("keyup", (e) => key(e, 402));
 }
 
+academyAnew.start();
 (async () => {
   wire = (await (await fetch("config.json")).json()).wire;
   const client = await TeaVM.wasmGC.load(beside + "client.wasm");
   canvas.focus();
   if (academyPhone.on) await academyPhone.sideways();
   await client.exports.main(academyPhone.on ? academyPhone.args() : academyWindow.size().map(String));
-})().catch((e) => { console.error(e); say.textContent = "The game did not start: " + e; });
+})().catch((e) => { console.error(e); academyAnew.end(); say.textContent = "The game did not start: " + e; });
