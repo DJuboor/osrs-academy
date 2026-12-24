@@ -266,8 +266,9 @@ public final class AcademyDriver {
 				int x1 = Integer.parseInt(a[1]), y1 = Integer.parseInt(a[2]), x2 = Integer.parseInt(a[3]), y2 = Integer.parseInt(a[4]);
 				int held = a.length > 5 && a[5].equals("alt") ? InputEvent.ALT_DOWN_MASK : 0;
 				boolean middle = a.length > 5 && a[5].equals("middle"); // the middle button's drag (the Camera plugin's turn)
-				int button = middle ? MouseEvent.BUTTON2 : MouseEvent.BUTTON1;
-				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
+				boolean right = a.length > 5 && a[5].equals("right"); // the right button's drag (the Command page's map)
+				int button = middle ? MouseEvent.BUTTON2 : right ? MouseEvent.BUTTON3 : MouseEvent.BUTTON1;
+				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : right ? InputEvent.BUTTON3_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_MOVED, now, held, x1, y1, 0, false));
 				Thread.sleep(60);
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_PRESSED, now, mods, x1, y1, 1, false, button));

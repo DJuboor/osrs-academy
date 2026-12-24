@@ -534,7 +534,7 @@ public final class AcademyFleetCommand {
 
 	private static void needs(List<Char> all, boolean narrow) {
 		// under the mouse the rows stay where they are, so a press lands on the button that was there; a click lets them go
-		List<Cause> causes = needsHeld != null && over(needsBox) ? needsHeld : causes(all);
+		List<Cause> causes = needsHeld != null && !needsHeld.isEmpty() && over(needsBox) ? needsHeld : causes(all);
 		needsHeld = causes;
 		if (causes.isEmpty()) {
 			return;
