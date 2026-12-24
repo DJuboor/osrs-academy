@@ -69,6 +69,7 @@ fun main(args: Array<String>) {
     editWorldMapLabels(root, dryRun)
     editInterfaces(root, dryRun)
     editInterfaceRows(root, dryRun)
+    editTexts(root, dryRun)
     editDuelScreens(root, dryRun)
     editShopTabs(root, dryRun)
     editGuides(root, dryRun)

@@ -1491,6 +1491,33 @@ val IF_COPIES = listOf(
 val IF_SCROLLS = listOf(IfScroll(402, 79, 1279 + 183))
 
 /**
+ * Body type A and B, as OSRS words it, for male and female: the character design screen (771; 1566 is the script that titles
+ * its tabs, 1585 and 1586 the facial hair's arrows) and the make-over mage's (205).
+ */
+val TEXT_EDITS = listOf(
+    TextEdit(IFACES, 771, 16, "Select gender options", "Select body type options"),
+    TextEdit(IFACES, 771, 16, "Gender options", "Body type options"),
+    TextEdit(IFACES, 771, 49, "Select male gender", "Select body type A"),
+    TextEdit(IFACES, 771, 51, "Male", "Type A"),
+    TextEdit(IFACES, 771, 52, "Select female gender", "Select body type B"),
+    TextEdit(IFACES, 771, 54, "Female", "Type B"),
+    TextEdit(IFACES, 771, 55, "Please select your character gender.", "Please select your body type."),
+    TextEdit(SCRIPTS, 1566, 0, "Gender", "Body type"),
+    TextEdit(SCRIPTS, 1585, 0, "This cannot be changed on female characters.", "This cannot be changed on body type B."),
+    TextEdit(SCRIPTS, 1586, 0, "This cannot be changed on female characters.", "This cannot be changed on body type B."),
+    TextEdit(IFACES, 205, 101, "MALE", "TYPE A"),
+    TextEdit(IFACES, 205, 101, "Select Male", "Select Type A"),
+    TextEdit(IFACES, 205, 102, "Select skin colour and gender", "Select skin colour and body type"),
+    TextEdit(IFACES, 205, 103, "FEMALE", "TYPE B"),
+    TextEdit(IFACES, 205, 103, "Select Female", "Select Type B"),
+    TextEdit(IFACES, 205, 113, "Select Male", "Select Type A"),
+    TextEdit(IFACES, 205, 114, "Select Female", "Select Type B"),
+)
+
+/** The design screen's body type tab: the first body's own picture on it (1447), not the male and female signs (1444). */
+val BODY_TAB = Triple(771, 17, 1444 to 1447)
+
+/**
  * OSRS's later house styles (content.skill.construction.HousingStyle, ids mirrored there), each made from a 530
  * style: its template plane copied (STYLE_TEMPLATES) with its walls, window and ground swapped for these locs. A
  * piece keeps its 530 definition and swaps its models for copies recoloured per side of the wall (the room side,
