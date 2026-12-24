@@ -286,10 +286,11 @@ up_world() {
   on "umask 077; touch $d/config/default.conf; chmod 600 $d/config/default.conf"   # it carries the database's password
   # the server reaches its group's database as the worlds' own user (deploy/host/db-user.sh), never as root
   cfg conf "$w" --db-user game --db-password "$(secret DB_APP_PASSWORD)" | put "$d/config/default.conf"
-  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/world.subnet.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
+  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/world.subnet.yml $b/deploy/docker/world.web.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
   envs="$(cfg env "$w" | tr '\n' ' ') IMAGE=academy:$sha WIKI_URL=$(cfg get wiki_url) COMPOSE_FILE=world.yml"
   home=$(cfg home "$w"); [ "$home" = "$w" ] || envs="$envs:world.group.yml"
   if [[ $'\n'$(cfg env "$w") == *$'\n'WORLD_SUBNET=* ]]; then envs="$envs:world.subnet.yml"; fi   # its network on its config's subnet
+  if [[ $'\n'$(cfg env "$w") == *$'\n'WEB_PLAY=* ]]; then envs="$envs:world.web.yml"; fi   # the browser client's listener
   echo "up: $w on academy:$sha"
   # rl-runs is the world's read-only; the wall run's match requests and stops its own writable mounts (world.yml), made
   # here as this user before Docker would make them as root
@@ -500,7 +501,7 @@ up_services() {
   cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
   # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's, the site's own files' (web.site_dir's default) and the host agent's socket's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
-  on "mkdir -p $data/web/client $data/web/status $data/web/site $data/hostagent 2>/dev/null || true"
+  on "mkdir -p $data/web/client $data/web/play $data/web/status $data/web/site $data/hostagent 2>/dev/null || true"
   # the Discord player's own folder, its user's alone, for the same reason
   if cfg services-env | grep -q '^DISCORD_PLAYER_'; then on "mkdir -p -m 700 $data/discordplayer"; fi
   local dc="docker compose -p academy-services -f deploy/docker/services.yml --project-directory . --env-file .env.services"

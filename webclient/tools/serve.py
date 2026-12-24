@@ -35,7 +35,8 @@ async def relay(request: web.Request) -> web.WebSocketResponse:
 
 async def agent(request: web.Request) -> web.Response:
     """The world's agent layer (prices, news), which is on the page's own address in public too."""
-    async with ClientSession() as c, c.request(request.method, f"http://{allowed}:7797/{request.match_info['path']}", params=request.query, data=await request.read()) as r:
+    async with ClientSession() as c, c.request(request.method, f"http://{allowed}:7797/{request.match_info['path']}", params=request.query, data=await request.read(),
+                                            headers={k: v for k, v in request.headers.items() if k.lower().startswith(("x-academy-", "content-type"))}) as r:
         return web.Response(status=r.status, body=await r.read(), content_type=r.content_type)
 
 

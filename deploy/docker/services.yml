@@ -225,6 +225,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ${DATA_DIR}/caddy:/data
       - ${DATA_DIR}/web/client:/srv/client:ro   # /client/: version.json and each build's jar and zips (deploy/client_files.py)
+      - ${DATA_DIR}/web/play:/srv/play:ro   # /play/: the browser client (webclient/scripts/place.sh)
       - ${RESEARCH_DIR:-${DATA_DIR}/web/research}:/srv/research/files:ro   # /research/files/
 
   # The RL services: the seat server (the RL-driven minigame bots' steps, config.yaml seats), the fight server (the Group

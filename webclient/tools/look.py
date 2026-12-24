@@ -17,7 +17,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: print(f"[{m.type}]", m.text[:600], flush=True))
     page.on("pageerror", lambda e: print("[pageerror]", str(e)[:1500], flush=True))
     page.on("websocket", lambda w: print("[ws]", w.url, flush=True))
-    page.on("requestfinished", lambda r: print("[got]", r.url.rsplit("/", 1)[-1], flush=True))
+    page.on("requestfinished", lambda r: print("[got]", r.response().status, r.url.split("/", 3)[3], flush=True))
     page.on("requestfailed", lambda r: print("[failed]", r.url, r.failure, flush=True))
     page.goto(url)
     end, last = time.time() + seconds, 0
