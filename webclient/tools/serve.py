@@ -1,0 +1,45 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["aiohttp"]
+# ///
+"""The page and a WebSocket relay to a world, on this machine: serve.py DIR PORT ALLOWED_HOST. For trying a build
+against a world whose own WebSocket listener is off; it connects to that one host and nothing else."""
+import asyncio, pathlib, sys
+from aiohttp import WSMsgType, web
+
+root, port, allowed = pathlib.Path(sys.argv[1]).resolve(), int(sys.argv[2]), sys.argv[3]
+
+
+async def relay(request: web.Request) -> web.WebSocketResponse:
+    to = int(request.match_info["port"])
+    if not (43594 <= to <= 43694 and request.match_info["host"] == allowed):
+        raise web.HTTPForbidden()
+    ws = web.WebSocketResponse()
+    await ws.prepare(request)
+    r, w = await asyncio.open_connection(allowed, to)
+
+    async def down() -> None:
+        while data := await r.read(65536):
+            await ws.send_bytes(data)
+        await ws.close()
+
+    task = asyncio.create_task(down())
+    async for m in ws:
+        if m.type == WSMsgType.BINARY:
+            w.write(m.data)
+            await w.drain()
+    task.cancel()
+    w.close()
+    return ws
+
+
+async def file(request: web.Request) -> web.StreamResponse:
+    p = (root / (request.match_info["path"] or "index.html")).resolve()
+    if not p.is_relative_to(root) or not p.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(p, headers={"Cache-Control": "no-store", **({"Content-Type": "application/wasm"} if p.suffix == ".wasm" else {})})
+
+
+app = web.Application()
+app.add_routes([web.get("/wire/{host}/{port}", relay), web.get("/{path:.*}", file)])
+web.run_app(app, host="127.0.0.1", port=port, print=None)
