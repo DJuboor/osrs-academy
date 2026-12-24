@@ -199,6 +199,16 @@ class OAuthTest {
 
     /** Signed in as a character of an account, the AI gets the account's token (made under the
      *  character, the AI saw that one only and the account's other characters said "No AI here"). */
+    /** A page that sends no referrer has its own form posted with "Origin: null", which the port refuses as another site's. */
+    @Test fun aBrowserPostsThePagesOwnForm() {
+        val page = authorize(register().json["client_id"] as String)
+        assertFalse("no-referrer" in page.body + page.header("Referrer-Policy"), "a browser would post the form as another site's")
+        val f = form("request" to request(page.body), "action" to "signin", "username" to "oauthme", "password" to "hunter22")
+        val own = http("POST", "/authorize", f, headers = mapOf("Origin" to "http://127.0.0.1:${Mcp.port}"))
+        assertTrue("Allow" in own.body, "${own.code} ${own.body}")
+        assertEquals(403, http("POST", "/authorize", f, headers = mapOf("Origin" to "https://evil.example")).code)
+    }
+
     @Test fun aSignInAsACharacterIsItsAccounts() {
         assertNull(McpTokens.link("oauthacct", "oauthchar"))
         val client = register().json["client_id"].toString()
