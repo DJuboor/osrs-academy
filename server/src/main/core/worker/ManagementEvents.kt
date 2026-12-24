@@ -29,7 +29,6 @@ import proto.management.SendClanInfo
 import proto.management.SendClanInfo.ClanMember
 import proto.management.SendContactInfo
 import proto.management.SendContactInfo.Contact
-import core.ServerConstants
 import core.auth.UserAccountInfo
 import core.tools.SystemLogger
 import core.game.world.GameWorld
@@ -79,7 +78,7 @@ object ManagementEvents {
         platform.accounts.GroupEvents.instance?.send(event) // academy: and to the other worlds of this world's account group
     }
 
-    private fun handleEvent(event: Message) {
+    internal fun handleEvent(event: Message) {
         when (event) {
 
             is PlayerStatusUpdate -> {
@@ -186,11 +185,19 @@ object ManagementEvents {
 
                 val clan = ClanRepository.get(event.clanName)
 
+                val was = p.communication.clan
                 if (clan == null) {
                     sendMessage(p, "The channel you tried to join does not exist.:clan:")
+                    // academy: the channel they were last in is gone (a bots' clan, a renamed owner): Global at once, not a login on
+                    if (was == null && p.communication.currentClan == event.clanName) {
+                        p.communication.currentClan = ""
+                        platform.live.GlobalChannel.atLogin(p)?.let { publish(event.toBuilder().setClanName(it).build()) }
+                    }
                 } else {
-                    clan.enter(p)
-                    p.communication.clan = clan
+                    if (was != null && was !== clan) was.leave(p, true) // academy: one channel at a time, also where no client asked to leave first
+                    // academy: a refused join (a kick's hour, a rank too low) is no way to talk in it
+                    p.communication.clan = if (clan.enter(p)) clan else null
+                    if (p.communication.clan != null) p.removeAttribute(platform.live.GlobalChannel.LEFT)
                 }
             }
 
@@ -203,6 +210,7 @@ object ManagementEvents {
                 }
 
                 val clan = ClanRepository.get(event.clanName)
+                if (clan.players.any { it.name == event.username && it.worldId == event.world }) return // academy: told again as a world starts
                 val entry = ClanEntry(event.username, event.world)
                 clan.players.add(entry)
                 clan.update()
@@ -223,6 +231,7 @@ object ManagementEvents {
                 } else {
                     clan.leave(p, true)
                     p.details.communication.clan = null
+                    if (clan.isDefault) p.setAttribute(platform.live.GlobalChannel.LEFT, true) // academy: the next login leaves them out of it
                 }
             }
 
@@ -233,12 +242,13 @@ object ManagementEvents {
                 }
 
                 val clan = ClanRepository.get(event.clanName)
-                val entry = clan.players.firstOrNull { it.name.equals(event.username) } ?: return
+                val entry = clan.players.firstOrNull { it.name.equals(event.username) && it.worldId == event.world } ?: return // academy: a world hopper's new entry stays
                 clan.players.remove(entry)
                 clan.update()
             }
 
             is RequestClanInfo -> {
+                if (event.world != GameWorld.settings!!.worldId) return platform.live.GlobalChannel.tell(event.world) // academy: another world of the group started
                 val clan = ClanRepository.get(event.clanOwner)
                 val response = SendClanInfo.newBuilder()
 
@@ -271,10 +281,10 @@ object ManagementEvents {
                         initializeClanWith(info)
                     } else {
                         SystemLogger.logMS("Creating default server clan")
-                        if (GameWorld.settings!!.enable_default_clan && event.clanOwner == ServerConstants.SERVER_NAME.toLowerCase()) {
+                        if (GameWorld.settings!!.enable_default_clan && platform.live.GlobalChannel.isIt(event.clanOwner)) {
                             //Create a user with the default clan and some basic settings and stick them in the account storage
                             if (info == UserAccountInfo.createDefault()) {
-                                info.username = ServerConstants.SERVER_NAME.toLowerCase()
+                                info.username = platform.live.GlobalChannel.owner
                                 // academy: was an administrator whose password is the config's secret_key, which every 2009scape server
                                 // ships with: anyone could log in as it. It holds the clan, nothing more, and nobody knows its password
                                 info.password = platform.live.Moderation.randomPassword()

@@ -263,6 +263,10 @@ class ServerConstants {
         @JvmField
         var SERVER_NAME: String = ""
 
+        /** academy: the default clan's owner where the group's worlds share one channel; blank: SERVER_NAME. */
+        @JvmStatic
+        var DEFAULT_CLAN: String = ""
+
         //the server's grand exchange name
         @JvmField
         var SERVER_GE_NAME: String = ""

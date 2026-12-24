@@ -1,0 +1,125 @@
+package tests
+
+import TestUtils
+import com.google.protobuf.Message
+import content.boss.sameTeam
+import core.ServerConstants
+import core.game.node.entity.player.info.Rights
+import core.game.system.communication.ClanEntry
+import core.game.system.communication.ClanRank
+import core.game.system.communication.ClanRepository
+import core.game.world.GameWorld
+import core.worker.ManagementEvents
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import platform.accounts.GroupEvents
+import platform.live.GlobalChannel
+import proto.management.ClanJoinNotification
+import proto.management.ClanLeaveNotification
+import proto.management.ClanMessage
+import proto.management.JoinClanRequest
+import proto.management.LeaveClanRequest
+import proto.management.RequestClanInfo
+import java.io.File
+import java.sql.DriverManager
+
+/** The Global channel (platform.live.GlobalChannel): who is put in it, who stays out, and the group's worlds sharing it. */
+class GlobalChannelTest {
+    companion object { init { TestUtils.preTestSetup() } }
+
+    private val me get() = GameWorld.settings!!.worldId
+    private lateinit var global: ClanRepository
+
+    @BeforeEach fun open() {
+        ServerConstants.DEFAULT_CLAN = "Test Academy"
+        global = channel(GlobalChannel.owner)
+    }
+
+    @AfterEach fun close() {
+        listOf("test_academy", "gcowner").forEach { ClanRepository.getClans().remove(it) }
+        ServerConstants.DEFAULT_CLAN = ""
+    }
+
+    private fun channel(owner: String) = ClanRepository(owner).also { it.joinRequirement = ClanRank.NONE; ClanRepository.getClans()[owner] = it }
+    private fun person(name: String) = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER)
+    private fun join(name: String, clan: String) = ManagementEvents.handleEvent(JoinClanRequest.newBuilder().setUsername(name).setClanName(clan).build())
+    private fun leave(name: String, clan: String) = ManagementEvents.handleEvent(LeaveClanRequest.newBuilder().setUsername(name).setClanName(clan).build())
+
+    @Test fun aLoginJoinsGlobalUnlessTheyAreElsewhereOrLeftIt() {
+        assertEquals("test_academy", GlobalChannel.owner)
+        channel("gcowner")
+        person("gcalice").use { p ->
+            assertEquals("test_academy", GlobalChannel.atLogin(p), "in no channel")
+            p.communication.currentClan = ServerConstants.SERVER_NAME.lowercase()
+            assertEquals("test_academy", GlobalChannel.atLogin(p), "the world's own channel of before is Global")
+            join("gcalice", "test_academy")
+            assertSame(global, p.communication.clan)
+            leave("gcalice", "test_academy")
+            assertNull(GlobalChannel.atLogin(p), "left it: stays out")
+            join("gcalice", "gcowner")
+            assertEquals("gcowner", GlobalChannel.atLogin(p), "their friends' channel comes first")
+            leave("gcalice", "gcowner")
+            assertEquals("test_academy", GlobalChannel.atLogin(p), "Global was left for another channel, not for good")
+            p.setAttribute("/save:tutorial:complete", false)
+            assertNull(GlobalChannel.atLogin(p), "not on Tutorial Island")
+        }
+        TestUtils.getMockPlayer("gcbot", isBot = true).use { assertNull(GlobalChannel.atLogin(it), "no bot") }
+    }
+
+    @Test fun oneChannelAtATimeAndARefusedJoinIsNone() {
+        val other = channel("gcowner")
+        person("gcbob").use { p ->
+            join("gcbob", "test_academy")
+            join("gcbob", "gcowner")
+            assertSame(other, p.communication.clan)
+            assertTrue(global.players.none { it.name == "gcbob" })
+            other.joinRequirement = ClanRank.OWNER
+            leave("gcbob", "gcowner")
+            join("gcbob", "gcowner")
+            assertNull(p.communication.clan, "refused: it can't be talked in")
+        }
+    }
+
+    @Test fun strangersInGlobalAreNoTeam() {
+        person("gccarol").use { a -> person("gcdave").use { b ->
+            join("gccarol", "test_academy"); join("gcdave", "test_academy")
+            assertFalse(sameTeam(a, b))
+            channel("gcowner")
+            join("gccarol", "gcowner"); join("gcdave", "gcowner")
+            assertTrue(sameTeam(a, b), "a channel of their own is one")
+        } }
+    }
+
+    @Test fun membersOnOtherWorldsComeAndGo() {
+        val there = me + 1
+        fun event(m: Message) = ManagementEvents.handleEvent(m)
+        val joined = ClanJoinNotification.newBuilder().setUsername("gcerin").setWorld(there).setClanName("test_academy").build()
+        event(joined); event(joined)
+        assertEquals(1, global.players.size, "told twice, listed once")
+        event(ClanLeaveNotification.newBuilder().setUsername("gcerin").setWorld(there + 1).setClanName("test_academy").build())
+        assertEquals(1, global.players.size, "a late leave from the world they hopped from")
+        global.players.add(ClanEntry("gcfay", there + 1))
+        event(RequestClanInfo.newBuilder().setClanOwner("test_academy").setWorld(there).build())
+        assertEquals(listOf("gcfay"), global.players.map { it.name }, "a world that starts has nobody in it")
+    }
+
+    @Test fun onlyGlobalCrossesToTheGroupsWorlds() {
+        val db = File.createTempFile("global", ".db").also { it.deleteOnExit() }
+        val connect = { DriverManager.getConnection("jdbc:sqlite:${db.path}") }
+        val got = mutableListOf<Message>()
+        val here = GroupEvents(6, connect) { }
+        val there = GroupEvents(9, connect) { got += it }
+        here.step(); there.step()
+        val line = ClanMessage.newBuilder().setSender("gcgus").setClanName("test_academy").setMessage("hello all").setRank(0).build()
+        here.send(line)
+        here.send(line.toBuilder().setClanName("gcowner").build())
+        here.step(); there.step()
+        assertEquals(listOf<Message>(line), got)
+    }
+}

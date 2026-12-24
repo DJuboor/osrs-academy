@@ -118,6 +118,7 @@ object ServerConfigParser {
         ServerConstants.OBJECT_PARSER_PATH = data.getPath("paths.object_parser_path")
         ServerConstants.LOGS_PATH = data.getPath("paths.logs_path")
         ServerConstants.SERVER_NAME = data.getPath("world.name")
+        ServerConstants.DEFAULT_CLAN = data.getString("world.default_clan", "")
         ServerConstants.BOT_DATA_PATH = data.getPath("paths.bot_data")
         ServerConstants.MS_SECRET_KEY = data.getString("server.secret_key")
         ServerConstants.HOME_LOCATION = parseLocation(data.getString("world.home_location"))

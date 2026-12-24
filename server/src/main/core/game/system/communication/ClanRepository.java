@@ -1,6 +1,5 @@
 package core.game.system.communication;
 
-import core.ServerConstants;
 import core.game.component.Component;
 import core.game.activity.ActivityPlugin;
 import core.game.node.entity.player.Player;
@@ -108,7 +107,7 @@ public final class ClanRepository {
 	 * @return {@code True} if the player successfully entered the clan chat.
 	 */
 	public boolean enter(Player player) {
-		if (!owner.equals(ServerConstants.SERVER_NAME.toLowerCase()) && players.size() >= MAX_MEMBERS) {
+		if (!isDefault() && players.size() >= MAX_MEMBERS) {
 			player.getPacketDispatch().sendMessage("The channel you tried to join is full.:clan:");
 			return false;
 		}
@@ -438,7 +437,7 @@ public final class ClanRepository {
 	 * @return {@code True} if so.
 	 */
 	public boolean isDefault() {
-		return owner.equals(GameWorld.getSettings().getName().toLowerCase());
+		return platform.live.GlobalChannel.isIt(owner);
 	}
 
 	/**
@@ -446,7 +445,7 @@ public final class ClanRepository {
 	 * @return The default clan chat.
 	 */
 	public static ClanRepository getDefault() {
-		return get(GameWorld.getSettings().getName().toLowerCase());
+		return get(platform.live.GlobalChannel.INSTANCE.getOwner());
 	}
 
 	/**

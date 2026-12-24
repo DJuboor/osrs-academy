@@ -31,6 +31,10 @@ public final class CWChallengeOption extends OptionHandler {
 				player.getPacketDispatch().sendMessage("You have to be in a clan to challenge players.");
 				return false;
 			}
+			if (player.getCommunication().getClan().isDefault()) { // academy: Global is no clan
+				player.getPacketDispatch().sendMessage("You can't use the main clan chat for this.");
+				return false;
+			}
 			if (player.getCommunication().getClan().getRank(player).ordinal() < ClanRank.CAPTAIN.ordinal()) {
 				player.getPacketDispatch().sendMessage("Your clan rank is not high enough to challenge other clans.");
 				return false;
@@ -39,7 +43,7 @@ public final class CWChallengeOption extends OptionHandler {
 				player.getPacketDispatch().sendMessage("Your clan is already in a war.");
 				return false;
 			}
-			if (target.getCommunication().getClan() == null) {
+			if (target.getCommunication().getClan() == null || target.getCommunication().getClan().isDefault()) {
 				player.getPacketDispatch().sendMessage("This player is not in a clan.");
 				return false;
 			}

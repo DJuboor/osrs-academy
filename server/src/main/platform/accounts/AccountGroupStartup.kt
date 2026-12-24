@@ -16,6 +16,11 @@ import core.worker.ManagementEvents
 @core.api.LiveStartup // academy: the database's login lock
 class AccountGroupStartup : StartupListener {
     override fun startup() {
+        share()
+        platform.live.GlobalChannel.start() // once the group's events flow: the other worlds answer with who is in it
+    }
+
+    private fun share() {
         val sql = Auth.storageProvider as? SQLStorageProvider ?: return
         val me = GameWorld.settings!!.worldId
         val lock = LoginLock(me, sql::getConnection)

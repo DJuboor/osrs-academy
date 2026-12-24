@@ -4,8 +4,12 @@ import com.google.protobuf.Message
 import com.google.protobuf.Parser
 import core.api.log
 import core.tools.Log
+import proto.management.ClanJoinNotification
+import proto.management.ClanLeaveNotification
+import proto.management.ClanMessage
 import proto.management.PlayerStatusUpdate
 import proto.management.PrivateMessage
+import proto.management.RequestClanInfo
 import java.sql.Connection
 import java.util.concurrent.LinkedBlockingQueue
 
@@ -13,7 +17,7 @@ import java.util.concurrent.LinkedBlockingQueue
  * ManagementEvents between the worlds of one account group. Upstream's management server carried them between worlds
  * until it was removed (2022, commit 204514337: the world handles its own events since, in-process); here the group's
  * shared database carries them. A world writes the events the others must see (a player's status, so friends see who
- * is online where; a private message) to academy_management_events, and reads the rows the others wrote every [POLL_MS],
+ * is online where; a private message; the Global channel's lines and members, platform.live.GlobalChannel) to academy_management_events, and reads the rows the others wrote every [POLL_MS],
  * handing each to [deliver] (ManagementEvents.receive, which handles it as its own without passing it on again).
  * Rows older than a minute are dropped. One thread and one connection do all of it.
  */
@@ -25,7 +29,7 @@ class GroupEvents(private val world: Int, private val connect: () -> Connection,
 
     /** Queues [event] for the group's other worlds, if it is a kind they handle. */
     fun send(event: Message) {
-        if (event.javaClass.simpleName in PARSERS) outbox.offer(event)
+        if (event.javaClass.simpleName in PARSERS && platform.live.GlobalChannel.shared(event)) outbox.offer(event)
     }
 
     /** Writes what is queued, then hands over what the other worlds wrote since the last step; the number handed over. */
@@ -93,6 +97,10 @@ class GroupEvents(private val world: Int, private val connect: () -> Connection,
         private val PARSERS: Map<String, Parser<out Message>> = mapOf(
             "PlayerStatusUpdate" to PlayerStatusUpdate.parser(),
             "PrivateMessage" to PrivateMessage.parser(),
+            "ClanMessage" to ClanMessage.parser(),
+            "ClanJoinNotification" to ClanJoinNotification.parser(),
+            "ClanLeaveNotification" to ClanLeaveNotification.parser(),
+            "RequestClanInfo" to RequestClanInfo.parser(),
         )
 
         /** This world's transport; null when no other world shares its account group. */

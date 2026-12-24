@@ -174,7 +174,7 @@ object PacketProcessor {
                 }
                 sendMessage(pkt.player, "Attempting to join channel....:clan:")
                 val builder = JoinClanRequest.newBuilder()
-                builder.clanName = pkt.clanName
+                builder.clanName = if (pkt.clanName.equals("global", true)) platform.live.GlobalChannel.owner else pkt.clanName // academy: by the name it shows
                 builder.username = pkt.player.name
                 ManagementEvents.publish(builder.build())
             }

@@ -93,6 +93,14 @@ def test_a_groups_worlds_reach_each_others_agent_layers_and_a_world_alone_none(t
     assert "world_agents" not in keys(config.render(c, "dev"))
 
 
+def test_a_groups_worlds_share_one_global_channel(tmp_path):
+    # Given Express with Normal on its accounts, and the dev world in a group of its own
+    c = conf(tmp_path, "worlds:\n  express: {id: 6, name: Academy}\n  normal: {id: 5}\n  dev: {id: 7}\n")
+    # Then the group's default clan has one owner, the first world's name, and the dev world its own
+    assert [keys(config.render(c, w))["default_clan"] for w in ("express", "normal")] == ['"Academy"'] * 2
+    assert keys(config.render(c, "dev"))["default_clan"] != '"Academy"'
+
+
 def test_a_worlds_account_limits_go_under_world_and_unset_leave_the_servers_defaults(tmp_path):
     # Given a self-hosted world that sets the three limits (platform.accounts.Characters) and one that sets none
     c = conf(tmp_path, "worlds:\n  express: {id: 6, characters_max: 80, characters_per_day: 30, ai_at_once: 0}\n  dev: {id: 7}\n")
