@@ -216,6 +216,7 @@ discord_player:
     talk_person_day: 60
     talk_share: 0.25
     post_every_s: 60
+    board_every_s: 180   # how often the pinned card is written over, when it says something new
     own_posts_day: 4   # posts nobody asked for: a quest, a 99, a boss, a rare drop
     reply_every_s: 20
     follow_s: 300   # a person it just answered is still talking to it, without naming it

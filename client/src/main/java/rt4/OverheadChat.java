@@ -49,6 +49,9 @@ public class OverheadChat {
 			}
 			@Pc(30) Player player = PlayerList.players[id];
 			if (player != null && player.chatLoops > 0) {
+				if (AcademyWatch.CAMERA) {
+					player.chatLoops = 1; // academy: the camera's client holds nobody's words
+				}
 				player.chatLoops--;
 				if (player.chatLoops == 0) {
 					player.chatMessage = null;

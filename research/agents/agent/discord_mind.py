@@ -355,6 +355,8 @@ class Projects:
         self.state.d["projects"] = [p for p in self.state.d["projects"] if p["n"] != project["n"]]
         self.state.save()
 
+    BETTER_PLANS = 8  # a day's first plans are the better model's: one sets hours of play
+
     def step(self, project: dict[str, Any]) -> dict[str, Any] | str:
         """The project's next step as a goal to play, or why there is none: done, or cannot."""
         if measure(project["check"], self.facts)[0]:
@@ -384,7 +386,8 @@ class Projects:
                 "Its notes:\n" + ((self.notes.about(project["text"]) if self.notes else "") or "none"),
             )
         )
-        got = self.brain.write(PLAN_SYSTEM, text, PLAN_SCHEMA) or {}
+        better = self.state.allow("plans", 1, self.BETTER_PLANS)
+        got = self.brain.write(PLAN_SYSTEM, text, PLAN_SCHEMA, better=better) or {}
         project["reason"] = self.voice.line(got.get("reason"))
         if project["check"] is None and project["source"] != "own":
             project["check"] = parse_check(got.get("check"), self.facts)

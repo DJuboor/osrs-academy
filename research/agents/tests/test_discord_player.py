@@ -149,7 +149,7 @@ class Api:
 
     def __init__(self, hidden=True):
         self.posts, self.messages, self.votes, self.n, self.gone = [], {"pub": [], "staff": []}, {}, 0, set()
-        self.marks, self.pictures = [], []
+        self.marks, self.pictures, self.boards, self.pins = [], [], [], []
         self.hidden = hidden
 
     def request(self, method, url, json=None, headers=None, data=None, files=None):
@@ -168,6 +168,15 @@ class Api:
             ]
         elif path == "/users/@me":
             out = {"id": "777"}
+        elif "/pins/" in path:
+            self.pins.append(path.split("/pins/")[1])
+        elif (
+            method in ("POST", "PATCH")
+            and (json.get("embeds") or [{}])[0].get("title") == "What I'm doing now"
+        ):
+            gone = method == "PATCH" and path.split("/messages/")[1] in self.gone
+            self.boards.append((method, json["embeds"][0]["description"]))
+            code, out = (404, []) if gone else (200, {"id": f"board{len(self.boards)}"})
         elif method == "PUT":
             self.marks.append(
                 (

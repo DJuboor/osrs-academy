@@ -44,7 +44,7 @@ def test_the_camera_is_given_a_look_and_never_the_play_token(world):
     assert discord_picture.take() == PNG
     assert heard == [
         ("/api/watch-token", "Bearer rsmcp_play", {"character": "pip_squeak"}),
-        ("/picture", None, {"kind": "scene", "character": "pip_squeak", "token": "look" * 5}),
+        ("/picture", None, {"kind": "game", "character": "pip_squeak", "token": "look" * 5}),
     ]
 
 

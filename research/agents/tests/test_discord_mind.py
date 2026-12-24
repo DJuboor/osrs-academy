@@ -454,6 +454,24 @@ def test_what_it_does_not_know_it_reads_up_on_and_it_follows_the_conversation(tm
     assert 'person 1: "what do abyssal demons drop?" you: "It drops an abyssal whip."' in text
 
 
+def test_one_pinned_card_says_what_it_does_and_is_written_over(tmp_path, voice):  # noqa: F811
+    crowd, api, _, clock = talker(tmp_path, voice, heard())
+
+    def later(status):
+        crowd.status = lambda: status
+        clock.now += LIMITS["board_every_s"]
+        crowd.poll()
+
+    later("Goal: fish.")
+    later("Goal: fish.")
+    later("Goal: cook.")
+    assert api.boards == [("POST", "Goal: fish."), ("PATCH", "Goal: cook.")] and api.pins == ["board1"]
+    api.gone.add("board1")  # someone deleted it
+    later("Goal: mine.")
+    assert [m for m, _ in api.boards[2:]] == ["PATCH", "POST"] and api.pins == ["board1", "board4"]
+    assert not api.posts
+
+
 def test_paused_it_reads_nothing(tmp_path, voice):  # noqa: F811
     crowd, api, client, _ = talker(tmp_path, voice, heard(answer="Hi."))
     crowd.quiet = lambda: True

@@ -401,23 +401,25 @@ class Brain:
         return r
 
     def write(
-        self, system: str, text: str, schema: dict[str, Any], talk: bool = False
+        self, system: str, text: str, schema: dict[str, Any], talk: bool = False, better: bool = False
     ) -> dict[str, Any] | None:
-        """One call with no tools and no history that fills in [schema]; None when it did not. Talk is the better model's
-        while its share lasts, then the playing one's: an answer is never lost for want of the better one."""
+        """One call with no tools and no history that fills in [schema]; None when it did not. Talk, and what
+        asks for it, is the [better] model's while its share lasts, then the playing one's: no answer is lost for want of it."""
         size = size_of([system, text, schema])
         if size + 2000 >= LONG:
             return None
         model, price, most = MODEL, PRICE, self.WRITE_TOKENS
         worst = ((size + 2000) * price["write"] + most * price["output"]) * 11 // 10
-        if talk:  # two bytes a token at the least: the prompt is English, but for a message of a few hundred letters
-            better = (
+        if (
+            talk or better
+        ):  # two bytes a token at the least: the prompt is English, but for a message of a few hundred letters
+            dear = (
                 ((size // 2 + 2000) * TALK_PRICE["write"] + self.TALK_TOKENS * TALK_PRICE["output"])
                 * 11
                 // 10
             )
-            if not self.purse.closed(better, talk=True):
-                model, price, most, worst = TALKER, TALK_PRICE, self.TALK_TOKENS, better
+            if not self.purse.closed(dear, talk):
+                model, price, most, worst = TALKER, TALK_PRICE, self.TALK_TOKENS, dear
         self.purse.reserve(worst, talk)
         try:
             r = self.client.messages.create(
@@ -1691,6 +1693,27 @@ class Discord:
             body["message_reference"] = {"message_id": reply, "fail_if_not_exists": False}
         return self.api("POST", f"/channels/{channel}/messages", body, picture)["id"]
 
+    def board(self, channel: str, text: str, card: dict[str, Any], message: str | None) -> str | None:
+        """The channel's one pinned card, written over in place; made and pinned when it is gone. The message's id."""
+        head, _, rest = text.partition("\n")
+        body = {
+            "embeds": [card | {"title": head[:256], "description": rest[:4000]}],
+            "allowed_mentions": {"parse": []},
+        }
+        if self.voice.leaks(text) or self.voice.LONG_RUN.search(text):
+            return message
+        if message:
+            try:
+                self.api("PATCH", f"/channels/{channel}/messages/{message}", body)
+                return message
+            except DiscordError as e:
+                if not str(e).endswith("404"):
+                    raise
+        made = str(self.api("POST", f"/channels/{channel}/messages", body)["id"])
+        with contextlib.suppress(DiscordError):  # without the right to pin it is still the channel's card
+            self.api("PUT", f"/channels/{channel}/pins/{made}")
+        return made
+
     def after(self, channel: str, seen: str) -> list[dict[str, Any]]:
         new = self.api("GET", f"/channels/{channel}/messages?limit=100" + (f"&after={seen}" if seen else ""))
         return sorted(new, key=lambda m: int(m["id"]))
@@ -1772,6 +1795,7 @@ class Crowd:
         self.skip = False
         self._me = ""
         self._replied = self._posted = self._status = 0.0
+        self._boarded, self._boardtext = now(), ""  # the first card a while after the start
 
     def poll(self) -> None:
         for key, handle in (("staff", self._staff), ("public", self._public)):
@@ -1791,10 +1815,22 @@ class Crowd:
             if not seen and channel not in self.state.d["seen"]:
                 self.state.d["seen"][channel] = str(int((self.now() - 1420070400) * 1000) << 22)
                 self.state.save()
+        self._board()
         if self.now() - self._posted >= self.limits["post_every_s"] and (text := self.news.drain()):
             self._posted = self.now()
             if self.state.allow("own_posts", 1, int(self.limits["own_posts_day"])):
                 self.later(lambda: self._show(text, card=self.card))
+
+    def _board(self) -> None:
+        """The pinned card, kept as things are now."""
+        if self.now() - self._boarded < self.limits["board_every_s"]:
+            return
+        self._boarded = self.now()
+        text = "What I'm doing now\n" + self.status()
+        if text != self._boardtext:
+            kept = self.discord.board(self.channels["public"], text, self.card, self.state.d.get("board"))
+            self._boardtext, self.state.d["board"] = text, kept
+            self.state.save()
 
     def _show(
         self, text: str, reply: str | None = None, asked: bool = False, card: dict[str, Any] | None = None
