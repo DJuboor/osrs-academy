@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export JAVA_HOME="${ACADEMY_JAVA_HOME:-$(/usr/libexec/java_home -v 21)}"
 export PATH="$JAVA_HOME/bin:$PATH"
 unset JAVA_TOOL_OPTIONS
-mkdir -p target/site
+mkdir -p target/site && rm -f target/site/build.txt # place.sh's word for what is here
 [ -f target/teavm.txt ] || mvn -q -B dependency:build-classpath -Dmdep.outputFile="$PWD/target/teavm.txt"
 teavm="$(cat target/teavm.txt)" lib="$(tr ':' '\n' < target/teavm.txt | grep teavm-classlib)"
 if [ -z "${FAST:-}" ]; then

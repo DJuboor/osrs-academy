@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 cfg() { uv run -q --script ../deploy/config.py "$@"; }
 out=target/play; [ "${1:-}" != --local ] || out=$2
 build=$(git log -1 --format=%h -- . ../client ../ios)
-[ "$(cat target/site/build.txt 2>/dev/null)" = "$build" ] || { scripts/build.sh ADVANCED; echo "$build" > target/site/build.txt; }
+made="$build $(cfg get login_modulus)" # a page with another host's login key signs nobody in
+[ "$(cat target/site/build.txt 2>/dev/null)" = "$made" ] || { scripts/build.sh ADVANCED; echo "$made" > target/site/build.txt; }
 rm -rf "$out" && mkdir -p "$out/$build"
 for f in client.wasm client.wasm-runtime.js files.pack cache.json; do cp "target/site/$f" "$out/$build/"; done
 cp page/*.js "$out/$build/"
