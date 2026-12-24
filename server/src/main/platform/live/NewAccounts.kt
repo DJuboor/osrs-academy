@@ -23,7 +23,9 @@ import java.util.concurrent.TimeUnit
  * [world] (off, the default: nothing is recorded, no file is made and nothing is sent).
  *
  * A post says who was made and how, how many accounts and characters come from the same address and how many of them were
- * made in the last hour and [RECENT_H] hours, and which others those are; its colour is how suspicious that looks ([Level]).
+ * made in the last hour and [RECENT_H] hours, and which others those are; its colour is how suspicious that looks ([Level])
+ * and its picture whether it is an account or a character. An account and its character of the same name are two posts,
+ * and one name in every count.
  * It never says the address itself. It names a player's other accounts, so the channel is one for staff alone.
  *
  * What counts as from one address ([LoginGuard.net]: an IPv6 /64 is one): the names made from it as kept here
@@ -46,6 +48,8 @@ object NewAccounts {
     private const val HOUR = 3_600_000L
     private const val PER_MESSAGE = 10 // Discord's own limit of embeds in a message
     private const val NAMED = 12 // others named in a post at most
+    /** How a character is made: what tells its row from an account's, whose own character has the same name. */
+    const val CHARACTER = "for an account"
 
     private fun text(key: String): String = try { ServerConfigParser.tomlData?.getString("world.$key") ?: "" } catch (_: Exception) { "" }
 
@@ -61,7 +65,7 @@ object NewAccounts {
 
     // ---- how suspicious ----
 
-    /** How an address looks, with the colour and the game's icon a post of it wears. */
+    /** How an address looks, with the colour and the game's small icon a post of it wears. */
     enum class Level(val mark: String, val says: String, val colour: Int, val icon: String) {
         UNKNOWN("⚪", "Not judged", 0x95A5A6, "emotes"),
         NORMAL("🟢", "Looks normal", 0x2ECC71, "friends"),
@@ -122,11 +126,11 @@ object NewAccounts {
     private fun shown(name: String) = name.split('_').filter { it.isNotEmpty() }.joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
     private fun count(n: Int, one: String) = "$n $one${if (n == 1) "" else "s"}"
 
-    /** [row]'s post; [everyone]: how many were made in the whole world in the last [RECENT_H] hours. */
-    fun embed(row: Row, e: Evidence, everyone: Int, site: String): Map<String, Any?> {
+    /** [row]'s post; [accounts] and [characters]: how many were made in the whole world in the last [RECENT_H] hours. */
+    fun embed(row: Row, e: Evidence, accounts: Int, characters: Int, site: String): Map<String, Any?> {
         val level = e.level
-        val character = row.account != row.name
-        val about = if (character) "A new character on **${shown(row.account)}**'s account." else "A new account, made ${row.via}."
+        val about = if (!row.character) "A new account, made ${row.via}." else if (row.account == row.name) "The account's own character, with the same name."
+            else "A new character on **${shown(row.account)}**'s account."
         val fields = ArrayList<Map<String, Any?>>()
         fun field(name: String, value: String, inline: Boolean = true) { fields += linkedMapOf("name" to name, "value" to value.take(1024), "inline" to inline) }
         field("Suspicion", "${level.mark} ${level.says}")
@@ -138,11 +142,11 @@ object NewAccounts {
             if (others.isNotEmpty()) field("Also from this address", others.take(NAMED).joinToString(", ") { shown(it.name) + if (it.banned) " (banned)" else "" } +
                 if (others.size > NAMED) " and ${others.size - NAMED} more" else "", false)
         } else field("Address", "A local or unknown one, so not compared")
-        val picture = if (site.isEmpty()) emptyMap() else mapOf("thumbnail" to mapOf("url" to "$site/icon/${level.icon}.png"))
-        return linkedMapOf<String, Any?>("title" to "${if (character) "New character" else "New account"}: ${shown(row.name)}", "description" to about, "color" to level.colour,
+        val picture = if (site.isEmpty()) emptyMap() else mapOf("thumbnail" to mapOf("url" to "$site/icon/${if (row.character) "equipment" else "logout"}.png"))
+        return linkedMapOf<String, Any?>("title" to "${if (row.character) "⚔️ New character" else "🚪 New account"}: ${shown(row.name)}", "description" to about, "color" to level.colour,
             "fields" to fields, "timestamp" to Instant.ofEpochMilli(row.time).toString(),
-            "footer" to (mapOf("text" to "$everyone made on ${GameWorld.settings?.name ?: ServerConstants.SERVER_NAME} in $RECENT_H hours") +
-                if (site.isEmpty()) emptyMap() else mapOf("icon_url" to "$site/icon/emotes.png"))) + picture
+            "footer" to (mapOf("text" to "${count(accounts, "account")}, ${count(characters, "character")} made on ${GameWorld.settings?.name ?: ServerConstants.SERVER_NAME} in $RECENT_H hours") +
+                if (site.isEmpty()) emptyMap() else mapOf("icon_url" to "$site/icon/${level.icon}.png"))) + picture
     }
 
     private val DISCORD = setOf("discord.com", "discordapp.com", "ptb.discord.com", "canary.discord.com")
@@ -165,7 +169,7 @@ object NewAccounts {
     // ---- what is kept ----
 
     /** One made name: [account] is the one it belongs to (its own when it is an account), [via] how it was made. */
-    class Row(val id: Long, val time: Long, val name: String, val account: String, val address: String, val via: String)
+    class Row(val id: Long, val time: Long, val name: String, val account: String, val address: String, val via: String) { val character get() = via == CHARACTER }
 
     @Volatile private var provider: SQLiteProvider? = null
     @Synchronized private fun open(): SQLiteProvider = provider ?: SQLiteProvider(path(), hashMapOf(
@@ -219,8 +223,8 @@ object NewAccounts {
             val address = hook()
             if (!isDiscord(address)) { say("no Discord webhook in data/academy/new-accounts.webhook: ${batch.size} or more wait"); return later() }
             val embeds = batch.map { r ->
-                val everyone = db { c -> c.rows("SELECT * FROM made WHERE time > ? AND time <= ?", r.time - RECENT_H * HOUR, r.time).size }
-                embed(r, evidence(r), everyone, site())
+                val everyone = db { c -> c.rows("SELECT * FROM made WHERE time > ? AND time <= ?", r.time - RECENT_H * HOUR, r.time) }.groupBy { it.character }.mapValues { (_, l) -> l.distinctBy { it.name }.size }
+                embed(r, evidence(r), everyone[false] ?: 0, everyone[true] ?: 0, site())
             }
             val status = send(address, JSONValue.toJSONString(mapOf("embeds" to embeds, "allowed_mentions" to mapOf("parse" to emptyList<String>()))))
             if (status == 400) say("Discord refused a post (400): passed over") // it would refuse it for ever
