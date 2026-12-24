@@ -112,4 +112,33 @@ public interface GL2 extends GL {
 	void glDrawPixels(int w, int h, int f, int type, Buffer b);
 	void glReadPixels(int x, int y, int w, int h, int f, int type, Buffer b);
 	boolean isExtensionAvailable(String name);
+
+	// a Mac's HD off the screen (rt4.AcademyOffscreen), which the page never turns on: here so that it compiles
+	default void glGenFramebuffers(int n, int[] ids, int o) {
+	}
+
+	default void glGenRenderbuffers(int n, int[] ids, int o) {
+	}
+
+	default void glBindFramebuffer(int t, int id) {
+	}
+
+	default void glBindRenderbuffer(int t, int id) {
+	}
+
+	default void glFramebufferRenderbuffer(int t, int at, int kind, int id) {
+	}
+
+	default void glRenderbufferStorage(int t, int f, int w, int h) {
+	}
+
+	default void glRenderbufferStorageMultisample(int t, int samples, int f, int w, int h) {
+	}
+
+	default void glBlitFramebuffer(int x0, int y0, int x1, int y1, int tx0, int ty0, int tx1, int ty1, int mask, int filter) {
+	}
+
+	default int glCheckFramebufferStatus(int t) {
+		return 0;
+	}
 }
