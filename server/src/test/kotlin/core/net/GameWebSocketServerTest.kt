@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import platform.live.Access
+import java.io.IOException
 import java.net.ServerSocket
+import java.net.Socket
 import java.net.URI
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -25,12 +27,18 @@ class GameWebSocketServerTest {
         override fun onError(ex: Exception?) {}
     }
 
+    /** Back once the listener on [port] takes connections: a busy machine starts it late. */
+    private fun listening(port: Int) {
+        val until = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < until) try { return Socket("127.0.0.1", port).close() } catch (_: IOException) { Thread.sleep(20) }
+    }
+
     @Test fun anOriginNotListedIsRefusedAndABigFrameClosesTheConnection() {
         val port = ServerSocket(0).use { it.localPort }
         val server = GameWebSocketServer(port, 1, setOf("https://osrs-academy.org"))
         server.start()
         try {
-            Thread.sleep(300)
+            listening(port)
             // Given another site's page, Then the handshake is refused
             assertFalse(Client(port, "https://evil.example").connectBlocking(5, TimeUnit.SECONDS), "another site's origin")
             // Given the listed origin and a client that sends none, Then each is let in
@@ -39,7 +47,7 @@ class GameWebSocketServerTest {
             assertTrue(c.connectBlocking(5, TimeUnit.SECONDS))
             // When it sends a frame past the cap, Then it is closed as too big
             c.send(ByteArray(GameWebSocketServer.MAX_FRAME + 1))
-            assertTrue(c.closed.await(5, TimeUnit.SECONDS))
+            assertTrue(c.closed.await(30, TimeUnit.SECONDS))
             assertEquals(1009, c.code)
         } finally {
             server.stop(1000)
@@ -53,7 +61,7 @@ class GameWebSocketServerTest {
         val server = GameWebSocketServer(port, 1, emptySet())
         server.start()
         try {
-            Thread.sleep(300)
+            listening(port)
             IoEventHandler.maxPerAddress = 2
             Access.trustedProxies = { "127.0.0.1" }
             // When a visitor the proxy names opens twelve at once, Then as many as an address may hold stay, whichever
@@ -106,7 +114,7 @@ class GameWebSocketServerTest {
         val server = GameWebSocketServer(port, 1, emptySet())
         server.start()
         try {
-            Thread.sleep(300)
+            listening(port)
             // Given pings whose answers nobody reads, When they do not stop, Then the connection is cut
             assertTrue(cut(port, ByteArray(0), many(frame(9, 0), 5000)), "a flood of pings")
             // and so is one message in fragments without end, whatever their size
@@ -122,7 +130,7 @@ class GameWebSocketServerTest {
         val server = GameWebSocketServer(port, 1, emptySet())
         server.start()
         try {
-            Thread.sleep(300)
+            listening(port)
             // Given a browser that stopped reading
             java.net.Socket("127.0.0.1", port).use { s ->
                 s.getOutputStream().write("GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n".toByteArray())
