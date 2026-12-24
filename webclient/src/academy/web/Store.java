@@ -74,7 +74,7 @@ public final class Store {
 			byte[] b = i < blocks.size() ? blocks.get(i) : null;
 			if (b == FAR) {
 				Later<Boolean> here = new Later<>();
-				fetch(this, i / PIECE, () -> here.set(true));
+				fetch(this, i / PIECE, () -> here.set(true), true);
 				here.get();
 				b = blocks.get(i);
 			}
@@ -186,7 +186,7 @@ public final class Store {
 			for (int i = (int) (from / BLOCK); i <= (from + len - 1) / BLOCK && i < data.blocks.size(); i++) {
 				if (data.blocks.get(i) == FAR) {
 					left[0]++;
-					fetch(data, i / PIECE, one);
+					fetch(data, i / PIECE, one, false);
 				}
 			}
 			if (left[0] == 1) {
@@ -201,11 +201,14 @@ public final class Store {
 		return CACHED.computeIfAbsent(CACHE + name, k -> new Blocks(k));
 	}
 
-	/** Has piece [n] of the data file here and then runs [then]; one that fails is asked for again. */
-	private static void fetch(Blocks data, int n, Runnable then) {
+	/**
+	 * Has piece [n] of the data file here and then runs [then]; one that fails is asked for again. [reading]: a thread in the
+	 * middle of a read waits for it (a read goes on past its group's end), before any other: it holds the cache's lock, which theirs take.
+	 */
+	private static void fetch(Blocks data, int n, Runnable then, boolean reading) {
 		List<Runnable> waiting = COMING.get(n);
 		if (waiting != null) {
-			waiting.add(then);
+			waiting.add(reading ? 0 : waiting.size(), then);
 			return;
 		}
 		COMING.put(n, new ArrayList<>(java.util.Collections.singletonList(then)));
@@ -218,7 +221,7 @@ public final class Store {
 				}
 				List<Runnable> again = COMING.remove(n);
 				for (Runnable r : again) {
-					fetch(data, n, r);
+					fetch(data, n, r, false);
 				}
 				return;
 			}
