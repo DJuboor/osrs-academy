@@ -38,7 +38,8 @@ object Economy {
     /** The options that open the bank on a booth or chest, the most direct first. */
     val BANK_OPTIONS = listOf("Open", "Use-quickly", "Bank", "Use")
 
-    /** Opens the bank from a booth or banker within [range] tiles, as its Bank option would; null when it is open. */
+    /** Opens the bank from a booth or banker within [range] tiles, as its Bank option would; null when it is open. A chest
+     *  behind a wall (the Crafting Guild's, from outside) is not one: the walk to it must get there. */
     fun openBankNear(a: Agent, p: Player, range: Int = 3): String? {
         if (p.bank.isOpen) return null
         val opts = BANK_OPTIONS
@@ -46,6 +47,7 @@ object Economy {
             val o = RegionManager.getObject(x, y, p.location.z) ?: continue
             val shown = o.getChild(p) ?: o
             if (!(shown.name ?: "").contains("Bank booth", true) && !(shown.name ?: "").contains("Bank chest", true)) continue
+            if (core.game.world.map.path.Pathfinder.find(p, o).let { !it.isSuccessful || it.isMoveNear }) continue
             // the most direct option first: Use-quickly opens the bank, Use may ask for a PIN first
             val i = opts.map { want -> shown.interaction.options.indexOfFirst { it != null && it.name == want } }.firstOrNull { it >= 0 } ?: continue
             a.send(core.net.packet.`in`.Packet.SceneryAction(p, i, o.id, x, y)); return "opening"

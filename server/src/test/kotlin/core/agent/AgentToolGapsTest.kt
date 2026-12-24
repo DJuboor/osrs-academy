@@ -592,6 +592,17 @@ class AgentToolGapsTest {
         } }
     }
 
+    /** A bank chest behind a wall is no bank near: bank shows it from there all the same, and a deposit says to travel. */
+    @Test fun aBankChestBehindAWallIsNotOpened() {
+        agent("gapwall").use { p ->
+            p.location = core.game.world.map.Location.create(2935, 3278, 0) // outside the Crafting Guild's wall, a tile from its chest
+            assertEquals(false, call("bank", "gapwall")["open"])
+            assertTrue("travel_to" in assertThrows(ToolError::class.java) { call("bank_deposit", "gapwall", "item" to "all") }.message!!)
+            p.location = core.game.world.map.Location.create(2935, 3280, 0) // inside, beside it
+            assertEquals("opening", platform.agent.Economy.openBankNear(Agents.get("gapwall")!!, p))
+        }
+    }
+
     /** The bank's potion storage is the AI's too: bank lists it, bank_withdraw takes from it when the bank's slots hold
      *  none (a kind by name, one dose, or vials), bank_deposit puts potions and vials in with potion_storage. */
     @Test fun theBanksPotionStorageIsTheAisToo() {
