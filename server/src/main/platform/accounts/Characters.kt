@@ -426,8 +426,10 @@ object Characters {
             val local = if (ch.world == here()) here(ch.name) else null
             val online = local != null || on[ch.name] == ch.world
             val driver = when { local == "ai" || "${ch.name}@${ch.world}" in ai -> "ai"; online -> "you"; else -> "nobody" }
+            // the stored levels are the last hiscores write's: one in this world now is read as it stands
+            val live = if (ch.world == here()) core.game.world.repository.Repository.getPlayerByName(ch.name)?.takeIf { it.isPlaying } else null
             mapOf("character" to full(ch), "name" to ch.name, "world" to worldName(ch.world), "worldId" to ch.world,
-                "number" to WorldGroups.number(rows(), ch.world), "combat" to ch.combat, "total" to ch.total, "online" to online, "driver" to driver)
+                "number" to WorldGroups.number(rows(), ch.world), "combat" to (live?.properties?.currentCombatLevel ?: ch.combat), "total" to (live?.skills?.totalLevel ?: ch.total), "online" to online, "driver" to driver)
         }
     }
 
