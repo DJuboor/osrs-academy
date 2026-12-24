@@ -1109,7 +1109,7 @@ object Tools {
             }
             game { Character.social(a.player!!) } + said(a, since)
         },
-        Tool("clan", "Clan chat: join a player's clan chat by its owner's name, leave the one you are in, or say a line in it (others in it hear a chat event with `clan`). Without action: the clan chat you are in and its members.",
+        Tool("clan", "Clan chat: join a player's clan chat by its owner's name, leave the one you are in, or say a line in it (others in it hear a chat event with `clan`). Without action: the clan chat you are in and its members. Global, everyone online on every world, is the one a login joins by default.",
             player + mapOf("action" to str("join, leave or say (optional)"), "name" to str("for join: the clan chat owner's name"), "text" to str("for say: the line")), listOf("player")) { args ->
             val a = need(args)
             val since = a.log.last

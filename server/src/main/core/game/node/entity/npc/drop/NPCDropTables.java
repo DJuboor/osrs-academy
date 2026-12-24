@@ -223,7 +223,7 @@ public final class NPCDropTables {
 	 * their rank in that channel reaches it. Upstream compared the member's own channel's setting, so "No-one" stopped nobody.
 	 */
 	public static boolean sharesLoot(Player p, ClanRepository clan) {
-		return clan != null && p.getCommunication().isLootShare() && clan.getLootRequirement() != ClanRank.ADMINISTRATOR && clan.getRank(p).ordinal() >= clan.getLootRequirement().ordinal();
+		return clan != null && !clan.isDefault() && p.getCommunication().isLootShare() && clan.getLootRequirement() != ClanRank.ADMINISTRATOR && clan.getRank(p).ordinal() >= clan.getLootRequirement().ordinal();
 	}
 
 	/** academy: who shares [player]'s drop from [npc]: the LootSharers of [player]'s clan chat within 16 squares of it. */

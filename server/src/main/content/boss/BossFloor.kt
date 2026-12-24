@@ -84,10 +84,10 @@ fun release(regionIds: Collection<Int>, first: () -> Unit = {}) {
     })
 }
 
-/** Whether [a] and [b] fight as one team: the same clan chat channel, or each on the other's friends list. */
+/** Whether [a] and [b] fight as one team: the same clan chat channel (not Global, which everyone is in), or each on the other's friends list. */
 fun sameTeam(a: Player, b: Player): Boolean {
     if (a === b) return true
     val ca = a.communication.clan
-    if (ca != null && ca === b.communication.clan) return true
+    if (ca != null && !ca.isDefault && ca === b.communication.clan) return true
     return CommunicationInfo.hasContact(a, b.name) && CommunicationInfo.hasContact(b, a.name)
 }

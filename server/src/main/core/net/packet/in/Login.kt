@@ -283,7 +283,7 @@ object Login {
         session.lastPing = System.currentTimeMillis()
         try {
             LoginParser(player.details).initialize(player, opcode == RECONNECT_LOGIN_OP)
-            afterAnswered(player) { sendMSEvents(player.details) }
+            afterAnswered(player) { sendMSEvents(player) }
         } catch (e: Exception) {
             e.printStackTrace()
             session.disconnect()
@@ -351,7 +351,8 @@ object Login {
 
     private fun answered(session: IoSession?) = session != null && session.producer !is LoginEventProducer
 
-    private fun sendMSEvents(details: PlayerDetails) {
+    private fun sendMSEvents(player: Player) {
+        val details = player.details
         val statusEvent = PlayerStatusUpdate.newBuilder()
         statusEvent.username = details.username
         statusEvent.world = GameWorld.settings!!.worldId
@@ -363,10 +364,11 @@ object Login {
         contactEvent.world = GameWorld.settings!!.worldId
         publish(contactEvent.build())
 
-        if (!details.communication.currentClan.isNullOrEmpty() && details.communication.clan == null) {
+        val channel = platform.live.GlobalChannel.atLogin(player) // academy: the last channel, else Global
+        if (channel != null && details.communication.clan == null) {
             val clanEvent = JoinClanRequest.newBuilder()
             clanEvent.username = details.username
-            clanEvent.clanName = details.communication.currentClan
+            clanEvent.clanName = channel
             publish(clanEvent.build())
         }
     }

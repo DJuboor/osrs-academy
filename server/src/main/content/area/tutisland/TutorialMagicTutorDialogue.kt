@@ -264,10 +264,10 @@ class TutorialMagicTutorDialogueFile : DialogueLabeller() {
                 player.unhook(TutorialDialogPreserver)
 
                 if (GameWorld.settings!!.enable_default_clan) {
-                    player.communication.currentClan = ServerConstants.SERVER_NAME.toLowerCase()
+                    player.communication.currentClan = platform.live.GlobalChannel.owner
 
                     val clanJoin = JoinClanRequest.newBuilder()
-                    clanJoin.clanName = ServerConstants.SERVER_NAME.toLowerCase()
+                    clanJoin.clanName = platform.live.GlobalChannel.owner
                     clanJoin.username = player.name
 
                     ManagementEvents.publish(clanJoin.build())

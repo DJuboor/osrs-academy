@@ -1,0 +1,63 @@
+package platform.live
+
+import core.ServerConstants
+import core.game.node.entity.player.Player
+import core.game.system.communication.ClanRepository
+import core.game.world.GameWorld
+import core.worker.ManagementEvents
+import proto.management.ClanJoinNotification
+import proto.management.ClanMessage
+import proto.management.ClanLeaveNotification
+import proto.management.RequestClanInfo
+
+/**
+ * The Global clan channel, 2009scape's default clan: everyone online is put in it at login, on every world of the account
+ * group at once (platform.accounts.GroupEvents carries its lines and its members), unless they are in a channel of their
+ * own or left it and joined no other ([LEFT]). It is a room of strangers: no team, no war and no shared loot comes of it.
+ */
+object GlobalChannel {
+    /** Set by leaving Global with the clan tab's button, cleared by joining any channel. */
+    const val LEFT = "/save:academy:global-left"
+
+    /** The channel's owner, one name for the whole group (world.default_clan, else the world's own), as names are keyed. */
+    val owner: String get() = key(ServerConstants.DEFAULT_CLAN.ifBlank { ServerConstants.SERVER_NAME })
+
+    private fun key(name: String) = name.trim().lowercase().replace(' ', '_')
+
+    fun on(): Boolean = GameWorld.settings?.enable_default_clan == true
+
+    @JvmStatic fun isIt(clan: String?): Boolean = clan != null && key(clan) == owner
+
+    /** The channel [p] joins at login: the one they were last in, else Global; null for none. A world's own channel from
+     *  before the worlds shared one is Global. */
+    fun atLogin(p: Player): String? {
+        val last = p.communication.currentClan.orEmpty()
+        if (!on()) return last.ifEmpty { null }
+        if (last.isNotEmpty()) return if (key(last) == key(ServerConstants.SERVER_NAME)) owner else last
+        return owner.takeIf { !p.isArtificial && p.getAttribute("tutorial:complete", false) && !p.getAttribute(LEFT, false) }
+    }
+
+    /** At world start: the channel is made before anyone asks for it, and the group's other worlds say who of theirs is in it. */
+    fun start() {
+        if (on()) ManagementEvents.publish(RequestClanInfo.newBuilder().setClanOwner(owner).setWorld(GameWorld.settings!!.worldId).build())
+    }
+
+    /** Another world of the group started: nobody is in it yet, and it is told who is in the channel here. */
+    fun tell(world: Int) {
+        val clan = ClanRepository.getClans()[owner] ?: return
+        clan.players.removeIf { it.worldId == world }
+        val me = GameWorld.settings!!.worldId
+        for (e in clan.players.filter { it.worldId == me })
+            ManagementEvents.publish(ClanJoinNotification.newBuilder().setUsername(e.name).setWorld(me).setClanName(owner).build())
+        clan.update()
+    }
+
+    /** Whether the group's other worlds are told of [event]: Global's lines and members, no other channel's. */
+    fun shared(event: com.google.protobuf.Message): Boolean = when (event) {
+        is ClanMessage -> isIt(event.clanName)
+        is ClanJoinNotification -> isIt(event.clanName)
+        is ClanLeaveNotification -> isIt(event.clanName)
+        is RequestClanInfo -> isIt(event.clanOwner)
+        else -> true
+    }
+}
