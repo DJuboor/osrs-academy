@@ -175,7 +175,7 @@ friends-zips:
     if [ "$(uname)" = Darwin ]; then # the icon and the signature are made with macOS's own tools
         jh="${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}"
         if [ -n "$icon" ]; then mkdir -p "$out/icon" && sips -z 1024 1024 "$icon" --out "$out/icon/1024.png" >/dev/null   # config's client_icon
-        else "$jh/bin/java" -Djava.awt.headless=true ../ios/tools/Icon.java "$out/icon" "$out/icon/1024.png"; fi # the phone app's star
+        else mkdir -p "$out/icon" && "$jh/bin/java" -Djava.awt.headless=true friends/Icon.java "$out/icon/1024.png"; fi # a gold star
         mkdir "$out/icon/AppIcon.iconset"
         for s in 16 32 128 256 512; do
             sips -z $s $s "$out/icon/1024.png" --out "$out/icon/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null

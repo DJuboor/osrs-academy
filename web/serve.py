@@ -110,10 +110,10 @@ TRACES = HERE / "traces"  # a Bench session's transcript by its job (research/rl
 # the Bench's models (each one's title): beside this file in the image, the tree's own here
 MODELS = (HERE / "models.json", HERE.parent / "research/rl/league/bench/models.json")
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
-         "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/iphone": "iphone", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
+         "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
          "/admin": "admin", "/map": "map", "/bench": "bench"}
 TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
-          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "MCP & Bots", "terms": "Terms", "privacy": "Privacy", "iphone": "On your iPhone", "account": "Account",
+          "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "MCP & Bots", "terms": "Terms", "privacy": "Privacy", "account": "Account",
           "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
@@ -845,7 +845,7 @@ class Site:
         return 200, {**d, "world": wid}
 
     def downloads(self) -> dict:
-        """What a visitor can download: the client's build as the last ship placed it, and the phone's TestFlight link."""
+        """What a visitor can download: the client's build as the last ship placed it."""
         def ask() -> dict:
             out: dict = {"build": None, "shipped": None, "platforms": []}
             if self.worlds:
@@ -858,8 +858,6 @@ class Site:
                                              "size": have[k]["size"], "sha256": have[k].get("sha256")} for k, n in DOWNLOADS.items() if k in have and self.zips]
                 except Exception as e:
                     log.warning("downloads: no answer (%s)", e)
-            if self.links.get("testflight"):
-                out["platforms"].append({"key": "ios", "name": "iPhone (TestFlight)", "url": self.links["testflight"], "size": None, "sha256": None})
             return out
         return self.client.get("downloads", ask)
 

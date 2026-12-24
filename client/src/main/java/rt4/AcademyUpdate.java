@@ -277,8 +277,8 @@ public final class AcademyUpdate {
 	 * fetched now and the login picked up after the relaunch. The login box's line.
 	 */
 	public static String refused(String account, String character, int world) {
-		if (jar == null) { // a client that does not update itself: the phone's app (TestFlight brings its builds), a build tree, a developer's install
-			return "web".equals(System.getProperty("os.name")) ? "Update required: refresh the page" : AcademyPhone.on ? "Update required: get the new build in TestFlight" : "Update required: restart the game";
+		if (jar == null) { // a client that does not update itself: the browser's page, a build tree, a developer's install
+			return "web".equals(System.getProperty("os.name")) ? "Update required: refresh the page" : "Update required: restart the game";
 		}
 		required = true;
 		if (account != null && character != null) {

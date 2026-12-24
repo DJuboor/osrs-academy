@@ -9,7 +9,7 @@ import org.teavm.jso.JSBody;
 import rt4.AcademyPhone;
 
 /**
- * Fingers on the page, on the iPhone client's layout (rt4.AcademyPhone) and by its rules (ios/ GameView): a tap is a left
+ * Fingers on the page, on the client's touch layout (rt4.AcademyPhone): a tap is a left
  * click, a press held still the menu, which the finger may slide down and pick from; a drag that starts on the scene
  * turns the camera, one on the chat's lines scrolls them, one on an interface is a left-button drag, one on a plugin's
  * overlay moves it. Two fingers turn the camera too, and a pinch is the wheel.

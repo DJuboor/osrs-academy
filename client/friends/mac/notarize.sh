@@ -4,7 +4,7 @@
 #   MAC_SIGN_ID                 the keychain's "Developer ID Application: <name> (<team>)" identity (made once at
 #                               developer.apple.com > Certificates by the team's Account Holder; the Apple Developer
 #                               Program's membership covers it and the notary service)
-#   ASC_KEY_ID, ASC_ISSUER_ID   the App Store Connect API key ios/scripts/testflight.sh uploads with
+#   ASC_KEY_ID, ASC_ISSUER_ID   an App Store Connect API key
 #                               (~/.appstoreconnect/private_keys/AuthKey_<id>.p8)
 # Every program of the bundled Java is signed again under that identity with the hardened runtime and a timestamp
 # (the notary service refuses anything less), inside out; Apple's answer is stapled to the app, so it opens offline.

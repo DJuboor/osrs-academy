@@ -8,8 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * academy: config interfaces without java.lang.reflect.Proxy's need of method handles. RuneLite calls a config
- * interface's default method (an item's default value) on the proxy through a method handle, which the iPhone's
- * runtime has not. There the build (ios/tools/Backport) writes a class for every config interface, Name$Academy: each
+ * interface's default method (an item's default value) on the proxy through a method handle, which the browser's
+ * runtime has not. There the build (webclient/tools/Backport) writes a class for every config interface, Name$Academy: each
  * method goes to the handler as a proxy's would (call), and each default method has a twin, name$default, that runs
  * the interface's own body, which callDefault finds by reflection. make is rewritten by that build to construct them;
  * on the desktop it returns null and the proxy is used as before.

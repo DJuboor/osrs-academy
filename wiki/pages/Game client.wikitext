@@ -67,7 +67,7 @@ RuneLite's sidebar sits on the right of the window and is closed at start. Openi
 === Combat ===
 * '''Slayer''' shows your task and kills left, highlights task monsters, and shows when a finishing item (such as rock hammer or salt) is needed.
 * '''Barrows Brothers''' shows the brothers killed and marks them on the minimap, gives the puzzle answer, and shows a prayer drain timer. It outlines the tunnel doors (red locked, green open) and shows the reward potential: the chest's chance of a Barrows piece at this world's drop rates. Its panel (top left; Alt-drag it anywhere) holds the kill count too, in place of the game's own line at the bottom right.
-* '''Dungeoneering''' shows the party's keys on a [[Daemonheim]] floor: a box at the top left with an icon for each key held, four to a row, that you can Alt-drag anywhere (on the iPhone, drag it with a finger). Switched off, the game's own box shows the keys instead.
+* '''Dungeoneering''' shows the party's keys on a [[Daemonheim]] floor: a box at the top left with an icon for each key held, four to a row, that you can Alt-drag anywhere (on a phone, drag it with a finger). Switched off, the game's own box shows the keys instead.
 * '''Opponent Information''' shows the name and hitpoints of what you are fighting.
 * '''Timers & Buffs''' shows antipoison, antifire, overload, vengeance, charge, magic imbue, teleblock, the ice spells and binds, the cannon and the God Wars altar.
 * '''Cannon''' counts cannonballs left and shows common cannon spots.

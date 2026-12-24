@@ -1,7 +1,7 @@
 # webclient
 
 The browser client: **the desktop client's own classes** (`../client`, RuneLite's plugins included) compiled to
-WebAssembly by [TeaVM](https://teavm.org), on the iPhone client's stand-in for the desktop's AWT (`../ios/awt`). One
+WebAssembly by [TeaVM](https://teavm.org), on an AWT written small (`awt/`). One
 codebase: a change to the client is a change to the page at its next build. The game's cache is laid beside the page in
 pieces (`tools/cachepack.py`): what the client starts with comes first, the rest while it is played, and the browser keeps
 them between visits and builds. A group a world has in another version comes from the world, as a desktop's does.
@@ -22,9 +22,11 @@ just webclient place              # onto a public host, at https://play.<domain>
 | | |
 |---|---|
 | `src/academy/web/` | the page's side of the client: `Main` (screen, input, start), `Wire` (the game port over a WebSocket), `Store` (files kept in the browser), `Page` (text, sound, clipboard), `Touch` (fingers as the mouse), `Compat` (JDK calls TeaVM lacks) |
+| `awt/` | the desktop's AWT, written small, with the RuneScape fonts' pictures (`tools/FontAtlas.java`); `tools/Stubs.java` writes the rest the client names to do nothing |
 | `swing/` | the side panel's Swing and AWT, drawn in software: layouts, text, menus, dialogs, tips |
 | `jre/` | JDK classes TeaVM lacks, written small; JOGL's `GL2` for the client's HD, with `Peers` freeing what the garbage collector finds |
 | `page/` | the page and its script; `gl.js` is the client's fixed-function OpenGL on WebGL 2 (a shader made for each combination of states) |
+| `tools/Backport.java` | points the client's calls to JDK methods its small class library lacks at `academy.awt.Compat` |
 | `tools/Port.java` | rewrites the client's class files: JDK calls to `Compat`, what is still missing to a stub that throws |
 | `tools/Reflect.java` | which classes reflection may see (config interfaces, plugins, what Gson reads) |
 | `tools/cachepack.py` | the game's cache, written again archive by archive and cut into files; `page.js academyCache` fetches them, `rt4.Cache.far` waits for one |
@@ -37,8 +39,8 @@ the plugin, as the test client's `hd on` does.
 
 ## On a phone or a tablet
 
-A touch screen gets the iPhone client's layout and its rules for fingers (`rt4.AcademyPhone`, `Touch`), sideways, the game
-at least 503 of its pixels high; `page.js academyPhone` adds what the app keeps beside the game: a strip of buttons
+A touch screen gets the client's touch layout and its rules for fingers (`rt4.AcademyPhone`, `Touch`), sideways, the game
+at least 503 of its pixels high; `page.js academyPhone` adds what stands beside the game: a strip of buttons
 (keyboard, chat, plugins, whole screen, worlds, report), the keyboard's hidden field and the report sheet.
 
 ## On a public host

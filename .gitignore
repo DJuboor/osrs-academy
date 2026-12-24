@@ -1,5 +1,5 @@
 # What is ignored everywhere in the tree. A folder's own build output and run state are in its own .gitignore
-# (server/, client/, ios/, wiki/, research/*).
+# (server/, client/, wiki/, research/*).
 
 # OS and editors
 .DS_Store

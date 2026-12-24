@@ -79,10 +79,10 @@ document.addEventListener('click', async e => {
 });
 
 // ---- download ----
-const MY_OS = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Mac/.test(navigator.userAgent) ? 'mac' : /Win/.test(navigator.userAgent) ? 'windows' : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? 'linux' : '';
+const MY_OS = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent) ? 'mac' : /Win/.test(navigator.userAgent) ? 'windows' : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? 'linux' : '';
 const mb = b => b ? Math.round(b / 1048576) + ' MB' : '';
 // the download buttons, the visitor's own system first
-const platformLinks = (list, cls = 'btn big') => list.map(p => `<a class="${cls}" href="${esc(p.url)}"${p.key === 'ios' ? ' rel="noopener"' : ' download'}>${esc(p.name)}<span>${mb(p.size)}</span></a>`).join('');
+const platformLinks = (list, cls = 'btn big') => list.map(p => `<a class="${cls}" href="${esc(p.url)}" download>${esc(p.name)}<span>${mb(p.size)}</span></a>`).join('');
 const mineFirst = d => (d.platforms || []).slice().sort((a, b) => (b.key === MY_OS) - (a.key === MY_OS));
 async function downloads() {
     const [, d] = await get('/api/downloads').catch(() => [0, {}]);
@@ -92,7 +92,7 @@ async function downloads() {
         const card = $(`.dl-card[data-os="${p.key}"]`);
         if (!card) continue;
         card.hidden = false; // a card a site offers only sometimes (Linux) shows once a ship placed its zip
-        $('.get', card).innerHTML = platformLinks([p]).replace(`>${esc(p.name)}<`, `>${p.key === 'ios' ? 'Open in TestFlight' : 'Download'}<`);
+        $('.get', card).innerHTML = platformLinks([p]).replace(`>${esc(p.name)}<`, '>Download<');
         // the zip's sha256 as the ship computed it, to check the download against
         if (p.sha256) $('.get', card).insertAdjacentHTML('afterend', `<p class="sum"><span class="dim">sha256</span> <code title="${esc(p.sha256)}">${esc(p.sha256.slice(0, 12))}...${esc(p.sha256.slice(-6))}</code> <button type="button" class="copy" data-copy="${esc(p.sha256)}">Copy</button></p>`);
         const how = $('.how', card); how.hidden = false; how.open = p.key === MY_OS;

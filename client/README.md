@@ -71,8 +71,8 @@ same SmartScreen screen as the `.bat` and more antivirus suspicion.
 | `friends/` | the players' bundle: `OSRS Academy.bat`, `mac/` (the app's launcher, `Info.plist`, `notarize.sh`), `README.txt` |
 | `testclient/` | the off-screen test client (`tc`) |
 
-The iPhone client is these same classes compiled for iOS: [`../ios/`](../ios/README.md). Its layout, touch rules and
-sheets are here (`rt4/AcademyPhone*.java`), on only when the phone's app sets `AcademyPhone.on`.
+The browser client is these same classes compiled to WebAssembly: [`../webclient/`](../webclient/README.md). A phone's layout,
+touch rules and sheets are here (`rt4/AcademyPhone*.java`), on only when the page finds a touch screen (`AcademyPhone.on`).
 
 ## config.json
 

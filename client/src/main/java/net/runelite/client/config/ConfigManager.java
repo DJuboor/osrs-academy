@@ -173,7 +173,7 @@ public class ConfigManager
 		{
 			throw new RuntimeException("Non-public configuration classes can't have default methods invoked");
 		}
-		Object made = AcademyConfigs.make(clazz, handler); // academy: the iPhone build's own implementation (no method handles there)
+		Object made = AcademyConfigs.make(clazz, handler); // academy: the browser build's own implementation (no method handles there)
 		if (made != null)
 		{
 			return (T) made;

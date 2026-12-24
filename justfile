@@ -316,11 +316,6 @@ server *args:
 client *args:
     @deploy/folder.sh client client "$@"
 
-# the iPhone client's: `just ios phone`
-[group('folders')]
-ios *args:
-    @deploy/folder.sh ios ios "$@"
-
 # the browser client's: `just webclient run`
 [group('folders')]
 webclient *args:

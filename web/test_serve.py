@@ -19,7 +19,7 @@ CONFIG = {
     "worlds": [{"id": 5, "number": 1, "name": "Normal", "about": "2009's rates", "url": "http://normal"},
                {"id": 6, "number": 2, "name": "Express", "about": "Faster", "url": "http://express", "home": True}],
     "signup": "http://express",
-    "links": {"wiki": "https://wiki.example", "mcp": "https://wiki.example/w/Bring_your_own_AI", "testflight": "https://testflight.example/join/abc"},
+    "links": {"wiki": "https://wiki.example", "mcp": "https://wiki.example/w/Bring_your_own_AI"},
     "reels": {"player": "", "research": ""},
 }
 
@@ -659,17 +659,17 @@ SHIPPED = {"http://express/api/client/version": (200, {"build": "abc1234", "ship
                                                          "downloads": {"windows": {"file": "w.zip", "size": 70_000_000, "sha256": "ab" * 32}}})}
 
 
-def test_downloads_are_what_the_ship_placed_where_the_proxy_serves_them_and_the_configured_testflight_link():
+def test_downloads_are_what_the_ship_placed_where_the_proxy_serves_them():
     # Given a world whose last ship placed the Windows zip only, behind a proxy that serves the build's files from its disk
     d = serve.Site({**CONFIG, "downloads": "/client/{build}/{file}"}, fetch=World(SHIPPED)).downloads()
-    # Then the page offers that zip, at the proxy's file, with the build and its sha256, and the phone's link from the config; no Mac button
+    # Then the page offers that zip, at the proxy's file, with the build and its sha256; no Mac button
     assert d["build"] == "abc1234" and d["shipped"].startswith("2026-12-07")
     assert [(p["key"], p["url"], p["size"], p["sha256"]) for p in d["platforms"]] == [
-        ("windows", "/client/abc1234/w.zip", 70_000_000, "ab" * 32), ("ios", "https://testflight.example/join/abc", None, None)]
+        ("windows", "/client/abc1234/w.zip", 70_000_000, "ab" * 32)]
     # And without a proxy the zip is the world's own, by the system's name
     world = serve.Site({**CONFIG, "downloads": "http://10.0.0.2:7796/api/client/download/{key}"}, fetch=World(SHIPPED)).downloads()
     assert world["platforms"][0]["url"] == "http://10.0.0.2:7796/api/client/download/windows"
-    # And with no TestFlight link and no build, or nowhere a zip is served from, nothing is offered
+    # And with no build, or nowhere a zip is served from, nothing is offered
     assert serve.Site({**CONFIG, "links": {}}, fetch=World({})).downloads()["platforms"] == []
     assert serve.Site({**CONFIG, "links": {}}, fetch=World(SHIPPED)).downloads()["platforms"] == []
 
@@ -692,13 +692,13 @@ def test_no_download_passes_through_the_website(base):
         serve.Handler.site = was
 
 
-def test_the_download_page_offers_four_ways_in_with_first_run_steps_hidden_until_offered():
+def test_the_download_page_offers_each_way_in_with_first_run_steps_hidden_until_offered():
     page = (serve.HERE / "pages/download.html").read_text()
-    for key in ["windows", "mac", "ios", "server"]:  # and Linux's, hidden until offered (the next test)
+    for key in ["windows", "mac", "server"]:  # and Linux's, hidden until offered (the next test)
         assert f'<div class="panel dl-card" data-os="{key}">' in page, key
-    for key in [*serve.DOWNLOADS, "ios"]:
+    for key in serve.DOWNLOADS:
         assert f'<details class="how" data-os="{key}" hidden>' in page
-    assert "Run anyway" in page and "Open Anyway" in page and 'href="/iphone"' in page
+    assert "Run anyway" in page and "Open Anyway" in page
     assert "just up" in page and "just aws up" in page and 'href="{{link.repo}}" data-needs' in page
 
 

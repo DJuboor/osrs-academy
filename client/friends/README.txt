@@ -6,7 +6,7 @@ Windows
 3. Windows says "Windows protected your PC": click "More info", then "Run anyway". It asks once.
    If it says Smart App Control blocked the file, there is no "Run anyway": Smart App Control blocks every
    app that is not signed by a company, and this build is not signed yet. Leave Smart App Control on: once
-   turned off, Windows only lets you turn it back on by reinstalling Windows. Play on a Mac or an iPhone
+   turned off, Windows only lets you turn it back on by reinstalling Windows. Play in the browser or on a Mac
    instead (the website's download page), or wait for a signed Windows build.
 
 Mac (macOS 11 or newer, Apple silicon or Intel)

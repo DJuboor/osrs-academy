@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit;
  * relaunch.json carries what the next client picks up ([Handoff]): the window's place and size, and the character a
  * dropped or refused login was for, which Remember me's token logs back in (AcademyLogin.handleResume). Never the token itself.
  * The Mac app and the Windows folder need nothing new for this: the jar already lives where the game may write.
- * Desktop only: the phone's app is updated by its store, and its build leaves this class out of its checks
- * (ios/tools/Backport.java UNPORTED).
+ * Desktop only: a refreshed page is the browser's update, and its build leaves this class out of its checks
+ * (webclient/tools/Backport.java UNPORTED).
  */
 public final class AcademyRelaunch {
 	static final String HANDOFF = "relaunch.json", FAILED = "update-failed.txt";

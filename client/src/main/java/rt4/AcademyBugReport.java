@@ -184,7 +184,7 @@ public final class AcademyBugReport {
 	}
 
 	/**
-	 * A report with the screen it was written on (the iPhone client's bug button, which keeps one written before the
+	 * A report with the screen it was written on (a phone's bug button, which keeps one written before the
 	 * login until there is one): from any thread, sent as Submit sends; [done] hears how it went.
 	 */
 	public static void submit(String kind, String text, int[] px, int w, int h, BiConsumer<Boolean, String> done) {
