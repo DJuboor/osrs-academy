@@ -90,7 +90,8 @@ public class OverlayManager
 		Rectangle clip = g.getClipBounds();
 		int canvasW = rt4.GameShell.canvasWidth, canvasH = rt4.GameShell.canvasHeight;
 		// the top left starts under the game's mouse-over text ("Walk here"), as RuneLite's does
-		int topLeft = BORDER + MOUSEOVER_TEXT, topCenter = BORDER, topRight = BORDER, bottomLeft = canvasH - BORDER, bottomRight = canvasH - BORDER;
+		int topLeft = BORDER + MOUSEOVER_TEXT, topCenter = BORDER, topRight = BORDER, bottomRight = canvasH - BORDER;
+		int bottomLeft = chatTop(canvasH) - BORDER; // over the chat box, as RuneLite's does
 		// academy: the corners' edges. The desktop's are the canvas's; the phone's keep clear of what its layout puts
 		// in the corners (AcademyPhone: the camera housing and the chat at the top left, the minimap and the side tabs right)
 		int leftTop = BORDER, leftBottom = BORDER, rightTop = canvasW - BORDER, rightBottom = canvasW - BORDER;
@@ -197,6 +198,12 @@ public class OverlayManager
 
 	// the chat box's bounds as of this frame (the CHATBOX_ origins read it)
 	private volatile Rectangle chat = new Rectangle();
+
+	/** The chat box's top, or the canvas's bottom where none is at its foot (the phone's is at the top). */
+	private int chatTop(int canvasH)
+	{
+		return rt4.AcademyPhone.on || chat.isEmpty() ? canvasH : Math.min(canvasH, chat.y);
+	}
 
 	/**
 	 * The widget origins' places, read once a frame on the game thread (the interfaces are the game's): the mouse thread

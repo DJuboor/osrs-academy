@@ -12,6 +12,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import net.runelite.client.ui.overlay.OverlayPanel;
+import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.LayoutableRenderableEntity;
 import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.ProgressBarComponent;
@@ -36,6 +37,10 @@ class PartyPanelOverlay extends OverlayPanel
 	{
 		super(plugin);
 		this.plugin = plugin;
+		if (!rt4.AcademyPhone.on)
+		{
+			setPosition(OverlayPosition.BOTTOM_LEFT); // over the chat: the top left is where the minigames' own counters are
+		}
 		panelComponent.setGap(new Point(0, 3));
 	}
 
@@ -47,7 +52,7 @@ class PartyPanelOverlay extends OverlayPanel
 	@Override public Dimension render(Graphics2D graphics)
 	{
 		List<PartyPanelPlugin.Member> members = plugin.members();
-		if (members.isEmpty())
+		if (members.size() < 2) // alone in a group: one's own orbs say it
 		{
 			return null;
 		}
