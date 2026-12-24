@@ -111,8 +111,11 @@ public abstract class UseWithHandler implements Plugin<Object> {
         List<UseWithHandler> handler = null;
         if (with instanceof Item) {
             handler = HANDLERS.get(used);
-            if (handler == null) handler = HANDLERS.get(with.getId());
-            return handler != null && handler.stream().anyMatch(h -> h.nodeAllowed(with.getId()) || h.nodeAllowed(used));
+            if (handler == null) { // a tool's handlers, one of which may allow the tool itself (LightSourceLighter): only what they take of [used] counts
+                handler = HANDLERS.get(with.getId());
+                return handler != null && handler.stream().anyMatch(h -> h.nodeAllowed(used));
+            }
+            return handler.stream().anyMatch(h -> h.nodeAllowed(with.getId()) || h.nodeAllowed(used));
         }
         if (with instanceof Scenery) handler = HANDLERS.get(with.getId() | OBJECT_TYPE << 16);
         return handler != null && handler.stream().anyMatch(h -> h.nodeAllowed(used));

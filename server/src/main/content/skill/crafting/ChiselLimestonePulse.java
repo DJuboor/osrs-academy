@@ -39,7 +39,7 @@ public class ChiselLimestonePulse extends SkillPulse<Item> {
 		if (!player.getInventory().containsItem(CHISEL)) {
 			return false;
 		}
-		if (!platform.scaling.Batching.ready(player, new Item(3211))) { // academy: limestone from noted ones
+		if (!player.getInventory().containsItem(new Item(3211))) {
 			return false;
 		}
 		if (player.getSkills().getLevel(Skills.CRAFTING) < 12) {
@@ -65,11 +65,10 @@ public class ChiselLimestonePulse extends SkillPulse<Item> {
 		if (player.getInventory().remove(new Item(3211))) {
 			
 		    player.getInventory().add(new Item(3420));
-			platform.scaling.Batching.process(player, java.util.List.of(new Item(3211)), 3420, 1); // academy: a batch an action from a batch of limestone
 			
 			player.getSkills().addExperience(Skills.CRAFTING, 6, true);
 		}
-		return platform.scaling.Batching.held(player, 3211) < 1;
+		return !player.getInventory().containsItem(new Item(3211));
 	}
 
 }

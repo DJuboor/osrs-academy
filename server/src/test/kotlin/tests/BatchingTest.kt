@@ -318,7 +318,10 @@ class BatchingTest {
         five("n-fire", bowl.product.id, 1, listOf(bowl.unfinished)) { pulse(content.skill.crafting.FirePotteryPulse(it, bowl.unfinished, bowl, 1), 5) }
         val sack = content.skill.crafting.WeaveOptionPlugin.WeavingItem.SACK
         five("n-weave", sack.product.id, 1, listOf(sack.required)) { pulse(content.skill.crafting.WeaveOptionPlugin.WeavePulse(it, core.game.node.scenery.Scenery(8717, it.location), sack, 1), 5) }
-        five("n-brick", Items.LIMESTONE_BRICK_3420, 1, listOf(Item(Items.LIMESTONE_3211)), listOf(Item(Items.CHISEL_1755))) { pulse(content.skill.crafting.ChiselLimestonePulse(it, Item(Items.LIMESTONE_3211)), 2) }
+        five("n-brick", Items.LIMESTONE_BRICK_3420, 1, listOf(Item(Items.LIMESTONE_3211)), listOf(Item(Items.CHISEL_1755))) {
+            it.inventory.remove(Item(noted(Items.LIMESTONE_3211))); it.inventory.add(Item(Items.LIMESTONE_3211)) // the one put loose for the action (Batching.forUse)
+            content.quest.shadesofmortton.ShadesOfMorttonListeners.carveLimestone(it)
+        }
         val kebbit = content.skill.fletching.KebbitBoltListener.HuntingBolt.KEBBIT
         five("n-kebbit", kebbit.bolts, 6, listOf(Item(kebbit.spike)), listOf(Item(Items.CHISEL_1755))) { content.skill.fletching.KebbitBoltListener.fletch(it, kebbit, 1); TestUtils.advanceTicks(3, false) }
         five("n-pie", Items.PIE_SHELL_2315, 1, listOf(Item(Items.PIE_DISH_2313), Item(Items.PASTRY_DOUGH_1953))) {
@@ -326,6 +329,18 @@ class BatchingTest {
         }
         val spear = content.skill.smithing.BarbSpearListener.SPEARS[0]
         five("n-spear", spear.spearId, 1, listOf(Item(spear.barId), Item(spear.logId)), listOf(Item(Items.HAMMER_2347))) { pulse(content.skill.smithing.BarbSpearPulse(it, spear, false, 1), 2) }
+    }
+
+    /** Noted logs on a tinderbox light, one from the notes: the lamp lighter's handler, which lists the tinderbox itself, does not claim them. */
+    @Test fun notedLogsLight() = at("express") {
+        content.skill.crafting.LightSourceLighter().newInstance(null)
+        content.skill.firemaking.FiremakingListener().defineListeners()
+        TestUtils.getMockPlayer("n-logs").use { p ->
+            p.inventory.add(Item(Items.TINDERBOX_590), Item(noted(Items.LOGS_1511), 5))
+            core.net.packet.PacketProcessor.enqueue(core.net.packet.`in`.Packet.UseWithItem(p, Items.TINDERBOX_590, noted(Items.LOGS_1511), 0, 1, 149, 149, 0, 0))
+            TestUtils.advanceTicks(1, false)
+            assertEquals(4, p.inventory.getAmount(noted(Items.LOGS_1511)))
+        }
     }
 
     /** Notes used where the item itself would do something and no batch takes them: the player is told why nothing happened. */

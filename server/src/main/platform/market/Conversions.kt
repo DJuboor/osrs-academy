@@ -162,7 +162,7 @@ object Conversions {
         for (w in WeavingItem.values()) add(Skills.CRAFTING, "weave ${w.name}", listOf(w.required), listOf(w.product), w.level, 5, xp = w.experience, batch = Batch.PROCESS)
         for (s in StuddedArmour.values()) add(Skills.CRAFTING, "stud ${s.name}", listOf(s.item, Item(Items.STEEL_STUDS_2370)), listOf(s.studded), s.level, 5, xp = s.experience, batch = Batch.PROCESS)
         for ((shell, snelm) in SnelmCraftPlugin.DATA.map { it[0] to it[1] }) one(Skills.CRAFTING, "snelm", shell, to = snelm, level = 15, ticks = 1, xp = 32.5, batch = Batch.PROCESS)
-        one(Skills.CRAFTING, "limestone brick", Items.LIMESTONE_3211, to = Items.LIMESTONE_BRICK_3420, level = 12, ticks = 2, xp = 6.0, batch = Batch.PROCESS) // ChiselLimestonePulse
+        one(Skills.CRAFTING, "limestone brick", Items.LIMESTONE_3211, to = Items.LIMESTONE_BRICK_3420, level = 12, ticks = 2, xp = 6.0, batch = Batch.PROCESS) // ShadesOfMorttonListeners.carveLimestone
         for ((vamb, spiky) in listOf(1063 to 10077, 1065 to 10079, 2487 to 10081, 2489 to 10083, 2491 to 10085)) one(Skills.CRAFTING, "spike vambraces", vamb, Items.KEBBIT_CLAWS_10113, to = spiky, level = 32, ticks = 1, batch = Batch.PROCESS) // SpikyVambraces
         for ((a, b, lantern) in listOf(Triple(4527, 36, 4529), Triple(4527, 38, 4532), Triple(4525, 4540, 4535), Triple(4544, 4542, 4546), Triple(4544, Items.SAPPHIRE_1607, 4700)))
             one(none, "lantern", a, b, to = lantern, level = 1, ticks = 1) // LanternCrafting
