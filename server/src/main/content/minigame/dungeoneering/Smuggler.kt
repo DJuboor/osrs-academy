@@ -107,7 +107,7 @@ object Smuggler {
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
-     * cursebearer's, Ihlakhizan's and the geomancer's in his words (the wiki's transcripts of him); no capture
+     * cursebearer's, Ihlakhizan's, the geomancer's and Bal'lak's in his words (the wiki's transcripts of him); no capture
      * holds the others'.
      */
     fun advice(d: Dungeon): String? {
@@ -133,6 +133,8 @@ object Smuggler {
                 "It's best to find something to hide behind to prevent massive damage."
             Boss.HOBGOBLIN_GEOMANCER -> "The Hobgoblin Geomancer is a powerful hobgoblin. He carries a spear and conjures various spells. He also has the ability to temporarily sever your link to the gods. " +
                 "Aside from disabling your prayers, he'll sometimes snare you to the spot, so carrying a ranged weapon might be an advantage."
+            Boss.BALLAK_THE_PUMMELLER -> "Bal'lak the Pummeller is a potent demon. Its defences increase over time, and its weapons open rifts in the ground, through which noxious gases rise. " +
+                "It doesn't seem to like the fumes itself, however, so, if you have a defensive party member, lure Bal'lak over them."
             else -> null
         }
     }

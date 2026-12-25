@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import content.skill.prayer.AncientCurses
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -11,12 +12,14 @@ import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.combat.spell.SpellType
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
+import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -834,80 +837,259 @@ class Ihlakhizan(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Bal'lak the Pummeller (wiki): melee with twin hammers and magic; a defence bar fills while he fights and cuts the
- * damage he takes by its share; his smash splits the floor into pools of noxious fumes that hurt and drain the defence
- * of those beside them, and lure him onto one to lower his bar; a double blow stops protection prayers for a while;
- * standing under him hurts. Ours (the fan server's): the bar rises a point every two ticks he fights and falls one out
- * of a fight, two a pool he stands by; three pools for 30 ticks, 1 to 25% of your life points every two ticks beside
- * one; a smash at one in five swings with no pools out, or whenever one stands under him.
+ * Bal'lak the Pummeller, by every revision of the wiki's pages of 2010 to 2012, Tip.It's, Global RuneScape's and other guides
+ * of those years, the Smuggler's words, a journal of Jagex's and Jagex's own files. A bar at the top of the screen, "Demon's
+ * Defence", fills for as long as anyone is in his room and takes its share off all damage done to him, till none is left; once
+ * everybody is out it empties, four times as fast (half a minute from full: the wiki of 2010-07, Tip.It, a live-game bot's
+ * wait). As he is attacked he roars and brings both hammers down, and the floor splits into three pools of fumes, anywhere in
+ * the room: they burn and drain whoever stands on or beside one, the worse the longer they stay, and wear his bar down by up to
+ * 30 each while he is on or beside it himself. They bubble every other tick for 20 ticks (601's spot 2587 and its sounds), and
+ * his bar does not fill meanwhile (Global RuneScape, 2010-09).
+ *
+ * He attacks every two ticks, "as darts on rapid" (Jagex's npc parameter 14; the wiki, 2010-06 on), and walks after whoever he
+ * fights: his hammers, often twice over, which Protect from Melee stops; a skull like Iban Blast's at everyone, which Protect
+ * from Magic only softens; and both hammers clapped together, two blows on everyone beside him that no prayer stops, and
+ * whoever they hurt can use no protection prayer for 8 ticks. He keeps to one player till they die or leave; one who fights him
+ * defensively draws him off. Whoever stays under him is hammered.
+ *
+ * Ours: the bar's rise of one every two ticks (the fan server's; "every second it will gradually go up", 2010-04); the roar at
+ * one swing in five with no pools out, the clap at one in five beside him, half the rest skulls (the fan server's); a second
+ * blow every other time; the skull's most, 60% of his own (the fan server's), and half of it through prayer (Tip.It: "partly");
+ * a pool's 3 to 11 a time ("30's, to 110 or something" of the old points, 2011-03) and one point each of Defence and Prayer; the
+ * 8 ticks (the wiki's page on it, of after 2012, and the fan server's older code); three ticks of grace under him; his most
+ * between and past the levels known; which of his animations is which attack's (told by eye and by their sounds).
  */
 class Ballak(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13600)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13604), null, null, Bosses.shot(2546)),
-    )
+    /** His most with a hammer. */
+    val most = most(npc.definition.combatLevel)
+    /** His defence, 0 to 100: the share of all damage he does not feel. */
     var bar = 0
-    /** Each pool's middle and the tick it dries. */
+    /** Each pool's middle and the tick it opened. */
     val pools = HashMap<Location, Int>()
-    private var told = 0
+    /** Players who may use no protection prayer, and until which tick. */
+    val injured = HashMap<Player, Int>()
+    /** Who sees his bar. */
+    val watching = HashSet<Player>()
+    /** How often in a row the fumes have burnt each. */
+    private val burnt = HashMap<Player, Int>()
+    /** How long each has been under him. */
+    private val beneath = HashMap<Player, Int>()
+    /** The one he keeps to. */
+    var grudge: Player? = null; private set
+    private var opensAt = -1
+    private var hammerAt = 0
+    private var otherHammer = false
+    private var lastTick = getWorldTicks()
 
-    override fun hit(state: BattleState) {
-        if (bar <= 0) return
-        state.estimatedHit = state.estimatedHit * (100 - bar) / 100
-        if (state.secondaryHit > 0) state.secondaryHit = state.secondaryHit * (100 - bar) / 100
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(HAMMERS[0]))) {
+        /** He closes in between his attacks, and casts from where he has got to if one is due. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            val melee = CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            if (melee == InteractionType.STILL_INTERACT || victim !is Player || npc.properties.combatPulse.getNextAttack() > getWorldTicks()) return melee
+            return CombatStyle.MAGIC.swingHandler.canSwing(entity, victim)
+        }
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim as? Player ?: return -1
+            keepPrayersOff()
+            val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, t) == InteractionType.STILL_INTERACT
+            when {
+                pools.isEmpty() && opensAt < 0 && npc.inCombat() && RandomFunction.random(ROAR_IN) == 0 -> roar() // only as he is attacked
+                beside && RandomFunction.random(CLAP_IN) == 0 -> clap()
+                beside && RandomFunction.random(2) == 0 -> hammer(t)
+                else -> skulls()
+            }
+            npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
     }
 
+    override fun takes(hit: Int, state: BattleState?): Int = hit * (100 - bar) / 100
+
     override fun tick(): Boolean {
-        val now = getWorldTicks()
-        pools.entries.removeIf { it.value <= now }
-        if (now % 2 == 0) {
-            var lowered = false
-            for (c in pools.keys) {
-                for (dx in -1..1) for (dy in -1..1) sendGraphics(Bosses.gfx(2588), c.transform(dx, dy, 0))
-                if (Bosses.gap(npc, c, 1) == 0) {
-                    moveBar(bar - 2); lowered = true
-                    if (dungeon.players.size == 1) DaemonheimTasks.complete(dungeon.players[0], DaemonheimTasks.Task.HOOF_ROT)
-                }
-                for (p in party()) if (AbandonedBosses.near(p.location, c, 1)) {
-                    p.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, p.skills.lifepoints / 4)), HitsplatType.NORMAL)
-                    p.skills.updateLevel(Skills.DEFENCE, -1, 0)
-                }
-            }
-            if (!lowered) moveBar(if (npc.inCombat()) bar + 1 else bar - 1)
-        }
-        if (party().any { Bosses.gap(npc, it.location) == 0 }) { smash(); return false }
-        if (!specialDue(8..14)) return false
-        if (pools.isEmpty() && RandomFunction.random(2) == 0) smash() else doubleBlow()
+        val now = getWorldTicks(); val party = party()
+        show(party)
+        val worn = pools.keys.any { wearing(it) }
+        fumes(now, party)
+        if (party.isEmpty()) moveBar(-FALL * (now - lastTick).coerceIn(1, 100)) // he may not tick with nobody near
+        else if (now % 2 == 0 && !worn) moveBar(1)
+        lastTick = now
+        keepPrayersOff()
+        choose(party)
+        hammerBeneath(now)
         return false
     }
 
-    private fun moveBar(v: Int) {
-        bar = v.coerceIn(0, 100)
-        // the wiki's bar is an overlay; ours tells the room each quarter it crosses
-        val q = bar / 25
-        if (q != told) { told = q; party().forEach { sendMessage(it, "Bal'lak's defence: $bar%.") } }
+    private fun moveBar(by: Int) {
+        val v = (bar + by).coerceIn(0, 100)
+        if (v == bar) return
+        bar = v
+        watching.forEach { ArmourBar.set(it, bar, 100) }
     }
 
-    fun smash() {
-        animate(npc, Bosses.anim(13600))
-        npc.sendChat("Rrrraargh!")
-        for (p in party()) if (Bosses.gap(npc, p.location) == 0) p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MELEE, p) + 1), HitsplatType.NORMAL)
+    /** The bar for each of [who], and for nobody else. */
+    private fun show(who: List<Player>) {
+        watching.filter { it !in who }.forEach { watching.remove(it); ArmourBar.hide(it) }
+        for (p in who) if (watching.add(p)) ArmourBar.show(p, "Demon's Defence", bar, 100)
+    }
+
+    /** Whether the pool at [c] wears his bar down: he stands on or beside it. */
+    private fun wearing(c: Location) = Bosses.gap(npc, c) <= 1
+
+    private fun fumes(now: Int, party: List<Player>) {
+        if (opensAt in 0..now) { opensAt = -1; open(3) }
+        val beating = pools.filter { (_, since) -> now > since && (now - since) % 2 == 0 }.keys
+        for (c in beating) if (wearing(c)) {
+            if (bar > 0 && dungeon.players.size == 1) DaemonheimTasks.complete(dungeon.players[0], DaemonheimTasks.Task.HOOF_ROT)
+            moveBar(-WEAR)
+        }
+        for (p in party) {
+            val by = beating.count { AbandonedBosses.near(p.location, it, 1) }
+            repeat(by) {
+                p.impactHandler.manualHit(npc, 3 + RandomFunction.random(minOf(9, 3 + 2 * burnt.getOrDefault(p, 0))), HitsplatType.NORMAL)
+                p.skills.updateLevel(Skills.DEFENCE, -1, 0)
+                p.skills.decrementPrayerPoints(1.0)
+            }
+            if (by > 0) burnt.merge(p, 1, Int::plus) else if (pools.keys.none { AbandonedBosses.near(p.location, it, 1) }) burnt.remove(p)
+        }
+        pools.entries.removeIf { now - it.value >= POOL_TICKS }
+    }
+
+    /** [n] pools on open tiles anywhere in the room. */
+    private fun open(n: Int) {
         val b = dungeon.map.roomBase(npc.room)
-        val free = (2..13).flatMap { x -> (2..13).map { y -> b.transform(x, y, 0) } }.filter { !RegionManager.isClipped(it) && it !in pools }
-        repeat(3) { free.randomOrNull()?.let { pools[it] = getWorldTicks() + 30 } }
+        val free = (2..13).flatMap { x -> (2..13).map { y -> b.transform(x, y, 0) } }.filter { !Bosses.beset(it) }
+        free.shuffled().take(n).forEach { pool(it) }
     }
 
-    fun doubleBlow() {
+    fun pool(l: Location) {
+        pools[l] = getWorldTicks()
+        sendGraphics(Bosses.gfx(2587), l)
+    }
+
+    /** He keeps to his [grudge], but for one who fights him defensively. */
+    private fun choose(party: List<Player>) {
         val t = target() ?: return
-        if (!inMelee(t)) return
-        animate(npc, Bosses.anim(13600))
-        repeat(2) { AbandonedBosses.strike(this, t, null, max(CombatStyle.MELEE, t), 1) }
-        t.prayer.active.filter { it.name.startsWith("PROTECT_FROM") }.forEach { t.prayer.toggle(it) }
-        sendMessage(t, "You are injured and currently cannot use protection prayers.")
+        if (grudge !in party) grudge = t.takeIf { it in party }
+        val want = party.filter { defending(it) }.let { d -> d.firstOrNull { it == t } ?: d.firstOrNull() } ?: grudge ?: return
+        if (want != t) npc.properties.combatPulse.attack(want)
     }
 
-    /** Lures him by [l]: for a test, his tile. */
-    fun pool(l: Location) { pools[l] = getWorldTicks() + 30 }
+    private fun defending(p: Player) = p.properties.combatPulse.getVictim() === npc && p.properties.attackStyle?.style in DEFENSIVE
+
+    /** Whoever stays under him takes both hammers, through prayer. */
+    private fun hammerBeneath(now: Int) {
+        val under = OccultBosses.under(this)
+        beneath.keys.retainAll(under.toSet())
+        under.forEach { beneath.merge(it, 1, Int::plus) }
+        val hurt = under.filter { beneath.getValue(it) > GRACE }
+        if (hurt.isEmpty() || now < hammerAt) return
+        hammerAt = now + 2 * npc.properties.attackSpeed
+        npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+        animate(npc, Bosses.anim(SLAM))
+        for (p in hurt) repeat(2) { p.impactHandler.manualHit(npc, RandomFunction.random((most + 1) / 2, most + 1), HitsplatType.NORMAL) }
+    }
+
+    /** What [style] takes from [p] now, up to [of], by the usual rolls. */
+    private fun roll(p: Player, style: CombatStyle, of: Int): Int =
+        if (style.swingHandler.isAccurateImpact(npc, p, style)) CombatSwingHandler.rollHit(of) else 0
+
+    /** [then] in [ticks], if he and [p] are still at it. */
+    private fun after(ticks: Int, p: Player, then: () -> Unit) = runWorldTask(ticks) {
+        if (npc.isActive && npc.skills.lifepoints > 0 && p in party()) then()
+    }
+
+    /** He roars and splits the floor. */
+    fun roar() {
+        animate(npc, Bosses.anim(SLAM))
+        sendChat(npc, "Rrrraargh!")
+        opensAt = getWorldTicks() + 1
+    }
+
+    /** A hammer at [p], and every other time the second right after it. */
+    fun hammer(p: Player) {
+        otherHammer = !otherHammer
+        animate(npc, Bosses.anim(HAMMERS[if (otherHammer) 0 else 1]))
+        for (blow in 0..RandomFunction.random(2)) {
+            val hit = if (p.hasProtectionPrayer(CombatStyle.MELEE)) 0 else roll(p, CombatStyle.MELEE, most)
+            after(1 + blow, p) { p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE) }
+        }
+    }
+
+    /** A skull at each of the party. */
+    fun skulls() {
+        animate(npc, Bosses.anim(13611)); npc.graphics(Bosses.gfx(2589))
+        for (p in party()) {
+            val flight = 60 + 5 * Bosses.gap(npc, p.location)
+            Projectile.create(npc, p, SKULL, 50, 30, 45, flight).send()
+            val hit = roll(p, CombatStyle.MAGIC, (most * 6 + 5) / 10).let { if (p.hasProtectionPrayer(CombatStyle.MAGIC)) (it + 1) / 2 else it }
+            after(flight / 30, p) { p.impactHandler.handleImpact(npc, hit, CombatStyle.MAGIC) }
+        }
+    }
+
+    /** Both hammers clapped together: two blows on everyone beside him, and no protection prayer for whoever they hurt. */
+    fun clap() {
+        animate(npc, Bosses.anim(13606))
+        for (p in party()) if (inMelee(p)) {
+            val hits = listOf(CombatSwingHandler.rollHit(most), CombatSwingHandler.rollHit(most))
+            after(1, p) {
+                hits.forEach { p.impactHandler.manualHit(npc, it, HitsplatType.NORMAL) }
+                if (hits.any { it > 0 }) {
+                    if (injured.put(p, getWorldTicks() + INJURED_TICKS) == null) sendMessage(p, INJURED)
+                    keepPrayersOff()
+                }
+            }
+        }
+    }
+
+    /** The injured's protection prayers go out, the Deflect curses too; they are told when they try one. */
+    private fun keepPrayersOff() {
+        val now = getWorldTicks()
+        for ((p, until) in injured.entries.toList()) {
+            if (now >= until || !p.isActive) { injured.remove(p); continue }
+            val lit = PROTECTION.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }
+            lit.forEach { p.prayer.toggle(it) }
+            if (lit.isNotEmpty() && until - now < INJURED_TICKS) sendMessage(p, INJURED)
+        }
+    }
+
+    override fun left(p: Player) {
+        if (watching.remove(p)) ArmourBar.hide(p)
+        injured.remove(p); burnt.remove(p); beneath.remove(p)
+        if (grudge == p) grudge = null
+    }
+
+    override fun dying() { opensAt = -1; pools.clear(); injured.clear(); show(emptyList()) }
+
+    companion object {
+        const val POOL_TICKS = 20
+        /** What a pool takes from his bar at each of its ten beats. */
+        const val WEAR = 3
+        const val INJURED_TICKS = 8
+        const val INJURED = "You have been injured and can't use protection prayers!"
+        /** What his bar loses a tick with nobody in the room. */
+        const val FALL = 2
+        private const val ROAR_IN = 5
+        private const val CLAP_IN = 5
+        private const val GRACE = 3
+        /** One hammer brought down, and one swung across. */
+        private val HAMMERS = listOf(13600, 13605)
+        /** Both raised and brought down on the floor. */
+        private const val SLAM = 13603
+        /** Iban Blast's skull; 634 gives him a spot of his own with the same model (2872). */
+        private const val SKULL = 88
+        private val PROTECTION = listOf(PrayerType.PROTECT_FROM_MELEE, PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_SUMMONING)
+        private val DEFENSIVE = setOf(WeaponInterface.STYLE_DEFENSIVE, WeaponInterface.STYLE_LONG_RANGE, WeaponInterface.STYLE_DEFENSIVE_CAST)
+
+        /**
+         * His max hits by combat level, ten times ours: the wiki's (2011-06) at 127, 150, 388 and 433, and at the others ours,
+         * from each level's strength in Jagex's files (npc parameter 641) and those four.
+         */
+        private val MOST = listOf(91 to 130, 108 to 146, 127 to 166, 150 to 188, 174 to 203, 196 to 215, 228 to 226, 262 to 236,
+            301 to 247, 343 to 257, 388 to 272, 433 to 280, 487 to 287, 543 to 297)
+        fun most(level: Int): Int = ((MOST.lastOrNull { it.first <= level } ?: MOST.first()).second / 10.0).roundToInt()
+    }
 }
 
 /**

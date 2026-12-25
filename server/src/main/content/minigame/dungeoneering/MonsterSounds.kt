@@ -76,7 +76,8 @@ object MonsterSounds {
         "Bulwark beast" to BEAST,
         "Unholy cursebearer" to s(8961, 8966, 8965), // his own, 634's: his staff's, and the two of his block of ids no animation names, as long as his block and his fall (which is which: ours)
         "Shadow-Forger Ihlakhizan" to s(8872, 8869, 8864), // his own, 634's, which his animations carry: his sweep's, his block's and his fall's
-        "Bal'lak the Pummeller" to OGRE, "Rammernaut" to BEAST, "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
+        "Bal'lak the Pummeller" to s(9089, 9108, 9094), // To'Kash's, 634's: the two move alike, and share every sound their animations carry
+        "Rammernaut" to BEAST, "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
         "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,
         "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,
         "Runebound behemoth" to GOLEM, "Gravecreeper" to ZOMBIE, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,

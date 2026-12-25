@@ -1035,15 +1035,273 @@ class DungeonAbandonedBossesTest {
         assertTrue(d.cleared)
     }
 
-    @Test fun bal_lak_s_defence_bar_cuts_damage_and_a_pool_lowers_it() = withBoss(Boss.BALLAK_THE_PUMMELLER, "ballak") { p, _, f ->
-        val b = f as Ballak
-        b.bar = 50
-        val hit = BattleState(p, b.npc).apply { style = CombatStyle.MELEE; estimatedHit = 40 }
-        b.hit(hit)
-        assertEquals(20, hit.estimatedHit, "half the damage at half a bar")
-        b.pool(b.npc.location)
-        TestUtils.advanceTicks(4, false)
-        assertTrue(b.bar < 50, "standing in a pool lowers it")
-        assertTrue(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.HOOF_ROT), "lured onto his rift solo")
+    /** A party of [party] before the Bal'lak that is Jagex's npc [row] of 14, on tile [at] of his room, he still quiet. */
+    private fun withBallak(tag: String, party: Int, row: Int, at: Pair<Int, Int> = 8 to 4, body: (List<Player>, Dungeon, Ballak) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(33, it) == Boss.BALLAK_THE_PUMMELLER }
+        val ps = (0 until party).map { TestUtils.getMockPlayer("dgbl-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0..6) p.skills.setStaticLevel(s, 99)
+                p.skills.updateCombatLevel(); p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0
+                p.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc(10128) + row, old.location, d, old.room, true)
+            val b = Ballak(npc); npc.fight = b
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false; npc.isWalks = false; npc.walkingQueue.reset()
+            assertTrue(b.watching.isEmpty(), "no bar outside his room")
+            ps.forEach { it.properties.teleportLocation = tile(d, at) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, b)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
+    /** His attacks in [ticks] ticks: the tick and which (0 a hammer, 1 the clap, 2 skulls, 3 roar or slam) of each; [hitting] him keeps him roaring. */
+    private fun pummel(b: Ballak, ps: List<Player>, ticks: Int, hitting: Boolean = true, each: (Int) -> Unit = {}): List<Pair<Int, Int>> {
+        val kinds = mapOf(13600 to 0, 13605 to 0, 13606 to 1, 13611 to 2, 13603 to 3).mapKeys { Dg.seq(it.key) }
+        val out = ArrayList<Pair<Int, Int>>(); var last = nextAttack.getInt(b.npc.properties.combatPulse)
+        repeat(ticks) { i ->
+            ps.forEach { it.skills.lifepoints = 5000; it.skills.prayerPoints = 99.0; it.skills.setLevel(Skills.DEFENCE, 99) }
+            b.npc.skills.lifepoints = b.npc.skills.maximumLifepoints
+            if (hitting) b.npc.setAttribute("combat-time", platform.clock.GameClock.millis() + 10000)
+            TestUtils.advanceTicks(1, false)
+            val now = nextAttack.getInt(b.npc.properties.combatPulse)
+            if (now != last && b.target() != null) out += i to (kinds[b.npc.animator.animation.id] ?: -1) // -1: he was struck and flinched
+            last = now
+            each(i)
+        }
+        return out
+    }
+
+    private fun lifePoints(p: Player, ticks: Int, act: () -> Unit): Int { p.skills.lifepoints = 5000; act(); TestUtils.advanceTicks(ticks, false); return 5000 - p.skills.lifepoints }
+
+    @Test fun bal_lak_stands_on_his_spot_whichever_way_the_room_is_turned() {
+        for (turns in 0..3) {
+            val p = TestUtils.getMockPlayer("dgbl-spot$turns")
+            try {
+                val d = (0L..10_000L).asSequence().filter { Dungeon.pickBoss(33, it) == Boss.BALLAK_THE_PUMMELLER }
+                    .map { Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, 1), listOf(p), it) }.first { it.plan.getValue(it.layout.boss).turns == turns }
+                d.start(); TestUtils.advanceTicks(2, false); d.open(d.layout.boss)
+                val (x, y) = Bosses.SPAWN.getValue(Boss.BALLAK_THE_PUMMELLER).let { (x, y) -> DungeonMap.turnSized(x, y, 5, 5, turns) }
+                assertEquals(tile(d, x to y), d.bossMonster!!.location, "turned $turns")
+                assertTrue(d.bossMonster!!.fight is Ballak)
+                assertTrue(Smuggler.advice(d)!!.startsWith("Bal'lak the Pummeller is a potent demon."))
+            } finally { Dungeon.of(p)?.leave(p, false); p.close() }
+        }
+    }
+
+    /** Whole fights at three of his levels, beside him and away. */
+    @Test fun bal_lak_attacks_every_two_ticks_and_uses_every_attack() {
+        for ((row, most) in listOf(0 to 13, 2 to 17, 11 to 28)) withBallak("rate$row", 1, row) { (p), d, b ->
+            assertEquals(most, b.most)
+            b.npc.attack(p)
+            var worst = 0; var opened = 0; var was = 0; var highest = 0; val beside = intArrayOf(0)
+            val hits = pummel(b, listOf(p), 1200) {
+                worst = maxOf(worst, 5000 - p.skills.lifepoints); if (b.pools.size == 3 && was != 3) opened++; was = b.pools.size; highest = maxOf(highest, b.bar)
+                if (b.inMelee(p)) beside[0]++
+            }
+            val n = (0..3).map { k -> hits.count { it.second == k } }
+            val gaps = hits.zipWithNext { x, y -> y.first - x.first }.groupingBy { it }.eachCount()
+            println("ballak $row beside ${beside[0]} of 1200: ${hits.size} attacks, hammer, clap, skulls, roar $n, gaps $gaps, pools opened $opened times, bar up to $highest, worst tick $worst")
+            assertEquals(setOf(2), gaps.keys)
+            assertTrue(n[0] in 140..300 && n[1] in 60..160 && n[2] in 140..300 && n[3] in 25..60, "$n")
+            assertTrue(opened in n[3] - 1..n[3], "each roar opens three pools: $opened of ${n[3]}")
+            // he comes after whoever stands away, with skulls as he comes
+            p.properties.teleportLocation = tile(d, 13 to 13); TestUtils.advanceTicks(1, false); b.npc.attack(p)
+            var reached = -1
+            val far = pummel(b, listOf(p), 30, hitting = false) { if (reached < 0 && b.inMelee(p)) reached = it }
+            println("ballak $row away: beside again after $reached, first ${far.take(4)}")
+            assertTrue(reached in 0..20 && far.isNotEmpty())
+            assertTrue(far.filter { it.first < reached }.all { it.second >= 2 }, "from away only skulls and roars: $far")
+        }
+    }
+
+    @Test fun nobody_hitting_him_bal_lak_never_roars_but_still_fights() = withBallak("calm", 1, 5) { (p), _, b ->
+        b.npc.attack(p)
+        val hits = pummel(b, listOf(p), 400, hitting = false)
+        assertTrue(hits.size >= 198 && hits.none { it.second == 3 } && b.pools.isEmpty())
+        assertTrue(b.bar == 100, "the bar fills all the same: ${b.bar}")
+    }
+
+    /** It fills with anyone in the room, empties with nobody, and takes its share of all damage, swings or not. */
+    @Test fun bal_lak_s_defence_bar_fills_cuts_all_damage_and_empties_once_all_have_left() = withBallak("bar", 2, 5) { (p, q), d, b ->
+        assertEquals(setOf(p, q), b.watching, "both see it")
+        val from = b.bar
+        TestUtils.advanceTicks(40, false)
+        assertEquals(from + 20, b.bar, "one every two ticks")
+        fun lands(n: Int): Int { val was = b.npc.skills.lifepoints; b.npc.impactHandler.manualHit(p, n, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL); return was - b.npc.skills.lifepoints }
+        b.bar = 0; assertEquals(40, lands(40))
+        b.bar = 50; assertEquals(20, lands(40), "half at half a bar")
+        b.bar = 100; assertEquals(0, lands(40), "none at all at a full one")
+        // a real blow: nothing gets through, but it is paid for in full
+        val npc = b.npc
+        npc.skills.lifepoints = npc.skills.maximumLifepoints
+        val xp = p.skills.getExperience(Skills.HITPOINTS)
+        p.equipment.clear(); p.equipment.replace(Item(DungeonDrops.id("Primal 2h sword")), 3); p.properties.updateDefenceAnimation()
+        p.properties.combatPulse.attack(npc)
+        repeat(60) { p.skills.lifepoints = 5000; b.bar = 100; b.pools.clear(); TestUtils.advanceTicks(1, false) }
+        assertEquals(npc.skills.maximumLifepoints, npc.skills.lifepoints, "a full bar lets nothing through")
+        assertTrue(p.skills.getExperience(Skills.HITPOINTS) > xp, "the experience is for the blow")
+        repeat(60) { p.skills.lifepoints = 5000; b.bar = 0; b.pools.clear(); TestUtils.advanceTicks(1, false) }
+        assertTrue(npc.skills.lifepoints < npc.skills.maximumLifepoints, "an empty one does")
+        p.properties.combatPulse.stop(); npc.properties.combatPulse.stop()
+        // one leaves: it keeps filling; both: it empties
+        TestUtils.advanceTicks(3, false); b.pools.clear()
+        b.bar = 60
+        val out = d.map.tile(d.layout.start, 7, 7)
+        p.properties.teleportLocation = out
+        TestUtils.advanceTicks(20, false)
+        assertTrue(b.bar in 69..71, "one is still in: ${b.bar}")
+        assertEquals(setOf(q), b.watching)
+        q.properties.teleportLocation = out
+        TestUtils.advanceTicks(12, false)
+        assertTrue(b.watching.isEmpty())
+        q.properties.teleportLocation = tile(d, 8 to 4)
+        TestUtils.advanceTicks(2, false)
+        assertTrue(b.bar in 44..52, "two a tick with nobody in: ${b.bar}")
+    }
+
+    @Test fun bal_lak_s_pools_burn_drain_and_wear_his_bar() = withBallak("pools", 2, 5) { (p, q), d, b ->
+        val npc = b.npc
+        // his roar: three, on open tiles, a tick after
+        b.roar()
+        TestUtils.advanceTicks(2, false)
+        assertEquals(3, b.pools.size)
+        b.pools.keys.forEach { assertFalse(Bosses.beset(it)); assertEquals(npc.room, d.map.roomAt(it)) }
+        b.pools.clear()
+        // one under each corner of the floor: p on its edge, q two off
+        val c = tile(d, 3 to 3)
+        fun stand(x: Player, at: Pair<Int, Int>) { x.properties.teleportLocation = tile(d, at) }
+        stand(p, 4 to 4); stand(q, 5 to 3); TestUtils.advanceTicks(1, false)
+        npc.properties.teleportLocation = tile(d, 9 to 9); TestUtils.advanceTicks(1, false)
+        fun burn(): List<Int> {
+            b.pool(c); val out = ArrayList<Int>()
+            p.skills.setLevel(Skills.DEFENCE, 99); p.skills.prayerPoints = 99.0
+            repeat(24) { p.skills.lifepoints = 5000; q.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false); (5000 - p.skills.lifepoints).let { if (it > 0) out += it }; assertEquals(5000, q.skills.lifepoints, "two tiles off is safe") }
+            return out
+        }
+        val all = (1..12).map { b.bar = 50; burn().also { assertEquals(10, it.size, "ten times in its 20 ticks"); assertTrue(b.pools.isEmpty()); assertTrue(b.bar > 50, "far from him it wears nothing") } }
+        println("ballak's pools: $all")
+        assertEquals(89, p.skills.getLevel(Skills.DEFENCE)); assertEquals(89.0, p.skills.prayerPoints, 0.01)
+        assertTrue(all.all { it[0] in 3..5 } && all.flatten().max() in 10..11 && all.flatten().min() == 3, "3 at first, 11 at most")
+        assertTrue(all.sumOf { it.takeLast(3).sum() } > all.sumOf { it.take(3).sum() }, "the worse the longer")
+        // two over each other hurt twice
+        b.pool(tile(d, 3 to 4)); b.pool(c)
+        val twice = (1..5).map { lifePoints(p, 1) {} }.filter { it > 0 }
+        assertTrue(twice.size == 2 && twice.all { it >= 6 }, "two beats of two: $twice")
+        b.pools.clear()
+        // his bar: a pool he stands beside takes 30 in all, one a tile further none; two take 60
+        stand(p, 2 to 13); stand(q, 2 to 13); TestUtils.advanceTicks(1, false)
+        fun worn(vararg at: Pair<Int, Int>): Int { b.bar = 80; at.forEach { b.pool(tile(d, it)) }; return (1..24).sumOf { val was = b.bar; TestUtils.advanceTicks(1, false); maxOf(0, was - b.bar) } }
+        npc.properties.teleportLocation = tile(d, 6 to 6); TestUtils.advanceTicks(1, false)
+        assertEquals(30, worn(5 to 7), "beside him"); assertEquals(30, worn(8 to 8), "under him")
+        assertEquals(60, worn(5 to 7, 7 to 5), "both")
+        assertEquals(0, worn(4 to 7), "one too far")
+        assertFalse(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.HOOF_ROT), "solo only")
+    }
+
+    @Test fun luring_bal_lak_over_his_fumes_alone_is_a_task() = withBallak("rot", 1, 5) { (p), _, b ->
+        b.bar = 20; b.pool(b.npc.location); TestUtils.advanceTicks(4, false)
+        assertTrue(b.bar < 20)
+        assertTrue(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.HOOF_ROT))
+    }
+
+    /** Protect from Melee stops his hammers whole, Protect from Magic halves the skulls, nothing the clap. */
+    @Test fun bal_lak_s_hammers_are_prayed_away_his_skulls_in_part_and_the_clap_not() = withBallak("pray", 3, 11) { (p, q, r), d, b ->
+        val melee = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE; val magic = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC
+        fun pray(t: core.game.node.entity.player.link.prayer.PrayerType?) { p.prayer.reset(); p.skills.prayerPoints = 99.0; t?.let { p.prayer.toggle(it) } }
+        r.properties.teleportLocation = tile(d, 13 to 13)
+        p.properties.teleportLocation = tile(d, 8 to 7); q.properties.teleportLocation = tile(d, 7 to 7); TestUtils.advanceTicks(1, false)
+        assertTrue(b.inMelee(p) && b.inMelee(q) && !b.inMelee(r))
+        fun hits(n: Int, act: () -> Unit) = (1..n).map { b.injured.clear(); p.skills.prayerPoints = 99.0; lifePoints(p, 5, act) }
+        pray(null)
+        val bare = hits(150) { b.hammer(p) }
+        assertTrue(bare.max() in b.most + 1..2 * b.most, "two blows at times: ${bare.max()}")
+        pray(melee)
+        assertEquals(0, hits(40) { b.hammer(p) }.max())
+        pray(null)
+        val skull = hits(200) { b.skulls() }
+        val top = (b.most * 6 + 5) / 10
+        pray(magic)
+        val softened = hits(200) { b.skulls() }
+        println("ballak's hammers ${bare.max()}, skulls ${skull.max()} of $top, prayed ${softened.max()}")
+        assertTrue(skull.max() in top - 3..top && softened.max() in top / 2 - 2..(top + 1) / 2)
+        r.skills.lifepoints = 5000; q.skills.lifepoints = 5000
+        repeat(20) { b.skulls(); TestUtils.advanceTicks(5, false) }
+        assertTrue(r.skills.lifepoints < 5000 && q.skills.lifepoints < 5000, "at everyone")
+        pray(melee); r.skills.lifepoints = 5000; q.skills.lifepoints = 5000
+        val claps = hits(60) { b.clap() }
+        assertTrue(claps.max() in b.most + 1..2 * b.most, "two blows through prayer: ${claps.max()}")
+        assertTrue(q.skills.lifepoints < 5000, "all beside him"); assertEquals(5000, r.skills.lifepoints, "and nobody else")
+    }
+
+    @Test fun bal_lak_s_clap_keeps_protection_prayers_off_for_eight_ticks() = withBallak("off", 1, 11) { (p), d, b ->
+        val T = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE; val other = core.game.node.entity.player.link.prayer.PrayerType.STEEL_SKIN
+        p.properties.teleportLocation = tile(d, 8 to 7); TestUtils.advanceTicks(1, false)
+        repeat(5) {
+            p.prayer.reset(); p.skills.prayerPoints = 99.0
+            p.prayer.toggle(other); p.prayer.toggle(T)
+            assertTrue(p.prayer.get(other) && p.prayer.get(T))
+            do { p.skills.lifepoints = 5000; b.clap(); TestUtils.advanceTicks(1, false) } while (p.skills.lifepoints == 5000)
+            assertFalse(p.prayer.get(T)); assertTrue(p.prayer.get(other), "only the protection ones")
+            var off = 0
+            while (off < 30) { if (!p.prayer.get(T)) p.prayer.toggle(T); TestUtils.advanceTicks(1, false); if (p.prayer.get(T)) break; off++ }
+            assertTrue(off in 7..8, "back after $off")
+        }
+        assertTrue(b.injured.isEmpty())
+    }
+
+    @Test fun bal_lak_hammers_whoever_stays_under_him() = withBallak("under", 1, 11) { (p), _, b ->
+        p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE)
+        p.properties.teleportLocation = b.npc.location.transform(2, 2, 0)
+        val lost = (1..24).map { lifePoints(p, 1) {} }
+        println("under ballak: $lost")
+        assertTrue(lost.take(3).all { it == 0 }, "time to run through")
+        val hits = lost.filter { it > 0 }
+        assertTrue(hits.size in 5..6 && hits.all { it in b.most / 2 * 2..2 * b.most }, "$hits of ${b.most}")
+    }
+
+    /** He keeps to his first, turns on who fights him defensively, and goes back; and to another once his first is gone. */
+    @Test fun bal_lak_keeps_to_one_but_for_a_defensive_fighter() = withBallak("grudge", 3, 5) { (p, q, r), d, b ->
+        val npc = b.npc
+        npc.attack(p); pummel(b, listOf(p, q, r), 60)
+        assertEquals(p, b.target()); assertEquals(p, b.grudge)
+        fun style(x: Player, s: Int) { x.properties.attackStyle = core.game.node.entity.combat.equipment.WeaponInterface.AttackStyle(s, 0) }
+        style(q, 0); q.properties.combatPulse.attack(npc); pummel(b, listOf(p, q, r), 10)
+        assertEquals(p, b.target(), "an aggressive one does not draw him")
+        style(q, core.game.node.entity.combat.equipment.WeaponInterface.STYLE_DEFENSIVE); pummel(b, listOf(p, q, r), 3)
+        assertEquals(q, b.target(), "a defensive one does")
+        q.properties.combatPulse.stop(); pummel(b, listOf(p, q, r), 3)
+        assertEquals(p, b.target(), "and he goes back")
+        p.properties.teleportLocation = d.map.tile(d.layout.start, 7, 7); TestUtils.advanceTicks(2, false)
+        npc.attack(r); pummel(b, listOf(q, r), 6)
+        assertEquals(r, b.grudge); assertEquals(r, b.target())
+    }
+
+    @Test fun bal_lak_s_numbers_are_the_wiki_s_and_he_dies_clean() {
+        val defs = (0..13).map { core.cache.def.impl.NPCDefinition.forId(Dg.npc(10128) + it) }
+        assertEquals(listOf(91, 108, 127, 150, 174, 196, 228, 262, 301, 343, 388, 433, 487, 543), defs.map { it.combatLevel })
+        assertEquals(mapOf(127 to 17, 150 to 19, 388 to 27, 433 to 28), listOf(127, 150, 388, 433).associateWith { Ballak.most(it) })
+        assertTrue(defs.map { Ballak.most(it.combatLevel) }.zipWithNext().all { (a, b) -> a <= b })
+        for ((row, life) in listOf(2 to 290, 3 to 361, 7 to 748, 10 to 1113, 11 to 1420)) withBallak("num$row", 1, row) { (p), d, b ->
+            val npc = b.npc
+            assertEquals(life, npc.skills.maximumLifepoints); assertEquals(2, npc.properties.attackSpeed)
+            assertTrue(npc.isPoisonImmune)
+            b.pool(npc.location); npc.attack(p); b.bar = 0
+            npc.impactHandler.manualHit(p, 99999, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            TestUtils.advanceTicks(2, false)
+            assertTrue(b.watching.isEmpty() && b.pools.isEmpty() && b.injured.isEmpty(), "bar, pools and all go with him")
+            p.skills.lifepoints = 5000
+            TestUtils.advanceTicks(10, false)
+            assertEquals(5000, p.skills.lifepoints, "and he is done")
+            assertTrue(d.cleared)
+        }
     }
 }

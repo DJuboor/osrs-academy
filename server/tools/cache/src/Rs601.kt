@@ -186,6 +186,9 @@ val BULWARK_IDS = DUNGEONEERING_IDS.copy(models = 163160..163179, seqs = 14200..
 /** The hobgoblin geomancer's earth blast, 2010's new look of it: on him as he casts, in flight, where it lands. Only 634 has them. */
 val GEOMANCER_SPOTS_634: List<Int> = listOf(2715, 2720, 2725)
 val GEOMANCER_IDS = DUNGEONEERING_IDS.copy(models = 163140..163159, seqs = 14180..14199, spots = 3490..3499, framesets = 4750..4759, bases = 4340..4349, bass = IntRange.EMPTY)
+/** Bal'lak the Pummeller's pool of fumes, that bubbles every other tick (its silent twin 2588 is in [ABANDONED_SPOTS]), and the ball of fire in his hand as he casts. */
+val BALLAK_SPOTS: List<Int> = listOf(2587, 2589)
+val BALLAK_IDS = DUNGEONEERING_IDS.copy(models = 163220..163239, seqs = 14260..14279, spots = 3530..3539, framesets = 4790..4799, bases = 4380..4389, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -209,7 +212,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     ICY_BONES_SEQS.map { Rs575Seq(it, ICY_BONES_IDS, note = "Icy Bones") } + ICY_BONES_SPOTS.map { Rs575Spot(it, ICY_BONES_IDS, note = "Icy Bones") } +
     BEHEMOTH_LOCS.map { Rs575Loc(it, BEHEMOTH_IDS, note = "Gluttonous behemoth's second carcass") } +
     TOKASH_SPOTS.map { Rs575Spot(it, TOKASH_IDS, note = "To'Kash the Bloodchiller") } +
-    BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") }
+    BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") } +
+    BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
