@@ -736,7 +736,7 @@ def main() -> None:
             return main_page(guide_of, academy, len(snap), len(kpages), lambda t: t in text or t in redirects)
         if name in ("presets", "preset"):
             return preset_table(name, args)
-        return (gear.template(kpages, title_of)(name, args) or training.template(skilling, title_of)(name, args)
+        return (gear.template(kpages, title_of)(name, args) or training.template(skilling, title_of, kpages)(name, args)
                 or money.template(kpages)(name, args) or combat_table(name, args) or earn(name, args))
 
     ctx = Context(exists=lambda t: resolve(t) in text, data=data)

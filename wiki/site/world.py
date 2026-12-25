@@ -322,7 +322,75 @@ def minigame_points(d: dict, points: float) -> int:
     return math.floor(points * d["minigame_points"] + 0.5)
 
 
+# ---- how fast a skill trains: an action's odds, its ticks and its batch at this world's dials ----
+
+AXES = ((1, 1), (6, 2), (21, 4), (31, 5), (41, 6), (61, 7))  # Woodcutting level, SkillingTool's place of the best axe
+PICKAXES = ((1, 0.1), (6, 0.2), (21, 0.3), (31, 0.45), (41, 0.65))  # Mining level, the best pickaxe's ratio
+
+
+def _best(table: tuple, level: float) -> float:
+    return [v for lvl, v in table if lvl <= level][-1]
+
+
+def mining_swing(d: dict, authentic: float = 4) -> float:
+    """Ticks from one swing at a rock to the next: a script delayed n ticks runs on the tick after them (ScriptProcessor)."""
+    return (d["mining_ticks"] or authentic) + 1
+
+
+def pace(d: dict, kind: float, level: float, p: tuple) -> float:
+    """Base XP a tick at a level, the extras of a batch counted. kind and its numbers:
+    0 making: xp, ticks an action, 1 if the action batches, 1 if it follows the smithing speed dial
+    1 fishing (Fish.getSuccessChance): xp, level, chance at 1, chance at 99 for each fish of the spot, the highest level first;
+      one fish a catch on every world (FishingListener doesn't batch)
+    2 chopping (RandomFunction.getSkillSuccessChance): xp, the tree's low and high and what an axe's place adds to each
+    3 mining (MiningListener.checkReward): xp, the rock's level and rate"""
+    many, lucky = d["batch"], d["skill_success_multiplier"]
+    if kind == 0:
+        xp, ticks, batched, forge = p
+        return xp * (many if batched else 1) / ((d["smithing_ticks"] or ticks) if forge else ticks)
+    if kind == 1:
+        xp, left = 0.0, 1.0
+        for each, lvl, low, high in zip(p[::4], p[1::4], p[2::4], p[3::4]):
+            if lvl <= level:
+                chance = max(0.0, min(1.0, ((level - 1) * (high - low) / 98 + low) * lucky))
+                xp, left = xp + left * chance * each, left * (1 - chance)
+        return xp / (6 - left)  # the next try is 5 ticks after a miss, 6 after a catch
+    if kind == 2:
+        xp, low, high, more_low, more_high = p
+        axe = _best(AXES, level)
+        value = math.floor((low + axe * more_low) * (99 - level) / 98) + math.floor((high + axe * more_high) * (level - 1) / 98) + 1
+        chance = min(1.0, value / 256 * lucky)
+        return xp * many * chance / (3 + chance)  # the next swing is 3 ticks after a miss, 4 after a log
+    xp, lvl, hard = p
+    host, client = 100 * hard, (1 + level - lvl) * (1 + _best(PICKAXES, level)) * lucky
+    return xp * many * (client / host / 2 if client <= host else 1 - host / client / 2) / mining_swing(d)
+
+
+def short(x: float) -> str:
+    """An hourly figure to three places: 950, 27,300, 4.25M."""
+    if x >= 1_000_000:
+        return f"{float(f'{x / 1_000_000:.3g}'):g}M"
+    return f"{int(float(f'{x:.3g}')):,}"
+
+
+def train_hour(d: dict, slot: float, kind: float, lo: float, hi: float, *p: float) -> str:
+    """XP an hour without walking or banking, at the start and (where it grows) the end of a level range."""
+    a, b = (short(pace(d, kind, lvl, p) * rate(d, slot) * 3_600_000 / d["tick_ms"]) for lvl in (lo, max(lo, hi - 1)))
+    return a if a == b else f"{a} to {b}"
+
+
+def train_time(d: dict, slot: float, kind: float, lo: float, hi: float, *p: float) -> str:
+    """The time a level range takes at pace, without walking or banking."""
+    ticks = sum((xp_for_level(d, lvl + 1) - xp_for_level(d, lvl)) / (pace(d, kind, lvl, p) * rate(d, slot)) for lvl in range(int(lo), int(hi)))
+    s = ticks * d["tick_ms"] / 1000
+    return "under a minute" if s < 60 else duration(d, round(s / 60) * 60_000 / d["tick_ms"])
+
+
 FUNCS: dict[str, Callable[..., str]] = {
+    "train_hour": train_hour,
+    "train_time": train_time,
+    "mining_swing": lambda d, authentic=4: num(mining_swing(d, authentic)),
+    "kill_coins": lambda d: "on" if d["kill_coins"] else "off",
     "world_id": lambda d: str(d["world_id"]),
     "xp_multiplier": lambda d: num(d["xp_multiplier"]),
     "quest_xp_multiplier": lambda d: num(d["quest_xp_multiplier"]),

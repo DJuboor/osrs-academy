@@ -1,6 +1,7 @@
 """Training tables: walked distances when the planner found a route, an honest straight line when not."""
 
 
+import pytest
 
 import training  # noqa: E402
 import world  # noqa: E402
@@ -59,3 +60,27 @@ def test_best_picks_are_reachable_and_underground_rows_name_the_dungeon():
     # And a dungeon row says which dungeon, an unnamed attacker is left out
     assert training._place({"underground": True, "x": 2921, "y": 9757, "near": "Dark Wizards' Tower"}) == "Taverley Dungeon"
     assert "null" not in training._danger({"aggressive": [{"name": None, "level": 1}]}) and "None" not in training._danger({"aggressive": [{"name": None, "level": 1}]})
+
+
+ITEM = lambda slug, name, *made: {"kind": "item", "slug": slug, "name": name, "ids": [1], "facts": {"made": list(made)}}
+LEATHER = ITEM("leather", "Leather")
+GLOVES = ITEM("gloves", "Leather gloves", {"skill": "Crafting", "level": 1, "xp": 13.8, "amount": 1, "inputs": [{"item": "leather", "amount": 1}]})
+BODY = ITEM("body", "Leather body", {"skill": "Crafting", "level": 14, "xp": 25, "amount": 1, "inputs": [{"item": "leather", "amount": 2}]})
+STEP = ITEM("step", "Cut leather", {"skill": "Crafting", "level": 1, "xp": 0, "amount": 1, "inputs": [{"item": "leather", "amount": 1}]})
+
+
+def test_a_making_plan_takes_its_numbers_from_the_recipe_and_its_pace_from_the_world():
+    h = training.making_plan([LEATHER, GLOVES, BODY], None, "Crafting", ["1-14; Leather gloves; 5", "14-20; [[Some quest|a quest]]; 5; 100; nothing"])
+    assert '<a href="/w/Some_quest">a quest</a>' in h
+    # 2009's rates: 13.8 xp every 5 ticks of 600 ms, one at a time; Express makes a batch each time, five for one action's ticks
+    slow = {**world.DEFAULTS, "xp_multiplier": 1, "tick_ms": 600, "batch": 1}
+    assert "<td>16,600</td>" in world.fill(h, slow) and "<td>83,000</td>" not in world.fill(h, slow)
+    assert "<td>82,800</td>" in world.fill(h, {**slow, "batch": 5})
+    with pytest.raises(ValueError, match="needs Crafting 14"):
+        training.making_plan([LEATHER, BODY], None, "Crafting", ["1-14; Leather body; 5"])
+
+
+def test_products_leave_out_the_steps_that_pay_nothing():
+    h = training.products([LEATHER, GLOVES, BODY, STEP], None, "Crafting")
+    assert "Leather gloves" in h and "2 × " in h and "Cut leather" not in h
+    assert "gloves" not in training.products([LEATHER, GLOVES, BODY], None, "Crafting", "-gloves")

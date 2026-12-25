@@ -4,12 +4,18 @@ bank, furnace or range walked by the agents' planner, the Wilderness level and a
 
 The guides' numbers at the asking world's rates, stored as world.py formulas and filled in by serve.py: {{Training plan|Mining|1-25 Copper ore @Varrock|...}} (a row per level range),
 {{XP here|17.5}}, {{Actions to level|1|15|17.5}}, {{XP at level|50}} and {{Quest XP here|13750}} (quest and lamp rewards, paid as listed).
+
+{{Making plan|Smithing|18-33; Bronze platebody; 4|...}} is the same for making: a level range, what to make, the ticks an action takes, then
+for what is not a recipe of the store its XP and what it takes ("1-15; [[Logs]]; 2; 40; a [[tinderbox]]"). {{Products|Crafting|furnace}} lists every
+recipe of a skill (the second argument: words, one of which its name or ingredients hold; see products), {{Resources|Mining}} what a
+gathering skill gathers.
 """
 
 from __future__ import annotations
 
 import html
 import os
+import re
 
 from render import tile_link, url
 from world import SKILLS, formula
@@ -220,6 +226,29 @@ def _method(skilling: dict, skill: str, name: str) -> tuple[dict, dict] | None:
     return None
 
 
+# What the store leaves out of the odds world.pace works from, by the item gathered: a rock's rate (MiningNode), a tree's low and
+# high and what a better axe adds to each (WoodcuttingNode), a fish's level, chance at 1 and chance at 99 (Fish)
+ROCKS = {"Clay": 0.1, "Copper ore": 0.05, "Tin ore": 0.05, "Limestone": 0.2, "Iron ore": 0.2, "Silver ore": 0.3, "Coal": 0.4, "Gold ore": 0.6,
+         "Mithril ore": 0.7, "Adamantite ore": 0.85, "Runite ore": 0.95, "Uncut opal": 0.95}
+TREES = {"Logs": (64, 200, 32, 100), "Oak logs": (32, 100, 16, 50), "Willow logs": (16, 50, 8, 25), "Teak logs": (15, 46, 8, 23.5),
+         "Maple logs": (8, 25, 4, 12.5), "Mahogany logs": (8, 25, 4, 12.5), "Yew logs": (4, 12.5, 2, 6.25), "Magic logs": (2, 6, 1, 3)}
+FISH = {"Raw crayfish": (1, 0.15, 0.5), "Raw shrimps": (1, 0.191, 0.5), "Raw sardine": (5, 0.148, 0.374), "Raw herring": (10, 0.129, 0.504),
+        "Raw anchovies": (15, 0.098, 0.5), "Raw trout": (20, 0.246, 0.468), "Raw pike": (25, 0.14, 0.379), "Raw salmon": (30, 0.156, 0.378),
+        "Raw tuna": (35, 0.109, 0.205), "Raw lobster": (40, 0.16, 0.375), "Raw swordfish": (50, 0.105, 0.191), "Raw monkfish": (62, 0.293, 0.356),
+        "Raw karambwan": (65, 0.414, 0.629), "Raw shark": (76, 0.121, 0.16), "Raw cavefish": (85, 0.0, 0.13), "Raw rocktail": (90, -0.47, 0.13)}
+
+
+def _odds(skill: str, m: dict, f: dict) -> tuple[float, ...] | None:
+    """world.pace's kind and numbers for a method, None for one whose odds are not listed here."""
+    if skill == "Mining" and f["item"] in ROCKS:
+        return 3, f["xp"], f["level"], ROCKS[f["item"]]
+    if skill == "Woodcutting" and f["item"] in TREES:
+        return 2, f["xp"], *TREES[f["item"]]
+    if skill == "Fishing" and f["item"] in FISH:  # rainbow fish, big net fish: not with the usual bait, or not listed
+        return 1, *(n for x in sorted((x for x in m["fish"] if x["item"] in FISH), key=lambda x: -x["level"]) for n in (x["xp"], *FISH[x["item"]]))
+    return None
+
+
 def training_plan(skilling: dict, skill: str, rows: list[str]) -> str:
     """A row per level range the page recommends ("1-15 Copper ore @Varrock"): what it gives at this world's rates, how
     many it takes, and the place (the first whose name holds the text after @, else the safest nearest a bank)."""
@@ -238,8 +267,118 @@ def training_plan(skilling: dict, skill: str, rows: list[str]) -> str:
         if skill == "Fishing":
             what += f'<br><small>{html.escape(m["option"])}: {html.escape(m["tool"] or "")}{" and " + html.escape(m["bait"][0]) if m.get("bait") and m["bait"][0] else ""}</small>'
         slot = SKILLS.index(skill)  # the skill's own rate (skill_xp)
-        out.append([f"{lo}-{hi}", what, formula("xp_here", f["xp"], slot), formula("actions_to_level", lo, hi, f["xp"], slot), _where(s), _walk(s.get("bank")), _danger(s)])
-    return _table(["Levels", "Train on", "XP each here", "How many", "Where", "Nearest bank", "Danger"], out)
+        odds = _odds(skill, m, f)
+        out.append([f"{lo}-{hi}", what, formula("xp_here", f["xp"], slot), formula("actions_to_level", lo, hi, f["xp"], slot),
+                    formula("train_hour", slot, odds[0], lo, hi, *odds[1:]) if odds else "—",
+                    formula("train_time", slot, odds[0], lo, hi, *odds[1:]) if odds else "—", _where(s), _walk(s.get("bank")), _danger(s)])
+    return _table(["Levels", "Train on", "XP each", "How many", "XP an hour", "Time", "Where", "Nearest bank", "Danger"], out)
+
+
+ONE_AT_A_TIME = {"Firemaking", "Runecrafting", "Construction", "Agility", "Thieving", "Farming", "Prayer"}  # skills whose actions never batch
+
+
+def _wiki(s: str) -> str:
+    """Plain words with [[links]] as HTML."""
+    out, at = [], 0
+    for m in re.finditer(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", s):
+        out += [html.escape(s[at:m.start()], quote=False), f'<a href="{url(m[1])}">{html.escape(m[2] or m[1])}</a>']
+        at = m.end()
+    return "".join(out) + html.escape(s[at:], quote=False)
+
+
+def _recipes(pages: list[dict], skill: str) -> list[tuple[dict, dict]]:
+    """(item, recipe) of everything a skill makes, by level then name."""
+    return sorted(((p, m) for p in pages if p.get("kind") == "item" for m in p["facts"].get("made", []) if m["skill"] == skill),
+                  key=lambda r: (r[1]["level"], r[0]["name"], r[0]["slug"]))
+
+
+class Things:
+    """The store's things by slug, named and linked as the wiki has them."""
+    def __init__(self, pages: list[dict], title_of: dict | None):
+        self.by_slug, self.title_of = {p["slug"]: p for p in pages}, title_of or {}
+
+    def link(self, slug: str, icon: bool = False) -> str:
+        p = self.by_slug.get(slug)
+        name = p["name"] if p else slug.split("/")[-1].replace("-", " ")
+        img = _icon(p["ids"][0]) if icon and p and p.get("ids") else ""
+        return f'{img}<a href="{url(self.title_of.get(slug, name))}">{html.escape(name)}</a>'
+
+    def takes(self, m: dict, times: int = 1) -> str:
+        return ", ".join((f'{i["amount"] * times:,} × ' if i["amount"] * times > 1 else "") + self.link(i["item"]) for i in m["inputs"])
+
+
+def making_plan(pages: list[dict], title_of: dict | None, skill: str, rows: list[str]) -> str:
+    """A row per level range the page recommends: what one takes, its XP, how many, and the pace at this world's dials."""
+    things, slot, out, recipes = Things(pages, title_of), SKILLS.index(skill), [], _recipes(pages, skill)
+    for spec in rows:
+        rng, what, ticks, *own = [x.strip() for x in spec.split(";")]
+        lo, hi = (int(x) for x in rng.split("-"))
+        if own:
+            xp, takes, label = float(own[0]), _wiki(own[1]) if len(own) > 1 else "—", _wiki(what)
+        else:
+            what, _, n = what.partition(" x")  # "Rune arrow x15": an action makes fifteen
+            times = int(n or 1)
+            found = next(((p, m) for p, m in recipes if p["name"].lower() == what.lower()), None)
+            if not found:
+                raise ValueError(f"Making plan: no {skill} recipe for {what!r}")
+            p, m = found
+            if m["level"] > lo:
+                raise ValueError(f"Making plan: {what} needs {skill} {m['level']}, not {lo}")
+            xp, takes = round(m["xp"] * times, 1), things.takes(m, times)
+            label = things.link(p["slug"], icon=True) + (f' ×{m["amount"] * times}' if m["amount"] * times > 1 else "")
+        pace = (0, lo, hi, xp, float(ticks), int(skill not in ONE_AT_A_TIME), int(skill == "Smithing"))
+        out.append([f"{lo}-{hi}", label, takes, formula("xp_here", xp, slot), formula("actions_to_level", lo, hi, xp, slot),
+                    formula("train_hour", slot, *pace), formula("train_time", slot, *pace)])
+    return _table(["Levels", "Make" if skill not in ONE_AT_A_TIME else "Do", "Each takes", "XP each", "How many", "XP an hour", "Time"], out)
+
+
+def products(pages: list[dict], title_of: dict | None, skill: str, words: str = "") -> str:
+    """What a skill makes, at any level: the level, the item, its XP and what it takes. A step that pays nothing is left out, and the ways of
+    making one thing share a row. "at:range" asks for a station, "-mix" leaves a word out."""
+    things, slot = Things(pages, title_of), SKILLS.index(skill)
+    want = [w.strip().lower() for w in words.split(",") if w.strip()]
+    without, at = [w[1:] for w in want if w[0] == "-"], [w[3:] for w in want if w.startswith("at:")]
+    has = [w for w in want if w[0] != "-" and not w.startswith("at:")]
+    made: dict[tuple, dict] = {}
+    for p, m in _recipes(pages, skill):
+        names = [things.by_slug[i["item"]]["name"] for i in m["inputs"] if i["item"] in things.by_slug]
+        text, station = " | ".join([p["name"], *names]).lower(), m.get("station") or ""
+        if not m["xp"] or any(w in text for w in without) or at and station not in at or has and not any(w in text for w in has):
+            continue
+        row = made.setdefault((re.sub(r"\s*\(\d\)$", "", p["name"]), m["level"], m["xp"]), {"p": p, "m": m, "station": station, "takes": []})
+        takes = things.takes(m)
+        if re.sub(r"\(\d\)", "", takes) not in [re.sub(r"\(\d\)", "", t) for t in row["takes"]]:
+            row["takes"].append(takes)
+    if not made:
+        raise ValueError(f"Products: no {skill} recipe has {words!r}")
+    rows = [[str(level), things.link(r["p"]["slug"], icon=True) + (f' ×{r["m"]["amount"]}' if r["m"]["amount"] > 1 else ""),
+             formula("xp_here", xp, slot), " <i>or</i> ".join(r["takes"][:3]) or "—", html.escape(r["station"]) or "—"]
+            for (_, level, xp), r in made.items()]
+    head, shown = ["Level", "Makes", "XP", "Takes", "At"], 15
+    if len({r[4] for r in rows}) == 1:
+        head, rows = head[:4], [r[:4] for r in rows]
+    if len(rows) <= shown + 5:
+        return _table(head, rows)
+    return _table(head, rows[:shown]) + f"<details><summary>{len(rows) - shown} more, level {rows[shown][0]} up</summary>{_table(head, rows[shown:])}</details>"
+
+
+def resources(skilling: dict, skill: str) -> str:
+    """What a gathering skill gathers: level, XP and, for fishing, the tool and bait."""
+    slot, rows, seen = SKILLS.index(skill), [], set()
+    for m in skilling.get(skill, []):
+        for f in m["fish"] if skill == "Fishing" else [m]:
+            if f["item"] in seen or not f["item"] or not f["xp"]:
+                continue
+            seen.add(f["item"])
+            tool = [_link(t) for t in [m.get("tool"), *(m.get("bait") or [])[:1]] if t] if skill == "Fishing" else []
+            rows.append((f["level"], [str(f["level"]), f'{_icon(f["itemId"])}{_link(f["item"])}', formula("xp_here", f["xp"], slot)] + ([", ".join(tool) or "—"] if skill == "Fishing" else [])
+                         + [str(sum(s.get("count", 1) for s in m["sites"])) if m["sites"] else "none placed"]))
+    rows.sort(key=lambda r: r[0])
+    return _table(["Level", "Gives", "XP"] + (["Needs"] if skill == "Fishing" else []) + ["In the world"], [r for _, r in rows])
+
+
+def _link(name: str) -> str:
+    return f'<a href="{url(name)}">{html.escape(name)}</a>'
 
 
 def _slot(rest: list[str]) -> list[int]:
@@ -250,11 +389,17 @@ def _slot(rest: list[str]) -> list[int]:
     return [SKILLS.index(names[0])] if names else []
 
 
-def template(skilling: dict, title_of: dict | None = None):
+def template(skilling: dict, title_of: dict | None = None, pages: list[dict] | None = None):
     """The ctx.data hook for render.Context."""
     def data(name: str, args: list[str]) -> str | None:
         if name == "training plan" and len(args) > 1:
             return training_plan(skilling, args[0].strip().capitalize(), args[1:])
+        if name == "making plan" and len(args) > 1:
+            return making_plan(pages or [], title_of, args[0].strip().capitalize(), args[1:])
+        if name == "products" and args:
+            return products(pages or [], title_of, args[0].strip().capitalize(), args[1] if len(args) > 1 else "")
+        if name == "resources" and args:
+            return resources(skilling, args[0].strip().capitalize())
         if name == "actions to level" and len(args) in (3, 4):  # a fourth: the skill, for its own rate (skill_xp)
             return formula("actions_to_level", int(args[0]), int(args[1]), float(args[2]), *_slot(args[3:]))
         if name == "xp here" and args:
