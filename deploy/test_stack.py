@@ -28,6 +28,8 @@ case "$2" in
   "cat "*/standby.id*) cat "$STUB/standby" 2>/dev/null ;;
   *MemAvailable*) cat "$STUB/avail" 2>/dev/null || echo 65536 ;;   # MiB available on the host
   "docker port "*) test -f "$STUB/wire" ;;   # the net container publishes the browser client's port (STUB/wire)
+  "echo yes"*) if [ -f "$STUB/lost" ]; then rm "$STUB/lost"; exit 255; fi   # the connection was lost at the last ask
+    echo yes; case "$2" in *"{{.State.Running}}"*) [ ! -f "$STUB/dead" ] && echo true || echo false ;; esac ;;
   *"{{.State.Running}}"*academy-express-server-1*) [ ! -f "$STUB/dead" ] && echo true || echo false ;;   # the running server is gone (STUB/dead)
   *"{{.State.Running}}"*) echo true ;;
   "cat "*/relay" "*) cat "$STUB/relay" 2>/dev/null || true ;;   # the world's relay, and a handover under way
@@ -35,7 +37,7 @@ case "$2" in
   *PASSAGE_PORT*) case "$2" in *server-1*) echo 17001 ;; *) echo 17002 ;; esac ;;
   *academy.held) [ ! -f "$STUB/unheld" ] ;;
   "curl "*handover*) ;;
-  "curl "*) sed -n 1p "$STUB/update"; [ "$(wc -l < "$STUB/update")" -lt 2 ] || sed -i.was 1d "$STUB/update" ;;   # GET /api/update: a line an ask, the last one from then on
+  "curl "*) sed -n 1p "$STUB/update"; ! sed -n 1p "$STUB/update" | grep -q LOST || touch "$STUB/lost"; [ "$(wc -l < "$STUB/update")" -lt 2 ] || sed -i.was 1d "$STUB/update" ;;   # GET /api/update: a line an ask, the last one from then on
   "date +%s") echo 1000 ;;
   *login-rsa.pem*) cat "$STUB/modulus" 2>/dev/null || true ;;   # the host's login key, once a test gives it one
   *"&& touch .built") echo "$1" >> "$STUB/built" ;;
@@ -513,6 +515,19 @@ def test_a_handover_cut_off_goes_on_and_nothing_else_starts_a_server_meanwhile(s
     (tmp_path / "stub/ssh.log").unlink()
     box = " | ".join(handover(stack, tmp_path, MOVING, DONE, ok=True)["box"])
     assert "-X POST" not in box and "docker rename c2 academy-express-server-1" in box
+
+
+def test_a_lost_connection_to_the_host_during_a_handover_removes_no_server(stack, tmp_path):
+    # Given players on both servers and a host that does not answer for a moment, twice
+    told = handover(stack, tmp_path, READY, MOVING, "LOST", MOVING, "LOST", DONE, ok=True)
+    # Then the move goes on and ends as any other
+    box = " | ".join(told["box"])
+    assert "docker rename c2 academy-express-server-1" in box and "docker rm -f c2" not in box and "docker start" not in box
+    # and one that does not answer at the start is left alone
+    (tmp_path / "stub/lost").touch()
+    (tmp_path / "stub/ssh.log").unlink()
+    told = handover(stack, tmp_path, READY)
+    assert "nothing touched" in told["out"] and not any("docker rm" in c or "docker update" in c for c in told["box"])
 
 
 def test_an_old_server_that_dies_on_its_way_leaves_the_world_to_the_next(stack, tmp_path):

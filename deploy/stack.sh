@@ -424,7 +424,7 @@ go_world() {
 # <world>/moving is there while players may be on both: nothing else starts, stops or removes a server of the world then
 # (up_world, health.sh), neither is brought back by Docker beside the other, and this command run again goes on from there
 handover_world() {
-  local w=$1 d=$data/$1 host id old port to s left="" said="" ans="" t0 moving
+  local w=$1 d=$data/$1 host id old port to s left="" said="" ans="" t0 moving both
   host=$(cfg host "$w"); old=academy-$w-server-1
   id=$(on "cat $d/standby.id 2>/dev/null || true")
   [ -n "$id" ] || { echo "handover: $w has no standby (stack.sh standby $w)"; exit 1; }
@@ -440,7 +440,9 @@ print("old" if "handover" not in d else h if h.startswith("failed") else h + " "
       ln -sfn builds/\$(docker inspect -f '{{.Config.Image}}' $old | cut -d: -f2) $data/current-$w; rm -f $d/standby.id $d/world.sum.next $d/moving" || true
     echo "handover: $w is not updated: $1. Its next server is removed; its server runs on with everyone on it"; exit 1
   }
-  moving=$(on "cat $d/moving 2>/dev/null || true")
+  # a host that does not answer says nothing of its servers: with players on both, a lost connection must remove neither
+  reached() { [ "$(on "echo yes" < /dev/null 2>/dev/null)" = yes ]; }
+  reached && moving=$(on "cat $d/moving 2>/dev/null || true") || { echo "handover: $w's host does not answer: nothing touched"; exit 1; }
   if [ -z "$moving" ]; then
     t0=$SECONDS
     until on "docker exec $id test -f /tmp/academy.held" 2>/dev/null; do
@@ -457,6 +459,7 @@ print("old" if "handover" not in d else h if h.startswith("failed") else h + " "
     # what it answers is what it says from now on: a call whose answer was lost has begun a move all the same
     t0=$SECONDS
     until s=$(state); [[ "$s" == moving* || "$s" == done* || "$s" == failed* ]]; do
+      reached || t0=$SECONDS
       [ $((SECONDS - t0)) -lt "${HANDOVER_ANSWER:-15}" ] || keep "its server did not begin the handover (${ans:-no answer})"
       sleep 1
     done
@@ -469,7 +472,8 @@ print("old" if "handover" not in d else h if h.startswith("failed") else h + " "
       failed*) keep "${s#failed: }" ;;
       moving*) [ "${s#moving }" = "$left" ] || [ -n "$left" -a $((SECONDS - said)) -lt 30 ] || { left=${s#moving }; said=$SECONDS; echo "handover: $w: $left still to go"; } ;;
       # the old server is gone, its players with it: the next one is the world's if it went on past its hold, else the old one comes back
-      *) if ! running "$old"; then
+      *) both=$(on "echo yes; docker inspect -f '{{.State.Running}}' $old 2>/dev/null || true" < /dev/null 2>/dev/null || true)
+         if [[ "$both" == yes* && "$both" != *true ]] && reached; then
            if running "$id" && on "docker logs $id 2>&1 | grep -q ' started in '"; then echo "handover: $w's old server stopped on its way: whoever was still on it logs in again"; break; fi
            keep "its server stopped"
          fi ;;
