@@ -1,4 +1,4 @@
-When your [[Hitpoints]] reach 0 you '''die'''. You wake up in a safe place with full health, and keep your 3 most valuable items. The rest waits in a gravestone where you fell, for a few minutes, so hurry back for it. If you are [[Skull|skulled]] or in the [[Wilderness]] there is no gravestone and you keep less.
+When your [[Hitpoints]] reach 0 you '''die'''. You wake up in a safe place with full health, and keep your 3 most valuable items. The rest waits in a gravestone where you fell, for a few minutes, so hurry back for it. In the [[Wilderness]] there is no gravestone: your things drop on the floor. If you are [[Skull|skulled]] there is none either, and you keep nothing.
 
 == What happens, step by step ==
 # You collapse. "Oh dear, you are dead!" A pile of [[bones]] drops where you died.

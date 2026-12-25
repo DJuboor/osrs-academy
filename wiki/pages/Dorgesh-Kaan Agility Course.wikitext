@@ -1,7 +1,7 @@
-The '''Dorgesh-Kaan Agility Course''' pays the most [[Agility]] experience of any course from level 70. It hangs over the [[Dorgesh-Kaan South Dungeon]]. You fetch parts from the old power station at one end for [[Turgall]] at the other, who pays you for each. You need 70 [[Agility]] and [[Death to the Dorgeshuun]]; the shorter grapple route also needs 70 [[Ranged]] and 70 [[Strength]].
+The '''Dorgesh-Kaan Agility Course''' is the course for level 70 [[Agility]] and over: a round trip pays more experience than a lap of any other. It hangs over the [[Dorgesh-Kaan South Dungeon]]. You fetch parts from the old power station at one end for [[Turgall]] at the other, who pays you for each. You need 70 [[Agility]] and [[Death to the Dorgeshuun]]; the shorter grapple route also needs 70 [[Ranged]] and 70 [[Strength]].
 
 == Getting there ==
-From the dungeon floor, the stairs at {{Tile|2716|5241|0}} climb onto the course at its north-east end; fairy ring AJQ is close by. Turgall stands a floor below the course's end (the stairs at {{Tile|2742|5237|0}}, and the old power station is down the stairs at the course's south-west end {{Tile|2702|5196|0}}.
+From the dungeon floor, the stairs at {{Tile|2716|5241|0}} climb onto the course at its north-east end; fairy ring AJQ is close by. Turgall stands a floor below the course's end (the stairs at {{Tile|2742|5237|0}}), and the old power station is down the stairs at the course's south-west end {{Tile|2702|5196|0}}.
 
 == Turgall's parts ==
 * Talk to Turgall and agree to help ("Okay!"): he gives you his '''spanner''' (again whenever you have none in your pack or bank) and names the two parts he needs now, one heavy and one delicate: a cog, lever or powerbox, and a capacitor, fuse or meter. He keeps asking for the same two until they come.

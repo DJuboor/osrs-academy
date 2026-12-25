@@ -1,4 +1,4 @@
-A '''Treasure Trail''' is a hunt that starts with a '''clue scroll'''. Each clue sends you somewhere to dig, search or do an emote. Solve them all and you get a casket of rewards: trimmed and gilded armour, god capes and pages, and other things you can't get any other way.
+A '''Treasure Trail''' is a hunt that starts with a '''clue scroll'''. Each clue sends you somewhere to dig, search or do an emote. Solve them all and you get a casket of rewards: trimmed and gilded armour, god capes and pages, and other rare clothes.
 
 * '''Have a clue?''' Find it in the [[Treasure Trails/Clue solutions|list of clue solutions]].
 * '''Want one?''' See [[#Getting a clue|Getting a clue]] and the [[Treasure Trails/Clue drops|monsters that drop them]].
