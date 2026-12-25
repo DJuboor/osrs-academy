@@ -8,6 +8,7 @@ import core.game.world.repository.Repository
 import platform.accounts.AccountEmail
 import platform.accounts.Characters
 import platform.accounts.LoginGuard
+import platform.accounts.Passkeys
 import platform.accounts.TwoFactor
 import platform.accounts.WebSessions
 import platform.agent.Agents
@@ -37,6 +38,9 @@ import java.util.concurrent.TimeUnit
  * and that person before being made more than a moderator. Wrong codes are counted ([TwoFactor.counted]). The host's
  * operator resets it (`just mod twofactor <name>`), and may require it of every staff account, moderators too
  * (`just mod twofactor_staff on`, [require]: off unless turned on).
+ *
+ * Passkeys ([Passkeys], [enter]): a staff account with two-factor on adds one in Security, past a code given within
+ * [FRESH_MS], and signs in to the website with it alone.
  *
  * Capacity ([capacity]): before the website asks the host agent (deploy/host/hostagent.py) to list, add, stop, start or
  * remove a world, it asks here: an owner with two-factor on, the change logged. The agent checks its own token and names.
@@ -68,7 +72,12 @@ object Staff {
         "controls" to Action(1, "This list: every staff and developer control and who may use it."),
         "verify" to Action(1, "Gives this sign-in's two-factor code, or a recovery code."),
         "totp_begin" to Action(1, "Starts two-factor for the signed-in account: its secret, shown once. From then every sign-in on a new computer asks for a code."),
-        "totp_confirm" to Action(1, "Turns two-factor on with the app's first code: ten recovery codes, shown once."))
+        "totp_confirm" to Action(1, "Turns two-factor on with the app's first code: ten recovery codes, shown once."),
+        "passkey_begin" to Action(1, "Starts adding a passkey for the signed-in account. Needs two-factor on, and a code when the sign-in's is over ten minutes old."),
+        "passkey_add" to Action(1, "Keeps the passkey the browser made: it signs in here in place of the password and the code."),
+        "passkey_remove" to Action(1, "Removes one of the signed-in account's passkeys."))
+    /** How long after a code or a passkey signed in a passkey may be added without another code. */
+    private const val FRESH_MS = 600_000L
     /** The portal's actions: the Player reports tab's too where world.player_reports is on, and the Players, Bot watch and Gold tabs' where world.staff_tools is. */
     val ACTIONS: Map<String, Action> get() = OWN + (if (ServerConstants.PLAYER_REPORTS) PlayerReports.ACTIONS else emptyMap()) + (if (StaffTools.on) StaffTools.ACTIONS else emptyMap())
     /** The least role each action needs. */
@@ -76,7 +85,7 @@ object Staff {
     /** What an owner or administrator who must turn two-factor on is still answered. */
     private val BEFORE = setOf("me", "totp_begin", "totp_confirm")
     /** The actions that read and write only the accounts' database, or wait on the game thread themselves: never run on it. */
-    val OFF_TICK = setOf("visitors", "account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm") + PlayerReports.ACTIONS.keys + StaffTools.ACTIONS.keys
+    val OFF_TICK = setOf("visitors", "account", "reset", "delete", "controls", "verify", "totp_begin", "totp_confirm", "passkey_begin", "passkey_add", "passkey_remove") + PlayerReports.ACTIONS.keys + StaffTools.ACTIONS.keys
     /** The host agent's operations the Worlds page asks for (deploy/host/hostagent.py). */
     private val CAPACITY = setOf("list", "add", "stop", "start", "remove")
     /** The log's actions that answer a report: one about its player after it was made closes it. */
@@ -174,7 +183,32 @@ object Staff {
         return try {
             200 to when (action) {
                 "me" -> mapOf("ok" to true, "name" to me, "role" to ROLES[role], "may" to MAY.filterValues { it <= role }.keys.toList(), "world" to GameWorld.settings?.worldId,
-                    "twofactor" to mapOf("on" to on, "required" to due, "recovery" to if (on) TwoFactor.left(me) else null))
+                    "twofactor" to mapOf("on" to on, "required" to due, "recovery" to if (on) TwoFactor.left(me) else null),
+                    "passkeys" to Passkeys.list(me).map { mapOf("id" to it.hash, "label" to it.label, "made" to it.made, "used" to it.used) })
+                "passkey_begin" -> {
+                    if (!on) refused("Turn two-factor on first: its codes are the way in without the passkey.")
+                    val site = Passkeys.site(s("site")) ?: refused("The website has no address of its own set: passkeys need one.")
+                    val kept = Passkeys.list(me)
+                    if (kept.size >= Passkeys.MOST) refused("At most ${Passkeys.MOST} passkeys: remove one first.")
+                    if (!TwoFactor.passed(session, me, TwoFactor.clock() + WebSessions.TTL_MS - FRESH_MS)) {
+                        if (s("code").isEmpty()) return 400 to mapOf("error" to "fresh")
+                        code(me, address) { TwoFactor.check(me, s("code")) }
+                        TwoFactor.pass(session, me)
+                    }
+                    mapOf("ok" to true, "challenge" to Passkeys.ask(me), "host" to site.host, "site" to ServerConstants.SERVER_NAME.ifEmpty { "Staff" }, "name" to me,
+                        "user" to Passkeys.text("staff:$me".toByteArray()), "have" to kept.map { it.id })
+                }
+                "passkey_add" -> {
+                    val site = Passkeys.site(s("site"))
+                    if (!on || site == null || !Passkeys.add(me, site, long(b, "id"), long(b, "client"), long(b, "data"), long(b, "key"), s("device"))) refused("That passkey was not taken: try again.")
+                    Moderation.record(by, "twofactor", me, 1, "added a passkey: ${s("device")}")
+                    done("Passkey added.")
+                }
+                "passkey_remove" -> {
+                    if (!Passkeys.remove(me, s("target"))) refused("No such passkey.")
+                    Moderation.record(by, "twofactor", me, 1, "removed a passkey")
+                    done("Passkey removed.")
+                }
                 "verify" -> {
                     if (!on) refused("Two-factor is not on for $me.")
                     if (code(me, address) { TwoFactor.check(me, s("code")) } == "recovery")
@@ -358,15 +392,34 @@ object Staff {
         return mapOf("ok" to true)
     }
 
+    /** A field of [b] a browser makes for a passkey, longer than a typed one. */
+    private fun long(b: Map<*, *>, k: String) = b[k]?.toString().orEmpty().take(2048)
+
+    /** Signing in with a passkey, before there is a sign-in: "passkey_ask" gives the challenge, "passkey_login" takes the
+     *  browser's answer to it and gives a website sign-in that has passed two-factor. Staff's only. */
+    fun enter(action: String, b: Map<*, *>, address: String): Pair<Int, Map<String, Any?>> {
+        val site = Passkeys.site(b["site"]?.toString().orEmpty()) ?: return 503 to mapOf("error" to "closed")
+        if (action == "passkey_ask") return 200 to mapOf("ok" to true, "challenge" to (Passkeys.ask() ?: return 503 to mapOf("error" to "closed")), "host" to site.host)
+        val account = Passkeys.check(site, long(b, "id"), long(b, "client"), long(b, "data"), long(b, "signature"))
+        if (account == null || role(account) == 0 || !TwoFactor.on(account)) {
+            Account.guesses.wrong(address)
+            return 401 to mapOf("error" to "passkey")
+        }
+        val session = WebSessions.issue(account) ?: return 503 to mapOf("error" to "closed")
+        TwoFactor.pass(session, account)
+        return 200 to mapOf("ok" to true, "name" to account, "session" to session)
+    }
+
     fun register() {
         Signup.guarded("/api/staff") { ex ->
             if (ex.requestMethod != "POST") return@guarded 404 to mapOf("error" to "not found")
             val b = Http.body(ex)
             val address = Signup.address(b["address"])
             if (Account.guesses.blocked(address)) return@guarded 429 to mapOf("error" to "limit")
+            val action = ex.requestURI.path.removePrefix("/api/staff/")
+            if (action == "passkey_ask" || action == "passkey_login") return@guarded enter(action, b, address)
             val account = WebSessions.account(b["session"]?.toString() ?: "")
                 ?: return@guarded (401 to mapOf<String, Any?>("error" to "session")).also { Account.guesses.wrong(address) }
-            val action = ex.requestURI.path.removePrefix("/api/staff/")
             if (action in OFF_TICK) act(account, action, b) else Agents.onGame { act(account, action, b) }.get(10, TimeUnit.SECONDS)
         }
     }

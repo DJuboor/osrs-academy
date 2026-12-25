@@ -318,12 +318,13 @@ object TwoFactor {
         }
     }
 
-    /** [account]'s two-factor goes: its secret, its recovery codes, its wrong codes and the sign-ins and computers that
-     *  passed it. False when it had none. */
+    /** [account]'s two-factor goes: its secret, its recovery codes, its wrong codes, its passkeys and the sign-ins and
+     *  computers that passed it. False when it had none. */
     fun reset(account: String): Boolean {
         val a = name(account)
         forgive(a)
         Computers.removeAll(a)
+        Passkeys.removeAll(a)
         return db { c ->
             for (t in listOf(CODES, PASSED, OFF)) c.prepareStatement("DELETE FROM $t WHERE account = ?").use { it.setString(1, a); it.executeUpdate() }
             c.prepareStatement("DELETE FROM $TABLE WHERE account = ?").use { it.setString(1, a); it.executeUpdate() } == 1
