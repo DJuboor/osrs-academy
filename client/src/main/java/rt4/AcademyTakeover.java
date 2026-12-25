@@ -92,9 +92,8 @@ final class AcademyTakeover {
 				AcademyRelaunch.options(), client, copy(client.getParentFile(), jar, sha), args);
 			Process p = process = new ProcessBuilder(command).directory(new File(System.getProperty("user.dir")))
 				.redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
-			AcademyRelaunch.Handoff h = window();
 			try (java.io.OutputStream in = p.getOutputStream()) {
-				in.write((server.getLocalPort() + " " + word + " " + AcademyHop.currentWorld() + " " + h.w + " " + h.h + "\n").getBytes(StandardCharsets.US_ASCII));
+				in.write((server.getLocalPort() + " " + word + " " + AcademyHop.currentWorld() + " " + GameShell.frameWidth + " " + GameShell.frameHeight + "\n").getBytes(StandardCharsets.US_ASCII));
 			}
 			try (Socket s = accept(server, p)) {
 				s.setSoTimeout(LOAD_MS);
@@ -214,9 +213,9 @@ final class AcademyTakeover {
 
 	private static volatile Socket parent; // the client in the game; null: this one was started by hand, or has taken over
 	private static DataOutputStream tell;
-	private static int world, width, height;
+	private static int world, width, height; // the game's picture: the window without its borders and the side panel
 	private static AcademyRelaunch.Handoff place;
-	private static boolean asked; // on the client's thread
+	private static boolean asked, shows; // on the client's thread: the character was asked for; this window goes to its place
 
 	/** The jar this client is, for its updates: client.jar when it runs from a copy. */
 	static File jar(File self) {
@@ -274,8 +273,11 @@ final class AcademyTakeover {
 		t.start();
 	}
 
-	/** Before the first window: off the screens, and never in front. */
+	/** Before the first window: off the screens, and never in front. On Linux minimised: a window manager there moves a window back onto the screen. */
 	static void hide(Frame f) {
+		if (System.getProperty("os.name", "").equals("Linux")) {
+			f.setExtendedState(Frame.ICONIFIED);
+		}
 		int left = 0;
 		for (java.awt.GraphicsDevice d : java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
 			left = Math.min(left, d.getDefaultConfiguration().getBounds().x);
@@ -284,9 +286,13 @@ final class AcademyTakeover {
 		f.setLocation(left - 4000, 0);
 	}
 
-	/** The hidden window at the other one's size, so that the game is laid out as it will be seen. */
+	/** The hidden window with the game's picture at the other one's size, whatever its own borders: another size once it stands there would blank the game to lay it out anew. */
 	static void size(Frame f) {
-		f.setSize(width, height);
+		java.awt.Insets in = f.getInsets();
+		java.awt.Dimension d = new java.awt.Dimension(width + in.left + in.right + GameShell.sidebarWidth, height + in.top + in.bottom);
+		if (!f.getSize().equals(d)) {
+			f.setSize(d);
+		}
 	}
 
 	private static void ask() {
@@ -309,12 +315,16 @@ final class AcademyTakeover {
 
 	/** Every frame, on the client's thread: once the game is drawn whole this window takes the other one's place. */
 	static void frame() {
+		if (waits() && !shows) {
+			size(GameShell.frame); // the side panel opens, and the borders are known, only after the window
+		}
 		if (!asked) {
 			return;
 		}
 		int state = client.gameState;
 		if (AcademyRejoin.drawn(state == 30 && InterfaceList.topLevelInterface != -1)) {
 			asked = false;
+			shows = true;
 			AcademyHandover.shown();
 			AcademyRejoin.uncoveredByPage();
 			Thread t = new Thread(AcademyTakeover::show, "academy-takeover");
@@ -353,12 +363,8 @@ final class AcademyTakeover {
 		}
 		f.setFocusableWindowState(true);
 		f.setBounds(new Rectangle(was.x, was.y, was.w + GameShell.sidebarWidth, was.h));
-		if (was.max) {
-			f.setExtendedState(Frame.MAXIMIZED_BOTH);
-		}
-		if (was.iconified) {
-			f.setExtendedState(f.getExtendedState() | Frame.ICONIFIED);
-		} else if (was.front) {
+		f.setExtendedState((was.max ? Frame.MAXIMIZED_BOTH : Frame.NORMAL) | (was.iconified ? Frame.ICONIFIED : 0));
+		if (was.front && !was.iconified) {
 			f.toFront();
 			GameShell.canvas.requestFocus();
 			if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.APP_REQUEST_FOREGROUND)) {
