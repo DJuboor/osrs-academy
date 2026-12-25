@@ -146,16 +146,16 @@ class StaffToolsTest {
     }
 
     @Test fun theBotWatchCanStartOffWhereTheRestIsOn() {
-        val p = player("unwatched"); p.details.uid = 7001
+        val p = player("unwatched"); val uid = p.details.uid
         fun click() = BotWatch.seen(Packet.TrackingMouseClick(p, 200, 640, false, 20))
         ServerConstants.BOT_WATCH = false
         try {
             click()
-            assertEquals(0, BotWatch.hand(7001).recent(0).size, "nothing of a click is kept")
+            assertEquals(0, BotWatch.hand(uid).recent(0).size, "nothing of a click is kept")
             assertEquals(1, StaffTools.setting("gold"), "wealth is still recorded")
             StaffTools.choose(Moderation.By.OPERATOR, mapOf("bots" to 1)); click()
-            assertEquals(1, BotWatch.hand(7001).recent(0).size, "an owner turns it on")
-        } finally { ServerConstants.BOT_WATCH = true; BotWatch.forget(7001) }
+            assertEquals(1, BotWatch.hand(uid).recent(0).size, "an owner turns it on")
+        } finally { ServerConstants.BOT_WATCH = true; BotWatch.forget(uid) }
     }
 
     @Test fun anAdministratorReadsAnOwnerSetsAndNobodyElseIsLetIn() {
