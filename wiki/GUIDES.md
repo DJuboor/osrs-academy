@@ -2,7 +2,7 @@
 
 A step guide is a wiki page `wiki/pages/<Name>/Quick guide.wikitext` holding one `<questhelper>{json}</questhelper>`
 block. Three readers use the same block: the wiki draws it as a checklist (`guides.py`), the game's `quest_helper`
-tool answers from it for a player's actual state (`server/src/main/core/agent/QuestHelper.kt`), and the client draws
+tool answers from it for a player's actual state (`server/src/main/platform/agent/QuestHelper.kt`), and the client draws
 that answer as its quest helper. A script can run a guide step by step without reading its prose: `just wiki
 check` (the rules are `guides.validate`) fails on any step it could not.
 
