@@ -23,9 +23,11 @@ import java.util.stream.Collectors;
 /**
  * academy: the Fleet view's Command page, for more characters than its tiles hold: the surface map with a dot a
  * character, coloured by how it is (the world's /api/agents/mine/fleet), what needs its player on the left grouped by
- * cause with a button each, and every character by group on the right. A box dragged on the map, a dot, a name or a
- * group selects (Shift adds; 1-9 a group); the bar's orders go to the selected (/api/agents/mine/order). Nothing moves
- * a character but its player's order. The right button (or the arrows) moves the map, the wheel zooms it.
+ * cause with a button each, and every character by group on the right. The map is dragged (or the arrows move it) and
+ * the wheel or its buttons zoom it, out to the whole surface; All shows every character on it, and those in a place it
+ * does not have (an instance, another realm) stand in a strip in its corner. A dot, a name, a group or a box dragged with Shift
+ * selects (Shift adds; 1-9 a group); the bar's orders go to the selected (/api/agents/mine/order). Nothing moves a
+ * character but its player's order.
  */
 public final class AcademyFleetCommand {
 	/** One character as the feed gives it. */
@@ -67,8 +69,10 @@ public final class AcademyFleetCommand {
 		CYAN = 0x00ffff, GREY = 0x9f9f9f, DIM = 0xbfb8a6, LINE = 0x312a1b, LIGHT = 0x756b59;
 	/** What each need is worth: the first is the most urgent. */
 	private static final List<String> NEEDS = Arrays.asList("danger", "ask", "idle", "quiet");
-	/** The map's zooms, the world map's own that write its names. */
-	private static final float[] ZOOMS = {3F, 4F, 6F, 8F};
+	/** The map's zooms: the world map's own from 3 in, further out the whole of it made smaller (AcademyFleetOverview). */
+	static final float[] ZOOMS = {0.5F, 0.75F, 1F, 1.5F, 2F, 3F, 4F, 6F, 8F};
+	/** The zoom it opens at with no one on it, and the closest a press on a name goes in by itself. */
+	private static final int OPENS = 6, LOOKS = 7;
 	private static final String OTHERS = "Others";
 	private static final Map<String, String> KINDS = new HashMap<>();
 	private static final long POLL_MS = 1000, SAID_MS = 6000;
@@ -105,12 +109,13 @@ public final class AcademyFleetCommand {
 	/** The map's part of the area, its middle in the map's units and its zoom's place in ZOOMS. */
 	private static int[] map = new int[4];
 	private static double viewX, viewY;
-	private static int zoom = 1;
+	private static int zoom = OPENS;
 	private static boolean placed;
 	private static final List<Group> groups = new ArrayList<>();
 	/** The dots as drawn: {x, y} of each one's middle. */
 	private static final Map<String, int[]> dots = new LinkedHashMap<>();
-	private static int[] drag, pan;
+	/** A box's corner; where the button that moves the map was last; where the left one went down, until it has moved. */
+	private static int[] drag, pan, press;
 	private static boolean sending;
 	/** What the text box is for: "tell", "group", or null (shut); whom it goes to and its words over the field. */
 	private static String entry, entryHead;
@@ -138,7 +143,7 @@ public final class AcademyFleetCommand {
 		entry = null;
 		text.setLength(0);
 		sending = false;
-		drag = pan = null;
+		drag = pan = press = null;
 	}
 
 	/** The driver's feed as given; null: the world's again. */
@@ -375,6 +380,8 @@ public final class AcademyFleetCommand {
 		AcademyFleet.map(m, (int) viewX, (int) viewY, ZOOMS[zoom], true);
 		dots(all);
 		labels();
+		away(all);
+		zooms(all);
 		if (drag != null) {
 			int mx = Mouse.lastMouseX, my = Mouse.lastMouseY, l = Math.min(drag[0], mx), t = Math.min(drag[1], my);
 			AcademyFleet.alpha(l, t, Math.abs(mx - drag[0]), Math.abs(my - drag[1]), WHITE, 50);
@@ -412,14 +419,25 @@ public final class AcademyFleetCommand {
 		placed = true;
 	}
 
+	/** The furthest zoom worth having in map area [m]: the first that shows all of a map w by h. */
+	static int least(int[] m, int w, int h) {
+		for (int i = ZOOMS.length - 1; i > 0; i--) {
+			if (w * ZOOMS[i] / 2 <= m[2] && h * ZOOMS[i] / 2 <= m[3]) {
+				return i;
+			}
+		}
+		return 0;
+	}
+
 	/** The map centred over points [at] (map units), as close as shows them all; too far apart, over their middle one. */
 	private static void over(List<int[]> at) {
 		int covered = needsShown(map[2] + rosterW < 900) ? NEEDS_W + 8 : 0, room = map[2] - covered; // "Needs you" lies over the left
 		int l = at.stream().mapToInt(p -> p[0]).min().getAsInt(), r = at.stream().mapToInt(p -> p[0]).max().getAsInt();
 		int t = at.stream().mapToInt(p -> p[1]).min().getAsInt(), b = at.stream().mapToInt(p -> p[1]).max().getAsInt();
-		zoom = 0;
-		for (int i = ZOOMS.length - 1; i > 0; i--) {
-			if ((r - l + 40) * ZOOMS[i] / 2 <= room && (b - t + 40) * ZOOMS[i] / 2 <= map[3]) {
+		int least = least(map, WorldMap.width, WorldMap.length);
+		zoom = least;
+		for (int i = ZOOMS.length - 1; i > least; i--) {
+			if ((r - l + 40) * ZOOMS[i] / 2 + 30 <= room && (b - t + 40) * ZOOMS[i] / 2 + 30 <= map[3]) {
 				zoom = i;
 				break;
 			}
@@ -448,13 +466,56 @@ public final class AcademyFleetCommand {
 			if (p[0] < map[0] || p[0] >= map[0] + map[2] || p[1] < map[1] || p[1] >= map[1] + map[3]) {
 				continue; // off the map as it stands: no box catches it
 			}
-			dots.put(c.name, p);
-			boolean lit = selected.contains(c.name);
-			AcademyFleet.fill(p[0] - DOT / 2 - 1, p[1] - DOT / 2 - 1, DOT + 2, DOT + 2, lit ? WHITE : 0);
-			AcademyFleet.fill(p[0] - DOT / 2, p[1] - DOT / 2, DOT, DOT, colour(c));
-			if (lit) {
-				AcademyFleet.rect(p[0] - DOT / 2 - 2, p[1] - DOT / 2 - 2, DOT + 4, DOT + 4, WHITE);
-			}
+			dot(c, p);
+		}
+	}
+
+	private static void dot(Char c, int[] p) {
+		dots.put(c.name, p);
+		boolean lit = selected.contains(c.name);
+		AcademyFleet.fill(p[0] - DOT / 2 - 1, p[1] - DOT / 2 - 1, DOT + 2, DOT + 2, lit ? WHITE : 0);
+		AcademyFleet.fill(p[0] - DOT / 2, p[1] - DOT / 2, DOT, DOT, colour(c));
+		if (lit) {
+			AcademyFleet.rect(p[0] - DOT / 2 - 2, p[1] - DOT / 2 - 2, DOT + 4, DOT + 4, WHITE);
+		}
+	}
+
+	private static final int ZOOM_W = 34, AWAY_ROW = 12;
+
+	/** Those in a place the map does not have, in its corner: their dots under a line that selects them all. */
+	private static void away(List<Char> all) {
+		List<Char> off = all.stream().filter(c -> onMap(c) == null).collect(Collectors.toList());
+		Font f = Fonts.p12Full;
+		if (off.isEmpty() || f == null) {
+			return;
+		}
+		String title = "Not on the map: " + off.size();
+		int w = f.getStringWidth(JagString.of(title)) + 16, across = (w - 12) / (DOT + 4), rows = (off.size() + across - 1) / across, h = 24 + rows * AWAY_ROW + 4;
+		int x = map[0] + map[2] - w - 8, y = map[1] + map[3] - h - 8 - (bandY >= 0 ? 34 : 0);
+		int[] head = {x, y, w, 20};
+		AcademyFleet.alpha(x, y, w, h, 0, 170);
+		AcademyFleet.rect(x, y, w, h, over(head) ? WHITE : LIGHT);
+		f.renderLeft(JagString.of(title), x + 8, y + 15, WHITE, 0);
+		hit(head, () -> select(names(off)));
+		for (int i = 0; i < off.size(); i++) {
+			dot(off.get(i), new int[] {x + 12 + i % across * (DOT + 4), y + 28 + i / across * AWAY_ROW});
+		}
+	}
+
+	/** In, out and all of them, in the map's upper right corner. */
+	private static void zooms(List<Char> all) {
+		String[] names = {"+", "-", "All"};
+		for (int i = 0; i < names.length; i++) {
+			int k = i;
+			int[] r = {map[0] + map[2] - ZOOM_W - 8, map[1] + 8 + i * 28, ZOOM_W, 24};
+			button(r, names[i], false);
+			hit(r, () -> {
+				if (k < 2) {
+					zoomTo(zoom + (k == 0 ? 1 : -1), map[0] + map[2] / 2, map[1] + map[3] / 2);
+				} else {
+					placed = false;
+				}
+			});
 		}
 	}
 
@@ -632,7 +693,7 @@ public final class AcademyFleetCommand {
 		if (!at.isEmpty()) {
 			int was = zoom;
 			over(at);
-			zoom = Math.min(zoom, Math.max(was, 2)); // close enough to see them, not onto one tile
+			zoom = Math.min(zoom, Math.max(was, LOOKS)); // close enough to see them, not onto one tile
 		}
 	}
 
@@ -961,7 +1022,7 @@ public final class AcademyFleetCommand {
 		String t = said;
 		boolean news = t != null && System.currentTimeMillis() - saidAt < SAID_MS;
 		if (selected.isEmpty()) {
-			f.renderRight(JagString.of(fit(f, news ? t : "Drag a box on the map, or click a name", right - left - 10)), right - 10, y + 18, news ? WHITE : DIM, 0);
+			f.renderRight(JagString.of(fit(f, news ? t : "Click a name or a dot, or Shift+drag a box", right - left - 10)), right - 10, y + 18, news ? WHITE : DIM, 0);
 			return;
 		}
 		int gap = 5, total = Arrays.stream(ORDER_WS).sum() + gap * (ORDERS.length - 1);
@@ -1057,7 +1118,7 @@ public final class AcademyFleetCommand {
 		return -1;
 	}
 
-	/** A left press: a button, else on the map where to send, or a box begun. */
+	/** A left press: a button, else on the map a box begun (Shift), or what its letting go says ([drag]): the map moved, a dot, where to send. */
 	static void click(int x, int y) {
 		for (int i = 0; i < barBoxes.size(); i++) {
 			if (in(barBoxes.get(i), x, y)) {
@@ -1073,6 +1134,15 @@ public final class AcademyFleetCommand {
 		if (!in(map, x, y)) {
 			return;
 		}
+		if (shift() && !sending) {
+			drag = new int[] {x, y};
+		} else {
+			press = new int[] {x, y};
+		}
+	}
+
+	/** The left button went down and up on one place of the map. */
+	private static void pressed(int x, int y) {
 		if (sending) {
 			sending = false;
 			int[] u = unit(map, viewX, viewY, ZOOMS[zoom], x, y);
@@ -1082,7 +1152,12 @@ public final class AcademyFleetCommand {
 			});
 			return;
 		}
-		drag = new int[] {x, y};
+		String n = dotAt(x, y);
+		if (n != null) {
+			pick(n);
+		} else if (!shift()) {
+			selected.clear();
+		}
 	}
 
 	/** Whether the right button over x, y moves the map, not opens the game's menu. */
@@ -1097,17 +1172,22 @@ public final class AcademyFleetCommand {
 			int[] d = drag;
 			drag = null;
 			if (Math.abs(mx - d[0]) < 4 && Math.abs(my - d[1]) < 4) {
-				String n = dotAt(d[0], d[1]);
-				if (n != null) {
-					pick(n);
-				} else if (!shift()) {
-					selected.clear();
-				}
+				pressed(d[0], d[1]);
 			} else {
 				select(inBox(dots, d[0], d[1], mx, my));
 			}
 		}
-		if (Mouse.pressedButton == 2 && (pan != null || in(map, mx, my) && box(mx, my) < 0)) {
+		if (press != null) {
+			if (Math.abs(mx - press[0]) >= 4 || Math.abs(my - press[1]) >= 4) {
+				pan = press;
+				press = null;
+			} else if (Mouse.pressedButton != 1) {
+				int[] p = press;
+				press = null;
+				pressed(p[0], p[1]);
+			}
+		}
+		if (pan != null && Mouse.pressedButton != 0 || Mouse.pressedButton == 2 && in(map, mx, my) && box(mx, my) < 0) {
 			if (pan != null) {
 				move((pan[0] - mx) * 2 / ZOOMS[zoom], (pan[1] - my) * 2 / ZOOMS[zoom]);
 			}
@@ -1127,6 +1207,14 @@ public final class AcademyFleetCommand {
 		viewY = Math.max(0, Math.min(WorldMap.length, viewY + dy));
 	}
 
+	/** The map at ZOOMS[next], or as near it as there is, about the point x, y of the canvas. */
+	private static void zoomTo(int next, int x, int y) {
+		next = Math.max(least(map, WorldMap.width, WorldMap.length), Math.min(ZOOMS.length - 1, next));
+		double ox = (x - map[0] - map[2] / 2.0) * 2, oy = (y - map[1] - map[3] / 2.0) * 2;
+		move(ox / ZOOMS[zoom] - ox / ZOOMS[next], oy / ZOOMS[zoom] - oy / ZOOMS[next]);
+		zoom = next;
+	}
+
 	/** Over the list it scrolls; over the map it zooms about the mouse. */
 	static void wheel(int rotation) {
 		int mx = Mouse.lastMouseX, my = Mouse.lastMouseY;
@@ -1136,10 +1224,7 @@ public final class AcademyFleetCommand {
 		if (mx >= rosterX && my >= rosterY && my < rosterY + rosterH) {
 			scroll = Math.max(0, Math.min(Math.max(0, contentH - rosterH), scroll + rotation * 40));
 		} else if (in(map, mx, my)) {
-			int next = Math.max(0, Math.min(ZOOMS.length - 1, zoom - Integer.signum(rotation)));
-			double ox = (mx - map[0] - map[2] / 2.0) * 2, oy = (my - map[1] - map[3] / 2.0) * 2;
-			move(ox / ZOOMS[zoom] - ox / ZOOMS[next], oy / ZOOMS[zoom] - oy / ZOOMS[next]);
-			zoom = next;
+			zoomTo(zoom - Integer.signum(rotation), mx, my);
 		} else {
 			return;
 		}

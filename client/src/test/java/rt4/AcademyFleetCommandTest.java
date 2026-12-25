@@ -111,4 +111,19 @@ public class AcademyFleetCommandTest {
 			}
 		}
 	}
+
+	@Test
+	public void theMapGoesOutUntilAllOfItShows() {
+		int i = AcademyFleetCommand.least(new int[] {0, 0, 981, 719}, 1856, 1536);
+		float z = AcademyFleetCommand.ZOOMS[i];
+		assertTrue("all of it", 1856 * z / 2 <= 981 && 1536 * z / 2 <= 719);
+		assertTrue("and no further", 1536 * AcademyFleetCommand.ZOOMS[i + 1] / 2 > 719);
+		assertEquals("a small window: as far as there is", 0, AcademyFleetCommand.least(new int[] {0, 0, 300, 200}, 1856, 1536));
+	}
+
+	@Test
+	public void aPixelOfTheSmallerMapIsTheMeanOfItsTiles() {
+		int[] from = {0x000000, 0x0000FE, 0x100000, 0x100000, 0x00FE00, 0x000000, 0x100000, 0x100000};
+		assertArrayEquals(new int[] {0x003F3F, 0x100000}, AcademyFleetOverview.shrink(from, 4, 2, 2, 1));
+	}
 }

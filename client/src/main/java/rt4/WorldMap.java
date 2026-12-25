@@ -1906,6 +1906,9 @@ public class WorldMap {
 						font = font30;
 					}
 				}
+				if (zoom < 3.0F) { // academy: further out than the world map's window goes (AcademyFleetOverview): the kingdoms' names, nearer in the towns' too
+					font = labelSize == 2 ? zoom >= 1.5F ? font17 : zoom >= 1F ? font14 : font11 : labelSize == 1 && zoom >= 1.5F ? font11 : null;
+				}
 				if (labels.colors[i] != -1) {
 					color = labels.colors[i];
 				}
