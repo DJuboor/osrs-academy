@@ -728,6 +728,7 @@ internal class Rs575Porter(
                 1, 60 -> modelList(op, p, after = 0, ids, keep530 = ids.keep530)
                 127 -> op to b16(if (bas530) u16(p, 0).also { b -> check(ours(2, 32, b)?.contentEquals(file("bas/$b.dat")) == true) { "npc $n: its BAS $b is not 530's byte for byte" } } else bas(u16(p, 0), ids, basId, n))
                 106, 118 -> if (multiKept(p)) op to multi(p, op == 118) { npc(it, ids) } else null.also { notes += "npc $n: multinpc dropped (575's varbit/varp)" }
+                103 -> if (build == 634 && n in WALL_EYES_634) null else op to p // how fast it turns
                 134 -> if (build == 601 && n in AMBIENT_601) op to p else null // sounds: 575's ids
                 135, 136, 137 -> null // cursors: 575's ids
                 138, 140, 141, 142, 143, 155, in 158..168 -> null // 575's, 601's and 634's (tints, quest ids, flags), which 530's NpcType hasn't

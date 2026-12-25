@@ -39,8 +39,8 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     }
 
     // Stomp's model includes the portal behind it. Turning towards a fighter shows
-    // the back of the portal and hides the boss.
-    override fun face(entity: Entity?): Boolean = if (fight is Stomp && entity != null) false else super.face(entity)
+    // the back of the portal and hides the boss. An eye of World-gorger's is set in its wall.
+    override fun face(entity: Entity?): Boolean = if ((fight is Stomp || fight is FamishedEye) && entity != null) false else super.face(entity)
 
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: dragon(swing) ?: super.getSwingHandler(swing)
 
@@ -226,7 +226,7 @@ object Monsters {
         "Ice giant" to 5, "Fire giant" to 5, "Mercenary leader" to 5, "Gluttonous behemoth" to 5, "Warped Gulega" to 5,
         "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Rammernaut" to 6, "Dreadnaut" to 5,
         "Shadow-Forger Ihlakhizan" to 3, "Yk'Lagor the Thunderous" to 3, "Blink" to 3, "Astea Frostweb" to 5, "Necrolord" to 5,
-        "Hobgoblin Geomancer" to 5,
+        "Hobgoblin Geomancer" to 5, "World-gorger Shukarhazh" to 8,
     )
 
     /** Npc [name]'s ticks between swings, or null to keep its config's. */
@@ -251,13 +251,13 @@ object Monsters {
     /**
      * Our npcs by name, each with its definitions' (id, combat level), lowest first: 601's Dungeoneering npcs, shifted,
      * Occult's bosses and their summons, and Warped's bosses in their first look and its reborn mages and warriors, which only 634
-     * has (its names, some with a leading space, trimmed). World-gorger's other looks (by his open eyes),
+     * has (its names, some with a leading space, trimmed). World-gorger's looks with an eye shut,
      * Kal'Ger's (by weapon) and the Night-gazer's rejuvenated ones are their fights'. The gravecreeper's two lowest steps
      * are 634's npcs 532 and 533.
      */
     val byName: Map<String, List<Pair<Int, Int>>> by lazy {
         steps((Dg.npc(9711)..Dg.npc(11257)).filter { it !in NightGazer.REJUVENATED } + Dg.ported634(532..533) + Dg.ported634(11708..12088) +
-            Dg.ported634(12478..12492) + Dg.ported634(12737..12766) + Dg.ported634(12848..12862) + Dg.ported634(12865..12913) +
+            Dg.ported634(12493..12507) + Dg.ported634(12737..12766) + Dg.ported634(12848..12862) + Dg.ported634(12865..12913) +
             Dg.ported634(12941..12951))
     }
     private fun steps(ids: Iterable<Int>) = ids.mapNotNull { id -> NPCDefinition.forId(id)?.let { d -> d.name?.let { Triple(it.trim(), id, d.combatLevel) } } }

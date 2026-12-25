@@ -889,21 +889,277 @@ class DungeonWarpedBossesTest {
         }
     }
 
-    @Test fun world_gorger_s_eyes_cap_its_damage_and_close_instead_of_dying() = withBoss(Boss.WORLD_GORGER_SHUKARHAZH, "gorger") { p, _, f ->
-        val g = f as WorldGorger
-        assertEquals(3, g.eyes.size)
+    /** A party of 1 + [mates] in World-gorger's room of a floor 60, he at level [step] of his fifteen and quiet, the room turned [turns] times. */
+    private fun withGorger(tag: String, mates: Int = 0, turns: Int = 0, step: Int = 14, hard: Boolean = false, body: (List<Player>, Dungeon, WorldGorger) -> Unit) {
+        val settings = DungeonSettings(60, 1, DungeonSize.SMALL, 1 + mates, hard = hard)
+        fun turnsOf(seed: Long): Int {
+            val layout = DungeonGenerator.generate(Floors.rules(settings) { 99 }, seed)
+            return DungeonPlan.plan(layout, Floors.theme(60), Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }
+                .filter { it.kind != RoomKind.START || it.x == Floors.startColumn(settings.complexity) }, kotlin.random.Random(seed), Bosses.ROOMS[Boss.WORLD_GORGER_SHUKARHAZH]).getValue(layout.boss).turns
+        }
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(60, it) == Boss.WORLD_GORGER_SHUKARHAZH && turnsOf(it) == turns }
+        val ps = (0..mates).map { TestUtils.getMockPlayer("dgwg-$tag-$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0..6) p.skills.setStaticLevel(s, 99)
+                p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.updateCombatLevel()
+                p.setAttribute("allow_admin_aggression", true)
+                feed(p)
+            }
+            val d = Dungeon(settings, ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc634(WorldGorger.OPEN + step), old.location, d, old.room, true)
+            val g = WorldGorger(npc); npc.fight = g
+            old.fight!!.died(); old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false; npc.isWalks = false
+            ps.forEachIndexed { i, p -> p.properties.teleportLocation = d.map.tile(d.layout.boss, 6 + i, 2) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, g)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private val WorldGorger.watching get() = eyes.map { it.fight as FamishedEye }
+    /** Whoever hits [e] for all it has left. */
+    private fun shut(e: FamishedEye, p: Player) = e.npc.impactHandler.handleImpact(p, e.npc.skills.lifepoints, e.style)
+
+    @Test fun world_gorger_s_open_eyes_cap_what_he_takes_and_leave_him_no_defence() = withGorger("cap") { (p), _, g ->
+        fun bonus(i: Int) = g.npc.properties.bonuses[i]
+        fun look() = Dg.id634(g.npc.id)!! - 14
+        assertEquals(listOf(CombatStyle.MELEE, CombatStyle.RANGE, CombatStyle.MAGIC), g.watching.map { it.style })
+        assertEquals(WorldGorger.OPEN, look()); assertEquals(5, g.cap())
+        assertEquals(5, hit(g, p, CombatStyle.RANGE, 90).estimatedHit); assertEquals(3, hit(g, p, CombatStyle.RANGE, 3).estimatedHit)
+        assertEquals(listOf(-64, -64, 303, -64, -64), (5..9).map(::bonus))
+        val lp = g.npc.skills.maximumLifepoints - 40; g.npc.skills.lifepoints = lp
+        // each set of shut eyes, his body, its resistances (stab, magic, ranged) and the cap
+        val e = g.watching.associateBy { it.style }
+        val sets = listOf(listOf(CombatStyle.MELEE) to 12587, listOf(CombatStyle.RANGE) to 12553, listOf(CombatStyle.MAGIC) to 12677, listOf(CombatStyle.MELEE, CombatStyle.RANGE) to 12508,
+            listOf(CombatStyle.MELEE, CombatStyle.MAGIC) to 12478, listOf(CombatStyle.RANGE, CombatStyle.MAGIC) to 12647, CombatStyle.values().toList().take(3) to 12538)
+        for ((shut, body) in sets) {
+            shut.forEach { shut(e.getValue(it), p) }
+            TestUtils.advanceTicks(1, false)
+            assertEquals(WorldGorger.OPEN, look(), "his lids are still going down")
+            assertEquals(Dg.seq(WorldGorger.CLOSING[shut.sumOf(WorldGorger::bit) - 1]), g.npc.animator.animation.id)
+            TestUtils.advanceTicks(3, false)
+            assertEquals(body, look()); assertEquals(lp, g.npc.skills.lifepoints, "life points kept"); assertEquals("World-gorger Shukarhazh", g.npc.name); assertEquals(8, g.npc.properties.attackSpeed)
+            assertEquals(CombatStyle.MELEE in shut, bonus(5) > 300); assertEquals(CombatStyle.MAGIC in shut, bonus(8) > 200); assertEquals(CombatStyle.RANGE in shut, bonus(9) > 300)
+            assertEquals(if (shut.size == 1) 15 else null, g.cap())
+            assertEquals(if (shut.size == 1) 15 else 90, hit(g, p, CombatStyle.RANGE, 90).estimatedHit)
+            TestUtils.advanceTicks(FamishedEye.SHUT - 5, false)
+            assertEquals(shut.size, g.shut(), "all but thirty seconds")
+            TestUtils.advanceTicks(3, false)
+            assertEquals(0, g.shut()); assertEquals(WorldGorger.OPEN, look())
+            TestUtils.advanceTicks(4, false)
+        }
+        // whatever level: open always hit, shut hardly
+        p.equipment.replace(core.game.node.item.Item(4587), 3); p.skills.setStaticLevel(Skills.ATTACK, 99)
+        val melee = CombatStyle.MELEE.swingHandler
+        assertTrue(melee.hitChance(p, g.npc) > 0.99, "${melee.hitChance(p, g.npc)}")
+        shut(e.getValue(CombatStyle.MELEE), p); TestUtils.advanceTicks(4, false)
+        println("gorger: a scimitar's chance with the warrior's eye shut ${melee.hitChance(p, g.npc)}")
+        assertTrue(melee.hitChance(p, g.npc) < 0.1)
+    }
+
+    @Test fun world_gorger_s_eyes_shut_for_thirty_seconds_and_never_die() = withGorger("shut") { (p), _, g ->
+        p.properties.teleportLocation = g.dungeon.map.tile(g.npc.room, 2, 2)
+        val swap = core.game.world.update.flag.EntityFlag.TypeSwap
+        for (e in g.watching) {
+            assertEquals(135, e.npc.skills.maximumLifepoints); assertEquals(24, e.npc.properties.attackSpeed)
+            assertTrue(e.npc.isAttackable(p, e.style, false))
+            e.npc.impactHandler.handleImpact(p, 100, e.style); assertFalse(e.closed); assertEquals(35, e.npc.skills.lifepoints)
+            val impact = e.npc.impactHandler.handleImpact(p, 35, e.style)
+            assertEquals(35, impact.amount, "the whole hit shows"); assertTrue(e.closed); assertFalse(e.npc.isAttackable(p, e.style, false))
+            assertEquals(0, e.takes(50, null), "nothing more hurts it")
+            val from = core.api.getWorldTicks(); val spat = e.spat
+            TestUtils.advanceTicks(5, false)
+            assertEquals(Dg.npc634(FamishedEye.ENGORGED), e.npc.updateMasks.academySynced(swap))
+            while (e.closed) { feed(p); TestUtils.advanceTicks(1, false) }
+            assertEquals(50, core.api.getWorldTicks() - from, 1)
+            assertEquals(spat, e.spat, "none while it is shut")
+            assertTrue(e.npc.isActive); assertEquals(135, e.npc.skills.lifepoints); assertTrue(e.npc.isAttackable(p, e.style, false))
+            assertNull(e.npc.updateMasks.academySynced(swap))
+        }
+        // its own style always finds it, others seldom, crushing blows the most of them
+        p.equipment.replace(core.game.node.item.Item(4587), 3); TestUtils.advanceTicks(1, false)
+        val chance = g.watching.associate { it.style to CombatStyle.MELEE.swingHandler.hitChance(p, it.npc) }
+        println("gorger: a scimitar's chance on each eye $chance")
+        assertTrue(chance.getValue(CombatStyle.MELEE) > 0.99); assertTrue(chance.getValue(CombatStyle.MAGIC) < 0.15); assertTrue(chance.getValue(CombatStyle.RANGE) < 0.15)
+    }
+
+    @Test fun world_gorger_swings_his_tail_till_an_eye_shuts_and_then_casts_every_eight_ticks() {
+        for (step in listOf(0, 7, 14)) withGorger("rate$step", step = step) { (p), d, g ->
+            /** His attacks over [ticks], as the gaps between them and what each tick took off [p]. */
+            fun fight(ticks: Int, keepShut: CombatStyle?, x: Int, y: Int): Pair<Set<Int>, List<Int>> {
+                p.properties.teleportLocation = d.map.tile(d.layout.boss, x, y); TestUtils.advanceTicks(1, false)
+                g.npc.properties.combatPulse.stop(); g.done.clear()
+                keepShut?.let { shut(g.eye(it)!!, p); TestUtils.advanceTicks(4, false) }
+                g.npc.attack(p); g.done.clear()
+                val gaps = HashSet<Int>(); val hurt = ArrayList<Int>(); var last = -1; var was = 0
+                repeat(ticks) { t ->
+                    feed(p); keepShut?.let { s -> g.eye(s)!!.let { if (!it.closed) shut(it, p) } }
+                    val wasShut = g.shut() > 0
+                    TestUtils.advanceTicks(1, false); hurt += lost(p)
+                    val n = g.done.values.sum()
+                    if (n != was) { was = n; if (last >= 0) gaps += t - last; last = t; if (keepShut != null) assertTrue(wasShut) }
+                }
+                return gaps to hurt
+            }
+            // the eyes' balls out of the count: no ball does anything through this
+            p.prayer.toggle(PrayerType.PROTECT_FROM_MISSILES)
+            val (gaps, tail) = fight(1200, null, 4, 4)
+            println("gorger step $step, level ${g.npc.definition.combatLevel}, life ${g.npc.skills.maximumLifepoints}: tail ${g.done} gaps $gaps most ${tail.max()} of ${g.most}, ${tail.count { it > 0 }} hit, ${tail.sum()} in 1200 ticks")
+            assertEquals(setOf(CombatStyle.MELEE), g.done.keys.toSet()); assertEquals(setOf(8), gaps); assertTrue(tail.max() in g.most * 8 / 10..g.most)
+            val (gaps2, ball) = fight(1200, CombatStyle.MAGIC, 13, 2)
+            println("gorger step $step: magic ${g.done} gaps $gaps2 most ${ball.max()} of ${g.most}, ${ball.count { it > 0 }} hit, ${ball.sum()} in 1200 ticks")
+            assertEquals(setOf(CombatStyle.MAGIC), g.done.keys.toSet()); assertEquals(setOf(8), gaps2); assertTrue(ball.max() in g.most * 8 / 10..g.most)
+            p.prayer.reset(); p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+            g.watching.forEach { it.npc.clear() } // now nothing but him
+            g.done.clear()
+        }
+    }
+
+    @Test fun world_gorger_s_magic_is_softened_by_prayer_and_his_tail_stopped() = withGorger("pray") { (p), d, g ->
+        fun worst(style: CombatStyle): Int = (1..200).maxOf { _ ->
+            feed(p)
+            val s = BattleState(g.npc, p); s.style = style; s.estimatedHit = 50
+            p.getFormattedHitOf(s)
+        }
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+        assertEquals(30, worst(CombatStyle.MAGIC), "60% of 50"); assertEquals(50, worst(CombatStyle.MELEE))
+        p.prayer.reset(); feed(p); p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+        assertEquals(0, worst(CombatStyle.MELEE)); assertEquals(50, worst(CombatStyle.MAGIC))
+    }
+
+    /** What a hit of [s] comes to on this player. */
+    private fun Player.getFormattedHitOf(s: BattleState): Int {
+        val lp = skills.lifepoints
+        s.style!!.swingHandler.adjustBattleState(s.attacker!!, this, s)
+        return minOf(maxOf(0, s.estimatedHit), lp)
+    }
+
+    @Test fun world_gorger_s_eyes_spit_every_24_ticks_and_hit_three_by_three() = withGorger("spit", 1) { (p, q), d, g ->
+        val at = d.map.tile(d.layout.boss, 3, 3)
+        p.properties.teleportLocation = at; q.properties.teleportLocation = d.map.tile(d.layout.boss, 12, 3)
+        TestUtils.advanceTicks(1, false)
+        val times = g.watching.associateWith { ArrayList<Int>() }; val was = HashMap<FamishedEye, Int>(); val hurt = IntArray(2); var worst = 0
+        repeat(1200) { t ->
+            feed(p); feed(q); TestUtils.advanceTicks(1, false)
+            for (e in g.watching) if (e.spat != was.put(e, e.spat)) times.getValue(e) += t
+            hurt[0] += lost(p); hurt[1] += lost(q); worst = maxOf(worst, lost(p), lost(q))
+        }
+        println("gorger's eyes: ${times.values.map { l -> l.zipWithNext { a, b -> b - a }.toSet() }}, ${hurt.toList()} in 1200 ticks, most $worst")
+        for (l in times.values) { val gaps = l.drop(1).zipWithNext { a, b -> b - a }; assertTrue(gaps.isNotEmpty() && gaps.all { it == 24 }, "$gaps") }
+        val all = times.values.flatMap { it.drop(1) }.sorted().zipWithNext { a, b -> b - a }
+        assertTrue(all.drop(3).dropLast(3).all { it == 8 }, "one of them every eight: $all")
+        assertTrue(hurt.all { it > 0 }, "at either"); assertTrue(worst in 25..30)
+        // one ball, told to: who is beside is hurt too, who is two off or has stepped away or prays is not
+        g.watching.forEach { val f = FamishedEye::class.java.getDeclaredField("shotAt"); f.isAccessible = true; f.set(it, Int.MAX_VALUE) }
+        TestUtils.advanceTicks(5, false)
+        val e = g.eye(CombatStyle.RANGE)!!
+        fun ball(where: core.game.world.map.Location, mid: () -> Unit = {}): List<Int> {
+            p.properties.teleportLocation = at; q.properties.teleportLocation = where; TestUtils.advanceTicks(1, false); feed(p); feed(q)
+            e.shoot(p); assertEquals(at, e.falls)
+            TestUtils.advanceTicks(FamishedEye.LANDS - 2, false); mid(); TestUtils.advanceTicks(1, false); assertEquals(0, lost(p), "not yet"); TestUtils.advanceTicks(2, false)
+            assertNull(e.falls)
+            return listOf(lost(p), lost(q))
+        }
+        repeat(20) { assertTrue(ball(at.transform(1, 1, 0)).all { it in 7..30 }) }
+        assertEquals(0, ball(at.transform(2, 0, 0))[1])
+        assertEquals(0, ball(at.transform(1, 0, 0)) { p.properties.teleportLocation = at.transform(0, -2, 0) }[0])
         p.prayer.toggle(PrayerType.PROTECT_FROM_MISSILES)
-        assertEquals(50, hit(g, p, CombatStyle.RANGE, 900).estimatedHit, "all three open")
-        val mage = g.eye(CombatStyle.MAGIC)!!
-        assertEquals(20, hit(mage, p, CombatStyle.RANGE, 100).estimatedHit, "an eye takes a fifth from the other styles")
-        hit(mage, p, CombatStyle.MAGIC, mage.npc.skills.lifepoints + 10)
-        assertTrue(mage.closed); assertTrue(mage.npc.isActive)
-        assertEquals(150, hit(g, p, CombatStyle.RANGE, 2000).estimatedHit, "one closed")
-        assertEquals(10, hit(g, p, CombatStyle.MAGIC, 100).estimatedHit, "a closed eye's style does a tenth")
-        g.eye(CombatStyle.MELEE)!!.close()
-        assertEquals(2000, hit(g, p, CombatStyle.RANGE, 2000).estimatedHit, "two closed: no cap")
-        repeat(47) { TestUtils.advanceTicks(1, false) }
-        assertFalse(mage.closed, "it opens again")
+        repeat(5) { assertEquals(0, ball(at.transform(1, 0, 0))[0]) }
+    }
+
+    @Test fun world_gorger_crushes_whoever_is_under_him_once_a_swing_whatever_they_pray() = withGorger("under") { (p), _, g ->
+        g.watching.forEach { val f = FamishedEye::class.java.getDeclaredField("shotAt"); f.isAccessible = true; f.set(it, Int.MAX_VALUE) }
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+        p.properties.teleportLocation = g.npc.location.transform(2, 2, 0); TestUtils.advanceTicks(1, false)
+        val hits = (1..160).map { feed(p); TestUtils.advanceTicks(1, false); lost(p) }
+        assertEquals(20, hits.count { it > 0 }, 1); assertTrue(hits.max() <= g.most)
+    }
+
+    @Test fun world_gorger_stands_on_his_spot_and_his_eyes_look_in_from_their_walls_however_his_room_is_turned() {
+        for (turns in 0..3) withGorger("turn$turns", 0, turns) { (p), d, g ->
+            val n = g.npc; val base = d.map.roomBase(d.layout.boss); val s = n.size(); val spot = n.properties.spawnLocation
+            assertEquals(5, s); assertTrue((0 until s * s).none { Bosses.blocked(spot.transform(it % s, it / s, 0)) }, "on open floor")
+            for ((e, tile) in g.watching.zip(listOf(0 to 7, 7 to 15, 15 to 8))) {
+                val l = e.npc.location; assertEquals(d.map.tile(d.layout.boss, tile.first, tile.second), l)
+                // its model looks a quarter turn to the right of the way it faces
+                val inward = when { l.x == base.x -> 1 to 0; l.x == base.x + 15 -> -1 to 0; l.y == base.y -> 0 to 1; else -> 0 to -1 }
+                val f = e.npc.direction
+                assertEquals(inward, f.stepY to -f.stepX, "turned $turns, the ${e.style} eye")
+                val was = e.npc.direction; e.npc.attack(p); TestUtils.advanceTicks(2, false); assertEquals(was, e.npc.direction); assertNull(e.npc.properties.combatPulse.getVictim())
+            }
+            for ((dx, dy) in listOf(-3 to 2, s + 2 to 2, 2 to -3, 2 to s + 2)) {
+                n.isAggressive = false; n.properties.combatPulse.stop(); n.location = spot; g.done.clear()
+                val l = spot.transform(dx, dy, 0)
+                if (Bosses.blocked(l) || d.map.roomAt(l) != n.room) continue
+                p.properties.teleportLocation = l; TestUtils.advanceTicks(2, false)
+                n.isAggressive = true
+                repeat(60) { if (g.done.isEmpty()) { feed(p); TestUtils.advanceTicks(1, false) } }
+                assertTrue(g.done.isNotEmpty(), "turned $turns: he takes no notice of a player at $dx, $dy")
+            }
+        }
+    }
+
+    @Test fun world_gorger_s_eyes_can_be_hit_from_his_room_in_every_style_however_it_is_turned() {
+        for (turns in 0..3) withGorger("reach$turns", turns = turns) { (p), d, g ->
+            g.npc.isInvisible = true
+            for (e in g.watching) for ((style, weapon, ammo) in listOf(Triple(CombatStyle.MELEE, 4587, 0), Triple(CombatStyle.RANGE, 861, 892))) {
+                p.equipment.replace(core.game.node.item.Item(weapon), 3); p.equipment.replace(if (ammo > 0) core.game.node.item.Item(ammo, 1000) else null, 13)
+                p.properties.combatPulse.stop()
+                p.properties.teleportLocation = d.map.tile(d.layout.boss, 3, 3); TestUtils.advanceTicks(2, false)
+                val own = e.style == style
+                var ticks = 0
+                p.attack(e.npc)
+                while (ticks < 400 && !e.closed && e.npc.skills.lifepoints == e.npc.skills.maximumLifepoints) { feed(p); TestUtils.advanceTicks(1, false); ticks++; if (!p.properties.combatPulse.isAttacking) p.attack(e.npc) }
+                assertTrue(e.closed || e.npc.skills.lifepoints < e.npc.skills.maximumLifepoints, "turned $turns, the ${e.style} eye by $style from ${p.location}, eye at ${e.npc.location}, swinging ${p.properties.combatPulse.isAttacking}")
+                if (own) assertTrue(ticks < 40, "$ticks")
+                assertTrue(Bosses.blocked(e.npc.location), "nobody walks into the wall")
+            }
+        }
+    }
+
+    @Test fun world_gorger_falls_with_two_eyes_shut_and_his_eyes_go_with_him() = withGorger("kill", step = 9) { (p), d, g ->
+        p.equipment.replace(core.game.node.item.Item(4587), 3)
+        val worst = HashMap<Int, Int>(); val eyes = g.watching; var ticks = 0
+        while (ticks < 6000 && g.npc.isActive && g.npc.skills.lifepoints > 0) {
+            feed(p)
+            if (ticks == 600) shut(g.eye(CombatStyle.RANGE)!!, p)
+            if (ticks > 700) for (s in listOf(CombatStyle.RANGE, CombatStyle.MAGIC)) g.eye(s)!!.let { if (!it.closed) shut(it, p) }
+            if (p.properties.combatPulse.getVictim() !== g.npc) p.attack(g.npc)
+            val lp = g.npc.skills.lifepoints; val k = g.shut()
+            TestUtils.advanceTicks(1, false); ticks++
+            worst.merge(k, lp - g.npc.skills.lifepoints, ::maxOf)
+        }
+        TestUtils.advanceTicks(12, false)
+        println("gorger: killed in $ticks ticks, most by eyes shut $worst, ${g.done}, his eyes spat ${eyes.map { it.spat }}")
+        assertTrue(ticks < 6000); assertEquals(5, worst[0]); assertEquals(15, worst[1]); assertTrue(worst.getValue(2) > 15)
+        assertTrue(eyes.none { it.npc.isActive }); assertFalse(g.npc.isActive)
+    }
+
+    @Test fun world_gorger_heals_while_nobody_is_with_him_on_hard_mode_alone() {
+        for (hard in listOf(true, false)) withGorger("hard$hard", hard = hard) { (p), d, g ->
+            g.npc.skills.lifepoints = 100
+            TestUtils.advanceTicks(3, false); assertEquals(100, g.npc.skills.lifepoints, "someone is there")
+            p.properties.teleportLocation = d.home; TestUtils.advanceTicks(14, false)
+            assertEquals(if (hard) g.npc.skills.maximumLifepoints else 100, g.npc.skills.lifepoints)
+        }
+    }
+
+    @Test fun world_gorger_sounds_as_himself_and_the_smuggler_knows_him() = withGorger("known") { (p), d, g ->
+        assertTrue(Smuggler.advice(d)!!.startsWith("The World-gorger's strengths and weaknesses"))
+        for (a in listOf(14889, 14891, 14892, 14893, 14894)) assertTrue(MonsterSounds.voiced(Bosses.anim(a)), "$a")
+        assertEquals(Dg.seq(14889), g.npc.properties.defenceAnimation.id); assertEquals(Dg.seq(14891), g.npc.properties.deathAnimation.id)
+        assertEquals(3700, Dg.spot(2847)); assertEquals("The gaze of this seeker dissolves your innards.", g.npc.definition.examine)
+        // he says how his hide takes it once, till an eye changes
+        val f = WorldGorger::class.java.getDeclaredField("told").also { it.isAccessible = true }
+        @Suppress("UNCHECKED_CAST") val told = f.get(g) as Map<Player, Int>
+        assertNull(told[p]); hit(g, p, CombatStyle.MELEE, 3); assertEquals(0, told[p])
+        shut(g.eye(CombatStyle.RANGE)!!, p); hit(g, p, CombatStyle.MELEE, 3); assertEquals(2, told[p])
     }
 
     /**

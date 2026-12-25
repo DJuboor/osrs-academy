@@ -22,6 +22,8 @@ import core.game.node.entity.combat.CombatStyle
 import content.minigame.dungeoneering.Parties
 import content.minigame.dungeoneering.RuneboundBehemoth
 import content.minigame.dungeoneering.WarpedGulega
+import content.minigame.dungeoneering.WorldGorger
+import content.minigame.dungeoneering.FamishedEye
 import content.minigame.dungeoneering.YkLagor
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.WaitingRooms
@@ -182,7 +184,7 @@ object DaemonheimBots : PopulationController("dg") {
         if (person == null) { Parties.leave(p); bot.gamesPlayed++; return }
         if (bot.memory[FLOOR] !== d) { bot.memory[FLOOR] = d; bot.memory.remove(TAKEN); bot.memory.remove(LEFT); bot.memory.remove(TRIES); bot.memory.remove(CUT_AT); bot.memory.remove(HOMEWARD) }
         if (FloorEnd.ended(d)) { FloorEnd.choice(d, person.name)?.let { FloorEnd.choose(p, it) }; return }
-        if (hide(bot, d) || sidestep(bot, d)) return
+        if (hide(bot, d) || sidestep(bot, d) || dodge(bot, d)) return
         if (eat(bot)) return
         if (!bot.ready()) return
         val mine = d.map.roomAt(p.location) ?: return
@@ -200,7 +202,9 @@ object DaemonheimBots : PopulationController("dg") {
         if (target != null) {
             // together on one monster; what fell while the rest of the room stands is left for later
             val on = p.properties.combatPulse.getVictim()
-            if (!p.properties.combatPulse.isAttacking || on == null || on !is NPC || !on.isActive || on.skills.lifepoints <= 0) { bot.attack(target); bot.acted() }
+            // an eye of World-gorger's to shut comes before him
+            val eye = on !== target && (target as? DungeonMonster)?.fight is FamishedEye
+            if (eye || !p.properties.combatPulse.isAttacking || on == null || on !is NPC || !on.isActive || on.skills.lifepoints <= 0) { bot.attack(target); bot.acted() }
             return
         }
         if (left && p.properties.combatPulse.isAttacking) p.properties.combatPulse.stop()
@@ -353,6 +357,12 @@ object DaemonheimBots : PopulationController("dg") {
         val yk = (boss?.fight as? YkLagor)?.takeIf { it.channelling }
         val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { yk == null && (lord == null || archer && !lord.shielded(person)) }) }) + lord?.minions.orEmpty() + yk?.mages.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
         if (here.isEmpty()) return null
+        (boss?.fight as? WorldGorger)?.let { g ->
+            // an eye the person is at, or, while no eye is shut, the one a companion of another style than his can shut: his own style's is his to keep open
+            val at = person.properties.combatPulse.getVictim()
+            g.eyes.firstOrNull { it === at && (it.fight as? FamishedEye)?.closed == false }?.let { return it }
+            if (g.shut() == 0 && archer != archer(person)) g.eye(if (archer) CombatStyle.RANGE else CombatStyle.MELEE)?.let { return it.npc }
+        }
         return here.minByOrNull { n ->
             val at = n.properties.combatPulse.getVictim()
             val rank = if (person.properties.combatPulse.getVictim() === n) 0 else if (at === person) 1 else if (at is Player && at in d.players) 2 else 3
@@ -388,6 +398,27 @@ object DaemonheimBots : PopulationController("dg") {
         if (!p.walkingQueue.isMoving) bot.walkTo(to)
         return true
     }
+
+    /** A ball of one of World-gorger's eyes is coming down: out from under it. */
+    private fun dodge(bot: MinigameBot, d: Dungeon): Boolean {
+        val p = bot.player
+        val fight = d.bossMonster?.takeIf { it.isActive && d.map.roomAt(p.location) == it.room }?.fight as? WorldGorger ?: return false
+        fun under(l: Location) = fight.eyes.mapNotNull { (it.fight as? FamishedEye)?.falls }.any { maxOf(abs(l.x - it.x), abs(l.y - it.y)) <= 1 }
+        if (!under(p.location)) return false
+        if (p.properties.combatPulse.isAttacking) p.properties.combatPulse.stop()
+        bot.task = "stepping clear of an eye's ball"
+        // already on its way out; any other walk, after its monster, may lead back under
+        (bot.memory[CLEAR] as? Location)?.let { if (p.walkingQueue.isMoving && !under(it)) return true }
+        p.walkingQueue.reset()
+        val to = (-3..3).flatMap { x -> (-3..3).map { y -> p.location.transform(x, y, 0) } }
+            .filter { d.map.roomAt(it) == d.layout.boss && !under(it) && !Bosses.blocked(it) && Bosses.gap(fight.npc, it) > 0 }
+            .minByOrNull { it.getDistance(p.location) } ?: return false
+        bot.memory[CLEAR] = to
+        p.settings.isRunToggled = true
+        bot.walkTo(to)
+        return true
+    }
+    private const val CLEAR = "dg:clear"
 
     /** The runebound behemoth prays against the bot's own style: its crystal is put out, by the nearest companion who fights so. */
     private fun crystal(bot: MinigameBot, d: Dungeon, room: Int): Boolean {

@@ -244,6 +244,17 @@ val DREADNAUT_IDS = DUNGEONEERING_IDS.copy(models = 163520..163539, seqs = 14560
 /** Warped Gulega's: what flies up about it as its arms strike the floor (2877). 634's; the rest of its is in [WARPED_SEQS_634] and [WARPED_SPOTS_634]. */
 val GULEGA_SPOTS_634: List<Int> = listOf(2877)
 val GULEGA_IDS = DUNGEONEERING_IDS.copy(models = 163500..163519, seqs = 14540..14559, spots = 3670..3679, framesets = 4930..4939, bases = 4520..4529, bass = IntRange.EMPTY)
+/**
+ * World-gorger Shukarhazh's: the white ball of his magic (2847), which [WARPED_SPOTS_634] lacked between its start (2846) and its
+ * end (2848). 634's; the rest of his is in [WARPED_SEQS_634] and [WARPED_SPOTS_634].
+ */
+val WORLD_GORGER_SPOTS_634: List<Int> = listOf(2847)
+val WORLD_GORGER_IDS = DUNGEONEERING_IDS.copy(models = 163560..163579, seqs = 14600..14619, spots = 3700..3709, framesets = 4960..4969, bases = 4550..4559, bass = IntRange.EMPTY)
+/**
+ * His eyes in the walls, open and shut. 634 lets them not turn at all (opcode 103, 0), which 530's client takes for facing south: an
+ * eye in another wall than the west one showed its brick back. Without it they keep the way the server faces them.
+ */
+val WALL_EYES_634: Set<Int> = ((12436..12477) + (12523..12537) + (12568..12586) + (12602..12646) + (12662..12676) + (12692..12736)).toSet()
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -325,7 +336,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     RUNEBOUND_SPOTS_634.map { Rs575Spot(it, RUNEBOUND_IDS, note = "Runebound behemoth") } +
     FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } +
     DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") } +
-    GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") }
+    GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") } +
+    WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

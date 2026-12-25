@@ -92,7 +92,7 @@ object MonsterSounds {
         "Blink" to HUMAN, "Warped Gulega" to BEAST,
         "Dreadnaut" to s(9172, 9170, 9169), // the Rammernaut's, 634's, whom he was: his own (2965, 2975 and 2957) are recordings, which our client can't play
         "Hope devourer" to s(10079, 10094, 10096), // its own, 634's, which its animations carry: its tusks', its block's and its fall's
-        "World-gorger Shukarhazh" to DARK_BEAST,
+        "World-gorger Shukarhazh" to s(10133, 10122, 10124), // his own, 634's, which his animations carry: his tail's, his block's and his fall's
         "Kal'Ger the Warmonger" to BLACK_DEMON,
     )
 

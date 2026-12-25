@@ -1091,44 +1091,93 @@ class HopeDevourer(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * World-gorger Shukarhazh (wiki): melee with its tail (rarely, with more than one player in the room), magic partly
- * blocked by prayer, and a stomp on whoever moves under it; three famished eyes in the walls (warrior, ranger, mage)
- * fire a splashing ranged ball, stopped whole by Protect from Missiles. While all three eyes are open its damage taken
- * is capped (about 50), one closed raises the cap (150), two lift it. An eye is weak to its own style; hurt enough it
- * closes, and opens again some time later ("The creature shifts, and one of its many eyes opens."). A closed eye makes
- * the body almost immune to that eye's style. The fan server's: the caps 500 and 1500 (its life points are tenths; ours
- * are hitpoints, so the wiki's 50 and 150); a closed eye's style does a tenth on the body; an eye takes a fifth from the others; it
- * stays closed 45 ticks; its ball lands on a 3 by 3 two ticks after it fires, for 25% to 100% of its max hit, its first
- * 5 to 15 ticks into the fight and then every 5 to 35. Ours: its magic through prayer at 60%; which eye stands in which
- * wall is the fan server's.
+ * World-gorger Shukarhazh (floors 48 to 60), as Jagex's files of 2010, 2011 and 2013, the wiki of 2010 to 2012 (its best-tested account,
+ * 2012-05), pictures of 2011-09 and 2012-04, Tip.It, and a live-game bot of 2011 to 2013 have him. Three famished eyes look in from the walls, the
+ * mage's, the warrior's and the ranger's, and he has the same three on his body ("The creature shifts, and one of its many eyes opens").
+ * - What an open eye sees by, he has no defence to at all but against crushing blows (Jagex's parameters 5 to 9: -64, and 115 to 363 once it is shut),
+ *   but with all three open no hit does more than 5, with one shut no more than 15 (2011's 50 and 150); with two shut there is no cap. All three shut, he
+ *   resists everything. He tells whoever hits him by how much.
+ * - Eight ticks between his attacks (parameter 14): his tail, in melee, while no eye is shut; a white ball of magic, that Protect from Magic
+ *   only softens, while one is (2012-05, and the wiki's since). Whoever stands under him is crushed, whatever they pray.
+ * - Jagex's files have a body for each set of open eyes and an animation for each set that shuts or opens; [look] is which.
+ * A fan server's: that prayer leaves 60% of his magic. Ours: his highest hits ([MOST]; "450-989" of the old life points on the wiki of 2012, no
+ * level named), and that he says how his hide takes it once to each fighter till an eye changes. 2012's edits that a shut eye makes him hit
+ * harder in its style name no figure, and Jagex's strength bonuses are the same on all eight bodies: left out.
  */
 class WorldGorger(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14892)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14893), Bosses.gfx(2846), Bosses.gfx(2848)),
-    )
+    private val step = OccultBosses.step(npc.id, OPEN)
+    /** How often he has attacked in each style. */
+    val done = EnumMap<CombatStyle, Int>(CombatStyle::class.java)
+    /** His highest hit, in either style. */
+    val most = MOST[step]
+    /** Whom he has told how well they hit him, and with which eyes shut. */
+    private val told = HashMap<Player, Int>()
+    /** The eyes shut ([bit]s) as his body last heard of it, and the tick his lids are down and he takes that look. */
+    private var heard = 0
+    private var lookAt = -1
+    private var stompAt = 0
     val eyes = ArrayList<DungeonMonster>()
 
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Dg.seq(14892), Animator.Priority.HIGH)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Animation(Dg.seq(14893), Animator.Priority.HIGH), Graphics(Dg.spot(2846), 100), Graphics(Dg.spot(2848), 100),
+            Projectile.create(null as Entity?, null, BALL, 60, 36, 41, 0)),
+    ) {
+        /** His tail takes him up to his victim, his magic reaches all his room. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? = when {
+            shut() == 0 -> CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            dungeon.map.roomAt(victim.location) == npc.room && isProjectileClipped(entity, victim, false) -> isAttackable(entity, victim)
+            else -> InteractionType.NO_INTERACT
+        }
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            next = attacks[if (shut() == 0) 0 else 1]
+            done.merge(next.style, 1, Int::plus)
+            return super.swing(entity, victim, state)
+        }
+    }
+
     override fun spawned() {
-        val level = dungeon.monsterLevel * 3 / 2
-        for ((i, t) in EYES.withIndex()) {
-            val (first, n) = FAMILIES[i]
-            val ids = (first until first + n).map { Dg.npc634(it) }
-            val id = ids.lastOrNull { NPCDefinition.forId(it).combatLevel <= level } ?: ids.first()
-            eyes += DungeonMonster(id, dungeon.map.tile(npc.room, t.first, t.second), dungeon, npc.room, boss = true).also {
-                it.fight = FamishedEye(it, i); it.init()
+        // a monster's five tiles, from every side of it: they count from its south-west corner
+        npc.aggressiveHandler?.radius = 5 + npc.size() - 1
+        for ((i, e) in EYES.withIndex()) {
+            val at = dungeon.map.tile(npc.room, e.x, e.y)
+            // the room's own wall fills the tile: with it in the way nothing, blade, arrow or spell, could be aimed at the eye. Its
+            // floor stays shut to feet.
+            for (shots in listOf(false, true)) RegionManager.removeClippingFlag(at, shots, WALL)
+            eyes += DungeonMonster(Dg.npc634(e.first + step), at, dungeon, npc.room, boss = true).also {
+                it.direction = facing(at)
+                it.fight = FamishedEye(it, e.style, FIRST_BALL * (i + 1)); it.init()
             }
         }
     }
 
-    fun eye(style: CombatStyle?): FamishedEye? = eyes.mapNotNull { it.fight as? FamishedEye }.firstOrNull { it.style == style }
-    fun closed(): Int = eyes.count { (it.fight as? FamishedEye)?.closed == true }
+    /** The way an eye in the wall at [at] is to stand: its model looks west when it faces south. */
+    private fun facing(at: Location): Direction {
+        val b = dungeon.map.roomBase(npc.room)
+        return when {
+            at.x == b.x -> Direction.NORTH
+            at.x == b.x + DungeonMap.ROOM - 1 -> Direction.SOUTH
+            at.y == b.y -> Direction.WEST
+            else -> Direction.EAST
+        }
+    }
 
-    /** The cap on a hit while [closed] eyes are shut, or none. */
-    fun cap(): Int? = when (closed()) { 0 -> 50; 1 -> 150; else -> null }
+    fun eye(style: CombatStyle?): FamishedEye? = eyes.mapNotNull { it.fight as? FamishedEye }.firstOrNull { it.style == style }
+    /** The eyes shut now, a [bit] each. */
+    private fun shutBits(): Int = eyes.mapNotNull { it.fight as? FamishedEye }.filter { it.closed }.sumOf { bit(it.style) }
+    /** How many eyes are shut now. */
+    fun shut(): Int = Integer.bitCount(shutBits())
+
+    /** The cap on a hit with the eyes as they are, or none. */
+    fun cap(): Int? = when (shut()) { 0 -> 5; 1 -> 15; else -> null }
 
     override fun hit(state: BattleState) {
-        if (eye(state.style)?.closed == true) { state.estimatedHit /= 10; if (state.secondaryHit > 0) state.secondaryHit /= 10 }
+        (state.attacker as? Player)?.let { p ->
+            val bits = shutBits()
+            if (told.put(p, bits) != bits) sendMessage(p, FEELS[Integer.bitCount(bits)])
+        }
         val cap = cap() ?: return
         if (state.estimatedHit > cap) state.estimatedHit = cap
         if (state.secondaryHit > cap) state.secondaryHit = cap
@@ -1137,85 +1186,191 @@ class WorldGorger(npc: DungeonMonster) : BossFight(npc) {
     override fun formatHit(state: BattleState, hit: Double): Double = WarpedBosses.through(state, hit, CombatStyle.MAGIC, 0.6)
 
     override fun tick(): Boolean {
-        val under = OccultBosses.under(this)
-        if (under.isNotEmpty() && getWorldTicks() % 4 == 0) {
-            animate(npc, Bosses.anim(14894))
-            for (p in under) {
-                sendMessage(p, "The creature crushes you as you move underneath it.")
-                p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MELEE, p) + 1), HitsplatType.NORMAL)
-            }
-            return true
-        }
+        shift()
+        stomp()
+        // hard mode's (wiki, 2013-09): he heals while nobody is in his room
+        if (dungeon.settings.hard && npc.skills.lifepoints < npc.skills.maximumLifepoints && party().isEmpty()) heal(npc, npc.skills.maximumLifepoints / 10)
         return false
+    }
+
+    /** His own eyes go as those in the walls do. */
+    private fun shift() {
+        val bits = shutBits()
+        val opened = heard and bits.inv(); val closed = bits and heard.inv()
+        heard = bits
+        if (opened != 0) {
+            look(bits and closed.inv())
+            if (closed == 0) lids(OPENING[opened - 1])
+        }
+        if (closed != 0) {
+            // the body with an eye shut has no lids to move: it is his once they are down
+            lids(CLOSING[closed - 1])
+            lookAt = getWorldTicks() + LIDS
+        } else if (lookAt in 0..getWorldTicks()) { lookAt = -1; look(bits) }
+    }
+    private fun lids(seq: Int) = npc.animator.forceAnimation(Bosses.anim(seq))
+
+    /** To the body with the eyes of [bits] shut, life points kept. */
+    private fun look(bits: Int) {
+        val id = Dg.npc634(LOOKS[bits] + step)
+        if (npc.id != id) npc.transformWithHpCarryover(id)
+    }
+
+    /** He crushes whoever is under him, once a swing, whatever they pray. */
+    private fun stomp() {
+        val now = getWorldTicks()
+        if (now < stompAt) return
+        val under = OccultBosses.under(this)
+        if (under.isEmpty()) return
+        stompAt = now + npc.properties.attackSpeed
+        npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+        npc.animator.forceAnimation(Bosses.anim(14894))
+        for (p in under) {
+            sendMessage(p, "The creature crushes you as you move beneath it.")
+            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+        }
     }
 
     override fun died() { eyes.filter { it.isActive }.forEach { poofClear(it) }; eyes.clear() }
 
+    /** An eye's wall tile in his room, as 634's map has it unturned, and the first of a run of fifteen of 634's npcs, one for each of his. */
+    class Eye(val style: CombatStyle, val x: Int, val y: Int, val first: Int)
+
     companion object {
-        /** The eyes' walls (the mage's, the warrior's, the ranger's: the fan server's) and families (634's first, steps). */
-        val EYES = listOf(0 to 7, 7 to 15, 15 to 8)
-        val FAMILIES = listOf(12436 to 12, 12448 to 15, 12463 to 15)
-        val STYLES = listOf(CombatStyle.MAGIC, CombatStyle.MELEE, CombatStyle.RANGE)
+        /** 634's first of his fifteen with all three eyes open. */
+        const val OPEN = 12493
+        /** By the pictures: the ranger's across from the way in, the mage's to the right of it; so the warrior's to the left. */
+        val EYES = listOf(Eye(CombatStyle.MELEE, 0, 7, 12448), Eye(CombatStyle.RANGE, 7, 15, 12463), Eye(CombatStyle.MAGIC, 15, 8, 12572))
+        fun bit(style: CombatStyle): Int = when (style) { CombatStyle.MELEE -> 1; CombatStyle.RANGE -> 2; else -> 4 }
+        /** 634's first of each fifteen, by the [bit]s of the eyes shut. */
+        val LOOKS = listOf(OPEN, 12587, 12553, 12508, 12677, 12478, 12647, 12538)
+        /** 634's animations of his lids by the bits of those that move, 1 to 7. */
+        val CLOSING = listOf(14898, 14899, 14902, 14897, 14900, 14901, 14895)
+        val OPENING = listOf(14906, 14907, 14910, 14905, 14908, 14909, 14904)
+        /** What a solid loc does to its tile: nobody walks there (0x100) and no shot passes (0x20000). */
+        private const val WALL = 0x20100
+        /** Ticks his lids take. */
+        const val LIDS = 2
+        /** Between each eye's first ball and the next one's: so that three open eyes, 24 ticks each, make one every eight. */
+        const val FIRST_BALL = 8
+        /** 634's effect 2847, the white ball of his magic (the cache tool's WORLD_GORGER_SPOTS_634). */
+        const val BALL = 3700
+        /** What he feels of a hit, by how many eyes are shut (the wiki, 2011-01). */
+        val FEELS = listOf("Your attack is highly ineffective.", "Your attack is not very effective.", "Your attack is less effective than before.",
+            "The creature seems resistant to your weapon.")
+        /**
+         * His highest hits by level step, a tenth of 2011's: the old game's formula, as the Warped Gulega's ([WarpedGulega.MOST]), with
+         * Jagex's strength bonus at each step (npc parameters 641 and 965, alike).
+         */
+        val MOST = listOf(17, 22, 26, 29, 33, 36, 39, 42, 44, 47, 50, 53, 55, 58, 60)
     }
 }
 
-/** A famished eye in World-gorger's walls: it never dies, it closes (see [WorldGorger]). */
-class FamishedEye(npc: DungeonMonster, i: Int) : BossFight(npc) {
-    val style: CombatStyle = WorldGorger.STYLES[i]
+/**
+ * A famished eye in World-gorger's walls (see [WorldGorger]). Its own style always finds it, others seldom and crushing blows the most of them (Jagex's
+ * parameters 5 to 9). Hurt enough it never dies: it shuts, and for thirty seconds (the wiki, 2014 on) is an engorged eye with no Attack
+ * option (634's 12568). Open, it spits a red ball every 24 ticks (parameter 14) at where someone in the room stands, that bursts over the three
+ * by three tiles about it: off them or behind Protect from Missiles it does nothing (wiki, 2011-09 and 2012-05).
+ * A fan server's: 25% to 100% of its most ([MOST]) a ball. Ours: its life points, its level (theirs grow with it too); the three ticks a ball takes.
+ */
+class FamishedEye(npc: DungeonMonster, val style: CombatStyle, private val first: Int) : BossFight(npc) {
     private var closedAt = -1
     val closed get() = closedAt >= 0
-    private var shotAt = 0
+    private var shotAt = -1
+    val most = MOST[OccultBosses.step(npc.id, WorldGorger.EYES.first { it.style == style }.first)]
+    /** Where its ball is coming down. */
+    var falls: Location? = null; private set
+    /** How often it has spat, and how often a ball of its has burst over each player. */
+    var spat = 0; private set
+    val burst = HashMap<Player, Int>()
 
     override fun spawned() { npc.isWalks = false; npc.setNeverWalks(true); npc.setAggressive(false) }
 
-    override fun hit(state: BattleState) {
-        if (closed) { state.neutralizeHits(); return }
-        if (state.style != style) { state.estimatedHit /= 5; if (state.secondaryHit > 0) state.secondaryHit /= 5 }
-        if (state.estimatedHit + maxOf(0, state.secondaryHit) < npc.skills.lifepoints) return
-        state.neutralizeHits()
-        close()
+    override fun attackable(by: Entity, message: Boolean): Boolean = !closed
+
+    override fun takes(hit: Int, state: BattleState?): Int {
+        if (closed) return 0
+        if (hit >= npc.skills.lifepoints) {
+            npc.skills.lifepoints = hit + 1 // the whole hit shows, and it lives
+            close()
+        }
+        return hit
     }
 
     fun close() {
         closedAt = getWorldTicks()
         stopFighting()
-        animate(npc, Bosses.anim(14917))
+        npc.animator.forceAnimation(Bosses.anim(14917))
         party().forEach { sendMessage(it, "The creature shifts, and one of its many eyes closes.") }
+    }
+
+    private fun open() {
+        closedAt = -1
+        npc.skills.lifepoints = npc.skills.maximumLifepoints
+        shape(false)
+        npc.animator.forceAnimation(Bosses.anim(14919))
+        party().forEach { sendMessage(it, "The creature shifts, and one of its many eyes opens.") }
+    }
+
+    /** The shape it is seen in: shut, 634's engorged eye. It stays the npc it is. */
+    private fun shape(shut: Boolean) {
+        if (!shut) npc.updateMasks.unregisterSynced(EntityFlags.getOrdinal(EFlagType.NPC, EntityFlag.TypeSwap))
+        npc.updateMasks.register(EntityFlag.TypeSwap, if (shut) Dg.npc634(ENGORGED) else npc.id, shut)
     }
 
     override fun tick(): Boolean {
         stopFighting()
         val now = getWorldTicks()
         if (closed) {
-            if (now - closedAt < 45) return true
-            closedAt = -1
-            npc.skills.lifepoints = npc.skills.maximumLifepoints
-            animate(npc, Animation(-1))
-            party().forEach { sendMessage(it, "The creature shifts, and one of its many eyes opens.") }
-            return true
+            // its closing runs over and over unless told to end
+            if (now - closedAt == CLOSES) { npc.animator.forceAnimation(Animation(-1)); shape(true) }
+            if (now - closedAt >= SHUT) open()
         }
         val all = party()
         if (all.isEmpty()) return true
-        if (shotAt == 0) shotAt = now + RandomFunction.random(5, 16)
-        if (now >= shotAt) { shotAt = now + RandomFunction.random(5, 36); shoot(all.random()) }
+        if (shotAt < 0) shotAt = now + first
+        if (now >= shotAt) { shotAt += npc.properties.attackSpeed; if (!closed) shoot(all.random()) }
         return true
     }
 
     fun shoot(t: Player) {
         animate(npc, Bosses.anim(14916))
         val at = t.location
-        Projectile.create(npc.location, at, Dg.spot(2849), 35, 30, 41, 81, 15, 0).send()
+        falls = at
+        spat++
+        Projectile.create(npc.location, at, Dg.spot(2849), 35, 30, 41, 71, 15, 0).send()
         val around = (-1..1).flatMap { x -> (-1..1).map { y -> at.transform(x, y, 0) } }
-        runWorldTask(1) { if (npc.isActive) for (l in around) if (l != at) Projectile.create(at, l, Dg.spot(2851), 35, 0, 26, 40, 16, 0).send() }
         runWorldTask(2) {
             if (!npc.isActive) return@runWorldTask
-            for (l in around) if (l != at) sendGraphics(Bosses.gfx(2852), l)
-            for (p in party()) if (p.location in around && !p.hasProtectionPrayer(CombatStyle.RANGE))
-                p.impactHandler.manualHit(npc, WarpedBosses.share(max(CombatStyle.MAGIC, p), 25, 100), HitsplatType.NORMAL)
+            sendGraphics(Graphics(Dg.spot(2850), 0, 11), at)
+            for (l in around) if (l != at) Projectile.create(at, l, Dg.spot(2851), 35, 0, 11, 30, 16, 0).send()
+        }
+        runWorldTask(LANDS) {
+            falls = null
+            if (!npc.isActive) return@runWorldTask
+            for (l in around) if (l != at && dungeon.map.roomAt(l) == npc.room && !Bosses.blocked(l)) sendGraphics(Bosses.gfx(2852), l)
+            for (p in party()) if (p.location in around) {
+                burst.merge(p, 1, Int::plus)
+                val hit = WarpedBosses.share(most, 25, 100)
+                if (p.hasProtectionPrayer(CombatStyle.RANGE)) AncientCurses.deflect(p, npc, CombatStyle.RANGE, hit)
+                else p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL)
+            }
         }
     }
 
     override fun ends(): Boolean = false
+
+    companion object {
+        /** 634's engorged eye. */
+        const val ENGORGED = 12568
+        /** Ticks it is shut: thirty seconds; and those its closing takes. */
+        const val SHUT = 50
+        const val CLOSES = 3
+        /** Ticks from its spit to the burst. */
+        const val LANDS = 3
+        /** Its highest hits by level step, as [WorldGorger.MOST], with Jagex's ranged strength (parameter 643: 150 at every step). */
+        val MOST = listOf(24, 25, 26, 27, 27, 27, 28, 28, 28, 29, 29, 29, 30, 30, 30)
+    }
 }
 
 /**
