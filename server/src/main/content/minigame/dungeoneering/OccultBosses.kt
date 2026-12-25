@@ -4,6 +4,8 @@ import content.skill.prayer.AncientCurses
 import content.skill.summoning.Familiar
 import core.api.*
 import core.cache.def.impl.NPCDefinition
+import core.api.utils.PlayerCamera
+import core.game.interaction.Clocks
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
@@ -14,6 +16,7 @@ import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -23,6 +26,7 @@ import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
 import core.game.system.timer.impl.FrozenImmunity
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
@@ -901,124 +905,371 @@ class RuneboundBehemoth(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Yk'Lagor the Thunderous (wiki): eight mysterious mages channel their power into him, and he can't be fought while
- * they do; once four are distracted (fighting, or dead) he shouts "MY TURN!", strikes everyone and the mages, and comes
- * for the party. "Come closer!" pulls everyone not hidden behind a pillar to him, healing him and stopping their
- * protection prayers; "This is... TRUE POWER!" shakes the room and hits everyone not behind a pillar for up to all of
- * their life points. He fights in melee, and in magic at all who stand away. The fan server's: a 1 in 5 chance a tick
- * once four are distracted, his strike ten ticks after; the pull heals 15% a player, its prayer stop and freeze 8
- * ticks; the specials take turns about every 8 to 20 swings. Ours: the specials every 20 to 32 ticks he fights, in
- * turn; the pull stops all prayers for 10 ticks.
+ * Yk'Lagor the Thunderous, as the game had him from 27 August 2010 (his pillars, the teleport rule) to 2012: the wiki's
+ * revisions and pictures of those years, RSBandB (2011-09), Tip.It, RuneHQ and Jagex's files of 2010, 2011 and 2013.
+ *
+ * Bound: eight mysterious mages (8 npcs of Jagex's, one each) hold him down and leave everyone be till attacked, then cast
+ * Fire Blast. Once four have been drawn away, by a fight or dead, he breaks out: "My turn!", and with "You dare steal my
+ * power?" a blast at everyone that kills every mage left. Nothing can touch him till then.
+ * Free, he never leaves his spot, reaches his whole room and swings every three ticks (Jagex's npc parameter 14). While
+ * all he can see are beside him it is melee, at any of them, that Protect from Melee stops but for a little prayer; as soon
+ * as one of them is not, "Fear my wrath!" and magic at everyone, behind a pillar or not, that Protect from Magic stops
+ * most of. With everyone behind a pillar he throws nothing.
+ * After every five to eight attacks (5, 7 and 6 in the wiki's example of 2010-08) a special, in turn, the first always the
+ * pull, and before any attack: "Come closer!" drags everyone in sight to his side, heals him 15% a player, drains prayer,
+ * puts protection prayers out and stuns "for a relatively long time", so that one can pray again before it is over;
+ * "This is... TRUE POWER!" hits everyone in sight for up to all their life points, whatever they pray, but no familiar.
+ *
+ * The fan server's (its numbers where the pages have none): one chance in five a tick to break out, ten ticks from there to
+ * the blast and five more to the pull, the pull seven ticks after his shout and the quake's hit seven after his.
+ * Ours: how often he and the mages cry out; that the pull takes hold as its purple light shows, five ticks after the shout;
+ * half of one's prayer points drained by it and one by a blocked blow (the pages differ on whether that drains at all);
+ * [NO_PRAYER] (RuneHQ's later 4 seconds) and [HELD]; that 40% of his magic gets through the prayer; most of [MOST].
  */
 class YkLagor(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14392)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14525), Bosses.gfx(2754), Bosses.gfx(2755), Bosses.shot(2733)),
-    )
+    enum class Move { MELEE, MAGIC, PULL, QUAKE }
+
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    /** The most his blows and his magic do. */
+    val most = MOST[OccultBosses.step(npc.id, FIRST)]
     val mages = ArrayList<DungeonMonster>()
+    /** Held down by the mages, the ten ticks of his breaking out too. */
     var channelling = true; private set
-    private var countdown = 0
-    private var special = 0; private var specialTick = 0; private var pullNext = true
-    private val noPrayer = HashMap<Player, Int>()
+    /** The tick his blast comes, once he breaks out. */
+    private var blastAt = -1
+    /** Whether the mages still have him, and nothing has begun to give: his music is another till then. */
+    val subdued: Boolean get() = channelling && blastAt < 0
+    private var lieAt = 0
+    /** The party in his room a tick ago. */
+    private var watched = emptySet<Player>()
+    /** How many of the party's deaths he has crowed over. */
+    var gloats = 0; private set
+
+    /** His plain attacks left before his next special, and which that is. */
+    private var plain = 0
+    private var special = Move.PULL
+    private var busyUntil = 0
+    private var strikesAt = -1
+    /** He has cried out and his special has yet to land: the time to get behind a pillar. */
+    val warning: Boolean get() = getWorldTicks() <= strikesAt
+    /** Whom his next blow is for. */
+    private var mark: Player? = null
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    /** Whom the pull has stunned, and until which tick; and whose protection prayers stay out till when. */
+    val held = HashMap<Player, Int>()
+    val injured = HashMap<Player, Int>()
+    private val shaken = HashSet<Player>()
+
+    override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14392))) {
+        /** Anyone in his room holds his mind: whom he can see is asked as he swings. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (!channelling && dungeon.map.roomAt(victim.location) == npc.room) isAttackable(entity, victim) else InteractionType.NO_INTERACT
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            if (getWorldTicks() < busyUntil) return -1
+            val seen = party().filter { !hidden(it) }
+            if (seen.isEmpty()) return -1 // everyone behind a pillar
+            keepPrayersOff()
+            val t = (victim as? Player)?.takeIf { it in seen } ?: seen.random()
+            val move = when {
+                plain <= 0 -> special
+                seen.all(::inMelee) -> Move.MELEE
+                else -> Move.MAGIC
+            }
+            start(move, t)
+            mark = seen.random()
+            npc.properties.combatPulse.setNextAttack(busyUntil - getWorldTicks())
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
+    }
 
     override fun spawned() {
         npc.isWalks = false; npc.setNeverWalks(true)
-        val id = Monsters.pick("Mysterious mage", dungeon.monsterLevel) ?: return
-        for ((x, y) in MAGES) mages += DungeonMonster(id, dungeon.map.tile(npc.room, x, y), dungeon, npc.room).also {
-            it.init(); it.setAggressive(false); it.isWalks = false; it.setNeverWalks(true)
+        npc.aggressiveHandler?.radius = 16 // his whole room
+        // on his face towards the way in, as the wiki's picture of 2011-12 has him
+        npc.direction = Direction.getDirection(dungeon.map.tile(npc.room, 7, 10), dungeon.map.tile(npc.room, 7, 2))
+        MAGES.forEachIndexed { i, (x, y) ->
+            val m = DungeonMonster(Dg.npc634(MAGE + i), dungeon.map.tile(npc.room, x, y), dungeon, npc.room)
+            m.fight = MysteriousMage(m)
+            m.init(); m.setAggressive(false); m.isWalks = false; m.setNeverWalks(true)
+            mages += m
         }
     }
 
-    fun distracted() = mages.count { !it.isActive || it.skills.lifepoints <= 0 || it.inCombat() }
+    /** Whether [m] has let go of him: dead, or in a fight. */
+    private fun distracted(m: DungeonMonster): Boolean = !m.isActive || m.skills.lifepoints <= 0 || m.inCombat() || (m.fight as MysteriousMage).foe in party()
+    fun distracted(): Int = mages.count(::distracted)
 
-    override fun hit(state: BattleState) { if (channelling) state.neutralizeHits() }
+    /** The tiles to hide on, one behind each pillar. */
+    val hides: List<Location> by lazy { PILLARS.map { (x, y) -> dungeon.map.tile(npc.room, x, y) } }
+    /** Whether [p] stands behind one of the pillars. */
+    fun hidden(p: Player): Boolean = p.location in hides
 
-    override fun tick(): Boolean {
-        FurnishedBosses.keepPrayersOff(noPrayer)
-        val now = getWorldTicks()
+    override fun attackable(by: Entity, message: Boolean): Boolean {
         if (channelling) {
-            stopFighting()
-            if (countdown > 0) { if (--countdown == 0) myTurn(); return true }
-            if (distracted() >= 4 && RandomFunction.random(5) == 0) {
-                animate(npc, Bosses.anim(14443)); npc.graphics(Graphics(166)); npc.sendChat("MY TURN!")
-                countdown = 10
-                return true
-            }
-            if (now % 4 == 0) { animate(npc, Bosses.anim(14442)); npc.graphics(Graphics(165)) }
-            for (m in mages) if (m.isActive && !m.inCombat() && now % 5 == 0) {
-                animate(m, Animation(3645)); Projectile.create(m.location, npc.location.transform(2, 2, 0), Dg.spot(2704), 39, 39, 55, 70, 0, 0).send()
-            }
-            if (RandomFunction.random(33) == 0) mages.filter { it.isActive && !it.inCombat() }.randomOrNull()?.sendChat(QUOTES.random())
-            return true
+            if (message && by is Player) sendMessage(by, "The mages' power keeps you from harming him.")
+            return false
         }
-        if (special > 0) { specialStep(now - specialTick); return true }
-        if (specialDue(20..32)) {
-            special = if (pullNext) 1 else 2; pullNext = !pullNext; specialTick = now
-            npc.sendChat(if (special == 1) "Come closer!" else "This is...")
-            stopFighting()
-            return true
-        }
+        if (by !is Player || by !in held) return true
+        if (message) sendMessage(by, "You're stunned.")
         return false
     }
 
-    /** His strike as the channel ends: everyone, and every mage left. */
+    override fun tick(): Boolean {
+        val now = getWorldTicks()
+        val ready = due.filter { it.first <= now }
+        due.removeAll(ready)
+        ready.forEach { it.second() }
+        held.entries.removeIf { (p, until) -> now >= until || !p.isActive || p.skills.lifepoints <= 0 }
+        keepPrayersOff()
+        val newcomer = party().any { it !in watched }
+        gloat()
+        if (channelling) { stopFighting(); bound(now, newcomer); return true }
+        // "as soon as he sees a player" (RuneHQ): the first to come back is seen at once
+        if (npc.isAggressive && target() == null) party().filter { !hidden(it) }.randomOrNull()?.let { npc.attack(it) }
+        // on to another of those about him: his fight turns him only to the one it is at
+        mark?.let { if (it in party() && target() != null && target() !== it) npc.properties.combatPulse.attack(it) }
+        mark = null
+        return false
+    }
+
+    /** Whoever of the party was standing here a tick ago and has died gets a word. */
+    private fun gloat() {
+        if (!channelling && watched.any { it.skills.lifepoints <= 0 && dungeon.map.roomAt(it.location) == npc.room }) {
+            gloats++
+            npc.sendChat("Another kill for the Thunderous!")
+        }
+        watched = party().toSet()
+    }
+
+    private fun bound(now: Int, newcomer: Boolean) {
+        if (blastAt >= 0) {
+            if (now >= blastAt) myTurn()
+            return
+        }
+        // his writhing runs 14 ticks and a bit; begun anew for whoever comes in
+        if (now >= lieAt || newcomer) {
+            lieAt = now + LIES
+            act(14442); npc.graphics(Graphics(165))
+        }
+        if (distracted() >= FREE_AT && RandomFunction.random(5) == 0) {
+            act(14443); npc.graphics(Graphics(166)); npc.sendChat("My turn!")
+            blastAt = now + BREAKS
+            shake(BREAKS)
+            return
+        }
+        if (RandomFunction.random(CRIES) == 0) npc.sendChat("RELEASE ME!")
+        val chanting = mages.filter { !distracted(it) }
+        if (now % 5 == 0) for (m in chanting) {
+            m.faceLocation(npc.centerLocation)
+            animate(m, Animation(3645)); Projectile.create(m.location, npc.location.transform(2, 2, 0), Dg.spot(2704), 39, 39, 55, 70, 0, 0).send()
+        }
+        if (RandomFunction.random(CRIES) == 0) chanting.randomOrNull()?.sendChat(QUOTES.random())
+    }
+
+    /** Free: his blast at everyone, and the end of every mage left. */
     fun myTurn() {
         channelling = false
-        animate(npc, Bosses.anim(14525)); npc.graphics(Bosses.gfx(2754)); npc.sendChat("You dare steal my power?!")
-        for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2733), 75, 50, 20, 50, 20, 0).send()
-            p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MAGIC, p) + 1), HitsplatType.NORMAL)
-            p.graphics(Bosses.gfx(2755))
+        npc.sendChat("You dare steal my power?")
+        blast()
+        for (m in mages) if (m.isActive && m.skills.lifepoints > 0) {
+            m.graphics(Bosses.gfx(2755))
+            m.impactHandler.manualHit(npc, m.skills.lifepoints, HitsplatType.NORMAL)
         }
-        for (m in mages) if (m.isActive && m.skills.lifepoints > 0) { m.graphics(Bosses.gfx(2755)); m.impactHandler.manualHit(npc, m.skills.lifepoints, HitsplatType.NORMAL) }
-        mages.clear()
+        busyUntil = getWorldTicks() + 5
         party().randomOrNull()?.let { npc.attack(it) }
     }
 
-    /** Whether [p] hides behind one of the pillars. */
-    fun hidden(p: Player) = PILLARS.any { (x, y) -> p.location == dungeon.map.tile(npc.room, x, y) }
+    /** [move], at [t] if it is at one. */
+    fun start(move: Move, t: Player) {
+        done.merge(move, 1, Int::plus)
+        busyUntil = getWorldTicks() + when (move) {
+            Move.MELEE -> { plain--; strike(t); npc.properties.attackSpeed }
+            Move.MAGIC -> { plain--; npc.sendChat("Fear my wrath!"); blast(); npc.properties.attackSpeed }
+            Move.PULL -> comeCloser()
+            Move.QUAKE -> truePower()
+        }
+        if (move != Move.PULL && move != Move.QUAKE) return
+        plain = BETWEEN.random()
+        special = if (move == Move.PULL) Move.QUAKE else Move.PULL
+    }
 
-    private fun specialStep(t: Int) {
-        if (special == 1) when (t) {
-            3 -> { animate(npc, Bosses.anim(14390)); npc.graphics(Bosses.gfx(2768)) }
-            7 -> {
-                var healed = false
-                for (p in party()) {
-                    if (hidden(p)) { sendMessage(p, "Hiding behind the pillar manages to stop Yk'Lagor from pulling you in."); continue }
-                    pull(p)
-                    heal(npc, npc.skills.maximumLifepoints * 15 / 100)
-                    if (!healed) { npc.sendChat("There is no escape!"); healed = true }
-                }
-                special = 0
+    /** 634's animation [id], that his blocks do not cut short. */
+    private fun act(id: Int) = npc.animator.forceAnimation(Animation(Dg.seq(id), Animator.Priority.HIGH))
+
+    private fun prays(p: Player, prayer: PrayerType) = p.prayer.get(AncientCurses.inOpenBook(p, prayer))
+    private fun roll(p: Player, style: CombatStyle) = if (style.swingHandler.isAccurateImpact(npc, p, style)) CombatSwingHandler.rollHit(most) else 0
+
+    private fun strike(p: Player) {
+        act(14392)
+        var hit = roll(p, CombatStyle.MELEE)
+        if (prays(p, PrayerType.PROTECT_FROM_MELEE)) {
+            AncientCurses.deflect(p, npc, CombatStyle.MELEE, hit)
+            hit = 0
+            p.skills.decrementPrayerPoints(1.0)
+        }
+        after(1) { if (p in party()) p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE) }
+    }
+
+    /** His magic, at everyone in the room, behind a pillar too. */
+    private fun blast() {
+        act(14525); npc.graphics(Bosses.gfx(2754))
+        for (p in party()) {
+            val lands = 41 + 35 + 5 * Bosses.gap(npc, p.location)
+            Projectile.create(npc, p, Dg.spot(2733), 75, 30, 41, lands).send()
+            var hit = roll(p, CombatStyle.MAGIC)
+            if (prays(p, PrayerType.PROTECT_FROM_MAGIC)) {
+                AncientCurses.deflect(p, npc, CombatStyle.MAGIC, hit)
+                hit = hit * THROUGH / 100
             }
-        } else when (t) {
-            2 -> { animate(npc, Bosses.anim(14384)); npc.graphics(Bosses.gfx(2776)) }
-            5 -> { npc.sendChat("TRUE POWER!"); for ((x, y) in CRACKS) sendGraphics(Graphics(1551, 20, 10), dungeon.map.tile(npc.room, x, y)) }
-            7 -> {
-                for (p in party()) if (!hidden(p)) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints), HitsplatType.NORMAL)
-                special = 0
+            after(lands / 30) {
+                if (p !in party()) return@after
+                p.graphics(Bosses.gfx(2755))
+                p.impactHandler.handleImpact(npc, hit, CombatStyle.MAGIC)
             }
         }
     }
 
+    private fun comeCloser(): Int {
+        npc.sendChat("Come closer!")
+        strikesAt = getWorldTicks() + GRABS
+        after(GRABS) {
+            act(14390); npc.graphics(Bosses.gfx(2768))
+            val (safe, seen) = party().partition(::hidden)
+            safe.forEach { sendMessage(it, "Hiding behind the pillar manages to stop Yk'Lagor from pulling you in.") }
+            if (seen.isNotEmpty()) after(2) { npc.sendChat("There is no escape!") }
+            seen.forEach(::pull)
+        }
+        return GRABS + 4
+    }
+
+    /** Drags [p] to his side. */
     fun pull(p: Player) {
         sendMessage(p, "Yk'Lagor sees you and pulls you closer, energising him.")
+        heal(npc, npc.skills.maximumLifepoints * 15 / 100)
+        p.pulseManager.clear(); p.walkingQueue.reset()
         p.graphics(Bosses.gfx(2767))
-        val to = FurnishedBosses.free(this).minByOrNull { it.getDistance(npc.location.transform(2, 2, 0)) } ?: return
-        forceMove(p, p.location, to, 0, 60, null, Dg.seq(14388)) {
-            registerTimer(p, spawnTimer<Frozen>(8, true))
-            sendMessage(p, "You've been injured and you cannot use protective prayers!")
-            noPrayer[p] = getWorldTicks() + 10
+        p.skills.decrementPrayerPoints(p.skills.prayerPoints / 2)
+        val now = getWorldTicks()
+        injured[p] = now + NO_PRAYER
+        keepPrayersOff()
+        sendMessage(p, INJURED)
+        held[p] = now + HELD
+        p.locks.lockMovement(HELD)
+        val others = party().filter { it !== p }.map { it.location }
+        val to = FurnishedBosses.free(this).filter { Bosses.gap(npc, it) == 1 && it !in others }.minByOrNull { it.getDistance(p.location) }
+        if (to == null || to == p.location) animate(p, Dg.seq(14388)) else forceMove(p, p.location, to, 0, 30, null, Dg.seq(14388))
+        // a player stunned at once would never be moved
+        after(3) {
+            val until = held[p] ?: return@after
+            p.clocks[Clocks.STUN] = until
+            playAudio(p, Sounds.STUNNED_2727)
+            sendMessage(p, "You've been stunned.")
         }
     }
 
+    private fun truePower(): Int {
+        npc.sendChat("This is...")
+        strikesAt = getWorldTicks() + QUAKES
+        after(3) { act(14412); npc.graphics(Bosses.gfx(2776)) }
+        after(5) {
+            npc.sendChat("TRUE POWER!")
+            for ((x, y) in CRACKS) sendGraphics(Graphics(1551, 20, 10), dungeon.map.tile(npc.room, x, y))
+            shake(3)
+        }
+        after(QUAKES) { for (p in party()) if (!hidden(p)) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints), HitsplatType.NORMAL) }
+        return QUAKES + 1
+    }
+
+    /** The whole room shakes for [ticks]. */
+    private fun shake(ticks: Int) {
+        for (p in party()) { shaken += p; PlayerCamera(p).shake(0, 2, 1, 10, 120) }
+        after(ticks, ::settle)
+    }
+    private fun settle() { shaken.forEach { PlayerCamera(it).reset() }; shaken.clear() }
+
+    /** The injured's protection prayers go out, the Deflect curses too; they are told when they try one. */
+    private fun keepPrayersOff() {
+        val now = getWorldTicks()
+        for ((p, until) in injured.entries.toList()) {
+            if (now >= until || !p.isActive) { injured.remove(p); continue }
+            val lit = Ballak.PROTECTION.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }
+            lit.forEach { p.prayer.toggle(it) }
+            if (lit.isNotEmpty() && until - now < NO_PRAYER) sendMessage(p, INJURED)
+        }
+    }
+
+    override fun left(p: Player) { release(p); injured.remove(p); if (shaken.remove(p)) PlayerCamera(p).reset() }
+    override fun dying() { due.clear(); held.keys.toList().forEach(::release); injured.clear(); settle() }
     override fun died() { mages.filter { it.isActive }.forEach { poofClear(it) }; mages.clear() }
 
+    private fun release(p: Player) {
+        if (held.remove(p) != null) { p.locks.unlockMovement(); p.clocks[Clocks.STUN] = 0 }
+    }
+
+    /**
+     * One of the mages that hold him: it fights back with Fire Blast, for 15 at most (150 of the old life points), and
+     * minds whoever drew it away as long as they are in the room (ours), in its sight or not.
+     */
+    class MysteriousMage(npc: DungeonMonster) : BossFight(npc) {
+        var foe: Player? = null; private set
+        override fun tick(): Boolean {
+            val at = target()
+            if (at != null) foe = at else foe?.let { if (it in party()) npc.attack(it) else foe = null }
+            return false
+        }
+        override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(711), Graphics(129, 96),
+            Graphics(131, 96), Projectile.create(null as Entity?, null, 130, 40, 36, 52, 75, 15, 11))) {
+            override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = MAGE_MOST
+            override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+            override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+                super.visualize(entity, victim, state)
+                playGlobalAudio(entity.location, Sounds.FIREBLAST_CAST_AND_FIRE_155)
+            }
+            override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
+                super.visualizeImpact(entity, victim, state)
+                if (victim != null) playGlobalAudio(victim.location, Sounds.FIREBLAST_HIT_156)
+            }
+        }
+    }
+
     companion object {
+        /** 634's first of his fifteen, and of the eight mages. */
+        const val FIRST = 11872
+        const val MAGE = 11887
+        const val MAGE_MOST = 15
+        /** How many mages must let go. */
+        const val FREE_AT = 4
+        /** From "My turn!" to his blast. */
+        const val BREAKS = 10
+        /** From "Come closer!" to the pull, and from "This is..." to the quake's hit. */
+        const val GRABS = 5
+        const val QUAKES = 7
+        /** For how many ticks a pulled player can't use a protection prayer, and can't move or fight. */
+        const val NO_PRAYER = 7
+        const val HELD = 10
+        val BETWEEN = 5..8
+        const val INJURED = "You've been injured and you cannot use protective prayers!"
+        /** What gets through Protect from Magic, of a hundred. */
+        const val THROUGH = 40
+        private const val LIES = 14
+        private const val CRIES = 30
         val MAGES = listOf(7 to 3, 4 to 5, 3 to 8, 4 to 11, 7 to 12, 10 to 11, 11 to 8, 10 to 5)
+        /** The tiles between each pillar and the wall behind it. */
         val PILLARS = listOf(1 to 6, 1 to 9, 14 to 9, 14 to 6)
         val CRACKS = listOf(5 to 11, 2 to 13, 10 to 11, 13 to 12, 11 to 8, 11 to 6, 13 to 4, 9 to 5, 10 to 3, 3 to 3, 4 to 9, 7 to 4, 4 to 6)
-        val QUOTES = listOf("We will break you!", "You've outlived your use!", "You do not belong here.", "Your soul belongs to us!", "Mah zodas'bakh me'ah.")
+        val QUOTES = listOf("We will break you!", "You've outlived your use!", "You do not belong here.", "Your soul belongs to us!",
+            "Mah zodas'bakh me'ah.", "There is no escape!", "So much power!")
+        /**
+         * His most by level step (levels 141 to 740), ten times ours in 2010-12: 275 at level 200, "300-400+" at the most
+         * a party of five meets (the wiki, 2010); a line through them, ours.
+         */
+        val MOST = listOf(25, 26, 28, 29, 31, 32, 34, 35, 37, 38, 40, 41, 43, 44, 46)
     }
 }
 

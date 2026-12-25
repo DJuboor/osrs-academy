@@ -38,7 +38,8 @@ object DungeonDrops {
 
     /** Each monster's 100% drop, by name (none for those whose page gives none). */
     val ALWAYS: Map<String, String> = listOf("Forgotten warrior", "Forgotten ranger", "Forgotten mage", "Giant rat", "Ice warrior", "Ice elemental",
-        "Hydra", "Earth warrior", "Hobgoblin", "Zombie", "Skeleton", "Guard dog", "Brute", "Crawling hand", "Seeker").associateWith { "Bones" } +
+        "Hydra", "Earth warrior", "Hobgoblin", "Zombie", "Skeleton", "Guard dog", "Brute", "Crawling hand", "Seeker",
+        "Mysterious mage").associateWith { "Bones" } +
         listOf("Thrower troll", "Ice giant", "Ice troll", "Giant skeleton", "Hill giant").associateWith { "Big bones" } +
         listOf("Frost dragon", "Green dragon", "Iron dragon", "Black dragon").associateWith { "Dragon bones" } +
         mapOf("Ankou" to "Bones", "Reborn mage" to "Ashes") +
@@ -154,6 +155,7 @@ object DungeonDrops {
     fun rolls(name: String, level: Int): List<Roll> {
         val n = name.trim(); val t = tier(level)
         val forgotten = n.startsWith("Forgotten")
+        if (n == "Mysterious mage") return listOf(Roll(1, listOf(1 to listOf(Drop(id(ALWAYS.getValue(n))))))) // its page, 2011-12: nothing else
         return listOfNotNull(
             ALWAYS[n]?.let { Roll(1, listOf(1 to listOf(Drop(id(it))))) },
             OWN[n]?.let { f -> Roll(if (forgotten) 2 else 5, listOf(1 to f.names(t).map { Drop(id(it), if (it.endsWith(" arrows")) 5..30 else 1..1) }), if (forgotten) 2 else 1) },

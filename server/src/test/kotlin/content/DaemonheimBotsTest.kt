@@ -82,4 +82,35 @@ class DaemonheimBotsTest {
             assertTrue(portal, "there was a way on foot")
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
+
+    @Test fun companions_draw_yk_lagors_mages_away_and_hide_from_his_specials() {
+        val p = delver("dg-yk", 95, 90)
+        try {
+            val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
+            val seed = (0L..10_000L).first { Dungeon.pickBoss(47, it) == Boss.YKLAGOR_THE_THUNDEROUS }
+            val d = Dungeon(DungeonSettings(47, 5, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, seed)
+            d.start(); repeat(3) { settle(p) }
+            for (r in d.layout.pathTo(d.layout.boss)) if (r != d.layout.start) { d.unlocked += r; d.open(r); for (g in d.guards[r].orEmpty().toList()) g.clear() }
+            val y = d.bossMonster!!.fight as YkLagor
+            fun at(x: Int, y: Int) = d.map.tile(d.layout.boss, x, y)
+            p.location = at(7, 1); bots.forEachIndexed { i, b -> b.player.location = at(6 + i, 2) }
+            p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.properties.isRetaliating = false
+            fun feed() { for (q in bots.map { it.player } + p) q.skills.lifepoints = 5000 }
+            var free = -1; var hid = 0; var caught = 0; var warned = false; var struck = 0
+            for (t in 0 until 700) {
+                feed()
+                if (y.warning && p.location !in y.hides) p.location = y.hides[1] else if (!y.warning && p !in y.held) p.location = at(8, 4)
+                settle(p)
+                if (free < 0 && !y.channelling) free = t
+                if (warned && !y.warning) for (b in bots) if (y.hidden(b.player)) hid++ else caught++
+                warned = y.warning
+                if (y.npc.skills.lifepoints < y.npc.skills.maximumLifepoints) struck++
+                y.npc.skills.lifepoints = y.npc.skills.maximumLifepoints
+            }
+            println("yk bots: free after $free ticks, hid $hid, caught $caught, hurt him in $struck ticks, ${y.done}")
+            assertTrue(free in 1..400, "they draw four mages away: $free")
+            assertTrue(hid > 3 * caught && hid > 20, "hid $hid, caught $caught")
+            assertTrue(struck > 20, "and fight him between: $struck")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
 }

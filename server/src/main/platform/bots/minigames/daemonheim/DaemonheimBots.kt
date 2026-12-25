@@ -20,6 +20,7 @@ import content.minigame.dungeoneering.TrioMember
 import core.game.node.entity.combat.CombatStyle
 import content.minigame.dungeoneering.Parties
 import content.minigame.dungeoneering.RuneboundBehemoth
+import content.minigame.dungeoneering.YkLagor
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.WaitingRooms
 import content.system.groupfinder.Activities
@@ -178,6 +179,7 @@ object DaemonheimBots : PopulationController("dg") {
         if (person == null) { Parties.leave(p); bot.gamesPlayed++; return }
         if (bot.memory[FLOOR] !== d) { bot.memory[FLOOR] = d; bot.memory.remove(TAKEN); bot.memory.remove(LEFT); bot.memory.remove(TRIES); bot.memory.remove(CUT_AT); bot.memory.remove(HOMEWARD) }
         if (FloorEnd.ended(d)) { FloorEnd.choice(d, person.name)?.let { FloorEnd.choose(p, it) }; return }
+        if (hide(bot, d)) return
         if (eat(bot)) return
         if (!bot.ready()) return
         val mine = d.map.roomAt(p.location) ?: return
@@ -344,7 +346,9 @@ object DaemonheimBots : PopulationController("dg") {
         // the Necrolord stands behind a barrier: only a bow reaches him, not past the dead he raises, and a blade has those
         val lord = boss?.fight as? Necrolord
         val trio = (boss?.fight as? TrioMember)?.trio.orEmpty()
-        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { lord == null || archer && !lord.shielded(person) }) }) + lord?.minions.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
+        // nothing touches Yk'Lagor while his mages hold him: they are the ones to fight
+        val yk = (boss?.fight as? YkLagor)?.takeIf { it.channelling }
+        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { yk == null && (lord == null || archer && !lord.shielded(person)) }) }) + lord?.minions.orEmpty() + yk?.mages.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
         if (here.isEmpty()) return null
         return here.minByOrNull { n ->
             val at = n.properties.combatPulse.getVictim()
@@ -353,6 +357,19 @@ object DaemonheimBots : PopulationController("dg") {
             val shut = (n as? DungeonMonster)?.fight.let { it is TrioMember && it.protects() == if (archer) CombatStyle.RANGE else CombatStyle.MELEE }
             (if (shut) 5000 else 0) + rank * 1000 + n.skills.lifepoints * 100 / n.skills.maximumLifepoints.coerceAtLeast(1) + n.location.getDistance(person.location)
         }
+    }
+
+    /** Yk'Lagor has cried out: behind the nearest pillar till it is over. */
+    private fun hide(bot: MinigameBot, d: Dungeon): Boolean {
+        val p = bot.player
+        val fight = d.bossMonster?.takeIf { it.isActive && d.map.roomAt(p.location) == it.room }?.fight as? YkLagor ?: return false
+        if (!fight.warning || p in fight.held) return false
+        val to = fight.hides.minByOrNull { it.getDistance(p.location) } ?: return false
+        if (p.properties.combatPulse.isAttacking) p.properties.combatPulse.stop()
+        if (p.location == to) return true
+        bot.task = "hiding behind a pillar"
+        if (!p.walkingQueue.isMoving) { p.settings.isRunToggled = true; bot.walkTo(to) }
+        return true
     }
 
     /** The runebound behemoth prays against the bot's own style: its crystal is put out, by the nearest companion who fights so. */

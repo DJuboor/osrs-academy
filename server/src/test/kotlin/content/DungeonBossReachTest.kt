@@ -60,6 +60,7 @@ class DungeonBossReachTest {
             val l = reach.firstOrNull() ?: return "$where: no tile beside it to fight from in melee"
             p.properties.teleportLocation = l
             TestUtils.advanceTicks(1, false)
+            (npc.fight as? YkLagor)?.myTurn() // nothing touches him while his mages hold him
             val before = npc.skills.lifepoints
             p.attack(npc)
             for (t in 0 until 40) { TestUtils.advanceTicks(1, false); if (npc.skills.lifepoints < before) break }

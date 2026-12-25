@@ -108,7 +108,7 @@ object Smuggler {
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
      * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's,
-     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's and the runebound behemoth's in his words (the wiki's transcripts); no capture holds the others'.
+     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's, the runebound behemoth's and Yk'Lagor's in his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -146,6 +146,9 @@ object Smuggler {
                 "Magic is his strength as well as his weakness."
             Boss.SAGITTARE -> "Sagittare is a skilled mercenary. He is extremely fast, and can render you immobile. " +
                 "It's best that you try to protect against his magical arrows and figure how to chase him about the room."
+            Boss.YKLAGOR_THE_THUNDEROUS -> "Yk'Lagor the Thunderous is a powerful demon, contained by evil mages trying to siphon his power as he remains passive. " +
+                "If you distract enough of the mages pinning him down, their power won't be enough and he'll break free. " +
+                "Watch out as he unleashes true power: if you don't hide from his attacks, you can expect death or a longer fight."
             Boss.NIGHT_GAZER_KHIGHORAHK -> "Night-gazer Khighorahk is a stalker that cloaks itself in a shield of shadows. Illumination is its weakness, so keep the torches in the corners of the room lit. " +
                 "This will weaken it and, when weakened fully, it'll make its last stand."
             Boss.SKELETAL_TRIO -> "The skeletal trio fight as any adventurer would, switching targets and defences to counter their opponents' tactics. " +

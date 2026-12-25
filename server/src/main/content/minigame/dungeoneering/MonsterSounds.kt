@@ -89,7 +89,7 @@ object MonsterSounds {
         "Runebound behemoth" to s(8901, 9587, 9586), // his own, 634's: his bite's and his fall's, which his animations carry, and the one after his fall's in his block of ids, which no animation names (ours)
         "Flesh-Spoiler Haasghenahk" to s(9635, 9617, 9634), // his own, 634's: his light's, his block's and his fall's, which his animations carry
         "Flesh-Spoiler spawn" to s(9620, 9614, 9616), // their own, 634's: their bite's and block's, which their animations carry, and the one of their block of ids no animation names, for the fall that has none (ours)
-        "Yk'Lagor the Thunderous" to s(S.DEMON_CHAMPION_ATTACK_396, S.DEMON_CHAMPION_HIT_402, S.DEMON_CHAMPION_DEATH_401),
+        "Yk'Lagor the Thunderous" to s(9671, 9661, 9648), // his own, 634's: his blow's, his block's and his fall's, which his animations carry
         "Blink" to HUMAN, "Warped Gulega" to BEAST, "Dreadnaut" to GOLEM,
         "Hope devourer" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277), "World-gorger Shukarhazh" to DARK_BEAST,
         "Kal'Ger the Warmonger" to BLACK_DEMON,

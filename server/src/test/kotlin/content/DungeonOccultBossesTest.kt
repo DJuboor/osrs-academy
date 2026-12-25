@@ -1120,22 +1120,223 @@ class DungeonOccultBossesTest {
         withFlesh("words") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.endsWith("there is more inside than meets the eye.")) }
     }
 
-    @Test fun yk_lagor_channels_till_four_mages_are_distracted_and_pulls_those_not_hidden() = withBoss(Boss.YKLAGOR_THE_THUNDEROUS, "yk") { p, d, f ->
-        val y = f as YkLagor
-        assertEquals(8, y.mages.size)
-        assertTrue(y.channelling)
-        assertEquals(0, hit(y, p, CombatStyle.MAGIC, 50).estimatedHit, "untouchable while they channel")
-        y.mages.take(4).forEach { it.finalizeDeath(p) }
-        repeat(60) { if (y.channelling) TestUtils.advanceTicks(1, false) }
-        assertFalse(y.channelling, "his turn")
-        assertTrue(y.mages.isEmpty(), "his strike takes the mages")
-        val from = p.location
-        y.pull(p)
-        TestUtils.advanceTicks(4, false)
-        assertNotEquals(from, p.location, "pulled to him")
-        val pillar = YkLagor.PILLARS[0].let { (x, yy) -> d.map.tile(d.layout.boss, x, yy) }
-        p.properties.teleportLocation = pillar
+    private fun withYk(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, YkLagor) -> Unit) =
+        fought(Boss.YKLAGOR_THE_THUNDEROUS, tag, mates, turns) { ps, d, f -> body(ps, d, f as YkLagor) }
+    /** Yk'Lagor free, and past his blast. */
+    private fun YkLagor.freed(ps: List<Player>) { ps.forEach(::feed); myTurn(); TestUtils.advanceTicks(4, false); ps.forEach(::feed) }
+
+    @Test fun yk_lagor_is_held_till_four_mages_are_drawn_away() = withYk("ykbound") { (p), d, y ->
+        assertEquals((13479..13486).toList(), y.mages.map { it.id }.sorted(), "each of Jagex's eight, once")
+        put(p to d.at(7, 1))
+        assertFalse(y.npc.isAttackable(p, CombatStyle.MAGIC, false), "nothing touches him while they hold him")
+        assertEquals(FloorMusic.YKLAGOR_SUBDUED, FloorMusic.boss(d))
+        repeat(150) { TestUtils.advanceTicks(1, false); assertEquals(5000, p.skills.lifepoints, "nobody fights who is not fought") }
+        assertTrue(y.channelling); assertEquals(0, y.distracted())
+        // three drawn away are not enough, however long
+        val drawn = y.mages.take(4)
+        fun anger(m: DungeonMonster) { m.impactHandler.handleImpact(p, 1, CombatStyle.MELEE); m.properties.combatPulse.attack(p); m.setAttribute("combat-time", platform.clock.GameClock.millis() + 10000) }
+        drawn.take(3).forEach(::anger)
+        var most = 0
+        repeat(200) {
+            TestUtils.advanceTicks(1, false)
+            most = maxOf(most, 5000 - p.skills.lifepoints); feed(p)
+            assertTrue(y.channelling, "three of eight"); assertEquals(3, y.distracted(), "tick $it: ${drawn.map { m -> m.location to m.properties.combatPulse.getVictim()?.name }} ${p.location} ${y.npc.location}")
+        }
+        assertTrue(most in 10..45, "three casting Fire Blast, 15 at most each: $most")
+        // whoever drew them away gone, they go back to it
+        put(p to d.home); TestUtils.advanceTicks(20, false)
+        assertEquals(0, y.distracted()); put(p to d.at(7, 1)); feed(p)
+        drawn.forEach(::anger)
+        var t = 0
+        while (y.subdued) { TestUtils.advanceTicks(1, false); assertTrue(++t < 100, "his turn comes") }
+        assertEquals(FloorMusic.BOSS.getValue(Boss.YKLAGOR_THE_THUNDEROUS), FloorMusic.boss(d))
+        t = 0
+        while (y.channelling) { TestUtils.advanceTicks(1, false); t++ }
+        assertEquals(YkLagor.BREAKS, t, "from his cry to his blast")
+        assertTrue(y.mages.all { it.skills.lifepoints <= 0 }, "his blast takes every mage")
         TestUtils.advanceTicks(1, false)
-        assertTrue(y.hidden(p), "behind a pillar")
+        assertTrue(y.npc.isAttackable(p, CombatStyle.MAGIC, false))
+        t = 1
+        while (y.done.isEmpty()) { TestUtils.advanceTicks(1, false); assertTrue(++t < 12) }
+        assertEquals(setOf(YkLagor.Move.PULL), y.done.keys, "the pull first")
+        assertTrue(t in 5..6, "$t")
+        TestUtils.advanceTicks(12, false)
+        val bones = (0..15).flatMap { x -> (0..15).map { d.at(it, x) } }.flatMap { l -> core.game.node.item.GroundItemManager.getItems().filter { it.location == l } }
+        assertTrue(bones.isNotEmpty() && bones.all { it.name == "Bones" }, "bones and nothing else: ${bones.map { it.name }}")
+    }
+
+    /** What he does over [ticks], as (tick, move); [each] a tick with what each player lost in it. */
+    private fun watch(y: YkLagor, ps: List<Player>, ticks: Int, each: (YkLagor.Move?, List<Int>) -> Unit = { _, _ -> }): List<Pair<Int, YkLagor.Move>> {
+        val seen = ArrayList<Pair<Int, YkLagor.Move>>(); var was = HashMap(y.done)
+        ps.forEach(::feed)
+        repeat(ticks) { t ->
+            TestUtils.advanceTicks(1, false)
+            val move = YkLagor.Move.values().firstOrNull { (y.done[it] ?: 0) > (was[it] ?: 0) }
+            if (move != null) seen += t to move
+            was = HashMap(y.done)
+            each(move, ps.map { 5000 - it.skills.lifepoints })
+            ps.forEach(::feed)
+        }
+        return seen
+    }
+
+    @Test fun yk_lagor_swings_every_three_ticks_and_takes_his_specials_in_turn() {
+        for (turns in 0..3) withYk("ykrate$turns", turns = turns) { (p), d, y ->
+            put(p to d.at(6, 4)); y.freed(listOf(p))
+            val at = y.npc.location
+            val hits = ArrayList<Int>()
+            val seen = watch(y, listOf(p), 1500) { _, lost -> if (p !in y.held && lost[0] > 0) hits += lost[0]; assertEquals(at, y.npc.location) }
+            val specials = seen.withIndex().filter { it.value.second in setOf(YkLagor.Move.PULL, YkLagor.Move.QUAKE) }
+            assertEquals(YkLagor.Move.PULL, seen.first().second)
+            specials.zipWithNext { a, b ->
+                assertNotEquals(a.value.second, b.value.second, "in turn")
+                assertTrue(b.index - a.index - 1 in 5..8, "${b.index - a.index - 1} between")
+            }
+            for ((a, b) in seen.zipWithNext()) assertEquals(when (a.second) { YkLagor.Move.PULL -> 9; YkLagor.Move.QUAKE -> 8; else -> 3 }, b.first - a.first, "after $a")
+            assertTrue(seen.none { it.second == YkLagor.Move.MAGIC }, "beside him it is melee")
+            println("yk turns=$turns level=${y.npc.definition.combatLevel} most=${y.most} ${y.done} specials=${specials.size}")
+            assertTrue(specials.size in 35..60)
+        }
+    }
+
+    @Test fun yk_lagor_beside_you_and_away() = withYk("ykstyles", mates = 1) { (p, q), d, y ->
+        put(p to d.at(6, 4), q to d.at(8, 4)); y.freed(listOf(p, q))
+        val struck = HashMap<Int, Int>()
+        // both beside: one blow at a time, now one, now the other
+        var plain = 0
+        var quiet = 0
+        watch(y, listOf(p, q), 1200) { m, lost ->
+            if (y.warning || p in y.held || q in y.held) quiet = 6
+            if (quiet-- > 0) return@watch
+            if (lost.count { it > 0 } > 1) fail<Unit>("both at once: $lost")
+            lost.forEachIndexed { i, n -> if (n > 0) { struck.merge(i, 1, Int::plus); plain = maxOf(plain, n) } }
+        }
+        println("yk melee $struck most $plain of ${y.most} ${y.done}")
+        assertTrue(struck.size == 2 && struck.values.all { it > 30 }, "$struck")
+        assertTrue(plain in y.most * 7 / 10..y.most, "$plain of ${y.most}")
+        assertEquals(null, y.done[YkLagor.Move.MAGIC])
+        // one of them away: magic at both
+        y.done.clear()
+        val got = IntArray(2); var magic = 0
+        watch(y, listOf(p, q), 1200) { m, lost ->
+            if (!y.warning && q !in y.held && q.location != d.at(1, 1)) q.properties.teleportLocation = d.at(1, 1)
+            if (y.warning || p in y.held || q in y.held) quiet = 8
+            if (quiet-- > 0) return@watch
+            lost.forEachIndexed { i, n -> if (n > 0) got[i]++ }
+            magic = maxOf(magic, lost.maxOrNull()!!)
+        }
+        println("yk magic ${got.toList()} most $magic ${y.done}")
+        assertTrue(got.all { it > 50 }, "${got.toList()}")
+        assertTrue(magic in y.most * 7 / 10..y.most)
+    }
+
+    @Test fun yk_lagor_and_prayer() = withYk("ykpray") { (p), d, y ->
+        put(p to d.at(6, 4)); y.freed(listOf(p))
+        var melee = 0; var drained = 0.0; var blows = 0; var quiet = 0
+        watch(y, listOf(p), 900) { m, lost ->
+            if (y.warning || p in y.held || p in y.injured) quiet = 4
+            if (!p.prayer.get(PrayerType.PROTECT_FROM_MELEE) && p !in y.injured) { p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); quiet = 4 }
+            if (quiet-- > 0) return@watch
+            melee = maxOf(melee, lost[0])
+            if (m == YkLagor.Move.MELEE) { blows++; drained += 99.0 - p.skills.prayerPoints }
+        }
+        println("yk melee prayer: $melee, $drained over $blows")
+        assertEquals(0, melee, "Protect from Melee stops his blows")
+        assertTrue(drained >= blows, "a point a blow")
+        p.prayer.reset()
+        var magic = 0; quiet = 0
+        watch(y, listOf(p), 900) { _, lost ->
+            if (!y.warning && p !in y.held && p.location != d.at(1, 1)) p.properties.teleportLocation = d.at(1, 1)
+            if (y.warning || p in y.held || p in y.injured) quiet = 6
+            if (!p.prayer.get(PrayerType.PROTECT_FROM_MAGIC) && p !in y.injured) { p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC); quiet = 6 }
+            if (quiet-- > 0) return@watch
+            magic = maxOf(magic, lost[0])
+        }
+        println("yk magic prayer: $magic of ${y.most}")
+        assertTrue(magic in y.most / 4..y.most * YkLagor.THROUGH / 100, "most of his magic: $magic")
+    }
+
+    @Test fun yk_lagor_pulls_and_quakes_all_but_those_behind_a_pillar() = withYk("ykhide", mates = 2) { (p, q, r), d, y ->
+        val (a, b) = y.hides
+        put(p to a, q to d.at(7, 1), r to d.at(14, 14)); y.freed(listOf(p, q, r))
+        y.npc.skills.lifepoints = 100
+        while (y.done[YkLagor.Move.PULL] == null) TestUtils.advanceTicks(1, false)
+        listOf(p, q, r).forEach { feed(it); it.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC) }
+        TestUtils.advanceTicks(YkLagor.GRABS, false)
+        assertEquals(setOf(q, r), y.held.keys.toSet(), "whoever is not hidden")
+        assertEquals(100 + 2 * (y.npc.skills.maximumLifepoints * 15 / 100), y.npc.skills.lifepoints, "15% each")
+        assertTrue(p.prayer.get(PrayerType.PROTECT_FROM_MAGIC)); assertFalse(q.prayer.get(PrayerType.PROTECT_FROM_MAGIC))
+        assertTrue(q.skills.prayerPoints < 51 && p.skills.prayerPoints > 90)
+        TestUtils.advanceTicks(3, false)
+        assertEquals(a, p.location); for (o in listOf(q, r)) assertEquals(1, Bosses.gap(y.npc, o.location), "beside him")
+        assertNotEquals(q.location, r.location)
+        assertFalse(y.npc.isAttackable(q, CombatStyle.MELEE, false)); assertTrue(q.locks.isMovementLocked)
+        assertTrue(DgSpellbook.held(q, d)); assertFalse(DgSpellbook.held(p, d), "a teleport only from behind a pillar")
+        q.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false)
+        assertFalse(q.prayer.get(PrayerType.PROTECT_FROM_MELEE), "injured")
+        TestUtils.advanceTicks(4, false)
+        q.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false)
+        assertTrue(q.prayer.get(PrayerType.PROTECT_FROM_MELEE), "again, still stunned"); assertTrue(q in y.held)
+        TestUtils.advanceTicks(3, false)
+        assertFalse(q.locks.isMovementLocked); assertTrue(y.npc.isAttackable(q, CombatStyle.MELEE, false))
+        // the quake, forty times over: up to all one's life points, nothing behind a pillar
+        val lost = ArrayList<Int>()
+        repeat(40) {
+            put(p to b, q to d.at(7, 1), r to d.at(14, 14))
+            y.start(YkLagor.Move.QUAKE, q)
+            TestUtils.advanceTicks(YkLagor.QUAKES, false)
+            listOf(p, q, r).forEach(::feed)
+            TestUtils.advanceTicks(1, false)
+            assertEquals(5000, p.skills.lifepoints, "hidden")
+            lost += 5000 - q.skills.lifepoints; lost += 5000 - r.skills.lifepoints
+            TestUtils.advanceTicks(1, false)
+        }
+        println("yk quake $lost of ${q.skills.maximumLifepoints}")
+        assertTrue(lost.minOrNull()!! >= 1 && lost.maxOrNull()!! in 80..q.skills.maximumLifepoints)
+    }
+
+    @Test fun yk_lagor_throws_nothing_at_a_party_in_hiding_and_waits_for_one_that_left() = withYk("ykidle", mates = 1) { (p, q), d, y ->
+        put(p to y.hides[0], q to y.hides[2]); y.freed(listOf(p, q))
+        assertTrue(watch(y, listOf(p, q), 100) { _, lost -> assertEquals(listOf(0, 0), lost) }.isEmpty())
+        assertFalse(y.npc.isAttackable(p, CombatStyle.RANGE, false) && core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(p, y.npc, false), "nor can he be shot from there")
+        put(p to d.home, q to d.home)
+        TestUtils.advanceTicks(100, false)
+        assertTrue(y.done.isEmpty(), "nobody there")
+        put(p to d.at(7, 1))
+        TestUtils.advanceTicks(8, false)
+        assertEquals(setOf(YkLagor.Move.PULL), y.done.keys, "the first back is pulled")
+    }
+
+    @Test fun yk_lagor_fought_to_the_end() {
+        for (round in 0..2) withYk("ykend$round", mates = round) { ps, d, y ->
+            ps.forEachIndexed { i, p -> p.properties.teleportLocation = d.at(6 + i, 4); p.equipment.replace(core.game.node.item.Item(1333), 3); p.equipment.refresh() }
+            y.freed(ps)
+            var t = 0
+            while (y.npc.isActive && y.npc.skills.lifepoints > 0) {
+                ps.forEach { feed(it); if (!it.properties.combatPulse.isAttacking && !it.locks.isMovementLocked) it.attack(y.npc) }
+                TestUtils.advanceTicks(1, false)
+                assertTrue(++t < 20_000, "he can be killed: ${y.npc.skills.lifepoints} ${ps[0].location} ${y.npc.location} ${ps[0].properties.combatPulse.isAttacking} ${y.done}")
+            }
+            println("yk end round=$round after $t ticks ${y.done}")
+            TestUtils.advanceTicks(10, false)
+            assertTrue(d.cleared)
+            for (p in ps) { assertTrue(y.held.isEmpty()); assertFalse(p.locks.isMovementLocked); p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false); assertTrue(p.prayer.get(PrayerType.PROTECT_FROM_MELEE)) }
+        }
+    }
+
+    @Test fun yk_lagor_gloats_over_the_dead_and_lets_go_of_them() = withYk("ykdead", mates = 1) { (p, q), d, y ->
+        put(p to d.at(7, 1), q to y.hides[0]); y.freed(listOf(p, q))
+        while (p !in y.held) TestUtils.advanceTicks(1, false)
+        var gloated = 0
+        p.skills.lifepoints = 1
+        var t = 0
+        while (d.map.roomAt(p.location) == d.layout.boss) {
+            TestUtils.advanceTicks(1, false); feed(q)
+            if (y.gloats > gloated) gloated = y.gloats
+            assertTrue(++t < 60, "dead and gone to the start room")
+        }
+        assertEquals(1, gloated, "once")
+        TestUtils.advanceTicks(5, false)
+        assertFalse(p.locks.isMovementLocked); assertFalse(p in y.held)
     }
 }
