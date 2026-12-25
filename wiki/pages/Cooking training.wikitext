@@ -17,6 +17,8 @@ Karambwan are the best food in the game to train on, at {{XP here|190}} xp each 
 === Level 62 to 99 ===
 Stay on karambwan, or cook [[monkfish]] and, from 80, [[shark]]s: {{Actions to level|80|99|210}} sharks from 80 to 99. Sharks are worth cooking for yourself: they heal 20.
 
+[[Cavefish]] (88, {{XP here|214|Cooking}} xp) and [[rocktail]] (93, {{XP here|225|Cooking}} xp) pay a little more than sharks and are better food: cavefish heal 20 and boost a combat skill, rocktail heal 23. Both burn at every level on a fire or range, so wear [[cooking gauntlets]]: cavefish then stop burning at 94 and rocktail at 95.
+
 == Tasks ==
 With the Broader horizons unlock, the [[Skilling master]] gives Cooking tasks: so many of one food cooked and not burnt, for skilling points on top of the experience.
 

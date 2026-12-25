@@ -127,7 +127,14 @@ class UpdatesPanel extends PluginPanel
 	/** Text that wraps in a card's width. */
 	private static JTextArea label(String text, java.awt.Font font, Color color)
 	{
-		JTextArea l = new JTextArea(text);
+		JTextArea l = new JTextArea(text)
+		{
+			@Override
+			public void scrollRectToVisible(java.awt.Rectangle caret)
+			{
+				// it is only read: its caret does not scroll the list away from the newest
+			}
+		};
 		l.setLineWrap(true);
 		l.setWrapStyleWord(true);
 		l.setEditable(false);

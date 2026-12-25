@@ -24,6 +24,8 @@ Mithril arrows from 45, adamant from 60. On logs, willow longbows from 40 and ma
 === Level 70 to 99 ===
 Rune arrows from 75: {{Actions to level|75|99|187.5}} sets of 15. On logs, yew longbows from 70 and magic from 85.
 
+From 84, feather any unfinished [[dragon bolts]] you win from [[Nex]], the [[King Black Dragon]] or mithril dragons: {{XP here|12}} xp a bolt, up to ten an action, and they are the best crossbow bolts here.
+
 == Quests ==
 {{Quest rewards|Fletching}}
 

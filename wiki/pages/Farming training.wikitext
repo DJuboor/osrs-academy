@@ -25,6 +25,8 @@ Maples, then yews. Pay the farmer to look after them: 1 basket of oranges for a 
 === Level 75 to 99 ===
 Magic trees pay {{XP here|13913.8|Farming}} xp each: {{Actions to level|75|99|13913.8|Farming}} of them reach 99. A [[palm tree]] (68) pays {{XP here|10260.6|Farming}}, a [[calquat tree]] (72) {{XP here|12226.5|Farming}} and a [[spirit tree]] (83) {{XP here|19500.5|Farming}}.
 
+At 80 you can grow a [[polypore staff]] for Magic, from a [[polypore stick]], 3,000 [[polypore spore]]s and 15,000 [[fire rune]]s: {{XP here|300|Farming}} xp. Make it for the staff, not for the experience.
+
 == Herbs, for money ==
 Plant a herb patch whenever you pass one. A patch with supercompost gives about 7 herbs and grows ⟦when instant_farming⟧at once⟦else⟧in {{World|crop_time|20|4}}⟦end⟧. The Grand Exchange bots buy a grimy ranarr (32) for {{Price|bot buys|Grimy ranarr}} coins, a snapdragon (62) for {{Price|bot buys|Grimy snapdragon}} and a torstol (85) for {{Price|bot buys|Grimy torstol}}. Bring [[magic secateurs]] if you have them.
 

@@ -90,9 +90,10 @@ class DragonPickaxeTest {
             assertTrue(core.game.ge.PriceIndex.canTrade(DragonPickaxe.ID) && core.game.ge.PriceIndex.getValue(DragonPickaxe.ID) >= 97950 * 6 / 10, "a guide price")
             assertTrue(DragonPickaxe.ID in platform.market.OsrsExchange.listed(), "listed with a buy limit")
             assertTrue(platform.market.BotMarket.alwaysSells(DragonPickaxe.ID), "the bots sell it, as the dragon axe")
-            // the client's search (Find) finds only objs flagged for the exchange: opcode 65, which Edits.kt writes last
+            // the client's search (Find) finds only objs flagged for the exchange: opcode 65, which Edits.kt writes last but for the note
             val obj = core.cache.Cache.getIndexes()[19].getFileData(DragonPickaxe.ID ushr 8, DragonPickaxe.ID and 0xff)
-            assertEquals(listOf<Byte>(65, 0), obj.takeLast(2), "flagged for the GE search")
+            val before = obj.dropLast(1).let { if (it[it.size - 3] == 97.toByte()) it.dropLast(3) else it } // its note's link comes after
+            assertEquals(65.toByte(), before.last(), "flagged for the GE search")
         } finally { java.io.File(db).delete() }
     }
 
