@@ -368,8 +368,10 @@ saved() {   # <world>: back once the world has saved everyone and stopped (at on
 # another world's countdown held for a boss fight: the first (express) here, its boot then read; the others (Beta, the
 # `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing;
 # Normal) in the background, waited on at the end, so no world's players wait out another's boot
-primary=${go_players%% *} moving="" failed=""
+primary=${go_players%% *} moving="" failed="" later=""
 for w in ${go_players#"$primary"}; do
+  # no room for its next server beside the others': it moves after them, when their old servers have given theirs back
+  if [[ "$relays" == *" $w "* && "$standbys" != *" $w "* ]]; then later="$later $w"; echo "$w's players go to its next server once the other worlds' have"; continue; fi
   ( trap '' HUP; restart "$w" saved "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
   if [[ "$relays" == *" $w "* ]]; then moving="$moving $w:$!"; echo "$w's players go to its next server on $SHA, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"; continue; fi
@@ -380,6 +382,7 @@ else restart "$primary" saved "$primary"; fi
 [ -n "$failed" ] || deploy/ship/bootcheck.sh "$primary"
 # a world whose players did not move is on its old server: the ship ends here, and the next one takes it up again
 for w in $moving; do wait "${w#*:}" || { failed="$failed ${w%%:*}"; tail -n 3 "${TMPDIR:-/tmp}/ship-${w%%:*}-$SHA.log"; }; done
+for w in $later; do standby "$w"; handover "$w" || failed="$failed $w"; done
 [ -z "$failed" ] || { echo "ship: NOT on $SHA:$failed. Their old servers run on with everyone on them; the services, the push and the notes wait for the next ship"; exit 1; }
 fi
 [ -z "$cache_moved" ] || place_clients
