@@ -110,6 +110,20 @@ class DungeonPartyTest {
         assertEquals(listOf(PartyPanel.TAB), shown, "the client is told to show the panel's tab")
     }
 
+    @Test fun an_open_party_panel_shows_who_joins_through_the_group_finder() {
+        val leader = dungeoneer("pnl"); val finder = dungeoneer("pnf")
+        leader.interfaceManager.openDefaultTabs()
+        val g = Parties.form(leader)!!
+        PartyPanel.open(leader)
+        core.net.packet.PacketWriteQueue.flush()
+        val session = leader.details.session as MockSession
+        session.clear()
+        assertNull(GroupFinder.join(finder, g))
+        core.net.packet.PacketWriteQueue.flush()
+        val name = "${finder.username}  ("
+        assertTrue(session.getPacketsWithOpcode(171).any { String(it, Charsets.ISO_8859_1).contains(name) }, "the leader's panel names $name")
+    }
+
     @Test fun a_party_is_found_through_the_group_finder() {
         val leader = dungeoneer("gfl"); val finder = dungeoneer("gff")
         val g = Parties.form(leader)!!
