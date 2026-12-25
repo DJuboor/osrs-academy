@@ -54,8 +54,8 @@ cp target/wasm-gc-runtime.min.js target/site/client.wasm-runtime.js
 cp page/* target/site/
 rm -rf target/res && mkdir -p target/res && unzip -q -o target/client.jar -x '*.class' 'META-INF/*' 'bundled/sprites/*' -d target/res
 # what `just client build` stamps in the jar: the build, and the public half of the worlds' login key
-echo "$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- .. || echo -dirty)" > target/res/academy-build.txt
+echo "${ACADEMY_BUILD:-$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- .. || echo -dirty)}" > target/res/academy-build.txt
 echo "${ACADEMY_LOGIN_MODULUS:-$(uv run -q --script ../deploy/config.py get login_modulus)}" > target/res/academy-login-key.txt
 unzip -q -o target/ported.jar academy/tokens.txt -d target/res
 python3 tools/pack.py target/site/files.pack ../client/sprites=sprites/ target/res=res/
-python3 tools/cachepack.py ../server/data/cache target/site
+[ -n "${NO_CACHE:-}" ] || python3 tools/cachepack.py ../server/data/cache target/site # build-on.sh packs it here
