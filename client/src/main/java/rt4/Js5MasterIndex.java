@@ -47,6 +47,7 @@ public final class Js5MasterIndex {
 			return false;
 		} else {
 			this.buffer = new Buffer(this.request.getData());
+			this.netQueue.reads(this.buffer.data); // academy
 			this.resourceProviders = new Js5CachedResourceProvider[(this.buffer.data.length - 5) / 8];
 			return true;
 		}
@@ -106,6 +107,7 @@ public final class Js5MasterIndex {
 			}
 		}
 		this.buffer = new Buffer(data);
+		this.netQueue.reads(data);
 		this.resourceProviders = kept;
 	}
 }
