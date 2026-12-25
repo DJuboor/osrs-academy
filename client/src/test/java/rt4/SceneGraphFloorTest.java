@@ -136,6 +136,27 @@ public class SceneGraphFloorTest {
 		}
 	}
 
+	@Test
+	public void theUnderwaterPassLeavesTheWalkClickToTheFloor() {
+		int[][][] heights = SceneGraph.tileHeights, under = SceneGraph.underwaterTileHeights;
+		int start = SceneGraph.startLevel;
+		try {
+			SceneGraph.startLevel = SceneGraph.levels;
+			SceneGraph.tileHeights = SceneGraph.underwaterTileHeights = new int[1][1][1];
+			MiniMenu.walkPending = true;
+			SceneGraph.setShapedTile(0, 0, 0, null, 0, (byte) 0, 0, 0);
+			assertTrue("under the water", MiniMenu.walkPending);
+			SceneGraph.tileHeights = new int[4][1][1];
+			SceneGraph.setShapedTile(0, 0, 0, null, 0, (byte) 0, 0, 0);
+			assertFalse("the floor itself", MiniMenu.walkPending);
+		} finally {
+			SceneGraph.tileHeights = heights;
+			SceneGraph.underwaterTileHeights = under;
+			SceneGraph.startLevel = start;
+			MiniMenu.walkPending = false;
+		}
+	}
+
 	/** The lowest level with something on it once the map's loc on [level] is read: 99 when it is left out. */
 	private static int firstLevelWithALocOn(int level) {
 		SceneGraph.firstVisibleLevel = 99;

@@ -3272,7 +3272,9 @@ public class SceneGraph {
 				}
 			}
 		}
-		MiniMenu.walkPending = false;
+		if (!isUnderwater) { // academy: here too, or HD's underwater pass took the click on a cave's upper floor
+			MiniMenu.walkPending = false;
+		}
 	}
 
 	@OriginalMember(owner = "client!lg", name = "a", descriptor = "(I)V")
