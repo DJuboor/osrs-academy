@@ -26,13 +26,15 @@ server/tools/cache/build.sh || exit 2
 ssh $S "mkdir -p $D/server $D/wiki" || exit 2
 # CLEAN=1: drop the last run's build output and logs (root-owned, so through a container)
 [ "${CLEAN:-0}" = 1 ] && ssh $S "docker run --rm -v $D/server:/s maven:3-openjdk-11-slim rm -rf /s/target /s/data/logs"
-# A checkout's first run here starts from a warm checkout's copy (the main checkout's, else the newest idle one), its
+# A checkout's first run here starts from a warm checkout's copy (the idle one nearest to it), its
 # build and its sources' times kept, so only what this checkout changes compiles, not the whole server. A copy whose own
 # run is going (its lock held on this machine) is passed over; with none idle the build starts cold.
 lock_free() { if [ -x /usr/bin/lockf ]; then /usr/bin/lockf -k -t 0 "/tmp/host-build-$1.lock" "${@:2}"; else flock -n "/tmp/host-build-$1.lock" "${@:2}"; fi; }
 if [ "${CLEAN:-0}" != 1 ] && ! ssh $S "test -d $D/server/target/classes"; then
-  main=$(basename "$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)")
-  for donor in $main $(ssh $S "cd $R/compile && ls -td */server/target/kotlin-ic 2>/dev/null | cut -d/ -f1"); do
+  # each copy's name and commit; the one whose sources differ least from these first
+  donors=$(ssh $S "cd $R/compile && for d in */server/target/kotlin-ic; do n=\${d%%/*}; [ ! -d \$d ] || echo \$n \$(cat \$n/server/data/academy/build.txt); done" \
+    | while read -r n c; do git cat-file -e "${c%-dirty}^{commit}" 2>/dev/null && echo "$(git diff --name-only "${c%-dirty}" -- server/src | wc -l) $n"; done | sort -n | awk '{print $2}')
+  for donor in $donors; do
     [ "$donor" = "$name" ] && continue
     if lock_free "$donor" ssh $S "test -d $R/compile/$donor/server/target/kotlin-ic && docker run --rm -v $R/compile:/c maven:3-openjdk-11-slim sh -c 'rm -rf /c/$name/server && cp -a /c/$donor/server /c/$name/server && rm -rf /c/$name/server/data/logs /c/$name/server/data/players /c/$name/server/target/surefire-reports'"; then
       echo "host-test: warm start from $donor's build"; break
