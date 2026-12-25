@@ -75,6 +75,7 @@ class CourtListeners : InteractionListener, LoginListener, LogoutListener {
             val reward = mysteryBox(player)
             if (removeItem(player, node.asItem())) {
                 addItemOrDrop(player, reward.id, reward.amount)
+                platform.market.CoinFlow.loot(player, "activities", listOf(Item(reward.id, reward.amount)))
                 sendMessage(player, "Inside the box you find skilling resources! ${if (RandomFunction.random(2) == 0) "Awesome!" else "Excellent!"}")
             }
             true

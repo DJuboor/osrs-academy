@@ -173,7 +173,7 @@ public class SilkMerchantPlugin extends DialoguePlugin {
 			return;
 		}
 		if (player.getInventory().remove(remove)) {
-			player.getInventory().add(new Item(995, price * amt));
+			if (player.getInventory().add(new Item(995, price * amt))) platform.market.CoinFlow.into(player, "npc_trades", price * amt);
 		}
 	}
 

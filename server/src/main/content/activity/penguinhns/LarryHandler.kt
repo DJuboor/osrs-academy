@@ -49,7 +49,7 @@ class LarryHandler(player: Player? = null) : core.game.dialogue.DialoguePlugin(p
 
             21 -> options("Coins","Experience").also { stage++ }
             22 -> when(buttonId){
-                1 -> player.inventory.add(Item(995, 6500 * player.getAttribute("phns:points",0))).also { player("Thanks!"); player.removeAttribute("phns:points");stage = 1000 }
+                1 -> player.inventory.add(Item(995, 6500 * player.getAttribute("phns:points",0))).also { if (it) platform.market.CoinFlow.into(player, "activities", 6500L * player.getAttribute("phns:points", 0)); player("Thanks!"); player.removeAttribute("phns:points");stage = 1000 }
                 2 -> {
                     player.setAttribute("caller",this)
                     player.interfaceManager.open(Component(134).setCloseEvent { player1: Player?, c: Component? ->

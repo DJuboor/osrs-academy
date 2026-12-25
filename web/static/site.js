@@ -1663,9 +1663,9 @@ function admin() {
         if (await load()) security(); // the tabs a due two-factor held back
     });
 
-    const OF_WORLD = new Set(['playerreports', 'attention', 'players', 'botwatch', 'gold']); // the pages about one world, picked at the top
+    const OF_WORLD = new Set(['playerreports', 'attention', 'players', 'botwatch', 'gold', 'economy']); // the pages about one world, picked at the top
     const tools = name => () => window.staffTools && window.staffTools(name, { post, may, go: show });
-    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), playerreports: () => window.playerReports && window.playerReports(post, world), visitors, account: () => {}, moderation: reports, roles, worlds, settings, log: audit, controls, security };
+    const LOAD = { attention: tools('attention'), players: tools('players'), botwatch: tools('botwatch'), gold: tools('gold'), economy: tools('economy'), playerreports: () => window.playerReports && window.playerReports(post, world), visitors, account: () => {}, moderation: reports, roles, worlds, settings, log: audit, controls, security };
     function show(name, fresh = true) {
         tab = name;
         for (const b of document.querySelectorAll('#staff-tabs button')) {
@@ -1699,7 +1699,7 @@ function admin() {
         // an owner or administrator who must turn two-factor on gets only that until it is on
         for (const b of document.querySelectorAll('#staff-tabs button'))
             b.hidden = d.twofactor.required && b.dataset.tab !== 'security' || b.dataset.tab === 'playerreports' && !may('bugreports')
-                || ['attention', 'players', 'botwatch', 'gold'].includes(b.dataset.tab) && !may(b.dataset.tab);
+                || ['attention', 'players', 'botwatch', 'gold', 'economy'].includes(b.dataset.tab) && !may(b.dataset.tab);
         $('#staff-out').hidden = true; $('#staff-in').hidden = false;
         return true;
     }

@@ -150,6 +150,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 							p.getSavedData().getActivityData().increasePestPoints(amount);
 							p.sendMessage("You receive " + amount + " Pest Control points."); // academy: the dialogue names the real game's count
 							Item coins = new Item(995, p.getProperties().getCurrentCombatLevel() * 10);
+							platform.market.CoinFlow.into(p, "minigames", coins.getAmount()); // academy: coins into the people
 							if (!p.getInventory().add(coins)) {
 								GroundItemManager.create(coins, p);
 							}

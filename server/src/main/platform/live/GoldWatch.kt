@@ -63,6 +63,7 @@ object GoldWatch {
     /** [from] gave [items] to [to] as [kind], and [back] came the other way. Between two bots it is nobody's business. */
     @JvmStatic @JvmOverloads fun passed(kind: String, from: Player?, to: Player?, items: Container?, back: Container? = null) {
         if (from == null || to == null || !watching || !StaffTools.person(from) && !StaffTools.person(to)) return
+        EconomyWatch.passed(to, items, 1); EconomyWatch.passed(from, items, -1); EconomyWatch.passed(from, back, 1); EconomyWatch.passed(to, back, -1)
         move(kind, side(from), side(to), stacks(items), stacks(back))
     }
 
@@ -79,6 +80,7 @@ object GoldWatch {
     @JvmStatic fun sold(seller: Int?, buyer: Int?, item: Int, amount: Int, price: Int, tax: Int) {
         if (!watching || amount < 1) return
         val coins = amount.toLong() * price
+        EconomyWatch.sold(seller?.takeIf { it > 0 }, buyer?.takeIf { it > 0 }, item, amount, coins, tax)
         val day = System.currentTimeMillis() / DAY
         val people = seller != null && buyer != null && seller > 0 && buyer > 0
         StaffTools.work { StaffTools.db { c ->

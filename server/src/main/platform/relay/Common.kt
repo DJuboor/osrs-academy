@@ -106,7 +106,7 @@ object Common {
         }
         for (v in o["ground"] as List<*>) {
             val g = v as List<*>; val n = g.subList(0, 8).map(::int)
-            GroundItemManager.create(GroundItem(Item(n[0], n[1], n[2]), Location.create(n[3], n[4], n[5]), n[6], GameWorld.ticks + n[7]).also { it.isRemainPrivate = g[8] == true })
+            GroundItemManager.create(GroundItem(Item(n[0], n[1], n[2]), Location.create(n[3], n[4], n[5]), n[6], GameWorld.ticks + n[7]).also { it.isRemainPrivate = g[8] == true; it.belongings = g.getOrNull(9) == true })
         }
     }
 
@@ -126,7 +126,7 @@ object Common {
         val left = g.decayTime - GameWorld.ticks
         if (g.javaClass != GroundItem::class.java || g.isAutoSpawn || g.isRemoved || left <= 0 || g.location.region is DynamicRegion || !which(g)) return@mapNotNull null
         GroundItemManager.destroy(g)
-        listOf(g.id, g.amount, g.charge, g.location.x, g.location.y, g.location.z, g.dropperUid, left, g.isRemainPrivate)
+        listOf(g.id, g.amount, g.charge, g.location.x, g.location.y, g.location.z, g.dropperUid, left, g.isRemainPrivate, g.belongings)
     }
 
     private fun spawn(n: NPC): List<Int>? = n.properties.spawnLocation?.let { listOf(n.originalId, it.x, it.y, it.z) }

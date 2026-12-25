@@ -39,6 +39,9 @@ public class GroundItem extends Item {
 
 	public boolean forceVisible;
 
+	/** academy: a player's own things lie here (dropped, lost on a death, a party's), not the game's: picked up, they are no find (platform.live.EconomyWatch). */
+	public boolean belongings;
+
 	/**
 	 * Constructs a new {@code GroundItem} {@code Object}.
 	 * @param item The item

@@ -128,7 +128,7 @@ public class SheepHerder extends Quest {
         player.removeAttribute("sheep_herder:green_dead");
         player.removeAttribute("sheep_herder:yellow_dead");
         player.removeAttribute("sheep_herder:all_dead");
-        player.getInventory().add(new Item(995,3100));
+        if (player.getInventory().add(new Item(995,3100))) platform.market.CoinFlow.into(player, "quests", 3100);
     }
 
     @Override

@@ -58,7 +58,7 @@ class DoricsQuest : Quest(Quests.DORICS_QUEST, 17, 16, 1, 31, 0, 1, 100) {
         drawReward(player, "Use of Doric's Anvils", line++)
 
         rewardXP(player, Skills.MINING, 1300.0)
-        addItemOrDrop(player, Items.COINS_995, 180)
+        platform.market.CoinFlow.pay(player, "quests", 180)
         removeAttribute(player, "doric-angy-count")
     }
 }

@@ -114,6 +114,7 @@ public final class ChestViewer {
 			return;
 		}
 		PartyRoomPlugin.getChestQueue().addAll(getContainer());
+		platform.live.EconomyWatch.passed(player, getContainer(), -1); // academy: the staff's Economy tab
 		getContainer().clear();
 		PacketRepository.send(ContainerPacket.class, new ContainerContext(player, -1, -2, 90, new Item[] {}, 10, false));
 		PartyRoomPlugin.update(0, null);

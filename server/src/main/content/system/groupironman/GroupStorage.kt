@@ -117,6 +117,7 @@ object GroupStorage {
         add.amount = n
         if (!p.inventory.removeHash(Item(item.id, n, item.charge), slot, false)) return
         g.storage.add(add, false)
+        platform.live.EconomyWatch.passed(p, add.id, -add.amount.toLong())
         p.inventory.update()
         moved(p, g, deposit = true)
     }
@@ -138,6 +139,7 @@ object GroupStorage {
             }
             if (!container.remove(item)) continue
             g.storage.add(add, false)
+            platform.live.EconomyWatch.passed(p, add.id, -add.amount.toLong())
             any = true
         }
         container.update()
@@ -162,6 +164,7 @@ object GroupStorage {
         if (!s.remove(Item(item.id, out.amount, item.charge), at, false)) return
         s.shift()
         p.inventory.add(out)
+        platform.live.EconomyWatch.passed(p, out.id, out.amount.toLong())
         moved(p, g, deposit = false)
     }
 

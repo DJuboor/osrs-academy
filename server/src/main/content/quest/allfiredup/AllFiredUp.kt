@@ -151,7 +151,7 @@ class AllFiredUp : Quest(Quests.ALL_FIRED_UP, 157, 156, 1,
         player.packetDispatch.sendString("1 Quest Point", 277, 11 + 2)
         player.packetDispatch.sendItemZoomOnInterface(Items.TINDERBOX_590, 235, 277, 3 + 2)
         player.skills.addExperience(Skills.FIREMAKING, 5500.0)
-        player.inventory.add(Item(995,20000))
+        if (player.inventory.add(Item(995,20000))) platform.market.CoinFlow.into(player, "quests", 20000L)
         AFUBeacon.resetAllBeacons(player)
         player.questRepository.syncronizeTab(player)
     }

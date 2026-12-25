@@ -122,7 +122,7 @@ class JobManager(val player: Player? = null) : LoginListener, PersistPlayer {
 
         val instance = getInstance(player)
 
-        addItemOrDrop(player, Items.COINS_995, 250 * instance.jobOriginalAmount)
+        platform.market.CoinFlow.pay(player, "activities", 250 * instance.jobOriginalAmount)
 
         instance.job = null
         instance.jobAmount = -1

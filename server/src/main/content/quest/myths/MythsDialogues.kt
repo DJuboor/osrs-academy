@@ -170,7 +170,7 @@ class MythsJackDialogue : DialogueLabeller() {
             exec { player, _ ->
                 if (!getAttribute(player, ATTR_PAID, false)) {
                     setAttribute(player, ATTR_PAID, true)
-                    addItemOrDrop(player, Items.COINS_995, 5000)
+                    platform.market.CoinFlow.pay(player, "quests", 5000)
                 }
             }
             npc("Yes indeed! I've kept some of the money for you. There you go.")

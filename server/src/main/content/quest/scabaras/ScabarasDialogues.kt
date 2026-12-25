@@ -491,7 +491,7 @@ class AbigailDialogue(private val viaKerner: Boolean = false) : DialogueLabeller
             goto("end")
         label("book_done")
             // not in the transcript: the full journal's reward (2009 walkthrough: 10,000 coins, the book is kept)
-            exec { player, _ -> setAttribute(player, ATTR_BOOK_PAID, true); addItemOrDrop(player, 995, 10000) }
+            exec { player, _ -> setAttribute(player, ATTR_BOOK_PAID, true); platform.market.CoinFlow.pay(player, "quests", 10000) }
             item(Item(995, 10000), "Abigail pays you 10,000 coins for a copy of your complete research journal.")
         label("end")
     }

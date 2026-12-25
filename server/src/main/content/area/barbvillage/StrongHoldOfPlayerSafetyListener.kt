@@ -223,7 +223,7 @@ package content.area.barbvillage
                  }
                  else{
                      player.emoteManager.unlock(Emotes.SAFETY_FIRST)
-                     addItem(player, Items.COINS_995, 10000)
+                     if (addItem(player, Items.COINS_995, 10000)) platform.market.CoinFlow.into(player, "activities", 10000L)
                      addItem(player, Items.SAFETY_GLOVES_12629)
                      sendItemDialogue(player, Items.SAFETY_GLOVES_12629,
                          "You open the chest to find a large pile of gold, along with a pair of safety gloves. ")

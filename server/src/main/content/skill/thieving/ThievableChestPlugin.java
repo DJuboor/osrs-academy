@@ -178,6 +178,7 @@ public final class ThievableChestPlugin extends OptionHandler {
 						player.sendMessage("You open the chest.");
 						break;
 					case 6:
+						platform.market.CoinFlow.loot(player, "chests", java.util.Arrays.asList(rewards)); // academy: coins into the people
 						for (Item i : rewards) {
 							player.getInventory().add(i, player);
 						}

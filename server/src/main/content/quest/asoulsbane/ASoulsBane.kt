@@ -189,7 +189,7 @@ class ASoulsBane : Quest(Quests.A_SOULS_BANE, 115, 114, 1, VARP, PROG, 0, 1, PRO
         drawReward(player, "Access to Tolna's rift", ln++)
         rewardXP(player, Skills.DEFENCE, 500.0)
         rewardXP(player, Skills.HITPOINTS, 500.0)
-        addItemOrDrop(player, Items.COINS_995, 500)
+        platform.market.CoinFlow.pay(player, "quests", 500)
         syncSurface(player)
     }
 

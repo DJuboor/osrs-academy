@@ -257,6 +257,7 @@ public final class BalloonManager extends OptionHandler {
 						if (!player.getIronmanManager().isIronman() && RandomFunction.random(3) == 1) {
 							GroundItem ground = getGround(object.getLocation(), player);
 							if (ground != null) {
+								ground.belongings = true; // academy: another player's gift
 								GroundItemManager.create(ground);
 								PartyRoomPlugin.getPartyChest().shift();
 								PartyRoomPlugin.update();

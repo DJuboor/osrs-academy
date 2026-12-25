@@ -204,6 +204,7 @@ object Beta {
             p.settings.updateWeight()
             p.settings.updateRunEnergy(0.0)
             p.appearance.sync()
+            platform.live.EconomyWatch.look(p, given = true) // the character's own things are back: a tool's doing
         }
     }
 

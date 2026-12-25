@@ -56,6 +56,7 @@ public final class BoxOfHealthDialogue extends DialoguePlugin {
 			stage = 1;
 			interpreter.sendDialogue("...congratulations adventurer, you have been deemed worthy of this", "reward. You have also unlocked the Idea emote!");
 			player.getEmoteManager().unlock(Emotes.IDEA);
+			platform.market.CoinFlow.into(player, "activities", 5000); // academy: coins into the people
 			player.getSavedData().getGlobalData().getStrongHoldRewards()[2] = true;
 			break;
 		case 1:

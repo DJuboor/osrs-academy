@@ -346,7 +346,7 @@ class ZogreFleshEatersListeners : InteractionListener {
                         3 -> sendNPCDialogue(player, NPCs.UGLUG_NAR_2039, "Yous creatures done da good fing...yous get many bright pretties for dis...!", FacialExpression.OLD_NORMAL).also { stage++ }
                         4 -> sendDoubleItemDialogue(player, Item(Items.COINS_995, 1000), used as Item, "You sell the potion and get 1000 coins in return.").also {
                             if (removeItem(player, used)) {
-                                addItemOrDrop(player, Items.COINS_995, 1000)
+                                platform.market.CoinFlow.pay(player, "quests", 1000)
                                 setAttribute(player, ZogreFleshEaters.attributeOpenUglugNarShop, true)
                             }
                             stage = END_DIALOGUE
