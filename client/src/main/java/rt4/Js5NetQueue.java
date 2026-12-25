@@ -22,6 +22,11 @@ public final class Js5NetQueue {
 	@OriginalMember(owner = "client!jb", name = "J", descriptor = "Lclient!pm;")
 	private Js5NetRequest current;
 
+	/** academy: the message naming the cache this client reads by: the last 3 bytes of its master index's CRC. A world on another
+	 *  cache answers from that one; a world that does not know it reads over it. */
+	static final int CACHE = 10;
+	private int cache = -1; // -1: no master index yet
+
 	@OriginalMember(owner = "client!jb", name = "a", descriptor = "Lclient!ce;")
 	private final SecondaryLinkedList pendingUrgentRequests = new SecondaryLinkedList();
 
@@ -273,6 +278,30 @@ public final class Js5NetQueue {
 		}
 	}
 
+	/** academy: the files are read by [master] from here on (a master index as it came, its type and length first), and the world is told ([CACHE]). */
+	final void reads(byte[] master) {
+		byte[] body = java.util.Arrays.copyOfRange(master, 5, master.length);
+		this.cache = Buffer.crc32(body, body.length) & 0xFFFFFF;
+		this.writeCache();
+	}
+
+	private void writeCache() {
+		if (this.socket == null || this.cache == -1) {
+			return;
+		}
+		try {
+			this.outBuffer.offset = 0;
+			this.outBuffer.p1(CACHE);
+			this.outBuffer.p3(this.cache);
+			this.socket.write(this.outBuffer.data, 4);
+		} catch (IOException ex) {
+			this.socket.close();
+			this.errors++;
+			this.response = -2;
+			this.socket = null;
+		}
+	}
+
 	@OriginalMember(owner = "client!jb", name = "c", descriptor = "(I)V")
 	public final void breakConnection() {
 		if (this.socket != null) {
@@ -292,6 +321,7 @@ public final class Js5NetQueue {
 		this.socket = socket;
 		this.sendPing();
 		this.writeLoggedIn(loggedIn);
+		this.writeCache(); // academy
 		this.inBuffer.offset = 0;
 		this.current = null;
 		while (true) {

@@ -1378,7 +1378,7 @@ public class Protocol {
 				if (prev != null) {
 					properties = new ServerActiveProperties(prev.events, value);
 					prev.unlink();
-				} else if (slot == -1) {
+				} else if (slot == -1 && InterfaceList.getComponent(parent) != null) { // academy: null, one this client's cache has not
 					properties = new ServerActiveProperties(InterfaceList.getComponent(parent).properties.events, value);
 				} else {
 					properties = new ServerActiveProperties(0, value);
@@ -1561,11 +1561,13 @@ public class Protocol {
 		} else if (opcode == ServerProt.UPDATE_INV_CLEAR) {
 			int id = inboundBuffer.mg4();
 			@Pc(2666) Component component = InterfaceList.getComponent(id);
-			for (int i = 0; i < component.objTypes.length; i++) {
-				component.objTypes[i] = -1;
-				component.objTypes[i] = 0;
+			if (component != null && component.objTypes != null) { // academy: not so in this client's cache
+				for (int i = 0; i < component.objTypes.length; i++) {
+					component.objTypes[i] = -1;
+					component.objTypes[i] = 0;
+				}
+				InterfaceList.redraw(component);
 			}
-			InterfaceList.redraw(component);
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.IF_SETMODEL) {
@@ -2134,6 +2136,9 @@ public class Protocol {
 			} else {
 				component = InterfaceList.getComponent(componentHash);
 			}
+			if (component != null && component.objTypes == null) { // academy: holds no items in this client's cache
+				component = null;
+			}
 			while (inboundBuffer.offset < length) {
 				int slot = inboundBuffer.gsmarts();
 				int amount = inboundBuffer.g2();
@@ -2213,7 +2218,7 @@ public class Protocol {
 				if (properties != null) {
 					target = new ServerActiveProperties(accessMask, properties.targetParam);
 					properties.unlink();
-				} else if (slot == -1) {
+				} else if (slot == -1 && InterfaceList.getComponent(pointer) != null) { // academy
 					target = new ServerActiveProperties(accessMask, InterfaceList.getComponent(pointer).properties.targetParam);
 				} else {
 					target = new ServerActiveProperties(accessMask, -1);
@@ -2305,6 +2310,10 @@ public class Protocol {
 			setVerifyId(tracknum);
 			@Pc(5603) Component component = InterfaceList.getComponent(id);
 			@Pc(5615) ObjType objType;
+			if (component == null) { // academy: one this client's cache has not
+				opcode = -1;
+				return true;
+			}
 			if (component.if3) {
 				DelayedStateChange.setComponentObjServer(id, slot, itemId);
 				objType = ObjTypeList.get(itemId);
@@ -2335,6 +2344,9 @@ public class Protocol {
 			if (componentHash >= 0) {
 				component = InterfaceList.getComponent(componentHash);
 			} else {
+				component = null;
+			}
+			if (component != null && component.objTypes == null) { // academy: holds no items in this client's cache
 				component = null;
 			}
 			if (component != null) {

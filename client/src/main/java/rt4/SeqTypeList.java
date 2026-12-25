@@ -32,6 +32,9 @@ public class SeqTypeList {
 		sequence.id = id;
 		if (data != null) {
 			sequence.decode(new Buffer(data));
+		} else { // academy: of a cache newer than this client's: one frame of no frameset, which moves nothing and ends
+			sequence.frames = new int[] {-1};
+			sequence.frameDelay = new int[] {1};
 		}
 		sequence.postDecode();
 		types.put(sequence, id);
