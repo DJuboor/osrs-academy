@@ -104,17 +104,27 @@ object Smuggler {
 
     /**
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
-     * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's as the page reports it (Plane-freezer
-     * Lakhrahnaz, 2011-10); Astea's first sentence his, the rest as Tip.It's bestiary reports it; no capture holds the others'.
+     * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
+     * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
+     * reports it; no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
         return when (d.boss) {
             Boss.ICY_BONES -> "Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club."
             Boss.ASTEA_FROSTWEB -> "Astea Frostweb is a mage with a considerable dominion over ice. She will try to freeze you, and summons more ice spiders against those who block her magic. She can also call on protection from melee, ranged or magic."
-            Boss.PLANE_FREEZER_LAKHRAHNAZ -> "Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."
+            Boss.PLANE_FREEZER_LAKHRAHNAZ -> "Plane-freezer Lakhrahnaz is a strange creature known as a stalker. It is resistant to ranged and magic attacks, but, unfortunately, striking it with your sword won't be easy. " +
+                "It has frozen the area around it, which has become too slippery to walk on. You must overcome its variety of melee, ranged and magic attacks, as well as the slippery floor of its lair, to get up close and strike at the beast."
             else -> null
         }
+    }
+
+    /** What a chat box's four lines hold: 54 letters each, less what wrapping leaves. */
+    private const val PAGE = 200
+    /** [text] by whole sentences, as many to a chat box as it holds. */
+    fun pages(text: String): List<String> = text.split(Regex("(?<=[.!?]) ")).fold(emptyList()) { pages, s ->
+        val more = pages.lastOrNull()?.let { "$it $s" }
+        if (more != null && more.length <= PAGE) pages.dropLast(1) + more else pages + s
     }
 
     /** Stands him in [d]'s start room. */
@@ -150,6 +160,8 @@ class SmugglerListeners : InteractionListener {
 
 /** His talk (a fan server's): who he is, and trade; his advice on the boss once its room is open ([Smuggler.advice]). */
 private class SmugglerTalk(val d: Dungeon) : DialogueFile() {
+    private var advice = emptyList<String>()
+
     override fun handle(componentID: Int, buttonID: Int) {
         val npc = Dg.npc(Smuggler.NPC_ID)
         val p = player!!
@@ -159,9 +171,10 @@ private class SmugglerTalk(val d: Dungeon) : DialogueFile() {
             2 -> when (choices(p).getOrNull(buttonID - 1)) {
                 WHO -> playerl(FacialExpression.NEUTRAL, WHO).also { stage = 10 }
                 RUNES -> { DaemonheimTasks.collectRunes(p); npcl(npc, FacialExpression.NEUTRAL, "Forty law and forty cosmic, as agreed. Don't spend them all at once.").also { stage = END_DIALOGUE } }
-                BOSS -> npcl(npc, FacialExpression.NEUTRAL, Smuggler.advice(d)!!).also { stage = END_DIALOGUE }
+                BOSS -> { advice = Smuggler.pages(Smuggler.advice(d)!!); stage = ADVICE; handle(componentID, buttonID) }
                 else -> { end(); Smuggler.trade(p, d) }
             }
+            in ADVICE until ADVICE + advice.size -> npcl(npc, FacialExpression.NEUTRAL, advice[stage - ADVICE]).also { stage++ }
             10 -> npcl(npc, FacialExpression.NEUTRAL, "A friend.").also { stage++ }
             11 -> playerl(FacialExpression.NEUTRAL, "Okay, what are you doing here, friend?").also { stage++ }
             12 -> npcl(npc, FacialExpression.NEUTRAL, "I'm here to help out.").also { stage++ }
@@ -177,6 +190,7 @@ private class SmugglerTalk(val d: Dungeon) : DialogueFile() {
     private fun choices(p: Player) = listOfNotNull(WHO, TRADE, RUNES.takeIf { DaemonheimTasks.canCollectRunes(p) }, BOSS.takeIf { Smuggler.advice(d) != null })
 
     companion object {
+        const val ADVICE = 100
         const val WHO = "Who are you?"; const val TRADE = "I'm here to trade."; const val RUNES = "I've come for my runes."
         const val BOSS = "What do you know of the boss?"
     }

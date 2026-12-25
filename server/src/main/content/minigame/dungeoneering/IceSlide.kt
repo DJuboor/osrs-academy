@@ -14,21 +14,24 @@ import kotlin.math.sign
  */
 object IceSlide {
     private const val ATTR = "dg:slide"
+    private const val POSE = "render-anim-override"
     private class Slide(val dx: Int, val dy: Int, val end: Location)
 
     fun sliding(p: Player): Boolean = p.getAttribute<Any?>(ATTR, null) != null
 
     /**
      * [p]'s step from [from] to [to] on ice, where a slide on (dx, dy) from [from] ends at [end]'s tile: whether the step
-     * may be. The first step of a slide is let through and the rest follow it; [land] runs where they stop.
+     * may be. The first step of a slide is let through and the rest follow it, in the stance [pose] if one is given; [land]
+     * runs where they stop.
      */
-    fun step(p: Player, from: Location, to: Location, end: (Int, Int) -> Location, land: ((Location) -> Unit)? = null): Boolean {
+    fun step(p: Player, from: Location, to: Location, end: (Int, Int) -> Location, pose: Int = -1, land: ((Location) -> Unit)? = null): Boolean {
         val dx = (to.x - from.x).sign; val dy = (to.y - from.y).sign
         p.getAttribute<Slide?>(ATTR, null)?.let { return dx == it.dx && dy == it.dy && from != it.end }
         val stop = end(dx, dy)
         if (stop == from) return false
         val s = Slide(dx, dy, stop)
         p.setAttribute(ATTR, s)
+        if (pose >= 0) { p.setAttribute(POSE, pose); p.appearance.sync() }
         val length = maxOf(abs(stop.x - from.x), abs(stop.y - from.y))
         GameWorld.Pulser.submit(object : Pulse(1) {
             var last = from
@@ -43,6 +46,7 @@ object IceSlide {
                 held = if (at == last) held + 1 else 0
                 if (!on || at == s.end || held > 2) {
                     p.removeAttribute(ATTR)
+                    if (pose >= 0) { p.removeAttribute(POSE); p.appearance.sync() }
                     if (on) { if (at != s.end) p.walkingQueue.reset(); land?.invoke(at) }
                     return true
                 }

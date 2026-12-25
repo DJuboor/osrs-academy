@@ -141,6 +141,8 @@ abstract class BossFight(val npc: DungeonMonster) {
     /** A hit by the boss, as it lands ([Entity.getFormattedHit]). */
     open fun formatHit(state: BattleState, hit: Double): Double = hit
     open fun died() {}
+    /** Where its drop falls, dead at [l]. */
+    open fun dropsAt(l: Location): Location = l
     /** Whether this death ends the fight (a boss of several dies with its last): the ladder and the boss's drop. */
     open fun ends(): Boolean = true
 
@@ -596,81 +598,203 @@ class Icefiend(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Plane-freezer Lakhrahnaz (wiki): fights in several styles, can hit every player with a ranged attack, and pushes a
- * player across the ice; "the player slides around when trying to move in this room", diagonally too, the "welcome mat"
- * steps before the doors aside. Ours: the push sends whoever is beside him straight away from him until a wall stops
- * them, six tiles at most; one special every 12 to 20 ticks, the volley or the push; a step on the ice slides on its way
- * until a wall, a pillar, he or a mat (the two tiles before each doorway) stops it, while he lives.
+ * Plane-freezer Lakhrahnaz, by the wiki's pages of 2010 to 2012, Tip.It's and RSBandB's guides, Jagex's files and a video of
+ * him at level 262 before the Evolution of Combat ("the video"). His common attack is a blue orb, ranged, at one player near
+ * or far; now and then he spins and throws spikes of ice at everyone in the room, magic; and his melee is a shove, his main eye
+ * turning red: once in 15 to 20 seconds (wiki, 2011-04, after the cooldown of 15 March 2011) whoever is beside him goes a
+ * tile straight away from him, and the ice carries them on until a wall, a pillar, he or snow stops them. Everyone beside him
+ * goes at once (the video; the pages speak of "the player"). Snow is firm footing, where he cannot push you (wiki, 2010-08):
+ * 601's map has it at the entrance, at the exit and in the four corners, and nowhere else. A protection prayer stops the
+ * damage of its style, not the push. He hits often, but not hard, and hardly feels magic or ranged (wiki; 601's stats and bonuses).
+ * He moves away from who comes near, the more the less life he has; a corner, a pillar or bodies in his way hold him. When the
+ * room empties he goes back to its entrance and waits there, and stays a little after they return (wiki, 2010-08). His ice
+ * stays when he dies (three live game bots of 2011-12), so his drop lies on the exit's snow.
+ * Ours: spikes one attack in six (the video shows some five orbs to one); how often he backs off, one time in eight at full life
+ * to one in two near death, for one to three tiles; ten seconds of waiting; the exit's snow for his drop; his most between the
+ * levels known.
  */
 class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13771)),
+    /** His most, whatever he hits with. */
+    val most = most(npc.definition.combatLevel)
+    private var shoveAt = 0
+    /** Tiles still to go of his backing off. */
+    private var backing = 0
+    /** Whether anyone has been in his room, whether it is empty again, and until when he keeps to its entrance. */
+    private var met = false
+    private var left = false
+    private var waitTill = 0
+
+    override val handler = object : MultiSwingHandler(
         SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13775), Bosses.gfx(2574), Bosses.gfx(2576), Bosses.shot(2575)),
-    )
+    ) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        // a swing refused (-1) leaves the fight's pulse to come again next tick: the special takes its place and its ticks
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            if (!special()) return super.swing(entity, victim, state)
+            npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+            npc.properties.combatPulse.setCombatFlags(victim)
+            return -1
+        }
+    }
 
     override fun tick(): Boolean {
-        if (!specialDue(12..20)) return false
-        val beside = party().filter { inMelee(it) }
-        if (beside.isNotEmpty() && RandomFunction.random(2) == 0) push(beside.random()) else volley()
+        val now = getWorldTicks()
+        if (party().isEmpty()) {
+            if (met) { left = true; backing = 0; goHome() }
+            return met
+        }
+        met = true
+        if (left) { left = false; waitTill = now + WAIT }
+        if (backing > 0) { backing--; if (!backOff()) backing = 0 }
         return false
     }
 
+    /** His shove or his spikes in place of an orb, if it is time for one: whether he did either. */
+    private fun special(): Boolean {
+        val now = getWorldTicks()
+        if (now >= waitTill && RandomFunction.random(backsIn()) == 0 && party().any { Bosses.gap(npc, it.location) <= 2 }) backing = (1..3).random()
+        if (now >= shoveAt && party().any { canPush(it) }) { shoveAt = now + SHOVE.random(); shove() }
+        else if (RandomFunction.random(SPIKES_IN) == 0) volley()
+        else return false
+        return true
+    }
+
+    private fun hit(p: Player, style: CombatStyle) {
+        val hit = if (style.swingHandler.isAccurateImpact(npc, p, style) && !p.hasProtectionPrayer(style)) CombatSwingHandler.rollHit(most) else 0
+        p.impactHandler.handleImpact(npc, hit, style)
+    }
+
+    /** He spins, and a spike of ice flies at each of the party. */
     fun volley() {
-        animate(npc, Bosses.anim(13775))
-        for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2577), 16, 16, 41, 71).send()
-            val hit = if (p.hasProtectionPrayer(CombatStyle.RANGE)) 0 else RandomFunction.random(max(CombatStyle.RANGE, p) + 1)
-            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 1)
-            runWorldTask(1) { p.graphics(Bosses.gfx(2578)) }
+        animate(npc, Bosses.anim(13779))
+        for (p in party()) Projectile.create(npc, p, Dg.spot(2577), 41, 16, 41, 71).send()
+        runWorldTask(2) {
+            if (npc.isActive && npc.skills.lifepoints > 0) for (p in party()) { p.graphics(Bosses.gfx(2578)); hit(p, CombatStyle.MAGIC) }
         }
     }
 
-    /** Where a push from him sends [p]: tile by tile away from his middle while the floor is clear. */
-    fun pushTo(p: Player): Location {
-        val c = npc.centerLocation
-        val dx = (p.location.x - c.x).sign; val dy = (p.location.y - c.y).sign
-        var to = p.location
-        repeat(6) {
-            val next = to.transform(dx, dy, 0)
-            if ((dx == 0 && dy == 0) || dungeon.map.roomAt(next) != npc.room || Bosses.blocked(next)) return to
-            to = next
+    /** His eye turns red, and a tick later whoever is beside him is hit and thrown back. */
+    fun shove() {
+        animate(npc, Bosses.anim(13770))
+        runWorldTask(1) {
+            if (npc.isActive && npc.skills.lifepoints > 0) for (p in party().filter { canPush(it) }) { push(p); hit(p, CombatStyle.MELEE) }
         }
-        return to
     }
 
-    /** The two tiles before each doorway, which are not ice. */
-    fun mat(l: Location): Boolean {
+    /** The way straight from him to [l]: none of either axis where it is level with him. */
+    fun away(l: Location): Pair<Int, Int> {
+        val n = npc.location; val s = npc.size()
+        fun of(v: Int, lo: Int) = if (v < lo) -1 else if (v >= lo + s) 1 else 0
+        return of(l.x, n.x) to of(l.y, n.y)
+    }
+
+    /** Whether his shove moves [p]: beside him, on ice and with somewhere to go. */
+    fun canPush(p: Player): Boolean {
+        val l = p.location
+        if (Bosses.gap(npc, l) != 1 || snow(l) || IceSlide.sliding(p)) return false
+        val (dx, dy) = away(l)
+        return slide(l, dx, dy) != l
+    }
+
+    private fun push(p: Player) {
+        val from = p.location
+        val (dx, dy) = away(from)
+        p.pulseManager.clear()
+        p.walkingQueue.reset(true)
+        if (!step(p, from, from.transform(dx, dy, 0))) return
+        val end = slide(from, dx, dy)
+        p.walkingQueue.addPath(end.x, end.y)
+    }
+
+    private fun backsIn(): Int = 2 + 6 * npc.skills.lifepoints / npc.skills.maximumLifepoints.coerceAtLeast(1)
+
+    /** A tile further from whoever is nearest him, if there is one free: false where he is held. */
+    fun backOff(): Boolean {
+        val from = party().minByOrNull { Bosses.gap(npc, it.location) } ?: return false
+        val (ax, ay) = away(from.location)
+        val others = (RegionManager.getLocalEntities(npc.location, 5)).filter { it !== npc && it.isActive }
+        val s = npc.size()
+        fun footing(l: Location) = (0 until s).flatMap { x -> (0 until s).map { y -> l.transform(x, y, 0) } }
+        fun free(l: Location) = footing(l).all { f -> inside(f) && RegionManager.getClippingFlag(f) and SOLID == 0 && others.none { Bosses.gap(it, f) == 0 } }
+        val at = listOf(-ax to -ay, -ax to 0, 0 to -ay, -ax to 1, -ax to -1, 1 to -ay, -1 to -ay).distinct()
+            .filter { (x, y) -> (x != 0 || y != 0) && !(ax != 0 && x == ax) && !(ay != 0 && y == ay) }
+            .map { (x, y) -> npc.location.transform(x, y, 0) }
+            .firstOrNull { to ->
+                val dx = to.x - npc.location.x; val dy = to.y - npc.location.y
+                free(to) && (dx == 0 || dy == 0 || free(npc.location.transform(dx, 0, 0)) && free(npc.location.transform(0, dy, 0))) &&
+                    centreGap(to, from.location) > centreGap(npc.location, from.location)
+            } ?: return false
+        npc.walkingQueue.reset()
+        npc.walkingQueue.addPath(at.x, at.y)
+        return true
+    }
+    /** Twice the distance from his middle, standing at [at], to [l], squared. */
+    private fun centreGap(at: Location, l: Location): Int {
+        val x = 2 * at.x + npc.size() - 1 - 2 * l.x; val y = 2 * at.y + npc.size() - 1 - 2 * l.y
+        return x * x + y * y
+    }
+
+    /** Where he waits: before the snow of his room's entrance. */
+    fun door(): Location {
+        val (x, y) = DungeonMap.turnSized(7, 2, npc.size(), npc.size(), dungeon.plan.getValue(npc.room).turns)
+        return dungeon.map.roomBase(npc.room).transform(x, y, 0)
+    }
+
+    private fun goHome() { if (npc.location != door() && !npc.walkingQueue.isMoving) forceWalk(npc, door(), "smart") }
+
+    private val snows by lazy { SNOW.map { (x, y) -> dungeon.map.tile(npc.room, x, y) }.toSet() }
+    /** Whether [l] is snow, which is not ice. */
+    fun snow(l: Location): Boolean = l in snows
+
+    private fun inside(l: Location): Boolean {
         val base = dungeon.map.roomBase(npc.room)
-        return (l.x - base.x to l.y - base.y) in MATS
+        return l.x - base.x in 1..14 && l.y - base.y in 1..14
     }
 
-    /** Where a slide from [from] on [dx], [dy] ends: on until the room's edge, something solid, him or a mat. */
+    /** Where a slide from [from] on [dx], [dy] ends: on until the room's edge, something solid or its corner, him or snow. */
     fun slide(from: Location, dx: Int, dy: Int): Location {
-        val base = dungeon.map.roomBase(npc.room)
+        if (dx == 0 && dy == 0) return from
+        val way = Direction.getDirection(dx, dy)
+        val stands = npc.isActive && npc.skills.lifepoints > 0
         var at = from
         while (true) {
             val next = at.transform(dx, dy, 0)
-            if (next.x - base.x !in 1..14 || next.y - base.y !in 1..14 || Bosses.blocked(next) || Bosses.gap(npc, next) == 0) return at
+            // as a step goes, wall by wall and past no solid corner: the tiles along his walls are ice too ([Bosses.blocked] has them shut)
+            if (!inside(next) || !way.canMoveFrom(at.z, at.x, at.y, RegionManager::getClippingFlag) || stands && Bosses.gap(npc, next) == 0) return at
             at = next
-            if (mat(at)) return at
+            if (snow(at)) return at
         }
     }
 
-    /** [p] steps from [from] to [to]: off the ice, or he dead, the step is theirs; on it the step becomes a slide (IceSlide). */
+    /** [p] steps from [from] to [to]: within his room the step becomes a slide (IceSlide), he alive or dead. */
     fun step(p: Player, from: Location, to: Location): Boolean {
-        if (!npc.isActive || npc.skills.lifepoints <= 0 || dungeon.map.roomAt(from) != npc.room || dungeon.map.roomAt(to) != npc.room) return true
-        return IceSlide.step(p, from, to, { dx, dy -> slide(from, dx, dy) })
+        if (dungeon.map.roomAt(from) != npc.room || dungeon.map.roomAt(to) != npc.room) return true
+        return IceSlide.step(p, from, to, { dx, dy -> slide(from, dx, dy) }, SLIDING)
     }
 
-    fun push(p: Player) {
-        animate(npc, Bosses.anim(13779))
-        val to = pushTo(p)
-        val hit = if (p.hasProtectionPrayer(CombatStyle.MELEE)) 0 else RandomFunction.random(max(CombatStyle.MELEE, p) + 1)
-        p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE)
-        if (to != p.location) forceMove(p, p.location, to, 0, 30 * maxOf(1, p.location.getDistance(to).toInt()) / 2)
-    }
+    override fun dropsAt(l: Location): Location = dungeon.map.tile(npc.room, 7, 14)
 
-    companion object { val MATS = setOf(7 to 1, 8 to 1, 7 to 14, 8 to 14, 1 to 7, 1 to 8, 14 to 7, 14 to 8) }
+    companion object {
+        /** The room's snow, unturned: 601's map, locs 49331 to 49334. */
+        val SNOW = setOf(7 to 1, 8 to 1, 7 to 14, 8 to 14, 1 to 1, 1 to 14, 14 to 1, 14 to 14)
+        /** The arms-out stance of a player on ice (530's own, as the video has it). */
+        private const val SLIDING = 1429
+        /** Clipping flags of a tile nothing may stand on, walls along its sides aside. */
+        private const val SOLID = 0x12c0100
+        private val SHOVE = 25..33
+        private const val SPIKES_IN = 6
+        private const val WAIT = 17
+        /** His max hits the wiki has, by combat level, over ten; between and past them ours, on a straight line. */
+        private val MOST = listOf(5 to 20, 104 to 87, 174 to 147, 203 to 172, 262 to 254)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) MOST[1] else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt().coerceAtLeast(1)
+        }
+    }
 }
 
 /**

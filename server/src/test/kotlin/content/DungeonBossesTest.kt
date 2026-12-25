@@ -305,6 +305,11 @@ class DungeonBossesTest {
         withBoss(Boss.ICY_BONES, "advice") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.startsWith("Icy Bones is a slow but strong ice troll")) }
         withBoss(Boss.ASTEA_FROSTWEB, "advice2") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.contains("dominion over ice")) }
         withBoss(Boss.GLUTTONOUS_BEHEMOTH, "noadvice") { _, d, _ -> assertNull(Smuggler.advice(d), "no capture holds his words on the behemoth") }
+        withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "advice3") { _, d, _ ->
+            val pages = Smuggler.pages(Smuggler.advice(d)!!)
+            assertEquals(Smuggler.advice(d), pages.joinToString(" "))
+            assertTrue(pages.size > 1 && pages.all { it.length <= 4 * 54 }, pages.joinToString { "${it.length}/${core.api.splitLines(it).toList()}" })
+        }
     }
 
     @Test fun lakhrahnazs_ice_slides_a_step_on() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "slide") { ps, d, f ->
@@ -314,18 +319,21 @@ class DungeonBossesTest {
         val dirs = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
         // an open tile of the ice from which a slide goes on past the next tile, some way
         val (start, dir) = (2..13).flatMap { x -> (2..13).map { y -> base.transform(x, y, 0) } }
-            .filter { !Bosses.blocked(it) && Bosses.gap(l.npc, it) > 1 && !l.mat(it) }
+            .filter { !Bosses.blocked(it) && Bosses.gap(l.npc, it) > 1 && !l.snow(it) }
             .flatMap { s -> dirs.map { s to it } }
             .first { (s, d) -> l.slide(s, d.first, d.second).getDistance(s) >= 2 }
-        assertTrue(l.mat(base.transform(7, 1, 0)), "the tiles before a doorway are not ice")
+        assertTrue(l.snow(d.map.tile(d.layout.boss, 7, 1)) && l.snow(d.map.tile(d.layout.boss, 1, 14)), "the entrance's snow and the corners'")
+        assertFalse(l.snow(d.map.tile(d.layout.boss, 1, 7)), "none by the side walls")
         p.properties.teleportLocation = start
         TestUtils.advanceTicks(1, false)
         val end = l.slide(start, dir.first, dir.second)
         assertTrue(l.step(p, start, start.transform(dir.first, dir.second, 0)), "the step starts a slide")
         assertFalse(l.step(p, start, start.transform(-dir.first, -dir.second, 0)), "which no other step turns")
+        assertEquals(1429, p.appearance.renderAnimation, "arms out")
         TestUtils.advanceTicks(15, false)
         assertEquals(end, p.location, "walked the ice tile by tile to where the slide ends (no snap)")
         assertFalse(IceSlide.sliding(p))
+        assertNotEquals(1429, p.appearance.renderAnimation)
     }
 
     @Test fun the_icefiends_icicles_strike_a_still_player_but_never_kill() = withBoss(Boss.LUMINESCENT_ICEFIEND, "ice") { ps, _, f ->
@@ -341,14 +349,111 @@ class DungeonBossesTest {
         assertEquals(-1, i.block, "the block ends")
     }
 
-    @Test fun lakhrahnaz_pushes_a_player_away_from_him() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "push") { ps, _, f ->
+    /** A tile beside [l] on ice, from which his shove goes on some way, and where it ends. */
+    private fun pushable(l: Lakhrahnaz): List<Pair<Location, Location>> {
+        val n = l.npc.location
+        return (-1..2).flatMap { x -> (-1..2).map { y -> n.transform(x, y, 0) } }
+            .filter { Bosses.gap(l.npc, it) == 1 && !Bosses.blocked(it) && !l.snow(it) }
+            .map { it to l.away(it).let { (dx, dy) -> l.slide(it, dx, dy) } }.filter { (from, to) -> to.getDistance(from) >= 2 }
+    }
+
+    @Test fun lakhrahnaz_shoves_everyone_beside_him_until_something_stops_them() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "push", party = 3) { ps, d, f ->
         val l = f as Lakhrahnaz
-        val p = ps[0]
-        p.properties.teleportLocation = l.npc.location.transform(-1, l.npc.size() / 2, 0)
+        val ways = pushable(l)
+        assertTrue(ways.size >= 2)
+        val pair = ways.flatMap { a -> ways.map { a to it } }.first { (a, b) -> a.first != b.first && a.second != b.second }.toList()
+        for (i in 0..1) ps[i].properties.teleportLocation = pair[i].first
         TestUtils.advanceTicks(1, false)
-        val to = l.pushTo(p)
-        assertTrue(to.x < p.location.x, "west of him, pushed further west: $to from ${p.location}")
-        assertTrue(p.location.getDistance(to) <= 6 * 1.5)
+        val far = ps[2].location
+        l.shove()
+        TestUtils.advanceTicks(20, false)
+        for (i in 0..1) { assertEquals(pair[i].second, ps[i].location, "slid straight away"); assertFalse(IceSlide.sliding(ps[i])) }
+        assertEquals(far, ps[2].location, "nobody else moves")
+    }
+
+    @Test fun lakhrahnaz_cannot_push_whoever_stands_on_snow() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "snow") { ps, d, f ->
+        val l = f as Lakhrahnaz; val p = ps[0]
+        l.npc.properties.teleportLocation = l.door()
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 1)
+        TestUtils.advanceTicks(1, false)
+        assertEquals(1, Bosses.gap(l.npc, p.location), "beside him")
+        assertFalse(l.canPush(p))
+        val at = p.location
+        l.shove()
+        TestUtils.advanceTicks(4, false)
+        assertEquals(at, p.location)
+    }
+
+    @Test fun lakhrahnazs_spikes_hit_the_whole_room_and_protect_from_magic_stops_them() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "spikes", party = 3) { ps, _, f ->
+        val l = f as Lakhrahnaz
+        ps.forEach { it.skills.setStaticLevel(Skills.HITPOINTS, 99); it.skills.lifepoints = 5000 }
+        pray(ps[2])
+        repeat(40) { l.volley(); TestUtils.advanceTicks(3, false) }
+        assertTrue(ps[0].skills.lifepoints < 5000 && ps[1].skills.lifepoints < 5000, "both are hit")
+        assertTrue(ps[2].skills.lifepoints >= 5000, "not who prays")
+    }
+
+    @Test fun lakhrahnaz_shoves_seldom_throws_mostly_orbs_and_backs_off() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "fight") { ps, d, f ->
+        val l = f as Lakhrahnaz; val p = ps[0]
+        l.npc.isAggressive = true
+        p.skills.setStaticLevel(Skills.HITPOINTS, 99)
+        var orbs = 0; var spins = 0; var shoves = 0; var moved = 0; var lastShove = -100
+        var at = l.npc.location
+        l.npc.attack(p)
+        repeat(1200) { t ->
+            p.skills.lifepoints = 5000
+            if (t % 40 == 0) pushable(l).firstOrNull()?.let { p.properties.teleportLocation = it.first }
+            TestUtils.advanceTicks(1, false)
+            val lp = l.npc.location
+            if (lp != at) { moved++; assertTrue(maxOf(kotlin.math.abs(lp.x - at.x), kotlin.math.abs(lp.y - at.y)) == 1, "a tile a tick: $at to $lp, tick $t, player ${p.location}") }
+            at = lp
+            if (!l.npc.properties.combatPulse.isAttacking) l.npc.attack(p)
+            val id = l.npc.animator.animation?.id
+            l.npc.animator.animation = null
+            when (id) {
+                Dg.seq(13775) -> orbs++
+                Dg.seq(13779) -> spins++
+                Dg.seq(13770) -> { shoves++; assertTrue(t - lastShove >= 25, "15 seconds between shoves"); lastShove = t }
+            }
+        }
+        println("lakhrahnaz: orbs $orbs, spins $spins, shoves $shoves, steps $moved in 1200 ticks")
+        assertTrue(orbs + spins + shoves in 200..301, "an attack in four ticks: ${orbs + spins + shoves}")
+        assertTrue(orbs > 3 * spins && spins > 10, "mostly orbs")
+        assertTrue(shoves in 5..48)
+        assertTrue(moved > 10, "he backs off")
+    }
+
+    @Test fun lakhrahnaz_waits_at_the_entrance_when_everyone_leaves() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "home") { ps, d, f ->
+        val l = f as Lakhrahnaz; val p = ps[0]
+        assertNotEquals(l.door(), l.npc.location)
+        p.properties.teleportLocation = d.map.tile(d.layout.start, 8, 8)
+        TestUtils.advanceTicks(40, false)
+        assertEquals(l.door(), l.npc.location, "he came to the entrance")
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 1)
+        TestUtils.advanceTicks(1, false)
+        l.npc.attack(p)
+        TestUtils.advanceTicks(12, false)
+        assertEquals(l.door(), l.npc.location, "and stays a little")
+    }
+
+    @Test fun lakhrahnazs_ice_stays_when_he_dies_and_his_drop_lies_on_the_exits_snow() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "dead") { ps, d, f ->
+        val l = f as Lakhrahnaz
+        assertTrue(l.snow(l.dropsAt(l.npc.location)))
+        l.npc.finalizeDeath(ps[0])
+        assertEquals(l, d.bossMonster!!.fight)
+        // from every free tile some way of sliding leads to the drop and to the entrance
+        val tiles = (1..14).flatMap { x -> (1..14).map { y -> d.map.tile(d.layout.boss, x, y) } }.filter { core.game.world.map.RegionManager.getClippingFlag(it) and 0x12c0100 == 0 }
+        val dirs = (-1..1).flatMap { x -> (-1..1).map { y -> x to y } }.filter { it != 0 to 0 }
+        for (goal in listOf(d.map.tile(d.layout.boss, 7, 14), d.map.tile(d.layout.boss, 7, 1))) for (from in tiles) {
+            val seen = hashSetOf(from); val queue = ArrayDeque(listOf(from))
+            while (queue.isNotEmpty() && goal !in seen) { val t = queue.removeFirst(); for ((x, y) in dirs) l.slide(t, x, y).let { if (seen.add(it)) queue.add(it) } }
+            assertTrue(goal in seen, "$from can reach $goal")
+        }
+    }
+
+    @Test fun lakhrahnazs_most_is_the_wikis_where_known() {
+        for ((level, most) in listOf(104 to 9, 174 to 15, 203 to 17, 262 to 25)) assertEquals(most, Lakhrahnaz.most(level))
+        assertTrue((1..491).zipWithNext().all { (a, b) -> Lakhrahnaz.most(a) <= Lakhrahnaz.most(b) })
     }
 
     @Test fun tokash_deep_freeze_shatters_alone_and_a_teammate_breaks_it() {

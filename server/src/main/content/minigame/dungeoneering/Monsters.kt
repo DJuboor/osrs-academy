@@ -147,7 +147,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         d.killed++
         Titles.killed(this, killer)
         if (ends) d.bossKilled() else if (!boss) Journals.killed(d, at)
-        val spot = DungeonDrops.spot(at, killer)
+        val spot = DungeonDrops.spot(if (ends) fight?.dropsAt(at) ?: at else at, killer)
         for ((id, n) in drops) DungeonDrops.place(id, n, spot)
     }
 
