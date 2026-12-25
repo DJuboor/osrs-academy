@@ -53,16 +53,18 @@ public final class GodwarsMapzone extends MapZone implements Plugin<Object> {
 		ZAMORAK_FORTRESS.addException(new ZoneBorders(2880, 5317, 2904, 5338));
 	}
 
-	/** academy: the four boss chambers (GodwarsBossNPC's) and the tile outside each one's door, where no killcount is needed. */
+	/** academy: the boss chambers (GodwarsBossNPC's, Nex's) and the tile outside each one's door, where no killcount or essence is needed. */
 	private static final ZoneBorders[] CHAMBERS = {
 		new ZoneBorders(2824, 5296, 2842, 5308, 2, true), // Kree'arra
 		new ZoneBorders(2864, 5351, 2876, 5369, 2, true), // General Graardor
 		new ZoneBorders(2889, 5258, 2907, 5276, 0, true), // Commander Zilyana
 		new ZoneBorders(2918, 5318, 2936, 5331, 2, true), // K'ril Tsutsaroth
+		content.boss.nex.NexIds.CHAMBER,
 	};
 	/** Floor a player stands on past each chamber's way in, so a grave there can be reached (Graardor's is the tile his altar teleports out to). */
 	private static final Location[] OUTSIDE = {
 		Location.create(2839, 5294, 2), Location.create(2863, 5354, 2), Location.create(2909, 5265, 0), Location.create(2925, 5334, 2),
+		content.boss.nex.NexIds.ALTAR_EXIT, // the safe room, where OSRS keeps what a death to Nex left
 	};
 
 	/** academy: outside the door of the boss chamber [l] is in, or null outside the chambers (a death's grave goes there: Grave). */

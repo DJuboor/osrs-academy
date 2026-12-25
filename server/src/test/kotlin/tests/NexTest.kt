@@ -146,6 +146,16 @@ class NexTest {
         assertTrue(secondMayAttackAt(NexIds.CENTRE), "in her chamber a second player attacks her too")
     }
 
+    @Test fun aDeathToNexLeavesTheGraveInTheSafeRoom() {
+        TestUtils.getMockPlayer("nexgrave").use { p ->
+            fun grave(at: Location) = core.game.node.entity.combat.graves.GraveController.graveLocation(p, at)
+            for (at in listOf(NexIds.CENTRE, NexIds.ALTAR_SPOT, Location.create(2933, 5212, 0))) assertEquals(NexIds.ALTAR_EXIT, grave(at), "$at")
+            assertTrue(NexIds.SAFE_ROOM.insideBorder(NexIds.ALTAR_EXIT), "west of the barrier, so no essence is asked")
+            val corridor = Location.create(2885, 5225, 0)
+            assertEquals(corridor, grave(corridor), "elsewhere in the prison it stands where they fell")
+        }
+    }
+
     @Test fun thePrisonIsOsrsMapWithItsBarrierAndAltarWhereTheContentLooks() {
         core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(11601))
         assertEquals(NexIds.BARRIER, core.game.world.map.RegionManager.getObject(2909, 5202, 0)?.id, "the ancient barrier, the lobby's east wall")
