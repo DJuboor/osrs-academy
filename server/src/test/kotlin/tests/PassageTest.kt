@@ -23,12 +23,14 @@ import core.game.world.update.NPCRenderer
 import core.game.world.update.PlayerRenderer
 import core.net.packet.PacketWriteQueue
 import core.net.packet.PacketProcessor
+import core.net.packet.`in`.LoginInfo
 import core.net.packet.`in`.Packet
 import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.live.Handover
 import platform.live.Watch
 import platform.relay.Passage
 
@@ -173,5 +175,19 @@ class PassageTest {
         p.setAttribute("half:done", ArrayList<Int>().also { it += 1 }); assertEquals("the attribute half:done", why()); p.removeAttribute("half:done")
         p.interfaceManager.openComponent(762); assertEquals("a window or a talk", why()); p.interfaceManager.close()
         p.properties.combatPulse.attack(NPC.create(1, p.location.transform(1, 0, 0)).also { it.init(); npcs += it }); assertEquals("a fight", why())
+    }
+
+    /** A ticket is known to the server that gave it alone, and the new client waits there for its snapshot: until both are done, they stay. */
+    @Test fun oneWhoseClientIsBeingReplacedStays() {
+        val p = player("pass_swap")
+        fun why() = Passage.busy(p, Passage.held())
+        TestUtils.advanceTicks(10, false)
+        assertNull(why())
+        val ticket = Handover.issue(p.name)
+        assertEquals("another client coming", why(), "its ticket is out")
+        val next = MockSession()
+        Handover.login(next, LoginInfo.createDefault().apply { username = p.name; password = ticket; windowMode = 2 })
+        assertNotNull(Watch.of(next), "it came")
+        assertEquals("another client coming", why(), "it waits for its snapshot")
     }
 }
