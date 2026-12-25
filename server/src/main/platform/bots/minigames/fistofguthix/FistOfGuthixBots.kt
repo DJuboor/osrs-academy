@@ -101,10 +101,6 @@ object FistOfGuthixBots : PopulationController("fog") {
         FogLobby.lonePlayer = { bringFor(it, solo = true) }
     }
 
-    private fun inCave(p: Player) = Fog.LOBBY.insideBorder(p.location) || Fog.WAITING_ROOM.insideBorder(p.location) || FogMatch.of(p) != null
-
-    override fun peopleAround() = Fog.enabled() && people().any { inCave(it) }
-
     override fun population() = if (Fog.enabled()) MinigameBots.count(key) else 0
 
     // ---- who logs in --------------------------------------------------------------------------------------------

@@ -46,7 +46,6 @@ enum class CwRole {
 object CastleWarsBots : PopulationController("cw") {
     /** inside the lobby's walls: the columns x 2438 and 2446 hold tiles that are walkable and walled off, and a bot logged in on one never reached a portal */
     override val spawnArea = ZoneBorders(2439, 3083, 2445, 3094)
-    private val LOBBY = ZoneBorders(2430, 3075, 2450, 3100)
 
     val ROLES = RoleMix(listOf(CwRole.RUNNER to 26, CwRole.DEFENDER to 30, CwRole.UTILITY to 16, CwRole.PKER to 28))
     private val AGGRESSION = mapOf(CwRole.PKER to 0.95, CwRole.DEFENDER to 0.85, CwRole.RUNNER to 0.4, CwRole.UTILITY to 0.5)
@@ -54,8 +53,6 @@ object CastleWarsBots : PopulationController("cw") {
     val BANDS = listOf(25 to 25, 45 to 40, 70 to 28, 90 to 7)
 
     private val portals = mapOf(CastleWarsTeam.SARADOMIN to Location(2438, 3096, 0), CastleWarsTeam.ZAMORAK to Location(2438, 3082, 0))
-
-    override fun peopleAround() = people().any { LOBBY.insideBorder(it) || CastleWarsGame.teamOf(it) != null || CastleWarsGame.waitingTeamOf(it) != null }
 
     override fun newProfile(): BotProfile {
         val role = ROLES.next(bots.map { role(it) })

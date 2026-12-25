@@ -55,8 +55,6 @@ object MorttonTempleBots : PopulationController("temple") {
 
     private fun visitors() = people().filter { it.location.z == 0 && GROUNDS.insideBorder(it) }
 
-    override fun peopleAround() = visitors().isNotEmpty()
-
     /** The whole count for one person, one fewer for each more. */
     override fun population(): Int = visitors().size.let { if (it == 0) 0 else (MinigameBots.count(key) + 1 - it).coerceAtLeast(0) }
 
@@ -84,7 +82,7 @@ object MorttonTempleBots : PopulationController("temple") {
     override fun committed(bot: MinigameBot) = false
 
     /** Nobody logs out with a shade on them, while anyone is there to see it. */
-    override fun readyToLeave(bot: MinigameBot) = !bot.fighting() || !peopleAround()
+    override fun readyToLeave(bot: MinigameBot) = !bot.fighting() || visitors().isEmpty()
 
     override fun think(bot: MinigameBot) {
         val p = bot.player

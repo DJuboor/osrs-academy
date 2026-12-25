@@ -52,8 +52,6 @@ enum class ScRole {
 object StealingCreationBots : PopulationController("sc") {
     /** the yard between the pens' fences (x 3131 and 3139 are inside them: a bot logged in there walked into a pen unclimbed, gear and all) */
     override val spawnArea = ZoneBorders(3133, 3613, 3137, 3631)
-    /** the camp, pens included: a person here is "around" */
-    private val CAMP = ZoneBorders(3115, 3605, 3155, 3645)
 
     /** Role weights: a team of ten is about three skillers, two suppliers, a builder, a pickpocket and three PKers. */
     val ROLES = RoleMix(listOf(ScRole.SKILLER to 28, ScRole.SUPPLIER to 16, ScRole.BARRIER to 14, ScRole.COLLECTOR to 14, ScRole.BLITZER to 16, ScRole.PICKPOCKET to 12))
@@ -78,8 +76,6 @@ object StealingCreationBots : PopulationController("sc") {
      */
     override fun population() = MinigameBots.count(key).let { it + it / 3 } +
         if (penPeople.isNotEmpty()) bots.count { StealingCreationGame.of(it.player) != null } else 0
-
-    override fun peopleAround() = people().any { CAMP.insideBorder(it) || StealingCreationGame.of(it) != null }
 
     override fun newProfile(): BotProfile = profile(ROLES.next(bots.map { role(it) }), STYLES.next(bots.map { ScCombat.style(it) }))
 

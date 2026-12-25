@@ -89,8 +89,6 @@ class BotClan(val spec: ClanSpec) {
     /** the war it is in, as last seen, and the tick it was first seen */
     var war: ClanWarsActivityPlugin? = null
     var warSince = 0
-    /** the enemy its leader last called, while the call stands */
-    val pile: Player? get() = repo?.let { r -> war?.let { w -> ClanWarsBots.call(w, w.clans.indexOfFirst { it === r }) } }
     /** what has been said once in this war */
     val said = HashSet<String>()
 }
@@ -169,8 +167,6 @@ object ClanWarsBots : PopulationController("clanwars") {
     private fun mercenary(bot: MinigameBot) = bot.memory["mercenary"] == true
 
     private fun combat(bot: MinigameBot) = bot.player.properties.currentCombatLevel
-
-    override fun peopleAround() = people().any { NEAR.insideBorder(it) || it.communication.clan?.clanWar is ClanWarsActivityPlugin }
 
     override fun newProfile(): BotProfile {
         joining = null

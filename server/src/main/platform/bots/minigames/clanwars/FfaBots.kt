@@ -49,8 +49,6 @@ object FfaBots : PopulationController("ffa") {
     private val LINES = listOf("gf", "gg", "lol", "1v1 me", "no safing", "dds lol", "nice spec", "pile him", "ty for the kill", "brb food", "who wants a fight",
         "so close", "pray flick much", "out of food", "stop running", "noob", "rematch", "u got lucky", "team?", "no team", "gl")
 
-    override fun peopleAround() = people().any { arenaOf(it) != null }
-
     private fun arenaOf(p: Player): ClanWarsFreeForAll.Arena? = listOf(SAFE, DANGEROUS).firstOrNull { it.arena.insideBorder(p.location.x, p.location.y) }
     private fun home(bot: MinigameBot) = if (bot.profile.role.endsWith("dangerous")) DANGEROUS else SAFE
 

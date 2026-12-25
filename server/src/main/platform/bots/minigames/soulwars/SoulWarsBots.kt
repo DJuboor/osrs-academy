@@ -40,7 +40,6 @@ enum class SwRole {
  */
 object SoulWarsBots : PopulationController("sw") {
     override val spawnArea = ZoneBorders(1888, 3176, 1894, 3178)
-    private val CAMP = ZoneBorders(1866, 3150, 1912, 3190)
 
     val ROLES = RoleMix(listOf(SwRole.FIGHTER to 35, SwRole.SLAYER to 30, SwRole.BURIER to 15, SwRole.DEFENDER to 20))
     /** combat-level bands: centre and share (the wiki: from level 3 to the top, most about the middle) */
@@ -48,8 +47,6 @@ object SoulWarsBots : PopulationController("sw") {
 
     /** None until the island is in the cache. */
     override fun population() = if (SoulWars.ported()) super.population() else 0
-
-    override fun peopleAround() = people().any { CAMP.insideBorder(it) || SoulWarsGame.teamOf(it) != null || SoulWarsGame.waitingTeamOf(it) != null }
 
     override fun newProfile(): BotProfile = profile(ROLES.next(bots.map { role(it) }))
 

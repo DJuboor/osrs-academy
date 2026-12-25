@@ -86,8 +86,6 @@ object PestControlBots : PopulationController("pc") {
     /** Bots and people a lander is filled to for a person: a third of the population each. */
     fun perLander() = MinigameBots.count(key) / 3
 
-    override fun peopleAround() = people().any { OUTPOST.insideBorder(it) || session(it) != null }
-
     fun session(p: Player): PestControlSession? = p.getExtension<PestControlSession>(PestControlSession::class.java)
 
     /** A bot's profile role is "<role>:<lander>" (Bounty Hunter's way): the bands overlap, so the lander is the profile's, not its level's. */

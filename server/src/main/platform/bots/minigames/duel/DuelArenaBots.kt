@@ -82,8 +82,6 @@ object DuelArenaBots : PopulationController("duel") {
     private var nextChat = 0
     private val personCooldown = HashMap<String, Int>()
 
-    override fun peopleAround() = people().any { NEAR.insideBorder(it) }
-
     override fun population(): Int = MinigameBots.countOverride[key]
         ?: ServerConfigParser.tomlData?.getLong("world.minigame_bots_duel", CROWD.toLong())?.toInt() ?: CROWD
 

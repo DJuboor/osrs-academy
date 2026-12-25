@@ -22,9 +22,6 @@ abstract class PopulationController(val key: String) {
     /** Where a new bot logs in: around the lobby. */
     abstract val spawnArea: ZoneBorders
 
-    /** A person (not a bot) is at the lobby, waiting, or in a game. */
-    abstract fun peopleAround(): Boolean
-
     /** A fresh profile for a bot that is about to log in. */
     abstract fun newProfile(): BotProfile
 
