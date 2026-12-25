@@ -70,6 +70,12 @@ class DisconnectionQueue {
     }
 
 
+    /** academy: [player] logs out at once, saved as this returns, whatever they are in (platform.relay.Crossing). */
+    fun now(player: Player) {
+        player.clear()
+        try { finish(queue[player.name], true) } finally { remove(player.name) }
+    }
+
     fun isEmpty(): Boolean{
         return queue.isEmpty()
     }

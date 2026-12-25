@@ -73,6 +73,16 @@ class PassageTest {
         assertEquals(1, Repository.players.count { it.name == "pass_save" })
     }
 
+    @Test fun aCharacterAnAiPlaysIsOutAndSavedAtOnceWhateverItIsIn() {
+        core.auth.Auth.storageProvider = core.storage.InMemoryStorageProvider()
+        val p = player("pass_ai"); here -= p
+        p.inventory.add(Item(995, 777)); p.properties.combatPulse.lastReceivedAttack = GameWorld.ticks; p.lock(50)
+        Repository.disconnectionQueue.now(p)
+        assertNull(Repository.getPlayerByName("pass_ai"))
+        assertFalse("pass_ai" in Repository.disconnectionQueue || "pass_ai" in Repository.disconnectionQueue.pendingSaves)
+        assertTrue("\"777\"" in java.io.File(core.ServerConstants.PLAYER_SAVE_PATH + "pass_ai.json").readText())
+    }
+
     @Test fun whatASaveLeavesOutComesToo() {
         val p = player("pass_live")
         p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 61.5

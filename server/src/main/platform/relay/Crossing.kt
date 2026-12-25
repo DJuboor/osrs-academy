@@ -147,8 +147,11 @@ object Crossing {
             val held = Passage.held()
             val (go, stay) = ready.filter { it.p.isActive }.partition { Passage.busy(it.p, held) == null }
             stay.forEach { back(it) }
+            val theirPort = handed && !ais
+            if (theirPort) drop()
             if (go.isNotEmpty()) cross(l, go)
             left(l)
+            if (theirPort) { ais = true; l.say("ais") }
             val pending = asked.mapTo(HashSet()) { it.p }
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
             val why = reasons.mapNotNull { it.second }.groupingBy { it }.eachCount()
@@ -159,8 +162,7 @@ object Crossing {
                 move.move(may.map { it.session }, next)
             }
             if (asked.isEmpty() && Repository.players.none { it != null && !it.isArtificial && it.session !is platform.agent.AgentSession }) {
-                if (!handed) hand(l, emptyList())
-                finish(l)
+                if (!handed) hand(l, emptyList()) else if (ais) finish(l)
             }
         } catch (e: Exception) {
             if (!handed) fail(e)
@@ -179,6 +181,7 @@ object Crossing {
         GrandExchange.stop()
         val stopped = ms()
         val stay = Repository.players.filter { it != null && !it.isArtificial && it !in go }
+        platform.agent.Restart.stopping() // what the AIs were doing, for the next server to go on with
         platform.agent.Mcp.stop()
         handed = true
         RelayLine.give()
@@ -189,6 +192,16 @@ object Crossing {
         l.expect("here", STEP_MS)
         log(Crossing::class.java, Log.INFO, "crossing: the world went in ${ms()} ms (the exchange stopped by $stopped, the agents' port by $closed, it was sent by $said)")
     }
+
+    /** The AIs' port is the next server's, and so are the characters they play with no client: nobody here could play them,
+     *  however long the last player stays. Saved and out, they log in there at once (Restart.restore). */
+    private fun drop() {
+        val began = System.nanoTime()
+        val theirs = Repository.players.filter { it != null && !it.isArtificial && it.session is platform.agent.AgentSession }
+        for (p in theirs) try { Repository.disconnectionQueue.now(p) } catch (e: Exception) { log(Crossing::class.java, Log.ERR, "crossing: ${p.name} did not leave: $e") }
+        if (theirs.isNotEmpty()) log(Crossing::class.java, Log.INFO, "crossing: ${theirs.size} the AIs play left in ${(System.nanoTime() - began) / 1_000_000} ms")
+    }
+    private var ais = false
 
     private fun cross(l: Line, go: List<Asked>) {
         val players = go.map { it.p }
@@ -241,7 +254,7 @@ object Crossing {
         Runtime.getRuntime().halt(1)
     }
 
-    /** Nobody at a client is left: this server ends, and what the AIs were doing goes on there. */
+    /** Nobody at a client is left: this server ends. */
     private fun finish(l: Line) {
         SystemManager.flag(SystemState.TERMINATED)
         l.say("end")
@@ -256,7 +269,7 @@ object Crossing {
     /** Those still on the other server: name to index. */
     @Volatile var theirs: Map<String, Int> = emptyMap(); private set
     private val mine = CountDownLatch(1)
-    private val ended = CountDownLatch(1)
+    private val aisCome = CountDownLatch(1)
     private var from: Line? = null
     private var up = false
     private var ticking = 0L
@@ -285,8 +298,8 @@ object Crossing {
 
     /** What only one server may do (match offers) waits for the other to have stopped. */
     @JvmStatic fun awaitMine() { if (coming) mine.await() }
-    /** Waits until nobody is left on the other server. */
-    @JvmStatic fun awaitEnd() { if (state != State.DONE && (coming || theirs.isNotEmpty())) ended.await() }
+    /** Waits until the characters the AIs play have left the other server. */
+    @JvmStatic fun awaitAis() { if (coming) aisCome.await() }
     /** [name] is still playing on the other server: no login here yet. */
     @JvmStatic fun elsewhere(name: String): Boolean = coming && theirs.keys.any { it.equals(name, true) }
 
@@ -349,9 +362,10 @@ object Crossing {
                     }
                     "players" -> players(l, m)
                     "left" -> { Common.add(m["with"] as JSONObject); not(m["names"] as List<String>) }
+                    "ais" -> aisCome.countDown()
                     "end" -> {
                         theirs = emptyMap(); Repository.players.reserved = emptySet()
-                        from = null; coming = false; state = State.DONE; ended.countDown()
+                        from = null; coming = false; state = State.DONE; aisCome.countDown()
                         core.game.world.ImmerseWorld().startup()
                     }
                 }
@@ -361,7 +375,7 @@ object Crossing {
             log(Crossing::class.java, Log.ERR, "crossing: the other server's line: $e"); e.printStackTrace()
             try { l.say("no", "why" to e.toString()) } catch (_: Exception) {}
             from = null; holding = false
-            if (mine.count == 0L) { theirs = emptyMap(); Repository.players.reserved = emptySet(); coming = false; state = State.DONE; ended.countDown() }
+            if (mine.count == 0L) { theirs = emptyMap(); Repository.players.reserved = emptySet(); coming = false; state = State.DONE; aisCome.countDown() }
         }
     }
     private var holding = false
