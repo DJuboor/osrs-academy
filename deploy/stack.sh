@@ -563,6 +563,28 @@ up_images() {   # [ahead]
   [ -n "${1:-}" ] || return 0
   for s in viewer web $(! camera_on || echo camera); do [ -z "$(image_moved $s)" ] || fetch $s ""; done
 }
+# up_proxy <the services' compose command>: the TLS proxy, through which every browser player's connection goes, so it is
+# left running: a changed Caddyfile is taken in by a reload, which ends no connection (config.py play_routes), and one it
+# refuses changes nothing and fails here. Its image or its settings in services.yml changed: it is made anew, which cuts
+# every browser off, so only while none plays; false when it was left for the next `up services` (PROXY=1: made anew anyway)
+up_proxy() {
+  local dc=$1 t=academy-services-tls-1 p=$data/proxy w ports="" n
+  { on "mkdir -p $p" && cfg caddyfile | put "$p/Caddyfile.new"; } || exit 1
+  if on "cd $b && [ \"\$(docker inspect -f '{{.State.Running}} {{index .Config.Labels \"com.docker.compose.config-hash\"}}' $t 2>/dev/null)\" = \"true \$($dc config --hash tls | cut -d' ' -f2)\" ]"; then
+    on "cd $p && if cmp -s Caddyfile.new Caddyfile; then rm Caddyfile.new; else docker exec $t caddy reload --config /etc/caddy/Caddyfile.new --adapter caddyfile >reload.log 2>&1 && mv Caddyfile.new Caddyfile; fi" \
+      || { on "tail -n 1 $p/reload.log" || true; echo "up: the TLS proxy refused its new Caddyfile and runs on with the one it had"; exit 1; }
+    return 0
+  fi
+  for w in $worlds; do ports="$ports$(cfg env "$w" | sed -n 's/^WS_PORT=/ or dport = :/p')"; done
+  n=$(on "docker inspect $t >/dev/null 2>&1 || { echo 0; exit 0; }; s=\$(ss -Htn state established '( ${ports# or } )') && { echo \"\$s\" | grep -c . || true; }") || n=""
+  if [ "$n" != 0 ] && [ -z "${PROXY:-}" ]; then
+    echo "up: the TLS proxy runs on as it was, its sites too: made anew it would cut off whoever plays in a browser (connections open: ${n:-not known}). The next 'stack.sh up services' tries again; PROXY=1 does it now"
+    return 1
+  fi
+  on "cd $b && $dc run --rm --no-deps -T tls caddy validate --config /etc/caddy/Caddyfile.new --adapter caddyfile >$p/reload.log 2>&1" < /dev/null \
+    || { on "tail -n 1 $p/reload.log" || true; echo "up: the TLS proxy would not start with its new Caddyfile: it is left as it was"; exit 1; }
+  on "mv $p/Caddyfile.new $p/Caddyfile && cd $b && $dc up -d --no-deps tls >/dev/null" || exit 1
+}
 up_services() {
   if [ -n "$(cfg get host_agent)" ]; then hostagent
   else on "systemctl --user disable --now academy-hostagent >/dev/null 2>&1 || true"; fi   # host_agent: false: none (its unit stopped if one was put in)
@@ -616,7 +638,6 @@ up_services() {
   { cfg services-env; echo "DATA_DIR=$data"; echo "HOST_GID=$(on 'id -g' < /dev/null)"; echo "HOST_UID=$(on 'id -u' < /dev/null)"; echo "RL_TREE=$(basename "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"; } | put "$b/services.env"
   cfg wiki-worlds | put "$b/wiki-worlds.json"
   cfg web-config | put "$b/web-config.json"
-  cfg caddyfile | put "$b/Caddyfile"   # the TLS proxy's sites (config.yaml's domain; empty without one)
   # the folder the proxy serves the client's files from (a ship places them: deploy/client_files.py), the monitor's status file's, the site's own files' (web.site_dir's default) and the host agent's socket's, made here as the
   # ssh user's: Docker would make a missing one root's, and no ship could write to it
   on "mkdir -p $data/web/client $data/web/play $data/web/status $data/web/site $data/hostagent 2>/dev/null || true"
@@ -632,14 +653,15 @@ up_services() {
   for s in wiki viewer web camera; do [ -z "${!s}" ] || { if pulls; then fetch $s academy-$s; else on "cd $b && $dc build -q $([ $s != wiki ] || echo "$(cfg wiki-args) ")$s >/dev/null"; fi; }; done
   # a fight server started by hand before it was a service (research/rl's launch/fight.sh on the RL host) holds the name rlfight: it goes
   on "[ -n \"\$(docker inspect -f '{{index .Config.Labels \"com.docker.compose.project\"}}' rlfight 2>/dev/null)\" ] || docker rm -f rlfight >/dev/null 2>&1 || true"
-  on "cd $b && $dc up -d --remove-orphans >/dev/null"  # no --build: only an image that is missing is built here (a published one changed: recreated)
+  local but_proxy=""; [ -z "$(cfg get domain)" ] || but_proxy=" \$($dc config --services | grep -vx tls)"   # the proxy has its own way up (up_proxy)
+  on "cd $b && $dc up -d --remove-orphans$but_proxy >/dev/null"  # no --build: only an image that is missing is built here (a published one changed: recreated)
   # the wiki and the website ask the worlds on this host by container name (config.py inside_url): on each one's network
   for w in $(cfg services-worlds); do for s in wiki web camera; do
     on "docker network connect academy-${w}_default academy-services-$s-1 2>/dev/null || true"   # already joined, or no such world yet
   done; for s in rlseats rlfight rlarena ladderbots discorddoor; do   # and rl_image's seat and fight servers, which the worlds ask by name (config.py), and the wall, the Bench bots and the Discord player's door, which ask their world
     on "docker network connect academy-${w}_default $s 2>/dev/null || true"
   done; done
-  on "docker restart academy-services-tls-1 >/dev/null 2>&1 || true"   # the TLS proxy reads its sites only as it starts
+  local proxy=1; [ -z "$(cfg get domain)" ] || up_proxy "$dc" || proxy=""
   # services_env_copy: false: the secrets' copy goes once the services run, this build's and any an earlier build left
   [ -n "$(cfg get services_env_copy)" ] || on "rm -f $data/builds/*/.env.services"
   # an image not rebuilt keeps its mark, so what moved since is still seen next time
@@ -649,7 +671,7 @@ up_services() {
   [ -z "$web" ] || on "echo $sha > $data/services.web.sha"
   [ -z "$camera" ] || on "echo $sha > $data/services.camera.sha"
   [ -z "$rl" ] || on "echo $(image_id rl) > $data/services.rl.id"
-  on "echo $envsum > $data/services.envsum"
+  [ -z "$proxy" ] || on "echo $envsum > $data/services.envsum"   # a proxy left as it was: the next `up services` comes this way again
 }
 
 # the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
