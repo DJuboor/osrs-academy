@@ -97,6 +97,14 @@ object ServerConfigParser {
         )
     }
 
+    /** academy: how players connect: all a relay needs of the config, which has nothing else of the world with it (platform.relay.Relay). */
+    fun connections(data: Toml) {
+        core.net.IoEventHandler.maxPerAddress = data.getLong("world.connections_per_address", 30L).toInt() // academy: open connections an address may hold
+        ServerConstants.WEBSOCKET_ENABLED = data.getBoolean("server.websocket_enabled", false)
+        ServerConstants.WEBSOCKET_PORT = data.getLong("server.websocket_port", 0L).toInt()
+        ServerConstants.WEBSOCKET_ORIGINS = data.getString("server.websocket_origins", "").split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
     private fun parseServerSettings(){
         tomlData ?: return
         val data = tomlData!!
@@ -146,7 +154,7 @@ object ServerConfigParser {
         ServerConstants.USE_AUTH = data.getBoolean("server.use_auth", true)
         ServerConstants.PERSIST_ACCOUNTS = data.getBoolean("server.persist_accounts", true)
         ServerConstants.DAILY_ACCOUNT_LIMIT = data.getLong("server.daily_accounts_per_ip", 3L).toInt()
-        core.net.IoEventHandler.maxPerAddress = data.getLong("world.connections_per_address", 30L).toInt() // academy: open connections an address may hold
+        connections(data)
         ServerConstants.DISCORD_MOD_WEBHOOK = data.getString("integrations.discord_moderation_webhook", "")
         ServerConstants.NOAUTH_DEFAULT_ADMIN = data.getBoolean("server.noauth_default_admin", false)
         ServerConstants.DRAGON_AXE_USE_OSRS_SPEC = data.getBoolean("world.dragon_axe_use_osrs_spec", false)
@@ -195,9 +203,6 @@ object ServerConfigParser {
         ServerConstants.BOOSTED_TRAWLER_REWARDS = data.getBoolean("world.boosted_trawler_rewards", false)
         ServerConstants.CONNECTIVITY_CHECK_URL = data.getString("server.connectivity_check_url", "https://google.com,https://2009scape.org")
         ServerConstants.CONNECTIVITY_TIMEOUT = data.getLong("server.connectivity_timeout", 500L).toInt()
-        ServerConstants.WEBSOCKET_ENABLED = data.getBoolean("server.websocket_enabled", false)
-        ServerConstants.WEBSOCKET_PORT = data.getLong("server.websocket_port", 0L).toInt()
-        ServerConstants.WEBSOCKET_ORIGINS = data.getString("server.websocket_origins", "").split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         ServerConstants.WEBSOCKET_TLS_ENABLED = data.getBoolean("server.websocket_tls_enabled", false)
         ServerConstants.WEBSOCKET_TLS_KEYSTORE_PATH = data.getString("server.websocket_tls_keystore_path", "")
         ServerConstants.WEBSOCKET_TLS_KEYSTORE_PASSWORD = data.getString("server.websocket_tls_keystore_password", "")

@@ -439,6 +439,8 @@ def test_a_relay_is_fitted_once_after_the_old_server_has_saved_and_kept_after(st
     box = " | ".join(stack(HOME, "relay", "express", built=("box",))["box"])
     # Then the relay's image has a name no prune takes, written down for every start after this one
     assert f"docker tag academy:{SHA} academy-relay:{SHA} && echo academy-relay:{SHA} > ~/rs/express/relay" in box
+    # And it was started once beside the running world first: one that does not start never costs the world its server
+    assert box.index("academy-express-relay-try") < box.index("docker tag") < box.index("docker stop -t 90 academy-express-server-1")
     # And with that name there, a start from any build runs that same relay, the old server stopped before it takes the ports
     (tmp_path / "stub/relay").write_text("academy-relay:old1234\n")
     (tmp_path / "stub/ssh.log").unlink()

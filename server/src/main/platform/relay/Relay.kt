@@ -299,8 +299,9 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
 
         /** The world's relay: its ports as the world's server would have them, from the world's own config; the control port is the argument. */
         @JvmStatic fun main(args: Array<String>) {
-            core.game.system.config.ServerConfigParser.parse("worldprops/default.conf")
-            val world = core.game.world.GameWorld.settings!!.worldId
+            val config = com.moandjiezana.toml.Toml().read(java.io.File("worldprops/default.conf"))
+            core.game.system.config.ServerConfigParser.connections(config)
+            val world = config.getString("world.world_id").toInt()
             val web = if (!ServerConstants.WEBSOCKET_ENABLED) null else ServerConstants.WEBSOCKET_PORT.takeIf { it > 0 } ?: 53594 + world
             val relay = Relay(43594 + world, web, args[0].toInt(), ServerConstants.WEBSOCKET_ORIGINS, core.net.IoEventHandler.maxPerAddress)
             println("relay: game ${relay.gamePort}, browser ${relay.webPort}, control ${relay.controlPort}")

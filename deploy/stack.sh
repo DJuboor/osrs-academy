@@ -264,6 +264,11 @@ up_world() {
   # the server runs as this user (deploy/docker/Dockerfile): files an older, root-run image wrote are handed back once, with
   # that server stopped (it would write more) and by a throwaway root container, since the user cannot chown them
   # (a name of its own: prune.sh takes the server's images, never a relay's)
+  # tried first, beside the running world with its own config: a relay that does not start would leave the world down
+  [ "$mode" != relay ] || on "[ ! -f $d/config/default.conf ] || { t=academy-$w-relay-try; docker rm -f \$t >/dev/null 2>&1; \
+    docker run -d --name \$t --network none -e JAVA_TOOL_OPTIONS=-Xmx512m -v $d/config:/app/server/worldprops:ro academy:$sha java -cp builddir/server.jar platform.relay.Relay 17000 >/dev/null; \
+    ok=1; for i in \$(seq 1 30); do docker exec \$t bash -c 'exec 3<>/dev/tcp/127.0.0.1/17000' 2>/dev/null && { ok=0; break; }; sleep 1; done; \
+    [ \$ok = 0 ] || docker logs --tail 5 \$t; docker rm -f \$t >/dev/null; exit \$ok; }" || { echo "relay: $w's relay does not start; the world is not touched"; exit 1; }
   [ "$mode" != relay ] || on "docker tag academy:$sha academy-relay:$sha && echo academy-relay:$sha > $d/relay"
   relay=$(on "cat $d/relay 2>/dev/null || true")
   if [ "$mode" = standby ]; then

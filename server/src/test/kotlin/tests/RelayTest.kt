@@ -94,6 +94,20 @@ class RelayTest {
         assertEquals(-1, client().getInputStream().read(), "refused, as a world that is down does")
     }
 
+    @Test fun itRunsWithTheWorldsConfigAndNothingElseOfTheWorld() {
+        val dir = java.nio.file.Files.createTempDirectory("relay").toFile()
+        java.io.File(dir, "worldprops").mkdir()
+        java.io.File(dir, "worldprops/default.conf").writeText("[world]\nworld_id = \"9000\"\n") // its game port: 52594
+        val control = ServerSocket(0).use { it.localPort }
+        val paths = (System.getProperty("surefire.test.class.path") ?: System.getProperty("java.class.path")).split(java.io.File.pathSeparator).joinToString(java.io.File.pathSeparator) { java.io.File(it).absolutePath }
+        val p = ProcessBuilder(System.getProperty("java.home") + "/bin/java", "-cp", paths, "platform.relay.Relay", "$control").directory(dir).redirectErrorStream(true).start()
+        try {
+            val said = p.inputStream.bufferedReader().lineSequence().first { it.startsWith("relay: game") || "Exception" in it }
+            assertEquals("relay: game 52594, browser null, control $control", said)
+            Socket("127.0.0.1", control).close()
+        } finally { p.destroyForcibly(); dir.deleteRecursively() }
+    }
+
     @Test fun aRelayStartedAgainHearsOfItsServerAgain() {
         val first = Relay(0, 0, 0); val one = Thread(first).apply { start() }
         ServerSocket(0).use { server ->
