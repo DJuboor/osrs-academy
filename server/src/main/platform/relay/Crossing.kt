@@ -107,10 +107,11 @@ object Crossing {
                 next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()
                 val all = onGame { val held = Passage.held(); Repository.players.filter { it != null && !it.isArtificial && Passage.busy(it, held) == null }.map { Passage.pack(it) } }
                 l.say("try", all, "npcs" to onGame { Common.standing() })
-                l.expect("ready", TRY_MS)
+                val took = (l.expect("ready", TRY_MS)["ms"] as Number).toLong()
+                atOnce = if (all.isEmpty()) 1 else (all.size * (core.ServerConstants.TICK_MS / 2) / took.coerceAtLeast(1)).toInt().coerceAtLeast(1)
                 line = l
                 state = State.MOVING
-                log(Crossing::class.java, Log.INFO, "crossing: the next server is up at $next")
+                log(Crossing::class.java, Log.INFO, "crossing: the next server is up at $next and takes $atOnce at once")
             } catch (e: Exception) { fail(e) }
         }, "crossing").apply { isDaemon = true }.start()
         null
@@ -119,6 +120,8 @@ object Crossing {
     fun interface IoSessionTarget { fun move(sessions: Collection<IoSession>, port: Int) }
     private var move = IoSessionTarget { l, port -> RelayLine.move(l, port) }
     private var next = 0
+    /** How many the next server takes in half a tick, as it did when it tried: more would hold everybody up. */
+    @Volatile private var atOnce = Int.MAX_VALUE
 
     private fun <T> onGame(what: () -> T): T = platform.agent.Agents.onGame(what).get(STEP_MS.toLong(), TimeUnit.MILLISECONDS)
 
@@ -150,7 +153,7 @@ object Crossing {
             val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
             val why = reasons.mapNotNull { it.second }.groupingBy { it }.eachCount()
             if (why != waiting) { waiting = why; if (why.isNotEmpty()) log(Crossing::class.java, Log.INFO, "crossing: waiting for $why") }
-            val may = reasons.filter { it.second == null }.map { it.first }
+            val may = reasons.filter { it.second == null }.map { it.first }.sortedBy { it.location.regionId }.take(atOnce) // neighbours together
             if (may.isNotEmpty()) {
                 asked += may.map { Asked(it, it.session) }
                 move.move(may.map { it.session }, next)
