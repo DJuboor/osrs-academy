@@ -208,7 +208,8 @@ object Tools {
                 val button = spells[spell.lowercase()] ?: spells.entries.firstOrNull { it.key.startsWith(spell.lowercase()) }?.value
                     ?: throw ToolError("no spell \"$spell\" in your spellbook; spells: ${spells.keys.joinToString()}")
                 if (target == null) return@game a.send(Packet.IfAction(p, 155, 0, book, button, -1))
-                val slot = (0 until p.inventory.capacity()).firstOrNull { p.inventory[it]?.name?.equals(target, true) == true }
+                // Telekinetic Grab is for the ground alone: one of the same name in the pack is not its target
+                val slot = (0 until p.inventory.capacity()).firstOrNull { button != spells["telekinetic grab"] && p.inventory[it]?.name?.equals(target, true) == true }
                 if (slot != null) return@game a.send(Packet.ComponentItemAction(p, book, button, p.inventory[slot]!!.id, slot))
                 val other = RegionManager.getLocalPlayers(p.location, 15).firstOrNull { it != p && it.isActive && it.username.replace('_', ' ').equals(target.replace('_', ' '), true) }
                 if (other != null) return@game a.send(Packet.ComponentPlayerAction(p, other.index, book, button))
