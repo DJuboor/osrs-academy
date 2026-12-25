@@ -355,10 +355,18 @@ const academyCache = {
   async get(name) {
     const url = new URL(beside + "../cache/" + name, location.href).href, kept = await this.kept?.match(url);
     if (kept) return kept;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(name + ": " + r.status);
-    await this.kept?.put(url, r.clone()).catch(() => { this.kept = null; }); // no room: this visit fetches as it goes
-    return r;
+    const quiet = new AbortController(), parts = []; // a connection that died says nothing: ten seconds of that fail the fetch, and the game asks again
+    let timer;
+    const heard = () => { clearTimeout(timer); timer = setTimeout(() => quiet.abort(new Error(name + ": nothing came")), 10000); };
+    heard();
+    try {
+      const r = await fetch(url, { signal: quiet.signal });
+      if (!r.ok) throw new Error(name + ": " + r.status);
+      for (let from = r.body.getReader(), got; !(got = await from.read()).done; heard()) parts.push(got.value);
+    } finally { clearTimeout(timer); }
+    const all = new Blob(parts);
+    await this.kept?.put(url, new Response(all)).catch(() => { this.kept = null; }); // no room: this visit fetches as it goes
+    return new Response(all);
   },
   async piece(n) {
     this.asked++;
