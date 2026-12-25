@@ -61,6 +61,7 @@ class AntiMacro : PersistTimer(0, "antimacro", isAuto = true), Commands {
     }
 
     private fun canSpawn(entity: Entity) : Boolean {
+        if (platform.relay.Crossing.leaving) return false // academy: it would keep its player from the next server
         if (entity.zoneMonitor.isRestricted(ZoneRestriction.RANDOM_EVENTS))
             return false
         if (entity is Player && RandomEventPlaces.blocked(entity)) return false // quest places, near banks

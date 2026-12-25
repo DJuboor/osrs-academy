@@ -45,6 +45,8 @@ object Crossing {
 
     enum class State { NONE, BOOTING, MOVING, DONE, FAILED }
     @Volatile var state = State.NONE; internal set
+    /** Whether this server's players are on their way to the next: no visitor or random event comes to keep one waiting. */
+    @JvmStatic val leaving get() = !coming && (state == State.BOOTING || state == State.MOVING)
     @Volatile var why = ""; private set
     /** What GET /api/update says of it. */
     fun status(): Map<String, Any?> = mapOf("handover" to when (state) { State.NONE -> "none"; State.BOOTING, State.MOVING -> "moving"; State.DONE -> "done"; State.FAILED -> "failed: $why" },

@@ -216,6 +216,19 @@ class PassageTest {
         }
     }
 
+    @Test fun noVisitorComesWhileTheWorldsPlayersLeave() {
+        val p = player("pass_novisitor")
+        val holiday = core.game.worldevents.holiday.HolidayRandoms().also { it.nextRandom = core.game.worldevents.holiday.HolidayRandomEvents.values().first { e -> e.npc is core.game.worldevents.holiday.christmas.randoms.CookHolidayRandomNPC } }
+        val event = core.game.system.timer.impl.AntiMacro().also { it.nextRandom = content.event.random.RandomEvents.values().first() }
+        platform.relay.Crossing.state = platform.relay.Crossing.State.MOVING
+        try {
+            holiday.run(p); event.run(p)
+            assertNull(core.game.worldevents.holiday.HolidayRandoms.getEventNpc(p)); assertNull(core.game.system.timer.impl.AntiMacro.getEventNpc(p))
+        } finally { platform.relay.Crossing.state = platform.relay.Crossing.State.NONE }
+        holiday.run(p)
+        assertNotNull(core.game.worldevents.holiday.HolidayRandoms.getEventNpc(p)?.also { npcs += it; it.clear() }, "and one comes otherwise")
+    }
+
     /** A ticket is known to the server that gave it alone, and the new client waits there for its snapshot: until both are done, they stay. */
     @Test fun oneWhoseClientIsBeingReplacedStays() {
         val p = player("pass_swap")
