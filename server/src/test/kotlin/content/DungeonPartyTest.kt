@@ -204,7 +204,7 @@ class DungeonPartyTest {
     }
 
     /** Guide mode, the leader's toggle, marks the rooms on the way to the boss on the map for 5% of the XP (RuneHQ's guide). */
-    @Test fun guide_mode_is_the_leaders_and_marks_the_way_to_the_boss_for_five_percent() {
+    @Test fun guide_mode_is_the_leaders_and_marks_the_way_to_the_boss_for_a_tenth() {
         val p = dungeoneer("guide")
         Parties.form(p)
         PartyPanel.click(p, PartyPanel.GUIDE, 155)
@@ -219,7 +219,7 @@ class DungeonPartyTest {
         for (r in d.layout.rooms.filter { it !in d.layout.criticalPath }) assertFalse(DungeonMapView.GUIDE + DungeonMapView.cell(d, r) in shown)
         d.layout.rooms.forEach { d.open(it) }
         assertTrue(d.layout.criticalPath.all { DungeonMapView.GUIDE + DungeonMapView.cell(d, it) in DungeonMapView.shown(d) })
-        assertEquals(-0.05, d.reward(p, true).guideMode, 1e-9)
+        assertEquals(0.9, d.reward(p, true).guideKept, 1e-9)
     }
 
     @Test fun the_floor_window_lights_each_members_open_floors_with_the_marker_under_them() {

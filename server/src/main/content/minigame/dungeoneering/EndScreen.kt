@@ -46,24 +46,17 @@ object EndScreen {
 
     /**
      * The varcs for [x]. The scripts add size, bonus rooms, difficulty and level mod to 100%, then multiply by what
-     * complexity, guide mode and deaths leave, showing each one's gain or loss in points of the total. Ours are all added
-     * ([Floors.xp]), so each of those three is sent as the share of the total so far that its own points leave.
+     * complexity, guide mode and deaths leave, showing each one's gain or loss in points of the total.
      */
     fun values(x: FloorXp): Map<Int, Int> {
         val r = x.result
-        var total = WHOLE + parts(x.bonusRooms) + parts(x.difficulty) + parts(x.levelMod)
-        fun kept(change: Double): Int {
-            if (total <= 0) return 0
-            val after = (total + parts(change)).coerceAtLeast(0)
-            return (after * WHOLE.toDouble() / total).roundToInt().also { total = after }
-        }
         return linkedMapOf(
             Varc.SIZE to r.size.ordinal + 1, Varc.PARTY to r.partySize * 10 + r.difficulty, Varc.GLOW to 1,
             Varc.BONUS_ROOMS to parts(r.bonusOpened), Varc.BONUS_MOST to if (r.bonusOpened > 0) (parts(x.bonusRooms) / r.bonusOpened).roundToInt() else 0,
-            Varc.MEDIUM to 0, Varc.LARGE to 0, // size is in the floor XP (Floors.floorXp)
+            Varc.MEDIUM to parts(x.size), Varc.LARGE to parts(x.size), // the script takes the floor's own
             Varc.DIFFICULTY to parts(x.difficulty), Varc.LEVEL_MOD to parts(x.levelMod),
-            Varc.COMPLEXITY_LEVEL to r.complexity, Varc.COMPLEXITY to kept(x.complexity), Varc.GUIDE to kept(x.guideMode),
-            Varc.DEATHS to r.deaths.coerceAtMost(SKULLS), Varc.DEATHS_KEPT to kept(x.deaths), Varc.UNBALANCED to 0,
+            Varc.COMPLEXITY_LEVEL to r.complexity, Varc.COMPLEXITY to parts(x.complexityKept), Varc.GUIDE to parts(x.guideKept),
+            Varc.DEATHS to r.deaths.coerceAtMost(SKULLS), Varc.DEATHS_KEPT to parts(x.deathsKept), Varc.UNBALANCED to 0,
             Varc.FLOOR to r.floor, Varc.PRESTIGE to if (r.repeat) 0 else r.prestige,
             // tenths of XP, hundredths of a token
             Varc.FLOOR_XP to x.floor * 10, Varc.PRESTIGE_XP to x.prestige * 10, Varc.BASE_XP to x.base * 10, Varc.XP to x.xp * 10,

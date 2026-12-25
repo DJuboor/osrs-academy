@@ -98,19 +98,20 @@ class DungeonFloorsTest {
         assertEquals(1000.0, Floors.xp(r(1, DungeonSize.LARGE)).toDouble(), 250.0) // floor 1 "about 1,000 at max"
         assertEquals(200_000.0, Floors.xp(r(60, DungeonSize.LARGE)).toDouble(), 10_000.0) // "about 200K"
         val full = Floors.xp(r(10, DungeonSize.SMALL))
-        // a death takes 12 points off the modifiers, which a clean floor ends at +23 (all bonus rooms, the level mod)
-        assertEquals(full * 1.11 / 1.23, Floors.xp(r(10, DungeonSize.SMALL, deaths = 1)).toDouble(), 2.0)
+        assertEquals(full * 0.9, Floors.xp(r(10, DungeonSize.SMALL, deaths = 1)).toDouble(), 2.0)
         assert(Floors.xp(r(10, DungeonSize.SMALL, c = 1)) < full * 0.6) // complexity 1: 50% off
         assert(Floors.xp(r(10, DungeonSize.SMALL, repeat = true)) < full * 0.6) // no prestige for a repeat
         assertEquals(0, Floors.xp(r(10, DungeonSize.SMALL, finished = false, opened = 0.4))) // left under half explored
-        assertEquals(0, Floors.xp(r(10, DungeonSize.SMALL, deaths = 15)))
+        assertEquals(full * 0.4, Floors.xp(r(10, DungeonSize.SMALL, deaths = 15)).toDouble(), 2.0) // six deaths count
     }
 
     @Test fun theEndScreensLinesAddUpToItsXp() {
         val x = Floors.breakdown(FloorResult(10, 12, false, DungeonSize.MEDIUM, 4, 2, 3, 1.0, 0.5, 0.6, 1, true))
         assertEquals(x.base.toDouble(), (x.floor + x.prestige) / 2.0, 1.0) // base: floor and prestige averaged
-        assertEquals(0.065, x.bonusRooms, 1e-9); assertEquals(0.08, x.levelMod, 1e-9) // half the bonus rooms; 0.6 of 0.75 killed
-        assertEquals(-0.07, x.difficulty, 1e-9); assertEquals(-0.12, x.deaths, 1e-9) // one short of the party; one death
+        assertEquals(0.0792, x.size, 1e-9); assertEquals(0.06335, x.bonusRooms, 1e-9) // half the bonus rooms
+        assertEquals(0.08, x.levelMod, 1e-9); assertEquals(0.019, x.difficulty, 1e-9) // 0.6 of 0.75 killed; 3:2
+        assertEquals(0.65, x.complexityKept, 1e-9); assertEquals(0.9, x.deathsKept, 1e-9)
+        assertEquals((1 + 0.0792 + 0.06335 + 0.08 + 0.019) * 0.65 * 0.9, x.modifier, 1e-9)
         assertEquals((x.base * x.modifier).toInt().toDouble(), x.xp.toDouble(), x.base * 0.001 + 1)
         assertEquals(x.xp / 10, x.tokens)
     }
@@ -122,15 +123,24 @@ class DungeonFloorsTest {
             FloorResult(10, 12, false, DungeonSize.MEDIUM, 4, 2, 3, 1.0, 0.5, 0.6, 1, true, guide = true),
             FloorResult(60, 60, false, DungeonSize.LARGE, 6, 5, 5, 1.0, 1.0, 1.0, 0, true),
             FloorResult(9, 24, false, DungeonSize.SMALL, 1, 1, 1, 1.0, 0.0, 0.0, 3, true),
-            FloorResult(9, 24, false, DungeonSize.SMALL, 1, 1, 1, 1.0, 0.0, 0.0, 15, true), // nothing left
+            FloorResult(9, 24, false, DungeonSize.SMALL, 1, 1, 1, 1.0, 0.0, 0.0, 15, true), // six deaths count
         )) {
             val x = Floors.breakdown(r)
             val v = EndScreen.values(x)
             fun at(varc: Int) = v.getValue(varc)
-            val sum = whole + at(EndScreen.Varc.BONUS_ROOMS) * at(EndScreen.Varc.BONUS_MOST) / whole + at(EndScreen.Varc.DIFFICULTY) + at(EndScreen.Varc.LEVEL_MOD)
+            val size = when (r.size) { DungeonSize.SMALL -> 0; DungeonSize.MEDIUM -> at(EndScreen.Varc.MEDIUM); DungeonSize.LARGE -> at(EndScreen.Varc.LARGE) }
+            val sum = whole + size + at(EndScreen.Varc.BONUS_ROOMS) * at(EndScreen.Varc.BONUS_MOST) / whole + at(EndScreen.Varc.DIFFICULTY) + at(EndScreen.Varc.LEVEL_MOD)
             val total = listOf(EndScreen.Varc.COMPLEXITY, EndScreen.Varc.GUIDE, EndScreen.Varc.DEATHS_KEPT).fold(sum) { t, k -> t * at(k) / whole }
-            assertEquals(x.modifier.coerceAtLeast(0.0) * whole, total.toDouble(), 5.0, "$r")
+            assertEquals(x.modifier * whole, total.toDouble(), 5.0, "$r")
             assertEquals(x.xp * 10, at(EndScreen.Varc.XP)); assertEquals(x.tokens * 100, at(EndScreen.Varc.TOKENS))
         }
+    }
+
+    /** The scripts' own table: 5:5 +19%, 5:1 -30.4%; a clean floor alone pays what it did, within a point. */
+    @Test fun difficultyPaysAsJagexsTableDoes() {
+        assertEquals(0.19, Floors.difficulty(5, 5), 1e-9); assertEquals(-0.304, Floors.difficulty(5, 1), 1e-9)
+        assertEquals(0.0507, Floors.difficulty(2, 2), 1e-9); assertEquals(0.0, Floors.difficulty(1, 1), 1e-9)
+        fun r(d: Int) = Floors.xp(FloorResult(20, 20, false, DungeonSize.LARGE, 6, d, 5, 1.0, 1.0, 1.0, 0, true))
+        assert(r(5) > r(4) && r(4) > r(3) && r(3) > r(2) && r(2) > r(1))
     }
 }

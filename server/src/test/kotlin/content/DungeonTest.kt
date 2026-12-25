@@ -429,7 +429,7 @@ class DungeonTest {
             else ((b[6] shl 8) or ((b[7] - 128) and 0xff)) to java.nio.ByteBuffer.wrap(pk.payload, 2, 4).int
         }
         for ((varc, value) in EndScreen.values(x)) assertEquals(value, sent[varc], "varc $varc")
-        assertEquals(-1400, sent[EndScreen.Varc.DIFFICULTY], "a loss keeps its sign")
+        assertEquals(-1520, sent[EndScreen.Varc.DIFFICULTY], "a loss keeps its sign")
         assertEquals(listOf(1, 0, 0, 0, 0), (0 until 5).map { sent[EndScreen.Varc.MEMBERS + it] })
         assertTrue(p.interfaceManager.hasMainComponent(EndScreen.IFACE))
     }

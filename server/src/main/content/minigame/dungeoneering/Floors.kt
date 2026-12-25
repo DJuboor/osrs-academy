@@ -94,32 +94,48 @@ object Floors {
      * A floor's worth with every room open (the end screen's "Floor XP"), and a prestige's with [floor] the prestige.
      * The wiki never printed the table, only that it grows "in a complicated way" with the floor and that size adds to
      * it; ours is fitted to the two numbers it gives: floor 1 "about 1,000 at max", and prestige 60, floor 60, C6,
-     * large, full completion "about 200K". Small x1, medium x2, large x3 ("large ... only about 50% more" than medium).
+     * large, full completion "about 200K". Small x1, medium x2, large x3 ("large ... only about 50% more" than medium),
+     * which counts [SIZE] in, so it is taken out again here: a clean floor comes to the wiki's numbers with it added.
      */
     fun floorXp(floor: Int, size: DungeonSize, opened: Double = 1.0): Double =
-        if (floor <= 0) 0.0 else (250 + 80.0 * floor + 0.22 * floor * floor * floor) * (size.ordinal + 1) * opened
+        if (floor <= 0) 0.0 else (250 + 80.0 * floor + 0.22 * floor * floor * floor) * (size.ordinal + 1) * opened *
+            1.23 / (1 + SIZE[size.ordinal] + BONUS_ROOMS + LEVEL_MOD)
+
+    /** A floor's gains and losses as the end screen's own clientscripts hold them (634's 3267 and 3273 to 3275): medium and large. */
+    private val SIZE = doubleArrayOf(0.0, 0.0792, 0.1583)
+    /** Every bonus room opened. */
+    private const val BONUS_ROOMS = 0.1267
+    /** The most the level mod gives, which Jagex's world sent and no script holds. */
+    private const val LEVEL_MOD = 0.10
+    /** By party size, then by the difficulty set, 1 up to the party's size. */
+    private val DIFFICULTY = arrayOf(
+        doubleArrayOf(0.0), doubleArrayOf(-0.076, 0.0507), doubleArrayOf(-0.152, 0.019, 0.095),
+        doubleArrayOf(-0.228, -0.076, 0.0633, 0.1457), doubleArrayOf(-0.304, -0.1267, 0.038, 0.114, 0.19))
+    private const val GUIDE_KEPT = 0.9
+    /** A tenth a death, for six at most. */
+    private fun deathsKept(deaths: Int) = 1 - 0.1 * deaths.coerceIn(0, 6)
+
+    fun difficulty(party: Int, difficulty: Int): Double = DIFFICULTY[party.coerceIn(1, 5) - 1].let { it[difficulty.coerceIn(1, it.size) - 1] }
 
     /**
-     * The end screen's sum (the 2011 "WINterface" page, the 2010 experience guide): base XP is the average of the floor's
-     * and the prestige's (none for a floor done since the last reset), times 1 plus the modifiers added together: bonus
-     * rooms up to 13% for opening them all, level mod up to 10% (full at three quarters of the monsters in opened rooms
-     * killed: "the full 10% can be obtained without killing all"), difficulty 7% off a party member short of the set
-     * size (RuneHQ's guide, 2012-02), complexity's penalty, and 12% a death ("about 12%"). Never below nothing. A floor left early pays a
-     * half of its base for the rooms opened, none under half of them (Rooms page, 2010-07).
+     * The end screen's sum, as its clientscripts work it out: base XP is the average of the floor's and the prestige's (none
+     * for a floor done since the last reset), times 1 plus size, bonus rooms, difficulty and the level mod (up to 10%, full
+     * at three quarters of the monsters in opened rooms killed: "the full 10% can be obtained without killing all"), and
+     * that times what complexity, guide mode and deaths each leave. A floor left early pays a half of its base for the rooms
+     * opened, none under half of them (Rooms page, 2010-07).
      */
     fun xp(r: FloorResult): Int = breakdown(r).xp
 
-    /** [xp] line by line, as the end screen shows it. Guide mode is 5% off (RuneHQ's guide; the wiki gives none). */
+    /** [xp] line by line, as the end screen shows it. */
     fun breakdown(r: FloorResult): FloorXp {
         val floor = floorXp(r.floor, r.size, r.opened)
         val prestige = floorXp(if (r.repeat) 0 else r.prestige, r.size, r.opened)
         val base = (floor + prestige) / 2
-        val bonus = 0.13 * r.bonusOpened; val level = 0.10 * minOf(1.0, r.killed / 0.75)
-        val difficulty = -0.07 * (r.partySize - r.difficulty).coerceAtLeast(0); val complexity = -(1 - complexityKept(r.complexity))
-        val deaths = -0.12 * r.deaths; val guide = if (r.guide) -0.05 else 0.0
-        val xp = if (!r.finished) (if (r.opened < 0.5) 0 else (base / 2).toInt())
-            else (base * (1 + bonus + level + difficulty + complexity + guide + deaths)).coerceAtLeast(0.0).toInt()
-        return FloorXp(r, floor.toInt(), prestige.toInt(), base.toInt(), bonus, difficulty, level, complexity, guide, deaths, xp)
+        val x = FloorXp(r, floor.toInt(), prestige.toInt(), base.toInt(), SIZE[r.size.ordinal], BONUS_ROOMS * r.bonusOpened,
+            difficulty(r.partySize, r.difficulty), LEVEL_MOD * minOf(1.0, r.killed / 0.75),
+            complexityKept(r.complexity), if (r.guide) GUIDE_KEPT else 1.0, deathsKept(r.deaths), 0)
+        val xp = if (r.finished) base * x.modifier else if (r.opened < 0.5) 0.0 else base / 2
+        return x.copy(xp = xp.toInt(), tokens = tokens(xp.toInt()))
     }
 
     /** Tokens for [xp] Dungeoneering XP gained: one per 10, rounded down. */
@@ -185,15 +201,15 @@ data class FloorResult(
 )
 
 /**
- * One player's floor XP as the end screen lays it out (the 2011 "WINterface" page): floor and prestige XP averaged into
- * the base, then each modifier as a fraction added into the total (size is in the floor XP, [Floors.floorXp]).
+ * One player's floor XP as the end screen lays it out: floor and prestige XP averaged into the base, then [size],
+ * [bonusRooms], [difficulty] and [levelMod] added to a whole, and the share each of the last three leaves of that.
  */
 data class FloorXp(
-    val result: FloorResult, val floor: Int, val prestige: Int, val base: Int, val bonusRooms: Double, val difficulty: Double,
-    val levelMod: Double, val complexity: Double, val guideMode: Double, val deaths: Double, val xp: Int,
-    val tokens: Int = Floors.tokens(xp),
+    val result: FloorResult, val floor: Int, val prestige: Int, val base: Int, val size: Double, val bonusRooms: Double,
+    val difficulty: Double, val levelMod: Double, val complexityKept: Double, val guideKept: Double, val deathsKept: Double,
+    val xp: Int, val tokens: Int = Floors.tokens(xp),
 ) {
-    val modifier: Double get() = 1 + bonusRooms + difficulty + levelMod + complexity + guideMode + deaths
+    val modifier: Double get() = (1 + size + bonusRooms + difficulty + levelMod) * complexityKept * guideKept * deathsKept
 }
 
 /**
