@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
  * and moves the staged jar in itself once the first has ended (AcademyUpdate.settle).
  */
 final class AcademyTakeover {
+	private static final String BEHIND = "-Dapple.awt.UIElement=true"; // a Mac program with no Dock icon that does not come to the front as it starts
 	private static final String CHILD = "academy.takeover", JAR = "academy.jar", COPY = "client-run-";
 	/** How long the new client may take to its title screen, and from the character's ticket to the game drawn. */
 	private static final int LOAD_MS = 120_000, TAKE_MS = 25_000;
@@ -40,6 +41,8 @@ final class AcademyTakeover {
 	private static final int LATE_LOOPS = 60 * 50;
 	/** Two clients run side by side for a moment: not on a computer with less memory than this. */
 	private static final long MEMORY = 6L << 30;
+
+	private static final boolean MAC = System.getProperty("os.name", "").startsWith("Mac");
 
 	private static String build; // the sha256 the tries are for
 	private static int tries;
@@ -68,7 +71,12 @@ final class AcademyTakeover {
 
 	/** A Mac window in a full-screen space of its own: another window can't stand in its place. */
 	private static boolean fills(Frame f) {
-		return System.getProperty("os.name", "").startsWith("Mac") && f.getGraphicsConfiguration() != null && f.getBounds().equals(f.getGraphicsConfiguration().getBounds());
+		return MAC && f.getGraphicsConfiguration() != null && f.getBounds().equals(f.getGraphicsConfiguration().getBounds());
+	}
+
+	/** Whether the player would not see it: a Mac brings the new client in front as it becomes an application of its own ([app]), so only from in front. */
+	static boolean unseen() {
+		return !MAC || GameShell.frame.isActive();
 	}
 
 	/** Whether the build [sha] may be tried now: three times, two minutes apart, and not into a restart. */
@@ -88,8 +96,18 @@ final class AcademyTakeover {
 			byte[] random = new byte[24];
 			new java.security.SecureRandom().nextBytes(random);
 			String word = java.util.Base64.getUrlEncoder().encodeToString(random);
+			List<String> options = AcademyRelaunch.options();
+			if (MAC) {
+				options.add(BEHIND);
+				for (String dock : new String[]{"name", "icon"}) { // the app's launcher gave them to java, which keeps them in the environment only
+					String value = System.getenv("APP_" + dock.toUpperCase(java.util.Locale.ROOT) + "_" + ProcessHandle.current().pid());
+					if (value != null) {
+						options.add("-Xdock:" + dock + "=" + value);
+					}
+				}
+			}
 			List<String> command = command(AcademyRelaunch.java(System.getProperty("java.home"), System.getProperty("os.name", "").startsWith("Windows")),
-				AcademyRelaunch.options(), client, copy(client.getParentFile(), jar, sha), args);
+				options, client, copy(client.getParentFile(), jar, sha), args);
 			Process p = process = new ProcessBuilder(command).directory(new File(System.getProperty("user.dir")))
 				.redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
 			try (java.io.OutputStream in = p.getOutputStream()) {
@@ -127,6 +145,26 @@ final class AcademyTakeover {
 			}
 		}
 		return took;
+	}
+
+	/** On a Mac: an application like any other from now on, with its Dock icon ([BEHIND]). Java has no call for it; JOGL's window driver makes it as it loads. */
+	private static void app() {
+		if (MAC) {
+			try {
+				Class.forName("jogamp.newt.driver.macosx.DisplayDriver");
+			} catch (ClassNotFoundException | LinkageError e) {
+				System.err.println("update: no Dock icon: " + e);
+			}
+		}
+	}
+
+	/** This client to the front, and the keyboard to the game. */
+	private static void front() {
+		GameShell.frame.toFront();
+		GameShell.canvas.requestFocus();
+		if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.APP_REQUEST_FOREGROUND)) {
+			java.awt.Desktop.getDesktop().requestForeground(true); // the Mac's: another process's window has the focus
+		}
 	}
 
 	private static Socket accept(ServerSocket server, Process p) throws IOException {
@@ -205,7 +243,7 @@ final class AcademyTakeover {
 	/** Of a JVM's options, those the player's client was started with: not the ones [command] added. */
 	static List<String> own(List<String> options) {
 		List<String> o = new ArrayList<>(options);
-		o.removeIf(s -> s.startsWith("-D" + CHILD + "=") || s.startsWith("-D" + JAR + "="));
+		o.removeIf(s -> s.startsWith("-D" + CHILD + "=") || s.startsWith("-D" + JAR + "=") || s.equals(BEHIND));
 		return o;
 	}
 
@@ -215,6 +253,8 @@ final class AcademyTakeover {
 	private static DataOutputStream tell;
 	private static int world, width, height; // the game's picture: the window without its borders and the side panel
 	private static AcademyRelaunch.Handoff place;
+	private static int away; // the hidden window's x
+	private static boolean moved;
 	private static boolean asked, shows; // on the client's thread: the character was asked for; this window goes to its place
 
 	/** The jar this client is, for its updates: client.jar when it runs from a copy. */
@@ -283,7 +323,25 @@ final class AcademyTakeover {
 			left = Math.min(left, d.getDefaultConfiguration().getBounds().x);
 		}
 		f.setFocusableWindowState(false);
-		f.setLocation(left - 4000, 0);
+		f.setLocation(away = left - 4000, 0);
+		if (MAC) {
+			f.addNotify();
+			opacity(f, 0);
+		}
+	}
+
+	/** A Mac moves a window that opens off the screens back onto them, so it is transparent too; Java has that for windows without borders only, the window behind this one for all. */
+	private static void opacity(Frame f, float opacity) {
+		try {
+			java.lang.reflect.Field peer = java.awt.Component.class.getDeclaredField("peer");
+			peer.setAccessible(true);
+			Object window = peer.get(f);
+			java.lang.reflect.Method m = window.getClass().getMethod("setOpacity", float.class);
+			m.setAccessible(true);
+			m.invoke(window, opacity);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			System.err.println("update: the new window can't be hidden: " + e);
+		}
 	}
 
 	/** The hidden window with the game's picture at the other one's size, whatever its own borders: another size once it stands there would blank the game to lay it out anew. */
@@ -292,6 +350,10 @@ final class AcademyTakeover {
 		java.awt.Dimension d = new java.awt.Dimension(width + in.left + in.right + GameShell.sidebarWidth, height + in.top + in.bottom);
 		if (!f.getSize().equals(d)) {
 			f.setSize(d);
+		}
+		if (MAC && !moved) {
+			moved = true;
+			f.setLocation(away, 0);
 		}
 	}
 
@@ -364,12 +426,20 @@ final class AcademyTakeover {
 		f.setFocusableWindowState(true);
 		f.setBounds(new Rectangle(was.x, was.y, was.w + GameShell.sidebarWidth, was.h));
 		f.setExtendedState((was.max ? Frame.MAXIMIZED_BOTH : Frame.NORMAL) | (was.iconified ? Frame.ICONIFIED : 0));
+		if (MAC) {
+			opacity(f, 1);
+		}
 		if (was.front && !was.iconified) {
-			f.toFront();
-			GameShell.canvas.requestFocus();
-			if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.APP_REQUEST_FOREGROUND)) {
-				java.awt.Desktop.getDesktop().requestForeground(true); // the Mac's: another process's window has the focus
-			}
+			app();
+			front();
+		} else if (MAC) { // the player turned to something else meanwhile: once they are back
+			f.addWindowFocusListener(new java.awt.event.WindowAdapter() {
+				@Override
+				public void windowGainedFocus(java.awt.event.WindowEvent e) {
+					f.removeWindowFocusListener(this);
+					app();
+				}
+			});
 		}
 	}
 
