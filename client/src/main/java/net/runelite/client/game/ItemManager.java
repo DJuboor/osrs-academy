@@ -51,6 +51,7 @@ public class ItemManager
 	{
 		List<Price> items;
 		Map<Integer, Integer> smuggler;
+		Map<Integer, Integer> dungeonTiers;
 	}
 
 	/**
@@ -85,6 +86,7 @@ public class ItemManager
 	private final LoginRefresh loginRefresh = new LoginRefresh();
 	private volatile Map<Integer, Price> prices = Collections.emptyMap();
 	private volatile Map<Integer, Integer> smuggler = Collections.emptyMap();
+	private volatile Map<Integer, Integer> dungeonTiers = Collections.emptyMap();
 	private volatile Map<Integer, Stats> stats = Collections.emptyMap();
 
 	@Inject
@@ -144,6 +146,16 @@ public class ItemManager
 		return gson.fromJson(json, PriceList.class).smuggler;
 	}
 
+	/** The same list's "dungeonTiers" ({"<id>": 1 to 11}): the tier of each of Daemonheim's tiered items. */
+	public static Map<Integer, Integer> parseDungeonTiers(Gson gson, com.google.gson.JsonElement json)
+	{
+		if (json == null || !json.isJsonObject() || !json.getAsJsonObject().has("dungeonTiers"))
+		{
+			return Collections.emptyMap();
+		}
+		return gson.fromJson(json, PriceList.class).dungeonTiers;
+	}
+
 	private static Map<Integer, Price> parsePrices(Gson gson, com.google.gson.JsonElement json)
 	{
 		Map<Integer, Price> out = new HashMap<>();
@@ -183,6 +195,7 @@ public class ItemManager
 				com.google.gson.JsonElement json = gson.fromJson(in, com.google.gson.JsonElement.class);
 				prices = parsePrices(gson, json);
 				smuggler = parseSmuggler(gson, json);
+				dungeonTiers = parseDungeonTiers(gson, json);
 				log.info("{} item prices", prices.size());
 			}
 		}
@@ -248,6 +261,12 @@ public class ItemManager
 	public Price getPrice(int itemId)
 	{
 		return prices.get(itemId);
+	}
+
+	/** A Daemonheim item's tier, 1 to 11; 0 for one that has none. */
+	public int getDungeonTier(int itemId)
+	{
+		return dungeonTiers.getOrDefault(itemId, 0);
 	}
 
 	/** What Daemonheim's Smuggler pays for one, in rusty coins; 0 for what he does not buy. */

@@ -652,6 +652,7 @@ fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     portBindSetup(dir.resolveSibling("rs2013"), ::write)
     portDgMap(::write)
     portDgSpellbook(dir.resolveSibling("rs634"), ::write, ::ours)
+    buildDgAutocast(::write, ::ours)
     println("601 interfaces and sprites: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")
     portDg634Interfaces(cache, dir.resolve("634"), dir, dryRun)
     portCourt634Interfaces(cache, dir.resolve("634"), dryRun)

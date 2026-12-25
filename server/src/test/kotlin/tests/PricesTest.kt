@@ -98,6 +98,9 @@ import java.util.concurrent.CompletableFuture
         assertEquals(content.minigame.dungeoneering.Smuggler.pays(content.minigame.dungeoneering.Supplies.byName.getValue("Fire staff")),
             pays?.get("${content.minigame.dungeoneering.Supplies.byName.getValue("Fire staff")}"))
         assertEquals(null, pays?.get("${content.minigame.dungeoneering.Smuggler.COINS}"), "he does not buy his own coins")
+        val tiers = Prices.all()["dungeonTiers"] as Map<*, *>
+        assertEquals(1, tiers["${content.minigame.dungeoneering.Supplies.byName.getValue("Novite platebody")}"])
+        assertEquals(11, tiers["${content.minigame.dungeoneering.Supplies.byName.getValue("Primal platebody")}"])
     }
 
     private fun ids(m: Map<String, Any?>) = items(m).map { it["id"] }

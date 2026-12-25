@@ -29,7 +29,8 @@ object Prices {
 
     /**
      * Every tradeable item's id, guide, botBuy, botSell and highAlch: the compact list the wiki and the client cache; and
-     * "smuggler", what Daemonheim's Smuggler pays for each thing he buys, the price the client shows on a floor.
+     * "smuggler", what Daemonheim's Smuggler pays for each thing he buys, the price the client shows on a floor, with
+     * "dungeonTiers", the tier of each tiered item there.
      */
     @Volatile private var list: Pair<Long, Map<String, Any?>>? = null
     fun all(): Map<String, Any?> {
@@ -49,7 +50,8 @@ object Prices {
             }
             group
         }
-        val out = mapOf("world" to world, "items" to items, "smuggler" to content.minigame.dungeoneering.Smuggler.prices.mapKeys { it.key.toString() })
+        val out = mapOf("world" to world, "items" to items, "smuggler" to content.minigame.dungeoneering.Smuggler.prices.mapKeys { it.key.toString() },
+            "dungeonTiers" to content.minigame.dungeoneering.Supplies.tiers.mapKeys { it.key.toString() })
         list = System.currentTimeMillis() to out
         return out
     }
