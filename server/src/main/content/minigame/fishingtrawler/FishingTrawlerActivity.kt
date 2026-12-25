@@ -77,6 +77,9 @@ class FishingTrawlerActivity : ActivityPlugin("fishing trawler",false,false,true
         waitingPlayers.add(player)
     }
 
+    /** Who is aboard for the next trip. */
+    fun waiting(): List<Player> = waitingPlayers
+
     fun removePlayer(player: Player){
         waitingPlayers.remove(player)
     }

@@ -236,7 +236,7 @@ object BotTalk {
         }
     }
 
-    private val TEAM_GAMES = setOf("cw", "sc", "clanwars", "bh", "sw")
+    private val TEAM_GAMES = setOf("cw", "sc", "clanwars", "bh", "sw", "ft")
 
     private fun level(bot: MinigameBot, text: String): List<String> {
         val skill = Skills.SKILL_NAME.indices.firstOrNull { s -> text.contains(Skills.SKILL_NAME[s].lowercase()) || SHORT[s]?.let { Regex("""\b$it\b""").containsMatchIn(text) } == true }
