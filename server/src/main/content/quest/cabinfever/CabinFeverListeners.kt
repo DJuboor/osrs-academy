@@ -32,7 +32,6 @@ class CabinFeverListeners : InteractionListener, InterfaceListener {
         const val BILL_HARMLESS_SHIP = 3160
         val MOS_TRADERS = intArrayOf(3161, 3162, 3163, 3164, 3166) // Charley, Smith, Joe, Mama, Mike
 
-        const val GANGPLANK = 11209
         const val CANNON = 11213
         val CANNON_LOADED = 11214
         val CANNON_BROKEN = intArrayOf(11215, 11216)

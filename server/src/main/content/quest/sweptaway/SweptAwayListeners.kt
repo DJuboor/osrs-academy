@@ -58,7 +58,6 @@ class SweptAwayListeners : InteractionListener {
         const val CAULDRON_FILL = 39236
         const val CAULDRON = 39441          // the placed multiloc (varbit 5448)
         const val SWEEP_ANIM = 10532        // the broom's sweep (a player animation of the quest's month; not confirmed)
-        const val DRINK_ANIM = 1327
 
         // ---- Betty's cellar (region 12870) ----
         const val BETTY_TRAPDOOR = 39274
@@ -96,8 +95,6 @@ class SweptAwayListeners : InteractionListener {
         /** A use-with on a multiloc arrives with the placed (wrapper) id. */
         val CRATE_WRAPPERS = intArrayOf(39445, 39446, 39447)
         val CRATE_TILES = arrayOf(Location(3163, 4520, 0), Location(3167, 4520, 0), Location(3171, 4520, 0))
-        /** The labels Gus put on wrongly: newts, toads, newts and toads (the crates' own names). */
-        val WRONG = intArrayOf(1, 2, 3)
         /** What the crates really hold for each of the two ways every label can be wrong: 1 newts, 2 toads, 3 both. */
         val MIXUPS = arrayOf(intArrayOf(2, 3, 1), intArrayOf(3, 1, 2))
         val CRATE_NAMES = arrayOf("western-most", "middle", "eastern-most")

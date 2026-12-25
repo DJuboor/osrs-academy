@@ -118,7 +118,6 @@ class SmokingKillsListeners : InteractionListener, core.api.StartupListener {
         const val ATTR_OWNER = "smokingkills:owner"
         const val ATTR_FIGHT = "smokingkills:fight"
         const val ATTR_HOLE = "/save:smokingkills:walls-open"
-        const val ATTR_DOOR_HITS = "smokingkills:door-hits"
         const val ATTR_MECHANISM = "smokingkills:mechanism"
         const val ATTR_KILLS_WEST = "smokingkills:kills-west"
         const val ATTR_KILLS_EAST = "smokingkills:kills-east"

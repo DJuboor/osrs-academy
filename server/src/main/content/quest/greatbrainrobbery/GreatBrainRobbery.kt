@@ -93,8 +93,7 @@ class GreatBrainRobbery : Quest(Quests.THE_GREAT_BRAIN_ROBBERY, 135, 134, 2, VAR
         const val STAPLES_NEEDED = 30
         const val CATS_NEEDED = 10
 
-        /** Harmony Island, all planes (the quest helper's zone), and the granary that the prayer wards. */
-        val HARMONY = ZoneBorders(3771, 2813, 3840, 2881, 0, false)
+        /** The granary that the prayer wards. */
         val GRANARY = ZoneBorders(3783, 2822, 3790, 2829)
         val MOS_ARRIVE: Location = Location.create(3682, 2963, 0)
         val HARMONY_ARRIVE: Location = Location.create(3785, 2824, 0)

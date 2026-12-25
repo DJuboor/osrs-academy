@@ -94,8 +94,6 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
         const val GRIMGNASH_WRAPPER = 5997
         const val DRAIN_PIPE_NPC = 5991
         const val EXPERIMENT = 5993
-        const val MOUSE_A = 5994
-        const val MOUSE_B = 5995
         const val GLOD = 5996
         const val RUPERT_GROUND = 5998   // wrapper: 5999 when freed
         const val RUPERT_FREE = 5999
@@ -105,7 +103,6 @@ class GrimTales : Quest(Quests.GRIM_TALES, 140, 139, 1, 1016, VARBIT, 0, 10, VAR
 
         val TOWER_BASE = Location.create(2968, 3463, 0)
         val TOWER_TOP = Location.create(2969, 3467, 2)
-        val SYLAS_TILE = Location.create(2891, 3455, 0)
         val MOUND = Location.create(2921, 3424, 0)
         val BESIDE_STALK = Location.create(2920, 3427, 0)
         val GLYPH = Location.create(2903, 3466, 0)

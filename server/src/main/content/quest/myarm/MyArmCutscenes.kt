@@ -49,8 +49,6 @@ private const val VILLAGE_REGION = 11056   // Tai Bwo Wannai
 
 private const val MY_ARM_ATTACK = 4987
 private const val MY_ARM_RUN = 4990
-private const val MY_ARM_BREAKING = 4998
-private const val BUSH_SHAKE = 5013
 private const val DWARF_HIT = 5019
 private const val DWARF_ROLL = 5020
 private const val GFX_DRAGONLEGS = 836

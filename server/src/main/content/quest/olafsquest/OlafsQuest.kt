@@ -67,7 +67,6 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST, 137, 136, 1, 994, VARBIT, 0, 1, VAR
         const val COMPLETE = 100
 
         const val OLAF = 2621
-        const val VOLF = 3695
         const val INGRID = 3696
 
         const val DAMP_PLANKS = 11031

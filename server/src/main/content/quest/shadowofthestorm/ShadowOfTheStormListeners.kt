@@ -105,7 +105,6 @@ class ShadowListeners : InteractionListener, StartupListener {
         const val ANIM_GOLEM_CHANT = 2885
         const val ANIM_DEMON_ARRIVES = 2887
         const val ANIM_DENATH_LEAVES = 2888
-        const val ANIM_POINT = 2891
         const val GFX_CHANT = 480
         const val GFX_DEMON_GATE = 482
         const val GFX_ROCKFALL = 60

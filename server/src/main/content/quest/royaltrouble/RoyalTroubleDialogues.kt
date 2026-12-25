@@ -52,9 +52,6 @@ object RoyalTroubleDialogues {
         NPCs.ALVISS_3933, NPCs.FULLANGR_3934, NPCs.JARI_3935)
     val KIDS = intArrayOf(NPCs.SIGNY_3928, NPCs.HILD_3929, NPCs.ARMOD_3930, NPCs.BEIGARTH_3931, NPCs.REINN_3932)
 
-    /** Set while a talk is handed on to the NPC's own handler, so the quest's zone lets it through once. */
-    const val ATTR_PASS = "royal:pass-talk"
-
     fun answer(player: Player, npc: NPC): Boolean {
         val label = topic(player, npc.id) ?: return false
         val d: DialogueLabeller = when (npc.id) {
@@ -147,8 +144,6 @@ object RoyalTroubleDialogues {
     fun handOff(player: Player, npc: NPC) {
         player.dialogueInterpreter.open(npc.id, npc)
     }
-
-    fun name(player: Player) = RoyalTrouble.name(player)
 }
 
 /** Ends a conversation and hands the NPC on to its own talk (the transcript's "continues with" lines). */

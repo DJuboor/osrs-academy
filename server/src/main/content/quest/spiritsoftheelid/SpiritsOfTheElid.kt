@@ -78,7 +78,6 @@ class SpiritsOfTheElid : Quest(Quests.SPIRITS_OF_THE_ELID, 116, 115, 2, VARP, VA
 
         fun stage(player: Player) = getQuestStage(player, Quests.SPIRITS_OF_THE_ELID)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.SPIRITS_OF_THE_ELID, stage) }
-        fun done(player: Player) = stage(player) >= COMPLETE
         fun owns(player: Player, id: Int) = inInventory(player, id) || inEquipment(player, id) || inBank(player, id)
         fun channelsCleared(player: Player) = getVarbit(player, VB_MINING_CHANNEL) == 1 &&
             getVarbit(player, VB_THIEVING_CHANNEL) == 1 && getVarbit(player, VB_RANGING_CHANNEL) == 1

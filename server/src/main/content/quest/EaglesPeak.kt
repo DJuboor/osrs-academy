@@ -97,7 +97,6 @@ class EaglesPeak : Quest(Quests.EAGLES_PEAK, 51, 50, 2, VARP, VARBIT, 0, STARTED
 
         // NPCs
         const val CHARLIE = 5138
-        const val ASYFF = 554
         const val NICK_NEST = 5124      // wrapper: 15 shout-to (5127), 20 talk-to (5128), 25 disguised (5129)
         const val NICK_CAMP = 5125      // wrapper: shown at 0 and from 25
         const val NICK_SHOUT = 5127

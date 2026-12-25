@@ -85,7 +85,6 @@ object IslesDialogues {
     }
 
     // ---- the menus "above" points back to ----
-    private fun menu(nodes: List<N>): Sel? = nodes.lastOrNull { it is Sel } as? Sel
     private fun from(nodes: List<N>, test: (N) -> Boolean): List<N> = nodes.drop(nodes.indexOfFirst(test).coerceAtLeast(0))
     private fun saidFrom(nodes: List<N>, text: String) = from(nodes) { it is S && it.text == text }
     private fun boxFrom(nodes: List<N>, text: String) = from(nodes) { it is B && it.text == text }

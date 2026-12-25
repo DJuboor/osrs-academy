@@ -103,8 +103,6 @@ class RoyalTrouble : Quest(Quests.ROYAL_TROUBLE, 106, 105, 1, VARP, VARBIT, 0, 1
 
         /** The fires searched, bit 0 for the first; [VB_PAGES] counts them. */
         const val ATTR_FIRES = "/save:royal:fires"
-        /** Set once the snake has been fought for, so a new snake is not raised on every visit. */
-        const val ATTR_SNAKE = "royal:snake"
 
         val DIARIES = intArrayOf(Items.BURNT_DIARY_7961, Items.BURNT_DIARY_7962, Items.BURNT_DIARY_7963, Items.BURNT_DIARY_7964, Items.BURNT_DIARY_7965)
 

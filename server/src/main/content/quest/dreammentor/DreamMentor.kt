@@ -69,7 +69,6 @@ class DreamMentor : Quest(Quests.DREAM_MENTOR, 139, 138, 2, VARP, PROG, 0, 2, PR
         const val VB_BANKER_INTRO = 3624
         const val VB_DREAM_SEEN = 3625
         const val VB_SPIRIT_QUES = 3626
-        const val VB_LAMP_USED = 3632
         const val VB_DAMAGE = 3633
         const val VB_CYRISUS = 3634
 
@@ -240,7 +239,6 @@ object DreamItems {
     const val HAMMER = 2347
     const val PESTLE = 233
     const val TINDERBOX = 590
-    const val SEAL_OF_PASSAGE = 9083
 }
 
 /** The quest's people (cache ids: dump.npc; 432 to 434 are the dream's fighting Cyrisus by model). */
@@ -265,7 +263,6 @@ object DreamNpcs {
     const val ILLUSIVE_HIDDEN = 5907
     const val ONEIROMANCER = 4511
 
-    val CYRISUS = intArrayOf(LYING, STANDING, RANGER, MELEE, CASTER, OUTSIDE, AT_BRAZIER)
     val DRESSED = intArrayOf(MELEE, RANGER, CASTER)   // by combat type 0, 1, 2
     val FIGHTER = intArrayOf(FIGHT_MELEE, FIGHT_RANGER, FIGHT_CASTER)
 }

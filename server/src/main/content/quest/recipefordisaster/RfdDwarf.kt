@@ -41,7 +41,6 @@ object MountainDwarf {
     val INGREDIENTS = linkedMapOf(Items.EGG_1944 to "an egg", Items.POT_OF_FLOUR_1933 to "a pot of flour", Items.BUCKET_OF_MILK_1927 to "a bucket of milk", Items.BOWL_OF_WATER_1921 to "a bowl of water")
 
     fun knowsSecret(player: Player) = getAttribute(player, ATTR_SECRET, false)
-    fun hasAllIngredients(player: Player) = INGREDIENTS.keys.all { inInventory(player, it) }
     fun hasCake(player: Player) = inInventory(player, Items.DWARVEN_ROCK_CAKE_7509) || inInventory(player, Items.DWARVEN_ROCK_CAKE_7510) || inBank(player, Items.DWARVEN_ROCK_CAKE_7509) || inBank(player, Items.DWARVEN_ROCK_CAKE_7510)
     fun wearingGloves(player: Player) = getItemFromEquipment(player, EquipmentSlot.HANDS) != null
     fun wearingIceGloves(player: Player) = inEquipment(player, Items.ICE_GLOVES_1580)

@@ -46,9 +46,7 @@ object TempleIds {
     const val ALI_NARDAH = 8901
 
     // the Dig Site and the temple under it (12633)
-    const val WINCH = 2351                                              // the west winch, the walkthrough's
     val TEMPLE_ARRIVAL: Location = Location.create(3178, 5730, 0)      // beside the rope up (2353 at 3177,5730)
-    val WINCH_TOP: Location = Location.create(3354, 3417, 0)           // where the rope up leaves you
     const val ALTAR = 59200
     val ALTAR_AT: Location = Location.create(3181, 5705, 0)
     val ALTAR_FRONT: Location = Location.create(3181, 5707, 0)
@@ -58,7 +56,6 @@ object TempleIds {
     val AZZANADRA_AT: Location = Location.create(3181, 5711, 0)       // before the altar
     val ASSASSIN_AT: Location = Location.create(3356, 3419, 0)        // by the west winch (placed by eye)
     val WORKMEN_AT = listOf(Location.create(3174, 5712, 0), Location.create(3188, 5712, 0), Location.create(3172, 5716, 0))
-    val STRANGE_OLD_MAN_AT: Location = Location.create(3565, 3289, 0)  // the Barrows' mounds
     val PORT_SARIM: Location = Location.create(3048, 3234, 0)         // the Entrana boat's landing (Ships)
 
     // Ghorrock: the fortress (11581)

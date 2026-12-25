@@ -70,7 +70,6 @@ class SlugMenace : Quest(Quests.THE_SLUG_MENACE, 110, 109, 1, VARP, VARBIT, 0, 1
         // The quest's own varbits (RuneLite's gameval names), all on varp 874
         const val VB_FIXED_PAGE = 2611
         const val VB_SAVANT_GOTINFO = 2612
-        const val VB_SAVANT_SCAN = 2613
         const val VB_TRACK_HOLGART = 2614     // also turns the platform's Holgart into Jeb (npc 4871)
         const val VB_TRACK_HOBB = 2615
         const val VB_TRACK_MALEDICT = 2616

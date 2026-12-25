@@ -78,7 +78,6 @@ object TrollCave {
     class Run(val base: Location, val raid: Boolean) {
         val npcs = ArrayList<NPC>()
         var king: NPC? = null
-        var corpse: Scenery? = null
         fun local(x: Int, y: Int, z: Int = 1): Location = base.transform(x - 2368, y - 10240, z)
         fun local(l: Location): Location = local(l.x, l.y, l.z)
     }
@@ -143,7 +142,7 @@ object TrollCave {
         val st = FremennikIsles.stage(player)
         if (st >= DECAPITATE) {
             // the King lies where he fell: straight to his body
-            run.corpse = addScenery(if (inInventory(player, Items.DECAPITATED_HEAD_10842)) CORPSE_HEADLESS else CORPSE, run.local(CORPSE_SPOT), 0, 10)
+            addScenery(if (inInventory(player, Items.DECAPITATED_HEAD_10842)) CORPSE_HEADLESS else CORPSE, run.local(CORPSE_SPOT), 0, 10)
             teleport(player, run.local(BRIDGE_SOUTH))
             return
         }
@@ -218,12 +217,12 @@ object TrollCave {
     fun kingDied(player: Player, king: NPC) {
         val run = current(player) ?: return
         FremennikIsles.setStage(player, DECAPITATE)
-        run.corpse = addScenery(CORPSE, run.local(CORPSE_SPOT), 0, 10)
+        addScenery(CORPSE, run.local(CORPSE_SPOT), 0, 10)
         run.king = null
     }
 
     fun decapitate(player: Player, node: Scenery) {
-        val run = current(player) ?: return
+        if (current(player) == null) return
         if (inInventory(player, Items.DECAPITATED_HEAD_10842)) { sendMessage(player, "You already have the Troll King's head."); return }
         if (freeSlots(player) == 0) { sendMessage(player, "You don't have enough room in your inventory."); return }
         lock(player, 3)
@@ -234,7 +233,6 @@ object TrollCave {
             FremennikIsles.setStage(player, HEAD)
             sendMessage(player, "You decapitate the Troll King.")
         }
-        run.corpse = node
     }
 
     object KillCounter : EventHook<NPCKillEvent> {

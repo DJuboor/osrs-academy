@@ -103,7 +103,6 @@ class BetweenARockListeners : InteractionListener, InterfaceListener, LoginListe
         const val IFACE_CANNON = 112
         const val IFACE_SCHEMATICS = 113
         const val IFACE_CONTROL = 114
-        val ANVILS = intArrayOf(2782, 2783, 4306, 6150, 22725, 26817, 37622)
         /** Ores and bars Dondakan has already tried. */
         val TRIED = intArrayOf(436, 438, 440, 442, 447, 449, 451, 453, 2349, 2351, 2353, 2355, 2359, 2361, 2363)
 

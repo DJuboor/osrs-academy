@@ -67,7 +67,6 @@ class Contact : Quest(Quests.CONTACT, 39, 38, 1, VARP, VARBIT, 0, 10, VARBIT_COM
 
         fun stage(player: Player) = getQuestStage(player, Quests.CONTACT)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.CONTACT, stage) }
-        fun done(player: Player) = stage(player) >= COMPLETE
         fun ownsKeris(player: Player) = KERISES.any { inInventory(player, it) || inEquipment(player, it) || inBank(player, it) }
     }
 

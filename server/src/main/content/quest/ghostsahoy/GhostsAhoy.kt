@@ -59,7 +59,6 @@ class GhostsAhoy : Quest(Quests.GHOSTS_AHOY, 68, 67, 2, VARP, VARBIT, 0, 1, VARB
         const val COMPLETE = 100
 
         // The helper varbits of varp 408 (OSRS gameval names in brackets).
-        const val VB_WINDSPEED = 205       // [AHOY_WINDSPEED] 1 when the wind is low
         const val VB_GIVEN_MANUAL = 206    // the crone has the translation manual
         const val VB_GIVEN_ROBES = 207     // ... the robes of Necrovarus
         const val VB_GIVEN_BOOK = 208      // ... the Book of Haricanto

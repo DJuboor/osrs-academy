@@ -104,7 +104,6 @@ class RockingOut : Quest(Quests.ROCKING_OUT, 154, 153, 2, VARP, VARBIT, 0, 1, CO
         val KARAMJA_SHORE = Location(2970, 2976, 0)   // by the glider, where the channel swim lands
         val SEABED = Location(3796, 9937, 1)
         val CHAIN_TOP = Location(3817, 3571, 0)
-        val OFFICE = Location(2966, 3195, 0)
 
         // ---- items ----
         const val PRISON_TOP = Items.PRISON_UNIFORM_TOP_13316

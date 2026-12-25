@@ -25,8 +25,6 @@ object ColdWarIds {
     const val LARRY_ZOO = 5424
     const val LARRY_RELLEKKA = 5425
     const val LARRY_ICE = 5426
-    const val PENGUIN_SURFACE_MULTI = 5427  // the iceberg's penguins, hidden once the hide is destroyed
-    const val PENGUIN_SURFACE = 5428
     const val PENGUIN_OUTPOST = 5429        // Talk-to, inside the outpost
     const val PENGUIN_CUTSCENE = 5430       // no options: what a player in the suit looks like
     const val KGP_GUARD_CUTSCENE = 5431
@@ -44,7 +42,6 @@ object ColdWarIds {
     const val SUIT_NPC = 5446               // a wound and released suit, Pick-up
     const val AGILITY_INSTRUCTOR = 5447
     const val ARMY_COMMANDER = 5448
-    val DRILLING = intArrayOf(5449, 5450, 5451)
     val ICELORDS = intArrayOf(5452, 5453, 5454, 5455)
     const val ICELORD_RANGED = 5452
     val CRUSHERS = intArrayOf(5456, 5457, 5458, 5459)
@@ -67,8 +64,6 @@ object ColdWarIds {
     const val HAMMER = 2347
     const val SPADE = 952
     const val PLANK = 960
-    const val SILK = 950
-    const val CLOCKWORK = 8792
     const val RAW_COD = 341
     const val RING_OF_CHAROS_A = 6465
     const val SWAMP_TAR = 1939
@@ -78,8 +73,6 @@ object ColdWarIds {
     // Scenery
     const val HIDE_MULTI = 21246             // 21179 patch, 21180 structure, 21181 snowy, 21182 destroyed
     val HIDE_FORMS = intArrayOf(21246, 21179, 21180, 21181, 21182)
-    const val BOAT_ICE = 21175
-    const val BOAT_RELLEKKA = 21176
     val AVALANCHE = intArrayOf(21158, 21159)
     const val CRACK_MULTI = 21245            // 21157 from config 130
     const val CRACK = 21157
@@ -97,11 +90,8 @@ object ColdWarIds {
     const val ICELORD_ROOM_DOOR = 21065
     const val ICELORD_PEN_DOOR = 21167
     const val CHASM = 21035
-    const val DAIRY_COW = 8689
     const val ZANARIS_COW = 12111
-    val CRAFTING_TABLES_3_4 = intArrayOf(13711, 13712)
     const val TROJAN_PENGUIN = 21010
-    const val WAR_TABLE = 20996
 
     // Agility course
     const val ICE_STEPS = 21095
@@ -113,14 +103,12 @@ object ColdWarIds {
 
     // Animations and graphics (the cache's PENG_ sequence block, 5661 to 5736)
     const val ANIM_HUMAN_INTO_SUIT = 5714
-    const val ANIM_PENGUIN_FROM_SUIT = 5717
     const val ANIM_HUMAN_OUT_OF_SUIT = 5716
     const val ANIM_PENGUIN_APPEARS = 5715
     const val ANIM_LARRY_HIDE = 5718
     const val ANIM_BONGO = 5674
     const val ANIM_COWBELL = 5673
     const val ANIM_SWIM_READY = 5688
-    const val ANIM_SWIM = 5689
     const val ANIM_JUMP = 5691
     const val ANIM_JUMP_FAIL = 5692
     const val ANIM_ICICLE_WALK = 5701
@@ -128,9 +116,7 @@ object ColdWarIds {
     const val ANIM_SLIPPERY_WALK = 5703
     const val ANIM_SLIPPERY_FAIL = 5704
     const val ANIM_SLIDE = 5706
-    const val ANIM_SLIDE_RUN = 5707
     val ANIM_SLIDE_JUMPS = intArrayOf(5708, 5709, 5710)
-    const val ANIM_ICICLE_FALL_FAIL = 5713
     const val ANIM_ICELORD_RANGED = 5725
     const val ANIM_FALL_OVER = 5672
     const val ANIM_DANCE = 866
@@ -142,10 +128,6 @@ object ColdWarIds {
     const val GFX_DETRANSMOG = 1016
     const val GFX_ICICLE_FALL = 1014
     const val GFX_ICELORD_ICICLE = 1017
-    const val GFX_SNOW_SHOVEL = 1018
-    const val TRAVEL_IFACE = 505
-    const val TRAVEL_NORTH = 5735
-    const val TRAVEL_SOUTH = 5736
     const val MUSIC_ESPIONAGE = 216
 
     /** The penguin emote tab (interface 223): component 1 to 8, its emote's animation and name. */
@@ -154,11 +136,9 @@ object ColdWarIds {
 
     // Tiles
     val ICEBERG_LANDING: Location = Location.create(2660, 3989, 1)
-    val RELLEKKA_DOCK: Location = Location.create(2707, 3735, 0)
     val ZOO_ARRIVAL: Location = Location.create(2598, 3265, 0)
     val ZOO_PEN_INSIDE: Location = Location.create(2594, 3267, 0)
     val ZOO_PEN_OUTSIDE: Location = Location.create(2594, 3265, 0)
-    val LUMBRIDGE_ARRIVAL: Location = Location.create(3211, 3262, 0)
     val LARRY_ICE_SPAWN: Location = Location.create(2662, 3989, 1)
     val OUTPOST_INSIDE: Location = Location.create(2658, 10371, 0)
     val OUTPOST_OUTSIDE: Location = Location.create(2639, 4010, 1)

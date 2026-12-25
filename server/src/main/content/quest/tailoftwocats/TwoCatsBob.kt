@@ -77,8 +77,6 @@ object TwoCatsBob {
     const val LOCATOR = 48
     private const val NOSE = 4
     private val EYES_AND_MOUTH = intArrayOf(5, 6, 7)
-    private const val ANTICLOCKWISE = 8
-    private const val CLOCKWISE = 9
     /** The edge glow for each direction, north clockwise. */
     private val GLOW = intArrayOf(16, 20, 18, 21, 17, 22, 15, 19)
     private const val NOSE_ROTATE = 2675

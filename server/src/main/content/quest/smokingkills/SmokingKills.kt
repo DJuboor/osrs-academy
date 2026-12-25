@@ -48,7 +48,6 @@ class SmokingKills : Quest(Quests.SMOKING_KILLS, 153, 152, 1, VARP, VARBIT, 0, 1
         const val ATTR_WALLS = "/save:smokingkills:walls"
         /** The four bosses of the lower level already killed, as bits in the order of [content.quest.smokingkills.Cave]. */
         const val ATTR_BOSSES = "/save:smokingkills:bosses"
-        const val ATTR_HEARD_CATOLAX = "/save:smokingkills:catolax-after"
 
         const val EARMUFFS = 4166
         const val FACE_MASK = 4164
@@ -62,7 +61,6 @@ class SmokingKills : Quest(Quests.SMOKING_KILLS, 153, 152, 1, VARP, VARBIT, 0, 1
 
         fun stage(player: Player) = getQuestStage(player, Quests.SMOKING_KILLS)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.SMOKING_KILLS, stage) }
-        fun underway(player: Player) = stage(player) in STARTED until COMPLETE
 
         /** A kitten or cat of any kind walking behind the player. */
         fun hasCat(player: Player): Boolean {

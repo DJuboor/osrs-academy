@@ -74,13 +74,13 @@ object SpiritFarm {
     private val BEAT = listOf(Location.create(2958, 4314, 0), Location.create(2926, 4314, 0), Location.create(2926, 4298, 0), Location.create(2958, 4298, 0))
 
     /** A disc: its tiles (scenery ids from the map, removed until it wakes), the familiar it takes, its stage. */
-    class Disc(val sw: Location, val w: Int, val h: Int, val firstId: Int, val familiars: IntArray, val stage: Int) {
+    class Disc(val sw: Location, val w: Int, val h: Int, val familiars: IntArray, val stage: Int) {
         fun contains(l: Location) = l.x in sw.x until sw.x + w && l.y in sw.y until sw.y + h
     }
 
-    val WOLF_DISC = Disc(Location.create(2953, 4307, 0), 5, 5, 37752, intArrayOf(NPCs.SPIRIT_WOLF_6829, NPCs.SPIRIT_WOLF_6830), DISCS)
-    val WYRM_DISC = Disc(Location.create(2944, 4312, 0), 5, 5, 37777, intArrayOf(NPCs.DESERT_WYRM_6831, NPCs.DESERT_WYRM_6832), WOLF)
-    val SCORPION_DISC = Disc(Location.create(2922, 4303, 0), 3, 3, 37798, intArrayOf(NPCs.SPIRIT_SCORPION_6837, NPCs.SPIRIT_SCORPION_6838), WYRM)
+    val WOLF_DISC = Disc(Location.create(2953, 4307, 0), 5, 5, intArrayOf(NPCs.SPIRIT_WOLF_6829, NPCs.SPIRIT_WOLF_6830), DISCS)
+    val WYRM_DISC = Disc(Location.create(2944, 4312, 0), 5, 5, intArrayOf(NPCs.DESERT_WYRM_6831, NPCs.DESERT_WYRM_6832), WOLF)
+    val SCORPION_DISC = Disc(Location.create(2922, 4303, 0), 3, 3, intArrayOf(NPCs.SPIRIT_SCORPION_6837, NPCs.SPIRIT_SCORPION_6838), WYRM)
     private val DISC_LIST = listOf(WOLF_DISC, WYRM_DISC, SCORPION_DISC)
 
     /** The man's gesture and the answers that please him (the quest page's table; Think repeats it). */
@@ -108,7 +108,7 @@ object SpiritFarm {
     private const val GFX_SOUL = 1737
     private const val GFX_CAGE = 1744
 
-    class Farm(val base: Location, val regionIds: List<Int>, val owner: Player) {
+    class Farm(val base: Location, val regionIds: List<Int>) {
         fun at(l: Location): Location = base.transform(l.x - OX, l.y - OY, l.z)
         fun local(l: Location): Location = Location.create(l.x - base.x + OX, l.y - base.y + OY, l.z)
         val npcs = ArrayList<NPC>()
@@ -137,7 +137,7 @@ object SpiritFarm {
     fun enter(player: Player, arrive: Location = SpiritRealm.REALM_FARM_ARRIVE, then: ((Farm) -> Unit)? = null) {
         leave(player)
         val regions = DynamicRegion.create(ZoneBorders(OX, OY, OX + 192, OY + 128))
-        val farm = Farm(regions[0].baseLocation, regions.map { it.id }, player)
+        val farm = Farm(regions[0].baseLocation, regions.map { it.id })
         regions.forEach { SpiritRealm.RealmZone.registerRegion(it.id) }
         setAttribute(player, ATTR, farm)
         registerLogoutListener(player, LOGOUT) { p -> leave(p); p.location = SpiritRealm.REAL_FARM_ARRIVE }

@@ -200,8 +200,6 @@ class BuilderDialogue : DialogueLabeller() {
 
 /** Tegdak at the dig: the tools, the six artefacts handed in one by one, and after the quest the mace if it is lost. */
 class TegdakDialogue(private val usedOther: Boolean = false) : DialogueLabeller() {
-    private var current = -1
-
     override fun addConversation() {
         exec { player, _ ->
             val s = stage(player)
@@ -299,7 +297,6 @@ class TegdakDialogue(private val usedOther: Boolean = false) : DialogueLabeller(
                 val i = CLEAN.indices.firstOrNull { inInventory(player, CLEAN[it]) } ?: return@exec loadLabel(player, "end")
                 if (!removeItem(player, CLEAN[i])) return@exec loadLabel(player, "end")
                 setVarbit(player, DIG_VARBITS[i], 2, true)
-                current = i
                 loadLabel(player, "art$i")
             }
         label("art0")
@@ -640,7 +637,6 @@ class OldakSphereDialogue : DialogueLabeller() {
             manual { player, _ ->
                 val laws = amountInInventory(player, Items.LAW_RUNE_563)
                 val glass = amountInInventory(player, Items.MOLTEN_GLASS_1775)
-                val n = minOf(laws / 2, glass)
                 sendPlayerDialogue(player, "I have $laws law runes and $glass pieces of molten glass here!")
                 null
             }

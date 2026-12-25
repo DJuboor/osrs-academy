@@ -7,7 +7,6 @@ import core.game.node.entity.player.link.music.MusicEntry
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
-import core.game.world.map.zone.ZoneBorders
 import core.plugin.Initializable
 import org.rs09.consts.Components
 
@@ -121,8 +120,7 @@ class TokTzKetDill : Quest(Quests.TOKTZ_KET_DILL, 152, 151, 1, VARP, VARBIT, 0, 
         const val IFACE_TABLET = 738
         const val IFACE_NUMBERS = 739
 
-        /** The TokTz-Ket-Dill mine, where the trapped TzHaar-Hur wait (its rocks 31167-31174 are the quest's reward). */
-        val CHAMBER_AREA = ZoneBorders(2500, 5192, 2520, 5214)
+        /** Into the TokTz-Ket-Dill mine, where the trapped TzHaar-Hur wait (its rocks 31167-31174 are the quest's reward). */
         val CHAMBER_ARRIVE: Location = Location.create(2510, 5197, 0)
         val CITY_CRACK_OUTSIDE: Location = Location.create(2512, 5168, 0)
 

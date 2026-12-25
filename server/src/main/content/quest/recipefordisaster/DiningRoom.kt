@@ -38,7 +38,6 @@ object DiningRoom {
     val HALL = Location(3214, 3222, 0)                              // outside the castle's doors
     val COPY_ARRIVE = Location(1866, 5324, 0)                       // inside the copy's doors
     val ARIS = Location(1866, 5328, 0)                              // Aris in the copy (spawned from npc_spawns.json)
-    val CULINAROMANCER_FROZEN = Location(1863, 5330, 0)             // the Culinaromancer, frozen at the head of the table
     val CASTLE_ROOM = Location(3210, 3221, 0)
     const val CASTLE_PORTAL = 12355                                 // the Culinaromancer's portal in the castle (varbit 1850 = 4)
     const val ARENA_PORTAL = 12356                                  // the four portals back, in his dimension
@@ -48,8 +47,6 @@ object DiningRoom {
         12330 to Guest.DWARF, 12332 to Guest.GOBLINS, 12334 to Guest.GOBLINS, 12337 to Guest.PETE, 12339 to Guest.GUIDE,
         12341 to Guest.DAVE, 12343 to Guest.SKRACH, 12345 to Guest.AMIK, 12347 to Guest.AWOWOGEI
     )
-
-    fun inCopy(player: Player) = player.location.regionId == 7507 && player.location.z == 0
 
     /** The eighth guest is safe: Tempus Procedit, the Culinaromancer flees through his portal. */
     fun timeRestarts(player: Player) {

@@ -408,7 +408,6 @@ class RatcatchersListeners : InteractionListener {
 /** The snake charm's flute screen (interface 282, ratcatcher_flute): one note per page, eight pages. */
 class RatcatchersFlute : InterfaceListener {
     companion object {
-        val NOTE_FINGERS = RatcatchersListeners.NOTE_FINGERS
         val TUNE = RatcatchersListeners.TUNE
         val TUNE_HIGH = RatcatchersListeners.TUNE_HIGH
         const val FLUTE = RatcatchersListeners.FLUTE
@@ -541,7 +540,7 @@ object KingRat {
         if (itemId < 0 || !removeItem(player, itemId)) return
         val st = stats(R.kind(itemId)).copyOf()
         if (careful) { st[2] += 3; st[0] = (st[0] - 1).coerceAtLeast(1) } else { st[0] += 2; st[1] += 1 }
-        val cat = NPC(R.catNpc(itemId), CAT_TILE()).also { it.isRespawn = false; it.isWalks = false; it.init() }
+        val cat = NPC(R.catNpc(itemId), RatcatchersListeners.CAT_TILE).also { it.isRespawn = false; it.isWalks = false; it.init() }
         val rat = NPC(NPCs.KING_RAT_2982, RatcatchersListeners.KING_RAT_TILE).also { it.isRespawn = false; it.isWalks = false; it.init() }
         cat.skills.setStaticLevel(Skills.HITPOINTS, st[3]); cat.skills.setLevel(Skills.HITPOINTS, st[3])
         rat.skills.setStaticLevel(Skills.HITPOINTS, 10); rat.skills.setLevel(Skills.HITPOINTS, 10)
@@ -565,7 +564,6 @@ object KingRat {
         })
     }
 
-    private fun CAT_TILE() = Location(3272, 3379, 1)
 
     private fun roll(attack: Int, defence: Int) = if (RandomFunction.random(attack) > RandomFunction.random(defence)) 1 else 0
 

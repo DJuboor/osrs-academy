@@ -18,7 +18,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import org.rs09.consts.Items
-import org.rs09.consts.NPCs
 import content.quest.ghostsahoy.GhostsAhoy as G
 
 /*
@@ -921,5 +920,3 @@ class DiscipleDoorDialogue : DialogueLabeller() {
         npc("Inside that room is a coffin, inside which lie the mortal remains of our most glorious master, Necrovarus. None may enter.")
     }
 }
-
-internal val GHOST_DISCIPLE = NPCs.GHOST_DISCIPLE_1686

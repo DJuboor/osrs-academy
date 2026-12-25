@@ -80,7 +80,6 @@ class KennithsConcerns : Quest(Quests.KENNITHS_CONCERNS, 149, 148, 1, VARP, VARB
         /** Per-account quest state that lives outside the stage. */
         const val ATTR_ROCKFALL = "/save:kennith:rockfall"     // the rockfall has happened
         const val ATTR_GUARD_ASKED = "/save:kennith:guard"     // a guard has already turned you away once
-        const val ATTR_NOTE_LOST = "/save:kennith:note-given"
         const val ATTR_CRACK = "/save:kennith:crack"           // the first cavern's weak wall is broken through
         const val ATTR_VENTS2 = "/save:kennith:vents2"         // bit per vent filled in the second cavern
         const val ATTR_VENTS3 = "/save:kennith:vents3"
@@ -93,12 +92,7 @@ class KennithsConcerns : Quest(Quests.KENNITHS_CONCERNS, 149, 148, 1, VARP, VARB
         const val RUBIUM = Items.RUBIUM_12630
 
         // Surface places (the cache's and the 2009 wiki's)
-        val KENNITH_HOUSE: Location = Location.create(2711, 3282, 0)
         val KIMBERLY_HOUSE: Location = Location.create(2714, 3309, 0)
-        val EZEKIAL_SHOP: Location = Location.create(2732, 3292, 0)
-        val SHRINE_ENTRANCE: Location = Location.create(2696, 3283, 0)
-        val SHRINE_ARRIVE: Location = Location.create(2697, 9683, 0)
-        val SURFACE_ARRIVE: Location = Location.create(2697, 3284, 0)
 
         fun stage(player: Player) = getQuestStage(player, Quests.KENNITHS_CONCERNS)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.KENNITHS_CONCERNS, stage) }

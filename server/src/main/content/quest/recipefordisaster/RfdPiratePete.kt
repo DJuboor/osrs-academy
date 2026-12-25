@@ -15,7 +15,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
-import core.game.world.map.zone.ZoneBorders
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
 
@@ -48,7 +47,6 @@ object PiratePete {
     // 2963,9477, the kelp beds, the mudskippers' cavern entrance at 2949-2950,9516 and the crab pen's door at 2974-2975,9514
     val DIVE_ARRIVE = Location(2964, 9479, 1)
     val SURFACE = Location(2667, 3161, 0)
-    val SEA_BED = ZoneBorders(2944, 9472, 3007, 9535, 1, true)
     val CAVE_INSIDE = Location(2950, 9520, 1)
     val CAVE_OUTSIDE = Location(2950, 9515, 1)
     val PEN_INSIDE = Location(2975, 9516, 1)
@@ -59,7 +57,6 @@ object PiratePete {
     fun hasAllIngredients(player: Player) = INGREDIENTS.all { inInventory(player, it) }
     fun rocks(player: Player) = getAttribute(player, ATTR_ROCKS, 0)
     fun wearingGear(player: Player) = inEquipment(player, Items.FISHBOWL_HELMET_7534) && inEquipment(player, Items.DIVING_APPARATUS_7535)
-    fun hasGear(player: Player) = inEquipmentOrInventory(player, Items.FISHBOWL_HELMET_7534) && inEquipmentOrInventory(player, Items.DIVING_APPARATUS_7535)
     fun canFightUnderwater(player: Player) = rocks(player) >= ROCKS_NEEDED
 
     /** Over the side of Murphy's boat and down to the sea bed. */

@@ -108,7 +108,6 @@ class DealingWithScabaras : Quest(Quests.DEALING_WITH_SCABARAS, 145, 144, 1, VAR
         const val ATTR_SIMON_JOB = "/save:scab:simon-job"    // 1 asked, 2 rebuked, 3 reported: noted artefacts
         const val ATTR_FIGHTS = "/save:scab:fights"          // times the High Priest has been beaten
         const val ATTR_TIARA_RUNES = "/save:scab:tiara-runes"
-        const val ATTR_BOX_DRAWN = "/save:scab:box-drawn"    // which log the storage box gives, set once per run
 
         fun stage(player: Player) = getQuestStage(player, Quests.DEALING_WITH_SCABARAS)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.DEALING_WITH_SCABARAS, stage) }

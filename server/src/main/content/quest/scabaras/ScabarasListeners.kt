@@ -59,8 +59,6 @@ class ScabarasListeners : InteractionListener {
         const val EMBALMING_LADDER = 20356
         val EMBALMING_TOP: Location = Location.create(3282, 2769, 2)
         val EMBALMING_FOOT: Location = Location.create(3283, 2770, 1)
-        const val ROPE_ROCK = 28494
-        const val ROPE_ROCK_BOTTOM = 28495
         val ROPE_TOP_STATES = intArrayOf(28494, 28487, 28488)
         val ROPE_BOTTOM_STATES = intArrayOf(28495, 28489, 28490)
         val FURNACE = intArrayOf(28534, 28433, 28434)

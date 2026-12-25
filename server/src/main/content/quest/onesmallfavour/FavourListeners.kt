@@ -49,7 +49,6 @@ class FavourListeners : InteractionListener {
         const val GNORMADIUM = 1800
         const val PETRA = 1801
         const val SLAGILITH = 1802
-        val FORESTERS = intArrayOf(401, 402)
 
         const val BLUNT_AXE = 4415
         const val SHARP_AXE = 4444

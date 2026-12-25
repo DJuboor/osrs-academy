@@ -74,7 +74,6 @@ class EnakhrasLament : Quest(Quests.ENAKHRAS_LAMENT, 54, 53, 2, VARP, VARBIT, 0,
         const val VB_SHADOW = 1579          // six braziers lit
         const val VB_PEDESTAL_HEAD = 1580   // camel head in the pedestal
         val VB_BRAZIERS = intArrayOf(1581, 1582, 1583, 1584, 1585, 1586)
-        const val VB_FALLEN = 1587          // 3 + the four limb bits: the fallen statue's look
         const val VB_LEFT_ARM = 1589
         const val VB_RIGHT_ARM = 1590
         const val VB_LEFT_LEG = 1591
@@ -127,7 +126,6 @@ class EnakhrasLament : Quest(Quests.ENAKHRAS_LAMENT, 54, 53, 2, VARP, VARBIT, 0,
         const val FURNACE_GRATE = 3135
         const val ENAKHRA_WRAP = 3136
         const val ENAKHRA = 3137
-        const val ENAKHRA_STILL = 3138
         const val AKTHANAKOS_WRAP = 3139
         const val BIG_BONEGUARD = 3140
         const val AKTHANAKOS = 3141

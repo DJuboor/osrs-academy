@@ -78,7 +78,6 @@ class AnotherSliceOfHam : Quest(Quests.ANOTHER_SLICE_OF_HAM, 138, 137, 1, VARP, 
 
         const val TEGDAK = NPCs.TEGDAK_5868
         const val ZANIK = NPCs.ZANIK_5861          // the railway's Zanik, and the one who follows the player
-        const val ZANIK_DIG = 5888                 // the cache's wrapper: Zanik 5870 at the dig while varbit 3557 is 1
         const val ZANIK_CUTSCENE = NPCs.ZANIK_5857
         const val ALVIJAR = NPCs.AMBASSADOR_ALVIJAR_5863
         val BUILDERS = intArrayOf(5864, 5865, 5866, 5867)

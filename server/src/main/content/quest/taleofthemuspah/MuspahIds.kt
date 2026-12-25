@@ -20,7 +20,6 @@ object MuspahIds {
     const val FLAT_ROCK_FIRST = 60050       // 42844..42849 Jump
     const val FLAT_ROCK_LAST = 60055
     const val SAND_PILE_DIG = 60057         // 42851 Dig-sand (the multiloc's child at 1)
-    const val CRUMBLING_STATUE = 60059      // 42853 (the child at 3)
     const val FALLEN_LOG_CARVE = 60061      // 42856 Make-canoe
     const val CANOE_THERE = 60062           // 42857 Travel (on the hunting area's coast)
     const val CANOE_BACK = 60063            // 42858 Travel (at the ritual site)
@@ -47,7 +46,6 @@ object MuspahIds {
     const val JHALLAN_BORE = 8903
     const val JHALLAN_ENCHANT = 8904
     const val JHALLAN_LARGE = 8905
-    const val FIRE_RAFT = 8906
     const val FIRE_RAFT_LIT = 8907
     const val MUSPAH = 8908                 // Talk-to
     const val MUSPAH_FROZEN = 8909

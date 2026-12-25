@@ -809,14 +809,11 @@ object TolAnim {
     const val WHISTLE_BECKON = 5845    // the builder's beckon
     const val FIX_MACHINE = 5846
     const val MAGE_READY = 5823
-    const val MAGIC_TABLE = 5824
     const val CAGE_SURROUND = 5830
     const val HOMUNCULUS_SUMMON = 5833
     const val HOMUNCULUS_MAGIC = 5834
-    const val HOMUNCULUS_ANGRY = 5837
     const val LIFESYMBOL_GLOW = 5844
     const val INTERFACE_LEAK = 5813
-    const val WATER_FLOW = 5828
     const val PICKPOCKET = 881
     const val GFX_RUMMAGE = 1025
     const val GFX_MAGIC = 1026

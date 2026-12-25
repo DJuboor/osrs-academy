@@ -108,7 +108,6 @@ class TaiBwoWannaiTrio : Quest(Quests.TAI_BWO_WANNAI_TRIO, 118, 117, 2, VARP, 0,
         const val COOKED_KARAMBWAN = 3144
         const val POISON_KARAMBWAN = 3146
         const val RAW_KARAMBWANJI = 3150
-        const val COOKED_KARAMBWANJI = 3151
         const val POISON_KARAMBWAN_PASTE = 3153
         const val RAW_KARAMBWANJI_PASTE = 3155
         const val COOKED_KARAMBWANJI_PASTE = 3156
@@ -133,7 +132,6 @@ class TaiBwoWannaiTrio : Quest(Quests.TAI_BWO_WANNAI_TRIO, 118, 117, 2, VARP, 0,
 
         fun stage(player: Player) = getQuestStage(player, Quests.TAI_BWO_WANNAI_TRIO)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.TAI_BWO_WANNAI_TRIO, stage) }
-        fun inProgress(player: Player) = stage(player) in STARTED until COMPLETE
 
         fun tiadeche(player: Player): Int = getAttribute(player, ATTR_TIADECHE, 0)
         fun tamayu(player: Player): Int = getAttribute(player, ATTR_TAMAYU, 0)

@@ -847,8 +847,6 @@ class BrektDialogue : TzDialogue() {
  * rival's being made too much of; then each takes a role and wants it changed to suit it.
  */
 class MinerDialogue(private val miner: String) : TzDialogue() {
-    private val roles = arrayOf("", "TokTz-Ket-Ek-Mack", "KetKul-Schmul", "JalYt-Jenny", "TzHaar-Hur")
-
     private fun refuses(p: Player): Boolean = when (miner) {
         MINER_KLAG -> Play.mej(p) == 1
         MINER_KOL -> Play.hur(p) == 1 || Play.xil(p) == 2

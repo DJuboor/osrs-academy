@@ -80,7 +80,6 @@ class MonkeyMadness : Quest(Quests.MONKEY_MADNESS, 88, 87, 3, VARP, 0, 1, VARP_C
 
         fun stage(player: Player) = getQuestStage(player, Quests.MONKEY_MADNESS)
         fun setStage(player: Player, stage: Int) { if (stage(player) < stage) setQuestStage(player, Quests.MONKEY_MADNESS, stage) }
-        fun started(player: Player) = stage(player) >= STARTED
         fun canStart(player: Player) = hasRequirement(player, QuestReq(QuestRequirements.GRAND_TREE), false) && hasRequirement(player, QuestReq(QuestRequirements.GNOME_VILLAGE), false)
         fun amuletParts(player: Player) = getAttribute(player, ATTR_ZOOK_GOLD, false) && getAttribute(player, ATTR_ZOOK_MOULD, false) && getAttribute(player, ATTR_ZOOK_DENTURES, false)
         fun greegreeParts(player: Player) = getAttribute(player, ATTR_ZOOK_TALISMAN, false) && getAttribute(player, ATTR_ZOOK_BONES, 0) != 0
