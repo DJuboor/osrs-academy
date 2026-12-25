@@ -799,22 +799,250 @@ class DungeonFurnishedBossesTest {
         }
     }
 
-    @Test fun lexicus_reflects_melee_calls_his_army_and_bursts_books_where_you_stood() = withBoss(Boss.LEXICUS_RUNEWRIGHT, "lexicus") { p, _, f ->
-        val l = f as Lexicus
-        var lp = p.skills.lifepoints
-        l.hit(BattleState(p, l.npc).apply { style = CombatStyle.MELEE; estimatedHit = 90 })
-        TestUtils.advanceTicks(1, false)
-        assertTrue(p.skills.lifepoints < lp, "a third rebounds")
-        l.army()
-        assertEquals(2, l.books.size)
-        assertTrue(l.books.all { it.name.startsWith("Tome of") })
-        lp = p.skills.lifepoints
-        l.bookBarrage()
-        assertTrue(p.location in l.barrage)
-        TestUtils.advanceTicks(5, false)
-        assertTrue(p.skills.lifepoints < lp, "the books burst where you stood")
-        l.died()
-        assertTrue(l.books.isEmpty())
+    /** A party of [party], all levels 99, before the Lexicus that is Jagex's npc [row] of 14, he still quiet at his place; his room turned [turns]. */
+    private fun withLexicus(tag: String, party: Int, row: Int, turns: Int? = null, at: Pair<Int, Int> = 8 to 3, body: (List<Player>, Dungeon, Lexicus) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(29, it) == Boss.LEXICUS_RUNEWRIGHT && (turns == null || turnsOf(Boss.LEXICUS_RUNEWRIGHT, it, party) == turns) }
+        val ps = (0 until party).map { TestUtils.getMockPlayer("dglex-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0 until Skills.NUM_SKILLS) p.skills.setStaticLevel(s, 99)
+                p.skills.updateCombatLevel(); p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0
+                p.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(29, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc(Lexicus.FIRST) + row, old.location, d, old.room, true)
+            val l = Lexicus(npc); npc.fight = l
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false; npc.isWalks = false; npc.walkingQueue.reset()
+            ps.forEach { it.properties.teleportLocation = d.t(at.first, at.second) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, l)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private operator fun Lexicus.get(m: Lexicus.Move) = done[m] ?: 0
+    private fun Lexicus.clearBooks() { books.forEach { it.clear() }; books.clear() }
+    private val swings = arrayOf(Lexicus.Move.SLAM, Lexicus.Move.WORDS, Lexicus.Move.PAGES, Lexicus.Move.BARRAGE)
+
+    /** [ticks] ticks of a real fight, party and Lexicus kept whole and his tomes away; the tick of each attack. */
+    private fun bookFight(l: Lexicus, ps: List<Player>, ticks: Int, each: (Int) -> Unit = {}): List<Int> {
+        val at = ArrayList<Int>()
+        repeat(ticks) { i ->
+            for (p in ps) { p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0 }
+            l.npc.skills.lifepoints = l.npc.skills.maximumLifepoints; l.clearBooks()
+            val was = swings.sumOf { l[it] }
+            TestUtils.advanceTicks(1, false)
+            if (swings.sumOf { l[it] } != was) at += i
+            each(i)
+        }
+        return at
+    }
+
+    /** Whole fights in each turn of his room and at four of his levels, beside him and across the room, bare and praying. */
+    @Test fun lexicus_attacks_every_four_ticks_with_words_pages_book_and_barrages() {
+        for ((turns, row) in listOf(0, 3, 7, 13).withIndex()) withLexicus("fight$row", 1, row, turns) { (p), d, l ->
+            l.npc.properties.combatPulse.stop()
+            assertEquals(d.t(8, 7), l.npc.location, "in the middle of his room, turned $turns")
+            l.npc.attack(p)
+            for (prayer in listOf(null, melee, missiles, PrayerType.PROTECT_FROM_MAGIC)) {
+                p.prayer.reset(); prayer?.let { p.prayer.toggle(it) }
+                p.properties.teleportLocation = l.npc.location.transform(1, 0, 0)
+                TestUtils.advanceTicks(8, false); l.done.clear()
+                val at = bookFight(l, listOf(p), 1200)
+                println("lexicus $row turned $turns ${prayer?.name}: ${at.size} attacks ${l.done}")
+                assertEquals(setOf(4), at.zipWithNext { a, b -> b - a }.toSet(), "$prayer")
+                assertTrue(at.size in 298..301)
+                assertTrue(l[Lexicus.Move.SLAM] in 80..175 && l[Lexicus.Move.WORDS] in 55..140 && l[Lexicus.Move.PAGES] in 12..60 && l[Lexicus.Move.BARRAGE] in 18..55, "${l.done}")
+                assertEquals(0, l[Lexicus.Move.ARMY] + l[Lexicus.Move.TELEPORT], "one call, as they met; no teleport while he is whole")
+            }
+            // from afar he casts, and comes up now and then
+            p.prayer.reset(); l.done.clear()
+            var beside = 0
+            repeat(20) {
+                l.npc.properties.combatPulse.stop()
+                l.npc.properties.teleportLocation = d.t(8, 7); p.properties.teleportLocation = d.t(4, 4); TestUtils.advanceTicks(1, false)
+                l.npc.attack(p); bookFight(l, listOf(p), 30) { if (Bosses.gap(l.npc, p.location) <= 1) beside++ }
+            }
+            println("lexicus $row afar: ${l.done}, beside $beside of 600")
+            assertTrue(l[Lexicus.Move.WORDS] in 40..130 && l[Lexicus.Move.PAGES] in 8..50 && l[Lexicus.Move.BARRAGE] in 5..35, "${l.done}")
+            assertTrue(beside > 60, "he comes up to whom he fights: $beside")
+            // three steps off with nothing between: sooner or later he walks up, casting till then
+            val came = (1..30).map {
+                l.npc.properties.combatPulse.stop()
+                l.npc.properties.teleportLocation = d.t(5, 5); p.properties.teleportLocation = d.t(2, 5); TestUtils.advanceTicks(8, false)
+                assertEquals(3, Bosses.gap(l.npc, p.location)); l.npc.attack(p)
+                var n = 0; while (n < 200 && Bosses.gap(l.npc, p.location) > 1) { bookFight(l, listOf(p), 1); n++ }; n
+            }
+            println("lexicus $row walks up after $came")
+            assertTrue(came.all { it < 200 } && came.count { it > 6 } > 8, "$came")
+        }
+    }
+
+    @Test fun lexicus_s_attacks_each_mind_their_own_prayer_and_hit_as_hard_as_told() {
+        assertEquals(listOf(21, 23, 26), listOf(108, 139, 169).map { Lexicus.most(it) })
+        withLexicus("most", 1, 5) { (p), _, l ->
+            p.properties.teleportLocation = l.npc.location.transform(1, 0, 0); TestUtils.advanceTicks(1, false)
+            l.npc.attack(p); TestUtils.advanceTicks(8, false)
+            for ((prayer, stopped) in listOf(null to null, melee to Lexicus.Move.SLAM, PrayerType.PROTECT_FROM_MAGIC to Lexicus.Move.WORDS, missiles to Lexicus.Move.PAGES)) {
+                p.prayer.reset(); prayer?.let { p.prayer.toggle(it) }
+                val hurt = java.util.EnumMap<Lexicus.Move, Int>(Lexicus.Move::class.java)
+                var last: Lexicus.Move? = null; var was = l.done.toMap()
+                repeat(2400) {
+                    p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; l.npc.skills.lifepoints = l.npc.skills.maximumLifepoints
+                    l.clearBooks(); l.barrage.clear() // his own blows alone
+                    TestUtils.advanceTicks(1, false)
+                    val lost = 5000 - p.skills.lifepoints
+                    swings.firstOrNull { l[it] != (was[it] ?: 0) }?.let { last = it }; was = l.done.toMap()
+                    if (lost > 0) hurt.merge(last!!, lost, ::maxOf)
+                }
+                println("lexicus's hardest of ${l.most}, ${prayer?.name}: $hurt")
+                for (m in swings.take(3)) if (m == stopped) assertNull(hurt[m], "$prayer") else assertTrue(hurt[m]!! in l.most - 6..l.most, "$prayer $m ${hurt[m]}")
+            }
+        }
+    }
+
+    @Test fun lexicus_gives_back_a_third_of_melee_and_of_nothing_else() = withLexicus("back", 1, 5) { (p), _, l ->
+        fun back(style: CombatStyle, hit: Int): Int {
+            p.skills.lifepoints = 5000; l.npc.skills.lifepoints = l.npc.skills.maximumLifepoints
+            assertEquals(hit, l.takes(hit, BattleState(p, l.npc).apply { this.style = style }), "he takes it whole")
+            l.npc.properties.combatPulse.stop()
+            TestUtils.advanceTicks(1, false)
+            return 5000 - p.skills.lifepoints
+        }
+        assertEquals(listOf(0, 0, 1, 10, 30), listOf(0, 2, 3, 32, 90).map { back(CombatStyle.MELEE, it) })
+        assertEquals(listOf(0, 0), listOf(CombatStyle.RANGE, CombatStyle.MAGIC).map { back(it, 60) })
+    }
+
+    @Test fun lexicus_s_army_is_of_his_step_near_the_party_and_hits_from_afar() {
+        // two a player, one from his two lowest
+        for ((party, row, tomes) in listOf(Triple(1, 5, 2), Triple(5, 5, 10), Triple(1, 0, 1), Triple(3, 1, 3), Triple(2, 2, 4))) withLexicus("army$party$row", party, row) { ps, _, l ->
+            l.army()
+            assertTrue(l.books.isEmpty()); TestUtils.advanceTicks(2, false)
+            assertEquals(tomes, l.books.size, "$party before level ${l.npc.definition.combatLevel}")
+            for (b in l.books) {
+                assertEquals(row, (b.id - Dg.npc(Lexicus.TOMES)) / 3, b.name); assertEquals(1, b.skills.lifepoints)
+                assertEquals(5, b.properties.attackSpeed); assertTrue(ps.any { Bosses.gap(it, b.location) <= 5 }, "near one of them"); assertTrue(b.summoned)
+            }
+        }
+        // each kind by itself, across the room: how hard, and through its prayer
+        for ((kind, prayer) in listOf(melee, missiles, PrayerType.PROTECT_FROM_MAGIC).withIndex()) withLexicus("tome$kind", 1, 5) { (p), d, l ->
+            val b = DungeonMonster(Dg.npc(Lexicus.TOMES + 15 + kind), d.t(7, 7), d, l.npc.room); val t = Lexicus.Tome(b, l); b.fight = t; b.init()
+            l.npc.properties.teleportLocation = d.t(12, 13); p.properties.teleportLocation = d.t(4, 4); TestUtils.advanceTicks(1, false)
+            assertEquals(listOf("Strength", "Ranging", "Magic")[kind], b.name.substringAfter("Tome of ").replace("Range", "Ranging"))
+            b.attack(p)
+            val hardest = listOf(null, prayer).map { pr ->
+                p.prayer.reset(); pr?.let { p.prayer.toggle(it) }
+                val at = ArrayList<Int>()
+                val most = (0 until 900).maxOf { i ->
+                    p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; TestUtils.advanceTicks(1, false)
+                    (5000 - p.skills.lifepoints).also { if (it > 0) at += i }
+                }
+                assertTrue(at.zipWithNext { x, y -> y - x }.all { it % 5 == 0 }, "every five ticks"); assertTrue(at.size > 60, "${b.name} hits often: ${at.size} of 180")
+                most
+            }
+            println("${b.name} most ${t.most}: $hardest at ${Bosses.gap(b, p.location)} tiles")
+            assertTrue(Bosses.gap(b, p.location) > 1, "from afar")
+            assertEquals(t.most, hardest[0]); assertTrue(hardest[1] in 1..(t.most * 0.6).toInt() + 1, "$hardest")
+            // and any hit is its end
+            b.impactHandler.manualHit(p, 1, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL); TestUtils.advanceTicks(8, false)
+            assertFalse(b.isActive)
+        }
+    }
+
+    @Test fun lexicus_s_barrage_bursts_where_each_stood_five_ticks_on_whatever_they_pray() = withLexicus("barrage", 3, 5) { ps, d, l ->
+        val (p, q, r) = ps
+        d.put(p to (3 to 3), q to (8 to 2), r to (12 to 12))
+        for (x in ps) x.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+        fun lost() = ps.map { (5000 - it.skills.lifepoints).also { _ -> it.skills.lifepoints = 5000 } }
+        lost()
+        repeat(12) { n ->
+            d.put(p to (3 to 3), q to (8 to 2), r to (12 to 12)); lost()
+            l.bookBarrage()
+            assertEquals(ps.map { it.location }.toSet(), l.barrage.map { it.at }.toSet()); val books = ps.map { x -> l.barrage.count { it.at == x.location } }
+            assertTrue(books.all { it in 2..4 }, "$books")
+            // the second steps two tiles off, the third one
+            if (n % 2 == 0) d.put(q to (10 to 2), r to (11 to 12)) else TestUtils.advanceTicks(1, false)
+            TestUtils.advanceTicks(Lexicus.FLIGHT - 2, false); assertEquals(listOf(0, 0, 0), lost(), "in the air")
+            TestUtils.advanceTicks(2, false)
+            val lost = lost(); val range = books.map { it * ((l.mostBook + 1) / 2)..it * l.mostBook }
+            assertTrue(lost[0] in range[0] && lost[2] in range[2], "$lost of $books"); if (n % 2 == 0) assertEquals(0, lost[1], "two tiles off") else assertTrue(lost[1] in range[1])
+            assertTrue(l.barrage.isEmpty())
+        }
+        // a familiar there loses more
+        p.familiarManager.summon(Item(content.skill.summoning.Pets.CAT.grownItemId), true, false); val cat = p.familiarManager.familiar
+        cat.skills.setStaticLevel(Skills.HITPOINTS, 2000); cat.skills.lifepoints = 2000; cat.properties.teleportLocation = d.t(3, 2); TestUtils.advanceTicks(1, false)
+        cat.walkingQueue.reset(); l.bookBarrage(); TestUtils.advanceTicks(Lexicus.FLIGHT + 1, false)
+        assertEquals(1900, cat.skills.lifepoints); p.familiarManager.dismiss()
+        // two on one tile: each one's books hit both
+        d.put(p to (8 to 2), q to (8 to 2)); lost(); l.bookBarrage(); val both = l.barrage.count { it.at == p.location }
+        assertTrue(both in 4..8); TestUtils.advanceTicks(Lexicus.FLIGHT + 1, false)
+        lost().take(2).forEach { assertTrue(it >= both * ((l.mostBook + 1) / 2), "$it of $both") }
+    }
+
+    @Test fun lexicus_teleports_at_each_fifth_of_his_life_and_calls_again() {
+        for (turns in 0..3) withLexicus("tele$turns", 2, 6, turns) { ps, d, l ->
+            val (p, _) = ps; val npc = l.npc
+            // a loner's teleport: a shout, and no tome
+            var waited = 0
+            while (l[Lexicus.Move.TELEPORT] == 0 && waited < 80) { TestUtils.advanceTicks(1, false); waited++ }
+            assertTrue(waited in 30..60, "alone for $waited"); TestUtils.advanceTicks(8, false)
+            assertTrue(l.books.isEmpty()); assertEquals(0, l[Lexicus.Move.ARMY]); assertTrue(l.attackable(p, false))
+            npc.attack(p); TestUtils.advanceTicks(6, false)
+            assertEquals(1, l[Lexicus.Move.ARMY], "as they meet"); assertEquals(4, l.books.size)
+            for (fifth in 4 downTo 1) {
+                l.clearBooks(); ps.forEach { it.skills.lifepoints = 5000 }
+                if (!l.fighting()) npc.attack(p)
+                val from = npc.location
+                npc.skills.lifepoints = npc.skills.maximumLifepoints * fifth / 5 + 1; TestUtils.advanceTicks(1, false)
+                assertEquals(4 - fifth + 1, l[Lexicus.Move.TELEPORT], "not yet at $fifth")
+                val here = npc.location
+                npc.skills.lifepoints = npc.skills.maximumLifepoints * fifth / 5; TestUtils.advanceTicks(1, false)
+                assertEquals(4 - fifth + 2, l[Lexicus.Move.TELEPORT], "at $fifth fifths, from $from"); assertFalse(l.attackable(p, false)); assertFalse(l.fighting())
+                TestUtils.advanceTicks(6, false)
+                assertFalse(AbandonedBosses.near(npc.location, here, 3), "elsewhere"); assertTrue(Lexicus.TELEPORTS.any { (x, y) -> AbandonedBosses.near(npc.location, d.t(x, y), 1) }, "turned $turns: ${npc.location}")
+                assertEquals(4, l.books.size); assertTrue(l.attackable(p, false)); assertFalse(l.fighting(), "he waits to be confronted")
+                assertEquals(0, l.marks - (fifth - 1))
+            }
+            // his tomes go with him
+            val books = l.books.toList(); npc.attack(p); TestUtils.advanceTicks(1, false)
+            npc.impactHandler.manualHit(p, 99999, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL); TestUtils.advanceTicks(10, false)
+            assertFalse(npc.isActive); assertTrue(books.none { it.isActive }); assertTrue(l.books.isEmpty())
+        }
+    }
+
+    /** Nobody hits him and nothing is set up: he starts by himself on whoever he sees, and his army lives with him. */
+    @Test fun lexicus_left_to_himself_starts_the_fight_with_a_call() {
+        for (turns in 0..3) for (at in listOf(4 to 4, 8 to 2)) withLexicus("self$turns${at.first}", 1, 5, turns, at) { (p), d, l ->
+            l.npc.isAggressive = true; var first = -1; var most = 0
+            repeat(300) { i -> p.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false); if (first < 0 && l.books.isNotEmpty()) first = i; most = maxOf(most, l.books.size) }
+            println("lexicus by himself, turned $turns, player at $at: ${l.done}, first tomes at $first, most $most")
+            if (at.first == 8) assertTrue(l[Lexicus.Move.TELEPORT] in 1..5, "he does not stay behind the shelves: ${l.done}")
+            else { assertTrue(first in 1..60, "$first"); assertEquals(2, most); assertEquals(1, l[Lexicus.Move.ARMY]); assertTrue(swings.sumOf { l[it] } > 60) }
+        }
+    }
+
+    /** Killed from start to finish by one with a sword, who goes after him each time he has moved and kills tomes on the way or not. */
+    @Test fun lexicus_killed_by_sword_from_start_to_finish() {
+        for (turns in 0..3) withLexicus("kill$turns", 1, 4, turns) { (p), _, l ->
+            p.equipment.replace(Item(4587), 3)
+            var ticks = 0; val places = HashSet<Location>(); var tomes = 0
+            while (l.npc.isActive && ticks++ < 3000) {
+                p.skills.lifepoints = 5000
+                if (!p.properties.combatPulse.isAttacking && l.npc.skills.lifepoints > 0) {
+                    val b = l.books.firstOrNull { it.isActive && it.skills.lifepoints > 0 }
+                    if (b != null) { p.attack(b); tomes++ } else p.attack(l.npc)
+                }
+                TestUtils.advanceTicks(1, false); places += l.npc.location
+            }
+            println("Lexicus killed in $ticks ticks, turned $turns: ${l.done}, $tomes goes at tomes")
+            assertFalse(l.npc.isActive, "turned $turns: ${l.npc.skills.lifepoints} left, ${l.done}")
+            assertTrue(l[Lexicus.Move.TELEPORT] in 2..6 && l[Lexicus.Move.ARMY] in 2..6 && swings.sumOf { l[it] } > 5, "${l.done}")
+        }
     }
 
     @Test fun sagittare_shrugs_off_arrows_and_rains_them_as_he_weakens() = withBoss(Boss.SAGITTARE, "sag") { p, _, f ->

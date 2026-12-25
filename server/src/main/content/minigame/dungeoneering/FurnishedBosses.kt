@@ -964,95 +964,255 @@ class HarLakk(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Lexicus Runewright (wiki): in a library; teleports about; "Book Barrage!" sends exploding books from the shelves at
- * where players stand, three seconds before they burst for very high damage; "Almanac Army, attack!" brings books of 10
- * life points that hit hard in all three styles; a third of melee damage done to him rebounds. Ours (the fan server's):
- * he works through army, barrage and teleport in turn, each after the first a one-in-four chance a swing; two books an
- * army, three a player (at most four players' worth) in all; a burst takes 60% to 90% of life points; his teleports
- * are the room's centre and four corners.
+ * Lexicus Runewright, by every revision of the wiki's pages of 2010 to 2012 and its picture of 2010-04-16, Sonic's, Tip.It's
+ * and other guides of those years, the Smuggler's words, three live-game bots and Jagex's own files. An attack every four
+ * ticks (npc parameter 14): glowing words from his book (magic) most of the time, now and then its pages (ranged), and the
+ * book itself at whoever he stands beside; each is stopped by its own protection prayer. He comes up to those he fights ("WILL
+ * try to move towards you", Sonic; "if he is one space from player he is very likely to step closer", 2010-05). A third of what
+ * melee does to him rebounds, rounded down, a message with it even when it is nothing (2010-07).
+ *
+ * "Almanac army, attack!" as the fight starts and each time he has teleported: two tomes a player ("solo summons 2 tomes at a
+ * time, and 10 per summon in a 5:5 team", Sonic), fewer from his low levels (Jagex, 2011-03-15), near the players (2010-04),
+ * and they stay until killed. [Tome] has theirs. After it he fights nobody till he is confronted again (2010-04 on).
+ *
+ * "Book barrage!", in an attack's place: glowing books leave the shelves, through any wall, for the spot each player stands on
+ * as he calls, and burst there three seconds later. Every book hurts by itself, up to a fifth of 990 life points ("up to 200
+ * damage per book", 2010-06 to 2012-07; "over 200" after; "large damage proportional to his level", 2010-05), whatever anyone
+ * prays, those close by too ("will stack if multiple books splashes a single player in radius"), and a familiar for 1000.
+ *
+ * He teleports "a fixed number of times" (2010-06 to 2012-07), "after losing certain percentages of his life points" (2016-05),
+ * by 601's own animations (13499 up and away, 13500 down), and now and then with nobody to fight, shouting for an army that
+ * does not come (2010-07, 2014-11): here half a minute after the last blow either way, so also when the one he is after stays
+ * behind the shelves, which stop his words as they stop arrows.
+ *
+ * Ours: the marks, each fifth of his life points; where he comes down (the fan server's: the middle and the four corner bays);
+ * one tome a player from the two lowest of his levels; two to four books a player ("two or more", "three", "about 3-4"), a
+ * tile's reach, half a book's most at least and 25 at most; how often each attack comes; 13471, his arm in the air over
+ * the open book, for the shouts (nobody tells what it is); his most between and past the levels known.
  */
 class Lexicus(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13469)),
-        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13470), Bosses.gfx(2408), null, Bosses.shot(2409)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13470), Bosses.gfx(2424), null, Bosses.shot(2425)),
-    )
-    var turn = 0; private set
-    val books = ArrayList<DungeonMonster>()
-    /** Where the barrage's books land, and the tick they burst. */
-    val barrage = HashMap<Location, Int>()
+    enum class Move { SLAM, WORDS, PAGES, BARRAGE, ARMY, TELEPORT }
+    class Book(val at: Location, val bursts: Int)
 
-    override fun hit(state: BattleState) {
-        val p = state.attacker as? Player ?: return
-        if (state.style != CombatStyle.MELEE || state.estimatedHit <= 0) return
-        p.impactHandler.manualHit(npc, state.estimatedHit / 3, HitsplatType.NORMAL)
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    val most = most(npc.definition.combatLevel)
+    private val tier = npc.id - Dg.npc(FIRST)
+    val books = ArrayList<DungeonMonster>()
+    /** The barrage's books on their way. */
+    val barrage = ArrayList<Book>()
+    /** The teleports he has left. */
+    var marks = MARKS; private set
+    private var met = false
+    private var sinceBarrage = 0
+    private var closingUntil = 0
+    /** The tick of the last blow he struck or took. */
+    private var blow = getWorldTicks()
+    /** The tick he left at, while he is about his teleport. */
+    private var leftAt = -1
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13469)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13470), Bosses.gfx(2424), bursting(2426), shot(2425)),
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13470), Bosses.gfx(2408), bursting(2410), shot(2409)),
+    ) {
+        /** He casts from where he is, but walks up to one a step away, or to anyone while he is closing in. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            val melee = CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            if (melee == InteractionType.STILL_INTERACT) return melee
+            val between = npc.properties.combatPulse.getNextAttack() > getWorldTicks()
+            if (between && (getWorldTicks() < closingUntil || Bosses.gap(npc, victim.location) == 2)) return melee
+            return super.canSwing(entity, victim)
+        }
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val pulse = npc.properties.combatPulse
+            blow = getWorldTicks()
+            if (++sinceBarrage > BARRAGE_AFTER && RandomFunction.random(BARRAGE_IN) == 0) {
+                bookBarrage()
+                pulse.setNextAttack(npc.properties.attackSpeed)
+                pulse.setCombatFlags(victim)
+                return -1 // in a swing's place
+            }
+            val beside = victim != null && CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT
+            val what = if (beside && RandomFunction.random(2) == 0) Move.SLAM else if (RandomFunction.random(PAGES_IN) == 0) Move.PAGES else Move.WORDS
+            if (!beside && RandomFunction.random(CLOSES_IN) == 0) closingUntil = getWorldTicks() + CLOSING
+            did(what)
+            next = attacks[what.ordinal]
+            return super.swing(entity, victim, state)
+        }
     }
+
+    private fun did(m: Move) { done.merge(m, 1, Int::plus) }
+
+    /** What a player's melee does to him, as it lands: a third goes back. */
+    override fun takes(hit: Int, state: BattleState?): Int {
+        blow = getWorldTicks()
+        val p = state?.attacker as? Player ?: return hit
+        if (state.style != CombatStyle.MELEE) return hit
+        sendMessage(p, "The Librarimancer reflects some of your damage at you!")
+        p.impactHandler.manualHit(npc, minOf(hit, npc.skills.lifepoints) / 3, HitsplatType.NORMAL)
+        return hit
+    }
+
+    /** Nobody reaches him between two places. */
+    override fun attackable(by: Entity, message: Boolean): Boolean = leftAt < 0
 
     override fun tick(): Boolean {
         val now = getWorldTicks()
         books.removeIf { !it.isActive || it.skills.lifepoints <= 0 }
-        for ((l, at) in barrage.entries.toList()) if (now >= at) {
-            barrage.remove(l)
-            sendGraphics(Bosses.gfx(2423), l)
-            for (p in party()) if (p.location == l) p.impactHandler.manualHit(npc, p.skills.maximumLifepoints * RandomFunction.random(60, 91) / 100, HitsplatType.NORMAL)
+        burst(now)
+        if (leftAt >= 0) return true
+        if (npc.skills.lifepoints * (MARKS + 1) <= npc.skills.maximumLifepoints * marks) {
+            while (npc.skills.lifepoints * (MARKS + 1) <= npc.skills.maximumLifepoints * marks) marks--
+            teleport()
+            return true
         }
-        if (!specialDue(5..8)) return false
-        when (turn) {
-            0 -> { army(); turn = 1 }
-            1 -> if (RandomFunction.random(4) == 0) { bookBarrage(); turn = 2 }
-            else -> if (RandomFunction.random(4) == 0) { teleport(); turn = if (books.size >= cap()) 1 else 0 }
+        if (!met && fighting() && target() in party()) {
+            met = true
+            blow = now
+            animate(npc, Bosses.anim(CALL))
+            army()
+            npc.properties.combatPulse.setNextAttack(PAUSE)
         }
-        return false
+        if (now - blow < IDLE) return false
+        teleport(true)
+        return true
     }
 
-    private fun cap() = minOf(dungeon.partySize, 4) * 3
-
-    fun army() {
-        npc.sendChat("Almanac Army, attack!")
-        val t = target()
-        repeat(2) {
-            if (books.size >= cap()) return
-            val at = dungeon.map.tile(npc.room, 6 + RandomFunction.random(4), 6 + RandomFunction.random(4))
-            val kind = RandomFunction.random(3)
-            val id = (0 until 14).map { Dg.npc(TOMES + 3 * it + kind) }
-                .let { l -> l.lastOrNull { core.cache.def.impl.NPCDefinition.forId(it).combatLevel <= dungeon.monsterLevel } ?: l.first() }
-            val b = DungeonMonster(id, at, dungeon, npc.room).also { it.init() }
-            b.skills.setStaticLevel(Skills.HITPOINTS, 1); b.skills.lifepoints = 1
-            if (t != null) b.attack(t)
-            books += b
-        }
+    /** His call, and [each] tomes a player two ticks on. */
+    fun army(each: Int = if (tier < FEWER) 1 else 2) {
+        npc.sendChat("Almanac army, attack!")
+        did(Move.ARMY)
+        runWorldTask(2) { if (npc.isActive && npc.skills.lifepoints > 0) for (p in party()) repeat(each) { tome(p, it == 0) } }
     }
 
+    /** A tome out of the air near [p], with a [sound] or without. */
+    private fun tome(p: Player, sound: Boolean) {
+        val free = FurnishedBosses.free(this).filter { l -> Bosses.gap(p, l) in 1..5 && books.none { it.location == l } && CombatSwingHandler.isProjectileClipped(p, l, false) }
+        val at = free.shuffled().minByOrNull { maxOf(Bosses.gap(p, it), 2) } ?: p.location
+        val b = DungeonMonster(Dg.npc(TOMES + 3 * tier + RandomFunction.random(3)), at, dungeon, npc.room)
+        b.summoned = true
+        b.fight = Tome(b, this)
+        b.init()
+        animate(b, Bosses.anim(if (sound) 13482 else 13483))
+        b.attack(p)
+        b.properties.combatPulse.setNextAttack(PAUSE)
+        books += b
+    }
+
+    /** Books from the shelves to where each of the party stands. */
     fun bookBarrage() {
         npc.sendChat("Book barrage!")
-        val shelves = Dg.locs(SHELVES).toSet()
-        val b = dungeon.map.roomBase(npc.room)
-        val from = (0 until 16).flatMap { x -> (0 until 16).mapNotNull { y -> RegionManager.getObject(b.x + x, b.y + y, 0)?.takeIf { it.id in shelves } } }.shuffled()
-        var k = 0
+        animate(npc, Bosses.anim(CALL))
+        did(Move.BARRAGE)
+        sinceBarrage = 0
+        val from = FurnishedBosses.find(this, SHELVES)
+        for (at in party().map { it.location }) repeat(2 + RandomFunction.random(3)) {
+            barrage += Book(at, getWorldTicks() + FLIGHT)
+            // 13503 draws the book 320 units under its path: 155 puts it by a shelf's top, 107 at a player's chest
+            from.randomOrNull()?.let { Projectile.create(it.location, at, Dg.spot(2422), 155, 107, 20, 30 * FLIGHT, 0, 0).send() }
+        }
+    }
+
+    private fun burst(now: Int) {
+        val due = barrage.filter { now >= it.bursts }.ifEmpty { return }
+        barrage.removeAll(due)
+        due.map { it.at }.distinct().forEach { sendGraphics(Bosses.gfx(2423), it) }
         for (p in party()) {
-            val at = p.location
-            barrage[at] = getWorldTicks() + 4
-            repeat(3) { from.getOrNull(k++)?.let { s -> Projectile.create(s.location, at, Dg.spot(2422), 60, 0, 30, 60, 16, 0).send() } }
+            for (b in due) if (AbandonedBosses.near(p.location, b.at, SPLASH)) p.impactHandler.manualHit(npc, RandomFunction.random((mostBook + 1) / 2, mostBook + 1), HitsplatType.NORMAL)
+            val f = p.familiarManager.familiar ?: continue
+            if (due.any { AbandonedBosses.near(f.location, it.at, SPLASH) }) f.impactHandler.manualHit(npc, FAMILIAR, HitsplatType.NORMAL)
         }
     }
+    val mostBook = minOf(most, BOOK)
 
-    fun teleport() {
-        animate(npc, Bosses.anim(13499)); npc.graphics(Bosses.gfx(1576))
+    /** Up and away, down in another part of the room, and his call; when he is [alone] no tome answers it. */
+    fun teleport(alone: Boolean = false) {
+        leftAt = getWorldTicks()
+        did(Move.TELEPORT)
         stopFighting()
-        val (x, y) = TELEPORTS.random()
-        val to = FurnishedBosses.free(this).minByOrNull { it.getDistance(dungeon.map.tile(npc.room, x, y)) } ?: return
-        runTask(npc, 2) {
-            npc.properties.teleportLocation = to
+        npc.walkingQueue.reset()
+        npc.properties.isRetaliating = false // a blow on its way does not have him fight from the air
+        animate(npc, Bosses.anim(13499)); npc.graphics(Bosses.gfx(1576))
+        runWorldTask(3) {
+            if (!npc.isActive || npc.skills.lifepoints <= 0) return@runWorldTask
+            places().filter { !AbandonedBosses.near(it, npc.location, 3) }.randomOrNull()?.let { npc.properties.teleportLocation = it }
             animate(npc, Bosses.anim(13500)); npc.graphics(Bosses.gfx(1577))
+            if (alone) npc.sendChat("Almanac army, attack!") else army()
         }
+        runWorldTask(6) { leftAt = -1; blow = getWorldTicks(); npc.properties.isRetaliating = true }
     }
 
-    override fun died() { books.forEach { if (it.isActive) it.clear() }; books.clear() }
+    /** Where he may come down: the free tile nearest each of [TELEPORTS], none a player's. */
+    fun places(): List<Location> {
+        val free = FurnishedBosses.free(this) - party().map { it.location }.toSet()
+        return TELEPORTS.mapNotNull { (x, y) -> dungeon.map.tile(npc.room, x, y).let { m -> free.minByOrNull { it.getDistance(m) } } }
+    }
+
+    /** They fall with him (2010-07: "deactivated as soon as Lexicus is defeated"). */
+    override fun dying() { barrage.clear(); books.filter { it.isActive && it.skills.lifepoints > 0 }.forEach { it.skills.lifepoints = 0; it.startDeath(npc) }; books.clear() }
+
+    /**
+     * A tome of his army (Strength, Ranging or Magic), of the step he is of his fourteen (the level 169 one's were 39 and 29, 2011-06). All
+     * three hit from afar, that of Strength too ("renowned as one of the monsters to use melee at a very long range"), every five
+     * ticks (npc parameter 14), and protection prayers stop only part. Any hit kills it: it has one life point.
+     * Ours: its most, the wiki's 74 of the level 169 one's by his at other levels; its aim; the part a prayer lets through (a fan server's).
+     */
+    class Tome(npc: DungeonMonster, private val of: Lexicus) : BossFight(npc) {
+        val most = (of.most * 74 / 263.0).roundToInt()
+        private val attack = when ((npc.id - Dg.npc(TOMES)) % 3) {
+            0 -> SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13479))
+            1 -> SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13480), null, bursting(2410), shot(2409))
+            else -> SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13480), null, bursting(2426), shot(2425))
+        }
+        override val handler = object : MultiSwingHandler(false, attack) {
+            override fun canSwing(entity: Entity, victim: Entity): InteractionType? = CombatStyle.RANGE.swingHandler.canSwing(entity, victim)
+            /** As sure as his own blows: "the books hit very often" (2010-05 to 2012-07), which no level of theirs would. */
+            override fun calculateAccuracy(entity: Entity?): Int = attack.handler.calculateAccuracy(of.npc)
+            override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+            override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+        }
+
+        /** The engine stops a prayed-against hit whole: its part comes back. */
+        override fun formatHit(state: BattleState, hit: Double): Double {
+            val p = state.victim as? Player ?: return hit
+            return if (state.estimatedHit > 0 && p.hasProtectionPrayer(attack.style)) state.estimatedHit * THROUGH else hit
+        }
+    }
 
     companion object {
+        const val FIRST = 9842
         const val TOMES = 9856
         val SHELVES = listOf(49280, 49281, 49282)
         val TELEPORTS = listOf(8 to 7, 3 to 3, 3 to 12, 12 to 12, 12 to 3)
+        const val MARKS = 4
+        /** Ticks from the barrage's shout to its books' bursting. */
+        const val FLIGHT = 5
+        const val SPLASH = 1
+        const val THROUGH = 0.6
+        private const val CALL = 13471
+        /** How many of his levels, from the lowest, call fewer tomes. */
+        private const val FEWER = 2
+        private const val BOOK = 25
+        private const val FAMILIAR = 100
+        private const val PAUSE = 5
+        private const val IDLE = 50
+        private const val BARRAGE_AFTER = 2
+        private const val BARRAGE_IN = 6
+        private const val PAGES_IN = 4
+        private const val CLOSES_IN = 4
+        private const val CLOSING = 6
+
+        /** Words or pages in flight, and their bursting where the flight ends. */
+        private fun shot(spot601: Int): Projectile = Projectile.create(null as Entity?, null, Dg.spot(spot601), 40, 40, 41, 35)
+        private fun bursting(spot601: Int) = Graphics(Dg.spot(spot601), 40)
+
+        /** His max hits by combat level, ten times ours: the wiki's (2011-06); between and past them ours, on the same line. */
+        fun most(level: Int): Int = ((205 + (263 - 205) * (level - 108) / (169 - 108).toDouble()) / 10).roundToInt()
     }
 }
 
