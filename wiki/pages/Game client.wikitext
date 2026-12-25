@@ -9,7 +9,7 @@ The '''game client''' is the program you play in: the 2009 game drawn with Old S
 * '''Camera.''' The mouse wheel zooms the camera over the game view and the map over the minimap. A left click on the compass faces north, and its menu has all four directions.
 * '''Wiki banner''' under the world map orb: Lookup, then click anything named to open its page on this wiki.
 * '''All Settings''' (the button at the bottom of the Options tab) is OSRS's searchable settings window. It groups settings by category and covers display, audio, chat, controls and interfaces.
-* '''Skills tab''' shows all 24 skills without a scrollbar and has the total level in a bar at the bottom. The '''Magic tab''' has OSRS's spell filters, which hide combat, teleport or utility spells, or spells you lack the level, runes or staff for.
+* '''Skills tab''' shows all 25 skills and has the total level in a bar at the bottom. The '''Magic tab''' has OSRS's spell filters, which hide combat, teleport or utility spells, or spells you lack the level, runes or staff for.
 
 == Orbs ==
 The orbs run down the ring of the minimap.

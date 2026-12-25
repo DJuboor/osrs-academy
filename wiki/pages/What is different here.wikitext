@@ -17,7 +17,7 @@
 |-
 | Casts that use no runes || {{World|rune_saving}}% || none
 |-
-| Ammunition that goes back to your quiver || {{World|ammo_retention}}% || none without [[Ava's device]]
+| Ammunition that goes back to your quiver || {{World|ammo_retention}}% || none without [[Ava's accumulator]]
 |-
 | Products from one gather or make || {{World|batch}} || 1
 |-

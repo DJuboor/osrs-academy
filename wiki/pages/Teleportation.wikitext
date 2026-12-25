@@ -54,11 +54,11 @@ These send another player, who must accept, to the destination.
 {| class="wikitable"
 ! Spell !! Magic !! Runes !! Sends them to !! Base XP
 |-
-| [[Teleother Lumbridge]] || 74 || 1 soul, 1 law, 1 earth || {{Tile|3222|3217|0}} || 84
+| [[Tele-other Lumbridge]] || 74 || 1 soul, 1 law, 1 earth || {{Tile|3222|3217|0}} || 84
 |-
-| [[Teleother Falador]] || 82 || 1 soul, 1 law, 1 water || {{Tile|2965|3378|0}} || 92
+| Tele-other Falador || 82 || 1 soul, 1 law, 1 water || {{Tile|2965|3378|0}} || 92
 |-
-| [[Teleother Camelot]] || 90 || 2 soul, 1 law || {{Tile|2758|3478|0}} || 100
+| Tele-other Camelot || 90 || 2 soul, 1 law || {{Tile|2758|3478|0}} || 100
 |}
 
 == Ancient Magicks ==
@@ -247,7 +247,7 @@ Each altar tablet needs [[Rune Mysteries]] and whatever entering that altar's ru
 |-
 | [[Ring of the Star Sprite]] || next to the current shooting star, once a day || see [[Shooting Star]]
 |-
-| Rune essence mine (talk to [[Aubury]] in Varrock, [[Sedridor]] under the Wizards' Tower, [[Distentor]] in the Wizards' Guild or [[Cromperty]] in East Ardougne) || the essence mine || [[Rune Mysteries]]
+| Rune essence mine (talk to [[Aubury]] in Varrock, [[Sedridor]] under the Wizards' Tower, [[Wizard Distentor|Distentor]] in the Wizards' Guild or [[Cromperty]] in East Ardougne) || the essence mine || [[Rune Mysteries]]
 |}
 
 [[Category:Academy pages]] [[Category:Guides]] [[Category:Playing here]] [[Category:Transportation]]

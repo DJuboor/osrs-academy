@@ -1,4 +1,4 @@
-Your '''bank''' keeps items safe: nothing in it is lost when you die. Every bank in the world opens the same account, and six [[#Bank presets|presets]] swap your whole setup in one click.
+Your '''bank''' keeps up to 496 different items safe: nothing in it is lost when you die. Every bank in the world opens the same account, and six [[#Bank presets|presets]] swap your whole setup in one click.
 <!--also: Banking; Bank faster; How to bank faster; Quick banking; Bank tabs; Bank space; Bank slots; Placeholders; Bank preset; Loadout; Loadouts; Gear setups; Inventory setups; Save gear; Sort bank; Organise bank; Potion storage; Deposit box; Unnote; Un-note-->
 
 == Using the bank ==

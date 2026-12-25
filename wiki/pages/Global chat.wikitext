@@ -1,5 +1,5 @@
 '''Global''' is the chat channel everyone is in: type a slash and your message, such as '''/hello everyone''', and every player online reads it<!--worlds-->, on every [[Worlds|world]]<!--/worlds-->. You join it by yourself when you log in, once you have left Tutorial Island.
-<!--also: Global; Global channel; World chat; How to talk to everyone; Talk to everyone; Chat; Chatting; Chat channels; How to chat; Talk to other players; Clan chat channel; General chat; Discord-->
+<!--also: Global; Global channel; World chat; How to talk to everyone; Talk to everyone; Talk to people; How to talk to people; Chat; Chatting; Chat channels; How to chat; Talk to other players; Clan chat channel; General chat; Discord-->
 
 {| class="wikitable"
 ! To talk to !! Type

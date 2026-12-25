@@ -119,7 +119,7 @@
 {"id": "play14", "cat": "play", "q": "Which world should I play on?", "query": "which world should I play", "title": "Worlds", "facts": ["Express"], "source": "Worlds"}
 {"id": "play15", "cat": "play", "q": "How do I find my way to a clue?", "query": "route to clue", "title": "Route Planner", "facts": ["/route clue"], "source": "Route Planner"}
 {"id": "play16", "cat": "play", "q": "What teleports are there?", "query": "teleport list", "title": "Teleportation", "facts": ["glory"], "source": "Teleportation"}
-{"id": "play17", "cat": "play", "q": "How do I hide my bank on the hiscores?", "query": "hide my bank", "title": "Hiscores", "facts": ["/bankprivacy"], "source": "Hiscores"}
+{"id": "play17", "cat": "play", "q": "How do I hide my bank on the hiscores?", "query": "hide my bank", "title": "HiScores", "facts": ["/bankprivacy"], "source": "HiScores"}
 {"id": "play18", "cat": "play", "q": "What should I do first?", "query": "what should I do first", "title": "New player guide", "facts": ["Tutorial Island"], "source": "New player guide"}
 {"id": "play19", "cat": "play", "q": "How do I report a bug?", "query": "report a bug", "title": "Game client", "facts": ["F12"], "source": "Game client"}
 {"id": "play20", "cat": "play", "q": "How do I do quest speedruns?", "query": "quest speedrunning", "title": "Questing", "facts": ["Quest world"], "source": "Questing"}

@@ -1,5 +1,5 @@
 '''Connect your AI''' lets an AI you already use, such as Claude, ChatGPT, Cursor or a model on your own computer, play your characters: while you are away, or beside you while you play. It sees what you would see and does what you could do, by the game's rules, as your characters only.
-<!--also: AI; Connect AI; Connect my AI; Connect Claude; Claude; ChatGPT; Cursor; MCP; MCP server; MCP address; Agent; Agents; AI agent; Co-pilot; Copilot; Autopilot; Play for me; AI play for me; Play while away; Ollama; LM Studio; Local model; Token; Let an AI play-->
+<!--also: AI; Connect AI; Connect my AI; Connect Claude; Claude; ChatGPT; Cursor; MCP; MCP server; MCP address; Agent; Agents; AI agent; Co-pilot; Copilot; Autopilot; Auto play; Play for me; AI play for me; Play while away; Ollama; LM Studio; Local model; Token; Let an AI play-->
 
 == Set it up ==
 In the [[game client]], open the Co-pilot tab and press '''Connect'''.

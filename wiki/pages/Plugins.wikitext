@@ -3,6 +3,12 @@
 
 Plugins read this world, not Old School RuneScape: respawn timers follow this world's respawns, the XP tools its rates, the drop viewer its drops. In a browser and on a phone you have the same list. Your settings belong to your account, so they follow you to any computer.
 
+The ones people ask for most:
+* '''HD''' draws the game in high detail on your graphics card. Off at first.
+* '''Ground Markers''' marks tiles: hold Shift and right-click one.
+* '''Stretched Mode''' makes everything bigger on a large or sharp screen. Off at first.
+* '''Slayer''', '''XP Tracker''', '''Loot Tracker''' and '''[[Quest Helper]]''' are on already.
+
 == Skilling ==
 {| class="wikitable"
 ! Plugin !! What it does !! At first
