@@ -72,7 +72,7 @@ class DungeonBossReachTest {
     private val WHOLE = setOf(Boss.STOMP, Boss.RAMMERNAUT, Boss.HARLAKK_THE_RIFTSPLITTER, Boss.GLUTTONOUS_BEHEMOTH, Boss.ICY_BONES, Boss.TOKASH_THE_BLOODCHILLER,
         Boss.SHADOW_FORGER_IHLAKHIZAN, Boss.DREADNAUT)
 
-    /** Stomp's rocks and magic ball land on the party without stopping the swings of whoever fights it. */
+    /** Stomp's stones and magic ball land on the party without stopping the swings of whoever fights it. */
     @Test fun stomps_specials_leave_its_attacker_fighting() {
         val boss = Boss.STOMP
         val p = TestUtils.getMockPlayer("dg-reach-stomp")
@@ -87,7 +87,7 @@ class DungeonBossReachTest {
             TestUtils.advanceTicks(1, false)
             p.attack(s.npc)
             TestUtils.advanceTicks(1, false)
-            s.rocks(); s.ball(p)
+            s.stones(); s.ball(p); s.slowStone(p)
             TestUtils.advanceTicks(3, false)
             assertTrue(p.properties.combatPulse.isAttacking, "still fighting Stomp")
         } finally { p.pulseManager.clear(); Dungeon.of(p)?.leave(p, false); p.close() }

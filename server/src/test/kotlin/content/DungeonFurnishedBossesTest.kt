@@ -20,8 +20,16 @@ import org.junit.jupiter.api.Test
 class DungeonFurnishedBossesTest {
     companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); FurnishedBossListeners().defineListeners() } }
 
-    private fun withBoss(boss: Boss, tag: String, mates: Int = 0, body: (Player, Dungeon, BossFight) -> Unit) {
-        val seed = (0L..10_000L).first { Dungeon.pickBoss(29, it) == boss }
+    /** How often [boss]'s room is turned on floor 29 of [seed], for a party of [size]. */
+    private fun turnsOf(boss: Boss, seed: Long, size: Int): Int {
+        val s = DungeonSettings(29, 1, DungeonSize.SMALL, size)
+        val layout = DungeonGenerator.generate(Floors.rules(s) { 99 }, seed)
+        return DungeonPlan.plan(layout, Floors.theme(29), Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }
+            .filter { it.kind != RoomKind.START || it.x == Floors.startColumn(s.complexity) }, kotlin.random.Random(seed), Bosses.ROOMS[boss]).getValue(layout.boss).turns
+    }
+
+    private fun withBoss(boss: Boss, tag: String, mates: Int = 0, turns: Int? = null, body: (Player, Dungeon, BossFight) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(29, it) == boss && (turns == null || turnsOf(boss, it, 1 + mates) == turns) }
         val p = TestUtils.getMockPlayer("dgfu-$tag")
         val others = (1..mates).map { TestUtils.getMockPlayer("dgfu-$tag-$it").also { q -> q.inventory.clear(); q.equipment.clear(); q.properties.isRetaliating = false; q.skills.setStaticLevel(Skills.HITPOINTS, 99) } }
         try {
@@ -277,42 +285,298 @@ class DungeonFurnishedBossesTest {
         assertTrue(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.NICE_TO_MEET_YOU_WALL))
     }
 
-    @Test fun stomp_faces_the_room_and_cover_works_only_behind_fallen_debris() = withBoss(Boss.STOMP, "cover") { p, d, f ->
-        val s = f as Stomp
-        val npc = s.npc
-        val toward = core.game.world.map.Direction.getDirection(d.map.tile(npc.room, 7, 10), d.map.tile(npc.room, 7, 2))
-        assertEquals(toward, npc.direction)
-        assertFalse(npc.face(p))
-        s.stand()
-        val rock = npc.centerLocation.transform(toward, 4)
-        val behind = rock.transform(toward, 1)
-        s.shadows.clear()
-        s.shadows.add(rock)
-        repeat(Stomp.FALL - 1) { TestUtils.advanceTicks(1, false) }
-        assertFalse(s.sheltered(behind))
+    /** Stomp and a party of 1 + [mates] in his room turned [turns] times (any turn: null), everyone strong enough to live through him. */
+    private fun withStomp(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, Stomp) -> Unit) = withBoss(Boss.STOMP, "st$tag", mates, turns) { _, d, f ->
+        val ps = d.players.toList()
+        for (q in ps) { q.skills.setStaticLevel(Skills.PRAYER, 70); q.skills.prayerPoints = 70.0; q.skills.lifepoints = 5000 }
+        body(ps, d, f as Stomp)
+    }
+    private fun Dungeon.t(x: Int, y: Int) = map.tile(layout.boss, x, y)
+    private fun Dungeon.put(vararg at: Pair<Player, Pair<Int, Int>>) {
+        for ((p, l) in at) p.properties.teleportLocation = t(l.first, l.second)
         TestUtils.advanceTicks(1, false)
-        assertTrue(s.sheltered(behind))
-        assertFalse(s.sheltered(rock))
-        assertTrue(Stomp.BEAM > Stomp.FALL)
+    }
+    private fun max(s: Stomp) = s.npc.skills.maximumLifepoints
+    /** Takes [s] down to the end of this third, and waits for his stance. */
+    private fun down(s: Stomp) {
+        s.npc.skills.lifepoints = if (s.stage == 2) 1 else max(s) * (2 - s.stage) / 3
+        TestUtils.advanceTicks(1, false)
+        assertTrue(s.invulnerable, "third ${s.stage}")
+    }
+    /** Puts both crystals in, given to [p], and waits for the light to go. */
+    private fun through(s: Stomp, p: Player) {
+        p.inventory.add(Item(Dg.obj(Stomp.CRYSTALS[s.colour]), 2))
+        s.charge(p, 0); s.charge(p, 1)
+        TestUtils.advanceTicks(Stomp.STANCE, false)
+        assertFalse(s.invulnerable)
+    }
+    private fun loc(l: Location) = core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, type = 10)?.takeIf { it.isActive }?.id
+    private val missiles = PrayerType.PROTECT_FROM_MISSILES
+
+    @Test fun stomp_stands_in_the_wall_between_his_lodestones_in_every_turn_of_his_room() {
+        for (turns in 0..3) withStomp("wall$turns", turns = turns) { ps, d, s ->
+            val npc = s.npc; val room = npc.room
+            assertEquals(turns, d.plan.getValue(room).turns)
+            val (x, y) = DungeonMap.turnSized(6, 9, 4, 4, turns)
+            assertEquals(d.map.roomBase(room).transform(x, y, 0), npc.location, "turned $turns: in the wall")
+            assertEquals(core.game.world.map.Direction.getDirection(d.t(7, 10), d.t(7, 2)), npc.direction, "turned $turns: looking into the room")
+            assertFalse(npc.face(ps[0]), "he does not turn")
+            assertEquals(listOf(d.t(5, 10), d.t(10, 10)), s.lodestones(), "turned $turns")
+            assertEquals(listOf(Dg.loc(Stomp.IDLE), Dg.loc(Stomp.IDLE + 1)), s.lodestones().map { loc(it) })
+            // a bow or a spell reaches him from wherever they can stand, and he them
+            val open = (1..14).flatMap { a -> (1..14).map { b -> a to b } }.filter { (a, b) ->
+                !Bosses.blocked(d.t(a, b)) && core.game.world.map.path.Pathfinder.find(d.t(7, 1), d.t(a, b)).let { it.isSuccessful && !it.isMoveNear } }
+            assertTrue(open.size > 70, "turned $turns: ${open.size} tiles")
+            val dark = open.filter { (a, b) -> ps[0].location = d.t(a, b); !core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(ps[0], npc, false) }
+            assertEquals(emptyList<Any>(), dark, "turned $turns: no shot at him from there")
+            assertEquals(emptyList<Any>(), open.filter { (a, b) -> ps[0].location = d.t(a, b); s.handler.canSwing(npc, ps[0]) != core.game.node.entity.combat.InteractionType.STILL_INTERACT }, "turned $turns: he cannot reach")
+        }
     }
 
-    @Test fun stomp_s_lodestones_take_a_bar_only_with_both_crystals_in() = withBoss(Boss.STOMP, "stomp") { p, _, f ->
-        val s = f as Stomp
-        s.npc.skills.lifepoints = s.npc.skills.maximumLifepoints * 6 / 10
-        TestUtils.advanceTicks(1, false)
-        assertTrue(s.stance > 0, "below two thirds it stands guard")
-        val hit = BattleState(p, s.npc).apply { style = CombatStyle.MELEE; estimatedHit = 50 }
-        s.hit(hit)
-        assertTrue(hit.estimatedHit <= 0, "invulnerable while it stands")
-        assertEquals(11, s.shadows.size)
-        val crystal = Dg.obj(Stomp.CRYSTALS[s.colour])
-        p.inventory.add(Item(crystal, 2))
-        s.charge(p, 0); s.charge(p, 1)
-        assertTrue(s.charged.all { it })
-        assertFalse(p.inventory.contains(crystal, 1), "both crystals placed")
-        repeat(Stomp.STANCE + 1) { TestUtils.advanceTicks(1, false) }
-        assertEquals(1, s.stage, "a bar gone")
-        assertTrue(s.npc.skills.lifepoints <= s.npc.skills.maximumLifepoints * 2 / 3)
+    /** His fight left to itself for [ticks]: what he did; his swings are four ticks apart, no more and no less. */
+    private fun stompFight(s: Stomp, p: Player, ticks: Int): Map<Stomp.Attack, Int> {
+        s.done.clear(); s.npc.attack(p)
+        val hold = if (s.stage == 2) max(s) / 3 else max(s) * (3 - s.stage) / 3
+        val at = ArrayList<Int>(); var last = 0
+        repeat(ticks) {
+            p.skills.lifepoints = 5000; s.npc.skills.lifepoints = hold
+            TestUtils.advanceTicks(1, false)
+            val n = s.done.values.sum()
+            if (n != last) at += it
+            last = n
+            assertEquals(at.size, n)
+        }
+        assertEquals(setOf(4), at.zipWithNext { a, b -> b - a }.toSet(), "a swing every four ticks, all along: ${at.size} in $ticks")
+        assertTrue(at.first() < 8)
+        s.npc.properties.combatPulse.stop()
+        return s.done.toMap()
+    }
+
+    @Test fun stomp_fights_on_by_thirds_near_and_far_in_every_turn_of_his_room() {
+        val near = arrayOf(HashMap<Stomp.Attack, Int>(), HashMap(), HashMap()); val far = arrayOf(HashMap<Stomp.Attack, Int>(), HashMap(), HashMap())
+        for (turns in 0..3) withStomp("fight$turns", turns = turns) { ps, d, s ->
+            val p = ps[0]
+            for (third in 0..2) {
+                assertEquals(third, s.stage)
+                for ((spot, seen) in listOf((7 to 8) to near[third], (listOf(2 to 2, 7 to 2, 11 to 6, 13 to 7)[turns]) to far[third])) {
+                    s.rocks.toList().forEach { l -> while (l in s.rocks) { s.stones(); TestUtils.advanceTicks(3, false) } }
+                    d.put(p to spot)
+                    for ((k, n) in stompFight(s, p, 600)) seen.merge(k, n, Int::plus)
+                }
+                if (third < 2) { down(s); through(s, p) }
+            }
+        }
+        val a = Stomp.Attack.values()
+        assertEquals(setOf(a[0], a[1]), near[0].keys, "first third, beside him"); assertEquals(setOf(a[1]), far[0].keys, "and away")
+        assertEquals(setOf(a[0], a[1], a[2]), near[1].keys, "second"); assertEquals(setOf(a[1], a[2]), far[1].keys)
+        assertEquals(a.toSet(), near[2].keys, "last"); assertEquals(setOf(a[1], a[2], a[3]), far[2].keys)
+        println("Stomp near ${near.toList()} far ${far.toList()}")
+    }
+
+    @Test fun stomp_loses_a_third_only_with_both_crystals_in_and_takes_it_back_otherwise() = withStomp("thirds") { ps, d, s ->
+        val p = ps[0]; val npc = s.npc
+        d.put(p to (7 to 5)); npc.attack(p)
+        val names = ArrayList<String>()
+        for (third in 0..2) {
+            val lights = Stomp.CHARGE + 2 * s.colour; val crystal = Dg.obj(Stomp.CRYSTALS[s.colour])
+            names += core.api.getItemName(crystal).lowercase()
+            down(s)
+            val lp = npc.skills.lifepoints
+            assertEquals(listOf(Dg.loc(lights), Dg.loc(lights + 1)), s.lodestones().map { loc(it) }, "lit")
+            // nothing hurts him, he does nothing
+            val hit = BattleState(p, npc).apply { style = CombatStyle.MELEE; estimatedHit = 50 }
+            s.hit(hit); assertTrue(hit.estimatedHit <= 0)
+            npc.impactHandler.manualHit(p, 20, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+            assertFalse(npc.isAttackable(p, CombatStyle.MELEE, true))
+            s.done.clear()
+            // two crystals on the floor by the second tick, before any rock
+            TestUtils.advanceTicks(Stomp.CRYSTALS_LAND, false)
+            fun lying() = core.game.node.item.GroundItemManager.getItems().filter { it.id == crystal && it.isActive && d.map.roomAt(it.location) == npc.room }
+            val two = lying()
+            assertEquals(2, two.size); assertTrue(s.falling.isEmpty())
+            assertTrue(two.all { core.game.world.map.RegionManager.getClippingFlag(it.location) == 0 })
+            // one alone is not enough: he takes his third back after the whole stance, and the crystal in hand is kept
+            p.inventory.add(Item(crystal, 2)); core.game.node.item.GroundItemManager.destroy(two[0])
+            s.charge(p, 0)
+            assertEquals(Dg.loc(Stomp.POWERED[s.colour]), loc(s.lodestones()[0]))
+            TestUtils.advanceTicks(Stomp.STANCE - Stomp.CRYSTALS_LAND - 1, false)
+            assertTrue(s.invulnerable); assertEquals(lp, npc.skills.lifepoints, "not a scratch"); assertTrue(s.done.isEmpty(), "nor a blow")
+            TestUtils.advanceTicks(1, false)
+            assertFalse(s.invulnerable); assertEquals(third, s.stage)
+            assertEquals(lp + max(s) / 3, npc.skills.lifepoints, "a third back")
+            assertTrue(lying().isEmpty(), "what nobody took is gone"); assertEquals(1, p.inventory.getAmount(crystal), "what they took is not")
+            assertEquals(listOf(Dg.loc(Stomp.IDLE), Dg.loc(Stomp.IDLE + 1)), s.lodestones().map { loc(it) })
+            assertEquals(p, s.target(), "and he fights on")
+            // again: the kept one works, and he stays the whole time with both in
+            down(s)
+            p.inventory.add(Item(crystal, 1))
+            s.charge(p, 1); s.charge(p, 0)
+            assertTrue(s.charged.all { it }); assertEquals(0, p.inventory.getAmount(crystal))
+            TestUtils.advanceTicks(Stomp.STANCE - 1, false); assertTrue(s.invulnerable, "the whole time")
+            TestUtils.advanceTicks(1, false); assertEquals(third + 1, s.stage)
+            if (third < 2) assertEquals(lp, npc.skills.lifepoints, "no third back")
+        }
+        assertEquals(listOf("blue power crystal", "green power crystal", "red power crystal"), names)
+        // the third time for good
+        val at = npc.location
+        repeat(12) { if (npc.isActive) TestUtils.advanceTicks(1, false) }
+        assertFalse(npc.isActive, "dead")
+        val body = core.game.world.repository.Repository.npcs.filterNotNull().single { it is Stomp.Body && it.location == at }
+        assertEquals(npc.direction, body.direction)
+        assertTrue(s.rocks.isEmpty())
+        assertTrue((1..14).none { x -> (1..14).any { y -> loc(d.t(x, y)).let { it == Dg.loc(Stomp.DEBRIS) || it == Dg.loc(Stomp.SHADOW) } } }, "rocks gone")
+        val drops = core.game.node.item.GroundItemManager.getItems().filter { it.isActive && it.dropper == null && d.map.roomAt(it.location) == npc.room } // but for a journal, by the ladder
+        assertTrue((0..15).any { x -> (0..15).any { y -> d.t(x, y).let { core.game.world.map.RegionManager.getObject(it.x, it.y, 0, Dg.loc(49696, Theme.FURNISHED)) != null } } }, "the ladder")
+        assertTrue(drops.isNotEmpty()); assertEquals(setOf(d.t(7, 7)), drops.map { it.location }.toSet(), "on the floor before him")
+        TestUtils.advanceTicks(40, false)
+        assertTrue(body.isActive, "he lies there for good")
+        assertEquals(Dg.seq(13461), body.animator.animation.id)
+    }
+
+    /** A player's own fight with him from beginning to end: their blows, the crystals off the floor and the lodestones by their Charge. */
+    @Test fun stomp_can_be_killed_by_one_player_in_every_turn_of_his_room() {
+        for (turns in 0..3) withStomp("kill$turns", turns = turns) { ps, d, s ->
+            val p = ps[0]; val npc = s.npc
+            for (k in listOf(Skills.ATTACK, Skills.STRENGTH)) { p.skills.setStaticLevel(k, 99); p.skills.setLevel(k, 99) }
+            npc.skills.setLevel(Skills.DEFENCE, 1)
+            npc.isAggressive = true
+            d.put(p to (7 to 8))
+            var ticks = 0; val lit = HashSet<Int>()
+            while (npc.isActive && ticks++ < 3000) {
+                p.skills.lifepoints = 5000
+                if (npc.skills.lifepoints > 0 && s.invulnerable) {
+                    val crystal = Dg.obj(Stomp.CRYSTALS[s.colour]); lit += s.stage
+                    core.game.node.item.GroundItemManager.getItems().firstOrNull { it.id == crystal && it.isActive && d.map.roomAt(it.location) == npc.room }?.let {
+                        p.location = it.location; p.pulseManager.clear()
+                        core.game.global.action.PickupHandler.take(p, it)
+                    }
+                    if (p.inventory.contains(crystal, 1)) (0..1).firstOrNull { !s.charged[it] }?.let { i ->
+                        p.location = d.t(if (i == 0) 5 else 10, 9)
+                        val stone = core.game.world.map.RegionManager.getObject(s.lodestones()[i])!!
+                        assertTrue(core.game.interaction.InteractionListeners.run(stone.id, core.game.interaction.IntType.SCENERY, "charge", p, stone))
+                    }
+                } else if (npc.skills.lifepoints > 0 && !p.properties.combatPulse.isAttacking) { p.location = d.t(7, 8); p.attack(npc) }
+                TestUtils.advanceTicks(1, false)
+            }
+            assertFalse(npc.isActive, "turned $turns: third ${s.stage}, ${npc.skills.lifepoints} left after $ticks ticks")
+            assertEquals(3, s.stage); assertEquals(setOf(0, 1, 2), lit)
+            println("Stomp killed in $ticks ticks, turned $turns: ${s.done}")
+        }
+    }
+
+    @Test fun nothing_but_the_lodestones_takes_stomp_s_last_life_point() = withStomp("last") { ps, _, s ->
+        s.npc.impactHandler.manualHit(ps[0], 5000, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        assertEquals(1, s.npc.skills.lifepoints)
+        TestUtils.advanceTicks(2, false)
+        assertTrue(s.invulnerable); assertEquals(1, s.npc.skills.lifepoints); assertEquals(0, s.stage, "it is still the first third he must lose")
+    }
+
+    @Test fun stomp_s_rocks_fall_where_the_shadows_lay_and_spare_the_square_of_whoever_they_hit() = withStomp("rocks", mates = 2) { ps, d, s ->
+        val (p, q, r) = ps
+        d.put(p to (7 to 1), q to (8 to 1), r to (6 to 1))
+        down(s)
+        val b = d.map.roomBase(s.npc.room)
+        fun all(id: Int) = (0..15).flatMap { x -> (0..15).map { y -> b.transform(x, y, 0) } }.filter { loc(it) == Dg.loc(id) }
+        val shown = all(Stomp.SHADOW)
+        assertEquals(Stomp.ROCKS + 2, shown.size, "a shadow for each rock and crystal")
+        TestUtils.advanceTicks(Stomp.CRYSTALS_LAND, false)
+        val rocks = all(Stomp.SHADOW); assertEquals(Stomp.ROCKS, rocks.size)
+        p.properties.teleportLocation = rocks[0]; q.properties.teleportLocation = rocks[1]
+        assertTrue(q.prayer.toggle(missiles))
+        TestUtils.advanceTicks(Stomp.ROCKS_DROP - Stomp.CRYSTALS_LAND, false)
+        assertEquals(rocks.toSet(), all(Stomp.DEBRIS).toSet()); assertEquals(0, all(Stomp.SHADOW).size)
+        TestUtils.advanceTicks(Stomp.ROCKS_LAND - Stomp.ROCKS_DROP - 1, false)
+        assertEquals(listOf(5000, 5000, 5000), ps.map { it.skills.lifepoints }, "still in the air")
+        TestUtils.advanceTicks(2, false)
+        assertEquals(listOf(99 / 4, 99 / 8, 0), ps.map { 5000 - it.skills.lifepoints }, "a quarter, half of that behind Protect from Missiles")
+        assertEquals(rocks.drop(2).toSet(), s.rocks); assertEquals(s.rocks, all(Stomp.DEBRIS).toSet(), "their squares are clear")
+        // his stones break some, and only some, each time
+        TestUtils.advanceTicks(Stomp.STANCE, false); s.npc.properties.combatPulse.stop(); TestUtils.advanceTicks(4, false)
+        val n = s.rocks.size
+        if (n == Stomp.ROCKS - 2) { s.stones(); TestUtils.advanceTicks(3, false); s.npc.properties.combatPulse.stop(); assertTrue(n - s.rocks.size in 6..8, "$n to ${s.rocks.size}") }
+        assertEquals(s.rocks, all(Stomp.DEBRIS).toSet())
+    }
+
+    @Test fun a_pickaxe_clears_stomp_s_rocks() = withStomp("mine") { ps, d, s ->
+        val p = ps[0]
+        d.put(p to (7 to 1)); down(s)
+        TestUtils.advanceTicks(Stomp.ROCKS_LAND + 1, false)
+        val l = s.rocks.first()
+        val rock = core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, type = 10)!!
+        assertEquals("Mine", rock.definition.options[0], "Jagex's option of 2012")
+        fun mine() = core.game.interaction.InteractionListeners.run(rock.id, core.game.interaction.IntType.SCENERY, "mine", p, rock)
+        mine(); TestUtils.advanceTicks(5, false)
+        assertTrue(l in s.rocks, "not without a pickaxe")
+        p.inventory.add(Item(Dg.obj(16295), 1)); mine()
+        repeat(12) { if (l in s.rocks) TestUtils.advanceTicks(1, false) }
+        assertFalse(l in s.rocks); assertNotEquals(rock.id, loc(l))
+    }
+
+    @Test fun stomp_s_slow_stone_hurts_all_within_a_square_of_where_it_was_thrown() = withStomp("slow", mates = 3) { ps, d, s ->
+        val (p, q, r, t) = ps
+        d.put(p to (6 to 5), q to (7 to 6), r to (8 to 5), t to (6 to 4))
+        assertTrue(t.prayer.toggle(missiles))
+        s.npc.properties.combatPulse.stop()
+        s.slowStone(p)
+        TestUtils.advanceTicks(Stomp.SLOW_FLIGHT - 1, false); s.npc.properties.combatPulse.stop()
+        assertEquals(listOf(5000, 5000, 5000, 5000), ps.map { it.skills.lifepoints }, "still in the air")
+        TestUtils.advanceTicks(2, false)
+        assertEquals(listOf(24, 24, 0, 12), ps.map { 5000 - it.skills.lifepoints }, "on it, a square off, two squares off, and praying")
+        // whoever walks two squares off is out of its way
+        for (x in ps) x.skills.lifepoints = 5000
+        d.put(q to (13 to 1), r to (12 to 1), t to (2 to 1))
+        s.npc.properties.combatPulse.stop(); TestUtils.advanceTicks(4, false); for (x in ps) x.skills.lifepoints = 5000
+        s.slowStone(p); core.api.forceWalk(p, d.t(6, 3), "")
+        TestUtils.advanceTicks(Stomp.SLOW_FLIGHT + 2, false)
+        assertEquals(5000, p.skills.lifepoints)
+    }
+
+    @Test fun protection_prayers_stop_stomp_s_blows_but_for_half_of_them_in_his_last_third() = withStomp("pray") { ps, d, s ->
+        val p = ps[0]
+        p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setStaticLevel(Skills.MAGIC, 1)
+        for (third in 0..2) {
+            for ((prayer, blow) in listOf(missiles to { s.stones() }, PrayerType.PROTECT_FROM_MAGIC to { s.ball(p) })) {
+                fun hurt(): Int = (1..30).maxOf {
+                    p.skills.lifepoints = 5000; p.skills.prayerPoints = 70.0
+                    blow(); TestUtils.advanceTicks(4, false); s.npc.properties.combatPulse.stop()
+                    5000 - p.skills.lifepoints
+                }
+                d.put(p to (7 to 2))
+                assertTrue(hurt() in s.most / 2 + 1..s.most, "third $third, unprayed")
+                assertTrue(p.prayer.toggle(prayer))
+                val got = hurt()
+                assertTrue(if (third < 2) got == 0 else got in 1..s.most / 2, "third $third, prayed: $got of ${s.most}")
+                p.prayer.reset()
+            }
+            // his claw, by the swing itself
+            d.put(p to (7 to 8))
+            p.prayer.toggle(melee)
+            val claws = ArrayList<Int>()
+            repeat(400) {
+                if (claws.size >= 40) return@repeat
+                p.skills.prayerPoints = 70.0
+                val state = BattleState(s.npc, p)
+                if (s.handler.swing(s.npc, p, state) < 0) return@repeat
+                s.handler.adjustBattleState(s.npc, p, state); claws += state.estimatedHit.coerceAtLeast(0)
+            }
+            assertEquals(40, claws.size)
+            assertTrue(if (third < 2) claws.max() == 0 else claws.max() in 1..s.most / 2, "third $third, claw: ${claws.max()} of ${s.most}")
+            p.prayer.reset(); TestUtils.advanceTicks(5, false); s.npc.properties.combatPulse.stop()
+            if (third < 2) { down(s); through(s, p); s.npc.properties.combatPulse.stop() }
+        }
+    }
+
+    @Test fun stomp_s_numbers_are_the_wiki_s_and_jagex_s() = withStomp("num") { ps, d, _ ->
+        val npcs = (9782..9841).map { core.game.node.entity.npc.NPC(Dg.npc(it), ps[0].location).also { n -> n.init(); n.clear() } }
+        val life = npcs.associate { it.definition.combatLevel to it.skills.maximumLifepoints }
+        assertEquals(15, life.size); assertEquals(listOf(188, 294), listOf(88, 122).map { life[it] })
+        assertEquals(13, Stomp.most(122))
+        assertEquals(life.toSortedMap().values.toList(), life.values.sorted(), "more with each level")
+        for (n in npcs) {
+            assertEquals(4, n.properties.attackSpeed); assertEquals(4, n.size()); assertTrue(n.isPoisonImmune)
+            assertEquals(listOf(13448, 13447, 13459).map { Dg.seq(it) }, n.properties.run { listOf(attackAnimation, defenceAnimation, deathAnimation) }.map { it.id }, "claw, block and fall")
+        }
+        assertTrue(Smuggler.advice(d)!!.startsWith("Stomp is an enormous behemoth."))
     }
 
     @Test fun har_lakk_s_miasma_portal_poisons_and_his_death_cures_it() = withBoss(Boss.HARLAKK_THE_RIFTSPLITTER, "harlakk") { p, _, f ->

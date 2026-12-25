@@ -143,8 +143,11 @@ internal class IdPins(private val file: Path) {
  */
 val RIG_BASES = setOf(0)
 
-/** 601's npcs that keep the sound they make as they stand (opcode 134), its id 634's own (rs634/synth): Shadow-forger Ihlakhizan's 8871. */
-val AMBIENT_601 = 10143..10156
+/** 601's npcs that keep the sound they make as they stand (opcode 134), its id 634's own (rs634/synth): Shadow-forger Ihlakhizan's 8871, Stomp's 8883. */
+val AMBIENT_601: Set<Int> = ((10143..10156) + (9782..9841)).toSet()
+
+/** First options Jagex gave 601's locs in a later build, by 601's loc: the debris Stomp brings down can be mined in build 727 (OpenRS2 cache 309, 2012) and on. */
+val LATER_OPTIONS_601: Map<Int, String> = mapOf(49268 to "Mine")
 
 /**
  * 575's loc opcode 107 (a map element) to 530's map function (opcode 60), read off the locs both games have with one
@@ -648,6 +651,7 @@ internal class Rs575Porter(
         if (!copy) locs[l]?.let { return it }
         var ops = locOps(l, ids)
         if (solid) ops = ops.filter { it.first != 74 }
+        if (build == 601) LATER_OPTIONS_601[l]?.let { ops = ops.filter { it.first != 30 } + (30 to (it.toByteArray(Charsets.ISO_8859_1) + 0)) }
         if (options != null) ops = ops.filter { it.first !in 30..34 } + options.mapIndexedNotNull { i, o -> o?.let { (30 + i) to (it.toByteArray(Charsets.ISO_8859_1) + 0) } }
         if (name != null) ops = ops.map { if (it.first == 2) 2 to (name.toByteArray(Charsets.ISO_8859_1) + 0) else it }
         if (fixed == null && l <= RS530_LAST.LOC) ours(LOCS, l ushr 8, l and 0xff)?.let {

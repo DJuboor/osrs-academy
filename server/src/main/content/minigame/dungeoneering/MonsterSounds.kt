@@ -78,7 +78,8 @@ object MonsterSounds {
         "Shadow-Forger Ihlakhizan" to s(8872, 8869, 8864), // his own, 634's, which his animations carry: his sweep's, his block's and his fall's
         "Bal'lak the Pummeller" to s(9089, 9108, 9094), // To'Kash's, 634's: the two move alike, and share every sound their animations carry
         "Rammernaut" to s(9172, 9170, 9169), // his own, 634's, which his animations carry: his swing's, his block's and his fall's
-        "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
+        "Stomp" to s(8901, S.GOLEM_HIT_476, 8893), // his own, 634's, which his animations carry: his claw's and his fall's; his block has none, and nothing tells of one (the golem's, ours)
+        "Har'Lakk the Riftsplitter" to DEMON,
         "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,
         "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,
         "Runebound behemoth" to GOLEM, "Gravecreeper" to ZOMBIE, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,

@@ -107,7 +107,7 @@ object Smuggler {
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
-     * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's and the Rammernaut's in his words (the wiki's transcripts); no capture
+     * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's and Stomp's in his words (the wiki's transcripts); no capture
      * holds the others'.
      */
     fun advice(d: Dungeon): String? {
@@ -138,6 +138,8 @@ object Smuggler {
             Boss.RAMMERNAUT -> "Rammernaut is a brutish human. He carries a huge maul and only uses melee attacks, giving magic users the advantage if they take him on. " +
                 "He's known to get very angry if the gods try to influence the outcome of his fights. " +
                 "If he gets enraged, he'll look to charge down his opponents. Best you try to get him to run into a wall whenever he charges blindly."
+            Boss.STOMP -> "Stomp is an enormous behemoth. Not all of him can fit through the portal to our realm. As he takes damage, you'll find that the lodestones powering the portal will turn on. " +
+                "If you take the associated stones from the floor and put them into the lodestones, the portal will weaken. Do this enough times and... well, you'll see."
             else -> null
         }
     }

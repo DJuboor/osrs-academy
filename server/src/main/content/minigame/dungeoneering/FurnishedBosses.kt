@@ -13,7 +13,9 @@ import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.impl.Projectile
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
@@ -379,97 +381,237 @@ class Rammernaut(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Stomp (wiki): stands still with three bars of life points and fights in melee and ranged (rocks thrown at all), adding
- * a single-target magic ball below two thirds and a slow stone landing on a target's square below a third. Each third
- * taken, it turns invulnerable and spits out two crystals while rocks fall where shadows lie; put both crystals in the
- * two lodestones before the rocks stop and a bar is gone, else it heals a third. Ours (the fan server's): the stance
- * lasts 37 ticks, eleven shadows, the rocks fall three ticks in and hit up to 80% of life points, the stone a quarter;
- * the crystal colour is one of three at random.
+ * Stomp, as he was from 2010 to 2012: the wiki's revisions of those years, Tip.It's, RuneHQ's, Sonic's and other guides, Jagex's
+ * files of builds 601 to 727 and patch notes, the wiki's pictures, and two bots of the live game (the package's README has each
+ * source). He is stuck in his portal in the middle of the far wall, a lodestone on either side: his model holds the wall round
+ * him, so he never turns. An attack every four ticks: a claw at whoever is beside him, or stones thrown at everyone in the
+ * room, which break fallen rocks; below two thirds of his life points also a ball of magic from his mouth, at one; below a
+ * third also a slow stone at the square one stands on, a quarter of the life points of whoever is within a square of it as it
+ * lands. Protection prayers stop his claw, stones and ball, but in the last third only half of each.
+ * As each third is gone he throws back his head and lights the ceiling: nothing hurts him and he does not attack. Shadows show
+ * where things will fall: two crystals first, then rocks, a quarter of the life points of whoever still stands under one (that
+ * square stays clear). Protect from Missiles halves both kinds of stone. Both crystals in the two lodestones before the light
+ * goes and the third stays gone, the third time for good; else he takes it back, and a crystal picked up works the next time.
+ * The first third's are blue, the second's green and the last's red. The rocks lie about till he breaks them, or anyone with a
+ * pickaxe does (Jagex, by April 2012). Dead, he lies where the portal shut on him.
+ * Ours: how often each attack comes (the slow stone one in ten, the fan server's), the slow stone's four ticks in the air, the
+ * 27 ticks of light (a fan server's; the guides say from ten to fifteen seconds), eleven rocks and six to eight broken at a
+ * time, the most he hits but at level 122.
  */
 class Stomp(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13448)))
-    /** Bars gone (3: dead). */
+    enum class Attack { CLAW, STONES, BALL, SLOW_STONE }
+    /** How often he has done each. */
+    val done = EnumMap<Attack, Int>(Attack::class.java)
+    /** His most, by claw, stones or ball. */
+    val most = most(npc.definition.combatLevel)
+
+    override val handler = object : MultiSwingHandler(false, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13448))) {
+        /** Anyone in his room: he cannot follow, and his wall and the furniture stop none of his. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            if (dungeon.map.roomAt(victim.location) != npc.room) return InteractionType.NO_INTERACT
+            type = CombatStyle.RANGE // left at melee by a claw, he would want to walk up to the next
+            return isAttackable(entity, victim)
+        }
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val pulse = npc.properties.combatPulse
+            val p = victim as? Player
+            val attack = if (p != null) pick(p) else if (inMelee(victim!!)) Attack.CLAW else Attack.STONES
+            if (attack == Attack.CLAW) { done.merge(attack, 1, Int::plus); return super.swing(entity, victim, state) }
+            // in the swing's place, here: by his own tick he has always swung
+            pulse.setNextAttack(npc.properties.attackSpeed)
+            pulse.setCombatFlags(victim)
+            when (attack) {
+                Attack.BALL -> ball(p!!)
+                Attack.SLOW_STONE -> slowStone(p!!)
+                else -> stones()
+            }
+            return -1
+        }
+    }
+
+    private fun pick(p: Player): Attack = when {
+        stage == 2 && RandomFunction.random(SLOW_IN) == 0 -> Attack.SLOW_STONE
+        inMelee(p) && RandomFunction.random(2) == 0 -> Attack.CLAW
+        stage >= 1 && RandomFunction.random(2) == 0 -> Attack.BALL
+        else -> Attack.STONES
+    }
+
+    /** Thirds gone for good (3: dead). */
     var stage = 0; private set
-    /** Ticks of the invulnerable stance left. */
-    var stance = 0; private set
-    var colour = 0; private set
+    /** The tick he took his stance, or -1 while he fights. */
+    private var stoodAt = -1
+    val invulnerable: Boolean get() = stoodAt >= 0
+    /** Which of [CRYSTALS] his lodestones take in this third. */
+    val colour: Int get() = COLOURS[minOf(stage, 2)]
     val charged = BooleanArray(2)
-    val shadows = ArrayList<Location>()
+    /** Where rocks and crystals are about to fall. */
+    private val shadows = ArrayList<Location>()
+    private val crystalSpots = ArrayList<Location>()
+    /** The crystals nobody has picked up. */
     private val crystals = ArrayList<GroundItem>()
+    /** The fallen rocks, by their tile; and those on their way down. */
+    val rocks = HashSet<Location>()
+    val falling = HashSet<Location>()
+    /** Set as the portal shuts: nothing else kills him. */
+    private var ending = false
+    private var foe: Player? = null
 
     /** The lodestones' tiles (the template's 5, 10 and 10, 10: its two idle ones). */
     private val lodestones = ArrayList<Location>()
 
     override fun spawned() {
         npc.isWalks = false; npc.setNeverWalks(true)
-        val front = dungeon.map.tile(npc.room, 7, 2)
-        npc.direction = core.game.world.map.Direction.getDirection(dungeon.map.tile(npc.room, 7, 10), front)
-        npc.face(null)
-        npc.faceLocation(front)
+        // set, not faced: turned to face a tile he would stand a little askew, and the wall in his model with him
+        npc.direction = Direction.getDirection(dungeon.map.tile(npc.room, 7, 10), dungeon.map.tile(npc.room, 7, 2))
         lodestones += listOf(IDLE, IDLE + 1).mapNotNull { id -> FurnishedBosses.find(this, listOf(id)).firstOrNull()?.location }
     }
 
-    fun lodestone(i: Int): Location = lodestones[i]
     fun lodestones(): List<Location> = lodestones
 
-    override fun hit(state: BattleState) {
-        val lp = npc.skills.lifepoints
-        if (stance > 0) { state.neutralizeHits(); return }
-        // only the last bar's lodestones kill it
-        if (state.estimatedHit >= lp) state.estimatedHit = lp - 1
-        if (state.secondaryHit > 0) state.secondaryHit = 0
-    }
-
-    override fun tick(): Boolean {
-        if (stance > 0) { stanceTick(); return true }
-        val lp = npc.skills.lifepoints; val max = npc.skills.maximumLifepoints
-        if (lp <= 1 || lp * 3 <= max * (2 - stage)) { stand(); return true }
-        if (!specialDue(4..6)) return false
-        val t = target() ?: return false
-        when (RandomFunction.random(if (stage == 0) 2 else 3)) {
-            0 -> rocks()
-            1 -> if (stage >= 1) ball(t) else rocks()
-            else -> if (stage >= 2 && RandomFunction.random(3) == 0) stone(t) else ball(t)
-        }
+    override fun attackable(by: Entity, message: Boolean): Boolean {
+        if (!invulnerable) return true
+        if (message && by is Player) sendMessage(by, "Stomp is currently invulnerable!")
         return false
     }
 
-    fun rocks() {
+    override fun hit(state: BattleState) { if (invulnerable) state.neutralizeHits() }
+
+    /** Nothing while he stands guard, and never his last life point: only his lodestones take that. */
+    override fun takes(hit: Int, state: BattleState?): Int = when {
+        ending || hit <= 0 -> hit
+        invulnerable -> 0
+        else -> minOf(hit, npc.skills.lifepoints - 1)
+    }
+
+    override fun formatHit(state: BattleState, hit: Double): Double = if (stage == 2) WarpedBosses.through(state, hit, CombatStyle.MELEE, 0.5) else hit
+
+    override fun tick(): Boolean {
+        if (invulnerable) { stand(getWorldTicks() - stoodAt); return true }
+        val lp = npc.skills.lifepoints
+        if (lp <= 1 || lp * 3 <= npc.skills.maximumLifepoints * (2 - stage)) { stand(); return true }
+        return false
+    }
+
+    /** What [style] takes from [p]: by the usual rolls, none through its protection prayer, half in his last third. */
+    private fun roll(p: Player, style: CombatStyle): Int {
+        val hit = if (style.swingHandler.isAccurateImpact(npc, p, style)) CombatSwingHandler.rollHit(most) else 0
+        return if (!p.hasProtectionPrayer(style)) hit else if (stage == 2) hit / 2 else 0
+    }
+
+    /** A quarter of [p]'s life points, whatever they wear; half that behind Protect from Missiles. */
+    private fun crush(p: Player) =
+        p.impactHandler.manualHit(npc, maxOf(1, p.skills.maximumLifepoints / if (p.hasProtectionPrayer(CombatStyle.RANGE)) 8 else 4), HitsplatType.NORMAL)
+
+    /** [then] in [ticks], if he lives. */
+    private fun after(ticks: Int, then: () -> Unit) = runWorldTask(ticks) { if (npc.isActive && npc.skills.lifepoints > 0) then() }
+
+    /** Stones at everyone in the room; they break some of the rocks lying about. */
+    fun stones() {
+        done.merge(Attack.STONES, 1, Int::plus)
         animate(npc, Bosses.anim(13449)); npc.graphics(Bosses.gfx(2401))
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2402), 16, 16, 41, 71).send()
-            runWorldTask(1) { p.graphics(Bosses.gfx(2403)) }
-            AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p))
+            val flight = 45 + 5 * Bosses.gap(npc, p.location)
+            Projectile.create(npc, p, Dg.spot(2402), 16, 16, 41, flight).send()
+            val hit = roll(p, CombatStyle.RANGE)
+            after(flight / 30) { if (p in party()) { p.graphics(Bosses.gfx(2403)); p.impactHandler.handleImpact(npc, hit, CombatStyle.RANGE) } }
+        }
+        after(2) { rocks.shuffled().take(BREAKS.random()).forEach { clear(it) } }
+    }
+
+    /** A ball of magic at [t]. */
+    fun ball(t: Player) {
+        done.merge(Attack.BALL, 1, Int::plus)
+        animate(npc, Bosses.anim(13450)); npc.graphics(Bosses.gfx(2404))
+        val flight = 65 + 5 * Bosses.gap(npc, t.location)
+        Projectile.create(npc, t, Dg.spot(2405), 30, 16, 41, flight).send()
+        val hit = roll(t, CombatStyle.MAGIC)
+        after(flight / 30) { if (t in party()) { t.graphics(Bosses.gfx(2406)); t.impactHandler.handleImpact(npc, hit, CombatStyle.MAGIC) } }
+    }
+
+    /** A slow stone at the square [t] stands on now: it hurts whoever is within a square of it as it lands. */
+    fun slowStone(t: Player) {
+        done.merge(Attack.SLOW_STONE, 1, Int::plus)
+        val at = t.location
+        animate(npc, Bosses.anim(13449)); npc.graphics(Bosses.gfx(2401))
+        Projectile.create(npc.centerLocation, at, Dg.spot(2402), 16, 0, 41, 30 * SLOW_FLIGHT, 5, npc.size() shl 5).send()
+        after(SLOW_FLIGHT) {
+            sendGraphics(Bosses.gfx(2403), at)
+            for (p in party()) if (AbandonedBosses.near(p.location, at, 1)) crush(p)
         }
     }
 
-    fun ball(t: Player) {
-        animate(npc, Bosses.anim(13450)); npc.graphics(Bosses.gfx(2404))
-        Projectile.create(npc, t, Dg.spot(2405), 30, 16, 41, 65).send()
-        runWorldTask(2) { t.graphics(Bosses.gfx(2406)) }
-        AbandonedBosses.strike(this, t, CombatStyle.MAGIC, max(CombatStyle.MAGIC, t), 2)
-    }
-
-    /** The slow stone on [t]'s square: a quarter of the life points of whoever stands there as it lands. */
-    fun stone(t: Player) {
-        val at = t.location
-        sendGraphics(Bosses.gfx(2400), at)
-        runTask(npc, 4) { for (p in party()) if (p.location == at) p.impactHandler.manualHit(npc, p.skills.maximumLifepoints / 4, HitsplatType.NORMAL) }
-    }
-
-    /** The defensive stance: lodestones open, crystals out, shadows down. */
+    /** A third is gone: he stands guard, his lodestones light up, and shadows show what will fall. */
     fun stand() {
+        foe = target()
+        npc.properties.isRetaliating = false // what still lands does not turn him from it
         stopFighting()
-        stance = STANCE
-        colour = RandomFunction.random(3)
-        animate(npc, Bosses.anim(13451))
+        stoodAt = getWorldTicks()
+        animate(npc, Bosses.anim(13451)); npc.graphics(Bosses.gfx(2407))
         for (p in party()) sendMessage(p, "Stomp enters a defensive stance. It is currently invulnerable, but no longer protecting the portal's lodestones!")
         charged.fill(false)
         for (i in 0..1) setLodestone(i, CHARGE + 2 * colour + i)
-        val free = FurnishedBosses.free(this, 3, 12).shuffled()
-        shadows.clear()
-        free.take(11).forEach { SceneryBuilder.add(Scenery(Dg.loc(SHADOW), it, 22, 0), FALL); shadows += it }
-        free.drop(11).take(2).forEach { crystals += DungeonDrops.place(Dg.obj(CRYSTALS[colour]), 1, it) }
+        val spots = FurnishedBosses.free(this, 2, 13).filter { it !in rocks }.shuffled()
+        crystalSpots += spots.take(2)
+        shadows += spots.drop(2).take(ROCKS)
+        for (l in crystalSpots + shadows) SceneryBuilder.add(Scenery(Dg.loc(SHADOW), l, 10, 0))
+    }
+
+    /** [n] ticks into his stance. */
+    private fun stand(n: Int) {
+        stopFighting()
+        when (n) {
+            CRYSTALS_LAND -> {
+                for (l in crystalSpots) { clear(l); crystals += DungeonDrops.place(Dg.obj(CRYSTALS[colour]), 1, l) }
+                crystalSpots.clear()
+            }
+            ROCKS_DROP -> { // the rock's own animation drops it from the ceiling, to land three ticks on
+                for (l in shadows) RegionManager.getObject(l.x, l.y, l.z, type = 10)?.let { SceneryBuilder.replace(it, Scenery(Dg.loc(DEBRIS), l, 10, 0)) }
+                falling += shadows; shadows.clear()
+            }
+            ROCKS_LAND -> {
+                for (p in party()) if (p.location in falling) { crush(p); falling.remove(p.location); clear(p.location) }
+                rocks += falling; falling.clear()
+            }
+        }
+        if (n >= STANCE) end()
+    }
+
+    private fun end() {
+        stoodAt = -1
+        npc.properties.isRetaliating = true
+        for (i in 0..1) setLodestone(i, IDLE + i)
+        crystals.forEach { if (it.isActive) GroundItemManager.destroy(it) }
+        crystals.clear()
+        if (charged.all { it }) {
+            stage++
+            party().forEach { sendMessage(it, "The portal weakens, harming Stomp!") }
+            if (stage >= 3) {
+                ending = true
+                npc.impactHandler.manualHit(foe?.takeIf { it in party() } ?: party().firstOrNull() ?: npc, npc.skills.lifepoints, HitsplatType.NORMAL)
+                return
+            }
+        } else heal(npc, npc.skills.maximumLifepoints / 3)
+        foe?.takeIf { it in party() }?.let { npc.attack(it) }
+        foe = null
+    }
+
+    /** Takes away the shadow or rock on [l]. */
+    private fun clear(l: Location) {
+        rocks.remove(l)
+        RegionManager.getObject(l.x, l.y, l.z, type = 10)?.takeIf { it.id == Dg.loc(DEBRIS) || it.id == Dg.loc(SHADOW) }?.let { SceneryBuilder.remove(it) }
+    }
+
+    /** [p] mines the rock on [l] away. */
+    fun mine(p: Player, l: Location) {
+        if (l !in rocks) return
+        val t = GatherTool.PICKAXE.best(p) ?: run { sendMessage(p, "You do not have a pickaxe or do not have the required level to use the pickaxe."); return }
+        animate(p, Dg.seq(GatherTool.PICKAXE.seq601 + t))
+        lock(p, MINING)
+        after(MINING) { if (l in rocks) clear(l) }
     }
 
     private fun setLodestone(i: Int, id601: Int) {
@@ -480,70 +622,75 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
 
     /** [p] puts a crystal in lodestone [i]. */
     fun charge(p: Player, i: Int) {
-        if (stance <= 1 || charged[i]) return
+        if (!invulnerable || charged[i]) return
         val crystal = Dg.obj(CRYSTALS[colour])
         if (!removeItem(p, crystal)) {
             sendMessage(p, "You need a ${getItemName(crystal).lowercase()} to activate this lodestone."); return
         }
-        animate(p, 833)
+        animate(p, PLACES)
         charged[i] = true
         setLodestone(i, POWERED[colour])
         sendMessage(p, "You place the crystal into the device and it powers up.")
         if (charged.all { it }) party().forEach { sendMessage(it, "The lodestone has been fully activated.") }
     }
 
-    /** Cover lasts only as long as a real debris object lies between the portal and this tile. */
-    internal fun sheltered(at: Location): Boolean {
-        val from = npc.centerLocation
-        val dx = at.x - from.x
-        val dy = at.y - from.y
-        val steps = maxOf(abs(dx), abs(dy))
-        for (i in 1 until steps) {
-            val x = from.x + Math.round(i * dx.toDouble() / steps).toInt()
-            val y = from.y + Math.round(i * dy.toDouble() / steps).toInt()
-            if (RegionManager.getObject(x, y, at.z, Dg.loc(DEBRIS)) != null) return true
-        }
-        return false
-    }
-
-    private fun stanceTick() {
-        val elapsed = STANCE - stance + 1
-        if (elapsed == FALL) {
-            party().forEach { sendMessage(it, "Take cover behind fallen rocks before Stomp fires!") }
-            for (s in shadows) {
-                SceneryBuilder.add(Scenery(Dg.loc(DEBRIS), s, 10, 0), 50)
-                for (p in party()) if (p.location == s) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints * 8 / 10), HitsplatType.NORMAL)
-            }
-        }
-        if (elapsed == BEAM && !charged.all { it }) {
-            npc.graphics(Bosses.gfx(2407))
-            for (p in party()) {
-                if (sheltered(p.location)) sendMessage(p, "The fallen rocks shield you from Stomp's beam.")
-                else AbandonedBosses.strike(this, p, CombatStyle.MAGIC, max(CombatStyle.MAGIC, p))
-            }
-        }
-        if (--stance > 0) return
-        if (charged.all { it }) {
-            stage++
-            party().forEach { sendMessage(it, "The portal weakens, harming Stomp!") }
-            val max = npc.skills.maximumLifepoints
-            if (stage >= 3) npc.impactHandler.manualHit(party().firstOrNull() ?: npc, npc.skills.lifepoints, HitsplatType.NORMAL)
-            else npc.skills.lifepoints = minOf(npc.skills.lifepoints, max * (3 - stage) / 3)
-        } else heal(npc, npc.skills.maximumLifepoints / 3)
-        for (i in 0..1) setLodestone(i, IDLE + i)
+    override fun died() {
+        for (l in rocks + falling + shadows + crystalSpots) clear(l)
+        falling.clear(); shadows.clear(); crystalSpots.clear()
         crystals.forEach { if (it.isActive) GroundItemManager.destroy(it) }
         crystals.clear()
+        Body(npc).init()
+    }
+
+    /** On open floor before him: he lies in the wall. */
+    override fun dropsAt(l: Location): Location = dungeon.map.tile(npc.room, 7, 7)
+
+    /** What is left of him, for as long as the floor stands: the wall is in his model, and without it there would be a hole. */
+    class Body(of: NPC) : NPC(Dg.npc(BODY), of.location) {
+        private var age = 0
+        init { direction = of.direction; isWalks = false; setNeverWalks(true) }
+        override fun handleTickActions() {
+            // his fall, then again and again how he lies, for whoever comes in later
+            if (age == 0) animate(Bosses.anim(13460)) else if (age > FALLS && age % 5 == 0) animate(Bosses.anim(13461))
+            age++
+        }
     }
 
     companion object {
-        const val STANCE = 37
-        const val FALL = 3
-        const val BEAM = FALL + 6
+        /** Ticks from the start of his stance: its end, and what falls when. */
+        const val STANCE = 27
+        const val CRYSTALS_LAND = 2
+        const val ROCKS_DROP = 3
+        const val ROCKS_LAND = 6
+        const val ROCKS = 11
+        /** How many rocks each throw of his breaks (4 or 5 in 2010, more from 15 March 2011 on). */
+        private val BREAKS = 6..8
+        private const val SLOW_IN = 10
+        const val SLOW_FLIGHT = 4
+        private const val MINING = 3
+        /** A player puts a crystal in (a bot of the live game waits for it). */
+        private const val PLACES = 551
+        const val BODY = 9781
+        private const val FALLS = 17
         const val SHADOW = 49269; const val DEBRIS = 49268
         const val IDLE = 49270; const val CHARGE = 49274
         /** Red, green, blue: the crystals and the lodestones they power. */
         val CRYSTALS = listOf(15752, 15751, 15750)
         val POWERED = listOf(51099, 51601, 51647)
+        /** Each third's of those: blue, green, red. */
+        private val COLOURS = listOf(2, 1, 0)
+
+        /** Strength bonuses by combat level (Jagex's parameters 641, 643 and 965, the same for each style). */
+        private val BONUS = listOf(54 to 11, 59 to 12, 65 to 14, 75 to 17, 88 to 21, 104 to 25, 122 to 30, 143 to 36, 168 to 43, 195 to 50, 225 to 59, 258 to 68,
+            294 to 78, 333 to 88, 374 to 100)
+        /**
+         * His most by combat level: 13 at 122 (the wiki's 129 of the old life points, 2010 to 2012). The others, ours: his Strength bonus with
+         * a Strength that grows with his level as the Rammernaut's does, set by that one.
+         */
+        fun most(level: Int): Int {
+            val bonus = BONUS.last { it.first <= maxOf(level, 54) }.second
+            return ((48.0 + level * 0.325) * (bonus + 64) / 640).roundToInt()
+        }
     }
 }
 
@@ -928,6 +1075,10 @@ class FurnishedBossListeners : InteractionListener {
         on(Dg.locs((0 until 6).map { Stomp.CHARGE + it }), IntType.SCENERY, "charge") { p, node ->
             val s = fight(p, Stomp::class.java) ?: return@on true
             (0..1).firstOrNull { s.lodestones().getOrNull(it) == node.location }?.let { s.charge(p, it) }
+            true
+        }
+        on(Dg.locs(Stomp.DEBRIS), IntType.SCENERY, "mine") { p, node ->
+            fight(p, Stomp::class.java)?.mine(p, node.location)
             true
         }
     }
