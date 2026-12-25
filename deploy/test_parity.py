@@ -29,25 +29,87 @@ def fake(tmp, name, command):
 def test_parity_reuses_only_the_jar_from_matching_inputs(tmp_path):
     env = fake(tmp_path, "docker", """
 case "$1" in
-  image) echo "$IMAGE" ;;
-  run) echo build >> "$TMPDIR/builds"
-       echo jar > "$TMPDIR/target/server-1.0.0-jar-with-dependencies.jar" ;;
+  build) echo "$*" >> "$TMPDIR/builds"; echo sha256:built ;;
+  create) echo box ;;
+  cp) echo jar > "$4" ;;
+  rm) ;;
   *) exit 1 ;;
 esac
 """)
-    (tmp_path / "target").mkdir()
     cache = tmp_path / "cache"
 
-    def build(key, image):
-        subprocess.run(["bash", SHIP / "parity-jar.sh", tmp_path, cache, key], env=dict(env, IMAGE=image), check=True)
+    def build(key):
+        subprocess.run(["bash", SHIP / "parity-jar.sh", tmp_path, cache, key], env=env, check=True)
         assert (cache / "server.jar").read_text() == "jar\n"
         return len((tmp_path / "builds").read_text().splitlines())
 
-    assert build("one", "jdk") == build("one", "jdk") == 1
-    assert build("two", "jdk") == 2
-    assert build("two", "other") == 3
+    assert build("one") == build("one") == 1
+    assert build("two") == 2
     (cache / "server.jar").write_text("truncated")
-    assert build("two", "other") == 4
+    assert build("two") == 3
+    # the stage the ship's images compile in, so the sources compile once for both
+    assert all("--target build " in b and "deploy/docker/Dockerfile" in b for b in (tmp_path / "builds").read_text().splitlines())
+
+
+def test_the_tree_the_jar_is_built_from_is_the_images():
+    # Docker reuses a compile only for the same sources: what a ship's tree leaves out of server/src, the check's does too
+    left = lambda script: {w.strip("'") for w in (SHIP.parent / script).read_text().split() if w.startswith("':(exclude)server/src")}
+    assert left("stack.sh") == left("ship/parity.sh") == {":(exclude)server/src/test/kernel-golden"}
+
+
+@pytest.fixture
+def check(tmp_path):
+    """`check(*args, passes=..., rc=..., seeds=...)` runs parity.sh in a repository of its own, its host stood in for: (exit
+    code, output, what the host was asked to keep a pass by, or None where nothing was played)."""
+    here = tmp_path / "here"
+    for f in ("parity.sh", "parity-paths.sh", "parity-jar.sh", "parity-cases.sh"):
+        (here / "deploy/ship").mkdir(parents=True, exist_ok=True)
+        (here / "deploy/ship" / f).write_bytes((SHIP / f).read_bytes())
+    for f in ("server/src/main/platform/rl/Team.kt", "server/src/main/platform/rl/Seats.kt", "research/rl/kernel/lib.rs", "server/tools/cache/build.sh"):
+        (here / f).parent.mkdir(parents=True, exist_ok=True)
+        (here / f).write_text("#!/bin/sh\n")
+        (here / f).chmod(0o755)
+    git = lambda *a: subprocess.run(["git", "-c", "user.name=o", "-c", "user.email=o@x", *a], cwd=here, check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q"), git("add", "."), git("commit", "-q", "-m", "one")
+    fake(tmp_path, "uv", 'case "$*" in *"which dev") echo dev ;; *"get host") echo spark ;; *"get data_dir") echo /data ;; esac')
+    fake(tmp_path, "rsync", "")
+    fake(tmp_path, "ssh", r"""
+case "$*" in
+  *"/passes 2>"*) grep "^$(echo "$*" | sed "s/.*grep '^\([0-9a-f]*\) .*/\1/") " "$TMPDIR/passes" || true ;;
+  *"bash -s") cat > /dev/null; echo "$*" | sed "s/.*PASS='\([^']*\)'.*/\1/" > "$TMPDIR/played" ;;
+esac
+""")
+
+    def run(*args, **env):
+        played = tmp_path / "played"
+        played.unlink(missing_ok=True)
+        r = subprocess.run(["bash", "deploy/ship/parity.sh", *args], cwd=here, env=dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", TMPDIR=str(tmp_path), **env), capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr, played.read_text().strip() if played.exists() else None
+
+    run.git, run.here, run.passes = git, here, tmp_path / "passes"
+    return run
+
+
+def test_a_full_runs_pass_is_remembered_by_what_it_compared(check):
+    code, out, key = check("--remembered")
+    assert code == 0 and len(key) == 40, out
+    check.passes.write_text(f"{key} abc1234, 2026-01-01T00:00:00Z\n")
+    # the same content, in a commit that changes only what no fight reads: not played again
+    (check.here / "server/src/main/platform/rl/Seats.kt").write_text("other\n")
+    check.git("commit", "-aqm", "two")
+    code, out, played = check("--remembered")
+    assert code == 0 and played is None and "abc1234" in out, out
+    # asked for by hand it is played; and so it is when a fight's file, or the check itself, changes
+    assert check()[2] == key
+    for f in ("server/src/main/platform/rl/Team.kt", "deploy/ship/parity-cases.sh"):
+        (check.here / f).write_text((check.here / f).read_text() + "# more\n")
+        check.git("commit", "-aqm", f)
+        assert check("--remembered")[2] not in (None, key)
+
+
+@pytest.mark.parametrize("args,env", [(["jad"], {}), (["--room", "castle-wars"], {}), ([], {"PARITY_SEEDS": "2"})])
+def test_a_smaller_run_keeps_no_pass(check, args, env):
+    assert check(*args, **env)[2] == ""
 
 
 @pytest.mark.parametrize("bad", ["", "skip", "error"])

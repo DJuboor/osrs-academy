@@ -201,10 +201,10 @@ fi
 authors "$SHA"
 # the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
 # restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
-parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
+. deploy/ship/parity-paths.sh
 if [ "${PARITY:-}" = 0 ]; then echo "ship: PARITY=0: the kernel and engine check is skipped"
-elif [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(git diff --name-only "$last" "$SHA" -- $parity_paths)" ]; then
-  deploy/ship/parity.sh || { echo "ship: the Bench's fights differ in the kernel and on the engine (deploy/ship/parity.sh): fix them first"; exit 1; }
+elif [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(parity_moved "$last" "$SHA")" ]; then
+  deploy/ship/parity.sh --remembered || { echo "ship: the Bench's fights differ in the kernel and on the engine (deploy/ship/parity.sh): fix them first"; exit 1; }
 fi
 for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
 # the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
