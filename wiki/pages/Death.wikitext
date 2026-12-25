@@ -113,3 +113,4 @@ You wake up in [[Lumbridge]] at tile 3222, 3218, in front of the castle. After [
 * Monsters cannot follow you through a teleport, and in most places you can simply walk away; see [[Combat#Retreating]].
 
 [[Category:Academy pages]] [[Category:Combat]]
+<!--no facts-->

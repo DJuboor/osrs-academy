@@ -105,3 +105,4 @@ Construction 37, 30,000 coins; outdoors, under open sky.
 {{2009 article}}
 
 [[Category:Academy pages]] [[Category:Construction]]
+<!--no facts-->
