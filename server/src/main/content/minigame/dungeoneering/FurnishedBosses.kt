@@ -1,15 +1,21 @@
 package content.minigame.dungeoneering
 
+import content.skill.magic.BindSpell
+import content.skill.prayer.AncientCurses
 import core.api.*
+import core.game.interaction.Clocks
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
@@ -17,10 +23,15 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
+import org.rs09.consts.Sounds
+import java.util.EnumMap
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
@@ -48,88 +59,322 @@ object FurnishedBosses {
 }
 
 /**
- * Rammernaut (wiki): hits hard in melee; shouts "CHARGE!!!" and runs at a player, knocking whoever he reaches back six
- * squares and stunning them for five seconds with their prayers off for about ten, and lowering their Defence by one
- * with his next blow; run into a wall and he says "Oooof!" and stands dazed. Ours (the fan server's): a charge every
- * 18 to 30 ticks he fights, two tiles a tick; whoever he reaches takes up to 60% of their life points; the daze lasts
- * six ticks.
+ * The Rammernaut, by the wiki of 2010-04 to 2012-11 (its four attacks are 2010-07-07's to the end), the guides of those
+ * years, Jagex's files of 2010-13 and a clip of 2010-04-13 of his charge. Melee alone, a swing every six ticks (Jagex's npc
+ * parameter 14): his maul brought down (13703), which Protect from Melee stops; now and then one that looks the same and
+ * puts out protection prayers (13706, the same swing in 601's files but for the cry that opens it); and a spin that ends
+ * with the maul in the ground (13705), at everyone within two squares, that Protect from Melee stops and that lowers
+ * Defence by one if it hurts.
+ * "He's known to get very angry if the gods try to influence the outcome of his fights" (the Smuggler): against Protect
+ * from Melee he charges every 5 to 10 seconds, without it seldom. He shouts, turns, and runs two tiles a tick at where he
+ * last saw his target, looking up only now and then: too early a step aside and he follows, but one in good time sees him
+ * run into the wall, "Oooof!", and lie there for the eight ticks 13707 lasts. In a corner he has no room to turn and falls
+ * at once. Whoever he reaches, and anyone before him there, is flung up to six squares, straight back and facing him, hurt
+ * through prayer as they land, stunned for eight ticks (they can eat, not walk or fight) and without any prayer for
+ * sixteen; his next blow at them is the spin, through prayer, that lowers Defence whether or not it hurts. Binding spells
+ * do not hold him; the Stormbringer and the ring of kinship's Blaster do.
+ * Ours: how often each comes (a spin one in five and a charge one in ten without the prayer are the fan server's), how
+ * long the lookalike keeps protection prayers out, the charge's half of his most at least, how he steers.
  */
 class Rammernaut(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13701)))
+    enum class Move { SWING, BREAKER, SPIN, CRUSH, CHARGE }
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    /** His most, whatever he hits with. */
+    val most = most(npc.definition.combatLevel)
+
+    override val handler = object : MultiSwingHandler(false,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13703)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13706)),
+    ) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val p = victim as? Player ?: return super.swing(entity, victim, state)
+            val move = pick(p)
+            if (move == Move.SWING || move == Move.BREAKER) {
+                done.merge(move, 1, Int::plus)
+                next = attacks[if (move == Move.SWING) 0 else 1]
+                return super.swing(entity, victim, state)
+            }
+            // in the swing's place, here: by his own tick he has always swung
+            val pulse = npc.properties.combatPulse
+            pulse.setNextAttack(npc.properties.attackSpeed)
+            pulse.setCombatFlags(victim)
+            if (move == Move.CHARGE) charge(p) else spin(if (move == Move.CRUSH) p else null)
+            return -1
+        }
+
+        override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.impact(entity, victim, state)
+            if (current === attacks[1] && victim is Player) {
+                noProtection[victim] = getWorldTicks() + NO_PROTECTION
+                if (protections(victim).isNotEmpty()) sendMessage(victim, "Your prayers have been disabled.")
+                shutPrayers()
+            }
+        }
+    }
+
+    /** Players who may not pray, those who may not use protection prayers, and those stunned, each until which tick. */
     val noPrayer = HashMap<Player, Int>()
-    /** Who he charges and the way he runs, while he does. */
+    val noProtection = HashMap<Player, Int>()
+    private val stunned = HashMap<Player, Int>()
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    /** Who he charges, from his shout on. */
     var charging: Player? = null; private set
-    private var dx = 0; private var dy = 0
-    var dazedUntil = 0; private set
-    private var drainNext: Player? = null
+    private var runAt = 0
+    /** The way he runs, of [WAYS], and for how many ticks he has. */
+    private var way = 0
+    private var ran = 0
+    /** Where he last saw who he runs at. */
+    private var aim = npc.location
+    /** When he fights on: after his fall, or once whoever he reached has been flung. */
+    var busyUntil = 0; private set
+    private var foe: Player? = null
+    /** Who gets his follow-up, and until when. */
+    private var crushNext: Player? = null
+    private var crushBy = 0
+    private var chargeAt = 0
+    /** For how many ticks his target has kept out of his reach. */
+    private var apart = 0
+    private var unbindUntil = 0
     /** Whom he has reached, and whether he has run into a wall (the Daemonheim task "Nice to meet you, Wall"). */
     private val charged = HashSet<Player>()
     private var stunnedHimself = false
 
+    private fun pick(p: Player): Move = when {
+        crushNext == p -> Move.CRUSH
+        angry(p) || RandomFunction.random(CHARGE_IN) == 0 -> Move.CHARGE
+        RandomFunction.random(SPIN_IN) == 0 -> Move.SPIN
+        RandomFunction.random(BREAKER_IN) == 0 -> Move.BREAKER
+        else -> Move.SWING
+    }
+
+    private fun angry(p: Player) = getWorldTicks() >= chargeAt && p.hasProtectionPrayer(CombatStyle.MELEE)
+
     override fun tick(): Boolean {
-        FurnishedBosses.keepPrayersOff(noPrayer)
-        if (getWorldTicks() < dazedUntil) { stopFighting(); return true }
-        val t = charging
-        if (t != null) { step(t); return true }
+        val now = getWorldTicks()
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts)
+        acts.forEach { it.second() }
+        shutPrayers()
+        stunned.values.removeIf { now >= it }
+        for (p in stunned.keys) p.properties.combatPulse.stop()
+        if (now < unbindUntil) npc.locks.unlockMovement()
+        if (crushNext != null && now >= crushBy) crushNext = null
+        if (busyUntil > 0) {
+            if (now < busyUntil) { stopFighting(); return true }
+            busyUntil = 0
+            fightOn()
+            return false
+        }
+        charging?.let { stopFighting(); if (now >= runAt) run(it); return true }
         val v = target() ?: return false
-        if (drainNext == v && inMelee(v)) { drainNext = null; v.skills.updateLevel(Skills.DEFENCE, -1, 0) }
-        if (specialDue(18..30)) charge(v)
+        if (inMelee(v)) { apart = 0; return false }
+        apart++
+        val tries = apart % npc.properties.attackSpeed == 0 && RandomFunction.random(CHARGE_IN) == 0
+        if (crushNext != v && v in party() && (tries || (apart >= 2 && angry(v)))) charge(v)
         return charging != null
     }
 
-    /** Shouts and starts his run at [p]. */
+    /** Shouts, and in [WIND_UP] ticks he runs at [p]. */
     fun charge(p: Player) {
+        done.merge(Move.CHARGE, 1, Int::plus)
         npc.sendChat("CHAAAAAARGE!")
-        stopFighting()
-        charging = p
-        val c = npc.centerLocation
-        dx = (p.location.x - c.x).sign; dy = (p.location.y - c.y).sign
-        if (dx == 0 && dy == 0) dx = 1
-    }
-
-    /** Two tiles a tick along his line, until he reaches [t] or a wall. */
-    private fun step(t: Player) {
-        if (Bosses.gap(npc, t.location) <= 1) { hit(t); return }
-        val s = npc.size()
-        fun clear(l: Location) = (0 until s).all { i -> (0 until s).all { j -> l.transform(i, j, 0).let { dungeon.map.roomAt(it) == npc.room && RegionManager.getClippingFlag(it) == 0 } } }
-        val one = npc.location.transform(dx, dy, 0)
-        if (!clear(one)) { crash(); return }
-        val two = one.transform(dx, dy, 0)
-        val to = if (clear(two)) two else one
+        val now = getWorldTicks()
+        charging = p; foe = p
+        apart = 0; ran = 0
+        runAt = now + WIND_UP
+        chargeAt = now + CHARGE_EVERY.random()
+        npc.properties.isRetaliating = false // a hit does not turn him from it
         npc.walkingQueue.reset()
-        npc.walkingQueue.setRunning(true)
-        npc.walkingQueue.addPath(to.x, to.y)
+        npc.face(p)
     }
 
-    private fun hit(t: Player) {
-        charging = null
-        charged += t
-        animate(npc, Bosses.anim(13698))
-        t.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, t.skills.maximumLifepoints * 6 / 10)), HitsplatType.NORMAL)
-        stun(t, 8, false)
-        sendMessage(t, "You've been stunned.")
-        if (t.prayer.active.isNotEmpty()) sendMessage(t, "Your prayers have been disabled.")
-        noPrayer[t] = getWorldTicks() + 16
-        drainNext = t
-        var to = t.location
-        repeat(6) {
-            val n = to.transform(dx, dy, 0)
-            if (dungeon.map.roomAt(n) != npc.room || RegionManager.getClippingFlag(n) != 0) return@repeat
-            to = n
+    private fun fightOn() {
+        npc.properties.isRetaliating = true
+        foe?.takeIf { it in party() }?.let { npc.attack(it) }
+        foe = null
+    }
+
+    /** Where he would stand after a step along way [w] from [from], or null at a wall. A doorway is too narrow for him. */
+    private fun step(from: Location, w: Int): Location? {
+        val (dx, dy) = WAYS[w]
+        val to = from.transform(dx, dy, 0)
+        val b = dungeon.map.roomBase(npc.room); val s = npc.size()
+        if (to.x - b.x !in 1..15 - s || to.y - b.y !in 1..15 - s) return null
+        val clear = (0 until s).all { i -> (0 until s).all { j -> Bosses.step(from.transform(i, j, 0), dx, dy) != null } }
+        return to.takeIf { clear }
+    }
+
+    /** The way from him, at [from], to [to]; null if he is on top of it. */
+    private fun wayTo(from: Location, to: Location): Int? {
+        fun side(d: Int) = if (d < 0) -1 else if (d >= npc.size()) 1 else 0
+        return WAYS.indexOf(side(to.x - from.x) to side(to.y - from.y)).takeIf { it >= 0 }
+    }
+
+    /** Whoever of the party is beside him, at [from], on the side he runs to. */
+    private fun before(from: Location): List<Player> = party().filter { p ->
+        val (dx, dy) = WAYS[way]; val s = npc.size()
+        val x = p.location.x - from.x; val y = p.location.y - from.y
+        x in -1..s && y in -1..s && dx * (2 * x + 1 - s) + dy * (2 * y + 1 - s) > 0
+    }
+
+    /** Two tiles on at where he last saw [t], and straight on past it. */
+    private fun run(t: Player) {
+        if (ran == 0) {
+            way = wayTo(npc.location, t.location) ?: way
+            val walls = (0 until 8 step 2).map { step(npc.location, it) == null }
+            if (walls.indices.any { walls[it] && walls[(it + 1) % 4] }) return fall() // cornered, he has no room to turn
+            aim = t.location
+        } else if (ran % LOOKS_UP == 0 && t in party()) { aim = t.location; wayTo(npc.location, aim)?.let { way = turned(it) } }
+        if (ran++ >= TIRED) { charging = null; fightOn(); return }
+        var at = npc.location
+        var steps = 0
+        while (steps < 2) {
+            val reached = before(at)
+            val go = wayTo(at, aim)?.takeIf { (it - way) and 7 in listOf(7, 0, 1) } ?: way // past it: straight on
+            val to = step(at, go)
+            val s = npc.size()
+            if (t in reached || (to != null && reached.any { it.location.x - to.x in 0 until s && it.location.y - to.y in 0 until s })) {
+                if (steps == 0) return reach(reached)
+                break
+            }
+            if (to == null) { if (steps == 0) return fall(); break }
+            at = to; steps++
+            npc.walkingQueue.run { if (steps == 1) { reset(); setRunning(true) }; addPath(at.x, at.y) }
         }
-        if (to != t.location) forceMove(t, t.location, to, 0, 30)
     }
 
-    private fun crash() {
+    /** As far round towards way [to] as he can turn: an eighth. */
+    private fun turned(to: Int): Int = when ((to - way) and 7) { 0 -> way; in 1..4 -> (way + 1) and 7; else -> (way + 7) and 7 }
+
+    private fun reach(who: List<Player>) {
         charging = null
-        animate(npc, Bosses.anim(13707))
-        npc.sendChat("Oooof!!")
-        dazedUntil = getWorldTicks() + 6
+        charged += who
+        busyUntil = getWorldTicks() + npc.properties.attackSpeed
+        npc.walkingQueue.reset()
+        npc.animator.forceAnimation(Bosses.anim(13698))
+        crushNext = foe?.takeIf { it in who } ?: who.first()
+        foe = crushNext
+        crushBy = getWorldTicks() + CRUSH_WITHIN
+        for (p in who) { p.walkingQueue.reset(); p.locks.lockMovement(3) }
+        after(1) { who.filter { it in party() }.forEach(::fling) }
+    }
+
+    private fun fling(p: Player) {
+        if (p.prayer.active.isNotEmpty()) sendMessage(p, "Your prayers have been disabled.")
+        noPrayer[p] = getWorldTicks() + NO_PRAYER
+        shutPrayers()
+        val (dx, dy) = WAYS[wayTo(npc.location, p.location) ?: way]
+        var to = p.location
+        for (n in 1..FLUNG) to = Bosses.step(to, dx, dy)?.takeIf { dungeon.map.roomAt(it) == npc.room } ?: break
+        if (to == p.location) return land(p)
+        forceMove(p, p.location, to, 0, 30, Direction.getDirection(-dx, -dy), FLYING)
+        after(2) { if (p in party()) land(p) }
+    }
+
+    private fun land(p: Player) {
+        stunned[p] = getWorldTicks() + STUN
+        p.walkingQueue.reset()
+        p.pulseManager.clear()
+        p.locks.lockMovement(STUN)
+        p.clocks[Clocks.STUN] = getWorldTicks() + STUN
+        p.graphics(Graphics(80, 96))
+        playAudio(p, Sounds.STUNNED_2727)
+        sendMessage(p, "You've been stunned.")
+        p.impactHandler.manualHit(npc, (most + 1) / 2 + RandomFunction.random(most / 2 + 1), HitsplatType.NORMAL)
+    }
+
+    private fun fall() {
+        charging = null
+        npc.walkingQueue.reset()
+        npc.animator.forceAnimation(Bosses.anim(13707))
+        npc.sendChat("Oooof!")
+        busyUntil = getWorldTicks() + DOWN
         stunnedHimself = true
     }
 
+    /** His spin: at everyone within two squares, and through prayer at [crushed], whom he has just charged. */
+    fun spin(crushed: Player? = null) {
+        done.merge(if (crushed != null) Move.CRUSH else Move.SPIN, 1, Int::plus)
+        if (crushed != null) crushNext = null
+        animate(npc, Bosses.anim(13705), true)
+        after(2) {
+            for (p in party()) if (p == crushed || Bosses.gap(npc, p.location) <= 2) {
+                val rolled = if (CombatStyle.MELEE.swingHandler.isAccurateImpact(npc, p, CombatStyle.MELEE)) CombatSwingHandler.rollHit(most) else 0
+                val hit = if (p != crushed && p.hasProtectionPrayer(CombatStyle.MELEE)) 0 else rolled
+                p.animate(p.properties.defenceAnimation)
+                p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE)
+                if (hit > 0 || p == crushed) p.skills.updateLevel(Skills.DEFENCE, -1, 0)
+            }
+        }
+    }
+
+    private fun protections(p: Player) = PROTECTIONS.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }
+
+    private fun shutPrayers() {
+        FurnishedBosses.keepPrayersOff(noPrayer)
+        val now = getWorldTicks()
+        noProtection.values.removeIf { now >= it }
+        for (p in noProtection.keys) protections(p).forEach { p.prayer.toggle(it) }
+    }
+
+    /** No binding spell holds him. */
+    override fun hit(state: BattleState) { if (state.spell is BindSpell) unbindUntil = getWorldTicks() + 6 }
+
+    override fun left(p: Player) {
+        noPrayer.remove(p); noProtection.remove(p)
+        if (stunned.remove(p) != null) { p.locks.unlockMovement(); p.clocks[Clocks.STUN] = 0 }
+    }
+
     override fun died() {
+        due.clear(); noPrayer.clear(); noProtection.clear()
         party().filter { stunnedHimself || it !in charged }.forEach { DaemonheimTasks.complete(it, DaemonheimTasks.Task.NICE_TO_MEET_YOU_WALL) }
+    }
+
+    companion object {
+        /** The eight ways he runs, clockwise from north. */
+        private val WAYS = listOf(0 to 1, 1 to 1, 1 to 0, 1 to -1, 0 to -1, -1 to -1, -1 to 0, -1 to 1)
+        private val PROTECTIONS = listOf(PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_MELEE, PrayerType.PROTECT_FROM_SUMMONING)
+        private const val CHARGE_IN = 10
+        private const val SPIN_IN = 5
+        private const val BREAKER_IN = 8
+        /** 5 to 10 seconds, shout to shout (wiki, 2010-11). */
+        private val CHARGE_EVERY = 8..17
+        /** From his shout to his run (the fan server's). */
+        const val WIND_UP = 3
+        private const val TIRED = 20
+        /** For how many ticks he runs blindly before he looks where they are. */
+        private const val LOOKS_UP = 3
+        const val FLUNG = 6
+        /** 5 seconds (wiki, 2010-04; 4.8 measured, 2022). */
+        const val STUN = 8
+        /** About 10 seconds (wiki, 2010-04). */
+        const val NO_PRAYER = 16
+        const val NO_PROTECTION = 8
+        const val CRUSH_WITHIN = 25
+        /** As long as 13707 lasts. */
+        const val DOWN = 8
+        /** The player thrown back (the clip; the fan servers have the same). */
+        private const val FLYING = 10070
+
+        /**
+         * His most by combat level: the wiki's 232, 312 and 653 of the old life points at 116, 154 and 416 (2011-06 to 2012-11) and
+         * a player's 170 at 88 (2010-04; its page's 104 is a third of 154's 312, made up). Turned into a Strength by his strength bonus at
+         * each level (Jagex's parameter 641) they lie on one gentle curve, so the other levels are read off that; ours.
+         */
+        fun most(level: Int): Int {
+            val i = (1 until STRENGTH.size - 1).firstOrNull { level <= STRENGTH[it].first } ?: (STRENGTH.size - 1)
+            val (l0, s0) = STRENGTH[i - 1]; val (l1, s1) = STRENGTH[i]
+            val bonus = when { level < 116 -> 66; level < 154 -> 82; level < 195 -> 104; level < 227 -> 115; level < 265 -> 125; else -> 130 }
+            return ((s0 + (s1 - s0) * (level - l0) / (l1 - l0)) * (bonus + 64) / 640).roundToInt()
+        }
+        private val STRENGTH = listOf(88 to 83.7, 116 to 101.7, 154 to 118.9, 416 to 215.4)
     }
 }
 
