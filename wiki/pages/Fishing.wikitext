@@ -42,19 +42,6 @@ Otto also teaches fishing with bare hands: tuna at 55 Fishing and 35 Strength, s
 * '''[[Shilo Village]]''' and '''[[Lumbridge]]''': trout and salmon.
 Every spot is listed in [[Fishing training#Every place|Fishing training]]. Shops for tools and bait: [[Gerrant's Fishy Business]] in Port Sarim and [[Harry's Fishing Shop]] in Catherby.
 
-== Quests that pay Fishing ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[Swan Song]] || opens monkfish
-|-
-| [[Sea Slug]] || {{Quest XP here|7175}}
-|-
-| [[Heroes' Quest]] || {{Quest XP here|2725}}
-|-
-| [[Fishing Contest]] || {{Quest XP here|2437}}
-|}
-
 == See also ==
 * [[Fishing training]]
 * [[Cooking]] and [[Cooking training]]

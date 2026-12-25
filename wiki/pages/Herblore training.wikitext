@@ -1,6 +1,6 @@
 This is the quickest way to train [[Herblore]] to 99 on this world: which potion at each level, what it takes, and what it pays. How mixing works, every potion and where herbs come from are on [[Herblore]].
 
-'''First do [[Druidic Ritual]].''' Without it you can't clean a herb or mix anything. Its reward leaves you at level {{World|quest_level|250}}, enough to begin.
+⟦when quests_complete⟧You start at level 5 on this world, with [[Druidic Ritual]] already done.⟦else⟧'''First do [[Druidic Ritual]].''' Without it you can't clean a herb or mix anything. Its reward leaves you at level {{World|quest_level|250}}, enough to begin.⟦end⟧
 
 == The route ==
 Every potion takes the same 3 [[tick]]s, so make the best one your level allows. Buy the herbs grimy and clean them for a little extra experience.
@@ -41,5 +41,8 @@ Super attack, super strength, super defence, then ranging potions. All four are 
 * Farm them: a herb patch grows in {{World|crop_time|20|4}} here. See [[Farming training]].
 * Kill [[chaos druid]]s in [[Edgeville Dungeon]] (level 13): about one herb every two kills.
 * See [[Herblore#Herbs|which herbs only come from Farming]] first.
+
+== Quests ==
+{{Quest rewards|Herblore}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

@@ -1,6 +1,9 @@
 """Training tables: walked distances when the planner found a route, an honest straight line when not."""
 
 
+import json
+from pathlib import Path
+
 import pytest
 
 import training  # noqa: E402
@@ -84,3 +87,18 @@ def test_products_leave_out_the_steps_that_pay_nothing():
     h = training.products([LEATHER, GLOVES, BODY, STEP], None, "Crafting")
     assert "Leather gloves" in h and "2 × " in h and "Cut leather" not in h
     assert "gloves" not in training.products([LEATHER, GLOVES, BODY], None, "Crafting", "-gloves")
+
+
+def test_quest_experience_is_the_quest_codes_and_nothing_where_quests_are_done():
+    # Given the table the pages read, it is what the quests' code pays
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("questxp", Path(__file__).resolve().parents[1] / "tools/questxp.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    assert json.loads(tool.OUT.read_text()) == tool.read(), "run wiki/tools/questxp.py"
+    # Then a world with its quests done says so, and another lists them
+    pages = [{"kind": "quest", "ids": [q], "slug": q, "name": q, "facts": {}} for q in tool.read()["Hunter"]]
+    text = training.quest_rewards(pages, None, "Hunter")
+    done, todo = (world.fill(text, {**world.DEFAULTS, "quests_complete": on}) for on in (True, False))
+    assert "already done" in done and "15,000" not in done
+    assert "15,000" in todo and "already done" not in todo and "⟦" not in done + todo

@@ -184,3 +184,10 @@ def test_training_pace_and_burning_follow_the_odds_and_the_dials():
     iron = (3, 15, 99, 35, 15, 0.2)
     lo, hi = (float(x.replace(",", "")) for x in world.train_hour(slow, 14, *iron).split(" to "))
     assert hi > lo and world.pace({**slow, "batch": 5}, 3, 50, (35, 15, 0.2)) == pytest.approx(5 * world.pace(slow, 3, 50, (35, 15, 0.2)))
+
+
+def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
+    text = "⟦when quests_complete⟧Done, ⟦quest_xp_here(100)⟧ xp.⟦else⟧Do it first.⟦end⟧"
+    assert world.fill(text, {**world.DEFAULTS, "quests_complete": True}) == "Done, 100 xp."
+    assert world.fill(text, {**world.DEFAULTS, "quests_complete": False}) == "Do it first."
+    assert world.fill("⟦when no_such_dial⟧a⟦else⟧b⟦end⟧", world.DEFAULTS).startswith("⟦when")  # and the build stops on it

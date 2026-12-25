@@ -1,7 +1,7 @@
 '''Herblore''' is the skill of cleaning herbs and mixing them into potions. You can't train it until [[Druidic Ritual]] is done. To level it, follow [[Herblore training]].
 
 == How it works ==
-# '''Clean''' the grimy herb. "Clean every herb at once" is {{World|clean_all}} on this world: on, one click cleans every herb of that kind you carry.
+# '''Clean''' the grimy herb. ⟦when clean_all⟧One click cleans every herb of that kind you carry.⟦else⟧⟦end⟧
 # Use the clean herb on a [[vial of water]] for an '''unfinished potion'''. This pays nothing.
 # Use the '''second ingredient''' on the unfinished potion. This pays the experience and never fails.
 * A potion comes out with {{World|potion_doses}} doses on this world, and takes 3 [[tick]]s to mix.
@@ -64,24 +64,6 @@ What each does is on its own page. [[Extreme potions]], [[super prayer]] and [[o
 
 == Neem oil ==
 Squeeze [[neem drupe]]s from the [[Polypore Dungeon]] into a [[jug]] with a pestle and mortar. Sprinkled on the dungeon's creatures, the oil weakens them for 20 seconds and pays {{XP here|6.5}} xp a dose.
-
-== Quests that pay Herblore ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[Druidic Ritual]] || {{Quest XP here|250}}, and the skill itself
-|-
-| [[The Dig Site]] || {{Quest XP here|2000}}
-|-
-| [[Zogre Flesh Eaters]] || {{Quest XP here|2000}}
-|-
-| [[Heroes' Quest]] || {{Quest XP here|1325}}
-|-
-| [[Recruitment Drive]] || {{Quest XP here|1000}}
-|-
-| [[Jungle Potion]] || {{Quest XP here|775}}
-|}
-The [[Herblore cape]] saves the second ingredient one mix in ten.
 
 == See also ==
 * [[Herblore training]]

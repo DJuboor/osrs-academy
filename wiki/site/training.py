@@ -6,16 +6,19 @@ The guides' numbers at the asking world's rates, stored as world.py formulas and
 {{XP here|17.5}}, {{Actions to level|1|15|17.5}}, {{XP at level|50}} and {{Quest XP here|13750}} (quest and lamp rewards, paid as listed).
 
 {{Making plan|Smithing|18-33; Bronze platebody; 4|...}} is the same for making: a level range, what to make, the ticks an action takes, then
-for what is not a recipe of the store its XP and what it takes ("1-15; [[Logs]]; 2; 40; a [[tinderbox]]"). {{Products|Crafting|furnace}} lists every
+for what is not a recipe of the store its XP and what it takes ("1-15; [[Logs]]; 2; 40; a [[tinderbox]]"), and for a pocket its odds
+and stun ("1-10; [[Man]]; 2; 8; —; 180/240/5"). {{Products|Crafting|furnace}} lists every
 recipe of a skill (the second argument: words, one of which its name or ingredients hold; see products), {{Resources|Mining}} what a
-gathering skill gathers.
+gathering skill gathers, {{Quest rewards|Mining}} the quests that pay a skill.
 """
 
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
+from pathlib import Path
 
 from render import tile_link, url
 from world import SKILLS, formula
@@ -186,20 +189,21 @@ def combat_training(skilling: dict, title_of: dict | None = None) -> str:
 def prayer_training(skilling: dict, title_of: dict | None = None) -> str:
     """Bones by the Prayer XP they give when buried, each with the monsters that drop them and where those are."""
     page = lambda slug, name: (title_of or {}).get(slug, name)
-    out = ['<p class="tr-note">From this world\'s own data: every bone the game\'s Prayer skill knows, the XP it gives when buried, and '
-           'the monsters that drop it (those that always drop it first, then the lowest level), each at its safest place nearest a bank.</p>']
-    bones = skilling.get("Prayer", [])
+    plain = lambda name: html.escape(re.sub(r" \((?:level )?\d+\)$", "", name))
+    out = ['<p class="tr-note">From this world\'s own data: the bones monsters drop, the XP each gives when buried, and '
+           'the monsters that drop them (those that always drop it first, then the lowest level), each at its safest place nearest a bank.</p>']
+    bones = [b for b in skilling.get("Prayer", []) if b["droppers"]]
     for head, part in (("Bones up to 15 xp", [b for b in bones if b["xp"] <= 15]), ("Bones over 15 xp", [b for b in bones if b["xp"] > 15])):
         rows = []
         for b in part:
             ds = b["droppers"]
             first = ds[0] if ds else None
-            rows.append([f'{_icon(b["itemId"])}<a href="{url(page(b["slug"], b["item"]))}"><b>{html.escape(b["item"])}</b></a>', formula("bone_xp", b["xp"]),
-                         (f'<a href="{url(page(first["slug"], first["name"]))}">{html.escape(first["name"])}</a> level {first["level"]}'
+            rows.append([f'{_icon(b["itemId"])}<a href="{url(page(b["slug"], b["item"]))}"><b>{plain(b["item"])}</b></a>', formula("bone_xp", b["xp"]),
+                         (f'<a href="{url(page(first["slug"], first["name"]))}">{plain(first["name"])}</a> level {first["level"]}'
                           + (' <span class="pill warn">attacks</span>' if first["aggressive"] else "")) if first else "—",
                          _where(first["site"]) if first and first["site"] else "—",
                          _walk(first["site"].get("bank")) if first and first["site"] else "—",
-                         ", ".join(f'<a href="{url(page(d["slug"], d["name"]))}">{html.escape(d["name"])}</a> {d["level"]}' for d in ds[1:]) or "—"])
+                         ", ".join(f'<a href="{url(page(d["slug"], d["name"]))}">{plain(d["name"])}</a> {d["level"]}' for d in ds[1:]) or "—"])
         if rows:
             out.append(f'<h3 id="{_anchor(head)}">{head}</h3>' + _table(["Bone", "XP here", "Easiest source", "Where", "Nearest bank", "Also from"], rows, "combat"))
     return "".join(out)
@@ -274,7 +278,7 @@ def training_plan(skilling: dict, skill: str, rows: list[str]) -> str:
     return _table(["Levels", "Train on", "XP each", "How many", "XP an hour", "Time", "Where", "Nearest bank", "Danger"], out)
 
 
-ONE_AT_A_TIME = {"Firemaking", "Runecrafting", "Construction", "Agility", "Thieving", "Farming", "Prayer"}  # skills whose actions never batch
+ONE_AT_A_TIME = {"Hunter", "Firemaking", "Runecrafting", "Construction", "Agility", "Thieving", "Farming", "Prayer"}  # skills whose actions never batch
 
 
 def _wiki(s: str) -> str:
@@ -328,6 +332,8 @@ def making_plan(pages: list[dict], title_of: dict | None, skill: str, rows: list
             xp, takes = round(m["xp"] * times, 1), things.takes(m, times)
             label = things.link(p["slug"], icon=True) + (f' ×{m["amount"] * times}' if m["amount"] * times > 1 else "")
         pace = (0, lo, hi, xp, float(ticks), int(skill not in ONE_AT_A_TIME), int(skill == "Smithing"))
+        if len(own) > 2:  # a pocket: its low, high and stun
+            pace = (4, lo, hi, xp, *(float(n) for n in own[2].split("/")))
         out.append([f"{lo}-{hi}", label, takes, formula("xp_here", xp, slot), formula("actions_to_level", lo, hi, xp, slot),
                     formula("train_hour", slot, *pace) if pace[4] else "—", formula("train_time", slot, *pace) if pace[4] else "—"])
     head = ["Levels", "Make" if skill not in ONE_AT_A_TIME else "Do", "Each takes", "XP each", "How many", "XP an hour", "Time"]
@@ -363,6 +369,25 @@ def products(pages: list[dict], title_of: dict | None, skill: str, words: str = 
     if len(rows) <= shown + 5:
         return _table(head, rows)
     return _table(head, rows[:shown]) + f"<details><summary>{len(rows) - shown} more, level {rows[shown][0]} up</summary>{_table(head, rows[shown:])}</details>"
+
+
+def quest_rewards(pages: list[dict], title_of: dict | None, skill: str) -> str:
+    """The quests that pay a skill (quest_xp.json, from the quest code), most experience first; on a world that has every quest
+    done from the start they pay nothing, so it says that instead."""
+    quests = {i: p for p in pages if p["kind"] == "quest" for i in p["ids"]}
+    paid = json.loads((Path(__file__).parent / "quest_xp.json").read_text())[skill]
+    rows = []
+    for ident, xp in sorted(paid.items(), key=lambda q: -q[1]):
+        p = quests[ident]
+        need = ((p["facts"].get("requirements") or {}).get("skills") or {}).get(skill)
+        rows.append([f'<a href="{url((title_of or {}).get(p["slug"], p["name"]))}">{html.escape(p["name"])}</a>',
+                     str(need or "—"), formula("quest_xp_here", xp)])
+    head, shown = ["Quest", f"{skill} needed", "XP"], 10
+    table = _table(head, rows[:shown] if len(rows) > shown + 3 else rows)
+    if len(rows) > shown + 3:
+        table += f"<details><summary>{len(rows) - shown} more</summary>{_table(head, rows[shown:])}</details>"
+    return (f"⟦when quests_complete⟧<p>Every quest is already done on this world, so none pays you {skill} experience.</p>⟦else⟧"
+            f"{table}⟦end⟧")
 
 
 def resources(skilling: dict, skill: str) -> str:
@@ -402,6 +427,8 @@ def template(skilling: dict, title_of: dict | None = None, pages: list[dict] | N
             return making_plan(pages or [], title_of, args[0].strip().capitalize(), args[1:])
         if name == "products" and args:
             return products(pages or [], title_of, args[0].strip().capitalize(), args[1] if len(args) > 1 else "")
+        if name == "quest rewards" and args:
+            return quest_rewards(pages or [], title_of, args[0].strip().capitalize())
         if name == "resources" and args:
             return resources(skilling, args[0].strip().capitalize())
         if name == "actions to level" and len(args) in (3, 4):  # a fourth: the skill, for its own rate (skill_xp)

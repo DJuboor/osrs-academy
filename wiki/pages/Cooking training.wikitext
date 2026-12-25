@@ -17,13 +17,13 @@ Karambwan are the best food in the game to train on, at {{XP here|190}} xp each 
 === Level 62 to 99 ===
 Stay on karambwan, or cook [[monkfish]] and, from 80, [[shark]]s: {{Actions to level|80|99|210}} sharks from 80 to 99. Sharks are worth cooking for yourself: they heal 20.
 
-== Quests worth doing on the way ==
-[[Cook's Assistant]] opens the Lumbridge Castle range. [[Gertrude's Cat]] needs nothing and pays {{Quest XP here|1525}}.
-
 == Tasks ==
 With the Broader horizons unlock, the [[Skilling master]] gives Cooking tasks: so many of one food cooked and not burnt, for skilling points on top of the experience.
 
 == Ranges ==
 {{Stations|range}}
+
+== Quests ==
+{{Quest rewards|Cooking}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

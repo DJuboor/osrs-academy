@@ -21,13 +21,13 @@ Fish [[raw monkfish|monkfish]] at the [[Piscatoris Fishing Colony]] with a small
 
 For food or money, harpoon [[raw shark|sharks]] from 76 ({{XP here|110}} xp) at Catherby or the Fishing Guild; they are slower than lobsters. From 90, [[raw rocktail|rocktail]] in the [[Living Rock Caverns]] pay {{XP here|380}} xp and heal more than any other fish. Bring armour: the creatures there attack.
 
-== Quests worth doing on the way ==
-[[Sea Slug]] (30 Firemaking) pays {{Quest XP here|7175}}, worth {{World|quest_worth|7175|90}} lobsters here. [[Fishing Contest]] (10 Fishing) pays {{Quest XP here|2437}} and opens the tunnel under White Wolf Mountain.
-
 == Tasks ==
 Ask the [[Skilling master]] in Falador Park for Fishing tasks while you train. With his [[Skilling master's satchel]] the task's fish go straight to your bank, so you never leave the spot.
 
 == Every place ==
 {{Training sites|Fishing}}
+
+== Quests ==
+{{Quest rewards|Fishing}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

@@ -13,10 +13,10 @@ Yew logs are {{Price|bot sells|Yew logs}} coins each from the Grand Exchange bot
 # Light the next as you land, and so on down the line.
 # Bank, come back one row over, and repeat.
 
-== Quests worth doing on the way ==
-[[All Fired Up]] (43 Firemaking, [[Priest in Peril]]) pays {{Quest XP here|5500}} and opens the beacons, which pay Firemaking experience each time you light them.
-
 == Tasks ==
 With the Broader horizons unlock, the [[Skilling master]] gives Firemaking tasks: so many of one log burned, for skilling points on top of the experience.
+
+== Quests ==
+{{Quest rewards|Firemaking}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

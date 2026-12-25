@@ -6,7 +6,7 @@ Click a rock with a pickaxe worn, in your backpack or on your [[toolbelt]]. You 
 * '''Chance''': each swing gets the ore or doesn't. Your level above the rock's and a better pickaxe both raise the chance, and this world multiplies it by {{World|skill_success_multiplier}}. A rock you have only just unlocked is slow; ten levels later it is quick.
 * '''Batches''': each success gives {{World|batch}} of the ore. One goes in your backpack, any others are added beside it as bank notes, and each pays its experience.
 * '''Full backpack''': you keep mining if you hold a noted stack of that ore; everything goes onto the stack.
-* '''Do rocks run out?''' "Rocks stay" is {{World|rocks_stay}} on this world. On, a rock never empties for you. Off, it empties after one ore and comes back after a while: {{World|resource_respawn|4}} for copper and tin, {{World|resource_respawn|15}} for iron, {{World|resource_respawn|50}} for coal, {{World|resource_respawn|1250}} for runite (in game ticks; "respawn at once" is {{World|instant_resources}} here).
+* ⟦when rocks_stay⟧'''Rocks never run out''' on this world: stay at one for as long as you like.⟦else⟧'''Rocks run out''' after one ore. Copper and tin are back in {{World|resource_respawn|4}} [[tick]]s, iron in {{World|resource_respawn|15}}, coal in {{World|resource_respawn|50}} and runite in {{World|resource_respawn|1250}}.⟦end⟧
 
 == What you can mine ==
 {{Resources|Mining}}
@@ -53,21 +53,6 @@ The game uses the best one you carry. You don't need the Attack level unless you
 * '''[[Mining Guild]]''' (60 Mining), under Falador: coal and mithril.
 * '''North-west of [[Shilo Village]]''': seven gem rocks, 53 tiles from the bank.
 Every rock in the world, with its distance to a bank and a furnace, is listed in [[Mining training#Every place|Mining training]].
-
-== Quests that pay Mining ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[The Dig Site]] || {{Quest XP here|15300}}
-|-
-| [[The Lost Tribe]] || {{Quest XP here|3000}}
-|-
-| [[Heroes' Quest]] || {{Quest XP here|2575}}
-|-
-| [[Plague City]] || {{Quest XP here|2425}}
-|-
-| [[Doric's Quest]] || {{Quest XP here|1300}}
-|}
 
 == See also ==
 * [[Mining training]]

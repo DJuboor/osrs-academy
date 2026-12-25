@@ -11,6 +11,9 @@ literals, so a page can never run anything else.
     ⟦drop_rate(1,128,1,1,1)⟧            4.7/128                a rare of weight 1 in a table of 128, boosted x4.7
     ⟦drop_value(0,1,295,...)⟧           240                    coins a kill's drops fetch from the bots (combat_money.py)
 
+⟦when quests_complete⟧Already done here.⟦else⟧Do it first.⟦end⟧ shows one text or the other, by an on/off dial. It is written as it is in a
+page, within one paragraph or list item.
+
 Defaults are the deployed presets (server/data/academy/presets.json via deploy/config.py; tests/test_world.py keeps them equal), for a world never reached.
 """
 
@@ -54,6 +57,7 @@ SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Mag
           "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index
 MARK = re.compile(r"⟦([a-z_]+)\(([^()⟦⟧]*)\)⟧")
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
+WHEN = re.compile(r"⟦when ([a-z_]+)⟧(.*?)⟦else⟧(.*?)⟦end⟧", re.S)  # what a page says with an on/off dial on, and with it off
 
 
 def defaults(world_id: int = PROD) -> dict:
@@ -343,7 +347,8 @@ def pace(d: dict, kind: float, level: float, p: tuple) -> float:
     1 fishing (Fish.getSuccessChance): xp, level, chance at 1, chance at 99 for each fish of the spot, the highest level first;
       one fish a catch on every world (FishingListener doesn't batch)
     2 chopping (RandomFunction.getSkillSuccessChance): xp, the tree's low and high and what an axe's place adds to each
-    3 mining (MiningListener.checkReward): xp, the rock's level and rate"""
+    3 mining (MiningListener.checkReward): xp, the rock's level and rate
+    4 picking a pocket (ThievingListeners): xp, the target's low and high and the ticks it stuns you for"""
     many, lucky = d["batch"], d["skill_success_multiplier"]
     if kind == 0:
         xp, ticks, batched, forge = p
@@ -361,6 +366,10 @@ def pace(d: dict, kind: float, level: float, p: tuple) -> float:
         value = math.floor((low + axe * more_low) * (99 - level) / 98) + math.floor((high + axe * more_high) * (level - 1) / 98) + 1
         chance = min(1.0, value / 256 * lucky)
         return xp * many * chance / (3 + chance)  # the next swing is 3 ticks after a miss, 4 after a log
+    if kind == 4:
+        xp, low, high, stun = p
+        chance = min(1.0, (math.floor(low * (99 - level) / 98) + math.floor(high * (level - 1) / 98) + 1) / 256 * lucky)
+        return xp * chance / (2 * chance + stun * (1 - chance))
     xp, lvl, hard = p
     host, client = 100 * hard, (1 + level - lvl) * (1 + _best(PICKAXES, level)) * lucky
     return xp * many * (client / host / 2 if client <= host else 1 - host / client / 2) / mining_swing(d)
@@ -532,7 +541,10 @@ def fill(s: str, d: dict) -> str:
         except (TypeError, ValueError, ZeroDivisionError):
             log.warning("bad world formula: %s", m.group(0))
             return m.group(0)
-    return MARK.sub(one, s) if "⟦" in s else s
+    if "⟦" not in s:
+        return s
+    s = WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if isinstance(d.get(m.group(1)), bool) else m.group(0), s)
+    return MARK.sub(one, s)
 
 
 def fetch(mcp_url: str, timeout: float = 3.0) -> dict:

@@ -47,31 +47,6 @@ Mending a worn piece with flakes pays its share of the experience.
 == Crafting Guild ==
 The [[Crafting Guild]] needs 40 Crafting and a [[brown apron]] worn. Inside are a spinning wheel, a potter's wheel and oven, a tanner, and gold, silver and clay rocks. The [[Crafting cape]] teleports there, and keeps the uncut gem one cut in ten.
 
-== Quests that pay Crafting ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[The Hand in the Sand]] || {{Quest XP here|9000}}
-|-
-| [[Elemental Workshop I]] || {{Quest XP here|5000}}
-|-
-| [[Nature Spirit]] || {{Quest XP here|3000}}
-|-
-| [[The Fremennik Trials]] || {{Quest XP here|2812.4}}
-|-
-| [[Observatory Quest]] || {{Quest XP here|2250}}
-|-
-| [[Murder Mystery]] || {{Quest XP here|1406}}
-|-
-| [[Animal Magnetism]], [[The Golem]], [[Tears of Guthix]] || {{Quest XP here|1000}} each
-|-
-| [[Dwarf Cannon]] || {{Quest XP here|750}}
-|-
-| [[Goblin Diplomacy]] || {{Quest XP here|200}}
-|-
-| [[Sheep Shearer]] || {{Quest XP here|150}}
-|}
-
 == See also ==
 * [[Crafting training]]
 * [[Money making guide]]

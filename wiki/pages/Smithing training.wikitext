@@ -13,7 +13,7 @@ The bots at the Grand Exchange always sell bars: iron {{Price|bot sells|Iron bar
 === Level 1 to 33 ===
 Smith bronze daggers to 18 ({{Actions to level|1|18|12.5|Smithing}} of them), then bronze platebodies to 33. If you mine your own, one [[copper ore|copper]] and one [[tin ore|tin]] make a bar. The anvils south of [[Varrock]]'s west bank are the closest to a bank.
 
-'''[[The Knight's Sword]]''' (10 Mining) pays {{Quest XP here|12725}}, the biggest Smithing reward of any quest. Do it as early as you can.
+⟦when quests_complete⟧⟦else⟧'''[[The Knight's Sword]]''' (10 Mining) pays {{Quest XP here|12725}}. Do it as early as you can.⟦end⟧
 
 === Level 33 to 68 ===
 Iron platebodies, then steel from 48. When you smelt iron for them, wear a [[ring of forging]] or lose half the ore. Each steel bar takes 2 coal, so mine it with a [[mining bag]] or buy it.
@@ -33,5 +33,8 @@ With the Broader horizons unlock, the [[Skilling master]] gives Smithing tasks: 
 
 == Anvils ==
 {{Stations|anvil}}
+
+== Quests ==
+{{Quest rewards|Smithing}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

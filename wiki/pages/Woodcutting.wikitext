@@ -6,7 +6,7 @@ Click a tree with an axe worn, in your backpack or on your [[toolbelt]]. You cho
 * '''Chance''': your level, the tree and your axe set it, and this world multiplies it by {{World|skill_success_multiplier}}.
 * '''Batches''': each success gives {{World|batch}} logs. One goes in your backpack, any others are added beside it as bank notes, and each pays its experience.
 * '''Full backpack''': you keep chopping if you hold a noted stack of that log.
-* '''Falling''': a normal or dead tree falls after one log. Any other tree has a 1 in 8 chance to fall with each log. "Respawn at once" is {{World|instant_resources}} here: on, a felled tree is back the next tick.
+* '''Falling''': a normal or dead tree falls after one log. Any other tree has a 1 in 8 chance to fall with each log. ⟦when instant_resources⟧A felled tree is back the next tick.⟦else⟧⟦end⟧
 * '''Bird nests''': 1 log in 282 brings down a [[bird's nest]] with seeds, a ring or an egg in it.
 
 == Trees ==
@@ -48,17 +48,6 @@ The game uses the best one you carry, and each is clearly better than the last. 
 * '''[[Edgeville]]''': two yews, 17 tiles from the bank.
 * '''West of Etceteria''': nine teaks and three mahoganies, 12 to 17 tiles from a bank.
 Every tree in the world is listed in [[Woodcutting training#Every place|Woodcutting training]].
-
-== Quests that pay Woodcutting ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[Animal Magnetism]] || {{Quest XP here|2500}}
-|-
-| [[Monk's Friend]] || {{Quest XP here|2000}}
-|-
-| [[Heroes' Quest]] || {{Quest XP here|1575}}
-|}
 
 == See also ==
 * [[Woodcutting training]]

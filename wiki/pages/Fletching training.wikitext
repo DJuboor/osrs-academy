@@ -16,12 +16,15 @@ The bots sell a [[bow string]] at {{Price|bot sells|Bow string}} and buy a [[mag
 
 == What to do at your level ==
 === Level 1 to 40 ===
-Cut your first logs into arrow shafts and feather them; [[Gerrant's Fishy Business]] in Port Sarim sells [[feather]]s. From 25, oak longbows pay {{XP here|50}} xp a log once strung. [[The Tourist Trap]] (10 Fletching, 20 Smithing) lets you put {{World|quest_xp_here|9300}} xp into Fletching: level 10 to {{World|quest_level_from|10|9300}}.
+Cut your first logs into arrow shafts and feather them; [[Gerrant's Fishy Business]] in Port Sarim sells [[feather]]s. From 25, oak longbows pay {{XP here|50}} xp a log once strung. ⟦when quests_complete⟧⟦else⟧[[The Tourist Trap]] (10 Fletching, 20 Smithing) lets you put {{World|quest_xp_here|9300}} xp into Fletching: level 10 to {{World|quest_level_from|10|9300}}.⟦end⟧
 
 === Level 40 to 70 ===
 Mithril arrows from 45, adamant from 60. On logs, willow longbows from 40 and maple from 55: {{Actions to level|55|70|116.6}} maple logs, cut and strung, reach 70.
 
 === Level 70 to 99 ===
 Rune arrows from 75: {{Actions to level|75|99|187.5}} sets of 15. On logs, yew longbows from 70 and magic from 85.
+
+== Quests ==
+{{Quest rewards|Fletching}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

@@ -38,23 +38,6 @@ Cut a stock, add metal limbs, then a crossbow string.
 * '''Bow strings''': [[flax]] on a spinning wheel ([[Crafting]] 10). There is a big flax field south of [[Seers' Village]].
 The [[Fletching cape]] saves a feather, tip or string one time in ten.
 
-== Quests that pay Fletching ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[The Tourist Trap]] || {{Quest XP here|4650}}, twice, in skills you pick
-|-
-| [[Temple of Ikov]] || {{Quest XP here|8000}}
-|-
-| [[The Fremennik Trials]] || {{Quest XP here|2812.4}}
-|-
-| [[Zogre Flesh Eaters]] || {{Quest XP here|2000}}
-|-
-| [[Animal Magnetism]] || {{Quest XP here|1000}}
-|-
-| [[Big Chompy Bird Hunting]] || {{Quest XP here|262}}
-|}
-
 == See also ==
 * [[Fletching training]]
 * [[Woodcutting training]]

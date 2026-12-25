@@ -23,13 +23,13 @@ Chop [[oak logs|oaks]], {{XP here|37.5}} xp each: {{Actions to level|15|35|37.5}
 === Level 60 to 99 ===
 Stay on mahogany for experience: 60 to 99 is {{Actions to level|60|99|125}} logs. For money, cut [[yew logs|yews]] ({{XP here|175}} xp), which the [[Grand Exchange]] bots buy at {{Price|bot buys|Yew logs}} each, or [[magic logs|magic trees]] from 75 ({{XP here|250}} xp) at {{Price|bot buys|Magic logs}}. They buy up to {{World|ge_bot_hourly_cap}} coins of each an hour.
 
-== Quests worth doing on the way ==
-[[Monk's Friend]] needs nothing and pays {{Quest XP here|2000}}. [[Animal Magnetism]] (35 Woodcutting) pays {{Quest XP here|2500}} and gives Ava's device for Ranged. [[Lost City]] needs 36.
-
 == Tasks ==
 Ask the [[Skilling master]] in Falador Park for Woodcutting tasks while you train: they pay skilling points for the [[Gatherer's outfit]] and [[Skilling master's satchel]] on top of the experience.
 
 == Every place ==
 {{Training sites|Woodcutting}}
+
+== Quests ==
+{{Quest rewards|Woodcutting}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

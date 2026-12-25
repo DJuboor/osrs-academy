@@ -13,7 +13,7 @@ Tanned hides from the bots: [[leather]] {{Price|bot sells|Leather}}, [[green d-l
 
 == What to do at your level ==
 === Level 1 to 20 ===
-Kill cows for hides and tan them with [[Ellis]] in Al Kharid for 1 coin each, or buy leather. {{Actions to level|1|20|13.8}} pairs of [[leather gloves]] reach 20. [[Sheep Shearer]], [[Goblin Diplomacy]], [[Dwarf Cannon]] and [[Murder Mystery]] need no levels and pay Crafting as well.
+Kill cows for hides and tan them with [[Ellis]] in Al Kharid for 1 coin each, or buy leather. {{Actions to level|1|20|13.8}} pairs of [[leather gloves]] reach 20.
 
 === Level 20 to 63 ===
 Cut gems if you can afford them: {{Actions to level|43|63|107.5}} diamonds take you from 43 to 63. [[Gold bar]]s make jewellery at a furnace all the way up, and [[water battlestaff]]s (54) pay {{XP here|100}} xp each in 2 ticks.
@@ -24,5 +24,8 @@ Sew dragonhide bodies, three hides each: {{Actions to level|84|99|258}} black on
 == Stations ==
 Jewellery, silver and glass are made at a furnace:
 {{Stations|furnace}}
+
+== Quests ==
+{{Quest rewards|Crafting}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

@@ -105,19 +105,6 @@ The number is the Smithing level.
 * '''[[Seers' Village]]''': anvils 28 tiles from the bank.
 Every furnace and anvil is listed in [[Smithing training#Furnaces|Smithing training]].
 
-== Quests that pay Smithing ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[The Knight's Sword]] || {{Quest XP here|12725}}
-|-
-| [[Elemental Workshop I]] || {{Quest XP here|5000}}
-|-
-| [[The Tourist Trap]] || {{Quest XP here|4650}}, twice, in skills you pick
-|-
-| [[Heroes' Quest]] || {{Quest XP here|2725}}
-|}
-
 == See also ==
 * [[Smithing training]]
 * [[Mining]] and [[Mining training]]

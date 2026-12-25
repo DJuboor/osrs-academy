@@ -32,15 +32,6 @@ Use a [[tinderbox]] on logs, or choose Light on them. You can't light a fire ins
 * [[Firemaking cape]]: every log catches on the first try.
 * [[Inferno adze]] (61 Woodcutting, 92 Firemaking): burns one log in four as you chop, for the Firemaking experience too.
 
-== Quests that pay Firemaking ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[All Fired Up]] || {{Quest XP here|5500}} and the beacons along the Wilderness
-|-
-| [[Heroes' Quest]] || {{Quest XP here|1575}}
-|}
-
 == See also ==
 * [[Firemaking training]]
 * [[Woodcutting]] and [[Woodcutting training]]

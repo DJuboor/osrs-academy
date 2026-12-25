@@ -3,17 +3,11 @@ This is the quickest way to train [[Mining]] from 1 to 99 on this world, with wh
 You need only a [[pickaxe]]. Buy the next one as soon as you can use it: steel at 6, mithril at 21, adamant at 31, rune at 41.
 
 == The route ==
-Which table to use depends on whether rocks run out. "Rocks stay" is '''{{World|rocks_stay}}''' on this world.
-
-=== When rocks stay ===
-You never move from your rock, so mine whatever pays most at your level. All of it is in the one mine north of [[Yanille]].
+⟦when rocks_stay⟧Rocks never run out on this world. You never move from your rock, so mine whatever pays most at your level. All of it is in the one mine north of [[Yanille]].
 {{Training plan|Mining|1-20 Tin ore @north of Wizards' Guild|20-45 Iron ore @north of Wizards' Guild|45-75 Coal @north of Wizards' Guild|75-99 Mithril ore @north of Wizards' Guild}}
-[[Gold ore]] pays a little more than coal from 57 to 77 if you want bars for Crafting; the seven rocks south-west of Falador are 97 tiles from a bank.
-
-=== When rocks run out ===
-Pick a mine with several rocks of the same kind and go round them. [[Iron ore|Iron]] is the training rock for most of the way, because it is back so soon.
+[[Gold ore]] pays a little more than coal from 57 to 77 if you want bars for Crafting; the seven rocks south-west of Falador are 97 tiles from a bank.⟦else⟧Rocks run out here. Pick a mine with several rocks of the same kind and go round them. [[Iron ore|Iron]] is the training rock for most of the way, because it is back so soon.
 {{Training plan|Mining|1-15 Copper ore @south-east of Varrock|15-60 Iron ore @north of Wizards' Guild|60-99 Coal @north-east of Neitiznot}}
-The hourly figures assume there is always a rock ready, which takes about three of them. From 85, gold is level with coal. Mithril, adamantite and runite are for money: they pay more an ore but come rarely and respawn slowly.
+The hourly figures assume there is always a rock ready, which takes about three of them. From 85, gold is level with coal. Mithril, adamantite and runite are for money: they pay more an ore but come rarely and respawn slowly.⟦end⟧
 
 Times leave out walking and banking. With a batch of more than one (this world: {{World|batch}}), you can keep mining with a full backpack as long as you hold a noted stack of that ore, so there's nothing to walk for.
 
@@ -30,17 +24,17 @@ Mine [[iron ore|iron]], {{XP here|35|Mining}} xp each. 20 to 45 is {{Actions to 
 Mine [[coal]], {{XP here|50|Mining}} xp each: 45 to 75 is {{Actions to level|45|75|50|Mining}} coal. Every bar from steel up needs coal, so keep it. [[Gem rock]]s north-west of [[Shilo Village]] (level 40) pay {{XP here|65|Mining}} xp and the gems train [[Crafting training|Crafting]].
 
 === Level 75 to 99 ===
-Mine [[mithril ore|mithril]] ({{XP here|80|Mining}} xp) where rocks stay: 75 to 99 is {{Actions to level|75|99|80|Mining}} ores. Otherwise stay on coal, or use the [[Living Rock Caverns]] (coal at 77, gold at 80), whose deposits don't run out under your pickaxe on any world; bring armour and food for the creatures there.
+⟦when rocks_stay⟧Mine [[mithril ore|mithril]], {{XP here|80|Mining}} xp each: 75 to 99 is {{Actions to level|75|99|80|Mining}} ores. You can also use the⟦else⟧Stay on coal, or use the⟦end⟧ [[Living Rock Caverns]] (coal at 77, gold at 80), whose deposits don't run out under your pickaxe on any world; bring armour and food for the creatures there.
 
 For money, mine [[runite ore|runite]] from 85. The rock north-east of [[Neitiznot]] is 76 tiles from a bank; the ones by the Lava Maze are deep in the [[Wilderness]].
-
-== Quests worth doing on the way ==
-[[Doric's Quest]] (6 clay, 4 copper and 2 iron ore) pays {{Quest XP here|1300}}, and [[Plague City]] {{Quest XP here|2425}}. [[The Dig Site]] is the biggest at {{Quest XP here|15300}}, worth {{World|quest_worth|15300|35|14}} iron ores here.
 
 == Tasks ==
 Ask the [[Skilling master]] in Falador Park for Mining tasks while you train: they pay skilling points for the [[Mining bag]], [[Gatherer's outfit]] and [[Skilling master's satchel]] on top of the experience.
 
 == Every place ==
 {{Training sites|Mining}}
+
+== Quests ==
+{{Quest rewards|Mining}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]

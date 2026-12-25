@@ -61,21 +61,6 @@ Steps that pay no experience, like filling a pie or making dough, are left out; 
 * '''[[Catherby]]''': a range 18 tiles from the bank, and the fishing spots just down the shore.
 Every range is listed in [[Cooking training#Ranges|Cooking training]].
 
-== Quests that pay Cooking ==
-{| class="wikitable"
-! Quest !! Reward
-|-
-| [[Heroes' Quest]] || {{Quest XP here|2825}}
-|-
-| [[Gertrude's Cat]] || {{Quest XP here|1525}}
-|-
-| [[Big Chompy Bird Hunting]] || {{Quest XP here|1470}}
-|-
-| [[Rag and Bone Man]] || {{Quest XP here|500}}
-|-
-| [[Cook's Assistant]] || {{Quest XP here|300}}
-|}
-
 == See also ==
 * [[Cooking training]]
 * [[Fishing]] and [[Fishing training]]
