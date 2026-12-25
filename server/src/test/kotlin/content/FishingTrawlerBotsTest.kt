@@ -145,4 +145,16 @@ class FishingTrawlerBotsTest {
             until(100, "the helpers ashore") { helpers.none { FishingTrawlerBots.trip(it.player) != null } }
         }
     }
+
+    @Test
+    fun one_who_logs_out_waiting_aboard_is_off_the_list_and_on_the_pier() {
+        only(0)
+        TestUtils.getMockPlayer("ft-gone").use { p ->
+            p.location = SHIP
+            activity.addPlayer(p)
+            p.finishClear()
+            assertFalse(p in activity.waiting())
+            assertEquals(0, p.location.z)
+        }
+    }
 }

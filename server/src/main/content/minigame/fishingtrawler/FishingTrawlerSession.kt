@@ -94,7 +94,7 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
 
     class SwapBoatPulse(val playerList: ArrayList<Player>,val newRegion: DynamicRegion) : Pulse(3){
         override fun pulse(): Boolean {
-            val session: FishingTrawlerSession? = playerList[0].getAttribute("ft-session",null)
+            val session = playerList.firstOrNull()?.getAttribute<FishingTrawlerSession?>("ft-session",null)
             session ?: return true
             session.region = newRegion
             session.base = newRegion.baseLocation
