@@ -162,6 +162,34 @@ class BatchingTest {
         }
     }
 
+    @Test fun monkfishWaitForSwanSong() = at("express") {
+        TestUtils.getMockPlayer("monkfisher").use { p ->
+            p.skills.setStaticLevel(Skills.FISHING, 99); p.skills.setLevel(Skills.FISHING, 99)
+            p.inventory.add(Item(Items.SMALL_FISHING_NET_303))
+            assertEquals(0, net(p, 3848, 60))
+            p.dialogueInterpreter.close(); core.api.closeAllInterfaces(p) // the refusal, read
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.SWAN_SONG), 100)
+            assertTrue(net(p, 3848) > 0)
+        }
+    }
+
+    @Test fun magicSecateursAddATenthToAHarvest() {
+        TestUtils.getMockPlayer("secateurs").use { p ->
+            fun crops(magic: Boolean): Double {
+                val rounds = 20_000
+                var picked = 0
+                repeat(rounds) {
+                    val patch = content.skill.farming.Patch(p, content.skill.farming.FarmingPatch.values().first { it.type == content.skill.farming.PatchType.ALLOTMENT }, content.skill.farming.Plantable.POTATO_SEED, 0, false, false, false, 0L, 0, false)
+                    patch.cropLives = 3
+                    while (patch.cropLives > 1) { patch.rollLivesDecrement(99, magic); picked++ }
+                }
+                return picked / rounds.toDouble()
+            }
+            assertEquals(16.0, crops(false), 0.5, "eight a life")
+            assertEquals(18.0, crops(true), 0.5, "nine a life with them")
+        }
+    }
+
     @Test fun marionettesDanceInTheirOwnColours() {
         val gfx = content.item.ToyListeners.MARIONETTE_GFX.zip(content.item.ToyListeners.MARIONETTES.toList()).associate { (g, item) -> item to g[0] }
         // the cache recolours model 10529 red in 507-510, blue in 511-514 and green in 515-518

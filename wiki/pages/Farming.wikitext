@@ -16,7 +16,7 @@ Fill a [[plant pot]] with soil using a [[gardening trowel]], use the tree seed o
 Every herb, allotment and hop patch has 3 lives, 4 with compost and 5 with supercompost. You keep picking until they run out.
 * '''Herbs''': about 1.4 a life once your level is well past the herb's, so 7 from a patch with supercompost.
 * '''Allotments''': about 8 a life. '''Hops''': about 6.
-* '''[[Magic secateurs]]''' in your backpack or on your [[toolbelt]] give more of all three: about twice as many vegetables and hops, and 5% more herbs. They come from [[Fairytale I - Growing Pains]].
+* '''[[Magic secateurs]]''' in your backpack or on your [[toolbelt]] give more of all three: about 9 vegetables or 7 hops a life, and 5% more herbs. They come from [[Fairytale I - Growing Pains]].
 
 == Patches ==
 {| class="wikitable"

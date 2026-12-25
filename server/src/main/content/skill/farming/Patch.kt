@@ -82,7 +82,7 @@ class Patch(val player: Player, val patch: FarmingPatch, var plantable: Plantabl
                 else -> 0 // nothing should go here, but if it does, do not give extra crops amd decrement cropLives
             }
 
-            if(magicSecateurs) chance += ceil(1.10 * chance).toInt() //will increase average yield by roughly 3.
+            if(magicSecateurs) chance = ceil(1.10 * chance).toInt() //will increase average yield by roughly 3.
 
             if(RandomFunction.roll(chance)) cropLives -= 1
         }

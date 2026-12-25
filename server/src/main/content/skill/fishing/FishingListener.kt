@@ -192,6 +192,10 @@ class FishingListener : InteractionListener{
             sendDialogue(player, msg)
             return false
         }
+        if (option == FishingOption.MONKFISH_NET && !content.quest.swansong.SwanSong.mayFishMonkfish(player)) { // academy: Swan Song unlocks monkfish
+            sendDialogue(player, "You need to complete Swan Song to fish here.")
+            return false
+        }
         // For barehand fishing, level requirements are already checked in canBarehandFish
         if (!isBarehand && !hasLevelDyn(player, Skills.FISHING, option.level)) {
             sendDialogue(player, "You need a Fishing level of at least ${option.level} to ${option.option} these fish.")
