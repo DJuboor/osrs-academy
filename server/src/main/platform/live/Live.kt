@@ -137,7 +137,6 @@ object Live {
                 else -> core.game.ge.PriceIndex.allValues().mapKeys { it.key.toString() }
             })
         }
-        route("/api/characters") { ex -> Http.json(ex, Academy.characters(Academy.everyone { game(it) }, roster)) }
         open("/api/hiscores/") { ex ->
             val q = Http.query(ex)
             when (ex.requestURI.path) {
