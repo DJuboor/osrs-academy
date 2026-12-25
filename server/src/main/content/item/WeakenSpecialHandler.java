@@ -72,7 +72,7 @@ public final class WeakenSpecialHandler extends MeleeSwingHandler implements Plu
 			victim.getSkills().updateLevel(Skills.STRENGTH, -lower, 0);
 		}
 		state.setEstimatedHit(hit);
-		return hit;
+		return 1;
 	}
 
 	@Override

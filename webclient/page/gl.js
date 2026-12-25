@@ -26,7 +26,7 @@ function academyGlOn(c) {
     env: { 0x2200: MODULATE, 0x8571: MODULATE, 0x8572: MODULATE, 0x8580: TEXTURE, 0x8581: PREVIOUS, 0x8582: CONSTANT, 0x8588: TEXTURE, 0x8589: PREVIOUS, 0x858A: CONSTANT,
       0x8590: 0x300, 0x8591: 0x300, 0x8592: 0x302, 0x8598: 0x302, 0x8599: 0x302, 0x859A: 0x302, 0x8573: 1, 0x0D1C: 1 },
     color: [0, 0, 0, 0], colorV: ++clock, gen: [false, false, false, false], genMode: [0x2400, 0x2400, 0x2400, 0x2400], genV: ++clock,
-    object: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), eye: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+    state: null, object: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), eye: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
   });
   const lights = [];
   for (let i = 0; i < LIGHTS; i++) lights.push({ on: false, pos: [0, 0, 1, 0], diffuse: i ? [0, 0, 0] : [1, 1, 1], fade: [1, 0, 0] });
@@ -86,6 +86,25 @@ function academyGlOn(c) {
   const COMBINE = (f, a, b, d) => f === REPLACE ? a : f === MODULATE ? `${a}*${b}` : f === ADD ? `${a}+${b}` : f === 0x8574 ? `${a}+${b}-.5` : f === 0x8575 ? `mix(${b},${a},${d})` : f === 0x84E7 ? `${a}-${b}` : a;
   const target1 = (u) => { for (const t of [CUBE, T3D, T2D, T1D]) if (u.on[t] && u.bound[t]) return t; return 0; };
   const programs = new Map();
+  // A frame changes how the textures are combined some 1,400 times, back and forth between the same few ways: each way a unit can
+  // be is one object with a number, which knows the way each change of it leads to, so the program is found without a text made.
+  const states = new Map(), found = new Map();
+  function state(u) {
+    const key = `${target1(u)},${[T1D, T2D, T3D, CUBE].map((t) => `${u.on[t] | 0}${u.bound[t] ? 1 : 0}`)},${u.gen},${u.genMode},${Object.values(u.env)}`;
+    let s = states.get(key);
+    if (!s) states.set(key, s = { n: states.size, next: new Map() });
+    return s;
+  }
+  /** Unit [u] changed: what [k] names is now [v]. */
+  function changed(u, k, v) {
+    keyOld = true;
+    const was = u.state;
+    if (!was) return;
+    const step = k * 0x10000 + v;
+    let s = was.next.get(step);
+    if (!s) was.next.set(step, s = state(u));
+    u.state = s;
+  }
   function make(key, targets, nl) {
     const S = { [T1D]: "sampler2D", [T2D]: "sampler2D", [T3D]: "sampler3D", [CUBE]: "samplerCube" };
     let v = `#version 300 es
@@ -166,10 +185,17 @@ void main() {
   /** The program for the state as it is, its uniforms sent. Immediate vertices ([flat]) are already where the view puts them. */
   function ready(flat) {
     if (keyOld) {
-      const targets = units.map(target1), nl = on.light && !on.program ? lights.filter((l) => l.on).length : 0;
-      let key = `${on.alpha | 0}${on.fog | 0}${on.light | 0}${on.program | 0}${nl}`;
-      units.forEach((u, i) => { if (targets[i]) key += `|${targets[i]},${u.gen},${u.gen.includes(true) ? u.genMode : ""},${Object.values(u.env)}`; else key += "|"; });
-      program = programs.get(key) || make(key, targets, nl);
+      let nl = 0;
+      if (on.light && !on.program) for (const l of lights) if (l.on) nl++;
+      let n = nl * 16 + (on.alpha ? 8 : 0) + (on.fog ? 4 : 0) + (on.light ? 2 : 0) + (on.program ? 1 : 0);
+      for (const u of units) n = n * 4096 + (u.state || (u.state = state(u))).n;
+      program = found.get(n);
+      if (!program) {
+        const targets = units.map(target1);
+        let key = `${on.alpha | 0}${on.fog | 0}${on.light | 0}${on.program | 0}${nl}`;
+        units.forEach((u, i) => { if (targets[i]) key += `|${targets[i]},${u.gen},${u.gen.includes(true) ? u.genMode : ""},${Object.values(u.env)}`; else key += "|"; });
+        found.set(n, program = programs.get(key) || make(key, targets, nl));
+      }
       program.nl = nl;
       keyOld = false;
     }
@@ -226,17 +252,20 @@ void main() {
     return out;
   }
   const texel = (format) => format === c.ALPHA ? 1 : format === c.LUMINANCE_ALPHA ? 2 : 4;
-  function unbound(id) { for (const u of units) for (const t of [T1D, T2D, T3D, CUBE]) { if (u.bound[t] === id) { u.bound[t] = 0; keyOld = true; } if (u.real[t] === id) u.real[t] = -1; } }
+  function unbound(id) { for (const u of units) for (const t of [T1D, T2D, T3D, CUBE]) { if (u.bound[t] === id) { u.bound[t] = 0; changed(u, t, 0); } if (u.real[t] === id) u.real[t] = -1; } }
 
   // ---- arrays: 0 place, 1 normal, 2 colour, 3 to 5 the units' texture places
   const buffers = new Map(), arrays = [], caps = new Map([[c.SCISSOR_TEST, false]]);
   for (let i = 0; i < 6; i++) arrays.push({ on: false, buffer: 0, size: 4, type: c.FLOAT, stride: 0, at: 0, set: { on: false, key: "" } });
   const arrayVao = c.createVertexArray(), flatVao = c.createVertexArray(), stream = c.createBuffer(), flatBuffer = c.createBuffer();
   let arrayBuffer = 0, elementBuffer = 0, elementSet = undefined, color = [1, 1, 1, 1], colorSent = "";
+  let vaoNow = flatVao;
+  /** The set of arrays drawn from and changed from here on. */
+  function vao(v) { if (vaoNow !== v) c.bindVertexArray(vaoNow = v); }
   c.bindVertexArray(flatVao);
   c.bindBuffer(c.ARRAY_BUFFER, flatBuffer);
   for (const [i, n, t, norm, o] of [[0, 3, c.FLOAT, false, 0], [2, 4, c.UNSIGNED_BYTE, true, 12], [3, 2, c.FLOAT, false, 16], [4, 2, c.FLOAT, false, 24]]) { c.enableVertexAttribArray(i); c.vertexAttribPointer(i, n, t, norm, 32, o); }
-  c.bindVertexArray(arrayVao);
+  vao(arrayVao);
   c.vertexAttrib3f(1, 0, 0, 1);
   function pointer(i, size, type, stride, at) {
     const a = arrays[i];
@@ -263,7 +292,49 @@ void main() {
     filled(LOOSE, c.ARRAY_BUFFER);
     c.bufferData(c.ARRAY_BUFFER, b, c.STREAM_DRAW);
   }
+  // A frame draws some 7,000 pieces of models that stay as they are: a piece's arrays, set once and kept (a vertex array of WebGL's),
+  // are one call instead of six. Kept from the third time the same arrays are drawn: a model that moves has new ones each frame.
+  const KEEP = 3, kept = new Map(), pieces = new Map(); // by the places' buffer, then the indices'; and every piece a buffer is in
+  const same = (k) => { for (let i = 0; i < 6; i++) { const a = arrays[i], b = k.arrays[i]; if (a.on !== b.on || a.on && (a.buffer !== b.buffer || a.at !== b.at || a.stride !== b.stride || a.size !== b.size || a.type !== b.type)) return false; } return true; };
+  /** The arrays and indices as they are now, bound as a piece of their own; false: they are not kept (yet). */
+  function piece() {
+    if (!arrays[0].on || !elementBuffer) return false;
+    for (const a of arrays) if (a.on && a.buffer <= 0) return false;
+    let of = kept.get(arrays[0].buffer);
+    if (!of) kept.set(arrays[0].buffer, of = new Map());
+    let list = of.get(elementBuffer);
+    if (!list) of.set(elementBuffer, list = []);
+    let k = null;
+    for (const x of list) if (same(x)) { k = x; break; }
+    if (!k) {
+      k = { seen: 0, vao: null, element: elementBuffer, arrays: arrays.map((a) => ({ on: a.on, buffer: a.buffer, size: a.size, type: a.type, stride: a.stride, at: a.at })), list };
+      list.push(k);
+      for (const id of new Set([elementBuffer, ...k.arrays.filter((a) => a.on).map((a) => a.buffer)])) { if (!pieces.has(id)) pieces.set(id, new Set()); pieces.get(id).add(k); }
+    }
+    if (!k.vao) {
+      if (++k.seen < KEEP) return false;
+      vao(k.vao = c.createVertexArray());
+      k.arrays.forEach((a, i) => { if (!a.on) return; filled(a.buffer, c.ARRAY_BUFFER); c.enableVertexAttribArray(i); c.vertexAttribPointer(i, a.size, a.type, a.type === c.UNSIGNED_BYTE, a.stride, a.at); });
+      filled(elementBuffer, c.ELEMENT_ARRAY_BUFFER);
+    }
+    vao(k.vao);
+    looseAt = -1;
+    if (!arrays[2].on) c.vertexAttrib4f(2, color[0], color[1], color[2], color[3]);
+    return true;
+  }
+  /** Buffer [id] goes: so do the pieces drawn from it. */
+  function unkept(id) {
+    for (const k of pieces.get(id) || []) {
+      if (k.vao) { if (vaoNow === k.vao) vao(arrayVao); c.deleteVertexArray(k.vao); }
+      k.list.splice(k.list.indexOf(k), 1);
+      for (const other of [k.element, ...k.arrays.map((a) => a.buffer)]) if (other !== id) pieces.get(other)?.delete(k);
+      if (!k.list.length) kept.get(k.arrays[0].buffer)?.delete(k.element);
+    }
+    pieces.delete(id);
+    kept.delete(id);
+  }
   function applyArrays() {
+    vao(arrayVao);
     looseAt = -1;
     for (let i = 0; i < 6; i++) {
       const a = arrays[i], s = a.set;
@@ -286,11 +357,10 @@ void main() {
     const n = count;
     count = 0;
     ready(true);
-    c.bindVertexArray(flatVao);
+    vao(flatVao);
     c.bindBuffer(c.ARRAY_BUFFER, flatBuffer);
     c.bufferData(c.ARRAY_BUFFER, floats.subarray(0, n * 8), c.STREAM_DRAW);
     c.drawArrays(kind, 0, n);
-    c.bindVertexArray(arrayVao);
   }
   /** The shape that ends here, from vertex [first] on, as separate triangles or lines. */
   function finish() {
@@ -345,9 +415,8 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     const cull = caps.get(c.CULL_FACE), test = caps.get(c.DEPTH_TEST);
     if (cull) c.disable(c.CULL_FACE);
     if (test) c.disable(c.DEPTH_TEST);
-    c.bindVertexArray(blit.vao);
+    vao(blit.vao);
     c.drawArrays(c.TRIANGLE_STRIP, 0, 4);
-    c.bindVertexArray(arrayVao);
     if (cull) c.enable(c.CULL_FACE);
     if (test) c.enable(c.DEPTH_TEST);
     units[0].real[T2D] = -1;
@@ -387,8 +456,8 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     },
     enable(k, is) {
       const u = units[unit];
-      if (k in u.on) { if (u.on[k] === is) return; flush(); u.on[k] = is; keyOld = true; return; }
-      if (k >= 0x0C60 && k <= 0x0C63) { if (u.gen[k - 0x0C60] === is) return; flush(); u.gen[k - 0x0C60] = is; keyOld = true; return; }
+      if (k in u.on) { if (u.on[k] === is) return; flush(); u.on[k] = is; changed(u, k, is ? 3 : 2); return; }
+      if (k >= 0x0C60 && k <= 0x0C63) { if (u.gen[k - 0x0C60] === is) return; flush(); u.gen[k - 0x0C60] = is; changed(u, k, is ? 1 : 0); return; }
       if (k >= 0x4000 && k < 0x4000 + LIGHTS) { const l = lights[k - 0x4000]; if (l.on === is) return; flush(); l.on = is; lightV = ++clock; keyOld = true; return; }
       const mine = { 0x0BC0: "alpha", 0x0B60: "fog", 0x0B50: "light", 0x8620: "program" }[k];
       if (mine) { if (on[mine] === is) return; flush(); on[mine] = is; keyOld = true; return; }
@@ -412,7 +481,7 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
       Object.assign(fog, s.fog);
       for (const [k, is] of s.caps) gl.enable(k, is);
       s.lights.forEach((is, i) => { lights[i].on = is; });
-      s.units.forEach((u, i) => { Object.assign(units[i].on, u.on); units[i].gen = u.gen; });
+      s.units.forEach((u, i) => { Object.assign(units[i].on, u.on); units[i].gen = u.gen; units[i].state = null; });
       fogV = lightV = ++clock;
       keyOld = true;
     },
@@ -465,8 +534,9 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
       const u = units[unit];
       if (u.bound[t] === id) return;
       flush();
-      if (!u.bound[t] !== !id) keyOld = true;
+      const other = !u.bound[t] !== !id;
       u.bound[t] = id;
+      if (other) changed(u, t, id ? 1 : 0);
     },
     deleteTexture(id) { flush(); const o = textures.get(id); if (o) { unbound(id); textures.delete(id); c.deleteTexture(o); } },
     texImage(t, level, w, h, d, format, b) {
@@ -480,9 +550,9 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     texSubImage(t, level, x, y, w, h, b) { flush(); hold(unit, t, true); c.texSubImage2D(t, level, x, y, w, h, c.RGBA, c.UNSIGNED_BYTE, b); },
     generateMipmap(t) { flush(); hold(unit, t, true); c.generateMipmap(t); },
     texParameter(t, k, v) { flush(); hold(unit, t, true); c.texParameteri(real(t), k, v); },
-    texEnv(k, v) { const e = units[unit].env; if (e[k] === v) return; flush(); e[k] = v; keyOld = true; },
+    texEnv(k, v) { const e = units[unit].env; if (e[k] === v) return; flush(); e[k] = v; changed(units[unit], k, v); },
     texEnvColor(r, g, b, a) { flush(); const u = units[unit]; u.color = [r, g, b, a]; u.colorV = ++clock; },
-    texGen(coord, v) { const u = units[unit], i = coord - 0x2000; if (u.genMode[i] === v) return; flush(); u.genMode[i] = v; keyOld = true; },
+    texGen(coord, v) { const u = units[unit], i = coord - 0x2000; if (u.genMode[i] === v) return; flush(); u.genMode[i] = v; changed(u, coord, v); },
     texGenPlane(coord, k, a, b, d, e) {
       flush();
       const u = units[unit], o = (coord - 0x2000) * 4;
@@ -493,11 +563,13 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     bindBuffer(t, id) { if (t === c.ARRAY_BUFFER) arrayBuffer = id; else elementBuffer = id; },
     bufferData(t, b, use) {
       flush();
+      if (t !== c.ARRAY_BUFFER) vao(arrayVao); // a piece keeps the indices bound while it is
       const id = t === c.ARRAY_BUFFER ? arrayBuffer : elementBuffer, o = buffers.get(id);
       if (o) { c.bindBuffer(t, o); c.bufferData(t, b, use); if (t !== c.ARRAY_BUFFER) elementSet = id; } else waiting.set(id, [b.slice(), use]);
     },
     deleteBuffer(id) {
       waiting.delete(id);
+      unkept(id);
       const b = buffers.get(id);
       if (!b) return;
       buffers.delete(id);
@@ -522,6 +594,7 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
       flush();
       if (n <= 0) return;
       ready(false);
+      if (piece()) { c.drawElements(m, n, type, at); return; }
       applyArrays();
       if (elementSet !== elementBuffer) { filled(elementBuffer, c.ELEMENT_ARRAY_BUFFER); elementSet = elementBuffer; }
       c.drawElements(m, n, type, at);
@@ -568,6 +641,7 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
       for (const b of buffers.values()) c.deleteBuffer(b);
       for (const p of programs.values()) c.deleteProgram(p.p);
       if (blit.p) c.deleteProgram(blit.p);
+      for (const of of kept.values()) for (const l of of.values()) for (const k of l) if (k.vao) c.deleteVertexArray(k.vao);
       for (const a of [arrayVao, flatVao, blit.vao]) c.deleteVertexArray(a);
       for (const b of [stream, flatBuffer]) c.deleteBuffer(b);
       c.deleteTexture(blit.texture);
