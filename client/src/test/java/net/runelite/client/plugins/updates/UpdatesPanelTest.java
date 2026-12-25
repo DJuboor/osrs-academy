@@ -33,4 +33,19 @@ public class UpdatesPanelTest
 		panel.show(null);
 		assertEquals(2, panel.cards.size());
 	}
+
+	/** Each text's caret asked to be seen as it was laid out, and the list opened near its end. */
+	@Test
+	public void aTextLeavesTheListAtItsTop()
+	{
+		UpdatesPanel panel = new UpdatesPanel(() -> null);
+		panel.show(UpdateList.parse(new StringReader("{\"updates\":[{\"time\":1798220000000,\"version\":null,\"title\":\"Old\",\"notes\":[],\"new\":false}]}")));
+		JPanel card = panel.cards.get(0);
+		javax.swing.JViewport view = new javax.swing.JViewport();
+		view.setSize(200, 50);
+		view.setView(card);
+		card.setSize(200, 900);
+		((javax.swing.JComponent) card.getComponent(1)).scrollRectToVisible(new java.awt.Rectangle(0, 600, 1, 10));
+		assertEquals(0, view.getViewPosition().y);
+	}
 }
