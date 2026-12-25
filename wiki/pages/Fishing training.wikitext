@@ -19,7 +19,7 @@ Catch [[raw lobster|lobsters]] in a [[lobster pot]] ({{XP here|90}} xp, no bait)
 === Level 62 to 99 ===
 Fish [[raw monkfish|monkfish]] at the [[Piscatoris Fishing Colony]] with a small fishing net: {{XP here|120}} xp each, {{Actions to level|62|99|120}} from 62 to 99. Arnold Lydspor banks for you there.
 
-For food or money, harpoon [[raw shark|sharks]] from 76 ({{XP here|110}} xp) at Catherby or the Fishing Guild; they are slower than lobsters. From 90, [[raw rocktail|rocktail]] in the [[Living Rock Caverns]] pay {{XP here|380}} xp and heal more than any other fish. Bring armour: the creatures there attack.
+For food or money, harpoon [[raw shark|sharks]] from 76 ({{XP here|110}} xp) at Catherby or the Fishing Guild; they are slower than lobsters. From 85, [[cavefish]] in the [[Living Rock Caverns]] pay {{XP here|300}} xp with a fishing rod and bait. From 90, [[raw rocktail|rocktail]] there pay {{XP here|380}} xp and heal more than any other fish; their bait is [[living minerals]]. Bring armour: the creatures there attack.
 
 == Tasks ==
 Ask the [[Skilling master]] in Falador Park for Fishing tasks while you train. With his [[Skilling master's satchel]] the task's fish go straight to your bank, so you never leave the spot.

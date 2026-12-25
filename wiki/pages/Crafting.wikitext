@@ -40,7 +40,7 @@ Use a charged orb on a [[battlestaff]]. The orb is an [[unpowered orb]] charged 
 {{Products|Crafting|battlestaff}}
 
 == Polypore armour ==
-Flakes from the [[Polypore Dungeon]]'s creatures, sewn onto a mycelium web from its Merchant.
+Flakes from the [[Polypore Dungeon]]'s creatures, sewn onto a mycelium web from its Merchant, make magic armour that wears out as you fight: [[Fungal armour]] (3 to 21 Crafting), [[Grifolic armour]] (65 to 78) and [[Ganodermic armour]] (86 to 98).
 {{Products|Crafting|mycelium}}
 Mending a worn piece with flakes pays its share of the experience.
 
