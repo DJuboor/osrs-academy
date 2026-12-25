@@ -102,7 +102,7 @@ public enum CookableItems {
 	
 	/**
 	 * Sinew gets overridden by BEEF in this enum, due to values being looked up by the items RAW id.
-	 * This gets corrected in {@link SinewCookingPulse}
+	 * StandardCookingPulse takes its experience from here.
 	 */
 	SINEW(Items.SINEW_9436, Items.RAW_BEEF_2132, Items.SINEW_9436, 0, 3, 0, 0, 0, 0);
 	

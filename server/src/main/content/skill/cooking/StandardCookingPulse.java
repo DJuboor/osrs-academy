@@ -91,7 +91,7 @@ public class StandardCookingPulse extends Pulse {
                 return false;
             }
 
-            this.experience = properties.experience;
+            this.experience = (product == Items.SINEW_9436 ? CookableItems.SINEW : properties).experience; // academy: dried, not cooked: 3, and it burns as the meat does
             this.burned = isBurned(player, object, initial);
             // academy: until Tiadeche's lesson (Tai Bwo Wannai Trio) every karambwan comes out poorly cooked and poisonous
             if (initial == Items.RAW_KARAMBWAN_3142 && !content.quest.taibwowannaitrio.TaiBwoWannaiTrio.cooksKarambwan(player)) this.burned = true;
@@ -205,6 +205,9 @@ public class StandardCookingPulse extends Pulse {
         if (food.getId() == Items.RAW_KARAMBWAN_3142 && burned) return "You cook the karambwan. It looks very dodgy."; // academy: the poorly cooked karambwan's own line
         if (food.getId() == Items.RAW_OOMLIE_2337) {
             return "The meat is far too delicate to cook like this. Perhaps you should wrap something around it to protect it from the heat.";
+        }
+        if (product.getId() == Items.SINEW_9436 && !burned) {
+            return "You dry a piece of " + (food.getId() == Items.RAW_BEEF_2132 ? "beef" : "meat") + " and extract the sinew.";
         }
         if (product.getId() == Items.SODA_ASH_1781) {
             return "You burn the seaweed into soda ash.";
