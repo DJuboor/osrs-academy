@@ -4,13 +4,15 @@
 Click a fishing spot with the right tool in your backpack or on your [[toolbelt]]. You fish until your backpack is full, the bait runs out or the spot moves.
 * '''Speed''': a try every 5 [[tick]]s, or 6 after a catch.
 * '''Chance''': it rises with your level, and this world multiplies it by {{World|skill_success_multiplier}}. At a spot with more than one fish, the highest one you can catch is tried first, then the next.
-* '''Catch''': one fish at a time. Bait and feathers are used up, one a catch, and have to be in your backpack.
+* '''Batches''': each catch is {{World|batch}} fish. One goes in your backpack, any others are added beside it as bank notes, and each pays its experience. Leaping fish come one at a time.
+* '''Full backpack''': you keep fishing if you hold a noted stack of that fish; everything goes onto the stack.
+* '''Bait''': bait and feathers are used up, one a catch, and have to be in your backpack.
 * '''Spots move''' now and then. When yours goes, look along the shore.
 
 == What you can catch ==
 {{Resources|Fishing}}
 * '''[[Raw rainbow fish|Rainbow fish]]''' need [[stripy feather]]s instead of normal ones.
-* '''[[Raw monkfish|Monkfish]]''' need [[Swan Song]], and '''[[raw karambwan|karambwan]]''' [[Tai Bwo Wannai Trio]].
+* '''[[Raw karambwan|Karambwan]]''' need [[Tai Bwo Wannai Trio]].
 * '''[[Raw cavefish|Cavefish]]''' and '''[[raw rocktail|rocktail]]''' live in the [[Living Rock Caverns]]; rocktail take [[living minerals]] as bait.
 * '''[[Big net]]s''' now and then bring up an oyster, a casket or seaweed as well.
 * '''Big fish''': one bass, swordfish or shark in 5,000 is a big one, to mount in your house.

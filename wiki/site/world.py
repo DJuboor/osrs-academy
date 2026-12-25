@@ -384,8 +384,7 @@ def swing_xp(d: dict, level: float, style: float, attack: float, strength: float
 def pace(d: dict, kind: float, level: float, p: tuple) -> float:
     """Base XP a tick at a level, the extras of a batch counted. kind and its numbers:
     0 making: xp, ticks an action, 1 if the action batches, 1 if it follows the smithing speed dial
-    1 fishing (Fish.getSuccessChance): xp, level, chance at 1, chance at 99 for each fish of the spot, the highest level first;
-      one fish a catch on every world (FishingListener doesn't batch)
+    1 fishing (Fish.getSuccessChance): xp, level, chance at 1, chance at 99 for each fish of the spot, the highest level first
     2 chopping (RandomFunction.getSkillSuccessChance): xp, the tree's low and high and what an axe's place adds to each
     3 mining (MiningListener.checkReward): xp, the rock's level and rate
     4 picking a pocket (ThievingListeners): xp, the target's low and high and the ticks it stuns you for
@@ -400,7 +399,7 @@ def pace(d: dict, kind: float, level: float, p: tuple) -> float:
             if lvl <= level:
                 chance = max(0.0, min(1.0, ((level - 1) * (high - low) / 98 + low) * lucky))
                 xp, left = xp + left * chance * each, left * (1 - chance)
-        return xp / (6 - left)  # the next try is 5 ticks after a miss, 6 after a catch
+        return xp * many / (6 - left)  # the next try is 5 ticks after a miss, 6 after a catch
     if kind == 2:
         xp, low, high, more_low, more_high = p
         axe = _best(AXES, level)
