@@ -97,14 +97,28 @@ class RelayTest {
     @Test fun itRunsWithTheWorldsConfigAndNothingElseOfTheWorld() {
         val dir = java.nio.file.Files.createTempDirectory("relay").toFile()
         java.io.File(dir, "worldprops").mkdir()
-        java.io.File(dir, "worldprops/default.conf").writeText("[world]\nworld_id = \"9000\"\n") // its game port: 52594
+        java.io.File(dir, "worldprops/default.conf").writeText("[server]\nwebsocket_enabled = true\nwebsocket_port = 0\n[world]\nworld_id = \"9000\"\ntrusted_proxies = \"127.0.0.0/8\"\n") // its game port: 52594
         val control = ServerSocket(0).use { it.localPort }
         val paths = (System.getProperty("surefire.test.class.path") ?: System.getProperty("java.class.path")).split(java.io.File.pathSeparator).joinToString(java.io.File.pathSeparator) { java.io.File(it).absolutePath }
         val p = ProcessBuilder(System.getProperty("java.home") + "/bin/java", "-cp", paths, "platform.relay.Relay", "$control").directory(dir).redirectErrorStream(true).start()
         try {
             val said = p.inputStream.bufferedReader().lineSequence().first { it.startsWith("relay: game") || "Exception" in it }
-            assertEquals("relay: game 52594, browser null, control $control", said)
-            Socket("127.0.0.1", control).close()
+            assertEquals("relay: game 52594, browser 62594, control $control", said)
+            // a browser comes by the site's proxy, and is known here by its own address
+            ServerSocket(0).use { server ->
+                server.soTimeout = 5_000
+                val line = Socket("127.0.0.1", control); line.getOutputStream().write("HELLO ${server.localPort}\n".toByteArray()); Thread.sleep(200)
+                val browser = object : WebSocketClient(URI("ws://127.0.0.1:62594"), mapOf("X-Forwarded-For" to "203.0.113.9")) {
+                    override fun onOpen(h: ServerHandshake) {}
+                    override fun onMessage(m: String) {}
+                    override fun onClose(code: Int, reason: String?, remote: Boolean) {}
+                    override fun onError(e: Exception) {}
+                }
+                assertTrue(browser.connectBlocking(5, TimeUnit.SECONDS))
+                val input = DataInputStream(server.accept().getInputStream()); val head = ByteArray(11).also { input.readFully(it) }
+                assertEquals("203.0.113.9", String(ByteArray(head[10].toInt()).also { input.readFully(it) }))
+                browser.closeBlocking(); line.close()
+            }
         } finally { p.destroyForcibly(); dir.deleteRecursively() }
     }
 

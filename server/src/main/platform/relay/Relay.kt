@@ -300,6 +300,7 @@ class Relay(gamePort: Int, webPort: Int?, controlPort: Int, private val origins:
         /** The world's relay: its ports as the world's server would have them, from the world's own config; the control port is the argument. */
         @JvmStatic fun main(args: Array<String>) {
             val config = com.moandjiezana.toml.Toml().read(java.io.File("worldprops/default.conf"))
+            core.game.system.config.ServerConfigParser.tomlData = config // whose X-Forwarded-For is believed (platform.live.Access.trustedProxies)
             core.game.system.config.ServerConfigParser.connections(config)
             val world = config.getString("world.world_id").toInt()
             val web = if (!ServerConstants.WEBSOCKET_ENABLED) null else ServerConstants.WEBSOCKET_PORT.takeIf { it > 0 } ?: 53594 + world
