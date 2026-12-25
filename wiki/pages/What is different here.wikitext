@@ -1,0 +1,57 @@
+'''What is different here''' from RuneScape as it was in 2009: the short list, each with the page that explains it. The map, the monsters, the items and every quest are 2009's. What changes is how fast it goes, how much of the game is waiting and walking, and what has been added from RuneScape's later years and from Old School RuneScape.
+<!--also: What's different here; What is different; Differences; Differences from RuneScape; Differences from 2009; Features; Server features; Conveniences; Quality of life; QoL; Custom content; What is OSRS Academy; OSRS Academy-->
+
+== The numbers on this world ==
+{| class="wikitable"
+! What !! Here !! In 2009
+|-
+| [[Experience rate|Experience]] || {{World|xp_multiplier}} times what the game lists || as listed
+|-
+| Level 99 || {{XP at level|99}} experience || 13,034,431
+|-
+| Quest rewards and lamps || paid {{World|quest_xp_paid}} || as listed
+|-
+| [[Game tick]] || {{World|tick_ms}} ms || 600 ms
+|-
+| Speed of your attacks || x{{World|player_attack_speed}} || x1
+|-
+| Casts that use no runes || {{World|rune_saving}}% || none
+|-
+| Ammunition that goes back to your quiver || {{World|ammo_retention}}% || none without [[Ava's device]]
+|-
+| Products from one gather or make || {{World|batch}} || 1
+|-
+| [[Random events]] || {{World|random_events}} || on
+|-
+| Tax on a [[Grand Exchange]] sale || {{World|ge_tax}} || none
+|}
+<!--worlds-->These are the figures for the world named at the top of the page; pick another there to see its own. Express is the fast world, Normal keeps 2009's rates: see [[Worlds]]. [[World presets]] has every setting side by side.<!--/worlds-->
+<!--one-world-->[[Worlds]] has the rest of this world's rates.<!--/one-world-->
+
+== Less clicking, less waiting ==
+* '''[[Bank#Bank presets|Bank presets]]:''' six saved setups down the bank's side. One click puts away what you carry and hands you the next trip's gear, food and potions.
+* '''[[Bank#Potion storage|Potion storage]] and [[Bank#Sort|Sort]]:''' potions kept by the dose outside your bank's slots, and a button that puts the bank in order.
+* '''[[Toolbelt]]:''' your tools, out of your backpack.
+* '''Containers''' that fill as you play: [[Rune pouch]], [[Herb sack]], [[Seed box]], [[Mining bag]], [[Looting bag]], [[Bonecrusher]], [[Charm collector]]. The Slayer and Skilling masters' points buy them (see [[Slayer rewards]]).
+* '''[[Make-X]]:''' choose what to make and how many in one window.
+* '''Left-click swaps:''' hold Shift and right-click anything to choose its left click.
+* '''[[Route Planner]]:''' Shift + click the world map and the way there is drawn on the ground.
+* '''Teleports''' on [[Skillcape|skillcapes]], the [[Max cape]], and a house with a portal nexus and jewellery box: see [[Teleportation]].
+
+== The client ==
+The [[Game client|game client]] draws the 2009 game with Old School RuneScape's layout, orbs and menus, has RuneLite's [[Plugins|plugins]] built in ([[Quest Helper]] and a clue solver among them), and runs in a browser and on a phone: see [[Ways to play]].
+
+== Added since 2009 ==
+[[Later content]] lists it all. The large ones: [[Dungeoneering]], [[Nex]], the [[Kalphite King]], [[Rise of the Six]], [[Zulrah]], [[The Inferno]], [[Soul Wars]], the [[Ancient Curses]], [[Overload|overloads]] and [[superior slayer monster|superior Slayer monsters]].
+
+== Other players and bots ==
+* '''Bots share the world with you.''' <!--worlds-->On the worlds that have them they<!--/worlds--><!--one-world-->They<!--/one-world--> gather, trade and fill minigames, so that a game starts with one person in it. An icon before every name says who is a person and who is a bot: see [[Name icons]].
+* '''The [[Grand Exchange]] always has a seller''' of skilling goods, food, potions, runes and gear up to rune.<!--worlds--> On every world but Normal the bots buy, too.<!--/worlds--><!--one-world--> The bots buy, too.<!--/one-world-->
+* '''[[Group Finder]]''' builds a team for a boss or minigame.
+* '''[[Ironman]]''' modes, alone or as a [[Group Ironman|group]], for people who want none of it.
+<!--ai-->* '''Your own AI can play.''' [[Connect your AI]] and it plays your characters while you are away, or beside you.<!--/ai-->
+
+== Where this wiki is 2009's ==
+Most articles here are the RuneScape Wiki's as it stood on 1 February 2009. Those carry a line at the top saying so: trust them for where things are and how quests go, and check rates, prices and drops against the "In this world" box on the same page. See [[About]].
+
+[[Category:Playing here]] [[Category:Academy pages]]
