@@ -41,6 +41,7 @@ object Crossing {
     private const val STEP_MS = 5_000
     private const val TRY_MS = 60_000
     private const val TRIES = 3
+    private const val WARM_MS = 10_000L
 
     enum class State { NONE, BOOTING, MOVING, DONE, FAILED }
     @Volatile var state = State.NONE; internal set
@@ -255,6 +256,7 @@ object Crossing {
     private val ended = CountDownLatch(1)
     private var from: Line? = null
     private var up = false
+    private var ticking = 0L
 
     /** At the hold: the port is open for the server before this one. */
     fun listen() {
@@ -318,7 +320,12 @@ object Crossing {
         val l = from ?: return
         try {
             if (check) l.alive()
-            if (!up) { if (RelayLine.port == 0) return; up = true; l.say("up", "port" to RelayLine.port); return }
+            if (!up) {
+                if (RelayLine.port == 0) return
+                if (ticking == 0L) ticking = System.currentTimeMillis()
+                if (System.currentTimeMillis() - ticking < WARM_MS) return // a server's first ticks are its slowest: nobody is here for them
+                up = true; l.say("up", "port" to RelayLine.port); return
+            }
             while (from != null && (l.input.ready() || holding)) {
                 val m = l.hear(STEP_MS)
                 holding = false

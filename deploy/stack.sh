@@ -477,6 +477,8 @@ print("old" if "handover" not in d else h if h.startswith("failed") else h + " "
     [ $((SECONDS - t0)) -lt "${HANDOVER_WAIT:-3600}" ] || { echo "handover: $w is still moving after ${HANDOVER_WAIT:-3600} s ($s): both servers run on; stack.sh handover $w goes on with it"; exit 1; }
     sleep 1
   done
+  # what its log says of the move, which goes with it
+  on "docker logs --since $((SECONDS - t0 + 300))s $old 2>&1 | grep -o 'crossing: .*' | grep -v 'waiting for' | tail -20" || true
   # the go is for the container's own restarts: made as a standby (STANDBY=1), it would hold again
   on "docker stop -t 90 $old >/dev/null 2>&1; docker rm -f $old >/dev/null 2>&1; docker rename $id $old && docker exec $id touch /tmp/academy.go \
     && docker update --restart unless-stopped $id >/dev/null || exit 1; mv -f $d/world.sum.next $d/world.sum 2>/dev/null; rm -f $d/standby.id $d/moving" || { echo "handover: $w's next server has everyone, but did not take the world's name"; exit 1; }
