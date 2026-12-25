@@ -193,8 +193,8 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   only as its own cast. Cooking sizzles as the surface's (2577); consecrating the poltergeist's herbs sounds as burying
   bones (2738), piling them in a censer as cleaning a herb (5153): chosen stand-ins, no source for the room's own.
 - Each kind's attack rate (Monsters.ATTACK_TICKS) is the RuneScape Wiki's Attack rate page as it stands today, and each
-  boss the page calls random its own page's; no 2010 capture of either was read. The Unholy cursebearer's 3 to 5 at
-  random is ours, from its page's "irregular".
+  boss the page calls random its own page's; no 2010 capture of either was read. The Unholy cursebearer's is
+  Jagex's own (its npc parameter 14 of 2011-11): 5 ticks to level 115, 4 above.
 - Branches take 3 ticks to catch (the surface's first try), and a range, censer or pillar 2: chosen.
 
 ## minigame/dungeoneering: the blood necklace and the Sagittarian gear

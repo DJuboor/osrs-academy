@@ -131,7 +131,7 @@ class DungeonPlayTest {
         val mage = m("Forgotten mage"); val ranger = m("Forgotten ranger"); val rat = m("Giant rat")
         assertEquals(5, mage.properties.attackSpeed)
         assertNull(Monsters.attackTicks("Giant rat"), "the config's 4")
-        repeat(20) { assertTrue(Monsters.attackTicks("Unholy cursebearer")!! in 3..5) }
+        assertNull(Monsters.attackTicks("Unholy cursebearer"), "his configs' own, by level")
         assertNull(mage.getAttackAudio(core.game.node.entity.combat.CombatStyle.MAGIC))
         assertEquals(MonsterSounds.BOW_SHOT, ranger.getAttackAudio(core.game.node.entity.combat.CombatStyle.RANGE)?.id)
         assertEquals(rat.getAudio(0)?.id, rat.getAttackAudio(core.game.node.entity.combat.CombatStyle.MELEE)?.id)
@@ -419,9 +419,9 @@ class DungeonPlayTest {
         assertEquals(1, mage.filter { it.endsWith("hood") || it.endsWith("robe top") }.maxOf { Supplies.tier(DungeonDrops.id(it))!! })
     }
 
-    /** RuneHQ's guide, 15 February 2012: two in a dungeon made for one "will suffer an experience penalty of 7%". */
-    @Test fun a_dungeon_made_for_fewer_costs_seven_percent() =
-        assertEquals(-0.07, Floors.breakdown(FloorResult(5, 0, false, DungeonSize.SMALL, 6, 1, 2, 1.0, 1.0, 1.0, 0, true)).difficulty, 1e-9)
+    /** The end screen's own script (634's 3273 to 3275): -7.6%, which RuneHQ's guide of 15 February 2012 gives as "an experience penalty of 7%". */
+    @Test fun a_dungeon_made_for_fewer_costs_what_the_end_screen_says() =
+        assertEquals(-0.076, Floors.breakdown(FloorResult(5, 0, false, DungeonSize.SMALL, 6, 1, 2, 1.0, 1.0, 1.0, 0, true)).difficulty, 1e-9)
 
     /** The puzzles' locs are what their rooms need in every theme's look: the vial shelves, the mining rock, the bridges, the anvils. */
     @Test fun every_themes_puzzle_locs_have_their_options() {

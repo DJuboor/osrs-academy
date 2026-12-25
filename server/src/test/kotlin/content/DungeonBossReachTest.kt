@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
 /**
  * Every Dungeoneering boss, in its room turned each of the four ways, can be fought in melee: a tile beside it the party
  * walks to from the boss door, and a swing from there that lands. The Necrolord is the one a melee fighter can't reach
- * (2013's page: "behind a barrier of dead hands and cannot be attacked with melee"); Kal'Ger's party reaches his side by
- * the warped sphere, not on foot. The divine skinweaver is talked to, not fought: the skeletons of her horde are the fight.
+ * (2013's page: "behind a barrier of dead hands and cannot be attacked with melee"); Kal'Ger comes over his lava to
+ * the party first. The divine skinweaver is talked to, not fought: the skeletons of her horde are the fight.
  */
 class DungeonBossReachTest {
     companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners() } }
@@ -45,12 +45,22 @@ class DungeonBossReachTest {
             val npc = d.bossMonster!!
             npc.isAggressive = false
             npc.skills.setLevel(Skills.DEFENCE, 1)
+            (npc.fight as? KalGer)?.let { k -> // he hears his general out past his lava, then comes over
+                p.properties.teleportLocation = d.map.tile(room, 7, 2)
+                for (t in 0 until 50) { if (!k.busy) break; TestUtils.advanceTicks(1, false) }
+            }
             val door = d.front(room, Side.values().first { d.layout.neighbour(room, it) == d.layout.parent[room] })
             val s = npc.size(); val at = npc.location
             val beside = (0 until s).flatMap { i -> listOf(at.transform(-1, i, 0), at.transform(s, i, 0), at.transform(i, -1, 0), at.transform(i, s, 0)) }
+            (npc.fight as? Blink)?.let { b -> // nothing touches him while he runs: a pillar in his way
+                TestUtils.advanceTicks(1, false)
+                b.appear(1)
+                b.raise(p, FurnishedBosses.find(b, Blink.SUNKEN).first { it.location == d.map.tile(room, 6, 6) })
+                TestUtils.advanceTicks(6, false)
+            }
             val reach = beside.filter { l ->
                 if (Bosses.blocked(l) || d.map.roomAt(l) != room) return@filter false
-                if (boss != Boss.KALGER_THE_WARMONGER && !Pathfinder.find(door, l).let { it.isSuccessful && !it.isMoveNear }) return@filter false
+                if (!Pathfinder.find(door, l).let { it.isSuccessful && !it.isMoveNear }) return@filter false
                 p.location = l
                 CombatSwingHandler.isProjectileClipped(p, npc, true) && MeleeSwingHandler.canMelee(p, npc, 1) &&
                     MeleeSwingHandler().canSwing(p, npc) != InteractionType.NO_INTERACT
@@ -60,6 +70,7 @@ class DungeonBossReachTest {
             val l = reach.firstOrNull() ?: return "$where: no tile beside it to fight from in melee"
             p.properties.teleportLocation = l
             TestUtils.advanceTicks(1, false)
+            (npc.fight as? YkLagor)?.myTurn() // nothing touches him while his mages hold him
             val before = npc.skills.lifepoints
             p.attack(npc)
             for (t in 0 until 40) { TestUtils.advanceTicks(1, false); if (npc.skills.lifepoints < before) break }
@@ -72,7 +83,7 @@ class DungeonBossReachTest {
     private val WHOLE = setOf(Boss.STOMP, Boss.RAMMERNAUT, Boss.HARLAKK_THE_RIFTSPLITTER, Boss.GLUTTONOUS_BEHEMOTH, Boss.ICY_BONES, Boss.TOKASH_THE_BLOODCHILLER,
         Boss.SHADOW_FORGER_IHLAKHIZAN, Boss.DREADNAUT)
 
-    /** Stomp's rocks and magic ball land on the party without stopping the swings of whoever fights it. */
+    /** Stomp's stones and magic ball land on the party without stopping the swings of whoever fights it. */
     @Test fun stomps_specials_leave_its_attacker_fighting() {
         val boss = Boss.STOMP
         val p = TestUtils.getMockPlayer("dg-reach-stomp")
@@ -87,7 +98,7 @@ class DungeonBossReachTest {
             TestUtils.advanceTicks(1, false)
             p.attack(s.npc)
             TestUtils.advanceTicks(1, false)
-            s.rocks(); s.ball(p)
+            s.stones(); s.ball(p); s.slowStone(p)
             TestUtils.advanceTicks(3, false)
             assertTrue(p.properties.combatPulse.isAttacking, "still fighting Stomp")
         } finally { p.pulseManager.clear(); Dungeon.of(p)?.leave(p, false); p.close() }
@@ -110,10 +121,13 @@ class DungeonBossReachTest {
                 val b = d.bossMonster!!.fight as Behemoth
                 val n = b.npc.location; val s = b.npc.size()
                 assertEquals(5, s, "601's own size")
+                val (sx, sy) = DungeonMap.turnSized(5, 10, 5, 5, turns)
+                assertEquals(d.map.roomBase(room).transform(sx, sy, 0), n, "turned $turns: its own spot")
+                assertTrue((0 until 25).none { Bosses.blocked(n.transform(it % 5, it / 5, 0)) }, "turned $turns: on open floor")
                 assertEquals(2, b.carcasses.size, "two carcasses for a party of two")
                 val tiles = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(room).transform(x, y, 0) } }.filter { !Bosses.blocked(it) }
                 for (c in b.carcasses) {
-                    assertTrue(Bosses.gap(b.npc, c, 1) > 1, "turned $turns: it stands clear of the carcass at $c")
+                    assertTrue(Bosses.gap(b.npc, c, 1) == 2, "turned $turns: a tile's gap between it and the carcass at $c")
                     // the tiles after one's edge and before the other's, along the line that parts them
                     fun parts(v: Int, lo: Int, mid: Int) = v in mid + 2 until lo || v in lo + s until mid - 1
                     val gap = tiles.filter { parts(it.x, n.x, c.x) && it.y in c.y - 1..c.y + 1 || parts(it.y, n.y, c.y) && it.x in c.x - 1..c.x + 1 }

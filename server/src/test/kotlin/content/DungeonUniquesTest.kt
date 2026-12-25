@@ -4,6 +4,7 @@ import TestUtils
 import content.minigame.dungeoneering.*
 import core.cache.def.impl.ItemDefinition
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.RangeSwingHandler
 import core.game.node.entity.combat.equipment.Ammunition
 import core.game.node.entity.combat.equipment.RangeWeapon
@@ -107,46 +108,163 @@ class DungeonUniquesTest {
     }
 
     @Test fun the_hood_hides_its_wearer_from_humanoids_till_they_are_hit() = withFloor("hood") { p, d ->
+        val room = apart(p, d)
+        fun monster(name: String) = DungeonMonster(if (name == "Skeleton") 10918 else Monsters.pick(name, 5)!!, d.map.tile(room, 7, 7), d, room).also { it.init() } // 10918: one with a sword
+        val hidden = SlayerUniques.HUMANOIDS.map { monster(it) }
+        val sees = listOf("Forgotten mage", "Giant rat", "Mysterious shade", "Hobgoblin", "Earth warrior", "Brute", "Ice warrior", "Ghost").map { monster(it) }
+        val mage = DungeonMonster(castingSkeletons.last(), d.map.tile(room, 7, 7), d, room).also { it.init() }
+        try {
+            for (m in hidden) assertTrue(m.canSelectTarget(p), "bare-headed, a ${m.name} sees them")
+            p.equipment.replace(Item(id("Shadow silk hood")), 0)
+            for (m in hidden) assertFalse(m.canSelectTarget(p), "a ${m.name} does not see the hood's wearer")
+            for (m in sees) assertTrue(m.canSelectTarget(p), "a ${m.name} does")
+            assertTrue(mage.canSelectTarget(p), "and a skeleton that casts")
+            hidden[0].checkImpact(BattleState(p, hidden[0]))
+            assertTrue(hidden[0].canSelectTarget(p), "hit, it sees them")
+            assertFalse(hidden[1].canSelectTarget(p), "the others still do not")
+        } finally { (hidden + sees + mage).forEach { it.clear() } }
+    }
+
+    /** 601's skeletons that cast. */
+    private val castingSkeletons = 10971..10982
+
+    /** [p] stands in a room of its own, every room open and no other monster in it. */
+    private fun apart(p: Player, d: Dungeon): Int {
         d.layout.rooms.forEach { d.open(it) }
         val room = d.layout.rooms.first { it != d.layout.start && it != d.layout.boss }
         p.properties.teleportLocation = d.map.tile(room, 8, 8); TestUtils.advanceTicks(1, false)
-        fun monster(name: String) = DungeonMonster(Monsters.pick(name, 5)!!, d.map.tile(room, 7, 7), d, room).also { it.init() }
-        val warrior = monster("Forgotten warrior"); val mage = monster("Forgotten mage"); val rat = monster("Giant rat")
-        try {
-            assertTrue(warrior.canSelectTarget(p), "bare-headed, it sees them")
-            p.equipment.replace(Item(id("Shadow silk hood")), 0)
-            assertFalse(warrior.canSelectTarget(p), "a humanoid does not see the hood's wearer")
-            assertTrue(mage.canSelectTarget(p), "a forgotten mage does")
-            assertTrue(rat.canSelectTarget(p), "and a rat")
-            warrior.checkImpact(BattleState(p, warrior))
-            assertTrue(warrior.canSelectTarget(p), "hit, it sees them")
-            assertTrue((Monsters.EVERY_FLOOR + Monsters.THEMED.values.flatten()).containsAll(SlayerUniques.HUMANOIDS - "Reborn warrior"), "the humanoids are floor monsters")
-        } finally { warrior.clear(); mage.clear(); rat.clear() }
+        return room
     }
 
-    @Test fun the_bow_shoots_harder_at_a_mage_and_the_staff_adds_its_damage() = withFloor("bow") { p, d ->
-        val m = DungeonMonster(Monsters.pick("Forgotten mage", 5)!!, d.map.tile(d.layout.start, 7, 7), d, d.layout.start).also { it.init() }
+    @Test fun a_mages_first_attack_uncloaks_the_hoods_wearer_for_a_while() = withFloor("uncloak") { p, d ->
+        val room = apart(p, d)
+        // a room's own scenery may stand anywhere in it: two clear tiles side by side
+        val (x, y) = (3..11).flatMap { x -> (3..11).map { y -> x to y } }.first { (x, y) ->
+            listOf(y, y + 1).all { core.game.world.map.RegionManager.getClippingFlag(d.map.tile(room, x, it)) == 0 } }
+        p.properties.teleportLocation = d.map.tile(room, x, y); TestUtils.advanceTicks(1, false)
+        val warrior = DungeonMonster(Monsters.pick("Forgotten warrior", 5)!!, d.map.tile(room, 7, 7), d, room).also { it.init() }
         try {
-            assertEquals(1.0, RewardEffects.magicDamage(p))
-            p.equipment.replace(Item(id("Doomcore staff")), 3)
-            assertEquals(1.2, RewardEffects.magicDamage(p), 1e-9, "the Doomcore staff's 20%")
-            assertEquals(1.0, SlayerUniques.hexhunter(p, m), "no bow, no bonus")
+            for (name in SlayerUniques.REVEALERS) {
+                p.fullRestore(); SlayerUniques.clear(p)
+                p.equipment.replace(Item(id("Shadow silk hood")), 0)
+                assertTrue(SlayerUniques.concealed(p), name)
+                val mage = DungeonMonster(if (name == "Mercenary leader") Dg.npc634(MercenaryLeader.LEADERS.first) else Monsters.pick(name, 5)!!, d.map.tile(room, x, y + 1), d, room).also { it.init() }
+                try {
+                    p.skills.lifepoints = 10
+                    mage.attack(p)
+                    var n = 0
+                    while (SlayerUniques.concealed(p) && n++ < 10) TestUtils.advanceTicks(1, false)
+                    assertFalse(SlayerUniques.concealed(p), "a $name uncloaks them")
+                    assertEquals(10, p.skills.lifepoints, "with no damage")
+                    assertTrue(mage.properties.combatPulse.getNextAttack() > core.game.world.GameWorld.ticks, "in a swing's place")
+                    assertNotSame(SlayerUniques.Uncloak, mage.getSwingHandler(true), "its next attack is its own")
+                    assertTrue(warrior.canSelectTarget(p), "a humanoid sees them now")
+                    p.equipment.replace(Item(ids("Shadow silk hood").last()), 0)
+                    assertTrue(warrior.canSelectTarget(p), "another hood does not help")
+                    val lasts = SlayerUniques.REVEAL_TICKS * mage.definition.combatLevel
+                    val left = p.getAttribute("dungeoneering:hood-revealed", 0) - core.game.world.GameWorld.ticks
+                    assertTrue(left in lasts - 2..lasts, "a $name's lasts by its level: $left of $lasts ticks")
+                    p.setAttribute("dungeoneering:hood-revealed", core.game.world.GameWorld.ticks)
+                    assertTrue(SlayerUniques.concealed(p), "till it wears off")
+                } finally { mage.clear() }
+            }
+        } finally { warrior.clear() }
+    }
 
+    @Test fun the_bow_shoots_harder_at_a_mage() = withFloor("bow") { p, d ->
+        fun monster(name: String, level: Int) = DungeonMonster(Monsters.pick(name, level)!!, d.map.tile(d.layout.start, 7, 7), d, d.layout.start).also { it.init() }
+        val m = monster("Forgotten mage", 5); val demon = monster("Black demon", 200); val brute = monster("Brute", 100)
+        try {
+            assertEquals(1.0, SlayerUniques.hexhunter(p, m), "no bow, no bonus")
             val bow = id("Hexhunter bow"); val arrows = id("Sagittarian arrows")
             assertTrue(arrows in RangeWeapon.get(bow).ammunition && Ammunition.get(arrows) != null, "it fires Daemonheim's arrows")
             p.skills.setStaticLevel(Skills.RANGE, 99); p.skills.setLevel(Skills.RANGE, 99)
             p.equipment.replace(Item(bow), 3); p.equipment.replace(Item(arrows, 50), 13)
-            m.skills.setLevel(Skills.MAGIC, 1)
+            m.skills.setLevel(Skills.MAGIC, 0)
             val handler = RangeSwingHandler()
             val plain = handler.calculateHit(p, m, 1.0)
-            m.skills.setLevel(Skills.MAGIC, 80)
-            assertEquals(1.2, SlayerUniques.hexhunter(p, m), 1e-9, "1% for every 4 Magic levels")
-            assertTrue(handler.calculateHit(p, m, 1.0) > plain, "a harder hit at a mage")
+            m.skills.setLevel(Skills.MAGIC, 33)
+            assertEquals(1.0 + 1 / 3.0, SlayerUniques.hexhunter(p, m), 1e-9, "a third of the way")
             m.skills.setLevel(Skills.MAGIC, 150)
-            assertEquals(1.25, SlayerUniques.hexhunter(p, m), 1e-9, "25% at most")
+            assertEquals(2.0, SlayerUniques.hexhunter(p, m), 1e-9, "twice the damage at most, from level 99")
+            assertTrue(handler.calculateHit(p, m, 1.0) in plain * 2..plain * 2 + 1, "and it hits so")
+            assertTrue(handler.calculateHit(p, m, 1.0) in 34..42, "400 life points or near it before any boost: ${handler.calculateHit(p, m, 1.0)}")
+            assertEquals(2.0, SlayerUniques.hexhunter(p, demon), 1e-9, "a demon counts as magical")
+            assertTrue(SlayerUniques.hexhunter(p, brute) < 1.05, "a brute does not")
             assertNotEquals(-1, handler.swing(p, m, BattleState(p, m)), "and it shoots")
             p.equipment.replace(Item(id("Tangle gum longbow")), 3)
             assertNotEquals(-1, handler.swing(p, m, BattleState(p, m)), "as every Daemonheim bow does")
+        } finally { m.clear(); demon.clear(); brute.clear() }
+    }
+
+    @Test fun each_staff_adds_its_magic_damage() {
+        val p = TestUtils.getMockPlayer("dgu-staves")
+        try {
+            assertEquals(1.0, RewardEffects.magicDamage(p))
+            for ((name, more) in listOf("Water staff" to 0, "Entgallow staff" to 0, "Empowered water staff" to 10, "Empowered earth staff" to 10,
+                "Empowered fire staff" to 10, "Empowered air staff" to 10, "Catalytic staff" to 15, "Empowered catalytic staff" to 20,
+                "Celestial catalytic staff" to 30, "Doomcore staff" to 25)) for (id in ids(name)) {
+                p.equipment.replace(Item(id), 3)
+                assertEquals(1 + more / 100.0, RewardEffects.magicDamage(p), 1e-9, "$name ($id)")
+            }
+            for (id in ids("Doomcore staff")) assertFalse(ItemDefinition.forId(id).getConfiguration(ItemConfigParser.TWO_HANDED, false), "a shield goes with the Doomcore staff")
+        } finally { p.close() }
+    }
+
+    @Test fun the_frostbite_dagger_and_the_flameburst_defender_together() {
+        val p = TestUtils.getMockPlayer("dgu-ice-fire")
+        try {
+            p.skills.setStaticLevel(Skills.STRENGTH, 80); p.skills.setLevel(Skills.STRENGTH, 80); p.skills.setStaticLevel(Skills.ATTACK, 80); p.skills.setLevel(Skills.ATTACK, 80)
+            val melee = CombatStyle.MELEE.swingHandler
+            // the defender's own bonuses out of the way: what is left is the pair's effect
+            fun with(dagger: String): Pair<Int, Int> {
+                p.equipment.replace(Item(id(dagger)), 3); p.equipment.replace(Item(id("Flameburst defender")), 5)
+                p.properties.bonuses.fill(0)
+                return Pair(melee.calculateAccuracy(p), melee.calculateHit(p, p, 1.0))
+            }
+            val (acc, max) = with("Hailstorm dagger"); val (acc2, max2) = with("Frostbite dagger")
+            assertEquals(max - 1, max2, "10 life points off the most")
+            assertEquals(1.10, acc2 / acc.toDouble(), 0.02, "10% more Attack")
+        } finally { p.close() }
+    }
+
+    @Test fun the_ice_daggers_extra_hit_is_magic() = withFloor("dagger") { p, d ->
+        val room = apart(p, d)
+        val m = DungeonMonster(Monsters.pick("Brute", 100)!!, d.map.tile(room, 7, 7), d, room).also { it.init() }
+        try {
+            p.equipment.replace(Item(id("Hailstorm dagger")), 3)
+            fun extra(style: CombatStyle): Double {
+                m.properties.protectStyle = style
+                val xp = p.skills.getExperience(Skills.MAGIC); val life = m.skills.lifepoints
+                repeat(300) { Supplies.iceDagger(p, m, 1); m.skills.lifepoints = life }
+                return p.skills.getExperience(Skills.MAGIC) - xp
+            }
+            assertEquals(0.0, extra(CombatStyle.MAGIC), "a foe that prays against magic stops it")
+            val got = extra(CombatStyle.MELEE)
+            assertTrue(got >= 10 && got % 10 == 0.0, "one that prays against melee does not, and it gives Magic experience: $got")
         } finally { m.clear() }
+    }
+
+    /**
+     * Every wearable Daemonheim item and reward against Jagex's own numbers (gear.tsv: our id, name, ten attack and defence
+     * bonuses, strength, prayer, an arrow's ranged strength; levels to wear it; ticks a swing): bonuses of build 685
+     * (November 2011, the first files that hold them), levels, speeds and arrows of build 727 (July 2012).
+     */
+    @Test fun every_item_has_jagexs_numbers() {
+        val wrong = ArrayList<String>(); var n = 0
+        for (line in java.io.File("src/test/resources/dungeoneering/gear.tsv").readLines()) {
+            val (id, name, bonuses, levels, speed) = line.split("\t"); n++
+            val def = ItemDefinition.forId(id.toInt())
+            val b = def.getConfiguration<IntArray>(ItemConfigParser.BONUS) ?: IntArray(15)
+            val ours = (b.slice(0..9) + b[11] + b[12] + if (" arrows" in name) b[14] else 0).joinToString(",")
+            if (ours != bonuses) wrong += "$id $name: bonuses $ours, not $bonuses"
+            val needs = def.getConfiguration<HashMap<Int, Int>>(ItemConfigParser.REQUIREMENTS)?.filterKeys { it != Skills.DUNGEONEERING } ?: emptyMap()
+            val should = if (levels == "-") emptyMap() else levels.split("-").associate { it.split(",").let { (s, l) -> s.toInt() to l.toInt() } }
+            // Jagex's file had 57 for the Grounding boots till they put it right; their page had 83 in 2011
+            if (needs != should && !name.startsWith("Grounding boots")) wrong += "$id $name: levels $needs, not $should"
+            if (speed != "0" && def.getConfiguration(ItemConfigParser.ATTACK_SPEED, 4).toString() != speed) wrong += "$id $name: a swing in $speed ticks"
+        }
+        assertTrue(n > 1000, "$n items")
+        assertEquals(emptyList<String>(), wrong)
     }
 }

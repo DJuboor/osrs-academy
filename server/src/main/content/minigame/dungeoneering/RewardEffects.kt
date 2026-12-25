@@ -33,15 +33,15 @@ object RewardEffects {
     }
 
     /**
-     * The magic damage multiplier: the arcane necklaces +5/10/15%, the chaotic staff +20%, the Gravite staff +5%, the
-     * Doomcore staff's ([SlayerUniques.doomcore]), added.
+     * The magic damage multiplier: the arcane necklaces +5/10/15%, the chaotic staff +20%, the Gravite staff +5%, a
+     * Daemonheim staff's ([SlayerUniques.staff]), added.
      */
     @JvmStatic fun magicDamage(e: Entity?): Double {
         if (e !is Player) return 1.0
         val neck = when (worn(e, EquipmentSlot.NECK)) {
             R.ARCANE_PULSE_NECKLACE -> 0.05; R.ARCANE_BLAST_NECKLACE -> 0.10; R.ARCANE_STREAM_NECKLACE -> 0.15; else -> 0.0
         }
-        val staff = when (worn(e, EquipmentSlot.WEAPON)) { R.CHAOTIC_STAFF -> 0.20; R.GRAVITE_STAFF -> 0.05; else -> SlayerUniques.doomcore(e) }
+        val staff = when (worn(e, EquipmentSlot.WEAPON)) { R.CHAOTIC_STAFF -> 0.20; R.GRAVITE_STAFF -> 0.05; else -> SlayerUniques.staff(e) }
         return 1.0 + neck + staff
     }
 

@@ -144,7 +144,7 @@ object KinshipClasses {
                 victim.skills.updateLevel(Skills.DEFENCE, -1, 0)
             Kin.BLAZER -> if (elemental(state) && hit >= 10) burn(attacker, victim, hit / 10)
             Kin.BLASTER -> if (elemental(state) && hit >= 0) {
-                victim.walkingQueue.reset(); victim.locks.lockMovement(5)
+                if ((victim as? DungeonMonster)?.fight !is Dreadnaut) { victim.walkingQueue.reset(); victim.locks.lockMovement(5) } // he can't be snared (Tip.It)
                 victim.properties.combatPulse.delayNextAttack(2)
             }
             else -> {}

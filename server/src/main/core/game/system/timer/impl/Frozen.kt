@@ -9,6 +9,8 @@ import org.json.simple.*
 
 class Frozen : PersistTimer (1, "frozen", flags = arrayOf(TimerFlag.ClearOnDeath)) {
     var shouldApplyImmunity = false
+    /** academy: whether a player is told; 2010's binding spells say nothing as they take. */
+    var tells = true
 
     override fun save (root: JSONObject, entity: Entity) {
         root["ticksLeft"] = (nextExecution - getWorldTicks()).toString()
@@ -29,7 +31,7 @@ class Frozen : PersistTimer (1, "frozen", flags = arrayOf(TimerFlag.ClearOnDeath
             removeTimer(entity, this)
             return
         }
-        if (entity is Player) {
+        if (entity is Player && tells) {
             sendMessage(entity as Player, "You have been frozen!")
         }
     }
@@ -45,6 +47,7 @@ class Frozen : PersistTimer (1, "frozen", flags = arrayOf(TimerFlag.ClearOnDeath
         val inst = Frozen()
         inst.runInterval = args.getOrNull(0) as? Int ?: 10
         inst.shouldApplyImmunity = args.getOrNull(1) as? Boolean ?: false
+        inst.tells = args.getOrNull(2) as? Boolean ?: true
         return inst
     }
 }

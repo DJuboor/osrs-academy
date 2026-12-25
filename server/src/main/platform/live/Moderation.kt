@@ -329,8 +329,11 @@ object Moderation {
      * the login answers as a disabled account. A login from the address a banned account last played from goes in the
      * log as an alert and to the staff online, once an hour for each account.
      */
-    @JvmStatic fun refusesLogin(details: PlayerDetails): Boolean {
-        val address = details.ipAddress ?: return false
+    @JvmStatic fun refusesLogin(details: PlayerDetails): Boolean = refusesLogin(details, details.ipAddress)
+
+    /** The same for a character that is in the world already and is come back to, or handed over, from [address] (Handover). */
+    fun refusesLogin(details: PlayerDetails, address: String?): Boolean {
+        if (address == null) return false
         if (shared(address)) return false
         if (details.rights == Rights.REGULAR_PLAYER && addressBanned(address)) return true
         try {

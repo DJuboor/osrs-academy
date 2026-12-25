@@ -39,6 +39,7 @@ class DungeonListeners : InteractionListener {
             true
         }
         if (Dg.locs.isEmpty()) return
+        onEquip(SlayerUniques.hoods()) { p, _ -> runTask(p, 1) { SlayerUniques.tellConcealed(p) }; true }
         on(IntType.NPC, "mark") { player, node -> Dungeon.of(player)?.mark(node as NPC); true }
         val doors = (listOf(Dungeon.PLAIN_DOOR, Dungeon.GUARDIAN_DOOR, Dungeon.BOSS_DOOR) + (0 until 64).flatMap { listOf(Dungeon.KEY_DOORS + it, Dungeon.KEY_LOCKS + it) } +
             SkillDoor.values().flatMap { listOfNotNull(it.closed, it.opened) } + Puzzle.values().map { it.door } +
@@ -99,6 +100,10 @@ class DungeonListeners : InteractionListener {
         // the rest of Frozen's puzzles: their npcs, and the objs worked in hand
         fun <T : PuzzleRoom> npcs(ids: IntArray, option: String, kind: Class<T>, act: (T, Player, NPC) -> Unit) = on(ids, IntType.NPC, option) { player, node ->
             Dungeon.of(player)?.puzzleAt(node.location)?.let { if (kind.isInstance(it)) act(kind.cast(it), player, node as NPC) }
+            return@on true
+        }
+        on(Dg.npc(ToKash.FROZEN_ADVENTURER), IntType.NPC, "free") { player, node ->
+            (Dungeon.of(player)?.bossMonster?.fight as? ToKash)?.free(player, node as NPC)
             return@on true
         }
         val unarmed = Dg.npcs(StoneWeapons.UNARMED)

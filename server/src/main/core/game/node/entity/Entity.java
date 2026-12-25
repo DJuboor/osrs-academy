@@ -351,6 +351,11 @@ public abstract class Entity extends Node {
 		}
 	}
 
+	/** academy: how much of a [hit] this entity takes as it lands; [state] is the swing's, null for damage that is no swing. */
+	public int takes(int hit, BattleState state) {
+		return hit;
+	}
+
 	/**
 	 * Handles an impact.
 	 * @param entity The entity.

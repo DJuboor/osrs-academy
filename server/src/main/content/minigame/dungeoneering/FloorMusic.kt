@@ -59,6 +59,8 @@ object FloorMusic {
         Boss.BLINK to 940, Boss.WARPED_GULEGA to 922, Boss.DREADNAUT to 913, Boss.HOPE_DEVOURER to 916,
         Boss.WORLD_GORGER_SHUKARHAZH to 937, Boss.KALGER_THE_WARMONGER to 924,
     )
+    /** While the mages hold Yk'Lagor: Yk'Lagor the Subdued, a quieter turn of his own track that no list has (the wiki, 2010-12). */
+    const val YKLAGOR_SUBDUED = 890
     const val DUNGEON_DEFEATED = 770
     const val BORN_TO_DO_THIS = 803
 
@@ -82,6 +84,9 @@ object FloorMusic {
             return false
         }
     })
+
+    /** What [d]'s boss plays now. */
+    fun boss(d: Dungeon): Int = if ((d.bossMonster?.fight as? YkLagor)?.subdued == true) YKLAGOR_SUBDUED else BOSS.getValue(d.boss!!)
 
     /** The mood of [room] on [d]: its boss's while the boss lives, battle while monsters guard it, else calm. */
     fun mood(d: Dungeon, room: Int): Mood = when {
@@ -138,9 +143,10 @@ object FloorMusic {
         val (was, song) = getAttribute(p, ATTR, "").split(':').let { if (it.size == 2) Mood.valueOf(it[0]) to it[1].toInt() else null to -1 }
         val mood = held(here, was, getAttribute(p, FIGHT, Int.MIN_VALUE / 2), now)
         val ended = !mp.isPlaying || mp.currentMusicId == MusicPlayer.DEFAULT_MUSIC_ID
-        if (was == mood && !ended) return
+        val boss = if (mood == Mood.BOSS) boss(d) else -1
+        if (was == mood && !ended && (boss < 0 || boss == song)) return
         if (was == mood && mood == Mood.CALM && now - mp.endedAt < CALM_REST) return // a calm track's rest
-        val next = draw(p, d.theme, mood, d.boss, kotlin.random.Random, last = song)
+        val next = if (boss >= 0) boss else draw(p, d.theme, mood, d.boss, kotlin.random.Random, last = song)
         setAttribute(p, ATTR, "$mood:$next")
         play(p, d.theme, mood, next)
     }

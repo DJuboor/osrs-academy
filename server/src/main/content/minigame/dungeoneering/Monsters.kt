@@ -14,6 +14,10 @@ import kotlin.random.Random
  */
 class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null, val room: Int = -1, val boss: Boolean = false) : AbstractNPC(id, location) {
     var fight: BossFight? = null
+    /** Called up by a boss with no end to them: it drops nothing and counts for nothing. */
+    var summoned = false
+    /** The shadow silk hood does not hide from it. */
+    var seesHidden = false
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = DungeonMonster(id, location)
     override fun getIds(): IntArray = intArrayOf()
@@ -35,10 +39,12 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     }
 
     // Stomp's model includes the portal behind it. Turning towards a fighter shows
-    // the back of the portal and hides the boss.
-    override fun face(entity: Entity?): Boolean = if (fight is Stomp && entity != null) false else super.face(entity)
+    // the back of the portal and hides the boss. An eye of World-gorger's is set in its wall.
+    override fun face(entity: Entity?): Boolean = if ((fight is Stomp || fight is FamishedEye) && entity != null) false else super.face(entity)
 
-    override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: dragon(swing) ?: super.getSwingHandler(swing)
+    override fun getSwingHandler(swing: Boolean): CombatSwingHandler =
+        if (swing && SlayerUniques.uncloaks(this, properties.combatPulse.getVictim())) SlayerUniques.Uncloak // the shadow silk hood's wearer
+        else fight?.handler ?: dragon(swing) ?: super.getSwingHandler(swing)
 
     private val isDragon: Boolean get() = DungeonDragons.isDragon(name)
     private var reach: CombatSwingHandler? = null
@@ -75,13 +81,12 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     private val provoked = HashSet<Entity>()
 
     override fun canSelectTarget(target: Entity): Boolean =
-        sameRoom(target) && (target in provoked || !SlayerUniques.hidden(this, target)) && super.canSelectTarget(target)
+        sameRoom(target) && (seesHidden || target in provoked || !SlayerUniques.hidden(this, target)) && super.canSelectTarget(target)
 
 
     override fun handleTickActions() {
         // its victim has left its room: the fight is over
         properties.combatPulse.getVictim()?.let { if (!sameRoom(it)) properties.combatPulse.stop() }
-        if (name in Monsters.RANDOM_TICKS) Monsters.attackTicks(name)?.let { properties.attackSpeed = it } // drawn anew each tick
         if (skills.lifepoints > 0 && fight?.tick() == true) return
         if (skills.lifepoints > 0 && name == "Reborn mage") raise()
         super.handleTickActions()
@@ -123,8 +128,12 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
             if (message) core.api.sendMessage(entity, "You need a Slayer level of $need to fight this monster.")
             return false
         }
+        if (fight?.attackable(entity, message) == false) return false
         return super.isAttackable(entity, style, message)
     }
+
+    override fun takes(hit: Int, state: BattleState?): Int = fight?.takes(hit, state) ?: hit
+    override fun onImpact(entity: Entity, state: BattleState) { super.onImpact(entity, state); fight?.landed(entity) }
 
     override fun getFormattedHit(state: BattleState, hit: Int): Double =
         super.getFormattedHit(state, hit).let { fight?.formatHit(state, it) ?: it }
@@ -132,19 +141,25 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     /** Where it died (its drops fall there), once dead. */
     var diedAt: Location? = null; private set
 
+    override fun commenceDeath(killer: Entity?) {
+        fight?.dying()
+        super.commenceDeath(killer)
+    }
+
     override fun finalizeDeath(killer: Entity?) {
         fight?.died()
         val at = location
         diedAt = at
         val ends = boss && fight?.ends() != false
-        val drops = if (ends) DungeonDrops.boss(name.trim(), definition.combatLevel) else if (boss) emptyList() else DungeonDrops.roll(name, definition.combatLevel)
+        val drops = if (ends) DungeonDrops.boss(name.trim(), definition.combatLevel) else if (boss || summoned) emptyList() else DungeonDrops.roll(name, definition.combatLevel)
         super.finalizeDeath(killer)
         val d = dungeon ?: return
         if (d.marked === this) d.mark(null)
+        if (summoned) return
         d.killed++
         Titles.killed(this, killer)
         if (ends) d.bossKilled() else if (!boss) Journals.killed(d, at)
-        val spot = DungeonDrops.spot(at, killer)
+        val spot = DungeonDrops.spot(if (ends) fight?.dropsAt(at) ?: at else at, killer)
         for ((id, n) in drops) DungeonDrops.place(id, n, spot)
     }
 
@@ -205,25 +220,19 @@ object Monsters {
     /**
      * Each kind's swing every so many ticks, from the RuneScape Wiki's Attack rate page: every config has 4, the page's
      * standard rate, right for skeletons, dragons and most bosses. Bosses the page calls random take their own page's
-     * rate (Astea Frostweb and the Necrolord 5; To'Kash and the Gravecreeper the configs' 4); only the Unholy cursebearer
-     * is irregular, 3 to 5.
+     * rate (Astea Frostweb, the Hobgoblin Geomancer and the Necrolord 5; the Gravecreeper the configs' 4; To'Kash draws his
+     * own, ToKash). The Unholy cursebearer's configs have Jagex's own, 5 or 4 by level.
      */
     val ATTACK_TICKS: Map<String, Int> = mapOf(
         "Forgotten warrior" to 5, "Forgotten ranger" to 5, "Forgotten mage" to 5, "Zombie" to 5, "Necromancer" to 5,
         "Ice giant" to 5, "Fire giant" to 5, "Mercenary leader" to 5, "Gluttonous behemoth" to 5, "Warped Gulega" to 5,
-        "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Dreadnaut" to 6, "Rammernaut" to 6,
+        "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Rammernaut" to 6, "Dreadnaut" to 5,
         "Shadow-Forger Ihlakhizan" to 3, "Yk'Lagor the Thunderous" to 3, "Blink" to 3, "Astea Frostweb" to 5, "Necrolord" to 5,
+        "Hobgoblin Geomancer" to 5, "World-gorger Shukarhazh" to 8,
     )
-    val RANDOM_TICKS = setOf("Unholy cursebearer")
 
     /** Npc [name]'s ticks between swings, or null to keep its config's. */
-    fun attackTicks(name: String?): Int? {
-        val n = name?.trim() ?: return null
-        return when {
-            n in RANDOM_TICKS -> (3..5).random() // its page: usually 4, a tick more or less at random
-            else -> ATTACK_TICKS[n]
-        }
-    }
+    fun attackTicks(name: String?): Int? = ATTACK_TICKS[name?.trim()]
 
     /** Each boss's name in the cache; the skeletal trio's is its warrior's. */
     val BOSS_NAMES = mapOf(
@@ -244,13 +253,13 @@ object Monsters {
     /**
      * Our npcs by name, each with its definitions' (id, combat level), lowest first: 601's Dungeoneering npcs, shifted,
      * Occult's bosses and their summons, and Warped's bosses in their first look and its reborn mages and warriors, which only 634
-     * has (its names, some with a leading space, trimmed). World-gorger's other looks (by his open eyes),
+     * has (its names, some with a leading space, trimmed). World-gorger's looks with an eye shut,
      * Kal'Ger's (by weapon) and the Night-gazer's rejuvenated ones are their fights'. The gravecreeper's two lowest steps
      * are 634's npcs 532 and 533.
      */
     val byName: Map<String, List<Pair<Int, Int>>> by lazy {
         steps((Dg.npc(9711)..Dg.npc(11257)).filter { it !in NightGazer.REJUVENATED } + Dg.ported634(532..533) + Dg.ported634(11708..12088) +
-            Dg.ported634(12478..12492) + Dg.ported634(12737..12766) + Dg.ported634(12848..12862) + Dg.ported634(12865..12913) +
+            Dg.ported634(12493..12507) + Dg.ported634(12737..12766) + Dg.ported634(12848..12862) + Dg.ported634(12865..12913) +
             Dg.ported634(12941..12951))
     }
     private fun steps(ids: Iterable<Int>) = ids.mapNotNull { id -> NPCDefinition.forId(id)?.let { d -> d.name?.let { Triple(it.trim(), id, d.combatLevel) } } }

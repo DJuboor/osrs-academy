@@ -28,7 +28,7 @@ class DungeonTitlesTest {
             Titles.killed(m, a); Titles.killed(m, a); Titles.killed(m, b)
             Titles.entered(d, a, room); Titles.entered(d, b, room)
             d.deaths[b.name] = 2
-            val t = Titles.of(d).mapValues { (_, v) -> v.map { it.first } }
+            val t = Titles.of(d).mapValues { (_, v) -> v.map { it.label } }
             assertEquals(listOf("Berserker", "Kill Stealer", "Survivor"), t[a.name])
             assertEquals(listOf("Battle-mage", "Most Deaths"), t[b.name])
             assertEquals(listOf("Survivor", "Leecher"), t[c.name], "never out of the start room")
