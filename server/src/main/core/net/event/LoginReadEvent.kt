@@ -102,6 +102,7 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
             val yielded = platform.agent.PlayerMcp.yieldTo(info.username)
             val gone = yielded && platform.agent.PlayerMcp.awaitGone(info.username)
             Repository.getPlayerByName(info.username)?.let { held ->
+                if (platform.live.Handover.resume(session, info, held, accountInfo.rights)) return // back after a lost connection
                 // academy: why "already logged in": the next report says where a hand-over failed
                 log(this::class.java, Log.INFO, "login refused for ${info.username}: already in the world (${held.session?.javaClass?.simpleName}, " +
                     "AI yielded: $yielded, gone in time: $gone, logging out: ${info.username in Repository.disconnectionQueue})")
