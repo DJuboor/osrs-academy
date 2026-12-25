@@ -74,7 +74,7 @@ class CabinFever : Quest(Quests.CABIN_FEVER, 37, 36, 2, VARP, 0, 1, VARP_COMPLET
         fun configValue(stage: Int) = if (stage >= COMPLETE) VARP_COMPLETE else stage * 2
         fun lad(player: Player) = if (player.isMale) "lad" else "lass"
 
-        /** Pirate's Treasure, Rum Deal and the four skills, as Requirement.kt lists them (an unbuilt Rum Deal is met by its own requirements). */
+        /** Pirate's Treasure, Rum Deal and the four skills, as Requirement.kt lists them. */
         fun canStart(player: Player) = QuestRequirements.CABIN_FEVER.requirements.all { it.evaluate(player).first }
 
         /** Mos Le'Harmless and Bill's ferry: the quest done. */

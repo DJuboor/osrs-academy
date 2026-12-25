@@ -11,7 +11,7 @@ import org.rs09.consts.Components
 /*
  * Open notes from when this was built (what was guessed, or written with no source to copy). The tiles named here
  * were checked against the map: every landing among them is a tile to stand on.
- * - **Quest tab:** index 143 / button 142 (from neighbours' pattern and QuestTabUtils 142).
+ * - **Quest tab:** index 143 / button 142 (from neighbours' pattern).
  * - **Animations:**
  *   - Vine magic 7247 (next to its melee 7246 and death 7249).
  *   - Climb 828/827, crawl 2589, machete 2382, swing 751, balance 762, fall 770.

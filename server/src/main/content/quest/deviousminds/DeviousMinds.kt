@@ -22,7 +22,7 @@ import org.rs09.consts.Items
  *   DEVIOUS_ALTAR_SCORCHED. Keeping it scorched from stage 40 until completion is my choice.
  * - **Body shown from stage 40, not 50:** my choice; the monk is gone once the theft happens.
  * - **Varbit complete value 80 and quest index 46:** guessed by the neighbours' pattern (Death Plateau is 44/43;
- *   QuestTabUtils lists Devious Minds as 45).
+ *   the quest list's button for it is 45).
  * - **Cutscene tiles:** the aisle at y 3348, the monks starting around 2842 to 2844, the player at 2852,3351. Chosen
  *   from the church's pews and door placements.
  * - **Lines of this world's own, where the transcript has none:**
@@ -201,7 +201,7 @@ class DeviousMinds : Quest(Quests.DEVIOUS_MINDS, 46, 45, 1, VARP, VARBIT, 0, 10,
 
     /**
      * The monk takes anyone who has the three quests and the Abyss; levels short of the requirements only draw the
-     * transcript's warning. A prerequisite not built yet is judged by its own soft gate (core.game.requirement.QuestReq).
+     * transcript's warning.
      */
     override fun hasRequirements(player: Player) =
         hasRequirement(player, Quests.WANTED, false) && hasRequirement(player, Quests.TROLL_STRONGHOLD, false) &&

@@ -18,7 +18,7 @@ import org.rs09.consts.Components
  *   first balcony; 75 first door; 80 Arrav; 90 second door; 100 army seen; 110 reported; 120 scrap; 150 dug and 160
  *   hole (the cache's hole wrapper switches here); 170, 175 and 180 for the forge; 190 shield; 200 Reldo; 210 list;
  *   220 read; 230 Fitzharmon; 240 saved. Values 50, 130, 140, 195 and 225 are unused.
- * - **Index 159 and button 158**, from the QuestTabUtils order (AFU 157/156, WGS 161/160).
+ * - **Index 159 and button 158**, from the quest list's order (AFU 157/156, WGS 161/160).
  * - **Trail order.** The nine inspectables are real cache objects at their placed tiles, but the route through them
  *   is mine: rocks 3211,3657; bones 3197,3655; mushroom 3197,3646; stump 3202,3640; tree 3206,3635; tree 3211,3633
  *   (key); tree 3222,3639; tree 3245,3633; tree 3248,3629.
@@ -96,7 +96,6 @@ class DefenderOfVarrock : Quest(Quests.DEFENDER_OF_VARROCK, 159, 158, 2, VARP, V
         const val COMPLETE = VB_COMPLETE
 
         // Items
-        const val HARTWIN_ITEM = 13757
         const val GRUBBY_KEY = 13758
         const val SCRAP_OF_PAPER = 13759
         const val BOTTLE = 13760
