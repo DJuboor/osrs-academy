@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 cfg() { uv run -q --script ../deploy/config.py "$@"; }
 out=target/play; [ "${1:-}" != --local ] || out=$2
-build=$(git log -1 --format=%h -- . ../client ../ios)
+build=$(git log -1 --format=%h -- . ../client ../ios ../server/tools/cache)
 made="$build $(cfg get login_modulus)" # a page with another host's login key signs nobody in
 [ "$(cat target/site/build.txt 2>/dev/null)" = "$made" ] || { scripts/build.sh ADVANCED; echo "$made" > target/site/build.txt; }
 rm -rf "$out" && mkdir -p "$out/$build"

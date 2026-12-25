@@ -398,6 +398,8 @@ def test_a_standby_starts_beside_the_running_server_and_stops_nothing(stack, tmp
     # the running server is neither stopped, restarted nor recreated
     assert "STANDBY=1 GC_LOG=/tmp/gc.log CPU_SHARES=128" in box and "up -d --no-deps --no-recreate --scale server=2 server" in box
     assert not any(w in box for w in ("docker stop", "restart server", "--remove-orphans", "docker run --rm"))
+    # And the game cache the running world's players have is kept before this build's takes its place
+    assert 0 < box.index("cp -al ~/rs/express/data/cache") < box.index("rsync -a --exclude players")
     # And with too little memory for its heap and 1 GiB (express's 6g), there is no standby: the ship restarts it plainly
     (tmp_path / "stub/avail").write_text("6000\n")
     (tmp_path / "stub/ssh.log").unlink()

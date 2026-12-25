@@ -291,6 +291,10 @@ up_world() {
     on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -exec test -e {} \\; -print -quit)\" ] || { docker stop academy-$w-server-1 >/dev/null 2>&1; \
       docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
   fi
+  # the game cache the world has had, kept where this build's differs, the three newest: a player's client that goes on from one
+  # server to the next still has its index (core.cache.OlderCaches). Links: the copy below puts new files in the old ones' place
+  on "k=$d/data/caches; [ ! -d $d/data/cache ] || diff -rq $d/data/cache $b/server/data/cache >/dev/null 2>&1 || { mkdir -p \$k && rm -rf \$k/new && cp -al $d/data/cache \$k/new \
+    && mv \$k/new \$k/\$(date +%s) && ls -1 \$k | grep -x '[0-9]*' | sort -rn | tail -n +4 | sed \"s|^|\$k/|\" | xargs -r rm -rf; }"
   # the build's data, keeping the world's own state
   on "rsync -a --exclude players --exclude eco --exclude playerstats --exclude serverstore --exclude logs --exclude planner \
     --exclude academy/world-preset.json --exclude configs/account_limit_exceptions.conf --exclude academy/update.token --exclude academy/operator.token --exclude academy/research.token --exclude academy/signup.token --exclude academy/login-rsa.pem $b/server/data/ $d/data/"

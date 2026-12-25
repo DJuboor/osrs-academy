@@ -1,7 +1,9 @@
 """deploy/ship/ship.sh: what others merged on GitHub is refused before any of it reaches this checkout."""
+import base64
 import os
 import shutil
 import subprocess
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -78,7 +80,7 @@ case "$*" in *"get host"|*" host "*) echo local ;; *"get data_dir") echo {tmp_pa
     for f in stubs.iterdir():
         f.chmod(0o755)
 
-    def run(relayed=(), fails=(), args=()):
+    def run(relayed=(), fails=(), args=(), sha=sha):
         for w in relayed:
             (tmp_path / w).mkdir(exist_ok=True)
             (tmp_path / w / "relay").write_text("academy-relay:old\n")
@@ -104,19 +106,32 @@ def test_worlds_with_a_relay_are_handed_over_and_never_counted_down_or_restarted
     assert "express quest normal: the players go to the next server" in out and "update timer" not in out
 
 
-def test_a_changed_game_cache_never_goes_out_by_a_handover(ship, tmp_path):
-    # Given a cache that differs from the last ship's
-    here = tmp_path / "here"
-    (here / "server/tools/cache").mkdir(parents=True)
-    (here / "server/tools/cache/seq.dat").write_text("new")
-    git(here, "add", "."), git(here, "commit", "-q", "-m", "a cache")
-    client = git(here, "rev-parse", "main~1")
-    (tmp_path / "ships.jsonl").write_text(f'{{"sha": "{git(here, "rev-parse", "main")}", "client": "{client}"}}\n')
-    # Then no world with a relay is touched, and one without restarts with it as ever
-    code, out, calls = ship(relayed=("express",))
-    assert code == 1 and "the game cache moved" in out and calls == [], out
-    (tmp_path / "express/relay").unlink()
-    assert ship()[0] == 0
+@pytest.mark.parametrize("moved", ("server/tools/cache/seq.dat", "client/a.java"))
+def test_a_client_for_a_changed_game_cache_is_placed_once_every_player_is_on_the_new_server(ship, tmp_path, moved):
+    # Given a cache, or a client, that differs from the last shipped client's, and this commit's client built and signed for
+    tree, key = tmp_path / "here/.worktrees/aws", tmp_path / "key.pem"
+    for name, text in ((moved, "new"), ("deploy/client_files.py", "import sys, os\nos.makedirs(sys.argv[5])\nopen(sys.argv[5] + '/version.json', 'w')"),
+                       ("webclient/scripts/place.sh", f"#!/bin/sh\necho placed >> {tmp_path}/calls")):
+        (tree / name).parent.mkdir(parents=True, exist_ok=True)
+        (tree / name).write_text(text)
+    (tree / "webclient/scripts/place.sh").chmod(0o755)
+    git(tree, "add", "."), git(tree, "commit", "-q", "-m", "moved")
+    sha = git(tree, "rev-parse", "--short", "HEAD")
+    subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-out", key], check=True, capture_output=True)
+    public = subprocess.run(["openssl", "pkey", "-in", key, "-pubout", "-outform", "DER"], check=True, capture_output=True).stdout
+    (tree / "client/target").mkdir(parents=True)
+    with zipfile.ZipFile(tree / "client/target/client-1.0.0.jar", "w") as z:
+        for n, t in (("build", sha), ("stamp", "1"), ("update-key", base64.b64encode(public).decode())):
+            z.writestr(f"academy-{n}.txt", t)
+    for n, t in (("cp", ""), ("mv", ""), ("just", ""), ("uv", (tmp_path / "stubs/uv").read_text().split("\n", 1)[1].replace('case "$*" in', f'case "$*" in *client_signing_key) echo {key} ;; *web_play) echo true ;;'))):
+        (tmp_path / "stubs" / n).write_text(f"#!/bin/sh\n{t}\n")
+        (tmp_path / "stubs" / n).chmod(0o755)
+    code, out, calls = ship(relayed=ALL, sha=sha)
+    assert code == 0, out
+    # Then the client is built and signed for either, and put where players' clients look for it after the moves, or before
+    placed = calls.index("placed")
+    moves = [calls.index(f"stack.sh handover {w}") for w in ("express", "quest", "normal")]
+    assert placed > max(moves) if "cache" in moved else placed < min(moves), calls
 
 
 def test_a_world_that_does_not_hand_over_stays_as_it_is_and_ends_the_ship(ship):

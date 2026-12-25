@@ -12,8 +12,8 @@
 #   when the commits shipped touch research/rl/kernel, server/src/main/platform/rl or the grader (rs_rl confirm, grade).
 # A ship does only what the commits since what runs need: a world restarts only when what it runs moved since its build
 #   (deploy/stack.sh moved: the server, its data and cache, the deploy files of its image and host, its configuration),
-#   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ moved
-#   since the last shipped client; the services rebuild only what moved (stack.sh up services). WORLDS=1 restarts every
+#   the dev world first and its boot read; the client is built, notarized, released and placed only when client/ or the
+#   game cache (server/tools/cache) moved since the last shipped client; the services rebuild only what moved (stack.sh up services). WORLDS=1 restarts every
 #   world and CLIENT=1 ships the client all the same; PARITY=0 skips the kernel and engine check.
 # A research image (rl, agents) whose folder moved since deploy/published.json's pin is published from main first and
 #   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json or model.
@@ -78,7 +78,8 @@ decide() {
   last=$(field sha); lastclient=$(field client)
   if [ -n "${CLIENT:-}" ]; then why_client="asked for (CLIENT=1)"
   elif [ -z "$lastclient" ] || ! git cat-file -e "$lastclient^{commit}" 2>/dev/null; then why_client="no shipped client here (${lastclient:-none})"
-  else why_client=$(git diff --name-only "$lastclient" "$SHA" -- client | sed -n 1p || true); fi
+  else why_client=$(git diff --name-only "$lastclient" "$SHA" -- client server/tools/cache | sed -n 1p || true); fi
+  cache_moved=$(git diff --name-only "$lastclient" "$SHA" -- server/tools/cache 2>/dev/null | sed -n 1p || true)
   d=$(mktemp -d)
   for w in $devs $players; do deploy/stack.sh moved "$w" > "$d/$w" & done; wait
   go_devs="" go_players="" moved="" still="" since="" whys=""
@@ -198,13 +199,6 @@ if [ -n "$why_client" ]; then
   [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
 fi
 authors "$SHA"
-# a client that plays on through a move keeps the index of the cache it started with: a file the new cache changed fails its
-# checksum there, and four in a row end its game (client.java, "js5crc"); after a restart it loads what changed (AcademyRejoin)
-for w in $go_players; do
-  [[ "$relays" == *" $w "* ]] || continue
-  [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null && [ -z "$(git diff --name-only "$last" "$SHA" -- server/tools/cache)" ] && continue
-  echo "ship: the game cache moved since ${last:-the last ship}, and a client in a move from one server to the next cannot load it: nothing shipped"; exit 1
-done
 # the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
 # restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
 parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
@@ -217,7 +211,8 @@ for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w";
 # built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this
 # ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, --client-required),
 # naming the client the worlds serve: this one, or the last shipped one when client/ did not move.
-# Before the players' worlds restart, so they come back serving them.
+# Before the players' worlds restart, so they come back serving them; after them where the game cache moved too: a client that
+# plays on through a move between servers has the old cache until it is replaced by one that starts on the new server.
 client=$lastclient released=""
 s=$data/client-ship   # each host's copy of the client's files, which its worlds and the proxy take theirs from
 if [ -n "$why_client" ]; then
@@ -232,7 +227,7 @@ if [ -n "$why_client" ]; then
     rm -rf "$d"; return $r
   }
   built=$(unzip -p "$jar" academy-build.txt 2>/dev/null | tr -d '[:space:]' || true)
-  if [ -z "$built" ] || [[ $built == *-dirty ]] || ! git diff --quiet "$built" HEAD -- client 2>/dev/null \
+  if [ -z "$built" ] || [[ $built == *-dirty ]] || ! git diff --quiet "$built" HEAD -- client server/tools/cache 2>/dev/null \
     || ! unzip -p "$jar" academy-stamp.txt >/dev/null 2>&1 || { [ -n "$sid" ] && ! natives_signed; }; then
     MAC_SIGN_ID="$sid" just client build >/dev/null
   fi
@@ -294,6 +289,7 @@ if [ -n "$why_client" ]; then
   hs=$( { for w in $(cfg get worlds); do cfg host "$w"; done; [ -z "$(cfg get domain)" ] || echo "$host"; } | sort -u)
   for h in $hs; do stage "$h"; done
 fi
+place_clients() {
 LINE="$line" CLIENT="$client" REQUIRED="$required" python3 -c 'import datetime, json, os; print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
   "sha": os.environ["SHA"], "line": os.environ["LINE"], "client": os.environ["CLIENT"], "required": os.environ["REQUIRED"] == "true"}))' | on "cat >> $data/ships.jsonl"
 for w in $(cfg get worlds); do
@@ -320,6 +316,8 @@ fi
 # the browser client at play.<domain> (config.yaml's web.play), placed before the worlds restart as the desktop's jar is: a page
 # someone plays in takes its new build as their world comes back (webclient/page/page.js academyAnew); it never stops the ship
 [ -z "$(cfg get web_play)" ] || webclient/scripts/place.sh || echo "the browser client was NOT placed: just webclient place"
+}
+[ -n "$cache_moved" ] || place_clients
 # the players' worlds that moved restart (plan said which stay)
 beta_pid=""
 # the wiki's image first: a guide that names what the game does not have fails its build, and a ship that stops there has touched no world
@@ -384,6 +382,7 @@ else restart "$primary" saved "$primary"; fi
 for w in $moving; do wait "${w#*:}" || { failed="$failed ${w%%:*}"; tail -n 3 "${TMPDIR:-/tmp}/ship-${w%%:*}-$SHA.log"; }; done
 [ -z "$failed" ] || { echo "ship: NOT on $SHA:$failed. Their old servers run on with everyone on them; the services, the push and the notes wait for the next ship"; exit 1; }
 fi
+[ -z "$cache_moved" ] || place_clients
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
 # bring it to this commit first, or they start on the copy's older code (a seat server crash-looped on an
 # rs_rl.seats without --game). rl_image's run the published image and need no copy.

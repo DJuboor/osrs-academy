@@ -58,10 +58,15 @@ before the services, the push and the notes. While players are on both servers `
 command or health check starts, stops or removes a server of that world; a ship cut off then is finished with
 `stack.sh handover <world>`.
 
+**A move onto a changed game cache.** A client that plays on keeps the index of the cache it started with. Each start of a
+world on another cache keeps the one it had in `<world>/data/caches` (the newest three, 127 MB each), and the next server
+gives a client whose file fails its checksum the file as that client's own cache had it (`core.cache.OlderCaches`), so nobody
+is thrown out. What is new they see once their client is replaced: such a ship builds a client even when `client/` did not
+move, and puts it where the clients look only after every world's move, so that the new one starts with the new cache.
 **What a ship does.** Only what the commits since what runs need. A world restarts when what it runs moved since the
 build its server runs (`stack.sh moved <world>`: the server but its tests and the viewer's tool, the deploy files of its
 image and host, or its configuration, whose sum each start leaves in `<world>/world.sum`); the client is built, notarized,
-released and placed when `client/` moved since the last shipped client, each host fetching the jar and zips from the
+released and placed when `client/` or `server/tools/cache` moved since the last shipped client, each host fetching the jar and zips from the
 release itself; the services rebuild only the images that moved, from the tree alone (no server image). `just ship
 --help` prints what this ship would do; `WORLDS=1` and `CLIENT=1` ship either part all the same.
 
