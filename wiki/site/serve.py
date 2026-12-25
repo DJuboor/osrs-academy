@@ -69,6 +69,7 @@ SHELL = """<!DOCTYPE html>
 <div id="personal">{home}<span class="world" title="every number that depends on the world's settings is this world's">Numbers for {world}</span>{switch}<a href="/w/About">About</a></div>
 <div id="panel">
   <a id="logo" href="/" aria-label="Main page"><span class="mark"><b>{brand}</b><span>WIKI</span></span></a>
+  <input id="menu" type="checkbox"><label for="menu">Menu</label>
   <div class="portal"><h3>Navigation</h3><ul>
     <li><a href="/">Main page</a></li><li><a href="/prices">Prices</a></li><li><a href="/random">Random page</a></li>{holidays}</ul></div>
   {menu}<div class="portal data"><h3>{data}</h3><ul><li><a href="{api}">This page as JSON</a></li><li><a href="/api">API</a></li></ul></div>
