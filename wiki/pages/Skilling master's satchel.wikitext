@@ -1,7 +1,4 @@
-{{Academy note|The Skilling master's satchel sends your skilling task's ore, logs, fish or crops straight to your bank as you gather them, so a task needs no bank trips, and sometimes adds a bonus one. It costs 300 skilling points from the [[Skilling master]] and can be set into the [[Skilling master's cape]].}}
-The '''Skilling master's satchel''' is a moss-green satchel bought on the Buy tab of the [[Skilling master]]'s rewards window for 300 skilling points.
-
-'''How to get it''': buy it from the [[Skilling master]] for 300 skilling points.
+The '''Skilling master's satchel''' sends your skilling task's ore, logs, fish or crops straight to your bank, so you never stop to bank. Sometimes it finds one extra. Buy it from the [[Skilling master]] for 300 skilling points, on the Buy tab of the rewards window.
 
 == What it does ==
 Carried in your backpack or worn (shield slot), it works on your current skilling task's resource only:

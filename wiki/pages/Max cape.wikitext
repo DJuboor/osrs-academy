@@ -1,5 +1,4 @@
-{{Academy note|The '''Max cape''' and '''Max hood''' are OSRS's cape for 99 in every skill. In this world the cape carries every skillcape's functions and passive effects at once, the best bonuses of any cape, a teleport menu covering the guilds and house portals, and a choice of five colours; the hood holds a [[Slayer helmet]]. Both are always kept on death.}}
-The '''Max cape''' and its '''Max hood''' are the reward for reaching level 99 in every skill, [[Dungeoneering]] included. Neither can be traded.
+The '''Max cape''' is the reward for level 99 in every skill, [[Dungeoneering]] included. It does what every [[skillcape]] does at once, has the best bonuses of any cape, and teleports you to the guilds and house portals. Its '''Max hood''' can hold a [[Slayer helmet]]. You keep both when you die, and neither can be traded.
 
 == Getting it ==
 * '''Who sells it:''' the [[Wise Old Man]] in [[Draynor Village]]. Once you have 99 in every skill, talking to him offers ''Max cape.'' (next to ''Quest Point Cape.'').

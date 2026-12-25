@@ -1,4 +1,7 @@
-{{Academy note|Your house as this world's code runs it. The 2009 article below describes the rooms and furniture; this note gives what this world adds or does differently. For training, see [[Construction training]].<!--worlds--> On the [[Express preset]] building costs nothing: furniture, flatpacks and upgrades need no materials or nails (the tools and the level still), rooms and the estate agent's house, move and redecoration cost no coins, and portals are directed without runes.<!--/worlds-->}}
+Your '''player-owned house''' is a home you build yourself, room by room, with the [[Construction]] skill. It can heal you, restore your prayer, change your spellbook and teleport you all over the world. For the best rooms to have, see [[Optimal player-owned house]]; to get the levels, see [[Construction training]].
+
+⟦when free_construction⟧'''Building is free on this world''': furniture, rooms and moving house cost no materials and no coins. You still need the level, a [[hammer]] and a [[saw]].⟦else⟧Every piece of furniture costs materials, and every room costs coins.⟦end⟧
+
 == Building and house options ==
 * '''House portals''' in every house town have '''Home''' (into your house), '''Build mode''' (into it in building mode) and '''Friend's house''' (type a name; the friend must be home and not building) beside Enter. Your house's exit portal has Build mode, which switches building mode on or off.
 * '''In building mode''' an empty space's left click is Build and a built piece's is Remove. The furniture build menu numbers its pieces 1-7 in level order: press the number to build (greyed if you lack the level or materials).

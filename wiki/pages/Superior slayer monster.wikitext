@@ -12,7 +12,7 @@ A '''superior slayer monster''' is a stronger version of a Slayer monster that c
 * '''One task kill''': it counts toward your task.
 * '''Slayer points''': one task's points from the master who gave the task (see [[Slayer]]): {{World|master_points|0}} from Turael, {{World|master_points|1}} from Mazchna, {{World|master_points|2}} from Vannaka, {{World|master_points|3}} from Chaeldar, {{World|master_points|4}} from Sumona, {{World|master_points|5}} from Duradel. It never takes you past the 64,000 points cap.
 * '''Loot''': three rolls on the base monster's drop table.
-* '''Its own roll''' for an [[Imbued heart]] or an [[Eternal gem]] (either one, equally likely) at 1 in (200 − level² / 200), where the level is the base task's Slayer requirement. The world's drop dials boost this roll like other rares<!--worlds-->, unless the world's preset sets the roll outright (Express: every superior drops one of the two)<!--/worlds-->; the table gives the chance on this world.
+* '''Its own roll''' for an [[Imbued heart]] or an [[Eternal gem]] (either one, equally likely) at 1 in (200 − level² / 200), where the level is the base task's Slayer requirement. This world's drop rates apply to this roll<!--worlds-->, unless the world's preset sets the roll outright (Express: every superior drops one of the two)<!--/worlds-->; the table gives the chance on this world.
 
 == The superiors ==
 {| class="wikitable sortable"

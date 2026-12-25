@@ -1,0 +1,39 @@
+This is the quickest way to train [[Dungeoneering]] from 1 to 120 on this world. How the skill works, and how to start your first floor, is on [[Dungeoneering]].
+
+== The route ==
+Clear every floor you can, from 1 to the deepest, once each. Then '''Reset''' your progress and do it again.
+{| class="wikitable"
+! Levels !! Do !! Why
+|-
+| 1 to 11 || Floors 1 to 6, raising the complexity each time || You need complexity 6 for full pay
+|-
+| 11 to 35 || Every floor open to you, medium, complexity 6 || Your prestige grows with each new floor
+|-
+| 35 to 71 || The same, with the Furnished and second Abandoned floors || Deeper floors pay much more
+|-
+| 71 to 120 || Rush the low floors on small, then clear the Occult and Warped floors properly || The low floors keep your prestige up; the deep ones pay
+|}
+* '''What a floor pays''': a first clear of floor 10 at prestige 10, medium, complexity 6, with every room opened and most monsters killed, shows {{World|dg_xp|3124}} experience at the end and pays {{World|dg_tokens|312}} tokens. How fast you clear it sets your rate, so there is no hourly figure here.
+
+== How to get more from each floor ==
+* '''Open every room''' on the floors that pay well: up to 13% more. Kill the monsters too: up to 10% more.
+* '''Never die if you can help it.''' Each death costs 12%.
+* '''Play with others''' on large floors, and set the difficulty to the size of the party. A lower one costs experience.
+* '''Turn off Guide Mode''': it costs 5%.
+* '''Don't leave early.''' You get half at best, and nothing if you opened fewer than half the rooms.
+
+== What to do at your level ==
+=== Level 1 to 20 ===
+Play alone on small floors to learn the doors. Raise the complexity by one after each floor. On complexity 5, make one [[Summoning]] pouch: you need it to open complexity 6.
+* '''Bind''' the best weapon you find, then body armour.
+
+=== Level 20 to 60 ===
+Move to medium floors, alone or with one friend. Train your combat skills as well: the monsters match them, and better gear helps more.
+* Buy the [[Scroll of life]] (25) or [[Herbicide]] (21) if you farm or make potions, or save for the chaotic weapons.
+
+=== Level 60 to 120 ===
+Go in with a party on large floors when you can. Learn the bosses of each theme from [[Dungeoneering/Floors]].
+* At 80 buy your first chaotic weapon. The [[Chaotic rapier]] is the usual choice.
+* At 95 the Warped floors open. With all the [[Dungeoneering/Daemonheim Tasks|Daemonheim Tasks]] done you can also play hard mode.
+
+[[Category:Academy pages]] [[Category:Skill training guides]] [[Category:Dungeoneering]]

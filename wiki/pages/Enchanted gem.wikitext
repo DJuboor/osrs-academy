@@ -1,8 +1,14 @@
-{{Academy note|The enchanted gem in this world has right-click options, so you don't need to go through the conversation:
-* '''Activate''': the conversation with your Slayer master, as in 2009.
-* '''Check''': your task, how many are left and which master gave it (and your [[Skilling master]] task, if you have one).
-* '''Get new task''': a new task from the master who gave your last one, wherever you are. If you still have a task, the master offers to cancel it for {{World|point_price|30}} Slayer points and give you a new one. Turael, as in person, replaces a task that isn't one of his for free.
-The [[Slayer helmet]], the [[Slayer helmet (ring)]] and the [[Eternal gem]] have the same options. The 2009 article follows.}}
-{{2009 article}}
+The '''enchanted gem''' lets you talk to your [[Slayer]] master from anywhere. Use it to see how many monsters are left, and to get your next task without walking back.
+
+== Getting one ==
+Every [[Slayer]] master sells it: use Trade.
+
+== Options ==
+* '''Activate''': talk to your Slayer master.
+* '''Check''': your task, how many are left and who gave it. It shows your [[Skilling master]] task too, if you have one.
+* '''Get new task''': a new task from the master who gave your last one. If you still have a task, you can cancel it for {{World|point_price|30}} Slayer points. Turael replaces another master's task for free.
+
+== Things that do the same ==
+The [[Slayer helmet]], the [[Ring of slaying]] and the [[Eternal gem]] show and get your tasks too. The eternal gem also teleports you to your master.
 
 [[Category:Academy pages]] [[Category:Slayer]]

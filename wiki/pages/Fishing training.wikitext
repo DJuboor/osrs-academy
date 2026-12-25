@@ -31,3 +31,4 @@ Ask the [[Skilling master]] in Falador Park for Fishing tasks while you train. W
 {{Quest rewards|Fishing}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]
+<!--also: Fishing Training-->

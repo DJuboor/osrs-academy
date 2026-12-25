@@ -57,7 +57,7 @@ SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Mag
           "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index
 MARK = re.compile(r"⟦([a-z_]+)\(([^()⟦⟧]*)\)⟧")
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
-WHEN = re.compile(r"⟦when ([a-z_]+)⟧(.*?)⟦else⟧(.*?)⟦end⟧", re.S)  # what a page says with an on/off dial on, and with it off
+WHEN = re.compile(r"⟦when ([a-z_]+)⟧(.*?)⟦else⟧(.*?)⟦end⟧", re.S)  # what a page says with an on/off dial on (a number: above 0), and with it off
 
 
 def defaults(world_id: int = PROD) -> dict:
@@ -340,6 +340,14 @@ def minigame_points(d: dict, points: float) -> int:
     return math.floor(points * d["minigame_points"] + 0.5)
 
 
+def kill_coins_at(level: float) -> int:
+    """The coins a kill of this combat level pays on average with kill_coins on (Drops.killCoins): half to one and a half times
+    a figure by its level, never under 2,000."""
+    at = 55_000 if level >= 150 else 20_000 + (level - 40) * 10_000 / 109 if level >= 40 else 3_000 + level * 425
+    short = max(0.0, 2_000 - at / 2)  # how far the lowest roll falls under the floor
+    return round(at + short * short / 2 / at)
+
+
 def attack_ticks(d: dict, ticks: float) -> int:
     """A player's ticks between attacks with a weapon of this speed (Scaling.attackDelay)."""
     return max(1, int(ticks / max(1, d["player_attack_speed"])))
@@ -446,6 +454,7 @@ FUNCS: dict[str, Callable[..., str]] = {
     "food_safe": food_safe,
     "mining_swing": lambda d, authentic=4: num(mining_swing(d, authentic)),
     "kill_coins": lambda d: "on" if d["kill_coins"] else "off",
+    "kill_coins_at": lambda d, level: num(kill_coins_at(level)),
     "world_id": lambda d: str(d["world_id"]),
     "xp_multiplier": lambda d: num(d["xp_multiplier"]),
     "quest_xp_multiplier": lambda d: num(d["quest_xp_multiplier"]),
@@ -580,7 +589,7 @@ def fill(s: str, d: dict) -> str:
             return m.group(0)
     if "⟦" not in s:
         return s
-    s = WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if isinstance(d.get(m.group(1)), bool) else m.group(0), s)
+    s = WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if m.group(1) in DEFAULTS else m.group(0), s)
     return MARK.sub(one, s)
 
 

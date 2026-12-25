@@ -1,0 +1,87 @@
+Some rooms in a [[Dungeoneering]] floor are puzzles. Solve the puzzle and the other doors open. This page tells how to solve each kind.
+
+From complexity 3, some rooms hold a puzzle. Their doors onward stay locked until it is solved; the way you came in stays open. Each room has a page of its own, with the steps, what a mistake costs and the skills it asks. A puzzle's skill levels are set when the floor is made: in a room on the way to the boss, at most ten below the best level in your party, so the way on is never shut; in a room off it, anything from 30 to 105. Each skill gives experience for its first four uses in a room.
+{| class="wikitable sortable"
+! Puzzle !! Skills !! Level !! What to do
+|-
+| [[Agility maze]] || Agility || * || Cross the grooves, wires, swinging pendulum and spinning blades; a failed obstacle hurts.
+|-
+| [[Collapsing room]] || Mining, Construction || * || Mine the fallen rocks until every passage to a doorway is clear at once. A small rock falls back 25 ticks after it is mined, hurting whoever stands under it, unless both struts of its passage are mended.
+|-
+| [[Coloured bookcases]] || none || – || Occult's, in the icy pads' place. Four bookcases that turn stand in a column, each with a coloured bookcase on the wall in its row: ''Examine'' that one to learn which book the turning one should hold. Four books fly between bookcases that face each other; ''Rotate'' a bookcase to turn it away and keep the book it caught, or to face the next one and throw it on. A book in its own colour's bookcase stays: the doors open once all four are home.
+|-
+| [[Coloured ferrets]] || none || – || Herd each coloured ferret onto its own plate: a ferret runs from a player within two tiles.
+|-
+| [[Coloured recess]] || Strength, Herblore || * || Push or pull the four blocks onto the blue, green, yellow and violet recesses, take the vials from the shelves, and colour each block with its recess's vial.
+|-
+| [[Crystal puzzle|Crystal]] || Magic || * || Four coloured lights move toward a large crystal. Power any dark lodestone, then stand on a colour's pressure pad as its light reaches the crystal: there it stays. Light all four.
+|-
+| [[Enigmatic hoardstalker]] || Thieving; summoning points || * || The hoardstalker asks a riddle (each asking costs 10 summoning points); show it the item the riddle names. The item lies behind the side rooms' locked doors (Thieving): on the table by the chest, in the chest, on the floor of an empty side room, or in a food barrel. A wrong item hurts.
+|-
+| [[Fishing ferret]] || Fishing, Cooking, Ranged || * || Fish vile fish (fly fishing rod and feathers), cook them, and throw them onto the island's tiles to lead the ferret round the holes onto the pressure plate.
+|-
+| [[Flip tiles]] || Runecrafting, Strength || * || A five by five grid of black and white tiles. ''Imbue'' (Runecrafting) flips a tile and the four beside it; ''Force'' (Strength) flips just one, and hurts. Make the grid one colour.
+|-
+| [[Flower roots]] || Woodcutting, Farming || * || Every flower changes colour in turn, the big one faster. Chop (a hatchet) only the small flowers on the roots that match the big flower's colour; another colour hurts. Then uproot the big flower.
+|-
+| [[Follow the leader]] || none || – || Stand on the pads and copy the emotes the statues make.
+|-
+| [[Fremennik camp]] || Cooking, Smithing, Fletching || * || Cook the scout's fish, smith his bars into battleaxes and fletch his logs into bows. He has a knife and hammer if you need them.
+|-
+| [[Ghosts (Dungeoneering)|Ghosts]] || combat || – || Three ghosts: only the possessed one can be hurt, and the spirit moves on every 15 ticks and when its ghost dies. Kill all three.
+|-
+| [[Grapple tightrope]] || Smithing, Crafting, Ranged, Agility || * || Make a climbing hook: smith a broken hook head whole at the anvil (a hammer), spin meatcorn into rope at the wheel, tie them together; fire it across and walk the rope.
+|-
+| [[Hunter ferret]] || Woodcutting, Hunter || * || Make a trap from the branches, or catch the ferret by hand.
+|-
+| [[Icy pressure pad]] || none || – || Frozen only: the floor is ice. Each step slides you on, in any of eight directions, until you reach a pad, come up beside a barrel, chair or crate, or hit a wall. Land on all four pads.
+|-
+| [[Keystone bridge]] || Mining, Crafting, Construction || * || Mine a rock from the mining rock (a pickaxe), carve it into a keystone (a hammer; a slip hurts), and set it in the damaged bridge.
+|-
+| [[Levers]] || none || – || Five switches. Once the first is pulled, all five must be down before they reset; when they do, gas hurts everyone in the room. A party gets less time.
+|-
+| [[Lodestone power]] || Agility || * || Carry the crystal over the gaps to the lodestone, past the guardian sphere.
+|-
+| [[Magical construct]] || Crafting, Runecrafting, Magic || * || Carve a part, imbue it, fit it to the damaged construct and charge it: it clears the rune-covered doors.
+|-
+| [[Mercenary leader]] || combat || – || Kill the leader; his men keep coming while he fights.
+|-
+| [[Monolith]] || combat || – || Wake the monolith and keep the shades off it while it charges.
+|-
+| [[Plank bridge]] || Agility, Construction || * || Jump the gap (a fall hurts), take planks from the crate beyond and lay them (a hammer).
+|-
+| [[Pondskaters]] || Fishing || * || Catch the pondskater that has the key.
+|-
+| [[Poltergeist]] || Herblore, Prayer, Firemaking, Thieving || * || Read the sarcophagus: its inscription names a herb. Pick that herb from the patch four times (a wrong one stings), consecrate the herbs, put them in the four censers and light them (a tinderbox): the poltergeist leaves. Then open the sarcophagus.
+|-
+| [[Portal maze]] || none || – || Warped's, in the icy pads' place. Eight walled rooms surround a centre; ''Enter'' a portal on a room's side and it takes you to another room, always the same one on a floor. The maze takes a twentieth of your life points every 3 ticks until you reach the centre, which only one portal leads to; the open chamber by the way in is safe too. There, stand on the pressure pads (one for each player the dungeon was set for) for a few seconds and the doors open; after that every portal leads back to the way in.
+|-
+| [[Ramokee familiars]] || combat || – || Kill all four ramokees; the skinweaver heals the others.
+|-
+| [[Return the flow]] || Construction, Mining || * || Mend the broken pillars and mine the rubble so the water flows round the channels.
+|-
+| [[Sleeping guards]] || Thieving || * || Furnished's, in the icy pads' place. Four brutes sleep among scattered bottles, each with a key to the doors. ''Take-key'' from one quietly (Thieving helps), then use the doors. Running over a bottle, a fumbled key or a door tried without one wakes them all: kill one for its key.
+|-
+| [[Seeker sentinel]] || none || – || Abandoned's, in the icy pads' place. A sentinel turns in the middle of the room while four seeker spawns patrol round it, resting at the corners. A spawn that sees you calls out: you are hurt and put behind one of the stone walls. ''Subdue'' a spawn while both it and the sentinel face away from you, slip past, and reach another door.
+|-
+| [[Sliding statues]] || none || – || Push each movable statue in the south until it stands where its partner stands among the fixed statues to the north.
+|-
+| [[Sliding tiles]] || none || – || Eight blocks in a frame of nine. ''Move'' them back into order from wherever you stand: the frame is walled and you never walk up to a block. Only the right block will move, and straining at the wrong one costs a fifth of your life points.
+|-
+| [[Statue bridge]] || Mining, Construction || * || Mine a lump of stone, mend the broken statue with it, and push the statue onto the pressure plate: the bridge slides out.
+|-
+| [[Suspicious grooves]] || none || – || Three lines of grooves, each with one safe set. A wrong step springs spikes that hurt, and stay sprung.
+|-
+| [[Ten statue weapon]] || Mining, Crafting || * || Mine a stone block, carve it into a sword, bow or staff, and arm the statues so they win the combat triangle.
+|-
+| [[Three statue weapon]] || Mining, Crafting || * || Mine a stone block, carve the weapon the third statue lacks, and arm it.
+|-
+| [[Toxin maze]] || none || – || Pull the switch: the room's doors unlock and the barriers open. Reach the chest at the centre before the toxin does, 80 ticks on, and it holds coins and pays Thieving experience. Too late, and the toxin hurts and the chest is empty.
+|-
+| [[Unhappy ghost]] || Construction, Thieving, Prayer || * || Return the ring on the floor to the jewellery box, mend the pot and the pillar, unlock the coffin and bless the remains.
+|-
+| [[Winch bridge]] || Smithing, Crafting, Ranged, Strength || * || Make a climbing hook (as for the tightrope), fire it across, and wind the bridge over with the winch.
+|}
+<nowiki>*</nowiki> At most ten below your party's best in that skill on the way to the boss; 30 to 105 off it.
+
+[[Category:Academy pages]] [[Category:Dungeoneering]]

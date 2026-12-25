@@ -33,3 +33,4 @@ Ask the [[Skilling master]] in Falador Park for Woodcutting tasks while you trai
 {{Quest rewards|Woodcutting}}
 
 [[Category:Academy pages]] [[Category:Skill training guides]]
+<!--also: Woodcutting Training-->

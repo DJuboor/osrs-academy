@@ -53,7 +53,7 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * Defenders past rune: the [[Dragon defender]] and [[Avernic defender]].
 * The [[Omniring]], from the four [[Dagannoth Kings]]' rings.
 * Prayers: [[Rigour]] and Augury.
-* Magic: the [[polypore staff]] and [[ganodermic armour]]; Dungeoneering's chaotic and gravite weapons (see [[Dungeoneering#Rewards]]).
+* Magic: the [[polypore staff]] and [[ganodermic armour]]; Dungeoneering's chaotic and gravite weapons (see [[Dungeoneering/Rewards]]).
 * [[Korasi's sword]] is in the game, but there is no way to get it.
 
 == The world itself ==

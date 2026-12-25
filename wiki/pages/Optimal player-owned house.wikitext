@@ -1,10 +1,9 @@
-{{Academy note|A house built for what it does rather than how it looks, from this world's construction code. <!--worlds-->On [[Express preset|Express]] building costs nothing (this world: {{World|free_construction}}), so every piece below is yours for 99 Construction, which is [[Construction training#The route|a few builds]] there; on Normal each<!--/worlds--><!--one-world-->Each<!--/one-world--> piece costs the materials listed.}}
-A '''utility house''' puts most of the world one or two clicks from wherever you stand: get home with the [[Construction cape]] (or a house tablet, or [[Teleport to House]]), then step through the [[#Portal nexus|portal nexus]] or the [[#Ornate jewellery box|jewellery box]] to one of 48 places, top up everything at the [[#Ornate rejuvenation pool|pool]], and change spellbook at the [[#Occult altar|altar]] on the way out.
+This is the most useful house you can build: a few rooms that take you almost anywhere, heal you and change your spellbook. Get home with the [[Construction cape]], a house tablet or Teleport to House. Then step through the [[#Portal nexus|portal nexus]] or the [[#Ornate jewellery box|jewellery box]] to one of 48 places. ⟦when free_construction⟧Building is free on this world, so all of it costs you only the levels: see [[Construction training]].⟦else⟧Each piece costs the materials listed below. To get the levels, see [[Construction training]].⟦end⟧
 
 == The house to build ==
 Four rooms on the ground floor around the portal. The levels are the room's and its best piece's; build the cheaper tier first and '''Upgrade''' it in building mode as you level, which costs only the steps between.
 {| class="wikitable"
-! Room (level, coins on Normal) !! Build in it !! Level !! What it replaces
+! Room (level, coins) !! Build in it !! Level !! What it replaces
 |-
 | Garden (1, 1,000) || The house portal (comes with the house) || 1 || Your way out, at the house's town
 |-
@@ -16,7 +15,7 @@ Four rooms on the ground floor around the portal. The levels are the room's and 
 |-
 | Quest hall (35, 25,000), until the box || Mounted [[amulet of glory]] || 47 || The glory's four places, unlimited, before 91
 |}
-<!--worlds-->Room coins, the house itself and moving or restyling it are free on Express as well. <!--/worlds-->The rooms in the table are the ones the pieces need; anything else (a bedroom for the servant's money bag, a study for tablets) is extra.
+⟦when free_construction⟧Rooms, the house itself and moving it cost no coins either.⟦else⟧The coins are for the room alone.⟦end⟧ The rooms in the table are the ones the pieces need; anything else (a bedroom for the servant's money bag, a study for tablets) is extra.
 
 == Getting home ==
 {| class="wikitable"
@@ -34,27 +33,27 @@ The cape also has '''Teleport > Rimmington, Taverley, Pollnivneach, Rellekka, Br
 
 == Portal nexus ==
 Portal chamber, teleport focus space, hammer and saw. Marble (72; 4 marble blocks; {{XP here|2000}}) holds 4 destinations, Gilded (82; 4 more marble blocks and 2 gold leaf; {{XP here|2600}}) 8, Crystalline (92; 2 magic stones and 2 gold leaf; {{XP here|2600}}) 41, more than the 24 there are. An upgrade keeps them.
-* '''Configuration''' adds a destination once: it needs that spell's Magic level (unboosted) and quest, and costs 1,000 casts of its runes on Normal<!--worlds--> (none on Express)<!--/worlds-->. Taken out and put back, it costs again.
+* '''Configuration''' adds a destination once: it needs that spell's Magic level (unboosted) and quest, and costs ⟦when free_construction⟧nothing on this world⟦else⟧1,000 casts of its runes⟦end⟧. Taken out and put back, it costs again.
 * '''Teleport Menu''' lists the slots (keys 1-9, then A-Z); '''Teleport''' goes to the one ticked as left-click.
 * The 24 destinations: Varrock, Lumbridge, Falador, Camelot, Ardougne, Watchtower, Trollheim, the Ancient teleports (Senntisten, Kharyrll, Annakarl, Ghorrock, Carrallanger), Marim, the Lunar ones (Lunar Isle, Waterbirth Island, Fishing Guild, Catherby), Draynor Manor, Mind Altar, Salve Graveyard, Fenkenstrain's Castle, West Ardougne, Harmony Island and Barrows. The full list with each one's level and quest is on [[Player-owned house#Other rooms|Player-owned house]].
 * Annakarl, Ghorrock and Carrallanger land in the Wilderness.
 
-'''Directed portals''' (the chamber's three portal spaces: teak frame 50, mahogany 65, marble 80; Direct in building mode, 100 casts of the spell's runes on Normal) go to Varrock, Lumbridge, Falador, Camelot, Ardougne, Yanille or Kharyrll with Enter. The nexus covers all seven (its Watchtower lands in Yanille), so they matter only before 72.
+'''Directed portals''' (the chamber's three portal spaces: teak frame 50, mahogany 65, marble 80; Direct in building mode, ⟦when free_construction⟧free⟦else⟧100 casts of the spell's runes⟦end⟧) go to Varrock, Lumbridge, Falador, Camelot, Ardougne, Yanille or Kharyrll with Enter. The nexus covers all seven (its Watchtower lands in Yanille), so they matter only before 72.
 
 == Ornate jewellery box ==
-Achievement gallery, jewellery box space. Basic (81) holds the ring of duelling's and games necklace's places, Fancy (86) adds the combat bracelet's and skills necklace's, Ornate (91) the ring of wealth's (Miscellania, Grand Exchange, Falador Park) and the amulet of glory's (Edgeville, Karamja, Draynor Village, Al Kharid): 24 places, unlimited and without charges. On Normal the ornate box built straight costs a bolt of cloth, a steel bar, 3 games necklaces (8), 3 rings of duelling (8), 3 gold leaf, 5 skills necklaces (4), 5 combat bracelets (4), 8 amulets of glory (4) and 8 rings of wealth.
+Achievement gallery, jewellery box space. Basic (81) holds the ring of duelling's and games necklace's places, Fancy (86) adds the combat bracelet's and skills necklace's, Ornate (91) the ring of wealth's (Miscellania, Grand Exchange, Falador Park) and the amulet of glory's (Edgeville, Karamja, Draynor Village, Al Kharid): 24 places, unlimited and without charges. Where building costs materials, the ornate box built straight takes a bolt of cloth, a steel bar, 3 games necklaces (8), 3 rings of duelling (8), 3 gold leaf, 5 skills necklaces (4), 5 combat bracelets (4), 8 amulets of glory (4) and 8 rings of wealth.
 
 Until 91, a '''mounted glory''' in the quest hall's trophy space (47; 3 teak planks and an uncharged amulet of glory) rubs to the glory's four places as often as you like.
 
 == Ornate rejuvenation pool ==
 Superior garden, pool space. One drink sets your special attack and run energy to full, refills prayer, raises every lowered stat but Hitpoints back to its level, heals you to full and cures poison and disease. Boosts are left alone. It does nothing for 60 seconds after you last fought another player.
 
-Each tier restores what the ones below it do: Restoration (65) special attack, Revitalisation (70) run energy, Rejuvenation (80) prayer, Fancy (85) lowered stats, Ornate (90) Hitpoints and poison. On Normal the ornate pool built straight costs 5 limestone bricks, 5 buckets of water, 1,000 soul, 1,000 body and 1,000 blood runes, 2 marble blocks, 5 gold leaf, and 10 four-dose each of super energy, prayer potion, super restore and antipoison++.
+Each tier restores what the ones below it do: Restoration (65) special attack, Revitalisation (70) run energy, Rejuvenation (80) prayer, Fancy (85) lowered stats, Ornate (90) Hitpoints and poison. Where building costs materials, the ornate pool built straight takes 5 limestone bricks, 5 buckets of water, 1,000 soul, 1,000 body and 1,000 blood runes, 2 marble blocks, 5 gold leaf, and 10 four-dose each of super energy, prayer potion, super restore and antipoison++.
 
 The '''spirit tree & fairy ring''' (95, Farming 83; a spirit sapling and 10 mushrooms) on the garden's teleport space adds the spirit trees and, with [[Fairytale II - Cure a Queen]]'s permission and a dramen or lunar staff, every fairy ring.
 
 == Occult altar ==
-Achievement gallery, altar space (90; building it needs both quests below): Venerate switches between the standard, Ancient and Lunar spellbooks. Ancient needs [[Desert Treasure]] and Magic 50, Lunar [[Lunar Diplomacy]] and Magic 65. Built straight it costs a pharaoh's sceptre, 1,000 blood runes and 11,000 astral runes on Normal; the Ancient altar (80; 10 limestone bricks, a magic stone, a pharaoh's sceptre, 1,000 blood runes) or the Lunar altar (80; 10 limestone bricks, a magic stone, 11,000 astral runes) is the one-book version, and Upgrade turns either into the occult altar for the other's materials. The altars take no prayer.
+Achievement gallery, altar space (90; building it needs both quests below): Venerate switches between the standard, Ancient and Lunar spellbooks. Ancient needs [[Desert Treasure]] and Magic 50, Lunar [[Lunar Diplomacy]] and Magic 65. Where building costs materials, it takes a pharaoh's sceptre, 1,000 blood runes and 11,000 astral runes when built straight; the Ancient altar (80; 10 limestone bricks, a magic stone, a pharaoh's sceptre, 1,000 blood runes) or the Lunar altar (80; 10 limestone bricks, a magic stone, 11,000 astral runes) is the one-book version, and Upgrade turns either into the occult altar for the other's materials. The altars take no prayer.
 
 == What it saves ==
 * '''A trip across the map''': home and out through the nexus or the box is two teleports and a few steps, about {{World|seconds|13}}. Walking from Lumbridge to the Grand Exchange is at least {{World|seconds|130}} running, and Barrows or Waterbirth Island far more.
@@ -63,9 +62,9 @@ Achievement gallery, altar space (90; building it needs both quests below): Vene
 * '''A spellbook trip''': the altar replaces the walk to the Ancient altar in the Jaldraocht Pyramid or the Lunar altar on Lunar Isle.
 
 == Where to put the house ==
-Any estate agent moves it (free on Express):
+Any [[estate agent]] moves it⟦when free_construction⟧, for free on this world⟦else⟧, for the cost below⟦end⟧:
 {| class="wikitable"
-! Town !! Construction !! Cost on Normal
+! Town !! Construction !! Coins
 |-
 | Rimmington || 1 || 5,000
 |-
