@@ -272,7 +272,8 @@ up_world() {
   [ "$mode" != relay ] || on "docker tag academy:$sha academy-relay:$sha && echo academy-relay:$sha > $d/relay"
   relay=$(on "cat $d/relay 2>/dev/null || true")
   if [ "$mode" = standby ]; then
-    on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ]" || { echo "standby: $w has files of another user to hand back, which stops its server: up $w"; exit 3; }
+    # (a save landing meanwhile: its .tmp is gone when find looks at it, which reads as another user's)
+    on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -exec test -e {} \\; -print -quit)\" ]" || { echo "standby: $w has files of another user to hand back, which stops its server: up $w"; exit 3; }
     # the ports are the net container's (world.yml), where the standby takes them over: a world from before it restarts plainly
     on "[ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-net-1 2>/dev/null)\" = true ] && [ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-server-1 2>/dev/null)\" = true ]" \
       || { echo "standby: $w has no running server in a net container: up $w"; exit 3; }
@@ -287,7 +288,7 @@ up_world() {
     [ "${avail:-0}" -ge $((need + 1024)) ] \
       || { echo "standby: $host has $avail MiB available, not the $need MiB of heaps and 1 GiB a second $w server takes: up $w"; exit 3; }
   else
-    on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ] || { docker stop academy-$w-server-1 >/dev/null 2>&1; \
+    on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -exec test -e {} \\; -print -quit)\" ] || { docker stop academy-$w-server-1 >/dev/null 2>&1; \
       docker run --rm -v $d/data:/d -v $d/config:/c --user 0 --entrypoint chown academy:$sha -R \$(id -u):\$(id -g) /d /c; }"
   fi
   # the build's data, keeping the world's own state
