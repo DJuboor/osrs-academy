@@ -44,9 +44,10 @@ object Common {
         o["offers"] = GrandExchange.pendingOffers.map { if (it.uid == 0L) it.writeNew(); it.uid }
         o["graves"] = graves { it !in uids }
         o["ground"] = ground { it.dropperUid !in uids && it !in lying }
-        o["npcs"] = Repository.npcs.filterNotNull().mapNotNull(::stands)
+        o["npcs"] = standing()
         return o
     }
+    fun standing(): List<List<Int>> = Repository.npcs.filterNotNull().mapNotNull(::stands)
 
     private fun texts(data: JSONObject): HashMap<String, String> = HashMap<String, String>().also { out -> data.forEach { (k, v) -> out[k.toString()] = org.json.simple.JSONValue.toJSONString(v) } }
 
@@ -76,8 +77,13 @@ object Common {
         GroupIronman.load(o["groups"] as String)
         (o["offers"] as List<*>).forEach { uid -> GrandExchange.pendingOffers.addLast(GrandExchangeOffer().also { it.uid = (uid as Number).toLong() }) }
         lay(o)
+        place(o["npcs"] as List<*>)
+    }
+
+    /** Each NPC stands where it stood there. */
+    fun place(npcs: List<*>) {
         val spawned = Repository.npcs.filterNotNull().groupByTo(HashMap()) { spawn(it) }
-        for (v in o["npcs"] as List<*>) {
+        for (v in npcs) {
             val n = (v as List<*>).map(::int)
             val npc = spawned[n.subList(0, 4)]?.removeFirstOrNull() ?: continue
             val to = Location.create(n[4], n[5], n[6])
