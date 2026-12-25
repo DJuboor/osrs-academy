@@ -2,7 +2,7 @@
   <h1>MCP &amp; Bots</h1>
   <p class="lead"><a href="/signup">Sign up</a>, choose a <a href="/account">character</a> and connect your script, agent or AI app.</p>
   <nav class="page-links" aria-label="Connection options">
-    <a href="#scripts">Scripts</a><a href="#agents">Agents</a><a href="#assistant">AI apps</a><a href="#tools">Tools</a><a href="#limits">Limits</a>
+    <a href="#scripts">Scripts</a><a href="#agents">Agents</a><a href="#assistant">AI apps</a><a href="#tools">Tools</a><a href="/docs">Bot API</a><a href="#limits">Limits</a>
   </nav>
 </section>
 
@@ -29,7 +29,7 @@
     <div class="snippet"><pre id="s-bot">await call("login")
 state = await call("observe")
 print(state["inventory"])</pre></div>
-    <p>To port an existing script, import <code>connect</code> from the file and pass <code>character</code> with each tool call. Use <a href="#tools">the tool list</a> to match your actions. Never paste sign-in tokens into chat.</p>
+    <p>To port an existing script, import <code>connect</code> from the file and pass <code>character</code> with each tool call. The <a href="/docs">Bot API</a> has every tool's arguments, an example call and a whole bot; a coding agent reads <a href="/docs.txt">docs.txt</a>. Never paste sign-in tokens into chat.</p>
     <p class="dim">Both starters send <code>X-Driver: script</code> for Bot XP. When you pause a character, from the client or the Fleet view, its next action answers <code>paused</code>; both starters wait for your Resume and carry on. For <code>busy</code>, wait for the current action to finish.</p>
   </details>
   <p><a href="{{link.discord}}" data-needs>Share your bot on Discord →</a></p>

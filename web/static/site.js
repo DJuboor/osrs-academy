@@ -1713,3 +1713,34 @@ function admin() {
     if (document.body.dataset.account) start();
 }
 if (page === 'admin') admin();
+
+// ---- the bot makers' tool reference (/docs): the filter and the examples' language, kept ----
+function docs() {
+    const tools = [...document.querySelectorAll('.doc-tool')];
+    $('#doc-filter').addEventListener('input', event => {
+        const words = event.target.value.trim().toLowerCase().replaceAll('_', ' ').split(/\s+/);
+        const has = text => words.every(w => text.toLowerCase().replaceAll('_', ' ').includes(w));
+        const named = tools.some(tool => has(tool.id)); // the tools of that name, else those that speak of it
+        for (const tool of tools) {
+            tool.hidden = !has(named ? tool.id : tool.textContent);
+            document.querySelector(`.doc-index a[href="#${tool.id}"]`).parentElement.hidden = tool.hidden;
+        }
+        for (const heading of document.querySelectorAll('.doc-group')) {
+            let next = heading.nextElementSibling;
+            while (next && next.hidden && !next.matches('.doc-group')) next = next.nextElementSibling;
+            heading.hidden = !next || next.matches('.doc-group');
+        }
+        for (const heading of document.querySelectorAll('.doc-index h3')) heading.hidden = [...heading.nextElementSibling.children].every(li => li.hidden);
+    });
+    const show = lang => {
+        for (const b of document.querySelectorAll('.doc-bar button')) {
+            b.classList.toggle('on', b.dataset.lang === lang);
+            b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+        }
+        for (const p of document.querySelectorAll('.doc-tool pre[data-lang]')) p.hidden = p.dataset.lang !== lang;
+        try { localStorage.setItem('docs-lang', lang); } catch { /* private browsing: not kept */ }
+    };
+    for (const b of document.querySelectorAll('.doc-bar button')) b.addEventListener('click', () => show(b.dataset.lang));
+    try { if (localStorage.getItem('docs-lang') === 'py') show('py'); } catch { /* the default stays */ }
+}
+if (page === 'docs') docs();

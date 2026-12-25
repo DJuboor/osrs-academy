@@ -63,6 +63,8 @@ rsync -a --delete --exclude ship --exclude stack deploy/ $S:$d/deploy/ || exit 2
 ssh $S "mkdir -p $d/client/src/main/java" || exit 2
 rsync -a --delete client/src/main/java/ $S:$d/client/src/main/java/ || exit 2
 rsync -a --delete wiki/pages $S:$d/wiki/ || exit 2
+# PlayerMcpTest checks the bot API docs' example calls
+rsync -a --relative web/api-examples.json $S:$d/ || exit 2
 rsync -a deploy/ship/remote-test.sh $S:$d/test.sh || exit 2
 rsync -a deploy/ship/host-slot.sh $S:$d/host-slot.sh || exit 2
 # the copy is no git checkout: it carries its commit as the build (/health's build: an RL run's manifest records its worlds')

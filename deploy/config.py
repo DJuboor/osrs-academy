@@ -418,7 +418,7 @@ OAUTH_PATHS = ("/.well-known/oauth-protected-resource /.well-known/oauth-protect
                "/register /authorize /token /revoke /device_authorization /device /api/agents /api/agents/token "
                "/api/agents/beat /api/agents/say /api/agents/stop /api/agents/pause /api/agents/resume /api/agents/lines "
                "/api/agents/mine /api/agents/mine/pause /api/agents/mine/resume /api/agents/mine/stop /api/agents/mine/bank /api/agents/mine/near "
-               "/api/agents/mine/quests /api/agents/mine/idle")
+               "/api/agents/mine/quests /api/agents/mine/idle /api/agents/mine/fleet /api/agents/mine/groups /api/agents/mine/order")
 PUBLIC_PATHS = ("/mcp /mcp/* /connect /connect/* /api/mcp-token* /api/characters* /api/client/* /api/login-token* /api/player/* /api/quest-helper* /api/route /api/banked-xp /api/questing/run "
                 "/api/copilot/panel* /api/copilot/health /api/copilot/spectate /api/copilot/agents /api/devices/approve /api/devices/deny /api/prices* /api/item-stats* /api/places* /api/world /api/hiscores/* /api/bugreport* /api/world/staff "
                 + OAUTH_PATHS)
@@ -457,7 +457,7 @@ def wiki_public_url(c: dict) -> str:
 # website's pages that are AI play's own: Connect, and the Bench its models enter (with its old names)
 AI_PATHS = ("/mcp", "/connect", "/api/mcp-token", "/api/copilot", "/api/devices", "/api/agents", "/.well-known/oauth-",
             "/register", "/authorize", "/token", "/revoke", "/device_authorization", "/device")
-AI_PAGES = ["/connect", "/bench", "/league", "/ladder"]
+AI_PAGES = ["/connect", "/docs", "/docs.txt", "/bench", "/league", "/ladder"]
 
 
 def ai_play(c: dict) -> bool:
