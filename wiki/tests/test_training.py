@@ -83,6 +83,13 @@ def test_a_making_plan_takes_its_numbers_from_the_recipe_and_its_pace_from_the_w
         training.making_plan([LEATHER, BODY], None, "Crafting", ["1-14; Leather body; 5"])
 
 
+def test_a_fighting_plan_counts_the_damage_except_for_magic():
+    crab = "20-40; [[Rock Crab]]s; [[Mithril scimitar]]; melee/21/30/1/0/50/4"
+    h = world.fill(training.fighting_plan("Strength", [crab]), world.DEFAULTS)
+    assert '<a href="/w/Rock_Crab">Rock Crab' in h and "Damage to deal" in h and "⟦" not in h
+    assert "Damage to deal" not in training.fighting_plan("Magic", ["13-35; [[Rock Crab]]s; Fire Strike; magic/10/8/1/0/50/5/11.5"])
+
+
 def test_products_leave_out_the_steps_that_pay_nothing():
     h = training.products([LEATHER, GLOVES, BODY, STEP], None, "Crafting")
     assert "Leather gloves" in h and "2 × " in h and "Cut leather" not in h

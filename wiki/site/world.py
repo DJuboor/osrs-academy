@@ -341,6 +341,19 @@ def mining_swing(d: dict, authentic: float = 4) -> float:
     return (d["mining_ticks"] or authentic) + 1
 
 
+def swing_xp(d: dict, level: float, style: float, attack: float, strength: float, defence: float, guard: float, hp: float,
+             ticks: float, base: float = 0) -> float:
+    """Base XP a tick in the skill being trained, no potions or prayers and every level the same: 4 for each point of damage
+    (CombatSwingHandler.addExperience) and a spell's own. style 0 melee (aggressive), 1 Ranged (rapid), 2 Magic, where strength is
+    the spell's highest hit; the monster's defence level (its Magic level against a spell), its bonus and its hitpoints."""
+    mine, theirs = (level + 8) * (attack + 64), (defence + 9) * (guard + 64)
+    lands = 1 - (theirs + 2) / (2 * (mine + 1)) if mine > theirs else mine / (2 * (theirs + 1))
+    top = int(strength if style == 2 else (level + (11 if style == 0 else 8)) * (strength + 64) / 640 + 0.5)
+    hits = [min(h, hp) for h in range(top + 1)]  # no hit is bigger than what the monster has left
+    every = ticks - 1 if style == 1 else ticks
+    return (4 * lands * sum(hits) / len(hits) + base) / max(1, math.floor(every / max(1, d["player_attack_speed"])))
+
+
 def pace(d: dict, kind: float, level: float, p: tuple) -> float:
     """Base XP a tick at a level, the extras of a batch counted. kind and its numbers:
     0 making: xp, ticks an action, 1 if the action batches, 1 if it follows the smithing speed dial
@@ -348,7 +361,8 @@ def pace(d: dict, kind: float, level: float, p: tuple) -> float:
       one fish a catch on every world (FishingListener doesn't batch)
     2 chopping (RandomFunction.getSkillSuccessChance): xp, the tree's low and high and what an axe's place adds to each
     3 mining (MiningListener.checkReward): xp, the rock's level and rate
-    4 picking a pocket (ThievingListeners): xp, the target's low and high and the ticks it stuns you for"""
+    4 picking a pocket (ThievingListeners): xp, the target's low and high and the ticks it stuns you for
+    5 fighting: see swing_xp"""
     many, lucky = d["batch"], d["skill_success_multiplier"]
     if kind == 0:
         xp, ticks, batched, forge = p
@@ -366,6 +380,8 @@ def pace(d: dict, kind: float, level: float, p: tuple) -> float:
         value = math.floor((low + axe * more_low) * (99 - level) / 98) + math.floor((high + axe * more_high) * (level - 1) / 98) + 1
         chance = min(1.0, value / 256 * lucky)
         return xp * many * chance / (3 + chance)  # the next swing is 3 ticks after a miss, 4 after a log
+    if kind == 5:
+        return swing_xp(d, level, *p)
     if kind == 4:
         xp, low, high, stun = p
         chance = min(1.0, (math.floor(low * (99 - level) / 98) + math.floor(high * (level - 1) / 98) + 1) / 256 * lucky)

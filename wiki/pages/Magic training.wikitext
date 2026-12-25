@@ -1,1 +1,32 @@
-#REDIRECT [[Combat training]]
+This is the quickest way to train [[Magic]] from 1 to 99 on this world. Every spell, with its runes, is on [[Magic]].
+
+== The route ==
+{{Fighting plan|Magic|1-5; [[Cow]]s; Wind Strike; magic/10/2/1/0/8/5/5.5|5-13; [[Cow]]s; Water Strike, then Earth Strike; magic/10/4/1/0/8/5/7.5|13-35; [[Rock Crab]]s; Fire Strike; magic/10/8/1/0/50/5/11.5|35-59; [[Rock Crab]]s or a [[Slayer]] task; Fire Bolt; magic/30/12/1/0/50/5/22.5|59-75; a [[Slayer]] task; Fire Blast; magic/45/16/1/0/80/5/34.5|75-99; a [[Slayer]] task; Fire Wave; magic/60/20/1/0/100/5/42.5}}
+* The figures are for time spent casting at a monster with a Magic level of 1. Most ordinary monsters have that. Walking and banking come on top.
+* '''Without fighting''', these are the spells worth casting over and over:
+{{Making plan|Magic|27-45; Enchanting emerald rings; 3; 37; 1 cosmic, 3 air, an [[emerald ring]]|45-55; Teleporting to Camelot; 0; 55.5; 1 law, 5 air|55-99; [[High Level Alchemy]]; 5; 65; 1 nature, 5 fire, an item|86-99; Plank Make; 3; 90; 2 astral, 1 nature, 15 earth, a log, coins}}
+
+== What to do at your level ==
+=== Level 1 to 13 ===
+Buy a [[staff of air]], a few hundred [[mind rune]]s, and some water and earth runes. Set autocast in the combat tab and fight the [[cow]]s near [[Lumbridge]]. Move up to each new Strike as you reach it.
+
+=== Level 13 to 35 ===
+Change to a [[staff of fire]]. '''Fire Strike''' is your spell until 35, and costs only a mind rune and two air runes. Go to the [[Rock Crab]]s on the shore by [[Rellekka]]. They have 50 hitpoints and hardly hurt.
+* At 25 you can teleport to Varrock, at 31 to Lumbridge and at 37 to Falador.
+* ⟦when quests_complete⟧Every quest is done for you, so just fight.⟦else⟧[[Witch's Potion]] and [[Imp Catcher]] together take you from 1 to {{World|quest_level|1200}}.⟦end⟧
+
+=== Level 35 to 59 ===
+Use '''Fire Bolt''' with a [[staff of fire]]. The [[chaos gauntlets]] add 3 to every bolt's highest hit. At 40 Magic and 20 Defence, wear [[Magic equipment#Robes|mystic robes]].
+* At 50, [[Iban's staff]] casts Iban's Blast. It hits up to 25, more than any other standard spell without a boost.
+* At 55 you can start [[High Level Alchemy|high alchemy]]. Pick something that alchs for close to what you pay for it.
+
+=== Level 59 to 99 ===
+Take a [[Slayer training|Slayer]] task and use '''Fire Blast''', then '''Fire Wave''' from 75.
+* '''Fastest''': on the [[Magic#Ancient Magicks|Ancient Magicks]], cast '''Smoke Burst''' (62) or '''Ice Burst''' (70) at a crowd in a multi-combat area. It hits up to nine monsters at once, and every hit pays. It also costs the most.
+* '''Cheapest''': alchemy, which can pay for itself.
+* At 86, '''Plank Make''' on the Lunar book turns your logs into planks for [[Construction training]].
+
+== Quests ==
+{{Quest rewards|Magic}}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

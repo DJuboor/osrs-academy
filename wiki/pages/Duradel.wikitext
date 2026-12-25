@@ -1,6 +1,6 @@
 '''Duradel''' is the strongest Slayer master: the most points and the best monsters. You need combat 100 and 50 Slayer and [[Shilo Village]] to take tasks here.
 
-You find the master upstairs in the fishing shop in [[Shilo Village]]. The [[Karamja gloves 3]] and later take you close. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
+You find the master upstairs in the fishing shop in [[Shilo Village]]. The [[Karamja gloves 3]] take you to the mine nearby. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
 
 == Points ==
 Each task pays {{World|master_points|5}} points here, every 10th in a row {{World|master_points|5|1}} and every 50th {{World|master_points|5|2}}. ⟦when quests_complete⟧⟦else⟧They pay half until you finish [[Smoking Kills]].⟦end⟧

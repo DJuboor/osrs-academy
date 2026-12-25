@@ -1,0 +1,47 @@
+'''Ranged''' is the skill of fighting from a distance with bows, crossbows, thrown weapons and chinchompas. To level it, follow [[Ranged training]].
+
+== How it works ==
+* The '''weapon''' decides how often you hit and how fast you shoot. The '''ammunition''' decides how hard you hit.
+* Each point of damage pays {{XP here|4|Ranged}} Ranged experience and {{XP here|1.33|Hitpoints}} [[Hitpoints]] experience.
+* '''Rapid''' shoots one tick faster than '''Accurate''' and is the best style for training. '''Longrange''' shares the experience evenly between Ranged and [[Defence]].
+* {{World|ammo_retention}}% of what you shoot comes straight back to you on this world. [[Ava's accumulator]] brings back more of the rest.
+* Stand behind something the monster cannot cross, and it cannot hit you back.
+
+== What each level lets you use ==
+{| class="wikitable"
+! Level !! Bow, with its best arrows !! Crossbow !! Armour
+|-
+| 1 || [[Shortbow]], [[iron arrow]]s || [[Bronze crossbow]] || [[Leather body|Leather]]
+|-
+| 5 || [[Oak shortbow]], [[steel arrow]]s || — || —
+|-
+| 20 || [[Willow shortbow]], [[mithril arrow]]s || — || [[Studded body|Studded leather]], [[coif]]
+|-
+| 30 || [[Maple shortbow]], [[adamant arrow]]s || [[Steel crossbow]] (31), [[Mith crossbow]] (36) || —
+|-
+| 40 || [[Yew shortbow]], [[rune arrow]]s || [[Adamant crossbow]] (46) || [[Green d'hide body|Green d'hide]]
+|-
+| 50 || [[Magic shortbow]], [[rune arrow]]s || — || [[Blue d'hide body|Blue d'hide]]
+|-
+| 60 || [[Dark bow]], [[dragon arrow]]s || [[Rune crossbow]] (61) || [[Red d'hide body|Red d'hide]]
+|-
+| 70 || [[Crystal bow]] || [[Karil's crossbow]] || [[Black d'hide body|Black d'hide]], [[Karil's leathertop|Karil's]], [[Armadyl chestplate|Armadyl]]
+|-
+| 80 || — || [[Chaotic crossbow]] || —
+|}
+* Thrown [[rune knife|rune knives]] (40) shoot faster than any bow.
+* A [[red chinchompa]] (55) hits up to ten monsters that stand together, in a multi-combat area.
+* Every weapon, arrow and piece of armour, with its numbers, is on [[Ranged equipment]].
+
+== Ways to do more damage ==
+* A '''[[ranging potion]]''' raises your level for a while.
+* The prayers Sharp Eye (8), Hawk Eye (26) and Eagle Eye (44) add 5%, 10% and 15%. See [[Prayer]].
+* The '''[[Dwarf multicannon]]''' shoots by itself and pays {{XP here|2|Ranged}} Ranged experience for each point of damage. It needs [[Dwarf Cannon]].
+
+== See also ==
+* [[Ranged training]]
+* [[Ranged equipment]]
+* [[Fletching]], which makes bows, arrows and bolts
+* [[Maximum hit]]
+
+[[Category:Academy pages]] [[Category:Skills]]

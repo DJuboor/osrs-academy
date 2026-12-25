@@ -9,7 +9,7 @@ The guides' numbers at the asking world's rates, stored as world.py formulas and
 for what is not a recipe of the store its XP and what it takes ("1-15; [[Logs]]; 2; 40; a [[tinderbox]]"), and for a pocket its odds
 and stun ("1-10; [[Man]]; 2; 8; —; 180/240/5"). {{Products|Crafting|furnace}} lists every
 recipe of a skill (the second argument: words, one of which its name or ingredients hold; see products), {{Resources|Mining}} what a
-gathering skill gathers, {{Quest rewards|Mining}} the quests that pay a skill.
+gathering skill gathers, {{Fighting plan|Strength|...}} who to fight and with what (fighting_plan), {{Quest rewards|Mining}} the quests that pay a skill.
 """
 
 from __future__ import annotations
@@ -278,7 +278,7 @@ def training_plan(skilling: dict, skill: str, rows: list[str]) -> str:
     return _table(["Levels", "Train on", "XP each", "How many", "XP an hour", "Time", "Where", "Nearest bank", "Danger"], out)
 
 
-ONE_AT_A_TIME = {"Hunter", "Firemaking", "Runecrafting", "Construction", "Agility", "Thieving", "Farming", "Prayer"}  # skills whose actions never batch
+ONE_AT_A_TIME = {"Hunter", "Firemaking", "Runecrafting", "Construction", "Agility", "Thieving", "Farming", "Prayer", "Magic"}  # skills whose actions never batch
 
 
 def _wiki(s: str) -> str:
@@ -339,6 +339,25 @@ def making_plan(pages: list[dict], title_of: dict | None, skill: str, rows: list
     head = ["Levels", "Make" if skill not in ONE_AT_A_TIME else "Do", "Each takes", "XP each", "How many", "XP an hour", "Time"]
     keep = [i for i in range(len(head)) if any(r[i] != "—" for r in out)]  # nothing taken, or a pace of 0 (the walk sets it): no column
     return _table([head[i] for i in keep], [[r[i] for i in keep] for r in out])
+
+
+STYLES = {"melee": 0, "ranged": 1, "magic": 2}
+
+
+def fighting_plan(skill: str, rows: list[str]) -> str:
+    """A row per level range of a combat skill: who to fight with what, the damage it takes and the pace while you are hitting.
+    "20-40; [[Rock Crab]]; [[Mithril scimitar]]; melee/21/20/1/0/50/4": world.swing_xp's numbers."""
+    slot, out = SKILLS.index(skill), []
+    for spec in rows:
+        rng, who, gear, numbers = [x.strip() for x in spec.split(";")]
+        lo, hi = (int(x) for x in rng.split("-"))
+        style, *nums = numbers.split("/")
+        pace = (5, lo, hi, STYLES[style], *(float(n) for n in nums))
+        out.append([f"{lo}-{hi}", _wiki(who), _wiki(gear), formula("actions_to_level", lo, hi, 4, slot), formula("train_hour", slot, *pace),
+                    formula("train_time", slot, *pace)])
+    head = ["Levels", "Fight", "With", "Damage to deal", "XP an hour", "Time"]
+    drop = 3 if skill == "Magic" else -1  # a spell pays by the cast as well, so damage alone doesn't say how far a level is
+    return _table([h for i, h in enumerate(head) if i != drop], [[c for i, c in enumerate(r) if i != drop] for r in out])
 
 
 def products(pages: list[dict], title_of: dict | None, skill: str, words: str = "") -> str:
@@ -425,6 +444,8 @@ def template(skilling: dict, title_of: dict | None = None, pages: list[dict] | N
             return training_plan(skilling, args[0].strip().capitalize(), args[1:])
         if name == "making plan" and len(args) > 1:
             return making_plan(pages or [], title_of, args[0].strip().capitalize(), args[1:])
+        if name == "fighting plan":
+            return fighting_plan(args[0].strip().capitalize(), args[1:])
         if name == "products" and args:
             return products(pages or [], title_of, args[0].strip().capitalize(), args[1] if len(args) > 1 else "")
         if name == "quest rewards" and args:

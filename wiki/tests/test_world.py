@@ -186,6 +186,18 @@ def test_training_pace_and_burning_follow_the_odds_and_the_dials():
     assert hi > lo and world.pace({**slow, "batch": 5}, 3, 50, (35, 15, 0.2)) == pytest.approx(5 * world.pace(slow, 3, 50, (35, 15, 0.2)))
 
 
+def test_a_fight_pays_for_damage_and_a_pocket_for_the_picks_that_work():
+    # Given level 60 with a dragon scimitar on a rock crab at 2009's rates: a highest hit of 14, landing 96 times in 100, every 4 ticks
+    slow = {**world.DEFAULTS, "player_attack_speed": 1, "skill_success_multiplier": 1}
+    crab = (0, 67, 66, 1, 0, 50, 4)
+    assert world.pace(slow, 5, 60, crab) == pytest.approx(4 * 14 / 2 * 0.963 / 4, rel=0.01)
+    # Then twice the attack speed pays twice as much, and a monster with 3 hitpoints pays less than one with 50
+    assert world.pace({**slow, "player_attack_speed": 2}, 5, 60, crab) == pytest.approx(2 * world.pace(slow, 5, 60, crab))
+    assert world.pace(slow, 5, 60, (0, 67, 66, 1, 0, 3, 4)) < world.pace(slow, 5, 60, crab)
+    # And a man's pocket pays more the better you are at it, up to its 8 xp every 2 ticks
+    assert world.pace(slow, 4, 1, (8, 180, 240, 5)) < world.pace(slow, 4, 60, (8, 180, 240, 5)) <= 4
+
+
 def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
     text = "⟦when quests_complete⟧Done, ⟦quest_xp_here(100)⟧ xp.⟦else⟧Do it first.⟦end⟧"
     assert world.fill(text, {**world.DEFAULTS, "quests_complete": True}) == "Done, 100 xp."
