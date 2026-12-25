@@ -133,6 +133,19 @@ class NexTest {
         assertEquals(2, Prison.zarosianWorn(player))
     }
 
+    @Test fun aTeamFightsNexTogether() {
+        core.game.world.map.zone.ZoneBuilder.configure(core.game.world.map.zone.impl.MultiwayCombatZone.getInstance())
+        val nex = NPC(NexIds.NEX, NexIds.CENTRE)
+        val (first, second) = listOf("nexone", "nextwo").map { TestUtils.getMockPlayer(it) }
+        fun secondMayAttackAt(at: Location): Boolean {
+            for (e in listOf(nex, first, second)) { e.location = at; e.zoneMonitor.updateLocation(at) }
+            nex.setAttribute("combat-time", platform.clock.GameClock.millis() + 10_000L); nex.setAttribute("combat-attacker", first)
+            return core.game.world.map.zone.MapZone.checkMulti(second, nex, true)
+        }
+        assertFalse(secondMayAttackAt(Location.create(3222, 3218, 0)), "in single combat she is the first player's")
+        assertTrue(secondMayAttackAt(NexIds.CENTRE), "in her chamber a second player attacks her too")
+    }
+
     @Test fun thePrisonIsOsrsMapWithItsBarrierAndAltarWhereTheContentLooks() {
         core.game.world.map.Region.load(core.game.world.map.RegionManager.forId(11601))
         assertEquals(NexIds.BARRIER, core.game.world.map.RegionManager.getObject(2909, 5202, 0)?.id, "the ancient barrier, the lobby's east wall")
