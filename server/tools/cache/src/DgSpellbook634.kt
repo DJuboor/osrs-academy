@@ -12,7 +12,7 @@ import java.nio.file.Path
 const val DG_SPELLBOOK = 1170
 
 /** Its autocast list: 530's (319, a staff's Spell button) with this book's sixteen spells in it and the four surges after them. */
-const val DG_AUTOCAST = 1171
+const val DG_AUTOCAST = 1179
 private const val AUTOCAST_319 = 319
 /** The book's combat spells as the list holds them, a tier a row: air, water, earth, fire. The bottom row is the surges. */
 private val AUTOCAST_SPELLS = listOf(25, 27, 28, 30, 32, 36, 37, 41, 42, 43, 45, 47, 48, 49, 54, 58, 61, 62, 63, 66)

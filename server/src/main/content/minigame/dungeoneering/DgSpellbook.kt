@@ -65,7 +65,7 @@ import java.util.WeakHashMap
 object DgSpellbook {
     const val IFACE = 1170
     /** The list a staff's Spell buttons open on the combat tab, and the book's component of each of its spells (DgSpellbook634.kt). */
-    const val AUTOCAST = 1171
+    const val AUTOCAST = 1179
     private val AUTOCAST_SPELLS = listOf(25, 27, 28, 30, 32, 36, 37, 41, 42, 43, 45, 47, 48, 49, 54, 58, 61, 62, 63, 66)
     const val GATESTONE = 18889
     const val GROUP_GATESTONE = 20328
