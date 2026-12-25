@@ -29,7 +29,8 @@ import java.util.Map;
  * player, can offer a jar but cannot make one this client runs. An unsigned or badly signed jar is never staged; a download that fails is
  * tried again with a growing wait ([retryIn]) and the client plays on meanwhile.
  *
- * A staged update starts by itself, never under a player ([decide], [tick]): on the title screen the client hands over
+ * A staged update starts by itself. In the game a second client takes the character over and this one ends, with no logout
+ * (AcademyTakeover). Where that can't be ([decide], [tick]): on the title screen the client hands over
  * to AcademyRelaunch (the jar swapped in whole, the one before it kept, the client started again in the same window's
  * place) and the title screen is back in a few seconds; in the game it says so in chat once and applies at the
  * logout. It waits for the world to answer first: a client started during the world's restart would stop at loading. A session the world dropped (its restart for a ship) or a login the world refused (a required ship, reply 6)
@@ -45,7 +46,8 @@ public final class AcademyUpdate {
 	/** A dropped session or a refused login is picked up by a relaunch only this soon after it. */
 	private static final long RESUME_MS = 10 * 60_000L;
 
-	private static volatile File jar;
+	private static volatile File jar; // client.jar
+	private static volatile File running; // the jar this JVM runs: client.jar, or a copy of it (AcademyTakeover)
 	private static final Object wake = new Object();
 	private static final Object files = new Object(); // the staged jar and its signature change, and are run, as a pair
 	private static long asked; // when a check was asked for ahead of the next one due (0: none); under wake
@@ -105,7 +107,7 @@ public final class AcademyUpdate {
 			return;
 		}
 		mainArgs = args.clone();
-		File self;
+		File self; // the jar this JVM runs
 		try {
 			self = new File(AcademyUpdate.class.getProtectionDomain().getCodeSource().getLocation().toURI());
 		} catch (Exception e) {
@@ -114,9 +116,37 @@ public final class AcademyUpdate {
 		if (!self.isFile()) {
 			return; // classes from a build tree, not a jar
 		}
-		jar = self;
+		running = self;
+		if (!AcademyTakeover.waits()) { // else once it is in the other client's place ([settle])
+			watch();
+		}
+	}
+
+	/** This client has taken over from the one before it, which has ended: the staged jar it is a copy of moves in, and updates go on from here. */
+	static void settle() {
+		if (running == null) {
+			return;
+		}
+		File client = AcademyTakeover.jar(running), staged = new File(client.getParentFile(), STAGED);
+		synchronized (files) {
+			try {
+				if (staged.isFile() && sha256(staged).equals(sha256(running))) {
+					AcademyRelaunch.swap(client, staged);
+					AcademyRelaunch.drop(staged);
+				}
+			} catch (IOException e) { // it stays staged: the next start moves it in
+				System.err.println("update: " + client.getName() + " not replaced yet: " + e);
+			}
+		}
+		watch();
+	}
+
+	private static void watch() {
+		File self = AcademyTakeover.jar(running);
 		checkedAt = System.currentTimeMillis();
 		handoff = AcademyRelaunch.take(self.getParentFile(), checkedAt);
+		AcademyTakeover.clean(self.getParentFile(), running, checkedAt);
+		jar = self;
 		Thread t = new Thread(() -> {
 			String old = swapped(self.getParentFile(), build());
 			if (old != null) {
@@ -186,7 +216,7 @@ public final class AcademyUpdate {
 			ready = v;
 			if (v != null && !String.valueOf(v.get("sha256")).equals(announced)) {
 				announced = String.valueOf(v.get("sha256"));
-				chat.add(readyLine(v));
+				chat.add(readyLine(v, AcademyTakeover.can()));
 			}
 			return true;
 		} catch (NotTaken e) {
@@ -206,9 +236,9 @@ public final class AcademyUpdate {
 	}
 
 	/** The chat line for an update staged mid-session. */
-	static String readyLine(Map<?, ?> v) {
+	static String readyLine(Map<?, ?> v, boolean now) {
 		Object note = v.get("note");
-		return "A client update is ready: " + (note == null ? "build " + v.get("build") : note) + ". It applies when you log out.";
+		return "A client update is ready: " + (note == null ? "build " + v.get("build") : note) + (now ? ". It starts by itself while you play." : ". It applies when you log out.");
 	}
 
 	/** Where the client is, for a staged update. */
@@ -321,6 +351,16 @@ public final class AcademyUpdate {
 			soon(0); // back on the title screen (a logout): the newest build is asked for
 		}
 		atTitle = w == Where.TITLE;
+		if (AcademyTakeover.running()) { // a second client is loading, or has the character; a player who has logged out waits for no other
+			if (w == Where.TITLE) {
+				AcademyTakeover.cancel();
+			}
+			return;
+		}
+		if (ready != null && state == 30 && AcademyTakeover.due(String.valueOf(ready.get("sha256")), System.currentTimeMillis(), Player.rebootTimer) && AcademyTakeover.can()) {
+			takeOver(ready);
+			return;
+		}
 		String[] who = resuming() ? resume : null;
 		Do d = decide(ready != null, w, who != null);
 		if (d == Do.WAIT) {
@@ -368,6 +408,44 @@ public final class AcademyUpdate {
 		resume = null;
 	}
 
+	/** Starts the staged build [v] beside this client, which ends once the new one has the character and shows it; else this one plays on. */
+	private static void takeOver(Map<?, ?> v) {
+		AcademyTakeover.started();
+		String[] who = AcademyLogin.playing();
+		Thread t = new Thread(() -> {
+			boolean took = false;
+			try {
+				byte[] bytes;
+				synchronized (files) {
+					bytes = checked();
+				}
+				System.out.println("update: starting build " + v.get("build") + " beside this one");
+				took = AcademyTakeover.run(jar, bytes, sha256(bytes), mainArgs);
+			} catch (Exception e) {
+				System.err.println("update: not started, the game goes on as it is: " + e);
+			}
+			if (took) {
+				System.exit(0);
+			}
+			if (AcademyHandover.lost()) { // the character had moved already: back in as after a dropped connection
+				resume = who;
+				resumeAt = System.currentTimeMillis();
+			}
+			AcademyTakeover.ended(System.currentTimeMillis());
+		}, "academy-update-takeover");
+		t.setDaemon(true);
+		t.start();
+	}
+
+	/** The staged jar's bytes, their signature checked again as they are run, not only as they came: this folder is the user's to write. */
+	private static byte[] checked() throws IOException {
+		byte[] bytes = Files.readAllBytes(new File(jar.getParentFile(), STAGED).toPath());
+		if (!signed(bytes, new String(Files.readAllBytes(new File(jar.getParentFile(), STAGED + ".sig").toPath()), StandardCharsets.US_ASCII).trim())) {
+			throw new IOException(STAGED + " is not the jar the ships' key signed: dropped, the next check fetches it again");
+		}
+		return bytes;
+	}
+
 	/** Hands over to the staged build (AcademyRelaunch) and ends this client; a staged jar that does not check out, or a handover that does not start, is dropped and the client plays on. */
 	private static void apply(String[] who) {
 		applying = true;
@@ -384,11 +462,8 @@ public final class AcademyUpdate {
 			synchronized (files) {
 				boolean checked = false;
 				try {
-					// checked again as it is run, not only as it came: this folder is the user's to write
-					checked = signed(Files.readAllBytes(staged.toPath()), new String(Files.readAllBytes(sig.toPath()), StandardCharsets.US_ASCII).trim());
-					if (!checked) {
-						throw new IOException(STAGED + " is not the jar the ships' key signed: dropped, the next check fetches it again");
-					}
+					checked();
+					checked = true;
 					System.out.println("update: starting build " + v.get("build") + (who == null ? "" : ", then back in as " + who[1]));
 					AcademyRelaunch.start(jar, staged, h, mainArgs);
 					System.exit(0);

@@ -164,7 +164,7 @@ public class AcademyUpdateTest {
 		assertArrayEquals(shipped, Files.readAllBytes(staged().toPath()));
 		assertEquals("its signature beside it, for the Mac launcher", jarSig, new String(Files.readAllBytes(new File(dir, AcademyUpdate.STAGED + ".sig").toPath()), StandardCharsets.US_ASCII));
 		assertEquals("an older client", new String(Files.readAllBytes(jar.toPath()), StandardCharsets.UTF_8));
-		assertEquals("A client update is ready: bank tabs. It applies when you log out.", AcademyUpdate.readyLine(v));
+		assertEquals("A client update is ready: bank tabs. It applies when you log out.", AcademyUpdate.readyLine(v, false));
 		assertEquals("a later check before the swap finds it staged", "abc1234", AcademyUpdate.check(base, jar).get("build"));
 		assertEquals("and downloads nothing", 1, downloads.get());
 	}

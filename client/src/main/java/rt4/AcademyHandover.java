@@ -21,7 +21,7 @@ public final class AcademyHandover {
 	/** A ticket's life, in which the world's logout means that the character has moved. */
 	static final long TICKET_MS = 60_000L;
 
-	private static long givenUntil, stillUntil;
+	private static volatile long givenUntil, stillUntil;
 	private static Given taken; // on the new client, until it is in the game
 	private static Runnable ready;
 	private static String typed = "";
@@ -114,6 +114,15 @@ public final class AcademyHandover {
 			Protocol.socket.close();
 			Protocol.socket = null;
 		}
+		return true;
+	}
+
+	/** The new client never came: whether the character had moved to it, when this one goes to its title screen now. */
+	static boolean lost() {
+		if (stillUntil == 0) {
+			return false;
+		}
+		stillUntil = 1;
 		return true;
 	}
 
