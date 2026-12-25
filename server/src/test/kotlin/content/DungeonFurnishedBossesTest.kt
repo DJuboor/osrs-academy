@@ -579,19 +579,224 @@ class DungeonFurnishedBossesTest {
         assertTrue(Smuggler.advice(d)!!.startsWith("Stomp is an enormous behemoth."))
     }
 
-    @Test fun har_lakk_s_miasma_portal_poisons_and_his_death_cures_it() = withBoss(Boss.HARLAKK_THE_RIFTSPLITTER, "harlakk") { p, _, f ->
-        val h = f as HarLakk
-        h.portal(p, 1)
-        assertEquals(1, h.portals.size)
-        TestUtils.advanceTicks(3, false)
-        assertTrue(isPoisoned(p), "poisoned standing in the miasma")
-        h.died()
-        assertFalse(isPoisoned(p), "his death cures it")
-        // through Protect from Magic his magic drains prayer instead
-        p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
-        p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
-        h.magic(p)
-        assertTrue(p.skills.prayerPoints < 99.0)
+    /** A party of [party] before the Har'Lakk that is Jagex's npc [row] of 14, on tile [at] of his room, he still quiet. */
+    private fun withLakk(tag: String, party: Int, row: Int, at: Pair<Int, Int> = 8 to 4, body: (List<Player>, Dungeon, HarLakk) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(29, it) == Boss.HARLAKK_THE_RIFTSPLITTER }
+        val ps = (0 until party).map { TestUtils.getMockPlayer("dghl-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0 until Skills.NUM_SKILLS) p.skills.setStaticLevel(s, 99)
+                p.skills.updateCombatLevel(); p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0
+                p.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(29, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc(9898) + row, old.location, d, old.room, true)
+            val h = HarLakk(npc); npc.fight = h
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false; npc.isWalks = false; npc.walkingQueue.reset()
+            ps.forEach { it.properties.teleportLocation = lakk(d, at) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, h)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private fun lakk(d: Dungeon, at: Pair<Int, Int>) = d.map.roomBase(d.layout.boss).transform(at.first, at.second, 0)
+    private fun HarLakk.count(vararg m: HarLakk.Move) = m.sumOf { done[it] ?: 0 }
+    private val opened = arrayOf(HarLakk.Move.FIRE, HarLakk.Move.MIASMA, HarLakk.Move.DRAIN)
+    /** Life lost by [p] in each of [ticks] ticks. */
+    private fun losses(p: Player, ticks: Int) = (1..ticks).map { p.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false); 5000 - p.skills.lifepoints }
+
+    /** [ticks] ticks of a real fight, the party kept alive; the tick of each of his attacks. */
+    private fun riftFight(h: HarLakk, ps: List<Player>, ticks: Int, each: (Int) -> Unit = {}): List<Int> {
+        val at = ArrayList<Int>(); var was = h.done.values.sum()
+        repeat(ticks) { i ->
+            for (p in ps) {
+                p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; core.api.curePoison(p)
+                for (s in HarLakk.DRAINED) p.skills.setLevel(s, 99)
+            }
+            h.npc.skills.lifepoints = h.npc.skills.maximumLifepoints
+            TestUtils.advanceTicks(1, false)
+            val n = h.done.values.sum(); if (n != was) at += i; was = n
+            each(i)
+        }
+        return at
+    }
+
+    /** Whole fights: beside him at three levels, unprotected and praying; from afar; none hits him. */
+    @Test fun har_lakk_fights_every_five_ticks_with_every_attack_and_minds_prayers() {
+        for (row in listOf(0, 5, 11)) withLakk("rate$row", 1, row) { (p), d, h ->
+            val pulse = h.npc.properties.combatPulse
+            p.properties.teleportLocation = lakk(d, 8 to 5); TestUtils.advanceTicks(1, false)
+            assertTrue(h.inMelee(p)); h.npc.attack(p)
+            for ((tag, prayer) in listOf("bare" to null, "magic" to PrayerType.PROTECT_FROM_MAGIC, "melee" to melee, "missiles" to PrayerType.PROTECT_FROM_MISSILES)) {
+                p.prayer.reset(); prayer?.let { p.prayer.toggle(it) }
+                h.done.clear(); var under = 0
+                val at = riftFight(h, listOf(p), 1200) { if (Bosses.gap(h.npc, p.location) == 0) under++ }
+                val gaps = at.zipWithNext { a, b -> b - a }.groupingBy { it }.eachCount()
+                println("har'lakk $row $tag: ${at.size} attacks ${h.done}, gaps $gaps, under him $under")
+                assertEquals(setOf(5), gaps.keys, tag); assertTrue(at.size in 238..241)
+                assertEquals(0, h.count(HarLakk.Move.SWEEP), "nobody under him")
+                if (prayer == null || prayer == PrayerType.PROTECT_FROM_MISSILES) {
+                    assertTrue(h.count(HarLakk.Move.SWIPE) in 60..135); assertTrue(h.count(HarLakk.Move.SLUDGE) in 60..135)
+                } else { assertEquals(0, h.count(HarLakk.Move.SWIPE), tag); assertTrue(h.count(HarLakk.Move.SLUDGE) > 180) }
+                assertTrue(h.count(*opened) in (if (tag == "magic") 8..40 else 18..60), "$tag ${h.done}")
+            }
+            // from afar he casts and seldom walks up
+            p.prayer.reset(); h.done.clear(); pulse.stop()
+            var beside = 0
+            repeat(20) {
+                h.npc.properties.teleportLocation = lakk(d, 2 to 5); p.properties.teleportLocation = lakk(d, 12 to 7); TestUtils.advanceTicks(1, false)
+                h.npc.attack(p); riftFight(h, listOf(p), 30) { if (h.inMelee(p)) beside++ }
+            }
+            println("har'lakk $row afar: ${h.done}, beside $beside of 600")
+            assertTrue(h.count(HarLakk.Move.SLUDGE) > 60 && h.count(*opened) in 5..50 && h.count(HarLakk.Move.SWIPE) < 30)
+            assertTrue(beside in 1..350, "now and then he closes in: $beside")
+        }
+    }
+
+    @Test fun har_lakk_s_flame_portal_grows_with_its_age_through_prayer() = withLakk("fire", 2, 5) { (p, q), d, h ->
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC); p.prayer.toggle(melee)
+        q.properties.teleportLocation = lakk(d, 12 to 4); TestUtils.advanceTicks(1, false)
+        h.portal(p, HarLakk.Move.FIRE)
+        assertEquals(9, h.portals.single().tiles.size)
+        val lost = losses(p, 11); q.properties.teleportLocation = p.location; val late = losses(p, 2)
+        val both = losses(q, 11)
+        println("flame: $lost then $late, late comer $both")
+        val max = 99
+        fun share(n: Int) = Math.round(max * 5 * n / 100.0).toInt()
+        assertEquals((1..5).map(::share), lost.filter { it > 0 }, "5% more each time")
+        assertEquals(listOf(share(6)), late.filter { it > 0 })
+        assertEquals((7..10).map(::share), both.filter { it > 0 }, "as hard on one who was not there before, and over after ${HarLakk.PORTAL_TICKS} ticks")
+        assertTrue(h.portals.isEmpty())
+        h.portal(p, HarLakk.Move.FIRE); p.properties.teleportLocation = p.location.transform(2, 0, 0); q.properties.teleportLocation = lakk(d, 2 to 2)
+        assertEquals(0, losses(p, 24).sum(), "one step out of it is out")
+        h.portal(p, HarLakk.Move.FIRE); h.npc.impactHandler.manualHit(p, 99999, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        assertEquals(0, losses(p, 24).sum(), "nothing falls once he is dead")
+        assertTrue(d.cleared)
+    }
+
+    @Test fun har_lakk_s_miasma_stacks_and_his_death_cures_it() = withLakk("miasma", 2, 5) { (p, q), _, h ->
+        fun poison(x: Player) = core.api.getTimer<core.game.system.timer.impl.Poison>(x)?.severity ?: 0
+        q.properties.teleportLocation = p.location
+        core.api.registerTimer(q, core.game.system.timer.impl.PoisonImmunity().also { it.ticksRemaining = 500 })
+        h.portal(p, HarLakk.Move.MIASMA)
+        val seen = (1..7).map { TestUtils.advanceTicks(1, false); poison(p) }
+        println("miasma: $seen")
+        assertEquals(listOf(0, 0, 25, 25, 75, 75, 150), seen, "5, 10, 15 more of 99 a hit")
+        assertFalse(isPoisoned(q), "a cure potion's immunity holds")
+        TestUtils.advanceTicks(14, false)
+        assertTrue(poison(p) in 485..495, "never more than all of one's life points: ${poison(p)}")
+        h.dying(); assertFalse(isPoisoned(p))
+    }
+
+    @Test fun har_lakk_s_third_portal_drains_every_skill_but_four() = withLakk("drain", 1, 5) { (p), d, h ->
+        p.skills.setLevel(Skills.COOKING, 4)
+        h.portal(p, HarLakk.Move.DRAIN)
+        TestUtils.advanceTicks(7, false)
+        for (s in 0 until Skills.NUM_SKILLS) when (s) {
+            Skills.HITPOINTS, Skills.PRAYER, Skills.SUMMONING, Skills.DUNGEONEERING -> assertEquals(99, p.skills.getLevel(s), Skills.SKILL_NAME[s])
+            Skills.COOKING -> assertEquals(1, p.skills.getLevel(s))
+            else -> assertEquals(93, p.skills.getLevel(s), Skills.SKILL_NAME[s])
+        }
+        TestUtils.advanceTicks(16, false)
+        assertTrue(p.skills.getLevel(Skills.ATTACK) in 44..45, "55 in all: ${p.skills.getLevel(Skills.ATTACK)}")
+        d.leave(p, false)
+        assertEquals(99, p.skills.getLevel(Skills.ATTACK), "not carried out of the floor"); assertEquals(99, p.skills.getLevel(Skills.COOKING))
+    }
+
+    @Test fun har_lakk_s_sludge_drains_prayer_only_against_protect_from_magic() = withLakk("sludge", 1, 11, 8 to 4) { (p), _, h ->
+        for (s in listOf(Skills.DEFENCE, Skills.MAGIC)) p.skills.setStaticLevel(s, 1)
+        fun casts(prayer: PrayerType?): Pair<Int, Double> {
+            p.prayer.reset(); prayer?.let { p.prayer.toggle(it) }
+            var life = 0; var points = 0.0
+            repeat(30) { p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; h.sludge(p); TestUtils.advanceTicks(4, false); life += 5000 - p.skills.lifepoints; points = maxOf(points, 99.0 - p.skills.prayerPoints) }
+            return life to points
+        }
+        val bare = casts(null); val magic = casts(PrayerType.PROTECT_FROM_MAGIC); val other = casts(melee)
+        println("sludge bare $bare, against magic $magic, against melee $other")
+        assertTrue(bare.first > 0 && bare.second < 1); assertTrue(other.first > 0 && other.second < 3)
+        assertEquals(0, magic.first); assertTrue(magic.second in 10.0..32.0)
+    }
+
+    @Test fun har_lakk_sweeps_whoever_is_under_him_and_all_beside_him() = withLakk("sweep", 3, 11) { (p, q, r), d, h ->
+        val steel = PrayerType.STEEL_SKIN
+        for (x in listOf(p, q, r)) { x.skills.setStaticLevel(Skills.DEFENCE, 1); x.prayer.toggle(melee) }
+        p.prayer.toggle(steel)
+        val n = h.npc.location
+        p.properties.teleportLocation = n.transform(2, 2, 0); q.properties.teleportLocation = n.transform(2, -1, 0); r.properties.teleportLocation = n.transform(2, -2, 0)
+        TestUtils.advanceTicks(1, false); h.npc.attack(p); h.done.clear()
+        val worst = IntArray(3); var none = 0
+        val at = riftFight(h, listOf(p, q, r), 200) {
+            if (Bosses.gap(h.npc, p.location) != 0) { none++; p.properties.teleportLocation = h.npc.location.transform(2, 2, 0) }
+            listOf(p, q, r).forEachIndexed { i, x -> worst[i] = maxOf(worst[i], 5000 - x.skills.lifepoints) }
+        }
+        println("sweep: ${h.done} worst ${worst.toList()} of ${h.most}, not under $none, gaps ${at.zipWithNext { a, b -> b - a }.toSet()}")
+        assertEquals(setOf(HarLakk.Move.SWEEP), h.done.keys); assertTrue(at.size in 39..41)
+        assertTrue(worst[0] in h.most..2 * h.most && worst[1] in h.most..2 * h.most, "two blows, through prayer"); assertEquals(0, worst[2], "a tile off")
+        assertFalse(p.prayer.get(melee)); assertTrue(p.prayer.get(steel), "only the protection ones"); assertTrue(r.prayer.get(melee))
+        h.npc.properties.combatPulse.stop(); listOf(p, q).forEach { it.properties.teleportLocation = lakk(d, 13 to 2) }
+        TestUtils.advanceTicks(12, false); assertTrue(h.injured.isEmpty())
+        q.properties.teleportLocation = h.npc.location.transform(2, -1, 0); TestUtils.advanceTicks(1, false); if (!q.prayer.get(melee)) q.prayer.toggle(melee)
+        do { q.skills.lifepoints = 5000; h.sweep(); TestUtils.advanceTicks(1, false) } while (q.skills.lifepoints == 5000)
+        var off = 0
+        while (off < 30) { if (!q.prayer.get(melee)) q.prayer.toggle(melee); TestUtils.advanceTicks(1, false); if (q.prayer.get(melee)) break; off++ }
+        assertTrue(off in 7..8, "back after $off")
+    }
+
+    @Test fun har_lakk_opens_a_portal_at_once_over_one_he_cannot_reach() = withLakk("props", 2, 5) { (p, q), d, h ->
+        val open = (1..14).flatMap { x -> (1..14).map { y -> x to y } }.filter { (x, y) -> core.game.world.map.RegionManager.getClippingFlag(lakk(d, x to y)) == 0 }
+        val hidden = open.filter { p.properties.teleportLocation = lakk(d, it); p.location = lakk(d, it); h.cornered(p) }
+        println("har'lakk cannot reach ${hidden.size} of ${open.size}: $hidden")
+        val home = h.npc.location
+        q.properties.teleportLocation = d.map.roomBase(d.layout.start).transform(7, 7, 0) // out of his way
+        assertTrue(hidden.isNotEmpty() && hidden.size < open.size / 3); assertFalse((8 to 4) in hidden)
+        for (at in hidden) {
+            h.npc.properties.combatPulse.stop(); h.npc.walkingQueue.reset(); h.npc.properties.teleportLocation = home; p.properties.teleportLocation = lakk(d, 8 to 4); TestUtils.advanceTicks(2, false)
+            h.portals.clear(); h.npc.attack(p); riftFight(h, listOf(p), 7)
+            assertTrue(Bosses.gap(h.npc, p.location) > 0, "he never walks onto anyone"); h.npc.properties.combatPulse.attack(p)
+            h.portals.clear(); p.properties.teleportLocation = lakk(d, at)
+            var after = -1
+            riftFight(h, listOf(p), 8) { if (after < 0 && h.portals.any { c -> p.location in c.tiles }) after = it }
+            assertTrue(after in 0..6, "at $at: $after")
+        }
+        // with a mate beside, more of them
+        fun share(near: Boolean): Int {
+            h.npc.properties.combatPulse.stop(); h.npc.walkingQueue.reset(); h.npc.properties.teleportLocation = home; p.properties.teleportLocation = lakk(d, 8 to 5); q.properties.teleportLocation = lakk(d, if (near) 9 to 5 else 13 to 2)
+            TestUtils.advanceTicks(1, false); h.portals.clear(); h.npc.attack(p); h.done.clear(); riftFight(h, listOf(p, q), 1500) { h.portals.clear() }
+            return h.count(*opened)
+        }
+        val alone = share(false); val close = share(true)
+        println("portals in 300 attacks: alone $alone, close $close")
+        assertTrue(alone in 50..100 && close in 115..185)
+    }
+
+    @Test fun har_lakk_s_numbers_are_the_wiki_s_and_he_stands_on_his_spot() {
+        val defs = (0..13).map { core.cache.def.impl.NPCDefinition.forId(Dg.npc(9898) + it) }
+        assertEquals(listOf(84, 117, 162, 205, 243, 283, 321, 358, 397, 433, 472, 508, 547, 582), defs.map { it.combatLevel })
+        assertEquals(listOf(17, 21, 25, 60), listOf(84, 117, 162, 508).map { HarLakk.most(it) })
+        val rows = defs.indices.map { core.game.node.entity.npc.NPC(Dg.npc(9898) + it).also { n -> n.location = Location(3200, 3200, 0); n.initConfig() } }
+        assertEquals(listOf(71, 205, 340, 1471), listOf(0, 1, 2, 11).map { rows[it].skills.maximumLifepoints })
+        assertTrue(rows.zipWithNext().all { (a, b) -> a.skills.maximumLifepoints < b.skills.maximumLifepoints })
+        assertTrue(rows.all { it.properties.attackSpeed == 5 && it.isPoisonImmune })
+        for (a in listOf(13599, 13604, 13606)) assertTrue(MonsterSounds.voiced(core.game.world.update.flag.context.Animation(Dg.seq(a))), "$a")
+        for (a in listOf(13780, 13690)) assertTrue(core.cache.def.impl.AnimationDefinition.forId(Dg.seq(a)).handledSounds.any { it != null && it[0] shr 8 == 10166 }, "the rain's sound $a")
+        for (s in listOf(9089, 9094, 9108, 9015, 10166)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(s, 0), "sound $s")
+        for (turns in 0..3) {
+            val p = TestUtils.getMockPlayer("dghl-spot$turns")
+            try {
+                val d = (0L..10_000L).asSequence().filter { Dungeon.pickBoss(29, it) == Boss.HARLAKK_THE_RIFTSPLITTER }
+                    .map { Dungeon(DungeonSettings(29, 1, DungeonSize.SMALL, 1), listOf(p), it) }.first { it.plan.getValue(it.layout.boss).turns == turns }
+                d.start(); TestUtils.advanceTicks(2, false); d.open(d.layout.boss)
+                val (x, y) = Bosses.SPAWN.getValue(Boss.HARLAKK_THE_RIFTSPLITTER).let { (x, y) -> DungeonMap.turnSized(x, y, 5, 5, turns) }
+                assertEquals(lakk(d, x to y), d.bossMonster!!.location, "turned $turns")
+                assertTrue(Smuggler.advice(d)!!.startsWith("Har'Lakk the Riftsplitter is a mighty demon."))
+            } finally { Dungeon.of(p)?.leave(p, false); p.close() }
+        }
     }
 
     @Test fun lexicus_reflects_melee_calls_his_army_and_bursts_books_where_you_stood() = withBoss(Boss.LEXICUS_RUNEWRIGHT, "lexicus") { p, _, f ->

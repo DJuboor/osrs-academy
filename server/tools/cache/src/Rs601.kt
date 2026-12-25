@@ -1040,7 +1040,7 @@ val FURNISHED_SEQS: List<Int> = (listOf(6562, 6563, 6564, 13151, 13153, 13154, 9
 /**
  * Their spots (the fan server's boss scripts name them): Night-gazer's shot, hit and smash, Stomp's falling rock, throw
  * and spit, Lexicus's teleport, shots and exploding books, Sagittare's shots, binds and arrow rain, Har'Lakk's shot
- * and his three portals' rain.
+ * and his three portals' rain (its two seqs, 13690 and 13780, are 634's: 601's own, with the sound of each ball's fall).
  */
 val FURNISHED_SPOTS: List<Int> = listOf(2385, 2386, 2390, 2391) + (2400..2407) + listOf(1576, 1577) + (2408..2410) + (2421..2426) +
     (2532..2542) + (2579..2586)

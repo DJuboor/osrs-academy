@@ -11,9 +11,9 @@ import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
-import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -25,6 +25,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.system.timer.impl.Poison
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
@@ -695,80 +696,271 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Har'Lakk the Riftsplitter (wiki): melee and magic; the magic drains prayer rather than hurting those who pray against
- * it; he opens 3 by 3 portals to other planes, fire (damage growing over time), miasma (poison) and draining (every
- * stat): step out of them; his death cures the poison. Ours (the fan server's): a portal one swing in four, at the
- * target's feet, open 35 ticks, working every second tick on those inside and harder each time (half again); fire 35%
- * to 55% of his max hit, miasma 10% to 30% of it as poison, drain two or three levels of a random stat; those under him
- * are smashed twice with their prayers off. He moves on To'Kash's skeleton (601's own seqs are To'Kash's).
+ * Har'Lakk the Riftsplitter, by every revision of the wiki's pages of 2010 to 2012 and its pictures, Tip.It's, RSBandB's and
+ * German guides of those years, the Smuggler's words, two live-game bots and Jagex's own files. An attack every five ticks
+ * (npc parameter 14): a swipe at whoever he stands beside, or grey sludge from afar; as often the one as the other beside him,
+ * but nothing but sludge at one who prays against melee or magic. Against Protect from Magic it takes prayer points in place of
+ * life points, when it hits. He "will only rarely close in" (2011-07). Whoever is under him has him swing both arms
+ * together: two blows at everyone under or beside him, through prayer, and those they hurt can use no protection prayer.
+ *
+ * Now and then he opens a portal over his target instead, three tiles by three, and what comes through falls there for 20
+ * ticks (601's spots 2581 to 2586 last just that), working every other tick, the harder the longer the portal has been open,
+ * whoever was in it before ("the damage compounds according to the actual time, not time of damage to player", 2011-07):
+ * fire takes 5% of one's life points, then 10%, to 50% (2012-06 and 07; "500+ near the end" and "over 400" of some 990 fit);
+ * miasma adds as much to one's poison; the third takes a level off every skill but Constitution, Prayer, Summoning and
+ * Dungeoneering (2011-07), then two (Tip.It) and so on, down to 1. No prayer helps, nor is he or a familiar hurt. Whoever comes to a
+ * halt where he cannot walk up to them has one over them at once; two standing close have more of them, one who prays against
+ * magic fewer (Tip.It). Whoever stands in one has no other opened over them (a German guide, 2010-07). His death ends the
+ * portals (Jagex's update of 2013-01-28 mended that they went on) and cures the poison he gave.
+ *
+ * Ours: a portal one attack in four (the fan server's), twice as often or half as often as above; miasma three times in six, fire twice, the third
+ * once ("the most common", 2010-04; "fairly uncommon", 2012-01); a hit of sludge takes half of itself in prayer points (the fan server's); he walks up to
+ * someone after one cast in ten; 8 ticks without protection prayers, as Bal'lak's, whose clap is the same (a fan server's too);
+ * one who runs through him loses him one time in three;
+ * his most between the levels known; which of the launch demons' animations is which attack's (told by eye). They are To'Kash's
+ * and Bal'lak's too: until November 2010 the three moved alike (601's render set 1784).
  */
 class HarLakk(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13600)))
-    class Portal(val type: Int, val tiles: List<Location>) { var age = 0; var power = 0.5 }
+    enum class Move { SWIPE, SLUDGE, SWEEP, FIRE, MIASMA, DRAIN }
+    class Portal(val type: Move, val tiles: Set<Location>, val since: Int)
+
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    val most = most(npc.definition.combatLevel)
     val portals = ArrayList<Portal>()
+    /** Players who may use no protection prayer, and until which tick. */
+    val injured = HashMap<Player, Int>()
     private val poisoned = HashSet<Player>()
+    private val drained = HashSet<Player>()
+    private var portalAt = -100
+    private var closingUntil = 0
+    /** Where his target stood a tick ago, and whether that was under him. */
+    private var stoodAt: Location? = null
+    private var ranUnder: Player? = null
+
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(SWIPE))) {
+        /** He casts from where he is, unless he is walking up to them; beside them he stops, so as not to walk on over them. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            val melee = CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            if (Bosses.gap(npc, victim.location) == 1) npc.walkingQueue.reset()
+            if (melee == InteractionType.STILL_INTERACT || getWorldTicks() < closingUntil) return melee
+            return CombatStyle.MAGIC.swingHandler.canSwing(entity, victim)
+        }
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim as? Player ?: return -1
+            keepPrayersOff()
+            attack(t)
+            npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
+    }
+
+    private fun attack(t: Player) {
+        val praying = prays(t, PrayerType.PROTECT_FROM_MAGIC)
+        when {
+            OccultBosses.under(this).isNotEmpty() -> sweep()
+            !rainedOn(t) && (cornered(t) || RandomFunction.random(portalIn(t, praying)) == 0) -> portal(t, PORTALS.random())
+            inMelee(t) && !praying && !prays(t, PrayerType.PROTECT_FROM_MELEE) && RandomFunction.random(2) == 0 -> swipe(t)
+            else -> {
+                sludge(t)
+                if (!inMelee(t) && !praying && RandomFunction.random(CLOSES_IN) == 0) closingUntil = getWorldTicks() + CLOSING
+            }
+        }
+    }
+
+    /** One attack in this many at [t] is a portal. */
+    private fun portalIn(t: Player, praying: Boolean): Int {
+        val close = party().any { it !== t && AbandonedBosses.near(it.location, t.location, 1) }
+        return PORTAL_IN * (if (praying) 2 else 1) / (if (close) 2 else 1)
+    }
+
+    private fun prays(p: Player, type: PrayerType) = p.prayer.get(AncientCurses.inOpenBook(p, type))
+
+    private fun rainedOn(p: Player) = portals.any { p.location in it.tiles }
 
     override fun tick(): Boolean {
-        for (c in portals.toList()) {
-            if (++c.age >= 35) { portals.remove(c); continue }
-            if (c.age % 15 == 0) showPortal(c)
-            if (c.age % 2 != 0) continue
-            for (p in party()) if (p.location in c.tiles) { c.power += 0.5; work(c, p) }
+        val now = getWorldTicks()
+        rain(now)
+        keepPrayersOff()
+        val t = target()?.takeIf { it in party() }
+        val still = t != null && t.location == stoodAt
+        stoodAt = t?.location
+        if (t == null) { ranUnder = null; return false }
+        val under = OccultBosses.under(this)
+        val pulse = npc.properties.combatPulse
+        if (under.isNotEmpty() && pulse.getNextAttack() < now) { sweep(); pulse.setNextAttack(npc.properties.attackSpeed) }
+        else if (still && now >= portalAt + npc.properties.attackSpeed && !rainedOn(t) && under.isEmpty() && cornered(t)) {
+            portal(t, PORTALS.random())
+            pulse.setNextAttack(npc.properties.attackSpeed)
         }
-        for (p in party()) if (Bosses.gap(npc, p.location) == 0 && getWorldTicks() % 5 == 0) smash(p)
-        if (!specialDue(6..10)) return false
-        val t = target() ?: return false
-        if (RandomFunction.random(4) == 0) portal(t, RandomFunction.random(3)) else magic(t)
-        return true
+        // "if done repeatedly in a team, the Riftsplitter will eventually focus on an other player" (running through him, 2011-07)
+        val through = ranUnder
+        ranUnder = t.takeIf { it in under }
+        if (through === t && t !in under && RandomFunction.random(LOSES) == 0) party().filter { it !== t }.randomOrNull()?.let { pulse.attack(it) }
+        return false
     }
 
-    private fun work(c: Portal, p: Player) {
-        val m = maxHit()
-        when (c.type) {
-            0 -> p.impactHandler.manualHit(npc, (RandomFunction.random(m * 35 / 100, m * 55 / 100 + 1) * c.power).toInt(), HitsplatType.NORMAL)
-            1 -> { applyPoison(p, npc, maxOf(1, (RandomFunction.random(m / 10, m * 3 / 10 + 1) * c.power).toInt())); poisoned += p }
-            else -> AbandonedBosses.COMBAT.random().let { s -> p.skills.updateLevel(s, -(RandomFunction.random(2, 4) * c.power).toInt(), 0) }
+    private fun rain(now: Int) {
+        for (c in portals) {
+            val age = now - c.since
+            if (age > 0 && age % 2 == 0) for (p in party()) if (p.location in c.tiles) work(c.type, p, age / 2)
+        }
+        portals.removeIf { now - it.since >= PORTAL_TICKS }
+    }
+
+    /** What the [n]th fall from a portal does to [p]. */
+    private fun work(type: Move, p: Player, n: Int) {
+        val share = maxOf(1, (p.skills.maximumLifepoints * SHARE * n / 100.0).roundToInt())
+        when (type) {
+            Move.FIRE -> p.impactHandler.manualHit(npc, share, HitsplatType.NORMAL)
+            Move.MIASMA -> {
+                // a poison's hit is a fifth of its severity
+                applyPoison(p, npc, minOf((getTimer<Poison>(p)?.severity ?: 0) + 5 * share, 5 * p.skills.maximumLifepoints))
+                if (isPoisoned(p)) poisoned += p
+            }
+            else -> {
+                drained += p
+                for (s in DRAINED) if (p.skills.getLevel(s) > 1) p.skills.updateLevel(s, -n, 1)
+            }
         }
     }
 
-    private fun maxHit() = maxOf(1, npc.properties.currentCombatLevel / 4)
-
-    /** Opens a portal of [type] (fire, miasma, drain) on the 3 by 3 round [t]. */
-    fun portal(t: Player, type: Int) {
-        val tiles = (-1..1).flatMap { x -> (-1..1).map { y -> t.location.transform(x, y, 0) } }
-        if (portals.any { c -> c.tiles.any { it in tiles } }) { magic(t); return }
-        npc.sendChat(listOf("A flame portal will flush you out!", "Taste miasma!", "This will cut you down to size!")[type])
-        animate(npc, Bosses.anim(13604))
-        portals += Portal(type, tiles).also { showPortal(it) }
+    /** Opens a portal of [type] on the 3 by 3 round [t]: nothing falls where nobody can stand ("Props can be used to reduce portal attack area", 2010-07). */
+    fun portal(t: Player, type: Move) {
+        val tiles = (-1..1).flatMap { x -> (-1..1).map { y -> t.location.transform(x, y, 0) } }.filter { !Bosses.blocked(it) }
+        did(type)
+        animate(npc, Bosses.anim(CAST))
+        val (shout, spot) = when (type) {
+            Move.FIRE -> "A flame portal will flush you out!" to 2581
+            Move.MIASMA -> "Taste miasma!" to 2583
+            else -> "This will cut you down to size!" to 2585
+        }
+        sendChat(npc, shout)
+        portalAt = getWorldTicks()
+        portals += Portal(type, tiles.toSet(), portalAt)
+        // the two of a pair fall a little apart in time
+        for (l in tiles) sendGraphics(Bosses.gfx(spot + RandomFunction.random(2)), l)
     }
 
-    private fun showPortal(c: Portal) {
-        for (l in c.tiles) sendGraphics(Bosses.gfx(RAIN[c.type] + if (RandomFunction.random(3) == 0) 1 else 0), l)
+    /** What [style] takes from [p] now, by the usual rolls. */
+    private fun roll(p: Player, style: CombatStyle): Int =
+        if (style.swingHandler.isAccurateImpact(npc, p, style)) CombatSwingHandler.rollHit(most) else 0
+
+    /** [then] in [ticks], if he and [p] are still at it. */
+    private fun after(ticks: Int, p: Player, then: () -> Unit) = runWorldTask(ticks) {
+        if (npc.isActive && npc.skills.lifepoints > 0 && p in party()) then()
     }
 
-    fun magic(t: Player) {
-        animate(npc, Bosses.anim(13604))
-        Projectile.create(npc, t, Dg.spot(2579), 50, 30, 41, 81).send()
-        runWorldTask(1) { t.graphics(Bosses.gfx(2580)) }
-        val dmg = max(CombatStyle.MAGIC, t)
-        if (t.hasProtectionPrayer(CombatStyle.MAGIC) && t.skills.prayerPoints > 0) {
-            t.skills.decrementPrayerPoints(maxOf(1, dmg / 2).toDouble())
-            sendMessage(t, "Your prayer points feel drained.")
-        } else AbandonedBosses.strike(this, t, null, dmg)
+    private fun did(m: Move) { done.merge(m, 1, Int::plus) }
+
+    fun swipe(p: Player) {
+        did(Move.SWIPE)
+        animate(npc, Bosses.anim(SWIPE))
+        val hit = if (prays(p, PrayerType.PROTECT_FROM_MELEE)) 0 else roll(p, CombatStyle.MELEE)
+        after(1, p) { p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE) }
     }
 
-    fun smash(p: Player) {
-        animate(npc, Bosses.anim(13600))
-        p.prayer.active.filter { it.name.startsWith("PROTECT_FROM") }.forEach { p.prayer.toggle(it) }
-        repeat(2) { AbandonedBosses.strike(this, p, null, max(CombatStyle.MELEE, p) * 3 / 4) }
+    fun sludge(p: Player) {
+        did(Move.SLUDGE)
+        animate(npc, Bosses.anim(CAST))
+        val flight = 60 + 5 * Bosses.gap(npc, p.location)
+        Projectile.create(npc, p, Dg.spot(2579), 50, 30, 41, flight).send()
+        p.graphics(Graphics(Dg.spot(2580), 0, flight))
+        val hit = roll(p, CombatStyle.MAGIC)
+        val drains = prays(p, PrayerType.PROTECT_FROM_MAGIC)
+        after(flight / 30, p) {
+            if (!drains) p.impactHandler.handleImpact(npc, hit, CombatStyle.MAGIC)
+            else {
+                p.impactHandler.handleImpact(npc, 0, CombatStyle.MAGIC)
+                if (hit > 0) { p.skills.decrementPrayerPoints(((hit + 1) / 2).toDouble()); sendMessage(p, "Your prayer points feel drained.") }
+            }
+        }
     }
 
-    override fun died() {
-        portals.clear()
-        for (p in poisoned) curePoison(p)
+    /** Both arms swung together: two blows at everyone under or beside him. */
+    fun sweep() {
+        did(Move.SWEEP)
+        animate(npc, Bosses.anim(SWEEP))
+        for (p in party()) if (inMelee(p)) {
+            val hits = listOf(roll(p, CombatStyle.MELEE), roll(p, CombatStyle.MELEE))
+            after(1, p) {
+                hits.forEach { p.impactHandler.manualHit(npc, it, HitsplatType.NORMAL) }
+                if (hits.any { it > 0 }) {
+                    if (injured.put(p, getWorldTicks() + INJURED_TICKS) == null) sendMessage(p, INJURED)
+                    keepPrayersOff()
+                }
+            }
+        }
     }
 
-    companion object { val RAIN = listOf(2581, 2583, 2585) }
+    /** The injured's protection prayers go out, the Deflect curses too; they are told when they try one. */
+    private fun keepPrayersOff() {
+        val now = getWorldTicks()
+        for ((p, until) in injured.entries.toList()) {
+            if (now >= until || !p.isActive) { injured.remove(p); continue }
+            val lit = Ballak.PROTECTION.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }
+            lit.forEach { p.prayer.toggle(it) }
+            if (lit.isNotEmpty() && until - now < INJURED_TICKS) sendMessage(p, INJURED)
+        }
+    }
+
+    /** Where his south-west corner can get to from where he first stood: the stacks of props and what is behind them stop him. */
+    private val reach: Set<Location> by lazy {
+        val b = dungeon.map.roomBase(npc.room); val size = npc.size()
+        fun fits(l: Location) = l.x - b.x in 1..15 - size && l.y - b.y in 1..15 - size &&
+            (0 until size).all { x -> (0 until size).all { y -> !Bosses.blocked(l.transform(x, y, 0)) } }
+        val seen = hashSetOf(npc.location); val next = ArrayDeque(seen)
+        while (next.isNotEmpty()) {
+            val at = next.removeFirst()
+            for (d in Direction.values()) at.transform(d.stepX, d.stepY, 0).let { if (it !in seen && fits(it)) { seen += it; next += it } }
+        }
+        seen
+    }
+
+    /** Whether he can get nowhere beside [p]. */
+    fun cornered(p: Player): Boolean {
+        val l = p.location; val size = npc.size()
+        return reach.none { l.x - it.x in -1..size && l.y - it.y in -1..size }
+    }
+
+    override fun left(p: Player) {
+        injured.remove(p)
+        if (poisoned.remove(p)) curePoison(p)
+        if (drained.remove(p)) for (s in DRAINED) if (p.skills.getLevel(s) < p.skills.getStaticLevel(s)) p.skills.setLevel(s, p.skills.getStaticLevel(s))
+    }
+
+    override fun dying() {
+        portals.clear(); injured.clear()
+        poisoned.forEach { curePoison(it) }; poisoned.clear()
+    }
+
+    companion object {
+        /** An arm swung across, both arms swung together, and both flung wide and brought down. */
+        private const val SWIPE = 13599
+        private const val SWEEP = 13606
+        private const val CAST = 13604
+        const val PORTAL_TICKS = 20
+        /** Of one's life points in a hundred, what each fall adds. */
+        const val SHARE = 5
+        const val INJURED_TICKS = 8
+        const val INJURED = "You've been injured and can't use protection prayers!"
+        private const val PORTAL_IN = 4
+        private const val CLOSES_IN = 10
+        private const val CLOSING = 10
+        private const val LOSES = 3
+        private val PORTALS = listOf(Move.MIASMA, Move.MIASMA, Move.MIASMA, Move.FIRE, Move.FIRE, Move.DRAIN)
+        val DRAINED = (0 until Skills.NUM_SKILLS).filter { it !in setOf(Skills.HITPOINTS, Skills.PRAYER, Skills.SUMMONING, Skills.DUNGEONEERING) }
+
+        /**
+         * His max hits by combat level, ten times ours: the wiki's (2011-06 and 07) at 84, 117, 162 and 508; the others ours, on
+         * a straight line from step to step ("up to 550" for each blow of the sweep at 472, 2010-09, fits it).
+         */
+        private val MOST = listOf(84 to 170, 117 to 212, 162 to 254, 205 to 293, 243 to 332, 283 to 370, 321 to 409, 358 to 448,
+            397 to 487, 433 to 525, 472 to 564, 508 to 603, 547 to 642, 582 to 681)
+        fun most(level: Int): Int = ((MOST.lastOrNull { it.first <= level } ?: MOST.first()).second / 10.0).roundToInt()
+    }
 }
 
 /**

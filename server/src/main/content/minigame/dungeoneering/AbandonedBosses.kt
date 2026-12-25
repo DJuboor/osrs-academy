@@ -1079,7 +1079,7 @@ class Ballak(npc: DungeonMonster) : BossFight(npc) {
         private const val SLAM = 13603
         /** Iban Blast's skull; 634 gives him a spot of his own with the same model (2872). */
         private const val SKULL = 88
-        private val PROTECTION = listOf(PrayerType.PROTECT_FROM_MELEE, PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_SUMMONING)
+        val PROTECTION = listOf(PrayerType.PROTECT_FROM_MELEE, PrayerType.PROTECT_FROM_MAGIC, PrayerType.PROTECT_FROM_MISSILES, PrayerType.PROTECT_FROM_SUMMONING)
         private val DEFENSIVE = setOf(WeaponInterface.STYLE_DEFENSIVE, WeaponInterface.STYLE_LONG_RANGE, WeaponInterface.STYLE_DEFENSIVE_CAST)
 
         /**
