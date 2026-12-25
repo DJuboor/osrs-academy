@@ -30,7 +30,7 @@ final class AcademyFleetOverview {
 		for (int x = 0; x < w; x++) {
 			cols[x] = (int) Math.floor((left + (x + 0.5) * 2 * hw / w) * zoom / 2);
 		}
-		int sea = small[0];
+		int sea = sea();
 		for (int y = 0; y < h; y++) {
 			int row = (int) Math.floor((top + (y + 0.5) * 2 * hh / h) * zoom / 2);
 			if (row < 0 || row >= smallH) {
@@ -53,11 +53,25 @@ final class AcademyFleetOverview {
 		AcademyFleet.labels(t[0], t[1], t[0] + w, t[1] + h, left, top, left + 2 * hw, top + 2 * hh, zoom);
 	}
 
+	private static int sea() {
+		return WorldMap.overlayColors[FloType.waterOverlayId + 1];
+	}
+
 	private static void picture(float zoom) {
 		int w = WorldMap.width, h = WorldMap.length;
 		if (of != WorldMap.blendedUnderlayColors) {
 			whole = new int[w * h];
-			raster(whole, w, h, () -> WorldMap.renderMapViewport(w, 0, w, 0, 0, h, h, 0));
+			raster(whole, w, h, () -> {
+				WorldMap.renderMapViewport(w, 0, w, 0, 0, h, h, 0);
+				int sea = sea(); // where the map has nothing the renderer draws a chequer, which would not shrink evenly
+				for (int x = 0; x < w; x += 64) {
+					for (int y = 0; y < h; y += 64) {
+						if (WorldMap.blendedUnderlayColors[x >> 6][y >> 6] == null) {
+							SoftwareRaster.fillRect(x, y, 64, 64, sea);
+						}
+					}
+				}
+			});
 			of = WorldMap.blendedUnderlayColors;
 			smallZoom = 0;
 		}

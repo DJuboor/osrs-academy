@@ -990,11 +990,14 @@ public final class AcademyFleetCommand {
 			barBoxes.clear();
 			barActs.clear();
 			orders(right, by + 3, end + 12);
+		} else if (selected.isEmpty() && right - end > 280) {
+			f.renderRight(JagString.of(HINT), right - 10, by + 21, DIM, 0);
 		}
 	}
 
 	private static final String[] ORDERS = {"Pause", "Resume", "Stop", "Send to...", "Tell...", "Group...", "Clear"};
 	private static final int[] ORDER_WS = {50, 58, 44, 70, 50, 62, 48};
+	private static final String HINT = "Click a name or a dot, or Shift+drag a box";
 	/** The orders and "50 selected" before them. */
 	private static final int ORDERS_W = 382 + 6 * 5 + 130;
 	/** The bar had no room for the orders when last drawn. */
@@ -1022,7 +1025,7 @@ public final class AcademyFleetCommand {
 		String t = said;
 		boolean news = t != null && System.currentTimeMillis() - saidAt < SAID_MS;
 		if (selected.isEmpty()) {
-			f.renderRight(JagString.of(fit(f, news ? t : "Click a name or a dot, or Shift+drag a box", right - left - 10)), right - 10, y + 18, news ? WHITE : DIM, 0);
+			f.renderRight(JagString.of(fit(f, news ? t : HINT, right - left - 10)), right - 10, y + 18, news ? WHITE : DIM, 0);
 			return;
 		}
 		int gap = 5, total = Arrays.stream(ORDER_WS).sum() + gap * (ORDERS.length - 1);
