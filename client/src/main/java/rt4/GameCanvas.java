@@ -14,8 +14,17 @@ public final class GameCanvas extends Canvas {
 	private final Component component;
 
 	@OriginalMember(owner = "client!tm", name = "<init>", descriptor = "(Ljava/awt/Component;)V")
-	public GameCanvas(@OriginalArg(0) Component component) {
+	public GameCanvas(@OriginalArg(0) Component component, GraphicsConfiguration madeWith) {
 		this.component = component;
+		this.madeWith = madeWith;
+	}
+
+	/** academy: what its window is made with, where HD needs another than the frame's (GlRenderer.canvasConfig); else null. */
+	private final GraphicsConfiguration madeWith;
+
+	@Override
+	public GraphicsConfiguration getGraphicsConfiguration() {
+		return madeWith != null ? madeWith : super.getGraphicsConfiguration();
 	}
 
 	/** academy: Stretched Mode: the game sizes its canvas in its own pixels; on screen it is the stretched size. */

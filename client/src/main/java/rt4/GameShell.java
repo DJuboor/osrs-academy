@@ -325,6 +325,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		return true;
 	}
 
+	/** academy: what the next canvas is made with (DisplayMode): HD's own on Linux, null for the frame's. */
+	static java.awt.GraphicsConfiguration canvasConfig;
+
 	@OriginalMember(owner = "client!rc", name = "b", descriptor = "(B)V")
 	public final synchronized void addCanvas() {
 		if (canvas != null) {
@@ -340,7 +343,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			container = frame;
 		}
 		container.setLayout(null);
-		canvas = new GameCanvas(this);
+		canvas = new GameCanvas(this, canvasConfig);
 		container.add(canvas);
 		canvas.setSize(canvasWidth, canvasHeight);
 		canvas.setVisible(true);

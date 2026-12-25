@@ -713,19 +713,47 @@ public final class GlRenderer {
 		return projectionDistance;
 	}
 
+	private static GLProfile profile() {
+		return GLProfile.get(new String[]{GLProfile.GL3bc, GLProfile.GL2}, true); // academy: macOS has no GL3bc
+	}
+
+	private static GLCapabilities capabilities(int numSamples) {
+		GLCapabilities capabilities = new GLCapabilities(profile());
+		if (numSamples > 0 && !AcademyOffscreen.ON) {
+			capabilities.setSampleBuffers(true);
+			capabilities.setNumSamples(numSamples * 2); // academy: 4 or 8 of them; 16 is past what many cards take
+		}
+		return capabilities;
+	}
+
+	/** academy: why HD did not start, for the client's log. */
+	static Throwable failure;
+
+	/**
+	 * academy: what a canvas for HD is made with, else null. On Linux a window keeps the visual it was made with, and a driver may
+	 * refuse a context of another; anti-aliasing always has one of its own, never the frame's.
+	 */
+	static java.awt.GraphicsConfiguration canvasConfig(java.awt.Component in, int numSamples) {
+		if (!System.getProperty("os.name", "").startsWith("Linux")) {
+			return null;
+		}
+		try {
+			GLCapabilities capabilities = capabilities(numSamples);
+			return AWTGraphicsConfiguration.create(in.getGraphicsConfiguration(), capabilities, capabilities).getAWTGraphicsConfiguration();
+		} catch (Throwable ex) {
+			return null; // init meets the same and says why
+		}
+	}
+
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Ljava/awt/Canvas;I)I")
 	public static int init(@OriginalArg(0) Canvas canvas, @OriginalArg(1) int numSamples) {
+		failure = null;
 		try {
 			if (!canvas.isDisplayable()) {
 				return -1;
 			}
-			GLProfile profile = GLProfile.get(new String[]{GLProfile.GL3bc, GLProfile.GL2}, true); // academy: macOS has no GL3bc
-			@Pc(8) GLCapabilities capabilities = new GLCapabilities(profile);
-			if (numSamples > 0 && !AcademyOffscreen.ON) {
-				capabilities.setSampleBuffers(true);
-				capabilities.setNumSamples(numSamples * 2); // academy: 4 or 8 of them; 16 is past what many cards take
-			}
-			@Pc(18) GLDrawableFactory factory = GLDrawableFactory.getFactory(profile);
+			@Pc(8) GLCapabilities capabilities = capabilities(numSamples);
+			@Pc(18) GLDrawableFactory factory = GLDrawableFactory.getFactory(profile());
 			if (AcademyOffscreen.ON) { // academy
 				drawable = AcademyOffscreen.drawable(factory, capabilities);
 				drawable.setRealized(true);
@@ -752,6 +780,7 @@ public final class GlRenderer {
 						break;
 					}
 				} catch (@Pc(41) Exception ex) {
+					failure = ex;
 				}
 				if (swapBuffersAttempts++ > 5) {
 					return -2;
@@ -794,6 +823,7 @@ public final class GlRenderer {
 			gl.glClear(GL2.GL_COLOR_BUFFER_BIT);
 			return 0;
 		} catch (@Pc(103) Throwable ex) {
+			failure = ex;
 			quit();
 			return -5;
 		}
