@@ -38,10 +38,19 @@ log = logging.getLogger("serve")
 HERE = Path(__file__).resolve().parent
 WIKI = HERE.parent  # static, data, out
 MAIN = "RuneScape Wiki"
+DIFFERENT = "What is different here"
 SEARCH_LIMIT = 40
 # words a query carries that say nothing about which page it wants (the residents' "Ernest the Chicken quest guide")
 FILLER = frozenset("a an the of in on at to for and or is do i how what where which who quest guide answer location "
-                   "find start runescape 2009 wiki page".split())
+                   "find start runescape 2009 wiki page can my me does did you your it are am be there this that with get when "
+                   "should will have has if".split())
+WEIGHT = {"ours": 1.7, "data": 0.9}  # what a kind of page (kinds.py) makes of its full-text score; 1 for the others
+KIND_NAME = {"ours": "This world's page", "guide": "Quest guide", "2009": "2009 article", "past": "2009 article: RuneScape's own history"}
+# the menu, a box each: (label, title). A page this server's wiki lacks is left out (Handler.menu)
+MENU = {"Playing here": [("New player guide",) * 2, ("Ways to play",) * 2, ("What's different here", "What is different here"), ("Worlds",) * 2,
+                         ("Game client",) * 2, ("Commands",) * 2, ("Rules",) * 2],
+        "Guides": [("Quests",) * 2, ("Training guides", "Skill training guides"), ("Money making", "Money making guide"), ("Combat",) * 2,
+                   ("Bosses and minigames", "Minigames"), ("Getting around", "Transportation")]}
 
 
 def words(s: str) -> list[str]:
@@ -61,17 +70,15 @@ SHELL = """<!DOCTYPE html>
 <div id="panel">
   <a id="logo" href="/" aria-label="Main page"><span class="mark"><b>{brand}</b><span>WIKI</span></span></a>
   <div class="portal"><h3>Navigation</h3><ul>
-    <li><a href="/">Main page</a></li><li><a href="/random">Random page</a></li><li><a href="/w/Quests">Quests</a></li>
-    <li><a href="/w/Skills">Skills</a></li><li><a href="/w/Skill_training_guides">Training guides</a></li>
-    <li><a href="/w/Money_making_guide">Money making</a></li><li><a href="/prices">Prices</a></li><li><a href="/w/Random_events">Random events</a></li>{holidays}</ul></div>
-  <div class="portal"><h3>{data}</h3><ul><li><a href="{api}">This page as JSON</a></li><li><a href="/api">API</a></li></ul></div>
+    <li><a href="/">Main page</a></li><li><a href="/prices">Prices</a></li><li><a href="/random">Random page</a></li>{holidays}</ul></div>
+  {menu}<div class="portal data"><h3>{data}</h3><ul><li><a href="{api}">This page as JSON</a></li><li><a href="/api">API</a></li></ul></div>
 </div>
 <div id="head">
   <nav class="tabs" aria-label="Namespaces">{tabs}</nav>
   <div class="right">
     <form class="search" role="search" action="/" method="get">
       <label for="q" hidden>Search the wiki</label>
-      <input id="q" name="search" placeholder="Search the 2009 wiki" value="{q}" autocomplete="off">
+      <input id="q" name="search" placeholder="Search the wiki" value="{q}" autocomplete="off">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#333" stroke-width="2"/><path d="M12.5 12.5 18 18" stroke="#333" stroke-width="2"/></svg>
     </form>
   </div>
@@ -79,7 +86,7 @@ SHELL = """<!DOCTYPE html>
 <div id="content"><h1>{h1}</h1><div id="siteSub">{sub}</div><div class="body">{body}</div></div>
 <div id="footer">Text from the RuneScape Wiki as it stood on 1 February 2009 (runescape.wiki, CC BY-NC-SA 3.0); each page links its
 source revision. Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original. "In this world" boxes, {ours}pages and guides come from this world's own data and code. Item icons are drawn from
-this world's game cache.{lab}</div>
+this world's game cache.</div>
 </body></html>"""
 
 
@@ -162,41 +169,59 @@ class Wiki:
         r = self.conn().execute("select html, toc, json from pages where title=?", (title,)).fetchone()
         return (r[0], json.loads(r[1]), json.loads(r[2])) if r else None
 
+    def kinds(self) -> dict[str, str]:
+        """Every page's kind (kinds.py; read once): none in a database built without them."""
+        if not hasattr(self, "_kinds"):
+            has = self.conn().execute("select 1 from sqlite_master where name='kinds'").fetchone()
+            self._kinds = dict(self.conn().execute("select title, kind from kinds")) if has else {}
+        return self._kinds
+
     def titles(self) -> list[tuple[frozenset, str]]:
-        """Every page and redirect title as its words, with the page it lands on (built once)."""
+        """Every page and redirect title as its words, with the page it lands on (built once); a past page's is left out."""
         if not hasattr(self, "_titles"):
             c = self.conn()
             rows = [(t, t) for (t,) in c.execute("select title from pages where title not like 'Category:%'")]
             rows += c.execute("select title, target from redirects where target in (select title from pages)").fetchall()
-            self._titles = [(frozenset(words(t)), dest) for t, dest in rows if words(t)]
+            past = {t for t, k in self.kinds().items() if k == "past"}
+            self._titles = [(frozenset(words(t)), dest) for t, dest in rows if words(t) and dest not in past]
         return self._titles
 
     def search(self, q: str) -> list[dict]:
-        """Pages for a query: the page of that title, then pages whose whole title is in the query (the longest
-        first: "Priest in Peril quest start" finds Priest in Peril), then the full-text hits on every word; when
-        no page has every word, on the words that are not filler ("quest", "guide", "answers"), then on any word."""
+        """Pages for a query: the page of that title, then pages whose whole title (or another name, build.py's ALSO) is in
+        the query (the longest first: "Priest in Peril quest start" finds Priest in Peril), then the full-text hits: those
+        with every word that says something ("quest", "guide" and "how do I" don't), then those with any, each by its score
+        and its kind (WEIGHT). The 2009 articles about RuneScape's own past come after everything else."""
         raw = re.findall(r"\w+", q.lower())
         if not raw:
             return []
         content = [w for w in raw if words(w)[0] not in FILLER] or raw
-        exact = self.resolve(q)
-        sql = ("select title, snippet(search, 1, '<b>', '</b>', '…', 24) from search where search match ? "
-               "order by (title = ?) desc, bm25(search, 10.0, 1.0) limit ?")
-        rows = []
-        for match in (" ".join(f'"{w}"' for w in raw), " ".join(f'"{w}"' for w in content), " OR ".join(f'"{w}"' for w in content)):
-            rows = self.conn().execute(sql, (match, exact or "", SEARCH_LIMIT)).fetchall()
-            if rows:
+        exact, kinds = self.resolve(q), self.kinds()
+        sql = ("select title, snippet(search, 1, '<b>', '</b>', '…', 24), bm25(search, 10.0, 1.0) from search where search match ? "
+               "order by bm25(search, 10.0, 1.0) limit ?")
+        snip: dict[str, str] = {}
+        for match in (" ".join(f'"{w}"' for w in content), " OR ".join(f'"{w}"' for w in content)):
+            rows = self.conn().execute(sql, (match, 3 * SEARCH_LIMIT)).fetchall()
+            rows.sort(key=lambda r: r[2] * WEIGHT.get(kinds.get(r[0], ""), 1))  # a better score is further below zero
+            snip |= {t: s for t, s, _ in rows if t not in snip}
+            if len(snip) >= SEARCH_LIMIT:
                 break
         have, rest = set(words(q)), set(words(" ".join(content)))
         best: dict[str, tuple[int, int]] = {}  # page -> (words, letters) of its longest title in the query
         for ws, dest in self.titles():
             if ws <= have and (len(ws - FILLER) >= 2 or not rest - ws):
                 best[dest] = max(best.get(dest, (0, 0)), (len(ws), sum(map(len, ws))))
-        pos = {t: i for i, (t, _) in enumerate(rows)}
-        order = ([exact] if exact else []) + sorted(best, key=lambda d: (-best[d][0], -best[d][1], pos.get(d, len(rows))))
-        snip = dict(rows)
-        out = list(dict.fromkeys(order + [t for t, _ in rows]))[:SEARCH_LIMIT]
-        return [{"title": t, "url": url(t), "snippet": snip.get(t, "")} for t in out]
+        pos = {t: i for i, t in enumerate(snip)}
+        order = sorted(best, key=lambda d: (-best[d][0], -best[d][1], pos.get(d, len(pos))))
+        found = [t for t in dict.fromkeys(order + list(snip)) if t != exact]
+        found.sort(key=lambda t: kinds.get(t) == "past")
+        out = (([exact] if exact else []) + found)[:SEARCH_LIMIT]
+        return [{"title": t, "url": url(t), "kind": kinds.get(t, ""), "snippet": snip.get(t) or self.lead(t)} for t in out]
+
+    def lead(self, title: str) -> str:
+        """The first words of a page, for a result found by its name alone."""
+        row = self.conn().execute("select json_extract(json, '$.text') from pages where title=?", (title,)).fetchone()
+        text = re.sub(r"\s+", " ", row and row[0] or "").strip()
+        return html.escape(text[:200] + ("…" if len(text) > 200 else ""))
 
     def guide(self, key: str) -> dict | None:
         """A quest's step guide by its slug (cooks-assistant) or quest name. The game drops an "&" from its slugs
@@ -217,7 +242,9 @@ class Wiki:
         return [{"quest": q, "page": t, "url": url(t)} for q, t in self.conn().execute("select quest, title from guides order by quest")]
 
     def random(self) -> str:
-        return self.conn().execute("select title from pages where length(html) > 2000 order by random() limit 1").fetchone()[0]
+        kinds = self.kinds()
+        some = [t for (t,) in self.conn().execute("select title from pages where length(html) > 2000 order by random() limit 50")]
+        return next((t for t in some if kinds.get(t) != "past"), some[0])
 
 
 class Worlds:
@@ -325,7 +352,9 @@ class Handler(BaseHTTPRequestHandler):
         kw["brand"] = html.escape(name or "RS 2009")
         kw["data"] = "For agents" if AI_PLAY else "Data"  # a server without AI play has no agents to name
         kw["home"] = f'<a href="{html.escape(site)}">&larr; {html.escape(name or site)}</a>' if site else f"<span>{html.escape(name or OWN_NAME)} wiki</span>"
-        kw["ours"], kw["lab"] = ("this wiki's own ", "") if name not in ("", OWN_NAME) else ("academy ", " Served on the lab network only.")
+        kw["ours"] = "this wiki's own "
+        kw["menu"] = "".join(f'<div class="portal"><h3>{box}</h3><ul>{items}</ul></div>\n  ' for box, links in MENU.items()
+                             if (items := "".join(f'<li><a href="{url(t)}">{html.escape(label)}</a></li>' for label, t in links if self.wiki.resolve(t))))
         kw["tabs"] = tabs(kw["url"], self.wiki.holidays)
         kw["holidays"] = "".join(f'<li><a href="{url(t)}">{html.escape(t)}</a></li>' for t in self.wiki.holidays[:1])
         page = world.fill(SHELL.format(**kw), d)
@@ -414,6 +443,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect(url(t))
         body, toc, agent = self.wiki.page(t)
         src = agent.get("source") or {}
+        if src.get("revid") and not src.get("academy"):
+            body = self.old(t) + body
         if src.get("revid"):
             sub = (f'From the RuneScape Wiki as of 1 February 2009 · <a href="{html.escape(src["url"])}" rel="nofollow">revision '
                    f'{src["revid"]}</a>, {src["timestamp"][:10]}' + (" · with notes for this world" if src.get("academy") else ""))
@@ -424,19 +455,32 @@ class Handler(BaseHTTPRequestHandler):
             sub = "Written for this world from its own data and code"
         else:
             sub = "From this world's data: the 2009 wiki has no article on this"
+        if t == MAIN:
+            sub = "How to play here, and everything in the game"
         cats = agent.get("categories") or []
         catbox = ('<div class="catlinks">Categories: ' + " · ".join(f'<a href="{url("Category:" + c)}">{html.escape(c)}</a>' for c in cats) + "</div>") if cats else ""
         content = re.sub(r"(<h2 )", lambda m: toc_html(toc) + m.group(1), body, count=1) if "<h2 " in body else toc_html(toc) + body
-        self.html(200, title=html.escape(t), h1=html.escape(t), sub=sub, body=content + catbox, url=url(t), api="/api/page/" + t.replace(" ", "_"))
+        h1 = f'{os.environ.get("SITE_NAME") or OWN_NAME} Wiki' if t == MAIN else t
+        self.html(200, title="Main page" if t == MAIN else html.escape(t), h1=html.escape(h1), sub=sub, body=content + catbox, url=url(t), api="/api/page/" + t.replace(" ", "_"))
+
+    def old(self, title: str) -> str:
+        """The line over an article that is the 2009 wiki's alone: what it is, and where this world's own answer is."""
+        if self.wiki.kinds().get(title) == "past":
+            what = "It is about RuneScape's own history, website or community then, not about this world."
+        else:
+            what = "This world may differ."
+        diff = f' See <a href="{url(DIFFERENT)}">what is different here</a>.' if self.wiki.resolve(DIFFERENT) else ""
+        return f'<div class="messagebox old"><div><b>2009 article.</b> The RuneScape Wiki\'s text as of 1 February 2009. {what}{diff}</div></div>'
 
     def search_page(self, qs: str, missing: bool = False) -> None:
         exact = self.wiki.resolve(qs)
         if exact and not missing:
             return self.redirect(url(exact))
         res = self.wiki.search(qs)
-        items = "".join(f'<li><a class="t" href="{r["url"]}">{html.escape(r["title"])}</a><div class="snip">{r["snippet"]}</div></li>' for r in res)
+        items = "".join(f'<li><a class="t" href="{r["url"]}">{html.escape(r["title"])}</a><div class="snip">{r["snippet"]}</div>'
+                        + (f'<div class="meta {r["kind"]}">{KIND_NAME[r["kind"]]}</div>' if r["kind"] in KIND_NAME else "") + "</li>" for r in res)
         lead = f"<p>There is no page titled “{html.escape(qs)}”.</p>" if missing else ""
-        body = lead + (f'<ul class="results">{items}</ul>' if res else "<p>No results.</p>")
+        body = lead + (f'<ul class="results">{items}</ul>' if res else "<p>No results. Try fewer words, or the <a href=\"/\">main page</a>.</p>")
         self.html(200, title="Search", h1="Search results", sub=f"for “{html.escape(qs)}”", body=body, url="/", api=f"/api/search?q={html.escape(qs)}", q=html.escape(qs))
 
     def prices(self, sub: str, query: str) -> None:

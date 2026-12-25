@@ -11,6 +11,7 @@ import pytest
 
 
 import build  # noqa: E402
+import kinds  # noqa: E402
 import world  # noqa: E402
 
 ARTICLES = {
@@ -271,6 +272,23 @@ def test_a_academy_page_naming_a_code_path_stops_the_build(tmp_path):
             build.main()
     finally:
         sys.argv = argv
+
+
+def test_a_pages_other_names_lead_to_it_and_one_name_for_two_pages_stops_the_build():
+    # Given a page that lists the questions it answers, When they are read, Then each leads to it
+    assert build.also({"Ways to play": "Play.<!--also: phone; Play on my phone-->"}) == {"Phone": "Ways to play", "Play on my phone": "Ways to play"}
+    # And two pages may not claim one name
+    with pytest.raises(SystemExit):
+        build.also({"A": "<!--also: phone-->", "B": "<!--also: phone-->"})
+
+
+def test_an_articles_kind_follows_its_source_its_title_and_its_categories():
+    snap = {"revid": 1}
+    assert kinds.kind("Bank", "", {"academy": True}, False) == "ours"
+    assert kinds.kind("Banker", "A banker.", snap, True) == "2009"
+    assert kinds.kind("Update:Summoning", "", snap, False) == kinds.kind("Falador Massacre", "[[Category:Riots]]", snap, False) == "past"
+    # a thing of this world's on the page keeps it out of the past
+    assert kinds.kind("Falador Massacre", "[[Category:Riots]]", snap, True) == "2009"
 
 
 def test_no_page_in_the_repository_names_a_code_path():
