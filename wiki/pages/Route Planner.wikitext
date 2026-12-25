@@ -1,0 +1,25 @@
+The '''Route Planner''' draws the way to anywhere on the map: '''Shift + click''' a place on the world map and follow the dots. It is a [[Plugins|plugin]] of the [[Game client|game client]], on from the start.
+<!--also: Route; Shortest path; Pathfinder; Path to; Directions; How to get to; How do I get to; Find my way; Navigation; World map; Map; Route to clue-->
+
+* The route shows as dots on the ground and the minimap and a line on the world map, with the name of the next door, stairs or teleport.
+* It counts the teleports of the spellbook you have open that you hold the runes for, and the doors, ladders and boats on the way.
+* It keeps out of the [[Wilderness]] unless you hold '''Alt''' as well.
+* Right-click the floating world map for '''Route here'''.
+{| class="wikitable"
+! Command !! Does
+|-
+| /route clue || Shows the way to your clue scroll's spot
+|-
+| /route ''x y plane'' || Shows the way to a tile by its numbers, such as the ones on this wiki
+|-
+| /route ''x y plane'' wild || The same, with Wilderness paths allowed
+|-
+| /route off || Takes the route away
+|}
+
+== Opening the world map ==
+Click the globe by the minimap, or press Ctrl+M. The map floats over the game: drag its top edge to move it and its other edges to size it, zoom with the mouse wheel, search it, or pick an underground map from its list. Right-click the globe for the full-screen map.
+
+For the teleports, ships and shortcuts themselves see [[Teleportation]] and [[Transportation]].
+
+[[Category:Playing here]] [[Category:Academy pages]] [[Category:Transportation]]

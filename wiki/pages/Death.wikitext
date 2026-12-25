@@ -1,4 +1,4 @@
-{{Academy note|What happens when a player dies in this world, read from the game engine: which items you keep, where the rest go (a gravestone, or the floor), skulls, and where you wake up. The 2009 wiki's article under this title was about the Grim Reaper (see [[2007 Halloween event]]).}}
+{{Academy note|What happens when a player dies in this world: which items you keep, where the rest go (a gravestone, or the floor), skulls, and where you wake up. The 2009 wiki's article under this title was about the Grim Reaper (see [[2007 Halloween event]]).}}
 '''Death''' happens when your [[Hitpoints]] reach 0. Your character plays a death animation for a few ticks (it cannot be hit again meanwhile), then wakes up at the respawn point with full stats. What you lose depends on where you died and whether you were [[Skull|skulled]].
 
 == What happens, step by step ==

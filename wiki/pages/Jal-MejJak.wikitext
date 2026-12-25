@@ -1,4 +1,4 @@
-{{Academy note|Jal-MejJak is later content brought into this world from Old School RuneScape's [[The Inferno]], as this world's code runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|Jal-MejJak is later content brought into this world from Old School RuneScape's [[The Inferno]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 '''Jal-MejJak''' are [[TzKal-Zuk]]'s healers. Four rise on the lava in front of him when he falls to 240 hitpoints and enrages.
 
 == Getting there ==

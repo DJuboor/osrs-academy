@@ -4,7 +4,7 @@
 == What it costs ==
 A rune platebody alone gives −30 Magic attack, −10 Ranged attack and −6 Magic defence; a full set of platebody, platelegs, full helm and kiteshield gives −65 Magic attack. Spell accuracy reads Magic attack + 64, so in full metal your spells land rarely. Wear metal to fight with melee or to take melee and Ranged hits; take it off to cast. Against spells it barely helps: a player's defence against Magic is 70% Magic level and its Magic defence is slightly negative.
 
-None of the metal pieces add Strength. Strength comes from the weapon, an amulet, and a few members items (Berserker helm, Fighter torso, Bandos chestplate, Dragon boots, Fire cape, Berserker ring, and the best [[Recipe for Disaster]] gloves, named just "Gloves" in this world).
+None of the metal pieces add Strength. Strength comes from the weapon, an amulet, and a few members items (Berserker helm, Fighter torso, Bandos chestplate, Dragon boots, Fire cape, Berserker ring, the sets below, and the best [[Recipe for Disaster]] gloves, named just "Gloves" in this world).
 
 == Platebodies ==
 {{Gear table|melee armour|Bronze platebody|Iron platebody|Steel platebody|Black platebody|Mithril platebody|Adamant platebody|Rune platebody|Dragon chainbody|Fighter torso|Bandos chestplate}}
@@ -31,6 +31,13 @@ For melee the shield slot's best items are the [[Warriors' Guild]] defenders, wh
 |-
 | [[Avernic defender]] || Attack and Defence 70 || +30 / +29 / +28 || +8 || +30 / +29 / +28 || −5 / −4
 |}
+
+== The strongest sets ==
+{{Gear table|melee armour|Torva full helm|Torva platebody|Torva platelegs|Malevolent helm|Malevolent cuirass|Malevolent greaves}}
+Torva drops from [[Nex]]. [[Malevolent armour]] is smithed with energy from [[Rise of the Six]] and wears out in use. Statius's and Vesta's armour comes from [[Revenants]].
+
+Shields for the same levels:
+{{Gear table|melee armour|Dragonfire shield|Divine spirit shield|Elysian spirit shield|Chaotic kiteshield|Malevolent kiteshield}}
 
 == Barrows ==
 {{Gear table|melee armour|Dharok's helm|Dharok's platebody|Dharok's platelegs|Guthan's helm|Guthan's platebody|Guthan's chainskirt|Torag's helm|Torag's platebody|Torag's platelegs|Verac's helm|Verac's brassard|Verac's plateskirt}}

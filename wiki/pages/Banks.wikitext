@@ -1,4 +1,8 @@
-{{Academy note|Every bank in this world, from the game's own bank booths and chests, by the place each is near; the tile links open the map. Lumbridge's bank is on the top floor of Lumbridge Castle (booths at 3208, 3221, 2). Deposit boxes take items but don't open the bank. How the bank works (tabs, notes, PIN): [[Bank]]. Nearest bank to each mine, tree and fishing spot: the [[Skill training guides|training guides]].}}
+Every '''bank''' in the game, by the place it is near; each pin opens the map. Your first is on the top floor of [[Lumbridge]] Castle. All of them open the same account: how it works, and how to bank faster, is on [[Bank]].
+<!--also: Nearest bank; Where is a bank; Where is the bank; Closest bank; Bank location; Bank list; List of banks-->
+
+A deposit box takes items but does not open the bank. For the nearest bank to a mine, tree or fishing spot, see the [[Skill training guides|training guides]].
+
 {{Banks}}
 
-[[Category:Academy pages]]
+[[Category:Playing here]] [[Category:Academy pages]]

@@ -1,4 +1,3 @@
-{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
 The '''Grifolic armour''' is a visor, leggings and a poncho of [[grifolic flake]]s sewn onto the [[Polypore Dungeon]]'s [[mycelium web armour|mycelium webs]]: magic armour that wears out in combat.
 
 {| class="wikitable"

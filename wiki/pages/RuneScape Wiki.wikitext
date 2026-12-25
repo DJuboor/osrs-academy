@@ -1,2 +1,2 @@
-{{Academy note|This is the RuneScape Wiki as it stood on 1 February 2009, kept for this world (RuneScape build 530), with every item, monster, object, shop and quest also described from the game's own data and code.<!--ai--> Your AI reads the same pages: add /api/page/ before any title, or search at /api/search.<!--/ai--> New here? Start with the [[New player guide]]<!--ai-->, or watch the [[Demo reel]]<!--/ai-->.}}
+Everything about OSRS Academy: a 2009 RuneScape world with today's conveniences. New here? Start with the '''[[New player guide]]''', or type a question in the search box.<!--ai--> The [[Demo reel]] shows the game being played.<!--/ai-->
 {{Main page}}

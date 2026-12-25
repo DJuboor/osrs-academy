@@ -21,6 +21,16 @@ def test_a_skill_page_gets_this_worlds_curve_and_success_rate():
     assert "level 50 needs 32,619 XP (2009: 101,333)" in said and "succeeds 3 times as often" in said
 
 
+def test_a_skill_with_a_rate_of_its_own_is_told_at_that_rate():
+    # Given a world that pays 25 times 2009's experience, and three times that in Mining
+    here = {**world.DEFAULTS, "xp_multiplier": 25.0, "skill_xp": {"Mining": 3.0}}
+    say = lambda title, text: world.fill(d.note(title, "", text, {}, None, [], {}, {}, set())[0][1], here)
+    # Then Mining's page and an ore's say 75, and a fish's 25
+    assert "comes 75 times as fast" in say("Mining", "")
+    assert say("Coal", "It gives 50 Mining experience.") == "experience is 75 times what this page states: 50 Mining XP is 3,750 here."
+    assert say("Lobster", "It gives 90 Fishing experience.") == "experience is 25 times what this page states: 90 Fishing XP is 2,250 here."
+
+
 def test_a_2009_level_threshold_is_restated_only_when_it_is_the_2009_curve():
     text = "At level 80 (1,986,068 experience) you can build... level 35, giving 143 experience."
     lines = d.note("Construction tips", "", text, {}, None, [], {}, {}, set())

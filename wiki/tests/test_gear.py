@@ -31,6 +31,8 @@ def test_highest_ranks_obtainable_distinct_items():
     h = gear.highest(PAGES, {}, ["Head", "melee defence"])
     assert h.index("Guthan") < h.index("Rune full helm")
     assert "Statius" not in h and "(t)" not in h
+    handed = {**next(p for p in PAGES if p["name"].startswith("Statius")), "ids": ["13896"]}  # the revenants' own code gives it
+    assert "Statius" in gear.highest([*PAGES, handed], {}, ["Head", "melee defence"])
     assert "<b>56</b>" in h  # (55 + 58 + 54) / 3
     f2p = gear.highest(PAGES, {}, ["head", "melee defence", "f2p"])
     assert "Guthan" not in f2p and "Rune full helm" in f2p

@@ -1,5 +1,13 @@
 {{Academy note|Staves and magic armour in this world, from the game's item data and its spell code. The best Magic attack per slot is on [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]].}}
-For a caster, gear does two jobs: '''Magic attack''' makes spells land, and an '''elemental staff''' pays for runes. It does not make spells hit harder: a player's combat spell hits up to the spell's own base damage, and players cast every 5 ticks whatever they hold. So the choices are accuracy, rune savings, and how much damage you take.
+For a caster, gear does two jobs: '''Magic attack''' makes spells land, and an '''elemental staff''' pays for runes. A few items also make spells hit harder. Every staff casts at the same speed.
+
+== More damage ==
+* The arcane necklaces: [[Arcane pulse necklace|pulse]] 5%, [[Arcane blast necklace|blast]] 10%, [[Arcane stream necklace|stream]] 15%.
+* The [[Chaotic staff]] 20%, the [[Gravite staff]] 5%.
+* On a [[Slayer]] task, any [[slayer helmet]] or a [[hexcrest]]: 15%.
+The [[Dungeoneering]] rewards trader sells the necklaces and the two staves for tokens. The [[polypore staff]] (80 Magic) and the [[trident of the swamp]] (78 Magic) cast a spell of their own, with no runes, that grows with your Magic level.
+{{Gear table|magic weapon|Trident of the swamp|Polypore staff|Chaotic staff|Staff of light|Gravite staff|Master wand}}
+The [[staff of light]] (75 Attack and Magic) comes from ice [[strykewyrms]].
 
 == Staves ==
 A staff of an element counts as an unlimited supply of that element's runes for any spell (the game checks the wielded staff before taking runes from the pack):
@@ -31,13 +39,18 @@ Magic armour gives Magic attack and Magic defence and nothing against melee; the
 {{Gear table|magic armour|Splitbark helm|Splitbark body|Splitbark legs|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt|Zamorak robe}}
 Splitbark and Ahrim's add real melee defence to the Magic bonuses (Ahrim's needs 70 Defence and 70 Magic and wears down like other Barrows armour); Mystic and Infinity are pure magic. Wizard robes are the free-to-play set.
 
+The strongest robes are Virtus ([[Nex]]), Zuriel's ([[Revenants]]) and [[ganodermic armour]], which you make from the [[Polypore Dungeon]]'s flakes:
+{{Gear table|magic armour|Virtus mask|Virtus robe top|Virtus robe bottom|Ganodermic visor|Ganodermic poncho|Ganodermic leggings}}
+
 == Other slots ==
-{{Gear table|magic armour|Amulet of magic|Saradomin cape|Guthix cape|Zamorak cape|Mystic gloves|Infinity gloves|Mystic boots|Infinity boots|Wizard boots|Seers ring}}
+{{Gear table|magic armour|Amulet of magic|Amulet of fury|Arcane stream necklace|Saradomin cape|Guthix cape|Zamorak cape|Mystic gloves|Infinity gloves|Mystic boots|Infinity boots|Wizard boots|Seers ring|Omniring}}
+In the shield slot:
+{{Gear table|magic armour|Arcane spirit shield|Farseer kiteshield|Vengeful kiteshield|Mage's book|Tome of frost}}
 
 == Magic defence ==
 A player's defence against spells is 70% Magic level and 30% Defence level, times (Magic defence bonus + 64). Raising Magic protects you from spells far more than Defence does, and the Magic defence of robes adds to it, while metal armour's negative Magic defence takes a little away.
 
-== Not in reach ==
-The knowledge store finds no source in this world for Iban's staff, the Master wand or the Mage's book, so the Highest bonuses tables leave them out.
+== Where to get the rest ==
+The [[Mage Training Arena]] sells the Master wand, the Mage's book and the Infinity robes for its points.
 
 [[Category:Academy pages]] [[Category:Equipment]]

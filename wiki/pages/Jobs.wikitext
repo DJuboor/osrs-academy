@@ -1,5 +1,7 @@
-{{Academy note|Jobs as this world runs them, from its jobs code: who gives them, what they ask, and the pay. A job pays 250 coins for each item or kill asked for, so one job is usually worth 5,000 to 7,000 coins: for a new player, strong money while levels are low. The 2009 article follows below; where it disagrees, this section is right.}}
-'''Jobs''' are small paid tasks from the tutors and a few other people around [[Lumbridge]] and [[Draynor Village]]. Use the '''Work-for''' option on an employer (or talk to them and ask for work). They give you a task list item to remind you of the job, then pick a job at random from those your levels allow.
+'''Jobs''' are small paid tasks from the tutors and a few other people around [[Lumbridge]] and [[Draynor Village]]. A job pays 5,000 to 7,000 coins, which makes them the best money for a new character without a market to sell to.
+<!--also: Job; Work for; Work-for; Early money; First money; Money for new players-->
+
+Use the '''Work-for''' option on an employer (or talk to them and ask for work). They give you a task list item to remind you of the job, then pick a job at random from those your levels allow.
 
 == How a job works ==
 * '''One job at a time''', and '''three jobs in any 24 hours''' a character (daily limits on this world pass {{World|time_gates}} times as fast as the clock). The count is of jobs taken, not finished, and each counts for the 24 hours after you took it.
@@ -43,4 +45,4 @@ A job needs the level shown in its skill.
 == The 2009 article ==
 {{2009 article}}
 
-[[Category:Academy pages]] [[Category:Guides]]
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Playing here]]

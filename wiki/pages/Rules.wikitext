@@ -1,7 +1,9 @@
-{{Academy note|The rules of <!--worlds-->these worlds<!--/worlds--><!--one-world-->this world<!--/one-world-->, how to report a player who breaks them, and what happens then.}}
-The '''rules''' are the ones the Report Abuse window lists, as RuneScape had them in 2009.<!--worlds--> They hold on every world.<!--/worlds-->
+The '''rules''' are the ones the Report Abuse window lists. Breaking one can get an account muted, reset or banned.<!--worlds--> They hold on every world.<!--/worlds-->
+
+<!--also: Rule; Bannable; Banned; Ban; Bans; Mute; Muted; Appeal; Report a player; Report abuse; Scam; Scammed; Scamming; Can I have multiple accounts; Is multi logging allowed; Gambling; RWT; Terms; Age limit-->
 
 == The rules ==
+You must be 13 or older to play. One person may have several accounts.
 {| class="wikitable"
 ! Rule !! What it means
 |-
@@ -17,7 +19,7 @@ The '''rules''' are the ones the Report Abuse window lists, as RuneScape had the
 |-
 | Account sharing or trading || Your account is yours alone; do not sell, buy or lend one.
 |-
-| Macroing || No third-party bots or auto-clickers. <!--worlds-->The worlds'<!--/worlds--><!--one-world-->This world's<!--/one-world--> own bots<!--ai-->, and the co-pilot the game gives you,<!--/ai--> are part of the game.
+| Macroing || No macros, auto-clickers or programs that drive the game client. <!--worlds-->The worlds'<!--/worlds--><!--one-world-->This world's<!--/one-world--> own bots are part of the game.<!--ai--> Your own AI may play your characters through the game's own connection: see [[Connect your AI]].<!--/ai-->
 |-
 | Multiple logging in || Do not use several accounts at once to get round a limit or to crowd others out.
 |-
@@ -50,7 +52,10 @@ Moderators are players chosen by the <!--worlds-->worlds' <!--/worlds--><!--one-
 * '''Ban''' an account for a time; an administrator can ban one for good, and ban the address it plays from.
 A banned account's login says it is banned and sends its player to the Account page of the website, which shows the ban's reason and when it ends<!--ai-->; a player's own AI is told both when it logs in<!--/ai-->. A mute or ban for a time ends by itself.
 
-== Characters from one address ==
-One address may have at most 20 characters in a world at once, counting every way in<!--ai-->: the game client and a player's own AI through the agent endpoint (its characters count at the address of the machine the AI calls from)<!--/ai-->. One more is refused with "Too many connections from your address". A household of several players fits; staff and the world's own residents and bots are not counted.
+== Gambling ==
+Players may bet with each other, in-game items and coins only. A bet is between the two of you: staff do not settle disputes or give back what was lost.
 
-[[Category:Academy pages]]
+== Characters from one address ==
+One address may have at most 50 characters in a world at once, counting every way in<!--ai-->: the game client and a player's own AI through the agent endpoint (its characters count at the address of the machine the AI calls from)<!--/ai-->. One more is refused with "Too many connections from your address". A household of several players fits; staff and the world's own residents and bots are not counted.
+
+[[Category:Academy pages]] [[Category:Playing here]]

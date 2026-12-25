@@ -44,13 +44,13 @@ def template(table: dict):
             head = "".join(f'<th><a href="/w/{html.escape(p["label"])}_preset">{html.escape(p["label"])}</a></th>' for p in presets.values())
             rows = "".join("<tr>" + row_head(k) + "".join(f"<td>{html.escape(value(k, p['dials'].get(k), dials[k].get('unit', '')))}</td>"
                                                           for p in presets.values()) + "</tr>" for k in dials)
-            return f'<div class="table-wrap"><table class="wikitable"><tr><th>Dial</th>{head}</tr>{rows}</table></div>'
+            return f'<div class="table-wrap"><table class="wikitable"><tr><th>Setting</th>{head}</tr>{rows}</table></div>'
         if name == "preset" and args:
             p = presets.get(args[0].strip().lower())
             if not p:
                 raise ValueError(f"no preset {args[0]!r} in presets.json")
             rows = "".join("<tr>" + row_head(k) + f"<td>{html.escape(value(k, p['dials'].get(k), dials[k].get('unit', '')))}</td></tr>" for k in dials)
-            return (f"<p>{html.escape(p.get('about', ''))}</p>"
-                    f'<div class="table-wrap"><table class="wikitable"><tr><th>Dial</th><th>{html.escape(p["label"])}</th></tr>{rows}</table></div>')
+            return (f"<p>{html.escape(p.get('about', '').replace(' (academy/deploy/PRESETS.md)', ''))}</p>"
+                    f'<div class="table-wrap"><table class="wikitable"><tr><th>Setting</th><th>{html.escape(p["label"])}</th></tr>{rows}</table></div>')
         return None
     return render

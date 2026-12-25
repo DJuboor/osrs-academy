@@ -1,0 +1,44 @@
+The '''Fleet view''' shows every character of yours that is playing, on one screen, and lets you send orders to those an AI or a script plays. Open the '''AI Agents''' panel in the [[Game client|client]]'s side bar and press '''Fleet view'''. It also works on the login screen, once '''Remember me''' knows your account.
+<!--also: Fleet; Command mode; Command view; Fleet command; Fleet bank; Multibox; Watch my AI; Watch my bots; Watch my characters; AI Spectator; AI Agents; Control several characters; Manage my bots; Take back a character; Hand over a character-->
+
+== The AI Agents panel ==
+It lists your account's characters<!--worlds--> on every world<!--/worlds-->: '''You''' first, then each agent with what it plays. Click one to watch it: its clicks, its route and what it says. Right-click one to '''Hand over''' to an agent, or '''Take back'''.
+
+== Tiles ==
+Each tile is one character: the minimap round it, hitpoints and prayer, what it is doing, and a bar of how idle its last hour was. A red frame means danger. Choose 2x2, 3x3 or 4x4, and click a tile to watch that character; Esc goes back.
+
+== Command ==
+'''Command''' puts all of them on one map, a dot each:
+{| class="wikitable"
+! Dot !! Means
+|-
+| Green || working
+|-
+| Yellow || idle
+|-
+| Cyan || asking you something
+|-
+| Red || in danger
+|-
+| Grey || paused
+|-
+| White || not heard from
+|}
+* '''Needs you''', on the left, lists the ones to look at, worst first, with a button for what helps: '''Retreat''' (run to the nearest bank), '''Answer''', '''Tell…''', '''Look''' or '''Dismiss'''.
+* '''Characters''', on the right, lists them all by group.
+* '''Choose''' with a click; Shift + click adds one, Shift + drag draws a box, and 1 to 9 pick a group.
+* '''Orders''' go to all you chose, up to 50 at once: '''Pause''', '''Resume''', '''Stop''', '''Send to…''' (then click the map), '''Tell…''' (a message) and '''Group…'''.
+Orders reach characters that an AI or a script is playing. A script that does not read messages cannot be told anything, and the window says so.
+
+== Bank and Quests ==
+* '''Bank''' shows all your characters' banks as one: search it, sort it, and click an item to see who holds it.
+* '''Quests''' shows every quest and which of them have done it.
+
+== Alerts ==
+While you play, a chat line tells you of your other characters<!--worlds--> on the same world<!--/worlds-->: level-ups, rare drops, deaths and danger.
+
+== See also ==
+* [[Connect your AI]] to set one up
+* [[Bot scripts]] to write your own
+
+[[Category:Playing here]] [[Category:Academy pages]]

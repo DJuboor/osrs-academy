@@ -1,4 +1,4 @@
-{{Academy note|Gnomeball as this world's code runs it: the pitch, the referee's throw-in, tackling, passing, shooting and what a win pays.}}
+{{Academy note|Gnomeball in this world: the pitch, the referee's throw-in, tackling, passing, shooting and what a win pays.}}
 '''Gnomeball''' is played on the pitch in the north of the [[Tree Gnome Stronghold]], inside the gate at 2383,3488. The goal is at the east end (2404,3488).
 
 == Getting in ==

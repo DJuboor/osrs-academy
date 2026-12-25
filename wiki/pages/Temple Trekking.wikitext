@@ -1,4 +1,4 @@
-{{Academy note|How Temple Trekking and the Burgh de Rott Ramble work on this world, from their code (content/minigame/templetrekking). The 2009 article's tables of monsters and rewards still hold; this page says what to do.}}
+{{Academy note|How Temple Trekking and the Burgh de Rott Ramble work on this world. The 2009 article's tables of monsters and rewards still hold; this page says what to do.}}
 '''Temple Trekking''' takes a refugee from [[Burgh de Rott]] to [[Paterdomus]]; the '''Burgh de Rott Ramble''' takes a mercenary from Paterdomus down to Burgh de Rott. Each trek is yours alone: your follower, every event area and every monster are private to you.
 
 ==Starting==

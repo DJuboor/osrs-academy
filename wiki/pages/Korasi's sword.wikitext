@@ -1,7 +1,6 @@
-{{Academy note|Korasi's sword is a 2010 weapon brought into this world. In 2010 it was the reward of The Void Stares Back, a quest this world doesn't have yet, so for now nothing in the world gives it out.}}
 '''Korasi's sword''' is the sword of Commander Korasi, a Void Knight. It is a one-handed sword that needs 78 Attack and 78 Strength to wield. It can't be traded or alchemised.
 
-'''How to get it''': nothing in this world gives it out yet. It was the reward of The Void Stares Back, a quest this world doesn't have.
+'''How to get it''': you can't. In 2010's RuneScape it was the reward of The Void Stares Back, a quest that isn't in this world.
 
 {| class="wikitable"
 ! Stab !! Slash !! Crush !! Slash defence !! Strength !! Speed (ticks)

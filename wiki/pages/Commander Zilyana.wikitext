@@ -1,0 +1,45 @@
+'''Commander Zilyana''' is Saradomin's general in the [[God Wars Dungeon]], level 596 with 255 hitpoints. She drops the [[Saradomin sword]] and the [[Saradomin hilt]]. No other general attacks as often.
+
+== Getting there ==
+You need 70 Agility and, the first time, two [[rope]]s to climb down to Saradomin's camp. The way to the dungeon, the killcount for the door ({{World|task_size|40}} kills here) and the altar are on [[God Wars Dungeon]].
+
+== What to bring ==
+* Your strongest gear of any style: her defence is +100 against all of them.
+* More food than for the other generals, and [[Saradomin brew]]s.
+* Prayer potions or super restores.
+* A teleport.
+
+== Attacks ==
+{| class="wikitable"
+! Attack !! Max hit !! Who it hits !! What to do
+|-
+| Sword, 7 swings in 10 || 26 || Her target || [[Protect from Melee]] stops it
+|-
+| Lightning, 3 swings in 10 || 31 || Everyone within a few tiles of her || [[Protect from Magic]] stops it; standing back avoids it
+|}
+She attacks every 2 ticks ({{World|seconds|2}} seconds), but only once she is close enough to use her sword. She goes for whoever has done the most damage.
+
+== Bodyguards ==
+{| class="wikitable"
+! Bodyguard !! Attacks with !! Hitpoints
+|-
+| Starlight || Melee || 160
+|-
+| Growler || Magic || 146
+|-
+| Bree || Ranged || 162
+|}
+They have their own small chance at the general's armour and the godsword shards.
+
+== Strategy ==
+* Pray Protect from Melee when she is on you. It stops most of what she does.
+* Players she is not chasing should attack from several tiles away, out of the lightning.
+* Her hits are small but constant. Eat early.
+
+== Drops worth having ==
+{{Drop table|Commander Zilyana|Saradomin sword|Saradomin hilt|Godsword shard 1|Godsword shard 2|Godsword shard 3|Magic seed|Saradomin brew(3)|Coins}}
+
+== Private room ==
+Anyone can fight here for free in the public room, or pay 150,000 coins once for a private copy that friends join free. See [[Boss instances]].
+
+[[Category:Academy pages]] [[Category:Bosses]]

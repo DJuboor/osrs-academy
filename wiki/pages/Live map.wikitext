@@ -1,0 +1,10 @@
+The '''live map''' shows the world as it is played, in your browser: every player and monster moving, fighting and talking, five minutes behind. It is on the website at {{Site|map|the Map page}}, and you need no account to look.
+<!--also: Watch the world; Watch players; Spectate; Watch someone play; Online map; 3D map-->
+
+* Click a player to follow them and see their skills, worn items and backpack.
+* The [[Wilderness]] is never shown, and the five-minute delay means the map cannot be used to find somebody.
+* To show only your skills there, type '''/bankprivacy''' in the game (see [[Hiscores#Hiding your bank|Hiding your bank]]).
+* The pins on this wiki's coordinates open the map at that place.
+<!--ai-->To watch your own characters as they play, without the delay, use the [[Fleet view]].<!--/ai-->
+
+[[Category:Playing here]] [[Category:Academy pages]]

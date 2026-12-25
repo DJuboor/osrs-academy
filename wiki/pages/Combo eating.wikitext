@@ -1,4 +1,4 @@
-{{Academy note|Combo eating as this world's engine allows it, from its eating and drinking clocks. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|Combo eating in this world: what goes down in the same tick, and what has to wait. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 '''Combo eating''' is eating a piece of food, drinking a potion and eating a [[Cooked karambwan]] in the same [[game tick]], so that all three heal at once. It lets a player heal far more in one tick than a single bite does, which matters most in player-versus-player fights, where an opponent's next hits can take everything a single shark gives back.
 
 == The rules ==

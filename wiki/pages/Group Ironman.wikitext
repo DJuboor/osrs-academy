@@ -1,0 +1,43 @@
+'''Group Ironman''' is [[Ironman]] mode for two to five friends: you earn everything yourselves, but trade, share drops and share a 200-slot storage inside your group. It is chosen on [[Tutorial Island]] as a character is made, and cannot be joined later.
+<!--also: Group Iron Man; Group ironman mode; GIM; Ironman group; Group Ironmen; Play ironman with friends; Group storage; Shared bank; Shared storage; Group bank; Make an ironman group-->
+
+== Starting a group ==
+Everyone who will be in the group makes a new character<!--worlds--> on the same [[Worlds|world]]<!--/worlds--> and plays through Tutorial Island to the '''Magic Tutor''' at its end. Don't leave the island yet.
+# '''One player starts it.''' At the tutor pick '''I'd like to be an Iron Man''', '''Group Iron Man (2 to 5 players)''', then '''Start a new group''' and a name: up to 12 letters, numbers and spaces, not taken by another group.
+# '''Invite the others.''' Pick '''Invite a player''' and type each name, up to four.
+# '''Each of them accepts.''' At the tutor they pick '''Group Iron Man (2 to 5 players)''', then '''Accept an invitation''' and the group's name.
+# '''Check it''' with '''Who is in my group?''', then leave the island.
+A member who is still on the island can go on inviting until the group has five. Picking another mode before leaving the island leaves the group.
+
+'''This cannot be changed afterwards.''' Off the island a member stays in the group for good: Hans and the Lumbridge Guide neither remove nor change a Group Ironman's mode.
+
+== What you can do together ==
+{| class="wikitable"
+! !! With your group !! With anyone else
+|-
+| Trade || yes || no
+|-
+| Pick up drops || each other's || no
+|-
+| Loot from a monster || when only your group damaged it || no
+|-
+| Assist || yes || no
+|-
+| [[Grand Exchange]] || – || no (item sets excepted)
+|}
+Everything else follows the standard [[Ironman#The modes|ironman rules]].
+
+== Group storage ==
+The group shares a storage of 200 slots, open wherever you open your [[Bank|bank]]:
+* Press the group helm on the bank's row of tabs to switch to '''Group storage''', and again for '''My bank'''.
+* Every member can have it open at once, and each sees the others' deposits and withdrawals as they happen. If two of you take the last of something, the first gets it and the other is told "That item is gone."
+* Only tradeable items go in, and they cannot be rearranged.
+* '''Deposit inventory''', '''Deposit worn items''', the withdraw amounts and notes work as in your own bank. [[Bank#Bank presets|Presets]], tabs, placeholders, Sort and potion storage stay with your own bank.
+
+== Your name ==
+Group ironmen show a grey helm trimmed in blue in chat and on the right-click menu (see [[Name icons]]), and the [[Hiscores]] can list group ironmen alone.
+
+== For your AI ==
+<!--ai-->An AI you [[Connect your AI|connected]] can make a group from your own characters: <code>create_group</code> makes two to five of them at once, <code>group_ironman</code> shows the group and its storage, and <code>bank_deposit</code> and <code>bank_withdraw</code> use the storage with side ''group''.<!--/ai-->
+
+[[Category:Playing here]] [[Category:Academy pages]]

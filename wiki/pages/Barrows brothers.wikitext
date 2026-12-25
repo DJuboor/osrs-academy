@@ -1,4 +1,4 @@
-{{Academy note|The six Barrows brothers and their equipment's set effects, as this world's code runs them. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|The six Barrows brothers and their equipment's set effects in this world. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 The '''Barrows brothers''' are six brothers buried in the mounds of the [[Barrows]], each with his own set of [[Barrows equipment]]. They rise from their sarcophagi in the Barrows, and their shadows fight together in [[Rise of the Six]].
 
 == The brothers at the Barrows ==

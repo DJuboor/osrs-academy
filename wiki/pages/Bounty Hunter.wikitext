@@ -1,0 +1,61 @@
+'''Bounty Hunter''' is a player-versus-player minigame in three craters in the [[Wilderness]]. The game gives you one player to hunt, and someone else is hunting you. You win by killing your target and leaving with what they dropped. It is '''dangerous''': a death in a crater loses your items.
+
+== Which crater ==
+The entrances are near 3158, 3680, north-east of [[Edgeville]]. The land around them is not part of the Wilderness, so nobody can attack you while you get ready.
+{| class="wikitable"
+! Crater !! Combat level
+|-
+| Low || 3 to 55
+|-
+| Middle || 50 to 100
+|-
+| High || 95 and up
+|}
+An ironman can't enter, and no one can bring a follower.
+
+== Before you go in ==
+* You are '''skulled''' while you are inside, so you keep nothing if you die, or one item with [[Protect Item]] on. Take only what you can afford to lose.
+* You can't teleport out. The way out is an exit at the crater's edge.
+* You can't drop an item worth more than 1,000 coins.
+
+== How it works ==
+# Enter a crater and accept the warning. If anyone is in it already you go straight in; if it is empty you wait in a room until two players are there, and then {{World|duration|166}} more.
+# You land at a random place on the crater's edge. For the first 10 [[game tick]]s ({{World|duration|10}}) no one can attack you, unless you attack first.
+# The screen names your target and an arrow points at them. It is the free player closest to your combat level. When they die, leave or log out you get another.
+# Kill them and take their items. Your '''Hunter''' rating goes up by one.
+# Leave by an exit.
+
+The middle of each crater is multicombat. Near the edges it is single combat, though you can always attack your own target.
+
+=== Killing someone else ===
+Killing a player who isn't your target raises your '''Rogue''' rating instead, and gives you the pick-up penalty for 300 ticks ({{World|duration|300}}). If you pick anything up in that time, you can't leave, log out or use Protect Item for the next 300 ticks. Wait it out before you touch the loot if you want to get away.
+
+=== The skulls ===
+The colour of a player's skull shows what everything they carry and wear is worth:
+{| class="wikitable"
+! Skull !! Worth
+|-
+| Bronze || under 100,000
+|-
+| Iron || 100,000 to 500,000
+|-
+| Adamant || 500,000 to 1,100,000
+|-
+| Runite || 1,100,000 to 2,500,000
+|-
+| Dragon || 2,500,000 and up
+|}
+
+== Finding your target ==
+'''[[Bounty Locate]]''' (32 [[Magic]]; 1 air, 1 fire and 1 law rune) teleports you within a few steps of your target. If you have fought recently you run towards them instead. It doesn't work while you are frozen or stunned.
+
+== Bots and rewards ==
+* Where the world runs minigame bots, bots play in the craters. Any of them may attack you, whatever its level, as anyone in a crater may.
+* A bot you kill drops coins by its gear, some food and ammunition, and now and then a piece of its armour. See [[Minigames]].
+* The two scoreboards by the entrances list the ten best Hunters and Rogues.
+
+== See also ==
+* [[Bounty Hunter (historical)]]: the original game in 2009
+* [[Player killing]], [[Pure]], [[Skulled]]
+
+[[Category:Academy pages]] [[Category:Minigames]]

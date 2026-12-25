@@ -1,0 +1,27 @@
+'''Venom''' is a stronger [[poison]] that grows worse until you cure it. It comes from [[Zulrah]] and its snakelings, and players can use it against monsters with the weapons Zulrah drops.
+
+== What it does ==
+* The first hit is 6, and each one after it is 2 more, up to 20. They come every 30 ticks ({{World|duration|30}} here).
+* It never wears off by itself. It ends when you cure it or die.
+* It replaces any poison you already have.
+
+== Curing it ==
+{| class="wikitable"
+! Cure !! What it does
+|-
+| Anti-venom || Cures venom and poison. No venom for 45 seconds, no poison for 12 minutes.
+|-
+| Anti-venom+ || Cures venom and poison. No venom for 3.6 minutes, no poison for 15 minutes.
+|-
+| Any [[antipoison]] || Ends the venom you have, in place of its next hit. It does not stop you being envenomed again.
+|}
+A charged '''serpentine helm''' keeps venom and poison off for as long as you wear it.
+
+[[Herblore]] makes both potions: 5 [[Zulrah's scales]] a dose on an [[antipoison++]] for anti-venom (level 87), and a [[torstol]] on an anti-venom(4) for anti-venom+ (level 94).
+
+== Using it ==
+* The [[toxic blowpipe]] and the trident of the swamp envenom a monster on 1 hit in 4, or on every hit while you wear a charged serpentine helm.
+* With any other weapon the helm envenoms on 1 hit in 6, or 1 in 2 with a poisoned weapon or ammunition.
+* A monster that can't be poisoned can't be envenomed either.
+
+[[Category:Academy pages]] [[Category:Combat]]

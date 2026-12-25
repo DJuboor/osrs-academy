@@ -7,7 +7,7 @@
 * Bring a [[machete]] (60 coins at [[Jiminua's Jungle Store]]), antipoison, food and decent armour against magic.
 
 == Hacking the jungle ==
-Each jungle is cut in four sections; when the last falls you get a thatch spar, the Woodcutting XP and the favour, and the stub grows back in about 90 seconds. A missed swing gives {{XP here|1}}.
+Each jungle is cut in four sections; when the last falls you get a thatch spar, the Woodcutting XP and the favour, and the stub grows back in {{World|duration|150}}. A missed swing gives {{XP here|1}}.
 {| class="wikitable"
 ! Jungle !! Woodcutting !! XP !! Spar !! Favour
 |-
@@ -44,7 +44,7 @@ Every swing raises the chance of an event (up to 7 in 101 per tick); it resets o
 |-
 | Broodoo victim (yellow) || 2 || 3% || Hurt by Relicym's balm or sanfew serum
 |}
-Whoever kills a creature gets its favour. Unfought creatures leave after a while; broodoo victims linger up to 50 minutes.
+Whoever kills a creature gets its favour. Unfought creatures leave after a while; broodoo victims linger up to {{World|duration|5000}}.
 
 '''Broodoo victims''' take at most 3 from ordinary hits and now and then drain a combat stat with their magic. Use the right item on one instead: food (fruit and vegetables hit hardest, 10-35) gives Cooking XP of twice the damage; antipoison (up to 20), superantipoison or sanfew (30), antipoison+ (40) or antipoison++ (50) on the green one and Relicym's balm or sanfew (up to 30) on the yellow one give Herblore XP of twice the damage after [[Druidic Ritual]]. Each drops its [[tribal mask]]: a hammer on a mask with two snakeskins and eight nails makes a broodoo shield at Crafting 35. Insect repellent on a mosquito daze it.
 
@@ -63,7 +63,7 @@ Use a machete and spars on the rotten village fence (''Repair''), or a finished 
 |}
 
 == Favour and trading sticks ==
-Favour runs from 0 to 100% and shows while you are in the village. Tell a villager ''"I've been doing some work around the village"'' (or just talk to one holding trading sticks) and they pay ten sticks for every 1% of favour, up to 10% at a time, 2% more for each piece of the villager outfit you wear. A villager who has paid you has no sticks for you again for 15 to 18 minutes of play; one holding sticks for you has them in hand.
+Favour runs from 0 to 100% and shows while you are in the village. Tell a villager ''"I've been doing some work around the village"'' (or just talk to one holding trading sticks) and they pay ten sticks for every 1% of favour, up to 10% at a time, 2% more for each piece of the villager outfit you wear. A villager who has paid you has no sticks for you again for {{World|duration|1500}} to {{World|duration|1800}} of play; one holding sticks for you has them in hand.
 * Nobody pays until you have mended the fence once, and the first payment must come from Murcaily.
 * Nobody pays while you wear a tribal mask (they take you for a broodoo), nor in [[My Arm's Big Adventure]] between asking Murcaily for hardy gout tubers and getting them.
 * The ten who pay: Murcaily, Gabooty, Sharimika, Mamma Bufetta and Layleen (the house before the statue), Karaday, Safta Doc (by the anvil), Fanellaman (the west beach), Jagbakoba (by the fires to the south) and Rionasta.
