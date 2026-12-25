@@ -122,7 +122,6 @@ class BAPenanceBehavior : NPCBehavior(*(BarbAssault.FIGHTERS + BarbAssault.RANGE
                         else -> -1
                     }
                 }
-                else -> -1
             }
         }
     }

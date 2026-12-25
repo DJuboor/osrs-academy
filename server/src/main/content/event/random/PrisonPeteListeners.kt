@@ -79,7 +79,6 @@ class PrisonPeteListeners : InteractionListener, InterfaceListener, MapArea {
         }
     }
 
-    var count = 1
     override fun defineListeners()  {
 
         /**

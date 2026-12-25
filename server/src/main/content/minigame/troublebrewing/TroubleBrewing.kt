@@ -11,7 +11,6 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
-import core.game.world.repository.Repository
 import core.game.world.update.flag.context.Animation
 import kotlin.random.Random
 
@@ -94,7 +93,6 @@ object TroubleBrewing {
     const val BRIDGE_RED = 15855
     const val BRIDGE_BLUE = 15881
     const val RED_FLOWER_PATCH = 15846
-    const val BLUE_FLOWER_PATCH = 15872
     val LADDERS_UP = intArrayOf(15896, 15899)
     val LADDERS_DOWN = intArrayOf(15898, 15901)
     val BOILERS = (15903..15914).toList().toIntArray()
@@ -110,7 +108,6 @@ object TroubleBrewing {
     const val SWEETGRUB_MOUND = 15946
     const val SWEETGRUB_MOUND_EMPTY = 15947
     val JUNGLE_TREES = intArrayOf(15948, 15951, 15954)
-    const val BITTERNUT_TREE = 15961
     const val SCRAPEY_TREE = 15970
     const val SCRAPEY_STUMP = 15971
     const val KETTLE = 15983
@@ -256,7 +253,6 @@ object TroubleBrewing {
         var rumXp = 0.0
         val given = IntArray(Ingredient.values().size) // what this player put in and has not yet spent on a bottle
         var half = false
-        var joinedAt = 0
     }
 
     val stills = mapOf(Team.RED to Still(), Team.BLUE to Still())
@@ -327,7 +323,7 @@ object TroubleBrewing {
 
     private fun enterGame(p: Player, team: Team, half: Boolean) {
         waiting.values.forEach { it.remove(p) }
-        crews[p] = Crew(team).also { it.half = half; it.joinedAt = elapsed }
+        crews[p] = Crew(team).also { it.half = half }
         p.properties.isSafeZone = true
         teleport(p, team.spawn)
         openOverlay(p, OVERLAY)
@@ -608,8 +604,6 @@ object TroubleBrewing {
         closeInterface(p)
         return true
     }
-
-    val TOOLS = listOf(BUCKET, BOWL, TINDERBOX, KNIFE, BRONZE_AXE, UNLIT_TORCH, RAT_MEAT, PIPE_SECTION, LUMBER_PATCH, BRIDGE_SECTION)
 
     /** The tool bench: anything a crew needs, and the still's stock of spare parts. */
     fun takeTool(p: Player, item: Int): Boolean {
@@ -1046,6 +1040,4 @@ object TroubleBrewing {
         addItemOrDrop(p, content.clue.ClueScrollPlugin.getClue(content.clue.ClueLevel.MEDIUM).id)
         return true
     }
-
-    fun everyone(): List<Player> = Repository.players.filter { teamOf(it) != null || waitingTeamOf(it) != null }
 }

@@ -43,7 +43,6 @@ object RoguesDen {
 
     /** The lobby side of the doorway, where every run ends, and the first tile inside. */
     val START: Location = Location(3056, 4990, 1)
-    val INSIDE: Location = Location(3056, 4992, 1)
     val SAFE_ROOM = 3010..3022 to 5041..5054
     /** The door north of the safes that never opens. */
     val SEALED_DOOR: Location = Location(3021, 5055, 1)
@@ -142,9 +141,6 @@ object RoguesDen {
     fun setPendingCrates(player: Player, n: Int) {
         if (n <= 0) player.removeAttribute("roguesden:crates") else player.setAttribute("/save:roguesden:crates", n)
     }
-
-    fun meetsLevels(player: Player): Boolean =
-        player.skills.getStaticLevel(Skills.THIEVING) >= 50 && player.skills.getStaticLevel(Skills.AGILITY) >= 50
 
     /** The skill Brian tells the player to train, or null when both are 50. */
     fun missingSkill(player: Player): String? = when {

@@ -164,7 +164,6 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
         lodestones += listOf(IDLE, IDLE + 1).mapNotNull { id -> FurnishedBosses.find(this, listOf(id)).firstOrNull()?.location }
     }
 
-    fun lodestone(i: Int): Location = lodestones[i]
     fun lodestones(): List<Location> = lodestones
 
     override fun hit(state: BattleState) {

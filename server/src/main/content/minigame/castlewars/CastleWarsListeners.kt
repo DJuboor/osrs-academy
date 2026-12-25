@@ -665,8 +665,6 @@ class CastleWarsListeners : InteractionListener {
         return listOf(stair.location)
     }
 
-    private fun playing(team: CastleWarsTeam, action: (Player) -> Unit) = CastleWarsGame.playing.getValue(team).forEach(action)
-
     // ---- the flags ------------------------------------------------------------------------------------------------
 
     private fun defineFlags() {

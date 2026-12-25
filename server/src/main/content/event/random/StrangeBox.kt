@@ -101,7 +101,7 @@ object StrangeBox {
         }
     }
 
-    private class Puzzle(val model: Int, val askShape: Boolean, val target: String, val options: List<String>, val answer: Int)
+    private class Puzzle(val model: Int, val target: String, val options: List<String>, val answer: Int)
 
     private fun newPuzzle(): Puzzle {
         val model = FACES.indices.random()
@@ -111,7 +111,7 @@ object StrangeBox {
         val options = if (askShape) faces.map { it.key }.shuffled() else faces.map { it.value.toString() }.shuffled()
         val right = if (askShape) pick.key else pick.value.toString()
         val target = if (askShape) "Which shape has the number ${pick.value}?" else "Which number is in the ${pick.key.lowercase()}?"
-        return Puzzle(model, askShape, target, options, options.indexOf(right))
+        return Puzzle(model, target, options, options.indexOf(right))
     }
 
     fun open(player: Player) {

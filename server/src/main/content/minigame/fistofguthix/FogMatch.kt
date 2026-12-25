@@ -44,7 +44,6 @@ class FogMatch(val first: Player, val second: Player, roundLength: Int? = null, 
     /** players who have had their turn as the hunted */
     private val turns = HashSet<Player>()
     var packets = 0
-    var lastPacket = 0
     var sincePacket = 0; private set
     /** a round's length and a stall's, in ticks: the game's minutes at this world's tick, or what an RL task fixes (platform.rl.Fog: 2009's 0.6 s tick) */
     val roundLen = roundLength ?: (FogRules.ROUND_MINUTES * ticksPerMinute)
@@ -89,7 +88,7 @@ class FogMatch(val first: Player, val second: Player, roundLength: Int? = null, 
         hunted = huntedPlayer
         hunter = opponent(huntedPlayer)
         turns.add(hunted)
-        packets = 0; lastPacket = 0; sincePacket = 0; houseHurt = 0
+        packets = 0; sincePacket = 0; houseHurt = 0
         leftHouse.clear()
         val pair = Fog.DISPENSERS.random()
         val (a, b) = if (RandomFunction.random(2) == 0) pair else pair.second to pair.first
@@ -159,7 +158,6 @@ class FogMatch(val first: Player, val second: Player, roundLength: Int? = null, 
     fun packet() {
         if (phase != Phase.PLAYING || !holdsStone(hunted) || inHouse(hunted)) return
         val gained = FogRules.packet(Fog.distance(hunted.location))
-        lastPacket = gained
         packets++
         charges[hunted] = (charges(hunted) + gained).coerceAtMost(FogRules.MAX_CHARGES)
         drain(hunted, gained)

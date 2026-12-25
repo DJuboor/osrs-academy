@@ -97,7 +97,6 @@ object Bosses {
         Boss.HOPE_DEVOURER -> HopeDevourer(npc)
         Boss.WORLD_GORGER_SHUKARHAZH -> WorldGorger(npc)
         Boss.KALGER_THE_WARMONGER -> KalGer(npc)
-        else -> null
     }
 
     fun anim(id601: Int) = Animation(Dg.seq(id601))

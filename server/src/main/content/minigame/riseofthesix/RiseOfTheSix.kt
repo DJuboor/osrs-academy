@@ -200,8 +200,6 @@ object RiseOfTheSix {
 
     /** Above, by the well. */
     @JvmField val OUTSIDE: Location = Location.create(3541, 3307, 0)
-    private const val BASE_X = 1920
-    private const val BASE_Y = 2304
     private const val REALM_DY = 64
     private const val RIFT_X = 42
     /** The chasm down the middle (local x), all blocked: nothing of the fight lands in it. */
