@@ -320,9 +320,10 @@ class SeasonListener : LoginListener, TickListener, StartupListener, Commands {
         }
         player.hook(Event.XpGained, Seasons.xpHook)
         val season = Seasons.active() ?: return
+        val moved = platform.relay.Passage.mutes(player) // come from another server as they play: no login of theirs
         arrived(player) {
             if (!Seasons.person(player)) return@arrived
-            Seasons.greet(player, season)
+            if (!moved) Seasons.greet(player, season)
             Seasons.unlockSet(player, season)
         }
     }

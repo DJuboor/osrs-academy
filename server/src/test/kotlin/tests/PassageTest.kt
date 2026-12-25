@@ -216,6 +216,21 @@ class PassageTest {
         }
     }
 
+    /** The season's line is a login's, sent a tick after it: one who came from another server logged in on none. */
+    @Test fun theSeasonsLineIsNotSaidAgain() {
+        val season = content.event.holiday.SeasonListener(); val on = core.ServerConstants.HOLIDAY_SEASONS
+        fun greeted(p: Player): Boolean { TestUtils.advanceTicks(3, false); PacketWriteQueue.flush(); return (p.session as MockSession).getPacketsWithOpcode(70).any { "Happy Holidays" in String(it, Charsets.ISO_8859_1) } }
+        core.ServerConstants.HOLIDAY_SEASONS = true
+        core.game.worldevents.holiday.HolidayRandoms.force(content.event.holiday.Holiday.Season.CHRISTMAS)
+        GameWorld.loginListeners.add(season)
+        try {
+            val p = player("pass_season").also { it.setAttribute("tutorial:complete", true) }
+            season.login(p)
+            assertTrue(greeted(p), "a login is greeted")
+            assertFalse(greeted(move(p).single()), "a move is not")
+        } finally { GameWorld.loginListeners.remove(season); core.game.worldevents.holiday.HolidayRandoms.force(null); core.ServerConstants.HOLIDAY_SEASONS = on }
+    }
+
     @Test fun aBotThereMakesRoomForTheOneWhoseNumberItHas() {
         val p = player("pass_number")
         val st = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject
