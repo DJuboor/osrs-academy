@@ -857,7 +857,8 @@ class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
     /** His shove or his spikes in place of an orb, if it is time for one: whether he did either. */
     private fun special(): Boolean {
         val now = getWorldTicks()
-        if (now >= waitTill && RandomFunction.random(backsIn()) == 0 && party().any { Bosses.gap(npc, it.location) <= 2 }) backing = (1..3).random()
+        // a fight's pulse runs before his tick: his first swing at who comes back is thrown before the wait is counted
+        if (!left && now >= waitTill && RandomFunction.random(backsIn()) == 0 && party().any { Bosses.gap(npc, it.location) <= 2 }) backing = (1..3).random()
         if (now >= shoveAt && party().any { canPush(it) }) { shoveAt = now + SHOVE.random(); shove() }
         else if (RandomFunction.random(SPIKES_IN) == 0) volley()
         else return false

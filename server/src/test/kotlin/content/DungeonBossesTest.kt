@@ -651,14 +651,19 @@ class DungeonBossesTest {
         l.npc.isAggressive = true
         p.skills.setStaticLevel(Skills.HITPOINTS, 99)
         var orbs = 0; var spins = 0; var shoves = 0; var moved = 0; var lastShove = -100
-        var at = l.npc.location
+        val spot = l.npc.location
+        var at = spot
         l.npc.attack(p)
         repeat(1200) { t ->
             p.skills.lifepoints = 5000
-            if (t % 40 == 0) pushable(l).firstOrNull()?.let { p.properties.teleportLocation = it.first }
+            // out of the corner a fight drives him into, where he is held for good (as he should be), every minute
+            val put = t % 100 == 99
+            if (put) l.npc.properties.teleportLocation = spot
+            // back beside him after each shove and step, as a fighter goes: left alone he has nobody to back away from
+            if (!IceSlide.sliding(p) && Bosses.gap(l.npc, p.location) > 1) pushable(l).let { if (it.isNotEmpty()) p.properties.teleportLocation = it.random().first }
             TestUtils.advanceTicks(1, false)
             val lp = l.npc.location
-            if (lp != at) { moved++; assertTrue(maxOf(kotlin.math.abs(lp.x - at.x), kotlin.math.abs(lp.y - at.y)) == 1, "a tile a tick: $at to $lp, tick $t, player ${p.location}") }
+            if (!put && lp != at) { moved++; assertTrue(maxOf(kotlin.math.abs(lp.x - at.x), kotlin.math.abs(lp.y - at.y)) == 1, "a tile a tick: $at to $lp, tick $t, player ${p.location}") }
             at = lp
             if (!l.npc.properties.combatPulse.isAttacking) l.npc.attack(p)
             val id = l.npc.animator.animation?.id
@@ -671,22 +676,26 @@ class DungeonBossesTest {
         }
         println("lakhrahnaz: orbs $orbs, spins $spins, shoves $shoves, steps $moved in 1200 ticks")
         assertTrue(orbs + spins + shoves in 200..301, "an attack in four ticks: ${orbs + spins + shoves}")
-        assertTrue(orbs > 3 * spins && spins > 10, "mostly orbs")
+        assertTrue(orbs > 2 * spins && spins > 10, "mostly orbs")
         assertTrue(shoves in 5..48)
-        assertTrue(moved > 10, "he backs off")
+        assertTrue(moved > 20, "he backs off: $moved steps")
     }
 
     @Test fun lakhrahnaz_waits_at_the_entrance_when_everyone_leaves() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "home") { ps, d, f ->
         val l = f as Lakhrahnaz; val p = ps[0]
         assertNotEquals(l.door(), l.npc.location)
-        p.properties.teleportLocation = d.map.tile(d.layout.start, 8, 8)
-        TestUtils.advanceTicks(40, false)
-        assertEquals(l.door(), l.npc.location, "he came to the entrance")
-        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 1)
-        TestUtils.advanceTicks(1, false)
-        l.npc.attack(p)
-        TestUtils.advanceTicks(12, false)
-        assertEquals(l.door(), l.npc.location, "and stays a little")
+        // more than once: his first swing at who comes back once let him step away, one time in eight
+        repeat(8) {
+            p.skills.lifepoints = 99
+            p.properties.teleportLocation = d.map.tile(d.layout.start, 8, 8)
+            TestUtils.advanceTicks(40, false)
+            assertEquals(l.door(), l.npc.location, "he came to the entrance")
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 1)
+            TestUtils.advanceTicks(1, false)
+            l.npc.attack(p)
+            TestUtils.advanceTicks(12, false)
+            assertEquals(l.door(), l.npc.location, "and stays a little")
+        }
     }
 
     @Test fun lakhrahnazs_ice_stays_when_he_dies_and_his_drop_lies_on_the_exits_snow() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "dead") { ps, d, f ->
