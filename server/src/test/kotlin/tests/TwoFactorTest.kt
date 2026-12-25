@@ -111,6 +111,57 @@ class TwoFactorTest {
         assertEquals("12345678901234567890", String(unbase32(TwoFactor.base32(secret))))
     }
 
+    /** A passkey: a key pair, and what a browser and a device say for it. */
+    private class Device(val site: String = "https://example.org", val host: String = "example.org") {
+        val pair = java.security.KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()!!
+        val id = platform.accounts.Passkeys.text(ByteArray(16) { it.toByte() })
+        fun client(type: String, challenge: Any?) = """{"type":"$type","challenge":"$challenge","origin":"$site","crossOrigin":false}""".toByteArray()
+        fun data(flags: Int = 0x05, uses: Int = 0) = java.security.MessageDigest.getInstance("SHA-256").digest(host.toByteArray()) + byteArrayOf(flags.toByte(), 0, 0, 0, uses.toByte())
+        fun made(challenge: Any?) = arrayOf<Pair<String, Any?>>("site" to "https://example.org", "device" to "Safari on a Mac", "id" to id, "client" to text(client("webauthn.create", challenge)), "data" to text(data(0x45)), "key" to text(pair.public.encoded))
+        fun signed(challenge: Any?, data: ByteArray = data()): Map<String, Any?> {
+            val said = client("webauthn.get", challenge)
+            val signature = java.security.Signature.getInstance("SHA256withECDSA").run { initSign(pair.private); update(data); update(java.security.MessageDigest.getInstance("SHA-256").digest(said)); sign() }
+            return mapOf("site" to "https://example.org", "id" to id, "client" to text(said), "data" to text(data), "signature" to text(signature))
+        }
+        private fun text(b: ByteArray) = platform.accounts.Passkeys.text(b)
+    }
+
+    private fun asked() = Staff.enter("passkey_ask", mapOf("site" to "https://example.org"), "203.0.113.9").second["challenge"]
+    private fun enter(answer: Map<String, Any?>) = Staff.enter("passkey_login", answer, "203.0.113.9")
+
+    /** A passkey is added past a fresh code, and signs in alone; a challenge works once, and a copy, another site's or one
+     *  whose holder was not checked never does. */
+    @Test fun aPasskeySignsInInPlaceOfThePasswordAndTheCode() {
+        val mod = account("moddy", 1); val session = signIn(mod); val device = Device()
+        assertEquals(400, act(mod, session, "passkey_begin", "site" to "https://example.org").first, "two-factor comes first")
+        enrol(mod, session)
+        now += 11 * 60_000L
+        assertEquals("fresh", act(mod, session, "passkey_begin", "site" to "https://example.org").second["error"], "an old sign-in gives a code again")
+        val begun = act(mod, session, "passkey_begin", "site" to "https://example.org", "code" to code(mod))
+        assertEquals(200, begun.first, begun.toString())
+        val made = device.made(begun.second["challenge"])
+        assertEquals(200, act(mod, session, "passkey_add", *made).first)
+        assertEquals(400, act(mod, session, "passkey_add", *made).first, "a challenge works once")
+
+        val answer = device.signed(asked())
+        val entered = enter(answer)
+        assertEquals(200, entered.first, entered.toString())
+        assertEquals(200, act(mod, entered.second["session"] as String, "me").first, "no code asked")
+        assertEquals(401, enter(answer).first, "the same answer again")
+        assertEquals(401, enter(device.signed(asked(), device.data(flags = 0x01))).first, "its holder was not checked")
+        assertEquals(401, enter(device.signed(begun.second["challenge"])).first, "a challenge for something else")
+        assertEquals(401, enter(device.signed(asked()) + ("site" to "https://other.org")).first, "another site's")
+        assertEquals(401, enter(Device().signed(asked())).first, "another key under its id")
+        assertEquals(401, enter(Device("https://example.org.evil.net").signed(asked())).first)
+        assertEquals(200, enter(device.signed(asked(), device.data(uses = 5))).first)
+        assertEquals(401, enter(device.signed(asked(), device.data(uses = 5))).first, "a device that counts never repeats")
+        store.getAccountInfo(mod).let { it.rights = 0; store.update(it) }
+        assertEquals(401, enter(device.signed(asked(), device.data(uses = 6))).first, "staff no more")
+        store.getAccountInfo(mod).let { it.rights = 1; store.update(it) }
+        TwoFactor.reset(mod)
+        assertEquals(0, platform.accounts.Passkeys.list(mod).size, "a reset takes the passkeys too")
+    }
+
     /** The secret is said once, kept encrypted, and from then a sign-in is answered nothing until it gives a code, each code once. */
     @Test fun onceOnASignInIsAnsweredNothingWithoutItsCode() {
         val mod = account("moddy", 1); val rude = account("rude")

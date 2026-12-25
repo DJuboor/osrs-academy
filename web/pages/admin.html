@@ -2,6 +2,7 @@
   <h1>Staff</h1>
   <p>For the worlds' owners, administrators and moderators. <a href="/account?next=/admin">Sign in</a> with your game account.</p>
   <p class="msg" id="staff-out-msg" role="status" aria-live="polite"></p>
+  <p class="row" id="pk-in" hidden><button type="button" class="btn big primary" id="pk-enter">Sign in with a passkey</button></p>
   <form id="staff-code" class="account-form" novalidate hidden>
     <label for="code">Two-factor code</label>
     <input id="code" name="code" maxlength="11" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required aria-describedby="code-hint">
@@ -346,7 +347,7 @@
   <div data-pane="security" hidden>
     <h1>Security</h1>
     <p id="tf-state"></p>
-    <p class="hint">A code from an authenticator app at each sign-in here, and once on each new computer in the game and on the Account page. An owner or an administrator must have it on while anyone else is staff; an owner turns it on before making a second person staff.</p>
+    <p class="hint">A code from an authenticator app at each sign-in here without a passkey, and once on each new computer in the game and on the Account page. An owner or an administrator must have it on while anyone else is staff; an owner turns it on before making a second person staff.</p>
     <p class="row" id="tf-start" hidden><button class="btn primary" type="button" id="tf-begin">Turn two-factor on</button></p>
     <div id="tf-setup" hidden>
       <h2>1. Add key to app</h2>
@@ -368,6 +369,18 @@
       <p class="row"><button type="button" class="copy" data-copy-from="tf-codes">Copy</button></p>
     </div>
     <p class="msg" id="tf-msg" role="status" aria-live="polite"></p>
+    <div id="pk" hidden>
+      <h2>Passkeys</h2>
+      <p class="hint">A passkey signs you in here with your fingerprint, face or device PIN, in place of your password and code.</p>
+      <ul id="pk-list"></ul>
+      <form id="pk-add" class="admin-form" novalidate>
+        <div class="admin-row">
+          <label id="pk-code" hidden>Two-factor code<input name="code" maxlength="11" inputmode="numeric" autocomplete="one-time-code"></label>
+          <button class="btn primary" type="submit">Add a passkey</button>
+        </div>
+      </form>
+      <p class="msg" id="pk-msg" role="status" aria-live="polite"></p>
+    </div>
   </div>
   </div>
 </section>

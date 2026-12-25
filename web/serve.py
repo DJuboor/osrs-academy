@@ -125,6 +125,8 @@ STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "rep
          # accounts (a lookup, a reset link to its confirmed email, deletion on request), the list of controls, two-factor
          "account": ("target",), "reset": ("target", "reason"), "delete": ("target", "confirm", "reason"), "controls": (),
          "verify": ("code",), "totp_begin": (), "totp_confirm": ("code",),
+         # passkeys: adding and removing one, and signing in with one (PASSKEY_ENTER, asked before there is a sign-in)
+         "passkey_begin": ("code",), "passkey_add": ("id", "client", "data", "key"), "passkey_remove": ("target",), "passkey_ask": (), "passkey_login": ("id", "client", "data", "signature"),
          # the Worlds page: the host agent's operation, asked of the agent once the world says the owner may
          "capacity": ("op", "target", "role", "preset"), "bugreports": ("handled",), "bugreport": ("target",), "bugreport_zip": ("target",), "bugreport_done": ("target", "open"),
          # the Players, Bot watch, Gold and Economy tabs (platform.live.StaffTools, where the world has them on)
@@ -133,7 +135,8 @@ STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "rep
          "twofactor_reset": ("target", "reason"), "delete_character": ("target", "confirm", "reason"), "botwatch": (), "botflag": ("id", "verdict", "reason"),
          "gold": ("days", "kind", "least"), "economy": ("days",), "tool_settings": (), "tool_save": ("settings",)}
 # the staff actions about an account, the sign-in itself or the host: asked of the account home, whatever world the portal shows
-STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm", "capacity"}
+STAFF_HOME = {"account", "reset", "delete", "verify", "totp_begin", "totp_confirm", "capacity", "passkey_begin", "passkey_add", "passkey_remove", "passkey_ask", "passkey_login"}
+PASSKEY_ENTER = {"passkey_ask", "passkey_login"}
 # what the host agent takes (deploy/host/hostagent.py checks them again): its operations, an added world's name, a role or preset
 CAPACITY_OPS = ("list", "add", "stop", "start", "remove")
 ADDED_WORLD, WORD = re.compile(r"[a-z]{1,16}[0-9]{1,3}"), re.compile(r"[a-z]{1,16}")
@@ -961,15 +964,16 @@ class Site:
             d["qr"] = qr.svg(str(d.get("uri") or "").split("&algorithm=")[0])
         return (200, {"ok": True}) if action == "forgot" and status == 200 else (status, d)
 
-    def staff(self, action: str, b: dict, address: str, session: str) -> tuple[int, dict]:
+    def staff(self, action: str, b: dict, address: str, session: str, device: str = "") -> tuple[int, dict]:
         """A staff portal action, asked of the world `world` names (a listed one; else the account home) with the
         sign-in's session and the visitor's address. Only the action's fields go, each a plain value: text (cut to 255),
         a number, true/false, or a dial table of those. `me` also lists the worlds the portal can pick. An account's
         actions and two-factor's go to the account home ([STAFF_HOME]); a reset link the world wants mailed is sent from
-        here and never reaches the page."""
+        here and never reaches the page. A passkey's actions carry this site's own address, the one a passkey answers for,
+        and [device], what a new one is listed as; signing in with one takes no session and answers one."""
         if not self.token or not self.signup_url:
             return 503, {"error": "closed"}
-        if not session:
+        if not session and action not in PASSKEY_ENTER:
             return 401, {"error": "session"}
         if not self.staffing.allow(address):
             return 429, {"error": "limit"}
@@ -984,13 +988,15 @@ class Site:
             if isinstance(v, (bool, int, float)):
                 return v
             if isinstance(v, str):
-                return v[:255]
+                return v[:2048 if action.startswith("passkey_") else 255]
             if isinstance(v, dict):
                 return {str(k)[:64]: x for k, x in list(v.items())[:200] if isinstance(x, (bool, int, float))}
             return None
         world = self.worlds.get(b.get("world")) if isinstance(b.get("world"), int) else None
         url = world["url"] if world and action not in STAFF_HOME else self.signup_url
         body = {k: plain(b[k]) for k in STAFF[action] if k in b}
+        if action.startswith("passkey_"):
+            body.update(site=self.site_url, device=device)
         try:
             status, d = self.fetch(f"{url}/api/staff/{action}", {"X-Signup-Token": self.token, "Content-Type": "application/json"},
                                    json.dumps({**body, "session": session[:64], "address": address}).encode())
@@ -2129,6 +2135,15 @@ class Handler(BaseHTTPRequestHandler):
             cookies = self.session_cookies("", "")
         if computer:
             cookies.append(f"{COMPUTER_COOKIE}={computer}; Path=/; Max-Age={COMPUTER_AGE}; HttpOnly; SameSite=Lax{self.secure()}")
+        self.answer(status, d, cookies)
+
+    def staff(self, action: str, b: dict) -> None:
+        """A staff portal action, with the sign-in's cookie; signing in with a passkey sets it as a login does."""
+        status, d = self.site.staff(action, b, self.address(), self.cookies().get(SESSION_COOKIE, ""), browser(self.headers.get("User-Agent") or ""))
+        session = d.pop("session", None)
+        self.answer(status, d, self.session_cookies(str(session), str(d.get("name") or "")) if session else [])
+
+    def answer(self, status: int, d: dict, cookies: list[str]) -> None:
         body = json.dumps(d).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -2291,7 +2306,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 b = json.loads(self.rfile.read(n))
                 if staff:
-                    return self.json(*self.site.staff(staff, b, self.address(), self.cookies().get(SESSION_COOKIE, ""))) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
+                    return self.staff(staff, b) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
                 if action:
                     return self.account(action, b) if isinstance(b, dict) else self.json(400, {"error": "bad request"})
                 name, password, email, turnstile = str(b["name"]), str(b["password"]), str(b.get("email") or ""), str(b.get("turnstile") or "")

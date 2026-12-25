@@ -456,6 +456,9 @@ echo "UPDATE members a JOIN members b ON b.username = '<new>' SET a.password = b
 The apps' keys are encrypted under the host's `SIGNUP_TOKEN` (`secrets.env`): a new token makes every app's codes wrong
 (recovery codes still work), so keep it through a move or a restore.
 
+Staff may add passkeys at /admin's Security tab: one signs in to the website in place of the password and the code. It answers
+for the config's `domain` only, so changing that address means adding them again. Resetting two-factor removes them.
+
 `just mod twofactor_staff on` requires it of every staff account. It is off unless turned on, refuses while a staff
 account lacks it (and names them), and once on: nobody is made staff without it, staff cannot turn it off, and one
 without it (the operator turned it off, or the config named a new owner) signs in on the Account page and the staff
