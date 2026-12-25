@@ -72,12 +72,18 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
             if (platform.accounts.WatchTokens.known(info.password)) {
                 val until = platform.accounts.WatchTokens.until(info.username, info.password).takeIf { info.opcode == platform.live.Watch.LOGIN }
                 if (until == null) session.write(AuthResponse.InvalidCredentials)
-                else platform.live.Watch.login(session, info, 0, until)
+                else {
+                    LoginGuard.tokenHeld(info.username, session.address)
+                    platform.live.Watch.login(session, info, 0, until)
+                }
                 return
             }
             val (authResponse, accountInfo) = GameWorld.authenticator.checkLogin(info.username, info.password)
             if (authResponse == AuthResponse.InvalidCredentials) LoginGuard.wrong.wrong(LoginGuard.net(session.address))
-            if (accountInfo != null) LoginGuard.succeeded(info.username, session.address) // the password was right
+            if (accountInfo != null) { // the password was right
+                if (platform.accounts.LoginTokens.looksLike(info.password)) LoginGuard.tokenHeld(info.username, session.address)
+                LoginGuard.succeeded(info.username, session.address)
+            }
             if (authResponse != AuthResponse.Success || accountInfo == null) {
                 session.write(authResponse)
                 return

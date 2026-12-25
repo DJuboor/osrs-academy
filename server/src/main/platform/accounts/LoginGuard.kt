@@ -90,6 +90,17 @@ object LoginGuard {
         } else if (tries.blocked(a)) false else { tries.wrong(a); true }
     }
 
+    /**
+     * [account]'s token was right from [address]: the check [mayTry] counted was no guess and cost no hash, so it is taken
+     * back. A client that watches a character logs in with its token every five seconds until the character is in the
+     * world, and spent the account's own checks at home in five minutes: its player was then refused.
+     */
+    fun tokenHeld(account: String, address: String) {
+        val a = key(account)
+        val at = net(address)
+        if (at in known[a].orEmpty()) ownTries.right("$a@$at") else tries.right(a)
+    }
+
     /** [account] logged in from [address] with its password: that address keeps a budget of its own ([mayTry]). */
     fun succeeded(account: String, address: String) {
         val at = net(address)

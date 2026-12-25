@@ -62,6 +62,21 @@ class LoginGuardTest {
         } finally { LoginGuard.tries = was }
     }
 
+    /** A client watching a character who is away logs in with its token every five seconds: none of those is a guess, so its
+     *  player still gets in; a password's checks, and a stranger's, count as before. */
+    @Test fun aRightTokenSpendsNoneOfTheAccountsChecks() {
+        val home = "203.0.113.70"
+        for (n in 0 until 3 * LoginGuard.PER_KNOWN_ADDRESS) {
+            assertTrue(LoginGuard.mayTry("watched one", home), "try ${n + 1}")
+            LoginGuard.tokenHeld("watched one", home)
+            LoginGuard.succeeded("watched one", home)
+        }
+        repeat(LoginGuard.PER_KNOWN_ADDRESS) { assertTrue(LoginGuard.mayTry("watched one", home), "password ${it + 1}") }
+        assertFalse(LoginGuard.mayTry("watched one", home), "guesses at home are still held back")
+        repeat(LoginGuard.PER_ACCOUNT) { assertTrue(LoginGuard.mayTry("watched one", "203.0.113.71"), "a stranger's ${it + 1}") }
+        assertFalse(LoginGuard.mayTry("watched one", "203.0.113.71"))
+    }
+
     /** A tick takes its share of logins, always one, and none after a slow one used the share; an agent's never
      *  waits; and the door shuts once the wait would pass twenty seconds. */
     @Test fun aTickTakesItsShareOfLoginsAndTheRestWaitTheirTurn() {

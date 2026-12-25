@@ -34,6 +34,9 @@ class Guesses(private val perAddress: Int = 5, private val inAll: Int = Int.MAX_
         wrong.getOrPut(address) { ArrayDeque() }.addLast(now())
     }
 
+    /** The last one counted for [address] was no guess: it is taken back. */
+    @Synchronized fun right(address: String) { wrong[address]?.removeLastOrNull() }
+
     private fun prune() {
         val cut = now() - windowMs
         wrong.values.forEach { q -> while (q.isNotEmpty() && q.first() < cut) q.removeFirst() }
