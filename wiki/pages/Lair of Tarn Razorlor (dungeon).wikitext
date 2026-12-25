@@ -1,5 +1,5 @@
 {{Academy note|The Lair of Tarn Razorlor's traps in this world, what each does, how to get past it and what it costs. The 2009 article below describes the original dungeon; where they differ, this note is right.}}
-Every trap in the lair is where the map puts it, on all its floors, and each one works for every player in it.
+The '''Lair of Tarn Razorlor''' is a trap-filled dungeon reached through the [[Haunted Mine]]. Every trap in the lair is where the map puts it, on all its floors, and each one works for every player in it.
 
 {| class="wikitable"
 ! Trap !! What it does !! Getting past
