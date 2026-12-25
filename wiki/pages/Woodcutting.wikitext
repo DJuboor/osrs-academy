@@ -1,0 +1,67 @@
+'''Woodcutting''' is the skill of chopping trees with an [[axe]] for logs. The logs burn for [[Firemaking]], make bows and arrows with [[Fletching]], become planks for [[Construction]], or sell. To level it, follow [[Woodcutting training]].
+
+== How it works ==
+Click a tree with an axe worn, in your backpack or on your [[toolbelt]]. You chop until the tree falls, your backpack is full or you walk off.
+* '''Speed''': a swing 3 [[tick]]s after a miss and 4 after a log.
+* '''Chance''': your level, the tree and your axe set it, and this world multiplies it by {{World|skill_success_multiplier}}.
+* '''Batches''': each success gives {{World|batch}} logs. One goes in your backpack, any others are added beside it as bank notes, and each pays its experience.
+* '''Full backpack''': you keep chopping if you hold a noted stack of that log.
+* '''Falling''': a normal or dead tree falls after one log. Any other tree has a 1 in 8 chance to fall with each log. "Respawn at once" is {{World|instant_resources}} here: on, a felled tree is back the next tick.
+* '''Bird nests''': 1 log in 282 brings down a [[bird's nest]] with seeds, a ring or an egg in it.
+
+== Trees ==
+{{Resources|Woodcutting}}
+* '''Hollow trees''' give [[bark]] on one success in ten, and experience only then.
+* On '''[[Miscellania]] and Etceteria''' only teak and mahogany pay full experience; every other tree there pays 1 xp. You need to have started [[Throne of Miscellania]] to chop on Miscellania, and finished [[Royal Trouble]] for Etceteria.
+* The teak and mahogany '''hardwood grove''' in Tai Bwo Wannai opens once you have helped in [[Tai Bwo Wannai Cleanup]].
+
+== Axes ==
+{| class="wikitable"
+! Axe !! Woodcutting level
+|-
+| [[Bronze axe|Bronze]] and [[iron axe|iron]] || 1
+|-
+| [[Steel axe|Steel]] and [[black axe|black]] || 6
+|-
+| [[Mithril axe|Mithril]] || 21
+|-
+| [[Adamant axe|Adamant]] || 31
+|-
+| [[Rune axe|Rune]] || 41
+|-
+| [[Dragon axe|Dragon]] || 61
+|-
+| [[Inferno adze]] || 61 (and 92 Firemaking to wield)
+|}
+The game uses the best one you carry, and each is clearly better than the last. You don't need the Attack level unless you wield it. [[Bob's Brilliant Axes]] in Lumbridge sells bronze to steel, the [[Grand Exchange]] the rest; the [[Dagannoth Kings]] drop the dragon axe. The inferno adze burns one log in four as you cut it, for its [[Firemaking]] experience as well.
+
+== Gear that helps ==
+* [[Gatherer's outfit]]: 2.5% more experience.
+* [[Skilling master's satchel]]: on a [[Skilling master]] task, the logs go straight to your bank.
+* [[Woodcutting cape]]: a 10% better chance with every swing.
+* Seers' Village headband: 10% more experience from maples ([[Seers' Village Diary]], medium).
+
+== Places worth knowing ==
+* '''[[Grand Exchange]]''': 27 normal trees, 17 tiles from the bank.
+* '''[[Tree Gnome Stronghold]]''': 24 oaks and three yews, both about 15 tiles from a bank, and a magic tree.
+* '''[[Seers' Village]]''': maples south of the bank, willows to the north-west, magic trees to the south.
+* '''[[Edgeville]]''': two yews, 17 tiles from the bank.
+* '''West of Etceteria''': nine teaks and three mahoganies, 12 to 17 tiles from a bank.
+Every tree in the world is listed in [[Woodcutting training#Every place|Woodcutting training]].
+
+== Quests that pay Woodcutting ==
+{| class="wikitable"
+! Quest !! Reward
+|-
+| [[Animal Magnetism]] || {{Quest XP here|2500}}
+|-
+| [[Monk's Friend]] || {{Quest XP here|2000}}
+|-
+| [[Heroes' Quest]] || {{Quest XP here|1575}}
+|}
+
+== See also ==
+* [[Woodcutting training]]
+* [[Firemaking]], [[Fletching]] and [[Construction]]
+
+[[Category:Academy pages]] [[Category:Skills]]
