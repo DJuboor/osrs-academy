@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit
  * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
  *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
  * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
+ * The one before is an older build: what it does not know to send is missing, and the next one does without.
  */
 object Crossing {
     /** The port this server listens on for the one before it; 0: a server of today's kind, which never crosses. */
@@ -284,12 +285,14 @@ object Crossing {
         Thread({
             try {
                 val l = Line(at.accept().also { it.tcpNoDelay = true }); at.close()
-                val boot = l.expect("boot", STEP_MS)
-                Common.stores(boot["stores"] as JSONObject)
-                align(boot)
-                Repository.players.reserved = (boot["slots"] as List<*>).mapTo(HashSet()) { (it as Number).toInt() } // its bots leave these free
-                from = l
-                coming = true
+                try {
+                    val boot = l.expect("boot", STEP_MS)
+                    Common.stores(boot["stores"] as JSONObject)
+                    align(boot)
+                    Repository.players.reserved = (boot["slots"] as? List<*>).orEmpty().mapTo(HashSet()) { (it as Number).toInt() } // its bots leave these free
+                    from = l
+                    coming = true
+                } catch (e: Exception) { l.socket.close(); throw e } // the other one need not wait for it
             } catch (e: Exception) { log(Crossing::class.java, Log.ERR, "crossing: not taken over: $e") }
         }, "crossing").apply { isDaemon = true }.start()
     }
