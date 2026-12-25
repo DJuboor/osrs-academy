@@ -1,5 +1,7 @@
 package core.net;
 
+import core.cache.OlderCaches;
+
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -114,8 +116,29 @@ public final class JS5Queue {
 		}
 	}
 
+	/** academy: which cache's files this connection is given (OlderCaches). */
+	private final OlderCaches.Asker asker = new OlderCaches.Asker();
+
+	/** academy: the file from the cache this session's client started with, where it is not the same in all; else null. */
+	public byte[] older(int container, int archive) {
+		OlderCaches older = OlderCaches.getHere();
+		return older == null ? null : older.file(asker, session.getAddress(), session.getJs5Encryption() != 0, container, archive);
+	}
+
+	/** academy: this session's client says which cache it reads by. */
+	public void reads(int cache) {
+		OlderCaches older = OlderCaches.getHere();
+		if (older != null) {
+			older.reads(asker, cache);
+		}
+	}
+
 	/** academy: the session closed: its waiting requests go. */
 	public void closed() {
+		OlderCaches older = OlderCaches.getHere();
+		if (older != null) {
+			older.closed(asker, session.getAddress());
+		}
 		synchronized (parked) {
 			parked.clear();
 		}

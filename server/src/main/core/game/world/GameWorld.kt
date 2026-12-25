@@ -181,6 +181,7 @@ object GameWorld {
         // academy: the classpath scan reads only the jar: it runs beside the cache's and configs' load (its step below is the wait for what is left of it)
         val scanned = ClassScanner.scanAhead()
         Cache.init(ServerConstants.CACHE_PATH)
+        core.cache.OlderCaches.open()
         RegionChunk.dirtyListener = ChunkUpdateTracker
         //go overboard with checks to make sure dev mode authenticator never triggers on live
         Auth.configure()

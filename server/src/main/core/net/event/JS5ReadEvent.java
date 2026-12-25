@@ -89,6 +89,9 @@ public final class JS5ReadEvent extends IoReadEvent {
 				ByteBufferUtils.getMedium(buffer); // Value should be 3
 				// buffer.getShort(); // Value should be 0
 				break;
+			case 10: // academy: the cache this client reads by (OlderCaches)
+				session.getJs5Queue().reads(ByteBufferUtils.getMedium(buffer) & 0xFFFFFF);
+				break;
 			case 7:
 				buffer.get();
 				buffer.getShort();
