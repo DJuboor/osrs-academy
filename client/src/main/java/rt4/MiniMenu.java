@@ -401,6 +401,9 @@ public class MiniMenu {
 		if (AcademyCompass.doAction(actionIndex)) { // academy: the compass's Look ops
 			return;
 		}
+		if (AcademyWorldMap.doAction(actionIndex)) { // academy: the floating world map's rows, and the globe's
+			return;
+		}
 		if (AcademyWiki.doAction(actionIndex)) { // academy: the wiki banner and its Lookup entries
 			return;
 		}
@@ -1704,7 +1707,7 @@ public class MiniMenu {
 
 	@OriginalMember(owner = "client!dm", name = "a", descriptor = "(Lclient!be;III)V")
 	public static void renderTooltip(@OriginalArg(0) Component component, @OriginalArg(2) int y, @OriginalArg(3) int x) {
-		if (size < 2 && itemTargetMode == 0 && !isTargeting) {
+		if (size < 2 && itemTargetMode == 0 && !isTargeting || AcademyWorldMap.quiet()) { // academy: a right-click's rows on the floating world map
 			return;
 		}
 		if (AcademyPhone.on && itemTargetMode == 0 && !isTargeting) {

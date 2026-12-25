@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <title>OSRS Academy</title>
 <style>
-html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; -webkit-user-select: none; user-select: none; }
 canvas { display: block; outline: none; position: absolute; left: 0; top: 0; }
 #say { position: fixed; inset: 0; display: grid; place-items: center; color: #ffcf3f; font: 16px sans-serif; }
 /* a phone or a tablet (page.js academyPhone): the client's touch layout, and what stands beside it */
@@ -29,6 +29,7 @@ canvas { display: block; outline: none; position: absolute; left: 0; top: 0; }
 </head>
 <body>
 <canvas id="hd"></canvas>
+<canvas id="soft"></canvas>
 <canvas id="game" tabindex="0"></canvas>
 <div id="strip"></div>
 <input id="keys" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" aria-label="Keyboard">

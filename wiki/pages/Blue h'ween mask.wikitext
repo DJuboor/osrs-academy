@@ -1,6 +1,8 @@
-{{Academy note|This world had no 2002 Hallowe'en drop: the mask comes from hard clue scrolls.}}
+<!--no-seasons-->{{Academy note|This world had no 2002 Hallowe'en drop: the mask comes from hard clue scrolls.}}<!--/no-seasons-->
+<!--seasons-->{{Academy note|This world has no 2002 Hallowe'en drop: the mask is a rare of the yearly [[Halloween event]].}}<!--/seasons-->
 The '''blue h'ween mask''' is one of the three masks dropped across RuneScape at Hallowe'en 2002, and one of the game's discontinued rares. It gives no bonuses.
 
-'''Getting one''': a hard [[Treasure Trails|clue scroll]]'s rare reward sometimes gives a discontinued rare in place of a third-age piece, and this mask is one of them. It trades between players, but the [[Grand Exchange]]'s bots neither buy nor sell it, and [[Diango]] does not keep it: one you lose is gone.
+<!--no-seasons-->'''Getting one''': a hard [[Treasure Trails|clue scroll]]'s rare reward sometimes gives a discontinued rare in place of a third-age piece, and this mask is one of them. It trades between players, but the [[Grand Exchange]]'s bots neither buy nor sell it, and [[Diango]] does not keep it: one you lose is gone.<!--/no-seasons-->
+<!--seasons-->'''Getting one''': training any skill during the [[Halloween event]], 17 October to 7 November, is the only source. The first experience in each minute has a 1/266,667 chance of this mask. It trades between players, but the [[Grand Exchange]]'s bots neither buy nor sell it, and [[Diango]] does not keep it: one you lose is gone. See [[Holiday Events#The rares|Holiday Events]].<!--/seasons-->
 
 [[Category:Academy pages]] [[Category:Holiday items]]

@@ -25,6 +25,23 @@ class DungeonTexturesTest {
         assertTrue(bad.isEmpty(), "textures with a material 530's client lacks: $bad")
     }
 
+    /** An opaque ported texture's alpha is how much it shines, which only HD's shiny material (1) reads: drawn plain it left
+     *  holes in the Gluttonous behemoth, Dungeoneering's armour and the ores in its rocks. A cut-out or see-through one is not
+     *  opaque, so what is behind it is drawn first. */
+    @Test fun shinyTexturesShineAndSeeThroughOnesAreNotOpaque() {
+        val t = Cache.getIndexes()[26].getFileData(0, 0)
+        fun u8(i: Int) = t[i].toInt() and 0xff
+        val n = (u8(0) shl 8) or u8(1)
+        val defined = (0 until n).filter { u8(2 + it) == 1 }
+        fun column(c: Int, id: Int) = u8(2 + n + c * defined.size + defined.indexOf(id))
+        // the armour's (724, 726-733), the behemoth's (747) and a wall's that 601 numbers 7 (697)
+        val shiny = listOf(697, 724, 726, 727, 728, 729, 730, 731, 732, 733, 741, 746, 747, 748, 768, 772)
+        val plain = shiny.filter { column(1, it) != 1 || column(6, it) != 1 || column(7, it) !in 1..3 }
+        assertTrue(plain.isEmpty(), "shiny textures HD would draw with holes: $plain")
+        val opaque = listOf(698, 712, 718, 735, 813, 879).filter { column(1, it) != 0 }
+        assertTrue(opaque.isEmpty(), "see-through textures marked opaque: $opaque")
+    }
+
     /** SD draws Daemonheim's textured floors in their overlay's colour alone: Frozen's (textures 737-739) is 2010's dark
      *  slate, not 601's pale teal 0x617b7e (Rs601Textures.FLOOR_SHADE). */
     @Test fun frozenFloorsAreDarkSlateInSd() {

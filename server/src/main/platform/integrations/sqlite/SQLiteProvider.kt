@@ -30,7 +30,8 @@ class SQLiteProvider (private val path: String, private val expectedTables: Hash
         private set
     /** academy: how long [run] waits for the database before failing the call (tests shorten it). */
     var lockWaitMs = 10000L
-    private var dbRunLock = ReentrantLock()
+    /** Fair, so a caller waits for the call that is running: else a loop of calls takes it again each time, and the game thread waits for the whole loop. */
+    private val dbRunLock = ReentrantLock(true)
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
     private lateinit var sqlitePath: String
 

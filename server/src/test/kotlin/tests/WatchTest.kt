@@ -372,7 +372,7 @@ class WatchTest {
             // the Spectator's Pause (the watcher's ::copilot pause, as the character's command)
             platform.agent.Copilot.command(p, "pause")
             val until = System.currentTimeMillis() + 5000
-            while (platform.accounts.AgentRuns.known(run)?.cmd != platform.accounts.AgentRuns.Cmd.PAUSE && System.currentTimeMillis() < until) Thread.sleep(20)
+            while (platform.accounts.AgentRuns.known(run)?.cmd != platform.accounts.AgentRuns.Cmd.PAUSE && System.currentTimeMillis() < until) { platform.agent.Agents.tick(); Thread.sleep(20) } // the order halts it on the game thread
             platform.agent.Spectate.tick(emptyList())
             assertEquals("paused", platform.agent.Spectate.of("watch_spec")!!.view!!["state"])
             assertEquals(platform.accounts.AgentRuns.Cmd.PAUSE, platform.accounts.AgentRuns.beat("watch_spec", run, "woody", "spark", "chop willows", "qwen", "running", 0, emptyList(), false)!!.first, "the run hears it at its beat")

@@ -136,6 +136,28 @@ public class AcademyInstanceMarkerTest {
 		}
 	}
 
+	/** Dungeoneering's unopened rooms: the world sends a chunk it has built nothing on as a copy of its own place. */
+	@Test
+	public void aMarkerOnceSavedByTheCopysOwnPlaceStaysOutOfTheVoid() throws Exception {
+		String old = "[{\"regionId\":512,\"regionX\":30,\"regionY\":20,\"z\":0}]"; // region 512, where an arena's copy was once laid
+		Field field = GroundMarkerPlugin.class.getDeclaredField("configManager");
+		field.setAccessible(true);
+		((ConfigManager) field.get(plugin)).setConfiguration("groundMarker", "region_512", old);
+
+		scene(ARENA, 128, 0, 2, 3, 0);
+		for (int i = 3; i < 8; i++) { // the arena's western chunks built, the rest of this floor not yet
+			for (int j = 0; j < 8; j++) {
+				Protocol.buildAreaChunks[0][2 + i][3 + j] = (128 / 8 + i) << 14 | j << 3;
+			}
+		}
+		LoginManager.regionBitPacked = new int[]{ARENA, 512};
+		loaded();
+		assertEquals(List.of(), markers());
+
+		click("Mark", 2 * 8 + 5, 3 * 8 + 6);
+		assertEquals(List.of(new WorldPoint(128 + 5, 6, 0)), markers()); // the built part has its own
+	}
+
 	@Test
 	public void outsideTheCopyATileIsItself() {
 		scene(ARENA, 64, 128, 2, 3, 0);

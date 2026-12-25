@@ -8,6 +8,9 @@ import org.openrs2.deob.annotation.Pc;
 @OriginalClass("client!km")
 public final class Npc extends PathingEntity {
 
+	/** academy: how far a large one's model went from its middle at its last drawing without HD (SceneGraph.add); null before that. */
+	int[] reach;
+
 	@OriginalMember(owner = "client!km", name = "rc", descriptor = "Lclient!me;")
 	public NpcType type;
 
@@ -81,6 +84,12 @@ public final class Npc extends PathingEntity {
 
 		this.applyBodyLean(body);
 		this.alignToTerrain(body, orientation);
+		if (!GlRenderer.enabled && this.type.size > 1) { // academy: for the next frame's tiles
+			if (this.reach == null) {
+				this.reach = new int[4];
+			}
+			((SoftwareModel) body).reach(orientation, this.reach);
+		}
 
 		model = null;
 		if (this.spotAnimId != -1 && this.spotAnimFrame != -1) {

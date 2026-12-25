@@ -548,12 +548,13 @@ class QuestingWindowLogin : LoginListener {
         if (!Questing.on || player.isArtificial) return
         // a few ticks on: the client decodes its interfaces again as the login completes, and what was sent before is lost.
         // A world pulse: login listeners run before the player's init, which drops the player's own pulses
+        val moved = platform.relay.Passage.mutes(player) // come from another server as they play: the window is a login's
         core.game.world.GameWorld.Pulser.submit(object : core.game.system.task.Pulse(5) {
             override fun pulse(): Boolean {
                 if (!player.isActive) return true
                 QuestingWindow.noticeboard()
                 QuestingWindow.questTab(player)
-                if (player.session !is platform.agent.AgentSession && Questing.runs[Questing.key(player)] == null) QuestingWindow.open(player, QuestingWindow.SELECT)
+                if (!moved && player.session !is platform.agent.AgentSession && Questing.runs[Questing.key(player)] == null) QuestingWindow.open(player, QuestingWindow.SELECT)
                 return true
             }
         })

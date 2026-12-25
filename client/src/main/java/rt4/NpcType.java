@@ -254,6 +254,9 @@ public final class NpcType {
 			@Pc(13) NpcType multiNpc = this.getMultiNpc();
 			return multiNpc == null ? null : multiNpc.getBodyModel(seqs, tweenFrame1, currentFrame1, tweenFrame2, delayClock2, currentFrame2, primarySeqType, delayClock1, secondarySeqType);
 		}
+		if (this.modelIndices == null) { // academy: an npc this client's cache has not
+			return null;
+		}
 		@Pc(40) Model model = (Model) NpcTypeList.models.get(this.id);
 		@Pc(46) boolean hasSlotAnim;
 		@Pc(173) int i;

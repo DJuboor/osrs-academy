@@ -33,6 +33,12 @@ client closed before it applied is started the same way at the next start. The W
 own, or signed by the ships' key with a build stamp no older than the app's own jar's (no rollback to an older signed
 build); else the app's own jar.
 
+**A world's restart for a ship.** The game's last picture stays up with "Updating..." where 530 says "Connection lost", its
+music plays on, and the login goes on behind it (`AcademyRejoin`): a try every two seconds for five minutes, then the
+character where it stood, the chat and the camera as they were. A click or Escape goes to the title screen, as does a
+world that refuses the login or stays away. A session signed in without Remember me has no login left to use, so it ends
+at the title screen, which says so.
+
 **Limits.**
 
 - The JRE in a zip (Temurin 11, pinned by sha256 in the `justfile`) is never updated on a player's machine: the

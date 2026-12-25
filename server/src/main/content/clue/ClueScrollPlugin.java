@@ -79,45 +79,28 @@ public abstract class ClueScrollPlugin extends MapZone implements Plugin<Object>
 	}
 
 	/**
-	 * Rewards the player with a casket.
+	 * academy: the clue is solved: its scroll becomes the trail's next clue or, on the last step, the reward casket (as OSRS's;
+	 * 2009 put a casket between the steps too).
 	 * @param player the player.
-	 * @param casket if we give a casket.
+	 * @return what the player was given, or null without the scroll.
 	 */
-	public void reward(Player player, boolean casket) {
+	public Item reward(Player player) {
 		Item clue = player.getInventory().getItem(new Item(getClueId()));
 		if (clue == null) {
-			return;
+			return null;
 		}
-		nextStage(player, clue);
-		if (casket) {
-			player.getInventory().replace(level.getCasket(), clue.getSlot());
-		} else {
-			player.getInventory().remove(clue);
-		}
+		Item given = TreasureTrailManager.getInstance(player).step(this);
+		player.getInventory().replace(given, clue.getSlot());
+		return given;
 	}
 
 	/**
-	 * Rewards the player.
-	 * @param player the player.
+	 * academy: [reward], told in the item box: OSRS's "another clue" or "a casket", after how it came ("You've found").
 	 */
-	public void reward(Player player) {
-		reward(player, true);
-	}
-
-	/**
-	 * Increments the next stage of the clue.
-	 * @param player the player.
-	 * @param clue the clue.
-	 */
-	public void nextStage(Player player, Item clue) {
-		if (!TreasureTrailManager.getInstance(player).hasTrail() || TreasureTrailManager.getInstance(player).hasTrail() && clue.getId() != TreasureTrailManager.getInstance(player).getClueId()) {
-			TreasureTrailManager.getInstance(player).startTrail(this);
-		}
-		int currentStage = TreasureTrailManager.getInstance(player).getTrailStage();
-		if (currentStage >= TreasureTrailManager.getInstance(player).getTrailLength()) {
-			TreasureTrailManager.getInstance(player).clearTrail();
-		} else {
-			TreasureTrailManager.getInstance(player).incrementStage();
+	public void reward(Player player, String how) {
+		Item given = reward(player);
+		if (given != null) {
+			player.getDialogueInterpreter().sendItemMessage(given, how + (given.getId() == level.casketId ? " a casket!" : " another clue!"));
 		}
 	}
 

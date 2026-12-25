@@ -130,7 +130,7 @@ public class InterfaceList {
 
 	@OriginalMember(owner = "client!ig", name = "a", descriptor = "(BI)V")
 	public static void unload(@OriginalArg(1) int interfaceId) {
-		if (interfaceId == -1 || !interfaceLoaded[interfaceId]) {
+		if (interfaceId == -1 || interfaceId >= interfaceLoaded.length || !interfaceLoaded[interfaceId]) {
 			return;
 		}
 		interfaceProvider.discardUnpacked(interfaceId);
@@ -155,6 +155,9 @@ public class InterfaceList {
 
 	@OriginalMember(owner = "client!tm", name = "b", descriptor = "(II)Z")
 	public static boolean load(@OriginalArg(0) int interfaceId) {
+		if (interfaceId >= interfaceLoaded.length) { // academy: a window of a cache newer than this client's
+			return false;
+		}
 		if (interfaceLoaded[interfaceId]) {
 			return true;
 		}

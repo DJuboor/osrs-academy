@@ -189,12 +189,12 @@ def test_a_drop_rate_is_the_asking_worlds():
     # Given a monster whose table of 128 holds a hammer (120) and eight rares (1 each)
     roll = [[2347, 120.0, "item/hammer"]] + [[1000 + i, 1.0, f"item/rare-{i}"] for i in range(8)]
     # When its rates are drawn, Then each gives the table's own rate at Authentic and the boosted one at Express
-    hammer, rare = build.rate_here("120/128", "item/hammer", [roll]), build.rate_here("1/128", "item/rare-0", [roll])
+    hammer, rare = build.rate_here("120/128", "item/hammer", [roll], {}), build.rate_here("1/128", "item/rare-0", [roll], {})
     authentic = {**world.DEFAULTS, "drop_multiplier": 1.0, "clue_floor": 0.0}
     assert (world.fill(hammer, authentic), world.fill(rare, authentic)) == ("120/128", "1/128")
     assert (world.fill(hammer, world.DEFAULTS), world.fill(rare, world.DEFAULTS)) == ("48/128", "10/128")
     # And a guaranteed drop stays "always"
-    assert build.rate_here("always", "item/bones", [roll]) == "always"
+    assert build.rate_here("always", "item/bones", [roll], {}) == "always"
 
 
 def test_the_game_facts_lead_the_agents_text():

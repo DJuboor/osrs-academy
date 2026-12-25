@@ -2,6 +2,7 @@ package tests
 
 import TestUtils
 import core.api.getAttribute
+import core.api.openDialogue
 import core.api.setAttribute
 import core.cache.def.impl.ItemDefinition
 import core.game.node.entity.npc.NPC
@@ -15,6 +16,7 @@ import core.game.node.entity.combat.equipment.RangeWeapon
 import core.game.system.config.ItemConfigParser
 import core.game.system.config.RangedConfigLoader
 import core.game.world.map.Location
+import core.game.world.map.path.Pathfinder
 import content.boss.nex.FrozenDoor
 import content.boss.nex.NexFight
 import content.boss.nex.NexIds
@@ -62,6 +64,22 @@ class NexTest {
         FrozenDoor.openFromDungeon(player)
         assertTrue(NexIds.doorOpen(player))
         assertFalse(player.inventory.contains(NexIds.FROZEN_KEY, 1))
+    }
+
+    @Test fun aNewcomerReachesAshuelotAndGoesNoFurtherUntilHeardOut() {
+        val player = TestUtils.getMockPlayer("nex-ashuelot")
+        val path = Pathfinder.find(NexIds.ARRIVAL, Prison.ASHUELOT_DOOR).points.map { Location.create(it.x, it.y, 0) }
+        assertTrue(path.isNotEmpty())
+        assertTrue(path.filter { it != Prison.ASHUELOT_DOOR }.all { Prison.Zone.move(player, NexIds.ARRIVAL, it) }, "to his side: $path")
+        val inside = NexIds.ASHUELOT_SPOT
+        val warrior = NPC(NexIds.SPIRITUAL_WARRIOR, NexIds.ARRIVAL)
+        assertFalse(Prison.Followers().canSelectTarget(warrior, player), "an attack would close the talk")
+        assertFalse(Prison.Zone.move(player, NexIds.ARRIVAL, inside))
+        openDialogue(player, Prison.AshuelotDialogue(), NPC(NexIds.ASHUELOT, Prison.ASHUELOT_DOOR))
+        repeat(40) { player.dialogueInterpreter.dialogue?.let { player.dialogueInterpreter.handle(0, 0) } }
+        assertTrue(getAttribute(player, NexIds.ATTR_MET, false), "his story ends and the miniquest with it")
+        assertTrue(Prison.Zone.move(player, NexIds.ARRIVAL, inside))
+        assertTrue(Prison.Followers().canSelectTarget(warrior, player))
     }
 
     @Test fun essenceIsOsrssAndZarosianGearAddsToIt() {

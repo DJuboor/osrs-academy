@@ -1,0 +1,118 @@
+{{Academy note|The yearly Easter event as this world runs it, from its own code. It replaces the 2009 wiki's list of old events, which is at the bottom of the page.}}
+The '''Easter event''' runs every year for the whole of '''April'''. Coloured eggs appear around the world and as you train, the Easter ring, the rubber chicken and bunny ears can be found by training any skill, and [[Diango]] has a set of Easter items for everyone who logs in.
+
+Other events: [[Holiday Events]] · [[Halloween event|Halloween]] · [[Christmas event|Christmas]] · [[Easter event|Easter]]
+
+== At a glance ==
+{| class="wikitable"
+! What !! Here
+|-
+| Dates || 1 to 30 April, every year (midnight, US Eastern time)
+|-
+| Needs || nothing: any player past [[Tutorial Island]]
+|-
+| Login message || "The Easter event is on until Apr 30!", and the town where eggs were last spotted
+|-
+| Rares || [[Easter ring]], [[Rubber chicken]], [[Bunny ears]]
+|-
+| Egg hunt || a new town every 5,000 ticks ({{World|duration|5000}}), and eggs beside you while you train
+|-
+| Free items || chicken outfit, chocatrice cape
+|-
+| Emotes || Bunny Hop
+|}
+
+== Easter rares ==
+The first experience you gain in each minute, in any skill, has a 1 in 78,571 chance of an Easter rare.
+{| class="wikitable sortable"
+! Rare !! Share !! Chance a minute !! Tradeable !! Notes
+|-
+| [[Easter ring]] || 42.9% || 1/183,332 || no || wear it to turn into an egg; teaches Bunny Hop
+|-
+| [[Rubber chicken]] || 42.9% || 1/183,332 || no || wield it and choose Dance
+|-
+| [[Bunny ears]] || 14.3% || 1/549,997 || no || worn on the head
+|}
+Diango gives a lost one back free to whoever found it. How the roll works and where a rare goes when you find one are the same for all three holidays: see [[Holiday Events#The rares|the rares on Holiday Events]].
+
+== The egg hunt ==
+Take a coloured egg from the ground and you stamp on it to see what is inside. Eggs come in two ways:
+* '''Around the world.''' Every 5,000 ticks ({{World|duration|5000}}) eggs appear in one of five towns, and everyone gets the news: "Eggs have appeared in Falador!". About half of the town's spots have one each time. The first player to reach an egg has it.
+* '''While you train.''' Gaining experience has a 1/64 chance, at most once every 10 ticks, to put an egg a few steps from you: "An egg has appeared nearby."
+
+=== What the eggs give ===
+Your eggs are counted from 1 April each year.
+{| class="wikitable"
+! Egg !! What you get
+|-
+| 10th || the '''Bunny Hop''' emote
+|-
+| 15th || a pair of black '''bunny ears'''
+|-
+| 5th, 20th, 25th and every 5th after || an Easter music track you don't have yet: Bittersweet Bunny, then Easter Jig, then one more. With all three, the loot below
+|-
+| any other || the loot below
+|}
+The 15th egg's bunny ears are not the rare pair, and they are the one Easter item Diango does '''not''' give back: lose them and you wait for next year's 15th egg.
+
+=== Loot ===
+{| class="wikitable sortable"
+! Loot !! Amount !! Chance
+|-
+| [[Coins]] || 500–2,500 || 1/4.4
+|-
+| [[Easter egg]] || 1–15 || 1/6.6
+|-
+| [[Purple sweets]] || 5–15 || 1/6.6
+|-
+| [[Essence impling jar]] || 1 || 1/8.8
+|-
+| [[Baby impling jar]] || 1 || 1/13
+|-
+| [[Earth impling jar]] || 1 || 1/13
+|-
+| [[Gourmet impling jar]] || 1 || 1/13
+|-
+| [[Magpie impling jar]] || 1 || 1/26
+|-
+| [[Eclectic impling jar]] || 1 || 1/26
+|-
+| [[Nature impling jar]] || 1 || 1/44
+|-
+| [[Ninja impling jar]] || 1 || 1/44
+|-
+| [[Dragon impling jar]] || 1 || 1/132
+|}
+
+=== Where eggs appear ===
+{| class="wikitable"
+! Town !! Spots !! Tiles
+|-
+| [[Lumbridge]] || 16 || 3190,3240 · 3219,3204 · 3212,3201 · 3205,3209 · 3205,3217 · 3211,3213 · 3206,3229 · 3212,3226 · 3212,3244 · 3202,3252 · 3197,3220 · 3189,3207 · 3229,3200 · 3228,3205 · 3251,3212 · 3232,3237
+|-
+| [[Draynor Village]] || 18 || 3085,3242 · 3083,3236 · 3093,3224 · 3099,3241 · 3095,3255 · 3089,3264 · 3089,3265 · 3088,3268 · 3090,3274 · 3100,3281 · 3116,3265 · 3123,3272 · 3079,3261 · 3127,3280 · 3118,3287 · 3111,3270 · 3119,3277 · 3113,3283
+|-
+| [[Falador]] || 17 || 2961,3332 · 2967,3336 · 2974,3329 · 2979,3346 · 2970,3348 · 2955,3375 · 2942,3386 · 2937,3385 · 3005,3370 · 3006,3383 · 3007,3387 · 2985,3391 · 2984,3381 · 2980,3384 · 3025,3345 · 3060,3389 · 3052,3385
+|-
+| [[Edgeville]] || 12 || 3077,3487 · 3082,3487 · 3089,3481 · 3084,3479 · 3108,3499 · 3110,3517 · 3091,3512 · 3092,3507 · 3081,3513 · 3079,3513 (upstairs) · 3080,3508 (upstairs) · 3093,3467
+|-
+| [[Tree Gnome Stronghold]] || 23 || 2480,3507 · 2486,3513 · 2453,3512 · 2442,3484 · 2438,3486 · 2441,3506 · 2471,3482 · 2482,3478 · 2480,3469 · 2489,3440 · 2470,3417 · 2478,3402 · 2486,3407 · 2492,3404 · 2493,3413 · 2446,3395 · 2422,3398 · 2421,3402 · 2418,3398 · 2401,3415 · 2397,3436 · 2409,3448 · 2482,3391
+|}
+* '''Fast eggs:''' any training that gives experience at least every 10 ticks rolls for an egg about six times a minute, so one turns up roughly every ten minutes without leaving your spot.
+* '''Near a bank:''' Draynor Village, Edgeville and Falador have banks beside the eggs.
+
+== Diango's Easter items ==
+Log in at least once in April and these are yours for good. Talk to [[Diango]] in [[Draynor Village]] and say '''I'd like to check holiday items please!''' to collect them at any time of year.
+{| class="wikitable"
+! Item !! First seen !! Notes
+|-
+| Chicken head, wings, legs and feet || Easter 2007 || 
+|-
+| Chocatrice cape || Easter 2008 || Operate it while worn
+|}
+None can be traded or sold, and Diango gives back any you lose.
+
+== The original Easter events ==
+The 2009 wiki's articles on RuneScape's own events, kept as history: [[2002 Easter event|2002]], [[2003 Easter event|2003]], [[2005 Easter event|2005]], [[2006 Easter event|2006]], [[2007 Easter event|2007]] and [[2008 Easter event|2008]]. There were none in 2001 or 2004.
+
+[[Category:Academy pages]] [[Category:Holiday Events]]

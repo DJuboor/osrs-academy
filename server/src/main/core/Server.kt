@@ -74,9 +74,11 @@ object Server {
         Runtime.getRuntime().addShutdownHook(ServerConstants.SHUTDOWN_HOOK)
         log(this::class.java, Log.INFO, "Starting networking...")
         try {
-            reactor = NioReactor.configure(43594 + GameWorld.settings?.worldId!!)
+            // academy: behind the world's relay the game and browser ports are its (platform.relay.RelayLine)
+            reactor = if (platform.relay.RelayLine.on) NioReactor.behindRelay() else NioReactor.configure(43594 + GameWorld.settings?.worldId!!)
             reactor!!.start()
-            if (ServerConstants.WEBSOCKET_ENABLED) {
+            if (platform.relay.RelayLine.on) platform.relay.RelayLine.hello(reactor!!.port())
+            else if (ServerConstants.WEBSOCKET_ENABLED) {
                 val websocketPort = if (ServerConstants.WEBSOCKET_PORT > 0) {
                     ServerConstants.WEBSOCKET_PORT
                 } else {

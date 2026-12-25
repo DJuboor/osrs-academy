@@ -207,6 +207,13 @@ object BotTrade {
     @Suppress("UNCHECKED_CAST")
     fun keeps(bot: MinigameBot): MutableSet<Int> = bot.memory.getOrPut("trade:keep") { HashSet<Int>() } as MutableSet<Int>
 
+    /** [bot] is the trader it was on the server before this one: what it [keeps] and what it [wants], its pack put back already. */
+    fun carryOn(bot: MinigameBot, keeps: List<Int>, wants: List<Int>) {
+        bot.memory[ON] = true
+        keeps(bot).addAll(keeps)
+        bot.memory["trade:wants"] = wants.mapNotNull { GOOD_BY_ID[it] }
+    }
+
     /** What a bot has to sell: every commodity in its pack but what it [keeps]. */
     fun stock(bot: MinigameBot): List<Item> {
         val keep = keeps(bot)

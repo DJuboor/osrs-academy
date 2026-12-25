@@ -12,7 +12,7 @@
 * Nex's followers (spiritual warriors, rangers and mages, blood reavers) attack anyone not wearing a Zarosian item: the [[Ancient staff]], Zuriel's equipment, or Nex's own gear.
 * Killing them gives '''ancient essence''': warriors and rangers 2, mages 5, blood reavers 3, Nex 5. Each Zarosian piece you wear is a 20% chance of one more per kill (five pieces make it certain). The count shows in the God Wars overlay.
 * Ashuelot Reis banks for you and opens your Grand Exchange collection box.
-* Passing the '''ancient barrier''' into Nex's chamber costs the same count as a God Wars Dungeon general's door: 40 kills, scaled by the world's preset as a Slayer task's count is. While a fight is on the barrier glows red and nobody else may enter. ''Peek'' says how many are fighting inside.
+* Passing the '''ancient barrier''' into Nex's chamber costs the same count as a God Wars Dungeon general's door: 40 kills, <!--worlds-->scaled by the world's preset as a Slayer task's count is<!--/worlds--><!--one-world-->as in the dungeon<!--/one-world-->. While a fight is on the barrier glows red and nobody else may enter. ''Peek'' says how many are fighting inside.
 * The chamber's '''altar''' restores Prayer (plus a point per Zarosian item worn) every 10 minutes; with any Zarosian item worn it also restores hitpoints, run energy and special attack. ''Teleport'' takes you out to the prison, outside the safe room.
 
 ==The fight==
@@ -61,7 +61,7 @@ Choke infects the player furthest from Nex ("You have been infected by Nex's vir
 * It ends early if you leave her chamber or she dies.
 
 ==Rewards==
-Everyone who did at least a twentieth of her hitpoints gets loot on her tile: the top damage dealer also gets big bones. Each player's chance of a unique is their share of the damage over 43 (the top damage dealer's is a tenth better); otherwise a roll on her common table (runes, [[dragon bolts]] unfinished and onyx-tipped enchanted, cannonballs, noted ores, gems, wine, sharks, brews and coins). The nexling pet is 1 in 500 by the same share. Rare-drop dials of the world's preset apply.
+Everyone who did at least a twentieth of her hitpoints gets loot on her tile: the top damage dealer also gets big bones. Each player's chance of a unique is their share of the damage over 43 (the top damage dealer's is a tenth better); otherwise a roll on her common table (runes, [[dragon bolts]] unfinished and onyx-tipped enchanted, cannonballs, noted ores, gems, wine, sharks, brews and coins). The nexling pet is 1 in 500 by the same share.<!--worlds--> Rare-drop dials of the world's preset apply.<!--/worlds-->
 {| class="wikitable"
 ! Unique !! Requirement !! Note
 |-

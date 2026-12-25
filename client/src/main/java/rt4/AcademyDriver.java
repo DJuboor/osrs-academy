@@ -120,6 +120,9 @@ public final class AcademyDriver {
 		}
 		int port = Integer.parseInt(System.getProperty("academy.driver"));
 		Thread t = new Thread(() -> {
+			while (AcademyTakeover.waits()) { // the client before this one has the port
+				ThreadUtils.sleep(100L);
+			}
 			try (ServerSocket server = new ServerSocket(port, 1, InetAddress.getLoopbackAddress())) {
 				while (true) {
 					try (Socket s = server.accept();
@@ -266,8 +269,9 @@ public final class AcademyDriver {
 				int x1 = Integer.parseInt(a[1]), y1 = Integer.parseInt(a[2]), x2 = Integer.parseInt(a[3]), y2 = Integer.parseInt(a[4]);
 				int held = a.length > 5 && a[5].equals("alt") ? InputEvent.ALT_DOWN_MASK : 0;
 				boolean middle = a.length > 5 && a[5].equals("middle"); // the middle button's drag (the Camera plugin's turn)
-				int button = middle ? MouseEvent.BUTTON2 : MouseEvent.BUTTON1;
-				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
+				boolean right = a.length > 5 && a[5].equals("right"); // the right button's drag (the Command page's map)
+				int button = middle ? MouseEvent.BUTTON2 : right ? MouseEvent.BUTTON3 : MouseEvent.BUTTON1;
+				int mods = (middle ? InputEvent.BUTTON2_DOWN_MASK : right ? InputEvent.BUTTON3_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK) | held;
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_MOVED, now, held, x1, y1, 0, false));
 				Thread.sleep(60);
 				c.dispatchEvent(new MouseEvent(c, MouseEvent.MOUSE_PRESSED, now, mods, x1, y1, 1, false, button));
@@ -286,7 +290,7 @@ public final class AcademyDriver {
 			}
 			case "shot": {
 				if (GlRenderer.enabled) {
-					int w = GlRenderer.canvasWidth, h = GlRenderer.canvasHeight;
+					int w = AcademyGlUi.screenWidth(), h = AcademyGlUi.screenHeight();
 					int[] px = new int[w * h];
 					wantedW = w;
 					wanted = px;
@@ -578,6 +582,14 @@ public final class AcademyDriver {
 				String w = why.get(10, java.util.concurrent.TimeUnit.SECONDS);
 				return w == null ? "ok" : "err " + w;
 			}
+			case "handover": { // AcademyHandover: handover, a ticket for this client's character; handover <character> <ticket>, on the title screen
+				if (a.length < 3) {
+					String ticket = AcademyLoginToken.handover(GlobalJsonConfig.agentUrl(), AcademyAccounts.key(PlayerList.self.username.toString()));
+					return ticket == null ? "err no ticket" : "ok " + ticket;
+				}
+				AcademyRuneLite.clientThreadLater(() -> AcademyHandover.take(a[1], a[2]));
+				return "ok";
+			}
 			case "logout": { // the Logout tab, then its button (framePresented)
 				logoutStep = 1;
 				return "ok";
@@ -608,7 +620,26 @@ public final class AcademyDriver {
 				net.runelite.client.plugins.party.PartyPanelPlugin.pin(json.equals("off") ? null : json);
 				return "ok";
 			}
-			case "fleet": { // fleet [tiles|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
+			case "command": { // the Fleet view's Command feed as given (the world's JSON) until `command off` (the page's shots)
+				String json = line.trim().substring("command".length()).trim();
+				AcademyFleetCommand.pin(json.equals("off") ? null : json);
+				return "ok";
+			}
+			case "map": { // the floating world map: map [open|shut|x y plane]; bare: what it shows
+				if (a.length > 1) {
+					AcademyRuneLite.clientThreadLater(() -> {
+						if (a.length == 4) {
+							AcademyWorldMap.focus(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+						} else if (a[1].equals("open")) {
+							AcademyWorldMap.show();
+						} else {
+							AcademyWorldMap.shut();
+						}
+					});
+				}
+				return "ok " + AcademyWorldMap.describe();
+			}
+			case "fleet": { // fleet [tiles|command|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
 				String page = a.length < 2 ? "tiles" : a[1];
 				AcademyRuneLite.clientThreadLater(() -> {
 					AcademyFleet.open();

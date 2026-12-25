@@ -14,6 +14,7 @@ import platform.agent.Mcp
 import org.json.simple.JSONValue
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.net.HttpURLConnection
@@ -299,12 +300,14 @@ class LiveTests {
             for (with in listOf(token, Access.KEY_HEADER to key)) assertEquals(401, code("/api/watch-token", with, post = """{"character":"keyholder"}"""))
 
             // the operator's: the token, in its header
-            for (path in listOf("/api/live", "/api/chat", "/api/characters", "/api/fights", "/api/milestones", "/mcp")) {
+            for (path in listOf("/api/live", "/api/chat", "/api/fights", "/api/milestones", "/mcp")) {
                 assertEquals(401, code(path), path)
                 assertEquals(401, code(path, Access.TOKEN_HEADER to "guess"), path)
                 assertEquals(401, code(path, Access.KEY_HEADER to key), "$path with a player's key")
                 assertTrue(code(path, token) != 401, "$path with the token")
             }
+            // the login screen's, which another part of the server answers: two handlers for one path, and the later one has it
+            assertNotEquals(401, code("/api/characters"))
             assertEquals(401, code("/api/chat", "Cookie" to "theme=dark; academy_token=s3cret"), "the token in a cookie")
             for (write in listOf("/api/chat", "/api/live/agent"))
                 assertEquals(401, code(write, post = """{"id":"x","name":"x","text":"hello"}"""), "POST $write")

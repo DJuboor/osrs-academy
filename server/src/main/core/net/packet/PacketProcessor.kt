@@ -595,13 +595,16 @@ object PacketProcessor {
         player.scripts.reset()
         platform.rl.People.walked(player, loc) // academy: a walk click of a person whose duel is recorded
 
-        player.pulseManager.run(object : MovementPulse(player, loc, isRunning) {
-            override fun pulse(): Boolean {
-                if (isRunning)
-                    player.walkingQueue.isRunning = false
-                return true
-            }
-        })
+        player.pulseManager.run(Walk(player, loc, isRunning))
+    }
+
+    /** A click on the ground: the walk there. academy: a class of its own, so a player on their way can be told from one busy (platform.relay.Passage). */
+    class Walk(private val player: Player, @JvmField val to: Location, @JvmField val run: Boolean) : MovementPulse(player, to, run) {
+        override fun pulse(): Boolean {
+            if (run)
+                player.walkingQueue.isRunning = false
+            return true
+        }
     }
 
     private fun processCloseIface(pkt: Packet.CloseIface) {
@@ -920,18 +923,24 @@ object PacketProcessor {
         if (container == null || slot < 0 || slot >= container.toArray().size || secondSlot < 0 || secondSlot >= container.toArray().size) {
             return
         }
-        var from = slot
-        var to = secondSlot
+        // academy: the client has moved the item on its own screen already, so a drag that isn't done is answered with the
+        // container as it is. A drag with a chatbox open was read back to front: one to an empty slot found nothing to
+        // move and said nothing, so the screen kept the item where the server had none, and the next item given
+        // (a log, a fish) drew over it until a bank was opened.
+        val from = slot
+        val to = secondSlot
         if (player.interfaceManager.hasChatbox() && !getAttribute(player, "close_c_", false)) {
             player.interfaceManager.closeChatbox()
             // academy: a chatbox whose close is refused stays and the drag is dropped: this called itself until the stack ran out
-            if (player.interfaceManager.hasChatbox()) return
-            from = secondSlot // as the call it made did
-            to = slot
+            if (player.interfaceManager.hasChatbox()) {
+                container.refresh()
+                return
+            }
         }
         val item = container[from]
         val second = container[to]
         if (item == null) {
+            container.refresh()
             return
         }
         if (!insert) {

@@ -55,6 +55,8 @@ defaults:
   dg_start_one_set: true             # a Dungeoneering start room holds one set for the whole party, a pack no arms or armour
   player_reports: true               # the staff portal's Player reports tab: the world's bug reports and ideas, kept on this host
   staff_tools: true                  # its Overview, Players, Bot watch and Gold tabs: who needs a look, account controls, likely bots flagged, whose wealth came from where
+  new_account_posts: false           # true: each new account and character to a staff-only Discord channel, coloured by how many share its address
+                                     # (its webhook in the world's data/academy/new-accounts.webhook; new_account_site: the website, for pictures)
 
 host_cron: true                      # this machine runs the worlds for good: backups, health check and host check
 backup_at: "04:30"                   # the nightly backup, in the host's own time

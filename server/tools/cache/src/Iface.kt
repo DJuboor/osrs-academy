@@ -92,6 +92,33 @@ data class IfCopy(val iface: Int, val from: Int, val to: Int, val dy: Int, val t
 /** Layer [component]'s scroll height set to [height]. */
 data class IfScroll(val iface: Int, val component: Int, val height: Int)
 
+/** Text [from], a whole null-ended string of [file] in [group] of [archive], reads [to]: a component's text, option or name, or a script's string. */
+data class TextEdit(val archive: Int, val group: Int, val file: Int, val from: String, val to: String) {
+    /** [bytes] with every [from] a [to]: strings end in a null in both formats, and nothing in them counts their bytes. */
+    fun apply(bytes: ByteArray): ByteArray {
+        val text = String(bytes, Charsets.ISO_8859_1)
+        check("$from\u0000" in text) { "no \"$from\" in $archive:$group:$file" }
+        return text.replace("$from\u0000", "$to\u0000").toByteArray(Charsets.ISO_8859_1)
+    }
+}
+
+/** Applies [TEXT_EDITS] and [BODY_TAB] to the base's own components and scripts. */
+fun editTexts(root: Path, dryRun: Boolean) {
+    openCache(root).use { cache ->
+        for ((at, edits) in TEXT_EDITS.groupBy { Triple(it.archive, it.group, it.file) }) {
+            val bytes = edits.fold(cache.read(at.first, at.second, at.third).bytes()) { b, e -> e.apply(b) }
+            for (e in edits) println("text ${at.first}:${at.second}:${at.third}: \"${e.from}\" reads \"${e.to}\"")
+            if (!dryRun) cache.write(at.first, at.second, at.third, Unpooled.wrappedBuffer(bytes))
+        }
+        val (iface, component, art) = BODY_TAB
+        val tab = cache.read(IFACES, iface, component).bytes() // if3: its sprite's id is bytes 19-22
+        check(ByteBuffer.wrap(tab).getInt(19) == art.first) { "interface $iface:$component isn't sprite ${art.first}" }
+        ByteBuffer.wrap(tab).putInt(19, art.second)
+        println("interface $iface:$component: sprite ${art.second}")
+        if (!dryRun) cache.write(IFACES, iface, component, Unpooled.wrappedBuffer(tab))
+    }
+}
+
 /** Applies [IF_COPIES] and [IF_SCROLLS]; a component already as edited is left alone. */
 fun editInterfaceRows(root: Path, dryRun: Boolean) {
     openCache(root).use { cache ->

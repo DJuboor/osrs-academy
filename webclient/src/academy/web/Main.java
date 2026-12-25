@@ -23,7 +23,7 @@ import org.teavm.jso.JSObject;
 public final class Main {
 	@JSFunctor
 	interface Input extends JSObject {
-		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on), 6 a finger (Touch.on), 7 a button of the phone's strip, 8 the phone's keyboard (up), 9 one of its keys (code, char). */
+		/** kind: 0 mouse (id, x, y, button, modifiers, clicks), 1 wheel (x, y, turn, modifiers), 2 key (id, code, char, modifiers), 3 size (w, h), 4 focus (on), 5 HD (on), 6 a finger (Touch.on), 7 a button of the phone's strip, 8 the phone's keyboard (up), 9 one of its keys (code, char), 10 the picture over a page loaded anew is dismissed. */
 		void on(int kind, int a, int b, int c, int d, int e, int f);
 	}
 
@@ -55,7 +55,17 @@ public final class Main {
 			return;
 		}
 		int w = Host.width, h = Host.height;
-		rt4.AcademyBugReport.submit(kind, text, java.util.Arrays.copyOf(Host.surface(), w * h), w, h, (ok, line) -> told(ok ? "" : line));
+		int[] screen = java.util.Arrays.copyOf(Host.surface(), w * h);
+		if (rt4.AcademyStretch.pageEnlarges && place(w, h)) { // the page enlarges the game: the window's pixels hold it at its own size
+			int[] game = new int[gameW * gameH];
+			for (int row = 0; row < gameH; row++) {
+				System.arraycopy(screen, (gameY + row) * w + gameX, game, row * gameW, gameW);
+			}
+			screen = game;
+			w = gameW;
+			h = gameH;
+		}
+		rt4.AcademyBugReport.submit(kind, text, screen, w, h, (ok, line) -> told(ok ? "" : line));
 	}
 
 	@JSBody(params = {"pixels", "w", "h"}, script = "academyFrame(pixels, w, h);")
@@ -118,11 +128,123 @@ public final class Main {
 			playing = true;
 			rest();
 		}
+		if (covered) {
+			uncover();
+		}
+		if (taking && asked) {
+			int state = rt4.client.gameState;
+			if (rt4.AcademyRejoin.drawn(state == 30 && rt4.InterfaceList.topLevelInterface != -1)) {
+				give(true);
+			} else if (state == 1000 || state == 10 && !rt4.AcademyHandover.waits()) {
+				give(false);
+			}
+		}
 		Later<Boolean> now = last = new Later<>();
 		shown(() -> new Thread(() -> now.set(true)).start());
 	}
 
 	private static boolean playing;
+
+	@JSFunctor
+	interface Answer extends JSObject {
+		void on(boolean yes);
+	}
+
+	@JSBody(params = {"account", "character", "world", "view", "stays"}, script = "academyAnew.go({ account, character, world, view }).then(stays, function(e) { console.error(e); stays(false); });")
+	private static native void anew(String account, String character, String world, String view, Answer stays);
+
+	@JSBody(params = "what", script = "return academyAnew.was ? academyAnew.was[what] : null;")
+	private static native String was(String what);
+
+	@JSBody(script = "academyAnew.end();")
+	private static native void arrived();
+
+	@JSFunctor
+	interface Give extends JSObject {
+		void on(Told done);
+	}
+
+	@JSFunctor
+	interface Told extends JSObject {
+		void on(String text);
+	}
+
+	@JSFunctor
+	interface World extends JSObject {
+		int id();
+	}
+
+	/** What the page around this one asks of the game in it (page.js academyShell): its world, and to give its character away. */
+	@JSBody(params = {"world", "give"}, script = "academyGame.world = world; academyGame.give = give;")
+	private static native void offers(World world, Give give);
+
+	/** The world of the game this page is to take over (page.js academyShell), or 0. */
+	@JSBody(script = "return academyGame.from ? academyGame.from.world() : 0;")
+	private static native int takesFrom();
+
+	@JSBody(params = "done", script = "academyGame.from.give(done);")
+	private static native void asks(Told done);
+
+	/** This page has the game and has drawn it, or never will. */
+	@JSBody(params = "yes", script = "academyGame.took(yes);")
+	private static native void took(boolean yes);
+
+	private static boolean taking, asked;
+
+	/** Loaded behind a running game to take it over (rt4.AcademyHandover): on its world, once the title screen is ready. */
+	private static void takeOver(int world) {
+		taking = true;
+		rt4.AcademyRejoin.coveredByPage("0,0,0,"); // no title music under the other one's game
+		rt4.AcademyHandover.whenReady(() -> {
+			if (world != rt4.AcademyHop.currentWorld() && rt4.AcademyHop.hop(world) != null) {
+				give(false);
+				return;
+			}
+			rt4.AcademyHandover.whenReady(() -> asks(text -> new Thread(() -> rt4.AcademyRuneLite.clientThreadLater(() -> {
+				if (text == null) {
+					give(false);
+				} else {
+					rt4.AcademyHandover.take(text);
+					asked = true;
+				}
+			})).start()));
+		});
+	}
+
+	private static void give(boolean yes) {
+		taking = false;
+		if (yes) {
+			rt4.AcademyHandover.shown();
+		}
+		took(yes);
+		rt4.AcademyRejoin.uncoveredByPage();
+	}
+
+	private static boolean covered; // this page was loaded anew under a player (page.js academyAnew): its picture of their game is over the client
+
+	/** That picture goes once the game has been drawn under it with its interface there, or the login has come to nothing. */
+	private static void uncover() {
+		int state = rt4.client.gameState;
+		if (rt4.AcademyRejoin.drawn(state == 30 && rt4.InterfaceList.topLevelInterface != -1) || state == 1000 || state == 10 && !rt4.AcademyLogin.resuming()) {
+			covered = false;
+			arrived();
+			rt4.AcademyRejoin.uncoveredByPage();
+		}
+	}
+
+	/** The login the page before this one left (page.js academyAnew), for the client to pick up as after a desktop's relaunch. */
+	private static void resume() {
+		if (was("account") == null) {
+			return;
+		}
+		rt4.AcademyRelaunch.Handoff h = new rt4.AcademyRelaunch.Handoff();
+		h.account = was("account");
+		h.character = was("character");
+		h.world = Integer.parseInt(was("world"));
+		rt4.AcademyUpdate.handoff = h;
+		rt4.AcademyRejoin.coveredByPage(was("view"));
+		covered = true;
+	}
 
 	/** In the game: the rest of its cache is fetched, which someone who only looks at the title screen never needs. */
 	@JSBody(script = "academyCache.rest();")
@@ -151,9 +273,77 @@ public final class Main {
 
 	private static ByteBuffer shown;
 
+	@JSBody(script = "return academySoft.start();")
+	private static native boolean cardStart();
+
+	@JSBody(params = {"pixels", "gw", "gh", "x", "y", "sw", "sh", "w", "h", "stale"}, script = "return academySoftFrame(pixels, gw, gh, x, y, sw, sh, w, h, stale);")
+	private static native boolean card(@JSBuffer(JSBufferType.UINT8) ByteBuffer pixels, int gw, int gh, int x, int y, int sw, int sh, int w, int h, boolean stale);
+
+	/** Where the game is in the window's pixels, at its own size, and the size the page shows it at (Stretched Mode's). */
+	private static int gameX, gameY, gameW, gameH, shownW, shownH, windowW, windowH;
+	/** Which canvas the game's last frame went to under the panels': the card's for a software frame, or HD's. The page lays out the one that takes over. */
+	private static final int CARD = 1, HD = 2;
+	private static int by;
+
+	private static boolean place(int w, int h) {
+		java.awt.Component game = rt4.GameShell.canvas;
+		if (game == null) {
+			return false;
+		}
+		java.awt.Point at = game.getLocationOnScreen();
+		gameX = at.x;
+		gameY = at.y;
+		shownW = game.getWidth();
+		shownH = game.getHeight();
+		// the canvas is the game's own size unless Stretched Mode shows it enlarged
+		boolean stretched = rt4.AcademyStretch.scale != 1.0;
+		gameW = stretched ? Math.min(rt4.GameShell.canvasWidth, shownW) : shownW;
+		gameH = stretched ? Math.min(rt4.GameShell.canvasHeight, shownH) : shownH;
+		return gameX >= 0 && gameY >= 0 && gameW > 0 && gameH > 0 && gameX + gameW <= w && gameY + gameH <= h;
+	}
+
+	/**
+	 * The frame through the graphics card (page.js academySoft): the game's part of the window alone is handed over, at its own
+	 * size, and the panels go to their canvas over it when they change, as in HD. False: the card is not to be had (any more).
+	 */
+	private static boolean card(int[] pixels, int w, int h) {
+		if (!place(w, h)) {
+			return false;
+		}
+		if (shown == null || shown.capacity() < gameW * gameH * 4) {
+			shown = ByteBuffer.allocateDirect(gameW * gameH * 4).order(ByteOrder.LITTLE_ENDIAN);
+		}
+		java.nio.IntBuffer into = shown.asIntBuffer();
+		if (gameX == 0 && gameW == w) {
+			into.put(pixels, gameY * w, gameW * gameH);
+		} else {
+			for (int row = 0; row < gameH; row++) {
+				into.put(pixels, (gameY + row) * w + gameX, gameW);
+			}
+		}
+		int now = Screens.changes();
+		boolean stale = now != drawn || by != CARD || w != windowW || h != windowH;
+		if (!card(shown, gameW, gameH, gameX, gameY, shownW, shownH, w, h, stale)) {
+			rt4.AcademyStretch.page(false); // the client enlarges for itself from its next frame
+			return false;
+		}
+		if (stale) {
+			drawn = now;
+			by = CARD;
+			windowW = w;
+			windowH = h;
+			panels();
+		}
+		return true;
+	}
+
 	private static void present(int[] pixels, int w, int h) {
 		turn();
-		if (shown == null || shown.capacity() != w * h * 4) {
+		if (rt4.AcademyStretch.pageEnlarges && card(pixels, w, h)) {
+			between();
+			return;
+		}
+		if (shown == null || shown.capacity() < w * h * 4) {
 			shown = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
 		}
 		java.nio.IntBuffer into = shown.asIntBuffer();
@@ -177,16 +367,23 @@ public final class Main {
 	public static void hd(int x, int y) {
 		turn();
 		int now = Screens.changes();
-		hd(x, y, Host.width, Host.height, now != drawn);
-		if (now != drawn) {
+		boolean stale = now != drawn || by != HD;
+		hd(x, y, Host.width, Host.height, stale);
+		if (stale) {
 			drawn = now;
-			Screens.each((px, left, top, w, h) -> {
-				ByteBuffer b = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
-				b.asIntBuffer().put(px, 0, w * h);
-				panel(b, left, top, w, h);
-			});
+			by = HD;
+			panels();
 		}
 		between();
+	}
+
+	/** The panels, each to its place on the page's canvas over the game's. */
+	private static void panels() {
+		Screens.each((px, left, top, w, h) -> {
+			ByteBuffer b = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
+			b.asIntBuffer().put(px, 0, w * h);
+			panel(b, left, top, w, h);
+		});
 	}
 
 	/** HD has ended: the software's frames cover its canvas. */
@@ -198,6 +395,11 @@ public final class Main {
 		if (kind == 3) {
 			width = a;
 			height = b;
+			return;
+		}
+		if (kind == 10) {
+			covered = false;
+			rt4.AcademyRuneLite.clientThreadLater(rt4.AcademyLogin::forgetResume);
 			return;
 		}
 		Canvas game = (Canvas) rt4.GameShell.canvas;
@@ -275,10 +477,25 @@ public final class Main {
 		Host.desk = page;
 		Host.text = page;
 		Host.audio = page;
+		if (args.length <= 2 && cardStart()) { // a computer's browser with WebGL 2: the page enlarges Stretched Mode's picture
+			rt4.AcademyStretch.pageEnlarges = true;
+		}
 		if (args.length > 2) { // a phone or a tablet: the game's pixels to one of the page's, the left and the corner it keeps clear
 			Touch.start(Double.parseDouble(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
 		}
 		listen((k, a, b, c, d, e, f) -> new Thread(() -> input(k, a, b, c, d, e, f)).start(), Touch::ask, (kind, text) -> new Thread(() -> report(kind, text)).start());
+		rt4.AcademyRejoin.anew = who -> {
+			Later<Boolean> stays = new Later<>();
+			anew(who[0], who[1], who[2], rt4.AcademyRejoin.view(), yes -> new Thread(() -> stays.set(yes)).start());
+			return stays.get(); // never comes when the page goes
+		};
+		offers(rt4.AcademyHop::currentWorld, done -> new Thread(() -> rt4.AcademyHandover.give(done::on)).start());
+		int world = takesFrom();
+		if (world != 0) {
+			takeOver(world);
+		} else {
+			resume();
+		}
 		System.out.println("academy.web: files in place, starting the client");
 		rt4.client.main(new String[] {"--config", "/client/config.json"});
 	}

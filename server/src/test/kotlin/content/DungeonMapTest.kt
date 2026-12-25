@@ -9,6 +9,7 @@ import content.minigame.dungeoneering.DungeonListeners
 import content.minigame.dungeoneering.DungeonMapView
 import content.minigame.dungeoneering.DungeonSettings
 import content.minigame.dungeoneering.DungeonSize
+import content.minigame.dungeoneering.Rooms
 import content.minigame.dungeoneering.Side
 import core.api.getScenery
 import core.cache.def.impl.IfaceDefinition
@@ -16,7 +17,10 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
+import core.game.world.map.Location
+import core.game.world.map.Region
 import core.game.world.map.RegionManager
+import core.net.packet.out.BuildDynamicScene
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -114,4 +118,41 @@ class DungeonMapTest {
 
     /** 601's room shapes in its sprite order, from 2791 (the cache tool's MAP_SHAPES). */
     private val SHAPES = listOf("S", "W", "N", "E", "SW", "NW", "NE", "ES", "NSW", "NEW", "NES", "ESW", "NESW", "NS", "EW")
+
+    /**
+     * The client gets each open room's plane 1 with its plane 0, from the same template turned the same way: the black
+     * outside of the room's walls is there (all round it, in every template), and without it one saw into a room through
+     * the back of its wall.
+     */
+    @Test fun an_open_room_is_sent_with_the_outside_of_its_walls() = withKeyDoor("walls") { a, _, d, child ->
+        fun chunk(room: Int, i: Int, j: Int, z: Int) = d.map.roomBase(room).transform(i * 8, j * 8, z)
+            .let { RegionManager.forId(it.regionId).chunks[it.chunkX][it.chunkY][z] }
+        for (room in d.map.opened) for (i in 0..1) for (j in 0..1) {
+            val floor = chunk(room, i, j, 0); val above = chunk(room, i, j, 1)
+            assertEquals(floor.base.transform(0, 0, 1), above.base)
+            assertEquals(floor.rotation, above.rotation)
+            assertEquals(floor.currentBase.transform(0, 0, 1), above.currentBase)
+        }
+        // as the packet has them: the chunks about the player hold the start room's plane 1, and none of the room unopened
+        val sent = BuildDynamicScene.chunks(a.location).flatMap { x -> x.mapNotNull { it[1]?.base } }
+        fun corner(room: Int) = d.plan.getValue(room).template.let { Location.create(it.x, it.y, 1) }
+        assertTrue(corner(d.layout.start) in sent)
+        assertFalse(child in d.map.opened)
+        assertFalse(corner(child) in sent)
+    }
+
+    /** All round every template but one puzzle room a theme, whose west side the cache itself leaves open for six tiles. */
+    @Test fun every_template_has_the_outside_of_its_walls_on_plane_1() {
+        val ring = (0..15).flatMap { listOf(it to 0, it to 15, 0 to it, 15 to it) }.distinct()
+        val bare = Rooms.all.associateWith { t ->
+            val src = RegionManager.forId(((t.x shr 6) shl 8) or (t.y shr 6))
+            Region.load(src, true)
+            ring.filter { (x, y) ->
+                val l = Location.create(t.x + x, t.y + y, 1)
+                src.chunks[l.chunkX][l.chunkY][1].getStatObjects(l.chunkOffsetX, l.chunkOffsetY).all { it == null }
+            }
+        }.filterValues { it.isNotEmpty() }
+        assertEquals((0..4).map { 512 to 4240 + 128 * it }, bare.keys.map { it.x to it.y })
+        for (gap in bare.values) assertEquals((1..6).map { 0 to it }, gap)
+    }
 }

@@ -180,7 +180,7 @@ class BarbarianAssaultSoundsTest {
             s.dropBait(p, BarbAssault.BAIT[s.correct[Channel.BAIT.ordinal]], s.at(45, 35))
             s.runners.getValue(r).target = s.baits.last()
             sounds(p)
-            s.tick()
+            repeat(3) { s.tick(); TestUtils.advanceTicks(1, false) }
             assertTrue(Sounds.BARBASSAULT_TRAP_1046 in sounds(p))
         }
     }

@@ -1,4 +1,4 @@
-{{Academy note|The registrars as this world runs them: on Express, in the tournament lobby under the [[Duel Arena]].}}
+{{Academy note|The registrars as this world runs them: <!--worlds-->on Express, <!--/worlds-->in the tournament lobby under the [[Duel Arena]].}}
 {{Infobox non-player character
 |name           = Registrar (#'s 1-5)
 |race           = [[Human]]

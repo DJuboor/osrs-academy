@@ -9,7 +9,6 @@ import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
-import org.rs09.consts.Items
 
 /**
  * A map clue scroll.
@@ -50,7 +49,7 @@ abstract class MapClueScroll(
                     sendMessage(e, "Nothing interesting happens.")
                     return false
                 }
-                reward(e)
+                reward(e, "You've found")
                 return true
             }
         }
@@ -67,8 +66,7 @@ abstract class MapClueScroll(
      * @param player the player.
      */
     open fun dig(player: Player) {
-        reward(player)
-        sendItemDialogue(player, Items.CASKET_405, "You've found a casket!")
+        reward(player, "You've found")
     }
 
     /**

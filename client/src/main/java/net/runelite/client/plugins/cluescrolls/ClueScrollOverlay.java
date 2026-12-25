@@ -32,6 +32,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import javax.inject.Inject;
 import net.runelite.api.Item;
+import static net.runelite.api.MenuAction.RUNELITE_OVERLAY;
 import net.runelite.client.plugins.cluescrolls.clues.ClueScroll;
 import net.runelite.client.plugins.cluescrolls.clues.item.ItemRequirement;
 import static net.runelite.client.plugins.cluescrolls.clues.item.ItemRequirements.item;
@@ -54,6 +55,7 @@ public class ClueScrollOverlay extends OverlayPanel
 		super(plugin);
 		this.plugin = plugin;
 		setPriority(PRIORITY_LOW);
+		addMenuEntry(RUNELITE_OVERLAY, "Reset", "Clue Scroll overlay", e -> plugin.resetClue(true));
 	}
 
 	@Override

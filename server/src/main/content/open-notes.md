@@ -233,3 +233,8 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 - Garai (3033) wanders "on the south side of Nardah" (his 2009 page and the OSRS wiki's); neither gives a tile, so his
   spawn at 3434,2897, in the open south of the houses, is chosen here.
+
+## boss/nex: a newcomer in the Ancient Prison
+
+- Until Ashuelot's first talk is over, Nex's followers do not attack, and the player stays within 4 tiles of Ashuelot. The OSRS
+  wiki gives the talk and what it completes, but not whether an attack can interrupt it; here one would close it.

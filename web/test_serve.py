@@ -56,6 +56,22 @@ def test_the_world_list_counts_who_plays_by_kind_and_lists_a_silent_world_as_off
     assert len(world.calls) == 2
 
 
+def test_a_worlds_holiday_event_goes_with_it_in_the_list_with_its_rares_and_nothing_else():
+    # Given Express with the seasons on in December, saying more than the page shows, and Normal between its events
+    hat = {"id": 1050, "name": "Santa hat", "oneIn": 200001}
+    event = {"season": "christmas", "title": "Christmas", "on": True, "until": "2026-12-31", "rares": [{**hat, "more": 1}], "more": 1}
+    world = World({"http://express/api/world": (200, {"event": event}),
+                   "http://normal/api/world": (200, {"event": {"season": "easter", "title": "Easter", "on": False, "starts": "2027-04-01"}})})
+    normal, express = serve.Site(CONFIG, fetch=world).world_list()
+    # Then each row carries what the home page draws
+    assert express["event"] == {"season": "christmas", "title": "Christmas", "on": True, "until": "2026-12-31", "rares": [hat]}
+    assert normal["event"] == {"season": "easter", "title": "Easter", "on": False, "starts": "2027-04-01"}
+    # And a world with the seasons off, or an event the site doesn't know, says nothing and stays online
+    for other in ({}, {"event": None}, {"event": {"season": "<b>"}}):
+        row = serve.Site(CONFIG, fetch=World({"http://express/api/world": (200, other)})).world_list()[1]
+        assert "event" not in row and row["online"]
+
+
 def test_a_world_says_updating_through_a_ships_countdown_and_restart_and_offline_only_outside_one(tmp_path):
     # Given Express counting down to a ship's restart (its update timer), Normal down, and the host's status file
     status = tmp_path / "status.json"
@@ -1395,6 +1411,26 @@ def test_the_ai_page_lists_the_worlds_tools_and_the_worlds_that_take_players_ais
     assert serve.Handler.site.tools()[1] == {"name": "walk_to", "about": "Walk to a tile nearby.", "looks": False}
     serve.Handler.site = serve.Site(AI_CONFIG, fetch=World({"http://express/mcp/tools": (200, {"tools": TOOLS * 44})}))
     assert "<p>MCP server with 80+ tools</p>" in ask(base + "/")[2].decode()
+
+
+def test_the_bot_api_page_and_its_text_are_made_from_the_worlds_tools(base):
+    # Given a world listing a tool with an example call here, and one newer than the examples
+    takes = {"type": "object", "properties": {"x": {"type": "integer", "description": "tile x"}, "y": {"type": "integer"}, "run": {"type": "boolean", "description": "optional: run it"},
+                                              "character": {"type": "string"}}, "required": ["x", "y"]}
+    tools = [{**TOOLS[1], "description": "Walk to a <tile>. Or `unreachable`.", "input": takes},
+             {"name": "juggle", "about": "New.", "description": "New.", "looks": False, "input": {"properties": {"item": {"type": "string"}}, "required": ["item"]}}]
+    serve.Handler.site = serve.Site({**AI_CONFIG, "site": "https://example.org"}, fetch=World({"http://express/mcp/tools": (200, {"tools": tools})}))
+    page, text = ask(base + "/docs")[2].decode(), ask(base + "/docs.txt")[2].decode()
+    # Then the page has each one's whole description, arguments and call in both languages, the newer one under More
+    assert "Walk to a &lt;tile&gt;. Or <code>unreachable</code>." in page and "integer, optional" not in page and "boolean, optional</td><td>run it" in page
+    assert "await call(&#x27;walk_to&#x27;, { x: 3233, y: 3226 })" in page and "await call(&quot;walk_to&quot;, x=3233, y=3226)" in page
+    assert page.index("<h3>Move</h3>") < page.index("<h3>More</h3>") and "await call(&#x27;juggle&#x27;, { item: " in page
+    # And the text has them too, with the address and what every bot must handle
+    assert "https://w6.play.example.org/mcp" in text and "#### walk_to" in text and "- run (boolean, optional): run it" in text and "#### juggle" in text
+    assert "X-Driver: script" in text and "- paused: " in text and "https://example.org/static/woodcutter.mjs" in text and "{{" not in page + text
+    # And neither is there where AI play is off
+    serve.Handler.site = serve.Site({**AI_CONFIG, "ai_play": False}, fetch=World({}))
+    assert ask(base + "/docs")[0] == ask(base + "/docs.txt")[0] == 404
 
 
 def test_the_connect_page_shows_a_bot_and_its_tools(base):

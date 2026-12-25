@@ -184,8 +184,8 @@ object ClassScanner {
                 }
 
                 // Additional hook for startDeath for PVP area controls
-                override fun startDeath(e: Entity, killer: Entity): Boolean {
-                    val clazzAttack = clazz.canStartDeath(e, killer)
+                override fun startDeath(e: Entity, killer: Entity?): Boolean {
+                    val clazzAttack = clazz.canStartDeath(e, killer ?: e) // academy: nobody's kill is its own, as DeathTask has it
                     if (clazzAttack == null) { // If clazz returns null, continue the usual check.
                         return super.startDeath(e, killer)
                     } else {

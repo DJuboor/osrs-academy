@@ -39,7 +39,7 @@ class MajorUpdateWorker {
             if (platform.rl.Lockstep.on && !platform.rl.Lockstep.awaitTick()) continue // academy: lockstep: a tick runs only when a step asks for one
             val worked = tick()
             if (platform.rl.Lockstep.on) continue // academy: lockstep: the next tick follows at once, when one is asked for
-            Thread.sleep(max(ServerConstants.TICK_MS - worked, 0))
+            platform.relay.Crossing.rest(max(ServerConstants.TICK_MS - worked, 0)) // academy: a sleep, but that players come from the server before this one as they are sent
         }
 
         log(this::class.java, Log.FINE,  "Update worker stopped.")
@@ -123,8 +123,10 @@ class MajorUpdateWorker {
     }
 
     fun handleTickActions(skipPulseUpdate: Boolean = false) {
+        platform.relay.Crossing.began = System.currentTimeMillis() // academy: the server after this one keeps its time
         IoSession.holdTickWrites() // academy: the tick's game packets go out together at its end
         try {
+            platform.live.TickTimes.part("crossing") { platform.relay.Crossing.tickStart() } // academy: players come from the server before this one
             platform.live.TickTimes.part("seats") {
                 platform.agent.Agents.tickStart() // academy: a paced seat's late step (Env.paced), as the last tick's end left the world
                 platform.rl.Seats.tickStart() // academy: a seated bot's act that missed the last tick's end, played as Env.paced's
@@ -163,6 +165,7 @@ class MajorUpdateWorker {
                 e.printStackTrace()
             } finally {
                 platform.live.TickTimes.part("release_writes") { IoSession.releaseTickWrites() }
+                platform.live.TickTimes.part("crossing") { platform.relay.Crossing.tickEnd() } // academy: and go to the one after it
             }
         }
     }

@@ -171,6 +171,7 @@ public final class DisplayMode {
 			if (client.mouseWheel != null) {
 				client.mouseWheel.stop(GameShell.canvas);
 			}
+			GameShell.canvasConfig = useHD && newMode > 0 ? GlRenderer.canvasConfig(container, Preferences.antiAliasingMode * 2) : null; // academy
 			client.instance.addCanvas();
 			Keyboard.start(GameShell.canvas);
 			Mouse.start(GameShell.canvas);
@@ -247,7 +248,10 @@ public final class DisplayMode {
 				start_GLRenderer = true; // Manually set here to allow GLRenderer.init() to execute.
 			}
 			if (start_GLRenderer) {
-				GlRenderer.init(GameShell.canvas, Preferences.antiAliasingMode * 2);
+				int failure = GlRenderer.init(GameShell.canvas, Preferences.antiAliasingMode * 2);
+				if (failure != 0) {
+					System.err.println("HD did not start: " + failure + ", anti-aliasing " + Preferences.antiAliasingMode + ", " + GlRenderer.failure); // academy
+				}
 			}
 		}
 		// If HD Mode fails, this restarts the whole process to enter into SD Mode

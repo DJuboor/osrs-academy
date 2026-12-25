@@ -29,6 +29,7 @@ public final class GlRenderer {
 	private static ByteBuffer pixelByteBuffer;
 	private static IntBuffer pixelIntBuffer;
 	public static int[] pixelData;
+	public static int shotWidth, shotHeight; // academy: pixelData's
 
 	@OriginalMember(owner = "client!tf", name = "c", descriptor = "F")
 	private static float projectionZScale;
@@ -205,8 +206,12 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "d", descriptor = "()V")
 	public static void swapBuffers() {
 		try {
+			AcademyGlUi.end(); // academy: Stretched Mode's interface laid over the world
+			if (AcademyOffscreen.ON) { // academy: a Mac's frame goes on the canvas as a picture
+				AcademyOffscreen.present(gl);
+				return;
+			}
 			drawable.swapBuffers();
-			readPixels();
 		} catch (@Pc(3) Exception ex) {
 		}
 	}
@@ -218,14 +223,22 @@ public final class GlRenderer {
 		pixelData = new int[width * height];
 	}
 
+	/** academy: the finished frame as the screen has it, into [pixelData] ([shotWidth] x [shotHeight], bottom row first); asked for by who wants one, before the swap. */
 	public static void readPixels() {
+		AcademyGlUi.end();
+		if (AcademyOffscreen.ON) {
+			AcademyOffscreen.shot(gl);
+			return;
+		}
+		shotWidth = AcademyGlUi.screenWidth();
+		shotHeight = AcademyGlUi.screenHeight();
 		// Ensure the pixel buffer is initialized with the correct size
-		if (pixelByteBuffer == null || pixelIntBuffer.capacity() != canvasWidth * canvasHeight) {
-			initializePixelBuffer(canvasWidth, canvasHeight);
+		if (pixelByteBuffer == null || pixelIntBuffer.capacity() != shotWidth * shotHeight) {
+			initializePixelBuffer(shotWidth, shotHeight);
 		}
 
 		// Read pixels into the direct ByteBuffer
-		gl.glReadPixels(0, 0, canvasWidth, canvasHeight, GL2.GL_BGRA,
+		gl.glReadPixels(0, 0, shotWidth, shotHeight, GL2.GL_BGRA,
 				GlRenderer.bigEndian ? GL2.GL_UNSIGNED_INT_8_8_8_8_REV : GL2.GL_UNSIGNED_BYTE,
 				pixelByteBuffer);
 
@@ -332,6 +345,10 @@ public final class GlRenderer {
 
 	@OriginalMember(owner = "client!tf", name = "h", descriptor = "()V")
 	public static void draw() {
+		AcademyGlUi.end(); // academy: a frame half drawn
+		if (AcademyOffscreen.ON) { // academy: its picture keeps the last frame
+			return;
+		}
 		@Pc(2) int[] buffers = new int[2];
 		gl.glGetIntegerv(GL2.GL_DRAW_BUFFER, buffers, 0);
 		gl.glGetIntegerv(GL2.GL_READ_BUFFER, buffers, 1);
@@ -343,8 +360,9 @@ public final class GlRenderer {
 		gl.glDisable(GL2.GL_BLEND);
 		gl.glDisable(GL2.GL_DEPTH_TEST);
 		gl.glDisable(GL2.GL_ALPHA_TEST);
-		gl.glRasterPos2i(0, 0);
-		gl.glCopyPixels(0, 0, canvasWidth, canvasHeight, GL2.GL_COLOR);
+		gl.glDisable(GL2.GL_SCISSOR_TEST);
+		gl.glWindowPos2i(0, 0);
+		gl.glCopyPixels(0, 0, AcademyGlUi.screenWidth(), AcademyGlUi.screenHeight(), GL2.GL_COLOR);
 		gl.glPopAttrib();
 		gl.glDrawBuffer(buffers[0]);
 		gl.glReadBuffer(buffers[1]);
@@ -353,7 +371,7 @@ public final class GlRenderer {
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Ljava/awt/Canvas;)V")
 	public static void createAndDestroyContext(@OriginalArg(0) Canvas canvas) {
 		try {
-			if (!canvas.isDisplayable() || AcademyWatch.CAMERA) { // academy: the camera draws in software, and a virtual display's GL may crash here
+			if (!canvas.isDisplayable() || AcademyWatch.CAMERA || AcademyOffscreen.ON) { // academy: the camera draws in software, and a virtual display's GL may crash here
 				return;
 			}
 			GLProfile profile = GLProfile.getDefault();
@@ -390,6 +408,7 @@ public final class GlRenderer {
 		if (orthographicActive) {
 			return;
 		}
+		gl.glDisable(GL2.GL_MULTISAMPLE); // academy: letters, lines and sprites are whole pixels; smoothing smears a line over two rows
 		gl.glMatrixMode(GL2.GL_PROJECTION);		// Switch to the projection matrix so that we can manipulate how our scene is viewed
 		gl.glLoadIdentity();					// Reset the projection matrix to the identity matrix so that we don't get any artifacts (cleaning up)
 		gl.glOrtho(0, canvasWidth, 0, canvasHeight, -1.0D, 1.0D);
@@ -514,23 +533,20 @@ public final class GlRenderer {
 			}
 		}
 
-		if (window != null) {
-			if (!window.getLock().isLocked()) {
-				window.lockSurface();
+		if (window != null && !window.getLock().isLocked()) {
+			window.lockSurface();
+		}
+		if (context != null) {
+			GlCleaner.clear(); // GlCleaner
+			try {
+				if (GLContext.getCurrent() == context) {
+					context.release();
+				}
+			} catch (@Pc(17) Throwable ex) {
 			}
-
-			if (context != null) {
-				GlCleaner.clear(); // GlCleaner
-				try {
-					if (GLContext.getCurrent() == context) {
-						context.release();
-					}
-				} catch (@Pc(17) Throwable ex) {
-				}
-				try {
-					context.destroy();
-				} catch (@Pc(21) Throwable ex) {
-				}
+			try {
+				context.destroy();
+			} catch (@Pc(21) Throwable ex) {
 			}
 		}
 
@@ -540,11 +556,16 @@ public final class GlRenderer {
 			} catch (@Pc(30) Throwable ex) {
 			}
 		}
+		// academy: a context that never became current unlocks nothing at its release, and on Linux this lock is AWT's own: the window froze
+		while (window != null && window.getLock().isOwner(Thread.currentThread())) {
+			window.unlockSurface();
+		}
 		window = null;
 		gl = null;
 		context = null;
 		drawable = null;
 		LightingManager.destroy(); // LightingManager
+		AcademyGlUi.quit(); // academy
 		enabled = false;
 	}
 
@@ -569,6 +590,7 @@ public final class GlRenderer {
 		gl.glLoadIdentity();
 		setPerspectiveFrustum((float) screenLeft * NEAR_PLANE_SCALE, (float) screenRight * NEAR_PLANE_SCALE, (float) -screenBottom * NEAR_PLANE_SCALE, (float) -screenTop * NEAR_PLANE_SCALE, 50.0F, (float) GlobalConfig.VIEW_DISTANCE);
 		setViewportBounds(x, canvasHeight - y - height, width, height);
+		gl.glEnable(GL2.GL_MULTISAMPLE); // academy: off while flat things are drawn
 		gl.glMatrixMode(GL2.GL_MODELVIEW);
 		gl.glLoadIdentity();
 		gl.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
@@ -691,29 +713,62 @@ public final class GlRenderer {
 		return projectionDistance;
 	}
 
+	private static GLProfile profile() {
+		return GLProfile.get(new String[]{GLProfile.GL3bc, GLProfile.GL2}, true); // academy: macOS has no GL3bc
+	}
+
+	private static GLCapabilities capabilities(int numSamples) {
+		GLCapabilities capabilities = new GLCapabilities(profile());
+		if (numSamples > 0 && !AcademyOffscreen.ON) {
+			capabilities.setSampleBuffers(true);
+			capabilities.setNumSamples(numSamples * 2); // academy: 4 or 8 of them; 16 is past what many cards take
+		}
+		return capabilities;
+	}
+
+	/** academy: why HD did not start, for the client's log. */
+	static Throwable failure;
+
+	/**
+	 * academy: what a canvas for HD is made with, else null. On Linux a window keeps the visual it was made with, and a driver may
+	 * refuse a context of another; anti-aliasing always has one of its own, never the frame's.
+	 */
+	static java.awt.GraphicsConfiguration canvasConfig(java.awt.Component in, int numSamples) {
+		if (!System.getProperty("os.name", "").startsWith("Linux")) {
+			return null;
+		}
+		try {
+			GLCapabilities capabilities = capabilities(numSamples);
+			return AWTGraphicsConfiguration.create(in.getGraphicsConfiguration(), capabilities, capabilities).getAWTGraphicsConfiguration();
+		} catch (Throwable ex) {
+			return null; // init meets the same and says why
+		}
+	}
+
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(Ljava/awt/Canvas;I)I")
 	public static int init(@OriginalArg(0) Canvas canvas, @OriginalArg(1) int numSamples) {
+		failure = null;
 		try {
 			if (!canvas.isDisplayable()) {
 				return -1;
 			}
-			GLProfile profile = GLProfile.get(new String[]{GLProfile.GL3bc, GLProfile.GL2}, true); // academy: macOS has no GL3bc
-			@Pc(8) GLCapabilities capabilities = new GLCapabilities(profile);
-			if (numSamples > 0) {
-				capabilities.setSampleBuffers(true);
-				capabilities.setNumSamples(numSamples * 2); // academy: 4 or 8 of them; 16 is past what many cards take
-			}
-			@Pc(18) GLDrawableFactory factory = GLDrawableFactory.getFactory(profile);
-			AWTGraphicsConfiguration config = AWTGraphicsConfiguration.create(canvas.getGraphicsConfiguration(), capabilities, capabilities);
-			window = NewtFactoryAWT.getNativeWindow(canvas, config);
-			if (!window.getLock().isLocked()) {
-				window.lockSurface();
-			}
-			try {
-				drawable = factory.createGLDrawable(window);
+			@Pc(8) GLCapabilities capabilities = capabilities(numSamples);
+			@Pc(18) GLDrawableFactory factory = GLDrawableFactory.getFactory(profile());
+			if (AcademyOffscreen.ON) { // academy
+				drawable = AcademyOffscreen.drawable(factory, capabilities);
 				drawable.setRealized(true);
-			} finally {
-				window.unlockSurface();
+			} else {
+				AWTGraphicsConfiguration config = AWTGraphicsConfiguration.create(canvas.getGraphicsConfiguration(), capabilities, capabilities);
+				window = NewtFactoryAWT.getNativeWindow(canvas, config);
+				if (!window.getLock().isLocked()) {
+					window.lockSurface();
+				}
+				try {
+					drawable = factory.createGLDrawable(window);
+					drawable.setRealized(true);
+				} finally {
+					window.unlockSurface();
+				}
 			}
 			@Pc(29) int swapBuffersAttempts = 0;
 			@Pc(36) int result;
@@ -725,13 +780,14 @@ public final class GlRenderer {
 						break;
 					}
 				} catch (@Pc(41) Exception ex) {
+					failure = ex;
 				}
 				if (swapBuffersAttempts++ > 5) {
 					return -2;
 				}
 				ThreadUtils.sleep(1000L);
 			}
-			if (window.getLock().isLocked()) {
+			if (window != null && window.getLock().isLocked()) {
 				window.unlockSurface();
 			}
 			gl = GLContext.getCurrentGL().getGL2();
@@ -744,6 +800,9 @@ public final class GlRenderer {
 			if (result != 0) {
 				quit();
 				return result;
+			}
+			if (AcademyOffscreen.ON) { // academy
+				AcademyOffscreen.start(gl, numSamples * 2);
 			}
 			initDefaultTexture();
 			initGlState();
@@ -764,6 +823,7 @@ public final class GlRenderer {
 			gl.glClear(GL2.GL_COLOR_BUFFER_BIT);
 			return 0;
 		} catch (@Pc(103) Throwable ex) {
+			failure = ex;
 			quit();
 			return -5;
 		}
@@ -774,6 +834,9 @@ public final class GlRenderer {
 		canvasWidth = width;
 		canvasHeight = height;
 		orthographicActive = false;
+		if (AcademyOffscreen.ON && gl != null) { // academy
+			AcademyOffscreen.fit(gl);
+		}
 	}
 
 	public static int leftMargin;
@@ -792,10 +855,16 @@ public final class GlRenderer {
 		resizeViewport();
 	}
 
+	/** academy: drawing goes to another picture, or back to the screen (AcademyGlUi): the views are set again, lines are a game pixel wide there. */
+	static void targetChanged() {
+		orthographicActive = false;
+		gl.glLineWidth((float) AcademyGlUi.scale());
+	}
+
 	@OriginalMember(owner = "client!gi", name = "b", descriptor = "()V")
 	private static void resizeViewport() {
-		gl.glViewport((int) (leftMargin * GameShell.canvasScale + GameShell.subpixelX), (int) (topMargin * GameShell.canvasScale + GameShell.subpixelY),
-			(int) (viewportWidth * GameShell.canvasScale + GameShell.subpixelX), (int) (viewportHeight * GameShell.canvasScale + GameShell.subpixelY));
+		gl.glViewport((int) (leftMargin * AcademyGlUi.scale() + GameShell.subpixelX), (int) (topMargin * AcademyGlUi.scale() + GameShell.subpixelY) + AcademyGlUi.bottom(),
+			(int) (viewportWidth * AcademyGlUi.scale() + GameShell.subpixelX), (int) (viewportHeight * AcademyGlUi.scale() + GameShell.subpixelY));
 	}
 
 	@OriginalMember(owner = "client!tf", name = "a", descriptor = "(IIIIII)V")
@@ -811,6 +880,7 @@ public final class GlRenderer {
 		@Pc(37) float orthoScaleY = scale * (256.0F / (float) scaleY);
 		gl.glOrtho((float) left * orthoScaleX, (float) right * orthoScaleX, (float) -bottom * orthoScaleY, (float) -top * orthoScaleY, 50 - depthOffset, GlobalConfig.VIEW_DISTANCE - depthOffset);
 		setViewportBounds(0, 0, canvasWidth, canvasHeight);
+		gl.glEnable(GL2.GL_MULTISAMPLE); // academy: off while flat things are drawn
 		gl.glMatrixMode(GL2.GL_MODELVIEW);
 		gl.glLoadIdentity();
 		gl.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);

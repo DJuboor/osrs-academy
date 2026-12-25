@@ -31,7 +31,8 @@ object Bosses {
     /**
      * Each boss's own room among Frozen's six boss templates (its south-west tile in the template squares), and the tile
      * of it, unturned, where the boss stands: a fan server's boss-room table, its chunks as tiles. It gives the
-     * luminescent icefiend To'Kash's room; ours gives it the one no boss had.
+     * luminescent icefiend To'Kash's room; ours gives it the one no boss had. The behemoth's is a tile south of the
+     * table's 5, 10, whose last row is in the wall: so refused, it stood where there was room, in a turned room on its carcass.
      */
     val ROOMS: Map<Boss, Pair<Int, Int>> = mapOf(
         Boss.TOKASH_THE_BLOODCHILLER to (208 to 5008), Boss.PLANE_FREEZER_LAKHRAHNAZ to (208 to 4992),
@@ -54,7 +55,7 @@ object Bosses {
     val SPAWN: Map<Boss, Pair<Int, Int>> = mapOf(
         Boss.TOKASH_THE_BLOODCHILLER to (5 to 10), Boss.PLANE_FREEZER_LAKHRAHNAZ to (7 to 11),
         Boss.LUMINESCENT_ICEFIEND to (7 to 11), Boss.ICY_BONES to (7 to 11),
-        Boss.GLUTTONOUS_BEHEMOTH to (5 to 10), Boss.ASTEA_FROSTWEB to (8 to 12),
+        Boss.GLUTTONOUS_BEHEMOTH to (5 to 9), Boss.ASTEA_FROSTWEB to (8 to 12),
         Boss.HOBGOBLIN_GEOMANCER to (6 to 8), Boss.BULWARK_BEAST to (5 to 10), Boss.UNHOLY_CURSEBEARER to (6 to 8),
         Boss.BALLAK_THE_PUMMELLER to (6 to 8), Boss.SHADOW_FORGER_IHLAKHIZAN to (6 to 6), Boss.DIVINE_SKINWEAVER to (5 to 2),
         Boss.NIGHT_GAZER_KHIGHORAHK to (6 to 6), Boss.SAGITTARE to (6 to 6), Boss.LEXICUS_RUNEWRIGHT to (8 to 7),
@@ -157,9 +158,12 @@ abstract class BossFight(val npc: DungeonMonster) {
 
 /**
  * Gluttonous behemoth (wiki: "Heals by eating bovimastyx carcasses. Stand between it and the carcasses to prevent
- * this"): below half its life points it goes to a carcass nobody stands by and eats; it eats to full once a dungeon,
- * but a feed blocked short of full lets it eat again. One carcass for a party of one, two for more. Its swings: melee,
- * magic and ranged. Ours: a player within a tile of a carcass blocks it; it heals a twentieth of its life points a tick.
+ * this"): five tiles square, it holds its spot in the middle of the room, as every shot of 2010 to 2014 has it (the fan
+ * server's never follows), and swings from there: melee at whoever is beside it, magic and ranged at the rest. Below half
+ * its life points it goes to a carcass nobody blocks and eats; it eats to full once a dungeon (2011-03-15), but a feed
+ * blocked short of full lets it eat again; then it walks back to its spot. One carcass for a party of one, two for more.
+ * Whoever stands under it is stomped, through prayer (2010-06 on). A player on any tile between it and a carcass blocks
+ * it: the two tiles about the carcass, the fan server's reach. Ours: it heals a twentieth of its life points a tick.
  */
 class Behemoth(npc: DungeonMonster) : BossFight(npc) {
     override val handler = MultiSwingHandler(
@@ -172,7 +176,12 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
     var ateToFull = false; private set
     var eating: Location? = null; private set
 
+    /** Set while it walks back to its spot from a feed: the tick it gives up trying. */
+    private var homeBy = -1
+    private var stompAt = 0
+
     override fun spawned() {
+        npc.isWalks = false; npc.setNeverWalks(true) // neither wanders nor follows: only a feed moves it
         // the fan server's places: by the west wall always, the east for a party
         place(0, 11, 3)
         if (dungeon.partySize >= 2) place(11, 11, 0)
@@ -186,24 +195,32 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         carcasses += at.transform(1, 1, 0)
     }
 
-    fun blocked(c: Location) = party().any { maxOf(abs(it.location.x - c.x), abs(it.location.y - c.y)) <= 2 }
+    /** Whether a player is by the carcass whose middle tile is [c]: on it or within [BLOCK] tiles of its three by three. */
+    fun blocked(c: Location) = party().any { maxOf(abs(it.location.x - c.x), abs(it.location.y - c.y)) <= 1 + BLOCK }
 
     override fun tick(): Boolean {
         val lp = npc.skills.lifepoints; val max = npc.skills.maximumLifepoints
         val c = eating
         if (c == null) {
-            if (ateToFull || lp * 2 >= max) return false
-            eating = carcasses.firstOrNull { !blocked(it) } ?: return false
-            npc.properties.isRetaliating = false // a hit does not turn it from its meal
-            stopFighting()
-            forceWalk(npc, eating!!, "smart")
-            return true
+            if (!ateToFull && lp * 2 < max) {
+                eating = carcasses.firstOrNull { !blocked(it) }
+                eating?.let {
+                    homeBy = -1
+                    npc.properties.isRetaliating = false // a hit does not turn it from its meal
+                    stopFighting()
+                    forceWalk(npc, it, "smart")
+                    return true
+                }
+            }
+            if (goingHome()) return true
+            stomp()
+            return false
         }
         if (lp >= max || blocked(c)) {
             if (lp >= max) ateToFull = true
             eating = null
-            npc.properties.isRetaliating = true
-            return false
+            homeBy = getWorldTicks() + HOME_TICKS
+            return goingHome()
         }
         stopFighting()
         if (Bosses.gap(npc, c, 1) <= 1) {
@@ -215,7 +232,38 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         return true
     }
 
-    companion object { const val CARCASS = 49283 }
+    /** Walks it back to its spot after a feed; false once it is there (or can't get there), and it fights again. */
+    private fun goingHome(): Boolean {
+        if (homeBy < 0) return false
+        val spot = npc.properties.spawnLocation
+        if (npc.location == spot || getWorldTicks() >= homeBy) {
+            homeBy = -1
+            npc.properties.isRetaliating = true
+            return false
+        }
+        stopFighting()
+        if (!npc.walkingQueue.isMoving) forceWalk(npc, spot, "smart")
+        return true
+    }
+
+    /** Its stomp on whoever hides under it, once a swing, whatever they pray. */
+    private fun stomp() {
+        val now = getWorldTicks()
+        if (now < stompAt) return
+        val under = OccultBosses.under(this)
+        if (under.isEmpty()) return
+        stompAt = now + npc.properties.attackSpeed
+        npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+        animate(npc, Bosses.anim(13718))
+        for (p in under) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.MELEE, p)), HitsplatType.NORMAL)
+    }
+
+    companion object {
+        const val CARCASS = 49283
+        /** How near a carcass a player blocks it: the two tiles between it and the behemoth's spot. */
+        const val BLOCK = 2
+        private const val HOME_TICKS = 15
+    }
 }
 
 /**

@@ -28,7 +28,16 @@ case "$2" in
   "cat "*/standby.id*) cat "$STUB/standby" 2>/dev/null ;;
   *MemAvailable*) cat "$STUB/avail" 2>/dev/null || echo 65536 ;;   # MiB available on the host
   "docker port "*) test -f "$STUB/wire" ;;   # the net container publishes the browser client's port (STUB/wire)
+  "echo yes"*) if [ -f "$STUB/lost" ]; then rm "$STUB/lost"; exit 255; fi   # the connection was lost at the last ask
+    echo yes; case "$2" in *"{{.State.Running}}"*) [ ! -f "$STUB/dead" ] && echo true || echo false ;; esac ;;
+  *"{{.State.Running}}"*academy-express-server-1*) [ ! -f "$STUB/dead" ] && echo true || echo false ;;   # the running server is gone (STUB/dead)
   *"{{.State.Running}}"*) echo true ;;
+  "cat "*/relay" "*) cat "$STUB/relay" 2>/dev/null || true ;;   # the world's relay, and a handover under way
+  "cat "*/moving" "*) cat "$STUB/moving" 2>/dev/null || true ;;
+  *PASSAGE_PORT*) case "$2" in *server-1*) echo 17001 ;; *) echo 17002 ;; esac ;;
+  *academy.held) [ ! -f "$STUB/unheld" ] ;;
+  "curl "*handover*) ;;
+  "curl "*) sed -n 1p "$STUB/update"; ! sed -n 1p "$STUB/update" | grep -q LOST || touch "$STUB/lost"; [ "$(wc -l < "$STUB/update")" -lt 2 ] || sed -i.was 1d "$STUB/update" ;;   # GET /api/update: a line an ask, the last one from then on
   "date +%s") echo 1000 ;;
   *login-rsa.pem*) cat "$STUB/modulus" 2>/dev/null || true ;;   # the host's login key, once a test gives it one
   *"&& touch .built") echo "$1" >> "$STUB/built" ;;
@@ -389,6 +398,8 @@ def test_a_standby_starts_beside_the_running_server_and_stops_nothing(stack, tmp
     # the running server is neither stopped, restarted nor recreated
     assert "STANDBY=1 GC_LOG=/tmp/gc.log CPU_SHARES=128" in box and "up -d --no-deps --no-recreate --scale server=2 server" in box
     assert not any(w in box for w in ("docker stop", "restart server", "--remove-orphans", "docker run --rm"))
+    # And the game cache the running world's players have is kept before this build's takes its place
+    assert 0 < box.index("cp -al ~/rs/express/data/cache") < box.index("rsync -a --exclude players")
     # And with too little memory for its heap and 1 GiB (express's 6g), there is no standby: the ship restarts it plainly
     (tmp_path / "stub/avail").write_text("6000\n")
     (tmp_path / "stub/ssh.log").unlink()
@@ -424,3 +435,141 @@ def test_go_stops_the_saved_server_and_sets_the_standby_going_in_its_place(stack
     stop, rename, go = (box.index(c) for c in ("docker stop -t 90 academy-express-server-1", "docker rename c2 academy-express-server-1",
                                                 "docker exec c2 touch /tmp/academy.go"))
     assert stop < rename < go and "docker update --cpu-shares 8192 c2" in box
+
+
+def test_a_relay_is_fitted_once_after_the_old_server_has_saved_and_kept_after(stack, tmp_path):
+    # Given a world without a relay, whose server holds the ports itself
+    (tmp_path / "stub/rsync.log").touch()
+    box = " | ".join(stack(HOME, "relay", "express", built=("box",))["box"])
+    # Then the relay's image has a name no prune takes, written down for every start after this one
+    assert f"docker tag academy:{SHA} academy-relay:{SHA} && echo academy-relay:{SHA} > ~/rs/express/relay" in box
+    # And it was started once beside the running world first: one that does not start never costs the world its server
+    assert box.index("academy-express-relay-try") < box.index("docker tag") < box.index("docker stop -t 90 academy-express-server-1")
+    # And with that name there, a start from any build runs that same relay, the old server stopped before it takes the ports
+    (tmp_path / "stub/relay").write_text("academy-relay:old1234\n")
+    (tmp_path / "stub/ssh.log").unlink()
+    box = " | ".join(stack(HOME, "up", "express", built=("box",))["box"])
+    assert "world.relay.yml RELAY_IMAGE=academy-relay:old1234" in box and "docker tag" not in box
+    assert box.index("--filter name=^academy-express-relay-1") < box.index("up -d --remove-orphans")
+    # and the standby takes players at the passage port the running server does not have
+    (tmp_path / "stub/standby").write_text("c2\n")
+    (tmp_path / "stub/ssh.log").unlink()
+    box = " | ".join(stack(HOME, "standby", "express", built=("box",))["box"])
+    assert "PASSAGE_PORT=17002" in box and "--no-deps --no-recreate --scale server=2 server" in box
+
+
+def handover(stack, tmp_path, *update: str, ok: bool = False, **env: str) -> dict:
+    """`stack.sh handover express` with a standby that holds and the server's answers to GET /api/update, in turn."""
+    for name, text in (("standby", "c2\n"), ("relay", "academy-relay:old1234\n"), ("update", "".join(f"{u}\n" for u in update))):
+        (tmp_path / "stub" / name).write_text(text)
+    os.environ.update({"HANDOVER_ANSWER": "0", "STANDBY_WAIT": "0", **env})
+    try:
+        return stack(HOME, "handover", "express", built=("box",), ok=ok)
+    finally:
+        for k in ("HANDOVER_ANSWER", "STANDBY_WAIT", *env):
+            os.environ.pop(k)
+
+
+READY, MOVING, DONE = '{"handover": null}', '{"handover": "moving", "left": 3}', '{"handover": "done", "left": 0}'
+
+
+def test_a_handover_stops_the_old_server_only_once_everyone_has_moved(stack, tmp_path):
+    told = handover(stack, tmp_path, READY, MOVING, MOVING, DONE, ok=True)
+    box = " | ".join(told["box"])
+    # Then the held standby is named to the running server, neither coming back by itself meanwhile, and the old one stops at "done"
+    held, call, stop, rename = (box.index(c) for c in ("test -f /tmp/academy.held", "-X POST", "docker stop -t 90 academy-express-server-1",
+                                                       "docker rename c2 academy-express-server-1"))
+    assert held < box.index("docker update --restart no academy-express-server-1") < call < stop < rename
+    assert "/api/update/handover?to=17002'" in box and "3 still to go" in told["out"]
+    # and the new one, made as a standby, does not hold again when Docker restarts it
+    assert rename < box.index("docker exec c2 touch /tmp/academy.go") < box.index("docker update --restart unless-stopped c2")
+
+
+@pytest.mark.parametrize("why, update, stub, called", [
+    ("was not holding", [READY], "unheld", False),
+    ("does not answer", [""], None, False),
+    ("has no handover", ['{"updating": false, "remaining": 0}'], None, False),   # its POST would be a countdown's
+    ("did not begin", [READY], None, True),
+    ("the store was refused", [READY, MOVING, '{"handover": "failed: the store was refused", "left": 3}'], None, True),
+])
+def test_a_handover_that_fails_leaves_the_old_server_running(stack, tmp_path, why, update, stub, called):
+    if stub:
+        (tmp_path / "stub" / stub).touch()
+    told = handover(stack, tmp_path, *update)
+    box = " | ".join(told["box"])
+    # Then the standby goes, the running server is never stopped, and nothing starts a countdown
+    assert why in told["out"] and "runs on with everyone on it" in told["out"] and "docker rm -f c2" in box
+    assert ("-X POST" in box) == called and not any(w in box for w in ("docker stop", "docker restart", "docker rename", "docker rm -f academy", "academy.go"))
+
+
+def test_a_handover_cut_off_goes_on_and_nothing_else_starts_a_server_meanwhile(stack, tmp_path):
+    # Given players on both servers, and a ship that lost its connection
+    (tmp_path / "stub/moving").write_text(f"{SHA}\n")
+    # Then neither a start nor another standby touches the world
+    for cmd in ("up", "standby"):
+        told = stack(HOME, cmd, "express", built=("box",), ok=False)
+        assert "stack.sh handover express finishes that first" in told["out"] and not any("docker compose" in c or "docker rm" in c for c in told["box"])
+    # nor a wait past its limit, which leaves both servers as they are
+    (tmp_path / "stub/ssh.log").unlink()
+    told = handover(stack, tmp_path, MOVING, HANDOVER_WAIT="0")
+    assert "both servers run on" in told["out"] and not any("docker rm" in c or "docker stop" in c for c in told["box"])
+    # and the same command goes on with it, the move not asked for again
+    (tmp_path / "stub/ssh.log").unlink()
+    box = " | ".join(handover(stack, tmp_path, MOVING, DONE, ok=True)["box"])
+    assert "-X POST" not in box and "docker rename c2 academy-express-server-1" in box
+
+
+def test_a_lost_connection_to_the_host_during_a_handover_removes_no_server(stack, tmp_path):
+    # Given players on both servers and a host that does not answer for a moment, twice
+    told = handover(stack, tmp_path, READY, MOVING, "LOST", MOVING, "LOST", DONE, ok=True)
+    # Then the move goes on and ends as any other
+    box = " | ".join(told["box"])
+    assert "docker rename c2 academy-express-server-1" in box and "docker rm -f c2" not in box and "docker start" not in box
+    # and one that does not answer at the start is left alone
+    (tmp_path / "stub/lost").touch()
+    (tmp_path / "stub/ssh.log").unlink()
+    told = handover(stack, tmp_path, READY)
+    assert "nothing touched" in told["out"] and not any("docker rm" in c or "docker update" in c for c in told["box"])
+
+
+def test_an_old_server_that_dies_on_its_way_leaves_the_world_to_the_next(stack, tmp_path):
+    # Given a handover under way whose old server is gone, and a next one that has not gone past its hold
+    (tmp_path / "stub/moving").write_text(f"{SHA}\n")
+    (tmp_path / "stub/dead").touch()
+    ssh = tmp_path / "stub/ssh"
+    alive = ssh.read_text()
+    ssh.write_text(alive.replace('case "$2" in\n', 'case "$2" in\n  *"grep -q \' started in \'"*) exit 1 ;;\n', 1))
+    box = " | ".join(handover(stack, tmp_path, "")["box"])
+    # Then the old one is started again, as Docker would have
+    assert "docker start academy-express-server-1" in box and "docker rename" not in box
+    # When the next one runs, Then it has the players who had moved, and is the world's
+    ssh.write_text(alive)
+    (tmp_path / "stub/ssh.log").unlink()
+    box = " | ".join(handover(stack, tmp_path, "", ok=True)["box"])
+    assert "docker start" not in box and "docker rename c2 academy-express-server-1" in box
+
+
+def test_a_runs_launch_tree_goes_once_its_run_is_over_with_its_source_kept(tmp_path):
+    # Given launch trees (KEEP) whose run is over, waits in the queue, or was launched today, and an RL tree never launched
+    stub, compiled = tmp_path / "stub", tmp_path / "compile"
+    stub.mkdir()
+    for tree in ("over", "queued", "fresh", "synced"):
+        (compiled / tree / "rl/.venv/lib").mkdir(parents=True)
+        for f in ("rl/train.py", "rl/COMMIT", "rl/.venv/lib/torch.py"):
+            (compiled / tree / f).write_text(tree)
+        if tree != "synced":
+            (compiled / tree / "KEEP").write_text("its launcher")
+        if tree in ("over", "queued"):
+            os.utime(compiled / tree / "KEEP", (0, 0))
+    (tmp_path / "rl-runs").mkdir()
+    (tmp_path / "rl-runs/queue.txt").write_text("run-1 queued\n")
+    (stub / "docker").write_text(f'#!/bin/sh\ncase "$1" in run) for d; do :; done; rm -rf "{compiled}/${{d#/c/}}" ;; esac\n')
+    (stub / "docker").chmod(0o755)
+    # When a merge's tidy runs
+    out = subprocess.run(["bash", ROOT / "deploy/ship/remote-tidy.sh", tmp_path, "main"], capture_output=True, text=True,
+                         env={**os.environ, "PATH": f"{stub}:{os.environ['PATH']}"})
+    # Then only the finished run's tree is gone, and its source with its commit, not its environment, is in the archive
+    assert out.returncode == 0, out.stderr
+    assert sorted(p.name for p in compiled.iterdir()) == ["_kept", "fresh", "queued", "synced"]
+    kept = subprocess.run(["tar", "-tzf", compiled / "_kept/over.tgz"], capture_output=True, text=True, check=True).stdout.split()
+    assert sorted(kept) == ["./KEEP", "./rl/COMMIT", "./rl/train.py"]

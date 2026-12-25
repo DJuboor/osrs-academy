@@ -82,8 +82,8 @@ object FamiliarPane {
             ScrollStore.isOpen(player) -> ScrollStore.fill(player)
             else -> {
                 val beast = player.familiarManager.familiar as? BurdenBeast ?: return
-                for (item in player.inventory.toArray().filterNotNull().distinctBy { it.id }) {
-                    val slot = player.inventory.getSlot(item)
+                for (item in player.inventory.toArray().filterNotNull().distinctBy { it.idHash }) { // each charge apart, as transfer moves them
+                    val slot = player.inventory.getSlotHash(item)
                     beast.transfer(player.inventory.get(slot) ?: continue, player.inventory.getAmount(item.id), false)
                 }
             }

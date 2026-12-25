@@ -181,6 +181,7 @@ object GameWorld {
         // academy: the classpath scan reads only the jar: it runs beside the cache's and configs' load (its step below is the wait for what is left of it)
         val scanned = ClassScanner.scanAhead()
         Cache.init(ServerConstants.CACHE_PATH)
+        core.cache.OlderCaches.open()
         RegionChunk.dirtyListener = ChunkUpdateTracker
         //go overboard with checks to make sure dev mode authenticator never triggers on live
         Auth.configure()
@@ -207,8 +208,10 @@ object GameWorld {
         // academy: the live state from here: the server store and the other persisted world state, the live startups
         // (the database's login lock, the exchange, the agent layer), the players' log database and the bots
         val s = worldPersists.filterIsInstance<ServerStore>().first()
-        s.parse()
-        worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
+        if (!platform.relay.Crossing.coming) { // else they come from the server before this one
+            s.parse()
+            worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
+        }
         step("stores")
         startupListeners.filter { it.javaClass.isAnnotationPresent(LiveStartup::class.java) }.forEach { it.startup(); step(it.javaClass.simpleName, 250, "other startups") }
         // academy: the players' log database opened here, not in the tick of its first row (170 ms of one)

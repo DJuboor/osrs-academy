@@ -99,7 +99,7 @@ class GameClockTest {
     @Test fun gameplayCodeDoesNotReadTheWallClock() {
         val allowed = setOf( // timings, metrics, logs and shutdown waits: not gameplay
             "core/game/world/PulseRunner.kt", "core/game/world/update/UpdateMasks.kt", "core/game/world/update/UpdateSequence.kt",
-            "core/game/system/monitor/DuplicationLog.java", "core/game/system/SystemTermination.java",
+            "core/game/system/SystemTermination.java",
             "core/game/node/entity/player/info/PlayerMonitor.kt", "core/game/node/entity/player/info/login/LoginParser.kt",
             "core/game/node/entity/player/info/login/PlayerSaveParser.kt", "core/game/system/monitor/MessageLog.java")
         val root = File("src/main")

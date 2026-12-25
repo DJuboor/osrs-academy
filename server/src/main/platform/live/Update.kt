@@ -113,9 +113,15 @@ object Update {
         val u = SystemManager.getUpdater()
         val ticks = (seconds * 1000L / ServerConstants.TICK_MS).toInt()
         u.delay = u.ticksPassed + ticks
+        for (p in Repository.players) if (p != null && p.isActive) show(p)
+    }
+
+    /** [p]'s client shows what is left of the countdown, while one runs. */
+    fun show(p: Player) {
+        if (!SystemManager.isUpdating()) return
         // the client counts its timer in 600 ms ticks whatever the world's tick (SystemUpdate.notifyPlayers)
-        val shown = (ticks.toLong() * ServerConstants.TICK_MS / 600).toInt()
-        for (p in Repository.players) if (p != null && p.isActive) p.packetDispatch.sendSystemUpdate(shown)
+        val u = SystemManager.getUpdater()
+        p.packetDispatch.sendSystemUpdate(((u.delay - u.ticksPassed).toLong() * ServerConstants.TICK_MS / 600).toInt())
     }
 
     /** On the game thread: start the update timer when a real player is online; the countdown started, in seconds (0: none). */
@@ -142,8 +148,13 @@ object Update {
             try {
                 val want = token()
                 if (want == null || !java.security.MessageDigest.isEqual((ex.requestHeaders.getFirst("X-Update-Token") ?: "").toByteArray(), want.toByteArray())) return@context Http.json(ex, mapOf("error" to "forbidden"), 403)
-                if (ex.requestMethod == "GET") return@context Http.json(ex, mapOf("updating" to SystemManager.isUpdating(), "remaining" to remaining(), "saved" to saved))
+                if (ex.requestMethod == "GET") return@context Http.json(ex, mapOf("updating" to SystemManager.isUpdating(), "remaining" to remaining(), "saved" to saved) + platform.relay.Crossing.status())
                 if (ex.requestMethod != "POST") return@context Http.json(ex, mapOf("error" to "POST"), 405)
+                if (ex.requestURI.path == "/api/update/handover") {
+                    val to = Http.query(ex)["to"]?.toIntOrNull() ?: return@context Http.json(ex, mapOf("error" to "to: the next server's port"), 400)
+                    val no = platform.relay.Crossing.start(to)
+                    return@context Http.json(ex, if (no != null) mapOf("error" to no) else platform.relay.Crossing.status(), if (no != null) 409 else 200)
+                }
                 val body = Http.body(ex)
                 val seconds = (body["seconds"] as? Number)?.toInt()?.coerceIn(10, 600) ?: 120
                 val message = body["message"]?.toString()?.take(200)?.takeIf { it.isNotBlank() }

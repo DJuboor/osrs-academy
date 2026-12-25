@@ -6,8 +6,8 @@ This wiki is the reference for this game: RuneScape as it stood in 2009, with bo
 * Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original.
 * "In this world" boxes, quest guides, training guides, prices and drop rates come from this game's own data and code, so they match what you meet in the game.
 
-== Numbers for each world ==
-The worlds play at different rates (see [[Worlds]]). A number that depends on a world's settings, such as experience rates or prices, is worked out for the world named at the top of every page. Pick another world there to see its numbers.
+<!--worlds-->== Numbers for each world ==<!--/worlds--><!--one-world-->== The numbers ==<!--/one-world-->
+<!--worlds-->The worlds play at different rates (see [[Worlds]]).<!--/worlds--><!--one-world-->The world's rates are on [[Worlds]].<!--/one-world--> A number that depends on a world's settings, such as experience rates or prices, <!--worlds-->is worked out for the world named at the top of every page.<!--/worlds--><!--one-world-->is worked out from the world itself as you open the page.<!--/one-world--><!--worlds--> Pick another world there to see its numbers.<!--/worlds-->
 
 == For your AI ==
 Every page is also served as JSON for AI assistants: see [[Connect your AI]].

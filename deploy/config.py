@@ -417,7 +417,7 @@ OAUTH_PATHS = ("/.well-known/oauth-protected-resource /.well-known/oauth-protect
                "/register /authorize /token /revoke /device_authorization /device /api/agents /api/agents/token "
                "/api/agents/beat /api/agents/say /api/agents/stop /api/agents/pause /api/agents/resume /api/agents/lines "
                "/api/agents/mine /api/agents/mine/pause /api/agents/mine/resume /api/agents/mine/stop /api/agents/mine/bank /api/agents/mine/near "
-               "/api/agents/mine/quests /api/agents/mine/idle")
+               "/api/agents/mine/quests /api/agents/mine/idle /api/agents/mine/fleet /api/agents/mine/groups /api/agents/mine/order")
 PUBLIC_PATHS = ("/mcp /mcp/* /connect /connect/* /api/mcp-token* /api/characters* /api/client/* /api/login-token* /api/player/* /api/quest-helper* /api/route /api/banked-xp /api/questing/run "
                 "/api/copilot/panel* /api/copilot/health /api/copilot/spectate /api/copilot/agents /api/devices/approve /api/devices/deny /api/prices* /api/item-stats* /api/places* /api/world /api/hiscores/* /api/bugreport* /api/world/staff "
                 + OAUTH_PATHS)
@@ -456,7 +456,7 @@ def wiki_public_url(c: dict) -> str:
 # website's pages that are AI play's own: Connect, and the Bench its models enter (with its old names)
 AI_PATHS = ("/mcp", "/connect", "/api/mcp-token", "/api/copilot", "/api/devices", "/api/agents", "/.well-known/oauth-",
             "/register", "/authorize", "/token", "/revoke", "/device_authorization", "/device")
-AI_PAGES = ["/connect", "/bench", "/league", "/ladder"]
+AI_PAGES = ["/connect", "/docs", "/docs.txt", "/bench", "/league", "/ladder"]
 
 
 def ai_play(c: dict) -> bool:
@@ -508,11 +508,11 @@ def site_name(c: dict) -> str:
 # What a script on that page could do with those logins is held to our own hosts: it calls the worlds and nothing else.
 # TeaVM's runtime makes functions from text ('unsafe-eval'); the page's own styles are inline
 PLAY_CSP = ("default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-            "connect-src 'self' https://*.play.{domain} wss://*.play.{domain}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+            "connect-src 'self' https://*.play.{domain} wss://*.play.{domain}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")  # the page runs its game in a frame of its own (webclient/page/page.js academyShell)
 PLAY = ("\t@play {\n\t\thost play.{domain}\n\t\tpath_regexp ^/((index[.]html|config[.]json)?|([0-9a-f]{7,40}|cache)/[a-z0-9.-]+)$\n\t}\n"
         "\thandle @play {\n\t\troot * /srv/play\n\t\t@kept {\n\t\t\tpath /*/*\n\t\t\tfile\n\t\t}\n\t\troute {\n"
         "\t\t\theader Cache-Control no-cache\n\t\t\theader @kept Cache-Control \"public, max-age=31536000, immutable\"\n"
-        "\t\t\theader X-Content-Type-Options nosniff\n\t\t\theader X-Frame-Options DENY\n\t\t\theader Referrer-Policy same-origin\n"
+        "\t\t\theader X-Content-Type-Options nosniff\n\t\t\theader X-Frame-Options SAMEORIGIN\n\t\t\theader Referrer-Policy same-origin\n"
         "\t\t\theader Content-Security-Policy \"" + PLAY_CSP + "\"\n"
         "\t\t\tfile_server {\n\t\t\t\tprecompressed br gzip\n\t\t\t}\n\t\t}\n\t}\n")
 
@@ -962,7 +962,10 @@ def wiki_args(c: dict) -> dict:
     no_ai = {} if ai_play(c) else {"AI_PLAY": "0"}  # its pages about AI play left out (wiki/site/build.py without_ai_play)
     # its notes on the holiday rares by where this server's come from (wiki/site/differences.py)
     seasons = {"HOLIDAY_SEASONS": "1"} if c["defaults"].get("holiday_seasons") is True else {}
-    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai, **seasons}
+    # its pages in the server's own terms (wiki/site/edition.py): under its name, and of one world at 2009's rates where that is all it runs
+    name = {"SITE_NAME": c["web"]["name"]} if c["web"].get("name") else {}
+    one = {"ONE_WORLD": "1"} if [table(c, w).get("preset") for w in c["worlds"]] == ["authentic"] else {}
+    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai, **seasons, **name, **one}
 
 
 def image(c: dict, target: str, sha: str) -> str:

@@ -238,7 +238,7 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!km", name = "f", descriptor = "(I)Z")
 	public static boolean allLevelsAreVisible() {
 		// academy: every level is drawn above ground, as OSRS's (530's "Visible levels: current only" left the sea and land black
-		// around a ship's deck); underground (tile y 6400 and up, zone 800) only the player's level, as 530 drew it, so a cave's
+		// around a ship's deck); underground (tile y 6400 and up, zone 800) only the player's level and those below it, so a cave's
 		// ceiling never covers the player (Tutorial Island's anvils)
 		return centralZoneY < 800;
 	}
@@ -992,7 +992,7 @@ public class SceneGraph {
 				tileLoop:
 				for (j = 1; j < 103; j++) {
 					if (underwater || allLevelsAreVisible() && (renderFlags[currentLevel][i][j] & 0x10) == 0 || (renderFlags[0][i][j] & 0x2) != 0 || // academy: every level, but never a tile the map hides (0x10: a cave ceiling over Tutorial Island's anvils hid the player)
-						 (renderFlags[currentLevel][i][j] & 0x10) == 0 && getRenderLevel(j, i, currentLevel) == centralPlane) {
+						 (renderFlags[currentLevel][i][j] & 0x10) == 0 && getRenderLevel(j, i, currentLevel) <= centralPlane) {
 						if (firstVisibleLevel > currentLevel) {
 							firstVisibleLevel = currentLevel;
 						}
@@ -1449,6 +1449,15 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!dg", name = "a", descriptor = "(IIIIILclient!th;IJZ)Z")
 	public static boolean add(@OriginalArg(0) int level, @OriginalArg(1) int xFine, @OriginalArg(2) int yFine, @OriginalArg(3) int zFine, @OriginalArg(4) int radius, @OriginalArg(5) Entity entity, @OriginalArg(6) int orientation, @OriginalArg(7) long key, @OriginalArg(8) boolean extendWithOrientation) {
+		return add(level, xFine, yFine, zFine, radius, entity, orientation, key, extendWithOrientation, null);
+	}
+
+	/**
+	 * academy: [reach] is how far the entity's model goes from its middle (least x, most x, least y, most y), null for no more than
+	 * its radius. A wing past the entity's own tiles was cut off by the wall behind it, whose tile was drawn after: the span takes
+	 * in up to two tiles more on each side, but none on a side that faces the camera, so a wall in front stays in front.
+	 */
+	static boolean add(int level, int xFine, int yFine, int zFine, int radius, Entity entity, int orientation, long key, boolean extendWithOrientation, int[] reach) {
 		if (entity == null) {
 			return true;
 		}
@@ -1474,7 +1483,34 @@ public class SceneGraph {
 		yMin /= 128;
 		xMax /= 128;
 		yMax /= 128;
+		if (reach != null) {
+			int camX = Camera.renderX >> 7, camY = Camera.renderY >> 7;
+			int x0 = camX < xMin ? xMin : Math.max(Math.max(0, xMin - 2), Math.min(xMin, xFine + reach[0] >> 7));
+			int x1 = camX > xMax ? xMax : Math.min(Math.min(width - 1, xMax + 2), Math.max(xMax, xFine + reach[1] >> 7));
+			int y0 = camY < yMin ? yMin : Math.max(Math.max(0, yMin - 2), Math.min(yMin, yFine + reach[2] >> 7));
+			int y1 = camY > yMax ? yMax : Math.min(Math.min(length - 1, yMax + 2), Math.max(yMax, yFine + reach[3] >> 7));
+			if (hasRoom(level, x0, y0, x1, y1)
+				&& addSceneryEntity(level, x0, y0, x1 + 1 - x0, y1 + 1 - y0, xFine, yFine, zFine, entity, orientation, true, key)) {
+				return true;
+			}
+		}
 		return addSceneryEntity(level, xMin, yMin, xMax + 1 - xMin, yMax - yMin + 1, xFine, yFine, zFine, entity, orientation, true, key);
+	}
+
+	/** academy: whether one more on each of these tiles leaves two places on it: a full tile draws nothing more, a player neither. */
+	private static boolean hasRoom(int level, int x0, int y0, int x1, int y1) {
+		if (x0 < 0 || y0 < 0 || x1 >= width || y1 >= length) {
+			return false;
+		}
+		for (int x = x0; x <= x1; x++) {
+			for (int y = y0; y <= y1; y++) {
+				Tile tile = tiles[level][x][y];
+				if (tile != null && tile.sceneryLen + 3 > tile.scenery.length) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	@OriginalMember(owner = "client!dg", name = "a", descriptor = "(IIIIIILclient!mj;)V")
@@ -2474,7 +2510,7 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!p", name = "a", descriptor = "(IZIZLclient!mj;IIIBII)V")
 	public static void addLoc(@OriginalArg(0) int currentPlane, @OriginalArg(1) boolean lowmem, @OriginalArg(2) int plane, @OriginalArg(3) boolean highmem, @OriginalArg(4) CollisionMap map, @OriginalArg(5) int locIndex, @OriginalArg(6) int locType, @OriginalArg(7) int x, @OriginalArg(9) int y, @OriginalArg(10) int orientation) {
 		if (lowmem && !allLevelsAreVisible() && (renderFlags[0][x][y] & 0x2) == 0) {
-			if ((renderFlags[plane][x][y] & 0x10) != 0 || getRenderLevel(y, x, plane) != centralPlane) {
+			if ((renderFlags[plane][x][y] & 0x10) != 0 || getRenderLevel(y, x, plane) > centralPlane) {
 				return;
 			}
 		}
@@ -3272,7 +3308,9 @@ public class SceneGraph {
 				}
 			}
 		}
-		MiniMenu.walkPending = false;
+		if (!isUnderwater) { // academy: here too, or HD's underwater pass took the click on a cave's upper floor
+			MiniMenu.walkPending = false;
+		}
 	}
 
 	@OriginalMember(owner = "client!lg", name = "a", descriptor = "(I)V")
@@ -3899,7 +3937,7 @@ public class SceneGraph {
 			if ((renderFlags[plane][x][y] & 0x8) != 0) {
 				transformedPlane = 0;
 			}
-			if (transformedPlane != centralPlane) {
+			if (transformedPlane > centralPlane) {
 				return;
 			}
 		}

@@ -23,8 +23,196 @@ let image = null, frames = 0; // in HD (gl.js) this canvas lies over the game's 
 /** This build's own files are beside this script; config.json, asked for anew each time, is beside the page. */
 const beside = document.currentScript.src.replace(/[^/]*$/, "");
 
+/** A new build of the page while someone plays: the page loads itself anew when the world has restarted for an update (rt4.AcademyRejoin),
+ * the one moment nobody plays. What the game showed goes with it and lies over the client until the character is back, logged in by
+ * Remember me's token; a click or Escape on it ends that at the title screen. The token is not in it: the client's own store has that. */
+const academyAnew = {
+  was: null, picture: null, dismissed() {}, own: document.currentScript.getAttribute("src"),
+  /** The build the host has now: its page.js, as index.html names it. */
+  async newest() {
+    const page = await fetch("index.html", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then((r) => r.ok ? r.text() : "").catch(() => "");
+    return page.match(/src="([^"]*page\.js)"/)?.[1];
+  },
+  /** Loads the page anew if there is a new build and all of this can go with it; else false, and this page plays on. */
+  async go(who) {
+    if (document.fullscreenElement) return false; // a browser gives the whole screen only to a click
+    const now = await this.newest();
+    if (!now || now === this.own) return false;
+    const keep = (picture) => { try { sessionStorage.setItem("academy-anew", JSON.stringify({ ...who, at: Date.now(), picture })); return true; } catch { return false; } };
+    if (!keep(academyPicture("image/png")) && !keep(academyPicture("image/jpeg", 0.9))) return false;
+    location.reload();
+    return new Promise(() => {});
+  },
+  start() {
+    let was = null;
+    try { was = JSON.parse(sessionStorage.getItem("academy-anew")); sessionStorage.removeItem("academy-anew"); } catch {}
+    if (!was || Date.now() - was.at > 60000) return;
+    this.was = was;
+    this.picture = new Image();
+    this.picture.src = was.picture;
+    this.picture.style.cssText = "position:fixed;left:0;top:0;z-index:1;" + (academyPhone.on ? "height:100%" : "width:100%;height:100%");
+    document.body.append(this.picture);
+    this.picture.addEventListener("pointerdown", (e) => { e.preventDefault(); this.dismiss(); });
+    this.key = (e) => { if (!/^F\d+$/.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); } if (e.key === "Escape") this.dismiss(); };
+    addEventListener("keydown", this.key, true);
+  },
+  dismiss() { this.end(); this.was = null; this.dismissed(); },
+  end() { this.picture?.remove(); this.picture = null; removeEventListener("keydown", this.key, true); },
+};
+
+/** On a computer the page runs its game in a frame, so that a new build can take a running game over with nobody noticing: it is
+ * loaded in a second frame behind the first, logs in by a ticket the first one asked the world for (rt4.AcademyHandover), and is
+ * shown once it has drawn the game. If anything fails before that, it goes and the first plays on. A phone has no room for two:
+ * its page is the game itself, and a new build comes by academyAnew. The outer page stays as long as the tab does, whatever
+ * builds its frames are of, so what it asks of them ([academyGame]) keeps its shape. */
+const academyShell = {
+  on: self === top && !matchMedia("(hover: none) and (pointer: coarse)").matches,
+  frame: null, next: null, tried: new Map(), EVERY: 60000, LONGEST: 90000, TRIES: 3,
+  start() {
+    say.remove();
+    this.frame = this.add();
+    this.frame.style.zIndex = 1;
+    this.frame.addEventListener("load", () => this.frame.contentWindow.focus(), { once: true });
+    addEventListener("focus", () => this.frame.contentWindow.focus());
+    setInterval(() => this.look(), this.EVERY);
+  },
+  add() {
+    const f = document.createElement("iframe");
+    f.allow = "autoplay; clipboard-read; clipboard-write; fullscreen";
+    f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#000";
+    f.src = "index.html";
+    document.body.append(f);
+    return f;
+  },
+  game(f) { return f?.contentWindow?.academyGame; },
+  /** A new build beside a game that is being played: loaded behind it. */
+  async look() {
+    const old = this.game(this.frame);
+    if (this.next || !old?.playing) return;
+    const now = await academyAnew.newest();
+    if (!now || now === old.own || (this.tried.get(now) ?? 0) >= this.TRIES || this.next) return;
+    this.tried.set(now, (this.tried.get(now) ?? 0) + 1);
+    this.next = this.add();
+    this.late = setTimeout(() => this.took(false), this.LONGEST);
+  },
+  /** The frame behind has the game and has drawn it, or never will. */
+  took(yes) {
+    if (!this.next) return;
+    clearTimeout(this.late);
+    const gone = yes ? this.frame : this.next;
+    if (yes) { this.frame = this.next; this.frame.style.zIndex = 1; }
+    this.next = null;
+    gone.remove();
+    this.frame.contentWindow.focus();
+    if (yes) this.game(this.frame).shown();
+  },
+};
+/** The game in this page, as the page around it knows it. */
+const academyGame = window.academyGame = {
+  own: document.currentScript.getAttribute("src"), playing: false, world: null, give: null,
+  /** The game this one was loaded to take over, or null. */
+  from: self !== top && parent.academyShellOf?.(self) || null,
+  took(yes) { parent.academyShellTook(self, yes); },
+  shown() { this.from = null; canvas.focus(); },
+};
+window.academyShellOf = (w) => academyShell.next?.contentWindow === w ? academyShell.game(academyShell.frame) : null;
+window.academyShellTook = (w, yes) => { if (academyShell.next?.contentWindow === w) academyShell.took(yes); };
+
+/** The game's software frame on the graphics card, on a canvas of its own under the panels' (as HD's is): the client hands the
+ * frame over at the game's own size and the card enlarges it to the screen's pixels, where Stretched Mode in software took a
+ * third of every frame. Enlarged as the desktop does it ("sharp bilinear"): a pixel keeps a solid middle, and only the thin
+ * border between two is blended; by a whole number, hard pixels. Without WebGL 2, or once its context is lost, the client
+ * enlarges for itself again and its frames go to academyFrame. */
+const academySoft = {
+  canvas: document.getElementById("soft"), gl: null, at: null, size: "", shown: false,
+  start() {
+    this.canvas.style.visibility = "hidden";
+    if (academyPhone.on) return false; // a phone fits the game to its screen itself
+    const c = this.canvas, gl = c.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: !/[?&]card\b/.test(location.search) }); // WebGL drawn by the processor is slower than the client's own enlarging; ?card: all the same, for a test
+    if (!gl) return false;
+    const card = gl.getExtension("WEBGL_debug_renderer_info"), name = card ? String(gl.getParameter(card.UNMASKED_RENDERER_WEBGL)) : "";
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name) && !/[?&]card\b/.test(location.search)) return false; // no card behind it: slower than the client's own
+    const shader = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, shader(gl.VERTEX_SHADER, `#version 300 es
+out vec2 uv;
+void main() { vec2 v = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); uv = vec2(v.x, -v.y) * 0.5 + 0.5; gl_Position = vec4(v, 0.0, 1.0); }`));
+    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;
+uniform sampler2D frame;
+uniform vec2 size, k;
+in vec2 uv;
+out vec4 colour;
+void main() {
+  vec2 p = uv * size, middle = floor(p) + 0.5, off = p - middle, solid = 0.5 - 0.5 / k;
+  colour = vec4(texture(frame, (middle + (off - clamp(off, -solid, solid)) * k) / size).bgr, 1.0);
+}`));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error("academySoft:", gl.getProgramInfoLog(p)); return false; }
+    gl.useProgram(p);
+    this.sizeAt = gl.getUniformLocation(p, "size"); this.kAt = gl.getUniformLocation(p, "k");
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.gl = null; this.hide(); });
+    this.gl = gl;
+    return true;
+  },
+  /** The canvas over the game's place in the window, in the screen's own pixels. */
+  place() {
+    if (!this.at) return;
+    const [x, y, w, h] = this.at, each = academyWindow.each(), c = this.canvas;
+    c.style.left = x * each + "px"; c.style.top = y * each + "px"; c.style.width = w * each + "px"; c.style.height = h * each + "px";
+    const W = Math.max(1, Math.round(w * each * devicePixelRatio)), H = Math.max(1, Math.round(h * each * devicePixelRatio));
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  },
+  /** A frame of [gw] by [gh] (0xRRGGBB ints, low byte first), shown as [w] by [h] of the window's pixels at [x], [y]; false: not here. */
+  show(bytes, gw, gh, x, y, w, h) {
+    const gl = this.gl, c = this.canvas;
+    if (!gl || gl.isContextLost()) return false;
+    if (!this.at || this.at[0] !== x || this.at[1] !== y || this.at[2] !== w || this.at[3] !== h) { this.at = [x, y, w, h]; this.place(); }
+    const pixels = new Uint8Array(bytes.buffer, bytes.byteOffset, gw * gh * 4);
+    if (this.size !== gw + "x" + gh) { this.size = gw + "x" + gh; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels); }
+    else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gw, gh, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.viewport(0, 0, c.width, c.height);
+    gl.uniform2f(this.sizeAt, gw, gh);
+    gl.uniform2f(this.kAt, Math.max(1, Math.ceil(c.width / gw - 1e-3)), Math.max(1, Math.ceil(c.height / gh - 1e-3)));
+    this.draw();
+    if (!this.shown) { this.shown = true; c.style.visibility = ""; glCanvas.style.visibility = "hidden"; }
+    return true;
+  },
+  draw() { this.gl?.drawArrays(this.gl.TRIANGLES, 0, 3); },
+  hide() { if (this.shown) { this.shown = false; this.canvas.style.visibility = "hidden"; glCanvas.style.visibility = ""; } },
+};
+
+/** The game's software frame for the graphics card (academySoft) in a window of [w] by [h]; [stale]: the panels over it are to be drawn again. False: the card is not to be had. */
+function academySoftFrame(bytes, gw, gh, x, y, sw, sh, w, h, stale) {
+  if (!academySoft.show(bytes, gw, gh, x, y, sw, sh)) return false;
+  if (stale) {
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    academyWindow.fit();
+    g.clearRect(0, 0, w, h);
+    image = null;
+    say.remove();
+  }
+  frames++;
+  return true;
+}
+
+/** What the page shows, as one picture: the game's canvas where it has one of its own (not HD's, whose frame is gone once shown), and the panels'. */
+function academyPicture(type, quality) {
+  if (!academySoft.shown) return canvas.toDataURL(type, quality);
+  const all = document.createElement("canvas"), to = all.getContext("2d"), [x, y, w, h] = academySoft.at;
+  all.width = canvas.width; all.height = canvas.height;
+  academySoft.draw(); // a canvas of the card's keeps its picture only until the page has shown it
+  to.drawImage(academySoft.canvas, x, y, w, h);
+  to.drawImage(canvas, 0, 0);
+  return all.toDataURL(type, quality);
+}
+
 /** The client's frame: 0xRRGGBB ints, low byte first, so the bytes are B G R 0 and the canvas wants R G B 255. */
 function academyFrame(bytes, w, h) {
+  academySoft.hide();
   if (!image || image.width !== w || image.height !== h) {
     canvas.width = w;
     canvas.height = h;
@@ -60,6 +248,7 @@ const academyWindow = {
     const each = this.each(), ratio = devicePixelRatio * each, whole = (r) => Math.abs(r - Math.round(r)) < 0.03;
     canvas.style.width = innerWidth + "px"; canvas.style.height = innerHeight + "px";
     glCanvas.style.width = glCanvas.width * each + "px"; glCanvas.style.height = glCanvas.height * each + "px";
+    academySoft.place();
     canvas.style.imageRendering = whole(ratio) || whole(ratio * this.zoom()) ? "pixelated" : ""; // Safari's ratio leaves the zoom out
   },
 };
@@ -73,6 +262,7 @@ function academyShown(done) {
 
 /** HD has shown a frame at [x], [y] of a window of [w] by [h]; [stale]: the panels over it are to be drawn again. */
 function academyHd(x, y, w, h, stale) {
+  academySoft.hide();
   if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; const z = academyWindow.each(); glCanvas.style.left = x * z + "px"; glCanvas.style.top = y * z + "px"; }
   if (stale) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -113,7 +303,8 @@ let wire = "";
 const academyStore = {
   db: null, writes: false, puts: [], lengths: [], gone: [],
   async open() {
-    navigator.locks?.request("academy-store", { ifAvailable: true }, (lock) => { this.writes = !!lock; return lock && new Promise(() => {}); });
+    // one that takes a game over waits for the frame it takes it from to go
+    navigator.locks?.request("academy-store", { ifAvailable: !academyGame.from }, (lock) => { this.writes = !!lock; return lock && new Promise(() => {}); });
     this.db = await new Promise((yes, no) => {
       const r = indexedDB.open("academy", 2);
       r.onupgradeneeded = () => { for (const n of ["k", "n"]) { if (r.result.objectStoreNames.contains(n)) r.result.deleteObjectStore(n); r.result.createObjectStore(n); } };
@@ -164,16 +355,25 @@ const academyCache = {
   async get(name) {
     const url = new URL(beside + "../cache/" + name, location.href).href, kept = await this.kept?.match(url);
     if (kept) return kept;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(name + ": " + r.status);
-    await this.kept?.put(url, r.clone()).catch(() => { this.kept = null; }); // no room: this visit fetches as it goes
-    return r;
+    const quiet = new AbortController(), parts = []; // a connection that died says nothing: ten seconds of that fail the fetch, and the game asks again
+    let timer;
+    const heard = () => { clearTimeout(timer); timer = setTimeout(() => quiet.abort(new Error(name + ": nothing came")), 10000); };
+    heard();
+    try {
+      const r = await fetch(url, { signal: quiet.signal });
+      if (!r.ok) throw new Error(name + ": " + r.status);
+      for (let from = r.body.getReader(), got; !(got = await from.read()).done; heard()) parts.push(got.value);
+    } finally { clearTimeout(timer); }
+    const all = new Blob(parts);
+    await this.kept?.put(url, new Response(all)).catch(() => { this.kept = null; }); // no room: this visit fetches as it goes
+    return new Response(all);
   },
   async piece(n) {
     this.asked++;
     try { return new Int8Array(await (await this.get(this.names[n])).arrayBuffer()); } finally { this.asked--; }
   },
   async rest() { // once in the game (Main)
+    academyGame.playing = true;
     if (!this.kept) return;
     const have = new Set((await this.kept.keys()).map((r) => r.url.replace(/.*\//, ""))), want = this.names.filter((n) => !have.has(n));
     const one = async () => {
@@ -330,11 +530,18 @@ const academyPhone = {
     const view = window.visualViewport, shift = () => {
       const covered = document.activeElement === keys && view ? innerHeight - view.height : 0, up = covered > 100;
       const box = up ? ask(1, 0, 0) : -1;
-      this.up = box < 0 ? 0 : Math.max(0, Math.min(covered, box / this.scale + 6 - view.height));
+      let to = box < 0 ? 0 : Math.max(0, box / this.scale + 6 - view.height);
+      // a phone held sideways with its browser's bar on may leave less than the box's height: then the typed line is in the middle of what is left
+      const line = up ? ask(2, 0, 0) / this.scale : -1, at = line - to;
+      if (line >= 0 && (at < 14 || at > view.height - 14)) to = Math.max(0, line - view.height / 2);
+      this.up = Math.min(covered, to);
       for (const c of [canvas, glCanvas]) c.style.transform = this.up ? "translateY(" + -this.up + "px)" : "";
       if (up !== this.shown) { this.shown = up; input(8, up ? 1 : 0, 0, 0, 0, 0, 0); }
       scrollTo(0, 0);
+      clearTimeout(again);
+      if (up) again = setTimeout(shift, 200); // the next field (a tap, Enter) is another line
     };
+    let again = 0;
     view?.addEventListener("resize", shift); view?.addEventListener("scroll", shift);
     keys.addEventListener("focus", shift); keys.addEventListener("blur", shift);
     // the strip: the keyboard, the chat, the plugins; the worlds and a report; the whole screen where a browser gives it
@@ -362,6 +569,7 @@ const academyPhone = {
 if (academyPhone.on) document.documentElement.classList.add("phone");
 
 function academyInput(input, ask, said) {
+  academyAnew.dismissed = () => input(10, 0, 0, 0, 0, 0, 0);
   if (academyPhone.on) academyPhone.start(input, ask, said);
   const mods = (e) => (e.shiftKey ? 64 : 0) | (e.ctrlKey ? 128 : 0) | (e.metaKey ? 256 : 0) | (e.altKey ? 512 : 0)
     | (e.buttons & 1 ? 1024 : 0) | (e.buttons & 4 ? 2048 : 0) | (e.buttons & 2 ? 4096 : 0);
@@ -400,10 +608,11 @@ function academyInput(input, ask, said) {
   canvas.addEventListener("keyup", (e) => key(e, 402));
 }
 
-(async () => {
+if (academyShell.on) academyShell.start(); else (async () => {
+  if (!academyGame.from) academyAnew.start();
   wire = (await (await fetch("config.json")).json()).wire;
   const client = await TeaVM.wasmGC.load(beside + "client.wasm");
-  canvas.focus();
+  if (!academyGame.from) canvas.focus();
   if (academyPhone.on) await academyPhone.sideways();
   await client.exports.main(academyPhone.on ? academyPhone.args() : academyWindow.size().map(String));
-})().catch((e) => { console.error(e); say.textContent = "The game did not start: " + e; });
+})().catch((e) => { console.error(e); academyAnew.end(); say.textContent = "The game did not start: " + e; });

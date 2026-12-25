@@ -276,6 +276,7 @@ object Characters {
             add(c, name, world, now, 3, 0)
             c.prepareStatement("INSERT INTO $MADE (owner, at) VALUES (?, ?)").use { it.setString(1, owner); it.setLong(2, now); it.executeUpdate() }
         } ?: throw Refused("this world keeps no accounts")
+        platform.live.NewAccounts.made(name, address, platform.live.NewAccounts.CHARACTER, owner) // told to staff where world.new_account_posts is on
         return Char(name, world, 3, 0, now)
     }
 

@@ -367,7 +367,7 @@ public class LoginManager {
 				}
 				Protocol.outboundBuffer.rsaenc(GlobalConfig.RSA_EXPONENT, AcademyLoginKey.modulus());
 				buffer.offset = 0;
-				buffer.p1(AcademyWatch.opcode(client.gameState == 40)); // academy: a watch's login (AcademyWatch), a reconnect's, a login's
+				buffer.p1(AcademyHandover.opcode(client.gameState == 40)); // academy: a handover's login (AcademyHandover), a watch's (AcademyWatch), a reconnect's, a login's
 				int offset = 0;
 				if (GlobalConfig.LOGIN_FAKE_IDX28) {
 					// pretend that we're loading the archive so we don't throw the packet size off
@@ -646,6 +646,12 @@ public class LoginManager {
 
 	@OriginalMember(owner = "client!wj", name = "b", descriptor = "(B)V")
 	public static void processLogout() {
+		if (AcademyHandover.left(System.currentTimeMillis())) {
+			return; // academy: the character plays on in another client
+		}
+		if (AcademyLogin.rejoins()) {
+			AcademyRejoin.cover(); // academy: an update's restart: the game's picture stays up while it is waited out
+		}
 		if (Protocol.socket != null) {
 			Protocol.socket.close();
 			Protocol.socket = null;
@@ -658,10 +664,12 @@ public class LoginManager {
 		}
 		WorldMap.clear(false);
 		System.gc();
-		MidiPlayer.playFadeOut();
+		if (!AcademyRejoin.covering()) {
+			MidiPlayer.playFadeOut();
+			MusicPlayer.groupId = -1;
+		}
 		AcademyJingle.stop(); // academy
 		MidiPlayer.jingle = false;
-		MusicPlayer.groupId = -1;
 		AreaSoundManager.clear(true);
 		SceneGraph.dynamicMapRegion = false;
 		Camera.originY = 0;
@@ -690,7 +698,21 @@ public class LoginManager {
 		Camera.resetCameraEffects();
 		Protocol.verifyId = 0;
 		VarpDomain.reset();
+		if (AcademyRejoin.covering() && GlRenderer.enabled) {
+			AcademyLogin.leaveHd(); // academy: before HD's own way to the title screen, which loads a map to show behind it
+		}
 		InterfaceList.resetToLoginScreen(true);
+	}
+
+	/** academy: the login under way is given up. */
+	static void stop() {
+		if (Protocol.socket != null) {
+			Protocol.socket.close();
+			Protocol.socket = null;
+		}
+		Protocol.socketRequest = null;
+		step = 0;
+		reply = -2;
 	}
 
 	@OriginalMember(owner = "client!k", name = "a", descriptor = "(IIIIZIZ)V")
@@ -709,7 +731,9 @@ public class LoginManager {
 		} else {
 			client.setGameState(25);
 		}
-		Fonts.drawTextOnScreen(true, LocalizedText.LOADING);
+		if (!AcademyRejoin.covering()) {
+			Fonts.drawTextOnScreen(true, LocalizedText.LOADING);
+		}
 		@Pc(53) int prevOriginY = Camera.originY;
 		@Pc(55) int prevOriginX = Camera.originX;
 		Camera.originY = zoneY * 8 - 48;
@@ -977,7 +1001,7 @@ public class LoginManager {
 			return;
 		}
 
-		if (loadingScreenState != 0) {
+		if (loadingScreenState != 0 && !AcademyRejoin.covering()) {
 			Fonts.drawTextOnScreen(true, JagString.concatenate(new JagString[]{LocalizedText.LOADING, COMPLETE_PERCENT}));
 		}
 
@@ -1494,6 +1518,7 @@ public class LoginManager {
 			InterfaceList.rectangles = 0;
 			Cs1ScriptRunner.renderTopLevelInterface();
 		}
+		AcademyWorldMap.draw(); // academy: OSRS's floating world map, under the overlays that draw on it
 		AcademyGameTimer.draw(); // academy: a minigame's time left at the top centre (Stealing Creation)
 		AcademyRuneLite.drawAboveWidgets(); // academy: RuneLite overlays over the interfaces, under the menu
 		AcademyHintArrows.drawTabArrow(); // academy: the tutorial's arrow at the tabs over them

@@ -65,6 +65,8 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
 
     private fun check(session: IoSession, info: LoginInfo, code: String?) {
         try {
+            // academy: a character handed from one client to the next, by the one-time ticket the first asked for (platform.live.Handover)
+            if (info.opcode == platform.live.Handover.LOGIN) { platform.live.Handover.login(session, info); return }
             // academy: a camera's token (platform.accounts.WatchTokens) watches its one character: it is no password, so
             // a login or a reconnect with it is refused here, whatever the authenticator would say
             if (platform.accounts.WatchTokens.known(info.password)) {

@@ -234,9 +234,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	public static void paintFrameLetterbox() {
 		@Pc(7) int top = topMargin;
 		@Pc(9) int left = leftMargin;
-		@Pc(16) int bottom = frameHeight - canvasHeight - top;
-		@Pc(23) int right = frameWidth - left - canvasWidth;
-		if (left <= 0 && right <= 0 && top <= 0 && bottom <= 0) {
+		@Pc(16) int bottom = frameHeight - AcademyStretch.shownH(canvasHeight) - top; // academy: the canvas as it is on screen: a browser's has nothing else to hide the black behind
+		@Pc(23) int right = frameWidth - left - AcademyStretch.shownW(canvasWidth);
+		if (left <= 0 && right <= 0 && top <= 0 && bottom <= 0 || AcademyStretch.pageEnlarges) { // academy: a browser's page is black where the game is not
 			return;
 		}
 		try {
@@ -325,6 +325,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		return true;
 	}
 
+	/** academy: what the next canvas is made with (DisplayMode): HD's own on Linux, null for the frame's. */
+	static java.awt.GraphicsConfiguration canvasConfig;
+
 	@OriginalMember(owner = "client!rc", name = "b", descriptor = "(B)V")
 	public final synchronized void addCanvas() {
 		if (canvas != null) {
@@ -340,7 +343,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			container = frame;
 		}
 		container.setLayout(null);
-		canvas = new GameCanvas(this);
+		canvas = new GameCanvas(this, canvasConfig);
 		container.add(canvas);
 		canvas.setSize(canvasWidth, canvasHeight);
 		canvas.setVisible(true);
@@ -550,6 +553,9 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 	}
 
 	public void mainInputLoop() {
+		if (AcademyRejoin.covering()) {
+			return; // academy: an arrow still held as the world goes turns nothing behind the last picture
+		}
 		if (Keyboard.pressedKeys[Keyboard.KEY_UP] || Keyboard.pressedKeys[Keyboard.KEY_DOWN] || Keyboard.pressedKeys[Keyboard.KEY_LEFT] || Keyboard.pressedKeys[Keyboard.KEY_RIGHT]) {
 			double vertical = calcRenderDelta(18.0d) * AcademyCamera.speed(); // academy: the Camera plugin's camera speed
 			if (Keyboard.pressedKeys[Keyboard.KEY_UP]) {
@@ -706,10 +712,12 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			if (AcademyDriver.ENABLED) { // academy: a driven test client stays off screen and never takes focus
 				frame.setFocusableWindowState(false);
 				frame.setLocation(-4000, 0);
+			} else if (AcademyTakeover.waits()) {
+				AcademyTakeover.hide(frame);
 			}
 			frame.setVisible(true);
 			frame.setBackground(Color.black);
-			if (!AcademyDriver.ENABLED) {
+			if (!AcademyDriver.ENABLED && !AcademyTakeover.waits()) {
 				frame.toFront();
 			}
                         frame.setIconImage(AcademyBrand.icon()); // academy: config's client_icon, else the game's own

@@ -663,6 +663,32 @@ class NavTests {
         }
     }
 
+    /** The Fleet view's orders (platform.live.FleetOrders) walk a character off at once: out of a fight, hurt, and with a
+     *  co-pilot session, which the order pauses. */
+    @Test @Order(10) fun aFleetOrderWalksAHurtCharacterOutOfAFight() {
+        for (session in listOf(false, true)) TestUtils.getMockPlayer("navorder$session").use { p ->
+            p.location = Location(3222, 3218, 0)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.HITPOINTS, 99); p.skills.lifepoints = 30
+            val knight = core.game.node.entity.npc.NPC.create(178, Location(3223, 3218, 0)).also { it.init() }
+            try {
+                if (session) platform.agent.Copilot.take(p, "fight") else p.details.session = platform.agent.AgentSession(p.username)
+                p.attack(knight); knight.attack(p)
+                for (i in 0 until 5) TestUtils.advanceTicks(1, false)
+                val order = java.util.concurrent.CompletableFuture.supplyAsync {
+                    platform.live.FleetOrders.order(p.username, listOf(p.username), "send", to = Location(3212, 3428, 0)) }
+                var ticks = 0; var stood = 0; var hits = 0
+                for (i in 0 until 400) {
+                    val at = p.location
+                    platform.agent.Agents.tick()
+                    TestUtils.advanceTicks(1, false); Nav.tick(); Thread.sleep(10)
+                    if (order.isDone) { ticks++; if (p.location == at) stood++; if (p.properties.combatPulse.isAttacking) hits++; if (cheb(p.location, Location(3222, 3218, 0)) >= 15) break }
+                }
+                println("nav: order (session $session): ${order.get(1, TimeUnit.SECONDS)} ${p.location} in $ticks ticks, stood $stood, fought $hits, hp ${p.skills.lifepoints}: ${platform.live.FleetOrders.held(p.username)?.text}")
+                assertTrue(ticks < 100 && stood <= 6 && hits == 0, "session $session: ${order.get()} at ${p.location} after $ticks ticks, $stood standing, $hits fighting: ${platform.live.FleetOrders.held(p.username)?.text}")
+            } finally { knight.clear(); platform.live.FleetOrders.release(p.username); platform.agent.Copilot.session(p.username)?.let { platform.agent.Copilot.end(it, "test over") } }
+        }
+    }
+
     @Test @Order(10) fun travelHandsBackInDanger() {
         TestUtils.getMockPlayer("navdanger").use { p ->
             p.location = Location(3222, 3218, 0)

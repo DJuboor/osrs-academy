@@ -294,9 +294,9 @@ class BarbarianAssaultTest {
             val good = BarbAssault.BAIT[s.correct[Channel.BAIT.ordinal]]
             s.dropBait(p, good, s.at(45, 35))
             s.runners.getValue(runner).target = s.baits.last()
-            s.tick()
-            settle(3, p)
+            settle(5, p)
             assertEquals(1, s.trapCharges[1])
+            assertEquals(1, s.runnersKilled)
         }
     }
 
@@ -653,7 +653,8 @@ class BarbarianAssaultTest {
             s.dropBait(p, BarbAssault.BAIT[0], s.at(33, 28))
             s.baits.add(Bait(core.game.node.item.GroundItemManager.create(Item(BarbAssault.BAIT[1]), s.at(29, 28), p), 1, true, Int.MAX_VALUE))
             val mind = s.runners.getValue(runner)
-            mind.hunting = false; mind.cycle = 4
+            mind.heading = null
+            while ((GameWorld.ticks - s.startedAt) % BASession.BEAT != BASession.LOOK) settle(1, p)
             s.tick()
             assertEquals(s.at(33, 28), mind.target?.item?.location)
         }

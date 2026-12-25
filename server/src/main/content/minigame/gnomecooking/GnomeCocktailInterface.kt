@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.game.component.Component
 import core.game.component.ComponentDefinition
 import core.game.component.ComponentPlugin
@@ -76,7 +77,7 @@ class GnomeCocktailInterface : ComponentPlugin() {
         player.inventory.remove(*cocktail.requiredItems)
         player.inventory.remove(Item(Items.COCKTAIL_SHAKER_2025))
         player.inventory.add(Item(cocktail.product))
-        player.skills.addExperience(Skills.COOKING,cocktail.experience)
+        Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,cocktail.experience) }
         player.interfaceManager.close()
     }
 

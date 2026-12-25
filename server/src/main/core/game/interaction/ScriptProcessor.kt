@@ -314,6 +314,9 @@ class ScriptProcessor(val entity: Entity) {
         queue.add(script)
     }
 
+    /** academy: whether any script of theirs is set or queued, soft ones too (platform.relay.Passage). */
+    fun busy(): Boolean = opScript != null || apScript != null || queue.isNotEmpty()
+
     /**
      * academy: whether the entity's own action is under way in a script, which no pulse shows: an interaction (a tree
      * chopped, a rock mined, a spot fished: it runs until it ends or is interrupted), or a queued step of one (a batch

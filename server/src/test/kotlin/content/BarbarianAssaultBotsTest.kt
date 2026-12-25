@@ -79,7 +79,7 @@ class BarbarianAssaultBotsTest {
             runner.location = s.at(45, 36)
             s.dropBait(p, BarbAssault.BAIT[s.correct[Channel.BAIT.ordinal]], s.at(45, 35))
             s.runners.getValue(runner).target = s.baits.last()
-            s.tick()
+            repeat(6) { tick(p) }
             // Then it dies on the trap
             assertEquals(1, s.trapCharges[1])
         }
@@ -334,10 +334,99 @@ class BarbarianAssaultBotsTest {
                 settle(3, p); BALobby.teams.clear(); BALobby.inRooms.clear()
             }
             // Then it doesn't get stuck on the way to one of its spots: bait has lain on every one
-            for (spot in listOf(35 to 46, 37 to 39, 41 to 37, 43 to 25, 45 to 33)) assertTrue(spot in laid[9]!!, "none at $spot, only ${laid[9]}")
-            for (spot in listOf(44 to 34, 41 to 37, 40 to 39, 37 to 45)) assertTrue(spot in laid[10]!!, "none at $spot, only ${laid[10]}")
+            for (spot in listOf(45 to 35, 38 to 41, 43 to 25, 37 to 25)) assertTrue(spot in laid[9]!!, "none at $spot, only ${laid[9]}")
+            for (spot in listOf(44 to 34, 39 to 42, 40 to 29, 30 to 46)) assertTrue(spot in laid[10]!!, "none at $spot, only ${laid[10]}")
             // and most of them die in the trap: before, some six of the nine got away
             assertTrue(escaped.average() <= 3.5, "$escaped got away")
+        }
+    }
+
+    @Test
+    fun the_defender_holds_the_runners_at_the_trap_and_they_die_together() {
+        TestUtils.getMockPlayer("bab-stack").use { p ->
+            // Given three runners on their way to the bait by the eastern trap, five times over, and the bait called
+            var together = 0
+            repeat(5) {
+                val s = start(p, Role.HEALER, 5, 75)
+                for (k in Kind.values()) s.spawned[k] = 99
+                for (n in s.penance.toList()) n.clear()
+                s.penance.clear(); s.runners.clear()
+                fun called() { s.called[Channel.BAIT.ordinal] = s.correct[Channel.BAIT.ordinal] }
+                // (it has laid its bait and is back at the trap: runners are to come, but none does yet)
+                val defender = s.player(Role.DEFENDER)!!
+                var wait = 0
+                do {
+                    s.spawned[Kind.RUNNER] = 0
+                    called(); tick(p)
+                    for (r in s.alive(Kind.RUNNER)) { s.penance.remove(r); s.runners.remove(r); r.clear() }
+                } while (wait++ < 150 && (s.baits.size < 12 || s.rel(defender.location) != (45 to 35)))
+                s.spawned[Kind.RUNNER] = 99
+                for (x in 43..45) s.spawn(Kind.RUNNER).location = s.at(x, 39)
+                val left = arrayListOf(3)
+                while (!s.over && left.last() > 0 && left.size < 200) { called(); tick(p); left += s.alive(Kind.RUNNER).size }
+                // Then at least two of them fall within the few ticks one charge of the trap lasts, and none gets away
+                if (s.runnersEscaped == 0 && left.indices.any { left[maxOf(0, it - 2)] - left[it] >= 2 }) together++
+                if (!s.over) s.end(false)
+                settle(3, p); BALobby.teams.clear(); BALobby.inRooms.clear()
+            }
+            assertTrue(together >= 2, "runners died together in $together of 5 waves")
+        }
+    }
+
+    @Test
+    fun once_the_queen_is_out_the_collector_leaves_red_green_and_blue_eggs_alone() {
+        TestUtils.getMockPlayer("bab-focus").use { p ->
+            // Given the queen up with a fighter of hers still alive, an empty hopper, and eggs for it lying all about
+            val s = queenAlone(p, Role.ATTACKER)
+            val foe = s.spawn(Kind.FIGHTER)
+            val collector = s.player(Role.COLLECTOR)!!
+            for (e in BarbAssault.EGGS) repeat(6) { s.dropEgg(e, s.at(24, 30)) }
+            // When two hundred ticks go by, Then it has not picked up one of them, and has seen to hers
+            var omega = 0
+            repeat(200) {
+                foe.skills.lifepoints = foe.skills.maximumLifepoints
+                tick(p)
+                // (the person's part: an egg handed to them goes on with its spike in)
+                if (p.inventory.remove(core.game.node.item.Item(BarbAssault.POISONED_EGG))) s.player(Role.DEFENDER)!!.inventory.add(core.game.node.item.Item(BarbAssault.SPIKED_EGG))
+                for (e in BarbAssault.EGGS) assertFalse(core.api.inInventory(collector, e), "it picked up a $e")
+                assertEquals(0, s.stock[0] + s.stock[1] + s.stock[2])
+                omega = maxOf(omega, s.stock[3])
+            }
+            assertTrue(omega >= 3, "only $omega omega eggs were loaded")
+        }
+    }
+
+    @Test
+    fun nobody_gathers_or_loads_blue_eggs() {
+        TestUtils.getMockPlayer("bab-blue").use { p ->
+            // Given blue eggs called and only blue ones lying about
+            val s = start(p, Role.ATTACKER, 5)
+            settle(3, p)
+            for (k in Kind.values()) for (n in s.alive(k)) { s.penance.remove(n); n.clear() }
+            s.runners.clear(); s.healers.clear()
+            for (k in Kind.values()) s.spawned[k] = 99
+            val foe = s.spawn(Kind.FIGHTER)
+            repeat(6) { s.dropEgg(BarbAssault.EGGS[2], s.at(24, 30)) }
+            repeat(120) {
+                foe.skills.lifepoints = foe.skills.maximumLifepoints
+                s.correct[Role.COLLECTOR.hears.ordinal] = 2; s.called[Role.COLLECTOR.hears.ordinal] = 2
+                tick(p)
+                assertEquals(0, s.stock[2])
+                assertFalse(core.api.inInventory(s.player(Role.COLLECTOR)!!, BarbAssault.EGGS[2]))
+            }
+        }
+    }
+
+    @Test
+    fun barbarians_call_within_a_few_ticks_of_each_change() {
+        TestUtils.getMockPlayer("bab-call").use { p ->
+            // Given two minutes of a wave, with a call from each of the four to its partner every thirty seconds
+            val s = start(p, Role.ATTACKER, 9, 75)
+            val calls = s.members.filter { it.key !== p }.values.map { it.calls.ordinal }.toSet()
+            var silent = 0
+            repeat(200) { tick(p); silent += calls.count { s.called[it] < 0 } }
+            // Then the partners were without one for less than a tenth of it
+            assertTrue(silent <= 200 * calls.size / 10, "no call for $silent of ${200 * calls.size}")
         }
     }
 

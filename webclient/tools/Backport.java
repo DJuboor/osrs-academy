@@ -46,7 +46,7 @@ public final class Backport {
 	 * commands (wclick, wshot), the method handle a config default is called with on the desktop (AcademyConfigs: not here),
 	 * and the desktop client's restart into an update it downloaded (AcademyRelaunch: the phone's app comes from its store).
 	 */
-	private static final String[] UNPORTED = {"net/runelite/client/ui/laf/", "net/runelite/client/config/ConfigInvocationHandler", "rt4/AcademyDriver", "rt4/AcademyRelaunch"};
+	private static final String[] UNPORTED = {"net/runelite/client/ui/laf/", "net/runelite/client/config/ConfigInvocationHandler", "rt4/AcademyDriver", "rt4/AcademyRelaunch", "rt4/AcademyTakeover"};
 	private static final String CONFIG = "net/runelite/client/config/Config", CONFIGS = "net/runelite/client/config/AcademyConfigs";
 	private static final Map<String, ClassReader> RUNTIME = new HashMap<>();
 	private static final java.util.List<ZipFile> JARS = new java.util.ArrayList<>();

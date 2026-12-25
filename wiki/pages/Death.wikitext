@@ -85,7 +85,7 @@ You get '''no grave''' (items fall to the floor instead) if you were skulled, in
 | Angel of Death || 500,000 coins || 5 minutes ||
 |}
 
-Buy or change your gravestone from [[Father Aereck]] in the [[Lumbridge]] church ("Can you change my gravestone now?"). He offers it whether or not you have done [[The Restless Ghost]]. You cannot change it while a grave of yours is standing. These times are real minutes, not ticks, so they are the same on every world.
+Buy or change your gravestone from [[Father Aereck]] in the [[Lumbridge]] church ("Can you change my gravestone now?"). He offers it whether or not you have done [[The Restless Ghost]]. You cannot change it while a grave of yours is standing. These times are real minutes, not ticks<!--worlds-->, so they are the same on every world<!--/worlds-->.
 
 Other players can help: '''Repair''' (Prayer 2) adds up to 5 minutes for 1 prayer point per minute; '''Bless''' (Prayer 70, not your own grave, not an ironman's) adds up to 60 minutes for 1 prayer point per minute, keeping 10 points back. Each can be done once per grave. '''Demolish''' (your own grave only) removes the stone; the items then vanish 45 seconds later.
 

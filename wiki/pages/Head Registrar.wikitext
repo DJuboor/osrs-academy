@@ -1,4 +1,4 @@
-{{Academy note|The Head Registrar as this world runs him: on Express, outside the [[Duel Arena]]'s hospital.}}
+{{Academy note|The Head Registrar as this world runs him: <!--worlds-->on Express, <!--/worlds-->outside the [[Duel Arena]]'s hospital.}}
 {{Infobox non-player character
 |name           = Head Registrar
 |race           = [[Human]]

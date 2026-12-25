@@ -1,5 +1,7 @@
 package content.event.random
 
+import content.minigame.Minigames
+import content.minigame.allfiredup.AFUBeacon
 import core.api.MapArea
 import core.api.getAttribute
 import core.cache.def.impl.SceneryDefinition
@@ -15,18 +17,22 @@ import core.game.world.map.zone.ZoneRestriction
 /**
  * Where random events never come: in a quest's places, where being taken away can break the quest (the desert mining
  * camp above all: an event's teleport out with Ana in her barrel jails the player and puts The Tourist Trap back), and
- * in or close to a bank. [blocked] is asked before an event is rolled (AntiMacro.canSpawn); an event already following
- * a player who walks into a quest place or up to a bank leaves quietly, with no penalty ([walkedInto],
- * RandomEventNPC.tick). The places:
+ * in or close to a bank, and in a minigame. [blocked] is asked before an event is rolled (AntiMacro.canSpawn); an
+ * event already following a player who walks into a quest place or a minigame or up to a bank leaves quietly, with no
+ * penalty ([walkedInto], RandomEventNPC.tick). The places:
  * - every map zone written in quest code (content.quest), Java zones and MapAreas alike, so a quest added later is
  *   covered; less [NOT_QUEST_PLACES];
  * - [PLACES], named by hand (the desert mining camp with a margin, and its mine);
  * - an instance (a dynamic region), a zone that forbids teleports, a cutscene (for starting only);
+ * - a minigame, its lobby and reward rooms ([Minigames]), and [BEACON_DISTANCE] tiles round an All Fired Up beacon;
  * - within [BANK_DISTANCE] tiles of a bank booth, bank chest, deposit box or banker, on the same floor.
  */
 object RandomEventPlaces {
     /** Tiles from a bank booth, bank chest, deposit box or banker inside which no random event comes. */
     const val BANK_DISTANCE = 8
+
+    /** Tiles from an All Fired Up beacon inside which no random event comes. */
+    const val BEACON_DISTANCE = 5
 
     class Place(val name: String, val borders: ZoneBorders)
 
@@ -57,12 +63,13 @@ object RandomEventPlaces {
         return walkedInto(player)
     }
 
-    /** [player] stands in a quest place or near a bank: an event following them leaves. Not instances or teleport-free
+    /** [player] stands in a quest place, in a minigame or near a bank: an event following them leaves. Not instances or teleport-free
      *  zones: the instanced random events (the maze, the drill demon...) are both. */
     @JvmStatic fun walkedInto(player: Player): Boolean {
         val l = player.location
         if (PLACES.any { it.borders.insideBorder(l) }) return true
         if (player.zoneMonitor.zones.any { questPlace(it.zone) }) return true
+        if (Minigames.at(player) || AFUBeacon.values().any { it.location.withinDistance(l, BEACON_DISTANCE) }) return true
         return nearBank(l)
     }
 

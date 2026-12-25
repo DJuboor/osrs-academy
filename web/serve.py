@@ -91,6 +91,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
+import apidocs
 import icons
 import mailcaps
 import mailstyle
@@ -111,10 +112,10 @@ TRACES = HERE / "traces"  # a Bench session's transcript by its job (research/rl
 MODELS = (HERE / "models.json", HERE.parent / "research/rl/league/bench/models.json")
 PAGES = {"/": "home", "/signup": "signup", "/credits": "credits", "/download": "download", "/worlds": "worlds", "/hiscores": "hiscores", "/player": "player", "/rl": "research",
          "/connect": "connect", "/terms": "terms", "/privacy": "privacy", "/account": "account", "/forgot": "forgot", "/reset": "reset", "/confirm": "confirm",
-         "/admin": "admin", "/map": "map", "/bench": "bench"}
+         "/admin": "admin", "/map": "map", "/bench": "bench", "/docs": "docs"}
 TITLES = {"home": "", "signup": "Create account", "credits": "Bug hunters", "download": "Download", "worlds": "Worlds",
           "hiscores": "Hiscores", "player": "Player", "research": "RL model", "connect": "MCP & Bots", "terms": "Terms", "privacy": "Privacy", "account": "Account",
-          "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench"}
+          "forgot": "Forgot password", "reset": "New password", "confirm": "Confirm email", "admin": "Staff", "map": "Live map", "bench": "OSRS Academy Bench", "docs": "Bot API"}
 # the staff portal's actions (/admin: the world's /api/staff/<action>, platform.live.Staff) and the fields each passes on.
 # The world reads the signed-in account and its role from the session on every call; this server only carries them
 STAFF = {"me": (), "staff": (), "visitors": (), "log": ("target", "limit"), "reports": (), "dismiss": ("target", "reason"), "chat": ("target",), "settings": (),
@@ -185,7 +186,7 @@ NAME = re.compile(r"[A-Za-z0-9_ ]{1,12}")  # an account name as the world takes 
 # recipient the limits count; at most 254 characters ([email_ok])
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,189}\.[A-Za-z]{2,}")
 DOWNLOADS = {"windows": "Windows", "mac": "Mac", "linux": "Linux"}  # Linux only where a ship placed one (config client_linux)
-AI_FILES = {"/static/bot.py", "/static/bot.mjs"}  # AI play's own files (the connect page's bot script): not served while it is off
+AI_FILES = {"/static/bot.py", "/static/bot.mjs", "/static/woodcutter.py", "/static/woodcutter.mjs", "/docs", "/docs.txt"}  # AI play's own files (the connect page's bot script): not served while it is off
 WHOLE_MOST = 1 << 20  # a file larger is sent from disk in pieces, never read whole into memory
 REPO = "osrs-academy"  # the public repository's name (the config's repo_name): the folder a clone makes
 # the scores page's rows: a task's name and what its number measures (the model card's table, research/rl/README.md)
@@ -269,6 +270,7 @@ REPLAY_TIMEOUT = 30.0  # seconds a world gets to send a replay: a team game's is
 # who plays a world, as its /api/world `actors` counts them (platform/live/Actor.kt): humans (each person once), AI, RL
 # agents and game bots
 KINDS = ("humans", "ai", "rl", "bots")
+SEASONS = ("halloween", "christmas", "easter")  # the holiday events a world may run (content.event.holiday.Seasons)
 # where a proxy in front of this server may sit: this machine and the home network (never ipaddress.is_private, which
 # also takes the documentation and other reserved ranges)
 PROXY_NETS = [ipaddress.ip_network(n) for n in ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7")]
@@ -485,6 +487,19 @@ def fetch_gz(url: str) -> tuple[int, bytes]:
             return r.status, body if r.headers.get("Content-Encoding") == "gzip" else gzip.compress(body, 6)
     except HTTPError as e:
         return e.code, b""
+
+
+def holiday(e) -> dict | None:
+    """A world's holiday event as the home page shows it (/api/world's event: content.event.holiday.Seasons.view, there only
+    with world.holiday_seasons on): the season running, its last day and its rares, or the next one and its first day."""
+    if not isinstance(e, dict) or e.get("season") not in SEASONS:
+        return None
+    day = lambda k: {k: str(e[k])} if re.fullmatch(r"\d{4}-\d\d-\d\d", str(e.get(k))) else {}
+    row = {"season": e["season"], "title": str(e.get("title") or e["season"].title())[:40], "on": bool(e.get("on"))}
+    if not row["on"]:
+        return {**row, **day("starts")}
+    return {**row, **day("until"), "rares": [{"id": int(r["id"]), "name": str(r["name"])[:60], "oneIn": int(r["oneIn"])}
+                                             for r in e.get("rares") or []]}
 
 
 class Site:
@@ -762,6 +777,8 @@ class Site:
                 a = d.get("actors") or {}
                 row.update(online=True, players=int(d.get("players", 0)), status="updating" if d.get("updating") else "online",
                            kinds={k: int(a.get(k, 0)) for k in KINDS})
+                if event := holiday(d.get("event")):
+                    row["event"] = event
                 if d.get("tickMs"):
                     row["tickMs"] = int(d["tickMs"])  # the world's tick: the map walks its players at that pace
             except Exception as e:  # down or restarting: listed as offline, or as updating while a ship runs
@@ -808,7 +825,7 @@ class Site:
             except Exception as e:
                 log.warning("world %s: no tool list (%s)", w["id"], e)
                 return []
-            return [{k: t[k] for k in ("name", "about", "looks") if k in t} for t in d.get("tools", [])] if status == 200 else []
+            return [{k: t[k] for k in ("name", "about", "looks", "description", "input", "world") if k in t} for t in d.get("tools", [])] if status == 200 else []
         return self.catalogue.get("tools", ask)
 
     def hiscores(self, q: dict[str, str]) -> tuple[int, dict]:
@@ -2156,6 +2173,10 @@ class Handler(BaseHTTPRequestHandler):
         fill["account.staff"] = '<p class="staff-link">This account is staff. <a href="/admin">Staff portal</a></p>' if staff else ""
         if name == "credits":
             fill["credits.list"] = credit_list(HERE / "credits.json")
+        if name == "docs":
+            mcp = (s.ai_home() or {}).get("mcp", "")
+            fill.update({"docs.tools": apidocs.page(s.tools()), "docs.errors": apidocs.errors(), "docs.rules": "".join(f"<li>{html.escape(r)}</li>" for r in apidocs.RULES),
+                         "docs.request": html.escape(apidocs.REQUEST.replace("{{mcp}}", mcp)), "site.url": html.escape(s.site_url)})
         if name in ("connect", "home") and s.ai_play:
             tools = s.tools()
             mcp = (s.ai_home() or {}).get("mcp", "")
@@ -2188,6 +2209,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.page("missing", 404)
             if path == "/live" and "/map" not in self.site.hidden:
                 return self.send(302, b"", "text/plain", {"Location": "/map" + ("?" + urlencode(q) if q else "")})
+            if path == "/docs.txt":
+                site = self.site
+                return self.send(200, apidocs.text(site.tools(), (site.ai_home() or {}).get("mcp", ""), site.site_url).encode(), "text/plain; charset=utf-8", {"Cache-Control": "max-age=300"})
             if path in PAGES:
                 return self.page(PAGES[path])
             if path in ("/league", "/ladder"):  # the Bench's old names: the page, and its Open ladder section

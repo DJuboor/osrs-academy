@@ -40,8 +40,7 @@ import net.runelite.client.ui.overlay.components.TitleComponent;
  * academy: RuneLite's CoordinateClue with this world's coordinate clues (the server's CoordinateCluePlugin): its clue
  * ids, the scroll's coordinates and the tile it digs on (the world's own: the coordinates' reading at 32 tiles a degree,
  * as RuneLite's), with RuneLite's directions where its OSRS clue digs within two tiles of it. Hard ones send a
- * wizard: Zamorak's in the wilderness, Saradomin's elsewhere. 530's world map can't show the clue, so the hint arrow
- * and the marked tile lead there instead of RuneLite's "click the clue scroll on your world map".
+ * wizard: Zamorak's in the wilderness, Saradomin's elsewhere.
  */
 @Getter
 public class CoordinateClue extends ClueScroll implements LocationClueScroll
@@ -59,7 +58,7 @@ public class CoordinateClue extends ClueScroll implements LocationClueScroll
 		new CoordinateClue(2825, "02 degrees 43 minutes south 33 degrees 26 minutes east", new WorldPoint(3510, 3074, 0), "East of Uzer (DLQ).", null),
 		new CoordinateClue(2827, "02 degrees 48 minutes north 22 degrees 30 minutes east", new WorldPoint(3160, 3251, 0), "West of trapdoor leading to H.A.M Hideout.", null),
 		new CoordinateClue(2829, "02 degrees 50 minutes north 06 degrees 20 minutes east", new WorldPoint(2643, 3252, 0), "South of Ardougne Zoo, North of Tower of Life (DJP).", null),
-		new CoordinateClue(2831, "03 degrees 35 minutes south 13 degrees 35 minutes east", new WorldPoint(2875, 3046, 0), "North of nature altar, north of Shilo Village (CKR).", Enemy.SARADOMIN_WIZARD),
+		new CoordinateClue(2831, "03 degrees 35 minutes south 13 degrees 35 minutes east", new WorldPoint(2875, 3046, 0), "North of nature altar, north of Shilo Village (CKR).", null),
 		new CoordinateClue(2833, "04 degrees 00 minutes south 12 degrees 46 minutes east", new WorldPoint(2849, 3033, 0), "West of nature altar, north of Shilo Village (CKR).", null),
 		new CoordinateClue(2835, "03 degrees 45 minutes south 22 degrees 45 minutes east", new WorldPoint(3168, 3041, 0), "Bedabin Camp.", Enemy.SARADOMIN_WIZARD),
 		new CoordinateClue(2839, "04 degrees 13 minutes north 12 degrees 45 minutes east", new WorldPoint(2848, 3296, 0), "North of Crandor island.", null),
@@ -141,8 +140,10 @@ public class CoordinateClue extends ClueScroll implements LocationClueScroll
 		}
 
 		panelComponent.getChildren().add(LineComponent.builder()
-			.left("Dig on the marked tile at " + location.getX() + ", " + location.getY() + ".")
+			.left("Click the clue scroll on your world map to see dig location.")
 			.build());
+
+		renderOverlayNote(panelComponent, plugin);
 	}
 
 	@Override

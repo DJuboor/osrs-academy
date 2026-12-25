@@ -34,9 +34,9 @@ From [[Edgeville]] bank.
 # Walk north-east to 3206, 3780 (level 33 Wilderness).
 # Entrance (object 37749) at 3209, 3780: option '''Go-through'''. You land on 2885, 4372, floor 2.
 # Walk east to 2917, 4382.
-# Passage (object 37929) at 2918, 4382: option '''Go-through'''. A warning opens: press_button interface 650, component 17. You land on 2921, 4382.
+# Passage (object 37929) at 2918, 4382: option '''Go-through'''. A warning opens: <!--ai-->press_button interface 650, component 17<!--/ai--><!--no-ai-->accept it<!--/no-ai-->. You land on 2921, 4382.
 # Walk east to 2970, 4382.
-# Passage (object 38811) at 2971, 4382: option '''Go-through''', then press_button interface 650, component 17. You land on 2974, 4382 inside the chamber.
+# Passage (object 38811) at 2971, 4382: option '''Go-through''', then <!--ai-->press_button interface 650, component 17<!--/ai--><!--no-ai-->accept the warning<!--/no-ai-->. You land on 2974, 4382 inside the chamber.
 
 '''Leaving.''' Go-through either Passage from the east side to step 4 tiles back west. The Exit (object 37928) at 2883, 4370 returns you to 3214, 3782 in the Wilderness. Teleports work in the caves.
 

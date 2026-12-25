@@ -110,6 +110,9 @@ public interface Client
 	 */
 	java.awt.Rectangle getComponentBounds(int componentId);
 
+	/** academy: scrolls a layer with its scrollbar (RuneLite's ScriptID.UPDATE_SCROLLBAR, script 72 here as there): one child to the middle, or the middle of two. */
+	void scrollTo(int scrollbarId, int layerId, int... childIds);
+
 	/** academy: where an inventory component's slot is on the canvas, empty or not; null if it isn't shown. */
 	java.awt.Rectangle getSlotBounds(int componentId, int slot);
 	/** An item container by its id (93 the inventory, 94 worn), null before the world sent it. */
@@ -180,6 +183,12 @@ public interface Client
 	 * minimap) in a marker slot the world leaves free; a marker the world puts in that slot wins.
 	 */
 	void setHintArrow(net.runelite.api.coords.WorldPoint point);
+
+	/** RuneLite's: the hint arrow over an NPC, following it. */
+	void setHintArrow(NPC npc);
+
+	/** The NPC the arrow setHintArrow put up is over, or null. */
+	NPC getHintArrowNpc();
 
 	/** academy: takes away the hint arrow setHintArrow put up (never the world's). */
 	void clearHintArrow();

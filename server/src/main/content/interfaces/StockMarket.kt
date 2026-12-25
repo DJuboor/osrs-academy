@@ -201,6 +201,7 @@ class StockMarket : InterfaceListener {
 
     fun abortOffer(player: Player, offer: GrandExchangeOffer?)
     {
+            if (platform.relay.Crossing.closed(player)) return // academy
         if(offer == null)
         {
             log(this::class.java, Log.WARN,  "Opened offer was null and was attempted to be aborted!")
@@ -418,6 +419,7 @@ class StockMarket : InterfaceListener {
 
         @JvmStatic
         fun withdraw(player: Player, offer: GrandExchangeOffer, index: Int, op: Int) {
+            if (platform.relay.Crossing.closed(player)) return // academy
             // academy (GrandExchange.LOCK): what the exchange traded since the caller read the offer is collected too, once
             synchronized(GrandExchange.LOCK) { if (offer.refresh()) collect(player, offer, index, op) }
         }

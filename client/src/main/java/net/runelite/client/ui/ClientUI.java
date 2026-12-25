@@ -152,6 +152,37 @@ public class ClientUI
 		});
 	}
 
+	/** academy: the open panel's button by its tooltip, "" for none: what a client that takes this one's game over opens (rt4.AcademyHandover). */
+	public String opened()
+	{
+		NavigationButton open = pinnedOpen != null ? pinnedOpen : selected;
+		return open == null ? "" : open.getTooltip();
+	}
+
+	/** academy: opens the panel that [opened] named, if this client has it. */
+	public void open(String tooltip)
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			for (NavigationButton b : pinned.keySet())
+			{
+				if (tooltip.equals(b.getTooltip()))
+				{
+					openPanel(b);
+					return;
+				}
+			}
+			for (NavigationButton b : entries)
+			{
+				if (tooltip.equals(b.getTooltip()))
+				{
+					openPanel(b);
+					return;
+				}
+			}
+		});
+	}
+
 	private void addPinned(NavigationButton button)
 	{
 		if (button.getPanel() == null || pinned.containsKey(button))

@@ -28,6 +28,9 @@ object BotNames {
         while (true) { val n = "${NOUNS.random()}${Random.nextInt(1000, 9999)}".take(12); if (free(n)) { used.add(n.lowercase()); return n } }
     }
 
+    /** [name] is a bot's that came from the server before this one. */
+    fun take(name: String) { used.add(name.lowercase()) }
+
     fun release(name: String) { used.remove(name.lowercase()) }
 
     private fun shape(): String = when (Random.nextInt(10)) {

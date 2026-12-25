@@ -55,6 +55,8 @@ final class Touch {
 				return !AcademyPhone.modal() && (rt4.client.gameState == 30 ? AcademyPhone.chatInputAt(x, y) : rt4.AcademyLogin.typesAt(x, y)) ? 1 : 0;
 			case 1: // how far down the login's box reaches, which the keyboard must not cover; -1 where nothing need move
 				return rt4.client.gameState == 30 || rt4.AcademyPhoneSheet.typing() ? -1 : rt4.AcademyLogin.boxBottom();
+			case 2: // the middle of the line being typed on, which must be in sight whatever else is not; -1 with none
+				return rt4.client.gameState == 30 || rt4.AcademyPhoneSheet.typing() ? AcademyPhone.typedLine() : rt4.AcademyLogin.typedLine();
 			default:
 				return rt4.client.gameState == 30 ? 1 : 0;
 		}

@@ -93,6 +93,37 @@ class DungeonBossReachTest {
         } finally { p.pulseManager.clear(); Dungeon.of(p)?.leave(p, false); p.close() }
     }
 
+    /**
+     * The behemoth's room in each turn: it stands clear of both carcasses, five tiles square between them, and a player on
+     * any open tile between it and one, in line with the carcass, keeps it from that one.
+     */
+    @Test fun the_behemoth_can_be_kept_from_both_carcasses_in_every_turn_of_its_room() {
+        for (turns in 0..3) {
+            val ps = (1..2).map { TestUtils.getMockPlayer("dg-carcass-$turns-$it") }
+            try {
+                val boss = Boss.GLUTTONOUS_BEHEMOTH
+                val d = Dungeon(DungeonSettings(boss.firstFloor, 1, DungeonSize.SMALL, 2), ps, seed(boss, turns)!!).also { it.start() }
+                TestUtils.advanceTicks(2, false)
+                val room = d.layout.boss
+                assertEquals(turns, d.plan.getValue(room).turns)
+                d.open(room)
+                val b = d.bossMonster!!.fight as Behemoth
+                val n = b.npc.location; val s = b.npc.size()
+                assertEquals(5, s, "601's own size")
+                assertEquals(2, b.carcasses.size, "two carcasses for a party of two")
+                val tiles = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(room).transform(x, y, 0) } }.filter { !Bosses.blocked(it) }
+                for (c in b.carcasses) {
+                    assertTrue(Bosses.gap(b.npc, c, 1) > 1, "turned $turns: it stands clear of the carcass at $c")
+                    // the tiles after one's edge and before the other's, along the line that parts them
+                    fun parts(v: Int, lo: Int, mid: Int) = v in mid + 2 until lo || v in lo + s until mid - 1
+                    val gap = tiles.filter { parts(it.x, n.x, c.x) && it.y in c.y - 1..c.y + 1 || parts(it.y, n.y, c.y) && it.x in c.x - 1..c.x + 1 }
+                    assertTrue(gap.isNotEmpty(), "turned $turns: a player can stand between it and the carcass at $c")
+                    for (l in gap) { ps[0].location = l; assertTrue(b.blocked(c), "turned $turns: $l is between it and the carcass at $c") }
+                }
+            } finally { ps.forEach { it.pulseManager.clear(); Dungeon.of(it)?.leave(it, false); it.close() } }
+        }
+    }
+
     @Test fun every_boss_can_be_fought_in_melee_in_every_turn_of_its_room() {
         val wrong = (Bosses.ROOMS.keys - Boss.DIVINE_SKINWEAVER).flatMap { boss -> (0..3).mapNotNull { melee(boss, it) } }
         assertEquals(emptyList<String>(), wrong)

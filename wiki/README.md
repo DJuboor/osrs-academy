@@ -29,10 +29,11 @@ just wiki eval        # the wiki tool's score on tools/score-questions.jsonl (`-
 | Path | What |
 |---|---|
 | `pages/<Title>.wikitext` | this world's pages; `<Quest>/Quick guide` pages carry a `<questhelper>` block ([GUIDES.md](GUIDES.md)) |
+| `pages/<Title>.<edition>.wikitext` | the page as a server with one world (`one-world`) or the yearly holidays (`seasons`) has it; `<!--one-world-->` and `<!--seasons-->` spans do the same for a line ([site/edition.py](site/edition.py)) |
 | `verified-guides.txt` | guides the harness has passed; the rest show an "Unverified" notice |
 | `progress.jsonl` | the content board (below) |
 | `knowledge/` | `build.py`, `check.py` and `walks.json` (`just wiki knowledge-walks`); `out/` is generated, never edited |
-| `site/` | `build.py` (snapshot + pages + knowledge into one SQLite file), `serve.py`, and the generated pages: training, money making, gear, presets, differences from 2009, the board |
+| `site/` | `build.py` (snapshot + pages + knowledge into one SQLite file), `edition.py` (the pages in a server's own terms: its name, its one world, its holidays), `serve.py`, and the generated pages: training, money making, gear, presets, differences from 2009, the board |
 | `tools/` | `snapshot.py` and `dokuwiki.py` (the 2009 and 2009scape wiki fetches), `moves.py` (2009 titles' redirects), `exchange.py` (2009 GE prices), `guidecheck.py`, `guideexpect.py`, `score.py` and `score-questions.jsonl` (`just wiki eval`: the question set and its scorer) |
 | `data/` | the snapshot, the 2009scape wiki, moves, 2009 GE prices, `worlds.json` |
 | `static/` | CSS, scripts, the two demo reels |

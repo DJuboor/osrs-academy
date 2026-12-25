@@ -94,7 +94,11 @@ public final class Cache {
 	 * @return The byte buffer.
 	 */
 	public static ByteBuffer getArchiveData(int index, int archive, boolean priority, int encryptionValue) {
-		byte[] data = index == 255 ? referenceFile.getContainerData(archive) : cacheFileManagers[index].getCacheFile().getContainerData(archive);
+		return getArchiveData(index == 255 ? referenceFile.getContainerData(archive) : cacheFileManagers[index].getCacheFile().getContainerData(archive), index, archive, priority, encryptionValue);
+	}
+
+	/** academy: the same for the file's [data], an older cache's (OlderCaches). */
+	public static ByteBuffer getArchiveData(byte[] data, int index, int archive, boolean priority, int encryptionValue) {
 		if (data == null || data.length < 1) {
 			log(Cache.class, Log.ERR, "Invalid JS-5 request - " + index + ", " + archive + ", " + priority + ", " + encryptionValue + "!");
 			return null;

@@ -113,4 +113,87 @@ public class SceneGraphFloorTest {
 		assertFalse(SceneGraph.isFloor(scenery(2, -132, SOLID)));
 		assertFalse(SceneGraph.isFloor(scenery(1, -20, WALKED_ON)));
 	}
+
+	/** Brimhaven Dungeon's stairs down from its upper floor: their tiles are marked to be drawn with the ground's (0x8). */
+	@Test
+	public void underThePlayersFloorACaveIsDrawnAndAboveItNot() {
+		byte flags = SceneGraph.renderFlags[2][50][50];
+		int zoneY = SceneGraph.centralZoneY, plane = SceneGraph.centralPlane, first = SceneGraph.firstVisibleLevel;
+		try {
+			SceneGraph.renderFlags[2][50][50] = 0;
+			SceneGraph.centralZoneY = 1199;
+			SceneGraph.centralPlane = 2;
+			assertEquals("a cave's ceiling", 99, firstLevelWithALocOn(3));
+			assertEquals("the player's floor", 2, firstLevelWithALocOn(2));
+			assertEquals("the floor below", 0, firstLevelWithALocOn(0));
+			SceneGraph.renderFlags[2][50][50] = 0x8;
+			assertEquals("stairs drawn with the ground's", 2, firstLevelWithALocOn(2));
+		} finally {
+			SceneGraph.renderFlags[2][50][50] = flags;
+			SceneGraph.centralZoneY = zoneY;
+			SceneGraph.centralPlane = plane;
+			SceneGraph.firstVisibleLevel = first;
+		}
+	}
+
+	@Test
+	public void theUnderwaterPassLeavesTheWalkClickToTheFloor() {
+		int[][][] heights = SceneGraph.tileHeights, under = SceneGraph.underwaterTileHeights;
+		int start = SceneGraph.startLevel;
+		try {
+			SceneGraph.startLevel = SceneGraph.levels;
+			SceneGraph.tileHeights = SceneGraph.underwaterTileHeights = new int[1][1][1];
+			MiniMenu.walkPending = true;
+			SceneGraph.setShapedTile(0, 0, 0, null, 0, (byte) 0, 0, 0);
+			assertTrue("under the water", MiniMenu.walkPending);
+			SceneGraph.tileHeights = new int[4][1][1];
+			SceneGraph.setShapedTile(0, 0, 0, null, 0, (byte) 0, 0, 0);
+			assertFalse("the floor itself", MiniMenu.walkPending);
+		} finally {
+			SceneGraph.tileHeights = heights;
+			SceneGraph.underwaterTileHeights = under;
+			SceneGraph.startLevel = start;
+			MiniMenu.walkPending = false;
+		}
+	}
+
+	/** A dragon of 2x2 at 50, 50 whose wings reach two tiles past it, seen from the south: the tiles behind and beside it are its own too, those in front are not. */
+	@Test
+	public void aWingPastItsTilesIsDrawnAfterTheWallBehindItNotTheOneInFront() {
+		int camX = Camera.renderX, camY = Camera.renderY, count = SceneGraph.sceneryLen;
+		Scenery[] all = SceneGraph.scenery;
+		try {
+			Camera.renderX = 51 << 7;
+			Camera.renderY = 40 << 7;
+			SceneGraph.scenery = new Scenery[2];
+			SceneGraph.sceneryLen = 0;
+			int[] reach = {-300, 300, -300, 300};
+			onEmptyScene(() -> {
+				SceneGraph.add(0, 51 << 7, 51 << 7, 0, 124, new SoftwareModel(), 0, 1L, false, reach);
+				assertSpan(SceneGraph.scenery[0], 48, 50, 53, 53);
+			});
+			onEmptyScene(() -> {
+				Tile crowded = SceneGraph.tiles[0][53][53] = new Tile(0, 53, 53);
+				crowded.sceneryLen = crowded.scenery.length - 2;
+				SceneGraph.add(0, 51 << 7, 51 << 7, 0, 124, new SoftwareModel(), 0, 1L, false, reach);
+				assertSpan(SceneGraph.scenery[1], 50, 50, 51, 51);
+			});
+		} finally {
+			Camera.renderX = camX;
+			Camera.renderY = camY;
+			SceneGraph.scenery = all;
+			SceneGraph.sceneryLen = count;
+		}
+	}
+
+	private static void assertSpan(Scenery s, int x0, int y0, int x1, int y1) {
+		assertEquals(x0 + "," + y0 + " to " + x1 + "," + y1, s.xMin + "," + s.yMin + " to " + s.xMax + "," + s.yMax);
+	}
+
+	/** The lowest level with something on it once the map's loc on [level] is read: 99 when it is left out. */
+	private static int firstLevelWithALocOn(int level) {
+		SceneGraph.firstVisibleLevel = 99;
+		SceneGraph.addLocOrLeaveOut(level, true, level, false, null, SOLID, 22, 50, 50, 0);
+		return SceneGraph.firstVisibleLevel;
+	}
 }

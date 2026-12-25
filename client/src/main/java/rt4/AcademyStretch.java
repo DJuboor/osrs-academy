@@ -34,6 +34,19 @@ public final class AcademyStretch {
 	private AcademyStretch() {
 	}
 
+	/**
+	 * The browser's page enlarges the game's picture itself, on the graphics card (academy.web.Main): the software frame is
+	 * handed over at the game's own size, where a desktop's is enlarged here, pixel by pixel and on every core. The layout and
+	 * the mouse are as ever; the sharp 3D world, which is drawn at the window's size, is not for it.
+	 */
+	public static volatile boolean pageEnlarges;
+
+	/** The page takes the enlarging on or gives it back; the canvas is laid out and drawn whole again. */
+	public static void page(boolean enlarges) {
+		pageEnlarges = enlarges;
+		GameShell.fullRedraw = true;
+	}
+
 	/** A layout: the game's size, the canvas's size on screen and the scale between them. */
 	static final class Plan {
 		final int gameW, gameH, shownW, shownH;
@@ -108,7 +121,7 @@ public final class AcademyStretch {
 	/** The canvas's graphics (software: the finished frame is drawn through it), enlarged while stretched. */
 	static Graphics graphics(Graphics g) {
 		double s = scale;
-		if (s != 1.0 && g instanceof Graphics2D) {
+		if (s != 1.0 && !pageEnlarges && g instanceof Graphics2D) {
 			Graphics2D g2 = (Graphics2D) g;
 			g2.scale(s, s);
 			g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, fast || s == Math.rint(s)
@@ -123,12 +136,12 @@ public final class AcademyStretch {
 	 */
 	static boolean sharp() {
 		double s = scale;
-		return s != 1.0 && !fast && (s != Math.rint(s) || sharp3d);
+		return s != 1.0 && !fast && !pageEnlarges && (s != Math.rint(s) || sharp3d);
 	}
 
 	/** Whether the 3D world is drawn at the screen's resolution (AcademyHiRes): stretched in a window, the option on, not the fast option. */
 	static boolean hiRes() {
-		return scale != 1.0 && sharp3d && !fast && GameShell.fullScreenFrame == null;
+		return scale != 1.0 && sharp3d && !fast && !pageEnlarges && GameShell.fullScreenFrame == null;
 	}
 
 	/** A position on the canvas on screen as the game's own (one direction). */

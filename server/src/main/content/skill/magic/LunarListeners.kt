@@ -327,6 +327,8 @@ class LunarListeners : SpellListener("lunar"), Commands {
         player.pulseManager.run(object : Pulse(){
             var counter = 0
             override fun pulse(): Boolean {
+                // academy: a pie dropped or banked since the cast is not baked
+                playerPies.removeAll { player.inventory.getAmount(it) == 0 }
                 if(playerPies.isEmpty()) return true
 
                 if(counter == 0) delay = animationDuration(Animation(Animations.LUNAR_SPELLBOOK_BAKE_PIE_4413)) + 1

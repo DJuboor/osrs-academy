@@ -89,6 +89,9 @@ public final class AcademyChat {
 			AcademySettings.keys();
 			return;
 		}
+		if (AcademyWorldMap.keys()) { // Ctrl+M, and the floating world map's search has the keyboard
+			return;
+		}
 		if (AcademyBankPresets.searching()) { // the bank presets' icon search has the keyboard
 			AcademyBankPresets.keys();
 			return;
@@ -107,6 +110,9 @@ public final class AcademyChat {
 		}
 		if (AcademyFleetBank.typing()) { // the Fleet view's Bank search has the keyboard
 			AcademyFleetBank.keys();
+			return;
+		}
+		if (AcademyFleetCommand.keys()) { // the Fleet view's Command: its text box, its groups' numbers
 			return;
 		}
 		if (AcademyCopilot.typing) { // the co-pilot's goal box has the keyboard
@@ -360,6 +366,19 @@ public final class AcademyChat {
 	private static String input() {
 		JagString v = VarcDomain.varcstrs[INPUT_VARCSTR];
 		return v == null ? "" : v.toString();
+	}
+
+	/** The chat line as it is being typed, after a "*"; "" when nothing is (AcademyHandover). */
+	static String line() {
+		return typing ? "*" + input() : "";
+	}
+
+	/** Goes on with what [line] said in another client. */
+	static void line(String was) {
+		if (!was.isEmpty()) {
+			typing = true;
+			setInput(was.substring(1));
+		}
 	}
 
 	private static void setInput(String text) {
@@ -983,7 +1002,7 @@ public final class AcademyChat {
 
 	/** The keyboard is someone's typing: the chat line (or Enter to Chat off), a chat-box prompt, a RuneLite prompt, the co-pilot's box or All Settings' search. */
 	public static boolean keyboardTaken() {
-		return typing || !enterChat || inputPromptOpen() || AcademyPrompt.isOpen() || AcademyCopilot.typing || AcademySettings.open;
+		return typing || !enterChat || inputPromptOpen() || AcademyPrompt.isOpen() || AcademyCopilot.typing || AcademySettings.open || AcademyWorldMap.typing();
 	}
 
 	/** The open dialogue's buttons: 0 none, 1 a continue, more an option list. */

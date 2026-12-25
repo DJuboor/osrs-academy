@@ -11,6 +11,7 @@ import java.io.FileReader
 @core.api.LiveStartup // academy: the exchange's stock
 class GEAutoStock : StartupListener {
     override fun startup() {
+        if (platform.relay.Crossing.coming) return // academy: the server before this one stocked it
         autostock()
     }
 

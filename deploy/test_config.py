@@ -598,7 +598,7 @@ def test_the_proxy_passes_the_mcp_sign_in_and_the_agents_routes_by_their_exact_p
             "/register", "/authorize", "/token", "/revoke", "/device_authorization", "/device", "/api/agents", "/api/agents/token",
             "/api/agents/beat", "/api/agents/say", "/api/agents/stop", "/api/agents/pause", "/api/agents/resume", "/api/agents/lines",
             "/api/agents/mine", "/api/agents/mine/pause", "/api/agents/mine/resume", "/api/agents/mine/stop", "/api/agents/mine/bank", "/api/agents/mine/near",
-            "/api/agents/mine/quests", "/api/agents/mine/idle"} == set(oauth) and set(oauth) <= set(public)
+            "/api/agents/mine/quests", "/api/agents/mine/idle", "/api/agents/mine/fleet", "/api/agents/mine/groups", "/api/agents/mine/order"} == set(oauth) and set(oauth) <= set(public)
     assert not [p for p in oauth if "*" in p]
     # and it rides on no cookie: the proxy still drops them all, the operator's token is still refused first
     assert sites.index("request_header -Cookie") < sites.index("reverse_proxy @public") and sites.index("respond @operator 403") < sites.index("reverse_proxy @public")
@@ -1055,6 +1055,10 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.client(c, "express")["discord_url"] == "https://discord.example/invite" and config.client(c, "express")["ai_play"] is False
     assert config.client(c, "express")["brand"] == "Example World"
     assert config.wiki_args(c)["AI_PLAY"] == "0"  # its wiki leaves AI play's pages out (wiki/site/build.py)
+    # and speaks of its one world alone, under its name (wiki/site/edition.py); not with a second world, nor at another preset's rates
+    assert (config.wiki_args(c)["SITE_NAME"], config.wiki_args(c)["ONE_WORLD"]) == ("Example World", "1")
+    assert "ONE_WORLD" not in config.wiki_args({**c, "worlds": {**c["worlds"], "normal": {"id": 1}}})
+    assert "ONE_WORLD" not in config.wiki_args({**c, "worlds": {"express": {**c["worlds"]["express"], "preset": "express"}}})
     web = config.web_config(c)
     assert (web["name"], web["ai_play"], web["map_hide_wilderness"]) == ("Example World", False, True) and web["mail"]["name"] == "Example World"
     assert set(config.AI_PAGES) <= set(web["hide"]) and "/rl" in web["hide"] and web["worlds"][0]["mcp"] == ""
@@ -1126,7 +1130,7 @@ def test_the_no_ai_example_runs_with_no_ai_play_anywhere_and_our_own_worlds_keep
     assert config.ai_play(ours) and config.public_paths(ours) == config.PUBLIC_PATHS and config.web_config(ours)["hide"] == []
     assert "ai_play" not in keys(config.render(ours, "express")) and config.web_config(ours)["name"] == "OSRS Academy"
     assert (config.client(ours, "express")["ai_play"], config.client(ours, "express")["brand"]) == (True, "")
-    assert not {"AI_PLAY", "HOLIDAY_SEASONS"} & set(config.wiki_args(ours))
+    assert not {"AI_PLAY", "HOLIDAY_SEASONS", "SITE_NAME", "ONE_WORLD"} & set(config.wiki_args(ours))
     assert (config.get(ours, "host_cron"), config.get(ours, "game_feed_worlds")) == ("", "")
     assert config.get(ours, "client_update_key") == ""  # the committed academy-update-key.txt
     assert "WORLD_SUBNET" not in config.env(ours, "express")

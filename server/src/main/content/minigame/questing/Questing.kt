@@ -286,7 +286,7 @@ object Questing {
      */
     fun report(p: Player): Map<String, Any?>? {
         if (!on) return null
-        val build = java.io.File(core.ServerConstants.DATA_PATH, "academy/build.txt").takeIf { it.exists() }?.readText()?.trim()
+        val build = platform.live.Build.current()
         val run = runs[key(p)] ?: return linkedMapOf("world" to GameWorld.settings?.worldId, "lastRun" to lastRun[key(p)], "build" to build)
         val stage = p.questRepository.getStage(run.kit.quest)
         val out = linkedMapOf<String, Any?>("run" to run.id, "quest" to run.kit.quest.questName, "category" to run.category(), "source" to run.source,

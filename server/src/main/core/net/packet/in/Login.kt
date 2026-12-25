@@ -59,7 +59,7 @@ object Login {
             if (revision != Constants.REVISION) {
                 return Pair(AuthResponse.Updated, null)
             }
-            if (info.opcode != NORMAL_LOGIN_OP && info.opcode != RECONNECT_LOGIN_OP && info.opcode != platform.live.Watch.LOGIN) { // academy: and a watch
+            if (info.opcode != NORMAL_LOGIN_OP && info.opcode != RECONNECT_LOGIN_OP && info.opcode != platform.live.Watch.LOGIN && info.opcode != platform.live.Handover.LOGIN) { // academy: and a watch, and a handover
                 log(this::class.java, Log.WARN, "Invalid Login Opcode: ${info.opcode}")
                 return Pair(AuthResponse.InvalidLoginServer, null)
             }
@@ -182,7 +182,7 @@ object Login {
     private fun noop(buffer: ByteBuffer, amount: Int = 1) {buffer.get(ByteArray(amount))}
 
     fun proceedWith(session: IoSession, details: PlayerDetails, opcode: Int) {
-        if (Repository.uid_map.contains(details.uid)) {
+        if (Repository.uid_map.contains(details.uid) || platform.relay.Crossing.elsewhere(details.username)) {
             session.write(AuthResponse.AlreadyOnline)
             return
         }

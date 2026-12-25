@@ -18,6 +18,13 @@ public class Window extends Container {
 		windowListeners.remove(l);
 	}
 
+	/** Nobody is told: the game is the only window there is. */
+	public void addWindowFocusListener(java.awt.event.WindowFocusListener l) {
+	}
+
+	public void removeWindowFocusListener(java.awt.event.WindowFocusListener l) {
+	}
+
 	@Override
 	public int getWidth() {
 		return Host.width;

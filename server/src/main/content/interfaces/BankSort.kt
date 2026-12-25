@@ -190,7 +190,7 @@ object BankSort {
         Group(Kind.BURNT, "^burnt (?!diary)"),
         Group(Kind.TELEPORT, "( teleport|^teleport to house)$|^teleport crystal|^watchtower t'port$"),
         Group(Kind.TELEPORT, "^enchant (sapphire|emerald|ruby|diamond|dragonstn\\.|onyx)$|^bones to (bananas|peaches)$"),
-        Group(Kind.CLUE, "^(clue scroll|challenge scroll|casket|puzzle box|sextant|watch|chart)\\b", first = listOf("clue scroll", "challenge scroll", "puzzle box", "casket")),
+        Group(Kind.CLUE, "^(clue scroll|challenge scroll|reward casket|casket|puzzle box|sextant|watch|chart)\\b", first = listOf("clue scroll", "challenge scroll", "puzzle box", "reward casket", "casket")),
         Group(Kind.CURRENCY, "\\b(tokens?|tickets?|tokkul|trading sticks)$"),
         Group(Kind.KEY, "\\bkeys?\\b(?! notes)", first = listOf("crystal key", "tooth half of a key", "loop half of a key")),
         Group(Kind.SET, "\\bset( \\(\\w+\\))?$"),

@@ -89,7 +89,9 @@ ARG DOWNLOADS_URL=
 ARG MAP_URL=
 ARG AI_PLAY=
 ARG HOLIDAY_SEASONS=
-RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL AI_PLAY=$AI_PLAY HOLIDAY_SEASONS=$HOLIDAY_SEASONS python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
+ARG SITE_NAME=
+ARG ONE_WORLD=
+RUN AGENT_URL=$AGENT_URL DOWNLOADS_URL=$DOWNLOADS_URL MAP_URL=$MAP_URL AI_PLAY=$AI_PLAY HOLIDAY_SEASONS=$HOLIDAY_SEASONS SITE_NAME="$SITE_NAME" ONE_WORLD=$ONE_WORLD python site/build.py --facts /data/knowledge.json --presets /data/presets.json --out /data/wiki.db
 
 # the wiki: that database and the files it serves, on the target's Python (mwparserfromhell has a C extension)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS wiki
@@ -146,10 +148,10 @@ COPY server/data/cache /data/cache
 COPY server/data/configs/xteas.json /data/configs/xteas.json
 COPY web/map/ifaces.js /map/ifaces.js
 COPY --from=mapbuild /map/renderer/build-map /map/renderer/build-map
-COPY web/serve.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
+COPY web/serve.py web/apidocs.py web/qr.py web/icons.py web/mailstyle.py web/mailcaps.py web/maphide.py ./
 COPY web/pages ./pages
 COPY web/static ./static
-COPY web/credits.json web/league.json ./
+COPY web/credits.json web/league.json web/api-examples.json ./
 COPY web/baselines ./baselines
 COPY web/trades ./trades
 COPY web/traces ./traces

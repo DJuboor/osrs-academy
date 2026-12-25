@@ -1,4 +1,4 @@
-{{Academy note|Rocking Out on this world: the quest's steps for people and for the quest_helper tool.}}
+{{Academy note|Rocking Out on this world: the quest's steps<!--ai--> for people and for the quest_helper tool<!--/ai-->.}}
 
 <questhelper>
 {

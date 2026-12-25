@@ -17,7 +17,7 @@
 |-
 | 63–99 || [[Red chinchompa]]s, box trap || 265 || 47 || 47,796
 |}
-Hunter earns three times other skills' rate on Express, so the whole skill there is about 56 catches<ref>XP each is the game's listed figure. Counts are the experience between the levels on each world's curve over a catch's experience there (75 times on Express: 25 times the world's rate and 3 times Hunter's own; 1 on Normal).</ref>. Set as many traps as your level allows (one more at 20, 40, 60 and 80); the [[Hunter cape]] catches 10% more often.
+<!--worlds-->Hunter earns three times other skills' rate on Express, so the whole skill there is about 56 catches<!--/worlds--><!--one-world-->The whole skill is about 49,630 catches<!--/one-world--><ref>XP each is the game's listed figure. Counts are the experience between the levels on each world's curve over a catch's experience there<!--worlds--> (75 times on Express: 25 times the world's rate and 3 times Hunter's own; 1 on Normal)<!--/worlds-->.</ref>. Set as many traps as your level allows (one more at 20, 40, 60 and 80); the [[Hunter cape]] catches 10% more often.
 
 == How hunting works here ==
 * '''How many traps''': 1, then 2 from level 20, 3 from 40, 4 from 60 and 5 from 80. A trap that catches nothing collapses after 100 game ticks ({{World|duration|100}} on this world).

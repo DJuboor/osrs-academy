@@ -42,7 +42,7 @@ public final class CoordinateCluePlugin extends CoordinateClueScroll {
 		register(new CoordinateCluePlugin("uzer-coord", 2825, ClueLevel.MEDIUM, new Location(3510, 3074, 0), "02 degrees 43 minutes south<br>33 degrees 26 minutes east"));
 		register(new CoordinateCluePlugin("ham-coord", 2827, ClueLevel.MEDIUM, new Location(3160, 3251, 0), "02 degrees 48 minutes north<br>22 degrees 30 minutes east"));
 		register(new CoordinateCluePlugin("ardy-zoo-coord", 2829, ClueLevel.MEDIUM, new Location(2643, 3252, 0), "02 degrees 50 minutes north<br>06 degrees 20 minutes east"));
-		register(new CoordinateCluePlugin("nature-altar-coord", 2831, ClueLevel.HARD, new Location(2875, 3046, 0), "03 degrees 35 minutes south<br>13 degrees 35 minutes east"));
+		register(new CoordinateCluePlugin("nature-altar-coord", 2831, ClueLevel.MEDIUM, new Location(2875, 3046, 0), "03 degrees 35 minutes south<br>13 degrees 35 minutes east"));
 		register(new CoordinateCluePlugin("shilo-mine-coord", 2833, ClueLevel.MEDIUM, new Location(2849, 3033, 0), "04 degrees 00 minutes south<br>12 degrees 46 minutes east"));
 		register(new CoordinateCluePlugin("bedapin-camp-coord", 2835, ClueLevel.HARD, new Location(3168, 3041, 0), "03 degrees 45 minutes south<br>22 degrees 45 minutes east"));
 		// register(new CoordinateCluePlugin("gorad-coord", 2837,

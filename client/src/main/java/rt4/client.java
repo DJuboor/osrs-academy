@@ -258,6 +258,7 @@ public final class client extends GameShell {
       AcademyBugReport.captureLog(); // academy: the output's last lines, for a bug report
       System.out.println("Loading config path " + configPath);
       GlobalJsonConfig.load(configPath);
+      AcademyTakeover.begin(); // academy: a client started to take a running one's place says so before anything else
       AcademyUpdate.start(args); // academy: a player's client stages the world's newer jar and starts it by itself (config.json update_check)
       AcademyWatch.start(args); // academy: --watch <character>: the first login watches it (AcademyWatch)
       AcademyDriver.start(); // academy: test driver, only with -Dacademy.driver=<port>
@@ -322,6 +323,10 @@ public final class client extends GameShell {
 			instance = c;
 			c.startApplication(modeWhat + 32, "runescape");
 			// academy: a client that restarted itself for an update opens where it stood, at the size it had
+			if (AcademyTakeover.waits()) { // academy: off the screen until it has the game
+				AcademyTakeover.size(GameShell.frame);
+				return;
+			}
 			if ((AcademyUpdate.handoff == null || !AcademyRelaunch.place(AcademyUpdate.handoff)) && !AcademyWindow.restore()) { // academy: else where the last game left it
 			// a driven client stays where GameShell put it, off the display: centring it here put every test client on screen
 			if (!AcademyDriver.ENABLED) GameShell.frame.setLocationRelativeTo(null);
@@ -379,6 +384,9 @@ public final class client extends GameShell {
 			LoginManager.clear();
 		}
 		@Pc(37) boolean enteringTitleScreen = state == 5 || state == 10 || state == 28;
+		if (enteringTitleScreen) {
+			AcademyWorldMap.left(); // academy: the floating world map shuts with the game
+		}
 		if (state != 40 && Protocol.previousSocket != null) {
 			Protocol.previousSocket.close();
 			Protocol.previousSocket = null;
@@ -402,15 +410,14 @@ public final class client extends GameShell {
 		@Pc(106) boolean wasTitleScreen = gameState == 5 || gameState == 10 || gameState == 28;
 		if (wasTitleScreen != enteringTitleScreen) {
 			if (enteringTitleScreen) {
-				MusicPlayer.groupId = MusicPlayer.titleSong;
-				if (Preferences.musicVolume == 0) {
-					MidiPlayer.playFadeOut();
-				} else {
-					MidiPlayer.playFadeOut(MusicPlayer.titleSong, js5Archive6, Preferences.musicVolume);
+				if (!AcademyRejoin.covering() && !AcademyRejoin.pageCovers) { // academy: behind the game's last picture its music plays on
+					AcademyRejoin.titleMusic();
 				}
 				js5NetQueue.writeLoggedIn(false);
 			} else {
-				MidiPlayer.playFadeOut();
+				if (!AcademyRejoin.covering()) {
+					MidiPlayer.playFadeOut();
+				}
 				js5NetQueue.writeLoggedIn(true);
 			}
 		}
@@ -653,23 +660,27 @@ public final class client extends GameShell {
 		MiniMenu.size = 0;
 		Cs1ScriptRunner.isMenuOpen = false;
 		Mouse.setIdleLoops(0);
-		for (i = 0; i < 100; i++) {
-			Chat.messages[i] = null;
+		if (!AcademyRejoin.covering()) { // academy: back after an update the chat and the camera are as they were
+			for (i = 0; i < 100; i++) {
+				Chat.messages[i] = null;
+			}
+			Chat.size = 0;
+			if (!AcademyRejoin.pageCovers) {
+				Camera.yawTarget = 0;
+				MiniMap.zoomOffset = 0;
+			}
 		}
 		MiniMenu.itemTargetMode = 0;
 		Camera.cameraOffsetX = 0;
 		LoginManager.mapFlagY = 0;
-		Camera.yawTarget = 0;
 		LightingManager.minimapRenderedPlane = -1;
 		PlayerList.size = 0;
 		MiniMap.state = 0;
 		Camera.cameraOffsetY = 0;
 		MiniMenu.isTargeting = false;
-		MiniMap.zoomOffset = 0;
 		SoundPlayer.size = 0;
 		LoginManager.mapFlagX = 0;
 		MiniMap.compassAngleOffset = 0;
-		Chat.size = 0;
 		Camera.yawDrift = 0;
 		NpcList.size = 0;
 		for (i = 0; i < PlayerList.CAPACITY; i++) {
@@ -814,7 +825,7 @@ public final class client extends GameShell {
 			}
 			java.util.Arrays.fill(InterfaceList.rectangleDirty, true);
 		}
-		if (gameState == 1000) {
+		if (gameState == 1000 || AcademyHandover.still()) {
 			return;
 		}
 		@Pc(15) boolean songStarted = MidiPlayer.tryStartLoadedSong();
@@ -873,10 +884,13 @@ public final class client extends GameShell {
 				InterfaceList.rectangleDirty[w] = true;
 			}
 		}
+		AcademyGlUi.begin(); // academy: HD in Stretched Mode: the interface is drawn at the game's own size, then enlarged cleanly
 		if (gameState == 0) {
 			LoadingBarAwt.render(null, fullRedraw, mainLoadSecondaryText, mainLoadPercentage);
 		} else if (gameState == 5) {
 			LoadingBar.render(false, Fonts.b12Full);
+		} else if (AcademyRejoin.covering() && gameState != 30) {
+			AcademyRejoin.draw(); // academy: the game's last picture while an update's restart is waited out
 		} else if (gameState == 10) {
 			if (!AcademyFleet.drawTitle()) { // academy: the Fleet view over the title screen while it is open
 				AcademyLogin.render(); // academy: the OSRS-style login in place of 530's title scroll
@@ -899,10 +913,18 @@ public final class client extends GameShell {
 			}
 		} else if (gameState == 30) {
 			LoginManager.processInterface();
+			if (AcademyRejoin.covering() && !AcademyRejoin.drawn(InterfaceList.topLevelInterface != -1)) {
+				AcademyRejoin.draw();
+			}
 		} else if (gameState == 40) {
 			Fonts.drawTextOnScreen(false, JagString.concatenate(new JagString[]{LocalizedText.CONLOST, JagString.LINE_BREAK, LocalizedText.ATTEMPT_TO_REESTABLISH}));
 		}
-		AcademyRuneLite.drawOnTop(); // academy: RuneLite overlays over everything, the menu too
+		if (!AcademyRejoin.covering()) {
+			AcademyRuneLite.drawOnTop(); // academy: RuneLite overlays over everything, the menu too
+		}
+		AcademyGlUi.end(); // academy: and the frame is whole
+		AcademyRejoin.framePresented(); // academy: HD's last picture before an update's restart
+		AcademyTakeover.frame(); // academy: and in the other client's place once it is whole
 		AcademyDriver.framePresented(); // academy: a test shot copies the finished frame here
 		AcademyPicture.framePresented(); // academy: the camera's picture of the bank
 		AcademyBugReport.framePresented(); // academy: and a bug report its frame
@@ -1385,7 +1407,7 @@ public final class client extends GameShell {
 				if (gameState == 0 || gameState == 5 || js5Socket.available() > 0) {
 					@Pc(258) int response = js5Socket.read();
 					if (response != 0) {
-						this.setJs5Response(response);
+						this.setJs5Response(response == -1 ? 1002 : response); // academy: closed before it answered is no failed checksum, which ends the game
 						return;
 					}
 					js5ConnectState++;
@@ -1730,7 +1752,7 @@ public final class client extends GameShell {
 	@OriginalMember(owner = "client!client", name = "a", descriptor = "(B)V")
 	@Override
 	protected final void mainLoop() {
-		if (gameState == 1000) {
+		if (gameState == 1000 || AcademyHandover.still()) {
 			return;
 		}
 		loop++;
@@ -1750,6 +1772,9 @@ public final class client extends GameShell {
 		audioLoop();
 		Keyboard.loop();
 		Mouse.loop();
+		if (AcademyRejoin.covering()) {
+			AcademyRejoin.input(); // academy: the person's keys and clicks are the "Updating..." box's
+		}
 		if (GlRenderer.enabled) {
 			GlCleaner.process();
 		}
@@ -1772,6 +1797,7 @@ public final class client extends GameShell {
 			LoginManager.loopAuto();
 			LoginManager.loop();
 		} else if (gameState == 30) {
+			AcademyHandover.arrived(); // academy: taken over from another client
 			Protocol.loop();
 		} else if (gameState == 40) {
 			LoginManager.loop();

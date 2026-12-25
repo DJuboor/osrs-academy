@@ -7,8 +7,8 @@ import java.nio.file.Path
  * faces' textures rather than a plain face in the texture's average colour (601's textures are light greys a face's
  * colour tints, so their averages drew Daemonheim's rooms nearly white). `rs601_cache.py textures` exports their defs in
  * 530's layout (rs601/texture/<id>.dat) and the sprite groups they name; 601's 680 differs from 530's own 680, which
- * stays, so 680's faces stay plain. Each texture's table entry (archive 26) is 601's but its HD material and its
- * argument (530's renderers are 1-6; 601 numbers its own, up to 8), which are 0: plain. Its sprites go in [SPRITES].
+ * stays, so 680's faces stay plain. Each texture's table entry (archive 26) is 601's but what HD needs of it
+ * ([hd]): what its alpha is for, its material and the material's argument. Its sprites go in [SPRITES].
  * 634's that 601 lacks (783 and 787-909: Occult's and Warped's) come alike from rs601/634/texture.
  */
 internal object Rs601Textures {
@@ -25,6 +25,7 @@ internal object Rs601Textures {
     fun port(porter: Rs575Porter, vararg sources: Pair<Rs575Porter, Path>) {
         var next = SPRITES.first
         val add = mutableMapOf<Int, IntArray>()
+        val blends = blends(sources.single { (from, _) -> from.build >= 634 }.first.file("texture.dat"))
         for ((from, dir) in sources) {
             val ids = ids(dir)
             val ops = String(from.file("texture/sprites.txt")).lines().filter { it.isNotBlank() }.map { l -> l.split(" ").map { it.toInt() } }
@@ -40,15 +41,41 @@ internal object Rs601Textures {
                 porter.put(9, t, 0, d)
             }
             val theirs = entries(from.file("texture.dat"), if (from.build >= 634) 7 else 8)
-            for (t in ids) add[t] = theirs.getValue(t).copyOf().also { it[6] = 0; it[7] = 0 }
+            for (t in ids) add[t] = hd(theirs.getValue(t), blends.getValue(t))
         }
         porter.put(26, 0, 0, table(porter.ours(26, 0, 0)!!, add))
     }
 
     /**
+     * [entry] as 530's HD client draws it. An opaque texture ([blend] 0) may still have an alpha: how much each texel
+     * shines, which 530's shiny material (1) reads. Drawn plain (0) that alpha made the face see-through, so bosses, worn
+     * items and walls had holes. 601 and 634 number 530's materials alike and add 7, which 530's shiny textures became
+     * (407, 11 in all): those shine as most of 530's do (argument 2). Unlit (6) is 530's too. The rest of theirs
+     * (water, 8) stay plain, their textures having no alpha. A cut-out or see-through one (1, 2) is marked not opaque,
+     * so its faces are drawn after the solid ones behind them.
+     */
+    fun hd(entry: IntArray, blend: Int): IntArray = entry.copyOf().also {
+        it[1] = if (blend == 0) 1 else 0
+        when (it[6]) {
+            1, 6 -> {}
+            7 -> { it[6] = 1; it[7] = 2 }
+            else -> { it[6] = 0; it[7] = 0 }
+        }
+    }
+
+    /** What 634's texture table ([b]) says each texture's alpha does, its last column: 0 nothing (opaque), 1 cuts it out,
+     *  2 blends it. It holds 601's textures too, whose own table can't tell the first from the others. */
+    fun blends(b: ByteArray): Map<Int, Int> {
+        val n = u16(b, 0)
+        val defined = (0 until n).filter { b[2 + it].toInt() == 1 }
+        check(b.size == 2 + n + 23 * defined.size) { "634's texture table: ${b.size} bytes for ${defined.size} textures" }
+        return defined.withIndex().associate { (j, t) -> t to b[b.size - defined.size + j].toInt() }
+    }
+
+    /**
      * A texture table's entries: id to its eight 530 columns and its average colour. [columns] 8 is 530's and 601's
-     * layout (601 adds fourteen columns after the averages); 7 is 634's, which has no opaque column (530's second):
-     * those are opaque, as 735 of 601's 786 are.
+     * layout (601 adds fourteen columns after the averages); 7 is 634's, which has no opaque column (530's second): 1
+     * here, and [hd] sets it.
      */
     fun entries(b: ByteArray, columns: Int = 8): Map<Int, IntArray> {
         val n = u16(b, 0)

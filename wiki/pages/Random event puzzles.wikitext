@@ -1,4 +1,4 @@
-{{Academy note|How to finish each random event that takes you somewhere or asks something of you. Every event here returns you where it found you. The instanced ones (Gravedigger, Pinball, Beekeeper, Evil Twin) are your own copy of the area: logging out puts you back where you were, and logging in takes you straight back in. A death inside one is a safe death. Random events roll only on worlds whose preset turns them on.}}
+{{Academy note|How to finish each random event that takes you somewhere or asks something of you. Every event here returns you where it found you. The instanced ones (Gravedigger, Pinball, Beekeeper, Evil Twin) are your own copy of the area: logging out puts you back where you were, and logging in takes you straight back in. A death inside one is a safe death.<!--worlds--> Random events roll only on worlds whose preset turns them on.<!--/worlds-->}}
 
 == Talk to them ==
 * '''Cap'n Hand''' takes you for one of his shipmates. Talk to him for a share of the loot: a spinach roll, a kebab, an uncut gem, a cosmic talisman, 20 to 640 coins or a half key. Ignore him and he shoots at you with his crossbow.

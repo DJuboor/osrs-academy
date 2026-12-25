@@ -23,13 +23,15 @@ public final class UpdateClanChat implements OutgoingPacket<ClanContext> {
 			buffer.putLong(StringUtils.stringToLong(leader != null ? leader : clan.getOwner()));
 			buffer.putLong(StringUtils.stringToLong(clan.getName()));
 			buffer.put(clan.getKickRequirement().getValue());
-			int size = clan.getPlayers().size();
+			java.util.List<ClanEntry> players = new java.util.ArrayList<>(clan.getPlayers()); // academy: a logout takes its player off the list on a thread of its own
+			players.removeIf(java.util.Objects::isNull);
+			int size = players.size();
 			if (size > 100) {
 				size = 100;
 			}
 			buffer.put(size);
 			for (int i = 0; i < size; i++) {
-				ClanEntry entry = clan.getPlayers().get(i);
+				ClanEntry entry = players.get(i);
 				String name = entry.getName();
 				buffer.putLong(StringUtils.stringToLong(name)).putShort(entry.getWorldId());
 				buffer.put(clan.getRank(entry).getValue());

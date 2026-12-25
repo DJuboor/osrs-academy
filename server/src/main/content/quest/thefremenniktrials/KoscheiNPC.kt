@@ -71,7 +71,7 @@ class KoscheiNPC constructor(id: Int = 0, location: Location? = null, session: K
         }
     }
 
-    override fun startDeath(killer: Entity) {
+    override fun startDeath(killer: Entity?) {
         if (killer === session!!.player) {
             if (type !== KoscheiType.FOURTH_FORM) {
                 type!!.transform(this, session!!.player)

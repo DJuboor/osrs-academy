@@ -73,7 +73,7 @@ object Access {
     const val VARP_KEY_LO = 3997
     /** 1 for a world owner (WorldPreset.ownerName), sent with the key: the client asks /api/world/staff only then. */
     const val VARP_OWNER = 3998
-    private const val KEY_ATTR = "academy:session-key"
+    internal const val KEY_ATTR = "academy:session-key"
     private const val RECHECK_MS = 5000L
     /** A refused request re-sends a player's key at most this often ([resend]). */
     const val RESEND_MS = 5000L
@@ -252,6 +252,13 @@ object Access {
             }
         })
         return key
+    }
+
+    /** [p], come from another server while they play, keeps the [key] their client signs with. */
+    internal fun keep(p: Player, key: String) {
+        keys[Live.key(p)] = key
+        p.session?.loginSecret?.takeIf { it.isNotEmpty() }?.let { secrets[Live.key(p)] = it }
+        p.setAttribute(KEY_ATTR, key)
     }
 
     /** At logout the key goes, unless a newer login of the same name has already replaced it. */

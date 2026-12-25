@@ -26,46 +26,65 @@
  */
 package net.runelite.client.plugins.cluescrolls;
 
+import com.google.common.base.Strings;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import javax.inject.Inject;
 import lombok.Getter;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
+import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
+import static net.runelite.api.MenuAction.RUNELITE_OVERLAY;
+import net.runelite.api.NPC;
 import net.runelite.api.TileObject;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.MenuOptionClicked;
+import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcSpawned;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.chatbox.ChatboxPanelManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.cluescrolls.clues.AnagramClue;
 import net.runelite.client.plugins.cluescrolls.clues.ClueScroll;
 import net.runelite.client.plugins.cluescrolls.clues.CoordinateClue;
+import net.runelite.client.plugins.cluescrolls.clues.CrypticClue;
 import net.runelite.client.plugins.cluescrolls.clues.EmoteClue;
 import net.runelite.client.plugins.cluescrolls.clues.LocationClueScroll;
 import net.runelite.client.plugins.cluescrolls.clues.MapClue;
+import net.runelite.client.plugins.cluescrolls.clues.NpcClueScroll;
+import net.runelite.client.plugins.cluescrolls.clues.ObjectClueScroll;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.OverlayUtil;
+import net.runelite.client.ui.overlay.worldmap.ArrowMapPoint;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPoint;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.ui.overlay.components.TextComponent;
 import net.runelite.client.util.ImageUtil;
 
 /**
- * academy: RuneLite's Clue Scroll for this world's treasure trails (the server's content.global.activity.ttrail), which
- * has emote, coordinate and map clues only: no anagrams, ciphers, cryptics, riddles with NPCs or objects, music,
- * hot-cold, Falo, skill challenges, three-step cryptics or beginner and master tiers, so those aren't ported. Every one
- * of its clues is its own item and a player holds one at a time, so the clue is the clue item in the inventory, looked
- * at each tick (RuneLite reads the clue interface's text, and needs its "identify" setting for that; there is nothing
- * to identify here). RuneLite's hint arrow is the game's own (Client.setHintArrow, 530's location marker); the world
- * map can't show a clue in 530, so there are no world map points; STASH units, light sources, notes and the emote tab
- * scrolling to the emote aren't in this port.
+ * academy: RuneLite's Clue Scroll for this world's treasure trails (the server's content.clue), which have emote, map,
+ * coordinate, anagram, cryptic and simple clues: no ciphers, music, hot-cold, Falo, fairy ring, skill challenge or
+ * three-step cryptic clues and no beginner, elite or master level, so those aren't ported. Every one of its clues is its
+ * own item, so a clue read is known by its scroll's id (RuneLite reads the clue window's text for the ones that share an
+ * id). There are no container events here, so the inventory and the worn items are looked at each tick, as are the
+ * objects to mark; its world map point is OSRS's own clue marker and arrows. 530 has no STASH units, and its clues
+ * need no light source.
  */
 @PluginDescriptor(
 	name = "Clue Scroll",
@@ -81,6 +100,8 @@ public class ClueScrollPlugin extends Plugin
 	private static final int INVENTORY = 93;
 	private static final int EQUIPMENT = 94;
 	private static final int SPADE = 952;
+	private static final String OVERLAY = "Clue Scroll overlay";
+	private static final String CLUE_NOTE_KEY_PREFIX = "note_";
 
 	@Getter
 	private ClueScroll clue;
@@ -92,11 +113,20 @@ public class ClueScrollPlugin extends Plugin
 	private Item[] equippedItems;
 
 	@Getter
+	private final List<NPC> npcsToMark = new ArrayList<>();
+
+	@Getter
 	private final List<TileObject> objectsToMark = new ArrayList<>();
 
 	@Inject
 	@Getter
 	private Client client;
+
+	@Inject
+	private ConfigManager configManager;
+
+	@Inject
+	private ChatboxPanelManager chatboxPanelManager;
 
 	@Inject
 	private ItemManager itemManager;
@@ -116,11 +146,18 @@ public class ClueScrollPlugin extends Plugin
 	@Inject
 	private ClueScrollConfig config;
 
+	@Inject
+	private WorldMapPointManager worldMapPointManager;
+
+	private WorldMapPoint worldMapPoint;
+	private BufferedImage[] worldMapArrows;
+
 	private final TextComponent textComponent = new TextComponent();
 
 	private BufferedImage emoteImage;
 	private BufferedImage spadeImage;
 	private BufferedImage clueScrollImage;
+	private Integer clueItemId;
 
 	@Override
 	protected void startUp() throws Exception
@@ -136,7 +173,61 @@ public class ClueScrollPlugin extends Plugin
 		overlayManager.remove(clueScrollOverlay);
 		overlayManager.remove(clueScrollEmoteOverlay);
 		overlayManager.remove(clueScrollWorldOverlay);
-		resetClue();
+		inventoryItems = null;
+		equippedItems = null;
+		resetClue(true);
+	}
+
+	@Subscribe
+	public void onMenuOptionClicked(final MenuOptionClicked event)
+	{
+		if (!"Read".equals(event.getMenuOption()))
+		{
+			return;
+		}
+
+		final int itemId = event.getId();
+		final ItemComposition item = itemManager.getItemComposition(itemId);
+		if (item != null && item.getName() != null
+			&& (item.getName().startsWith("Clue scroll") || item.getName().startsWith("Challenge scroll")))
+		{
+			clueItemId = itemId;
+			updateClue(findClueScroll(itemId));
+		}
+	}
+
+	@Subscribe
+	public void onNpcSpawned(final NpcSpawned event)
+	{
+		checkClueNPCs(clue, Collections.singletonList(event.getNpc()));
+	}
+
+	@Subscribe
+	public void onNpcDespawned(final NpcDespawned event)
+	{
+		final boolean removed = npcsToMark.remove(event.getNpc());
+
+		if (removed)
+		{
+			if (npcsToMark.isEmpty() || !config.displayHintArrows())
+			{
+				client.clearHintArrow();
+			}
+			else
+			{
+				// Always set hint arrow to first seen NPC
+				client.setHintArrow(npcsToMark.get(0));
+			}
+		}
+	}
+
+	@Subscribe
+	public void onConfigChanged(final ConfigChanged event)
+	{
+		if (event.getGroup().equals(ClueScrollConfig.GROUP) && !config.displayHintArrows())
+		{
+			client.clearHintArrow();
+		}
 	}
 
 	@Subscribe
@@ -144,55 +235,91 @@ public class ClueScrollPlugin extends Plugin
 	{
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
-			resetClue();
+			resetClue(true);
 		}
 	}
 
-	/** academy: RuneLite's onItemContainerChanged and onGameTick in one: the clue is the clue item carried. */
+	/** academy: RuneLite's onItemContainerChanged, looked at each tick, then its onGameTick. */
 	@Subscribe
 	public void onGameTick(final GameTick event)
 	{
-		ItemContainer inventory = client.getItemContainer(INVENTORY);
 		ItemContainer equipment = client.getItemContainer(EQUIPMENT);
-		inventoryItems = inventory == null ? null : inventory.getItems();
 		equippedItems = equipment == null ? null : equipment.getItems();
-
-		ClueScroll carried = null;
-		if (inventoryItems != null)
+		ItemContainer inventory = client.getItemContainer(INVENTORY);
+		if (inventory != null)
 		{
-			for (Item item : inventoryItems)
-			{
-				carried = findClueScroll(item.getId());
-				if (carried != null)
-				{
-					break;
-				}
-			}
-		}
-		clue = carried;
-		if (clue == null)
-		{
-			resetClue();
-			return;
-		}
-
-		WorldPoint location = clue instanceof LocationClueScroll ? ((LocationClueScroll) clue).getLocation(this) : null;
-		rt4.AcademyChat.clueDestination = location;
-		if (config.displayHintArrows() && location != null && location.getPlane() == client.getPlane())
-		{
-			client.setHintArrow(location);
-		}
-		else
-		{
-			client.clearHintArrow();
+			inventoryChanged(inventory.getItems());
 		}
 
 		objectsToMark.clear();
-		if (clue instanceof MapClue && ((MapClue) clue).getObjectId() != -1 && location.isInScene(client))
+
+		WorldPoint location = clue instanceof LocationClueScroll ? ((LocationClueScroll) clue).getLocation(this) : null;
+		rt4.AcademyChat.clueDestination = location;
+		showOnWorldMap(location);
+		if (location == null)
 		{
-			for (TileObject object : client.getTileObjects())
+			return;
+		}
+
+		final boolean npcHintArrowMarked = client.getHintArrowNpc() != null && npcsToMark.contains(client.getHintArrowNpc());
+
+		// Only set the location hint arrow if we do not already have more accurate location
+		if (!npcHintArrowMarked)
+		{
+			if (config.displayHintArrows() && location.isInScene(client))
 			{
-				if (object.getId() == ((MapClue) clue).getObjectId() && location.equals(object.getWorldLocation()))
+				client.setHintArrow(location);
+			}
+			else
+			{
+				client.clearHintArrow();
+			}
+		}
+
+		if (clue instanceof ObjectClueScroll && location.isInScene(client))
+		{
+			highlightObjectsForLocation(location, ((ObjectClueScroll) clue).getObjectIds());
+		}
+	}
+
+	private void inventoryChanged(Item[] items)
+	{
+		final Item[] previousInventory = inventoryItems;
+		inventoryItems = items;
+
+		// Check if clue was removed from inventory
+		if (clue != null && clueItemId != null && Arrays.stream(items).noneMatch(item -> item.getId() == clueItemId))
+		{
+			resetClue(true);
+		}
+
+		// Auto-identify clues in inventory, respecting already set clue
+		for (final Item item : items)
+		{
+			if (findClueScroll(item.getId()) == null
+				|| previousInventory != null && Arrays.stream(previousInventory).anyMatch(old -> old.getId() == item.getId()))
+			{
+				continue;
+			}
+
+			final ClueScrollConfig.IdentificationMode identificationMode = config.identify();
+			if (identificationMode == ClueScrollConfig.IdentificationMode.ON_PICKUP
+				|| identificationMode == ClueScrollConfig.IdentificationMode.IF_INACTIVE && clue == null && clueItemId == null)
+			{
+				clueItemId = item.getId();
+				updateClue(findClueScroll(clueItemId));
+			}
+			break;
+		}
+	}
+
+	private void highlightObjectsForLocation(final WorldPoint location, final int... objectIds)
+	{
+		for (TileObject object : client.getTileObjects())
+		{
+			for (int id : objectIds)
+			{
+				if (object.getId() == id && location.equals(object.getWorldLocation()))
 				{
 					objectsToMark.add(object);
 				}
@@ -200,27 +327,150 @@ public class ClueScrollPlugin extends Plugin
 		}
 	}
 
-	/** academy: RuneLite's findClueScroll(itemId), over this world's three kinds. */
+	private void checkClueNPCs(ClueScroll clue, Iterable<? extends NPC> npcs)
+	{
+		if (!(clue instanceof NpcClueScroll))
+		{
+			return;
+		}
+
+		final NpcClueScroll npcClueScroll = (NpcClueScroll) clue;
+		final Collection<Integer> clueNpcRegions = npcClueScroll.getNpcRegions();
+
+		for (NPC npc : npcs)
+		{
+			if (npc == null || npc.getName() == null)
+			{
+				continue;
+			}
+
+			if (!clueNpcRegions.isEmpty() && !clueNpcRegions.contains(npc.getWorldLocation().getRegionID()))
+			{
+				continue;
+			}
+
+			for (String npcName : npcClueScroll.getNpcs(this))
+			{
+				if (npc.getName().equals(npcName))
+				{
+					npcsToMark.add(npc);
+				}
+			}
+		}
+
+		if (!npcsToMark.isEmpty() && config.displayHintArrows())
+		{
+			// Always set hint arrow to first seen NPC
+			client.setHintArrow(npcsToMark.get(0));
+		}
+	}
+
+	private void updateClue(final ClueScroll clue)
+	{
+		if (clue == null || clue == this.clue)
+		{
+			return;
+		}
+
+		resetClue(false);
+		checkClueNPCs(clue, client.getNpcs());
+		// If we have a clue, save that knowledge
+		// so the clue window doesn't have to be open.
+		this.clue = clue;
+
+		updateOverlayMenuEntries();
+	}
+
+	/** academy: RuneLite's findClueScroll(itemId), over this world's kinds; a challenge scroll is its anagram's. */
 	public static ClueScroll findClueScroll(int itemId)
 	{
 		ClueScroll clue = MapClue.forItemId(itemId);
 		if (clue == null)
 		{
-			clue = EmoteClue.forItemId(itemId);
+			clue = CoordinateClue.forItemId(itemId);
 		}
 		if (clue == null)
 		{
-			clue = CoordinateClue.forItemId(itemId);
+			clue = AnagramClue.forItemId(itemId);
+		}
+		if (clue == null)
+		{
+			clue = CrypticClue.forItemId(itemId);
+		}
+		if (clue == null)
+		{
+			clue = EmoteClue.forItemId(itemId);
 		}
 		return clue;
 	}
 
-	private void resetClue()
+	private void showOnWorldMap(WorldPoint location)
 	{
+		if (worldMapPoint == null ? location == null : worldMapPoint.getWorldPoint().equals(location))
+		{
+			return;
+		}
+		if (worldMapPoint != null)
+		{
+			worldMapPointManager.remove(worldMapPoint);
+			worldMapPoint = null;
+		}
+		if (location != null)
+		{
+			if (worldMapArrows == null)
+			{
+				worldMapArrows = ArrowMapPoint.arrows(ImageUtil.loadImageResource(getClass(), "world_map_arrow.png"), ImageUtil.loadImageResource(getClass(), "world_map_arrow_corner.png"));
+			}
+			worldMapPoint = new ArrowMapPoint(location, "Clue Scroll", ImageUtil.loadImageResource(getClass(), "world_map_clue.png"), null, worldMapArrows);
+			worldMapPointManager.add(worldMapPoint);
+		}
+		rt4.AcademyWorldMap.clue(location == null ? null : new int[] {location.getX(), location.getY(), location.getPlane()});
+	}
+
+	void resetClue(boolean withItemId)
+	{
+		if (withItemId)
+		{
+			clueItemId = null;
+		}
+
 		clue = null;
 		rt4.AcademyChat.clueDestination = null;
+		showOnWorldMap(null);
+		npcsToMark.clear();
 		objectsToMark.clear();
 		client.clearHintArrow();
+		updateOverlayMenuEntries();
+	}
+
+	private void updateOverlayMenuEntries()
+	{
+		clueScrollOverlay.removeMenuEntry(RUNELITE_OVERLAY, "Set note", OVERLAY);
+
+		if (clue != null)
+		{
+			final int key = clue.getItemId();
+			clueScrollOverlay.addMenuEntry(RUNELITE_OVERLAY, "Set note", OVERLAY, e ->
+				chatboxPanelManager.openTextInput("Enter note")
+					.value(Strings.nullToEmpty(getClueNote(key)))
+					.onDone(note ->
+					{
+						if (Strings.isNullOrEmpty(note))
+						{
+							configManager.unsetConfiguration(ClueScrollConfig.GROUP, CLUE_NOTE_KEY_PREFIX + key);
+						}
+						else
+						{
+							configManager.setConfiguration(ClueScrollConfig.GROUP, CLUE_NOTE_KEY_PREFIX + key, note);
+						}
+					})
+					.build());
+		}
+	}
+
+	public String getClueNote(int key)
+	{
+		return configManager.getConfiguration(ClueScrollConfig.GROUP, CLUE_NOTE_KEY_PREFIX + key);
 	}
 
 	public BufferedImage getEmoteImage()

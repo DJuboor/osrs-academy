@@ -39,14 +39,17 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 /**
  * academy: RuneLite's over 530's emote tab: the emotes are fixed buttons (464:2 to 464:46) in a scroll layer (464:1)
  * rather than OSRS's dynamic children found by sprite, so each is found by its button and drawn where the layer shows
- * it. The tab isn't scrolled to the emote (RuneLite runs OSRS's scrollbar script for that).
+ * it.
  */
 class ClueScrollEmoteOverlay extends Overlay
 {
+	private static final int SCROLLBAR = Emote.INTERFACE << 16;
 	private static final int SCROLL_LAYER = Emote.INTERFACE << 16 | 1;
 
 	private final ClueScrollPlugin plugin;
 	private final Client client;
+
+	private boolean hasScrolled;
 
 	@Inject
 	private ClueScrollEmoteOverlay(ClueScrollPlugin plugin, Client client)
@@ -64,6 +67,7 @@ class ClueScrollEmoteOverlay extends Overlay
 
 		if (!(clue instanceof EmoteClue))
 		{
+			hasScrolled = false;
 			return null;
 		}
 
@@ -88,6 +92,19 @@ class ClueScrollEmoteOverlay extends Overlay
 			if (second != null)
 			{
 				plugin.highlightWidget(graphics, second, emoteWindow, "2nd");
+			}
+		}
+
+		if (!hasScrolled)
+		{
+			hasScrolled = true;
+			if (emoteClue.getSecondEmote() == null)
+			{
+				client.scrollTo(SCROLLBAR, SCROLL_LAYER, emoteClue.getFirstEmote().getComponentId());
+			}
+			else
+			{
+				client.scrollTo(SCROLLBAR, SCROLL_LAYER, emoteClue.getFirstEmote().getComponentId(), emoteClue.getSecondEmote().getComponentId());
 			}
 		}
 

@@ -108,6 +108,7 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
     }
 
     private fun canSpawn(entity: Entity) : Boolean {
+        if (platform.relay.Crossing.leaving) return false // academy: it would keep its player from the next server
         if (entity.zoneMonitor.isRestricted(ZoneRestriction.RANDOM_EVENTS) || getAttribute<RandomEventNPC?>(entity, "re-npc", null) != null)
             return false
 
@@ -118,6 +119,7 @@ class HolidayRandoms() : PersistTimer(0, "holiday", isAuto = true), Commands {
         if (paused || entity.inCombat())
             return false
 
+        if (entity is Player && content.minigame.Minigames.at(entity)) return false // academy: nor in a minigame
         // academy: not in a quest's or a private place, not at a bank
         if (Seasons.on && entity is Player && (!Seasons.person(entity) || entity.bank.isOpen || RandomEventPlaces.blocked(entity)))
             return false

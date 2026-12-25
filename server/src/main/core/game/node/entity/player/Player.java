@@ -182,7 +182,7 @@ public class Player extends Entity {
 	/**
 	 * The rendering info.
 	 */
-	private final RenderInfo renderInfo = new RenderInfo(this);
+	private RenderInfo renderInfo = new RenderInfo(this);
 
 	/**
 	 * The interface manager.
@@ -791,8 +791,7 @@ public class Player extends Entity {
 				value |= 0x2;
 			}
 		}
-		Item item = equipment.get(EquipmentContainer.SLOT_SHIELD);
-		if (item != null && (item.getId() == 11283 || item.getId() == 11284 || (fire && (item.getId() == 1540) || (!fire && (item.getId() == 2890 || item.getId() == 9731))))) {
+		if (ContentAPIKt.hasDragonfireShieldProtection(this, !fire)) {
 			value |= 0x4;
 		}
 		if (prayer.get(PrayerType.PROTECT_FROM_MAGIC)) {
@@ -1202,6 +1201,11 @@ public class Player extends Entity {
 	 */
 	public RenderInfo getRenderInfo() {
 		return renderInfo;
+	}
+
+	/** academy: the view the player's next connection holds (platform.live.Handover). */
+	public void setRenderInfo(RenderInfo renderInfo) {
+		this.renderInfo = renderInfo;
 	}
 
 	/**

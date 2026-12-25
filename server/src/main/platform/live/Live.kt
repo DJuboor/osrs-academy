@@ -137,7 +137,6 @@ object Live {
                 else -> core.game.ge.PriceIndex.allValues().mapKeys { it.key.toString() }
             })
         }
-        route("/api/characters") { ex -> Http.json(ex, Academy.characters(Academy.everyone { game(it) }, roster)) }
         open("/api/hiscores/") { ex ->
             val q = Http.query(ex)
             when (ex.requestURI.path) {
@@ -174,7 +173,7 @@ object Live {
         open("/api/client/") { ex -> ClientJar.handle(ex) }
         // time to 99 and to max per account, with the preset (platform.scaling.Telemetry): one JSON object a line
         route("/api/milestones") { ex -> Http.file(ex, platform.scaling.Telemetry.file.parentFile, platform.scaling.Telemetry.file.name) }
-        open("/api/world") { ex -> Http.json(ex, mapOf("world" to GameWorld.settings?.worldId, "tickMs" to core.ServerConstants.TICK_MS, "players" to Repository.players.count { it != null && it.isActive }, "people" to Update.realPlayers(), "updating" to core.game.system.SystemManager.isUpdating(), "actors" to Actor.counts(), "fightsLive" to Fights.liveCount()) + TickTimes.view() + platform.market.CoinFlow.view() + Health.metrics()) }
+        open("/api/world") { ex -> Http.json(ex, mapOf("world" to GameWorld.settings?.worldId, "tickMs" to core.ServerConstants.TICK_MS, "players" to Repository.players.count { it != null && it.isActive }, "people" to Update.realPlayers(), "updating" to core.game.system.SystemManager.isUpdating(), "actors" to Actor.counts(), "fightsLive" to Fights.liveCount()) + (content.event.holiday.Seasons.view()?.let { mapOf("event" to it) } ?: emptyMap()) + TickTimes.view() + platform.market.CoinFlow.view() + Health.metrics()) }
         // the same numbers for a Prometheus scrape (the host already runs a node exporter)
         open("/metrics") { ex ->
             val bytes = Health.prometheus().toByteArray()

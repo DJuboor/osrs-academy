@@ -237,6 +237,7 @@ open class MockSession(address: String? = null) : IoSession(null, null, address)
     }
 
     override fun write(context: Any, instant: Boolean) {
+        if (platform.relay.Passage.mutes(this)) return // as IoSession.write
         if(context is IoBuffer) {
             // academy: keep only the recent packets; a player that lives through thousands of ticks of area updates
             // otherwise holds the whole history and the suite's forked JVM runs out of heap
@@ -264,6 +265,8 @@ open class MockSession(address: String? = null) : IoSession(null, null, address)
     override fun getIsaacPair(): ISAACPair = isaac
 
     override fun queue(buffer: ByteBuffer?) {}
+
+    override fun leave() { setObject(null) }
 
     override fun write() {}
 

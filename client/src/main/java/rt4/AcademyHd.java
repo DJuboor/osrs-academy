@@ -60,6 +60,11 @@ public final class AcademyHd {
 		return on;
 	}
 
+	/** This client takes a game over from one that runs beside it: the mark is that one's, of a start still going well. */
+	static void takesOver() {
+		tried = true;
+	}
+
 	/** Every frame drawn in the world. */
 	static void drawn() {
 		if (frames > 0 && GlRenderer.enabled && --frames == 0) {

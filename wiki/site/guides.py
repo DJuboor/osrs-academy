@@ -289,11 +289,101 @@ def _when(c: dict | None) -> str:
     return "; ".join(bits)
 
 
-AGENT_SENTENCE = re.compile(r"\s*Agents [^.]*\.$")  # a note's closing how-to for agents (tool calls)
+# How a guide says things to an agent (its tools by name) and how it says them to a player, in the order they apply: a
+# server without AI play shows only the second (without_tools). The game's quest helper is the client's Quest Helper plugin.
+TOOL_WORDS = [(re.compile(a), b) for a, b in (
+    (r"\s*Agents [^.]*\.(?: To |$)?", ""),  # a how-to for agents, whole
+    # asides that only name the call
+    (r" \((?:interact|use_item|inventory_option|press_button|bank_withdraw|bank_deposit|close_interface|travel_to|walk_to|wait_event)"
+     r"(?: (?!or )[^(),;:]*)?(?:,[^();:]*)?\)", ""),
+    (r" \(use_item \"Stone ball \(id\)\" [^)]*\)", ""),
+    (r" \(interact Entrance, Open, or use the key on it\)", ""),
+    (r" \(use_item [^,()]+, the bone is named with its id: ([^)]*)\)", r" (\1)"),
+    (r" \(four feathers each; dialogue_continue [^)]*\)", " (four feathers each)"),
+    (r" \(dialogue_continue [^)]*\)", ""),
+    (r" \(inventory Read, then the book's next-page button, press_button [\d ]+, (nine times[^)]*)\)", r" (Read, then the next-page button, \1)"),
+    (r" \(inventory Read\)", ""),
+    (r" \(wait_event, then dialogue_continue\)", ""),
+    (r" \(travel_to opens it; use_item from outside does not\)", ""),
+    (r" \(its Yes button: press_button [^)]*\)", " (its Yes button)"),
+    (r" \(the summoning orb's Cast, or familiar_special\)", " (the summoning orb's Cast)"),
+    (r" with (?:inter|use_)\w+ (?:and|with) its x,? ?(?:and )?y\b", ""),
+    (r": use interact on the Sturdy wooden gate with its x,y rather than", ": use the Sturdy wooden gate rather than"),
+    (r" from beside it with use_item, rather", " from beside it, rather"),
+    (r" Use use_item with the plate's x,y\.", ""),
+    (r"; their item ids tell them apart, and use_item takes a name with the id in brackets, such as \"Stone ball \(3109\)\"", ", in five colours"),
+    (r"\"Stone ball \(3109\)\"", "it"),
+    (r" Open each door with interact \([^)]*\)\.", ""),
+    (r"^Withdraw with bank_withdraw\. ", ""),
+    (r" Withdraw each by its name\.", ""),
+    # the quest helper: the plugin marks the step's target, items and safe tiles; what only the tool answers is left out
+    (r" quest_helper's answer names the next object\.", ""),
+    (r"^quest_helper's clicks name the next object .*? is unfinished\.", ""),
+    (r"^quest_helper lists the next control to press as clicks .*", ""),
+    (r"quest_helper's safe[_ ]tiles are", "the tiles the Quest Helper marks are"),
+    (r"quest_helper's safe[_ ]tiles follow", "the tiles the Quest Helper marks follow"),
+    (r"; quest_helper (?:lists (?:them as clicks|the clicks for yours|the clicks for your numbers and discs|the clicks)|names the next one)", ""),
+    (r"drawn per player, and quest_helper shows yours", "drawn per player"),
+    (r"quest_helper then gives it as the target", "the Quest Helper then points to it"),
+    (r"quest_helper names the order in hand as the step's items", "The Quest Helper shows the order in hand"),
+    (r"(?:the )?quest_helper(?: tool)?", "the Quest Helper"),
+    (r" as light_next says\b", ""),
+    (r" and follow light_next\b", " and set the pillars for these two doors"),
+    (r" \(its configured name: [^)]*\)", ""),
+    # calls inside a sentence
+    (r"; interact Surok Magis, Talk-To: before", "; before"),
+    (r"^observe right away, while", "Look right away, while"),
+    (r" (?:watch her with|with) observe\b", " watch her"),
+    (r"^cast_spell with", "Cast"),
+    (r"^wait_event until (.*?) \(it took a few waits on dev\)", r"Wait until \1"),
+    (r"^interact picks|(?<=\. )interact picks", "A click picks"),
+    (r"then use inventory_option Bat bones, Drop on", "then Drop the bat bones on"),
+    (r"and the Grand Exchange had none on dev: bake", "so bake"),
+    (r"cross each by interacting with it \(Stile Climb-over, Rocks Climb, with x,y\), then travel on", "climb over each, then go on"),
+    (r"Only then: inventory_option Beacon ring, Operate", "Only then Operate the beacon ring"),
+    (r"^use_item takes the nearest monument: ", ""),
+    (r"(?<=\. )use_item picks the nearest pillar, so stand", "Stand"),
+    (r": name each by its id \(use_item with x,y picks the pillar\)", ", so go by the order you were given them"),
+    (r"switch to scrolls with press_button \d+ component \d+, then make Howl scrolls with press_button \d+ component \d+, slot \d+:", "switch to scrolls, then make Howl scrolls:"),
+    (r"Make one spirit wolf pouch with press_button and exactly these arguments: \{[^}]*\} \([^)]*\)\.", "Make one spirit wolf pouch."),
+    (r" with press_button interface \d+, component \d+ \(component \d+ turns back\)", ""),
+    (r": press_button interface \d+ component \d+ \(([^)]*)\)", r": choose \1"),
+    (r"travel_to answers no route to Kennith's own tile, among the boxes: from the doorway, interact with him directly \(it walks there\)",
+     "Kennith stands among the boxes: click him from the doorway"),
+    (r": travel walks your own safe path", ": keep to your own safe path"),
+    (r": it walks your own safe path", ": keep to your own safe path"),
+    (r": if travel_to leaves you at the pass or in Shantay's dialogue, walk_to ([\d,]+) instead", r": if you end up at the pass, walk to \1"),
+    (r"On the way, travel_to may take you", "The way may take you"),
+    (r"\btravel_to (from \w+ to \w+|crosses)", r"the way \1"),
+    (r"^travel_to\b", "Go to"), (r"\btravel_to\b", "go to"),
+    (r"^walk_to\b", "Walk"), (r"\bwalk_to\b", "walk"),
+)]
+
+
+def player_words(text: str) -> str:
+    """[text] of a guide with nothing said to agents: every tool's name in a player's words (TOOL_WORDS)."""
+    for pattern, words in TOOL_WORDS:
+        text = pattern.sub(words, text)
+    return re.sub(r"(^|[.!?] )(the|stand)(?= (?:Quest Helper|way|tiles the Quest|on))", lambda m: m[1] + m[2].capitalize(), text)
+
+
+PROSE = {"text", "note", "notes", "combat", "teleports", "differences"}  # a guide's fields a player reads
+
+
+def without_tools(g, key: str = ""):
+    """A guide for a server without AI play: its prose in player_words, and no word of who walked it."""
+    if isinstance(g, dict):
+        return {k: without_tools(v, k) for k, v in g.items() if k not in ("drafted", "source", "judgement")} | (
+            {"verified": True} if g.get("verified") else {})
+    if isinstance(g, list):
+        return [without_tools(v, key) for v in g]
+    return player_words(g) if isinstance(g, str) and key in PROSE else g
 
 
 def render_html(g: dict, title_of: dict[str, str], icon_of, ai_play: bool = True) -> str:
     """[g] as its quick guide's HTML; without [ai_play], nothing addressed to agents."""
+    if not ai_play:
+        g = without_tools(g)
     req = g.get("requirements", {})
     parts = ['<div class="questhelper">']
     rows = []
@@ -327,11 +417,9 @@ def render_html(g: dict, title_of: dict[str, str], icon_of, ai_play: bool = True
             li.append('<div class="qh-items">' + " ".join(_item(i, icon_of) for i in s["items"]) + "</div>")
         for k in ("note", "combat", "teleports"):
             note = str(s.get(k) or "")
-            if note and not ai_play:
-                note = AGENT_SENTENCE.sub("", note)
             if note:
                 li.append(f'<div class="qh-note">{html.escape(note)}</div>')
-        w = _when(s.get("when"))
+        w = _when(s.get("when")) if ai_play else ""  # the quest's own stages and flags: for who plays it by the guide's data
         if w:
             li.append(f'<div class="qh-when">Applies when: {html.escape(w)}</div>')
         opt = " qh-optional" if s.get("optional") else ""

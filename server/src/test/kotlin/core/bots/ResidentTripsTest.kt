@@ -31,6 +31,27 @@ class ResidentTripsTest {
 
     @AfterEach fun clear() = WorldBots.clear()
 
+    /** An update's next server (platform.relay.Crossing) has the residents of the one before it, not others in their places. */
+    @Test fun theNextServerHasTheSameResidents() {
+        val home = WorldBots.HOMES.single { it.name == "catherby" }
+        WorldBots.clear() // another class's
+        val old = List(12) { WorldBots.spawn() } + WorldBots.spawn(home.trips.first().at)
+        old.last().memory.let { it["w:home"] = home; it["w:trip"] = home.trips[1]; it["w:leg"] = "back"; it["w:to"] = WorldBots.HOMES.first() }
+        fun items(c: core.game.container.Container) = c.toArray().map { it?.id to it?.amount }
+        fun who(b: platform.bots.minigames.MinigameBot) = listOf(b.name, b.player.location, b.player.direction, b.profile, items(b.player.equipment), items(b.player.inventory),
+            b.player.appearance.gender, b.player.appearance.appearanceCache.map { it.look to it.color }, b.player.properties.currentCombatLevel,
+            WorldBots.home(b), b.memory["w:trip"], b.memory["w:to"], b.memory["w:leg"], platform.bots.BotTrade.keeps(b), platform.bots.BotTrade.wants(b))
+        val were = old.map { who(it) }
+        val written = WorldBots.written().map { org.json.simple.parser.JSONParser().parse(it.toJSONString()) as org.json.simple.JSONObject }
+        WorldBots.clear()
+        val others = List(3) { WorldBots.spawn() }
+        platform.bots.minigames.MinigameBots.enabledOverride = true
+        try { WorldBots.carryOn(written) } finally { platform.bots.minigames.MinigameBots.enabledOverride = null }
+        assertEquals(were, WorldBots.bots.map { who(it) })
+        assertTrue(others.none { it.player.isActive || it.player in core.game.world.repository.Repository.players }, "those it began with have gone")
+        assertTrue(WorldBots.bots.all { it.player in core.game.world.repository.Repository.players })
+    }
+
     @Test fun aMovingFishingSpotDoesNotKeepItsOldClaim() {
         val home = WorldBots.HOMES.single { it.name == "catherby" }
         val at = home.trips.first().at

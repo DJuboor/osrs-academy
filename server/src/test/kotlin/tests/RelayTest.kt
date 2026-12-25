@@ -1,0 +1,223 @@
+package tests
+
+import org.java_websocket.client.WebSocketClient
+import org.java_websocket.handshake.ServerHandshake
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
+import platform.relay.Relay
+import java.io.DataInputStream
+import java.io.OutputStream
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URI
+import java.nio.ByteBuffer
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+/** The relay between real sockets: clients on one side, stand-ins for the world's servers on the other. */
+@Timeout(30)
+class RelayTest {
+    private val relay = Relay(0, 0, 0, setOf("https://play.test"), maxPerAddress = 3)
+    private val running = thread { relay.run() }
+
+    @AfterEach fun stop() { relay.stop(); running.join() }
+
+    /** A server: what the relay connects to it, as they come, and its control line. */
+    private inner class Server {
+        private val listening = ServerSocket(0)
+        val port = listening.localPort
+        private val control = Socket("127.0.0.1", relay.controlPort)
+        fun say(line: String) { control.getOutputStream().write("$line\n".toByteArray()); control.getOutputStream().flush(); Thread.sleep(100) }
+        fun next(): Link { listening.soTimeout = 5_000; return Link(listening.accept()) }
+        fun gone() { control.close(); Thread.sleep(100) }
+    }
+
+    private class Link(val socket: Socket) {
+        val input = DataInputStream(socket.getInputStream())
+        val hello: Relay.Companion.Preamble
+        init {
+            val head = ByteArray(11).also { input.readFully(it) }
+            val rest = ByteArray(head[10].toInt()).also { input.readFully(it) }
+            hello = Relay.preamble(ByteBuffer.wrap(head + rest))!!
+        }
+        fun read(n: Int) = ByteArray(n).also { input.readFully(it) }
+    }
+
+    private fun client() = Socket("127.0.0.1", relay.gamePort)
+    private fun Socket.read(n: Int) = ByteArray(n).also { DataInputStream(getInputStream()).readFully(it) }
+
+    @Test fun aConnectionMovesBetweenServersMidStreamWithNoByteLostOrRepeated() {
+        val old = Server().apply { say("HELLO $port") }
+        val next = Server().apply { say("HELLO $port") }
+        val client = client()
+        val before = old.next()
+        assertFalse(before.hello.moved); assertEquals("127.0.0.1", before.hello.address)
+        // the client writes numbered bytes all the while, faster than any player
+        val sent = 400_000
+        val writer = thread { client.getOutputStream().let { out: OutputStream -> for (i in 0 until sent step 100) out.write(ByteArray(100) { ((i + it) % 251).toByte() }) } }
+        val got = java.io.ByteArrayOutputStream()
+        got.write(before.read(1_000))
+        old.say("MOVE ${next.port} ${before.hello.id}")
+        before.input.copyTo(got) // to the end: all that is the old server's to handle
+        before.socket.getOutputStream().write("old".toByteArray())
+        before.socket.shutdownOutput()
+        val after = next.next()
+        assertTrue(after.hello.moved); assertEquals(before.hello.id, after.hello.id); assertEquals("127.0.0.1", after.hello.address)
+        got.write(after.read(sent - got.size()))
+        writer.join()
+        assertArrayEquals(ByteArray(sent) { (it % 251).toByte() }, got.toByteArray())
+        after.socket.getOutputStream().write("new".toByteArray())
+        assertEquals("oldnew", String(client.read(6)), "the old server's last words come first")
+    }
+
+    @Test fun aMoveCalledOffGoesBackToTheSameServer() {
+        val old = Server().apply { say("HELLO $port") }
+        val client = client()
+        val before = old.next()
+        old.say("MOVE ${old.port} ${before.hello.id}")
+        client.getOutputStream().write("kept".toByteArray())
+        assertEquals(-1, before.input.read())
+        before.socket.close()
+        assertEquals("kept", String(old.next().read(4)))
+    }
+
+    @Test fun newConnectionsGoToTheServerThatTookOverAndNoneToOneThatIsGone() {
+        val old = Server().apply { say("HELLO $port") }
+        val next = Server().apply { say("HELLO $port") }
+        client(); old.next()
+        next.say("TAKE")
+        client(); next.next()
+        next.gone()
+        assertEquals(-1, client().getInputStream().read(), "refused, as a world that is down does")
+    }
+
+    @Test fun itRunsWithTheWorldsConfigAndNothingElseOfTheWorld() {
+        val dir = java.nio.file.Files.createTempDirectory("relay").toFile()
+        java.io.File(dir, "worldprops").mkdir()
+        java.io.File(dir, "worldprops/default.conf").writeText("[server]\nwebsocket_enabled = true\nwebsocket_port = 0\n[world]\nworld_id = \"9000\"\ntrusted_proxies = \"127.0.0.0/8\"\n") // its game port: 52594
+        val control = ServerSocket(0).use { it.localPort }
+        val paths = (System.getProperty("surefire.test.class.path") ?: System.getProperty("java.class.path")).split(java.io.File.pathSeparator).joinToString(java.io.File.pathSeparator) { java.io.File(it).absolutePath }
+        val p = ProcessBuilder(System.getProperty("java.home") + "/bin/java", "-cp", paths, "platform.relay.Relay", "$control").directory(dir).redirectErrorStream(true).start()
+        try {
+            val said = p.inputStream.bufferedReader().lineSequence().first { it.startsWith("relay: game") || "Exception" in it }
+            assertEquals("relay: game 52594, browser 62594, control $control", said)
+            // a browser comes by the site's proxy, and is known here by its own address
+            ServerSocket(0).use { server ->
+                server.soTimeout = 5_000
+                val line = Socket("127.0.0.1", control); line.getOutputStream().write("HELLO ${server.localPort}\n".toByteArray()); Thread.sleep(200)
+                val browser = object : WebSocketClient(URI("ws://127.0.0.1:62594"), mapOf("X-Forwarded-For" to "203.0.113.9")) {
+                    override fun onOpen(h: ServerHandshake) {}
+                    override fun onMessage(m: String) {}
+                    override fun onClose(code: Int, reason: String?, remote: Boolean) {}
+                    override fun onError(e: Exception) {}
+                }
+                assertTrue(browser.connectBlocking(5, TimeUnit.SECONDS))
+                val input = DataInputStream(server.accept().getInputStream()); val head = ByteArray(11).also { input.readFully(it) }
+                assertEquals("203.0.113.9", String(ByteArray(head[10].toInt()).also { input.readFully(it) }))
+                browser.closeBlocking(); line.close()
+            }
+        } finally { p.destroyForcibly(); dir.deleteRecursively() }
+    }
+
+    @Test fun aRelayStartedAgainHearsOfItsServerAgain() {
+        val first = Relay(0, 0, 0); val one = Thread(first).apply { start() }
+        ServerSocket(0).use { server ->
+            server.soTimeout = 5_000
+            platform.relay.RelayLine.hello(server.localPort, first.controlPort)
+            first.stop(); one.join()
+            val again = Relay(0, 0, first.controlPort); val two = Thread(again).apply { start() }
+            try {
+                Thread.sleep(2_500)
+                Socket("127.0.0.1", again.gamePort).use { server.accept().close() }
+            } finally { again.stop(); two.join() }
+        }
+    }
+
+    @Test fun eitherSidesCloseIsTheOthersAndAnAddressHasSoManyConnections() {
+        val server = Server().apply { say("HELLO $port") }
+        val a = client(); val atServer = server.next()
+        a.close()
+        assertEquals(-1, atServer.input.read())
+        val b = client(); server.next().socket.close()
+        assertEquals(-1, b.getInputStream().read())
+        repeat(3) { client(); server.next() }
+        assertEquals(-1, client().getInputStream().read(), "a fourth from one address")
+    }
+
+    @Test fun aBrowsersWebSocketIsEndedHereAndMovesToo() {
+        val old = Server().apply { say("HELLO $port") }
+        val next = Server().apply { say("HELLO $port") }
+        val heard = LinkedBlockingQueue<String>(); val closed = LinkedBlockingQueue<Int>()
+        fun browser(origin: String) = object : WebSocketClient(URI("ws://127.0.0.1:${relay.webPort}"), mapOf("Origin" to origin)) {
+            override fun onOpen(h: ServerHandshake) {}
+            override fun onMessage(m: String) {}
+            override fun onMessage(b: ByteBuffer) { heard += String(ByteArray(b.remaining()).also { b.get(it) }) }
+            override fun onClose(code: Int, reason: String?, remote: Boolean) { closed += code }
+            override fun onError(e: Exception) {}
+        }
+        assertFalse(browser("https://elsewhere.test").connectBlocking(), "another site's page")
+        closed.clear()
+        val page = browser("https://play.test").apply { assertTrue(connectBlocking()) }
+        val before = old.next()
+        val big = ByteArray(60_000) { (it % 127).toByte() }
+        page.send("hi".toByteArray()); page.send(big); page.sendPing()
+        assertEquals("hi", String(before.read(2))); assertArrayEquals(big, before.read(big.size))
+        old.say("MOVE ${next.port} ${before.hello.id}")
+        page.send("later".toByteArray())
+        assertEquals(-1, before.input.read())
+        before.socket.close()
+        val after = next.next()
+        assertEquals("later", String(after.read(5)))
+        after.socket.getOutputStream().write("still here".toByteArray())
+        assertEquals("still here", heard.poll(5, TimeUnit.SECONDS))
+        page.send("text is not the game's")
+        assertEquals(1003, closed.poll(5, TimeUnit.SECONDS))
+    }
+
+    /** Two of the server's own reactors: a session with its cipher, a packet half read and a line half sent goes from one to the other. */
+    @Test fun aServersSessionGoesToAnotherServerWithWhatWasHalfReadAndQueued() {
+        val old = core.net.NioReactor.behindRelay().apply { start() }; val next = core.net.NioReactor.behindRelay().apply { start() }
+        try {
+            val seen = LinkedBlockingQueue<Pair<core.net.IoSession, String>>()
+            class Reader : core.net.EventProducer { // reads three bytes at a time, as a packet
+                override fun produceReader(s: core.net.IoSession, b: ByteBuffer) = object : core.net.IoReadEvent(s, b) {
+                    override fun read(s: core.net.IoSession, b: ByteBuffer) {
+                        while (b.remaining() >= 3) seen += s to String(ByteArray(3).also { b.get(it) })
+                        if (b.hasRemaining()) queueBuffer()
+                    }
+                }
+                override fun produceWriter(s: core.net.IoSession, o: Any) = throw UnsupportedOperationException()
+            }
+            platform.relay.RelayLine.hello(old.port(), relay.controlPort)
+            Server().say("HELLO ${next.port()}")
+            val client = client()
+            val first = sessionAt(old).apply { setProducer(Reader()) }
+            client.getOutputStream().write("onetwoth".toByteArray())
+            assertEquals("one", seen.poll(5, TimeUnit.SECONDS)!!.second); assertEquals("two", seen.poll(5, TimeUnit.SECONDS)!!.second)
+            platform.relay.RelayLine.move(listOf(first), next.port())
+            while (!first.isAllRead) Thread.sleep(5) // what comes before the relay has read the move is still the first's
+            client.getOutputStream().write("reefou".toByteArray())
+            assertTrue(first.isActive, "no disconnect")
+            val second = core.net.IoSession.awaited(first.relayId, first.address).apply { setProducer(Reader()); setReadingQueue(first.readingQueue) }
+            platform.relay.RelayLine.expect(second)
+            second.queue(ByteBuffer.wrap("new".toByteArray())) // written before its connection is here
+            first.queue(ByteBuffer.wrap("old".toByteArray()))
+            first.leave()
+            assertEquals(second to "thr", seen.poll(5, TimeUnit.SECONDS)); assertEquals(second to "eef", seen.poll(5, TimeUnit.SECONDS))
+            assertEquals("oldnew", String(client.read(6)))
+            client.getOutputStream().write("r".toByteArray())
+            assertEquals(second to "our", seen.poll(5, TimeUnit.SECONDS))
+        } finally { old.terminate(); next.terminate() }
+    }
+
+    private fun sessionAt(reactor: core.net.NioReactor): core.net.IoSession {
+        repeat(500) {
+            reactor.sessions().firstOrNull()?.let { Thread.sleep(50); return it }
+            Thread.sleep(10)
+        }
+        throw AssertionError("no session")
+    }
+}

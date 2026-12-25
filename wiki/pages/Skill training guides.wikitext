@@ -1,6 +1,7 @@
-{{Academy note|Guides for this world, by level range, from its own engine and data. Each guide opens with its fastest route and how many actions it is from 1 to 99 on Express and on Normal; quest rewards are paid {{World|quest_xp_paid}}, and each guide lists the quests that unlock things for its skill. The 2009 guides below describe methods at RuneScape's rates; where they disagree with this world, the academy pages are right.}}
+{{Academy note|Guides for this world, by level range, from its own engine and data. Each guide opens with its fastest route and how many actions it is from 1 to 99<!--worlds--> on Express and on Normal<!--/worlds-->; quest rewards are paid {{World|quest_xp_paid}}, and each guide lists the quests that unlock things for its skill. The 2009 guides below describe methods at RuneScape's rates; where they disagree with this world, <!--worlds-->the academy pages are right.<!--/worlds--><!--one-world-->the pages written for this world are right.<!--/one-world-->}}
 == 1 to 99 at a glance ==
-Express pays 25 times 2009's experience (75 times in Mining, Smithing, Firemaking and Hunter) and its 99 is 998,458 experience; Normal is 2009's, with 99 at 13,034,431. So on Express a skill is a few hundred actions, and what costs time is travel, materials, laps and fights; on Normal it is the 2009 grind.
+<!--worlds-->Express pays 25 times 2009's experience (75 times in Mining, Smithing, Firemaking and Hunter) and its 99 is 998,458 experience; Normal is 2009's, with 99 at 13,034,431. So on Express a skill is a few hundred actions, and what costs time is travel, materials, laps and fights; on Normal it is the 2009 grind.<!--/worlds-->
+<!--one-world-->This world pays 2009's experience, with 99 at {{XP at level|99}}: every skill is the 2009 grind, and quests are the fastest early levels.<!--/one-world-->
 {| class="wikitable sortable"
 ! Skill !! Route !! Express, 1 to 99 !! Normal, 1 to 99
 |-
@@ -8,7 +9,7 @@ Express pays 25 times 2009's experience (75 times in Mining, Smithing, Firemakin
 |-
 | [[Prayer training|Prayer]] || dragon bones, buried or crushed; the Ectofuntus or a gilded altar for fewer || 278 bones buried, 70 at the Ectofuntus || 181,034 buried, 45,259 at the Ectofuntus
 |-
-| [[Slayer training|Slayer]] || Turael for points on Express, the strongest master you can use for experience || 39,938 hitpoints of task monsters || 13,034,431
+| [[Slayer training|Slayer]] || <!--worlds-->Turael for points on Express, the<!--/worlds--><!--one-world-->the<!--/one-world--> strongest master you can use<!--worlds--> for experience<!--/worlds--> || 39,938 hitpoints of task monsters || 13,034,431
 |-
 | [[Mining training|Mining]] || copper, iron, coal, then mithril, all north of the Wizards' Guild || about 4 minutes of mining || iron, then coal
 |-

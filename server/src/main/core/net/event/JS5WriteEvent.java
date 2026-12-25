@@ -32,11 +32,13 @@ public final class JS5WriteEvent extends IoWriteEvent {
 		int container = request[0];
 		int archive = request[1];
 		boolean priority = request[2] == 1;
+		byte[] older = session.getJs5Queue().older(container, archive); // academy: the file as this client's own cache has it
 		if (archive == 255 && container == 255) {
 			session.queue(getReferenceData());
 			return;
 		}
-		ByteBuffer response = Cache.getArchiveData(container, archive, priority, session.getJs5Encryption());
+		ByteBuffer response = older != null ? Cache.getArchiveData(older, container, archive, priority, session.getJs5Encryption())
+			: Cache.getArchiveData(container, archive, priority, session.getJs5Encryption());
 		if (response != null) {
 			session.queue(response);
 		} else {

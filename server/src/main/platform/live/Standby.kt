@@ -34,9 +34,10 @@ object Standby {
     /** Waits at the hold for [GO]; at once without STANDBY. */
     @JvmStatic fun hold() {
         if (!on) return
+        platform.relay.Crossing.listen()
         File(HELD).createNewFile()
         log(Standby::class.java, Log.INFO, "standby: holding before the live state; waiting for $GO")
-        while (!File(GO).exists()) Thread.sleep(25)
+        while (!File(GO).exists() && !platform.relay.Crossing.coming) Thread.sleep(25)
         wentAt = System.currentTimeMillis()
         log(Standby::class.java, Log.INFO, "standby: go")
         gcLogHere()

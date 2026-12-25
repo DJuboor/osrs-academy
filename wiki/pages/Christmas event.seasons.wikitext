@@ -1,0 +1,166 @@
+{{Academy note|The yearly Christmas event as this world runs it, from its own code. It replaces the 2009 wiki's list of old events, which is at the bottom of the page.}}
+The '''Christmas event''' runs every year for the whole of '''December'''. Santa hats and partyhats can be found by training any skill, steady training earns up to 20 presents a day, festive visitors turn up while you play, and [[Diango]] has a set of Christmas items for everyone who logs in.
+
+Other events: [[Holiday Events]] · [[Halloween event|Halloween]] · [[Christmas event|Christmas]] · [[Easter event|Easter]]
+
+== At a glance ==
+{| class="wikitable"
+! What !! Here
+|-
+| Dates || 1 to 31 December, every year (midnight, US Eastern time)
+|-
+| Needs || nothing: any player past [[Tutorial Island]]
+|-
+| Login message || "Happy Holidays! The Christmas event is on until Dec 31: festive visitors may appear, and training any skill can earn presents!"
+|-
+| Rares || [[Santa hat]], [[Partyhats|red, yellow, blue, green, purple and white partyhats]], [[Yo-yo]], [[Snow globe]]
+|-
+| Presents || up to 15 a day from skilling and 5 from combat
+|-
+| Free items || reindeer hat, wintumber tree, hats and scarves, Santa costume, ice amulet, marionettes
+|-
+| Emotes || Freeze, Snowman Dance
+|}
+
+== Christmas rares ==
+The first experience you gain in each minute, in any skill, has a 1 in 66,667 chance of a Christmas rare.
+{| class="wikitable sortable"
+! Rare !! Share !! Chance a minute !! Tradeable !! Notes
+|-
+| [[Santa hat]] || 33.3% || 1/200,001 || yes || worn on the head
+|-
+| [[Yo-yo]] || 13.3% || 1/500,003 || no || four tricks: Play, Loop, Walk and Crazy
+|-
+| [[Snow globe]] || 13.3% || 1/500,003 || no || shake it for a backpack of [[snowball]]s; teaches Snowman Dance, and lets the [[estate agent]] redecorate your house as a cosy cabin
+|-
+| [[Red partyhat]] || 6.7% || 1/1,000,005 || yes || worn on the head
+|-
+| [[Yellow partyhat]] || 6.7% || 1/1,000,005 || yes || worn on the head
+|-
+| [[Blue partyhat]] || 6.7% || 1/1,000,005 || yes || worn on the head
+|-
+| [[Green partyhat]] || 6.7% || 1/1,000,005 || yes || worn on the head
+|-
+| [[Purple partyhat]] || 6.7% || 1/1,000,005 || yes || worn on the head
+|-
+| [[White partyhat]] || 6.7% || 1/1,000,005 || yes || worn on the head
+|}
+Partyhats come straight from training: there are no [[Christmas cracker]]s to pull. How the roll works, where a rare goes when you find one, and what they trade for are the same for all three holidays: see [[Holiday Events#The rares|the rares on Holiday Events]].
+
+== Presents ==
+Steady training earns '''presents''': mystery boxes to open for a small gift.
+{| class="wikitable"
+! Kind !! A minute counts with !! A present every !! Most in a day
+|-
+| Skilling || 20 experience in any skill but the combat ones || 3 to 5 counted minutes || 15
+|-
+| Combat || 20 experience in Attack, Strength, Defence, Ranged or Hitpoints || 10 to 14 counted minutes || 5
+|}
+* '''Pace, not speed.''' A minute counts once however much experience you gain in it, so a low level earns presents as fast as a high one.
+* The minutes need not be in a row, and your progress is saved when you log out.
+* '''Magic''' counts as combat when your spells hit something, and as skilling when they don't: alchemy, teleports and enchanting are skilling. Prayer and Summoning are skilling too.
+* All 20 take about an hour of skilling and an hour of combat. The count starts again at midnight (US Eastern time) and is each character's own.
+* A present goes to your backpack, or to your bank when that is full. With no room in either it waits for you, and arrives the next time you train with a space free.
+* No presents come in [[Minigames|minigames]] or in [[Dungeoneering]].
+* '''A present opens all year''', so you can save them.
+
+=== What is inside ===
+One of these. Every present holds something.
+{| class="wikitable sortable"
+! Gift !! Amount !! Chance
+|-
+| [[Molten glass]] (noted) || 25–50 || 1/11.5
+|-
+| [[Flax]] (noted) || 15–70 || 1/11.5
+|-
+| [[Purple sweets]] || 1–15 || 1/11.5
+|-
+| [[Bow string]] (noted) || 10–50 || 1/19
+|-
+| [[Uncut sapphire]] (noted) || 1–5 || 1/19
+|-
+| [[Uncut emerald]] (noted) || 1–5 || 1/19
+|-
+| [[Uncut ruby]] (noted) || 1–5 || 1/19
+|-
+| [[Uncut diamond]] (noted) || 1–5 || 1/19
+|-
+| [[Pure essence]] (noted) || 1–50 || 1/19
+|-
+| [[Gold charm]] || 1–15 || 1/19
+|-
+| [[Green charm]] || 1–15 || 1/19
+|-
+| [[Crimson charm]] || 1–15 || 1/19
+|-
+| [[Blue charm]] || 1–15 || 1/19
+|-
+| [[Coins]] || 100–1,000 || 1/19
+|-
+| [[Nature rune]] || 1–10 || 1/19
+|-
+| [[Ranarr seed]] || 1–3 || 1/44
+|-
+| [[Snapdragon seed]] || 1–3 || 1/44
+|-
+| [[Toy horsey]] (brown, white, black or grey) || 1 || 1/29
+|-
+| [[Toy kite]] || 1 || 1/115
+|-
+| [[Coal]] || 1 || 1/115
+|-
+| Easy [[Treasure Trails|clue scroll]] || 1 || 1/192
+|-
+| Medium clue scroll || 1 || 1/288
+|-
+| Hard clue scroll || 1 || 1/575
+|-
+| A roll on the rare drop table || 1 || 1/192
+|}
+A present never holds a Santa hat or any other rare.
+
+== Festive visitors ==
+While you play, a visitor finds you every 30 to 90 minutes.
+{| class="wikitable"
+! Visitor !! Stays !! What to do !! What you get
+|-
+| '''Santa''' || 2 minutes || Talk to him, and ask whether you are on the nice or the naughty list. || Nice, 2 times in 3: the same gifts as a present. Naughty: 1 to 20 noted coal.
+|-
+| '''Snowman''' || 2 minutes || Give him a [[snowball]]. || The Snowman Dance emote, or an experience lamp if you know it already.
+|-
+| '''Jack Frost''' || 1 minute || Dodge his snowballs, and pick up the whole one he leaves. || One snowball: keep it for the Snowman.
+|-
+| '''Snowstorm''' || 2 minutes || Stand in it. Everyone within 8 tiles gets a track. || One of six winter music tracks, Land of Snow, Jungle Bells and Jungle Island XMAS among them.
+|-
+| '''Ex-cook''' || 3 minutes || Talk to him. || A cake, a chocolate cake or a mint cake.
+|-
+| '''Carol singers''' || until the song ends || Listen. || One of four carols.
+|-
+| '''Snowman fight''' || until it is over || Watch two snowmen settle it with snowballs. || 
+|}
+* '''The Snowman Dance:''' the Snowman wants a snowball, and Jack Frost leaves one on each visit. Pick it up and bank it until the Snowman comes.
+* '''Where they don't come:''' to a player in combat, with the bank open, in a minigame or its lobby, in Dungeoneering, or in a quest's own places. A visitor that is with you leaves when you go into one.
+
+== Diango's Christmas items ==
+Log in at least once in December and these are yours for good. Talk to [[Diango]] in [[Draynor Village]] and say '''I'd like to check holiday items please!''' to collect them at any time of year.
+{| class="wikitable"
+! Item !! First seen !! Comes with
+|-
+| Red, green and blue marionettes || Christmas 2005 || four tricks each: Jump, Walk, Bow and Dance
+|-
+| Bobble hat and scarf, jester hat and scarf, tri-jester hat and scarf, woolly hat and scarf || Christmas 2005 || 
+|-
+| Reindeer hat || Christmas 2006 || Operate it while worn; the Sea Shanty XMAS track
+|-
+| Wintumber tree || Christmas 2006 || 
+|-
+| Santa costume top, gloves, legs and boots || Christmas 2008 || the Freeze emote and The Dance of the Snow Queen track
+|-
+| Ice amulet || Christmas 2008 || 
+|}
+None can be traded or sold, and Diango gives back any you lose. The four snowman hats of 2007 are not given out.
+
+== The original Christmas events ==
+The 2009 wiki's articles on RuneScape's own events, kept as history: [[2001 Christmas event|2001]], [[2002 Christmas event|2002]], [[2004 Christmas event|2004]], [[2005 Christmas event|2005]], [[2006 Christmas event|2006]], [[2007 Christmas event|2007]] and [[2008 Christmas event|2008]]. There was none in 2003.
+
+[[Category:Academy pages]] [[Category:Holiday Events]]

@@ -293,7 +293,7 @@ object Agents {
 class AgentLayer : TickListener, StartupListener {
     override fun tick() = Agents.tick()
     override fun startup() {
-        Mcp.start()
+        if (!platform.relay.Crossing.coming) Mcp.start() // else once the server before this one gives its port up
         // the knowledge store (22 MB of JSON) is parsed on a thread of its own once the world ticks, not by whichever
         // call first needs it: that was the game thread when the first caller was observe or the roster
         Thread({
@@ -303,6 +303,7 @@ class AgentLayer : TickListener, StartupListener {
         // what the AIs were doing when the world last stopped comes back once it ticks (Restart)
         if (!platform.rl.Lockstep.on) Thread({
             while (platform.live.Health.tickAt == 0L) Thread.sleep(200)
+            platform.relay.Crossing.awaitAis()
             try { Restart.restore() } catch (e: Exception) { core.api.log(this::class.java, core.tools.Log.WARN, "the AIs' restart file: ${e.message}") }
         }, "ai-restore").apply { isDaemon = true }.start()
         // the client's co-pilot tab reads its session, lines and saved goals here

@@ -62,7 +62,7 @@ object Beta {
     /** The player a test is being set up for: Fixtures applies a test's setup for this player only. */
     @Volatile var staging: Player? = null
     @Volatile var dir: File = File(ServerConstants.DATA_PATH ?: "data", "beta")
-    @Volatile var build: () -> String = { File(ServerConstants.DATA_PATH ?: "data", "academy/build.txt").takeIf { it.exists() }?.readText()?.trim() ?: "unknown" }
+    @Volatile var build: () -> String = { platform.live.Build.current() ?: "unknown" }
     @Volatile var now: () -> Long = System::currentTimeMillis
 
     class Run(val player: String, val issue: TestIssues.TestIssue, val startTick: Int, val startMs: Long, val snapshot: JSONObject, val atSetup: Map<String, Any?>,

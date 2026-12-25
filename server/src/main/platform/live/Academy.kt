@@ -281,11 +281,4 @@ object Academy {
             ),
         )
     }
-
-    /** /api/characters: the legend's list. */
-    fun characters(chars: List<Char>, roster: List<Map<String, Any?>>): List<Map<String, Any?>> = chars.map { c ->
-        val r = roster.firstOrNull { it["username"] == c.name }
-        mapOf("username" to c.name, "kind" to kind(c.name), "actor" to c.actor, "owner" to owner(c.name), "online" to c.online, "x" to c.x, "y" to c.y, "z" to c.z,
-            "objective" to Live.objectives[c.name], "combat" to r?.get("combat"), "total" to c.levels.sum())
-    }.sortedWith(compareBy<Map<String, Any?>> { it["kind"] != "resident" }.thenBy { it["online"] != true }.thenBy { it["username"] as String })
 }

@@ -1378,7 +1378,7 @@ public class Protocol {
 				if (prev != null) {
 					properties = new ServerActiveProperties(prev.events, value);
 					prev.unlink();
-				} else if (slot == -1) {
+				} else if (slot == -1 && InterfaceList.getComponent(parent) != null) { // academy: null, one this client's cache has not
 					properties = new ServerActiveProperties(InterfaceList.getComponent(parent).properties.events, value);
 				} else {
 					properties = new ServerActiveProperties(0, value);
@@ -1561,11 +1561,13 @@ public class Protocol {
 		} else if (opcode == ServerProt.UPDATE_INV_CLEAR) {
 			int id = inboundBuffer.mg4();
 			@Pc(2666) Component component = InterfaceList.getComponent(id);
-			for (int i = 0; i < component.objTypes.length; i++) {
-				component.objTypes[i] = -1;
-				component.objTypes[i] = 0;
+			if (component != null && component.objTypes != null) { // academy: not so in this client's cache
+				for (int i = 0; i < component.objTypes.length; i++) {
+					component.objTypes[i] = -1;
+					component.objTypes[i] = 0;
+				}
+				InterfaceList.redraw(component);
 			}
-			InterfaceList.redraw(component);
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.IF_SETMODEL) {
@@ -2134,6 +2136,9 @@ public class Protocol {
 			} else {
 				component = InterfaceList.getComponent(componentHash);
 			}
+			if (component != null && component.objTypes == null) { // academy: holds no items in this client's cache
+				component = null;
+			}
 			while (inboundBuffer.offset < length) {
 				int slot = inboundBuffer.gsmarts();
 				int amount = inboundBuffer.g2();
@@ -2213,7 +2218,7 @@ public class Protocol {
 				if (properties != null) {
 					target = new ServerActiveProperties(accessMask, properties.targetParam);
 					properties.unlink();
-				} else if (slot == -1) {
+				} else if (slot == -1 && InterfaceList.getComponent(pointer) != null) { // academy
 					target = new ServerActiveProperties(accessMask, InterfaceList.getComponent(pointer).properties.targetParam);
 				} else {
 					target = new ServerActiveProperties(accessMask, -1);
@@ -2305,6 +2310,10 @@ public class Protocol {
 			setVerifyId(tracknum);
 			@Pc(5603) Component component = InterfaceList.getComponent(id);
 			@Pc(5615) ObjType objType;
+			if (component == null) { // academy: one this client's cache has not
+				opcode = -1;
+				return true;
+			}
 			if (component.if3) {
 				DelayedStateChange.setComponentObjServer(id, slot, itemId);
 				objType = ObjTypeList.get(itemId);
@@ -2335,6 +2344,9 @@ public class Protocol {
 			if (componentHash >= 0) {
 				component = InterfaceList.getComponent(componentHash);
 			} else {
+				component = null;
+			}
+			if (component != null && component.objTypes == null) { // academy: holds no items in this client's cache
 				component = null;
 			}
 			if (component != null) {
@@ -2705,9 +2717,12 @@ public class Protocol {
 		AcademyZoom.reset(); // academy: the wheel zooms when no interface scrolls with it
 		AcademyBank.consumeDragClick(); // academy: Alt on the bank's drag bands drags, not clicks the button under it
 		AcademyDropAll.pump(); // academy: a drop-all's drops, and again for any the world has not taken
+		AcademyWorldMap.shield(); // academy: the floating world map's clicks and wheel are not the interfaces' under it
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.processSubInterface(0, 0, 0, GameShell.canvasWidth, InterfaceList.topLevelInterface, 0, GameShell.canvasHeight);
 		}
+		AcademyWorldMap.unshield();
+		AcademyWorldMap.loop(); // academy: its drags and wheel, before the wheel can zoom
 		AcademySeedVault.click(); // academy: the seed vault's wheel, arrows, track and thumb, before the wheel can zoom
 		AcademyQuesting.wheel(); // academy: the Questing windows' lists scroll by the wheel
 		AcademyGroupFinder.wheel(); // academy: and the Group Finder's
@@ -3203,7 +3218,7 @@ public class Protocol {
 
 	@OriginalMember(owner = "client!nm", name = "a", descriptor = "(Z)V")
 	public static void handleConnectionLost() {
-		if (logoutOnDisconnectTimer > 0) {
+		if (logoutOnDisconnectTimer > 0 || AcademyLogin.rejoins()) { // academy: or the world has gone for its update: no connection to win back
 			LoginManager.processLogout();
 		} else {
 			AcademyUpdate.dropped(AcademyLogin.playing()); // academy: a drop for a ship's restart: a staged client update starts and logs back in

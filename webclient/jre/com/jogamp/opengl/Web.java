@@ -57,6 +57,11 @@ public final class Web implements GL2 {
 	}
 
 	@Override
+	public GLContext getContext() {
+		return GLContext.getCurrent();
+	}
+
+	@Override
 	public boolean isExtensionAvailable(String name) {
 		return HAS.contains(name);
 	}

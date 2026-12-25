@@ -277,6 +277,7 @@ public final class ScriptRunner {
 		}
 		updateRoofVisibilityGroups();
 		if (GlRenderer.enabled) {
+			AcademyGlUi.world(); // academy: HD in Stretched Mode: the scene on the screen itself, at its full sharpness
 			GlRaster.setClip(left, top, left + width, top - -height);
 			@Pc(248) float pitchDegrees = (float) Camera.cameraPitch * 0.17578125F;
 			@Pc(253) float yawDegrees = (float) Camera.cameraYaw * 0.17578125F;
@@ -324,6 +325,8 @@ public final class ScriptRunner {
 			MaterialManager.setCameraTransform(0, 0, 0, 0, 0);
 			client.audioLoop();
 			clearSceneScenery();
+			AcademyGlUi.over(); // academy: names, chat and the interface go over it
+			GlRaster.setClip(left, top, left + width, top + height);
 			drawOverheads(top, width, left, viewportZoom, height, viewportZoom);
 			AcademyRuneLite.sceneDrawn(left, top, width, height, viewportZoom, viewportZoom); // academy: the camera, for RuneLite's Perspective
 			MiniMap.renderHeadHints(width, left, height, viewportZoom, viewportZoom, top);
@@ -986,7 +989,7 @@ public final class ScriptRunner {
 					sceneKey |= Long.MIN_VALUE;
 				}
 				npc.tileHeight = SceneGraph.getTileHeight(Player.plane, npc.xFine, npc.yFine);
-				SceneGraph.add(Player.plane, npc.xFine, npc.yFine, npc.tileHeight, entitySize * 64 + 60 - 64, npc, npc.currentAngle, sceneKey, npc.seqStretches);
+				SceneGraph.add(Player.plane, npc.xFine, npc.yFine, npc.tileHeight, entitySize * 64 + 60 - 64, npc, npc.currentAngle, sceneKey, npc.seqStretches, GlRenderer.enabled ? null : npc.reach); // academy: a wing past its tiles
 			}
 		}
 	}
@@ -1053,7 +1056,7 @@ public final class ScriptRunner {
 			buildAllRoofVisibilityGroups();
 		} else {
 			fillRoofVisibility((byte) (renderCycle - 4 & 0xFF));
-			allocateRoofVisibilityGroupArrays(2); // the roof over the player and the one over the camera
+			allocateRoofVisibilityGroupArrays(3); // the roof over the player, the first between them and the camera, and the one over the camera
 		}
 	}
 
@@ -1449,6 +1452,11 @@ public final class ScriptRunner {
 		if (Camera.cameraPitch >= 310) {
 			return;
 		}
+		// academy: the way to the player below starts a tile on, and the floor right under the camera filled HD's picture, its camera further back
+		int underX = Camera.renderX >> 7, underY = Camera.renderY >> 7;
+		if (underX >= 0 && underY >= 0 && underX < 104 && underY < 104) { // zoomed far out it can be off the map
+			floodFillRoofVisibilityGroup(false, underX, underY, SceneGraph.tiles, 2);
+		}
 		@Pc(135) int playerTileY = PlayerList.self.yFine >> 7;
 		cameraTileY = Camera.renderY >> 7;
 		@Pc(146) int deltaY;
@@ -1536,6 +1544,9 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!sf", name = "b", descriptor = "(B)V")
 	public static void layoutMiniMenu() {
+		if (AcademyFleetCommand.pans(Mouse.clickX, Mouse.clickY)) {
+			return; // academy: the right button moves the Fleet view's Command map
+		}
 		AcademyMenu.arrange(); // academy: the rows in the order players want them, before they are measured
 		@Pc(16) int menuWidth = Fonts.b12Full.getStringWidth(LocalizedText.CHOOSE_OPTION);
 		@Pc(18) int menuHeight;
