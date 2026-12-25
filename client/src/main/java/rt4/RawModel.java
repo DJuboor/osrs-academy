@@ -368,7 +368,8 @@ public final class RawModel extends Entity {
 						this.textureRotationY[this.texturedCount] = other.textureRotationY[t];
 						this.textureDirection[this.texturedCount] = other.textureDirection[t];
 						this.textureSpeed[this.texturedCount] = other.textureSpeed[t];
-					} else if (type == 2) {
+					}
+					if (type == 2) { // as well as the above: a box-mapped texture's offset, else it slides on the merged model
 						this.textureTransU[this.texturedCount] = other.textureTransU[t];
 						this.textureTransV[this.texturedCount] = other.textureTransV[t];
 					}
