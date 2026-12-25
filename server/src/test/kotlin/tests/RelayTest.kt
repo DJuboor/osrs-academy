@@ -156,8 +156,8 @@ class RelayTest {
             client.getOutputStream().write("onetwoth".toByteArray())
             assertEquals("one", seen.poll(5, TimeUnit.SECONDS)!!.second); assertEquals("two", seen.poll(5, TimeUnit.SECONDS)!!.second)
             platform.relay.RelayLine.move(listOf(first), next.port())
+            while (!first.isAllRead) Thread.sleep(5) // what comes before the relay has read the move is still the first's
             client.getOutputStream().write("reefou".toByteArray())
-            while (!first.isAllRead) Thread.sleep(5)
             assertTrue(first.isActive, "no disconnect")
             val second = core.net.IoSession.awaited(first.relayId, first.address).apply { setProducer(Reader()); setReadingQueue(first.readingQueue) }
             platform.relay.RelayLine.expect(second)
