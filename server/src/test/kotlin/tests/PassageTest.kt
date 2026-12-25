@@ -185,6 +185,10 @@ class PassageTest {
         assertNull(why())
         val ticket = Handover.issue(p.name)
         assertEquals("another client coming", why(), "its ticket is out")
+        try {
+            Handover.clock = { System.currentTimeMillis() + Handover.LIFE_MS + 1 }
+            assertNull(why(), "a ticket nobody used holds them no longer than it is good")
+        } finally { Handover.clock = System::currentTimeMillis }
         val next = MockSession()
         Handover.login(next, LoginInfo.createDefault().apply { username = p.name; password = ticket; windowMode = 2 })
         assertNotNull(Watch.of(next), "it came")

@@ -49,6 +49,9 @@ object Handover {
         return held.first == McpTokens.hash(ticket) && held.second > clock() && tickets.remove(Live.key(character), held)
     }
 
+    /** Whether another client is on its way to [p]: its ticket is out, or it waits for its snapshot. Both are this server's alone (platform.relay.Passage). */
+    fun coming(p: Player): Boolean = (tickets[Live.key(p.name)]?.second ?: 0L) > clock() || p.session?.watchers?.any { it.takes && it.session.isActive } == true
+
     /** POST /api/login-token/handover?player=: {"ticket", "seconds"}, to the client whose login it is. */
     fun handle(ex: HttpExchange) {
         val player = Http.query(ex)["player"] ?: ""

@@ -43,6 +43,7 @@ import org.json.simple.JSONArray
 import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
 import platform.live.Access
+import platform.live.Handover
 import platform.live.Live
 import platform.live.Update
 import platform.live.Watch
@@ -101,6 +102,7 @@ object Passage {
         return when {
             !p.isActive || !p.isPlaying || p.isArtificial || p.name in Repository.disconnectionQueue -> "not in the world"
             p.session?.isActive != true || p.session is platform.agent.AgentSession -> "no client of their own"
+            Handover.coming(p) -> "another client coming"
             Update.inside(p) != null -> Update.inside(p)
             p.location.region is DynamicRegion -> "an instance"
             p.skills.lifepoints < 1 -> "dying"
