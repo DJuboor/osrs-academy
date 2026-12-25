@@ -235,6 +235,21 @@ class AgentToolGapsTest {
         }
     }
 
+    /** Telekinetic Grab was cast on the wine already carried, not on the one on the ground: nothing happened. */
+    @Test fun telekineticGrabTakesTheOneOnTheGround() {
+        content.minigame.mta.TelekineticGrabSpell().newInstance(null)
+        agent("gapgrab").use { p ->
+            p.location = core.game.world.map.Location(3232, 3290, 0); TestUtils.advanceTicks(1, false)
+            p.skills.setStaticLevel(core.game.node.entity.skill.Skills.MAGIC, 99); p.skills.setLevel(core.game.node.entity.skill.Skills.MAGIC, 99)
+            val wine = org.rs09.consts.Items.WINE_OF_ZAMORAK_245
+            p.inventory.add(core.game.node.item.Item(wine), core.game.node.item.Item(org.rs09.consts.Items.LAW_RUNE_563, 5), core.game.node.item.Item(org.rs09.consts.Items.AIR_RUNE_556, 5))
+            core.game.node.item.GroundItemManager.create(core.game.node.item.Item(wine), p.location.transform(2, 0, 0), p)
+            val said = call("cast_spell", "gapgrab", "spell" to "Telekinetic Grab", "target" to "Wine of zamorak")
+            TestUtils.advanceTicks(10, false)
+            assertEquals(2, p.inventory.getAmount(wine), "$said")
+        }
+    }
+
     /** The Observatory's telescope shows its constellation only as a model: interface read it as nothing, and the
      *  answer was a guess among twelve. Its picture now reads by model id, the same id a star chart shows by its name. */
     @Test fun aTelescopesConstellationReadsAsTheStarChartsPicture() {
