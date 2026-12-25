@@ -13,13 +13,16 @@ import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.system.timer.impl.FrozenImmunity
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
+import org.rs09.consts.Sounds
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
@@ -267,36 +270,113 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Astea Frostweb: magic that freezes as ice barrage does but for five seconds; melee beside you; summons ice spiders;
- * changes her protection prayer at random every 30 to 60 seconds (wiki). 601 gives her three forms at each level, by
- * head icon: 9965 against melee, 9966 magic, 9967 ranged. Ours: a spider every 25 to 45 seconds she fights, six at most
- * (the fan server's cap); her barrage hits those beside her target too.
+ * Astea Frostweb, by a video of 2010-11 of her at level 134 (youtube BeWRk1HimFo, "the video") and the pages of those years.
+ * Magic every five ticks that Protect from Magic stops, an orb of ice on its target; every 14 to 22 seconds an ice barrage
+ * instead, that freezes, beside its target too, for five seconds (wiki), through the prayer; from beside whoever she froze
+ * she steps back a tile. Seldom melee beside you (Tip.It), swung as a staff she does not hold (wiki, 2010-12). Spikes of
+ * ice under every player at once, that no prayer stops, one attack in nine (six of 54): whoever is still on their tile just
+ * after they rise (wiki, 2012-11) is hurt as they break, 1.7 seconds after they rose, by 12 to 223 of the old life points
+ * where her spell's most was 177. Ice spiders, the first as the fight starts, six at a time for one player and two each for
+ * more (wiki, 2010-12); a call every 12 seconds or so against Protect from Magic and seldom without it (the video, and in kind the
+ * wiki and Global RuneScape, 2010); one a player at a call in the video, and now and then two, since players met three to eight at once;
+ * each goes after 30 seconds and all die with her. Her protection prayer turns to another at random every 20 seconds (601
+ * gives her three forms at each level, by head icon: 9965 against melee, 9966 magic, 9967 ranged).
+ * Ours: melee one time in eight beside her; two spiders one call in four; the spikes' most, half as much again as her spell's; the spread of the calls.
  */
 class Astea(npc: DungeonMonster) : BossFight(npc) {
     private val base = npc.id - (npc.id - Dg.npc(FIRST)) % 3
-    val spiders = ArrayList<DungeonMonster>()
-    private var switchAt = getWorldTicks() + (50..100).random()
+    /** Her spiders about, each with whom it was called for and the tick it goes. */
+    private val called = LinkedHashMap<DungeonMonster, Pair<Player, Int>>()
+    val spiders: List<DungeonMonster> get() = called.keys.filter { it.isActive && it.skills.lifepoints > 0 }
+    private var switchAt = getWorldTicks() + SWITCH
+    /** How long to her next call, run down five times as fast against Protect from Magic; the first comes as the fight starts. */
+    private var callIn = 0
+    private var freezeAt = getWorldTicks() + FREEZE.random()
+    /** Whom she has just frozen beside her: she steps away in her own tick, as her fight's pulse would clear the step. */
+    private var backFrom: Player? = null
+    /** Tiles with spikes coming up, and the tick they take hold; then whom they hurt, and when. */
+    private val spikes = ArrayList<Pair<Location, Int>>()
+    /** Whether spikes are coming up. */
+    val spiking: Boolean get() = spikes.isNotEmpty()
+    private val caught = ArrayList<Pair<Player, Int>>()
+    /** Her most, whatever she hits with. */
+    val most = most(npc.definition.combatLevel)
+    val mostSpikes = (most * 1.5).roundToInt()
 
     override val handler = object : MultiSwingHandler(true,
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(711), null, Graphics(369)),
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(711)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(711), null, Graphics(369), Projectile.create(null as Entity?, null, 368, 40, 36, 52, 75, 15, 11)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(419)),
     ) {
+        /** Whether her last spell took: Protect from Magic stops its damage, not its ice. */
+        private var took = false
+        /** Whether it is the barrage that freezes. */
+        private var barrage = false
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val pulse = npc.properties.combatPulse
+            if (RandomFunction.random(SPIKES_IN) == 0) { // in the spell's place, here: by her own tick she has always swung
+                spikes()
+                pulse.setNextAttack(npc.properties.attackSpeed)
+                pulse.setCombatFlags(victim)
+                return -1
+            }
+            barrage = getWorldTicks() >= freezeAt
+            next = attacks[if (!barrage && RandomFunction.random(MELEE_IN) == 0) 1 else 0]
+            return super.swing(entity, victim, state).also {
+                took = (state?.estimatedHit ?: 0) > 0
+                if (barrage && took) freezeAt = getWorldTicks() + FREEZE.random()
+            }
+        }
+
+        override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+            super.visualize(entity, victim, state)
+            if (state?.style == CombatStyle.MAGIC) playGlobalAudio(entity.location, Sounds.ICE_CAST_171, 20)
+        }
+
+        override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            if (state?.style != CombatStyle.MAGIC) return super.visualizeImpact(entity, victim, state)
+            victim!!.animate(victim.properties.defenceAnimation)
+            if (took) ice(victim, barrage) else {
+                victim.graphics(Graphics(85, 96))
+                playGlobalAudio(victim.location, Sounds.SPELLFAIL_227, 20)
+            }
+        }
+
         override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
             super.impact(entity, victim, state)
-            if (state?.style != CombatStyle.MAGIC || victim !is Player) return
-            freeze(victim)
+            if (state?.style != CombatStyle.MAGIC || victim !is Player || !took || !barrage) return
             for (p in party()) if (p != victim && maxOf(abs(p.location.x - victim.location.x), abs(p.location.y - victim.location.y)) <= 1) {
-                val hit = if (isAccurateImpact(npc, p, CombatStyle.MAGIC)) RandomFunction.random(max(CombatStyle.MAGIC, p) + 1) else 0
+                val hit = if (isAccurateImpact(npc, p, CombatStyle.MAGIC)) CombatSwingHandler.rollHit(most) else 0
                 p.impactHandler.handleImpact(npc, if (p.hasProtectionPrayer(CombatStyle.MAGIC)) 0 else hit, CombatStyle.MAGIC)
-                freeze(p)
+                if (hit > 0) { ice(p, true); freeze(p) }
             }
+            if (freeze(victim) && inMelee(victim)) backFrom = victim
         }
     }
 
-    private fun freeze(p: Player) {
-        if (hasTimerActive<Frozen>(p)) return
-        p.graphics(Graphics(369))
+    /** The barrage's ice on [e] if it [freezes], or the orb of her other spells, and of a barrage on one already frozen. */
+    private fun ice(e: Entity, freezes: Boolean) {
+        e.graphics(if (!freezes || hasTimerActive<Frozen>(e) || hasTimerActive<FrozenImmunity>(e)) Graphics(1677, 96) else Graphics(369))
+        playGlobalAudio(e.location, Sounds.ICE_BARRAGE_IMPACT_168, 20)
+    }
+
+    private fun freeze(p: Player): Boolean {
+        if (hasTimerActive<Frozen>(p) || hasTimerActive<FrozenImmunity>(p)) return false
         registerTimer(p, spawnTimer<Frozen>(8, true))
+        return true
+    }
+
+    /** A tile away from [p], straight back if she can. */
+    private fun stepBack(p: Player) {
+        val dx = (npc.location.x - p.location.x).sign; val dy = (npc.location.y - p.location.y).sign
+        val at = listOf(dx to dy, dx to 0, 0 to dy, dx to 1, dx to -1, 1 to dy, -1 to dy).distinct().filter { it != 0 to 0 }
+            .map { (x, y) -> npc.location.transform(x, y, 0) }
+            .firstOrNull { Bosses.gap(p, it) > 1 && dungeon.map.roomAt(it) == npc.room && !Bosses.blocked(it) } ?: return
+        npc.walkingQueue.reset()
+        npc.walkingQueue.addPath(at.x, at.y)
     }
 
     /** The style her prayer stops, by her form. */
@@ -311,20 +391,72 @@ class Astea(npc: DungeonMonster) : BossFight(npc) {
     }
 
     override fun tick(): Boolean {
-        if (getWorldTicks() >= switchAt) { switchPrayer(); switchAt = getWorldTicks() + (50..100).random() }
-        if (spiders.size < 6 && specialDue(42..75)) spawnSpider()
+        val now = getWorldTicks()
+        if (now >= switchAt) { switchPrayer(); switchAt = now + SWITCH }
+        called.entries.removeIf { (s, of) ->
+            (!s.isActive || s.skills.lifepoints <= 0 || now >= of.second).also { if (it && s.isActive && s.skills.lifepoints > 0) poofClear(s) }
+        }
+        strike(now)
+        backFrom?.let { backFrom = null; stepBack(it); return false }
+        if (target() == null) return false
+        callIn -= if (party().any { it.hasProtectionPrayer(CombatStyle.MAGIC) }) 5 else 1
+        if (callIn <= 0) { callSpiders(); callIn = CALL.random() }
         return false
     }
 
-    fun spawnSpider() {
-        val id = Monsters.pick("Ice spider", dungeon.monsterLevel) ?: return
-        val at = getPathableRandomLocalCoordinate(npc, 2, npc.location)
-        spiders += DungeonMonster(id, at, dungeon, npc.room).also { it.init() }
+    /** Spikes come up where each of the party stands. */
+    fun spikes() {
+        animate(npc, Bosses.anim(711))
+        for (l in party().map { it.location }.distinct()) {
+            sendGraphics(Bosses.gfx(SPIKE), l)
+            spikes += l to getWorldTicks() + 2 // players step after monsters: a step taken as they rise is seen two ticks on
+        }
     }
 
-    override fun died() { spiders.filter { it.isActive }.forEach { poofClear(it) } }
+    private fun strike(now: Int) {
+        for ((p, _) in caught.filter { now >= it.second }) if (p in party()) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(mostSpikes), HitsplatType.NORMAL)
+        caught.removeAll { now >= it.second }
+        val due = spikes.filter { now >= it.second }.ifEmpty { return }
+        spikes.removeAll(due)
+        for (p in party()) if (due.any { it.first == p.location }) caught += p to now + 1
+    }
 
-    companion object { const val FIRST = 9965 }
+    /** [n] spiders for each of the party, as far as her limit goes. */
+    fun callSpiders(n: Int = if (RandomFunction.random(TWO_IN) == 0) 2 else 1) {
+        val party = party()
+        val each = if (party.size == 1) 6 else 2
+        for (p in party) repeat(minOf(n, each - spiders.count { called[it]?.first == p })) { callSpider(p) }
+    }
+
+    private fun callSpider(p: Player) {
+        val id = Monsters.pick("Ice spider", dungeon.monsterLevel) ?: return
+        val at = getPathableRandomLocalCoordinate(npc, 2, p.location)
+        val s = DungeonMonster(id, at, dungeon, npc.room).also { it.summoned = true; it.init(); it.attack(p) }
+        called[s] = p to getWorldTicks() + SPIDER_TICKS
+    }
+
+    override fun died() { spiders.forEach { poofClear(it) }; called.clear(); spikes.clear(); caught.clear() }
+
+    companion object {
+        const val FIRST = 9965
+        /** 601's spikes: up in half a second, down after 1.6, a sound for each. */
+        const val SPIKE = 2146
+        private const val SPIKES_IN = 9
+        private const val MELEE_IN = 8
+        private const val TWO_IN = 4
+        private const val SPIDER_TICKS = 50
+        private const val SWITCH = 33
+        private val FREEZE = 22..35
+        private val CALL = 30..200
+        /** Her max hits the wiki has (2012-11), by combat level, over ten; between and past them ours, on a straight line. */
+        private val MOST = listOf(3 to 21, 97 to 124, 134 to 177, 155 to 197)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) MOST.first() else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt()
+        }
+    }
 }
 
 /**

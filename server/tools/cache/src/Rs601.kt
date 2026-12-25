@@ -161,6 +161,8 @@ val RESOURCE_IDS = DUNGEONEERING_IDS.copy(models = 96000..99999, locs = 65000..6
 val RESOURCE_LOCS: List<Int> = (49923..49932) + (49940..49949) + (49972..49991) + (50078..50113)
 val RESOURCE_SEQS: List<Int> = (13074..13084) + (13118..13128) + listOf(13659, 13662) + listOf(13255, 13259, 13260, 13261, 13262, 13264, 13349)
 val RESOURCE_SPOTS: List<Int> = listOf(2571)
+/** Astea Frostweb's spikes of ice, with their two sounds (9054 as they rise, 9056 as they break); her other spots are 530's. */
+val ASTEA_SPOTS: List<Int> = listOf(2146)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -178,7 +180,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
     KINSHIP_TELEPORT_SEQS.map { Rs575Seq(it, DG_IDS) } + KINSHIP_TELEPORT_SPOTS.map { Rs575Spot(it, DG_IDS) } +
     DRAGON_SEQS.map { Rs575Seq(it, DRAGON_IDS, note = "Daemonheim dragon") } + DRAGON_SPOTS.map { Rs575Spot(it, DRAGON_IDS, note = "Daemonheim dragonfire") } +
-    CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") }
+    CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") } +
+    ASTEA_SPOTS.map { Rs575Spot(it, DG_IDS, note = "Astea Frostweb's spikes") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read

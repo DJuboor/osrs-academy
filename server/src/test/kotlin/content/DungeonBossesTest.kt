@@ -28,7 +28,14 @@ import org.junit.jupiter.api.Test
  * unaggressive and still so its own specials (which wait on a fight) keep out of each test's way.
  */
 class DungeonBossesTest {
-    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners() } }
+    companion object {
+        init {
+            TestUtils.preTestSetup(); DungeonListeners().defineListeners()
+            // Astea's ice (the class scan registers them)
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.Frozen())
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.FrozenImmunity())
+        }
+    }
 
     private fun withBoss(boss: Boss, tag: String, party: Int = 1, body: (List<Player>, Dungeon, BossFight) -> Unit) {
         val seed = (0L..10_000L).first { Dungeon.pickBoss(9, it) == boss }
@@ -141,8 +148,134 @@ class DungeonBossesTest {
         assertEquals(a.protects(), npc.properties.protectStyle)
         assertEquals("Astea Frostweb", npc.name)
         assertEquals(npc.skills.maximumLifepoints - 1, npc.skills.lifepoints)
-        a.spawnSpider()
-        assertEquals(1, a.spiders.size)
+    }
+
+    /** Protect from Magic, and the points for it. */
+    private fun pray(p: Player) {
+        p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+        p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC)
+        assertTrue(p.hasProtectionPrayer(core.game.node.entity.combat.CombatStyle.MAGIC))
+    }
+
+    @Test fun astea_calls_a_spider_a_player_up_to_her_limit() {
+        withBoss(Boss.ASTEA_FROSTWEB, "spider1") { ps, d, f ->
+            val a = f as Astea
+            for ((call, n) in listOf(1 to 1, 2 to 3, 1 to 4, 1 to 5, 2 to 6, 1 to 6)) { a.callSpiders(call); assertEquals(n, a.spiders.size, "alone, six at most") }
+            val killed = d.killed
+            a.spiders.first().let { it.finalizeDeath(ps[0]); it.skills.lifepoints = 0 }
+            assertEquals(killed, d.killed, "a called spider counts for nothing")
+            a.callSpiders()
+            assertEquals(6, a.spiders.size, "a dead one is replaced")
+            TestUtils.advanceTicks(55, false)
+            assertTrue(a.spiders.isEmpty(), "they go after a while")
+        }
+        withBoss(Boss.ASTEA_FROSTWEB, "spider3", party = 3) { _, _, f ->
+            val a = f as Astea
+            for (n in listOf(3, 6, 6)) { a.callSpiders(1); assertEquals(n, a.spiders.size, "two for each of three") }
+            a.died()
+            assertTrue(a.spiders.isEmpty(), "gone with her")
+        }
+    }
+
+    @Test fun astea_s_spikes_hurt_only_whoever_stays_on_them_through_prayer() = withBoss(Boss.ASTEA_FROSTWEB, "spike2", party = 2) { ps, _, f ->
+        val a = f as Astea
+        ps.forEach { pray(it) }
+        ps[1].properties.teleportLocation = ps[0].location.transform(2, 0, 0)
+        TestUtils.advanceTicks(2, false)
+        ps.forEach { it.skills.lifepoints = 99 }
+        a.spikes()
+        ps[1].walkingQueue.reset(); ps[1].walkingQueue.addPath(ps[1].location.x, ps[1].location.y + 1)
+        TestUtils.advanceTicks(2, false)
+        assertEquals(99, ps[0].skills.lifepoints, "not before they break")
+        TestUtils.advanceTicks(3, false)
+        assertTrue(ps[0].skills.lifepoints < 99, "it hurt the one who stood")
+        assertEquals(99, ps[1].skills.lifepoints, "not the one who stepped off")
+    }
+
+    @Test fun astea_freezes_through_prayer_and_steps_back_and_hits_no_harder_than_her_most() = withBoss(Boss.ASTEA_FROSTWEB, "fight") { ps, d, f ->
+        val a = f as Astea; val p = ps[0]
+        assertEquals(listOf(2, 12, 18, 20), listOf(3, 97, 134, 155).map { Astea.most(it) })
+        val levels = (0 until 19).map { core.cache.def.impl.NPCDefinition.forId(Dg.npc(Astea.FIRST + 3 * it)).combatLevel }
+        assertEquals(levels.map { Astea.most(it) }.sorted(), levels.map { Astea.most(it) })
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 8)
+        TestUtils.advanceTicks(1, false)
+        p.skills.lifepoints = 5000
+        var froze = 0; var back = 0; var damage = 0; var was = false
+        a.npc.attack(p)
+        repeat(600) {
+            // beside her whenever it can be
+            if (!was && Bosses.gap(a.npc, p.location) > 1) listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).shuffled().map { (x, y) -> a.npc.location.transform(x, y, 0) }
+                .firstOrNull { !Bosses.blocked(it) && d.map.roomAt(it) == d.layout.boss }?.let { p.properties.teleportLocation = it }
+            val lp = p.skills.lifepoints; val beside = Bosses.gap(a.npc, p.location) <= 1
+            TestUtils.advanceTicks(1, false)
+            damage += maxOf(0, lp - p.skills.lifepoints)
+            val now = core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p)
+            if (now && !was) { froze++; TestUtils.advanceTicks(2, false); if (beside && Bosses.gap(a.npc, p.location) > 1) back++ }
+            was = now
+            p.skills.lifepoints = 5000
+        }
+        println("astea: level ${a.npc.definition.combatLevel}, most ${a.most}, froze $froze, stepped back $back, damage $damage in 600 ticks")
+        assertTrue(froze in 12..28, "froze $froze times: every 14 to 22 seconds")
+        assertTrue(back > 0, "and stepped back")
+        assertTrue(damage > 0)
+    }
+
+    /** Her fight left to itself, the player beside her ([near]) or five or six tiles off, never hitting back: how often each of her attacks came in [ticks]. */
+    private fun asteaFight(tag: String, near: Boolean, prayer: Boolean, ticks: Int = 1200): Map<String, Int> {
+        val n = linkedMapOf("spikes" to 0, "freezes" to 0, "spiders" to 0, "most" to 0)
+        withBoss(Boss.ASTEA_FROSTWEB, tag) { ps, d, f ->
+            val a = f as Astea; val p = ps[0]
+            p.skills.setStaticLevel(Skills.DEFENCE, 1)
+            if (prayer) pray(p)
+            p.properties.teleportLocation = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(a.npc.room).transform(x, y, 0) } }.first {
+                val gap = Bosses.gap(a.npc, it)
+                !Bosses.blocked(it) && (if (near) gap == 1 else gap in 5..6) && core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(a.npc, core.game.node.entity.npc.NPC(1, it), false)
+            }
+            TestUtils.advanceTicks(1, false)
+            a.npc.attack(p)
+            var up = false; var ice = false; var seen = emptySet<Any>()
+            repeat(ticks) {
+                p.skills.lifepoints = 5000; if (prayer) p.skills.prayerPoints = 99.0
+                TestUtils.advanceTicks(1, false)
+                if (a.spiking && !up) n.merge("spikes", 1, Int::plus)
+                val frozen = core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p)
+                if (frozen && !ice) n.merge("freezes", 1, Int::plus)
+                up = a.spiking; ice = frozen
+                val now = a.spiders.toSet<Any>()
+                n.merge("spiders", (now - seen).size, Int::plus); n["most"] = maxOf(n["most"]!!, now.size)
+                seen = now
+            }
+        }
+        println("astea: $tag $n in $ticks ticks")
+        return n
+    }
+
+    @Test fun astea_uses_all_she_has_in_a_fight_left_to_itself() {
+        for ((tag, near, prayer) in listOf(Triple("far", false, false), Triple("near", true, false), Triple("farpray", false, true), Triple("nearpray", true, true))) {
+            val n = asteaFight(tag, near, prayer)
+            assertTrue(n["spikes"]!! in 10..45, "$tag: spikes one attack in nine of about 240: $n")
+            assertTrue(n["freezes"]!! in 20..50, "$tag: a freeze every 14 to 22 seconds: $n")
+            assertTrue(n["spiders"]!! in (if (prayer) 35..100 else 4..30), "$tag: spiders: $n")
+        }
+    }
+
+    @Test fun astea_s_ice_holds_through_protect_from_magic_and_hurts_none() = withBoss(Boss.ASTEA_FROSTWEB, "ice") { ps, _, f ->
+        val a = f as Astea; val p = ps[0]
+        p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setStaticLevel(Skills.MAGIC, 1)
+        val state = core.game.node.entity.combat.BattleState(a.npc, p)
+        val h = a.handler as core.game.node.entity.combat.MultiSwingHandler
+        pray(p)
+        TestUtils.advanceTicks(40, false) // her barrage is due after 22 to 35
+        for (i in 1..200) {
+            h.swing(a.npc, p, state)
+            if (state.estimatedHit > 0) break
+        }
+        assertTrue(state.estimatedHit > 0)
+        h.adjustBattleState(a.npc, p, state)
+        assertEquals(0, maxOf(0, state.estimatedHit), "the prayer stops its damage")
+        h.impact(a.npc, p, state)
+        assertTrue(core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p), "not its ice")
     }
 
     @Test fun icy_bones_spikes_hit_only_those_away_from_him() = withBoss(Boss.ICY_BONES, "spike", party = 2) { ps, _, f ->
@@ -170,6 +303,7 @@ class DungeonBossesTest {
 
     @Test fun the_smuggler_advises_on_icy_bones_once_his_room_is_open() {
         withBoss(Boss.ICY_BONES, "advice") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.startsWith("Icy Bones is a slow but strong ice troll")) }
+        withBoss(Boss.ASTEA_FROSTWEB, "advice2") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.contains("dominion over ice")) }
         withBoss(Boss.GLUTTONOUS_BEHEMOTH, "noadvice") { _, d, _ -> assertNull(Smuggler.advice(d), "no capture holds his words on the behemoth") }
     }
 

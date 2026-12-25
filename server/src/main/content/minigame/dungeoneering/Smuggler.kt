@@ -105,12 +105,13 @@ object Smuggler {
     /**
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's as the page reports it (Plane-freezer
-     * Lakhrahnaz, 2011-10); no capture holds the others'.
+     * Lakhrahnaz, 2011-10); Astea's first sentence his, the rest as Tip.It's bestiary reports it; no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
         return when (d.boss) {
             Boss.ICY_BONES -> "Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club."
+            Boss.ASTEA_FROSTWEB -> "Astea Frostweb is a mage with a considerable dominion over ice. She will try to freeze you, and summons more ice spiders against those who block her magic. She can also call on protection from melee, ranged or magic."
             Boss.PLANE_FREEZER_LAKHRAHNAZ -> "Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."
             else -> null
         }

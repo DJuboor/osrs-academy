@@ -14,6 +14,8 @@ import kotlin.random.Random
  */
 class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null, val room: Int = -1, val boss: Boolean = false) : AbstractNPC(id, location) {
     var fight: BossFight? = null
+    /** Called up by a boss with no end to them: it drops nothing and counts for nothing. */
+    var summoned = false
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = DungeonMonster(id, location)
     override fun getIds(): IntArray = intArrayOf()
@@ -137,10 +139,11 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
         val at = location
         diedAt = at
         val ends = boss && fight?.ends() != false
-        val drops = if (ends) DungeonDrops.boss(name.trim(), definition.combatLevel) else if (boss) emptyList() else DungeonDrops.roll(name, definition.combatLevel)
+        val drops = if (ends) DungeonDrops.boss(name.trim(), definition.combatLevel) else if (boss || summoned) emptyList() else DungeonDrops.roll(name, definition.combatLevel)
         super.finalizeDeath(killer)
         val d = dungeon ?: return
         if (d.marked === this) d.mark(null)
+        if (summoned) return
         d.killed++
         Titles.killed(this, killer)
         if (ends) d.bossKilled() else if (!boss) Journals.killed(d, at)

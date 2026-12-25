@@ -67,7 +67,7 @@ object MonsterSounds {
         "Nechryael" to s(S.NECHRAYEL_ATTACK_645, S.NECHRAYEL_HIT_647, S.NECHRAYEL_DEATH_646), "Edimmu" to GHOST, "Soulgazer" to DARK_BEAST,
         "Death spawn" to GHOST,
         // bosses
-        "Gluttonous behemoth" to BEAST, "Astea Frostweb" to HUMAN,
+        "Gluttonous behemoth" to BEAST, "Astea Frostweb" to s(S.NEWSTAFF_2555, S.FEMALE_HIT_506, S.FEMALE_DEATH_505), // a staff she does not hold; the surface women's
         "Icy Bones" to s(S.SKELETAL_HELLHOUND_ATTACK_1187, S.SKELETAL_HELLHOUND_HIT_1185, S.SKELETAL_HELLHOUND_DEATH_1188),
         "Luminescent icefiend" to ICEFIEND, "Plane-freezer Lakhrahnaz" to DARK_BEAST, "To'Kash the Bloodchiller" to GIANT,
         "Divine skinweaver" to HUMAN, "Hobgoblin Geomancer" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
