@@ -3,21 +3,29 @@ package content.minigame.dungeoneering
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.combat.spell.CombatSpell
+import core.game.node.entity.combat.spell.SpellType
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.context.Graphics
+import core.plugin.Plugin
 import core.tools.RandomFunction
+import org.rs09.consts.Sounds
 import kotlin.math.abs
+import kotlin.math.ceil
 
 /**
  * The Abandoned bosses' fights (floors 12-17 and 30-35), as the 2010-11 wiki's Bosses page and each boss's own page tell
@@ -407,21 +415,32 @@ class Ballak(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * The skeletal horde (wiki, its page and the divine skinweaver's): skeletons pour out of the room's tunnels while the
- * divine skinweaver heals whoever stands on her platform, the nearer the more; after every three skeletons killed she
- * calls for a tunnel to be blocked, and blocking one before then shocks you for 100-300 (a fifth of your life points,
- * the fan server's); once every tunnel is blocked and every skeleton dead, talk to her and the ladder out stands. The
- * skeletons have half their life points. Ours (the fan server's): a skeleton every 20 ticks, twenty at most, of a
- * random style four fifths the floor's level; she heals every four ticks the nearest hurt player within three tiles, up
- * to 35% of their life points.
+ * The skeletal horde, as the game had it from 2010 to 2012 (every revision of the wiki's pages on it and on the divine
+ * skinweaver, their pictures, Tip.It's and RSBandB's guides, 601's files, two live-game bots; the package's README has
+ * each source). Skeletons of the three styles, five at most, come out of the room's tunnels, with half their life points
+ * and a weaker defence, and drop nothing; the shadow silk hood does not hide from them, and they hit as hard as the wiki
+ * of June 2012 has them ([maxHit]). Every third one dead she calls for a tunnel to be blocked: a
+ * call is good for one tunnel, and those killed while it stands count for nothing. A tunnel blocked before that shocks for
+ * a quarter of one's life points, through any prayer. On her platform she heals one player at a time, more the longer they
+ * have stood there, but nobody on her own tile. Every tunnel blocked and every skeleton dead, she is told, and the ladder
+ * out stands. Those the party left behind wait for it.
+ * Ours: a skeleton every ten ticks (one fan server's, whose five at most is the guides' too; another has 20 and 20); the heal
+ * every four ticks in four steps to 35% of one's life points (the fan server's shares, which it gives by distance; the
+ * two heals the wiki tells of, 171 and 276, fit them); their level, nine tenths to one and a half times the floor's; half their
+ * Defence; how far off they notice someone.
  */
 class SkeletalHorde(npc: DungeonMonster) : BossFight(npc) {
     val skeletons = ArrayList<DungeonMonster>()
+    /** Dead since the last tunnel was blocked, while she has not called. */
     var killed = 0; private set
     var callForBlock = false; private set
     var blocked = 0; private set
     private var spawnAt = 0
     private var healAt = 0
+    /** When she says it: a tunnel can be blocked as soon as the third is dead, a moment before her words (2012). */
+    private var callAt = -1
+    /** Who stands on her platform, and since which tick. */
+    private val standing = HashMap<Player, Int>()
 
     override fun spawned() {
         npc.isAggressive = false; npc.isWalks = false; npc.isNeverWalks = true
@@ -435,23 +454,34 @@ class SkeletalHorde(npc: DungeonMonster) : BossFight(npc) {
         return (0 until 16).flatMap { x -> (0 until 16).flatMap { y -> ids.mapNotNull { RegionManager.getObject(b.x + x, b.y + y, 0, it) } } }.distinct()
     }
 
-    val done: Boolean get() = blocked >= TUNNEL_COUNT && skeletons.none { it.isActive && it.skills.lifepoints > 0 }
+    val done: Boolean get() = blocked >= TUNNEL_COUNT && skeletons.none { it.isActive }
+
+    /** Over her head, and in the party's chat box (Jagex's update of 2011-03-15). */
+    private fun say(line: String) {
+        npc.sendChat(line)
+        party().forEach { sendMessage(it, "Divine skinweaver: <col=647828>$line") }
+    }
 
     override fun tick(): Boolean {
-        val gone = skeletons.filter { !it.isActive || it.skills.lifepoints <= 0 }
-        skeletons.removeAll(gone)
-        if (blocked < TUNNEL_COUNT) for (g in gone) if (++killed % 3 == 0 && !callForBlock) {
-            callForBlock = true
-            val line = CALLS.random()
-            npc.sendChat(line); party().forEach { sendMessage(it, "Divine skinweaver: $line") }
-        }
-        val party = party()
-        if (party.isEmpty()) return true
         val now = getWorldTicks()
-        if (blocked < TUNNEL_COUNT && skeletons.size < 20 && now >= spawnAt) { spawnAt = now + 20; spawnSkeleton() }
-        if (now >= healAt) healNearest(party)
+        // one counts once it has fallen and gone (until 2018 the fight waited for that)
+        val gone = skeletons.count { !it.isActive }
+        skeletons.removeAll { !it.isActive }
+        repeat(gone) {
+            if (blocked < TUNNEL_COUNT && !callForBlock && ++killed == KILLS) { killed = 0; callForBlock = true; callAt = now + 2 }
+        }
+        if (now == callAt) say(CALLS.random())
+        val party = party()
+        standing.keys.removeAll { it !in party || !onPlatform(it) }
+        if (party.isEmpty()) return true
+        party.filter { onPlatform(it) }.forEach { standing.putIfAbsent(it, now) }
+        if (blocked < TUNNEL_COUNT && skeletons.size < MOST && now >= spawnAt) { spawnAt = now + SPAWN_TICKS; spawnSkeleton() }
+        if (now >= healAt) healNearest(now)
         return true
     }
+
+    /** Her platform is 601's raised floor, seven tiles by five about her: the tiles within three of her. */
+    private fun onPlatform(p: Player) = Bosses.gap(npc, p.location) <= 3
 
     /** A skeleton out of one of the open tunnels, on the free tile nearest it; null if none could come. */
     fun spawnSkeleton(): DungeonMonster? {
@@ -459,24 +489,53 @@ class SkeletalHorde(npc: DungeonMonster) : BossFight(npc) {
         val at = (-2..2).flatMap { dx -> (-2..2).map { dy -> t.location.transform(dx, dy, 0) } }
             .filter { dungeon.map.roomAt(it) == npc.room && RegionManager.getClippingFlag(it) == 0 }
             .minByOrNull { it.getDistance(t.location) } ?: return null
-        val pool = listOf(10629..10669, 10670..10681, 10682..10693).random().map { Dg.npc(it) }
-        val level = dungeon.monsterLevel * 4 / 5
-        val id = pool.map { it to (core.cache.def.impl.NPCDefinition.forId(it)?.combatLevel ?: 0) }.filter { it.second > 0 }
-            .let { l -> (l.filter { it.second <= level }.maxByOrNull { it.second } ?: l.minByOrNull { it.second })?.first } ?: return null
-        val s = DungeonMonster(id, at, dungeon, npc.room).also { it.init() }
+        val level = dungeon.monsterLevel * (90..150).random() / 100
+        val steps = STYLES.random().groupBy { core.cache.def.impl.NPCDefinition.forId(Dg.npc(it)).combatLevel }
+        val first = steps[steps.keys.filter { it <= level }.maxOrNull() ?: steps.keys.minOrNull()!!]!!.random()
+        val s = DungeonMonster(Dg.npc(first), at, dungeon, npc.room)
+        s.summoned = true // it drops nothing, and there is no end to them
+        s.seesHidden = true
+        s.init()
+        s.aggressiveHandler.radius = NOTICE
+        s.properties.attackSpeed = ticks(first)
+        strengthen(s, first)
+        if (first in MAGIC) { s.properties.autocastSpell = Flame(s); s.properties.spell = null }
+        s.skills.setStaticLevel(Skills.DEFENCE, maxOf(1, s.skills.getStaticLevel(Skills.DEFENCE) / 2))
+        s.skills.setLevel(Skills.DEFENCE, s.skills.getStaticLevel(Skills.DEFENCE))
         s.skills.lifepoints = maxOf(1, s.skills.maximumLifepoints / 2)
         skeletons += s
         return s
     }
 
-    private fun healNearest(party: List<Player>) {
-        val p = party.filter { it.skills.lifepoints < it.skills.maximumLifepoints && it.location != npc.location }
+    /** Strength bonuses that give [s], 601's skeleton [first], its highest hit: see [maxHit]. */
+    private fun strengthen(s: DungeonMonster, first: Int) {
+        val hit = maxHit(first, s.definition.combatLevel)
+        val bonuses = s.properties.bonuses.copyOf() // the config's own array, shared by every npc of the id
+        when (first) {
+            in MAGIC -> { // MagicSwingHandler: 1 + (14 + level + bonus / 8 + level * bonus * 0.016865) / 10
+                val level = s.skills.getStaticLevel(Skills.MAGIC)
+                // the swing rolls below the highest hit, not up to it as a blade's and a shot's do
+                bonuses[13] = maxOf(bonuses[13], ceil((hit * 10 - 14 - level) / (0.125 + level * 0.016865)).toInt())
+            }
+            else -> { // Melee- and RangeSwingHandler: 0.5 + (level + 9) * (bonus + 64) / 640
+                val slot = if (first in RANGED) 14 else 11
+                val level = s.skills.getStaticLevel(if (first in RANGED) Skills.RANGE else Skills.STRENGTH)
+                bonuses[slot] = maxOf(bonuses[slot], ceil((hit - 0.5) * 640 / (level + 9)).toInt() - 64)
+            }
+        }
+        s.properties.bonuses = bonuses
+    }
+
+    private fun healNearest(now: Int) {
+        val p = standing.keys.filter { it.skills.lifepoints < it.skills.maximumLifepoints && it.location != npc.location }
             .minByOrNull { it.location.getDistance(npc.location) } ?: return
-        val d = maxOf(abs(p.location.x - npc.location.x), abs(p.location.y - npc.location.y))
-        if (d > 3) return
-        animate(npc, Bosses.anim(13678)); npc.graphics(Bosses.gfx(2445)); p.graphics(Bosses.gfx(2443))
-        heal(p, maxOf(1, (4 - d) * p.skills.maximumLifepoints * 35 / 400))
-        healAt = getWorldTicks() + 4
+        face(npc, p.location)
+        animate(npc, Bosses.anim(13678)); npc.graphics(Bosses.gfx(2445))
+        // the wiki's moving pictures of 2010 and 2014: the life points at once, the swirl about the player as hers ends
+        p.graphics(Graphics(Bosses.gfx(2443).id, 0, 60))
+        val step = minOf(HEAL_STEPS, 1 + (now - standing.getValue(p)) / HEAL_TICKS)
+        heal(p, maxOf(1, p.skills.maximumLifepoints * step * HEAL_MOST / (100 * HEAL_STEPS)))
+        healAt = now + HEAL_TICKS
     }
 
     /** [p] blocks the tunnel [s]: only when she calls for it. */
@@ -485,20 +544,21 @@ class SkeletalHorde(npc: DungeonMonster) : BossFight(npc) {
         animate(p, core.game.world.update.flag.context.Animation(833))
         if (!callForBlock) {
             sendMessage(p, "The portal is fully powered and shocks you with a large burst of energy.")
-            p.impactHandler.manualHit(p, maxOf(1, p.skills.maximumLifepoints / 5), HitsplatType.NORMAL)
+            p.impactHandler.manualHit(p, maxOf(1, p.skills.maximumLifepoints / 4), HitsplatType.NORMAL)
             return
         }
         callForBlock = false
+        callAt = -1
         blocked++
-        SceneryBuilder.replace(s, s.transform(Dg.like(s.id, BLOCKED)))
+        val open = TUNNELS.first { Dg.loc(it, dungeon.theme) == s.id }
+        SceneryBuilder.replace(s, s.transform(Dg.like(s.id, open + TO_BLOCKED)))
     }
 
-    /** [p] talks to her: the ladder once the horde is beaten. */
+    /** [p] talks to her: her call again, or a shout, while they fight; the ladder once the horde is beaten. */
     fun talk(p: Player) {
-        if (!done) { sendNPCDialogue(p, npc.id, "Chat later and kill the skeletons now, brah."); return }
         if (dungeon.cleared) { sendNPCDialogue(p, npc.id, "Move on with my thanks, brah."); return }
-        val line = "I see little danger in this room so move on to the next with my thanks."
-        npc.sendChat(line); party().forEach { sendMessage(it, "Divine skinweaver: $line") }
+        if (!done) { say(if (callForBlock) CALLS.random() else "Chat later and kill the skeletons now, brah."); return }
+        say("I see little danger in this room so move on to the next with my thanks.")
         dungeon.bossKilled()
         for ((id, n) in DungeonDrops.boss(npc.name, npc.definition.combatLevel.takeIf { it > 0 } ?: dungeon.monsterLevel))
             DungeonDrops.place(id, n, npc.location)
@@ -509,10 +569,57 @@ class SkeletalHorde(npc: DungeonMonster) : BossFight(npc) {
     companion object {
         const val SKINWEAVER = 10058
         val TUNNELS = listOf(49286, 49287, 49288)
-        const val BLOCKED = 49289
+        /** Each tunnel's own wall, whole again, is three ids on (601: they share their model's points pair by pair). */
+        const val TO_BLOCKED = 3
         const val TUNNEL_COUNT = 5
-        val CALLS = listOf("Ride the wind and smite the tunnel.", "We have little time, tear down the tunnel.", "Churra! Bring down the tunnel while you can.")
+        const val KILLS = 3
+        const val MOST = 5
+        const val SPAWN_TICKS = 10
+        const val HEAL_TICKS = 4
+        const val HEAL_STEPS = 4
+        const val HEAL_MOST = 35
+        /** The wiki's shot of 2013 has a mage cast at the platform from the tunnel's mouth, eleven tiles off. */
+        const val NOTICE = 11
+        private val MELEE = 10629..10669
+        private val RANGED = 10670..10681
+        private val MAGIC = 10682..10693
+        val STYLES = listOf(MELEE, RANGED, MAGIC)
+        /** The warriors with the quicker weapons. */
+        private val QUICK = setOf(10629, 10630, 10631, 10633, 10637, 10640, 10642, 10643, 10645, 10646, 10654, 10659, 10663, 10667)
+        /** Ticks between the swings of 601's skeleton [first] (Jagex's own, npc parameter 14 of 2012). */
+        fun ticks(first: Int) = when (first) { in RANGED -> 3; in MAGIC -> 5; in QUICK -> 4; else -> 5 }
+        /**
+         * The highest hit of 601's skeleton [first] at combat [level]. The wiki gives each style's lowest and highest (June 2012,
+         * constitution's, ten times ours): melee 27 to 409, ranged 28 to 234, magic 40 to 309. The straight line between them is
+         * ours; it agrees with the page of March 2011, on which those of level 120 and up hit over 200.
+         */
+        fun maxHit(first: Int, level: Int): Int {
+            val (levels, hits) = when (first) {
+                in RANGED -> (13 to 136) to (2.8 to 23.4)
+                in MAGIC -> (11 to 135) to (4.0 to 30.9)
+                else -> (15 to 178) to (2.7 to 40.9)
+            }
+            val share = (level - levels.first).toDouble() / (levels.second - levels.first)
+            return (hits.first + (hits.second - hits.first) * share.coerceIn(0.0, 1.0)).toInt()
+        }
+        // the first two as the wiki's shots of 2018 and 2013 show them; the others the fan server's
+        val CALLS = listOf("Ride the wind and smite the tunnel, brah!", "The tunnel will soon collapse. Bring it down!",
+            "We have little time, tear down the tunnel.", "Churra! Bring down the tunnel while you can.")
     }
+}
+
+/**
+ * A skeletal mage's spell: the purple flame with its tails that the wiki's shot of 2013 has two of them cast, which is the
+ * shot npc_configs names for them (601's own 1651, over 1650 about the caster) and the spell id beside it, Water Strike,
+ * hid. Its sounds are Water Strike's still: nothing tells the real ones.
+ */
+private class Flame(npc: DungeonMonster) : CombatSpell(
+    SpellType.BOLT, SpellBookManager.SpellBook.MODERN, 0, 0.0, Sounds.WATERSTRIKE_CAST_AND_FIRE_211, Sounds.WATERSTRIKE_CAST_AND_FIRE_211 + 1,
+    npc.properties.magicAnimation, Graphics(1650), Projectile.create(null as Entity?, null, 1651, 40, 36, 52, 75, 15, 11), null,
+) {
+    // a monster's hit comes from its level and strength bonus (MagicSwingHandler), whatever the spell
+    override fun getMaximumImpact(entity: Entity, victim: Entity, state: BattleState): Int = 2
+    override fun newInstance(arg: SpellType?): Plugin<SpellType> = this
 }
 
 /** The Abandoned boss rooms' own locs, and the skinweaver. */

@@ -16,6 +16,8 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     var fight: BossFight? = null
     /** Called up by a boss with no end to them: it drops nothing and counts for nothing. */
     var summoned = false
+    /** The shadow silk hood does not hide from it. */
+    var seesHidden = false
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = DungeonMonster(id, location)
     override fun getIds(): IntArray = intArrayOf()
@@ -77,7 +79,7 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     private val provoked = HashSet<Entity>()
 
     override fun canSelectTarget(target: Entity): Boolean =
-        sameRoom(target) && (target in provoked || !SlayerUniques.hidden(this, target)) && super.canSelectTarget(target)
+        sameRoom(target) && (seesHidden || target in provoked || !SlayerUniques.hidden(this, target)) && super.canSelectTarget(target)
 
 
     override fun handleTickActions() {

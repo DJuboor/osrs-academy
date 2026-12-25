@@ -106,7 +106,7 @@ object Smuggler {
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
-     * reports it; the luminescent icefiend's, the behemoth's and To'Kash's in his words (the wiki's transcripts of him); no capture
+     * reports it; the luminescent icefiend's, the behemoth's, To'Kash's and the skeletal horde's in his words (the wiki's transcripts of him); no capture
      * holds the others'.
      */
     fun advice(d: Dungeon): String? {
@@ -122,6 +122,8 @@ object Smuggler {
             Boss.TOKASH_THE_BLOODCHILLER -> "To'Kash the Bloodchiller is a powerful demon. Like all of its kind, it is susceptible to magic. The demon uses magical as well as melee attacks. " +
                 "To'Kash has the power to flash-freeze the air's moisture, encasing its victims in blocks of ice. If this happens, I hope you have a friend with you. " +
                 "You can break a fellow adventurer out of the ice and free them without harming them. If To'Kash frees them, however, he is far from gentle."
+            Boss.DIVINE_SKINWEAVER -> "There is a room full of tunnels with skeletons pouring in. A healer of the gorajo tribe is trying to fight back. She will help you, so long as you are close to her. " +
+                "Her healing is most effective when she's concentrating on only one target. As you defeat more skeletons, watch for the signal that it is time to block a tunnel."
             else -> null
         }
     }
