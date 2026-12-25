@@ -35,7 +35,7 @@ Orders reach characters that an AI or a script is playing. A script that does no
 * '''Quests''' shows every quest and which of them have done it.
 
 == Alerts ==
-While you play, a chat line tells you of your other characters' level-ups, rare drops, deaths and danger.
+While you play, a chat line tells you of your other characters<!--worlds--> on the same world<!--/worlds-->: level-ups, rare drops, deaths and danger.
 
 == See also ==
 * [[Connect your AI]] to set one up
