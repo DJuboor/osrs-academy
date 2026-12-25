@@ -238,7 +238,7 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!km", name = "f", descriptor = "(I)Z")
 	public static boolean allLevelsAreVisible() {
 		// academy: every level is drawn above ground, as OSRS's (530's "Visible levels: current only" left the sea and land black
-		// around a ship's deck); underground (tile y 6400 and up, zone 800) only the player's level, as 530 drew it, so a cave's
+		// around a ship's deck); underground (tile y 6400 and up, zone 800) only the player's level and those below it, so a cave's
 		// ceiling never covers the player (Tutorial Island's anvils)
 		return centralZoneY < 800;
 	}
@@ -992,7 +992,7 @@ public class SceneGraph {
 				tileLoop:
 				for (j = 1; j < 103; j++) {
 					if (underwater || allLevelsAreVisible() && (renderFlags[currentLevel][i][j] & 0x10) == 0 || (renderFlags[0][i][j] & 0x2) != 0 || // academy: every level, but never a tile the map hides (0x10: a cave ceiling over Tutorial Island's anvils hid the player)
-						 (renderFlags[currentLevel][i][j] & 0x10) == 0 && getRenderLevel(j, i, currentLevel) == centralPlane) {
+						 (renderFlags[currentLevel][i][j] & 0x10) == 0 && getRenderLevel(j, i, currentLevel) <= centralPlane) {
 						if (firstVisibleLevel > currentLevel) {
 							firstVisibleLevel = currentLevel;
 						}
@@ -2474,7 +2474,7 @@ public class SceneGraph {
 	@OriginalMember(owner = "client!p", name = "a", descriptor = "(IZIZLclient!mj;IIIBII)V")
 	public static void addLoc(@OriginalArg(0) int currentPlane, @OriginalArg(1) boolean lowmem, @OriginalArg(2) int plane, @OriginalArg(3) boolean highmem, @OriginalArg(4) CollisionMap map, @OriginalArg(5) int locIndex, @OriginalArg(6) int locType, @OriginalArg(7) int x, @OriginalArg(9) int y, @OriginalArg(10) int orientation) {
 		if (lowmem && !allLevelsAreVisible() && (renderFlags[0][x][y] & 0x2) == 0) {
-			if ((renderFlags[plane][x][y] & 0x10) != 0 || getRenderLevel(y, x, plane) != centralPlane) {
+			if ((renderFlags[plane][x][y] & 0x10) != 0 || getRenderLevel(y, x, plane) > centralPlane) {
 				return;
 			}
 		}
@@ -3272,7 +3272,9 @@ public class SceneGraph {
 				}
 			}
 		}
-		MiniMenu.walkPending = false;
+		if (!isUnderwater) { // academy: here too, or HD's underwater pass took the click on a cave's upper floor
+			MiniMenu.walkPending = false;
+		}
 	}
 
 	@OriginalMember(owner = "client!lg", name = "a", descriptor = "(I)V")
@@ -3899,7 +3901,7 @@ public class SceneGraph {
 			if ((renderFlags[plane][x][y] & 0x8) != 0) {
 				transformedPlane = 0;
 			}
-			if (transformedPlane != centralPlane) {
+			if (transformedPlane > centralPlane) {
 				return;
 			}
 		}
