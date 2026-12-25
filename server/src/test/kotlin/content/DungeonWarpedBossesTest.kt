@@ -19,6 +19,7 @@ class DungeonWarpedBossesTest {
     companion object {
         init {
             TestUtils.preTestSetup(); DungeonListeners().defineListeners(); WarpedBossListeners().defineListeners()
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.FrozenImmunity())
             core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.Frozen()) // the lava pull's (the class scan registers it)
         }
     }
@@ -1162,75 +1163,356 @@ class DungeonWarpedBossesTest {
         shut(g.eye(CombatStyle.RANGE)!!, p); hit(g, p, CombatStyle.MELEE, 3); assertEquals(2, told[p])
     }
 
-    /**
-     * The wiki (Kal'Ger the Warmonger, The fight): "Players can use the warped sphere to teleport over the gap"; the
-     * fan server's sphere wanders by its tile and sends whoever it passes over to the far side, hurting them.
-     */
-    @Test fun kal_ger_s_warped_sphere_takes_a_player_over_the_lava() = withBoss(Boss.KALGER_THE_WARMONGER, "sphere") { p, d, f ->
-        val k = f as KalGer
-        val max = k.npc.skills.maximumLifepoints
-        for (form in 2..3) {
-            repeat(20) { if (k.swap >= 0) TestUtils.advanceTicks(1, false) }
-            k.npc.skills.lifepoints = max * (7 - form) / 6 + 20
-            hit(k, p, CombatStyle.MELEE, 40)
-            repeat(20) { if (k.swap >= 0) TestUtils.advanceTicks(1, false) }
+    /** A party of 1 + [mates] in Kal'Ger's room of a floor 60, he at level [step] of his fifteen and quiet, the room turned [turns] times, his general heard out unless [intro]. */
+    private fun withKalGer(tag: String, mates: Int = 0, turns: Int = 0, step: Int = 14, intro: Boolean = false, body: (List<Player>, Dungeon, KalGer) -> Unit) {
+        val settings = DungeonSettings(60, 1, DungeonSize.SMALL, 1 + mates)
+        fun turnsOf(seed: Long): Int {
+            val layout = DungeonGenerator.generate(Floors.rules(settings) { 99 }, seed)
+            return DungeonPlan.plan(layout, Floors.theme(60), Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }
+                .filter { it.kind != RoomKind.START || it.x == Floors.startColumn(settings.complexity) }, kotlin.random.Random(seed), Bosses.ROOMS[Boss.KALGER_THE_WARMONGER]).getValue(layout.boss).turns
         }
-        assertEquals(3, k.form, "his staff, past the lava")
-        val s = k.sphere!!
-        val across = d.map.tile(d.layout.boss, 6, 11)
-        // standing in its way: it comes over the player's tile
-        val at = s.location
-        val (dx, dy) = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).first { (x, y) -> (1..2).none { content.minigame.dungeoneering.Bosses.blocked(at.transform(x * it, y * it, 0)) } } // the room may be turned
-        p.properties.teleportLocation = at.transform(dx, dy, 0); TestUtils.advanceTicks(1, false)
-        s.walkingQueue.reset(); s.walkingQueue.addPath(at.x + 2 * dx, at.y + 2 * dy)
-        repeat(12) { if (p.location != across) TestUtils.advanceTicks(1, false) }
-        assertEquals(across, p.location, "over the gap, the sphere passing over him")
-        assertTrue(p.skills.lifepoints < 99, "hurt by its touch")
-        // walking onto it where it stands
-        p.skills.lifepoints = 99
-        s.walkingQueue.reset(); s.isWalks = false
-        p.properties.teleportLocation = s.location.transform(0, 1, 0); TestUtils.advanceTicks(1, false)
-        p.walkingQueue.reset(); p.walkingQueue.addPath(s.location.x, s.location.y)
-        repeat(12) { if (p.location != across) TestUtils.advanceTicks(1, false) }
-        assertEquals(across, p.location, "over the gap, walking onto it")
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(60, it) == Boss.KALGER_THE_WARMONGER && turnsOf(it) == turns }
+        val ps = (0..mates).map { TestUtils.getMockPlayer("dgkg-$tag-$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0..6) p.skills.setStaticLevel(s, 99)
+                p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.updateCombatLevel()
+                p.setAttribute("allow_admin_aggression", true)
+                feed(p)
+            }
+            val d = Dungeon(settings, ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            assertEquals(d.map.tile(d.layout.boss, 8, 11), old.centerLocation, "past his lava, however the room is turned")
+            old.fight!!.died(); old.clear()
+            val npc = DungeonMonster(Dg.npc634(KalGer.FIRST + step), old.location, d, old.room, true)
+            val k = KalGer(npc); npc.fight = k; npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false
+            if (!intro) {
+                ps.forEachIndexed { i, p -> p.properties.teleportLocation = d.map.tile(d.layout.boss, 9 + i, 6) }
+                free(k, ps, 50)
+                assertEquals(1, k.form)
+            }
+            body(ps, d, k)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    /** Till he is done with what he is about, [most] ticks at the most; how many it took. */
+    private fun free(k: KalGer, ps: List<Player>, most: Int = 40): Int {
+        var n = 0
+        while (k.busy || k.burning) { assertTrue(n++ < most, "still busy, form ${k.form}"); ps.forEach(::feed); TestUtils.advanceTicks(1, false) }
+        return n
+    }
+    /** Down to the end of the weapon he has, by [p]'s hits, and on to form [f]. */
+    private fun on(k: KalGer, ps: List<Player>, f: Int) {
+        while (k.form < f) {
+            val was = k.form
+            repeat(200) { if (!k.busy) k.npc.impactHandler.handleImpact(ps[0], 50, CombatStyle.MELEE) }
+            assertTrue(k.busy); free(k, ps); assertEquals(was + 1, k.form)
+        }
+    }
+    private fun KalGer.at(p: Player, x: Int, y: Int) { p.walkingQueue.reset(); p.properties.teleportLocation = dungeon.map.tile(npc.room, x, y); TestUtils.advanceTicks(1, false) }
+    /** Beside him, on the lava's near or far side as he is. */
+    private fun beside(k: KalGer, p: Player) {
+        p.walkingQueue.reset()
+        p.properties.teleportLocation = FurnishedBosses.free(k).first { Bosses.gap(k.npc, it) == 1 && k.past(it) == k.past(k.npc.location) }
+        TestUtils.advanceTicks(1, false)
     }
 
-    @Test fun kal_ger_caps_hits_and_takes_his_weapons_off_the_walls() = withBoss(Boss.KALGER_THE_WARMONGER, "kalger") { p, d, f ->
-        val k = f as KalGer
-        assertNotNull(k.sphere)
-        assertTrue(hit(k, p, CombatStyle.MELEE, 100).estimatedHit <= 0, "untouchable while he leaps in")
-        repeat(20) { if (k.swap >= 0) TestUtils.advanceTicks(1, false) }
-        assertEquals(-1, k.swap); assertEquals(1, k.form)
-        val max = k.npc.skills.maximumLifepoints
-        k.npc.skills.lifepoints = 100 * max
-        assertEquals(50, hit(k, p, CombatStyle.MELEE, 900).estimatedHit, "capped at 50")
-        k.npc.skills.lifepoints = max * 5 / 6 + 20
-        assertEquals(20, hit(k, p, CombatStyle.MELEE, 40).estimatedHit, "a sixth, then his weapon")
-        assertNotNull(k.weaponOf(2), "the longsword on its wall")
-        repeat(20) { if (k.swap >= 0) TestUtils.advanceTicks(1, false) }
-        assertEquals(2, k.form)
-        assertNull(k.weaponOf(2), "taken")
-        assertEquals("Kal'Ger the Warmonger", k.npc.name.trim())
-        p.skills.lifepoints = 99
-        k.startPull()
-        repeat(12) { TestUtils.advanceTicks(1, false) }
-        assertEquals(0, k.pull)
-        assertTrue(p.skills.lifepoints in 1 until 99, "thrown in the lava, and out alive")
-        assertEquals(1, Bosses.gap(k.npc, p.location), "out beside him: ${p.location} by ${k.npc.location}")
-        // the throw is timed in client cycles, so on a 100 ms world it lands ticks later: seen on the dev world, the
-        // landing put the player back in the lava after he had been set beside him
-        val tickMs = core.ServerConstants.TICK_MS
-        try {
-            core.ServerConstants.TICK_MS = 100
-            p.skills.lifepoints = 99 // the first pull's burns are still on them: a second lot could kill, and the start room is no place beside him
-            k.startPull()
+    @Test fun kal_ger_hears_each_general_out_before_he_turns_on_the_party() = withKalGer("general", intro = true) { (p), d, k ->
+        assertNotNull(k.general); assertFalse(k.npc.isAttackable(p, CombatStyle.MELEE, true))
+        for (who in KalGer.Report.values()) for (safe in listOf(true, false)) {
+            k.said.clear(); k.hearGeneral(who, safe)
+            val g = k.general!!
+            assertEquals(Dg.npc634(who.npc), g.id); assertTrue(g.name.isNotBlank()); assertFalse(g.isAttackable(p, CombatStyle.MELEE, false))
+            assertFalse(k.past(g.centerLocation)); assertTrue(k.past(k.npc.centerLocation))
+            for (x in 0 until g.size()) for (y in 0 until g.size()) assertFalse(Bosses.blocked(g.location.transform(x, y, 0)), "he stands on open floor")
+            TestUtils.advanceTicks(16, false)
+            assertEquals(listOf("You summoned me, Master?", "What news from your watch?", if (safe) who.safe else who.lost, if (safe) who.dismissed else who.doomed), k.said.toList())
+            assertTrue(g.isActive)
+            TestUtils.advanceTicks(2, false)
+            assertEquals(safe, g.skills.lifepoints > 0, "dismissed alive, or dead in one blow")
+            TestUtils.advanceTicks(12, false)
+            assertFalse(g.isActive); assertTrue(k.busy); assertEquals(0, k.form); assertEquals(4, k.said.size, "nobody there to turn on")
+        }
+        assertEquals(0, k.takes(50, null)); assertEquals(0, hit(k, p, CombatStyle.MELEE, 50).estimatedHit.coerceAtLeast(0))
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2)
+        val n = free(k, listOf(p))
+        assertEquals("Now it's your turn!", k.said.last()); assertEquals(1, k.form)
+        assertEquals(KalGer.FLIES, n, 2)
+        assertEquals(WarpedBosses.sized(k, 4, 2), k.npc.location); assertTrue(k.npc.isAttackable(p, CombatStyle.MELEE, false))
+    }
+
+    @Test fun kal_ger_takes_each_weapon_off_its_wall_however_his_room_is_turned() {
+        for (turns in 0..3) withKalGer("weapons$turns", turns = turns, step = turns * 4) { ps, _, k ->
+            val most = k.npc.skills.maximumLifepoints
+            assertEquals(Math.round(k.npc.definition.combatLevel * 2170 / 703.0).toInt(), most)
+            for (f in 2..6) {
+                val lp = most * (6 - f) / 5
+                assertNotNull(k.weaponOf(f), "form $f's on its wall")
+                k.npc.skills.lifepoints = maxOf(1, lp) + 20
+                assertEquals(20, hit(k, ps[0], CombatStyle.MELEE, 40).estimatedHit, "no further than this weapon's end")
+                k.npc.impactHandler.handleImpact(ps[0], 40, CombatStyle.MELEE)
+                assertTrue(k.busy); assertEquals(maxOf(1, lp), k.npc.skills.lifepoints)
+                assertFalse(k.npc.isAttackable(ps[0], CombatStyle.MELEE, true))
+                k.npc.impactHandler.manualHit(ps[0], 30, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+                assertEquals(maxOf(1, lp), k.npc.skills.lifepoints, "nothing hurts him meanwhile")
+                val n = free(k, ps)
+                println("kal'ger turned $turns: form $f after $n ticks")
+                assertTrue(n in if (f == 2) 7..12 else 17..26, "$n")
+                assertEquals(f, k.form); assertNull(k.weaponOf(f), "taken")
+                assertEquals(KalGer.FIRST + 15 * (f - 1) + turns * 4, Dg.id634(k.npc.id)); assertEquals("Kal'Ger the Warmonger", k.npc.name.trim())
+                assertEquals(if (f == 6) 3 else 4, k.npc.properties.attackSpeed)
+                assertEquals(f == 3 || f == 5, k.past(k.npc.centerLocation), "by the way in for melee, past the lava else")
+                assertEquals(if (f == 6) 1 + most * 15 / 100 else maxOf(1, lp), k.npc.skills.lifepoints, "a little healed before the maul alone")
+                assertFalse(k.npc.isAggressive)
+            }
+        }
+    }
+
+    @Test fun kal_ger_feels_fifty_at_most_and_is_weak_where_his_weapon_is_not() = withKalGer("cap", step = 9) { ps, _, k ->
+        val p = ps[0]; val lp = k.npc.skills.lifepoints
+        assertEquals(50, hit(k, p, CombatStyle.RANGE, 90).estimatedHit); assertEquals(31, hit(k, p, CombatStyle.RANGE, 31).estimatedHit)
+        k.npc.impactHandler.handleImpact(p, 200, CombatStyle.MAGIC); assertEquals(lp - 50, k.npc.skills.lifepoints)
+        val b = { i: Int -> k.npc.properties.bonuses[i] } // stab, slash, crush, magic, ranged from 5 on
+        assertTrue(b(7) < 10 && b(8) < 0 && b(5) > 400 && b(6) > 400 && b(9) > 400)
+        on(k, ps, 3); assertTrue(b(5) < 10 && b(9) < 0 && b(6) > 400 && b(7) > 400 && b(8) > 400)
+        on(k, ps, 5); assertTrue(b(6) < 0 && b(5) < 10 && b(8) > 400 && b(9) > 400)
+        on(k, ps, 6); assertTrue(b(7) < 10 && b(8) < 0 && b(6) > 400)
+        assertTrue(Smuggler.advice(k.dungeon)!!.startsWith("Kal'Ger the Warmonger possesses knowledge"))
+    }
+
+    @Test fun kal_ger_attacks_every_four_ticks_and_every_three_with_the_maul() {
+        for (step in listOf(0, 14)) withKalGer("rate$step", mates = 1, step = step) { ps, _, k ->
+            val (p, q) = ps
+            for (f in 1..6) {
+                on(k, ps, f)
+                val far = f == 3 || f == 5
+                beside(k, p); k.at(q, 9, 6) // q by the way in all along: over the lava from him in 3 and 5
+                if (!far) { k.at(q, 13, 7); if (OccultBosses.under(k).isNotEmpty()) k.at(q, 2, 7) }
+                val own = when (f) { 3 -> KalGer.Move.STAFF; 5 -> KalGer.Move.BOW; else -> KalGer.Move.MELEE }
+                k.npc.attack(p); k.done.clear()
+                var last = -1; var was = 0; val gaps = HashSet<Int>(); var top = 0; var other = 0
+                repeat(if (f == 6) 260 else 200) { t ->
+                    ps.forEach(::feed); TestUtils.advanceTicks(1, false)
+                    top = maxOf(top, lost(p)); other = maxOf(other, lost(q))
+                    val n = k.done.values.sum()
+                    if (n != was) { was = n; if (last >= 0) gaps += t - last; last = t }
+                }
+                println("kal'ger step $step form $f: ${k.done}, gaps $gaps, top $top of ${k.most}, the other's $other")
+                assertEquals(setOf(own), k.done.keys); assertEquals(setOf(if (f == 6) 3 else 4), gaps)
+                assertTrue(top in k.most * 7 / 10..k.most, "form $f: $top of ${k.most}")
+                if (far) assertTrue(other in k.most * 7 / 10..k.most, "over the lava too: $other") else assertEquals(0, other, "his blows are for one")
+                if (f == 6) assertEquals(99, k.most)
+            }
+        }
+    }
+
+    @Test fun kal_ger_s_hits_are_softened_by_prayer_and_by_armour_alike() = withKalGer("soft") { ps, _, k ->
+        val (p) = ps
+        fun top(style: CombatStyle, prayer: PrayerType?, n: Int = 90): Double {
+            var top = 0; var free = 0
+            beside(k, p); k.npc.attack(p)
+            repeat(n) {
+                feed(p); if (prayer != null && !p.prayer.get(prayer) && k.noProtection.isEmpty()) p.prayer.toggle(prayer)
+                TestUtils.advanceTicks(1, false)
+                // the tenth blow is another matter, and those till his prayers are back
+                free = if (k.noProtection.isEmpty()) free + 1 else 0
+                if (free > 4) top = maxOf(top, lost(p))
+            }
+            k.npc.properties.combatPulse.stop(); TestUtils.advanceTicks(5, false); p.prayer.reset()
+            return top / k.most.toDouble()
+        }
+        assertEquals(0, KalGer.armour(p))
+        for (f in 1..6) {
+            on(k, ps, f)
+            val prayer = when (f) { 3 -> PrayerType.PROTECT_FROM_MAGIC; 5 -> PrayerType.PROTECT_FROM_MISSILES; else -> PrayerType.PROTECT_FROM_MELEE }
+            val style = when (f) { 3 -> CombatStyle.MAGIC; 5 -> CombatStyle.RANGE; else -> CombatStyle.MELEE }
+            val prayed = top(style, prayer, 300)
+            println("kal'ger form $f: through a prayer $prayed")
+            assertTrue(prayed in if (f == 4) 0.18..0.30 else 0.40..0.61, "form $f: $prayed")
+        }
+        // promethium, tier 10, head to foot: as a prayer
+        fun wear(material: String) = listOf("full helm" to 0, "platebody" to 4, "platelegs" to 7, "gauntlets" to 9, "boots" to 10)
+            .forEach { (piece, slot) -> p.equipment.replace(core.game.node.item.Item(DungeonDrops.id("$material $piece")), slot) }
+        wear("Novite"); println("kal'ger: novite ${KalGer.armour(p)}"); assertTrue(KalGer.armour(p) < 5)
+        wear("Promethium"); assertEquals(100, KalGer.armour(p))
+        val worn = top(CombatStyle.MELEE, null, 1500)
+        println("kal'ger: through promethium $worn")
+        assertTrue(worn in 0.35..0.61, "$worn")
+    }
+
+    @Test fun kal_ger_growls_at_eight_prayers_and_at_ten_has_had_enough() = withKalGer("anger", mates = 1) { ps, _, k ->
+        val (p, q) = ps
+        fun swing() { val n = k.done.values.sum(); repeat(8) { if (k.done.values.sum() == n) TestUtils.advanceTicks(1, false) }; assertEquals(n + 1, k.done.values.sum()) }
+        beside(k, p); k.npc.attack(p)
+        val melee = PrayerType.PROTECT_FROM_MELEE
+        p.prayer.toggle(melee)
+        for (n in 1..9) { feed(p); swing(); assertEquals(n, k.anger); assertEquals(n >= 8, "GRRRR!" in k.said) }
+        // unprayed hits calm him, one each
+        p.prayer.toggle(melee)
+        var calmer = k.anger
+        repeat(40) { if (k.anger > 5) { feed(p); val a = k.anger; swing(); assertTrue(k.anger in a - 1..a); calmer = k.anger } }
+        assertEquals(5, calmer)
+        TestUtils.advanceTicks(1, false); p.prayer.toggle(melee)
+        for (n in 6..9) { feed(p); swing(); assertEquals(n, k.anger) }
+        feed(p); swing()
+        assertEquals("ENOUGH!", k.said.last()); assertEquals(0, k.anger); assertFalse(p.prayer.get(melee), "out")
+        TestUtils.advanceTicks(1, false)
+        assertEquals(1, p.skills.lifepoints)
+        feed(p); p.prayer.toggle(melee); TestUtils.advanceTicks(1, false); assertFalse(p.prayer.get(melee), "and kept out")
+        TestUtils.advanceTicks(KalGer.NO_PROTECTION, false)
+        assertTrue(k.noProtection.isEmpty()); p.prayer.toggle(melee); TestUtils.advanceTicks(1, false); assertTrue(p.prayer.get(melee))
+        // a volley at two who pray is one
+        k.npc.properties.combatPulse.stop(); on(k, ps, 3)
+        ps.forEach { it.prayer.reset(); it.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC) }
+        val was = k.anger; k.npc.attack(p); ps.forEach(::feed); swing(); assertEquals(was + 1, k.anger); assertTrue(q.prayer.get(PrayerType.PROTECT_FROM_MAGIC))
+    }
+
+    @Test fun kal_ger_comes_down_on_everyone_near_who_hides_under_him() = withKalGer("stomp", mates = 1) { ps, _, k ->
+        val (p, q) = ps
+        p.properties.teleportLocation = k.npc.centerLocation; q.properties.teleportLocation = FurnishedBosses.free(k).first { Bosses.gap(k.npc, it) == 2 && !k.past(it) }
+        TestUtils.advanceTicks(1, false)
+        k.done.clear(); val hurt = ArrayList<Int>(); val his = ArrayList<Int>()
+        repeat(60) { ps.forEach(::feed); TestUtils.advanceTicks(1, false); if (lost(p) > 0) hurt += lost(p); if (lost(q) > 0) his += lost(q) }
+        println("kal'ger: stomps ${k.done}, $hurt, $his")
+        assertEquals(setOf(KalGer.Move.STOMP), k.done.keys); assertEquals(15, k.done[KalGer.Move.STOMP]!!, 1)
+        assertTrue(hurt.size >= 14 && his.size >= 14 && (hurt + his).all { it in 30..73 })
+    }
+
+    @Test fun kal_ger_burns_the_party_when_one_stays_past_the_lava_or_keeps_away() {
+        for (turns in listOf(0, 3)) withKalGer("burn$turns", mates = 1, turns = turns, step = 7) { ps, d, k ->
+            val (p, q) = ps
+            on(k, ps, 3)
+            k.at(p, 6, 11); k.at(q, 9, 6)
+            repeat(20) { ps.forEach(::feed); TestUtils.advanceTicks(1, false) }
+            assertNull(k.done[KalGer.Move.BURN], "past the lava with his staff, all is fair")
+            on(k, ps, 4)
+            k.at(p, 6, 11); k.at(q, 13, 6); k.npc.properties.combatPulse.stop()
+            val lp = k.npc.skills.lifepoints
+            var n = 0
+            while (!k.burning) { assertTrue(n++ < 15); TestUtils.advanceTicks(1, false) }
+            assertEquals("You dare hide from me? BURN!", k.said.last())
+            assertEquals(k.npc.skills.maximumLifepoints * 20 / 100, k.npc.skills.lifepoints - lp, 1)
+            assertTrue(k.takes(50, null) <= 50); assertFalse(k.busy)
             val lava = d.map.tile(d.layout.boss, 9, 8)
-            var thrown = false
-            repeat(30) { TestUtils.advanceTicks(1, false); if (p.location == lava) thrown = true }
-            assertTrue(thrown, "in the lava")
-            assertEquals(0, k.pull)
-            assertNotEquals(lava, p.location, "out of the lava on a fast clock")
-            assertEquals(1, Bosses.gap(k.npc, p.location), "beside him: ${p.location} by ${k.npc.location}")
-        } finally { core.ServerConstants.TICK_MS = tickMs }
+            ps.forEach(::feed); var swam = false
+            n = 0
+            while (k.burning) { assertTrue(n++ < 20); TestUtils.advanceTicks(1, false); if (p.location == lava && q.location == lava) swam = true }
+            assertTrue(swam, "in it, the two of them")
+            TestUtils.advanceTicks(1, false)
+            println("kal'ger: burnt for ${ps.map(::lost)} in $n ticks")
+            for (e in ps) { assertTrue(lost(e) in 6 * 3..6 * 8, "${lost(e)}"); assertEquals(1, Bosses.gap(k.npc, e.location), "out beside him") }
+            // from afar, for 35 ticks
+            ps.forEach { k.at(it, 13, 7) }; k.npc.properties.combatPulse.stop(); k.done.clear()
+            n = 0
+            while (!k.burning) { assertTrue(n++ < 40); k.npc.properties.combatPulse.stop(); ps.forEach(::feed); TestUtils.advanceTicks(1, false) }
+            assertTrue(n >= 28, "$n"); free(k, ps)
+            // the throw is timed in client cycles, so on a 100 ms world it lands ticks later: seen on the dev world, the
+            // landing put the player back in the lava after he had been set beside him
+            val tickMs = core.ServerConstants.TICK_MS
+            try {
+                core.ServerConstants.TICK_MS = 100
+                TestUtils.advanceTicks(5, false); ps.forEach(::feed)
+                k.burn(); swam = false
+                repeat(40) { TestUtils.advanceTicks(1, false); if (p.location == lava) swam = true }
+                assertTrue(swam); assertFalse(k.burning); assertNotEquals(lava, p.location, "out of the lava on a fast clock")
+                assertEquals(1, Bosses.gap(k.npc, p.location), "beside him: ${p.location} by ${k.npc.location}")
+            } finally { core.ServerConstants.TICK_MS = tickMs }
+        }
+    }
+
+    @Test fun kal_ger_with_the_maul_steals_piety() = withKalGer("steal", mates = 1) { ps, _, k ->
+        val (p) = ps
+        p.skills.setStaticLevel(Skills.DEFENCE, 70); p.setAttribute(content.quest.kingsransom.KnightWaves.ATTR_DONE, true)
+        on(k, ps, 6); beside(k, p); k.npc.attack(p)
+        val attack = k.npc.skills.getLevel(Skills.ATTACK)
+        repeat(20) { feed(p); TestUtils.advanceTicks(1, false) }
+        assertFalse("Your god can't help you now!" in k.said); assertEquals(0, k.stolenUntil)
+        p.prayer.toggle(PrayerType.PIETY)
+        var n = 0; while (k.stolenUntil == 0) { assertTrue(n++ < 60); feed(p); TestUtils.advanceTicks(1, false) }
+        assertEquals("Your god can't help you now!", k.said.last()); assertTrue(p.prayer.get(PrayerType.PIETY), "the player's own still works")
+        assertEquals(attack * 120 / 100, k.npc.skills.getLevel(Skills.ATTACK))
+        p.prayer.reset(); repeat(KalGer.STEALS + 2) { feed(p); TestUtils.advanceTicks(1, false) }
+        assertEquals(attack, k.npc.skills.getLevel(Skills.ATTACK))
+    }
+
+    @Test fun kal_ger_s_last_blast_kills_nobody() = withKalGer("death", mates = 1) { ps, _, k ->
+        val (p, q) = ps
+        on(k, ps, 6); beside(k, p); k.at(q, 14, 7)
+        ps.forEach { it.skills.lifepoints = 99 }
+        k.npc.skills.lifepoints = 5; k.npc.impactHandler.handleImpact(p, 20, CombatStyle.MELEE)
+        TestUtils.advanceTicks(4, false)
+        assertEquals("IMPOSSIBLE!", k.said.last())
+        println("kal'ger: his blast leaves ${ps.map { it.skills.lifepoints }}")
+        assertTrue(p.skills.lifepoints in 1..10); assertTrue(q.skills.lifepoints == 99 || q.skills.lifepoints in 1..10)
+        repeat(15) { TestUtils.advanceTicks(1, false) }
+        assertFalse(k.npc.isActive); assertFalse(k.sphere!!.isActive); assertTrue(ps.all { it.skills.lifepoints > 0 })
+    }
+
+    @Test fun kal_ger_s_warped_sphere_carries_the_party_over_the_lava_and_back() {
+        for (turns in 0..3) withKalGer("sphere$turns", turns = turns, step = 3) { ps, d, k ->
+            val (p) = ps; val s = k.sphere!!
+            /** By each way of touching it; it lands them at ([x], [y]), unless he burns them first for staying past the lava. */
+            fun touch(x: Int, y: Int, how: Int): Boolean {
+                s.isWalks = false; s.walkingQueue.reset()
+                s.properties.teleportLocation = s.properties.spawnLocation; TestUtils.advanceTicks(2, false)
+                val at = s.location
+                val (dx, dy) = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1).first { (x, y) -> (-1..1).none { Bosses.blocked(at.transform(x * it, y * it, 0)) } }
+                feed(p); p.properties.teleportLocation = at.transform(dx, dy, 0); TestUtils.advanceTicks(1, false); feed(p)
+                when (how) {
+                    0 -> { p.walkingQueue.reset(); p.walkingQueue.addPath(at.x, at.y) } // onto it
+                    1 -> { s.walkingQueue.reset(); s.walkingQueue.addPath(at.x + 2 * dx, at.y + 2 * dy) } // it comes over them
+                    2 -> { p.walkingQueue.reset(); p.walkingQueue.addPath(at.x, at.y); s.walkingQueue.reset(); s.walkingQueue.addPath(at.x + dx, at.y + dy) } // past one another
+                    else -> { p.walkingQueue.reset(); p.walkingQueue.isRunning = true; p.walkingQueue.addPath(at.x - dx, at.y - dy) } // at a run
+                }
+                val to = d.map.tile(d.layout.boss, x, y); var n = 0
+                k.npc.properties.combatPulse.stop()
+                while (p.location != to) { if (k.burning) { free(k, ps); return false }; assertTrue(n++ < 10, "turned $turns, way $how: ${p.location} not $to"); TestUtils.advanceTicks(1, false) }
+                assertEquals(10, lost(p)); assertTrue(n >= 5, "turned $turns, way $how: after $n")
+                TestUtils.advanceTicks(2, false); return true
+            }
+            // while he is unarmed or has the longsword it does nothing
+            s.isWalks = false; s.walkingQueue.reset(); TestUtils.advanceTicks(1, false)
+            feed(p); p.properties.teleportLocation = s.location; TestUtils.advanceTicks(8, false); assertEquals(s.location, p.location); assertEquals(0, lost(p))
+            for ((f, to) in listOf(3 to (6 to 11), 4 to (10 to 4), 5 to (10 to 11), 6 to (10 to 4))) {
+                on(k, ps, f)
+                for (how in 0..3) { var tries = 0; while (!touch(to.first, to.second, how)) assertTrue(tries++ < 3) }
+            }
+        }
+    }
+
+    @Test fun kal_ger_fights_a_party_to_the_end_by_himself() {
+        for (turns in 0..3) withKalGer("whole$turns", mates = 2, turns = turns, step = 1) { ps, d, k ->
+            k.npc.isAggressive = true; k.sphere!!.isWalks = false // it would carry one of them over, and he burns the party for that
+            var n = 0
+            while (k.npc.skills.lifepoints > 0) {
+                assertTrue(n++ < 1500, "form ${k.form}, ${k.npc.skills.lifepoints} left, ${k.done}")
+                ps.forEach { if (it.skills.lifepoints < 50) feed(it) }
+                if (n % 4 == 0) { val p = ps[n / 4 % 3]; if (k.npc.isAttackable(p, CombatStyle.RANGE, false)) k.npc.impactHandler.handleImpact(p, 12, CombatStyle.RANGE) }
+                TestUtils.advanceTicks(1, false)
+                assertEquals(d.layout.boss, d.map.roomAt(k.npc.location))
+            }
+            println("kal'ger turned $turns: dead after $n ticks, ${k.done}")
+            assertEquals(6, k.form)
+            for (m in listOf(KalGer.Move.MELEE, KalGer.Move.STAFF, KalGer.Move.BOW)) assertTrue(k.done[m]!! >= 5, "$m ${k.done}")
+            assertNull(k.done[KalGer.Move.BURN], "he walks up to whoever does not come to him")
+        }
+    }
+
+    @Test fun kal_ger_s_animations_and_sounds_are_his_own() = withKalGer("own", step = 5) { ps, _, k ->
+        val blocks = listOf(14370, 14418, 14418, 14971, 14539, 14965)
+        for (f in 1..6) {
+            on(k, ps, f)
+            val def = k.npc.definition
+            assertEquals(Dg.seq(blocks[f - 1]), k.npc.properties.defenceAnimation.id); assertEquals(Dg.seq(14964), k.npc.properties.deathAnimation.id)
+            assertEquals("The leader and namesake of the Kal'Gerion.", def.examine)
+            assertNull(def.handlers["spell_id"]?.takeIf { it != -1 && it != 0 })
+        }
+        for (a in KalGer.SWINGS + listOf(14968, 14995, 14964)) assertTrue(MonsterSounds.voiced(Bosses.anim(a)), "$a")
+        assertEquals(listOf(14620, 14621, 14622), listOf(13493, 13494, 14539).map(Dg::seq)); assertEquals(listOf(3710, 3711), listOf(2435, 2437).map(Dg::spot))
+        assertTrue(k.npc.isPoisonImmune)
     }
 }

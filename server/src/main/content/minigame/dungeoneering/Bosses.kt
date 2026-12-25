@@ -75,8 +75,8 @@ object Bosses {
     /** The bosses whose own spot runs along a wall: they stand there all the same, on open floor. */
     val BY_WALL = setOf(Boss.GLUTTONOUS_BEHEMOTH, Boss.SAGITTARE)
 
-    /** The bosses whose own spot nobody can stand on, one over a pit, one in the wall: they stay there, or they would stand beside it. */
-    val OVER_PIT = setOf(Boss.SHADOW_FORGER_IHLAKHIZAN, Boss.STOMP)
+    /** The bosses whose own spot nobody can stand on, one over a pit, one in the wall, one past his lava: they stay there, or they would stand beside it. */
+    val OVER_PIT = setOf(Boss.SHADOW_FORGER_IHLAKHIZAN, Boss.STOMP, Boss.KALGER_THE_WARMONGER)
 
     fun fight(boss: Boss, npc: DungeonMonster): BossFight? = when (boss) {
         Boss.GLUTTONOUS_BEHEMOTH -> Behemoth(npc)

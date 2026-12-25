@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test
 /**
  * Every Dungeoneering boss, in its room turned each of the four ways, can be fought in melee: a tile beside it the party
  * walks to from the boss door, and a swing from there that lands. The Necrolord is the one a melee fighter can't reach
- * (2013's page: "behind a barrier of dead hands and cannot be attacked with melee"); Kal'Ger's party reaches his side by
- * the warped sphere, not on foot. The divine skinweaver is talked to, not fought: the skeletons of her horde are the fight.
+ * (2013's page: "behind a barrier of dead hands and cannot be attacked with melee"); Kal'Ger comes over his lava to
+ * the party first. The divine skinweaver is talked to, not fought: the skeletons of her horde are the fight.
  */
 class DungeonBossReachTest {
     companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners() } }
@@ -45,6 +45,10 @@ class DungeonBossReachTest {
             val npc = d.bossMonster!!
             npc.isAggressive = false
             npc.skills.setLevel(Skills.DEFENCE, 1)
+            (npc.fight as? KalGer)?.let { k -> // he hears his general out past his lava, then comes over
+                p.properties.teleportLocation = d.map.tile(room, 7, 2)
+                for (t in 0 until 50) { if (!k.busy) break; TestUtils.advanceTicks(1, false) }
+            }
             val door = d.front(room, Side.values().first { d.layout.neighbour(room, it) == d.layout.parent[room] })
             val s = npc.size(); val at = npc.location
             val beside = (0 until s).flatMap { i -> listOf(at.transform(-1, i, 0), at.transform(s, i, 0), at.transform(i, -1, 0), at.transform(i, s, 0)) }
@@ -56,7 +60,7 @@ class DungeonBossReachTest {
             }
             val reach = beside.filter { l ->
                 if (Bosses.blocked(l) || d.map.roomAt(l) != room) return@filter false
-                if (boss != Boss.KALGER_THE_WARMONGER && !Pathfinder.find(door, l).let { it.isSuccessful && !it.isMoveNear }) return@filter false
+                if (!Pathfinder.find(door, l).let { it.isSuccessful && !it.isMoveNear }) return@filter false
                 p.location = l
                 CombatSwingHandler.isProjectileClipped(p, npc, true) && MeleeSwingHandler.canMelee(p, npc, 1) &&
                     MeleeSwingHandler().canSwing(p, npc) != InteractionType.NO_INTERACT

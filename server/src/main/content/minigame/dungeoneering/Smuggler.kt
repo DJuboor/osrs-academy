@@ -108,7 +108,7 @@ object Smuggler {
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
      * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's,
-     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's, Blink's, the Warped Gulega's, Dreadnaut's, the Hope devourer's, World-gorger's, the runebound behemoth's and Yk'Lagor's in his words (the wiki's transcripts); no capture holds the others'.
+     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's, Blink's, the Warped Gulega's, Dreadnaut's, the Hope devourer's, World-gorger's, Kal'Ger's, the runebound behemoth's and Yk'Lagor's in his words (the wiki's transcripts).
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -169,6 +169,8 @@ object Smuggler {
                 "This doesn't apply to things from its own plane, so you'll find familiars are extremely effective against it."
             Boss.WORLD_GORGER_SHUKARHAZH -> "The World-gorger's strengths and weaknesses leak into the world about it. " +
                 "Destroying the eyes on the walls will change its defences to different combat styles; use this to your advantage."
+            Boss.KALGER_THE_WARMONGER -> "Kal'Ger the Warmonger possesses knowledge of how to forge great primal weaponry. He can fly around the room, changing weapons and attack styles; so, keep this in mind and change to new styles to defeat him quickly. " +
+                "If you use protect prayers too often he might enrage, so be careful how you use them. As weapons are his strength, wearing armour might be yours..."
             else -> null
         }
     }

@@ -18,10 +18,12 @@ import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
+import core.api.utils.PlayerCamera
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
+import core.game.system.config.ItemConfigParser
 import core.game.system.timer.impl.Frozen
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -1374,118 +1376,262 @@ class FamishedEye(npc: DungeonMonster, val style: CombatStyle, private val first
 }
 
 /**
- * Kal'Ger the Warmonger (wiki): damage to him is capped at 500. "NOW IT'S YOUR TURN!" and he leaps to the party and
- * fights in melee; hurt enough, he takes his weapons from the walls in turn, healing a little each time: his primal
- * longsword, his celestial staff across the room (magic), his primal 2h sword, his sagittarian shortbow (ranged) and,
- * last, his primal maul, with which he hits hardest and steals a player's Piety or Turmoil ("Your gods can't help
- * you now!"). His hits go through protection prayers in part; each one a prayer stops angers him, and at ten
- * ("ENOUGH!") he turns the prayer off and hits for nearly all a player's life points. A warped sphere across the lava
- * teleports players to his side. Left alone too long he shouts "You dare hide from me? BURN!" and throws everyone into
- * the lava; whoever stands under him is smashed by his leap; dying ("Impossible!") he strikes all near him for close to
- * their life points. The fan server's: his forms 15 ids apart; the fly tiles, the weapons' and the sphere's; healing
- * 15% at each weapon; his hits through prayer at 60% (30% with the 2h, whole once he has stolen an effect); the lava
- * pull after 35 ticks without a swing, six ticks of 33 to 87 and then beside him again; the smash on all within five
- * tiles; his death blow within eight, two ticks after. Ours: a weapon each sixth of his life points (theirs each fifth,
- * the maul at his death); the smash for 75% to 100% of his max hit; the death blow 70% to 95% of life points; anger
- * lost one a hit he lands on one not praying; the prayers off 3 ticks. 2011's life points are ten to our hitpoint, so
- * the cap is 50, the lava 3 to 8 a tick and the sphere's touch 10.
+ * Kal'Ger the Warmonger (floors 57 to 60), as Jagex's files of 2010 and 2011, two of Jagex's own pictures of 2010, the wiki of 2010 to 2012, Tip.It, RuneHQ
+ * and RSBandB have him. The Kal'Gerion's leader waits past his lava. One of his four generals reports to him, and is dismissed or struck
+ * dead, before he turns on the party: "Now it's your turn!", and he flies over.
+ * - He fights bare-handed, with a longsword, a staff, a two-handed sword, a shortbow and a maul, in that order, each taken off its wall (Jagex has fifteen
+ *   levels of each, 15 ids apart): the melee ones by the way in, the staff and the bow past the lava. Nothing hurts him from when he
+ *   lets one go till he has the next. Before the maul he heals a little.
+ * - No hit does more than 50 (2011's 500). In melee he is weak to magic and crushing blows, with the staff to arrows and stabs, with the bow to blades (Jagex's
+ *   parameters 5 to 9). Four ticks between his attacks, three with the maul (parameter 14).
+ * - The staff's orbs and the bow's arrows fly at everyone in the room, over the lava too (both pictures); his melee is for one. The maul takes up to 99,
+ *   whatever his level.
+ * - A prayer against him only softens a hit, and so does good armour, the best of it as much as a prayer. Each attack a prayer
+ *   softens angers him, each hit on someone without one calms him: at eight he growls, at ten ("ENOUGH!") that prayer is out and its owner is left with one life point.
+ * - Whoever stands under him in melee has him leap up and come down on all about him.
+ * - Someone still past the lava when he is back for melee, and he throws the whole party into it ("You dare hide from me? BURN!"), Yk'Lagor's drag.
+ * - With the maul he takes up the Piety or Turmoil of whoever he hits ("Your god can't help you now!").
+ * - "IMPOSSIBLE!": his last blast nearly kills all about him.
+ * - A warped sphere on the party's side of the lava carries who touches it across, for ten life points, while he has the staff; and on to him and back from then on.
+ * A fan server's (634): a fifth of his life points a weapon, the bow to the end of them, and 15% healed; where he flies; what gets through a prayer (60%, 30% of the
+ * two-handed sword); six ticks in the lava at 3 to 8 each; the drag too after 35 ticks without an attack; five tiles for his stomp, eight for his blast; the sphere's places.
+ * Ours: his highest hits between levels ([MELEE], [BOW], [STAFF]); how long his general talks, and that he comes as often with good news as with bad; ten ticks to get back over
+ * the lava; eight without a protection prayer (Dreadnaut's); 25 with another's Piety, a fifth on his Attack and Defence; and that armour counts by its tier, five pieces alike.
  */
 class KalGer(npc: DungeonMonster) : BossFight(npc) {
-    private val forms: List<CombatSwingHandler> = listOf(
-        MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14392))),
-        MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14416))),
-        MultiSwingHandler(SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14996), Bosses.gfx(2874), Bosses.gfx(2873), Bosses.shot(2875))),
-        MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14450))),
-        MultiSwingHandler(SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(14537), Bosses.gfx(2885), null, Bosses.shot(2886))),
-        MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14963))),
-    )
-    override val handler: CombatSwingHandler get() = forms[form - 1]
-    private val step = ((Dg.id634(npc.id) ?: FIRST) - FIRST) % 15
-    /** 1 unarmed, then longsword, staff, 2h sword, shortbow, maul. */
-    var form = 1; private set
-    /** The form he is taking up and the ticks into it, or -1. */
-    private var next = 1
-    var swap = 0; private set
-    private var idle = 0
-    var pull = 0; private set
-    private val pulled = ArrayList<Player>()
+    enum class Move { MELEE, STAFF, BOW, STOMP, BURN }
+
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    private val step = OccultBosses.step(npc.id, FIRST)
+
+    /** What has been said of late, his general's words too. */
+    val said = ArrayDeque<String>()
+    private fun say(who: DungeonMonster, words: String) { who.sendChat(words); said += words; if (said.size > 9) said.removeFirst() }
+
+    /** 1 unarmed, then longsword, staff, two-handed sword, shortbow, maul; 0 while he hears his general. */
+    var form = 0; private set
+    private val style: CombatStyle get() = when (form) { 3 -> CombatStyle.MAGIC; 5 -> CombatStyle.RANGE; else -> CombatStyle.MELEE }
+    private val melee: Boolean get() = style == CombatStyle.MELEE
+    /** His most as he is now. */
+    val most: Int get() = when (form) { 3 -> STAFF[step]; 5 -> BOW[step]; 6 -> MAUL; else -> MELEE[step] }
+
+    /** With his general, or between two weapons: he fights nobody, and nothing hurts him. */
+    var busy = true; private set
+    /** The weapon he is after. */
+    private var walking = false
+    /** "Now it's your turn!" waits for someone to hear it. */
+    private var waits = false
+    var general: DungeonMonster? = null; private set
+
+    /** Throwing the party into his lava. */
+    var burning = false; private set
+    private val thrown = ArrayList<Player>()
+    /** When he took this weapon up, when he last attacked, and when he next may. */
+    private var since = 0
+    private var attackedAt = 0
+    private var readyAt = 0
+    private var foe: Player? = null
+
     var anger = 0; private set
-    var stolen = false; private set
+    /** Whose protection prayers are off, and till when. */
+    val noProtection = HashMap<Player, Int>()
+    /** Till when he has another's Piety or Turmoil. */
+    var stolenUntil = 0; private set
+
     var sphere: DungeonMonster? = null; private set
-    private val noPrayer = HashMap<Player, Int>()
+    private var sphereAt: Location? = null
+    private val stoodAt = HashMap<Player, Location>()
+    /** Whom the sphere has, on their way over. */
+    private val sent = HashSet<Player>()
+    private val shaken = HashSet<Player>()
+
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14392))) {
+        /** With staff or bow he reaches his whole room from where he stands. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? = when {
+            busy || burning || dungeon.map.roomAt(victim.location) != npc.room -> InteractionType.NO_INTERACT
+            melee -> CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            else -> isAttackable(entity, victim)
+        }
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val now = getWorldTicks()
+            if (now < readyAt || busy || burning) return -1
+            keepProtectionOff(now)
+            val under = OccultBosses.under(this@KalGer)
+            npc.properties.combatPulse.setCombatFlags(victim)
+            when {
+                melee && under.isNotEmpty() -> stomp()
+                victim !is Player -> return -1
+                melee -> strike(victim)
+                else -> volley()
+            }
+            return -1 // in a swing's place
+        }
+    }
 
     override fun spawned() {
-        npc.sendChat("NOW IT'S YOUR TURN!")
+        npc.isWalks = false
+        npc.aggressiveHandler?.radius = 16 // his whole room
+        npc.faceLocation(sized(GENERAL_AT).transform(2, 2, 0))
         sphere = DungeonMonster(Dg.npc634(SPHERE), dungeon.map.tile(npc.room, 11, 12), dungeon, npc.room).also {
+            it.summoned = true
             it.init(); it.setAggressive(false); it.setWalkRadius(5)
         }
+        hearGeneral(Report.values().random(), RandomFunction.random(2) == 0)
+    }
+
+    private fun sized(at: Pair<Int, Int>, size: Int = npc.size()) = WarpedBosses.sized(this, at.first, at.second, size)
+
+    /** [who] comes, says how it stands on his floors, and goes as he came, or never. */
+    fun hearGeneral(who: Report, safe: Boolean) {
+        due.clear()
+        general?.clear()
+        val id = Dg.npc634(who.npc)
+        val g = DungeonMonster(id, sized(GENERAL_AT, core.cache.def.impl.NPCDefinition.forId(id).size), dungeon, npc.room).also {
+            it.summoned = true
+            it.fight = object : BossFight(it) { override fun attackable(by: Entity, message: Boolean) = false }
+            it.init()
+            it.isAggressive = false; it.isWalks = false; it.setNeverWalks(true)
+            it.skills.setStaticLevel(Skills.HITPOINTS, GENERAL_LIFE); it.skills.lifepoints = GENERAL_LIFE
+            it.faceLocation(npc.centerLocation)
+            it.animator.forceAnimation(Bosses.anim(14969))
+        }
+        general = g
+        after(3) { say(g, "You summoned me, Master?") }
+        after(6) { say(npc, "What news from your watch?") }
+        after(10) { say(g, if (safe) who.safe else who.lost) }
+        after(14) { say(npc, if (safe) who.dismissed else who.doomed) }
+        if (safe) {
+            after(17) { g.animator.forceAnimation(Bosses.anim(14968)) }
+            after(18) { g.clear() }
+        } else {
+            after(15) { act(14390); npc.graphics(Bosses.gfx(2768)); g.graphics(Bosses.gfx(2767)) }
+            after(17) { g.impactHandler.manualHit(npc, GENERAL_LIFE, HitsplatType.NORMAL) }
+        }
+        after(20) { general = null; waits = true }
+    }
+
+    override fun attackable(by: Entity, message: Boolean): Boolean {
+        if (busy && message && by is Player) sendMessage(by, "You can't attack him now.")
+        return !busy
     }
 
     override fun hit(state: BattleState) {
-        if (swap >= 0) { state.neutralizeHits(); return }
-        if (state.estimatedHit > CAP) state.estimatedHit = CAP
-        if (state.secondaryHit > CAP) state.secondaryHit = CAP
-        if (form == 6) return
-        val at = npc.skills.maximumLifepoints * (6 - form) / 6
-        val lp = npc.skills.lifepoints
-        if (lp - state.estimatedHit - maxOf(0, state.secondaryHit) >= at) return
-        state.estimatedHit = maxOf(0, lp - at); state.secondaryHit = -1
-        next = form + 1; swap = 0
+        if (busy) { state.neutralizeHits(); return }
+        if (state.estimatedHit > 0) state.estimatedHit = felt(state.estimatedHit)
+        if (state.secondaryHit > 0) state.secondaryHit = felt(state.secondaryHit)
     }
 
-    override fun formatHit(state: BattleState, hit: Double): Double {
-        idle = 0
-        val p = state.victim as? Player ?: return hit
-        val style = state.style ?: return hit
-        if (!p.hasProtectionPrayer(style)) { if (hit > 0 && anger > 0) anger--; return hit }
-        val kept = if (style == CombatStyle.MELEE && stolen) 1.0 else if (style == CombatStyle.MELEE && form == 4) 0.3 else 0.6
-        anger++
-        if (anger == 8) npc.sendChat("GRRRR!")
-        if (anger >= 10) {
-            anger = 0
-            npc.sendChat("ENOUGH!")
-            sendMessage(p, "You have been injured and cannot use protective prayers.")
-            noPrayer[p] = getWorldTicks() + 3
-            return maxOf(0, p.skills.lifepoints - 1).toDouble()
-        }
-        return state.estimatedHit * kept
+    /** His life points as he puts this weapon down for the next. */
+    private fun line() = if (form == 6) 0 else maxOf(1, npc.skills.maximumLifepoints * (5 - form) / 5)
+    /** What of [hit] he takes: 50 at most, and down to this weapon's end; short of it while his lava burns, so that he sees that through. */
+    private fun felt(hit: Int) = minOf(hit, CAP, npc.skills.lifepoints - line() - if (burning) 1 else 0).coerceAtLeast(0)
+
+    override fun takes(hit: Int, state: BattleState?): Int {
+        if (busy) return 0
+        val taken = felt(hit)
+        if (form < 6 && npc.skills.lifepoints - taken <= line()) takeUp(form + 1)
+        return taken
     }
 
     override fun tick(): Boolean {
-        FurnishedBosses.keepPrayersOff(noPrayer)
-        sphereStep()
-        if (swap >= 0) { if (party().isNotEmpty()) swapStep(); stopFighting(); return true }
-        if (pull > 0) { pullStep(); return true }
-        if (form != 3 && form != 5 && OccultBosses.under(this).isNotEmpty() && getWorldTicks() % 4 == 0) { smash(); return true }
-        if (npc.inCombat() || party().isNotEmpty()) if (++idle >= 35) startPull()
+        val now = getWorldTicks()
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts.toSet())
+        acts.forEach { it.second() }
+        keepProtectionOff(now)
+        sphere()
+        if (waits && party().isNotEmpty()) {
+            waits = false
+            say(npc, "Now it's your turn!")
+            takeUp(1)
+        }
+        if (busy || burning) {
+            stopFighting()
+            if (!walking) npc.walkingQueue.reset()
+            return true
+        }
+        val t = target()
+        if (t != null) foe = t else if (npc.isAggressive) nextFoe()?.let { npc.attack(it) }
+        if (melee && now >= readyAt && OccultBosses.under(this).isNotEmpty()) stomp()
+        if (party().isEmpty()) attackedAt = now
+        else if (now - attackedAt >= PATIENCE || melee && form > 3 && now - since >= GRACE && party().any { past(it.location) && it !in sent }) { burn(); return true }
         return false
     }
 
-    private fun swapStep() {
-        when (++swap) {
-            1 -> { if (next > 1) heal(npc, npc.skills.maximumLifepoints * 15 / 100); animate(npc, Bosses.anim(14995)); npc.graphics(Bosses.gfx(2870)) }
-            3 -> FLY[next - 1]?.let { (x, y) -> npc.properties.teleportLocation = WarpedBosses.sized(this, x, y) }
-            5 -> if (next == 1) swap = 12 else weapon()?.let { forceWalk(npc, it.location, "smart") }
-            7 -> { weapon()?.let { npc.faceLocation(it.location) }; animate(npc, Bosses.anim(15027)) }
-            9 -> animate(npc, Bosses.anim(14922 + next))
-            10 -> {
-                weapon()?.let { SceneryBuilder.remove(it) }
-                npc.transformWithHpCarryover(Dg.npc634(FIRST + 15 * (next - 1) + step))
-                form = next
-            }
-            13 -> {
-                swap = -1; idle = 0
-                if (form == 6) steal()
-                sphereTo(form - 1)
-                if (npc.isAggressive) party().randomOrNull()?.let { npc.attack(it) }
-            }
+    /** Whom he goes on with, or anyone he can get at. */
+    private fun nextFoe(): Player? = foe?.takeIf { it in party() && (!melee || !past(it.location)) }
+        ?: party().filter { !melee || !past(it.location) }.randomOrNull()
+
+    /** Whether [l] is past the lava from the way in. */
+    fun past(l: Location): Boolean = (10..15).any { y -> (0..15).any { x -> dungeon.map.tile(npc.room, x, y) == l } }
+
+    /** Lets go of what he holds for form [f]'s weapon: over the lava for it, or beside him on its wall. */
+    private fun takeUp(f: Int) {
+        busy = true
+        due.clear()
+        settle()
+        stopFighting(); npc.walkingQueue.reset()
+        val over = FLY[f - 1] ?: run { after(1) { fetch(f) }; return }
+        val at = sized(over)
+        npc.faceLocation(at.transform(2, 2, 0))
+        act(14995); npc.graphics(Bosses.gfx(2870))
+        after(FLIES / 2) { npc.properties.teleportLocation = at }
+        after(FLIES) {
+            if (f == 6) heal(npc, npc.skills.maximumLifepoints * HEALS / 100)
+            if (f == 1) fight(1) else fetch(f)
         }
     }
 
-    /** The weapon he goes for, on its wall. */
-    fun weapon(): Scenery? = weaponOf(next)
+    /** Up to form [f]'s weapon, what he held gone, and it in his hand. */
+    private fun fetch(f: Int, tries: Int = 0) {
+        val to = sized(STANDS[f - 1]!!)
+        if (npc.location != to) {
+            walking = true
+            // straight there: the racks across the lava stand in his way, and he leans over them
+            if (tries == 0) { npc.walkingQueue.reset(); npc.walkingQueue.addPath(to.x, to.y) } else if (tries > 8) npc.properties.teleportLocation = to
+            after(1) { fetch(f, tries + 1) }
+            return
+        }
+        walking = false
+        val weapon = weaponOf(f)
+        weapon?.let { w -> npc.faceLocation(dungeon.map.tile(npc.room, FACES[f - 1]!!.first, FACES[f - 1]!!.second).takeIf { w.isActive } ?: w.location) }
+        var wait = 1
+        if (form > 1) { after(1) { act(15027) }; wait = 4 }
+        after(wait) {
+            become(f)
+            act(TAKES[f - 1]!!)
+        }
+        after(wait + 1) { weapon?.let { SceneryBuilder.remove(it) } }
+        after(wait + 5) { fight(f) }
+    }
 
-    /** Form [f]'s weapon where it stands in the room, if still there (by id: other locs share its tile). */
+    /** To form [f]'s body, his life points and his manners kept. */
+    private fun become(f: Int) {
+        val aggressive = npc.isAggressive; val sight = npc.aggressiveHandler
+        npc.transformWithHpCarryover(Dg.npc634(FIRST + 15 * (f - 1) + step))
+        npc.isAggressive = aggressive; npc.aggressiveHandler = sight
+        npc.isWalks = false
+    }
+
+    private fun fight(f: Int) {
+        form = f; busy = false
+        val now = getWorldTicks()
+        since = now; attackedAt = now; readyAt = now
+        ORB[f - 1]?.let { (x, y) ->
+            val l = dungeon.map.tile(npc.room, x, y)
+            sphere?.let { it.properties.spawnLocation = l; it.properties.teleportLocation = l }
+            sphereAt = null; stoodAt.clear()
+        }
+        if (npc.isAggressive) nextFoe()?.let { npc.attack(it) }
+    }
+
+    /** Form [f]'s weapon where it hangs, while it does (by id: other locs share its tile). */
     fun weaponOf(f: Int): Scenery? {
         val id = WEAPONS[f - 1]?.let { Dg.loc(it) } ?: return null
         val b = dungeon.map.roomBase(npc.room)
@@ -1494,98 +1640,271 @@ class KalGer(npc: DungeonMonster) : BossFight(npc) {
         } }
     }
 
-    private fun steal() {
-        npc.sendChat("Your gods can't help you now!")
-        for (p in party()) {
-            val piety = p.prayer.get(PrayerType.PIETY)
-            if (!piety && !p.prayer.get(PrayerType.TURMOIL)) continue
-            sendMessage(p, "The Warmonger steals your ${if (piety) "Piety" else "Turmoil"} effects!")
-            stolen = true
+    /** 634's animation [id], that his blocks do not cut short. */
+    private fun act(id: Int) = npc.animator.forceAnimation(Animation(Dg.seq(id), Animator.Priority.HIGH))
+
+    private fun did(move: Move) {
+        done.merge(move, 1, Int::plus)
+        val now = getWorldTicks()
+        attackedAt = now; readyAt = now + npc.properties.attackSpeed
+        npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+    }
+
+    private fun roll(p: Player) = if (style.swingHandler.isAccurateImpact(npc, p, style)) CombatSwingHandler.rollHit(most) else 0
+
+    /** What a prayer against [style] or the armour on [p] leaves of [hit]. */
+    private fun softened(p: Player, style: CombatStyle, hit: Int): Int {
+        val prayed = p.hasProtectionPrayer(style)
+        // the two-handed sword's a Deflect curse turns, but nothing of it comes back to him
+        if (prayed) AncientCurses.deflect(p, npc, style, if (form == 4) 0 else hit)
+        val through = if (!prayed) 100 else if (form == 4) THROUGH_SWORD else THROUGH
+        return hit * minOf(through, 100 - (100 - THROUGH) * armour(p) / 100) / 100
+    }
+
+    private fun strike(t: Player) {
+        did(Move.MELEE)
+        val f = form
+        act(SWINGS[f - 1])
+        val hits = mapOf(t to roll(t))
+        val struck = provoked(hits, CombatStyle.MELEE)
+        after(1) {
+            for ((p, hit) in struck) if (p in party()) {
+                p.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE)
+                if (f == 6 && hit > 0) steal(p)
+            }
         }
     }
 
-    fun startPull() {
-        idle = 0; pull = 1
-        npc.sendChat("You dare hide from me? BURN!")
-        animate(npc, Bosses.anim(14996))
-        stopFighting()
+    /** With staff or bow: at everyone. */
+    private fun volley() {
+        val style = style
+        val staff = style == CombatStyle.MAGIC
+        did(if (staff) Move.STAFF else Move.BOW)
+        act(SWINGS[form - 1])
+        npc.graphics(Bosses.gfx(if (staff) 2874 else 2885))
+        val struck = provoked(party().associateWith { roll(it) }, style)
+        for ((p, hit) in struck) {
+            // the orb leaves the staff and the arrow the bow as 2874 and 2885 end, from where they end
+            val leaves = if (staff) 36 else 51
+            val lands = leaves + 10 + 5 * Bosses.gap(npc, p.location)
+            Projectile.create(npc, p, if (staff) ORB_OF_HIS else Dg.spot(2886), if (staff) 78 else 75, 30, leaves, lands, if (staff) 5 else 2).send()
+            after(maxOf(1, cyclesToTicks(lands))) {
+                if (p !in party()) return@after
+                if (staff) p.graphics(Graphics(BURST_OF_HIS, 60))
+                p.impactHandler.handleImpact(npc, hit, style)
+            }
+        }
     }
 
-    private fun pullStep() {
-        // the throw is timed in client cycles: it lands later in ticks on a fast clock (step 5 at 600 ms, 15 at 100 ms),
-        // and the burn and the release beside him wait for it, or its landing put them back in the lava
-        val land = 3 + cyclesToTicks(THROW)
-        when (++pull) {
-            2 -> {
-                pulled.clear(); pulled += party()
-                val lava = dungeon.map.tile(npc.room, 9, 8)
-                for (p in pulled) {
-                    forceMove(p, p.location, lava, 0, THROW, null, Dg.seq(14388))
-                    registerTimer(p, spawnTimer<Frozen>(land + 3, true))
+    /** One attack of his at [hits]' players, as they take it, and what their prayers do to his temper. */
+    private fun provoked(hits: Map<Player, Int>, style: CombatStyle): Map<Player, Int> {
+        val praying = hits.keys.filter { it.hasProtectionPrayer(style) }
+        var enough: Player? = null
+        if (praying.isNotEmpty()) {
+            anger++
+            if (anger == GROWLS) say(npc, "GRRRR!")
+            if (anger >= ENOUGH) {
+                anger = 0
+                say(npc, "ENOUGH!")
+                enough = praying.random().also {
+                    noProtection[it] = getWorldTicks() + NO_PROTECTION
+                    keepProtectionOff(getWorldTicks())
+                    sendMessage(it, INJURED.format(if (AncientCurses.isCursing(it)) "deflect curses" else "protection prayers"))
                 }
             }
-            in land until land + 6 -> for (p in pulled) if (p.isActive && dungeon.map.roomAt(p.location) == npc.room) {
+        } else if (anger > 0 && hits.values.any { it > 0 }) anger--
+        return hits.mapValues { (p, hit) -> if (p === enough) p.skills.lifepoints - 1 else softened(p, style, hit) }
+    }
+
+    private fun keepProtectionOff(now: Int) {
+        noProtection.values.removeIf { now >= it }
+        for (p in noProtection.keys) Ballak.PROTECTION.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }.forEach { p.prayer.toggle(it) }
+    }
+
+    /** Up, and down on whoever is under him and all about. */
+    private fun stomp() {
+        did(Move.STOMP)
+        act(14968); npc.graphics(Bosses.gfx(2867))
+        after(2) {
+            shake(1)
+            val c = npc.centerLocation; val most = maxOf(STOMP_LEAST, MELEE[step])
+            for (p in party()) if (AbandonedBosses.near(p.location, c, STOMPS)) p.impactHandler.manualHit(npc, RandomFunction.random(STOMP_LEAST, most + 1), HitsplatType.NORMAL)
+        }
+    }
+
+    private fun shake(ticks: Int) {
+        for (p in party()) { shaken += p; PlayerCamera(p).shake(0, 2, 1, 10, 120) }
+        after(ticks, ::settle)
+    }
+    private fun settle() { shaken.forEach { PlayerCamera(it).reset() }; shaken.clear() }
+
+    /** The maul has hurt [p]: their Piety or Turmoil is his as well for a while. Theirs still works. */
+    private fun steal(p: Player) {
+        val now = getWorldTicks()
+        val turmoil = p.prayer.get(PrayerType.TURMOIL)
+        if (now < stolenUntil || !turmoil && !p.prayer.get(PrayerType.PIETY)) return
+        stolenUntil = now + STEALS
+        say(npc, "Your god can't help you now!")
+        sendMessage(p, "The Warmonger steals your ${if (turmoil) "Turmoil" else "Piety"} effects!")
+        for (s in listOf(Skills.ATTACK, Skills.DEFENCE)) npc.skills.getStaticLevel(s).let { npc.skills.setLevel(s, it * 120 / 100) }
+        after(STEALS) { for (s in listOf(Skills.ATTACK, Skills.DEFENCE)) npc.skills.setLevel(s, npc.skills.getStaticLevel(s)) }
+    }
+
+    /** Everyone into the lava, wherever they are, and out beside him. */
+    fun burn() {
+        done.merge(Move.BURN, 1, Int::plus)
+        burning = true
+        stopFighting(); npc.walkingQueue.reset()
+        say(npc, "You dare hide from me? BURN!")
+        act(14390); npc.graphics(Bosses.gfx(2768))
+        heal(npc, npc.skills.maximumLifepoints * BURN_HEALS / 100)
+        val lava = dungeon.map.tile(npc.room, 9, 8)
+        // the throw is timed in client cycles: it lands later in ticks on a fast clock, and the burn and the way out wait for it
+        val land = 2 + cyclesToTicks(THROW)
+        after(1) {
+            sent.clear()
+            for (p in party()) {
+                thrown += p
+                p.pulseManager.clear(); p.walkingQueue.reset()
+                p.graphics(Bosses.gfx(2767))
+                forceMove(p, p.location, lava, 0, THROW, null, Dg.seq(14388))
+                registerTimer(p, spawnTimer<Frozen>(land + BURNS + 1, true))
+            }
+        }
+        for (n in 1..BURNS) after(land + n) {
+            for (p in thrown) if (p in party()) {
                 if (RandomFunction.random(5) == 0) p.sendChat("Ow!")
-                if (pull == land + 4) animate(npc, Bosses.anim(14996))
                 p.impactHandler.manualHit(npc, RandomFunction.random(3, 9), HitsplatType.NORMAL)
             }
-            land + 6 -> {
-                val by = FurnishedBosses.free(this).filter { Bosses.gap(npc, it) == 1 }
-                for (p in pulled) if (p.isActive) by.randomOrNull()?.let { p.properties.teleportLocation = it }
-                pulled.clear(); pull = 0
-                if (npc.isAggressive) party().randomOrNull()?.let { npc.attack(it) }
+        }
+        after(land + BURNS + 1) {
+            val by = FurnishedBosses.free(this).filter { Bosses.gap(npc, it) == 1 }
+            for (p in thrown) if (p in party()) by.randomOrNull()?.let { animate(p, Dg.seq(14388), true); p.properties.teleportLocation = it }
+            thrown.clear(); burning = false
+            val now = getWorldTicks()
+            since = now; attackedAt = now; readyAt = now + 2
+            if (npc.isAggressive) party().randomOrNull()?.let { npc.attack(it) }
+        }
+    }
+
+    /** The sphere takes whoever steps on it, or it passes over, across the lava. */
+    private fun sphere() {
+        val s = sphere?.takeIf { it.isActive } ?: return
+        val was = sphereAt; sphereAt = s.location
+        val (x, y) = SENDS.getOrNull(form - 1)?.takeIf { !busy && !burning && getWorldTicks() - since > 1 } ?: return stoodAt.clear() // it is still on its way to its new place at first
+        for (p in party()) {
+            val from = stoodAt.put(p, p.location)
+            val crossed = was != null && from != null && (p.location == was && from == s.location ||
+                from.getDistance(p.location) <= 3 && was == s.location && from.x + p.location.x == 2 * s.location.x && from.y + p.location.y == 2 * s.location.y)
+            if (p in sent || p.location != s.location && !crossed) continue
+            sent += p
+            p.pulseManager.clear(); p.walkingQueue.reset()
+            p.lock(SPHERE_TAKES)
+            p.impactHandler.manualHit(s, 10, HitsplatType.NORMAL)
+            animate(p, Dg.seq(13493), true); p.graphics(Bosses.gfx(2437))
+            runWorldTask(SPHERE_TAKES - 1) {
+                if (p !in sent || p !in party()) { sent.remove(p); return@runWorldTask }
+                p.properties.teleportLocation = dungeon.map.tile(npc.room, x, y)
+                animate(p, Dg.seq(13494), true); p.graphics(Bosses.gfx(2435))
+                runWorldTask(2) { sent.remove(p) } // there by then
             }
         }
     }
 
-    private fun smash() {
-        animate(npc, Bosses.anim(14968)); npc.graphics(Bosses.gfx(2867))
+    override fun left(p: Player) { noProtection.remove(p); sent.remove(p); stoodAt.remove(p); if (shaken.remove(p)) PlayerCamera(p).reset() }
+
+    override fun dying() {
+        due.clear(); noProtection.clear(); sent.clear(); settle()
+        say(npc, "IMPOSSIBLE!")
+        npc.graphics(Bosses.gfx(2754))
         val c = npc.centerLocation
-        for (p in party()) if (AbandonedBosses.near(p.location, c, 5)) p.impactHandler.manualHit(npc, WarpedBosses.share(max(CombatStyle.MELEE, p), 75, 100), HitsplatType.NORMAL)
-    }
-
-    /** The sphere at its tile for [stage] (the form he took, less one): it sends who touches it to the tiles past the lava. */
-    private fun sphereTo(stage: Int) {
-        val s = sphere ?: return
-        val (x, y) = ORB[stage] ?: return
-        val l = dungeon.map.tile(npc.room, x, y)
-        s.properties.spawnLocation = l
-        s.properties.teleportLocation = l
-    }
-
-    private fun sphereStep() {
-        val s = sphere?.takeIf { it.isActive } ?: return
-        val (x, y) = SENDS[form - 1]?.takeIf { swap < 0 } ?: return
-        for (p in party()) if (p.location == s.location) {
-            p.impactHandler.manualHit(s, 10, HitsplatType.NORMAL)
-            p.graphics(Bosses.gfx(2870))
-            p.properties.teleportLocation = dungeon.map.tile(npc.room, x, y)
+        runWorldTask(2) {
+            for (p in party()) if (AbandonedBosses.near(p.location, c, BLASTS))
+                p.impactHandler.manualHit(npc, minOf(p.skills.lifepoints - 1, WarpedBosses.share(p.skills.lifepoints, 90, 100)), HitsplatType.NORMAL)
         }
     }
 
     override fun died() {
+        due.clear()
         sphere?.takeIf { it.isActive }?.let { poofClear(it) }
-        npc.sendChat("Impossible!")
-        npc.graphics(Bosses.gfx(2754))
-        val c = npc.centerLocation
-        for (p in party()) runWorldTask(2) {
-            if (p.isActive && AbandonedBosses.near(p.location, c, 8)) p.impactHandler.manualHit(npc, WarpedBosses.share(p.skills.lifepoints, 70, 95), HitsplatType.NORMAL)
-        }
+        general?.takeIf { it.isActive }?.clear()
+    }
+
+    /** His generals (634's npcs, that only he has), each with their floors' news and his answer to it. */
+    enum class Report(val npc: Int, val safe: String, val dismissed: String, val lost: String, val doomed: String) {
+        TOKASH(12843, "The frozen sectors are safe, Master.", "Acceptable, begone!", "Bad news, some invaders passed our sentries.", "PATHETIC!"),
+        HARLAKK(12844, "The furnished areas have not been breached.", "Acceptable. Continue.", "Master, I was defeated.", "YOU DARE FAIL ME?"),
+        BALLAK(12845, "The abandoned floors remain ours, Master.", "Remain vigilant.", "A group slipped past me.", "YOU ARE A DISGRACE!"),
+        YKLAGOR(12846, "The occult floors remain strong, Master.", "Good. Continue.", "We've been infiltrated, Master.", "UNACCEPTABLE!"),
     }
 
     companion object {
+        /** 634's first of his ninety, and his sphere. */
         const val FIRST = 12752
         const val SPHERE = 12842
         const val CAP = 50
-        /** The throw into the lava, in client cycles. */
+        /** The maul's most, at any level (the wiki: 990 of the old life points, 2010-11 to 2012-06). */
+        const val MAUL = 99
+        /**
+         * His most in melee, with the bow and with the staff by level step (168 to 792), a tenth of 2010's: "732+ melee 670+ mage and range" (2010-11-07) at the top, and
+         * below it the old game's formula with Jagex's strength bonuses (npc parameters 641, 643 and 965).
+         */
+        val MELEE = listOf(16, 19, 22, 26, 29, 33, 36, 40, 45, 49, 53, 58, 63, 68, 73)
+        val BOW = listOf(15, 18, 20, 23, 27, 30, 33, 37, 41, 45, 49, 53, 58, 62, 67)
+        val STAFF = listOf(13, 15, 18, 21, 24, 28, 31, 35, 39, 43, 48, 52, 57, 62, 67)
+
+        /** Where his general stands, by the way in. */
+        private val GENERAL_AT = 6 to 3
+        private const val GENERAL_LIFE = 99
+        /** As long as 14995, his flight, lasts. */
+        const val FLIES = 11
+        const val HEALS = 15
+        /** Where he flies to take each form (null: he is there), where he takes its weapon, and the tile of the wall he faces for it. */
+        private val FLY = listOf(4 to 2, null, 10 to 10, 10 to 2, 5 to 10, 5 to 3)
+        private val STANDS = listOf(null, 2 to 2, 8 to 10, 10 to 2, 3 to 10, 2 to 2)
+        private val FACES = listOf(null, 4 to 1, 10 to 15, 12 to 1, 5 to 15, 1 to 4)
+        /** Each form's weapon on the walls (634's locs), his grasp of it (Jagex's names: 14928 stab, 14925 magic, 14927 slash, 14926 range, 14924 crush), and his blows with it. */
+        private val WEAPONS = listOf(null, 56057, 56054, 56056, 56055, 56053)
+        val TAKES = listOf(null, 14928, 14925, 14927, 14926, 14924)
+        val SWINGS = listOf(14392, 14416, 14996, 14450, 14537, 14963)
+        /** The cache tool's KALGER_SPOTS: the staff's orb and its burst. */
+        const val ORB_OF_HIS = 3718
+        const val BURST_OF_HIS = 3719
+
+        /** What of a hundred gets through a prayer, or the best armour, and through a prayer against the two-handed sword. */
+        const val THROUGH = 60
+        const val THROUGH_SWORD = 30
+        const val GROWLS = 8
+        const val ENOUGH = 10
+        const val NO_PROTECTION = 8
+        private const val INJURED = "You've been injured and can't use %s!"
+        const val STEALS = 25
+
+        /** "300+" of the old life points (the wiki, 2012-03). */
+        const val STOMP_LEAST = 30
+        const val STOMPS = 5
+        const val BLASTS = 8
+
+        /** Ticks he lets someone stay past the lava, and without an attack. */
+        const val GRACE = 10
+        const val PATIENCE = 35
+        /** The throw into the lava, in client cycles, and the ticks in it. */
         const val THROW = 60
-        /** Where he flies to take each form (null: he stays). */
-        val FLY = listOf(4 to 2, null, 10 to 10, 10 to 2, 5 to 10, 5 to 3)
-        /** Each form's weapon on the walls (634's): none, longsword, staff, 2h sword, shortbow, maul. */
-        val WEAPONS = listOf(null, 56057, 56054, 56056, 56055, 56053)
-        /** The sphere's tile and where it sends a player, each form (null: it waits). */
-        val ORB = listOf(null, null, 13 to 4, 11 to 12, 3 to 4, 3 to 12)
-        val SENDS = listOf(null, null, 6 to 11, 10 to 4, 10 to 11, 10 to 4)
+        const val BURNS = 6
+        /** Percent of his life points the burning gives him (Tip.It, 2010-11: "about 20%"). */
+        const val BURN_HEALS = 20
+
+        /** The sphere's tile and where it sends a player, each form (null: it waits, or sends nobody). */
+        private val ORB = listOf(null, null, 13 to 4, 11 to 12, 3 to 4, 3 to 12)
+        private val SENDS = listOf(null, null, 6 to 11, 10 to 4, 10 to 11, 10 to 4)
+        const val SPHERE_TAKES = 6
+
+        private val WORN = listOf(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.HANDS, EquipmentSlot.FEET)
+        /** How far [p]'s helm, body, legs, gloves and boots go, of a hundred: each by the level it takes, those of tier 10 (level 90) and up all the way. */
+        fun armour(p: Player): Int = WORN.sumOf { slot ->
+            val needs = getItemFromEquipment(p, slot)?.definition?.getConfiguration<Map<Int, Int>>(ItemConfigParser.REQUIREMENTS)
+            minOf(90, needs?.values?.maxOrNull() ?: 0)
+        } * 100 / (90 * WORN.size)
     }
 }
 

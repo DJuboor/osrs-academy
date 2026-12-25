@@ -255,6 +255,21 @@ val WORLD_GORGER_IDS = DUNGEONEERING_IDS.copy(models = 163560..163579, seqs = 14
  * eye in another wall than the west one showed its brick back. Without it they keep the way the server faces them.
  */
 val WALL_EYES_634: Set<Int> = ((12436..12477) + (12523..12537) + (12568..12586) + (12602..12646) + (12662..12676) + (12692..12736)).toSet()
+/**
+ * Kal'Ger's: his block with the bow (14539), and what his warped sphere does to whoever touches it, their going (13493 with 2437) and
+ * their coming (13494 with 2435). 634's; the rest of his is in [WARPED_SEQS_634] and [WARPED_SPOTS_634].
+ */
+val KALGER_SEQS_634: List<Int> = listOf(13493, 13494, 14539)
+val KALGER_SPOTS_634: List<Int> = listOf(2435, 2437)
+val KALGER_IDS = DUNGEONEERING_IDS.copy(models = 163580..163599, seqs = 14620..14639, spots = 3710..3719, framesets = 4970..4979, bases = 4560..4569, bass = IntRange.EMPTY)
+/**
+ * The orb his staff throws and its burst: 634's 2875 and 2873, which are particles alone, so nothing in our client. Made of upstream's orb and dust for the
+ * Kalphite King (54552 with 6271, 54707 with 11461), in the blue of Jagex's own picture of him (2010-10-30).
+ */
+val KALGER_SPOTS = listOf(
+    NewSpot(3718, 54552, 6271, scaleX = 160, scaleY = 160, ambient = 60, recolour = mapOf(52162 to 36816, 52159 to 36806, 52156 to 36796)),
+    NewSpot(3719, 54707, 11461, scaleX = 60, scaleY = 70, ambient = 30, contrast = 255, recolour = mapOf(8485 to 36826, 8381 to 36811, 7468 to 36796)),
+)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -337,6 +352,7 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } +
     DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") } +
     GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") } +
+    KALGER_SEQS_634.map { Rs575Seq(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } + KALGER_SPOTS_634.map { Rs575Spot(it, KALGER_IDS, note = "Kal'Ger the Warmonger") } +
     WORLD_GORGER_SPOTS_634.map { Rs575Spot(it, WORLD_GORGER_IDS, note = "World-gorger Shukarhazh's magic") }
 
 /**
