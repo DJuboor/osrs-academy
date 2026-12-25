@@ -135,6 +135,30 @@ class DaemonheimBotsTest {
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
+    /** The ladder stands on the tile of the boss room's Strange wall: companions found the wall there, and stood till the floor's time ran out. */
+    @Test fun companions_climb_the_boss_ladder_after_the_person() {
+        val p = delver("dg-climbs", 50, 65)
+        try {
+            for (floor in listOf(1, 12, 18, 30, 36, 48)) {
+                val bots = (0 until 2).map { DaemonheimBots.spawn(p.location.transform(it, 1, 0)) }
+                val d = Dungeon(DungeonSettings(floor, 6, DungeonSize.SMALL, 3), listOf(p) + bots.map { it.player }, 7L)
+                d.start(); repeat(3) { settle(p) }
+                val boss = d.layout.boss
+                for (r in d.layout.pathTo(boss)) if (r != d.layout.start) { d.unlocked += r; d.open(r); d.entered += r }
+                p.location = d.map.tile(boss, 7, 7); bots.forEach { it.player.location = d.map.tile(boss, 8, 8) }
+                d.bossKilled()
+                val id = Dg.loc(Dungeon.LADDER, d.theme)
+                val ladder = (0 until 256).map { d.map.roomBase(boss).transform(it / 16, it % 16, 0) }.first { RegionManager.getObject(it.x, it.y, it.z, id) != null }
+                d.ladder(p, ladder)
+                var t = 0
+                while (!FloorEnd.ended(d) && t++ < 80) { for (q in d.players) q.skills.lifepoints = q.skills.maximumLifepoints; settle(p) }
+                assertTrue(FloorEnd.ended(d) && t < 80, "floor $floor: ladder $ladder, ${bots.map { "${it.task} at ${it.player.location}" }}")
+                bots.forEach { d.leave(it.player, false); DaemonheimBots.despawn(it) }
+                d.leave(p, false); settle(p); p.location = Location.create(3449, 3732, 0)
+            }
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
     /** Each puzzle a companion knows, solved by two of them beside a person who does nothing but pull the first lever. */
     @Test fun companions_work_the_puzzles_they_know() {
         val p = delver("dg-puzzles", 50, 65)
