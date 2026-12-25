@@ -125,3 +125,10 @@ def test_worlds_without_a_relay_ship_as_before_and_get_one_only_when_asked(ship,
     (tmp_path / "calls").unlink()
     code, out, calls = ship(args=("--relay",))
     assert code == 0 and calls.count("countdown") == 3 and all(f"stack.sh relay {w}" in calls and f"stack.sh go {w}" not in calls for w in ALL), out
+
+
+def test_a_dev_ship_touches_the_dev_world_alone(ship):
+    code, out, calls = ship(args=("--dev", "--relay"))
+    assert code == 0 and calls == ["stack.sh relay dev", "bootcheck.sh dev"], out
+    code, out, calls = ship(relayed=("dev",), args=("--dev",))
+    assert code == 0 and calls[2:] == ["stack.sh standby dev", "stack.sh handover dev", "bootcheck.sh dev"], out

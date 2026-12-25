@@ -107,7 +107,7 @@ find_relays() {
 }
 plan() {
   local w plain="" moves=""
-  for w in $go_players; do if [[ "$relays" == *" $w "* ]]; then moves="$moves $w"; else plain="$plain $w"; fi; done
+  for w in ${go_players:-}; do if [[ "$relays" == *" $w "* ]]; then moves="$moves $w"; else plain="$plain $w"; fi; done
   plain=${plain# }
   if [ "$dev" = true ]; then echo "ship --dev: $SHA (this tree's HEAD) on $devs, nothing else; config $RA_CONFIG, host $host"
   elif [ -z "$players" ]; then echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"
