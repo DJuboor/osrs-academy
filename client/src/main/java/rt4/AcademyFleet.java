@@ -477,6 +477,10 @@ public final class AcademyFleet {
 
 	/** At [zoom] (px a tile, twice over), with the map's place names ([labels]) as that zoom writes them. */
 	static void map(int[] t, int mapX, int mapY, float zoom, boolean labels) {
+		if (zoom <= AcademyFleetOverview.FROM) {
+			AcademyFleetOverview.draw(t, mapX, mapY, zoom);
+			return;
+		}
 		int x = t[0], y = t[1], w = t[2], h = t[3];
 		int hw = (int) (w / zoom), hh = (int) (h / zoom);
 		int left = mapX - hw, right = mapX + hw, top = mapY - hh, bottom = mapY + hh;
@@ -504,7 +508,7 @@ public final class AcademyFleet {
 	private static SoftwareSprite buffer;
 
 	/** The names' sizes go by the world map's own zoom, which its window keeps. */
-	private static void labels(int dstLeft, int dstTop, int dstRight, int dstBottom, int left, int top, int right, int bottom, float zoom) {
+	static void labels(int dstLeft, int dstTop, int dstRight, int dstBottom, int left, int top, int right, int bottom, float zoom) {
 		float was = WorldMap.zoom;
 		WorldMap.zoom = zoom;
 		WorldMap.renderMapLabels(dstLeft, dstTop, left, dstRight, bottom, top, right, dstBottom);
