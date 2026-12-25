@@ -9,7 +9,7 @@ import java.util.zip.ZipFile
 
 /**
  * The client jar `just ship` places in the world's data (academy/client/client.jar) and the deploy history beside it
- * (academy/client/ships.jsonl, a line a ship: time, sha, line, client, required), for friends' clients that keep themselves
+ * (academy/client/ships.jsonl, a line a ship: time, sha, line, client, required, version, notes), for friends' clients that keep themselves
  * current (the client's AcademyUpdate): GET /api/client/version is the jar's build stamp, sha256 and size with the newest ship's
  * line as its note and the jar's signatures (base64, made by `just ship` with a key no world holds: a client stages only a
  * jar it signed): sig over the jar (client.jar.sig, for clients before build stamps) and stamp_sig over "<stamp>:<sha256>"
@@ -97,6 +97,7 @@ object ClientJar {
             val q = Http.query(ex)
             return Http.json(ex, mapOf("lines" to notes(q["from"], q["to"])))
         }
+        if (ex.requestURI.path == "/api/client/updates") return Updates.handle(ex, null)
         val v = version() ?: return Http.notFound(ex)
         when (ex.requestURI.path) {
             "/api/client/version" -> ships().let { s -> Http.json(ex, v + mapOf("sig" to sig(), "stamp_sig" to sig(name = "client.jar.stamp.sig"), "note" to s.lastOrNull()?.get("line"), "shipped" to shipped(v["build"]?.toString(), s), "downloads" to downloads())) }
