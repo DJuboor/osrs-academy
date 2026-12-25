@@ -939,6 +939,7 @@ class DungeonFurnishedBossesTest {
             b.attack(p)
             val hardest = listOf(null, prayer).map { pr ->
                 p.prayer.reset(); pr?.let { p.prayer.toggle(it) }
+                TestUtils.advanceTicks(6, false) // a shot sent before the prayer went on has landed
                 val at = ArrayList<Int>()
                 val most = (0 until 900).maxOf { i ->
                     p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; TestUtils.advanceTicks(1, false)
