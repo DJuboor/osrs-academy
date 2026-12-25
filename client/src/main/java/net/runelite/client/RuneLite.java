@@ -33,6 +33,7 @@ import net.runelite.client.ui.ClientUI;
 import net.runelite.client.ui.laf.RuneLiteLAF;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.worldmap.WorldMapOverlay;
 
 /**
  * academy: RuneLite's runtime in this client. RuneLite builds itself with Guice; here a small injector does the part
@@ -140,6 +141,9 @@ public final class RuneLite
 
 			PluginManager pluginManager = new PluginManager(configManager, eventBus);
 			bind(PluginManager.class, pluginManager);
+			WorldMapOverlay worldMapOverlay = getInstance(WorldMapOverlay.class); // academy: RuneLite's OverlayRenderer has it from the start
+			overlayManager.add(worldMapOverlay);
+			eventBus.register(worldMapOverlay);
 			clientUI.attach();
 			pluginManager.loadBuiltinPlugins();
 			pluginManager.startPlugins();

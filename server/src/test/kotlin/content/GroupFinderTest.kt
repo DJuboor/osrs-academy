@@ -687,6 +687,13 @@ class GroupFinderTest {
         far.location = Location.create(3222, 3218, 1)
         GroupFinder.tick()
         assertEquals("floor", (told(leader)[1] as Map<*, *>)["where"])
+        // where they are, for the world map, is always the newest but is no change to read for
+        val still = count(leader)
+        far.location = Location.create(3223, 3219, 1)
+        GroupFinder.tick()
+        val moved = told(leader)[1] as Map<*, *>
+        assertEquals(listOf(3223L, 3219L, 1L), listOf(moved["x"], moved["y"], moved["z"]))
+        assertEquals(still, count(leader), "a step alone, nothing sent")
         assertEquals(2, told(far).size)
         assertEquals(0, told(stranger).size)
         assertEquals(0, count(stranger))

@@ -711,7 +711,8 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		int scaledCos = MathUtils.cos[angle] * 256 / zoom;
 		int screenX = scaledSin * dy + dx * scaledCos >> 16;
 		int screenY = scaledCos * dy - dx * scaledSin >> 16;
-		return new Point(mapX + mapWidth / 2 + screenX, mapY + mapHeight / 2 - screenY);
+		Point p = new Point(mapX + mapWidth / 2 + screenX, mapY + mapHeight / 2 - screenY);
+		return clamp && AcademyWorldMap.at(p.getX(), p.getY()) ? null : p; // under the floating world map
 	}
 
 	/**

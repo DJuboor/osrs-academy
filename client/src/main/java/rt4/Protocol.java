@@ -2705,9 +2705,12 @@ public class Protocol {
 		AcademyZoom.reset(); // academy: the wheel zooms when no interface scrolls with it
 		AcademyBank.consumeDragClick(); // academy: Alt on the bank's drag bands drags, not clicks the button under it
 		AcademyDropAll.pump(); // academy: a drop-all's drops, and again for any the world has not taken
+		AcademyWorldMap.shield(); // academy: the floating world map's clicks and wheel are not the interfaces' under it
 		if (InterfaceList.topLevelInterface != -1) {
 			InterfaceList.processSubInterface(0, 0, 0, GameShell.canvasWidth, InterfaceList.topLevelInterface, 0, GameShell.canvasHeight);
 		}
+		AcademyWorldMap.unshield();
+		AcademyWorldMap.loop(); // academy: its drags and wheel, before the wheel can zoom
 		AcademySeedVault.click(); // academy: the seed vault's wheel, arrows, track and thumb, before the wheel can zoom
 		AcademyQuesting.wheel(); // academy: the Questing windows' lists scroll by the wheel
 		AcademyGroupFinder.wheel(); // academy: and the Group Finder's

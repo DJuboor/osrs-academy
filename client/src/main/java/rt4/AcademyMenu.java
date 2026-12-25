@@ -118,6 +118,7 @@ public final class AcademyMenu {
 		AcademyTests.menu();
 		AcademyQuestingOrb.menu();
 		AcademyWatchStrip.menu();
+		AcademyWorldMap.menu();
 		AcademyDriver.menuBuilt();
 	}
 

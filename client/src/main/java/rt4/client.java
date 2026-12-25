@@ -379,6 +379,9 @@ public final class client extends GameShell {
 			LoginManager.clear();
 		}
 		@Pc(37) boolean enteringTitleScreen = state == 5 || state == 10 || state == 28;
+		if (enteringTitleScreen) {
+			AcademyWorldMap.left(); // academy: the floating world map shuts with the game
+		}
 		if (state != 40 && Protocol.previousSocket != null) {
 			Protocol.previousSocket.close();
 			Protocol.previousSocket = null;

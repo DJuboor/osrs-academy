@@ -1515,6 +1515,7 @@ public class LoginManager {
 			InterfaceList.rectangles = 0;
 			Cs1ScriptRunner.renderTopLevelInterface();
 		}
+		AcademyWorldMap.draw(); // academy: OSRS's floating world map, under the overlays that draw on it
 		AcademyGameTimer.draw(); // academy: a minigame's time left at the top centre (Stealing Creation)
 		AcademyRuneLite.drawAboveWidgets(); // academy: RuneLite overlays over the interfaces, under the menu
 		AcademyHintArrows.drawTabArrow(); // academy: the tutorial's arrow at the tabs over them

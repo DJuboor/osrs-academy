@@ -54,6 +54,9 @@ import net.runelite.client.plugins.cluescrolls.clues.LocationClueScroll;
 import net.runelite.client.plugins.cluescrolls.clues.MapClue;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.OverlayUtil;
+import net.runelite.client.ui.overlay.worldmap.ArrowMapPoint;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPoint;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.ui.overlay.components.TextComponent;
 import net.runelite.client.util.ImageUtil;
 
@@ -63,8 +66,8 @@ import net.runelite.client.util.ImageUtil;
  * hot-cold, Falo, skill challenges, three-step cryptics or beginner and master tiers, so those aren't ported. Every one
  * of its clues is its own item and a player holds one at a time, so the clue is the clue item in the inventory, looked
  * at each tick (RuneLite reads the clue interface's text, and needs its "identify" setting for that; there is nothing
- * to identify here). RuneLite's hint arrow is the game's own (Client.setHintArrow, 530's location marker); the world
- * map can't show a clue in 530, so there are no world map points; STASH units, light sources, notes and the emote tab
+ * to identify here). RuneLite's hint arrow is the game's own (Client.setHintArrow, 530's location marker); its
+ * world map point is OSRS's own clue marker and arrows. STASH units, light sources, notes and the emote tab
  * scrolling to the emote aren't in this port.
  */
 @PluginDescriptor(
@@ -115,6 +118,12 @@ public class ClueScrollPlugin extends Plugin
 
 	@Inject
 	private ClueScrollConfig config;
+
+	@Inject
+	private WorldMapPointManager worldMapPointManager;
+
+	private WorldMapPoint worldMapPoint;
+	private BufferedImage[] worldMapArrows;
 
 	private final TextComponent textComponent = new TextComponent();
 
@@ -178,6 +187,7 @@ public class ClueScrollPlugin extends Plugin
 
 		WorldPoint location = clue instanceof LocationClueScroll ? ((LocationClueScroll) clue).getLocation(this) : null;
 		rt4.AcademyChat.clueDestination = location;
+		showOnWorldMap(location);
 		if (config.displayHintArrows() && location != null && location.getPlane() == client.getPlane())
 		{
 			client.setHintArrow(location);
@@ -215,10 +225,34 @@ public class ClueScrollPlugin extends Plugin
 		return clue;
 	}
 
+	private void showOnWorldMap(WorldPoint location)
+	{
+		if (worldMapPoint == null ? location == null : worldMapPoint.getWorldPoint().equals(location))
+		{
+			return;
+		}
+		if (worldMapPoint != null)
+		{
+			worldMapPointManager.remove(worldMapPoint);
+			worldMapPoint = null;
+		}
+		if (location != null)
+		{
+			if (worldMapArrows == null)
+			{
+				worldMapArrows = ArrowMapPoint.arrows(ImageUtil.loadImageResource(getClass(), "world_map_arrow.png"), ImageUtil.loadImageResource(getClass(), "world_map_arrow_corner.png"));
+			}
+			worldMapPoint = new ArrowMapPoint(location, "Clue Scroll", ImageUtil.loadImageResource(getClass(), "world_map_clue.png"), null, worldMapArrows);
+			worldMapPointManager.add(worldMapPoint);
+		}
+		rt4.AcademyWorldMap.clue(location == null ? null : new int[] {location.getX(), location.getY(), location.getPlane()});
+	}
+
 	private void resetClue()
 	{
 		clue = null;
 		rt4.AcademyChat.clueDestination = null;
+		showOnWorldMap(null);
 		objectsToMark.clear();
 		client.clearHintArrow();
 	}
