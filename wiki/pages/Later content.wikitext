@@ -1,5 +1,5 @@
-{{Academy note|This world is RuneScape as it stood in early 2009, with later content brought in from the game's own later years and from Old School RuneScape. This page lists what was added, where it is and what it asks of you. Each link has the details.}}
-'''Later content''' is everything in this world that RuneScape did not have in February 2009.
+'''Later content''' is everything in this world that RuneScape did not have in February 2009: what it is, where it is and what it asks of you. For rates and conveniences see [[What is different here]].
+<!--also: New content; Added content; New bosses; What has been added; Custom bosses; Content list; OSRS content-->
 
 == Bosses ==
 {| class="wikitable"
@@ -48,12 +48,12 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * Tier 90: [[drygore weapons]], [[malevolent armour]], the [[tier-90 kiteshields]].
 * Capes: the [[Infernal cape]], the [[Max cape]] and [[Fire max cape]], and the Dungeoneering master cape at 120 (see [[Dungeoneering]]).
 * Magic: the [[polypore staff]] and [[ganodermic armour]]; Dungeoneering's chaotic and gravite weapons (see [[Dungeoneering#Rewards]]).
-* [[Korasi's sword]] is in the game, but nothing gives it out yet.
+* [[Korasi's sword]] is in the game, but there is no way to get it.
 
 == The world itself ==
 * [[Worlds]]: <!--worlds-->Normal, Express, Quest and Beta, and what each changes.<!--/worlds--><!--one-world-->this world's rates and settings.<!--/one-world-->
-* The [[Grand Exchange]] and its bots; the [[Collection log]]; [[Ironman]] modes; the [[Game client]] and its plugins.
-* The [[Toolbelt]], [[Bank presets]], and the masters' other rewards ([[Slayer rewards]], [[Skilling master]]).
+* The [[Grand Exchange]] and its bots; the [[Collection log]]; [[Ironman]] and [[Group Ironman]]; the [[Game client]] and its plugins.
+* The [[Toolbelt]], [[Bank#Bank presets|Bank presets]], and the masters' other rewards ([[Slayer rewards]], [[Skilling master]]).
 * <!--ai-->[[Connect your AI]]: playing with an AI of your own. <!--/ai-->[[Rules]]: what is and isn't allowed.
 
-[[Category:Academy pages]] [[Category:Guides]]
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Playing here]]

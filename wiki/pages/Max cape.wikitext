@@ -91,7 +91,7 @@ These are ordinary teleports with no charges and no daily limit. Like every tele
 == Colours ==
 '''Recolour >''' offers Red (OSRS's own), Blue, Green, Black and Rainbow, each the cape with its red parts changed; Rainbow runs the red parts through red to violet. Recolouring swaps the cape where it is (worn or in the backpack) and the Max hood with it, if the hood is worn or in the backpack, keeping any slayer helmet in the hood. "Your cape is now blue." Recolouring is free and as often as you like.
 
-Every colour is the same item for bank placeholders and [[Bank presets]].
+Every colour is the same item for bank placeholders and [[Bank#Bank presets|Bank presets]].
 
 == The hood ==
 The Max hood does what any [[skillcape]] hood does in this world: use a slayer helmet on it (plain, (e), (charged), or a [[Slayer helmet (ring)]]) and it is fitted in. Worn, the hood then '''counts as that slayer helmet''' (its damage and accuracy on task, the protection it gives, the wall beast's guard) on top of the hood's own bonuses, and keeps the hood's look.

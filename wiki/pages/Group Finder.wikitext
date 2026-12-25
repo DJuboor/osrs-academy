@@ -1,8 +1,9 @@
-{{Academy note|A window that puts teams together for bosses, minigames and team skilling, and finds you a duel in the champions' kits. A group is a clan chat channel of its own, so LootShare and CoinShare work in it as in any clan chat. Empty places can be filled by residents, scripted bots or the arena's champions once people have had their turn.}}
-The '''Group Finder''' finds or forms a team for an activity. It is this world's take on Old School's Grouping tab and RuneScape's Group Finder.
+The '''Group Finder''' finds or forms a team for a boss, a minigame or team skilling, and finds you a duel. Empty places can be filled by bots, so you need not wait for people.
+<!--also: Group; Groups; Grouping; Make a group; How to make a group; Find a group; Find a team; Team; LFG; Looking for group; Party; Party finder; Play with friends; Play with a friend; Join a friend; Matchmaking-->
 
 == Opening it ==
 * The '''Group Finder''' button on the [[Clan Chat]] tab, beside LootShare's button.
+* '''/groupfinder''' in the chat box.
 * '''Invite <name> to your group''' on another player's right-click, while you lead a group that has room.
 * '''Find match''' on a champion's right-click in the [[Duel Arena]] lobby, which opens the Duels tab on its kit.
 
@@ -67,4 +68,4 @@ A boss group's Kills count the boss alone, not its bodyguards.<!--worlds--> On t
 == Duels ==
 Each kit row shows your rating in its kit duels. You are '''Novice''' until you have had five. '''Find match''' looks for a person searching the same kit within 150 of your rating first (a Novice meets another Novice). Once your people-first time has passed, with <!--ai-->RL agents<!--/ai--><!--no-ai-->Trained bots<!--/no-ai--> ticked, it finds the champion of that kit nearest your rating, or the Novice tier while you are a Novice. The match shows in the panel with the opponent's name icon and tier and your chance. '''Fight''' starts a friendly duel at once in the kit, under its rules. There is no duel options window. Your own stats, gear and backpack come back when the duel ends.
 
-[[Category:Academy pages]] [[Category:Interfaces]]
+[[Category:Academy pages]] [[Category:Interfaces]] [[Category:Playing here]]

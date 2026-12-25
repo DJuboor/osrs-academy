@@ -1,4 +1,3 @@
-{{Academy note|The collection log records the unique items you have obtained from bosses, clue scrolls, minigames and other sources, with your kill and completion counts.}}
 The '''collection log''' opens from the Collections Logged box on the [[Quest]] tab's Character Summary, the first of its three tabs (Character Summary, quest list, Achievement Diaries).
 
 == The window ==
@@ -15,4 +14,4 @@ The '''collection log''' opens from the Collections Logged box on the [[Quest]] 
 
 An item counts each time it is handed to you from its source: a drop to the killer, a chest or casket opened, a reward bought. An item listed in more than one category shares one count.
 
-[[Category:Academy pages]] [[Category:Guides]]
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Playing here]]
