@@ -316,7 +316,7 @@ object DgSpellbook {
     /** No teleport leaves the luminescent icefiend's room (the 2010 wiki). */
     private fun held(p: Player, d: Dungeon): Boolean {
         if (d.boss != Boss.LUMINESCENT_ICEFIEND || d.map.roomAt(p.location) != d.layout.boss) return false
-        sendMessage(p, "The icefiend's cold holds you here.")
+        sendMessage(p, "You cannot teleport here.")
         return true
     }
 

@@ -106,13 +106,14 @@ object Smuggler {
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
-     * reports it; no capture holds the others'.
+     * reports it; the luminescent icefiend's in his words (the wiki's transcript of him); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
         return when (d.boss) {
             Boss.ICY_BONES -> "Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club."
             Boss.ASTEA_FROSTWEB -> "Astea Frostweb is a mage with a considerable dominion over ice. She will try to freeze you, and summons more ice spiders against those who block her magic. She can also call on protection from melee, ranged or magic."
+            Boss.LUMINESCENT_ICEFIEND -> "The luminescent icefiend is a larger, more powerful variant of the icefiends wandering Daemonheim. It uses magic and ranged attacks with equal proficiency. It will use a devastating spell at certain pain thresholds. Encasing itself in ice, it will become immune to all damage and rain down icicles from above. It is best to avoid these icicles at all costs!"
             Boss.PLANE_FREEZER_LAKHRAHNAZ -> "Plane-freezer Lakhrahnaz is a strange creature known as a stalker. It is resistant to ranged and magic attacks, but, unfortunately, striking it with your sword won't be easy. " +
                 "It has frozen the area around it, which has become too slippery to walk on. You must overcome its variety of melee, ranged and magic attacks, as well as the slippery floor of its lair, to get up close and strike at the beast."
             else -> null

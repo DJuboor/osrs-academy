@@ -336,17 +336,148 @@ class DungeonBossesTest {
         assertNotEquals(1429, p.appearance.renderAnimation)
     }
 
-    @Test fun the_icefiends_icicles_strike_a_still_player_but_never_kill() = withBoss(Boss.LUMINESCENT_ICEFIEND, "ice") { ps, _, f ->
-        val i = f as Icefiend
-        val p = ps[0]
-        i.npc.skills.lifepoints = i.npc.skills.maximumLifepoints * 7 / 10
+    /** A swing of [p]'s of [hit] landing on the icefiend. */
+    private fun swing(i: Icefiend, p: Player, hit: Int) {
+        val state = core.game.node.entity.combat.BattleState(p, i.npc).also { it.style = core.game.node.entity.combat.CombatStyle.MELEE; it.estimatedHit = hit }
+        i.npc.impactHandler.handleImpact(p, hit, state.style, state)
+        i.npc.onImpact(p, state)
+    }
+
+    @Test fun the_icefiend_s_ice_closes_at_each_quarter_and_at_its_last_life_point() = withBoss(Boss.LUMINESCENT_ICEFIEND, "stages") { ps, _, f ->
+        val i = f as Icefiend; val p = ps[0]; val npc = i.npc
+        p.skills.setStaticLevel(Skills.HITPOINTS, 99)
+        npc.properties.isRetaliating = false
+        val full = npc.skills.maximumLifepoints
+        for (at in listOf(full * 3 / 4, full / 2, full / 4, 1)) {
+            assertTrue(npc.isAttackable(p, core.game.node.entity.combat.CombatStyle.MELEE, false))
+            swing(i, p, full)
+            assertEquals(at, npc.skills.lifepoints, "a player's hit stops there")
+            TestUtils.advanceTicks(1, false)
+            assertEquals(0, i.block, "and the ice closes")
+            assertFalse(npc.isAttackable(p, core.game.node.entity.combat.CombatStyle.MELEE, false), "no player can attack it")
+            p.skills.lifepoints = 5 // too low to hurt
+            TestUtils.advanceTicks(17, false)
+            assertTrue(i.block > 0)
+            TestUtils.advanceTicks(1, false)
+            assertEquals(-1, i.block, "18 ticks")
+            npc.properties.combatPulse.stop()
+        }
+        swing(i, p, 1)
+        assertEquals(0, npc.skills.lifepoints)
+    }
+
+    @Test fun only_a_player_s_swing_closes_the_icefiend_s_ice_a_miss_too() = withBoss(Boss.LUMINESCENT_ICEFIEND, "arm") { ps, _, f ->
+        val i = f as Icefiend; val npc = i.npc
+        npc.properties.isRetaliating = false
+        npc.impactHandler.manualHit(ps[0], npc.skills.maximumLifepoints * 6 / 10, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        assertTrue(npc.skills.lifepoints * 2 < npc.skills.maximumLifepoints, "a burn passes the quarters")
+        TestUtils.advanceTicks(3, false)
+        assertEquals(-1, i.block, "and closes no ice")
+        swing(i, ps[0], 0)
+        TestUtils.advanceTicks(1, false)
+        assertEquals(0, i.block)
+        TestUtils.advanceTicks(18, false)
+        swing(i, ps[0], 0)
         TestUtils.advanceTicks(2, false)
-        assertTrue(i.block >= 0, "below 75% it is encased")
-        TestUtils.advanceTicks(10, false)
-        assertTrue(p in i.struck, "standing still, the icicles find you")
-        TestUtils.advanceTicks(12, false)
-        assertTrue(p.skills.lifepoints in 9 until 99, "hit, never below a tenth: ${p.skills.lifepoints}")
-        assertEquals(-1, i.block, "the block ends")
+        assertEquals(-1, i.block, "once for both")
+    }
+
+    @Test fun the_icefiend_s_icicles_hurt_whoever_stops_and_miss_a_walker_and_never_kill() = withBoss(Boss.LUMINESCENT_ICEFIEND, "ice", party = 2) { ps, d, f ->
+        val i = f as Icefiend; val (still, walker) = ps
+        i.npc.properties.isRetaliating = false
+        ps.forEach { pray(it) }
+        still.properties.teleportLocation = d.map.tile(d.layout.boss, 13, 12)
+        walker.properties.teleportLocation = d.map.tile(d.layout.boss, 2, 2)
+        TestUtils.advanceTicks(2, false)
+        swing(i, still, i.npc.skills.maximumLifepoints)
+        TestUtils.advanceTicks(5, false)
+        val base = d.map.roomBase(d.layout.boss)
+        // a straight line off across the room, then a turn: a tile a tick
+        walker.walkingQueue.reset()
+        val dirs = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
+        fun run(from: Location, dir: Pair<Int, Int>) = generateSequence(from) { it.transform(dir.first, dir.second, 0) }.drop(1).takeWhile { !Bosses.blocked(it) && d.map.roomAt(it) == d.layout.boss && Bosses.gap(i.npc, it) > 0 }.toList()
+        val at = walker.location
+        val (corner, end) = dirs.flatMap { a -> val leg = run(at, a); if (leg.isEmpty()) emptyList() else dirs.filter { it.first * a.first + it.second * a.second == 0 }.map { leg to run(leg.last(), it) } }
+            .maxBy { (a, b) -> if (a.size in 5..14) a.size + b.size else 0 }
+        assertTrue(corner.size + end.size >= 14, "room to walk: ${corner.size} and ${end.size} from ${at.x - base.x}, ${at.y - base.y}")
+        walker.settings.isRunToggled = false
+        walker.walkingQueue.addPath(corner.last().x, corner.last().y)
+        walker.walkingQueue.addPath(end.last().x, end.last().y)
+        var hits = 0; var fell = false; var moved = false; val from = still.location
+        repeat(12) {
+            val lp = still.skills.lifepoints
+            TestUtils.advanceTicks(1, false)
+            if (still.skills.lifepoints < lp) hits++
+            fell = fell || i.isDown(still); moved = moved || still.location != from
+        }
+        assertEquals(99, walker.skills.lifepoints, "a walker is not hit")
+        assertTrue(fell && hits >= 8, "standing still, thrown down and struck again and again: $hits")
+        assertTrue(moved, "a tile on")
+        assertTrue(still.skills.lifepoints in 1..98)
+        TestUtils.advanceTicks(5, false)
+        assertFalse(still.locks.isMovementLocked, "up again")
+        // the lowest it can leave
+        still.skills.lifepoints = 10
+        swing(i, still, i.npc.skills.maximumLifepoints)
+        TestUtils.advanceTicks(18, false)
+        assertTrue(still.skills.lifepoints in 1..10, "never killed: ${still.skills.lifepoints}")
+    }
+
+    @Test fun the_icefiend_holds_its_spot_and_strikes_by_both_styles_across_the_room() = withBoss(Boss.LUMINESCENT_ICEFIEND, "hold") { ps, d, f ->
+        val i = f as Icefiend; val p = ps[0]; val npc = i.npc
+        assertEquals(listOf(2, 5, 11, 19, 30), listOf(3, 40, 95, 124, 197).map { Icefiend.most(it) })
+        val npcs = (0 until 17).map { core.cache.def.impl.NPCDefinition.forId(10201 + it) }
+        assertEquals(npcs.map { Icefiend.most(it.combatLevel) }.sorted(), npcs.map { Icefiend.most(it.combatLevel) })
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 1)
+        TestUtils.advanceTicks(1, false)
+        val spot = npc.location; val seen = HashSet<Int>(); var most = 0; var hit = 0
+        npc.attack(p)
+        repeat(240) {
+            p.skills.lifepoints = 99
+            TestUtils.advanceTicks(1, false)
+            most = maxOf(most, 99 - p.skills.lifepoints); if (p.skills.lifepoints < 99) hit++
+            npc.animator.animation?.id?.let { seen += it }
+        }
+        println("icefiend: level ${npc.definition.combatLevel}, most ${i.most}, hit $hit times in 240 ticks for up to $most, anims $seen")
+        assertEquals(spot, npc.location)
+        assertTrue(core.cache.def.impl.AnimationDefinition.forId(Icefiend.FALL).duration > 0, "530 has the fall")
+        assertTrue(Bosses.anim(13337).id in seen && Bosses.anim(13352).id in seen, "$seen")
+        assertTrue(hit in 5..60 && most <= i.most * 2)
+    }
+
+    @Test fun a_whole_fight_with_the_icefiend_has_its_four_ices() = withBoss(Boss.LUMINESCENT_ICEFIEND, "fight") { ps, d, f ->
+        val i = f as Icefiend; val p = ps[0]; val npc = i.npc
+        listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).forEach { p.skills.setStaticLevel(it, 40) }
+        npc.isAggressive = true
+        p.properties.teleportLocation = beside(i)
+        TestUtils.advanceTicks(1, false)
+        var ices = 0; var was = -1; val gaps = ArrayList<Int>(); var thawed = -1; var swings = 0; var tick = 0; var refused = 0
+        var last = npc.properties.combatPulse.getNextAttack()
+        while (npc.isActive && npc.skills.lifepoints > 0 && tick++ < 600) {
+            p.skills.lifepoints = 99
+            if (p.properties.combatPulse.getVictim() != npc || !p.properties.combatPulse.isAttacking) p.attack(npc)
+            TestUtils.advanceTicks(1, false)
+            if (i.block >= 0 && was < 0) ices++
+            if (i.block < 0 && was >= 0) thawed = tick
+            if (i.block > 0) { assertEquals(null, npc.properties.combatPulse.getVictim().takeIf { npc.properties.combatPulse.isAttacking }); refused++ }
+            val next = npc.properties.combatPulse.getNextAttack()
+            if (next > last) { swings++; if (thawed >= 0) { gaps += tick - thawed; thawed = -1 } }
+            last = next; was = i.block
+        }
+        println("icefiend: fought in $tick ticks, $ices ices of $refused ticks, $swings swings, first swing after each ice $gaps")
+        assertEquals(4, ices)
+        assertEquals(0, npc.skills.lifepoints)
+        assertTrue(swings >= 3)
+        assertTrue(gaps.all { it <= 1 }, "it strikes as the ice goes: $gaps")
+    }
+
+    @Test fun the_smuggler_s_advice_fits_his_boxes() = withBoss(Boss.LUMINESCENT_ICEFIEND, "advice3") { _, d, _ ->
+        val said = Smuggler.advice(d)!!
+        val pages = Smuggler.pages(said)
+        assertEquals(said, pages.joinToString(" "))
+        assertTrue(pages.size > 1)
+        pages.forEach { assertEquals(it, core.api.splitLines(it).joinToString(" "), "in four lines, none merged") }
     }
 
     /** A tile beside [l] on ice, from which his shove goes on some way, and where it ends. */

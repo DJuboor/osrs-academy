@@ -6,6 +6,7 @@ import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Projectile
@@ -138,6 +139,12 @@ abstract class BossFight(val npc: DungeonMonster) {
     open fun tick(): Boolean = false
     /** A hit on the boss, before it lands. */
     open fun hit(state: BattleState) {}
+    /** Whether [by] may attack it now; with [message], they are told why not. */
+    open fun attackable(by: Entity, message: Boolean): Boolean = true
+    /** What it takes of a [hit] as it lands ([state] is the swing's, null for damage that is no swing). */
+    open fun takes(hit: Int, state: BattleState?): Int = hit
+    /** A swing of [by]'s has landed, a miss too. */
+    open fun landed(by: Entity) {}
     /** A hit by the boss, as it lands ([Entity.getFormattedHit]). */
     open fun formatHit(state: BattleState, hit: Double): Double = hit
     open fun died() {}
@@ -548,52 +555,149 @@ class IcyBones(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Luminescent icefiend (wiki): ranged and magic; at times covered in an ice block (with a chat message) it cannot be
- * hurt, and icicles fall following each player: keep moving; being hit once means the remaining icicles hit too; the
- * icicles cannot kill you. Ours (the fan server's): the block comes at 75%, 50% and 25% of its life points and lasts
- * 21 ticks, icicles from the fifth, each falling where a player stood the tick before; an icicle takes 2 to 10 life
- * points but never below a tenth of yours. 601's 13352, which the fan server casts magic with, is it breaking out of
- * the ice (the viewer shows it so): ours plays it as the block ends and casts with its attack.
+ * Luminescent icefiend: a larger icefiend that holds its spot and strikes "with equal proficiency" by magic and ranged
+ * (the smuggler's words), near or far. At three quarters, half and a quarter of its life points, and at its last one, it
+ * encases itself in ice: no player can attack it and icicles fall where each of the party stood a tick ago. A hit of a
+ * player's stops at each of those four (a video of 2010-11 at level 19, its 438 old life points taken in 110, 109, 109
+ * and 109, then 1), and the ice closes on the next hit, a miss too (2012-01); what is no swing of a player's (a
+ * familiar's, a burn, retribution) stops at none and starts none. Walking on, straight, dodges them; whoever stops, or
+ * steps where a teammate was, is thrown down and struck each tick till up again. They pass prayer, stop below a tenth of
+ * life points and never kill (wiki, 2010-04 to 2012-01).
+ *
+ * The times are the video's: ice for 18 ticks, icicles from the 6th, hurting from the 7th to the 17th, a fall of three.
+ * Ours: that a fall is always three ticks, and an icicle's damage, a twentieth to three twentieths of the player's life
+ * points (the nine seen in the video, 23 to 57 of about 390, and the wiki's 58 to 92, over ten).
  */
 class Icefiend(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13337), null, Bosses.gfx(2531), Bosses.shot(2530)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13337), null, null, Bosses.shot(2529)),
-    )
-    private var stage = 3
-    /** Ticks of the ice block run, or -1 out of it. */
-    var block = -1; private set
-    private val last = HashMap<Player, Location>()
-    val struck = HashSet<Player>()
+    /** Its most by either style. */
+    val most = most(npc.definition.combatLevel)
 
-    override fun hit(state: BattleState) { if (block >= 0) state.neutralizeHits() }
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13337), null, Bosses.gfx(2531), Bosses.shot(2530)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13352), null, Bosses.gfx(2528), Bosses.shot(2529)),
+    ) {
+        /** Anywhere in its room that a shot reaches: it does not follow. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (dungeon.map.roomAt(victim.location) == npc.room && isProjectileClipped(entity, victim, false)) isAttackable(entity, victim)
+            else InteractionType.NO_INTERACT
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        /** The same sound for both, as in Jagex's files of 2011 on; a spell of a monster's makes none by itself. */
+        override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+            super.visualize(entity, victim, state)
+            if (state?.style == CombatStyle.MAGIC) playGlobalAudio(entity.location, Sounds.ICEFIEND_ATTACK_531)
+        }
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+    }
+
+    /** The quarter of its life points the next ice closes at, 0 its last life point, -1 none left. */
+    private var stage = 3
+    private val floor: Int get() = if (stage < 0) 0 else maxOf(1, npc.skills.maximumLifepoints * stage / 4)
+    /** A swing of a player's has landed since the last ice. */
+    private var landed = false
+    /** Ticks since the ice closed, or -1 out of it. */
+    var block = -1; private set
+    private var foe: Player? = null
+    private val last = HashMap<Player, Location>()
+    /** Whom an icicle threw down, and the tick of the ice they are up again. */
+    private val down = HashMap<Player, Int>()
+    fun isDown(p: Player) = p in down
+
+    override fun spawned() {
+        npc.isWalks = false; npc.setNeverWalks(true)
+        npc.properties.deathGfx = Bosses.gfx(2527)
+    }
+
+    override fun attackable(by: Entity, message: Boolean): Boolean {
+        if (block < 0 || by !is Player) return true
+        if (message) sendMessage(by, ENCASED)
+        return false
+    }
+
+    override fun takes(hit: Int, state: BattleState?): Int =
+        if (block < 0 && state?.attacker is Player) minOf(hit, maxOf(0, npc.skills.lifepoints - floor)) else hit
+
+    override fun landed(by: Entity) { if (block < 0 && by is Player) landed = true }
 
     override fun tick(): Boolean {
         if (block < 0) {
-            if (stage == 0 || npc.skills.lifepoints * 4 >= npc.skills.maximumLifepoints * stage) return false
-            stage--; block = 0
-            stopFighting()
-            animate(npc, Bosses.anim(13338)); npc.graphics(Bosses.gfx(2524))
-            party().forEach { sendMessage(it, "The luminescent icefiend is encased in ice and cannot be harmed!") }
+            if (!landed) return false
+            landed = false
+            if (stage < 0 || npc.skills.lifepoints > floor) return false
+            while (stage >= 0 && npc.skills.lifepoints <= floor) stage--
+            encase()
+            return true
         }
         stopFighting()
-        block++
-        val party = party()
-        if (block >= 5) for (p in party) {
-            val fell = last[p]
-            if (fell != null) {
-                sendGraphics(Bosses.gfx(2525), fell)
-                if (p.location == fell) struck += p
-            }
-            last[p] = p.location
-            if (p in struck) {
-                val floor = p.skills.maximumLifepoints / 10
-                val hit = minOf(RandomFunction.random(2, 11), p.skills.lifepoints - floor)
-                if (hit > 0) p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL)
-            }
-        }
-        if (block >= 21) { block = -1; last.clear(); struck.clear(); animate(npc, Bosses.anim(13352)); return false }
+        if (++block >= ICE) { thaw(); return false }
+        if (block >= FIRST - 1) icicles()
         return true
+    }
+
+    private fun encase() {
+        block = 0
+        foe = target()
+        stopFighting()
+        npc.properties.isRetaliating = false
+        animate(npc, Bosses.anim(13338), true); npc.graphics(Bosses.gfx(2524))
+        for (p in party()) {
+            sendMessage(p, ENCASED)
+            if (p.properties.combatPulse.getVictim() == npc) p.properties.combatPulse.stop()
+        }
+    }
+
+    private fun thaw() {
+        block = -1; last.clear(); down.clear()
+        npc.properties.isRetaliating = true
+        val party = party()
+        (foe?.takeIf { it in party } ?: party.randomOrNull())?.let { npc.properties.combatPulse.setNextAttack(0); npc.attack(it) }
+        foe = null
+    }
+
+    private fun icicles() {
+        val party = party().filter { it.skills.lifepoints * 10 >= it.skills.maximumLifepoints }
+        val falls = party.mapNotNull { last[it] }.toSet()
+        falls.forEach { sendGraphics(Bosses.gfx(2525), it) }
+        last.clear()
+        for (p in party) {
+            last[p] = p.location
+            if (down[p]?.let { block >= it } == true) down -= p
+            if (block <= FIRST) continue
+            if (p !in down) { if (p.location in falls) fell(p) else continue }
+            val hit = RandomFunction.random(maxOf(1, p.skills.maximumLifepoints / 20), maxOf(1, p.skills.maximumLifepoints * 3 / 20) + 1)
+            p.impactHandler.manualHit(npc, minOf(hit, p.skills.lifepoints - 1), HitsplatType.NORMAL)
+        }
+    }
+
+    /** Thrown down a tile on, away from the icefiend if there is room. */
+    private fun fell(p: Player) {
+        down[p] = block + DOWN
+        p.walkingQueue.reset()
+        val dx = (p.location.x - npc.centerLocation.x).sign; val dy = (p.location.y - npc.centerLocation.y).sign
+        val at = (listOf(dx to dy, dx to 0, 0 to dy) + listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).shuffled()).filter { it != 0 to 0 }
+            .map { (x, y) -> p.location.transform(x, y, 0) }
+            .firstOrNull { Bosses.gap(npc, it) > 0 && dungeon.map.roomAt(it) == npc.room && !Bosses.blocked(it) }
+        p.lock(DOWN)
+        if (at != null) forceMove(p, p.location, at, 0, 30, null, FALL)
+        animate(p, FALL, true)
+    }
+
+    override fun died() { last.clear(); down.clear() }
+
+    companion object {
+        const val ENCASED = "The Luminescent ice fiend is encased in ice and cannot be harmed!"
+        /** A player thrown on their back and getting up, 530's own. */
+        const val FALL = 10070
+        private const val ICE = 18
+        private const val FIRST = 6
+        private const val DOWN = 3
+        /** Its max hits the wiki has (2010-12), by combat level, over ten; between and past them ours, on a straight line. */
+        private val MOST = listOf(3 to 15, 40 to 49, 95 to 111, 124 to 193, 197 to 300)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) 0 to 0 else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt()
+        }
     }
 }
 

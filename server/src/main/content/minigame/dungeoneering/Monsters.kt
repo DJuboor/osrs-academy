@@ -125,8 +125,12 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
             if (message) core.api.sendMessage(entity, "You need a Slayer level of $need to fight this monster.")
             return false
         }
+        if (fight?.attackable(entity, message) == false) return false
         return super.isAttackable(entity, style, message)
     }
+
+    override fun takes(hit: Int, state: BattleState?): Int = fight?.takes(hit, state) ?: hit
+    override fun onImpact(entity: Entity, state: BattleState) { super.onImpact(entity, state); fight?.landed(entity) }
 
     override fun getFormattedHit(state: BattleState, hit: Int): Double =
         super.getFormattedHit(state, hit).let { fight?.formatHit(state, it) ?: it }
