@@ -1,0 +1,72 @@
+The '''God Wars Dungeon''' is where the armies of four gods are still fighting, frozen since the wars and now thawed out. Each army guards a general, and the four generals drop the [[godsword]] hilts and shards, [[Bandos armour]], [[Armadyl armour]], the [[Saradomin sword]] and the [[Zamorakian spear]]. A fifth door leads to [[Nex]].
+
+== The four generals ==
+{| class="wikitable"
+! General !! Side needs !! Main danger !! Known for
+|-
+| [[General Graardor]] (Bandos) || 70 Strength and a [[hammer]] || Melee up to 59, and rocks that hit the whole room || [[Bandos chestplate]], [[Bandos tassets]], [[Bandos hilt]]
+|-
+| [[Commander Zilyana]] (Saradomin) || 70 Agility, and two [[rope]]s the first time || Attacks every {{World|seconds|2}} seconds || [[Saradomin sword]], [[Saradomin hilt]]
+|-
+| [[K'ril Tsutsaroth]] (Zamorak) || 70 Hitpoints; the crossing empties your Prayer || Poison, and a hit through prayer || [[Zamorakian spear]], [[Zamorak hilt]]
+|-
+| [[Kree'arra]] (Armadyl) || 70 Ranged, a crossbow and a [[mithril grapple]] || Ranged up to 71; melee cannot reach it || [[Armadyl armour]], [[Armadyl hilt]]
+|}
+Any of the four can also drop the three [[godsword]] shards.
+
+== Requirements ==
+* [[Troll Stronghold]], as far as beating Dad in the arena on the way north.
+* 60 Strength to push the boulder, or 60 Agility to squeeze through the crack beside it.
+* 15 Agility and a [[rope]] to climb down the hole. The rope stays there for you.
+* [[Climbing boots]] for the walk over Death Plateau.
+* What the table above asks for the side you want.
+
+== Getting there ==
+The Trollheim Teleport (61 Magic) saves the climb: walk north from where it lands.<!--worlds--> On the [[Express preset]] it lands inside the dungeon itself.<!--/worlds-->
+
+'''To the dungeon''', from the Warriors' Guild bank booth (2842, 3543).
+# Bank at 2842, 3543 and put on Climbing boots.
+# Walk to 2880, 3593. Rocks: option '''Climb''' (to 2880, 3596).
+# Walk to 2856, 3611. Rocks: '''Climb''' (to 2856, 3613).
+# Walk to 2858, 3626. Rocks: '''Climb''' (to 2861, 3626).
+# Walk to 2877, 3623. Rocks: '''Climb''' (to 2880, 3623).
+# Walk to 2896, 3618. Arena Entrance: option '''Open'''.
+# Walk to 2916, 3628. Arena Exit: option '''Open'''.
+# Walk to 2903, 3643. Cave Entrance: option '''Enter''' (to 2907, 10019).
+# Walk to 2907, 10035. Cave Exit: option '''Exit''' (to 2908, 3654).
+# Walk north to 2898, 3713.
+# Boulder at 2898, 3716: option '''Move''' (Strength 60), or Little crack at 2900, 3713: option '''Crawl-through''' (Agility 60, lands on 2904, 3720).
+# Knight at 2912, 3749: option '''Talk-to''' and continue to the end; he hands you a scroll. Until you have spoken to him the hole will not let you down.
+# Hole at 2917, 3745: option '''Tie-rope''' (first time; uses a rope).
+# Hole at 2917, 3745: option '''Climb-down'''. You land on 2882, 5311, floor 2.
+
+'''Leaving:''' Rope at 2881, 5311 (floor 2): option '''Climb''' to 2915, 3746.
+
+== Reaching a general ==
+'''Killcount.''' A general's door opens after {{World|task_size|40}} kills of that god's followers. Going in spends them. Logging out keeps your count; leaving the dungeon clears all four.
+
+'''Wear something of each god.''' Followers leave you alone while you wear an item of their god: a god book, a stole, a blessed dragonhide piece. One item for each army you will walk past is enough.<!--worlds--> On the [[Express preset]] followers outside the generals' rooms never attack first, whatever you wear.<!--/worlds-->
+
+From where the rope lands, 2882, 5311:
+{| class="wikitable"
+! Side !! Way in !! General's door
+|-
+| Bandos || Bang on the big door at 2851, 5333 || 2863, 5354
+|-
+| Armadyl || Grapple the pillar at 2871, 5270 || 2839, 5295
+|-
+| Saradomin || Tie a rope to the rock at 2913, 5300 and climb down, then again at 2920, 5274 || 2908, 5265
+|-
+| Zamorak || Climb off the ice bridge at 2885, 5333 || 2925, 5332
+|}
+
+== Inside a general's room ==
+* The general has three bodyguards, one for each combat style. All four can attack you at once.
+* The door does not let you out. Use the '''Teleport''' option on the altar, or any teleport of your own.
+* '''Pray''' at the altar to refill your Prayer, plus a point for each item of that god you wear. It works out of combat, once every 10 minutes, for all four altars together.
+* The general returns {{World|respawn_time|150}} after dying, and its bodyguards come back with it.
+* No [[Dwarf multicannon|cannons]] anywhere in the dungeon.
+
+A private copy of any general's room costs 150,000 coins: see [[Boss instances]]. The [[Group Finder]] finds a team.
+
+[[Category:Academy pages]] [[Category:Bosses]]

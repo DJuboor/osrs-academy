@@ -1,0 +1,47 @@
+'''Kree'arra''' is Armadyl's general in the [[God Wars Dungeon]], level 580 with 255 hitpoints. It drops the three pieces of [[Armadyl armour]] and the [[Armadyl hilt]]. It flies: '''melee cannot hit it''' or its bodyguards.
+
+== Getting there ==
+You need 70 Ranged, a crossbow in hand and a [[mithril grapple]] in the ammunition slot to swing across to Armadyl's Eyrie. The way to the dungeon, the killcount for the door ({{World|task_size|40}} kills here) and the altar are on [[God Wars Dungeon]].
+
+== What to bring ==
+* A strong crossbow. Its Ranged and Magic defence is +200, so use the most accurate gear you have.
+* Armour with good Ranged defence.
+* [[Ranging potion]]s, prayer potions, food and [[Saradomin brew]]s.
+* A teleport.
+
+== Attacks ==
+{| class="wikitable"
+! Attack !! Max hit !! Who it hits !! What to do
+|-
+| Tornado, 7 in 10 for each player || 71 || Everyone in the room || [[Protect from Missiles]] stops it. Eight in ten knock you back
+|-
+| Blue tornado, 3 in 10 for each player || 21 || Everyone in the room || [[Protect from Magic]] stops it
+|-
+| Talons, two hits, half its swings when you are beside it || 24 each || Its target || Stay away from it
+|}
+It attacks every 3 ticks ({{World|seconds|3}} seconds).
+
+== Bodyguards ==
+{| class="wikitable"
+! Bodyguard !! Attacks with !! Hitpoints
+|-
+| Flight Kilisa || Melee || 133
+|-
+| Wingman Skree || Magic || 121
+|-
+| Flockleader Geerin || Ranged || 132
+|}
+They have their own small chance at the general's armour and the godsword shards.
+
+== Strategy ==
+* Keep Protect from Missiles on the whole time. Without it one tornado can take 71.
+* Attack from across the room, so the talons never come into it.
+* With that prayer up, what is left is 21 at a time from the blue tornadoes, plus the bodyguards.
+
+== Drops worth having ==
+{{Drop table|Kree'arra|Armadyl helmet|Armadyl chestplate|Armadyl plateskirt|Armadyl hilt|Godsword shard 1|Godsword shard 2|Godsword shard 3|Rune crossbow|Coins}}
+
+== Private room ==
+Anyone can fight here for free in the public room, or pay 150,000 coins once for a private copy that friends join free. See [[Boss instances]].
+
+[[Category:Academy pages]] [[Category:Bosses]]
