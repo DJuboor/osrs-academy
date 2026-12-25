@@ -113,4 +113,33 @@ public class SceneGraphFloorTest {
 		assertFalse(SceneGraph.isFloor(scenery(2, -132, SOLID)));
 		assertFalse(SceneGraph.isFloor(scenery(1, -20, WALKED_ON)));
 	}
+
+	/** Brimhaven Dungeon's stairs down from its upper floor: their tiles are marked to be drawn with the ground's (0x8). */
+	@Test
+	public void underThePlayersFloorACaveIsDrawnAndAboveItNot() {
+		byte flags = SceneGraph.renderFlags[2][50][50];
+		int zoneY = SceneGraph.centralZoneY, plane = SceneGraph.centralPlane, first = SceneGraph.firstVisibleLevel;
+		try {
+			SceneGraph.renderFlags[2][50][50] = 0;
+			SceneGraph.centralZoneY = 1199;
+			SceneGraph.centralPlane = 2;
+			assertEquals("a cave's ceiling", 99, firstLevelWithALocOn(3));
+			assertEquals("the player's floor", 2, firstLevelWithALocOn(2));
+			assertEquals("the floor below", 0, firstLevelWithALocOn(0));
+			SceneGraph.renderFlags[2][50][50] = 0x8;
+			assertEquals("stairs drawn with the ground's", 2, firstLevelWithALocOn(2));
+		} finally {
+			SceneGraph.renderFlags[2][50][50] = flags;
+			SceneGraph.centralZoneY = zoneY;
+			SceneGraph.centralPlane = plane;
+			SceneGraph.firstVisibleLevel = first;
+		}
+	}
+
+	/** The lowest level with something on it once the map's loc on [level] is read: 99 when it is left out. */
+	private static int firstLevelWithALocOn(int level) {
+		SceneGraph.firstVisibleLevel = 99;
+		SceneGraph.addLocOrLeaveOut(level, true, level, false, null, SOLID, 22, 50, 50, 0);
+		return SceneGraph.firstVisibleLevel;
+	}
 }
