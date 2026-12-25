@@ -5,10 +5,12 @@ import core.api.*
 import core.cache.def.impl.NPCDefinition
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Projectile
@@ -20,9 +22,15 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.EFlagType
+import core.game.world.update.flag.EntityFlag
+import core.game.world.update.flag.EntityFlags
 import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import core.tools.cyclesToTicks
+import java.util.EnumMap
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
@@ -51,75 +59,161 @@ object WarpedBosses {
 }
 
 /**
- * Blink (wiki): his room has sixteen sunken pillars in lines between portals on its walls. He can't be harmed while he
- * runs: he appears at a portal (his dot on the minimap first) and runs to the one opposite, his steam hitting all
- * about him (500+, halved by Protect from Missiles, none behind a raised pillar); a pillar raised in his path stops him
- * ("Oof!"), and only one pillar stands at a time. Stopped, he fights weakly in all three styles; "H..Here it comes!"
- * then "Kapow!" is a hard magic hit on all not hiding behind a raised pillar. After a while he vanishes and runs
- * again. The fan server's: eight lines (the pillars' rows and columns), two tiles a tick; the steam once a pass, 200 to
- * 600, halved by Protect from Magic or Missiles, within four tiles; a pillar stands four ticks; stopped, his blast comes
- * first; he runs again each 21.25% of his life points lost; the blast five ticks after the warning for 60% to 100% of
- * his max hit. Ours: hiding is standing beside the raised pillar; a blast every 30 to 50 ticks he fights; the steam
- * 20 to 60, a tenth (2011's life points are ten to our hitpoint).
+ * Blink (floors 48 to 60), as Jagex's files, the wiki of 2010 to 2013 and players' guides have him. His room has sixteen sunken
+ * pillars in lines between portals on its walls. He runs along the lines, from the west wall to the east or from the south to the
+ * north (wiki, 2011-11 on), a shape with no level and no Attack option (634's npc 12879), and nothing hurts him then: he stands at
+ * the portal for a second, runs, and past the third pillar lets off steam at everyone within four tiles whom no raised pillar
+ * hides, once a run, halved by Protect from Missiles alone. A pillar raised in his way throws him on his back ("Oof!"). One
+ * stands at a time, for eight ticks (Jagex's animation of it), and the south-western one is broken. Stopped, he stabs whoever is
+ * beside him, throws a knife, throws one into a portal so that many come out of the others at everyone, casts, and at times
+ * shouts "Magicinyaface!" with a spell no prayer stops. "H..here it comes!" warns of his Kapow, magic through prayer on
+ * everyone he sees: a raised pillar, the room's two alcoves or the way out save you. At 90%, 70% and 40% of his life points he
+ * runs again. Three ticks between his attacks (Jagex's parameter 14).
+ * A fan server's (634): two tiles a tick, the steam's 200 to 600 of the old life points, the five ticks from warning to Kapow, one
+ * in ten attacks and one in seven spells, two stabs in three beside him, a throw in three otherwise. Ours: half of his throws go into
+ * a portal, three volleys come out, and Protect from Missiles halves them; the Kapow takes 50% to 75% of your life points (Jagex's own words for it, but of
+ * 2026); when he is stopped he lies there as long as his animation does.
  */
 class Blink(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(12310)),
+    enum class Move { STAB, KNIFE, PORTAL_KNIVES, SPELL, IN_YOUR_FACE, KAPOW }
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    /** How often he has let off steam. */
+    var steamed = 0; private set
+    private val level = npc.definition.combatLevel
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14951)),
         SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(14949), null, null, Bosses.shot(2853)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14956), Bosses.gfx(2854), Bosses.gfx(2854)),
-    )
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14956), Graphics(CLOUD), Graphics(CLOUD)),
+    ) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most(current.style!!, level)
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val p = victim as? Player ?: return super.swing(entity, victim, state)
+            val move = pick(CombatStyle.MELEE.swingHandler.canSwing(npc, p) == InteractionType.STILL_INTERACT)
+            if (move == Move.KAPOW || move == Move.PORTAL_KNIVES) {
+                // in the swing's place, here: by his own tick he has always swung
+                npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+                npc.properties.combatPulse.setCombatFlags(p)
+                if (move == Move.KAPOW) warn() else portalKnives()
+                return -1
+            }
+            done.merge(move, 1, Int::plus)
+            next = attacks[when (move) { Move.STAB -> 0; Move.KNIFE -> 1; else -> 2 }]
+            val ticks = super.swing(entity, victim, state)
+            unstoppable = null
+            if (move == Move.IN_YOUR_FACE) {
+                npc.sendChat("Magicinyaface!")
+                state!!.estimatedHit = 1 + RandomFunction.random(most(CombatStyle.MAGIC, level))
+                unstoppable = state
+            }
+            return ticks
+        }
+    }
+    /** The spell under way that no prayer stops. */
+    private var unstoppable: BattleState? = null
+    override fun formatHit(state: BattleState, hit: Double): Double = if (state === unstoppable) state.estimatedHit.toDouble() else hit
+
+    private fun pick(beside: Boolean): Move = when {
+        RandomFunction.random(KAPOW_IN) == 0 -> Move.KAPOW
+        beside && RandomFunction.random(3) != 0 -> Move.STAB
+        RandomFunction.random(3) == 0 -> if (RandomFunction.random(2) == 0) Move.PORTAL_KNIVES else Move.KNIFE
+        RandomFunction.random(FACE_IN) == 0 -> Move.IN_YOUR_FACE
+        else -> Move.SPELL
+    }
+
     var rushing = true; private set
-    /** Ticks into a pass: vanish, appear at a portal, run. */
+    /** Ticks into a run: he vanishes, appears at a portal, runs. */
     private var pass = 0
-    private var line = 0; private var back = false; private var seen = false
-    /** Rushes left: one each 21.25% of his life points lost. */
-    private var rushes = 4
+    private var line = 0; private var seen = false
+    /** How many of [RUNS_AT] he has passed. */
+    private var runs = 0
     private var up: Scenery? = null
     private var raisedUntil = 0
-    /** The pillar raised, for its four ticks: kept by the clock, not [tick], which stops when he dies. */
+    /** The pillar raised, while it stands: kept by the clock, not [tick], which stops when he dies. */
     val raised: Scenery? get() = up?.takeIf { getWorldTicks() < raisedUntil }
-    private var kapow = 0
-    private var blastDue = false
+    /** Down, or gathering himself for the Kapow, until then; and whom he fights after. */
+    private var busyUntil = 0
+    private var foe: Player? = null
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
 
+    override fun spawned() = shape(true)
+    override fun attackable(by: Entity, message: Boolean): Boolean {
+        if (rushing && message && by is Player) sendMessage(by, "He is too fast for you to hit.")
+        return !rushing
+    }
     override fun hit(state: BattleState) { if (rushing) state.neutralizeHits() }
+    override fun takes(hit: Int, state: BattleState?): Int = if (rushing) 0 else hit
+
+    /** The shape he is seen in: running, 634's Blink without a level or an Attack option. He stays the npc he is. */
+    private fun shape(running: Boolean) {
+        if (!running) npc.updateMasks.unregisterSynced(EntityFlags.getOrdinal(EFlagType.NPC, EntityFlag.TypeSwap))
+        npc.updateMasks.register(EntityFlag.TypeSwap, if (running) Dg.npc634(RUNNER) else npc.id, running)
+    }
 
     override fun tick(): Boolean {
-        if (kapow > 0 && --kapow == 0) blast()
+        val now = getWorldTicks()
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts)
+        acts.forEach { it.second() }
         if (rushing) { run(); return true }
-        if (rushes > 0 && npc.skills.lifepoints <= npc.skills.maximumLifepoints * rushes * 17 / 80) {
-            rushes--; rushing = true; pass = 0; stopFighting()
+        if (runsOff()) {
+            while (runsOff()) runs++
+            rushing = true; pass = 0; busyUntil = 0; foe = null
+            npc.properties.isRetaliating = true
+            npc.walkingQueue.reset()
+            stopFighting(); shape(true)
             return true
         }
-        if (blastDue || specialDue(30..50)) { blastDue = false; warn() }
+        if (busyUntil > 0) {
+            stopFighting(); npc.walkingQueue.reset()
+            if (now < busyUntil) return true
+            busyUntil = 0
+            npc.properties.isRetaliating = true
+            foe?.takeIf { it in party() }?.let { npc.attack(it) }
+            foe = null
+        }
         return false
     }
 
-    /** Tile [i] (0-11) of the current line, portal to portal. */
-    fun at(i: Int, l: Int = line, b: Boolean = back): Location {
-        val j = if (b) 11 - i else i
-        return if (l < 4) dungeon.map.tile(npc.room, 2 + j, 3 + 3 * l) else dungeon.map.tile(npc.room, 3 + 3 * (l - 4), 2 + j)
+    private fun runsOff() = runs < RUNS_AT.size && npc.skills.lifepoints * 100 <= npc.skills.maximumLifepoints * RUNS_AT[runs]
+
+    private fun busy(ticks: Int, then: Player?) {
+        busyUntil = getWorldTicks() + ticks; foe = then
+        npc.properties.isRetaliating = false // a hit does not get him going sooner
+        npc.walkingQueue.reset()
     }
 
-    /** Sets him at the portal of line [l] (0-3 the rows, 4-7 the columns), running the other way if [b]. */
-    fun appear(l: Int, b: Boolean) {
-        line = l; back = b; pass = 5
+    /** Tile [i] (0-11) of line [l] (0-3 the rows from the south, 4-7 the columns from the west), portal to portal the way he runs. */
+    fun at(i: Int, l: Int = line): Location =
+        if (l < 4) dungeon.map.tile(npc.room, 2 + i, 3 + 3 * l) else dungeon.map.tile(npc.room, 3 + 3 * (l - 4), 2 + i)
+
+    /** Sets him at the portal line [l] starts from, about to run. */
+    fun appear(l: Int) {
+        line = l; pass = STANDS
         npc.properties.teleportLocation = at(0)
         npc.isInvisible = false
     }
 
     private fun run() {
         stopFighting()
-        if (party().isEmpty()) return
+        if (pass == 0 && party().isEmpty()) return
         when (++pass) {
-            1 -> { if (!seen) { seen = true; npc.sendChat("He saw me!") }; animate(npc, Bosses.anim(14994)); npc.graphics(Bosses.gfx(2868)) }
+            1 -> {
+                if (!seen) { seen = true; npc.sendChat("He saw me!") } else speak()
+                animate(npc, Bosses.anim(14994), true); npc.graphics(Bosses.gfx(2868))
+            }
             2 -> npc.isInvisible = true
-            4 -> { line = RandomFunction.random(8); back = RandomFunction.random(2) == 0; npc.properties.teleportLocation = at(0) }
-            5 -> { npc.isInvisible = false; if (RandomFunction.random(3) == 0) npc.sendChat(QUOTES.random()) }
+            3 -> { line = RandomFunction.random(8); npc.properties.teleportLocation = at(0) }
+            STANDS -> { npc.isInvisible = false; speak() }
         }
-        if (pass < 6) return
-        if (pass == 7) steam()
+        if (pass < STANDS + 2) return
         // two tiles a tick from where he stands on the line, short of a raised pillar
-        val here = (0..11).firstOrNull { at(it) == npc.location } ?: return
+        val here = (0..11).firstOrNull { at(it) == npc.location } ?: run { pass = 0; return }
         if (here == 11) { pass = 0; return }
         var to = here
         for (n in 1..2) {
@@ -129,45 +223,103 @@ class Blink(npc: DungeonMonster) : BossFight(npc) {
         }
         val l = at(to)
         npc.walkingQueue.reset(); npc.walkingQueue.setRunning(true); npc.walkingQueue.addPath(l.x, l.y)
+        if (THIRD_PILLAR in here until to) steam(l)
     }
+
+    private fun speak() { if (RandomFunction.random(3) == 0) npc.sendChat(QUOTES.random()) }
 
     private fun stop() {
         rushing = false; pass = 0
-        npc.walkingQueue.reset()
+        // stopped in the portal itself, four of them solid, he could neither get out nor be reached: beside the pillar then
+        if (npc.location == at(0)) (if (line < 4) listOf(1 to 1, 1 to -1) else listOf(1 to 1, -1 to 1)).mapNotNull { (x, y) ->
+            // out of the portal by a tile, and one to a side
+            val (px, py) = if (line < 4) 2 to 3 + 3 * line else 3 + 3 * (line - 4) to 2
+            dungeon.map.tile(npc.room, px + x, py + y).takeIf { px + x in 3..12 && py + y in 3..12 && !Bosses.blocked(it) }
+        }.let { free -> free.firstOrNull { l -> party().none { it.location == l } } ?: free.firstOrNull() }?.let { npc.properties.teleportLocation = it }
+        shape(false)
         npc.sendChat("Oof!")
-        animate(npc, Bosses.anim(14946))
-        blastDue = true
-        if (npc.isAggressive) party().randomOrNull()?.let { npc.attack(it) }
+        animate(npc, Bosses.anim(14955), true)
+        busy(DOWN, if (npc.isAggressive) party().randomOrNull() else null)
     }
 
-    fun steam() {
-        npc.graphics(Bosses.gfx(2869))
+    /** Whether someone at [from] sees [p]: nothing in his room but a raised pillar and the walls stops it. */
+    private fun sees(from: Location, p: Player) = from == p.location || CombatSwingHandler.isProjectileClipped(from, p.location, false)
+
+    fun steam(from: Location = npc.location) {
+        steamed++
+        animate(npc, Bosses.anim(14997), true)
+        npc.graphics(Graphics(STEAM))
         for (p in party()) {
-            if (!AbandonedBosses.near(p.location, npc.location, 4) || hidden(p)) continue
+            if (!AbandonedBosses.near(p.location, from, 4) || !sees(from, p)) continue
             var hit = RandomFunction.random(20, 61)
-            if (p.hasProtectionPrayer(CombatStyle.MAGIC) || p.hasProtectionPrayer(CombatStyle.RANGE)) hit /= 2
-            p.graphics(Bosses.gfx(2854))
+            if (p.hasProtectionPrayer(CombatStyle.RANGE)) hit /= 2
             p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 1)
         }
     }
 
-    fun warn() { npc.sendChat("H..Here it comes!"); kapow = 5 }
+    /** He shouts and shakes, and in [WARNING] ticks comes the Kapow, even if he runs off meanwhile. */
+    fun warn() {
+        done.merge(Move.KAPOW, 1, Int::plus)
+        npc.sendChat("H..here it comes!")
+        animate(npc, Bosses.anim(14954), true)
+        busy(WARNING + npc.properties.attackSpeed, target())
+        after(WARNING) { kapow() }
+    }
 
-    private fun blast() {
-        animate(npc, Bosses.anim(14956)); npc.sendChat("Kapow!!")
+    private fun kapow() {
+        npc.sendChat("Kapow!")
+        if (!rushing) animate(npc, Bosses.anim(14956), true)
         for (p in party()) {
             if (hidden(p)) continue
             sendMessage(p, "You are hit by a powerful magical blast.")
-            p.graphics(Bosses.gfx(2855))
-            p.impactHandler.manualHit(npc, WarpedBosses.share(max(CombatStyle.MAGIC, p), 60, 100), HitsplatType.NORMAL)
+            p.graphics(Graphics(KAPOW))
+            strike(p, WarpedBosses.share(p.skills.maximumLifepoints, 50, 75), CombatStyle.MAGIC)
         }
     }
 
-    /** Whether [p] hides behind the raised pillar. */
-    fun hidden(p: Player) = raised?.let { AbandonedBosses.near(p.location, it.location, 1) } ?: false
+    /** A hit of his that is no swing, one that Vengeance and a ring of recoil answer. */
+    private fun strike(p: Player, hit: Int, style: CombatStyle) {
+        val state = BattleState(npc, p).also { it.style = style; it.estimatedHit = hit }
+        p.impactHandler.handleImpact(npc, hit, style, state)
+        p.onImpact(npc, state)
+    }
+
+    /** Whether the Kapow misses [p]: out of his sight behind the raised pillar, or in one of the alcoves by the doors. */
+    fun hidden(p: Player) = !sees(npc.location, p) || ALCOVES.any { (x, y) -> dungeon.map.tile(npc.room, x, y) == p.location }
+
+    /** The ends of the eight lines, where the portals are. */
+    private val portals by lazy { (0..7).flatMap { listOf(at(0, it), at(11, it)) } }
+
+    /** A knife into the nearest portal, and [VOLLEYS] volleys of them out of the others: at each player's tile and one beside it. */
+    fun portalKnives() {
+        done.merge(Move.PORTAL_KNIVES, 1, Int::plus)
+        val into = portals.minByOrNull { it.getDistance(npc.location) }!!
+        npc.faceLocation(into)
+        animate(npc, Bosses.anim(14949), true)
+        if (into != npc.location) knife(npc.location, into, 41)
+        for (v in 0 until VOLLEYS) after(2 + v) {
+            val tiles = party().flatMap { p ->
+                val beside = (-1..1).flatMap { x -> (-1..1).map { y -> p.location.transform(x, y, 0) } }
+                    .filter { it != p.location && dungeon.map.roomAt(it) == npc.room && !Bosses.blocked(it) }
+                listOfNotNull(p.location, beside.randomOrNull())
+            }.distinct()
+            for (l in tiles) knife(portals.filter { it != l && it != into }.random(), l, 0)
+            after(FLIES) { for (p in party()) if (p.location in tiles) cut(p) }
+        }
+    }
+
+    private fun knife(from: Location, to: Location, leaves: Int) =
+        Projectile.create(from, to, Dg.spot(2853), 41, 16, leaves, leaves + FLIES * 30 - 5, 5, 0).send()
+
+    private fun cut(p: Player) {
+        var hit = if (CombatStyle.RANGE.swingHandler.isAccurateImpact(npc, p, CombatStyle.RANGE)) CombatSwingHandler.rollHit(most(CombatStyle.RANGE, level)) else 0
+        if (p.hasProtectionPrayer(CombatStyle.RANGE)) hit /= 2
+        strike(p, hit, CombatStyle.RANGE)
+    }
 
     /** [p] raises sunken pillar [s]. */
     fun raise(p: Player, s: Scenery) {
+        if (s.location == dungeon.map.tile(npc.room, 3, 3)) { sendMessage(p, "This pillar seems to be broken, and will not rise."); return }
         if (raised != null) { sendMessage(p, "The mechanism will not respond while the other pillar is raised."); return }
         if (npc.location == s.location || party().any { it.location == s.location }) {
             sendMessage(p, "The mechanism cannot be activated while someone is standing there."); return
@@ -175,8 +327,8 @@ class Blink(npc: DungeonMonster) : BossFight(npc) {
         val i = SUNKEN.indexOf(Dg.loc601(s.id)).takeIf { it >= 0 } ?: return
         animate(p, 832)
         val up = s.transform(Dg.loc(RAISED[i]))
-        SceneryBuilder.replace(s, up, 4)
-        this.up = up; raisedUntil = getWorldTicks() + 4
+        SceneryBuilder.replace(s, up, STANDS_UP)
+        this.up = up; raisedUntil = getWorldTicks() + STANDS_UP
     }
 
     override fun died() { npc.isInvisible = false }
@@ -185,9 +337,47 @@ class Blink(npc: DungeonMonster) : BossFight(npc) {
         /** The sunken pillars (634's) and each one raised: the pillar of its model. */
         val SUNKEN = listOf(32195, 32201, 32231)
         val RAISED = listOf(32184, 32196, 32202)
-        val QUOTES = listOf("Grrrr...", "More t...tea Alice?", "Where...who?", "See you all next year!", "Coo-coo-ca-choo!",
-            "Ah! Grrrr...", "Aha! Huh? Ahaha!", "A face! A huuuge face!", "Aaahaahaha!", "C...can't catch me!",
-            "A whole new world!", "Over here!", "There's no place like home.", "The...spire...doors...everywhere...")
+        /** As he runs (2011 to 2013), each a voice file of Jagex's too but the last two. */
+        val QUOTES = listOf("Grrrr...", "More t...tea Alice?", "Where...who?", "See you all next year!", "And a nice c...chianti!",
+            "Coo-coo-ca-choo!", "Ah! Grrrr...", "Aha! Huh? Ahaha!", "Bli...bli..", "A face! A huuuge face!", "Aaahaahaha!",
+            "C...can't catch me!", "A whole new world!", "Over here!", "There's no place like home.",
+            "The...spire...doors...everywhere...", "I... it's you.", "I see you!")
+        /** 634's effects 2854, 2855 and 2869, particles our client can't draw, made of models (the cache tool's BLINK_SPOTS). */
+        const val CLOUD = 3660
+        const val KAPOW = 3661
+        const val STEAM = 3662
+        /** 634's Blink without a level. */
+        const val RUNNER = 12879
+        /** The percentages of his life points at which he runs again. */
+        val RUNS_AT = listOf(90, 70, 40)
+        /** How long a raised pillar stands: as its animation (634's 14960, 240 cycles). */
+        const val STANDS_UP = 8
+        /** How long he lies there: as 14955 lasts. */
+        const val DOWN = 4
+        const val WARNING = 5
+        private const val KAPOW_IN = 10
+        private const val FACE_IN = 7
+        private const val VOLLEYS = 3
+        private const val FLIES = 2
+        /** The tick of a run at which he shows at his portal; he sets off two on. */
+        private const val STANDS = 4
+        private const val THIRD_PILLAR = 7
+        private val ALCOVES = listOf(7, 8).flatMap { x -> listOf(0, 1, 2, 13).map { x to it } }
+
+        /** Melee, ranged and magic strength by combat level, ten times ours (Jagex's parameters 641, 643 and 965). */
+        private val STRENGTH = listOf(120 to intArrayOf(700, 675, 700), 145 to intArrayOf(746, 704, 735), 188 to intArrayOf(792, 733, 771),
+            232 to intArrayOf(838, 762, 806), 281 to intArrayOf(885, 790, 842), 327 to intArrayOf(931, 819, 877), 379 to intArrayOf(977, 848, 912),
+            413 to intArrayOf(1023, 877, 948), 465 to intArrayOf(1069, 906, 983), 513 to intArrayOf(1115, 935, 1018), 553 to intArrayOf(1162, 963, 1054),
+            605 to intArrayOf(1208, 992, 1089), 641 to intArrayOf(1254, 1021, 1125), 710 to intArrayOf(1300, 1050, 1160))
+
+        /**
+         * His most in [style] by combat level: 22 at 188 (223 of the old life points, read off him before 2012-11). The others, ours: his
+         * strength bonus with a level that grows as the necrolord's does, set by that one.
+         */
+        fun most(style: CombatStyle, level: Int): Int {
+            val bonus = (STRENGTH.lastOrNull { it.first <= level } ?: STRENGTH.first()).second[style.ordinal] / 10.0
+            return ((39 + level * 0.325) * (bonus + 64) / 640).roundToInt()
+        }
     }
 }
 

@@ -46,37 +46,241 @@ class DungeonWarpedBossesTest {
 
     private fun hit(f: BossFight, p: Player, style: CombatStyle, n: Int) = BattleState(p, f.npc).apply { this.style = style; estimatedHit = n }.also { f.hit(it) }
 
+    /** Blink's pillar at template tile ([x], [y]). */
+    private fun pillar(b: Blink, x: Int, y: Int) = FurnishedBosses.find(b, Blink.SUNKEN).first { it.location == b.dungeon.map.tile(b.npc.room, x, y) }
+
+    /** Blink stopped in the row at y 6, at x 5, before its second pillar. */
+    private fun stop(b: Blink, p: Player) {
+        b.appear(1)
+        b.raise(p, pillar(b, 6, 6))
+        repeat(6) { if (b.rushing) TestUtils.advanceTicks(1, false) }
+        assertFalse(b.rushing, "stopped by the pillar")
+    }
+
     @Test fun blink_runs_untouchable_till_a_raised_pillar_stops_him() = withBoss(Boss.BLINK, "blink") { p, d, f ->
         val b = f as Blink
         assertTrue(b.rushing)
-        // the steam: 2011's 200 to 600 life points are 20 to 60 of our hitpoints (it killed whoever stood near him)
-        p.properties.teleportLocation = b.npc.location.transform(1, 0, 0)
-        TestUtils.advanceTicks(1, false)
-        b.steam()
-        TestUtils.advanceTicks(2, false)
-        assertTrue(p.skills.lifepoints in 1..79, "steamed and alive: ${p.skills.lifepoints} of 99")
-        p.skills.lifepoints = 99
+        assertEquals(Dg.npc634(Blink.RUNNER), b.npc.updateMasks.academySynced(core.game.world.update.flag.EntityFlag.TypeSwap), "no level and no Attack option on the run")
         assertTrue(hit(b, p, CombatStyle.MELEE, 50).estimatedHit <= 0, "untouchable on the run")
-        val pillars = FurnishedBosses.find(b, Blink.SUNKEN)
-        assertEquals(16, pillars.size)
-        b.appear(1, false) // the row through the pillars at y 6, west to east from the portal at x 2
-        b.raise(p, pillars.first { it.location == d.map.tile(d.layout.boss, 3, 6) })
+        assertFalse(b.npc.isAttackable(p, CombatStyle.MELEE, true)); assertEquals(0, b.takes(20, null))
+        assertEquals(16, FurnishedBosses.find(b, Blink.SUNKEN).size)
+        b.raise(p, pillar(b, 3, 3))
+        assertNull(b.raised, "the south-western one is broken")
+        b.appear(1) // the row through the pillars at y 6, from the portal at x 2
+        b.raise(p, pillar(b, 3, 6))
         assertNotNull(b.raised)
-        b.raise(p, pillars.first { it.location == d.map.tile(d.layout.boss, 9, 9) })
+        b.raise(p, pillar(b, 9, 9))
         assertEquals(d.map.tile(d.layout.boss, 3, 6), b.raised!!.location, "one pillar at a time")
-        repeat(4) { if (b.rushing) TestUtils.advanceTicks(1, false) }
+        repeat(6) { if (b.rushing) TestUtils.advanceTicks(1, false) }
         assertFalse(b.rushing, "stopped by the pillar")
-        assertEquals(d.map.tile(d.layout.boss, 2, 6), b.npc.location, "short of it")
+        assertNull(b.npc.updateMasks.academySynced(core.game.world.update.flag.EntityFlag.TypeSwap), "himself again")
+        assertEquals(d.map.tile(d.layout.boss, 3, 7), b.npc.location, "thrown out of the portal, beside the pillar")
         assertTrue(hit(b, p, CombatStyle.MELEE, 50).estimatedHit > 0, "hurt once stopped")
+        assertTrue(b.npc.isAttackable(p, CombatStyle.MELEE, false))
+        TestUtils.advanceTicks(Blink.STANDS_UP - 4, false)
+        assertNotNull(b.raised, "it stands eight ticks")
+        TestUtils.advanceTicks(3, false)
+        assertNull(b.raised)
+        assertEquals(16, FurnishedBosses.find(b, Blink.SUNKEN).size, "all sunk again")
         // a pillar raised as he dies goes down as any other: his death does not leave the mechanism locked
-        TestUtils.advanceTicks(5, false)
-        b.raise(p, pillars.first { it.location == d.map.tile(d.layout.boss, 9, 9) })
+        b.raise(p, pillar(b, 9, 9))
         assertNotNull(b.raised)
         b.npc.finalizeDeath(p)
-        TestUtils.advanceTicks(5, false)
-        assertNull(b.raised, "down four ticks on, dead or not")
-        b.raise(p, pillars.first { it.location == d.map.tile(d.layout.boss, 6, 3) })
+        TestUtils.advanceTicks(Blink.STANDS_UP + 1, false)
+        assertNull(b.raised, "down again, dead or not")
+        b.raise(p, pillar(b, 6, 3))
         assertEquals(d.map.tile(d.layout.boss, 6, 3), b.raised?.location, "another raises once he is dead")
+    }
+
+    @Test fun blink_runs_one_way_and_steams_once_a_run() = withBoss(Boss.BLINK, "blinkrun") { p, d, f ->
+        val b = f as Blink
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 14) // out of the way
+        val starts = HashSet<core.game.world.map.Location>()
+        val lines = (0..7).map { l -> (0..11).map { b.at(it, l) } }
+        var runs = 0; var at = b.npc.location; var i = -1; var line = -1
+        repeat(1200) {
+            p.skills.lifepoints = 99
+            TestUtils.advanceTicks(1, false)
+            assertTrue(b.rushing)
+            if (b.npc.location != at) {
+                val from = at; at = b.npc.location
+                val l = (0..7).firstOrNull { from in lines[it] && at in lines[it] && from == lines[it][maxOf(0, lines[it].indexOf(at) - if (at == lines[it][11]) lines[it].indexOf(at) - lines[it].indexOf(from) else 2)] }
+                if (lines.any { it[0] == at }) { starts += at; runs++; i = 0; line = lines.indexOfFirst { it[0] == at } }
+                else { assertNotNull(l, "from $from to $at"); assertTrue(lines[line].indexOf(at) > i, "on along his line"); i = lines[line].indexOf(at) }
+            }
+        }
+        assertEquals(8, starts.size, "every line, from its west or south end")
+        println("blink: $runs runs in 1200 ticks, steamed ${b.steamed}")
+        assertTrue(runs in 95..125 && b.steamed in runs - 1..runs)
+    }
+
+    @Test fun blink_stopped_at_any_portal_can_be_reached() = withBoss(Boss.BLINK, "blinkwall") { p, d, f ->
+        for (l in 1..7) if (l != 4) { // the south-western pillar, broken, is the first of lines 0 and 4
+            val b = Blink(f.npc).also { f.npc.fight = it }
+            b.appear(l)
+            b.raise(p, FurnishedBosses.find(b, Blink.SUNKEN).first { it.location == b.at(1, l) })
+            repeat(6) { if (b.rushing) TestUtils.advanceTicks(1, false) }
+            TestUtils.advanceTicks(1, false)
+            assertFalse(b.rushing, "line $l: ${b.raised?.location} ${b.at(0, l)} ${b.npc.location}")
+            assertNotEquals(b.at(0, l), b.npc.location)
+            assertTrue(listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).any { (x, y) -> Bosses.step(b.npc.location, x, y) != null }, "line $l, at ${b.npc.location}")
+            assertFalse(Bosses.blocked(b.npc.location))
+            TestUtils.advanceTicks(Blink.STANDS_UP, false)
+        }
+    }
+
+    @Test fun blink_s_steam_is_halved_by_protect_from_missiles_alone_and_stopped_by_a_pillar() = withBoss(Boss.BLINK, "blinksteam") { p, d, f ->
+        val b = f as Blink
+        fun steam(x: Int, y: Int): Int {
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, x, y); TestUtils.advanceTicks(1, false)
+            p.skills.lifepoints = 99; b.steam(d.map.tile(d.layout.boss, 5, 6)); TestUtils.advanceTicks(2, false)
+            return 99 - p.skills.lifepoints
+        }
+        b.appear(3) // he runs elsewhere, along the north
+        fun hits() = (1..12).map { b.appear(3); steam(7, 6) }
+        assertTrue(hits().all { it in 20..60 })
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+        assertTrue(hits().also { assertTrue(it.max() > 30, "$it") }.all { it in 20..60 }, "Protect from Magic does nothing")
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MISSILES)
+        assertTrue(hits().all { it in 10..30 }, "Protect from Missiles halves it")
+        assertEquals(0, steam(10, 6), "five tiles off")
+        b.appear(3)
+        b.raise(p, pillar(b, 6, 6))
+        assertEquals(0, steam(7, 6), "behind the pillar")
+        assertTrue(steam(5, 8) > 0, "beside it is not behind it")
+    }
+
+    @Test fun blink_lies_a_while_and_runs_again_at_90_70_and_40_percent() = withBoss(Boss.BLINK, "blinklp") { p, _, f ->
+        val b = f as Blink
+        val most = b.npc.skills.maximumLifepoints
+        for (percent in Blink.RUNS_AT) {
+            stop(b, p)
+            b.npc.skills.lifepoints = most * percent / 100 + 1
+            TestUtils.advanceTicks(20, false)
+            assertFalse(b.rushing, "above $percent%")
+            b.npc.skills.lifepoints = most * percent / 100
+            TestUtils.advanceTicks(1, false)
+            assertTrue(b.rushing, "at $percent%")
+        }
+        stop(b, p)
+        b.npc.skills.lifepoints = 1
+        TestUtils.advanceTicks(20, false)
+        assertFalse(b.rushing, "never after")
+    }
+
+    @Test fun blink_s_kapow_goes_through_prayer_but_not_a_pillar() = withBoss(Boss.BLINK, "blinkpow") { p, d, f ->
+        val b = f as Blink
+        stop(b, p) // at 5, 6
+        fun kapow(x: Int, y: Int, meanwhile: () -> Unit = {}): Int {
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, x, y); TestUtils.advanceTicks(1, false)
+            p.skills.lifepoints = 99; b.warn(); meanwhile()
+            TestUtils.advanceTicks(Blink.WARNING - 1, false)
+            assertEquals(99, p.skills.lifepoints, "a warning first")
+            TestUtils.advanceTicks(3, false)
+            return 99 - p.skills.lifepoints
+        }
+        TestUtils.advanceTicks(Blink.STANDS_UP, false)
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+        (1..10).map { kapow(6, 9) }.let { all -> assertTrue(all.all { it in 49..74 }, "$all") }
+        assertEquals(0, kapow(7, 6) { b.raise(p, pillar(b, 6, 6)) }, "behind a raised pillar")
+        TestUtils.advanceTicks(Blink.STANDS_UP, false)
+        assertEquals(0, kapow(8, 13), "in the alcove")
+        p.setAttribute("vengeance", true)
+        val lp = b.npc.skills.lifepoints
+        assertTrue(kapow(6, 9) > 0)
+        assertTrue(b.npc.skills.lifepoints < lp, "Vengeance answers it")
+        // he runs off as he shouts: it comes all the same
+        assertTrue(kapow(6, 9) { b.npc.skills.lifepoints = 1 } > 0)
+        assertTrue(b.rushing)
+    }
+
+    /** A fight of [ticks] ticks, Blink stopped; each tick's damage to the player, who stands still. */
+    private fun fight(b: Blink, p: Player, ticks: Int, x: Int, y: Int, prayer: PrayerType? = null, at: () -> core.game.world.map.Location = { b.dungeon.map.tile(b.npc.room, x, y) }): List<Int> {
+        p.properties.teleportLocation = at()
+        TestUtils.advanceTicks(1, false)
+        prayer?.let { p.prayer.toggle(it) }
+        b.npc.attack(p)
+        val hits = ArrayList<Int>()
+        repeat(ticks) {
+            p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+            TestUtils.advanceTicks(1, false)
+            hits += 99 - p.skills.lifepoints
+        }
+        return hits
+    }
+
+    @Test fun blink_fights_in_all_his_ways_every_three_ticks() = withBoss(Boss.BLINK, "blinkfight") { p, d, f ->
+        val b = f as Blink
+        val level = b.npc.definition.combatLevel
+        for (s in listOf(Skills.DEFENCE, Skills.MAGIC)) p.skills.setStaticLevel(s, 1)
+        stop(b, p); TestUtils.advanceTicks(Blink.DOWN, false)
+        val hits = fight(b, p, 2000, 8, 8) + b.npc.location.let { at -> fight(b, p, 1000, 8, 8, null) { listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).firstNotNullOf { (x, y) -> Bosses.step(at, x, y) } } } // across the room, and beside him
+        println("blink level $level, life ${b.npc.skills.maximumLifepoints}, most ${CombatStyle.values().take(3).map { Blink.most(it, level) }}: ${b.done}, ${hits.count { it > 0 }} hits, most ${hits.max()}, ${hits.sum()} in 3000 ticks")
+        for (m in Blink.Move.values()) assertTrue((b.done[m] ?: 0) > 0, "$m: ${b.done}")
+        // each Kapow takes eight ticks, all else three
+        val time = b.done.entries.sumOf { (m, n) -> if (m == Blink.Move.KAPOW) 8 * n else 3 * n }
+        assertTrue(time in 2700..3060, "he keeps at it: $time of 3000 ticks, ${b.done}")
+        assertTrue(b.done.getValue(Blink.Move.KAPOW) in 40..110)
+        assertFalse(b.rushing)
+    }
+
+    @Test fun blink_is_told_off_by_prayer_but_for_his_magic_in_your_face() = withBoss(Boss.BLINK, "blinkpray") { p, _, f ->
+        val b = f as Blink
+        val magic = Blink.most(CombatStyle.MAGIC, b.npc.definition.combatLevel)
+        stop(b, p); TestUtils.advanceTicks(Blink.DOWN, false)
+        val hits = fight(b, p, 1500, 8, 8, PrayerType.PROTECT_FROM_MAGIC)
+        assertTrue(hits.any { it in 1..magic })
+        assertTrue(b.done.getValue(Blink.Move.IN_YOUR_FACE) > 0)
+    }
+
+    @Test fun blink_falls_to_one_who_raises_pillars_on_his_own_runs() = withBoss(Boss.BLINK, "blinkkill") { p, d, f ->
+        val b = f as Blink
+        for (s in listOf(Skills.ATTACK, Skills.STRENGTH)) p.skills.setStaticLevel(s, 99)
+        b.npc.isAggressive = true
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 8, 8)
+        var stops = 0; var ticks = 0; var idle = 0; var longest = 0; var was = true; var moves = 0
+        while (ticks < 4000 && b.npc.isActive && b.npc.skills.lifepoints > 0) {
+            ticks++; p.skills.lifepoints = 99
+            if (b.rushing && !b.npc.isInvisible) (0..7).firstOrNull { b.at(0, it) == b.npc.location }?.let { l ->
+                if (b.raised == null) b.raise(p, FurnishedBosses.find(b, Blink.SUNKEN).first { it.location == b.at(4, l) })
+            }
+            TestUtils.advanceTicks(1, false)
+            if (was && !b.rushing) stops++
+            was = b.rushing
+            val n = b.done.values.sum(); idle = if (b.rushing || n != moves) 0 else idle + 1; moves = n; longest = maxOf(longest, idle)
+            if (!b.rushing && !p.properties.combatPulse.isAttacking) p.attack(b.npc)
+        }
+        println("blink: killed in $ticks ticks, stopped $stops times, ${b.done}, steamed ${b.steamed}, longest pause $longest")
+        assertTrue(ticks < 4000)
+        assertEquals(4, stops, "stopped once at first and once after each of his three runs")
+        assertTrue(longest <= 15, "$longest")
+    }
+
+    @Test fun blink_s_portal_knives_hit_where_you_stood() = withBoss(Boss.BLINK, "blinkknife") { p, d, f ->
+        val b = f as Blink
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        stop(b, p); TestUtils.advanceTicks(Blink.STANDS_UP, false)
+        val most = Blink.most(CombatStyle.RANGE, b.npc.definition.combatLevel)
+        fun knives(moves: Boolean): Int {
+            var hits = 0
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, 8, 8); TestUtils.advanceTicks(1, false)
+            b.portalKnives()
+            repeat(8) { i ->
+                p.skills.lifepoints = 99
+                if (moves) p.properties.teleportLocation = d.map.tile(d.layout.boss, 5 + 3 * (i % 3), 8)
+                TestUtils.advanceTicks(1, false)
+                val lost = 99 - p.skills.lifepoints
+                assertTrue(lost <= most); if (lost > 0) hits++
+            }
+            return hits
+        }
+        val still = (1..20).sumOf { knives(false) }; val moving = (1..20).sumOf { knives(true) }
+        println("blink: portal knives hit $still times of 60 standing still, $moving moving")
+        assertTrue(still > 20); assertTrue(moving < still / 2)
+    }
+
+    @Test fun blink_stands_on_his_spot_however_his_room_is_turned() {
+        for (turns in 0..3) assertEquals(DungeonPlan.turnTile(5, 6, turns), DungeonMap.turnSized(5, 6, 1, 1, turns))
     }
 
     @Test fun gulega_takes_half_and_its_tentacles_leave_whoever_stays_one_life_point() = withBoss(Boss.WARPED_GULEGA, "gulega") { p, _, f ->

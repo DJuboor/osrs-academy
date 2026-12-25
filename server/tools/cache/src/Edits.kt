@@ -1627,7 +1627,7 @@ val NEW_SPOTS = listOf(
     NewSpot(2108, model = 51076, anim = 11224, ambient = 60, contrast = 60), // OSRS spot 2017, summon
     NewSpot(2109, model = 52850, anim = 11349), // OSRS spot 2268, the speedy home teleport's (SPEEDY_ANIMS)
     NewSpot(2110, model = 52850, anim = 11351), // OSRS spot 2271, its arrival
-) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt)
+) + ZULRAH_SPOTS + TIER90_SPOTS + KING_SPOTS + SIX_SPOTS + FX_SPOTS + INFERNO_SPOTS + BLINK_SPOTS // Zulrah (Zulrah.kt), the staff of light's (Tier90.kt), the Kalphite King (KalphiteKing.kt), Rise of the Six (RiseOfTheSix.kt), their 2013 attack effects (Effects2013.kt), Blink's (Rs601.kt)
 
 /**
  * Varbits past 530's last (5825), applied by CacheEdit's editVarbits: archive 22, 1024 to a group, each bits

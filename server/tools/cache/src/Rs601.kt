@@ -226,6 +226,15 @@ val RUNEBOUND_IDS = DUNGEONEERING_IDS.copy(models = 163380..163399, seqs = 14420
 val FLESH_SPOILER_SEQS_634: List<Int> = listOf(13320)
 val FLESH_SPOILER_SPOTS_634: List<Int> = listOf(2766, 2774)
 val FLESH_SPOILER_IDS = DUNGEONEERING_IDS.copy(models = 163440..163459, seqs = 14480..14499, spots = 3640..3649, framesets = 4900..4909, bases = 4490..4499, bass = IntRange.EMPTY)
+/**
+ * Blink's cloud of magic, his Kapow and his steam: 634's 2854, 2855 and 2869, which are particles alone, so nothing in our client. Made of the burst of dust
+ * upstream drew for the Kalphite King (54707 with 11461), in the colours of their particles: white with blue specks (0033ff to 00ccff), and cyan to grey (33ffff to 999999).
+ */
+val BLINK_SPOTS = listOf(
+    NewSpot(3660, 54707, 11461, scaleX = 45, scaleY = 50, ambient = 30, contrast = 255, recolour = mapOf(8485 to 34798, 8381 to 34767, 7468 to 41919)),
+    NewSpot(3661, 54707, 11461, scaleX = 70, scaleY = 90, ambient = 30, contrast = 255, recolour = mapOf(8485 to 34798, 8381 to 34767, 7468 to 41919)),
+    NewSpot(3662, 54707, 11461, scaleX = 60, scaleY = 45, ambient = 30, contrast = 255, recolour = mapOf(8485 to 33740, 8381 to 33111, 7468 to 33101)),
+)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 

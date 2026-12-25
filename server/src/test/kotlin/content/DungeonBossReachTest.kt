@@ -48,6 +48,12 @@ class DungeonBossReachTest {
             val door = d.front(room, Side.values().first { d.layout.neighbour(room, it) == d.layout.parent[room] })
             val s = npc.size(); val at = npc.location
             val beside = (0 until s).flatMap { i -> listOf(at.transform(-1, i, 0), at.transform(s, i, 0), at.transform(i, -1, 0), at.transform(i, s, 0)) }
+            (npc.fight as? Blink)?.let { b -> // nothing touches him while he runs: a pillar in his way
+                TestUtils.advanceTicks(1, false)
+                b.appear(1)
+                b.raise(p, FurnishedBosses.find(b, Blink.SUNKEN).first { it.location == d.map.tile(room, 6, 6) })
+                TestUtils.advanceTicks(6, false)
+            }
             val reach = beside.filter { l ->
                 if (Bosses.blocked(l) || d.map.roomAt(l) != room) return@filter false
                 if (boss != Boss.KALGER_THE_WARMONGER && !Pathfinder.find(door, l).let { it.isSuccessful && !it.isMoveNear }) return@filter false
