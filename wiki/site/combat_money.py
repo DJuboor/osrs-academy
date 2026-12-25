@@ -30,11 +30,24 @@ BANDS = {"under 50": (0, 49), "50-100": (50, 100), "100+": (101, 10_000)}
 TOP, BAND_TOP = 60, 40
 
 
-def roll_kinds(roll: list) -> tuple[list[int], list[float]]:
-    """Each entry's kind for world.drop_rate (0 left be, 1 boosted, 2 a clue) and the table's boosted weight, kind pairs."""
+def roll_kinds(roll: list, by_slug: dict[str, dict]) -> tuple[list[int], list[float]]:
+    """Each entry's place for world.drop_weight (0 left be, else its place among the listed) and the listed entries'
+    weight, kind pairs in the order Drops.weights serves them: charms, clues and the rare drop table, then by value."""
     total = sum(w for _, w, _ in roll)
-    kinds = [0 if not i else 2 if i in CLUES else int(i != COINS and (w / total <= 0.01 or i in CHARMS or i == RDT)) for i, w, _ in roll]
-    return kinds, [x for (_, w, _), k in zip(roll, kinds) if k for x in (w, k)]
+    worth = lambda s: by_slug.get(s, {}).get("facts", {}).get("value") or 0
+    fixed = CHARMS | SLOT_IDS
+    def kind(i: int, w: float, s: str | None) -> int:
+        if not i or i == COINS:
+            return 0
+        if i in CLUES:
+            return 2
+        return 1 if i in fixed or w / total <= 1 / 100 else 3 if w / total <= 1 / 55 and worth(s) >= 40_000 else 0
+    kinds = [kind(*e) for e in roll]
+    order = sorted((n for n, k in enumerate(kinds) if k), key=lambda n: (roll[n][0] not in fixed, -worth(roll[n][2])))
+    places = [0] * len(roll)
+    for at, n in enumerate(order, 1):
+        places[n] = at
+    return places, [x for n in order for x in (roll[n][1], kinds[n])]
 
 
 def mean_count(s: str) -> float:
@@ -52,7 +65,7 @@ def price_args(it: money.Item | None, tradeable: bool, coins: bool) -> tuple[flo
     return it.value, int(tradeable and it.kind != money.NEVER), it.cost
 
 
-def tables(npc: dict, price: dict[str, tuple]) -> tuple[list[float], list[tuple]]:
+def tables(npc: dict, price: dict[str, tuple], by_slug: dict[str, dict]) -> tuple[list[float], list[tuple]]:
     """The flat drop_value tables for a monster and its drops as (slug, count, rate args or None for always, expected
     coins at the default dials). Its variants' tables share items with the first, so only rolls that add new items count."""
     counts: dict[tuple[str, str], list[float]] = {}
@@ -81,7 +94,7 @@ def tables(npc: dict, price: dict[str, tuple]) -> tuple[list[float], list[tuple]
             continue
         seen |= slugs
         total = sum(w for _, w, _ in roll)
-        kinds, boosted = roll_kinds(roll)
+        kinds, boosted = roll_kinds(roll, by_slug)
         entries = []
         for (i, w, s), k in zip(roll, kinds):
             key = (s, f"{w:g}/{total:g}")
@@ -113,7 +126,7 @@ def ranked(pages: list[dict], skilling: dict) -> list[dict]:
         sites = [s for s in m.get("sites", []) if not s["near"].startswith("off the main map")]
         if not npc or hp <= 0 or not sites or any(l["rel"] == "in_quest" and l["to"] in dead for l in npc["links"]):
             continue
-        flat, drops = tables(npc, price)
+        flat, drops = tables(npc, price, by_slug)
         bots = drop_value(DEFAULTS, 0, 1, nat, *flat)
         if bots < 1:
             continue

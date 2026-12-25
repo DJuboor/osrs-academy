@@ -115,18 +115,18 @@ AUTHENTIC = {**world.DEFAULTS, "tick_ms": 600, "drop_multiplier": 1.0, "drop_cap
 
 
 def test_drop_rates_follow_the_drop_dials():
-    # Given a table of 100: a common item (80), a rare (1), coins (10) and a clue scroll (1) boosted, nothing (8)
-    table = "1,1,10,1,1,2"
-    rate = lambda w, kind, d: world.fill(f"⟦drop_rate({w},100,{kind},{table})⟧", d)
-    # When filled at Express (x10, never past 1 in 4), Then the rare and clue are x10, coins stop at the cap, and the
+    # Given a table of 100: a common item (80), a charm (10), a rare (1) and a clue scroll (1) the dials boost, nothing (8)
+    table = "10,1,1,2,1,1"
+    rate = lambda w, nth, d: world.fill(f"⟦drop_rate({w},100,{nth},{table})⟧", d)
+    # When filled at Express (x10, never past 1 in 4), Then the rare and clue are x10, the charm stops at the cap, and the
     # common item gives up the gain in proportion (80 x (0.88 - 0.33) / 0.88)
-    assert [rate(1, 1, world.DEFAULTS), rate(10, 1, world.DEFAULTS), rate(1, 2, world.DEFAULTS)] == ["10/100", "25/100", "10/100"]
+    assert [rate(1, 3, world.DEFAULTS), rate(10, 1, world.DEFAULTS), rate(1, 2, world.DEFAULTS)] == ["10/100", "25/100", "10/100"]
     assert rate(80, 0, world.DEFAULTS) == "50/100"
     # And Authentic gives back the table's own rates, while a clue floor alone lifts the clue to 1 in 32
-    assert [rate(1, 1, AUTHENTIC), rate(80, 0, AUTHENTIC)] == ["1/100", "80/100"]
+    assert [rate(1, 3, AUTHENTIC), rate(80, 0, AUTHENTIC)] == ["1/100", "80/100"]
     assert rate(1, 2, {**AUTHENTIC, "clue_floor": 32.0}) == "3.125/100"
-    # And a table whose boosts would outweigh the rest is left as it is
-    assert world.fill("⟦drop_rate(50,100,0,30,1)⟧", world.DEFAULTS) == "50/100"
+    # And a boost there is no room for is left out
+    assert world.fill("⟦drop_rate(1,2,1,1,1)⟧", {**world.DEFAULTS, "drop_cap": 0.0}) == "1/2"
 
 
 def test_farming_respawns_and_minigame_points_follow_their_dials():

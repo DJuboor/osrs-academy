@@ -137,17 +137,15 @@ def duration(d: dict, ticks: float) -> str:
     return unit(h, "hour") + (f" {unit(m, 'minute')}" if m else "")
 
 
-def drop_rate(d: dict, w: float, total: float, kind: float, *boosted: float) -> str:
-    """An entry of weight w in a drop table of total weight, as "w/total" at this world's drop dials (Drops.weights).
-    kind: 0 an entry the dials leave be, 1 one they boost (a rare, charm, the rare drop table, coins), 2 a clue scroll;
-    boosted: the table's boosted entries as weight, kind pairs. The others give up the gain in proportion."""
-    return f"{drop_weight(d, w, total, kind, boosted):g}/{total:g}"
+def drop_rate(d: dict, w: float, total: float, nth: float, *listed: float) -> str:
+    """An entry of weight w in a drop table of total weight, as "w/total" at this world's drop dials (drop_weight)."""
+    return f"{drop_weight(d, w, total, nth, listed):g}/{total:g}"
 
 
 def shared_chance(d: dict, share: float, of: float, total: float, nb: float, *rest: float) -> str:
     """The chance of a kill giving a share/of part of a table monsters share (an item of it, or anything at all), as
-    "1/N", at this world's drop dials. rest: the monster's own table's nb boosted weight, kind pairs, then a weight,
-    kind, rolls triple for each of its entries that roll the shared table; a total of 0 is a table rolled every kill."""
+    "1/N", at this world's drop dials. rest: the monster's own table's nb listed weight, kind pairs, then a weight,
+    place, rolls triple for each of its entries that roll the shared table; a total of 0 is a table rolled every kill."""
     boosted, entries = rest[:2 * int(nb)], rest[2 * int(nb):]
     p = 0.0
     for w, kind, rolls in zip(entries[::3], entries[1::3], entries[2::3], strict=True):
@@ -162,20 +160,36 @@ def rare_chance(d: dict, one_in: float) -> float:
     return p if m <= 1 else max(p, min(p * m, 1 / d["drop_cap"] if d["drop_cap"] > 0 else 1.0))
 
 
-def drop_weight(d: dict, w: float, total: float, kind: float, boosted: tuple | list) -> float:
-    """drop_rate's weight: an entry's weight at this world's drop dials."""
+def drop_weight(d: dict, w: float, total: float, nth: float, listed: tuple | list) -> float:
+    """An entry's weight at this world's drop dials, as Drops.weights gives it. listed: the table's entries the dials may
+    boost, as weight, kind pairs from the first served to the last (combat_money.roll_kinds: 1 a rare, charm or the rare
+    drop table, 2 a clue, 3 a valuable one); nth: which of them this is, from 1, or 0 for an entry the dials leave be."""
     m, floor = d["drop_multiplier"], d["clue_floor"]
+    if m <= 1 and floor <= 0:
+        return w
     ceiling = 1 / d["drop_cap"] if d["drop_cap"] > 0 else 1.0
-    def target(bw: float, bk: float) -> float:
-        p = bw / total
-        t = max(p, min(p * m, ceiling))
-        return max(t, 1 / floor) if bk == 2 and floor > 0 else t
-    pairs = list(zip(boosted[::2], boosted[1::2]))
-    gained = sum(target(bw, bk) - bw / total for bw, bk in pairs)
-    rest = 1 - sum(bw / total for bw, _ in pairs)
-    if (m > 1 or floor > 0) and 0 < gained < rest:
-        w = total * target(w, kind) if kind else w * (rest - gained) / rest
-    return w
+    share, kinds = [bw / total for bw in listed[::2]], listed[1::2]
+    boost = [max(p, min(p * m, ceiling), 1 / floor if k == 2 and floor > 0 else 0) for p, k in zip(share, kinds)]
+    target, first = share[:], set()
+    gained = boosted = 0.0
+    # rares while the rest of the table keeps half its share
+    for i, (p, k, t) in enumerate(zip(share, kinds, boost)):
+        if k != 3 and t > p and gained + t - p <= 0.5 * (1 - boosted - p):
+            first.add(i)
+            target[i], gained, boosted = t, gained + t - p, boosted + p
+    rares, rest = gained, 1 - sum(share)
+    # then the others, while the entries off the list keep 35% of theirs
+    for i, (p, t) in enumerate(zip(share, boost)):
+        if i not in first and t > p and gained + t - p <= 0.65 * rest:
+            target[i], gained = t, gained + t - p
+    if gained <= 0:
+        return w
+    at = int(nth) - 1
+    if gained >= rest:  # the entries off the list can't pay for the rares alone: every entry not boosted shares the cost
+        if 1 - boosted <= rares:
+            return w
+        return total * target[at] if at in first else w * (1 - boosted - rares) / (1 - boosted)
+    return total * target[at] if at >= 0 else w * (rest - gained) / rest
 
 
 def bid_here(d: dict, value: float, mode: float) -> int:
@@ -248,8 +262,8 @@ def drop_value(d: dict, alch: float, scale: float, nat: float, *tables: float) -
     """Coins a kill's drops are worth on average, times scale: each drop's chance at this world's drop dials times its
     count times what the bots pay (coins times the world's coin_drops), or with alch 1 high alchemy less a nature rune
     where that pays more. tables is flat:
-    per table its total weight (0: always dropped), its boosted entries as a count then weight, kind pairs, then its
-    valued entries as a count then (weight, kind, count, value, mode, cost) each; mode as in bid_here, cost the value
+    per table its total weight (0: always dropped), its listed entries as a count then weight, kind pairs, then its
+    valued entries as a count then (weight, place, count, value, mode, cost) each; mode as in bid_here, cost the value
     alchemy goes by."""
     out, i = 0.0, 0
     while i < len(tables):
