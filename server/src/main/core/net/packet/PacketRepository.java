@@ -79,6 +79,7 @@ public final class PacketRepository {
         OUTGOING_PACKETS.put(VarcUpdate.class, new VarcUpdate());
         OUTGOING_PACKETS.put(InterfaceSetAngle.class, new InterfaceSetAngle());
 		OUTGOING_PACKETS.put(LastLoginInfo.class, new LastLoginInfo());
+		OUTGOING_PACKETS.put(platform.live.Watch.SentPacket.class, new platform.live.Watch.SentPacket()); // academy
 	}
 
 	/**
@@ -92,6 +93,7 @@ public final class PacketRepository {
 		if(context.getPlayer().getSession() == null) return;
 		// academy: what a watch's snapshot replays, and the snapshot's own packets: sent at once, to its watcher alone (platform.live.Watch)
 		platform.live.Watch.seen((Class) clazz, context);
+		if (platform.relay.Passage.quiet > 0 && platform.relay.Passage.mutes(context.getPlayer())) return; // academy: a player come from another server: their client has it
 		if (platform.live.Watch.snapshotting(context.getPlayer())) {
 			OutgoingPacket now = OUTGOING_PACKETS.get(clazz);
 			if (now != null) now.send(context);

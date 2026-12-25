@@ -243,6 +243,7 @@ public class IoSession {
 		if (context == null) {
 			throw new IllegalStateException("Invalid writing context!");
 		}
+		if (platform.relay.Passage.quiet > 0 && platform.relay.Passage.mutes(this)) return; // academy: a player come from another server
 		// academy: a copy for each client watching this player, or the packet to a watcher's snapshot alone (platform.live.Watch)
 		if ((watchers != null || platform.live.Watch.redirects > 0) && platform.live.Watch.intercept(this, context)) return;
 		if (!(context instanceof AuthResponse) && producer instanceof LoginEventProducer) {

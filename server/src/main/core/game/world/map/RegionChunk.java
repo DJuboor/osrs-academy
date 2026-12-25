@@ -471,6 +471,14 @@ public class RegionChunk {
 		}
 	}
 
+	/** academy: what [synchronize] would send [player], as one number: 0 for nothing (platform.relay.Passage: whether a client holds this chunk as it is). */
+	public int content(Player player) {
+		IoBuffer buffer = UpdateAreaPosition.getChunkUpdateBuffer(player, currentBase);
+		if (!appendUpdate(player, buffer)) return 0;
+		int hash = java.util.Arrays.hashCode(java.util.Arrays.copyOf(buffer.array(), buffer.readableBytes()));
+		return hash == 0 ? 1 : hash;
+	}
+
 	/**
 	 * Writes the region chunk update data on the buffer.
 	 * @param player The player we're updating for.

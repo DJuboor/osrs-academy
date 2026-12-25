@@ -1,0 +1,161 @@
+package tests
+
+import MockPlayer
+import MockSession
+import TestUtils
+import core.api.registerTimer
+import core.api.spawnTimer
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.login.PlayerSaver
+import core.game.node.entity.player.link.prayer.PrayerType
+import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
+import core.game.system.task.Pulse
+import core.game.system.timer.TimerRegistry
+import core.game.system.timer.impl.PoisonImmunity
+import core.game.system.timer.impl.Skulled
+import core.game.world.GameWorld
+import core.game.world.map.Location
+import core.game.world.repository.Repository
+import core.game.world.update.MapChunkRenderer
+import core.game.world.update.NPCRenderer
+import core.game.world.update.PlayerRenderer
+import core.net.packet.PacketWriteQueue
+import org.json.simple.JSONObject
+import org.json.simple.parser.JSONParser
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import platform.live.Watch
+import platform.relay.Passage
+
+/** A player goes from one server to another while they play (platform.relay.Passage); here both are this one. */
+class PassageTest {
+    companion object { init { TestUtils.preTestSetup(); for (t in listOf(Skulled(), PoisonImmunity())) if (TimerRegistry.getTimerInstance(t.identifier) == null) TimerRegistry.registerTimer(t) } }
+
+    private val here = ArrayList<Player>()
+    private val npcs = ArrayList<NPC>()
+    private fun player(name: String, at: Location = Location.create(3222, 3218, 0)): Player =
+        TestUtils.getMockPlayer(name).also { it.location = at; it.details.saveParsed = true; here += it; TestUtils.advanceTicks(4, false) }
+
+    /** [ps] packed, gone and arrived, by way of the text that goes between the servers. */
+    private fun move(vararg ps: Player): List<Player> {
+        val texts = ps.map { Passage.pack(it).toJSONString() }
+        ps.forEach { Passage.gone(it); here -= it }
+        return Passage.arrive(texts.map { JSONParser().parse(it) as JSONObject }) { MockSession() }.also { here += it }
+    }
+
+    private fun save(p: Player) = JSONParser().parse(PlayerSaver(p).populate().toJSONString()) as JSONObject
+    private fun sent(p: Player): List<Int> { PacketWriteQueue.flush(); return (p.session as MockSession).receivedPackets.map { it.opcode } }
+
+    @AfterEach fun after() {
+        here.forEach { p -> if (p is MockPlayer) p.close() else { p.details.saveParsed = false; Passage.gone(p) } }
+        npcs.forEach { it.clear() }
+    }
+
+    @Test fun whatASaveHoldsIsTheSameThereAndTheOldServerWritesItNoMore() {
+        val p = player("pass_save").also { (it as MockPlayer).relog() } // in the world as a login leaves one: the music of where they stand, unlocked
+        p.inventory.add(Item(995, 12_345)); p.inventory.add(Item(4151)); p.bank.add(Item(379, 77))
+        p.skills.addExperience(Skills.MINING, 5_000.0)
+        val before = save(p)
+        val (q) = move(p)
+        val after = save(q)
+        fun plain(v: Any?) = if (v is List<*>) v.map { "$it" }.sorted() else v // a set's order is its own
+        for (k in before.keys) assertEquals(plain(before[k]), plain(after[k]), "$k")
+        assertEquals(before.keys, after.keys)
+        assertNull(PlayerSaver(p).render(), "the one who left has no save here")
+        assertSame(q, Repository.getPlayerByName("pass_save"))
+        assertEquals(1, Repository.players.count { it.name == "pass_save" })
+    }
+
+    @Test fun whatASaveLeavesOutComesToo() {
+        val p = player("pass_live")
+        p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 61.5
+        assertTrue(p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE))
+        registerTimer(p, spawnTimer("skulled", 500)); TestUtils.advanceTicks(2, false)
+        p.setAttribute("some:tick", GameWorld.ticks + 9); p.setAttribute("some:place", Location.create(1, 2, 0))
+        p.clocks[3] = GameWorld.ticks + 5
+        p.settings.runEnergy = 41.25; p.settings.isSpecialToggled = true
+        val prayer = p.skills.prayerPoints // it has drained since
+        registerTimer(p, spawnTimer("poison:immunity", 40)) // this tick's: its first run is not set yet
+        val timers = p.timers.activeTimers.map { it.identifier to it.nextExecution }
+        val (q) = move(p)
+        assertEquals(p.index, q.index)
+        assertEquals(listOf(PrayerType.PROTECT_FROM_MELEE), q.prayer.active.toList())
+        assertEquals(p.appearance.headIcon, q.appearance.headIcon); assertEquals(p.appearance.skullIcon, q.appearance.skullIcon)
+        assertEquals(prayer, q.skills.prayerPoints); assertEquals(41.25, q.settings.runEnergy); assertTrue(q.settings.isSpecialToggled)
+        assertTrue(timers.any { it.first == "skulled" })
+        assertEquals(p.timers.newTimers.map { it.identifier }, q.timers.newTimers.map { it.identifier }); assertEquals(1, q.timers.newTimers.size)
+        assertEquals(timers.toSet(), q.timers.activeTimers.map { it.identifier to it.nextExecution }.toSet())
+        assertEquals(p.getAttribute("some:tick", 0), q.getAttribute("some:tick", 1)); assertEquals(Location.create(1, 2, 0), q.getAttribute("some:place", null))
+        assertArrayEquals(p.clocks, q.clocks)
+        assertEquals(p.varpMap, q.varpMap)
+    }
+
+    @Test fun theirClientIsSentNothingOfALoginAndHoldsWhoItHeld() {
+        val at = Location.create(3222, 3218, 0)
+        val p = player("pass_one", at); val o = player("pass_two", at.transform(1, 0, 0))
+        val n = NPC.create(1, at.transform(0, 2, 0)).also { it.init(); it.isActive = true; it.walkRadius = 0; npcs += it }
+        for (x in listOf(p, o)) MapChunkRenderer.render(x, false) // a mock has drawn no map
+        repeat(2) { PlayerRenderer.build(p); NPCRenderer.build(p) }
+        assertTrue(o in p.renderInfo.localPlayers && n in p.renderInfo.localNPCs)
+        val held = p.renderInfo.localPlayers.map { it.index } to p.renderInfo.localNPCs.map { it.index }
+        val (q, r) = move(p, o)
+        assertEquals(emptyList<Int>(), sent(q), "nothing of a login, and no chunk drawn again")
+        assertEquals(held, q.renderInfo.localPlayers.map { it.index } to q.renderInfo.localNPCs.map { it.index })
+        assertTrue(r in q.renderInfo.localPlayers && n in q.renderInfo.localNPCs)
+        // the update after: nobody new, nobody gone, no look sent again
+        assertEquals((1 + 8 + q.renderInfo.localPlayers.size + 7) shr 3, PlayerRenderer.build(q).readableBytes(), "an update with nothing in it")
+        TestUtils.advanceTicks(12, false)
+        println("sent in the ticks after: ${sent(q)}")
+    }
+
+    /** A connection a watch reads as it does a real one's. */
+    private class Client : MockSession() {
+        override fun write(context: Any, instant: Boolean) { if (!Watch.intercept(this, context)) super.write(context, instant) }
+    }
+
+    @Test fun whatTheirClientShowsIsKnownThereForTheNextClient() {
+        val p = player("pass_shown")
+        p.details.session = Client().also { it.clientInfo = p.session.clientInfo }
+        p.packetDispatch.sendString("as it is now", 182, 0)
+        val was = Watch.carried(p)
+        assertTrue(was.any { it[5] == 182 && "as it is now" in String(java.util.Base64.getDecoder().decode(it[3] as String)) })
+        val text = Passage.pack(p).toJSONString()
+        Passage.gone(p); here -= p
+        val (q) = Passage.arrive(listOf(JSONParser().parse(text) as JSONObject)) { Client() }.also { here += it }
+        // each text carries the count of its sender's packets, which nothing reads: not its bytes, but which and how long
+        fun what(v: List<List<Any?>>) = v.map { listOf(it[0], it[1], it[2], (it[3] as String).length, it[4], it[5]) }
+        val now = Watch.carried(q)
+        assertEquals(what(was), what(now))
+        assertTrue(now.any { it[5] == 182 && "as it is now" in String(java.util.Base64.getDecoder().decode(it[3] as String)) })
+    }
+
+    @Test fun oneWhoIsNotHereIsGoneFromTheClientsListAtTheNextUpdate() {
+        val at = Location.create(3222, 3218, 0)
+        val p = player("pass_alone", at); val o = player("pass_stays", at.transform(1, 0, 0))
+        repeat(2) { PlayerRenderer.build(p) }
+        val text = Passage.pack(p).toJSONString()
+        Passage.gone(p); here -= p
+        o.isActive = false; Repository.players.remove(o)
+        val (q) = Passage.arrive(listOf(JSONParser().parse(text) as JSONObject)) { MockSession() }.also { here += it }
+        assertEquals(listOf(o.index), q.renderInfo.localPlayers.map { it.index }, "the client counts them")
+        PlayerRenderer.build(q)
+        assertTrue(q.renderInfo.localPlayers.isEmpty())
+    }
+
+    @Test fun oneInTheMiddleOfSomethingWaits() {
+        val p = player("pass_busy")
+        fun why() = Passage.busy(p, Passage.held())
+        TestUtils.advanceTicks(10, false)
+        assertNull(why())
+        GameWorld.Pulser.submit(object : Pulse(2) { override fun pulse(): Boolean { p.sendMessage("done"); return true } })
+        assertEquals("a pulse", why(), "one that only took them along")
+        TestUtils.advanceTicks(3, false); assertNull(why())
+        p.setAttribute("half:done", ArrayList<Int>()); assertNull(why(), "nothing in it"); p.removeAttribute("half:done")
+        p.setAttribute("half:done", ArrayList<Int>().also { it += 1 }); assertEquals("the attribute half:done", why()); p.removeAttribute("half:done")
+        p.interfaceManager.openComponent(762); assertEquals("a window or a talk", why()); p.interfaceManager.close()
+        p.properties.combatPulse.attack(NPC.create(1, p.location.transform(1, 0, 0)).also { it.init(); npcs += it }); assertEquals("a fight", why())
+    }
+}

@@ -288,11 +288,48 @@ object Watch {
         PacketRepository.send(s.send, c)
     }
 
-    private fun onInterface(c: Context, id: Int) = (c as? StringContext)?.interfaceId == id || (c as? InterfaceConfigContext)?.interfaceId == id
+    private fun onInterface(c: Context, id: Int) = (c as? StringContext)?.interfaceId == id || (c as? InterfaceConfigContext)?.interfaceId == id || (c as? Sent)?.on == id
 
     /** [p]'s client has interface [id] as the cache does (InterfaceManager: an overlay come back from behind a window): its texts and shown/hidden components, as last sent. */
     @JvmStatic fun again(p: Player, id: Int) {
         seenBy(p)?.values?.filter { onInterface(it.context, id) }?.forEach { resend(it) }
+    }
+
+    /** A packet of [carried] on the server its player went to: its bytes; [on]: the interface it writes on, if one. */
+    class Sent(private val p: Player, private val opcode: Int, private val header: core.net.packet.PacketHeader, private val bytes: ByteArray, @JvmField val on: Int?) : Context {
+        override fun getPlayer() = p
+        fun packet() = IoBuffer(opcode, header, ByteBuffer.wrap(bytes.copyOf()).position(bytes.size) as ByteBuffer)
+    }
+    class SentPacket : OutgoingPacket<Sent> { override fun send(c: Sent) = c.player.session.write(c.packet()) }
+
+    /** What [p]'s client still shows, each as the packet that showed it, for the server they go to (platform.relay.Passage);
+     *  not its containers, cameras and input boxes: they belong to a window, and nobody goes with one open. */
+    internal fun carried(p: Player): List<List<Any?>> {
+        val got = ArrayList<IoBuffer>()
+        val into = object : IoSession(null, null, "") { override fun write(context: Any, instant: Boolean) { if (context is IoBuffer) got += context } }
+        val seen = seenBy(p)?.entries?.sortedBy { it.value.order } ?: return emptyList()
+        redirect.set(Watcher(into, "", p))
+        redirects++
+        try {
+            return seen.mapNotNull { (key, s) ->
+                val c = s.context
+                if (c is ContainerContext || c is CameraContext || (c as? RunScriptContext)?.id in PROMPTS) return@mapNotNull null
+                got.clear()
+                resend(s)
+                val on = (c as? StringContext)?.interfaceId ?: (c as? InterfaceConfigContext)?.interfaceId ?: (c as? Sent)?.on
+                got.singleOrNull()?.let { listOf(key, it.opcode(), it.header.ordinal, java.util.Base64.getEncoder().encodeToString(it.array().copyOf(it.readableBytes())), s.interfaceId, on) }
+            }
+        } finally { redirects--; redirect.remove() }
+    }
+
+    /** [p] came from another server: their client shows what [was] says ([carried]), not what the login here would have. */
+    internal fun carry(p: Player, was: List<List<Any?>>) {
+        fun int(v: Any?) = (v as? Number)?.toInt()
+        val m = ConcurrentHashMap<Long, Seen>()
+        seenBy(p)?.forEach { (k, s) -> if (s.context is ContainerContext) m[k] = s }
+        for (v in was) m[(v[0] as Number).toLong()] = Seen(SentPacket::class.java,
+            Sent(p, int(v[1])!!, core.net.packet.PacketHeader.values()[int(v[2])!!], java.util.Base64.getDecoder().decode(v[3] as String), int(v[5])), int(v[4]), order.incrementAndGet())
+        p.setAttribute(SEEN, m)
     }
 
     /** Interface [id] is closed: [p]'s client drops what was written in it. */

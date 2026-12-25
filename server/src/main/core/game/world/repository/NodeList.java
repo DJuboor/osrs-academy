@@ -89,6 +89,28 @@ public class NodeList<E extends Node> implements Collection<E>, Iterable<E> {
 		}
 	}
 
+	/** academy: [node] takes [index], the number it had on the server it came from (platform.relay.Passage): false when another has it. */
+	public boolean put(int index, E node) {
+		synchronized (this) {
+			if (nodes[index] != null) return false;
+			nodes[index] = node;
+			node.setIndex(index);
+			size++;
+			return true;
+		}
+	}
+
+	/** academy: [node], in the list, takes [index] where that is free; else it keeps its own. */
+	public boolean renumber(E node, int index) {
+		synchronized (this) {
+			if (nodes[index] != null || nodes[node.getIndex()] != node) return false;
+			nodes[node.getIndex()] = null;
+			nodes[index] = node;
+			node.setIndex(index);
+			return true;
+		}
+	}
+
 	@Override
 	public boolean addAll(Collection<? extends E> arg0) {
 		synchronized (this) {
