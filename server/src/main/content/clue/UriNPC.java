@@ -175,6 +175,9 @@ public final class UriNPC extends AbstractNPC {
 		 */
 		private static final String[] QUOTES = new String[] { "Once, I was a poor man, but then I found a party hat.", "There were three goblins in a bar, which one left first?", "Would you like to buy a pewter spoon?", "In the end, only the three-legged survive.", "I heard that the tall man fears only strong winds.", "In Canifis the men are known for eating much spam.", "I am the egg man, are you one of the egg men?", "I believe that it is very rainy in Varrock.", "The slowest of fishermen catch the swiftest of fish.", "It is quite easy being green.", "Don't forget to find the jade monkey.", "Don't forget to find the jade monkey.", "Do you want ants? Because that's how you get ants.", "I once named a duck after a girl. Big mistake.", "Loser says what.", "I'm looking for a girl named Molly. I can't find her.", "Guys, let's lake dive!", "I gave you what you needed; not what you think you needed.", "Want to see me bend a spoon?", "Is that Deziree?", "This is the last night you'll spend alone.", "(Breathing intensifies)", "Init doe. Lyk, I hope yer reward iz goodd aye?" };
 
+		/** academy: what the step earned: the next clue or the reward casket. */
+		private core.game.node.item.Item given;
+
 		/**
 		 * Constructs a new {@Code UriDialogue} {@Code Object}
 		 */
@@ -217,11 +220,15 @@ public final class UriNPC extends AbstractNPC {
 				break;
 			case 0:
 				player("What?");
-				asUri().getClueScroll().reward(player);
+				given = asUri().getClueScroll().reward(player);
 				stage++;
 				break;
 			case 1:
-				interpreter.sendItemMessage(405, "You've been given a casket!");
+				if (given == null) { // academy: the scroll left the pack meanwhile
+					end();
+					break;
+				}
+				interpreter.sendItemMessage(given, "You have been given a " + (given.getId() == asUri().getClueScroll().getLevel().casketId ? "casket!" : "new clue!"));
 				stage++;
 				break;
 			case 2:

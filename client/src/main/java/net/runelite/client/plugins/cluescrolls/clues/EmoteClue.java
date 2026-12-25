@@ -218,6 +218,8 @@ public class EmoteClue extends ClueScroll implements LocationClueScroll
 					.build());
 			}
 		}
+
+		renderOverlayNote(panelComponent, plugin);
 	}
 
 	@Override

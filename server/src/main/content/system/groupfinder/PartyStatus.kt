@@ -12,7 +12,8 @@ import kotlin.math.ceil
 
 /**
  * What a group's members are told of each other for the client's Party Panel: name, hitpoints and prayer (now and most),
- * and whether they are near, on another floor or away. Looked at every tick a group exists (GroupFinder.tick); when a
+ * whether they are near, on another floor or away, and their tile for the world map, which alone is no change to read
+ * (the client asks again while its map shows). Looked at every tick a group exists (GroupFinder.tick); when a
  * member's answer differs from the last, varp [VARP_CHANGED] counts up and their client reads it (GET /api/client/party,
  * their own route). A member is only ever told of their own group.
  */
@@ -21,8 +22,9 @@ object PartyStatus {
     const val VARP_CHANGED = 3989
     private const val EMPTY = """{"members":[]}"""
 
-    /** Each member's answer by their key, read off the game thread. */
+    /** Each member's answer by their key, read off the game thread, and that answer without the tiles, to see it change. */
     private val answers = ConcurrentHashMap<String, String>()
+    private val told = HashMap<String, List<Map<String, Any>>>()
 
     fun answer(player: String): String = answers[Live.key(player)] ?: EMPTY
 
@@ -31,14 +33,16 @@ object PartyStatus {
         for (m in g.members) {
             val p = m.player ?: continue
             if (m.bot) continue
-            val answer = JSONValue.toJSONString(mapOf("members" to players.map { status(it, p) }))
-            if (answers.put(Live.key(p), answer) != answer) setVarp(p, VARP_CHANGED, getVarp(p, VARP_CHANGED) % 1_000_000 + 1)
+            val status = players.map { status(it, p) }
+            answers[Live.key(p)] = JSONValue.toJSONString(mapOf("members" to status.zip(players) { s, o -> s + mapOf("x" to o.location.x, "y" to o.location.y, "z" to o.location.z) }))
+            if (told.put(Live.key(p), status) != status) setVarp(p, VARP_CHANGED, getVarp(p, VARP_CHANGED) % 1_000_000 + 1)
         }
     }
 
     /** [p] is in no group. */
     fun gone(p: Player) {
         answers.remove(Live.key(p))
+        told.remove(Live.key(p))
         setVarp(p, VARP_CHANGED, 0)
     }
 

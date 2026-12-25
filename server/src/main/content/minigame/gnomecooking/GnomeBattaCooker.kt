@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.player.Player
@@ -52,8 +53,8 @@ class GnomeBattaCooker : UseWithHandler(Items.RAW_BATTA_2250,9478,9480,9482,9483
                         if(player.inventory.containsItem(raw)) {
                             player.inventory.remove(raw)
                             player.inventory.add(product)
-                            if(product.id == 2255) player.skills.addExperience(Skills.COOKING,82.0)
-                            else player.skills.addExperience(Skills.COOKING,40.0)
+                            if(product.id == 2255) Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,82.0) }
+                            else Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,40.0) }
                         }
                         player.unlock()
                         return true

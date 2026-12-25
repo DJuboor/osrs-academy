@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.game.component.Component
 import core.game.component.ComponentDefinition
 import core.game.component.ComponentPlugin
@@ -62,7 +63,7 @@ class GnomeCrunchyInterface : ComponentPlugin() {
         player.inventory.remove(*crunchy.requiredItems)
         player.inventory.remove(Item(HALF_BAKED_CRUNCHY))
         player.inventory.add(Item(crunchy.product))
-        player.skills.addExperience(Skills.COOKING,30.0)
+        Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,30.0) }
         player.interfaceManager.close()
     }
 

@@ -107,7 +107,7 @@ public class AcademyFleetMapTest {
 
 	/** The world map's entry for the area's tile x, y (y north). */
 	private static int tile(byte[][][] arrays, AcademyFleetMap.Area a, int x, int y) {
-		byte[] c = arrays[x >> 6][(a.size - 1 - y) >> 6];
+		byte[] c = arrays[x >> 6][(a.length - 1 - y) >> 6];
 		return c == null ? 0 : c[(63 - (y & 63)) << 6 | x & 63];
 	}
 }

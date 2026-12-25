@@ -44,7 +44,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         WeightedItem(Items.BROKEN_STAFF_689,1,1,3.2),
         WeightedItem(Items.BROKEN_ARROW_687,1,1,3.1),
         WeightedItem(Items.BUTTONS_688,1,1,3.0)
-    ).insertEasyClue(1.0)),
+    ).insertEasyClue(72.55 / 49)),
     FEMALE_HAM_MEMBER(intArrayOf(1715), 15, 135.0, 240.0, 18.5, 1,3,4, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,1,21,5.5),
         WeightedItem(Items.TINDERBOX_590,1,1,5.0),
@@ -72,7 +72,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         WeightedItem(Items.BROKEN_STAFF_689,1,1,3.2),
         WeightedItem(Items.BROKEN_ARROW_687,1,1,3.1),
         WeightedItem(Items.BUTTONS_688,1,1,3.0)
-    ).insertEasyClue(1.0)),
+    ).insertEasyClue(72.55 / 49)),
     WARRIOR(intArrayOf(15, 18), 25, 84.0, 240.0, 26.0, 2, 2, 5, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,18,18,1.0,true)
     )),
@@ -166,8 +166,9 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
     )),
     PALADIN(intArrayOf(20, 2256), 70, 50.0, 150.0,151.75, 3,3,5, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,80,80,1.0,true),
-        WeightedItem(Items.CHAOS_RUNE_562,2,2,1.0,true)
-    )),
+        WeightedItem(Items.CHAOS_RUNE_562,2,2,1.0,true),
+        WeightedItem(Items.DWARF_REMAINS_0,1,1,499.0) // nothing more
+    ).insertHardClue(1.0)), // OSRS's 1 in 500
     GNOME(intArrayOf(
         NPCs.GNOME_66, NPCs.GNOME_67, NPCs.GNOME_68, NPCs.GNOME_CHILD_159, NPCs.GNOME_CHILD_160, NPCs.GNOME_CHILD_161,
         NPCs.GNOME_WOMAN_168, NPCs.GNOME_WOMAN_169, NPCs.GNOME_2249, NPCs.GNOME_2250, NPCs.GNOME_2251, NPCs.GNOME_2371,
@@ -179,7 +180,7 @@ enum class Pickpockets(val ids: IntArray, val requiredLevel: Int, val low: Doubl
         WeightedItem(Items.FIRE_ORB_569,1,1,5.0),
         WeightedItem(Items.SWAMP_TOAD_2150,1,1,8.0),
         WeightedItem(Items.KING_WORM_2162,1,1,9.0)
-    )),
+    ).insertMediumClue(29.0 / 149)), // OSRS's 1 in 150
     HERO(intArrayOf(21), 80, 6.0, 100.0,273.3, 6,6,4, WeightBasedTable.create(
         WeightedItem(Items.COINS_995,200,300,1.5),
         WeightedItem(Items.DEATH_RUNE_560,2,2,1.0),

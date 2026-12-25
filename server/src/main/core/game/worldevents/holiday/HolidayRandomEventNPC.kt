@@ -60,6 +60,7 @@ abstract class HolidayRandomEventNPC(id:Int) : NPC(id) {
         if (!player.isActive || !player.location.withinDistance(location, 10)) {
             terminate()
         }
+        if (!finalized && content.minigame.Minigames.at(player)) { terminate(); return } // academy: a visitor leaves a player who goes into a minigame
         if (ticksLeft <= 0 && initialized) {
             terminate()
             initialized = false

@@ -32,6 +32,11 @@ just webclient place              # onto a public host, at https://play.<domain>
 
 Java's threads take turns in the browser's one thread (TeaVM's fibers), so a thread that never waits stops the page.
 
+A software frame goes to the screen through the graphics card (`page.js academySoft`): the game's part of the window on a canvas
+of its own, at the game's own size, and the card enlarges it for Stretched Mode (sharp, as the desktop's; the 3D world at
+the game's size, not the window's); the panels are on the canvas over it, as in HD. A phone, a browser without WebGL 2
+or with one drawn by the processor keeps the client's own enlarging; `?card` on the address tries the card all the same.
+
 HD is the desktop client's HD plugin, in the same list; `academyHdSwitch(true)` in the browser's console turns it on without
 the plugin, as the test client's `hd on` does.
 

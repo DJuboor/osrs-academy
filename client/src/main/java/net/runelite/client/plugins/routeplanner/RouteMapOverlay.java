@@ -18,6 +18,7 @@ import net.runelite.client.plugins.aispectator.AiSpectatorView;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
+import net.runelite.client.ui.overlay.worldmap.WorldMapOverlay;
 
 /** The route on the minimap, and as a line on the world map with a dot where it ends. */
 class RouteMapOverlay extends Overlay
@@ -49,7 +50,10 @@ class RouteMapOverlay extends Overlay
 		if (map != null)
 		{
 			world(g, r, map);
-			return null;
+			if (!rt4.AcademyWorldMap.open) // the full-screen map covers the minimap
+			{
+				return null;
+			}
 		}
 		g.setColor(RouteSceneOverlay.LINE);
 		for (int[] d : AiSpectatorView.dots(r.path, client.getBaseX(), client.getBaseY(), client.getPlane(), 128, Constants.SCENE_SIZE, RouteSceneOverlay.here(client)))
@@ -69,7 +73,7 @@ class RouteMapOverlay extends Overlay
 		boolean open = false;
 		for (int[] c : r.path)
 		{
-			java.awt.Point p = rt4.WorldMap.academyToCanvas(c[0], c[1]);
+			java.awt.Point p = rt4.WorldMap.academyToCanvas(c[0], c[1], c[2]);
 			if (p == null) // a dungeon's tiles, on another map
 			{
 				open = false;
@@ -87,15 +91,25 @@ class RouteMapOverlay extends Overlay
 		}
 		Shape clip = g.getClip();
 		Object smooth = g.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
-		g.setClip(map);
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		java.awt.Point end = rt4.WorldMap.academyToCanvas(r.dest[0], r.dest[1], r.dest[2]);
+		for (Rectangle area : WorldMapOverlay.getWorldMapClipAreas(map))
+		{
+			g.setClip(area);
+			draw(g, line, end);
+		}
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, smooth == null ? RenderingHints.VALUE_ANTIALIAS_DEFAULT : smooth);
+		g.setClip(clip);
+	}
+
+	private static void draw(Graphics2D g, Shape line, java.awt.Point end)
+	{
 		g.setColor(EDGE);
 		g.setStroke(new BasicStroke(5, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 		g.draw(line);
 		g.setColor(RouteSceneOverlay.LINE);
 		g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 		g.draw(line);
-		java.awt.Point end = rt4.WorldMap.academyToCanvas(r.dest[0], r.dest[1]);
 		if (end != null)
 		{
 			g.setColor(EDGE);
@@ -103,7 +117,5 @@ class RouteMapOverlay extends Overlay
 			g.setColor(RouteSceneOverlay.LINE);
 			g.fillOval(end.x - 4, end.y - 4, 8, 8);
 		}
-		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, smooth == null ? RenderingHints.VALUE_ANTIALIAS_DEFAULT : smooth);
-		g.setClip(clip);
 	}
 }

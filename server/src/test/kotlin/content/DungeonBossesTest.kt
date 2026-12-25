@@ -72,6 +72,65 @@ class DungeonBossesTest {
         assertFalse(b.ateToFull, "stopped short of full, it may eat again")
     }
 
+    /** Whether [l] lies between [npc]'s footprint and the three by three about [c], on a line from one to the other. */
+    private fun between(l: Location, npc: core.game.node.entity.Entity, c: Location): Boolean {
+        val s = npc.size(); val n = npc.location
+        fun mid(v: Int, lo: Int, hi: Int, cc: Int) = if (cc + 1 < lo) v in cc + 2 until lo else if (cc - 1 > hi) v in hi + 1 until cc - 1 else false
+        return mid(l.x, n.x, n.x + s - 1, c.x) && l.y in c.y - 1..c.y + 1 || mid(l.y, n.y, n.y + s - 1, c.y) && l.x in c.x - 1..c.x + 1
+    }
+
+    @Test fun the_behemoth_blocked_holds_its_spot_and_fights() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "hold", party = 2) { ps, d, f ->
+        val b = f as Behemoth
+        val spot = b.npc.location
+        val by = b.carcasses.map { c -> (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(b.npc.room).transform(x, y, 0) } }
+            .first { between(it, b.npc, c) && !Bosses.blocked(it) } }
+        ps.forEachIndexed { i, p -> p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.skills.lifepoints = 5000; p.properties.teleportLocation = by[i] }
+        TestUtils.advanceTicks(1, false)
+        val low = b.npc.skills.maximumLifepoints / 3
+        b.npc.skills.lifepoints = low
+        b.npc.attack(ps[0])
+        repeat(30) {
+            TestUtils.advanceTicks(1, false)
+            assertEquals(spot, b.npc.location, "it neither wanders nor follows")
+            assertNull(b.eating)
+        }
+        assertTrue(b.npc.skills.lifepoints <= low + 1, "and does not heal")
+        assertTrue(ps[0].skills.lifepoints < 5000, "it fought all the while")
+    }
+
+    @Test fun the_behemoth_walks_back_to_its_spot_from_a_feed() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "home") { ps, _, f ->
+        val b = f as Behemoth
+        val spot = b.npc.location
+        b.npc.skills.lifepoints = b.npc.skills.maximumLifepoints / 3
+        TestUtils.advanceTicks(40, false)
+        assertTrue(b.ateToFull, "it ate to full")
+        assertEquals(spot, b.npc.location, "and went back")
+        assertTrue(b.npc.properties.isRetaliating, "ready to fight")
+        b.npc.skills.lifepoints = b.npc.skills.maximumLifepoints / 3
+        TestUtils.advanceTicks(5, false)
+        assertNull(b.eating, "once a dungeon")
+        assertTrue(ps[0].isActive)
+    }
+
+    @Test fun the_behemoth_is_hit_in_melee_only_from_beside_it() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "reach") { ps, d, f ->
+        val p = ps[0]; val n = f.npc
+        for (x in 0..15) for (y in 0..15) {
+            val l = d.map.roomBase(n.room).transform(x, y, 0)
+            if (Bosses.blocked(l) || Bosses.gap(n, l) <= 1) continue
+            p.location = l
+            assertNotEquals(core.game.node.entity.combat.InteractionType.STILL_INTERACT,
+                core.game.node.entity.combat.MeleeSwingHandler().canSwing(p, n), "a sword reaches it from $x,$y, ${Bosses.gap(n, l)} tiles off")
+        }
+    }
+
+    @Test fun the_behemoth_stomps_whoever_hides_under_it_through_prayer() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "stomp") { ps, _, f ->
+        val p = ps[0]
+        p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE)
+        p.properties.teleportLocation = f.npc.location.transform(2, 2, 0)
+        TestUtils.advanceTicks(4, false)
+        assertTrue(p.skills.lifepoints < 99, "stomped")
+    }
+
     @Test fun astea_switches_her_protection_prayer_keeping_her_life_points() = withBoss(Boss.ASTEA_FROSTWEB, "pray") { _, _, f ->
         val a = f as Astea
         val npc = a.npc

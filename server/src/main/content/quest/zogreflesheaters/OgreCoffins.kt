@@ -2,6 +2,7 @@ package content.quest.zogreflesheaters
 
 import content.clue.ClueLevel
 import content.clue.ClueScrollPlugin
+import content.clue.TreasureTrailManager
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -28,12 +29,11 @@ object OgreCoffins {
 
     private class Find(val id: Int, val few: Int, val many: Int, val weight: Int)
     private val BONES = listOf(Find(Items.ZOGRE_BONES_4812, 1, 1, 50), Find(Items.FAYRG_BONES_4830, 1, 1, 25), Find(Items.RAURG_BONES_4832, 1, 1, 15), Find(Items.OURG_BONES_4834, 1, 1, 10))
-    private val CLUE = -2
     private val THINGS = listOf(Find(995, 20, 300, 20), Find(Items.RUSTY_SWORD_686, 1, 1, 10), Find(Items.DAMAGED_ARMOUR_697, 1, 1, 10),
         Find(Items.BRONZE_NAILS_4819, 5, 20, 5), Find(Items.IRON_NAILS_4820, 5, 20, 5), Find(Items.STEEL_NAILS_1539, 5, 15, 4), Find(Items.BLACK_NAILS_4821, 5, 15, 4),
         Find(Items.LEATHER_BODY_1129, 1, 1, 5), Find(1351, 1, 1, 4), Find(1349, 1, 1, 4), Find(1353, 1, 1, 3), Find(1265, 1, 1, 4), Find(1267, 1, 1, 4), Find(1269, 1, 1, 3),
         Find(1205, 1, 1, 4), Find(1203, 1, 1, 4), Find(1207, 1, 1, 3), Find(Items.UNCUT_OPAL_1625, 1, 1, 5), Find(Items.UNCUT_JADE_1627, 1, 1, 4), Find(Items.TINDERBOX_590, 1, 1, 5),
-        Find(Items.BUTTONS_688, 1, 1, 5), Find(Items.GRIMY_LANTADYME_2485, 1, 1, 4), Find(CLUE, 1, 1, 1))
+        Find(Items.BUTTONS_688, 1, 1, 5), Find(Items.GRIMY_LANTADYME_2485, 1, 1, 4))
 
     private fun roll(l: List<Find>): Find { var n = RandomFunction.random(l.sumOf { it.weight }); return l.first { n -= it.weight; n < 0 } }
 
@@ -44,7 +44,8 @@ object OgreCoffins {
     fun loot(p: Player, picked: Boolean) {
         val finds = ArrayList<Item>()
         if (!picked || RandomFunction.random(4) > 0) roll(BONES).let { finds += Item(it.id, 1) }
-        if (!picked || RandomFunction.random(2) == 0) roll(THINGS).let { f -> if (f.id == CLUE) ClueScrollPlugin.getClue(ClueLevel.EASY)?.let { finds += it } else finds += Item(f.id, RandomFunction.random(f.few, f.many + 1)) }
+        if (!picked || RandomFunction.random(2) == 0) roll(THINGS).let { finds += Item(it.id, RandomFunction.random(it.few, it.many + 1)) }
+        if (RandomFunction.random(100) == 0 && !TreasureTrailManager.getInstance(p).hasClue(ClueLevel.EASY)) ClueScrollPlugin.getClue(ClueLevel.EASY)?.let { finds += it } // OSRS's 1 in 100
         if (finds.isEmpty()) { sendDialogue(p, "You find nothing inside."); return }
         for (f in finds) addItemOrDrop(p, f.id, f.amount)
         sendDialogue(p, "You find something: " + finds.joinToString(" and ") { (if (it.amount > 1) "${it.amount} x " else "") + it.name.lowercase() } + ".")

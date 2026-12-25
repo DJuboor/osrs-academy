@@ -24,6 +24,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.build.DynamicRegion
+import core.game.world.map.RegionManager
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBuilder
 import core.game.world.map.zone.ZoneRestriction
@@ -76,6 +77,10 @@ import kotlin.random.Random
  *     there (the logs' second tile is also a marked one in its tile markers); they come back after the 100 ticks its item
  *     pages give for both. One log makes a trap whole: its count of logs needed by wave fits two runners a log on every
  *     wave. That a barricade takes one log too is a guess;
+ *   - runners: when in each six seconds they look for bait (LOOK) is worked out from the wiki's "step off as the six
+ *     seconds begin"; that a runner dies two ticks after it has stopped, and the rest of a stack in the tick they eat, is
+ *     read off the wiki's video of a stack kill. The pause of a runner that finds its bait gone (2 ticks) and how far bad
+ *     bait sends one are guesses;
  *   - wave 10 Penance use wave 7's NPC ids (same hitpoints).
  * - **Behaviour choices**:
  *   - a bot that dies in the arena is put back at its south end, so a solo team isn't left a role short; a person
@@ -131,11 +136,20 @@ enum class Kind(val ids: IntArray) {
 /** A bait or egg lying in the arena: [good] is whether it was the called bait when it was dropped. */
 class Bait(val item: GroundItem, val kind: Int, val good: Boolean, val at: Int)
 
-/** A runner's mind (OSRS wiki, Penance Runner "Mechanics"): a 5-tick cycle between wandering and hunting for bait. */
+/** A runner's mind (OSRS wiki, Penance Runner "Mechanics"): by turns it wanders and hunts for bait, five ticks each. */
 class RunnerMind {
-    var hunting = false
+    /** the bait it is after, until it has it or finds it gone */
     var target: Bait? = null
-    var cycle = Random.nextInt(5)
+    /** where it is walking to with no bait in mind, and not before [walkFrom] */
+    var heading: Location? = null
+    var walkFrom = 0
+    /** bad bait: its next hunt is skipped */
+    var sick = false
+    /** when it ate good bait at the trap, -1 if it hasn't: it dies there once it has stood still long enough */
+    var trappedAt = -1
+    /** the tile it stands on, and since when */
+    var stood: Location? = null
+    var stoodSince = 0
 }
 
 /** A healer's mind (OSRS wiki, Penance Healer): it goes for a player it sees, then for a runner, and so on in turn. */
@@ -165,7 +179,7 @@ class BASession(val wave: Int) {
     /** the defender's logs and hammer lying in the north of the arena */
     val materials = ArrayList<GroundItem>()
     val penance = ArrayList<NPC>()
-    val runners = HashMap<NPC, RunnerMind>()
+    val runners = LinkedHashMap<NPC, RunnerMind>()
     val healers = HashMap<NPC, HealerMind>()
     /** penance healers' poison: steps left of 4,4,3,3,2,2,1,1 */
     val poison = HashMap<NPC, Int>()
@@ -276,6 +290,7 @@ class BASession(val wave: Int) {
         val now = GameWorld.ticks
         if (now >= nextCycle) { nextCycle = now + CYCLE; rollCalls(); for (p in members.keys) hud(p); callsChanged() }
         spawnDue(now)
+        blockTiles()
         for ((npc, mind) in runners.entries.toList()) if (npc.isActive && !DeathTask.isDead(npc)) runner(npc, mind, now)
         if (now % 5 == 0) poisonTicks()
         eggPoisonTicks(now)
@@ -370,11 +385,11 @@ class BASession(val wave: Int) {
         return at(c.first, c.second)
     }
 
-    private var nextSpawn = GameWorld.ticks + 3
+    private var nextSpawn = startedAt + BEAT
 
     private fun spawnDue(now: Int) {
         if (now < nextSpawn) return
-        nextSpawn = now + 6 // a creature every few seconds, as the caves let them out
+        nextSpawn = now + BEAT
         for (k in Kind.values()) {
             val made = spawned[k] ?: 0
             val total = Kind.initial(k, wave) + Kind.reserve(k, wave)
@@ -395,7 +410,7 @@ class BASession(val wave: Int) {
         val hp = Kind.hitpoints(k, wave)
         npc.skills.setStaticLevel(Skills.HITPOINTS, hp); npc.skills.lifepoints = hp
         penance.add(npc)
-        if (k == Kind.RUNNER) runners[npc] = RunnerMind()
+        if (k == Kind.RUNNER) runners[npc] = RunnerMind().also { wander(npc, it) }
         if (k == Kind.HEALER) { npc.properties.isRetaliating = false; healers[npc] = HealerMind() }
         return npc
     }
@@ -512,63 +527,147 @@ class BASession(val wave: Int) {
     private val escape: Location get() = at(29, 13)
     val traps: Array<Location> get() = arrayOf(at(15, 33), at(45, 34))
 
+    /** The tiles people stand on, which no runner steps on to (see [blockTiles]), and where each person last was. */
+    private val standing = HashMap<Player, Location>()
+    private val blocking = HashSet<Location>()
+
+    /**
+     * A runner can't step on to a tile a person stands on. Someone else who walks off that tile, or runs over it, opens it
+     * again until whoever still stands there steps off and back on (OSRS wiki, Strategies "Multi-killing"). Barbarians
+     * neither block a runner nor open a tile: they run all over the arena, which would undo a defender's work.
+     */
+    private fun blockTiles() {
+        val moved = humans.filter { standing[it] != it.location }
+        for (p in moved) { standing[p]?.let { blocking.remove(it) }; blocking.remove(p.walkingQueue.footPrint) }
+        for (p in moved) { blocking.add(p.location); standing[p] = p.location }
+        for (p in standing.keys.filter { it !in members }) standing.remove(p)?.let { blocking.remove(it) }
+    }
+
+    /**
+     * All runners keep the wave's time: [LOOK] ticks into each six seconds they look for bait, and five ticks later they
+     * wander off if they have none in mind.
+     */
     private fun runner(npc: NPC, mind: RunnerMind, now: Int) {
-        if ((stunnedUntil[npc] ?: 0) > now) return
-        val (rx, ry) = rel(npc.location)
+        if (mind.stood != npc.location) { mind.stood = npc.location; mind.stoodSince = now }
+        if (mind.trappedAt >= 0) { trapped(npc, mind, now); return }
+        if ((stunnedUntil[npc] ?: 0) > now) { npc.walkingQueue.reset(); return }
         // on any tile beside the cave's mouth, a corner included: no step leads in from one
         if (npc.location.withinMaxnormDistance(escape, 1)) { escaped(npc); return }
-        mind.target?.let { b ->
-            if (!b.item.isActive || b.item.isRemoved) { mind.target = null; return@let }
-            if (npc.location.withinDistance(b.item.location, 1)) { eat(npc, mind, b); return }
-            if (now % 2 == 0) forceWalk(npc, b.item.location, "smart")
+        val clock = (now - startedAt) % BEAT
+        if (clock == LOOK) { if (mind.sick) mind.sick = false else look(npc)?.let { mind.target = it; mind.heading = null } }
+        else if (clock == LOOK + BEAT / 2 && mind.target == null) wander(npc, mind)
+        val b = mind.target
+        if (b == null) {
+            val to = mind.heading ?: return
+            if (now < mind.walkFrom) return
+            if (npc.location == to) mind.heading = null
+            else if (to == escape) { if (!npc.walkingQueue.hasPath()) forceWalk(npc, to, "smart") }
+            else step(npc, to)
             return
         }
-        mind.cycle++
-        if (mind.cycle % 5 != 0) return
-        mind.hunting = !mind.hunting
-        if (mind.hunting) {
-            val range = BarbAssault.lureRange(player(Role.DEFENDER)?.let { BarbAssault.level(it, Role.DEFENDER) } ?: 1)
-            val seen = baits.filter { it.item.isActive && !it.item.isRemoved && CombatSwingHandler.isProjectileClipped(npc, it.item, false) }
-            if (seen.none { it.item.location.withinDistance(npc.location, range) }) return
-            // food that near sets it looking through the 8 by 8 zones about its own, north-east, east, south-east, north, its
-            // own and so on to south-west; the last dropped in the first with any wins (OSRS wiki, Penance Runner "Hunting State")
-            fun zone(l: Location) = Pair((l.x shr 3) - (npc.location.x shr 3), (l.y shr 3) - (npc.location.y shr 3))
-            mind.target = seen.filter { zone(it.item.location).let { (x, y) -> x in -1..1 && y in -1..1 } }
-                .maxWithOrNull(compareBy({ zone(it.item.location).first }, { zone(it.item.location).second }, { it.at })) ?: return
-            forceWalk(npc, mind.target!!.item.location, "smart")
-            return
-        }
-        // wandering: mostly south toward the lure cave, now and then toward a trap column
-        if (ry <= 16) { forceWalk(npc, escape, "smart"); return }
+        val gone = b !in baits || !b.item.isActive || b.item.isRemoved
+        if (npc.location == b.item.location && (!gone || clock == LOOK)) { eat(npc, mind, b, now, clock); return }
+        if (gone) { lost(mind, b, now, clock); return }
+        step(npc, b.item.location)
+    }
+
+    /** The bait [npc] goes for (OSRS wiki, Penance Runner "Hunting State"), or null when none is near enough to smell. */
+    private fun look(npc: NPC): Bait? {
+        val range = BarbAssault.lureRange(player(Role.DEFENDER)?.let { BarbAssault.level(it, Role.DEFENDER) } ?: 1)
+        val seen = baits.filter { it.item.isActive && !it.item.isRemoved && CombatSwingHandler.isProjectileClipped(npc, it.item, false) }
+        if (seen.none { it.item.location.withinDistance(npc.location, range) }) return null
+        // food that near sets it looking through the 8 by 8 zones about its own, north-east, east, south-east, north, its
+        // own and so on to south-west; the last dropped in the first with any wins
+        fun zone(l: Location) = Pair((l.x shr 3) - (npc.location.x shr 3), (l.y shr 3) - (npc.location.y shr 3))
+        return seen.filter { zone(it.item.location).let { (x, y) -> x in -1..1 && y in -1..1 } }
+            .maxWithOrNull(compareBy({ zone(it.item.location).first }, { zone(it.item.location).second }, { it.at }))
+    }
+
+    /** Up to five tiles, mostly south toward the lure cave, now and then toward a trap column; at the south wall, for the cave. */
+    private fun wander(npc: NPC, mind: RunnerMind) {
         val r = Random.nextInt(6)
-        val dest = when {
+        mind.walkFrom = 0
+        mind.heading = when {
+            rel(npc.location).second <= 16 -> escape
             r < 4 -> npc.location.transform(0, -5, 0)
             r == 4 -> npc.location.transform(-5, 0, 0)
             else -> npc.location.transform(5, 0, 0)
         }
-        if (rx in 8..52) forceWalk(npc, dest, "smart")
     }
 
-    private fun eat(npc: NPC, mind: RunnerMind, b: Bait) {
+    /**
+     * One step toward [to], as an NPC walks: slantwise while it is off both ways, else straight, and never round anything
+     * in the way, be it a rock or somebody standing there.
+     */
+    private fun step(npc: NPC, to: Location) {
+        val dx = Integer.signum(to.x - npc.location.x); val dy = Integer.signum(to.y - npc.location.y)
+        npc.walkingQueue.reset()
+        for ((x, y) in listOf(Pair(dx, dy), Pair(dx, 0), Pair(0, dy)).distinct()) {
+            if (x == 0 && y == 0) continue
+            val next = npc.location.transform(x, y, 0)
+            if (next in blocking || !Direction.getDirection(x, y).canMoveFrom(next.z, npc.location.x, npc.location.y) { z, cx, cy -> RegionManager.getClippingFlag(z, cx, cy) }) continue
+            npc.walkingQueue.addPath(next.x, next.y)
+            return
+        }
+    }
+
+    /**
+     * Another had the bait first, or it was picked up. While it was wandering it gathers itself, then goes on to where the
+     * bait lay; while hunting it stands there, and wanders off next (OSRS wiki, Penance Runner "Food Interactions").
+     */
+    private fun lost(mind: RunnerMind, b: Bait, now: Int, clock: Int) {
+        mind.target = null
+        if (clock in LOOK until LOOK + BEAT / 2) return
+        mind.heading = b.item.location
+        mind.walkFrom = now + 2
+    }
+
+    /**
+     * Runners that come to a pile just as they all look for bait each take one off it, and so go together; at any other
+     * moment the first has the bait they were all after and the rest find it gone, until they next look.
+     */
+    private fun eat(npc: NPC, mind: RunnerMind, wanted: Bait, now: Int, clock: Int) {
+        val b = if (wanted in baits) wanted
+            else baits.lastOrNull { it.item.location == npc.location && it.item.isActive && !it.item.isRemoved } ?: return lost(mind, wanted, now, clock)
         mind.target = null
         baits.remove(b)
         GroundItemManager.destroy(b.item)
         animate(npc, 5103)
         if (!b.good) {
             npc.sendChat("Blughhhh.")
-            forceWalk(npc, npc.location.transform(0, 5, 0), "smart")
-            mind.hunting = true // the next hunt is skipped
+            // north until it next wanders, or south from north of the traps, where there is little north left
+            val south = rel(npc.location).second > traps[1].y - base.y
+            mind.heading = npc.location.transform(0, if (south) -10 else 10, 0)
+            mind.walkFrom = 0
+            mind.sick = true
             return
         }
         npc.sendChat("Chomp, chomp.")
         // "When a runner eats good food on any tile adjacent or on top of the trap, it dies" (OSRS wiki, Strategies)
-        val t = traps.indexOfFirst { b.item.location.withinMaxnormDistance(it, 1) || npc.location.withinMaxnormDistance(it, 1) }
-        if (t >= 0 && trapCharges[t] > 0) {
+        if (trapBeside(npc.location) >= 0) { mind.trappedAt = now; trapped(npc, mind, now) }
+    }
+
+    private fun trapBeside(l: Location) = traps.indexOfFirst { l.withinMaxnormDistance(it, 1) }
+
+    /** When each trap last went off: one charge does for every runner that dies in that tick. */
+    private val sprung = intArrayOf(-1, -1)
+
+    /** The trap has a runner once it has stood still two ticks: at once if it was waiting there before it ate. */
+    private fun trapped(npc: NPC, mind: RunnerMind, now: Int) {
+        npc.walkingQueue.reset()
+        if (now - mind.stoodSince < 2) return
+        mind.trappedAt = -1
+        val t = trapBeside(npc.location)
+        if (t < 0) return
+        if (sprung[t] != now) {
+            if (trapCharges[t] == 0) return // broken: it lives, and goes on as after any good bait
+            sprung[t] = now
             trapCharges[t]--
             setTrap(t)
             playGlobalAudio(traps[t], Sounds.BARBASSAULT_TRAP_1046)
-            npc.impactHandler.manualHit(player(Role.DEFENDER) ?: npc, npc.skills.lifepoints, HitsplatType.NORMAL)
         }
+        npc.sendChat("Urghhh!")
+        npc.impactHandler.manualHit(player(Role.DEFENDER) ?: npc, npc.skills.lifepoints, HitsplatType.NORMAL)
     }
 
     private fun escaped(npc: NPC) {
@@ -918,7 +1017,7 @@ class BASession(val wave: Int) {
     private fun done(): Boolean {
         if (wave == 10) return queenDead
         val allOut = Kind.values().all { (spawned[it] ?: 0) >= Kind.initial(it, wave) + Kind.reserve(it, wave) }
-        return allOut && penance.none { it.isActive && !DeathTask.isDead(it) }
+        return allOut && penance.none { it.isActive } // one still falling is not counted yet (see died): it goes on the score first
     }
 
     fun queenKilled() { queenDead = true }
@@ -1022,6 +1121,13 @@ class BASession(val wave: Int) {
     companion object {
         /** The calls change every 30 seconds of the 2009 game: 50 ticks. */
         const val CYCLE = 50
+        /** A wave goes by six seconds: Penance come out, and runners look for bait, once in each (OSRS wiki, Advanced strategies). */
+        const val BEAT = 10
+        /**
+         * When in each six seconds runners look for bait. The wiki has a defender step off the pile as the six seconds begin:
+         * a tick for the step, one for the runners' own.
+         */
+        const val LOOK = 3
         const val HEALER_REST = 8 // ticks
         /** "Honourable Victory!": a wave completed (OSRS wiki, Jingles). */
         const val VICTORY = 142

@@ -55,6 +55,20 @@ public final class AcademyDiary {
 	// faces composed here
 	private static final int FACE_TAB = 31620, FACE_TAB_ON = 31621, FACE_TAB_OVER = 31622;
 
+	/** Every quest in the quest list with its state by its colour there: 0 not started (red), 1 started (yellow), 2 done (green). */
+	public static java.util.Map<String, Integer> questStates() {
+		java.util.Map<String, Integer> out = new java.util.HashMap<>();
+		Component[] list = InterfaceList.components == null || QUESTS >= InterfaceList.components.length ? null : InterfaceList.components[QUESTS];
+		for (int i = 0; list != null && i < Math.min(list.length, Q_OLD); i++) {
+			Component c = list[i];
+			if (c != null && c.type == 4 && c.text != null && (c.overlayer & 0xffff) == Q_LIST) {
+				boolean red = (c.color >> 16 & 0xff) > 0x80, green = (c.color >> 8 & 0xff) > 0x80;
+				out.put(c.text.toString(), !green ? 0 : red ? 1 : 2);
+			}
+		}
+		return out;
+	}
+
 	// 530's side panel area, laid out as OSRS's
 	static final int TW = 190, TH = 261, TAB_X = 4, TAB_STEP = 62, TAB_W = 58, TAB_H = 21, LIST_X = 3, LIST_Y = 44,
 		ROW_STEP = 28, ROW_W = 152, ROW_H = 27, BAR_W = 145, TIERS = 4, FIGURE_GAP = 4;

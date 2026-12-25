@@ -39,7 +39,26 @@ final class OverlayOriginMenu
 	{
 		final Client client = RuneLite.getInstance(Client.class);
 		final Overlay overlay = renderer.lastHoveredOverlay;
-		if (client == null || overlay == null || !overlay.isMovable() || !client.isKeyPressed(KeyCode.KC_SHIFT))
+		if (client == null || overlay == null || !client.isKeyPressed(KeyCode.KC_SHIFT))
+		{
+			return;
+		}
+		// RuneLite's OverlayRenderer: the overlay's own rows (its addMenuEntry)
+		for (OverlayMenuEntry entry : overlay.getMenuEntries())
+		{
+			client.createMenuEntry(1)
+				.setType(entry.getMenuAction())
+				.setOption(entry.getOption())
+				.setTarget("<col=ff9040>" + entry.getTarget())
+				.onClick(e ->
+				{
+					if (entry.callback != null)
+					{
+						entry.callback.accept(e);
+					}
+				});
+		}
+		if (!overlay.isMovable())
 		{
 			return;
 		}

@@ -625,6 +625,20 @@ public final class AcademyDriver {
 				AcademyFleetCommand.pin(json.equals("off") ? null : json);
 				return "ok";
 			}
+			case "map": { // the floating world map: map [open|shut|x y plane]; bare: what it shows
+				if (a.length > 1) {
+					AcademyRuneLite.clientThreadLater(() -> {
+						if (a.length == 4) {
+							AcademyWorldMap.focus(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+						} else if (a[1].equals("open")) {
+							AcademyWorldMap.show();
+						} else {
+							AcademyWorldMap.shut();
+						}
+					});
+				}
+				return "ok " + AcademyWorldMap.describe();
+			}
 			case "fleet": { // fleet [tiles|command|bank|quests]: the Fleet view opened as the Agents panel's buttons open it, on that page
 				String page = a.length < 2 ? "tiles" : a[1];
 				AcademyRuneLite.clientThreadLater(() -> {

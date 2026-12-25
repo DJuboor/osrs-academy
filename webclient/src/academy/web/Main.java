@@ -55,7 +55,17 @@ public final class Main {
 			return;
 		}
 		int w = Host.width, h = Host.height;
-		rt4.AcademyBugReport.submit(kind, text, java.util.Arrays.copyOf(Host.surface(), w * h), w, h, (ok, line) -> told(ok ? "" : line));
+		int[] screen = java.util.Arrays.copyOf(Host.surface(), w * h);
+		if (rt4.AcademyStretch.pageEnlarges && place(w, h)) { // the page enlarges the game: the window's pixels hold it at its own size
+			int[] game = new int[gameW * gameH];
+			for (int row = 0; row < gameH; row++) {
+				System.arraycopy(screen, (gameY + row) * w + gameX, game, row * gameW, gameW);
+			}
+			screen = game;
+			w = gameW;
+			h = gameH;
+		}
+		rt4.AcademyBugReport.submit(kind, text, screen, w, h, (ok, line) -> told(ok ? "" : line));
 	}
 
 	@JSBody(params = {"pixels", "w", "h"}, script = "academyFrame(pixels, w, h);")
@@ -263,9 +273,77 @@ public final class Main {
 
 	private static ByteBuffer shown;
 
+	@JSBody(script = "return academySoft.start();")
+	private static native boolean cardStart();
+
+	@JSBody(params = {"pixels", "gw", "gh", "x", "y", "sw", "sh", "w", "h", "stale"}, script = "return academySoftFrame(pixels, gw, gh, x, y, sw, sh, w, h, stale);")
+	private static native boolean card(@JSBuffer(JSBufferType.UINT8) ByteBuffer pixels, int gw, int gh, int x, int y, int sw, int sh, int w, int h, boolean stale);
+
+	/** Where the game is in the window's pixels, at its own size, and the size the page shows it at (Stretched Mode's). */
+	private static int gameX, gameY, gameW, gameH, shownW, shownH, windowW, windowH;
+	/** Which canvas the game's last frame went to under the panels': the card's for a software frame, or HD's. The page lays out the one that takes over. */
+	private static final int CARD = 1, HD = 2;
+	private static int by;
+
+	private static boolean place(int w, int h) {
+		java.awt.Component game = rt4.GameShell.canvas;
+		if (game == null) {
+			return false;
+		}
+		java.awt.Point at = game.getLocationOnScreen();
+		gameX = at.x;
+		gameY = at.y;
+		shownW = game.getWidth();
+		shownH = game.getHeight();
+		// the canvas is the game's own size unless Stretched Mode shows it enlarged
+		boolean stretched = rt4.AcademyStretch.scale != 1.0;
+		gameW = stretched ? Math.min(rt4.GameShell.canvasWidth, shownW) : shownW;
+		gameH = stretched ? Math.min(rt4.GameShell.canvasHeight, shownH) : shownH;
+		return gameX >= 0 && gameY >= 0 && gameW > 0 && gameH > 0 && gameX + gameW <= w && gameY + gameH <= h;
+	}
+
+	/**
+	 * The frame through the graphics card (page.js academySoft): the game's part of the window alone is handed over, at its own
+	 * size, and the panels go to their canvas over it when they change, as in HD. False: the card is not to be had (any more).
+	 */
+	private static boolean card(int[] pixels, int w, int h) {
+		if (!place(w, h)) {
+			return false;
+		}
+		if (shown == null || shown.capacity() < gameW * gameH * 4) {
+			shown = ByteBuffer.allocateDirect(gameW * gameH * 4).order(ByteOrder.LITTLE_ENDIAN);
+		}
+		java.nio.IntBuffer into = shown.asIntBuffer();
+		if (gameX == 0 && gameW == w) {
+			into.put(pixels, gameY * w, gameW * gameH);
+		} else {
+			for (int row = 0; row < gameH; row++) {
+				into.put(pixels, (gameY + row) * w + gameX, gameW);
+			}
+		}
+		int now = Screens.changes();
+		boolean stale = now != drawn || by != CARD || w != windowW || h != windowH;
+		if (!card(shown, gameW, gameH, gameX, gameY, shownW, shownH, w, h, stale)) {
+			rt4.AcademyStretch.page(false); // the client enlarges for itself from its next frame
+			return false;
+		}
+		if (stale) {
+			drawn = now;
+			by = CARD;
+			windowW = w;
+			windowH = h;
+			panels();
+		}
+		return true;
+	}
+
 	private static void present(int[] pixels, int w, int h) {
 		turn();
-		if (shown == null || shown.capacity() != w * h * 4) {
+		if (rt4.AcademyStretch.pageEnlarges && card(pixels, w, h)) {
+			between();
+			return;
+		}
+		if (shown == null || shown.capacity() < w * h * 4) {
 			shown = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
 		}
 		java.nio.IntBuffer into = shown.asIntBuffer();
@@ -289,16 +367,23 @@ public final class Main {
 	public static void hd(int x, int y) {
 		turn();
 		int now = Screens.changes();
-		hd(x, y, Host.width, Host.height, now != drawn);
-		if (now != drawn) {
+		boolean stale = now != drawn || by != HD;
+		hd(x, y, Host.width, Host.height, stale);
+		if (stale) {
 			drawn = now;
-			Screens.each((px, left, top, w, h) -> {
-				ByteBuffer b = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
-				b.asIntBuffer().put(px, 0, w * h);
-				panel(b, left, top, w, h);
-			});
+			by = HD;
+			panels();
 		}
 		between();
+	}
+
+	/** The panels, each to its place on the page's canvas over the game's. */
+	private static void panels() {
+		Screens.each((px, left, top, w, h) -> {
+			ByteBuffer b = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.LITTLE_ENDIAN);
+			b.asIntBuffer().put(px, 0, w * h);
+			panel(b, left, top, w, h);
+		});
 	}
 
 	/** HD has ended: the software's frames cover its canvas. */
@@ -392,6 +477,9 @@ public final class Main {
 		Host.desk = page;
 		Host.text = page;
 		Host.audio = page;
+		if (args.length <= 2 && cardStart()) { // a computer's browser with WebGL 2: the page enlarges Stretched Mode's picture
+			rt4.AcademyStretch.pageEnlarges = true;
+		}
 		if (args.length > 2) { // a phone or a tablet: the game's pixels to one of the page's, the left and the corner it keeps clear
 			Touch.start(Double.parseDouble(args[2]), Integer.parseInt(args[3]), Integer.parseInt(args[4]));
 		}

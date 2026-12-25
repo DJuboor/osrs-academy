@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
@@ -70,7 +71,7 @@ class PourMixerPlugin : OptionHandler() {
         player.inventory.remove(Item(Items.COCKTAIL_GLASS_2026))
         player.inventory.add(Item(drink.product))
         player.inventory.add(Item(Items.COCKTAIL_SHAKER_2025))
-        player.skills.addExperience(Skills.COOKING,50.0)
+        Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,50.0) }
     }
 
     internal enum class PouredDrink(val product: Int, val requiredItems: Array<Item>){

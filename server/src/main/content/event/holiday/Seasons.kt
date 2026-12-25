@@ -279,7 +279,7 @@ object Seasons {
     /** The season's line at login. */
     fun greet(p: Player, season: Holiday.Season) = when (season) {
         Holiday.Season.HALLOWEEN -> sendMessage(p, colorize("%OA chill goes down your spine... The Halloween event is on until Nov 7!"))
-        Holiday.Season.CHRISTMAS -> sendMessage(p, colorize("%GHappy Holidays! The Christmas event is on until Dec 31: festive visitors may appear, and training any skill can earn presents!"))
+        Holiday.Season.CHRISTMAS -> sendMessage(p, colorize("%GHappy Holidays! The Christmas event is on until Dec 31: festive visitors may appear, and training any skill outside minigames can earn presents!"))
         Holiday.Season.EASTER -> sendMessage(p, colorize("%GThe Easter event is on until Apr 30! " +
             (EasterEvent.spotted?.let { "Eggs were last spotted in $it!" } ?: "Hunt for eggs around the world!")))
     }

@@ -1,5 +1,6 @@
 package content.minigame.templetrekking
 
+import content.minigame.Minigames
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -28,7 +29,7 @@ object TrekTomes {
         val range = RANGES[level]
         val xp = RandomFunction.random(range.first, range.last + 1)
         animate(player, 1350)
-        rewardXP(player, SKILLS[s], xp.toDouble())
+        Minigames.paying(player) { rewardXP(player, SKILLS[s], xp.toDouble()) }
         sendMessage(player, "You read the tome and gain some ${Skills.SKILL_NAME[SKILLS[s]]} experience.")
     }
 }

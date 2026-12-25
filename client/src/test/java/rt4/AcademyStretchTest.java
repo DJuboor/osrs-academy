@@ -18,6 +18,7 @@ public class AcademyStretchTest {
 
 	@After
 	public void off() {
+		AcademyStretch.pageEnlarges = false;
 		AcademyStretch.set(false, 50, false, false);
 		GameShell.frameWidth = GameShell.canvasWidth = 1024;
 		GameShell.frameHeight = GameShell.canvasHeight = 768;
@@ -136,6 +137,25 @@ public class AcademyStretchTest {
 		e = new MouseEvent(new Canvas(), MouseEvent.MOUSE_MOVED, 0, 0, 300, 150, 1, false);
 		AcademyStretch.mouse(e);
 		assertEquals(300, e.getX());
+	}
+
+	@Test
+	public void aBrowsersPageEnlargesTheFrameItself() {
+		GameShell.frameWidth = GameShell.canvasWidth = 1920;
+		GameShell.frameHeight = GameShell.canvasHeight = 1050;
+		AcademyStretch.set(true, 50, false, false, true);
+		GameShell.frameWidth = 1920; // set() forgot it so the game lays out again; here the test is the game
+		AcademyStretch.apply();
+		assertTrue("a desktop's frame is enlarged here, sharp", AcademyStretch.sharp() && AcademyStretch.hiRes());
+		AcademyStretch.page(true);
+		assertEquals("the layout is the same", 1280, GameShell.canvasWidth);
+		assertEquals(1.5, AcademyStretch.scale, 0);
+		assertTrue("the frame is handed over at the game's own size", !AcademyStretch.sharp() && !AcademyStretch.hiRes());
+		java.awt.image.BufferedImage to = new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB);
+		java.awt.Graphics2D g = (java.awt.Graphics2D) AcademyStretch.graphics(to.createGraphics());
+		assertEquals("and drawn unscaled", 1.0, g.getTransform().getScaleX(), 0);
+		g.dispose();
+		assertEquals("the mouse still comes back in the game's coordinates", 100, AcademyStretch.game(150, AcademyStretch.scale));
 	}
 
 	@Test

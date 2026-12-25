@@ -1,5 +1,6 @@
 package content.event.holiday
 
+import content.minigame.Minigames
 import core.api.PersistPlayer
 import core.api.sendMessage
 import core.api.utils.WeightBasedTable
@@ -20,7 +21,8 @@ import java.time.LocalDate
  * A minute with [MIN_XP] of a kind's experience counts for that kind; every 3 to 5 of them bring a skilling present, up
  * to 15 a day, every 10 to 14 a combat one, up to 5. The minutes need not be in a row. Counts are the character's own,
  * saved with it, and start over when the date changes. A present goes to the pack or the bank, else it waits for a
- * later minute's training. A box opens all year (Giftmas).
+ * later minute's training. A minigame's experience never counts, and none is handed over in one ([Minigames]). A box
+ * opens all year (Giftmas).
  */
 object Presents {
     const val SKILLING = 0
@@ -53,7 +55,7 @@ object Presents {
     /** [p] gained [xp] in [skill]. */
     fun trained(p: Player, skill: Int, xp: Double) {
         if (Seasons.active() != Holiday.Season.CHRISTMAS && p.getAttribute<State>(ATTR, null)?.waiting?.any { it > 0 } != true) return
-        if (!Seasons.rolls(p)) return
+        if (!Seasons.rolls(p) || Minigames.earning(p)) return
         val s = state(p)
         when (skill) {
             Skills.MAGIC -> s.magic += xp
@@ -83,6 +85,7 @@ object Presents {
             s.today[kind]++
             s.waiting[kind]++
         }
+        if (Minigames.at(p)) return // earned just before they went in: it waits until they train outside
         for (kind in 0..1) while (s.waiting[kind] > 0) if (!hand(p, s, kind)) return
     }
 
