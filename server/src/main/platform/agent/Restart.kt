@@ -55,9 +55,23 @@ object Restart {
         Agents.refuseQueued()
     }
 
+    /** Done once the characters their AIs play with no client are back in the world; null where none are awaited. */
+    @Volatile private var back: java.util.concurrent.CompletableFuture<Unit>? = null
+    /** At boot, before a call can come: [restore] follows. */
+    fun expect() { back = java.util.concurrent.CompletableFuture() }
+    /** Waits for those characters a moment: a call of theirs that comes before them is answered as they are in. */
+    fun awaitBack() { try { back?.get(10, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Exception) {} }
+
     /** At boot, once the world ticks: the file read once and deleted. */
-    @Suppress("UNCHECKED_CAST")
     fun restore(now: Long = System.currentTimeMillis()) {
+        val logins = ArrayList<java.util.concurrent.CompletableFuture<*>>()
+        try { read(now, logins) } finally {
+            java.util.concurrent.CompletableFuture.allOf(*logins.toTypedArray()).whenComplete { _, _ -> back?.complete(Unit) }
+        }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun read(now: Long, logins: MutableList<java.util.concurrent.CompletableFuture<*>>) {
         stopped = false
         val f = file.takeIf { it.isFile } ?: return
         val kept = try { JSONParser().parse(f.readText()) as Map<String, Any?> } catch (e: Exception) { null }
@@ -75,7 +89,7 @@ object Restart {
         held.forEach { platform.live.FleetOrders.keep(it) }
         for (h in held) whenBack(h["name"].toString(), planner = true) { _, p -> if (p != null) platform.live.FleetOrders.goOn(h["name"].toString()) }
         Copilot.keep(copilot)
-        for (c in clientless) PlayerMcp.relogin(c["account"].toString(), c["said"]?.toString(), (c["seq"] as? Number)?.toLong())
+        for (c in clientless) PlayerMcp.relogin(c["account"].toString(), c["said"]?.toString(), (c["seq"] as? Number)?.toLong())?.let { logins += it }
         // all in the next tick, not a tick each
         for (a in agents) try { Agents.relogin(a).whenComplete { _, e -> if (e != null) core.api.log(Restart::class.java, core.tools.Log.WARN, "${a["name"]} not back after the restart: ${e.cause?.message ?: e.message}") } }
             catch (e: Exception) { core.api.log(Restart::class.java, core.tools.Log.WARN, "${a["name"]} not back after the restart: ${e.message}") }

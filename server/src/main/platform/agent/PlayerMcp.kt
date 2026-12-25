@@ -371,6 +371,7 @@ object PlayerMcp {
         if ("player" in tool.required) {
             // a character its AI plays with no client is connected already: read here as Tools.need reads it, without a
             // tick's round trip on the game thread for every call
+            if (!clientlessNow(account)) Restart.awaitBack()
             if (!clientlessNow(account)) game { connect(account, look || name == "copilot_status" || name == "copilot_finish") }
             args = args + ("player" to account)
         }
@@ -458,14 +459,14 @@ object PlayerMcp {
     /** After a restart: [account]'s character, which its AI played with no client, logs back in as `login` does, so the
      *  AI's next call finds it in the world, its events numbered on from [seq]. Five minutes without a call from the AI
      *  still log it out ([tick]). */
-    internal fun relogin(account: String, doing: String?, seq: Long? = null) {
+    internal fun relogin(account: String, doing: String?, seq: Long? = null): java.util.concurrent.CompletableFuture<*>? {
         doing?.let { said[account] = it }
         uses.computeIfAbsent(account) { Use() }.last = System.currentTimeMillis()
         try {
             val parked = login(account) as Parked
             seq?.let { Agents.get(account)?.log?.resume(it) }
-            parked.future.whenComplete { _, e -> if (e != null) core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
-        } catch (e: Exception) { core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
+            return parked.future.whenComplete { _, e -> if (e != null) core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}") }
+        } catch (e: Exception) { core.api.log(PlayerMcp::class.java, core.tools.Log.WARN, "$account not back after the restart: ${e.message}"); return null }
     }
 
     private fun logout(account: String): Map<String, Any?> = game {
