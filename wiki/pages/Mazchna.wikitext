@@ -1,0 +1,72 @@
+'''Mazchna''' is the second Slayer master. You need combat 20 to take tasks here.
+
+You find the master in the north-east of [[Canifis]]. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
+
+== Points ==
+Each task pays {{World|master_points|1}} points here, every 10th in a row {{World|master_points|1|1}} and every 50th {{World|master_points|1|2}}. ⟦when quests_complete⟧⟦else⟧They pay half until you finish [[Smoking Kills]].⟦end⟧
+
+== Tasks ==
+The chance is before any monster is left out: you are only given ones your levels and quests allow, and never one you have blocked.
+{| class="wikitable"
+! Task !! Slayer !! Kills !! Chance !! Bring
+|-
+| [[Catablepon|Catablepons]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || —
+|-
+| [[Loar Shade|Shades]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || —
+|-
+| [[Crawling hand|Crawling hands]] || 5 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || —
+|-
+| [[Cave bug|Cave bugs]] || 7 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || A light
+|-
+| [[Cave crawler|Cave crawlers]] || 10 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || —
+|-
+| [[Banshee|Banshees]] || 15 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || [[Earmuffs]]
+|-
+| [[Cave slime|Cave slimes]] || 17 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || A light
+|-
+| [[Rockslug|Rockslugs]] || 20 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || [[Bag of salt]]
+|-
+| [[Desert lizard|Desert lizards]] || 22 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || [[Ice cooler]]s
+|-
+| [[Cockatrice|Cockatrices]] || 25 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || [[Mirror shield]]
+|-
+| [[Pyrefiend|Pyrefiends]] || 30 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || —
+|-
+| [[Mogre|Mogres]] || 32 || {{World|task_size|40}} to {{World|task_size|70}} || 4.1% || [[Fishing explosive]]s
+|-
+| [[Bat|Bats]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Wild dog|Dogs]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Flesh crawler|Flesh crawlers]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Ghost|Ghosts]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Ghoul|Ghouls]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Hill giant|Hill giants]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Hobgoblin|Hobgoblins]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Ice warrior|Ice warriors]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Skeleton|Skeletons]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Wolf|Wolves]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Zombie|Zombies]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.6% || —
+|-
+| [[Bear|Bears]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.0% || —
+|-
+| [[Earth warrior|Earth warriors]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.0% || —
+|-
+| [[Kalphite|Kalphites]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.0% || —
+|-
+| [[Vampire|Vampyres]] || 1 || {{World|task_size|40}} to {{World|task_size|70}} || 3.0% || Unlock Actual vampyre slayer first
+|}
+
+== See also ==
+* [[Slayer]]
+* [[Slayer training]]
+
+[[Category:Academy pages]] [[Category:Slayer]]
