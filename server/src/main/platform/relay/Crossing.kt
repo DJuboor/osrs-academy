@@ -43,7 +43,9 @@ object Crossing {
     @Volatile var why = ""; private set
     /** What GET /api/update says of it. */
     fun status(): Map<String, Any?> = mapOf("handover" to when (state) { State.NONE -> "none"; State.BOOTING, State.MOVING -> "moving"; State.DONE -> "done"; State.FAILED -> "failed: $why" },
-        "left" to if (coming) theirs.size else Repository.players.count { it != null && !it.isArtificial })
+        "left" to if (coming) theirs.size else Repository.players.count { it != null && !it.isArtificial }, "waiting" to waiting)
+    /** What those not yet asked are in the middle of ([Passage.busy]), and how many. */
+    @Volatile private var waiting = emptyMap<String, Int>()
 
     /** On the old server: the shared state is the next one's. Nothing here writes it. */
     @Volatile @JvmField var handed = false
@@ -116,12 +118,18 @@ object Crossing {
             if (go.isNotEmpty()) cross(l, go)
             left(l)
             val pending = asked.mapTo(HashSet()) { it.p }
-            val may = Repository.players.filter { it != null && it !in pending && Passage.busy(it, held) == null }
+            val reasons = Repository.players.filter { it != null && !it.isArtificial && it !in pending }.map { it to Passage.busy(it, held) }
+            val why = reasons.mapNotNull { it.second }.groupingBy { it }.eachCount()
+            if (why != waiting) { waiting = why; if (why.isNotEmpty()) log(Crossing::class.java, Log.INFO, "crossing: waiting for $why") }
+            val may = reasons.filter { it.second == null }.map { it.first }
             if (may.isNotEmpty()) {
                 asked += may.map { Asked(it, it.session) }
                 move.move(may.map { it.session }, next)
             }
-            if (asked.isEmpty() && handedOrEmpty(l) && Repository.players.none { it != null && !it.isArtificial && it.session !is platform.agent.AgentSession }) finish(l)
+            if (asked.isEmpty() && Repository.players.none { it != null && !it.isArtificial && it.session !is platform.agent.AgentSession }) {
+                if (!handed) hand(l, emptyList())
+                finish(l)
+            }
         } catch (e: Exception) {
             if (!handed) fail(e)
             else { // the shared state is there: this server can't have it back; those here play on, and leave as they log out
@@ -132,14 +140,13 @@ object Crossing {
         }
     }
 
-    private fun handedOrEmpty(l: Line): Boolean { if (!handed) hand(l, emptyList()); return true }
-
     /** The shared state goes, but for what belongs to those who stay: it goes with them. */
     private fun hand(l: Line, go: List<Player>) {
         GrandExchange.stop()
         val stay = Repository.players.filter { it != null && !it.isArtificial && it !in go }
         platform.agent.Mcp.stop()
         handed = true
+        RelayLine.give()
         l.say("world", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
         here = stay.associate { it.name to it.index }
         l.expect("here", STEP_MS)

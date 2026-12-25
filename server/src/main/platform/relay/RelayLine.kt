@@ -25,19 +25,31 @@ object RelayLine {
     @JvmStatic val on = controlPort != 0
     /** The loopback port this server's connections come to. */
     @Volatile var port = 0; private set
-    private var control: Socket? = null
+    @Volatile private var control: Socket? = null
     private val expected = ConcurrentHashMap<Long, IoSession>()
 
     /** Tells the relay at [relay] where this server takes connections; the first one a relay hears of is active at once. */
     @JvmStatic @JvmOverloads @Synchronized fun hello(port: Int, relay: Int = controlPort) {
-        control = Socket(InetAddress.getLoopbackAddress(), relay)
+        val line = Socket(InetAddress.getLoopbackAddress(), relay)
+        control = line
         this.port = port
         say("HELLO $port")
+        if (taken) say("TAKE")
+        // the relay says nothing on this line, so a read ends only when it stops: started again, it must hear of this server again
+        Thread({
+            try { while (line.getInputStream().read() >= 0) { } } catch (_: IOException) { }
+            log(RelayLine::class.java, Log.ERR, "relay: its line closed; saying hello until it is back")
+            while (control === line) { try { Thread.sleep(AGAIN_MS); hello(port, relay) } catch (_: IOException) { } }
+        }, "relay-line").apply { isDaemon = true }.start()
         log(RelayLine::class.java, Log.INFO, "relay: this server's connections come to $port")
     }
 
     /** New connections come here from now on. */
-    fun take() = say("TAKE")
+    fun take() { taken = true; say("TAKE") }
+    /** The next server takes them now, also from a relay started again. */
+    fun give() { taken = false }
+    @Volatile private var taken = false
+    private const val AGAIN_MS = 1000L
 
     /** [sessions] go to the server at [port] (this one's own calls a move off): their clients' input stops here at once. */
     fun move(sessions: Collection<IoSession>, port: Int) {

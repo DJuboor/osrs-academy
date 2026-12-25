@@ -1,5 +1,6 @@
 package platform.relay
 
+import content.skill.hunter.HunterManager
 import core.api.log
 import core.api.reinitVarps
 import core.game.component.Component
@@ -33,6 +34,7 @@ import core.game.world.repository.Repository
 import core.game.world.update.MapChunkRenderer
 import core.game.world.update.UpdateSequence
 import core.net.IoSession
+import core.net.packet.PacketProcessor
 import core.net.packet.PacketRepository
 import core.net.packet.context.ClearChunkContext
 import core.net.packet.out.ClearRegionChunk
@@ -88,7 +90,7 @@ object Passage {
         "itemselect-callback", "itemselect-keepalive", "gf:window", "academy:questing-window")
 
     /** Whether the attribute [k] can stay behind: nothing in it is lost. */
-    private fun stays(k: String, v: Any) = k in MADE_AGAIN || k in LEFT_OVER || v is Collection<*> && v.isEmpty() || v is Map<*, *> && v.isEmpty()
+    private fun stays(k: String, v: Any) = v is HunterManager && v.traps.isEmpty() || k in MADE_AGAIN || k in LEFT_OVER || v is Collection<*> && v.isEmpty() || v is Map<*, *> && v.isEmpty()
 
     // ---- whether one can go ----
 
@@ -108,7 +110,7 @@ object Passage {
             p.properties.teleportLocation != null || p.properties.isTeleporting || p.playerFlags.isUpdateSceneGraph -> "a teleport"
             p.locks.isMovementLocked || p.locks.isInteractionLocked || p.locks.isTeleportLocked || p.locks.isComponentLocked -> "locked"
             p.scripts.busy() -> "a script"
-            pulse != null && pulse.isRunning -> "a pulse: ${pulse.javaClass.name}"
+            pulse != null && pulse.isRunning && pulse !is PacketProcessor.Walk -> "a pulse: ${pulse.javaClass.name}"
             p in held -> "a pulse"
             p.getAttribute<AncientCurses.CurseState?>(AncientCurses.ATTR_STATE, null)?.let { c -> c.boost.any { it != 0 } || c.drain.values.any { it != 0 } } == true -> "a curse's boost or drain"
             p.logoutListeners.isNotEmpty() -> "something a logout ends: ${p.logoutListeners.keys.first()}"
@@ -135,7 +137,7 @@ object Passage {
                 else -> if (deep && (v.javaClass.isSynthetic || '$' in v.javaClass.name)) look(v, false)
             }
         }
-        for (p in pulses) if (p.isRunning) look(p, true)
+        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk) look(p, true) // a walk goes along
         return out
     }
 
@@ -221,6 +223,7 @@ object Passage {
         out["shown"] = Watch.carried(p)
         out["direction"] = p.direction.ordinal
         out["walk"] = p.walkingQueue.queue.map { listOf(it.x, it.y, it.direction?.ordinal ?: -1, it.diffX, it.diffY, it.isRunDisabled) }
+        (p.pulseManager.current as? PacketProcessor.Walk)?.takeIf { it.isRunning }?.let { out["to"] = listOf(it.to.x, it.to.y, it.to.z, it.run) }
         out["tabs"] = p.interfaceManager.tabs.map { it?.id }
         out["tab"] = p.interfaceManager.currentTabIndex
         p.getAttribute<Map<String, Any?>?>("route:drawn", null)?.let { out["route"] = it }
@@ -356,6 +359,7 @@ object Passage {
             val at = int(w[2]).takeIf { it >= 0 }?.let { Direction.values()[it] }
             p.walkingQueue.queue.add(if (at == null) Point(int(w[0]), int(w[1])) else Point(int(w[0]), int(w[1]), at, int(w[3]), int(w[4]), w[5] as Boolean))
         }
+        (st["to"] as? List<*>)?.let { p.pulseManager.run(PacketProcessor.Walk(p, Location.create(int(it[0]), int(it[1]), int(it[2])), it[3] as Boolean)) }
 
         val im = p.interfaceManager
         (st["tabs"] as List<Number?>).forEachIndexed { i, id -> if (im.tabs[i]?.id != id?.toInt()) im.tabs[i] = id?.let { Component(it.toInt()) } }

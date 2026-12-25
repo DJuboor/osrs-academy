@@ -595,13 +595,16 @@ object PacketProcessor {
         player.scripts.reset()
         platform.rl.People.walked(player, loc) // academy: a walk click of a person whose duel is recorded
 
-        player.pulseManager.run(object : MovementPulse(player, loc, isRunning) {
-            override fun pulse(): Boolean {
-                if (isRunning)
-                    player.walkingQueue.isRunning = false
-                return true
-            }
-        })
+        player.pulseManager.run(Walk(player, loc, isRunning))
+    }
+
+    /** A click on the ground: the walk there. academy: a class of its own, so a player on their way can be told from one busy (platform.relay.Passage). */
+    class Walk(private val player: Player, @JvmField val to: Location, @JvmField val run: Boolean) : MovementPulse(player, to, run) {
+        override fun pulse(): Boolean {
+            if (run)
+                player.walkingQueue.isRunning = false
+            return true
+        }
     }
 
     private fun processCloseIface(pkt: Packet.CloseIface) {

@@ -22,6 +22,8 @@ import core.game.world.update.MapChunkRenderer
 import core.game.world.update.NPCRenderer
 import core.game.world.update.PlayerRenderer
 import core.net.packet.PacketWriteQueue
+import core.net.packet.PacketProcessor
+import core.net.packet.`in`.Packet
 import org.json.simple.JSONObject
 import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.AfterEach
@@ -143,6 +145,20 @@ class PassageTest {
         assertEquals(listOf(o.index), q.renderInfo.localPlayers.map { it.index }, "the client counts them")
         PlayerRenderer.build(q)
         assertTrue(q.renderInfo.localPlayers.isEmpty())
+    }
+
+    @Test fun aWalkGoesOnThere() {
+        val p = player("pass_walk")
+        content.skill.hunter.HunterManager().login(p) // as every login leaves one: no trap is laid
+        val to = p.location.transform(0, 6, 0)
+        PacketProcessor.enqueue(Packet.WorldspaceWalk(p, to.x, to.y, false)); TestUtils.advanceTicks(2, false)
+        assertTrue(p.pulseManager.hasPulseRunning()); assertNotEquals(to, p.location)
+        assertNull(Passage.busy(p, Passage.held()))
+        val from = p.location
+        val (q) = move(p)
+        assertEquals(from, q.location)
+        TestUtils.advanceTicks(8, false)
+        assertEquals(to, q.location); assertFalse(q.pulseManager.hasPulseRunning()); assertEquals(from, p.location)
     }
 
     @Test fun oneInTheMiddleOfSomethingWaits() {

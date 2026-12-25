@@ -94,6 +94,20 @@ class RelayTest {
         assertEquals(-1, client().getInputStream().read(), "refused, as a world that is down does")
     }
 
+    @Test fun aRelayStartedAgainHearsOfItsServerAgain() {
+        val first = Relay(0, 0, 0); val one = Thread(first).apply { start() }
+        ServerSocket(0).use { server ->
+            server.soTimeout = 5_000
+            platform.relay.RelayLine.hello(server.localPort, first.controlPort)
+            first.stop(); one.join()
+            val again = Relay(0, 0, first.controlPort); val two = Thread(again).apply { start() }
+            try {
+                Thread.sleep(2_500)
+                Socket("127.0.0.1", again.gamePort).use { server.accept().close() }
+            } finally { again.stop(); two.join() }
+        }
+    }
+
     @Test fun eitherSidesCloseIsTheOthersAndAnAddressHasSoManyConnections() {
         val server = Server().apply { say("HELLO $port") }
         val a = client(); val atServer = server.next()
