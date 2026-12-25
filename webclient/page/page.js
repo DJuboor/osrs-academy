@@ -35,7 +35,7 @@ const academyAnew = {
     const now = page.match(/src="([^"]*page\.js)"/)?.[1];
     if (!now || now === this.own) return false;
     const keep = (picture) => { try { sessionStorage.setItem("academy-anew", JSON.stringify({ ...who, at: Date.now(), picture })); return true; } catch { return false; } };
-    if (!keep(canvas.toDataURL("image/png")) && !keep(canvas.toDataURL("image/jpeg", 0.9))) return false;
+    if (!keep(academyPicture("image/png")) && !keep(academyPicture("image/jpeg", 0.9))) return false;
     location.reload();
     return new Promise(() => {});
   },
@@ -56,8 +56,101 @@ const academyAnew = {
   end() { this.picture?.remove(); this.picture = null; removeEventListener("keydown", this.key, true); },
 };
 
+/** The game's software frame on the graphics card, on a canvas of its own under the panels' (as HD's is): the client hands the
+ * frame over at the game's own size and the card enlarges it to the screen's pixels, where Stretched Mode in software took a
+ * third of every frame. Enlarged as the desktop does it ("sharp bilinear"): a pixel keeps a solid middle, and only the thin
+ * border between two is blended; by a whole number, hard pixels. Without WebGL 2, or once its context is lost, the client
+ * enlarges for itself again and its frames go to academyFrame. */
+const academySoft = {
+  canvas: document.getElementById("soft"), gl: null, at: null, size: "", shown: false,
+  start() {
+    this.canvas.style.visibility = "hidden";
+    if (academyPhone.on) return false; // a phone fits the game to its screen itself
+    const c = this.canvas, gl = c.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: !/[?&]card\b/.test(location.search) }); // WebGL drawn by the processor is slower than the client's own enlarging; ?card: all the same, for a test
+    if (!gl) return false;
+    const card = gl.getExtension("WEBGL_debug_renderer_info"), name = card ? String(gl.getParameter(card.UNMASKED_RENDERER_WEBGL)) : "";
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name) && !/[?&]card\b/.test(location.search)) return false; // no card behind it: slower than the client's own
+    const shader = (kind, text) => { const s = gl.createShader(kind); gl.shaderSource(s, text); gl.compileShader(s); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, shader(gl.VERTEX_SHADER, `#version 300 es
+out vec2 uv;
+void main() { vec2 v = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); uv = vec2(v.x, -v.y) * 0.5 + 0.5; gl_Position = vec4(v, 0.0, 1.0); }`));
+    gl.attachShader(p, shader(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float;
+uniform sampler2D frame;
+uniform vec2 size, k;
+in vec2 uv;
+out vec4 colour;
+void main() {
+  vec2 p = uv * size, middle = floor(p) + 0.5, off = p - middle, solid = 0.5 - 0.5 / k;
+  colour = vec4(texture(frame, (middle + (off - clamp(off, -solid, solid)) * k) / size).bgr, 1.0);
+}`));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error("academySoft:", gl.getProgramInfoLog(p)); return false; }
+    gl.useProgram(p);
+    this.sizeAt = gl.getUniformLocation(p, "size"); this.kAt = gl.getUniformLocation(p, "k");
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.gl = null; this.hide(); });
+    this.gl = gl;
+    return true;
+  },
+  /** The canvas over the game's place in the window, in the screen's own pixels. */
+  place() {
+    if (!this.at) return;
+    const [x, y, w, h] = this.at, each = academyWindow.each(), c = this.canvas;
+    c.style.left = x * each + "px"; c.style.top = y * each + "px"; c.style.width = w * each + "px"; c.style.height = h * each + "px";
+    const W = Math.max(1, Math.round(w * each * devicePixelRatio)), H = Math.max(1, Math.round(h * each * devicePixelRatio));
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  },
+  /** A frame of [gw] by [gh] (0xRRGGBB ints, low byte first), shown as [w] by [h] of the window's pixels at [x], [y]; false: not here. */
+  show(bytes, gw, gh, x, y, w, h) {
+    const gl = this.gl, c = this.canvas;
+    if (!gl || gl.isContextLost()) return false;
+    if (!this.at || this.at[0] !== x || this.at[1] !== y || this.at[2] !== w || this.at[3] !== h) { this.at = [x, y, w, h]; this.place(); }
+    const pixels = new Uint8Array(bytes.buffer, bytes.byteOffset, gw * gh * 4);
+    if (this.size !== gw + "x" + gh) { this.size = gw + "x" + gh; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels); }
+    else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gw, gh, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.viewport(0, 0, c.width, c.height);
+    gl.uniform2f(this.sizeAt, gw, gh);
+    gl.uniform2f(this.kAt, Math.max(1, Math.ceil(c.width / gw - 1e-3)), Math.max(1, Math.ceil(c.height / gh - 1e-3)));
+    this.draw();
+    if (!this.shown) { this.shown = true; c.style.visibility = ""; glCanvas.style.visibility = "hidden"; }
+    return true;
+  },
+  draw() { this.gl?.drawArrays(this.gl.TRIANGLES, 0, 3); },
+  hide() { if (this.shown) { this.shown = false; this.canvas.style.visibility = "hidden"; glCanvas.style.visibility = ""; } },
+};
+
+/** The game's software frame for the graphics card (academySoft) in a window of [w] by [h]; [stale]: the panels over it are to be drawn again. False: the card is not to be had. */
+function academySoftFrame(bytes, gw, gh, x, y, sw, sh, w, h, stale) {
+  if (!academySoft.show(bytes, gw, gh, x, y, sw, sh)) return false;
+  if (stale) {
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    academyWindow.fit();
+    g.clearRect(0, 0, w, h);
+    image = null;
+    say.remove();
+  }
+  frames++;
+  return true;
+}
+
+/** What the page shows, as one picture: the game's canvas where it has one of its own (not HD's, whose frame is gone once shown), and the panels'. */
+function academyPicture(type, quality) {
+  if (!academySoft.shown) return canvas.toDataURL(type, quality);
+  const all = document.createElement("canvas"), to = all.getContext("2d"), [x, y, w, h] = academySoft.at;
+  all.width = canvas.width; all.height = canvas.height;
+  academySoft.draw(); // a canvas of the card's keeps its picture only until the page has shown it
+  to.drawImage(academySoft.canvas, x, y, w, h);
+  to.drawImage(canvas, 0, 0);
+  return all.toDataURL(type, quality);
+}
+
 /** The client's frame: 0xRRGGBB ints, low byte first, so the bytes are B G R 0 and the canvas wants R G B 255. */
 function academyFrame(bytes, w, h) {
+  academySoft.hide();
   if (!image || image.width !== w || image.height !== h) {
     canvas.width = w;
     canvas.height = h;
@@ -93,6 +186,7 @@ const academyWindow = {
     const each = this.each(), ratio = devicePixelRatio * each, whole = (r) => Math.abs(r - Math.round(r)) < 0.03;
     canvas.style.width = innerWidth + "px"; canvas.style.height = innerHeight + "px";
     glCanvas.style.width = glCanvas.width * each + "px"; glCanvas.style.height = glCanvas.height * each + "px";
+    academySoft.place();
     canvas.style.imageRendering = whole(ratio) || whole(ratio * this.zoom()) ? "pixelated" : ""; // Safari's ratio leaves the zoom out
   },
 };
@@ -106,6 +200,7 @@ function academyShown(done) {
 
 /** HD has shown a frame at [x], [y] of a window of [w] by [h]; [stale]: the panels over it are to be drawn again. */
 function academyHd(x, y, w, h, stale) {
+  academySoft.hide();
   if (glCanvas.academyAt !== x + "," + y) { glCanvas.academyAt = x + "," + y; const z = academyWindow.each(); glCanvas.style.left = x * z + "px"; glCanvas.style.top = y * z + "px"; }
   if (stale) {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
