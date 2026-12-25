@@ -3,6 +3,7 @@ package content
 import content.minigame.dungeoneering.Boss
 import content.minigame.dungeoneering.Door
 import content.minigame.dungeoneering.DungeonSize
+import content.minigame.dungeoneering.EndScreen
 import content.minigame.dungeoneering.FloorResult
 import content.minigame.dungeoneering.Floors
 import content.minigame.dungeoneering.DungeonParty
@@ -112,5 +113,24 @@ class DungeonFloorsTest {
         assertEquals(-0.07, x.difficulty, 1e-9); assertEquals(-0.12, x.deaths, 1e-9) // one short of the party; one death
         assertEquals((x.base * x.modifier).toInt().toDouble(), x.xp.toDouble(), x.base * 0.001 + 1)
         assertEquals(x.xp / 10, x.tokens)
+    }
+
+    /** The end screen's scripts add four of the modifiers to a whole, then multiply by what the other three leave. */
+    @Test fun theEndScreensScriptsReachTheTotalPaid() {
+        val whole = 10000
+        for (r in listOf(
+            FloorResult(10, 12, false, DungeonSize.MEDIUM, 4, 2, 3, 1.0, 0.5, 0.6, 1, true, guide = true),
+            FloorResult(60, 60, false, DungeonSize.LARGE, 6, 5, 5, 1.0, 1.0, 1.0, 0, true),
+            FloorResult(9, 24, false, DungeonSize.SMALL, 1, 1, 1, 1.0, 0.0, 0.0, 3, true),
+            FloorResult(9, 24, false, DungeonSize.SMALL, 1, 1, 1, 1.0, 0.0, 0.0, 15, true), // nothing left
+        )) {
+            val x = Floors.breakdown(r)
+            val v = EndScreen.values(x)
+            fun at(varc: Int) = v.getValue(varc)
+            val sum = whole + at(EndScreen.Varc.BONUS_ROOMS) * at(EndScreen.Varc.BONUS_MOST) / whole + at(EndScreen.Varc.DIFFICULTY) + at(EndScreen.Varc.LEVEL_MOD)
+            val total = listOf(EndScreen.Varc.COMPLEXITY, EndScreen.Varc.GUIDE, EndScreen.Varc.DEATHS_KEPT).fold(sum) { t, k -> t * at(k) / whole }
+            assertEquals(x.modifier.coerceAtLeast(0.0) * whole, total.toDouble(), 5.0, "$r")
+            assertEquals(x.xp * 10, at(EndScreen.Varc.XP)); assertEquals(x.tokens * 100, at(EndScreen.Varc.TOKENS))
+        }
     }
 }

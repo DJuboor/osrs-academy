@@ -73,7 +73,8 @@ class KinshipListeners : InteractionListener, InterfaceListener {
         on(PartyPanel.IFACE) { player, _, opcode, button, _, _ -> PartyPanel.click(player, button, opcode); true }
         on(FloorSelect.IFACE) { player, _, _, button, _, _ -> FloorSelect.click(player, button); true }
         on(ComplexitySelect.IFACE) { player, _, _, button, _, _ -> ComplexitySelect.click(player, button); true }
-        on(EndScreen.IFACE, EndScreen.SKIP) { player, _, _, _, _, _ -> closeInterface(player); true }
+        on(EndScreen.IFACE) { player, _, opcode, button, _, _ -> EndScreen.click(player, button, opcode); true }
+        onClose(EndScreen.IFACE) { player, _ -> EndScreen.closed(player); true }
         on(KinshipClasses.IFACE) { player, _, opcode, button, _, _ -> KinshipClasses.click(player, button, opcode); true }
         on(Rewards.IFACE) { player, _, _, button, _, _ -> Rewards.click(player, button); true }
         on(BindSetup.IFACE) { player, _, opcode, button, _, _ -> BindSetup.click(player, button, opcode); true }

@@ -25,6 +25,9 @@ A shape with more than one model is merged into one model when ported (530's Loc
   iface <id...>  exports an interface's components to rs601/iface/<id>/<component>.dat as 601 wrote them (if3; the
           cache tool converts them to 530's, Rs601.kt's DG_IFACES), every sprite group they show to rs601/sprite/ and
           every font's metrics to rs601/font/
+  endscreen  exports 634's end-of-floor screen to rs634/endscreen/: its interface (933) with its event handlers, every
+          clientscript those reach but the ones 530 has alike (38, 40, 44 and theirs), its titles' enums, the sprites
+          only its scripts show and its sounds (DgEndScreen634.kt)
   script <id...>, enum <id...>  a clientscript or an enum as 601 wrote it, to rs601/script/ or rs601/enum/ (the skills
           tab's, Rs601.kt's DG_SCRIPTS and DG_ENUMS)
 Raw groups are kept under out/rs601raw/ (git-ignored), so a rerun fetches nothing."""
@@ -342,6 +345,42 @@ def export_textures():
             print(len(ids), 'textures,', len(lines), 'sprite ops')
 
 
+# the end screen's scripts: its window's load, click and timer, its members' boxes (each one's box, name and six titles) and
+# the numbered boxes' colours; what they call follows. 38, 40 and 44 (a tooltip's and a sprite's) are 530's alike.
+END_SCRIPTS = [2275, 3267, 3276, 3272, 2277, 2279, 2280, 2281, 2282, 2285, 2286, 2287, 2288, 2939, 2942, 2965, 2966, 3021, 3033,
+               3034, 3162, *range(3240, 3248), *range(3249, 3257), *range(3258, 3265), 950, 951, 952, 953, 1199]
+
+
+def script_calls(d):
+    """the clientscripts a clientscript calls (opcode 40)"""
+    end = len(d) - 2 - int.from_bytes(d[-2:], 'big') - 12
+    b = rs.Buf(d); b.str(); out = []
+    while b.p < end:
+        op = b.u16()
+        if op == 3: b.str()
+        elif op < 100 and op not in (21, 38, 39):
+            v = b.i32()
+            if op == 40: out.append(v)
+        else: b.u8()
+    return out
+
+
+def export_endscreen():
+    with maps():
+        rs.OUT = os.path.join(rs.HERE, 'rs634', 'endscreen')
+        for f, d in rs.group(3, 933).items(): rs.save(f'iface/{f}.dat', d)
+        todo, seen = list(END_SCRIPTS), set()
+        while todo:
+            i = todo.pop()
+            if i in seen: continue
+            seen.add(i); d = rs.unpack(rs.raw(12, i))
+            rs.save(f'script/{i}.dat', d); todo += script_calls(d)
+        for i in (2857, 2858, 2859): rs.save(f'enum/{i}.dat', rs.group(17, i >> 8)[i & 0xff])
+        for i in (1732, 2852, *range(3893, 3903)): rs.save(f'sprite/{i}.dat', rs.unpack(rs.raw(8, i)))
+        for i in (8800, 8802, 8806, 9240, 9241, 9243): rs.save(f'synth/{i}.dat', rs.unpack(rs.raw(4, i)))
+        print('end screen:', len(seen), 'scripts')
+
+
 if __name__ == '__main__':
     what, args = sys.argv[1], sys.argv[2:]
     if what == 'textures':
@@ -359,6 +398,8 @@ if __name__ == '__main__':
         p = os.path.join(rs.REPO, 'server', 'data', 'dungeoneering', 'rooms.json')
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, 'w') as f: f.write('[\n' + ',\n'.join(json.dumps(r) for r in rooms()) + '\n]\n')
+    elif what == 'endscreen':
+        export_endscreen()
     elif what == 'spellbook':
         with maps():
             rs.OUT = os.path.join(rs.HERE, 'rs634')

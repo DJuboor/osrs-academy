@@ -437,11 +437,12 @@ val DG_OBJS: List<Int> = BOUND_OBJS.toList() + (18508..18510)
 
 /**
  * 601's Dungeoneering interfaces, each into one of ours whole, its components keeping 601's numbers (rs601_cache.py
- * iface exports them): the ring of kinship's party panel, the end-of-floor screen, the floor and the complexity choice;
+ * iface exports them): the ring of kinship's party panel, the floor and the complexity choice (the end-of-floor screen is
+ * 634's, with its scripts: DgEndScreen634.kt);
  * and the skills tab over 530's ([DG_SCRIPTED]); the Rewards trader's shop at our 1120
  * (in ours 1120-1159); the Dungeon Journal at our 1172 (in this file's 1170-1179).
  */
-val DG_IFACES = mapOf(939 to 804, 933 to 761, 947 to 753, 938 to 714, 320 to 320, 940 to 1120, 948 to 1172)
+val DG_IFACES = mapOf(939 to 804, 947 to 753, 938 to 714, 320 to 320, 940 to 1120, 948 to 1172)
 
 /**
  * The rewards shop's item list (601's 940 layer 2, which its scripts filled and scrolled): [REWARD_CELLS] cells, seven
@@ -640,10 +641,12 @@ fun enumWith(d: ByteArray, key: Int, value: String): ByteArray {
  * handler and trigger goes and the world fills the interface, unless [keepHooks] (the scripts are ours or ported); an
  * option stays where 601's flags enable it, it reads something and is not in [DG_DROPPED_OPS]; keys, drag targets and
  * target masks go. A sprite in [alpha] is drawn with its own transparency (530's flag for it); a model, where [seqs] is
- * given, plays its seq's id there and is still if it is not in it.
+ * given, plays its seq's id there and is still if it is not in it. [hook], where given, changes a kept handler's script and
+ * arguments (its number in 530's order, onLoad 0).
  */
 fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = DG_MOVED, models: Map<Int, Int> = emptyMap(),
-               alpha: Set<Int> = emptySet(), onLoad: List<Int>? = null, seqs: Map<Int, Int>? = null): ByteArray {
+               alpha: Set<Int> = emptySet(), onLoad: List<Int>? = null, seqs: Map<Int, Int>? = null,
+               hook: ((Int, List<Any>) -> List<Any>)? = null): ByteArray {
     val b = java.nio.ByteBuffer.wrap(d)
     fun u8() = b.get().toInt() and 0xff
     fun skip(n: Int) { b.position(b.position() + n) }
@@ -700,8 +703,14 @@ fun if601To530(d: ByteArray, keepHooks: Boolean = false, moved: Map<Int, Int> = 
         repeat(21) { h ->
             val from = b.position()
             val n = u8()
-            repeat(n) { if (u8() == 0) skip(4) else str() }
-            if (h == 0) check(n == 0) { "601's first event handler, which 530 hasn't, is set" } else hooks.write(d, from, b.position() - from)
+            val args = List<Any>(n) { if (u8() == 0) b.int else str() }
+            if (h == 0) check(n == 0) { "601's first event handler, which 530 hasn't, is set" }
+            else if (hook == null) hooks.write(d, from, b.position() - from)
+            else hook(h - 1, args).let { a ->
+                hooks.write(a.size)
+                for (v in a) if (v is Int) { hooks.write(0); hooks.write(java.nio.ByteBuffer.allocate(4).putInt(v).array()) }
+                    else { hooks.write(1); hooks.write((v as String).toByteArray(Charsets.ISO_8859_1)); hooks.write(0) }
+            }
         }
         val from = b.position()
         repeat(5) { skip(4 * u8()) }
@@ -779,6 +788,7 @@ fun portDgInterfaces(cache: Cache, dir: Path, dryRun: Boolean) {
     portBindSetup(dir.resolveSibling("rs2013"), ::write)
     portDgMap(::write)
     portDgSpellbook(dir.resolveSibling("rs634"), ::write, ::ours)
+    portDgEndScreen(dir.resolveSibling("rs634").resolve("endscreen"), ::write, ::ours)
     println("601 interfaces and sprites: ${if (changed == 0) "nothing to change" else if (dryRun) "$changed would change" else "$changed changed"}")
     portDg634Interfaces(cache, dir.resolve("634"), dir, dryRun)
     portCourt634Interfaces(cache, dir.resolve("634"), dryRun)

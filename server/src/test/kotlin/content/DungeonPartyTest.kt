@@ -43,7 +43,7 @@ import platform.scaling.Preset
 
 /** Daemonheim's parties, the end of a floor and what is kept between floors: binds and the ring. */
 class DungeonPartyTest {
-    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); Shops().defineInterfaceListeners() } }
+    companion object { init { TestUtils.preTestSetup(); KinshipListeners().defineInterfaceListeners(); DungeonListeners().defineListeners(); Shops().defineInterfaceListeners() } }
 
     private val ring = Dg.obj(Dungeon.RING_OF_KINSHIP)
     private val made = ArrayList<Player>()
@@ -306,6 +306,46 @@ class DungeonPartyTest {
         val next = Dungeon.of(p)
         assertNotNull(next); assertNotSame(d, next)
         assertEquals(2, next!!.settings.floor)
+    }
+
+    @Test fun each_member_picks_on_their_own_numbered_box() {
+        val (a, b) = listOf(dungeoneer("box1"), dungeoneer("box2"))
+        val d = Dungeoneering.start(listOf(a, b), DungeonSettings(1, 1, DungeonSize.SMALL, 2))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        EndScreen.click(a, 13, 155) // the arrow only skips the animation
+        EndScreen.click(a, EndScreen.BOXES[1], 155) // the other's box
+        assertNull(FloorEnd.choice(d, a.name)); assertNull(FloorEnd.choice(d, b.name))
+        EndScreen.click(a, EndScreen.BOXES[0], 155)
+        EndScreen.click(b, EndScreen.BOXES[1], 196) // its second option
+        assertEquals(FloorEnd.READY, FloorEnd.choice(d, a.name)); assertEquals(FloorEnd.LEAVE, FloorEnd.choice(d, b.name))
+        TestUtils.advanceTicks(2, false)
+        assertNotNull(Dungeon.of(a)); assertNotSame(d, Dungeon.of(a))
+        assertNull(Dungeon.of(b))
+    }
+
+    @Test fun closing_the_end_screen_early_asks_in_the_chatbox() {
+        val p = dungeoneer("esc")
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        p.interfaceManager.close()
+        assertFalse(p.interfaceManager.hasMainComponent(EndScreen.IFACE))
+        TestUtils.advanceTicks(2, false)
+        assertNotNull(p.dialogueInterpreter.dialogue)
+        p.dialogueInterpreter.handle(228, 3) // the second option
+        assertEquals(FloorEnd.LEAVE, FloorEnd.choice(d, p.name))
+    }
+
+    @Test fun the_next_floor_starts_when_the_count_is_over() {
+        val p = dungeoneer("count")
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        FloorEnd.end(d)
+        TestUtils.advanceTicks(FloorEnd.CHOICE_TICKS - 3, false)
+        assertSame(d, Dungeon.of(p)) // the animation has its 35 seconds
+        TestUtils.advanceTicks(5, false)
+        assertNotNull(Dungeon.of(p)); assertNotSame(d, Dungeon.of(p))
     }
 
     @Test fun a_bound_item_comes_back_worn_on_the_next_floor() {
