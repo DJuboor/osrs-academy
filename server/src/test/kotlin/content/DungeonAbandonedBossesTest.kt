@@ -231,21 +231,254 @@ class DungeonAbandonedBossesTest {
         assertNotEquals(at, npc.location, "below three quarters he teleports")
     }
 
-    @Test fun the_bulwark_beast_s_armour_stops_all_but_magic_until_a_pickaxe_breaks_it() = withBoss(Boss.BULWARK_BEAST, "bulwark") { p, _, f ->
-        val b = f as BulwarkBeast
-        val npc = b.npc
-        val armoured = npc.id
+    /** A bulwark beast and a party of [party] in its room, nobody fighting yet. */
+    private fun withBulwark(tag: String, party: Int, level: Int = 90, body: (List<Player>, Dungeon, BulwarkBeast) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(33, it) == Boss.BULWARK_BEAST }
+        val ps = (1..party).map { TestUtils.getMockPlayer("dgab-$tag-$it") }
+        try {
+            ps.forEach {
+                it.inventory.clear(); it.equipment.clear(); it.properties.isRetaliating = false
+                it.skills.setStaticLevel(Skills.HITPOINTS, 99); it.skills.lifepoints = 5000
+                it.setAttribute("allow_admin_aggression", true)
+                listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.PRAYER).forEach { s -> it.skills.setStaticLevel(s, level) }
+                it.skills.updateCombatLevel()
+            }
+            val d = Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val npc = d.bossMonster!!
+            npc.isAggressive = false; npc.isWalks = false; npc.walkingQueue.reset()
+            assertTrue(ps.none { it in (npc.fight as BulwarkBeast).watching }, "no bar outside its room")
+            ps.forEachIndexed { n, it -> it.properties.teleportLocation = d.map.tile(d.layout.boss, 3 + 4 * n, 2) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, npc.fight as BulwarkBeast)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
+    private fun wield(p: Player, name: String?) { p.equipment.clear(); name?.let { p.equipment.replace(Item(DungeonDrops.id(it)), 3) }; p.properties.updateDefenceAnimation() }
+    private val nextAttack = core.game.node.entity.combat.CombatPulse::class.java.getDeclaredField("nextAttack").also { it.isAccessible = true }
+
+    @Test fun the_bulwark_beast_s_armour_stops_a_player_s_blows_and_arrows_but_no_magic_until_a_pickaxe_breaks_it() = withBulwark("armour", 1) { ps, _, b ->
+        val p = ps[0]; val npc = b.npc; val armoured = npc.id
         assertEquals(0, (armoured - Dg.npc(BulwarkBeast.FIRST)) % 2, "it comes armoured")
-        val melee = BattleState(p, npc).apply { style = CombatStyle.MELEE; estimatedHit = 30 }
-        b.hit(melee)
-        assertEquals(0, melee.estimatedHit.coerceAtLeast(0), "the armour stops a sword")
-        val magic = BattleState(p, npc).apply { style = CombatStyle.MAGIC; estimatedHit = 30 }
-        b.hit(magic)
-        assertEquals(30, magic.estimatedHit, "magic goes through")
-        b.chip(p, BulwarkBeast.ARMOUR)
+        assertTrue(p in b.watching, "its bar shows in its room")
+        fun swing(style: CombatStyle, by: core.game.node.entity.Entity = p) = BattleState(by, npc).apply { this.style = style; estimatedHit = 30 }.also { b.hit(it) }.estimatedHit
+        for (w in listOf(null, "Novite 2h sword", "Novite hatchet")) { wield(p, w); assertEquals(0, swing(CombatStyle.MELEE), "$w"); assertEquals(0, swing(CombatStyle.RANGE), "$w") }
+        assertEquals(30, swing(CombatStyle.MAGIC), "magic goes through")
+        assertEquals(30, swing(CombatStyle.MELEE, core.game.node.entity.npc.NPC(1)), "and what is no player's")
+        assertEquals(BulwarkBeast.ARMOUR, b.armour, "none of it chips")
+        // each tier's chips, up to its most
+        for ((t, name) in listOf(0 to "Novite pickaxe", 9 to "Promethium pickaxe", 10 to "Primal pickaxe")) {
+            wield(p, name)
+            assertEquals(t, BulwarkBeast.pickaxe(p))
+            val took = ArrayList<Int>()
+            while (took.size < 400) {
+                val before = b.armour
+                if (before <= BulwarkBeast.chipMost(t)) { BulwarkBeast::class.java.getDeclaredField("armour").also { it.isAccessible = true }.setInt(b, BulwarkBeast.ARMOUR); continue }
+                assertEquals(0, swing(CombatStyle.MELEE))
+                took += before - b.armour
+            }
+            println("bulwark: $name chips ${took.minOrNull()} to ${took.maxOrNull()}, ${took.average()} on average")
+            assertTrue(took.minOrNull()!! in 1..4 && took.maxOrNull()!! in 40 + 2 * t - 3..40 + 2 * t, "$name: ${took.maxOrNull()}")
+        }
+        wield(p, "Novite pickaxe")
+        npc.skills.lifepoints -= 7
+        val lp = npc.skills.lifepoints
+        b.chip(b.armour - 1)
+        assertEquals(armoured, npc.id); assertTrue(p in b.watching)
+        swing(CombatStyle.MELEE)
         assertEquals(0, b.armour)
         assertEquals(armoured + 1, npc.id, "bare once the armour breaks")
+        assertEquals(lp, npc.skills.lifepoints, "as hurt as it was")
+        assertFalse(p in b.watching, "and the bar is gone")
+        for (st in listOf(CombatStyle.MELEE, CombatStyle.RANGE, CombatStyle.MAGIC)) assertEquals(30, swing(st), "bare, $st hurts")
     }
+
+    /** A player beside it with a pickaxe, then far off: what it does, how often, and for how much. */
+    @Test fun the_bulwark_beast_fought_through() { fought(1); fought(90) }
+
+    private fun fought(level: Int) = withBulwark("fight$level", 1, level) { ps, _, b ->
+        val p = ps[0]; val npc = b.npc
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        val kinds = listOf(13001 to "teeth", 13006 to "breath", 13004 to "lightning", 13007 to "rocks", 13003 to "trample")
+        fun fight(ticks: Int, each: () -> Unit = {}): Pair<Map<String, Int>, IntArray> {
+            val seen = LinkedHashMap<String, Int>(); val most = IntArray(1); val gaps = ArrayList<Int>()
+            var last = nextAttack.getInt(npc.properties.combatPulse); var at = -1
+            for (now in 1..ticks) {
+                p.skills.lifepoints = 5000
+                npc.skills.lifepoints = maxOf(npc.skills.lifepoints, 50)
+                TestUtils.advanceTicks(1, false)
+                each()
+                most[0] = maxOf(most[0], 5000 - p.skills.lifepoints)
+                val due = nextAttack.getInt(npc.properties.combatPulse)
+                if (due != last) {
+                    last = due
+                    if (at >= 0) gaps += now - at
+                    at = now
+                    kinds.firstOrNull { Dg.seq(it.first) == npc.animator.animation?.id }?.let { seen.merge(it.second, 1, Int::plus) }
+                }
+            }
+            println("bulwark: level ${npc.definition.combatLevel}, most ${b.most}; $seen in $ticks ticks, ticks between ${gaps.groupingBy { it }.eachCount()}, most in a tick ${most[0]}")
+            assertTrue(gaps.count { it == 4 } >= gaps.size - 3, "every four ticks: $gaps")
+            return seen to most
+        }
+        // beside it, with a pickaxe of its own wielding: the plates go, swing by swing
+        assertTrue(Bosses.gap(npc, p.location) > 1)
+        wield(p, "Novite pickaxe")
+        npc.attack(p)
+        var came = -1; var broke = -1; var n = 0; val armoured = npc.id
+        val (near, hurt) = fight(2400) {
+            n++
+            if (came < 0 && Bosses.gap(npc, p.location) == 1) { came = n; p.attack(npc) }
+            if (broke < 0 && npc.id == armoured + 1) { broke = n; p.properties.combatPulse.stop() }
+        }
+        println("bulwark: beside at $came, bare at $broke")
+        assertTrue(came in 1..25, "it comes to you: $came")
+        assertTrue(broke - came in 40..250, "some 24 swings of a novite pickaxe: $broke")
+        val all = near.values.sum()
+        assertTrue(all in 570..601, "$near")
+        assertTrue(near.getValue("breath") in all * 52 / 100..all * 73 / 100, "$near")
+        for (k in listOf("teeth", "lightning")) assertTrue(near.getValue(k) in all * 10 / 100..all * 22 / 100, "$k $near")
+        assertTrue(near.getValue("rocks") in all * 3 / 100..all * 11 / 100, "$near")
+        assertNull(near["trample"])
+        assertTrue(hurt[0] in b.most * 3 / 4..b.most, "${hurt[0]} of ${b.most}")
+        // each prayer stops its own: under all three (never so in play) only rocks hurt
+        p.skills.setStaticLevel(Skills.PRAYER, 99)
+        fun pray(vararg t: core.game.node.entity.player.link.prayer.PrayerType) { p.prayer.active.clear(); p.prayer.active.addAll(t) }
+        pray(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE, core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MISSILES, core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC)
+        assertTrue(listOf(CombatStyle.MELEE, CombatStyle.RANGE, CombatStyle.MAGIC).all { p.hasProtectionPrayer(it) })
+        val points = p.skills.prayerPoints
+        val (_, prayed) = fight(1200) { p.skills.prayerPoints = 99.0; pray(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE, core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MISSILES, core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC) }
+        assertTrue(points > 0)
+        assertTrue(prayed[0] in b.most / 3..b.most * 7 / 10, "rocks alone: ${prayed[0]} of ${b.most}")
+        pray()
+    }
+
+    @Test fun the_bulwark_beast_s_lightning_jumps_once_to_each_and_drains_who_prays_against_it() = withBulwark("bolt", 3) { ps, d, b ->
+        val (x, y, z) = ps; val npc = b.npc
+        val magic = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC
+        // in a row away from it: x, then y beside x, then z
+        /** Who a bolt at [target] hurt, and when. */
+        fun bolt(target: Player): Map<Player, Int> {
+            val from = getTicks(); val at = LinkedHashMap<Player, Int>()
+            ps.forEach { it.skills.lifepoints = 5000 }
+            b.lightning(target)
+            repeat(12) { TestUtils.advanceTicks(1, false); for (p in ps) if (p !in at && p.skills.lifepoints < 5000) at[p] = getTicks() - from }
+            return at
+        }
+        /** One that missed nobody of [who]. */
+        fun hurting(who: Int, target: Player) = generateSequence { bolt(target) }.take(200).first { it.size >= who }
+        ps.forEach { it.skills.setStaticLevel(Skills.PRAYER, 99); it.skills.prayerPoints = 99.0; it.skills.setStaticLevel(Skills.DEFENCE, 1) }
+        val at = hurting(3, x)
+        println("bulwark: lightning at ${ps.map { it.location }} from ${npc.location} lands $at")
+        assertEquals(listOf(x, y, z), at.keys.toList(), "the one it fights, then the nearest, then the next")
+        assertEquals(listOf(1, 1), at.values.zipWithNext { a, c -> c - a }, "a tick a jump")
+        assertEquals(listOf(99.0, 99.0, 99.0), ps.map { it.skills.prayerPoints }, "nobody prays")
+        ps.forEach { it.prayer.active.add(magic) }
+        repeat(5) { ps.forEach { it.skills.prayerPoints = 99.0; it.prayer.active.clear(); it.prayer.active.add(magic) }; bolt(y); ps.forEach { assertEquals(5000, it.skills.lifepoints, "prayer stops it") } }
+        println("bulwark: prayer after a bolt at the middle one ${ps.map { it.skills.prayerPoints }}")
+        assertTrue(y.skills.prayerPoints - x.skills.prayerPoints in 9.0..11.0 && y.skills.prayerPoints - z.skills.prayerPoints in 9.0..11.0, "drained where it jumped, not where it was aimed")
+        ps.forEach { it.prayer.active.clear() }
+        // nobody outside its room
+        z.properties.teleportLocation = d.home
+        TestUtils.advanceTicks(2, false)
+        assertEquals(setOf(x, y), hurting(2, x).keys)
+        repeat(10) { assertFalse(z in bolt(x)) }
+        assertFalse(z in b.watching, "nor does its bar follow"); assertTrue(x in b.watching)
+        d.leave(y, false)
+        assertFalse(y in b.watching)
+    }
+
+    @Test fun the_bulwark_beast_s_rocks_fall_on_all_and_on_itself_and_its_breath_reaches_all() = withBulwark("rocks", 3) { ps, _, b ->
+        val npc = b.npc
+        npc.skills.setLifepoints(npc.skills.maximumLifepoints)
+        val own = HashSet<Int>(); val theirs = HashSet<Int>()
+        repeat(60) { n ->
+            ps.forEach { it.skills.lifepoints = 5000; it.properties.teleportLocation = it.location.transform(if (n % 2 == 0) 1 else -1, 0, 0) } // nobody outruns them
+            val lp = npc.skills.maximumLifepoints; npc.skills.lifepoints = lp
+            val plates = b.armour
+            b.rocks()
+            TestUtils.advanceTicks(2, false)
+            val took = lp - npc.skills.lifepoints
+            own += took
+            assertEquals((plates - 10 * took).coerceAtLeast(0), b.armour, "its plates lose as much")
+            assertTrue(ps.all { it.skills.lifepoints == 5000 }, "still falling")
+            TestUtils.advanceTicks(2, false)
+            ps.forEach { val h = 5000 - it.skills.lifepoints; assertTrue(h in 1..b.most * 7 / 10, "$h"); theirs += h }
+        }
+        assertEquals(setOf(2, 3, 4, 5, 6), own)
+        assertEquals(0, b.armour, "rocks alone can break them")
+        assertTrue(theirs.size > b.most / 2)
+        npc.skills.lifepoints = 1
+        b.rocks(); TestUtils.advanceTicks(5, false)
+        assertEquals(1, npc.skills.lifepoints, "it does not kill itself")
+        npc.skills.lifepoints = npc.skills.maximumLifepoints
+        ps.forEach { it.skills.setStaticLevel(Skills.DEFENCE, 1) }
+        val hurt = HashMap<Player, Int>()
+        repeat(60) { ps.forEach { it.skills.lifepoints = 5000 }; b.breath(); TestUtils.advanceTicks(5, false); ps.forEach { if (it.skills.lifepoints < 5000) hurt.merge(it, 1, Int::plus) } }
+        println("bulwark: level ${npc.definition.combatLevel}, own $own, theirs ${theirs.sorted()}; of 60 breaths ${hurt.values} hurt")
+        assertEquals(3, hurt.size); assertTrue(hurt.values.all { it > 10 })
+        ps[0].prayer.active.add(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MISSILES)
+        repeat(20) { ps[0].skills.prayerPoints = 1.0; ps[0].skills.lifepoints = 5000; b.breath(); TestUtils.advanceTicks(5, false); assertEquals(5000, ps[0].skills.lifepoints) }
+    }
+
+    @Test fun the_bulwark_beast_tramples_who_runs_under_it_not_whom_it_steps_over() = withBulwark("trample", 2) { ps, _, b ->
+        val (p, q) = ps; val npc = b.npc
+        p.prayer.active.addAll(listOf(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE))
+        fun under(at: Player) { at.properties.teleportLocation = npc.location.transform(2, 2, 0); at.skills.lifepoints = 5000 }
+        under(p); q.skills.lifepoints = 5000
+        var hits = 0
+        repeat(16) { val lp = p.skills.lifepoints; TestUtils.advanceTicks(1, false); if (p.skills.lifepoints < lp) { hits++; assertTrue(lp - p.skills.lifepoints in 1..b.most); assertEquals(Dg.seq(13003), npc.animator.animation?.id) }; if (p.location != npc.location.transform(2, 2, 0)) p.properties.teleportLocation = npc.location.transform(2, 2, 0) }
+        assertEquals(4, hits, "once a swing, through prayer")
+        assertEquals(5000, q.skills.lifepoints, "nobody beside it")
+        // it steps over someone: not trampled till they come out and in again
+        p.properties.teleportLocation = npc.location.transform(6, 0, 0)
+        TestUtils.advanceTicks(5, false)
+        val from = npc.location
+        p.skills.lifepoints = 5000
+        npc.properties.teleportLocation = from.transform(2, 0, 0)
+        TestUtils.advanceTicks(8, false)
+        assertTrue(p in OccultBosses.under(b), "${p.location} ${npc.location}")
+        assertEquals(5000, p.skills.lifepoints, "stepped over")
+        p.properties.teleportLocation = npc.location.transform(6, 0, 0); TestUtils.advanceTicks(2, false)
+        under(p); TestUtils.advanceTicks(5, false)
+        assertTrue(p.skills.lifepoints < 5000, "in again")
+    }
+
+    /** Its target changes in a party, all three are hurt, and its numbers are the wiki's. */
+    @Test fun the_bulwark_beast_turns_about_a_party_and_its_numbers_are_the_wiki_s() = withBulwark("party", 3) { ps, d, b ->
+        val npc = b.npc
+        npc.attack(ps[0])
+        val targets = ArrayList<Player>(); val hurt = HashSet<Player>()
+        repeat(900) {
+            ps.forEach { it.skills.lifepoints = 5000 }; npc.skills.lifepoints = maxOf(npc.skills.lifepoints, 50)
+            TestUtils.advanceTicks(1, false)
+            b.target()?.let { if (targets.lastOrNull() != it) targets += it }
+            hurt += ps.filter { it.skills.lifepoints < 5000 }
+        }
+        println("bulwark: turned ${targets.size - 1} times in 900 ticks")
+        assertTrue(targets.size in 15..31, "every 30 to 60 ticks: ${targets.size}")
+        assertEquals(ps.toSet(), hurt); assertEquals(ps.toSet(), targets.toSet())
+        for ((level, most) in listOf(115 to 18, 129 to 20, 142 to 22, 153 to 24, 169 to 28)) assertEquals(most, BulwarkBeast.most(level))
+        assertTrue((1..474).zipWithNext().all { (a, c) -> BulwarkBeast.most(a) <= BulwarkBeast.most(c) })
+        val rows = (0 until 38).map { core.game.node.entity.npc.NPC(Dg.npc(BulwarkBeast.FIRST) + it).also { n -> n.location = d.home; n.initConfig() } }
+        for ((level, lp) in listOf(19 to 28, 27 to 44, 52 to 94, 70 to 129, 92 to 173, 115 to 218, 129 to 251, 142 to 286, 153 to 314, 169 to 360))
+            assertEquals(2, rows.count { it.definition.combatLevel == level && it.skills.maximumLifepoints == lp }, "level $level has $lp")
+        assertTrue(rows.all { it.properties.deathAnimation.id == Dg.seq(13005) && it.properties.attackSpeed == 4 })
+        val drops = (1..400).flatMap { DungeonDrops.boss("Bulwark beast", 129) }.map { core.api.itemDefinition(it.first).name.lowercase().substringAfterLast(' ') }.groupingBy { it }.eachCount()
+        assertEquals(setOf("hatchet", "pickaxe"), drops.keys); assertTrue(drops.values.all { it in 140..260 }, "$drops")
+        assertTrue(Smuggler.advice(d)!!.startsWith("The bulwark beast is a stalwart behemoth."))
+        // the bar's fill: whole, half, a last pixel, none
+        assertEquals(listOf(0, 72, 143, 144), listOf(500, 250, 1, 0).map { ArmourBar.gone(it, 500) })
+        // and it dies with its bar down
+        assertTrue(b.watching.isNotEmpty() || b.armour == 0)
+        npc.impactHandler.manualHit(ps[0], 5000, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        TestUtils.advanceTicks(12, false)
+        assertTrue(b.watching.isEmpty()); assertTrue(d.cleared)
+    }
+
+    private fun getTicks() = core.game.world.GameWorld.ticks
 
     @Test fun the_cursebearer_s_rot_drains_until_the_font_cleanses_it_healing_him() = withBoss(Boss.UNHOLY_CURSEBEARER, "curse") { p, _, f ->
         val c = f as Cursebearer

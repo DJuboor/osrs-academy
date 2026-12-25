@@ -106,6 +106,8 @@ object DungeonDrops {
         "Hope devourer" to { t -> "${L[t]} body" }, "World-gorger Shukarhazh" to { t -> "${M[t]} spear" },
         "Kal'Ger the Warmonger" to { t -> "${M[t]} 2h sword" },
     )
+    /** The other piece the bulwark beast drops, as likely as its hatchet (the wiki's table of the bosses, 2012-10: "Pickaxes and hatchets"). */
+    private val OR: Map<String, (Int) -> String> = mapOf("Bulwark beast" to { t -> "${M[t]} pickaxe" })
     /** The cursebearer's staves, by tier (its page's order). */
     val STAVES = listOf("Air staff", "Empowered air staff", "Water staff", "Empowered water staff", "Earth staff", "Empowered earth staff",
         "Fire staff", "Empowered fire staff", "Catalytic staff", "Empowered catalytic staff", "Celestial catalytic staff")
@@ -117,10 +119,10 @@ object DungeonDrops {
     /** What boss [name] of [level] rolls: its piece, the tier of its level or any. */
     fun bossRolls(name: String, level: Int): List<Roll> {
         val piece = BOSS[name.trim()] ?: return emptyList()
-        val pieces = (0..10).map { t ->
+        val pieces = (0..10).map { t -> listOfNotNull(piece, OR[name.trim()]).map { piece ->
             Drop(id(piece(t)), with = if (name.trim() in ARROWS) Drop(id(if (t == 10) "Sagittarian arrows" else "${M[t]} arrows"), 125..125) else null)
-        }
-        return listOf(Roll(1, listOf(1 to pieces, ANY_TIER - 1 to listOf(pieces[(level / 13).coerceIn(1, 11) - 1]))))
+        } }
+        return listOf(Roll(1, listOf(1 to pieces.flatten(), ANY_TIER - 1 to pieces[(level / 13).coerceIn(1, 11) - 1])))
     }
 
     /** What boss [name] of [level] drops: (our obj, amount). */

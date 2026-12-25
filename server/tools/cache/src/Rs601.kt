@@ -180,6 +180,9 @@ val BEHEMOTH_IDS = DUNGEONEERING_IDS.copy(models = 163100..163119, locs = 65200.
 /** The burst of To'Kash's ice where it lands, with its three sounds; his own seqs and other spots are in [FROZEN_SEQS] and [FROZEN_SPOTS]. */
 val TOKASH_SPOTS: List<Int> = listOf(2547)
 val TOKASH_IDS = DUNGEONEERING_IDS.copy(models = 163080..163099, seqs = 14120..14139, spots = 3460..3469, framesets = 4720..4729, bases = 4310..4319, bass = IntRange.EMPTY)
+/** The bulwark beast's bolt of lightning in flight, which its other spots' list ([ABANDONED_SPOTS]) lacked. */
+val BULWARK_SPOTS: List<Int> = listOf(2398)
+val BULWARK_IDS = DUNGEONEERING_IDS.copy(models = 163160..163179, seqs = 14200..14219, spots = 3500..3509, framesets = 4760..4769, bases = 4350..4359, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -202,7 +205,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     ICEFIEND_SPOTS.map { Rs575Spot(it, ICEFIEND_IDS, note = "Luminescent icefiend") } +
     ICY_BONES_SEQS.map { Rs575Seq(it, ICY_BONES_IDS, note = "Icy Bones") } + ICY_BONES_SPOTS.map { Rs575Spot(it, ICY_BONES_IDS, note = "Icy Bones") } +
     BEHEMOTH_LOCS.map { Rs575Loc(it, BEHEMOTH_IDS, note = "Gluttonous behemoth's second carcass") } +
-    TOKASH_SPOTS.map { Rs575Spot(it, TOKASH_IDS, note = "To'Kash the Bloodchiller") }
+    TOKASH_SPOTS.map { Rs575Spot(it, TOKASH_IDS, note = "To'Kash the Bloodchiller") } +
+    BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read

@@ -6,7 +6,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.combat.spell.CombatSpell
@@ -26,6 +28,7 @@ import core.tools.RandomFunction
 import org.rs09.consts.Sounds
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * The Abandoned bosses' fights (floors 12-17 and 30-35), as the 2010-11 wiki's Bosses page and each boss's own page tell
@@ -46,15 +49,66 @@ object AbandonedBosses {
 }
 
 /**
- * The bulwark beast (wiki): stone armour stops melee and ranged until a pickaxe breaks it (one lies in a rock in the
- * room's corner); magic goes through. It swings melee at one and throws rocks and sparks at all; whoever runs under it
- * is stomped, through prayer; sparks drain the prayer of those it is not fighting who pray against magic. 601 gives it
- * two forms a level, armoured and bare. Ours (the fan server's): the armour takes 50 points, a pickaxe chips 1 to 5 a
- * hit; a volley every 8 to 14 ticks it fights; a spark drains 10 prayer points.
+ * The bulwark beast, by the wiki's pages of 2010 to 2012, Tip.It's and other guides of 2010, the Smuggler's words, a Jagex
+ * answer of April 2012, Jagex's own files and a video of a player alone against it at level 129 before the Evolution of Combat
+ * ("the video"). Plates of stone stop melee and ranged; a pickaxe chips them at every swing and never misses, a bar at the top
+ * of the screen shows what is left, and once they are gone it is hurt like any other. Magic goes through them all along, and
+ * so does whatever is no swing of a player's (a familiar's, recoil, retribution).
+ *
+ * It attacks every four ticks and walks up to whoever it fights: a breath of stone at everyone in the room (ranged), a bolt
+ * of lightning (magic) that jumps from the one it fights to the nearest it has not struck, till all are, or its teeth.
+ * Each is stopped by its own protection prayer; lightning that jumps to someone who prays against it drains their prayer
+ * instead. Now and then it stamps and rocks fall on everyone, that no prayer stops and nobody outruns, on itself too: they
+ * chip its plates. Whoever runs under it is trampled, through prayer; one it steps over itself is not.
+ *
+ * Ours: the plates' 500 (tenths of our points) at any level (the video's bar and a fan server's 50); a chip's most, 40 with a
+ * novite pickaxe and 2 more a tier (40 seen in April 2010 and 57 in the video with a promethium one, and Jagex's "scale the
+ * damage accordingly"); one attack in 15 is rocks (the fan server's; two of 38 in the video) and hurts up to seven tenths of
+ * its most, itself 2 to 6; the others four breaths to a bolt to a bite (23, 6 and 7 in the video); the 10 prayer points; a
+ * jump a tick; which of its animations is the trample's; that it turns to another of a party every 30 to 60 ticks; its
+ * most between and past the levels known.
  */
 class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13001)))
+    /** Its most, by any attack. */
+    val most = most(npc.definition.combatLevel)
+    /** What is left of its plates, in tenths of our hit points. */
     var armour = ARMOUR; private set
+
+    private var turnAt = 0
+    private var trampleAt = 0
+    private var was: Location? = null
+    /** Whom it stepped over, till they are out from under it. */
+    private val steppedOver = HashSet<Player>()
+    /** Who sees its bar. */
+    val watching = HashSet<Player>()
+
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13001))) {
+        /** It closes in between its attacks, and shoots from where it has got to if one is due. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            val melee = CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            if (melee == InteractionType.STILL_INTERACT || victim !is Player || npc.properties.combatPulse.getNextAttack() > getWorldTicks()) return melee
+            return CombatStyle.RANGE.swingHandler.canSwing(entity, victim)
+        }
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim as? Player ?: return super.swing(entity, victim, state)
+            val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, t) == InteractionType.STILL_INTERACT
+            when {
+                RandomFunction.random(ROCKS_IN) == 0 -> rocks()
+                else -> when (RandomFunction.random(if (beside) BREATHS + 2 else BREATHS + 1)) {
+                    in 0 until BREATHS -> breath()
+                    BREATHS -> lightning(t)
+                    else -> return super.swing(entity, victim, state)
+                }
+            }
+            npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
+    }
 
     override fun spawned() {
         // the armoured form is the first of each pair
@@ -63,61 +117,137 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
     }
 
     override fun hit(state: BattleState) {
+        val p = state.attacker as? Player ?: return
         if (armour <= 0 || state.style == CombatStyle.MAGIC) return
         state.neutralizeHits()
-        val p = state.attacker as? Player ?: return
-        if (state.style != CombatStyle.MELEE || p.equipment[3]?.name?.lowercase()?.endsWith("pickaxe") != true) {
-            sendMessage(p, "The beast's armour is too hard to damage like that.")
-            return
-        }
-        chip(p, RandomFunction.random(1, 6))
+        val tier = if (state.style == CombatStyle.MELEE) pickaxe(p) else -1
+        if (tier < 0) { sendMessage(p, "Your weapon fails to break through the beast's armour plates."); return }
+        chip(1 + RandomFunction.random(chipMost(tier)))
+        sendMessage(p, if (armour > 0) "Your pickaxe chips away at the beast's armour plates." else "Your pickaxe finally breaks through the heavy armour plates.")
     }
 
-    /** [p]'s pickaxe takes [n] from the armour; at none the beast stands bare. */
-    fun chip(p: Player, n: Int) {
+    /** [n] goes from its plates; at none it stands bare. */
+    fun chip(n: Int) {
+        if (armour <= 0) return
         armour = (armour - n).coerceAtLeast(0)
-        if (armour > 0) { sendMessage(p, "Your pickaxe chips away at the beast's armour plates."); return }
-        sendMessage(p, "Your pickaxe finally breaks through the heavy armour plates.")
-        npc.transformWithHpCarryover(npc.id + 1)
+        if (armour == 0) { bar(); npc.transformWithHpCarryover(npc.id + 1) } else watching.forEach { ArmourBar.set(it, armour, ARMOUR) }
     }
 
     override fun tick(): Boolean {
-        for (p in party()) if (Bosses.gap(npc, p.location) == 0 && getWorldTicks() % 4 == 0) stomp(p)
-        if (!specialDue(8..14)) return false
-        if (RandomFunction.random(2) == 0) rocks() else sparks()
+        val now = getWorldTicks(); val party = party()
+        bar(party)
+        trample(now)
+        if (now >= turnAt) {
+            if (turnAt > 0 && target() != null) party.filter { it != target() }.randomOrNull()?.let { npc.properties.combatPulse.attack(it) }
+            turnAt = now + TURN.random()
+        }
         return false
     }
 
-    fun stomp(p: Player) {
-        animate(npc, Bosses.anim(13007))
-        p.graphics(Bosses.gfx(2400))
-        p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.MELEE, p) * 7 / 10 + 1), HitsplatType.NORMAL)
+    /** The bar for each of [who], and for nobody else, while it has plates. */
+    private fun bar(who: List<Player> = emptyList()) {
+        watching.filter { it !in who || armour <= 0 }.forEach { watching.remove(it); ArmourBar.hide(it) }
+        if (armour > 0) for (p in who) if (watching.add(p)) ArmourBar.show(p, "Bulwark Beast's Armour", armour, ARMOUR)
     }
 
-    fun rocks() {
+    /** Whoever ran under it is trampled, once a swing; [steppedOver] are not. */
+    private fun trample(now: Int) {
+        val under = OccultBosses.under(this)
+        steppedOver.retainAll(under)
+        if (was != null && was != npc.location) steppedOver += under
+        was = npc.location
+        val hurt = under.filter { it !in steppedOver }
+        if (hurt.isEmpty() || now < trampleAt) return
+        trampleAt = now + npc.properties.attackSpeed
+        npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+        animate(npc, Bosses.anim(13003))
+        for (p in hurt) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+    }
+
+    /** What [style] takes from [p] now: none through its protection prayer, else by the usual rolls. */
+    private fun roll(p: Player, style: CombatStyle): Int =
+        if (!p.hasProtectionPrayer(style) && style.swingHandler.isAccurateImpact(npc, p, style)) CombatSwingHandler.rollHit(most) else 0
+
+    /** [then] in [ticks], if it and [p] are still at it. */
+    private fun after(ticks: Int, p: Player, then: () -> Unit) = runWorldTask(ticks) {
+        if (npc.isActive && npc.skills.lifepoints > 0 && p in party()) then()
+    }
+
+    /** Stone breathed at everyone in the room. */
+    fun breath() {
         animate(npc, Bosses.anim(13006)); npc.graphics(Bosses.gfx(2394))
         for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2395), 35, 30, 41, 81).send()
-            runWorldTask(1) { p.graphics(Bosses.gfx(2396)) }
-            AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p))
+            val flight = 60 + 5 * Bosses.gap(npc, p.location)
+            Projectile.create(npc, p, Dg.spot(2395), 35, 30, 41, flight).send()
+            val hit = roll(p, CombatStyle.RANGE)
+            after(flight / 30, p) { p.graphics(Bosses.gfx(2396)); p.impactHandler.handleImpact(npc, hit, CombatStyle.RANGE) }
         }
     }
 
-    fun sparks() {
+    /** A bolt at [t] that jumps on to the nearest of the party, a tick a jump, till each is struck once. */
+    fun lightning(t: Player) {
         animate(npc, Bosses.anim(13004)); npc.graphics(Bosses.gfx(2397))
-        val t = target()
+        val flight = 60 + 5 * Bosses.gap(npc, t.location)
+        Projectile.create(npc, t, Dg.spot(2398), 28, 28, 30, flight).send()
+        after(flight / 30, t) { strike(t, hashSetOf(t)) }
+    }
+
+    private fun strike(p: Player, struck: HashSet<Player>) {
+        p.graphics(Bosses.gfx(2399))
+        p.impactHandler.handleImpact(npc, roll(p, CombatStyle.MAGIC), CombatStyle.MAGIC)
+        if (struck.size > 1 && p.hasProtectionPrayer(CombatStyle.MAGIC)) p.skills.decrementPrayerPoints(DRAIN)
+        val next = party().filter { it !in struck }.minByOrNull { it.location.getDistance(p.location) } ?: return
+        struck += next
+        Projectile.create(p, next, Dg.spot(2398), 28, 28, 0, 30).send()
+        after(1, next) { strike(next, struck) }
+    }
+
+    /** It stamps, and rocks fall on everyone, its own back first. */
+    fun rocks() {
+        animate(npc, Bosses.anim(13007))
         for (p in party()) {
-            AbandonedBosses.strike(this, p, CombatStyle.MAGIC, max(CombatStyle.MAGIC, p))
-            if (p != t && p.hasProtectionPrayer(CombatStyle.MAGIC)) p.skills.decrementPrayerPoints(10.0)
+            p.graphics(Bosses.gfx(2400))
+            after(ROCK_FALLS, p) { p.impactHandler.manualHit(npc, 1 + RandomFunction.random((most * 7 / 10).coerceAtLeast(1)), HitsplatType.NORMAL) }
+        }
+        runWorldTask(1) {
+            if (!npc.isActive || npc.skills.lifepoints <= 0) return@runWorldTask
+            val n = OWN_ROCK.random()
+            npc.impactHandler.manualHit(npc, minOf(n, npc.skills.lifepoints - 1), HitsplatType.NORMAL)
+            chip(10 * n)
         }
     }
+
+    override fun left(p: Player) { if (watching.remove(p)) ArmourBar.hide(p) }
+    override fun dying() = bar()
 
     companion object {
         const val FIRST = 10073
-        const val ARMOUR = 50
+        const val ARMOUR = 500
         /** The rock in the room's corner a pickaxe is taken from, and the rock without it. */
         const val ROCK = 49295
         const val ROCK_EMPTY = 49296
+        private const val ROCKS_IN = 15
+        private const val BREATHS = 4
+        private const val DRAIN = 10.0
+        /** From its stamp to the rocks' landing (the video; 601's spot has its crash there). */
+        private const val ROCK_FALLS = 3
+        /** What a rock takes from itself (18 and 59 of the old life points in the video, "between 20 and 30" in May 2010). */
+        private val OWN_ROCK = 2..6
+        private val TURN = 30..60
+
+        /** The tier (0-10) of the pickaxe [p] holds, or -1 for anything else; a bound one's name ends in (b). */
+        fun pickaxe(p: Player): Int = p.equipment[3]?.name?.takeIf { "pickaxe" in it.lowercase() }?.let { n -> Supplies.METALS.indexOfFirst { n.startsWith(it, true) }.coerceAtLeast(0) } ?: -1
+        /** The most a pickaxe of [tier] takes from the plates. */
+        fun chipMost(tier: Int): Int = 40 + 2 * tier
+
+        /** Its max hits the wiki has (2010-12 to 2012-11), by combat level, over ten; the first, between and past them ours, on a straight line. */
+        private val MOST = listOf(19 to 35, 115 to 180, 129 to 199, 142 to 217, 153 to 239, 169 to 282)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) MOST.first() else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt().coerceAtLeast(1)
+        }
     }
 }
 

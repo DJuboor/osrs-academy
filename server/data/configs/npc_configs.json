@@ -100658,8 +100658,9 @@
     "attack_level": "17",
     "strength_level": "17",
     "defence_level": "17",
-    "lifepoints": "57",
-    "range_level": "1",
+    "lifepoints": "28",
+    "bonuses": "0,0,0,16,52,0,16,2,6,5,0,0,0,0,0",
+    "range_level": "17",
     "magic_level": "17",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100668,7 +100669,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10363",
@@ -100677,8 +100678,9 @@
     "attack_level": "17",
     "strength_level": "17",
     "defence_level": "17",
-    "lifepoints": "57",
-    "range_level": "1",
+    "lifepoints": "28",
+    "bonuses": "0,0,0,16,52,0,16,2,6,5,0,0,0,0,0",
+    "range_level": "17",
     "magic_level": "17",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100687,7 +100689,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10364",
@@ -100696,8 +100698,9 @@
     "attack_level": "23",
     "strength_level": "23",
     "defence_level": "23",
-    "lifepoints": "81",
-    "range_level": "1",
+    "lifepoints": "44",
+    "bonuses": "0,0,0,24,72,0,16,3,7,7,0,0,0,0,0",
+    "range_level": "23",
     "magic_level": "23",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100706,7 +100709,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10365",
@@ -100715,8 +100718,9 @@
     "attack_level": "23",
     "strength_level": "23",
     "defence_level": "23",
-    "lifepoints": "81",
-    "range_level": "1",
+    "lifepoints": "44",
+    "bonuses": "0,0,0,24,72,0,16,3,7,7,0,0,0,0,0",
+    "range_level": "23",
     "magic_level": "23",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100725,7 +100729,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10366",
@@ -100734,8 +100738,9 @@
     "attack_level": "33",
     "strength_level": "33",
     "defence_level": "33",
-    "lifepoints": "114",
-    "range_level": "1",
+    "lifepoints": "66",
+    "bonuses": "0,0,0,32,81,0,16,4,8,5,0,0,0,0,0",
+    "range_level": "33",
     "magic_level": "33",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100744,7 +100749,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10367",
@@ -100753,8 +100758,9 @@
     "attack_level": "34",
     "strength_level": "34",
     "defence_level": "34",
-    "lifepoints": "117",
-    "range_level": "1",
+    "lifepoints": "68",
+    "bonuses": "0,0,0,32,81,0,16,4,8,5,0,0,0,0,0",
+    "range_level": "34",
     "magic_level": "34",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100763,7 +100769,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10368",
@@ -100772,8 +100778,9 @@
     "attack_level": "45",
     "strength_level": "45",
     "defence_level": "45",
-    "lifepoints": "156",
-    "range_level": "1",
+    "lifepoints": "94",
+    "bonuses": "0,0,0,40,91,0,17,4,17,6,0,0,0,0,0",
+    "range_level": "45",
     "magic_level": "45",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100782,7 +100789,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10369",
@@ -100791,8 +100798,9 @@
     "attack_level": "45",
     "strength_level": "45",
     "defence_level": "45",
-    "lifepoints": "156",
-    "range_level": "1",
+    "lifepoints": "94",
+    "bonuses": "0,0,0,40,91,0,17,4,17,6,0,0,0,0,0",
+    "range_level": "45",
     "magic_level": "45",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100801,7 +100809,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10370",
@@ -100810,8 +100818,9 @@
     "attack_level": "61",
     "strength_level": "61",
     "defence_level": "61",
-    "lifepoints": "210",
-    "range_level": "1",
+    "lifepoints": "129",
+    "bonuses": "0,0,0,46,108,0,18,4,18,7,0,0,0,0,0",
+    "range_level": "61",
     "magic_level": "61",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100820,7 +100829,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10371",
@@ -100829,8 +100838,9 @@
     "attack_level": "61",
     "strength_level": "61",
     "defence_level": "61",
-    "lifepoints": "210",
-    "range_level": "1",
+    "lifepoints": "129",
+    "bonuses": "0,0,0,46,108,0,18,4,18,7,0,0,0,0,0",
+    "range_level": "61",
     "magic_level": "61",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100839,7 +100849,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10372",
@@ -100848,8 +100858,9 @@
     "attack_level": "80",
     "strength_level": "80",
     "defence_level": "80",
-    "lifepoints": "276",
-    "range_level": "1",
+    "lifepoints": "173",
+    "bonuses": "0,0,0,48,120,0,19,4,34,8,0,0,0,0,0",
+    "range_level": "80",
     "magic_level": "80",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100858,7 +100869,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10373",
@@ -100867,8 +100878,9 @@
     "attack_level": "80",
     "strength_level": "80",
     "defence_level": "80",
-    "lifepoints": "276",
-    "range_level": "1",
+    "lifepoints": "173",
+    "bonuses": "0,0,0,48,120,0,19,4,34,8,0,0,0,0,0",
+    "range_level": "80",
     "magic_level": "80",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100877,7 +100889,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10374",
@@ -100886,8 +100898,9 @@
     "attack_level": "100",
     "strength_level": "100",
     "defence_level": "100",
-    "lifepoints": "345",
-    "range_level": "1",
+    "lifepoints": "218",
+    "bonuses": "0,0,0,65,131,0,21,1,45,7,0,0,0,0,0",
+    "range_level": "100",
     "magic_level": "100",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100896,7 +100909,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10375",
@@ -100905,8 +100918,9 @@
     "attack_level": "100",
     "strength_level": "100",
     "defence_level": "100",
-    "lifepoints": "345",
-    "range_level": "1",
+    "lifepoints": "218",
+    "bonuses": "0,0,0,65,131,0,21,1,45,7,0,0,0,0,0",
+    "range_level": "100",
     "magic_level": "100",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100915,7 +100929,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10376",
@@ -100924,8 +100938,9 @@
     "attack_level": "112",
     "strength_level": "112",
     "defence_level": "112",
-    "lifepoints": "387",
-    "range_level": "1",
+    "lifepoints": "251",
+    "bonuses": "0,0,0,71,135,0,22,5,52,9,0,0,0,0,0",
+    "range_level": "112",
     "magic_level": "112",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100934,7 +100949,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10377",
@@ -100943,8 +100958,9 @@
     "attack_level": "112",
     "strength_level": "112",
     "defence_level": "112",
-    "lifepoints": "387",
-    "range_level": "1",
+    "lifepoints": "251",
+    "bonuses": "0,0,0,71,135,0,22,5,52,9,0,0,0,0,0",
+    "range_level": "112",
     "magic_level": "112",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100953,7 +100969,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10378",
@@ -100962,8 +100978,9 @@
     "attack_level": "123",
     "strength_level": "123",
     "defence_level": "123",
-    "lifepoints": "426",
-    "range_level": "1",
+    "lifepoints": "286",
+    "bonuses": "0,0,0,74,140,0,26,5,58,9,0,0,0,0,0",
+    "range_level": "123",
     "magic_level": "123",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100972,7 +100989,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10379",
@@ -100981,8 +100998,9 @@
     "attack_level": "123",
     "strength_level": "123",
     "defence_level": "123",
-    "lifepoints": "426",
-    "range_level": "1",
+    "lifepoints": "286",
+    "bonuses": "0,0,0,74,140,0,26,5,58,9,0,0,0,0,0",
+    "range_level": "123",
     "magic_level": "123",
     "attack_speed": "4",
     "combat_style": "0",
@@ -100991,7 +101009,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10380",
@@ -101000,8 +101018,9 @@
     "attack_level": "133",
     "strength_level": "133",
     "defence_level": "133",
-    "lifepoints": "459",
-    "range_level": "1",
+    "lifepoints": "314",
+    "bonuses": "0,0,0,79,145,0,27,5,61,10,0,0,0,0,0",
+    "range_level": "133",
     "magic_level": "133",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101010,7 +101029,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10381",
@@ -101019,8 +101038,9 @@
     "attack_level": "133",
     "strength_level": "133",
     "defence_level": "133",
-    "lifepoints": "459",
-    "range_level": "1",
+    "lifepoints": "314",
+    "bonuses": "0,0,0,79,145,0,27,5,61,10,0,0,0,0,0",
+    "range_level": "133",
     "magic_level": "133",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101029,7 +101049,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10382",
@@ -101038,8 +101058,9 @@
     "attack_level": "147",
     "strength_level": "147",
     "defence_level": "147",
-    "lifepoints": "507",
-    "range_level": "1",
+    "lifepoints": "360",
+    "bonuses": "0,0,0,84,152,0,27,4,67,9,0,0,0,0,0",
+    "range_level": "147",
     "magic_level": "147",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101048,7 +101069,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10383",
@@ -101057,8 +101078,9 @@
     "attack_level": "147",
     "strength_level": "147",
     "defence_level": "147",
-    "lifepoints": "507",
-    "range_level": "1",
+    "lifepoints": "360",
+    "bonuses": "0,0,0,84,152,0,27,4,67,9,0,0,0,0,0",
+    "range_level": "147",
     "magic_level": "147",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101067,7 +101089,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10384",
@@ -101076,8 +101098,9 @@
     "attack_level": "169",
     "strength_level": "169",
     "defence_level": "169",
-    "lifepoints": "582",
-    "range_level": "1",
+    "lifepoints": "415",
+    "bonuses": "0,0,0,88,161,0,31,7,63,11,0,0,0,0,0",
+    "range_level": "169",
     "magic_level": "169",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101086,7 +101109,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10385",
@@ -101095,8 +101118,9 @@
     "attack_level": "169",
     "strength_level": "169",
     "defence_level": "169",
-    "lifepoints": "582",
-    "range_level": "1",
+    "lifepoints": "415",
+    "bonuses": "0,0,0,88,161,0,31,7,63,11,0,0,0,0,0",
+    "range_level": "169",
     "magic_level": "169",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101105,7 +101129,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10386",
@@ -101114,8 +101138,9 @@
     "attack_level": "199",
     "strength_level": "199",
     "defence_level": "199",
-    "lifepoints": "687",
-    "range_level": "1",
+    "lifepoints": "493",
+    "bonuses": "0,0,0,94,166,0,35,8,62,14,0,0,0,0,0",
+    "range_level": "199",
     "magic_level": "199",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101124,7 +101149,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10387",
@@ -101133,8 +101158,9 @@
     "attack_level": "199",
     "strength_level": "199",
     "defence_level": "199",
-    "lifepoints": "687",
-    "range_level": "1",
+    "lifepoints": "493",
+    "bonuses": "0,0,0,94,166,0,35,8,62,14,0,0,0,0,0",
+    "range_level": "199",
     "magic_level": "199",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101143,7 +101169,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10388",
@@ -101152,8 +101178,9 @@
     "attack_level": "231",
     "strength_level": "231",
     "defence_level": "231",
-    "lifepoints": "798",
-    "range_level": "1",
+    "lifepoints": "575",
+    "bonuses": "0,0,0,97,175,0,38,8,57,15,0,0,0,0,0",
+    "range_level": "231",
     "magic_level": "231",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101162,7 +101189,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10389",
@@ -101171,8 +101198,9 @@
     "attack_level": "231",
     "strength_level": "231",
     "defence_level": "231",
-    "lifepoints": "798",
-    "range_level": "1",
+    "lifepoints": "575",
+    "bonuses": "0,0,0,97,175,0,38,8,57,15,0,0,0,0,0",
+    "range_level": "231",
     "magic_level": "231",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101181,7 +101209,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10390",
@@ -101190,8 +101218,9 @@
     "attack_level": "264",
     "strength_level": "264",
     "defence_level": "264",
-    "lifepoints": "912",
-    "range_level": "1",
+    "lifepoints": "659",
+    "bonuses": "0,0,0,102,182,0,36,7,52,15,0,0,0,0,0",
+    "range_level": "264",
     "magic_level": "264",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101200,7 +101229,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10391",
@@ -101209,8 +101238,9 @@
     "attack_level": "264",
     "strength_level": "264",
     "defence_level": "264",
-    "lifepoints": "912",
-    "range_level": "1",
+    "lifepoints": "659",
+    "bonuses": "0,0,0,102,182,0,36,7,52,15,0,0,0,0,0",
+    "range_level": "264",
     "magic_level": "264",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101219,7 +101249,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10392",
@@ -101228,8 +101258,9 @@
     "attack_level": "303",
     "strength_level": "303",
     "defence_level": "303",
-    "lifepoints": "1044",
-    "range_level": "1",
+    "lifepoints": "756",
+    "bonuses": "0,0,0,106,192,0,35,7,49,14,0,0,0,0,0",
+    "range_level": "303",
     "magic_level": "303",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101238,7 +101269,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10393",
@@ -101247,8 +101278,9 @@
     "attack_level": "303",
     "strength_level": "303",
     "defence_level": "303",
-    "lifepoints": "1044",
-    "range_level": "1",
+    "lifepoints": "756",
+    "bonuses": "0,0,0,106,192,0,35,7,49,14,0,0,0,0,0",
+    "range_level": "303",
     "magic_level": "303",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101257,7 +101289,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10394",
@@ -101266,8 +101298,9 @@
     "attack_level": "349",
     "strength_level": "349",
     "defence_level": "349",
-    "lifepoints": "1203",
-    "range_level": "1",
+    "lifepoints": "873",
+    "bonuses": "0,0,0,107,206,0,48,7,47,16,0,0,0,0,0",
+    "range_level": "349",
     "magic_level": "349",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101276,7 +101309,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10395",
@@ -101285,8 +101318,9 @@
     "attack_level": "349",
     "strength_level": "349",
     "defence_level": "349",
-    "lifepoints": "1203",
-    "range_level": "1",
+    "lifepoints": "873",
+    "bonuses": "0,0,0,107,206,0,48,7,47,16,0,0,0,0,0",
+    "range_level": "349",
     "magic_level": "349",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101295,7 +101329,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10396",
@@ -101304,8 +101338,9 @@
     "attack_level": "380",
     "strength_level": "380",
     "defence_level": "380",
-    "lifepoints": "1311",
-    "range_level": "1",
+    "lifepoints": "953",
+    "bonuses": "0,0,0,107,206,0,48,7,47,16,0,0,0,0,0",
+    "range_level": "380",
     "magic_level": "380",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101314,7 +101349,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10397",
@@ -101323,8 +101358,9 @@
     "attack_level": "380",
     "strength_level": "380",
     "defence_level": "380",
-    "lifepoints": "1311",
-    "range_level": "1",
+    "lifepoints": "953",
+    "bonuses": "0,0,0,107,206,0,48,7,47,16,0,0,0,0,0",
+    "range_level": "380",
     "magic_level": "380",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101333,7 +101369,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10398",
@@ -101342,8 +101378,9 @@
     "attack_level": "412",
     "strength_level": "412",
     "defence_level": "412",
-    "lifepoints": "1422",
-    "range_level": "1",
+    "lifepoints": "1035",
+    "bonuses": "0,0,0,107,206,0,48,7,47,16,0,0,0,0,0",
+    "range_level": "412",
     "magic_level": "412",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101352,7 +101389,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10399",
@@ -101361,8 +101398,9 @@
     "attack_level": "412",
     "strength_level": "412",
     "defence_level": "412",
-    "lifepoints": "1422",
-    "range_level": "1",
+    "lifepoints": "1035",
+    "bonuses": "0,0,0,107,206,0,48,7,47,16,0,0,0,0,0",
+    "range_level": "412",
     "magic_level": "412",
     "attack_speed": "4",
     "combat_style": "0",
@@ -101371,7 +101409,7 @@
     "range_animation": "13465",
     "magic_animation": "13465",
     "defence_animation": "13464",
-    "death_animation": "13467"
+    "death_animation": "13469"
   },
   {
     "id": "10400",
