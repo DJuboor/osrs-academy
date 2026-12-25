@@ -8,9 +8,12 @@ import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Projectile
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -21,6 +24,9 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Sounds
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.sign
 
 /**
  * The Occult bosses' fights (floors 36-47), as the 2011 wiki's boss pages tell them (README), with a fan server's boss
@@ -173,97 +179,199 @@ class SkeletalTrio(npc: DungeonMonster) : TrioMember(npc, WARRIOR) {
 }
 
 /**
- * Gravecreeper (wiki): melee and ranged; "Burrnnn!" sets the ground about him alight, burning and draining prayer from
- * whoever stands there; he burrows ("Digggggg"), lighting plinths about the room whose tombs flare when he comes up,
- * the plinths staying alight till a player cleanses the tomb with prayer. The fan server's: a burn every 17 ticks at
- * most, a 3 by 3 for 17 ticks, every second tick 10% to 25% of his max hit and two prayer points from whoever is on it,
- * their prayers off; a burrow one special in five and at his first killing blow ("Brrainnns", left with 1 life point,
- * no specials after); each plinth lit with a chance of three in fifteen a player, its tomb hitting up to a tenth of
- * life points within two tiles as he comes up; cleansing costs a prayer point. Ours: a lit tomb keeps its Cleanse till
- * cleansed (the fan server's flares for seven seconds).
+ * The Gravecreeper, by the wiki's pages of 2010 to 2012, Tip.It's bestiary and other guides of those years, Jagex's Smuggler and
+ * updates, bots of the live game and Jagex's own files (the package's README has each source). A zombie with a sword and an axe
+ * in a mausoleum of sixteen plinths, each with its tomb. An attack every four ticks: his sword, that Protect from Melee stops, at
+ * whoever is beside him, or his axe, thrown from anywhere in the room, that comes partly through Protect from Missiles.
+ *
+ * "Burrrn": the ground about him, three squares by three, catches fire a tick later. Whoever stands there then loses their
+ * prayers (they may put them on again), and as long as one stays it burns through prayer, two prayer points a time.
+ *
+ * Three times in a fight he burrows, at two thirds and one third of his life points and with one left, which nothing takes
+ * before. Some plinths glow as he digs in; when he climbs out again their tombs burst, hurting whoever is near, and a pool like his
+ * burn's stays round each to the fight's end. Whoever blesses a tomb first saves its plinth, for five prayer points or as many
+ * life points, and brings him up at once. After the last he falls to a hit of one. A hit on him gives double combat experience.
+ *
+ * Ours: how often he burns, and that melee is two of three attacks beside him; that a burn is out before he lights the next; where the
+ * first two burrows come (a guide of after 2012 has the thirds). A fan server's: six tenths of the axe through prayer, a
+ * plinth in five glowing a player, a tenth of one's life points from a tomb within two squares.
  */
 class Gravecreeper(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
+    /** What he is about: a fight, or a burrow's steps in turn: to the plinth, into the floor, under it, a hand out of it. */
+    enum class Phase { FIGHTS, WALKS, DIGS, UNDER, RISES }
+
+    /** The most his sword, his axe and his fire do. */
+    val most = most(npc.definition.combatLevel)
+    var phase = Phase.FIGHTS; private set
+    /** The tick [phase] ends. */
+    private var until = 0
+    /** Which burrow he is at or has done last, 1 to 3. */
+    var burrows = 0; private set
+    /** How often he has done each. */
+    var swords = 0; private set
+    var axes = 0; private set
+    var burnt = 0; private set
+    /** The middle of his burning ground, from when it catches until when it goes out; the shout comes a tick before. */
+    var fire: Location? = null; private set
+    var fireFrom = 0; private set
+    var fireOut = 0; private set
+    /** The plinths that glow, and those with a pool about them, by their index (x, y) in the 4 by 4 grid. */
+    val glowing = LinkedHashSet<Pair<Int, Int>>()
+    val pools = LinkedHashSet<Pair<Int, Int>>()
+    private var foe: Player? = null
+
+    init { npc.behavior = object : NPCBehavior() { override fun getXpMultiplier(self: NPC, attacker: Entity) = 2.0 } }
+
+    override val handler = object : MultiSwingHandler(true,
         SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14503)),
         SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(14504), null, null, Bosses.shot(2753)),
-    )
-    /** Each burning 3 by 3's middle and the tick it goes out (a lit plinth's never does). */
-    val burns = HashMap<Location, Int>()
-    /** The lit plinths, by their index (x, y) in the 4 by 4 grid. */
-    val lit = HashSet<Pair<Int, Int>>()
-    var burrowed = 0; private set
-    var lastStand = false; private set
+    ) {
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (dungeon.map.roomAt(victim.location) == npc.room && isProjectileClipped(entity, victim, false)) isAttackable(entity, victim)
+            else InteractionType.NO_INTERACT
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
 
-    override fun hit(state: BattleState) {
-        if (lastStand || state.estimatedHit + maxOf(0, state.secondaryHit) < npc.skills.lifepoints) return
-        state.neutralizeHits()
-        npc.skills.lifepoints = 1
-        lastStand = true
-        burrow("Brrainnns")
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            if (getWorldTicks() >= fireOut && RandomFunction.random(BURN_IN) == 0) {
+                burn()
+                npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+                npc.properties.combatPulse.setCombatFlags(victim)
+                return -1 // in a swing's place
+            }
+            val sword = victim != null && CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT && RandomFunction.random(3) > 0
+            next = attacks[if (sword) 0 else 1]
+            if (sword) swords++ else axes++
+            return super.swing(entity, victim, state)
+        }
+
+        override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.visualizeImpact(entity, victim, state)
+            if (state?.style == CombatStyle.RANGE && state.estimatedHit > 0 && victim != null) playGlobalAudio(victim.location, AXE_HITS)
+        }
     }
+
+    override fun spawned() { npc.aggressiveHandler?.radius = 16 } // the whole room (ours)
+
+    override fun formatHit(state: BattleState, hit: Double): Double = WarpedBosses.through(state, hit, CombatStyle.RANGE, 0.6)
+
+    override fun attackable(by: Entity, message: Boolean): Boolean = phase == Phase.FIGHTS
+
+    /** The core has a behaviour's experience for all but spells: those have it here (their Hitpoints share stays single). */
+    override fun hit(state: BattleState) { if (state.style == CombatStyle.MAGIC && state.spell != null) CombatSwingHandler.EXPERIENCE_MOD *= 2 }
+
+    /** Never his last life point before his last burrow. */
+    override fun takes(hit: Int, state: BattleState?): Int = if (burrows == 3 && phase == Phase.FIGHTS) hit else minOf(hit, npc.skills.lifepoints - 1)
 
     override fun tick(): Boolean {
         val now = getWorldTicks()
-        burns.entries.removeIf { now >= it.value }
-        if (now % 2 == 0) for (c in burns.keys) {
-            sendGraphics(Graphics(133), c)
-            for (p in party()) if (AbandonedBosses.near(p.location, c, 1)) {
-                val m = max(CombatStyle.MELEE, p)
-                p.impactHandler.manualHit(npc, maxOf(1, RandomFunction.random(m / 10, m / 4 + 1)), HitsplatType.NORMAL)
-                p.skills.decrementPrayerPoints(2.0)
-                if (p.prayer.active.isNotEmpty()) p.prayer.reset()
-            }
-        }
-        if (burrowed > 0) {
-            if (--burrowed == 0) emerge()
+        blaze(now)
+        if (phase == Phase.FIGHTS) {
+            val lp = npc.skills.lifepoints
+            val due = if (lp <= 1) 3 else (1..2).count { lp * 3 <= npc.skills.maximumLifepoints * (3 - it) }
+            if (due <= burrows) return false
+            burrow(due)
             return true
         }
-        if (!lastStand && specialDue(17..30)) {
-            if (RandomFunction.random(5) == 0) burrow(listOf("Burrrrrry", "Digggggg").random()) else burn()
-            return burrowed > 0
+        when (phase) {
+            Phase.WALKS -> walk(now)
+            Phase.DIGS -> if (now >= until) { npc.isInvisible = true; enter(Phase.UNDER, UNDER) }
+            Phase.UNDER -> if (now >= until) rise()
+            else -> if (now >= until) burst()
         }
-        return false
+        return true
     }
 
+    private fun enter(p: Phase, ticks: Int) { phase = p; until = getWorldTicks() + ticks }
+
+    /** The shout, and [CATCHES] later his square and those about it alight. */
     fun burn() {
-        npc.sendChat("Burrnnn!")
-        val at = npc.location
-        runTask(npc, 1) { burns[at] = getWorldTicks() + 17 }
+        burnt++
+        npc.sendChat("Burrrn")
+        animate(npc, Bosses.anim(14509)); npc.graphics(Bosses.gfx(301))
+        fire = npc.location
+        fireFrom = getWorldTicks() + CATCHES
+        fireOut = fireFrom + BURNS
     }
 
-    fun burrow(shout: String) {
-        npc.sendChat(shout)
-        stopFighting()
-        animate(npc, Bosses.anim(14507))
-        for (x in 0..3) for (y in 0..3) {
-            if (x to y in lit || RandomFunction.random(15) >= 3 * dungeon.partySize) continue
-            val s = plinth(x, y) ?: continue
-            SceneryBuilder.replace(s, s.transform(Dg.like(s.id, Dg.loc601(s.id)!! + 1)))
-            lit += x to y
-            tomb(x, y)?.let { t -> SceneryBuilder.replace(t, t.transform(Dg.like(t.id, Dg.loc601(t.id)!! + 1))); sendGraphics(Bosses.gfx(2752), t.location) }
+    private fun blaze(now: Int) {
+        if (now >= fireOut) fire = null
+        val lit = fire?.takeIf { now >= fireFrom }
+        if (lit != null && (now - fireFrom) % 4 == 0) playGlobalAudio(lit, FIRE)
+        if (lit != null && now == fireFrom) for (p in party()) if (AbandonedBosses.near(p.location, lit, 1) && p.prayer.active.isNotEmpty()) p.prayer.reset()
+        if ((now - fireFrom) % 2 != 0) return
+        val grounds = pools.map { (x, y) -> plinthAt(x, y) } + listOfNotNull(lit)
+        for (g in grounds) sendGraphics(Bosses.gfx(133), g)
+        for (p in party()) if (grounds.any { AbandonedBosses.near(p.location, it, 1) }) {
+            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+            p.skills.decrementPrayerPoints(2.0)
         }
-        burrowed = 10
-        runTask(npc, 2) { npc.isInvisible = true }
     }
 
-    private fun emerge() {
-        val (x, y) = 3 + 3 * RandomFunction.random(4) to 3 + 3 * RandomFunction.random(4)
-        npc.properties.teleportLocation = dungeon.map.tile(npc.room, x, y)
+    /** Off to the nearest plinth for burrow [n]. */
+    private fun burrow(n: Int) {
+        burrows = n
+        foe = target()
+        npc.sendChat(if (n == 3) "Braaains" else listOf("Buuury", "Diiig").random())
+        npc.properties.isRetaliating = false // what still lands does not turn him from it
+        stopFighting()
+        npc.walkingQueue.reset()
+        enter(Phase.WALKS, WALKS)
+        walk(getWorldTicks())
+    }
+
+    private fun walk(now: Int) {
+        val at = npc.location
+        val to = (0..3).flatMap { x -> (0..3).map { y -> plinthAt(x, y) } }.minByOrNull { it.getDistance(at) }!!
+        val step = if (now >= until) null else Bosses.step(at, (to.x - at.x).sign, (to.y - at.y).sign)
+        if (step != null) npc.walkingQueue.run { reset(); addPath(step.x, step.y) } else dig()
+    }
+
+    /** Into the floor, plinths glowing about the room: [PLINTHS] in 15 a player, one at least, never more than nine. */
+    private fun dig() {
+        animate(npc, Bosses.anim(14507)); npc.graphics(Bosses.gfx(175))
+        enter(Phase.DIGS, 2)
+        val dark = (0..3).flatMap { x -> (0..3).map { y -> x to y } }.filter { it !in pools && plinth(it.first, it.second) != null }
+        val some = dark.filter { RandomFunction.random(15) < minOf(9, PLINTHS * dungeon.partySize) }.ifEmpty { listOfNotNull(dark.randomOrNull()) }
+        for ((x, y) in some) {
+            glowing += x to y
+            turn(plinth(x, y), 1); turn(tomb(x, y), 1)
+            tomb(x, y)?.let { sendGraphics(Bosses.gfx(2752), it.location) }
+        }
+    }
+
+    /** A hand out of a glowing plinth, or any, and himself after it. */
+    private fun rise() {
+        val (x, y) = glowing.randomOrNull() ?: (RandomFunction.random(4) to RandomFunction.random(4))
+        npc.properties.teleportLocation = plinthAt(x, y)
         npc.isInvisible = false
         animate(npc, Bosses.anim(14506))
-        for ((i, j) in lit) {
-            val p = plinth(i, j)?.location ?: continue
-            if (p in burns && burns[p] == Int.MAX_VALUE) continue
-            burns[p] = Int.MAX_VALUE
-            val t = tomb(i, j)?.location ?: continue
-            sendGraphics(Bosses.gfx(2751), t)
-            for (pl in party()) if (AbandonedBosses.near(pl.location, t, 2))
-                pl.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, pl.skills.maximumLifepoints / 10)), HitsplatType.NORMAL)
-        }
+        enter(Phase.RISES, RISES)
     }
 
+    /** He is out: the tombs nobody blessed burst, and he fights on. */
+    private fun burst() {
+        phase = Phase.FIGHTS
+        val tombs = glowing.mapNotNull { (x, y) -> tomb(x, y) }
+        for ((x, y) in glowing) turn(tomb(x, y), -1)
+        pools += glowing; glowing.clear()
+        for (t in tombs) { sendGraphics(Bosses.gfx(2751), t.location); sendGraphics(Bosses.gfx(2750), t.location) }
+        for (p in party()) if (!sheltered(p.location) && tombs.any { AbandonedBosses.near(p.location, it.location, 2) })
+            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, p.skills.maximumLifepoints / 10)), HitsplatType.NORMAL)
+        npc.properties.isRetaliating = true
+        foe?.takeIf { it in party() }?.let { npc.attack(it) }
+    }
+
+    /** The room's recesses, the way in among them, that no tomb's burst reaches (wiki). */
+    private fun sheltered(l: Location): Boolean = dungeon.map.roomBase(npc.room).let { l.x - it.x !in 2..13 || l.y - it.y !in 2..13 }
+
+    /** [s] to the next id up or down: glowing or not. */
+    private fun turn(s: Scenery?, by: Int) { if (s != null) SceneryBuilder.replace(s, s.transform(Dg.like(s.id, Dg.loc601(s.id)!! + by))) }
+
+    fun plinthAt(x: Int, y: Int): Location = dungeon.map.tile(npc.room, 3 + 3 * x, 3 + 3 * y)
+
     fun plinth(x: Int, y: Int): Scenery? {
-        val l = dungeon.map.tile(npc.room, 3 + 3 * x, 3 + 3 * y)
+        val l = plinthAt(x, y)
         return RegionManager.getObject(l.x, l.y, l.z, type = 22)?.takeIf { it.location == l }
     }
 
@@ -273,29 +381,60 @@ class Gravecreeper(npc: DungeonMonster) : BossFight(npc) {
         return RegionManager.getObject(l.x, l.y, l.z, type = 10)?.takeIf { it.location == l }
     }
 
-    /** [p] cleanses the lit tomb [s]: its plinth goes out. */
+    /** [p] blesses the glowing tomb [s]: its plinth is dark again, and he comes up. */
     fun cleanse(p: Player, s: Scenery) {
-        val (x, y) = lit.firstOrNull { (i, j) -> tomb(i, j)?.location == s.location } ?: return
+        val (x, y) = glowing.firstOrNull { (i, j) -> tomb(i, j)?.location == s.location } ?: return
         animate(p, 645)
         sendMessage(p, "Blessing the grave costs prayer points, but evil retreats.")
-        p.skills.decrementPrayerPoints(1.0)
-        lit -= x to y
-        SceneryBuilder.replace(s, s.transform(Dg.like(s.id, Dg.loc601(s.id)!! - 1)))
-        plinth(x, y)?.let { pl ->
-            SceneryBuilder.replace(pl, pl.transform(Dg.like(pl.id, Dg.loc601(pl.id)!! - 1)))
-            burns.remove(pl.location)
-            sendGraphics(Bosses.gfx(2320), pl.location)
-        }
+        playGlobalAudio(s.location, BLESSED)
+        val short = ceil(BLESSING - p.skills.prayerPoints).toInt()
+        p.skills.decrementPrayerPoints(BLESSING)
+        if (short > 0) p.impactHandler.manualHit(p, short, HitsplatType.NORMAL)
+        glowing -= x to y
+        turn(s, -1); turn(plinth(x, y), -1)
+        sendGraphics(Bosses.gfx(2320), plinthAt(x, y))
+        if (phase == Phase.UNDER) until = getWorldTicks()
     }
 
-    override fun died() { burns.clear(); npc.isInvisible = false }
+    override fun died() {
+        fire = null
+        for ((x, y) in pools + glowing) turn(plinth(x, y), -1)
+        for ((x, y) in glowing) turn(tomb(x, y), -1)
+        pools.clear(); glowing.clear()
+    }
 
     companion object {
-        /** Each plinth's tomb ([y][x], the plinths at 3 + 3x, 3 + 3y): the fan server's table. */
+        /** Each plinth's tomb ([y][x], the plinths at 3 + 3x, 3 + 3y): Jagex's map. */
         val TOMBS = listOf(listOf(2 to 2, 6 to 2, 9 to 2, 13 to 2), listOf(2 to 6, 7 to 7, 8 to 7, 13 to 6),
             listOf(2 to 9, 7 to 8, 8 to 8, 13 to 9), listOf(2 to 13, 6 to 13, 9 to 13, 13 to 13))
         /** The tombs lit (each 634 tomb's next id). */
         val LIT_TOMBS = listOf(54440, 54442, 54446, 54448, 54452, 54454, 54456)
+
+        /** One attack in so many is his burn, with none alight. */
+        const val BURN_IN = 8
+        const val CATCHES = 1
+        /** As long as the pool Jagex first drew for him in 2010 lasts (634's spot 132). */
+        const val BURNS = 20
+        /** The longest he walks to a plinth. */
+        private const val WALKS = 4
+        /** Under the floor from his digging in to the hand; then as long as 14506 takes to have him standing. */
+        const val UNDER = 3
+        const val RISES = 6
+        private const val PLINTHS = 3
+        /** 50 of 2011's prayer points (a guide), as many life points without (wiki). */
+        const val BLESSING = 5.0
+
+        /** Of his own block of sounds, 634's, those no animation of his names (which is which: ours, by their sound and length). */
+        private const val AXE_HITS = 9693
+        private const val FIRE = 9691
+        private const val BLESSED = 9696
+
+        /** His most hit by combat level, ten times ours: the wiki's (2010 to 2012); between and past them ours, on the same line. */
+        private val MOST = listOf(150 to 145, 174 to 153, 553 to 316)
+        fun most(level: Int): Int {
+            val (a, b) = MOST.zipWithNext().firstOrNull { level <= it.second.first } ?: MOST.zipWithNext().last()
+            return ((a.second + (b.second - a.second).toDouble() * (level - a.first) / (b.first - a.first)) / 10).roundToInt()
+        }
     }
 }
 

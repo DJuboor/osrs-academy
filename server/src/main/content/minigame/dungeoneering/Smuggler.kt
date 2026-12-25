@@ -108,7 +108,7 @@ object Smuggler {
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
      * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's,
-     * Night-gazer's and the skeletal trio's in his words (the wiki's transcripts); no capture holds the others'.
+     * Night-gazer's, the skeletal trio's and the Gravecreeper's in his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -150,6 +150,8 @@ object Smuggler {
                 "This will weaken it and, when weakened fully, it'll make its last stand."
             Boss.SKELETAL_TRIO -> "The skeletal trio fight as any adventurer would, switching targets and defences to counter their opponents' tactics. " +
                 "You'll need to use magic, ranged, melee and wits to kill off the trio effectively."
+            Boss.GRAVECREEPER -> "A powerful zombie named Grave Creeper lords over a dark mausoleum. As you damage him, watch out for the burning effect to the ground about him. " +
+                "As he gets closer to death, he'll call on the deceased and choose graves around him. If you don't bless these chosen graves before he rises again, they'll explode and damage anyone near them."
             else -> null
         }
     }

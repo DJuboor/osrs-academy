@@ -83,7 +83,8 @@ object MonsterSounds {
         "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN,
         "Night-gazer Khighorahk" to s(8849, 8852, 8850), // his own, 634's: his shot's and his fall's, which his animations carry, and the one of his block of ids no animation names, as long as a cry (ours)
         "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,
-        "Runebound behemoth" to GOLEM, "Gravecreeper" to ZOMBIE, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,
+        "Gravecreeper" to s(9685, 9686, 9692), // his own, 634's: his axe's whoosh (ours, of his block of ids no animation names; his sword's animation carries its own), and his block's and his fall's, which his animations carry
+        "Runebound behemoth" to GOLEM, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,
         "Yk'Lagor the Thunderous" to s(S.DEMON_CHAMPION_ATTACK_396, S.DEMON_CHAMPION_HIT_402, S.DEMON_CHAMPION_DEATH_401),
         "Blink" to HUMAN, "Warped Gulega" to BEAST, "Dreadnaut" to GOLEM,
         "Hope devourer" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277), "World-gorger Shukarhazh" to DARK_BEAST,

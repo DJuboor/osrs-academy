@@ -210,6 +210,12 @@ val TRIO_SEQS: List<Int> = listOf(13052, 13051, 13037, 11974, 12806)
 /** The archer's arrow, the sagittarian: on the string (601 puts 366 on it, which is here) and in flight. */
 val TRIO_SPOTS: List<Int> = listOf(2486, 2487)
 val TRIO_IDS = DUNGEONEERING_IDS.copy(models = 163360..163379, seqs = 14400..14419, spots = 3600..3609, framesets = 4860..4869, bases = 4450..4459, bass = IntRange.EMPTY)
+/**
+ * The Gravecreeper's burning ground (133, as Jagex redrew it on 12 October 2011: model 65505, seven pools round a square), the
+ * stones he digs up (175), the rings of his burn (301) and the splash of a bursting tomb (2750); OCCULT_SPOTS_634 has the rest.
+ */
+val GRAVECREEPER_SPOTS_634: List<Int> = listOf(133, 175, 301, 2750)
+val GRAVECREEPER_IDS = DUNGEONEERING_IDS.copy(models = 163400..163419, seqs = 14440..14459, spots = 3620..3629, framesets = 4880..4889, bases = 4470..4479, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -286,7 +292,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     listOf(13089, 13090).map { Rs575Npc(it, SNEAK_IDS, note = "Sneakerpeeper pet") } + abandoned634(dir) + furnished634(dir) +
     occult634(dir) + warped634(dir) + GEOMANCER_SPOTS_634.map { Rs575Spot(it, GEOMANCER_IDS, note = "Hobgoblin Geomancer's earth blast") } + FAMILIARS_634 + C12_COURT_SCENE_634 +
     MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } +
-    NIGHT_GAZER_SEQS_634.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Lighting Night-gazer's pillars") }
+    NIGHT_GAZER_SEQS_634.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Lighting Night-gazer's pillars") } +
+    GRAVECREEPER_SPOTS_634.map { Rs575Spot(it, GRAVECREEPER_IDS, note = "Gravecreeper") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

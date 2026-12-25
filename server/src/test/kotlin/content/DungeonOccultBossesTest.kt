@@ -272,29 +272,229 @@ class DungeonOccultBossesTest {
         assertEquals(all, r.npc.id)
     }
 
-    @Test fun the_gravecreeper_burns_the_ground_and_burrows_at_his_first_death() = withBoss(Boss.GRAVECREEPER, "grave") { p, _, f ->
-        val g = f as Gravecreeper
-        p.properties.teleportLocation = g.npc.location
-        TestUtils.advanceTicks(1, false)
+    /** The Gravecreeper left to himself in his room (turned [turns] times; any turn: null) with a party of 1 + [mates] of level 99 but for Defence, who do not fight back. */
+    private fun withGrave(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, Gravecreeper) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(47, it) == Boss.GRAVECREEPER && (turns == null || turnsOf(Boss.GRAVECREEPER, it, 1 + mates) == turns) }
+        val ps = (0..mates).map { TestUtils.getMockPlayer("dggr-$tag-$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0..6) p.skills.setStaticLevel(s, 99)
+                p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.updateCombatLevel()
+                p.setAttribute("allow_admin_aggression", true)
+                feed(p)
+            }
+            val d = Dungeon(DungeonSettings(47, 1, DungeonSize.SMALL, 1 + mates), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            body(ps, d, d.bossMonster!!.fight as Gravecreeper)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private fun dealt(p: Player, g: Gravecreeper) = p.impactHandler.npcImpactLog[g.npc] ?: 0
+    /** Still, and at nobody: what a test then has him do is all he does. */
+    private fun Gravecreeper.quiet() { npc.isAggressive = false; npc.isWalks = false; npc.setNeverWalks(true); npc.walkingQueue.reset(); npc.properties.isRetaliating = false; stopFighting(); TestUtils.advanceTicks(2, false) }
+    /** He has [lp] left; the tick he then starts to burrow. */
+    private fun Gravecreeper.down(lp: Int) { npc.skills.lifepoints = lp; TestUtils.advanceTicks(1, false) }
+    private fun Gravecreeper.till(what: String, done: (Gravecreeper) -> Boolean): Int = (0..40).first { if (done(this)) true else { TestUtils.advanceTicks(1, false); false } }.also { assertTrue(done(this), what) }
+
+    @Test fun the_gravecreeper_throws_his_axe_from_afar_and_swings_his_sword_beside_and_burns_the_ground() = withGrave("rate") { ps, d, g ->
+        val p = ps[0]; val ticks = 3000
+        fun fight(beside: Boolean): List<Int> {
+            val had = listOf(g.swords, g.axes, g.burnt); var acts = had.sum(); var last = -1; val gaps = HashMap<Int, Int>(); var worst = 0; var dealt = dealt(p, g); var out = 0
+            for (now in 0 until ticks) {
+                feed(p)
+                // out of his fire's way; an axe thrown from afar may land with the sword's next swing, so the most is taken once back
+                val to = if (beside) listOf(1 to 0, 0 to 1, -1 to 0, 0 to -1).firstNotNullOf { (x, y) -> Bosses.step(g.npc.location, x, y) } else d.at(7, 13)
+                if (g.fire != null && beside) p.properties.teleportLocation = d.at(12, 12) else if (p.location != to && (!beside || Bosses.gap(g.npc, p.location) != 1)) p.properties.teleportLocation = to
+                TestUtils.advanceTicks(1, false)
+                (g.swords + g.axes + g.burnt).let { if (it > acts) { assertEquals(acts + 1, it); if (last >= 0) gaps.merge(now - last, 1, Int::plus); last = now; acts = it } }
+                dealt(p, g).let { out = if (g.fire == null) out + 1 else 0; if (out > 8) worst = maxOf(worst, it - dealt); dealt = it }
+            }
+            val n = listOf(g.swords, g.axes, g.burnt).zip(had) { a, b -> a - b }
+            println("grave rate beside=$beside: sword axe burn $n gaps $gaps worst $worst of ${g.most} at ${g.npc.location}")
+            assertTrue(gaps.getValue(4) > gaps.values.sum() * 9 / 10 && gaps.keys.min() == 4, "$gaps")
+            assertTrue(worst in g.most * 3 / 4..g.most, "$worst of ${g.most}")
+            return n
+        }
+        put(p to d.at(7, 13))
+        val spot = g.npc.location
+        val (s, a, b) = fight(false)
+        assertEquals(0, s); assertTrue(a > 550); assertTrue(b in 45..110, "$b burns")
+        assertTrue(Bosses.gap(g.npc, p.location) > 4, "he comes only to where he can throw from: ${g.npc.location} from $spot")
+        val (s2, a2, b2) = fight(true)
+        assertTrue(s2 > 100 && a2 > 100, "both beside him: $s2 $a2"); assertTrue(b2 > 35)
+        assertEquals(0, g.burrows)
+    }
+
+    @Test fun protect_from_melee_stops_the_gravecreeper_s_sword_and_missiles_some_of_his_axe() = withGrave("prays") { ps, _, g ->
+        val p = ps[0]; g.quiet()
+        for ((prayer, style, kept) in listOf(Triple(PrayerType.PROTECT_FROM_MELEE, CombatStyle.MELEE, 0), Triple(PrayerType.PROTECT_FROM_MISSILES, CombatStyle.RANGE, 6))) {
+            p.prayer.reset(); feed(p); assertTrue(p.prayer.toggle(prayer))
+            for (st in listOf(CombatStyle.MELEE, CombatStyle.RANGE)) {
+                val s = BattleState(g.npc, p).apply { this.style = st; estimatedHit = 10 }
+                st.swingHandler.adjustBattleState(g.npc, p, s)
+                assertEquals(if (st == style) kept else 10, s.estimatedHit, "$st through $prayer")
+            }
+        }
+    }
+
+    @Test fun the_gravecreeper_s_burn_puts_prayers_out_once_and_burns_for_twenty_ticks() = withGrave("burn", mates = 1) { ps, d, g ->
+        val (p, q) = ps; g.quiet()
+        put(p to g.npc.location.transform(1, 1, 0), q to g.npc.location.transform(2, 0, 0))
+        for (x in ps) assertTrue(x.prayer.toggle(PrayerType.PROTECT_FROM_MELEE))
+        val had = ps.map { dealt(it, g) }
         g.burn()
-        TestUtils.advanceTicks(2, false)
-        assertTrue(g.burns.isNotEmpty())
-        val lp = p.skills.lifepoints
-        TestUtils.advanceTicks(3, false)
-        assertTrue(p.skills.lifepoints < lp, "burnt standing in it")
-        val kill = hit(g, p, CombatStyle.MELEE, g.npc.skills.lifepoints + 10)
-        assertTrue(kill.estimatedHit <= 0 && g.npc.skills.lifepoints == 1 && g.lastStand, "he burrows instead")
-        assertTrue(g.burrowed > 0)
-        repeat(12) { TestUtils.advanceTicks(1, false) }
-        assertFalse(g.npc.isInvisible, "up again")
-        // a lit tomb cleansed puts its plinth out
-        if (g.lit.isEmpty()) return@withBoss
-        val (x, y) = g.lit.first()
-        val tomb = g.tomb(x, y)!!
-        p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+        TestUtils.advanceTicks(1, false)
+        assertTrue(p.prayer.active.isNotEmpty(), "a tick to get out of it")
+        TestUtils.advanceTicks(1, false)
+        assertTrue(p.prayer.active.isEmpty()); assertFalse(q.prayer.active.isEmpty(), "two squares off: ${q.location} ${g.fire}")
+        assertTrue(p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE), "they may be put on again")
+        var hits = 1; var sum = dealt(p, g); var points = p.skills.prayerPoints; var lost = 0.0; var ticks = 1
+        while (g.fire != null) {
+            TestUtils.advanceTicks(1, false); ticks++
+            dealt(p, g).let { if (it > sum) { hits++; assertTrue(it - sum <= g.most) }; sum = it }
+            lost += points - p.skills.prayerPoints; points = p.skills.prayerPoints
+        }
+        println("grave burn: $hits hits, ${sum - had[0]} life points, $lost prayer in $ticks ticks")
+        assertEquals(Gravecreeper.BURNS / 2, hits, "every other tick, through prayer"); assertTrue(lost >= 2.0 * (hits - 1))
+        assertTrue(PrayerType.PROTECT_FROM_MELEE in p.prayer.active, "only as it caught")
+        assertEquals(had[1], dealt(q, g))
+        val after = dealt(p, g); TestUtils.advanceTicks(6, false); assertEquals(after, dealt(p, g), "out")
+    }
+
+    /** Fought to the end by hand, over and over, in every turn of the room and by parties of one to three. */
+    @Test fun the_gravecreeper_burrows_three_times_and_falls_to_a_hit_of_one() {
+        val lit = HashMap<Int, ArrayList<Int>>()
+        for (round in 0 until 12) withGrave("kill$round", mates = round % 3, turns = round % 4) { ps, d, g ->
+            assertEquals(d.at(5, 5), g.npc.location); assertFalse(Bosses.beset(g.npc.location))
+            ps.forEachIndexed { i, p -> put(p to d.at(6, 4 + i)); for (s in 0..6) p.skills.setStaticLevel(s, 99) }
+            val max = g.npc.skills.maximumLifepoints; val at = ArrayList<Int>(); val under = ArrayList<Int>(); var ticks = 0; var seen = 0; var phase = g.phase; var began = 0; var lp = max
+            val pieces = (0..10).map { DungeonDrops.id(DungeonDrops.BOSS.getValue("Gravecreeper")(it)) }.toSet()
+            while (!d.cleared && ticks++ < 4000) {
+                for (p in ps) { feed(p); if (g.phase == Gravecreeper.Phase.FIGHTS && p.properties.combatPulse.getVictim() !== g.npc) p.attack(g.npc) }
+                TestUtils.advanceTicks(1, false)
+                if (g.burrows > seen) { seen = g.burrows; at += g.npc.skills.lifepoints; began = ticks }
+                val now = g.npc.skills.lifepoints
+                if (g.phase != Gravecreeper.Phase.FIGHTS) { assertTrue(now > 0); assertFalse(g.npc.isAttackable(ps[0], CombatStyle.MELEE, false)) }
+                if (now < 1 && lp > 0) { assertEquals(3, g.burrows); assertEquals(1, lp, "the last hit") }
+                lp = now
+                if (g.phase == Gravecreeper.Phase.RISES && phase != g.phase) { lit.getOrPut(ps.size) { ArrayList() } += g.glowing.size; assertTrue(g.glowing.isNotEmpty() || g.pools.size == 16, "one at least") }
+                if (g.phase == Gravecreeper.Phase.FIGHTS && phase != g.phase) { under += ticks - began; assertTrue(g.glowing.isEmpty()); assertFalse(g.npc.isInvisible)
+                    assertTrue(RegionManager.getObject(g.npc.location.x, g.npc.location.y, g.npc.location.z, type = 22) != null, "up at a plinth") }
+                phase = g.phase
+            }
+            println("grave kill $round: ${ps.size} fighters, $max life points, $ticks ticks, burrows at $at lasting $under, ${g.swords} ${g.axes} ${g.burnt}")
+            assertTrue(d.cleared); assertEquals(3, g.burrows)
+            assertTrue(at.last() == 1 && at.size in 2..3 && at.first() * 3 <= max * 2, "$at of $max"); assertTrue(under.all { it in 11..15 }, "$under")
+            assertEquals(1, core.game.node.item.GroundItemManager.getItems().count { it.id in pieces && d.map.roomAt(it.location) == d.layout.boss })
+            assertTrue(g.pools.isEmpty() && g.fire == null, "the ground is out")
+            for (x in 0..3) for (y in 0..3) { assertNotNull(g.plinth(x, y)); assertNotNull(g.tomb(x, y)) }
+        }
+        println("grave lit $lit")
+        for (n in 1..3) assertTrue(lit.getValue(n).filterIndexed { i, _ -> i % 3 == 0 }.average() in 1.5 * n..5.0 * n, "a plinth in five a player: $lit")
+    }
+
+    @Test fun a_blessing_saves_its_plinth_and_brings_the_gravecreeper_up() = withGrave("bless", mates = 2) { ps, d, g ->
+        val p = ps[0]; g.quiet()
+        ps.forEach { put(it to d.at(7, 0)) }
+        g.down(g.npc.skills.maximumLifepoints / 2)
+        assertEquals(1, g.burrows)
+        g.till("under") { it.phase == Gravecreeper.Phase.UNDER }
+        assertTrue(g.npc.isInvisible)
+        assertTrue(g.glowing.size >= 2)
+        for ((x, y) in g.glowing) {
+            assertTrue(Dg.loc601(g.tomb(x, y)!!.id) in Gravecreeper.LIT_TOMBS, "it has its Cleanse")
+            assertEquals("cleanse", g.tomb(x, y)!!.definition.options.first { it != null }.lowercase())
+        }
+        val (x, y) = g.glowing.first(); val tomb = g.tomb(x, y)!!; val plinth = g.plinth(x, y)!!.id; val n = g.glowing.size
+        val points = p.skills.prayerPoints; val lp = p.skills.lifepoints
         g.cleanse(p, tomb)
-        assertFalse(x to y in g.lit)
-        assertTrue(p.skills.prayerPoints < 99.0)
+        assertEquals(points - 5, p.skills.prayerPoints); assertEquals(lp, p.skills.lifepoints)
+        assertFalse(x to y in g.glowing); assertEquals(n - 1, g.glowing.size)
+        assertNotEquals(plinth, g.plinth(x, y)!!.id); assertFalse(Dg.loc601(g.tomb(x, y)!!.id) in Gravecreeper.LIT_TOMBS)
+        TestUtils.advanceTicks(1, false)
+        assertEquals(Gravecreeper.Phase.RISES, g.phase); assertFalse(g.npc.isInvisible)
+        // without prayer, life points
+        val (i, j) = g.glowing.first()
+        p.skills.prayerPoints = 1.5
+        g.cleanse(p, g.tomb(i, j)!!)
+        assertEquals(0.0, p.skills.prayerPoints); assertEquals(lp - 4, p.skills.lifepoints)
+        val left = g.glowing.toSet()
+        g.till("out") { it.phase == Gravecreeper.Phase.FIGHTS }
+        assertEquals(left, g.pools.toSet(), "the rest burst"); assertTrue(g.glowing.isEmpty())
+        for ((a, b) in left) assertFalse(Dg.loc601(g.tomb(a, b)!!.id) in Gravecreeper.LIT_TOMBS, "past blessing")
+    }
+
+    @Test fun a_tomb_hurts_whoever_is_near_as_it_bursts_and_its_pool_stays() {
+        var near = 0; var burns = 0
+        for (round in 0 until 16) withGrave("burst$round", mates = 2, turns = round % 4) { ps, d, g ->
+            val (p, q, r) = ps; g.quiet()
+            put(p to d.at(7, 0), q to d.at(7, 0), r to d.at(7, 0))
+            g.down(g.npc.skills.maximumLifepoints / 2)
+            g.till("rises") { it.phase == Gravecreeper.Phase.RISES }
+            val b = d.map.roomBase(d.layout.boss)
+            // beside the tomb and off its plinth; in a recess a square from a tomb, if one is lit there
+            val beside = g.glowing.flatMap { (x, y) -> (-2..2).flatMap { i -> (-2..2).map { j -> g.tomb(x, y)!!.location.transform(i, j, 0) } } }.firstOrNull { l -> !Bosses.blocked(l) && l.x - b.x in 2..13 && l.y - b.y in 2..13 && g.glowing.none { (i, j) -> AbandonedBosses.near(l, g.plinthAt(i, j), 1) } && g.glowing.any { (i, j) -> AbandonedBosses.near(l, g.tomb(i, j)!!.location, 2) } } ?: return@withGrave
+            put(p to beside, q to d.at(7, 0))
+            p.skills.setStaticLevel(Skills.HITPOINTS, 99); val had = ps.map { dealt(it, g) }
+            assertTrue(p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC))
+            g.till("out") { it.phase == Gravecreeper.Phase.FIGHTS }
+            TestUtils.advanceTicks(1, false)
+            val hit = dealt(p, g) - had[0]
+            assertTrue(hit in 1..10, "through prayer: $hit"); near++
+            assertEquals(had[1], dealt(q, g), "the way in is safe")
+            assertTrue(p.prayer.active.isNotEmpty(), "a burst puts no prayer out")
+            // the pool, long after
+            TestUtils.advanceTicks(60, false)
+            val (i, j) = g.pools.first(); put(r to g.plinthAt(i, j).let { it }); val before = dealt(r, g); r.skills.prayerPoints = 99.0
+            TestUtils.advanceTicks(20, false)
+            assertTrue(dealt(r, g) - before in 10..11 * g.most); assertTrue(r.skills.prayerPoints <= 99 - 18.0, "${r.skills.prayerPoints}"); burns++
+            assertTrue(Dg.loc601(g.plinth(i, j)!!.id)!! > 0)
+        }
+        println("grave bursts $near"); assertTrue(near >= 8 && near == burns, "$near")
+    }
+
+    @Test fun a_hit_on_the_gravecreeper_gives_double_experience() = withGrave("xp") { ps, _, g ->
+        val p = ps[0]; g.quiet(); val got = HashMap<CombatStyle, ArrayList<Double>>()
+        for (style in listOf(CombatStyle.MELEE, CombatStyle.RANGE)) for ((foe, times) in listOf(g.npc to 2, core.game.node.entity.npc.NPC(1, p.location) to 1)) {
+            p.properties.attackStyle = core.game.node.entity.combat.equipment.WeaponInterface.AttackStyle(if (style == CombatStyle.MELEE) core.game.node.entity.combat.equipment.WeaponInterface.STYLE_AGGRESSIVE else core.game.node.entity.combat.equipment.WeaponInterface.STYLE_RANGE_ACCURATE, 0)
+            p.skills.setStaticLevel(Skills.STRENGTH, 50); p.skills.setStaticLevel(Skills.RANGE, 50)
+            val of = if (style == CombatStyle.MELEE) Skills.STRENGTH else Skills.RANGE
+            val s = BattleState(p, foe).apply { this.style = style; estimatedHit = 10 }
+            val had = p.skills.getExperience(of)
+            core.game.node.entity.combat.CombatSwingHandler.EXPERIENCE_MOD = 4.0
+            style.swingHandler.addExperience(p, foe, s)
+            got.getOrPut(style) { ArrayList() } += (p.skills.getExperience(of) - had) / times
+        }
+        for ((style, l) in got) { assertTrue(l[1] > 0); assertEquals(l[1], l[0], 0.2, "$style, twice as much as from another") }
+        // a spell's share the core leaves out
+        val s = BattleState(p, g.npc).apply { style = CombatStyle.MAGIC; spell = core.game.node.entity.player.link.SpellBookManager.SpellBook.MODERN.getSpell(1) as? core.game.node.entity.combat.spell.CombatSpell ?: content.skill.magic.BindSpell(); estimatedHit = 3 }
+        core.game.node.entity.combat.CombatSwingHandler.EXPERIENCE_MOD = 4.0
+        g.hit(s)
+        assertEquals(8.0, core.game.node.entity.combat.CombatSwingHandler.EXPERIENCE_MOD)
+        core.game.node.entity.combat.CombatSwingHandler.EXPERIENCE_MOD = 4.0
+    }
+
+    @Test fun the_gravecreeper_s_numbers_animations_and_words() {
+        val steps = listOf(532, 533) + (11708..11720)
+        val all = steps.map { core.game.node.entity.npc.NPC.create(Dg.npc634(it), core.game.world.map.Location.create(3200, 3200, 0)).also { n -> n.initConfig() } }
+        val lp = all.map { it.skills.maximumLifepoints }
+        assertEquals(listOf(250, 320), lp.take(2), "2,500 of 2011's at level 150, 3,200 at 174"); assertEquals(lp.sorted(), lp)
+        val most = all.map { Gravecreeper.most(it.definition.combatLevel) }
+        assertEquals(listOf(15, 15), most.take(2)); assertEquals(32, Gravecreeper.most(553)); assertEquals(most.sorted(), most)
+        for (n in all) {
+            assertEquals(4, n.properties.attackSpeed)
+            val b = n.properties.bonuses
+            assertTrue(b[8] < b[6] && b[6] < b[7] && b[7] < b[5] && b[5] < b[9], "weakest to magic, then slashes")
+            for ((a, x) in listOf(n.properties.defenceAnimation to 14501, n.properties.deathAnimation to 14500, n.properties.attackAnimation to 14503)) assertEquals(Dg.seq(x), a.id)
+        }
+        for ((a, ticks) in listOf(14503 to 2, 14504 to 1, 14506 to 6, 14507 to 2, 14509 to 2, 14451 to 3, 14508 to 2, 14510 to 2, 14511 to 2))
+            assertEquals(ticks, core.cache.def.impl.AnimationDefinition.forId(Dg.seq(a)).cycles.let { Math.round(it / 30.0).toInt() }, "animation $a's ticks")
+        for (g in listOf(133, 175, 301, 2320, 2750, 2751, 2752, 2753)) assertTrue(Dg.spot(g) > 0, "spot $g")
+        for (x in listOf(9685, 9686, 9691, 9692, 9693, 9696, 9697, 9701)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(x, 0), "sound $x")
+        assertEquals(9685, MonsterSounds.attack("Gravecreeper", CombatStyle.RANGE)!!.id)
+        assertTrue(MonsterSounds.voiced(Bosses.anim(14503))); assertFalse(MonsterSounds.voiced(Bosses.anim(14504)))
+        withGrave("words") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.contains("If you don't bless these chosen graves before he rises again")) }
     }
 
     @Test fun the_gravecreeper_follows_the_floor_from_his_lowest_step() {
