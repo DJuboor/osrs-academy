@@ -1547,6 +1547,22 @@ def test_the_staff_page_is_served_and_its_actions_carry_the_sign_in_cookie(base)
     assert ask(base + "/api/admin/nothing", b"{}")[0] == 404
 
 
+def test_a_passkey_signs_in_to_the_staff_portal_without_a_sign_in_before(base):
+    # Given an account home that takes the passkey
+    world = World({"http://express/api/staff/passkey_ask": (200, {"ok": True, "challenge": "abc", "host": "example.org"}),
+                   "http://express/api/staff/passkey_login": (200, {"ok": True, "name": "boss", "session": "d" * 64})})
+    serve.Handler.site = serve.Site({**CONFIG, "site": "https://example.org"}, token="s3cret", fetch=world)
+    # When a visitor with no sign-in asks and answers, Then the world is told this site's own address, whatever the page says
+    assert ask(base + "/api/admin/passkey_ask", json.dumps({"site": "https://evil.example"}).encode())[0] == 200
+    assert world.calls[-1][2]["site"] == "https://example.org"
+    status, headers, body = ask(base + "/api/admin/passkey_login", json.dumps({"id": "i" * 400, "client": "c", "data": "d", "signature": "s"}).encode())
+    assert status == 200 and world.calls[-1][2]["id"] == "i" * 400
+    # And the sign-in is a cookie no script reads, never in the answer
+    assert b"d" * 64 not in body and "ra_session=" + "d" * 64 in str(headers) and "HttpOnly" in str(headers)
+    # And every other action still needs the sign-in
+    assert ask(base + "/api/admin/passkey_begin", b"{}")[0] == 401
+
+
 def test_the_way_to_the_staff_portal_is_shown_to_a_staff_sign_in_only(base):
     # Given the account home saying whose sign-in is staff's: an owner's, a moderator's that still owes its two-factor code, a player's
     asked = []

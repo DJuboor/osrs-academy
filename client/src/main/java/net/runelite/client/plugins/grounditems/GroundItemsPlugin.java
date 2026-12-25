@@ -677,6 +677,11 @@ public class GroundItemsPlugin extends Plugin
 		return (long) itemManager.getSmugglerPrice(item.getItemId()) * item.getQuantity();
 	}
 
+	int dungeonTier(GroundItem item)
+	{
+		return itemManager.getDungeonTier(item.getItemId());
+	}
+
 	private long getValue(GroundItem item)
 	{
 		if (rt4.AcademyDungeonKeys.onFloor())

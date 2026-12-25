@@ -293,6 +293,7 @@ object Agents {
 class AgentLayer : TickListener, StartupListener {
     override fun tick() = Agents.tick()
     override fun startup() {
+        if (!platform.rl.Lockstep.on) Restart.expect()
         if (!platform.relay.Crossing.coming) Mcp.start() // else once the server before this one gives its port up
         // the knowledge store (22 MB of JSON) is parsed on a thread of its own once the world ticks, not by whichever
         // call first needs it: that was the game thread when the first caller was observe or the roster

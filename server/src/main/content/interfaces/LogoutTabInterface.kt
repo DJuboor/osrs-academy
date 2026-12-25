@@ -23,6 +23,7 @@ class LogoutTabInterface : InterfaceListener {
                     }
 
                     else -> {
+                        platform.live.Handover.leaving(player)
                         Repository.disconnectionQueue.add(player)
                         true
                     }

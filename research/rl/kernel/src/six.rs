@@ -92,7 +92,7 @@ use crate::stage::hitpoints;
 pub use crate::stage::Mark;
 
 /// The arrivals west and east of the rift (Fight.join's by turns), the portal on the rift (its 3x3's south-west) and the
-/// row it lands one on.
+/// row it is entered from and lands one on, at either side's landing.
 const ARRIVE: [(i32, i32); 2] = [(33, 30), (52, 30)];
 const PORTAL: (i32, i32) = (41, 30);
 const PORTAL_Y: i32 = 31;
@@ -154,14 +154,13 @@ pub struct State {
     tasks: Vec<(i32, Task)>,
     pub over: bool,
     /// the fight's players as they came in (Fight.players), the instance's opening tick, the brothers risen
-    /// (Fight.started), the chest standing (the six down), the portal clicked by each player
+    /// (Fight.started), the chest standing (the six down)
     pub order: Vec<usize>,
     /// the seats that died in this instance (Team.Room.fallen)
     pub fallen: Vec<usize>,
     pub started: i32,
     pub risen: bool,
     pub chest: bool,
-    portal: [bool; crate::pvm::PARTY],
 }
 
 pub struct Six;
@@ -519,7 +518,6 @@ impl Six {
             Self::end(f, s);
             return;
         }
-        Self::crossings(f, s);
         let mut j = 0;
         while j < s.tasks.len() {
             if s.tasks[j].0 <= now {
@@ -784,6 +782,13 @@ impl Lair for Six {
         Some(&LAIR)
     }
 
+    /// The portal entered from its side's landing: a teleport to the other side's, which lands at the player's own tick, after
+    /// the fight's (a spell or a spin that lands in between finds the player where it stood).
+    fn arrived(&self, f: &mut Fight) {
+        let dy = if state(f).is_some_and(|s| f.tick < s.realm_ends) { REALM_DY } else { 0 };
+        f.p.teleport = Some((if west_of(f.p.w.at()) { EAST_LANDING } else { WEST_LANDING }, PORTAL_Y + dy));
+    }
+
     /// A brother's death sequence over: gone until he rises again.
     fn died(&self, f: &mut Fight, k: usize) {
         f.mobs[k].gone = true;
@@ -825,7 +830,6 @@ pub fn leave(f: &mut Fight, i: usize) {
     let mut b = take(f);
     let s = b.downcast_mut::<State>().unwrap();
     s.order.retain(|&j| j != i);
-    s.portal[i] = false;
     if s.pinned == Some(i) {
         s.pinned = None;
     }
@@ -849,25 +853,6 @@ impl Six {
             f.mobs[k].gone = true;
         }
         s.hazards.clear();
-    }
-
-    /// The portal's crossings clicked: a player beside it goes through to the other side's landing.
-    fn crossings(f: &mut Fight, s: &mut State) {
-        let dy = if f.tick < s.realm_ends { REALM_DY } else { 0 };
-        for i in s.order.clone() {
-            if !s.portal[i] {
-                continue;
-            }
-            let at = f.player(i).w.at();
-            if f.player(i).dead {
-                s.portal[i] = false;
-            } else if at.0 >= PORTAL.0 - 2 && at.0 <= PORTAL.0 + 4 && at.1 - dy >= PORTAL.1 - 2 && at.1 - dy <= PORTAL.1 + 4 {
-                s.portal[i] = false;
-                f.focus(i);
-                f.p.w = crate::path::Walker::new(if west_of(at) { EAST_LANDING } else { WEST_LANDING }, PORTAL_Y + dy);
-                f.p.stop_combat();
-            }
-        }
     }
 }
 
@@ -1011,18 +996,16 @@ impl crate::stage::Stage for Six {
             _ => None,
         }
     }
-    /// The portal: a click, the player walks to it and goes through.
+    /// The portal: a click, the player walks to its side's landing and goes through from there ([Lair::arrived]).
     fn click(&self, f: &mut Fight, m: i32) -> bool {
         if m != 4 {
             return false;
         }
-        let me = f.me;
-        let Some(s) = f.ext.as_mut().and_then(|b| b.downcast_mut::<State>()) else { return false };
+        let Some(s) = state(f) else { return false };
         let dy = if f.tick < s.realm_ends { REALM_DY } else { 0 };
-        s.portal[me] = true;
         let west = west_of(f.p.w.at());
         f.p.stop_combat();
-        f.packets.push(crate::pvm::Packet::Walk(if west { WEST_LANDING } else { EAST_LANDING }, PORTAL_Y + dy));
+        f.packets.push(crate::pvm::Packet::Click(if west { WEST_LANDING } else { EAST_LANDING }, PORTAL_Y + dy));
         true
     }
 }
@@ -1218,6 +1201,41 @@ mod tests {
         }
         assert!(seen > max / 2, "the swing as rolled at the handler's max and halved, before his own: at most {seen}");
         assert!(top > max / 2 && top <= max, "his max doubled in the realm and halved by protect from melee: at most {top}");
+    }
+
+    /// The portal's Enter (RiseOfTheSix.Listeners): worked from the landing on the player's side, whatever tile near it the
+    /// player clicks from, and a teleport, which lands at the player's own tick: a mark that lands in that tick's fight
+    /// still hits it.
+    #[test]
+    fn the_portal_is_entered_from_the_landing_and_crossed_at_the_players_own_tick() {
+        let open = |at: (i32, i32)| {
+            let mut f = Fight::new(&LAIR, 6, 0, Cfg::default());
+            f.party(1);
+            f.focus(0);
+            f.begin();
+            begin(&mut f);
+            join(&mut f, 0);
+            f.p.w = crate::path::Walker::new(at.0, at.1);
+            assert!(crate::stage::Stage::click(&LAIR, &mut f, 4));
+            f
+        };
+        // from beside the landing: the walk there first, then through
+        let mut f = open((39, PORTAL_Y - 2));
+        f.world_tick();
+        assert!(west_of(f.p.w.at()), "through the portal from {:?}, not its landing", f.p.w.at());
+        for _ in 0..3 {
+            f.world_tick();
+        }
+        assert_eq!(f.p.w.at(), (EAST_LANDING, PORTAL_Y), "through from the landing");
+        // from the landing, as a mark lands on it
+        let mut f = open((WEST_LANDING, PORTAL_Y));
+        let (hp, at) = (f.p.hp, f.tick);
+        let mut b = take(&mut f);
+        b.downcast_mut::<State>().unwrap().hazards.push(Hazard { by: 0, tiles: vec![(WEST_LANDING, PORTAL_Y)], at, until: 0, lo: 20, max: 20, radius: 0, leap: None, falls: false });
+        f.ext = Some(b);
+        f.world_tick();
+        assert_eq!(hp - f.p.hp, 20, "the mark that lands as the player goes through");
+        assert_eq!(f.p.w.at(), (EAST_LANDING, PORTAL_Y), "across by the tick's end");
     }
 
     /// RiseOfTheSix.Fight.west: an instance opens on the sides of the game day its clock reads, and a lockstep world's

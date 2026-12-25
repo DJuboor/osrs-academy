@@ -1,8 +1,7 @@
-{{Academy note|A sack that holds grimy herbs in one inventory slot. Grimy herbs you pick up go straight into it. Later tiers hold 100 of each herb, add Herblore's secondary ingredients, and at the top take herbs and secondaries straight from your kills' drops. You unlock it with Slayer or skilling points.}}
-The '''herb sack''' is a container for grimy herbs, and later for secondary ingredients too.
+The '''herb sack''' holds all your grimy herbs in one inventory slot. Later tiers also hold the other ingredients for potions, and pick up what your kills drop. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the sack in your inventory. The sack is untradeable, and its tier belongs to your account.
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the sack in your inventory. The sack is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds

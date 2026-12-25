@@ -731,7 +731,7 @@ public class LoginManager {
 		} else {
 			client.setGameState(25);
 		}
-		if (!AcademyRejoin.covering()) {
+		if (!AcademyRejoin.covering() && !moving()) {
 			Fonts.drawTextOnScreen(true, LocalizedText.LOADING);
 		}
 		@Pc(53) int prevOriginY = Camera.originY;
@@ -904,6 +904,16 @@ public class LoginManager {
 		}
 	}
 
+	/** When the player, in the game, came to the edge of the area the client had built, or was moved out of it; 0: not so. */
+	static long movedAt = 0L;
+	/** How long a new area may take before the loading box is shown over the last picture of the old one. */
+	private static final long QUIET_LOAD_MS = 1500L;
+
+	/** Whether the next area is being built and the wait is still too short to speak of. */
+	static boolean moving() {
+		return client.gameState == 25 && movedAt != 0L && MonotonicClock.currentTimeMillis() - movedAt < QUIET_LOAD_MS;
+	}
+
 	@OriginalMember(owner = "client!gd", name = "c", descriptor = "(I)V")
 	public static void rebuildMap() {
 		ClientProt.ping(false);
@@ -1001,12 +1011,14 @@ public class LoginManager {
 			return;
 		}
 
-		if (loadingScreenState != 0 && !AcademyRejoin.covering()) {
+		if (loadingScreenState != 0 && !AcademyRejoin.covering() && !moving()) {
 			Fonts.drawTextOnScreen(true, JagString.concatenate(new JagString[]{LocalizedText.LOADING, COMPLETE_PERCENT}));
 		}
 
 		client.audioLoop();
-		client.unload();
+		if (glModelsInvalidated) {
+			client.unload(); // academy: after a graphics setting only; each area's models, textures, icons and scripts were all made again
+		}
 		@Pc(420) boolean hasUnderWaterMap = false;
 		@Pc(427) int i;
 		if (GlRenderer.enabled && Preferences.highWaterDetail) {
@@ -1070,7 +1082,6 @@ public class LoginManager {
 			}
 			readDynamicLocs(false);
 		}
-		client.unload();
 		ClientProt.ping(true);
 		SceneGraph.buildScene(PathFinder.collisionMaps, false);
 		if (GlRenderer.enabled) {
@@ -1102,7 +1113,6 @@ public class LoginManager {
 				ClientProt.ping(true);
 				readDynamicLocs(true);
 			}
-			client.unload();
 			ClientProt.ping(true);
 			SceneGraph.buildScene(PathFinder.collisionMaps, true);
 			ClientProt.ping(true);
@@ -1124,7 +1134,7 @@ public class LoginManager {
 		ScriptRunner.updateRoofRemovalMode();
 		client.audioLoop();
 		ChangeLocRequest.flush();
-		client.unload();
+		client.discardUnpacked();
 		glModelsInvalidated = false;
 		if (GameShell.frame != null && Protocol.socket != null && client.gameState == 25) {
 			Protocol.outboundBuffer.p1isaac(20);

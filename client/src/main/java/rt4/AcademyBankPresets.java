@@ -583,13 +583,15 @@ public final class AcademyBankPresets {
 	// the Slayer helmet, (e), (charged) and (ring) (SlayerItems.HELMETS, SlayerHelmetRing.HELM); the Skilling master's cape
 	private static final int[] SLAYER_HELMETS = {13263, 14636, 14637, 14669};
 	private static final int SKILLING_MASTER_CAPE = 14702;
+	/** Zulrah's blowpipe, trident and three serpentine helms, and the dragonfire shield: each charged, then empty. */
+	private static final int[][] CHARGED_AND_EMPTY = {{15703, 15702}, {15705, 15706}, {15709, 15708}, {15724, 15723}, {15726, 15725}, {11283, 11284}};
 
 	/**
 	 * The obj standing for [obj]'s family, its own if it has none, as the world's content.items.ItemFamily: every Max cape
 	 * colour and the Fire max cape (the red one), every Max hood (the red one's), a skillcape and its trimmed one (the
 	 * untrimmed), the Slayer helmets (the plain one), the Skilling master's cape and its trimmed one, a Barrows piece's
 	 * degrade states (its repaired obj) and the crystal bow's and shield's charges (their new ones; from
-	 * BarrowsEquipment and CrystalEquipmentRegister). AcademyBankPresetsTest lists ItemFamily's ids.
+	 * BarrowsEquipment and CrystalEquipmentRegister), and what is held charged or empty (the charged one). AcademyBankPresetsTest lists ItemFamily's ids.
 	 */
 	static int family(int obj) {
 		for (int cape : MAX_CAPES) {
@@ -609,6 +611,11 @@ public final class AcademyBankPresets {
 		}
 		if (obj == SKILLING_MASTER_CAPE + 1) {
 			return SKILLING_MASTER_CAPE;
+		}
+		for (int[] pair : CHARGED_AND_EMPTY) {
+			if (obj == pair[1]) {
+				return pair[0];
+			}
 		}
 		int d = obj - BARROWS_DEGRADED;
 		if (d >= 0 && d < BARROWS.length * 6 && d % 6 < 5) {

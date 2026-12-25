@@ -93,6 +93,7 @@ object ZulAndra {
                 else sendMessage(player, "The chest is for those who have offered themselves to Zulrah.")
                 true
             }
+            on(Zulrah.EXIT_SCROLL, IntType.SCENERY, "teleport") { player, _ -> teleport(player, SHORE, TeleportManager.TeleportType.NORMAL); true }
             on(ZulrahItems.ZUL_ANDRA_TELEPORT, IntType.ITEM, "teleport") { player, node ->
                 if (removeItem(player, Item(ZulrahItems.ZUL_ANDRA_TELEPORT, 1)) && !teleport(player, SHORE, TeleportManager.TeleportType.NORMAL)) {
                     addItem(player, ZulrahItems.ZUL_ANDRA_TELEPORT)

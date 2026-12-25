@@ -234,6 +234,7 @@ object Live {
             if (!Access.requireLogin(ex, name)) return
             return ClientSettings.handle(ex, name)
         }
+        if (ex.requestURI.path == "/api/player/updates") return Updates.handle(ex, name)
         val view: (core.game.node.entity.player.Player) -> Map<String, Any?> = when (ex.requestURI.path) {
             "/api/player/panel" -> Views::panel
             "/api/player/bank" -> Views::bank

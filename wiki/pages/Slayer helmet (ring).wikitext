@@ -1,5 +1,4 @@
-{{Academy note|A [[Slayer helmet]] with a [[Ring of slaying]] set in it. It is the helmet in every way (stats, protection, the bonus on task) and also has the ring's teleports, holding up to 100 charges. Make it by using a ring of slaying on a plain slayer helmet.}}
-The '''slayer helmet (ring)''' is a plain [[Slayer helmet]] with a [[Ring of slaying]] set into it.
+The '''slayer helmet (ring)''' is a [[Slayer helmet]] with a [[Ring of slaying]] set in it. It does everything the helmet does, and teleports you like the ring, with up to 100 charges.
 
 == Making it ==
 Use a ring of slaying, at any charge, on a plain slayer helmet. The ring is used up and the helmet keeps its charges. Only the plain helmet takes a ring: the (e) and charged helmets don't.
@@ -15,12 +14,12 @@ A [[Slayer ring (eternal)]] also fits a plain helmet, including one inside a hoo
 
 == Options ==
 Worn, the options are listed directly; in the backpack, the places are under '''Teleport >'''.
-* '''Check''' and '''Get new task''', as the [[Enchanted gem]]'s: your task, kills left and master, or a new task (cancelling the current one costs 30 Slayer points).
+* '''Check''' and '''Get new task''', as the [[Enchanted gem]]'s: your task, kills left and master, or a new task (cancelling the current one costs {{World|point_price|30}} Slayer points).
 * '''Teleport > Task master''': to the master who gave your task (Sumona if you've never had one). It uses no charge but has the 10-minute cooldown shared with the [[Eternal gem]]'s teleport, unless you have an eternal gem set (then it has none). '''Remove gem''' appears while one is set.
 * '''Teleport > Slayer Tower''', '''Fremennik Dungeon''' (the Rellekka Slayer caves) and '''Tarn's Lair''' (needs [[Haunted Mine]]): the ring's places, one charge each with an ordinary ring. The ring's teleport rules apply, including the Wilderness limit of level 30.
 
 == Wearing it ==
-The same as the [[Slayer helmet]]: Defence 10 and [[Smoking Kills]]. This world doesn't have that quest, so it counts as done once you meet its own requirements: [[The Restless Ghost]], [[Gertrude's Cat]] (for Icthlarin's Little Helper, which isn't in this world either), Crafting 25 and Slayer 35.
+The same as the [[Slayer helmet]]: Defence 10 and [[Smoking Kills]].
 
 You can also fit it into a skillcape hood or a Max hood. The hood keeps the ring and its charges and has the same options. '''Remove helmet''' gives the helmet back with its ring.
 

@@ -35,6 +35,31 @@ class ZulrahTest {
         }
     }
 
+    @Test fun theChestIsReachedFromInsideItsHut() {
+        val at = core.game.world.map.Location.create(2196, 3052, 0)
+        val chest = (-3..3).flatMap { x -> (-3..3).map { y -> at.transform(x, y, 0) } }
+            .firstNotNullOf { core.game.world.map.RegionManager.getObject(it)?.takeIf { s -> s.id == ZulAndra.CHEST } }
+        TestUtils.getMockPlayer("zul-chest").use { p ->
+            p.location = at
+            val path = core.game.world.map.path.Pathfinder.find(p, chest)
+            Assertions.assertTrue(path.isSuccessful && !path.isMoveNear, "chest ${chest.location} turned ${chest.rotation}")
+        }
+    }
+
+    @Test fun theItemsThisWorldAddsAreNotedAndTheirTeleportsStack() {
+        val def = { id: Int -> core.cache.def.impl.ItemDefinition.forId(id) }
+        for (id in 15710..15717) { // the anti-venoms
+            val note = def(def(id).noteId)
+            Assertions.assertTrue(note.isStackable && !note.isUnnoted && note.isTradeable && note.noteId == id && note.name == def(id).name, "$id's note")
+        }
+        TestUtils.getMockPlayer("antivenom-notes").use { p ->
+            p.bank.add(Item(15714, 101))
+            Assertions.assertEquals(101, Item(15714, 101).let { p.inventory.add(Item(it.noteChange, it.amount)); p.inventory.getAmount(def(15714).noteId) })
+            Assertions.assertEquals(27, p.inventory.freeSlots())
+        }
+        for (id in listOf(15664, 15720)) Assertions.assertTrue(def(id).isStackable, def(id).name) // Trollheim's tablet, Zul-Andra's scroll
+    }
+
     @Test fun theFourRotationsHaveOsrssPhases() {
         Assertions.assertEquals(listOf(11, 11, 12, 13), ZulrahRotation.ROTATIONS.map { it.size })
         for (r in ZulrahRotation.ROTATIONS) {
@@ -466,6 +491,14 @@ class ZulrahTest {
                 Assertions.assertEquals(1, Zulrah.killCount(p), "hp=${fight.zulrah?.skills?.lifepoints} phase=${fight.phase} bolts=${p.equipment.getNew(EquipmentContainer.SLOT_ARROWS).amount}")
                 Assertions.assertTrue(fight.snakelings.isEmpty() && fight.clouds.isEmpty())
                 Assertions.assertTrue(view.found.isEmpty(), view.found.values.take(4).toString())
+                // the scroll beside the player takes them back to the village
+                ZulAndra.Listener().defineListeners()
+                val scroll = (-1..1).flatMap { x -> (-1..1).map { y -> p.location.transform(x, y, 0) } }
+                    .firstNotNullOf { core.game.world.map.RegionManager.getObject(it)?.takeIf { s -> s.id == Zulrah.EXIT_SCROLL } }
+                TestUtils.simulateInteraction(p, scroll, scroll.definition.options.indexOf("Teleport"))
+                TestUtils.advanceTicks(12, false)
+                Assertions.assertEquals(ZulAndra.SHORE, p.location)
+                Assertions.assertNull(core.game.world.map.RegionManager.getObject(scroll.location)?.takeIf { it.id == Zulrah.EXIT_SCROLL })
             } finally {
                 fight.end()
             }

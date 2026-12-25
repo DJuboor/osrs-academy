@@ -17,6 +17,10 @@
 #   world and CLIENT=1 ships the client all the same; PARITY=0 skips the kernel and engine check.
 # A research image (rl, agents) whose folder moved since deploy/published.json's pin is published from main first and
 #   its pin committed (config.py stale; deploy/publish.sh), so the services never run an older fight.json or model.
+# --prepare: what a ship of main makes from the commit alone, made ahead and touching no world: the server's and the
+#   services' images, the signed and notarized client, the browser client and the Bench's check, side by side. `just ship` finds each by what it
+#   was made from and checks it; what is missing, half made or of other content it makes itself, as without a preparation. Nothing is
+#   released, placed, pushed to main or posted. One ship or preparation at a time (the lock in the repository's .git).
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
@@ -28,14 +32,15 @@
 #   ship's version (deploy/host/discord.py: headline, sections, picture; NOTES_PING=1 tells the Update pings role). The ship summary is the default.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-line=""; required=false; force=false; dev=false; help=false; relay=false
+line=""; required=false; force=false; dev=false; help=false; relay=false; prepare=false
 usage='usage: just ship "<what changed>" [--client-required] [--force] [--relay]   main on the public host
+       just ship --prepare                                     what the next ship of main needs, made ahead
        just ship --dev [--relay]                               this tree'"'"'s commit on the dev world only
        just ship --help                                        the plan, nothing shipped'
 [ $# -gt 0 ] || { echo "$usage"; exit 2; }   # bare: never a ship
 for a in "$@"; do case "$a" in
-  --client-required) required=true ;; --force) force=true ;; --dev) dev=true ;; --relay) relay=true ;; -h|--help) help=true ;;
-  -*) echo "ship: unknown flag $a$(python3 deploy/near.py "$a" --dev --client-required --force --relay --help)"; echo "$usage"; exit 2 ;;
+  --client-required) required=true ;; --force) force=true ;; --dev) dev=true ;; --relay) relay=true ;; --prepare) prepare=true ;; -h|--help) help=true ;;
+  -*) echo "ship: unknown flag $a$(python3 deploy/near.py "$a" --dev --client-required --force --relay --prepare --help)"; echo "$usage"; exit 2 ;;
   *) [ -z "$line" ] || { echo "ship: one line, quoted: what shipped"; exit 2; }; line=$a ;;
 esac; done
 cfg() { uv run -q --script deploy/config.py "$@"; }
@@ -48,6 +53,14 @@ host=$(cfg get host); data=$(cfg get data_dir)
 devs=$(cfg get dev_worlds); players=$(cfg get player_worlds)
 if [ "$dev" = true ]; then ref=HEAD tree=$PWD
 else ref=main tree=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.worktrees/aws; fi
+# one at a time: ships and preparations share the public tree and its client/target; one that waited takes main as it is then
+if [ "$dev$help" = falsefalse ] && [ -z "${SHIP_LOCKED:-}" ]; then
+  lock=$(git rev-parse --path-format=absolute --git-common-dir)/ship.lock; export SHIP_LOCKED=1
+  # (flock -o: a shared ssh connection that outlives the ship must not keep the lock)
+  if [ -x /usr/bin/lockf ]; then try="/usr/bin/lockf -s -k -t 0" hold="/usr/bin/lockf -k"; else try="flock -n" hold="flock -o"; fi
+  $try "$lock" true || echo "ship: another ship or preparation is under way: waiting for it"
+  exec $hold "$lock" "$PWD/deploy/ship/ship.sh" "$@"
+fi
 # the commit, fixed at the start: the dev world, the players' worlds and the services run the image the dev world booted
 export SHA=${SHA:-$(git rev-parse --short "$ref")}   # the outer run's, in the public tree
 # one ssh connection a host, shared by the ship's calls (as deploy/stack.sh's)
@@ -126,7 +139,7 @@ plan() {
     for n in rl agents; do why=$(cfg stale "$n" main); [ -z "$why" ] || echo "  images: $n published from main first and its pin committed ($why)"; done
     echo "  services: those whose images moved rebuilt and restarted (stack.sh up services says which); pushes main"; fi
 }
-if [ "$help" = true ]; then sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
+if [ "$help" = true ]; then sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
 # a world onto this build: `standby <world>` starts its next server beside it (deploy/stack.sh standby: the static part of a
 # boot, held), one world after another so each sees the memory the last took; `restart <world> [wait command...]`, once the
 # wait has run (the update's countdown: the world saved), sets the standby going in the old server's place (stack.sh go),
@@ -163,13 +176,13 @@ if [ "$dev" = true ]; then
   for w in $devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
   echo "shipped $SHA to $devs${line:+: $line}"; exit 0
 fi
-[ -n "$line" ] || { echo "ship: one line: what shipped (just ship \"...\"; --help)"; exit 2; }
+[ -n "$line" ] || [ "$prepare" = true ] || { echo "ship: one line: what shipped (just ship \"...\"; --help)"; exit 2; }
 [ -n "$players" ] || { echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"; exit 1; }
 # the public ship runs from its own tree at main's commit: this script re-run there
 if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
   # what was merged on GitHub (a maintainer's merge) first: main fast-forwarded to origin's, once its authors are checked:
   # the scripts run from here on are its own
-  if git remote get-url origin >/dev/null 2>&1 && git fetch -q origin main && ! git merge-base --is-ancestor origin/main main; then
+  if [ "$prepare" = false ] && git remote get-url origin >/dev/null 2>&1 && git fetch -q origin main && ! git merge-base --is-ancestor origin/main main; then
     authors origin/main
     if git merge-base --is-ancestor main origin/main && [ "$(git symbolic-ref -q --short HEAD)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
       git merge -q --ff-only origin/main && echo "ship: main fast-forwarded to GitHub's ($(git rev-parse --short main))"
@@ -179,6 +192,7 @@ if [ "$(pwd -P)" != "$(cd "$tree" 2>/dev/null && pwd -P)" ]; then
   # a research image behind main's folder is published from main and pinned first: the ship then runs main with that pin
   for n in rl agents; do
     why=$(cfg stale "$n" main); [ -n "$why" ] || continue
+    [ "$prepare" = false ] || { echo "ship: the $n image is behind main ($why): the ship pins it in a commit of its own, so nothing made now would be its: just research publish $n and commit deploy/published.json first"; exit 1; }
     [ "$(git rev-parse HEAD)" = "$(git rev-parse main)" ] || { echo "ship: the $n image is behind main ($why): ship from main's checkout, which publishes it"; exit 1; }
     echo "ship: the $n image is behind main ($why): publishing it"
     deploy/publish.sh "$n"
@@ -198,25 +212,10 @@ if [ -n "$why_client" ]; then
   signkey=$(cfg get client_signing_key); signkey="${signkey/#\~/$HOME}"
   [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
 fi
-authors "$SHA"
-# the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
-# restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
 . deploy/ship/parity-paths.sh
-if [ "${PARITY:-}" = 0 ]; then echo "ship: PARITY=0: the kernel and engine check is skipped"
-elif [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(parity_moved "$last" "$SHA")" ]; then
-  deploy/ship/parity.sh --remembered || { echo "ship: the Bench's fights differ in the kernel and on the engine (deploy/ship/parity.sh): fix them first"; exit 1; }
-fi
-for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
-# the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
-# built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this
-# ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, --client-required),
-# naming the client the worlds serve: this one, or the last shipped one when client/ did not move.
-# Before the players' worlds restart, so they come back serving them; after them where the game cache moved too: a client that
-# plays on through a move between servers has the old cache until it is replaced by one that starts on the new server.
-client=$lastclient released=""
-s=$data/client-ship   # each host's copy of the client's files, which its worlds and the proxy take theirs from
-if [ -n "$why_client" ]; then
-  jar=client/target/client-1.0.0.jar
+# this commit's client jar in client/target, built unless the one there is it
+jar=client/target/client-1.0.0.jar
+make_jar() {
   # with a Developer ID named (mac_sign_id) the jar's Mac libraries are signed in the build, which Apple's notary asks of the
   # Mac app; a jar built without them is built again
   sid=$(cfg get mac_sign_id)
@@ -231,6 +230,65 @@ if [ -n "$why_client" ]; then
     || ! unzip -p "$jar" academy-stamp.txt >/dev/null 2>&1 || { [ -n "$sid" ] && ! natives_signed; }; then
     MAC_SIGN_ID="$sid" just client build >/dev/null
   fi
+}
+# client/target/friends/made: what the zips there were made from (their configuration), then the sums of the jar and each
+# zip. friends-zips empties the folder first, so zips half made or not notarized have none
+zips_key() { { cfg friends; cfg get brand; cfg get brand_file; cfg get client_icon; echo "$sid"; git rev-parse HEAD:client; } | shasum | cut -c1-40; }
+zips_ready() {
+  local m=client/target/friends/made
+  [ -s $m ] && [ "$(sed -n 1p $m)" = "$(zips_key)" ] && [ "$(grep -c '\.zip$' $m)" = "$(ls client/target/friends/*.zip | wc -l | tr -d ' ')" ] \
+    && sed 1d $m | shasum -a 256 -c --status -
+}
+make_zips() {
+  # the friends' zips around that same jar (client/justfile friends-zips; the JREs cached in client/target/jre), beside it
+  # on each world for GET /api/client/download/windows and /mac, each with its sha256 (<zip>.sha256) the download page shows;
+  # a failed zip never stops the ship
+  # the Mac app signed and notarized by Apple where config names the Developer ID (mac_sign_id), so it opens with no
+  # Gatekeeper warning; where that fails (Apple slow or refusing), the zips are made unsigned and the ship goes on
+  # those a preparation made and signed for this same jar and configuration are taken as they are, each file's sum checked
+  if zips_ready; then echo "the players' zips as prepared, the Mac app signed and notarized"
+  elif [ -n "$sid" ] && MAC_SIGN_ID="$sid" just client friends-zips >/dev/null; then
+    { zips_key; shasum -a 256 "$jar" client/target/friends/*.zip; } > client/target/friends/made.new && mv client/target/friends/made.new client/target/friends/made
+    echo "the Mac app signed and notarized"
+  else
+    [ -z "$sid" ] || echo "the Mac app was NOT notarized: its zip is unsigned this ship"
+    just client friends-zips >/dev/null || echo "the friends' zips were not made: just client friends-bundle"
+  fi
+}
+authors "$SHA"
+if [ "$prepare" = true ]; then
+  parts="" bad="" logs=${TMPDIR:-/tmp}
+  part() { local n=$1; shift; ( "$@" ) > "$logs/prepare-$n-$SHA.log" 2>&1 & parts="$parts $n:$!"; echo "ship: preparing $n ($logs/prepare-$n-$SHA.log)"; }
+  images() { [ -z "$go_devs$go_players" ] || deploy/stack.sh build; deploy/stack.sh images services ahead; }
+  clients() {   # (ifs, so that a failed build ends it)
+    if [ -n "$why_client" ]; then make_jar; make_zips; [ -z "$sid" ] || zips_ready; fi
+    if [ -n "$(cfg get web_play)" ]; then webclient/scripts/place.sh --local target/ahead; fi
+  }
+  server/tools/cache/build.sh   # every part reads it
+  [ -z "$last" ] || [ -z "$(parity_moved "$last" "$SHA")" ] || part parity deploy/ship/parity.sh --remembered
+  part images images
+  part clients clients
+  for p in $parts; do if wait "${p#*:}"; then echo "ship: ${p%%:*} ready"; else bad="$bad ${p%%:*}"; tail -n 5 "$logs/prepare-${p%%:*}-$SHA.log"; fi; done
+  [ -z "$bad" ] || { echo "ship: NOT ready:$bad (above); the ship makes or checks that itself"; exit 1; }
+  echo "ship: $SHA is prepared; no world was touched"; exit 0
+fi
+# the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
+# restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
+if [ "${PARITY:-}" = 0 ]; then echo "ship: PARITY=0: the kernel and engine check is skipped"
+elif [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(parity_moved "$last" "$SHA")" ]; then
+  deploy/ship/parity.sh --remembered || { echo "ship: the Bench's fights differ in the kernel and on the engine (deploy/ship/parity.sh): fix them first"; exit 1; }
+fi
+for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
+# the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
+# built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this
+# ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, the client's Updates list, --client-required),
+# naming the client the worlds serve: this one, or the last shipped one when client/ did not move.
+# Before the players' worlds restart, so they come back serving them; after them where the game cache moved too: a client that
+# plays on through a move between servers has the old cache until it is replaced by one that starts on the new server.
+client=$lastclient released=""
+s=$data/client-ship   # each host's copy of the client's files, which its worlds and the proxy take theirs from
+if [ -n "$why_client" ]; then
+  make_jar
   client=$(unzip -p "$jar" academy-build.txt | tr -d '[:space:]')
   # signed, by the key whose public half the jar carries (else the clients it reaches could not take the next one): config's
   # client_update_key where it names one (academy-update-key-config.txt), else the committed academy-update-key.txt
@@ -244,16 +302,7 @@ if [ -n "$why_client" ]; then
   openssl dgst -sha256 -sign "$signkey" "$jar" | openssl base64 -A > "$sig"
   printf '%s:%s' "$(unzip -p "$jar" academy-stamp.txt | tr -d '[:space:]')" "$(shasum -a 256 "$jar" | cut -d' ' -f1)" \
     | openssl dgst -sha256 -sign "$signkey" | openssl base64 -A > "$stampsig"
-  # the friends' zips around that same jar (client/justfile friends-zips; the JREs cached in client/target/jre), beside it
-  # on each world for GET /api/client/download/windows and /mac, each with its sha256 (<zip>.sha256) the download page shows;
-  # a failed zip never stops the ship
-  # the Mac app signed and notarized by Apple where config names the Developer ID (mac_sign_id), so it opens with no
-  # Gatekeeper warning; where that fails (Apple slow or refusing), the zips are made unsigned and the ship goes on
-  if [ -n "$sid" ] && MAC_SIGN_ID="$sid" just client friends-zips >/dev/null; then echo "the Mac app signed and notarized"
-  else
-    [ -z "$sid" ] || echo "the Mac app was NOT notarized: its zip is unsigned this ship"
-    just client friends-zips >/dev/null || echo "the friends' zips were not made: just client friends-bundle"
-  fi
+  make_zips
   zips=$(ls client/target/friends/*.zip 2>/dev/null || true)
   for z in $zips; do shasum -a 256 "$z" | cut -d' ' -f1 > "$z.sha256"; done
   # the build's files as the TLS proxy serves them (deploy/config.py caddyfile: https://<domain>/client/version.json and
@@ -289,9 +338,13 @@ if [ -n "$why_client" ]; then
   hs=$( { for w in $(cfg get worlds); do cfg host "$w"; done; [ -z "$(cfg get domain)" ] || echo "$host"; } | sort -u)
   for h in $hs; do stage "$h"; done
 fi
+# a ship's version is its tag, v<n>, one past the last; the same commit shipped again keeps its own
+lasttag=$(git tag --list 'v[0-9]*' --sort=-v:refname --no-contains "$SHA" | head -1)
+version=$(git tag --list 'v[0-9]*' --points-at "$SHA" | head -1); version=${version:-v$((${lasttag#v} + 1))}
 place_clients() {
-LINE="$line" CLIENT="$client" REQUIRED="$required" python3 -c 'import datetime, json, os; print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-  "sha": os.environ["SHA"], "line": os.environ["LINE"], "client": os.environ["CLIENT"], "required": os.environ["REQUIRED"] == "true"}))' | on "cat >> $data/ships.jsonl"
+LINE="$line" CLIENT="$client" REQUIRED="$required" VERSION="$version" NOTES="${NOTES:-}" python3 -c 'import datetime, json, os; print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+  "sha": os.environ["SHA"], "line": os.environ["LINE"], "client": os.environ["CLIENT"], "required": os.environ["REQUIRED"] == "true",
+  "version": os.environ["VERSION"].lstrip("v"), "notes": os.environ["NOTES"].splitlines()}))' | on "cat >> $data/ships.jsonl"
 for w in $(cfg get worlds); do
   wh=$(cfg host "$w") d=$data/$w/data/academy/client   # the world's own host (config.py host)
   on_at "$wh" "mkdir -p $d"
@@ -398,12 +451,9 @@ if git remote get-url origin >/dev/null 2>&1; then
   # the push closed each issue a commit names with "fixes #n": a report or a Check among them comes back as `verify`, for Beta
   if [ -n "$before" ]; then python3 deploy/issues/tests.py shipped "$before" "$SHA" || echo "the shipped fixes were not relabelled: python3 deploy/issues/tests.py shipped $before $SHA"; fi
 else echo "no remote: nothing pushed"; fi
-# a ship's version is its tag, v<n>, one past the last; the same commit shipped again keeps its own
-last=$(git tag --list 'v[0-9]*' --sort=-v:refname --no-contains "$SHA" | head -1)
-version=$(git tag --list 'v[0-9]*' --points-at "$SHA" | head -1); version=${version:-v$((${last#v} + 1))}
 git tag "$version" "$SHA" 2>/dev/null || true
 changes=""
-if [ -z "${unpushed-none}" ] && git push -q origin "$version"; then changes="https://github.com/$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')/compare/${last:-$version}...$version"; fi
+if [ -z "${unpushed-none}" ] && git push -q origin "$version"; then changes="https://github.com/$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')/compare/${lasttag:-$version}...$version"; fi
 if [[ " $players " == *" beta "* ]]; then
   # Beta answers /health before its tests endpoint does (a restarted Beta waited for first): the push is tried for up to
   # two minutes, not once

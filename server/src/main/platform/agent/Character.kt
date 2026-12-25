@@ -112,7 +112,17 @@ object Character {
     /** The prayer book: each prayer with its level, whether the character may use it, and whether it is on. */
     fun prayers(p: Player): Map<String, Any?> = mapOf("points" to p.skills.prayerPoints.toInt(), "active" to p.prayer.active.map(::name),
         "quick" to content.skill.prayer.QuickPrayers.selected(p).map(::name),
-        "prayers" to PrayerType.values().map { mapOf("name" to name(it), "level" to it.level, "usable" to (p.skills.getStaticLevel(Skills.PRAYER) >= it.level && it.isCurse == content.skill.prayer.AncientCurses.isCursing(p)), "on" to p.prayer.get(it)) })
+        "prayers" to PrayerType.values().map { mapOf("name" to name(it), "level" to it.level, "usable" to usable(p, it), "on" to p.prayer.get(it)) })
+
+    /** PrayerType.permitted without its messages: the levels, the open book, and what unlocks it. */
+    private fun usable(p: Player, it: PrayerType): Boolean {
+        if (p.skills.getStaticLevel(Skills.PRAYER) < it.level || it.isCurse != content.skill.prayer.AncientCurses.isCursing(p)) return false
+        return it.isCurse || p.skills.getStaticLevel(Skills.DEFENCE) >= it.defenceReq && when {
+            it == PrayerType.RIGOR || it == PrayerType.AUGURY -> content.skill.prayer.ScrollPrayers.unlocked(p, it)
+            it.defenceReq == 65 || it.defenceReq == 70 -> content.quest.kingsransom.KnightWaves.prayersUnlocked(p, false)
+            else -> true
+        }
+    }
 
     fun prayer(name: String): PrayerType = PrayerType.values().firstOrNull { name(it).equals(name.trim(), true) }
         ?: PrayerType.values().firstOrNull { name(it).contains(name.trim(), true) }

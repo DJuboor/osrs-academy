@@ -95,7 +95,7 @@ class FishingListener : InteractionListener{
                 // Player doesn't meet requirements for this specific fish, skip this catch
                 return delayClock(player, Clocks.SKILLING, 5)
             }
-            if (!hasSpaceFor(player, Item(fish.id)) || !op.removeBait(player)) return restartScript(player)
+            if (!platform.scaling.Batching.mayGather(player, fish.id) || !op.removeBait(player)) return restartScript(player)
             if (isBarehand) {
                 animate(player, getBarehandCatchAnimation(fish))
                 if (fish == Fish.TUNA) {
@@ -122,7 +122,8 @@ class FishingListener : InteractionListener{
                     msg += if (fish == Fish.SHARK) "!" else "."
                     sendMessage(player, msg)
                     val rest = content.skill.Satchel.collect(player, item.id, item.amount) // academy: the task's fish to the bank with the Skilling master's satchel
-                    if (rest > 0) addItemOrDrop(player, item.id, rest)
+                    if (rest > 0) platform.scaling.Batching.gather(player, item.id, rest)
+                    platform.scaling.Batching.gathered(player, item.id, item.amount) // academy: a batch of fish per catch, the extras noted
                 }
 
                 if (isActive(SkillcapePerks.GREAT_AIM, player) && RandomFunction.roll(20)) {
@@ -191,12 +192,16 @@ class FishingListener : InteractionListener{
             sendDialogue(player, msg)
             return false
         }
+        if (option == FishingOption.MONKFISH_NET && !content.quest.swansong.SwanSong.mayFishMonkfish(player)) { // academy: Swan Song unlocks monkfish
+            sendDialogue(player, "You need to complete Swan Song to fish here.")
+            return false
+        }
         // For barehand fishing, level requirements are already checked in canBarehandFish
         if (!isBarehand && !hasLevelDyn(player, Skills.FISHING, option.level)) {
             sendDialogue(player, "You need a Fishing level of at least ${option.level} to ${option.option} these fish.")
             return false
         }
-        if (freeSlots(player) == 0) {
+        if (option.fish.none { platform.scaling.Batching.mayGather(player, it.id) }) { // academy: a full backpack goes on while the notes in it grow
             if (option.fish.contains(Fish.LOBSTER)) {
                 sendDialogue(player, "You can't carry any more lobsters.")
             } else {

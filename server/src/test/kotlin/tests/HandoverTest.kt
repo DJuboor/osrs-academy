@@ -102,6 +102,49 @@ class HandoverTest {
         } finally { foe.clear() }
     }
 
+    /** A login of the character's own, its password checked: what LoginReadEvent asks first. */
+    private fun again(p: Player): Client? = Client().takeIf {
+        Handover.resume(it, LoginInfo.createDefault().apply { username = p.name; windowMode = 2; loginSecret = "0123456789abcdef0123456789abcdef" }, p, 0)
+    }
+
+    @Test fun aLostConnectionOnAFloorIsComeBackTo() {
+        val (p, old) = playing("hand_floor")
+        content.minigame.dungeoneering.DungeonFixture.stage(p, 1, null, "small", 6, open = false)
+        TestUtils.advanceTicks(3)
+        val floor = content.minigame.dungeoneering.Dungeon.of(p)!!
+        val carried = p.inventory.toArray().map { it?.id }
+        val stood = p.location
+        assertNull(again(p), "who still plays is not come back to")
+        old.disconnect()
+        TestUtils.advanceTicks(60)
+        assertSame(p, Repository.getPlayerByName("hand_floor"), "kept a minute on")
+        val new = again(p)!!
+        TestUtils.advanceTicks(1)
+        assertSame(new, p.session)
+        TestUtils.advanceTicks(10)
+        assertTrue(p.isActive && p.username !in Repository.disconnectionQueue)
+        assertSame(floor, content.minigame.dungeoneering.Dungeon.of(p))
+        assertEquals(carried, p.inventory.toArray().map { it?.id })
+        assertEquals(stood, p.location)
+        // one who asks to log out goes at once, and leaves the floor as ever
+        Handover.leaving(p)
+        new.disconnect()
+        TestUtils.advanceTicks(6)
+        assertNull(Repository.getPlayerByName("hand_floor"))
+        assertNull(content.minigame.dungeoneering.Dungeon.of(p))
+    }
+
+    /** Nobody comes back: the floor is not held for good. */
+    @Test fun aLostConnectionIsNotKeptForEver() {
+        val (p, old) = playing("hand_lost")
+        content.minigame.dungeoneering.DungeonFixture.stage(p, 1, null, "small", 6, open = false)
+        TestUtils.advanceTicks(3)
+        old.disconnect()
+        TestUtils.advanceTicks(core.tools.secondsToTicks(5 * 60) + 6)
+        assertNull(Repository.getPlayerByName("hand_lost"))
+        assertNull(content.minigame.dungeoneering.Dungeon.of(p))
+    }
+
     @Test fun theNewClientShowsWhatTheOldOneDid() {
         val (p, _) = playing("hand_shows")
         TestUtils.advanceTicks(1)

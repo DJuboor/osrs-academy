@@ -1,0 +1,306 @@
+This page solves every emote, map and coordinate clue. Find yours in a table, go to the tile and do what it says. Click a tile to see it on the map. For how each kind of clue works, see [[Treasure Trails]].
+
+* '''Emote clues''': wear exactly the three items listed.
+* '''Coordinate clues''': match the text on your scroll.
+* '''Anagrams''' and '''cryptic clues''': see [[Treasure Trails/Guide/Anagrams|the list of anagrams]] and [[Treasure Trails/Guide/Cryptics|the list of cryptics]].
+
+== Emote clue list ==
+Areas are given by the tile at their centre. "Then" is the second emote, if any. On the Barbarian Outpost clue you can leave out the headbang.
+
+=== Easy emote clues ===
+{| class="wikitable"
+! Where !! Tile (centre of the area) !! Emote !! Then !! Wear
+|-
+| Ardougne Zoo monkey cage || {{Tile|2603|3279|0}} || Raspberry ||  || Studded body, Bronze platelegs, Staff (plain)
+|-
+| Burthorpe games room (underground) || {{Tile|2207|4959|0}} || Cheer ||  || nothing equipped at all
+|-
+| Draynor Manor fountain || {{Tile|3087|3334|0}} || Spin ||  || Iron platebody, Studded chaps, Bronze full helm
+|-
+| Draynor market || {{Tile|3080|3250|0}} || Yawn ||  || Studded chaps, Iron kiteshield, Steel longsword
+|-
+| Druids' Circle, Taverley || {{Tile|2925|3483|0}} (the area runs north from y 3478) || Cheer ||  || HAM boots, blue Wizard hat, Bronze 2h sword
+|-
+| Exam Centre main room (Digsite) || {{Tile|3362|3340|0}} || Clap ||  || White apron, green gnome boots, Leather gloves
+|-
+| Falador Party Room || {{Tile|3045|3378|0}} || Dance ||  || Steel full helm, Steel platebody, Iron plateskirt
+|-
+| Falador gem shop || {{Tile|2945|3334|0}} || Wave ||  || Mithril pickaxe, Black platebody, Iron kiteshield
+|-
+| Fishing Guild entrance || {{Tile|2611|3392|0}} || Jig ||  || Emerald ring, Sapphire amulet, Bronze chainbody
+|-
+| Fishing Trawler pier, Port Khazard || {{Tile|2676|3168|0}} || Panic ||  || nothing equipped at all
+|-
+| Mudskipper Point || {{Tile|2993|3110|0}} || Wave ||  || Black cape, Leather chaps, Steel mace
+|-
+| Rimmington mine || {{Tile|2978|3240|0}} || Shrug ||  || Gold necklace, Gold ring, Bronze spear
+|-
+| Varrock Palace courtyard || {{Tile|3212|3463|0}} || Spin ||  || Black axe, Coif, Ruby ring
+|-
+| Varrock Palace library || {{Tile|3210|3493|0}} || Yawn ||  || green gnome robe top, HAM robe, Iron warhammer
+|-
+| beehives south of Catherby || {{Tile|2759|3443|0}} || Jump for joy ||  || Desert shirt, green gnome robe bottoms, Steel axe
+|-
+| causeway to the Wizards' Tower || {{Tile|3113|3189|0}} || Clap ||  || Iron med helm, Emerald ring, White apron
+|-
+| crossroads north of Draynor || {{Tile|3109|3294|0}} || Dance ||  || Iron chainbody, Sapphire ring, Longbow
+|-
+| crossroads north of Rimmington || {{Tile|2982|3277|0}} || Spin ||  || green gnome hat, cream gnome robe top, Leather chaps
+|-
+| entrance of Keep Le Faye || {{Tile|2760|3402|0}} || Raspberry ||  || Coif, Iron platebody, Leather gloves
+|-
+| limestone mine || {{Tile|3371|3500|0}} || Panic ||  || Bronze platelegs, Steel pickaxe, Steel med helm
+|-
+| middle of the wheat field by the Lumbridge mill || {{Tile|3158|3299|0}} || Think ||  || blue gnome robe top, turquoise gnome robe bottoms, Oak shortbow
+|-
+| mine north of Al Kharid || {{Tile|3299|3301|0}} || Headbang ||  || Desert shirt, Leather gloves, Leather boots
+|-
+| outside the Legends' Guild entrance || {{Tile|2728|3347|0}} || Bow ||  || Iron platelegs, Emerald amulet, Oak longbow
+|-
+| shack in Lumbridge Swamp || {{Tile|3203|3168|0}} || Dance ||  || Bronze dagger, Iron full helm, Gold ring
+|-
+| south fence of the Lumber Yard || {{Tile|3307|3491|0}} || Wave ||  || Hardleather body, Leather chaps, Bronze axe
+|-
+| top floor of the mill north of East Ardougne || {{Tile|2632|3386|2}} || Clap ||  || blue gnome robe top, HAM robe, Tiara (unenchanted)
+|}
+
+=== Medium emote clues ===
+{| class="wikitable"
+! Where !! Tile (centre of the area) !! Emote !! Then !! Wear
+|-
+| Barbarian Outpost agility course || {{Tile|2551|3557|0}} || Cheer ||  || Steel platebody, Maple shortbow, any Team cape
+|-
+| Castle Wars lobby || {{Tile|2449|3081|0}} || Yawn || Shrug || Ruby amulet, Mithril scimitar, any Team cape
+|-
+| Catherby archery shop || {{Tile|2823|3443|0}} || Cry || Bow || blue gnome boots, Hardleather body, Silver sickle (unblessed)
+|-
+| Catherby bank || {{Tile|2809|3440|0}} || Shrug || Yawn || Maple longbow, Green d'hide chaps, Iron med helm
+|-
+| Catherby beach || {{Tile|2853|3426|0}} || Cry || Laugh || Adamant sq shield, Bone dagger, Mithril platebody
+|-
+| Digsite, by the eastern winch || {{Tile|3369|3427|0}} || Beckon || Bow || Snakeskin boots, Iron pickaxe, green gnome hat
+|-
+| Edgeville general store || {{Tile|3080|3510|0}} || Cheer || Dance || Brown apron, Leather boots, Leather gloves
+|-
+| Ogre pen, Combat Training Camp || {{Tile|2528|3375|0}} || Cheer || Angry || Green d'hide body, Green d'hide chaps, Steel sq shield
+|-
+| Seers' Village courthouse || {{Tile|2735|3469|0}} || Clap || Spin || Adamant halberd, blue Mystic robe bottom, Diamond ring
+|-
+| Tai Bwo Wannai || {{Tile|2792|3063|0}} || Beckon || Clap || Green d'hide chaps, Ring of duelling (any charges), Mithril med helm
+|-
+| TzHaar sword shop || {{Tile|2478|5145|0}} || Jump for joy || Shrug || Steel longsword, Blue d'hide body, blue Mystic gloves
+|-
+| Yanille bank || {{Tile|2611|3092|0}} || Jump for joy || Jig || Brown apron, Adamant med helm, Snakeskin chaps
+|-
+| bridge by Barbarian Village || {{Tile|3105|3420|0}} || Spin || Salute || purple gloves, Steel kiteshield, Mithril full helm
+|-
+| cave under Lumbridge Swamp || {{Tile|3199|9560|0}} || Dance || Blow kiss || Staff of air, Bronze full helm, Amulet of power
+|-
+| centre of the Observatory || {{Tile|2440|3161|0}} || Think || Spin || Mithril chainbody, Green d'hide chaps, Ruby amulet
+|-
+| under Shantay's awning || {{Tile|3303|3123|0}} || Jig || Bow || pointed blue snail helmet, Staff of air, Bronze sq shield
+|}
+
+=== Hard emote clues ===
+Every hard emote clue brings a double agent first.
+{| class="wikitable"
+! Where !! Tile (centre of the area) !! Emote !! Then !! Wear
+|-
+| Fishing Guild bank || {{Tile|2587|3420|0}} || Raspberry ||  || Elemental shield, Blue d'hide chaps, Rune warhammer
+|-
+| Jokul's tent, Mountain Camp || {{Tile|2812|3680|0}} || Laugh ||  || Rune full helm, Blue d'hide chaps, Fire battlestaff
+|-
+| Karamja banana plantation || {{Tile|2923|3164|0}} || Salute ||  || Diamond ring, Amulet of power; nothing in body or legs slots
+|-
+| Rogues' general store, Wilderness || {{Tile|3025|3701|0}} || Yawn ||  || Adamant sq shield, Blue d'hide vamb, Rune pickaxe
+|-
+| Shilo Village bank, between the tables || {{Tile|2852|2953|0}} || Blow kiss ||  || blue Mystic hat, Bone spear, Rune platebody
+|-
+| Zamorak temple, eastern Wilderness || {{Tile|3239|3608|0}} || Shrug ||  || Rune platelegs, Iron platebody, Blue d'hide vamb
+|-
+| cat-door pyramid, Sophanem || {{Tile|3294|2781|0}} || Dance ||  || Ring of life, Amulet of glory (uncharged), Adamant 2h sword
+|}
+
+== Map clue list ==
+Crate maps need Search on the crate at that tile; the rest need a dig on the tile. Click a tile to see it on the map.
+{| class="wikitable"
+! Level !! Where !! Tile !! Do
+|-
+| Easy || south of the Wizards' Tower || {{Tile|3110|3152|0}} || dig
+|-
+| Medium || south of East Ardougne || {{Tile|2651|3231|0}} || dig
+|-
+| Easy || McGrubor's Wood, by Seers' Village || {{Tile|2611|3481|0}} || dig
+|-
+| Easy || the standing stones north of Falador || {{Tile|3043|3399|0}} || dig
+|-
+| Easy || south-west of the Champions' Guild || {{Tile|3166|3360|0}} || dig
+|-
+| Easy || by the statue west of Falador || {{Tile|2970|3415|0}} || dig
+|-
+| Easy || the mine south-east of Varrock || {{Tile|3289|3373|0}} || dig
+|-
+| Medium || crate in McGrubor's Wood || {{Tile|2658|3488|0}} || search the crate
+|-
+| Medium || crate in West Ardougne || {{Tile|2565|3248|0}} || search the crate
+|-
+| Medium || Miscellania || {{Tile|2536|3865|0}} || dig
+|-
+| Medium || by the Crafting Guild || {{Tile|2906|3294|0}} || dig
+|-
+| Medium || Rimmington || {{Tile|2924|3209|0}} || dig
+|-
+| Medium || the altar in the Khazard battlefield || {{Tile|2455|3230|0}} || dig
+|-
+| Medium || by the Lighthouse || {{Tile|2578|3597|0}} || dig
+|-
+| Medium || north of Seers' Village || {{Tile|2666|3562|0}} || dig
+|-
+| Medium || Draynor Village || {{Tile|3092|3227|0}} || dig
+|-
+| Medium || the abandoned mine, Morytania || {{Tile|3434|3266|0}} || dig
+|-
+| Hard || crate in the Wilderness || {{Tile|3026|3628|0}} || search the crate
+|-
+| Hard || crate in the Khazard goblin camp || {{Tile|2457|3182|0}} || search the crate
+|-
+| Hard || west of West Ardougne || {{Tile|2488|3308|0}} || dig
+|-
+| Hard || Yanille || {{Tile|2616|3077|0}} || dig
+|-
+| Hard || by the Legends' Guild || {{Tile|2723|3338|0}} || dig
+|-
+| Hard || deep Wilderness || {{Tile|3021|3911|0}} || dig
+|-
+| Hard || by the Ranging Guild || {{Tile|2702|3429|0}} || dig
+|-
+| Hard || crate at the Lumber Yard || {{Tile|3309|3503|0}} || search the crate
+|}
+
+== Coordinate clue list ==
+=== Medium coordinate clues ===
+{| class="wikitable"
+! Where !! Dig at !! The scroll reads
+|-
+| Nature Altar, Karamja || {{Tile|2875|3046|0}} || 03 degrees 35 minutes south, 13 degrees 35 minutes east
+|-
+| Tree Gnome Village || {{Tile|2479|3158|0}} || 00 degrees 05 minutes south, 01 degrees 13 minutes east
+|-
+| Karamja || {{Tile|2887|3154|0}} || 00 degrees 13 minutes south, 13 degrees 58 minutes east
+|-
+| Brimhaven || {{Tile|2743|3151|0}} || 00 degrees 18 minutes south, 09 degrees 28 minutes east
+|-
+| Lumbridge Swamp || {{Tile|3184|3150|0}} || 00 degrees 20 minutes south, 23 degrees 15 minutes east
+|-
+| by the Zanaris shed, Lumbridge Swamp || {{Tile|3217|3177|0}} || 00 degrees 30 minutes north, 24 degrees 16 minutes east
+|-
+| south of Port Sarim || {{Tile|3007|3144|0}} || 00 degrees 31 minutes south, 17 degrees 43 minutes east
+|-
+| Musa Point || {{Tile|2896|3119|0}} || 01 degrees 18 minutes south, 14 degrees 15 minutes east
+|-
+| moss giant island, Ardougne || {{Tile|2697|3207|0}} || 01 degrees 26 minutes north, 08 degrees 01 minutes east
+|-
+| Hazelmere's island || {{Tile|2679|3110|0}} || 01 degrees 35 minutes south, 07 degrees 28 minutes east
+|-
+| Uzer || {{Tile|3510|3074|0}} || 02 degrees 43 minutes south, 33 degrees 26 minutes east
+|-
+| H.A.M. hideout, Lumbridge || {{Tile|3160|3251|0}} || 02 degrees 48 minutes north, 22 degrees 30 minutes east
+|-
+| Ardougne Zoo || {{Tile|2643|3252|0}} || 02 degrees 50 minutes north, 06 degrees 20 minutes east
+|-
+| Shilo Village mine || {{Tile|2849|3033|0}} || 04 degrees 00 minutes south, 12 degrees 46 minutes east
+|-
+| Crandor || {{Tile|2848|3296|0}} || 04 degrees 13 minutes north, 12 degrees 45 minutes east
+|-
+| Champions' Guild || {{Tile|3179|3344|0}} || 05 degrees 43 minutes north, 23 degrees 05 minutes east
+|-
+| three ponds, west of the Tree Gnome Stronghold || {{Tile|2383|3370|0}} || 06 degrees 31 minutes north, 01 degrees 46 minutes west
+|-
+| Draynor Manor || {{Tile|3121|3384|0}} || 06 degrees 58 minutes north, 21 degrees 16 minutes east
+|-
+| Mort Myre (Nature Spirit grotto area) || {{Tile|3430|3388|0}} || 07 degrees 05 minutes north, 30 degrees 56 minutes east
+|-
+| south-east of Taverley || {{Tile|2920|3403|0}} || 07 degrees 33 minutes north, 15 degrees 00 minutes east
+|-
+| Feldip Hills || {{Tile|2594|2899|0}} || 08 degrees 11 minutes south, 4 degrees 48 minutes east
+|-
+| Tree Gnome Stronghold terrorbirds || {{Tile|2387|3435|0}} || 08 degrees 33 minutes north, 01 degrees 39 minutes west
+|-
+| north of the Tree Gnome Stronghold terrorbirds || {{Tile|2381|3468|0}} || 09 degrees 35 minutes north, 01 degrees 50 minutes west
+|-
+| Ice Mountain || {{Tile|3005|3475|0}} || 09 degrees 48 minutes north, 17 degrees 39 minutes east
+|-
+| coal trucks, west of Seers' Village || {{Tile|2585|3505|0}} || 10 degrees 45 minutes north, 04 degrees 31 minutes east
+|-
+| Slayer Tower || {{Tile|3443|3515|0}} || 11 degrees 03 minutes north, 31 degrees 20 minutes east
+|-
+| Tree Gnome Stronghold || {{Tile|2416|3516|0}} || 11 degrees 05 minutes north, 00 degrees 45 minutes west
+|-
+| Eagles' Peak || {{Tile|2363|3531|0}} || 11 degrees 33 minutes north, 02 degrees 24 minutes west
+|-
+| Burthorpe || {{Tile|2919|3535|0}} || 11 degrees 41 minutes north, 14 degrees 58 minutes east
+|-
+| Fenkenstrain's Castle || {{Tile|3548|3560|0}} || 12 degrees 28 minutes north, 34 degrees 37 minutes east
+|-
+| the swaying tree, south of Rellekka || {{Tile|2735|3638|0}} || 14 degrees 54 minutes north, 9 degrees 13 minutes east
+|-
+| Rellekka || {{Tile|2681|3653|0}} || 15 degrees 22 minutes north, 07 degrees 31 minutes east
+|}
+
+=== Hard coordinate clues ===
+Each of these summons a wizard on the first dig. Most are in the Wilderness.
+{| class="wikitable"
+! Where !! Dig at !! The scroll reads
+|-
+| Bedabin Camp || {{Tile|3168|3041|0}} || 03 degrees 45 minutes south, 22 degrees 45 minutes east
+|-
+| Cairn Isle || {{Tile|2763|2974|0}} || 05 degrees 50 minutes south, 10 degrees 05 minutes east
+|-
+| Bandit Camp || {{Tile|3138|2969|0}} || 06 degrees 00 minutes south, 21 degrees 48 minutes east
+|-
+| Mort Myre Swamp || {{Tile|3441|3419|0}} || 08 degrees 03 minutes north, 31 degrees 16 minutes east
+|-
+| Wilderness level 11 || {{Tile|3113|3602|0}} || 13 degrees 46 minutes north, 21 degrees 01 minutes east
+|-
+| Trollheim || {{Tile|2892|3675|0}} || 16 degrees 03 minutes north, 14 degrees 07 minutes east
+|-
+| Graveyard of Shadows, Wilderness || {{Tile|3168|3677|0}} || 16 degrees 07 minutes north, 22 degrees 45 minutes east
+|-
+| Troll Stronghold || {{Tile|2853|3690|0}} || 16 degrees 31 minutes north, 12 degrees 54 minutes east
+|-
+| Wilderness level 22 || {{Tile|3305|3692|0}} || 16 degrees 35 minutes north, 27 degrees 01 minutes east
+|-
+| Bandit Camp || {{Tile|3055|3696|0}} || 16 degrees 43 minutes north, 19 degrees 13 minutes east
+|-
+| Wilderness level 23 || {{Tile|3302|3696|0}} || 16 degrees 43 minutes north, 26 degrees 56 minutes east
+|-
+| north-east of Rellekka || {{Tile|2712|3732|0}} || 17 degrees 50 minutes north, 08 degrees 30 minutes east
+|-
+| Wilderness level 29 || {{Tile|2970|3749|0}} || 18 degrees 22 minutes north, 16 degrees 33 minutes east
+|-
+| Wilderness level 31 || {{Tile|3094|3764|0}} || 18 degrees 50 minutes north, 20 degrees 26 minutes east
+|-
+| Wilderness level 35 || {{Tile|3244|3792|0}} || 19 degrees 43 minutes north, 25 degrees 07 minutes east
+|-
+| Wilderness level 36 || {{Tile|3140|3804|0}} || 20 degrees 05 minutes north, 21 degrees 52 minutes east
+|-
+| by the King Black Dragon's lair, Wilderness || {{Tile|3013|3846|0}} || 21 degrees 24 minutes north, 17 degrees 54 minutes east
+|-
+| Chaos Temple, Wilderness || {{Tile|2946|3819|0}} || 20 degrees 33 minutes north, 15 degrees 48 minutes east
+|-
+| runite rocks, Wilderness || {{Tile|3058|3884|0}} || 22 degrees 35 minutes north, 19 degrees 18 minutes east
+|-
+| Demonic Ruins, Wilderness || {{Tile|3290|3889|0}} || 22 degrees 45 minutes north, 26 degrees 33 minutes east
+|-
+| Rogues' Castle, Wilderness || {{Tile|3285|3942|0}} || 24 degrees 24 minutes north, 26 degrees 24 minutes east
+|-
+| by the Wilderness lever || {{Tile|3159|3959|0}} || 24 degrees 56 minutes north, 22 degrees 28 minutes east
+|-
+| Pirates' Hideout, Wilderness || {{Tile|3039|3960|0}} || 24 degrees 58 minutes north, 18 degrees 43 minutes east
+|-
+| Wilderness Agility Course || {{Tile|2987|3963|0}} || 25 degrees 03 minutes north, 17 degrees 05 minutes east
+|-
+| Axe hut, Wilderness || {{Tile|3189|3963|0}} || 25 degrees 03 minutes north, 23 degrees 24 minutes east
+|}
+
+[[Category:Academy pages]] [[Category:Guides]]

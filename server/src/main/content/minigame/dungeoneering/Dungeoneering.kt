@@ -26,7 +26,8 @@ object Dungeoneering {
     /**
      * The entrance's Climb-down: the party's leader (or a player alone) picks the floor size the party's numbers allow
      * and the difficulty (up to the party's size), and goes down with every member on the peninsula. Floor and
-     * complexity are the party interface's ([Parties.floorAndComplexity]).
+     * complexity are the party interface's ([Parties.floorAndComplexity]); where a member can't play what the leader chose,
+     * the leader is told who and asked before the party goes to the one all can.
      */
     fun climbDown(p: Player) {
         // 2010: a floor is a party's, even one of one, formed from the ring of kinship first
@@ -35,6 +36,14 @@ object Dungeoneering {
         val others = Parties.members(g).filter { it !== p && Parties.PENINSULA.insideBorder(it.location) && Dungeon.of(it) == null }
         val party = listOf(p) + others
         val (floor, complexity) = Parties.floorAndComplexity(p)
+        Parties.lowered(p)?.let { why ->
+            choose(p, "Play floor $floor, complexity $complexity?", listOf("Yes.", "No."), why) { if (it == 0) down(p, party, floor, complexity) }
+            return
+        }
+        down(p, party, floor, complexity)
+    }
+
+    private fun down(p: Player, party: List<Player>, floor: Int, complexity: Int) {
         // hard mode, for a leader with the Elite tasks' aura and 95 Dungeoneering at complexity 6: its size by the party's, set for all of it
         if (complexity == 6 && DaemonheimTasks.hardMode(p)) {
             choose(p, "Activate Hard Mode?", listOf("Yes.", "No.")) { no ->
@@ -52,17 +61,19 @@ object Dungeoneering {
         fun go(size: DungeonSize, difficulty: Int) { start(party, DungeonSettings(floor, complexity, size, difficulty, guide = Parties.guide(p))) }
         fun difficulty(size: DungeonSize) {
             if (party.size == 1) go(size, 1)
-            else choose(p, "Difficulty: the party size the floor is made for", (1..party.size).map { "$it" }) { go(size, it + 1) }
+            else choose(p, "Made for how many players?", (1..party.size).map { "$it" }) { go(size, it + 1) }
         }
         if (sizes.size == 1) difficulty(sizes[0])
-        else choose(p, "Floor size", sizes.map { it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }) { difficulty(sizes[it]) }
+        else choose(p, "Floor $floor, complexity $complexity: size?", sizes.map { it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }) { difficulty(sizes[it]) }
     }
 
-    /** A chatbox choice of [options] (up to five); [then] gets the index picked. */
-    private fun choose(p: Player, title: String, options: List<String>, then: (Int) -> Unit) {
+    /** A chatbox choice of [options] (up to five), [first] said before it; [then] gets the index picked. */
+    private fun choose(p: Player, title: String, options: List<String>, first: String? = null, then: (Int) -> Unit) {
         openDialogue(p, object : core.game.dialogue.DialogueFile() {
+            init { if (first != null) stage = -1 }
             override fun handle(componentID: Int, buttonID: Int) {
                 when (stage) {
+                    -1 -> { dialogue(*first!!.split("<br>").flatMap { splitLines(it).toList() }.take(4).toTypedArray()); stage = 0 }
                     0 -> { options(*options.toTypedArray(), title = title); stage = 1 }
                     1 -> { end(); then(buttonID - 1) }
                 }

@@ -1534,6 +1534,7 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!lf", name = "a", descriptor = "(I)V")
 	public static void refreshGameStateAfterSettingsChange() {
+		LoginManager.glModelsInvalidated = true; // academy: what was made under the old settings goes (rebuildMap)
 		if (client.gameState == 10 && GlRenderer.enabled) {
 			client.setGameState(28);
 		}
@@ -4323,7 +4324,7 @@ public final class ScriptRunner {
 												}
 												if (opcode == 5015) {
 													if (PlayerList.self == null || PlayerList.self.username == null) {
-														string = Player.usernameInput;
+														string = Base37.decode37(Player.usernameInput.encode37()).toTitleCase(); // academy: as the world writes it, not as it was typed
 													} else {
 														string = PlayerList.self.getName();
 													}

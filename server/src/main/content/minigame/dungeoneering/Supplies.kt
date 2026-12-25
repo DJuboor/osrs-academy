@@ -37,6 +37,9 @@ object Supplies {
         return TIER_WORDS.firstOrNull { (w, _) -> name == w || name.startsWith("$w ") }?.let { it.second + 1 }
     }
 
+    /** The [tier] of every tiered item, by our obj id: what the client shows before its price on a floor (/api/prices). */
+    val tiers: Map<Int, Int> by lazy { Dg.DUNGEON_OBJS.mapNotNull { id -> tier(id)?.let { id to it } }.toMap() }
+
     /** A floor's rock, tree or other node named for a tiered material, examined with its tier. */
     @JvmStatic fun examineLoc(p: Player, id: Int): String? {
         if (Dungeon.of(p) == null) return null
@@ -97,7 +100,7 @@ object Supplies {
         val rnd = kotlin.random.Random(d.seed xor 0x7ab1e)
         // with world.dg_start_one_set the start room's one set (StartRoom.party) is all its tables hold
         val more = if (core.ServerConstants.DG_START_ONE_SET) emptyList()
-            else table(d.settings.complexity, d.partySize, rnd) { skill -> d.players.maxOf { getStatLevel(it, skill) } }.flatten()
+            else table(d.settings.complexity, d.partySize, rnd) { skill -> Dungeon.best(d.players, skill) }.flatten()
         StartRoom.lay(d, rnd, more)
     }
 

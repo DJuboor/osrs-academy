@@ -1,0 +1,50 @@
+'''Defence''' is the skill that makes attacks on you miss more often, and lets you wear better armour. To level it, follow [[Combat training]].
+
+== How it works ==
+* A higher Defence level makes an attack on you more likely to miss. Hits that land are as big as before.
+* Fight in the '''Defensive''' style to train it. Each point of damage pays {{XP here|4|Defence}} Defence and {{XP here|1.33|Hitpoints}} [[Hitpoints]] experience.
+* You can also train it with [[Ranged]] ('''Longrange''') or [[Magic]] ('''defensive casting'''), which share the experience between the two skills.
+* Against magic attacks, 70% of your defence comes from your [[Magic]] level.
+
+== Armour by level ==
+{| class="wikitable"
+! Level !! Armour
+|-
+| 1 || [[Iron platebody]] and other iron armour
+|-
+| 5 || [[Steel platebody]] and other steel armour
+|-
+| 10 || [[Black platebody]] and other black armour
+|-
+| 20 || [[Mithril platebody]] and other mithril armour
+|-
+| 30 || [[Adamant platebody]] and other adamant armour
+|-
+| 40 || [[Rune platebody]] and other rune armour
+|-
+| 45 || [[Berserker helm]]
+|-
+| 60 || [[Dragon platebody]] and other dragon armour
+|-
+| 65 || [[Bandos chestplate]]
+|-
+| 70 || [[Barrows]] armour, [[Armadyl chestplate]]
+|-
+| 75 || [[Dragonfire shield]]
+|}
+* ⟦when quests_complete⟧[[Dragon Slayer]] is done for you, so you can wear a rune platebody as soon as you have the level.⟦else⟧A rune platebody also needs [[Dragon Slayer]].⟦end⟧
+* Robes and dragonhide need some Defence too: see [[Magic equipment]] and [[Ranged equipment]].
+* The best of every slot is on [[Armour/Highest bonuses]].
+
+== Ways to raise it for a while ==
+* A [[defence potion]], [[super defence]] or [[Saradomin brew]].
+* The prayers Thick Skin (1), Rock Skin (10), Steel Skin (28), [[Chivalry]] (60) and [[Piety]] (70). A protection prayer stops a monster's hits of one kind completely. See [[Prayer]].
+
+== Quests ==
+{{Quest rewards|Defence}}
+
+== See also ==
+* [[Combat training]], [[Attack]], [[Strength]], [[Hitpoints]]
+* [[Skillcape]]
+
+[[Category:Academy pages]] [[Category:Skills]]

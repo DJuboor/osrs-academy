@@ -111,6 +111,7 @@ public class PluginManager
 		net.runelite.client.plugins.notes.NotesPlugin.class,
 		net.runelite.client.plugins.cooking.CookingPlugin.class,
 		net.runelite.client.plugins.bugreport.BugReportPlugin.class,
+		net.runelite.client.plugins.updates.UpdatesPlugin.class,
 		net.runelite.client.plugins.bettershiftdrop.BetterShiftDropPlugin.class,
 		net.runelite.client.plugins.escclose.EscClosePlugin.class,
 		net.runelite.client.plugins.stretchedmode.StretchedModePlugin.class, // academy: RuneLite's Stretched Mode (rt4.AcademyStretch)

@@ -807,6 +807,18 @@ class PlayerMcpTest {
         } finally { Restart.restore() }
     }
 
+    /** The port opens a moment before the characters are back: a call in between is answered once its own is in. */
+    @Test fun aCallJustAfterARestartWaitsForItsCharacter() {
+        val token = McpTokens.issue("pmsoon", "")!!
+        Restart.expect()
+        val asked = CompletableFuture.supplyAsync { call(token, "observe") }
+        Thread.sleep(300); assertFalse(asked.isDone, "not told to log in")
+        TestUtils.getMockPlayer("pmsoon").use { _ ->
+            Restart.restore()
+            assertEquals("pmsoon", (JSONValue.parse(asked.get(5, java.util.concurrent.TimeUnit.SECONDS)) as Map<*, *>)["username"])
+        }
+    }
+
     /** A restart (an update's zero): an AI's parked wait is answered, not dropped, and its next call is told to come
      *  back; once the world is back, its player's client rejoining finds the co-pilot running again on the same goal. */
     @Test fun aCopilotSessionAndAParkedWaitRideARestart() {

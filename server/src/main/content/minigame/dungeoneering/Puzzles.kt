@@ -194,7 +194,7 @@ abstract class PuzzleRoom(val dungeon: Dungeon, val room: Int) {
      * to 105 (99 in Prayer, which no potion raises).
      */
     fun level(skill: Int): Int {
-        val best = dungeon.players.maxOfOrNull { getStatLevel(it, skill) } ?: 1
+        val best = Dungeon.best(dungeon.players, skill)
         val asked = levels.getOrPut(skill) { if (onTheWay) maxOf(1, best - rnd.nextInt(11)) else minOf(rnd.nextInt(30, 106), if (skill == Skills.PRAYER) 99 else 105) }
         return if (onTheWay) minOf(asked, best) else asked
     }

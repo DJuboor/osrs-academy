@@ -297,6 +297,8 @@ public final class RawModel extends Entity {
 			this.textureTransV = new byte[this.texturedCount];
 		}
 
+		AcademyVertexIndex joined = new AcademyVertexIndex(); // academy: a joined vertex is looked up, not searched for
+		joined.reset(this.vertexCount);
 		this.vertexCount = 0;
 		this.triangleCount = 0;
 		this.texturedCount = 0;
@@ -346,18 +348,18 @@ public final class RawModel extends Entity {
 
 					this.triangleColors[this.triangleCount] = other.triangleColors[t];
 					this.triangleSources[this.triangleCount] = sourceBit;
-					this.triangleVertexA[this.triangleCount] = this.addVertex(other, other.triangleVertexA[t], sourceBit);
-					this.triangleVertexB[this.triangleCount] = this.addVertex(other, other.triangleVertexB[t], sourceBit);
-					this.triangleVertexC[this.triangleCount] = this.addVertex(other, other.triangleVertexC[t], sourceBit);
+					this.triangleVertexA[this.triangleCount] = this.addVertex(other, other.triangleVertexA[t], sourceBit, joined);
+					this.triangleVertexB[this.triangleCount] = this.addVertex(other, other.triangleVertexB[t], sourceBit, joined);
+					this.triangleVertexC[this.triangleCount] = this.addVertex(other, other.triangleVertexC[t], sourceBit, joined);
 					this.triangleCount++;
 				}
 
 				for (t = 0; t < other.texturedCount; t++) {
 					@Pc(530) byte type = this.textureTypes[this.texturedCount] = other.textureTypes[t];
 					if (type == 0) {
-						this.textureFacesP[this.texturedCount] = (short) this.addVertex(other, other.textureFacesP[t], sourceBit);
-						this.textureFacesM[this.texturedCount] = (short) this.addVertex(other, other.textureFacesM[t], sourceBit);
-						this.textureFacesN[this.texturedCount] = (short) this.addVertex(other, other.textureFacesN[t], sourceBit);
+						this.textureFacesP[this.texturedCount] = (short) this.addVertex(other, other.textureFacesP[t], sourceBit, joined);
+						this.textureFacesM[this.texturedCount] = (short) this.addVertex(other, other.textureFacesM[t], sourceBit, joined);
+						this.textureFacesN[this.texturedCount] = (short) this.addVertex(other, other.textureFacesN[t], sourceBit, joined);
 					} else if (type >= 1 && type <= 3) {
 						this.textureFacesP[this.texturedCount] = other.textureFacesP[t];
 						this.textureFacesM[this.texturedCount] = other.textureFacesM[t];
@@ -567,12 +569,12 @@ public final class RawModel extends Entity {
 	}
 
 	@OriginalMember(owner = "client!gb", name = "a", descriptor = "(Lclient!gb;IS)I")
-	private int addVertex(@OriginalArg(0) RawModel m, @OriginalArg(1) int vertex, @OriginalArg(2) short source) {
+	private int addVertex(@OriginalArg(0) RawModel m, @OriginalArg(1) int vertex, @OriginalArg(2) short source, AcademyVertexIndex joined) {
 		@Pc(4) int x = m.vertexX[vertex];
 		@Pc(9) int y = m.vertexY[vertex];
 		@Pc(14) int z = m.vertexZ[vertex];
 
-		for (@Pc(16) int i = 0; i < this.vertexCount; i++) {
+		for (@Pc(16) int i = joined.first(x, y, z); i != -1; i = joined.after(i)) {
 			if (x == this.vertexX[i] && y == this.vertexY[i] && z == this.vertexZ[i]) {
 				this.vertexSources[i] |= source;
 				return i;
@@ -588,6 +590,7 @@ public final class RawModel extends Entity {
 			this.vertexBones[this.vertexCount] = m.vertexBones[vertex];
 		}
 
+		joined.add(this.vertexCount, x, y, z);
 		return this.vertexCount++;
 	}
 
@@ -1411,6 +1414,9 @@ public final class RawModel extends Entity {
 		this.boneTriangles = null;
 	}
 
+	/** The other model's vertices while two are merged (the game thread's). */
+	private static final AcademyVertexIndex others = new AcademyVertexIndex();
+
 	@OriginalMember(owner = "client!gb", name = "a", descriptor = "(Lclient!th;IIIZ)V")
 	@Override
 	public final void mergeNormals(@OriginalArg(0) Entity other, @OriginalArg(1) int offsetX, @OriginalArg(2) int offsetY, @OriginalArg(3) int offsetZ, @OriginalArg(4) boolean markTriangles) {
@@ -1421,6 +1427,7 @@ public final class RawModel extends Entity {
 		@Pc(12) int mergeCount = 0;
 		@Pc(15) int[] otherVertexX = m.vertexX;
 		@Pc(18) int otherVertexCount = m.vertexCount;
+		boolean indexed = false; // academy: the other's vertices are looked up, not searched through
 		@Pc(20) int i;
 		for (i = 0; i < this.vertexCount; i++) {
 			@Pc(29) VertexNormal normal = this.vertexNormals[i];
@@ -1431,7 +1438,11 @@ public final class RawModel extends Entity {
 					if (adjustedX >= m.minX && adjustedX <= m.maxX) {
 						@Pc(72) int adjustedZ = this.vertexZ[i] - offsetZ;
 						if (adjustedZ >= m.minZ && adjustedZ <= m.maxZ) {
-							for (@Pc(83) int j = 0; j < otherVertexCount; j++) {
+							if (!indexed) {
+								others.fill(otherVertexX, m.vertexY, m.vertexZ, otherVertexCount);
+								indexed = true;
+							}
+							for (@Pc(83) int j = others.first(adjustedX, adjustedY, adjustedZ); j != -1; j = others.after(j)) {
 								@Pc(91) VertexNormal otherNormal = m.vertexNormals[j];
 								if (adjustedX == otherVertexX[j] && adjustedZ == m.vertexZ[j] && adjustedY == m.vertexY[j] && otherNormal.magnitude != 0) {
 									if (this.mergedNormals == null) {

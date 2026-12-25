@@ -393,6 +393,11 @@ class AgentToolGapsTest {
             assertEquals(listOf("Protect from melee"), (call("observe", "gapgear")["prayer"] as Map<String, Any?>)["active"])
             assertEquals(false, call("prayer", "gapgear", "name" to "Protect from melee", "on" to false)["on"])
             assertTrue(rows(call("prayer", "gapgear"), "prayers").any { it["name"] == "Piety" && it["usable"] == false })
+            for (skill in listOf(core.game.node.entity.skill.Skills.PRAYER, core.game.node.entity.skill.Skills.DEFENCE)) p.skills.setStaticLevel(skill, 99)
+            fun rigor() = rows(call("prayer", "gapgear"), "prayers").single { it["name"] == "Rigor" }["usable"]
+            assertEquals(false, rigor(), "its scroll is not read")
+            core.api.setAttribute(p, "/save:prayer:rigor", true)
+            assertEquals(true, rigor())
         }
     }
 

@@ -1291,6 +1291,7 @@ function admin() {
     const everywhere = (action, body = {}) => Promise.all(me.worlds.map(async w => ({ ...await post(action, { ...body, world: w.id }), from: w })));
     const refusal = d => d.why || ({ session: 'Sign-in ended: sign in again on the Account page.', role: 'Role does not allow that.',
         staff: 'Not staff.', limit: 'Too many requests: wait a minute.', closed: 'Portal closed.',
+        passkey: 'Passkey not accepted. Use your password and code.', fresh: 'Enter a two-factor code first.',
         code: 'Two-factor code needed: reload the page.', twofactor: 'Turn two-factor on first (Security).',
         unavailable: 'World not answering.' })[d.error] || 'Failed.';
     const when = s => s ? String(s).slice(5, 16).replace('T', ' ') : '';
@@ -1646,7 +1647,53 @@ function admin() {
         $('#tf-state').textContent = t.on ? `Two-factor is on for ${shown(me.name)}: ${t.recovery} recovery codes left.`
             : `Two-factor is off for ${shown(me.name)}.` + (t.required ? ` As ${me.role === 'owner' ? 'an owner' : 'an administrator'} beside other staff, turn it on to use the portal.` : '');
         $('#tf-start').hidden = t.on || !$('#tf-setup').hidden;
+        $('#pk').hidden = !t.on || !hasPasskeys;
+        const keys = me.passkeys || [];
+        $('#pk-list').innerHTML = keys.map(k => `<li><b>${esc(k.label)}</b> <span class="dim">added ${day(k.made)}${k.used ? `, last used ${ago(k.used)}` : ''}</span> <button type="button" class="copy" data-remove="${esc(k.id)}" aria-label="Remove ${esc(k.label)}">Remove</button></li>`).join('') || '<li class="dim">None yet.</li>';
     }
+    // passkeys: the browser's bytes go as base64url
+    const hasPasskeys = Boolean(window.PublicKeyCredential && navigator.credentials);
+    const packed = buffer => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const unpacked = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const asking = work => work.catch(e => ({ why: e.name === 'InvalidStateError' ? 'This device already has a passkey here.' : 'Passkey cancelled.' })); // or not answered in time
+    $('#pk-add').addEventListener('submit', async e => {
+        e.preventDefault();
+        const f = e.currentTarget;
+        const d = await busy($('button', f), 'Waiting...', async () => {
+            const a = await post('passkey_begin', { code: f.code.value.trim() });
+            if (!a.ok) return a;
+            const made = await asking(navigator.credentials.create({ publicKey: { challenge: unpacked(a.challenge), rp: { id: a.host, name: a.site }, user: { id: unpacked(a.user), name: a.name, displayName: a.name },
+                pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], excludeCredentials: a.have.map(id => ({ type: 'public-key', id: unpacked(id) })),
+                authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' } } }));
+            if (made.why) return made;
+            const r = made.response, key = r.getPublicKey();
+            return key ? post('passkey_add', { id: packed(made.rawId), client: packed(r.clientDataJSON), data: packed(r.getAuthenticatorData()), key: packed(key) }) : { why: 'That kind of passkey does not work here.' };
+        });
+        if (d.error === 'fresh') { $('#pk-code').hidden = false; f.code.focus(); }
+        if (!d.ok) return say('#pk-msg', refusal(d), 'bad');
+        f.reset(); $('#pk-code').hidden = true;
+        if (await load()) security();
+        say('#pk-msg', 'Passkey added. It signs you in from now on.', 'good');
+    });
+    $('#pk-list').addEventListener('click', async e => {
+        const b = e.target.closest('[data-remove]');
+        if (!b) return;
+        const d = await busy(b, 'Removing...', () => post('passkey_remove', { target: b.dataset.remove }));
+        if (await load()) security();
+        say('#pk-msg', d.ok ? 'Passkey removed.' : refusal(d), d.ok ? 'good' : 'bad');
+    });
+    $('#pk-in').hidden = !hasPasskeys;
+    $('#pk-enter').addEventListener('click', async e => {
+        const d = await busy(e.currentTarget, 'Waiting...', async () => {
+            const a = await post('passkey_ask');
+            if (!a.ok) return a;
+            const got = await asking(navigator.credentials.get({ publicKey: { challenge: unpacked(a.challenge), rpId: a.host, userVerification: 'required' } }));
+            if (got.why) return got;
+            const r = got.response;
+            return post('passkey_login', { id: packed(got.rawId), client: packed(r.clientDataJSON), data: packed(r.authenticatorData), signature: packed(r.signature) });
+        });
+        if (d.ok) location.reload(); else say('#staff-out-msg', refusal(d), 'bad');
+    });
     $('#tf-begin').addEventListener('click', async e => {
         const d = await busy(e.currentTarget, 'Starting...', () => post('totp_begin'));
         if (!d.ok) return say('#tf-msg', refusal(d), 'bad');

@@ -145,6 +145,19 @@ class StaffToolsTest {
         assertFalse(watch.exists(), "off makes no file")
     }
 
+    @Test fun theBotWatchCanStartOffWhereTheRestIsOn() {
+        val p = player("unwatched"); p.details.uid = 7001
+        fun click() = BotWatch.seen(Packet.TrackingMouseClick(p, 200, 640, false, 20))
+        ServerConstants.BOT_WATCH = false
+        try {
+            click()
+            assertEquals(0, BotWatch.hand(7001).recent(0).size, "nothing of a click is kept")
+            assertEquals(1, StaffTools.setting("gold"), "wealth is still recorded")
+            StaffTools.choose(Moderation.By.OPERATOR, mapOf("bots" to 1)); click()
+            assertEquals(1, BotWatch.hand(7001).recent(0).size, "an owner turns it on")
+        } finally { ServerConstants.BOT_WATCH = true; BotWatch.forget(7001) }
+    }
+
     @Test fun anAdministratorReadsAnOwnerSetsAndNobodyElseIsLetIn() {
         val admin = account("admin", 2); val mod = account("moddy", 1); val pleb = account("pleb"); val boss = owner()
         for ((action, a) in StaffTools.ACTIONS) if (a.need == 2) assertEquals(403 to "twofactor", act(admin, action).let { it.first to it.second["error"] }, "beside other staff only with two-factor")
@@ -369,6 +382,7 @@ class StaffToolsTest {
         GoldWatch.passed("trade", friend, mule, box(Item(4151)), box(Item(995, 1_950_000)))
         val seen = list()
         assertEquals(listOf("farm", "mule"), seen.map { it["name"] })
+        assertEquals(3, ok(admin, "attention")["played"], "one whose clicks are not recorded played too")
         assertEquals(listOf("Plays like a bot", "Passes wealth on"), seen[0]["reasons"].maps().map { it["label"] }); assertEquals(true, seen[0]["first"])
         assertTrue(seen[0]["flag"].map().containsKey("week"))
         val given = seen[1]["reasons"].maps().single()

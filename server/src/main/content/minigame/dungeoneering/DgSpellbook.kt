@@ -58,11 +58,15 @@ import java.util.WeakHashMap
  *    ([SurgeSpell], 634's casts and graphics at seqs 13580-13587 and spots 3170-3182);
  *  - its buttons: Defensive Casting (magic hits' XP shared with Defence), four filters (combat, teleport, spells
  *    lacking runes, spells above your level: each hides its spells and the rest close up), and Autocast on each
- *    autocastable spell (a staff wielded; its frame on the spell).
+ *    autocastable spell (a staff wielded; its frame on the spell). A staff's Spell buttons on the combat tab open the same
+ *    spells as a list ([AUTOCAST]).
  * A gatestone carried at a death drops where you died; leaving the dungeon loses it.
  */
 object DgSpellbook {
     const val IFACE = 1170
+    /** The list a staff's Spell buttons open on the combat tab, and the book's component of each of its spells (DgSpellbook634.kt). */
+    const val AUTOCAST = 1179
+    private val AUTOCAST_SPELLS = listOf(25, 27, 28, 30, 32, 36, 37, 41, 42, 43, 45, 47, 48, 49, 54, 58, 61, 62, 63, 66)
     const val GATESTONE = 18889
     const val GROUP_GATESTONE = 20328
 
@@ -108,7 +112,7 @@ object DgSpellbook {
     private const val STONE_TICKS = 1_000_000
     private val groupStones = WeakHashMap<Dungeon, GroundItem>()
 
-    fun inBook(p: Player) = p.spellBookManager.spellBook == IFACE
+    @JvmStatic fun inBook(p: Player) = p.spellBookManager.spellBook == IFACE
 
     /** [p] comes into [d]: the book opens; the leader of a complexity 5 floor or more carries the group gatestone. */
     fun enter(d: Dungeon, p: Player) {
@@ -125,6 +129,7 @@ object DgSpellbook {
         stone(p)?.let { GroundItemManager.destroy(it) }
         for (k in listOf(STONE, DEFENSIVE, FILTERED, QUICK)) p.removeAttribute(k)
         if (!inBook(p)) return
+        p.getExtension<WeaponInterface>(WeaponInterface::class.java)?.selectAutoSpell(-1, true, true)
         p.properties.autocastSpell = null
         p.spellBookManager.setSpellBook(SpellBook.forInterface(p.getAttribute(BEFORE, SpellBook.MODERN.interfaceId)) ?: SpellBook.MODERN)
         p.removeAttribute(BEFORE)
@@ -218,8 +223,9 @@ object DgSpellbook {
     }
 
     private fun autocast(p: Player, spell: CombatSpell) {
+        val staff = p.getExtension<WeaponInterface>(WeaponInterface::class.java)
         if (p.properties.autocastSpell === spell) {
-            p.properties.autocastSpell = null
+            staff.selectAutoSpell(-1, true, true)
         } else {
             val weapon = p.equipment[3]
             if (weapon == null || WeaponInterface.getWeaponInterface(weapon) != WeaponInterfaces.STAFF) {
@@ -228,10 +234,20 @@ object DgSpellbook {
             if (p.skills.getLevel(Skills.MAGIC) < spell.levelRequirement()) {
                 sendMessage(p, "You need a Magic level of ${spell.levelRequirement()} to cast this spell."); return
             }
-            p.properties.autocastSpell = spell
+            staff.selectAutoSpell(-1, false, true) // the last one's icon off the combat tab
+            if (p.settings.attackStyleIndex < 3) staff.setAttackStyle(5) // casting, or defensive casting as the tab has it
+            val onTab = if (spell.book == SpellBook.MODERN) staff.getAutospellId(spell.spellId) else -1 // the tab has no icon of a surge
+            if (onTab >= 0) staff.selectAutoSpell(onTab, true, false) else p.properties.autocastSpell = spell
         }
         p.properties.combatPulse.updateStyle() // the fight measures a spell's range from now on, not the staff's reach
         frame(p)
+    }
+
+    /** A press on the combat tab's list: a spell to autocast, or Cancel. */
+    @JvmStatic fun pick(p: Player, button: Int) {
+        val spell = AUTOCAST_SPELLS.getOrNull(button)?.let { combat(it) }
+        if (spell != null && p.properties.autocastSpell !== spell) autocast(p, spell)
+        if (p.properties.autocastSpell == null) p.getExtension<WeaponInterface>(WeaponInterface::class.java).setAttackStyle(3)
     }
 
     /** The autocast frame on [p]'s autocast spell, or hidden. */

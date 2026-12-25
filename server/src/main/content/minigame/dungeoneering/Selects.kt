@@ -35,7 +35,7 @@ object FloorSelect {
     fun open(p: Player) {
         if (!Parties.isLeader(p)) { sendMessage(p, "Only the party leader can change the floor."); return }
         openInterface(p, IFACE)
-        val party = Parties.of(Parties.group(p)?.let { Parties.members(it) } ?: listOf(p))
+        val party = Parties.mine(p)
         for (f in 1..Floors.LAST) setComponentVisibility(p, IFACE, FIRST_ROW + f - 1, f > party.deepest)
         // 601's scripts drew the columns; as the wiki's Select Floor shots of April 2010 have them: a member's bar is lit
         // down to their deepest open floor with the marker under it, and the floors cleared since their last reset are
@@ -50,6 +50,8 @@ object FloorSelect {
             PacketRepository.send(RepositionChild::class.java, ChildPositionContext(p, IFACE, COLUMNS[i] + MARKER, 3, 10 * open))
         }
         if (platform.scaling.Scaling.dgFloorsByLevel) setInterfaceText(p, HELP_BY_LEVEL, IFACE, HELP)
+        // the rows past the deepest take no click: who they are shut to
+        party.floorShut(party.deepest + 1, p.username)?.takeIf { party.deepest < Floors.LAST }?.let { sendMessage(p, it) }
         show(p, Parties.floorAndComplexity(p).first)
     }
 
@@ -69,7 +71,10 @@ object FloorSelect {
                 Parties.choose(p, floor = p.getAttribute(PICK, 1))?.let { sendMessage(p, it) }
                 closeInterface(p); PartyPanel.refreshParty(p)
             }
-            in FIRST_ROW until FIRST_ROW + Floors.LAST -> show(p, component - FIRST_ROW + 1)
+            in FIRST_ROW until FIRST_ROW + Floors.LAST -> {
+                val floor = component - FIRST_ROW + 1
+                Parties.mine(p).floorShut(floor, p.username)?.let { sendMessage(p, it) } ?: show(p, floor)
+            }
         }
     }
 }
@@ -77,11 +82,22 @@ object FloorSelect {
 /**
  * The leader's complexity choice: 601's 938 ("Select Complexity"), ported to our 714, 601's component numbers kept. Six
  * buttons (56 on, five apart), each with its marker container just after; the skills list's rows (an icon and a name,
- * 87-116) by the complexity that adds them, and the XP penalty line.
+ * 87-116) by the complexity that adds them, and the XP penalty line. A complexity shut to anyone in the party is a grey
+ * number without its gem, which is its button, and the window's words say who it is shut to.
  */
 object ComplexitySelect {
     const val IFACE = 714
     const val FIRST = 56; const val CLOSE = 20; const val CONFIRM = 39; const val CHOSEN = 42; const val PENALTY = 117
+    /** A complexity's gem and its number, [FIRST] on; the window's own words. */
+    fun gem(c: Int) = FIRST + 5 * (c - 1)
+    fun number(c: Int) = gem(c) + 4
+    const val HELP = 25
+    private const val GREY = "9f9f9f"
+    private const val WORDS = "The complexity of a dungeon determines how many of your skills and abilities will be tested in a raid. " +
+        "Choosing a lower complexity will make the dungeon more straight-forward to complete, but it will also lower the Dungeoneering XP " +
+        "reward you receive at the end.<br><br>"
+    private const val WORDS_FIRST = "When you first start Dungeoneering, only complexity 1 will be unlocked. "
+    private const val WORDS_NEXT = "You must complete at least one raid at that complexity before you can unlock the next."
     /** The skills list's rows (icon, name) in 601's order and the complexity each comes with. */
     private val ROWS = listOf(87 to 1, 89 to 2, 91 to 2, 93 to 2, 95 to 2, 97 to 3, 99 to 3, 101 to 3, 103 to 4, 105 to 4, 107 to 4,
         109 to 5, 111 to 5, 113 to 5, 115 to 6)
@@ -90,6 +106,14 @@ object ComplexitySelect {
     fun open(p: Player) {
         if (!Parties.isLeader(p)) { sendMessage(p, "Only the party leader can change the complexity."); return }
         openInterface(p, IFACE)
+        val party = Parties.mine(p)
+        for (c in 1..6) {
+            val shut = c > party.complexity
+            setComponentVisibility(p, IFACE, gem(c), shut)
+            setInterfaceText(p, if (shut) "<col=$GREY>$c</col>" else "$c", IFACE, number(c))
+        }
+        setInterfaceText(p, WORDS + (party.complexityShut(party.complexity + 1, p.username)?.takeIf { party.complexity < 6 }?.let { "$it " } ?: WORDS_FIRST) + WORDS_NEXT +
+            (if (party.complexity == 5) " Complexity 6 also takes a Summoning pouch made on that floor." else ""), IFACE, HELP)
         show(p, Parties.floorAndComplexity(p).second)
     }
 
@@ -110,8 +134,7 @@ object ComplexitySelect {
             }
             else -> if (component >= FIRST && (component - FIRST) % 5 == 0 && (component - FIRST) / 5 < 6) {
                 val c = (component - FIRST) / 5 + 1
-                val open = Parties.of(Parties.group(p)?.let { Parties.members(it) } ?: listOf(p)).complexity
-                if (c > open) sendMessage(p, "Complexity $c is not open to everyone in the party.") else show(p, c)
+                Parties.mine(p).complexityShut(c, p.username)?.let { sendMessage(p, it) } ?: show(p, c)
             }
         }
     }

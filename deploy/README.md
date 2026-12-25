@@ -15,6 +15,7 @@ just world add beta        # another world (express, normal, quest, beta, dev), 
 just owner add <name>      # an owner: the account made, listed in config.yaml's owners, the stack restarted
 just status                # what runs, and the host's check as a table
 just ship "what changed"   # main on the public host (config.aws.yaml): the dev world first, then the players' worlds
+just ship --prepare        # what main's next ship needs, made ahead: no world touched, nothing published
 just ship --dev            # this tree's commit on the dev world of config.yaml, nothing else
 just aws up                # the same stack on an AWS instance of its own (AWS, below)
 ```
@@ -63,6 +64,12 @@ world on another cache keeps the one it had in `<world>/data/caches` (the newest
 gives a client whose file fails its checksum the file as that client's own cache had it (`core.cache.OlderCaches`), so nobody
 is thrown out. What is new they see once their client is replaced: such a ship builds a client even when `client/` did not
 move, and puts it where the clients look only after every world's move, so that the new one starts with the new cache.
+**Made ahead.** `just ship --prepare`, run once a batch is merged, makes everything a ship of `main` takes from the commit alone,
+side by side: the server's and the services' images (pulled to the host, named only as a ship starts them), the signed
+and notarized client, the browser client, and the Bench's fights in the kernel and on the engine when their code moved.
+The ship then checks and takes each, and makes itself whatever is missing or was made from anything else. A pass of the
+fights is kept by the content compared, so the same content is played once. A ship and a preparation never run together: the second waits.
+
 **What a ship does.** Only what the commits since what runs need. A world restarts when what it runs moved since the
 build its server runs (`stack.sh moved <world>`: the server but its tests and the viewer's tool, the deploy files of its
 image and host, or its configuration, whose sum each start leaves in `<world>/world.sum`); the client is built, notarized,
@@ -455,6 +462,9 @@ echo "UPDATE members a JOIN members b ON b.username = '<new>' SET a.password = b
 
 The apps' keys are encrypted under the host's `SIGNUP_TOKEN` (`secrets.env`): a new token makes every app's codes wrong
 (recovery codes still work), so keep it through a move or a restore.
+
+Staff may add passkeys at /admin's Security tab: one signs in to the website in place of the password and the code. It answers
+for the config's `domain` only, so changing that address means adding them again. Resetting two-factor removes them.
 
 `just mod twofactor_staff on` requires it of every staff account. It is off unless turned on, refuses while a staff
 account lacks it (and names them), and once on: nobody is made staff without it, staff cannot turn it off, and one

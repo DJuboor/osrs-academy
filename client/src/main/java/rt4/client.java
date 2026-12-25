@@ -391,6 +391,7 @@ public final class client extends GameShell {
 			Protocol.previousSocket.close();
 			Protocol.previousSocket = null;
 		}
+		LoginManager.movedAt = state == 25 && gameState == 30 ? MonotonicClock.currentTimeMillis() : 0L; // academy
 		if (state == 25 || state == 28) {
 			LoginManager.missingLocModelCount = 0;
 			peakMapFilesMissing = 1;
@@ -498,6 +499,12 @@ public final class client extends GameShell {
 			((Js5GlTextureProvider) Rasteriser.textureProvider).clear();
 		}
 		ClientScriptList.scripts.clear();
+		discardUnpacked();
+		HitBarList.hitBars.clear();
+	}
+
+	/** What the cache's files unpack to while they are read: it has no limit of its own, as everything made from it has. */
+	static void discardUnpacked() {
 		js5Archive0.discardUnpacked();
 		js5Archive1.discardUnpacked();
 		js5Archive3.discardUnpacked();
@@ -509,7 +516,6 @@ public final class client extends GameShell {
 		js5Archive10.discardUnpacked();
 		js5Archive11.discardUnpacked();
 		js5Archive12.discardUnpacked();
-		HitBarList.hitBars.clear();
 	}
 
 	@OriginalMember(owner = "client!id", name = "b", descriptor = "(I)V")
@@ -870,6 +876,9 @@ public final class client extends GameShell {
 		 */
 		if (GameShell.fullScreenFrame != null && !GameShell.focus && (gameState == 30 || gameState == 10)) {
 			DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+		}
+		if (LoginManager.moving()) {
+			return; // academy: the last picture stays until the new area is built
 		}
 		@Pc(158) boolean fullRedraw = false;
 		if (GameShell.fullRedraw) {

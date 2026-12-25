@@ -606,6 +606,11 @@ public final class DialogueInterpreter {
         if (title != null) {
             player.getPacketDispatch().sendString(title.toString(), interfaceId, 1);
         }
+        if (title != null) { // academy: the swords beside a title too long for the space between them stand further apart
+            boolean wide = OptionTitle.wide(title.toString());
+            player.getPacketDispatch().sendInterfaceConfig(interfaceId, 4 + options.length, wide);
+            player.getPacketDispatch().sendInterfaceConfig(interfaceId, options.length % 2 == 0 ? 9 : 10, !wide);
+        }
         for (int i = 0; i < options.length; i++) {
             player.getPacketDispatch().sendString(options[i].toString(), interfaceId, i + 2);
         }

@@ -356,7 +356,7 @@ public final class WeaponInterface extends Component {
 	 * @return The component id for the autocast select tab.
 	 */
 	public int getAutospellId(int spellId) {
-		boolean modern = player.getSpellBookManager().getSpellBook() == Components.MAGIC_192;
+		boolean modern = modernSpells();
 		int[] data = modern ? MODERN_SPELL_IDS : ANCIENT_SPELL_IDS;
 		if (modern && content.item.tier90.StaffOfLight.slayerStaff(player)) { // academy: the staff of light too
 			data = SLAYER_STAFF_SPELL_IDS;
@@ -372,6 +372,11 @@ public final class WeaponInterface extends Component {
 		return -1;
 	}
 
+	/** academy: whether the open book autocasts the standard spells: the standard book, and Daemonheim's, which holds them. */
+	private boolean modernSpells() {
+		return player.getSpellBookManager().getSpellBook() == Components.MAGIC_192 || content.minigame.dungeoneering.DgSpellbook.inBook(player);
+	}
+
 	/**
 	 * Selects the current autocast spell.
 	 * @param buttonId The button id.
@@ -380,7 +385,7 @@ public final class WeaponInterface extends Component {
 	public void selectAutoSpell(int buttonId, boolean adjustAttackStyle, boolean forgetAutocast) {
 		int stdAutocastBookChild = 83;
 		int defAutocastBookChild = 183;
-		boolean modern = player.getSpellBookManager().getSpellBook() == Components.MAGIC_192;
+		boolean modern = modernSpells();
 		int[] data = modern ? MODERN_SPELL_IDS : ANCIENT_SPELL_IDS;
 		if (modern && content.item.tier90.StaffOfLight.slayerStaff(player)) { // academy: the staff of light too
 			data = SLAYER_STAFF_SPELL_IDS;
@@ -420,6 +425,7 @@ public final class WeaponInterface extends Component {
 		setComponentVisibility(player, Components.WEAPON_STAFF_SEL_90, stdAutocastBookChild, !defensive);
 		current = (CombatSpell) (modern ? SpellBookManager.SpellBook.MODERN.getSpell(data[buttonId]) : SpellBookManager.SpellBook.ANCIENT.getSpell(data[buttonId]));
 		player.getProperties().setAutocastSpell(current);
+		player.getProperties().getCombatPulse().updateStyle(); // academy: the fight measures the spell's reach from now on, not the staff's
 		setAttribute(player, ATTRIBUTE_AUTOCAST_BUTTON_ID, buttonId);
 		setAttribute(player, ATTRIBUTE_AUTOCAST_STYLE, player.getSettings().getAttackStyleIndex());
 		setAttribute(player, ATTRIBUTE_AUTOCAST_WEAPON, player.getEquipment().getNew(3).getId()); // academy: the staff it was chosen with
@@ -484,11 +490,6 @@ public final class WeaponInterface extends Component {
 		if (current != WeaponInterfaces.STAFF) {
 			return;
 		}
-		if (player.getSpellBookManager().getSpellBook() == SpellBookManager.SpellBook.DUNGEONEERING.getInterfaceId()) { // academy: the Daemonheim book autocasts from its spells' own Autocast
-			player.getPacketDispatch().sendMessage("Right-click a combat spell in your spellbook and choose Autocast.");
-			setAttackStyle(3);
-			return;
-		}
 		if (!canAutocast(true)) {
 			setAttackStyle(3);
 			return;
@@ -502,6 +503,9 @@ public final class WeaponInterface extends Component {
 		}
 		if (mace) {
 			id = 406;
+		}
+		if (content.minigame.dungeoneering.DgSpellbook.inBook(player)) { // academy: the Daemonheim book's own list
+			id = content.minigame.dungeoneering.DgSpellbook.AUTOCAST;
 		}
 		Component component = new Component(id);
 		component.getDefinition().setTabIndex(0);

@@ -563,6 +563,7 @@ object GroupFinder {
             if (m.bot) continue
             state(p, g)
             GroupFinderWindow.refreshIfOpen(p)
+            content.minigame.dungeoneering.PartyPanel.let { if (it.isOpen(p)) it.refresh(p) }
         }
         if (groups.containsKey(g.id)) g.clan.update()
     }

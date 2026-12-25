@@ -139,8 +139,10 @@ object StaffTools {
         emptyMap<String, Int>().also { chosen = it }
     }
 
+    private fun start(name: String) = if (name == "bots" && !ServerConstants.BOT_WATCH) 0 else SETTINGS.getValue(name).start
+
     /** Setting [name] as chosen on the page, else what it starts as. */
-    fun setting(name: String): Int = SETTINGS.getValue(name).let { s -> (chosen()[name] ?: s.start).coerceIn(s.least, s.most) }
+    fun setting(name: String): Int = SETTINGS.getValue(name).let { s -> (chosen()[name] ?: start(name)).coerceIn(s.least, s.most) }
 
     /** The page's [wanted] settings saved, those not named kept: what changed, for the audit log. */
     fun choose(by: Moderation.By, wanted: Map<*, *>): String {
@@ -190,7 +192,7 @@ object StaffTools {
         "gold" -> GoldWatch.view((b["days"] as? Number)?.toInt() ?: 7, b["kind"]?.toString().orEmpty(), (b["least"] as? Number)?.toLong() ?: 0L)
         "economy" -> EconomyWatch.view((b["days"] as? Number)?.toInt() ?: 7)
         "tool_settings" -> mapOf("ok" to true, "settings" to SETTINGS.map { (k, s) -> linkedMapOf("name" to k, "group" to s.group, "label" to s.label, "about" to s.about,
-            "value" to setting(k), "start" to s.start, "least" to s.least, "most" to s.most) }, "signs" to BotWatch.SIGNS.map { (_, s) -> mapOf("label" to s.label, "points" to s.points, "kind" to BotWatch.KINDS[s.kind]) })
+            "value" to setting(k), "start" to start(k), "least" to s.least, "most" to s.most) }, "signs" to BotWatch.SIGNS.map { (_, s) -> mapOf("label" to s.label, "points" to s.points, "kind" to BotWatch.KINDS[s.kind]) })
         "tool_save" -> mapOf("ok" to true, "message" to choose(by, b["settings"] as? Map<*, *> ?: emptyMap<String, Any?>()))
         else -> AccountDesk.act(by, action, b)
     }

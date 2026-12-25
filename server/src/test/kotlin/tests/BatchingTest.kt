@@ -132,6 +132,64 @@ class BatchingTest {
         at("authentic") { full("gather-one", 10).use { p -> assertTrue(!Batching.mayGather(p, Items.PURE_ESSENCE_7936), "a world without batches") } }
     }
 
+    /** A net at a spot, as a player clicks it, until something is caught or [ticks] pass. */
+    private fun net(p: core.game.node.entity.player.Player, spot: Int, ticks: Int = 400): Int {
+        content.skill.fishing.FishingListener().defineListeners()
+        val npc = core.game.node.entity.npc.NPC(spot, core.ServerConstants.HOME_LOCATION!!.transform(2, 10, 0)).also { it.isNeverWalks = true; it.init() }
+        p.location = npc.location.transform(0, -1, 0)
+        val fish = { p.inventory.toArray().filterNotNull().filter { it.name.lowercase().startsWith("raw") }.sumOf { it.amount } }
+        val had = fish()
+        try {
+            TestUtils.simulateInteraction(p, npc, npc.definition.options.indexOfFirst { it.equals("net", true) })
+            var t = 0
+            while (t++ < ticks && fish() == had) TestUtils.advanceTicks(1, false)
+            return fish() - had
+        } finally { p.scripts.reset(); npc.clear() }
+    }
+
+    @Test fun aCatchIsABatchOfFishAndAFullBackpackGoesOnOntoItsNotes() = at("express") {
+        TestUtils.getMockPlayer("batch-fish").use { p ->
+            p.skills.setStaticLevel(Skills.FISHING, 99); p.skills.setLevel(Skills.FISHING, 99)
+            p.inventory.add(Item(Items.SMALL_FISHING_NET_303))
+            val before = p.skills.getExperience(Skills.FISHING)
+            assertEquals(Batching.batch, net(p, 316))
+            val fish = listOf(content.skill.fishing.Fish.SHRIMP, content.skill.fishing.Fish.ANCHOVIE).single { held(p, it.id) > 0 }
+            assertEquals(1, p.inventory.getAmount(fish.id), "one loose, the rest noted")
+            assertEquals(Batching.batch * fish.experience * p.skills.experienceMultiplier * core.ServerConstants.XP_MULTIPLIER * platform.scaling.Scaling.skillXp(Skills.FISHING), p.skills.getExperience(Skills.FISHING) - before, 1e-3, "each fish's XP")
+            p.inventory.add(Item(noted(Items.RAW_SHRIMPS_317)), Item(noted(Items.RAW_ANCHOVIES_321)))
+            while (p.inventory.freeSlots() > 0) p.inventory.add(Item(Items.LOGS_1511))
+            assertEquals(Batching.batch, net(p, 316), "a full backpack")
+        }
+    }
+
+    @Test fun monkfishWaitForSwanSong() = at("express") {
+        TestUtils.getMockPlayer("monkfisher").use { p ->
+            p.skills.setStaticLevel(Skills.FISHING, 99); p.skills.setLevel(Skills.FISHING, 99)
+            p.inventory.add(Item(Items.SMALL_FISHING_NET_303))
+            assertEquals(0, net(p, 3848, 60))
+            p.dialogueInterpreter.close(); core.api.closeAllInterfaces(p) // the refusal, read
+            p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(content.data.Quests.SWAN_SONG), 100)
+            assertTrue(net(p, 3848) > 0)
+        }
+    }
+
+    @Test fun magicSecateursAddATenthToAHarvest() {
+        TestUtils.getMockPlayer("secateurs").use { p ->
+            fun crops(magic: Boolean): Double {
+                val rounds = 20_000
+                var picked = 0
+                repeat(rounds) {
+                    val patch = content.skill.farming.Patch(p, content.skill.farming.FarmingPatch.values().first { it.type == content.skill.farming.PatchType.ALLOTMENT }, content.skill.farming.Plantable.POTATO_SEED, 0, false, false, false, 0L, 0, false)
+                    patch.cropLives = 3
+                    while (patch.cropLives > 1) { patch.rollLivesDecrement(99, magic); picked++ }
+                }
+                return picked / rounds.toDouble()
+            }
+            assertEquals(16.0, crops(false), 0.5, "eight a life")
+            assertEquals(18.0, crops(true), 0.5, "nine a life with them")
+        }
+    }
+
     @Test fun marionettesDanceInTheirOwnColours() {
         val gfx = content.item.ToyListeners.MARIONETTE_GFX.zip(content.item.ToyListeners.MARIONETTES.toList()).associate { (g, item) -> item to g[0] }
         // the cache recolours model 10529 red in 507-510, blue in 511-514 and green in 515-518
