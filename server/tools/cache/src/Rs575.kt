@@ -427,9 +427,12 @@ internal class Rs575Porter(
     /** Textures past 530's this build's models keep: ported under their own ids (Rs601Textures). */
     var keptTextures: Set<Int> = emptySet()
 
+    /** 530's textures this build's models take our copy of (Rs601Textures.SHINY). */
+    var copiedTextures: Map<Int, Int> = emptyMap()
+
     /** [b] with every face textured with a texture 530 hasn't alike (nor [keptTextures]) plain in that texture's colour. */
     fun retextured(b: ByteArray, keepColour: Boolean = false): ByteArray =
-        Rs575Models.retexture(b, { t -> t in keptTextures || t <= RS530_LAST.TEXTURE && textures575.same(t, textures530) }, textures575::colour, keepColour)
+        Rs575Models.retexture(b, { t -> t in keptTextures || t <= RS530_LAST.TEXTURE && textures575.same(t, textures530) }, textures575::colour, keepColour, copiedTextures)
 
     /** Model [m] as exported, in 530's layout (634's versioned layout rewritten). */
     private fun modelBytes(m: Int): ByteArray = file("model/$m.dat").let { if (build >= 634) Rs601Models.encode(Rs601Models.decode(it)) else it }
@@ -1090,9 +1093,10 @@ class Textures(b: ByteArray, val columns: Int = 8) {
 }
 
 /** 575's models are 530's formats; only a face textured with a texture 530 hasn't the same changes, to a plain face in
- * the texture's average colour, or, in the new format with [keepColour], in its own (the old format's colour is the texture). */
+ * the texture's average colour, or, in the new format with [keepColour], in its own (the old format's colour is the texture).
+ * One of [copies]' textures becomes its copy. */
 object Rs575Models {
-    fun retexture(m: ByteArray, keep: (Int) -> Boolean, colour: (Int) -> Int, keepColour: Boolean = false): ByteArray {
+    fun retexture(m: ByteArray, keep: (Int) -> Boolean, colour: (Int) -> Int, keepColour: Boolean = false, copies: Map<Int, Int> = emptyMap()): ByteArray {
         fun u8(i: Int) = m[i].toInt() and 0xff
         val out = m.copyOf()
         if (u8(m.size - 2) == 0xff && u8(m.size - 1) == 0xff) {
@@ -1115,6 +1119,7 @@ object Rs575Models {
             val colours = modelColourOffset(m)
             for (face in 0 until faces) {
                 val t = u16(m, tex + 2 * face) - 1
+                copies[t]?.let { out.put16(tex + 2 * face, it + 1) }
                 if (t < 0 || keep(t)) continue
                 out.put16(tex + 2 * face, 0)
                 if (!keepColour) out.put16(colours + 2 * face, colour(t))
@@ -1134,6 +1139,7 @@ object Rs575Models {
         for (face in 0 until faces) {
             if (u8(types + face) and 2 == 0) continue
             val t = u16(m, colours + 2 * face)
+            copies[t]?.let { out.put16(colours + 2 * face, it) }
             if (keep(t)) continue
             out[types + face] = (u8(types + face) and 2.inv()).toByte()
             out.put16(colours + 2 * face, colour(t))

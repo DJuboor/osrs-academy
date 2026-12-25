@@ -396,6 +396,7 @@ fun editRs601(root: Path, dryRun: Boolean) {
         val own634 = Rs601Textures.ids(dir.resolve("634"))
         porter.keptTextures = Rs601Textures.ids(dir) + own634
         fallback.keptTextures = Rs601Textures.ids(dir).filter { fallback.textures575.same(it, porter.textures575) && fallback.textures575.colour(it) == porter.textures575.colour(it) }.toSet() + own634
+        porter.copiedTextures = Rs601Textures.SHINY; fallback.copiedTextures = Rs601Textures.SHINY
         Rs601Textures.port(porter, porter to dir, fallback to dir.resolve("634"))
         porter.port()
         fallback.port()

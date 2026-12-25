@@ -14,6 +14,13 @@ import java.nio.file.Path
 internal object Rs601Textures {
     val SPRITES = 9700..9799
 
+    /**
+     * 530's textures that 601 made shiny where 530 HD draws them see-through, to the ids of our copies that shine: the pale
+     * speckled one (679), 530's on its ice titan alone, whose glassy body stays, and 601's on the bulwark beast's and runebound
+     * behemoth's stone shot, which HD all but lost.
+     */
+    val SHINY = mapOf(679 to 910)
+
     /** The texture ids ported (their exported defs). */
     fun ids(dir: Path): Set<Int> =
         dir.resolve("texture").toFile().list()!!.filter { it.endsWith(".dat") }.map { it.removeSuffix(".dat").toInt() }.toSortedSet()
@@ -42,6 +49,11 @@ internal object Rs601Textures {
             }
             val theirs = entries(from.file("texture.dat"), if (from.build >= 634) 7 else 8)
             for (t in ids) add[t] = hd(theirs.getValue(t), blends.getValue(t))
+        }
+        val (from, _) = sources.first()
+        for ((t, copy) in SHINY) {
+            porter.put(9, copy, 0, porter.ours(9, t, 0)!!)
+            add[copy] = hd(entries(from.file("texture.dat")).getValue(t), blends.getValue(t))
         }
         porter.put(26, 0, 0, table(porter.ours(26, 0, 0)!!, add))
     }
