@@ -69,9 +69,10 @@ class DungeonBossesTest {
         val b = f as Behemoth
         assertEquals(1, b.carcasses.size, "one carcass for a party of one")
         val npc = b.npc
+        npc.skills.setStaticLevel(Skills.HITPOINTS, 200) // more than a bite or two
         npc.skills.lifepoints = npc.skills.maximumLifepoints / 3
         val low = npc.skills.lifepoints
-        TestUtils.advanceTicks(12, false)
+        TestUtils.advanceTicks(5, false)
         assertTrue(npc.skills.lifepoints > low, "it ate")
         ps[0].properties.teleportLocation = b.carcasses[0].transform(2, 0, 0)
         TestUtils.advanceTicks(2, false)
@@ -95,14 +96,125 @@ class DungeonBossesTest {
         TestUtils.advanceTicks(1, false)
         val low = b.npc.skills.maximumLifepoints / 3
         b.npc.skills.lifepoints = low
+        ps.forEach { it.skills.setStaticLevel(Skills.DEFENCE, 1) }
         b.npc.attack(ps[0])
-        repeat(30) {
+        // 60 swings: at its low level most of them miss or hit nothing, so 6 (30 ticks) were too few to be sure of one that hurts
+        var hurt = 0
+        repeat(300) {
+            ps.forEach { it.skills.lifepoints = 5000 }
             TestUtils.advanceTicks(1, false)
+            hurt += ps.sumOf { 5000 - it.skills.lifepoints }
             assertEquals(spot, b.npc.location, "it neither wanders nor follows")
             assertNull(b.eating)
+            assertTrue(b.npc.skills.lifepoints <= low + 6, "and does not heal")
         }
-        assertTrue(b.npc.skills.lifepoints <= low + 1, "and does not heal")
-        assertTrue(ps[0].skills.lifepoints < 5000, "it fought all the while")
+        assertTrue(hurt > 0, "it fought all the while")
+    }
+
+    /** The behemoth's fight with [ps], [ticks] long, on whom it turns itself: the animations it played, 601's, and who was hurt. */
+    private fun watch(b: Behemoth, ps: List<Player>, ticks: Int, each: () -> Unit = {}): Pair<Map<Int, Int>, IntArray> {
+        val names = (13716..13721).associateBy { Bosses.anim(it).id }
+        val n = sortedMapOf<Int, Int>(); val hurt = IntArray(ps.size)
+        repeat(ticks) {
+            ps.forEach { it.skills.lifepoints = 5000 }
+            each()
+            b.npc.animator.forceAnimation(core.game.world.update.flag.context.Animation(-1))
+            TestUtils.advanceTicks(1, false)
+            b.npc.animator.animation?.let { a -> names[a.id]?.let { n.merge(it, 1, Int::plus) } }
+            ps.forEachIndexed { i, p -> hurt[i] += 5000 - p.skills.lifepoints }
+        }
+        return n to hurt
+    }
+
+    @Test fun the_behemoth_uses_every_style_beside_it_and_two_from_afar() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "styles") { ps, d, f ->
+        val b = f as Behemoth; val p = ps[0]
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        p.properties.teleportLocation = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(b.npc.room).transform(x, y, 0) } }
+            .first { l -> !Bosses.blocked(l) && Bosses.gap(b.npc, l) == 1 && b.carcasses.none { between(l, b.npc, it) } && core.game.node.entity.combat.MeleeSwingHandler().canSwing(b.npc, core.game.node.entity.npc.NPC(1, l)) == core.game.node.entity.combat.InteractionType.STILL_INTERACT }
+        TestUtils.advanceTicks(1, false)
+        assertEquals(1, Bosses.gap(b.npc, p.location))
+        b.npc.attack(p)
+        val (near, hurt) = watch(b, ps, 1200)
+        println("behemoth: level ${b.npc.definition.combatLevel}, most ${b.most}, beside it $near, hurt ${hurt[0]}")
+        for (a in listOf(13717, 13719, 13721)) assertTrue(near[a] ?: 0 in 50..110, "a third of 240 swings each: $near")
+        assertTrue(near.filterKeys { it in listOf(13717, 13719, 13721) }.values.sum() in 230..241, "one every 5 ticks: $near")
+        assertNull(near[13718], "no stomp on whoever is not under it")
+        assertTrue(hurt[0] > 0)
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2)
+        TestUtils.advanceTicks(1, false)
+        assertTrue(Bosses.gap(b.npc, p.location) > 3)
+        val at = b.npc.location
+        val (far, shot) = watch(b, ps, 1200)
+        println("behemoth: from afar $far, hurt ${shot[0]}")
+        assertNull(far[13717], "no bite across the room")
+        for (a in listOf(13719, 13721)) assertTrue(far[a] ?: 0 in 85..155, "half each: $far")
+        assertTrue(shot[0] > 0)
+        assertEquals(at, b.npc.location, "it holds its spot")
+    }
+
+    @Test fun the_behemoth_stomps_every_swing_on_whoever_stays_under_it() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "stomps") { ps, _, f ->
+        val b = f as Behemoth
+        ps[0].properties.teleportLocation = b.npc.location.transform(2, 2, 0)
+        TestUtils.advanceTicks(1, false)
+        val (n, hurt) = watch(b, ps, 300)
+        assertTrue(n[13718] ?: 0 in 58..61, "every 5 ticks: $n")
+        assertTrue(hurt[0] in 58..61 * b.most, "each hurts, no more than its most: ${hurt[0]}")
+    }
+
+    @Test fun the_behemoth_eats_5_to_10_a_tick_to_full_once_while_it_is_hit() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "rate") { ps, _, f ->
+        val b = f as Behemoth; val npc = b.npc
+        npc.skills.setStaticLevel(Skills.HITPOINTS, 200)
+        npc.skills.lifepoints = 80
+        assertEquals(200, npc.skills.maximumLifepoints)
+        val gains = ArrayList<Int>(); var chews = 0
+        repeat(60) {
+            val lp = npc.skills.lifepoints
+            npc.animator.forceAnimation(core.game.world.update.flag.context.Animation(-1))
+            TestUtils.advanceTicks(1, false)
+            if (npc.animator.animation?.id == Bosses.anim(13720).id) chews++
+            if (npc.skills.lifepoints > lp && npc.skills.lifepoints < 200) gains += npc.skills.lifepoints - lp
+        }
+        println("behemoth: ate $gains in ${gains.size} ticks, chewed $chews times")
+        assertTrue(b.ateToFull)
+        assertTrue(gains.all { it in 5..10 } && gains.size in 11..24, "5 to 10 a tick: $gains")
+        assertTrue(chews in 1..2, "its animation runs on by itself, 14 ticks a time: $chews")
+        assertNotEquals(Bosses.anim(13720).id, npc.animator.animation?.id, "the meal over, it stops chewing")
+        npc.skills.lifepoints = 80
+        TestUtils.advanceTicks(20, false)
+        assertTrue(npc.skills.lifepoints < 90, "to full once a dungeon")
+    }
+
+    @Test fun the_behemoth_hungry_turns_on_whoever_stands_by_its_food_and_not_before() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "turn", party = 3) { ps, _, f ->
+        val b = f as Behemoth
+        assertEquals(2, b.carcasses.size)
+        assertEquals(listOf(Behemoth.CARCASS, Behemoth.CARCASS_2), b.carcasses.map { Dg.loc601(core.game.world.map.RegionManager.getObject(it.transform(-1, -1, 0))!!.id) })
+        ps.forEachIndexed { i, p ->
+            p.skills.lifepoints = 5000; p.skills.setStaticLevel(Skills.DEFENCE, 1)
+            if (i < 2) p.properties.teleportLocation = b.carcasses[i].let { c -> (-2..2).flatMap { x -> (-2..2).map { y -> c.transform(x, y, 0) } }.first { between(it, b.npc, c) && !Bosses.blocked(it) } }
+        }
+        TestUtils.advanceTicks(1, false)
+        b.npc.attack(ps[2])
+        TestUtils.advanceTicks(10, false)
+        assertEquals(ps[2], b.target(), "not hungry, it leaves them be")
+        b.npc.skills.lifepoints = b.npc.skills.maximumLifepoints / 3
+        TestUtils.advanceTicks(2, false)
+        assertTrue(b.target() in ps.take(2), "hungry, it turns on one of the two")
+        TestUtils.advanceTicks(5, false) // what it threw at the third before is past
+        val by = b.target()
+        val (_, hurt) = watch(b, ps, 300) { assertEquals(by, b.target()); assertNull(b.eating) }
+        assertEquals(0, hurt[2], "the third fights unscathed")
+        assertTrue(hurt.sum() > 0)
+    }
+
+    @Test fun the_behemoths_levels_and_most_are_those_of_march_2011() {
+        val defs = (10237..10253).map { core.cache.def.impl.NPCDefinition.forId(it) }
+        assertEquals(listOf(5, 25, 41, 63, 91, 132, 170, 199, 238, 278, 299, 334, 362, 389, 437, 476, 518), defs.map { it.combatLevel })
+        assertEquals(listOf(2, 14, 17, 22), listOf(5, 91, 132, 170).map { Behemoth.most(it) })
+        assertEquals(defs.map { Behemoth.most(it.combatLevel) }.sorted(), defs.map { Behemoth.most(it.combatLevel) })
+        val lp = (10237..10253).map { core.cache.def.impl.NPCDefinition.forId(it).getConfiguration(core.game.system.config.NPCConfigParser.LIFEPOINTS, 0) }
+        println("behemoth: life points $lp, most ${defs.map { Behemoth.most(it.combatLevel) }}")
+        assertEquals(listOf(12, 177, 300, 400), listOf(0, 4, 5, 6).map { lp[it] })
+        assertEquals(lp.sorted(), lp)
     }
 
     @Test fun the_behemoth_walks_back_to_its_spot_from_a_feed() = withBoss(Boss.GLUTTONOUS_BEHEMOTH, "home") { ps, _, f ->
@@ -386,7 +498,12 @@ class DungeonBossesTest {
     @Test fun the_smuggler_advises_on_icy_bones_once_his_room_is_open() {
         withBoss(Boss.ICY_BONES, "advice") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.startsWith("Icy Bones is a slow but strong ice troll")) }
         withBoss(Boss.ASTEA_FROSTWEB, "advice2") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.contains("dominion over ice")) }
-        withBoss(Boss.GLUTTONOUS_BEHEMOTH, "noadvice") { _, d, _ -> assertNull(Smuggler.advice(d), "no capture holds his words on the behemoth") }
+        withBoss(Boss.GLUTTONOUS_BEHEMOTH, "advice4") { _, d, _ ->
+            val pages = Smuggler.pages(Smuggler.advice(d)!!)
+            assertEquals(Smuggler.advice(d), pages.joinToString(" "))
+            assertTrue(pages.first().startsWith("The gluttonous behemoth is a great beast") && pages.last().endsWith("anyone blocking its path."))
+            assertTrue(pages.all { it.length <= 4 * 54 })
+        }
         withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "advice3") { _, d, _ ->
             val pages = Smuggler.pages(Smuggler.advice(d)!!)
             assertEquals(Smuggler.advice(d), pages.joinToString(" "))

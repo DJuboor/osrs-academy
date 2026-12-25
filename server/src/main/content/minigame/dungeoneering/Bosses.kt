@@ -35,8 +35,8 @@ object Bosses {
     /**
      * Each boss's own room among Frozen's six boss templates (its south-west tile in the template squares), and the tile
      * of it, unturned, where the boss stands: a fan server's boss-room table, its chunks as tiles. It gives the
-     * luminescent icefiend To'Kash's room; ours gives it the one no boss had. The behemoth's is a tile south of the
-     * table's 5, 10, whose last row is in the wall: so refused, it stood where there was room, in a turned room on its carcass.
+     * luminescent icefiend To'Kash's room; ours gives it the one no boss had. The behemoth's
+     * back row runs along the wall ([BY_WALL]).
      */
     val ROOMS: Map<Boss, Pair<Int, Int>> = mapOf(
         Boss.TOKASH_THE_BLOODCHILLER to (208 to 5008), Boss.PLANE_FREEZER_LAKHRAHNAZ to (208 to 4992),
@@ -59,7 +59,7 @@ object Bosses {
     val SPAWN: Map<Boss, Pair<Int, Int>> = mapOf(
         Boss.TOKASH_THE_BLOODCHILLER to (5 to 10), Boss.PLANE_FREEZER_LAKHRAHNAZ to (7 to 11),
         Boss.LUMINESCENT_ICEFIEND to (7 to 11), Boss.ICY_BONES to (7 to 11),
-        Boss.GLUTTONOUS_BEHEMOTH to (5 to 9), Boss.ASTEA_FROSTWEB to (8 to 12),
+        Boss.GLUTTONOUS_BEHEMOTH to (5 to 10), Boss.ASTEA_FROSTWEB to (8 to 12),
         Boss.HOBGOBLIN_GEOMANCER to (6 to 8), Boss.BULWARK_BEAST to (5 to 10), Boss.UNHOLY_CURSEBEARER to (6 to 8),
         Boss.BALLAK_THE_PUMMELLER to (6 to 8), Boss.SHADOW_FORGER_IHLAKHIZAN to (6 to 6), Boss.DIVINE_SKINWEAVER to (5 to 2),
         Boss.NIGHT_GAZER_KHIGHORAHK to (6 to 6), Boss.SAGITTARE to (6 to 6), Boss.LEXICUS_RUNEWRIGHT to (8 to 7),
@@ -69,6 +69,9 @@ object Bosses {
         Boss.BLINK to (5 to 6), Boss.WARPED_GULEGA to (8 to 8), Boss.DREADNAUT to (7 to 5), Boss.HOPE_DEVOURER to (8 to 6),
         Boss.KALGER_THE_WARMONGER to (6 to 9), Boss.WORLD_GORGER_SHUKARHAZH to (5 to 6),
     )
+
+    /** The bosses whose own spot runs along a wall: they stand there all the same, on open floor. */
+    val BY_WALL = setOf(Boss.GLUTTONOUS_BEHEMOTH)
 
     fun fight(boss: Boss, npc: DungeonMonster): BossFight? = when (boss) {
         Boss.GLUTTONOUS_BEHEMOTH -> Behemoth(npc)
@@ -185,24 +188,51 @@ abstract class BossFight(val npc: DungeonMonster) {
 }
 
 /**
- * Gluttonous behemoth (wiki: "Heals by eating bovimastyx carcasses. Stand between it and the carcasses to prevent
- * this"): five tiles square, it holds its spot in the middle of the room, as every shot of 2010 to 2014 has it (the fan
- * server's never follows), and swings from there: melee at whoever is beside it, magic and ranged at the rest. Below half
- * its life points it goes to a carcass nobody blocks and eats; it eats to full once a dungeon (2011-03-15), but a feed
- * blocked short of full lets it eat again; then it walks back to its spot. One carcass for a party of one, two for more.
- * Whoever stands under it is stomped, through prayer (2010-06 on). A player on any tile between it and a carcass blocks
- * it: the two tiles about the carcass, the fan server's reach. Ours: it heals a twentieth of its life points a tick.
+ * Gluttonous behemoth (wiki, 601's to 727's files, a video of a level 108 one of 2010-11), as it was from Jagex's update of
+ * 2011-03-15 on (less health, and "will only eat to full health once per dungeon"; the levels are that update's too). Five
+ * tiles square, it holds its spot before the exit, a tile's gap on either side to the carcasses by the side walls (601's map;
+ * two live-game bots of 2011-13 stand in that gap, as the players of the wiki's shots do), one for a party of one, two for
+ * more, each its own (the wiki's shot of 2011-07: 49283 west, 49284 east). Melee, by its head, at whoever is beside it; magic
+ * from its open mouth and ranged, spat with a throw of the head, at anyone. Below half its life points it steps to a carcass
+ * nobody blocks and eats, to full once a dungeon; whoever stands in the gap blocks it, and "it will ferociously attack anyone
+ * blocking its path" (the Smuggler; 2011-07: the rest of the party "can attack unscathed"; the video: from about half its life
+ * points down it goes for no one else, before that for anyone). Each tick at the carcass gives it 5 to 9.9 back, whatever its
+ * level (the video at level 108, read off its splats; Darkan has the same). Whoever stands under it is stomped, through
+ * prayer (2010-06 on).
+ * Ours: each style as often as the others; it reaches its whole room; a feed blocked short of full lets it eat again; once it
+ * has eaten to full it no longer minds who stands by the food.
  */
 class Behemoth(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13719)),
+    /** Its most, whatever it hits with. */
+    val most = most(npc.definition.combatLevel)
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13717)),
         SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13719), null, Bosses.gfx(2613), Bosses.shot(2612)),
         SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13721), null, Bosses.gfx(2611), Bosses.shot(2610)),
-    )
+    ) {
+        /** Anywhere in its room that a shot reaches: it does not follow. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (dungeon.map.roomAt(victim.location) == npc.room && isProjectileClipped(entity, victim, false)) isAttackable(entity, victim)
+            else InteractionType.NO_INTERACT
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+        /** Chosen as it swings, by where its victim is then: a melee swing out of reach would else always turn to magic. */
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val beside = victim != null && CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT
+            next = attacks[if (beside) RandomFunction.random(3) else 1 + RandomFunction.random(2)]
+            return super.swing(entity, victim, state)
+        }
+    }
     /** The carcasses' middle tiles. */
     val carcasses = ArrayList<Location>()
     var ateToFull = false; private set
     var eating: Location? = null; private set
+    /** Hungry: below half its life points, and not yet eaten to full. */
+    private val hungry get() = !ateToFull && npc.skills.lifepoints * 2 < npc.skills.maximumLifepoints
+    /** Its bites so far at this carcass, and the tenths of a life point they are short of a whole one. */
+    private var bites = 0
+    private var crumbs = 0
 
     /** Set while it walks back to its spot from a feed: the tick it gives up trying. */
     private var homeBy = -1
@@ -210,43 +240,46 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
 
     override fun spawned() {
         npc.isWalks = false; npc.setNeverWalks(true) // neither wanders nor follows: only a feed moves it
-        // the fan server's places: by the west wall always, the east for a party
-        place(0, 11, 3)
-        if (dungeon.partySize >= 2) place(11, 11, 0)
+        place(CARCASS, 1, 11, 3)
+        if (dungeon.partySize >= 2) place(CARCASS_2, 11, 11, 2)
     }
 
-    private fun place(x: Int, y: Int, rot: Int) {
+    private fun place(loc: Int, x: Int, y: Int, rot: Int) {
         val turns = dungeon.plan.getValue(npc.room).turns
         val (tx, ty) = DungeonMap.turnSized(x, y, 3, 3, turns)
         val at = dungeon.map.roomBase(npc.room).transform(tx, ty, 0)
-        SceneryBuilder.add(Scenery(Dg.loc(CARCASS), at, 10, (rot + turns) and 3))
+        SceneryBuilder.add(Scenery(Dg.loc(loc), at, 10, (rot + turns) and 3))
         carcasses += at.transform(1, 1, 0)
     }
 
-    /** Whether a player is by the carcass whose middle tile is [c]: on it or within [BLOCK] tiles of its three by three. */
-    fun blocked(c: Location) = party().any { maxOf(abs(it.location.x - c.x), abs(it.location.y - c.y)) <= 1 + BLOCK }
+    /** Who is right by the carcass whose middle tile is [c]: the gap between it and the behemoth is a tile wide. */
+    private fun blockers(c: Location) = party().filter { maxOf(abs(it.location.x - c.x), abs(it.location.y - c.y)) <= 2 }
+    fun blocked(c: Location) = blockers(c).isNotEmpty()
 
     override fun tick(): Boolean {
         val lp = npc.skills.lifepoints; val max = npc.skills.maximumLifepoints
         val c = eating
         if (c == null) {
-            if (!ateToFull && lp * 2 < max) {
+            if (hungry) {
                 eating = carcasses.firstOrNull { !blocked(it) }
                 eating?.let {
-                    homeBy = -1
+                    homeBy = -1; bites = 0; crumbs = 0
                     npc.properties.isRetaliating = false // a hit does not turn it from its meal
                     stopFighting()
-                    forceWalk(npc, it, "smart")
+                    approach(it)
                     return true
                 }
             }
             if (goingHome()) return true
+            turnOnBlocker()
             stomp()
             return false
         }
         if (lp >= max || blocked(c)) {
             if (lp >= max) ateToFull = true
             eating = null
+            // its meal's animation outranks its attacks' and runs on for minutes unless told to end
+            npc.animator.forceAnimation(Animation(-1))
             homeBy = getWorldTicks() + HOME_TICKS
             return goingHome()
         }
@@ -254,10 +287,27 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         if (Bosses.gap(npc, c, 1) <= 1) {
             npc.walkingQueue.reset()
             face(npc, c)
-            if (getWorldTicks() % 4 == 0) animate(npc, Bosses.anim(13720))
-            heal(npc, maxOf(1, max / 20))
-        } else if (!npc.walkingQueue.isMoving) forceWalk(npc, c, "smart")
+            if (bites++ % CHEW == 0) animate(npc, Bosses.anim(13720))
+            crumbs += 50 + RandomFunction.random(50)
+            heal(npc, crumbs / 10)
+            crumbs %= 10
+        } else if (!npc.walkingQueue.isMoving) approach(c)
         return true
+    }
+
+    /** Walks it straight up to the carcass at [c]. */
+    private fun approach(c: Location) {
+        val on = Bosses.gap(npc, c, 1) - 1
+        val dx = c.x - npc.centerLocation.x; val dy = c.y - npc.centerLocation.y
+        forceWalk(npc, if (abs(dx) > abs(dy)) npc.location.transform(dx.sign * on, 0, 0) else npc.location.transform(0, dy.sign * on, 0), "smart")
+    }
+
+    /** Hungry, it turns from anyone else on whoever keeps it from a carcass. */
+    private fun turnOnBlocker() {
+        if (!hungry) return
+        val foe = target() ?: return
+        val by = carcasses.flatMap { blockers(it) }
+        if (by.isNotEmpty() && foe !in by) npc.attack(by.random())
     }
 
     /** Walks it back to its spot after a feed; false once it is there (or can't get there), and it fights again. */
@@ -283,14 +333,27 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         stompAt = now + npc.properties.attackSpeed
         npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
         animate(npc, Bosses.anim(13718))
-        for (p in under) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.MELEE, p)), HitsplatType.NORMAL)
+        for (p in under) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
     }
 
     companion object {
         const val CARCASS = 49283
-        /** How near a carcass a player blocks it: the two tiles between it and the behemoth's spot. */
-        const val BLOCK = 2
+        const val CARCASS_2 = 49284
+        /** The ticks one run of its eating animation lasts. */
+        private const val CHEW = 14
         private const val HOME_TICKS = 15
+        /**
+         * Its max hits by combat level, ten times ours: the wiki's (2010-11 to 2012-01), those at 91 and 170 read when the
+         * same behemoths were levels 108 and 209 (the update took health alone: 169 at 156 and at 132 after it); between
+         * and past them ours, on a straight line.
+         */
+        private val MOST = listOf(5 to 16, 91 to 135, 132 to 169, 170 to 221)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) MOST.first() else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt()
+        }
     }
 }
 

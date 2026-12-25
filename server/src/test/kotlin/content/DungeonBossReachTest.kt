@@ -110,10 +110,13 @@ class DungeonBossReachTest {
                 val b = d.bossMonster!!.fight as Behemoth
                 val n = b.npc.location; val s = b.npc.size()
                 assertEquals(5, s, "601's own size")
+                val (sx, sy) = DungeonMap.turnSized(5, 10, 5, 5, turns)
+                assertEquals(d.map.roomBase(room).transform(sx, sy, 0), n, "turned $turns: its own spot")
+                assertTrue((0 until 25).none { Bosses.blocked(n.transform(it % 5, it / 5, 0)) }, "turned $turns: on open floor")
                 assertEquals(2, b.carcasses.size, "two carcasses for a party of two")
                 val tiles = (0..15).flatMap { x -> (0..15).map { y -> d.map.roomBase(room).transform(x, y, 0) } }.filter { !Bosses.blocked(it) }
                 for (c in b.carcasses) {
-                    assertTrue(Bosses.gap(b.npc, c, 1) > 1, "turned $turns: it stands clear of the carcass at $c")
+                    assertTrue(Bosses.gap(b.npc, c, 1) == 2, "turned $turns: a tile's gap between it and the carcass at $c")
                     // the tiles after one's edge and before the other's, along the line that parts them
                     fun parts(v: Int, lo: Int, mid: Int) = v in mid + 2 until lo || v in lo + s until mid - 1
                     val gap = tiles.filter { parts(it.x, n.x, c.x) && it.y in c.y - 1..c.y + 1 || parts(it.y, n.y, c.y) && it.x in c.x - 1..c.x + 1 }

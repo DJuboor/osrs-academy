@@ -55,7 +55,8 @@ val FROZEN_LOCS: List<Int> = listOf(49696, 50346, 50350) + (50353..50416) + (502
  * trader, the tutor and Thok; Frozen's six bosses; its monsters (ice spiders, icefiends, ice warriors, ice elementals,
  * hydras, ice giants, frost dragons, ice and thrower trolls); the forgotten warriors, rangers and mages, giant rats and
  * mysterious shades; the mastyxes with their traps and corpses, the bovimastyx (Hunter's); the Smuggler; the frozen
- * adventurer, a player To'Kash has frozen.
+ * adventurer, a player To'Kash has frozen. The behemoth's 17 (9948-9964) are those of cache 775 (16 March 2011), the same
+ * but for their levels, lower since Jagex's update the day before took part of its health.
  */
 val FROZEN_NPCS: List<Int> = (9711..9713) + (9912..10021) + (10024..10057) + (10157..10167) + (10212..10218) + (10225..10235) +
     (10246..10363) + (10386..10468) + (10480..10486) + (10507..10603) + (10610..10618) + (10762..10775) + (10782..10796) +
@@ -173,6 +174,9 @@ val ICEFIEND_IDS = DUNGEONEERING_IDS.copy(models = 163040..163059, seqs = 14080.
 val ICY_BONES_SEQS: List<Int> = listOf(13624, 13628, 13631, 13633, 13636)
 val ICY_BONES_SPOTS: List<Int> = listOf(2598)
 val ICY_BONES_IDS = DUNGEONEERING_IDS.copy(models = 163020..163039, seqs = 14060..14079, spots = 3430..3439, framesets = 4690..4699, bases = 4280..4289, bass = IntRange.EMPTY)
+/** The behemoth's second carcass, a party's: another look than the first ([FROZEN_LOCS]'s 49283). */
+val BEHEMOTH_LOCS: List<Int> = listOf(49284)
+val BEHEMOTH_IDS = DUNGEONEERING_IDS.copy(models = 163100..163119, locs = 65200..65209, seqs = 14140..14159, spots = 3470..3479, framesets = 4730..4739, bases = 4320..4329, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -193,7 +197,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") } +
     ASTEA_SPOTS.map { Rs575Spot(it, DG_IDS, note = "Astea Frostweb's spikes") } +
     ICEFIEND_SPOTS.map { Rs575Spot(it, ICEFIEND_IDS, note = "Luminescent icefiend") } +
-    ICY_BONES_SEQS.map { Rs575Seq(it, ICY_BONES_IDS, note = "Icy Bones") } + ICY_BONES_SPOTS.map { Rs575Spot(it, ICY_BONES_IDS, note = "Icy Bones") }
+    ICY_BONES_SEQS.map { Rs575Seq(it, ICY_BONES_IDS, note = "Icy Bones") } + ICY_BONES_SPOTS.map { Rs575Spot(it, ICY_BONES_IDS, note = "Icy Bones") } +
+    BEHEMOTH_LOCS.map { Rs575Loc(it, BEHEMOTH_IDS, note = "Gluttonous behemoth's second carcass") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read

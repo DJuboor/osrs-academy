@@ -104,7 +104,7 @@ class DungeonSweepTest {
                 for (dx in 0 until size) for (dy in 0 until size) {
                     val l = n.location.transform(dx, dy, 0)
                     feet.put(l, n)?.let { broken.add("two npcs on one tile: ${it.name} and ${n.name}", "$where ${rel(l)}") }
-                    if (puzzle == null && !n.name.startsWith("Famished") /* the World-gorger's eyes, set in its walls */ && n.name != "Gluttonous behemoth" /* no template has room for all of it */) broken.check(!Bosses.blocked(l), "an npc in a wall or pit: ${n.name}") { "$where ${rel(l)}" }
+                    if (puzzle == null && !n.name.startsWith("Famished") /* the World-gorger's eyes, set in its walls */) broken.check(!Bosses.blocked(l), "an npc in a wall or pit: ${n.name}") { "$where ${rel(l)}" }
                     broken.check(d.map.roomAt(l) == room, "an npc out of its room: ${n.name}") { "$where ${rel(l)}" }
                 }
                 if (puzzle == null && n.name !in listOf("Necrolord", "Warped sphere")) broken.check(reaches(from, n), "an npc nobody can walk to: ${n.name}") { "$where ${rel(n.location)}" }
