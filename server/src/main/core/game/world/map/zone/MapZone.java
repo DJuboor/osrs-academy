@@ -210,7 +210,7 @@ public abstract class MapZone implements Zone {
 		if (e.getAttribute("combat-time", -1L) > time && attackerOnE != tResolved && attackerOnE.isActive()) {
 			// academy: Delrith (879) too: Demon Slayer's dark wizards attack you while you fight him, and the refusal
 			// ("You're already under attack!") left him unkillable
-			if (t.getId() == 1614 || t.getId() == 1613 || t.getId() == 879) {
+			if (t.getId() == 1614 || t.getId() == 1613 || t.getId() == 8607 || t.getId() == 879) { // 8607: the superior Nechryael
 				return true;
 			}
 			if (message && e instanceof Player) {

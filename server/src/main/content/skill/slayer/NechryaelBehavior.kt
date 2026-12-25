@@ -11,6 +11,8 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
+import core.game.world.map.Direction
+import core.game.world.map.Location
 import core.tools.RandomFunction
 import org.rs09.consts.NPCs
 
@@ -26,7 +28,7 @@ class NechryaelBehavior : NPCBehavior(*Tasks.NECHRYAELS.npcs) {
     }
 
     fun spawnDeathSpawn(self: NPC, player: Player) {
-        val npc = NPC.create(NPCs.DEATH_SPAWN_1614, self.location.transform(self.direction, 1))
+        val npc = NPC.create(NPCs.DEATH_SPAWN_1614, spawnTile(self))
         setAttribute(npc, "parent", self)
         setAttribute(npc, "target", player)
         npc.isRespawn = false
@@ -35,6 +37,10 @@ class NechryaelBehavior : NPCBehavior(*Tasks.NECHRYAELS.npcs) {
         setNextSpawn(self)
         animate(self, 9491)
     }
+
+    /** academy: the tile it faces, or another beside it, that a step from it reaches: never through the tower's wall. */
+    fun spawnTile(self: NPC): Location =
+        (listOf(self.direction) + Direction.values()).firstOrNull { it.canMove(self.location.transform(it)) }?.let { self.location.transform(it) } ?: self.location
 
     fun canSpawnDeathspawn(self: NPC) : Boolean {
         if (getSpawns(self).size >= 2) {
