@@ -179,7 +179,7 @@ class PassageTest {
         TestUtils.advanceTicks(10, false)
         assertNull(why())
         GameWorld.Pulser.submit(object : Pulse(2) { override fun pulse(): Boolean { p.sendMessage("done"); return true } })
-        assertEquals("a pulse", why(), "one that only took them along")
+        assertTrue(why()!!.startsWith("a pulse: tests."), "one that only took them along")
         TestUtils.advanceTicks(3, false); assertNull(why())
         p.setAttribute("half:done", ArrayList<Int>()); assertNull(why(), "nothing in it"); p.removeAttribute("half:done")
         p.setAttribute("half:done", ArrayList<Int>().also { it += 1 }); assertEquals("the attribute half:done", why()); p.removeAttribute("half:done")

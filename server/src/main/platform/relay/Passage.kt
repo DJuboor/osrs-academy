@@ -98,7 +98,7 @@ object Passage {
     // ---- whether one can go ----
 
     /** What [p] is in the middle of, or null: they can go now. [held]: the players some pulse still has ([held]). */
-    fun busy(p: Player, held: Set<Player>): String? {
+    fun busy(p: Player, held: Map<Player, String>): String? {
         val im = p.interfaceManager
         val pulse = p.pulseManager.current
         return when {
@@ -115,7 +115,7 @@ object Passage {
             p.locks.isMovementLocked || p.locks.isInteractionLocked || p.locks.isTeleportLocked || p.locks.isComponentLocked -> "locked"
             p.scripts.busy() -> "a script"
             pulse != null && pulse.isRunning && pulse !is PacketProcessor.Walk -> "a pulse: ${pulse.javaClass.name}"
-            p in held -> "a pulse"
+            p in held -> "a pulse: ${held[p]}"
             p.getAttribute<AncientCurses.CurseState?>(AncientCurses.ATTR_STATE, null)?.let { c -> c.boost.any { it != 0 } || c.drain.values.any { it != 0 } } == true -> "a curse's boost or drain"
             p.logoutListeners.isNotEmpty() -> "something a logout ends: ${p.logoutListeners.keys.first()}"
             else -> p.attributes.entries.firstOrNull { (k, v) -> v != null && !stays(k, v) && text(v) == null }?.let { "the attribute ${it.key}" }
@@ -129,19 +129,20 @@ object Passage {
             .filter { f -> !Modifier.isStatic(f.modifiers) && !f.type.isPrimitive && f.type != String::class.java && try { f.isAccessible = true; true } catch (e: RuntimeException) { false } }.toList()
     }
 
-    /** The players the world's running pulses have in hand: one they check, one in a field, one a lambda of theirs took along. */
-    fun held(pulses: Array<Pulse> = GameWorld.Pulser.currentPulses): Set<Player> {
-        val out = java.util.Collections.newSetFromMap(IdentityHashMap<Player, Boolean>())
+    /** The players the world's running pulses have in hand, each with the pulse's name for the log: one they check, one in a field, one a lambda of theirs took along. */
+    fun held(pulses: Array<Pulse> = GameWorld.Pulser.currentPulses): Map<Player, String> {
+        val out = IdentityHashMap<Player, String>()
+        var by = ""
         fun look(o: Any, deep: Boolean) {
             for (f in holders(o.javaClass)) when (val v = f.get(o)) {
                 null -> {}
-                is Player -> out += v
-                is Array<*> -> v.forEach { if (it is Player) out += it }
-                is Collection<*> -> if (v.size <= 64) v.toList().forEach { if (it is Player) out += it }
+                is Player -> out[v] = by
+                is Array<*> -> v.forEach { if (it is Player) out[it] = by }
+                is Collection<*> -> if (v.size <= 64) v.toList().forEach { if (it is Player) out[it] = by }
                 else -> if (deep && (v.javaClass.isSynthetic || '$' in v.javaClass.name)) look(v, false)
             }
         }
-        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover !is Familiar) look(p, true) // a walk goes along, and a familiar follows on there
+        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover !is Familiar) { by = p.javaClass.name; look(p, true) } // a walk goes along, and a familiar follows on there
         return out
     }
 
