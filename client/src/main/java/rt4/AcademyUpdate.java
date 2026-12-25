@@ -359,7 +359,7 @@ public final class AcademyUpdate {
 			}
 			return;
 		}
-		if (ready != null && state == 30 && AcademyTakeover.due(String.valueOf(ready.get("sha256")), System.currentTimeMillis(), Player.rebootTimer) && AcademyTakeover.can()) {
+		if (ready != null && state == 30 && AcademyTakeover.due(String.valueOf(ready.get("sha256")), System.currentTimeMillis(), Player.rebootTimer) && AcademyTakeover.can() && AcademyTakeover.unseen()) {
 			takeOver(ready);
 			return;
 		}
