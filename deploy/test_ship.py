@@ -61,8 +61,9 @@ def ship(tmp_path):
     (here / "deploy/issues").mkdir()
     shutil.copy(SHIP, here / "deploy/ship/ship.sh")
     log = f'echo "$(basename $0) $*" >> {tmp_path}/calls'
-    # stack.sh: every world runs an older build; one named in <tmp>/fails does not hand over
-    for name, text in (("deploy/stack.sh", f'case "$1" in moved) echo "old1234 server/x"; exit ;; status) exit ;; esac\n{log}\n[ "$1" != handover ] || ! grep -qw "$2" {tmp_path}/fails'),
+    # stack.sh: every world runs an older build; one named in <tmp>/fails does not hand over, and there is no room for the first
+    # standby of the one in <tmp>/full
+    for name, text in (("deploy/stack.sh", f'case "$1" in moved) echo "old1234 server/x"; exit ;; status) exit ;; esac\n{log}\nif [ "$1 $2" = "standby $(cat {tmp_path}/full 2>/dev/null)" ]; then rm {tmp_path}/full; exit 3; fi\n[ "$1" != handover ] || ! grep -qw "$2" {tmp_path}/fails'),
                        ("deploy/ship/bootcheck.sh", log), ("deploy/worktrees.sh", ":")):
         (here / name).write_text(f"#!/bin/bash\n{text}\n")
         (here / name).chmod(0o755)
@@ -140,6 +141,16 @@ def test_a_world_that_does_not_hand_over_stays_as_it_is_and_ends_the_ship(ship):
     # Then the others have moved, it is never restarted, and nothing after the worlds is done
     assert code == 1 and "NOT on" in out and "quest. Their old servers run on" in out
     assert "stack.sh handover normal" in calls and "stack.sh up services" not in calls and not {"stack.sh up quest", "stack.sh go quest", "countdown"} & set(calls)
+
+
+def test_a_world_with_no_room_beside_the_others_moves_after_them(ship, tmp_path):
+    # Given a host whose memory does not take the third world's next server while the others' two run
+    (tmp_path / "full").write_text("quest")
+    code, out, calls = ship(relayed=ALL)
+    # Then it is tried again once they have moved, and the ship goes on to its end
+    assert code == 0, out
+    again = [i for i, c in enumerate(calls) if c == "stack.sh standby quest"][1]
+    assert max(calls.index("stack.sh handover express"), calls.index("stack.sh handover normal")) < again < calls.index("stack.sh handover quest") < calls.index("stack.sh up services")
 
 
 def test_a_dev_world_that_does_not_hand_over_ends_the_ship_before_any_players_world(ship):
