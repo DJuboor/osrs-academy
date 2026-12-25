@@ -15,9 +15,9 @@ rt=~/.m2/repository/com/mobidevelop/robovm/robovm-rt/3.0.1/robovm-rt-3.0.1.jar
 rm -rf target/tools target/jre target/web && mkdir -p target/tools target/jre target/web
 javac -nowarn -cp "$teavm" -d target/tools tools/*.java
 if [ -z "${FAST:-}" ]; then
-  [ -n "${CLIENT_BUILT:-}" ] || (cd ../client && mvn -q -B -o -f client.xml -DskipTests package || mvn -q -B -f client.xml -DskipTests package)
+  [ -n "${CLIENT_BUILT:-}" ] || (cd ../client && mvn -q -B -o -DskipTests package || mvn -q -B -DskipTests package)
   client=../client/target/client-1.0.0-classes.jar
-  (cd ../client && mvn -q -B -f client.xml dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile="$OLDPWD/target/libs.txt" >/dev/null)
+  (cd ../client && mvn -q -B dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile="$OLDPWD/target/libs.txt" >/dev/null)
   # the client's libraries without the desktop's own (OpenGL, the Swing look, compile-time and test jars)
   libs=$(tr ':' '\n' < target/libs.txt | grep -v -E '/(flatlaf|lombok|gluegen|jogl|junit|hamcrest)[^/]*$' | paste -sd: -)
   rm -rf target/awt target/awt-stubs target/gen-src target/stubs-src && mkdir -p target/awt target/awt-stubs target/tmp
