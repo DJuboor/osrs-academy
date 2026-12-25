@@ -12,13 +12,12 @@ class EventLog {
 
     private val events = ArrayDeque<Event>()
     private var next = 1L
-    private val lock = Object()
+    private val lock = Any()
 
     fun add(kind: String, data: Map<String, Any?> = emptyMap()) {
         synchronized(lock) {
             events.addLast(Event(next++, GameWorld.ticks, kind, data))
             while (events.size > CAPACITY) events.removeFirst()
-            lock.notifyAll()
         }
     }
 
@@ -42,20 +41,6 @@ class EventLog {
         val moved = events.map { it.copy(seq = it.seq + shift) }
         events.clear(); events.addAll(moved)
         next += shift
-    }
-
-    /** Blocks the calling (non-game) thread until an event of [kinds] arrives after [since], or [timeoutMs] pass. */
-    fun await(since: Long, kinds: Set<String>?, timeoutMs: Long): List<Event> {
-        val until = System.currentTimeMillis() + timeoutMs
-        synchronized(lock) {
-            while (true) {
-                val hit = events.filter { it.seq > since && (kinds == null || it.kind in kinds) }
-                if (hit.isNotEmpty()) return hit
-                val left = until - System.currentTimeMillis()
-                if (left <= 0) return emptyList()
-                lock.wait(left)
-            }
-        }
     }
 
     companion object { const val CAPACITY = 500 }
