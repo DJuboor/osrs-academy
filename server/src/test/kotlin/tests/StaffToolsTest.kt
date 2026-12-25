@@ -146,7 +146,7 @@ class StaffToolsTest {
     }
 
     @Test fun theBotWatchCanStartOffWhereTheRestIsOn() {
-        val p = player("unwatched"); p.details.uid = 7001
+        val p = player("unwatched"); p.details.accountInfo.uid = 7001
         fun click() = BotWatch.seen(Packet.TrackingMouseClick(p, 200, 640, false, 20))
         ServerConstants.BOT_WATCH = false
         try {
