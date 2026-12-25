@@ -204,7 +204,7 @@ def drop_table(pages: list[dict], title_of: dict, args: list[str]) -> str:
         p = by_slug[l["to"]]
         rate = "always"
         for roll in npc["dropRolls"] if l.get("rate") != "always" else []:
-            kinds, boosted = combat_money.roll_kinds(roll)
+            kinds, boosted = combat_money.roll_kinds(roll, by_slug)
             if entries := [x for (_, w, s), k in zip(roll, kinds) if s == p["slug"] for x in (w, k, 1)]:
                 rate = formula("shared_chance", 1, 1, sum(w for _, w, _ in roll), len(boosted) // 2, *boosted, *entries)
                 break
