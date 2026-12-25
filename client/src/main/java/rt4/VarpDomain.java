@@ -61,6 +61,10 @@ public class VarpDomain {
 				activeVarps[i] = 0;
 			}
 		}
+		for (int i = VarpTypeList.count; i < varp.length; i++) { // academy: this world's own, past the cache's list
+			varp[i] = 0;
+			activeVarps[i] = 0;
+		}
 		pendingVarpTimers = new HashTable(16);
 	}
 
