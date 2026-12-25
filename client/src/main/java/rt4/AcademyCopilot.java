@@ -59,8 +59,6 @@ public final class AcademyCopilot {
 	private static Component hiddenSelected; // the tab button whose selected look we hid while ours shows
 	private static int panelX = -1, panelY = -1;
 	private static long handledClick = -1;
-	/** The last command sent (read by tests). */
-	public static volatile String lastSent = "";
 
 	// the panel's data (GET /api/copilot/panel)
 	private static volatile Panel data;
@@ -211,10 +209,6 @@ public final class AcademyCopilot {
 				}
 			}
 		}
-	}
-
-	/** Not needed now the panel's place comes from the layout; kept as the plugin hook's call. */
-	public static void drawn(Component c, int x, int y) {
 	}
 
 	/** The side panel's place on screen: its container (746:77) and the layers above it. */
@@ -531,7 +525,6 @@ public final class AcademyCopilot {
 			line = line.substring(0, 256);
 		}
 		Cheat.sendCheatPacket(JagString.of(line));
-		lastSent = line;
 		nextPoll = Math.min(nextPoll, System.currentTimeMillis() + 700); // look again shortly
 	}
 
