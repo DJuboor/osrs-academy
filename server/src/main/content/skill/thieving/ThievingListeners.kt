@@ -70,11 +70,7 @@ class ThievingListeners : InteractionListener {
             }
 
             player.animator.animate(PICKPOCKET_ANIM)
-            val effectiveTable = if (TreasureTrailManager.getInstance(player).hasClue()) {
-                pickpocketData.table.excluding(*WeightBasedTable.CLUE_SCROLL_SLOTS)
-            } else {
-                pickpocketData.table
-            }
+            val effectiveTable = pickpocketData.table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
             val lootTable = pickpocketRoll(player, pickpocketData.low, pickpocketData.high, effectiveTable)
             if(lootTable == null){
                 node.asNpc().face(player)

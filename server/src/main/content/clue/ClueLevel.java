@@ -5,7 +5,6 @@ import core.game.container.access.InterfaceContainer;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import org.rs09.consts.Items;
-import core.game.world.GameWorld;
 import core.tools.RandomFunction;
 
 import java.text.NumberFormat;
@@ -19,12 +18,12 @@ import core.game.system.config.ClueRewardParser;
 import static core.api.ContentAPIKt.addItemOrDrop;
 
 /**
- * A clue scroll level.
+ * A clue scroll level: its reward casket and how many steps its trails take (academy: OSRS's, both ends included).
  */
 public enum ClueLevel {
-	EASY(Items.CASKET_2714, 1, 5),
-	MEDIUM(Items.CASKET_2717, 1, 6),
-	HARD(Items.CASKET_2720, 1, 8),
+	EASY(Items.CASKET_2714, 2, 4),
+	MEDIUM(Items.CASKET_2717, 3, 5),
+	HARD(Items.CASKET_2720, 4, 6),
 	UNKNOWN(0, 0, 0)
 	;
 
@@ -59,12 +58,11 @@ public enum ClueLevel {
 
 		TreasureTrailManager playerTrails = TreasureTrailManager.getInstance(player);
 
-		boolean trailCompleted = playerTrails.isCompleted();
-		boolean isDevMode = GameWorld.getSettings().isDevMode();
-
 		ClueLevel clueLevel = getLevelForCasket(casket);
 
-		if (trailCompleted || isDevMode) {
+		Item newClue = playerTrails.openStepCasket(clueLevel); // academy: a casket kept from when they stood between steps too
+
+		if (newClue == null) {
 			List<Item> rewards = rollLoot(player, clueLevel);
 
 			player.getInterfaceManager().open(new Component(364));
@@ -80,7 +78,6 @@ public enum ClueLevel {
 
 				playerTrails.incrementClues(clueLevel);
 				content.system.CollectionLog.obtain(player, rewards); // academy: the collection log's Treasure Trails
-				playerTrails.clearTrail();
 
 				player.sendMessage("Well done, you've completed the Treasure Trail!");
 				player.sendMessage(
@@ -89,11 +86,11 @@ public enum ClueLevel {
 						+ playerTrails.getCompletedClues(clueLevel) 
 						+ " " 
 						+ clueLevel.getName().toLowerCase() 
-						+ " clues."
+						+ " Treasure Trails."
 				);
 
 				player.sendMessage(
-						"<col=990000>Your clue is worth approximately " 
+						"<col=990000>Your treasure is worth around " 
 						+ NumberFormat.getInstance().format(rewardValue) 
 						+ " coins!</col>"
 				);
@@ -110,15 +107,12 @@ public enum ClueLevel {
 			return;
 		}
 
-		Item newClue = ClueScrollPlugin.getClue(clueLevel);
-		
 		if (casket != null && player.getInventory().remove(casket, casket.getSlot(), true)) {
 			player.getInventory().replace(newClue, casket.getSlot());
 		} else {
 			player.getInventory().add(newClue);
 		}
 
-		playerTrails.setClueId(newClue.getId());
 		player.getDialogueInterpreter().sendItemMessage(newClue, "You've found another clue!");
 	}
 

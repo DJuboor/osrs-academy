@@ -3,6 +3,7 @@ package net.runelite.client.plugins.cluescrolls;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
@@ -15,8 +16,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.runelite.api.Item;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.client.plugins.cluescrolls.clues.AnagramClue;
+import net.runelite.client.plugins.cluescrolls.clues.ClueScroll;
 import net.runelite.client.plugins.cluescrolls.clues.CoordinateClue;
+import net.runelite.client.plugins.cluescrolls.clues.CrypticClue;
 import net.runelite.client.plugins.cluescrolls.clues.EmoteClue;
+import net.runelite.client.plugins.cluescrolls.clues.LocationClueScroll;
 import net.runelite.client.plugins.cluescrolls.clues.MapClue;
 import net.runelite.client.plugins.cluescrolls.clues.item.ItemRequirement;
 import org.junit.Assume;
@@ -125,16 +130,90 @@ public class ClueScrollTableTest
 	}
 
 	@Test
+	public void everySearchClueIsAtTheWorldsSpot() throws IOException
+	{
+		Matcher m = Pattern.compile("^\\s*Clue\\((\\d+), ClueLevel\\.\\w+, \"((?:[^\"\\\\]|\\\\.)*)\", Location\\.create\\((\\d+), (\\d+), (\\d+)\\)(.*)\\),", Pattern.MULTILINE)
+			.matcher(source("SearchClues.kt"));
+		int count = 0;
+		while (m.find())
+		{
+			count++;
+			CrypticClue clue = CrypticClue.forItemId(Integer.parseInt(m.group(1)));
+			assertNotNull(m.group(1), clue);
+			assertEquals(m.group(1), m.group(2).replace("\\\"", "\""), clue.getText());
+			assertEquals(m.group(1), point(m.group(3), m.group(4), m.group(5)), clue.getLocation());
+			assertEquals(m.group(1), m.group(6).contains("dig = true"), clue.isRequiresSpade());
+			assertEquals(m.group(1), clue.isRequiresSpade(), clue.getObjectId() == -1);
+			Matcher key = Pattern.compile("keyFrom = \"([^\"]+)\"").matcher(m.group(6));
+			assertEquals(m.group(1), key.find() ? key.group(1).toLowerCase() : null, clue.getNpc() == null ? null : clue.getNpc().toLowerCase());
+		}
+		assertEquals(count, CrypticClue.CLUES.stream().filter(c -> c.getNpc() == null || c.getObjectId() != -1).count());
+	}
+
+	@Test
+	public void everyTalkClueNamesTheWorldsPersonAndAnswer() throws IOException
+	{
+		String text = source("TextClues.kt");
+		Matcher scrolls = Pattern.compile("CHALLENGE_SCROLLS = intArrayOf\\(([^)]*)\\)").matcher(text);
+		assertTrue(scrolls.find());
+		int[] challenges = ids(scrolls.group(1));
+		Matcher m = Pattern.compile("^\\s*Clue\\((\\d+), ClueLevel\\.\\w+, Kind\\.(\\w+), \"((?:[^\"\\\\]|\\\\.)*)\", \"([^\"]*)\", intArrayOf\\(\\d+\\), ZoneBorders\\(([^)]*)\\)(.*)", Pattern.MULTILINE)
+			.matcher(text);
+		int anagrams = 0;
+		int others = 0;
+		int questions = 0;
+		while (m.find())
+		{
+			int id = Integer.parseInt(m.group(1));
+			ClueScroll found;
+			if (m.group(2).equals("ANAGRAM"))
+			{
+				anagrams++;
+				AnagramClue clue = AnagramClue.forItemId(id);
+				assertNotNull(m.group(1), clue);
+				found = clue;
+				assertEquals(m.group(1), m.group(3), clue.getText());
+				assertEquals(m.group(1), m.group(4).toLowerCase(), clue.getNpc().toLowerCase());
+				Matcher question = Pattern.compile("\", intArrayOf\\(([^)]*)\\)").matcher(m.group(6));
+				boolean asks = question.find();
+				assertEquals(m.group(1), asks ? question.group(1) : null, clue.getAnswer());
+				assertEquals(m.group(1), asks ? challenges[questions++] : -1, clue.getChallengeId());
+			}
+			else
+			{
+				others++;
+				CrypticClue clue = CrypticClue.forItemId(id);
+				assertNotNull(m.group(1), clue);
+				found = clue;
+				assertEquals(m.group(1), m.group(3).replace("\\\"", "\""), clue.getText());
+				assertEquals(m.group(1), m.group(4).toLowerCase(), clue.getNpc().toLowerCase());
+				assertEquals(-1, clue.getObjectId());
+			}
+			WorldPoint at = ((LocationClueScroll) found).getLocation(null);
+			int[] zone = ids(m.group(5));
+			assertTrue(m.group(1), at.getX() >= zone[0] && at.getY() >= zone[1] && at.getX() <= zone[2] && at.getY() <= zone[3]);
+		}
+		assertEquals(anagrams, AnagramClue.CLUES.size());
+		assertEquals(others, CrypticClue.CLUES.stream().filter(c -> c.getNpc() != null && c.getObjectId() == -1).count());
+	}
+
+	@Test
 	public void aClueIsFoundByItsItemAndOnlyOnce()
 	{
 		assertTrue(ClueScrollPlugin.findClueScroll(2677) instanceof EmoteClue);
 		assertTrue(ClueScrollPlugin.findClueScroll(2807) instanceof CoordinateClue);
 		assertTrue(ClueScrollPlugin.findClueScroll(2743) instanceof MapClue);
-		assertNull(ClueScrollPlugin.findClueScroll(7236)); // an id the world removes as unused
+		assertTrue(ClueScrollPlugin.findClueScroll(7236) instanceof CrypticClue);
+		assertTrue(ClueScrollPlugin.findClueScroll(3542) instanceof AnagramClue);
+		assertSame(ClueScrollPlugin.findClueScroll(3550), ClueScrollPlugin.findClueScroll(2842)); // Caroline's challenge scroll
+		assertNull(ClueScrollPlugin.findClueScroll(995));
 		List<Integer> ids = new ArrayList<>();
 		EmoteClue.CLUES.forEach(c -> ids.add(c.getItemId()));
 		CoordinateClue.CLUES.forEach(c -> ids.add(c.getItemId()));
 		MapClue.CLUES.forEach(c -> ids.add(c.getItemId()));
+		AnagramClue.CLUES.forEach(c -> ids.add(c.getItemId()));
+		AnagramClue.CLUES.stream().filter(c -> c.getChallengeId() != -1).forEach(c -> ids.add(c.getChallengeId()));
+		CrypticClue.CLUES.forEach(c -> ids.add(c.getItemId()));
 		assertEquals(ids.size(), ids.stream().distinct().count());
 	}
 
@@ -197,7 +276,7 @@ public class ClueScrollTableTest
 				return new String(Files.readAllBytes(p));
 			}
 		}
-		Assume.assumeTrue("no the server's tree above this one", false);
+		Assume.assumeTrue("no server tree above this one", false);
 		return null;
 	}
 }

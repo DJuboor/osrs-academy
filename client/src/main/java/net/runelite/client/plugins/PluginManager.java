@@ -99,6 +99,7 @@ public class PluginManager
 		net.runelite.client.plugins.droptable.DropTablePlugin.class,
 		net.runelite.client.plugins.hiscores.HiscoresPlugin.class,
 		net.runelite.client.plugins.cluescrolls.ClueScrollPlugin.class,
+		net.runelite.client.plugins.puzzlesolver.PuzzleSolverPlugin.class,
 		net.runelite.client.plugins.runecraft.RunecraftPlugin.class,
 		net.runelite.client.plugins.blastfurnace.BlastFurnacePlugin.class,
 		net.runelite.client.plugins.skillcalculator.SkillCalculatorPlugin.class,

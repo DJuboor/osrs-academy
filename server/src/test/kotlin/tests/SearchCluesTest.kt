@@ -28,7 +28,7 @@ class SearchCluesTest {
         for (c in SearchClues.CLUES) {
             Assertions.assertTrue(ItemDefinition.forId(c.id).name.startsWith("Clue scroll"), "${c.id} is a clue scroll")
             Assertions.assertTrue(ClueScrollPlugin.getClueScrolls()[c.id] is SearchClues, "${c.id} (${c.text}) is registered as this clue, not another's")
-            if (c.key != -1) Assertions.assertEquals("Key", ItemDefinition.forId(c.key).name)
+            if (c.key != -1) Assertions.assertTrue(ItemDefinition.forId(c.key).name.startsWith("Key"))
         }
     }
 

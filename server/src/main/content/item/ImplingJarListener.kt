@@ -16,11 +16,7 @@ class ImplingJarListener : InteractionListener {
         on(JARS, IntType.ITEM, "loot"){ player, node ->
             val jar = node.asItem()
             val table = ImplingLoot.forId(jar.id) ?: return@on false
-            val effectiveTable = if (TreasureTrailManager.getInstance(player).hasClue()) {
-                table.excluding(*WeightBasedTable.CLUE_SCROLL_SLOTS)
-            } else {
-                table
-            }
+            val effectiveTable = table.excluding(*TreasureTrailManager.getInstance(player).heldSlots())
 
             val loot = effectiveTable.roll().firstOrNull() ?: return@on false
 
@@ -35,6 +31,7 @@ class ImplingJarListener : InteractionListener {
 }
 
 
+// academy: the clue scrolls at OSRS's rates: 1 in 100, 50 and 25 by the level's imps; the dragon's is 2009's, OSRS's being elite
 enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
     BABY_IMPLING(Items.BABY_IMPLING_JAR_11238, WeightBasedTable.create(
         WeightedItem(Items.CHISEL_1755, 1, 1, 10.0),
@@ -77,7 +74,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.YEW_LONGBOW_855, 1, 1, 1.0),
         WeightedItem(Items.GARDEN_PIE_7178, 1, 1, 1.0),
         WeightedItem(Items.JANGERBERRIES_247, 1, 1, 1.0)
-    ).insertEasyClue(2.0)),
+    ).insertEasyClue(100.0 / 49)),
 
     GOURMET_IMPLING(Items.GOURM_IMPLING_JAR_11242, WeightBasedTable.create(
         WeightedItem(Items.TUNA_361, 1, 1, 20.0),
@@ -98,7 +95,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.SWORDFISH_374, 3, 3, 1.0),
         WeightedItem(Items.STRAWBERRIES5_5406, 1, 1, 1.0),
         WeightedItem(Items.COOKED_KARAMBWAN_3145, 2, 2, 1.0),
-    ).insertEasyClue(4.0)),
+    ).insertEasyClue(100.0 / 24)),
 
     EARTH_IMPLING(Items.EARTH_IMPLING_JAR_11244, WeightBasedTable.create(
         WeightedItem(Items.FIRE_TALISMAN_1442, 1, 1, 10.0),
@@ -120,7 +117,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.COAL_454, 6, 6, 1.0),
         WeightedItem(Items.EMERALD_1606, 2, 2, 1.0),
         WeightedItem(Items.RUBY_1603, 1, 1, 1.0)
-    ).insertMediumClue(1.0)),
+    ).insertMediumClue(100.0 / 99)),
 
     ESSENCE_IMPLING(Items.ESS_IMPLING_JAR_11246, WeightBasedTable.create(
         WeightedItem(Items.PURE_ESSENCE_7937, 20, 20, 10.0),
@@ -142,7 +139,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.BLOOD_RUNE_565, 7, 7, 1.0),
         WeightedItem(Items.SOUL_RUNE_566, 11, 11, 1.0),
         WeightedItem(Items.NATURE_RUNE_561, 13, 13, 1.0)
-    ).insertMediumClue(2.0)),
+    ).insertMediumClue(100.0 / 49)),
 
     ECLECTIC_IMPLING(Items.ECLECTIC_IMPLING_JAR_11248, WeightBasedTable.create(
         WeightedItem(Items.MITHRIL_PICKAXE_1273, 1, 1, 10.0),
@@ -164,7 +161,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.WILD_PIE_7208, 1, 1, 1.0),
         WeightedItem(Items.WATERMELON_SEED_5321, 3, 3, 1.0),
         WeightedItem(Items.DIAMOND_1601, 1, 1, 1.0)
-    ).insertMediumClue(4.0)),
+    ).insertMediumClue(100.0 / 24)),
 
     NATURE_IMPLING(Items.NATURE_IMPLING_JAR_11250, WeightBasedTable.create(
         WeightedItem(Items.LIMPWURT_SEED_5100, 1, 1, 10.0),
@@ -186,7 +183,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.RANARR_SEED_5295, 1, 1, 1.0),
         WeightedItem(Items.CLEAN_TORSTOL_270, 2, 2, 1.0),
         WeightedItem(Items.DWARF_WEED_SEED_5303, 1, 1, 1.0)
-    ).insertHardClue(1.0)),
+    ).insertHardClue(100.0 / 99)),
 
     MAGPIE_IMPLING(Items.MAGPIE_IMPLING_JAR_11252, WeightBasedTable.create(
         WeightedItem(Items.BLACK_DRAGONHIDE_1748, 6, 6, 10.0),
@@ -208,7 +205,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.TOOTH_HALF_OF_A_KEY_985, 1, 1, 5.0),
         WeightedItem(Items.SNAPDRAGON_SEED_5300, 1, 1, 5.0),
         WeightedItem(Items.SINISTER_KEY_993, 1, 1, 5.0)
-    ).insertHardClue(2.0)),
+    ).insertHardClue(100.0 / 49)),
 
     NINJA_IMPLING(Items.NINJA_IMPLING_JAR_11254, WeightBasedTable.create(
         WeightedItem(Items.SNAKESKIN_BOOTS_6328, 1, 1, 1.65),
@@ -230,7 +227,7 @@ enum class ImplingLoot(val jarId: Int, val table: WeightBasedTable){
         WeightedItem(Items.PRAYER_POTION3_140, 4, 4, 1.65),
         WeightedItem(Items.WEAPON_POISON_PLUS_5938, 4, 4, 1.65),
         WeightedItem(Items.DAGANNOTH_HIDE_6156, 3, 3, 1.65)
-    ).insertHardClue(1.0)),
+    ).insertHardClue(31.35 / 24)),
 
     DRAGON_IMPLING(Items.DRAGON_IMPLING_JAR_11256, WeightBasedTable.create(
         WeightedItem(Items.DRAGON_BOLT_TIPS_9193, 10, 30, 2.0),

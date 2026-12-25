@@ -24,16 +24,19 @@
  */
 package net.runelite.client.plugins.cluescrolls.clues;
 
+import com.google.common.base.Strings;
 import java.awt.Graphics2D;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import static net.runelite.client.plugins.cluescrolls.ClueScrollOverlay.TITLED_CONTENT_COLOR;
 import net.runelite.client.plugins.cluescrolls.ClueScrollPlugin;
+import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.PanelComponent;
 
 /**
- * academy: RuneLite's ClueScroll without light sources, fire pits and notes: this world's clues (emote, coordinate
- * and map) need none of them, and each clue is its own item, so a clue is known by its item id.
+ * academy: RuneLite's ClueScroll without light sources and fire pits, which this world's clues don't need. Each clue is
+ * its own item, so a clue is known by its item id, which its note is kept under too.
  */
 public abstract class ClueScroll
 {
@@ -50,4 +53,19 @@ public abstract class ClueScroll
 	public abstract void makeOverlayHint(PanelComponent panelComponent, ClueScrollPlugin plugin);
 
 	public abstract void makeWorldOverlayHint(Graphics2D graphics, ClueScrollPlugin plugin);
+
+	public void renderOverlayNote(PanelComponent panelComponent, ClueScrollPlugin plugin)
+	{
+		String note = plugin.getClueNote(getItemId());
+		if (!Strings.isNullOrEmpty(note))
+		{
+			panelComponent.getChildren().add(LineComponent.builder()
+				.left("Note:")
+				.build());
+			panelComponent.getChildren().add(LineComponent.builder()
+				.left(note)
+				.leftColor(TITLED_CONTENT_COLOR)
+				.build());
+		}
+	}
 }

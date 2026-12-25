@@ -45,10 +45,10 @@ import net.runelite.client.ui.overlay.components.TitleComponent;
 /**
  * academy: RuneLite's MapClue with this world's map clues (the server's MapCluePlugin): its clue ids, the map's
  * interface, the tile it digs on or the crate it searches (its loc id) and RuneLite's description where its OSRS map
- * clue is within two tiles. 530's world map can't show the clue, so the hint arrow leads there instead.
+ * clue is within two tiles.
  */
 @Getter
-public class MapClue extends ClueScroll implements LocationClueScroll
+public class MapClue extends ClueScroll implements ObjectClueScroll
 {
 	public static final List<MapClue> CLUES = List.of(
 		new MapClue(2743, 355, new WorldPoint(2658, 3488, 0), 357, "The crate in McGrubor's Wood. Fairy ring ALS"),
@@ -106,6 +106,10 @@ public class MapClue extends ClueScroll implements LocationClueScroll
 	{
 		panelComponent.getChildren().add(TitleComponent.builder().text("Map Clue").build());
 
+		panelComponent.getChildren().add(LineComponent.builder()
+			.left("Click the clue scroll along the edge of your world map to see your destination.")
+			.build());
+
 		if (objectId != -1)
 		{
 			ObjectComposition objectToClick = plugin.getClient().getObjectDefinition(getObjectId());
@@ -135,6 +139,8 @@ public class MapClue extends ClueScroll implements LocationClueScroll
 				.left(description)
 				.build());
 		}
+
+		renderOverlayNote(panelComponent, plugin);
 	}
 
 	@Override
@@ -165,6 +171,12 @@ public class MapClue extends ClueScroll implements LocationClueScroll
 		{
 			OverlayUtil.renderTileOverlay(plugin.getClient(), graphics, localLocation, plugin.getSpadeImage(), Color.ORANGE);
 		}
+	}
+
+	@Override
+	public int[] getObjectIds()
+	{
+		return new int[]{objectId};
 	}
 
 	public static MapClue forItemId(int itemId)

@@ -434,6 +434,15 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 		return all == null || type < 0 || type >= all.length || all[type] == null ? null : image(all[type]);
 	}
 
+	/** The minimap's hint arrow, pointing down (530's hint_mapmarkers), as a new image, or null; on the game thread. */
+	public static java.awt.image.BufferedImage hintMarker() {
+		if (client.js5Archive8 == null || !client.js5Archive8.isFileReady(Sprites.hintMapMarkId)) {
+			return null;
+		}
+		SoftwareSprite[] all = SpriteLoader.loadSoftwareSprites(Sprites.hintMapMarkId, client.js5Archive8);
+		return all == null || all.length == 0 || all[0] == null ? null : image(all[0]);
+	}
+
 	private static java.awt.image.BufferedImage image(SoftwareSprite s) {
 		// SoftwareSprite's innerWidth/innerHeight are the whole sprite, width/height its pixels' block at the offsets
 		java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(s.innerWidth, s.innerHeight, java.awt.image.BufferedImage.TYPE_INT_ARGB);
@@ -1452,6 +1461,7 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 	/** The marker slot a plugin's hint arrow uses: the world fills its slots from 0, so the last is the freest. */
 	private static final int HINT_SLOT = 3;
 	private static MapMarker hintArrow;
+	private static NPC hintNpc;
 
 	@Override
 	public int getVarbitValue(int varbitId) {
@@ -1500,21 +1510,46 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 
 	@Override
 	public void setHintArrow(WorldPoint point) {
-		MapMarker current = MiniMap.hintMapMarkers[HINT_SLOT];
-		if (current != null && current != hintArrow) {
-			return;
-		}
-		if (hintArrow == null || hintArrow.targetX != point.getX() || hintArrow.targetY != point.getY()) {
+		if (hintArrow == null || hintArrow.type != 2 || hintArrow.targetX != point.getX() || hintArrow.targetY != point.getY()) {
 			MapMarker marker = new MapMarker();
 			marker.type = 2; // a tile, its centre (the world's type 2)
 			marker.targetXFine = 64;
 			marker.targetYFine = 64;
 			marker.targetX = point.getX();
 			marker.targetY = point.getY();
-			marker.arrowSpriteId = 1; // the world's default arrow (HintIconManager.DEFAULT_ARROW)
-			hintArrow = marker;
+			showHintArrow(marker, null);
+		} else {
+			showHintArrow(hintArrow, null);
 		}
-		MiniMap.hintMapMarkers[HINT_SLOT] = hintArrow;
+	}
+
+	@Override
+	public void setHintArrow(NPC npc) {
+		if (hintArrow == null || hintArrow.type != 1 || hintArrow.actorTargetId != npc.getIndex()) {
+			MapMarker marker = new MapMarker();
+			marker.type = 1; // an NPC, by its index
+			marker.actorTargetId = npc.getIndex();
+			showHintArrow(marker, npc);
+		} else {
+			showHintArrow(hintArrow, npc);
+		}
+	}
+
+	/** Puts the arrow up, unless the world has one there. */
+	private static void showHintArrow(MapMarker marker, NPC npc) {
+		MapMarker current = MiniMap.hintMapMarkers[HINT_SLOT];
+		if (current != null && current != hintArrow) {
+			return;
+		}
+		marker.arrowSpriteId = 1; // the world's default arrow (HintIconManager.DEFAULT_ARROW)
+		hintArrow = marker;
+		hintNpc = npc;
+		MiniMap.hintMapMarkers[HINT_SLOT] = marker;
+	}
+
+	@Override
+	public NPC getHintArrowNpc() {
+		return hintArrow != null && MiniMap.hintMapMarkers[HINT_SLOT] == hintArrow ? hintNpc : null;
 	}
 
 	@Override
@@ -1523,5 +1558,26 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 			MiniMap.hintMapMarkers[HINT_SLOT] = null;
 		}
 		hintArrow = null;
+		hintNpc = null;
+	}
+
+	@Override
+	public void scrollTo(int scrollbarId, int layerId, int... childIds) {
+		Component layer = InterfaceList.getComponent(layerId), bar = InterfaceList.getComponent(scrollbarId);
+		int centre = 0, found = 0;
+		for (int id : childIds) {
+			Component child = InterfaceList.getComponent(id);
+			if (child != null) {
+				centre += child.y + child.height / 2;
+				found++;
+			}
+		}
+		if (layer == null || bar == null || found == 0) {
+			return;
+		}
+		HookRequest request = new HookRequest();
+		request.source = bar;
+		request.arguments = new Object[] {72, scrollbarId, layerId, Math.max(0, Math.min(layer.scrollMaxV, centre / found - layer.height / 2))};
+		ScriptRunner.run(request);
 	}
 }
