@@ -152,6 +152,20 @@ class BatchingTest {
         assertEquals(1, cook(Items.NETTLE_WATER_4237, Item(Items.NETTLE_WATER_4237, 5), Items.NETTLE_TEA_4239, "teamaker").first)
     }
 
+    /** Raw beef on a range: dried for 3 experience, cooked for 30 (https://oldschool.runescape.wiki/w/Sinew). */
+    @Test fun sinewPaysItsOwnExperience() = at("authentic") {
+        val range = core.game.node.scenery.Scenery(2728, core.game.world.map.Location.create(3211, 3215, 0))
+        fun xp(cooked: Int) = TestUtils.getMockPlayer("sinew").use { p ->
+            p.skills.setStaticLevel(Skills.COOKING, 99) // never burnt
+            p.inventory.add(Item(Items.RAW_BEEF_2132))
+            val before = p.skills.getExperience(Skills.COOKING)
+            content.skill.cooking.StandardCookingPulse(p, range, Items.RAW_BEEF_2132, cooked, 1).start()
+            assertEquals(1, held(p, cooked))
+            p.skills.getExperience(Skills.COOKING) - before
+        }
+        assertEquals(10.0, xp(Items.COOKED_MEAT_2142) / xp(Items.SINEW_9436), 0.01)
+    }
+
     @Test fun expressMakesFourDosePotions() {
         at("express") { assertEquals(Items.ATTACK_POTION4_2428, Batching.dose(Items.ATTACK_POTION3_121)) }
         at("authentic") { assertEquals(Items.ATTACK_POTION3_121, Batching.dose(Items.ATTACK_POTION3_121)) }
