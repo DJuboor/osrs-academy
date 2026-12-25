@@ -78,6 +78,33 @@ class DgSpellbookTest {
         assertEquals(CombatStyle.MELEE, p.properties.combatPulse.style)
     }
 
+    /** The Spell buttons open the book's list, each of its buttons the spell its tooltip names; a pick autocasts, Cancel does not. */
+    @Test fun a_staffs_spell_button_opens_the_books_own_list() {
+        val p = mage("list")
+        floor(p)
+        p.equipment.replace(Item(18409), 3) // an air staff
+        val staff = p.getExtension<WeaponInterface>(WeaponInterface::class.java)
+        staff.updateInterface()
+        val picks = content.interfaces.AutocastSelectPlugin().also { it.newInstance(null) }
+        fun press(button: Int) { staff.setAttackStyle(5); staff.openAutocastSelect(); picks.handle(p, p.interfaceManager.tabs[0]!!, 155, button, -1, -1) }
+        staff.setAttackStyle(5); staff.openAutocastSelect()
+        assertEquals(DgSpellbook.AUTOCAST, p.interfaceManager.tabs[0]?.id)
+        for (i in 0..19) {
+            press(i)
+            val spell = p.properties.autocastSpell!!
+            val args = core.cache.def.impl.IfaceDefinition.forId(DgSpellbook.AUTOCAST, i).scripts.unknown.args
+            assertEquals(spell.levelRequirement(), args[4], "button $i: ${args[5]}")
+            assertEquals(CombatStyle.MAGIC, p.properties.combatPulse.style)
+            assertEquals(90, p.interfaceManager.tabs[0]?.id, "the combat tab is back")
+        }
+        press(0); press(0) // the spell it has already: kept
+        assertSame(SpellBook.MODERN.getSpell(1), p.properties.autocastSpell)
+        DgSpellbook.button(p, 155, 25) // its Autocast in the book turns it off
+        press(20)
+        assertNull(p.properties.autocastSpell)
+        assertEquals(CombatStyle.MELEE, p.properties.combatPulse.style)
+    }
+
     @Test fun its_spells_take_daemonheims_runes_and_staves_not_the_surfaces() {
         val p = mage("runes")
         floor(p)

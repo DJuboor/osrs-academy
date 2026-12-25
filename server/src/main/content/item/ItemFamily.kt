@@ -1,11 +1,13 @@
 package content.item
 
+import content.boss.zulrah.ZulrahItems
 import content.item.BarrowsEquipment
 import content.item.CrystalEquipmentRegister
 import core.game.global.Skillcape
 import content.skill.skillcapes.MaxCape
 import content.skill.slayer.SlayerHelmetRing
 import content.skill.slayer.SlayerItems
+import org.rs09.consts.Items
 
 /**
  * Items that are one item in different variants: a recolour, a trim, or something fitted into it changes the obj id but
@@ -14,7 +16,8 @@ import content.skill.slayer.SlayerItems
  * Families: every Max cape colour and the Fire max cape in each; every Max hood; a skillcape and its trimmed one; the Slayer
  * helmet, (e), (charged) and (ring); the Skilling master's cape and its trimmed one; the looting bag open and closed; a Barrows piece's degrade states
  * (repaired, 100, 75, 50, 25 and broken) and the crystal bow's and shield's charges (new, full, 9/10 .. 1/10), each ranked
- * from the least worn so presets take the best one owned. The client's AcademyBankPresets.family mirrors every family.
+ * from the least worn so presets take the best one owned; Zulrah's blowpipe, trident and each serpentine helm, and the
+ * dragonfire shield, charged and empty (the charged one first). The client's AcademyBankPresets.family mirrors every family.
  */
 object ItemFamily {
     private const val SKILLING_MASTER_CAPE = 14702
@@ -33,6 +36,10 @@ object ItemFamily {
         // the ring of kinship is another obj for each class it is set to (a placeholder of one is every one's)
         content.minigame.dungeoneering.KinshipClasses.Kin.values().forEach { put(it.ring, content.minigame.dungeoneering.KinshipClasses.PLAIN) }
         BarrowsEquipment.getAllEquipmentSets().forEach { degrading(it.toList()) }
+        degrading(listOf(ZulrahItems.BLOWPIPE, ZulrahItems.BLOWPIPE_EMPTY))
+        degrading(listOf(ZulrahItems.TRIDENT, ZulrahItems.TRIDENT_UNCHARGED))
+        ZulrahItems.CHARGED_HELMS.zip(ZulrahItems.UNCHARGED_HELMS).forEach { (charged, empty) -> degrading(listOf(charged, empty)) }
+        degrading(listOf(Items.DRAGONFIRE_SHIELD_11283, Items.DRAGONFIRE_SHIELD_11284))
         CrystalEquipmentRegister().run { listOf(bow, shield) }.forEach { degrading(it.dropLast(1)) } // less the crystal seed
     }
 

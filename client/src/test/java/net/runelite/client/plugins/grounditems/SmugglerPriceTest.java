@@ -10,7 +10,7 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.grounditems.config.PriceDisplayMode;
 import org.junit.Test;
 
-/** On a Daemonheim floor an item's price is what the Smuggler pays, as the world sends it; elsewhere the guide's and high alchemy's. */
+/** On a Daemonheim floor an item shows its tier and what the Smuggler pays, as the world sends them; elsewhere the guide's and high alchemy's. */
 public class SmugglerPriceTest
 {
 	private static final GroundItem STAFF = GroundItem.builder().id(18395).itemId(18395).name("Water staff").quantity(1).haPrice(330).build();
@@ -20,16 +20,18 @@ public class SmugglerPriceTest
 	{
 		Map<Integer, Integer> pays = ItemManager.parseSmuggler(new Gson(), new JsonParser().parse("{\"items\":[],\"smuggler\":{\"18395\":165}}"));
 		assertEquals(Map.of(18395, 165), pays);
+		assertEquals(Map.of(18395, 3), ItemManager.parseDungeonTiers(new Gson(), new JsonParser().parse("{\"items\":[],\"dungeonTiers\":{\"18395\":3}}")));
 		assertTrue("a world that sends none", ItemManager.parseSmuggler(new Gson(), new JsonParser().parse("{\"items\":[]}")).isEmpty());
 	}
 
 	@Test
-	public void aFloorsItemShowsWhatTheSmugglerPays()
+	public void aFloorsItemShowsItsTierAndWhatTheSmugglerPays()
 	{
-		assertEquals(" (Smuggler: 165 coins)", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, true, 165));
-		assertEquals(" (Smuggler: 165 coins)", GroundItemsOverlay.priceText(PriceDisplayMode.HA, STAFF, true, 165));
-		assertEquals("what he does not buy", "", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, true, 0));
-		assertEquals("", GroundItemsOverlay.priceText(PriceDisplayMode.OFF, STAFF, true, 165));
-		assertEquals(" (HA: 330 gp)", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, false, 165));
+		assertEquals(" (T3: 165 coins)", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, true, 165, 3));
+		assertEquals("one with no tier", " (165 coins)", GroundItemsOverlay.priceText(PriceDisplayMode.HA, STAFF, true, 165, 0));
+		assertEquals("what he does not buy", " (T3)", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, true, 0, 3));
+		assertEquals("", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, true, 0, 0));
+		assertEquals("", GroundItemsOverlay.priceText(PriceDisplayMode.OFF, STAFF, true, 165, 3));
+		assertEquals(" (HA: 330 gp)", GroundItemsOverlay.priceText(PriceDisplayMode.BOTH, STAFF, false, 165, 0));
 	}
 }

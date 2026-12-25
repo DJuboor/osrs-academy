@@ -37,6 +37,9 @@ object Supplies {
         return TIER_WORDS.firstOrNull { (w, _) -> name == w || name.startsWith("$w ") }?.let { it.second + 1 }
     }
 
+    /** The [tier] of every tiered item, by our obj id: what the client shows before its price on a floor (/api/prices). */
+    val tiers: Map<Int, Int> by lazy { Dg.DUNGEON_OBJS.mapNotNull { id -> tier(id)?.let { id to it } }.toMap() }
+
     /** A floor's rock, tree or other node named for a tiered material, examined with its tier. */
     @JvmStatic fun examineLoc(p: Player, id: Int): String? {
         if (Dungeon.of(p) == null) return null

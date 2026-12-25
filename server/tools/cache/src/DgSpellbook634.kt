@@ -11,6 +11,12 @@ import java.nio.file.Path
 /** Ours: interfaces 1170-1179 are this file's; content.minigame.dungeoneering.DgSpellbook mirrors its components. */
 const val DG_SPELLBOOK = 1170
 
+/** Its autocast list: 530's (319, a staff's Spell button) with this book's sixteen spells in it and the four surges after them. */
+const val DG_AUTOCAST = 1171
+private const val AUTOCAST_319 = 319
+/** The book's combat spells as the list holds them, a tier a row: air, water, earth, fire. The bottom row is the surges. */
+private val AUTOCAST_SPELLS = listOf(25, 27, 28, 30, 32, 36, 37, 41, 42, 43, 45, 47, 48, 49, 54, 58, 61, 62, 63, 66)
+
 /** 634's spellbook, as `rs601_cache.py spellbook` exports it to rs634/. */
 private const val SPELLBOOK_634 = 950
 
@@ -123,6 +129,51 @@ fun portDgSpellbook(dir: Path, write: (Int, Int, Int, ByteArray) -> Unit, ours: 
     })
     for (g in shown) if (g !in SPELLBOOK_MOVED && g !in SPELLBOOK_OWN) checkNotNull(ours(8, g, 0)) { "634 sprite $g: 530 has none: add it to SPELLBOOK_MOVED" }
     println("634 interface $SPELLBOOK_634 -> $DG_SPELLBOOK: ${files.size} components")
+}
+
+/** Where a 530 if3 sprite component's handlers start. */
+private fun handlersAt(d: ByteArray): Int {
+    val b = ByteBuffer.wrap(d)
+    fun u8() = b.get().toInt() and 0xff
+    fun skip(n: Int) = b.position(b.position() + n)
+    fun str() { while (b.get() != 0.toByte()) Unit }
+    check(u8() == 255 && u8() == 5) { "not an if3 sprite" }
+    skip(17 + 15) // place and layer; the sprite, its angle and its look
+    val flags = (u8() shl 16) or (u8() shl 8) or u8()
+    check(u8() == 0) { "key codes" }
+    str()
+    val ops = u8()
+    repeat(ops and 0xf) { str() }
+    if (ops shr 4 > 0) skip(3)
+    if (ops shr 4 > 1) skip(3)
+    skip(3)
+    str()
+    if ((flags shr 11) and 0x7f != 0) skip(6)
+    return b.position()
+}
+
+/**
+ * Builds [DG_AUTOCAST]: each spell a button of 319's with the icon, level, runes and tooltip the book's own component has,
+ * four a row; then 319's Cancel and the layer its tooltips draw on. The book must be in place.
+ */
+fun buildDgAutocast(write: (Int, Int, Int, ByteArray) -> Unit, ours: (Int, Int, Int) -> ByteArray?) {
+    val button = checkNotNull(ours(INTERFACES, AUTOCAST_319, 0))
+    val head = button.copyOf(handlersAt(button))
+    val tooltip = AUTOCAST_SPELLS.size + 1
+    AUTOCAST_SPELLS.forEachIndexed { i, c ->
+        val spell = checkNotNull(ours(INTERFACES, DG_SPELLBOOK, c))
+        val out = head + spell.copyOfRange(handlersAt(spell), spell.size)
+        val b = ByteBuffer.wrap(out)
+        b.putShort(4, (24 + 40 * (i % 4)).toShort()).putShort(6, (14 + 45 * (i / 4)).toShort())
+        // script 6's arguments, a type byte before each: the script, the spell's component, the tooltips' layer, the icon dim and lit
+        val args = head.size + 1
+        check(b.getInt(args + 1) == 6 && b.getInt(args + 11) ushr 16 == DG_SPELLBOOK) { "component $c runs another script" }
+        b.putInt(args + 11, (DG_AUTOCAST shl 16) or tooltip)
+        b.putInt(19, b.getInt(args + 16))
+        write(INTERFACES, DG_AUTOCAST, i, out)
+    }
+    write(INTERFACES, DG_AUTOCAST, tooltip - 1, checkNotNull(ours(INTERFACES, AUTOCAST_319, 16)))
+    write(INTERFACES, DG_AUTOCAST, tooltip, checkNotNull(ours(INTERFACES, AUTOCAST_319, 17)))
 }
 
 /**
