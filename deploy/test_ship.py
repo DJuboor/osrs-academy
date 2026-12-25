@@ -104,6 +104,21 @@ def test_worlds_with_a_relay_are_handed_over_and_never_counted_down_or_restarted
     assert "express quest normal: the players go to the next server" in out and "update timer" not in out
 
 
+def test_a_changed_game_cache_never_goes_out_by_a_handover(ship, tmp_path):
+    # Given a cache that differs from the last ship's
+    here = tmp_path / "here"
+    (here / "server/tools/cache").mkdir(parents=True)
+    (here / "server/tools/cache/seq.dat").write_text("new")
+    git(here, "add", "."), git(here, "commit", "-q", "-m", "a cache")
+    client = git(here, "rev-parse", "main~1")
+    (tmp_path / "ships.jsonl").write_text(f'{{"sha": "{git(here, "rev-parse", "main")}", "client": "{client}"}}\n')
+    # Then no world with a relay is touched, and one without restarts with it as ever
+    code, out, calls = ship(relayed=("express",))
+    assert code == 1 and "the game cache moved" in out and calls == [], out
+    (tmp_path / "express/relay").unlink()
+    assert ship()[0] == 0
+
+
 def test_a_world_that_does_not_hand_over_stays_as_it_is_and_ends_the_ship(ship):
     # Given a players' world in the background whose handover fails
     code, out, calls = ship(relayed=ALL, fails=("quest",))

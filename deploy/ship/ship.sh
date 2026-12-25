@@ -198,6 +198,13 @@ if [ -n "$why_client" ]; then
   [ -f "$signkey" ] || { echo "ship: no client signing key at $signkey: just client signing-key (deploy/README.md, Players' client)"; exit 1; }
 fi
 authors "$SHA"
+# a client that plays on through a move keeps the index of the cache it started with: a file the new cache changed fails its
+# checksum there, and four in a row end its game (client.java, "js5crc"); after a restart it loads what changed (AcademyRejoin)
+for w in $go_players; do
+  [[ "$relays" == *" $w "* ]] || continue
+  [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null && [ -z "$(git diff --name-only "$last" "$SHA" -- server/tools/cache)" ] && continue
+  echo "ship: the game cache moved since ${last:-the last ship}, and a client in a move from one server to the next cannot load it: nothing shipped"; exit 1
+done
 # the Bench's fights alike in the kernel and on the engine (deploy/ship/parity.sh), before anything
 # restarts, when the commits shipped touch either side or the grader (all of them when the last ship's is not here)
 parity_paths="research/rl/kernel server/src/main/platform/rl research/rl/rs_rl/confirm.py research/rl/rs_rl/grade.py"
