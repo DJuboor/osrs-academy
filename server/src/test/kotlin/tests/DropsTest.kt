@@ -135,6 +135,11 @@ class DropsTest {
         assertEquals(expected, rng.nextLong())
     }
 
+    @Test fun aDropsAmountReachesItsMost() {
+        val rolled = (1..400).map { WeightedItem(Items.COINS_995, 1, 3, 1.0).getItem().amount }.toSet()
+        assertEquals(setOf(1, 2, 3), rolled)
+    }
+
     @Test fun authenticLeavesTablesAlone() = at("authentic") {
         assertNull(Drops.weights(listOf(WeightedItem(Items.ABYSSAL_WHIP_4151, 1, 1, 1.0), WeightedItem(Items.BONES_526, 1, 1, 511.0)), 512.0))
     }

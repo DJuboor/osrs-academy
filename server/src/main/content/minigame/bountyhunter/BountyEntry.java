@@ -54,7 +54,7 @@ public final class BountyEntry {
 			player.getPacketDispatch().sendInterfaceConfig(653, 8, true);
 		} else if (penalty != 0) {
 			child = 8;
-			int seconds = (int) Math.round((penalty - GameWorld.getTicks()) * 0.6);
+			int seconds = (int) Math.round((penalty - GameWorld.getTicks()) * core.ServerConstants.TICK_MS / 1000.0);
 			player.getPacketDispatch().sendString(seconds + " Sec", 653, 10);
 		}
 		penalty = player.getAttribute("exit_penalty", 0);
@@ -63,7 +63,7 @@ public final class BountyEntry {
 			player.getPacketDispatch().sendInterfaceConfig(653, 11, true);
 		} else if (penalty != 0) {
 			child = 11;
-			int seconds = (int) Math.round((penalty - GameWorld.getTicks()) * 0.6);
+			int seconds = (int) Math.round((penalty - GameWorld.getTicks()) * core.ServerConstants.TICK_MS / 1000.0);
 			player.getPacketDispatch().sendString(seconds + " Sec", 653, 13);
 		}
 		if (unlock && child > -1) {

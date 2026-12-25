@@ -7,6 +7,7 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.system.task.Pulse
 import core.game.world.map.Direction
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
@@ -83,10 +84,17 @@ object FrozenDoor {
         when {
             NexIds.doorOpen(player) -> teleport(player, NexIds.ARRIVAL)
             inInventory(player, NexIds.FROZEN_KEY) -> {
+                val at = player.location
                 removeItem(player, NexIds.FROZEN_KEY)
                 setAttribute(player, NexIds.ATTR_DOOR, true)
                 sendDialogue(player, "You use the frozen key to unlock the door. It disintegrates as you do.")
-                runTask(player, 2) { teleport(player, NexIds.ARRIVAL) }
+                // the world's own pulse, not the player's: a monster's hit as the key turns would end that, and the trip with it
+                submitWorldPulse(object : Pulse(2) {
+                    override fun pulse(): Boolean {
+                        if (player.isActive && player.location.withinDistance(at, 1)) teleport(player, NexIds.ARRIVAL)
+                        return true
+                    }
+                })
             }
             else -> {
                 sendDialogue(player, "You try to open the door, but it doesn't seem to budge.")

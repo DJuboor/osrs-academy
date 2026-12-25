@@ -238,3 +238,7 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 - Until Ashuelot's first talk is over, Nex's followers do not attack, and the player stays within 4 tiles of Ashuelot. The OSRS
   wiki gives the talk and what it completes, but not whether an attack can interrupt it; here one would close it.
+
+## stubs: the Sailors between Rellekka and Miscellania
+
+- The OSRS wiki gives the route and its quest, no fare; here it is free. The words to one who is not a Fremennik are ours.

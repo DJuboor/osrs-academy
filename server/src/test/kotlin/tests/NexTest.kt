@@ -62,6 +62,9 @@ class NexTest {
         val player = TestUtils.getMockPlayer("nex-door")
         player.inventory.add(Item(NexIds.FROZEN_KEY))
         FrozenDoor.openFromDungeon(player)
+        player.pulseManager.clear() // a monster's hit as the key turns
+        TestUtils.advanceTicks(3, false)
+        assertEquals(NexIds.ARRIVAL, player.properties.teleportLocation ?: player.location)
         assertTrue(NexIds.doorOpen(player))
         assertFalse(player.inventory.contains(NexIds.FROZEN_KEY, 1))
     }

@@ -248,11 +248,11 @@ object BountyHunterBots : PopulationController("bh") {
 
     /**
      * Whether [bot] may pick a fight with [other] (rule A2: no maxed bot farming a low level). Another bot always; a
-     * person only if they are its assigned [target], skulled, have attacked it, or are within [FAIR_LEVELS] combat
-     * levels of it.
+     * person only if they are its assigned [target], have attacked it, or are within [FAIR_LEVELS] combat levels of it.
+     * A skull says nothing here: the crater gives everyone one.
      */
     fun fair(bot: MinigameBot, other: Player, target: Player?): Boolean {
-        if (other.isArtificial || other === target || other.skullManager.isSkulled) return true
+        if (other.isArtificial || other === target) return true
         val p = bot.player
         if (other.properties.combatPulse.getVictim() === p || p.impactHandler.playerImpactLog.containsKey(other.details.uid)) return true
         return Math.abs(other.properties.currentCombatLevel - p.properties.currentCombatLevel) <= FAIR_LEVELS
