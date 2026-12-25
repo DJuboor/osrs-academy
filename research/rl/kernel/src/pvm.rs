@@ -314,6 +314,8 @@ pub struct Player {
     pub current: u8,
     pub walk_on: bool,
     pub walk_gen: u32,
+    /// the walk is a click's ([Packet::Click])
+    pub walk_click: bool,
     pub walk_to: (i32, i32),
     pub walk_interact: Option<(i32, i32)>,
     pub walk_truncated: bool,
@@ -538,6 +540,9 @@ pub trait Lair: Sync {
     fn tagged(&self, _f: &mut Fight, _k: usize, _count: i32, _tag: i32) -> bool {
         false
     }
+    /// the player in focus stands where its click ([Packet::Click]) walked it: what it clicked works (InteractionListeners.run's
+    /// MovementPulse, in the world's pulses: a teleport it gives lands at the player's own tick)
+    fn arrived(&self, _f: &mut Fight) {}
     /// whether a tagged pulse goes on through the lair's reset (the world's pulse checks none of the lair's NPCs)
     fn keeps(&self, _tag: i32) -> bool {
         false
@@ -596,6 +601,8 @@ pub enum Pulse {
 pub enum Packet {
     Item(u8, i32, u8),
     Walk(i32, i32),
+    /// a click on a thing worked from that tile: walked to, then [Lair::arrived]
+    Click(i32, i32),
 }
 
 /// One lair's fight.
@@ -825,7 +832,7 @@ impl Player {
     pub fn new(kit: &Kit, at: (i32, i32), packed: bool) -> Player {
         let mut p = Player { fixed: kit.levels, dynamic: kit.levels, hp: kit.levels[HP], prayer_points: kit.levels[PRAY] as f64, equip: [Slot::default(); 14], inv: [Slot::default(); 28], bonus: [0; 15], style: 0, bonus_type: 1, speed: 4,
             prayers: [0; 8], nprayers: 0, prayer_ticks: 0, next_eat: 0, next_consume: 0, next_drink: 0, spec_energy: 100, spec_on: false, w: Walker::new(at.0, at.1), c: Combat::default(),
-            current: 0, walk_on: false, walk_gen: 0, walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, lock_until: 0, dead: false,
+            current: 0, walk_on: false, walk_gen: 0, walk_click: false, walk_to: (0, 0), walk_interact: None, walk_truncated: false, stall_at: None, stall: 0, restore: 0, spec_restore: 0, lock_until: 0, dead: false,
             frozen: 0, frozen_at: 0, immune: 0, immune_at: 0, poison: 0, poison_at: 0, severity: 0, antipoison: 0, teleport: None, scene: at, thaw: false, summoning: 1, cleared: false, summoning_max: 1,
             autocast: false, forgot: false, defensive: false, ov: 0, ov_next: 0, ov_elapsed: 0, ov_hits: 0, ov_dealt: 0, combat_time: -100, aggressor: false, move_lock: 0, run: false, own: None };
         for &id in kit.worn.iter().filter(|&&id| id > 0) {
@@ -2796,9 +2803,11 @@ impl Fight {
                     p.clear_pulse();
                     self.q.push(Pulse::Item(self.me as u8, slot, id, op));
                 }
-                Packet::Walk(x, y) => {
+                to @ (Packet::Walk(x, y) | Packet::Click(x, y)) => {
                     let p = &mut self.p;
-                    if p.locked(tick) {
+                    let click = matches!(to, Packet::Click(..));
+                    // InteractionListeners.run: no click works while its player is held
+                    if p.locked(tick) || (click && p.move_lock > tick) {
                         continue;
                     }
                     // processWalkPacket: a click past a walk's reach is taken to a tile short of it, toward the click
@@ -2812,6 +2821,7 @@ impl Fight {
                     p.w.reset();
                     p.clear_pulse();
                     p.walk_gen += 1;
+                    p.walk_click = click;
                     p.walk_on = true;
                     p.walk_to = (x, y);
                     p.walk_interact = None;
@@ -3366,6 +3376,10 @@ impl Fight {
                 Pulse::Walk(i, gen) => {
                     self.focus(i as usize);
                     if !self.p.walk_on || self.p.walk_gen != gen {
+                        false
+                    } else if self.p.walk_click && self.p.w.at() == self.p.walk_to {
+                        self.p.walk_on = false;
+                        lair.arrived(self);
                         false
                     } else if self.walk_pulse() {
                         self.p.walk_on = false;
