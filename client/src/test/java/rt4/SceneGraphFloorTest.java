@@ -157,6 +157,39 @@ public class SceneGraphFloorTest {
 		}
 	}
 
+	/** A dragon of 2x2 at 50, 50 whose wings reach two tiles past it, seen from the south: the tiles behind and beside it are its own too, those in front are not. */
+	@Test
+	public void aWingPastItsTilesIsDrawnAfterTheWallBehindItNotTheOneInFront() {
+		int camX = Camera.renderX, camY = Camera.renderY, count = SceneGraph.sceneryLen;
+		Scenery[] all = SceneGraph.scenery;
+		try {
+			Camera.renderX = 51 << 7;
+			Camera.renderY = 40 << 7;
+			SceneGraph.scenery = new Scenery[2];
+			SceneGraph.sceneryLen = 0;
+			int[] reach = {-300, 300, -300, 300};
+			onEmptyScene(() -> {
+				SceneGraph.add(0, 51 << 7, 51 << 7, 0, 124, new SoftwareModel(), 0, 1L, false, reach);
+				assertSpan(SceneGraph.scenery[0], 48, 50, 53, 53);
+			});
+			onEmptyScene(() -> {
+				Tile crowded = SceneGraph.tiles[0][53][53] = new Tile(0, 53, 53);
+				crowded.sceneryLen = crowded.scenery.length - 2;
+				SceneGraph.add(0, 51 << 7, 51 << 7, 0, 124, new SoftwareModel(), 0, 1L, false, reach);
+				assertSpan(SceneGraph.scenery[1], 50, 50, 51, 51);
+			});
+		} finally {
+			Camera.renderX = camX;
+			Camera.renderY = camY;
+			SceneGraph.scenery = all;
+			SceneGraph.sceneryLen = count;
+		}
+	}
+
+	private static void assertSpan(Scenery s, int x0, int y0, int x1, int y1) {
+		assertEquals(x0 + "," + y0 + " to " + x1 + "," + y1, s.xMin + "," + s.yMin + " to " + s.xMax + "," + s.yMax);
+	}
+
 	/** The lowest level with something on it once the map's loc on [level] is read: 99 when it is left out. */
 	private static int firstLevelWithALocOn(int level) {
 		SceneGraph.firstVisibleLevel = 99;

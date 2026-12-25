@@ -989,7 +989,7 @@ public final class ScriptRunner {
 					sceneKey |= Long.MIN_VALUE;
 				}
 				npc.tileHeight = SceneGraph.getTileHeight(Player.plane, npc.xFine, npc.yFine);
-				SceneGraph.add(Player.plane, npc.xFine, npc.yFine, npc.tileHeight, entitySize * 64 + 60 - 64, npc, npc.currentAngle, sceneKey, npc.seqStretches);
+				SceneGraph.add(Player.plane, npc.xFine, npc.yFine, npc.tileHeight, entitySize * 64 + 60 - 64, npc, npc.currentAngle, sceneKey, npc.seqStretches, GlRenderer.enabled ? null : npc.reach); // academy: a wing past its tiles
 			}
 		}
 	}
