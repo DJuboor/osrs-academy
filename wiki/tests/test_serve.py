@@ -255,3 +255,58 @@ def test_a_wiki_without_ai_play_names_no_agents_in_its_pages_frame(tmp_path, mon
             assert said in page and unsaid not in page and "This page as JSON" in page
         finally:
             server.shutdown()
+
+
+def frame(d: Path, holidays: list[str], monkeypatch, ai_play: bool = True):
+    """A wiki of three pages built with [holidays]; answers a path with its status and page"""
+    monkeypatch.setattr(serve, "AI_PLAY", ai_play)
+    wiki = wiki_of(d, {"Lobster": "a fish", "Holiday Events": "three a year", "Easter event": "eggs"})
+    with sqlite3.connect(wiki.db) as c:
+        c.execute("create table if not exists meta (k text primary key, v text)")
+        c.execute("insert into meta values ('holidays', ?)", (json.dumps(holidays),))
+    worlds = serve.Worlds({"6": {"name": "prod", "mcp": "http://x:7796/mcp"}}, fetch=lambda mcp: serve.world.defaults(6))
+    handler = type("H", (serve.Handler,), {"wiki": serve.Wiki(wiki.db), "sprites": d, "worlds": worlds, "progress": d / "none.jsonl"})
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def ask(path: str) -> tuple[int, str]:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}{path}") as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read().decode()
+    return server, ask
+
+
+def test_a_wiki_with_the_yearly_holidays_has_their_tab_beside_article(tmp_path, monkeypatch):
+    # Given a wiki built with the holidays' pages
+    server, ask = frame(tmp_path, ["Holiday Events", "Easter event"], monkeypatch)
+    try:
+        # Then every page has their tab and a link in the menu, and on their own pages that tab is the one lit
+        page = ask("/w/Lobster")[1]
+        assert '<a class="on" href="/w/Lobster">Article</a><a href="/w/Holiday_Events">Holiday Events</a></nav>' in page
+        assert '<li><a href="/w/Holiday_Events">Holiday Events</a></li>' in page
+        assert '<a href="/">Main page</a><a class="on" href="/w/Holiday_Events">Holiday Events</a></nav>' in ask("/w/Easter_event")[1]
+    finally:
+        server.shutdown()
+
+
+def test_a_wiki_without_them_has_the_one_tab(tmp_path, monkeypatch):
+    server, ask = frame(tmp_path, [], monkeypatch)
+    try:
+        assert '<a class="on" href="/w/Lobster">Article</a></nav>' in ask("/w/Lobster")[1]
+    finally:
+        server.shutdown()
+
+
+def test_a_named_wiki_without_ai_play_shows_its_own_name_and_no_agents_board(tmp_path, monkeypatch):
+    # Given a server's own name and no AI play
+    monkeypatch.setenv("SITE_NAME", "Example World")
+    server, ask = frame(tmp_path, [], monkeypatch, ai_play=False)
+    try:
+        page, api = ask("/w/Lobster")[1], ask("/api")[1]
+        assert "Example World" in page and "academy" not in page.lower() and "lab network" not in page
+        # Then the board of the agents' work is not there, nor named where the API lists itself
+        assert ask("/progress")[0] == ask("/api/progress")[0] == 404 and "progress" not in api and "quest_helper" not in api
+    finally:
+        server.shutdown()

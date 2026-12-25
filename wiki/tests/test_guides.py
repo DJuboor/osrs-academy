@@ -1,6 +1,8 @@
 """Quest guide blocks: extracted from the page, checked against the knowledge store, rendered for people."""
 
 
+import re
+from pathlib import Path
 
 import guides  # noqa: E402
 
@@ -107,3 +109,31 @@ def test_every_shipped_guide_can_be_run_by_a_script():
     bad = {t: (guides.validate(g)[0] if g else [why]) for t, (g, why) in guidecheck.shipped().items()}
     assert {t: e for t, e in bad.items() if e} == {}
 
+
+def test_a_wiki_without_ai_play_reads_its_guides_in_a_players_words():
+    # Given a guide whose prose names the tools an agent plays with
+    g = {"drafted": "by a model", "verified": "on dev, by an agent", "quest": "quest/x", "steps": [
+        {"id": "a", "text": "Open the chest (interact Chest, Open).", "note": "travel_to the mill. quest_helper's safe_tiles are out of its reach.", "do": "travel_to"}]}
+    # When it is shown without AI play, Then its prose says it as a player would, who drafted it is gone and its data stands
+    shown = guides.without_tools(g)
+    assert "drafted" not in shown and shown["verified"] is True
+    assert (shown["steps"][0]["text"], shown["steps"][0]["do"]) == ("Open the chest.", "travel_to")
+    assert shown["steps"][0]["note"] == "Go to the mill. The tiles the Quest Helper marks are out of its reach."
+
+
+def test_no_shipped_guide_names_a_tool_without_ai_play():
+    tool = re.compile(r"\b[a-z]+_[a-z_]+\b|\bobserve\b|\b[Aa]gents\b|\bon dev\b|with x,y")
+
+    def prose(g, key=""):
+        if isinstance(g, dict):
+            for k, v in g.items():
+                yield from prose(v, k)
+        elif isinstance(g, list):
+            for v in g:
+                yield from prose(v, key)
+        elif isinstance(g, str) and key in guides.PROSE:
+            yield g
+    for p in sorted((Path(__file__).resolve().parent.parent / "pages").rglob("*.wikitext")):
+        if "<questhelper>" in (text := p.read_text()):
+            said = [t for t in prose(guides.without_tools(guides.extract(text)[1])) if tool.search(t)]
+            assert not said, (p.parent.name, said[:3])

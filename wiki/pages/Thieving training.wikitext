@@ -1,4 +1,4 @@
-{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp), and multiplies every skilling success chance by {{World|skill_success_multiplier}}. For Thieving that means pickpocketing almost never fails: worked through the engine's tables, every target succeeds every time from the level it unlocks or a few levels later (warriors from 29, rogues from 33, guards from 42, paladins from 77), and only heroes still fail at 99, about one try in five. So the guide is simply: pick the best target your level allows. Numbers on this page are computed from the engine.}}
+{{Academy note|This world pays {{XP here|1}} xp for every 1 xp the game lists, on its own level curve (99 is {{XP at level|99}} xp)<!--worlds-->, and multiplies every skilling success chance by {{World|skill_success_multiplier}}. For Thieving that means pickpocketing almost never fails: worked through the engine's tables, every target succeeds every time from the level it unlocks or a few levels later (warriors from 29, rogues from 33, guards from 42, paladins from 77), and only heroes still fail at 99, about one try in five. So the guide is simply: pick the best target your level allows.<!--/worlds--><!--one-world-->. Pickpocketing fails at 2009's odds, less often with every level.<!--/one-world--> Numbers on this page are computed from the engine.}}
 '''Thieving''' is trained by pickpocketing people (their Pickpocket option) and stealing from market stalls (Steal-from). Both pay experience per success and give coins or goods.
 
 == Fastest route ==
@@ -22,7 +22,7 @@ Pickpocketing the best target your level allows, a success every 2 ticks<ref nam
 |}
 * '''Express: 325 successes from 1 to 99.''' Every target here succeeds every time from its level or a few later, so take the best one you can reach. Heroes (80) and elves (85) pay more a success but still fail, and a fail stuns.
 * '''Stalls on Express''' are back the next tick, so a steal every 3 ticks: the [[gem stall]] (75) pays 160 a steal, less per tick than paladins.
-* '''Money while you train''': paladins pay 80 coins and 2 chaos runes a success; master farmers' seeds are worth the most, but the bots buy only {{Price|bot cap|Ranarr seed}} ranarr seeds an hour from you on Express.
+* '''Money while you train''': paladins pay 80 coins and 2 chaos runes a success; master farmers' seeds are worth the most, but the bots buy only {{Price|bot cap|Ranarr seed}} ranarr seeds an hour from you<!--worlds--> on Express<!--/worlds-->.
 
 == How thieving works here ==
 * '''Pickpocketing''': each success locks you for 2 game ticks ({{World|duration|2}} on this world) and pays the target's experience. A failure stuns you for a few ticks and hits you for 1 to 6 damage, depending on the target. You cannot pickpocket while in combat.
@@ -80,9 +80,9 @@ Quest rewards are paid {{World|quest_xp_paid}}, other experience at x{{World|xp_
 * Master farmers from 38 pay a little more than H.A.M. members and drop seeds for [[Farming]]; guards from 42 pay a little more again.
 
 == You at levels 55-99 ==
-* [[Knight of Ardougne|Knights of Ardougne]] in East Ardougne: {{XP here|84.3}} xp and never fail. 55 to 65 is about {{Actions to level|55|65|84.3}} pickpockets.
-* [[Watchman|Watchmen]] in Yanille from 65: {{XP here|137.5}} xp, never fail. 65 to 80 is about {{Actions to level|65|80|137.5}}.
-* [[Hero|Heroes]] from 80 pay the most ({{XP here|273.3}} xp) but fail one try in three at 80, and a failure stuns and hits for 6. Paladins (70, never fail from 77) are the steady alternative. 80 to 99 on heroes is about {{Actions to level|80|99|273.3}} successes.
+* [[Knight of Ardougne|Knights of Ardougne]] in East Ardougne: {{XP here|84.3}} xp<!--worlds--> and never fail.<!--/worlds--><!--one-world-->.<!--/one-world--> 55 to 65 is about {{Actions to level|55|65|84.3}} pickpockets.
+* [[Watchman|Watchmen]] in Yanille from 65: {{XP here|137.5}} xp<!--worlds-->, never fail.<!--/worlds--><!--one-world-->.<!--/one-world--> 65 to 80 is about {{Actions to level|65|80|137.5}}.
+* [[Hero|Heroes]] from 80 pay the most ({{XP here|273.3}} xp)<!--worlds--> but fail one try in three at 80, and a failure stuns and hits for 6. Paladins (70, never fail from 77) are the steady alternative.<!--/worlds--><!--one-world--> but fail most often, and a failure stuns and hits for 6. Paladins (70) are the steadier alternative.<!--/one-world--> 80 to 99 on heroes is about {{Actions to level|80|99|273.3}} successes.
 * [[Elf|Elves]] in Lletya from 85: {{XP here|353.3}} xp, 280 to 350 coins, and now and then death or nature runes, a diamond, a fire orb or a unicorn horn. A failure hits for 5.
 * '''Dorgesh-Kaan chests''' (with a lockpick, Pick-lock): average chests in the houses from 52 ({{XP here|200}} xp, empty for 90 seconds; coins, lanterns, a mining helmet, cave goblin wire, charms), rich chests from 78 ({{XP here|650}} xp, empty for 5 minutes; uncut gems, frog-leather, light orbs, charms or up to 2,500 coins). A slip leaves the lock shut; try again.
 * '''Keldagrim's market''': the gem and silver stalls refill twice as fast as elsewhere and pay half; the bakery refills half as fast and pays double. The Black Guards on the market floor attack a thief they catch. The clothes stall can't be stolen from.

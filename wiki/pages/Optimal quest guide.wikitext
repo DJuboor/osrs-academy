@@ -1,4 +1,4 @@
-{{Academy note|An order for this world's quests on Normal, from its quest code, ordered by what each one opens and what its reward is worth. On Express every quest is already done as you leave Tutorial Island, without the rewards (see [[Worlds]]); the [[Questing|Quest world]] times them as speedruns.}}
+{{Academy note|An order for this world's quests on Normal, from its quest code, ordered by what each one opens and what its reward is worth.<!--worlds--> On Express every quest is already done as you leave Tutorial Island, without the rewards (see [[Worlds]]); the [[Questing|Quest world]] times them as speedruns.<!--/worlds-->}}
 This world has every one of the 2009 game's quests. This guide puts the ones that open the most in an order for a new character on Normal: the quests whose rewards are the fastest early levels, then the quests that open skills and conveniences, then the gear unlocks, then places and spells.
 
 == The rewards worth doing first (Normal) ==

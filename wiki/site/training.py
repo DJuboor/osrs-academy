@@ -9,6 +9,7 @@ The guides' numbers at the asking world's rates, stored as world.py formulas and
 from __future__ import annotations
 
 import html
+import os
 
 from render import tile_link, url
 from world import SKILLS, formula
@@ -64,6 +65,7 @@ def _table(head: list[str], rows: list[list[str]], cls: str = "") -> str:
     return f'<div class="table-wrap"><table class="wikitable training {cls}"><tr>{th}</tr>{body}</table></div>'
 
 
+AI_PLAY = os.environ.get("AI_PLAY") != "0"  # "0": a server without AI play has no agents to name (build.py)
 SHOWN = 6  # rows per table before the rest fold away
 MAX_ROWS = 40  # places per method at most, so an agent's section stays under its 5,500 characters (logs grow on 315)
 
@@ -77,12 +79,12 @@ def _sites_table(sites: list[dict], extra: tuple[str, ...]) -> str:
     left = len(rows) - MAX_ROWS
     rows = rows[:MAX_ROWS]
     more = f"<details><summary>{len(rows) - SHOWN} more places</summary>{_table(head, rows[SHOWN:])}</details>" if len(rows) > SHOWN else ""
-    rest = f"<p><i>{left} more places, farther from a bank or less safe, are left out of this table; the page's data for agents lists them all.</i></p>" if left > 0 else ""
+    rest = f"<p><i>{left} more places, farther from a bank or less safe, are left out of this table; the page's {'data for agents' if AI_PLAY else 'JSON'} lists them all.</i></p>" if left > 0 else ""
     return _table(head, rows[:SHOWN]) + more + rest
 
 
 NOTE = ('<p class="tr-note">From this world\'s own data. Places are listed safest and nearest a bank first; distances are tiles '
-        'walked on the free route the agents\' planner finds (no levels, quests or coins), "straight line" where no route was found. '
+        'walked on the free route ' + ("the agents' planner" if AI_PLAY else "the game's planner") + ' finds (no levels, quests or coins), "straight line" where no route was found. '
         'Danger lists the Wilderness level and monsters within 8 tiles that attack on sight.</p>')
 
 

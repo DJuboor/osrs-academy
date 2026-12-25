@@ -134,7 +134,7 @@ Stations, in order along the river:
 |}
 
 == Fairy rings ==
-Fairy rings work once the Fairy Godfather has given you permission in [[Fairytale II - Cure a Queen]], and on worlds that ask for it a [[Dramen staff]] or Lunar staff wielded (this world: {{World|fairy_ring_staff}}). Using any fairy ring takes you to the ring in the middle of [[Zanaris]] (2412, 4434, 0), where you dial a three-letter code; a ring's Configure opens the same dials where it stands, and Last-destination repeats your last code. The travel log beside the dials lists every code with a destination, visited or not. A code with no destination, or one you may not use, drops you near the Zanaris ring. Two rings in Zanaris need nothing: the exit ring leads out to the Lumbridge Swamp shed (3203, 3168, 0) and the marketplace ring to Al Kharid bank (3260, 3156, 0).
+Fairy rings work once the Fairy Godfather has given you permission in [[Fairytale II - Cure a Queen]]<!--worlds-->, and on worlds that ask for it a [[Dramen staff]] or Lunar staff wielded (this world: {{World|fairy_ring_staff}})<!--/worlds--><!--one-world-->, with a [[Dramen staff]] or Lunar staff wielded<!--/one-world-->. Using any fairy ring takes you to the ring in the middle of [[Zanaris]] (2412, 4434, 0), where you dial a three-letter code; a ring's Configure opens the same dials where it stands, and Last-destination repeats your last code. The travel log beside the dials lists every code with a destination, visited or not. A code with no destination, or one you may not use, drops you near the Zanaris ring. Two rings in Zanaris need nothing: the exit ring leads out to the Lumbridge Swamp shed (3203, 3168, 0) and the marketplace ring to Al Kharid bank (3260, 3156, 0).
 
 === Fairy ring codes ===
 {| class="wikitable"

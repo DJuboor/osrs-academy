@@ -2,7 +2,7 @@
 '''Woodcutting''' is trained by chopping trees with an [[axe]] in your backpack, worn or on your [[toolbelt]]. Logs are banked, burned for [[Firemaking]], fletched into bows and arrows for [[Fletching]], or sold.
 
 == Fastest route ==
-The quickest tree at each level, from the engine's chance per swing<ref name="wc">From the engine's woodcutting code: a swing every 4 ticks lands a log with chance (low × (99 − level) / 98 + high × (level − 1) / 98 + 1) / 256, the tree's low and high rising with the axe, times the world's success dial; with the best axe your level allows. An hour counts swings until a backpack is full (27 logs on Express, the noted extras beside them; 28 on Normal), then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank. On Normal a felled tree waits for its respawn, which these figures leave out.</ref>.
+The quickest tree at each level, from the engine's chance per swing<ref name="wc">From the engine's woodcutting code: a swing every 4 ticks lands a log with chance (low × (99 − level) / 98 + high × (level − 1) / 98 + 1) / 256, the tree's low and high rising with the axe, times the world's success dial; with the best axe your level allows. An hour counts swings until a backpack is full (27 logs on Express, the noted extras beside them; 28 on Normal), then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank. <!--worlds-->On Normal a<!--/worlds--><!--one-world-->A<!--/one-world--> felled tree waits for its respawn, which these figures leave out.</ref>.
 {| class="wikitable"
 ! Levels !! Tree (walk to the bank) !! Express: XP an hour !! Express: time !! Normal: XP an hour
 |-
@@ -14,12 +14,12 @@ The quickest tree at each level, from the engine's chance per swing<ref name="wc
 |-
 | 35–50 || [[Teak logs|Teaks]] west of Etceteria (17 tiles) || 4,034,180 || under a minute || 43,057; 62,695 at 60, 91,605 at 99
 |-
-| 50–99 || [[Mahogany logs|Mahogany]] west of Etceteria (12 tiles) || 5,010,649; 6,224,385 from 75 || 9 minutes || 47,518; teaks pay more on Normal
+| 50–99 || [[Mahogany logs|Mahogany]] west of Etceteria (12 tiles) || 5,010,649; 6,224,385 from 75 || 9 minutes || 47,518; teaks pay more<!--worlds--> on Normal<!--/worlds-->
 |}
-For comparison at 99 on Express: yews 5,916,630 an hour, maples 4,533,582, magic trees 4,300,667.
+<!--worlds-->For comparison at 99 on Express: yews 5,916,630 an hour, maples 4,533,582, magic trees 4,300,667.<!--/worlds-->
 * '''Express: 1 to 99 in about 10 minutes.''' Teak and mahogany beat willows, maples and yews per hour at every level: their chance per swing is far higher than yews' and magic trees', and the Etceteria grove is a few steps from the bank. Etceteria is on Miscellania, reached by boat from Rellekka after [[The Fremennik Trials]] (done on Express).
 * '''Normal''': the same order holds by the chance per swing, but trees fall (a normal tree after every log, others one log in 8) and wait for their respawn; a grove with several teaks keeps you chopping.
-* '''For money''', yews ({{Price|bot buys|Yew logs}} each from the bots) and magic logs ({{Price|bot buys|Magic logs}}) fetch the most per log; see [[Money making guide]]. On Express the bots stop at {{World|ge_bot_hourly_cap}} coins of each an hour.
+* '''For money''', yews ({{Price|bot buys|Yew logs}} each from the bots) and magic logs ({{Price|bot buys|Magic logs}}) fetch the most per log; see [[Money making guide]]. <!--worlds-->On Express the<!--/worlds--><!--one-world-->The<!--/one-world--> bots stop at {{World|ge_bot_hourly_cap}} coins of each an hour.
 * '''Cheapest''': only the axe; a [[rune axe]] at 41 and a dragon axe at 61 raise the chance per swing.
 
 == How woodcutting works here ==

@@ -1,4 +1,4 @@
-{{Academy note|The Duel Tournaments as this world runs them: on Express, the <!--ai-->League's <!--/ai-->Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
+{{Academy note|The Duel Tournaments as this world runs them: <!--worlds-->on Express, <!--/worlds-->the <!--ai-->League's <!--/ai-->Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
 '''Duel Tournaments''' are timed brackets of rated duels held in the tournament lobby under the [[Duel Arena]]. Five [[Registrar]]s each hold a tournament for their own band of tournament rank; the [[Head Registrar]] outside explains the rules. Every match of a tournament is a match of the <!--ai-->League's <!--/ai-->Ladder: the same rating<!--ai-->, whether you play at the game client or through your own AI<!--/ai-->.
 
 == Getting there ==
@@ -8,7 +8,7 @@ The ladder down (the '''Tournament entrance''') is in the south room of the Duel
 * '''Registrars.''' Five registrars stand along the north side, each in front of a board of '''Upcoming tournament rules''' (View it for the next tournament's value, rank band, entry fee and rules). Talk to one to register, withdraw before the start, see its rules or hear your rank.
 * '''The lobby's panel''' in the corner of the screen shows your tournament rank, the registrar it takes you to, and that registrar's next tournament: its value, entry fee and time left (once you are registered, your own tournament's, and its round once it runs).
 * '''The Tournament scoreboard''' in the south-west corner lists each registrar's next tournament, those running and the latest winners.
-* '''The champions.''' The arena's champions, fighters the game has trained to duel, stand in a row across the lobby, one stretch a kit (Main, Pure, Tribrid, NH), weakest to strongest; Challenge one as at the arena (see [[Duel Arena#The champions]]).
+* '''The champions.''' The arena's champions, <!--ai-->fighters the game has trained to duel<!--/ai--><!--no-ai-->bots with a duellist's kit<!--/no-ai-->, stand in a row across the lobby, one stretch a kit (Main, Pure, Tribrid, NH), weakest to strongest; Challenge one as at the arena (see [[Duel Arena#The champions]]).
 
 == Rank ==
 Your tournament rank is your Ladder rating on the tournament's ladder plus 500: a newcomer, like the game's scripted fighters, starts at '''1500'''. Each registrar takes one band:

@@ -9,7 +9,7 @@ The '''Grand Exchange''' in north-west [[Varrock]] is this world's market. Trade
 
 == What the bots trade ==
 Every tradeable item is one of three kinds to the bots. The GE's price buttons and the Bot Price and Bot Bid lines in the item's info show their prices (Bot Bid reads "-" where they don't buy).
-* '''Tax.''' A sale loses 2% of its price on Express, Quest and Beta (nothing on Normal), to players and to the bots alike: nothing on an item sold under 50 coins, and never more than 5,000,000 an item.
+* '''Tax.''' A sale <!--worlds-->loses 2% of its price on Express, Quest and Beta (nothing on Normal)<!--/worlds--><!--one-world-->loses {{World|ge_tax}} of its price<!--/one-world-->, to players and to the bots alike: nothing on an item sold under 50 coins, and never more than 5,000,000 an item.
 * '''Later items.''' Items added after 2009 are on the exchange exactly when their own game traded them, with that game's buy limits. Kept off: untradeables and quest items, the [[extreme potions]] and [[super prayer]], the [[Dungeoneering]] rewards and unstable malevolent energy. The bots buy [[drygore weapons]], [[malevolent armour]], malevolent energy and the [[Barrows totem]] but never sell them: those come only from their bosses or from other players.
 {| class="wikitable"
 ! Kind !! What !! Bots sell at !! Bots pay

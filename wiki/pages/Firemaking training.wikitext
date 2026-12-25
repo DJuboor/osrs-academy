@@ -15,7 +15,7 @@
 |-
 | 60–99 || [[Yew logs]] || 202.5 || 62 (50 s) || 63,016 (21.0 h)
 |}
-Times are a chained line, one fire every 2 ticks, with every log catching<ref>A log you start lighting within 2 ticks of your last fire catches at once; otherwise a try every 3 ticks. XP each is the game's listed figure; Express pays it 75 times (25 times the world's rate, 3 times Firemaking's own). Counts are the experience between the levels on each world's curve over a log's experience there; times are those counts at one fire every 2 ticks (400 ms ticks on Express, 600 on Normal), without bank trips: the least the route can take.</ref>.
+Times are a chained line, one fire every 2 ticks, with every log catching<ref>A log you start lighting within 2 ticks of your last fire catches at once; otherwise a try every 3 ticks. XP each is the game's listed figure<!--worlds-->; Express pays it 75 times (25 times the world's rate, 3 times Firemaking's own)<!--/worlds-->. Counts are the experience between the levels on each world's curve over a log's experience there; times are those counts at one fire every 2 ticks (400 ms ticks on Express, 600 on Normal), without bank trips: the least the route can take.</ref>.
 * '''Express: 73 logs from 1 to 99.''' Firemaking earns three times other skills' rate here, so the whole skill is a backpack and a half. Buy the logs: 62 yews at {{Price|bot sells|Yew logs}} each from the bots.
 * '''Normal''': yews stay the best experience a log from 60, since magic logs fail about half their tries at 75. A chain that breaks waits for the slower try, so light from a full backpack in a line beside a bank.
 * The [[Firemaking cape]] makes every log light on the first try.

@@ -2,24 +2,26 @@
 '''Holiday emotes''' are the emotes the 2005 to 2008 holiday events taught. On this world each one comes with its event in [[Diango]]'s holiday system: an account that has earned any item of an event has that event's emote and music tracks for good.
 
 == How an event counts as earned ==
-* This season's gift: Easter (April), Hallowe'en (17 October to 7 November) and Christmas (December) each give the account one past event's items a year; Diango in [[Draynor Village]] hands them over.
-* Bought with Questing Points from Eliza's reward shop in Varrock Square (see [[Questing]]): every holiday item Diango once sold, the older the event the dearer. Diango no longer sells them for coins, but he hands back any you have earned and lost, free.
+<!--no-seasons-->* This season's gift: Easter (April), Hallowe'en (17 October to 7 November) and Christmas (December) each give the account one past event's items a year; Diango in [[Draynor Village]] hands them over.<!--/no-seasons-->
+<!--seasons-->* Taking part: log in during a [[Holiday Events|holiday event]] and that holiday's set is yours for good, with its emotes and tracks. [[Diango]] in [[Draynor Village]] hands the items over.<!--/seasons-->
+<!--no-seasons-->* Bought with Questing Points from Eliza's reward shop in Varrock Square (see [[Questing]]): every holiday item Diango once sold, the older the event the dearer. Diango no longer sells them for coins, but he hands back any you have earned and lost, free.<!--/no-seasons-->
+<!--seasons-->* Finding a rare: an [[Easter ring]] or a [[snow globe]] found by training during its holiday brings its emote with it. Diango hands back any you have earned and lost, free.<!--/seasons-->
 
 == Emotes ==
 {| class="wikitable"
 ! Emote !! Event !! Item that earns it
 |-
-| Scared || Hallowe'en 2005 || zombie head
+| Scared || Hallowe'en 2005 || zombie head<!--seasons--> ([[Halloween event]] set)<!--/seasons-->
 |-
-| Bunny Hop || Easter 2006 || Easter ring (this Easter's egg hunt also teaches it)
+| Bunny Hop || Easter 2006 || <!--no-seasons-->Easter ring (this Easter's egg hunt also teaches it)<!--/no-seasons--><!--seasons-->your 10th egg in the [[Easter event#The egg hunt|egg hunt]], or an Easter ring<!--/seasons-->
 |-
-| Zombie Hand || Hallowe'en 2007 || grim reaper hood
+| Zombie Hand || Hallowe'en 2007 || grim reaper hood<!--seasons--> ([[Halloween event]] set)<!--/seasons-->
 |-
-| Snowman Dance || Christmas 2007 || snow globe or a snowman hat (the Christmas snowman random also teaches it)
+| Snowman Dance || Christmas 2007 || <!--no-seasons-->snow globe or a snowman hat (the Christmas snowman random also teaches it)<!--/no-seasons--><!--seasons-->a snowball given to the Snowman who visits during the [[Christmas event#Festive visitors|Christmas event]], or a snow globe<!--/seasons-->
 |-
-| Trick || Hallowe'en 2008 || any piece of the warlock or witch outfit (Grim's Hallowe'en task also teaches it)
+| Trick || Hallowe'en 2008 || <!--no-seasons-->any piece of the warlock or witch outfit (Grim's Hallowe'en task also teaches it)<!--/no-seasons--><!--seasons-->the warlock outfit ([[Halloween event]] set)<!--/seasons-->
 |-
-| Freeze || Christmas 2008 || any piece of the Santa costume, or the ice amulet
+| Freeze || Christmas 2008 || any piece of the Santa costume, or the ice amulet<!--seasons--> ([[Christmas event]] set)<!--/seasons-->
 |-
 | Give Thanks || Thanksgiving 2008 || no item: ask Diango to check your holiday items between 20 and 30 November
 |-
@@ -29,16 +31,16 @@ An emote unlocks the moment its item is earned. One earned before you logged in 
 
 == Music ==
 {| class="wikitable"
-! Track !! Event
+! Track !! Event<!--seasons--> !! Where it comes from<!--/seasons-->
 |-
-| Land of Snow || Christmas 2005
+| Land of Snow || Christmas 2005<!--seasons--> || a snowstorm during the [[Christmas event]]<!--/seasons-->
 |-
-| Jungle Bells, Jungle Island XMAS, Sea Shanty XMAS || Christmas 2006
+| Jungle Bells, Jungle Island XMAS, Sea Shanty XMAS || Christmas 2006<!--seasons--> || the first two from a snowstorm, the third with the Christmas set<!--/seasons-->
 |-
-| Easter Jig || Easter 2007
+| Easter Jig || Easter 2007<!--seasons--> || the [[Easter event#The egg hunt|egg hunt]]<!--/seasons-->
 |-
-| Bittersweet Bunny || Easter 2008
+| Bittersweet Bunny || Easter 2008<!--seasons--> || the egg hunt<!--/seasons-->
 |-
-| The Dance of the Snow Queen || Christmas 2008
+| The Dance of the Snow Queen || Christmas 2008<!--seasons--> || with the Christmas set<!--/seasons-->
 |}
 The login-screen themes (Scape Main, Scape Original, Scape Hunter, Scape Summon, Ground Scape, Homescape, The Adventurer, Scape Santa, Scape Scared) are unlocked for every account at login. Quest and area tracks that play over an area's own music unlock on entering that area.
