@@ -126,6 +126,9 @@ object Prison {
     /** Ashuelot by the door until the player has heard him out (Zone.move keeps them there till then), then in the safe room. */
     @JvmField val ASHUELOT_DOOR: Location = Location.create(2883, 5223, 0)
 
+    /** As far from Ashuelot as a newcomer gets: the door, where they arrive, and beside the talk. */
+    private const val BY_THE_DOOR = 4
+
     fun spawn() {
         for ((id, at) in FOLLOWER_SPAWNS) NPC(id, at).apply { isWalks = true; walkRadius = 4; init() }
         for (at in listOf(ASHUELOT_DOOR, NexIds.ASHUELOT_SPOT)) NPC(NexIds.ASHUELOT, at).apply { isWalks = false; init() }
@@ -304,7 +307,8 @@ object Prison {
         }
 
         override fun move(e: Entity, from: Location, to: Location): Boolean {
-            if (e is Player && !getAttribute(e, NexIds.ATTR_MET, false) && to.y < 5226 && to.x < 2907) {
+            if (e is Player && !getAttribute(e, NexIds.ATTR_MET, false) && to.y < 5226 && to.x < 2907
+                && !to.withinDistance(ASHUELOT_DOOR, BY_THE_DOOR)) {
                 sendNPCDialogue(e, NexIds.ASHUELOT, "I can't let you go in there.")
                 return false
             }
@@ -320,10 +324,11 @@ object Prison {
         }
     }
 
-    /** The followers spare a player wearing anything Zarosian (OSRS's), and keep out of the safe room. */
+    /** The followers spare a player wearing anything Zarosian (OSRS's), and keep out of the safe room; a newcomer they leave to
+     *  Ashuelot, whose first talk an attack would close (open-notes.md). */
     class Followers : NPCBehavior(*NexIds.FOLLOWERS) {
         override fun canSelectTarget(self: NPC, target: Entity): Boolean =
-            target !is Player || (zarosianWorn(target) == 0 && !NexIds.SAFE_ROOM.insideBorder(target))
+            target !is Player || (getAttribute(target, NexIds.ATTR_MET, false) && zarosianWorn(target) == 0 && !NexIds.SAFE_ROOM.insideBorder(target))
     }
 
     class Listeners : InteractionListener {
