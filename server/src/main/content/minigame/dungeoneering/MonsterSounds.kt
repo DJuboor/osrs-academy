@@ -72,7 +72,8 @@ object MonsterSounds {
         "To'Kash the Bloodchiller" to s(9089, 9108, 9094), // his own, 634's: his claw's, and the two in a video of 2010 at each hit on him and as he died
         "Luminescent icefiend" to ICEFIEND, "Plane-freezer Lakhrahnaz" to DARK_BEAST,
         "Divine skinweaver" to HUMAN, "Hobgoblin Geomancer" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
-        "Bulwark beast" to BEAST, "Unholy cursebearer" to SKELETON,
+        "Bulwark beast" to BEAST,
+        "Unholy cursebearer" to s(8961, 8966, 8965), // his own, 634's: his staff's, and the two of his block of ids no animation names, as long as his block and his fall (which is which: ours)
         "Shadow-Forger Ihlakhizan" to s(S.SHADOW_BEAST_ATTACK_749, S.SHADOW_BEAST_HIT_751, S.SHADOW_BEAST_DEATH_750),
         "Bal'lak the Pummeller" to OGRE, "Rammernaut" to BEAST, "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
         "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,

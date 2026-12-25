@@ -325,57 +325,128 @@ class Geomancer(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * The unholy cursebearer (wiki): melee and magic at one or all; while you fight him an undead rot eats at every combat
- * stat, prayer no help, until the unholy fonts by the far wall cleanse it, which they do only once the rot has worked
- * a while ("notified by the chatbox"), healing him an eighth of his life points each time. Ours (the fan server's):
- * the rot works every 12 ticks in his room, taking 1 to 5 from each combat stat and 2 life points a time it has worked
- * (a tenth of yours at most); the fonts cleanse from its sixth time.
+ * The unholy cursebearer, by the wiki's page (its every revision of 2010 to 2013), Tip.It's and other guides of 2010, the
+ * Smuggler's words and Jagex's own files. One attack every five ticks, four from level 139 on: his staff at one beside him, or a
+ * red skull at one or at everyone in the room; each is stopped by its own protection prayer. He goes for whoever
+ * uses magic or ranged, and turns to one in melee for an attack or two now and then.
+ *
+ * From the time he fights, an undead rot eats at everyone in his room: it takes from every combat stat, down to none (not from
+ * life points or prayer; more, the stronger he is), and hurts through any prayer, 2 more each time up to a tenth of one's life
+ * points. It ends when one leaves the room and starts afresh when one is back; whoever hits him once or twice and is gone
+ * again feels none of it. Once it has worked a while, the unholy fonts by the far wall may be used (said in chat): they give
+ * the stats back and the rot starts small again, and he is healed an eighth of his life points.
+ *
+ * Ours: the rot works every 13 ticks and the fonts from its sixth time (a fan server's numbers), the first time 13 ticks after
+ * one is in the fight; it takes 1 to 3 points a stat at the lowest levels and to 7 at the highest (the fan server's 1 to 5 at
+ * any); staff or spell as often beside him, and one or everyone as often; the spell at everyone hurts up to six tenths (the fan
+ * server's); how long he stays on one; his most between the levels known.
  */
 class Cursebearer(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13169)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13175), null, null, Projectile.create(null as core.game.node.entity.Entity?, null, 88, 50, 30, 41, 40)),
-    )
-    /** How many times the rot has worked on each player. */
-    val rot = HashMap<Player, Int>()
-    private var nextRot = -1
+    /** His most, with staff or spell. */
+    val most = most(npc.definition.combatLevel)
+    /** The most the rot takes from a stat at a time. */
+    val drain = 3 + npc.definition.combatLevel / 100
+
+    /** The rot in one player: how many times it has worked since it began or a font last eased it, and when it does next. */
+    class Rot(var next: Int) { var times = 0; var told = false }
+    val rot = HashMap<Player, Rot>()
+    private var turnAt = 0
+
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13169))) {
+        /** From where he stands, if a spell reaches. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? = CombatStyle.RANGE.swingHandler.canSwing(entity, victim)
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim ?: return -1
+            val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, t) == InteractionType.STILL_INTERACT
+            if (beside && RandomFunction.random(2) == 0) return super.swing(entity, victim, state)
+            if (RandomFunction.random(2) == 0) volley(t) else bolt(t)
+            npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
+    }
 
     override fun tick(): Boolean {
-        val party = party()
+        val now = getWorldTicks(); val party = party()
         rot.keys.retainAll(party.toSet())
-        if (!npc.inCombat() && rot.isEmpty()) return false
-        val now = getWorldTicks()
-        if (nextRot < 0) nextRot = now
-        if (now >= nextRot) { nextRot = now + 12; party.forEach { rotOn(it) } }
-        if (specialDue(10..16)) volley()
+        if (rot.isNotEmpty() || fighting()) party.forEach { rot.getOrPut(it) { Rot(now + EVERY) } }
+        for ((p, r) in rot.entries.toList()) if (now >= r.next) { r.next = now + EVERY; rotOn(p) }
+        if (now >= turnAt && target() != null && party.size > 1) turn(party, now)
         return false
     }
 
+    /** Whom of [party] he fights next, and how long. */
+    private fun turn(party: List<Player>, now: Int) {
+        val (melee, far) = party.partition { it.properties.autocastSpell == null && it.getSwingHandler(false).type == CombatStyle.MELEE }
+        val shift = far.isNotEmpty() && melee.isNotEmpty() && RandomFunction.random(SHIFT_IN) == 0
+        val next = (if (shift) melee else far.ifEmpty { melee }).random()
+        turnAt = now + if (shift) npc.properties.attackSpeed * RandomFunction.random(1, 3) - 1 else STAYS.random()
+        if (next != target()) npc.properties.combatPulse.attack(next)
+    }
+
+    /** The rot works on [p] once. */
     fun rotOn(p: Player) {
-        val n = (rot[p] ?: 0) + 1
-        rot[p] = n
-        if (n == 1) sendMessage(p, "An undead rot starts to work at your body.")
-        for (s in AbandonedBosses.COMBAT) p.skills.updateLevel(s, -RandomFunction.random(1, 6), 0)
+        val r = rot.getOrPut(p) { Rot(getWorldTicks() + EVERY) }
+        r.times++
+        if (!r.told) { r.told = true; sendMessage(p, "An undead rot starts to work at your body.") }
+        for (s in AbandonedBosses.COMBAT) p.skills.updateLevel(s, -(1..drain).random(), 0)
         p.graphics(Bosses.gfx(2440))
-        p.impactHandler.manualHit(npc, minOf(2 * n, maxOf(1, p.skills.maximumLifepoints / 10)), HitsplatType.NORMAL)
-        if (n == 6) sendMessage(p, "The undead rot can now be cleansed by the unholy font.")
+        p.impactHandler.manualHit(npc, minOf(2 * r.times, maxOf(1, p.skills.maximumLifepoints / 10)), HitsplatType.NORMAL)
+        if (r.times == CLEANSED_FROM) sendMessage(p, "The undead rot can now be cleansed by the unholy font.")
     }
 
-    fun volley() {
+    /** The skull at [t]. */
+    fun bolt(t: Entity) {
+        animate(npc, Bosses.anim(13175))
+        skull(t, 30, most)
+    }
+
+    /** A skull at everyone in the room, and at [t] if it is no player. */
+    fun volley(t: Entity? = null) {
         animate(npc, Bosses.anim(13176)); npc.graphics(Bosses.gfx(2441))
-        for (p in party()) AbandonedBosses.strike(this, p, CombatStyle.MAGIC, max(CombatStyle.MAGIC, p) * 6 / 10)
+        for (e in (party() + listOfNotNull(t)).distinct()) skull(e, 40, most * 6 / 10)
     }
 
-    /** [p] drinks from an unholy font: cleansed once the rot has worked six times, healing him an eighth. */
+    private fun skull(e: Entity, leaves: Int, max: Int) {
+        val lands = leaves + 15 + 5 * Bosses.gap(npc, e.location)
+        Projectile.create(npc, e, SKULL, 50, 30, leaves, lands).send()
+        val hit = if (!e.hasProtectionPrayer(CombatStyle.MAGIC) && CombatStyle.MAGIC.swingHandler.isAccurateImpact(npc, e, CombatStyle.MAGIC)) CombatSwingHandler.rollHit(max) else 0
+        runWorldTask(lands / 30) {
+            if (npc.isActive && npc.skills.lifepoints > 0 && e.isActive && e.skills.lifepoints > 0 && (e !is Player || e in party())) e.impactHandler.handleImpact(npc, hit, CombatStyle.MAGIC)
+        }
+    }
+
+    /** [p] uses an unholy font. */
     fun font(p: Player) {
-        if ((rot[p] ?: 0) < 6) { sendMessage(p, "The font's waters do nothing for you yet."); return }
+        val r = rot[p]
+        if (r == null || r.times < CLEANSED_FROM) { sendMessage(p, "You can't restore your stats yet."); return }
         for (s in AbandonedBosses.COMBAT) p.skills.setLevel(s, maxOf(p.skills.getLevel(s), p.skills.getStaticLevel(s)))
-        rot[p] = 0
-        heal(npc, npc.skills.maximumLifepoints / 8)
-        sendMessage(p, "You feel the undead rot leave your body; the skeletal archmage draws on the font too.")
+        r.times = 0
+        if (npc.skills.lifepoints > 0) heal(npc, npc.skills.maximumLifepoints / 8)
+        sendMessage(p, "You restore your combat stats, and the skeletal archmage is healed in the process.")
+        sendMessage(p, "The font lessens the effect of the rot within your body.")
     }
 
-    companion object { const val FONT = 49297 }
+    companion object {
+        const val FONT = 49297
+        /** Iban Blast's skull, 530's own. */
+        private const val SKULL = 88
+        const val EVERY = 13
+        const val CLEANSED_FROM = 6
+        private const val SHIFT_IN = 4
+        private val STAYS = 20..40
+
+        /**
+         * His max hits the wiki has (2012-09, levels 115, 279, 366 and 401), by combat level, over ten; the others ours, from
+         * Jagex's strength bonus of each level (its parameter 641) with a Strength level on a straight line between.
+         */
+        private val MOST = listOf(22 to 34, 33 to 47, 53 to 71, 71 to 95, 92 to 125, 115 to 163, 139 to 190, 169 to 224, 205 to 263,
+            246 to 307, 279 to 346, 308 to 356, 336 to 364, 366 to 371)
+        fun most(level: Int): Int = ((MOST.lastOrNull { it.first <= level } ?: MOST.first()).second / 10.0).roundToInt()
+    }
 }
 
 /**

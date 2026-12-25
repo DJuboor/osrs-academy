@@ -480,20 +480,189 @@ class DungeonAbandonedBossesTest {
 
     private fun getTicks() = core.game.world.GameWorld.ticks
 
-    @Test fun the_cursebearer_s_rot_drains_until_the_font_cleanses_it_healing_him() = withBoss(Boss.UNHOLY_CURSEBEARER, "curse") { p, _, f ->
-        val c = f as Cursebearer
+    /** A party of [party] before the unholy cursebearer that is Jagex's npc [row] of 17. */
+    private fun withCurse(tag: String, party: Int, row: Int, body: (List<Player>, Dungeon, Cursebearer) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(33, it) == Boss.UNHOLY_CURSEBEARER }
+        val ps = (1..party).map { TestUtils.getMockPlayer("dgab-$tag-$it") }
+        try {
+            ps.forEach {
+                it.inventory.clear(); it.equipment.clear(); it.properties.isRetaliating = false
+                it.skills.setStaticLevel(Skills.HITPOINTS, 99); it.skills.lifepoints = 5000
+                it.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc(10111) + row, old.location, d, old.room, true)
+            val c = Cursebearer(npc); npc.fight = c
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false; npc.isWalks = false; npc.walkingQueue.reset()
+            ps.forEachIndexed { n, it -> it.properties.teleportLocation = d.map.tile(d.layout.boss, 5 + 2 * n, 3) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, c)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
+    /** How he attacks, tick by tick, told by his animation. */
+    private fun watch(c: Cursebearer, ps: List<Player>, ticks: Int, each: (Int) -> Unit = {}): List<Triple<Int, Int, Player?>> {
+        val kinds = mapOf(Dg.seq(13169) to 0, Dg.seq(13175) to 1, Dg.seq(13176) to 2)
+        val out = ArrayList<Triple<Int, Int, Player?>>(); var last = nextAttack.getInt(c.npc.properties.combatPulse)
+        repeat(ticks) { i ->
+            ps.forEach { it.skills.lifepoints = 5000 }
+            c.npc.skills.lifepoints = c.npc.skills.maximumLifepoints
+            TestUtils.advanceTicks(1, false)
+            val at = nextAttack.getInt(c.npc.properties.combatPulse)
+            if (at != last && c.target() != null) { kinds[c.npc.animator.animation?.id]?.let { out += Triple(i, it, c.target()) } }
+            last = at
+            each(i)
+        }
+        return out
+    }
+
+    @Test fun the_cursebearer_attacks_at_jagex_s_rate_with_staff_and_skulls() {
+        for ((row, gap, most) in listOf(Triple(0, 5, 3), Triple(5, 5, 16), Triple(6, 4, 19), Triple(13, 4, 37)))
+            withCurse("rate$row", 1, row) { (p), d, c ->
+                assertEquals(most, c.most)
+                p.properties.teleportLocation = c.npc.location.transform(0, -1, 0); TestUtils.advanceTicks(2, false)
+                c.npc.attack(p)
+                var worst = 0
+                val hits = watch(c, listOf(p), 700) { p.impactHandler.impactQueue.forEach { worst = maxOf(worst, it.amount) }; worst = maxOf(worst, 5000 - p.skills.lifepoints) }
+                val gaps = hits.zipWithNext { a, b -> b.first - a.first }
+                val kinds = (0..2).map { k -> hits.count { it.second == k } }
+                println("cursebearer $row beside: ${hits.size} attacks, staff ${kinds[0]}, one ${kinds[1]}, all ${kinds[2]}, gaps ${gaps.groupingBy { it }.eachCount()}, worst tick $worst")
+                assertTrue(gaps.all { it == gap }, "$gaps")
+                assertTrue(kinds[0] in hits.size * 3 / 10..hits.size * 7 / 10 && kinds[1] > hits.size / 10 && kinds[2] > hits.size / 10, "$kinds")
+                // from away, spells alone, and he keeps his place
+                p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 3); TestUtils.advanceTicks(2, false)
+                val stood = c.npc.location
+                c.npc.attack(p)
+                val far = watch(c, listOf(p), 300)
+                assertTrue(far.none { it.second == 0 } && far.size >= 300 / gap - 3, "$far")
+                assertEquals(stood, c.npc.location)
+            }
+    }
+
+    /** Each attack is stopped by its own prayer; the rot by none, and what it does by its times. */
+    @Test fun the_cursebearer_s_attacks_are_prayed_away_but_not_his_rot() = withCurse("pray", 1, 13) { (p), d, c ->
+        val start = c.npc.location
+        p.properties.teleportLocation = start.transform(0, -1, 0); TestUtils.advanceTicks(2, false)
+        p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+        for (t in listOf(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC, core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE)) {
+            p.prayer.reset(); p.skills.prayerPoints = 99.0; p.prayer.toggle(t)
+            assertTrue(p.prayer.get(t))
+            c.rot.clear(); c.npc.attack(p)
+            val lost = ArrayList<Int>(); var rots = 0; var was = 0
+            var at = 0
+            val seen = watch(c, listOf(p), 400) {
+                p.skills.prayerPoints = 99.0
+                val n = c.rot[p]?.times ?: 0
+                val hurt = 5000 - p.skills.lifepoints
+                if (n > was) { rots++; if (hurt > 0 && hurt < minOf(2 * n, p.skills.maximumLifepoints / 10)) fail<Unit>("rot $n hurt $hurt") }
+                else if (hurt > 0) lost += hurt
+                was = n; at = it
+            }
+            println("cursebearer under $t: ${seen.size} attacks, hurt ${lost.size} times, most ${lost.maxOrNull()}, rot $rots times")
+            assertTrue(rots in 28..31, "$rots")
+            assertTrue(lost.isNotEmpty(), "the other attack gets through")
+        }
+    }
+
+    @Test fun the_cursebearer_s_rot_starts_with_the_fight_for_all_and_ends_at_the_door() = withCurse("rot", 3, 5) { ps, d, c ->
+        val (p, q, r) = ps
+        ps.forEach { for (s in AbandonedBosses.COMBAT) it.skills.setStaticLevel(s, 99); it.skills.setStaticLevel(Skills.PRAYER, 99) }
+        TestUtils.advanceTicks(30, false)
+        assertTrue(c.rot.isEmpty() && ps.all { it.skills.getLevel(Skills.ATTACK) == 99 }, "none before he fights")
+        val away = d.map.tile(d.layout.start, 7, 7)
+        r.properties.teleportLocation = away; TestUtils.advanceTicks(2, false)
+        c.npc.attack(p)
+        TestUtils.advanceTicks(1, false)
+        val t0 = core.game.world.GameWorld.ticks
+        assertEquals(setOf(p, q), c.rot.keys)
+        // in, two hits' time, and out: nothing
+        r.properties.teleportLocation = d.map.tile(d.layout.boss, 10, 3); TestUtils.advanceTicks(9, false)
+        assertTrue(r in c.rot)
+        r.properties.teleportLocation = away; TestUtils.advanceTicks(2, false)
+        assertFalse(r in c.rot); assertTrue(AbandonedBosses.COMBAT.all { r.skills.getLevel(it) == 99 })
+        val at = ArrayList<Int>(); var was = 0; val hurts = ArrayList<Int>(); val drains = HashSet<Int>()
+        val lv = AbandonedBosses.COMBAT.associateWith { q.skills.getLevel(it) }.toMutableMap()
+        // q stands apart from what the others are dealt: his attacks are prayed away
+        q.skills.prayerPoints = 99.0; q.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC)
+        repeat(200) {
+            ps.forEach { it.skills.lifepoints = 5000; it.skills.prayerPoints = 99.0 }
+            TestUtils.advanceTicks(1, false)
+            val n = c.rot[q]!!.times
+            if (n > was) {
+                at += core.game.world.GameWorld.ticks - t0; hurts += 5000 - q.skills.lifepoints
+                for (s in AbandonedBosses.COMBAT) { val now = q.skills.getLevel(s); drains += lv[s]!! - now; lv[s] = now }
+            }
+            was = n
+        }
+        println("cursebearer's rot at $at, hurt $hurts, drains $drains")
+        assertTrue(at.first() in 12..13 && at.zipWithNext { a, b -> b - a }.all { it == Cursebearer.EVERY }, "$at")
+        assertEquals(hurts.indices.map { minOf(2 * (it + 1), 9) }, hurts)
+        assertTrue(drains.all { it in 1..c.drain } && 1 in drains && c.drain in drains, "$drains")
+        assertTrue(q.skills.getLevel(Skills.PRAYER) == 99, "prayer is left alone")
+        // to nothing, never below
+        repeat(60) { c.rotOn(q) }
+        assertTrue(AbandonedBosses.COMBAT.all { q.skills.getLevel(it) == 0 })
+        // the rot makes nobody fight back
+        q.properties.isRetaliating = true; q.properties.combatPulse.stop(); c.npc.properties.combatPulse.stop(); c.npc.isAggressive = false
+        c.rotOn(q); TestUtils.advanceTicks(1, false)
+        assertNull(q.properties.combatPulse.getVictim())
+    }
+
+    @Test fun the_unholy_fonts_give_the_stats_back_once_the_rot_has_worked_and_heal_him() = withCurse("font", 1, 5) { (p), d, c ->
         val npc = c.npc
+        val base = d.map.roomBase(npc.room)
+        assertEquals(2, (0 until 16).sumOf { x -> (0 until 16).count { y -> core.game.world.map.RegionManager.getObject(base.x + x, base.y + y, 0, Dg.loc(Cursebearer.FONT, d.theme)) != null } }, "the room's two fonts")
         for (s in AbandonedBosses.COMBAT) p.skills.setStaticLevel(s, 99)
+        npc.skills.lifepoints = 100
+        c.font(p); assertEquals(100, npc.skills.lifepoints)
+        repeat(5) { c.rotOn(p); c.font(p); assertTrue(p.skills.getLevel(Skills.ATTACK) < 99); assertEquals(100, npc.skills.lifepoints, "not yet") }
         c.rotOn(p)
-        assertTrue(AbandonedBosses.COMBAT.all { p.skills.getLevel(it) < 99 }, "every combat stat drained")
+        p.skills.setLevel(Skills.STRENGTH, 110)
         c.font(p)
-        assertTrue(p.skills.getLevel(Skills.ATTACK) < 99, "the font does nothing so soon")
-        repeat(5) { c.rotOn(p) }
-        npc.skills.lifepoints = npc.skills.maximumLifepoints / 2
-        val low = npc.skills.lifepoints
-        c.font(p)
-        assertTrue(AbandonedBosses.COMBAT.all { p.skills.getLevel(it) == 99 }, "cleansed")
-        assertTrue(npc.skills.lifepoints > low, "the font heals him too")
+        assertEquals(listOf(99, 99, 110, 99, 99), AbandonedBosses.COMBAT.map { p.skills.getLevel(it) })
+        assertEquals(100 + 248 / 8, npc.skills.lifepoints, "an eighth")
+        c.font(p); assertEquals(131, npc.skills.lifepoints, "not twice")
+        // eased, not ended: it starts small again
+        p.skills.lifepoints = 99; c.rotOn(p); assertEquals(97, p.skills.lifepoints)
+        repeat(5) { c.rotOn(p) }; c.font(p); assertEquals(162, npc.skills.lifepoints, "and again after six more")
+        npc.skills.lifepoints = 240; repeat(6) { c.rotOn(p) }; c.font(p); assertEquals(248, npc.skills.lifepoints)
+    }
+
+    @Test fun the_cursebearer_goes_for_mages_first_and_his_numbers_are_the_wiki_s() = withCurse("party", 3, 5) { ps, d, c ->
+        val npc = c.npc
+        ps[1].properties.autocastSpell = content.skill.magic.IbanBlast()
+        npc.attack(ps[0])
+        val hurt = HashSet<Player>()
+        val hits = watch(c, ps, 900) { hurt += ps.filter { it.skills.lifepoints < 5000 } }
+        val on = ps.map { p -> hits.count { it.third == p } }
+        val runs = hits.map { it.third }.fold(ArrayList<Pair<Player?, Int>>()) { l, p -> if (l.lastOrNull()?.first == p) l[l.size - 1] = p to l.last().second + 1 else l += p to 1; l }
+        println("cursebearer's party: attacks on melee, mage, melee $on, in turns ${runs.map { ps.indexOf(it.first) to it.second }}")
+        assertTrue(hits.zipWithNext { a, b -> b.first - a.first }.all { it == 5 }, "turning costs no time")
+        assertTrue(on[1] > on[0] + on[2] && on[0] + on[2] > 0, "$on")
+        assertEquals(ps.toSet(), hurt)
+        for ((level, most) in listOf(115 to 16, 279 to 35, 366 to 37, 401 to 37)) assertEquals(most, Cursebearer.most(level))
+        assertTrue((1..475).zipWithNext().all { (a, b) -> Cursebearer.most(a) <= Cursebearer.most(b) })
+        val rows = (0..16).map { core.game.node.entity.npc.NPC(Dg.npc(10111) + it).also { n -> n.location = d.home; n.initConfig() } }
+        assertEquals(listOf(5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4), rows.map { it.properties.attackSpeed })
+        for ((level, lp) in listOf(92 to 211, 115 to 248, 279 to 717, 366 to 1046, 401 to 1185))
+            assertEquals(lp, rows.single { it.definition.combatLevel == level }.skills.maximumLifepoints, "level $level")
+        assertTrue(rows.zipWithNext().all { (a, b) -> a.skills.maximumLifepoints < b.skills.maximumLifepoints })
+        // his own sounds: the staff's and the spells' in their animations, his block's and his fall's sent
+        for (a in listOf(13169, 13175, 13176)) assertTrue(MonsterSounds.voiced(core.game.world.update.flag.context.Animation(Dg.seq(a))), "$a")
+        assertEquals(8966, npc.getAudio(1)?.id); assertEquals(8965, npc.getAudio(2)?.id)
+        for (s in listOf(8961, 8965, 8966)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(s, 0), "sound $s")
+        assertTrue(Smuggler.advice(d)!!.startsWith("The unholy cursebearer is a powerful user of magic."))
+        npc.impactHandler.manualHit(ps[0], 5000, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        TestUtils.advanceTicks(12, false)
+        assertTrue(d.cleared)
+        val was = ps[0].skills.lifepoints; TestUtils.advanceTicks(30, false)
+        assertTrue(ps[0].skills.lifepoints >= was, "the rot dies with him")
     }
 
     @Test fun ihlakhizan_s_flash_spares_only_those_behind_a_pillar() = withBoss(Boss.SHADOW_FORGER_IHLAKHIZAN, "flash") { p, d, f ->

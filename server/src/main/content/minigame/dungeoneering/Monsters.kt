@@ -85,7 +85,6 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     override fun handleTickActions() {
         // its victim has left its room: the fight is over
         properties.combatPulse.getVictim()?.let { if (!sameRoom(it)) properties.combatPulse.stop() }
-        if (name in Monsters.RANDOM_TICKS) Monsters.attackTicks(name)?.let { properties.attackSpeed = it } // drawn anew each tick
         if (skills.lifepoints > 0 && fight?.tick() == true) return
         if (skills.lifepoints > 0 && name == "Reborn mage") raise()
         super.handleTickActions()
@@ -219,8 +218,8 @@ object Monsters {
     /**
      * Each kind's swing every so many ticks, from the RuneScape Wiki's Attack rate page: every config has 4, the page's
      * standard rate, right for skeletons, dragons and most bosses. Bosses the page calls random take their own page's
-     * rate (Astea Frostweb and the Necrolord 5; the Gravecreeper the configs' 4; To'Kash draws his own, ToKash); only the Unholy cursebearer
-     * is irregular, 3 to 5.
+     * rate (Astea Frostweb and the Necrolord 5; the Gravecreeper the configs' 4; To'Kash draws his own, ToKash). The Unholy
+     * cursebearer's configs have Jagex's own, 5 or 4 by level.
      */
     val ATTACK_TICKS: Map<String, Int> = mapOf(
         "Forgotten warrior" to 5, "Forgotten ranger" to 5, "Forgotten mage" to 5, "Zombie" to 5, "Necromancer" to 5,
@@ -228,16 +227,9 @@ object Monsters {
         "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Dreadnaut" to 6, "Rammernaut" to 6,
         "Shadow-Forger Ihlakhizan" to 3, "Yk'Lagor the Thunderous" to 3, "Blink" to 3, "Astea Frostweb" to 5, "Necrolord" to 5,
     )
-    val RANDOM_TICKS = setOf("Unholy cursebearer")
 
     /** Npc [name]'s ticks between swings, or null to keep its config's. */
-    fun attackTicks(name: String?): Int? {
-        val n = name?.trim() ?: return null
-        return when {
-            n in RANDOM_TICKS -> (3..5).random() // its page: usually 4, a tick more or less at random
-            else -> ATTACK_TICKS[n]
-        }
-    }
+    fun attackTicks(name: String?): Int? = ATTACK_TICKS[name?.trim()]
 
     /** Each boss's name in the cache; the skeletal trio's is its warrior's. */
     val BOSS_NAMES = mapOf(

@@ -131,7 +131,7 @@ class DungeonPlayTest {
         val mage = m("Forgotten mage"); val ranger = m("Forgotten ranger"); val rat = m("Giant rat")
         assertEquals(5, mage.properties.attackSpeed)
         assertNull(Monsters.attackTicks("Giant rat"), "the config's 4")
-        repeat(20) { assertTrue(Monsters.attackTicks("Unholy cursebearer")!! in 3..5) }
+        assertNull(Monsters.attackTicks("Unholy cursebearer"), "his configs' own, by level")
         assertNull(mage.getAttackAudio(core.game.node.entity.combat.CombatStyle.MAGIC))
         assertEquals(MonsterSounds.BOW_SHOT, ranger.getAttackAudio(core.game.node.entity.combat.CombatStyle.RANGE)?.id)
         assertEquals(rat.getAudio(0)?.id, rat.getAttackAudio(core.game.node.entity.combat.CombatStyle.MELEE)?.id)
