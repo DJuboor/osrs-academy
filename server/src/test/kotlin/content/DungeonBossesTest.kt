@@ -31,7 +31,7 @@ class DungeonBossesTest {
     companion object {
         init {
             TestUtils.preTestSetup(); DungeonListeners().defineListeners()
-            // Astea's ice (the class scan registers them)
+            // Astea's and Icy Bones's ice (the class scan registers them)
             core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.Frozen())
             core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.FrozenImmunity())
         }
@@ -278,27 +278,109 @@ class DungeonBossesTest {
         assertTrue(core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p), "not its ice")
     }
 
-    @Test fun icy_bones_spikes_hit_only_those_away_from_him() = withBoss(Boss.ICY_BONES, "spike", party = 2) { ps, _, f ->
-        val b = f as IcyBones
-        ps[1].properties.teleportLocation = beside(b)
-        TestUtils.advanceTicks(1, false)
-        b.spikes(listOf(ps[0]))
-        TestUtils.advanceTicks(1, false)
-        assertTrue(ps[0].skills.lifepoints < 99, "the far player is hit")
-        assertTrue(b.spikes.isNotEmpty())
-        TestUtils.advanceTicks(11, false)
-        assertTrue(b.spikes.isEmpty(), "the spikes sink after ten ticks")
+    @Test fun icy_bones_stalagmites_stand_in_a_square_or_a_passage_and_hurt_whoever_stays_on_one() = withBoss(Boss.ICY_BONES, "spike", party = 3) { ps, d, f ->
+        val b = f as IcyBones; val at = b.npc.location
+        val square = b.square()
+        assertTrue(square.isNotEmpty() && square.all { Bosses.gap(b.npc, it) == 3 }, "two clear tiles between")
+        for (x in listOf(-3, 4)) for (y in listOf(-3, 4)) assertFalse(at.transform(x, y, 0) in square, "its corners are open")
+        val south = b.passage(at.transform(0, -4, 0))
+        for (l in listOf(at.transform(-1, 0, 0), at.transform(-1, -1, 0), at.transform(2, -1, 0), at.transform(-2, -2, 0), at.transform(3, -4, 0))) assertTrue(l in south, "$l from $at")
+        assertTrue(south.none { it.x in at.x..at.x + 1 || it.y > at.y }, "the way to him is clear")
+        // a player who stays, one who steps off as they rise, one beside him
+        val on = square.first { it.y == at.y - 3 && !Bosses.blocked(it.transform(0, -1, 0)) }
+        val steps = square.last { it.y == at.y - 3 && it != on }
+        ps[0].properties.teleportLocation = on; ps[1].properties.teleportLocation = steps; ps[2].properties.teleportLocation = beside(b)
+        TestUtils.advanceTicks(2, false)
+        repeat(30) { // each tile comes up four times in five
+            if (b.spikes.none { it.location == on } || b.spikes.none { it.location == steps }) {
+                TestUtils.advanceTicks(14, false)
+                assertTrue(b.spikes.isEmpty(), "they sink, and do not rise again")
+                ps.forEach { it.skills.lifepoints = 99 }
+                b.spikes(square)
+            }
+        }
+        ps[1].walkingQueue.reset(); ps[1].walkingQueue.addPath(steps.x, steps.y - 1)
+        TestUtils.advanceTicks(3, false)
+        assertTrue(ps[0].skills.lifepoints in 99 - b.most until 99, "the one who stayed is hurt")
+        assertEquals(99, ps[1].skills.lifepoints, "not the one who stepped off")
+        assertEquals(99, ps[2].skills.lifepoints, "nor the one beside him")
+        assertTrue(b.spikes.all { core.game.world.map.RegionManager.isClipped(it.location) }, "they stop steps")
+        TestUtils.advanceTicks(10, false)
+        assertTrue(b.spikes.isEmpty(), "sunk after 12 ticks")
+        assertFalse(core.game.world.map.RegionManager.isClipped(on))
     }
 
-    @Test fun icy_bones_stalagmites_stand_about_the_room_and_rise_again() = withBoss(Boss.ICY_BONES, "about") { ps, _, f ->
-        val b = f as IcyBones
-        b.spikes(listOf(ps[0]))
-        TestUtils.advanceTicks(1, false)
-        assertTrue(b.spikes.any { Bosses.gap(b.npc, it.location) > 2 }, "some stand away from his ring")
-        TestUtils.advanceTicks(13, false)
-        assertTrue(b.spikes.isNotEmpty(), "sunk, they come up again")
-        TestUtils.advanceTicks(11, false)
-        assertTrue(b.spikes.isEmpty())
+    @Test fun icy_bones_freeze_holds_without_hurting_and_can_come_again() = withBoss(Boss.ICY_BONES, "freeze") { ps, _, f ->
+        val b = f as IcyBones; val p = ps[0]
+        fun frozen() = core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p)
+        repeat(2) {
+            b.freeze(p)
+            TestUtils.advanceTicks(3, false)
+            assertTrue(frozen())
+            assertEquals(99, p.skills.lifepoints)
+            TestUtils.advanceTicks(7, false)
+            assertFalse(frozen(), "gone after six ticks, and nothing keeps the next off")
+        }
+    }
+
+    @Test fun icy_bones_circle_hits_all_beside_him_through_prayer_and_his_plain_swing_one_not_through_it() = withBoss(Boss.ICY_BONES, "club", party = 2) { ps, d, f ->
+        val b = f as IcyBones; val h = b.handler as core.game.node.entity.combat.MultiSwingHandler
+        b.npc.isAggressive = false
+        ps[0].properties.teleportLocation = beside(b); ps[1].properties.teleportLocation = b.npc.location.transform(0, -1, 0)
+        TestUtils.advanceTicks(2, false)
+        ps.forEach {
+            it.skills.setStaticLevel(Skills.DEFENCE, 1); it.skills.setStaticLevel(Skills.PRAYER, 99); it.skills.prayerPoints = 99.0
+            it.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE)
+            assertTrue(it.hasProtectionPrayer(core.game.node.entity.combat.CombatStyle.MELEE))
+        }
+        val most = IntArray(4); val n = IntArray(3)
+        for (i in 1..1500) {
+            ps.forEach { it.skills.lifepoints = 5000 }
+            val state = core.game.node.entity.combat.BattleState(b.npc, ps[0])
+            h.swing(b.npc, ps[0], state)
+            if (state.style != core.game.node.entity.combat.CombatStyle.MELEE) { if (state.style != null) n[2]++; continue }
+            h.adjustBattleState(b.npc, ps[0], state)
+            h.impact(b.npc, ps[0], state)
+            val k = if (b.circle) 0 else 2
+            n[k / 2]++
+            ps.forEachIndexed { j, p -> most[k + j] = maxOf(most[k + j], 5000 - p.skills.lifepoints) }
+        }
+        println("icy bones: ${n.toList()} circles, plain, shots; most through prayer ${most.toList()} of ${b.most}")
+        val part = (b.most * 0.6).toInt()
+        assertTrue(most[0] in 1..part && most[1] in 1..part, "the circle hits both, in part")
+        assertEquals(0, most[2] + most[3], "the plain swing neither")
+        assertTrue(n[0] > 2 * n[1] && n[1] > 0 && n[2] > 0)
+    }
+
+    @Test fun icy_bones_uses_each_of_his_attacks_and_comes_after_whoever_keeps_away() = withBoss(Boss.ICY_BONES, "fight2") { ps, d, f ->
+        val b = f as IcyBones; val p = ps[0]
+        assertEquals(listOf(2, 13, 17, 27, 39), listOf(5, 95, 124, 188, 258).map { IcyBones.most(it) })
+        val defs = (10329..10346).map { core.cache.def.impl.NPCDefinition.forId(it) }
+        assertEquals(defs.map { IcyBones.most(it.combatLevel) }.sorted(), defs.map { IcyBones.most(it.combatLevel) })
+        p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.lifepoints = 5000
+        assertTrue(Bosses.gap(b.npc, p.location) > 3)
+        b.npc.attack(p)
+        TestUtils.advanceTicks(12, false)
+        assertTrue(b.spikes.isNotEmpty() || Bosses.gap(b.npc, p.location) <= 1, "he came")
+        var rose = 0; var froze = 0; var damage = 0; var stood = 0; var was = false
+        repeat(1200) {
+            if (!was && Bosses.gap(b.npc, p.location) != 1) p.properties.teleportLocation = listOf(2 to 0, -1 to 0, 0 to 2, 0 to -1).map { (x, y) -> b.npc.location.transform(x, y, 0) }.first { !Bosses.blocked(it) }
+            val lp = p.skills.lifepoints
+            TestUtils.advanceTicks(1, false)
+            damage += maxOf(0, lp - p.skills.lifepoints)
+            val now = core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p)
+            if (now && !was) froze++
+            was = now
+            if (b.spikes.size > stood) rose++
+            stood = b.spikes.size
+            p.skills.lifepoints = 5000
+        }
+        println("icy bones: level ${b.npc.definition.combatLevel}, most ${b.most}, in 300 attacks stalagmites $rose, froze $froze, damage $damage")
+        assertTrue(rose in 15..85, "stalagmites $rose times: about 56 of 300, less those whose tiles were taken")
+        assertTrue(froze in 6..45, "froze $froze times: about 25 of 300, less those that came on one still frozen")
+        assertTrue(damage > 0)
+        b.died()
+        assertTrue(b.spikes.isEmpty(), "they go with him")
     }
 
     @Test fun the_smuggler_advises_on_icy_bones_once_his_room_is_open() {

@@ -469,22 +469,65 @@ class Astea(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Icy Bones (wiki): melee that hits every player beside him at once and through Protect from Melee in part; ice spikes
- * from the floor at those not in melee range; a freeze on those fighting from a distance. Ours: prayer stops 40% of
- * his melee (the fan server's); a spike rises under each player away from him and on half the tiles two out from him,
- * standing ten ticks; specials every 12 to 20 ticks he fights.
+ * Icy Bones, by the wiki of 2010-13, Jagex's own files and a video of a player beside him at level 95 ("the video", 48 of his
+ * attacks). He attacks every four ticks, and walks after whoever he fights between his attacks. Beside him: his club, two
+ * times in three. Three swings in four draw a circle of ice about him (601's spot 2598) and hit every player next to him,
+ * through Protect from Melee in part (wiki, 2010-09); a swing without the circle hits one, and the prayer stops it (wiki: "some
+ * of his melee attacks"; RuneHQ). Stalagmites, one attack in five, wherever his target stands: a square eight tiles across with
+ * two clear tiles about him and its corners open (the wiki's shot of 2013 too), or a passage past his target, from beside him
+ * to the wall. They come up once, stand 12 ticks and stop steps, not shots; whoever is still on one just after it rises is
+ * hurt (wiki: "you can run out of the stalagmites once they come up"). A ranged shot and a freeze, one attack in twelve each
+ * beside him too; the shot is all he has in place of his club out of its reach (the Smuggler). The freeze hurts nobody (Tip.It,
+ * the video), holds for six ticks and can come again at once.
+ * Ours: his prayed-against circle keeps 60% of its hit (a fan server's), a stalagmite hurts up to his most, comes up on four in
+ * five of its tiles; no prayer stops the freeze.
  */
 class IcyBones(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(10817))) {
+    /** The stalagmites standing. */
+    val spikes = ArrayList<Scenery>()
+    /** Tiles just risen on, and the tick they hurt whoever is on them. */
+    private val rising = ArrayList<Pair<Location, Int>>()
+    /** His most, whatever he hits with. */
+    val most = most(npc.definition.combatLevel)
+    /** Whether his swing under way draws the circle that hits all beside him. */
+    var circle = false; private set
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(CLUB), Bosses.gfx(CIRCLE)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(CLUB)),
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13628), Bosses.gfx(2594), null, Bosses.shot(2595)),
+    ) {
+        /** He closes in between his attacks, and shoots from where he has got to if one is due. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            val melee = CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            if (melee == InteractionType.STILL_INTERACT || npc.properties.combatPulse.getNextAttack() > getWorldTicks()) return melee
+            return super.canSwing(entity, victim)
+        }
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim as? Player
+            val what = pick(CIRCLES, PLAIN, SHOTS, SPIKES, FREEZES)
+            if (what > 2 && t != null) {
+                if (what == 4) freeze(t) else spikes(if (RandomFunction.random(3) == 0) passage(t.location) else square())
+                npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+                npc.properties.combatPulse.setCombatFlags(t)
+                return -1 // in a swing's place
+            }
+            next = attacks[minOf(what, 2)]
+            return super.swing(entity, victim, state).also { circle = current === attacks[0] }
+        }
+
         override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
             super.impact(entity, victim, state)
-            for (p in party()) if (p != victim && inMelee(p)) {
-                val hit = if (isAccurateImpact(npc, p, CombatStyle.MELEE)) RandomFunction.random(max(CombatStyle.MELEE, p) + 1) else 0
+            if (circle) for (p in party()) if (p != victim && inMelee(p)) {
+                val hit = if (isAccurateImpact(npc, p, CombatStyle.MELEE)) CombatSwingHandler.rollHit(most) else 0
                 p.impactHandler.handleImpact(npc, partial(p, hit.toDouble()).toInt(), CombatStyle.MELEE)
             }
         }
     }
-    val spikes = ArrayList<Scenery>()
 
     private fun partial(p: Player, hit: Double): Double {
         if (!p.hasProtectionPrayer(CombatStyle.MELEE) || hit <= 0) return hit
@@ -492,66 +535,106 @@ class IcyBones(npc: DungeonMonster) : BossFight(npc) {
         return hit * 0.6
     }
 
-    /** His melee through prayer: the engine stops a prayed-against hit whole, so his own comes back to 60%. */
+    /** The circle through prayer: the engine stops a prayed-against hit whole, so his own comes back to 60%. */
     override fun formatHit(state: BattleState, hit: Double): Double {
         val p = state.victim as? Player ?: return hit
-        return if (state.style == CombatStyle.MELEE && p.hasProtectionPrayer(CombatStyle.MELEE)) partial(p, state.estimatedHit.toDouble()) else hit
+        return if (circle && state.style == CombatStyle.MELEE && p.hasProtectionPrayer(CombatStyle.MELEE)) partial(p, state.estimatedHit.toDouble()) else hit
     }
 
     override fun tick(): Boolean {
-        if (!specialDue(12..20)) return false
-        val far = party().filter { !inMelee(it) }
-        if (far.isEmpty()) return false
-        if (spikes.isEmpty() && RandomFunction.random(2) == 0) spikes(far) else freeze(far)
+        strike(getWorldTicks())
         return false
     }
 
-    fun spikes(far: List<Player>) {
-        animate(npc, Bosses.anim(10816))
+    /** One of [weights] at random, by its place. */
+    private fun pick(vararg weights: Int): Int {
+        var r = RandomFunction.random(weights.sum())
+        return weights.indexOfFirst { w -> (r < w).also { r -= w } }
+    }
+
+    private fun open(l: Location) = dungeon.map.roomAt(l) == npc.room && !RegionManager.isClipped(l)
+
+    /** The square about him, two clear tiles from him, without its corners. */
+    fun square(): List<Location> {
+        val far = npc.size() + 2
+        return (-2 until far).flatMap { listOf(it to -3, it to far, -3 to it, far to it) }.map { (dx, dy) -> npc.location.transform(dx, dy, 0) }.filter { open(it) }
+    }
+
+    /**
+     * Two walls from him past [to], the way it is of him: along his sides for two tiles, then a tile further out and on to
+     * the room's wall, or to whatever stands there.
+     */
+    fun passage(to: Location): List<Location> {
+        val s = npc.size()
+        // twice the way from his middle to it
+        val x = 2 * (to.x - npc.location.x) - (s - 1); val y = 2 * (to.y - npc.location.y) - (s - 1)
+        val d = if (abs(x) >= abs(y)) (if (x > 0) Direction.EAST else Direction.WEST) else if (y > 0) Direction.NORTH else Direction.SOUTH
+        /** The tile [on] tiles ahead of his front row, [side] tiles from the first of its columns. */
+        fun at(on: Int, side: Int): Location = npc.location.transform(
+            if (d.stepX != 0) (if (d.stepX > 0) s - 1 + on else -on) else side,
+            if (d.stepY != 0) (if (d.stepY > 0) s - 1 + on else -on) else side, 0)
+        return listOf(-1 to -2, s to s + 1).flatMap { (near, out) ->
+            (0..1).map { at(it, near) }.filter { open(it) } + generateSequence(2) { it + 1 }.map { at(it, out) }.takeWhile { open(it) }
+        }
+    }
+
+    /** Stalagmites come up on four in five of [tiles], and sink [STAND] ticks later. */
+    fun spikes(tiles: List<Location>) {
+        animate(npc, Bosses.anim(13624))
+        val up = tiles.filter { RandomFunction.random(5) != 0 }.map { Scenery(Dg.loc(STALAGMITE + RandomFunction.random(3)), it, 10, RandomFunction.random(4)) }
+        up.forEach { SceneryBuilder.add(it) }
+        spikes += up
+        rising += up.map { it.location to getWorldTicks() + 2 } // players step after monsters: a step taken as they rise is seen two ticks on
+        runWorldTask(STAND) { for (sc in up) if (spikes.remove(sc)) SceneryBuilder.remove(sc) }
+    }
+
+    private fun strike(now: Int) {
+        val due = rising.filter { now >= it.second }.ifEmpty { return }
+        rising.removeAll(due)
+        for (p in party()) if (due.any { it.first == p.location }) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+    }
+
+    /** A ball of ice at [p], who is held where they stand but can still fight. */
+    fun freeze(p: Player) {
+        animate(npc, Bosses.anim(13631))
         npc.graphics(Bosses.gfx(2596))
-        val s = npc.size(); val x0 = npc.location.x; val y0 = npc.location.y
-        val ring = (-2..s + 1).flatMap { dx -> (-2..s + 1).map { dy -> dx to dy } }
-            .filter { (dx, dy) -> dx == -2 || dy == -2 || dx == s + 1 || dy == s + 1 }
-            .map { (dx, dy) -> Location(x0 + dx, y0 + dy, npc.location.z) }
-            .filter { RandomFunction.random(2) == 0 && dungeon.map.roomAt(it) == npc.room && !RegionManager.isClipped(it) }
-        rise((ring + far.map { it.location } + about()).distinct(), RISES)
-    }
-
-    /** [ABOUT] open tiles about his room, clear of him: where stalagmites stand besides his ring. */
-    private fun about(): List<Location> {
-        val base = dungeon.map.roomBase(npc.room)
-        return (1..14).flatMap { x -> (1..14).map { y -> base.transform(x, y, 0) } }
-            .filter { Bosses.gap(npc, it) > 1 && !RegionManager.isClipped(it) }.shuffled().take(ABOUT)
-    }
-
-    /** The stalagmites come up on [tiles], hurting whoever stands there, sink ten ticks later and come up [left] - 1 more times. */
-    private fun rise(tiles: List<Location>, left: Int) {
-        if (!npc.isActive || npc.skills.lifepoints <= 0) return
-        for (l in tiles) {
-            val sc = Scenery(Dg.loc(STALAGMITE + RandomFunction.random(3)), l, 10, RandomFunction.random(4))
-            SceneryBuilder.add(sc); spikes += sc
-        }
-        for (p in party()) if (p.location in tiles) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.MELEE, p)), HitsplatType.NORMAL)
-        runWorldTask(10) {
-            spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear()
-            if (left > 1) runTask(npc, 3) { if (spikes.isEmpty()) rise(tiles, left - 1) }
+        Projectile.create(npc, p, BIND, 41, 16, 30, 60).send()
+        runWorldTask(2) {
+            if (p !in party() || !npc.isActive || npc.skills.lifepoints <= 0) return@runWorldTask
+            p.graphics(Bosses.gfx(2597))
+            animate(p, Bosses.anim(13633))
+            removeTimer<Frozen>(p) // a second holds for its own six ticks
+            registerTimer(p, spawnTimer<Frozen>(FROZEN, false))
         }
     }
 
-    fun freeze(far: List<Player>) {
-        animate(npc, Bosses.anim(10817))
-        npc.graphics(Bosses.gfx(2594))
-        for (p in far) {
-            Projectile.create(npc, p, Dg.spot(2595), 41, 16, 41, 81).send()
-            val hit = if (p.hasProtectionPrayer(CombatStyle.MAGIC)) 0 else RandomFunction.random(max(CombatStyle.MAGIC, p) + 1)
-            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 2)
-            runWorldTask(2) { p.graphics(Bosses.gfx(2597)); registerTimer(p, spawnTimer<Frozen>(8, true)) }
+    override fun died() { spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear(); rising.clear() }
+
+    companion object {
+        const val STALAGMITE = 52285
+        /** As long as 601's stalagmites take to rise, stand and sink. */
+        const val STAND = 12
+        /** As long as 601's ice, and its victim's pose, lasts. */
+        const val FROZEN = 6
+        private const val CLUB = 13636
+        private const val CIRCLE = 2598
+        /** The Bind spell's own shot, 530's: the video's. */
+        private const val BIND = 178
+        /** His 48 attacks in the video. */
+        private const val CIRCLES = 23
+        private const val PLAIN = 8
+        private const val SHOTS = 4
+        private const val SPIKES = 9
+        private const val FREEZES = 4
+        /** His max hits by combat level, ten times ours: the wiki's (2011-12), at 95 the video's 127; between and past them ours, on a straight line. */
+        private val MOST = listOf(5 to 20, 95 to 130, 124 to 170, 188 to 267, 258 to 387)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) MOST.first() else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt()
         }
     }
-
-    override fun died() { spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear() }
-
-    companion object { const val STALAGMITE = 52285; const val ABOUT = 6; const val RISES = 2 }
 }
 
 /**

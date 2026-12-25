@@ -166,6 +166,13 @@ val ASTEA_SPOTS: List<Int> = listOf(2146)
 /** The luminescent icefiend's heap of ice as it dies (with its sound, 8997, as it falls in) and its spell's coil on whom it hits. */
 val ICEFIEND_SPOTS: List<Int> = listOf(2527, 2528)
 val ICEFIEND_IDS = DUNGEONEERING_IDS.copy(models = 163040..163059, seqs = 14080..14099, spots = 3440..3449, framesets = 4700..4709, bases = 4290..4299, bass = IntRange.EMPTY)
+/**
+ * Icy Bones's cast of stalagmites, his ranged shot, his freeze and its victim's pose, his club, and the circle of ice he
+ * draws with it; what [FROZEN_SEQS] and [FROZEN_SPOTS] name of him were a fan server's and in part another troll's.
+ */
+val ICY_BONES_SEQS: List<Int> = listOf(13624, 13628, 13631, 13633, 13636)
+val ICY_BONES_SPOTS: List<Int> = listOf(2598)
+val ICY_BONES_IDS = DUNGEONEERING_IDS.copy(models = 163020..163039, seqs = 14060..14079, spots = 3430..3439, framesets = 4690..4699, bases = 4280..4289, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -185,7 +192,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     DRAGON_SEQS.map { Rs575Seq(it, DRAGON_IDS, note = "Daemonheim dragon") } + DRAGON_SPOTS.map { Rs575Spot(it, DRAGON_IDS, note = "Daemonheim dragonfire") } +
     CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") } +
     ASTEA_SPOTS.map { Rs575Spot(it, DG_IDS, note = "Astea Frostweb's spikes") } +
-    ICEFIEND_SPOTS.map { Rs575Spot(it, ICEFIEND_IDS, note = "Luminescent icefiend") }
+    ICEFIEND_SPOTS.map { Rs575Spot(it, ICEFIEND_IDS, note = "Luminescent icefiend") } +
+    ICY_BONES_SEQS.map { Rs575Seq(it, ICY_BONES_IDS, note = "Icy Bones") } + ICY_BONES_SPOTS.map { Rs575Spot(it, ICY_BONES_IDS, note = "Icy Bones") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
