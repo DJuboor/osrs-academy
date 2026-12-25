@@ -1,7 +1,9 @@
 package content.minigame.dungeoneering
 
+import content.skill.prayer.AncientCurses
 import content.skill.summoning.Familiar
 import core.api.*
+import core.cache.def.impl.NPCDefinition
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
@@ -16,6 +18,7 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
@@ -27,6 +30,7 @@ import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Sounds
 import java.util.EnumMap
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -1019,64 +1023,302 @@ class YkLagor(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Flesh-Spoiler Haasghenahk (wiki): magic and melee; killed, he bursts into a great eye and five flesh-spoiler spawn,
- * which must be killed again; every so often he pulses, hitting everyone in the room; whoever stands under him is
- * crushed. The fan server's: a pulse every 25 ticks for up to his max hit; the eye fights only by pulsing and crushing,
- * at full life points; the spawn at his level step. Ours: the burst five ticks after the killing blow, as theirs.
+ * Flesh-Spoiler Haasghenahk, as the game had him from 2010 to 2012 (the wiki's revisions, Tip.It, live-game bots, Jagex's files; the
+ * package's README has each source). A stalker of five tiles square, a swing every eight ticks in both his forms, his spawn's every
+ * three (npc parameter 14).
+ *
+ * First form. Magic: his eye lights up and hurts his target from afar. Melee: he shoots his eyeball out of its socket at whoever is
+ * beside him and pushes it back in with his tongue. He opens with magic alone, till it meets a Protect from Magic (wiki 2010-09,
+ * Tip.It); from then on "he changes attack styles based on what your protection prayer you're using" (wiki, 2010-11-24): the eyeball
+ * at who prayed against magic as he last struck, the light at who prayed against melee, going from one of the party to another.
+ * Whoever has turned to Protect from Melee by the time the eyeball lands has him for good: he "will stay on that person and only use
+ * melee" (Tip.It; the wiki's trick of 2011-11: pray against magic, let him attack, then turn to melee), with a light at everyone in
+ * the room now and then. "It is impossible to walk under" him: he slams down on whoever is, through prayer (wiki, 2010-11 on). Every
+ * 15 seconds his flesh-spoiling hurts everyone in the room, whatever they pray (wiki 2012-06, Tip.It), in both forms.
+ *
+ * Killed, he swells up, bursts, and leaves his eye standing on its spine, whole again, and five spawn. The eye stays where it is,
+ * faces south as it appears (2011-04) and has only its light (wiki 2010-09 to 2012-06; Tip.It and the wiki of 2014 say it had not even
+ * that). The spawn run, and all go for one player at a time (wiki 2012-08); Protect from Melee stops them. They die with the eye.
+ *
+ * 634's files: the burst (2766) starts in the very pose his death (14467) ends in, his whole body swollen, and the eye's coming (14472) has it
+ * fall from there; a spawn flies as 2765 and lands with 14477; its leap (14474) carries it a tile and a half, its bite (14475) none.
+ * The pair 2774 and 2775 (an orb and its burst, the runebound behemoth's looks again) we take for his flesh-spoiling: the
+ * fan server plays the second at it, and the wiki of 2010 has him "occasionally" fire "a green orb at a player".
+ * The fan server's: the group's light one turn in five, a pulse from 1 to his highest hit, the spawn's landing within six
+ * tiles, three ticks after. Ours: either style as often at one who prays against neither, [PATIENCE], what a slam does and how
+ * often, one leap in three beside its prey, a spawn's Attack (half again its level: "very accurate", wiki 2012-08).
  */
 class FleshSpoiler(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
+    enum class Blow { LIGHT, LIGHT_ALL, EYEBALL, SLAM, PULSE }
+
+    private val step = (Dg.id634(npc.id) ?: FIRST).let { if (it >= FIRST) it - FIRST else it - EYE }
+    /** His highest hit in either style and either form, and a spawn's. */
+    val most = MOST[step]
+    val mostSpawn = MOST_SPAWN[step]
+    /** How often he has done each. */
+    val done = EnumMap<Blow, Int>(Blow::class.java)
+
+    var eye = false; private set
+    val spawn = ArrayList<DungeonMonster>()
+    /** Whom his spawn all go for. */
+    var prey: Player? = null; private set
+    /** Whether his light has met a Protect from Magic, and who holds him with a Protect from Melee. */
+    var turned = false; private set
+    var held: Player? = null; private set
+    /** The tick he was brought down in his first form, or 0. */
+    private var downAt = 0
+    private var swelling = false
+    val bursting get() = downAt > 0
+    private var pulseAt = 0
+    private var slamAt = 0
+    /** Since when his target has kept out of the eyeball's reach, or 0. */
+    private var waits = 0
+    /** Whom to turn on, in his own tick: his fight is still at its blow as that lands. */
+    private var turnTo: Player? = null
+
+    /** The next turn's dice: whether his light is for everyone, and which style for one who prays against neither. */
+    private var forAll = false
+    private var coin = false
+    private fun roll() { forAll = RandomFunction.random(ALL_IN) == 0; coin = RandomFunction.random(2) == 0 }
+
+    /** What each of the party prayed against as he last struck, melee or magic: his next blow goes by it. */
+    private val read = HashMap<Player, CombatStyle?>()
+    private fun prays(p: Player) = listOf(CombatStyle.MAGIC, CombatStyle.MELEE).firstOrNull { p.hasProtectionPrayer(it) }
+
+    /** Whether he means to use his eyeball on [p] this turn. */
+    private fun eyeballs(p: Entity): Boolean = when {
+        eye || !turned || forAll -> false
+        p === held -> true
+        p !is Player -> coin
+        else -> when (if (p in read) read[p] else prays(p)) { CombatStyle.MAGIC -> true; CombatStyle.MELEE -> false; else -> coin }
+    }
+
+    /** What is still to land, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    override val handler = object : MultiSwingHandler(true,
         SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14463)),
         SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13320)),
-    )
-    private val step = (Dg.id634(npc.id) ?: FIRST).let { if (it >= FIRST) it - FIRST else it - EYE }
-    var eye = false; private set
-    private var bursting = 0
-    val spawn = ArrayList<DungeonMonster>()
-    private var pulseAt = 0
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14469)),
+    ) {
+        private fun beside(victim: Entity) = Bosses.gap(npc, victim.location) == 0 || CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT
 
-    override fun spawned() { npc.transform(Dg.npc634(FIRST + step)) }
+        /** His light from anywhere in the room; for his eyeball he comes up, but not for ever. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            if (dungeon.map.roomAt(victim.location) != npc.room) return InteractionType.NO_INTERACT
+            val now = getWorldTicks()
+            if (eyeballs(victim) && !beside(victim)) {
+                if (npc.properties.combatPulse.getNextAttack() > now) return InteractionType.NO_INTERACT
+                if (waits == 0) waits = now
+                if (now - waits < PATIENCE) return InteractionType.NO_INTERACT
+            }
+            type = CombatStyle.MAGIC // left at melee by his eyeball, he would have to walk up to whoever is off
+            return if (Bosses.gap(npc, victim.location) == 0 || isProjectileClipped(entity, victim, false)) isAttackable(entity, victim) else InteractionType.NO_INTERACT
+        }
 
-    override fun hit(state: BattleState) {
-        if (bursting > 0) { state.neutralizeHits(); return }
-        if (eye || state.estimatedHit + maxOf(0, state.secondaryHit) < npc.skills.lifepoints) return
-        state.neutralizeHits()
-        stopFighting()
-        animate(npc, Bosses.anim(14467)); npc.graphics(Bosses.gfx(2765))
-        bursting = 5
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val melee = victim != null && eyeballs(victim) && beside(victim)
+            next = attacks[if (melee) 1 else if (eye) 2 else 0]
+            waits = 0
+            val all = !melee && !eye && turned && forAll
+            did(if (melee) Blow.EYEBALL else if (all) Blow.LIGHT_ALL else Blow.LIGHT)
+            if (all) party().filter { it != victim }.let { others -> after(1) { others.forEach(::light) } }
+            roll()
+            super.swing(entity, victim, state)
+            return 1 // his light flies no way, and his eyeball is out in half a second (a recording of 2012)
+        }
+
+        override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.impact(entity, victim, state)
+            val p = victim as? Player
+            if (state?.style == CombatStyle.MELEE) held = p?.takeIf { it.hasProtectionPrayer(CombatStyle.MELEE) }
+            else if (p?.hasProtectionPrayer(CombatStyle.MAGIC) == true) turned = true
+            read.clear()
+            party().associateWithTo(read, ::prays)
+            if (held == null) party().takeIf { it.size > 1 }?.let { turnTo = it.random() }
+        }
     }
+
+    private fun did(b: Blow) { done.merge(b, 1, Int::plus) }
+
+    /** His light on [p], one of many. */
+    private fun light(p: Player) {
+        if (eye || bursting || p !in party()) return
+        val hit = if (CombatStyle.MAGIC.swingHandler.isAccurateImpact(npc, p, CombatStyle.MAGIC)) CombatSwingHandler.rollHit(most) else 0
+        val prayer = AncientCurses.inOpenBook(p, PrayerType.PROTECT_FROM_MAGIC)
+        if (p.prayer.get(prayer)) AncientCurses.deflect(p, npc, CombatStyle.MAGIC, hit)
+        p.impactHandler.handleImpact(npc, if (p.prayer.get(prayer)) 0 else hit, CombatStyle.MAGIC)
+    }
+
+    override fun spawned() {
+        // a monster's five tiles, from every side of him: they count from his south-west corner
+        npc.aggressiveHandler?.radius = 5 + npc.size() - 1
+        roll()
+    }
+
+    override fun takes(hit: Int, state: BattleState?): Int {
+        if (bursting) return 0
+        if (eye || hit < npc.skills.lifepoints) return hit
+        downAt = getWorldTicks()
+        return npc.skills.lifepoints - 1
+    }
+
+    override fun left(p: Player) { if (held === p) held = null; if (prey === p) prey = null; if (turnTo === p) turnTo = null; read.remove(p) }
 
     override fun tick(): Boolean {
         val now = getWorldTicks()
-        if (pulseAt == 0) pulseAt = now + 25
-        if (now >= pulseAt) {
-            pulseAt = now + 25
-            if (eye) animate(npc, Bosses.anim(14469))
-            for (p in party()) { p.graphics(Bosses.gfx(2775)); p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MAGIC, p) + 1), HitsplatType.NORMAL) }
+        val party = party()
+        val lands = due.filter { now >= it.first }
+        due.removeAll(lands)
+        lands.forEach { it.second() }
+        held?.let { if (it !in party) held = null else if (it !== target()) npc.attack(it) }
+        if (bursting) {
+            stopFighting(); npc.walkingQueue.reset()
+            if (!swelling) { swelling = true; npc.properties.isRetaliating = false; npc.animator.forceAnimation(Bosses.anim(14467)) }
+            if (now - downAt >= SWELLS) burst()
+            return true
         }
-        for (p in OccultBosses.under(this)) if (now % 4 == 0) p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MELEE, p) + 1), HitsplatType.NORMAL)
-        if (bursting > 0) { if (--bursting == 0) burst(); return true }
-        if (eye) { stopFighting(); return true }
+        turnTo?.let { turnTo = null; if (it in party && it !== target()) npc.attack(it) }
+        if (pulseAt == 0 && party.isNotEmpty()) pulseAt = now + PULSE
+        if (pulseAt in 1..now) { pulseAt = now + PULSE; if (party.isNotEmpty()) pulse(party) }
+        if (!eye && now >= slamAt) OccultBosses.under(this).takeIf { it.isNotEmpty() }?.let { slamAt = now + SLAM; slam(it) }
+        if (eye) hunt(party)
         return false
     }
 
-    /** The eye and his spawn. */
-    fun burst() {
-        eye = true
-        npc.transform(Dg.npc634(EYE + step))
-        npc.skills.lifepoints = npc.skills.maximumLifepoints
-        npc.isWalks = false; npc.setNeverWalks(true)
-        val centre = dungeon.map.tile(npc.room, 8, 7)
-        val tiles = FurnishedBosses.free(this).filter { AbandonedBosses.near(it, centre, 6) }.shuffled().take(5)
-        for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2765), 150, 0, 30, 90, 40, 0).send()
-        runTask(npc, 3) {
-            for (l in tiles) spawn += DungeonMonster(Dg.npc634(SPAWN + step), l, dungeon, npc.room).also { it.init(); party().randomOrNull()?.let { p -> it.attack(p) } }
+    /** An orb to each of [party], that nothing stops. */
+    private fun pulse(party: List<Player>) {
+        did(Blow.PULSE)
+        if (eye) animate(npc, Bosses.anim(14469), true)
+        for (p in party) {
+            Projectile.create(npc, p, Dg.spot(2774), if (eye) 90 else 70, 25, 15, 50, 10, 0).send()
+            after(2) {
+                if (p !in party()) return@after
+                p.graphics(Bosses.gfx(2775))
+                p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+            }
         }
     }
 
-    override fun died() { spawn.filter { it.isActive }.forEach { poofClear(it) }; spawn.clear() }
+    private fun slam(under: List<Player>) {
+        did(Blow.SLAM)
+        for (p in under) {
+            sendMessage(p, "The creature slams down on you from above!")
+            p.impactHandler.manualHit(npc, most * SLAM_PERCENT.random() / 100, HitsplatType.NORMAL)
+        }
+    }
 
-    companion object { const val FIRST = 11925; const val EYE = 11895; const val SPAWN = 11910 }
+    /** The eye and his spawn. */
+    private fun burst() {
+        downAt = 0
+        eye = true
+        turned = false; held = null; turnTo = null
+        val centre = npc.centerLocation
+        sendGraphics(Bosses.gfx(2766), centre)
+        npc.transform(Dg.npc634(EYE + step))
+        npc.skills.lifepoints = npc.skills.maximumLifepoints
+        npc.isWalks = false; npc.setNeverWalks(true)
+        npc.aggressiveHandler?.radius = 16 // the whole room (ours): it comes to nobody
+        npc.properties.isRetaliating = true
+        npc.properties.teleportLocation = centre.transform(-1, -1, 0) // in the middle of where he stood
+        npc.animator.forceAnimation(Bosses.anim(14472))
+        npc.faceLocation(centre.transform(0, -5, 0))
+        npc.properties.combatPulse.setNextAttack(BORN)
+        val free = FurnishedBosses.free(this).filter { maxOf(abs(it.x - centre.x), abs(it.y - centre.y)) in 2..6 }.shuffled()
+        val tiles = free.filter { reaches(centre, it) }.ifEmpty { free }.take(SPAWNED)
+        for (l in tiles) Projectile.create(centre, l, Dg.spot(2765), 150, 0, 5, FLIES * 30, 40, 0).send()
+        after(FLIES) { tiles.forEach(::land) }
+    }
+
+    /** Whether nothing stands between [from] and [l]. */
+    private fun reaches(from: Location, l: Location) = CombatSwingHandler.isProjectileClipped(from, l, false)
+
+    private fun land(l: Location) {
+        val s = DungeonMonster(Dg.npc634(SPAWN + step), l, dungeon, npc.room)
+        s.summoned = true // it drops nothing
+        s.fight = Spawn(s)
+        s.init()
+        s.properties.isRetaliating = false // [hunt] says whom it goes for
+        s.isWalks = false
+        s.walkingQueue.setRunning(true)
+        s.animator.forceAnimation(Bosses.anim(14477))
+        s.properties.combatPulse.setNextAttack(2)
+        spawn += s
+    }
+
+    /** All his spawn go for one of [party], till they are gone. */
+    private fun hunt(party: List<Player>) {
+        spawn.removeIf { !it.isActive || it.skills.lifepoints <= 0 }
+        if (prey !in party) prey = party.randomOrNull()
+        val p = prey ?: return spawn.forEach { it.properties.combatPulse.stop() }
+        for (s in spawn) { s.walkingQueue.setRunning(true); if (s.properties.combatPulse.getVictim() !== p) s.attack(p) }
+    }
+
+    /** His spawn die with him. */
+    override fun dying() { spawn.filter { it.isActive && it.skills.lifepoints > 0 }.forEach { it.skills.lifepoints = 0; it.startDeath(npc) } }
+    override fun died() { due.clear(); spawn.clear() }
+
+    /** One of his spawn: a bite beside its prey, or a leap at it, from a tile off too. */
+    inner class Spawn(npc: DungeonMonster) : BossFight(npc) {
+        override val handler = object : MultiSwingHandler(true,
+            SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14475)), SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14474)),
+        ) {
+            private fun beside(victim: Entity) = CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT
+            override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+                if (Bosses.gap(npc, victim.location) == 0) return InteractionType.NO_INTERACT // it steps out from under them
+                if (beside(victim) || (Bosses.gap(npc, victim.location) == 2 && isProjectileClipped(entity, victim, true))) return isAttackable(entity, victim)
+                return InteractionType.NO_INTERACT
+            }
+            override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = mostSpawn
+            override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+            override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+                val leaps = victim == null || !beside(victim) || RandomFunction.random(3) == 0
+                current = attacks[if (leaps) 1 else 0]
+                type = CombatStyle.MELEE
+                if (leaps) leapt++ else bitten++
+                state!!.style = CombatStyle.MELEE
+                state.maximumHit = mostSpawn
+                state.estimatedHit = if (isAccurateImpact(entity, victim, CombatStyle.MELEE)) rollHit(mostSpawn) else 0
+                return 1
+            }
+        }
+        override fun ends() = false
+    }
+    /** How often his spawn have bitten and leapt. */
+    var bitten = 0; private set
+    var leapt = 0; private set
+
+    companion object {
+        const val FIRST = 11925; const val EYE = 11895; const val SPAWN = 11910
+        /** Him in his first form, of the step nearest [level] from below. */
+        fun whole(level: Int): Int = (0..14).map { Dg.npc634(FIRST + it) }.let { ids -> ids.lastOrNull { NPCDefinition.forId(it).combatLevel <= level } ?: ids.first() }
+        /** His light is for everyone one turn in so many. */
+        const val ALL_IN = 5
+        /** "Every 15 seconds". */
+        const val PULSE = 25
+        /** As long as his swelling (14467) and the eye's coming (14472) last. */
+        const val SWELLS = 6
+        private const val BORN = 2
+        /** The spawn, and the ticks they fly. */
+        const val SPAWNED = 5
+        const val FLIES = 3
+        /** How long he comes after someone with his eyeball before he turns his light on them. */
+        const val PATIENCE = 8
+        /** The runebound behemoth's trample ("a unique ability that the Behemoths use", wiki 2012-06), as often and as hard. */
+        const val SLAM = 5
+        val SLAM_PERCENT = 56..75
+        /**
+         * His highest hits by level step, ten times ours in 2010 to 2012: 265, 349 and 563 at levels 84, 151 and 327 (the wiki, Monster
+         * Examine); a straight line between and past them (ours).
+         */
+        val MOST = listOf(27, 35, 40, 43, 46, 48, 50, 51, 53, 54, 55, 56, 57, 58, 59)
+        /** A spawn's: 56 at level 45, "up to low 100s" by the levels most met him at; a straight line, 110 at 104 (ours). */
+        val MOST_SPAWN = listOf(6, 7, 8, 9, 9, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12)
+    }
 }
 
 /** The Occult boss rooms' own locs: the runebound behemoth's crystals, the gravecreeper's lit tombs. */

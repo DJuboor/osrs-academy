@@ -433,8 +433,12 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (layout.role[room] == RoomRole.BOSS) {
             val boss = boss ?: return
             // a boss is the floor's level and half again (ours)
-            // the skeletal horde's skinweaver has no combat level: she is the one of her
-            val id = (if (boss == Boss.DIVINE_SKINWEAVER) Dg.npc(SkeletalHorde.SKINWEAVER) else Monsters.pick(Monsters.BOSS_NAMES.getValue(boss), monsterLevel * 3 / 2)) ?: return
+            // the skeletal horde's skinweaver has no combat level: she is the one of her; Flesh-Spoiler's core has his name, and he comes whole
+            val id = (when (boss) {
+                Boss.DIVINE_SKINWEAVER -> Dg.npc(SkeletalHorde.SKINWEAVER)
+                Boss.FLESH_SPOILER_HAASGHENAHK -> FleshSpoiler.whole(monsterLevel * 3 / 2)
+                else -> Monsters.pick(Monsters.BOSS_NAMES.getValue(boss), monsterLevel * 3 / 2)
+            }) ?: return
             val (x, y) = Bosses.SPAWN[boss] ?: (7 to 7)
             val size = core.cache.def.impl.NPCDefinition.forId(id).size
             val (tx, ty) = DungeonMap.turnSized(x, y, size, size, plan.getValue(room).turns)

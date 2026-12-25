@@ -927,17 +927,197 @@ class DungeonOccultBossesTest {
         }
     }
 
-    @Test fun flesh_spoiler_bursts_into_his_eye_and_five_spawn() = withBoss(Boss.FLESH_SPOILER_HAASGHENAHK, "flesh") { p, _, f ->
-        val s = f as FleshSpoiler
-        assertEquals(5, s.npc.size(), "the first form")
-        val kill = hit(s, p, CombatStyle.MELEE, s.npc.skills.lifepoints + 10)
-        assertTrue(kill.estimatedHit <= 0)
-        repeat(10) { TestUtils.advanceTicks(1, false) }
-        assertTrue(s.eye)
-        assertEquals(3, s.npc.size(), "the eye")
-        assertEquals(s.npc.skills.maximumLifepoints, s.npc.skills.lifepoints)
-        assertEquals(5, s.spawn.size)
-        assertTrue(s.spawn.all { it.name.trim() == "Flesh-Spoiler spawn" })
+    private fun withFlesh(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, FleshSpoiler) -> Unit) =
+        fought(Boss.FLESH_SPOILER_HAASGHENAHK, "f$tag", mates, turns) { ps, d, f -> body(ps, d, f as FleshSpoiler) }
+    private val FleshSpoiler.swings get() = listOf(FleshSpoiler.Blow.LIGHT, FleshSpoiler.Blow.LIGHT_ALL, FleshSpoiler.Blow.EYEBALL).sumOf { done[it] ?: 0 }
+    private fun FleshSpoiler.did(b: FleshSpoiler.Blow) = done[b] ?: 0
+    private fun dealt(p: Player, s: FleshSpoiler) = p.impactHandler.npcImpactLog[s.npc] ?: 0
+    private fun pray(p: Player, prayer: PrayerType?) { if (prayer == null) p.prayer.reset() else if (prayer !in p.prayer.active) { p.prayer.reset(); p.prayer.toggle(prayer) } }
+
+    /** [ticks] of him, everybody fed and [each] done before each: the gaps between his swings, and the most he did to the first of [ps] in a tick with no pulse in it. */
+    private fun watch(s: FleshSpoiler, ps: List<Player>, ticks: Int, each: (Int) -> Unit = {}): Pair<Map<Int, Int>, Int> {
+        val gaps = HashMap<Int, Int>(); var last = -1; var worst = 0; var had = dealt(ps[0], s); val pulses = ArrayDeque(List(5) { s.did(FleshSpoiler.Blow.PULSE) })
+        for (now in 0 until ticks) {
+            ps.forEach(::feed); each(now)
+            val before = s.swings
+            TestUtils.advanceTicks(1, false)
+            if (s.swings > before) { if (last >= 0) gaps.merge(now - last, 1, Int::plus); last = now }
+            pulses.addLast(s.did(FleshSpoiler.Blow.PULSE)); pulses.removeFirst()
+            val d = dealt(ps[0], s)
+            if (pulses.first() == pulses.last() && now > 3) worst = maxOf(worst, d - had)
+            had = d
+        }
+        return gaps to worst
+    }
+
+    @Test fun flesh_spoiler_strikes_every_eight_ticks_and_goes_by_his_target_s_prayer() = withFlesh("rate") { ps, d, s ->
+        val p = ps[0]
+        put(p to d.at(8, 2))
+        val (gaps, worst) = watch(s, ps, 1200)
+        println("flesh alone, no prayer: ${s.done} gaps $gaps most $worst of ${s.most}")
+        assertEquals(setOf(FleshSpoiler.Blow.LIGHT, FleshSpoiler.Blow.PULSE), s.done.keys, "magic alone till it meets a prayer"); assertFalse(s.turned)
+        assertEquals(setOf(8), gaps.keys); assertTrue(worst in s.most * 3 / 4..s.most, "$worst of ${s.most}")
+        assertTrue(s.did(FleshSpoiler.Blow.PULSE) in 46..48, "every 25 ticks")
+        // Protect from Magic turns him, and he comes over to use his eyeball
+        s.done.clear(); pray(p, PrayerType.PROTECT_FROM_MAGIC)
+        val (_, ball) = watch(s, ps, 1200) { pray(p, PrayerType.PROTECT_FROM_MAGIC) }
+        println("flesh alone, praying against magic: ${s.done} most $ball")
+        assertTrue(s.turned); assertTrue(Bosses.gap(s.npc, p.location) <= 1, "beside")
+        assertTrue(s.did(FleshSpoiler.Blow.LIGHT) <= 2); assertTrue(s.did(FleshSpoiler.Blow.LIGHT_ALL) in 14..48, "${s.done}"); assertTrue(s.did(FleshSpoiler.Blow.EYEBALL) in 95..135, "${s.done}")
+        assertTrue(ball in s.most * 3 / 4..s.most, "$ball of ${s.most}")
+        // Protect from Melee turned on before the eyeball lands holds him
+        s.done.clear(); var had = 0
+        while (s.held == null && had++ < 800) { feed(p); pray(p, if (had % 16 < 8) PrayerType.PROTECT_FROM_MAGIC else PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false) }
+        assertSame(p, s.held); s.done.clear()
+        val (held, light) = watch(s, ps, 1200) { pray(p, PrayerType.PROTECT_FROM_MELEE) }
+        println("flesh alone, held: ${s.done} gaps $held most $light")
+        assertSame(p, s.held); assertEquals(setOf(8), held.keys); assertEquals(0, s.did(FleshSpoiler.Blow.LIGHT)); assertTrue(s.did(FleshSpoiler.Blow.EYEBALL) > 95)
+        assertTrue(s.did(FleshSpoiler.Blow.LIGHT_ALL) in 14..48)
+        // and with no prayer he has either
+        s.done.clear(); pray(p, null)
+        val (free, _) = watch(s, ps, 1200)
+        println("flesh alone, no prayer after: ${s.done} gaps $free")
+        assertNull(s.held); assertEquals(setOf(8), free.keys); assertTrue(s.did(FleshSpoiler.Blow.EYEBALL) in 35..90 && s.did(FleshSpoiler.Blow.LIGHT) in 35..90, "${s.done}")
+        assertEquals(0, s.did(FleshSpoiler.Blow.SLAM))
+    }
+
+    @Test fun flesh_spoiler_goes_from_one_to_another_till_one_holds_him() = withFlesh("party", mates = 2) { ps, d, s ->
+        val at = listOf(2 to -1, -1 to 2, 5 to 2)
+        fun stand() = ps.forEachIndexed { i, p -> s.npc.location.transform(at[i].first, at[i].second, 0).let { if (p.location != it) p.properties.teleportLocation = it } }
+        put(*ps.mapIndexed { i, p -> p to d.at(7 + i, 2) }.toTypedArray())
+        val on = HashMap<Player, Int>(); var before = 0
+        watch(s, ps, 1200) { stand(); ps.forEach { pray(it, PrayerType.PROTECT_FROM_MAGIC) }; if (s.swings > before) { before = s.swings; s.target()?.let { t -> on.merge(t, 1, Int::plus) } } }
+        println("flesh party, all against magic: ${s.done} on ${on.values}")
+        assertEquals(3, on.size); assertTrue(on.values.all { it > 25 }, "$on"); assertNull(s.held)
+        // one turns to melee, and has him; the others are left to his lights, which their prayer stops
+        val had = IntArray(3); val tank = ps[1]; var ticks = 0
+        while (s.held == null && ticks++ < 800) { ps.forEach(::feed); stand(); pray(tank, if (ticks % 16 < 8) PrayerType.PROTECT_FROM_MAGIC else PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false) }
+        println("flesh party: held after $ticks")
+        assertSame(tank, s.held); s.done.clear()
+        ps.forEachIndexed { i, p -> had[i] = dealt(p, s) }
+        watch(s, ps, 1200) { stand(); assertSame(tank, s.target()) }
+        val took = ps.mapIndexed { i, p -> dealt(p, s) - had[i] }
+        println("flesh party, held: ${s.done}, dealt $took")
+        assertSame(tank, s.held); assertTrue(took[1] > took[0] && took[1] > took[2], "his group's light, which she does not stop")
+        // she leaves the room: he goes for the others again
+        tank.properties.teleportLocation = d.home; watch(s, ps, 100) { }
+        assertNull(s.held); assertNotSame(tank, s.target())
+    }
+
+    @Test fun flesh_spoiler_slams_down_on_whoever_is_under_him() = withFlesh("under") { ps, d, s ->
+        val p = ps[0]; put(p to d.at(8, 2))
+        repeat(10) { feed(p); TestUtils.advanceTicks(1, false) } // he may be on a walk of his own till he sees him
+        repeat(20) {
+            feed(p); pray(p, PrayerType.PROTECT_FROM_MELEE); p.properties.teleportLocation = s.npc.location.transform(it % 5, 2, 0)
+            val slams = s.did(FleshSpoiler.Blow.SLAM); val had = dealt(p, s)
+            TestUtils.advanceTicks(2, false)
+            assertEquals(slams + 1, s.did(FleshSpoiler.Blow.SLAM), "at once, $it: ${s.npc.location} ${p.location} ${s.done}"); assertTrue(dealt(p, s) - had >= s.most * 56 / 100, "through prayer")
+            p.properties.teleportLocation = d.at(8, 2); repeat(6) { feed(p); TestUtils.advanceTicks(1, false) }
+        }
+    }
+
+    /** The first form brought down by [p]: how long till the core is out. */
+    private fun down(s: FleshSpoiler, p: Player, n: Int): Int {
+        s.npc.impactHandler.manualHit(p, n, HitsplatType.NORMAL)
+        var ticks = 0
+        while (!s.eye && ticks++ < 30) { feed(p); TestUtils.advanceTicks(1, false); if (!s.eye) s.npc.impactHandler.manualHit(p, 500, HitsplatType.POISON) }
+        return ticks
+    }
+
+    @Test fun flesh_spoiler_bursts_into_his_eye_and_five_spawn() {
+        for (turns in 0..3) withFlesh("burst$turns", turns = turns) { ps, d, s ->
+            val p = ps[0]; put(p to d.at(8, 2))
+            repeat(10) { feed(p); TestUtils.advanceTicks(1, false) }
+            assertEquals(5, s.npc.size(), "the first form"); val lp = s.npc.skills.maximumLifepoints
+            val centre = s.npc.location.transform(2, 2, 0)
+            val ticks = down(s, p, lp + 500)
+            assertTrue(ticks in 6..8, "$ticks ticks"); assertFalse(d.cleared)
+            TestUtils.advanceTicks(1, false)
+            assertEquals(3, s.npc.size(), "the eye"); assertEquals(lp, s.npc.skills.lifepoints, "whole, whatever hit him as he swelled")
+            assertEquals(centre, s.npc.location.transform(1, 1, 0), "in the middle of where he was")
+            repeat(4) { feed(p); TestUtils.advanceTicks(1, false) }
+            assertEquals(5, s.spawn.size); assertTrue(s.spawn.all { it.name.trim() == "Flesh-Spoiler spawn" && it.summoned })
+            assertEquals(5, s.spawn.map { it.definition.id }.count { it == s.spawn[0].id }); assertEquals(Dg.id634(s.npc.id)!! - FleshSpoiler.EYE, Dg.id634(s.spawn[0].id)!! - FleshSpoiler.SPAWN, "at his step")
+        }
+    }
+
+    @Test fun his_core_stays_and_strikes_every_eight_ticks_and_his_spawn_hunt_one_player() = withFlesh("core", mates = 1) { ps, d, s ->
+        val (a, b) = ps
+        put(a to d.at(8, 2), b to d.at(5, 2)); repeat(5) { ps.forEach(::feed); TestUtils.advanceTicks(1, false) }
+        down(s, a, 5000); val spot = s.npc.location.let { TestUtils.advanceTicks(1, false); s.npc.location }
+        repeat(8) { ps.forEach(::feed); TestUtils.advanceTicks(1, false) }
+        val prey = s.prey!!; val other = ps.first { it !== prey }
+        assertTrue(s.spawn.all { it.properties.combatPulse.getVictim() === prey })
+        s.done.clear(); val all = s.spawn.toList(); val had = all.sumOf { other.impactHandler.npcImpactLog[it] ?: 0 }
+        val bites = s.bitten + s.leapt; var worst = 0; var last = all.map { prey.impactHandler.npcImpactLog[it] ?: 0 }
+        val (gaps, most) = watch(s, ps, 600) { now -> if (now == 200) prey.properties.teleportLocation = d.at(12, 3); val t = all.map { prey.impactHandler.npcImpactLog[it] ?: 0 }; worst = maxOf(worst, t.zip(last).maxOf { (x, y) -> x - y }); last = t }
+        val rate = 600.0 * 5 / (s.bitten + s.leapt - bites)
+        println("flesh core: ${s.done} gaps $gaps most $most; spawn bit ${s.bitten} leapt ${s.leapt}, one in $rate ticks, most $worst of ${s.mostSpawn}")
+        assertEquals(spot, s.npc.location); assertEquals(setOf(8), gaps.keys); assertEquals(setOf(FleshSpoiler.Blow.LIGHT, FleshSpoiler.Blow.PULSE), s.done.keys); assertTrue(s.did(FleshSpoiler.Blow.PULSE) in 23..25)
+        assertTrue(rate in 3.0..3.4, "$rate"); assertTrue(s.bitten > 0 && s.leapt > 0); assertTrue(worst in s.mostSpawn - 2..s.mostSpawn, "$worst of ${s.mostSpawn}")
+        assertSame(prey, s.prey); assertEquals(had, all.sumOf { other.impactHandler.npcImpactLog[it] ?: 0 }, "the other is let be")
+        // Protect from Melee stops them
+        val before = all.sumOf { prey.impactHandler.npcImpactLog[it] ?: 0 }
+        TestUtils.advanceTicks(2, false); pray(prey, PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(2, false)
+        val stopped = all.sumOf { prey.impactHandler.npcImpactLog[it] ?: 0 }; watch(s, ps, 100)
+        assertTrue(before <= stopped); assertEquals(stopped, all.sumOf { prey.impactHandler.npcImpactLog[it] ?: 0 })
+        // out of the room, they turn on the other
+        prey.properties.teleportLocation = d.home; watch(s, ps, 10); assertSame(other, s.prey)
+        // and die with him, leaving nothing
+        s.npc.impactHandler.manualHit(other, 5000, HitsplatType.NORMAL); repeat(14) { feed(other); TestUtils.advanceTicks(1, false) }
+        assertTrue(d.cleared); assertTrue(all.none { it.isActive && it.skills.lifepoints > 0 }); assertTrue(s.spawn.isEmpty())
+    }
+
+    @Test fun flesh_spoiler_falls_to_a_party_and_drops_once() = withFlesh("kill", mates = 2) { ps, d, s ->
+        val pieces = (0..10).map { DungeonDrops.id(DungeonDrops.BOSS.getValue("Flesh-Spoiler Haasghenahk")(it)) }.toSet()
+        fun drops() = core.game.node.item.GroundItemManager.getItems().filter { it.id in pieces && d.map.roomAt(it.location) == d.layout.boss }
+        put(*ps.mapIndexed { i, p -> p to d.at(7 + i, 2) }.toTypedArray())
+        var ticks = 0; var burst = 0; val lp = s.npc.skills.maximumLifepoints
+        while (!d.cleared && ticks++ < 4000) {
+            for (p in ps) { feed(p); pray(p, if (s.eye || (s.turned && p === ps[0])) PrayerType.PROTECT_FROM_MELEE else PrayerType.PROTECT_FROM_MAGIC); if (p.properties.combatPulse.getVictim() !== s.npc && s.npc.skills.lifepoints > 0) p.attack(s.npc) }
+            TestUtils.advanceTicks(1, false)
+            if (s.eye && burst == 0) { burst = ticks; assertFalse(d.cleared); assertTrue(drops().isEmpty()) }
+        }
+        println("flesh kill: twice $lp life points in $burst and ${ticks - burst} ticks, ${s.done}, spawn bit ${s.bitten} leapt ${s.leapt}")
+        assertTrue(d.cleared && burst > 0); assertEquals(1, drops().size)
+    }
+
+    @Test fun flesh_spoiler_stands_in_the_middle_of_his_room_and_notices_from_every_side() {
+        for (turns in 0..3) withFlesh("turn$turns", turns = turns) { ps, d, s ->
+            val p = ps[0]; val n = s.npc
+            val cover = (0..4).flatMap { x -> (0..4).map { y -> n.location.transform(x, y, 0) } }.toSet()
+            assertEquals((6..10).flatMap { x -> (6..10).map { y -> d.at(x, y) } }.toSet(), cover, "on his own spot, turned $turns times")
+            for (l in cover) assertFalse(Bosses.beset(l), "$l")
+            if (turns == 0) for ((x, y) in listOf(-5 to 2, 9 to 2, 2 to -5, 2 to 8)) {
+                p.properties.teleportLocation = d.home; TestUtils.advanceTicks(3, false)
+                n.properties.combatPulse.stop(); n.walkingQueue.reset(); n.properties.teleportLocation = d.at(6, 6); TestUtils.advanceTicks(1, false)
+                put(p to d.at(6 + x, 6 + y)); var ticks = 0
+                while (s.target() !== p && ticks++ < 60) { feed(p); TestUtils.advanceTicks(1, false) }
+                assertTrue(ticks < 60, "$x,$y")
+            }
+        }
+    }
+
+    @Test fun flesh_spoiler_s_numbers_animations_and_words() {
+        fun row(id: Int) = core.game.node.entity.npc.NPC.create(Dg.npc634(id), core.game.world.map.Location.create(3200, 3200, 0)).also { it.initConfig() }
+        val lp = ArrayList<Int>()
+        for (step in 0..14) {
+            val first = row(FleshSpoiler.FIRST + step); val eye = row(FleshSpoiler.EYE + step); val spawn = row(FleshSpoiler.SPAWN + step)
+            assertEquals(listOf(8, 8, 3), listOf(first, eye, spawn).map { it.properties.attackSpeed }); assertEquals(listOf(5, 3, 1), listOf(first, eye, spawn).map { it.size() })
+            assertEquals(first.skills.maximumLifepoints, eye.skills.maximumLifepoints)
+            assertEquals(listOf(14466, 14471, 14476).map { Dg.seq(it) }, listOf(first, eye, spawn).map { it.properties.defenceAnimation.id }); assertEquals(listOf(14467, 14468, 14487).map { Dg.seq(it) }, listOf(first, eye, spawn).map { it.properties.deathAnimation.id })
+            for (n in listOf(first, eye, spawn)) assertTrue(n.properties.bonuses[5] < n.properties.bonuses[6] && n.properties.bonuses[6] < n.properties.bonuses[7], "weak to stabs")
+            lp += first.skills.maximumLifepoints
+        }
+        assertEquals(listOf(125, 297, 720), listOf(0, 1, 11).map { lp[it] }, "2010-12's at levels 84, 151 and 327, over ten"); assertEquals(lp.sorted(), lp)
+        assertEquals(75, row(FleshSpoiler.SPAWN).skills.maximumLifepoints)
+        for (t in listOf(FleshSpoiler.MOST, FleshSpoiler.MOST_SPAWN)) { assertEquals(15, t.size); assertEquals(t.sorted(), t) }
+        fun sounds(a: Int) = core.cache.def.impl.AnimationDefinition.forId(Dg.seq(a)).handledSounds?.filterNotNull()?.map { it[0] shr 8 }.orEmpty()
+        println("flesh sounds " + listOf(14463, 13320, 14466, 14467, 14468, 14469, 14471, 14472, 14474, 14475, 14476, 14477, 14487).associateWith(::sounds))
+        for (a in listOf(14463, 13320, 14466, 14467, 14468, 14469, 14471, 14472, 14474, 14475, 14476)) { assertTrue(sounds(a).isNotEmpty(), "$a"); for (x in sounds(a)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(x, 0), "sound $x") }
+        assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(9616, 0)); assertTrue(sounds(14487).isEmpty())
+        for (g in listOf(2765, 2766, 2774, 2775)) assertTrue(Dg.spot(g) > 0)
+        withFlesh("words") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.endsWith("there is more inside than meets the eye.")) }
     }
 
     @Test fun yk_lagor_channels_till_four_mages_are_distracted_and_pulls_those_not_hidden() = withBoss(Boss.YKLAGOR_THE_THUNDEROUS, "yk") { p, d, f ->

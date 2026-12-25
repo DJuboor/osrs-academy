@@ -108,7 +108,7 @@ object Smuggler {
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
      * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's,
-     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's and the runebound behemoth's in his words (the wiki's transcripts); no capture holds the others'.
+     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's and the runebound behemoth's in his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -155,6 +155,8 @@ object Smuggler {
             Boss.RUNEBOUND_BEHEMOTH -> "The runebound behemoth is a beast enhanced by mages. " +
                 "It is still tied to the locations that bind it, so operate one class of pillar to remove its defences for a while."
             Boss.NECROLORD -> "Necrolords weave rotten flesh and bone into armour and weaponry; a meaty shield keeps swords at bay, a bony sword makes rangers pay."
+            Boss.FLESH_SPOILER_HAASGHENAHK -> "Be wary of Flesh-spoiler Haasghenahk. It is somewhat unstable, and liable to burst. " +
+                "Stabbing attacks will help make it explode quicker; just be careful, as there is more inside than meets the eye."
             else -> null
         }
     }

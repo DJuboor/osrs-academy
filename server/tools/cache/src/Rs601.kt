@@ -219,6 +219,13 @@ val GRAVECREEPER_IDS = DUNGEONEERING_IDS.copy(models = 163400..163419, seqs = 14
 /** The runebound behemoth's: the orbs of his special as they burst (the rest of it is [OCCULT_SPOTS_634]'s). 634's, whose files hold frames 601's lack. */
 val RUNEBOUND_SPOTS_634: List<Int> = listOf(2773)
 val RUNEBOUND_IDS = DUNGEONEERING_IDS.copy(models = 163380..163399, seqs = 14420..14439, spots = 3610..3619, framesets = 4870..4879, bases = 4460..4469, bass = IntRange.EMPTY)
+/**
+ * Flesh-Spoiler Haasghenahk's: his eyeball blow (13320, which in 601 is still another creature's animation, so 634's) and the burst he goes
+ * out in (2766), and the orb of his flesh-spoiling (2774; its burst, 2775, is ported with the others'). 634's; the rest of his is in [OCCULT_SEQS_634] and [OCCULT_SPOTS_634].
+ */
+val FLESH_SPOILER_SEQS_634: List<Int> = listOf(13320)
+val FLESH_SPOILER_SPOTS_634: List<Int> = listOf(2766, 2774)
+val FLESH_SPOILER_IDS = DUNGEONEERING_IDS.copy(models = 163440..163459, seqs = 14480..14499, spots = 3640..3649, framesets = 4900..4909, bases = 4490..4499, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -297,7 +304,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } +
     NIGHT_GAZER_SEQS_634.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Lighting Night-gazer's pillars") } +
     GRAVECREEPER_SPOTS_634.map { Rs575Spot(it, GRAVECREEPER_IDS, note = "Gravecreeper") } +
-    RUNEBOUND_SPOTS_634.map { Rs575Spot(it, RUNEBOUND_IDS, note = "Runebound behemoth") }
+    RUNEBOUND_SPOTS_634.map { Rs575Spot(it, RUNEBOUND_IDS, note = "Runebound behemoth") } +
+    FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six
@@ -1132,7 +1140,7 @@ val OCCULT_NPCS_634: List<Int> = (11708..11984) + (11999..12088) + listOf(12175,
  * The monsters' attack, block and death seqs 601 has (the overworld kin's on the same skeleton: skel.py): hellhound,
  * demons, fire giant (the hill giant's skeleton: its own attack, block and death), both ghosts.
  */
-val OCCULT_SEQS: List<Int> = listOf(6581, 6578, 6576, 64, 65, 67, 4666, 4665, 4668, 5540, 5541, 5542, 5532, 5533, 5534, 13320)
+val OCCULT_SEQS: List<Int> = listOf(6581, 6578, 6576, 64, 65, 67, 4666, 4665, 4668, 5540, 5541, 5542, 5532, 5533, 5534)
 
 /**
  * The bosses' seqs only 634 has: every seq of each boss's own skeleton near its BAS's that the BAS does not name (the fan
