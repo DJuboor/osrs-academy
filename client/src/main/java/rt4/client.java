@@ -1407,7 +1407,7 @@ public final class client extends GameShell {
 				if (gameState == 0 || gameState == 5 || js5Socket.available() > 0) {
 					@Pc(258) int response = js5Socket.read();
 					if (response != 0) {
-						this.setJs5Response(response);
+						this.setJs5Response(response == -1 ? 1002 : response); // academy: closed before it answered is no failed checksum, which ends the game
 						return;
 					}
 					js5ConnectState++;
