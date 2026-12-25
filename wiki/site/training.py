@@ -125,7 +125,7 @@ STATION_CHUNK = 15  # rows per section, so an agent's section stays well under i
 
 def stations(skilling: dict, kind: str) -> str:
     """Every anvil, furnace or range in tables, nearest a bank first."""
-    sites = sorted(skilling.get("stations", {}).get(kind, []), key=lambda s: ("bank" not in s, s.get("bank", {}).get("walk", s.get("bank", {}).get("tiles", 999))))
+    sites = sorted((s for s in skilling.get("stations", {}).get(kind, []) if "bank" in s or not s["near"].startswith("off the main map")), key=lambda s: ("bank" not in s, s.get("bank", {}).get("walk", s.get("bank", {}).get("tiles", 999))))
     plural = {"anvil": "Anvils", "furnace": "Furnaces", "range": "Ranges"}.get(kind, kind.capitalize())
     out = []
     for i in range(0, len(sites), STATION_CHUNK):
@@ -300,6 +300,7 @@ class Things:
     def link(self, slug: str, icon: bool = False) -> str:
         p = self.by_slug.get(slug)
         name = p["name"] if p else slug.split("/")[-1].replace("-", " ")
+        name = re.sub(r"\s*\(3\)$", "", name)  # a potion's doses are the world's own
         img = _icon(p["ids"][0]) if icon and p and p.get("ids") else ""
         return f'{img}<a href="{url(self.title_of.get(slug, name))}">{html.escape(name)}</a>'
 
@@ -328,8 +329,10 @@ def making_plan(pages: list[dict], title_of: dict | None, skill: str, rows: list
             label = things.link(p["slug"], icon=True) + (f' ×{m["amount"] * times}' if m["amount"] * times > 1 else "")
         pace = (0, lo, hi, xp, float(ticks), int(skill not in ONE_AT_A_TIME), int(skill == "Smithing"))
         out.append([f"{lo}-{hi}", label, takes, formula("xp_here", xp, slot), formula("actions_to_level", lo, hi, xp, slot),
-                    formula("train_hour", slot, *pace), formula("train_time", slot, *pace)])
-    return _table(["Levels", "Make" if skill not in ONE_AT_A_TIME else "Do", "Each takes", "XP each", "How many", "XP an hour", "Time"], out)
+                    formula("train_hour", slot, *pace) if pace[4] else "—", formula("train_time", slot, *pace) if pace[4] else "—"])
+    head = ["Levels", "Make" if skill not in ONE_AT_A_TIME else "Do", "Each takes", "XP each", "How many", "XP an hour", "Time"]
+    keep = [i for i in range(len(head)) if any(r[i] != "—" for r in out)]  # nothing taken, or a pace of 0 (the walk sets it): no column
+    return _table([head[i] for i in keep], [[r[i] for i in keep] for r in out])
 
 
 def products(pages: list[dict], title_of: dict | None, skill: str, words: str = "") -> str:
@@ -371,7 +374,8 @@ def resources(skilling: dict, skill: str) -> str:
                 continue
             seen.add(f["item"])
             tool = [_link(t) for t in [m.get("tool"), *(m.get("bait") or [])[:1]] if t] if skill == "Fishing" else []
-            rows.append((f["level"], [str(f["level"]), f'{_icon(f["itemId"])}{_link(f["item"])}', formula("xp_here", f["xp"], slot)] + ([", ".join(tool) or "—"] if skill == "Fishing" else [])
+            what = '<a href="/w/Gem_rock">Gem rock</a>' if f["item"] == "Uncut opal" else _link(f["item"])  # the first of a gem rock's gems
+            rows.append((f["level"], [str(f["level"]), f'{_icon(f["itemId"])}{what}', formula("xp_here", f["xp"], slot)] + ([", ".join(tool) or "—"] if skill == "Fishing" else [])
                          + [str(sum(s.get("count", 1) for s in m["sites"])) if m["sites"] else "none placed"]))
     rows.sort(key=lambda r: r[0])
     return _table(["Level", "Gives", "XP"] + (["Needs"] if skill == "Fishing" else []) + ["In the world"], [r for _, r in rows])

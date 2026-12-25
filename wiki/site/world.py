@@ -366,8 +366,18 @@ def pace(d: dict, kind: float, level: float, p: tuple) -> float:
     return xp * many * (client / host / 2 if client <= host else 1 - host / client / 2) / mining_swing(d)
 
 
+def food_safe(d: dict, level: float, low: float, high: float) -> str:
+    """The Cooking level a food stops burning at (RandomFunction.getSkillSuccessChance reaches 1), from the level that cooks it."""
+    for lvl in range(int(level), 100):
+        if (math.floor(low * (99 - lvl) / 98) + math.floor(high * (lvl - 1) / 98) + 1) / 256 * d["skill_success_multiplier"] >= 1:
+            return str(lvl)
+    return "never"
+
+
 def short(x: float) -> str:
-    """An hourly figure to three places: 950, 27,300, 4.25M."""
+    """An hourly figure to three places: 950, 27,300, 4.25M, 1.05B."""
+    if x >= 1_000_000_000:
+        return f"{float(f'{x / 1_000_000_000:.3g}'):g}B"
     if x >= 1_000_000:
         return f"{float(f'{x / 1_000_000:.3g}'):g}M"
     return f"{int(float(f'{x:.3g}')):,}"
@@ -389,6 +399,7 @@ def train_time(d: dict, slot: float, kind: float, lo: float, hi: float, *p: floa
 FUNCS: dict[str, Callable[..., str]] = {
     "train_hour": train_hour,
     "train_time": train_time,
+    "food_safe": food_safe,
     "mining_swing": lambda d, authentic=4: num(mining_swing(d, authentic)),
     "kill_coins": lambda d: "on" if d["kill_coins"] else "off",
     "world_id": lambda d: str(d["world_id"]),

@@ -172,3 +172,15 @@ def test_a_coin_drop_comes_coin_drops_times_as_many():
     table = (0, 0, 1, 0, 0, 30, 1, 4, 0)
     assert world.drop_value(world.DEFAULTS, 0, 1, 0, *table) == 300
     assert world.drop_value({**world.DEFAULTS, "coin_drops": 1}, 0, 1, 0, *table) == 30
+
+
+def test_training_pace_and_burning_follow_the_odds_and_the_dials():
+    # Given 2009's rates: a swing every 5 ticks, one at a time, and lobster that stops burning at 74 on a fire
+    slow = {**world.DEFAULTS, "xp_multiplier": 1, "skill_xp": {}, "tick_ms": 600, "batch": 1, "mining_ticks": 0, "skill_success_multiplier": 1}
+    assert world.mining_swing(slow) == 5 and world.food_safe(slow, 40, 38, 332) == "74"
+    assert world.food_safe({**slow, "skill_success_multiplier": 3}, 40, 38, 332) == "40"
+    assert world.food_safe(slow, 80, 1, 202) == "never"
+    # Then a batch of five trains five times as fast, and iron at 99 pays more an hour than at 15
+    iron = (3, 15, 99, 35, 15, 0.2)
+    lo, hi = (float(x.replace(",", "")) for x in world.train_hour(slow, 14, *iron).split(" to "))
+    assert hi > lo and world.pace({**slow, "batch": 5}, 3, 50, (35, 15, 0.2)) == pytest.approx(5 * world.pace(slow, 3, 50, (35, 15, 0.2)))
