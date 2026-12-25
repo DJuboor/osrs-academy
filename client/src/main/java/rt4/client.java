@@ -499,6 +499,12 @@ public final class client extends GameShell {
 			((Js5GlTextureProvider) Rasteriser.textureProvider).clear();
 		}
 		ClientScriptList.scripts.clear();
+		discardUnpacked();
+		HitBarList.hitBars.clear();
+	}
+
+	/** What the cache's files unpack to while they are read: it has no limit of its own, as everything made from it has. */
+	static void discardUnpacked() {
 		js5Archive0.discardUnpacked();
 		js5Archive1.discardUnpacked();
 		js5Archive3.discardUnpacked();
@@ -510,7 +516,6 @@ public final class client extends GameShell {
 		js5Archive10.discardUnpacked();
 		js5Archive11.discardUnpacked();
 		js5Archive12.discardUnpacked();
-		HitBarList.hitBars.clear();
 	}
 
 	@OriginalMember(owner = "client!id", name = "b", descriptor = "(I)V")

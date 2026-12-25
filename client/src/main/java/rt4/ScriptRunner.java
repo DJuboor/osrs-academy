@@ -1534,6 +1534,7 @@ public final class ScriptRunner {
 
 	@OriginalMember(owner = "client!lf", name = "a", descriptor = "(I)V")
 	public static void refreshGameStateAfterSettingsChange() {
+		LoginManager.glModelsInvalidated = true; // academy: what was made under the old settings goes (rebuildMap)
 		if (client.gameState == 10 && GlRenderer.enabled) {
 			client.setGameState(28);
 		}

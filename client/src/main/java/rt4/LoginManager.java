@@ -1016,7 +1016,9 @@ public class LoginManager {
 		}
 
 		client.audioLoop();
-		client.unload();
+		if (glModelsInvalidated) {
+			client.unload(); // academy: after a graphics setting only; each area's models, textures, icons and scripts were all made again
+		}
 		@Pc(420) boolean hasUnderWaterMap = false;
 		@Pc(427) int i;
 		if (GlRenderer.enabled && Preferences.highWaterDetail) {
@@ -1080,7 +1082,6 @@ public class LoginManager {
 			}
 			readDynamicLocs(false);
 		}
-		client.unload();
 		ClientProt.ping(true);
 		SceneGraph.buildScene(PathFinder.collisionMaps, false);
 		if (GlRenderer.enabled) {
@@ -1112,7 +1113,6 @@ public class LoginManager {
 				ClientProt.ping(true);
 				readDynamicLocs(true);
 			}
-			client.unload();
 			ClientProt.ping(true);
 			SceneGraph.buildScene(PathFinder.collisionMaps, true);
 			ClientProt.ping(true);
@@ -1134,7 +1134,7 @@ public class LoginManager {
 		ScriptRunner.updateRoofRemovalMode();
 		client.audioLoop();
 		ChangeLocRequest.flush();
-		client.unload();
+		client.discardUnpacked();
 		glModelsInvalidated = false;
 		if (GameShell.frame != null && Protocol.socket != null && client.gameState == 25) {
 			Protocol.outboundBuffer.p1isaac(20);
