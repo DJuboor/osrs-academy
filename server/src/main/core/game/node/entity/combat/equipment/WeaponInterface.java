@@ -142,6 +142,12 @@ public final class WeaponInterface extends Component {
 	public static final String ATTRIBUTE_AUTOCAST_WEAPON = "/save:autocast:weapon";
 
 	/**
+	 * academy: the style slot last chosen for each kind of weapon ("CROSSBOW=1;WHIP=0"): "Weapons that share a category
+	 * (daggers, swords, bows etc.) will now remember the combat style that was used" (OSRS wiki, Combat Options).
+	 */
+	public static final String ATTRIBUTE_CHOSEN_STYLES = "/save:academy:weapon-styles";
+
+	/**
 	 * The player.
 	 */
 	private final Player player;
@@ -184,10 +190,11 @@ public final class WeaponInterface extends Component {
 		ComponentDefinition definition = ComponentDefinition.forId(Components.WEAPON_FISTS_SEL_92);
 		boolean resizable = player.getInterfaceManager().isResizable();
 		PacketRepository.send(Interface.class, new InterfaceContext(player, definition.getWindowPaneId(resizable), definition.getChildId(resizable), id, definition.isWalkable()));
-		int slot = ensureStyleIndex(player, player.getSettings().getAttackStyleIndex());
-		if (slot != player.getSettings().getAttackStyleIndex()) {
-			player.getSettings().toggleAttackStyleIndex(slot);
+		int slot = chosenStyle(); // academy: the style last chosen for this kind of weapon, else the one carried over
+		if (slot < 0) {
+			slot = ensureStyleIndex(player, player.getSettings().getAttackStyleIndex());
 		}
+		player.getSettings().toggleAttackStyleIndex(slot); // academy: always told: a staff's casting leaves the client on another (checkStaffConfigs)
 		player.getProperties().setAttackStyle(current.getAttackStyles()[slot]);
 		checkStaffConfigs(slot);
 	}
@@ -209,6 +216,9 @@ public final class WeaponInterface extends Component {
 						return i;
 					}
 				}
+				if (style.style == STYLE_CAST) {
+					return 0; // academy: casting is no defensive stance: "the game will try to make sure it doesn't put you into one" (OSRS wiki, Combat Options)
+				}
 			}
 			return slot;
 		}
@@ -220,6 +230,31 @@ public final class WeaponInterface extends Component {
 			}
 		}
 		return slot;
+	}
+
+	/** academy: the slot last chosen for the kind of weapon in hand, or -1. */
+	private int chosenStyle() {
+		for (String kind : getAttribute(player, ATTRIBUTE_CHOSEN_STYLES, "").split(";")) {
+			if (kind.startsWith(current.name() + "=")) {
+				return Integer.parseInt(kind.substring(current.name().length() + 1));
+			}
+		}
+		return -1;
+	}
+
+	/** academy: keeps the selected style as the one chosen for the kind of weapon in hand; a staff's casting is kept with its spell (restoreAutocast). */
+	public void rememberStyle() {
+		int slot = player.getSettings().getAttackStyleIndex();
+		if (slot < 0 || slot >= current.getAttackStyles().length || current == WeaponInterfaces.STAFF && slot > 2) {
+			return;
+		}
+		StringBuilder kinds = new StringBuilder(current.name() + "=" + slot);
+		for (String kind : getAttribute(player, ATTRIBUTE_CHOSEN_STYLES, "").split(";")) {
+			if (!kind.isEmpty() && !kind.startsWith(current.name() + "=")) {
+				kinds.append(';').append(kind);
+			}
+		}
+		setAttribute(player, ATTRIBUTE_CHOSEN_STYLES, kinds.toString());
 	}
 
 	/**
