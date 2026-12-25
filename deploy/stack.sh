@@ -3,7 +3,9 @@
 #   up [all|<world>|services]   build this commit if the host lacks it, then start every world and the services, or one
 #   build                       this commit's image on the host, nothing started
 #   images services             the wiki's image, if what it is made from moved: built (a guide the game disagrees with
-#                               fails it) and fetched, nothing started: a ship asks for it before it touches a world
+#                               fails it) and fetched, nothing started: a ship asks for it before it touches a world.
+#                               `images services ahead`: each of the services' images that moved, built, pushed and pulled,
+#                               and named only when the services go up
 #   down <all|<world>|services> stop them (their state stays)
 #   standby <world>             a ship's warm standby: this commit's server started beside the running one, which it
 #                               replaces at `go`: it does the static part of its boot and holds (platform.live.Standby)
@@ -195,7 +197,8 @@ research_here() {
 }
 # the image id academy-<name> has on $host, or nothing
 image_id() { on "docker image inspect -f '{{.Id}}' academy-$1 2>/dev/null" || true; }
-# fetch <the Dockerfile's target> <name>: this commit's image of it on $host, under the name it runs by
+# fetch <the Dockerfile's target> <name>: this commit's image of it on $host, under the name it runs by; with an empty
+# name under the registry's alone, for a later fetch
 fetch() {
   local target=$1 name=$2 ref make
   ref=$(cfg image "$target" "$sha")
@@ -221,6 +224,7 @@ fetch() {
       || { echo "up: $bhost could not push $ref (deploy/aws/aws-setup.sh --registry puts its key in its secrets.env)"; exit 1; }
     on "docker pull -q $ref >/dev/null"
   fi
+  [ -n "$name" ] || return 0
   on "docker tag $ref $name && docker rmi $ref >/dev/null"
 }
 
@@ -538,11 +542,26 @@ hostagent() {
 }
 
 wiki_from="wiki deploy/docker/services.yml deploy/docker/Dockerfile server/data/academy/presets.json server/data/academy/sprites/item server/data/configs server/tools/cache"   # what its image is made from
-up_images() {
-  local last; last=$(on "cat $data/services.sha 2>/dev/null" || true)
+web_from="web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts"
+viewer_from="server/tools/viewer server/tools/cache server/data/configs/item_configs.json deploy/docker/services.yml"
+camera_from="deploy/camera.py client/sprites deploy/docker/Dockerfile"
+# image_moved <web|viewer|camera>: the first file its image is made from that moved since it was last built (services.<name>.sha);
+# "first" where that is not known or it does not run
+image_moved() {
+  local from=$1_from last; last=$(on "cat $data/services.$1.sha 2>/dev/null" || true)
+  if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-$1-1"; then
+    git diff --name-only "$last" "$sha" -- ${!from} | sed -n 1p || true
+  else echo first; fi
+}
+camera_on() { cfg services-env | grep -q '^DISCORD_PLAYER_'; }   # the Discord player's camera
+up_images() {   # [ahead]
+  local last s; last=$(on "cat $data/services.sha 2>/dev/null" || true)
   [ -z "$(cfg get dev)" ] && pulls || return 0   # a dev config runs no wiki, and a host without a registry builds its own as it goes up
-  if [ -z "${WIKI:-}" ] && [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null && [ -z "$(git diff --name-only "$last" "$sha" -- $wiki_from | sed -n 1p)" ]; then return 0; fi
-  fetch wiki academy-wiki
+  if [ -n "${WIKI:-}" ] || [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null || [ -n "$(git diff --name-only "$last" "$sha" -- $wiki_from | sed -n 1p)" ]; then
+    fetch wiki "$([ -n "${1:-}" ] || echo academy-wiki)"
+  fi
+  [ -n "${1:-}" ] || return 0
+  for s in viewer web $(! camera_on || echo camera); do [ -z "$(image_moved $s)" ] || fetch $s ""; done
 }
 up_services() {
   if [ -n "$(cfg get host_agent)" ]; then hostagent
@@ -558,25 +577,12 @@ up_services() {
   # and fonts it copies; seconds to build. The research half's images are built nowhere here: rl_image's (academy-rl, the
   # seat, fight and wall servers) and the residents' (academy-agents) are pulled as published (deploy/publish.sh), and
   # their services restart when the image they run by changed.
-  local envsum last lasta lastv lastw lastr lastenv lastc wiki=first agents="" viewer=first web=first camera="" rl="" code="" conf="" s id
+  local envsum last lasta lastr lastenv wiki=first agents="" viewer="" web="" camera="" rl="" code="" conf="" s id
   envsum=$({ cfg services-env; cfg wiki-worlds; cfg web-config; cfg caddyfile; cfg get host_agent; cfg get viewer_unprivileged; } | shasum | cut -c1-16)
-  lastw=$(on "cat $data/services.web.sha 2>/dev/null" || true)
-  if [ -n "$lastw" ] && git cat-file -e "$lastw^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-web-1"; then
-    web=$(git diff --name-only "$lastw" "$sha" -- web research/rl/league/releases.json research/rl/league/bench/models.json server/data/academy/sprites/ui server/data/academy/sprites/item server/data/academy/sprites/task server/data/academy/fonts | sed -n 1p || true)
-  fi
-  if cfg services-env | grep -q '^DISCORD_PLAYER_'; then   # the Discord player's camera
-    camera=first; lastc=$(on "cat $data/services.camera.sha 2>/dev/null" || true)
-    if [ -n "$lastc" ] && git cat-file -e "$lastc^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-camera-1"; then
-      camera=$(git diff --name-only "$lastc" "$sha" -- deploy/camera.py client/sprites deploy/docker/Dockerfile | sed -n 1p || true)
-    fi
-  fi
+  web=$(image_moved web); viewer=$(image_moved viewer)
+  ! camera_on || camera=$(image_moved camera)
   # each image's own mark: the commit it was last built from, or for a published one the image id it last ran
   last=$(on "cat $data/services.sha 2>/dev/null" || true); lastenv=$(on "cat $data/services.envsum 2>/dev/null" || true)
-  lastv=$(on "cat $data/services.viewer.sha 2>/dev/null" || true)
-  if [ -n "$lastv" ] && git cat-file -e "$lastv^{commit}" 2>/dev/null && on "docker ps --format '{{.Names}}' | grep -qx academy-services-viewer-1"; then
-    viewer=$(git diff --name-only "$lastv" "$sha" -- server/tools/viewer server/tools/cache server/data/configs/item_configs.json \
-      deploy/docker/services.yml | sed -n 1p || true)
-  fi
   if [ -n "$(cfg rl-files)" ]; then   # rl_image's servers, or the fight server of a host whose worlds have RL members
     published rl || { echo "up: the RL servers need academy-rl on $host: just research publish rl"; exit 1; }
     id=$(image_id rl); lastr=$(on "cat $data/services.rl.id 2>/dev/null" || true)
@@ -650,7 +656,7 @@ up_services() {
 case "$cmd/$target" in build/*|*/all) hosts=$(cfg get hosts) ;; */services) hosts=$host ;; *) hosts=$(cfg host "$target") ;; esac
 [ "$cmd" != go ] || { go_world "$target"; exit 0; }
 [ "$cmd" != handover ] || { handover_world "$target"; exit 0; }
-[ "$cmd" != images ] || { up_images; exit 0; }
+[ "$cmd" != images ] || { up_images "${3:-}"; exit 0; }
 for h in $hosts; do if [ "$cmd/$target" = up/services ]; then at "$h" build_here tree; else at "$h" build_here; fi; done
 [ "$cmd" = build ] && { echo "built academy:$sha on $hosts"; exit 0; }
 case "$target" in
