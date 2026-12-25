@@ -79,7 +79,7 @@ class Resources(val d: Dungeon) {
     val left = HashMap<Location, Int>()
 
     /** A tier, of those [skill]'s best level in the party reaches (ours: no source says what a floor holds for whom). */
-    private fun tier(skill: Int) = rnd.nextInt((d.players.maxOf { getStatLevel(it, skill) } / 10).coerceIn(0, 9) + 1)
+    private fun tier(skill: Int) = rnd.nextInt((Dungeon.best(d.players, skill) / 10).coerceIn(0, 9) + 1)
 
     fun place(room: Int) {
         if (d.layout.role[room] != RoomRole.NORMAL) return

@@ -20,7 +20,7 @@ import platform.bots.minigames.daemonheim.DaemonheimBots
 class DaemonheimBotsTest {
     companion object {
         init {
-            TestUtils.preTestSetup(); DungeonListeners().defineListeners(); KinshipListeners().defineListeners(); DgSpellbook.Spells().defineListeners()
+            TestUtils.preTestSetup(); DungeonListeners().defineListeners(); KinshipListeners().defineListeners(); DgSpellbook.Spells().defineListeners(); ProvisionListeners().defineListeners()
             ClassScanner.loadContentInterface(MinigameBotsTicker())
         }
     }
@@ -80,6 +80,81 @@ class DaemonheimBotsTest {
             for (t in 0 until 300) { settle(p); portal = portal || bot.task == "through the group gatestone portal"; if (d.map.roomAt(bot.player.location) == beyond) break }
             assertEquals(beyond, d.map.roomAt(bot.player.location), "${bot.name} is still ${bot.task}")
             assertTrue(portal, "there was a way on foot")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
+    private fun roomOf(d: Dungeon, p: Player) = d.map.roomAt(p.location)
+
+    /** The person never leaves the start room: his companions look round without him, fetch the key they find and open its door. */
+    @Test fun companions_explore_fetch_a_key_and_open_its_door_on_their_own() {
+        val p = delver("dg-explore", 50, 65)
+        try {
+            val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
+            // a key lying behind plain doors near the start, and its door as near
+            fun plain(l: DungeonLayout, r: Int) = l.pathTo(r).let { w -> w.size <= 3 && r != l.boss && w.drop(1).all { l.doors[it] == Door.Open } && w.none { l.role[it] == RoomRole.PUZZLE } }
+            fun locked(l: DungeonLayout) = l.rooms.firstOrNull { c -> (l.doors[c] as? Door.Key)?.let { plain(l, it.keyRoom) && plain(l, l.parent[c]) } == true }
+            val d = (1L..300L).asSequence().map { Dungeon(DungeonSettings(8, 4, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, it) }.first { locked(it.layout) != null }
+            val door = locked(d.layout)!!
+            d.start()
+            var apart = false; var t = 0
+            while (door !in d.map.opened && t++ < 3000) {
+                settle(p)
+                p.skills.lifepoints = p.skills.maximumLifepoints
+                apart = apart || bots.map { roomOf(d, it.player) }.toSet().size > 1
+            }
+            assertTrue(door in d.map.opened, "the key's door is shut after $t ticks: ${bots.map { "${it.name} ${it.task} in ${roomOf(d, it.player)}" }}, opened ${d.map.opened}, keys ${d.keys}")
+            assertTrue(apart, "they never split up")
+            assertFalse(d.layout.boss in d.map.opened, "the boss waits for the person")
+            assertEquals(d.layout.start, roomOf(d, p))
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
+    /** Off on their own, they drop it for the person: his hitpoints low in a fight, or he stands at the boss's door. */
+    @Test fun companions_come_when_the_person_is_in_trouble_and_to_the_boss_door() {
+        val p = delver("dg-rally", 50, 65)
+        try {
+            val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
+            val d = Dungeon(DungeonSettings(8, 4, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, 50001L)
+            d.start(); repeat(3) { settle(p) }
+            val way = d.layout.criticalPath.dropLast(1)
+            for (r in way.drop(1)) { d.unlocked += r; d.open(r); d.entered += r; d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() } }
+            val last = way.last()
+            p.location = d.keyTile(last)
+            fun near() = bots.count { roomOf(d, it.player) == last }
+            val foe = core.game.node.entity.npc.NPC(1, p.location.transform(1, 0, 0)).also { it.isWalks = false; it.init() }
+            p.skills.lifepoints = p.skills.maximumLifepoints / 3
+            for (t in 0 until 600) { foe.properties.combatPulse.attack(p); p.skills.lifepoints = p.skills.maximumLifepoints / 3; settle(p); if (near() == 3) break }
+            assertEquals(3, near(), "all three to a fight going badly: ${bots.map { "${it.task} in ${roomOf(d, it.player)}" }}")
+            foe.clear(); p.skills.lifepoints = p.skills.maximumLifepoints
+            bots.forEach { it.player.location = d.home }
+            p.location = d.front(last, Side.values().first { d.layout.neighbour(last, it) == d.layout.boss })
+            for (t in 0 until 600) { settle(p); if (near() == 3) break }
+            assertEquals(3, near(), "all three to the boss's door")
+            repeat(60) { settle(p) }
+            assertFalse(d.layout.boss in d.map.opened, "and none opens it before he does")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
+
+    /** Each puzzle a companion knows, solved by two of them beside a person who does nothing but pull the first lever. */
+    @Test fun companions_work_the_puzzles_they_know() {
+        val p = delver("dg-puzzles", 50, 65)
+        try {
+            for (want in listOf(Puzzle.FLIP_TILES, Puzzle.FREMENNIK_CAMP, Puzzle.COLLAPSING_ROOM, Puzzle.RETURN_THE_FLOW, Puzzle.GHOSTS)) {
+                val bots = (0 until 2).map { DaemonheimBots.spawn(p.location.transform(it, 1, 0)) }
+                fun at(d: Dungeon) = d.plan.entries.firstOrNull { it.key != d.layout.boss && Puzzle.of(it.value.template) == want }?.key
+                val d = (1L..2000L).asSequence().map { Dungeon(DungeonSettings(8, 6, DungeonSize.MEDIUM, 2), listOf(p) + bots.map { it.player }, it) }.first { at(it) != null }
+                val room = at(d)!!
+                d.start(); repeat(3) { settle(p) }
+                for (r in d.layout.pathTo(room)) if (r != d.layout.start) { d.unlocked += r; d.open(r); d.entered += r; if (r != room) d.puzzles[r]?.solve(); d.guards[r].orEmpty().toList().forEach { it.clear() } }
+                val z = d.puzzles.getValue(room)
+                val spot = d.front(room, Side.values().first { d.layout.neighbour(room, it) == d.layout.parent[room] })
+                p.location = spot; bots.forEach { it.player.location = spot }
+                var t = 0
+                while (!z.solved && t++ < 2500) { p.skills.lifepoints = p.skills.maximumLifepoints; settle(p) }
+                assertTrue(z.solved, "$want after $t ticks: ${bots.map { "${it.task} in ${roomOf(d, it.player)}" }}")
+                bots.forEach { d.leave(it.player, false); DaemonheimBots.despawn(it) }
+                d.leave(p, false); settle(p); p.location = Location.create(3449, 3732, 0)
+            }
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 }

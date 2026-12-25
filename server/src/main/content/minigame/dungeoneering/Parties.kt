@@ -33,12 +33,26 @@ object Parties {
     fun of(players: List<Player>): DungeonParty =
         DungeonParty(Dungeoneering.member(players.first())).apply { players.drop(1).forEach { join(Dungeoneering.member(it)) } }
 
+    /** The limits of [p]'s party, or of [p] alone. */
+    fun mine(p: Player): DungeonParty = of(group(p)?.let { members(it) } ?: listOf(p))
+
     /** [p]'s party's floor and complexity: the leader's choice where still open to all, else the deepest and highest. */
     fun floorAndComplexity(p: Player): Pair<Int, Int> {
         val g = group(p)
         val party = of(g?.let { members(it) } ?: listOf(p))
         val (f, c) = g?.let { chosen[it.id] } ?: (party.deepest to party.complexity)
         return f.coerceIn(1, party.deepest) to c.coerceIn(1, party.complexity)
+    }
+
+    /** The floor and complexity [p]'s party's leader chose, or null. */
+    fun picked(p: Player): Pair<Int, Int>? = group(p)?.let { chosen[it.id] }
+
+    /** Why [p]'s party would play another floor or complexity than its leader chose: a member it is shut to has joined since. Null if it would not. */
+    fun lowered(p: Player): String? {
+        val g = group(p) ?: return null
+        val (f, c) = picked(p) ?: return null
+        val party = of(members(g))
+        return listOfNotNull(party.floorShut(f, p.username), party.complexityShut(c, p.username)).joinToString("<br>").ifEmpty { null }
     }
 
     /** The leader sets the floor or complexity: null, or why not. */
@@ -48,8 +62,8 @@ object Parties {
         val party = of(members(g))
         val (f, c) = floorAndComplexity(p)
         val nf = floor ?: f; val nc = complexity ?: c
-        if (nf !in 1..party.deepest) return "Floor $nf is not open to everyone in the party."
-        if (nc !in 1..party.complexity) return "Complexity $nc is not open to everyone in the party."
+        party.floorShut(nf, p.username)?.let { return it }
+        party.complexityShut(nc, p.username)?.let { return it }
         chosen[g.id] = nf to nc
         GroupFinder.changed(g)
         return null

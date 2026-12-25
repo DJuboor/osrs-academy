@@ -97,7 +97,7 @@ object Supplies {
         val rnd = kotlin.random.Random(d.seed xor 0x7ab1e)
         // with world.dg_start_one_set the start room's one set (StartRoom.party) is all its tables hold
         val more = if (core.ServerConstants.DG_START_ONE_SET) emptyList()
-            else table(d.settings.complexity, d.partySize, rnd) { skill -> d.players.maxOf { getStatLevel(it, skill) } }.flatten()
+            else table(d.settings.complexity, d.partySize, rnd) { skill -> Dungeon.best(d.players, skill) }.flatten()
         StartRoom.lay(d, rnd, more)
     }
 

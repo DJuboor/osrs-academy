@@ -33,10 +33,23 @@ class DungeonParty(leader: Member) {
     /** The highest complexity every member has opened. */
     val complexity: Int get() = members.minOf { it.progress.complexity }
 
+    /** Why floor [f] is shut to the party, naming those it is shut to ([reader] as "you"), or null if it is open. */
+    fun floorShut(f: Int, reader: String? = null): String? =
+        if (f in 1..deepest) null else "Floor $f is not open to ${names(reader) { it.open < f }}: the party's deepest is floor $deepest."
+
+    /** Why complexity [c] is shut to the party, as [floorShut]. */
+    fun complexityShut(c: Int, reader: String? = null): String? =
+        if (c in 1..complexity) null else "Complexity $c is not open to ${names(reader) { it.progress.complexity < c }}: the party's highest is $complexity."
+
+    private fun names(reader: String?, shut: (Member) -> Boolean): String {
+        val out = members.filter(shut).map { if (it.name == reader) "you" else it.name }.sortedByDescending { it == "you" }
+        return if (out.size < 2) out.joinToString() else out.dropLast(1).joinToString() + " and " + out.last()
+    }
+
     /** Why [s] cannot be played by this party, or null if it can. */
     fun refuse(s: DungeonSettings): String? = when {
-        s.floor !in 1..deepest -> "Floor ${s.floor} is not open to everyone in the party (deepest: $deepest)."
-        s.complexity !in 1..complexity -> "Complexity ${s.complexity} is not open to everyone in the party."
+        s.floor !in 1..deepest -> floorShut(s.floor)
+        s.complexity !in 1..complexity -> complexityShut(s.complexity)
         s.size !in Floors.sizes(members.size) -> "A large dungeon needs a party of three or more."
         s.difficulty !in 1..members.size -> "Difficulty ${s.difficulty} is more than the party's ${members.size}."
         else -> null

@@ -121,7 +121,7 @@ object StartRoom {
 
     /** Lays [d]'s fish on the middle table, its sets or its tools, shield and coins on the side tables, and a set's shield and [more] on any of them. */
     fun lay(d: Dungeon, rnd: Random, more: List<Pair<String, Int>>) {
-        val best = { skill: Int -> d.players.maxOf { core.api.getStatLevel(it, skill) } }
+        val best = { skill: Int -> Dungeon.best(d.players, skill) }
         val tools = { listOf(tools(needs(d), best(Skills.MINING), best(Skills.WOODCUTTING), rnd)) }
         val gear = if (d.settings.complexity <= 3) sets(rnd)
             else if (core.ServerConstants.DG_START_ONE_SET) party(best, rnd).let { listOf(it.armour, it.primary, it.secondary) } + tools()

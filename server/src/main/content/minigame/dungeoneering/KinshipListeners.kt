@@ -2,8 +2,6 @@ package content.minigame.dungeoneering
 
 import content.area.daemonheim.Daemonheim
 import content.area.daemonheim.DaemonheimEntrance
-import content.system.groupfinder.Activities
-import content.system.groupfinder.GroupFinderWindow
 import content.skill.magic.TeleportMethod
 import core.api.*
 import core.game.dialogue.DialogueFile
@@ -29,9 +27,8 @@ class KinshipListeners : InteractionListener, InterfaceListener {
     override fun defineListeners() {
         if (Dg.locs.isEmpty()) return
         DaemonheimEntrance.enter = { p -> Dungeoneering.climbDown(p) }
-        // the hall's barriers to the floor groups' rooms, where parties were found: the Group Finder's minigames
-        // the hall's barriers to the waiting rooms (WaitingRooms); one that refuses its player opens the Group Finder instead
-        DaemonheimEntrance.barrier = { p, group -> if (!WaitingRooms.pass(p, group)) GroupFinderWindow.open(p, Activities.MINIGAMES) }
+        // the hall's barriers to the waiting rooms (WaitingRooms)
+        DaemonheimEntrance.barrier = { p, group -> WaitingRooms.pass(p, group) }
         // a barrier is walked up to from its own side (601's are wall pieces, which the walk to an object never reached)
         setDest(IntType.SCENERY, Daemonheim.BARRIERS.keys.toIntArray(), "pass-through") { e, node ->
             WaitingRooms.of(Daemonheim.BARRIERS.getValue(node.id))?.let { r -> if (r.area.insideBorder(e.location)) r.inside else r.outside } ?: node.location
