@@ -147,10 +147,12 @@ final class AcademyTakeover {
 		tries++;
 	}
 
-	static synchronized void ended(long now) {
+	/** A try came to nothing; whether it was the last. */
+	static synchronized boolean ended(long now) {
 		running = false;
 		process = null;
 		nextAt = now + AGAIN_MS;
+		return tries >= TRIES;
 	}
 
 	/** The new client is ended: it failed, or the player logged out and the update starts the ordinary way. */

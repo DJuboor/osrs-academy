@@ -49,7 +49,7 @@ public class AcademyTakeoverTest {
 			assertTrue(AcademyTakeover.due("a", now, 0));
 			AcademyTakeover.started();
 			assertFalse("one at a time", AcademyTakeover.due("a", now, 0));
-			AcademyTakeover.ended(now);
+			assertEquals("the last one is told to the player", i == 2, AcademyTakeover.ended(now));
 			assertFalse("not at once again", AcademyTakeover.due("a", now, 0));
 			now += 3 * 60_000L;
 		}

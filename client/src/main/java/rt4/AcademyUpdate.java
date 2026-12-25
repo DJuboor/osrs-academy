@@ -216,7 +216,9 @@ public final class AcademyUpdate {
 			ready = v;
 			if (v != null && !String.valueOf(v.get("sha256")).equals(announced)) {
 				announced = String.valueOf(v.get("sha256"));
-				chat.add(readyLine(v, AcademyTakeover.can()));
+				if (!AcademyTakeover.can()) { // else it starts by itself, and says so once it runs (What's new)
+					chat.add(readyLine(v));
+				}
 			}
 			return true;
 		} catch (NotTaken e) {
@@ -236,9 +238,9 @@ public final class AcademyUpdate {
 	}
 
 	/** The chat line for an update staged mid-session. */
-	static String readyLine(Map<?, ?> v, boolean now) {
+	static String readyLine(Map<?, ?> v) {
 		Object note = v.get("note");
-		return "A client update is ready: " + (note == null ? "build " + v.get("build") : note) + (now ? ". It starts by itself while you play." : ". It applies when you log out.");
+		return "A client update is ready: " + (note == null ? "build " + v.get("build") : note) + ". It applies when you log out.";
 	}
 
 	/** Where the client is, for a staged update. */
@@ -431,7 +433,9 @@ public final class AcademyUpdate {
 				resume = who;
 				resumeAt = System.currentTimeMillis();
 			}
-			AcademyTakeover.ended(System.currentTimeMillis());
+			if (AcademyTakeover.ended(System.currentTimeMillis())) {
+				chat.add(readyLine(v));
+			}
 		}, "academy-update-takeover");
 		t.setDaemon(true);
 		t.start();
