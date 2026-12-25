@@ -94,15 +94,20 @@ pub fn parse(text: &str) -> Data {
     d
 }
 
+/// WeightedItem.amount: from the least to the most, both given; one amount draws nothing.
+fn amount(e: &Entry, r: &mut JavaRandom) -> i32 {
+    if e.min == e.max { e.min } else { r.random2(e.min, e.max + 1) }
+}
+
 /// One table's roll (WeightBasedTable.roll, once, and convertWeightedItems): its always items, then one weighted pick
 /// (ThreadLocalRandom.nextDouble(0, total) against the dialled weights); each converted in that order, its amount
-/// RandomFunction.random(min, max). A slot is (slot, 1) and draws nothing: the sub-table's own draws are the engine's.
+/// WeightedItem.amount. A slot is (slot, 1) and draws nothing: the sub-table's own draws are the engine's.
 /// "Nothing" (id 0) is skipped without a draw.
 pub fn roll_table(t: &Table, r: &mut JavaRandom, tl: &mut Tlr, out: &mut Vec<(i32, i32)>) {
     let mut picked: Vec<Entry> = Vec::new();
     for e in &t.always {
         if MANY.contains(&e.id) {
-            for _ in 0..r.random2(e.min, e.max) {
+            for _ in 0..amount(e, r) {
                 picked.push(*e);
             }
         } else {
@@ -118,7 +123,7 @@ pub fn roll_table(t: &Table, r: &mut JavaRandom, tl: &mut Tlr, out: &mut Vec<(i3
             w -= e.weight;
             if w <= 0.0 {
                 if MANY.contains(&e.id) {
-                    for _ in 0..r.random2(e.min, e.max) {
+                    for _ in 0..amount(e, r) {
                         picked.push(*e);
                     }
                 } else {
@@ -128,14 +133,14 @@ pub fn roll_table(t: &Table, r: &mut JavaRandom, tl: &mut Tlr, out: &mut Vec<(i3
             }
         }
     }
-    for e in picked {
+    for e in &picked {
         if e.id == 0 {
             continue;
         }
         if SLOTS.contains(&e.id) {
             out.push((e.id, 1));
         } else {
-            out.push((e.id, r.random2(e.min, e.max)));
+            out.push((e.id, amount(e, r)));
         }
     }
 }

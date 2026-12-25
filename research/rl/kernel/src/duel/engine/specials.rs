@@ -400,8 +400,7 @@ impl Fight {
                 }
                 self.use_ammo(i, self.p[i].weapon(), quiver, 1);
             }
-            // Darklight's Weaken: a twentieth (and one) off the victim's Defence, Attack and Strength; the handler returns
-            // the hit as its delay
+            // Darklight's Weaken: a twentieth (and one) off the victim's Defence, Attack and Strength
             Weaken => {
                 if self.chance(i, 1.0) {
                     let top = melee(self, 1.0);
@@ -411,7 +410,6 @@ impl Fight {
                         self.drain(o, s, lower);
                     }
                 }
-                out.delay = out.est[0];
             }
             // the Saradomin sword's Saradomin's Lightning: a melee hit and 1-16 more, both formatted as magic's
             Lightning => {
