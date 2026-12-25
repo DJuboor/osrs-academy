@@ -218,7 +218,7 @@ object GameWorld {
         try { core.game.node.entity.player.info.PlayerMonitor.init() } catch (t: Throwable) { t.printStackTrace() }
         // academy: the bots' first tick (their classes, gear tables and home regions, 350 ms and more) is paid here, before
         // the world ticks, not in its first tick
-        if (!platform.relay.Crossing.coming) platform.bots.minigames.MinigameBots.tick()
+        platform.bots.minigames.MinigameBots.tick()
         step("bots")
 
         if (ServerConstants.PRELOAD_MAP) {

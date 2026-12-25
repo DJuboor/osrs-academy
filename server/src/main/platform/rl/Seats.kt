@@ -185,7 +185,8 @@ object Seats {
         "book" to b.spellbook, "ammo" to b.ammo?.toList(), "runes" to b.runes.map { it.toList() })
 
     private val seats = LinkedHashMap<Player, Seat>()
-    private var nextId = 1
+    /** Counted from the second the server started: while a world's players move on, two of its servers seat bots at once. */
+    private var nextId = (System.currentTimeMillis() / 1000).toInt()
     /** The request on its way: the tick it was sent at, its seats in row order; [answer]: what came back for it. */
     private var inFlight: Pair<Int, List<Seat>>? = null
     private val answer = AtomicReference<Pair<Int, List<List<Int>?>>?>(null)

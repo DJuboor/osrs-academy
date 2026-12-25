@@ -221,7 +221,7 @@ object WorldBots : PopulationController("world") {
 
     override fun organise() {
         persons = people()
-        if (!swept) { swept = true; BotExchange.sweep() }
+        if (!swept) { swept = true; if (!platform.relay.Crossing.coming) BotExchange.sweep() } // else once the server before this one trades no more
         for (h in HOMES) h.crowdBots = bots.filter { home(it) === h && role(it) != Role.SKILLER }
     }
 

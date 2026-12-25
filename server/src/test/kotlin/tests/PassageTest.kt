@@ -216,6 +216,16 @@ class PassageTest {
         }
     }
 
+    @Test fun aBotThereMakesRoomForTheOneWhoseNumberItHas() {
+        val p = player("pass_number")
+        val st = JSONParser().parse(Passage.pack(p).toJSONString()) as JSONObject
+        Passage.gone(p); here -= p
+        val bot = core.game.bots.AIPlayer(Location.create(3225, 3218, 0), "pass_bot")
+        assertEquals(p.index, bot.index, "the lowest free number is the one just left")
+        val (q) = Passage.arrive(listOf(st)) { MockSession() }.also { here += it }
+        assertSame(q, Repository.players[p.index]); assertFalse(bot.isActive); assertFalse(bot in Repository.players)
+    }
+
     @Test fun noVisitorComesWhileTheWorldsPlayersLeave() {
         val p = player("pass_novisitor")
         val holiday = core.game.worldevents.holiday.HolidayRandoms().also { it.nextRandom = core.game.worldevents.holiday.HolidayRandomEvents.values().first { e -> e.npc is core.game.worldevents.holiday.christmas.randoms.CookHolidayRandomNPC } }

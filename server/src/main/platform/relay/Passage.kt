@@ -312,6 +312,7 @@ object Passage {
         val p = Player(details)
         (st["friends"] as Map<String, List<*>>).forEach { (n, v) -> p.communication.contacts[n] = Contact(n).also { it.rank = ClanRank.values()[int(v[0])]; it.worldId = int(v[1]) } }
         p.communication.blocked.addAll(st["ignored"] as List<String>)
+        (Repository.players[int(st["index"])] as? core.game.bots.AIPlayer)?.let { core.game.bots.AIPlayer.deregister(it.uid) } // a bot that logged in meanwhile makes room
         check(Repository.players.put(int(st["index"]), p)) { "$name's number ${st["index"]} is taken here" }
         Repository.uid_map[details.uid] = p
         Repository.playerNames[p.name] = p

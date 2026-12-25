@@ -41,7 +41,7 @@ object Crossing {
     private const val STEP_MS = 5_000
     private const val TRY_MS = 60_000
     private const val TRIES = 3
-    private const val WARM_MS = 10_000L
+    private const val WARM_MS = 40_000L
 
     enum class State { NONE, BOOTING, MOVING, DONE, FAILED }
     @Volatile var state = State.NONE; internal set
@@ -105,7 +105,8 @@ object Crossing {
             try {
                 val l = Line(Socket().also { it.tcpNoDelay = true; it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), to), STEP_MS) })
                 val stores = onGame { Common.stores() }
-                l.say("boot", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores)
+                l.say("boot", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores,
+                    "slots" to onGame { Repository.players.filter { it != null && !it.isArtificial }.map { it.index } })
                 next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()
                 val all = onGame { val held = Passage.held(); Repository.players.filter { it != null && !it.isArtificial && Passage.busy(it, held) == null }.map { Passage.pack(it) } }
                 l.say("try", all, "npcs" to onGame { Common.standing() })
@@ -286,6 +287,7 @@ object Crossing {
                 val boot = l.expect("boot", STEP_MS)
                 Common.stores(boot["stores"] as JSONObject)
                 align(boot)
+                Repository.players.reserved = (boot["slots"] as List<*>).mapTo(HashSet()) { (it as Number).toInt() } // its bots leave these free
                 from = l
                 coming = true
             } catch (e: Exception) { log(Crossing::class.java, Log.ERR, "crossing: not taken over: $e") }
@@ -341,7 +343,7 @@ object Crossing {
             if (!up) {
                 if (RelayLine.port == 0) return
                 if (ticking == 0L) ticking = System.currentTimeMillis()
-                if (System.currentTimeMillis() - ticking < WARM_MS) return // a server's first ticks are its slowest: nobody is here for them
+                if (System.currentTimeMillis() - ticking < WARM_MS) return // a server's first ticks are its slowest, and its bots come in one by one: nobody is here for that
                 up = true; l.say("up", "port" to RelayLine.port); return
             }
             while (from != null && (l.input.ready() || holding)) {
@@ -358,6 +360,7 @@ object Crossing {
                         state = State.MOVING
                         RelayLine.take()
                         Thread({ platform.agent.Mcp.start() }, "agent-port").start() // no player waits for it
+                        platform.bots.BotExchange.sweep() // its bots are not here to collect what they offered
                         mine.countDown()
                         l.say("here")
                         holding = m["more"] == true // the players come at once
@@ -368,7 +371,6 @@ object Crossing {
                     "end" -> {
                         theirs = emptyMap(); Repository.players.reserved = emptySet()
                         from = null; coming = false; state = State.DONE; aisCome.countDown()
-                        core.game.world.ImmerseWorld().startup()
                     }
                 }
             }
