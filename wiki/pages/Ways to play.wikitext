@@ -4,7 +4,7 @@
 {| class="wikitable"
 ! On !! How !! Needs
 |-
-| Any computer || '''In the browser''': [https://play.osrs-academy.org/ play.osrs-academy.org] || an up-to-date browser
+| Any computer || '''In the browser''': {{Site|play|play.osrs-academy.org}} || an up-to-date browser
 |-
 | A phone or tablet || '''In the browser''', the same address, held sideways || nothing to install
 |-
@@ -19,7 +19,7 @@
 Create one on the {{Site|signup|website}}, or in the game: on the login screen press '''New User''', type a name and a password twice, then '''Create'''. If the name is taken, the box offers similar free ones to click. Your character starts on [[Tutorial Island]]; the [[New player guide]] takes it from there. One account holds many characters: see [[Accounts and characters]].
 
 == In the browser ==
-Open [https://play.osrs-academy.org/ play.osrs-academy.org] and log in. It is the same client as the download, with its side panel and [[Plugins|plugins]]. The first visit fetches the game; the browser keeps it, so later visits start faster.
+Open {{Site|play|play.osrs-academy.org}} and log in. It is the same client as the download, with its side panel and [[Plugins|plugins]]. The first visit fetches the game; the browser keeps it, so later visits start faster.
 
 === On a phone or tablet ===
 Hold the phone sideways. The game lays itself out for touch: a tap is a left click, and a strip of buttons beside the game opens the keyboard, the chat, the plugins, the whole screen, the world list and a bug report.

@@ -44,7 +44,7 @@ SEARCH_LIMIT = 40
 FILLER = frozenset("a an the of in on at to for and or is do i how what where which who quest guide answer location "
                    "find start runescape 2009 wiki page can my me does did you your it are am be there this that with get when "
                    "should will have has if".split())
-WEIGHT = {"ours": 1.7, "data": 0.9}  # what a kind of page (kinds.py) makes of its full-text score; 1 for the others
+WEIGHT = {"ours": 1.5, "data": 0.9}  # what a kind of page (kinds.py) makes of its full-text score; 1 for the others
 KIND_NAME = {"ours": "This world's page", "guide": "Quest guide", "2009": "2009 article", "past": "2009 article: RuneScape's own history"}
 # the menu, a box each: (label, title). A page this server's wiki lacks is left out (Handler.menu)
 MENU = {"Playing here": [("New player guide",) * 2, ("Ways to play",) * 2, ("What's different here", "What is different here"), ("Worlds",) * 2,

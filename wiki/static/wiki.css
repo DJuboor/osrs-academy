@@ -98,6 +98,10 @@ table.questdetails td { padding: 8px 12px; vertical-align: top; }
   #panel { position: static; width: auto; display: flex; flex-wrap: wrap; gap: 0 10px; padding: 8px; }
   #logo { height: auto; padding: 4px 12px; width: 100%; justify-content: flex-start; }
   #logo .mark { width: auto; }
+  .portal { width: 100%; margin: 0 8px; }
+  .portal h3 { float: left; width: 88px; padding: 1px 0; line-height: 22px; }
+  .portal ul { flex-flow: row wrap; gap: 0 12px; line-height: 24px; }
+  .portal.data { display: none; }
   #head, #content, #footer { margin-left: 0; }
   #head { height: auto; flex-wrap: wrap; }
   #personal { position: static; border-radius: 0; flex-wrap: wrap; gap: 4px 12px; width: 100%; box-sizing: border-box; }

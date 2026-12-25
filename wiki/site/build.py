@@ -539,25 +539,25 @@ def main_page(guide_of: dict, academy: dict, articles: int, things: int, have) -
              + links(["Connect your AI", "Fleet view", "Bot scripts", "Ladder"])) if have("Connect your AI") else "",
         card("Money and quests", "<p>What pays, and the order that opens the most.</p>"
              + links(["Beginner money making guide", "Money making guide", "Grand Exchange prices", "Optimal quest guide", "Quests", "Treasure Trails"])),
+        card("Browse", f"<p>{things:,} items, monsters, objects, shops and quests from the game itself, and {articles:,} pages of the "
+             "RuneScape Wiki as of 1 February 2009, each marked as a 2009 article.</p>"
+             + links(["Skills", "Quests", "Items", "Bestiary", "Locations"]) + '<p><a href="/random">A random page</a></p>'),
         card("Training", "<p>Every skill by level range: the quests to do first, where to train, the nearest bank and what attacks you.</p>"
              + links(training_pages) + f'<p><a href="{url("Skill training guides")}">All training guides</a></p>'),
-        card("Masters and rewards", "<p>Tasks from the Slayer and Skilling masters, and what their points buy.</p>"
-             + links(["Slayer training", "Slayer rewards", "Superior slayer monster", "Skilling master", "Rich pickings",
-                      "Gatherer's outfit", "Skillcape", "Max cape"])),
         card("Combat", "<p>How fighting works here: accuracy and max hits, specials, safe spots, poison, aggression, dying, and player killing.</p>"
              + links(["Combat", "Maximum hit", "Special attacks", "Attack speed", "Safe spot", "Multicombat area", "Poison",
                       "Aggressiveness", "Death", "Player killing", "Wilderness", "Pure", "Combat level"])),
-        card("Gear", "<p>What to wear and wield, ranked from the game's own item bonuses.</p>"
-             + links(["Worn Equipment", "Equipment bonuses", "Free-to-play gear progression", "Melee weapons", "Melee armour",
-                      "Ranged equipment", "Magic equipment", "Armour/Highest bonuses", "Weapons/Highest bonuses"])),
         card("Bosses and minigames", "<p>What each pays and why you would go.</p>"
              + links(["Minigames", "Pest Control", "Barrows", "TzHaar Fight Cave", "Warriors' Guild", "Mage Training Arena",
                       "God Wars", "Corporeal Beast", "King Black Dragon", "Kalphite Queen", "Dagannoth Kings", "Giant mole",
                       "Chaos Elemental", "Tormented Demon", "Revenants", "Nex", "Kalphite King", "Rise of the Six", "The Inferno",
                       "Zulrah", "Dungeoneering", "Soul Wars", "Stealing Creation", "Castle Wars", "Barbarian Assault", "Duel Arena"])),
-        card("Browse", f"<p>{things:,} items, monsters, objects, shops and quests from the game itself, and {articles:,} pages of the "
-             "RuneScape Wiki as of 1 February 2009, each marked as a 2009 article.</p>"
-             + links(["Skills", "Quests", "Items", "Bestiary", "Locations"]) + '<p><a href="/random">A random page</a></p>'),
+        card("Masters and rewards", "<p>Tasks from the Slayer and Skilling masters, and what their points buy.</p>"
+             + links(["Slayer training", "Slayer rewards", "Superior slayer monster", "Skilling master", "Rich pickings",
+                      "Gatherer's outfit", "Skillcape", "Max cape"])),
+        card("Gear", "<p>What to wear and wield, ranked from the game's own item bonuses.</p>"
+             + links(["Worn Equipment", "Equipment bonuses", "Free-to-play gear progression", "Melee weapons", "Melee armour",
+                      "Ranged equipment", "Magic equipment", "Armour/Highest bonuses", "Weapons/Highest bonuses"])),
         # last: the full-width list would otherwise split the other cards
         card("Quest guides", "<p>Step by step, from this world's own quests.</p>"
              + links(guides) + f'<p><a href="{url("Quests")}">All quests</a></p>'),
