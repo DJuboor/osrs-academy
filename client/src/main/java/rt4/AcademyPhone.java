@@ -1,7 +1,7 @@
 package rt4;
 
 /**
- * academy: the iPhone client (ios/) sets this before the client starts. The layout is then OSRS's own phone app's
+ * academy: the browser client sets this on a touch screen before the client starts. The layout is then OSRS's own phone app's
  * (the wiki's "Old School RuneScape Mobile - Interface"): the side tabs a grid two wide down the right edge with the
  * open panel beside it (AcademySidePanel); the chat's filter buttons along the top and the chat under them at the top
  * left, its lines over the scene without the parchment (which stays for a dialogue or a prompt, whose text is dark).
@@ -16,7 +16,7 @@ public final class AcademyPhone {
 	 * that opens after brings the chat back, as OSRS's phone app does.
 	 */
 	public static volatile boolean chatShown = true;
-	/** Hears that the client brought the chat back (the strip's button then shows it on): set by the iPhone's view. */
+	/** Hears that the client brought the chat back (the strip's button then shows it on): set by the page. */
 	public static volatile Runnable chatChanged;
 	/** The phone's own report sheet: what the Report a bug key and ::bug open there (the desktop's is a side panel). */
 	public static volatile Runnable report;
@@ -81,13 +81,13 @@ public final class AcademyPhone {
 	 */
 	public static volatile boolean holding;
 
-	/** The phone's keyboard, up or away (the iPhone's view sets it): a sheet asks for it when a line is typed. */
+	/** The phone's keyboard, up or away (the page sets it): a sheet asks for it when a line is typed. */
 	public interface Keys {
 		void show(boolean up);
 	}
 
 	public static volatile Keys keys;
-	/** The phone's keyboard is up (the iPhone's view says so): it covers the screen's lower half. */
+	/** The phone's keyboard is up (the page says so): it covers the screen's lower half. */
 	public static volatile boolean keyboardUp;
 
 	public static void keyboard(boolean up) {

@@ -201,11 +201,6 @@ def test_the_hosts_check_is_told_its_worlds_services_names_and_channels(tmp_path
     assert config.monitor(c, "b")["http"] == {} and config.monitor(c, "b")["tls"] == [] and config.monitor(c, "b")["containers"] == ["academy-express-server-1", "academy-express-db-1"]
 
 
-def test_the_iphone_apps_identifier_is_the_configs_or_the_repositorys(tmp_path):
-    assert config.get(conf(tmp_path, "worlds:\n  express: {id: 6}\n"), "ios_app_id") == "lab.rsacademy.client"
-    assert config.get(conf(tmp_path, "ios_app_id: com.example.rs\nworlds:\n  express: {id: 6}\n"), "ios_app_id") == "com.example.rs"
-
-
 def test_the_residents_get_a_fight_server_only_when_config_names_one(tmp_path):
     c = conf(tmp_path, "worlds:\n  express: {id: 6}\nagents: {residents: true}\n")
     assert "OSRS_FIGHT_URL" not in config.services_env(c)  # unset: the services' environment does not move
@@ -464,7 +459,7 @@ def test_the_website_lists_the_public_worlds_and_signs_up_on_their_account_home(
     # Given the four public worlds and the dev world, and the website's links
     c = conf(tmp_path, "address: 10.0.0.2\nworlds:\n  express: {id: 6, host: worlds, address: 10.0.0.5}\n  dev: {id: 7}\n  normal: {id: 5, host: worlds, address: 10.0.0.5}\n"
                        "  beta: {id: 9, host: worlds, address: 10.0.0.2}\n  quest: {id: 8, host: worlds, address: 10.0.0.2}\n"
-                       "web: {wiki_url: 'https://wiki.example/', testflight: 'https://testflight.example/join/x'}\n")
+                       "web: {wiki_url: 'https://wiki.example/'}\n")
     w = config.web_config(c)
     # Then it lists the public worlds in the hopper's order, never the dev world, each at its own agent layer (worlds on
     # another machine at their address; on the services' own host by container name, as the domain's test has it)
@@ -483,7 +478,7 @@ def test_the_website_lists_the_public_worlds_and_signs_up_on_their_account_home(
     ai = conf(tmp_path, "address: play.example.org\ndomain: example.org\nworlds:\n  express: {id: 6, copilot_for_all: true}\n  quest: {id: 8}\n")
     assert [x["mcp"] for x in config.web_config(ai)["worlds"]] == ["https://w6.play.example.org/mcp", ""]
     assert w["links"]["wiki"] == "https://wiki.example" and w["links"]["mcp"] == "https://wiki.example/w/Connect_your_AI"
-    assert w["links"]["testflight"].endswith("/join/x") and w["reels"] == {"player": "", "research": ""}
+    assert w["reels"] == {"player": "", "research": ""}
     assert config.services_env(c)["WEB_PORT"] == 7850
 
 

@@ -10,8 +10,7 @@ import javax.imageio.ImageIO;
 
 /**
  * The app's icon, drawn: the desktop client's window icon (saradomin.png: a four-pointed gold star, white-edged) as
- * shapes, large on the interface's dark stone, edge to edge (the phone rounds the corners). Icon outdir [store.png]:
- * the app's icons in outdir, and the 1024-pixel one the App Store takes in store.png (testflight.sh)
+ * shapes, large on the interface's dark stone, edge to edge. Icon out.png: 1024 pixels
  */
 public final class Icon {
 	private static final int S = 1024;
@@ -61,29 +60,6 @@ public final class Icon {
 			}
 		}
 		g.dispose();
-		new File(args[0]).mkdirs();
-		if (args.length > 1) {
-			ImageIO.write(art, "png", new File(args[1]));
-		}
-		String[] names = {"AppIcon60x60@2x.png", "AppIcon60x60@3x.png", "AppIcon76x76@2x~ipad.png", "AppIcon83.5x83.5@2x~ipad.png"};
-		int[] sizes = {120, 180, 152, 167};
-		for (int i = 0; i < names.length; i++) {
-			BufferedImage icon = new BufferedImage(sizes[i], sizes[i], BufferedImage.TYPE_INT_RGB);
-			Graphics2D d = icon.createGraphics();
-			d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-			d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-			BufferedImage from = art; // halve down to near the size, then the last step: a clean small picture
-			while (from.getWidth() / 2 >= sizes[i]) {
-				BufferedImage half = new BufferedImage(from.getWidth() / 2, from.getHeight() / 2, BufferedImage.TYPE_INT_RGB);
-				Graphics2D h = half.createGraphics();
-				h.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-				h.drawImage(from, 0, 0, half.getWidth(), half.getHeight(), null);
-				h.dispose();
-				from = half;
-			}
-			d.drawImage(from, 0, 0, sizes[i], sizes[i], null);
-			d.dispose();
-			ImageIO.write(icon, "png", new File(args[0], names[i]));
-		}
+		ImageIO.write(art, "png", new File(args[0]));
 	}
 }

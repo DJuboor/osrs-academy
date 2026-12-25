@@ -19,7 +19,7 @@ The rest
   Content and wiki   just verify, bugs, tests; just wiki, just viewer
   Research           just research: rl, agents, publish, enable
   League             just bench <model>, just league <bot.py>: the Academy League's Bench and practice
-  Folders            just <folder> lists its recipes: server, client, ios, webclient, wiki, web, viewer, research
+  Folders            just <folder> lists its recipes: server, client, webclient, wiki, web, viewer, research
 
 EOF
 missing=""; for c in uv docker; do command -v "$c" >/dev/null || missing="$missing $c"; done

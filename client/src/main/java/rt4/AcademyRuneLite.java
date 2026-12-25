@@ -39,7 +39,7 @@ public final class AcademyRuneLite {
 
 	/** Every logic frame of the game thread: start once the login screen is up, then this frame's events. */
 	public static void frame() {
-		// academy: the game thread's queue and the hop run with or without RuneLite's layer (the iPhone client has none yet)
+		// academy: the game thread's queue and the hop run with or without RuneLite's layer
 		// only what was queued before this frame: work that queues more (a retry, a notification's own chat line) waits a frame
 		Runnable r;
 		for (int queued = clientThread.size(); queued > 0 && (r = clientThread.poll()) != null; queued--) {

@@ -26,7 +26,7 @@ the RL model's page, with the small JSON APIs they read. One Python file on the 
 | `/signup` | `/api/name`, `POST /api/signup` (an email is optional); without a signup token it gives the steps to create an account in the client |
 | `/account` | `POST /api/account/login`, `email`, `password`: log in with the game's name and password; the account's characters on every world (each with its delete), recovery email, two-factor (`qr.py` draws its key's code), the computers it is remembered on, password and account deletion |
 | `/forgot`, `/reset?token=`, `/confirm?token=` | `POST /api/account/forgot`, `link`, `reset`, `confirm`: a reset link by mail and the new password; an email's confirmation |
-| `/download` | four cards: Mac, Windows (`/api/downloads`: the zips the last ship placed with the client's build, each at the proxy's file of it; `/download/windows` and `/download/mac` send a visitor there), iPhone (the TestFlight link when `web.testflight` is set, else `/iphone`: building it with a Mac, `just ios phone`) and a world of your own (`just up`, `just aws up`, the repository when `web.repo` is set); each offered system's first-run steps, the visitor's own marked and open |
+| `/download` | four cards: Mac, Windows (`/api/downloads`: the zips the last ship placed with the client's build, each at the proxy's file of it; `/download/windows` and `/download/mac` send a visitor there), the browser (when `web.play` is set) and a world of your own (`just up`, `just aws up`, the repository when `web.repo` is set); each offered system's first-run steps, the visitor's own marked and open |
 | `/worlds` | `/api/worlds`: who plays each listed world (Normal, Express, Quest, Beta) by kind, from its `/api/world` `actors`, asked every 30 s; each world online, "updating, back shortly" (its update timer runs, or it is down while a ship restarts the worlds) or offline; and the host's current incidents |
 | `/credits` | `credits.json` here: the players whose reports were fixed, a name and one line each, an exploit without its details (`just bugs credit <n> "<line>"`, or `--exploit`) |
 | `/hiscores` | three boards, the URL holding the view. Skills: `/api/hiscores?world=&skill=&who=&page=&name=`, overall and each of the 25 skills, 25 a page, everyone together by default (`who=all`; humans, AI or game bots alone as options), each row with the shares of its XP gained with a model at the controls and with the player's own script (% AI / Bot). Richest (`?board=wealth`): the same table by wealth (`skill=Wealth`), with each row's % AI / Bot of all its XP. Speedruns (`?board=speedruns&quest=`): `/api/speedruns?quest=`, Quest's Standard boards, every quest's record or one quest's fastest runs |
@@ -111,7 +111,6 @@ web:
   repo: ""                      # the public repository
   repo_name: osrs-academy       # its name: the folder a clone makes, in the pages' commands
   writeup: ""                   # the research write-up
-  testflight: ""                # the iPhone build's TestFlight link
   contact: ""                   # how to reach the operator (mailto: or a URL): the privacy page's deletion button
   reel_player: ""               # a video URL for the home page; empty plays the site's own (static/reel/player.mp4)
   reel_research: ""             # the same for /bench (static/reel/research.mp4)

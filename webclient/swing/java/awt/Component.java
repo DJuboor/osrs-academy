@@ -18,7 +18,7 @@ import academy.awt.Host;
 import academy.awt.IntGraphics;
 
 /**
- * The phone's stand-in (../../../../ios/awt) with what Swing's panels add: sizes asked for, layout that goes stale, colours and
+ * The AWT written small (../../../awt) with what Swing's panels add: sizes asked for, layout that goes stale, colours and
  * fonts taken from the parent. The game's canvas still draws into the window's one pixel array; the panels are Screens' layers.
  */
 public abstract class Component implements ImageObserver {

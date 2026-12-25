@@ -12,7 +12,7 @@ Two short films of the game as it is played, to the game's own music.
 # '''[[Group Finder]].''' Teams for bosses, minigames and skilling, then [[Castle Wars]] and [[Stealing Creation]] with bots filling both teams.
 # '''Duel an RL champion.''' A person matched to a champion by the Group Finder's Duels tab, fighting it in the [[Duel Arena]].
 # '''Bosses beyond 2009.''' The [[Kalphite King]] in his lair, his wings changing stance and his orbs bursting round the player.
-# '''Your own AI co-pilot.''' A co-pilot fighting hill giants from the client's co-pilot tab, then the iPhone client.
+# '''Your own AI co-pilot.''' A co-pilot fighting hill giants from the client's co-pilot tab, then the game on a phone.
 
 == The research reel ==
 {{Video|reel/research.mp4|poster=reel/research-poster.jpg}}

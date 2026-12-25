@@ -352,16 +352,8 @@ public class AcademyUpdateTest {
 	}
 
 	@Test
-	public void aRefusedPhoneIsSentToTestFlightNotToARestart() {
-		boolean was = AcademyPhone.on;
-		try {
-			AcademyPhone.on = true;
-			assertEquals("Update required: get the new build in TestFlight", AcademyUpdate.refused("zander", "zander", 7));
-			AcademyPhone.on = false;
-			assertEquals("a client that stages no jar", "Update required: restart the game", AcademyUpdate.refused("zander", "zander", 7));
-		} finally {
-			AcademyPhone.on = was;
-		}
+	public void aClientThatStagesNoJarIsToldToRestart() {
+		assertEquals("Update required: restart the game", AcademyUpdate.refused("zander", "zander", 7));
 	}
 
 	@Test

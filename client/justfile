@@ -47,7 +47,7 @@ build: _jdk
     git show -s --format=%ct HEAD > src/main/resources/academy-stamp.txt   # the commit's time: a client stages only a newer stamp (AcademyUpdate.newer)
     icon=$(uv run -q --script ../deploy/config.py get client_icon); if [ -n "$icon" ]; then cp "$icon" src/main/resources/academy-icon.png; else : > src/main/resources/academy-icon.png; fi  # config's client_icon, the window's (AcademyBrand.icon); empty: the game's own
     uv run -q --script ../deploy/config.py get client_update_key > src/main/resources/academy-update-key-config.txt  # another server's update key (AcademyUpdate.loadKey); empty: the committed academy-update-key.txt
-    echo "${ACADEMY_LOGIN_MODULUS:-$(uv run -q --script ../deploy/config.py get login_modulus)}" > src/main/resources/academy-login-key.txt  # the worlds' login key's public half (AcademyLoginKey; ACADEMY_LOGIN_MODULUS: another config's, as ios/scripts/phone.sh passes the public worlds'); empty: 2009scape's
+    echo "${ACADEMY_LOGIN_MODULUS:-$(uv run -q --script ../deploy/config.py get login_modulus)}" > src/main/resources/academy-login-key.txt  # the worlds' login key's public half (AcademyLoginKey; ACADEMY_LOGIN_MODULUS: another config's); empty: 2009scape's
     jh="${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null || true)}"; ${jh:+env JAVA_HOME="$jh"} mvn -q -B -DskipTests package  # Lombok does not run on a JDK past 21 (Homebrew's default 23 failed the build)
     [ -z "${MAC_SIGN_ID:-}" ] || friends/mac/sign-jar.sh target/client-1.0.0.jar   # the notary service wants the jar's Mac libraries signed too
 
@@ -175,7 +175,7 @@ friends-zips:
     if [ "$(uname)" = Darwin ]; then # the icon and the signature are made with macOS's own tools
         jh="${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}"
         if [ -n "$icon" ]; then mkdir -p "$out/icon" && sips -z 1024 1024 "$icon" --out "$out/icon/1024.png" >/dev/null   # config's client_icon
-        else "$jh/bin/java" -Djava.awt.headless=true ../ios/tools/Icon.java "$out/icon" "$out/icon/1024.png"; fi # the phone app's star
+        else mkdir -p "$out/icon" && "$jh/bin/java" -Djava.awt.headless=true friends/Icon.java "$out/icon/1024.png"; fi # a gold star
         mkdir "$out/icon/AppIcon.iconset"
         for s in 16 32 128 256 512; do
             sips -z $s $s "$out/icon/1024.png" --out "$out/icon/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null

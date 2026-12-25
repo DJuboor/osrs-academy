@@ -64,7 +64,7 @@ at the title screen, which says so.
 | First run | SmartScreen's *Windows protected your PC*: More info, Run anyway. Smart App Control, where on, blocks it with no way past (players are told to leave it on: off is permanent) | *Apple could not verify...*: Done, then System Settings, Privacy & Security, Open Anyway. Notarized: one *downloaded from the internet* question |
 
 The address the zips dial is `deploy/config.py friends`: Express's, a public host's names when config.yaml has a
-`domain`, config.yaml's `friends:` keys over them; the phone's `just ios phone` builds on the same. No Windows `.exe`: an unsigned `.exe` meets the
+`domain`, config.yaml's `friends:` keys over them. No Windows `.exe`: an unsigned `.exe` meets the
 same SmartScreen screen as the `.bat` and more antivirus suspicion.
 
 ## Where things are
@@ -77,8 +77,8 @@ same SmartScreen screen as the `.bat` and more antivirus suspicion.
 | `friends/` | the players' bundle: `OSRS Academy.bat`, `mac/` (the app's launcher, `Info.plist`, `notarize.sh`), `README.txt` |
 | `testclient/` | the off-screen test client (`tc`) |
 
-The iPhone client is these same classes compiled for iOS: [`../ios/`](../ios/README.md). Its layout, touch rules and
-sheets are here (`rt4/AcademyPhone*.java`), on only when the phone's app sets `AcademyPhone.on`.
+The browser client is these same classes compiled to WebAssembly: [`../webclient/`](../webclient/README.md). A phone's layout,
+touch rules and sheets are here (`rt4/AcademyPhone*.java`), on only when the page finds a touch screen (`AcademyPhone.on`).
 
 ## config.json
 

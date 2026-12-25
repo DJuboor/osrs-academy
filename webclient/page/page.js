@@ -468,7 +468,7 @@ const MOUSE = { mousedown: 501, mouseup: 502, mousemove: 503, mouseenter: 504, m
 /** java.awt's key codes, where they are not the page's own keyCode. */
 const KEYS = { 13: 10, 46: 127, 45: 155, 91: 157, 93: 157, 186: 59, 187: 61, 188: 44, 189: 45, 190: 46, 191: 47, 192: 192, 219: 91, 220: 92, 221: 93, 222: 222 };
 
-/** A phone or a tablet: the client's touch layout (academy.web.Touch), with the iPhone app's strip of buttons, a keyboard
+/** A phone or a tablet: the client's touch layout (academy.web.Touch), with a strip of buttons, a keyboard
  * and a report sheet of the page's own. The game is at least 503 of its pixels high, as OSRS's phone app draws it. */
 const academyPhone = {
   on: matchMedia("(hover: none) and (pointer: coarse)").matches,
@@ -544,7 +544,7 @@ const academyPhone = {
     let again = 0;
     view?.addEventListener("resize", shift); view?.addEventListener("scroll", shift);
     keys.addEventListener("focus", shift); keys.addEventListener("blur", shift);
-    // the strip, as the iPhone app's: the keyboard, the chat, the plugins; the worlds and a report; the whole screen where a browser gives it
+    // the strip: the keyboard, the chat, the plugins; the worlds and a report; the whole screen where a browser gives it
     const strip = document.getElementById("strip"), stone = (name, d, place, press) => {
       const b = document.createElement("button");
       b.ariaLabel = name; b.style.cssText = place; b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';

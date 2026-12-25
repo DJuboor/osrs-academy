@@ -9,7 +9,7 @@ scripts need. Run from anywhere; it reads the repository's config.yaml, or the e
     config.py setup                       make config.yaml from the example; check the game cache is built
     config.py which <public|dev>          the path of the public host's config (config.aws.yaml) or the dev one (config.yaml):
                                           this tree's, else the main checkout's (a worktree has neither); fails when there is none
-    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, host_agent, viewer_unprivileged, services_env_copy, backup_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, client_linux, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, ios_app_id, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
+    config.py get <key>                   dev, dev_worlds, player_worlds, host_cron, host_agent, viewer_unprivileged, services_env_copy, backup_cron, game_feed_worlds, game_feed_channel, host, hosts, test_host, test_cpuset, data_dir, address, bind, owners, orb_url, downloads_url, releases_repo, brand, brand_file, client_icon, client_linux, wiki_port, wiki_url, viewer_port, web_port, worlds, backup_copy_to, backup_s3, reports_s3, login_modulus, client_signing_key, client_update_key, mac_sign_id, registry, build_host, rl_image, rl_runs_from, rl_wall_run, research
     config.py conf <world> [--db-user U --db-password X]   the world's server config: upstream's default.conf, values changed
                                           (--db-password -: the password read from stdin, off the command line)
     config.py env <world>                 the world's compose environment (ports, tick, heap, account home)
@@ -226,7 +226,6 @@ def load() -> dict:
         if c[k] and not re.fullmatch(r"s3://[a-z0-9][a-z0-9.-]+(/[\w./-]+)?", c[k]):
             raise SystemExit(f"config.yaml: {k} is s3://<bucket>/<prefix>, not {c[k]!r}")
     c["alerts"] = dict(c.get("alerts") or {})
-    c.setdefault("ios_app_id", "lab.rsacademy.client")
     c.setdefault("login_modulus", "")
     # the private key `just ship` signs the client jar with (friends' clients stage only a jar it signed: the client's
     # AcademyUpdate); on the machine that ships, never in the tree or on a host: `just client signing-key` makes it once
@@ -1073,7 +1072,7 @@ def web_config(c: dict) -> dict:
     """The website's config (web/serve.py): the worlds it lists (web.worlds; by default every public world the config
     names: Normal, Express, Questing and Beta) with their agent layers, the boards each keeps and its public /mcp where
     players' own AIs may play there, the world signups go to (the listed worlds' account home), and config.yaml's `web:` links and reels
-    (wiki_url, repo, writeup, testflight, contact, reel_player, reel_research: each a URL, empty until there is one; repo_name,
+    (wiki_url, repo, writeup, contact, reel_player, reel_research: each a URL, empty until there is one; repo_name,
     the repository's name, default osrs-academy).
     `web.research_dir` (the released models' files, default <data_dir>/web/research) goes by the services' environment."""
     w = c["web"]
@@ -1095,7 +1094,7 @@ def web_config(c: dict) -> dict:
         "site": f"https://{c['domain']}" if c["domain"] else f"http://{c['address']}:{w['port']}",  # where a mailed link leads
         "mail": mail_config(c),
         "links": {"wiki": wiki, "mcp": f"{wiki}/w/{MCP_PAGE}", "repo": w.get("repo", ""), "discord": w.get("discord", ""), "writeup": w.get("writeup", ""),
-                  "testflight": w.get("testflight", ""), "contact": w.get("contact", ""),
+                  "contact": w.get("contact", ""),
                   "play": play_origin(c) + "/" if w.get("play") and c["domain"] else ""},  # the browser client; the pages have no word of it without one
         "reels": {"player": w.get("reel_player", ""), "research": w.get("reel_research", "")},
         "repo_name": w.get("repo_name", "osrs-academy"),  # the public repository's name: the folder a clone makes
@@ -1161,7 +1160,7 @@ def get(c: dict, key: str) -> str:
         return "" if c.get("services_env_copy") is False else "true"
     if key == "backup_cron":  # the nightly backup's crontab time: backup_at, "HH:MM" in the host's own time, else 04:30
         return backup_cron(c)
-    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "ios_app_id", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
+    if key not in ("host", "test_host", "test_cpuset", "data_dir", "address", "bind", "orb_url", "backup_copy_to", "backup_s3", "reports_s3", "login_modulus", "client_signing_key", "client_update_key", "mac_sign_id", "domain", "registry", "build_host", "rl_runs_from", "rl_wall_run"):
         raise SystemExit(f"config.py get: no key {key!r}")
     return str(c[key])
 

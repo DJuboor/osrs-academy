@@ -1,7 +1,7 @@
 # research
 
 The research half of the repository: what studies and plays the game rather than hosts it. The server half (the
-repository root: server, client, iPhone, wiki, website, deploy) runs and hosts the game without anything here; it runs
+repository root: server, client, browser client, wiki, website, deploy) runs and hosts the game without anything here; it runs
 what it uses of this half as images published from it.
 
 | Folder | What | Needs |

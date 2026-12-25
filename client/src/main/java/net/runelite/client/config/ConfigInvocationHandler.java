@@ -177,7 +177,7 @@ class ConfigInvocationHandler implements InvocationHandler
 
 	static Object callDefaultMethod(Object proxy, Method method, Object[] args) throws Throwable
 	{
-		Method twin = AcademyConfigs.defaultOf(proxy, method); // academy: the iPhone build's implementation carries the default's body
+		Method twin = AcademyConfigs.defaultOf(proxy, method); // academy: the browser build's implementation carries the default's body
 		if (twin != null)
 		{
 			return AcademyConfigs.callDefault(twin, proxy, args);
