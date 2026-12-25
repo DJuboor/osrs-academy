@@ -1401,6 +1401,20 @@ public final class SoftwareModel extends Model {
 		this.boundsValid = false;
 	}
 
+	/** academy: how far the model goes from its middle when turned by [angle]: least x, most x, least z, most z, into [reach]. */
+	void reach(int angle, int[] reach) {
+		int sin = MathUtils.sin[angle], cos = MathUtils.cos[angle];
+		java.util.Arrays.fill(reach, 0);
+		for (int i = 0; i < this.vertexCount; i++) {
+			int x = this.vertexZ[i] * sin + this.vertexX[i] * cos >> 16;
+			int z = this.vertexZ[i] * cos - this.vertexX[i] * sin >> 16;
+			reach[0] = Math.min(reach[0], x);
+			reach[1] = Math.max(reach[1], x);
+			reach[2] = Math.min(reach[2], z);
+			reach[3] = Math.max(reach[3], z);
+		}
+	}
+
 	@OriginalMember(owner = "client!w", name = "b", descriptor = "(I)V")
 	@Override
 	public void rotateY(@OriginalArg(0) int angle) {

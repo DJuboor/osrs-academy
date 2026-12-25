@@ -1449,6 +1449,15 @@ public class SceneGraph {
 
 	@OriginalMember(owner = "client!dg", name = "a", descriptor = "(IIIIILclient!th;IJZ)Z")
 	public static boolean add(@OriginalArg(0) int level, @OriginalArg(1) int xFine, @OriginalArg(2) int yFine, @OriginalArg(3) int zFine, @OriginalArg(4) int radius, @OriginalArg(5) Entity entity, @OriginalArg(6) int orientation, @OriginalArg(7) long key, @OriginalArg(8) boolean extendWithOrientation) {
+		return add(level, xFine, yFine, zFine, radius, entity, orientation, key, extendWithOrientation, null);
+	}
+
+	/**
+	 * academy: [reach] is how far the entity's model goes from its middle (least x, most x, least y, most y), null for no more than
+	 * its radius. A wing past the entity's own tiles was cut off by the wall behind it, whose tile was drawn after: the span takes
+	 * in up to two tiles more on each side, but none on a side that faces the camera, so a wall in front stays in front.
+	 */
+	static boolean add(int level, int xFine, int yFine, int zFine, int radius, Entity entity, int orientation, long key, boolean extendWithOrientation, int[] reach) {
 		if (entity == null) {
 			return true;
 		}
@@ -1474,7 +1483,34 @@ public class SceneGraph {
 		yMin /= 128;
 		xMax /= 128;
 		yMax /= 128;
+		if (reach != null) {
+			int camX = Camera.renderX >> 7, camY = Camera.renderY >> 7;
+			int x0 = camX < xMin ? xMin : Math.max(Math.max(0, xMin - 2), Math.min(xMin, xFine + reach[0] >> 7));
+			int x1 = camX > xMax ? xMax : Math.min(Math.min(width - 1, xMax + 2), Math.max(xMax, xFine + reach[1] >> 7));
+			int y0 = camY < yMin ? yMin : Math.max(Math.max(0, yMin - 2), Math.min(yMin, yFine + reach[2] >> 7));
+			int y1 = camY > yMax ? yMax : Math.min(Math.min(length - 1, yMax + 2), Math.max(yMax, yFine + reach[3] >> 7));
+			if (hasRoom(level, x0, y0, x1, y1)
+				&& addSceneryEntity(level, x0, y0, x1 + 1 - x0, y1 + 1 - y0, xFine, yFine, zFine, entity, orientation, true, key)) {
+				return true;
+			}
+		}
 		return addSceneryEntity(level, xMin, yMin, xMax + 1 - xMin, yMax - yMin + 1, xFine, yFine, zFine, entity, orientation, true, key);
+	}
+
+	/** academy: whether one more on each of these tiles leaves two places on it: a full tile draws nothing more, a player neither. */
+	private static boolean hasRoom(int level, int x0, int y0, int x1, int y1) {
+		if (x0 < 0 || y0 < 0 || x1 >= width || y1 >= length) {
+			return false;
+		}
+		for (int x = x0; x <= x1; x++) {
+			for (int y = y0; y <= y1; y++) {
+				Tile tile = tiles[level][x][y];
+				if (tile != null && tile.sceneryLen + 3 > tile.scenery.length) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	@OriginalMember(owner = "client!dg", name = "a", descriptor = "(IIIIIILclient!mj;)V")
