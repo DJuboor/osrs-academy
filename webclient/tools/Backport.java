@@ -16,11 +16,10 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
 /**
- * The client's classes for a runtime with Android 12's class library: a call to a JDK method that library lacks becomes
- * a call to its stand-in in academy.awt.Compat (the receiver as the first argument). Every other call to a java.* or
- * javax.* method is looked up in the runtime (its jar, the AWT stand-in, the libraries): one that is not there would
- * end the game's thread on the phone when it is reached (the special attack orb's Color.HSBtoRGB did), so it fails the
- * build here, unless it is in the code named in UNPORTED. Backport in.jar out.jar runtime-classpath
+ * The client's classes for a runtime with a small class library (MobiVM's): a call to a JDK method that library lacks
+ * becomes a call to its stand-in in academy.awt.Compat (the receiver as the first argument). Every other call to a
+ * java.* or javax.* method is looked up in the runtime (its jar, awt/ and swing/, the libraries): one that is not there
+ * would end the game's thread when it is reached (the special attack orb's Color.HSBtoRGB did), so it fails the build here, unless it is in the code named in UNPORTED. Backport in.jar out.jar runtime-classpath
  */
 public final class Backport {
 	private static final String COMPAT = "academy/awt/Compat";
@@ -42,9 +41,9 @@ public final class Backport {
 
 	/**
 	 * Class name prefixes whose missing calls are known and not reached (listed in target/unported.txt, not refused):
-	 * the look RuneLite gives Swing (FlatLaf's, which the phone never sets up) and the test driver's desktop window
+	 * the look RuneLite gives Swing (FlatLaf's, which the page never sets up) and the test driver's desktop window
 	 * commands (wclick, wshot), the method handle a config default is called with on the desktop (AcademyConfigs: not here),
-	 * and the desktop client's restart into an update it downloaded (AcademyRelaunch: the phone's app comes from its store).
+	 * and the desktop client's restart into an update it downloaded (AcademyRelaunch: a page is its newest build at each load).
 	 */
 	private static final String[] UNPORTED = {"net/runelite/client/ui/laf/", "net/runelite/client/config/ConfigInvocationHandler", "rt4/AcademyDriver", "rt4/AcademyRelaunch", "rt4/AcademyTakeover"};
 	private static final String CONFIG = "net/runelite/client/config/Config", CONFIGS = "net/runelite/client/config/AcademyConfigs";

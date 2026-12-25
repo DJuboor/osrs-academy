@@ -22,7 +22,7 @@ just webclient place              # onto a public host, at https://play.<domain>
 | | |
 |---|---|
 | `src/academy/web/` | the page's side of the client: `Main` (screen, input, start), `Wire` (the game port over a WebSocket), `Store` (files kept in the browser), `Page` (text, sound, clipboard), `Touch` (fingers as the mouse), `Compat` (JDK calls TeaVM lacks) |
-| `awt/` | the desktop's AWT, written small, with the RuneScape fonts' pictures (`tools/FontAtlas.java`); `tools/Stubs.java` writes the rest the client names to do nothing |
+| `awt/` | the desktop's AWT, written small, with the RuneScape fonts' pictures (`tools/FontAtlas.java`) |
 | `swing/` | the side panel's Swing and AWT, drawn in software: layouts, text, menus, dialogs, tips |
 | `jre/` | JDK classes TeaVM lacks, written small; JOGL's `GL2` for the client's HD, with `Peers` freeing what the garbage collector finds |
 | `page/` | the page and its script; `gl.js` is the client's fixed-function OpenGL on WebGL 2 (a shader made for each combination of states) |
