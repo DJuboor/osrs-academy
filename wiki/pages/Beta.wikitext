@@ -1,10 +1,10 @@
-{{Academy note|Beta, this game's test world: what it is, how to help test new work there, and what it records.}}
-'''Beta''' is world 4 ("Beta (recorded)" in the [[Game client#World hopper|world hopper]]). It runs the newest build of the game with Express's rates, bots and minigames, and restarts with every update. You log in with your usual account and play a Beta character of your own, so nothing done there touches your Express character. The first time you log in there, your Beta character starts as a copy of your Express one (levels, gear, backpack, bank and quests) in Lumbridge, with no Tutorial Island; from then on it is its own. See [[Worlds]].
+'''Beta''' is the world where new work is tried first, and anyone may help test it. It is world 4 ("Beta (recorded)" in the [[Game client#World hopper|world hopper]]). It runs the newest build of the game at Express's rates, without the bots that skill, trade and fill minigames elsewhere, and restarts with every update. You log in with your usual account and play a Beta character of your own, so nothing done there touches your Express character. The first time you log in there, your Beta character starts as a copy of your Express one (levels, gear, backpack, bank and quests) in Lumbridge, with no Tutorial Island; from then on it is its own. See [[Worlds]].
 
-On Beta anyone can take a test: look at something new, check that a fix works, or try to make a reported bug happen again. Each test is a step-by-step check, and your result goes straight to the developer.
+On Beta anyone can take a test: look at something new, check that a fix works, or try to make a reported bug happen again. Each test is a step-by-step check, and your result goes straight to the people who build the game.
+<!--also: Beta world; Test world; Testing; Tester; Help test; Beta testing-->
 
 == The Tests window ==
-The Tests window opens when you log in to Beta; the '''Tests''' orb left of the XP button, or ::tests, opens it again (a yellow arrow points at the orb until you first click it). It has three tabs, each with its count:
+The Tests window opens when you log in to Beta; the '''Tests''' orb left of the XP button, opens it again (a yellow arrow points at the orb until you first click it). It has three tabs, each with its count:
 * '''Check''': new work that needs someone to look at it, grouped by area. A test shows in red while it waits to be checked and in grey after a failed check, until a fix ships.
 * '''Verify a fix''': a reported problem whose fix has just shipped.
 * '''Help reproduce''': bug reports nobody has yet made happen again.
@@ -23,4 +23,4 @@ The world list and the login line say so: tests and reports on Beta are recorded
 
 What goes with a result or report: your notes, a screenshot, the state your character was set up in and its state at that moment, and your actions as steps that can be replayed. The client's screens and log, your messages, chat and path are kept privately for 30 days to help fix the problem and are never posted.
 
-[[Category:Academy pages]]
+[[Category:Academy pages]] [[Category:Playing here]]

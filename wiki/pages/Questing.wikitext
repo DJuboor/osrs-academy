@@ -1,5 +1,5 @@
-{{Academy note|Quest speedruns on this game's Quest world, modelled on Old School RuneScape's quest speedrunning. 2009's RuneScape had nothing like it.}}
 '''Questing''' is timed quest speedrunning on the Quest world (world 3, "Quest Speedruns" in the [[Game client#World hopper|world hopper]]). You log in with your usual account and play a character of your own there; it runs Express's rates, but no quest is done for you, and no bots walk the world, so every runner meets the same spawns and shops. What you earn there are Questing Points, spent in the reward shop on cosmetics that reach your characters on the other worlds too. See [[Worlds]].
+<!--also: Speedrun; Speedruns; Speedrunning; Quest speedrun; Quest world; Questing world; Questing points; Speedrun world-->
 
 == The world's rules ==
 The Quest world plays by Old School RuneScape's speedrunning worlds' rules, so every runner meets the same world:
@@ -84,4 +84,4 @@ Bought on another world, a reward goes in your backpack. Bought on the Quest wor
 == Bug reports ==
 A bug report filed on the Quest world carries your run: the quest, kit, time and the guide step you were on, so a problem with a run or its guide can be found.
 
-[[Category:Academy pages]] [[Category:Minigames]]
+[[Category:Academy pages]] [[Category:Minigames]] [[Category:Playing here]]

@@ -1,5 +1,5 @@
-{{Academy note|Your first hours, written from this world's engine<!--worlds-->, its world presets and its market. Express (the main world) and Normal (2009's rates) start very differently, so each has its own plan below; read the one for the world you play. Numbers marked "here" are this world's; the rest are worked out from the presets as the footnotes say.<!--/worlds--><!--one-world--> and its market.<!--/one-world-->}}
-This guide takes a new character from [[Tutorial Island]] to the point where every skill and every money method is open: what to choose on the island, what to do in the first hour<!--worlds--> on each world<!--/worlds-->, the first gear, the first money, and what this game does differently from the RuneScape you remember.
+This guide takes a new character from [[Tutorial Island]] to the point where every skill and every money method is open: what to choose on the island, what to do in the first hour<!--worlds--> on each world<!--/worlds-->, the first gear, the first money, and what this game does differently from the RuneScape you remember.<!--worlds--> Express and Normal start very differently, so each has its own plan: read the one for the world you play.<!--/worlds--> Not in the game yet? See [[Ways to play]].
+<!--also: Getting started; Get started; Beginner guide; Beginners guide; Starting out; Start here; How to start; What to do first; What should I do first; New player; New players; Noob guide; Starter guide; First steps; Tips; Tutorial-->
 
 <!--worlds-->== The two worlds in one table ==<!--/worlds--><!--one-world-->== This world in one table ==<!--/one-world-->
 <!--worlds-->Your account logs in to every world; [[Worlds|Express]] is where your main character lives.<!--/worlds-->
@@ -39,7 +39,7 @@ The island teaches the controls in a set order; until it is finished no skill bu
 * '''25 coins''' in your bank<!--one-world-->, and {{World|starting_coins}} more as you arrive<!--/one-world-->.
 
 === The ironman choice ===
-Before you leave, the tutor asks whether you would like to be an Iron Man. '''I'd like to be an Iron Man''' offers '''Iron Man''', '''Hardcore Iron Man (one life)''' (a death makes you an ordinary ironman), '''Ultimate Iron Man (no bank)''' or '''Group Iron Man (2 to 5 players)''' (a group of ironmen who trade and share a storage among themselves: one starts it and invites the others by name, who accept with the tutor; see [[Ironman#Group Iron Man|Group Iron Man]]); '''No Iron Man''' keeps an ordinary character. You can change your pick until you leave the island. An ironman cannot trade, use the Grand Exchange or pick up other players' drops, so everything comes from your own gathering, drops and shops (see [[Ironman]]).
+Before you leave, the tutor asks whether you would like to be an Iron Man. '''I'd like to be an Iron Man''' offers '''Iron Man''', '''Hardcore Iron Man (one life)''' (a death makes you an ordinary ironman), '''Ultimate Iron Man (no bank)''' or '''Group Iron Man (2 to 5 players)''' (friends who trade and share a storage among themselves: see [[Group Ironman]]); '''No Iron Man''' keeps an ordinary character. You can change your pick until you leave the island. An ironman cannot trade, use the Grand Exchange or pick up other players' drops, so everything comes from your own gathering, drops and shops (see [[Ironman]]).
 * '''This is the only chance.''' Nobody makes you an ironman later. A mode can be stepped down or given up afterwards (Hans, or the Lumbridge Guide), and a mode given up is gone for good.
 <!--worlds-->* An ironman on Express gives up the exchange and the bots' buying, which is most of Express's money (see [[Money making guide]]): pick it for the challenge, not for speed.<!--/worlds-->
 
@@ -91,7 +91,8 @@ Weapons and armour by the level they need. A scimitar is the best melee weapon f
 * '''Prices''' are <!--worlds-->each world's live exchange figures; on Normal the bots sell at the same 1.25 times the guide but buy nothing back.<!--/worlds--><!--one-world-->the exchange's live figures: the bots sell at 1.25 times the guide and buy back at {{World|ge_bot_bid}} of it.<!--/one-world-->
 
 == What's different from the RuneScape you remember ==
-* <!--worlds-->'''Conveniences on every world'''<!--/worlds--><!--one-world-->'''Conveniences'''<!--/one-world-->: the [[Toolbelt]]; containers bought with Slayer or skilling points ([[Rune pouch]], [[Herb sack]], [[Seed box]], [[Mining bag]], [[Bonecrusher]], [[Charm collector]], [[Looting bag]]); the Gold accumulator; [[Bank presets]]; [[Rich pickings]] on skilling tasks; a [[Skilling master's satchel]] that banks your task's resources as you gather.
+[[What is different here]] is the full list. The ones you meet first:
+* <!--worlds-->'''Conveniences on every world'''<!--/worlds--><!--one-world-->'''Conveniences'''<!--/one-world-->: the [[Toolbelt]]; six [[Bank#Bank presets|bank presets]]; containers bought with Slayer or skilling points ([[Rune pouch]], [[Herb sack]], [[Seed box]], [[Mining bag]], [[Bonecrusher]], [[Charm collector]], [[Looting bag]]); the Gold accumulator; [[Rich pickings]] on skilling tasks; a [[Skilling master's satchel]] that banks your task's resources as you gather.
 * '''Skillcapes do more''': every cape has OSRS's Boost and, where its place exists, its OSRS function (the Defence cape's ring of life, the Magic cape's spellbook swap, the Cooking cape's no-burn), and an extra effect of this world's own. See [[Skillcape]] and [[Max cape]].
 * '''Every quest of 2009 is here''', with step guides the quest helper follows<!--worlds-->; Express has them done for you, the [[Questing|Quest world]] times them as speedruns<!--/worlds-->.
 * '''Death''': you keep your 3 most valuable items (4 with Protect Item), and skillcapes, defenders, slayer helmets and the masters' rewards are always kept outside player-versus-player; the rest wait in a [[gravestone]] for at least 2 minutes. The [[Wilderness]] keeps 2009's rules: no gravestone, and what you drop is your killer's.
@@ -105,4 +106,4 @@ Weapons and armour by the level they need. A scimitar is the best melee weapon f
 * '''Stay out of the [[Wilderness]]''' until you mean to fight players: north of the ditch above Varrock and Edgeville, anyone may attack you, and dying there leaves no gravestone.
 * '''Know the [[Rules]]''', and use Report Abuse under the chat box on anyone who breaks them.
 
-[[Category:Academy pages]] [[Category:Guides]]
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Playing here]]
