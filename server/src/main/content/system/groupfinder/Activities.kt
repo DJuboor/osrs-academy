@@ -87,7 +87,8 @@ object Activities {
         Activity("gop", "Great Orb Project", SKILLING, 2, 6, icon("Runecrafting"), taught = true, at = Location(3109, 3159, 0)),
         Activity("tb", "Trouble Brewing", SKILLING, 2, 5, icon("Cooking"), listOf(Need(quest = Quests.CABIN_FEVER), Need(skill("Cooking"), 40)), taught = true,
             bots = { platform.bots.minigames.troublebrewing.TroubleBrewingBots }, at = content.minigame.troublebrewing.TroubleBrewing.LOBBY),
-        Activity("trawler", "Fishing Trawler", SKILLING, 2, 8, icon("Fishing"), listOf(Need(skill("Fishing"), 15)), taught = true, at = Location(2676, 3170, 0)),
+        Activity("trawler", "Fishing Trawler", SKILLING, 2, 8, icon("Fishing"), listOf(Need(skill("Fishing"), 15)), taught = true,
+            bots = { platform.bots.minigames.fishingtrawler.FishingTrawlerBots }, at = Location(2676, 3170, 0)),
         Activity("afu", "All Fired Up", SKILLING, 2, 14, icon("Firemaking"), listOf(Need(quest = Quests.ALL_FIRED_UP)), taught = true),
         Activity("tt", "Temple Trekking", SKILLING, 1, 3, icon("Agility"), taught = true),
 

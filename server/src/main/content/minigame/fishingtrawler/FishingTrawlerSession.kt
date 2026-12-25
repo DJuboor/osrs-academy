@@ -94,7 +94,7 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
 
     class SwapBoatPulse(val playerList: ArrayList<Player>,val newRegion: DynamicRegion) : Pulse(3){
         override fun pulse(): Boolean {
-            val session: FishingTrawlerSession? = playerList[0].getAttribute("ft-session",null)
+            val session = playerList.firstOrNull()?.getAttribute<FishingTrawlerSession?>("ft-session",null)
             session ?: return true
             session.region = newRegion
             session.base = newRegion.baseLocation
@@ -148,11 +148,13 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
 
             if(session.timeLeft <= 0){
                 session.isActive = false
+                // the catch is the people's: a scripted helper takes no share
+                val sharers = session.players.count { !it.isArtificial }.coerceAtLeast(1)
                 for(player in session.players){
                     player.interfaceManager.closeOverlay()
                     player.properties.teleportLocation = Location.create(2666, 3162, 0)
                     player.incrementAttribute("/save:$STATS_BASE:$FISHING_TRAWLER_GAMES_WON")
-                    val rolls = ceil(session.fishAmount / session.players.size.toDouble()).toInt()
+                    val rolls = ceil(session.fishAmount / sharers.toDouble()).toInt()
                     player.removeAttribute("ft-session")
                     player.setAttribute("/save:ft-rolls", rolls)
                     clearLogoutListener(player, "ft-logout")
@@ -259,6 +261,9 @@ class FishingTrawlerSession(val activity: FishingTrawlerActivity? = null) : MapA
     fun getLeakingHoles(): Int{
         return maxHoles - hole_locations.size
     }
+
+    /** The holes letting water in now. */
+    fun leaks(): List<Scenery> = HOLE_X_COORDS.flatMap { x -> listOf(HOLE_SOUTH_Y, HOLE_NORTH_Y).mapNotNull { y -> getScenery(base.transform(x, y, 0)) } }.filter { it.id == LEAKING_ID }
 
     fun repairHole(player: Player,obj: Scenery){
         if(player.inventory.remove(Item(Items.SWAMP_PASTE_1941))){
