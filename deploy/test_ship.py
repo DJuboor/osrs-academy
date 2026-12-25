@@ -177,12 +177,16 @@ def test_a_dev_ship_touches_the_dev_world_alone(ship):
     assert code == 0 and calls[2:] == ["stack.sh standby dev", "stack.sh handover dev", "bootcheck.sh dev"], out
 
 
-@pytest.mark.parametrize("path,checked", [("Seats.kt", False), ("README.md", False), ("Team.kt", True), ("Newcomer.kt", True)])
+RL, BENCH = "server/src/main/platform/rl", "research/rl/league/bench"
+
+
+@pytest.mark.parametrize("path,checked", [(f"{RL}/Seats.kt", False), (f"{RL}/README.md", False), (f"{RL}/Team.kt", True), (f"{RL}/Newcomer.kt", True),
+                                          (f"{BENCH}/accepted.json", False), (f"{BENCH}/zuk/tests/panel/baseline.py", True), (f"{BENCH}/zuk/environment/practice/seeds.json", True)])
 def test_only_what_a_bench_fight_reads_starts_the_parity_check(ship, tmp_path, path, checked):
-    # Given a commit since the last ship that changes one file of the RL platform
+    # Given a commit since the last ship that changes one file of the RL platform or the Bench
     here = tmp_path / "here"
-    (here / "server/src/main/platform/rl").mkdir(parents=True)
-    (here / "server/src/main/platform/rl" / path).write_text("changed\n")
+    (here / path).parent.mkdir(parents=True)
+    (here / path).write_text("changed\n")
     (here / "deploy/ship/parity.sh").write_text(f"#!/bin/sh\necho parity $* >> {tmp_path}/calls\n")
     (here / "deploy/ship/parity.sh").chmod(0o755)
     git(here, "add", "."), git(here, "commit", "-q", "-m", "a change")
