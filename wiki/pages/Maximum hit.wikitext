@@ -1,4 +1,4 @@
-{{Academy note|The formulas this world's engine uses for whether a swing lands and how hard it can hit, for melee, ranged and magic, with worked examples. They follow the Old School formulas closely for melee, but Void Knight, Dharok's and magic damage work differently here.}}
+{{Academy note|The formulas this world uses for whether a swing lands and how hard it can hit, for melee, ranged and magic, with worked examples. They follow the Old School formulas closely for melee, but Void Knight, Dharok's and magic damage work differently here.}}
 The '''maximum hit''' is the most damage one attack can do. Every attack in this world is two rolls:
 
 # '''Does it land?''' Your attack roll against the target's defence roll gives a hit chance (below).

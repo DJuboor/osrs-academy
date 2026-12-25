@@ -1,4 +1,3 @@
-{{Academy note|November 2011's Polypore Dungeon, as January 2012's RuneScape Wiki gave it: its map, creatures, items and animations come from the game's own January 2012 cache.}}
 '''Polypore Dungeon''' is a [[Slayer]] dungeon of four floors under a small island in the [[River Salve]], between the [[Mage Training Arena]] and [[Morytania]]. A [[Ramokee Skinweaver]] made it, and its fungal creatures, out of the local fungi. Its creatures are hard to hurt with melee or ranged and weak to magic, so it is a mage's dungeon.
 
 == Getting there ==
@@ -41,6 +40,6 @@ None attacks on sight, all are immune to poison, and melee and arrows barely hur
 * '''[[Fungal flake|Fungal]]''', '''[[Grifolic flake|grifolic]]''' and '''[[Ganodermic flake|ganodermic flakes]]''': sewn onto the Merchant's webs they make the [[fungal armour|fungal]], [[grifolic armour|grifolic]] and [[ganodermic armour]], magic armour that wears out in combat.
 * '''[[Polypore spore]]s''': 3,000 of them grown on a [[polypore stick]] (from the ganodermic beasts) with 80 [[Farming]] make the [[polypore staff]].
 * '''[[Gorajian mushroom]]s''' heal when eaten; '''[[accursed ashes]]''' (every fungal mage drops them) are scattered for [[Prayer]].
-* Seeds, herbs, runes, and from the beasts the [[rare drop table]].
+* Seeds, herbs, runes, and from the beasts the rare drop table.
 * Gold, green, crimson and blue [[charms]], at the rates the wiki's charm log gives each creature.
 * [[Starved ancient effigy|Starved ancient effigies]] (see [[Ancient effigies]]), rarely, from every creature but the fungal rodent; and from the ganodermic beasts [[fellstalk]] seeds and, very rarely, a [[court summons]] for [[Court Cases]].

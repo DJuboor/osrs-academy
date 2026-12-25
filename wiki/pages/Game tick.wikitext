@@ -1,4 +1,4 @@
-{{Academy note|The game tick as this world's engine counts it. A tick is {{World|seconds|1}} s on this world ({{World|tick_ms}} ms); RuneScape in 2009 used 0.6 s. Every number on this page is in ticks, so it holds on every world.}}
+{{Academy note|A tick is {{World|seconds|1}} s on this world ({{World|tick_ms}} ms); RuneScape in 2009 used 0.6 s. Every number on this page is in ticks, so it holds on every world.}}
 A '''game tick''' is the game's unit of time. The server handles everything once a tick: the clicks it received since the last tick, every player's and monster's movement, attacks and hits, and every timer. Nothing in the game happens between two ticks, so two things done in the same tick happen at the same moment.
 
 == What counts in ticks ==

@@ -93,6 +93,6 @@ The [[Grand Exchange]]'s own stock of these costs well over their value, so it p
 The blowpipe, the trident and the helm hit monsters with venom 1 time in 4. With a charged helm, every hit with them envenoms a monster; with other weapons the helm envenoms 1 hit in 6 (1 in 2 with poisoned weapons or ammo). The fangs, the visage, an empty blowpipe and an uncharged helm each dismantle into 20,000 scales.
 
 == Venom ==
-Venom hits 6 every 18 seconds and 2 more each time, up to 20. Anti-venom cures it. An antipoison drunk while you are envenomed also ends it. A charged serpentine helm stops it landing.
+[[Venom]] hits 6 every 30 ticks ({{World|duration|30}}) and 2 more each time, up to 20. Anti-venom cures it. An antipoison drunk while you are envenomed also ends it. A charged serpentine helm stops it landing.
 
 [[Category:Academy pages]] [[Category:Bosses]]

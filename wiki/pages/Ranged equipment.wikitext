@@ -1,4 +1,4 @@
-{{Academy note|Bows, crossbows, ammunition, thrown weapons and ranged armour in this world, from the game's item data and its ranged weapon table (which ammunition each weapon fires). The strongest of each are on [[Weapons/Highest bonuses]] and [[Armour/Highest bonuses]].}}
+{{Academy note|Bows, crossbows, ammunition, thrown weapons and ranged armour in this world, with the ammunition each weapon fires. The strongest of each are on [[Weapons/Highest bonuses]] and [[Armour/Highest bonuses]].}}
 Ranged damage splits in two: the '''weapon''' gives Ranged attack (accuracy) and speed; the '''ammunition''' gives Ranged strength (max hit). A better bow lands more often and fires better arrows, but the arrows decide how hard you hit. Thrown weapons and the crystal bow carry both themselves.
 
 == How to use it ==
@@ -11,7 +11,7 @@ Ranged damage splits in two: the '''weapon''' gives Ranged attack (accuracy) and
 == Bows ==
 Shortbows and longbows of a wood have the same Ranged attack; the shortbow fires every 4 ticks, the longbow every 6. The shortbow is the better weapon for damage over time.
 {{Gear table|ranged weapon|Shortbow|Oak shortbow|Willow shortbow|Maple shortbow|Yew shortbow|Magic shortbow|Longbow|Yew longbow|Magic longbow|Dark bow}}
-Best arrows each bow fires, from the ranged weapon table:
+The best arrows each bow fires:
 {| class="wikitable"
 ! Bow !! Best metal arrow
 |-
@@ -34,12 +34,13 @@ Yew and magic bows are members-only in this world; the best free-to-play bow is 
 Rune and dragon arrows are members-only here.
 
 == Crossbows and bolts ==
-{{Gear table|ranged weapon|Bronze crossbow|Iron crossbow|Steel crossbow|Mith crossbow|Adamant crossbow|Rune crossbow|Karil's crossbow}}
-{{Gear table|ammunition|Bronze bolts|Iron bolts|Steel bolts|Mithril bolts|Adamant bolts|Rune bolts|Broad-tipped bolts}}
-Each crossbow fires bolts up to its own metal (an adamant crossbow fires bronze to adamant bolts, and some enchanted gem bolts); only the rune crossbow fires rune and dragonstone bolts. The [[Nex|zaryte crossbow]] fires all of these and [[dragon bolts]] too. Karil's crossbow fires only bolt racks. Metal crossbows fire every 6 ticks, slower than a shortbow, but bolts carry far more Ranged strength than arrows. Every metal crossbow is members-only; free-to-play has the plain Crossbow and the Phoenix crossbow, which fire bronze bolts.
+{{Gear table|ranged weapon|Bronze crossbow|Iron crossbow|Steel crossbow|Mith crossbow|Adamant crossbow|Rune crossbow|Karil's crossbow|Chaotic crossbow|Zaryte crossbow}}
+{{Gear table|ammunition|Bronze bolts|Iron bolts|Steel bolts|Mithril bolts|Adamant bolts|Rune bolts|Broad-tipped bolts|Dragon bolts}}
+Each crossbow fires bolts up to its own metal (an adamant crossbow fires bronze to adamant bolts, and some enchanted gem bolts); only the rune crossbow fires rune and dragonstone bolts. The [[zaryte crossbow]], from [[Nex]], fires all of these and [[dragon bolts]] too. Karil's crossbow fires only bolt racks. Metal crossbows fire every 6 ticks, slower than a shortbow, but bolts carry far more Ranged strength than arrows. Every metal crossbow is members-only; free-to-play has the plain Crossbow and the Phoenix crossbow, which fire bronze bolts.
 
 == Thrown weapons ==
 {{Gear table|ranged weapon|Bronze dart|Rune dart|Dragon dart|Bronze knife|Adamant knife|Rune knife|Rune thrownaxe|Toktz-xil-ul}}
+The [[toxic blowpipe]], from [[Zulrah]], fires darts loaded into it, faster than any bow, and can envenom what it hits.
 Darts and knives fire every 3 ticks (2 on Rapid), throwing axes 5, javelins 6. Every metal dart, knife, throwing axe and javelin is members-only in this world.
 
 == Armour ==

@@ -89,6 +89,9 @@ Every antipoison cures the poison at once and then makes you immune for a while.
 | Lunar spells Cure Me, Cure Other, Cure Group || cures, no immunity
 |}
 
+== Venom ==
+[[Venom]], from [[Zulrah]] and the weapons made from its drops, is stronger than any poison and grows with each hit.
+
 == Disease ==
 Disease is a separate effect, also every 30 ticks: each time it does 1 to 4 damage and lowers a random skill by the same amount, 25 times. Sanfew serum cures it.
 

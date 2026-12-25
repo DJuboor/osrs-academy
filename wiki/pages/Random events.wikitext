@@ -1,2 +1,35 @@
-{{Academy note|A random event is not a quest. It interrupts what the player was doing and usually teleports them somewhere; finish it to be returned where they were.<!--ai--> observe shows the active one.<!--/ai-->}}
+'''Random events''' are the strangers and small puzzles that interrupt you while you play. Most give a small reward if you deal with them.
+
+Random events are '''{{World|random_events}}''' in this world. Where they are off, you can still have them: open All Settings (type /settings) and switch on '''Random events''' under Controls. Your choice is kept, and changes nothing for anyone else.
+
+== How they come ==
+* One can come every 3,000 to 9,000 [[game tick]]s ({{World|duration|3000}} to {{World|duration|9000}} here). None comes near a bank, in a quest's own places or in areas that keep them out.
+* If you have just been training, about one time in three it is one that belongs to that skill, where the skill has any.
+* Some take you somewhere else, and bring you back when you finish. [[Random event puzzles]] explains how to finish them.
+
+== Events that belong to a skill ==
+{| class="wikitable"
+! Skill !! Events
+|-
+| Woodcutting || [[Freaky Forester]], [[Tree spirit]], Ent
+|-
+| Mining || [[Rock Golem]]
+|-
+| Fishing || [[River troll]], [[Evil Bob]]
+|-
+| Magic || [[Evil Bob]]
+|-
+| Thieving || the pillory
+|-
+| Prayer || [[Shade]], [[Zombie]], Gravedigger
+|-
+| Farming || Capt' Arnav's chest
+|}
+
+== Events that can come at any time ==
+Sandwich lady, [[Genie]], Niles, Miles and Giles, the [[Maze]], the Mime, Sergeant Damien's drill, the [[Evil Chicken]], the strange plant, the swarm, the [[Drunken Dwarf]], Rick Turpentine, the Mysterious Old Man (his exam, a present or a strange box), the Quiz Master, Kiss the Frog, Prison Pete, Dr Jekyll, Pinball, the Beekeeper, the Evil Twin, Cap'n Hand and the Security Guard.
+
+== The original events ==
 {{2009 article}}
+
+[[Category:Academy pages]]

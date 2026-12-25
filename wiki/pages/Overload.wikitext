@@ -6,7 +6,6 @@
 * '''Recipe''': a [[Torstol potion (unf)]] and one each of [[Super attack]], [[Super strength]], [[Super defence]], [[Ranging potion]] and [[Magic potion]], '''all of the same dose'''. Use any of the five on the unfinished potion. You get an overload of that dose: five (4)s make an Overload(4), five (3)s an Overload(3).
 * '''XP''': {{XP here|450}} per overload, one every 3 game ticks ({{World|duration|3}} on this world). With more than one set in your inventory a Make-X menu asks how many.
 * Herblore here makes potions with {{World|potion_doses}} doses, so the five ingredients come out at that dose; mix them before drinking any.
-* On a world with the batch dial above 1, each mix takes up to a batch of sets and makes as many overloads, the rest noted, as Herblore's other potions do.
 * A [[Herblore cape]] (or Max cape), worn or carried, gives one of the five potions back 10% of the time; see [[Skillcape]].
 * Empty turns an overload back into a vial.
 
