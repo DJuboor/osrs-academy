@@ -1623,11 +1623,22 @@ public class WorldMap {
 
 	/** academy: the canvas area the world map is showing in, if it was drawn in the last few frames; else null. */
 	public static java.awt.Rectangle academyViewArea() {
+		if (AcademyWorldMap.open) {
+			return AcademyWorldMap.viewArea();
+		}
 		return client.loop - academyLoop > 5 ? null : new java.awt.Rectangle(academyX, academyY, academyWidth, academyHeight);
 	}
 
 	/** academy: where a tile is on the canvas on the world map as last drawn (off its view area when off screen); null when the map shown is not the tile's. */
 	public static java.awt.Point academyToCanvas(int worldX, int worldY) {
+		return academyToCanvas(worldX, worldY, -1);
+	}
+
+	/** academy: the same for a tile on [plane], which picks between two maps' levels of one place on the floating map; -1: either. */
+	public static java.awt.Point academyToCanvas(int worldX, int worldY, int plane) {
+		if (AcademyWorldMap.open) {
+			return AcademyWorldMap.toCanvas(worldX, worldY, plane);
+		}
 		if (client.loop - academyLoop > 5 || academySrcRight == academySrcLeft || academySrcBottom == academySrcTop) {
 			return null;
 		}

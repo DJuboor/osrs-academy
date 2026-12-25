@@ -148,7 +148,7 @@ public final class AcademyPhone {
 	 * landing there is pressed at once (Hold), so a drag scrolls the window's list and no hold opens a menu over it.
 	 */
 	public static boolean windowAt(int x, int y) {
-		return on && (AcademySettings.at(x, y) || AcademyTests.at(x, y));
+		return on && (AcademySettings.at(x, y) || AcademyTests.at(x, y) || AcademyWorldMap.at(x, y));
 	}
 
 	/**

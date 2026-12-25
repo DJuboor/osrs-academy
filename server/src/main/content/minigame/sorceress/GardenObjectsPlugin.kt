@@ -1,5 +1,6 @@
 package content.minigame.sorceress
 
+import content.minigame.Minigames
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.game.component.Component
@@ -443,7 +444,7 @@ class GardenObjectsPlugin : InteractionListener {
                 return true
             }
             player.animate(CRUSH_ITEM)
-            player.skills.addExperience(Skills.COOKING, 5.0, true)
+            Minigames.paying(player) { player.skills.addExperience(Skills.COOKING, 5.0, true) }
             player.inventory.remove(Item(item.id, def.fruitAmt))
             player.inventory.remove(Item(1919))
             player.inventory.add(Item(def.juiceId))
@@ -1017,7 +1018,7 @@ class GardenObjectsPlugin : InteractionListener {
                 }
                 300 -> if (hasSqirkJuice()) {
                     val exp = experience
-                    player.getSkills().addExperience(Skills.THIEVING, exp, true)
+                    Minigames.paying(player) { player.getSkills().addExperience(Skills.THIEVING, exp, true) }
                     interpreter.sendDialogue(
                         "Osman imparts some Thieving advice to",
                         "you ( $exp Thieving experience points )",

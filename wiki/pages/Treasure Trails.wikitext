@@ -1,39 +1,45 @@
 {{Academy note|Treasure Trails as this world runs them, from its clue code and data: three levels (easy, medium, hard; there are no elite or master clues), emote, map, coordinate, anagram, cryptic and simple clues, with challenge scrolls, puzzle boxes and key clues (no light boxes, elite or master clues), and the full drop and reward tables. The 2009 article follows below; where it disagrees, the sections above it are right.}}
-A '''Treasure Trail''' starts with a clue scroll. Each scroll sends you somewhere to dig, search a crate or perform an emote; solving it gives a casket that holds either the next clue or, at the end of the trail, the reward.
+A '''Treasure Trail''' starts with a clue scroll. Each scroll sends you somewhere to dig, search a crate or perform an emote; solving it gives the next clue or, at the end of the trail, a reward casket.
 
 == How a trail works ==
-* '''One clue at a time.''' While you have a clue scroll or a casket in your inventory or bank, monsters do not drop clues for you and you cannot pick one up ("A magical force prevents you from picking the clue scroll up").
-* '''Steps.''' When you solve the first clue the trail's length is rolled: 1 to 4 clues for easy, 1 to 5 for medium, 1 to 7 for hard. Each solved clue becomes a casket of the same level (easy, medium or hard casket). Open it: before the last step it gives the next clue of the same level ("You've found another clue!"); after the last it gives the reward.
-* '''Logging out.''' The trail's step count and length are saved, but the trail's level is not, so after a logout the next clue you solve starts the count again with a newly rolled length. Finish a trail in one session if you can (read from the code, not tested in play).
+* '''One trail of each level.''' You can be on an easy, a medium and a hard trail at the same time. While you have a clue scroll of a level in your inventory or bank, monsters do not drop another of that level for you and you cannot pick one up ("You already have a clue scroll of this tier."). A reward casket does not count.
+* '''Steps.''' When you solve the first clue the trail's length is rolled: 2 to 4 clues for easy, 3 to 5 for medium, 4 to 6 for hard. Each solved clue turns into the next clue of the same level; the last one turns into the level's reward casket (Reward casket (easy), (medium) or (hard)), which holds the reward.
+* '''Check steps.''' The scroll's second option tells how many steps of its trail you have done. The count and the length are saved when you log out.
 * '''Which clue.''' Every new clue is drawn at random from all clues of its level, so the next step can be anywhere in the world, including the Wilderness on hard trails.
-* The game keeps a count of trails finished at each level and tells you the count and the reward's value when you open the last casket.
+* The game keeps a count of trails finished at each level and tells you the count and the reward's value when you open the reward casket.
 
 == Getting a clue ==
-Clues come from monster drops, from pickpocketing H.A.M. members and from impling jars. A drop of a clue scroll is a slot in the monster's main drop table, so the chance is per kill. The tables below are this world's drop data; levels are the combat levels of the monster's variants that carry that table.
+Clues come from monster drops, from pickpocketing and from impling jars. Where OSRS's monster drops a clue scroll, it drops here at OSRS's rate and level; the rest are 2009's. A drop of a clue scroll is a slot in the monster's main drop table, so the chance is per kill. The tables below are this world's drop data; levels are the combat levels of the monster's variants that carry that table.
 
 === Other sources ===
 {| class="wikitable"
 ! Source !! Clue !! Chance
 |-
-| Pickpocketing a male or female [[H.A.M. Member]] || easy || about 1/74 per success
+| Pickpocketing a male or female [[H.A.M. Member]] || easy || 1/50 per success
+|-
+| Pickpocketing a [[Gnome]], gnome woman or gnome child || medium || 1/150 per success
+|-
+| Pickpocketing a [[Paladin]] || hard || 1/500 per success
+|-
+| An [[Ogre Coffin|ogre coffin]] at Jiggig || easy || 1/100
 |-
 | [[Baby impling]] jar || easy || 1/100
 |-
-| [[Young impling]] jar || easy || 1/51
+| [[Young impling]] jar || easy || 1/50
 |-
-| [[Gourmet impling]] jar || easy || 1/26
+| [[Gourmet impling]] jar || easy || 1/25
 |-
-| [[Earth impling]] jar || medium || 1/101
+| [[Earth impling]] jar || medium || 1/100
 |-
-| [[Essence impling]] jar || medium || 1/51
+| [[Essence impling]] jar || medium || 1/50
 |-
-| [[Eclectic impling]] jar || medium || 1/26
+| [[Eclectic impling]] jar || medium || 1/25
 |-
-| [[Nature impling]] jar || hard || 1/101
+| [[Nature impling]] jar || hard || 1/100
 |-
-| [[Magpie impling]] jar || hard || 1/51
+| [[Magpie impling]] jar || hard || 1/50
 |-
-| [[Ninja impling]] jar || hard || about 1/32
+| [[Ninja impling]] jar || hard || 1/25
 |-
 | [[Dragon impling]] jar || hard || 1/37
 |}
@@ -42,23 +48,29 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 {| class="wikitable"
 ! Monster !! Combat level !! Chance per kill
 |-
+| [[Afflicted]] || 30, 32, 34, 37 || 1/128
+|-
 | [[Al-Kharid warrior]] || 9 || 1/128
+|-
+| [[Alexis]] || 24 || 1/128
 |-
 | [[Anja]] || 2 || 1/128
 |-
-| [[Banshee]] || 23 || 1/129
+| [[Banshee]] || 23 || 1/128
 |-
 | [[Barbarian]] || 7, 8, 9, 10, 15, 17 || 1/128
 |-
-| [[Black Guard Berserker]] || 66 || 1/62
+| [[Boris]] || 24 || 1/128
 |-
-| [[Borrokar]] || 48 || 1/139
+| [[Borrokar]] || 48 || 1/128
 |-
 | [[Breoca]] || 5 || 1/128
 |-
+| [[Cave bug]] || 96 || 1/128
+|-
 | [[Cave goblin]] || 3 || 1/174
 |-
-| [[Cave slime]] || 23 || 1/94
+| [[Cave slime]] || 23 || 1/128
 |-
 | [[Ceolburg]] || 4 || 1/128
 |-
@@ -66,19 +78,25 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Cuffs]] || 3 || 1/128
 |-
-| [[Cyclops]] || 56, 76, 81 || 1/320
-|-
-| [[Donny the Lad]] || 34 || 1/128
+| [[Dagannoth spawn]] || 42 || 1/128
 |-
 | [[Drunken man]] || 3 || 1/128
 |-
-| [[Experiment No.2]] || 109 || 1/88
+| [[Eduard]] || 24 || 1/128
 |-
 | [[Farmer]] || 7 || 1/128
 |-
+| [[Freidir]] || 48 || 1/128
+|-
+| [[Galina]] || 24 || 1/128
+|-
+| [[Georgy]] || 24 || 1/128
+|-
 | [[Goblin]] || 2, 5, 11, 12, 13, 15, 16, 17, 25 || 1/128
 |-
-| [[H.A.M. Guard]] || 12, 18, 22 || 1/224
+| [[Gunthor the Brave]] || 29 || 1/128
+|-
+| [[H.A.M. Guard]] || 12, 18, 22 || 1/55
 |-
 | [[Hengel]] || 2 || 1/128
 |-
@@ -88,29 +106,49 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Icefiend]] || 13, 18 || 1/128
 |-
+| [[Imre]] || 24 || 1/128
+|-
 | [[Infernal Mage]] || 66 || 1/150
+|-
+| [[Irina]] || 24 || 1/128
 |-
 | [[Jeff]] || 2 || 1/128
 |-
+| [[Joseph]] || 24 || 1/128
+|-
 | [[Knight of Ardougne]] || 46 || 1/128
 |-
-| [[Lanzig]] || 48 || 1/189
+| [[Ksenia]] || 24 || 1/128
+|-
+| [[Lanzig]] || 48 || 1/128
+|-
+| [[Lev]] || 24 || 1/128
+|-
+| [[Liliya]] || 24 || 1/128
 |-
 | [[Locust lancer]] || 109 || 1/123
 |-
 | [[Man]] || 2, 4 || 1/128
 |-
-| [[Minotaur]] || 12, 19, 27 || 1/128
+| [[Milla]] || 24 || 1/128
+|-
+| [[Minotaur]] || 12, 19, 27 || 1/101
+|-
+| [[Molanisk]] || 51 || 1/128
 |-
 | [[Mugger]] || 6 || 1/128
 |-
 | [[Narf]] || 2 || 1/128
 |-
+| [[Nikita]] || 24 || 1/128
+|-
+| [[Nikolai]] || 24 || 1/128
+|-
 | [[Ocga]] || 5 || 1/128
 |-
 | [[Orc]] || 20 || 1/128
 |-
-| [[Ork]] || 20, 107 || 1/137
+| [[Ork]] || 20, 107 || 1/128
 |-
 | [[Penda]] || 5 || 1/128
 |-
@@ -120,6 +158,8 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Revenant imp]] || 7 || 1/49
 |-
+| [[Rock Crab]] || 13 || 1/128
+|-
 | [[Rogue]] || 15 || 1/128
 |-
 | [[Rusty]] || 2 || 1/128
@@ -128,130 +168,148 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Servant]] || 5 || 1/128
 |-
+| [[Sofiya]] || 24 || 1/128
+|-
+| [[Svetlana]] || 24 || 1/128
+|-
 | [[Swarming turoth]] || 89 || 1/134
 |-
 | [[Terror dog statue]] || ? || 1/35
 |-
-| [[Thug]] || 10 || 1/128
+| [[Thief]] || 14, 16 || 1/128
+|-
+| [[Thug]] || 10, 246 || 1/128
 |-
 | [[Trader]] || ? || 1/100
 |-
-| [[Woman]] || 2, 3, 4, 12, 14 || 1/128
+| [[Vera]] || 24 || 1/128
+|-
+| [[Werewolf]] || 88, 93 || 1/128
+|-
+| [[Woman]] || 2, 3, 4, 12, 14, 353 || 1/128
+|-
+| [[Yadviga]] || 24 || 1/128
+|-
+| [[Yuri]] || 24 || 1/128
+|-
+| [[Zoja]] || 24 || 1/128
 |}
 
 === Medium clue drops ===
 {| class="wikitable"
 ! Monster !! Combat level !! Chance per kill
 |-
-| [[Abyssal guardian]] || 59 || 1/148
+| [[Abyssal guardian]] || 59 || 1/256
 |-
-| [[Abyssal leech]] || 41 || 1/147
+| [[Abyssal leech]] || 41 || 1/256
 |-
-| [[Abyssal walker]] || 81 || 1/147
+| [[Abyssal walker]] || 81 || 1/256
 |-
-| [[Afflicted]] || 30, 32, 34, 37 || 1/86
+| [[Alexis]] || 24 || 1/512
 |-
-| [[Alexis]] || 24 || 1/255
-|-
-| [[Angry barbarian spirit]] || 166 || 1/265
-|-
-| [[Ankou]] || 75, 82, 86 || 1/225
+| [[Angry barbarian spirit]] || 166 || 1/128
 |-
 | [[Basilisk]] || 61 || 1/162
 |-
-| [[Berserk barbarian spirit]] || 166 || 1/142
+| [[Berserk barbarian spirit]] || 166 || 1/128
 |-
-| [[Black Guard]] || 25, 48 || 1/100
+| [[Black Guard]] || 25, 48 || 1/128
 |-
-| [[Black Heather]] || 34 || 1/99
+| [[Black Guard Berserker]] || 66 || 1/128
 |-
-| [[Boris]] || 24 || 1/255
+| [[Black Heather]] || 34 || 1/128
 |-
-| [[Catablepon]] || 49, 64, 68 || 1/239
+| [[Boris]] || 24 || 1/512
 |-
-| [[Cave bug]] || 96 || 1/289
+| [[Brine rat]] || 70 || 1/128
+|-
+| [[Catablepon]] || 49, 64, 68 || 1/101
 |-
 | [[Cockatrice]] || 37 || 1/128
 |-
 | [[Cockroach soldier]] || 83 || 1/186
 |-
-| [[Dagannoth]] || 74, 88, 90, 92 || 1/128
+| [[Dagannoth]] || 74, 92 || 1/128
+|-
+| [[Dagannoth]] || 88 || 1/128
+|-
+| [[Dagannoth]] || 90 || 1/128
 |-
 | [[Dagannoth mother]] || 100 || 1/128
 |-
-| [[Dagannoth spawn]] || 42 || 1/62
+| [[Donny the Lad]] || 34 || 1/128
 |-
-| [[Eduard]] || 24 || 1/255
+| [[Eduard]] || 24 || 1/512
 |-
-| [[Enraged barbarian spirit]] || 166 || 1/243
+| [[Enraged barbarian spirit]] || 166 || 1/128
 |-
-| [[Freidir]] || 48 || 1/124
+| [[Galina]] || 24 || 1/512
 |-
-| [[Galina]] || 24 || 1/255
-|-
-| [[Georgy]] || 24 || 1/255
-|-
-| [[Giant Rock Crab]] || 137 || 1/250
-|-
-| [[Giant Sea Snake]] || 149 || 1/143
+| [[Georgy]] || 24 || 1/512
 |-
 | [[Giant ant soldier]] || 58 || 1/264
 |-
 | [[Giant ant worker]] || 40 || 1/34
 |-
+| [[Giant Rock Crab]] || 137 || 1/128
+|-
+| [[Giant Sea Snake]] || 149 || 1/128
+|-
 | [[Giant wasp]] || 66 || 1/87
 |-
 | [[Gnome guard]] || 23 || 1/128
 |-
-| [[Guard]] || 10, 19, 20, 21, 22, 24, 26, 37, 45 || 1/182
+| [[Guard]] || 10, 19, 20, 21, 22, 24, 26, 37, 45, 115 || 1/128
 |-
 | [[H.A.M. Member]] || ? || 1/221
 |-
 | [[HAM member]] || 22 || 1/44
 |-
-| [[Harpie Bug Swarm]] || 46 || 1/133
+| [[Harpie Bug Swarm]] || 46 || 1/128
 |-
 | [[Ice giant]] || 53 || 1/128
 |-
-| [[Ice warrior]] || 57 || 1/127
+| [[Ice warrior]] || 57 || 1/128
 |-
-| [[Imre]] || 24 || 1/255
+| [[Imre]] || 24 || 1/512
 |-
-| [[Irina]] || 24 || 1/255
+| [[Irina]] || 24 || 1/512
 |-
-| [[Jogre]] || 53, 58 || 1/128
+| [[Jogre]] || 53, 58 || 1/129
 |-
-| [[Joseph]] || 24 || 1/255
+| [[Joseph]] || 24 || 1/512
 |-
-| [[Jungle horror]] || 70 || 1/181
+| [[Jungle horror]] || 70 || 1/128
 |-
-| [[Knight of Saradomin]] || 101, 103 || 1/21
-|-
-| [[Ksenia]] || 24 || 1/255
+| [[Ksenia]] || 24 || 1/512
 |-
 | [[Leech]] || 52 || 1/128
 |-
-| [[Lev]] || 24 || 1/255
+| [[Lev]] || 24 || 1/512
 |-
-| [[Liliya]] || 24 || 1/255
+| [[Liliya]] || 24 || 1/512
 |-
-| [[Milla]] || 24 || 1/255
+| [[Magic axe]] || 42 || 1/256
 |-
-| [[Molanisk]] || 51 || 1/91
+| [[Market Guard]] || 48 || 1/128
+|-
+| [[Milla]] || 24 || 1/512
 |-
 | [[Mummy]] || 96, 103 || 1/195
 |-
 | [[Mummy ashes]] || 96 || 1/195
 |-
-| [[Nikita]] || 24 || 1/255
+| [[Nikita]] || 24 || 1/512
 |-
-| [[Nikolai]] || 24 || 1/255
+| [[Nikolai]] || 24 || 1/512
 |-
 | [[Ork legion]] || 70 || 1/128
 |-
 | [[Paladin]] || 59, 62 || 1/128
 |-
-| [[Pyrefiend]] || 43, 48 || 1/144
+| [[Possessed pickaxe]] || 50 || 1/256
+|-
+| [[Pyrefiend]] || 43, 48 || 1/128
 |-
 | [[Revenant cyclops]] || 82 || 1/49
 |-
@@ -263,53 +321,53 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Revenant werewolf]] || 75 || 1/49
 |-
-| [[Rock Crab]] || 13 || 1/167
+| [[Rock lobster]] || 127 || 1/128
 |-
-| [[Rock lobster]] || 127 || 1/240
+| [[Sea Snake Hatchling]] || 62 || 1/128
 |-
-| [[Saradomin priest]] || 113 || 1/128
+| [[Sea Snake Young]] || 90 || 1/128
 |-
-| [[Sea Snake Hatchling]] || 62 || 1/170
+| [[Sir Carl]] || 62 || 1/128
 |-
-| [[Sea Snake Young]] || 90 || 1/200
+| [[Sir Harry]] || 62 || 1/128
 |-
-| [[Skeletal miner]] || 42 || 1/57
+| [[Sir Jerro]] || 62 || 1/128
 |-
-| [[Skeleton brute]] || 132 || 1/49
+| [[Skeletal miner]] || 42 || 1/128
 |-
-| [[Skeleton heavy]] || 132 || 1/95
+| [[Skeleton brute]] || 132 || 1/128
 |-
-| [[Skeleton hero]] || 149 || 1/72
+| [[Skeleton heavy]] || 132 || 1/128
 |-
-| [[Skeleton thug]] || 132 || 1/183
+| [[Skeleton hero]] || 149 || 1/128
 |-
-| [[Skeleton warlord]] || 132 || 1/132
+| [[Skeleton thug]] || 132 || 1/128
 |-
-| [[Sofiya]] || 24 || 1/255
+| [[Skeleton warlord]] || 132 || 1/128
 |-
-| [[Speedy Keith]] || 34 || 1/92
+| [[Sofiya]] || 24 || 1/512
 |-
-| [[Svetlana]] || 24 || 1/255
+| [[Speedy Keith]] || 34 || 1/128
+|-
+| [[Svetlana]] || 24 || 1/512
 |-
 | [[Tenacious toucan]] || 70 || 1/20
 |-
-| [[Thief]] || 14, 16 || 1/97
-|-
-| [[Tribesman]] || 32 || 1/124
+| [[Tribesman]] || 32 || 1/138
 |-
 | [[Vampire]] || 25, 61, 72, 77 || 1/128
 |-
-| [[Vera]] || 24 || 1/255
+| [[Vera]] || 24 || 1/512
 |-
-| [[Wallasalki]] || 98 || 1/297
+| [[Wallasalki]] || 98 || 1/128
 |-
-| [[Werewolf]] || 88, 93 || 1/255
+| [[Werewolf]] || 88, 93 || 1/512
 |-
-| [[Yadviga]] || 24 || 1/255
+| [[Yadviga]] || 24 || 1/512
 |-
-| [[Yuri]] || 24 || 1/255
+| [[Yuri]] || 24 || 1/512
 |-
-| [[Zoja]] || 24 || 1/255
+| [[Zoja]] || 24 || 1/512
 |}
 
 === Hard clue drops ===
@@ -320,47 +378,53 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Abyssal demon]] || 124 || 1/128
 |-
+| [[Ankou]] || 75, 82, 86 || 1/512
+|-
 | [[Aviansie]] || 69, 71, 73, 79, 83, 84, 89, 92, 94, 97, 131, 137, 148 || 1/128
 |-
-| [[Balfrug Kreeyath]] || 151 || 1/101
+| [[Balfrug Kreeyath]] || 151 || 1/128
 |-
 | [[Black demon]] || 172 || 1/128
 |-
 | [[Black dragon]] || 227 || 1/128
 |-
-| [[Bloodveld]] || 76, 81 || 1/128
+| [[Bloodveld]] || 76, 81 || 1/256
 |-
 | [[Blue dragon]] || 27, 111 || 1/128
 |-
 | [[Bork]] || 267 || 1/128
 |-
-| [[Bree]] || 146 || 1/91
+| [[Bree]] || 146 || 1/128
 |-
 | [[Bronze dragon]] || 131 || 1/128
 |-
-| [[Brutal green dragon]] || 227 || 1/205
+| [[Brutal green dragon]] || 227 || 1/128
 |-
-| [[Cave horror]] || 80 || 1/117
+| [[Cave horror]] || 80 || 1/128
 |-
 | [[Chaos Elemental]] || 305 || 1/127
 |-
 | [[Commander Zilyana]] || 596 || 1/91
 |-
-| [[Dagannoth Prime]] || 303 || 1/128
+| [[Cyclops]] || 56, 76, 81 || 1/512
 |-
-| [[Dagannoth Rex]] || 303 || 1/128
+| [[Dagannoth Prime]] || 303 || 1/42
 |-
-| [[Dagannoth Supreme]] || 303 || 1/128
+| [[Dagannoth Rex]] || 303 || 1/42
+|-
+| [[Dagannoth Supreme]] || 303 || 1/42
 |-
 | [[Dark beast]] || 182 || 1/128
 |-
 | [[Dried zombie]] || 89, 94, 110 || 1/300
 |-
-| [[Elf warrior]] || 90, 108 || 1/257
+| [[Elf warrior]] || 90, 108 || 1/128
 |-
-| [[Flight Kilisa]] || 159 || 1/81
+| [[Experiment No.2]] || 109 || 1/128
 |-
-| [[Flockleader Geerin]] || 149 || 1/81
+| [[Flight Kilisa]] || 159 || 1/128
+|-
+| [[Flockleader Geerin]] || 149 || 1/128
 |-
 | [[Gargoyle]] || 1, 111 || 1/128
 |-
@@ -368,23 +432,27 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Giant Mole]] || 230 || 1/128
 |-
+| [[Gorak]] || 145, 149 || 1/128
+|-
 | [[Greater demon]] || 92 || 1/128
 |-
 | [[Green dragon]] || 79 || 1/128
 |-
-| [[Growler]] || 139 || 1/91
+| [[Growler]] || 139 || 1/128
 |-
 | [[Hellhound]] || 122, 127 || 1/64
 |-
 | [[Iron dragon]] || 189 || 1/128
 |-
-| [[Jelly]] || 78 || 1/93
+| [[Jelly]] || 78 || 1/128
 |-
 | [[K'ril Tsutsaroth]] || 650 || 1/91
 |-
 | [[Kalphite Queen]] || 333 || 1/128
 |-
 | [[King Black Dragon]] || 276 || 1/102
+|-
+| [[Knight of Saradomin]] || 101, 103 || 1/128
 |-
 | [[Kree'arra]] || 580 || 1/101
 |-
@@ -394,13 +462,17 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Mithril dragon]] || 304 || 1/30
 |-
-| [[Mourner]] || 108 || 1/257
+| [[Mourner]] || 108 || 1/128
 |-
 | [[Mummy]] || 84, 98, 103, 125 || 1/195
+|-
+| [[Mutated bloodveld]] || 126, 146 || 1/128
 |-
 | [[Nechryael]] || 115 || 1/128
 |-
 | [[Orc]] || 20 || 1/128
+|-
+| [[Ork]] || 20, 107 || 1/128
 |-
 | [[Red dragon]] || 152 || 1/128
 |-
@@ -416,50 +488,56 @@ Clues come from monster drops, from pickpocketing H.A.M. members and from implin
 |-
 | [[Revenant ork]] || 105 || 1/49
 |-
+| [[Saradomin priest]] || 113 || 1/128
+|-
 | [[Scabaras ranger]] || 103 || 1/111
 |-
-| [[Sergeant Grimspike]] || 142 || 1/111
+| [[Sergeant Grimspike]] || 142 || 1/128
 |-
-| [[Sergeant Steelwill]] || 142 || 1/111
+| [[Sergeant Steelwill]] || 142 || 1/128
 |-
-| [[Sergeant Strongstack]] || 141 || 1/111
+| [[Sergeant Strongstack]] || 141 || 1/128
 |-
 | [[Skeletal Wyvern]] || 140 || 1/128
 |-
-| [[Spiritual mage]] || 120, 121, 122 || 1/138
+| [[Spiritual mage]] || 120, 121, 122 || 1/128
 |-
-| [[Spiritual ranger]] || 115, 118, 122, 127 || 1/123
+| [[Spiritual ranger]] || 115, 118, 122, 127 || 1/128
 |-
-| [[Spiritual warrior]] || 115, 123, 125, 134 || 1/130
+| [[Spiritual warrior]] || 115, 123, 125, 134 || 1/128
 |-
-| [[Starlight]] || 149 || 1/91
+| [[Starlight]] || 149 || 1/128
 |-
-| [[Steel dragon]] || 246 || 1/129
+| [[Steel dragon]] || 246 || 1/64
 |-
-| [[Suqah]] || 111 || 1/128
+| [[Suqah]] || 111 || 1/129
 |-
-| [[Terror dog]] || 100, 110 || 1/35
+| [[Terror dog]] || 100 || 1/128
 |-
-| [[Tstanon Karlak]] || 145 || 1/101
+| [[Tstanon Karlak]] || 145 || 1/128
+|-
+| [[Turoth]] || 83, 85, 86, 87, 88, 89 || 1/128
+|-
+| [[Vyrewatch]] || 1, 85, 110, 120, 130, 140 || 1/128
 |-
 | [[Waterfiend]] || 115 || 1/128
 |-
-| [[Wingman Skree]] || 143 || 1/81
+| [[Wingman Skree]] || 143 || 1/128
 |-
 | [[Yeti]] || 58 || 1/170
 |-
-| [[Zakl'n Gritch]] || 142 || 1/101
+| [[Zakl'n Gritch]] || 142 || 1/128
 |}
 
 == Clue types ==
-Read a clue scroll to see it. This world has three kinds.
+Read a clue scroll to see it. This world has these kinds.
 
 === Emote clues ===
 The scroll names a place, an emote and three pieces of equipment (or slots that must be empty). To solve it:
 # Wear the items, with the clue scroll in your inventory.
 # Stand inside the named area and perform the emote from the emotes tab. [[Uri]] appears next to you.
 # If the scroll asks for a second emote ("... before you talk to me"), perform that one now, after Uri has appeared.
-# Talk to Uri. If anything is missing (an item, an empty slot, the second emote), Uri says "I do not believe we have any business, Comrade." Otherwise Uri says a line of nonsense and gives you the casket.
+# Talk to Uri. If anything is missing (an item, an empty slot, the second emote), Uri says "I do not believe we have any business, Comrade." Otherwise Uri says a line of nonsense and gives you the next clue or the casket.
 Uri disappears if you move more than 10 squares away. Items in an equipment list are exact: an "uncharged amulet of glory" means the uncharged one. The only lists that accept alternatives are "a wilderness cape" (any of the fifty Team capes) and the ring of dueling (any number of charges). Where a slot must be empty, nothing may be worn in it.
 
 '''Double agents (hard only).''' On a hard emote clue the first emote brings a [[Double agent]] (level 108) instead of Uri, and it attacks at once ("I expect you to die!"). Kill it, then perform the emote again: this time Uri comes. Only you can attack your double agent.
@@ -470,10 +548,10 @@ The scroll is a drawn map with an X. Go to the spot and either dig with a [[spad
 === Coordinate clues ===
 The scroll gives a position in degrees and minutes north or south and east or west of the Observatory. In this world you do not need a sextant, watch or chart to solve one: the [[sextant]] opens its eyepiece but its controls do nothing, and digging only checks that the scroll is in your inventory. Dig with a spade on the exact tile; the tables below give each tile. Coordinate clues are medium or hard only.
 
-'''Wizards (hard only).''' The first dig on a hard coordinate clue summons a wizard who attacks you: a [[Saradomin wizard]] (level 108) outside the Wilderness, a [[Zamorak wizard]] (level 65) inside it. Kill it and dig again to get the casket.
+'''Wizards (hard only).''' The first dig on a hard coordinate clue summons a wizard who attacks you: a [[Saradomin wizard]] (level 108) outside the Wilderness, a [[Zamorak wizard]] (level 65) inside it. Kill it and dig again to solve the clue.
 
 === Talk, search, dig and key clues ===
-'''Talk, search and dig clues.''' Anagram, cryptic and simple clues name a person to talk to, a crate, drawers, chest or other object to search, or a spot to dig, with the scroll in your inventory. A person who poses a challenge hands you a '''challenge scroll''': read it, then talk to them again and give the answer, a number. On a hard clue, the person hands you a '''puzzle box''' instead: open it and slide the pieces until the picture is whole, then bring it back to them. Some medium clues send you to a locked chest or drawers: kill the creature the clue's guide names (a chicken, a guard dog, a man, a pirate or a monk of Zamorak) while you carry the scroll and it drops the '''key''', which opens the lock and is used up.
+'''Talk, search and dig clues.''' Anagram, cryptic and simple clues name a person to talk to, a crate, drawers, chest or other object to search, or a spot to dig, with the scroll in your inventory. A person who poses a challenge hands you a '''challenge scroll''': read it, then talk to them again and give the answer, a number. On a hard clue, a person with no challenge hands you a '''puzzle box''' instead: open it and slide the pieces until the picture is whole, then bring it back to them. Some medium clues send you to a locked chest or drawers: kill the creature the clue's guide names (a chicken, a guard, a guard dog, a man, a pirate or a monk of Zamorak) while you carry the scroll and it drops the '''key''', which opens the lock and is used up.
 
 '''Not in this world.''' Light boxes and elite and master clues. A few clue scroll items exist in the game cache with no clue behind them; reading one says "Unused clue scroll item! Removed." and deletes it.
 
@@ -601,7 +679,7 @@ Crate maps need Search on the crate at that tile; the rest need a dig on the til
 |-
 | Easy || south of the Wizards' Tower || 3110, 3152, 0 || dig
 |-
-| Easy || south of East Ardougne || 2651, 3231, 0 || dig
+| Medium || south of East Ardougne || 2651, 3231, 0 || dig
 |-
 | Easy || McGrubor's Wood, by Seers' Village || 2611, 3481, 0 || dig
 |-
@@ -654,6 +732,8 @@ Crate maps need Search on the crate at that tile; the rest need a dig on the til
 === Medium coordinate clues ===
 {| class="wikitable"
 ! Where !! Dig at !! The scroll reads
+|-
+| Nature Altar, Karamja || 2875, 3046, 0 || 03 degrees 35 minutes south, 13 degrees 35 minutes east
 |-
 | Tree Gnome Village || 2479, 3158, 0 || 00 degrees 05 minutes south, 01 degrees 13 minutes east
 |-
@@ -722,8 +802,6 @@ Crate maps need Search on the crate at that tile; the rest need a dig on the til
 Each of these summons a wizard on the first dig. Most are in the Wilderness.
 {| class="wikitable"
 ! Where !! Dig at !! The scroll reads
-|-
-| Nature Altar, Karamja || 2875, 3046, 0 || 03 degrees 35 minutes south, 13 degrees 35 minutes east
 |-
 | Bedabin Camp || 3168, 3041, 0 || 03 degrees 45 minutes south, 22 degrees 45 minutes east
 |-

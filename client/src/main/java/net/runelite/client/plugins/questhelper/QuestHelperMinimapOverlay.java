@@ -27,7 +27,7 @@ class QuestHelperMinimapOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
-		if (!plugin.config().showMiniMapArrow() || rt4.WorldMap.academyViewArea() != null) // the world map covers the minimap
+		if (!plugin.config().showMiniMapArrow() || !rt4.AcademyWorldMap.open && rt4.WorldMap.academyViewArea() != null) // the full-screen world map covers the minimap
 		{
 			return null;
 		}

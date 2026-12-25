@@ -236,7 +236,7 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 		@Pc(9) int left = leftMargin;
 		@Pc(16) int bottom = frameHeight - AcademyStretch.shownH(canvasHeight) - top; // academy: the canvas as it is on screen: a browser's has nothing else to hide the black behind
 		@Pc(23) int right = frameWidth - left - AcademyStretch.shownW(canvasWidth);
-		if (left <= 0 && right <= 0 && top <= 0 && bottom <= 0) {
+		if (left <= 0 && right <= 0 && top <= 0 && bottom <= 0 || AcademyStretch.pageEnlarges) { // academy: a browser's page is black where the game is not
 			return;
 		}
 		try {

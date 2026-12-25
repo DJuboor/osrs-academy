@@ -90,6 +90,7 @@ class Giftmas : Commands, StartupListener, LoginListener, InteractionListener {
             val cooldown = entity.getAttribute("christmas-cooldown", 0L)
 
             if (event.amount < 25.0) return
+            if (content.minigame.Minigames.earning(player)) return // academy: none from a minigame
             if (!RandomFunction.roll(15)) return
             if (daily >= if (wasCombat) DAILY_LIMIT_COMBAT else DAILY_LIMIT_SKILLING) return
             if (platform.clock.GameClock.millis() < cooldown) return // academy: game clock

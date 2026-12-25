@@ -33,6 +33,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.util.ImageUtil;
 
 /**
@@ -89,7 +90,9 @@ public class QuestHelperPlugin extends Plugin
 	private QuestHelperWidgetOverlay widgetOverlay;
 
 	@Inject
-	private QuestHelperWorldMapOverlay worldMapOverlay;
+	private WorldMapPointManager worldMapPointManager;
+
+	private QuestHelperWorldMapPoint worldMapPoint;
 
 	private QuestHelperPanel panel;
 	private NavigationButton navButton;
@@ -131,7 +134,6 @@ public class QuestHelperPlugin extends Plugin
 		overlayManager.add(worldOverlay);
 		overlayManager.add(minimapOverlay);
 		overlayManager.add(widgetOverlay);
-		overlayManager.add(worldMapOverlay);
 		listAge = LIST_EVERY; // due now
 		poller = executor.scheduleWithFixedDelay(this::poll, POLL_MS, POLL_MS, TimeUnit.MILLISECONDS);
 	}
@@ -144,7 +146,7 @@ public class QuestHelperPlugin extends Plugin
 		overlayManager.remove(worldOverlay);
 		overlayManager.remove(minimapOverlay);
 		overlayManager.remove(widgetOverlay);
-		overlayManager.remove(worldMapOverlay);
+		showOnWorldMap(null);
 		clientToolbar.removeNavigation(navButton);
 		rt4.AcademyChat.highlightOptions = Collections.emptyList();
 	}
@@ -160,6 +162,26 @@ public class QuestHelperPlugin extends Plugin
 			listAge = LIST_EVERY; // due now
 			selectedQuest = name == null ? null : configManager.getRSProfileConfiguration(QuestHelperConfig.GROUP, SELECTED);
 			helper = null;
+		}
+		showOnWorldMap(config.showWorldMapPoint() ? point(target()) : null);
+	}
+
+	private void showOnWorldMap(WorldPoint at)
+	{
+		String quest = selectedQuest == null ? "Quest Helper" : selectedQuest;
+		if (worldMapPoint == null ? at == null : worldMapPoint.getWorldPoint().equals(at) && worldMapPoint.getName().equals(quest))
+		{
+			return;
+		}
+		if (worldMapPoint != null)
+		{
+			worldMapPointManager.remove(worldMapPoint);
+			worldMapPoint = null;
+		}
+		if (at != null)
+		{
+			worldMapPoint = new QuestHelperWorldMapPoint(at, quest);
+			worldMapPointManager.add(worldMapPoint);
 		}
 	}
 

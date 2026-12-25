@@ -47,7 +47,7 @@ class DungeonListeners : InteractionListener {
             val dungeon = Dungeon.of(player) ?: return@on true
             val (room, side) = dungeon.doorway(node.location) ?: return@on true
             val door = dungeon.door(room, side) ?: node as Scenery
-            dungeon.use(player, room, side, door)
+            dungeon.use(player, room, side, door, dungeon.clickedAt(player))
             return@on true
         }
 

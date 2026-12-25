@@ -704,10 +704,10 @@ object BarbAssaultBots : PopulationController("ba") {
 
     /**
      * Where good bait goes to walk a runner from either north-east cave on to the east trap, and how much of it lies there:
-     * by the caves, in the lane down from them, on the way to the trap, below it for those who wander past, and beside the
-     * trap, where they all end up. The best of the layouts tried in simulated waves.
+     * the OSRS guide's two piles, north of the trap and south of the caves, and one on either side further down for those who
+     * wander past. The best of sixteen layouts tried in 240 simulated ninth waves each.
      */
-    private val TRAIL = listOf(Pair(35, 46) to 1, Pair(37, 39) to 1, Pair(41, 37) to 2, Pair(43, 25) to 1, Pair(45, 33) to 4)
+    private val TRAIL = listOf(Pair(45, 35) to 4, Pair(38, 41) to 3, Pair(43, 25) to 2, Pair(37, 25) to 2)
     /** The same in the queen's arena, which is laid out differently: there these spots bring her down soonest. */
     private val QUEEN_TRAIL = listOf(Pair(44, 34) to 3, Pair(41, 37) to 2, Pair(40, 39) to 2, Pair(37, 45) to 2)
 

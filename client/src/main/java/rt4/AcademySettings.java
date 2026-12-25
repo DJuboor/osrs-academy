@@ -313,6 +313,7 @@ public final class AcademySettings {
 			ScriptRunner.hideFollowersUnderMonsters = bool(m, "hideFollowers", ScriptRunner.hideFollowersUnderMonsters);
 			moreInfo = bool(m, "moreInfo", moreInfo);
 			AcademySpellFilter.load(m.get("spellFilters"));
+			AcademyWorldMap.load(m.get("worldMap"));
 			if (m.get("tabHotkeys") instanceof java.util.List) {
 				java.util.List<?> saved = (java.util.List<?>) m.get("tabHotkeys");
 				for (int i = 0; i < Math.min(saved.size(), AcademyHotkeys.keys.length); i++) {
@@ -369,6 +370,7 @@ public final class AcademySettings {
 		m.put("collectionLogNotify", AcademyCollectionLog.notify);
 		m.put("hideFollowers", ScriptRunner.hideFollowersUnderMonsters);
 		m.put("spellFilters", AcademySpellFilter.saved());
+		m.put("worldMap", AcademyWorldMap.saved());
 		m.put("moreInfo", moreInfo);
 		m.put("tabHotkeys", AcademyHotkeys.keys);
 		if (GlobalJsonConfig.drawDistanceOverride > 0) {

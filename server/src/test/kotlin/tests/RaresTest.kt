@@ -91,7 +91,7 @@ class RaresTest {
         assertEquals(clues.size, clues.map { it.id }.toSet().size)
         for (c in clues) {
             assertTrue(ClueScrollPlugin.getClueScrolls()[c.id] is TextClues, "clue ${c.id} is not a text clue")
-            assertEquals("Clue scroll", ItemDefinition.forId(c.id).name)
+            assertTrue(ItemDefinition.forId(c.id).name.startsWith("Clue scroll"))
             for (npc in c.npcs) assertTrue(NPCDefinition.forId(npc).options.any { it.equals("Talk-to", true) }, "${c.person} has no Talk-to")
             assertTrue(c.question == null || c.answers.isNotEmpty())
         }

@@ -43,44 +43,54 @@ final class AcademyFleetMap {
 	static final Square PENDING = new Square();
 
 	/**
-	 * Part of an area copied from a square: its plane [plane] tiles [srcX], [srcY] on, [size] a side, to the area's tiles
-	 * [dstX], [dstY] on, turned [rotation] quarters (an instance's chunk; a plain square's is 64 a side, unturned).
+	 * Part of an area copied from a square: its plane [plane] tiles [srcX], [srcY] on, [width] by [length], to the area's
+	 * tiles [dstX], [dstY] on, turned [rotation] quarters (an instance's chunk; a plain square's is 64 a side, unturned).
 	 */
 	static final class Piece {
-		final int squareX, squareY, plane, srcX, srcY, size, dstX, dstY, rotation;
+		final int squareX, squareY, plane, srcX, srcY, width, length, dstX, dstY, rotation;
 
 		Piece(int squareX, int squareY, int plane, int srcX, int srcY, int size, int dstX, int dstY, int rotation) {
+			this(squareX, squareY, plane, srcX, srcY, size, size, dstX, dstY, rotation);
+		}
+
+		Piece(int squareX, int squareY, int plane, int srcX, int srcY, int width, int length, int dstX, int dstY, int rotation) {
 			this.squareX = squareX;
 			this.squareY = squareY;
 			this.plane = plane;
 			this.srcX = srcX;
 			this.srcY = srcY;
-			this.size = size;
+			this.width = width;
+			this.length = length;
 			this.dstX = dstX;
 			this.dstY = dstY;
 			this.rotation = rotation;
 		}
 	}
 
-	/** An area in the world map's arrays: its tiles [size] a side from [originX], [originY] (y north). */
+	/** An area in the world map's arrays: its [width] by [length] tiles from [originX], [originY] (y north). */
 	static final class Area {
-		final int originX, originY, size;
+		final int originX, originY, width, length;
 		final int[][][] blended, functions, scenery;
 		final byte[][][] overlayIds, overlayShapes, walls, secondaryIds, secondaryShapes;
 
 		Area(int originX, int originY, int size) {
+			this(originX, originY, size, size);
+		}
+
+		Area(int originX, int originY, int width, int length) {
 			this.originX = originX;
 			this.originY = originY;
-			this.size = size;
-			int n = size / 64;
-			blended = new int[n][n][];
-			functions = new int[n][n][];
-			scenery = new int[n][n][];
-			overlayIds = new byte[n][n][];
-			overlayShapes = new byte[n][n][];
-			walls = new byte[n][n][];
-			secondaryIds = new byte[n][n][];
-			secondaryShapes = new byte[n][n][];
+			this.width = width;
+			this.length = length;
+			int w = width / 64, l = length / 64;
+			blended = new int[w][l][];
+			functions = new int[w][l][];
+			scenery = new int[w][l][];
+			overlayIds = new byte[w][l][];
+			overlayShapes = new byte[w][l][];
+			walls = new byte[w][l][];
+			secondaryIds = new byte[w][l][];
+			secondaryShapes = new byte[w][l][];
 		}
 
 		/** The world map's x of world tile [x]. */
@@ -90,7 +100,7 @@ final class AcademyFleetMap {
 
 		/** The world map's y (down) of world tile [y]. */
 		int mapY(int y) {
-			return originY + size - y - 1;
+			return originY + length - y - 1;
 		}
 	}
 
@@ -132,18 +142,34 @@ final class AcademyFleetMap {
 			}
 			return null;
 		}
-		byte[] t = js5.fetchFile(terrain, 0);
 		// the locs only with the world's key, as the game's own scene reads them: a guessed one unpacks to garbage
+		s = fetch(js5, terrain, x, y, keys.get(id));
+		if (s != PENDING) {
+			squares.put(id, s);
+		}
+		return s;
+	};
+
+	/** Square [x], [y] from the cache, its terrain group [terrain], its locs with [key] (null: left out). */
+	private static Square fetch(Js5 js5, int terrain, int x, int y, int[] key) {
+		byte[] t = js5.fetchFile(terrain, 0);
 		int locGroup = js5.getGroupId(JagString.of("l" + x + "_" + y));
-		int[] key = keys.get(id);
 		byte[] l = locGroup == -1 || key == null ? null : js5.fetchFile(locGroup, key, 0);
 		if (t == null || locGroup != -1 && key != null && l == null) {
 			return PENDING;
 		}
-		s = decode(t, l);
-		squares.put(id, s);
-		return s;
-	};
+		return decode(t, l);
+	}
+
+	/** The same outside the Fleet view, with the caller's key (all 0: unencrypted): the caller keeps it. Null: no such square. */
+	static Square fetch(int x, int y, int[] key) {
+		Js5 js5 = client.js5Archive5;
+		if (js5 == null || js5.capacity() < 0) {
+			return PENDING;
+		}
+		int terrain = js5.getGroupId(JagString.of("m" + x + "_" + y));
+		return terrain == -1 ? null : fetch(js5, terrain, x, y, key);
+	}
 
 	/** A character's area, built once its squares are loaded: null while they load. Client thread. */
 	static Area area(AcademyFleet.Near n) {
@@ -236,7 +262,7 @@ final class AcademyFleetMap {
 				pieces.add(new Piece(sx + dx, sy + dy, plane, 0, 0, 64, dx * 64, dy * 64, 0));
 			}
 		}
-		return build(sx * 64, sy * 64, 64 * SQUARES, pieces, plane < 3, from);
+		return build(sx * 64, sy * 64, 64 * SQUARES, 64 * SQUARES, pieces, plane < 3, from);
 	}
 
 	/**
@@ -254,11 +280,11 @@ final class AcademyFleetMap {
 			pieces.add(new Piece(srcX >> 3, srcY >> 3, c >> 24 & 0x3, (srcX & 0x7) * 8, (srcY & 0x7) * 8, 8, i / CHUNKS * 8, i % CHUNKS * 8, c >> 1 & 0x3));
 		}
 		// the plane above each chunk is another chunk's, which the feed does not give: only the character's plane is drawn
-		return build(chunkX * 8, chunkY * 8, 128, pieces, false, from);
+		return build(chunkX * 8, chunkY * 8, 128, 128, pieces, false, from);
 	}
 
-	/** The area's tiles as the minimap takes them (MiniMap.renderMap) from [pieces], the plane above too if [above]. */
-	private static Area build(int originX, int originY, int size, List<Piece> pieces, boolean above, Squares from) {
+	/** The area's tiles as the minimap takes them (MiniMap.renderMap) from [pieces], the plane above too if [above]; null while a square loads. */
+	static Area build(int originX, int originY, int width, int length, List<Piece> pieces, boolean above, Squares from) {
 		Square[] src = new Square[pieces.size()];
 		for (int i = 0; i < src.length; i++) {
 			Piece p = pieces.get(i);
@@ -267,21 +293,21 @@ final class AcademyFleetMap {
 				return null;
 			}
 		}
-		byte[][] under = new byte[size][size], over = new byte[size][size], shape = new byte[size][size];
-		boolean[][] drawn = new boolean[size][size], fromAbove = new boolean[size][size];
+		byte[][] under = new byte[width][length], over = new byte[width][length], shape = new byte[width][length];
+		boolean[][] drawn = new boolean[width][length], fromAbove = new boolean[width][length];
 		for (int i = 0; i < src.length; i++) {
 			Square s = src[i];
 			Piece p = pieces.get(i);
 			if (s == null) {
 				continue;
 			}
-			for (int x = p.srcX; x < p.srcX + p.size; x++) {
-				for (int y = p.srcY; y < p.srcY + p.size; y++) {
+			for (int x = p.srcX; x < p.srcX + p.width; x++) {
+				for (int y = p.srcY; y < p.srcY + p.length; y++) {
 					int t = x << 6 | y;
 					int dx = p.dstX + (p.rotation == 0 ? x - p.srcX : SceneGraph.rotateX(p.rotation, y & 0x7, x & 0x7));
 					int dy = p.dstY + (p.rotation == 0 ? y - p.srcY : SceneGraph.rotateY(p.rotation, x & 0x7, y & 0x7));
 					int plane = p.plane;
-					if (above && (s.flags[plane + 1][t] & 0x8) != 0) {
+					if (above && plane < 3 && (s.flags[plane + 1][t] & 0x8) != 0) {
 						plane++; // drawn over the tile below (MiniMap.renderMap's plane + 1)
 						fromAbove[dx][dy] = true;
 					} else if ((s.flags[plane][t] & 0x18) != 0) {
@@ -295,10 +321,10 @@ final class AcademyFleetMap {
 				}
 			}
 		}
-		Area a = new Area(originX, originY, size);
+		Area a = new Area(originX, originY, width, length);
 		blend(a, under);
-		for (int x = 0; x < size; x++) {
-			for (int y = 0; y < size; y++) {
+		for (int x = 0; x < width; x++) {
+			for (int y = 0; y < length; y++) {
 				if (over[x][y] != 0) {
 					set(a.overlayIds, a, x, y, over[x][y]);
 					set(a.overlayShapes, a, x, y, shape[x][y]);
@@ -317,14 +343,14 @@ final class AcademyFleetMap {
 	private static void locs(Area a, Square s, Piece p, boolean[][] drawn, boolean[][] fromAbove) {
 		for (int[] loc : s.locs) {
 			int x = loc[2], y = loc[3];
-			if (x < p.srcX || x >= p.srcX + p.size || y < p.srcY || y >= p.srcY + p.size || loc[4] > LAST_WALL && loc[4] < DIAGONAL) {
+			if (x < p.srcX || x >= p.srcX + p.width || y < p.srcY || y >= p.srcY + p.length || loc[4] > LAST_WALL && loc[4] < DIAGONAL) {
 				continue; // wall decorations: nothing on the minimap
 			}
 			LocType type = LocTypeList.get(loc[0]);
 			int rotation = loc[5];
 			int dx = p.dstX + (p.rotation == 0 ? x - p.srcX : LoginManager.rotateLocX(y & 0x7, p.rotation, rotation, type.length, type.width, x & 0x7));
 			int dy = p.dstY + (p.rotation == 0 ? y - p.srcY : LoginManager.rotateLocY(type.width, p.rotation, type.length, x & 0x7, rotation, y & 0x7));
-			if (dx < 0 || dy < 0 || dx >= a.size || dy >= a.size || !drawn[dx][dy] || loc[1] != p.plane + (fromAbove[dx][dy] ? 1 : 0)) {
+			if (dx < 0 || dy < 0 || dx >= a.width || dy >= a.length || !drawn[dx][dy] || loc[1] != p.plane + (fromAbove[dx][dy] ? 1 : 0)) {
 				continue;
 			}
 			loc(a, type, loc[4], rotation + p.rotation & 0x3, dx, dy);
@@ -389,10 +415,10 @@ final class AcademyFleetMap {
 
 	/** The area's underlays blended as the world map blends its own (WorldMap.readUnderlay, on its file's layout). */
 	private static void blend(Area a, byte[][] under) {
-		int n = a.size / 64;
-		Buffer file = new Buffer(n * n * (3 + 4096));
-		for (int cx = 0; cx < n; cx++) {
-			for (int cy = 0; cy < n; cy++) {
+		int across = a.width / 64, down = a.length / 64;
+		Buffer file = new Buffer(across * down * (3 + 4096));
+		for (int cx = 0; cx < across; cx++) {
+			for (int cy = 0; cy < down; cy++) {
 				file.p1(0);
 				file.p1(cx);
 				file.p1(cy);
@@ -409,8 +435,8 @@ final class AcademyFleetMap {
 		try {
 			WorldMap.originX = 0;
 			WorldMap.originY = 0;
-			WorldMap.width = a.size;
-			WorldMap.length = a.size;
+			WorldMap.width = a.width;
+			WorldMap.length = a.length;
 			WorldMap.blendedUnderlayColors = a.blended;
 			WorldMap.readUnderlay(file);
 		} finally {
@@ -424,7 +450,7 @@ final class AcademyFleetMap {
 
 	/** The world map's chunk and index of the area's tile [x], [y] (y north), as its files place one. */
 	private static void set(byte[][][] arrays, Area a, int x, int y, byte value) {
-		int cy = (a.size - 1 - y) >> 6;
+		int cy = (a.length - 1 - y) >> 6;
 		byte[] c = arrays[x >> 6][cy];
 		if (c == null) {
 			c = arrays[x >> 6][cy] = new byte[4096];
@@ -433,7 +459,7 @@ final class AcademyFleetMap {
 	}
 
 	private static void set(int[][][] arrays, Area a, int x, int y, int value) {
-		int cy = (a.size - 1 - y) >> 6;
+		int cy = (a.length - 1 - y) >> 6;
 		int[] c = arrays[x >> 6][cy];
 		if (c == null) {
 			c = arrays[x >> 6][cy] = new int[4096];
@@ -444,10 +470,15 @@ final class AcademyFleetMap {
 	// ---- drawing ----
 
 	/** The area's own black ground past its squares, as the minimap's. */
-	private static final rt4.Map BLACK = new rt4.Map(JagString.of("fleet"), JagString.of("fleet"), 0, 0, 0, false, 100);
+	static final rt4.Map BLACK = new rt4.Map(JagString.of("fleet"), JagString.of("fleet"), 0, 0, 0, false, 100);
 
 	/** [draw] (the world map's renderer) run on area [a] in the world map's place; the world map's own after. */
 	static void drawWith(Area a, Runnable draw) {
+		drawWith(a, BLACK, draw);
+	}
+
+	/** The same over [ground]'s background (the surface's: the sea's). */
+	static void drawWith(Area a, rt4.Map ground, Runnable draw) {
 		int ox = WorldMap.originX, oy = WorldMap.originY, w = WorldMap.width, l = WorldMap.length;
 		rt4.Map map = WorldMap.currentMap;
 		int[][][] blended = WorldMap.blendedUnderlayColors, functions = WorldMap.underlayColors, scenery = WorldMap.scenery;
@@ -455,9 +486,9 @@ final class AcademyFleetMap {
 		try {
 			WorldMap.originX = a.originX;
 			WorldMap.originY = a.originY;
-			WorldMap.width = a.size;
-			WorldMap.length = a.size;
-			WorldMap.currentMap = BLACK;
+			WorldMap.width = a.width;
+			WorldMap.length = a.length;
+			WorldMap.currentMap = ground;
 			WorldMap.blendedUnderlayColors = a.blended;
 			WorldMap.underlayColors = a.functions;
 			WorldMap.scenery = a.scenery;

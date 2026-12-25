@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.game.component.Component
 import core.game.component.ComponentDefinition
 import core.game.component.ComponentPlugin
@@ -77,7 +78,7 @@ class GnomeBattaInterface : ComponentPlugin() {
         player.inventory.remove(*batta.requiredItems)
         player.inventory.remove(Item(Items.HALF_BAKED_BATTA_2249))
         player.inventory.add(Item(batta.product))
-        player.skills.addExperience(Skills.COOKING,batta.experience)
+        Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,batta.experience) }
         player.interfaceManager.close()
     }
 

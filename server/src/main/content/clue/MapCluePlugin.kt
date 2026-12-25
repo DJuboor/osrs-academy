@@ -50,7 +50,7 @@ class MapCluePlugin : MapClueScroll {
         register(MapCluePlugin("miscellania-dig", Items.CLUE_SCROLL_2776, ClueLevel.MEDIUM, Components.TRAIL_MAP21_340, Location.create(2536, 3865, 0)))
         register(MapCluePlugin("crafting-guild-dig", Items.CLUE_SCROLL_2778, ClueLevel.MEDIUM, Components.TRAIL_MAP07_352, Location.create(2906, 3294, 0)))
         register(MapCluePlugin("wizard-tower-dig", Items.CLUE_SCROLL_2745, ClueLevel.EASY, Components.TRAIL_MAP11_356, Location.create(3110, 3152, 0)))
-        register(MapCluePlugin("east-dig", Items.CLUE_SCROLL_2805, ClueLevel.EASY, Components.TRAIL_MAP15_360, Location.create(2651, 3231, 0)))
+        register(MapCluePlugin("east-dig", Items.CLUE_SCROLL_2805, ClueLevel.MEDIUM, Components.TRAIL_MAP15_360, Location.create(2651, 3231, 0)))
         register(MapCluePlugin("rimmington", Items.CLUE_SCROLL_2780, ClueLevel.MEDIUM, Components.TRAIL_MAP17_362, Location.create(2924, 3209, 0)))
         register(MapCluePlugin("west-ardy", Items.CLUE_SCROLL_2782, ClueLevel.HARD, Components.TRAIL_MAP12_357, Location.create(2488, 3308, 0)))
         register(MapCluePlugin("yanille", Items.CLUE_SCROLL_2783, ClueLevel.HARD, Components.TRAIL_MAP08_353, Location.create(2616, 3077, 0)))

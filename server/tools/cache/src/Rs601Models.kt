@@ -120,7 +120,9 @@ object Rs601Models {
             else {
                 val p = cp.u16(); val mm = cp.u16(); val n = cp.u16()
                 val s = intArrayOf(if (version >= 15) sc.u24() else sc.u16(), if (version >= 14) sc.u24() else sc.u16(), if (version >= 15) sc.u24() else sc.u16())
-                    .map { unit(it, version) }.toIntArray()
+                    // a texture wrapped round (1) has a length only in its second: its first and third are the oval's shape
+                    // and the turns it makes, the same in a versioned model and 601's own of it (the shape may be negative)
+                    .mapIndexed { i, v -> if (t == 1 && i != 1) v and 0xffff else unit(v, version) }.toIntArray()
                 val r = rt.s8(); val d = dr.s8(); val speed = spd.s8()
                 if (t == 2) TexFace(t, p, mm, n, s, r, d, speed, spd.s8(), spd.s8()) else TexFace(t, p, mm, n, s, r, d, speed, 0, 0)
             }

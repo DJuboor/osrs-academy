@@ -1147,6 +1147,34 @@ val PORTED_OBJ_EDITS get() = listOf(
     ObjEdit((20316..20327).toList(), params = worn(*KINSHIP_WORN)),
 )
 
+/** The clue scroll objs of each level, as the server's clues have them (content.clue; tests.TreasureTrailTest keeps the two alike). */
+val EASY_CLUES = listOf(2679, 2680, 2682, 2684, 2685, 2689, 2690, 2691, 2695, 2696, 2697, 2698, 2702, 2703, 2707, 2708, 2709, 2711, 2716, 2719, 2722,
+    2725, 2729, 2731, 2733, 2735, 2737, 2745, 2785, 2786, 2788, 2790, 2792, 2847, 3528, 3530, 3532, 3575, 3577, 3590, 3592, 3594, 3598, 3599, 3602,
+    3610, 3617, 3618, 7236, 7238, 7241, 7258, 7260, 7262, 7264, 7266, 7268, 7270, 7272, 7274, 7276, 7278, 7280, 7282, 7284, 7286, 7288, 7290, 7292,
+    7294, 7296, 7298, 7307, 7309)
+val MEDIUM_CLUES = listOf(2677, 2678, 2686, 2687, 2688, 2692, 2693, 2694, 2699, 2700, 2704, 2705, 2712, 2723, 2727, 2739, 2743, 2747, 2776, 2778,
+    2780, 2793, 2794, 2796, 2801, 2803, 2805, 2807, 2809, 2811, 2813, 2815, 2817, 2819, 2821, 2823, 2825, 2827, 2829, 2831, 2833, 2837, 2839, 2841,
+    2849, 2851, 2853, 2855, 2857, 2858, 3490, 3491, 3492, 3493, 3494, 3495, 3496, 3497, 3499, 3500, 3542, 3546, 3550, 3552, 3554, 3560, 3562, 3564,
+    3566, 3570, 3574, 3580, 3584, 3588, 3596, 3601, 3604, 3605, 3607, 3609, 7300, 7303, 7304, 7311, 7313, 7315, 7317, 10180, 10182, 10184, 13050,
+    13051, 13053, 13055, 13056, 13058, 13060, 13061, 13063, 13065, 13067, 13068, 13070, 13071, 13072, 13074, 13075, 13076, 13078, 13079)
+val HARD_CLUES = listOf(2683, 2701, 2706, 2710, 2713, 2741, 2773, 2774, 2782, 2783, 2797, 2799, 2835, 2843, 2845, 2856, 3498, 3501, 3502, 3503, 3504,
+    3505, 3506, 3507, 3508, 3509, 3510, 3512, 3513, 3514, 3515, 3516, 3518, 3520, 3522, 3524, 3525, 3536, 3538, 3540, 3544, 3548, 3556, 3558, 3568,
+    3572, 3573, 3579, 3582, 3586, 3611, 3612, 3613, 3616, 7243, 7245, 7247, 7248, 7250, 7251, 7253, 7255, 10188, 10190, 10192, 10194, 10196, 10198,
+    10200, 10202, 10204, 10206, 10208, 10210, 10212, 10214, 10216, 13036, 13038, 13040, 13041, 13042, 13044, 13046, 13048, 13049)
+
+/** Treasure Trails by OSRS's names, which say the level, and its Check steps on the scrolls. */
+private val CLUE_EDITS get() = listOf("easy" to EASY_CLUES, "medium" to MEDIUM_CLUES, "hard" to HARD_CLUES).map { (level, ids) ->
+    ObjEdit(ids, mapOf(1 to "Check steps"), name = "Clue scroll ($level)")
+} + listOf(
+    ObjEdit(listOf(2714), name = "Reward casket (easy)"),
+    ObjEdit(listOf(2717), name = "Reward casket (medium)"),
+    ObjEdit(listOf(2720), name = "Reward casket (hard)"),
+    ObjEdit(listOf(2842, 2844, 2846, 2850, 2852, 2854, 7275, 7277, 7279, 7281, 7283, 7285), name = "Challenge scroll (medium)"),
+    ObjEdit(listOf(7269, 7271, 7273), name = "Challenge scroll (hard)"),
+    ObjEdit(listOf(2800, 3565, 3571), name = "Puzzle box (hard)"),
+    ObjEdit(listOf(2832, 2834, 2836, 2838, 2840, 3606, 3608, 7297, 7299, 7302, 13073), name = "Key (medium)"), // the key clues' keys
+)
+
 val OBJ_EDITS = listOf(
     ObjEdit(listOf(9813), mapOf(2 to "Teleport")), // Quest point cape: Legends' Guild (OSRS's hood has none)
     ObjEdit(listOf(1694, 1696, 1698, 1700), mapOf(2 to "Bind")), // the gem amulets bind in Daemonheim, as 601's (b) copies of them say (dungeoneering Binds)
@@ -1160,7 +1188,7 @@ val OBJ_EDITS = listOf(
     // the firelighters, the heraldic and trimmed adamant, the soul tiara and others (tests.MarketAuditTest)
     ObjEdit(listOf(740, 5551, 7329, 7330, 7331, 8936, 8938, 10326, 10327, 10496, 10666, 10669, 10672, 10675, 10678, 10697, 10698,
         10709, 10710, 10711, 10712, 10713), stockMarket = true),
-)
+) + CLUE_EDITS
 
 /** Children of one sub-menu: the academy client groups options named "group>child" under "group" (rt4.AcademySubmenu). */
 fun submenu(group: String, vararg children: String) = children.map { "$group>$it" }.toTypedArray()

@@ -89,6 +89,9 @@ public final class AcademyChat {
 			AcademySettings.keys();
 			return;
 		}
+		if (AcademyWorldMap.keys()) { // Ctrl+M, and the floating world map's search has the keyboard
+			return;
+		}
 		if (AcademyBankPresets.searching()) { // the bank presets' icon search has the keyboard
 			AcademyBankPresets.keys();
 			return;
@@ -986,7 +989,7 @@ public final class AcademyChat {
 
 	/** The keyboard is someone's typing: the chat line (or Enter to Chat off), a chat-box prompt, a RuneLite prompt, the co-pilot's box or All Settings' search. */
 	public static boolean keyboardTaken() {
-		return typing || !enterChat || inputPromptOpen() || AcademyPrompt.isOpen() || AcademyCopilot.typing || AcademySettings.open;
+		return typing || !enterChat || inputPromptOpen() || AcademyPrompt.isOpen() || AcademyCopilot.typing || AcademySettings.open || AcademyWorldMap.typing();
 	}
 
 	/** The open dialogue's buttons: 0 none, 1 a continue, more an option list. */

@@ -1,5 +1,6 @@
 package content.minigame.troublebrewing
 
+import content.minigame.Minigames
 import content.data.skill.SkillingTool
 import core.api.*
 import core.game.container.impl.EquipmentContainer
@@ -400,7 +401,7 @@ object TroubleBrewing {
             if (crew.half) pieces /= 2
             val units = minOf(packed.toDouble(), crew.rumXp).toInt()
             leave(p)
-            if (units > 0) {
+            if (units > 0) Minigames.paying(p) {
                 rewardXP(p, Skills.CRAFTING, 100.0 * units)
                 rewardXP(p, Skills.COOKING, 250.0 * units)
                 rewardXP(p, Skills.FIREMAKING, 150.0 * units)

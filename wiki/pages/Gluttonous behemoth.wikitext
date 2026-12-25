@@ -25,15 +25,17 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 |}
 
 == The fight ==
+* It is five squares wide and '''holds its spot''' in the middle of the room: it doesn't follow you, and leaves its spot only to eat.
 * It swings in '''melee''', '''magic''' and '''ranged'''. The matching protection prayer stops a swing whole.
 * A '''bovimastyx carcass''' lies by the room's west wall. A party of two or more gets a second, by the east wall.
 * '''Feeding''': once it is below half its life points it stops fighting, walks to a carcass and eats. It heals a twentieth of its life points every tick it eats.
-* It will not go to a carcass with a player within one tile of it, and it stops eating the moment a player comes that near.
+* '''Blocking''': it will not go to a carcass with a player within two tiles of it, which is every tile between the two, and it stops eating the moment a player comes that near. It then walks back to its spot.
+* '''Stomp''': it stomps on anyone who stands under it, whatever they pray.
 * It eats back to full only once a fight. A feed cut short does not count: below half its life points it goes to eat again.
 
 == Killing it ==
-* Alone, stand beside the one carcass and fight from there: it cannot feed.
-* In a party, put a player beside each carcass before it drops below half. One carcass left open is enough for it to heal to full.
+* Alone, stand between it and the one carcass and fight from there: it cannot feed.
+* In a party, put a player between it and each carcass before it drops below half. One carcass left open is enough for it to heal to full.
 * If it starts eating, step up to the carcass at once. Every tick costs you a twentieth of its life points.
 * After it has eaten to full once, the carcasses no longer matter.
 

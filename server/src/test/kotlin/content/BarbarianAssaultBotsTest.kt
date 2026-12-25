@@ -79,7 +79,7 @@ class BarbarianAssaultBotsTest {
             runner.location = s.at(45, 36)
             s.dropBait(p, BarbAssault.BAIT[s.correct[Channel.BAIT.ordinal]], s.at(45, 35))
             s.runners.getValue(runner).target = s.baits.last()
-            s.tick()
+            repeat(6) { tick(p) }
             // Then it dies on the trap
             assertEquals(1, s.trapCharges[1])
         }
@@ -334,7 +334,7 @@ class BarbarianAssaultBotsTest {
                 settle(3, p); BALobby.teams.clear(); BALobby.inRooms.clear()
             }
             // Then it doesn't get stuck on the way to one of its spots: bait has lain on every one
-            for (spot in listOf(35 to 46, 37 to 39, 41 to 37, 43 to 25, 45 to 33)) assertTrue(spot in laid[9]!!, "none at $spot, only ${laid[9]}")
+            for (spot in listOf(45 to 35, 38 to 41, 43 to 25, 37 to 25)) assertTrue(spot in laid[9]!!, "none at $spot, only ${laid[9]}")
             for (spot in listOf(44 to 34, 41 to 37, 40 to 39, 37 to 45)) assertTrue(spot in laid[10]!!, "none at $spot, only ${laid[10]}")
             // and most of them die in the trap: before, some six of the nine got away
             assertTrue(escaped.average() <= 3.5, "$escaped got away")

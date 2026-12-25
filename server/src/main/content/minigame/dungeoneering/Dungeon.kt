@@ -1,6 +1,8 @@
 package content.minigame.dungeoneering
 
 import core.api.*
+import core.game.event.EventHook
+import core.game.event.InteractionEvent
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.HintIconManager
@@ -81,6 +83,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         setAttribute(p, ATTR, this)
         setAttribute(p, INSIDE, true)
         registerLogoutListener(p, LOGOUT) { leave(it, true) }
+        p.hook(InteractionEvent::class.java, clickHook)
         p.properties.teleportLocation = home
         Supplies.give(p, settings)
         Binds.give(p)
@@ -96,6 +99,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (!logout) clearLogoutListener(p, LOGOUT)
         removeAttribute(p, ATTR)
         removeAttribute(p, INSIDE)
+        p.unhook(clickHook)
         p.pulseManager.clear()
         DgSpellbook.leave(p)
         DgFamiliars.leave(p)
@@ -246,9 +250,10 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
 
     /**
      * A door clicked in [room] on [side]: locked, the party opens it as its kind asks (a key, the room's guardians
-     * dead, a skill); open, the first click shows the room beyond and the next goes through (2010's Doors).
+     * dead, a skill); open, the first click shows the room beyond and the next goes through (2010's Doors). [clicked] is
+     * the tick of the click: one made before [p] could see the room another member was showing takes nobody into it.
      */
-    fun use(p: Player, room: Int, side: Side, door: Scenery) {
+    fun use(p: Player, room: Int, side: Side, door: Scenery, clicked: Int = GameWorld.ticks) {
         val beyond = layout.neighbour(room, side)
         if (beyond < 0 || beyond !in layout.rooms) return
         val inward = layout.parent[beyond] == room
@@ -258,9 +263,25 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             return
         }
         if (inward && beyond !in unlocked && !unlock(p, room, beyond, door)) return
-        if (beyond !in map.opened) { open(beyond); return }
+        if (beyond !in map.opened) { open(beyond); shown[beyond] = Shown(p, GameWorld.ticks); return }
+        if (shown[beyond]?.let { it.by !== p && clicked <= it.tick + SEEN_TICKS } == true) return
         pass(p, room, side, beyond)
     }
+
+    /** Who showed each room by its door, and when. */
+    private class Shown(val by: Player, val tick: Int)
+    private val shown = HashMap<Int, Shown>()
+
+    /** The tick each member last clicked an object, by name: a door is used only once walked to. */
+    private val clicks = HashMap<String, Int>()
+    private val clickHook = object : EventHook<InteractionEvent> {
+        override fun process(entity: Entity, event: InteractionEvent) {
+            if (entity is Player && event.target is Scenery) clicks[entity.name] = GameWorld.ticks
+        }
+    }
+
+    /** The tick [p] clicked the object they are now at. */
+    fun clickedAt(p: Player): Int = clicks[p.name] ?: GameWorld.ticks
 
     /** [p] takes the key [item]: it goes to the party's keys (the 2012 message). */
     fun takeKey(p: Player, item: GroundItem) {
@@ -556,6 +577,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         private const val INSIDE = "/save:dg:inside"
         /** Where a party comes out: Daemonheim's entrance (DaemonheimEntrance's return tile). */
         val OUTSIDE: Location = Location.create(3445, 3730, 0)
+
+        /** Ticks after a room is shown in which the rest of the party's clicks were still made at its shut door (ours: the redraw and the way there and back). */
+        const val SEEN_TICKS = 2
 
         // 601's locs (Rs601.kt's FROZEN_LOCS); Frozen's of each family
         const val PLAIN_DOOR = 50342

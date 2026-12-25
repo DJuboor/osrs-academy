@@ -61,9 +61,13 @@ class DungeonPlayTest {
             assertFalse(npc.properties.combatPulse.isAttacking, "a hit turned it from its meal")
             p.properties.teleportLocation = b.carcasses[0].transform(2, 0, 0); TestUtils.advanceTicks(2, false)
             assertNull(b.eating)
+            var walked = 0
+            while (npc.location != npc.properties.spawnLocation && walked++ < 15) TestUtils.advanceTicks(1, false)
+            assertEquals(npc.properties.spawnLocation, npc.location, "driven off it, it walks back to its spot")
+            TestUtils.advanceTicks(1, false)
             npc.properties.combatPulse.stop()
             npc.onImpact(p, BattleState(p, npc))
-            assertTrue(npc.properties.combatPulse.isAttacking, "driven off it, it fights back")
+            assertTrue(npc.properties.combatPulse.isAttacking, "back on its spot, it fights back")
         }
     }
 

@@ -82,6 +82,7 @@ RuneLite's sidebar sits on the right of the window and is closed at start. Openi
 * '''Ground Items''' labels items on the ground with Grand Exchange and high alchemy prices, with value tiers, highlight and hide lists, and menu colours. Shift + right-click an item on the ground for its '''Color >''' options.
 * '''Ground Markers''' and '''Object Markers''' let you mark tiles and objects with Shift + right-click. Ground Markers' settings also hold ready-made tiles for General Graardor, Commander Zilyana, K'ril Tsutsaroth, the way down to the [[Dagannoth Kings]], [[Barrows]] and the rune altars, each off until you turn it on.
 * '''Route Planner''' draws the way to where you Shift + click on the world map: dots on the ground and the minimap, a line on the world map, and the name of the next door, stairs or teleport. It counts the teleports of the spellbook you have open that you hold the runes for, and keeps out of the Wilderness unless you hold Alt too. <code>/route clue</code> goes to your clue's spot and <code>/route off</code> takes the line away.
+* '''World Map''' puts names and information on the world map: hover a fairy ring for its code, or a teleport, quest start, altar, dungeon, minigame, farming patch, rare tree, shortcut, mining site, fishing spot, hunter area or transport for what it is and the level it takes. A quest start's icon shows whether you have done the quest. Your clue's spot is marked too, with an arrow at the map's edge while it is off it. Right-click the floating map for '''Route here''' and '''Place marker'''.
 * '''Zulrah Helper''' (off until you turn it on) marks the tile to stand on for [[Zulrah]]'s phase and the next one, with the prayer to use.
 * '''NPC Indicators''' highlights the NPCs you choose.
 * '''Interact Highlight''' outlines what you hover over or interact with.
@@ -113,7 +114,7 @@ The client's own controls head the plugin list: '''Shift Drop''' (hold Shift and
 === Keys and chat ===
 * '''Chat line.''' Ctrl+V (Cmd+V on a Mac) pastes, Ctrl+C copies the line, and Up and Down recall the lines you sent before.
 * '''Dialogues.''' A number key answers an open dialogue even when that key is bound to a tab.
-* '''World map.''' It opens on the area you stand in, an underground one included, and Esc closes it.
+* '''World map.''' The globe by the minimap, or Ctrl+M, opens it in a window over the game, which you can move by its top edge and size by the others while you play on. Drag the map, zoom with the wheel, search it, or pick an underground map from its list. Right-click the globe for the full-screen map. It opens on the area you stand in, an underground one included, and Esc closes it.
 * '''Valuable drops.''' A drop worth 40,000 coins or more shows its chat line in red: your boss drops, and LootShare and CoinShare lines for you and your group.
 * '''::itemsearch <name>''' lists the ids of every item of that name.
 

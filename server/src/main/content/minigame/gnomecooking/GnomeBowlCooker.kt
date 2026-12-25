@@ -1,5 +1,6 @@
 package content.minigame.gnomecooking
 
+import content.minigame.Minigames
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.player.Player
@@ -50,7 +51,7 @@ class GnomeBowlCooker : UseWithHandler(Items.RAW_GNOMEBOWL_2178,9558,9559,9561,9
                             }
                             player.inventory.remove(raw)
                             player.inventory.add(product)
-                            player.skills.addExperience(Skills.COOKING,30.0)
+                            Minigames.paying(player) { player.skills.addExperience(Skills.COOKING,30.0) }
                         }
                         player.unlock()
                         return true

@@ -34,9 +34,11 @@ import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.image.BufferedImage;
 import net.runelite.api.Client;
+import net.runelite.api.NPC;
 import net.runelite.api.Perspective;
 import net.runelite.api.Point;
 import net.runelite.api.coords.LocalPoint;
+import net.runelite.client.RuneLite;
 import net.runelite.client.util.ColorUtil;
 
 public class OverlayUtil
@@ -115,6 +117,22 @@ public class OverlayUtil
 		int y = imgLoc.getY();
 
 		graphics.drawImage(image, x, y, null);
+	}
+
+	/** academy: RuneLite's renderActorOverlayImage, for an NPC. */
+	public static void renderActorOverlayImage(Graphics2D graphics, NPC npc, BufferedImage image, Color color, int zOffset)
+	{
+		Polygon poly = npc.getCanvasTilePoly();
+		if (poly != null)
+		{
+			renderPolygon(graphics, poly, color);
+		}
+
+		LocalPoint local = npc.getLocalLocation();
+		if (local != null)
+		{
+			renderImageLocation(RuneLite.getInstance(Client.class), graphics, local, image, zOffset);
+		}
 	}
 
 	public static void renderTileOverlay(Client client, Graphics2D graphics, LocalPoint localLocation, BufferedImage image, Color color)
