@@ -30,9 +30,6 @@ The download has the game, its plugins and its own Java, so there is nothing els
 * '''Mac:''' drag '''OSRS Academy''' into Applications and double-click it. macOS says it could not verify the app: press ''Done'', open ''System Settings'', ''Privacy & Security'', scroll to Security and press ''Open Anyway''. It asks once.
 * '''Linux:''' run the folder's <code>.sh</code> file: double-click it and choose ''Run'', or run it in a terminal. The first start installs the game in your home folder and adds it to your app menu; start it from there afterwards.
 
-== iPhone and iPad app ==
-The browser is the easy way to play on an iPhone. There is also an app with the same touch layout, but it is not on the App Store: the {{Site|download|Download page}} has the ways to install it.
-
 == Updates ==
 Nothing to do: the game keeps itself up to date.
 * '''The download''' fetches a new version in the background. If you are playing, the new version takes over your character without a logout; on the login screen the game restarts itself. ''What's new'' at the top of the screen lists the changes.
