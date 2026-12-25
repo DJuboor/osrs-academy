@@ -281,7 +281,7 @@ fi
 for w in $go_devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
 # the client friends' clients update to (GET /api/client/ on each world: platform.live.ClientJar): this commit's client jar,
 # built unless the one in client/target already has this commit's client, in every world's data/academy/client/; and this
-# ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, --client-required),
+# ship's line in the deploy history (<data_dir>/ships.jsonl, copied beside each world's jar: What's new, the client's Updates list, --client-required),
 # naming the client the worlds serve: this one, or the last shipped one when client/ did not move.
 # Before the players' worlds restart, so they come back serving them; after them where the game cache moved too: a client that
 # plays on through a move between servers has the old cache until it is replaced by one that starts on the new server.
@@ -338,9 +338,13 @@ if [ -n "$why_client" ]; then
   hs=$( { for w in $(cfg get worlds); do cfg host "$w"; done; [ -z "$(cfg get domain)" ] || echo "$host"; } | sort -u)
   for h in $hs; do stage "$h"; done
 fi
+# a ship's version is its tag, v<n>, one past the last; the same commit shipped again keeps its own
+lasttag=$(git tag --list 'v[0-9]*' --sort=-v:refname --no-contains "$SHA" | head -1)
+version=$(git tag --list 'v[0-9]*' --points-at "$SHA" | head -1); version=${version:-v$((${lasttag#v} + 1))}
 place_clients() {
-LINE="$line" CLIENT="$client" REQUIRED="$required" python3 -c 'import datetime, json, os; print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-  "sha": os.environ["SHA"], "line": os.environ["LINE"], "client": os.environ["CLIENT"], "required": os.environ["REQUIRED"] == "true"}))' | on "cat >> $data/ships.jsonl"
+LINE="$line" CLIENT="$client" REQUIRED="$required" VERSION="$version" NOTES="${NOTES:-}" python3 -c 'import datetime, json, os; print(json.dumps({"time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+  "sha": os.environ["SHA"], "line": os.environ["LINE"], "client": os.environ["CLIENT"], "required": os.environ["REQUIRED"] == "true",
+  "version": os.environ["VERSION"].lstrip("v"), "notes": os.environ["NOTES"].splitlines()}))' | on "cat >> $data/ships.jsonl"
 for w in $(cfg get worlds); do
   wh=$(cfg host "$w") d=$data/$w/data/academy/client   # the world's own host (config.py host)
   on_at "$wh" "mkdir -p $d"
@@ -447,12 +451,9 @@ if git remote get-url origin >/dev/null 2>&1; then
   # the push closed each issue a commit names with "fixes #n": a report or a Check among them comes back as `verify`, for Beta
   if [ -n "$before" ]; then python3 deploy/issues/tests.py shipped "$before" "$SHA" || echo "the shipped fixes were not relabelled: python3 deploy/issues/tests.py shipped $before $SHA"; fi
 else echo "no remote: nothing pushed"; fi
-# a ship's version is its tag, v<n>, one past the last; the same commit shipped again keeps its own
-last=$(git tag --list 'v[0-9]*' --sort=-v:refname --no-contains "$SHA" | head -1)
-version=$(git tag --list 'v[0-9]*' --points-at "$SHA" | head -1); version=${version:-v$((${last#v} + 1))}
 git tag "$version" "$SHA" 2>/dev/null || true
 changes=""
-if [ -z "${unpushed-none}" ] && git push -q origin "$version"; then changes="https://github.com/$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')/compare/${last:-$version}...$version"; fi
+if [ -z "${unpushed-none}" ] && git push -q origin "$version"; then changes="https://github.com/$(git remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##')/compare/${lasttag:-$version}...$version"; fi
 if [[ " $players " == *" beta "* ]]; then
   # Beta answers /health before its tests endpoint does (a restarted Beta waited for first): the push is tried for up to
   # two minutes, not once
