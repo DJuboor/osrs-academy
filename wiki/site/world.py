@@ -336,6 +336,11 @@ def minigame_points(d: dict, points: float) -> int:
     return math.floor(points * d["minigame_points"] + 0.5)
 
 
+def attack_ticks(d: dict, ticks: float) -> int:
+    """A player's ticks between attacks with a weapon of this speed (Scaling.attackDelay)."""
+    return max(1, int(ticks / max(1, d["player_attack_speed"])))
+
+
 FUNCS: dict[str, Callable[..., str]] = {
     "world_id": lambda d: str(d["world_id"]),
     "xp_multiplier": lambda d: num(d["xp_multiplier"]),
@@ -349,6 +354,8 @@ FUNCS: dict[str, Callable[..., str]] = {
     "tick_ms": lambda d: num(d["tick_ms"]),
     "seconds": lambda d, ticks: num(ticks * d["tick_ms"] / 1000),  # game ticks as seconds
     "duration": duration,
+    "attack_ticks": lambda d, ticks: num(attack_ticks(d, ticks)),
+    "attack_seconds": lambda d, ticks: num(attack_ticks(d, ticks) * d["tick_ms"] / 1000),
     "per_hour": lambda d, amount, ticks: num(round(amount * 3_600_000 / (ticks * d["tick_ms"]))),  # amount an action every `ticks`
     "alch_payout_cap": lambda d: num(d["alch_payout_cap"]),
     "xp_here": lambda d, base, slot=-1: num(base * rate(d, slot)),  # slot: the skill, for its own rate (skill_xp)

@@ -53,7 +53,7 @@ In a PvP zone (the Wilderness, the PvP minigames, a Castle Wars game, a house's 
 |-
 | [[Clan Wars]] || Clan against clan; the dead watch from a viewing room, nothing is lost
 |-
-| [[Bounty Hunter]] || Craters by combat level: low 3–55, middle 50–100; the high crater is walled off as unimplemented
+| [[Bounty Hunter]] || Craters by combat level: low 3–55, middle 50–100, high 95 and up
 |-
 | [[TzHaar Fight Pit]] || Free-for-all rounds; the winner is named champion and paid in Tokkul
 |-

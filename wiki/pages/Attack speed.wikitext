@@ -1,7 +1,8 @@
-{{Academy note|How often each weapon attacks in this world, in game ticks, from the engine and the item data. A tick is {{World|seconds|1}} s on this world; RuneScape in 2009 used 0.6 s.}}
+{{Academy note|How often each weapon attacks in this world, in game ticks, from the engine and the item data. A tick is {{World|seconds|1}} s on this world; RuneScape in 2009 used 0.6 s. Players here attack {{World|player_attack_speed}} times as fast as the listed speeds; monsters and bots don't.}}
 '''Attack speed''' is the number of game ticks between one attack and the next. Lower is faster. A weapon's speed matters as much as its maximum hit: a 4-tick weapon that hits 20 does more damage over time than a 6-tick weapon that hits 25.
 
 == How the delay is worked out ==
+* '''This world's rate:''' your delay is the speed below divided by {{World|player_attack_speed}}, rounded down, and never under 1 tick. A 4-tick weapon attacks every {{World|attack_ticks|4}} here and a spell every {{World|attack_ticks|5}}.
 * The weapon you wield sets the speed. With no weapon you punch every 4 ticks.
 * '''Rapid''' style (bows, crossbows, thrown weapons) takes 1 tick off.
 * '''Magic:''' every combat spell a player casts, by hand or by autocast, takes 5 ticks, whatever staff you hold.
@@ -11,19 +12,19 @@
 
 == Weapon speeds ==
 {| class="wikitable"
-! Ticks !! Seconds here !! Weapons
+! Listed speed (ticks) !! Yours here (seconds) !! Weapons
 |-
-| 3 || {{World|seconds|3}} || darts, throwing knives (2 with Rapid)
+| 3 || {{World|attack_seconds|3}} || darts, throwing knives (2 with Rapid)
 |-
-| 4 || {{World|seconds|4}} || daggers, swords, scimitars, claws, the [[Abyssal whip]], the [[Saradomin sword]], the [[Zamorakian spear]], shortbows including the [[Magic shortbow]], unarmed
+| 4 || {{World|attack_seconds|4}} || daggers, swords, scimitars, claws, the [[Abyssal whip]], the [[Saradomin sword]], the [[Zamorakian spear]], shortbows including the [[Magic shortbow]], unarmed
 |-
-| 5 || {{World|seconds|5}} || longswords, maces, spears, hastas, flails, thrownaxes, most staves, the [[Seercull]], the [[Dorgeshuun crossbow]], the crystal bow; all player spells
+| 5 || {{World|attack_seconds|5}} || longswords, maces, spears, hastas, flails, thrownaxes, most staves, the [[Seercull]], the [[Dorgeshuun crossbow]], the crystal bow; all player spells
 |-
-| 6 || {{World|seconds|6}} || battleaxes, warhammers, godswords, longbows, most crossbows, javelins
+| 6 || {{World|attack_seconds|6}} || battleaxes, warhammers, godswords, longbows, most crossbows, javelins
 |-
-| 7 || {{World|seconds|7}} || two-handed swords, halberds, the [[Granite maul]], [[Tzhaar-ket-om]]
+| 7 || {{World|attack_seconds|7}} || two-handed swords, halberds, the [[Granite maul]], [[Tzhaar-ket-om]]
 |-
-| 9 || {{World|seconds|9}} || the [[Dark bow]]
+| 9 || {{World|attack_seconds|9}} || the [[Dark bow]]
 |}
 
 Each item page also shows its own attack speed in the "In this world" box. Exceptions to the families above: the god staves, the [[Ancient staff]], the [[Dramen staff]] and the Slayer's staff are 4 ticks; [[Ahrim's staff]] and Zuriel's staff are 6; the Hunters' crossbow and [[Karil's crossbow]] are 4.

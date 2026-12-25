@@ -1,4 +1,4 @@
-{{Academy note|How fighting works in this world, read from the game engine itself (build 530, the 2009scape engine). Times are given in game ticks: a tick is {{World|seconds|1}} seconds on this world (2009 RuneScape's was 0.6 s). Experience is multiplied world-wide (x{{World|xp_multiplier}}). For where to fight at each level, see [[Combat training]].}}
+{{Academy note|How fighting works in this world, read from the game engine itself. Times are given in game ticks: a tick is {{World|seconds|1}} seconds on this world (2009 RuneScape's was 0.6 s). Experience is multiplied world-wide (x{{World|xp_multiplier}}). For where to fight at each level, see [[Combat training]].}}
 '''Combat''' is a fight between a player and a monster, or between two players where that is allowed (the [[Wilderness]], [[Duel Arena]], minigames). Every fight comes down to the same loop: each side swings when its attack timer runs out, the game rolls whether the swing lands ([[Maximum hit#Accuracy|accuracy]]), and if it lands, rolls a damage number from 0 up to the [[maximum hit]]. A fighter at 0 [[Hitpoints]] dies.
 
 There are three ways to fight: [[Melee]] (Attack, Strength, Defence), [[Ranged]] and [[Magic]]. Your gear and the attack style you pick in the combat tab decide which you are using.
@@ -45,7 +45,7 @@ Every swing is two rolls. First, an attack roll (your effective level times your
 The full formulas, worked examples and the multipliers (prayers, [[Void Knight equipment]], [[Salve amulet]], [[Black mask]], [[Dharok's greataxe|Dharok's]]) are on [[Maximum hit]].
 
 == Attack speed ==
-Each weapon has an attack speed in ticks, from 3 (darts, knives) to 7 (two-handed swords, halberds, [[Granite maul]]). Rapid style takes 1 tick off. Every combat spell a player casts takes 5 ticks, whatever the staff. Eating food pushes your next attack back by 3 ticks. Monsters without a listed speed attack every 5 ticks. See [[Attack speed]] for weapon-by-weapon numbers.
+Each weapon has an attack speed in ticks, from 3 (darts, knives) to 7 (two-handed swords, halberds, [[Granite maul]]). Rapid style takes 1 tick off. Every combat spell a player casts takes 5 ticks, whatever the staff. Eating food pushes your next attack back by 3 ticks. Monsters without a listed speed attack every 5 ticks. On this world players attack {{World|player_attack_speed}} times as fast as these numbers. See [[Attack speed]] for weapon-by-weapon numbers.
 
 == Attack range ==
 {| class="wikitable"

@@ -6,7 +6,7 @@ The [[combat level]] formula counts Defence and Hitpoints a quarter each and Pra
 
 That matters where combat level picks your opponents:
 * '''The Wilderness combat range.''' You can only fight players within (the lower Wilderness level) of your combat level. A low combat level puts you among weaker opponents, most of all near the ditch: at Wilderness level 10 a level 73 pure meets only players from 63 to 83. See [[Player killing#Who can attack whom]].
-* '''[[Bounty Hunter]] craters''' take only combat 3–55 (low) or 50–100 (middle). A pure that stays at 55 or below fights only in the low crater.
+* '''[[Bounty Hunter]] craters''' take only combat 3–55 (low), 50–100 (middle) or 95 and up (high). A pure that stays at 55 or below fights only in the low crater.
 * '''[[Revenants]]''' attack only players within the lower of the two Wilderness levels of their own combat level, so a low combat level is safe from the strongest of them in the shallow Wilderness.
 
 And the costs, which do not change here: monsters hit a 1 Defence account almost every time, so training and bossing are harder; Defence-gated armour (rune at 40, dragonhide bodies at 40, the [[Berserker helm]] at 45) is closed; [[Protect from Melee]] needs Prayer 43, [[Piety]] needs 70 Defence.
