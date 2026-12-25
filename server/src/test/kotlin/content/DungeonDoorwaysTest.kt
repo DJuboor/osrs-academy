@@ -128,6 +128,66 @@ class DungeonDoorwaysTest {
         fail<Unit>("no seed in 60 has a $tag door off a room past the start")
     }
 
+    /**
+     * Two members before a plain door to a room nobody has seen, the second in the room's middle if [far];
+     * [play] gets the opener, the other, a click on the door and whether one is in the room beyond.
+     */
+    private fun pair(tag: String, far: Boolean, play: (Player, Player, (Player) -> Unit, (Player) -> Boolean, () -> Boolean) -> Unit) {
+        TestUtils.getMockPlayer("dg-$tag-a").use { a -> TestUtils.getMockPlayer("dg-$tag-b").use { b ->
+            val floor = Dungeon(DungeonSettings(1, 1, DungeonSize.SMALL, 2), listOf(a, b), 1L).also { it.start() }
+            try {
+                TestUtils.advanceTicks(2, false)
+                val room = floor.layout.start
+                val beyond = floor.layout.rooms.first { floor.layout.parent[it] == room && floor.layout.doors[it] == Door.Open }
+                val side = Side.values().first { floor.layout.neighbour(room, it) == beyond }
+                val front = floor.front(room, side)
+                a.properties.teleportLocation = front
+                b.properties.teleportLocation = if (far) floor.keyTile(room) else front
+                TestUtils.advanceTicks(2, false)
+                if (far) assertTrue(b.location.getDistance(front) > 3, "the second member starts at the door")
+                val door = floor.door(room, side)!!
+                val option = door.definition.options.first { it != null }
+                play(a, b, { assertTrue(InteractionListeners.run(door.id, IntType.SCENERY, option, it, door)) },
+                    { floor.map.roomAt(it.location) == beyond }, { beyond in floor.map.opened })
+            } finally { floor.leave(b, false); floor.leave(a, false) }
+        } }
+    }
+
+    /** Both click the shut door at once: the first shows the room, and the second goes in only by a click of their own after it. */
+    @Test fun aRoomShownByAnotherTakesASecondClick() = pair("race", far = false) { a, b, click, inside, open ->
+        click(a); click(b)
+        TestUtils.advanceTicks(5, false)
+        assertTrue(open(), "the door stayed shut")
+        assertFalse(inside(a), "the opener went in on the click that showed the room")
+        assertFalse(inside(b), "the second member was taken into the room by a click on its shut door")
+        click(b); TestUtils.advanceTicks(5, false)
+        assertTrue(inside(b), "a new click does not go in")
+        click(a); TestUtils.advanceTicks(5, false)
+        assertTrue(inside(a), "the opener's next click does not go in")
+    }
+
+    /** The same for a member still walking to the door as it is opened. */
+    @Test fun aRoomShownWhileWalkingToItsDoorTakesAnotherClick() = pair("walk", far = true) { a, b, click, inside, open ->
+        click(b); click(a)
+        TestUtils.advanceTicks(1, false)
+        assertTrue(open(), "the door stayed shut")
+        TestUtils.advanceTicks(15, false)
+        assertFalse(inside(b), "the walk to the shut door went on into the room")
+        click(b); TestUtils.advanceTicks(5, false)
+        assertTrue(inside(b), "a new click does not go in")
+    }
+
+    /** A click sent before the opened room could be seen counts as one on the shut door; the opener's own next click goes in. */
+    @Test fun aClickBeforeTheRoomIsSeenDoesNotGoIn() = pair("late", far = false) { a, b, click, inside, open ->
+        click(a)
+        for (i in 1..5) { if (open()) break; TestUtils.advanceTicks(1, false) }
+        assertTrue(open(), "the door stayed shut")
+        click(a); click(b)
+        TestUtils.advanceTicks(5, false)
+        assertTrue(inside(a), "the opener's next click does not go in")
+        assertFalse(inside(b), "a click made as the room was shown went in")
+    }
+
     @Test fun aPlainDoorOpens() = opens("plain", { it == Door.Open })
 
     @Test fun aCompanionOnlyFetchesKeysThePartyHasRevealed() {
