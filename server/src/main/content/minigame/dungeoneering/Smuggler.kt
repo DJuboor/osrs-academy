@@ -106,8 +106,8 @@ object Smuggler {
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
-     * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy cursebearer's
-     * and Ihlakhizan's in his words (the wiki's transcripts of him); no capture
+     * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
+     * cursebearer's, Ihlakhizan's and the geomancer's in his words (the wiki's transcripts of him); no capture
      * holds the others'.
      */
     fun advice(d: Dungeon): String? {
@@ -131,6 +131,8 @@ object Smuggler {
                 "You can restore this strength by worshipping the cursebearer, but this will only make it stronger."
             Boss.SHADOW_FORGER_IHLAKHIZAN -> "Shadow Forger Ihlakhizan is a creature of both day and night. Be careful when it flashes, as that is a sign that it will try to blind you. " +
                 "It's best to find something to hide behind to prevent massive damage."
+            Boss.HOBGOBLIN_GEOMANCER -> "The Hobgoblin Geomancer is a powerful hobgoblin. He carries a spear and conjures various spells. He also has the ability to temporarily sever your link to the gods. " +
+                "Aside from disabling your prayers, he'll sometimes snare you to the spot, so carrying a ranged weapon might be an advantage."
             else -> null
         }
     }

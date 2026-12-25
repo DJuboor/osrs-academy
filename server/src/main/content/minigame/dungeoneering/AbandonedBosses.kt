@@ -21,13 +21,16 @@ import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.system.timer.impl.FrozenImmunity
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import org.rs09.consts.Sounds
+import java.util.EnumMap
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -254,74 +257,255 @@ class BulwarkBeast(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * The hobgoblin geomancer (wiki): a spear in melee, earth spells at one or all, a snare that holds for 12 seconds, a
- * curse that weakens every combat stat (5% at most), and a spell that stops prayer for 15 seconds, draining what prayer
- * there is and healing him by it; he teleports about the room as his life points fall. Ours (the fan server's): one of
- * the spells every 6 to 10 ticks he fights; the teleports at three quarters, a half and a quarter of his life points.
+ * The hobgoblin geomancer, as he was from 2010 to 2012: the wiki's revisions of those years, Tip.It's, RuneHQ's and Global RuneScape's
+ * guides, Jagex's files of builds 601 to 727, and a video of him at level 120 with its sound ("the video"; the package's README
+ * has each source). A swing every five ticks (his files, the wiki, the video): his staff at whoever is beside him, earth blasts at
+ * one or all, which Protect from Magic stops, and in their place now and then one of three spells that can miss. An
+ * entangle holds one player for 12 seconds, though not from attacking or eating; once it has taken he teleports, always: right
+ * beside a player he stood away from, far from one he stood beside (the video, four of four; its three that missed moved him
+ * nowhere). A curse, in the colours of Confuse or of Weaken, takes 5% at most off every combat stat. A white ball at everyone in
+ * the room hurts through any prayer, puts prayers out and keeps them out for 15 seconds; from whoever was praying it takes a few
+ * points, and heals him a little, off one player only (the wiki of 2010, "slightly", and the video, six points a time at level
+ * 120; later pages say all of them).
+ * Ours: how often each comes (weights fitted to the video's 46 swings); an earth blast at all one time in three in a party; no
+ * entangle at one still held, or just let go; the points taken, a twentieth of his level, and the life points healed, a twentieth of
+ * his own, both fitted to the video; the most the ball and the entangle's touch hurt.
  */
 class Geomancer(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(12989)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(12990), null, null, Bosses.shot(2368)),
-    )
-    private var stage = 3
+    /** His most, by staff or earth blast. */
+    val most = most(npc.definition.combatLevel)
+
+    enum class Spell(val weight: Int) { EARTH(6), STAFF(4), ENTANGLE(2), PRAYER(2), CURSE(1) }
+    /** How often he has done each. */
+    val cast = EnumMap<Spell, Int>(Spell::class.java)
+
     /** Players who may not pray, and until which tick. */
     val noPrayer = HashMap<Player, Int>()
+    /** Players he holds, and until which tick. */
+    private val held = HashMap<Player, Int>()
+    private var toldAt = 0
+    /** What is still to happen, by tick: spells in flight, his teleport. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(12990), Graphics(Dg.spot(2715)), null, Bosses.shot(2720)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(12989)),
+    ) {
+        private var took = false
+        /** Whom else this earth blast goes for. */
+        private var others = emptyList<Player>()
+
+        /** From anywhere in his room that a shot reaches: he stays where he has teleported to. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            if (!sees(victim)) return InteractionType.NO_INTERACT
+            type = CombatStyle.MAGIC // left at melee by a swing of his staff, he would have to walk up to whoever is off
+            npc.walkingQueue.reset()
+            return isAttackable(entity, victim)
+        }
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val p = victim as? Player ?: return super.swing(entity, victim, state)
+            val spell = pick(p)
+            cast.merge(spell, 1, Int::plus)
+            others = emptyList()
+            when (spell) {
+                Spell.EARTH -> {
+                    if (RandomFunction.random(ALL_IN) == 0) others = party() - p
+                    next = attacks[0]
+                }
+                Spell.STAFF -> next = attacks[1]
+                else -> { // in the swing's place, here: by his own tick he has always swung
+                    val pulse = npc.properties.combatPulse
+                    pulse.setNextAttack(npc.properties.attackSpeed)
+                    pulse.setCombatFlags(victim)
+                    when (spell) { Spell.ENTANGLE -> entangle(p); Spell.PRAYER -> prayerSpell(p); else -> curse(p) }
+                    return -1
+                }
+            }
+            return super.swing(entity, victim, state).also { took = (state?.estimatedHit ?: 0) > 0 }
+        }
+
+        override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+            super.visualize(entity, victim, state)
+            if (state?.style != CombatStyle.MAGIC) return
+            playGlobalAudio(npc.location, Sounds.EARTHBLAST_CAST_AND_FIRE_128, 20)
+            for (o in others) Bosses.shot(2720).transform(npc, o, true, 46, 10).send()
+        }
+
+        override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            if (state?.style != CombatStyle.MAGIC) return super.visualizeImpact(entity, victim, state)
+            victim!!.animate(victim.properties.defenceAnimation)
+            burst(victim, took)
+        }
+
+        override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.impact(entity, victim, state)
+            if (state?.style != CombatStyle.MAGIC) return
+            for (o in others) if (o in party()) {
+                val hit = if (lands(o)) CombatSwingHandler.rollHit(most) else 0
+                burst(o, hit > 0)
+                o.impactHandler.handleImpact(npc, if (o.hasProtectionPrayer(CombatStyle.MAGIC)) 0 else hit, CombatStyle.MAGIC)
+            }
+            others = emptyList()
+        }
+    }
+
+    private fun sees(e: Entity) = dungeon.map.roomAt(e.location) == npc.room && CombatSwingHandler.isProjectileClipped(npc, e, false)
+
+    private fun burst(e: Entity, took: Boolean) {
+        if (!took) return splash(e)
+        e.graphics(Graphics(Dg.spot(2725), 96))
+        playGlobalAudio(e.location, Sounds.EARTHBLAST_HIT_129)
+    }
+
+    private fun splash(e: Entity) {
+        e.graphics(Graphics(85, 96))
+        playGlobalAudio(e.location, Sounds.SPELLFAIL_227)
+    }
+
+    /** Whether a spell of his takes on [p]. */
+    private fun lands(p: Player) = CombatStyle.MAGIC.swingHandler.isAccurateImpact(npc, p, CombatStyle.MAGIC)
+    /** The ticks a spell takes to reach [p]. */
+    private fun flight(p: Player) = 2 + ceil(npc.location.getDistance(p.location) * 0.3).toInt()
+
+    private fun pick(p: Player): Spell {
+        val beside = CombatStyle.MELEE.swingHandler.canSwing(npc, p) == InteractionType.STILL_INTERACT
+        val holds = !hasTimerActive<Frozen>(p) && !hasTimerActive<FrozenImmunity>(p)
+        val able = Spell.values().filter { it != Spell.ENTANGLE || holds }
+        var n = RandomFunction.random(able.sumOf { it.weight })
+        val spell = able.first { n -= it.weight; n < 0 }
+        return if (spell == Spell.STAFF && !beside) Spell.EARTH else spell
+    }
+
+    /** Holds [p] if it takes, and then he is off. */
+    fun entangle(p: Player, takes: Boolean = lands(p)) {
+        animate(npc, Bosses.anim(12992), true)
+        npc.graphics(Graphics(177, 96))
+        playGlobalAudio(npc.location, Sounds.ENTANGLE_CAST_AND_FIRE_151)
+        Projectile.create(npc, p, 178, 40, 36, 52, 75, 15, 11).send()
+        val flight = flight(p)
+        if (!takes) return after(flight) { if (p in party()) splash(p) }
+        registerTimer(p, spawnTimer<Frozen>(HOLD, true, false))
+        held[p] = getWorldTicks() + HOLD
+        p.walkingQueue.reset()
+        after(1) { if (p in party()) p.impactHandler.manualHit(npc, RandomFunction.random(most / 8 + 1), HitsplatType.NORMAL) }
+        after(flight) { if (p in party()) { p.graphics(Graphics(179, 96)); playGlobalAudio(p.location, Sounds.ENTANGLE_HIT_153) } }
+        npc.walkingQueue.reset()
+        npc.locks.lockMovement(LANDS)
+        npc.properties.combatPulse.setNextAttack(LANDS + 1) // a tick later than his other swings (the video, each time)
+        after(2) {
+            animate(npc, Bosses.anim(12991), true); npc.graphics(Bosses.gfx(1576))
+            playGlobalAudio(npc.location, Sounds.TELEPORT_ALL_200)
+        }
+        after(LANDS) { teleport(p) }
+    }
+
+    /** Right beside [p] from afar, far off from beside. */
+    fun teleport(p: Player) {
+        val away = inMelee(p)
+        val base = dungeon.map.roomBase(npc.room)
+        val open = (1..14).flatMap { x -> (1..14).map { y -> base.transform(x, y, 0) } }
+            .filter { l -> !Bosses.beset(l) && RegionManager.isTeleportPermitted(l) && party().none { it.location == l } }
+        val (near, far) = open.sortedBy { it.getDistance(p.location) }.partition { AbandonedBosses.near(it, p.location, FAR - 1) }
+        val to = (if (away) far.shuffled() + near.reversed() else near + far).firstOrNull { l -> Pathfinder.find(l, p.location).let { it.isSuccessful && !it.isMoveNear } } ?: return
+        npc.properties.teleportLocation = to
+        after(1) {
+            npc.graphics(Bosses.gfx(1577))
+            if (target() == null && p in party()) npc.attack(p)
+        }
+    }
+
+    /** Every combat stat of [p] down, to 95% at the lowest, if it takes. */
+    fun curse(p: Player, takes: Boolean = lands(p)) {
+        val confuse = RandomFunction.random(2) == 0
+        val first = if (confuse) 102 else 105
+        animate(npc, Bosses.anim(12992), true)
+        npc.graphics(Graphics(first, 96))
+        playGlobalAudio(npc.location, if (confuse) Sounds.CONFUSE_CAST_AND_FIRE_119 else Sounds.WEAKEN_CAST_AND_FIRE_3011)
+        Projectile.create(npc, p, first + 1, 40, 36, 52, 75, 15, 11).send()
+        if (takes) {
+            for (s in AbandonedBosses.COMBAT) p.skills.drainLevel(s, 0.05, 0.05)
+            sendMessage(p, "You feel weakened.") // as he casts it, not as it lands (the video)
+        }
+        after(flight(p)) {
+            if (p !in party()) return@after
+            if (!takes) return@after splash(p)
+            p.graphics(Graphics(first + 2, 96))
+            playGlobalAudio(p.location, if (confuse) Sounds.CONFUSE_HIT_121 else Sounds.WEAKEN_HIT_3010)
+        }
+    }
+
+    /** At everyone in the room; [first] is whom he fights, and whose prayer heals him if any does. */
+    fun prayerSpell(first: Player, takes: (Player) -> Boolean = ::lands) {
+        animate(npc, Bosses.anim(12988), true)
+        npc.graphics(Bosses.gfx(2147))
+        var healed = false
+        for (p in party().sortedBy { it != first }) {
+            val flight = flight(p) - 1
+            p.graphics(Bosses.gfx(2147))
+            Projectile.create(npc, p, Dg.spot(2368), 40, 36, 30, flight * 30, 5, 11).send()
+            if (!takes(p)) { after(flight) { if (p in party()) splash(p) }; continue }
+            after(flight) {
+                if (p !in party()) return@after
+                p.graphics(Bosses.gfx(2147))
+                if (p.prayer.active.isNotEmpty()) {
+                    p.skills.decrementPrayerPoints(minOf(p.skills.prayerPoints, share(npc.definition.combatLevel).toDouble()))
+                    if (!healed) { healed = true; heal(npc, share(npc.skills.maximumLifepoints)); npc.graphics(Bosses.gfx(2369)) }
+                    p.prayer.reset()
+                }
+                noPrayer[p] = getWorldTicks() + NO_PRAYER
+                sendMessage(p, "Your prayers have been disabled.")
+                p.impactHandler.manualHit(npc, RandomFunction.random(most / 2 + 1), HitsplatType.NORMAL)
+            }
+        }
+    }
+
+    private fun share(of: Int) = maxOf(1, of / 20)
 
     override fun tick(): Boolean {
         val now = getWorldTicks()
-        for ((p, until) in noPrayer.entries.toList()) if (now >= until) noPrayer.remove(p) else if (p.prayer.active.isNotEmpty()) p.prayer.reset()
-        if (stage > 0 && npc.skills.lifepoints * 4 < npc.skills.maximumLifepoints * stage) { stage--; teleport(); return true }
-        if (!specialDue(6..10)) return false
-        val t = target() ?: return false
-        when (RandomFunction.random(4)) {
-            0 -> earth()
-            1 -> snare(t)
-            2 -> weaken(t)
-            else -> prayerSpell()
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts)
+        acts.forEach { it.second() }
+        for ((p, until) in noPrayer.entries.toList()) if (now >= until) noPrayer.remove(p) else if (p.prayer.active.isNotEmpty()) {
+            sendMessage(p, "You have been injured and can't use ${if (p.prayer.active.any { it.isCurse }) "curses" else "prayers"}.")
+            p.prayer.reset()
+        }
+        held.values.removeIf { now >= it }
+        for (p in held.keys) if (p.walkingQueue.isMoving) {
+            p.walkingQueue.reset()
+            if (now >= toldAt) { toldAt = now + 5; sendMessage(p, "A magical force stops you from moving.") }
         }
         return false
     }
 
-    /** To a free tile of the room away from the party. */
-    fun teleport() {
-        animate(npc, Bosses.anim(12991))
-        val base = dungeon.map.roomBase(npc.room)
-        val tiles = (2..13).flatMap { x -> (2..13).map { y -> base.transform(x, y, 0) } }.filter { !RegionManager.isClipped(it) }
-        val far = tiles.filter { l -> party().none { AbandonedBosses.near(it.location, l, 3) } }.ifEmpty { tiles }
-        stopFighting()
-        npc.properties.teleportLocation = far.random()
+    override fun left(p: Player) {
+        noPrayer.remove(p)
+        if (held.remove(p) != null) removeTimer(p, "frozen")
     }
 
-    fun earth() {
-        animate(npc, Bosses.anim(12990))
-        for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2368), 50, 18, 50, 100).send()
-            AbandonedBosses.strike(this, p, CombatStyle.MAGIC, max(CombatStyle.MAGIC, p) * 7 / 10)
-        }
-    }
-
-    fun snare(p: Player) {
-        animate(npc, Bosses.anim(12992))
-        sendMessage(p, "You have been snared!")
-        registerTimer(p, spawnTimer<Frozen>(20, true))
-    }
-
-    fun weaken(p: Player) {
-        animate(npc, Bosses.anim(12992))
-        for (s in AbandonedBosses.COMBAT) p.skills.drainLevel(s, 0.05, 0.05)
-        sendMessage(p, "Your stats have been significantly lowered.")
-    }
-
-    fun prayerSpell() {
-        animate(npc, Bosses.anim(12988))
-        for (p in party()) {
-            val points = p.skills.prayerPoints.toInt()
-            if (points > 0) { heal(npc, points); p.skills.decrementPrayerPoints(points.toDouble()) }
-            p.prayer.reset()
-            noPrayer[p] = getWorldTicks() + 25
-            sendMessage(p, "Your prayers have been disabled.")
-            AbandonedBosses.strike(this, p, null, max(CombatStyle.MAGIC, p) / 2)
+    companion object {
+        /** 12 and 15 seconds (wiki, 2010 on). */
+        const val HOLD = 20
+        const val NO_PRAYER = 25
+        /** From the entangle to where he teleports to (the video). */
+        const val LANDS = 5
+        private const val FAR = 7
+        private const val ALL_IN = 3
+        /**
+         * His max hits by combat level, ten times ours: the wiki's (2010-11 to 2012-06) from 103 on, the first Lakhrahnaz's;
+         * between and past them ours, on a straight line.
+         */
+        private val MOST = listOf(5 to 16, 103 to 140, 120 to 176, 164 to 258, 529 to 520)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt()
         }
     }
 }

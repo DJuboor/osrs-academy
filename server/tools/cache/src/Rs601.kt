@@ -183,6 +183,9 @@ val TOKASH_IDS = DUNGEONEERING_IDS.copy(models = 163080..163099, seqs = 14120..1
 /** The bulwark beast's bolt of lightning in flight, which its other spots' list ([ABANDONED_SPOTS]) lacked. */
 val BULWARK_SPOTS: List<Int> = listOf(2398)
 val BULWARK_IDS = DUNGEONEERING_IDS.copy(models = 163160..163179, seqs = 14200..14219, spots = 3500..3509, framesets = 4760..4769, bases = 4350..4359, bass = IntRange.EMPTY)
+/** The hobgoblin geomancer's earth blast, 2010's new look of it: on him as he casts, in flight, where it lands. Only 634 has them. */
+val GEOMANCER_SPOTS_634: List<Int> = listOf(2715, 2720, 2725)
+val GEOMANCER_IDS = DUNGEONEERING_IDS.copy(models = 163140..163159, seqs = 14180..14199, spots = 3490..3499, framesets = 4750..4759, bases = 4340..4349, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -253,7 +256,7 @@ val THEMED_LOCS_634: Set<Int> = setOf(35241, 35242, 35245, 39920, 39925, 39928, 
 fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { Rs575Npc(it, PUZZLE_634_IDS) } +
     (19869..19876).map { Rs575Obj(it, PUZZLE_634_IDS) } + puzzles3634() + lateSquares634() +
     listOf(13089, 13090).map { Rs575Npc(it, SNEAK_IDS, note = "Sneakerpeeper pet") } + abandoned634(dir) + furnished634(dir) +
-    occult634(dir) + warped634(dir) + FAMILIARS_634 + C12_COURT_SCENE_634 +
+    occult634(dir) + warped634(dir) + GEOMANCER_SPOTS_634.map { Rs575Spot(it, GEOMANCER_IDS, note = "Hobgoblin Geomancer's earth blast") } + FAMILIARS_634 + C12_COURT_SCENE_634 +
     MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) }
 
 /**

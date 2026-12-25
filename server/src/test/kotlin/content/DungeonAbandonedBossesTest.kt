@@ -16,11 +16,18 @@ import org.junit.jupiter.api.Test
  * unaggressive and still so its specials keep out of each test's way.
  */
 class DungeonAbandonedBossesTest {
-    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); AbandonedBossListeners().defineListeners() } }
+    companion object {
+        init {
+            TestUtils.preTestSetup(); DungeonListeners().defineListeners(); AbandonedBossListeners().defineListeners()
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.Frozen()) // the geomancer's hold (the class scan registers them)
+            core.game.system.timer.TimerRegistry.registerTimer(core.game.system.timer.impl.FrozenImmunity())
+        }
+    }
 
-    private fun withBoss(boss: Boss, tag: String, level: Int = 1, body: (Player, Dungeon, BossFight) -> Unit) {
+    private fun withBoss(boss: Boss, tag: String, level: Int = 1, mates: Int = 0, body: (Player, Dungeon, BossFight) -> Unit) {
         val seed = (0L..10_000L).first { Dungeon.pickBoss(33, it) == boss }
         val p = TestUtils.getMockPlayer("dgab-$tag")
+        val others = (1..mates).map { TestUtils.getMockPlayer("dgab-$tag-$it").also { q -> q.inventory.clear(); q.equipment.clear(); q.properties.isRetaliating = false } }
         try {
             p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
             p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.skills.lifepoints = 990
@@ -29,17 +36,17 @@ class DungeonAbandonedBossesTest {
                 p.skills.updateCombatLevel()
                 p.setAttribute("allow_admin_aggression", true)
             }
-            val d = Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, 1), listOf(p), seed).also { it.start() }
+            val d = Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, 1 + mates), listOf(p) + others, seed).also { it.start() }
             TestUtils.advanceTicks(2, false)
             d.open(d.layout.boss)
             val npc = d.bossMonster!!
             npc.isAggressive = false; npc.isWalks = false; npc.walkingQueue.reset()
-            p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2)
+            for (q in d.players) q.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2)
             TestUtils.advanceTicks(1, false)
             npc.properties.combatPulse.stop()
             assertEquals(boss, d.boss)
             body(p, d, npc.fight!!)
-        } finally { Dungeon.of(p)?.leave(p, false); p.close() }
+        } finally { (others + p).forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
     }
 
     @Test fun the_skeletal_horde_ends_when_every_tunnel_is_blocked_on_call_and_the_skinweaver_is_told() = withBoss(Boss.DIVINE_SKINWEAVER, "horde") { p, d, f ->
@@ -215,20 +222,171 @@ class DungeonAbandonedBossesTest {
         assertTrue(heals(h.npc.location, 12).isEmpty(), "nobody on her own tile")
     }
 
-    @Test fun the_geomancer_drains_prayer_to_heal_and_teleports_as_he_weakens() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geo") { p, _, f ->
+    /** Beside [g], whom he can reach with his staff. */
+    private fun beside(g: Geomancer, p: Player) {
+        p.properties.teleportLocation = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1).map { (x, y) -> g.npc.location.transform(x, y, 0) }
+            .first { !Bosses.blocked(it) && g.dungeon.map.roomAt(it) == g.npc.room }
+        TestUtils.advanceTicks(1, false)
+    }
+
+    /** Off from [g], within his sight. */
+    private fun afar(g: Geomancer, p: Player) {
+        p.properties.teleportLocation = (2..13).flatMap { x -> (2..13).map { y -> g.dungeon.map.roomBase(g.npc.room).transform(x, y, 0) } }
+            .filter { !Bosses.blocked(it) && it.getDistance(g.npc.location) in 4.0..6.0 }.random()
+        TestUtils.advanceTicks(1, false)
+    }
+
+    /** His fight left to itself for [ticks]: each spell's count, and how often he teleported. */
+    private fun geomancerFight(g: Geomancer, p: Player, ticks: Int, near: Boolean): Pair<Map<Geomancer.Spell, Int>, Int> {
+        g.cast.clear(); g.npc.attack(p)
+        var hops = 0
+        repeat(ticks) {
+            g.dungeon.players.forEach { it.skills.lifepoints = 5000 }
+            g.npc.skills.lifepoints = g.npc.skills.maximumLifepoints
+            val at = g.npc.location; val staff = g.cast[Geomancer.Spell.STAFF]
+            TestUtils.advanceTicks(1, false)
+            if (g.cast[Geomancer.Spell.STAFF] != staff) assertTrue(Bosses.gap(g.npc, p.location) <= 1, "his staff reaches one tile")
+            if (at.getDistance(g.npc.location) > 2) hops++
+            // the player keeps near him or off from him, but for the moment he takes to teleport
+            if (g.npc.properties.combatPulse.getNextAttack() - core.api.getWorldTicks() <= 2 && !core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p))
+                if (near != Bosses.gap(g.npc, p.location) <= 1) if (near) beside(g, p) else afar(g, p)
+        }
+        assertEquals(p, g.target(), "he fights on")
+        return g.cast.toMap() to hops
+    }
+
+    @Test fun the_geomancer_casts_each_of_his_spells_in_a_long_fight() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geofight") { p, _, f ->
         val g = f as Geomancer
-        val npc = g.npc
-        p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+        p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setStaticLevel(Skills.MAGIC, 1)
+        assertEquals(5, g.npc.properties.attackSpeed)
+        val (near, hops) = geomancerFight(g, p, 1200, true)
+        println("geomancer: level ${g.npc.definition.combatLevel}, most ${g.most}, beside him $near, $hops teleports")
+        for (s in Geomancer.Spell.values()) assertTrue((near[s] ?: 0) > 0, "$s in $near")
+        assertTrue(near.values.sum() in 200..241, "one every five ticks, a tick later after a teleport: $near")
+        assertTrue(hops in 1..near.getValue(Geomancer.Spell.ENTANGLE), "he teleports after an entangle that took, and only then")
+        val (far, _) = geomancerFight(g, p, 1200, false)
+        println("geomancer: from afar $far")
+        for (s in listOf(Geomancer.Spell.EARTH, Geomancer.Spell.ENTANGLE, Geomancer.Spell.PRAYER, Geomancer.Spell.CURSE)) assertTrue((far[s] ?: 0) > 0, "$s in $far")
+        assertTrue((far[Geomancer.Spell.STAFF] ?: 0) < far.getValue(Geomancer.Spell.EARTH) / 3, "his staff only once he has teleported beside: $far")
+    }
+
+    @Test fun the_geomancer_teleports_once_his_entangle_has_taken_and_only_then() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geohop") { p, _, f ->
+        val g = f as Geomancer; val npc = g.npc
+        fun held() = core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p)
+        beside(g, p)
+        var at = npc.location
+        g.entangle(p, false)
+        assertFalse(held(), "one that misses holds nobody")
+        TestUtils.advanceTicks(10, false)
+        assertEquals(at, npc.location, "and he stays")
+        g.entangle(p, true)
+        assertTrue(held())
+        TestUtils.advanceTicks(Geomancer.LANDS - 1, false)
+        assertEquals(at, npc.location)
+        TestUtils.advanceTicks(3, false)
+        assertTrue(Bosses.gap(npc, p.location) >= 5, "far off from whoever he stood beside: ${Bosses.gap(npc, p.location)}")
+        // the held cannot walk, and are told so
+        val stood = p.location
+        core.api.forceWalk(p, stood.transform(0, 2, 0), "")
+        TestUtils.advanceTicks(Geomancer.HOLD - Geomancer.LANDS - 5, false)
+        assertEquals(stood, p.location)
+        assertTrue(held(), "for 20 ticks")
+        TestUtils.advanceTicks(4, false)
+        assertFalse(held())
+        core.api.removeTimer(p, "frozen:immunity")
+        assertTrue(Bosses.gap(npc, p.location) > 1)
+        at = npc.location
+        g.entangle(p, true)
+        TestUtils.advanceTicks(Geomancer.LANDS + 2, false)
+        assertNotEquals(at, npc.location)
+        assertEquals(1, Bosses.gap(npc, p.location), "right beside whoever stood off")
+    }
+
+    @Test fun nothing_in_the_geomancer_s_room_hides_a_player_or_holds_him_up() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geohide") { p, d, f ->
+        val g = f as Geomancer; val npc = g.npc
+        val open = (1..14).flatMap { x -> (1..14).map { y -> d.map.roomBase(npc.room).transform(x, y, 0) } }.filter { !Bosses.beset(it) }
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        repeat(60) { // whatever he did last, he goes on from wherever each stands
+            val (at, from) = open.shuffled().take(2)
+            npc.properties.teleportLocation = from; p.properties.teleportLocation = at
+            TestUtils.advanceTicks(1, false)
+            g.cast.clear(); npc.attack(p)
+            for (t in 1..12) { p.skills.lifepoints = 5000; if (g.cast.isEmpty()) TestUtils.advanceTicks(1, false) }
+            assertTrue(g.cast.isNotEmpty(), "from $from at $at")
+        }
+    }
+
+    @Test fun the_geomancer_s_ball_stops_prayer_for_25_ticks_and_heals_him_off_one_who_prayed() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geopray", mates = 2) { p, d, f ->
+        val g = f as Geomancer; val npc = g.npc; val all = d.players.toList()
+        assertEquals(3, g.party().size)
+        val magic = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC
+        for (q in all) { q.skills.setStaticLevel(Skills.PRAYER, 70); q.skills.prayerPoints = 50.0 }
+        for (q in all.take(2)) assertTrue(q.prayer.toggle(magic))
         npc.skills.lifepoints = npc.skills.maximumLifepoints / 2
         val low = npc.skills.lifepoints
-        g.prayerSpell()
-        assertEquals(0.0, p.skills.prayerPoints, 0.01, "prayer drained")
-        assertTrue(npc.skills.lifepoints > low, "healed by the prayer drained")
-        assertTrue(p in g.noPrayer, "prayer stopped for a while")
-        val at = npc.location
-        npc.skills.lifepoints = npc.skills.maximumLifepoints * 7 / 10
+        g.prayerSpell(p) { true }
+        TestUtils.advanceTicks(8, false)
+        assertEquals(low + maxOf(1, npc.skills.maximumLifepoints / 20), npc.skills.lifepoints, "healed a twentieth, off one of the two")
+        val points = maxOf(1, npc.definition.combatLevel / 20).toDouble()
+        for (q in all.take(2)) assertEquals(50.0 - points, q.skills.prayerPoints, 0.9, "a few points")
+        assertEquals(50.0, all[2].skills.prayerPoints, 0.01, "none from one who did not pray")
+        for (q in all) { assertTrue(q in g.noPrayer); assertTrue(q.prayer.active.isEmpty()) }
+        p.prayer.toggle(magic)
+        TestUtils.advanceTicks(1, false)
+        assertTrue(p.prayer.active.isEmpty(), "put out again")
+        TestUtils.advanceTicks(Geomancer.NO_PRAYER, false)
+        p.prayer.toggle(magic)
         TestUtils.advanceTicks(2, false)
-        assertNotEquals(at, npc.location, "below three quarters he teleports")
+        assertTrue(magic in p.prayer.active, "till it wears off")
+        // one that misses does nothing
+        g.prayerSpell(p) { false }
+        TestUtils.advanceTicks(8, false)
+        assertTrue(magic in p.prayer.active)
+        // whoever leaves the floor leaves it behind
+        g.prayerSpell(p) { true }; g.entangle(p, true)
+        TestUtils.advanceTicks(8, false)
+        g.left(p)
+        assertFalse(p in g.noPrayer || core.api.hasTimerActive<core.game.system.timer.impl.Frozen>(p))
+    }
+
+    @Test fun the_geomancer_s_curse_takes_five_in_a_hundred_at_most_and_prayer_stops_his_earth_blast() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geocurse", mates = 1) { p, d, f ->
+        val g = f as Geomancer; val h = g.handler
+        for (s in AbandonedBosses.COMBAT) { p.skills.setStaticLevel(s, 99); p.skills.setLevel(s, 99) }
+        g.curse(p, false)
+        assertTrue(AbandonedBosses.COMBAT.all { p.skills.getLevel(it) == 99 })
+        repeat(4) { g.curse(p, true) }
+        assertTrue(AbandonedBosses.COMBAT.all { p.skills.getLevel(it) in 94..95 }, "each to 95% and no lower")
+        val mate = d.players.first { it != p }
+        val magic = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC
+        for (s in AbandonedBosses.COMBAT) for (q in d.players) { q.skills.setStaticLevel(s, 1); q.skills.setLevel(s, 1) }
+        fun blasts(): IntArray { // the most each was hurt by, over his earth blasts at [p]
+            val most = IntArray(2)
+            repeat(400) {
+                g.cast.clear()
+                d.players.forEach { q -> q.skills.lifepoints = 5000 }
+                val state = BattleState(g.npc, p)
+                h.swing(g.npc, p, state)
+                if ((g.cast[Geomancer.Spell.EARTH] ?: 0) == 0) return@repeat
+                h.adjustBattleState(g.npc, p, state); h.impact(g.npc, p, state)
+                most[0] = maxOf(most[0], 5000 - p.skills.lifepoints); most[1] = maxOf(most[1], 5000 - mate.skills.lifepoints)
+            }
+            return most
+        }
+        val bare = blasts()
+        println("geomancer: earth blasts of ${bare.toList()} at most, of ${g.most}")
+        assertTrue(bare[0] in 1..g.most && bare[1] in 1..g.most, "one or all")
+        for (q in d.players) { g.noPrayer.clear(); q.skills.setStaticLevel(Skills.PRAYER, 70); q.skills.prayerPoints = 70.0; assertTrue(q.prayer.toggle(magic)) }
+        assertEquals(listOf(0, 0), blasts().toList(), "none through Protect from Magic")
+    }
+
+    @Test fun the_geomancer_s_numbers_are_the_wiki_s() = withBoss(Boss.HOBGOBLIN_GEOMANCER, "geonum") { p, d, f ->
+        assertEquals(listOf(2, 14, 18, 26, 52), listOf(5, 103, 120, 164, 529).map { Geomancer.most(it) })
+        val npcs = (10059..10072).map { core.game.node.entity.npc.NPC(Dg.npc(it), p.location).also { n -> n.init(); n.clear() } }
+        val life = npcs.associate { it.definition.combatLevel to it.skills.maximumLifepoints }
+        assertEquals(listOf(212, 225, 239, 343, 1350), listOf(85, 103, 120, 164, 529).map { life[it] })
+        assertEquals(life.toSortedMap().values.toList(), life.values.sorted(), "more with each level")
+        assertTrue(Smuggler.advice(d)!!.startsWith("The Hobgoblin Geomancer is a powerful hobgoblin."))
+        assertEquals("Hobgoblin Geomancer", f.npc.name.trim())
     }
 
     /** A bulwark beast and a party of [party] in its room, nobody fighting yet. */

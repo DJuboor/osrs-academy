@@ -218,14 +218,15 @@ object Monsters {
     /**
      * Each kind's swing every so many ticks, from the RuneScape Wiki's Attack rate page: every config has 4, the page's
      * standard rate, right for skeletons, dragons and most bosses. Bosses the page calls random take their own page's
-     * rate (Astea Frostweb and the Necrolord 5; the Gravecreeper the configs' 4; To'Kash draws his own, ToKash). The Unholy
-     * cursebearer's configs have Jagex's own, 5 or 4 by level.
+     * rate (Astea Frostweb, the Hobgoblin Geomancer and the Necrolord 5; the Gravecreeper the configs' 4; To'Kash draws his
+     * own, ToKash). The Unholy cursebearer's configs have Jagex's own, 5 or 4 by level.
      */
     val ATTACK_TICKS: Map<String, Int> = mapOf(
         "Forgotten warrior" to 5, "Forgotten ranger" to 5, "Forgotten mage" to 5, "Zombie" to 5, "Necromancer" to 5,
         "Ice giant" to 5, "Fire giant" to 5, "Mercenary leader" to 5, "Gluttonous behemoth" to 5, "Warped Gulega" to 5,
         "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Dreadnaut" to 6, "Rammernaut" to 6,
         "Shadow-Forger Ihlakhizan" to 3, "Yk'Lagor the Thunderous" to 3, "Blink" to 3, "Astea Frostweb" to 5, "Necrolord" to 5,
+        "Hobgoblin Geomancer" to 5,
     )
 
     /** Npc [name]'s ticks between swings, or null to keep its config's. */

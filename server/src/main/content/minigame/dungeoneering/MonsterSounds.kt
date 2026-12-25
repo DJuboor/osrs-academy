@@ -71,7 +71,8 @@ object MonsterSounds {
         "Icy Bones" to s(8982, 8979, 8993), // his own, 634's: his swing's, and the two heard in a video of 2010-11 at each hit on him and as he died
         "To'Kash the Bloodchiller" to s(9089, 9108, 9094), // his own, 634's: his claw's, and the two in a video of 2010 at each hit on him and as he died
         "Luminescent icefiend" to ICEFIEND, "Plane-freezer Lakhrahnaz" to DARK_BEAST,
-        "Divine skinweaver" to HUMAN, "Hobgoblin Geomancer" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
+        "Divine skinweaver" to HUMAN,
+        "Hobgoblin Geomancer" to s(7371, 7395, 7388), // his own, 634's: his staff's, and the likeliest in a video of 2010-11 at the hits on him and as he died
         "Bulwark beast" to BEAST,
         "Unholy cursebearer" to s(8961, 8966, 8965), // his own, 634's: his staff's, and the two of his block of ids no animation names, as long as his block and his fall (which is which: ours)
         "Shadow-Forger Ihlakhizan" to s(8872, 8869, 8864), // his own, 634's, which his animations carry: his sweep's, his block's and his fall's
