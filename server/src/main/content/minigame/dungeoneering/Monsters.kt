@@ -42,7 +42,9 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     // the back of the portal and hides the boss. An eye of World-gorger's is set in its wall.
     override fun face(entity: Entity?): Boolean = if ((fight is Stomp || fight is FamishedEye) && entity != null) false else super.face(entity)
 
-    override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: dragon(swing) ?: super.getSwingHandler(swing)
+    override fun getSwingHandler(swing: Boolean): CombatSwingHandler =
+        if (swing && SlayerUniques.uncloaks(this, properties.combatPulse.getVictim())) SlayerUniques.Uncloak // the shadow silk hood's wearer
+        else fight?.handler ?: dragon(swing) ?: super.getSwingHandler(swing)
 
     private val isDragon: Boolean get() = DungeonDragons.isDragon(name)
     private var reach: CombatSwingHandler? = null

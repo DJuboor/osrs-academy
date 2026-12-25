@@ -87,6 +87,8 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         p.properties.teleportLocation = home
         Supplies.give(p, settings)
         Binds.give(p)
+        SlayerUniques.clear(p)
+        SlayerUniques.tellConcealed(p)
         DgSpellbook.enter(this, p)
         DaemonheimTasks.started(p)
         DungeonKeyBag.open(p, this)
@@ -102,6 +104,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         removeAttribute(p, INSIDE)
         p.unhook(clickHook)
         p.pulseManager.clear()
+        SlayerUniques.clear(p)
         DgSpellbook.leave(p)
         DgFamiliars.leave(p)
         DungeonKeyBag.close(p)

@@ -22,7 +22,7 @@ import org.rs09.consts.Items
  * and a worn piece loses one each [TICKS_PER_CHARGE] ticks its wearer is in combat, so a full one lasts 10 hours of
  * combat. The shop sells one at 20% ([bought]). At none left it breaks into the pack as its broken copy (the next id),
  * which will not be wielded until the trader mends it: 20,000 coins, or 2,000 coins and 200 tokens, for each 1% it
- * lacks (Gravite half that), so 2,000,000 coins or 200,000 coins and 20,000 tokens from nothing.
+ * lacks (Gravite half the coins, and 65 tokens: "1000gp and 65 tokens per 1%", the Gravite pages of 2011), so 2,000,000 coins or 200,000 coins and 20,000 tokens from nothing.
  */
 object RewardItems {
     const val LONGBOW_SIGHT = 19730
@@ -99,11 +99,11 @@ object RewardItems {
         }
     }
 
-    /** Coins, then tokens, to mend [item] to full: [missing] percents at 20,000 coins, or 2,000 coins and 200 tokens, each. */
+    /** Coins, then tokens, to mend [item] to full: [missing] percents at 20,000 coins, or 2,000 coins and 200 tokens, each (Gravite 10,000, or 1,000 and 65). */
     fun cost(item: Item, tokens: Boolean, player: Player? = null): Pair<Int, Int> {
         val m = missing(item)
         val half = if (whole(item.id) in GRAVITE) 2 else 1
-        val (coins, toks) = if (tokens) Pair(2_000 * m / half, 200 * m / half) else Pair(20_000 * m / half, 0)
+        val (coins, toks) = if (tokens) Pair(2_000 * m / half, if (half == 2) 65 * m else 200 * m) else Pair(20_000 * m / half, 0)
         return Pair(DaemonheimTasks.recharge(player, coins), DaemonheimTasks.recharge(player, toks)) // the Hard tasks' aura: 5% less
     }
 

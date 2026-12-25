@@ -39,6 +39,7 @@ class DungeonListeners : InteractionListener {
             true
         }
         if (Dg.locs.isEmpty()) return
+        onEquip(SlayerUniques.hoods()) { p, _ -> runTask(p, 1) { SlayerUniques.tellConcealed(p) }; true }
         on(IntType.NPC, "mark") { player, node -> Dungeon.of(player)?.mark(node as NPC); true }
         val doors = (listOf(Dungeon.PLAIN_DOOR, Dungeon.GUARDIAN_DOOR, Dungeon.BOSS_DOOR) + (0 until 64).flatMap { listOf(Dungeon.KEY_DOORS + it, Dungeon.KEY_LOCKS + it) } +
             SkillDoor.values().flatMap { listOfNotNull(it.closed, it.opened) } + Puzzle.values().map { it.door } +
