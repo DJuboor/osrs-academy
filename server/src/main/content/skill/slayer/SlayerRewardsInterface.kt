@@ -113,7 +113,6 @@ object SlayerRewardsInterface {
     const val UNLOCK_TAB = 0
     const val EXTEND_TAB = 1
     const val BUY_TAB = 2
-    const val TASKS_TAB = 3
 
     const val CLOSE = 49
     const val TAB = 50 // 50..53: Unlock, Extend, Buy, Tasks
@@ -146,11 +145,11 @@ object SlayerRewardsInterface {
     const val OP5 = 234
     private val TIMES = mapOf(OP2 to 1, OP3 to 5, OP4 to 10, OP5 to 50)
 
-    /** 2009's 30 and 100, x the preset's points dial: two and about seven of Duradel's tasks on every preset. */
-    val CANCEL_PRICE get() = platform.scaling.Scaling.pointPrice(30)
-    val BLOCK_PRICE get() = platform.scaling.Scaling.pointPrice(100)
-    /** Block skill, the Skilling master's: two and a half blocks, 250 on Express. */
-    val BLOCK_SKILL_PRICE get() = platform.scaling.Scaling.pointPrice(250)
+    /** 2009's 30 and 100 on every preset: two and about seven of Duradel's tasks there. */
+    const val CANCEL_PRICE = 30
+    const val BLOCK_PRICE = 100
+    /** Block skill, the Skilling master's: two and a half blocks. */
+    const val BLOCK_SKILL_PRICE = 250
 
     private const val TAB_ATTR = "academy:slayer-rewards-tab"
     private const val CONFIRM_ATTR = "academy:slayer-rewards-confirm"
@@ -231,18 +230,17 @@ object SlayerRewardsInterface {
         }
 
     /**
-     * The Buy tab: 530's (Slayer XP, the ring, Slayer Dart runes, broad bolts and arrows); the containers are unlocks now.
-     * Priced from 2009's 400, 75 and 35 by the preset (rule E7): what turns into coins or XP by
-     * Scaling.goodsPrice, the ring by Scaling.pointPrice.
+     * The Buy tab: 530's (Slayer XP, the ring, Slayer Dart runes, broad bolts and arrows); the containers are unlocks.
+     * At 2009's 400, 75 and 35 points on every preset: a x20 scaling made a lamp 52,000 points.
      */
     val BUY_LIST: List<Buy> get() {
-        val xp = platform.scaling.Scaling.goodsPrice(400)
-        val ammo = platform.scaling.Scaling.goodsPrice(35)
+        val xp = 400
+        val ammo = 35
         return listOf(
             Buy(Items.ANTIQUE_LAMP_4447, 1, "Slayer XP", "Buy 10,000 Slayer XP.", xp) { p ->
                 if (!spend(p, xp)) "" else { p.skills.addExperienceAsListed(Skills.SLAYER, 10000.0); null }
             },
-            bundle(Items.RING_OF_SLAYING8_13281, 1, "Ring of slaying", "A ring which enables teleports to Slayer locations (8 charges).", platform.scaling.Scaling.pointPrice(75),
+            bundle(Items.RING_OF_SLAYING8_13281, 1, "Ring of slaying", "A ring which enables teleports to Slayer locations (8 charges).", 75,
                 Item(Items.RING_OF_SLAYING8_13281)),
             bundle(Items.DEATH_RUNE_560, 250, "Slayer Dart runes", "Runes for 250 casts of Slayer Dart: 1,000 mind runes and 250 death runes.", ammo,
                 Item(Items.MIND_RUNE_558, 1000), Item(Items.DEATH_RUNE_560, 250)),
