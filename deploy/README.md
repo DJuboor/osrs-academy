@@ -30,7 +30,7 @@ just aws up                # the same stack on an AWS instance of its own (AWS, 
 | `host: <ssh name>` | everything on that machine, over ssh; `just` runs here. Cron there: each world's nightly backup, the five-minute health and alert checks, the nightly prune |
 | `worlds: {express: {host: box2, address: ...}}` | that world on a machine of its own, built, watched and backed up there; the services stay on `host`. An account group's worlds share one machine |
 | `test_host`, `test_cpuset` | where `just test` runs the server's tests (default: `host`), and on which cores |
-| `registry`, `build_host` | the host builds nothing: the build host builds a commit's images once and pushes them (Images from a registry) |
+| `registry`, `build_host` | the host builds nothing: the build host builds a commit's images once and pushes them (Images from a registry), and compiles the browser client |
 
 A world runs the image `academy:<sha>`, built on its host from `<data_dir>/builds/<sha>` when missing: `just up` refuses
 uncommitted changes under `server`, `deploy`, `wiki` or `web`.
