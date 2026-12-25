@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import content.skill.firemaking.FireCatch
 import content.skill.magic.BindSpell
 import content.skill.prayer.AncientCurses
 import core.api.*
@@ -14,6 +15,7 @@ import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -24,12 +26,14 @@ import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
+import core.game.system.task.Pulse
 import core.game.system.timer.impl.Frozen
 import core.game.system.timer.impl.FrozenImmunity
 import core.game.system.timer.impl.Poison
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Sounds
@@ -1466,68 +1470,251 @@ class Sagittare(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Night-gazer Khighorahk (wiki): cannot be hurt unless one of the four pillars of light in the room's corners is lit:
- * each lit pillar lets a quarter of the damage through; they go out soon after. Magic and ranged, draining run energy;
- * leaps and smashes down on those beside him (over 700 life points: dodge by running a few squares away); nearly dead
- * he rejuvenates once to full, a little weaker, all pillars staying lit, and gains a stun. Ours (the fan server's): a
- * pillar burns 30 seconds less 3 a party member and hurts those within two tiles (up to a quarter of their life
- * points) as it goes out; the smash takes up to 74% of life points three ticks after the leap and throws them back
- * two tiles; his ranged hits drain a tenth of run energy, his magic stuns for three ticks in his second form (ours).
+ * Night-gazer Khighorahk, by the wiki's pages of 2010 to 2012, Tip.It's bestiary and forum guide and other guides of those years,
+ * Jagex's updates, bots of the live game and Jagex's own files (the package's README has each source). A stalker rooted in the middle
+ * of a dark room. Only light lets him be hurt: each of the four pillars in the corners that burns lets a quarter of the damage
+ * through, none lit nothing. They need no tinderbox, go out one by one, sooner the larger the party, and hurt whoever is within
+ * two squares as they do, through prayer.
+ *
+ * An attack every four ticks, or as long as his animation takes: his magic, weak, that Protect from Magic stops; now and then the
+ * goo of his eye, stronger, that comes half through Protect from Missiles. Beside him one risks his slam: he rises in a sphere of
+ * blue and crashes down three seconds later, on whoever was there and still is, for up to three quarters of their life points
+ * whatever his level and their prayer, and throws them off; whoever has come since is only thrown. His spin flings goo at
+ * everyone, which Protect from Magic stops, and takes three tenths of their run energy, which nothing stops; it blows pillars out.
+ *
+ * Killed, he rises once more as another, a little lower and with four fifths of the life points but whole: the pillars all light
+ * themselves and stay lit, he floats about the room, and his eye may flash: a spell that stuns whom it reaches, through Protect
+ * from Magic too, though that stops its damage.
+ *
+ * Ours: how often each attack; that half of the goo comes through; one pillar in two blown out by the spin; the fan server's 30
+ * seconds less 3 a player for a pillar and up to a quarter of one's life points as it goes out; thrown two squares (the fan server's);
+ * where he floats, and that he stays with whoever is beside him and comes up to nobody (a party that keeps off is never slammed).
  */
 class NightGazer(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13431), null, Bosses.gfx(2386), Bosses.shot(2385)),
-        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13434), null, null, Bosses.shot(2385)),
-    )
+    enum class Move { MAGIC, GOO, SPIN, SLAM, FLASH }
+
+    /** How often he has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    /** The most his magic does, and his goo; in his second form no less. */
+    val most = most(npc.definition.combatLevel)
+    val mostGoo = (most(npc.definition.combatLevel) * 4 / 3.0).roundToInt()
+
     var second = false; private set
+    /** Down for the first time: he rises again on his next tick. */
+    private var down = false
     /** Each lit pillar and the tick it goes out. */
     val lit = HashMap<Location, Int>()
-    private var smashing = 0
     private val pillars = ArrayList<Location>()
+    private var last: Move? = null
+    private var busyUntil = 0
+    private var stillUntil = 0
+    /** Whom he has stunned, and until which tick he holds them. */
+    val held = HashMap<Player, Int>()
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13431))) {
+        /** From anywhere in his room, whoever is under him too. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? = when {
+            dungeon.map.roomAt(victim.location) != npc.room -> InteractionType.NO_INTERACT
+            Bosses.gap(npc, victim.location) == 0 || isProjectileClipped(entity, victim, false) -> isAttackable(entity, victim)
+            else -> InteractionType.NO_INTERACT
+        }
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim as? Player ?: return -1
+            if (getWorldTicks() < busyUntil) return -1
+            start(pick(), t)
+            npc.properties.combatPulse.setNextAttack(busyUntil - getWorldTicks())
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
+    }
 
     override fun spawned() {
-        npc.isWalks = false; npc.setNeverWalks(true)
         pillars += FurnishedBosses.find(this, listOf(PILLAR)).map { it.location }
+        rooted()
+    }
+
+    /** His own fight never walks him: his second form floats as [float] has it. */
+    private fun rooted() {
+        npc.isWalks = false; npc.setNeverWalks(true)
+        npc.aggressiveHandler?.radius = 16 // the whole room (ours): he comes to nobody
+    }
+
+    private fun pick(): Move {
+        if (last != Move.SLAM && RandomFunction.random(2) == 0 && party().any(::inMelee)) return Move.SLAM
+        val n = RandomFunction.random(20)
+        return when { n < 3 -> Move.SPIN; n < 7 -> Move.GOO; second && n < 10 -> Move.FLASH; else -> Move.MAGIC }
+    }
+
+    /** [move], at [t] if it is at one. */
+    fun start(move: Move, t: Player) {
+        done.merge(move, 1, Int::plus)
+        last = move
+        busyUntil = getWorldTicks() + when (move) {
+            Move.MAGIC -> { act(if (second) 13430 else 13431); shoot(t, CombatStyle.MAGIC, most, 47); 4 }
+            Move.GOO -> { act(if (second) 13496 else 13432); shoot(t, CombatStyle.RANGE, mostGoo, 32); 4 }
+            Move.SPIN -> spin()
+            Move.SLAM -> slam()
+            Move.FLASH -> flash(t)
+        }
+        if (move == Move.MAGIC || move == Move.GOO) return // he floats on
+        stillUntil = busyUntil
+        floating = null; npc.walkingQueue.reset()
+    }
+
+    /** Animation [id601], that his blocks do not cut short. */
+    private fun act(id601: Int) = npc.animator.forceAnimation(Animation(Dg.seq(id601), Animator.Priority.HIGH))
+
+    /** Goo from his eye at [p], leaving it at cycle [leaves]. */
+    private fun shoot(p: Player, style: CombatStyle, most: Int, leaves: Int, then: () -> Unit = {}) {
+        val lands = leaves + 10 + 5 * Bosses.gap(npc, p.location)
+        Projectile.create(npc, p, Dg.spot(2385), 60, 16, leaves, lands).send()
+        val hit = blast(p, style, most).second
+        after(maxOf(1, lands / 30)) {
+            if (p !in party()) return@after
+            p.graphics(Bosses.gfx(2386))
+            p.impactHandler.handleImpact(npc, hit, style)
+            then()
+        }
+    }
+
+    /** Whether he hits [p] with [style], and for how much through their prayer. */
+    private fun blast(p: Player, style: CombatStyle, most: Int): Pair<Boolean, Int> {
+        val lands = style.swingHandler.isAccurateImpact(npc, p, style)
+        val hit = if (lands) CombatSwingHandler.rollHit(most) else 0
+        val prayer = AncientCurses.inOpenBook(p, if (style == CombatStyle.MAGIC) PrayerType.PROTECT_FROM_MAGIC else PrayerType.PROTECT_FROM_MISSILES)
+        if (!p.prayer.get(prayer)) return lands to hit
+        AncientCurses.deflect(p, npc, style, hit)
+        return lands to if (style == CombatStyle.RANGE) hit / 2 else 0
+    }
+
+    /** His first form rises before it and settles after; his second is up already. */
+    private fun spin(): Int {
+        val up = if (second) 0 else RISE
+        if (second) act(13425) else { act(13423); after(RISE) { act(13425) } }
+        after(up) { npc.graphics(Bosses.gfx(2384)) }
+        after(up + 2) {
+            for (p in party()) shoot(p, CombatStyle.MAGIC, mostGoo, 10) { p.settings.updateRunEnergy(30.0) }
+            if (!second) lit.keys.filter { RandomFunction.random(2) == 0 }.forEach(::goOut)
+        }
+        if (!second) after(up + SPIN) { act(13422) }
+        return if (second) SPIN else RISE + SPIN + 2
+    }
+
+    private fun slam(): Int {
+        val near = party().filter(::inMelee)
+        act(if (second) 13427 else 13429); npc.graphics(Bosses.gfx(2390))
+        after(2) { act(if (second) 13426 else 13428); npc.graphics(Bosses.gfx(2391)) }
+        after(CRASH) {
+            for (p in party().filter(::inMelee)) {
+                throwOff(p)
+                if (p in near) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints * 3 / 4), HitsplatType.NORMAL)
+            }
+        }
+        return 6
+    }
+
+    private fun throwOff(p: Player) {
+        val c = npc.centerLocation
+        val dx = (p.location.x - c.x).sign
+        val dy = if (dx == 0 && p.location.y == c.y) -1 else (p.location.y - c.y).sign
+        var to = p.location
+        repeat(THROWN) { to = Bosses.step(to, dx, dy)?.takeIf { dungeon.map.roomAt(it) == npc.room } ?: to }
+        p.walkingQueue.reset()
+        if (to == p.location) animate(p, FLYING) else forceMove(p, p.location, to, 0, 30, Direction.getDirection(-dx, -dy), FLYING)
+    }
+
+    /** The glint in his eye, and the spell that stuns [t] if it gets to them. */
+    private fun flash(t: Player): Int {
+        act(13433); npc.graphics(Bosses.gfx(2388))
+        after(3) {
+            if (t !in party()) return@after
+            val (reached, hit) = blast(t, CombatStyle.MAGIC, most)
+            t.impactHandler.handleImpact(npc, hit, CombatStyle.MAGIC)
+            if (reached) stun(t)
+        }
+        return 5
+    }
+
+    private fun stun(p: Player) {
+        held[p] = getWorldTicks() + HELD
+        p.walkingQueue.reset()
+        p.pulseManager.clear()
+        p.locks.lockMovement(HELD)
+        p.clocks[Clocks.STUN] = getWorldTicks() + STUN
+        playAudio(p, Sounds.STUNNED_2727)
+        sendMessage(p, "You've been stunned.")
+    }
+
+    /** Whom he has stunned can't fight either. */
+    override fun attackable(by: Entity, message: Boolean): Boolean {
+        if (by !is Player || by !in held || !isStunned(by)) return true
+        if (message) sendMessage(by, "You're stunned.")
+        return false
     }
 
     override fun hit(state: BattleState) {
-        if (!second) {
-            val n = lit.size
-            state.estimatedHit = state.estimatedHit * n / 4
-            if (state.secondaryHit > 0) state.secondaryHit = state.secondaryHit * n / 4
-        }
-        // a killing blow the first time: he rises again at full instead
-        if (!second && state.estimatedHit + maxOf(0, state.secondaryHit) >= npc.skills.lifepoints) { state.neutralizeHits(); rejuvenate() }
+        if (second) return
+        state.estimatedHit = through(state.estimatedHit)
+        if (state.secondaryHit > 0) state.secondaryHit = through(state.secondaryHit)
     }
 
-    override fun formatHit(state: BattleState, hit: Double): Double {
-        val p = state.victim as? Player
-        if (p != null && state.style == CombatStyle.RANGE && hit > 0) p.settings.updateRunEnergy(10.0)
-        if (p != null && second && state.style == CombatStyle.MAGIC && hit > 0) stun(p, 3, false)
-        return hit
+    /** What the light lets through of [hit]. */
+    private fun through(hit: Int) = if (hit <= 0) hit else hit * lit.size / 4
+
+    override fun takes(hit: Int, state: BattleState?): Int {
+        if (second) return hit
+        if (down) return 0
+        val taken = if (state == null) (hit * lit.size + 3) / 4 else hit // a swing's is cut as it is made; this comes at most his life points, so up, or it could never kill
+        if (taken < npc.skills.lifepoints) return taken
+        down = true
+        return npc.skills.lifepoints - 1
     }
 
+    /** Killed, he sinks and rises on his legs in his second form. */
     fun rejuvenate() {
-        second = true
-        animate(npc, Bosses.anim(13424))
+        val foe = target()
+        second = true; down = false
+        due.clear()
         npc.transform(rejuvenated(npc.id))
+        rooted()
         npc.skills.lifepoints = npc.skills.maximumLifepoints
-        for (l in pillars()) if (l !in lit) light(l, null)
+        act(13764)
+        last = null
+        busyUntil = getWorldTicks() + REBORN
+        stillUntil = busyUntil
+        floating = null; npc.walkingQueue.reset()
+        floatAt = busyUntil + FLOATS.random()
+        pillars.forEach { if (it !in lit) burn(it) }
         lit.replaceAll { _, _ -> Int.MAX_VALUE }
+        if (foe != null && target() == null) npc.attack(foe)
+        npc.properties.combatPulse.setNextAttack(REBORN)
     }
 
     /** The four pillars' tiles (the room's corners). */
     fun pillars(): List<Location> = pillars
 
-    /** Lights the pillar at [l] ([p] lit it, or he did). */
-    fun light(l: Location, p: Player?) {
+    /** [p] lights the pillar at [l]. */
+    fun light(l: Location, p: Player) {
         if (l !in pillars) return
-        if (l in lit || lit.size >= 4) { p?.let { sendMessage(it, "The pillar is already lit.") }; return }
-        if (p != null && !Dg.hasTool(p, Provisions.TINDERBOX)) { sendMessage(p, "You need a tinderbox to light the pillar."); return }
+        if (l in lit) { sendMessage(p, "The pillar is already lit."); return }
+        animate(p, Bosses.anim(13355))
+        p.pulseManager.run(object : Pulse(2, p) {
+            override fun pulse(): Boolean {
+                FireCatch.caught(p)
+                if (l !in lit && npc.isActive && Dungeon.of(p) === dungeon) burn(l)
+                return true
+            }
+        })
+    }
+
+    private fun burn(l: Location) {
         val s = RegionManager.getObject(l.x, l.y, l.z, type = 10) ?: return
-        p?.let { content.skill.firemaking.FireCatch.strike(it) } // the tinderbox's loop stops once it is lit, with the fire's sound
         SceneryBuilder.replace(s, s.transform(Dg.like(s.id, LIT)))
-        lit[l] = if (second) Int.MAX_VALUE else getWorldTicks() + maxOf(10, 50 - 5 * dungeon.partySize)
+        lit[l] = if (second) Int.MAX_VALUE else getWorldTicks() + burns(dungeon.partySize)
     }
 
     private fun goOut(l: Location) {
@@ -1542,38 +1729,44 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
 
     override fun tick(): Boolean {
         val now = getWorldTicks()
+        if (down) rejuvenate()
         for ((l, until) in lit.entries.toList()) if (now >= until) goOut(l)
-        if (smashing > 0) { if (--smashing == 0) land(); return true }
-        val near = party().filter { Bosses.gap(npc, it.location, 1) <= 0 || Bosses.gap(npc, it.location) <= 1 }
-        if (near.isNotEmpty() && specialDue(8..12)) { leap(); return true }
-        if (specialDue(14..20)) volley()
+        held.entries.removeIf { (p, until) -> now >= until || !p.isActive || p.skills.lifepoints <= 0 }
+        for (p in held.keys) if (isStunned(p)) p.graphics(Graphics(Dg.spot(2389), 96))
+        val ready = due.filter { it.first <= now }
+        due.removeAll(ready)
+        ready.forEach { it.second() }
+        if (second && now >= stillUntil && fighting()) float(now)
         return false
     }
 
-    fun leap() {
-        stopFighting()
-        animate(npc, Bosses.anim(if (second) 13427 else 13429)); npc.graphics(Bosses.gfx(2390))
-        smashing = 3
+    /** Where he floats to, and when he next sets off. */
+    private var floating: Location? = null
+    private var floatAt = 0
+
+    /** A step, now and then a few, about the room, never up to anyone nor away from whoever is beside him. */
+    private fun float(now: Int) {
+        val at = npc.location
+        val party = party()
+        fun near(l: Location) = party.any { it.location.x - l.x in -1..npc.size() && it.location.y - l.y in -1..npc.size() }
+        if (near(at)) { floating = null; return }
+        if (floating == null && now >= floatAt) {
+            floatAt = now + FLOATS.random()
+            val b = dungeon.map.roomBase(npc.room)
+            floating = FLOOR.flatMap { x -> FLOOR.map { y -> b.transform(x, y, 0) } }.filter { it != at && AbandonedBosses.near(it, at, FAR) && !near(it) }.randomOrNull()
+        }
+        val to = floating ?: return
+        val next = at.transform((to.x - at.x).sign, (to.y - at.y).sign, 0)
+        if (near(next)) { floating = null; return }
+        npc.walkingQueue.run { reset(); addPath(next.x, next.y) }
+        if (next == to) floating = null
     }
 
-    private fun land() {
-        animate(npc, Bosses.anim(if (second) 13426 else 13428))
-        val c = npc.centerLocation
-        for (p in party()) if (Bosses.gap(npc, p.location) <= 1) {
-            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints * 74 / 100), HitsplatType.NORMAL)
-            val dx = (p.location.x - c.x).sign; val dy = (p.location.y - c.y).sign
-            var to = p.location
-            repeat(2) { to.transform(dx, dy, 0).takeIf { dungeon.map.roomAt(it) == npc.room && RegionManager.getClippingFlag(it) == 0 }?.let { to = it } }
-            if (to != p.location) forceMove(p, p.location, to, 0, 30)
-        }
-    }
+    override fun left(p: Player) = free(p)
+    override fun dying() { due.clear(); held.keys.toList().forEach(::free) }
 
-    fun volley() {
-        animate(npc, Bosses.anim(13425))
-        for (p in party()) {
-            Projectile.create(npc, p, Dg.spot(2385), 60, 16, 41, 71).send()
-            AbandonedBosses.strike(this, p, CombatStyle.RANGE, max(CombatStyle.RANGE, p) * 6 / 10)
-        }
+    private fun free(p: Player) {
+        if (held.remove(p) != null) { p.locks.unlockMovement(); p.clocks[Clocks.STUN] = 0 }
     }
 
     companion object {
@@ -1583,6 +1776,28 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
         val REJUVENATED = Dg.npc(9739)..Dg.npc(9752)
         /** The rejuvenated form of starting form [id]. */
         fun rejuvenated(id: Int): Int = REJUVENATED.first + (id - STARTING.first)
+
+        /** As long as his animations last: up (13423), about (13425), and from sinking to standing on his legs (13764). */
+        private const val RISE = 3
+        private const val SPIN = 5
+        const val REBORN = 5
+        /** From his rising to his crash: 13429 and 13428 to its sound; "2 or 3 seconds", "about three" (wiki, 2010). */
+        const val CRASH = 5
+        const val THROWN = 2
+        /** The player thrown back (two bots of the live game look for it). */
+        private const val FLYING = 10070
+        /** 3 seconds stunned and 9 bound (wiki, 2022); "about 10 seconds or so" in a guide of before 2012. */
+        const val STUN = 5
+        const val HELD = 15
+        /** Where his second form's south-west square may be: a square clear of the walls and the pillars. */
+        val FLOOR = 2..9
+        private val FLOATS = 6..14
+        private const val FAR = 4
+
+        /** For how many ticks a pillar burns: "longer in solo dungeons" (Jagex, 2011-03-15), by the size the dungeon is made for (RuneHQ). */
+        fun burns(party: Int): Int = maxOf(10, 50 - 5 * party)
+        /** His magic's most by combat level, ten times ours: the wiki's 71 at 85 and 88 at 117 (2010-2012); the rest on their line, ours. */
+        fun most(level: Int): Int = ((71 + (88 - 71) * (level - 85) / (117 - 85).toDouble()) / 10).roundToInt()
     }
 }
 

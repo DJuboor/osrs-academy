@@ -193,6 +193,16 @@ val BALLAK_IDS = DUNGEONEERING_IDS.copy(models = 163220..163239, seqs = 14260..1
 val SAGITTARE_SEQS: List<Int> = listOf(13353)
 val SAGITTARE_IDS = DUNGEONEERING_IDS.copy(models = 163320..163339, seqs = 14360..14379, spots = 3580..3589, framesets = 4840..4849, bases = 4430..4439, bass = IntRange.EMPTY)
 /**
+ * Night-gazer Khighorahk's rise from the floor into his second form (13764) and that form's quick squirt (13496), which
+ * [FURNISHED_SEQS] lacked; the goo that flies off him as he spins (2384), the glint in his eye before his flash, at the top
+ * eye for his first form's (2387, with 13434) and at the front one for his second's (2388, with 13433), and the stars about
+ * whom it stuns (2389). And from 634, whose files the client can read where 601's cannot, a player lighting one of his pillars.
+ */
+val NIGHT_GAZER_SEQS: List<Int> = listOf(13496, 13764)
+val NIGHT_GAZER_SEQS_634: List<Int> = listOf(13354, 13355)
+val NIGHT_GAZER_SPOTS: List<Int> = listOf(2384, 2387, 2388, 2389)
+val NIGHT_GAZER_IDS = DUNGEONEERING_IDS.copy(models = 163340..163359, seqs = 14380..14399, spots = 3590..3599, framesets = 4850..4859, bases = 4440..4449, bass = IntRange.EMPTY)
+/**
  * The skeletal trio's: the warrior's swing and block with his two-handed sword, the archer's shot and block, the sorcerer's
  * block (its cast, 14209, and its spots are the necrolord's). Daemonheim's own seqs, on 601's as on 634's players.
  */
@@ -226,6 +236,7 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") } +
     BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") } +
     SAGITTARE_SEQS.map { Rs575Seq(it, SAGITTARE_IDS, note = "Sagittare") } +
+    NIGHT_GAZER_SEQS.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Night-gazer Khighorahk") } + NIGHT_GAZER_SPOTS.map { Rs575Spot(it, NIGHT_GAZER_IDS, note = "Night-gazer Khighorahk") } +
     TRIO_SEQS.map { Rs575Seq(it, TRIO_IDS, note = "Skeletal trio") } + TRIO_SPOTS.map { Rs575Spot(it, TRIO_IDS, note = "Skeletal trio") }
 
 /**
@@ -274,7 +285,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     (19869..19876).map { Rs575Obj(it, PUZZLE_634_IDS) } + puzzles3634() + lateSquares634() +
     listOf(13089, 13090).map { Rs575Npc(it, SNEAK_IDS, note = "Sneakerpeeper pet") } + abandoned634(dir) + furnished634(dir) +
     occult634(dir) + warped634(dir) + GEOMANCER_SPOTS_634.map { Rs575Spot(it, GEOMANCER_IDS, note = "Hobgoblin Geomancer's earth blast") } + FAMILIARS_634 + C12_COURT_SCENE_634 +
-    MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) }
+    MASTER_CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + MASTER_CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } +
+    NIGHT_GAZER_SEQS_634.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Lighting Night-gazer's pillars") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

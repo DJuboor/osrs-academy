@@ -80,7 +80,8 @@ object MonsterSounds {
         "Rammernaut" to s(9172, 9170, 9169), // his own, 634's, which his animations carry: his swing's, his block's and his fall's
         "Stomp" to s(8901, S.GOLEM_HIT_476, 8893), // his own, 634's, which his animations carry: his claw's and his fall's; his block has none, and nothing tells of one (the golem's, ours)
         "Har'Lakk the Riftsplitter" to s(9089, 9108, 9094), // To'Kash's, 634's: until 2010-11 the three demons moved alike, and share every sound their animations carry
-        "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,
+        "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN,
+        "Night-gazer Khighorahk" to s(8849, 8852, 8850), // his own, 634's: his shot's and his fall's, which his animations carry, and the one of his block of ids no animation names, as long as a cry (ours)
         "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,
         "Runebound behemoth" to GOLEM, "Gravecreeper" to ZOMBIE, "Necrolord" to HUMAN, "Flesh-Spoiler Haasghenahk" to DARK_BEAST,
         "Yk'Lagor the Thunderous" to s(S.DEMON_CHAMPION_ATTACK_396, S.DEMON_CHAMPION_HIT_402, S.DEMON_CHAMPION_DEATH_401),

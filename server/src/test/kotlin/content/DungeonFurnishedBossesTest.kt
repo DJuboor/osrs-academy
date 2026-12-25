@@ -1299,27 +1299,267 @@ class DungeonFurnishedBossesTest {
         assertFalse(p.walkingQueue.isRunDisabled); assertFalse(core.api.hasTimerActive(p, "frozen"))
     }
 
-    @Test fun the_night_gazer_is_hurt_only_through_lit_pillars_and_rises_once() = withBoss(Boss.NIGHT_GAZER_KHIGHORAHK, "gazer") { p, _, f ->
-        val g = f as NightGazer
-        val dark = BattleState(p, g.npc).apply { style = CombatStyle.MAGIC; estimatedHit = 80 }
-        g.hit(dark)
-        assertEquals(0, dark.estimatedHit, "no pillar lit")
-        val pillar = g.pillars().first()
-        g.light(pillar, p)
-        assertTrue(g.lit.isEmpty(), "no tinderbox")
-        p.inventory.add(Item(Dg.obj(Provisions.TINDERBOX)))
-        g.light(pillar, p)
-        assertEquals(1, g.lit.size)
-        val one = BattleState(p, g.npc).apply { style = CombatStyle.MAGIC; estimatedHit = 80 }
-        g.hit(one)
-        assertEquals(20, one.estimatedHit, "a quarter through one pillar")
+    /** A party of [party] in the room of the Night-gazer that is Jagex's npc [row] of his first 14, across it from him, he still quiet; his room turned [turns]. */
+    private fun withGaze(tag: String, party: Int, row: Int, turns: Int = 0, body: (List<Player>, Dungeon, NightGazer) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(29, it) == Boss.NIGHT_GAZER_KHIGHORAHK && turnsOf(Boss.NIGHT_GAZER_KHIGHORAHK, it, party) == turns }
+        val ps = (0 until party).map { TestUtils.getMockPlayer("dgng-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0 until Skills.NUM_SKILLS) p.skills.setStaticLevel(s, 99)
+                p.skills.updateCombatLevel(); p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0
+                p.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(29, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(NightGazer.STARTING.first + row, old.location, d, old.room, true)
+            val g = NightGazer(npc); npc.fight = g
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false
+            for (p in ps) p.stand(d, 7, 2)
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, g)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private operator fun NightGazer.get(m: NightGazer.Move) = done[m] ?: 0
+    private fun NightGazer.hurt(by: Player, n: Int) {
+        val b = BattleState(by, npc).apply { style = CombatStyle.MAGIC; estimatedHit = n }; hit(b)
+        npc.impactHandler.handleImpact(by, b.estimatedHit, CombatStyle.MAGIC, b)
+    }
+    /** What a swing of [by]'s at him for [hit] comes to. */
+    private fun NightGazer.swung(by: Player, hit: Int) = BattleState(by, npc).apply { style = CombatStyle.MAGIC; estimatedHit = hit; secondaryHit = hit }.also { hit(it) }.also { assertEquals(it.estimatedHit, it.secondaryHit) }.estimatedHit
+    private fun NightGazer.rise(by: Player) {
+        npc.skills.lifepoints = 1
+        pillars().forEach { light(it, by); TestUtils.advanceTicks(2, false) }
+        hurt(by, 50); TestUtils.advanceTicks(2, false)
+        assertTrue(second)
+        npc.isAggressive = false; npc.properties.combatPulse.stop()
+        TestUtils.advanceTicks(NightGazer.REBORN, false)
+    }
+
+    @Test fun the_night_gazer_is_hurt_only_by_the_light_of_his_pillars() = withGaze("light", 3, 6) { (p, q, r), d, g ->
+        assertEquals(setOf(1 to 1, 1 to 14, 14 to 1, 14 to 14).map { (x, y) -> d.t(x, y) }.toSet(), g.pillars().toSet())
+        assertEquals(0, g.swung(p, 80)); g.hurt(p, 80); TestUtils.advanceTicks(1, false)
+        assertEquals(g.npc.skills.maximumLifepoints, g.npc.skills.lifepoints, "none lit: nothing")
+        // lit by hand, with no tinderbox, through the option
+        g.pillars().forEachIndexed { n, l ->
+            val pillar = core.game.world.map.RegionManager.getObject(l.x, l.y, l.z, type = 10)!!
+            p.properties.teleportLocation = l.transform(if (l.x > g.npc.location.x) -1 else 1, 0, 0); TestUtils.advanceTicks(1, false)
+            assertTrue(core.game.interaction.InteractionListeners.run(pillar.id, core.game.interaction.IntType.SCENERY, "light", p, pillar))
+            var ticks = 0; while (g.lit.size == n && ticks++ < 4) TestUtils.advanceTicks(1, false)
+            assertEquals(n + 1, g.lit.size)
+            assertEquals(Dg.locs(NightGazer.LIT).single(), loc(l))
+            assertEquals(20 * (n + 1), g.swung(p, 80))
+        }
+        val was = g.npc.skills.lifepoints; g.goOutAll(); TestUtils.advanceTicks(1, false)
+        assertEquals(was, g.npc.skills.lifepoints)
+        // each goes out by itself, and burns through prayer whoever is within two squares
+        g.light(g.pillars()[0], p); TestUtils.advanceTicks(2, false)
+        val at = g.pillars()[0]; val dx = if (at.x > g.npc.location.x) -1 else 1; val dy = if (at.y > g.npc.location.y) -1 else 1
+        p.properties.teleportLocation = at.transform(2 * dx, 2 * dy, 0); q.properties.teleportLocation = at.transform(3 * dx, 0, 0); r.properties.teleportLocation = at.transform(dx, 0, 0)
+        for (x in listOf(p, q, r)) { x.prayer.toggle(fromMagic); x.skills.lifepoints = 5000 }
+        var n = 0; while (g.lit.isNotEmpty()) { TestUtils.advanceTicks(1, false); n++ }
+        TestUtils.advanceTicks(2, false)
+        println("night-gazer's pillar burnt $n ticks for three; hurt ${5000 - p.skills.lifepoints}, ${5000 - r.skills.lifepoints}")
+        assertTrue(n in NightGazer.burns(3) - 2..NightGazer.burns(3) + 1)
+        assertTrue(5000 - p.skills.lifepoints in 1..24 && 5000 - r.skills.lifepoints in 1..24); assertEquals(5000, q.skills.lifepoints, "three squares off")
+        assertEquals(Dg.locs(NightGazer.PILLAR).single(), loc(at))
+        assertTrue(NightGazer.burns(1) > NightGazer.burns(2) && NightGazer.burns(4) > NightGazer.burns(5))
+    }
+    private fun NightGazer.goOutAll() { for (l in lit.keys.toList()) lit[l] = 0 }
+
+    @Test fun the_night_gazer_killed_rises_once_more_whole_with_every_pillar_lit() = withGaze("rise", 1, 2) { (p), d, g ->
         val id = g.npc.id
-        val kill = BattleState(p, g.npc).apply { style = CombatStyle.MAGIC; estimatedHit = 4 * (g.npc.skills.lifepoints + 10) }
-        g.hit(kill)
-        assertTrue(g.second, "he rejuvenates")
-        assertEquals(id + 14, g.npc.id)
-        assertEquals(g.npc.skills.maximumLifepoints, g.npc.skills.lifepoints)
-        assertEquals(4, g.lit.size, "his pillars all lit after")
+        g.light(g.pillars()[0], p); TestUtils.advanceTicks(2, false)
+        g.npc.attack(p)
+        // damage that is no swing, a ring's: cut too, and as deadly
+        g.npc.impactHandler.manualHit(p, 80, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL); assertEquals(331 - 20, g.npc.skills.lifepoints)
+        g.npc.skills.lifepoints = 10
+        g.hurt(p, 100); g.hurt(p, 100) // two at once, in the light of one
+        TestUtils.advanceTicks(1, false)
+        if (!g.second) TestUtils.advanceTicks(1, false)
+        assertTrue(g.second); assertEquals(id + 14, g.npc.id); assertEquals(265, g.npc.skills.lifepoints)
+        assertEquals(4, g.lit.size); assertTrue(g.pillars().all { loc(it) == Dg.locs(NightGazer.LIT).single() })
+        assertEquals(Dg.seq(13764), g.npc.animator.animation!!.id)
+        g.done.clear(); TestUtils.advanceTicks(3, false); assertTrue(g.done.isEmpty(), "he does nothing as he rises")
+        TestUtils.advanceTicks(8, false); assertTrue(g.done.isNotEmpty(), "and fights on")
+        assertEquals(80, g.swung(p, 80), "the light is all on him")
+        repeat(120) { p.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false) }
+        assertEquals(4, g.lit.size, "they stay lit")
+        g.hurt(p, 5000); TestUtils.advanceTicks(12, false)
+        assertFalse(g.npc.isActive && g.npc.skills.lifepoints > 0, "the second time is the last")
+    }
+
+    /** Whole fights of both his forms in each turn of his room and at three of his levels, afar and beside him, bare and praying. */
+    @Test fun the_night_gazer_fights_on_with_every_attack_as_he_should() {
+        val lasts = mapOf(NightGazer.Move.MAGIC to (4 to 4), NightGazer.Move.GOO to (4 to 4), NightGazer.Move.SLAM to (6 to 6), NightGazer.Move.SPIN to (10 to 5), NightGazer.Move.FLASH to (0 to 5))
+        for ((turns, row) in listOf(1, 2, 6, 13).withIndex()) withGaze("fight$row", 1, row, turns) { (p), d, g ->
+            val (sx, sy) = DungeonMap.turnSized(6, 6, 5, 5, turns)
+            assertEquals(d.map.roomBase(d.layout.boss).transform(sx, sy, 0), g.npc.location, "in the middle of his room, turned $turns")
+            for (form in 1..2) {
+                if (form == 2) { g.npc.properties.combatPulse.stop(); g.rise(p) }
+                val home = g.npc.location; val spots = HashSet<Location>()
+                for (beside in listOf(false, true)) for (prayer in listOf(null, fromMagic, fromMissiles)) {
+                    g.npc.properties.combatPulse.stop(); TestUtils.advanceTicks(20, false)
+                    p.prayer.reset(); prayer?.let { p.prayer.toggle(it) }
+                    fun put() { if (beside) { if (Bosses.gap(g.npc, p.location) != 1) p.properties.teleportLocation = g.npc.location.transform(2, -1, 0) } else if (p.location != d.t(7, 1)) p.stand(d, 7, 1) }
+                    put(); TestUtils.advanceTicks(1, false)
+                    if (!g.npc.properties.combatPulse.isAttacking) g.npc.attack(p)
+                    g.done.clear()
+                    var was = emptyMap<NightGazer.Move, Int>(); var move: NightGazer.Move? = null; var at = 0
+                    val gaps = HashMap<Pair<NightGazer.Move, Int>, Int>(); val worst = HashMap<NightGazer.Move, Int>(); var stunned = 0; var run = 0
+                    repeat(1200) { i ->
+                        p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; p.settings.runEnergy = 100.0
+                        put()
+                        TestUtils.advanceTicks(1, false)
+                        val lost = 5000 - p.skills.lifepoints
+                        if (lost > 0) move?.let { worst.merge(it, lost, ::maxOf) }
+                        if (p.settings.runEnergy < 75) run++
+                        g.done.entries.firstOrNull { was[it.key] != it.value }?.key?.let { now -> move?.let { gaps.merge(it to i - at, 1, Int::plus) }; move = now; at = i }
+                        was = HashMap(g.done)
+                        if (core.api.isStunned(p)) stunned++
+                        spots += g.npc.location
+                    }
+                    println("night-gazer $row turned $turns form $form ${if (beside) "beside" else "afar"} ${prayer?.name}: ${g.done} $gaps worst $worst of ${g.most}/${g.mostGoo}, stunned $stunned, drained $run")
+                    assertTrue(gaps.keys.all { (m, gap) -> gap == lasts.getValue(m).toList()[form - 1] }, "$gaps")
+                    val n = g.done.values.sum() - g[NightGazer.Move.SLAM]
+                    if (beside) assertTrue(g[NightGazer.Move.SLAM] in n / 4..n * 3 / 4, "often: ${g.done}") else assertEquals(0, g[NightGazer.Move.SLAM], "never at one who keeps off")
+                    assertTrue(g[NightGazer.Move.SPIN] in n * 3 / 50..n / 4 && g[NightGazer.Move.GOO] in n / 10..n / 3 && g[NightGazer.Move.MAGIC] in n * 35 / 100..n * 4 / 5, "${g.done}")
+                    assertTrue(run in g[NightGazer.Move.SPIN] - 1..g[NightGazer.Move.SPIN] + 1, "each spin drains, whatever one prays")
+                    if (form == 1) { assertEquals(0, g[NightGazer.Move.FLASH] + stunned) } else assertTrue(g[NightGazer.Move.FLASH] in n / 20..n / 4 && stunned > 0, "${g.done} $stunned")
+                    if (prayer == fromMagic && !beside) assertTrue(listOf(NightGazer.Move.MAGIC, NightGazer.Move.SPIN, NightGazer.Move.FLASH).all { (worst[it] ?: 0) <= g.mostGoo / 2 }, "$worst")
+                }
+                if (form == 1) assertEquals(setOf(home), spots, "rooted") else {
+                    assertTrue(spots.size > 20, "he floats about: ${spots.size}")
+                    val b = d.map.roomBase(d.layout.boss); assertTrue(spots.all { it.x - b.x in NightGazer.FLOOR && it.y - b.y in NightGazer.FLOOR })
+                }
+            }
+            assertEquals(4, g.lit.size)
+        }
+    }
+
+    @Test fun nothing_stands_where_the_night_gazer_floats_in_any_turn_of_his_room() {
+        for (turns in 0..3) withGaze("floor$turns", 1, 0, turns) { _, d, g ->
+            val b = d.map.roomBase(d.layout.boss)
+            for (x in 2..13) for (y in 2..13) {
+                val l = b.transform(x, y, 0)
+                assertFalse(Bosses.beset(l), "$x, $y turned $turns")
+            }
+            assertEquals(5, g.npc.size())
+        }
+    }
+
+    @Test fun the_night_gazer_s_slam_takes_three_quarters_of_whoever_stays_and_throws_off_whoever_has_come() = withGaze("slam", 4, 0) { (stays, goes, comes, off), d, g ->
+        val b = g.npc.location; val home = listOf(stays to b.transform(-1, 2, 0), goes to b.transform(2, 5, 0), comes to b.transform(-3, 0, 0), off to b.transform(6, 2, 0))
+        var worst = 0
+        for (form in 1..2) {
+            if (form == 2) g.rise(stays)
+            repeat(60) { n ->
+                for ((p, l) in home) { p.properties.teleportLocation = g.npc.location.transform(l.x - b.x, l.y - b.y, 0); p.skills.lifepoints = 5000 }
+                stays.prayer.reset(); if (n % 2 == 0) stays.prayer.toggle(listOf(melee, fromMagic, fromMissiles).random())
+                TestUtils.advanceTicks(1, false)
+                g.start(NightGazer.Move.SLAM, stays)
+                TestUtils.advanceTicks(2, false)
+                goes.properties.teleportLocation = goes.location.transform(0, 1, 0)
+                TestUtils.advanceTicks(1, false)
+                comes.properties.teleportLocation = g.npc.location.transform(-1, 0, 0)
+                TestUtils.advanceTicks(NightGazer.CRASH - 4, false)
+                assertEquals(5000, stays.skills.lifepoints, "not before it lands")
+                TestUtils.advanceTicks(4, false)
+                assertTrue(5000 - stays.skills.lifepoints in 1..74, "${5000 - stays.skills.lifepoints}"); worst = maxOf(worst, 5000 - stays.skills.lifepoints)
+                assertEquals(listOf(5000, 5000, 5000), listOf(goes, comes, off).map { it.skills.lifepoints }, "stepped off, come since, a square off")
+                assertEquals(1 + NightGazer.THROWN, Bosses.gap(g.npc, stays.location)); assertEquals(1 + NightGazer.THROWN, Bosses.gap(g.npc, comes.location))
+                assertEquals(2, Bosses.gap(g.npc, off.location))
+            }
+        }
+        println("night-gazer's slam at level ${g.npc.definition.combatLevel}: $worst")
+        assertTrue(worst > 65, "at every level: $worst")
+        // under him, one is thrown off too
+        stays.properties.teleportLocation = g.npc.centerLocation; TestUtils.advanceTicks(1, false); stays.skills.lifepoints = 5000
+        g.start(NightGazer.Move.SLAM, stays); TestUtils.advanceTicks(9, false)
+        assertTrue(stays.skills.lifepoints < 5000 && stays.location != g.npc.centerLocation)
+        // his victim off the floor: he goes on
+        g.start(NightGazer.Move.SLAM, stays); d.leave(stays, false); TestUtils.advanceTicks(9, false)
+    }
+
+    @Test fun the_night_gazer_s_first_spin_blows_pillars_out() = withGaze("spin", 2, 6) { (p, q), _, g ->
+        for (form in 1..2) {
+            if (form == 2) g.rise(p)
+            var out = 0; var hurt = 0
+            repeat(40) { n ->
+                if (form == 1) { g.goOutAll(); TestUtils.advanceTicks(1, false); g.pillars().forEach { g.light(it, p); TestUtils.advanceTicks(2, false) } }
+                q.prayer.reset(); if (n % 2 == 0) q.prayer.toggle(fromMagic)
+                for (x in listOf(p, q)) { x.skills.lifepoints = 5000; x.settings.runEnergy = 80.0 }
+                g.start(NightGazer.Move.SPIN, p); TestUtils.advanceTicks(9, false)
+                assertTrue(listOf(p, q).all { it.settings.runEnergy in 50.0..62.0 }, "${p.settings.runEnergy} ${q.settings.runEnergy} three tenths of it all, prayer or no")
+                if (n % 2 == 0) assertEquals(5000, q.skills.lifepoints, "his goo, stopped") else hurt = maxOf(hurt, 5000 - q.skills.lifepoints)
+                out += 4 - g.lit.size
+            }
+            println("night-gazer's spin, form $form: $out of 160 blown out, hardest $hurt of ${g.mostGoo}")
+            if (form == 1) assertTrue(out in 50..110, "$out") else assertEquals(0, out)
+            assertTrue(hurt in g.mostGoo / 2..g.mostGoo)
+        }
+    }
+
+    @Test fun the_night_gazer_s_flash_stuns_through_prayer_and_holds() = withGaze("flash", 1, 6) { (p), d, g ->
+        g.rise(p); p.prayer.toggle(fromMagic)
+        fun flash() { for (i in 0 until 60) { p.skills.lifepoints = 5000; g.start(NightGazer.Move.FLASH, p); TestUtils.advanceTicks(4, false); if (core.api.isStunned(p)) return; TestUtils.advanceTicks(1, false) }; fail<Unit>("never took") }
+        p.stand(d, 2, 3); TestUtils.advanceTicks(1, false)
+        flash(); assertEquals(5000, p.skills.lifepoints, "its damage stopped")
+        assertFalse(g.attackable(p, true))
+        val at = p.location; var stunned = 0; var held = 0
+        while (p.location == at && held < 40) { core.api.forceWalk(p, at.transform(0, 3, 0), ""); if (!g.attackable(p, false)) stunned++; TestUtils.advanceTicks(1, false); held++ }
+        println("night-gazer's flash: stunned $stunned, held $held")
+        assertTrue(stunned in NightGazer.STUN..NightGazer.STUN + 1 && held in NightGazer.HELD..NightGazer.HELD + 2)
+        // who leaves, and whoever is left when he dies, is free
+        flash(); assertTrue(g.held.isNotEmpty()); g.hurt(p, 5000); TestUtils.advanceTicks(2, false)
+        assertTrue(g.held.isEmpty()); assertFalse(core.api.isStunned(p)); assertFalse(p.locks.isMovementLocked)
+    }
+
+    @Test fun who_leaves_the_night_gazer_s_floor_is_held_no_more() = withGaze("left", 1, 6) { (p), d, g ->
+        g.rise(p)
+        for (i in 0 until 60) if (g.held.isEmpty()) { p.skills.lifepoints = 5000; g.start(NightGazer.Move.FLASH, p); TestUtils.advanceTicks(5, false) }
+        assertTrue(g.held.isNotEmpty())
+        d.leave(p, false)
+        assertFalse(core.api.isStunned(p)); assertFalse(p.locks.isMovementLocked)
+    }
+
+    @Test fun the_night_gazer_alone_with_one_player_from_start_to_finish() {
+        repeat(3) { n -> withGaze("whole$n", 1, 1, n) { (p), _, g ->
+            g.npc.isAggressive = true
+            TestUtils.advanceTicks(20, false); assertTrue(g.done.isNotEmpty(), "he notices one by the door")
+            var ticks = 0; var lit = 0
+            while (g.npc.skills.lifepoints > 0 && ticks++ < 3000) {
+                p.skills.lifepoints = 5000
+                val dark = g.pillars().filter { it !in g.lit }
+                if (!g.second && dark.size > 2 && !p.walkingQueue.isMoving && !p.pulseManager.hasPulseRunning()) {
+                    val to = dark.minByOrNull { it.getDistance(p.location) }!!
+                    if (to.getDistance(p.location) < 1.5) { g.light(to, p); lit++ } else core.api.forceWalk(p, to, "smart")
+                }
+                if (ticks % 4 == 0 && g.attackable(p, false)) g.hurt(p, 20)
+                TestUtils.advanceTicks(1, false)
+            }
+            println("night-gazer's whole fight $n: $ticks ticks, $lit pillars lit, ${g.done}")
+            assertTrue(ticks < 3000 && g.second && lit >= 3)
+        } }
+    }
+
+    @Test fun the_night_gazer_s_numbers_are_the_wiki_s_and_jagex_s() {
+        val rows = (NightGazer.STARTING + NightGazer.REJUVENATED).map { core.game.node.entity.npc.NPC(it).also { n -> n.location = Location(3200, 3200, 0); n.initConfig() } }
+        assertEquals(listOf(225, 331, 180, 265), listOf(1, 2, 15, 16).map { rows[it].skills.maximumLifepoints })
+        assertEquals(listOf(7, 9), listOf(85, 117).map { NightGazer.most(it) })
+        for ((i, r) in rows.withIndex()) {
+            assertTrue(r.properties.attackSpeed == 4 && r.isPoisonImmune, "$i"); assertEquals(Dg.seq(13424), r.properties.deathAnimation.id)
+            assertTrue(r.properties.bonuses[8] > r.properties.bonuses[9] && r.properties.bonuses[8] > r.properties.bonuses[5], "best shot or stabbed")
+        }
+        assertTrue(rows.take(14).zipWithNext().all { (a, b) -> a.skills.maximumLifepoints < b.skills.maximumLifepoints })
+        for (a in listOf(13430, 13431, 13432, 13433, 13427, 13428, 13429)) assertTrue(MonsterSounds.voiced(core.game.world.update.flag.context.Animation(Dg.seq(a))), "$a")
+        for (x in listOf(8846, 8847, 8849, 8850, 8852, 8853, 8854, 9176)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(x, 0), "sound $x")
+        withGaze("advice", 1, 0) { _, d, _ -> assertTrue(Smuggler.advice(d)!!.startsWith("Night-gazer Khighorahk is a stalker that cloaks itself")) }
     }
 
     @Test fun the_night_gazer_starts_in_a_starting_form_and_rises_in_its_own_pair() {
