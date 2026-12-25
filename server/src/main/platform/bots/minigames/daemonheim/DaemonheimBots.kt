@@ -547,7 +547,7 @@ object DaemonheimBots : PopulationController("dg") {
     /** The boss is dead and the person has climbed: to the ladder and up, as he did. */
     private fun climb(bot: MinigameBot, d: Dungeon) {
         val ladder = d.map.roomBase(d.layout.boss).let { b -> (0 until 16).flatMap { x -> (0 until 16).map { y -> b.transform(x, y, 0) } } }
-            .firstNotNullOfOrNull { l -> RegionManager.getObject(l)?.takeIf { it.id == Dg.loc(Dungeon.LADDER, d.theme) } } ?: return
+            .firstNotNullOfOrNull { l -> RegionManager.getObject(l.x, l.y, l.z, Dg.loc(Dungeon.LADDER, d.theme)) } ?: return // by its id: the room's Strange wall stands on the same tile
         if (!bot.near(ladder.location, 1)) { bot.walkTo(ladder.location); return }
         d.ladder(bot.player, ladder.location)
     }
