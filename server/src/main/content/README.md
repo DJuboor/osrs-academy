@@ -26,7 +26,7 @@ runs from it.
 - **Authentic scripts:** `archive/LostCity/src/server/content/scripts/quests` has 2004 RuneScript for Biohazard,
   Eadgar's Ruse, Holy Grail, Legend's Quest, Watchtower, Shades of Mort'ton and Tai Bwo Wannai Trio. Translate these.
 - **Dialogue:** the OSRS wiki's transcripts, verbatim. Long ones are parsed at run time from
-  `server/data/academy/transcripts/` (`WgsTranscript`, King's Ransom's `Transcript`, Rat Catchers' `RcBook`) and every
+  `server/data/academy/transcripts/` (`content/quest/WikiTranscript.kt`, While Guthix Sleeps' `WgsTranscript`) and every
   section key the code names is checked by a script; `server/tools/transcripts/transcript_dialogue.py` generates a
   `DialogueLabeller` script from one (The Feud's `FeudChat`).
 - **World:** the 530 cache has each quest's maps, NPCs, objects, items and animations.

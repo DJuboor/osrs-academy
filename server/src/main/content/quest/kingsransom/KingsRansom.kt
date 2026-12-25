@@ -16,7 +16,7 @@ import org.rs09.consts.Components
  * No 2004 script exists. Stages and tiles are the OSRS quest helper's, ids and varbits this cache's (the quest's
  * varbit 3888 on varp 1049 hides and shows its people: Anna's cell at 5 to 40, Merlin in jail at 45 to 55, the statue
  * at 70 and 75, Arthur at 80 and 85), and every line of dialogue is played from the OSRS wiki transcript by
- * [TranscriptDialogue]. The stage numbers are the varbit's; the varbit's 90 is this engine's 100.
+ * [content.quest.TranscriptDialogue]. The stage numbers are the varbit's; the varbit's 90 is this engine's 100.
  */
 @Initializable
 class KingsRansom : Quest(Quests.KINGS_RANSOM, 141, 140, 1, VARP, VARBIT, 0, 5, VARBIT_COMPLETE) {
