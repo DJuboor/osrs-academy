@@ -87,16 +87,21 @@ abstract class PopulationController(val key: String) {
     open fun spawnLoc(): Location = spawnArea.randomWalkableLoc
 
     fun spawn(at: Location = spawnLoc()): MinigameBot {
-        val profile = newProfile()
-        val player = AIPlayer(at, BotNames.next())
+        val bot = login(at, BotNames.next(), newProfile())
+        dress(bot)
+        Gear.polish(bot.player)
+        bot.acted(Random.nextInt(0, 5))
+        return bot
+    }
+
+    /** [name] is in the world at [at], with [profile]'s levels and nothing worn or carried yet. */
+    protected fun login(at: Location, name: String, profile: BotProfile): MinigameBot {
+        val player = AIPlayer(at, name)
         // a uid of its own: the impact logs, and the games that score from them, tell players apart by it
         player.details.accountInfo.uid = BOT_UID_BASE + nextUid++
         val bot = MinigameBot(player, profile)
         platform.bots.BotTalk.register(bot, key) // spoken to, it answers (platform.bots.BotTalk)
         bot.applyLevels()
-        dress(bot)
-        Gear.polish(player)
-        bot.acted(Random.nextInt(0, 5))
         bots.add(bot)
         return bot
     }

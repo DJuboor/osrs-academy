@@ -190,7 +190,7 @@ object Crossing {
         handed = true
         RelayLine.give()
         val closed = ms()
-        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
+        l.say("world", "began" to this.began, "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), "residents" to platform.bots.world.WorldBots.written(), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
         val said = ms()
         here = stay.associate { it.name to it.index }
         l.expect("here", STEP_MS)
@@ -363,6 +363,7 @@ object Crossing {
                         state = State.MOVING
                         RelayLine.take()
                         Thread({ platform.agent.Mcp.start() }, "agent-port").start() // no player waits for it
+                        platform.bots.world.WorldBots.carryOn((m["residents"] as? List<JSONObject>).orEmpty())
                         platform.bots.BotExchange.sweep() // its bots are not here to collect what they offered
                         mine.countDown()
                         l.say("here")
