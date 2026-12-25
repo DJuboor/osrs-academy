@@ -1,2 +1,10 @@
-{{Academy note|A random event is not a quest. It interrupts what the player was doing and usually teleports them somewhere; finish it to be returned where they were.<!--ai--> observe shows the active one.<!--/ai-->}}
+'''Random events''' are small surprises that interrupt what you are doing: a stranger with a question, a puzzle room, something that attacks. For everyone on this world they are '''{{World|random_events}}'''.<!--worlds--> Where they are off, you can have them for yourself:<!--/worlds--><!--one-world--> If they are off, you can have them for yourself:<!--/one-world--> open '''All Settings''', '''Controls''', and turn on '''Random events'''. Turn it off there again when you have had enough.
+<!--also: Turn off random events; Turn on random events; Disable random events; Are there random events-->
+
+* An event can come about every 3,000 to 9,000 [[Game tick|ticks]] of play.
+* Many take you somewhere else. Finish the event and you are put back where you were.
+* An event is not a quest, and nothing is missed by leaving them off.<!--ai--> Your AI sees the one that is running with <code>observe</code>.<!--/ai-->
+
 {{2009 article}}
+
+[[Category:Playing here]] [[Category:Academy pages]]

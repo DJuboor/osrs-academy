@@ -5,7 +5,7 @@ Rules, each a kind counted in the build's log:
   skill, xp, level xp             experience at the world's rate and on its level curve (world.py formulas, filled in
                                   for the asking world);
                                   a quest's reward is paid as listed, so its article gets no experience note
-  random event                    random events are off
+  random event                    random events are off unless a player turns them on
   npc level, hitpoints, aggressive, poison   the article's monster infobox against every variant on the page (its
                                   own numbers: review.json's reading of "3,5,12" is one number)
   drops                           items the article lists as drops that the engine's table for it lacks (review.json)
@@ -305,7 +305,7 @@ def note(title: str, wikitext: str, text: str, infobox: dict, kind: str | None, 
     """(kind, text) for each difference this article has from this world; text is HTML-safe, a clause each."""
     out = xp_lines(title, wikitext, text, infobox, kind)
     if re.search(r"\[\[\s*Category\s*:\s*Random events?\s*[|\]]", wikitext, re.I):
-        out.append(("random event", "random events are off, so this one never happens."))
+        out.append(("random event", "random events are " + formula("random_events") + " for everyone; where they are off, you can turn them on for yourself (All Settings, Controls)."))
     out += farming_lines(title, wikitext, text)
     if title in SOURCE:
         out.append(("source", html.escape(SOURCE[title]) + (f' See <a href="{url(HOLIDAYS[0])}">{HOLIDAYS[0]}</a>.' if SEASONS else "")))
