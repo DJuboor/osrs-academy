@@ -2,7 +2,7 @@
 # Free disk on the machine the worlds are built and run on: `prune.sh [--yes] [keep]`, run there.
 # It removes the builds under ~/osrs-academy/builds beyond the newest <keep> (default 10) and every image academy:<sha> without
 # a kept build, all but the newest <keep> of each image pulled by its digest, never a build a world runs (the current-<world> links); dangling images; and Docker's
-# build cache older than a week (it reached 84 GB). Without --yes it only prints what it would remove.
+# build cache older than a week and past 80 GB (a busy week makes 290). Without --yes it only prints what it would remove.
 # `just prune` runs it on the worlds' host from a checkout.
 # From the environment: ACADEMY_REMOTE (the worlds' directory; default ~/osrs-academy).
 set -euo pipefail
@@ -39,4 +39,5 @@ for repo in $(docker images --format '{{.Repository}}' 2>/dev/null | grep -E '/a
 done
 run docker image prune -f
 run docker builder prune -f --filter until=168h
+run docker builder prune -f --max-used-space 80gb
 [ $go = 1 ] || echo "nothing was removed; run again with --yes to remove the above"
