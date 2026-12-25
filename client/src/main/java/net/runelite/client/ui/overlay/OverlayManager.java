@@ -280,7 +280,7 @@ public class OverlayManager
 		if (parentBounds == null || parentBounds.isEmpty())
 		{
 			Dimension dim = canvasSize();
-			// academy: on the phone, right of the strip of the app's buttons over the camera housing
+			// academy: on the phone, right of the strip of the page's buttons over the camera housing
 			px = rt4.AcademyPhone.on ? rt4.AcademyPhone.insetLeft : 0;
 			py = 0;
 			pw = dim.width - px;
