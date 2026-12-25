@@ -20,18 +20,22 @@
 # --client-required: the worlds refuse the clients shipped before this one at login (platform.live.ClientJar); a
 # refused client fetches this one, starts it and logs back in by itself (the client's AcademyUpdate). --force: ship even with commits since the last ship that this checkout's git
 # identity neither wrote nor committed.
+# A world with a relay (<world>/relay on its host) has no countdown and no restart: its players go to the next server as
+#   they play (stack.sh handover). One whose move fails stays on its old server with everyone on it, and the ship ends
+#   there, saying so. --relay: a world that restarts in this ship and has none is fitted with one (stack.sh relay), after
+#   the countdown, in place of its standby's go: the last restart it needs (WORLDS=1 for a world that did not move).
 # NOTES="<a line a bullet>": what players will notice, posted to Discord's #updates once all of it is live, under the
 #   ship's version (deploy/host/discord.py: headline, sections, picture; NOTES_PING=1 tells the Update pings role). The ship summary is the default.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-line=""; required=false; force=false; dev=false; help=false
-usage='usage: just ship "<what changed>" [--client-required] [--force]   main on the public host
-       just ship --dev                                         this tree'"'"'s commit on the dev world only
+line=""; required=false; force=false; dev=false; help=false; relay=false
+usage='usage: just ship "<what changed>" [--client-required] [--force] [--relay]   main on the public host
+       just ship --dev [--relay]                               this tree'"'"'s commit on the dev world only
        just ship --help                                        the plan, nothing shipped'
 [ $# -gt 0 ] || { echo "$usage"; exit 2; }   # bare: never a ship
 for a in "$@"; do case "$a" in
-  --client-required) required=true ;; --force) force=true ;; --dev) dev=true ;; -h|--help) help=true ;;
-  -*) echo "ship: unknown flag $a$(python3 deploy/near.py "$a" --dev --client-required --force --help)"; echo "$usage"; exit 2 ;;
+  --client-required) required=true ;; --force) force=true ;; --dev) dev=true ;; --relay) relay=true ;; -h|--help) help=true ;;
+  -*) echo "ship: unknown flag $a$(python3 deploy/near.py "$a" --dev --client-required --force --relay --help)"; echo "$usage"; exit 2 ;;
   *) [ -z "$line" ] || { echo "ship: one line, quoted: what shipped"; exit 2; }; line=$a ;;
 esac; done
 cfg() { uv run -q --script deploy/config.py "$@"; }
@@ -88,13 +92,31 @@ decide() {
   done
   [[ "$whys" == *"||"* ]] || [ -z "$whys" ] || moved=${whys//|/}   # one reason for every world: said once
   rm -rf "$d"; go_devs=${go_devs# } go_players=${go_players# } still=${still# } since=${since# }
+  find_relays $go_devs $go_players
+}
+# the worlds of <world...> with a relay (deploy/stack.sh relay), into relays; with --relay the others, to be fitted, into fits
+relays=" " fits=" "
+find_relays() {
+  local w r
+  for w in "$@"; do
+    # a host that does not say is no world without a relay: that one would be counted down and restarted
+    r=$(on_at "$(cfg host "$w")" "cat $data/$w/relay 2>/dev/null || true" < /dev/null) || { echo "ship: $w's host does not say whether it has a relay: nothing shipped"; exit 1; }
+    if [ -n "$r" ]; then relays="$relays$w "
+    elif [ "$relay" = true ]; then fits="$fits$w "; fi
+  done
 }
 plan() {
+  local w plain="" moves=""
+  for w in $go_players; do if [[ "$relays" == *" $w "* ]]; then moves="$moves $w"; else plain="$plain $w"; fi; done
+  plain=${plain# }
   if [ "$dev" = true ]; then echo "ship --dev: $SHA (this tree's HEAD) on $devs, nothing else; config $RA_CONFIG, host $host"
   elif [ -z "$players" ]; then echo "ship: $RA_CONFIG has dev worlds only: just ship --dev"
   else echo "ship: main $SHA, built in $tree, with config $RA_CONFIG (host $host)"
     if [ -n "$go_devs$go_players" ]; then
-      echo "  worlds: boots ${go_devs:-no dev world} first, then restarts ${go_players:-no other world} onto standbys started beside them (players get a 2:00 update timer, held up to 5:00 for the boss fights, floors and rounds under way); moved: $moved"
+      if [ -z "$plain" ] && [ -n "$moves" ]; then echo "  worlds: boots ${go_devs:-no dev world} first; moved: $moved"
+      else echo "  worlds: boots ${go_devs:-no dev world} first, then restarts ${plain:-no other world} onto standbys started beside them (players get a 2:00 update timer, held up to 5:00 for the boss fights, floors and rounds under way); moved: $moved"; fi
+      [ -z "$moves" ] || echo "  worlds:$moves: the players go to the next server as they play, no countdown and no restart; one whose move fails stays as it is and ends the ship"
+      [ "$fits" = " " ] || echo "  relay: fitted to$fits as they restart, plainly and for the last time"
       registry=$(cfg get registry); [ -z "$registry" ] || echo "  images built on $(cfg get build_host) for $host and pulled from $registry"; fi
     if [ -z "$still" ]; then :; elif [ -n "$go_devs$go_players" ]; then echo "  worlds: $still unchanged since $since, not restarted"
     else echo "  worlds: unchanged since $since, not restarted"; fi
@@ -103,26 +125,38 @@ plan() {
     for n in rl agents; do why=$(cfg stale "$n" main); [ -z "$why" ] || echo "  images: $n published from main first and its pin committed ($why)"; done
     echo "  services: those whose images moved rebuilt and restarted (stack.sh up services says which); pushes main"; fi
 }
-if [ "$help" = true ]; then sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
+if [ "$help" = true ]; then sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; echo; [ "$dev" = true ] || [ -z "$players" ] || decide; plan; exit 0; fi
 # a world onto this build: `standby <world>` starts its next server beside it (deploy/stack.sh standby: the static part of a
 # boot, held), one world after another so each sees the memory the last took; `restart <world> [wait command...]`, once the
 # wait has run (the update's countdown: the world saved), sets the standby going in the old server's place (stack.sh go),
 # so its players wait for the live part of a boot only. With no standby (no memory for a second server, a world from before
 # the net container) or one that fails, a plain restart as before
 standbys=" "
-standby() { if deploy/stack.sh standby "$1"; then standbys="$standbys$1 "; else echo "$1 restarts plainly"; fi; }
+standby() {
+  [[ "$fits" != *" $1 "* ]] || return 0   # its relay's fitting is a plain restart
+  if deploy/stack.sh standby "$1"; then standbys="$standbys$1 "
+  elif [[ "$relays" != *" $1 "* ]]; then echo "$1 restarts plainly"; fi
+}
+# a world with a relay onto this build: its players to its standby (deploy/stack.sh handover); false when it stays on its old one
+handover() {
+  if [[ "$standbys" == *" $1 "* ]] && STANDBY_WAIT=600 deploy/stack.sh handover "$1"; then return 0; fi
+  echo "ship: $1 is NOT on $SHA: its server was not touched, or runs on with its players (above)"; return 1
+}
 # A world whose players count down waits at most 30 s more for its standby to hold (a plain restart takes about that); one
 # with nobody counting down (a dev world, a world of bots and AIs) runs on until its standby holds, however long that is
 counting=""
 restart() {
   local w=$1 wait=600; shift
+  [[ "$relays" != *" $w "* ]] || { handover "$w"; return; }
   "$@"
+  [[ "$fits" != *" $w "* ]] || { deploy/stack.sh relay "$w"; return; }
   [[ " $counting " != *" $w:"* ]] || wait=30
   if [[ "$standbys" == *" $w "* ]] && STANDBY_WAIT=$wait deploy/stack.sh go "$w"; then return 0; fi
   deploy/stack.sh up "$w"
 }
 if [ "$dev" = true ]; then
   [ -n "$devs" ] || { echo "ship --dev: $RA_CONFIG names no dev world (fixtures on, as dev)"; exit 1; }
+  find_relays $devs
   plan
   # nobody waits on a dev world's countdown: its standby is waited for as long as its boot takes
   for w in $devs; do standby "$w"; restart "$w"; deploy/ship/bootcheck.sh "$w"; done
@@ -303,6 +337,7 @@ update() {   # <world> [curl args]: the world's /api/update, with its token
 for w in $go_players; do standby "$w"; done
 counting=""; started=$SECONDS
 for w in $go_players; do
+  [[ "$relays" != *" $w "* ]] || continue   # nobody there waits on anything
   n=$(printf '%s' "$body" | update $w -X POST --data-binary @- | python3 -c 'import json, sys; print(int(json.load(sys.stdin).get("countdown", 0)))' 2>/dev/null || echo 0)
   if [ "$n" -gt 0 ]; then echo "$w: real players online; the update timer runs ${n}s"; counting="$counting $w:$n"; fi
 done
@@ -328,14 +363,19 @@ saved() {   # <world>: back once the world has saved everyone and stopped (at on
 # another world's countdown held for a boss fight: the first (express) here, its boot then read; the others (Beta, the
 # `beta` world, whose tests are pushed to it at the end: it holds no GitHub key, deploy/issues/tests.py push; Questing;
 # Normal) in the background, waited on at the end, so no world's players wait out another's boot
-primary=${go_players%% *}
+primary=${go_players%% *} moving="" failed=""
 for w in ${go_players#"$primary"}; do
   ( trap '' HUP; restart "$w" saved "$w" ) > "${TMPDIR:-/tmp}/ship-$w-$SHA.log" 2>&1 &
   [ "$w" != beta ] || beta_pid=$!
+  if [[ "$relays" == *" $w "* ]]; then moving="$moving $w:$!"; echo "$w's players go to its next server on $SHA, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"; continue; fi
   echo "$w restarts on $SHA once it has stopped, in the background (${TMPDIR:-/tmp}/ship-$w-$SHA.log)"
 done
-restart "$primary" saved "$primary"
-deploy/ship/bootcheck.sh "$primary"
+if [[ "$relays" == *" $primary "* ]]; then handover "$primary" || failed=" $primary"
+else restart "$primary" saved "$primary"; fi
+[ -n "$failed" ] || deploy/ship/bootcheck.sh "$primary"
+# a world whose players did not move is on its old server: the ship ends here, and the next one takes it up again
+for w in $moving; do wait "${w#*:}" || { failed="$failed ${w%%:*}"; tail -n 3 "${TMPDIR:-/tmp}/ship-${w%%:*}-$SHA.log"; }; done
+[ -z "$failed" ] || { echo "ship: NOT on $SHA:$failed. Their old servers run on with everyone on them; the services, the push and the notes wait for the next ship"; exit 1; }
 fi
 # a GPU host's seat and fight servers (services.yml seats, fight) run research/rl from the host's copy of this checkout:
 # bring it to this commit first, or they start on the copy's older code (a seat server crash-looped on an
