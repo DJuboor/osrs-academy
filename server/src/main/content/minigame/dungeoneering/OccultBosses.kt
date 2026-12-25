@@ -476,6 +476,8 @@ class Necrolord(npc: DungeonMonster) : BossFight(npc) {
     /** The most any of his spells does. */
     val most = MOST[OccultBosses.step(npc.id, FIRST)]
     /** Whether he has come up to the hands. */
+    /** Where his two spells at a spot are on their way to. */
+    val falls = ArrayList<Location>()
     var posted = false; private set
     private var post: Location? = null
     private var postBy = 0
@@ -571,11 +573,13 @@ class Necrolord(npc: DungeonMonster) : BossFight(npc) {
     /** The bind ([bind]) or the weary blast, at where [t] stands. */
     fun blast(t: Player, bind: Boolean) {
         val at = t.location
+        falls += at
         animate(npc, Animation(if (bind) 710 else 729)); npc.graphics(Graphics(if (bind) 177 else 167, 96))
         playGlobalAudio(npc.location, if (bind) Sounds.ENTANGLE_CAST_AND_FIRE_151 else Sounds.VULNERABILITY_CAST_AND_FIRE_3009)
         val arrives = 70 + 5 * npc.location.getDistance(at).toInt()
         Projectile.create(npc.location, at, if (bind) 178 else 168, 40, 18, 70, arrives, 5, 0).send()
         after(ceil(arrives / 30.0).toInt()) {
+            falls -= at
             for (p in party()) if (AbandonedBosses.near(p.location, at, 1)) {
                 p.graphics(Graphics(if (bind) 179 else 169, 60))
                 playGlobalAudio(p.location, if (bind) Sounds.ENTANGLE_HIT_153 else Sounds.VULNERABILITY_IMPACT_3008)
@@ -1333,7 +1337,7 @@ class FleshSpoiler(npc: DungeonMonster) : BossFight(npc) {
     private fun roll() { forAll = RandomFunction.random(ALL_IN) == 0; coin = RandomFunction.random(2) == 0 }
 
     /** What each of the party prayed against as he last struck, melee or magic: his next blow goes by it. */
-    private val read = HashMap<Player, CombatStyle?>()
+    val read = HashMap<Player, CombatStyle?>()
     private fun prays(p: Player) = listOf(CombatStyle.MAGIC, CombatStyle.MELEE).firstOrNull { p.hasProtectionPrayer(it) }
 
     /** Whether he means to use his eyeball on [p] this turn. */

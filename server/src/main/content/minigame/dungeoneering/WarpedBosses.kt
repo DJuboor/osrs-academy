@@ -264,11 +264,17 @@ class Blink(npc: DungeonMonster) : BossFight(npc) {
     }
 
     /** He shouts and shakes, and in [WARNING] ticks comes the Kapow, even if he runs off meanwhile. */
+    private var kapowAt = -1
+    /** Whether his "Kapow!" is on its way: only out of his sight is one safe from it. */
+    val warning: Boolean get() = getWorldTicks() < kapowAt
+    /** The tiles still before him on the line he shows himself on, in the order he runs over them, or none while he is out of sight. */
+    fun ahead(): List<Location> = if (!rushing || pass < STANDS) emptyList() else (0..11).map { at(it) }.let { l -> l.drop(l.indexOf(npc.location) + 1) }
     fun warn() {
         done.merge(Move.KAPOW, 1, Int::plus)
         npc.sendChat("H..here it comes!")
         animate(npc, Bosses.anim(14954), true)
         busy(WARNING + npc.properties.attackSpeed, target())
+        kapowAt = getWorldTicks() + WARNING + 1
         after(WARNING) { kapow() }
     }
 
@@ -291,7 +297,8 @@ class Blink(npc: DungeonMonster) : BossFight(npc) {
     }
 
     /** Whether the Kapow misses [p]: out of his sight behind the raised pillar, or in one of the alcoves by the doors. */
-    fun hidden(p: Player) = !sees(npc.location, p) || ALCOVES.any { (x, y) -> dungeon.map.tile(npc.room, x, y) == p.location }
+    fun hidden(p: Player) = hidden(p.location)
+    fun hidden(l: Location) = l != npc.location && !CombatSwingHandler.isProjectileClipped(npc.location, l, false) || ALCOVES.any { (x, y) -> dungeon.map.tile(npc.room, x, y) == l }
 
     /** The ends of the eight lines, where the portals are. */
     private val portals by lazy { (0..7).flatMap { listOf(at(0, it), at(11, it)) } }
@@ -685,9 +692,12 @@ class Dreadnaut(npc: DungeonMonster) : BossFight(npc) {
 
     /** Whether [p] is on the side of him that [t], whom he faces, is on. */
     fun before(p: Entity, t: Entity): Boolean {
-        fun x(e: Entity) = 2 * (e.location.x - npc.location.x) + 1 - npc.size()
-        fun y(e: Entity) = 2 * (e.location.y - npc.location.y) + 1 - npc.size()
-        return p === t || x(p) * x(t) + y(p) * y(t) > 0
+        return p === t || before(p.location, t.location)
+    }
+    fun before(l: Location, t: Location): Boolean {
+        fun x(l: Location) = 2 * (l.x - npc.location.x) + 1 - npc.size()
+        fun y(l: Location) = 2 * (l.y - npc.location.y) + 1 - npc.size()
+        return x(l) * x(t) + y(l) * y(t) > 0
     }
 
     /** The goo from under his maul, at everyone else before him within two tiles of [t]. */
@@ -1411,7 +1421,7 @@ class KalGer(npc: DungeonMonster) : BossFight(npc) {
 
     /** 1 unarmed, then longsword, staff, two-handed sword, shortbow, maul; 0 while he hears his general. */
     var form = 0; private set
-    private val style: CombatStyle get() = when (form) { 3 -> CombatStyle.MAGIC; 5 -> CombatStyle.RANGE; else -> CombatStyle.MELEE }
+    val style: CombatStyle get() = when (form) { 3 -> CombatStyle.MAGIC; 5 -> CombatStyle.RANGE; else -> CombatStyle.MELEE }
     private val melee: Boolean get() = style == CombatStyle.MELEE
     /** His most as he is now. */
     val most: Int get() = when (form) { 3 -> STAFF[step]; 5 -> BOW[step]; 6 -> MAUL; else -> MELEE[step] }
@@ -1800,7 +1810,7 @@ class KalGer(npc: DungeonMonster) : BossFight(npc) {
             sent += p
             p.pulseManager.clear(); p.walkingQueue.reset()
             p.lock(SPHERE_TAKES)
-            p.impactHandler.manualHit(s, 10, HitsplatType.NORMAL)
+            p.impactHandler.manualHit(s, SPHERE_HURTS, HitsplatType.NORMAL)
             animate(p, Dg.seq(13493), true); p.graphics(Bosses.gfx(2437))
             runWorldTask(SPHERE_TAKES - 1) {
                 if (p !in sent || p !in party()) { sent.remove(p); return@runWorldTask }
@@ -1897,6 +1907,7 @@ class KalGer(npc: DungeonMonster) : BossFight(npc) {
         /** The sphere's tile and where it sends a player, each form (null: it waits, or sends nobody). */
         private val ORB = listOf(null, null, 13 to 4, 11 to 12, 3 to 4, 3 to 12)
         private val SENDS = listOf(null, null, 6 to 11, 10 to 4, 10 to 11, 10 to 4)
+        const val SPHERE_HURTS = 10
         const val SPHERE_TAKES = 6
 
         private val WORN = listOf(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.HANDS, EquipmentSlot.FEET)

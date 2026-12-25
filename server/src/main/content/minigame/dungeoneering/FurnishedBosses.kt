@@ -226,6 +226,18 @@ class Rammernaut(npc: DungeonMonster) : BossFight(npc) {
     }
 
     /** Whoever of the party is beside him, at [from], on the side he runs to. */
+    /** Whether [l] is on the way of his charge: his own width and a tile either side, ahead of him. Before he runs, it is the way to who he is after. */
+    fun inWay(l: Location): Boolean {
+        val t = charging ?: return false
+        val (dx, dy) = WAYS[(if (ran == 0) wayTo(npc.location, t.location) else null) ?: way]; val s = npc.size()
+        // twice the way from his middle to the tile's, along his course and across it
+        val x = 2 * (l.x - npc.location.x) + 1 - s; val y = 2 * (l.y - npc.location.y) + 1 - s
+        val across = kotlin.math.abs(x * dy - y * dx)
+        return x * dx + y * dy > 0 && across <= (s + 1) * (if (dx != 0 && dy != 0) 2 else 1)
+    }
+    /** Whether he is off: before that he only paws the ground, and turns to wherever the one he is after goes. */
+    val running: Boolean get() = charging != null && ran > 0
+
     private fun before(from: Location): List<Player> = party().filter { p ->
         val (dx, dy) = WAYS[way]; val s = npc.size()
         val x = p.location.x - from.x; val y = p.location.y - from.y
@@ -455,13 +467,15 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
     val colour: Int get() = COLOURS[minOf(stage, 2)]
     val charged = BooleanArray(2)
     /** Where rocks and crystals are about to fall. */
-    private val shadows = ArrayList<Location>()
+    val shadows = ArrayList<Location>()
     private val crystalSpots = ArrayList<Location>()
     /** The crystals nobody has picked up. */
-    private val crystals = ArrayList<GroundItem>()
+    val crystals = ArrayList<GroundItem>()
     /** The fallen rocks, by their tile; and those on their way down. */
     val rocks = HashSet<Location>()
     val falling = HashSet<Location>()
+    /** Where the great slow stone is to come down, while it is in the air. */
+    var slow: Location? = null; private set
     /** Set as the portal shuts: nothing else kills him. */
     private var ending = false
     private var foe: Player? = null
@@ -544,7 +558,9 @@ class Stomp(npc: DungeonMonster) : BossFight(npc) {
         val at = t.location
         animate(npc, Bosses.anim(13449)); npc.graphics(Bosses.gfx(2401))
         Projectile.create(npc.centerLocation, at, Dg.spot(2402), 16, 0, 41, 30 * SLOW_FLIGHT, 5, npc.size() shl 5).send()
+        slow = at
         after(SLOW_FLIGHT) {
+            slow = null
             sendGraphics(Bosses.gfx(2403), at)
             for (p in party()) if (AbandonedBosses.near(p.location, at, 1)) crush(p)
         }
@@ -1603,6 +1619,9 @@ class NightGazer(npc: DungeonMonster) : BossFight(npc) {
         if (!second) after(up + SPIN) { act(13422) }
         return if (second) SPIN else RISE + SPIN + 2
     }
+
+    /** Whether he is about to come down on all beside him. */
+    val slamming: Boolean get() = last == Move.SLAM && getWorldTicks() < busyUntil
 
     private fun slam(): Int {
         val near = party().filter(::inMelee)

@@ -395,6 +395,8 @@ class Astea(npc: DungeonMonster) : BossFight(npc) {
     private val spikes = ArrayList<Pair<Location, Int>>()
     /** Whether spikes are coming up. */
     val spiking: Boolean get() = spikes.isNotEmpty()
+    /** Where they are coming up. */
+    val rising: List<Location> get() = spikes.map { it.first }
     private val caught = ArrayList<Pair<Player, Int>>()
     /** Her most, whatever she hits with. */
     val most = most(npc.definition.combatLevel)
@@ -574,7 +576,8 @@ class IcyBones(npc: DungeonMonster) : BossFight(npc) {
     /** The stalagmites standing. */
     val spikes = ArrayList<Scenery>()
     /** Tiles just risen on, and the tick they hurt whoever is on them. */
-    private val rising = ArrayList<Pair<Location, Int>>()
+    private val hurting = ArrayList<Pair<Location, Int>>()
+    val rising: List<Location> get() = hurting.map { it.first }
     /** His most, whatever he hits with. */
     val most = most(npc.definition.combatLevel)
     /** Whether his swing under way draws the circle that hits all beside him. */
@@ -672,13 +675,13 @@ class IcyBones(npc: DungeonMonster) : BossFight(npc) {
         val up = tiles.filter { RandomFunction.random(5) != 0 }.map { Scenery(Dg.loc(STALAGMITE + RandomFunction.random(3)), it, 10, RandomFunction.random(4)) }
         up.forEach { SceneryBuilder.add(it) }
         spikes += up
-        rising += up.map { it.location to getWorldTicks() + 2 } // players step after monsters: a step taken as they rise is seen two ticks on
+        hurting += up.map { it.location to getWorldTicks() + 2 } // players step after monsters: a step taken as they rise is seen two ticks on
         runWorldTask(STAND) { for (sc in up) if (spikes.remove(sc)) SceneryBuilder.remove(sc) }
     }
 
     private fun strike(now: Int) {
-        val due = rising.filter { now >= it.second }.ifEmpty { return }
-        rising.removeAll(due)
+        val due = hurting.filter { now >= it.second }.ifEmpty { return }
+        hurting.removeAll(due)
         for (p in party()) if (due.any { it.first == p.location }) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
     }
 
@@ -696,7 +699,7 @@ class IcyBones(npc: DungeonMonster) : BossFight(npc) {
         }
     }
 
-    override fun died() { spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear(); rising.clear() }
+    override fun died() { spikes.forEach { SceneryBuilder.remove(it) }; spikes.clear(); hurting.clear() }
 
     companion object {
         const val STALAGMITE = 52285
@@ -1095,6 +1098,8 @@ class ToKash(npc: DungeonMonster) : BossFight(npc) {
     private class Ice(val since: Int) { var block: NPC? = null; var formed = false }
     private val ice = LinkedHashMap<Player, Ice>()
     fun frozen(p: Player) = p in ice
+    /** The ice about [p] that a teammate can break, or null. */
+    fun block(p: Player): NPC? = ice[p]?.block
 
     /** Where he is in his 50 ticks, below 0 before the first. */
     private var beat = -FIRST.random()
