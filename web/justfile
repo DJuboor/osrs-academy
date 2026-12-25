@@ -14,7 +14,7 @@ test:
 
 # the map renderer's own tests (map/renderer/src/**/*.test.ts: a recorded replay's room and camera)
 test-map:
-    [ -d map/renderer/node_modules ] || (cd map/renderer && HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund)
+    [ -d map/renderer/node_modules ] || (cd map/renderer && npm ci --legacy-peer-deps --no-audit --no-fund)
     cd map/renderer && CI=true npx craco test --watchAll=false --silent
 
 # serve it here on config.yaml's worlds (http://localhost:7850); without SIGNUP_TOKEN the signup page gives the client's steps
@@ -25,7 +25,7 @@ serve port="7850":
 
 # the live map's renderer (map/renderer), built for /map/renderer/ into map/renderer/build-map
 map:
-    [ -d map/renderer/node_modules ] || (cd map/renderer && HUSKY=0 npm ci --legacy-peer-deps --no-audit --no-fund)
+    [ -d map/renderer/node_modules ] || (cd map/renderer && npm ci --legacy-peer-deps --no-audit --no-fund)
     cd map/renderer && CI=false GENERATE_SOURCEMAP=false PUBLIC_URL=/map/renderer BUILD_PATH=build-map npm run build
 
 # the sprite export: item icons, the sprite archive and the map's squares drawn from this tree's cache, written into
