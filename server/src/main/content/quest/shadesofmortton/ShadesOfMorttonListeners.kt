@@ -173,7 +173,7 @@ class ShadesOfMorttonListeners : InteractionListener {
             ShadesOfMortton.setFlag(player, "perm-$who")
             player.inventory.replace(Item(ShadesOfMortton.doseDown(SERUM_208, serum.id)), serum.slot)
             val coins = RandomFunction.random(180, 220)
-            addItemOrDrop(player, COINS, coins)
+            platform.market.CoinFlow.pay(player, "quests", coins)
             open(player, npc, who, "talk", permCoins = coins)
         }
 

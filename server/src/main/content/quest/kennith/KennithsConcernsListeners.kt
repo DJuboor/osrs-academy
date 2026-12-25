@@ -55,7 +55,7 @@ class KennithsConcernsListeners : InteractionListener {
             if (!KennithsConcerns.complete(player)) { sendMessage(player, "Ezekial doesn't seem interested."); return@onUseWith true }
             val n = amountInInventory(player, RUBIUM)
             if (n > 0 && removeItem(player, Item(RUBIUM, n))) {
-                addItemOrDrop(player, Items.COINS_995, n * 10)
+                platform.market.CoinFlow.pay(player, "quests", n * 10)
                 sendMessage(player, "Ezekial buys your rubium for ${n * 10} coins.")
             }
             true

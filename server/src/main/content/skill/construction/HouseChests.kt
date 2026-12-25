@@ -47,6 +47,7 @@ object HouseChests {
         }
         if (!removeItem(owner, Item(Items.COINS_995, n))) return 0
         owner.setAttribute(key, stored(owner, key) + n)
+        platform.live.EconomyWatch.passed(owner, Items.COINS_995, -n.toLong())
         sendMessage(owner, "You put $n coins in the chest. It holds ${stored(owner, key)} of $cap.")
         return n
     }
@@ -62,6 +63,7 @@ object HouseChests {
             return 0
         }
         owner.setAttribute(key, stored(owner, key) - n)
+        platform.live.EconomyWatch.passed(to, Items.COINS_995, n.toLong())
         sendMessage(to, "You take $n coins from the chest.")
         return n
     }

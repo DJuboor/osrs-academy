@@ -93,7 +93,7 @@ class CerilCarnilleanDialogue(player: Player? = null) : DialoguePlugin(player) {
                 9 -> npcl(FacialExpression.FRIENDLY, "but I must also compensate Jones for this terrible slander you have made against him.").also { stage++ }
                 10 -> {
                     sendDialogue(player, "Sir Ceril gives you 5 gold. Sir Ceril gives Jones 1995 gold.")
-                    addItemOrDrop(player, Items.COINS_995, 5)
+                    platform.market.CoinFlow.pay(player, "quests", 5)
                     stage++
                 }
                 11 -> npcl(FacialExpression.ANGRY, "Now take it and leave you scoundrel! And don't darken my doorstep again!").also { stage++ }

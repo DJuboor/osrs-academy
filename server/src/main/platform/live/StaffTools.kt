@@ -17,9 +17,9 @@ import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
 /**
- * academy: the staff portal's Overview, Players, Bot watch and Gold tabs (the website's /admin), where world.staff_tools is on:
+ * academy: the staff portal's Overview, Players, Bot watch, Gold and Economy tabs (the website's /admin), where world.staff_tools is on:
  * who needs a look today ([Attention]), every account and what may be done about it ([AccountDesk]), who plays like a script ([BotWatch]), and what each
- * player is worth, where it came from and whom it went to ([GoldWatch]). An administrator reads and acts; the settings,
+ * player is worth, where it came from and whom it went to ([GoldWatch]) and what came from nowhere or too fast ([EconomyWatch]). An administrator reads and acts; the settings,
  * a deletion, a rename and a two-factor reset are an owner's. Nothing here acts on a player by itself: it only shows and flags.
  *
  * What it keeps is this world's own file, data/logs/staffwatch.db: written on one thread of its own, never the game's
@@ -59,6 +59,10 @@ object StaffTools {
         "big_move" to Setting("gold", "Big movement, gp", 1_000_000, 1_000, 2_000_000_000, "One this large or larger, more one way than back, is marked."),
         "big_rise" to Setting("gold", "Big rise, gp", 5_000_000, 1_000, 2_000_000_000, "A net worth that rose this much within an hour or so is listed as a movement of its own."),
         "big_week" to Setting("gold", "Big week, gp", 10_000_000, 1_000, 2_000_000_000, "On the Overview: coins found in a week, or a week's rise nothing explains, of this much or more."),
+        "nowhere_coins" to Setting("economy", "Coins from nowhere, gp", 1_000_000, 1_000, 2_000_000_000, "A player who holds this many more coins than anything on record explains is listed."),
+        "dear_item" to Setting("economy", "Valuable item, gp", 1_000_000, 10_000, 2_000_000_000, "Items worth this much each are counted one by one: gains without a record, and how many the world has."),
+        "fast_hour" to Setting("economy", "Too fast, gp an hour", 20_000_000, 100_000, 2_000_000_000, "An hour that makes less is never listed, rare drops and gifts left out. Set it above the best a player can honestly make here."),
+        "times_usual" to Setting("economy", "Times the usual", 5, 2, 100, "An hour is too fast at this many times what nineteen in twenty hours make, and a coin source stands out at this many times its middle hour (and at the Gold tab's big rise)."),
         "keep_days" to Setting("both", "Days kept", 30, 1, 365, "Older records are deleted daily. The upstream privacy page promises 30 days for play logs: change the page too if you keep more."))
 
     private val TABLES = hashMapOf(
@@ -72,9 +76,19 @@ object StaffTools {
         "sales" to "CREATE TABLE sales(uid INTEGER, day INTEGER, item INTEGER, sold INTEGER, bots INTEGER, amount INTEGER, coins INTEGER, PRIMARY KEY (uid, day, item, sold, bots))",
         "seen" to "CREATE TABLE seen(uid INTEGER PRIMARY KEY, time INTEGER)",
         "worth" to "CREATE TABLE worth(uid INTEGER, time INTEGER, total INTEGER, coins INTEGER)",
+        // the Economy tab's: each player's last look, what the game told of since (by way), what their offers hold, what nothing
+        // explained, what each made by the hour, the world's sums by the hour, and valuable items held now and counted by day
+        "looks" to "CREATE TABLE looks(uid INTEGER PRIMARY KEY, name TEXT, time INTEGER, staff INTEGER, items TEXT)",
+        "owed" to "CREATE TABLE owed(uid INTEGER, way TEXT, item INTEGER, n INTEGER, PRIMARY KEY (uid, way, item))",
+        "boxes" to "CREATE TABLE boxes(uid INTEGER, item INTEGER, n INTEGER, PRIMARY KEY (uid, item))",
+        "nowhere" to "CREATE TABLE nowhere(id INTEGER PRIMARY KEY AUTOINCREMENT, uid INTEGER, name TEXT, since INTEGER, time INTEGER, kind TEXT, coins INTEGER, items TEXT, value INTEGER, staff INTEGER)",
+        "pace" to "CREATE TABLE pace(uid INTEGER, hour INTEGER, made INTEGER, PRIMARY KEY (uid, hour))",
+        "totals" to "CREATE TABLE totals(hour INTEGER PRIMARY KEY, total INTEGER, coins INTEGER)",
+        "dear" to "CREATE TABLE dear(uid INTEGER, item INTEGER, n INTEGER, PRIMARY KEY (uid, item))",
+        "rares" to "CREATE TABLE rares(day INTEGER, item INTEGER, n INTEGER, fresh INTEGER, PRIMARY KEY (day, item))",
         "holdings" to "CREATE TABLE holdings(uid INTEGER PRIMARY KEY, name TEXT, time INTEGER, total INTEGER, coins INTEGER, places TEXT, top TEXT, ledger TEXT)")
     private val INDEXES = listOf("CREATE INDEX IF NOT EXISTS moves_time ON moves(time)", "CREATE INDEX IF NOT EXISTS moves_a ON moves(a)", "CREATE INDEX IF NOT EXISTS moves_b ON moves(b)",
-        "CREATE INDEX IF NOT EXISTS worth_uid ON worth(uid, time)", "CREATE INDEX IF NOT EXISTS flags_uid ON flags(uid)", "CREATE INDEX IF NOT EXISTS income_hour ON income(hour)")
+        "CREATE INDEX IF NOT EXISTS worth_uid ON worth(uid, time)", "CREATE INDEX IF NOT EXISTS flags_uid ON flags(uid)", "CREATE INDEX IF NOT EXISTS income_hour ON income(hour)", "CREATE INDEX IF NOT EXISTS nowhere_time ON nowhere(time)")
 
     /** Where the file is (a test's own). */
     @Volatile var path: () -> String = { (ServerConstants.LOGS_PATH ?: "data/logs/") + "staffwatch.db" }
@@ -140,6 +154,7 @@ object StaffTools {
         val said = new.entries.joinToString(", ") { (k, v) -> "$k ${setting(k)} to $v" }
         db { c -> for ((k, v) in new) c.put("INSERT OR REPLACE INTO settings VALUES (?, ?)", k, v) }
         chosen = null
+        if (new["gold"] == 0) EconomyWatch.stopped()
         Moderation.record(by, "stafftools", "settings", 0, said)
         return "Saved: $said."
     }
@@ -163,8 +178,9 @@ object StaffTools {
         "botwatch" to Staff.Action(2, "Who is flagged as a likely bot and who is on, with the signs (Bot watch tab)."),
         "botflag" to Staff.Action(2, "Clears a flag or confirms it. Confirming does nothing to the player. Logged."),
         "gold" to Staff.Action(2, "The richest players, the biggest movements and where coins came from (Gold tab)."),
-        "tool_settings" to Staff.Action(2, "What Bot watch and Gold look for."),
-        "tool_save" to Staff.Action(3, "Changes what Bot watch and Gold look for. Logged."))
+        "economy" to Staff.Action(2, "Coins and items from nowhere, gains too fast, and the whole economy (Economy tab)."),
+        "tool_settings" to Staff.Action(2, "What Bot watch, Gold and Economy look for."),
+        "tool_save" to Staff.Action(3, "Changes what Bot watch, Gold and Economy look for. Logged."))
 
     /** One of [ACTIONS] for [by] (Staff.act has checked the role and the two-factor), off the game thread. */
     fun act(by: Moderation.By, action: String, b: Map<*, *>): Map<String, Any?> = when (action) {
@@ -172,6 +188,7 @@ object StaffTools {
         "botwatch" -> BotWatch.view()
         "botflag" -> BotWatch.close(by, (b["id"] as? Number)?.toLong() ?: 0L, b["verdict"].toString(), b["reason"]?.toString()?.trim().orEmpty().take(255))
         "gold" -> GoldWatch.view((b["days"] as? Number)?.toInt() ?: 7, b["kind"]?.toString().orEmpty(), (b["least"] as? Number)?.toLong() ?: 0L)
+        "economy" -> EconomyWatch.view((b["days"] as? Number)?.toInt() ?: 7)
         "tool_settings" -> mapOf("ok" to true, "settings" to SETTINGS.map { (k, s) -> linkedMapOf("name" to k, "group" to s.group, "label" to s.label, "about" to s.about,
             "value" to setting(k), "start" to s.start, "least" to s.least, "most" to s.most) }, "signs" to BotWatch.SIGNS.map { (_, s) -> mapOf("label" to s.label, "points" to s.points, "kind" to BotWatch.KINDS[s.kind]) })
         "tool_save" -> mapOf("ok" to true, "message" to choose(by, b["settings"] as? Map<*, *> ?: emptyMap<String, Any?>()))
@@ -185,16 +202,17 @@ object StaffTools {
         if (!on) return 0
         val from = now - setting("keep_days") * DAY
         return db { c -> c.put("DELETE FROM activity WHERE hour < ?", from / HOUR) + c.put("DELETE FROM training WHERE hour < ?", from / HOUR) + c.put("DELETE FROM sessions WHERE finish < ?", from) + c.put("DELETE FROM flags WHERE state <> 'open' AND last < ?", from) + c.put("DELETE FROM moves WHERE time < ?", from) +
-            c.put("DELETE FROM income WHERE hour < ?", from / HOUR) + c.put("DELETE FROM sales WHERE day < ?", from / DAY) + c.put("DELETE FROM worth WHERE time < ?", from) }
+            c.put("DELETE FROM income WHERE hour < ?", from / HOUR) + c.put("DELETE FROM sales WHERE day < ?", from / DAY) + c.put("DELETE FROM worth WHERE time < ?", from) +
+            c.put("DELETE FROM nowhere WHERE time < ?", from) + c.put("DELETE FROM pace WHERE hour < ?", from / HOUR) + c.put("DELETE FROM totals WHERE hour < ?", from / HOUR) + c.put("DELETE FROM rares WHERE day < ?", from / DAY) }
     }
 
     /** A deleted character's rows go (Erasure), a movement's whole row included. Where the file was never made there are none. */
     fun forget(uid: Int) {
         if (!on && !java.io.File(path()).isFile) return
-        BotWatch.forget(uid); GoldWatch.forget(uid)
+        BotWatch.forget(uid); GoldWatch.forget(uid); EconomyWatch.forget(uid)
         settle()
         db { c ->
-            for (t in listOf("activity", "training", "sessions", "flags", "income", "sales", "worth", "holdings", "seen")) c.put("DELETE FROM $t WHERE uid = ?", uid)
+            for (t in listOf("activity", "training", "sessions", "flags", "income", "sales", "worth", "holdings", "seen", "looks", "owed", "boxes", "nowhere", "pace", "dear")) c.put("DELETE FROM $t WHERE uid = ?", uid)
             c.put("DELETE FROM moves WHERE a = ? OR b = ?", uid, uid)
         }
     }
@@ -202,7 +220,7 @@ object StaffTools {
     /** A renamed character's rows carry its [new] name, so they still lead to it. */
     internal fun renamed(old: String, new: String) {
         settle()
-        db { c -> for ((t, n) in listOf("flags" to "name", "holdings" to "name", "moves" to "a_name", "moves" to "b_name")) c.put("UPDATE $t SET $n = ? WHERE $n = ?", new, old) }
+        db { c -> for ((t, n) in listOf("flags" to "name", "holdings" to "name", "looks" to "name", "nowhere" to "name", "moves" to "a_name", "moves" to "b_name")) c.put("UPDATE $t SET $n = ? WHERE $n = ?", new, old) }
     }
 
     const val MINUTE = 60_000L
@@ -216,8 +234,8 @@ object StaffTools {
 
     /** The game's own calls: a login, a logout, a minute's turn and a stop. */
     class Hooks : LoginListener, LogoutListener, TickListener, ShutdownListener {
-        override fun login(player: Player) { if (on && person(player)) GoldWatch.snapshot(player) }
-        override fun logout(player: Player) { if (on && person(player)) { GoldWatch.snapshot(player); BotWatch.left(player) } }
+        override fun login(player: Player) { if (on && person(player)) { GoldWatch.snapshot(player); if (platform.relay.Passage.mutes(player)) EconomyWatch.arrived(player) else EconomyWatch.look(player) } }
+        override fun logout(player: Player) { if (on && person(player)) { GoldWatch.snapshot(player); EconomyWatch.look(player); BotWatch.left(player) } }
         override fun tick() {
             if (!on) return
             val now = System.currentTimeMillis()
@@ -226,8 +244,9 @@ object StaffTools {
             val people = Repository.players.filter { it != null && it.isActive && person(it) }
             BotWatch.turn(people, now)
             GoldWatch.turn(people, now)
+            EconomyWatch.turn(people, now)
         }
-        override fun shutdown() { if (on) { GoldWatch.flush(); settle() } }
+        override fun shutdown() { if (on) { GoldWatch.flush(); EconomyWatch.flush(); settle() } }
     }
     private var turned = 0L
 }

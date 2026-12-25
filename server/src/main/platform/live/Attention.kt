@@ -11,12 +11,12 @@ import java.time.Instant
 /**
  * academy: the staff portal's Overview, what it opens on where world.staff_tools is on: the players worth a look, the most
  * pressing first, each with the reasons in words, so nobody has to go through the players one by one. It gathers what
- * [BotWatch] flagged and what [GoldWatch] kept over the last week. "Nothing wrong" takes a player off until something new
+ * [BotWatch] flagged, what [EconomyWatch] found unexplained or too fast, and what [GoldWatch] kept over the last week. "Nothing wrong" takes a player off until something new
  * happens ([handled]); nothing here acts on a player.
  */
 object Attention {
     /** Coins that came from nothing a player had before; a shop, an alchemy or the exchange only turns one thing into another. */
-    private val FOUND = setOf("drops", "kill_coins", "clues", "thieving", "coinshare", "starting_coins", "graves")
+    private val FOUND = setOf("drops", "kill_coins", "clues", "thieving", "coinshare", "starting_coins", "graves", "quests", "minigames", "chests", "random_events", "activities", "holiday", "kills")
     private const val WEEK = 7 * DAY
 
     /** One reason: a few words, the rest of it, the other players it names, and how much it weighs. */
@@ -26,15 +26,17 @@ object Attention {
 
     fun view(now: Long = System.currentTimeMillis()): Map<String, Any?> {
         val from = now - WEEK
-        GoldWatch.flush(); StaffTools.settle()
+        GoldWatch.flush(); EconomyWatch.flush(); StaffTools.settle()
         val big = StaffTools.setting("big_move").toLong(); val least = StaffTools.setting("keep_from").toLong(); val week = StaffTools.setting("big_week").toLong()
         val flags = BotWatch.open().associateBy { it["uid"] as Int }
+        val odd = EconomyWatch.events(now, from).filter { it.uid > 0 && !it.staff }.groupBy { it.uid }
         val out = ArrayList<Pair<Int, Map<String, Any?>>>()
         val played = StaffTools.db { c ->
             val seen = c.rows("SELECT uid, time FROM seen") { it.getInt(1) to it.getLong(2) }.toMap()
             fun since(uid: Int) = maxOf(from, seen[uid] ?: 0L)
             val names = c.rows("SELECT uid, name FROM holdings") { it.getInt(1) to it.getString(2) }.toMap(HashMap())
             flags.forEach { (uid, f) -> names[uid] = f["name"].toString() }
+            odd.forEach { (uid, l) -> l[0].name?.let { names[uid] = it } }
             val moves = c.rows("SELECT time, a, a_name, b, b_name, a_value, b_value FROM moves WHERE time >= ? AND kind <> 'rise' ORDER BY id DESC LIMIT 50000", from) {
                 Move(it.getLong(1), it.getInt(2), it.getString(3), it.getInt(4), it.getString(5), it.getLong(6), it.getLong(7)) }
             val worth = HashMap<Int, ArrayList<Pair<Long, Long>>>()
@@ -52,10 +54,12 @@ object Attention {
                 if (m.a > 0) names.putIfAbsent(m.a, m.aName); if (m.b > 0) names.putIfAbsent(m.b, m.bName)
             }
 
-            for (uid in flags.keys + deals.keys + worth.keys + coins.keys) {
+            for (uid in flags.keys + deals.keys + worth.keys + coins.keys + odd.keys) {
                 val reasons = ArrayList<Reason>()
                 val flag = flags[uid]
                 if (flag != null) reasons += Reason("Plays like a bot", "", emptyList(), 10 * (flag["points"] as Int), 0)
+                // the Economy tab's, before all else
+                odd[uid].orEmpty().forEach { reasons += Reason(it.label, "${gp(it.amount)}. ${it.text}", emptyList(), if (it.rank == 3) 60 else 40, it.amount) }
                 val mine = deals[uid]?.values.orEmpty()
                 val givers = mine.filter { it.net >= least }.sortedByDescending { it.net }
                 val bigs = givers.filter { it.net >= big }

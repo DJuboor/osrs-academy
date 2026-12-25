@@ -40,7 +40,7 @@ class JunglePotionListeners : InteractionListener {
                     Items.CLEAN_VOLENCIA_MOSS_1532 -> "volencia moss"
                     else -> "rogue's purse"
                 }
-                addItemOrDrop(player, Items.COINS_995, amt)
+                platform.market.CoinFlow.pay(player, "quests", amt)
                 sendNPCDialogue(player, NPCs.TRUFITUS_740, "Many thanks for the herb, Bwana, but you've already given me one of these. I'll add it to my collection.")
                 sendMessage(player, "Trufitus gives you $coin for the $herb.")
             }

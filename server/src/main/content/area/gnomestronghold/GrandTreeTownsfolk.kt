@@ -84,7 +84,7 @@ class HudoDialogue : DialogueLabeller() {
         label("sell")
             exec { player, _ ->
                 val n = amountInInventory(player, GrandTreeTownsfolk.GIANT_FROG_LEGS)
-                if (n > 0 && removeItem(player, Item(GrandTreeTownsfolk.GIANT_FROG_LEGS, n))) addItemOrDrop(player, 995, 1000)
+                if (n > 0 && removeItem(player, Item(GrandTreeTownsfolk.GIANT_FROG_LEGS, n))) platform.market.CoinFlow.pay(player, "npc_trades", 1000)
             }
             npc(ChatAnim.OLD_HAPPY, "A pleasure doing business with you.  Now do you need any groceries?")
             goto("menu")

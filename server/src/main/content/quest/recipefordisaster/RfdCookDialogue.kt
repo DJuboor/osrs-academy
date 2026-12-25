@@ -175,7 +175,7 @@ class CookRfdDialogue : DialogueLabeller() {
             npc("One Eye Of Newt", "A freshly made 'Dirty Blast'", "A rotten tomato")
             npc("And a glass of greenman's ale.")
             exec { player, _ ->
-                if (startQuest(player, Quests.RECIPE_FOR_DISASTER)) addItemOrDrop(player, Items.COINS_995, 100)
+                if (startQuest(player, Quests.RECIPE_FOR_DISASTER)) platform.market.CoinFlow.pay(player, "quests", 100)
             }
             npc("I have given you 100 coins to cover any expenses you may incur, feel free to keep the change.")
             player(ChatAnim.HAPPY, "I'll go look for those for you then!")

@@ -447,7 +447,7 @@ object IslesDialogues {
                     if (!removeItem(player, Item(ore, need))) removeItem(player, Item(ore + 1, need))
                 }
                 text.startsWith("Thorkel Silkbeard hands you") && text.contains("coins") -> {
-                    addItemOrDrop(player, Items.COINS_995, FremennikIsles.oreReward(kind))
+                    platform.market.CoinFlow.pay(player, "quests", FremennikIsles.oreReward(kind))
                     FremennikIsles.setStage(player, GET_COSTUME)
                 }
                 text.startsWith("Thorkel Silkbeard hands you an empty money bag") -> {
@@ -469,12 +469,12 @@ object IslesDialogues {
                     setAttribute(player, ATTR_TAXED, 0)
                     FremennikIsles.setStage(player, BEARD_TAX)
                 }
-                text == "Slug Hemligssen hands you 2500 coins." -> { addItemOrDrop(player, Items.COINS_995, 2500); FremennikIsles.setStage(player, SPY_REPORTED) }
-                text == "The Spymaster hands you 2500 coins." -> { addItemOrDrop(player, Items.COINS_995, 2500); FremennikIsles.setStage(player, REPORT_KING) }
+                text == "Slug Hemligssen hands you 2500 coins." -> { platform.market.CoinFlow.pay(player, "quests", 2500); FremennikIsles.setStage(player, SPY_REPORTED) }
+                text == "The Spymaster hands you 2500 coins." -> { platform.market.CoinFlow.pay(player, "quests", 2500); FremennikIsles.setStage(player, REPORT_KING) }
                 coins != null && text.startsWith("Thakkrad") -> {
                     // shown the rope when first asked: the Burgher goes straight on to the split logs (L933's rest)
                     if (st == SPY_REPORTED) talk?.push(saidFrom(S_.L933(), "Good work, we will need that rope later. Put it somewhere safe for the time being would you?"))
-                    addItemOrDrop(player, Items.COINS_995, coins)
+                    platform.market.CoinFlow.pay(player, "quests", coins)
                     FremennikIsles.setStage(player, when (st) { SPY_REPORTED, ROPES -> SPLIT_LOGS; SPLIT_LOGS -> REPAIRING; else -> TO_JATIZSO })
                 }
                 text.startsWith("King Sorvott hands you a") -> { addItemOrDrop(player, Items.ROYAL_DECREE_10830); FremennikIsles.setStage(player, DECREE) }

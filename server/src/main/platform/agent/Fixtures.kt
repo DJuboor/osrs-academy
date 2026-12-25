@@ -60,6 +60,7 @@ object Fixtures {
         // its Run, so it ends with the test or a logout, and no other world's setup takes it
         if (s["invulnerable"] == true && !betaTest) throw ToolError("invulnerable is for a Beta test's setup only")
         if (!questKit && !betaTest && !groupMember && !(arena && arenaCharacter) && !((arena || platform.live.Ladder.on) && seat && platform.rl.Seat.seated(p))) check()
+        platform.live.EconomyWatch.look(p) // what it brings is marked as a tool's on the staff's Economy tab
         val done = ArrayList<String>()
         if (s["invulnerable"] == true) done.add("invulnerable for the test")
         (s["stats"] as? Map<*, *>)?.forEach { (k, v) ->
@@ -232,6 +233,7 @@ object Fixtures {
         p.settings.updateWeight() // the containers above were filled without the client's clicks
         p.questRepository.syncPoints() // quest stages set out of order leave the points as they were
         p.questRepository.syncronizeTab(p)
+        platform.live.EconomyWatch.look(p, given = true)
         return done
     }
 

@@ -202,7 +202,7 @@ class ShadeCatacombs : InteractionListener {
             replaceScenery(chest, OPEN_CHEST, 4)
             animate(player, 832)
             addItemOrDrop(player, treasure.id, treasure.amount)
-            if (coins > 0) addItemOrDrop(player, ShadesOfMortton.COINS, coins)
+            if (coins > 0) platform.market.CoinFlow.pay(player, "chests", coins)
             addItemOrDrop(player, ShadesOfMortton.SWAMP_PASTE, paste)
             sendMessage(player, "You find $paste doses of swamp paste at the bottom of the chest.")
             if (coins > 0) sendDoubleItemDialogue(player, treasure.id, ShadesOfMortton.COINS, "You find some treasure and $coins gold coins. The key strangely dissolves into the chest lock.")

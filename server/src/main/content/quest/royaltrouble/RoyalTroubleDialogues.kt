@@ -640,7 +640,7 @@ class SigridDialogue(private val start: String) : DialogueLabeller() {
                 if (RoyalTrouble.etc(player) < E_DONE) {
                     RoyalTrouble.advance(player, RoyalTrouble.VB_ETC, E_DONE)
                     addItemOrDrop(player, Items.LETTER_7966)
-                    addItemOrDrop(player, Items.COINS_995, 20000)
+                    platform.market.CoinFlow.pay(player, "quests", 20000)
                 }
             }
             item(core.game.node.item.Item(Items.LETTER_7966), "Queen Sigrid gives you a letter and 20,000 coins.")

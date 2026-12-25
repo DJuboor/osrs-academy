@@ -163,7 +163,7 @@ public final class FritzGlassBlowerDialogue extends DialoguePlugin {
 					return true;
 				}
 				if (player.getInventory().remove(remove)) {
-					player.getInventory().add(new Item(995, amt * 20));
+					if (player.getInventory().add(new Item(995, amt * 20))) platform.market.CoinFlow.into(player, "npc_trades", amt * 20);
 					interpreter.sendDialogues(npc, FacialExpression.HALF_GUILTY, "Pleasure doing business with you " + player.getUsername() + ".");
 					stage = 118;
 				}

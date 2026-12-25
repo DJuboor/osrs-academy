@@ -65,7 +65,7 @@ class ClockTower : Quest(Quests.CLOCK_TOWER,38, 37, 1, 10, 0, 1, 8) {
         drawReward(player,"1 Quest Point", ln++)
         drawReward(player,"500 coins", ln++)
 
-        addItemOrDrop(player, Items.COINS_995, 500)
+        platform.market.CoinFlow.pay(player, "quests", 500)
     }
 
     override fun newInstance(`object`: Any?): Quest {

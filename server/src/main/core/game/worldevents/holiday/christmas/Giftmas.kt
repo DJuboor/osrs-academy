@@ -45,7 +45,7 @@ class Giftmas : Commands, StartupListener, LoginListener, InteractionListener {
 
                 sendDialogue(player, "You open the mystery box and find ${loot.amount}x ${loot.name.lowercase()}!")
                 content.event.holiday.Holiday.seasonGift(player, content.event.holiday.Holiday.Season.CHRISTMAS) // academy: the year's first box brings this Christmas's past-event items
-                addItem(player, loot.id, loot.amount)
+                if (addItem(player, loot.id, loot.amount)) { platform.market.CoinFlow.loot(player, "holiday", listOf(loot)); if (loot.id != 995) platform.live.EconomyWatch.found(player, loot) }
                 return@on true
             }
         } catch (ignored: Exception) {}

@@ -73,7 +73,7 @@ class GravediggerNPC(override var loot: WeightBasedTable? = null) : RandomEventN
                 }
             }
             if (missing.isEmpty()) {
-                addItemOrDrop(player, Items.COINS_995, 500)
+                platform.market.CoinFlow.pay(player, "random_events", 500)
                 sendMessage(player, "Leo has given you 500 coins.")
             } else {
                 missing.random().invoke()

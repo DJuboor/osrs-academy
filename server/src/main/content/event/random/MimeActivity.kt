@@ -235,7 +235,7 @@ class MimeActivity: ActivityPlugin("mimeEvent", false, true, true), MapArea {
         val rewardGiven = rewardPool.shuffled().any { it(player) }
 
         if (!rewardGiven) {
-            addItemOrDrop(player, Items.COINS_995, 500)
+            platform.market.CoinFlow.pay(player, "random_events", 500)
         }
 
         restoreTabs(player)

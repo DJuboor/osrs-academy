@@ -223,7 +223,7 @@ class MonkeyMadness : Quest(Quests.MONKEY_MADNESS, 88, 87, 3, VARP, 0, 1, VARP_C
         drawReward(player, "and Defence or Strength and Hitpoints, and", ln++)
         drawReward(player, "20,000 XP in the other two", ln++)
         drawReward(player, "The dragon scimitar, greegrees and Ape Atoll", ln++)
-        addItemOrDrop(player, Items.COINS_995, 10000)
+        platform.market.CoinFlow.pay(player, "quests", 10000)
         addItemOrDrop(player, Items.DIAMOND_1601, 3)
     }
 

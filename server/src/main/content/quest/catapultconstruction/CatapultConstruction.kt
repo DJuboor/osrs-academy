@@ -179,7 +179,7 @@ class CatapultConstruction : Quest(Quests.CATAPULT_CONSTRUCTION, 148, 147, 2, VA
         drawReward(player, "More damage with Castle Wars catapults", ln++)
         rewardXP(player, Skills.CONSTRUCTION, 15000.0)
         rewardXP(player, Skills.FLETCHING, 5000.0)
-        addItemOrDrop(player, Items.COINS_995, 2000)
+        platform.market.CoinFlow.pay(player, "quests", 2000)
         addItemOrDrop(player, Items.TEAK_PLANK_8781, 30)
         addItemOrDrop(player, Items.ADAMANT_HALBERD_3200, 1)
         setVarbit(player, VB_CATAPULT, CATAPULT_REPAIRED, true)

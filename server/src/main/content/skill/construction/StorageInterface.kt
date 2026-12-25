@@ -229,6 +229,7 @@ class StorageInterface : InterfaceListener {
 
             storedTakeIds.forEach { id ->
                 addItem(player, id, 1)
+                platform.live.EconomyWatch.passed(player, id, 1L)
                 targetContainer.withdraw(id)
             }
         } else {
@@ -284,6 +285,7 @@ class StorageInterface : InterfaceListener {
             presentTakeIds.forEach { id ->
                 removeItem(player, Item(id))
                 targetContainer.addItem(id)
+                platform.live.EconomyWatch.passed(player, id, -1L)
             }
         }
         updateStorageInterface(player, type)

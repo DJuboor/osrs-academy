@@ -352,7 +352,7 @@ class FeudListeners : InteractionListener {
         val distracted = getWorldTicks() < getAttribute(npc, FeudHooks.ATTR_DISTRACTED, 0)
         if (stage == F.DISTRACTED && distracted) {
             animate(p, 881)
-            addItemOrDrop(p, Items.COINS_995, RandomFunction.random(5, 25))
+            platform.market.CoinFlow.pay(p, "quests", RandomFunction.random(5, 25))
             sendMessage(p, "You pick the villager's pocket.")
             removeAttribute(npc, FeudHooks.ATTR_DISTRACTED)
             removeAttribute(p, FeudHooks.ATTR_MARK)

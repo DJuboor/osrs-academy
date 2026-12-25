@@ -103,7 +103,7 @@ class DorgeshKaanChests : InteractionListener {
             }
             sendMessage(player, "You manage to pick the lock.")
             replaceScenery(chest, type.empty, platform.scaling.Scaling.respawn(type.respawnSeconds * 10 / 6))
-            type.table.roll(player).forEach { addItemOrDrop(player, it.id, it.amount) }
+            type.table.roll(player).also { platform.market.CoinFlow.loot(player, "chests", it) }.forEach { addItemOrDrop(player, it.id, it.amount) }
             rewardXP(player, Skills.THIEVING, type.xp)
             content.system.ContainerLoot.chest(player, chest.name)
         }

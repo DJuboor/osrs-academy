@@ -136,7 +136,7 @@ class MurderMystery : Quest(Quests.MURDER_MYSTERY, 93, 92, 3, 192, 0, 1, 2) {
         drawReward(player, "2000 coins", ln++)
         drawReward(player, "1406 Crafting XP", ln++)
 
-        addItem(player, Items.COINS_995, 2000)
+        if (addItem(player, Items.COINS_995, 2000)) platform.market.CoinFlow.into(player, "quests", 2000L)
         rewardXP(player, Skills.CRAFTING, 1406.0)
 
         removeAttribute(player, attributeNoiseClue)

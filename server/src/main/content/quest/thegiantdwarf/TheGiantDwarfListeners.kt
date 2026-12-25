@@ -429,7 +429,7 @@ object TradeTasks {
         setAttribute(player, LAST_ORDER, "$amount x ${getItemName(item).lowercase()}")
         if ((0..1).random() == 0) {
             val coins = (200..600).random()
-            addItemOrDrop(player, COINS, coins)
+            platform.market.CoinFlow.pay(player, "quests", coins)
             sendMessage(player, "You are paid $coins coins.")
         } else {
             val xp = (500..1000).random()

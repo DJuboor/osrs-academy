@@ -33,10 +33,12 @@ import platform.live.AccountDesk
 import platform.live.Attention
 import platform.live.BotHabits
 import platform.live.BotWatch
+import platform.live.EconomyWatch
 import platform.live.GoldWatch
 import platform.live.Moderation
 import platform.live.Staff
 import platform.live.StaffTools
+import platform.live.StaffTools.put
 import platform.live.StaffTools.rows
 import platform.live.WorldPreset
 import java.io.File
@@ -45,7 +47,7 @@ import java.sql.DriverManager
 import java.util.Random
 
 /**
- * The staff portal's Players, Bot watch and Gold tabs (platform.live.StaffTools, world.staff_tools): off, there is nothing;
+ * The staff portal's Players, Bot watch, Gold and Economy tabs (platform.live.StaffTools, world.staff_tools): off, there is nothing;
  * on, an administrator reads and an owner sets; hands that move like a script's are flagged and a person's are not; what
  * passes between players and where coins come from is kept; and what is done to an account keeps to the portal's ranks and log.
  */
@@ -123,7 +125,7 @@ class StaffToolsTest {
     private fun ok(who: String, action: String, vararg fields: Pair<String, Any?>) = act(who, action, *fields).let { (s, b) -> assertEquals(200, s, "$action: $b"); b }
     private fun no(who: String, action: String, vararg fields: Pair<String, Any?>) = act(who, action, *fields).let { (s, b) -> assertEquals(400, s, "$action: $b"); b["why"].toString() }
     private fun logged(n: Int = 1) = Moderation.log(n).map { listOf(it["actor"], it["action"], it["target"], it["reason"]) }
-    private fun player(name: String, bot: Boolean = false) = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER, isBot = bot).also { people += it }
+    private fun player(name: String, bot: Boolean = false) = TestUtils.getMockPlayer(name, rights = Rights.REGULAR_PLAYER, isBot = bot).also { people += it; if (it.details.uid == 0) it.details.accountInfo.uid = 900_001 }
     @Suppress("UNCHECKED_CAST") private fun Any?.maps() = this as List<Map<String, Any?>>
     @Suppress("UNCHECKED_CAST") private fun Any?.map() = this as Map<String, Any?>
     private fun box(vararg items: Item) = Container(28).also { c -> items.forEach { c.add(it) } }
@@ -136,7 +138,7 @@ class StaffToolsTest {
         val boss = owner()
         for (action in StaffTools.ACTIONS.keys) assertEquals(404, act(boss, action).first, action)
         val (a, b) = player("off_a") to player("off_b")
-        GoldWatch.passed("trade", a, b, box(Item(4151))); GoldWatch.coins(a.details.uid, "shops", 5_000_000, true); GoldWatch.snapshot(a)
+        GoldWatch.passed("trade", a, b, box(Item(4151))); GoldWatch.coins(a.details.uid, "shops", 5_000_000, true); GoldWatch.snapshot(a); EconomyWatch.look(a); EconomyWatch.found(a, Item(4151))
         BotWatch.seen(Packet.TrackingMouseClick(a, 1, 1, false, 5))
         StaffTools.Hooks().let { it.login(a); it.tick(); it.logout(a); it.shutdown() }
         StaffTools.prune(); StaffTools.forget(a.details.uid)
@@ -153,7 +155,7 @@ class StaffToolsTest {
             if (a.need == 3) assertEquals(403, act(admin, action).first, action)
         }
         assertEquals(setOf("rename", "twofactor_reset", "delete_character", "tool_save"), StaffTools.ACTIONS.filter { it.value.need == 3 }.keys)
-        for (action in listOf("attention", "botwatch", "gold", "tool_settings", "players")) { ok(admin, action); ok(boss, action) }
+        for (action in listOf("attention", "botwatch", "gold", "economy", "tool_settings", "players")) { ok(admin, action); ok(boss, action) }
     }
 
     @Test fun theGameFindsItsHooks() {
@@ -508,5 +510,151 @@ class StaffToolsTest {
         no(boss, "twofactor_reset", "target" to zan)
         twoFactor(zan); assertTrue(TwoFactor.on(zan)); ok(boss, "twofactor_reset", "target" to zan)
         assertFalse(TwoFactor.on(zan))
+    }
+
+    // ---- the Economy tab: each cheat done by its result, things put straight in or left behind ----
+
+    private fun economy(who: String = "boss") = ok(who, "economy", "days" to 7L)
+    private fun events(e: Map<String, Any?> = economy()) = e["events"].maps().map { it["label"] to it["name"] }
+    private fun look(vararg p: Player) { p.forEach { EconomyWatch.look(it) }; StaffTools.settle() }
+    /** [name] on file with [items] in the pack. */
+    private fun known(name: String, vararg items: Item) = player(name).also { p -> items.forEach { p.inventory.add(it) }; look(p) }
+    private val nowhere = "Coins from nowhere"; private val items = "Items from nowhere"; private val fast = "Gained too fast"
+
+    @Test fun whatNothingExplainsIsListedWorstFirstAndClearedByStaff() {
+        owner()
+        assertEquals(emptyList<Any>(), economy()["events"], "nothing yet")
+        val (a, b, c) = Triple(known("dupe_a", Item(995, 100)), known("dupe_b"), known("dupe_c"))
+        assertEquals(emptyList<Any>(), events(), "a first look is only where the count starts")
+        a.inventory.add(Item(995, 3_000_000)); b.inventory.add(Item(4151, 1)); b.bank.add(Item(4151, 3)); c.inventory.add(Item(385, 5)); look(a, b, c)
+        val e = economy()
+        assertEquals(listOf(items to "dupe_b", nowhere to "dupe_a"), events(e))
+        val (whips, coins) = e["events"].maps()
+        assertEquals(listOf(8_000_000L, 4L, 3_000_000L), listOf(whips["amount"], whips["items"].maps().single()["amount"], coins["amount"]))
+        assertEquals(setOf("dupe_a", "dupe_b"), e["nowhere"].maps().map { it["name"] }.toSet(), "five sharks are not worth a line")
+        assertEquals(listOf("dupe_b", "dupe_a"), ok("boss", "attention")["players"].maps().map { it["name"] }, "and on the Overview, first")
+        account("dupe_b"); StaffTools.db { c -> c.put("UPDATE nowhere SET uid = ? WHERE uid = ?", store.getAccountInfo("dupe_b").uid, b.details.uid) }
+        Thread.sleep(5); ok("boss", "handled", "target" to "dupe_b")
+        assertEquals(listOf(nowhere to "dupe_a"), events())
+        look(a); assertEquals(listOf(nowhere to "dupe_a"), events(), "counted once")
+    }
+
+    @Test fun aTradeWhoseGiverKeepsTheirThingsShowsAndAnHonestOneDoesNot() {
+        owner()
+        val (a, b) = known("giver", Item(4151), Item(995, 5_000_000)) to known("taker")
+        a.inventory.remove(Item(4151)); b.inventory.add(Item(4151)); GoldWatch.passed("trade", a, b, box(Item(4151)), box()); look(a, b)
+        assertEquals(emptyList<Any>(), events())
+        // the coins are the other's too, and the giver's save comes back from before
+        b.inventory.add(Item(995, 5_000_000)); GoldWatch.passed("trade", a, b, box(Item(995, 5_000_000)), box()); look(a, b)
+        assertEquals(listOf(nowhere to "giver"), events())
+    }
+
+    @Test fun aDropPickedUpAgainIsNothingAndOneStillInThePackIsSomething() {
+        owner()
+        val (a, b) = known("dropper", Item(4151)) to known("keeper", Item(4151))
+        for (p in listOf(a, b)) { EconomyWatch.passed(p, 4151, -1) } // dropped
+        a.inventory.remove(Item(4151)); look(a, b)
+        a.inventory.add(Item(4151)); EconomyWatch.passed(a, 4151, 1); look(a) // picked up
+        assertEquals(listOf(items to "keeper"), events())
+    }
+
+    @Test fun anExchangeOfferCollectedTwiceShows() {
+        owner()
+        val (a, b) = known("once", Item(4151)) to known("twice", Item(4151))
+        for (p in listOf(a, b)) {
+            p.inventory.remove(Item(4151)); EconomyWatch.collected(p, 4151, -1)
+            GoldWatch.sold(p.details.uid, null, 4151, 1, 2_000_000, 0)
+            repeat(if (p === b) 2 else 1) { p.inventory.add(Item(995, 2_000_000)); EconomyWatch.collected(p, 995, 2_000_000) }
+        }
+        look(a, b)
+        assertEquals(listOf("The exchange paid out too much" to "twice"), events())
+    }
+
+    @Test fun aShopLoopIsTooFastAndAHeavyBotterIsNot() {
+        owner()
+        val (looper, botter) = known("looper") to known("botter")
+        looper.inventory.add(Item(995, 30_000_000)); platform.market.CoinFlow.into(looper, "shops", 30_000_000); look(looper)
+        val now = System.currentTimeMillis()
+        StaffTools.db { c -> for (h in 1L..160L) c.put("INSERT INTO pace VALUES (?, ?, ?)", botter.details.uid, now / HOUR - h, 1_500_000L) } // a week without sleep
+        botter.inventory.add(Item(385, 5)); EconomyWatch.found(botter, Item(385, 5)); look(botter)
+        val e = economy()
+        assertEquals(listOf(fast to "looper"), events(e))
+        assertEquals(1_500_000L, e["pace"])
+        assertEquals(listOf("looper", "botter"), e["fastest"].maps().map { it["name"] })
+    }
+
+    @Test fun luckGiftsAndMendedThingsAreNoSigns() {
+        owner()
+        GoldWatch.prices = { mapOf(995 to 1, 4151 to 30_000_000, 4708 to 9_000_000, 4860 to 8_000_000) }
+        val (lucky, given, mender) = Triple(known("lucky"), known("given"), known("mender", Item(4860)))
+        lucky.inventory.add(Item(4151)); EconomyWatch.found(lucky, Item(4151))
+        given.inventory.add(Item(4151)); EconomyWatch.passed(given, 4151, 1)
+        mender.inventory.remove(Item(4860)); mender.inventory.add(Item(4708)) // worn away, and whole again
+        look(lucky, given, mender)
+        assertEquals(emptyList<Any>(), events())
+    }
+
+    @Test fun staffToolsAndBotsAreKeptApart() {
+        owner()
+        val staff = known("spawner").also { it.details.rights = Rights.ADMINISTRATOR }; val tested = known("tested"); val bot = player("robot", bot = true)
+        staff.inventory.add(Item(4151)); tested.inventory.add(Item(4151)); bot.inventory.add(Item(4151))
+        EconomyWatch.look(tested, given = true); look(staff, bot); bot.bank.add(Item(4151)); look(bot)
+        val e = economy()
+        assertEquals(emptyList<Any>(), events(e))
+        assertEquals(setOf(items to "spawner", "Set by a test tool" to "tested"), e["staff"].maps().map { it["label"] to it["name"] }.toSet())
+    }
+
+    @Test fun aSourceFarAboveItsUsualHourIsNamed() {
+        owner()
+        val p = known("grinder"); GoldWatch.snapshot(p); StaffTools.settle()
+        val hour = System.currentTimeMillis() / HOUR
+        StaffTools.db { c -> for (h in 1L..20L) c.put("INSERT INTO income VALUES (?, ?, 'in:shops', 100000)", p.details.uid, hour - h) }
+        assertEquals(emptyList<Any>(), events())
+        StaffTools.db { c -> c.put("INSERT INTO income VALUES (?, ?, 'in:shops', 40000000)", p.details.uid, hour) }
+        val e = economy()["events"].maps().single()
+        assertEquals(listOf("in:shops", 40_000_000L, listOf("grinder")), listOf(e["label"], e["amount"], e["players"]))
+    }
+
+    @Test fun theWorldsCountOfAnItemJumpsAndAgeAndForgettingEmptyTheTables() {
+        owner()
+        val p = known("holder", Item(4151)); GoldWatch.snapshot(p); StaffTools.settle()
+        val now = System.currentTimeMillis(); val day = now / (24 * HOUR)
+        EconomyWatch.world(now)
+        StaffTools.db { c -> c.put("INSERT INTO rares VALUES (?, 4151, 4, 0)", day - 1); c.put("UPDATE rares SET n = 9, fresh = 1 WHERE day = ?", day); c.put("INSERT INTO rares VALUES (1, 4151, 1, 0)"); c.put("INSERT INTO nowhere(uid, time) VALUES (1, 1)") }
+        val e = economy(); val whip = e["rares"].maps().single()
+        assertEquals(listOf(9L, 4L, true), listOf(whip["now"], whip["rise"], whip["jump"]), "one of the five came with a player first seen")
+        assertEquals(1, (e["line"] as List<*>).size)
+        StaffTools.prune(); StaffTools.forget(p.details.uid); StaffTools.settle()
+        fun count(t: String) = StaffTools.db { c -> c.rows("SELECT COUNT(*) FROM $t") { it.getInt(1) }.single() }
+        assertEquals(listOf(2, 0, 0, 0), listOf("rares", "nowhere", "looks", "dear").map(::count))
+    }
+
+    @Test fun recordingOffForgetsTheLastLook() {
+        val boss = owner(); val p = known("away")
+        ok(boss, "tool_save", "settings" to mapOf("gold" to 0L)); StaffTools.settle()
+        p.inventory.add(Item(995, 9_000_000)); look(p)
+        ok(boss, "tool_save", "settings" to mapOf("gold" to 1L)); look(p)
+        assertEquals(emptyList<Any>(), events())
+    }
+
+    @Test fun anOpenTradeWaitsAndTheRealDropAndPickupAreTold() {
+        owner()
+        val p = known("trader", Item(4151))
+        core.game.node.entity.player.link.request.trade.TradeModule.extend(p, player("trade_other"))
+        p.inventory.remove(Item(4151)); look(p) // in the trade's window
+        p.removeExtension(core.game.node.entity.player.link.request.trade.TradeModule::class.java)
+        p.inventory.add(Item(4151)); look(p) // declined
+        assertEquals(emptyList<Any>(), events())
+        val ground = core.game.node.item.GroundItemManager.create(Item(4151), p.location, p).also { it.belongings = true }
+        p.inventory.remove(Item(4151)); EconomyWatch.passed(p, 4151, -1); look(p)
+        assertTrue(core.game.global.action.PickupHandler.take(p, ground)); look(p)
+        assertTrue(p.inventory.contains(4151, 1)); assertEquals(emptyList<Any>(), events())
+    }
+
+    @Test fun signedOutAndAPlainPlayerGetNothingOfTheEconomy() {
+        owner(); val pleb = account("pleb2")
+        for ((who, body) in listOf(pleb to act(pleb, "economy", "days" to 7L), "" to act("", "economy", "days" to 7L))) {
+            assertEquals(403, body.first, who); assertFalse(body.second.keys.any { it in setOf("events", "nowhere", "total", "fastest") }, who)
+        }
     }
 }

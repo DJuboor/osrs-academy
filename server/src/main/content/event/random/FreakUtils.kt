@@ -45,7 +45,7 @@ object FreakUtils{
             (!hasShort) -> addItemOrDrop(player, Items.LEDERHOSEN_SHORTS_6181, 1)
             else ->{
                 sendNPCDialogue(player, freakNpc, "You get some money for your help, many thanks!")
-                addItemOrDrop(player, Items.COINS_995, 500)
+                platform.market.CoinFlow.pay(player, "random_events", 500)
             }
         }
     }

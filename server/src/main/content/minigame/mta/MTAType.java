@@ -50,7 +50,7 @@ public enum MTAType {
 			if (earn != 0) {
 				Item coins = new Item(995, earn);
 				if (player.getBank().hasSpaceFor(coins)) {
-					player.getBank().add(coins);
+					if (player.getBank().add(coins)) platform.market.CoinFlow.into(player, "minigames", earn);
 				}
 				player.getDialogueInterpreter().sendDialogue("You've been awarded " + earn + " coins straight into your bank as a reward!");
 			}

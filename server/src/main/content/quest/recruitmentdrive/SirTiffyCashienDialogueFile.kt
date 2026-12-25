@@ -122,7 +122,7 @@ class SirTiffyCashienDialogueFile : DialogueBuilderFile() {
                     // Get a voucher and $3000 to change gender if you did do it during the quest.
                     if (getAttribute(player, RecruitmentDrive.attributeOriginalGender, true) != player.isMale) {
                         addItemOrDrop(player, Items.MAKEOVER_VOUCHER_5606)
-                        addItemOrDrop(player, Items.COINS_995, 3000)
+                        platform.market.CoinFlow.pay(player, "quests", 3000)
                     }
                     removeAttribute(player, RecruitmentDrive.attributeOriginalGender)
                     finishQuest(player, Quests.RECRUITMENT_DRIVE)

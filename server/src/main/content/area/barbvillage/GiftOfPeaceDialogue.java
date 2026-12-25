@@ -56,6 +56,7 @@ public final class GiftOfPeaceDialogue extends DialoguePlugin {
 			interpreter.sendDialogue("...congratulations adventurer, you have been deemed worthy of this", "reward. You have also unlocked the Flap emote!");
 			stage = 1;
 			player.getEmoteManager().unlock(Emotes.FLAP);
+			platform.market.CoinFlow.into(player, "activities", 2000); // academy: coins into the people
 			player.getSavedData().getGlobalData().getStrongHoldRewards()[0] = true;
 			break;
 		case 1:

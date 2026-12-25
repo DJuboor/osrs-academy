@@ -132,7 +132,7 @@ class MissingMyMummy : Quest(Quests.MISSING_MY_MUMMY, 165, 8, 1, VARP, VARBIT, 0
         drawReward(player, "5,000 coins", ln++)
         drawReward(player, "7,000 Hitpoints XP", ln++)
         drawReward(player, "Access to Amascut's altar", ln++)
-        addItemOrDrop(player, Items.COINS_995, 5000)
+        platform.market.CoinFlow.pay(player, "quests", 5000)
         rewardXP(player, Skills.HITPOINTS, 7000.0)
     }
 
