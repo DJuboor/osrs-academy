@@ -1,0 +1,38 @@
+# Added to world.yml for a world with a relay (stack.sh relay <world> fits it and writes <world>/relay, the image it runs):
+# the relay (platform.relay.Relay) holds the game and browser ports and every player's connection, in net's network, so a
+# ship changes the server behind them with nobody logged out (stack.sh handover). Its image is the server's of the day it
+# was fitted under a name of its own: no ship makes it anew, and only `stack.sh relay <world>` takes a newer one.
+# RELAY_PORT and PASSAGE_PORT are loopback ports inside net's network, the same on every world; the two servers of a
+# handover have different PASSAGE_PORTs, where the next one takes the players' states.
+services:
+  relay:
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    image: ${RELAY_IMAGE}
+    pull_policy: never
+    command: ["java", "-cp", "builddir/server.jar", "platform.relay.Relay", "17000"]
+    network_mode: service:net
+    restart: unless-stopped
+    cpu_shares: 8192
+    cpuset: "${CPUSET:-}"
+    logging:
+      driver: json-file
+      options: {max-size: "50m", max-file: "3"}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/17000"]
+      start_period: 30s
+      start_interval: 1s
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xmx512m -Djava.awt.headless=true -XX:+ExitOnOutOfMemoryError
+    volumes:
+      - ./config:/app/server/worldprops:ro   # the world's own config: its id, the browser's port and its origins
+  server:
+    depends_on:
+      relay:
+        condition: service_healthy
+    environment:
+      - RELAY_PORT=17000
+      - PASSAGE_PORT=${PASSAGE_PORT:-17001}

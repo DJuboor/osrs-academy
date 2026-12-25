@@ -9,6 +9,11 @@
 #                               replaces at `go`: it does the static part of its boot and holds (platform.live.Standby)
 #   go <world>                  once the running server has saved (the update's countdown): it is stopped and the standby
 #                               goes on and binds the ports; fails, the standby removed, where `up <world>` is the way
+#   relay <world>               fit the world's relay, once: it restarts plainly, behind platform.relay.Relay, which holds its
+#                               players' connections from then on (world.relay.yml); again, it takes this commit's relay
+#   handover <world>            a world with a relay: its players go from the running server to the standby as they play,
+#                               then the old one stops; whatever fails, the old one runs on with everyone on it. Run
+#                               again, it goes on with a move that this command was cut off from
 #   moved <world>               the commit the world's server runs and, after it, why it would restart for this commit
 #                               (a path that moved, its configuration); that commit alone when it runs this one's equal
 #   status [silence <check> [hours]|unsilence <check>|test]   what runs, its ports and build, and the host's check (monitor.py)
@@ -49,7 +54,7 @@ case "$cmd" in
   down) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just down all|services|<world>   (worlds: $worlds)" all services $worlds
         for w in $worlds services; do [ "$target" = all ] || [ "$target" = "$w" ] || continue
           if [ "$w" = services ]; then on "cd $data 2>/dev/null && ls -d builds/*/ >/dev/null 2>&1 && docker compose -p academy-services down" || true
-          else at "$(cfg host "$w")" on "[ ! -d $data/$w ] || (cd $data/$w && COMPOSE_FILE=world.yml docker compose -p academy-$w down)"; fi; done; exit 0 ;;
+          else at "$(cfg host "$w")" on "[ ! -d $data/$w ] || (cd $data/$w && COMPOSE_FILE=world.yml docker compose -p academy-$w down \$([ ! -s relay ] || echo --remove-orphans) && rm -f moving)"; fi; done; exit 0 ;;
   # the containers, then the host's check as a table (deploy/host/monitor.py, this tree's, run there; it changes nothing).
   # `status silence <check> [hours]` and `status unsilence <check>` keep a check's alerts quiet (24 hours unless said);
   # `status test` sends a test message through the alert channels the host was last given (just up)
@@ -76,9 +81,11 @@ case "$cmd" in
     exit 0 ;;
   images) [ "$target" = services ] || unknown "$target" "usage: stack.sh images services" services ;;
   up|build) [[ " all services $worlds " == *" $target "* ]] || unknown "$target" "usage: just up [all|services|<world>]   (worlds of config.yaml: $worlds)" all services $worlds ;;
-  standby|go|moved) [[ " $worlds " == *" $target "* ]] || unknown "$target" "usage: stack.sh $cmd <world>   (worlds of config.yaml: $worlds)" $worlds ;;
-  *) echo "stack.sh: no command '$cmd' (up, build, images, standby, go, moved, down, status, logs, secret, login-key)"; exit 1 ;;
+  standby|go|relay|handover|moved) [[ " $worlds " == *" $target "* ]] || unknown "$target" "usage: stack.sh $cmd <world>   (worlds of config.yaml: $worlds)" $worlds ;;
+  *) echo "stack.sh: no command '$cmd' (up, build, images, standby, go, relay, handover, moved, down, status, logs, secret, login-key)"; exit 1 ;;
 esac
+# (the Capacity page starts, stops and removes the worlds it added with world.yml alone: deploy/host/hostagent.py)
+[ "$cmd" != relay ] || ! grep -qs "\"$target\"" "$wf" || { echo "relay: $target is one the staff portal added: it has no relay"; exit 1; }
 sha=${SHA:-$(git rev-parse --short HEAD)}
 
 # What a world runs from: the server (not its tests or the viewer's tool) with its data and cache, and the deploy files its
@@ -104,7 +111,7 @@ moved_world() {
 [ "$host" != local ] || [ "$(cd "${data/#\~/$HOME}" 2>/dev/null && pwd -P)" != "$(pwd -P)" ] || { echo "up: data_dir ($data) is this checkout: name another directory in config.yaml (data_dir: ~/rs-data)"; exit 1; }
 git diff --quiet HEAD -- server deploy wiki web ||{ echo "up: commit first (a build is named by its commit)"; exit 1; }
 # worlds other machines reach have the host's own login key, never 2009scape's published one (the world refuses that too)
-[ "$cmd" != up ] || cfg login-key-check || exit 1
+[[ "$cmd" != up && "$cmd" != relay ]] || cfg login-key-check || exit 1
 b=$data/builds/$sha
 
 # this commit's tree on one host, under builds/<sha>: what its images are built from, and what a world's data and the
@@ -242,20 +249,30 @@ named() { echo "for c in \$($(servers "$1")); do [ \"\$(docker inspect -f '{{.Na
 # whether a world's net container has the ports config gives it: one from before the browser client (WEB_PLAY) lacks its own
 wired() { local ws; ws=$(cfg env "$1" | sed -n 's/^WS_PORT=//p'); ! cfg env "$1" | grep -q '^WEB_PLAY=' || on "docker port academy-$1-net-1 $ws/tcp >/dev/null 2>&1"; }
 
-# up_world <world> [standby]: the world's folder from this build, its database, then its server; with standby, the
-# server's standby beside the running one instead, which go_world sets going; nothing the running one has is stopped
+# the loopback port a server container takes players' states at (world.relay.yml)
+passage() { on "docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' $1 2>/dev/null | sed -n 's/^PASSAGE_PORT=//p'"; }
+
+# up_world <world> [standby|relay]: the world's folder from this build, its database, then its server; with standby, the
+# server's standby beside the running one instead, which go_world sets going; nothing the running one has is stopped;
+# with relay, its relay fitted (or taken from this build) on the way: <world>/relay names the image the relay runs
 up_world() {
-  local w=$1 mode=${2:-} d=$data/$1 home envs host run
+  local w=$1 mode=${2:-} d=$data/$1 home envs host run relay moving
   host=$(cfg host "$w")   # every on, put and sync below acts on the world's own host
+  moving=$(on "cat $d/moving 2>/dev/null || true")
+  [ -z "$moving" ] || { echo "$cmd: $w's players are on their way to its next server: stack.sh handover $w finishes that first"; exit 1; }
   on "mkdir -p $d/config $d/data/players $d/data/eco $d/data/logs $d/data/academy $d/db"
   # the server runs as this user (deploy/docker/Dockerfile): files an older, root-run image wrote are handed back once, with
   # that server stopped (it would write more) and by a throwaway root container, since the user cannot chown them
+  # (a name of its own: prune.sh takes the server's images, never a relay's)
+  [ "$mode" != relay ] || on "docker tag academy:$sha academy-relay:$sha && echo academy-relay:$sha > $d/relay"
+  relay=$(on "cat $d/relay 2>/dev/null || true")
   if [ "$mode" = standby ]; then
     on "[ -z \"\$(find $d/data $d/config -not -uid \$(id -u) -print -quit)\" ]" || { echo "standby: $w has files of another user to hand back, which stops its server: up $w"; exit 3; }
     # the ports are the net container's (world.yml), where the standby takes them over: a world from before it restarts plainly
     on "[ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-net-1 2>/dev/null)\" = true ] && [ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-server-1 2>/dev/null)\" = true ]" \
       || { echo "standby: $w has no running server in a net container: up $w"; exit 3; }
     wired "$w" || { echo "standby: $w's net container lacks the browser client's port: up $w"; exit 3; }
+    [ -z "$relay" ] || on "[ \"\$(docker inspect -f '{{.State.Running}}' academy-$w-relay-1 2>/dev/null)\" = true ]" || { echo "standby: $w's relay does not run"; exit 3; }
     # two servers' memory at once: this world's heap (its -Xmx) and 1 GiB available, after the heaps of the standbys
     # already starting on the host (any server not named *-server-1)
     local heap need avail x; heap=$(cfg env "$w" | sed -n 's/^HEAP=//p'); need=$(mib "$heap")
@@ -290,11 +307,14 @@ up_world() {
   on "umask 077; touch $d/config/default.conf; chmod 600 $d/config/default.conf"   # it carries the database's password
   # the server reaches its group's database as the worlds' own user (deploy/host/db-user.sh), never as root
   cfg conf "$w" --db-user game --db-password "$(secret DB_APP_PASSWORD)" | put "$d/config/default.conf"
-  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/world.subnet.yml $b/deploy/docker/world.web.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
+  on "cp $b/deploy/docker/world.yml $b/deploy/docker/world.group.yml $b/deploy/docker/world.subnet.yml $b/deploy/docker/world.web.yml $b/deploy/docker/world.relay.yml $b/deploy/docker/global.sql $d/ && ln -sfn builds/$sha $data/current-$w"
   envs="$(cfg env "$w" | tr '\n' ' ') IMAGE=academy:$sha WIKI_URL=$(cfg get wiki_url) COMPOSE_FILE=world.yml"
   home=$(cfg home "$w"); [ "$home" = "$w" ] || envs="$envs:world.group.yml"
   if [[ $'\n'$(cfg env "$w") == *$'\n'WORLD_SUBNET=* ]]; then envs="$envs:world.subnet.yml"; fi   # its network on its config's subnet
   if [[ $'\n'$(cfg env "$w") == *$'\n'WEB_PLAY=* ]]; then envs="$envs:world.web.yml"; fi   # the browser client's listener
+  if [ -n "$relay" ]; then envs="$envs:world.relay.yml RELAY_IMAGE=$relay"
+    # the standby's passage port is the one the running server does not have
+    [ "$mode" != standby ] || [ "$(passage "academy-$w-server-1")" != 17001 ] || envs="$envs PASSAGE_PORT=17002"; fi
   echo "up: $w on academy:$sha"
   # rl-runs is the world's read-only; the wall run's match requests and stops its own writable mounts (world.yml), made
   # here as this user before Docker would make them as root
@@ -319,6 +339,9 @@ up_world() {
     || { docker stop -t 90 academy-$w-server-1 >/dev/null && docker rm academy-$w-server-1 >/dev/null; }"
   # and one in a net container the up makes anew for a port, which would take the network from under its saves
   wired "$w" || on "[ -z \"\$(docker ps -aq --filter name=^academy-$w-server-1\$)\" ] || { docker stop -t 90 academy-$w-server-1 >/dev/null && docker rm academy-$w-server-1 >/dev/null; }"
+  # and one from before the world's relay, which holds the ports the relay takes
+  [ -z "$relay" ] || on "[ -n \"\$(docker ps -aq --filter name=^academy-$w-relay-1\$)\" ] || [ -z \"\$(docker ps -aq --filter name=^academy-$w-server-1\$)\" ] \
+    || { docker stop -t 90 academy-$w-server-1 >/dev/null && docker rm academy-$w-server-1 >/dev/null; }"
   # a server the up made anew (a new build) is starting already, and a restart would begin its boot twice; one it left
   # as it was restarts onto the data just copied
   on "cd $d && was=\$($(servers "$w")); env $envs DB_PASSWORD=\$(grep '^DB_PASSWORD=' $data/secrets.env | cut -d= -f2-) docker compose -p academy-$w up -d --remove-orphans >/dev/null \
@@ -386,6 +409,73 @@ go_world() {
   done
   echo "go: $w runs academy:$sha: $(on "docker logs --since $((t0 - 5)) $id 2>&1 | grep -o ' started in .*' | tail -1")"
   on "mv -f $d/world.sum.next $d/world.sum 2>/dev/null || true"
+}
+
+# handover_world <world>: the players of a world with a relay go from its running server to its standby (up_world <world>
+# standby) as they play (platform.live.Update): once the standby holds, the running server is told where it is, moves
+# everyone, those in the middle of something as they finish it, and says "done"; then it is stopped and the standby is the
+# world's server. A standby that does not hold in STANDBY_WAIT seconds, a server that does not answer or that says "failed":
+# the standby is removed and the running server goes on with everyone on it, never restarted for the ship.
+# <world>/moving is there while players may be on both: nothing else starts, stops or removes a server of the world then
+# (up_world, health.sh), neither is brought back by Docker beside the other, and this command run again goes on from there
+handover_world() {
+  local w=$1 d=$data/$1 host id old port to s left="" said="" ans="" t0 moving
+  host=$(cfg host "$w"); old=academy-$w-server-1
+  id=$(on "cat $d/standby.id 2>/dev/null || true")
+  [ -n "$id" ] || { echo "handover: $w has no standby (stack.sh standby $w)"; exit 1; }
+  port=$(cfg env "$w" | sed -n 's/^AGENT_PORT=//p')
+  ask() { on "curl -s -m 10 $2 -H \"X-Update-Token: \$(cat $d/data/academy/update.token)\" 'http://localhost:$port/api/update$1' || true" < /dev/null; }
+  # "<handover> <players left>": "old" from a build that knows of no handover, "gone" with no answer
+  state() { ask "" "" | python3 -c 'import json, sys
+d = json.load(sys.stdin); h = d.get("handover") or "none"
+print("old" if "handover" not in d else h if h.startswith("failed") else h + " " + str(d.get("left", "?")))' 2>/dev/null || echo gone; }
+  running() { [ "$(on "docker inspect -f '{{.State.Running}}' $1 2>/dev/null || true")" = true ]; }
+  keep() {
+    on "docker rm -f $id >/dev/null 2>&1; docker update --restart unless-stopped $old >/dev/null 2>&1; docker start $old >/dev/null 2>&1; \
+      ln -sfn builds/\$(docker inspect -f '{{.Config.Image}}' $old | cut -d: -f2) $data/current-$w; rm -f $d/standby.id $d/world.sum.next $d/moving" || true
+    echo "handover: $w is not updated: $1. Its next server is removed; its server runs on with everyone on it"; exit 1
+  }
+  moving=$(on "cat $d/moving 2>/dev/null || true")
+  if [ -z "$moving" ]; then
+    t0=$SECONDS
+    until on "docker exec $id test -f /tmp/academy.held" 2>/dev/null; do
+      running "$id" || keep "its next server stopped before it held"
+      [ $((SECONDS - t0)) -lt "${STANDBY_WAIT:-600}" ] || keep "its next server was not holding after ${STANDBY_WAIT:-600} s"
+      sleep 1
+    done
+    # asked first: a build without the handover would take the call for a countdown's
+    case "$(state)" in gone) keep "its server does not answer" ;; old) keep "its server's build has no handover" ;; esac
+    to=$(passage "$id")
+    [ -n "$to" ] || keep "its next server has no passage port"
+    on "echo $sha > $d/moving && docker update --restart no $old >/dev/null && docker update --restart no --cpu-shares 8192 $id >/dev/null" || keep "its servers could not be made ready"
+    ans=$(ask "/handover?to=$to" "-X POST")
+    # what it answers is what it says from now on: a call whose answer was lost has begun a move all the same
+    t0=$SECONDS
+    until s=$(state); [[ "$s" == moving* || "$s" == done* || "$s" == failed* ]]; do
+      [ $((SECONDS - t0)) -lt "${HANDOVER_ANSWER:-15}" ] || keep "its server did not begin the handover (${ans:-no answer})"
+      sleep 1
+    done
+  fi
+  t0=$SECONDS; said=$SECONDS
+  while :; do
+    s=$(state)
+    case "$s" in
+      done*) break ;;
+      failed*) keep "${s#failed: }" ;;
+      moving*) [ "${s#moving }" = "$left" ] || [ -n "$left" -a $((SECONDS - said)) -lt 30 ] || { left=${s#moving }; said=$SECONDS; echo "handover: $w: $left still to go"; } ;;
+      # the old server is gone, its players with it: the next one is the world's if it went on past its hold, else the old one comes back
+      *) if ! running "$old"; then
+           if running "$id" && on "docker logs $id 2>&1 | grep -q ' started in '"; then echo "handover: $w's old server stopped on its way: whoever was still on it logs in again"; break; fi
+           keep "its server stopped"
+         fi ;;
+    esac
+    [ $((SECONDS - t0)) -lt "${HANDOVER_WAIT:-3600}" ] || { echo "handover: $w is still moving after ${HANDOVER_WAIT:-3600} s ($s): both servers run on; stack.sh handover $w goes on with it"; exit 1; }
+    sleep 1
+  done
+  # the go is for the container's own restarts: made as a standby (STANDBY=1), it would hold again
+  on "docker stop -t 90 $old >/dev/null 2>&1; docker rm -f $old >/dev/null 2>&1; docker rename $id $old && docker exec $id touch /tmp/academy.go \
+    && docker update --restart unless-stopped $id >/dev/null || exit 1; mv -f $d/world.sum.next $d/world.sum 2>/dev/null; rm -f $d/standby.id $d/moving" || { echo "handover: $w's next server has everyone, but did not take the world's name"; exit 1; }
+  echo "handover: $w runs $(on "docker inspect -f '{{.Config.Image}}' $id"), everyone moved in $((SECONDS - t0)) s"
 }
 
 # the academy-rl image's checkpoints (config.py rl-files) into <data_dir>/rl-runs, each one this host lacks fetched from rl_runs_from:
@@ -543,13 +633,14 @@ up_services() {
 # the hosts this target runs on: every one for all and build, config's for the services, a world's own for one world
 case "$cmd/$target" in build/*|*/all) hosts=$(cfg get hosts) ;; */services) hosts=$host ;; *) hosts=$(cfg host "$target") ;; esac
 [ "$cmd" != go ] || { go_world "$target"; exit 0; }
+[ "$cmd" != handover ] || { handover_world "$target"; exit 0; }
 [ "$cmd" != images ] || { up_images; exit 0; }
 for h in $hosts; do if [ "$cmd/$target" = up/services ]; then at "$h" build_here tree; else at "$h" build_here; fi; done
 [ "$cmd" = build ] && { echo "built academy:$sha on $hosts"; exit 0; }
 case "$target" in
   all) for w in $worlds; do up_world "$w"; done; up_services ;;
   services) up_services ;;
-  *) if [ "$cmd" = standby ]; then up_world "$target" standby; else up_world "$target"; fi ;;
+  *) if [ "$cmd" = standby ] || [ "$cmd" = relay ]; then up_world "$target" "$cmd"; else up_world "$target"; fi ;;
 esac
 # each host's crontab without the backup, health, reports and repro-runner lines of worlds that are gone (the line's script went
 # with its build, or the world has no server container): a retired world's backup line failed every night unread
