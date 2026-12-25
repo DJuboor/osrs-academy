@@ -1,4 +1,4 @@
-{{Academy note|A house built for what it does rather than how it looks, from this world's construction code. On [[Express preset|Express]] building costs nothing (this world: {{World|free_construction}}), so every piece below is yours for 99 Construction, which is [[Construction training#Fastest route on Express: 17 builds|17 builds]] there; on Normal each piece costs the materials listed.}}
+{{Academy note|A house built for what it does rather than how it looks, from this world's construction code. <!--worlds-->On [[Express preset|Express]] building costs nothing (this world: {{World|free_construction}}), so every piece below is yours for 99 Construction, which is [[Construction training#Fastest route on Express: 17 builds|17 builds]] there; on Normal each<!--/worlds--><!--one-world-->Each<!--/one-world--> piece costs the materials listed.}}
 A '''utility house''' puts most of the world one or two clicks from wherever you stand: get home with the [[Construction cape]] (or a house tablet, or [[Teleport to House]]), then step through the [[#Portal nexus|portal nexus]] or the [[#Ornate jewellery box|jewellery box]] to one of 48 places, top up everything at the [[#Ornate rejuvenation pool|pool]], and change spellbook at the [[#Occult altar|altar]] on the way out.
 
 == The house to build ==
@@ -16,7 +16,7 @@ Four rooms on the ground floor around the portal. The levels are the room's and 
 |-
 | Quest hall (35, 25,000), until the box || Mounted [[amulet of glory]] || 47 || The glory's four places, unlimited, before 91
 |}
-Room coins, the house itself and moving or restyling it are free on Express as well. The rooms in the table are the ones the pieces need; anything else (a bedroom for the servant's money bag, a study for tablets) is extra.
+<!--worlds-->Room coins, the house itself and moving or restyling it are free on Express as well. <!--/worlds-->The rooms in the table are the ones the pieces need; anything else (a bedroom for the servant's money bag, a study for tablets) is extra.
 
 == Getting home ==
 {| class="wikitable"
@@ -34,7 +34,7 @@ The cape also has '''Teleport > Rimmington, Taverley, Pollnivneach, Rellekka, Br
 
 == Portal nexus ==
 Portal chamber, teleport focus space, hammer and saw. Marble (72; 4 marble blocks; {{XP here|2000}}) holds 4 destinations, Gilded (82; 4 more marble blocks and 2 gold leaf; {{XP here|2600}}) 8, Crystalline (92; 2 magic stones and 2 gold leaf; {{XP here|2600}}) 41, more than the 24 there are. An upgrade keeps them.
-* '''Configuration''' adds a destination once: it needs that spell's Magic level (unboosted) and quest, and costs 1,000 casts of its runes on Normal (none on Express). Taken out and put back, it costs again.
+* '''Configuration''' adds a destination once: it needs that spell's Magic level (unboosted) and quest, and costs 1,000 casts of its runes on Normal<!--worlds--> (none on Express)<!--/worlds-->. Taken out and put back, it costs again.
 * '''Teleport Menu''' lists the slots (keys 1-9, then A-Z); '''Teleport''' goes to the one ticked as left-click.
 * The 24 destinations: Varrock, Lumbridge, Falador, Camelot, Ardougne, Watchtower, Trollheim, the Ancient teleports (Senntisten, Kharyrll, Annakarl, Ghorrock, Carrallanger), Marim, the Lunar ones (Lunar Isle, Waterbirth Island, Fishing Guild, Catherby), Draynor Manor, Mind Altar, Salve Graveyard, Fenkenstrain's Castle, West Ardougne, Harmony Island and Barrows. The full list with each one's level and quest is on [[Player-owned house#Other rooms|Player-owned house]].
 * Annakarl, Ghorrock and Carrallanger land in the Wilderness.

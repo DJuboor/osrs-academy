@@ -29,6 +29,7 @@ from urllib.request import urlopen
 
 import progress
 import world
+from edition import OWN_NAME
 from render import AGENT_URL, norm, url
 
 AI_PLAY = os.environ.get("AI_PLAY") != "0"  # "0": a server without AI play (the image's AI_PLAY, as build.py reads it)
@@ -62,11 +63,11 @@ SHELL = """<!DOCTYPE html>
   <div class="portal"><h3>Navigation</h3><ul>
     <li><a href="/">Main page</a></li><li><a href="/random">Random page</a></li><li><a href="/w/Quests">Quests</a></li>
     <li><a href="/w/Skills">Skills</a></li><li><a href="/w/Skill_training_guides">Training guides</a></li>
-    <li><a href="/w/Money_making_guide">Money making</a></li><li><a href="/prices">Prices</a></li><li><a href="/w/Random_events">Random events</a></li></ul></div>
+    <li><a href="/w/Money_making_guide">Money making</a></li><li><a href="/prices">Prices</a></li><li><a href="/w/Random_events">Random events</a></li>{holidays}</ul></div>
   <div class="portal"><h3>{data}</h3><ul><li><a href="{api}">This page as JSON</a></li><li><a href="/api">API</a></li></ul></div>
 </div>
 <div id="head">
-  <nav class="tabs" aria-label="Namespaces"><a class="on" href="{url}">Article</a></nav>
+  <nav class="tabs" aria-label="Namespaces">{tabs}</nav>
   <div class="right">
     <form class="search" role="search" action="/" method="get">
       <label for="q" hidden>Search the wiki</label>
@@ -77,11 +78,12 @@ SHELL = """<!DOCTYPE html>
 </div>
 <div id="content"><h1>{h1}</h1><div id="siteSub">{sub}</div><div class="body">{body}</div></div>
 <div id="footer">Text from the RuneScape Wiki as it stood on 1 February 2009 (runescape.wiki, CC BY-NC-SA 3.0); each page links its
-source revision. Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original. "In this world" boxes, academy pages and guides come from this world's own data and code. Item icons are drawn from
-this world's game cache. Served on the lab network only.</div>
+source revision. Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original. "In this world" boxes, {ours}pages and guides come from this world's own data and code. Item icons are drawn from
+this world's game cache.{lab}</div>
 </body></html>"""
 
 
+CLASS_ON = ' class="on"'
 PRICES_TIMEOUT = 3.0  # seconds to wait on a world's price service before the page says it is unavailable
 PRICES_BODY = """<p>Live prices on this world's <a href="/w/Grand_Exchange">Grand Exchange</a>, from the world itself: the guide,
 what its bots sell at and pay, and what high alchemy pays. How they are set is on <a href="/w/Grand_Exchange_Database">Grand
@@ -108,6 +110,14 @@ def toc_html(toc: list) -> str:
     return f'<div id="toc"><div class="toctitle">Contents</div><ol>{items}</ol></div>'
 
 
+def tabs(here: str, holidays: list[str]) -> str:
+    """The tabs over the page at [here]: Article, and the yearly events' own beside it ([holidays], the first their hub), which
+    is the one lit on their pages; Article then leads back to the front page."""
+    there = here in map(url, holidays)
+    shown = [("/" if there else here, "Main page" if there else "Article", not there)] + [(url(t), t, there) for t in holidays[:1]]
+    return "".join(f'<a{on * CLASS_ON} href="{to}">{html.escape(t)}</a>' for to, t, on in shown)
+
+
 def edits(a: str, b: str) -> int:
     """Levenshtein distance between two slugs."""
     row = list(range(len(b) + 1))
@@ -122,6 +132,10 @@ class Wiki:
     def __init__(self, db: Path):
         self.db = db
         self.local = threading.local()
+        # the yearly events' pages, the first their hub (edition.py): a database built without them has none
+        has = self.conn().execute("select 1 from sqlite_master where name='meta'").fetchone()
+        row = has and self.conn().execute("select v from meta where k='holidays'").fetchone()
+        self.holidays: list[str] = json.loads(row[0]) if row else []
 
     def conn(self) -> sqlite3.Connection:
         c = getattr(self.local, "c", None)
@@ -310,7 +324,10 @@ class Handler(BaseHTTPRequestHandler):
         site, name = os.environ.get("SITE_URL", ""), os.environ.get("SITE_NAME", "")
         kw["brand"] = html.escape(name or "RS 2009")
         kw["data"] = "For agents" if AI_PLAY else "Data"  # a server without AI play has no agents to name
-        kw["home"] = f'<a href="{html.escape(site)}">&larr; {html.escape(name or site)}</a>' if site else "<span>OSRS Academy wiki</span>"
+        kw["home"] = f'<a href="{html.escape(site)}">&larr; {html.escape(name or site)}</a>' if site else f"<span>{html.escape(name or OWN_NAME)} wiki</span>"
+        kw["ours"], kw["lab"] = ("this wiki's own ", "") if name not in ("", OWN_NAME) else ("academy ", " Served on the lab network only.")
+        kw["tabs"] = tabs(kw["url"], self.wiki.holidays)
+        kw["holidays"] = "".join(f'<li><a href="{url(t)}">{html.escape(t)}</a></li>' for t in self.wiki.holidays[:1])
         page = world.fill(SHELL.format(**kw), d)
         if self.wid != world.PROD:
             page = keep_world(page, self.wid)
@@ -363,10 +380,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, {"q": q.get("q", [""])[0], "results": self.wiki.search(q.get("q", [""])[0])})
             if path == "/api":
                 return self.json(200, {"page": "/api/page/<Title>: the page's text, infobox, links, categories and this world's facts",
-                                       "search": "/api/search?q=<words>", "guide": "/api/guide/<quest-slug>: a quest's step guide (quest_helper's)",
-                                       "guides": "/api/guides", "progress": "/api/progress: the content progress board",
+                                       "search": "/api/search?q=<words>", "guide": "/api/guide/<quest-slug>: a quest's step guide" + (" (quest_helper's)" if AI_PLAY else ""),
+                                       "guides": "/api/guides", **({"progress": "/api/progress: the content progress board"} if AI_PLAY else {}),
                                        "prices": "/prices/api?q=&category=&sort=&order=&limit=&offset=: the world's live exchange prices",
                                        "html": "/w/<Title>"})
+            if path in ("/progress", "/api/progress") and not AI_PLAY:  # a board of the agents' work on the game
+                return self.html(404, title="Not found", h1="Not found", sub="", body="<p>Nothing here.</p>", url="/", api="/api")
             if path == "/progress":  # the content progress board, read from its file on every request (progress.py)
                 return self.html(200, title="Content progress", h1="Content progress", sub=progress.SUB,
                                  body=progress.page(progress.load(self.progress)), url="/progress", api="/api/progress")

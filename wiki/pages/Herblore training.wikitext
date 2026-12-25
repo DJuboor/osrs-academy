@@ -2,7 +2,7 @@
 '''Herblore''' is trained by cleaning grimy herbs and mixing potions. You cannot do either until you finish [[Druidic Ritual]]: the engine checks it on every herb you clean and every potion you mix. On Express every quest is done as you leave Tutorial Island, so Druidic Ritual is already done there and Herblore starts at level 5, without the quests' experience (see [[Worlds]]).
 
 == Fastest route ==
-Herblore is limited by herbs, not time: a potion is mixed every 3 ticks whichever you make, so the route is the best potion your level and your herbs allow<ref name="hb">XP each is the game's listed figure for a mixed potion. Counts are the experience between the levels on each world's curve over a potion's experience there (Express starts at Herblore 5, Normal's quests reach 3); times are those counts at one potion every 3 ticks (400 ms ticks on Express, 600 on Normal), unfinished potions made beforehand and no bank trips: the least the route can take.</ref>.
+Herblore is limited by herbs, not time: a potion is mixed every 3 ticks whichever you make, so the route is the best potion your level and your herbs allow<ref name="hb">XP each is the game's listed figure for a mixed potion. Counts are the experience between the levels on each world's curve over a potion's experience there <!--worlds-->(Express starts at Herblore 5, Normal's quests reach 3)<!--/worlds--><!--one-world-->(the quests below reach level 3)<!--/one-world-->; times are those counts at one potion every 3 ticks (400 ms ticks on Express, 600 on Normal), unfinished potions made beforehand and no bank trips: the least the route can take.</ref>.
 {| class="wikitable"
 ! Levels !! Mix !! XP each (as listed) !! Express: potions (time) !! Normal: potions (time)
 |-

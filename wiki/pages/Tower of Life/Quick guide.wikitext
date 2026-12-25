@@ -1,4 +1,4 @@
-{{Academy note|Tower of Life's step guide on this world, read by the quest_helper tool.}}
+{{Academy note|Tower of Life's step guide on this world<!--ai-->, read by the quest_helper tool<!--/ai-->.}}
 <questhelper>
 {
   "quest": "quest/tower-of-life",

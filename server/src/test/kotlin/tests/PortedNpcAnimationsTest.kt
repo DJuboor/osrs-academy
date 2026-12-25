@@ -33,7 +33,6 @@ class PortedNpcAnimationsTest {
             "Skeleton looter" to "530's skeleton fighters' seqs on the looter's own skeleton (f7ab9a2d7)",
             "Animated book" to "its stand is 530's 3023, its swings 601's on another base (a702f43ca)",
             "Death spawn" to "its attack 12939 is on a base of its own (2a9dd51af)",
-            "Iron dragon" to "601's dragon swings on its 634 skeleton (80f334c9c)",
         ) + listOf("Adept", "Brah", "Brave", "Cub", "Keen", "Little", "Naabe", "Naïve", "Ramokee", "Sachem", "Wise")
             .associate { "$it skinweaver" to "its attack 12537 is on a four-bone base of its own (deb23823d)" }
 

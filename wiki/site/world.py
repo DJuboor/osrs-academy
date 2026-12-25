@@ -31,7 +31,7 @@ DEFAULTS = {"world_id": PROD, "tick_ms": 400, "xp_multiplier": 25.0, "xp_curve_d
             # the rest of prod's preset (server/data/academy/presets.json; world_info's "dials")
             "slayer_task_size": 0.153, "slayer_points": 40.0, "minigame_points": 5.0, "batch": 5.0, "drop_multiplier": 10.0,
             "drop_cap": 4.0, "clue_floor": 32.0, "farming_growth": 30.0, "respawn": 2.0, "wait_scale": 1.0,
-            "ge_bot_bid": 0.8, "ge_bot_premium": 3.0, "ge_bot_hourly_cap": 200_000, "coin_drops": 10.0, "avernic_one_in": 200.0, "kiteshield_one_in": 45.0, "potion_doses": 4.0,
+            "ge_bot_bid": 0.8, "ge_bot_premium": 3.0, "ge_bot_hourly_cap": 200_000, "ge_tax": 0.02, "coin_drops": 10.0, "avernic_one_in": 200.0, "kiteshield_one_in": 45.0, "potion_doses": 4.0,
             "time_gates": 10.0, "skip_errands": True, "superior_unique_one_in": 1.0, "fog_tokens": 10.0, "bolt_effects": 2.0,
             "dg_xp": 5.0, "dg_tokens": 10.0, "dg_floors_by_level": True,
             # the skilling dials: a skill's own XP rate (Scaling.skillXp), instant or free resources, speeds, bones, pouches
@@ -330,6 +330,8 @@ FUNCS: dict[str, Callable[..., str]] = {
     "xp_curve_divisor": lambda d: num(d["xp_curve_divisor"]),
     "skill_success_multiplier": lambda d: num(d["skill_success_multiplier"]),
     "random_events": lambda d: "on" if d["random_events"] else "off",
+    "starting_coins": lambda d: num(d["starting_coins"]),  # banked as Tutorial Island ends (StartingCoins), beside the tutor's 25
+    "ge_tax": lambda d: f"{num(d['ge_tax'] * 100)}%",  # what a sale on the exchange loses (CoinFlow.tax)
     "tick_ms": lambda d: num(d["tick_ms"]),
     "seconds": lambda d, ticks: num(ticks * d["tick_ms"] / 1000),  # game ticks as seconds
     "duration": duration,

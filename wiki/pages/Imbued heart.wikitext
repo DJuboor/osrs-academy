@@ -2,7 +2,7 @@
 The '''imbued heart''' is a purple heart crystal dropped only by [[Superior slayer monster]]s.
 
 == Getting one ==
-Every superior has its own roll for an imbued heart or an [[Eternal gem]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster, boosted by this world's drop dials, unless the world's preset sets it outright: here it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
+Every superior has its own roll for an imbued heart or an [[Eternal gem]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster, boosted by this world's drop dials<!--worlds-->, unless the world's preset sets it outright<!--/worlds-->: here it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
 
 == Invigorate ==
 * Raises your Magic to your base level + 1 + a tenth of your base level (rounded down): 99 Magic becomes 109. A boost already higher than that is left alone.

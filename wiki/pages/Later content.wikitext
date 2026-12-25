@@ -15,7 +15,7 @@
 |-
 | [[Zulrah]] || Old School, 2015 || Zul-Andra, south of Port Tyras || Alone || Zulrah's scales and its uniques
 |}
-The [[Group Finder]] finds a team for the team bosses, and fills empty places with trained fighters where the world has them.
+The [[Group Finder]] finds a team for the team bosses, and fills empty places with <!--ai-->trained fighters<!--/ai--><!--no-ai-->bots<!--/no-ai--> where the world has them.
 
 == Skills ==
 * '''[[Dungeoneering]]''' (2010), the 25th skill, at [[Daemonheim]]: floors 1 to 60 in five themes, parties of one to five, levels to 120, and a rewards shop. Each of its thirty [[:Category:Dungeoneering bosses|bosses]] and its [[:Category:Dungeoneering puzzles|puzzle rooms]] has a page. The [[Max cape]] needs 99 in it.
@@ -39,7 +39,7 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * [[Soul Wars]] (2009), by the portal in south-west Edgeville.
 * [[Court Cases]] (2010) at the Seers' Village courthouse.
 * The [[Group Finder]]: groups for bosses, minigames and duels.
-* The [[Duel Arena]]'s champions: trained fighters to challenge, by tier.
+* The [[Duel Arena]]'s champions: <!--ai-->trained fighters<!--/ai--><!--no-ai-->bots<!--/no-ai--> to challenge, by tier.
 
 == Quests ==
 [[The Tale of the Muspah]], [[Missing My Mummy]], [[The Curse of Arrav]] and [[The Temple at Senntisten]] (all 2009), each with a step guide.
@@ -51,7 +51,7 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 * [[Korasi's sword]] is in the game, but nothing gives it out yet.
 
 == The world itself ==
-* [[Worlds]]: Normal, Express, Quest and Beta, and what each changes.
+* [[Worlds]]: <!--worlds-->Normal, Express, Quest and Beta, and what each changes.<!--/worlds--><!--one-world-->this world's rates and settings.<!--/one-world-->
 * The [[Grand Exchange]] and its bots; the [[Collection log]]; [[Ironman]] modes; the [[Game client]] and its plugins.
 * The [[Toolbelt]], [[Bank presets]], and the masters' other rewards ([[Slayer rewards]], [[Skilling master]]).
 * <!--ai-->[[Connect your AI]]: playing with an AI of your own. <!--/ai-->[[Rules]]: what is and isn't allowed.

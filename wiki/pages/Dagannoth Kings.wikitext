@@ -32,7 +32,7 @@
 From the [[Rellekka]] docks (the nearest bank is the Barbarian Assault bank chest at 2537, 3573).
 # Jarvald (NPC 2436) at 2621, 3682: option '''Talk-to''' (or '''Travel''' once he has offered the trip) and answer YES. You land on 2544, 3759.
 # Walk to 2523, 3740.
-# Cave entrance (object 8929) at 2519, 3738: option '''Enter''', then press_button interface 574, component 17 to go in. You land on 2443, 10146.
+# Cave entrance (object 8929) at 2519, 3738: option '''Enter''', then <!--ai-->press_button interface 574, component 17<!--/ai--><!--no-ai-->Yes on the window that opens<!--/no-ai--> to go in. You land on 2443, 10146.
 # Walk east to 2490, 10148 and drop the Pet rock there (a pressure pad).
 # Stand on 2490, 10146 (the other pad).
 # Door (object 8959) at 2491, 10146: option '''Open'''. It stays open 30 ticks.

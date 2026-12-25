@@ -1,0 +1,44 @@
+{{Academy note|This server runs one world. What it plays like, and how your account and its characters work.}}
+OSRS Academy is a single world, so there is nothing to pick on the login screen and nowhere to hop to: everyone who is on is in the same game, on the same [[Grand Exchange]] and in the same clan chat.
+
+== The world ==
+The world plays at 2009's pace, as the original game did: about 1,500 hours to 99 in every skill.
+{| class="wikitable"
+! What !! Here
+|-
+| Experience || {{XP here|1}} for every 1 the game lists; quest rewards are paid {{World|quest_xp_paid}}
+|-
+| Level 99 || {{XP at level|99}} experience
+|-
+| [[Game tick]] || {{World|tick_ms}} ms
+|-
+| Quests || done by you, for their rewards: see the [[Optimal quest guide]]
+|-
+| Starting coins || {{World|starting_coins}} in your bank, on top of Tutorial Island's 25
+|-
+| [[Grand Exchange]] bots || sell at 1.25 times the guide and buy at {{World|ge_bot_bid}} of it, up to {{World|ge_bot_hourly_cap}} coins of each item an hour; a sale is taxed {{World|ge_tax}}
+|-
+| Drops || 2009's tables at 2009's rates, with no extra coins
+|-
+| [[Random events]] || {{World|random_events}}
+|}
+What this game adds to 2009, such as the [[Toolbelt]], the masters' containers, [[Bank presets]] and the client's plugins, is on [[Later content]].<!--seasons--> Three times a year the world runs a holiday: see [[Holiday Events]].<!--/seasons-->
+
+== Bots ==
+The world is never empty: resident bots walk it, train, trade and talk, and others fill the [[Minigames|minigames]] so that one player still gets a full game. They follow the same rules as you.<!--seasons--> They never find a holiday rare, and never buy one.<!--/seasons-->
+
+== Ironman ==
+The Magic Tutor offers [[Ironman]] mode (Standard, Hardcore, Ultimate or Group) as Tutorial Island ends, and that is the only time it can be chosen. A mode belongs to a character, so your other characters can be ordinary ones.
+
+== Your account and its characters ==
+One account holds up to 20 characters and may make five new ones a day. The website's '''Account''' page is where you look after them: log in there with the game's name and password. Signed in, it shows who you are, ''Sign out'' and four sections, one open at a time:
+* '''Characters''' (open first). Each character is one row: its name, its combat and total level, and a button that unfolds its levels and ''Delete''.
+** ''Delete'' removes the character: its save, its hiscores entry and its record. The character must be logged out, and you type its name and your password to confirm.
+** '''New character''' asks for a name. It uses the account's password, so there is no new one to remember.
+** '''Add a character you already have''' is for a character made before accounts held several, with a name and password of its own: enter them once and it joins this account.
+* '''Recovery email''': optional, and used only to recover a forgotten password. Save it or delete it.
+* '''Change password''': your current password, then the new one twice.
+* '''Delete account''': every character is deleted, then the login, its email and every device<!--ai--> and AI<!--/ai--> it signed in. Every character must be logged out, and you type your username and your password to confirm.
+The [[Game client|game client]]'s settings belong to the account too: one copy for all its characters.<!--ai--> See [[Connect your AI]] for how an AI names the character it plays.<!--/ai-->
+
+[[Category:Academy pages]]

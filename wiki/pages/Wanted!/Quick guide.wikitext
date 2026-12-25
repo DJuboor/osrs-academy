@@ -1,4 +1,4 @@
-{{Academy note|Step guide for this world's Wanted!: the hunt's places are drawn per player; quest_helper shows the one Solus is at now.}}
+{{Academy note|Step guide for this world's Wanted!: the hunt's places are drawn per player<!--ai-->; quest_helper shows the one Solus is at now<!--/ai-->.}}
 <questhelper>
 {
   "quest": "quest/wanted",

@@ -1,0 +1,11 @@
+{{Academy note|Quest speedruns and the shop their points are spent in. 2009's RuneScape had neither.}}
+'''Questing''' is timed quest speedrunning, modelled on Old School RuneScape's, and it needs a speedrun world of its own. OSRS Academy runs one world, for playing the quests at your own pace, so there are no speedruns here and no '''Questing Points''' to earn. For the quests themselves, see [[Quests]] and the [[Optimal quest guide]].
+
+== The reward shop ==
+'''Eliza''' in Varrock Square runs the Questing Reward Shop. You can talk to her and look through it, but everything in it costs Questing Points, so nothing can be bought:
+* the adventurer's outfits, the giant stopwatch, the speedy teleport scroll and the Questing cape;
+* the [[Jangles the Monkey Backpack]];
+* the holiday items of past years. <!--seasons-->Most of these are free here instead: [[Diango]] in Draynor Village gives you a holiday's set once you have played during it (see [[Holiday Events]]).<!--/seasons-->
+<!--seasons-->The holiday rares (partyhats, h'ween masks, the Santa hat and the rest) are in no shop: they come only from training while their holiday is on. See [[Holiday Events#The rares|Holiday Events]].<!--/seasons-->
+
+[[Category:Academy pages]]

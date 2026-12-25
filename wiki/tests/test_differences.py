@@ -99,6 +99,7 @@ def test_a_discontinued_rare_says_where_this_world_gives_it():
 
 
 def test_the_holiday_rares_sources_name_the_same_articles_with_the_seasons_on():
-    assert set(d.SEASON_SOURCE) == set(d.SOURCE)
+    # Then it speaks for every item the note without them does, and for the rares that had a holiday of their own already
+    assert set(d.SEASON_SOURCE) - set(d.SOURCE) == {"Pumpkin", "Yo-yo", "Snow globe", "Rubber chicken"} and set(d.SOURCE) <= set(d.SEASON_SOURCE)
     assert "Christmas event is the only source" in d.SEASON_SOURCE["Santa hat"] and "Diango" in d.SEASON_SOURCE["Scythe"]
     assert not any("clue" in s or "Questing" in s for s in d.SEASON_SOURCE.values())

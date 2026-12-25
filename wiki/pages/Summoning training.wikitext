@@ -2,7 +2,7 @@
 '''Summoning''' is trained by infusing pouches at a summoning obelisk: each pouch takes a charm, spirit shards, an empty pouch and a secondary item, and pays its experience when made. Summoning the familiar from a pouch pays a little more and costs Summoning points, which an obelisk renews.
 
 == Fastest route ==
-Summoning is limited by charms: an infusion makes every pouch your backpack has materials for at once, so the time is in getting the charms. The route spends blue charms on minotaurs from 36<ref>XP each is the game's listed figure for a pouch. Counts are the experience between the levels on each world's curve over a pouch's experience there (25 times on Express, 1 on Normal); one charm makes a batch of pouches on Express for one pouch's experience.</ref>:
+Summoning is limited by charms: an infusion makes every pouch your backpack has materials for at once, so the time is in getting the charms. The route spends blue charms on minotaurs from 36<ref>XP each is the game's listed figure for a pouch. Counts are the experience between the levels on each world's curve over a pouch's experience there (25 times on Express, 1 on Normal)<!--worlds-->; one charm makes a batch of pouches on Express for one pouch's experience<!--/worlds-->.</ref>:
 {| class="wikitable"
 ! Levels !! Pouch !! XP a charm (as listed) !! Express: charms !! Normal: charms
 |-

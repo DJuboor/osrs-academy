@@ -2,7 +2,7 @@
 '''Smithing''' has two halves: '''smelting''' ore into bars at a [[furnace]], and '''smithing''' bars into weapons and armour at an [[anvil]] with a [[hammer]] in your backpack or on your [[toolbelt]]. Both pay experience.
 
 == Fastest route ==
-Smith the item with the most bars your level allows: a platebody (5 bars) takes the same action as a dagger (1 bar) and pays five times as much<ref name="sm">XP each is the game's listed figure for the item. Counts are the experience between the levels on each world's curve over an item's experience there; times are those counts at one item a tick on Express (the smithing speed dial) and every 4 ticks on Normal (2009's), from bars in the backpack, with no smelting or bank trips: the least the route can take.</ref>.
+Smith the item with the most bars your level allows: a platebody (5 bars) takes the same action as a dagger (1 bar) and pays five times as much<ref name="sm">XP each is the game's listed figure for the item. Counts are the experience between the levels on each world's curve over an item's experience there; times are those counts at <!--worlds-->one item a tick on Express (the smithing speed dial) and every 4 ticks on Normal (2009's)<!--/worlds--><!--one-world-->one item every 4 ticks<!--/one-world-->, from bars in the backpack, with no smelting or bank trips: the least the route can take.</ref>.
 {| class="wikitable"
 ! Levels !! Smith !! XP each (as listed) !! Express: items (time) !! Normal: items (time)
 |-

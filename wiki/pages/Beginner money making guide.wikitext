@@ -1,4 +1,4 @@
-{{Academy note|Your first coins on each world, from the engine's drop, jobs and market code. Express and Normal are different economies: on Express every kill drops coins and the exchange's bots buy what you bring; on Normal neither, so the methods differ. Exchange prices here are the asking world's live figures.}}
+{{Academy note|Your first coins<!--worlds--> on each world<!--/worlds-->, from the engine's drop, jobs and market code.<!--worlds--> Express and Normal are different economies: on Express every kill drops coins and the exchange's bots buy what you bring; on Normal neither, so the methods differ.<!--/worlds--> Exchange prices here are <!--worlds-->the asking world's <!--/worlds-->live figures.}}
 Once you have levels, the [[Money making guide]] ranks every method by tier.
 
 == On Express ==
@@ -30,13 +30,13 @@ Every point of damage also pays 100 experience in your style's skill, so the sam
 |}
 A trip of 28 is under one duck kill for most of these: gather for the experience or your own use, and fight for coins.
 
-== On Normal ==
-Normal has no starting coins and no kill coins, and the bots buy nothing, so early money is jobs, pickpocketing and what shops and players pay.
+<!--worlds-->== On Normal ==<!--/worlds--><!--one-world-->== Your first coins ==<!--/one-world-->
+<!--worlds-->Normal has no starting coins and no kill coins, and the bots buy nothing, so early money is jobs, pickpocketing and what shops and players pay.<!--/worlds--><!--one-world-->You start with {{World|starting_coins}} coins in your bank, and kills drop only their 2009 tables, so early money is jobs, pickpocketing and selling what you gather.<!--/one-world-->
 # '''[[Jobs]]''' first each day: the Lumbridge tutors, [[Hans]], [[Gillie Groats]] and [[Aggie]] give a job of 20 to 28 items or kills, paying 250 coins each: 5,000 to 7,000 a job, three jobs a day. Pick ones you can finish in minutes (goblins for the Melee Tutor, logs for the Woodcutting Tutor).
 # '''Pickpocket''' between jobs: [[Man|men]] (Thieving 1) pay 3 coins and [[Farmer|farmers]] (Thieving 10) 9, and coins stack, so there are no bank trips. A success locks you for 2 ticks; a failure stuns you.
 # '''The Lumbridge Beginner diary''' ([[Lumbridge Diary (Beginner)/Quick guide|step guide]]): the [[Explorer's ring]] casts 30 Low Level Alchemy a day for free (Magic 21).
-# '''Sell what you gather''' to players, or to a shop that stocks it: a specialist shop pays 40% of value (60% at the few high-alchemy shops), then 3% of value less for each one it holds over its stock, so sell a few at a time. A general store buys anything at low alchemy for the first and less for each after.
-# '''From Magic 55''', High Level Alchemy turns what you make from your own logs and ore into 60% of its value, less a nature rune; see the [[Money making guide#Normal|money making guide]].
+# '''Sell what you gather''' <!--worlds-->to players, or to a shop that stocks it:<!--/worlds--><!--one-world-->on the [[Grand Exchange]] in north-west Varrock, where the bots pay {{World|ge_bot_bid}} of the guide price, up to {{World|ge_bot_hourly_cap}} coins' worth of each item from you an hour: {{Price|bot buys|Cowhide}} for a [[cowhide]], {{Price|bot buys|Coal}} for [[coal]], {{Price|bot buys|Yew logs}} for [[yew logs]], {{Price|bot buys|Raw lobster}} for a [[raw lobster]]. Or sell to a shop that stocks it:<!--/one-world--> a specialist shop pays 40% of value (60% at the few high-alchemy shops), then 3% of value less for each one it holds over its stock, so sell a few at a time. A general store buys anything at low alchemy for the first and less for each after.
+# '''From Magic 55''', High Level Alchemy turns what you make from your own logs and ore into 60% of its value, less a nature rune; see the [[Money making guide<!--worlds-->#Normal<!--/worlds-->|money making guide]].
 
 == Things to avoid ==
 * '''Refining downhill.''' A ball of wool ({{Price|bot buys|Ball of wool}}) is worth less than its wool, and a gold bar ({{Price|bot buys|Gold bar}}) less than its ore, at the bots: check both prices first.

@@ -1,7 +1,8 @@
-{{Academy note|Where coins come from on each world, ranked, from the engine's drop and market code and each world's live Grand Exchange. The two worlds' economies differ at the root: on Express every kill drops coins by the monster's level and the exchange's bots buy almost anything; on Normal neither is true. Prices in the tables are the asking world's live exchange figures. Starting out? See [[Beginner money making guide]].}}
-'''Where the money is''' depends on the world:
+{{Academy note|<!--worlds-->Where coins come from on each world, ranked, from the engine's drop and market code and each world's live Grand Exchange. The two worlds' economies differ at the root: on Express every kill drops coins by the monster's level and the exchange's bots buy almost anything; on Normal neither is true. Prices in the tables are the asking world's live exchange figures.<!--/worlds--><!--one-world-->Where coins come from, from the engine's drop and market code and the live Grand Exchange.<!--/one-world--> Starting out? See [[Beginner money making guide]].}}
+<!--worlds-->'''Where the money is''' depends on the world:<!--/worlds-->
+<!--one-world-->Kills drop only their 2009 tables, so early coins come from [[Jobs]] and pickpocketing; later from what you gather and make, sold to the Grand Exchange's bots, players and shops or turned to coins by High Level Alchemy; and at the top from boss and Slayer drops.<!--/one-world-->
 * '''Express''': combat. Every monster a person kills also drops a pile of coins by its combat level<ref name="kc">From the engine's kill coins: an average of 3,000 + 425 a level up to level 40, then 20,000 at 40 rising to 30,000 at 149, and 55,000 from level 150; each kill pays 50% to 150% of the average, never under 2,000. The averages below include that floor.</ref>, with no cap, on top of its drops. Selling what you gather or make to the bots stops at {{World|ge_bot_hourly_cap}} coins of each item an hour, so no skilling method comes close.
-* '''Normal''': the bots sell but never buy, and kills drop only their 2009 tables. Coins come from [[Jobs]], pickpocketing, other players, shops and High Level Alchemy.
+<!--worlds-->* '''Normal''': the bots sell but never buy, and kills drop only their 2009 tables. Coins come from [[Jobs]], pickpocketing, other players, shops and High Level Alchemy.<!--/worlds-->
 
 == Express ==
 === Ranked methods ===
@@ -40,8 +41,8 @@ An hour pays the coins a kill times the kills an hour. For scale: one kill every
 * '''Making things from bought inputs''': bars, potions, bows and the like come five to an action here and each is valued at a fifth, so every chain from the bots loses (the [[#Processing|processing]] tables show by how much). Make them for the experience.
 * '''Jobs''' pay 5,000 to 7,000 coins each, three a day: two duck kills' worth.
 
-== Normal ==
-On Normal the exchange's bots sell at 1.25 times the guide but buy nothing, and kills drop only their 2009 tables, so a method's money is what a player, a shop or alchemy pays.
+<!--worlds-->== Normal ==<!--/worlds--><!--one-world-->== Methods by tier ==<!--/one-world-->
+<!--worlds-->On Normal the exchange's bots sell at 1.25 times the guide but buy nothing, and kills<!--/worlds--><!--one-world-->The exchange's bots sell at 1.25 times the guide and buy at {{World|ge_bot_bid}} of it, up to {{World|ge_bot_hourly_cap}} coins of each item an hour. Kills<!--/one-world--> drop only their 2009 tables, so a method's money is what <!--worlds-->a player<!--/worlds--><!--one-world-->the bots, a player<!--/one-world-->, a shop or alchemy pays.
 {| class="wikitable"
 ! Tier !! Method !! Needs !! Pays !! Why it works
 |-
@@ -49,7 +50,7 @@ On Normal the exchange's bots sell at 1.25 times the guide but buy nothing, and 
 |-
 | none || Pickpocketing [[Man|men]] and [[Farmer|farmers]] || Thieving 1, 10 || 3 and 9 coins a success || coins stack, so no bank trips; a success locks you for 2 ticks
 |-
-| low || Selling what you gather || its gathering level || a player's offer, or 40% of value to a shop that stocks it (60% at the few that pay high alchemy) || a shop pays 3% of value less for each one it holds over its stock: sell a few at a time
+| low || Selling what you gather || its gathering level || <!--worlds-->a player's offer<!--/worlds--><!--one-world-->the bots' {{World|ge_bot_bid}} of the guide, a player's offer<!--/one-world-->, or 40% of value to a shop that stocks it (60% at the few that pay high alchemy) || a shop pays 3% of value less for each one it holds over its stock: sell a few at a time
 |-
 | low || Pickpocketing [[Knight of Ardougne|Knights of Ardougne]] || Thieving 55 || 50 coins a success || East Ardougne's market, beside its banks
 |-
@@ -57,14 +58,14 @@ On Normal the exchange's bots sell at 1.25 times the guide but buy nothing, and 
 |-
 | mid || High Level Alchemy on what you make || Magic 55, a [[nature rune]] a cast || 60% of the lower of the item's 2009 value and its value here, less the rune || no stock limit, and what you gathered yourself cost nothing, so bows and smithed gear from your own logs and ore alch at a profit
 |-
-| high || Boss and Slayer drops || combat || a player's offer, or alchemy || the 2009 drop tables at 2009's rates
+| high || Boss and Slayer drops || combat || <!--worlds-->a player's offer<!--/worlds--><!--one-world-->a player's or the bots' offer<!--/one-world-->, or alchemy || the 2009 drop tables at 2009's rates
 |}
 
 == How selling works ==
 {| class="wikitable"
 ! Buyer !! Pays !! Limit
 |-
-| '''The Grand Exchange's bots''' (Express) || {{World|ge_bot_bid}} of the guide price, for commodities (skilling goods, food, potions, runes, ammunition, gear up to rune) and earned gear (rare drops, dragon gear, rewards) alike || {{World|ge_bot_hourly_cap}} coins of each item from each account an hour, shop stock included, and a budget for the whole world; nothing for untradeables or an item whose guide is over 1,000,000. On Normal they buy nothing.
+| '''The Grand Exchange's bots'''<!--worlds--> (Express)<!--/worlds--> || {{World|ge_bot_bid}} of the guide price, for commodities (skilling goods, food, potions, runes, ammunition, gear up to rune) and earned gear (rare drops, dragon gear, rewards) alike || {{World|ge_bot_hourly_cap}} coins of each item from each account an hour, shop stock included, and a budget for the whole world; nothing for untradeables or an item whose guide is over 1,000,000.<!--worlds--> On Normal they buy nothing.<!--/worlds-->
 |-
 | '''Other players and residents''' || their buy offer || matched before the bots
 |-
@@ -77,7 +78,7 @@ On Normal the exchange's bots sell at 1.25 times the guide but buy nothing, and 
 To sell to the bots, offer at or under what they pay (the guide on the sell screen shows it): you are paid their price, not your offer, and what is left over meets them again each minute. Every item's guide and what the bots pay and charge are in the [[Special:Prices|price search]] and on its own page; how prices are set is on [[Grand Exchange Database]].
 
 == Gathering ==
-What a raw material fetches, by the level it needs. "Bots pay" is what the bots pay for one on Express; "A trip of 28" is a full backpack (withdraw as notes to carry a bank load to the exchange in one slot); "High alch less a rune" is High Level Alchemy's payout less a [[nature rune]]; "Bots take an hour" is how many the bots buy from one account an hour. The [[Skill training guides|training guides]] list every rock, tree and fishing spot with its nearest bank.
+What a raw material fetches, by the level it needs. "Bots pay" is what the bots pay for one<!--worlds--> on Express<!--/worlds-->; "A trip of 28" is a full backpack (withdraw as notes to carry a bank load to the exchange in one slot); "High alch less a rune" is High Level Alchemy's payout less a [[nature rune]]; "Bots take an hour" is how many the bots buy from one account an hour. The [[Skill training guides|training guides]] list every rock, tree and fishing spot with its nearest bank.
 
 === Mining ===
 {{Gathering money|Mining}}

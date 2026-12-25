@@ -12,7 +12,7 @@ import kotlin.random.Random
  * infernal ashes (plain ashes here), the frost dragon bones (dragon bones), the forgotten mage's blastbox.
  *
  * Ours, where the wiki is silent: a monster of level L drops tier L / 13 (1 to 10); its own drop one time in five (a
- * Slayer creature's unique one in eight; a forgotten warrior, ranger or mage two tries at one in two, "typically 2
+ * Slayer creature's unique one in eight, an anti-dragon shield from who drops it commonly one in five; a forgotten warrior, ranger or mage two tries at one in two, "typically 2
  * pieces"); a shared drop one time in two, food, runes and coins three times as likely as the rest.
  *
  * A kill's drops are its [Roll]s ([rolls], [bossRolls]): what falls is rolled on them, and the wiki and the client's drop
@@ -65,6 +65,9 @@ object DungeonDrops {
         "Spiritual guardian" to listOf("Protector's ward", "Guardian's ward"), "Seeker" to listOf("Seeker's charm"),
         "Nechryael" to listOf("Doomcore staff"), "Edimmu" to listOf("Blood necklace"), "Soulgazer" to listOf("Hexhunter bow"),
     )
+
+    /** Who drops an anti-dragon shield commonly (its page, 2011-07), beside the one every monster may ([MISC]). */
+    val DRAGON_SHIELD = setOf("Iron dragon", "Night spider")
 
     val FOOD = listOf("Heim crab", "Red-eye", "Dusk eel", "Giant flatfish", "Short-finned eel", "Web snipper", "Bouldabass", "Salve eel")
     val RUNES = listOf("Air rune", "Mind rune", "Water rune", "Earth rune", "Fire rune", "Body rune", "Cosmic rune", "Chaos rune", "Astral rune",
@@ -145,7 +148,7 @@ object DungeonDrops {
         return if (path.isSuccessful && !path.isMoveNear) at else core.game.world.map.Location.create(p.location)
     }
 
-    /** What a monster [name] of [level] rolls: its 100% drop, its own, its unique, and one every monster shares. */
+    /** What a monster [name] of [level] rolls: its 100% drop, its own, its unique, a shield, and one every monster shares. */
     fun rolls(name: String, level: Int): List<Roll> {
         val n = name.trim(); val t = tier(level)
         val forgotten = n.startsWith("Forgotten")
@@ -153,6 +156,7 @@ object DungeonDrops {
             ALWAYS[n]?.let { Roll(1, listOf(1 to listOf(Drop(id(it))))) },
             OWN[n]?.let { f -> Roll(if (forgotten) 2 else 5, listOf(1 to f.names(t).map { Drop(id(it), if (it.endsWith(" arrows")) 5..30 else 1..1) }), if (forgotten) 2 else 1) },
             UNIQUES[n]?.let { u -> Roll(8, listOf(1 to u.map { Drop(id(it)) })) },
+            if (n in DRAGON_SHIELD) Roll(5, listOf(1 to listOf(Drop(id("Anti-dragon shield"))))) else null,
             Roll(2, shared(t)),
         )
     }
