@@ -93,7 +93,6 @@ object FistOfGuthixBots : PopulationController("fog") {
     private val PROTECT = mapOf(FogStyle.MELEE to PrayerType.PROTECT_FROM_MELEE, FogStyle.RANGED to PrayerType.PROTECT_FROM_MISSILES, FogStyle.MAGIC to PrayerType.PROTECT_FROM_MAGIC)
     /** when a bot last went through the passage (its teleport lands a tick later) */
     private var lastJoin = -10
-    private var lastPair = -10
     /** the combat level the next profile is built around, when a bot is wanted for someone */
     private var wantLevel: Int? = null
 

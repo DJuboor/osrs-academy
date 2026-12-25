@@ -301,8 +301,6 @@ object LeagueReplays {
         if (gone.isNotEmpty()) cache.clear()
     }
 
-    /** The keep rules applied now (tests, and once at a start). */
-    internal fun sweepNow() { ready(); writer.submit { sweep(true) }.get() }
 
     // ---- scenes: a team game's or a boss fight's every player and NPC ----
 
