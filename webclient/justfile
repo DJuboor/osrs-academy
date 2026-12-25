@@ -10,8 +10,8 @@ default:
     @echo "just webclient <recipe>; a world of config.yaml in this machine's browser in one command: just webclient run"
     @just --justfile {{justfile()}} --list --unsorted --list-heading ''
 
-# target/site: level SIMPLE, ADVANCED (what players get) or FULL; debug names every function in a trace or a profile
-build level="ADVANCED" debug="":
+# target/site: level SIMPLE, ADVANCED or FULL (what players get: a tenth less work a frame); debug names every function in a trace or a profile
+build level="FULL" debug="":
     scripts/build.sh {{level}} {{debug}}
 
 # build, then serve it on 127.0.0.1:8099 with a relay to that world of config.yaml
