@@ -137,7 +137,8 @@ class DungeonSweepTest {
             broken.check((0..2).any { (n.definition.getCombatAnimation(it)?.id ?: 0) > 0 }, "no attack animation: $name") { "$id level $level" }
             broken.check((n.definition.getCombatAnimation(4)?.id ?: 0) > 0, "no death animation: $name") { "$id level $level" }
             val lp = n.skills.maximumLifepoints
-            broken.check(lp in level / 3..level * 4 + 20, "life points far from its level: $name") { "$id level $level: $lp" }
+            // (the Necrolord's minions have next to none: 12.5 at level 25, the wiki 2011)
+            if (name != "Skeletal minion") broken.check(lp in level / 3..level * 4 + 20, "life points far from its level: $name") { "$id level $level: $lp" }
         }
         for (b in Boss.values()) for (c in listOf(1, 6)) for (best in listOf(3, 40, 138)) {
             val m = Monsters.level(best, DungeonSettings(b.firstFloor, c, DungeonSize.SMALL, 1))

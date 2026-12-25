@@ -108,7 +108,7 @@ object Smuggler {
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
      * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's,
-     * Night-gazer's, the skeletal trio's, the Gravecreeper's and the runebound behemoth's in his words (the wiki's transcripts); no capture holds the others'.
+     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's and the runebound behemoth's in his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -154,6 +154,7 @@ object Smuggler {
                 "As he gets closer to death, he'll call on the deceased and choose graves around him. If you don't bless these chosen graves before he rises again, they'll explode and damage anyone near them."
             Boss.RUNEBOUND_BEHEMOTH -> "The runebound behemoth is a beast enhanced by mages. " +
                 "It is still tied to the locations that bind it, so operate one class of pillar to remove its defences for a while."
+            Boss.NECROLORD -> "Necrolords weave rotten flesh and bone into armour and weaponry; a meaty shield keeps swords at bay, a bony sword makes rangers pay."
             else -> null
         }
     }

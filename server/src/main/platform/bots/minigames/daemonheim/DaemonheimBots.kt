@@ -341,10 +341,10 @@ object DaemonheimBots : PopulationController("dg") {
     /** The monster to fight in [room]: the one [person] fights or that fights them, then the party's, then the most hurt and nearest. */
     private fun foe(d: Dungeon, room: Int, person: Player, archer: Boolean): NPC? {
         val boss = d.bossMonster?.takeIf { it.room == room }
-        // the Necrolord stands behind a barrier: only a bow reaches him, and a blade has the dead he raises
+        // the Necrolord stands behind a barrier: only a bow reaches him, not past the dead he raises, and a blade has those
         val lord = boss?.fight as? Necrolord
         val trio = (boss?.fight as? TrioMember)?.trio.orEmpty()
-        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { lord == null || archer }) }) + lord?.minions.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
+        val here = (d.guards[room].orEmpty() + (trio.ifEmpty { listOfNotNull(boss?.takeIf { lord == null || archer && !lord.shielded(person) }) }) + lord?.minions.orEmpty()).filter { it.isActive && it.skills.lifepoints > 0 }
         if (here.isEmpty()) return null
         return here.minByOrNull { n ->
             val at = n.properties.combatPulse.getVictim()

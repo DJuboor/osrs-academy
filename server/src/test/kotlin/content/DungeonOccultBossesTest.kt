@@ -696,17 +696,235 @@ class DungeonOccultBossesTest {
         assertEquals(listOf(150, 174, 209), levels, "an Occult floor's levels, to its most ($top)")
     }
 
-    @Test fun the_necrolord_binds_and_raises_a_minion_a_player() = withBoss(Boss.NECROLORD, "necro") { p, _, f ->
-        val n = f as Necrolord
-        n.blast(p, true)
-        TestUtils.advanceTicks(3, false)
-        assertTrue(hasTimerActive<Frozen>(p), "bound")
-        n.raise()
-        TestUtils.advanceTicks(3, false)
-        assertEquals(1, n.minions.size)
-        assertEquals("Skeletal minion", n.minions[0].name)
-        n.died()
-        assertTrue(n.minions.isEmpty())
+    private fun withLord(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, Necrolord) -> Unit) =
+        fought(Boss.NECROLORD, "necro$tag", mates, turns) { ps, d, f -> body(ps, d, f as Necrolord) }
+    private fun dealt(p: Player, n: core.game.node.entity.npc.NPC) = p.impactHandler.npcImpactLog[n] ?: 0
+    /** At his place by the hands, and at nobody. */
+    private fun Necrolord.quiet(d: Dungeon, p: Player) {
+        put(p to d.at(7, 3)); (0..30).first { TestUtils.advanceTicks(1, false); posted }
+        npc.isAggressive = false; npc.properties.isRetaliating = false; stopFighting(); TestUtils.advanceTicks(6, false)
+        minions.toList().forEach { it.finalizeDeath(p) }; TestUtils.advanceTicks(1, false)
+    }
+    private fun bow(p: Player) { p.equipment.replace(core.game.node.item.Item(861), 3); p.equipment.replace(core.game.node.item.Item(892, 10_000), 13); p.properties.updateDefenceAnimation() }
+    private fun DungeonMonster.still() { isAggressive = false; isWalks = false; isNeverWalks = true; walkingQueue.reset(); properties.combatPulse.stop(); properties.isRetaliating = false }
+
+    @Test fun the_necrolord_waits_at_the_far_side_and_comes_up_to_the_hands_for_good() {
+        for (turn in 0..3) withLord("walk$turn", turns = turn) { ps, d, n ->
+            val p = ps[0]; val seen = HashSet<core.game.world.map.Location>()
+            repeat(60) { TestUtils.advanceTicks(1, false); seen += n.npc.location }
+            assertFalse(n.posted, "nobody is in yet"); assertTrue(seen.size > 1, "he walks about")
+            val hands = Necrolord.POSTS.map { (x, y) -> d.at(x, y) }
+            put(p to d.at(4, 4))
+            val took = (1..20).first { TestUtils.advanceTicks(1, false); n.posted }
+            val at = n.npc.location
+            println("necro walk turn $turn: $took ticks to $at of ${seen.size} tiles seen")
+            assertTrue(at in hands, "$at is by the hands")
+            assertEquals(hands.minOf { it.getDistance(p.location) }, at.getDistance(p.location), 1.5, "before who came in")
+            for (x in listOf(12 to 1, 3 to 7, 7 to 8, 11 to 9)) { put(p to d.at(x.first, x.second)); repeat(15) { feed(p); TestUtils.advanceTicks(1, false); assertEquals(at, n.npc.location, "he stays") } }
+        }
+    }
+
+    @Test fun the_necrolord_attacks_every_five_ticks_now_and_then_one_off_and_does_each_of_his_spells() = withLord("rate") { ps, d, n ->
+        val p = ps[0]; put(p to d.at(7, 3)); val ticks = 4000
+        var acts = 0; var last = -1; val gaps = HashMap<Int, Int>(); var most = 0
+        for (now in 0 until ticks) {
+            feed(p); if (p.location != d.at(7, 3)) p.properties.teleportLocation = d.at(7, 3)
+            n.minions.toList().forEach { it.finalizeDeath(p) }
+            TestUtils.advanceTicks(1, false)
+            most = maxOf(most, n.minions.size)
+            n.cast.values.sum().let { if (it > acts) { assertEquals(acts + 1, it); if (last >= 0) gaps.merge(now - last, 1, Int::plus); last = now; acts = it } }
+        }
+        println("necro rate: ${n.cast} raised ${n.raised} gaps $gaps dealt ${dealt(p, n.npc)} at ${n.npc.definition.combatLevel}")
+        val all = gaps.values.sum()
+        assertEquals(setOf(4, 5, 6), gaps.keys)
+        assertTrue(gaps.getValue(5) in all * 65 / 100..all * 85 / 100, "$gaps"); assertTrue(minOf(gaps.getValue(4), gaps.getValue(6)) > all / 16, "$gaps")
+        assertEquals(.5, n.cast.getValue(Necrolord.Spell.WAVE) / acts.toDouble(), .08)
+        for (s in listOf(Necrolord.Spell.BIND, Necrolord.Spell.WEARY)) assertEquals(.25, n.cast.getValue(s) / acts.toDouble(), .07, "$s")
+        assertEquals(.1, n.raised / acts.toDouble(), .05); assertEquals(1, most, "one for a party of one")
+    }
+
+    @Test fun protect_from_magic_stops_the_necrolord_s_wave_and_neither_of_the_others() = withLord("prays") { ps, d, n ->
+        val p = ps[0]; put(p to d.at(7, 3)); n.quiet(d, p); n.npc.isAggressive = true
+        val by = HashMap<Necrolord.Spell, ArrayList<Int>>(); var had = HashMap(n.cast); var spell: Necrolord.Spell? = null; var sum = dealt(p, n.npc)
+        repeat(4000) {
+            feed(p); if (PrayerType.PROTECT_FROM_MAGIC !in p.prayer.active) p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+            n.minions.toList().forEach { it.finalizeDeath(p) }
+            TestUtils.advanceTicks(1, false)
+            dealt(p, n.npc).let { if (it > sum) by.getOrPut(spell!!) { ArrayList() } += it - sum; sum = it }
+            Necrolord.Spell.values().firstOrNull { (n.cast[it] ?: 0) > (had[it] ?: 0) }?.let { spell = it; had = HashMap(n.cast) }
+        }
+        println("necro prays: most ${n.most} " + by.mapValues { (_, l) -> "${l.size}x ${l.min()}-${l.max()}" })
+        assertFalse(Necrolord.Spell.WAVE in by, "the wave is stopped whole")
+        for (s in listOf(Necrolord.Spell.BIND, Necrolord.Spell.WEARY)) { assertTrue(by.getValue(s).size > 120, "$s"); assertEquals(1 to n.most, by.getValue(s).let { it.min() to it.max() }, "$s") }
+    }
+
+    @Test fun the_necrolord_s_wave_hurts_up_to_his_most_without_prayer() = withLord("wave") { ps, d, n ->
+        val p = ps[0]; put(p to d.at(7, 3)); n.quiet(d, p); n.npc.isAggressive = true
+        var worst = 0; var sum = dealt(p, n.npc)
+        repeat(3000) { feed(p); n.minions.toList().forEach { it.finalizeDeath(p) }; TestUtils.advanceTicks(1, false); dealt(p, n.npc).let { worst = maxOf(worst, it - sum); sum = it } }
+        println("necro wave: worst $worst of ${n.most}")
+        assertEquals(n.most, worst)
+    }
+
+    @Test fun the_necrolord_s_bind_and_weary_blast_hit_the_nine_tiles_they_were_aimed_at_and_who_moves_off_feels_nothing() = withLord("spot", mates = 2) { ps, d, n ->
+        val (p, q, r) = ps; n.quiet(d, p)
+        for (bind in listOf(true, false)) for (moves in listOf(false, true)) {
+            put(p to d.at(7, 4), q to d.at(8, 5), r to d.at(9, 4))
+            for (x in ps) { feed(x); x.timers.removeTimer<Frozen>(); x.timers.removeTimer<core.game.system.timer.impl.FrozenImmunity>(); x.settings.runEnergy = 80.0; x.prayer.reset(); assertTrue(x.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)) }
+            val had = ps.map { dealt(it, n.npc) }
+            n.blast(p, bind)
+            if (moves) put(p to d.at(4, 2))
+            var land = 0
+            val took = (1..8).firstOrNull { TestUtils.advanceTicks(1, false); land = it; dealt(q, n.npc) > had[1] }
+            val now = ps.mapIndexed { i, x -> dealt(x, n.npc) - had[i] }
+            println("necro spot bind=$bind moves=$moves: lands after $land, hits $now energy ${ps.map { it.settings.runEnergy }}")
+            assertNotNull(took); assertEquals(!moves, now[0] > 0); assertTrue(now[1] in 1..n.most); assertEquals(0, now[2], "two squares off")
+            for ((x, felt) in listOf(p to !moves, q to true, r to false)) {
+                assertEquals(bind && felt, hasTimerActive<Frozen>(x))
+                assertEquals(!bind && felt, x.settings.runEnergy < 60, "${x.settings.runEnergy}")
+            }
+        }
+        // held eight ticks, then free
+        put(p to d.at(7, 4)); p.timers.removeTimer<core.game.system.timer.impl.FrozenImmunity>(); n.blast(p, true)
+        while (!hasTimerActive<Frozen>(p)) TestUtils.advanceTicks(1, false)
+        val held = (1..20).first { TestUtils.advanceTicks(1, false); !hasTimerActive<Frozen>(p) }
+        println("necro spot: held $held ticks"); assertEquals(Necrolord.HOLD.toDouble(), held.toDouble(), 1.0)
+    }
+
+    @Test fun the_necrolord_raises_a_minion_a_player_of_his_own_step_on_their_side_and_again_while_they_live() {
+        for (mates in listOf(0, 2)) for (turn in if (mates == 0) 0..3 else 0..0) withLord("raise$mates$turn", mates, turn) { ps, d, n ->
+            n.quiet(d, ps[0])
+            repeat(30) { set ->
+                n.raise(); repeat(3) { TestUtils.advanceTicks(1, false) }
+                val before = n.minions.size
+                (1..3).firstOrNull { TestUtils.advanceTicks(1, false); n.minions.size > before }
+                assertEquals(before + ps.size, n.minions.size, "set $set")
+                val new = n.minions.takeLast(ps.size)
+                assertEquals(new.size, new.map { it.location }.distinct().size)
+                for (m in new) {
+                    m.still()
+                    assertEquals("Skeletal minion", m.name.trim())
+                    assertEquals(Dg.id634(n.npc.id)!! - Necrolord.FIRST, Dg.id634(m.id)!! - Necrolord.Minion.FIRST, "his own step")
+                    assertTrue((2..13).any { x -> (1..8).any { y -> d.at(x, y) == m.location } }, "on their side: ${m.location}")
+                }
+                if (set % 3 == 2) { n.minions.toList().forEach { it.finalizeDeath(ps[0]) }; TestUtils.advanceTicks(1, false) }
+            }
+            assertTrue((0..15).none { x -> (1..8).any { y -> RegionManager.getClippingFlag(d.at(x, y)) == 0x100 } }, "their tiles are open again")
+        }
+    }
+
+    @Test fun a_minion_is_fast_goes_through_prayer_in_part_and_gives_no_experience() = withLord("minion") { ps, d, n ->
+        val p = ps[0]; n.quiet(d, p); put(p to d.at(7, 3))
+        n.raise(); repeat(5) { TestUtils.advanceTicks(1, false) }
+        val m = n.minions.single(); val hits = ArrayList<Int>(); var sum = dealt(p, m); var last = -1; val gaps = HashMap<Int, Int>()
+        for (pray in listOf(false, true)) {
+            if (pray) { feed(p); p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); repeat(4) { TestUtils.advanceTicks(1, false) }; sum = dealt(p, m); last = -1 } // a swing begun before it
+            hits.clear()
+            repeat(1500) { t ->
+                feed(p); if (pray && p.prayer.active.isEmpty()) p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+                TestUtils.advanceTicks(1, false)
+                dealt(p, m).let { if (it > sum) { hits += it - sum; if (last >= 0) gaps.merge(t - last, 1, Int::plus); last = t }; sum = it }
+            }
+            println("necro minion pray=$pray: ${hits.size} hits to ${hits.max()} gaps ${gaps.toSortedMap().entries.take(5)} at level ${m.definition.combatLevel}")
+            assertTrue(hits.size > 300, "very accurate"); assertEquals(3, gaps.keys.min())
+            assertTrue(gaps.keys.all { it % 3 == 0 }, "$gaps")
+            val full = MOST_MINION[Dg.id634(m.id)!! - Necrolord.Minion.FIRST]
+            assertEquals(if (pray) (full * .6).toInt() else full, hits.max(), "of $full")
+        }
+        p.prayer.reset(); m.still()
+        fun xp() = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.HITPOINTS, Skills.RANGE).map { p.skills.getExperience(it) }
+        for (bowed in listOf(false, true)) {
+            if (bowed) bow(p) else p.equipment.clear()
+            for (s in 0..6) p.skills.setStaticLevel(s, 90)
+            n.minions.toList().forEach { it.finalizeDeath(p) }
+            n.raise(); repeat(5) { TestUtils.advanceTicks(1, false) }
+            val foe = n.minions.single(); foe.still(); val had = xp()
+            val took = (1..300).firstOrNull { feed(p); if (p.properties.combatPulse.getVictim() !== foe) p.attack(foe); TestUtils.advanceTicks(1, false); foe !in n.minions }
+            println("necro minion xp bow=$bowed: dead in $took ticks")
+            assertNotNull(took); assertEquals(had, xp(), "no experience")
+        }
+    }
+    /** 113, 147 and 181 of the old life points at his first three steps (the wiki, 2011), 34 a step on. */
+    private val MOST_MINION = (0..14).map { (113 + 34 * it) / 10 }
+
+    @Test fun a_minion_in_the_way_stops_walkers_and_arrows() = withLord("way") { ps, d, n ->
+        val p = ps[0]; n.quiet(d, p); bow(p); val at = n.npc.location
+        val (hx, hy) = Necrolord.POSTS.first { (x, y) -> d.at(x, y) == at }
+        put(p to d.at(hx, 3))
+        assertTrue(n.npc.isAttackable(p, CombatStyle.RANGE, false))
+        n.raise(); repeat(5) { TestUtils.advanceTicks(1, false) }
+        val m = n.minions.single(); m.still()
+        m.properties.teleportLocation = d.at(hx, 5); repeat(2) { TestUtils.advanceTicks(1, false) }
+        assertEquals(d.at(hx, 5), m.location)
+        assertTrue(n.shielded(p)); assertFalse(n.npc.isAttackable(p, CombatStyle.RANGE, false), "behind it")
+        val lp = n.npc.skills.lifepoints; p.attack(n.npc); repeat(12) { feed(p); TestUtils.advanceTicks(1, false) }
+        assertEquals(lp, n.npc.skills.lifepoints)
+        fun route(to: core.game.world.map.Location) = core.game.world.map.path.Pathfinder.find(p, to, false, core.game.world.map.path.Pathfinder.SMART)
+        fun walk(to: core.game.world.map.Location): Set<core.game.world.map.Location> {
+            put(p to d.at(hx, 3)); route(to).walk(p); val on = HashSet<core.game.world.map.Location>()
+            repeat(12) { feed(p); TestUtils.advanceTicks(1, false); on += p.location }; return on
+        }
+        assertFalse(m.location in walk(m.location), "nobody walks on to it")
+        walk(d.at(hx, 7)).let { assertFalse(m.location in it); assertTrue(d.at(hx, 7) in it, "round it, not through: $it") }
+        put(p to d.at(hx, 6)); assertFalse(n.shielded(p), "past it"); assertTrue(n.npc.isAttackable(p, CombatStyle.RANGE, false))
+        put(p to d.at(hx, 3)); m.finalizeDeath(p); repeat(2) { TestUtils.advanceTicks(1, false) }
+        assertFalse(n.shielded(p)); assertEquals(0, RegionManager.getClippingFlag(d.at(hx, 5)), "open again")
+        p.attack(n.npc); repeat(60) { feed(p); TestUtils.advanceTicks(1, false) }
+        assertTrue(n.npc.skills.lifepoints < lp, "arrows reach him over the hands")
+    }
+
+    @Test fun minions_crumble_half_a_minute_after_the_room_empties_and_not_before() = withLord("gone") { ps, d, n ->
+        val p = ps[0]; n.quiet(d, p)
+        n.raise(); repeat(5) { TestUtils.advanceTicks(1, false) }; n.minions.forEach { it.still() }
+        repeat(200) { feed(p); TestUtils.advanceTicks(1, false) }
+        assertEquals(1, n.minions.size, "idle, but not alone")
+        val out = d.map.tile(d.layout.start, 8, 8)
+        put(p to out); repeat(40) { TestUtils.advanceTicks(1, false) }; assertEquals(1, n.minions.size)
+        put(p to d.at(7, 3)); put(p to out); val took = (1..80).first { TestUtils.advanceTicks(1, false); n.minions.isEmpty() }
+        println("necro gone after $took"); assertEquals(Necrolord.CRUMBLE.toDouble(), took.toDouble(), 2.0)
+        put(p to d.at(7, 3)); n.raise(); repeat(5) { TestUtils.advanceTicks(1, false) }; val m = n.minions.single()
+        n.npc.finalizeDeath(p); repeat(8) { TestUtils.advanceTicks(1, false) }
+        assertTrue(n.minions.isEmpty()); assertFalse(m.isActive && m.skills.lifepoints > 0, "they die with him")
+    }
+
+    @Test fun the_necrolord_s_numbers_are_the_old_game_s() {
+        assertEquals(listOf(8, 11, 30, 32), listOf(1, 2, 11, 12).map { Necrolord.MOST[it] }) // 76, 107, 299 and 316 of the old life points
+        assertEquals(Necrolord.MOST.sorted(), Necrolord.MOST); assertEquals(15, Necrolord.MOST.size)
+        fun row(id: Int) = core.cache.def.impl.NPCDefinition.forId(Dg.npc634(id)).handlers
+        for (i in 0..14) {
+            val lord = row(Necrolord.FIRST + i); val m = row(Necrolord.Minion.FIRST + i)
+            assertEquals(249 + 101 * i, lord["lifepoints"]); assertEquals(5, lord["attack_speed"]); assertNull(lord["spell_id"])
+            assertEquals(12.5 + 2.5 * i, (m["lifepoints"] as Int).toDouble(), .5); assertEquals(3, m["attack_speed"]); assertEquals(true, m["poison_immune"])
+        }
+        val top = Monsters.level(Int.MAX_VALUE, DungeonSettings(47, 6, DungeonSize.MEDIUM, Floors.MAX_PARTY)) * 3 / 2
+        val levels = (1..top).map { core.cache.def.impl.NPCDefinition.forId(Monsters.pick("Necrolord", it)!!).combatLevel }.distinct()
+        println("necro levels $levels"); assertEquals(listOf(77, 108, 141, 169, 202), levels, "an Occult floor's levels, to its most ($top)")
+        for (id in listOf(14209, 13433, 13434, 13442)) assertTrue(core.cache.def.impl.AnimationDefinition.forId(Bosses.anim(id).id).duration > 0, "$id")
+    }
+
+    @Test fun the_smuggler_tells_what_the_necrolord_s_dead_are_for() = withLord("words") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.contains("a bony sword makes rangers pay")) }
+
+    /** Fought to the end with bows, by parties of one to three, whoever is shut off from him killing the dead. */
+    @Test fun the_necrolord_falls_to_archers_and_drops_once() {
+        val chaps = (0..10).map { DungeonDrops.id(DungeonDrops.BOSS.getValue("Necrolord")(it)) }.toSet()
+        for (round in 0 until 9) withLord("kill$round", mates = round % 3, turns = if (round < 4) round else null) { ps, d, n ->
+            val lp = n.npc.skills.maximumLifepoints; var ticks = 0; var idle = 0; var worst = 0; var acts = 0
+            ps.forEachIndexed { i, p -> bow(p); p.properties.teleportLocation = d.at(6 + i, 3) }
+            while (!d.cleared && ticks++ < 6000) {
+                for (p in ps) {
+                    feed(p)
+                    val foe = if (!n.shielded(p)) n.npc else n.minions.filter { it.isActive && it.skills.lifepoints > 0 }.minByOrNull { it.location.getDistance(p.location) } ?: n.npc
+                    if (p.properties.combatPulse.getVictim() !== foe) p.attack(foe)
+                }
+                TestUtils.advanceTicks(1, false)
+                n.cast.values.sum().let { idle = if (it > acts || !n.posted) 0 else idle + 1; acts = it }; if (!d.cleared) worst = maxOf(worst, idle)
+            }
+            println("necro kill $round: ${ps.size} archers, $lp life points in $ticks ticks, ${n.cast} raised ${n.raised}, longest pause $worst")
+            assertTrue(d.cleared); assertTrue(worst < 12, "he never stops: $worst")
+            repeat(5) { TestUtils.advanceTicks(1, false) }
+            assertTrue(n.minions.isEmpty())
+            assertEquals(1, core.game.node.item.GroundItemManager.getItems().filter { it.id in chaps && d.map.roomAt(it.location) == d.layout.boss }.size, "one pair of chaps")
+        }
     }
 
     @Test fun flesh_spoiler_bursts_into_his_eye_and_five_spawn() = withBoss(Boss.FLESH_SPOILER_HAASGHENAHK, "flesh") { p, _, f ->

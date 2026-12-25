@@ -19,12 +19,14 @@ import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.system.timer.impl.FrozenImmunity
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import org.rs09.consts.Sounds
+import java.util.EnumMap
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -440,64 +442,224 @@ class Gravecreeper(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Necrolord (wiki): stands behind a barrier, so magic and ranged; casts in magic, binds whoever stands where his bind
- * lands, wearies them ("You feel weary.", their run energy halved) and raises skeletal minions, one for each player;
- * they fall back to dust when nobody fights him for a while. The fan server's: his blast two times in four, the bind
- * (8 ticks) or the weary blast otherwise, on the 3 by 3 round where the target stood; minions one swing in ten, put
- * back after 50 ticks out of combat. Ours: the bind or the weary blast and the minions every 10 to 16 ticks he fights.
+ * The Necrolord, by the wiki's pages of 2010 to 2012, Tip.It's and RSBandB's guides, players' shots of those years, Jagex's
+ * Smuggler and Jagex's own files (the package's README has each source). A mage behind a row of dead hands across his room, over
+ * which only magic and arrows go. He walks about at the far side till someone comes in, then up to the hands before them, and
+ * stays there. An attack every five ticks, now and then a tick sooner or later ("to thwart prayer flashing"): Earth Wave at one
+ * player, which Protect from Magic stops whole, or, at the spot a player stands on, an Entangle that holds or a curse like
+ * Vulnerability that halves run energy ("You feel weary."). Those two hurt everyone within a square of the spot, through prayer;
+ * whoever is away by the time they land feels nothing.
+ *
+ * Again and again he throws a purple ball a player on to the floor on their side, and a skeletal minion, of the same step of
+ * fifteen as he is, stands up from each: see [Minion]. They stay till they are killed, he dies, or the room has stood empty for 30 seconds.
+ * He says nothing.
+ *
+ * A fan server's, as no other source has numbers: one attack in ten brings minions too, two in four are Earth Wave and one each of
+ * the others, the bind holds eight ticks. Ours: one attack in [IRREGULAR] is off by a tick; how long the two take to land; that his
+ * spells pass over his minions.
  */
 class Necrolord(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14209), Bosses.gfx(2716), Bosses.gfx(2726), Bosses.shot(2721)))
+    enum class Spell { WAVE, BIND, WEARY }
+    /** How often he has done each. */
+    val cast = EnumMap<Spell, Int>(Spell::class.java)
+    /** How often he has raised minions, a set a time. */
+    var raised = 0; private set
     val minions = ArrayList<DungeonMonster>()
-    private var idle = 0
+    /** The most any of his spells does. */
+    val most = MOST[OccultBosses.step(npc.id, FIRST)]
+    /** Whether he has come up to the hands. */
+    var posted = false; private set
+    private var post: Location? = null
+    private var postBy = 0
+    /** Since when nobody has been in the room. */
+    private var emptySince = -1
+    /** Where each minion bars the way, as the map has it. */
+    private val barred = HashMap<DungeonMonster, Location>()
+    /** What is still to land, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
 
-    override fun spawned() { npc.isWalks = false; npc.setNeverWalks(true) }
+    override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14209), Bosses.gfx(2716),
+        Graphics(Dg.spot(2726), 60), Projectile.create(null as Entity?, null, Dg.spot(2721), 40, 36, 51, 35))) {
+        /** From his place, at anyone in his room no wall hides. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (posted && dungeon.map.roomAt(victim.location) == npc.room && isProjectileClipped(entity, victim, false)) isAttackable(entity, victim)
+            else InteractionType.NO_INTERACT
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            npc.properties.attackSpeed = if (RandomFunction.random(IRREGULAR) == 0) listOf(TICKS - 1, TICKS + 1).random() else TICKS
+            if (RandomFunction.random(RAISE_IN) == 0) raise()
+            val spell = listOf(Spell.WAVE, Spell.WAVE, Spell.BIND, Spell.WEARY).random()
+            cast.merge(spell, 1, Int::plus)
+            if (spell == Spell.WAVE || victim !is Player) return super.swing(entity, victim, state)
+            blast(victim, spell == Spell.BIND)
+            npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+            npc.properties.combatPulse.setCombatFlags(victim)
+            return -1 // in a swing's place
+        }
+
+        // Earth Blast's sounds, not Earth Wave's (the wiki, 2011)
+        override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+            super.visualize(entity, victim, state)
+            playGlobalAudio(entity.location, Sounds.EARTHBLAST_CAST_AND_FIRE_128)
+        }
+        override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.visualizeImpact(entity, victim, state)
+            if (victim != null) playGlobalAudio(victim.location, Sounds.EARTHBLAST_HIT_129)
+        }
+    }
+
+    override fun spawned() { npc.aggressiveHandler?.radius = 16 } // the whole room
+
+    /** Not over the head of a minion that stands between. */
+    override fun attackable(by: Entity, message: Boolean): Boolean = !shielded(by)
+
+    /** Whether a minion stands on the line from [by] to him, as a shot flies. */
+    fun shielded(by: Entity): Boolean {
+        val standing = minions.filter { it !== by && it.isActive && it.skills.lifepoints > 0 }
+        if (standing.isEmpty()) return false
+        var at = by.location; val to = npc.location
+        while (true) {
+            at = at.transform((to.x - at.x).sign, (to.y - at.y).sign, 0)
+            if (at == to) return false
+            if (standing.any { it.location == at }) return true
+        }
+    }
 
     override fun tick(): Boolean {
+        val now = getWorldTicks()
+        val lands = due.filter { now >= it.first }
+        due.removeAll(lands)
+        lands.forEach { it.second() }
         minions.removeIf { !it.isActive || it.skills.lifepoints <= 0 }
-        if (!npc.inCombat() && minions.isNotEmpty()) { if (++idle >= 50) { minions.forEach { poofClear(it) }; minions.clear(); idle = 0 } } else idle = 0
-        if (!specialDue(10..16)) return false
-        val t = target() ?: return false
-        when (RandomFunction.random(3)) {
-            0 -> raise()
-            else -> blast(t, RandomFunction.random(2) == 0)
-        }
-        return false
+        bar()
+        if (party().isNotEmpty()) emptySince = -1
+        else if (emptySince < 0) emptySince = now
+        else if (now - emptySince >= CRUMBLE) crumble()
+        return !posted && comeUp(now)
     }
 
-    /** The bind ([bind]) or the weary blast at where [t] stands. */
+    /** Up to the hands, once someone is in: true while he walks. */
+    private fun comeUp(now: Int): Boolean {
+        val to = post ?: run {
+            val p = party().minByOrNull { it.location.getDistance(npc.location) } ?: return false
+            npc.isWalks = false; npc.isNeverWalks = true
+            postBy = now + WALKS
+            POSTS.map { (x, y) -> dungeon.map.tile(npc.room, x, y) }.minByOrNull { it.getDistance(p.location) }!!.also { post = it }
+        }
+        if (npc.location == to || now >= postBy) {
+            posted = true
+            npc.walkingQueue.reset()
+            npc.locks.lockMovement(STAYS)
+            return false
+        }
+        stopFighting()
+        if (!npc.walkingQueue.isMoving) forceWalk(npc, to, "smart")
+        return true
+    }
+
+    /** The bind ([bind]) or the weary blast, at where [t] stands. */
     fun blast(t: Player, bind: Boolean) {
         val at = t.location
-        animate(npc, Animation(if (bind) 710 else 729)); npc.graphics(Graphics(if (bind) 177 else 167, 65))
-        Projectile.create(npc.location, at, if (bind) 178 else 168, 40, 18, 55, 70, 5, 0).send()
-        runTask(npc, 2) {
+        animate(npc, Animation(if (bind) 710 else 729)); npc.graphics(Graphics(if (bind) 177 else 167, 96))
+        playGlobalAudio(npc.location, if (bind) Sounds.ENTANGLE_CAST_AND_FIRE_151 else Sounds.VULNERABILITY_CAST_AND_FIRE_3009)
+        val arrives = 70 + 5 * npc.location.getDistance(at).toInt()
+        Projectile.create(npc.location, at, if (bind) 178 else 168, 40, 18, 70, arrives, 5, 0).send()
+        after(ceil(arrives / 30.0).toInt()) {
             for (p in party()) if (AbandonedBosses.near(p.location, at, 1)) {
                 p.graphics(Graphics(if (bind) 179 else 169, 60))
-                if (bind) { if (!hasTimerActive<Frozen>(p)) registerTimer(p, spawnTimer<Frozen>(8, true)); continue }
-                sendMessage(p, "You feel weary.")
-                p.settings.updateRunEnergy(p.settings.runEnergy / 2)
-                p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.MAGIC, p)), HitsplatType.NORMAL)
+                playGlobalAudio(p.location, if (bind) Sounds.ENTANGLE_HIT_153 else Sounds.VULNERABILITY_IMPACT_3008)
+                if (!bind) {
+                    sendMessage(p, "You feel weary.")
+                    p.settings.updateRunEnergy(p.settings.runEnergy / 2)
+                } else if (!hasTimerActive<Frozen>(p) && !hasTimerActive<FrozenImmunity>(p)) {
+                    registerTimer(p, spawnTimer<Frozen>(HOLD, true, false))
+                    p.walkingQueue.reset()
+                }
+                p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
             }
         }
     }
 
-    /** A skeletal minion for each player, by the room's west or east side (the fan server's tiles). */
+    /** A skeletal minion a player, about the floor on their side, clear of the hands. */
     fun raise() {
-        val tiles = (0 until dungeon.partySize).mapNotNull {
-            val near = dungeon.map.tile(npc.room, if (RandomFunction.random(2) == 0) 5 else 10, 5)
-            FurnishedBosses.free(this).filter { AbandonedBosses.near(it, near, 4) }.randomOrNull()
-        }
-        for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2590), 65, 0, 30, 60, 16, 0).send()
-        runTask(npc, 2) {
-            val id = Monsters.pick("Skeletal minion", dungeon.monsterLevel) ?: return@runTask
+        raised++
+        val taken = dungeon.players.map { it.location }
+        val tiles = (2..13).flatMap { x -> (1..7).map { y -> dungeon.map.tile(npc.room, x, y) } }
+            .filter { it !in taken && RegionManager.getClippingFlag(it) == 0 }.shuffled().take(dungeon.players.size)
+        after(2) { for (l in tiles) Projectile.create(npc.location, l, Dg.spot(2590), 65, 0, 0, 55, 16, 0).send() }
+        after(4) {
             for (l in tiles) {
                 sendGraphics(Bosses.gfx(2399), l)
-                minions += DungeonMonster(id, l, dungeon, npc.room).also { it.init(); target()?.let { t -> it.attack(t) } }
+                val m = DungeonMonster(Dg.npc634(Minion.FIRST + OccultBosses.step(npc.id, FIRST)), l, dungeon, npc.room)
+                m.summoned = true
+                m.fight = Minion(m)
+                m.init()
+                minions += m
             }
+            bar()
         }
     }
 
-    override fun died() { minions.filter { it.isActive }.forEach { poofClear(it) }; minions.clear() }
+    /** Nobody walks through a minion, nor another minion: the map has each one's tile shut. */
+    private fun bar() {
+        for ((m, l) in barred.entries.toList()) if (m !in minions || m.location != l) {
+            RegionManager.removeClippingFlag(l, false, SHUT)
+            barred.remove(m)
+        }
+        for (m in minions) if (m !in barred && m.location !in barred.values) {
+            RegionManager.addClippingFlag(m.location, false, SHUT)
+            barred[m] = m.location
+        }
+    }
+
+    private fun crumble() {
+        minions.filter { it.isActive && it.skills.lifepoints > 0 }.forEach { it.startDeath(null) }
+        minions.clear()
+        bar()
+    }
+
+    override fun died() { due.clear(); crumble() }
+
+    /**
+     * A skeleton he has raised (the wiki, 2010 to 2012): quick, accurate and hard of hit, with next to no life points or defence. It wanders
+     * till someone is near, then keeps to them; it hits partly through Protect from Melee, bars the way and shots, gives no combat experience
+     * and drops nothing. Ours: how near. The fan server's: six tenths of a hit through prayer.
+     */
+    class Minion(npc: DungeonMonster) : BossFight(npc) {
+        init { npc.behavior = object : NPCBehavior() { override fun getXpMultiplier(self: NPC, attacker: Entity) = 0.0 } }
+        override fun spawned() { npc.aggressiveHandler?.radius = NOTICE; npc.setWalkRadius(14) }
+        /** The core has a behaviour's experience for all but spells: those have it here. */
+        override fun hit(state: BattleState) { if (state.style == CombatStyle.MAGIC && state.spell != null) CombatSwingHandler.EXPERIENCE_MOD = 0.0 }
+        override fun formatHit(state: BattleState, hit: Double): Double = WarpedBosses.through(state, hit, CombatStyle.MELEE, 0.6)
+        companion object {
+            const val FIRST = 11722
+            const val NOTICE = 7
+        }
+    }
+
+    companion object {
+        const val FIRST = 11737
+        const val TICKS = 5
+        const val IRREGULAR = 4
+        const val RAISE_IN = 10
+        const val HOLD = 8
+        /** 30 seconds (the wiki, 2011-05). */
+        const val CRUMBLE = 50
+        private const val WALKS = 15
+        private const val STAYS = 1_000_000
+        private const val SHUT = 0x100
+        /** The tiles on his side against the hands, west to east (601's map: the hands run across at rows 9 to 11). */
+        val POSTS = listOf(3 to 11, 4 to 11, 5 to 10, 6 to 10, 7 to 10, 8 to 10, 9 to 11, 10 to 11, 11 to 12, 12 to 12)
+        /**
+         * His most by level step: 76, 107, 299 and 316 of the old life points at the second, third, twelfth and thirteenth (the wiki, 2011, two by
+         * Monster Examine). The others from the old game's own rules, which give those four to the point: a Magic level out of
+         * his combat level less his life points' share, then the most a spell does by it and his bonus in Jagex's files (parameter 965).
+         */
+        val MOST = listOf(5, 8, 11, 12, 15, 19, 21, 23, 25, 27, 28, 30, 32, 33, 35)
+    }
 }
 
 /**
