@@ -187,6 +187,35 @@ class PassageTest {
         p.properties.combatPulse.attack(NPC.create(1, p.location.transform(1, 0, 0)).also { it.init(); npcs += it }); assertEquals("a fight", why())
     }
 
+    @Test fun aFamiliarGoesAlongAndKeepsNobodyWaiting() {
+        val p = player("pass_familiar")
+        p.skills.setStaticLevel(Skills.SUMMONING, 99); p.skills.setLevel(Skills.SUMMONING, 99);
+        content.skill.summoning.PackYakNPC().newInstance(null)
+        p.inventory.add(Item(12093)); p.familiarManager.summon(Item(12093), false)
+        TestUtils.advanceTicks(10, false)
+        val yak = p.familiarManager.familiar
+        assertTrue(yak.pulseManager.hasPulseRunning(), "it follows them")
+        assertNull(Passage.busy(p, Passage.held()))
+        val (index, at) = yak.index to yak.location
+        val (q) = move(p)
+        val there = q.familiarManager.familiar
+        assertEquals(yak.id, there.id); assertEquals(index, there.index); assertEquals(at, there.location)
+        assertNull(Passage.busy(q, Passage.held()))
+    }
+
+    @Test fun aHolidaysVisitorKeepsThemWaitingOnlyWhileItIsThere() {
+        val p = player("pass_visitor")
+        for (way in listOf("its time is up", "sent away", "taken out of the world")) {
+            val cook = core.game.worldevents.holiday.christmas.randoms.CookHolidayRandomNPC().create(p)
+            cook.spawnLocation = p.location.transform(1, 0, 0)
+            cook.init(); npcs += cook; TestUtils.advanceTicks(3, false)
+            assertNotNull(Passage.busy(p, Passage.held()), way)
+            when (way) { "its time is up" -> cook.ticksLeft = 2; "sent away" -> cook.terminate(); else -> cook.clear() }
+            TestUtils.advanceTicks(10, false)
+            assertNull(Passage.busy(p, Passage.held()), way)
+        }
+    }
+
     /** A ticket is known to the server that gave it alone, and the new client waits there for its snapshot: until both are done, they stay. */
     @Test fun oneWhoseClientIsBeingReplacedStays() {
         val p = player("pass_swap")

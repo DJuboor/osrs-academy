@@ -3,6 +3,8 @@ package platform.relay
 import content.skill.hunter.HunterManager
 import core.api.log
 import core.api.reinitVarps
+import content.skill.summoning.Familiar
+import core.game.interaction.MovementPulse
 import core.game.component.Component
 import content.skill.prayer.AncientCurses
 import core.game.node.Node
@@ -139,7 +141,7 @@ object Passage {
                 else -> if (deep && (v.javaClass.isSynthetic || '$' in v.javaClass.name)) look(v, false)
             }
         }
-        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk) look(p, true) // a walk goes along
+        for (p in pulses) if (p.isRunning && p !is PacketProcessor.Walk && (p as? MovementPulse)?.mover !is Familiar) look(p, true) // a walk goes along, and a familiar follows on there
         return out
     }
 
