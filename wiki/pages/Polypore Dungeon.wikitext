@@ -33,7 +33,7 @@ None attacks on sight, all are immune to poison, and melee and arrows barely hur
 |}
 * '''Infestation''': a creature you are fighting hurts you every 2 ticks while you stand beside it, for 1 (1 or 2 from the runts and beasts), and one time in three drains a prayer point. Keep a tile away.
 * The part past the Agility gaps and the resource dungeon are multi-combat; the rest is single combat. The resource dungeon holds fungal magi on its top floor, grifolapines on its middle floor and ganodermic beasts on its bottom floor.
-* '''[[Neem oil]]''': sprinkled on a creature within six tiles, it weakens it for 20 seconds: it can't move, its defence drops, it attacks more slowly and it doesn't infest. A weakened runt or beast stops casting and swings, and a weakened grifolaroo or grifolapine shoots; the fungal rodents and magi still cast. Half the time a sprinkle makes it shed one or two things: its own flakes (1 to 10), polypore spores (1 to 10), a neem drupe, a grimy herb, a snapdragon seed or a Herblore secondary.
+* '''[[Neem oil]]''': sprinkled on a creature within six tiles, it weakens it for {{World|duration|33}}: it can't move, its defence drops, it attacks more slowly and it doesn't infest. A weakened runt or beast stops casting and swings, and a weakened grifolaroo or grifolapine shoots; the fungal rodents and magi still cast. Half the time a sprinkle makes it shed one or two things: its own flakes (1 to 10), polypore spores (1 to 10), a neem drupe, a grimy herb, a snapdragon seed or a Herblore secondary.
 * The grifolic and ganodermic creatures can only be hurt with their [[Slayer]] level, and shed their flakes only for someone who has it.
 
 == What it gives ==

@@ -28,7 +28,7 @@ There is no boat back. Leave by teleport.
 * Its ranged and magic attacks '''envenom''' you unless they miss, even when your prayer blocks them.
 * Damage to Zulrah is capped at 50; a bigger hit lands as 45-50.
 * Melee can't reach it in the swamp, except with a halberd.
-* '''Venom clouds''' cover 3x3 tiles and deal 1-5 damage a tick while you stand in them. '''Snakelings''' (1 hitpoint, melee or magic, up to 15) die after 40 seconds or when Zulrah dies.
+* '''Venom clouds''' cover 3x3 tiles and deal 1-5 damage a tick while you stand in them. '''Snakelings''' (1 hitpoint, melee or magic, up to 15) die after {{World|duration|66}} or when Zulrah dies.
 
 == Rotations ==
 Every fight starts with Zulrah green in the middle, filling the island with venom clouds except its east and west tips. On phase two, green reveals rotation 3 and blue reveals rotation 4. Red leaves two possibilities. Watch where green appears on phase four. South means rotation 1 and west means rotation 2. The last phase also opens the next rotation, which can repeat or change.<!--ai--> The ''observe'' tool shows the next phase when the forms so far identify it.<!--/ai-->

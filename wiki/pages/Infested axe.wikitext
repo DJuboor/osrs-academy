@@ -4,4 +4,4 @@
 * '''Level''' 41, '''41''' life points; it swings (max hit 5), the only one of the creatures that fights in melee unweakened.
 * '''Slayer''': no Slayer level, and no master gives it.
 * '''Drops''': [[fungal flake]]s and [[polypore spore]]s in fifties, [[Gorajian mushroom]]s, potato cacti, swamp tar and chaos runes. Now and then (rare) a [[starved ancient effigy]]. Every kill drops [[neem drupe]]s, and now and then a [[charms|charm]].
-* [[Neem oil]] weakens it for 20 seconds: it swings more slowly.
+* [[Neem oil]] weakens it for {{World|duration|33}}: it swings more slowly.

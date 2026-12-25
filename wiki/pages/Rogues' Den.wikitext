@@ -34,7 +34,7 @@ Obstacles spend '''Agility''', searched traps spend '''Thieving'''. If you don't
 |-
 | Spin blades (north-east square) || never touch || Two blades circle the square 3044-3059 x 5090-5105.
 |-
-| Rogue guards || flash powder || Getting beside one ends the run. Pick up flash powder nearby and "Use" it on the guard from up to 7 tiles away: he is dazed for about 5 seconds.
+| Rogue guards || flash powder || Getting beside one ends the run. Pick up flash powder nearby and "Use" it on the guard from up to 7 tiles away: he is dazed for {{World|duration|8}}.
 |-
 | Locked doors (shortcut) || 10 Thieving || Base Thieving 80 to pick.
 |-
