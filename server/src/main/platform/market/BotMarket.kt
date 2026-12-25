@@ -493,6 +493,7 @@ object BotMarket {
         }
     }
 
+    private const val SAVE_GROUP = 50
     private var lastHour = -1L
     private var lastDay = -1L
 
@@ -531,10 +532,11 @@ object BotMarket {
             b.mid = b.mid.coerceIn(max(1.0, g * BID), max(1.0, g * ASK))
             books.add(b)
         }
-        GEDB.run { conn ->
+        // a part at a time: the game thread waits for the database while it is held
+        for (part in books.chunked(SAVE_GROUP)) GEDB.run { conn ->
             conn.autoCommit = false
             try {
-                for (b in books) { saveBook(b, conn); if (b.stock != (stock[b.item] ?: 0)) setHeld(b.item, b.stock, conn) }
+                for (b in part) { saveBook(b, conn); if (b.stock != (stock[b.item] ?: 0)) setHeld(b.item, b.stock, conn) }
                 conn.commit()
             } finally { conn.autoCommit = true }
         }

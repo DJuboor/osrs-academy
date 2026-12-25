@@ -47,4 +47,18 @@ class SQLiteProviderTest {
         db.run { c -> c.createStatement().execute("INSERT INTO a VALUES (7)") }
         assertEquals(7, db.sum())
     }
+
+    /** A caller that comes while another makes call after call waits for the one running, not for the last of them (the game thread, behind the price list). */
+    @Test fun aLoopOfCallsLetsAnotherIn() {
+        val db = db(); val calls = java.util.concurrent.atomic.AtomicInteger(); var most = 0
+        repeat(20) {
+            val from = calls.get()
+            val loop = kotlin.concurrent.thread { repeat(50) { db.run { calls.incrementAndGet(); Thread.sleep(1) } } }
+            while (calls.get() == from) Thread.onSpinWait()
+            val asked = calls.get()
+            db.run { most = maxOf(most, calls.get() - asked) }
+            loop.join()
+        }
+        assertTrue(most <= 3, "let in after $most more calls of 50")
+    }
 }
