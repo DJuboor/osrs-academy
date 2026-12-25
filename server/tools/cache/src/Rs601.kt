@@ -189,6 +189,9 @@ val GEOMANCER_IDS = DUNGEONEERING_IDS.copy(models = 163140..163159, seqs = 14180
 /** Bal'lak the Pummeller's pool of fumes, that bubbles every other tick (its silent twin 2588 is in [ABANDONED_SPOTS]), and the ball of fire in his hand as he casts. */
 val BALLAK_SPOTS: List<Int> = listOf(2587, 2589)
 val BALLAK_IDS = DUNGEONEERING_IDS.copy(models = 163220..163239, seqs = 14260..14279, spots = 3530..3539, framesets = 4790..4799, bases = 4380..4389, bass = IntRange.EMPTY)
+/** Sagittare's own death: he drops to his knees with his bow and falls on his face; his other seqs and spots are Furnished's. */
+val SAGITTARE_SEQS: List<Int> = listOf(13353)
+val SAGITTARE_IDS = DUNGEONEERING_IDS.copy(models = 163320..163339, seqs = 14360..14379, spots = 3580..3589, framesets = 4840..4849, bases = 4430..4439, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -213,7 +216,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     BEHEMOTH_LOCS.map { Rs575Loc(it, BEHEMOTH_IDS, note = "Gluttonous behemoth's second carcass") } +
     TOKASH_SPOTS.map { Rs575Spot(it, TOKASH_IDS, note = "To'Kash the Bloodchiller") } +
     BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") } +
-    BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") }
+    BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") } +
+    SAGITTARE_SEQS.map { Rs575Seq(it, SAGITTARE_IDS, note = "Sagittare") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
@@ -1029,7 +1033,8 @@ val FURNISHED_NPCS: List<Int> = (9725..9911) + (10694..10705) + (10726..10735) +
  * none): guard dog, the other dragons' (the iron dragon, whose they were taken for, has its own skeleton: [DRAGON_SEQS]), crawling hand, cave crawler, cave slime, pyrefiend, night
  * spider, jelly, spiritual guardian, nechryael and death spawn; the seeker's and soulgazer's, the edimmu's, the
  * sleeping guard's and brute's and the tomes' skeletons whole. Then every seq of the bosses' own skeletons their BAS
- * does not name: Night-gazer's, Rammernaut's, Stomp's, Lexicus's, Sagittare's (a man's: its casts and teleport) and
+ * does not name: Night-gazer's, Rammernaut's, Stomp's, Lexicus's, Sagittare's (a man's: its shots and teleport; 13271 and 13276
+ * are build 650's, 601's own with his bow's sounds) and
  * Har'Lakk's (To'Kash's skeleton).
  */
 val FURNISHED_SEQS: List<Int> = (listOf(6562, 6563, 6564, 13151, 13153, 13154, 9125, 9126, 9127, 266, 267, 265, 1789, 1792, 8080, 8084,

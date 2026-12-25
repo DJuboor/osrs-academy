@@ -107,8 +107,8 @@ object Smuggler {
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
-     * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's and Lexicus's in his words (the wiki's
-     * transcripts); no capture holds the others'.
+     * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's and Sagittare's in
+     * his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -144,6 +144,8 @@ object Smuggler {
                 "If you take the associated stones from the floor and put them into the lodestones, the portal will weaken. Do this enough times and... well, you'll see."
             Boss.HARLAKK_THE_RIFTSPLITTER -> "Har'Lakk the Riftsplitter is a mighty demon. He uses massive magical energy to summon hazardous portals which you would do well to avoid. " +
                 "Magic is his strength as well as his weakness."
+            Boss.SAGITTARE -> "Sagittare is a skilled mercenary. He is extremely fast, and can render you immobile. " +
+                "It's best that you try to protect against his magical arrows and figure how to chase him about the room."
             else -> null
         }
     }

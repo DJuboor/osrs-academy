@@ -18,7 +18,9 @@ import org.junit.jupiter.api.Test
  * unaggressive and still so its specials keep out of each test's way.
  */
 class DungeonFurnishedBossesTest {
-    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); FurnishedBossListeners().defineListeners() } }
+    companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); FurnishedBossListeners().defineListeners()
+        for (t in listOf(core.game.system.timer.impl.Frozen(), core.game.system.timer.impl.FrozenImmunity())) core.game.system.timer.TimerRegistry.registerTimer(t)
+    } }
 
     /** How often [boss]'s room is turned on floor 29 of [seed], for a party of [size]. */
     private fun turnsOf(boss: Boss, seed: Long, size: Int): Int {
@@ -1045,19 +1047,256 @@ class DungeonFurnishedBossesTest {
         }
     }
 
-    @Test fun sagittare_shrugs_off_arrows_and_rains_them_as_he_weakens() = withBoss(Boss.SAGITTARE, "sag") { p, _, f ->
-        val s = f as Sagittare
-        val ranged = BattleState(p, s.npc).apply { style = CombatStyle.RANGE; estimatedHit = 100 }
-        s.hit(ranged)
-        assertEquals(40, ranged.estimatedHit)
-        val at = s.npc.location
-        s.npc.skills.lifepoints = s.npc.skills.maximumLifepoints * 7 / 10
+    /** A party of [party] in the room of the Sagittare that is Jagex's npc [row] of 14, by the door, he still quiet. */
+    private fun withSag(tag: String, party: Int, row: Int, turns: Int = 0, body: (List<Player>, Dungeon, Sagittare) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(29, it) == Boss.SAGITTARE && turnsOf(Boss.SAGITTARE, it, party) == turns }
+        val ps = (0 until party).map { TestUtils.getMockPlayer("dgsa-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0 until Skills.NUM_SKILLS) p.skills.setStaticLevel(s, 99)
+                p.skills.updateCombatLevel(); p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0
+                p.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(29, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc(9753) + row, old.location, d, old.room, true)
+            val s = Sagittare(npc); npc.fight = s
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false
+            ps.forEach { it.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 1) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, s)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private val fromMagic = PrayerType.PROTECT_FROM_MAGIC
+    private val fromMissiles = PrayerType.PROTECT_FROM_MISSILES
+    private fun Sagittare.sag(n: Int) = npc.skills.maximumLifepoints * n / 100
+    private fun Player.stand(d: Dungeon, x: Int, y: Int) { properties.teleportLocation = d.map.tile(d.layout.boss, x, y) }
+
+    /** Whole fights at three levels, bare and praying: 1200 ticks each. */
+    @Test fun sagittare_shoots_every_three_ticks_and_minds_no_prayer() {
+        for (row in listOf(0, 4, 13)) withSag("rate$row", 2, row) { (p, q), d, s ->
+            q.stand(d, 14, 9); TestUtils.advanceTicks(1, false)
+            s.npc.attack(p)
+            for ((tag, prayer) in listOf("bare" to null, "magic" to fromMagic, "missiles" to fromMissiles)) {
+                for (r in listOf(p, q)) { r.prayer.reset(); prayer?.let { r.prayer.toggle(it) } }
+                TestUtils.advanceTicks(15, false) // whom he holds comes free first
+                s.done.clear()
+                val gaps = HashMap<Pair<Sagittare.Shot, Int>, Int>()
+                var was = emptyMap<Sagittare.Shot, Int>(); var shot: Sagittare.Shot? = null; var at = 0
+                var hurt = 0; var worst = 0; var mates = 0; var heldTicks = 0; var lameTicks = 0
+                repeat(1200) { i ->
+                    for (r in listOf(p, q)) { r.skills.lifepoints = 5000; r.skills.prayerPoints = 99.0 }
+                    TestUtils.advanceTicks(1, false)
+                    s.done.entries.firstOrNull { was[it.key] != it.value }?.key?.let { now -> shot?.let { gaps.merge(it to i - at, 1, Int::plus) }; shot = now; at = i }
+                    was = HashMap(s.done)
+                    val lost = 5000 - p.skills.lifepoints
+                    if (lost > 0) { hurt++; worst = maxOf(worst, lost) }
+                    if (q.skills.lifepoints < 5000) mates++
+                    if (core.api.hasTimerActive(p, "frozen")) heldTicks++
+                    if (p.walkingQueue.isRunDisabled) lameTicks++
+                }
+                println("sagittare $row $tag: ${s.done} $gaps hurt $hurt worst $worst of ${s.most}, mate $mates, held $heldTicks, lame $lameTicks")
+                assertTrue(gaps.keys.all { (shot, gap) -> gap == shot.ticks }, "$tag: $gaps")
+                val n = s.done.values.sum(); assertTrue(n in 340..376, "$n")
+                for (x in Sagittare.Shot.values()) assertTrue(s.done.getValue(x) in n * x.weight / 20..n * x.weight * 2 / 10, "$x of $n: ${s.done}")
+                val magic = s.done.filterKeys { it.style == CombatStyle.MAGIC }.values.sum()
+                when (prayer) {
+                    fromMagic -> { assertEquals(0, heldTicks, "nothing holds through it"); assertTrue(hurt <= n - magic) }
+                    fromMissiles -> { assertTrue(hurt <= magic + 1); assertTrue(heldTicks > 0) }
+                    else -> { assertTrue(hurt > n / 4 || row == 0); assertTrue(heldTicks > 0) }
+                }
+                assertTrue(hurt > 0 && mates in 1..hurt, "$hurt, the mate less: $mates")
+                assertTrue(worst <= s.most || worst <= 2 * s.most && hurt > 0)
+                assertTrue(lameTicks > 100, "the barbs take through prayer: $lameTicks")
+            }
+            assertEquals(d.map.tile(d.layout.boss, 1, 14), s.npc.location, "he never walks")
+        }
+    }
+
+    /** Takes a full draw's shots till [shot] does its work on [p]. */
+    private fun till(s: Sagittare, p: Player, shot: Sagittare.Shot, done: () -> Boolean) {
+        for (i in 0 until 60) { p.skills.lifepoints = 5000; s.shoot(shot, p); repeat(5) { if (!done()) TestUtils.advanceTicks(1, false) }; if (done()) return }
+        fail<Unit>("$shot never took")
+    }
+
+    @Test fun sagittare_s_arrows_hold_for_eight_ticks_or_stop_running_for_fifteen() = withSag("hold", 1, 13) { (p), d, s ->
+        fun x(l: Location) = l.x - d.map.roomBase(d.layout.boss).x
+        p.settings.isRunToggled = true
+        till(s, p, Sagittare.Shot.FREEZE) { core.api.hasTimerActive(p, "frozen") }
+        assertFalse(p.walkingQueue.isRunDisabled, "held, not lamed")
+        val at = p.location; var ticks = 0
+        while (p.location == at && ticks < 30) { core.api.forceWalk(p, d.map.tile(d.layout.boss, 1, 1), ""); TestUtils.advanceTicks(1, false); ticks++ }
+        println("held for $ticks ticks"); assertTrue(ticks in Sagittare.HOLD..Sagittare.HOLD + 2, "$ticks")
+        // the barbs, through Protect from Missiles
+        p.prayer.toggle(fromMissiles)
+        p.stand(d, 14, 1); TestUtils.advanceTicks(1, false)
+        p.skills.lifepoints = 5000
+        till(s, p, Sagittare.Shot.BARBS) { p.walkingQueue.isRunDisabled }
+        assertEquals(5000, p.skills.lifepoints)
+        val steps = ArrayList<Int>()
+        core.api.forceWalk(p, d.map.tile(d.layout.boss, 1, 1), "")
+        repeat(10) { val was = x(p.location); TestUtils.advanceTicks(1, false); steps += was - x(p.location) }
+        assertTrue(steps.all { it <= 1 } && steps.sum() >= 8, "at a walk: $steps")
+        TestUtils.advanceTicks(Sagittare.NO_RUN - 10 + 1, false)
+        assertFalse(p.walkingQueue.isRunDisabled); assertTrue(p.settings.isRunToggled, "and his run is as he left it")
+        p.stand(d, 14, 1); TestUtils.advanceTicks(1, false); core.api.forceWalk(p, d.map.tile(d.layout.boss, 1, 1), ""); TestUtils.advanceTicks(3, false)
+        assertTrue(x(p.location) <= 9, "running again: ${x(p.location)}")
+        // Protect from Magic stops the freeze whole
+        p.prayer.reset(); p.prayer.toggle(fromMagic); p.skills.lifepoints = 5000; core.api.removeTimer(p, "frozen:immunity")
+        repeat(40) { s.shoot(Sagittare.Shot.FREEZE, p); TestUtils.advanceTicks(1, false) }
+        TestUtils.advanceTicks(5, false)
+        assertEquals(5000, p.skills.lifepoints); assertFalse(core.api.hasTimerActive(p, "frozen"))
+    }
+
+    @Test fun sagittare_s_arrow_rain_falls_two_squares_round_and_he_is_off() = withSag("rain", 4, 13) { ps, d, s ->
+        val npc = s.npc; val home = npc.location; val (near, two, three, far) = ps
+        near.stand(d, 2, 14); two.stand(d, 1, 12); three.stand(d, 4, 14); far.stand(d, 7, 1)
+        for (p in ps) { p.prayer.toggle(fromMissiles); p.prayer.toggle(PrayerType.THICK_SKIN) }
+        TestUtils.advanceTicks(1, false); npc.attack(far)
+        npc.skills.lifepoints = s.sag(81); TestUtils.advanceTicks(5, false)
+        assertNull(s.rain); assertEquals(0, s.rains)
+        npc.skills.lifepoints = s.sag(80); npc.properties.combatPulse.stop(); near.skills.lifepoints = 5000
         TestUtils.advanceTicks(1, false)
-        assertNotNull(s.rain, "below three quarters, arrow rain")
-        assertEquals(2, s.marks)
-        repeat(10) { TestUtils.advanceTicks(1, false) }
-        assertNull(s.rain)
-        assertNotEquals(at, s.npc.location, "he lands elsewhere")
+        assertEquals(home, s.rain!!.first); assertEquals(3, s.marks)
+        assertFalse(s.attackable(near, true), "nobody starts on him now")
+        core.api.registerTimer(near, core.api.spawnTimer<core.game.system.timer.impl.FrozenImmunity>(40)) // even so
+        for (p in ps) p.skills.lifepoints = 5000
+        val shots = s.done.values.sum() // one may still be in the air
+        var gone = -1; var landed = -1; var fell = -1; var again = -1
+        for (i in 1..16) {
+            if (i < 6) for (p in ps) { p.skills.lifepoints = 5000; s.left(p) }
+            TestUtils.advanceTicks(1, false)
+            if (gone < 0 && npc.location != home) gone = i
+            if (fell < 0 && near.skills.lifepoints < 5000) {
+                fell = i
+                assertTrue(5000 - near.skills.lifepoints in s.most / 10..s.most, "through Protect from Missiles")
+                assertTrue(5000 - two.skills.lifepoints in s.most / 10..s.most, "two squares off")
+                assertEquals(5000, three.skills.lifepoints, "three off"); assertEquals(5000, far.skills.lifepoints)
+                for (p in listOf(near, two)) { assertTrue(core.api.hasTimerActive(p, "frozen")); assertTrue(p.walkingQueue.isRunDisabled) }
+                for (p in listOf(three, far)) { assertFalse(core.api.hasTimerActive(p, "frozen")); assertFalse(p.walkingQueue.isRunDisabled) }
+            }
+            if (again < 0 && s.done.values.sum() > shots) again = i
+        }
+        println("rain: gone $gone, falls $fell, shoots again $again")
+        assertTrue(gone in 7..8 && fell in 8..9 && fell >= gone && again in 9..12, "$gone $fell $again")
+        assertNull(s.rain); assertTrue(s.attackable(near, true))
+        // one blow past two marks is one rain
+        npc.skills.lifepoints = s.sag(35); TestUtils.advanceTicks(20, false)
+        assertEquals(2, s.rains); assertEquals(1, s.marks)
+    }
+
+    /** Down to nothing, by hits of [by]. */
+    private fun Sagittare.hurt(by: Player, n: Int) = npc.impactHandler.manualHit(by, n, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+
+    @Test fun sagittare_clings_to_his_last_life_point_for_one_more_rain() {
+        withSag("last", 1, 13) { (p), d, s ->
+            s.npc.attack(p)
+            s.hurt(p, 99999); assertEquals(1, s.npc.skills.lifepoints)
+            TestUtils.advanceTicks(12, false)
+            assertEquals(1, s.rains, "all the marks and the last in one"); assertEquals(0, s.marks)
+            val b = d.map.roomBase(d.layout.boss)
+            assertTrue(s.npc.location.x - b.x in 7..8 && s.npc.location.y - b.y in 7..8, "to the middle")
+            assertEquals(1, s.npc.skills.lifepoints)
+            TestUtils.advanceTicks(20, false); assertEquals(1, s.rains, "no more of them")
+            p.skills.lifepoints = 5000; till(s, p, Sagittare.Shot.BARBS) { p.walkingQueue.isRunDisabled }
+            s.hurt(p, 5); TestUtils.advanceTicks(1, false)
+            assertEquals(0, s.npc.skills.lifepoints); assertFalse(p.walkingQueue.isRunDisabled, "dead, he lames nobody")
+            TestUtils.advanceTicks(12, false); assertFalse(s.npc.isActive)
+        }
+        // a second hurt before he is off kills him where he stands, and no arrows fall
+        withSag("second", 1, 13) { (p), d, s ->
+            val home = s.npc.location
+            p.stand(d, 2, 14); TestUtils.advanceTicks(1, false)
+            s.hurt(p, 99999); TestUtils.advanceTicks(3, false); assertNotNull(s.rain)
+            p.skills.lifepoints = 5000
+            s.hurt(p, 1); assertEquals(0, s.npc.skills.lifepoints)
+            TestUtils.advanceTicks(3, false); assertEquals(home, s.npc.location)
+            TestUtils.advanceTicks(10, false); assertEquals(5000, p.skills.lifepoints); assertFalse(s.npc.isActive)
+        }
+    }
+
+    /** Sixty times four teleports, the player beside him each time: where he goes and what they have to walk. */
+    @Test fun sagittare_teleports_a_short_walk_off_and_last_to_the_middle() = withSag("walk", 1, 13) { (p), d, s ->
+        val b = d.map.roomBase(d.layout.boss)
+        assertEquals(133, s.path.size, "the whole spiral"); assertEquals(19, s.path[s.npc.location])
+        val rainOn = Sagittare::class.java.getDeclaredMethod("landing").also { it.isAccessible = true }
+        Sagittare::class.java.getDeclaredField("foe").also { it.isAccessible = true }.set(s, p)
+        var inward = 0; var n = 0; val fifth = HashMap<Int, Int>()
+        repeat(60) {
+            var at = s.path.getValue(s.npc.location)
+            p.properties.teleportLocation = s.npc.location.transform(1, 0, 0); TestUtils.advanceTicks(1, false)
+            for (i in 1..4) {
+                val to = rainOn.invoke(s) as Location; val step = s.path.getValue(to); val here = s.path.getValue(p.location)
+                assertTrue(kotlin.math.abs(step - here) in Sagittare.WALK, "$here to $step"); n++; if (step > here) inward++
+                p.properties.teleportLocation = to; TestUtils.advanceTicks(1, false); at = step
+            }
+            fifth.merge(at / 10, 1, Int::plus)
+        }
+        println("teleports: $inward of $n inward; after four, by tens of steps from the door ${fifth.toSortedMap()}")
+        assertTrue(inward * 10 in n * 6..n * 9)
+        // from every tile of it he can shoot at every other
+        val npc = s.npc; var blind = 0
+        for (l in s.path.keys.filterIndexed { i, _ -> i % 6 == 0 }) {
+            npc.location = l
+            for (m in s.path.keys) { p.location = m; if (npc.getSwingHandler(false).canSwing(npc, p) == core.game.node.entity.combat.InteractionType.NO_INTERACT) blind++ }
+        }
+        assertEquals(0, blind, "tiles he cannot shoot at")
+        npc.location = d.map.tile(d.layout.boss, 1, 14); p.location = d.map.tile(d.layout.boss, 7, 1)
+        assertTrue(p.location.x - b.x in 0..15)
+    }
+
+    /** Beaten down from full, chased about his room, three times: five rains each. */
+    @Test fun sagittare_s_whole_fight() {
+        repeat(3) { n -> withSag("whole$n", 1, 4) { (p), _, s ->
+            s.npc.isAggressive = true
+            var ticks = 0; var chased = 0
+            repeat(20) { TestUtils.advanceTicks(1, false) }
+            assertTrue(s.done.isNotEmpty(), "he shoots at one by the door")
+            while (s.npc.skills.lifepoints > 0 && ticks++ < 3000) {
+                p.skills.lifepoints = 5000
+                if (Bosses.gap(s.npc, p.location) <= 1) { if (ticks % 4 == 0 && s.attackable(p, false)) s.hurt(p, 25) }
+                else if (!p.walkingQueue.isMoving) { chased++; core.api.forceWalk(p, s.npc.location, "smart") }
+                TestUtils.advanceTicks(1, false)
+            }
+            println("whole fight $n: $ticks ticks, ${s.rains} rains, ${s.done}, walks $chased")
+            assertEquals(5, s.rains); assertTrue(ticks < 3000); assertTrue(s.done.size >= 3)
+            assertTrue(s.done.values.sum() * 4 > (ticks - 50) * 3 / 4, "he shoots all through")
+        } }
+    }
+
+    @Test fun sagittare_s_numbers_are_the_wiki_s_and_he_starts_in_his_corner() {
+        val defs = (0..13).map { core.cache.def.impl.NPCDefinition.forId(Dg.npc(9753) + it) }
+        assertEquals(listOf(67, 96, 134, 167, 201, 234, 266, 296, 329, 359, 391, 421, 454, 483), defs.map { it.combatLevel })
+        assertEquals(listOf(12, 15, 18, 22), listOf(67, 96, 134, 201).map { Sagittare.most(it) })
+        val rows = defs.indices.map { core.game.node.entity.npc.NPC(Dg.npc(9753) + it).also { n -> n.location = Location(3200, 3200, 0); n.initConfig() } }
+        assertEquals(listOf(139, 171, 283, 493), listOf(0, 1, 2, 4).map { rows[it].skills.maximumLifepoints })
+        assertTrue(rows.zipWithNext().all { (a, b) -> a.skills.maximumLifepoints < b.skills.maximumLifepoints })
+        assertTrue(rows.all { it.properties.attackSpeed == 3 && !it.isPoisonImmune && it.properties.deathAnimation.id == Dg.seq(13353) })
+        for (a in listOf(13270, 13271, 13276)) assertTrue(MonsterSounds.voiced(core.game.world.update.flag.context.Animation(Dg.seq(a))), "$a")
+        for (x in listOf(9061, 9073, 9221, 9222, 9225, 9227, 9228, 9232, 9233, 9235)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(x, 0), "sound $x")
+        for (turns in 0..3) withBoss(Boss.SAGITTARE, "sagspot$turns", turns = turns) { p, d, f ->
+            assertEquals(d.map.tile(d.layout.boss, 1, 14), f.npc.location, "turned $turns")
+            assertTrue(Smuggler.advice(d)!!.startsWith("Sagittare is a skilled mercenary."))
+            // arrows do nothing to him, all fight
+            for ((style, left) in listOf(CombatStyle.RANGE to 0, CombatStyle.MELEE to 90)) {
+                val b = BattleState(p, f.npc).apply { this.style = style; estimatedHit = 90 }
+                style.swingHandler.adjustBattleState(p, f.npc, b)
+                assertEquals(left, b.estimatedHit, "$style")
+            }
+        }
+    }
+
+    @Test fun who_leaves_sagittare_s_floor_is_held_and_lamed_no_more() = withSag("left", 1, 13) { (p), d, s ->
+        till(s, p, Sagittare.Shot.BARBS) { p.walkingQueue.isRunDisabled }
+        till(s, p, Sagittare.Shot.FREEZE) { core.api.hasTimerActive(p, "frozen") }
+        d.leave(p, false)
+        assertFalse(p.walkingQueue.isRunDisabled); assertFalse(core.api.hasTimerActive(p, "frozen"))
     }
 
     @Test fun the_night_gazer_is_hurt_only_through_lit_pillars_and_rises_once() = withBoss(Boss.NIGHT_GAZER_KHIGHORAHK, "gazer") { p, _, f ->

@@ -25,6 +25,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.system.timer.impl.FrozenImmunity
 import core.game.system.timer.impl.Poison
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -1217,80 +1218,249 @@ class Lexicus(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Sagittare (wiki): in a spiral room, Protect from Missiles up all fight; ranged that can stop your run and magic that can
- * freeze you; as his life points pass set marks he teleports away with an "Arrow Rain" that can be dodged. Ours (the
- * fan server's): ranged takes 40% on him; a bind one swing in five each (the magic one unless you pray against magic,
- * the ranged one half the time) holds for eight ticks and turns run off; the rain at three quarters, a half and a
- * quarter of his life points ("Back off!", then "Arrow-rain!" over the 3 by 3 round where he stood, landing three ticks
- * on for his ranged max hit, holding whoever is there), and he lands on a wall of the room.
+ * Sagittare, by the wiki's pages of 2010 to 2012, Tip.It's and other guides of those years, Jagex's updates of 2010 and 2011
+ * and Jagex's own files. He holds a spiral path over a pit and never walks: he shoots across the gaps every three ticks, a
+ * tick later after the arrows that hinder. Protect from Missiles is up all fight, so ranged does nothing to him.
+ *
+ * Half his shots are ranged and half magic, whatever one prays: a plain arrow; barbed arrows at everyone, that may stop one's
+ * running even through Protect from Missiles; an arrow of ice, at one or at everyone; freezing arrows at everyone, that hold
+ * whom they hurt (so Protect from Magic stops them whole). At each fifth of his life points, and once more at his last life
+ * point, "Back off!" and "Arrow-rain!": he teleports away and arrows fall where he stood, on everyone within two squares,
+ * through prayer, holding them and stopping their running. The blow that would kill him leaves him that last life point;
+ * anything that hurts him after it (poison, a Deflect curse, a hit already on its way) kills him before he is off.
+ *
+ * Jagex 2011-03-15: "Sagittare will now teleport closer to the player to prevent excessive running". A guide of 2011-07 has him
+ * go from the outer path to the inner and then the middle, the wiki his last teleport always to the middle.
+ *
+ * Ours: how often each shot (the fan server has each as often); the barbs take half the time (the fan server's); the ticks
+ * of the rain's parts (the fan server's, which fit his animations to the tick) and its damage, from a tenth of his most to all
+ * of it (the fan server's); how far off he lands, and inward three times in four.
  */
 class Sagittare(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13271), Bosses.gfx(2532), null, Bosses.shot(2533)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13271), Bosses.gfx(2534), null, Bosses.shot(2535)),
-    )
-    var marks = 3; private set
-    /** The rain's middle and the tick it lands, while it falls. */
+    /** His shots: how often of ten, the style, whether at everyone, the ticks to his next, his animation, the arrow on his bow and in flight, and the cycle it leaves the string. */
+    enum class Shot(val weight: Int, val style: CombatStyle, val all: Boolean, val ticks: Int, val anim: Int, val drawn: Int, val leaves: Int) {
+        ARROW(3, CombatStyle.RANGE, false, 3, QUICK, 2532, 28),
+        BARBS(2, CombatStyle.RANGE, true, 4, FULL, 2539, 42),
+        ICE(1, CombatStyle.MAGIC, false, 3, FULL, 2534, 42),
+        ICE_ALL(2, CombatStyle.MAGIC, true, 3, FULL, 2534, 42),
+        FREEZE(2, CombatStyle.MAGIC, true, 4, FULL, 2536, 42),
+    }
+
+    /** How often he has done each. */
+    val done = EnumMap<Shot, Int>(Shot::class.java)
+    val most = most(npc.definition.combatLevel)
+
+    /** The fifths of his life points still to pass, and how many arrow rains there have been. */
+    var marks = 4; private set
+    var rains = 0; private set
+    /** Down to his last life point, and whether the rain for it has begun. */
+    var last = false; private set
+    private var lastRain = false
+    /** The rain's middle and the tick it began, while it goes on. */
     var rain: Pair<Location, Int>? = null; private set
+    private var foe: Player? = null
 
-    override fun spawned() { npc.isWalks = false; npc.setNeverWalks(true) }
+    /** Whom he holds, who may not run, and until which tick. */
+    private val held = HashMap<Player, Int>()
+    val injured = HashMap<Player, Int>()
+    private val toldAt = HashMap<Player, Int>()
 
-    override fun hit(state: BattleState) {
-        if (state.style != CombatStyle.RANGE) return
-        state.estimatedHit = state.estimatedHit * 4 / 10
-        if (state.secondaryHit > 0) state.secondaryHit = state.secondaryHit * 4 / 10
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(QUICK))) {
+        /** From anywhere in his room that a shot reaches; on his own tile too, or whoever stood there were safe, as he never steps off it. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? = when {
+            victim.location == npc.location -> InteractionType.STILL_INTERACT
+            sees(victim) -> isAttackable(entity, victim)
+            else -> InteractionType.NO_INTERACT
+        }
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim as? Player ?: return -1
+            if (rain == null) {
+                val shot = pick()
+                shoot(shot, t)
+                npc.properties.combatPulse.setNextAttack(shot.ticks)
+                npc.properties.combatPulse.setCombatFlags(t)
+            }
+            return -1 // in a swing's place
+        }
+    }
+
+    private fun sees(e: Entity) = e.location == npc.location || dungeon.map.roomAt(e.location) == npc.room && CombatSwingHandler.isProjectileClipped(npc, e, false)
+
+    override fun spawned() {
+        npc.isWalks = false; npc.setNeverWalks(true)
+        npc.aggressiveHandler?.radius = 16 // the whole room (ours): he comes to nobody
+        npc.properties.protectStyle = CombatStyle.RANGE
+    }
+
+    private fun pick(): Shot {
+        var n = RandomFunction.random(Shot.values().sumOf { it.weight })
+        return Shot.values().first { n -= it.weight; n < 0 }
+    }
+
+    /** [shot] at [t], or at everyone he sees. */
+    fun shoot(shot: Shot, t: Player) {
+        done.merge(shot, 1, Int::plus)
+        animate(npc, Bosses.anim(shot.anim))
+        npc.graphics(Graphics(Dg.spot(shot.drawn), 96))
+        for (p in if (shot.all) party().filter { it === t || sees(it) } else listOf(t)) {
+            val lands = shot.leaves + 10 + 5 * Bosses.gap(npc, p.location)
+            if (p.location != npc.location) Projectile.create(npc, p, Dg.spot(shot.drawn + 1), 65, 50, shot.leaves, lands, 5, 11).send()
+            var hit = if (shot.style.swingHandler.isAccurateImpact(npc, p, shot.style)) CombatSwingHandler.rollHit(most) else 0
+            val prayer = AncientCurses.inOpenBook(p, if (shot.style == CombatStyle.MAGIC) PrayerType.PROTECT_FROM_MAGIC else PrayerType.PROTECT_FROM_MISSILES)
+            if (p.prayer.get(prayer)) {
+                AncientCurses.deflect(p, npc, shot.style, hit)
+                hit = 0
+            }
+            after(maxOf(1, lands / 30), p) {
+                p.impactHandler.handleImpact(npc, hit, shot.style)
+                if (shot == Shot.BARBS && RandomFunction.random(2) == 0) {
+                    p.graphics(Bosses.gfx(2541))
+                    injure(p)
+                }
+                if (shot == Shot.FREEZE && hit > 0 && hold(p)) {
+                    p.graphics(Bosses.gfx(2538))
+                    playGlobalAudio(p.location, FREEZES)
+                }
+            }
+        }
+    }
+
+    /** [then] in [ticks], if he and [p] are still at it. */
+    private fun after(ticks: Int, p: Player, then: () -> Unit) = runWorldTask(ticks) {
+        if (npc.isActive && npc.skills.lifepoints > 0 && p in party()) then()
+    }
+
+    /** Holds [p] to the spot, unless they are held or were just now; [surely], even then. */
+    private fun hold(p: Player, surely: Boolean = false): Boolean {
+        if (surely) { removeTimer(p, "frozen"); removeTimer(p, "frozen:immunity") }
+        else if (hasTimerActive<Frozen>(p) || hasTimerActive<FrozenImmunity>(p)) return false
+        registerTimer(p, spawnTimer<Frozen>(HOLD, true, false))
+        p.walkingQueue.reset()
+        held[p] = getWorldTicks() + HOLD
+        toldAt[p] = getWorldTicks() + 1
+        sendMessage(p, "You are bound to the spot.")
+        return true
+    }
+
+    /** [p] can't run for a while. */
+    private fun injure(p: Player) {
+        if (injured.put(p, getWorldTicks() + NO_RUN) == null) sendMessage(p, "You have been injured and cannot run.")
+        p.walkingQueue.isRunDisabled = true
+    }
+
+    private fun mend(p: Player) { if (injured.remove(p) != null) p.walkingQueue.isRunDisabled = false }
+
+    override fun attackable(by: Entity, message: Boolean): Boolean = rain == null
+
+    override fun takes(hit: Int, state: BattleState?): Int {
+        if (last || hit < npc.skills.lifepoints) return hit
+        last = true
+        return npc.skills.lifepoints - 1
     }
 
     override fun tick(): Boolean {
-        val r = rain
-        if (r != null) {
-            if (getWorldTicks() >= r.second) land(r.first)
-            return true
+        val now = getWorldTicks()
+        for ((p, until) in injured.entries.toList()) if (now >= until || !p.isActive || p.skills.lifepoints <= 0) mend(p)
+        held.entries.removeIf { (p, until) -> now >= until || p.skills.lifepoints <= 0 }
+        for (p in held.keys) if (p.walkingQueue.isMoving) {
+            p.walkingQueue.reset()
+            if (now >= toldAt.getOrDefault(p, 0)) { toldAt[p] = now + 5; sendMessage(p, "A magical force stops you from moving.") }
         }
-        if (marks > 0 && npc.skills.lifepoints * 4 <= npc.skills.maximumLifepoints * marks) { marks--; arrowRain(); return true }
-        if (!specialDue(5..8)) return false
-        val t = target() ?: return false
-        bind(t, RandomFunction.random(2) == 0)
-        return false
-    }
-
-    /** A bind at [t]: magic or ranged. */
-    fun bind(t: Player, magic: Boolean) {
-        animate(npc, Bosses.anim(13271)); npc.graphics(Bosses.gfx(if (magic) 2536 else 2539))
-        Projectile.create(npc, t, Dg.spot(if (magic) 2537 else 2540), 65, 50, 54, 89).send()
-        AbandonedBosses.strike(this, t, CombatStyle.MAGIC, max(CombatStyle.MAGIC, t))
-        val holds = if (magic) !t.hasProtectionPrayer(CombatStyle.MAGIC) else RandomFunction.random(2) == 0
-        if (holds) hold(t)
-    }
-
-    private fun hold(t: Player) {
-        registerTimer(t, spawnTimer<Frozen>(8, true))
-        t.settings.setRunToggled(false)
-        runWorldTask(1) { t.graphics(Bosses.gfx(2541)) }
-    }
-
-    fun arrowRain() {
+        rain?.let { (at, since) -> rainOn(at, now - since); return true }
+        val lp = npc.skills.lifepoints
+        if (lp <= 1) last = true
+        var due = last && !lastRain
+        while (marks > 0 && lp * 5 <= npc.skills.maximumLifepoints * marks) { marks--; due = true }
+        if (!due) return false
+        if (last) { lastRain = true; marks = 0 }
+        foe = target()
+        rains++
+        rain = npc.location to now
         stopFighting()
         npc.sendChat("Back off!")
-        val at = npc.centerLocation
-        rain = at to getWorldTicks() + 8
-        runWorldTask(2) { if (!npc.isActive) return@runWorldTask; npc.sendChat("Arrow-rain!"); animate(npc, Bosses.anim(13270)); npc.graphics(Bosses.gfx(2542)) }
-        runWorldTask(5) { if (!npc.isActive) return@runWorldTask; animate(npc, Bosses.anim(8939)); npc.graphics(Bosses.gfx(1576)) }
-        runWorldTask(7) {
-            if (!npc.isActive) return@runWorldTask
-            for (x in -1..1) for (y in -1..1) Projectile.create(npc.location, at.transform(x, y, 0), Dg.spot(2533), 250, 0, 40, 80, 16, 0).send()
-            val wall = FurnishedBosses.free(this).filter { l -> listOf(l.x - dungeon.map.roomBase(npc.room).x, l.y - dungeon.map.roomBase(npc.room).y).any { it == 1 || it == 14 } }
-            wall.randomOrNull()?.let { npc.properties.teleportLocation = it }
-            animate(npc, Bosses.anim(8941)); npc.graphics(Bosses.gfx(1577))
+        return true
+    }
+
+    /** [n] ticks into the rain round [at]. */
+    private fun rainOn(at: Location, n: Int) {
+        stopFighting()
+        when (n) {
+            2 -> { npc.sendChat("Arrow-rain!"); animate(npc, Bosses.anim(RAIN)); npc.graphics(Graphics(Dg.spot(2542), 93)) }
+            5 -> { animate(npc, Bosses.anim(8939)); npc.graphics(Bosses.gfx(1576)) }
+            7 -> {
+                // the middle one from beside: the client loses a shot that goes nowhere (it divides by the way it has to go)
+                for (x in -1..1) for (y in -1..1) Projectile.create(if (x == 0 && y == 0) at.transform(1, 0, 0) else at, at.transform(x, y, 0), Dg.spot(2533), 250, 0, 0, 30, 0, 0).send()
+                npc.properties.teleportLocation = landing()
+                animate(npc, Bosses.anim(8941)); npc.graphics(Bosses.gfx(1577))
+            }
+            8 -> {
+                rain = null
+                for (p in party()) if (AbandonedBosses.near(p.location, at, 2)) {
+                    p.impactHandler.manualHit(npc, maxOf(1, most / 10) + RandomFunction.random(most - maxOf(1, most / 10) + 1), HitsplatType.NORMAL)
+                    hold(p, surely = true)
+                    injure(p)
+                }
+                (foe?.takeIf { it in party() } ?: party().filter { sees(it) }.randomOrNull())?.let {
+                    npc.attack(it)
+                    npc.properties.combatPulse.setNextAttack(2)
+                }
+                foe = null
+            }
         }
     }
 
-    private fun land(c: Location) {
+    /** Every tile of the spiral, by the steps to it from the door. */
+    val path: Map<Location, Int> by lazy {
+        val seen = LinkedHashMap<Location, Int>()
+        for (x in 7..8) seen[dungeon.map.tile(npc.room, x, 1)] = 0
+        val next = ArrayDeque(seen.keys)
+        while (next.isNotEmpty()) {
+            val at = next.removeFirst()
+            for (d in Direction.values()) Bosses.step(at, d.stepX, d.stepY)?.let { if (it !in seen && dungeon.map.roomAt(it) == npc.room && !door(it)) { seen[it] = seen.getValue(at) + 1; next += it } }
+        }
+        seen
+    }
+    private fun door(l: Location) = dungeon.map.roomBase(npc.room).let { l.x - it.x !in 1..14 || l.y - it.y !in 1..14 }
+
+    /** Where he teleports to: a short walk along the spiral from whom he fights, more often inward; the last time to its middle. */
+    private fun landing(): Location {
+        val free = path.keys.filter { l -> party().none { it.location == l } }
+        if (last) (7..8).flatMap { x -> (7..8).map { y -> dungeon.map.tile(npc.room, x, y) } }.filter { it in free }.randomOrNull()?.let { return it }
+        val here = path[foe?.takeIf { it in party() }?.location] ?: path[npc.location] ?: 0
+        val inward = free.filter { path.getValue(it) - here in WALK }
+        val outward = free.filter { here - path.getValue(it) in WALK }
+        return (if (outward.isEmpty() || inward.isNotEmpty() && RandomFunction.random(4) != 0) inward else outward).randomOrNull() ?: npc.location
+    }
+
+    override fun left(p: Player) {
+        mend(p); toldAt.remove(p)
+        if (held.remove(p) != null) removeTimer(p, "frozen")
+    }
+
+    override fun dying() {
         rain = null
-        for (p in party()) if (abs(p.location.x - c.x) <= 1 && abs(p.location.y - c.y) <= 1) {
-            hold(p)
-            sendMessage(p, "You have been injured and can't move.")
-            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.RANGE, p)), HitsplatType.NORMAL)
+        injured.keys.toList().forEach { mend(it) }
+    }
+
+    companion object {
+        /** A quick arrow, a slower one off a full draw, and one shot straight up. */
+        private const val QUICK = 13276
+        private const val FULL = 13271
+        private const val RAIN = 13270
+        /** Tip.It: "for about 5-10 seconds"; 4.8 measured in 2026 (wiki). */
+        const val HOLD = 8
+        /** 9 seconds, measured in 2026 (wiki). */
+        const val NO_RUN = 15
+        /** The sound of an animation by his ice's burst that no spot plays (ours). */
+        private const val FREEZES = 9061
+        /** How many steps along the spiral he lands from whom he fights. */
+        val WALK = 8..16
+        /** His most hit by combat level, ten times ours: the wiki's (2010-05 to 2011-08) to 201, past it ours, on the same line. */
+        private val MOST = listOf(5 to 60, 67 to 120, 96 to 149, 134 to 184, 201 to 221, 483 to 430)
+        fun most(level: Int): Int {
+            val (a, b) = MOST.zipWithNext().firstOrNull { level <= it.second.first } ?: MOST.zipWithNext().last()
+            return ((a.second + (b.second - a.second).toDouble() * (level - a.first) / (b.first - a.first)) / 10).roundToInt()
         }
     }
 }

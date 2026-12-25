@@ -37,7 +37,8 @@ object Bosses {
      * Each boss's own room among Frozen's six boss templates (its south-west tile in the template squares), and the tile
      * of it, unturned, where the boss stands: a fan server's boss-room table, its chunks as tiles. It gives the
      * luminescent icefiend To'Kash's room; ours gives it the one no boss had. The behemoth's
-     * back row runs along the wall ([BY_WALL]).
+     * back row runs along the wall ([BY_WALL]). Sagittare's tile is ours, a corner of the outer path: a wiki shot of 2012-11 has
+     * him in one at his first arrow rain, before he has gone anywhere.
      */
     val ROOMS: Map<Boss, Pair<Int, Int>> = mapOf(
         Boss.TOKASH_THE_BLOODCHILLER to (208 to 5008), Boss.PLANE_FREEZER_LAKHRAHNAZ to (208 to 4992),
@@ -63,7 +64,7 @@ object Bosses {
         Boss.GLUTTONOUS_BEHEMOTH to (5 to 10), Boss.ASTEA_FROSTWEB to (8 to 12),
         Boss.HOBGOBLIN_GEOMANCER to (6 to 8), Boss.BULWARK_BEAST to (5 to 10), Boss.UNHOLY_CURSEBEARER to (6 to 8),
         Boss.BALLAK_THE_PUMMELLER to (6 to 8), Boss.SHADOW_FORGER_IHLAKHIZAN to (6 to 6), Boss.DIVINE_SKINWEAVER to (5 to 2),
-        Boss.NIGHT_GAZER_KHIGHORAHK to (6 to 6), Boss.SAGITTARE to (6 to 6), Boss.LEXICUS_RUNEWRIGHT to (8 to 7),
+        Boss.NIGHT_GAZER_KHIGHORAHK to (6 to 6), Boss.SAGITTARE to (1 to 14), Boss.LEXICUS_RUNEWRIGHT to (8 to 7),
         Boss.RAMMERNAUT to (7 to 7), Boss.HARLAKK_THE_RIFTSPLITTER to (6 to 6), Boss.STOMP to (6 to 9),
         Boss.SKELETAL_TRIO to (5 to 6), Boss.YKLAGOR_THE_THUNDEROUS to (5 to 5), Boss.GRAVECREEPER to (5 to 5),
         Boss.NECROLORD to (7 to 10), Boss.FLESH_SPOILER_HAASGHENAHK to (6 to 6), Boss.RUNEBOUND_BEHEMOTH to (6 to 8),
@@ -72,7 +73,7 @@ object Bosses {
     )
 
     /** The bosses whose own spot runs along a wall: they stand there all the same, on open floor. */
-    val BY_WALL = setOf(Boss.GLUTTONOUS_BEHEMOTH)
+    val BY_WALL = setOf(Boss.GLUTTONOUS_BEHEMOTH, Boss.SAGITTARE)
 
     /** The bosses whose own spot nobody can stand on, one over a pit, one in the wall: they stay there, or they would stand beside it. */
     val OVER_PIT = setOf(Boss.SHADOW_FORGER_IHLAKHIZAN, Boss.STOMP)
