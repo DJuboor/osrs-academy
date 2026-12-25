@@ -242,6 +242,15 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 ## minigame/dungeoneering: how a waiting room's team fills (WaitingRooms.kt, DaemonheimBots.kt)
 
 - The wiki says a waiting room teams up those in it and that one alone goes solo, not when. Here the empty places are people's
-  alone for 8 ticks, bots then walk in one every 2 to 5 ticks, two or more go down after 50 ticks and one alone after 100.
+  alone for 8 ticks, bots then set out one every 1 to 3 ticks, two or more go down after 50 ticks and one alone after 100.
 - A bot joins a team only if it holds them back from no floor or complexity and is at most 25 combat levels above each person:
   a floor's monsters are as strong as the party's best fighter.
+
+## minigame/dungeoneering: how companions play a floor (DungeonExplorer.kt, DaemonheimBots.kt)
+
+- No source says how a team spreads out, so these are ours: up to three rooms from the person, one of three or more (and a lone
+  one) within one; two to a room with monsters, one to a key or a door; 15 to 35 ticks at the start and 4 to 14 between two jobs.
+- They all come to the person under 60% of their hitpoints in a fight, at the boss's door or in its room. One under 40% with
+  nothing to eat goes to the person and stays till 70%.
+- Their trade levels are about their Dungeoneering level (90 at most, 12 either way). A floor asks its trades of the people's
+  best level, not a companion's, so none of its doors or puzzles is put out of the people's reach.
