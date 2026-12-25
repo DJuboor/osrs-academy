@@ -1,0 +1,178 @@
+'''Plugins''' are the extras built into the [[Game client|game client]]: timers, highlights, calculators, a quest helper and more, most of them RuneLite's own. There is nothing to download. Open the wrench in the side bar at the right of the window, find a plugin by name, and switch it on or off; the cog beside it opens its settings.
+<!--also: Plugin; Plugin list; List of plugins; Client plugins; RuneLite; Runelite plugins; Plugin hub; Overlays; Addons; HD; HD mode; GPU; 117 HD; Graphics card; Stretched mode; Bigger interface; Make the game bigger; Camera zoom; FPS; Unlock FPS; Ground items; Ground markers; Tile markers; Object markers; Loot tracker; XP tracker; Xp drops; Skill calculator; Banked experience; Boosts; Status bars; Idle notifier; Entity hider; Key remapping; WASD; Inventory tags; Party panel; NPC indicators; Player indicators; Clue helper; Clue solver; Clue scroll plugin; Puzzle solver; Zulrah helper; Drop table; Item charges; Menu entry swapper; Fight cave waves; Time tracking; Farming timer; World hopper; Slayer plugin-->
+
+Plugins read this world, not Old School RuneScape: respawn timers follow this world's respawns, the XP tools its rates, the drop viewer its drops. In a browser and on a phone you have the same list. Your settings belong to your account, so they follow you to any computer.
+
+== Skilling ==
+{| class="wikitable"
+! Plugin !! What it does !! At first
+|-
+| Agility || Outlines course obstacles and shortcuts, and counts laps || on
+|-
+| Banked Experience || A panel of what your bank is worth in Herblore, Prayer, Cooking, Smithing, Crafting and Fletching experience, and the level it takes you to || on
+|-
+| Blast Furnace || What is in the furnace, for the [[Blast Furnace]] || on
+|-
+| Cooking || Counts what you cook and burn, with cooked an hour || on
+|-
+| Fishing || Icons on fishing spots, catches an hour, and how long until a spot moves || on
+|-
+| Mining || Ores mined and a timer on each empty rock || off
+|-
+| Pyramid Plunder || Time left, the next room's level and the urns not yet looted || off
+|-
+| Runecraft || The [[Abyss]]'s rifts on the minimap and in the scene || on
+|-
+| Skill Calculator || A panel of the actions left to a level, with this world's experience and bonuses || on
+|-
+| Thieving || Pickpocket success, coins, stalls and chests || off
+|-
+| Time Tracking || Timers, stopwatches and a tracker for your farming patches || on
+|-
+| Woodcutting || Logs cut, tree timers and bird's nests || off
+|-
+| XP Drop || How experience drops look || on
+|-
+| XP Tracker || A panel of experience gained, experience an hour and time to level, for each skill || on
+|}
+
+== Combat ==
+{| class="wikitable"
+! Plugin !! What it does !! At first
+|-
+| BA Call Highlight, BA Minigame || The right call and the role's information in [[Barbarian Assault]] || on
+|-
+| Barrows Brothers || Brothers killed, their mounds, the puzzle's answer, the tunnel doors and the chest's chance of a piece || on
+|-
+| Boosts Information || Your boosted and drained stats || on
+|-
+| Cannon || Cannonballs left and good places for a cannon || on
+|-
+| Combat Level || Your combat level without Summoning, and the levels to the next one || off
+|-
+| Fight Cave Waves || This wave and the next in the [[TzHaar Fight Cave]] || off
+|-
+| Mage Training Arena || Points, the best item to alch, bonus shapes and maze streaks || off
+|-
+| NPC Aggression Timer || Where nearby monsters stop attacking you first, and when || off
+|-
+| Opponent Information || The name and hitpoints of what you are fighting || on
+|-
+| Pest Control || The portals' state in [[Pest Control]] || on
+|-
+| Player Alarm || Warns when a stranger comes near, in the [[Wilderness]] or anywhere. Bots count || off
+|-
+| Poison || The damage your poison will do next || on
+|-
+| Regeneration Meter || Rings round the orbs for your next hitpoint and special attack energy || on
+|-
+| Rune Pouch || The runes in your [[Rune pouch]] and how many || on
+|-
+| Slayer || Your task, the kills left and its monsters outlined, and when a finishing item is needed || on
+|-
+| Supply Tracker || Food and drinks used against loot, for this session || off
+|-
+| Timers & Buffs || Potions, vengeance, teleblock, freezes, the cannon and more, counting down || on
+|-
+| Zulrah Helper || The tile to stand on now and next against [[Zulrah]], with the prayer to use || off
+|}
+
+== Interface ==
+{| class="wikitable"
+! Plugin !! What it does !! At first
+|-
+| Entity Hider || Hides players, monsters, pets or projectiles you choose || off
+|-
+| Ground Items || Names and prices on items lying on the ground, with your own highlight and hide lists || on
+|-
+| Ground Markers || Shift + right-click a tile to mark it. Its settings hold ready-made tiles for the God Wars generals, the way to the [[Dagannoth Kings]], [[Barrows]] and the rune altars || on
+|-
+| Interact Highlight || Outlines what you hover over or click || off
+|-
+| Inventory Tags || Colours items in your backpack || off
+|-
+| Inventory Value, Inventory Viewer || What your backpack is worth, and your backpack in view while another tab is open || off
+|-
+| Item Charges || Charges left on teleport jewellery, watering cans, potions and the like || on
+|-
+| Item Prices || Exchange and alchemy prices as you hover an item || off
+|-
+| NPC Indicators || Highlights the monsters you name || on
+|-
+| Object Markers || Shift + right-click an object to mark it || off
+|-
+| Party Markers || Marks your [[Group Finder]] group; saying rally, door or key in group chat marks your tile || off
+|-
+| Party Panel || Hitpoints and prayer of everyone in your group || on
+|-
+| Player Indicators || Colours for friends, clan members and your team || on
+|-
+| Run Energy || Time until your run energy is full || off
+|-
+| Status Bars || Hitpoints and prayer bars beside the side panel, showing what a hovered food would heal || off
+|-
+| Tile Indicators || The tile you are walking to || off
+|}
+
+== Utility ==
+{| class="wikitable"
+! Plugin !! What it does !! At first
+|-
+<!--ai-->| AI Spectator || Watch your own AI play, and the [[Fleet view]] of all your characters || on<!--/ai-->
+<!--ai-->|-<!--/ai-->
+| Bug Report || The panels that send a bug report or a request || on
+|-
+| Camera || A wider zoom, a freer angle and mouse camera controls || off
+|-
+| Clue Scroll || Where a clue wants you and what to do there, with an arrow || on
+|-
+| Drop Table || "Drops" on a monster's right-click menu: what it drops here and how often || on
+|-
+| Dungeoneering || Your party's keys on a [[Daemonheim]] floor, and what its rocks, trees and plants give || on
+|-
+| Fairy Rings || Where the code you dialled leads, and a search in the travel log || on
+|-
+| HD || 2009's high detail, drawn on your graphics card: textured ground, lighting, shadows, water and a longer view || off
+|-
+| Hiscores || "Lookup" on a player's right-click menu: their [[Hiscores]] || on
+|-
+| Idle Notifier || Tells you when you stop working, or when hitpoints or prayer run low || off
+|-
+| Impling Radar || Nearby implings, on the ground and the minimap || off
+|-
+| Item Identification || Short names on seeds, herbs and other items that look alike || on
+|-
+| Item Stats || What a food, potion or piece of gear would do, as you hover it || on
+|-
+| Key Remapping || Moves the camera with W, A, S and D, and puts the F-keys on numbers || off
+|-
+| Loot Tracker || A panel of everything your kills and minigames gave || on
+|-
+| Notes || A notepad || on
+|-
+| Puzzle Solver || Where to click in a clue's puzzle box || on
+|-
+| [[Quest Helper]] || Walks you through a quest step by step || on
+|-
+<!--worlds-->| Quest Speedrunning || Time and splits of a [[Questing]] run || on<!--/worlds-->
+<!--worlds-->|-<!--/worlds-->
+| [[Route Planner]] || Draws the way to where you Shift + click on the world map || on
+|-
+| Stretched Mode || Enlarges the game to fill the window, for a high-resolution screen || off
+|-
+| Unlock FPS || Smoother movement, up to your screen's refresh rate || off
+|-
+| World Hopper || A panel of the worlds with their players and ping || on
+|-
+| World Map || Names and information on the world map: teleports, quest starts, farming patches, mines and more || on
+|}
+
+== Game settings ==
+Three sit at the head of the list, because they change how the game plays: '''Shift Drop''' (Shift + left-click drops an item; on), '''Esc Close''' (Esc closes the open window; on) and '''Anti Drag''' (hold a little longer before an item drags; off).
+
+== Moving and pinning ==
+* Hold '''Alt''' and drag a box to put it where you like.
+* The star beside a plugin pins it to the top of the list.
+* Many panels, such as the XP Tracker and Loot Tracker, are buttons on the side bar. The game keeps its size when one opens: the window grows.
+
+[[Category:Playing here]] [[Category:Academy pages]] [[Category:Guides]]
