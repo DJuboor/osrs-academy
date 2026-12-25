@@ -93,7 +93,7 @@ test:
 
 # (main built in .worktrees/aws with config.aws.yaml, RA_CONFIG another: boot the dev world and read its log, then the
 # players' worlds and the services; --client-required: the worlds refuse older clients at login until they update themselves to
-# this one; --dev: this tree's commit on the dev world of config.yaml only; --help: the plan, nothing shipped)
+# this one; --relay: fit the relay to the worlds that restart (deploy/README.md); --dev: this tree's commit on the dev world of config.yaml only; --help: the plan, nothing shipped)
 # put main live on the public host: `just ship "what changed"`; `just ship --dev`: the dev world only
 [group('operate a host')]
 ship *args:

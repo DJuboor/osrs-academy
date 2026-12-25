@@ -27,6 +27,9 @@ verdict() {
 
 world=${1:?a world of config.yaml}
 remote=${ACADEMY_REMOTE:-$HOME/osrs-academy}
+# its players are on their way to its next server (stack.sh handover, which watches both): a server started or restarted here
+# would run beside the one that has them
+[ ! -e "$remote/$world/moving" ] || exit 0
 server=${ACADEMY_SERVER_CONTAINER:-${ACADEMY_PROJECT:-academy-$world}-server-1}
 state=$(docker inspect -f '{{.State.Running}} {{.State.ExitCode}}' "$server" 2>/dev/null)   # "" when not deployed
 if [ -n "$state" ] && [ "${state% *}" != true ]; then
