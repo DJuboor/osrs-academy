@@ -1,4 +1,4 @@
-{{Academy note|Barbarian Assault as this world's code runs it: the way in, forming a team, the four roles and their calls, the waves and the Penance Queen, honour points and Commander Connad's rewards, and the barbarians who fill empty roles. The 2009 article below is the original.}}
+{{Academy note|Barbarian Assault in this world: the way in, forming a team, the four roles and their calls, the waves and the Penance Queen, honour points and Commander Connad's rewards, and the barbarians who fill empty roles. The 2009 article below is the original.}}
 '''Barbarian Assault''' is a team minigame under the [[Barbarian Outpost]] (north of the [[Baxtorian Falls]]). A team of up to five plays four roles: an '''attacker''', a '''defender''', a '''collector''' and a '''healer''' (the fifth player is a second attacker) fight ten waves of the Penance, and the queen on the tenth.
 
 == Getting in ==
@@ -9,10 +9,10 @@
 == Forming a team ==
 * '''On your own''': climb down a wave room's ladder and pick a role. Barbarians take the other three.
 * '''With others''': take a recruitment scroll from the room's table, right-click it to '''Write-Role''' your own role, and use it on the players you want. Each is offered a place and picks a role. When you climb down, everyone of your team in the room comes with you, and barbarians fill the roles nobody took. A person always takes a role before a barbarian.
-* After a won wave the team waits in the next wave's room: the next wave starts by itself after 60 seconds, or when the leader climbs down. Leaving the room leaves the team.
+* After a won wave the team waits in the next wave's room: the next wave starts by itself after {{World|duration|50}}, or when the leader climbs down. Leaving the room leaves the team.
 
 == Calling ==
-Every 30 seconds (50 game ticks) the Penance change their weakness. Each role is told its weakness by its partner, through the horn in the pack, and tells its partner theirs:
+Every 50 [[game tick]]s ({{World|duration|50}}) the Penance change their weakness. Each role is told its weakness by its partner, through the horn in the pack, and tells its partner theirs:
 * attacker and collector call to each other: the collector calls the '''attack style''' (Controlled/Bronze/Wind, Accurate/Iron/Water, Aggressive/Steel/Earth, Defensive/Mithril/Fire); the attacker calls the '''egg colour''' (red, green, blue);
 * defender and healer call to each other: the healer calls the '''bait''' (tofu, worms, crackers); the defender calls the '''poisoned food''' (tofu, worms, meat).
 The screen at the top shows the wave, what you were told and what you must call (yellow once you have called it right). '''Medic''' on any horn alerts the healer. The '''Horn of Glory''' in the south-east corner calls anything for anyone, until the queen appears. A barbarian acts on what it was called: one whose partner never calls waits a while, then tries one and sees.
@@ -28,7 +28,7 @@ The screen at the top shows the wave, what you were told and what you must call 
 Each wave sends fighters and rangers from the north-west caves and healers and runners from the north-east, a few at a time, with more held back until one dies (the numbers are the OSRS wiki's wave table). A runner that escapes is replaced. The wave ends when every creature is dead.
 
 == The Penance Queen ==
-Wave 10 is fought in the queen's arena. The queen rises from the trapdoor when her Penance are dead, or after 4 minutes. She hits everyone at range, and anyone close in melee, and calls up queen spawns, which anyone may fight. Only '''omega eggs''' hurt her, eight of them: the collector picks up her '''yellow eggs''' and gives them to the healer, who dunks them in a '''poison crater'''; the attacker pushes in '''spikes''' from a '''petrified mushroom'''; the defender dunks them in a '''lava crater'''; the collector loads the omega eggs and anyone fires them. Use an egg on a teammate to pass it. Commander Connad gives out the '''Queen help book'''.
+Wave 10 is fought in the queen's arena. The queen rises from the trapdoor when her Penance are dead, or after {{World|duration|400}}. She hits everyone at range, and anyone close in melee, and calls up queen spawns, which anyone may fight. Only '''omega eggs''' hurt her, eight of them: the collector picks up her '''yellow eggs''' and gives them to the healer, who dunks them in a '''poison crater'''; the attacker pushes in '''spikes''' from a '''petrified mushroom'''; the defender dunks them in a '''lava crater'''; the collector loads the omega eggs and anyone fires them. Use an egg on a teammate to pass it. Commander Connad gives out the '''Queen help book'''.
 
 == Honour points ==
 Each won wave gives every player points in their own role: team points for the wave less the team's penalties (escaped runners, wrong attacks, wrong poisoned food), plus their own role's: the attacker per fighter and ranger killed, the collector per egg collected, the defender per runner killed, the healer per Penance healer killed and hitpoints healed. Killing the queen gives '''80''' in your role and '''5''' in each other. Points cap at 5,000 a role. The blackboard in the outpost shows yours.

@@ -1,4 +1,4 @@
-{{Academy note|Bind as this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows; where they differ, this note is right.}}
+{{Academy note|Bind in this world. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows; where they differ, this note is right.}}
 '''Bind''' is a binding spell of the standard spellbook: it holds the target in place.
 
 {| class="wikitable"

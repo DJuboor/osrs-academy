@@ -1,4 +1,4 @@
-{{Academy note|Castle Wars as this world's code runs it: joining, how a game starts and ends, scoring and tickets, what each piece of the arena does, and what is not built yet. The 2009 article below describes the original game; where they differ, this note is right.}}
+{{Academy note|Castle Wars in this world: joining, how a game starts and ends, scoring and tickets, what each piece of the arena does. The 2009 article below describes the original game; where they differ, this note is right.}}
 '''Castle Wars''' is a team minigame in south-west [[Kandarin]], north-west of [[Yanille]]. Two teams, Saradomin and Zamorak, each defend a castle with their god's standard on its top floor and try to carry the other team's standard home.
 
 == Joining ==

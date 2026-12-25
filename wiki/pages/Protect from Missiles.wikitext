@@ -1,4 +1,4 @@
-{{Academy note|Protect from Missiles as this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article, under its other name Protect from Ranged, follows.}}
+{{Academy note|Protect from Missiles in this world. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article, under its other name Protect from Ranged, follows.}}
 '''Protect from Missiles''' (often called Protect from Ranged) is a [[Prayer]] at level 40. While it is on, its icon shows over your head for everyone to see.
 
 == What it does ==

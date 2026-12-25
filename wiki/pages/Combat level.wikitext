@@ -1,5 +1,5 @@
-{{Academy note|Your combat level is worked out from your base (unboosted) levels in seven skills, plus a Summoning bonus. The formula below is the one this world's engine uses; it differs from Old School's in how Ranged and Magic count (only every second level does) and in adding Summoning.}}
-'''Combat level''' is a single number for how strong a fighter is. It decides which players you could fight in the [[Wilderness]] (see [[Player killing]]), which [[Bounty Hunter]] crater you may enter, and whether an aggressive monster outside the Wilderness bothers with you (it ignores players more than twice its level). It is the number the whole idea of a [[Pure]] is built around.
+{{Academy note|Your combat level is worked out from your base (unboosted) levels in seven skills, plus a Summoning bonus. The formula differs from Old School's in how Ranged and Magic count (only every second level does) and in adding Summoning.}}
+'''Combat level''' is a single number for how strong a fighter is. It decides which players you can fight in the [[Wilderness]] (see [[Player killing]]), which [[Bounty Hunter]] crater you may enter, and whether an aggressive monster outside the Wilderness bothers with you (it ignores players more than twice its level). It is the number the whole idea of a [[Pure]] is built around.
 
 == The formula ==
 Using base levels (potions and prayers do not change it):
@@ -15,7 +15,7 @@ What this means in practice:
 * '''Defence and Hitpoints count a quarter each; Prayer an eighth.''' Every 4 Defence or Hitpoints levels, or 8 Prayer levels, is about one combat level, and they make you no more dangerous. This is why pures avoid them.
 * '''Attack and Strength count 0.325 each''', so one level in either is worth about a third of a combat level. Strength raises your damage; Attack only your accuracy.
 * '''Ranged and Magic only count at even levels.''' floor(level / 2) × 3 is the same at 70 and 71: an odd Ranged or Magic level adds nothing. (Old School uses floor(level × 1.5), which counts every level.) At equal levels, 99 Ranged or Magic is worth 47.775 against 64.35 for 99 Attack and 99 Strength, so a ranger or mage has a lower combat level than a meleer with the same levels in their attack skills.
-* '''Summoning''' adds up to 12 (at 99). The Wilderness range check would leave it out unless you carry a pouch or have a familiar out, if player combat were switched on there.
+* '''Summoning''' adds up to 12 (at 99). In the Wilderness it is left out unless you carry a pouch or have a familiar out.
 
 The highest combat level is 126 from the seven combat skills, 138 with 99 Summoning. A new character (1 in everything, 10 Hitpoints) is level 3.
 

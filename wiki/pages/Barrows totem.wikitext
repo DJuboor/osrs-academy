@@ -2,7 +2,7 @@
 A '''Barrows totem''' opens an instance of [[Rise of the Six]]. The player who opens the instance spends one when they jump into the well; their teammates follow for free.
 
 == Getting one ==
-* The [[Barrows]] chest: each roll that gives no Barrows piece has about a 1 in 13 chance of 1 to 4 totems. A chest with all six brothers killed rolls seven times. The world's drop dials don't change the chance.
+* The [[Barrows]] chest: each roll that gives no Barrows piece has about a 1 in 13 chance of 1 to 4 totems. A chest with all six brothers killed rolls seven times. That chance is the real game's; this world's rare drop rates don't raise it.
 * They are tradeable.
 
 == Other uses ==

@@ -254,7 +254,7 @@ def world_sections(page: dict, title_of: dict[str, str], by_slug: dict[str, dict
             rows = sorted(groups["dropped_by"], key=lambda l: (-chance_of(l.get("rate")), by_slug.get(l["to"], {}).get("facts", {}).get("level") or 0))
             out.append('<h3 id="Drops">Dropped by</h3>' + _fold(["Monster", "Level", "Quantity", "Rate"], [
                 [link(l["to"]), str(by_slug.get(l["to"], {}).get("facts", {}).get("level") or "—"), html.escape(str(l.get("count", 1))),
-                 rate_here(l.get("rate"), page["slug"], by_slug.get(l["to"], {}).get("dropRolls", []))] for l in rows]))
+                 rate_here(l.get("rate"), page["slug"], by_slug.get(l["to"], {}).get("dropRolls", []), by_slug)] for l in rows]))
         # a page's variants (Raw, Burnt lobster under Lobster) are made and used too
         made = [m for v in [page] + (variants or []) for m in v.get("facts", {}).get("made", [])]
         own = {v["slug"] for v in [page] + (variants or [])}
@@ -277,7 +277,7 @@ def world_sections(page: dict, title_of: dict[str, str], by_slug: dict[str, dict
     if page["kind"] == "npc" and groups.get("drops"):
         rows = sorted(groups["drops"], key=lambda l: -chance_of(l.get("rate")))
         out.append('<h3 id="Drops">Drops</h3>' + _fold(["Item", "Quantity", "Rate", "Value each"], [
-            [link(l["to"]), html.escape(str(l.get("count", 1))), rate_here(l.get("rate"), l["to"], page.get("dropRolls", [])),
+            [link(l["to"]), html.escape(str(l.get("count", 1))), rate_here(l.get("rate"), l["to"], page.get("dropRolls", []), by_slug),
              value(by_slug.get(l["to"], {}).get("facts", {}))] for l in rows], 20))
     if page["kind"] == "shop" and page.get("facts", {}).get("stock"):
         stock, priced = page["facts"]["stock"], any("price" in st for st in page["facts"]["stock"])
@@ -322,14 +322,14 @@ def chance_of(rate) -> float:
         return 0.0
 
 
-def rate_here(rate, slug: str, rolls: list) -> str:
+def rate_here(rate, slug: str, rolls: list, by_slug: dict[str, dict]) -> str:
     """A drop link's rate ("3/128, 1/128") at the asking world's drop dials: each part a drop_rate formula over the
     weighted table it is rolled in (the monster's dropRolls); "always" stays as it is. A part the store merged from
     tables of several variants takes the first's."""
     here = {}
     for roll in rolls:
         total = sum(w for _, w, _ in roll)
-        kinds, boosted = combat_money.roll_kinds(roll)
+        kinds, boosted = combat_money.roll_kinds(roll, by_slug)
         for (_, w, s), k in zip(roll, kinds):
             if s == slug:
                 here.setdefault(f"{w:g}/{total:g}", formula("drop_rate", w, total, k, *boosted))
@@ -349,7 +349,7 @@ def shared_drops(page: dict, shared: dict[str, dict], by_slug: dict[str, dict]) 
         # the first of the monster's own tables with the slot in it; none has it where it is rolled every kill
         roll = next((r for r in page.get("dropRolls", []) if any(i == slot for i, _, _ in r)), [])
         total = sum(w for _, w, _ in roll)
-        kinds, boosted = combat_money.roll_kinds(roll) if roll else ([], [])
+        kinds, boosted = combat_money.roll_kinds(roll, by_slug) if roll else ([], [])
         times = {rate: (lo + hi) / 2 for lo, hi, rate in rolled}
         args, rates = [], []
         if (every := [r for r in rolled if r[2] == "always"]):

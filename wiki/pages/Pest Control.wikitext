@@ -1,4 +1,4 @@
-{{Academy note|Pest Control as this world's code runs it. The reason to play is the [[Void knight equipment|Void Knight set]], which the combat code rewards with a set multiplier on your combat rolls, and the combat XP you can buy with points. Bots fill all three landers whenever a person is at one, so a single person<!--ai--> or agent<!--/ai--> gets a full team.}}
+{{Academy note|Pest Control in this world. The reason to play is the [[Void knight equipment|Void Knight set]], which makes every hit more accurate and harder, and the combat XP you can buy with points. Bots fill all three landers whenever a person is at one, so a single person<!--ai--> or agent<!--/ai--> gets a full team.}}
 '''Pest Control''' is a team combat minigame on the [[Void Knights' Outpost]]. A team defends the Void Knight while four portals spawn pests; destroying the portals (or keeping the knight alive until time runs out) wins the game and pays Void Knight commendation points.
 
 == Why play ==

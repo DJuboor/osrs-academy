@@ -5,10 +5,11 @@ equipQuest, attackSpeed, twoHanded, members, noSource), so a page's numbers are 
     {{Highest bonuses|Weapon|strength|f2p}}       free-to-play items only
     {{Gear table|melee weapon|Bronze scimitar|Iron scimitar}}   named items side by side, in the order given
     {{Equip quests}}                              the items a quest must be done to wear
+    {{Drop table|Corporeal Beast|Elysian sigil}}  named drops of one monster: how many, and the rate on the asking world
 
 render.Context hands a template its values only, so arguments are recognised by what they are, not by name or place:
-{{Highest bonuses|slot=Head|bonus=melee defence}} works the same. A Gear table naming an item the world doesn't have
-stops the build, so a page can't drift from the data.
+{{Highest bonuses|slot=Head|bonus=melee defence}} works the same. A Gear table naming an item the world doesn't have,
+or a Drop table one the monster doesn't drop, stops the build, so a page can't drift from the data.
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ from __future__ import annotations
 import html
 import re
 
+import combat_money
 from render import url
+from world import formula
 
 SLOTS = {"head": 0, "cape": 1, "neck": 2, "weapon": 3, "body": 4, "shield": 5, "legs": 7, "hands": 9, "feet": 10, "ring": 12,
          "ammunition": 13}
@@ -49,6 +52,23 @@ SHOWN = 10
 NAMES = {"7453": "Hardleather gloves", "7454": "Bronze gloves", "7455": "Iron gloves", "7456": "Steel gloves",
          "7457": "Black gloves", "7458": "Mithril gloves", "7459": "Adamant gloves", "7460": "Rune gloves",
          "7461": "Dragon gloves", "7462": "Barrows gloves"}
+
+# Items a player can get though the knowledge store's reading of the code finds no source (noSource), by item id
+HANDED_OUT = {*map(str, [
+    6889, 6908, 6910, 6912, 6914, 6916, 6918, 6920, 6922, 6924,  # the Mage Training Arena's shop
+    10547, 10548, 10549, 10550, 10551, 10552, 10553, 10555, 10564,  # Barbarian Assault's
+    11694, 11696, 11698, 11700,  # godswords, from a hilt and a blade
+    13858, 13861, 13864, 13867, 13870, 13873, 13876, 13879, 13883, 13884, 13887, 13890, 13893, 13896, 13899, 13902, 13905,  # revenants
+    14663, 14664, 14690, 14691, 14670, 14671, 15663,  # Max capes, defenders, the Omniring
+    15703, 15705, 15709, 15724, 15726,  # Zulrah's
+    *range(16006, 16014),  # Nex's
+    *range(16300, 16309), 16552, 16553, 16554, 16600,  # drygore, tier-90 kiteshields, full slayer helmet, the infernal cape
+    19731, 19732])}  # longbows with a Dungeoneering sight
+
+
+def obtainable(p: dict) -> bool:
+    """Whether a player can come to own it; a Stealing Creation tool ("Staff (class 1)") never leaves its game."""
+    return "(class " not in p["name"] and not p["facts"].get("noSource") or any(str(i) in HANDED_OUT for i in p.get("ids") or [])
 
 
 def display_name(p: dict) -> str:
@@ -85,7 +105,7 @@ def _wearable(pages: list[dict]) -> list[dict]:
             continue
         key = (p["name"].split()[0], f["equipSlot"], tuple(sorted(f.get("bonuses", {}).items())),
                tuple(sorted(f.get("requires", {}).items())), f.get("equipQuest"), f.get("members"), f.get("attackSpeed"),
-               bool(f.get("noSource")))
+               not obtainable(p))
         if key not in best or plain(p) < plain(best[key]):
             best[key] = p
     return list(best.values())
@@ -142,7 +162,7 @@ def highest(pages: list[dict], title_of: dict, args: list[str]) -> str:
     f2p = "f2p" in words
     key = MEASURES[measure]
     score = key if callable(key) else lambda b: b.get(key, 0)
-    items = [p for p in _wearable(pages) if p["facts"]["equipSlot"] == slot and not p["facts"].get("noSource")
+    items = [p for p in _wearable(pages) if p["facts"]["equipSlot"] == slot and obtainable(p)
              and not (f2p and p["facts"].get("members")) and score(p["facts"].get("bonuses", {})) > 0]
     items.sort(key=lambda p: (-score(p["facts"].get("bonuses", {})), sum((p["facts"].get("requires") or {}).values()), p["name"]))
     if not items:
@@ -165,7 +185,7 @@ def gear_table(pages: list[dict], title_of: dict, args: list[str]) -> str:
     items = []
     for n in names:
         same = by_name.get(n.casefold(), [])
-        p = by_title.get(n) or min(same, key=lambda p: (bool(p["facts"].get("noSource")), -len(p["facts"].get("bonuses", {}))), default=None)
+        p = by_title.get(n) or min(same, key=lambda p: (not obtainable(p), -len(p["facts"].get("bonuses", {}))), default=None)
         if p is None:
             raise ValueError(f"Gear table: no wearable item {n!r} in this world")
         items.append(p)
@@ -186,6 +206,30 @@ def equip_quests(pages: list[dict], title_of: dict) -> str:
     return f'<div class="table-wrap"><table class="wikitable gear"><tr><th>Quest</th><th>Items</th></tr>{rows}</table></div>'
 
 
+def drop_table(pages: list[dict], title_of: dict, args: list[str]) -> str:
+    """One monster's named drops, in the order given, at the asking world's rates."""
+    by_slug = {p["slug"]: p for p in pages}
+    npc = next((p for p in pages if p.get("kind") == "npc" and p["name"].casefold() == args[0].casefold() and p.get("dropRolls")), None)
+    if npc is None:
+        raise ValueError(f"Drop table: no monster {args[0]!r} with drops in this world")
+    drops = {display_name(by_slug[l["to"]]).casefold(): l for l in npc["links"] if l["rel"] == "drops" and l["to"] in by_slug}
+    rows = ""
+    for n in filter(None, args[1:]):
+        l = drops.get(n.casefold())
+        if l is None:
+            raise ValueError(f"Drop table: {args[0]} doesn't drop {n!r} in this world")
+        p = by_slug[l["to"]]
+        rate = "always"
+        for roll in npc["dropRolls"] if l.get("rate") != "always" else []:
+            kinds, boosted = combat_money.roll_kinds(roll, by_slug)
+            if entries := [x for (_, w, s), k in zip(roll, kinds) if s == p["slug"] for x in (w, k, 1)]:
+                rate = formula("shared_chance", 1, 1, sum(w for _, w, _ in roll), len(boosted) // 2, *boosted, *entries)
+                break
+        rows += (f'<tr><td><a href="{url(title_of.get(p["slug"], p["title"]))}">{html.escape(display_name(p))}</a></td>'
+                 f'<td>{html.escape(str(l.get("count", "1")))}</td><td>{rate}</td></tr>')
+    return f'<div class="table-wrap"><table class="wikitable gear"><tr><th>Drop</th><th>How many</th><th>Rate here</th></tr>{rows}</table></div>'
+
+
 def template(pages: list[dict], title_of: dict | None = None):
     """The ctx.data hook for render.Context."""
     def data(name: str, args: list[str]) -> str | None:
@@ -193,6 +237,8 @@ def template(pages: list[dict], title_of: dict | None = None):
             return highest(pages, title_of or {}, args)
         if name == "gear table" and args:
             return gear_table(pages, title_of or {}, args)
+        if name == "drop table" and args:
+            return drop_table(pages, title_of or {}, args)
         if name == "equip quests":
             return equip_quests(pages, title_of or {})
         return None

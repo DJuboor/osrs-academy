@@ -1,4 +1,4 @@
-{{Academy note|Jal-Zek is later content brought into this world from Old School RuneScape's [[The Inferno]], as this world's code runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|Jal-Zek is later content brought into this world from Old School RuneScape's [[The Inferno]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 '''Jal-Zek''' is the Inferno's mage. It first comes on wave 35, and waves 35 to 66 are built round it; at [[TzKal-Zuk]] it comes with a [[Jal-Xil]] in each set, every 350 ticks.
 
 == Getting there ==

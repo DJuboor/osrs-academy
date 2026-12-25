@@ -1,5 +1,4 @@
-{{Academy note|The drygore weapons are 2013 rewards brought into this world. They drop only from the [[Kalphite King]].}}
-'''Drygore weapons''' are melee weapons carved from the Kalphite King's chitin. Each needs 90 Attack.
+'''Drygore weapons''' are melee weapons carved from the [[Kalphite King]]'s chitin, dropped only by him. They can be held two at a time. Each needs 90 Attack.
 
 {| class="wikitable"
 ! Weapon !! Style !! Attack bonus !! Strength !! Speed (ticks)
@@ -29,3 +28,5 @@ A drygore wears as it attacks and breaks after about 15,000 swings. A broken one
 * '''Bob''' in [[Lumbridge]] mends a broken drygore for coins: 300,000 for a main hand, 150,000 for an off-hand.
 * With 90 Smithing you can mend one yourself with 20 '''chitin scraps'''. The [[Kalphite King]] drops 21 to 45 of them to each player who hits him, every kill.
 * An armour stand in a [[player-owned house]] workshop mends one too, for Bob's price less half your Smithing level in percent.
+
+[[Category:Academy pages]] [[Category:Equipment]]

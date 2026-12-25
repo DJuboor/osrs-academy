@@ -1,4 +1,4 @@
-{{Academy note|Which monsters attack on sight in this world, how far they look, who they ignore, and how tolerance works (10 minutes in the same 64 by 64 tile map square), from the engine's aggression code.}}
+{{Academy note|Which monsters attack on sight in this world, how far they look, who they ignore, and how tolerance works (10 minutes in the same 64 by 64 tile map square).}}
 An '''aggressive''' monster attacks players on its own, without being attacked first. Each monster page shows "Aggressive: Yes" in its "In this world" box when it is; about 640 kinds of monster in this world are.
 
 == How an aggressive monster picks a target ==

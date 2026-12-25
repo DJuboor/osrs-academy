@@ -1,10 +1,35 @@
 '''Random events''' are small surprises that interrupt what you are doing: a stranger with a question, a puzzle room, something that attacks. For everyone on this world they are '''{{World|random_events}}'''.<!--worlds--> Where they are off, you can have them for yourself:<!--/worlds--><!--one-world--> If they are off, you can have them for yourself:<!--/one-world--> open '''All Settings''', '''Controls''', and turn on '''Random events'''. Turn it off there again when you have had enough.
 <!--also: Turn off random events; Turn on random events; Disable random events; Are there random events-->
 
-* An event can come about every 3,000 to 9,000 [[Game tick|ticks]] of play.
-* Many take you somewhere else. Finish the event and you are put back where you were.
+== How they come ==
+* One can come every 3,000 to 9,000 [[game tick]]s ({{World|duration|3000}} to {{World|duration|9000}} here). None comes near a bank, in a quest's own places or in areas that keep them out.
+* If you have just been training, about one time in three it is one that belongs to that skill, where the skill has any.
+* Many take you somewhere else, and put you back where you were when you finish. [[Random event puzzles]] explains how to finish them.
 * An event is not a quest, and nothing is missed by leaving them off.<!--ai--> Your AI sees the one that is running with <code>observe</code>.<!--/ai-->
 
+== Events that belong to a skill ==
+{| class="wikitable"
+! Skill !! Events
+|-
+| Woodcutting || [[Freaky Forester]], [[Tree spirit]], Ent
+|-
+| Mining || [[Rock Golem]]
+|-
+| Fishing || [[River troll]], [[Evil Bob]]
+|-
+| Magic || [[Evil Bob]]
+|-
+| Thieving || the pillory
+|-
+| Prayer || [[Shade]], [[Zombie]], Gravedigger
+|-
+| Farming || Capt' Arnav's chest
+|}
+
+== Events that can come at any time ==
+Sandwich lady, [[Genie]], Niles, Miles and Giles, the [[Maze]], the Mime, Sergeant Damien's drill, the [[Evil Chicken]], the strange plant, the swarm, the [[Drunken Dwarf]], Rick Turpentine, the Mysterious Old Man (his exam, a present or a strange box), the Quiz Master, Kiss the Frog, Prison Pete, Dr Jekyll, Pinball, the Beekeeper, the Evil Twin, Cap'n Hand and the Security Guard.
+
+== The original events ==
 {{2009 article}}
 
 [[Category:Playing here]] [[Category:Academy pages]]

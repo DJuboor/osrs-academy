@@ -1,5 +1,6 @@
-{{Academy note|A full set of gear for each combat style at four stages: low level, medium, a budget set for a high-level player short of coins, and the best this world has. Every table is drawn from the game's item data, so the levels, quests and bonuses are this world's; an item the world lacks would stop the page from building. Only items of 2009 are listed. Why one item beats another is on [[Melee weapons]], [[Melee armour]], [[Ranged equipment]] and [[Magic equipment]]; what a free-to-play account can wear is on [[Free-to-play gear progression]].}}
-Each set lists every slot that matters for the style. Where a slot has two good choices the second is named in the text. "Budget" means bought cheaply on the [[Grand Exchange]] or earned for free in a quest or minigame, at the cost of time rather than coins.
+'''Gear loadouts''' are full sets of equipment for each combat style at up to five stages, so you know what to buy or earn next. Why one item beats another is on [[Melee weapons]], [[Melee armour]], [[Ranged equipment]] and [[Magic equipment]]. For a free-to-play account see [[Free-to-play gear progression]].
+
+Each set lists every slot that matters for the style. '''Best of 2009''' is what the old bosses drop. '''Endgame''' is the strongest gear in this world, from [[Nex]], the [[Kalphite King]], [[Rise of the Six]], [[Zulrah]], [[The Inferno]] and [[Dungeoneering]]. "Budget" means bought cheaply on the [[Grand Exchange]] or earned for free in a quest or minigame, at the cost of time rather than coins.
 
 == Melee ==
 === Low level (20 Attack, Strength and Defence) ===
@@ -20,11 +21,18 @@ The abyssal whip is the weapon for any melee player from 70 Attack. The Barrows 
 {{Gear table|melee armour|Helm of neitiznot|Rune platebody|Rune platelegs|Rune defender|Barrows gloves|Dragon boots}}
 {{Gear table|all|Amulet of glory|Fire cape|Warrior ring}}
 
-=== Best ===
-The Bandos chestplate and tassets (from General Graardor in the [[God Wars Dungeon]]) add Strength and much defence; the amulet of fury beats every other amulet for melee, and the berserker ring (Dagannoth Rex) adds Strength. The Saradomin sword (Commander Zilyana) hits as hard as the whip but slower; keep the whip for steady damage.
+=== Best of 2009 ===
+The [[Bandos armour|Bandos chestplate and tassets]] (from [[General Graardor]]) add Strength and much defence; the amulet of fury beats every other amulet for melee, and the berserker ring (Dagannoth Rex) adds Strength. The Saradomin sword (from [[Commander Zilyana]]) has the whip's slash and strength at the same speed, and can crush too, but it takes both hands: with a whip you keep the defender.
 {{Gear table|melee weapon|Abyssal whip|Saradomin sword}}
 {{Gear table|melee armour|Helm of neitiznot|Bandos chestplate|Bandos tassets|Rune defender|Barrows gloves|Dragon boots}}
 {{Gear table|all|Amulet of fury|Fire cape|Berserker ring}}
+
+=== Endgame (80 to 90 Attack, Strength and Defence) ===
+Torva ([[Nex]]) needs 80 Defence; [[malevolent armour]] is a little stronger at 90, but wears out and has to be smithed. The [[chaotic rapier]] (Dungeoneering tokens) is the weapon to aim for first, then the [[drygore weapons]], which can be held two at a time. The [[avernic defender]] is the best thing for the shield hand with any other weapon.
+{{Gear table|melee weapon|Chaotic rapier|Chaotic maul|Drygore rapier|Drygore longsword|Drygore mace}}
+{{Gear table|melee armour|Torva full helm|Torva platebody|Torva platelegs|Malevolent helm|Malevolent cuirass|Malevolent greaves|Avernic defender|Barrows gloves|Dragon boots}}
+{{Gear table|all|Amulet of fury|Infernal cape|Omniring}}
+On a [[Slayer]] task wear a [[slayer helmet]] instead of the Torva helm.
 
 == Ranged ==
 === Low level (20 Ranged and Defence) ===
@@ -47,12 +55,20 @@ The rune crossbow with enchanted diamond bolts, whose effect hits through armour
 {{Gear table|ranged armour|Archer helm|Black d'hide body|Black d'hide chaps|Black d'hide vamb|Snakeskin boots}}
 {{Gear table|all|Ava's accumulator|Amulet of glory|Archers ring}}
 
-=== Best ===
-Armadyl armour (Kree'arra in the [[God Wars Dungeon]]) with enchanted dragonstone bolts. The dark bow (from dark beasts) hits hardest with its special, the crystal bow (after [[Roving Elves]]) is the most accurate without ammunition; the rune crossbow is the steady choice. Ranger boots come from clue scrolls.
+=== Best of 2009 ===
+[[Armadyl armour]] (from [[Kree'arra]]) with enchanted dragonstone bolts. The dark bow (from dark beasts) hits hardest with its special, the crystal bow (after [[Roving Elves]]) is the most accurate without ammunition; the rune crossbow is the steady choice. Ranger boots come from clue scrolls.
 {{Gear table|ranged weapon|Rune crossbow|Dark bow|Crystal bow full}}
 {{Gear table|ammunition|Dragonstone bolts (e)}}
 {{Gear table|ranged armour|Armadyl helmet|Armadyl chestplate|Armadyl plateskirt|Barrows gloves|Ranger boots}}
 {{Gear table|all|Ava's accumulator|Amulet of fury|Archers ring}}
+
+=== Endgame (75 to 80 Ranged) ===
+The [[zaryte crossbow]] ([[Nex]]) fires [[dragon bolts]] and makes every bolt effect stronger. The [[toxic blowpipe]] ([[Zulrah]]) fires twice as often from close by. The chaotic crossbow is more accurate still, for Dungeoneering tokens.
+{{Gear table|ranged weapon|Zaryte crossbow|Toxic blowpipe|Chaotic crossbow}}
+{{Gear table|ammunition|Ruby dragon bolts|Diamond dragon bolts|Dragon dart}}
+{{Gear table|ranged armour|Armadyl helmet|Armadyl chestplate|Armadyl plateskirt|Zaryte vambraces|Merciless kiteshield|Ranger boots}}
+{{Gear table|all|Ava's accumulator|Amulet of fury|Omniring}}
+Morrigan's armour ([[Revenants]]) is a little more accurate than Armadyl's.
 
 == Magic ==
 === Low level ===
@@ -73,11 +89,17 @@ The ancient staff (from [[Desert Treasure]], which also opens the Ancient Magick
 {{Gear table|magic armour|Mystic hat|Mystic robe top|Mystic robe bottom|Barrows gloves|Infinity boots}}
 {{Gear table|all|Amulet of glory|Saradomin cape|Seers ring}}
 
-=== Best (70 Magic and Prayer, 75 Defence) ===
-Ahrim's robes (the [[Barrows]]) for the most Magic accuracy with real defence, the arcane spirit shield (the Corporeal Beast) and the amulet of fury.
+=== Best of 2009 (70 Magic and Prayer, 75 Defence) ===
+Ahrim's robes (the [[Barrows]]) for the most Magic accuracy with real defence, the arcane spirit shield (from the [[Corporeal Beast]]) and the amulet of fury.
 {{Gear table|magic weapon|Ancient staff}}
 {{Gear table|magic armour|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt|Arcane spirit shield|Barrows gloves|Infinity boots}}
 {{Gear table|all|Amulet of fury|Saradomin cape|Seers ring}}
+
+=== Endgame (78 to 85 Magic and Defence) ===
+The chaotic staff and the arcane stream necklace, both for Dungeoneering tokens, add 20% and 15% to every spell's damage. The [[trident of the swamp]] and the [[polypore staff]] cast their own spell without runes. Virtus robes come from [[Nex]]; [[ganodermic armour]] is made from the [[Polypore Dungeon]]'s flakes.
+{{Gear table|magic weapon|Chaotic staff|Trident of the swamp|Polypore staff}}
+{{Gear table|magic armour|Virtus mask|Virtus robe top|Virtus robe bottom|Ganodermic visor|Ganodermic poncho|Ganodermic leggings|Arcane spirit shield|Barrows gloves|Infinity boots}}
+{{Gear table|all|Arcane stream necklace|Saradomin cape|Omniring}}
 
 == Tribrid ==
 A tribrid fighter wears magic armour and switches weapon (and for Ranged, body and legs) to strike each opponent's weakest defence. The slots that don't change (amulet, cape, gloves, boots, ring) are shared.
@@ -108,7 +130,7 @@ A tribrid fighter wears magic armour and switches weapon (and for Ranged, body a
 {{Gear table|magic weapon|Ancient staff}}
 {{Gear table|all|Amulet of glory|Saradomin cape|Seers ring}}
 
-=== Best ===
+=== Best of 2009 ===
 Ahrim's robes and the arcane spirit shield (75 Defence, 70 Prayer) as the base, Karil's leathertop and skirt as the Ranged switch, the whip and the dragon dagger for melee.
 {{Gear table|magic armour|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt|Arcane spirit shield|Barrows gloves|Infinity boots}}
 {{Gear table|melee weapon|Abyssal whip|Dragon dagger(p++)}}
@@ -117,3 +139,14 @@ Ahrim's robes and the arcane spirit shield (75 Defence, 70 Prayer) as the base, 
 {{Gear table|ranged armour|Karil's leathertop|Karil's leatherskirt}}
 {{Gear table|magic weapon|Ancient staff}}
 {{Gear table|all|Amulet of fury|Saradomin cape|Seers ring}}
+
+=== Endgame ===
+Virtus as the base, with one strong weapon for each style.
+{{Gear table|magic armour|Virtus mask|Virtus robe top|Virtus robe bottom|Arcane spirit shield|Barrows gloves|Infinity boots}}
+{{Gear table|melee weapon|Chaotic rapier}}
+{{Gear table|ranged weapon|Zaryte crossbow}}
+{{Gear table|magic weapon|Chaotic staff}}
+{{Gear table|all|Amulet of fury|Infernal cape|Omniring}}
+The [[Max cape]] beats every other cape for a tribrid, once you have 99 in everything.
+
+[[Category:Academy pages]] [[Category:Equipment]]

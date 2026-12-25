@@ -5,7 +5,7 @@
 {| class="wikitable"
 ! Boss !! From !! Where !! Needs !! Why go
 |-
-| [[Nex]] || 2011 || The Ancient Prison, in the God Wars Dungeon || The frozen key, from the four generals; killcount for her barrier || Torva armour, the zaryte crossbow
+| [[Nex]] || 2011 || The Ancient Prison, in the God Wars Dungeon || The frozen key, from the four generals; killcount for her barrier || Torva and Virtus armour, the [[zaryte crossbow]], the ancient hilt
 |-
 | [[Kalphite King]] || 2013 || The Exiled Kalphite Hive, by the spike south of the Jaldraocht Pyramid || A team of 2 to 5 || [[Drygore weapons]]
 |-
@@ -13,7 +13,7 @@
 |-
 | [[The Inferno]] and TzKal-Zuk || Old School, 2017 || [[Mor Ul Rek]], beyond TzHaar City || A [[Fire cape]] given up, once || The [[Infernal cape]]
 |-
-| [[Zulrah]] || Old School, 2015 || Zul-Andra, south of Port Tyras || Alone || Zulrah's scales and its uniques
+| [[Zulrah]] || Old School, 2015 || [[Zulrah#Getting there|Zul-Andra]], south of Port Tyras || [[Regicide]] far enough to reach Tirannwn; you fight alone || The [[toxic blowpipe]], [[trident of the swamp]] and [[serpentine helm]]
 |}
 The [[Group Finder]] finds a team for the team bosses, and fills empty places with <!--ai-->trained fighters<!--/ai--><!--no-ai-->bots<!--/no-ai--> where the world has them.
 
@@ -38,6 +38,7 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 == Minigames and activities ==
 * [[Soul Wars]] (2009), by the portal in south-west Edgeville.
 * [[Court Cases]] (2010) at the Seers' Village courthouse.
+* [[Boss instances]]: a private room for the older bosses.
 * The [[Group Finder]]: groups for bosses, minigames and duels.
 * The [[Duel Arena]]'s champions: <!--ai-->trained fighters<!--/ai--><!--no-ai-->bots<!--/no-ai--> to challenge, by tier.
 
@@ -47,6 +48,11 @@ The [[Group Finder]] finds a team for the team bosses, and fills empty places wi
 == Gear ==
 * Tier 90: [[drygore weapons]], [[malevolent armour]], the [[tier-90 kiteshields]].
 * Capes: the [[Infernal cape]], the [[Max cape]] and [[Fire max cape]], and the Dungeoneering master cape at 120 (see [[Dungeoneering]]).
+* From Nex: Torva and Virtus armour, the [[zaryte crossbow]] and vambraces.
+* From Zulrah: the [[toxic blowpipe]], [[trident of the swamp]] and [[serpentine helm]].
+* Defenders past rune: the [[Dragon defender]] and [[Avernic defender]].
+* The [[Omniring]], from the four [[Dagannoth Kings]]' rings.
+* Prayers: [[Rigour]] and Augury.
 * Magic: the [[polypore staff]] and [[ganodermic armour]]; Dungeoneering's chaotic and gravite weapons (see [[Dungeoneering#Rewards]]).
 * [[Korasi's sword]] is in the game, but there is no way to get it.
 

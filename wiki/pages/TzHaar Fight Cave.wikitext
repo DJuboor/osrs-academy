@@ -1,4 +1,4 @@
-{{Academy note|The Fight Cave as this world's code runs it: 63 waves, alone, ending with [[TzTok-Jad]]. The prize is the [[Fire cape]] (+4 Strength, +11 to every defence, +2 Prayer). Dying is safe, so the only cost of a failed attempt is supplies, and every wave reached pays [[Tokkul]]. Jad practice (paying to fight Jad directly) is switched off in this world.}}
+{{Academy note|The Fight Cave in this world: 63 waves, alone, ending with [[TzTok-Jad]]. The prize is the [[Fire cape]] (+4 Strength, +11 to every defence, +2 Prayer). Dying is safe, so the only cost of a failed attempt is supplies, and every wave reached pays [[Tokkul]]. Jad practice (paying to fight Jad directly) is switched off in this world.}}
 The '''TzHaar Fight Cave''' is a solo combat minigame under [[TzHaar City]]. You fight waves of TzHaar monsters until you kill TzTok-Jad or leave.
 
 == Why play ==

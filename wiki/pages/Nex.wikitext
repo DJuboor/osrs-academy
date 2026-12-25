@@ -1,5 +1,4 @@
-{{Academy note|Nex is later content brought into this world: she reached RuneScape in 2011, after this world's 2009 snapshot, and this is Old School RuneScape's version of her (2022), with its miniquest The Frozen Door. Her prison's map here is the Corporeal Beast's cave in ice; OSRS's own prison map is still to come.}}
-'''Nex''' (level 1001) is Zaros's general, sealed in the '''Ancient Prison''' behind the frozen door in the [[God Wars Dungeon]].
+'''Nex''' (level 1001) is Zaros's general and one of the hardest bosses here, sealed in the '''Ancient Prison''' behind the frozen door in the [[God Wars Dungeon]].
 
 ==The Frozen Door==
 # Finish [[Desert Treasure]]. A messenger then finds you with an '''important letter'''; read it (destroy it unread and he brings another).
@@ -76,3 +75,5 @@ Everyone who did at least a twentieth of her hitpoints gets loot on her tile: th
 | Ancient hilt || || Use on a godsword blade for the '''ancient godsword''' (75 Attack); ''Dismantle'' takes it apart. Special ''Blood Sacrifice'' (50%): twice the accuracy, a tenth more damage, and 8 ticks later the target bleeds 25 into you if you are within 5 tiles.
 |}
 All of these are earned gear: the market's bots never sell them.
+
+[[Category:Academy pages]] [[Category:Bosses]]
