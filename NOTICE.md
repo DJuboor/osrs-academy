@@ -1,6 +1,6 @@
 # Notice
 
-The server, the client, the iOS app and the RL kernel are modified versions or ports of open-source projects,
+The server, the client and the RL kernel are modified versions or ports of open-source projects,
 published under the GNU Affero General Public License, version 3 (`LICENSE`). The complete corresponding source is this
 repository. A world run from it for other people must offer them that source (AGPL section 13). The repository's
 original work is MIT (`LICENSE-MIT`, which lists it).

@@ -147,7 +147,7 @@ half runs what it uses of it only as published images. Every change passes the r
 
 ## ⚖️ Licence and assets
 
-- Code: the server, client, iOS app and the RL kernel are **AGPL-3.0** ([LICENSE](LICENSE)): run a world from this for
+- Code: the server, the client and the RL kernel are **AGPL-3.0** ([LICENSE](LICENSE)): run a world from this for
   other people and you must offer them its source. The rest (agents, research, deploy, website, wiki site) is **MIT**
   ([LICENSE-MIT](LICENSE-MIT)).
   [NOTICE.md](NOTICE.md) names what this is built from (2009scape, RT4-Client, RuneLite, rs-map-viewer) and what changed.

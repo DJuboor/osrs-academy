@@ -16,7 +16,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 This licence covers the repository's original work: research/agents, research/harness, research/rl
-(but research/rl/kernel), deploy, web (but web/map/renderer), wiki/site and wiki/tools, with their justfiles and tests. The server, the client,
-ios and research/rl/kernel are AGPL-3.0 (LICENSE): the first three are forks of AGPL projects, and the kernel ports the
+(but research/rl/kernel), deploy, web (but web/map/renderer), wiki/site and wiki/tools, with their justfiles and tests. The server, the client
+and research/rl/kernel are AGPL-3.0 (LICENSE): the first two are forks of AGPL projects, and the kernel ports the
 server's combat and monster code to the bit. web/map/renderer is BSD 2-Clause. NOTICE.md says what is whose;
 nothing here grants a licence to Jagex's names, art or game data.
