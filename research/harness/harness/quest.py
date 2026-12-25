@@ -1,6 +1,6 @@
 """The quest runner: one guide, one fresh fixture account, step by step through the tools, no model.
 
-handoff/sdk-audit.md "Proposed harness": set-up, the step loop (missing items, move, act by form, dialogue, fight,
+Set-up, the step loop (missing items, move, act by form, dialogue, fight,
 judge), rows. The dialogue paging is research/agents/agent/episode.py page_dialogue, with the choice made from the step's
 own `dialogue` list instead of by a model.
 """
@@ -65,7 +65,6 @@ class QuestRun:
         self.draft = draft  # serve this tree's guide to the account, not the deployed wiki's
         self.hold = hold  # what the state saved as each step begins is named after (state_name(hold, slug))
         self.start = start  # a state saved before a step: the run starts there instead of a fresh, staged account
-        self.start_instance = False  # whether that state put the account in a game's own copy
         self.minutes = minutes
         self.tick_ms = int(world.get("tick_ms") or 100)
         self.dropped: list[str] = []
@@ -111,7 +110,6 @@ class QuestRun:
             if "error" in loaded:
                 raise Stop("fail", f"state_load: {loaded['error']}")
             s.call("observe", radius=0)
-            self.start_instance = bool(s.status.get("instance"))
         if self.draft:
             written = s.call("guide_draft", **draft_args(g))
             if "error" in written:

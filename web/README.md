@@ -126,14 +126,9 @@ just web map      # the map renderer's build (map/renderer/build-map), which ser
 just web export   # the sprite export: open http://localhost:7850/map/export (?what=items,ui,map); it writes server/data/academy/sprites
 ```
 
-After Bench runs, the Traces' files (`traces/<job>.json`, every session on `league.json`) are written again on the RL host from its
-jobs, read-only and without a network, by the RL image (`rs_rl/benchtrace.py` and `league.json` copied to a scratch folder `W`), then
-copied here and committed:
-
-```bash
-docker run --rm --network none --user $(id -u):$(id -g) -v <data_dir>/league/jobs:/jobs:ro -v W:/w -w /w --entrypoint python \
-  rlpool-train:latest -m rs_rl.benchtrace --jobs /jobs --board /w/league.json --out /w/out
-```
+After Bench runs, `just bench export` writes the Traces (`traces/<job>.json`, every session on `league.json`) and the trading
+sessions (`trades/<job>.json`) again from the RL host's jobs, to be committed, and lays out the map's Bench replays there;
+`--publish` puts those on the public host, and `just bench export baseline <task...>` replaces a task's row in `baselines/`.
 
 ## The map renderer
 

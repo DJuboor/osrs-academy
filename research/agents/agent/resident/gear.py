@@ -11,7 +11,6 @@ ticks of its attack speed, plus half the mean of the five defence bonuses.
 from __future__ import annotations
 
 import json
-import re
 import time
 from dataclasses import dataclass, field
 from functools import cache
@@ -65,9 +64,6 @@ WEIGHT = 0.5  # per kg where it gathers: lighter gear runs longer
 PRAYER = 1.0  # per prayer bonus point at a boss: the protection prayers last longer
 PRICES_TTL_S = 3600
 OPTIONS = 3  # options shown per slot
-VARIANT = re.compile(
-    r"\s*\((?:\d+|h\d+)\)$"
-)  # Amulet of glory(4), Rune shield(h1): one entry with their cheapest
 
 
 @cache
@@ -175,11 +171,6 @@ class Slot:
     @property
     def best(self) -> Option | None:
         return max(self.options + ([self.worn] if self.worn else []), key=lambda o: o.score, default=None)
-
-    @property
-    def best_owned(self) -> Option | None:
-        owned = [o for o in self.options if o.where != "buy"] + ([self.worn] if self.worn else [])
-        return max(owned, key=lambda o: o.score, default=None)
 
     @property
     def fill(self) -> float | None:

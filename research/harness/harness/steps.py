@@ -1,7 +1,6 @@
 """From a quest_helper step to tool calls, and the judge. Pure: nothing here talks to a world.
 
-The forms are wiki/GUIDES.md's "Action" table and the paragraph under it; the loop is handoff/sdk-audit.md's
-"Proposed harness".
+The forms are wiki/GUIDES.md's "Action" table and the paragraph under it.
 """
 
 from __future__ import annotations

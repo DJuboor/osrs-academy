@@ -1214,13 +1214,6 @@ class Resident:
         text = truncate(str(section.get("text", "")), 1500)
         return f"- wiki ({title}), for {skill} {level}, section {band}: {text}\n{self.quests_first(page)}"
 
-    def training_page(self, topic: str, max_chars: int) -> str:
-        """The wiki's page for a topic ("<Skill> training", or "Money making"): this world's sites, banks and
-        requirements, the one source for where to train ("Money making guide" for coins). Its lead and section list, once the wiki
-        takes sections."""
-        title, page = self.wiki_training(topic)
-        return f"- wiki ({title}): {truncate(json.dumps(page), max_chars)}\n" if page else ""
-
     def wiki_training(self, topic: str) -> tuple[str, dict[str, Any] | None]:
         """The title asked for and the page, or None when the wiki has no such page or redirect: a search that
         landed elsewhere ("Attack training" briefed residents on the Combat Training Camp) does not count."""
