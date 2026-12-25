@@ -207,15 +207,17 @@ object GameWorld {
         // academy: the live state from here: the server store and the other persisted world state, the live startups
         // (the database's login lock, the exchange, the agent layer), the players' log database and the bots
         val s = worldPersists.filterIsInstance<ServerStore>().first()
-        s.parse()
-        worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
+        if (!platform.relay.Crossing.coming) { // else they come from the server before this one
+            s.parse()
+            worldPersists.filter { it !is ServerStore }.forEach { it.parse() }
+        }
         step("stores")
         startupListeners.filter { it.javaClass.isAnnotationPresent(LiveStartup::class.java) }.forEach { it.startup(); step(it.javaClass.simpleName, 250, "other startups") }
         // academy: the players' log database opened here, not in the tick of its first row (170 ms of one)
         try { core.game.node.entity.player.info.PlayerMonitor.init() } catch (t: Throwable) { t.printStackTrace() }
         // academy: the bots' first tick (their classes, gear tables and home regions, 350 ms and more) is paid here, before
         // the world ticks, not in its first tick
-        platform.bots.minigames.MinigameBots.tick()
+        if (!platform.relay.Crossing.coming) platform.bots.minigames.MinigameBots.tick()
         step("bots")
 
         if (ServerConstants.PRELOAD_MAP) {

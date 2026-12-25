@@ -99,5 +99,5 @@ object MinigameBots {
 /** The world's tick drives every controller; with the feature off they only retire the bots they still have. */
 class MinigameBotsTicker : TickListener {
     // a lean world (platform.rl.Lean) never had bots to retire: its ticks skip the ten controllers
-    override fun tick() { if (!platform.rl.Lean.on) MinigameBots.tick() }
+    override fun tick() { if (!platform.rl.Lean.on && !platform.relay.Crossing.coming) MinigameBots.tick() }
 }

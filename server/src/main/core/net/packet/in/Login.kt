@@ -182,7 +182,7 @@ object Login {
     private fun noop(buffer: ByteBuffer, amount: Int = 1) {buffer.get(ByteArray(amount))}
 
     fun proceedWith(session: IoSession, details: PlayerDetails, opcode: Int) {
-        if (Repository.uid_map.contains(details.uid)) {
+        if (Repository.uid_map.contains(details.uid) || platform.relay.Crossing.elsewhere(details.username)) {
             session.write(AuthResponse.AlreadyOnline)
             return
         }

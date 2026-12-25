@@ -82,6 +82,7 @@ public final class SystemTermination {
 	 * its own so one that fails stops none of the others; the server store last, as the others write into it.
 	 */
 	private void saveWorld() {
+		if (platform.relay.Crossing.handed) return; // academy: it is the next server's
 		ServerStore s = null;
 		for (PersistWorld wld : GameWorld.getWorldPersists()) {
 			if (wld instanceof ServerStore)

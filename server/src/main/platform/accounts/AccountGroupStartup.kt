@@ -26,7 +26,7 @@ class AccountGroupStartup : StartupListener {
         val lock = LoginLock(me, sql::getConnection)
         LoginLock.instance = lock
         try {
-            val freed = lock.releaseWorld()
+            val freed = if (platform.relay.Crossing.coming) 0 else lock.releaseWorld() // else its players are in the world, on the server before this one
             if (freed > 0) log(AccountGroupStartup::class.java, Log.INFO, "login lock: $freed accounts left online in world $me are free")
         } catch (e: Exception) {
             log(AccountGroupStartup::class.java, Log.ERR, "login lock: ${e.message}")

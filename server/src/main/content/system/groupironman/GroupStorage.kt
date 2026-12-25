@@ -105,6 +105,7 @@ object GroupStorage {
 
     /** [amount] of the item in [p]'s inventory [slot] into the group's storage. */
     fun deposit(p: Player, slot: Int, amount: Int) {
+        if (platform.relay.Crossing.closed(p)) return
         val g = GroupIronman.of(p) ?: return
         if (!shown(p) || amount < 1) return
         val item = p.inventory.get(slot) ?: return
@@ -122,6 +123,7 @@ object GroupStorage {
 
     /** Every item of [container] (the inventory or the worn items) that the storage takes, into it. */
     fun depositAll(p: Player, container: Container) {
+        if (platform.relay.Crossing.closed(p)) return
         val g = GroupIronman.of(p) ?: return
         if (!shown(p)) return
         if (container.isEmpty) return sendMessage(p, if (container is EquipmentContainer) "You have no equipment that you can deposit." else "You have nothing in your inventory that you can deposit.")
@@ -144,6 +146,7 @@ object GroupStorage {
 
     /** [amount] of the storage's item [itemId], clicked at [slot], into [p]'s inventory; what is left of it if less. */
     fun withdraw(p: Player, slot: Int, itemId: Int, amount: Int) {
+        if (platform.relay.Crossing.closed(p)) return
         val g = GroupIronman.of(p) ?: return
         if (!shown(p) || amount < 1) return
         val s = g.storage

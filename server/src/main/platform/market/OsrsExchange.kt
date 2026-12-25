@@ -401,6 +401,7 @@ object OsrsExchange {
      * or goes to its collection boxes. Returns why not, or null when it changed.
      */
     @JvmStatic fun modify(player: Player, slot: Int, amount: Int, price: Int): String? {
+        if (platform.relay.Crossing.handed) return "The exchange is busy for a moment. Close this window and try again."
         if (platform.rl.Seat.seated(player)) return "You can't do that in a duel's kit." // a sale's more items would be the kit's (StockMarket.confirmOffer)
         if (player.ironmanManager.checkRestriction()) return "You can't do that as an Ironman."
         val offer = GrandExchangeRecords.getInstance(player).getOffer(slot) ?: return "That offer has gone."

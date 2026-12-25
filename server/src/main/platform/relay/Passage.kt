@@ -286,6 +286,7 @@ object Passage {
         s.isaacInputOpcode = int(o["opcode"])
         (o["read"] as? String)?.let { s.readingQueue = ByteBuffer.wrap(Base64.getDecoder().decode(it)) }
         s.producer = core.net.producer.GameEventProducer()
+        s.isaacPair = core.cache.crypto.ISAACPair(core.cache.crypto.ISAACCipher(intArrayOf(0)), core.cache.crypto.ISAACCipher(intArrayOf(0))) // the world's adds nothing to an opcode: any will do
         s.lastPing = System.currentTimeMillis()
         return s
     }

@@ -61,7 +61,7 @@ object GroupIronman {
         of(p) != null && uids.all { it == p.details.uid || same(p, Repository.getPlayerByUid(it)) }
 
     /** Starts a group named [name] with [p] its first member; an error to tell [p], or null. */
-    @Synchronized fun create(p: Player, name: String): String? = create(p.name, name) ?: run { p.ironmanManager.mode = IronmanMode.GROUP; null }
+    @Synchronized fun create(p: Player, name: String): String? = if (platform.relay.Crossing.handed) "That's busy for a moment. Try again." else create(p.name, name) ?: run { p.ironmanManager.mode = IronmanMode.GROUP; null }
 
     /** Starts a group named [name] with the character [member] its first member, by name: one not made yet takes the
      *  mode at its first login (platform.agent.Tutorial). An error to tell its maker, or null. */
@@ -76,7 +76,7 @@ object GroupIronman {
     }
 
     /** [p] invites [who] into [p]'s group: what to tell [p]. */
-    fun invite(p: Player, who: String): String = invite(p.username, who)
+    fun invite(p: Player, who: String): String = if (platform.relay.Crossing.handed) "That's busy for a moment. Try again." else invite(p.username, who)
 
     /** The member [by] invites [who], by name, made yet or not: what to tell [by]. */
     @Synchronized fun invite(by: String, who: String): String {
@@ -98,7 +98,7 @@ object GroupIronman {
     @Synchronized fun invitesFor(name: String): List<Group> = key(name).let { k -> groups.filter { k in it.invites } }
 
     /** [p] accepts [g]'s invitation: an error to tell [p], or null. */
-    @Synchronized fun join(p: Player, g: Group): String? = join(p.name, g) ?: run { p.ironmanManager.mode = IronmanMode.GROUP; null }
+    @Synchronized fun join(p: Player, g: Group): String? = if (platform.relay.Crossing.handed) "That's busy for a moment. Try again." else join(p.name, g) ?: run { p.ironmanManager.mode = IronmanMode.GROUP; null }
 
     /** The character [member] accepts [g]'s invitation, by name, as [create]'s does: an error, or null. */
     @Synchronized fun join(member: String, g: Group): String? {

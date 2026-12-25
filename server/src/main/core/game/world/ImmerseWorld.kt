@@ -14,6 +14,7 @@ import kotlin.random.Random
 class ImmerseWorld : StartupListener {
 
     override fun startup() {
+        if (platform.relay.Crossing.coming) return // academy: once the server before this one has ended
         if(GameWorld.settings?.max_adv_bots!! > 0) {
             spawnBots()
         }

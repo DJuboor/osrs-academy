@@ -381,11 +381,28 @@ public class IoSession {
 		return allRead;
 	}
 
+	/** academy: a move called off: the session its player keeps, for the connection that comes back here (platform.relay.Crossing). */
+	public IoSession again() {
+		IoSession s = awaited(relayId, address);
+		s.isaacPair = isaacPair;
+		s.isaacInputOpcode = isaacInputOpcode;
+		s.loginSecret = loginSecret;
+		s.clientInfo = clientInfo;
+		s.readingQueue = readingQueue;
+		s.producer = producer;
+		s.object = object;
+		s.associatedUsername = associatedUsername;
+		s.watchers = watchers;
+		s.lastPing = System.currentTimeMillis();
+		return s;
+	}
+
 	/** academy: its player is another server's now: the last bytes go out and the connection ends here, nobody logged out. */
 	public void leave() {
 		object = null;
 		associatedUsername = null;
 		leaving = true;
+		if (service == null) return; // its connection never came
 		execute(this::write);
 	}
 

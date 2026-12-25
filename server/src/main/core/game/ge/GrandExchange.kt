@@ -40,9 +40,11 @@ class GrandExchange : StartupListener, Commands {
             // academy: the teleport tablets trade on the exchange, as they did in 2009
             try { for (tab in (8007..8013) + content.travel.Trollheim.TABLET) PriceIndex.allowItem(tab) } catch (e: Exception) { log(this::class.java, Log.ERR, "allowing the tablets: ${e.message}") }
             var lastBotPass = 0L
+            platform.relay.Crossing.awaitMine() // academy: one server matches offers
             while(true) {
                 // academy: wakes at least once a minute so open offers meet the bots again (platform.market.BotMarket)
                 val next = pendingOffers.pollFirst(60, java.util.concurrent.TimeUnit.SECONDS)
+                if (next === STOP) { stopped.countDown(); return@Thread } // academy
                 if (!platform.rl.Lean.on && platform.clock.GameClock.millis() - lastBotPass >= 60_000) { // academy: a lean world has no exchange bots to meet
                     lastBotPass = platform.clock.GameClock.millis() // academy: game clock
                     try { platform.market.BotMarket.pass() } catch (e: Exception) { log(this::class.java, Log.ERR, "bot market pass: ${e.message}") }
@@ -85,6 +87,14 @@ class GrandExchange : StartupListener, Commands {
 
     companion object {
         val pendingOffers = LinkedBlockingDeque<GrandExchangeOffer>()
+
+        // academy: the exchange is the next server's (platform.relay.Crossing): this one's thread ends between two offers
+        private val STOP = GrandExchangeOffer()
+        private val stopped = java.util.concurrent.CountDownLatch(1)
+        fun stop() {
+            pendingOffers.addFirst(STOP)
+            check(stopped.await(2, java.util.concurrent.TimeUnit.SECONDS)) { "the exchange did not stop" }
+        }
 
         /**
          * academy: held by whoever reads an offer to change it and writes it back: this thread trading it ([match],
@@ -226,6 +236,7 @@ class GrandExchange : StartupListener, Commands {
 
         fun dispatch(player: Player, offer: GrandExchangeOffer) : Boolean
         {
+            if (platform.relay.Crossing.closed(player)) return false // academy
             if ( offer.amount < 1 )
                 sendMessage(player, "You must choose the quantity you wish to buy!").also { return false }
 

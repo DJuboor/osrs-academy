@@ -1,0 +1,298 @@
+package platform.relay
+
+import core.api.log
+import core.game.ge.GrandExchange
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.login.PlayerSaver
+import core.game.system.SystemManager
+import core.game.system.SystemState
+import core.game.world.GameWorld
+import core.game.world.repository.Repository
+import core.net.IoSession
+import core.tools.Log
+import org.json.simple.JSONObject
+import org.json.simple.parser.JSONParser
+import java.io.BufferedReader
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * An update nobody notices: the next build's server boots beside this one and the players go over to it as they play
+ * ([Passage]), each at the first tick nothing of theirs is half done. The two talk over the loopback port [port] (PASSAGE_PORT)
+ * the next one listens on, a line of JSON at a time:
+ * - `boot`: it passes its hold (platform.live.Standby) and boots on; `up` once it ticks. Until then nothing here has changed,
+ *   and whatever fails leaves this server as it was ([state] says why).
+ * - `world`, with the first players: the shared state goes whole ([Common]) and is the next server's from there on.
+ * - `players`: those who go this tick. It makes them, answers `here`, and waits: only on `go` do they live there, and only after
+ *   `go` are they gone here, so at every moment one server has a player. Both game threads stand still between the two.
+ * - `left`: those who logged out here meanwhile, so they may log in there; `end`: nobody is left here.
+ */
+object Crossing {
+    /** The port this server listens on for the one before it; 0: a server of today's kind, which never crosses. */
+    @JvmField val port = System.getenv("PASSAGE_PORT")?.toIntOrNull() ?: 0
+    /** How long the next server may take to boot, and one step of a tick's exchange. */
+    private const val BOOT_MS = 180_000
+    private const val STEP_MS = 5_000
+
+    enum class State { NONE, BOOTING, MOVING, DONE, FAILED }
+    @Volatile var state = State.NONE; internal set
+    @Volatile var why = ""; private set
+    /** What GET /api/update says of it. */
+    fun status(): Map<String, Any?> = mapOf("handover" to when (state) { State.NONE -> "none"; State.BOOTING, State.MOVING -> "moving"; State.DONE -> "done"; State.FAILED -> "failed: $why" },
+        "left" to if (coming) theirs.size else Repository.players.count { it != null && !it.isArtificial })
+
+    /** On the old server: the shared state is the next one's. Nothing here writes it. */
+    @Volatile @JvmField var handed = false
+    /** Whether [p] must wait to use what is shared (the exchange, a group's storage): told so. */
+    @JvmStatic fun closed(p: Player): Boolean = handed.also { if (it) core.api.sendMessage(p, "That's busy for a moment. Close this window and try again.") }
+
+    /** The two ends of the line between the servers. */
+    private class Line(val socket: Socket) {
+        val input: BufferedReader = socket.getInputStream().bufferedReader()
+        val output = socket.getOutputStream().buffered(1 shl 16)
+        fun say(what: String, vararg with: Pair<String, Any?>) { output.write((JSONObject(mapOf("t" to what, *with)).toJSONString() + "\n").toByteArray()); output.flush() }
+        fun hear(within: Int): JSONObject { socket.soTimeout = within; return JSONParser().parse(input.readLine() ?: throw java.io.IOException("the other server closed the line")) as JSONObject }
+        fun expect(what: String, within: Int): JSONObject = hear(within).also { check(it["t"] == what) { it["why"]?.toString() ?: "'${it["t"]}' for '$what'" } }
+    }
+
+    // ---- the old server ----
+
+    private var line: Line? = null
+    /** [handled]: all their client sent this server was here before the last tick's packets were, and so is done. */
+    private class Asked(val p: Player, val session: IoSession) { var handled = false }
+    private val asked = ArrayList<Asked>()
+    private var here = emptyMap<String, Int>()
+
+    /** The ship's call: everyone goes to the server listening on [to]. Returns why not, or null. */
+    fun start(to: Int, target: IoSessionTarget = IoSessionTarget { l, port -> RelayLine.move(l, port) }): String? = synchronized(this) {
+        if (!RelayLine.on) return "this world has no relay"
+        if (state == State.BOOTING || state == State.MOVING) return "under way already"
+        state = State.BOOTING; why = ""; move = target
+        Thread({
+            try {
+                val l = Line(Socket().also { it.tcpNoDelay = true; it.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), to), STEP_MS) })
+                val stores = onGame { Common.stores() }
+                l.say("boot", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "stores" to stores)
+                next = (l.expect("up", BOOT_MS)["port"] as Number).toInt()
+                line = l
+                state = State.MOVING
+                log(Crossing::class.java, Log.INFO, "crossing: the next server is up at $next")
+            } catch (e: Exception) { fail(e) }
+        }, "crossing").apply { isDaemon = true }.start()
+        null
+    }
+
+    fun interface IoSessionTarget { fun move(sessions: Collection<IoSession>, port: Int) }
+    private var move = IoSessionTarget { l, port -> RelayLine.move(l, port) }
+    private var next = 0
+
+    private fun <T> onGame(what: () -> T): T = platform.agent.Agents.onGame(what).get(STEP_MS.toLong(), TimeUnit.MILLISECONDS)
+
+    private fun fail(e: Exception) {
+        why = e.message ?: e.toString()
+        state = State.FAILED
+        log(Crossing::class.java, Log.ERR, "crossing: failed, everyone stays: $e")
+        try { line?.socket?.close() } catch (_: Exception) {}
+        line = null
+        asked.toList().forEach { back(it) }
+        asked.clear()
+    }
+
+    /** At each tick's end, everything of it sent. */
+    @JvmStatic fun tickEnd() {
+        if (state != State.MOVING || coming) return
+        val l = line ?: return
+        try {
+            val ready = asked.filter { it.handled }
+            asked.removeAll(ready.toSet())
+            asked.removeIf { !it.p.isActive }
+            val held = Passage.held()
+            val (go, stay) = ready.filter { it.p.isActive }.partition { Passage.busy(it.p, held) == null }
+            stay.forEach { back(it) }
+            if (go.isNotEmpty()) cross(l, go)
+            left(l)
+            val pending = asked.mapTo(HashSet()) { it.p }
+            val may = Repository.players.filter { it != null && it !in pending && Passage.busy(it, held) == null }
+            if (may.isNotEmpty()) {
+                asked += may.map { Asked(it, it.session) }
+                move.move(may.map { it.session }, next)
+            }
+            if (asked.isEmpty() && handedOrEmpty(l) && Repository.players.none { it != null && !it.isArtificial && it.session !is platform.agent.AgentSession }) finish(l)
+        } catch (e: Exception) {
+            if (!handed) fail(e)
+            else { // the shared state is there: this server can't have it back; those here play on, and leave as they log out
+                why = e.message ?: e.toString()
+                log(Crossing::class.java, Log.ERR, "crossing: $e")
+                asked.toList().forEach { back(it) }; asked.clear()
+            }
+        }
+    }
+
+    private fun handedOrEmpty(l: Line): Boolean { if (!handed) hand(l, emptyList()); return true }
+
+    /** The shared state goes, but for what belongs to those who stay: it goes with them. */
+    private fun hand(l: Line, go: List<Player>) {
+        GrandExchange.stop()
+        val stay = Repository.players.filter { it != null && !it.isArtificial && it !in go }
+        platform.agent.Mcp.stop()
+        handed = true
+        l.say("world", "ticks" to GameWorld.ticks, "clock" to platform.clock.GameClock.millis(), "world" to Common.pack(stay), "theirs" to JSONObject(stay.associate { it.name to it.index }), "more" to go.isNotEmpty())
+        here = stay.associate { it.name to it.index }
+        l.expect("here", STEP_MS)
+    }
+
+    private fun cross(l: Line, go: List<Asked>) {
+        val players = go.map { it.p }
+        val began = System.nanoTime()
+        val states = players.map { p -> Passage.pack(p) }
+        if (!handed) hand(l, players)
+        l.say("players", "players" to states, "with" to Common.of(players))
+        try {
+            l.expect("here", STEP_MS)
+            PlayerSaver.after { }.get(STEP_MS.toLong(), TimeUnit.MILLISECONDS) // no save of theirs from here lands after one from there
+            l.say("go")
+        } catch (e: Exception) { go.forEach { back(it) }; throw e }
+        for (p in players) Passage.gone(p)
+        Common.gone(players)
+        here = here - players.map { it.name }.toSet()
+        log(Crossing::class.java, Log.INFO, "crossing: ${players.size} went in ${(System.nanoTime() - began) / 1_000_000} ms, ${here.size} still here")
+    }
+
+    /** Those who logged out here, their save written: they may log in there. */
+    private fun left(l: Line) {
+        if (!handed) return
+        val gone = here.keys.filter { Repository.getPlayerByName(it) == null && it !in Repository.disconnectionQueue }
+        if (gone.isEmpty()) return
+        PlayerSaver.after { }.get(STEP_MS.toLong(), TimeUnit.MILLISECONDS)
+        l.say("left", "names" to gone, "with" to Common.named(gone))
+        here = here - gone.toSet()
+    }
+
+    /** One who can't go after all keeps their place: their connection comes back to this server. */
+    private fun back(a: Asked) {
+        val old = a.session
+        if (!a.p.isActive || a.p.session !== old) return
+        val new = old.again()
+        a.p.details.session = new
+        RelayLine.expect(new)
+        move.move(listOf(old), RelayLine.port)
+        old.leave()
+    }
+
+    /** Nobody at a client is left: this server ends, and what the AIs were doing goes on there. */
+    private fun finish(l: Line) {
+        SystemManager.flag(SystemState.TERMINATED)
+        l.say("end")
+        state = State.DONE
+        log(Crossing::class.java, Log.INFO, "crossing: everyone is on the next server")
+    }
+
+    // ---- the new server ----
+
+    /** This server was started to take over from one that still runs, and has not all of it yet. */
+    @Volatile @JvmField var coming = false
+    /** Those still on the other server: name to index. */
+    @Volatile var theirs: Map<String, Int> = emptyMap(); private set
+    private val mine = CountDownLatch(1)
+    private val ended = CountDownLatch(1)
+    private var from: Line? = null
+    private var up = false
+
+    /** At the hold: the port is open for the server before this one. */
+    fun listen() {
+        if (port == 0) return
+        val at = ServerSocket(port, 1, InetAddress.getLoopbackAddress())
+        Thread({
+            try {
+                val l = Line(at.accept().also { it.tcpNoDelay = true }); at.close()
+                val boot = l.expect("boot", STEP_MS)
+                Common.stores(boot["stores"] as JSONObject)
+                align(boot)
+                from = l
+                coming = true
+            } catch (e: Exception) { log(Crossing::class.java, Log.ERR, "crossing: not taken over: $e") }
+        }, "crossing").apply { isDaemon = true }.start()
+    }
+
+    /** Both servers count the same ticks: a tick or a time written down there means the same here. */
+    private fun align(o: JSONObject) {
+        GameWorld.ticks = (o["ticks"] as Number).toInt()
+        platform.clock.GameClock.reset((o["clock"] as Number).toLong())
+    }
+
+    /** What only one server may do (match offers) waits for the other to have stopped. */
+    @JvmStatic fun awaitMine() { if (coming) mine.await() }
+    /** Waits until nobody is left on the other server. */
+    @JvmStatic fun awaitEnd() { if (state != State.DONE && (coming || theirs.isNotEmpty())) ended.await() }
+    /** [name] is still playing on the other server: no login here yet. */
+    @JvmStatic fun elsewhere(name: String): Boolean = coming && theirs.keys.any { it.equals(name, true) }
+
+    /** Before each tick's work: what the other server sends. */
+    @Suppress("UNCHECKED_CAST")
+    @JvmStatic fun tickStart() {
+        for (a in asked) if (a.session.isAllRead) a.handled = true
+        val l = from ?: return
+        if (!up) { if (RelayLine.port == 0) return; up = true; l.say("up", "port" to RelayLine.port); return }
+        try {
+            while (from != null && (l.input.ready() || holding)) {
+                val m = l.hear(STEP_MS)
+                holding = false
+                when (m["t"]) {
+                    "world" -> {
+                        align(m)
+                        theirs = (m["theirs"] as Map<String, Number>).mapValues { it.value.toInt() }
+                        Repository.players.reserved = theirs.values.toSet()
+                        Common.unpack(m["world"] as JSONObject)
+                        state = State.MOVING
+                        RelayLine.take()
+                        platform.agent.Mcp.start()
+                        mine.countDown()
+                        l.say("here")
+                        holding = m["more"] == true // the players come at once
+                    }
+                    "players" -> players(l, m)
+                    "left" -> { Common.add(m["with"] as JSONObject); not(m["names"] as List<String>) }
+                    "end" -> {
+                        theirs = emptyMap(); Repository.players.reserved = emptySet()
+                        from = null; coming = false; state = State.DONE; ended.countDown()
+                        core.game.world.ImmerseWorld().startup()
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // before the world came nothing is this server's, and the ship ends it; after, the other is gone and what it had is saved
+            log(Crossing::class.java, Log.ERR, "crossing: the other server's line: $e")
+            from = null; holding = false
+            if (mine.count == 0L) { theirs = emptyMap(); Repository.players.reserved = emptySet(); coming = false; state = State.DONE; ended.countDown() }
+        }
+    }
+    private var holding = false
+
+    @Suppress("UNCHECKED_CAST")
+    private fun players(l: Line, m: JSONObject) {
+        val states = m["players"] as List<JSONObject>
+        val came = ArrayList<Player>()
+        try {
+            came += Passage.arrive(states)
+            came.forEach { RelayLine.expect(it.session) }
+            l.say("here")
+            l.expect("go", STEP_MS)
+        } catch (e: Exception) { // they are the other server's still
+            log(Crossing::class.java, Log.ERR, "crossing: ${states.size} stayed there: $e"); e.printStackTrace()
+            for (st in states) Repository.players.firstOrNull { it != null && it.name == st["name"] }?.let { RelayLine.forget(it.session.relayId); Passage.gone(it) }
+            l.say("no", "why" to e.toString())
+            return
+        }
+        Common.add(m["with"] as JSONObject)
+        not(came.map { it.name })
+    }
+
+    private fun not(names: Collection<String>) {
+        theirs = theirs - names.toSet()
+        Repository.players.reserved = theirs.values.toSet()
+    }
+}

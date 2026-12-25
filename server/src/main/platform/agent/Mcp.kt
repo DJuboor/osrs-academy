@@ -111,6 +111,9 @@ object Mcp {
      *  text or form (what another site can send unasked) is not. */
     fun json(ex: HttpExchange): Boolean = ex.requestHeaders.getFirst("Content-Type")?.lowercase()?.let { "application/json" in it } ?: true
 
+    /** The port goes to the server after this one (platform.relay.Crossing). */
+    @Synchronized fun stop() { server?.stop(0); server = null }
+
     /** The port the layer's HTTP is bound to (null until started). */
     val port: Int? get() = server?.address?.port
 

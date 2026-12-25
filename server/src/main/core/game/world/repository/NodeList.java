@@ -68,7 +68,7 @@ public class NodeList<E extends Node> implements Collection<E>, Iterable<E> {
 	 */
 	private int getNextId() {
 		for (int i = floor; i < nodes.length; i++) {
-			if (nodes[i] == null) {
+			if (nodes[i] == null && !reserved.contains(i)) {
 				return i;
 			}
 		}
@@ -88,6 +88,9 @@ public class NodeList<E extends Node> implements Collection<E>, Iterable<E> {
 			return true;
 		}
 	}
+
+	/** academy: indices kept free: those of the players still on the server before this one (platform.relay.Crossing). */
+	public volatile java.util.Set<Integer> reserved = java.util.Collections.emptySet();
 
 	/** academy: [node] takes [index], the number it had on the server it came from (platform.relay.Passage): false when another has it. */
 	public boolean put(int index, E node) {

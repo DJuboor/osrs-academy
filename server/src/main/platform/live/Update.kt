@@ -148,8 +148,13 @@ object Update {
             try {
                 val want = token()
                 if (want == null || !java.security.MessageDigest.isEqual((ex.requestHeaders.getFirst("X-Update-Token") ?: "").toByteArray(), want.toByteArray())) return@context Http.json(ex, mapOf("error" to "forbidden"), 403)
-                if (ex.requestMethod == "GET") return@context Http.json(ex, mapOf("updating" to SystemManager.isUpdating(), "remaining" to remaining(), "saved" to saved))
+                if (ex.requestMethod == "GET") return@context Http.json(ex, mapOf("updating" to SystemManager.isUpdating(), "remaining" to remaining(), "saved" to saved) + platform.relay.Crossing.status())
                 if (ex.requestMethod != "POST") return@context Http.json(ex, mapOf("error" to "POST"), 405)
+                if (ex.requestURI.path == "/api/update/handover") {
+                    val to = Http.query(ex)["to"]?.toIntOrNull() ?: return@context Http.json(ex, mapOf("error" to "to: the next server's port"), 400)
+                    val no = platform.relay.Crossing.start(to)
+                    return@context Http.json(ex, if (no != null) mapOf("error" to no) else platform.relay.Crossing.status(), if (no != null) 409 else 200)
+                }
                 val body = Http.body(ex)
                 val seconds = (body["seconds"] as? Number)?.toInt()?.coerceIn(10, 600) ?: 120
                 val message = body["message"]?.toString()?.take(200)?.takeIf { it.isNotBlank() }
