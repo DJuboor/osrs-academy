@@ -369,6 +369,7 @@ class StaffToolsTest {
         GoldWatch.passed("trade", friend, mule, box(Item(4151)), box(Item(995, 1_950_000)))
         val seen = list()
         assertEquals(listOf("farm", "mule"), seen.map { it["name"] })
+        assertEquals(3, ok(admin, "attention")["played"], "one whose clicks are not recorded played too")
         assertEquals(listOf("Plays like a bot", "Passes wealth on"), seen[0]["reasons"].maps().map { it["label"] }); assertEquals(true, seen[0]["first"])
         assertTrue(seen[0]["flag"].map().containsKey("week"))
         val given = seen[1]["reasons"].maps().single()
