@@ -70,12 +70,31 @@ public final class NioReactor implements Runnable {
 	 * @throws IOException When an I/O exception occurs.
 	 */
 	public static NioReactor configure(int port, int poolSize) throws IOException {
+		return configure(new InetSocketAddress(port), poolSize, false);
+	}
+
+	/** academy: a server behind the world's relay (platform.relay.RelayLine): a loopback port of the system's choosing. */
+	public static NioReactor behindRelay() throws IOException {
+		return configure(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 1, true);
+	}
+
+	/** academy: the sessions of its connections now. */
+	public java.util.List<IoSession> sessions() {
+		return new java.util.ArrayList<>(channel.getSelector().keys()).stream().map(SelectionKey::attachment).filter(a -> a instanceof IoSession).map(a -> (IoSession) a).collect(java.util.stream.Collectors.toList());
+	}
+
+	public int port() throws IOException {
+		return ((InetSocketAddress) channel.getChannel().getLocalAddress()).getPort();
+	}
+
+	private static NioReactor configure(InetSocketAddress at, int poolSize, boolean relayed) throws IOException {
 		// academy: a bounded queue: a read or write past it closes its connection (IoEventHandler.read, IoSession.execute), where
 		// an unbounded one held every read a slow thread had not reached
 		NioReactor reactor = new NioReactor(new IoEventHandler(new ThreadPoolExecutor(poolSize, poolSize, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(QUEUE))));
 		ServerSocketChannel channel = ServerSocketChannel.open();
 		Selector selector = Selector.open();
-		channel.bind(new InetSocketAddress(port));
+		channel.bind(at, relayed ? 1024 : 0);
+		reactor.eventHandler.relayed = relayed;
 		channel.configureBlocking(false);
 		channel.register(selector, SelectionKey.OP_ACCEPT);
 		reactor.channel = new ServerSocketConnection(selector, channel);

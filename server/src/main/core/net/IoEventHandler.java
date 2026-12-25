@@ -21,6 +21,9 @@ public class IoEventHandler {
 	 */
 	protected final ExecutorService service;
 
+	/** academy: whether every connection comes from the world's relay (platform.relay.RelayLine). */
+	public boolean relayed;
+
 	/**
 	 * Constructs a new {@code IoEventHandler}.
 	 * @param service The executor service used for handling events.
@@ -48,6 +51,12 @@ public class IoEventHandler {
 	 */
 	public void accept(SelectionKey key, Selector selector) throws IOException {
 		SocketChannel sc = ((ServerSocketChannel) key.channel()).accept();
+		if (relayed) { // academy: from the world's relay, which keeps the limits below: its session once its preamble is read
+			sc.configureBlocking(false);
+			sc.socket().setTcpNoDelay(true);
+			sc.register(selector, SelectionKey.OP_READ).attach(new platform.relay.RelayLine.Greeting());
+			return;
+		}
 		// academy: an address has so many connections open and no more (a client holds two: the game's and the cache's)
 		String address = sc.socket().getInetAddress().getHostAddress();
 		if (perAddress.merge(address, 1, Integer::sum) > maxPerAddress) {
@@ -127,9 +136,22 @@ public class IoEventHandler {
 		ReadableByteChannel channel = (ReadableByteChannel) key.channel();
 		ByteBuffer read = readBuffer;
 		read.clear();
+		if (key.attachment() instanceof platform.relay.RelayLine.Greeting) {
+			if (channel.read(read) == -1) {
+				key.channel().close();
+				return;
+			}
+			read.flip();
+			kotlin.Pair<IoSession, ByteBuffer> met = ((platform.relay.RelayLine.Greeting) key.attachment()).read(key, service, read);
+			if (met == null) return;
+			key.attach(met.getFirst());
+			if (met.getSecond().hasRemaining()) service.execute(met.getFirst().getProducer().produceReader(met.getFirst(), met.getSecond()));
+			return;
+		}
 		IoSession session = (IoSession) key.attachment();
 		try {
 			if (channel.read(read) == -1) {
+				if (session != null && session.inputEnded()) return; // academy: going to another server
 				if (session != null) {
 					session.disconnect();
 				}
@@ -174,6 +196,10 @@ public class IoEventHandler {
 	 */
 	public void disconnect(SelectionKey key, Throwable t) {
 		try {
+			if (!(key.attachment() instanceof IoSession)) { // academy: a relay's connection that never said whose it is
+				key.channel().close();
+				return;
+			}
 			IoSession session = (IoSession) key.attachment();
 			String cause = "" + t;
 			if (t != null && !(t instanceof ClosedChannelException || cause.contains("De externe host") || cause.contains("De software op uw") || cause.contains("An established connection was aborted") || cause.contains("An existing connection") || cause.contains("AsynchronousClose"))) {

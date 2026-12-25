@@ -38,14 +38,14 @@ public class IoSession {
 	/**
 	 * The selection key.
 	 */
-	private final SelectionKey key;
+	private volatile SelectionKey key;
 
 	public int isaacInputOpcode = 0;
 
 	/**
 	 * The executor service.
 	 */
-	private final ExecutorService service;
+	private volatile ExecutorService service;
 
 	/**
 	 * The event producer.
@@ -97,7 +97,7 @@ public class IoSession {
 
 	/** academy: whether the tick's writes to this session are held: one with a socket (a bench's stands in without). */
 	protected boolean holdsTickWrites() {
-		return key != null;
+		return key != null || awaited;
 	}
 
 	/** academy: the socket writes this session has made. */
@@ -112,7 +112,7 @@ public class IoSession {
 		tickThread = null;
 		for (IoSession session : HELD) {
 			session.heldThisTick = false;
-			if (HELD.remove(session)) session.execute(session::write);
+			if (HELD.remove(session) && !session.awaited) session.execute(session::write);
 		}
 	}
 
@@ -300,7 +300,7 @@ public class IoSession {
 		writingQueue.add(buffer);
 		queued(buffer.remaining());
 		writingLock.unlock();
-		if (!HOLDING.get()) write();
+		if (!HOLDING.get() && !awaited) write();
 	}
 
 	/** academy: the writing lock, waited for a second at most. */
@@ -341,9 +341,58 @@ public class IoSession {
 	}
 
 	/**
+	 * academy: behind the world's relay (platform.relay): this connection's id there, and its going to another server. [moving]:
+	 * the relay sends no more of the client's bytes; [allRead]: all it had sent are read and handled; [leaving]: closed here,
+	 * the player untouched, once what is queued is written; [awaited]: made for a connection that is still to come, writes waiting.
+	 */
+	public long relayId;
+	private volatile boolean moving, allRead, leaving, awaited;
+
+	/** academy: a session moved here with its player: its connection comes from the relay ([arrive]). */
+	public static IoSession awaited(long relayId, String address) {
+		IoSession session = new IoSession(null, null, address + ":0");
+		session.relayId = relayId;
+		session.awaited = true;
+		return session;
+	}
+
+	public void arrive(SelectionKey key, ExecutorService service) {
+		lastPing = System.currentTimeMillis();
+		this.service = service;
+		this.key = key;
+		awaited = false;
+		execute(this::write);
+	}
+
+	public void setMoving() {
+		moving = true;
+	}
+
+	/** academy: the client's bytes are at their end: for a moving session, no disconnect. */
+	public boolean inputEnded() {
+		if (!moving) return false;
+		key.interestOps(key.interestOps() & ~SelectionKey.OP_READ);
+		execute(() -> allRead = true); // after the reads already handed to the pool
+		return true;
+	}
+
+	public boolean isAllRead() {
+		return allRead;
+	}
+
+	/** academy: its player is another server's now: the last bytes go out and the connection ends here, nobody logged out. */
+	public void leave() {
+		object = null;
+		associatedUsername = null;
+		leaving = true;
+		execute(this::write);
+	}
+
+	/**
 	 * Handles the writing of all buffers in the queue.
 	 */
 	public void write() {
+		if (awaited) return;
 		if (!key.isValid()) {
 			disconnect();
 			return;
@@ -369,6 +418,10 @@ public class IoSession {
 					key.interestOps(key.interestOps() | SelectionKey.OP_WRITE);
 					break;
 				}
+			}
+			if (leaving && writingQueue.isEmpty() && active) {
+				active = false;
+				close();
 			}
 		} catch (IOException e) {
 			disconnect();

@@ -134,4 +134,48 @@ class RelayTest {
         page.send("text is not the game's")
         assertEquals(1003, closed.poll(5, TimeUnit.SECONDS))
     }
+
+    /** Two of the server's own reactors: a session with its cipher, a packet half read and a line half sent goes from one to the other. */
+    @Test fun aServersSessionGoesToAnotherServerWithWhatWasHalfReadAndQueued() {
+        val old = core.net.NioReactor.behindRelay().apply { start() }; val next = core.net.NioReactor.behindRelay().apply { start() }
+        try {
+            val seen = LinkedBlockingQueue<Pair<core.net.IoSession, String>>()
+            class Reader : core.net.EventProducer { // reads three bytes at a time, as a packet
+                override fun produceReader(s: core.net.IoSession, b: ByteBuffer) = object : core.net.IoReadEvent(s, b) {
+                    override fun read(s: core.net.IoSession, b: ByteBuffer) {
+                        while (b.remaining() >= 3) seen += s to String(ByteArray(3).also { b.get(it) })
+                        if (b.hasRemaining()) queueBuffer()
+                    }
+                }
+                override fun produceWriter(s: core.net.IoSession, o: Any) = throw UnsupportedOperationException()
+            }
+            platform.relay.RelayLine.hello(old.port(), relay.controlPort)
+            Server().say("HELLO ${next.port()}")
+            val client = client()
+            val first = sessionAt(old).apply { setProducer(Reader()) }
+            client.getOutputStream().write("onetwoth".toByteArray())
+            assertEquals("one", seen.poll(5, TimeUnit.SECONDS)!!.second); assertEquals("two", seen.poll(5, TimeUnit.SECONDS)!!.second)
+            platform.relay.RelayLine.move(listOf(first), next.port())
+            client.getOutputStream().write("reefou".toByteArray())
+            while (!first.isAllRead) Thread.sleep(5)
+            assertTrue(first.isActive, "no disconnect")
+            val second = core.net.IoSession.awaited(first.relayId, first.address).apply { setProducer(Reader()); setReadingQueue(first.readingQueue) }
+            platform.relay.RelayLine.expect(second)
+            second.queue(ByteBuffer.wrap("new".toByteArray())) // written before its connection is here
+            first.queue(ByteBuffer.wrap("old".toByteArray()))
+            first.leave()
+            assertEquals(second to "thr", seen.poll(5, TimeUnit.SECONDS)); assertEquals(second to "eef", seen.poll(5, TimeUnit.SECONDS))
+            assertEquals("oldnew", String(client.read(6)))
+            client.getOutputStream().write("r".toByteArray())
+            assertEquals(second to "our", seen.poll(5, TimeUnit.SECONDS))
+        } finally { old.terminate(); next.terminate() }
+    }
+
+    private fun sessionAt(reactor: core.net.NioReactor): core.net.IoSession {
+        repeat(500) {
+            reactor.sessions().firstOrNull()?.let { Thread.sleep(50); return it }
+            Thread.sleep(10)
+        }
+        throw AssertionError("no session")
+    }
 }
