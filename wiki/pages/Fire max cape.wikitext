@@ -6,7 +6,7 @@ Use a [[Fire cape]] on a Max cape (or the cape on the fire cape) in your backpac
 The Fire max cape takes the Max cape's colour: a blue Max cape becomes a blue Fire max cape. A slayer helmet fitted in the hood stays in the Fire max hood.
 
 == Stats and functions ==
-The Fire max cape and hood have exactly the Max cape's and hood's [[Max cape#Stats|bonuses]], requirements (99 in every skill) and functions: every skillcape passive, the [[Max cape#Teleport >|Teleport >]] menu, Spellbook >, Ring of Life, Scrolls >, Invigorate and Remove heart with an [[imbued heart]] set, and the hood as a slayer helmet. Like any Max cape it counts as a fire cape in the [[TzHaar Fight Pit]].
+The Fire max cape and hood have exactly the Max cape's and hood's [[Max cape#Stats|bonuses]], requirements (99 in every skill) and functions: every skillcape passive, the [[Max cape|Teleport]] menu, Spellbook >, Ring of Life, Scrolls >, Invigorate and Remove heart with an [[imbued heart]] set, and the hood as a slayer helmet. Like any Max cape it counts as a fire cape in the [[TzHaar Fight Pit]].
 
 == Colours ==
 '''Recolour >''' offers Red (OSRS's own), Blue, Green, Black and Rainbow, as the Max cape does. The lava stays; only the cape's red parts change colour. It swaps the cape where it is and the Fire max hood with it, if the hood is worn or in the backpack. The Fire max cape in every colour is the same item for bank placeholders and [[Bank#Bank presets|Bank presets]].
