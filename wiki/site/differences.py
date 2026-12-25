@@ -30,7 +30,7 @@ from collections import defaultdict
 
 from edition import HOLIDAYS, SEASONS
 from render import plain, url
-from world import formula
+from world import SKILLS as SLOTS, formula
 
 SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching",
           "Fishing", "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility", "Thieving", "Slayer", "Farming",
@@ -107,14 +107,18 @@ def section(wikitext: str, name: str) -> str:
     return m.group(1) if m else ""
 
 
+def rate(skill: str) -> str:
+    """How many times 2009's experience this world pays in a skill, its own rate (skill_xp) included; "" is any skill."""
+    return formula("xp_here", 1, SLOTS.index(skill)) if skill in SLOTS else formula("xp_multiplier")
+
+
 def xp_lines(title: str, wikitext: str, text: str, infobox: dict, kind: str | None) -> list[tuple[str, str]]:
     """Experience: one line, at this world's numbers where the article states them."""
     curve = (f"level 50 needs {formula('xp_at_level', 50)} XP (2009: {xp_2009(50):,}) and level 99 "
              f"{formula('xp_at_level', 99)} (2009: {xp_2009(99):,})")
-    mult = formula("xp_multiplier")
     if title in SKILLS or title == "Constitution":  # the 2009 Hitpoints article is stored under its current title
         tail = f" Each attempt at it succeeds {formula('skill_success_multiplier')} times as often as in 2009." if title in SUCCESS_SKILLS else ""
-        return [("skill", f"experience comes {mult} times as fast as in 2009, on this world's level curve: {curve}.{tail}")]
+        return [("skill", f"experience comes {rate(title)} times as fast as in 2009, on this world's level curve: {curve}.{tail}")]
     out = []
     levels = []
     for lv, amount in LEVEL_XP.findall(text):
@@ -133,9 +137,9 @@ def xp_lines(title: str, wikitext: str, text: str, infobox: dict, kind: str | No
         n = re.match(r"\d[\d,]*(?:\.\d+)?", m.group(0)) if m else None
         amount = float(n.group(0).replace(",", "")) if n else 0
         skill = next((k for k in SKILLS if re.search(r"\b" + k + r"\b", m.group(0), re.I)), "") if m else ""
-        example = f" ({fmt(amount)} {skill + ' ' if skill else ''}XP is {formula('xp_here', amount)} here)" if amount else ""
-        out.append(("xp", f"experience is {mult} times what this page states{example}, and level 50 needs "
-                          f"{formula('xp_at_level', 50)} XP, not {xp_2009(50):,}."))
+        here = formula("xp_here", amount, SLOTS.index(skill)) if skill in SLOTS else formula("xp_here", amount)
+        example = f": {fmt(amount)} {skill + ' ' if skill else ''}XP is {here} here" if amount else ""
+        out.append(("xp", f"experience is {rate(skill)} times what this page states{example}."))
     return out
 
 
