@@ -26,7 +26,12 @@ pids=""
 for k in $(seq 0 $((N - 1))); do worker "$k" & pids="$pids $!"; done
 failed=0
 for pid in $pids; do wait "$pid" || failed=1; done
+# the last lines say which case failed and on what: its differing measures, else its log's own last word
 for t in $TASKS; do
-  [ -f "$queue/$t/pass" ] || { echo "parity: no pass for $t"; failed=1; }
+  [ -f "$queue/$t/pass" ] && continue
+  failed=1 log=${PARITY_LOGS:-$queue}/$t.log
+  why=$(sed -n "s/^E  *AssertionError: $t: //p" "$log" 2>/dev/null | tail -n 1)
+  if [ -n "$why" ]; then echo "parity: $t DIFFERS: $why"
+  else echo "parity: $t did not finish: $(tail -n 1 "$log" 2>/dev/null)"; fi
 done
 exit "$failed"
