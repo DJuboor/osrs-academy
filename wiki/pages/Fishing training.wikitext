@@ -3,6 +3,7 @@ This is the quickest way to train [[Fishing]] from 1 to 99 on this world: what t
 == The route ==
 {{Training plan|Fishing|1-5 Raw shrimps @south of Al Kharid|5-20 Raw sardine @south of Al Kharid|20-40 Raw trout @Shilo Village|40-62 Raw lobster @east of Catherby|62-99 Raw monkfish}}
 * The figures count every fish the spot gives at your level (trout and salmon together, for instance). They leave out walking and banking, so a spot near a bank does better than the table suggests.
+* [[Raw monkfish|Monkfish]] need [[Swan Song]]. Without it, stay on lobsters, at the [[Fishing Guild]] from 68: 68 to 99 there is {{Actions to level|68|99|90}} catches.
 * [[Raw karambwan|Karambwan]] (65, after [[Tai Bwo Wannai Trio]]) can beat monkfish where catches fail often: {{World|train_hour|10|1|65|99|105|65|0.414|0.629}} xp an hour here, against {{World|train_hour|10|1|65|99|120|62|0.293|0.356}} for monkfish. They need [[raw karambwanji]] for bait, caught with a small net.
 
 == What to do at your level ==

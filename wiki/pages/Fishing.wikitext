@@ -12,7 +12,7 @@ Click a fishing spot with the right tool in your backpack or on your [[toolbelt]
 == What you can catch ==
 {{Resources|Fishing}}
 * '''[[Raw rainbow fish|Rainbow fish]]''' need [[stripy feather]]s instead of normal ones.
-* '''[[Raw karambwan|Karambwan]]''' need [[Tai Bwo Wannai Trio]].
+* '''[[Raw monkfish|Monkfish]]''' need [[Swan Song]], and '''[[raw karambwan|karambwan]]''' [[Tai Bwo Wannai Trio]].
 * '''[[Raw cavefish|Cavefish]]''' and '''[[raw rocktail|rocktail]]''' live in the [[Living Rock Caverns]]; rocktail take [[living minerals]] as bait.
 * '''[[Big net]]s''' now and then bring up an oyster, a casket or seaweed as well.
 * '''Big fish''': one bass, swordfish or shark in 5,000 is a big one, to mount in your house.
