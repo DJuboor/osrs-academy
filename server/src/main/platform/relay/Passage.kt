@@ -109,7 +109,8 @@ object Passage {
             p.location.region is DynamicRegion -> "an instance"
             p.skills.lifepoints < 1 -> "dying"
             p.inCombat() || p.properties.combatPulse.isAttacking || p.impactHandler.impactQueue.isNotEmpty() -> "a fight"
-            im.opened != null || im.singleTab != null || im.hasChatbox() || p.dialogueInterpreter.dialogue != null -> "a window or a talk"
+            im.opened != null || im.singleTab != null || im.hasChatbox() -> // not a talk whose box a window took off the screen: it is over
+                "a window or a talk: ${(im.opened ?: im.singleTab ?: im.chatbox).id}"
             p.requestManager.target != null -> "a request"
             p.properties.teleportLocation != null || p.properties.isTeleporting || p.playerFlags.isUpdateSceneGraph -> "a teleport"
             p.locks.isMovementLocked || p.locks.isInteractionLocked || p.locks.isTeleportLocked || p.locks.isComponentLocked -> "locked"
