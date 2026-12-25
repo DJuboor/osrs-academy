@@ -1,5 +1,7 @@
-{{Academy note|This world's Achievement Diary, read from its diary code: six diaries with their 2009 tasks and Daemonheim's with its 2013 Daemonheim Tasks, the few that stand in for 2009 tasks this world can't offer yet, who hands out the rewards, and what the rewards do. The 2009 wiki's article is [[Achievements]].}}
-The '''Achievement Diary''' is a set of task lists, one per area, each split into tiers. Open it from the [[Quest]] tab: the star button at its top switches to '''Achievement Diaries''', a list of the six areas and, last, Daemonheim. Each one's name is red until you do one of its tasks, yellow while it is under way and green once every task is done; beside it is how many tasks you have done of how many, and under it a bar for each tier (Daemonheim has four) that fills as you go and turns green when the tier is complete. Click an area to open its journal: each tier with its count, every task (done ones green and struck through; open ones with what they need, the parts you have in green and the parts you lack in red), and the tier's reward with who gives it.
+The '''Achievement Diary''' is a set of task lists, one per area, each split into tiers. Finishing a tier pays an experience lamp and an item with a lasting use.
+<!--also: Diary; Diaries; Achievement Diaries; Achievement; Tasks; Diary rewards; Task list-->
+
+Open it from the [[Quest]] tab: the star button at its top switches to '''Achievement Diaries''', a list of the six areas and, last, Daemonheim. Each one's name is red until you do one of its tasks, yellow while it is under way and green once every task is done; beside it is how many tasks you have done of how many, and under it a bar for each tier (Daemonheim has four) that fills as you go and turns green when the tier is complete. Click an area to open its journal: each tier with its count, every task (done ones green and struck through; open ones with what they need, the parts you have in green and the parts you lack in red), and the tier's reward with who gives it.
 
 A task is ticked the moment you do it; there is nothing to start first. The chat says so each time ("Well done! You have completed an easy task in the Karamja area. Your Achievement Diary has been updated."), and when a tier's last task is done it names the person who gives the reward.
 
@@ -43,11 +45,11 @@ Claim a tier from the person named for it; a higher tier needs the lower tiers f
 Daemonheim's experience is not a lamp to carry: Thok owes it once the tier is claimed (''I'm owed experience.''), and you choose the skill. Its Medium tier also pays 2,000 Dungeoneering tokens and its Hard tier 38,000.
 
 == Tasks ==
-Every task of every tier can be done here, and every one is 2009's, with two 2009 Lumbridge Beginner tasks that were missing now in place (make a pot on the potter's wheel in Barbarian Village; ring the bell in the Lumbridge Church). The Fremennik Hard honorific task is done by talking to a Fremennik in the full helm, body and legs of rock-shell, spined or skeletal armour: they call you by your Fremennik name with Rockcrusher, Spinewielder or Skullbearer after it (Fremennik sea boots 3 earn Far-strider). The Etceteria task is done when your subjects' collection holds mahogany, after Royal Trouble.
-
-A stand-in done before its 2009 task came back stays done: the Karamja Hard deathwing (once a Brimhaven black demon), the Fremennik Hard Lunar Isle essence (once a wallasalki), the two Karamja Medium Tai Bwo Wannai tasks (once a moss giant on the island and Tiadeche's karambwan vessel), the Varrock Medium White Tree fruit (once a battlestaff from Zaff), the Falador Medium free trip to Musa Point (once Teleport to Falador), the Fremennik Medium raw bass (once a raw shark), and the Fremennik Hard honorific and mahogany (once a kurask kill and a leaping sturgeon).
-
-A spider on a stick is made by using a spider carcass on a skewer stick or an arrow shaft and cooking it (16 Cooking). Gertrude, after [[Gertrude's Cat]], lets you choose your new kitten's colour.
+Open an area in the game to see its tasks. A few need explaining:
+* '''Fremennik Hard, the honorific:''' talk to a Fremennik wearing the full helm, body and legs of rock-shell, spined or skeletal armour. They call you by your Fremennik name with Rockcrusher, Spinewielder or Skullbearer after it.
+* '''Etceteria's mahogany:''' done when your subjects' collection holds mahogany, after [[Royal Trouble]].
+* '''Spider on a stick:''' use a spider carcass on a skewer stick or an arrow shaft, and cook it (16 Cooking).
+* '''Lumbridge Beginner:''' make a pot on the potter's wheel in Barbarian Village, and ring the bell in Lumbridge Church.
 
 == Rewards ==
 Each reward item works while worn unless said otherwise, and includes the lower tiers' effects.
@@ -59,4 +61,4 @@ Each reward item works while worn unless said otherwise, and includes the lower 
 * '''Daemonheim aura''' (works inside Daemonheim's dungeons, nothing to wear; see [[Dungeoneering#Daemonheim Tasks|Daemonheim Tasks]]): 1, one death a day in a dungeon costs nothing; 2, 40 law and 40 cosmic runes from the [[Smuggler]] in every dungeon, and ammunition comes back as Ava's accumulator brings it; 3, twelve bound items instead of ten, and recharging costs 5% less; 4, the Smuggler's prices 10% lower, bones buried in a dungeon restore prayer, and hard mode with 95 Dungeoneering.
 * '''Seers' headband''': Geoffrey in the flax field gives 30, 60 or 120 flax a day as you claim each tier; with the Easy tier, a chance of an extra set of arrows when you fletch them; with the Medium tier, 10% more experience cutting maples and two logs from normal trees in Seers' Village; with the Hard tier, faster spinning in Seers' Village and the Lady of the Lake enhances Excalibur.
 
-[[Category:Academy pages]] [[Category:Guides]]
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Playing here]]

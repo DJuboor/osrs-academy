@@ -1,0 +1,45 @@
+'''General Graardor''' is Bandos's general in the [[God Wars Dungeon]], level 624 with 255 hitpoints. He drops [[Bandos armour]] and the [[Bandos hilt]].
+
+== Getting there ==
+You need 70 Strength and a [[hammer]] in your backpack to bang on Bandos's door. The way to the dungeon, the killcount for the door ({{World|task_size|40}} kills here) and the altar are on [[God Wars Dungeon]].
+
+== What to bring ==
+* The best melee gear you have, or Ranged. His lowest defence is Magic (+65); every other style meets +90.
+* Prayer potions or super restores, and a [[super set]].
+* [[Shark]]s or better, and [[Saradomin brew]]s for long trips.
+* A teleport.
+
+== Attacks ==
+{| class="wikitable"
+! Attack !! Max hit !! Who it hits !! What to do
+|-
+| Punch, 7 swings in 10 || 59 || His target, in reach || [[Protect from Melee]] stops it
+|-
+| Rocks, 3 swings in 10 || 35 || Everyone in the room || [[Protect from Missiles]] stops it, if it is on when the rocks land
+|}
+He attacks every 6 ticks ({{World|seconds|6}} seconds). The prayer is checked as the rocks land, not as he throws them, so there is time to switch when you see them leave. If you are out of his reach when he goes to punch, that swing is lost.
+
+== Bodyguards ==
+{| class="wikitable"
+! Bodyguard !! Attacks with !! Hitpoints
+|-
+| Sergeant Strongstack || Melee || 128
+|-
+| Sergeant Steelwill || Magic || 127
+|-
+| Sergeant Grimspike || Ranged || 146
+|}
+They have their own small chance at the general's armour and the godsword shards.
+
+== Strategy ==
+* '''In a team''', the player he is chasing prays Protect from Melee and everyone else prays Protect from Missiles.
+* '''Alone''', keep Protect from Melee on: the punch hits far harder and comes more often. Eat for the rocks, or switch for them once you know the timing.
+* Kill Graardor first, then Steelwill and Grimspike, whose attacks your melee prayer does not stop.
+
+== Drops worth having ==
+{{Drop table|General Graardor|Bandos chestplate|Bandos tassets|Bandos boots|Bandos hilt|Godsword shard 1|Godsword shard 2|Godsword shard 3|Rune platebody|Rune 2h sword|Coins}}
+
+== Private room ==
+Anyone can fight here for free in the public room, or pay 150,000 coins once for a private copy that friends join free. See [[Boss instances]].
+
+[[Category:Academy pages]] [[Category:Bosses]]

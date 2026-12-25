@@ -1,4 +1,4 @@
-{{Academy note|How the two standards of [[Castle Wars]] are taken, carried, dropped and captured, as this world's code runs it.}}
+{{Academy note|How the two standards of [[Castle Wars]] are taken, carried, dropped and captured in this world.}}
 Each team in [[Castle Wars]] has a '''standard''' (a flag) on the stand on its castle's top floor. A team scores by carrying the other team's standard to its own stand.
 
 == Taking it ==

@@ -1,4 +1,5 @@
-{{Academy note|One of this world's [[World presets]].}}
+<!--worlds-->The settings of the '''Normal''' world. [[World presets]] compares them with the others, and [[Worlds]] says what they are like to play.<!--/worlds--><!--one-world-->One of the sets of rates a world can run on.<!--/one-world-->
+
 {{Preset|authentic}}
 
 [[Category:Academy pages]]

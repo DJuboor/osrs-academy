@@ -1,11 +1,11 @@
-{{Academy note|Trouble Brewing as this world's code runs it: joining, the game, each job in the still, sabotage and repairs, the pay and Honest Jimmy's shop. The 2009 article below describes the original game; where they differ, this note is right.}}
+{{Academy note|Trouble Brewing in this world: joining, the game, each job in the still, sabotage and repairs, the pay and Honest Jimmy's shop. The 2009 article below describes the original game; where they differ, this note is right.}}
 '''Trouble Brewing''' is a team minigame at the walled east end of [[Mos Le'Harmless]]. Two pirate crews, Fancy Dan's (red, the north still) and San Fan's (blue, the south still), each brew 'rum' and burn the other's still.
 
 == Joining ==
 * You need '''Cooking 40''', an '''empty inventory''', '''nothing on your head''' and no follower. The deposit box beside Honest Jimmy's stall (3814,3021) takes your things.
 * [[Fancy Dan]] (3801,3015) signs you on with the red crew, [[San Fan]] (3824,3015) with the blue crew, and [[Honest Jimmy]]'s "Join-Team" puts you on whichever crew has fewer. Each gives you the crew's hat (a pirate hat for red, a bandana for blue), which stays on for the game.
-* You wait in your crew's room (red to the west, blue to the east); its door takes you back out. A game starts once both rooms hold someone and 3 minutes have passed since the last game.
-* A game lasts '''20 minutes'''. While one runs, the red room is asked every minute whether to join it, and the blue room is sent in at the 10-minute mark. Joining at the 10-minute mark halves your pieces of eight.
+* You wait in your crew's room (red to the west, blue to the east); its door takes you back out. A game starts once both rooms hold someone and {{World|duration|300}} have passed since the last game.
+* A game lasts '''{{World|duration|2000}}'''. While one runs, the red room is asked now and then whether to join it, and the blue room is sent in at half time. Joining at half time halves your pieces of eight.
 * Scripted pirates sign on with both crews whenever a person waits or plays, so a lone player always has a game. When no person is left in a game, they leave and it ends.
 * Leaving by the portal, the end of the game or logging out takes every item the game gave you. Dying in the game is safe: you wake at your own still with what you carried.
 * You can't attack the other crew. Teleports, cannons and followers don't work inside, and only the tools you carry count.
@@ -13,8 +13,8 @@
 == The still ==
 * '''Ground floor''': three boilers, the steam pump, the kettle, the log store (75 logs at the start), the tool bench, the workbench, the bottle machine and its conveyor belt, and the rum crates. The water pump stands just outside.
 * '''Top floor''' (the copper ladder): five hoppers, one per ingredient, each under its sign.
-* A bottle needs '''1 bitternut, 1 sweetgrubs, 1 scrapey bark, 5 buckets of water and 3 bowls of your crew's coloured water''', every boiler lit with at least 3 logs (they hold 10, and burn a log every half minute or so whether brewing or not), no hopper burning or damaged and the pipes in working order.
-* A bottle takes about 40 seconds. It must be taken off the belt ("Take-rum") and used on your crew's crate, or it breaks when the next bottle arrives or after about 34 seconds. With everything in, the next bottle waits about 34 seconds, unless someone adds an ingredient or a log.
+* A bottle needs '''1 bitternut, 1 sweetgrubs, 1 scrapey bark, 5 buckets of water and 3 bowls of your crew's coloured water''', every boiler lit with at least 3 logs (they hold 10, and burn a log every {{World|duration|50}} whether brewing or not), no hopper burning or damaged and the pipes in working order.
+* A bottle takes {{World|duration|67}}. It must be taken off the belt ("Take-rum") and used on your crew's crate, or it breaks when the next bottle arrives or after {{World|duration|57}}. With everything in, the next bottle waits {{World|duration|57}}, unless someone adds an ingredient or a log.
 * Only someone who has put enough in may take a bottle: each 5 buckets, 3 bowls of coloured water or 1 of anything else is one bottle (water is spent first, up to 10 buckets a bottle).
 * The overlay shows the logs in each boiler, the ingredients in the hoppers (green when there's enough for a bottle), how much repair the hoppers, pipes and bridges need, the scores and the time left.
 

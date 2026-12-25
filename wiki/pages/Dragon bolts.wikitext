@@ -1,7 +1,7 @@
 {{Academy note|Dragon bolts are OSRS's: the best crossbow bolts in this world, fired by the [[Nex|zaryte crossbow]]. They come unfinished from [[Nex]], [[King Black Dragon|the King Black Dragon]] and mithril dragons; feathering them, tipping them with a gem's bolt tips and enchanting those all take 84 Fletching or the gem's Magic level.}}
 '''Dragon bolts''' are crossbow bolts with dragon-metal heads. Plain, tipped with any gem's bolt tips, or enchanted, they need 64 Ranged and give +122 ranged strength (rune bolts give +115). They stack, trade on the [[Grand Exchange]], and fit in a bolt pouch.
 
-In 2009 the name "dragon bolts" meant runite bolts tipped with dragonstone. Those are now called '''dragonstone bolts''' and '''dragonstone bolts (e)''', as in OSRS, and their tips '''dragonstone bolt tips'''. Nothing else about them changed.
+Runite bolts tipped with dragonstone are a different item: '''dragonstone bolts''', made with '''dragonstone bolt tips'''. In 2009's RuneScape those were the ones called dragon bolts.
 
 == Getting them ==
 Only monsters drop the unfinished bolts. Nobody can smith dragon metal.

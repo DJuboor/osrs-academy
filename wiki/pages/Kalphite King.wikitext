@@ -1,5 +1,4 @@
-{{Academy note|The Kalphite King is later content brought into this world: he reached RuneScape in January 2013, after this world's 2009 snapshot. His fight is 2013's, its numbers scaled to 99-hitpoint combat. He is the only source of the [[Drygore weapons]].}}
-'''The Kalphite King''' is the exiled king of the kalphite. He has {{World|team_boss_hitpoints|2600}} hitpoints, and a team fights him in its own copy of his lair beneath the desert.
+'''The Kalphite King''' is the exiled king of the kalphite, a boss for teams and the only source of the [[drygore weapons]]. He has {{World|team_boss_hitpoints|2600}} hitpoints, and a team fights him in its own copy of his lair beneath the desert.
 
 == Getting there ==
 * A chitin '''spike''' juts out of the desert south of the [[Jaldraocht Pyramid]] (around 3223, 2868). ''Enter'' it to climb down into the '''Exiled Kalphite Hive'''.
@@ -93,7 +92,8 @@ Everyone in the lair who hit him gets a drop on his tile, and everyone in the la
 ** 40 noted rune bars, 200 onyx bolts (e), 100 noted black dragonhide or 40 noted super restores
 ** 50 noted earth talismans, about one roll in 77
 ** very rarely, a [[Ancient effigies|starved ancient effigy]], about one roll in 300
-* '''A charm''', two kills in three: crimson 33%, blue 18%, gold 8%, green 5%.
-* '''Chitin scraps''': 21 to 45 for each player who hit him, every kill (the damaged chitin of 2013, already smashed). Twenty mend a broken drygore weapon.
-* '''Charms''': 20 at a time (crimson, blue, gold or green), or none.
+* '''A charm''', 20 at a time, two kills in three: crimson 33%, blue 18%, gold 8%, green 5%.
+* '''Chitin scraps''': 21 to 45 for each player who hit him, every kill. Twenty mend a broken drygore weapon.
 See [[Drygore weapons]] for what the weapons do.
+
+[[Category:Academy pages]] [[Category:Bosses]]

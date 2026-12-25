@@ -1,4 +1,4 @@
-{{Academy note|The rules for single and multi-way combat in this world and the full list of multicombat areas the engine defines, with the place names and monsters found in each from the game's own data.}}
+{{Academy note|The rules for single and multi-way combat in this world and the full list of multicombat areas, with the place names and monsters found in each from the game's own data.}}
 A '''multicombat area''' is a place where many fighters can attack the same target, and a target can be attacked by many at once. Everywhere else is '''single combat'''. Inside a multicombat area the game shows crossed swords at the bottom right of the screen.
 
 == Single combat ==
@@ -19,7 +19,7 @@ When both the attacker and the target stand in a multicombat area, all of those 
 Multicombat is where you are most likely to die to monsters: three or four hitting at once outdamage most food. It is also where group bosses live.
 
 == Multicombat areas ==
-The areas the engine defines. The tile ranges are the engine's own boxes (or whole 64 by 64 map squares); the monsters are the ones the game's spawn data puts inside. A few boxes in the engine's list hold nothing in this world and are left out. Note that the east half of the Wilderness is multicombat from level 1.
+The tile ranges are x and y from–to, with the monsters found inside. Note that the east half of the Wilderness is multicombat from level 1.
 
 {| class="wikitable"
 ! Area !! Tiles (x, y) !! Monsters there
@@ -111,6 +111,6 @@ The areas the engine defines. The tile ranges are the engine's own boxes (or who
 | [[Pest Control]] island || 2624-2690, 2550-2619 || 
 |}
 
-The exact borders are coordinate boxes in the engine; the crossed-swords icon on screen is the reliable sign.
+The exact borders follow these ranges; the crossed-swords icon on screen is the reliable sign.
 
 [[Category:Academy pages]] [[Category:Combat]]

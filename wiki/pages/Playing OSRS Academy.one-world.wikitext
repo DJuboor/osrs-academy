@@ -1,8 +1,8 @@
-{{Academy note|How to play from your own computer or phone: the browser, the download, your account, and how the game keeps itself up to date.}}
 OSRS Academy runs on '''Windows''', '''Mac''' (macOS 11 or newer, Apple silicon or Intel) and 64-bit '''Linux''', and in a web browser. The download has the game, its plugins and its own Java, so there is nothing else to install.
+<!--also: Play on phone; Phone; Mobile; Android; iPhone; iPad; Browser client; Play in browser; Download; Install; Windows; Mac; Linux; Updates-->
 
 == In your browser ==
-The website's [https://downloads.invalid/ Download page] has '''Play in browser''': the same game and the same characters, with nothing to install, on a computer or a phone.
+The website's [https://downloads.invalid/ Download page] has '''Play in browser''': the same game and the same characters, with nothing to install, on a computer or a phone. Hold a phone sideways: a tap is a left click, and a strip of buttons beside the game opens the keyboard, the chat and the plugins.
 
 == 1. Download the game ==
 * '''Windows:''' [https://downloads.invalid/windows Download for Windows]
@@ -22,14 +22,14 @@ The folder's <code>README.txt</code> has the same steps.
 == 3. Make your account ==
 Create an account on the website, or in the game: at the login screen, click '''New User''', type a name, a password and the password again, then click '''Create'''. If someone has the name already, the box offers similar free names you can click. Your character starts on Tutorial Island: the [[New player guide]] takes it from there. Next time, '''Existing User''' logs you in, or with '''Remember me''' ticked, one click on your name does (see [[Game client]]).
 
-One account can hold several characters: see [[Worlds#Your account and its characters|your account and its characters]].
+One account can hold several characters: see [[Accounts and characters]].
 
-== Keeping up to date ==
-The game updates itself: there is nothing to close or reopen. On the login screen a new version downloads (the screen says "Updating" with its progress), the game restarts itself in the same place and the login screen is back a few seconds later. While you play it never interrupts: a chat line says an update is ready, and it starts when you log out. A ''What's new'' message lists the changes. If the world needs the new version, the game updates as soon as the world has restarted and, with '''Remember me''' ticked, logs you back in by itself.
+== Updates ==
+Nothing to do: the game keeps itself up to date. The download fetches a new version in the background; if you are playing, it takes over your character without a logout, and on the login screen the game restarts itself. ''What's new'' lists the changes.
 
-When the world itself updates while you play, the game's update timer counts down two minutes. Your character is saved when it reaches zero; the world restarts, and you log in again a moment later.
+When the world itself updates while you play, its update timer counts down and your character is saved. The game keeps your last picture up with "Updating..." and logs you back in by itself. That needs '''Remember me''' ticked when you logged in; without it, log in again once the world is back.
 
 == Something wrong? ==
 Press F12 in the game to send a bug report (see [[Game client]]). If the game cannot connect at all, check your connection.
 
-[[Category:Academy pages]]
+[[Category:Academy pages]] [[Category:Playing here]]

@@ -1,4 +1,4 @@
-{{Academy note|Melee weapons in this world by metal and by type, with the reasons to pick one over another. The tables are drawn from the game's item data; the max hits are worked from the engine's melee formula. For the strongest weapons of all, see [[Weapons/Highest bonuses]].}}
+{{Academy note|Melee weapons in this world by metal and by type, with the reasons to pick one over another. The tables are drawn from the game's item data; the max hits are worked out from this world's melee formula. For the strongest weapons of all, see [[Weapons/Highest bonuses]].}}
 A melee weapon gives three things: '''attack bonuses''' (how often you hit, per attack type), a '''Strength bonus''' (how hard), and a '''speed''' (ticks between swings). The metal sets the Attack level: none for bronze and iron, 5 steel, 10 black, 20 mithril, 30 adamant, 40 rune, 60 dragon. Every metal weapon up to rune is free-to-play; dragon weapons are members-only and several need a quest as well.
 
 == Which type ==
@@ -32,7 +32,7 @@ Damage over time is the max hit divided by the speed. At 60 Strength on the Aggr
 
 == Scimitars ==
 {{Gear table|melee weapon|Bronze scimitar|Iron scimitar|Steel scimitar|Black scimitar|Mithril scimitar|Adamant scimitar|Rune scimitar|Dragon scimitar}}
-The black scimitar has no known source in this world (no shop, drop or spawn gives it); the dragon scimitar needs [[Monkey Madness]].
+The black scimitar can't be got in this world; the dragon scimitar needs [[Monkey Madness]].
 
 == Longswords ==
 {{Gear table|melee weapon|Bronze longsword|Iron longsword|Steel longsword|Black longsword|Mithril longsword|Adamant longsword|Rune longsword|Dragon longsword}}
@@ -50,5 +50,12 @@ The dragon dagger and dragon longsword need [[Lost City]].
 
 == Beyond dragon (members) ==
 {{Gear table|melee weapon|Abyssal whip|Granite maul|Saradomin sword|Dharok's greataxe|Verac's flail|Guthan's warspear|Torag's hammers|Zamorakian spear}}
+
+== The strongest weapons ==
+{{Gear table|melee weapon|Chaotic rapier|Chaotic longsword|Chaotic maul|Drygore rapier|Drygore longsword|Drygore mace|Armadyl godsword|Ancient godsword|Vesta's longsword|Statius's warhammer}}
+* The '''chaotic''' weapons cost tokens at the [[Dungeoneering]] rewards trader.
+* The '''[[drygore weapons|drygore]]''' weapons drop from the [[Kalphite King]], and can be held one in each hand.
+* '''[[Godsword]]s''' are a hilt from a [[God Wars Dungeon]] general on a blade made of three shards; the ancient hilt is [[Nex]]'s. People carry one for its special attack.
+* '''Vesta's and Statius's''' weapons drop from [[Revenants]] and the [[Chaos Elemental]].
 
 [[Category:Academy pages]] [[Category:Equipment]]

@@ -108,6 +108,38 @@ def test_search_keeps_one_word_titles_out_of_the_way_of_a_better_match(tmp_path)
     assert titles(w, "axe shop Lumbridge")[0] == "Bob's Brilliant Axes"
 
 
+def test_search_puts_our_page_over_a_2009_article_and_the_games_own_past_last(tmp_path):
+    # Given a 2009 article, a page of ours and a 2009 update, in the order plain scoring would give them
+    w = wiki_of(tmp_path, {"Update:Presets": "bank presets bank presets", "Banker": "bank presets are kept by a banker", "Bank": "bank presets"},
+                {"Presets update": "Update:Presets"})
+    with sqlite3.connect(tmp_path / "wiki.db") as c:
+        c.execute("create table kinds (title text primary key, kind text)")
+        c.executemany("insert into kinds values (?, ?)", [("Update:Presets", "past"), ("Banker", "2009"), ("Bank", "ours")])
+    # When a player asks, Then the update is last though its title matches best, and still found by its own name
+    assert titles(w, "how do I use bank presets") == ["Bank", "Banker", "Update:Presets"]
+    assert titles(w, "Presets update")[0] == "Update:Presets"
+
+
+def test_a_2009_article_says_so_and_a_page_of_ours_does_not(tmp_path):
+    # Given one of each kind of page
+    w = wiki_of(tmp_path, {"Bank": "ours", "Banker": "2009", "Update:Presets": "past"})
+    with sqlite3.connect(tmp_path / "wiki.db") as c:
+        c.execute("create table kinds (title text primary key, kind text)")
+        c.executemany("insert into kinds values (?, ?)", [("Bank", "ours"), ("Banker", "2009"), ("Update:Presets", "past")])
+        snap = {"source": {"revid": 1, "url": "", "timestamp": "2009-01-01"}}
+        c.execute("update pages set json=? where title != 'Bank'", (json.dumps(snap),))
+    handler = type("H", (serve.Handler,), {"wiki": w, "sprites": tmp_path,
+                                           "worlds": serve.Worlds({"6": {"name": "prod", "mcp": "http://x:7796/mcp"}}, fetch=lambda mcp: serve.world.defaults(6), prices=lambda mcp: {})})
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    get = lambda p: urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}{p}").read().decode()
+    try:
+        # When they are read, Then only the 2009 texts carry the line
+        assert ["messagebox old" in get(p) for p in ("/w/Bank", "/w/Banker", "/w/Update:Presets")] == [False, True, True]
+    finally:
+        server.shutdown()
+
+
 def test_prices_proxy_the_asking_worlds_service_and_link_items(tmp_path):
     # Given a price service for dev that records what it was asked, prod down, and a wiki with a Lobster page
     from http.server import BaseHTTPRequestHandler

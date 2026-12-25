@@ -37,6 +37,7 @@ import earning
 import edition
 import gear
 import guides
+import kinds
 import money
 import presets
 import training
@@ -70,7 +71,7 @@ def load_academy_pages(root: Path) -> dict[str, str]:
 # What a server without AI play (config.yaml defaults.ai_play false: the image's AI_PLAY=0) leaves out of its wiki: the
 # pages about players' AIs and the research, the sections about the co-pilot or playing by AI, and the quick guides' line
 # for agents. A link to a page left out goes to the search, as any other title the wiki lacks.
-AI_PAGES = {"Connect your AI", "Demo reel"}
+AI_PAGES = {"Connect your AI", "Demo reel", "Fleet view", "Bot scripts", "Ladder"}
 AI_HEADING = re.compile(r"(=+) *(?:Co-pilot|For (?:your|an) AI) *\1 *")
 AI_LINE = re.compile(r" ?Agents read the same steps through (?:the )?quest_helper(?: tool)?(?:[,;][^.]*)?\.")
 # Wording that differs inside a page: <!--ai-->...<!--/ai--> is shown only with AI play, <!--no-ai-->...<!--/no-ai-->
@@ -99,6 +100,21 @@ def without_ai_play(pages: dict[str, str]) -> dict[str, str]:
                 out.append(line)
         return AI_LINE.sub("", "\n".join(out))
     return {t: strip(s) for t, s in pages.items() if t not in AI_PAGES}
+
+
+# The other names and questions a page answers to, in the page: <!--also: phone; play on my phone-->. Each is a redirect, so
+# the search finds the page by it (serve.py's titles)
+ALSO = re.compile(r"<!--also:(.*?)-->", re.S)
+
+
+def also(pages: dict[str, str]) -> dict[str, str]:
+    """name -> page, for every name in the pages' ALSO lines; one name for two pages stops the build."""
+    out: dict[str, str] = {}
+    for t, s in pages.items():
+        for name in (norm(n) for m in ALSO.finditer(s) for n in m.group(1).split(";") if n.strip()):
+            if out.setdefault(name, t) != t:
+                raise SystemExit(f"wiki: {name!r} is another name of both {out[name]} and {t}")
+    return out
 
 
 def name_key(name: str) -> str:
@@ -485,42 +501,65 @@ def main_page(guide_of: dict, academy: dict, articles: int, things: int, have) -
         return "<ul>" + "".join(f'<li><a href="{url(t)}">{html.escape(t.removesuffix("/Quick guide"))}</a></li>'
                                 for t in titles if have(t)) + "</ul>"
 
+    def asked(rows) -> str:
+        """Questions a player arrives with, each a link to the page (or its section) that answers it."""
+        return '<ul class="asked">' + "".join(f'<li><a href="{url(t)}{"#" + at if at else ""}">{html.escape(q)}</a></li>'
+                                              for q, t, at in rows if have(t)) + "</ul>"
+
     guides = sorted(t for t, _ in guide_of.values())
     training_pages = sorted(t for t in academy if t.endswith(" training") and not academy[t].lstrip().upper().startswith("#REDIRECT"))
     holidays = [card("Holiday events", "<p>Three yearly events, each with its own rare drops: Halloween (17 October to 7 November), Christmas "
                      "(December) and Easter (April).</p>" + links(edition.HOLIDAYS))] if edition.SEASONS else []
     cards = [
+        '<div class="mp-card wide"><h2>What do you want to know?</h2>' + asked([
+            ("How do I play, and can I play on my phone?", "Ways to play", ""),
+            ("What should I do first?", "New player guide", ""),
+            ("What is different from 2009 RuneScape?", "What is different here", ""),
+            *([] if edition.ONE_WORLD else [("Which world should I play on?", "Worlds", "")]),
+            ("How do I bank faster?", "Bank", "Bank_presets"),
+            ("How do I get around quickly?", "Teleportation", ""),
+            ("How do I make a group?", "Group Finder", ""),
+            ("How do I play Group Ironman?", "Group Ironman", ""),
+            ("How do I make money?", "Beginner money making guide", ""),
+            ("Which quests should I do first?", "Optimal quest guide", ""),
+            ("What do the plugins do?", "Plugins", ""),
+            ("How do I let my AI play?", "Connect your AI", "")]) + "</div>",
         *holidays,
-        card("Start here", "<p>What this world is like and what to do first: experience comes " + ("as fast" if edition.ONE_WORLD else formula("xp_multiplier") + " times as fast") + " as in 2009 RuneScape, "
-             "while quest rewards and lamps pay " + formula("quest_xp_paid") + ".</p>"
-             + links(["New player guide", *([f"Playing {edition.NAME or edition.OWN_NAME}"] if edition.ONE_WORLD else []), "Optimal quest guide", "Beginner money making guide", "Money making guide", "Grand Exchange",
-                      "Jobs", "Bank", "Game client", *([] if edition.ONE_WORLD else ["Playing from another computer"]), "Achievement Diary", "Collection log", "Player-owned house", "Random events",
-                      "Later content", "Worlds", "Group Finder", "Connect your AI", "Rules"])),
-        card("Masters and rewards", "<p>Tasks from the Slayer and Skilling masters, and what their points buy.</p>"
-             + links(["Slayer training", "Slayer rewards", "Superior slayer monster", "Skilling master", "Rich pickings", "Toolbelt",
-                      "Rune pouch", "Seed box", "Herb sack", "Mining bag", "Bonecrusher", "Charm collector", "Looting bag",
-                      "Gatherer's outfit", "Max cape", "Skillcape"])),
+        card("Playing here", "<p>Experience comes " + ("as fast" if edition.ONE_WORLD else formula("xp_multiplier") + " times as fast") + " as in 2009 RuneScape, "
+             "and quest rewards and lamps pay " + formula("quest_xp_paid") + ".</p>"
+             + links(["Worlds", "Accounts and characters", "Game client", "Plugins", "Commands", "Ironman", "Group Ironman", "Jobs", "Random events",
+                      "Later content", "Beta", "Rules"])),
+        card("Save time", "<p>What spares you clicks, trips and backpack space.</p>"
+             + links(["Bank", "Teleportation", "Transportation", "Route Planner", "Toolbelt", "Rune pouch", "Herb sack", "Seed box", "Mining bag",
+                      "Looting bag", "Bonecrusher", "Charm collector", "Make-X", "Player-owned house"])),
+        card("With other players", "<p>Find people, compare with them, and trade.</p>"
+             + links(["Group Finder", "Group Ironman", "Global chat", "Grand Exchange", "Hiscores", "Live map", "Collection log",
+                      "Achievement Diary", "Questing", "Name icons"])),
+        card("AIs and bots", "<p>Let an AI or a program of yours play your characters.</p>"
+             + links(["Connect your AI", "Fleet view", "Bot scripts", "Ladder"])) if have("Connect your AI") else "",
+        card("Money and quests", "<p>What pays, and the order that opens the most.</p>"
+             + links(["Beginner money making guide", "Money making guide", "Grand Exchange prices", "Optimal quest guide", "Quests", "Treasure Trails"])),
+        card("Browse", f"<p>{things:,} items, monsters, objects, shops and quests from the game itself, and {articles:,} pages of the "
+             "RuneScape Wiki as of 1 February 2009, each marked as a 2009 article.</p>"
+             + links(["Skills", "Quests", "Items", "Bestiary", "Locations"]) + '<p><a href="/random">A random page</a></p>'),
         card("Training", "<p>Every skill by level range: the quests to do first, where to train, the nearest bank and what attacks you.</p>"
              + links(training_pages) + f'<p><a href="{url("Skill training guides")}">All training guides</a></p>'),
         card("Combat", "<p>How fighting works here: accuracy and max hits, specials, safe spots, poison, aggression, dying, and player killing.</p>"
              + links(["Combat", "Maximum hit", "Special attacks", "Attack speed", "Safe spot", "Multicombat area", "Poison",
                       "Aggressiveness", "Death", "Player killing", "Wilderness", "Pure", "Combat level"])),
-        card("Gear", "<p>What to wear and wield, ranked from the game's own item bonuses.</p>"
-             + links(["Worn Equipment", "Equipment bonuses", "Free-to-play gear progression", "Melee weapons", "Melee armour",
-                      "Ranged equipment", "Magic equipment", "Armour/Highest bonuses", "Weapons/Highest bonuses"])),
         card("Bosses and minigames", "<p>What each pays and why you would go.</p>"
              + links(["Minigames", "Pest Control", "Barrows", "TzHaar Fight Cave", "Warriors' Guild", "Mage Training Arena",
                       "God Wars", "Corporeal Beast", "King Black Dragon", "Kalphite Queen", "Dagannoth Kings", "Giant mole",
                       "Chaos Elemental", "Tormented Demon", "Revenants", "Nex", "Kalphite King", "Rise of the Six", "The Inferno",
-                      "Dungeoneering", "Soul Wars", "Stealing Creation", "Castle Wars", "Duel Arena"])),
-        card("Getting around", "<p>Every route this world runs, with tiles, fares and what unlocks it.</p>"
-             + links(["Transportation", "Teleportation", "Fairy ring system", "Treasure Trails", "Shooting Star",
-                      "Stronghold of Security", "The Stronghold of Player Safety"])),
-        card("Browse", f"<p>{articles:,} pages from the RuneScape Wiki as of 1 February 2009, guides from the 2009scape wiki, and "
-             f"{things:,} items, monsters, objects, shops and quests from the game itself.</p>"
-             + links(["Skills", "Quests", "Items", "Bestiary", "Locations"]) + '<p><a href="/random">A random page</a></p>'),
+                      "Zulrah", "Dungeoneering", "Soul Wars", "Stealing Creation", "Castle Wars", "Barbarian Assault", "Duel Arena"])),
+        card("Masters and rewards", "<p>Tasks from the Slayer and Skilling masters, and what their points buy.</p>"
+             + links(["Slayer training", "Slayer rewards", "Superior slayer monster", "Skilling master", "Rich pickings",
+                      "Gatherer's outfit", "Skillcape", "Max cape"])),
+        card("Gear", "<p>What to wear and wield, ranked from the game's own item bonuses.</p>"
+             + links(["Worn Equipment", "Equipment bonuses", "Free-to-play gear progression", "Melee weapons", "Melee armour",
+                      "Ranged equipment", "Magic equipment", "Armour/Highest bonuses", "Weapons/Highest bonuses"])),
         # last: the full-width list would otherwise split the other cards
-        card("Quest guides", "<p>Step by step, from this world's own quest code.</p>"
+        card("Quest guides", "<p>Step by step, from this world's own quests.</p>"
              + links(guides) + f'<p><a href="{url("Quests")}">All quests</a></p>'),
     ]
     return '<div class="mp-grid">' + "".join(cards) + "</div>"
@@ -620,6 +659,10 @@ def main() -> None:
         text[norm(t)] = w
         redirects.pop(norm(t), None)
         source[norm(t)] = {**source[norm(t)], "academy": True} if has_original else {"academy": True}
+
+    for name, t in also(academy).items():  # a page of that very name stays what it is
+        if name not in text:
+            redirects[name] = norm(t)
 
     # titles the 2009 articles link to that the snapshot has under the title runescape.wiki moved the page to (moves.py)
     moved = 0
@@ -848,9 +891,9 @@ def main() -> None:
             trained.append("Combat")
         if trained:
             agent["training"] = {k: skilling.get(k, []) for k in trained}
-        kinds = [k for k in ("anvil", "furnace", "range") if re.search(r"\{\{\s*Stations\s*\|\s*" + k, text[t], re.I)]
-        if kinds:
-            agent["stations"] = {k: skilling.get("stations", {}).get(k, []) for k in kinds}
+        stations = [k for k in ("anvil", "furnace", "range") if re.search(r"\{\{\s*Stations\s*\|\s*" + k, text[t], re.I)]
+        if stations:
+            agent["stations"] = {k: skilling.get("stations", {}).get(k, []) for k in stations}
         stored = json.dumps(agent, ensure_ascii=False)
         if "⟦" in fill(page_html + stored, DEFAULTS):
             raise SystemExit(f"wiki: {t} has a world formula serve.py cannot fill")
@@ -865,6 +908,7 @@ def main() -> None:
         create table redirects (title text primary key, target text);
         create virtual table search using fts5(title, body, tokenize='porter unicode61');
         create table meta (k text primary key, v text);
+        create table kinds (title text primary key, kind text);
         create table guides (quest text primary key, title text, json text);
     """)
     global _PAGE
@@ -882,6 +926,7 @@ def main() -> None:
         db.execute("insert into pages values (?,?,?,?)", (t, page_html, toc, stored))
         if not t.startswith("Category:"):
             db.execute("insert into search values (?,?)", (t, full))
+            db.execute("insert into kinds values (?,?)", (t, kinds.kind(t, text[t], source.get(t), bool(by_title.get(t)))))
         if diffs:
             notes[t] = diffs
         links.append(page_links)
@@ -901,8 +946,8 @@ def main() -> None:
     for a, b in redirects.items():
         if a not in text:
             db.execute("insert into redirects values (?,?)", (a, b))
-    kinds = Counter(k for d in notes.values() for k in dict.fromkeys(k for k, _ in d))
-    log.info("%d 2009 articles carry an In this world note: %s", len(notes), dict(kinds.most_common()))
+    rules = Counter(k for d in notes.values() for k in dict.fromkeys(k for k, _ in d))
+    log.info("%d 2009 articles carry an In this world note: %s", len(notes), dict(rules.most_common()))
     (args.out.parent / "world_notes.json").write_text(json.dumps(notes, indent=0, ensure_ascii=False))
     db.executemany("insert into meta values (?,?)", [("snapshot", json.dumps(meta)), ("pages", str(n)), ("academy_pages", str(len(academy))),
                                                      ("holidays", json.dumps(edition.HOLIDAYS if edition.SEASONS else []))])

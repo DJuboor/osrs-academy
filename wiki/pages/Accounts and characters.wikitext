@@ -1,0 +1,34 @@
+One '''account''' is one login that holds up to 50 '''characters'''<!--worlds--> across every [[Worlds|world]]<!--/worlds-->. You can make 15 new characters a day. The website's {{Site|account|Account page}} is where you make, link and delete characters, set a recovery email and turn on two-factor login.
+<!--also: Accounts; My account; Characters; Alts; Alt accounts; Multiple characters; Make another character; New character; Create account; Sign up; Delete character; Delete account; Reset character; Change password; Forgot password; Forgotten password; Lost password; Reset password; Recover account; Account recovery; Hacked; Two-factor; Two-factor authentication; 2FA; Authenticator; Account security; Remember me; Login; Log in; Cannot log in-->
+
+== Making an account ==
+Create it on the {{Site|signup|website}}, or in the game with '''New User''' on the login screen. A name is 1 to 12 letters, numbers and spaces, and everyone sees it. An email is optional: it is only used to recover a forgotten password.
+
+== Characters ==
+Log in to the Account page with the game's name and password, and open '''Characters''':
+* '''New character''' asks for a name<!--worlds--> and a world<!--/worlds-->. It uses your account's password.
+* '''Add existing character''' joins a character that has a name and password of its own to this account. You enter them once.
+* '''Delete''' removes a character<!--worlds--> from its world<!--/worlds-->: its save and its place on the [[Hiscores]]. It must be logged out, and you type its name and your password to confirm. It cannot be undone.
+* Each row shows the character's combat and total level<!--ai--> and who is playing it: you, your AI or nobody<!--/ai-->.
+<!--worlds-->A character belongs to one world. The same name on two worlds is two characters, each with its own levels, bank and quests.<!--/worlds-->
+
+In the game, the arrow at the end of the '''Welcome back''' button lists the accounts this computer remembers: click one to play it, '''Add account''' for another, or the '''×''' to take a name off this computer (the account itself is untouched).
+
+Your [[Game client|client]] settings, plugins and left-click swaps belong to the account, so all its characters share them on every computer and phone.
+
+== Remember me ==
+With '''Remember me''' ticked, one click logs you in next time, and an update can put you back in the game by itself. The game keeps a key for this computer, never your password. The Account page's '''Computers''' section lists every computer that is remembered, and signs any of them out.
+
+== Forgotten password ==
+Use '''Forgot password?''' on the website's login: a link goes to the account's recovery email. Without a confirmed email there is nowhere to send it, so add one on the Account page before you need it. Changing your password signs out every remembered computer.
+
+== Two-factor login ==
+Turn it on under '''Two-factor''' on the Account page: scan the code with an authenticator app and save the recovery codes it shows. A new computer then needs a code from the app once, as well as the password. If you lose the app and the codes, reset the password by email and tick ''I lost my authenticator app'': two-factor turns off three days later.
+
+== Playing several at once ==
+You may have several of your characters in the game together, within the [[Rules]]: up to 50 characters from one address in a world, counting everyone who plays from there.
+
+== Deleting the account ==
+'''Delete account''' removes every character<!--worlds--> on every world<!--/worlds-->, then the login, its email and everything signed in with it. All characters must be logged out. Backups that still hold it are gone within 14 days.
+
+[[Category:Playing here]] [[Category:Academy pages]]

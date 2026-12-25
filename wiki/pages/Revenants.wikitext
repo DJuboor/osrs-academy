@@ -1,39 +1,20 @@
-== Requirements ==
-{| class="wikitable"
-! Need !! Detail
-|-
-| Quests || None.
-|-
-| Where || The Wilderness only. Thirty revenants roam it at a time, each a random kind from imp to dragon.
-|-
-| Levels || A revenant and you can fight only when your combat levels differ by no more than the Wilderness level (the lower of yours and its). Deeper in, bigger gaps are allowed.
-|-
-| Items to enter || None. Anything you carry can be lost: other players can attack you here and a Wilderness death leaves no grave.
-|}
+'''Revenants''' are the ghosts of the [[Wilderness]]: thirty of them roam it at a time, each a random kind from imp to dragon. They freeze you, block your teleports and eat to heal, much as a player killer does. With the [[Chaos Elemental]] they are the only source of Vesta's, Statius's, Zuriel's and Morrigan's equipment.
 
-== Gear and supplies ==
-{| class="wikitable"
-! Item !! Why
-|-
-| Your best gear of one style || They use all three styles, so no one defence covers them.
-|-
-| [[Shark]] || Heals 20. Revenants eat too: below half hitpoints one heals a sixth of its hitpoints, up to 20 times, so burst damage wins.
-|-
-| [[Super antipoison(4)]] || Revenant dragons poison on every hit, and every other kind does at level 50 Wilderness or deeper.
-|-
-| Prayer potions || Protect from Magic halves the teleblock their Magic puts on you.
-|}
+== Who they fight ==
+A revenant and you can only fight when your combat levels differ by no more than the Wilderness level, taking the lower of yours and its. Near the ditch only those close to your own level bother you; deeper in, almost all of them can.
 
-== Route ==
-From [[Edgeville]] bank.
-# Bank at Edgeville bank (3094, 3491).
-# Walk to the Wilderness Ditch at 3082, 3520.
-# Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
-# Walk north. They appear at twenty spots between 3075, 3553 (level 5) and 3004, 3816 (level 37), including 3077, 3563; 3093, 3581; 3030, 3596; 2982, 3689; 2966, 3759 and 2969, 3808, then wander set routes.
+== What to bring ==
+* Only what you can afford to lose. Other players can attack you here, and a Wilderness death leaves no gravestone.
+* Your best gear in one style, to kill quickly. Below half its hitpoints a revenant eats, a sixth of its hitpoints at a time, up to 20 times.
+* [[Shark]]s, and a [[super antipoison]]: the dragons always poison, and every kind does from level 50 Wilderness.
+* Prayer potions. The right protection prayer stops the damage of each attack, and [[Protect from Magic]] halves a teleport block.
 
-They cannot enter, or attack you in, the stretch from 3083 to 3194 east and 3650 to 3762 north (its south-east edge steps inward), the Stealing Creation area (3120–3148, 3613–3640), the Clan Wars lobby, or the Mage Arena. '''Leaving:''' walk back below level 20 Wilderness (south of 3680) before you teleport.
+== Where they are ==
+Cross the Wilderness Ditch north of [[Edgeville]] (3082, 3520) and walk north. They rise at twenty spots from 3075, 3553 (level 5) to 3004, 3816 (level 37), such as 3077, 3563; 3093, 3581; 3030, 3596; 2982, 3689; 2966, 3759 and 2969, 3808, and then wander.
 
-== What kills you ==
+They keep out of the land around the volcano (3083 to 3194 east, 3650 to 3762 north), the [[Stealing Creation]] camp, the [[Clan Wars]] hall and the [[Mage Arena]]. To leave, walk back below level 20 (south of 3680) and teleport.
+
+== Attacks ==
 Each revenant picks melee, Ranged or Magic each swing. Every style is stopped by the matching Protect prayer.
 
 {| class="wikitable"

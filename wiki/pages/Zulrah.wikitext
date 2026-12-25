@@ -1,5 +1,4 @@
-{{Academy note|Zulrah is a port of Old School RuneScape's 2015 boss; 2009's RuneScape never had it. The fight, the drops and what they make follow OSRS's. Zul-Andra is OSRS's village south of Port Tyras, and the shrine is your own copy of a swamp islet.}}
-'''Zulrah''' is the serpent of the poison waste, worshipped by the people of [[Zul-Andra]]. You fight it alone, on a small island in its swamp, as the tribe's sacrifice. It has 500 hitpoints and three forms, and it changes form and position in one of four fixed rotations.
+'''Zulrah''' is the serpent of the poison waste, worshipped by the people of [[Zul-Andra]]. You fight it alone, on a small island in its swamp, as the tribe's sacrifice. It drops what makes the [[toxic blowpipe]], the [[trident of the swamp]] and the [[serpentine helm]]. It has 500 hitpoints and three forms, and it changes form and position in one of four fixed rotations.
 
 == Getting there ==
 * Zul-Andra is south of the Port Tyras camp in [[Tirannwn]] (around 2197, 3056): follow the west coast south past the swamp. You need [[Regicide]] far enough along to reach Tirannwn.
@@ -9,6 +8,12 @@
 * The chest beside the priestesses works as a [[bank deposit box]] once you have offered yourself.
 
 There is no boat back. Leave by teleport.
+
+== What to bring ==
+* '''A Magic set and a Ranged set.''' Green and red are weak to Magic, blue to Ranged. With only one, bring Magic.
+* Prayer potions, for [[Protect from Magic]] and [[Protect from Missiles]].
+* Anti-venom, or an antipoison to end venom once you have it. A charged serpentine helm keeps it off altogether.
+* [[Shark]]s or better, and a teleport: it is the only way out.
 
 == Forms ==
 {| class="wikitable"
@@ -23,7 +28,7 @@ There is no boat back. Leave by teleport.
 * Its ranged and magic attacks '''envenom''' you unless they miss, even when your prayer blocks them.
 * Damage to Zulrah is capped at 50; a bigger hit lands as 45-50.
 * Melee can't reach it in the swamp, except with a halberd.
-* '''Venom clouds''' cover 3x3 tiles and deal 1-5 damage a tick while you stand in them. '''Snakelings''' (1 hitpoint, melee or magic, up to 15) die after 40 seconds or when Zulrah dies.
+* '''Venom clouds''' cover 3x3 tiles and deal 1-5 damage a tick while you stand in them. '''Snakelings''' (1 hitpoint, melee or magic, up to 15) die after {{World|duration|66}} or when Zulrah dies.
 
 == Rotations ==
 Every fight starts with Zulrah green in the middle, filling the island with venom clouds except its east and west tips. On phase two, green reveals rotation 3 and blue reveals rotation 4. Red leaves two possibilities. Watch where green appears on phase four. South means rotation 1 and west means rotation 2. The last phase also opens the next rotation, which can repeat or change.<!--ai--> The ''observe'' tool shows the next phase when the forms so far identify it.<!--/ai-->
@@ -63,11 +68,11 @@ If Zulrah kills you, your kept items stay with you. What you would have lost goe
 
 == Drops ==
 Every kill drops 100-299 '''Zulrah's scales''' and two rolls on its table. Loot lands on your tile.
-* '''Uniques''', each about 1 in 512 a kill: tanzanite fang, magic fang, serpentine visage, uncut onyx.
-* '''Rare''': tanzanite mutagen and magma mutagen (about 1 in 6,500), jar of swamp (1 in 3,000), pet snakeling (1 in 4,000), a hard clue scroll (1 in 75).
-* The rest of the table is OSRS's: runes, herbs and seeds, logs, bars, ore, raw sharks and manta rays, dragon bones, Zul-andra teleports, antidote++ and 500 scales.
+The rates below are for one roll; you get two a kill.
+{{Drop table|Zulrah|Tanzanite fang|Magic fang|Serpentine visage|Uncut onyx|Tanzanite mutagen|Magma mutagen|Dragon halberd|Dragon med helm|Jar of swamp|Pet snakeling}}
+* The rest of the table is runes, herbs and seeds, logs, bars, ore, raw sharks and manta rays, dragon bones, Zul-andra teleports, antidote++ and 500 scales.
 
-The uniques, the scales and the uncharged weapons are earned gear. The world's market bots only sell them at their premium.
+The [[Grand Exchange]]'s own stock of these costs well over their value, so it pays to earn them.
 
 == What the drops make ==
 {| class="wikitable"
@@ -88,4 +93,6 @@ The uniques, the scales and the uncharged weapons are earned gear. The world's m
 The blowpipe, the trident and the helm hit monsters with venom 1 time in 4. With a charged helm, every hit with them envenoms a monster; with other weapons the helm envenoms 1 hit in 6 (1 in 2 with poisoned weapons or ammo). The fangs, the visage, an empty blowpipe and an uncharged helm each dismantle into 20,000 scales.
 
 == Venom ==
-Venom hits 6 every 18 seconds and 2 more each time, up to 20. Anti-venom cures it. An antipoison drunk while you are envenomed also ends it. A charged serpentine helm stops it landing.
+[[Venom]] hits 6 every 30 ticks ({{World|duration|30}}) and 2 more each time, up to 20. Anti-venom cures it. An antipoison drunk while you are envenomed also ends it. A charged serpentine helm stops it landing.
+
+[[Category:Academy pages]] [[Category:Bosses]]

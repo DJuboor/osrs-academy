@@ -1,4 +1,3 @@
-{{Academy note|The infernal cape is later content brought into this world, from Old School RuneScape's Inferno.}}
 The '''Infernal cape''' is the reward for killing TzKal-Zuk at the end of [[The Inferno]]. It cannot be traded.
 
 {| class="wikitable"
@@ -23,4 +22,4 @@ The '''Infernal cape''' is the reward for killing TzKal-Zuk at the end of [[The 
 * Like a fire cape, it lets you through Mor Ul Rek's hot vent doors, worn or carried.
 * TzHaar-Ket-Keh, by the Inferno's mouth, takes an infernal cape (''Exchange'') for a 1 in 100 chance of the pet '''Jal-Nib-Rek'''. The cape is gone either way.
 
-[[Category:Academy pages]]
+[[Category:Academy pages]] [[Category:Equipment]]

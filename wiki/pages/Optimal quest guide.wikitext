@@ -1,8 +1,8 @@
-{{Academy note|An order for this world's quests on Normal, from its quest code, ordered by what each one opens and what its reward is worth.<!--worlds--> On Express every quest is already done as you leave Tutorial Island, without the rewards (see [[Worlds]]); the [[Questing|Quest world]] times them as speedruns.<!--/worlds-->}}
-This world has every one of the 2009 game's quests. This guide puts the ones that open the most in an order for a new character on Normal: the quests whose rewards are the fastest early levels, then the quests that open skills and conveniences, then the gear unlocks, then places and spells.
+The '''optimal quest guide''' puts the quests in the order that helps a new character most: first the rewards that are the fastest early levels, then the quests that open skills and conveniences, then gear, then places and spells.<!--worlds--> It is for [[Worlds|Normal]]: on Express every quest is done as you leave Tutorial Island, without the rewards, and the [[Questing|Quest world]] times them as speedruns.<!--/worlds--> [[Quest Helper]] walks you through each one in the game.
+<!--also: Quest order; Quest list; Best quests; Which quests to do; Which quest should I do first; Quests to do first; Quest guide; Best quest order-->
 
-== The rewards worth doing first (Normal) ==
-On Normal a quest's experience reward is a lump that would take hours of training at 2009's rates. These take a new character's skills furthest, levels from 1 on Normal's curve<ref>Levels for the rewards' experience on 2009's curve (99 at 13,034,431), from level 1; rewards together are added before the level is read.</ref>:
+== The rewards worth doing first ==
+A quest's experience reward is a lump that would take hours of training at 2009's rates. These take a new character's skills furthest, levels from 1 on 2009's curve<ref>Levels for the rewards' experience on 2009's curve (99 at 13,034,431), from level 1; rewards together are added before the level is read.</ref>:
 {| class="wikitable"
 ! Quests !! Reward !! Level from 1
 |-
@@ -119,4 +119,4 @@ Rewards are paid {{World|quest_xp_paid}}; the higher the skill, the less a rewar
 
 Of the others, these give coins, quest points and small experience: Waterfall Quest (13,750 Attack and Strength, 2 diamonds, 2 gold bars, 40 mithril seeds), Fight Arena (12,175 Attack, 2,175 Thieving), The Grand Tree (18,400 Attack, 7,900 Agility, 2,150 Magic), Vampire Slayer, Witch's House, Scorpion Catcher, Temple of Ikov, Sea Slug, The Knight's Sword, The Dig Site (needed for Desert Treasure), The Golem, The Hand in the Sand, Hazeel Cult, Tribal Totem, Monk's Friend, Murder Mystery, Observatory Quest, Rag and Bone Man, Nature Spirit, Jungle Potion, Horror from the Deep, Sheep Shearer, Goblin Diplomacy, Witch's Potion, and the quest-point quests (Black Knights' Fortress, Prince Ali Rescue, Shield of Arrav, Romeo & Juliet, Ernest the Chicken, Clock Tower, Sheep Herder). The skill guides list each one's reward under "Quests that unlock things for this skill".
 
-[[Category:Academy pages]] [[Category:Guides]] [[Category:Quests]]
+[[Category:Academy pages]] [[Category:Guides]] [[Category:Quests]] [[Category:Playing here]]
