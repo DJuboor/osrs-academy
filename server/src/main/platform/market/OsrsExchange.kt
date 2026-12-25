@@ -447,6 +447,7 @@ object OsrsExchange {
             offer.withdraw = before.third
             return "Your offer traded while you were changing it; please try again."
         }
+        taken.forEach { platform.live.EconomyWatch.collected(player, it.id, -it.amount.toLong()) }
         offer.visualize(player)
         GrandExchange.pendingOffers.addLast(offer)
         return null

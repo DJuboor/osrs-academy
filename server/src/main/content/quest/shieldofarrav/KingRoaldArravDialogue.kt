@@ -43,6 +43,7 @@ class KingRoaldArravDialogue() : DialogueFile() {
                 5 -> {
                     interpreter!!.sendItemMessage(CERTIFICATE.id, "You hand over a certificate. The king gives you 600 gp.")
                     if (player!!.inventory.remove(CERTIFICATE)) {
+                        platform.market.CoinFlow.into(player!!, "quests", 600)
                         if (!player!!.inventory.add(Item(995, 600))) {
                             GroundItemManager.create(Item(995, 600), player)
                         }

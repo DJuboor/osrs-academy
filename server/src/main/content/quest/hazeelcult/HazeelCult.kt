@@ -178,7 +178,7 @@ class HazeelCult : Quest(Quests.HAZEEL_CULT, 74, 73, 1, HAZEEL_CULT_VARP, 0, 1, 
         drawReward(player, "1,500 Thieving XP", ln)
 
         rewardXP(player, Skills.THIEVING, 1500.0)
-        addItemOrDrop(player, Items.COINS_995, 2000)
+        platform.market.CoinFlow.pay(player, "quests", 2000)
 
         // academy: the sewer valves are saved now, so they go on completion; which quest arc you chose affects the quest journal and post-quest dialogue.
         removeAttributes(player, attrSewer1R, attrSewer2R, attrSewer3L, attrSewer4R, attrSewer5R)

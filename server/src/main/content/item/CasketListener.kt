@@ -34,6 +34,7 @@ class CasketListener : InteractionListener {
 				var finalLoot : ArrayList<Item> = loot.roll()
 				while (content.activity.courtcases.CourtCases.refuse(player, finalLoot[0].id)) finalLoot = loot.roll() // academy: a summons only to one who can take a case
 				finalLoot.forEach { player.inventory.add(it) }
+				platform.market.CoinFlow.loot(player, "chests", finalLoot)
 				player.dialogueInterpreter.sendItemMessage(finalLoot[0],
 					"You open the casket. Inside you find " +
 							(if (finalLoot[0].amount > 1) "some" else if (StringUtils.isPlusN(finalLoot[0].name)) "an" else "a") +

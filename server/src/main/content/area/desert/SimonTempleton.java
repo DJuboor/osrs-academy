@@ -112,7 +112,7 @@ public final class SimonTempleton extends DialoguePlugin {
                     case 1:
                         int pyramidTopsInInv = amountInInventory(player, Items.PYRAMID_TOP_6970);
                         if (removeItem(player, new Item(Items.PYRAMID_TOP_6970, pyramidTopsInInv), Container.INVENTORY)) {
-                            addItem(player, Items.COINS_995, goldReward * pyramidTopsInInv, Container.INVENTORY);
+                            if (addItem(player, Items.COINS_995, goldReward * pyramidTopsInInv, Container.INVENTORY)) platform.market.CoinFlow.into(player, "npc_trades", goldReward * pyramidTopsInInv);
                         }
                         end();
                         break;
@@ -147,15 +147,15 @@ public final class SimonTempleton extends DialoguePlugin {
                             switch(player.getInventory().getId(j)){
                                 case 9032:
                                     player.getInventory().remove(new Item(9032),j,true);
-                                    player.getInventory().add(new Item(995, 75));
+                                    if (player.getInventory().add(new Item(995, 75))) platform.market.CoinFlow.into(player, "npc_trades", 75);
                                     break;
                                 case 9036:
                                     player.getInventory().remove(new Item(9036),j,true);
-                                    player.getInventory().add(new Item(995, 100));
+                                    if (player.getInventory().add(new Item(995, 100))) platform.market.CoinFlow.into(player, "npc_trades", 100);
                                     break;
                                 case 9026:
                                     player.getInventory().remove(new Item(9026),j,true);
-                                    player.getInventory().add(new Item(995, 50));
+                                    if (player.getInventory().add(new Item(995, 50))) platform.market.CoinFlow.into(player, "npc_trades", 50);
                                     break;
                             }
                         }
@@ -167,15 +167,15 @@ public final class SimonTempleton extends DialoguePlugin {
                             switch(player.getInventory().getId(j)){
                                 case 9042:
                                     player.getInventory().remove(new Item(9042),j,true);
-                                    player.getInventory().add(new Item(995, 150));
+                                    if (player.getInventory().add(new Item(995, 150))) platform.market.CoinFlow.into(player, "npc_trades", 150);
                                     break;
                                 case 9030:
                                     player.getInventory().remove(new Item(9030),j,true);
-                                    player.getInventory().add(new Item(995, 175));
+                                    if (player.getInventory().add(new Item(995, 175))) platform.market.CoinFlow.into(player, "npc_trades", 175);
                                     break;
                                 case 9038:
                                     player.getInventory().remove(new Item(9038),j,true);
-                                    player.getInventory().add(new Item(995, 200));
+                                    if (player.getInventory().add(new Item(995, 200))) platform.market.CoinFlow.into(player, "npc_trades", 200);
                                     break;
                             }
                         }
@@ -187,15 +187,15 @@ public final class SimonTempleton extends DialoguePlugin {
                             switch(player.getInventory().getId(j)){
                                 case 9040:
                                     player.getInventory().remove(new Item(9040),j,true);
-                                    player.getInventory().add(new Item(995, 750));
+                                    if (player.getInventory().add(new Item(995, 750))) platform.market.CoinFlow.into(player, "npc_trades", 750);
                                     break;
                                 case 9028:
                                     player.getInventory().remove(new Item(9028),j,true);
-                                    player.getInventory().add(new Item(995, 1000));
+                                    if (player.getInventory().add(new Item(995, 1000))) platform.market.CoinFlow.into(player, "npc_trades", 1000);
                                     break;
                                 case 9034:
                                     player.getInventory().remove(new Item(9034),j,true);
-                                    player.getInventory().add(new Item(995, 1250));
+                                    if (player.getInventory().add(new Item(995, 1250))) platform.market.CoinFlow.into(player, "npc_trades", 1250);
                                     break;
                             }
                         }
@@ -207,39 +207,39 @@ public final class SimonTempleton extends DialoguePlugin {
                             switch(player.getInventory().getId(j)){
                                 case 9040:
                                     player.getInventory().remove(new Item(9040),j,true);
-                                    player.getInventory().add(new Item(995, 750));
+                                    if (player.getInventory().add(new Item(995, 750))) platform.market.CoinFlow.into(player, "npc_trades", 750);
                                     break;
                                 case 9028:
                                     player.getInventory().remove(new Item(9028),j,true);
-                                    player.getInventory().add(new Item(995, 1000));
+                                    if (player.getInventory().add(new Item(995, 1000))) platform.market.CoinFlow.into(player, "npc_trades", 1000);
                                     break;
                                 case 9034:
                                     player.getInventory().remove(new Item(9034),j,true);
-                                    player.getInventory().add(new Item(995, 1250));
+                                    if (player.getInventory().add(new Item(995, 1250))) platform.market.CoinFlow.into(player, "npc_trades", 1250);
                                     break;
                                 case 9042:
                                     player.getInventory().remove(new Item(9042),j,true);
-                                    player.getInventory().add(new Item(995, 150));
+                                    if (player.getInventory().add(new Item(995, 150))) platform.market.CoinFlow.into(player, "npc_trades", 150);
                                     break;
                                 case 9030:
                                     player.getInventory().remove(new Item(9030),j,true);
-                                    player.getInventory().add(new Item(995, 175));
+                                    if (player.getInventory().add(new Item(995, 175))) platform.market.CoinFlow.into(player, "npc_trades", 175);
                                     break;
                                 case 9038:
                                     player.getInventory().remove(new Item(9038),j,true);
-                                    player.getInventory().add(new Item(995, 200));
+                                    if (player.getInventory().add(new Item(995, 200))) platform.market.CoinFlow.into(player, "npc_trades", 200);
                                     break;
                                 case 9032:
                                     player.getInventory().remove(new Item(9032),j,true);
-                                    player.getInventory().add(new Item(995, 75));
+                                    if (player.getInventory().add(new Item(995, 75))) platform.market.CoinFlow.into(player, "npc_trades", 75);
                                     break;
                                 case 9036:
                                     player.getInventory().remove(new Item(9036),j,true);
-                                    player.getInventory().add(new Item(995, 100));
+                                    if (player.getInventory().add(new Item(995, 100))) platform.market.CoinFlow.into(player, "npc_trades", 100);
                                     break;
                                 case 9026:
                                     player.getInventory().remove(new Item(9026),j,true);
-                                    player.getInventory().add(new Item(995, 50));
+                                    if (player.getInventory().add(new Item(995, 50))) platform.market.CoinFlow.into(player, "npc_trades", 50);
                                     break;
                             }
                         }

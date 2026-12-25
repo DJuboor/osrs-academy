@@ -109,7 +109,7 @@ object RatPits {
             Match(pit, stake, Side(player, cat, tactic), Side(other.player, fighter(other.player, pit)!!, other.careful)).start()
             return
         }
-        if (other != null && other.player == player) { addItemOrDrop(player, Items.COINS_995, other.stake); waiting.remove(pit) }
+        if (other != null && other.player == player) { platform.market.CoinFlow.pay(player, "activities", other.stake); waiting.remove(pit) }
         if (other == null && RandomFunction.random(2) == 0) {
             // a second owner may answer: the gambler holds the stake a moment
             val mine = Waiting(player, stake, tactic)
@@ -125,7 +125,7 @@ object RatPits {
     }
 
     private fun houseMatch(player: Player, pit: Pit, stake: Int, tactic: Int) {
-        val cat = fighter(player, pit) ?: run { addItemOrDrop(player, Items.COINS_995, stake); return }
+        val cat = fighter(player, pit) ?: run { platform.market.CoinFlow.pay(player, "activities", stake); return }
         sendMessage(player, "The gambler puts his own cat up against yours.")
         // the gambler's cat is of the same kind and fights the same way, so a bet against the house is even: with tactics drawn at
         // random, a cat always told to go berserk won about 14% more than it was bet
@@ -234,8 +234,8 @@ object RatPits {
                 side.pet?.isInvisible = false
                 val p = side.player ?: continue
                 when {
-                    winner == null -> { addItemOrDrop(p, Items.COINS_995, stake); sendMessage(p, "Both cats have killed the same number of rats. The match is a draw.") }
-                    winner == side -> { addItemOrDrop(p, Items.COINS_995, stake * 2); sendMessage(p, "Your cat wins the fight! You win ${stake * 2} coins.") }
+                    winner == null -> { platform.market.CoinFlow.pay(p, "activities", stake); sendMessage(p, "Both cats have killed the same number of rats. The match is a draw.") }
+                    winner == side -> { platform.market.CoinFlow.pay(p, "activities", stake * 2); sendMessage(p, "Your cat wins the fight! You win ${stake * 2} coins.") }
                     else -> sendMessage(p, "Your cat loses the fight.")
                 }
                 val pet = side.pet ?: continue

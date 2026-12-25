@@ -35,6 +35,7 @@ object Moneybag {
         val n = minOf(amount, amountInInventory(player, Items.COINS_995), MAX - coins(player)) / 100 * 100
         if (n <= 0 || !removeItem(player, Item(Items.COINS_995, n))) return 0
         setAttribute(player, COINS, coins(player) + n)
+        platform.live.EconomyWatch.passed(player, Items.COINS_995, -n.toLong())
         return n
     }
 
@@ -42,6 +43,7 @@ object Moneybag {
         val n = minOf(amount, coins(player))
         if (n <= 0 || !addItem(player, Items.COINS_995, n)) return 0
         setAttribute(player, COINS, coins(player) - n)
+        platform.live.EconomyWatch.passed(player, Items.COINS_995, n.toLong())
         return n
     }
 
@@ -55,6 +57,7 @@ object Moneybag {
         if (coins(player) >= wage) {
             setAttribute(player, COINS, coins(player) - wage)
             platform.market.CoinFlow.outOf(player, "servants", wage.toLong())
+            platform.live.EconomyWatch.passed(player, Items.COINS_995, wage.toLong()) // out of the bag to be paid
             servant.uses = 0
             sendMessage(player, "Your servant takes $wage coins from the money bag as wages.")
             return true

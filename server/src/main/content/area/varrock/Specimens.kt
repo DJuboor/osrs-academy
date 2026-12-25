@@ -116,7 +116,7 @@ object Specimens {
                 setVarbit(p, Kudos.VB_NECKLACE, 1, true)
             }
             Items.JEWELLERY_11177 -> a(player, npc, MuseumData.FINDS["piece of Jewellery"]!![0]).filter { it !is Box } +
-                Act { p -> if (removeItem(p, Items.JEWELLERY_11177)) addItemOrDrop(p, Items.COINS_995, 5) } +
+                Act { p -> if (removeItem(p, Items.JEWELLERY_11177)) platform.market.CoinFlow.pay(p, "npc_trades", 5) } +
                 Box("The archaeologist gives you 5 coins... must have been worth a lot in his day!")
             Items.ARROWHEADS_11176 -> a(player, npc, MuseumData.FINDS["Arrowheads"]!![0])
             Items.OLD_CHIPPED_VASE_11183 -> a(player, npc, MuseumData.FINDS["Old chipped vase"]!![0])

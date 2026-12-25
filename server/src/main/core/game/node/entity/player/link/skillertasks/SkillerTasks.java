@@ -20,16 +20,16 @@ public class SkillerTasks {
 		if (taskAmount == 0) {
 			if (player.getSkillTasks().getCurrentTask().getDifficulty() == Difficulty.NOVICE) {
 				player.getGlobalData().setTaskPoints(player.getGlobalData().getTaskPoints() + 1);
-				player.getInventory().add(new Item(995, 10000));
+				if (player.getInventory().add(new Item(995, 10000))) platform.market.CoinFlow.into(player, "activities", 10000);
 			} else if (player.getSkillTasks().getCurrentTask().getDifficulty() == Difficulty.INTERMEDIATE) {
 				player.getGlobalData().setTaskPoints(player.getGlobalData().getTaskPoints() + 3);
-				player.getInventory().add(new Item(995, 30000));
+				if (player.getInventory().add(new Item(995, 30000))) platform.market.CoinFlow.into(player, "activities", 30000);
 			} else if (player.getSkillTasks().getCurrentTask().getDifficulty() ==Difficulty.ADVANCED) {
 				player.getGlobalData().setTaskPoints(player.getGlobalData().getTaskPoints() + 7);
-				player.getInventory().add(new Item(995, 70000));
+				if (player.getInventory().add(new Item(995, 70000))) platform.market.CoinFlow.into(player, "activities", 70000);
 			} else if (player.getSkillTasks().getCurrentTask().getDifficulty() ==Difficulty.ELITE) {
 				player.getGlobalData().setTaskPoints(player.getGlobalData().getTaskPoints() + 10);
-				player.getInventory().add(new Item(995, 100000));
+				if (player.getInventory().add(new Item(995, 100000))) platform.market.CoinFlow.into(player, "activities", 100000);
 			}
 			player.getSkillTasks().setCurrentTask(null);
 			player.sendMessage("<col=00FFFF>Your task has been completed! Return to Jack for another assignment!</col>");

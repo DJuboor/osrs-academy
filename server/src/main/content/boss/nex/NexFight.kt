@@ -575,7 +575,8 @@ object NexLoot {
                 got += Item(NexIds.NEXLING_ITEM)
                 sendMessage(p, "<col=ef1020>You have a funny feeling like you're being followed.</col>")
             }
-            content.system.CollectionLog.obtain(p, got)
+            content.system.CollectionLog.obtain(p, got, true)
+            got.forEach { if (it.id == 995) platform.market.CoinFlow.into(p, "drops", it.amount.toLong()) }
             for (item in got) produceGroundItem(p, item.id, item.amount, n.location)
         }
     }

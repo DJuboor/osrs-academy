@@ -163,7 +163,7 @@ class Regicide : Quest(Quests.REGICIDE, 104, 103, 3, VARP, 0, 1, VARP_COMPLETE) 
         drawReward(player, "Access to Tirannwn, Arandar and Port Tyras", ln++)
         drawReward(player, "The dragon halberd from Tyras Camp", ln++)
         rewardXP(player, Skills.AGILITY, 13750.0)
-        addItemOrDrop(player, Items.COINS_995, 15000)
+        platform.market.CoinFlow.pay(player, "quests", 15000)
     }
 
     override fun hasRequirements(player: Player) = canStart(player)

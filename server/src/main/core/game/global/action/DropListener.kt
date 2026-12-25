@@ -68,6 +68,7 @@ class DropListener : InteractionListener {
                     val droppedItem = item.dropItem
                     if (droppedItem.id == Items.COINS_995) playAudio(player, DROP_COINS_SOUND) else playAudio(player, DROP_ITEM_SOUND)
                     val ground = GroundItem(droppedItem, player.location, player)
+                    ground.belongings = true; platform.live.EconomyWatch.passed(player, ground.id, -ground.amount.toLong()) // academy: the staff's Economy tab
                     content.minigame.dungeoneering.Dungeon.dropping(player, ground) // academy: a Daemonheim floor's drop is the party's at once
                     GroundItemManager.create(ground)
                     content.skill.slayer.GearTiers.dropped(player, droppedItem.id) // academy: a dropped container: what it holds falls out in a PvP zone, and a death within a minute drops it

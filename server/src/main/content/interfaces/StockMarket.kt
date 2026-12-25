@@ -346,6 +346,7 @@ class StockMarket : InterfaceListener {
                 return OfferConfirmResult.OfferPlacementError
             }
         }
+        platform.live.EconomyWatch.collected(player, if (offer.sell) offer.itemID else 995, if (offer.sell) -offer.amount.toLong() else -(offer.amount.toLong() * offer.offeredValue)) // academy: the staff's Economy tab
         playAudio(player, Sounds.GE_PLACE_ITEM_4043)
         offer.visualize(player)
         toMainInterface(player)
@@ -481,6 +482,7 @@ class StockMarket : InterfaceListener {
                 }
             }
 
+            platform.live.EconomyWatch.collected(player, item.id, item.amount.toLong()) // academy: the staff's Economy tab
             offer.withdraw[index] = null
             if (!offer.isActive && offer.withdraw[0] == null && offer.withdraw[1] == null)
             {

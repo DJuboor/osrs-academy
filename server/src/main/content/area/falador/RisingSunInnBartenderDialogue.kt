@@ -146,7 +146,7 @@ class RisingSunInnBartenderDialogue(player: Player? = null) : DialoguePlugin(pla
         val notedGlassAmount = amountInInventory(player, Items.BEER_GLASS_1920)
 
         if (removeItem(player, Item(Items.BEER_GLASS_1919, regularGlassAmount))) {
-            addItem(player, Items.COINS_995, regularGlassAmount * 2)
+            if (addItem(player, Items.COINS_995, regularGlassAmount * 2)) platform.market.CoinFlow.into(player, "npc_trades", regularGlassAmount * 2L)
         }
 
         if (removeItem(player, Item(Items.BEER_GLASS_1920, notedGlassAmount))) {

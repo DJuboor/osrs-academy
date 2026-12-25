@@ -64,7 +64,7 @@ class TreeGuardDialogue(private val from: String? = null) : DialogueLabeller() {
         }
         label("ok") {
             npc(ChatAnim.HAPPY, "Gosh, that's very kind of you! Here, have a few coins for your trouble...")
-            exec { player, _ -> if (removeItem(player, Items.STEW_2003)) addItemOrDrop(player, Items.COINS_995, TreeGuard.TIP) }
+            exec { player, _ -> if (removeItem(player, Items.STEW_2003)) platform.market.CoinFlow.pay(player, "npc_trades", TreeGuard.TIP) }
         }
         label("keep") {
             npc("Fair enough. But if you change your mind, I'll probably still be here.")

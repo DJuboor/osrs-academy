@@ -115,7 +115,7 @@ class SheepShearer : Quest(Quests.SHEEP_SHEARER, 28, 27, 1, 179, 0, 20, 21) {
         drawReward(player, "150 Crafting XP", ln++)
         drawReward(player, "60 coins", ln++)
         rewardXP(player, Skills.CRAFTING, 150.0)
-        addItemOrDrop(player, Items.COINS_995, 60)
+        platform.market.CoinFlow.pay(player, "quests", 60)
         removeAttribute(player, ATTR_NUM_BALLS_OF_WOOL_DELIVERED)
         removeAttribute(player, ATTR_IS_PENGUIN_SHEEP_SHEARED)
     }

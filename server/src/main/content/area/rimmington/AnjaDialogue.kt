@@ -58,7 +58,7 @@ class AnjaDialogue(player: Player? = null) : DialoguePlugin(player) {
             23 -> playerl(FacialExpression.ASKING, "Pwetty pleathe wiv thugar on top!").also { stage++ }
             24 -> {
                 npcl(FacialExpression.NEUTRAL, "Oh, alright. Here you go.")
-                addItemOrDrop(player, Items.COINS_995, RandomFunction.random(1, 3))
+                platform.market.CoinFlow.pay(player, "npc_trades", RandomFunction.random(1, 3))
                 stage = END_DIALOGUE
             }
 

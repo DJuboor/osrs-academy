@@ -207,7 +207,7 @@ public class RomilyWeaklaxDialogue extends DialoguePlugin {
                     player.setAttribute("/save:" + keyAmt, deficit);
                 }
                 if (player.getInventory().remove(new Item(pieId, piesInInventory))) {
-                    player.getInventory().add(new Item(995, pieReward.reward * piesInInventory));
+                    if (player.getInventory().add(new Item(995, pieReward.reward * piesInInventory))) platform.market.CoinFlow.into(player, "npc_trades", pieReward.reward * piesInInventory);
                 }
                 stage = 999;
                 break;

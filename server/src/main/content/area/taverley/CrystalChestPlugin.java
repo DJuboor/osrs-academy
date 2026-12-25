@@ -75,6 +75,7 @@ public final class CrystalChestPlugin extends UseWithHandler {
 		}
 		if (player.getInventory().remove(KEY)) {
 			Reward reward = Reward.getReward(player);
+			platform.market.CoinFlow.loot(player, "chests", java.util.Arrays.asList(reward.getItems())); // academy: coins into the people
 			for (Item i : reward.getItems()) {
 				player.getInventory().add(i, player);
 			}

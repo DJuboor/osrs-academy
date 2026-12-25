@@ -267,7 +267,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, 131, 130, 4, VARP, 0, 1, VARP_COMPLE
         drawReward(player, "5,000 coins", ln++)
         drawReward(player, "The Watchtower Teleport spell", ln++)
         rewardXP(player, Skills.MAGIC, 15250.0)
-        addItemOrDrop(player, Items.COINS_995, 5000)
+        platform.market.CoinFlow.pay(player, "quests", 5000)
         addItemOrDrop(player, Items.SPELL_SCROLL_2396)
     }
 
