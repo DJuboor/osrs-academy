@@ -503,11 +503,13 @@ def test_a_domain_puts_the_http_surfaces_behind_tls(tmp_path):
     # and the proxy serves the website, the wiki and, of each world, what a player's client and AI ask of it
     sites = config.caddyfile(c)
     assert "tls" in config.services_env(c)["COMPOSE_PROFILES"]
-    # with its admin API off (a program on the host could rewrite the sites through it), and the wiki's safety headers
-    assert sites.startswith("{\n\tadmin off\n}\n\n") and sites.count("admin") == 1
+    # with its admin API on no port (a program on the host could rewrite the sites through it) but a socket in its own
+    # container, for the reload of a changed Caddyfile; and the wiki's safety headers
+    head = "{\n\tadmin unix//run/caddy-admin.sock\n\tpersist_config off\n}\n\n"
+    assert sites.startswith(head) and sites.count("admin") == 2
     wiki = sites.split("wiki.example.org {\n", 1)[1].split("\n}\n", 1)[0]
     assert all(f"\theader {h}\n" in wiki for h in ("X-Content-Type-Options nosniff", "X-Frame-Options DENY", "Referrer-Policy same-origin"))
-    web = sites.removeprefix("{\n\tadmin off\n}\n\n").split("wiki.example.org {")[0]
+    web = sites.removeprefix(head).split("wiki.example.org {")[0]
     assert web.startswith("example.org, www.example.org {\n") and "\thandle {\n\t\treverse_proxy 127.0.0.1:7850\n\t}\n}\n" in web
     # with the client's files and the released models' from its own disk: only those, by name, no folder listed, and a
     # request for anything else there never reaches a file
@@ -1214,7 +1216,8 @@ def test_the_browser_client_is_served_only_where_web_play_is_on(tmp_path):
     first = sites.split("w6.play.example.org, play.example.org {")[1].split("w5.play.example.org {")[0]
     assert "\t\thost play.example.org\n" in first and "handle @play {" in first and "/mcp" in first  # not on the website; the world's own routes stay
     w5 = sites.split("w5.play.example.org {")[1]
-    assert "reverse_proxy 127.0.0.1:53599\n" in w5 and "header Origin https://play.example.org\n" in w5 and "PUT" in w5
+    # (a game connection outlives every reload of the proxy: without the delay each one ends them all)
+    assert "reverse_proxy 127.0.0.1:53599 {\n\t\t\tstream_close_delay 30d\n" in w5 and "header Origin https://play.example.org\n" in w5 and "PUT" in w5
     assert "respond @operator 403" in w5 and "X-Academy-Token" not in w5.split("Access-Control-Allow-Headers")[1].split("\n")[0]
     # and the website links it, and has no word of it where it is off
     assert (config.web_config(on)["links"]["play"], config.web_config(off)["links"]["play"]) == ("https://play.example.org/", "")
