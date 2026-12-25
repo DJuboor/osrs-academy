@@ -178,16 +178,6 @@ export class Players {
         return own;
     }
 
-    /** A spot effect's sequence and how long it plays (ms), for the renderer to start and end it. */
-    spotPlay(id: number): { seq: number; ms: number } {
-        const seqId = this.spots.load(id).sequenceId;
-        const seq = seqId >= 0 ? this.mv.seqTypeLoader.load(seqId) : undefined;
-        if (!seq?.frameIds?.length) return { seq: -1, ms: 600 };
-        let ms = 0;
-        for (let i = 0; i < seq.frameIds.length; i++) ms += Math.max(1, seq.getFrameLength(this.mv.seqFrameLoader, i)) * CLIENT_TICK_MS;
-        return { seq: seqId, ms };
-    }
-
     /** A spot effect's model, lit as the client lights them (rt4 SpotAnimType.constructModel's cached model): posed
      *  first, then placed (placeSpot). */
     private spot(look: Look): Model | undefined {
