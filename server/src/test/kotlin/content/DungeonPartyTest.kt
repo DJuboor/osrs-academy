@@ -5,6 +5,7 @@ import TestUtils
 import com.moandjiezana.toml.Toml
 import content.minigame.dungeoneering.BindSetup
 import content.minigame.dungeoneering.Binds
+import content.minigame.dungeoneering.ComplexitySelect
 import content.minigame.dungeoneering.Dg
 import content.minigame.dungeoneering.Dungeon
 import content.minigame.dungeoneering.DungeonListeners
@@ -252,6 +253,70 @@ class DungeonPartyTest {
             assertEquals((1..8).toList(), byLevel.shown { FloorSelect.bar(1, it) }); assertEquals(80, at[marker(1)]) // level 15: floor 8
             assertEquals((1..8).toList(), byLevel.shown { FloorSelect.tick(0, it) }, "the ticks are still the floors cleared")
         }
+    }
+
+    private fun gem(c: Int) = ComplexitySelect.FIRST + 5 * (c - 1)
+    private fun number(c: Int) = gem(c) + 4
+
+    /** What [p] is sent by [act]: each text by its component of [iface], and each component of it hidden or shown. */
+    private fun sent(p: Player, iface: Int, act: () -> Unit): Pair<Map<Int, String>, Map<Int, Boolean>> {
+        val session = p.details.session as MockSession
+        core.net.packet.PacketWriteQueue.flush(); session.clear()
+        act()
+        core.net.packet.PacketWriteQueue.flush()
+        fun int(b: ByteArray, at: Int, order: IntArray) = order.fold(0) { v, i -> v shl 8 or (b[at + i].toInt() and 0xff) }
+        val texts = session.receivedPackets.filter { it.opcode == 171 }.mapNotNull { k ->
+            val end = k.payload.drop(4).indexOf(0.toByte()) + 4
+            val hash = int(k.payload, 0, intArrayOf(1, 0, 3, 2))
+            if (hash ushr 16 != iface) null else (hash and 0xffff) to String(k.payload, 4, end - 4, Charsets.ISO_8859_1)
+        }.toMap()
+        val hidden = session.receivedPackets.filter { it.opcode == 21 }.map { int(it.payload, 3, intArrayOf(3, 2, 1, 0)) to (-it.payload[0] == 1) }
+            .filter { it.first ushr 16 == iface }.associate { (it.first and 0xffff) to it.second }
+        return texts to hidden
+    }
+
+    /** A leader of complexity 3 whose friend has opened only 1: 2 and up are grey without their button, with the friend named. */
+    @Test fun a_complexity_the_party_cannot_play_is_grey_says_who_and_takes_no_click() {
+        val leader = dungeoneer("cx-a"); val friend = dungeoneer("cx-b")
+        Dungeoneering.save(leader, DungeonProgress(complexity = 3))
+        val g = Parties.form(leader)!!
+        val (alone, _) = sent(leader, ComplexitySelect.IFACE) { ComplexitySelect.open(leader) }
+        assertEquals(listOf("1", "2", "3", "<col=9f9f9f>4</col>"), (1..4).map { alone[number(it)] })
+        Parties.invite(leader, friend); Parties.accept(friend, g)
+        val (texts, hidden) = sent(leader, ComplexitySelect.IFACE) { ComplexitySelect.open(leader) }
+        assertEquals("1", texts[number(1)])
+        for (c in 2..6) assertEquals("<col=9f9f9f>$c</col>", texts[number(c)])
+        assertEquals((2..6).toList(), (1..6).filter { hidden[gem(it)] == true }, "no button to press on the grey ones")
+        assertTrue(friend.username in texts[25].orEmpty(), "who it is shut to: ${texts[25]}")
+        ComplexitySelect.click(leader, gem(3)); ComplexitySelect.click(leader, ComplexitySelect.CONFIRM)
+        assertEquals(1, Parties.floorAndComplexity(leader).second)
+    }
+
+    @Test fun a_floor_past_the_partys_deepest_takes_no_click() {
+        val (leader, _) = twoOfDifferentProgress("deep")
+        FloorSelect.open(leader)
+        FloorSelect.click(leader, FloorSelect.FIRST_ROW + 1) // floor 2
+        FloorSelect.click(leader, FloorSelect.FIRST_ROW + 8) // floor 9, which the leader alone has open
+        FloorSelect.click(leader, FloorSelect.CONFIRM)
+        assertEquals(2, Parties.floorAndComplexity(leader).first)
+    }
+
+    /** The leader chose complexity 3, then one who has only opened 1 joined: the leader is asked before the party goes down at 1. */
+    @Test fun the_leader_is_asked_before_a_choice_is_lowered_for_a_member() {
+        val leader = dungeoneer("low-a"); val friend = dungeoneer("low-b")
+        Dungeoneering.save(leader, DungeonProgress(complexity = 3))
+        val g = Parties.form(leader)!!
+        assertNull(Parties.choose(leader, complexity = 3))
+        Parties.invite(leader, friend); Parties.accept(friend, g)
+        fun asked(): String { Dungeoneering.climbDown(leader); return sent(leader, 228) { leader.dialogueInterpreter.handle(0, 0) }.first.values.joinToString() }
+        assertTrue("complexity 1?" in asked())
+        leader.dialogueInterpreter.handle(0, 3) // No
+        TestUtils.advanceTicks(2, false)
+        assertNull(Dungeon.of(leader))
+        asked(); leader.dialogueInterpreter.handle(0, 2) // Yes, and on to the size
+        leader.dialogueInterpreter.handle(0, 2); leader.dialogueInterpreter.handle(0, 3)
+        TestUtils.advanceTicks(2, false)
+        assertEquals(1, Dungeon.of(leader)?.settings?.complexity)
     }
 
     @Test fun only_the_leader_takes_the_party_down() {
