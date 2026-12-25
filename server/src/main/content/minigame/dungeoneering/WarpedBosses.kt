@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import content.minigame.dungeoneering.Summoning.Family
 import content.skill.prayer.AncientCurses
 import content.skill.summoning.Familiar
 import core.api.*
@@ -14,6 +15,7 @@ import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
+import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
@@ -383,24 +385,56 @@ class Blink(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Warped Gulega (wiki): a tentacle from the ground (melee), a glowing ball (magic) and a brown bolt (ranged), each
- * stopped whole by its protection prayer, its swing short of warning; and it smashes its arm down, four tentacles
- * closing in on the player it faces, who is left with one life point unless he runs. Players' damage to it is halved;
- * Gorajo familiars' isn't. The fan server's: the tentacles close at two tiles, one, then none, a tick between, landing
- * a tick after; one swing in four. Ours: one target a swing (theirs hit all); the tentacles every 14 to 22 ticks it
- * fights. Which swing is which is the fan server's: magic 15007 with shot 2880, ranged 15001 with 2882 to 2884.
+ * Warped Gulega, as the game had it from 28 November 2011 ("the warped gulega's special attack now takes slightly longer
+ * before it hits the player") to 2012: the wiki's revisions of those years, Tip.It (2010-11), RSBandB (2011-10), RuneHQ, a
+ * live-game bot of 2011 to 2013 and Jagex's files of 2010, 2011 and 2013.
+ *
+ * It reaches its whole room and stays where it is while it fights ("it doesn't move much"), an attack every five ticks
+ * (Jagex's npc parameter 14), each at everyone there, their familiars too ("as if they were players"): its arms strike the
+ * floor and a pair of tentacles comes up under each (melee, without warning), a yellow orb (magic) or a brown bolt (ranged),
+ * with time to change prayers for those two; each prayer stops its own whole. Or its arms strike the floor for the special, at
+ * whom it faces: four pairs of tentacles come up two tiles off at the corners, go down, four more one tile off, and one pair on
+ * the spot. Whoever stands there still, whatever they pray, is left with one life point; a step away is enough. Vengeance answers it.
+ * Players' damage to it is halved; familiars', Vengeance's (700 or more back from the special in 2011-10) and poison's isn't.
+ *
+ * When each pair shows is 634's effect 2878: 42 cycles under the floor and gone by 102, so with two ticks between them one comes
+ * up as the last goes down; it is of a piece with the strike in 15004, at 30 cycles, as is 2877, the floor breaking up about it
+ * then (the bot's author saw 2877 on it). The fan server's: one attack in four each, the two ticks, six from the strike to the
+ * hit, seven to the next attack, three to the orb's and the bolt's hits, and which of 15001 and 15007 is which. Ours: that the
+ * melee misses who is off their tile a tick on, that it turns to anyone at random for the special, and 2877 at both strikes.
  */
 class WarpedGulega(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(15004), null, Bosses.gfx(2878)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(15007), null, Bosses.gfx(2881), Bosses.shot(2880)),
-        SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(15001), Bosses.gfx(2882), Bosses.gfx(2884), Bosses.shot(2883)),
-    )
-    /** Where the tentacles close, and the tick they began. */
+    enum class Move { MELEE, MAGIC, RANGED, SPECIAL }
+    /** How often it has done each. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    /** Its highest hit, in any style. */
+    val most = MOST[OccultBosses.step(npc.id, FIRST)]
+    /** Where the tentacles are closing in. */
     var trap: Location? = null; private set
-    private var trapTick = 0
     /** Who its tentacles caught (the Daemonheim task "Gulega-d to Rest" is its kill solo without). */
     private val caught = HashSet<Player>()
+    private val greeted = HashSet<Player>()
+    /** Whom it turns to next. */
+    private var mark: Player? = null
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    override val handler = object : MultiSwingHandler(SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(15007))) {
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (dungeon.map.roomAt(victim.location) == npc.room) isAttackable(entity, victim) else InteractionType.NO_INTERACT
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            npc.properties.combatPulse.setNextAttack(start(Move.values().random(), victim as? Player))
+            npc.properties.combatPulse.setCombatFlags(victim)
+            return -1 // in a swing's place
+        }
+    }
+
+    override fun spawned() {
+        // a monster's five tiles, from every side of it: they count from its south-west corner
+        npc.aggressiveHandler?.radius = 5 + npc.size() - 1
+    }
 
     override fun hit(state: BattleState) {
         if (state.attacker is Familiar) return
@@ -412,35 +446,140 @@ class WarpedGulega(npc: DungeonMonster) : BossFight(npc) {
     }
 
     override fun tick(): Boolean {
-        trap?.let { c ->
-            when (getWorldTicks() - trapTick) {
-                1 -> ring(c, 2); 3 -> ring(c, 1); 5 -> sendGraphics(Bosses.gfx(2878), c)
-                6 -> {
-                    for (p in party()) if (p.location == c) {
-                        caught += p
-                        if (p.skills.lifepoints > 1) p.impactHandler.manualHit(npc, p.skills.lifepoints - 1, HitsplatType.NORMAL)
-                    }
-                    trap = null
-                }
-            }
-        }
-        if (trap == null && specialDue(14..22)) target()?.let { tentacles(it) }
+        val now = getWorldTicks()
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts)
+        acts.forEach { it.second() }
+        greet()
+        // its fight turns it only to the one it is at
+        mark?.let { if (it in party() && target() != null && target() !== it) npc.properties.combatPulse.attack(it) }
+        mark = null
         return false
     }
 
+    /** The Gorajo know it: each fighter's familiar has a word as it first meets it. */
+    private fun greet() {
+        for (p in party()) {
+            if (p in greeted) continue
+            val f = p.familiarManager.familiar ?: continue
+            val line = LINES[DgFamiliars.of(p)?.first] ?: continue
+            if (dungeon.map.roomAt(f.location) != npc.room) continue
+            greeted += p
+            f.sendChat(line)
+        }
+    }
+
+    /** Everyone in its room, the party's familiars too. */
+    private fun everyone(): List<Entity> = party().flatMap { p -> listOfNotNull(p, p.familiarManager.familiar) }.filter(::here)
+    private fun here(e: Entity) = e.isActive && e.skills.lifepoints > 0 && dungeon.map.roomAt(e.location) == npc.room
+
+    /** Begins [move], the special at [facing]; the ticks to its next attack. */
+    fun start(move: Move, facing: Player?): Int {
+        done.merge(move, 1, Int::plus)
+        // every attack animation of Jagex's roars, with recordings our client can't play: a stand-in's (MonsterSounds)
+        MonsterSounds.audio(npc.name, 0)?.let { playGlobalAudio(npc.location, it.id) }
+        when (move) {
+            Move.MELEE -> {
+                slam()
+                val tiles = everyone().associateWith { it.location }
+                tiles.values.distinct().forEach { sendGraphics(Bosses.gfx(2878), it) }
+                after(1) {
+                    for ((e, l) in tiles) if (here(e) && e.location == l) {
+                        val hit = blow(e, CombatStyle.MELEE)
+                        after(1) { if (here(e)) land(e, hit, CombatStyle.MELEE) }
+                    }
+                }
+            }
+            Move.MAGIC -> { act(15007); shoot(2880, 150, 75, 2881, CombatStyle.MAGIC) }
+            Move.RANGED -> { act(15001); npc.graphics(Bosses.gfx(2882)); shoot(2883, 75, 25, 2884, CombatStyle.RANGE) }
+            Move.SPECIAL -> {
+                tentacles((party().randomOrNull() ?: facing) ?: return npc.properties.attackSpeed)
+                return REST
+            }
+        }
+        return npc.properties.attackSpeed
+    }
+
+    /** 634's animation [id], that its blocks do not cut short. */
+    private fun act(id: Int) = npc.animator.forceAnimation(Animation(Dg.seq(id), Animator.Priority.HIGH))
+    private fun slam() { act(15004); npc.graphics(Bosses.gfx(2877)) }
+
+    /** Shot [id] at everyone, from height [from] to [to], bursting in [burst] as it lands: a prayer raised by then counts. */
+    private fun shoot(id: Int, from: Int, to: Int, burst: Int, style: CombatStyle) {
+        for (e in everyone()) {
+            Projectile.create(npc, e, Dg.spot(id), from, to, 30, FLIES * 30 - 5, 5).send()
+            after(FLIES) {
+                if (!here(e)) return@after
+                e.graphics(Bosses.gfx(burst))
+                land(e, blow(e, style), style)
+            }
+        }
+    }
+
+    /** What an attack of [style] does to [e], none through its prayer. */
+    private fun blow(e: Entity, style: CombatStyle): Int {
+        val hit = if (style.swingHandler.isAccurateImpact(npc, e, style)) CombatSwingHandler.rollHit(most) else 0
+        if (e !is Player || !e.hasProtectionPrayer(style)) return hit
+        AncientCurses.deflect(e, npc, style, hit)
+        return 0
+    }
+
+    /** A hit of its lands on [e], one that Vengeance and a ring of recoil answer. */
+    private fun land(e: Entity, hit: Int, style: CombatStyle) {
+        val state = BattleState(npc, e).also { it.style = style; it.estimatedHit = hit }
+        animate(e, e.properties.defenceAnimation)
+        e.impactHandler.handleImpact(npc, hit, style, state)
+        e.onImpact(npc, state)
+    }
+
+    /** Its arms strike the floor: the tentacles close in on where [p] stands. */
+    fun tentacles(p: Player) {
+        mark = p
+        slam()
+        val c = p.location
+        trap = c
+        ring(c, 2)
+        after(CLOSES) { ring(c, 1) }
+        after(2 * CLOSES) { sendGraphics(Bosses.gfx(2878), c) }
+        after(CATCHES) {
+            trap = null
+            for (e in everyone()) if (e.location == c) {
+                if (e is Player) caught += e
+                land(e, e.skills.lifepoints - 1, CombatStyle.MELEE)
+            }
+        }
+    }
+
+    /** A pair of tentacles at each corner of the square [k] tiles about [c], but where the room's walls are ("only two if you are near a wall"). */
+    private fun ring(c: Location, k: Int) = corners(c, k).forEach { sendGraphics(Bosses.gfx(2878), it) }
+    fun corners(c: Location, k: Int): List<Location> = listOf(-k to k, k to k, -k to -k, k to -k).map { (x, y) -> c.transform(x, y, 0) }
+        .filter { dungeon.map.roomAt(it) == npc.room && !Bosses.blocked(it) }
+
+    override fun dying() { due.clear(); trap = null }
     override fun died() {
         val p = dungeon.players.singleOrNull() ?: return
         if (p !in caught) DaemonheimTasks.complete(p, DaemonheimTasks.Task.GULEGA_D_TO_REST)
     }
 
-    /** Its arm smashes down: the tentacles close on where [p] stands. */
-    fun tentacles(p: Player) {
-        animate(npc, Bosses.anim(15004))
-        trap = p.location; trapTick = getWorldTicks()
-    }
-
-    private fun ring(c: Location, k: Int) {
-        for ((dx, dy) in listOf(-k to k, k to k, -k to -k, k to -k)) sendGraphics(Bosses.gfx(2878), c.transform(dx, dy, 0))
+    companion object {
+        /** 634's first of its fifteen. */
+        const val FIRST = 12737
+        /** Ticks an orb or a bolt takes to land. */
+        const val FLIES = 3
+        /** Ticks between one ring of tentacles and the next, from the strike to the hit, and to its next attack. */
+        const val CLOSES = 2
+        const val CATCHES = 6
+        const val REST = 7
+        /**
+         * Its highest hits by level step, a tenth of 2011's: "500+" (the wiki, 2012-10, at no level named) is where this has it at 424 to
+         * 448. The old game's formula, 5 + (level + 8) * (bonus + 64) / 64, with Jagex's strength bonus at each step (npc parameters
+         * 641, 643 and 965, alike) and the level the runebound behemoth's four known hits give a boss of such a combat level (ours).
+         */
+        val MOST = listOf(18, 23, 26, 30, 34, 37, 40, 43, 46, 50, 52, 55, 58, 60, 63)
+        private val LINES = mapOf(
+            Family.BLOODRAGER to "Come, brah! This Gulega's head will make a fine trophy!",
+            Family.DEATHSLINGER to "It will be an honor to slay the Gulega with you, brah!",
+            Family.STORMBRINGER to "My kind have incinerated Gulega for generations, naabe.")
     }
 }
 

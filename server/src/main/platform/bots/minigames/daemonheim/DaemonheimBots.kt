@@ -3,6 +3,7 @@ package platform.bots.minigames.daemonheim
 import content.minigame.dungeoneering.FollowTheLeader
 import core.game.node.entity.player.link.emote.Emotes
 import content.minigame.dungeoneering.Binds
+import content.minigame.dungeoneering.Bosses
 import content.minigame.dungeoneering.Dg
 import content.minigame.dungeoneering.DgSpellbook
 import content.minigame.dungeoneering.Supplies
@@ -20,6 +21,7 @@ import content.minigame.dungeoneering.TrioMember
 import core.game.node.entity.combat.CombatStyle
 import content.minigame.dungeoneering.Parties
 import content.minigame.dungeoneering.RuneboundBehemoth
+import content.minigame.dungeoneering.WarpedGulega
 import content.minigame.dungeoneering.YkLagor
 import content.minigame.dungeoneering.Side
 import content.minigame.dungeoneering.WaitingRooms
@@ -39,6 +41,7 @@ import platform.bots.minigames.Competence
 import platform.bots.minigames.Levels
 import platform.bots.minigames.MinigameBot
 import platform.bots.minigames.PopulationController
+import kotlin.math.abs
 import kotlin.random.Random
 
 /**
@@ -179,7 +182,7 @@ object DaemonheimBots : PopulationController("dg") {
         if (person == null) { Parties.leave(p); bot.gamesPlayed++; return }
         if (bot.memory[FLOOR] !== d) { bot.memory[FLOOR] = d; bot.memory.remove(TAKEN); bot.memory.remove(LEFT); bot.memory.remove(TRIES); bot.memory.remove(CUT_AT); bot.memory.remove(HOMEWARD) }
         if (FloorEnd.ended(d)) { FloorEnd.choice(d, person.name)?.let { FloorEnd.choose(p, it) }; return }
-        if (hide(bot, d)) return
+        if (hide(bot, d) || sidestep(bot, d)) return
         if (eat(bot)) return
         if (!bot.ready()) return
         val mine = d.map.roomAt(p.location) ?: return
@@ -369,6 +372,20 @@ object DaemonheimBots : PopulationController("dg") {
         if (p.location == to) return true
         bot.task = "hiding behind a pillar"
         if (!p.walkingQueue.isMoving) { p.settings.isRunToggled = true; bot.walkTo(to) }
+        return true
+    }
+
+    /** The Warped Gulega's tentacles close in on a spot: off it, and not back on it till they are done. */
+    private fun sidestep(bot: MinigameBot, d: Dungeon): Boolean {
+        val p = bot.player
+        val fight = d.bossMonster?.takeIf { it.isActive && d.map.roomAt(p.location) == it.room }?.fight as? WarpedGulega ?: return false
+        val trap = fight.trap ?: return false
+        if (maxOf(abs(p.location.x - trap.x), abs(p.location.y - trap.y)) > 1) return false
+        if (p.properties.combatPulse.isAttacking) p.properties.combatPulse.stop()
+        if (p.location != trap) return true
+        bot.task = "stepping clear of the tentacles"
+        val to = fight.corners(trap, 1).filter { Bosses.gap(fight.npc, it) > 0 }.minByOrNull { it.getDistance(fight.npc.centerLocation) } ?: return false
+        if (!p.walkingQueue.isMoving) bot.walkTo(to)
         return true
     }
 

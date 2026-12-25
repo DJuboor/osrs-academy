@@ -241,6 +241,9 @@ val BLINK_SPOTS = listOf(
  */
 val DREADNAUT_SPOTS_634: List<Int> = listOf(2863, 2864)
 val DREADNAUT_IDS = DUNGEONEERING_IDS.copy(models = 163520..163539, seqs = 14560..14579, spots = 3680..3689, framesets = 4940..4949, bases = 4530..4539, bass = IntRange.EMPTY)
+/** Warped Gulega's: what flies up about it as its arms strike the floor (2877). 634's; the rest of its is in [WARPED_SEQS_634] and [WARPED_SPOTS_634]. */
+val GULEGA_SPOTS_634: List<Int> = listOf(2877)
+val GULEGA_IDS = DUNGEONEERING_IDS.copy(models = 163500..163519, seqs = 14540..14559, spots = 3670..3679, framesets = 4930..4939, bases = 4520..4529, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -321,7 +324,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     GRAVECREEPER_SPOTS_634.map { Rs575Spot(it, GRAVECREEPER_IDS, note = "Gravecreeper") } +
     RUNEBOUND_SPOTS_634.map { Rs575Spot(it, RUNEBOUND_IDS, note = "Runebound behemoth") } +
     FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } +
-    DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") }
+    DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") } +
+    GULEGA_SPOTS_634.map { Rs575Spot(it, GULEGA_IDS, note = "Warped Gulega") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

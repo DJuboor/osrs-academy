@@ -113,4 +113,33 @@ class DaemonheimBotsTest {
             assertTrue(struck > 20, "and fight him between: $struck")
         } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
+
+    @Test fun companions_step_off_the_warped_gulegas_tentacles_and_fight_on() {
+        val p = delver("dg-gulega", 110, 90)
+        try {
+            val bots = (0 until 3).map { DaemonheimBots.spawn(p.location.transform(it - 1, 1, 0)) }
+            val seed = (0L..10_000L).first { Dungeon.pickBoss(60, it) == Boss.WARPED_GULEGA }
+            val d = Dungeon(DungeonSettings(60, 5, DungeonSize.SMALL, 4), listOf(p) + bots.map { it.player }, seed)
+            d.start(); repeat(3) { settle(p) }
+            for (r in d.layout.pathTo(d.layout.boss)) if (r != d.layout.start) { d.unlocked += r; d.open(r); for (g in d.guards[r].orEmpty().toList()) g.clear() }
+            val g = d.bossMonster!!.fight as WarpedGulega
+            fun at(x: Int, y: Int) = d.map.tile(d.layout.boss, x, y)
+            p.location = at(7, 1); bots.forEachIndexed { i, b -> b.player.location = at(6 + i, 2) }
+            p.skills.setStaticLevel(Skills.HITPOINTS, 99); p.properties.isRetaliating = false
+            var clear = 0; var caught = 0; var struck = 0; var trap: Location? = null
+            for (t in 0 until 700) {
+                for (q in bots.map { it.player } + p) q.skills.lifepoints = 5000
+                settle(p)
+                // his own tile or the one next to it: a companion moves in the same tick the arms strike
+                if (trap == null) g.trap?.let { at -> if (bots.any { it.player.location.getDistance(at) < 2 }) clear++ }
+                caught += bots.count { it.player.skills.lifepoints < 1000 }
+                trap = g.trap
+                if (g.npc.skills.lifepoints < g.npc.skills.maximumLifepoints) struck++
+                g.npc.skills.lifepoints = g.npc.skills.maximumLifepoints
+            }
+            println("gulega bots: aimed at $clear, caught $caught, hurt it in $struck ticks, ${g.done}")
+            assertTrue(clear > 5 && clear > 4 * caught, "aimed at $clear, caught $caught")
+            assertTrue(struck > 20, "and fight it between: $struck")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
+    }
 }

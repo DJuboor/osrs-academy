@@ -283,23 +283,201 @@ class DungeonWarpedBossesTest {
         for (turns in 0..3) assertEquals(DungeonPlan.turnTile(5, 6, turns), DungeonMap.turnSized(5, 6, 1, 1, turns))
     }
 
-    @Test fun gulega_takes_half_and_its_tentacles_leave_whoever_stays_one_life_point() = withBoss(Boss.WARPED_GULEGA, "gulega") { p, _, f ->
-        val g = f as WarpedGulega
+    /** A party of 1 + [mates] in the Warped Gulega's room of a floor 60, it at level [step] of its fifteen and quiet, the room turned [turns] times. */
+    private fun withGulega(tag: String, mates: Int = 0, turns: Int = 0, step: Int = 14, body: (List<Player>, Dungeon, WarpedGulega) -> Unit) {
+        fun turnsOf(seed: Long): Int {
+            val s = DungeonSettings(60, 1, DungeonSize.SMALL, 1 + mates)
+            val layout = DungeonGenerator.generate(Floors.rules(s) { 99 }, seed)
+            return DungeonPlan.plan(layout, Floors.theme(60), Rooms.all.filter { it.kind != RoomKind.PUZZLE || Puzzle.of(it) != null }
+                .filter { it.kind != RoomKind.START || it.x == Floors.startColumn(s.complexity) }, kotlin.random.Random(seed), Bosses.ROOMS[Boss.WARPED_GULEGA]).getValue(layout.boss).turns
+        }
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(60, it) == Boss.WARPED_GULEGA && turnsOf(it) == turns }
+        val ps = (0..mates).map { TestUtils.getMockPlayer("dggu-$tag-$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0..6) p.skills.setStaticLevel(s, 99)
+                p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.updateCombatLevel()
+                p.setAttribute("allow_admin_aggression", true)
+                feed(p)
+            }
+            val d = Dungeon(DungeonSettings(60, 1, DungeonSize.SMALL, 1 + mates), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc634(WarpedGulega.FIRST + step), old.location, d, old.room, true)
+            val g = WarpedGulega(npc); npc.fight = g
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false
+            ps.forEachIndexed { i, p -> p.properties.teleportLocation = d.map.tile(d.layout.boss, 6 + i, 2) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, g)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private fun feed(p: Player) { p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0 }
+    private fun lost(e: core.game.node.entity.Entity) = 5000 - e.skills.lifepoints
+    /** What [move] did to each of [es] by the time it is over. */
+    private fun WarpedGulega.does(move: WarpedGulega.Move, es: List<core.game.node.entity.Entity>, ticks: Int = 5, meanwhile: (Int) -> Unit = {}): List<Int> {
+        es.forEach { it.skills.lifepoints = 5000 }
+        start(move, es[0] as? Player)
+        repeat(ticks) { meanwhile(it); TestUtils.advanceTicks(1, false) }
+        return es.map(::lost)
+    }
+    /** [p]'s own familiar of [family], beside it. */
+    private fun familiar(p: Player, family: Summoning.Family): DgFamiliar {
+        val f = DgFamiliar(p, DgFamiliars.npc(family, 0))
+        f.location = p.location.transform(0, 1, 0)
+        p.familiarManager.setFamiliar(f); f.init()
+        f.skills.setStaticLevel(Skills.HITPOINTS, 5000); f.skills.lifepoints = 5000
+        return f
+    }
+
+    @Test fun gulega_takes_half_of_a_player_s_hits_and_all_of_a_familiar_s() = withGulega("half") { (p), _, g ->
         assertEquals(50, hit(g, p, CombatStyle.MELEE, 100).estimatedHit)
+        assertEquals(50, hit(g, p, CombatStyle.RANGE, 100).estimatedHit); assertEquals(50, hit(g, p, CombatStyle.MAGIC, 100).estimatedHit)
         // a swing's hit is capped at the life points left before it is halved: at its last one every hit was 0 (seen in game)
         g.npc.skills.lifepoints = 1
         assertEquals(1, hit(g, p, CombatStyle.MELEE, 1).estimatedHit, "a capped hit still finishes it")
         g.npc.skills.lifepoints = g.npc.skills.maximumLifepoints
-        g.tentacles(p)
-        TestUtils.advanceTicks(8, false)
-        assertEquals(1, p.skills.lifepoints, "caught in the middle")
-        p.skills.lifepoints = 99
-        g.tentacles(p)
-        p.properties.teleportLocation = p.location.transform(0, 2, 0)
-        TestUtils.advanceTicks(8, false)
-        assertEquals(99, p.skills.lifepoints, "ran clear")
-        g.died()
-        assertFalse(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.GULEGA_D_TO_REST), "caught once")
+        assertEquals(50, BattleState(DgFamiliar(p), g.npc).apply { style = CombatStyle.MELEE; estimatedHit = 50 }.also { g.hit(it) }.estimatedHit)
+    }
+
+    @Test fun gulega_s_tentacles_leave_whoever_stays_one_life_point_and_a_step_is_enough() = withGulega("trap", 1) { (p, q), d, g ->
+        val at = d.map.tile(d.layout.boss, 7, 3)
+        fun Player.on(l: core.game.world.map.Location) { properties.teleportLocation = l }
+        fun closing(stay: Boolean) {
+            p.on(at); q.on(at.transform(1, 0, 0)); TestUtils.advanceTicks(1, false); feed(p); feed(q)
+            g.tentacles(p)
+            assertEquals(at, g.trap)
+            TestUtils.advanceTicks(WarpedGulega.CATCHES - 1, false)
+            assertEquals(5000, p.skills.lifepoints, "not yet")
+            if (!stay) p.on(at.transform(0, -1, 0))
+            TestUtils.advanceTicks(2, false)
+            assertNull(g.trap)
+        }
+        p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+        closing(true)
+        assertEquals(1, p.skills.lifepoints, "through prayer"); assertEquals(5000, q.skills.lifepoints, "a tile off")
+        closing(false)
+        assertEquals(5000, p.skills.lifepoints, "one step in the last tick will do")
+        // whoever else stands there is caught as well, and it never kills
+        p.on(at); q.on(at); TestUtils.advanceTicks(1, false); feed(p); q.skills.lifepoints = 1
+        g.tentacles(p); TestUtils.advanceTicks(WarpedGulega.CATCHES + 1, false)
+        assertEquals(1, p.skills.lifepoints); assertEquals(1, q.skills.lifepoints)
+        // Vengeance answers it in full, not halved: "700+" of 990 (2011)
+        feed(p); p.skills.lifepoints = 99; p.setAttribute("vengeance", true); val lp = g.npc.skills.lifepoints
+        q.on(at.transform(2, 0, 0)); g.tentacles(p)
+        TestUtils.advanceTicks(WarpedGulega.CATCHES + 2, false)
+        assertEquals(1, p.skills.lifepoints)
+        assertEquals(98 * 3 / 4, lp - g.npc.skills.lifepoints, 2)
+    }
+
+    private fun assertEquals(want: Int, got: Int, by: Int) = assertTrue(got in want - by..want + by, "$got, not about $want")
+
+    @Test fun gulega_s_attacks_hit_the_whole_party_and_familiars_and_each_prayer_stops_its_own() = withGulega("all", 1) { (p, q), d, g ->
+        p.properties.teleportLocation = d.map.tile(d.layout.boss, 2, 2); q.properties.teleportLocation = d.map.tile(d.layout.boss, 13, 13)
+        TestUtils.advanceTicks(1, false)
+        val f = familiar(p, Summoning.Family.BLOODRAGER); f.walkingQueue.reset()
+        g.npc.properties.isRetaliating = false // only the attacks told to it
+        val styles = listOf(WarpedGulega.Move.MELEE to PrayerType.PROTECT_FROM_MELEE, WarpedGulega.Move.MAGIC to PrayerType.PROTECT_FROM_MAGIC, WarpedGulega.Move.RANGED to PrayerType.PROTECT_FROM_MISSILES)
+        for ((move, prayer) in styles) {
+            val all = (1..60).map { g.does(move, listOf(p, q, f)) }
+            println("gulega $move of ${g.most}: hurt ${(0..2).map { i -> all.count { it[i] > 0 } }} of 60, most ${(0..2).map { i -> all.maxOf { it[i] } }}")
+            for (i in 0..2) { assertTrue(all.count { it[i] > 0 } > 20, "$move $i"); assertTrue(all.all { it[i] in 0..g.most }) }
+            assertTrue(all.any { it.min() > 0 }, "all three at once")
+            for ((other, up) in styles) {
+                p.prayer.toggle(up)
+                val hurt = (1..15).sumOf { p.skills.prayerPoints = 99.0; g.does(move, listOf(p))[0] }
+                if (up == prayer) assertEquals(0, hurt, "$move through $up") else assertTrue(hurt > 0, "$move, praying against $other")
+                p.prayer.reset()
+            }
+        }
+        // whoever is on the move is not where the arms strike
+        assertEquals(0, (1..20).sumOf { n -> g.does(WarpedGulega.Move.MELEE, listOf(p)) { if (it == 0) p.properties.teleportLocation = d.map.tile(d.layout.boss, 2 + n % 2, 3) }[0] })
+        // a prayer raised with the shot in the air counts
+        assertEquals(0, (1..15).sumOf { g.does(WarpedGulega.Move.MAGIC, listOf(p)) { t -> if (t == 1) p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC) }[0].also { p.prayer.reset(); p.skills.prayerPoints = 99.0 } })
+    }
+
+    @Test fun gulega_attacks_every_five_ticks_and_seven_after_its_tentacles() {
+        for (step in listOf(0, 7, 14)) withGulega("rate$step", 1, step = step) { (p, q), d, g ->
+            q.properties.teleportLocation = d.map.tile(d.layout.boss, 13, 12); TestUtils.advanceTicks(1, false)
+            val spot = g.npc.location
+            g.npc.attack(p)
+            var was = emptyMap<WarpedGulega.Move, Int>(); var last: WarpedGulega.Move? = null; var at = 0
+            val gaps = HashMap<Pair<WarpedGulega.Move, Int>, Int>(); val worst = IntArray(2); val caught = IntArray(2); val sum = IntArray(2)
+            repeat(3000) { t ->
+                feed(p); feed(q)
+                TestUtils.advanceTicks(1, false)
+                g.done.entries.firstOrNull { was[it.key] != it.value }?.key?.let { now -> last?.let { gaps.merge(it to t - at, 1, Int::plus) }; last = now; at = t }
+                was = HashMap(g.done)
+                listOf(p, q).forEachIndexed { i, r -> val l = lost(r); if (l > 4000) caught[i]++ else { worst[i] = maxOf(worst[i], l); sum[i] += l } }
+                assertEquals(spot, g.npc.location, "it keeps to its place")
+            }
+            val n = g.done.values.sum()
+            println("gulega step $step, level ${g.npc.definition.combatLevel}, life ${g.npc.skills.maximumLifepoints}: ${g.done}, $gaps, most ${worst.toList()} of ${g.most}, caught ${caught.toList()}, ${sum.toList()} in 3000 ticks")
+            assertTrue(gaps.keys.all { (m, gap) -> gap == if (m == WarpedGulega.Move.SPECIAL) WarpedGulega.REST else 5 }, "$gaps")
+            for (m in WarpedGulega.Move.values()) assertTrue((g.done[m] ?: 0) in n * 17 / 100..n * 33 / 100, "$m: ${g.done}")
+            assertTrue(worst.all { it in g.most * 8 / 10..g.most }); assertTrue(caught.all { it > 20 }, "it picks on either")
+        }
+    }
+
+    @Test fun gulega_stands_on_its_spot_and_sees_who_comes_near_however_its_room_is_turned() {
+        for (turns in 0..3) withGulega("turn$turns", 0, turns) { (p), d, g ->
+            val n = g.npc; val base = d.map.roomBase(d.layout.boss); val s = n.size(); val spot = n.properties.spawnLocation
+            n.isWalks = false; n.walkingQueue.reset(); n.location = spot // idle, it may wander out of reach
+            assertTrue((0 until s * s).none { Bosses.blocked(spot.transform(it % s, it / s, 0)) }, "on open floor")
+            // from every side
+            for ((dx, dy) in listOf(-3 to 2, s + 2 to 2, 2 to -3, 2 to s + 2)) {
+                val l = n.location.transform(dx, dy, 0)
+                if (Bosses.blocked(l) || d.map.roomAt(l) != n.room) continue
+                n.isAggressive = false; n.properties.combatPulse.stop(); g.done.clear()
+                p.properties.teleportLocation = l; TestUtils.advanceTicks(2, false)
+                n.isAggressive = true
+                repeat(60) { if (g.done.isEmpty()) { feed(p); TestUtils.advanceTicks(1, false) } } // it looks about three ticks in ten
+                assertTrue(g.done.isNotEmpty(), "turned $turns: it takes no notice of a player at $dx, $dy")
+            }
+            // the tentacles stay on the room's floor, wherever they close in
+            for (x in 1..14) for (y in 1..14) { val l = base.transform(x, y, 0)
+                if (!Bosses.blocked(l)) for (k in 1..2) assertTrue(g.corners(l, k).all { d.map.roomAt(it) == n.room && !Bosses.blocked(it) }) }
+            assertEquals(4, g.corners(spot, 1).size)
+            assertTrue((1..14).any { x -> g.corners(base.transform(x, 1, 0), 2).size == 2 }, "two at a wall")
+        }
+    }
+
+    /** A whole fight, stepping off the tentacles or not. */
+    @Test fun gulega_falls_and_its_task_is_done_only_uncaught() {
+        for (steps in listOf(true, false)) withGulega("kill$steps", 0, step = 4) { (p), d, g ->
+            g.npc.skills.setLevel(Skills.DEFENCE, 1)
+            val here = d.map.tile(d.layout.boss, 7, 5); val there = here.transform(-2, 0, 0)
+            p.properties.teleportLocation = here; TestUtils.advanceTicks(1, false)
+            g.npc.attack(p)
+            var ticks = 0; var caught = 0
+            while (ticks < 6000 && g.npc.isActive && g.npc.skills.lifepoints > 0) {
+                feed(p)
+                if (steps && g.trap != null) p.properties.combatPulse.stop() // or he walks back on
+                if (steps && g.trap == p.location) p.properties.teleportLocation = if (p.location == here) there else here
+                TestUtils.advanceTicks(1, false); ticks++
+                if (lost(p) > 4000) caught++
+                if (!p.properties.combatPulse.isAttacking && g.trap == null && (steps || g.done[WarpedGulega.Move.SPECIAL] ?: 0 > 0)) p.attack(g.npc)
+            }
+            TestUtils.advanceTicks(12, false)
+            println("gulega: killed in $ticks ticks, caught $caught times, ${g.done}")
+            assertTrue(ticks < 6000)
+            if (steps) assertEquals(0, caught) else assertTrue(caught > 0)
+            assertEquals(steps, DaemonheimTasks.isDone(p, DaemonheimTasks.Task.GULEGA_D_TO_REST))
+        }
+    }
+
+    @Test fun gulega_is_known_to_the_gorajo_and_to_the_smuggler() = withGulega("known") { (p), d, g ->
+        assertTrue(Smuggler.advice(d)!!.startsWith("The warped gulega is a demented familiar"))
+        assertEquals(15, WarpedGulega.MOST.size); assertEquals(63, g.most)
+        val f = familiar(p, Summoning.Family.STORMBRINGER)
+        TestUtils.advanceTicks(1, false)
+        @Suppress("UNCHECKED_CAST")
+        val greeted = WarpedGulega::class.java.getDeclaredField("greeted").also { it.isAccessible = true }.get(g) as Set<Player>
+        assertTrue(p in greeted, "it has said its line"); assertTrue(f.isActive)
     }
 
     /** Dreadnaut on a floor of [party], his room turned [turns] times (or as it falls), no brutes about him. */
