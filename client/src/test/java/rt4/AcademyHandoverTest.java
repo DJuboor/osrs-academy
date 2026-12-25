@@ -52,4 +52,23 @@ public class AcademyHandoverTest {
 		assertFalse(AcademyHandover.left(1_000L));
 		assertFalse(AcademyHandover.still());
 	}
+
+	/** A ticket's login that never reached the world leaves the next login, with a password, an ordinary one. */
+	@Test
+	public void onlyTheTicketsOwnLoginIsAHandover() {
+		JagString was = Player.password;
+		int world = Player.worldId;
+		try {
+			Player.worldId = 1;
+			AcademyHandover.take("someone", "ABCDEFGHIJKLMNOPQRST");
+			assertEquals(AcademyHandover.LOGIN, AcademyHandover.opcode(false));
+			assertEquals("tried again", AcademyHandover.LOGIN, AcademyHandover.opcode(false));
+			Player.password = JagString.of("hunter22");
+			assertEquals(16, AcademyHandover.opcode(false));
+		} finally {
+			LoginManager.stop();
+			Player.password = was;
+			Player.worldId = world;
+		}
+	}
 }

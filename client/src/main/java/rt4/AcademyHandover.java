@@ -14,7 +14,8 @@ import net.runelite.client.ui.ClientUI;
 public final class AcademyHandover {
 	/** The world's login opcode for a handover (16 logs in, 18 reconnects, 19 watches). */
 	public static final int LOGIN = 20;
-	private static volatile boolean taking;
+	/** The ticket logged in with last: a login with another password is no handover, whatever became of this one. */
+	private static volatile String taking;
 
 	/** How long the old client stands still on its last picture before it goes to its title screen after all: the new one never came. */
 	static final long STILL_MS = 20_000L;
@@ -195,16 +196,17 @@ public final class AcademyHandover {
 
 	/** On the title screen: logs in as [character] with [ticket]. On the client's thread. */
 	public static void take(String character, String ticket) {
-		taking = true;
+		taking = ticket;
 		LoginManager.startLogin(JagString.of(character), JagString.of(ticket), 16);
 	}
 
-	/** The opcode of the login being sent: a handover's once for each [take], else a watch's, a reconnect's or a login's. */
+	/** The opcode of the login being sent: a handover's with the ticket of a [take], else a watch's, a reconnect's or a login's. */
 	static int opcode(boolean reconnect) {
-		if (taking) {
-			taking = false;
-			return LOGIN;
-		}
-		return AcademyWatch.opcode(reconnect);
+		return byTicket() ? LOGIN : AcademyWatch.opcode(reconnect);
+	}
+
+	/** Whether the login under way, or the last one, is by a [take]'s ticket. */
+	static boolean byTicket() {
+		return taking != null && Player.password != null && taking.equals(Player.password.toString());
 	}
 }
