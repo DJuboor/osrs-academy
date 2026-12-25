@@ -3,6 +3,8 @@ package tests
 import TestUtils
 import content.minigame.riseofthesix.RiseOfTheSix
 import content.minigame.riseofthesix.RiseOfTheSix.Fight
+import core.api.setAttribute
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.graves.GraveController
@@ -205,6 +207,28 @@ class RiseOfTheSixTest {
                     Assertions.assertTrue(f.reachable(karil, west), "no one on his side: anyone may")
                 } finally { f.end() }
             }
+        }
+    }
+
+    /** The realm moves everyone at their own tick, so a special due with the move waits for it: a brother who leapt to where they had stood was out of reach, and the fight could not be won. */
+    @Test fun aSpecialDueAsTheRealmOpensOrShutsFindsThemWhereTheyLand() {
+        for (who in listOf("karil", "verac")) withFight("six-shift-$who") { p, f ->
+            val realm = { e: Entity -> e.location.y - f.base.y >= 64 }
+            val where = { "$who: ${f.alive.values.map { it.name to it.location }}, the player ${p.location}" }
+            TestUtils.advanceTicks(2, false) // the join's own move to its arrival first
+            p.skills.lifepoints = 100_000 // the brothers' swings meanwhile
+            setAttribute(p, RiseOfTheSix.ATTR_NEXT, who)
+            f.special("verac") // his soul bind; the smash is his next
+            for (id in listOf(RiseOfTheSix.AHRIM, RiseOfTheSix.DHAROK, RiseOfTheSix.GUTHAN)) f.killed(f.alive.getValue(id))
+            f.nextSpecial = GameWorld.ticks + 3
+            TestUtils.advanceTicks(9, false)
+            Assertions.assertTrue(f.inRealm(), "the third kill opens the realm")
+            Assertions.assertTrue((f.alive.values + p).all(realm)) { "all in the realm, ${where()}" }
+            Assertions.assertNull(f.bound, "a soul bind ends with the floor its tile was marked on")
+            f.special(who)
+            f.nextSpecial = f.realmEnds
+            TestUtils.advanceTicks(f.realmEnds - GameWorld.ticks + 7, false)
+            Assertions.assertTrue((f.alive.values + p).none(realm)) { "all out of it, ${where()}" }
         }
     }
 

@@ -297,7 +297,10 @@ impl Six {
             let a = f.mobs[k].w.at();
             f.mobs[k].teleport = Some((a.0, a.1 + dy));
         }
+        // what is marked on the floor goes with it; they land at their own tick, so a special due now waits for that
         s.hazards.clear();
+        (s.bound, s.bind_tile) = (None, None);
+        s.next_special = s.next_special.max(f.tick + 1);
     }
 
     fn killed(f: &mut Fight, s: &mut State, k: usize) {
@@ -518,15 +521,6 @@ impl Six {
             Self::end(f, s);
             return;
         }
-        let mut j = 0;
-        while j < s.tasks.len() {
-            if s.tasks[j].0 <= now {
-                let (_, t) = s.tasks.remove(j);
-                Self::run_task(f, s, t);
-            } else {
-                j += 1;
-            }
-        }
         if alive(f).is_empty() {
             return;
         }
@@ -605,6 +599,16 @@ impl Six {
         if now >= s.next_special {
             s.next_special = now + SPECIAL_EVERY;
             Self::special(f, s);
+        }
+        // its runWorldTasks, which stand behind the fight's own pulse in the world's queue
+        let mut j = 0;
+        while j < s.tasks.len() {
+            if s.tasks[j].0 <= now {
+                let (_, t) = s.tasks.remove(j);
+                Self::run_task(f, s, t);
+            } else {
+                j += 1;
+            }
         }
     }
 }
@@ -1201,6 +1205,48 @@ mod tests {
         }
         assert!(seen > max / 2, "the swing as rolled at the handler's max and halved, before his own: at most {seen}");
         assert!(top > max / 2 && top <= max, "his max doubled in the realm and halved by protect from melee: at most {top}");
+    }
+
+    /// Fight.shift moves the party and the brothers at their own tick: a special due with it waits till they have landed, or
+    /// a brother leaps to where they stood before it and is out of reach. A soul bind ends with it: its tile is left behind.
+    #[test]
+    fn a_special_due_as_the_realm_opens_or_shuts_finds_them_where_they_land() {
+        for (id, turn) in [(KARIL, 0), (VERAC, 1)] {
+            for into in [true, false] {
+                let mut f = Fight::new(&LAIR, 7, 0, Cfg::default());
+                f.party(1);
+                f.focus(0);
+                f.begin();
+                begin(&mut f);
+                join(&mut f, 0);
+                let k = alive(&f).into_iter().find(|&k| f.mobs[k].id == id).unwrap();
+                let up = alive(&f).iter().position(|&j| j == k).unwrap();
+                let mut b = take(&mut f);
+                let s = b.downcast_mut::<State>().unwrap();
+                if !into {
+                    Six::shift(&mut f, s, true);
+                }
+                (s.bound, s.bind_tile, s.bind_ends) = (Some(0), Some((30, 30)), f.tick + 100);
+                f.ext = Some(b);
+                f.world_tick();
+                let mut b = take(&mut f);
+                let s = b.downcast_mut::<State>().unwrap();
+                (s.rotation, s.turns[at(id)], s.next_special) = (up, turn, f.tick + 1);
+                if into {
+                    s.tasks.push((f.tick + 1, Task::Rejoin { into }));
+                } else {
+                    s.realm_ends = f.tick + 1;
+                }
+                f.ext = Some(b);
+                for _ in 0..9 {
+                    f.p.hp = 99;
+                    f.world_tick();
+                }
+                assert_eq!(f.p.w.at().1 >= REALM_DY, into, "the player in the realm: {into}");
+                assert_eq!(f.mobs[k].w.at().1 >= REALM_DY, into, "{id} with them: {into}, at {:?}", f.mobs[k].w.at());
+                assert_eq!(state(&f).unwrap().bind_tile, None, "no tile marked on the floor they left");
+            }
+        }
     }
 
     /// The portal's Enter (RiseOfTheSix.Listeners): worked from the landing on the player's side, whatever tile near it the
