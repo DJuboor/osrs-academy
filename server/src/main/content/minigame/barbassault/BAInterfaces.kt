@@ -357,7 +357,7 @@ class BAInterfaces : InterfaceListener {
             "Attacker" to arrayOf("The attacker fights the Penance fighters and rangers. They're only hurt by one style at a time: controlled, accurate, aggressive or defensive; bronze, iron, steel or mithril arrows; wind, water, earth or fire spells.",
                 "Your collector calls the style. Hit them wrong and you'll take the blow yourself, and the team loses honour. You call the egg colour to your collector."),
             "Defender" to arrayOf("The defender stops the runners getting to the lure cave in the south wall. Drop the bait your healer calls - tofu, worms or crackers - by the traps, and a runner that eats it there dies.",
-                "Bait dropped on the wrong call makes them sick and sends them north. A trap takes two runners, then you fix it with a hammer and a log from the north of the arena. You call the poisoned food to your healer."),
+                "Bait dropped on the wrong call makes them sick and sends them north. A trap goes off twice, then you fix it with a hammer and a log from the north of the arena. You call the poisoned food to your healer."),
             "Collector" to arrayOf("The collector picks up the eggs the Penance drop, but only the colour the attacker calls. Pick the wrong one up and it explodes in your hands!",
                 "Load red, green and blue eggs into the egg launchers on the hills. You call the attack style to your attacker."),
             "Healer" to arrayOf("The healer kills the Penance healers with poisoned food: tofu, worms or meat, whichever the defender calls. Use it on them. The wrong food costs the team honour.",
