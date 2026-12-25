@@ -1,4 +1,4 @@
-{{Academy note|Prayer flicking as this world's engine allows it, from its prayer drain and the moment it reads a protection prayer. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|Prayer flicking in this world: how prayers drain, and the moment a protection prayer counts. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 '''Prayer flicking''' is switching a prayer on only for the ticks it is needed and off again, so that it drains few or no prayer points. Its most common form is turning a protection prayer on for the tick a monster or player attacks.
 
 == How prayer drains ==

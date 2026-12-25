@@ -1,4 +1,3 @@
-{{Academy note|September 2011's prayer renewal, as January 2012's RuneScape Wiki gave it: the potion comes from the game's own January 2012 cache.}}
 '''Prayer renewal''' restores prayer points slowly while you fight, rather than all at once.
 
 '''Getting one''': make it with Herblore, or buy it on the [[Grand Exchange]] (buy limit 1,000 for each dose).

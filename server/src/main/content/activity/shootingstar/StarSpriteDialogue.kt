@@ -191,6 +191,7 @@ class StarSpriteDialogue(player: Player? = null) : core.game.dialogue.DialoguePl
                     player.getInventory().add(Item(ASTRAL_RUNE, astralRunes), player)
                     player.getInventory().add(Item(GOLD_ORE, goldOre), player)
                     player.getInventory().add(Item(COINS, coins), player)
+                    platform.market.CoinFlow.into(player, "activities", coins.toLong())
                     npc("I have rewarded you by making it so you can mine", "extra ore for the next 15 minutes. Also, have $cosmicRunes", "cosmic runes, $astralRunes astral runes, $goldOre gold ore and $coins", "coins.")
 
                     getStoreFile()[player.username.toLowerCase()] = true //flag daily as completed

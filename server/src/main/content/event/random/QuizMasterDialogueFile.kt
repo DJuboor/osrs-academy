@@ -123,7 +123,7 @@ class QuizMasterDialogueFile : DialogueLabeller() {
         label("money")
         exec { player, _ ->
             queueScript(player, 0, QueueStrength.SOFT) { _ ->
-                addItemOrDrop(player, Items.COINS_995, 1000)
+                platform.market.CoinFlow.pay(player, "random_events", 1000)
                 return@queueScript stopExecuting(player)
             }
         }

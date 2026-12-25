@@ -67,6 +67,23 @@ class StubsTest {
         Assertions.assertEquals(0, EverydayStubs.GANGPLANKS.getValue(11210).z, "leaving lands on the dock")
     }
 
+    @Test fun theSailorsTakeAFremennikBetweenRellekkaAndMiscellania() {
+        val travel = InteractionListeners.get(1304, IntType.NPC.ordinal, "travel") ?: run { EverydayStubs().defineListeners(); InteractionListeners.get(1304, IntType.NPC.ordinal, "travel")!! }
+        TestUtils.getMockPlayer("stubssailor").use { p ->
+            for ((sailor, trip) in EverydayStubs.MISCELLANIA_SAILORS) {
+                val there = core.game.node.entity.npc.NPC(sailor, p.location)
+                val from = p.location
+                p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.THE_FREMENNIK_TRIALS), 0)
+                travel.invoke(p, there); TestUtils.advanceTicks(8, false)
+                Assertions.assertEquals(from, p.location, "an outerlander stays")
+                p.questRepository.setStageNonmonotonic(p.questRepository.getQuest(Quests.THE_FREMENNIK_TRIALS), 100)
+                travel.invoke(p, there); TestUtils.advanceTicks(8, false)
+                Assertions.assertEquals(trip.second, p.location)
+                Assertions.assertTrue(RegionManager.isTeleportPermitted(trip.second), "${trip.first}'s dock can be stood on")
+            }
+        }
+    }
+
     @Test fun aCartRideOpensItsConductorsDialogueWithoutAStackTrace() {
         // Ride on a cart printed a NullPointerException each time (its conductor stood nowhere)
         if (InteractionListeners.get(7029, IntType.SCENERY.ordinal, "ride") == null) EverydayStubs().defineListeners()

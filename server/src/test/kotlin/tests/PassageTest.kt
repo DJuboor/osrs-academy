@@ -179,11 +179,13 @@ class PassageTest {
         TestUtils.advanceTicks(10, false)
         assertNull(why())
         GameWorld.Pulser.submit(object : Pulse(2) { override fun pulse(): Boolean { p.sendMessage("done"); return true } })
-        assertEquals("a pulse", why(), "one that only took them along")
+        assertTrue(why()!!.startsWith("a pulse: tests."), "one that only took them along")
         TestUtils.advanceTicks(3, false); assertNull(why())
         p.setAttribute("half:done", ArrayList<Int>()); assertNull(why(), "nothing in it"); p.removeAttribute("half:done")
         p.setAttribute("half:done", ArrayList<Int>().also { it += 1 }); assertEquals("the attribute half:done", why()); p.removeAttribute("half:done")
-        p.interfaceManager.openComponent(762); assertEquals("a window or a talk", why()); p.interfaceManager.close()
+        p.interfaceManager.openComponent(762); assertEquals("a window or a talk: 762", why()); p.interfaceManager.close()
+        p.dialogueInterpreter.open(object : core.game.dialogue.DialogueFile() { override fun handle(componentID: Int, buttonID: Int) { npcl("Yes?") } }, NPC(1))
+        p.interfaceManager.openComponent(762); p.interfaceManager.closeChatbox(); p.interfaceManager.close(); assertNull(why(), "a talk whose box the bank closed")
         p.properties.combatPulse.attack(NPC.create(1, p.location.transform(1, 0, 0)).also { it.init(); npcs += it }); assertEquals("a fight", why())
     }
 

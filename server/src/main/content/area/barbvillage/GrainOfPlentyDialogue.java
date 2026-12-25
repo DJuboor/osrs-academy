@@ -55,6 +55,7 @@ public final class GrainOfPlentyDialogue extends DialoguePlugin {
 				end();
 				break;
 			}
+			platform.market.CoinFlow.into(player, "activities", 3000); // academy: coins into the people
 			player.getSavedData().getGlobalData().getStrongHoldRewards()[1] = true;
 			interpreter.sendDialogue("...congratulations adventurer, you have been deemed worthy of this", "reward. You have also unlocked the Slap Head emote!");
 			stage = 1;

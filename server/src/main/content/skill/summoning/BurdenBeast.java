@@ -58,7 +58,9 @@ public abstract class BurdenBeast extends Familiar {
 
         for (Item item : container.toArray()) {
             if (item != null) {
-                GroundItemManager.create(new GroundItem(item, location, 500, owner));
+                GroundItem left = new GroundItem(item, location, 500, owner);
+                left.belongings = true; // academy
+                GroundItemManager.create(left);
             }
         }
 
@@ -157,6 +159,7 @@ public abstract class BurdenBeast extends Familiar {
 		Item moved = new Item(held.getId(), amount, held.getCharge());
 		if (from.removeHash(moved, slot, true)) {
 			to.add(moved);
+			platform.live.EconomyWatch.passed(owner, moved.getId(), withdraw ? amount : -(long) amount); // academy: the staff's Economy tab
 		}
 	}
 
@@ -170,6 +173,7 @@ public abstract class BurdenBeast extends Familiar {
 				continue;
 			}
 			int amount = owner.getInventory().getMaximumAdd(item);
+			platform.live.EconomyWatch.passed(owner, item.getId(), Math.min(amount, item.getAmount())); // academy
 			if (item.getAmount() > amount) {
 				item = new Item(item.getId(), amount);
 				container.remove(item, false);

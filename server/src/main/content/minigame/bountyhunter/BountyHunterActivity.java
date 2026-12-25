@@ -117,7 +117,7 @@ public final class BountyHunterActivity extends ActivityPlugin {
 	private final Pulse waitRoomPulse = new Pulse(1) {
 		@Override
 		public boolean pulse() {
-			String time = Integer.toString((int) Math.round(waitingTime-- * 0.6)) + " Sec";
+			String time = Integer.toString((int) Math.round(waitingTime-- * core.ServerConstants.TICK_MS / 1000.0)) + " Sec";
 			for (Player player : waitingRoom) {
 				player.getPacketDispatch().sendString(time, 656, 10);
 			}
@@ -487,7 +487,7 @@ public final class BountyHunterActivity extends ActivityPlugin {
 		player.getPacketDispatch().sendString("Players waiting (need " + MINIMUM_PLAYERS + "):", 656, 6);
 		updateWaitingRoomSize();
 		if (waitingRoom.size() == MINIMUM_PLAYERS) {
-			String time = (int) Math.round(waitingTime * 0.6) + " Sec";
+			String time = (int) Math.round(waitingTime * core.ServerConstants.TICK_MS / 1000.0) + " Sec";
 			for (Player p : waitingRoom) {
 				player.getPacketDispatch().sendString(time, 656, 10);
 				p.getPacketDispatch().sendInterfaceConfig(656, 9, false);
@@ -498,7 +498,7 @@ public final class BountyHunterActivity extends ActivityPlugin {
 				GameWorld.getPulser().submit(waitRoomPulse);
 			}
 		} else if (waitingRoom.size() > MINIMUM_PLAYERS) {
-			player.getPacketDispatch().sendString((int) Math.round(waitingTime * 0.6) + " Sec", 656, 10);
+			player.getPacketDispatch().sendString((int) Math.round(waitingTime * core.ServerConstants.TICK_MS / 1000.0) + " Sec", 656, 10);
 			player.getPacketDispatch().sendInterfaceConfig(656, 9, false);
 			player.getPacketDispatch().sendInterfaceConfig(656, 8, false);
 		}

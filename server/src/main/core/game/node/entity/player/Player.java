@@ -729,9 +729,11 @@ public class Player extends Entity {
 					}
 					GroundItem gi = GroundItemManager.create(item, location, killer instanceof Player ? (Player) killer : this);
 					gi.setRemainPrivate(stayPrivate);
+					gi.belongings = true; // academy
 				}
 				if (coins > 0) {
 					GroundItemManager.create(new Item(Items.COINS_995, coins), location, (Player) killer);
+					platform.market.CoinFlow.into((Player) killer, "kills", coins); // academy: coins into the people
 				}
 				if (killer instanceof Player) {
 					PlayerMonitor.log((Player) killer, LogType.PK, "Killed " + name + ", who dropped: " + itemsLost);
@@ -745,7 +747,7 @@ public class Player extends Entity {
 			inventory.clear();
 			inventory.addAll(c[0]);
 			for (Item item : c[2].toArray()) { // academy: content.item.KeptOnDeath's, beyond the normal count; a full pack leaves the rest at your feet, yours alone
-				if (item != null && !inventory.add(item)) GroundItemManager.create(item, location, this).setRemainPrivate(true);
+				if (item != null && !inventory.add(item)) { GroundItem left = GroundItemManager.create(item, location, this); left.setRemainPrivate(true); left.belongings = true; }
 			}
 			familiarManager.dismiss();
 		}
@@ -1053,7 +1055,7 @@ public class Player extends Entity {
 	 * @return {@code True} if so.
 	 */
 	public boolean allowRemoval() {
-		return !(inCombat() || getSkills().getLifepoints() < 1 || DeathTask.isDead(this) || isTeleporting() || scripts.hasTypeInQueue(QueueStrength.SOFT));
+		return !(platform.live.Handover.kept(this) || inCombat() || getSkills().getLifepoints() < 1 || DeathTask.isDead(this) || isTeleporting() || scripts.hasTypeInQueue(QueueStrength.SOFT));
 	}
 
 	/**

@@ -189,7 +189,7 @@ class MakingHistory : Quest(Quests.MAKING_HISTORY, 86, 85, 3, VARP, VARBIT_MAIN,
         drawReward(player, "Access to the outpost's museum", ln++)
         rewardXP(player, Skills.CRAFTING, 1000.0)
         rewardXP(player, Skills.PRAYER, 1000.0)
-        addItemOrDrop(player, Items.COINS_995, 750)
+        platform.market.CoinFlow.pay(player, "quests", 750)
         sync(player)
     }
 

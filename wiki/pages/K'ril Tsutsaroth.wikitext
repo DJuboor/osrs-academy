@@ -1,0 +1,47 @@
+'''K'ril Tsutsaroth''' is Zamorak's general in the [[God Wars Dungeon]], level 650 with 255 hitpoints. He drops the [[Zamorakian spear]] and the [[Zamorak hilt]].
+
+== Getting there ==
+You need 70 Hitpoints to swim past the ice bridge, and the crossing drains '''all''' your Prayer points. Bring enough potions to fill up again on the other side. The way to the dungeon, the killcount for the door ({{World|task_size|40}} kills here) and the altar are on [[God Wars Dungeon]].
+
+== What to bring ==
+* Your best melee, Ranged or Magic gear. His defence is +80, but +130 against Magic.
+* [[Super antipoison(4)]].
+* More prayer potions than usual: you arrive with no Prayer, and his special drains it.
+* Food and a teleport.
+
+== Attacks ==
+{| class="wikitable"
+! Attack !! Max hit !! Who it hits !! What to do
+|-
+| Claws, 6 swings in 10 || 45 || His target, in reach || [[Protect from Melee]] stops it. A hit that gets through poisons, starting at 16
+|-
+| Fire, 4 swings in 10 || 21 || His target || [[Protect from Magic]] stops it
+|-
+| Prayer smash, 1 claw swing in 10 while you use Protect from Melee || 48 || His target || Nothing stops it. It also takes Prayer points equal to half the hit
+|}
+He attacks every 6 ticks ({{World|seconds|6}} seconds).
+
+== Bodyguards ==
+{| class="wikitable"
+! Bodyguard !! Attacks with !! Hitpoints
+|-
+| Tstanon Karlak || Melee || 142
+|-
+| Balfrug Kreeyath || Magic || 161
+|-
+| Zakl'n Gritch || Ranged || 150
+|}
+They have their own small chance at the general's armour and the godsword shards.
+
+== Strategy ==
+* Keep Protect from Melee on, and stay above 48 hitpoints: the smash comes without warning.
+* Take the antipoison before you go in.
+* From out of reach his claw swings are lost, so Ranged and Magic take less damage here.
+
+== Drops worth having ==
+{{Drop table|K'ril Tsutsaroth|Zamorakian spear|Zamorak hilt|Godsword shard 1|Godsword shard 2|Godsword shard 3|Steam battlestaff|Dragon dagger(p++)|Coins}}
+
+== Private room ==
+Anyone can fight here for free in the public room, or pay 150,000 coins once for a private copy that friends join free. See [[Boss instances]].
+
+[[Category:Academy pages]] [[Category:Bosses]]

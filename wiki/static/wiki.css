@@ -25,6 +25,7 @@ a:hover, a:focus-visible { text-decoration: underline; }
 #logo .mark { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: min-content; max-width: 100%; padding: 10px 12px 8px; background: #3d2a17; border: 3px solid #d9c38e; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.4); color: #f1e3b8; }
 #logo .mark b { font: 700 22px/1.05 var(--serif); letter-spacing: .05em; text-align: center; }
 #logo .mark span { font: 700 11px/1 var(--sans); letter-spacing: .2em; color: #d9c38e; }
+#menu, label[for=menu] { display: none; } /* a phone's: the menu's switch */
 .portal { margin: 0 8px 18px 12px; }
 .portal h3 { margin: 0 0 4px; padding: 3px 0; font-size: 12px; font-weight: 700; color: #444; }
 .portal ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -90,20 +91,26 @@ table.questdetails td { padding: 8px 12px; vertical-align: top; }
 #footer { margin-left: 176px; padding: 20px; color: #444; font-size: 12px; line-height: 1.6; }
 
 .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
-.results .t { font-size: 15px; }
-.results .snip { font-size: 13.5px; }
-.results .meta { font-size: 12px; color: #4a7a3a; }
 .view { display: none; }
 .view.on { display: block; }
 .mock { background: #fff3c4; border: 1px dashed #b08a2a; font-size: 13px; padding: 5px 10px; margin: 0 0 14px; }
 
 @media (max-width: 820px) {
   #panel { position: static; width: auto; display: flex; flex-wrap: wrap; gap: 0 10px; padding: 8px; }
-  #logo { height: auto; padding: 4px 12px; width: 100%; justify-content: flex-start; }
+  #logo { height: auto; padding: 4px 12px; flex: 1; justify-content: flex-start; }
+  #menu { display: block; position: absolute; opacity: 0; }
+  label[for=menu] { display: block; align-self: center; margin-right: 8px; padding: 10px 18px; background: #3d2a17; color: #d9c38e; font-weight: 700; cursor: pointer; }
+  #menu:focus-visible + label { outline: 2px solid #fff; }
+  #menu:not(:checked) ~ .portal { display: none; }
   #logo .mark { width: auto; }
+  .portal { width: 100%; margin: 0 8px; }
+  .portal h3 { float: left; width: 88px; padding: 1px 0; line-height: 28px; }
+  .portal ul { flex-flow: row wrap; gap: 4px 14px; line-height: 30px; }
+  .portal a { color: #4a2206; font-size: 14px; }
+  .portal.data { display: none; }
   #head, #content, #footer { margin-left: 0; }
   #head { height: auto; flex-wrap: wrap; }
-  #personal { display: none; }
+  #personal { position: static; border-radius: 0; flex-wrap: wrap; gap: 4px 12px; width: 100%; box-sizing: border-box; }
   .infobox { float: none; width: 100%; margin: 0 0 12px; }
   #content { padding: 16px; }
 }
@@ -132,11 +139,13 @@ a.external { color: #36b; }
 .results .t { font-size: 15px; }
 .results .snip { font-size: 13.5px; }
 .results .snip b { background: #f1e3a8; }
-.results .meta { font-size: 12px; color: #4a7a3a; }
+.results .meta { font-size: 12px; color: #54595d; }
+.results .meta.ours, .results .meta.guide { color: #3f6b3f; }
 .agent-note { font-size: 12px; color: #54595d; }
 details.journal { margin: 1em 0; }
 details.journal summary { cursor: pointer; font-weight: 700; }
 .messagebox.academy { border-left-color: #6f8f5f; background: #dfe6cf; max-width: none; }
+.messagebox.old { max-width: none; }
 .labvideo { display: block; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; background: #000; margin: 0 0 12px; }
 
 /* quest step guides */
@@ -174,6 +183,7 @@ table.training img, .tr-sites img { image-rendering: pixelated; vertical-align: 
 .mp-card p { font-size: 13.5px; margin: 4px 0; }
 .mp-card.wide { grid-column: 1 / -1; }
 .mp-card.wide ul { columns: 220px; }
+.mp-card .asked { columns: 260px !important; font-size: 15px; line-height: 1.9; }
 table.training { font-size: 13px; }
 table.training th { white-space: nowrap; }
 table.training td { vertical-align: top; }

@@ -181,7 +181,7 @@ object FeudHooks {
             "s89.a1309" -> FeudFights.leaderLeaves(p)
             "s100.a1428", "s101.a1432" -> FeudFights.champion(p)
             "s111.b1563" -> addItemOrDrop(p, Items.BEER_1917)
-            "s114.b1616" -> addItemOrDrop(p, Items.COINS_995, 500)
+            "s114.b1616" -> platform.market.CoinFlow.pay(p, "quests", 500)
             "s114.a1640" -> finishQuest(p, Quests.THE_FEUD)
             "s128.a1823" -> removeItem(p, Item(Items.COINS_995, 20))
         }

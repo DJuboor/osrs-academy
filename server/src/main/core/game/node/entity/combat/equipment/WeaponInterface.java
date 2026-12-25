@@ -420,6 +420,7 @@ public final class WeaponInterface extends Component {
 		setComponentVisibility(player, Components.WEAPON_STAFF_SEL_90, stdAutocastBookChild, !defensive);
 		current = (CombatSpell) (modern ? SpellBookManager.SpellBook.MODERN.getSpell(data[buttonId]) : SpellBookManager.SpellBook.ANCIENT.getSpell(data[buttonId]));
 		player.getProperties().setAutocastSpell(current);
+		player.getProperties().getCombatPulse().updateStyle(); // academy: the fight measures the spell's reach from now on, not the staff's
 		setAttribute(player, ATTRIBUTE_AUTOCAST_BUTTON_ID, buttonId);
 		setAttribute(player, ATTRIBUTE_AUTOCAST_STYLE, player.getSettings().getAttackStyleIndex());
 		setAttribute(player, ATTRIBUTE_AUTOCAST_WEAPON, player.getEquipment().getNew(3).getId()); // academy: the staff it was chosen with

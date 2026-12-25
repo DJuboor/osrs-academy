@@ -300,7 +300,7 @@ class OlafsQuestListeners : InteractionListener, InterfaceListener {
                     }
                     addItemOrDrop(player, PARCHMENT)
                     sendMessage(player, "You find a note in the chest...")
-                    addItemOrDrop(player, Items.COINS_995, 20000)
+                    platform.market.CoinFlow.pay(player, "quests", 20000)
                     for (i in 0 until 4) addItemOrDrop(player, Items.RUBY_1603)
                     sendMessage(player, "...and a huge heap of treasure!")
                     setVarbit(player, VARBIT_TREASURE, 1, true)

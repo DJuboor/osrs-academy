@@ -1,4 +1,4 @@
-{{Academy note|The dragon defender as this world's code runs it: the [[Warriors' Guild]] cyclopes' best defender, one step past rune, and the key to the [[Cyclops warlord]]s' pen where the [[Avernic defender]] drops.}}
+{{Academy note|The dragon defender in this world: the [[Warriors' Guild]] cyclopes' best defender, one step past rune, and the key to the [[Cyclops warlord]]s' pen where the [[Avernic defender]] drops.}}
 The '''dragon defender''' is a shield-slot defender: attack bonuses and Strength as well as defence, which a shield does not have.
 
 == Stats ==

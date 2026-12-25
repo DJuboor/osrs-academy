@@ -1,4 +1,4 @@
-{{Academy note|The Ancestral Glyph as this world's code runs it, from Old School RuneScape's [[The Inferno]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|The Ancestral Glyph in this world, from Old School RuneScape's [[The Inferno]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 The '''Ancestral Glyph''' is the shield that slides along the lava in front of [[TzKal-Zuk]] in the last wave of [[The Inferno]]. Standing behind it is the only way to survive his blasts, which hit up to 148 through any prayer.
 
 == Getting there ==

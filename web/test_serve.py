@@ -1463,6 +1463,7 @@ def test_a_staff_action_goes_to_its_world_with_the_session_and_only_its_plain_fi
     # And the world's refusal and its reason reach the page; without a session or a token nothing is asked
     assert site.staff("mute", {"target": "admin", "duration": "1h"}, "203.0.113.9", "a" * 64) == (400, {"error": "refused", "why": "boss is staff"})
     calls = len(world.calls)
+    assert site.staff("economy", {"days": 7}, "203.0.113.9", "")[0] == 401
     assert site.staff("me", {}, "203.0.113.9", "")[0] == 401 and serve.Site(CONFIG, fetch=world).staff("me", {}, "203.0.113.9", "a" * 64)[0] == 503
     assert len(world.calls) == calls
 

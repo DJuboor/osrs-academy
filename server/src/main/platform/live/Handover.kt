@@ -68,12 +68,40 @@ object Handover {
         Watch.login(session, info, rights, takes = true)
     }
 
+    /**
+     * Whether [p], whose connection died, keeps its place in the world for its player to come back to: on a Dungeoneering
+     * floor, which a logout ends for good with all that was found on it. The disconnection queue lets it go after five
+     * minutes all the same. A player who logs out keeps nothing.
+     */
+    @JvmStatic fun kept(p: Player): Boolean = dropped(p) && content.minigame.dungeoneering.Dungeon.of(p) != null
+
+    /** Whether [p] is still here though its connection is gone, and nobody asked for that. */
+    fun dropped(p: Player): Boolean = !p.isArtificial && p.session?.isActive == false && p.isAfkLogout != true && !p.getAttribute(LEAVING, false)
+
+    /** The player asks to log out: this is no lost connection. */
+    fun leaving(p: Player) = p.setAttribute(LEAVING, true)
+    private const val LEAVING = "logout:asked"
+
+    /**
+     * [session], whose login is checked, is [p]'s player back after their connection died: they go on where they stand, as at
+     * a handover, in place of a logout there and a login. False: not so, or [p] is dying or leaves just now.
+     */
+    fun resume(session: IoSession, info: LoginInfo, p: Player, rights: Int): Boolean {
+        if (!dropped(p) || !p.isActive || p.name !in core.game.world.repository.Repository.disconnectionQueue) return false
+        session.loginSecret = info.loginSecret
+        session.associatedUsername = info.username
+        Watch.login(session, info, rights, takes = true)
+        return true
+    }
+
     /** [w] has its snapshot and its first updates of [p]: from here on it is [p]'s connection. On the game thread. */
     internal fun take(p: Player, w: Watch.Watcher) {
         val old = p.session
         val new = w.session
         Watch.detach(w)
-        if (!old.isActive) { new.disconnect(); return } // the player is on their way out: the client logs in as ever
+        val back = dropped(p) // its own player, after a lost connection
+        if (!old.isActive && !back) { new.disconnect(); return } // the player is on their way out: the client logs in as ever
+        if (back) core.game.world.repository.Repository.disconnectionQueue.remove(p.name)
         w.info.hiddenChat.addAll(p.renderInfo.hiddenChat)
         p.renderInfo = w.info
         // the frame is the old client's: a new one of another kind changes it below, as a client that changes its window does

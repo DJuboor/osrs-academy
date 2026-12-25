@@ -1,10 +1,10 @@
-{{Academy note|The worlds this game runs, what each is for, and which character you play on each. One account and one password log in to all of them.}}
-This game runs four worlds you can play, listed in the [[Game client#World hopper|world hopper]] by what they are for. Your account is the same on all four: one name and one password. Express is where your main character lives; Normal, Quest and Beta each keep a character of their own, so nothing you do there touches your Express character (Quest's rewards are the one exception: see [[Questing]]).
+There are four '''worlds'''. '''Play Express''' for fast levels and the endgame, or '''Normal''' for the 2009 game at its own pace. '''Quest''' is for timed quest runs and '''Beta''' for trying new work. One account logs in to all of them, and each keeps its own characters, so nothing you do on one touches another (the Quest world's rewards are the exception: see [[Questing]]).
+<!--also: World; World list; Server list; Servers; Which world; Which world should I play; Express; Express world; Normal; Normal world; World 1; World 2; World 3; World 4; Switch world; Change world; World switcher; Move character to another world; Transfer character-->
 
 {| class="wikitable"
 ! World !! In the hopper !! Activity !! Rates !! Character !! What it is for
 |-
-| 1 || Normal || Normal || [[2009 rates preset|2009 rates]]: 2009's experience and 600 ms tick || its own || The game at 2009's pace: quests to do, no starting coins, bots and minigames as on Express
+| 1 || Normal || Normal || [[2009 rates preset|2009 rates]]: 2009's experience and 600 ms tick || its own || The game at 2009's pace: quests to do, bots and minigames as on Express
 |-
 | 2 || Express || Express || [[Express preset|Express]]: about 30 hours to max || your main || The main world: fast rates, every quest done, and the conveniences below
 |-
@@ -12,7 +12,6 @@ This game runs four worlds you can play, listed in the [[Game client#World hoppe
 |-
 | 4 || Beta || Beta (recorded) || Express's, on the newest build || its own || Testing new work and helping reproduce bug reports: see [[Beta]]
 |}
-<!--ai-->World 5 is a test world for agents and is not in the hopper.<!--/ai-->
 
 == Express ==
 Express is the main world. Its rates are on [[Express preset]]; beyond them it changes how much of the game is busywork:
@@ -26,23 +25,15 @@ Express is the main world. Its rates are on [[Express preset]]; beyond them it c
 * '''Every kill drops coins''' by the monster's combat level, on top of its drops.
 
 == Normal ==
-Normal plays 2009's rates and tick: about 1,500 hours to max, as in the original game. Quests are not done for you, no coins are given at the start, and the Grand Exchange charges no tax. None of Express's shortcuts above apply. What this game adds to 2009 (the [[Toolbelt]], the masters' containers, the client and its plugins, [[Bank presets]] and the rest) is the same as on Express. [[Later content]] lists what every world has from after 2009.
+Normal plays 2009's rates and tick: about 1,500 hours to max, as in the original game. Quests are not done for you, the Grand Exchange charges no tax, and its bots sell but never buy. None of Express's shortcuts above apply. What this game adds to 2009 (the [[Toolbelt]], the masters' containers, the client and its plugins, [[Bank presets]] and the rest) is the same as on Express. [[Later content]] lists what every world has from after 2009.
 
 == Ironman ==
-On Express and Normal the Magic Tutor offers [[Ironman]] mode (Standard, Hardcore or Ultimate) as Tutorial Island ends, and that is the only time it can be chosen. A mode belongs to a character, so an ironman on one world is an ordinary character on the others.
+On Express and Normal the Magic Tutor offers [[Ironman]] mode (Standard, Hardcore, Ultimate or [[Group Ironman|Group]]) as Tutorial Island ends, and that is the only time it can be chosen. A mode belongs to a character, so an ironman on one world is an ordinary character on the others.
 
 == Your account and its characters ==
-One account holds up to 20 characters and may make five new ones a day. The website's '''Account''' page is where you look after them: log in there with the game's name and password. Signed in, it shows who you are, ''Sign out'' and four sections, one open at a time:
-* '''Characters''' (open first). Each character is one row: its name, its main world, its combat and total level, and who is driving it. The row's button unfolds the worlds that character is on, each with its levels and its own ''Delete''.
-** ''Delete'' removes the character from that world: its save there, its hiscores entry and its record. The character must be logged out, and you type its name and your password to confirm.
-** '''New character''' asks for a name and a world. It uses the account's password, so there is no new one to remember.
-** '''Add a character you already have''' is for a character made before accounts held several, with a name and password of its own: enter them once and it joins this account.
-* '''Recovery email''': optional, and used only to recover a forgotten password. Save it or delete it.
-* '''Change password''': your current password, then the new one twice.
-* '''Delete account''': every character on every world is deleted, then the login, its email and every device<!--ai--> and AI<!--/ai--> it signed in. Every character must be logged out, and you type your username and your password to confirm.
-The [[Game client|game client]]'s settings belong to the account too: one copy for all its characters.<!--ai--> See [[Connect your AI]] for how an AI names the character it plays.<!--/ai-->
+One account holds up to 50 characters<!--worlds-->, each on one world<!--/worlds-->, and may make 15 new ones a day. [[Accounts and characters]] has how to make, link and delete them, and how to keep the account safe.
 
 == Moving between worlds ==
-Click a world in the world hopper, or in the logout panel's World Switcher, to hop: the client logs out and logs in on that world with the same login.
+Click a world in the world hopper, or in the logout panel's World Switcher, to hop: the client logs out and logs in on that world with the same login. A character cannot be moved from one world to another.
 
-[[Category:Academy pages]]
+[[Category:Academy pages]] [[Category:Playing here]]

@@ -1,6 +1,9 @@
 package content.stubs
 
+import content.area.rellekka.RellekkaZone
+import content.data.Quests
 import core.api.closeInterface
+import core.api.isQuestComplete
 import core.api.sendDialogue
 import core.api.sendMessage
 import core.api.sendNPCDialogue
@@ -36,7 +39,9 @@ class EverydayStubs : InteractionListener, InterfaceListener {
         )
         val ORGANS = intArrayOf(25818, 416)
         const val SCOREBOARD = 4484
-        val TRAVEL = intArrayOf(1304, 1385, 2438, 2300) // Kathy Corkat (3831) travels through Swan Song
+        val TRAVEL = intArrayOf(2438, 2300) // Kathy Corkat (3831) travels through Swan Song
+        /** Each Sailor's port of call and where one steps ashore, beside the other Sailor. */
+        val MISCELLANIA_SAILORS = mapOf(1304 to ("Miscellania" to Location.create(2581, 3845, 0)), 1385 to ("Rellekka" to Location.create(2629, 3693, 0)))
         val WORK_FOR = intArrayOf(758, 918, 2237, 2238, 3806)
         const val TROLLHEIM_WARNING = 581
         const val COINSHARE_BUTTON = 33
@@ -62,6 +67,13 @@ class EverydayStubs : InteractionListener, InterfaceListener {
         }
         // Quick Travel: the same journey the NPC's dialogue offers, so it opens there (their own dialogue, else the default line).
         on(TRAVEL, IntType.NPC, "travel") { player, node -> DefaultTalk.noShop(player, node.asNpc()) }
+        // The Sailors between Rellekka and Miscellania, for a Fremennik (the OSRS wiki's Sailor page: The Fremennik Trials done).
+        on(MISCELLANIA_SAILORS.keys.toIntArray(), IntType.NPC, "travel") { player, node ->
+            val (place, landing) = MISCELLANIA_SAILORS.getValue(node.id)
+            if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS)) RellekkaZone.sail(player, place, landing)
+            else sendMessage(player, "Only a Fremennik may travel on this ship.")
+            true
+        }
         // Work-for is the 2009 Jobs board, which this world has no jobs for: the NPC says so.
         on(WORK_FOR, IntType.NPC, "work-for") { player, node ->
             sendNPCDialogue(player, node.id, "I've no work that needs doing at the moment, thanks. Try me another day.", FacialExpression.NEUTRAL)

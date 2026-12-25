@@ -37,6 +37,7 @@ class SantaHolidayRandomDialogue : DialogueFile() {
             31 -> {
                 val loot = content.event.holiday.Presents.loot() // academy: never empty
                 addItemOrDrop(player!!, loot.id, loot.amount)
+                if (loot.id == 995) platform.market.CoinFlow.into(player!!, "holiday", loot.amount.toLong()) else platform.live.EconomyWatch.found(player!!, loot)
                 HolidayRandoms.terminateEventNpc(player!!)
                 end()
             }

@@ -1,0 +1,15 @@
+'''Quest Helper''' is the [[Plugins|plugin]] that walks you through a quest: it says what to do next, shows the items you still need, and points at where to go. It is on from the start. Open its panel from the side bar and pick a quest.
+<!--also: Quest helper plugin; Quest plugin; How to do quests; Help with a quest; Quest help; Step by step quests-->
+
+For the step you are on, it:
+* lists the items it needs: green when you carry them, yellow when they are banked, red when you have none;
+* outlines the person or object to click, with an arrow over it, on the minimap and on the world map;
+* highlights the item to use in your backpack;
+* colours the answer to pick in a conversation;
+* marks the safe tiles or next move on puzzles that have them.
+
+It follows where your quest really stands, so you can start it halfway through. The steps are those of this wiki's quick guides, which you can read on the quest's own page: see [[Quests]]. A quest without a guide shows its journal instead.
+
+Not sure which quest to do? See the [[Optimal quest guide]].
+
+[[Category:Playing here]] [[Category:Academy pages]]

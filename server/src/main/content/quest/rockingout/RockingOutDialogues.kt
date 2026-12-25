@@ -557,7 +557,7 @@ class RustyAnchorRockingDialogue : DialogueLabeller() {
         label("reward")
         npc(ChatAnim.ASKING, "Have you taken that order to Braindeath yet?")
         player("Yes.")
-        exec { player, _ -> addItemOrDrop(player, Items.COINS_995, 20); setAttr(player, ATTR_BRAIN, 5) }
+        exec { player, _ -> platform.market.CoinFlow.pay(player, "quests", 20); setAttr(player, ATTR_BRAIN, 5) }
         npc(ChatAnim.HAPPY, "That's great! Here's the gold I promised you.")
         player("Err, thanks.")
         npc("Well, I'm sure that swill will be arriving soon, if you want to kill yourself with it.")

@@ -410,7 +410,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                 }
 
                 addItem(player, delivery.id, delivery.amount)
-                if (cost.id == Items.COINS_995) platform.market.CoinFlow.outOf(player, "shops", cost.amount.toLong()) // academy: coins out of the people (E-9)
+                if (cost.id == Items.COINS_995) platform.market.CoinFlow.outOf(player, "shops", cost.amount.toLong()).also { platform.live.EconomyWatch.paid(player, delivery.id, delivery.amount.toLong()) } // academy: coins out of the people (E-9)
                 if (currency != Items.COINS_995) content.system.CollectionLog.obtain(player, item.id, item.amount) // academy: a reward shop's purchase (Castle Wars tickets) goes in the collection log
 
                 needsUpdate[stockKey(player)] = true
@@ -503,7 +503,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                 return TransactionStatus.Failure("Did not have enough inventory space")
             }
             addItem(player, profit.id, profit.amount)
-            if (profit.id == Items.COINS_995) platform.market.CoinFlow.into(player, "shops", profit.amount.toLong()) // academy: coins into the people (E-9)
+            if (profit.id == Items.COINS_995) platform.market.CoinFlow.into(player, "shops", profit.amount.toLong()).also { platform.live.EconomyWatch.paid(player, item.id, -item.amount.toLong()) } // academy: coins into the people (E-9)
             if(!item.definition.isUnnoted)
             {
                 item.id = item.noteChange

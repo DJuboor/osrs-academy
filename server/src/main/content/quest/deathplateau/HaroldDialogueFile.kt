@@ -186,7 +186,7 @@ class HaroldDialogueFile : DialogueFile() {
                             if (wager > haroldAmount) {
                                 npcl(FacialExpression.FRIENDLY, "Oh dear, I seem to have run out of money!").also { stage++ }
                             } else {
-                                addItemOrDrop(player!!, Items.COINS_995, wager * 2)
+                                platform.market.CoinFlow.pay(player!!, "activities", wager * 2)
                                 sendMessage(player!!, "Harold has given you your winnings!")
                                 setAttribute(player!!, ATTRIBUTE_HAROLD_MONEY,haroldAmount - wager)
                                 sendItemDialogue(player!!, Items.COINS_995, "Harold has given you your winnings!").also { stage = END_DIALOGUE }
@@ -202,7 +202,7 @@ class HaroldDialogueFile : DialogueFile() {
                         sendMessage(player!!, "Harold has given you some of your winnings!")
                         val haroldAmount = getAttribute(player!!, ATTRIBUTE_HAROLD_MONEY, 200)
                         setAttribute(player!!, ATTRIBUTE_HAROLD_MONEY,0)
-                        addItemOrDrop(player!!, Items.COINS_995, haroldAmount)
+                        platform.market.CoinFlow.pay(player!!, "activities", haroldAmount)
                         stage++
                     }
                     37 -> npcl(FacialExpression.FRIENDLY, "I'll write you out an IOU for the rest.").also { stage++ }
@@ -279,7 +279,7 @@ class HaroldDialogueFile : DialogueFile() {
                         if (wager > haroldAmount) {
                             npcl(FacialExpression.DRUNK, " Um...not enough money.").also { stage++ }
                         } else {
-                            addItemOrDrop(player!!, Items.COINS_995, wager * 2)
+                            platform.market.CoinFlow.pay(player!!, "activities", wager * 2)
                             sendMessage(player!!, "Harold has given you your winnings!")
                             setAttribute(player!!, ATTRIBUTE_HAROLD_MONEY,haroldAmount - wager)
                             sendItemDialogue(player!!, Items.COINS_995, "Harold has given you your winnings!").also { stage = END_DIALOGUE }
@@ -290,7 +290,7 @@ class HaroldDialogueFile : DialogueFile() {
                         sendMessage(player!!, "Harold has given you some of your winnings!")
                         val haroldAmount = getAttribute(player!!, ATTRIBUTE_HAROLD_MONEY, 200)
                         setAttribute(player!!, ATTRIBUTE_HAROLD_MONEY,0)
-                        addItemOrDrop(player!!, Items.COINS_995, haroldAmount)
+                        platform.market.CoinFlow.pay(player!!, "activities", haroldAmount)
                         stage++
                     }
                     34 -> npcl(FacialExpression.DRUNK, "I owe you the resht!").also { stage++ }

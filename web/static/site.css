@@ -841,19 +841,20 @@ table.admin-table.facts th:first-child { width: 180px; color: var(--dim); font-w
     .admin [data-pane] { overflow-x: auto; }
     .controls td:first-child, .controls td:nth-child(2) { white-space: normal; }
 }
-/* the Players, Bot watch and Gold tabs (static/staff-tools.js) */
+/* the Players, Bot watch, Gold and Economy tabs (static/staff-tools.js) */
 .st-name { padding: 0; background: none; border: 0; color: var(--orange); font: inherit; text-align: left; text-shadow: var(--shadow); cursor: pointer; }
 .st-name:hover { color: var(--yellow); }
 .st-small { font-weight: 400; } table.admin-table td b.st-small { color: var(--text); }
 .st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
 .st-flag { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin: 10px 0; padding: 10px 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); }
-.st-flag > div { flex: 1; min-width: 240px; } .st-flag ul { margin: 6px 0; padding-left: 20px; }
+.st-two > div { min-width: 0; } .st-flag > div { flex: 1; min-width: 240px; } .st-flag ul { margin: 6px 0; padding-left: 20px; }
+.st-event { align-items: center; margin: 6px 0; padding: 6px 12px; } .st-event h3, .st-event p { margin: 0; } .st-event .row { flex-wrap: nowrap; }
 .st-flag.first { border-color: var(--yellow); } .st-first { padding: 1px 8px; background: var(--yellow); color: #000; font-weight: 400; text-shadow: none; }
 .st-flag li b { color: var(--yellow); font-weight: 400; } .st-flag li ul { color: var(--dim); }
 .st-dots { margin: 0; } .st-dots svg { background: rgba(0, 0, 0, 0.6); border: 1px solid #6b6453; } .st-dots circle { fill: var(--yellow); fill-opacity: 0.75; stroke: #000; stroke-width: 2; }
 .st-week { margin: 0; } .st-week svg { display: block; } .st-hour { fill: var(--yellow); }
 .st-week .st-tick { font-size: 11px; }
-#st-line svg { display: block; max-width: 100%; touch-action: pan-y; }
+#st-line svg, .st-chart svg { display: block; max-width: 100%; touch-action: pan-y; }
 .st-grid { stroke: #6b6453; stroke-opacity: 0.5; } .st-tick { fill: var(--dim); font-size: 14px; } .st-line { fill: none; stroke: var(--yellow); stroke-width: 2; }
 .st-cross { stroke: var(--dim); } .st-dot { fill: var(--yellow); stroke: #000; stroke-width: 2; }
 .admin details > summary { cursor: pointer; margin-top: 16px; color: var(--orange); }

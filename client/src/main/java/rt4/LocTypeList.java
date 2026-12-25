@@ -6,11 +6,11 @@ import org.openrs2.deob.annotation.Pc;
 
 public class LocTypeList {
 	@OriginalMember(owner = "client!oe", name = "j", descriptor = "Lclient!n;")
-	public static final SoftLruHashTable types = new SoftLruHashTable(64);
+	public static final SoftLruHashTable types = new SoftLruHashTable(1024);
 	@OriginalMember(owner = "client!nf", name = "f", descriptor = "Lclient!n;")
 	public static final SoftLruHashTable rawModelCache = new SoftLruHashTable(500);
 	@OriginalMember(owner = "client!he", name = "fb", descriptor = "Lclient!n;")
-	public static final SoftLruHashTable staticEntityCache = new SoftLruHashTable(30);
+	public static final SoftLruHashTable staticEntityCache = new SoftLruHashTable(256);
 	@OriginalMember(owner = "client!vf", name = "l", descriptor = "Lclient!n;")
 	public static final SoftLruHashTable animatedEntityCache = new SoftLruHashTable(50);
 	@OriginalMember(owner = "client!cg", name = "c", descriptor = "Z")

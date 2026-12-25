@@ -1,10 +1,10 @@
-{{Academy note|The formulas this world's engine uses for whether a swing lands and how hard it can hit, for melee, ranged and magic, with worked examples. They follow the Old School formulas closely for melee, but Void Knight, Dharok's and magic damage work differently here.}}
+{{Academy note|The formulas this world uses for whether a swing lands and how hard it can hit, for melee, ranged and magic, with worked examples. They follow the Old School formulas closely for melee, but Void Knight, Dharok's and magic damage work differently here.}}
 The '''maximum hit''' is the most damage one attack can do. Every attack in this world is two rolls:
 
 # '''Does it land?''' Your attack roll against the target's defence roll gives a hit chance (below).
 # '''How hard?''' If it lands, the damage is a whole number from 0 to the maximum hit, every value equally likely. So the average landed hit is half the maximum.
 
-A hit can never be bigger than the target's remaining [[Hitpoints]]: the engine trims it, so a monster on 3 Hitpoints shows a 3 even from a 40 max hit.
+A hit can never be bigger than the target's remaining [[Hitpoints]]: it is trimmed, so a monster on 3 Hitpoints shows a 3 even from a 40 max hit.
 
 == Accuracy ==
 '''Your attack roll''' (a player):
@@ -42,12 +42,16 @@ So doubling your roll over theirs lands about 75% of swings, and having half of 
 '''Monsters:''' floor(0.5 + (Strength + 9) x (strength bonus + 64) / 640).
 
 == Ranged maximum hit ==
-The same as melee, with your [[Ranged]] level in place of Strength and the ranged strength of your ammunition (or thrown weapon) in place of the strength bonus. Accurate style adds +3 to the damage level as well as to accuracy, and Void ranged multiplies the Ranged level by 1.2 for damage as well. Black mask and Salve amulet do nothing for ranged here.
+The same as melee, with your [[Ranged]] level in place of Strength and the ranged strength of your ammunition (or thrown weapon) in place of the strength bonus. Accurate style adds +3 to the damage level as well as to accuracy, and Void ranged multiplies the Ranged level by 1.2 for damage as well. A slayer helmet or [[focus sight]] gives 15% more accuracy and damage against your Slayer task; a plain black mask and the Salve amulet do nothing for ranged.
 
 Bolts with special effects (the enchanted bolts) can override this; when the diamond bolt effect fires, the shot lands automatically, hits 15% harder and ignores drained Ranged.
 
 == Magic maximum hit ==
-A player's spell hits up to the spell's own listed maximum, and nothing raises it: there is no magic damage bonus from gear, prayer or level for ordinary spells. Your Magic level and magic attack bonus only make the spell land more often. (Player spells pay their base experience even when they splash.) The [[Salamander]]s are the exception; they use a Strength-like formula on your Magic level.
+A player's spell hits up to the spell's own listed maximum. Your Magic level, prayers and magic attack bonus only make it land more often. A few items raise the damage itself:
+* The arcane necklaces: [[Arcane pulse necklace|pulse]] 5%, [[Arcane blast necklace|blast]] 10%, [[Arcane stream necklace|stream]] 15%.
+* The [[Chaotic staff]] 20%, the [[Gravite staff]] 5%.
+* On a [[Slayer]] task, any [[slayer helmet]] or a [[hexcrest]]: 15%.
+A necklace and a staff add together; the Slayer bonus then multiplies the result. (Player spells pay their base experience even when they splash.) [[Salamander]]s use a Strength-like formula on your Magic level, and the [[polypore staff]] and [[trident of the swamp]] cast spells of their own that grow with it.
 
 == Damage reduction ==
 * '''Protection prayers''' block a monster's hit of the right style completely and cut a player's hit by 40%. See [[Combat#Protection prayers]].

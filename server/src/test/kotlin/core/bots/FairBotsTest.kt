@@ -91,6 +91,8 @@ class FairBotsTest {
             for (s in 0..6) { bot.player.skills.setStaticLevel(s, 99); bot.player.skills.setLevel(s, 99) }
             bot.player.skills.updateCombatLevel()
             assertFalse(BountyHunterBots.fair(bot, person, null), "a maxed bot picked on a level 3")
+            person.skullManager.isSkulled = true // as everyone in a crater is
+            assertFalse(BountyHunterBots.fair(bot, person, null), "the crater's own skull made a level 3 fair game")
             assertTrue(BountyHunterBots.fair(bot, person, person), "its assigned target is fair game")
             // When the person hits the bot, Then it may fight back
             bot.player.impactHandler.manualHit(person, 1, ImpactHandler.HitsplatType.NORMAL)

@@ -1,15 +1,31 @@
-{{Academy note|What this wiki is and where its pages come from.}}
-This wiki is the reference for this game: RuneScape as it stood in 2009, with bosses and content through 2013 (see [[Later content]]). Start with the [[New player guide]], or the [[RuneScape Wiki|main page]].
+This wiki is the reference for OSRS Academy: what each thing is, where it is, and what it does in this game, which is RuneScape as it stood in 2009 with later content brought in (see [[Later content]]). New here? Start with the [[New player guide]] or [[What is different here]].
 
-== Where the pages come from ==
-* Most articles are the RuneScape Wiki as it stood on 1 February 2009 (runescape.wiki, CC BY-NC-SA 3.0). Each links the revision it was taken from.
-* Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original.
-* "In this world" boxes, quest guides, training guides, prices and drop rates come from this game's own data and code, so they match what you meet in the game.
+== Which pages to trust for what ==
+{| class="wikitable"
+! Page !! Written from !! Trust it for
+|-
+| No line at the top || this game itself || everything
+|-
+| "In this world" box || this game itself, above a 2009 article || the box, over anything below it that disagrees
+|-
+| "2009 article" line || the RuneScape Wiki of 1 February 2009 || where things are, how quests and dialogue go, what an item is. Check rates, prices and drops elsewhere
+|-
+| "RuneScape's own history" line || the same || the past only: updates, events and offers of RuneScape's own, which are not part of this game
+|}
+Quest quick guides, training guides, prices, drop tables and the facts boxes come from this game's own data.
 
 <!--worlds-->== Numbers for each world ==<!--/worlds--><!--one-world-->== The numbers ==<!--/one-world-->
-<!--worlds-->The worlds play at different rates (see [[Worlds]]).<!--/worlds--><!--one-world-->The world's rates are on [[Worlds]].<!--/one-world--> A number that depends on a world's settings, such as experience rates or prices, <!--worlds-->is worked out for the world named at the top of every page.<!--/worlds--><!--one-world-->is worked out from the world itself as you open the page.<!--/one-world--><!--worlds--> Pick another world there to see its numbers.<!--/worlds-->
+<!--worlds-->The worlds play at different rates (see [[Worlds]]). A number that depends on them, such as an experience rate or a price, is worked out for the world named at the top of every page. Pick another world there to see its numbers.<!--/worlds-->
+<!--one-world-->The world's rates are on [[Worlds]]. A number that depends on them, such as an experience rate or a price, is worked out from the world itself as you open the page.<!--/one-world-->
+
+== Found a mistake? ==
+Report it as you would a bug: press F12 in the game, or type /bug and what is wrong (see [[Game client#Reporting a bug|Reporting a bug]]).
 
 == For your AI ==
-Every page is also served as JSON for AI assistants: see [[Connect your AI]].
+Every page is also served as JSON: add <code>/api/page/</code> before its title, or search at <code>/api/search</code>. See [[Connect your AI]].
 
-[[Category:Academy pages]]
+== Licences ==
+* 2009 articles are the RuneScape Wiki's (runescape.wiki), CC BY-NC-SA 3.0. Each links the revision it was taken from.
+* Guides marked as from the 2009scape wiki are CC BY-SA 4.0 and link their original.
+
+[[Category:Playing here]] [[Category:Academy pages]]

@@ -98,6 +98,6 @@ class FightArena : Quest(Quests.FIGHT_ARENA, 61, 60, 2, 17, 0, 1, 14) {
 
         rewardXP(player, Skills.ATTACK, 12175.0)
         rewardXP(player, Skills.THIEVING, 2175.0)
-        addItemOrDrop(player, COINS_995, 1000)
+        platform.market.CoinFlow.pay(player, "quests", 1000)
     }
 }

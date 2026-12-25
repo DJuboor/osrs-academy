@@ -645,6 +645,9 @@ class TransportGraph(val edges: List<Edge>, val notes: Map<String, Int>) {
             // Monks of Entrana (EntranaListeners): Take-boat, no weapons or armour going out
             npcEdge(EdgeKind.SHIP, intArrayOf(2728, 657, 2729), Location(3045, 3236, 0), "Take-boat", Ships.PORT_SARIM_TO_ENTRANA.location, "ship to Entrana", listOf(Req.NoWeapons))
             npcEdge(EdgeKind.SHIP, intArrayOf(2730, 658, 2731), Location(2834, 3335, 0), "Take-boat", Ships.ENTRANA_TO_PORT_SARIM.location, "ship to Port Sarim", emptyList())
+            content.stubs.EverydayStubs.MISCELLANIA_SAILORS.let { s -> for ((npc, from) in listOf(1304 to s.getValue(1385), 1385 to s.getValue(1304))) {
+                npcEdge(EdgeKind.SHIP, intArrayOf(npc), from.second, "Travel", s.getValue(npc).second, "ship to ${s.getValue(npc).first}", listOf(Req.Quest(Quests.THE_FREMENNIK_TRIALS)))
+            } }
             // gliders (GliderPlugin, which serves NPCs 3809-3813 alike): the Glider option opens the map interface (138), where
             // the trip presses the destination's button (GliderInterface); The Grand Tree first
             val grandTree = Req.Quest(Quests.THE_GRAND_TREE)

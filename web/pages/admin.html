@@ -20,6 +20,7 @@
       <button data-tab="players">Account records</button>
       <button data-tab="botwatch">Bot watch</button>
       <button data-tab="gold">Gold</button>
+      <button data-tab="economy">Economy</button>
       <button data-tab="moderation">Reports</button>
       <button data-tab="playerreports">Bug reports</button>
       <h2>Game</h2>
@@ -298,6 +299,30 @@
     <table class="admin-table"><thead><tr><th>Player</th><th>Net worth</th><th>Coins</th><th>Change</th><th>Seen (UTC)</th></tr></thead><tbody id="gd-risen"></tbody></table>
     <div class="st-two"><div><h2>Coins made, everyone</h2><table class="admin-table"><thead><tr><th>From</th><th>Coins</th></tr></thead><tbody id="gd-in"></tbody></table></div><div><h2>Coins spent, everyone</h2><table class="admin-table"><thead><tr><th>On</th><th>Coins</th></tr></thead><tbody id="gd-out"></tbody></table></div></div>
     <details><summary>Settings</summary><div id="set-gold"></div></details>
+  </div>
+  <div data-pane="economy" hidden>
+    <h2>Economy</h2>
+    <p class="hint">Wealth that came from nowhere, or too fast. Playing long hours is never a sign here, a script's included. Every movement between players is on the Gold tab.</p>
+    <p class="msg" id="ec-msg" role="status" aria-live="polite"></p>
+    <div class="seg" id="ec-days" role="group" aria-label="Over"><button data-days="1">Day</button><button data-days="7" class="on">Week</button><button data-days="30">Month</button></div>
+    <p id="ec-say" role="status" aria-live="polite"></p>
+    <div id="ec-list"></div>
+    <p class="hint" id="ec-checked"></p>
+    <details id="ec-staff"><summary></summary><div id="ec-staff-list"></div></details>
+    <h2>Without a record</h2>
+    <p class="hint">Coins and valuable items a player gained that no drop, sale, trade, pickup or withdrawal on record explains, the small ones too.</p>
+    <div class="scroll"><table class="admin-table"><thead><tr><th>Player</th><th>Coins</th><th>Items</th><th>Last (UTC)</th></tr></thead><tbody id="ec-nowhere"></tbody></table></div>
+    <h2>Fastest hours</h2>
+    <p class="hint" id="ec-pace"></p>
+    <div class="scroll"><table class="admin-table"><thead><tr><th>Player</th><th>Best hour</th><th>Their usual hour</th><th>Hours played</th><th>When (UTC)</th></tr></thead><tbody id="ec-fast"></tbody></table></div>
+    <h2>Whole economy</h2>
+    <dl class="admin-stats" id="ec-stats"></dl>
+    <div class="st-two"><div><h2>Net worth, all together</h2><div class="st-chart" id="ec-total"></div></div><div><h2>Coins, all together</h2><div class="st-chart" id="ec-coins"></div></div></div>
+    <div class="st-two"><div><h2>Coins in, by source</h2><div class="scroll"><table class="admin-table"><thead><tr><th>From</th><th>Coins</th><th>Usual hour</th><th>Highest hour</th></tr></thead><tbody id="ec-in"></tbody></table></div></div><div><h2>Coins out, by source</h2><div class="scroll"><table class="admin-table"><thead><tr><th>On</th><th>Coins</th><th>Usual hour</th><th>Highest hour</th></tr></thead><tbody id="ec-out"></tbody></table></div></div></div>
+    <h2>Valuable items in the world</h2>
+    <div class="scroll"><table class="admin-table"><thead><tr><th>Item</th><th>Now</th><th>Change</th><th>Largest rise in a day</th></tr></thead><tbody id="ec-rares"></tbody></table></div>
+    <details><summary>What this cannot see</summary><ul id="ec-blind"></ul></details>
+    <details><summary>Settings</summary><div id="set-economy"></div></details>
   </div>
 <script src="/static/staff-tools.js" defer></script>
 

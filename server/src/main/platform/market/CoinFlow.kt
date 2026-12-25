@@ -45,7 +45,19 @@ object CoinFlow {
     @JvmStatic fun intoUid(uid: Int, source: String, amount: Long) { if (person(uid)) { add(null, source, amount, true); platform.live.Progress.coinsUid(uid, source, amount, true); platform.live.GoldWatch.coins(uid, source, amount, true) } }
     @JvmStatic fun outOfUid(uid: Int, sink: String, amount: Long) { if (person(uid)) { add(null, sink, amount, false); platform.live.Progress.coinsUid(uid, sink, amount, false); platform.live.GoldWatch.coins(uid, sink, amount, false) } }
     /** The staff's Gold tab (world.staff_tools): a person's coins by source, by the hour. */
-    private fun booked(player: Player, key: String, amount: Long, gained: Boolean) { if (platform.live.StaffTools.on && !player.isArtificial) platform.live.GoldWatch.coins(player.details.uid, key, amount, gained) }
+    private fun booked(player: Player, key: String, amount: Long, gained: Boolean) {
+        if (!platform.live.StaffTools.on || player.isArtificial) return
+        platform.live.GoldWatch.coins(player.details.uid, key, amount, gained)
+        if (key !in ELSEWHERE) platform.live.EconomyWatch.paid(player, 995, if (gained) amount else -amount)
+    }
+    /** Coins not in hand yet (on the ground: they are when picked up), and those a finished trade or stake tells of itself. */
+    private val ELSEWHERE = setOf("drops", "kill_coins", "kills", "bot_trades", "bot_stakes")
+
+    /** [n] coins of [source] handed to [player], at their feet when the pack is full, and counted. */
+    @JvmStatic fun pay(player: Player, source: String, n: Int) { core.api.addItemOrDrop(player, 995, n); into(player, source, n.toLong()) }
+
+    /** The coins among [items], a [source]'s reward handed to [player]. */
+    @JvmStatic fun loot(player: Player, source: String, items: Collection<core.game.node.item.Item?>) = items.forEach { if (it?.id == 995) into(player, source, it.amount.toLong()) }
     // a bot's account uid is negative (AIPlayer), so an offline one is no person either: its trades counted as a person's
     // and waited in Progress's pending map for a login that never comes
     private fun person(uid: Int) = core.game.world.repository.Repository.uid_map[uid]?.let { !it.isArtificial } ?: (uid > 0)

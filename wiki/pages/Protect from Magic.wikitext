@@ -1,4 +1,4 @@
-{{Academy note|Protect from Magic as this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+{{Academy note|Protect from Magic in this world. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
 '''Protect from Magic''' is a [[Prayer]] at level 37. While it is on, its icon shows over your head for everyone to see.
 
 == What it does ==

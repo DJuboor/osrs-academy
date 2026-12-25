@@ -98,6 +98,7 @@ public class SirAmikVarzeDialogue extends DialoguePlugin {
 				stage = 4;
 				break;
 			case 4:
+				platform.market.CoinFlow.into(player, "quests", 2500); // academy: coins into the people
 				if (!player.getInventory().add(new Item(995, 2500))) {
 					GroundItemManager.create(new Item(995, 2500), player);
 				}

@@ -283,6 +283,7 @@ object MiscKingdom {
             val n = minOf(asked, amountInInventory(player, Items.COINS_995), room)
             if (n > 0 && removeItem(player, Item(Items.COINS_995, n))) {
                 setAttribute(player, ATTR_COFFER, coffer(player) + n)
+                platform.live.EconomyWatch.passed(player, Items.COINS_995, -n.toLong())
                 sendDialogue(player, "Added $n coins to the coffers.")
             }
             open(player)
@@ -299,6 +300,7 @@ object MiscKingdom {
             if (n > 0) {
                 setAttribute(player, ATTR_COFFER, coffer(player) - n)
                 addItem(player, Items.COINS_995, n)
+                platform.live.EconomyWatch.passed(player, Items.COINS_995, n.toLong())
                 sendDialogue(player, "Withdrew $n coins.")
             }
             open(player)

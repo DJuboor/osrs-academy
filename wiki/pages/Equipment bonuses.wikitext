@@ -1,4 +1,4 @@
-{{Academy note|What each number on the equipment screen does in this world's combat code, read from the engine. Every worn item adds its bonuses to one running total per bonus; nothing caps the total. For which items give the most, see [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]].}}
+{{Academy note|What each number on the equipment screen does in this world. Every worn item adds its bonuses to one running total per bonus; nothing caps the total. For which items give the most, see [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]].}}
 '''Equipment bonuses''' are the numbers an item adds while it is worn. The game adds up the bonuses of every worn item into fifteen totals, and the combat formulas read those totals, always as ''bonus + 64'': a bonus of 0 is the baseline, +64 doubles the multiplier, and a negative bonus makes it worse than wearing nothing.
 
 == The fifteen bonuses ==
@@ -25,7 +25,7 @@
 |-
 | Ranged strength || no || Ranged max hit (from the ammunition, or the weapon for thrown weapons and the crystal bow)
 |-
-| Magic damage || no || almost nothing for players; see below
+| Magic damage || no || almost nothing: the items that raise spell damage do it as a percentage; see below
 |}
 
 == Accuracy and defence ==
@@ -38,20 +38,24 @@ Two consequences for choosing gear:
 == Strength and max hit ==
 Melee max hit = ⌊0.5 + (effective Strength) × (Strength bonus + 64) / 640⌋, where effective Strength is the boosted Strength level raised by prayer, +3 on Aggressive (+1 Controlled) and +8. Every 10 points of Strength bonus add about one hit point to the max at 60 Strength.
 
-Ranged max hit uses the same shape with the Ranged level and the ''Ranged strength'' bonus. A bow has no Ranged strength of its own: the arrow does. Thrown weapons (darts, knives, throwing axes, javelins) and the crystal bow carry it themselves; the engine ignores any arrows worn alongside them.
+Ranged max hit uses the same shape with the Ranged level and the ''Ranged strength'' bonus. A bow has no Ranged strength of its own: the arrow does. Thrown weapons (darts, knives, throwing axes, javelins) and the crystal bow carry it themselves; any arrows are ignored worn alongside them.
 
 == Magic damage ==
-A player's combat spell hits up to the spell's own base damage; equipment does not raise it. The magic damage bonus enters only a fallback formula for spells with no base damage, so no item meaningfully raises spell damage in this world. Magic attack bonus still matters: it makes spells land. Players cast every 5 ticks whatever staff they hold.
+A combat spell hits up to its own listed maximum. Magic attack makes it land; it does not make it hit harder. These items do:
+* The arcane necklaces: [[Arcane pulse necklace|pulse]] 5%, [[Arcane blast necklace|blast]] 10%, [[Arcane stream necklace|stream]] 15%.
+* The [[Chaotic staff]] 20%, the [[Gravite staff]] 5%.
+* On a [[Slayer]] task, any [[slayer helmet]] or a [[hexcrest]]: 15%.
+A spell takes 5 ticks at 2009's speed whatever staff you hold ([[Attack speed]]).
 
 == Prayer ==
 Every 2 ticks each active prayer drains 0.6 / (drain rate × (1 + Prayer bonus / 30)) points. A Prayer bonus of +15 makes prayers last 1.5 times as long, +30 twice as long.
 
 == Attack speed ==
-A weapon's speed is the number of game ticks between attacks (4 for most one-handed weapons, unarmed included). The Rapid style takes one tick off. This world runs a {{World|tick_ms}} ms tick, so speed 4 is an attack every {{World|duration|4}}. Damage over time is max hit divided by speed: see [[Melee weapons]].
+A weapon's speed is the number of game ticks between attacks (4 for most one-handed weapons, unarmed included). The Rapid style takes one tick off. This world runs a {{World|tick_ms}} ms tick, and players here attack {{World|player_attack_speed}} times as fast as the listed speed, so speed 4 is an attack every {{World|attack_seconds|4}} seconds. Damage over time is max hit divided by speed: see [[Melee weapons]].
 
 == Bonuses that change outside the item ==
 * Salve amulet: +15% melee accuracy and max hit against undead (salve amulet (e) +20%). On a Slayer task, the slayer helmet and black mask multiply melee accuracy and max hit.
 * The Dragonfire shield gains 1 to every defence bonus except Magic per 20 charges.
-* No skillcape changes a bonus: every skillcape gives +9 to each defence (the trimmed cape also +4 Prayer), and their functions (Boost, teleports, the Defence cape's ring of life effect, the Ranging cape's accumulator and the rest) are on [[Skillcape]]. 2009scape's own perks that would (Strength cape +20% weapon strength, Defence cape +20% shield defence) are switched off in this world.
+* No skillcape changes a bonus: every skillcape gives +9 to each defence (the trimmed cape also +4 Prayer), and their functions (Boost, teleports, the Defence cape's ring of life effect, the Ranging cape's accumulator and the rest) are on [[Skillcape]].
 
 [[Category:Academy pages]] [[Category:Equipment]]

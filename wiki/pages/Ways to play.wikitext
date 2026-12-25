@@ -1,0 +1,47 @@
+'''OSRS Academy''' plays in a web browser with nothing to install, on a computer or a phone, or as a game you download for '''Windows''', '''Mac''' and '''Linux'''. Every way in is the same game, with the same account, characters and worlds, so you can train at your desk and carry on from your phone.
+<!--also: How to play; Play OSRS Academy; Playing OSRS Academy; Play in browser; Browser client; Web client; Play online; Play on phone; Phone; Mobile; Mobile client; Play on mobile; Android; iPhone; iPad; iOS; App; Download; Download the game; Download client; Install; Installing; System requirements; Windows; Mac; macOS; Linux; Chromebook; Updates; Updating; Client update; World update-->
+
+{| class="wikitable"
+! On !! How !! Needs
+|-
+| Any computer || '''In the browser''': {{Site|play|play.osrs-academy.org}} || an up-to-date browser
+|-
+| A phone or tablet || '''In the browser''', the same address, held sideways || nothing to install
+|-
+| Windows || {{Site|download|the download}} || Windows 10 or 11
+|-
+| Mac || {{Site|download|the download}} || macOS 11 or newer, Apple silicon or Intel
+|-
+| Linux || {{Site|download|the download}} || 64-bit Intel or AMD
+|}
+
+== Make an account ==
+Create one on the {{Site|signup|website}}, or in the game: on the login screen press '''New User''', type a name and a password twice, then '''Create'''. If the name is taken, the box offers similar free ones to click. Your character starts on [[Tutorial Island]]; the [[New player guide]] takes it from there. One account holds many characters: see [[Accounts and characters]].
+
+== In the browser ==
+Open {{Site|play|play.osrs-academy.org}} and log in. It is the same client as the download, with its side panel and [[Plugins|plugins]]. The first visit fetches the game; the browser keeps it, so later visits start faster.
+
+=== On a phone or tablet ===
+Hold the phone sideways. The game lays itself out for touch: a tap is a left click, and a strip of buttons beside the game opens the keyboard, the chat, the plugins, the whole screen, the world list and a bug report.
+
+== The download ==
+The download has the game, its plugins and its own Java, so there is nothing else to install. Unzip it somewhere you will keep it, then:
+* '''Windows:''' right-click the zip and choose ''Extract All'', then double-click '''OSRS Academy''' in the folder. Windows says ''Windows protected your PC'': press ''More info'', then ''Run anyway''. It asks once. If Smart App Control blocks it there is no ''Run anyway'': play in the browser instead.
+* '''Mac:''' drag '''OSRS Academy''' into Applications and double-click it. macOS says it could not verify the app: press ''Done'', open ''System Settings'', ''Privacy & Security'', scroll to Security and press ''Open Anyway''. It asks once.
+* '''Linux:''' run the folder's <code>.sh</code> file: double-click it and choose ''Run'', or run it in a terminal. The first start installs the game in your home folder and adds it to your app menu; start it from there afterwards.
+
+== iPhone and iPad app ==
+The browser is the easy way to play on an iPhone. There is also an app with the same touch layout, but it is not on the App Store: the {{Site|download|Download page}} has the ways to install it.
+
+== Updates ==
+Nothing to do: the game keeps itself up to date.
+* '''The download''' fetches a new version in the background. If you are playing, the new version takes over your character without a logout; on the login screen the game restarts itself. ''What's new'' at the top of the screen lists the changes.
+* '''The browser''' takes a new version when its world comes back from an update, or at your next visit.
+* '''When a world updates''' while you play, its update timer counts down and your character is saved. The game keeps your last picture up with "Updating..." and logs you back in by itself. That needs '''Remember me''' ticked when you logged in; without it, log in again once the world is back.
+
+== Something wrong? ==
+* '''The game does not connect:''' check your connection, then the website's {{Site|worlds|Worlds page}} for whether the world is up.
+* '''It says an update is required:''' refresh the page in a browser, or restart the download.
+* '''Anything else:''' press F12 in the game, or type /bug and what went wrong, to send a report (see [[Game client#Reporting a bug|Reporting a bug]]).
+
+[[Category:Playing here]] [[Category:Academy pages]]

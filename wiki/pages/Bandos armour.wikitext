@@ -1,0 +1,14 @@
+'''Bandos armour''' is the melee armour of the god Bandos, taken from [[General Graardor]] in the [[God Wars Dungeon]]. It is one of the few sets that adds Strength as well as defence, which makes it a favourite for bosses and [[Slayer]].
+
+== The pieces ==
+{{Gear table|melee armour|Bandos chestplate|Bandos tassets|Bandos boots}}
+
+== Where it comes from ==
+{{Drop table|General Graardor|Bandos chestplate|Bandos tassets|Bandos boots}}
+Graardor's three bodyguards have a much smaller chance at each piece. All of it can be bought and sold on the [[Grand Exchange]].
+
+== Good to know ==
+* Wearing any piece counts as an item of Bandos, so his followers in the dungeon leave you alone.
+* There is no Bandos helmet: people pair the set with a [[Helm of neitiznot]] or a [[Slayer helmet]].
+
+[[Category:Academy pages]] [[Category:Bosses]]

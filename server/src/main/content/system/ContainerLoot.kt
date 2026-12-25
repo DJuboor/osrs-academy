@@ -27,6 +27,7 @@ object ContainerLoot {
 
     /** A container took [item] from a drop (NPCDropTables.createDrop); outside a kill's drops it isn't counted. */
     @JvmStatic fun taken(player: Player, item: Item) {
+        platform.live.EconomyWatch.found(player, item) // the staff's Economy tab
         player.getAttribute<ArrayList<Item>?>(KEY, null)?.add(Item(item.id, item.amount))
     }
 

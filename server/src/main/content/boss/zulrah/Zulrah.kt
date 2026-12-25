@@ -464,7 +464,7 @@ object Zulrah {
             val all = ArrayList(drops)
             all.addAll(secondRoll(self).roll(player))
             drops.clear()
-            content.system.CollectionLog.obtain(player, all)
+            content.system.CollectionLog.obtain(player, all, true)
             for (item in all) self.definition.dropTables.createDrop(item, player, self, player.location)
         }
     }

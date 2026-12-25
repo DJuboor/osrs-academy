@@ -1244,6 +1244,9 @@ public final class GlModel extends Model {
 		return this.copyToTarget(shareAlpha, shareColors, shareNormals, locCopyTarget, locCopyScratch);
 	}
 
+	/** The other model's vertices while two are merged (the game thread's). */
+	private static final AcademyVertexIndex others = new AcademyVertexIndex();
+
 	@OriginalMember(owner = "client!td", name = "a", descriptor = "(Lclient!th;IIIZ)V")
 	@Override
 	public final void mergeNormals(@OriginalArg(0) Entity other, @OriginalArg(1) int offsetX, @OriginalArg(2) int offsetY, @OriginalArg(3) int offsetZ, @OriginalArg(4) boolean recolor) {
@@ -1300,6 +1303,7 @@ public final class GlModel extends Model {
 		@Pc(117) short otherMaxX = otherModel.bounds.maxX;
 		@Pc(121) short otherMinZ = otherModel.bounds.minZ;
 		@Pc(125) short otherMaxZ = otherModel.bounds.maxZ;
+		boolean indexed = false; // academy: the other's vertices are looked up, not searched through
 		for (@Pc(127) int i = 0; i < this.vertexCount; i++) {
 			@Pc(138) int dy = this.vertexY[i] - offsetY;
 			if (dy >= otherMinY && dy <= otherMaxY) {
@@ -1318,7 +1322,11 @@ public final class GlModel extends Model {
 							}
 						}
 						if (thisUniqueIdx != -1) {
-							for (j = 0; j < otherVertexCount; j++) {
+							if (!indexed) {
+								others.fill(otherVertexX, otherVertexY, otherVertexZ, otherVertexCount);
+								indexed = true;
+							}
+							for (j = others.first(dx, dy, dz); j != -1; j = others.after(j)) {
 								if (dx == otherVertexX[j] && dz == otherVertexZ[j] && dy == otherVertexY[j]) {
 									@Pc(237) int otherUniqueIdx = -1;
 									startOff = otherOffsets[j];

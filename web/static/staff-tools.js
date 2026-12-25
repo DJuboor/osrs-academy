@@ -1,5 +1,5 @@
-// The staff portal's Overview, Players, Bot watch and Gold tabs (pages/admin.html; shown where the world answers attention, players, botwatch
-// and gold: server platform.live.StaffTools, world.staff_tools). Names, notes and item names go in as text, never as HTML.
+// The staff portal's Overview, Players, Bot watch, Gold and Economy tabs (pages/admin.html; shown where the world answers attention, players,
+// botwatch, gold and economy: server platform.live.StaffTools, world.staff_tools). Names, notes and item names go in as text, never as HTML.
 (() => {
     const q = s => document.querySelector(s);
     const SVG = 'http://www.w3.org/2000/svg';
@@ -18,7 +18,8 @@
     // where coins come from and go, in words (the server's platform.market.CoinFlow sources); one not here shows as it is
     const SOURCE = { drops: 'Monster drops', kill_coins: 'Coins for kills', alchemy: 'Alchemy', shops: 'Shops', ge_bots: 'Exchange, with the game\'s stock', ge_tax: 'Exchange tax', ge_sold: 'Exchange, all sales',
         ge_bought: 'Exchange, all purchases', clues: 'Clue caskets', thieving: 'Pickpocketing', bot_trades: 'Trades with bots', bot_stakes: 'Stakes with bots', starting_coins: 'Starting coins', repairs: 'Repairs',
-        servants: 'Servants', sawmill: 'Sawmill', coinshare: 'Coin share', graves: 'Gravestones', floor_coins: 'Coins picked up' };
+        servants: 'Servants', sawmill: 'Sawmill', coinshare: 'Coin share', graves: 'Gravestones', floor_coins: 'Coins picked up',
+        npc_trades: 'Sold to characters in dialogue', quests: 'Quest rewards', minigames: 'Minigame rewards', chests: 'Chests and stalls', random_events: 'Random events', activities: 'Jobs and activities', holiday: 'Holiday events', kills: 'Player kills, untradeable items' };
     const source = s => SOURCE[s] || shown(s);
 
     let post = null, may = () => false, go = null, wired = false, list = [], current = null, days = 7;
@@ -38,12 +39,12 @@
 
     // ---- charts: one line, one set of dots ----
 
-    /** Net worth over time, with the value under the pointer said. */
-    function line(box, points) {
+    /** Net worth (or [what]) over time, with the value under the pointer said. */
+    function line(box, points, what = 'Net worth') {
         box.replaceChildren();
-        if (points.length < 2) return box.append(el('p', 'Too little recorded yet for a line: net worth is noted at login, logout and once an hour.', 'dim'));
+        if (points.length < 2) return box.append(el('p', what === 'Net worth' ? 'Too little recorded yet for a line: net worth is noted at login, logout and once an hour.' : 'Too little recorded yet for a line: it is noted once an hour.', 'dim'));
         const w = Math.max(300, box.clientWidth || 640), h = 190, m = { l: 62, r: 14, t: 12, b: 26 };
-        const svg = node(box, 'svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': `Net worth from ${fmt(points[0][1])} to ${fmt(points[points.length - 1][1])} gp` });
+        const svg = node(box, 'svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': `${what} from ${fmt(points[0][1])} to ${fmt(points[points.length - 1][1])} gp` });
         const [t0, t1] = [points[0][0], points[points.length - 1][0]], top = Math.max(...points.map(p => p[1]), 1) * 1.05;
         const X = t => m.l + (w - m.l - m.r) * (t - t0) / Math.max(1, t1 - t0), Y = v => h - m.b - (h - m.t - m.b) * v / top;
         for (let i = 0; i <= 3; i++) {
@@ -282,6 +283,53 @@
         settings('gold');
     }
 
+    // ---- Economy ----
+
+    let reach = 7;
+    async function economy() {
+        const d = await post('economy', { days: reach });
+        if (!d.ok) return say('#ec-msg', why(d), true);
+        say('#ec-msg', d.recording ? '' : 'Recording is off (Gold, Settings): nothing here is being checked.', !d.recording);
+        press('#ec-days', 'days', reach);
+        const n = d.events.length;
+        q('#ec-say').textContent = n ? `${fmt(n)} ${n === 1 ? 'thing' : 'things'} to look at, worst first.` : d.looks ? 'Nothing suspicious.' : 'Nothing checked yet: players are looked at from their next login.';
+        q('#ec-list').replaceChildren(...d.events.map(event));
+        q('#ec-checked').textContent = d.looks ? `Checked since ${stamp(d.since)} UTC: ${fmt(d.looks)} of ${fmt(d.players)} players on record, looked at when they log in and out and every ten minutes between, for coins and items from nowhere, exchange collections over what went in, and hours above ${short(d.fast)} gp; and every coin source against its usual hour.` : '';
+        q('#ec-staff').hidden = !d.staff.length;
+        q('#ec-staff summary').textContent = `Staff accounts and test tools, kept apart (${fmt(d.staff.length)})`;
+        q('#ec-staff-list').replaceChildren(...d.staff.map(event));
+        fill('#ec-nowhere', d.nowhere.map(x => [link(x.name), x.coins ? fmt(x.coins) : '-', x.items.length ? items(x.items) : '-', when(x.at)]), 'None in this time.');
+        q('#ec-pace').textContent = `What a player's things rose by in an hour at one price list, without rare drops and what other players gave.` + (d.pace ? ` Nineteen in twenty hours played here make ${short(d.pace)} gp or less.` : '');
+        fill('#ec-fast', d.fastest.map(x => { const b = el('b', fmt(x.gp)); if (x.gp < d.fast) b.className = 'st-small'; return [link(x.name), b, fmt(x.usual), fmt(x.hours), when(x.at)]; }), 'No hours recorded in this time.');
+        const share = k => { const s = d.shares.find(x => x.top === k); return s ? s.pct + '%' : '-'; };
+        q('#ec-stats').replaceChildren(...[['Net worth', short(d.total)], ['Of it coins', short(d.coins)], ['Held by the richest', share(1)], ['Held by the richest 10', share(10)]].map(([k, v]) => { const b = el('div'); b.append(el('dt', k), el('dd', v)); return b; }));
+        line(q('#ec-total'), d.line.map(p => [p[0], p[1]]), 'Net worth, all together,'); line(q('#ec-coins'), d.line.map(p => [p[0], p[2]]), 'Coins, all together,');
+        const flow = x => { const b = el('b', fmt(x.peak)); if (!x.high) b.className = 'st-small'; const s = el('span'); s.append(b, el('small', when(x.peakAt))); return [source(x.source), fmt(x.amount), fmt(x.usual), s]; };
+        fill('#ec-in', d.flows.in.map(flow), 'None in this time.'); fill('#ec-out', d.flows.out.map(flow), 'None in this time.');
+        fill('#ec-rares', d.rares.map(r => { const b = el('b', r.rise ? '+' + fmt(r.rise) : '-'); if (!r.jump) b.className = 'st-small'; const s = el('span'); s.append(b, r.rise ? el('small', String(r.day).slice(5)) : ''); return [r.name, fmt(r.now), signed(r.change), s]; }), 'No item worth enough is held yet.');
+        q('#ec-blind').replaceChildren(...d.blind.map(t => el('li', t)));
+        settings('economy');
+    }
+    /** One suspicious event: who, how much, when, why, and what to do about it. */
+    function event(x) {
+        const box = el('div', null, 'st-flag st-event' + (x.first ? ' first' : '')), text = el('div'), head = el('h3');
+        if (x.name) head.append(link(x.name), ' '); const [way, key] = x.label.split(':'); head.append(`${way === 'in' ? 'Coins in, ' + source(key) : way === 'out' ? 'Coins out, ' + source(key) : x.label}: ${short(x.amount)} gp`);
+        if (x.items.length) { const what = el('span', null, 'dim st-small'); what.append(' ', items(x.items)); head.append(what); }
+        const told = el('p', x.text); x.players.forEach((n, i) => told.append(i ? ', ' : ' ', link(n)));
+        told.append(' ', el('span', `${when(x.from)} to ${x.from.slice(0, 10) === x.to.slice(0, 10) ? when(x.to).slice(-5) : when(x.to)} UTC`, 'dim')); text.append(head, told);
+        box.append(text);
+        if (x.name) {
+            const row = el('p', null, 'row'), look = el('button', 'Open player', 'btn primary'); look.type = 'button'; look.dataset.player = x.name; row.append(look);
+            if (may('handled')) {
+                const fine = el('button', 'Nothing wrong', 'btn'); fine.type = 'button';
+                fine.addEventListener('click', async () => { const d = await busy(fine, () => post('handled', { target: x.name })); if (!d.ok) return say('#ec-msg', why(d), true); await economy(); say('#ec-msg', d.message); });
+                row.append(' ', fine);
+            }
+            box.append(row);
+        }
+        return box;
+    }
+
     // ---- what the two look for ----
 
     async function settings(group) {
@@ -313,7 +361,7 @@
 
     function wire() {
         wired = true;
-        for (const p of ['attention', 'players', 'botwatch', 'gold']) q(`[data-pane="${p}"]`).addEventListener('click', e => { const b = e.target.closest('button[data-player]'); if (b) open(b.dataset.player); });
+        for (const p of ['attention', 'players', 'botwatch', 'gold', 'economy']) q(`[data-pane="${p}"]`).addEventListener('click', e => { const b = e.target.closest('button[data-player]'); if (b) open(b.dataset.player); });
         q('#st-find').addEventListener('submit', e => { e.preventDefault(); find = e.currentTarget.find.value.trim(); closed(); players(); });
         q('#st-show').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show = b.dataset.show; press('#st-show', 'show', show); closed(); players(); });
         q('#st-do').addEventListener('submit', act); q('#st-do').action.addEventListener('change', shape);
@@ -330,16 +378,17 @@
             gold(d.gold); line(q('#st-line'), d.gold.worth);
         });
         q('#gd-days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; span = Number(b.dataset.days); wealth(); });
+        q('#ec-days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; reach = Number(b.dataset.days); economy(); });
         q('#gd-kind').addEventListener('change', e => { kind = e.currentTarget.value; wealth(); });
         q('#gd-find').addEventListener('submit', e => { e.preventDefault(); wealth(); });
         q('#bw-again').addEventListener('click', bots); q('#at-again').addEventListener('click', attention);
     }
 
-    // site.js's portal calls this when one of the four tabs is shown: its own post (the world picked rides along), what the
+    // site.js's portal calls this when one of these tabs is shown: its own post (the world picked rides along), what the
     // sign-in may do, and its way to show another tab (load: whether that tab loads afresh)
     window.staffTools = (tab, portal) => {
         ({ post, may, go } = portal);
         if (!wired) wire();
-        ({ players: () => { closed(); players(); }, attention, botwatch: bots, gold: wealth })[tab]();
+        ({ players: () => { closed(); players(); }, attention, botwatch: bots, gold: wealth, economy })[tab]();
     };
 })();

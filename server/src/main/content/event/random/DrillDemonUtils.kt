@@ -80,7 +80,7 @@ object DrillDemonUtils {
                 !hasHat -> addItemOrDrop(player, Items.CAMO_HELMET_6656)
                 !hasShirt -> addItemOrDrop(player, Items.CAMO_TOP_6654)
                 !hasPants -> addItemOrDrop(player, Items.CAMO_BOTTOMS_6655)
-                else -> addItemOrDrop(player, Items.COINS_995, 500)
+                else -> platform.market.CoinFlow.pay(player, "random_events", 500)
             }
             return@queueScript stopExecuting(player)
         }

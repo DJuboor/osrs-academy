@@ -279,6 +279,7 @@ object Tournaments {
         if (!p.inventory.add(Item(Items.COINS_995, n.toInt()))) { paying.remove(c); owe(c, n); save(); return }
         p.setAttribute(PAID, id)
         paidOut += n
+        EconomyWatch.passed(p, Items.COINS_995, n) // the entrants' fees
         paying[c] = Payout(id, n, characterSave(p) ?: java.util.concurrent.CompletableFuture.completedFuture(Unit))
         save()
         p.sendMessage("The registrars pay you ${"%,d".format(n)} coins.")

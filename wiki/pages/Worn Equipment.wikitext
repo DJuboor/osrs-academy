@@ -1,4 +1,4 @@
-{{Academy note|How wearing items works in this world, from the engine's equipment code. What the numbers mean is on [[Equipment bonuses]]; what to wear at each level is on [[Melee armour]], [[Melee weapons]], [[Ranged equipment]], [[Magic equipment]] and [[Free-to-play gear progression]]; the best item per slot is on [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]]. The 2009 article follows at the end.}}
+{{Academy note|How wearing items works in this world. What the numbers mean is on [[Equipment bonuses]]; what to wear at each level is on [[Melee armour]], [[Melee weapons]], [[Ranged equipment]], [[Magic equipment]] and [[Free-to-play gear progression]]; the best item per slot is on [[Armour/Highest bonuses]] and [[Weapons/Highest bonuses]]. The 2009 article follows at the end.}}
 '''Worn equipment''' is what a player has on: up to eleven items, one per slot, shown in the Worn Equipment tab. Each worn item adds its [[equipment bonuses]] to the player's totals, and the weapon sets the attack styles and the attack speed.
 
 == Slots ==

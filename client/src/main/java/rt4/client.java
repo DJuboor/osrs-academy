@@ -391,6 +391,7 @@ public final class client extends GameShell {
 			Protocol.previousSocket.close();
 			Protocol.previousSocket = null;
 		}
+		LoginManager.movedAt = state == 25 && gameState == 30 ? MonotonicClock.currentTimeMillis() : 0L; // academy
 		if (state == 25 || state == 28) {
 			LoginManager.missingLocModelCount = 0;
 			peakMapFilesMissing = 1;
@@ -870,6 +871,9 @@ public final class client extends GameShell {
 		 */
 		if (GameShell.fullScreenFrame != null && !GameShell.focus && (gameState == 30 || gameState == 10)) {
 			DisplayMode.setWindowMode(false, Preferences.favoriteWorlds, -1, -1);
+		}
+		if (LoginManager.moving()) {
+			return; // academy: the last picture stays until the new area is built
 		}
 		@Pc(158) boolean fullRedraw = false;
 		if (GameShell.fullRedraw) {

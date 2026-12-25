@@ -1,4 +1,5 @@
-{{Academy note|One of this world's [[World presets]].}}
+<!--worlds-->The settings of the '''Express''' world. [[World presets]] compares them with the others, and [[Worlds]] says what they are like to play.<!--/worlds--><!--one-world-->One of the sets of rates a world can run on.<!--/one-world-->
+
 {{Preset|express}}
 
 [[Category:Academy pages]]

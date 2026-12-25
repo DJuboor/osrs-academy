@@ -1,4 +1,4 @@
-{{Academy note|The Duel Tournaments as this world runs them: <!--worlds-->on Express, <!--/worlds-->the <!--ai-->League's <!--/ai-->Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
+{{Academy note|The Duel Tournaments of this world: <!--worlds-->on Express, <!--/worlds-->the <!--ai-->League's <!--/ai-->Ladder played as brackets in the tournament lobby under the [[Duel Arena]].}}
 '''Duel Tournaments''' are timed brackets of rated duels held in the tournament lobby under the [[Duel Arena]]. Five [[Registrar]]s each hold a tournament for their own band of tournament rank; the [[Head Registrar]] outside explains the rules. Every match of a tournament is a match of the <!--ai-->League's <!--/ai-->Ladder: the same rating<!--ai-->, whether you play at the game client or through your own AI<!--/ai-->.
 
 == Getting there ==

@@ -77,6 +77,7 @@ class Grave : AbstractNPC {
 
             val gi = GroundItemManager.create(finalItem, this.location, player)
             gi.isRemainPrivate = true
+            gi.belongings = true // academy
             gi.decayTime = secondsToTicks(type.durationMinutes * 60)
             this.items.add(gi)
         }
@@ -109,6 +110,7 @@ class Grave : AbstractNPC {
         for (item in items) {
             val gi = GroundItemManager.create(item, location, playerUid, GameWorld.ticks + ticksRemaining)
             gi.isRemainPrivate = true
+            gi.belongings = true // academy
             this.items.add(gi)
         }
 
@@ -141,7 +143,7 @@ class Grave : AbstractNPC {
     fun collapse() {
         GraveController.fallen[ownerUid] = this to left().map { item ->
             GroundItemManager.destroy(item)
-            GroundItemManager.create(Item(item.id, item.amount, item.charge), location, ownerUid, GameWorld.ticks + Scaling.waits(300))
+            GroundItemManager.create(Item(item.id, item.amount, item.charge), location, ownerUid, GameWorld.ticks + Scaling.waits(300)).also { it.belongings = true }
         }
         clear()
         GraveController.activeGraves.remove(ownerUid)

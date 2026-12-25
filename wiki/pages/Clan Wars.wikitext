@@ -1,4 +1,4 @@
-{{Academy note|Clan Wars as this world's code runs it. The 2009 article below describes the original; where they differ, this note is right.}}
+{{Academy note|Clan Wars in this world. The 2009 article below describes the original; where they differ, this note is right.}}
 == In this world ==
 * '''The Challenge Hall''' has a bank chest against its west wall, and a banker walks about the hall.
 * '''Free-for-all portals:''' the white portal enters the safe arena (a death costs nothing and puts you back by its portal). The red portal, after a warning (Go in / Cancel, or Don't show this again), enters the dangerous arena, where items are lost as in the [[Wilderness]] and there is no gravestone. Each arena's south strip has no combat and its northern half is multi-combat, where bots are always fighting (60 of them where the world runs minigame bots, two in three in the safe arena); the exit portal leads back to the hall.

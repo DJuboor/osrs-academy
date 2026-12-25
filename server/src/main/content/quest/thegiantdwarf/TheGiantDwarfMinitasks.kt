@@ -130,7 +130,7 @@ class MinitaskDialogue(private val giver: MinitaskGiver, private val usual: (Pla
                 TradeTasks.drop(player)
                 if (giver.skill < 0 || (0..1).random() == 0) {
                     val coins = (200..600).random()
-                    addItemOrDrop(player, TheGiantDwarf.COINS, coins)
+                    platform.market.CoinFlow.pay(player, "quests", coins)
                     sendMessage(player, "You are paid $coins coins.")
                 } else {
                     val xp = (500..1000).random()

@@ -254,3 +254,6 @@ tiles checked against the map, and the rest kept as a comment block in each feat
   nothing to eat goes to the person and stays till 70%.
 - Their trade levels are about their Dungeoneering level (90 at most, 12 either way). A floor asks its trades of the people's
   best level, not a companion's, so none of its doors or puzzles is put out of the people's reach.
+## stubs: the Sailors between Rellekka and Miscellania
+
+- The OSRS wiki gives the route and its quest, no fare; here it is free. The words to one who is not a Fremennik are ours.

@@ -83,8 +83,9 @@ object CollectionLog {
      */
     @JvmStatic
     @JvmOverloads
-    fun obtain(player: Player?, id: Int, amount: Int = 1): Boolean {
+    fun obtain(player: Player?, id: Int, amount: Int = 1, lies: Boolean = false): Boolean {
         if (player == null || amount <= 0) return false
+        if (!lies && id != 995) platform.live.EconomyWatch.found(player, Item(id, amount)) // the staff's Economy tab; coins are CoinFlow's
         val had = record(player, id, amount) ?: return false
         val item = canonical(id)
         platform.agent.Copilot.obtained(player, item, amount)
@@ -105,9 +106,11 @@ object CollectionLog {
         return had
     }
 
+    /** [lies]: they fall to the ground, and are the player's when picked up. */
     @JvmStatic
-    fun obtain(player: Player?, items: Collection<Item?>) {
-        for (item in items) if (item != null) obtain(player, item.id, item.amount)
+    @JvmOverloads
+    fun obtain(player: Player?, items: Collection<Item?>, lies: Boolean = false) {
+        for (item in items) if (item != null) obtain(player, item.id, item.amount, lies)
     }
 
     /** One of a category's counters as the window shows it, label and number; null for a counter this world lacks. */

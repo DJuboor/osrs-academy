@@ -343,6 +343,7 @@ object PotionStore {
         val n = minOf(amount, player.inventory.getAmount(item), room)
         if (n < 1 || !player.inventory.remove(Item(item.id, n), slot, false)) return 0
         if (kind != null) state.add(kind, each, n) else state.vials += n
+        platform.live.EconomyWatch.passed(player, item.id, -n.toLong())
         player.inventory.update()
         refresh(player)
         if (!viewing(player) && player.getAttribute(TOLD, false) != true) { // once a login: where it went, and how to choose otherwise
@@ -402,7 +403,7 @@ object PotionStore {
         val note = ItemDefinition.forId(id).noteId
         val out = if (player.bank.isNoteItems && note > 0) note else id
         val fits = minOf(n, player.inventory.getMaximumAdd(Item(out)))
-        return if (fits > 0 && player.inventory.add(Item(out, fits), false)) fits else 0
+        return if (fits > 0 && player.inventory.add(Item(out, fits), false)) fits.also { platform.live.EconomyWatch.passed(player, out, it.toLong()) } else 0
     }
 
     /** A bank preset's potion the bank has none of: up to [n] of exactly [id] (unnoted) from the store; returns how many. */
@@ -413,6 +414,7 @@ object PotionStore {
         val fits = minOf(n, (state.doses[kind.key] ?: 0) / d, state.vials, player.inventory.getMaximumAdd(Item(id)))
         if (fits < 1 || !player.inventory.add(Item(id, fits), false)) return 0
         take(state, kind, fits * d, fits)
+        platform.live.EconomyWatch.passed(player, id, fits.toLong())
         refresh(player)
         return fits
     }

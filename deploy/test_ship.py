@@ -24,7 +24,8 @@ def test_anothers_merge_is_refused_before_it_is_pulled_or_run(tmp_path):
     git(here, "checkout", "-q", "-B", "main")
     git(here, "config", "user.email", "owner@x")
     (here / "deploy/ship").mkdir(parents=True)
-    shutil.copy(SHIP, here / "deploy/ship/ship.sh")
+    for f in ("ship.sh", "parity-paths.sh"):
+        shutil.copy(SHIP.with_name(f), here / "deploy/ship" / f)
     git(here, "add", "."), git(here, "commit", "-q", "-m", "shipped"), git(here, "push", "-q", "origin", "main")
     shipped = git(here, "rev-parse", "main")
     (tmp_path / "ships.jsonl").write_text(f'{{"sha": "{shipped}"}}\n')
@@ -59,7 +60,8 @@ def ship(tmp_path):
     git(here, "config", "user.email", "owner@x")
     (here / "deploy/ship").mkdir(parents=True)
     (here / "deploy/issues").mkdir()
-    shutil.copy(SHIP, here / "deploy/ship/ship.sh")
+    for f in ("ship.sh", "parity-paths.sh"):
+        shutil.copy(SHIP.with_name(f), here / "deploy/ship" / f)
     log = f'echo "$(basename $0) $*" >> {tmp_path}/calls'
     # stack.sh: every world runs an older build; one named in <tmp>/fails does not hand over, and there is no room for the first
     # standby of the one in <tmp>/full
@@ -81,12 +83,12 @@ case "$*" in *"get host"|*" host "*) echo local ;; *"get data_dir") echo {tmp_pa
     for f in stubs.iterdir():
         f.chmod(0o755)
 
-    def run(relayed=(), fails=(), args=(), sha=sha):
+    def run(relayed=(), fails=(), args=(), sha=sha, PARITY="0"):
         for w in relayed:
             (tmp_path / w).mkdir(exist_ok=True)
             (tmp_path / w / "relay").write_text("academy-relay:old\n")
         (tmp_path / "fails").write_text(" ".join(fails))
-        env = {**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}", "RA_CONFIG": str(tmp_path / "config.yaml"), "SHA": sha, "PARITY": "0", "TMPDIR": str(tmp_path)}
+        env = {**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}", "RA_CONFIG": str(tmp_path / "config.yaml"), "SHA": sha, "PARITY": PARITY, "TMPDIR": str(tmp_path)}
         r = subprocess.run(["bash", "deploy/ship/ship.sh", "a line", *args], cwd=here / ".worktrees/aws", env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         calls = tmp_path / "calls"
         return r.returncode, r.stdout + r.stderr, calls.read_text().splitlines() if calls.exists() else []
@@ -173,3 +175,24 @@ def test_a_dev_ship_touches_the_dev_world_alone(ship):
     assert code == 0 and calls == ["stack.sh relay dev", "bootcheck.sh dev"], out
     code, out, calls = ship(relayed=("dev",), args=("--dev",))
     assert code == 0 and calls[2:] == ["stack.sh standby dev", "stack.sh handover dev", "bootcheck.sh dev"], out
+
+
+RL, BENCH = "server/src/main/platform/rl", "research/rl/league/bench"
+
+
+@pytest.mark.parametrize("path,checked", [(f"{RL}/Seats.kt", False), (f"{RL}/README.md", False), (f"{RL}/Team.kt", True), (f"{RL}/Newcomer.kt", True),
+                                          (f"{BENCH}/accepted.json", False), (f"{BENCH}/zuk/tests/panel/baseline.py", True), (f"{BENCH}/zuk/environment/practice/seeds.json", True)])
+def test_only_what_a_bench_fight_reads_starts_the_parity_check(ship, tmp_path, path, checked):
+    # Given a commit since the last ship that changes one file of the RL platform or the Bench
+    here = tmp_path / "here"
+    (here / path).parent.mkdir(parents=True)
+    (here / path).write_text("changed\n")
+    (here / "deploy/ship/parity.sh").write_text(f"#!/bin/sh\necho parity $* >> {tmp_path}/calls\n")
+    (here / "deploy/ship/parity.sh").chmod(0o755)
+    git(here, "add", "."), git(here, "commit", "-q", "-m", "a change")
+    sha = git(here, "rev-parse", "--short", "main")
+    git(here / ".worktrees/aws", "checkout", "-q", "--detach", sha)
+    # When it ships, then the check runs before a world is touched, or not at all
+    code, out, calls = ship(relayed=ALL, sha=sha, PARITY="")
+    assert code == 0, out
+    assert ("parity --remembered" in calls) == checked and (not checked or calls[0] == "parity --remembered")
