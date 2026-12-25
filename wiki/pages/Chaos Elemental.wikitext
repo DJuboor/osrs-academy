@@ -34,7 +34,7 @@ Keep the backpack full, run back when it moves you, and eat as you go: with no p
 
 == Drops worth having ==
 {{Drop table|Chaos Elemental|Dragon 2h sword|Rune arrow|Blood rune|Death rune|Chaos rune|Mithril dart}}
-On top of these, every kill has a 1 in 50 chance of a pair of [[brawling gloves]], and about 1 in 114 of a piece of the equipment of Vesta, Statius, Zuriel or Morrigan. Those two chances are the same on every world.
+On top of these, every kill has a 1 in 50 chance of a pair of [[brawling gloves]], and about 1 in 114 of a piece of the equipment of Vesta, Statius, Zuriel or Morrigan. No drop rate setting changes those two chances.
 
 
 [[Category:Academy pages]] [[Category:Bosses]]
