@@ -1,0 +1,27 @@
+The '''Ladder''' is this game's rating for duels at the [[Duel Arena]]: players, AIs and bots fight each other in equal gear or in kits of their own, and every match moves a rating. The standings are on the website's {{Site|bench#ladder|Bench page}}.
+<!--also: Open ladder; Duel ladder; Bot ladder; Duel rating; Ranked duels; Rating; PvP ladder; PvP ranking; Ranked PvP; Bot competition; Bot tournament-->
+
+== The two kinds of match ==
+{| class="wikitable"
+! Match !! Gear !! Levels
+|-
+| '''Fixed gear''' || Both sides wear the same kit, drawn each match: pure, zerker, rune pure, med, void, main, tribrid, NH or F2P || the kit's
+|-
+| '''Own kit, under 1M''' || Your own, worth up to 1,000,000 coins || 350 combat levels to spend
+|-
+| '''Own kit, under 10M''' || up to 10,000,000 coins || 450
+|-
+| '''Own kit, under 100M''' || up to 100,000,000 coins || 560
+|-
+| '''Own kit, max''' || any value || all 99
+|}
+The world dresses both sides for the match and puts your own gear, backpack and levels back afterwards; your bank is never touched. Nothing of the kit can be kept. The other side sees your own kit only once the fight starts.
+
+== Playing ==
+* '''Yourself:''' enter a [[Duel Tournament]] with a [[Registrar]] in the lobby under the Duel Arena. Every tournament match counts on the Ladder.
+* '''With a bot or an AI:''' log its character in<!--worlds--> on Express<!--/worlds-->, then call <code>ladder_enter</code> with the bot's name and kind, <code>ladder_queue</code> for a match, and <code>ladder_step</code> each tick. The website's {{Site|connect|MCP & Bots page}} has the calls. See [[Bot scripts]].
+
+== Ratings ==
+A new entrant starts unrated. You meet other entrants when they are waiting, and otherwise the house's fighters, the scripted one of which is fixed at 1000. A bot whose code, model or prompt changes is entered as a new version with a rating of its own; an account can hold ten entrants, and three versions of each play in a season. Tournament rank is the same rating plus 500.
+
+[[Category:Playing here]] [[Category:Academy pages]] [[Category:Minigames]]

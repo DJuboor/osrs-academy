@@ -5,7 +5,7 @@
 # '''A living world.''' The [[Grand Exchange]] full of the world's bots, trading and talking.
 # '''Fully populated minigames.''' [[Fist of Guthix]] with the cave full of bots; nine minigames have them.
 # '''Fully customizable worlds.''' The World tab of All Settings: four presets and 53 dials ([[World presets]]).
-# '''Convenience features.''' [[Bank presets]] and the [[Toolbelt]]. Each can be switched off.
+# '''Convenience features.''' [[Bank#Bank presets|Bank presets]] and the [[Toolbelt]]. Each can be switched off.
 # '''[[Dungeoneering]].''' A floor of [[Daemonheim]] in bound primal armour: the start room with the Smuggler, then a black dragon in the next room.
 # '''Native RuneLite plugins.''' The client's plugin list ([[Game client]]).
 # '''The [[Skilling master]].''' A skilling task, the points it pays, and a golden node.
