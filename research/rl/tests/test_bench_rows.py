@@ -31,20 +31,22 @@ def test_a_recording_has_an_opponent_where_the_grader_gives_one():
 @pytest.fixture
 def site(tmp_path):
     (tmp_path / "site").mkdir()
-    old = [{"id": f"old-{t}", "arena": t, "a": "baseline", "title": f"{t}: Baseline", "why": "Baseline", "icon": 1, "seed": 5} for t in ("jad", "zuk")]
+    old = [{"id": f"old-{t}", "arena": t, "a": "baseline", "title": f"{t}: Baseline", "why": "Baseline", "icon": 1, "seed": 5, "at": 2} for t in ("jad", "zuk")]
     (tmp_path / "site/index.json").write_text(json.dumps(old))
     for i in old:
         (tmp_path / f"site/{i['id']}.json.gz").write_bytes(b"old")
     return tmp_path / "site"
 
 
-def test_a_new_baseline_recording_takes_its_tasks_place_alone(tmp_path, site):
+def test_only_a_tasks_newest_baseline_recording_takes_the_old_ones_place(tmp_path, site):
     got = tmp_path / "got"
     got.mkdir()
-    (got / "index.json").write_text(json.dumps([{"id": "new", "arena": "zuk", "a": "baseline", "title": "Zuk: baseline", "why": "seed 0", "icon": 9, "seed": 0}]))
+    (got / "index.json").write_text(json.dumps([{"id": "new", "arena": "zuk", "a": "baseline", "title": "Zuk: baseline", "why": "seed 0", "icon": 9, "seed": 0, "at": 4},
+                                                {"id": "older", "arena": "zuk", "a": "baseline-blue", "seed": 0, "at": 3},
+                                                {"id": "oldest", "arena": "jad", "a": "baseline", "seed": 0, "at": 1}]))
     (got / "new.json.gz").write_bytes(gzip.compress(b"{}"))
     rows.baselines(got, site)
     index = json.loads((site / "index.json").read_text())
-    assert index == [{"id": "old-jad", "arena": "jad", "a": "baseline", "title": "jad: Baseline", "why": "Baseline", "icon": 1, "seed": 5},
-                     {"id": "new", "arena": "zuk", "a": "baseline", "title": "zuk: Baseline", "why": "Baseline", "icon": 1, "seed": 0}]
+    assert index == [{"id": "old-jad", "arena": "jad", "a": "baseline", "title": "jad: Baseline", "why": "Baseline", "icon": 1, "seed": 5, "at": 2},
+                     {"id": "new", "arena": "zuk", "a": "baseline", "title": "zuk: Baseline", "why": "Baseline", "icon": 1, "seed": 0, "at": 4}]
     assert sorted(f.name for f in site.iterdir()) == ["index.json", "new.json.gz", "old-jad.json.gz"]

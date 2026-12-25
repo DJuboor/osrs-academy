@@ -178,10 +178,11 @@ def export(h: Host, a: argparse.Namespace) -> None:
 
 
 def baselines(got: pathlib.Path, site: pathlib.Path) -> None:
-    """The recordings in [got] (rs_rl.benchkept's folder) in place of the same tasks' in the site's web/baselines."""
-    rows, new = json.loads((site / "index.json").read_text()), {i["arena"]: i for i in json.loads((got / "index.json").read_text())}
+    """The recordings in [got] (rs_rl.benchkept's folder) in place of the same tasks' older ones in web/baselines."""
+    rows = json.loads((site / "index.json").read_text())
+    new = {i["arena"]: i for i in sorted(json.loads((got / "index.json").read_text()), key=lambda i: i["at"])}  # the newest of each
     for k, old in enumerate(rows):
-        if not (i := new.get(old["arena"])) or i["id"] == old["id"]:
+        if not (i := new.get(old["arena"])) or i["at"] <= old["at"]:
             continue
         rows[k] = {f: i.get(f) for f in old} | {f: old[f] for f in ("title", "why", "icon")}
         (site / f"{old['id']}.json.gz").unlink()
