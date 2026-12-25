@@ -709,10 +709,12 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			if (AcademyDriver.ENABLED) { // academy: a driven test client stays off screen and never takes focus
 				frame.setFocusableWindowState(false);
 				frame.setLocation(-4000, 0);
+			} else if (AcademyTakeover.waits()) {
+				AcademyTakeover.hide(frame);
 			}
 			frame.setVisible(true);
 			frame.setBackground(Color.black);
-			if (!AcademyDriver.ENABLED) {
+			if (!AcademyDriver.ENABLED && !AcademyTakeover.waits()) {
 				frame.toFront();
 			}
                         frame.setIconImage(AcademyBrand.icon()); // academy: config's client_icon, else the game's own

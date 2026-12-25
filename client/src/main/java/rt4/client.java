@@ -258,6 +258,7 @@ public final class client extends GameShell {
       AcademyBugReport.captureLog(); // academy: the output's last lines, for a bug report
       System.out.println("Loading config path " + configPath);
       GlobalJsonConfig.load(configPath);
+      AcademyTakeover.begin(); // academy: a client started to take a running one's place says so before anything else
       AcademyUpdate.start(args); // academy: a player's client stages the world's newer jar and starts it by itself (config.json update_check)
       AcademyWatch.start(args); // academy: --watch <character>: the first login watches it (AcademyWatch)
       AcademyDriver.start(); // academy: test driver, only with -Dacademy.driver=<port>
@@ -322,6 +323,10 @@ public final class client extends GameShell {
 			instance = c;
 			c.startApplication(modeWhat + 32, "runescape");
 			// academy: a client that restarted itself for an update opens where it stood, at the size it had
+			if (AcademyTakeover.waits()) { // academy: off the screen until it has the game
+				AcademyTakeover.size(GameShell.frame);
+				return;
+			}
 			if ((AcademyUpdate.handoff == null || !AcademyRelaunch.place(AcademyUpdate.handoff)) && !AcademyWindow.restore()) { // academy: else where the last game left it
 			// a driven client stays where GameShell put it, off the display: centring it here put every test client on screen
 			if (!AcademyDriver.ENABLED) GameShell.frame.setLocationRelativeTo(null);
@@ -916,6 +921,7 @@ public final class client extends GameShell {
 		}
 		AcademyGlUi.end(); // academy: and the frame is whole
 		AcademyRejoin.framePresented(); // academy: HD's last picture before an update's restart
+		AcademyTakeover.frame(); // academy: and in the other client's place once it is whole
 		AcademyDriver.framePresented(); // academy: a test shot copies the finished frame here
 		AcademyPicture.framePresented(); // academy: the camera's picture of the bank
 		AcademyBugReport.framePresented(); // academy: and a bug report its frame

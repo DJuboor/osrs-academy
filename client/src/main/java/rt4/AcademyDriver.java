@@ -120,6 +120,9 @@ public final class AcademyDriver {
 		}
 		int port = Integer.parseInt(System.getProperty("academy.driver"));
 		Thread t = new Thread(() -> {
+			while (AcademyTakeover.waits()) { // the client before this one has the port
+				ThreadUtils.sleep(100L);
+			}
 			try (ServerSocket server = new ServerSocket(port, 1, InetAddress.getLoopbackAddress())) {
 				while (true) {
 					try (Socket s = server.accept();

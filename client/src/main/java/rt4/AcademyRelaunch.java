@@ -42,6 +42,7 @@ public final class AcademyRelaunch {
 		public boolean max; // maximised
 		public String account, character; // the login to pick up; null: none (the title screen)
 		public int world;
+		boolean front, iconified; // AcademyTakeover: the window had the focus, was minimised
 		long at;
 
 		public boolean resumes() {
@@ -108,6 +109,11 @@ public final class AcademyRelaunch {
 		return new File(javaHome, windows ? "bin/javaw.exe" : "bin/java").getPath();
 	}
 
+	/** The options this client was started with. */
+	static List<String> options() {
+		return AcademyTakeover.own(java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments());
+	}
+
 	/** The command that starts this client again as it was started: the same java, its options, the jar, main's arguments. */
 	static List<String> command(String java, List<String> jvmArgs, File jar, String[] args) {
 		List<String> c = new ArrayList<>();
@@ -139,7 +145,7 @@ public final class AcademyRelaunch {
 			System.err.println("update: no " + HANDOFF + " (the window opens where a first start puts it): " + e);
 		}
 		String bin = java(System.getProperty("java.home"), System.getProperty("os.name", "").startsWith("Windows"));
-		List<String> again = command(bin, java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments(), jar, args);
+		List<String> again = command(bin, options(), jar, args);
 		try {
 			run(helper(bin, ProcessHandle.current().pid(), jar, staged, again));
 		} catch (IOException | RuntimeException e) {
@@ -274,7 +280,7 @@ public final class AcademyRelaunch {
 	}
 
 	/** The staged jar and its signature go once they are in (on Windows not while this JVM runs from it: the client drops it later, AcademyUpdate.check). */
-	private static void drop(File staged) {
+	static void drop(File staged) {
 		sig(staged).delete();
 		staged.delete();
 	}
