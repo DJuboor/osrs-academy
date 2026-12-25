@@ -691,27 +691,202 @@ class DungeonWarpedBossesTest {
         }
     }
 
-    @Test fun hope_devourer_s_aura_and_roar_hurt_and_it_won_t_walk_over_players() = withBoss(Boss.HOPE_DEVOURER, "hope") { p, _, f ->
-        val h = f as HopeDevourer
-        for (s in AbandonedBosses.COMBAT) p.skills.setStaticLevel(s, 99)
-        h.aura()
+    private fun withHope(tag: String, party: Int = 1, turns: Int? = null, body: (List<Player>, Dungeon, HopeDevourer) -> Unit) {
+        val ps = (1..party).map { TestUtils.getMockPlayer("dghd-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in AbandonedBosses.COMBAT + Skills.HITPOINTS + Skills.PRAYER) p.skills.setStaticLevel(s, 99)
+                p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+            }
+            val s = DungeonSettings(60, 1, DungeonSize.SMALL, party)
+            val d = (0L..10_000L).asSequence().filter { Dungeon.pickBoss(60, it) == Boss.HOPE_DEVOURER }.map { Dungeon(s, ps, it) }
+                .first { turns == null || it.plan.getValue(it.layout.boss).turns == turns }.also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val h = d.bossMonster!!.fight as HopeDevourer
+            h.npc.isAggressive = false; h.npc.isWalks = false
+            for (p in ps) p.to(d.map.tile(d.layout.boss, 3, 3))
+            TestUtils.advanceTicks(1, false)
+            body(ps, d, h)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
+    private fun whole(p: Player) { for (s in AbandonedBosses.COMBAT) p.skills.setLevel(s, 99); p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0 }
+    private fun HopeDevourer.Move.of(h: HopeDevourer) = h.done[this] ?: 0
+
+    /** Whoever stands beside it, fought for [ticks] and kept whole (thrown back, it comes after them): what was taken each tick, its aura left out, by the attack it made last. */
+    private fun beside(h: HopeDevourer, p: Player, ticks: Int, pray: PrayerType?): Map<HopeDevourer.Move, List<Int>> {
+        val took = HashMap<HopeDevourer.Move, ArrayList<Int>>()
+        var last: HopeDevourer.Move? = null; var before = HashMap(h.done)
+        h.done.clear(); before.clear()
+        p.to(h.npc.location.transform(-1, 2, 0)); h.npc.attack(p)
+        repeat(ticks) {
+            whole(p); h.npc.skills.lifepoints = h.npc.skills.maximumLifepoints
+            if (pray != null && p !in h.noProtection && !p.prayer.get(pray)) p.prayer.toggle(pray)
+            TestUtils.advanceTicks(1, false)
+            h.done.forEach { (m, n) -> if (n != (before[m] ?: 0)) last = m }
+            before = HashMap(h.done)
+            val lost = 99 - p.skills.lifepoints
+            if (lost > 0 && lost != h.aura && last != null) took.getOrPut(last!!) { ArrayList() } += lost
+        }
+        return took
+    }
+
+    @Test fun hope_devourer_attacks_every_four_ticks_and_only_its_tusks_heed_prayer() = withHope("fight") { (p), _, h ->
+        assertEquals(4, h.npc.properties.attackSpeed)
+        val open = beside(h, p, 2000, null)
+        val n = h.done.values.sum(); val ticks = 4 * (n - HopeDevourer.Move.ROAR.of(h)) + HopeDevourer.ROARS * HopeDevourer.Move.ROAR.of(h)
+        println("hope level ${h.npc.definition.combatLevel}, life ${h.npc.skills.maximumLifepoints}, most ${h.most}, aura ${h.aura}: ${h.done}, $ticks of 2000 ticks; ${open.mapValues { (_, v) -> "${v.size} of ${v.min()} to ${v.max()}" }}")
+        assertTrue(HopeDevourer.Move.ROAR.of(h) in n * 5 / 100..n * 16 / 100); assertTrue(HopeDevourer.Move.KNOCK_BACK.of(h) in n * 11 / 100..n * 26 / 100)
+        assertTrue(ticks > 1700, "no turn lost but to a fall: $ticks"); assertEquals(0, h.fed, "nobody prayed")
+        val most = h.most
+        assertTrue(open.getValue(HopeDevourer.Move.MELEE).max() <= most + h.aura && open.getValue(HopeDevourer.Move.MELEE).max() >= most - 2)
+        val prayed = beside(h, p, 2000, PrayerType.PROTECT_FROM_MELEE)
+        println("hope prayed against: ${h.done}, fed ${h.fed}, most now ${h.most}; ${prayed.mapValues { (_, v) -> "${v.size} of ${v.min()} to ${v.max()}" }}")
+        assertTrue(h.fed > 0); assertEquals(most * 120 / 100, h.most, "stronger, but not without end")
+        assertTrue(prayed.getValue(HopeDevourer.Move.KNOCK_BACK).max() >= most * 85 / 100, "the knock-back comes through")
+        assertTrue(prayed.getValue(HopeDevourer.Move.ROAR).max() >= most * 85 / 100, "and the roar")
+        val leaks = prayed[HopeDevourer.Move.MELEE].orEmpty().size; val swings = HopeDevourer.Move.MELEE.of(h)
+        assertTrue(leaks < swings / 10, "its tusks don't, but while its roar keeps the prayer off: $leaks of $swings")
+    }
+
+    @Test fun hope_devourer_s_roar_eats_only_those_who_still_pray_against_a_style() = withHope("roar", 3) { (a, b, c), _, h ->
+        for (p in listOf(a, b, c)) p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+        c.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); c.prayer.toggle(PrayerType.ULTIMATE_STRENGTH)
+        a.prayer.toggle(PrayerType.STEEL_SKIN)
         TestUtils.advanceTicks(1, false)
-        assertTrue(p.skills.lifepoints < 99, "the aura hurts")
-        assertTrue(AbandonedBosses.COMBAT.sumOf { p.skills.getLevel(it) } < 5 * 99, "and lowers a stat")
-        p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
         h.npc.skills.lifepoints = h.npc.skills.maximumLifepoints / 2
-        val lp = p.skills.lifepoints; val its = h.npc.skills.lifepoints
+        for (p in listOf(a, b, c)) whole(p)
+        val its = h.npc.skills.lifepoints; val most = h.most
         h.roar()
-        TestUtils.advanceTicks(4, false)
-        assertTrue(p.skills.lifepoints < lp, "the roar eats the prayed")
-        assertTrue(p.prayer.active.isEmpty())
-        assertTrue(h.npc.skills.lifepoints > its, "and heals it")
-        val from = h.npc.location
-        p.properties.teleportLocation = from.transform(2, -1, 0)
-        TestUtils.advanceTicks(1, false)
-        forceWalk(h.npc, from.transform(0, -3, 0), "dumb")
+        TestUtils.advanceTicks(HopeDevourer.EATS - 1, false)
+        assertEquals(listOf(99, 99, 99), listOf(a, b, c).map { it.skills.lifepoints }, "time to see it")
+        b.prayer.toggle(PrayerType.PROTECT_FROM_MELEE) // in time
         TestUtils.advanceTicks(2, false)
-        assertEquals(from, h.npc.location, "a player in its way stops it")
+        val lost = 99 - a.skills.lifepoints
+        assertTrue(lost in most * 85 / 100..most, "$lost of $most")
+        assertEquals(99, b.skills.lifepoints); assertEquals(99, c.skills.lifepoints, "other prayers are safe")
+        assertFalse(a.hasProtectionPrayer(CombatStyle.MELEE)); assertTrue(a.prayer.get(PrayerType.STEEL_SKIN), "the others stay"); assertTrue(c.prayer.get(PrayerType.ULTIMATE_STRENGTH))
+        assertTrue(a.skills.prayerPoints > 90, "no prayer points eaten: ${a.skills.prayerPoints}")
+        assertEquals(its + lost, h.npc.skills.lifepoints, "healed by what it took")
+        assertEquals(1, h.fed); assertTrue(h.most > most || most < 20)
+        assertTrue(h.npc.skills.getLevel(Skills.DEFENCE) > h.npc.skills.getStaticLevel(Skills.DEFENCE))
+        a.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false)
+        assertFalse(a.hasProtectionPrayer(CombatStyle.MELEE), "not yet")
+        TestUtils.advanceTicks(HopeDevourer.NO_PROTECTION, false)
+        a.prayer.toggle(PrayerType.PROTECT_FROM_MELEE); TestUtils.advanceTicks(1, false)
+        assertTrue(a.hasProtectionPrayer(CombatStyle.MELEE), "again")
+    }
+
+    @Test fun hope_devourer_s_aura_comes_every_twenty_ticks_for_the_same_and_drains_who_does_not_pray_against_magic() = withHope("aura", 2) { (p, q), _, h ->
+        val hits = ArrayList<Int>(); var kept = 0; val drained = HashSet<Int>()
+        repeat(1000) {
+            whole(p); whole(q)
+            if (!q.prayer.get(PrayerType.PROTECT_FROM_MAGIC)) q.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+            TestUtils.advanceTicks(1, false)
+            if (p.skills.lifepoints < 99) { hits += it; assertEquals(h.aura, 99 - p.skills.lifepoints); assertEquals(h.aura, 99 - q.skills.lifepoints, "whatever they pray") }
+            AbandonedBosses.COMBAT.filterTo(drained) { s -> p.skills.getLevel(s) < 99 }
+            if (AbandonedBosses.COMBAT.any { s -> q.skills.getLevel(s) < 99 }) kept++
+        }
+        assertTrue(hits.size in 49..50, "$hits"); assertTrue(hits.zipWithNext().all { (x, y) -> y - x == HopeDevourer.AURA_EVERY })
+        assertEquals(AbandonedBosses.COMBAT.toSet(), drained, "Magic too"); assertEquals(0, kept, "Protect from Magic keeps them")
+        assertTrue(h.aura in 2..6)
+    }
+
+    @Test fun hope_devourer_s_knock_back_throws_straight_back_and_holds_and_no_further_than_the_wall() = withHope("knock") { (p), d, h ->
+        val s = h.npc.location
+        for ((dx, dy) in listOf(-1 to 2, 5 to 1, 3 to 5, 0 to -1, -1 to -1)) {
+            whole(p); p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+            p.to(s.transform(dx, dy, 0)); TestUtils.advanceTicks(1, false); whole(p)
+            val from = p.location; val aura = h.auraAt
+            h.knock(p)
+            TestUtils.advanceTicks(2, false)
+            assertTrue(99 - p.skills.lifepoints >= h.most * 85 / 100, "through prayer")
+            if (h.auraAt == aura) assertEquals(98, p.skills.getLevel(Skills.DEFENCE)) // its aura may drain it too
+            assertTrue(p.locks.isMovementLocked)
+            TestUtils.advanceTicks(2, false)
+            val out = (if (dx < 0) -1 else if (dx > 4) 1 else 0) to (if (dy < 0) -1 else if (dy > 4) 1 else 0)
+            var to = from
+            repeat(HopeDevourer.THROWS) { to = Bosses.step(to, out.first, out.second)?.takeIf { d.map.roomAt(it) == d.layout.boss } ?: to }
+            assertEquals(to, p.location, "from $dx, $dy"); assertEquals(d.layout.boss, d.map.roomAt(p.location))
+            TestUtils.advanceTicks(2, false)
+            assertFalse(p.locks.isMovementLocked)
+            p.prayer.reset()
+        }
+    }
+
+    @Test fun hope_devourer_stomps_whoever_is_under_it_through_prayer_in_an_attack_s_place() = withHope("stomp", 2) { (p, q), _, h ->
+        q.to(h.npc.location.transform(-1, 2, 0)); TestUtils.advanceTicks(1, false)
+        h.npc.attack(q); h.done.clear()
+        val hits = ArrayList<Int>()
+        repeat(400) {
+            whole(p); whole(q)
+            if (p.location != h.npc.location.transform(2, 2, 0)) p.to(h.npc.location.transform(2, 2, 0))
+            if (!p.prayer.get(PrayerType.PROTECT_FROM_MELEE) && p !in h.noProtection) p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+            TestUtils.advanceTicks(1, false)
+            (99 - p.skills.lifepoints).takeIf { it != 0 && it != h.aura }?.let { hits += it }
+        }
+        println("hope under: ${h.done}, ${hits.size} of ${hits.minOrNull()} to ${hits.maxOrNull()}, most ${h.most}")
+        assertTrue(HopeDevourer.Move.STOMP.of(h) in 95..101, "${h.done}"); assertTrue(h.done.values.sum() <= 102, "one attack every four ticks")
+        assertTrue(hits.size > 75); assertTrue(hits.max() in h.most - 4..h.most + h.aura)
+    }
+
+    @Test fun hope_devourer_can_t_get_past_a_player_in_its_way() = withHope("block", 2) { (p, q), d, h ->
+        // one across the room behind the other: it comes to the one in its way and no further
+        val from = h.npc.location
+        p.to(from.transform(2, -4, 0)); q.to(from.transform(2, -1, 0)); TestUtils.advanceTicks(1, false)
+        h.npc.attack(p)
+        repeat(600) {
+            whole(p); whole(q); if (it % 4 == 0) hit(h, p, CombatStyle.MAGIC, 1); TestUtils.advanceTicks(1, false)
+            assertEquals(0, OccultBosses.under(h).size, "never over a player")
+            assertTrue(h.npc.location.y >= from.y, "held")
+        }
+        assertEquals(0, HopeDevourer.Move.MELEE.of(h) + HopeDevourer.Move.KNOCK_BACK.of(h) + HopeDevourer.Move.STOMP.of(h))
+        println("hope kept off: ${h.done}")
+        assertTrue(HopeDevourer.Move.ROAR.of(h) in 3..32, "but it roars from afar")
+        q.to(from.transform(-2, 6, 0)); TestUtils.advanceTicks(1, false)
+        repeat(16) { whole(p); if (it % 4 == 0) hit(h, p, CombatStyle.MAGIC, 1); TestUtils.advanceTicks(1, false) }
+        assertTrue(h.npc.location.y < from.y, "and free once they step aside")
+    }
+
+    @Test fun hope_devourer_keeps_to_one_who_fights_it_and_turns_to_another_when_they_stop() = withHope("turn", 2) { (p, q), _, h ->
+        p.to(h.npc.location.transform(-1, 2, 0)); q.to(h.npc.location.transform(-1, 0, 0)); TestUtils.advanceTicks(1, false)
+        h.npc.attack(p)
+        repeat(40) {
+            whole(p); whole(q)
+            if (it % 4 == 0) { hit(h, p, CombatStyle.MELEE, 1); hit(h, q, CombatStyle.MELEE, 1) }
+            TestUtils.advanceTicks(1, false)
+            assertSame(p, h.target(), "as long as they fight on")
+        }
+        repeat(HopeDevourer.LOSES_INTEREST + 40) { whole(p); whole(q); if (it % 4 == 0) hit(h, q, CombatStyle.MELEE, 1); TestUtils.advanceTicks(1, false) }
+        assertSame(q, h.target(), "to the one still fighting: ${h.done}")
+        repeat(30) { whole(p); whole(q); TestUtils.advanceTicks(1, false) }
+        assertSame(q, h.target(), "nobody fights: it stays")
+    }
+
+    @Test fun hope_devourer_stands_on_its_spot_and_nowhere_in_its_room_is_safe() {
+        for (turns in 0..3) withHope("turn$turns", 1, turns) { _, d, h ->
+            val room = d.layout.boss; val base = d.map.roomBase(room); val s = h.npc.size()
+            val (x, y) = DungeonMap.turnSized(8, 6, s, s, turns)
+            assertEquals(base.transform(x, y, 0), h.npc.location, "turned $turns: its own spot")
+            val seen = hashSetOf(h.npc.location); val todo = ArrayDeque(seen)
+            val walks = hashSetOf<core.game.world.map.Location>(base.transform(7, 7, 0)); val go = ArrayDeque(walks)
+            while (todo.isNotEmpty()) {
+                val l = todo.removeFirst()
+                for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+                    val to = l.transform(dx, dy, 0)
+                    if (to !in seen && d.map.roomAt(to) == room && (0 until s * s).all { Bosses.step(l.transform(it % s, it / s, 0), dx, dy) != null }) { seen += to; todo += to }
+                }
+            }
+            while (go.isNotEmpty()) {
+                val l = go.removeFirst()
+                for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) Bosses.step(l, dx, dy)?.let { if (d.map.roomAt(it) == room && walks.add(it)) go += it }
+            }
+            val safe = walks.filter { w -> seen.none { l -> w.x - l.x in -1..s && w.y - l.y in -1..s } }
+            println("hope turned $turns: ${walks.size} tiles to walk, it on ${seen.size}, out of its reach ${safe.map { "${it.x - base.x},${it.y - base.y}" }}")
+            assertTrue(walks.size > 150); assertTrue(safe.size <= 2, "$safe")
+        }
     }
 
     @Test fun world_gorger_s_eyes_cap_its_damage_and_close_instead_of_dying() = withBoss(Boss.WORLD_GORGER_SHUKARHAZH, "gorger") { p, _, f ->

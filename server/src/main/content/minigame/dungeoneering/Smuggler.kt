@@ -108,7 +108,7 @@ object Smuggler {
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
      * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's,
-     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's, Blink's, the Warped Gulega's, Dreadnaut's, the runebound behemoth's and Yk'Lagor's in his words (the wiki's transcripts); no capture holds the others'.
+     * Night-gazer's, the skeletal trio's, the Gravecreeper's, the Necrolord's, Flesh-Spoiler Haasghenahk's, Blink's, the Warped Gulega's, Dreadnaut's, the Hope devourer's, the runebound behemoth's and Yk'Lagor's in his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -162,6 +162,7 @@ object Smuggler {
                 "Stabbing attacks will help make it explode quicker; just be careful, as there is more inside than meets the eye."
             Boss.BLINK -> "Blink will run forever if not stopped, and cannot be hit while he is running. " +
                 "Use something in the room to stop him and then damage him before he runs off again."
+            Boss.HOPE_DEVOURER -> "The hope devourers feed on faith and fill all with despair. If you see it growl, it would be wise to show that you are not relying on your hope, turning off prayers before he sucks the power from you."
             Boss.DREADNAUT -> "The dreadnauts were human once, but are now screaming monsters. It's best to stay behind him, as he can only kill what he sees in front of him. " +
                 "If you are a quick mage, you'll find running around and firing spells is effective."
             Boss.WARPED_GULEGA -> "The warped gulega is a demented familiar from a long-forgotten plane. You'll find that it has great resistance to your attacks. " +

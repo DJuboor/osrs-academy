@@ -23,6 +23,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.EFlagType
@@ -863,89 +864,229 @@ class Dreadnaut(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Hope devourer (wiki): its aura hits everyone in the room at regular intervals for the same small amount, unblockable,
- * and lowers their combat stats; its melee is strong and accurate, stopped whole by Protect from Melee; its knock-back
- * goes through prayer and lowers Defence; its prayer-eating roar ("Grrrrrrrrrroooooooooaaaarrrrr") hits only those
- * praying against a style, turns their protection off and heals it; and it can't walk over players (the blocking
- * method). The fan server's: the aura every 20 ticks for 10% to 15% of its max hit (set once a fight), lowering one
- * combat stat by 1% to 6%; the roar one swing in ten, landing two ticks on for 85% to 100% of its max hit; the
- * knock-back one swing in five for 85% to 100%, Defence down a twentieth of the damage, two tiles back; whoever stands
- * under it is stomped. Ours: the roar or the knock-back every 12 to 20 ticks it fights; the roar's prayers off 3 ticks.
+ * Hope devourer (floors 51 to 60), as Jagex's files of 2010 to 2012, the wiki of 2010-11 to 2012-11, players' guides and two bots of the live
+ * game (2011 to 2013) have it: a behemoth that feeds on prayers. It fights by melee, four ticks between its attacks (Jagex's parameter 14 and
+ * the wiki's of 2016; the wiki's 5 of 2011 names no source):
+ * - Its tusks, that Protect from Melee stops whole.
+ * - A knock-back through prayer, "stunning the player", that lowers Defence.
+ * - Its roar: "Grrrroooooaarr...", and only then its breath, at everyone in the room who still prays against a style, through that prayer. It heals
+ *   by what it takes, keeps protection prayers and deflect curses off for a while and grows stronger ("it will heal somewhat, power up",
+ *   2010-12). Whoever stops praying in time is left alone, whatever else they pray.
+ * - A stomp on whoever is under it, through prayer.
+ * Beside them its aura: the same small hit on everyone in the room every 12 seconds, whatever they pray, and a combat stat drained, Magic
+ * too; Protect from Magic keeps the stat (2012-03: "Stat leech can be avoided"). It can't walk over players, so one of the party can stand in its way.
+ * It keeps to one player while they fight it, and turns to another who does when they stop, sooner to one who doesn't pray against melee
+ * (2011-09, 2012-06). Binding spells hold it. The wall that once hid players from it was mended on 2011-03-15 (Jagex's map files); our room is the later.
+ * From the wiki of 2022: the words, the message and the four ticks from the shout to the hit. A fan server's: a roar one attack in ten, from any
+ * distance, eight ticks to its next attack, and the breath two ticks after the shout; one other attack in five the knock-back, two tiles; both at 85% to
+ * 100% of its most; prayers off for eight ticks; the aura's 20 ticks and its 1% to 6% of one stat at random. Ours: one Defence level a knock-back (the
+ * wiki's of 2016, and the Rammernaut's of 2012), held for as long as Jagex's animation of the fall, [GROWS], and the numbers of each level.
  */
 class HopeDevourer(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14457)))
-    val noPrayer = HashMap<Player, Int>()
-    private var aura = -1
-    private var auraAt = 0
-    private var roarAt = 0
+    enum class Move { MELEE, KNOCK_BACK, ROAR, STOMP }
+    /** How often it has done each, and how often its roar has fed it. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    var fed = 0; private set
+    private val step = OccultBosses.step(npc.id, FIRST)
+    /** Its highest hit, as it is now, and what its aura takes, the same all fight. */
+    val most get() = MOST[step] * (100 + GROWS * minOf(fed, GROWTHS)) / 100
+    val aura = AURA[step]
+
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14457))) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val p = victim as? Player
+            val under = OccultBosses.under(this@HopeDevourer)
+            val move = when {
+                under.isNotEmpty() -> Move.STOMP
+                RandomFunction.random(ROAR_IN) == 0 -> Move.ROAR
+                p != null && RandomFunction.random(KNOCK_IN) == 0 -> Move.KNOCK_BACK
+                else -> Move.MELEE
+            }
+            if (move == Move.MELEE) { did(move); return super.swing(entity, victim, state) }
+            // in the swing's place, here: by its own tick it has always swung
+            npc.properties.combatPulse.setCombatFlags(victim)
+            when (move) { Move.STOMP -> stomp(under); Move.ROAR -> roar(); else -> knock(p!!) }
+            return -1
+        }
+    }
+
+    /** Whose protection prayers are off, and till when. */
+    val noProtection = HashMap<Player, Int>()
+    /** When each player last struck it. */
+    private val struck = HashMap<Player, Int>()
+    /** Whom it fights, and since when. */
+    private var foe: Player? = null
+    private var since = 0
+    /** When its next attack is due, when its roar is over, and when its aura is due. */
+    private var readyAt = 0
+    private var roarsUntil = 0
+    var auraAt = 0; private set
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+
+    /** It has begun [move]: [ticks] to its next attack. */
+    private fun did(move: Move, ticks: Int = npc.properties.attackSpeed) {
+        done.merge(move, 1, Int::plus)
+        readyAt = getWorldTicks() + ticks
+        npc.properties.combatPulse.setNextAttack(ticks)
+    }
+
+    override fun spawned() {
+        // a monster's five tiles, from every side of it: they count from its south-west corner
+        npc.aggressiveHandler?.radius = 5 + npc.size() - 1
+    }
 
     override fun tick(): Boolean {
-        FurnishedBosses.keepPrayersOff(noPrayer)
         val now = getWorldTicks()
-        block()
-        if (party().isNotEmpty()) { if (auraAt == 0) auraAt = now + 20; if (now >= auraAt) { auraAt = now + 20; aura() } }
-        if (roarAt in 1..now) { roarAt = 0; eat() }
-        val under = OccultBosses.under(this)
-        if (under.isNotEmpty() && now % 4 == 0) {
-            animate(npc, Bosses.anim(14459))
-            for (p in under) p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MELEE, p) + 1), HitsplatType.NORMAL)
-            return true
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts)
+        acts.forEach { it.second() }
+        keepProtectionOff(now)
+        if (party().isEmpty()) auraAt = 0
+        else if (auraAt == 0) auraAt = now + AURA_EVERY
+        else if (now >= auraAt) { auraAt = now + AURA_EVERY; aura() }
+        // kept from whom it fights, by another in its way or by its own roar, its fight times out: it takes them on again
+        foe?.takeIf { target() == null && it in party() }?.let { npc.attack(it) }
+        if (now < roarsUntil) { npc.walkingQueue.reset(); return false }
+        if (now >= readyAt) OccultBosses.under(this).takeIf { it.isNotEmpty() }?.let { stomp(it) }
+        turn(now)
+        val t = target()?.takeIf { it in party() }
+        if (t != null && now >= readyAt && !inMelee(t)) { // its turn has gone by with nobody in reach
+            readyAt = now + npc.properties.attackSpeed
+            if (RandomFunction.random(ROAR_IN) == 0) { npc.face(t); roar() }
         }
-        if (!specialDue(12..20)) return false
-        val t = target()
-        if (t != null && inMelee(t) && RandomFunction.random(2) == 0) knock(t) else roar()
+        block()
         return false
     }
 
     /** It won't step where a player stands: its next step is dropped if its footprint would take one in. */
     private fun block() {
-        val q = npc.walkingQueue.queue
-        val next = q.firstOrNull { it.x != npc.location.x || it.y != npc.location.y } ?: return
+        val next = npc.walkingQueue.queue.firstOrNull { it.x != npc.location.x || it.y != npc.location.y } ?: return
         val s = npc.size()
         if (party().any { it.location.x - next.x in 0 until s && it.location.y - next.y in 0 until s }) npc.walkingQueue.reset()
     }
 
+    /** From one who has stopped fighting it to one who hasn't. */
+    private fun turn(now: Int) {
+        val t = target()
+        if (t !== foe) { foe = t; since = now }
+        if (t == null || now - maxOf(since, struck[t] ?: 0) < LOSES_INTEREST) return
+        val others = party().filter { p -> p !== t && struck[p]?.let { now - it < LOSES_INTEREST } == true }
+        val next = (others + others.filter { !it.hasProtectionPrayer(CombatStyle.MELEE) }).randomOrNull() ?: return
+        npc.properties.combatPulse.attack(next)
+    }
+
+    override fun hit(state: BattleState) { (state.attacker as? Player)?.let { struck[it] = getWorldTicks() } }
+
+    /** On everyone in its room: the hit whatever they pray, the stat but for those who pray against magic. */
     fun aura() {
-        val all = party()
-        if (aura < 0) aura = all.firstOrNull()?.let { WarpedBosses.share(max(CombatStyle.MELEE, it), 10, 15) } ?: return
-        for (p in all) {
+        for (p in party()) {
             p.impactHandler.manualHit(npc, aura, HitsplatType.NORMAL)
+            if (p.hasProtectionPrayer(CombatStyle.MAGIC)) continue
             val s = AbandonedBosses.COMBAT.random()
             p.skills.updateLevel(s, -maxOf(1, p.skills.getLevel(s) * RandomFunction.random(1, 7) / 100), 0)
             sendMessage(p, "You feel hopeless...")
         }
     }
 
-    fun roar() { npc.sendChat("Grrrrrrrrrroooooooooaaaarrrrr"); roarAt = getWorldTicks() + 2 }
-
-    private fun eat() {
-        animate(npc, Bosses.anim(14460)); npc.graphics(Bosses.gfx(2844))
-        var healed = 0
-        for (p in party()) {
-            if (!WarpedBosses.praying(p)) continue
-            val hit = WarpedBosses.share(max(CombatStyle.MELEE, p), 85, 100)
-            p.graphics(Bosses.gfx(2845))
-            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL)
-            noPrayer[p] = getWorldTicks() + 3
-            healed += hit
-        }
-        if (healed > 0) heal(npc, healed)
+    /** It shouts; its breath comes [BREATHES] ticks on and hurts at [EATS]. */
+    fun roar() {
+        did(Move.ROAR, ROARS)
+        roarsUntil = getWorldTicks() + ROARS
+        npc.walkingQueue.reset()
+        npc.sendChat("Grrrroooooaarr...")
+        after(BREATHES) { npc.animator.forceAnimation(Bosses.anim(14460)); npc.graphics(Bosses.gfx(2844)) }
+        after(EATS) { eat() }
     }
 
-    fun knock(t: Player) {
-        animate(npc, Bosses.anim(14458))
-        val hit = WarpedBosses.share(max(CombatStyle.MELEE, t), 85, 100)
-        t.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL)
-        t.skills.updateLevel(Skills.DEFENCE, -maxOf(1, hit / 20 / 10), 0)
-        val c = npc.centerLocation
-        val dx = (t.location.x - c.x).sign; val dy = (t.location.y - c.y).sign
-        var to = t.location
-        repeat(2) {
-            val n = Bosses.step(to, dx, dy)
-            if (n == null || dungeon.map.roomAt(n) != npc.room) return@repeat
-            to = n
+    private fun prayers(p: Player) = Ballak.PROTECTION.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }
+
+    private fun eat() {
+        val most = most
+        var eaten = 0
+        for (p in party()) {
+            if (!WarpedBosses.praying(p)) continue
+            val hit = WarpedBosses.share(most, 85, 100)
+            eaten += hit
+            noProtection[p] = getWorldTicks() + NO_PROTECTION
+            sendMessage(p, "The hope devourer consumes your prayers and becomes stronger!")
+            p.graphics(Bosses.gfx(2845))
+            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL)
         }
-        if (to != t.location) forceMove(t, t.location, to, 0, 30)
+        if (eaten == 0) return
+        heal(npc, eaten)
+        if (fed++ < GROWTHS) for (s in listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE))
+            npc.skills.getStaticLevel(s).let { npc.skills.updateLevel(s, it * GROWS / 100, it * (100 + GROWS * GROWTHS) / 100) }
+        keepProtectionOff(getWorldTicks())
+    }
+
+    private fun keepProtectionOff(now: Int) {
+        noProtection.values.removeIf { now >= it }
+        for (p in noProtection.keys) prayers(p).forEach { p.prayer.toggle(it) }
+    }
+
+    /** Its tusks throw [t] straight back from the side they stand at. */
+    fun knock(t: Player) {
+        did(Move.KNOCK_BACK)
+        animate(npc, Bosses.anim(14458), true)
+        after(1) {
+            if (t !in party()) return@after
+            val s = npc.size()
+            fun off(at: Int, from: Int) = if (at < from) -1 else if (at >= from + s) 1 else 0
+            val dx = off(t.location.x, npc.location.x); val dy = off(t.location.y, npc.location.y)
+            var to = t.location
+            for (n in 1..THROWS) to = Bosses.step(to, dx, dy)?.takeIf { dungeon.map.roomAt(it) == npc.room } ?: break
+            t.walkingQueue.reset()
+            t.locks.lockMovement(HELD)
+            t.properties.combatPulse.delayNextAttack(HELD)
+            if (to == t.location) animate(t, FLYING, true) else forceMove(t, t.location, to, 0, 30, Direction.getDirection(-dx, -dy), FLYING)
+            t.skills.updateLevel(Skills.DEFENCE, -1, 0)
+            t.impactHandler.manualHit(npc, WarpedBosses.share(most, 85, 100), HitsplatType.NORMAL)
+        }
+    }
+
+    private fun stomp(under: List<Player>) {
+        did(Move.STOMP)
+        animate(npc, Bosses.anim(14459), true)
+        for (p in under) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+    }
+
+    override fun left(p: Player) { noProtection.remove(p); struck.remove(p) }
+    override fun dying() { due.clear() }
+    override fun died() { due.clear(); noProtection.clear(); struck.clear() }
+
+    companion object {
+        /** 634's first of its fifteen. */
+        const val FIRST = 12886
+        const val ROAR_IN = 10
+        const val KNOCK_IN = 5
+        /** Ticks from its shout to its breath, to the hit (2.4 seconds) and to its next attack; the breath's animation lasts five. */
+        const val BREATHES = 2
+        const val EATS = 4
+        const val ROARS = 8
+        /** Five seconds, as Dreadnaut's; "a short time" (wiki, 2010-11). */
+        const val NO_PROTECTION = 8
+        const val AURA_EVERY = 20
+        /** Percent on its strength, Attack and Defence each time it feeds, and how many times. */
+        const val GROWS = 5
+        const val GROWTHS = 4
+        const val THROWS = 2
+        /** As long as 10070 lasts, the player thrown back (the fan servers' and, for the Rammernaut, a clip's). */
+        const val HELD = 3
+        private const val FLYING = 10070
+        /** Ticks without a blow from the one it fights before it turns to another: a two-handed sword's swing and one more. */
+        const val LOSES_INTEREST = 8
+        /**
+         * Its highest hits by level step, a tenth of 2011's: the old game's formula as for the Warped Gulega ([WarpedGulega.MOST]), with Jagex's strength
+         * bonus at each step (npc parameter 641). The wiki has a knock-back of "300+" (2010-11), "up to 600 seen" (2011-08) and "easily 500+" (2011-09).
+         */
+        val MOST = listOf(17, 22, 26, 29, 33, 36, 39, 43, 46, 49, 52, 54, 57, 60, 64)
+        /** Its aura's hit, a tenth of its highest: "about 42" (2010-11), "about 50" (2011-01), "up to 61" by its level (2011-09), of the old life points. */
+        val AURA = listOf(2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6)
     }
 }
 
