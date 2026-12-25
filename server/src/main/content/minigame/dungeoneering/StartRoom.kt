@@ -8,8 +8,9 @@ import kotlin.random.Random
  * What the start room's tables hold beside [Supplies.table]'s weapons and armour, as Daemonheim laid them (the wiki's
  * Dungeoneering pages). Cooked fish on the middle table, nine at complexity 1 to 3 and seven from 4. At 1 to 3, one
  * tier-1 set of each style for the whole party on the side tables: a melee weapon of a random kind, a longbow or
- * shortbow with 75 arrows, an elemental staff with 150 air and 75 mind runes, and each style's body and legs. From 4, a pickaxe and a hatchet only where the floor asks for them, an anti-dragon shield only where a dragon
- * can come, and 490 to 510 rusty coins. A fish or tool is of any tier up to the party's best level less 20 (at most tier 8).
+ * shortbow with 75 arrows, an elemental staff with 150 air and 75 mind runes, and each style's body and legs. From 4, a pickaxe and a
+ * hatchet only where the floor asks for them, and 490 to 510 rusty coins. At any, an anti-dragon shield
+ * where a dragon can come. A fish or tool is of any tier up to the party's best level less 20 (at most tier 8).
  * With world.dg_start_one_set ([party]), from 4 the side tables also hold one set for the whole party, whatever its size:
  * an armour piece and a weapon roll of the party's best style at its top tier, and a lower-tier spare roll of any style.
  */
@@ -33,12 +34,13 @@ object StartRoom {
         listOf("${L[0]} body" to 1, "${L[0]} chaps" to 1, "${W[0]} ${if (rnd.nextBoolean()) "longbow" else "shortbow"}" to 1, "${M[0]} arrows" to 75),
         listOf("${C[0]} robe top" to 1, "${C[0]} robe bottom" to 1, ELEMENTAL_STAVES.random(rnd) to 1, "Air rune" to 150, "Mind rune" to 75))
 
+    private fun shield(needs: Needs): List<Pair<String, Int>> = if (needs.dragon) listOf("Anti-dragon shield" to 1) else emptyList()
+
     /** The side table's tools, shield and coins (complexity 4 to 6), for a party whose best Mining and Woodcutting are given. */
     fun tools(needs: Needs, mining: Int, woodcutting: Int, rnd: Random): List<Pair<String, Int>> =
         (if (needs.pickaxe) listOf("${M[cap(mining)]} pickaxe" to 1) else emptyList()) +
             (if (needs.hatchet) listOf("${M[cap(woodcutting)]} hatchet" to 1) else emptyList()) +
-            (if (needs.dragon) listOf("Anti-dragon shield" to 1) else emptyList()) +
-            listOf(COINS to (490..510).random(rnd))
+            shield(needs) + listOf(COINS to (490..510).random(rnd))
 
     enum class Style { MELEE, RANGED, MAGIC }
 
@@ -117,7 +119,7 @@ object StartRoom {
         return names.filter { weakest.getValue(it) <= most }
     }
 
-    /** Lays [d]'s fish on the middle table, its sets or its tools and coins on the side tables, and [more] on any of them. */
+    /** Lays [d]'s fish on the middle table, its sets or its tools, shield and coins on the side tables, and a set's shield and [more] on any of them. */
     fun lay(d: Dungeon, rnd: Random, more: List<Pair<String, Int>>) {
         val best = { skill: Int -> d.players.maxOf { core.api.getStatLevel(it, skill) } }
         val tools = { listOf(tools(needs(d), best(Skills.MINING), best(Skills.WOODCUTTING), rnd)) }
@@ -133,6 +135,8 @@ object StartRoom {
         }
         gear.flatten().forEach { lay(it, SIDE) }
         fish(if (d.settings.complexity <= 3) 9 else 7, best(Skills.HITPOINTS), rnd).forEach { lay(it to 1, MIDDLE) }
+        // the three sets fill the side tables: below 4 the shield goes where there is room
+        if (d.settings.complexity <= 3) shield(needs(d)).forEach { lay(it, SIDE + MIDDLE) }
         more.forEach { lay(it, SIDE + MIDDLE) }
     }
 
