@@ -107,8 +107,8 @@ object Smuggler {
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
      * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy
-     * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's and Sagittare's in
-     * his words (the wiki's transcripts); no capture holds the others'.
+     * cursebearer's, Ihlakhizan's, the geomancer's, Bal'lak's, the Rammernaut's, Stomp's, Har'Lakk's, Lexicus's, Sagittare's and the
+     * skeletal trio's in his words (the wiki's transcripts); no capture holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -146,6 +146,8 @@ object Smuggler {
                 "Magic is his strength as well as his weakness."
             Boss.SAGITTARE -> "Sagittare is a skilled mercenary. He is extremely fast, and can render you immobile. " +
                 "It's best that you try to protect against his magical arrows and figure how to chase him about the room."
+            Boss.SKELETAL_TRIO -> "The skeletal trio fight as any adventurer would, switching targets and defences to counter their opponents' tactics. " +
+                "You'll need to use magic, ranged, melee and wits to kill off the trio effectively."
             else -> null
         }
     }

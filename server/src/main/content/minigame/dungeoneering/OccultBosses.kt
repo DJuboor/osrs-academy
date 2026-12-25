@@ -3,8 +3,10 @@ package content.minigame.dungeoneering
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
@@ -18,6 +20,7 @@ import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
+import org.rs09.consts.Sounds
 
 /**
  * The Occult bosses' fights (floors 36-47), as the 2011 wiki's boss pages tell them (README), with a fan server's boss
@@ -38,36 +41,119 @@ object OccultBosses {
 }
 
 /**
- * The skeletal trio (wiki): a skeletal warrior, archer and sorcerer, each fighting in its own style and changing its
- * protection prayer at random. The boss is beaten when all three are; the last to die gives the drop. Ours: each
- * changes every 25 to 50 ticks (the wiki gives no rate).
+ * The skeletal trio, as the game had it from 2010 to 2012 (the wiki's revisions, Tip.It, RuneHQ, RSBandB, Jagex's files): a
+ * warrior with a two-handed sword (6 ticks a swing), a sorcerer casting Earth Wave and an archer (4 each), all three at once.
+ * Each prays against one style at a time, which then does nothing to it, and changes at random, each by itself, so two or
+ * all may pray alike. Each is weak where the combat triangle has it (Jagex's bonuses, npc_configs.json). A player's own
+ * protection prayer stops each one's hits; binding holds them, whatever they pray. They "tend to pile onto one target",
+ * then turn to another all at once; the warrior turns by himself too, "much like Commander Zilyana". One's death
+ * changes nothing for the others; the last to die ends the fight and gives the drop. None says anything.
+ * No source gives how often they change: one tick in [CHANGE] each is a fan server's, and fits every player's "every few
+ * seconds"; one in three of its picks is the prayer it has. Ours: how often they turn, [TURN] and [WARRIOR_TURN], and the
+ * warrior's Attack, a third of the others' level ("very low": he hits hard but seldom).
  */
 open class TrioMember(npc: DungeonMonster, val first: Int) : BossFight(npc) {
-    var trio: List<DungeonMonster> = listOf(npc)
-    private var switchAt = 0
+    /** The three of them, and whom they all go for. */
+    class Band(val members: List<DungeonMonster>) {
+        var mark: Player? = null; private set
+        /** How often they have all turned. */
+        var turns = 0; private set
+        private val alive get() = members.filter { it.isActive && it.skills.lifepoints > 0 }.map { it.fight as TrioMember }
+
+        /** Settles, once a tick, whom they go for: whoever one of them fights first, till they all turn to another. */
+        fun lead(by: TrioMember) {
+            val alive = alive
+            if (alive.firstOrNull() !== by) return
+            val foes = by.foes()
+            if (mark !in foes) mark = alive.firstNotNullOfOrNull { m -> m.target()?.takeIf { it in foes } }
+            else if (foes.size > 1 && RandomFunction.random(TURN) == 0) {
+                mark = foes.filter { it !== mark }.random()
+                turns++
+                alive.forEach { it.own = null }
+            }
+        }
+    }
+    var band = Band(listOf(npc))
+    val trio: List<DungeonMonster> get() = band.members
+    /** Whom the warrior has turned to by himself. */
+    private var own: Player? = null
+    /** Its attacks, prayer picks and turns by itself so far. */
+    var swings = 0; private set
+    var picks = 0; private set
+    var turns = 0; private set
 
     /** Which prayer its look has: 0 melee, 1 ranged, 2 magic (634's head icons in that order). */
     fun look(): Int = ((Dg.id634(npc.id) ?: first) - first) % 3
     fun protects(): CombatStyle = when (look()) { 0 -> CombatStyle.MELEE; 1 -> CombatStyle.RANGE; else -> CombatStyle.MAGIC }
+    private fun step() = OccultBosses.step(npc.id, first, 3)
+    /** Its highest hit. */
+    val most: Int get() = (if (first == ARCHER) MOST_ARCHER else MOST)[step()]
+
+    override val handler = object : MultiSwingHandler(when (first) {
+        WARRIOR -> SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13052))
+        SORCERER -> SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14209), Bosses.gfx(2716), Graphics(Dg.spot(2726), 60), shot(2721, 51))
+        else -> SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(13037), Graphics(Dg.spot(2486), 96), null, shot(2487, 41))
+    }) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            swings++
+            if (first == WARRIOR && RandomFunction.random(WARRIOR_TURN) == 0)
+                foes().filter { it !== victim }.randomOrNull()?.let { own = it; turns++ }
+            return super.swing(entity, victim, state)
+        }
+        override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
+            super.visualize(entity, victim, state)
+            if (first == SORCERER) playGlobalAudio(entity.location, Sounds.EARTHWAVE_CAST_AND_FIRE_134)
+        }
+        override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.visualizeImpact(entity, victim, state)
+            if (first == SORCERER && victim != null) playGlobalAudio(victim.location, Sounds.EARTHWAVE_HIT_135)
+        }
+    }
 
     /** Prays [look], life points kept. */
     fun pray(look: Int) {
-        npc.transformWithHpCarryover(Dg.npc634(first + 3 * OccultBosses.step(npc.id, first, 3) + look))
+        npc.transformWithHpCarryover(Dg.npc634(first + 3 * step() + look))
         npc.properties.protectStyle = protects()
     }
 
     override fun spawned() { pray(RandomFunction.random(3)) }
 
     override fun tick(): Boolean {
-        val now = getWorldTicks()
-        if (switchAt == 0) switchAt = now + (25..50).random()
-        if (now >= switchAt) { pray((look() + 1 + RandomFunction.random(2)) % 3); switchAt = now + (25..50).random() }
+        if (RandomFunction.random(CHANGE) == 0) {
+            picks++
+            RandomFunction.random(3).let { if (it != look()) pray(it) }
+        }
+        band.lead(this)
+        val foes = foes()
+        if (own !in foes) own = null
+        val foe = own ?: band.mark
+        if (foe != null && foe in foes && target() !== foe) npc.attack(foe)
         return false
     }
 
+    /** Whom it may go for: the party in its room that it can see. */
+    private fun foes() = party().filter { npc.canSelectTarget(it) }
+
     override fun ends(): Boolean = trio.all { it === npc || !it.isActive || it.skills.lifepoints <= 0 }
 
-    companion object { const val WARRIOR = 11940; const val SORCERER = 11999; const val ARCHER = 12044 }
+    companion object {
+        const val WARRIOR = 11940; const val SORCERER = 11999; const val ARCHER = 12044
+        const val CHANGE = 15
+        const val TURN = 25
+        const val WARRIOR_TURN = 3
+        /**
+         * The warrior's and the sorcerer's highest hits by level step, ten times ours in 2010-12: 200, 361, 600, 733 and 750 at
+         * the first, third, ninth, twelfth and thirteenth (players' figures on the wiki and forums); a straight line between and past them (ours).
+         */
+        val MOST = listOf(20, 28, 36, 40, 44, 48, 52, 56, 60, 64, 69, 73, 75, 77, 78)
+        /** The archer's: 228 at the third step, 500 at the twelfth and thirteenth. */
+        val MOST_ARCHER = listOf(13, 18, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 50, 51, 52)
+
+        /** 601's spot [id], shot as Earth Wave's and an arrow are, leaving at cycle [leaves]. */
+        private fun shot(id: Int, leaves: Int) = Projectile.create(null as Entity?, null, Dg.spot(id), 40, 36, leaves, 35)
+    }
 }
 
 /** The trio's warrior, the floor's boss: it brings the sorcerer and the archer, at its own level step. */
@@ -81,8 +167,8 @@ class SkeletalTrio(npc: DungeonMonster) : TrioMember(npc, WARRIOR) {
                 it.fight = TrioMember(it, first); it.init()
             }
         }
-        trio = listOf(npc) + others
-        others.forEach { (it.fight as TrioMember).trio = trio }
+        band = Band(listOf(npc) + others)
+        others.forEach { (it.fight as TrioMember).band = band }
     }
 }
 

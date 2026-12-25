@@ -192,6 +192,14 @@ val BALLAK_IDS = DUNGEONEERING_IDS.copy(models = 163220..163239, seqs = 14260..1
 /** Sagittare's own death: he drops to his knees with his bow and falls on his face; his other seqs and spots are Furnished's. */
 val SAGITTARE_SEQS: List<Int> = listOf(13353)
 val SAGITTARE_IDS = DUNGEONEERING_IDS.copy(models = 163320..163339, seqs = 14360..14379, spots = 3580..3589, framesets = 4840..4849, bases = 4430..4439, bass = IntRange.EMPTY)
+/**
+ * The skeletal trio's: the warrior's swing and block with his two-handed sword, the archer's shot and block, the sorcerer's
+ * block (its cast, 14209, and its spots are the necrolord's). Daemonheim's own seqs, on 601's as on 634's players.
+ */
+val TRIO_SEQS: List<Int> = listOf(13052, 13051, 13037, 11974, 12806)
+/** The archer's arrow, the sagittarian: on the string (601 puts 366 on it, which is here) and in flight. */
+val TRIO_SPOTS: List<Int> = listOf(2486, 2487)
+val TRIO_IDS = DUNGEONEERING_IDS.copy(models = 163360..163379, seqs = 14400..14419, spots = 3600..3609, framesets = 4860..4869, bases = 4450..4459, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -217,7 +225,8 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     TOKASH_SPOTS.map { Rs575Spot(it, TOKASH_IDS, note = "To'Kash the Bloodchiller") } +
     BULWARK_SPOTS.map { Rs575Spot(it, BULWARK_IDS, note = "Bulwark beast's lightning") } +
     BALLAK_SPOTS.map { Rs575Spot(it, BALLAK_IDS, note = "Bal'lak the Pummeller") } +
-    SAGITTARE_SEQS.map { Rs575Seq(it, SAGITTARE_IDS, note = "Sagittare") }
+    SAGITTARE_SEQS.map { Rs575Seq(it, SAGITTARE_IDS, note = "Sagittare") } +
+    TRIO_SEQS.map { Rs575Seq(it, TRIO_IDS, note = "Skeletal trio") } + TRIO_SPOTS.map { Rs575Spot(it, TRIO_IDS, note = "Skeletal trio") }
 
 /**
  * The Dungeoneering capes' Skillcape emote (content.skill.skillcapes.CapeEmote; ids from a fan server's emote table, read
