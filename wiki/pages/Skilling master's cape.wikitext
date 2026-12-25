@@ -1,4 +1,6 @@
-The '''Skilling master's cape''' is a cape for people who do skilling tasks. It costs 500 skilling points on the Buy tab of the [[Skilling master]]'s rewards window, becomes trimmed after 100 tasks, and can take the [[Skilling master's satchel]] inside it. It is earth brown with leaf-green trim.
+The '''Skilling master's cape''' is a cape for people who do skilling tasks. It becomes trimmed after 100 tasks, and can take the [[Skilling master's satchel]] inside it. It is earth brown with leaf-green trim.
+
+'''How to get it''': buy it from the [[Skilling master]] for 500 skilling points.
 
 == The cape and the trimmed cape ==
 * '''Skilling master's cape''': no stats and no requirements to wear. Its emote is the Woodcutting cape's.
