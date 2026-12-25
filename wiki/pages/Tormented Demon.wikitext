@@ -23,7 +23,7 @@ Six of them share one cave, at 2589, 5713; 2589, 5735; 2601, 5710; 2603, 5737; 2
 |-
 | Magic || 26 || [[Protect from Magic]] stops it
 |}
-* '''They change attack''' every 15 seconds while you are fighting. If they can't reach you they turn to Magic, which goes through rocks and walls.
+* '''They change attack''' every 15 seconds while you are fighting, always to a different one. From out of melee reach you see only Ranged and Magic. If they can't reach you they turn to Magic, which goes through rocks and walls.
 * '''They pray against one style at a time''', shown over their head, and take nothing from it. After 31 damage from one style they switch to praying against that one.
 
 == Strategy ==

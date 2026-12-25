@@ -135,7 +135,7 @@ public class TormentedDemonNPC extends AbstractNPC {
 		}
 		blockedTicks = 0;
 		if (lastSwitch < platform.clock.GameClock.millis()) { // academy: game clock
-			transformDemon(RandomFunction.getRandomElement(getAlternateStyle(TD_SWING_HANDLER.style)), null);
+			transformDemon(nextStyle(victim), null);
 			lastSwitch = platform.clock.GameClock.millis() + 15000; // academy: game clock
 			animate(new Animation(10917, Priority.HIGH));
 		}
@@ -218,7 +218,7 @@ public class TormentedDemonNPC extends AbstractNPC {
 			transformDemon(null, damaged);
 			return;
 		} else if (lastSwitch < platform.clock.GameClock.millis()) { // academy: game clock
-			transformDemon(RandomFunction.getRandomElement(getAlternateStyle(TD_SWING_HANDLER.style)), null);
+			transformDemon(nextStyle(getProperties().getCombatPulse().getVictim()), null);
 			lastSwitch = platform.clock.GameClock.millis() + 15000; // academy: game clock
             // The roar animation that TDs do when they change attack styles 
             // shouldn't be interrupted by attack/defence animations.
@@ -320,6 +320,20 @@ public class TormentedDemonNPC extends AbstractNPC {
 			}
 		}
 		return styles;
+	}
+
+	/**
+	 * academy: the style the demon turns to: never the one it has, and not melee from magic or ranged while its target is out of
+	 * reach ("not try to use melee attacks if the opponent is attacking them from a distance", the 2009 wiki's 4 December 2008
+	 * update), which would only send it back to magic.
+	 * @param victim Who it fights, or null.
+	 */
+	private CombatStyle nextStyle(Entity victim) {
+		CombatStyle style = TD_SWING_HANDLER.style;
+		if (style != CombatStyle.MELEE && victim != null && CombatStyle.MELEE.getSwingHandler().canSwing(this, victim) == InteractionType.NO_INTERACT) {
+			return style == CombatStyle.MAGIC ? CombatStyle.RANGE : CombatStyle.MAGIC;
+		}
+		return RandomFunction.getRandomElement(getAlternateStyle(style));
 	}
 
 	/**
