@@ -4,7 +4,7 @@ The '''maximum hit''' is the most damage one attack can do. Every attack in this
 # '''Does it land?''' Your attack roll against the target's defence roll gives a hit chance (below).
 # '''How hard?''' If it lands, the damage is a whole number from 0 to the maximum hit, every value equally likely. So the average landed hit is half the maximum.
 
-A hit can never be bigger than the target's remaining [[Hitpoints]]: the engine trims it, so a monster on 3 Hitpoints shows a 3 even from a 40 max hit.
+A hit can never be bigger than the target's remaining [[Hitpoints]]: it is trimmed, so a monster on 3 Hitpoints shows a 3 even from a 40 max hit.
 
 == Accuracy ==
 '''Your attack roll''' (a player):

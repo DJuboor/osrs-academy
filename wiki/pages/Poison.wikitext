@@ -1,8 +1,8 @@
-{{Academy note|How poison works in this world, from the engine: how strong each source is, how much damage it does in total, and how long each cure protects you. Poison here is stronger and lasts longer than in Old School RuneScape, and some monsters poison very hard.}}
+{{Academy note|How poison works in this world: how strong each source is, how much damage it does in total, and how long each cure protects you. Poison here is stronger and lasts longer than in Old School RuneScape, and some monsters poison very hard.}}
 '''Poison''' is damage over time. A poisoned fighter takes a green hitsplat every 30 ticks ({{World|duration|30}} on this world) until the poison wears off or is cured. It keeps going after the fight ends, it saves when you log out, and it can kill.
 
 == How poison works ==
-Every poison has a '''strength''' (the engine calls it severity). Each poison hit does strength / 5 damage, rounded up, and then the strength drops by 1. When it reaches 0 the poison has worn off: "The poison has worn off."
+Every poison has a '''strength'''. Each poison hit does strength / 5 damage, rounded up, and then the strength drops by 1. When it reaches 0 the poison has worn off: "The poison has worn off."
 
 So the damage starts at a fifth of the strength and steps down by 1 every 5 hits:
 

@@ -1,4 +1,4 @@
-{{Academy note|The overload as this world's code runs it: one potion that boosts Attack, Strength, Defence, Ranged and Magic together, by more than the super potions, and keeps them topped up for 5 minutes. Herblore 96 mixes it from the five combat potions.}}
+{{Academy note|The overload in this world: one potion that boosts Attack, Strength, Defence, Ranged and Magic together, by more than the super potions, and keeps them topped up for 5 minutes. Herblore 96 mixes it from the five combat potions.}}
 '''Overload''' comes in 4, 3, 2 and 1 doses. It can be traded.
 
 == Making it ==

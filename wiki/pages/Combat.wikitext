@@ -31,7 +31,7 @@ The attack style changes three things: which skill gets the experience, a small 
 Every damaging hit also gives 1.33 [[Hitpoints]] experience per point. A magic spell pays its base experience even when it splashes; melee and ranged pay nothing on a miss.
 
 == The combat triangle ==
-There is no rule in the engine that says "magic beats melee". The triangle comes from equipment bonuses and from how each style is defended:
+No rule of the game says "magic beats melee". The triangle comes from equipment bonuses and from how each style is defended:
 
 * '''Melee armour is weak to Magic.''' Plate armour has big stab, slash, crush and ranged defence, but negative magic defence and a large magic attack penalty (a [[Rune platebody]] is -30 magic attack, -6 magic defence). A mage hits a knight often; a knight in plate casting spells misses.
 * '''Magic is weak to Ranged.''' Robes give magic defence and almost nothing against arrows. Against a player, the defence roll for magic uses 70% of the defender's Magic level and only 30% of Defence, so a high Magic level is itself magic protection, and robe-wearers have little else.

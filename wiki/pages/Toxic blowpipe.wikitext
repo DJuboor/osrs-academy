@@ -1,4 +1,4 @@
-{{Academy note|The toxic blowpipe is later content brought into this world from Old School RuneScape, where [[Zulrah]] drops its fang. Here it is made and fired as Old School's is, from this world's code. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|The toxic blowpipe is later content brought into this world from Old School RuneScape, where [[Zulrah]] drops its fang. Here it is made and fired as Old School's is in this world. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 The '''toxic blowpipe''' is a two-handed ranged weapon that fires darts very fast. It is loaded with Zulrah's scales and with darts.
 
 == Stats ==

@@ -1,4 +1,4 @@
-{{Academy note|Fist of Guthix as this world's code runs it: the way in, how a game is matched and played, the numbers of the stone, the tokens and rating, Reggie's shop and the bots. The 2009 article below describes the original game; where they differ, this note is right.}}
+{{Academy note|Fist of Guthix in this world: the way in, how a game is matched and played, the numbers of the stone, the tokens and rating, Reggie's shop and the bots. The 2009 article below describes the original game; where they differ, this note is right.}}
 '''Fist of Guthix''' is a one-on-one minigame in a cave under the [[Wilderness]] (level 7) north of [[Varrock]]: the cave entrance is at 3240,3575. A [[Ring of duelling]]'s "Fist of Guthix" teleport lands in the lobby. The game is switched on world by world; where it is off, the druids aren't letting anyone into the cave.
 
 == The cave ==

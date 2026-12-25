@@ -1,4 +1,4 @@
-{{Academy note|How often each weapon attacks in this world, in game ticks, from the engine and the item data. A tick is {{World|seconds|1}} s on this world; RuneScape in 2009 used 0.6 s. Players here attack {{World|player_attack_speed}} times as fast as the listed speeds; monsters and bots don't.}}
+{{Academy note|How often each weapon attacks in this world, in game ticks. A tick is {{World|seconds|1}} s on this world; RuneScape in 2009 used 0.6 s. Players here attack {{World|player_attack_speed}} times as fast as the listed speeds; monsters and bots don't.}}
 '''Attack speed''' is the number of game ticks between one attack and the next. Lower is faster. A weapon's speed matters as much as its maximum hit: a 4-tick weapon that hits 20 does more damage over time than a 6-tick weapon that hits 25.
 
 == How the delay is worked out ==

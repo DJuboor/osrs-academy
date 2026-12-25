@@ -1,4 +1,4 @@
-{{Academy note|Why safespotting works in this world and how to find a safe spot, from the engine's movement and combat-range code. Monsters walk straight at you and cannot melee diagonally, so the classic 2009 safe spots work here. Two monsters push back.}}
+{{Academy note|Why safespotting works in this world and how to find a safe spot. Monsters walk straight at you and cannot melee diagonally, so the classic 2009 safe spots work here. Two monsters push back.}}
 A '''safe spot''' is a tile from which you can attack a monster while it cannot attack you. It lets a low-level ranger or mage kill monsters far above their level without taking damage, at the cost of a slower kill.
 
 == Why it works ==

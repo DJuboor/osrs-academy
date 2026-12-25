@@ -22,7 +22,7 @@ The abyssal whip is the weapon for any melee player from 70 Attack. The Barrows 
 {{Gear table|all|Amulet of glory|Fire cape|Warrior ring}}
 
 === Best of 2009 ===
-The [[Bandos armour|Bandos chestplate and tassets]] (from [[General Graardor]]) add Strength and much defence; the amulet of fury beats every other amulet for melee, and the berserker ring (Dagannoth Rex) adds Strength. The Saradomin sword (from [[Commander Zilyana]]) hits as hard as the whip but slower; keep the whip for steady damage.
+The [[Bandos armour|Bandos chestplate and tassets]] (from [[General Graardor]]) add Strength and much defence; the amulet of fury beats every other amulet for melee, and the berserker ring (Dagannoth Rex) adds Strength. The Saradomin sword (from [[Commander Zilyana]]) has the whip's slash and strength at the same speed, and can crush too, but it takes both hands: with a whip you keep the defender.
 {{Gear table|melee weapon|Abyssal whip|Saradomin sword}}
 {{Gear table|melee armour|Helm of neitiznot|Bandos chestplate|Bandos tassets|Rune defender|Barrows gloves|Dragon boots}}
 {{Gear table|all|Amulet of fury|Fire cape|Berserker ring}}

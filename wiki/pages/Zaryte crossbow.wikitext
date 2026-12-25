@@ -1,4 +1,4 @@
-{{Academy note|The zaryte crossbow is later content brought into this world from Old School RuneScape, where [[Nex]] drops it. Here it is fired as Old School's is, from this world's code. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
+{{Academy note|The zaryte crossbow is later content brought into this world from Old School RuneScape, where [[Nex]] drops it. Here it is fired as Old School's is in this world. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world).}}
 The '''zaryte crossbow''' is the strongest crossbow in this world, dropped by [[Nex]]. It is one-handed, so a shield can be worn with it.
 
 == Getting one ==

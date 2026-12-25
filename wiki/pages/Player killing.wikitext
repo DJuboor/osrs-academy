@@ -34,7 +34,7 @@ In a PvP zone (the Wilderness, the PvP minigames, a Castle Wars game, a house's 
 * The [[imbued heart]] cannot be used, and an [[Overload]] is refused, and ends if you walk in with one running.
 * A house's rejuvenation pool does nothing for 60 seconds after you last fought another player.
 
-== Fighting: what the engine supports ==
+== Fighting: prayers, freezes and food ==
 * '''Protection prayers''' ([[Protect from Magic]] 37, [[Protect from Missiles]] 40, [[Protect from Melee]] 43) cut a player's hits of that style by 40%. Against monsters they block the hit completely. A Verac's set effect ignores them. Because each prayer covers one style, carrying a second attack style to switch to hits through it.
 * '''[[Smite]]''' (Prayer 52) drains the target's Prayer points by a quarter of the damage you deal.
 * '''Freezing.''' [[Ice Rush]], Burst, Blitz and [[Ice Barrage]] freeze for 8, 16, 24 and 32 ticks; in multi-combat, Burst and Barrage also hit the players and monsters around the target. After a freeze ends the target cannot be frozen again for 7 ticks. [[Bind]], [[Snare]] and [[Entangle]] hold a target in place for 9, 17 and 25 ticks (Bind does no damage).
@@ -47,7 +47,7 @@ In a PvP zone (the Wilderness, the PvP minigames, a Castle Wars game, a house's 
 
 == The minigames ==
 {| class="wikitable"
-! Minigame !! What the engine has
+! Minigame !! What it is
 |-
 | [[Duel Arena]] || Friendly and staked duels with rules
 |-
