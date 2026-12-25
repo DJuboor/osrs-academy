@@ -44,9 +44,10 @@ import kotlin.random.Random
  * Daemonheim's regulars: scripted bots in the castle hall and its waiting rooms, so the lobby has people in it and a
  * party can be joined there. Each carries the ring of kinship alone, has its own Dungeoneering level near that of the
  * people there, and has bound what a delver of that level would have ([binds]). Some wait in
- * the waiting room their level opens ([WaitingRooms]), where the room teams them up with a person who waits there;
- * the rest stand in the hall in Dungeoneering parties listed in the Group Finder (people and bots welcome), which a
- * person joins from Open groups or the hall's barriers: he is made leader, and the party climbs down with him. A
+ * the waiting room their level opens ([WaitingRooms]); once a person has waited a few seconds in one, others walk in by its
+ * barrier one after another until the team is full ([organise]). The rest stand in the hall in Dungeoneering parties listed
+ * in the Group Finder (people and bots welcome), which a person joins from Open groups: he is made leader, the bots stand
+ * by him and go into a waiting room with him, and the party climbs down with him. A
  * party of bots alone never goes down: after a while waiting it walks to the entrance and is gone, as a party going
  * down is, and new faces come in. On a floor with a person, a bot arms itself from the start room's tables, leaving the
  * best to him, follows him room to room through the doors he has opened, fights what he fights and the boss, eats the
@@ -59,6 +60,8 @@ object DaemonheimBots : PopulationController("dg") {
     private val HALL_SPOT = Location(3449, 3732, 0)
     /** Ticks a party of bots alone waits in the hall before going down (ours). */
     private val PARTY_WAIT = 300..900
+    /** The empty room it is on its way to wait in. */
+    private const val ROOM = "dg:room"
     private const val WAIT_UNTIL = "dg:wait-until"
     private const val FLOOR = "dg:floor"
 
@@ -67,6 +70,12 @@ object DaemonheimBots : PopulationController("dg") {
     // a bell curve about the people at the castle, in combat and in Dungeoneering: a companion of a far lower Dungeoneering
     // level would keep them off their own floors
     override fun newProfile(): BotProfile {
+        fitting?.let { team ->
+            // for a team short of a companion: no level of it holds them back or makes the floor's monsters too much for them
+            val levels = Levels.combat(Levels.centreFor(team.minOf { it.properties.currentCombatLevel } + Random.nextInt(-5, 11)), 4).toMutableMap()
+            levels[Skills.DUNGEONEERING] = (team.maxOf { it.skills.getStaticLevel(Skills.DUNGEONEERING) } + Random.nextInt(0, 11)).coerceAtMost(120)
+            return BotProfile("delver", levels, 0, 0.5, Competence.roll())
+        }
         val around = people().filter { Parties.PENINSULA.insideBorder(it.location) }
         val place = bots.size
         val dg = if (around.isEmpty()) Random.nextInt(20, 121)
@@ -104,6 +113,44 @@ object DaemonheimBots : PopulationController("dg") {
 
     override fun committed(bot: MinigameBot): Boolean = Dungeon.of(bot.player) != null || Parties.group(bot.player)?.let { g -> Parties.members(g).any { !it.isArtificial } } == true
 
+    /** The people a bot is being made for ([organise]), while it is. */
+    private var fitting: List<Player>? = null
+    /** When the next bot may set out for each waiting room. */
+    private val nextOut = HashMap<WaitingRooms.Room, Int>()
+
+    /** Companions for the people in the waiting rooms: one at a time from the hall, a few ticks apart; a newcomer of their level in the place of one who is not, when nobody in the hall suits. */
+    override fun organise() {
+        if (wanted == 0) return
+        for (room in WaitingRooms.ROOMS) {
+            val (team, places) = WaitingRooms.wanting(room) ?: continue
+            if (now < (nextOut[room] ?: 0) || bots.count { it.memory[TO] === room } >= places) continue
+            nextOut[room] = now + OUT_EVERY.random()
+            val people = team.filter { !it.isArtificial }
+            val free = bots.filter { b -> !b.retiring && !committed(b) && b.memory[TO] == null && WaitingRooms.roomAt(b.player.location).let { it == null || WaitingRooms.wanting(it) == null } }
+            val bot = free.filter { WaitingRooms.fits(it.player, people, room) }.randomOrNull() ?: run {
+                val out = free.randomOrNull()
+                if (out == null && bots.size >= wanted) return@run null
+                out?.retiring = true
+                fitting = people
+                try { spawn() } finally { fitting = null }
+            } ?: continue
+            bot.memory[TO] = room
+        }
+    }
+    private const val TO = "dg:to"
+    /** Ticks between two bots setting out for a waiting room (ours). */
+    private val OUT_EVERY = 2..5
+
+    /** Through [room]'s barrier as anyone goes: walked up to, then passed; out of another room first. */
+    private fun goInto(bot: MinigameBot, room: WaitingRooms.Room) {
+        val p = bot.player
+        bot.task = "going into the ${room.group} room"
+        val here = WaitingRooms.roomAt(p.location)
+        if (here != null) WaitingRooms.pass(p, here.group)
+        else if (bot.near(room.outside, 1)) WaitingRooms.pass(p, room.group)
+        else bot.walkTo(room.outside)
+    }
+
     override fun leaving(bot: MinigameBot) { Parties.group(bot.player)?.let { Parties.leave(bot.player) } }
 
     override fun think(bot: MinigameBot) {
@@ -112,17 +159,29 @@ object DaemonheimBots : PopulationController("dg") {
         if (!bot.ready() || bot.busy()) return
         bot.acted()
         val room = WaitingRooms.roomAt(p.location)
-        if (room != null) { wait(bot, room); return }
         val g = Parties.group(p)
-        if (g == null) { chooseWhere(bot); return }
         // a person in the party leads it: the bots stand by him until he climbs down (Dungeoneering.climbDown takes them)
-        val person = Parties.members(g).firstOrNull { !it.isArtificial }
+        val person = g?.let { Parties.members(it).firstOrNull { m -> !m.isArtificial } }
         if (person != null) {
+            bot.memory.remove(TO)
             if (g.leader == p.name) Parties.promote(p, person.name)
+            // into a waiting room with him, and out again; one who may not leaves the place to others
+            val his = Parties.members(g).filter { !it.isArtificial }.firstNotNullOfOrNull { WaitingRooms.roomAt(it.location) }
+            if (his != null && his !== room) { if (WaitingRooms.why(p, his) != null) Parties.leave(p) else goInto(bot, his); return }
+            if (his == null && room != null) { WaitingRooms.pass(p, room.group); return }
             bot.task = "waiting for ${person.username}"
             bot.idleAround(person.location, 3)
             return
         }
+        (bot.memory[TO] as? WaitingRooms.Room)?.let { to ->
+            if (to !== room && WaitingRooms.wanting(to) != null) {
+                if (g != null) Parties.leave(p) // a party of bots alone: the rest of it forms another
+                goInto(bot, to); return
+            }
+            bot.memory.remove(TO)
+        }
+        if (room != null) { wait(bot, room); return }
+        if (g == null) { chooseWhere(bot); return }
         val until = bot.memory[WAIT_UNTIL] as? Int ?: (now + PARTY_WAIT.random()).also { bot.memory[WAIT_UNTIL] = it }
         if (now >= until) { goDown(bot); return }
         bot.task = "waiting in a party"
@@ -137,9 +196,12 @@ object DaemonheimBots : PopulationController("dg") {
         val rooms = WaitingRooms.ROOMS.filter { WaitingRooms.why(p, it) == null }
         val recruiting = GroupFinder.groups.values.any { it.activity.key == Parties.ACTIVITY &&
             it.state == GroupFinder.FORMING && it.members.size < it.size }
-        if (rooms.any { (waiting[it] ?: 0) > 0 } || (recruiting && Random.nextBoolean())) {
-            val room = rooms.filter { suits(p, it) }.maxByOrNull { r -> (waiting[r] ?: 0) * 10 + Random.nextInt(10) }
-            if (room != null) { WaitingRooms.pass(p, room.group); bot.task = "waiting for the ${room.group} floors"; return }
+        val waitsIn = bot.memory[ROOM] as? WaitingRooms.Room
+        if (waitsIn != null && waitsIn in rooms) { goInto(bot, waitsIn); return }
+        // where people wait, bots come as the room calls them ([organise])
+        if (recruiting && Random.nextBoolean()) {
+            val room = rooms.filter { waiting[it] == 0 }.randomOrNull()
+            if (room != null) { bot.memory[ROOM] = room; goInto(bot, room); return }
         }
         val a = Activities.get(Parties.ACTIVITY) ?: return
         val open = GroupFinder.groups.values.firstOrNull { it.activity === a && it.state == GroupFinder.FORMING && it.members.size < it.size &&
@@ -149,14 +211,11 @@ object DaemonheimBots : PopulationController("dg") {
         bot.task = "leading a party"
     }
 
-    /** A floor's monsters are as strong as its party's best fighter: one far above the people waiting in [room] leaves it to others. */
-    private fun suits(p: Player, room: WaitingRooms.Room): Boolean =
-        WaitingRooms.waiting(room).filter { !it.isArtificial }.all { p.properties.currentCombatLevel <= it.properties.currentCombatLevel + 25 }
-
     /** In a waiting room: standing about until the room teams it up with a person; with none for a while, out again. */
     private fun wait(bot: MinigameBot, room: WaitingRooms.Room) {
         val until = bot.memory[WAIT_UNTIL] as? Int ?: (now + PARTY_WAIT.random()).also { bot.memory[WAIT_UNTIL] = it }
         if (now >= until && WaitingRooms.people()[room] == 0) { bot.memory.remove(WAIT_UNTIL); bot.gamesPlayed++; WaitingRooms.pass(bot.player, room.group); return }
+        bot.memory.remove(ROOM)
         bot.task = "waiting for the ${room.group} floors"
         bot.idleAround(room.inside, 2)
     }

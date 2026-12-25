@@ -2,7 +2,9 @@ package content
 
 import TestUtils
 import content.minigame.dungeoneering.*
+import content.area.daemonheim.DaemonheimEntrance
 import content.system.groupfinder.GroupFinder
+import core.api.getWorldTicks
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -22,7 +24,7 @@ class DaemonheimLobbyTest {
     companion object {
         init {
             TestUtils.preTestSetup(); DungeonListeners().defineListeners(); KinshipListeners().defineListeners()
-            ClassScanner.loadContentInterface(MinigameBotsTicker())
+            ClassScanner.loadContentInterface(MinigameBotsTicker()); ClassScanner.loadContentInterface(WaitingRoomsTicker())
         }
     }
 
@@ -56,11 +58,63 @@ class DaemonheimLobbyTest {
             val room = WaitingRooms.of("abandoned 2")!!
             assertTrue(room.area.insideBorder(a.location), "in the waiting room")
             assertEquals(listOf(a, b), WaitingRooms.waiting(room))
-            val d = WaitingRooms.team(room).single()
+            val d = WaitingRooms.team(room, getWorldTicks() + WaitingRooms.TEAM_TICKS).single()
             assertEquals(listOf(a, b), d.players)
             assertEquals(35, d.settings.floor, "the deepest of the room's floors both have open (70 opens 35, 90 opens 45)")
             assertEquals(Parties.group(a), Parties.group(b))
         } finally { listOf(low, a, b).forEach { Dungeon.of(it)?.leave(it, false); Parties.leave(it); it.close() } }
+    }
+
+    /** The barrier walks a person in, or says what its room takes: no window opens either way, in a party or not. */
+    @Test fun a_barrier_opens_no_window_and_a_party_walks_in_by_it() {
+        val p = delver("dg-wr-walk", 10)
+        try {
+            DaemonheimEntrance.barrier!!.invoke(p, "abandoned 2")
+            assertNull(WaitingRooms.roomAt(p.properties.teleportLocation ?: p.location))
+            assertFalse(p.interfaceManager.isOpened)
+            Parties.form(p)
+            DaemonheimEntrance.barrier!!.invoke(p, "free-for-all"); settle(p)
+            assertEquals("free-for-all", WaitingRooms.roomAt(p.location)?.group)
+            assertFalse(p.interfaceManager.isOpened)
+        } finally { Parties.leave(p); p.close() }
+    }
+
+    /** Two in a party and one on their own: the party waits for its second, then all three go in it at its leader's floor. */
+    @Test fun a_party_formed_outside_stays_together_and_others_join_it() {
+        val (a, b, c) = listOf("a", "b", "c").map { delver("dg-wr-party-$it", 40) }
+        try {
+            val room = WaitingRooms.of("free-for-all")!!
+            val g = Parties.form(a)!!
+            g.asked += b.name; assertNull(GroupFinder.join(b, g))
+            assertNull(Parties.choose(a, floor = 7))
+            WaitingRooms.pass(a, room.group); settle(a)
+            val now = getWorldTicks()
+            assertTrue(WaitingRooms.team(room, now + WaitingRooms.TEAM_TICKS).isEmpty(), "not without its second")
+            for (p in listOf(c, b)) { WaitingRooms.pass(p, room.group); settle(p) }
+            val d = WaitingRooms.team(room, now + WaitingRooms.TEAM_TICKS).single()
+            assertEquals(setOf(a, b, c), d.players.toSet())
+            assertEquals(listOf(g, g, g), listOf(a, b, c).map { Parties.group(it) })
+            assertEquals(a.name, g.leader); assertEquals(7, d.settings.floor)
+        } finally { listOf(a, b, c).forEach { Dungeon.of(it)?.leave(it, false); Parties.leave(it); it.close() } }
+    }
+
+    /** A newcomer alone in a room: the places are people's for a few seconds, then bots of their level walk in and the full team goes down. */
+    @Test fun bots_fill_the_team_of_a_person_who_waits() {
+        only(6)
+        val p = delver("dg-wr-fill", 1)
+        try {
+            for (i in 0 until 60) { if (DaemonheimBots.bots.size == 6) break; TestUtils.advanceTicks(1, false) }
+            WaitingRooms.pass(p, "free-for-all"); settle(p)
+            TestUtils.advanceTicks(WaitingRooms.PEOPLE_TICKS - 2, false)
+            assertNull(Dungeon.of(p), "people first")
+            var n = 0
+            while (Dungeon.of(p) == null && n++ < WaitingRooms.SOLO_TICKS - 20) TestUtils.advanceTicks(1, false)
+            val d = Dungeon.of(p)
+            assertEquals(Floors.MAX_PARTY, d?.players?.size, "a full team after $n ticks, short of the wait of one alone")
+            assertEquals(p.name, Parties.group(p)?.leader)
+            assertEquals(1, d!!.settings.floor)
+            assertTrue(d.players.filter { it.isArtificial }.all { it.properties.currentCombatLevel <= p.properties.currentCombatLevel + 25 }, "bots of about their level: ${d.players.map { it.properties.currentCombatLevel }}")
+        } finally { Dungeon.of(p)?.leave(p, false); Parties.leave(p); p.close() }
     }
 
     @Test fun a_person_alone_goes_in_solo_after_waiting() {

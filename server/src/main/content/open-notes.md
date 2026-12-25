@@ -238,3 +238,10 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 - Until Ashuelot's first talk is over, Nex's followers do not attack, and the player stays within 4 tiles of Ashuelot. The OSRS
   wiki gives the talk and what it completes, but not whether an attack can interrupt it; here one would close it.
+
+## minigame/dungeoneering: how a waiting room's team fills (WaitingRooms.kt, DaemonheimBots.kt)
+
+- The wiki says a waiting room teams up those in it and that one alone goes solo, not when. Here the empty places are people's
+  alone for 8 ticks, bots then walk in one every 2 to 5 ticks, two or more go down after 50 ticks and one alone after 100.
+- A bot joins a team only if it holds them back from no floor or complexity and is at most 25 combat levels above each person:
+  a floor's monsters are as strong as the party's best fighter.

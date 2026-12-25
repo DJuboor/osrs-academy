@@ -44,10 +44,13 @@ object Parties {
         return f.coerceIn(1, party.deepest) to c.coerceIn(1, party.complexity)
     }
 
+    /** The floor and complexity [p]'s party's leader chose, or null. */
+    fun picked(p: Player): Pair<Int, Int>? = group(p)?.let { chosen[it.id] }
+
     /** Why [p]'s party would play another floor or complexity than its leader chose: a member it is shut to has joined since. Null if it would not. */
     fun lowered(p: Player): String? {
         val g = group(p) ?: return null
-        val (f, c) = chosen[g.id] ?: return null
+        val (f, c) = picked(p) ?: return null
         val party = of(members(g))
         return listOfNotNull(party.floorShut(f, p.username), party.complexityShut(c, p.username)).joinToString("<br>").ifEmpty { null }
     }
