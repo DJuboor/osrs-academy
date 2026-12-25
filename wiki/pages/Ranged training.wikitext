@@ -15,7 +15,7 @@ The [[Rock Crab]]s on the shore by [[Rellekka]] have 50 hitpoints and no real de
 * The [[Hill Giant]]s in [[Edgeville Dungeon]] are slower, but drop [[big bones]] and runes.
 
 === Level 40 to 70 ===
-At 40 wear [[Green d'hide body|green d'hide]] and use [[rune arrow]]s. The [[magic shortbow]] at 50 carries you all the way to 99. Get [[Ava's accumulator]] from [[Animal Magnetism]].
+At 40 wear [[Green d'hide body|green d'hide]] and use [[rune arrow]]s. The [[magic shortbow]] at 50 carries you all the way to 99. ⟦when ammo_retention⟧Most of your arrows come back to you by themselves.⟦else⟧Get [[Ava's accumulator]] from [[Animal Magnetism]], so your arrows come back to you.⟦end⟧
 * From here, do [[Slayer training|Slayer]] tasks with your bow: you gain Ranged as fast, and Slayer experience and loot as well.
 * A [[Dwarf multicannon]] makes any crowded place faster.
 

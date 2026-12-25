@@ -23,7 +23,7 @@ This guide lists the ways to make coins on this world, best first, and what ever
 * '''Gather''' the highest thing your level allows. The tables under [[#Gathering|Gathering]] show what each fetches.
 * '''Farm herbs''' from [[Farming training|Farming]] 32 up. A few minutes at the patches gives a pack of herbs.
 
-== How to sell ==
+== Who pays for what ==
 {| class="wikitable"
 ! Sell to !! They pay !! Limit
 |-

@@ -4,7 +4,7 @@
 * The '''weapon''' decides how often you hit and how fast you shoot. The '''ammunition''' decides how hard you hit.
 * Each point of damage pays {{XP here|4|Ranged}} Ranged experience and {{XP here|1.33|Hitpoints}} [[Hitpoints]] experience.
 * '''Rapid''' shoots one tick faster than '''Accurate''' and is the best style for training. '''Longrange''' shares the experience evenly between Ranged and [[Defence]].
-* {{World|ammo_retention}}% of what you shoot comes straight back to you on this world. [[Ava's accumulator]] brings back more of the rest.
+* ⟦when ammo_retention⟧{{World|ammo_retention}}% of what you shoot comes straight back to you on this world, and the rest is used up. You don't need [[Ava's accumulator]] for it.⟦else⟧What you shoot lands under the monster, so pick it up. [[Ava's accumulator]] brings most of it straight back to you.⟦end⟧
 * Stand behind something the monster cannot cross, and it cannot hit you back.
 
 == What each level lets you use ==
