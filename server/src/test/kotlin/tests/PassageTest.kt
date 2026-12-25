@@ -189,6 +189,13 @@ class PassageTest {
         p.properties.combatPulse.attack(NPC.create(1, p.location.transform(1, 0, 0)).also { it.init(); npcs += it }); assertEquals("a fight", why())
     }
 
+    @Test fun aPlannedRouteKeepsNobodyWaiting() {
+        val p = player("pass_routed")
+        TestUtils.advanceTicks(10, false)
+        content.quest.myths.LandOfSnow.safe(p)
+        assertNull(Passage.busy(p, Passage.held()))
+    }
+
     @Test fun aFamiliarGoesAlongAndKeepsNobodyWaiting() {
         val p = player("pass_familiar")
         p.skills.setStaticLevel(Skills.SUMMONING, 99); p.skills.setLevel(Skills.SUMMONING, 99);

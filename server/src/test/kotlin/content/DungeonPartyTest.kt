@@ -427,6 +427,19 @@ class DungeonPartyTest {
         assertNotNull(Dungeon.of(p)); assertNotSame(d, Dungeon.of(p))
     }
 
+    @Test fun ready_brings_the_party_out_while_the_world_moves_to_its_update() {
+        val p = dungeoneer("moves", level = 3)
+        val d = Dungeoneering.start(listOf(p), DungeonSettings(1, 1, DungeonSize.SMALL, 1))!!
+        TestUtils.advanceTicks(2, false)
+        climbTheBossLadder(p, d)
+        platform.relay.Crossing.state = platform.relay.Crossing.State.MOVING
+        try {
+            FloorEnd.choose(p, FloorEnd.READY)
+            TestUtils.advanceTicks(2, false)
+        } finally { platform.relay.Crossing.state = platform.relay.Crossing.State.NONE }
+        assertNull(Dungeon.of(p)); assertEquals(Dungeon.OUTSIDE, p.location)
+    }
+
     @Test fun a_bound_item_comes_back_worn_on_the_next_floor() {
         val p = dungeoneer("bind")
         val (item, bound) = Binds.boundOf.entries.first { equipSlot(it.value) == EquipmentSlot.WEAPON }

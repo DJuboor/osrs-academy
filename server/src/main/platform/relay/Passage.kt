@@ -90,7 +90,7 @@ object Passage {
         "academy:presents", "academy:bank-presets", "academy:potion-store", "deepwild-value-listener", "autocast_component", "route:drawn", AncientCurses.ATTR_STATE)
     /** Those a finished window, talk or fight leaves behind and the next one writes anew. */
     private val LEFT_OVER = setOf("ge-temp", "shop", "shop-cont", "shop-listener", "smith-bar", "lastRequest", "guide-price", "combat-attacker", "aggressor", "lamp", "caller",
-        "itemselect-callback", "itemselect-keepalive", "gf:window", "academy:questing-window")
+        "itemselect-callback", "itemselect-keepalive", "gf:window", "academy:questing-window", "myths:safe")
 
     /** Whether the attribute [k] can stay behind: nothing in it is lost. */
     private fun stays(k: String, v: Any) = v is HunterManager && v.traps.isEmpty() || k in MADE_AGAIN || k in LEFT_OVER || v is Collection<*> && v.isEmpty() || v is Map<*, *> && v.isEmpty()

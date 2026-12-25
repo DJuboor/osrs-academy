@@ -19,6 +19,7 @@ import kotlin.math.roundToInt
  *    floor) or Leave. The next floor starts once everyone has picked, or when the chatbox's count from 30 is over, two
  *    ticks a count (a floor 9 end filmed in 2010: 6.1 seconds for five), which leaves the screen's animation (35
  *    seconds) time to finish; whoever has not picked by then goes on with the party (ours: the page names no default).
+ *    While the players go over to an update's server the party comes out instead.
  *  - The next floor is the one after, if every member left may enter it, else the same again; complexity, size and
  *    difficulty stay, cut to what the smaller party may pick.
  */
@@ -121,6 +122,10 @@ object FloorEnd {
         val stay = d.players.filter { s.choice[it.name] != LEAVE }
         for (p in d.players.toList()) { EndScreen.close(p); d.leave(p, false) }
         if (stay.isEmpty()) return
+        if (platform.relay.Crossing.leaving) { // a party going on floor after floor kept the world's update waiting for it
+            stay.forEach { sendMessage(it, "The world is being updated. Go back into the waiting room to start your next floor.") }
+            return
+        }
         val leaderName = stay.firstNotNullOfOrNull { Parties.group(it)?.leader } ?: stay.first().name
         val party = stay.sortedBy { if (it.name == leaderName) 0 else 1 }
         Dungeoneering.start(party, following(d.settings, Parties.of(party), party.size))
