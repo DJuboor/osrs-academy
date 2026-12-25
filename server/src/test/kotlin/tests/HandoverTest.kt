@@ -134,6 +134,30 @@ class HandoverTest {
         assertNull(content.minigame.dungeoneering.Dungeon.of(p))
     }
 
+    /** A page whose one thread is held a minute sends nothing meanwhile, and plays on after it; one that never comes back is let go. */
+    @Test fun aClientThatSaysNothingForAMinuteKeepsItsPlace() {
+        val (p, client) = playing("hand_stall")
+        val since = client.lastPing
+        val worker = core.game.world.GameWorld.majorUpdateWorker
+        for (s in listOf(20, 30, 60, 75)) worker.endIfQuiet(client, since + s * 1000L)
+        assertFalse(client.closed, "a minute's silence is no end")
+        assertFalse(p.name in Repository.disconnectionQueue)
+        worker.endIfQuiet(client, since + 100_000L)
+        assertTrue(client.closed && p.name in Repository.disconnectionQueue, "one gone for good is not waited for")
+    }
+
+    /** A network that vanished: the world has not seen the old connection end, and its player is already back on another. */
+    @Test fun aPlayerWhoseOldConnectionWentSilentIsLetInAtOnce() {
+        val (p, old) = playing("hand_silent")
+        TestUtils.advanceTicks(2)
+        old.lastPing = System.currentTimeMillis() - core.net.IoSession.SILENT_MS - 1
+        val new = again(p)!!
+        TestUtils.advanceTicks(1)
+        assertSame(new, p.session)
+        assertTrue(old.closed)
+        assertTrue(p.isActive && p.username !in Repository.disconnectionQueue)
+    }
+
     /** Nobody comes back: the floor is not held for good. */
     @Test fun aLostConnectionIsNotKeptForEver() {
         val (p, old) = playing("hand_lost")

@@ -213,7 +213,7 @@ object Passage {
         out["ignored"] = p.communication.blocked.toList()
         out["clan"] = p.communication.clan?.owner
         out["session"] = JSONObject().also { o ->
-            o["id"] = s.relayId; o["address"] = s.address; o["secret"] = s.loginSecret; o["opcode"] = s.isaacInputOpcode
+            o["id"] = s.relayId; o["address"] = s.address; o["secret"] = s.loginSecret; o["opcode"] = s.isaacInputOpcode; o["opened"] = s.opened
             s.clientInfo?.let { o["client"] = fields(it) }
             s.readingQueue?.let { q -> o["read"] = Base64.getEncoder().encodeToString(ByteArray(q.remaining()).also { q.duplicate().get(it) }) }
         }
@@ -297,6 +297,7 @@ object Passage {
         s.producer = core.net.producer.GameEventProducer()
         s.isaacPair = core.cache.crypto.ISAACPair(core.cache.crypto.ISAACCipher(intArrayOf(0)), core.cache.crypto.ISAACCipher(intArrayOf(0))) // the world's adds nothing to an opcode: any will do
         s.lastPing = System.currentTimeMillis()
+        (o["opened"] as? Number)?.let { s.opened = it.toLong() }
         return s
     }
 

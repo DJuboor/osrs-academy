@@ -257,7 +257,7 @@ object Moderation {
     /** The player's connection is closed at once; the character leaves the world as on any lost connection (not mid-fight). */
     private fun drop(p: Player) {
         p.packetDispatch.sendLogout()
-        p.details.session?.disconnect()
+        p.details.session?.disconnect("the world closed it: signed out by staff or a new password")
     }
 
     /** An account's rights (0 player, 1 moderator, 2 administrator), at once if it is online: the operator's alone. */

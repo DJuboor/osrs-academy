@@ -36,7 +36,7 @@ public abstract class IoWriteEvent implements Runnable {
 			if (!(t instanceof CancelledKeyException)) {
 				t.printStackTrace();
 			}
-			session.disconnect();
+			session.disconnect("the world closed it: a write failed: " + t);
 		}
 	}
 

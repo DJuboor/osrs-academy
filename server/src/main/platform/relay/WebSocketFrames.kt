@@ -15,6 +15,8 @@ class WebSocketFrames(private val origins: Set<String>) {
     class Read(val data: List<ByteBuffer>, val reply: List<ByteBuffer>, val close: Boolean)
 
     var opened = false; private set
+    /** Who ended it and why, once a [Read] says to close. */
+    var ended = "the relay refused its handshake"; private set
     private var pending = ByteBuffer.allocate(0) // a handshake, a header or a control frame not all here yet
     private var forwarded: String? = null
     private var left = 0L // of a data frame's payload
@@ -48,7 +50,10 @@ class WebSocketFrames(private val origins: Set<String>) {
                     if (length > 125) return close(done(true), 1002)
                     if (b.remaining() < length) { b.position(at); break@reading }
                     val payload = unmasked(b, length.toInt())
-                    if (opcode == 8) return close(done(true), 1000)
+                    if (opcode == 8) {
+                        ended = "the browser or the site's proxy closed it" + if (payload.size < 2) "" else " (code ${(payload[0].toInt() and 0xFF shl 8) or (payload[1].toInt() and 0xFF)})"
+                        return close(done(true), 1000)
+                    }
                     if (opcode == 9) reply += frame(10, ByteBuffer.wrap(payload))
                 }
                 else -> return close(done(true), 1003) // text, or nothing the protocol has
@@ -57,7 +62,10 @@ class WebSocketFrames(private val origins: Set<String>) {
         return done(false)
     }
 
-    private fun close(read: Read, code: Int) = Read(read.data, read.reply + frame(8, ByteBuffer.wrap(byteArrayOf((code shr 8).toByte(), code.toByte()))), true)
+    private fun close(read: Read, code: Int): Read {
+        if (code != 1000) ended = "the relay closed it: a frame it does not take (code $code)"
+        return Read(read.data, read.reply + frame(8, ByteBuffer.wrap(byteArrayOf((code shr 8).toByte(), code.toByte()))), true)
+    }
 
     /** The opcode and length of the frame at [b], its mask noted; null until its header is all here. A client's frames are masked. */
     private fun header(b: ByteBuffer): Pair<Int, Long>? {

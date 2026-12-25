@@ -10,6 +10,7 @@ import core.net.producer.GameEventProducer;
 import core.net.producer.HSEventProducer;
 import core.net.producer.LoginEventProducer;
 import core.game.world.repository.Repository;
+import core.tools.Log;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -23,6 +24,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+
+import static core.api.ContentAPIKt.log;
 
 /**
  * Represents a connected I/O session.
@@ -68,11 +71,30 @@ public class IoSession {
 	private Lock writingLock = new ReentrantLock();
 
 	/** academy: when the connection was made, and whether it is still at its handshake or login past the time one takes. */
-	private final long opened = System.currentTimeMillis();
+	private long opened = System.currentTimeMillis();
+
+	public long getOpened() {
+		return opened;
+	}
+
+	/** academy: a session moved here with its player was made when its connection was (platform.relay.Passage). */
+	public void setOpened(long opened) {
+		this.opened = opened;
+	}
 
 	public boolean loginOverdue(long now) {
 		return now - opened > IoEventHandler.LOGIN_WITHIN_MS && (producer instanceof HSEventProducer || producer instanceof LoginEventProducer);
 	}
+
+	/**
+	 * academy: how long a client in the game may send nothing before it is taken for gone (it sends something every second).
+	 * A browser's page sends and reads nothing while one long task holds its only thread, a minute at worst, and is then as
+	 * it was; a connection that ends says so at once, so only one whose network vanished waits this out. Its player is back
+	 * before that by logging in ([SILENT_MS], platform.live.Handover.resume).
+	 */
+	public static final long QUIET_MS = 90_000L;
+	/** academy: and before the player's own next login takes its place, in place of "already logged in". */
+	public static final long SILENT_MS = 5_000L;
 
 	/** academy: the most a session may have queued to write: the largest cache files several times over. */
 	public static final long MAX_QUEUED_BYTES = 16L << 20;
@@ -276,7 +298,7 @@ public class IoSession {
 		try {
 			service.execute(task);
 		} catch (java.util.concurrent.RejectedExecutionException e) {
-			disconnect();
+			disconnect("the world closed it: its queue of reads and writes was full");
 		}
 	}
 
@@ -286,7 +308,7 @@ public class IoSession {
 	 */
 	public void queue(ByteBuffer buffer) {
 		if (!lockWriting()) { // academy: not taken in a second, the queue was changed unlocked and the unlock threw
-			disconnect();
+			disconnect("the world closed it: a write held it for a second");
 			return;
 		}
 		// academy: a connection that takes nothing while asking for more (JS5 files, a player's updates) is closed, not
@@ -295,7 +317,7 @@ public class IoSession {
 			queued(-queuedBytes);
 			writingQueue.clear();
 			writingLock.unlock();
-			disconnect();
+			disconnect("the world closed it: the client took nothing of " + (MAX_QUEUED_BYTES >> 20) + " MB");
 			return;
 		}
 		writingQueue.add(buffer);
@@ -394,6 +416,7 @@ public class IoSession {
 		s.associatedUsername = associatedUsername;
 		s.watchers = watchers;
 		s.lastPing = System.currentTimeMillis();
+		s.opened = opened;
 		return s;
 	}
 
@@ -412,7 +435,7 @@ public class IoSession {
 	public void write() {
 		if (awaited) return;
 		if (!key.isValid()) {
-			disconnect();
+			disconnect("its connection had ended");
 			return;
 		}
 		if (!lockWriting()) {
@@ -442,12 +465,36 @@ public class IoSession {
 				close();
 			}
 		} catch (IOException e) {
-			disconnect();
+			disconnect("its connection failed: " + e.getMessage());
 		}
 		writingLock.unlock();
 		if (js5 && js5Queue.hasParked()) {
 			js5Queue.unpark(); // academy: room again for the files it waits for
 		}
+	}
+
+	/** academy: who ended it and why, in words for the log; null: where the world did ([told]). */
+	private volatile String ended;
+
+	/** academy: [disconnect], and its line in the log says [why]: who ended the connection, and what for. */
+	public void disconnect(String why) {
+		if (active) ended = why;
+		disconnect();
+	}
+
+	/**
+	 * academy: one line for each connection a character played on, as it ends. A handshake, a login that got no further, a cache
+	 * connection and a watcher have none: strangers make those by the thousand.
+	 */
+	private void told() {
+		if (!(producer instanceof GameEventProducer) || object instanceof platform.live.Watch.Watcher) return;
+		Player player = getPlayer();
+		String name = player != null ? player.getName() : associatedUsername;
+		if (name == null) return;
+		String why = ended != null ? ended : "the world closed it: " + StackWalker.getInstance().walk(frames -> frames
+				.filter(f -> !f.getClassName().endsWith("IoSession")).findFirst().map(f -> f.getClassName() + "." + f.getMethodName()).orElse("?"));
+		log(IoSession.class, Log.INFO, name + "'s connection ended after " + (System.currentTimeMillis() - opened) / 1000 + " s"
+				+ (relayId != 0 ? " (relay's " + relayId + ")" : "") + (Repository.getDisconnectionQueue().contains(name) ? ", logged out" : "") + ": " + why);
 	}
 
 	/**
@@ -459,6 +506,7 @@ public class IoSession {
 				return;
 			}
 			active = false;
+			told();
 			if (js5) { // academy: what it had queued and waiting no longer counts or waits
 				writingLock.lock();
 				queued(-queuedBytes);
@@ -542,6 +590,8 @@ public class IoSession {
 			js5 = true;
 			JS5Queue.QUEUED.addAndGet(queuedBytes);
 		}
+		// academy: a character plays on it from here: the relay's own line on its end names them
+		if (producer instanceof GameEventProducer && relayId != 0 && associatedUsername != null) platform.relay.RelayLine.named(relayId, associatedUsername);
 	}
 
 	/**

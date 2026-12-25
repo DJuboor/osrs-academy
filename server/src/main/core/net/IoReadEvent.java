@@ -45,7 +45,7 @@ public abstract class IoReadEvent implements Runnable {
 			read(session, buffer);
 		} catch (Throwable t) {
 			t.printStackTrace();
-			session.disconnect();
+			session.disconnect("the world closed it: what the client sent failed: " + t);
 		}
 	}
 

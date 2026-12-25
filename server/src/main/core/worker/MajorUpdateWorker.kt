@@ -45,6 +45,13 @@ class MajorUpdateWorker {
         log(this::class.java, Log.FINE,  "Update worker stopped.")
     }
 
+    /** academy: ends [session] once nothing has come from its client for [IoSession.QUIET_MS]. */
+    internal fun endIfQuiet(session: core.net.IoSession, now: Long = System.currentTimeMillis()) {
+        if (now - session.lastPing <= core.net.IoSession.QUIET_MS) return
+        session.lastPing = Long.MAX_VALUE
+        session.disconnect("the world closed it: nothing came from the client for ${core.net.IoSession.QUIET_MS / 1000} s")
+    }
+
     /** academy: one tick, every part of it, as the loop above runs it; its working time in ms (the whole-tick bench runs it too). */
     fun tick(): Long {
         Grafana.startTick()
@@ -60,10 +67,7 @@ class MajorUpdateWorker {
             tickOffline()
 
         platform.live.TickTimes.part("ping_checks") { for (player in Repository.players.filter { !it.isArtificial }) {
-            if (System.currentTimeMillis() - player.session.lastPing > 20000L) {
-                player?.session?.lastPing = Long.MAX_VALUE
-                player?.session?.disconnect()
-            }
+            endIfQuiet(player.session)
             if (!player.isActive && !Repository.disconnectionQueue.contains(player.name) && player.getAttribute("logged-in-fully", false)) {
                 //if player has somehow been set as inactive without being queued for disconnection, do that now. This is a failsafe, and should not be relied on.
                 //if you made a change, and now this is suddenly getting triggered a lot, your change is probably bad.
