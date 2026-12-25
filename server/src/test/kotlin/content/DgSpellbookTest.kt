@@ -32,7 +32,8 @@ import org.junit.jupiter.api.Test
 /** Daemonheim's spellbook: the book in and out, its runes and staves, its XP and alchemy, gatestones and surges. */
 class DgSpellbookTest {
     companion object { init { TestUtils.preTestSetup(); DungeonListeners().defineListeners(); DgSpellbook.Spells().defineListeners(); DgSpellbook.Stones().defineListeners()
-        content.skill.magic.AirSpell().newInstance(null); content.skill.magic.VengeanceSpell().newInstance(null) } } // a lean world's class scan does not find them
+        content.skill.magic.AirSpell().newInstance(null); content.skill.magic.WaterSpell().newInstance(null); content.skill.magic.EarthSpell().newInstance(null)
+        content.skill.magic.FireSpell().newInstance(null); content.skill.magic.VengeanceSpell().newInstance(null) } } // a lean world's class scan does not find them
 
     private val made = ArrayList<Player>()
 

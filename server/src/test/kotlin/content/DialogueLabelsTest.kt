@@ -1,5 +1,6 @@
 package content
 
+import TestUtils
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -219,6 +220,7 @@ class DialogueLabelsTest {
 
     /** A title too long for the space between the options' near swords takes the pair that stands further apart. */
     @Test fun a_long_title_moves_its_swords_apart() {
+        TestUtils.preTestSetup()
         assertFalse(core.game.dialogue.OptionTitle.wide("Select an Option"))
         assertTrue(core.game.dialogue.OptionTitle.wide("Difficulty: the party size the floor is made for"))
     }

@@ -3,8 +3,9 @@
 # in one run. Skipped when the cache's build.key is this tree's: a hash of the tool's inputs (this folder, tracked or
 # not, and data/configs/xteas.json), so an unchanged tree never rebuilds. usage: server/tools/cache/build.sh [--force]
 # A build writes data/cache.build and moves it into place, so a stopped one leaves no half cache. Two builds of one tree
-# are byte-identical. The tool also writes data/dungeoneering's id maps. JDK 11: ACADEMY_JAVA_HOME, else the Mac's, else a
-# Maven container.
+# are byte-identical. The tool also writes data/dungeoneering's id maps. It runs on config.yaml's test host when there is
+# one (about a minute, this machine left free), else here with JDK 11: ACADEMY_JAVA_HOME, else the Mac's, else a Maven
+# container.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 # one build at a time per tree (the gate, host-test.sh and a ship may all ask)
@@ -36,7 +37,22 @@ t=$(date +%s)
 rm -rf $tmp; cp -R server/tools/cache/base $tmp
 jh=${ACADEMY_JAVA_HOME:-/Library/Java/JavaVirtualMachines/openjdk-11.jdk/Contents/Home}
 log=$(mktemp)
-if [ -d "$jh" ]; then (cd server && JAVA_HOME=$jh nice sh mvnw -q -B -f tools/cache/pom.xml compile exec:java -Dexec.args="$PWD/data/cache.build")
+# the main checkout's config.yaml: a worktree has none, and a public host's config never builds
+conf() { RA_CONFIG="$(dirname "$main")/../../config.yaml" uv run -q --script deploy/config.py "$@" 2>/dev/null; }
+on_host() {
+  local dir; dir="$(conf get data_dir)/compile/$(basename "$PWD")/cache-tool"; dir=${dir#\~/}
+  ssh -n "$host" "mkdir -p $dir/server/data $dir/server/tools $dir/deploy/ship" &&
+  rsync -a --delete --exclude target server/tools/cache "$host:$dir/server/tools/" &&
+  rsync -a --delete server/data/configs server/data/dungeoneering server/data/cache.build "$host:$dir/server/data/" &&
+  rsync -a deploy/ship/local-mvn.sh "$host:$dir/deploy/ship/" &&
+  ssh -n "$host" "cd $dir && nice deploy/ship/local-mvn.sh -f tools/cache/pom.xml compile exec:java -Dexec.args=/app/server/data/cache.build" &&
+  rsync -a --delete "$host:$dir/server/data/cache.build/" $tmp/ &&
+  rsync -a "$host:$dir/server/data/dungeoneering/" server/data/dungeoneering/ &&
+  rsync -a "$host:$dir/server/tools/cache/ids/" server/tools/cache/ids/
+}
+host=$(conf get test_host || true)
+if [ -n "$host" ] && [ "$host" != local ] && conf test-host-check "$host" && ssh -n -o ConnectTimeout=5 "$host" true; then echo "cache: on $host"; on_host
+elif [ -d "$jh" ]; then (cd server && JAVA_HOME=$jh nice sh mvnw -q -B -f tools/cache/pom.xml compile exec:java -Dexec.args="$PWD/data/cache.build")
 else deploy/ship/local-mvn.sh -f tools/cache/pom.xml compile exec:java -Dexec.args=/app/server/data/cache.build
 fi > "$log" 2>&1 || { tail -30 "$log"; echo "cache: the build failed (the whole log: $log)"; exit 1; }
 key=$(inputs_key)
