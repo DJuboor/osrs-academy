@@ -224,7 +224,7 @@ object Monsters {
     val ATTACK_TICKS: Map<String, Int> = mapOf(
         "Forgotten warrior" to 5, "Forgotten ranger" to 5, "Forgotten mage" to 5, "Zombie" to 5, "Necromancer" to 5,
         "Ice giant" to 5, "Fire giant" to 5, "Mercenary leader" to 5, "Gluttonous behemoth" to 5, "Warped Gulega" to 5,
-        "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Dreadnaut" to 6, "Rammernaut" to 6,
+        "Hill giant" to 6, "Brute" to 6, "Runebound behemoth" to 6, "Rammernaut" to 6, "Dreadnaut" to 5,
         "Shadow-Forger Ihlakhizan" to 3, "Yk'Lagor the Thunderous" to 3, "Blink" to 3, "Astea Frostweb" to 5, "Necrolord" to 5,
         "Hobgoblin Geomancer" to 5,
     )

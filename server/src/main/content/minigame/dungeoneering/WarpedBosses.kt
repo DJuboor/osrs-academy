@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import content.skill.prayer.AncientCurses
 import content.skill.summoning.Familiar
 import core.api.*
 import core.cache.def.impl.NPCDefinition
@@ -444,64 +445,281 @@ class WarpedGulega(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Dreadnaut (wiki): melee, Protect from Melee strongly advised; his shield's red beam hits through prayer and stops
- * protection prayers for five seconds; he leaves orange blobs on the ground that hurt whoever stands on them; once he
- * shouts "You cannot run from me forever!" his hits lower Magic by a tenth of the damage. The fan server's: his melee
- * through prayer at 60%; the beam one swing in five; the blobs where his splash (on all within two tiles of his target)
- * lands, for 50 ticks, every second tick up to a quarter of the life points of whoever stands on one; the shout once
- * he has fought 25 ticks with someone more than a tile away. Ours: the beam or the splash every 8 to 14 ticks he fights
- * in melee reach; the prayers off 8 ticks.
+ * Dreadnaut (floors 48 to 60), what the Warped floors made of the Rammernaut, as Jagex's files of 2010 to 2012, their pictures of 2010-10,
+ * the wiki of 2010 to 2012 and players' guides have him. He walks, fights only whoever he can reach, and only what is before him ("It's best to
+ * stay behind him, as he can only kill what he sees in front of him", the Smuggler). Five ticks between his attacks (Jagex's parameter
+ * 14; the wiki's 6 of 2010 is an estimate, and its table of 2016 has 5):
+ * - His maul, flat into the ground. Protect from Melee only softens it (Tip.It, RuneHQ). Goo bursts from under it over everyone else before
+ *   him, as a ranged attack (Tip.It; Jagex's parameter 643 gives him a ranged strength near his melee's). Whoever it hurts may stand in
+ *   a puddle of it then, that burns and drains Prayer (wiki, 2012-08).
+ * - His shield's eye: a red beam at one, through prayer, that keeps protection prayers and deflect curses off for five seconds.
+ * Kept out of reach long enough he shouts "You can't run forever!" and screams at everyone before him, however far, and each loses a Magic level for
+ * every ten life points of the old game it hurts (wiki, 2010-11 to 2012-01: "10% of whatever amount of damage"), one of ours. The scream is
+ * his own (634's 14980 with 2863, and 2864 on whom it reaches); then it all starts over.
+ * Now and then two brutes stand by him as the party comes in and wonder aloud what became of him, till he kills both with one blow.
+ * The Blaster ring's snare does not hold him (Tip.It); binding spells do.
+ * A fan server's: one attack in five the beam; prayer leaves 60%; the goo reaches two tiles about his target; the puddles last 50 ticks and every second
+ * tick take up to a quarter of the life points of whoever stands in one; 25 ticks out of reach till he shouts. Ours: three prayer points
+ * a time in a puddle, Protect from Missiles softening goo and scream as the other does the maul, how often the brutes come, and the numbers
+ * at every level but 173.
  */
 class Dreadnaut(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14973), Bosses.gfx(2856)))
-    val noPrayer = HashMap<Player, Int>()
-    /** Each blob's tile and the tick it dries. */
-    val puddles = HashMap<Location, Int>()
-    private var apart = 0
-    var drains = false; private set
+    enum class Move { MAUL, BEAM, SCREAM }
+    /** How often he has done each, and how many his goo has flown at. */
+    val done = EnumMap<Move, Int>(Move::class.java)
+    var splashed = 0; private set
+    private val level = npc.definition.combatLevel
+    /** His most with maul and beam, and with goo and scream. */
+    val most = most(level, 66 + (level - FIRST_LEVEL) * 4 / 500.0)
+    val mostRanged = most(level, 55 + (level - FIRST_LEVEL) * 15 / 500.0)
 
-    override fun formatHit(state: BattleState, hit: Double): Double {
-        val h = WarpedBosses.through(state, hit, CombatStyle.MELEE, 0.6)
-        val p = state.victim as? Player
-        if (drains && p != null && h >= 10) p.skills.updateLevel(Skills.MAGIC, -(h / 10).toInt(), 0)
-        return h
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14973), Bosses.gfx(2856))) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            apart = 0
+            val p = victim as? Player ?: return super.swing(entity, victim, state)
+            if (RandomFunction.random(BEAM_IN) == 0) {
+                // in the swing's place, here: by his own tick he has always swung
+                npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
+                npc.properties.combatPulse.setCombatFlags(p)
+                beam(p)
+                return -1
+            }
+            done.merge(Move.MAUL, 1, Int::plus)
+            goo(p)
+            return super.swing(entity, victim, state)
+        }
+
+        override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
+            super.impact(entity, victim, state)
+            if (victim is Player && state != null) puddle(victim, state.estimatedHit > 0)
+        }
+    }
+
+    /** Whose protection prayers are off, and till when. */
+    val noProtection = HashMap<Player, Int>()
+    /** Each puddle's tile and the tick it dries. */
+    val puddles = HashMap<Location, Int>()
+    /** For how many ticks his target has kept him from attacking. */
+    private var apart = 0
+    /** What is still to happen, by tick. */
+    private val due = ArrayList<Pair<Int, () -> Unit>>()
+    private fun after(ticks: Int, act: () -> Unit) { due += getWorldTicks() + ticks to act }
+    /** When his scream is over, and whom he goes on fighting. */
+    private var busyUntil = 0
+    private var foe: Player? = null
+
+    /** The brutes who talk to him, while they live, and how many ticks they have. */
+    val brutes = ArrayList<DungeonMonster>()
+    private var talk = 0
+
+    override fun spawned() {
+        npc.aggressiveHandler?.radius = 16 // the whole room: a monster measures from its south-west corner
+        if (RandomFunction.random(BRUTES_IN) == 0) callBrutes()
     }
 
     override fun tick(): Boolean {
-        FurnishedBosses.keepPrayersOff(noPrayer)
         val now = getWorldTicks()
-        puddles.entries.removeIf { now >= it.value }
-        if (now % 2 == 0) for (l in puddles.keys) {
-            sendGraphics(Bosses.gfx(2859), l)
-            for (p in party()) if (p.location == l) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, p.skills.lifepoints / 4)), HitsplatType.NORMAL)
+        val acts = due.filter { now >= it.first }
+        due.removeAll(acts)
+        acts.forEach { it.second() }
+        keepProtectionOff(now)
+        burn(now)
+        if (brutes.isNotEmpty()) { talkedTo(); return true }
+        if (busyUntil > 0) {
+            stopFighting(); npc.walkingQueue.reset()
+            if (now < busyUntil) return true
+            busyUntil = 0
+            npc.properties.isRetaliating = true
+            foe?.takeIf { it in party() }?.let { npc.attack(it) }
+            foe = null
         }
-        if (!drains && npc.inCombat() && party().any { Bosses.gap(npc, it.location) > 1 } && ++apart >= 25) {
-            drains = true; npc.sendChat("You cannot run from me forever!")
-        }
-        if (!specialDue(8..14)) return false
-        val t = target()?.takeIf { inMelee(it) } ?: return false
-        if (RandomFunction.random(2) == 0) beam(t) else splash(t)
+        val t = target()?.takeIf { it in party() } ?: return false
+        if (!inMelee(t) && ++apart >= PATIENCE) { scream(t); return true }
         return false
     }
 
-    fun beam(t: Player) {
-        animate(npc, Bosses.anim(14982)); npc.graphics(Bosses.gfx(2865))
-        t.graphics(Bosses.gfx(2866))
-        t.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MELEE, t) + 1), HitsplatType.NORMAL, 1)
-        sendMessage(t, "You have been injured and are unable to use protection prayers.")
-        noPrayer[t] = getWorldTicks() + 8
+    /** Whether [p] is on the side of him that [t], whom he faces, is on. */
+    fun before(p: Entity, t: Entity): Boolean {
+        fun x(e: Entity) = 2 * (e.location.x - npc.location.x) + 1 - npc.size()
+        fun y(e: Entity) = 2 * (e.location.y - npc.location.y) + 1 - npc.size()
+        return p === t || x(p) * x(t) + y(p) * y(t) > 0
     }
 
-    fun splash(t: Player) {
-        animate(npc, Bosses.anim(14973)); npc.graphics(Bosses.gfx(2856))
+    /** The goo from under his maul, at everyone else before him within two tiles of [t]. */
+    private fun goo(t: Player) {
         for (p in party()) {
-            if (!AbandonedBosses.near(p.location, t.location, 2)) continue
-            Projectile.create(npc, p, Dg.spot(2857), 30, 30, 25, 35).send()
-            var hit = RandomFunction.random(max(CombatStyle.MELEE, p) + 1)
-            if (p.hasProtectionPrayer(CombatStyle.MELEE)) hit = hit * 6 / 10
-            if (hit > 0) puddles[p.location] = getWorldTicks() + 50 else p.graphics(Bosses.gfx(2858))
-            p.impactHandler.manualHit(npc, hit, HitsplatType.NORMAL, 1)
+            if (p === t || !AbandonedBosses.near(p.location, t.location, 2) || !before(p, t)) continue
+            splashed++
+            Projectile.create(npc, p, Dg.spot(2857), 10, 30, 30, 60).send()
+            after(2) { if (p in party()) puddle(p, ranged(p) > 0) }
         }
+    }
+
+    /** A ranged hit of his on [p] that is no swing; what it took. */
+    private fun ranged(p: Player): Int {
+        var hit = if (CombatStyle.RANGE.swingHandler.isAccurateImpact(npc, p, CombatStyle.RANGE)) CombatSwingHandler.rollHit(mostRanged) else 0
+        if (p.hasProtectionPrayer(CombatStyle.RANGE)) hit = (hit * PRAYED).toInt()
+        hit = minOf(hit, p.skills.lifepoints)
+        p.animate(p.properties.defenceAnimation)
+        p.impactHandler.handleImpact(npc, hit, CombatStyle.RANGE)
+        return hit
+    }
+
+    /** A puddle where [p] stands if the blow [hurt]; else the goo only splashes on them. */
+    private fun puddle(p: Player, hurt: Boolean) {
+        if (!hurt) { p.graphics(Bosses.gfx(2858)); return }
+        if (p.location !in puddles) sendGraphics(Bosses.gfx(2859), p.location)
+        puddles[p.location] = getWorldTicks() + PUDDLE
+    }
+
+    private fun burn(now: Int) {
+        puddles.values.removeIf { now >= it }
+        for ((l, until) in puddles) {
+            val age = PUDDLE - (until - now)
+            if (age > 0 && age % BUBBLES == 0) sendGraphics(Bosses.gfx(2859), l)
+            if (age == 0 || age % 2 != 0) continue
+            for (p in party()) if (p.location == l) {
+                p.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, p.skills.lifepoints / 4)), HitsplatType.NORMAL)
+                p.skills.decrementPrayerPoints(PRAYER_DRAIN)
+            }
+        }
+    }
+
+    /** His shield's eye, at [t]. */
+    fun beam(t: Player) {
+        done.merge(Move.BEAM, 1, Int::plus)
+        animate(npc, Bosses.anim(14982), true); npc.graphics(Bosses.gfx(2865))
+        after(2) {
+            if (t !in party()) return@after
+            t.graphics(Bosses.gfx(2866))
+            sendMessage(t, INJURED)
+            noProtection[t] = getWorldTicks() + NO_PROTECTION
+            keepProtectionOff(getWorldTicks())
+            t.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+        }
+    }
+
+    private fun keepProtectionOff(now: Int) {
+        noProtection.values.removeIf { now >= it }
+        for (p in noProtection.keys) Ballak.PROTECTION.map { AncientCurses.inOpenBook(p, it) }.filter { p.prayer.get(it) }.forEach { p.prayer.toggle(it) }
+    }
+
+    /** At everyone before him he sees, for [t] who keeps away. */
+    fun scream(t: Player) {
+        done.merge(Move.SCREAM, 1, Int::plus)
+        apart = 0
+        foe = t; busyUntil = getWorldTicks() + SCREAMS
+        npc.properties.isRetaliating = false // a hit does not get him going sooner
+        stopFighting(); npc.walkingQueue.reset()
+        npc.face(t)
+        npc.sendChat("You can't run forever!")
+        animate(npc, Bosses.anim(14980), true); npc.graphics(Graphics(SCREAM))
+        after(2) {
+            for (p in party()) {
+                if (!before(p, t) || !CombatSwingHandler.isProjectileClipped(npc, p, false)) continue
+                p.graphics(Graphics(SCREAMED_AT))
+                val hit = ranged(p)
+                if (hit > 0) p.skills.updateLevel(Skills.MAGIC, -hit, 0)
+            }
+        }
+    }
+
+    /** Two brutes beside him, on whichever sides have room. */
+    fun callBrutes() {
+        if (brutes.isNotEmpty()) return
+        val s = npc.size()
+        val spots = SIDES.map { (x, y) -> npc.location.transform(x, y, 0) }
+            .filter { l -> (0 until s * s).all { i -> l.transform(i % s, i / s, 0).let { !Bosses.beset(it) && dungeon.map.roomAt(it) == npc.room } } }
+        val at = listOfNotNull(spots.firstOrNull(), spots.firstOrNull { l -> maxOf(kotlin.math.abs(l.x - spots[0].x), kotlin.math.abs(l.y - spots[0].y)) >= s })
+        if (at.size < 2) return
+        talk = 0
+        for ((i, l) in at.withIndex()) brutes += DungeonMonster(Dg.npc634(BRUTE + i), l, dungeon, npc.room).also {
+            it.summoned = true
+            it.init()
+            it.isAggressive = false; it.isWalks = false; it.setNeverWalks(true)
+            it.face(npc)
+        }
+        npc.isWalks = false
+        npc.properties.isRetaliating = false
+    }
+
+    /** What the brutes say, from when someone comes in; then he turns on them. */
+    private fun talkedTo() {
+        stopFighting(); npc.walkingQueue.reset()
+        if (talk == 0 && party().isEmpty()) return
+        val line = SAID.indexOfFirst { it.first == talk }
+        if (line >= 0) brutes[line % 2].sendChat(SAID[line].second)
+        if (talk++ == ENOUGH) killBrutes()
+    }
+
+    /** One blow for both, 1,170 of the old life points each; their bones stay. */
+    fun killBrutes() {
+        val both = brutes.toList()
+        if (both.isEmpty()) return
+        brutes.clear()
+        npc.face(both[0])
+        animate(npc, Bosses.anim(14973), true); npc.graphics(Bosses.gfx(2856))
+        if (foe == null && npc.isAggressive) foe = party().randomOrNull()
+        busyUntil = getWorldTicks() + npc.properties.attackSpeed
+        npc.isWalks = true
+        after(1) {
+            for (b in both) if (b.isActive) {
+                b.impactHandler.manualHit(npc, BRUTE_LIFE, HitsplatType.NORMAL)
+                DungeonDrops.place(DungeonDrops.id("Bones"), 1, b.location)
+            }
+        }
+    }
+
+    /** Whoever strikes him cuts the brutes short. */
+    override fun hit(state: BattleState) { if (brutes.isNotEmpty()) { foe = state.attacker as? Player; killBrutes() } }
+
+    override fun formatHit(state: BattleState, hit: Double): Double = WarpedBosses.through(state, hit, CombatStyle.MELEE, PRAYED)
+
+    override fun left(p: Player) { noProtection.remove(p) }
+
+    override fun died() {
+        due.clear(); noProtection.clear(); puddles.clear()
+        brutes.forEach { it.clear() }
+        brutes.clear()
+    }
+
+    companion object {
+        private const val BEAM_IN = 5
+        /** What a protection prayer lets through. */
+        const val PRAYED = 0.6
+        /** Five seconds (wiki, 2010-11 to 2012-11). */
+        const val NO_PROTECTION = 8
+        private const val INJURED = "You have been injured and are unable to use protection prayers."
+        const val PUDDLE = 50
+        /** How long 15025, the puddle's bubbling, lasts. */
+        private const val BUBBLES = 3
+        const val PRAYER_DRAIN = 3.0
+        /** How long he lets himself be kept off before he shouts. */
+        const val PATIENCE = 25
+        /** As long as 14980 and 2863 last. */
+        private const val SCREAMS = 3
+        /** 634's effects 2863 and 2864 (the cache tool's DREADNAUT_SPOTS_634). */
+        const val SCREAM = 3680
+        const val SCREAMED_AT = 3681
+        /** 634's two brutes, without an Attack option. */
+        const val BRUTE = 12863
+        const val BRUTE_LIFE = 117
+        private const val BRUTES_IN = 4
+        /** Where they may stand, from him: before him first. */
+        private val SIDES = listOf(-1 to -2, 1 to -2, -2 to 0, 2 to 0, -1 to 2, 1 to 2)
+        /** Their words and when, each as long as its voice file (Jagex's 3040, 3037, 3047 and 3008); and when he has had enough. */
+        private val SAID = listOf(1 to "Sir? What happened here?", 5 to "Something wrong, he not right.", 9 to "He still our commander!", 13 to "Not anymore. He warped and messed up now.")
+        const val ENOUGH = 19
+
+        private const val FIRST_LEVEL = 102
+        /**
+         * His most by combat level: 22 at 173 (219 of the old life points, read off him with Monster Examine on 2010-11-26). The others,
+         * ours: his strength [bonus] at each level (Jagex's parameters 641 and 643, straight lines) with a Strength that grows as Blink's does.
+         */
+        private fun most(level: Int, bonus: Double): Int = ((51 + level * 0.325) * (bonus + 64) / 640).roundToInt()
     }
 }
 

@@ -235,6 +235,12 @@ val BLINK_SPOTS = listOf(
     NewSpot(3661, 54707, 11461, scaleX = 70, scaleY = 90, ambient = 30, contrast = 255, recolour = mapOf(8485 to 34798, 8381 to 34767, 7468 to 41919)),
     NewSpot(3662, 54707, 11461, scaleX = 60, scaleY = 45, ambient = 30, contrast = 255, recolour = mapOf(8485 to 33740, 8381 to 33111, 7468 to 33101)),
 )
+/**
+ * Dreadnaut's scream (634's 2863, a cone of grey breath before his mouth, and 2864, the same about the head of whoever it reaches), which
+ * [WARPED_SPOTS_634] lacked: Jagex's files have the two among his own, before his red beam's two, which are made alike.
+ */
+val DREADNAUT_SPOTS_634: List<Int> = listOf(2863, 2864)
+val DREADNAUT_IDS = DUNGEONEERING_IDS.copy(models = 163520..163539, seqs = 14560..14579, spots = 3680..3689, framesets = 4940..4949, bases = 4530..4539, bass = IntRange.EMPTY)
 /** The Utuku trap, which [FROZEN_NPCS] missed among the mastyx traps. */
 val RESOURCE_NPCS: List<Int> = listOf(11079)
 
@@ -314,7 +320,8 @@ fun rs634(dir: Path): List<Rs575Port> = ((12125..12132) + (13024..13028)).map { 
     NIGHT_GAZER_SEQS_634.map { Rs575Seq(it, NIGHT_GAZER_IDS, note = "Lighting Night-gazer's pillars") } +
     GRAVECREEPER_SPOTS_634.map { Rs575Spot(it, GRAVECREEPER_IDS, note = "Gravecreeper") } +
     RUNEBOUND_SPOTS_634.map { Rs575Spot(it, RUNEBOUND_IDS, note = "Runebound behemoth") } +
-    FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") }
+    FLESH_SPOILER_SEQS_634.map { Rs575Seq(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } + FLESH_SPOILER_SPOTS_634.map { Rs575Spot(it, FLESH_SPOILER_IDS, note = "Flesh-Spoiler Haasghenahk") } +
+    DREADNAUT_SPOTS_634.map { Rs575Spot(it, DREADNAUT_IDS, note = "Dreadnaut's scream") }
 
 /**
  * The Daemonheim familiars (content.minigame.dungeoneering.DgFamiliars): 634's npcs 11106-11225, 601's ids too, six

@@ -34,7 +34,6 @@ object MonsterSounds {
     private val OGRE = s(S.ZOGRE_ATTACK_914, S.ZOGRE_HIT_917, S.ZOGRE_DEATH_916)
     private val BEAST = s(S.BEAST_ATTACK_1262, S.BEAST_HIT_1264, S.BEAST_DEATH_1263)
     private val DARK_BEAST = s(S.DARK_BEAST_ATTACK_389, S.DARK_BEAST_HIT_391, S.DARK_BEAST_DEATH_390)
-    private val GOLEM = s(S.GOLEM_ATTACK_474, S.GOLEM_HIT_476, S.GOLEM_DEATH_475)
     private val ICEFIEND = s(S.ICEFIEND_ATTACK_531, S.ICEFIEND_HIT_533, S.ICEFIEND_DEATH_532)
     private val ANIMATED = s(S.STABSWORD_STAB_2549, S.BLADE4_1979, S.HUMAN_DEATH_512) // the surface's animated armour
 
@@ -90,7 +89,8 @@ object MonsterSounds {
         "Flesh-Spoiler Haasghenahk" to s(9635, 9617, 9634), // his own, 634's: his light's, his block's and his fall's, which his animations carry
         "Flesh-Spoiler spawn" to s(9620, 9614, 9616), // their own, 634's: their bite's and block's, which their animations carry, and the one of their block of ids no animation names, for the fall that has none (ours)
         "Yk'Lagor the Thunderous" to s(9671, 9661, 9648), // his own, 634's: his blow's, his block's and his fall's, which his animations carry
-        "Blink" to HUMAN, "Warped Gulega" to BEAST, "Dreadnaut" to GOLEM,
+        "Blink" to HUMAN, "Warped Gulega" to BEAST,
+        "Dreadnaut" to s(9172, 9170, 9169), // the Rammernaut's, 634's, whom he was: his own (2965, 2975 and 2957) are recordings, which our client can't play
         "Hope devourer" to s(S.ABYSSAL_ATTACK_276, S.ABYSSAL_HIT_278, S.ABYSSAL_DEATH_277), "World-gorger Shukarhazh" to DARK_BEAST,
         "Kal'Ger the Warmonger" to BLACK_DEMON,
     )

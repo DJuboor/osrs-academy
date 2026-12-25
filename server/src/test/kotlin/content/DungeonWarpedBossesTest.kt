@@ -302,20 +302,215 @@ class DungeonWarpedBossesTest {
         assertFalse(DaemonheimTasks.isDone(p, DaemonheimTasks.Task.GULEGA_D_TO_REST), "caught once")
     }
 
-    @Test fun dreadnaut_s_beam_stops_prayers_and_his_blobs_burn() = withBoss(Boss.DREADNAUT, "dread") { p, _, f ->
-        val n = f as Dreadnaut
-        p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
-        n.beam(p)
-        TestUtils.advanceTicks(1, false)
-        assertTrue(p.prayer.active.isEmpty(), "the beam turns it off")
-        repeat(30) { if (n.puddles.isEmpty()) n.splash(p) }
-        assertTrue(n.puddles.isNotEmpty())
-        TestUtils.advanceTicks(2, false)
-        p.properties.teleportLocation = n.puddles.keys.first()
-        TestUtils.advanceTicks(1, false)
-        p.skills.lifepoints = 99
+    /** Dreadnaut on a floor of [party], his room turned [turns] times (or as it falls), no brutes about him. */
+    private fun withDreadnaut(tag: String, party: Int = 1, turns: Int? = null, body: (List<Player>, Dungeon, Dreadnaut) -> Unit) {
+        val ps = (1..party).map { TestUtils.getMockPlayer("dgdn-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in listOf(Skills.HITPOINTS, Skills.PRAYER, Skills.MAGIC)) p.skills.setStaticLevel(s, 99)
+                p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+            }
+            val s = DungeonSettings(60, 1, DungeonSize.SMALL, party)
+            val d = (0L..10_000L).asSequence().filter { Dungeon.pickBoss(60, it) == Boss.DREADNAUT }.map { Dungeon(s, ps, it) }
+                .first { turns == null || it.plan.getValue(it.layout.boss).turns == turns }.also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val n = d.bossMonster!!.fight as Dreadnaut
+            n.npc.isAggressive = false; n.npc.isWalks = false
+            n.brutes.forEach { it.clear() }; n.brutes.clear()
+            for (p in ps) p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2)
+            TestUtils.advanceTicks(1, false)
+            body(ps, d, n)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+
+    private fun Player.to(l: core.game.world.map.Location) { properties.teleportLocation = l; TestUtils.advanceTicks(1, false) }
+
+    @Test fun dreadnaut_attacks_every_five_ticks_and_prayer_only_softens_his_maul() = withDreadnaut("fight") { (p), _, n ->
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        /** What his mauls took, tick by tick, and how many: a beam's blow left out, and the two after it, no prayer against them. */
+        fun fight(ticks: Int, prayer: Boolean): Pair<List<Int>, Int> {
+            val hits = ArrayList<Int>(); var beams = 0; var beamed = -20; var mauls = 0; var counted = 0
+            n.npc.properties.combatPulse.stop(); TestUtils.advanceTicks(12, false) // the last beam worn off
+            n.puddles.clear(); n.done.clear()
+            p.to(n.npc.location.transform(-1, 0, 0))
+            n.npc.attack(p)
+            repeat(ticks) {
+                p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+                if (prayer && !p.hasProtectionPrayer(CombatStyle.MELEE) && p !in n.noProtection) p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+                n.puddles.clear() // his blows alone
+                TestUtils.advanceTicks(1, false)
+                val b = n.done[Dreadnaut.Move.BEAM] ?: 0
+                if (b > beams) { beams = b; beamed = it }
+                val m = n.done[Dreadnaut.Move.MAUL] ?: 0
+                if (it - beamed > 11) { hits += 99 - p.skills.lifepoints; counted += m - mauls }
+                mauls = m
+            }
+            return hits to counted
+        }
+        val (plain, mauls) = fight(1500, false); val swings = n.done.toString(); val each = plain.sum() / mauls.toDouble()
+        assertEquals(5, n.npc.properties.attackSpeed)
+        assertTrue(n.done.values.sum() in 290..301, "one in five ticks: $swings")
+        assertTrue(n.done.getValue(Dreadnaut.Move.BEAM) in 35..90, swings)
+        assertNull(n.done[Dreadnaut.Move.SCREAM], "nobody ran")
+        assertTrue(plain.max() in n.most - 2..n.most, "${plain.max()} of ${n.most}")
+        val (prayed, softened) = fight(3000, true); val eased = prayed.sum() / softened.toDouble()
+        println("dreadnaut level ${n.npc.definition.combatLevel}, life ${n.npc.skills.maximumLifepoints}, most ${n.most} and ${n.mostRanged}: $swings, $each a maul; prayed against ${n.done}, $eased a maul")
+        assertTrue(prayed.max() in 9..(n.most * Dreadnaut.PRAYED).toInt(), "${prayed.max()}"); assertTrue(eased / each in 0.35..0.8, "$eased of $each")
+        assertEquals(0, n.splashed, "no goo flies with nobody else there")
+    }
+
+    @Test fun dreadnaut_screams_at_whoever_keeps_out_of_his_reach_and_not_behind_him() = withDreadnaut("run", 2) { (p, q), d, n ->
+        // round and round the room, two tiles a tick, as a player runs
+        val ring = (3..12).map { it to 3 } + (4..12).map { 12 to it } + (11 downTo 3).map { it to 12 } + (11 downTo 4).map { 3 to it }
+        q.to(d.map.tile(d.layout.boss, 7, 2))
+        n.npc.attack(p)
+        var at = 0; var drained = 0; var hurt = 0; var screams = 0
+        repeat(1200) {
+            p.skills.lifepoints = 99; q.skills.lifepoints = 99; n.puddles.clear()
+            p.skills.setLevel(Skills.MAGIC, 99); q.skills.setLevel(Skills.MAGIC, 99)
+            at = (at + 2) % ring.size
+            p.properties.teleportLocation = d.map.tile(d.layout.boss, ring[at].first, ring[at].second)
+            if (n.target() !== p && (n.done[Dreadnaut.Move.SCREAM] ?: 0) == screams) n.npc.attack(p)
+            screams = n.done[Dreadnaut.Move.SCREAM] ?: 0
+            val maul = n.done[Dreadnaut.Move.MAUL]
+            TestUtils.advanceTicks(1, false)
+            val lost = 99 - p.skills.getLevel(Skills.MAGIC)
+            if (lost > 0) { drained += lost; hurt += 99 - p.skills.lifepoints; if (n.done[Dreadnaut.Move.MAUL] == maul) assertTrue(99 - p.skills.lifepoints >= lost, "a level a life point") }
+        }
+        println("dreadnaut chasing a runner for 1200 ticks: ${n.done}, took $drained Magic levels")
+        assertTrue(n.done.getValue(Dreadnaut.Move.SCREAM) in 5..45, "${n.done}")
+        assertTrue(drained > 0)
+        // behind him
+        n.npc.properties.combatPulse.stop(); TestUtils.advanceTicks(8, false)
+        n.npc.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 7); TestUtils.advanceTicks(2, false)
+        q.skills.lifepoints = 99; q.skills.setLevel(Skills.MAGIC, 99)
+        val l = n.npc.location
+        p.to(l.transform(0, -2, 0)); q.to(l.transform(0, 3, 0))
+        var hits = 0
+        repeat(20) {
+            p.skills.lifepoints = 99; q.skills.lifepoints = 99
+            n.scream(p); TestUtils.advanceTicks(4, false); n.npc.properties.combatPulse.stop()
+            if (p.skills.lifepoints < 99) hits++
+            assertEquals(99, q.skills.lifepoints, "behind him"); assertEquals(99, q.skills.getLevel(Skills.MAGIC))
+        }
+        assertTrue(hits > 0)
+    }
+
+    @Test fun dreadnaut_s_goo_flies_at_those_before_him_and_leaves_puddles() = withDreadnaut("goo", 3) { (p, q, r), _, n ->
+        for (x in listOf(p, q, r)) x.skills.setStaticLevel(Skills.DEFENCE, 1)
+        val l = n.npc.location
+        p.to(l.transform(-1, 0, 0)); q.to(l.transform(-2, 1, 0)); r.to(l.transform(2, 1, 0))
+        n.npc.attack(p)
+        var most = 0
+        repeat(600) {
+            for (x in listOf(p, q, r)) x.skills.lifepoints = 99
+            TestUtils.advanceTicks(1, false)
+            most = maxOf(most, n.puddles.size)
+            assertEquals(99, r.skills.lifepoints, "behind him")
+        }
+        println("dreadnaut's goo: ${n.done}, flew ${n.splashed} times")
+        assertEquals(n.done.getValue(Dreadnaut.Move.MAUL), n.splashed, "at the one beside his target, each time")
+        assertEquals(2, most, "one under each he hurts")
+        assertTrue(r.location !in n.puddles)
+    }
+
+    @Test fun dreadnaut_s_puddles_burn_drain_prayer_and_dry() = withDreadnaut("puddle") { (p), _, n ->
+        p.skills.setStaticLevel(Skills.DEFENCE, 1)
+        p.to(n.npc.location.transform(-1, 0, 0))
+        n.npc.attack(p)
+        for (t in 0 until 200) { if (n.puddles.isNotEmpty()) break; p.skills.lifepoints = 99; TestUtils.advanceTicks(1, false) }
+        n.npc.properties.combatPulse.stop()
+        assertEquals(setOf(p.location), n.puddles.keys)
+        TestUtils.advanceTicks(3, false) // whatever he had under way
+        val left = n.puddles.values.first() - core.api.getWorldTicks()
+        assertTrue(left in 40..Dreadnaut.PUDDLE)
+        var burns = 0; var points = 0.0
+        repeat(left + 4) {
+            p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+            TestUtils.advanceTicks(1, false)
+            if (p.skills.lifepoints < 99) { burns++; assertTrue(99 - p.skills.lifepoints in 1..25); points += 99.0 - p.skills.prayerPoints }
+        }
+        assertTrue(burns in (left - 2) / 2..left / 2 + 1, "every second tick: $burns in $left")
+        assertEquals(burns * Dreadnaut.PRAYER_DRAIN, points, 0.01)
+        assertTrue(n.puddles.isEmpty(), "dry")
+    }
+
+    @Test fun dreadnaut_s_beam_goes_through_prayer_and_keeps_protection_off_five_seconds() = withDreadnaut("beam") { (p), _, n ->
+        p.to(n.npc.location.transform(-1, 0, 0))
+        repeat(10) {
+            p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+            p.prayer.toggle(PrayerType.STEEL_SKIN); p.prayer.toggle(PrayerType.PROTECT_FROM_MELEE)
+            n.beam(p)
+            TestUtils.advanceTicks(3, false)
+            assertTrue(99 - p.skills.lifepoints in 1..n.most)
+            assertFalse(p.hasProtectionPrayer(CombatStyle.MELEE))
+            assertTrue(p.prayer.get(PrayerType.STEEL_SKIN), "only protection goes out")
+            p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+            TestUtils.advanceTicks(1, false)
+            assertFalse(p.prayer.get(PrayerType.PROTECT_FROM_MAGIC), "kept off")
+            TestUtils.advanceTicks(Dreadnaut.NO_PROTECTION, false)
+            p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC)
+            TestUtils.advanceTicks(2, false)
+            assertTrue(p.prayer.get(PrayerType.PROTECT_FROM_MAGIC), "and free again")
+            p.prayer.reset()
+        }
+    }
+
+    @Test fun dreadnaut_kills_the_brutes_who_talk_to_him_then_fights() = withDreadnaut("brutes") { (p), _, n ->
+        fun bones() = core.game.node.item.GroundItemManager.getItems().count { it.id == DungeonDrops.id("Bones") && n.dungeon.map.roomAt(it.location) == n.npc.room }
+        n.npc.isAggressive = true
+        n.callBrutes()
+        val both = n.brutes.toList()
+        assertEquals(2, both.size)
+        repeat(Dreadnaut.ENOUGH) {
+            TestUtils.advanceTicks(1, false)
+            assertTrue(both.all { it.skills.lifepoints == Dreadnaut.BRUTE_LIFE }); assertFalse(n.npc.properties.combatPulse.isAttacking)
+        }
         TestUtils.advanceTicks(3, false)
-        assertTrue(p.skills.lifepoints < 99, "standing in a blob")
+        assertTrue(both.all { it.skills.lifepoints <= 0 }, "one blow")
+        assertEquals(2, bones())
+        repeat(20) { p.skills.lifepoints = 99; TestUtils.advanceTicks(1, false) }
+        assertTrue(both.none { it.isActive })
+        assertSame(p, n.target(), "and then the party")
+        // struck, he does not hear them out
+        n.npc.properties.combatPulse.stop(); n.npc.isAggressive = false; n.puddles.clear(); TestUtils.advanceTicks(6, false); p.skills.lifepoints = 99
+        n.callBrutes()
+        val more = n.brutes.toList(); assertEquals(2, more.size)
+        TestUtils.advanceTicks(3, false)
+        hit(n, p, CombatStyle.MELEE, 1)
+        TestUtils.advanceTicks(3, false)
+        assertTrue(more.all { it.skills.lifepoints <= 0 })
+        TestUtils.advanceTicks(6, false)
+        assertSame(p, n.target())
+    }
+
+    @Test fun dreadnaut_stands_on_his_own_spot_and_reaches_his_whole_room_in_every_turn() {
+        for (turns in 0..3) withDreadnaut("turn$turns", 1, turns) { _, d, n ->
+            val room = d.layout.boss; val base = d.map.roomBase(room)
+            val (x, y) = DungeonMap.turnSized(7, 5, 2, 2, turns)
+            assertEquals(base.transform(x, y, 0), n.npc.location, "turned $turns: his own spot")
+            n.callBrutes()
+            assertEquals(2, n.brutes.size, "turned $turns: room for the brutes")
+            // where his two by two can walk, and what that leaves out of his reach
+            val seen = hashSetOf(n.npc.location); val todo = ArrayDeque(seen)
+            while (todo.isNotEmpty()) {
+                val l = todo.removeFirst()
+                for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) {
+                    val to = l.transform(dx, dy, 0)
+                    if (to !in seen && d.map.roomAt(to) == room && (0 until 4).all { Bosses.step(l.transform(it % 2, it / 2, 0), dx, dy) != null }) { seen += to; todo += to }
+                }
+            }
+            val walks = hashSetOf<core.game.world.map.Location>(base.transform(7, 7, 0)); val go = ArrayDeque(walks)
+            while (go.isNotEmpty()) {
+                val l = go.removeFirst()
+                for ((dx, dy) in listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)) Bosses.step(l, dx, dy)?.let { if (d.map.roomAt(it) == room && walks.add(it)) go += it }
+            }
+            val safe = walks.filter { w -> seen.none { l -> w.x - l.x in -1..2 && w.y - l.y in -1..2 } }
+            println("dreadnaut turned $turns: ${walks.size} tiles to walk, he on ${seen.size}, out of his reach ${safe.map { "${it.x - base.x},${it.y - base.y}" }}")
+            assertTrue(walks.size > 100)
+        }
     }
 
     @Test fun hope_devourer_s_aura_and_roar_hurt_and_it_won_t_walk_over_players() = withBoss(Boss.HOPE_DEVOURER, "hope") { p, _, f ->
