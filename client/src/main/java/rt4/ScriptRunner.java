@@ -1056,7 +1056,7 @@ public final class ScriptRunner {
 			buildAllRoofVisibilityGroups();
 		} else {
 			fillRoofVisibility((byte) (renderCycle - 4 & 0xFF));
-			allocateRoofVisibilityGroupArrays(2); // the roof over the player and the one over the camera
+			allocateRoofVisibilityGroupArrays(3); // the roof over the player, the first between them and the camera, and the one over the camera
 		}
 	}
 
@@ -1451,6 +1451,11 @@ public final class ScriptRunner {
 		}
 		if (Camera.cameraPitch >= 310) {
 			return;
+		}
+		// academy: the way to the player below starts a tile on, and the floor right under the camera filled HD's picture, its camera further back
+		int underX = Camera.renderX >> 7, underY = Camera.renderY >> 7;
+		if (underX >= 0 && underY >= 0 && underX < 104 && underY < 104) { // zoomed far out it can be off the map
+			floodFillRoofVisibilityGroup(false, underX, underY, SceneGraph.tiles, 2);
 		}
 		@Pc(135) int playerTileY = PlayerList.self.yFine >> 7;
 		cameraTileY = Camera.renderY >> 7;
