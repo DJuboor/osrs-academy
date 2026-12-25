@@ -1834,7 +1834,6 @@ fn strike<F: Foe>(p: &mut Player, foes: &mut [F], k: usize, r: &mut JavaRandom, 
                         foes[k].soft_mut().drain(s, (own[s] as f64 * 0.05) as i32 + 1);
                     }
                 }
-                shot.delay = shot.to[0].est;
             }
             // Saradomin's Lightning: a hit and 1-16 more with it, both magic's
             11730 => {
