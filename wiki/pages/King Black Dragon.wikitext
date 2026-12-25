@@ -40,7 +40,7 @@ From [[Edgeville]] bank. The gate is in level 42 Wilderness, and revenants roam 
 # Bank at Edgeville bank (3094, 3491).
 # Walk to the Wilderness Ditch at 3082, 3520.
 # Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
-# Walk north to the gate at 3007, 3849 (326 tiles; use travel_to).
+# Walk north to the gate at 3007, 3849 (326 tiles<!--ai-->; use travel_to<!--/ai-->).
 # Gate at 3007, 3849: option '''Open''', then stand on 3008, 3849.
 # Walk to 3017, 3850.
 # Ladder (object 1765) at 3017, 3849: option '''Climb-down'''. You land on 3069, 10257 among poison spiders.

@@ -72,6 +72,18 @@ fun frozenObjs(dir: Path): List<Int> = (15707..18329).filter { o ->
 }
 
 /**
+ * How Daemonheim's dragons breathe and cast (content.minigame.dungeoneering.DungeonDragons). The frost, green, red and black
+ * ones share a skeleton (601's BAS 1755, frameset 3141): 13152 breathes (127 ticks), 13155 rears and throws its head
+ * forward (76). The iron one has its own (BAS 1756, frameset 3140), on which the others' seqs pull its body apart: 13158
+ * bites (49), 13163 blocks, 13159 dies, 13164 breathes (127) and 13160 throws its head forward (76). The spots: 2465 is
+ * the breath's flame, 530's dragonfire (its spot 1) face for face on a seq as long as the breath, and 2464 the ball of
+ * fire beside it, on the same frameset (3171), that flies at one out of reach.
+ */
+val DRAGON_SEQS: List<Int> = listOf(13152, 13155, 13158, 13159, 13160, 13163, 13164)
+val DRAGON_SPOTS: List<Int> = listOf(2464, 2465)
+val DRAGON_IDS = DUNGEONEERING_IDS.copy(models = 163000..163019, seqs = 14040..14059, spots = 3420..3429, framesets = 4680..4689, bases = 4270..4279, bass = IntRange.EMPTY)
+
+/**
  * The seqs a floor's monsters fight and die with, which no BAS names: attack, block and death of the forgotten warrior,
  * ranger and mage, giant rat, ice giant, ice spider, ice troll, ice warrior, thrower troll, frost dragon, hydra,
  * icefiend, ice elemental and mysterious shade (ids from a fan server's combat definitions; the giant rat's are 530's,
@@ -165,6 +177,7 @@ fun rs601(dir: Path): List<Rs575Port> = FROZEN_LOCS.map { Rs575Loc(it, DUNGEONEE
     PUZZLE_SPOTS2.map { Rs575Spot(it, PUZZLE_IDS) } + PUZZLE_NPCS2.map { Rs575Npc(it, PUZZLE_IDS) } + puzzles3() + lateSquares() +
     abandoned(dir) + furnished(dir) + occult(dir) + warped(dir) +
     KINSHIP_TELEPORT_SEQS.map { Rs575Seq(it, DG_IDS) } + KINSHIP_TELEPORT_SPOTS.map { Rs575Spot(it, DG_IDS) } +
+    DRAGON_SEQS.map { Rs575Seq(it, DRAGON_IDS, note = "Daemonheim dragon") } + DRAGON_SPOTS.map { Rs575Spot(it, DRAGON_IDS, note = "Daemonheim dragonfire") } +
     CAPE_SEQS.map { Rs575Seq(it, CAPE_IDS) } + CAPE_SPOTS.map { Rs575Spot(it, CAPE_IDS) } + CAPE_NPCS.map { Rs575Npc(it, CAPE_IDS, note = "Dungeoneering cape emote form") }
 
 /**
@@ -978,7 +991,7 @@ val FURNISHED_NPCS: List<Int> = (9725..9911) + (10694..10705) + (10726..10735) +
 
 /**
  * The monsters' attack, block and death seqs (the overworld kin's, or by length among the skeleton's own where it has
- * none): guard dog, iron dragon (the dragons' 601 skeleton), crawling hand, cave crawler, cave slime, pyrefiend, night
+ * none): guard dog, the other dragons' (the iron dragon, whose they were taken for, has its own skeleton: [DRAGON_SEQS]), crawling hand, cave crawler, cave slime, pyrefiend, night
  * spider, jelly, spiritual guardian, nechryael and death spawn; the seeker's and soulgazer's, the edimmu's, the
  * sleeping guard's and brute's and the tomes' skeletons whole. Then every seq of the bosses' own skeletons their BAS
  * does not name: Night-gazer's, Rammernaut's, Stomp's, Lexicus's, Sagittare's (a man's: its casts and teleport) and

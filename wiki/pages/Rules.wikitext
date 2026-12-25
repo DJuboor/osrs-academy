@@ -1,5 +1,5 @@
-{{Academy note|The rules of these worlds, how to report a player who breaks them, and what happens then.}}
-The '''rules''' are the ones the Report Abuse window lists, as RuneScape had them in 2009. They hold on every world.
+{{Academy note|The rules of <!--worlds-->these worlds<!--/worlds--><!--one-world-->this world<!--/one-world-->, how to report a player who breaks them, and what happens then.}}
+The '''rules''' are the ones the Report Abuse window lists, as RuneScape had them in 2009.<!--worlds--> They hold on every world.<!--/worlds-->
 
 == The rules ==
 {| class="wikitable"
@@ -17,7 +17,7 @@ The '''rules''' are the ones the Report Abuse window lists, as RuneScape had the
 |-
 | Account sharing or trading || Your account is yours alone; do not sell, buy or lend one.
 |-
-| Macroing || No third-party bots or auto-clickers. The worlds' own bots<!--ai-->, and the co-pilot the game gives you,<!--/ai--> are part of the game.
+| Macroing || No third-party bots or auto-clickers. <!--worlds-->The worlds'<!--/worlds--><!--one-world-->This world's<!--/one-world--> own bots<!--ai-->, and the co-pilot the game gives you,<!--/ai--> are part of the game.
 |-
 | Multiple logging in || Do not use several accounts at once to get round a limit or to crowd others out.
 |-
@@ -36,7 +36,7 @@ The '''rules''' are the ones the Report Abuse window lists, as RuneScape had the
 # Click '''Report Abuse''' under the chat box.
 # Type the player's name.
 # Choose the rule they broke.
-The world attaches what that player last said in public and clan chat, and any private messages they sent you, so there is nothing to copy down. Messages they sent to other players are not included. You can send one report a minute, and one an hour about the same player. Reports are read by the worlds' moderators and stay on the game's own machine.
+The world attaches what that player last said in public and clan chat, and any private messages they sent you, so there is nothing to copy down. Messages they sent to other players are not included. You can send one report a minute, and one an hour about the same player. Reports are read by the <!--worlds-->worlds' <!--/worlds--><!--one-world-->world's <!--/one-world-->moderators and stay on the game's own machine.
 
 If someone is only annoying you, add them to your '''ignore list''': you will no longer see their chat or private messages.
 
@@ -44,7 +44,7 @@ If someone is only annoying you, add them to your '''ignore list''': you will no
 Slurs and strong language are starred out before anyone sees them, and a name containing one cannot be registered. Sending many messages in a few seconds drops the extra ones.
 
 == Moderators ==
-Moderators are players chosen by the worlds' owner; a silver crown shows beside their name in chat, and a gold crown beside an administrator's. They can:
+Moderators are players chosen by the <!--worlds-->worlds' <!--/worlds--><!--one-world-->world's <!--/one-world-->owner; a silver crown shows beside their name in chat, and a gold crown beside an administrator's. They can:
 * '''Mute''' a player: the player can still play, but not use public, clan or private chat until the mute ends.
 * '''Kick''' a player from the game.
 * '''Ban''' an account for a time; an administrator can ban one for good, and ban the address it plays from.

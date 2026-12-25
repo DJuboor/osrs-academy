@@ -62,7 +62,7 @@ A kind that cannot fill the activity is greyed out with the reason: "not taught"
 === Your place ===
 Click your own row in the group, or the ''Listed as'' card at Create, to move to the next free kind of place (Tank or Damage, or the activity's own). You can't take a place another member holds, and places are fixed once the group is In. Joining first never makes you the tank: you are Damage unless nothing else is free.
 
-A boss group's Kills count the boss alone, not its bodyguards. On the Quest world the Group Finder's activities are off.
+A boss group's Kills count the boss alone, not its bodyguards.<!--worlds--> On the Quest world the Group Finder's activities are off.<!--/worlds-->
 
 == Duels ==
 Each kit row shows your rating in its kit duels. You are '''Novice''' until you have had five. '''Find match''' looks for a person searching the same kit within 150 of your rating first (a Novice meets another Novice). Once your people-first time has passed, with <!--ai-->RL agents<!--/ai--><!--no-ai-->Trained bots<!--/no-ai--> ticked, it finds the champion of that kit nearest your rating, or the Novice tier while you are a Novice. The match shows in the panel with the opponent's name icon and tier and your chance. '''Fight''' starts a friendly duel at once in the kit, under its rules. There is no duel options window. Your own stats, gear and backpack come back when the duel ends.

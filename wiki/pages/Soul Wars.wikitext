@@ -27,7 +27,7 @@
   * Bandages heal 10%, cure poison and restore run energy. Using them on a teammate also counts as activity.
   * A team may have 10 barricades up at once. An explosive potion destroys an enemy barricade.
 * '''The activity bar''' drains while you idle and fills while you fight, offer, bury and heal. It empties in 5 minutes of standing idle, on every world; a death puts back a minute and a half of it. If it empties, you are removed and may not rejoin for 10 minutes.
-* '''Bots''': where the world runs minigame bots (Normal, Express and Beta), 32 play Soul Wars. When a person waits they fill each side to 13, as fighters, slayers and bone-buriers.
+* '''Bots''': where the world runs minigame bots<!--worlds--> (Normal, Express and Beta)<!--/worlds-->, 32 play Soul Wars. When a person waits they fill each side to 13, as fighters, slayers and bone-buriers.
 
 The team whose avatar died fewer times wins. Everything from the island stays on the island.
 

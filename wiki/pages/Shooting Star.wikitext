@@ -4,7 +4,7 @@ A '''shooting star''' is a fallen rock you can mine. There is only ever one in t
 == When stars fall ==
 * A new star falls '''25,000 ticks''' after the last one landed. On this world that is about {{World|duration|25000}}.
 * If the last star was mined out and its star sprite is still waiting, the next star waits until the sprite leaves: 33,333 ticks after the last landing, about {{World|duration|33333}} on this world.
-* World 5, the test world, runs in development mode: a star falls every 200 ticks and each layer runs out at the first stardust mined.
+<!--worlds-->* World 5, the test world, runs in development mode: a star falls every 200 ticks and each layer runs out at the first stardust mined.<!--/worlds-->
 * The star's size is picked at random, from 1 to 9, all equally likely. The site is picked at random from the list below.
 * The star, its size, the stardust left and the time since it fell are saved, so a restart picks up the same star.
 
@@ -154,7 +154,7 @@ Talk to the star sprite with stardust in your inventory and it takes up to 200 o
 Show the star sprite an ancient blueprint and it explains the ring. Bring the blueprint, a [[ring mould]], a [[silver bar]], a cut [[dragonstone]] and 200 stardust, and it makes you a [[Ring of the Star Sprite]].
 * '''Rub''' the ring (worn, '''Teleport''') to teleport next to the current star, once a day. Stars in the Wilderness get a warning first, and some sites need a quest or level (see the table above).
 * If you wear the ring when you hand in stardust, you get one extra roll: a 1 in 3 chance of 500 more ticks of mining bonus; else 1 in 5 of a second helping of one of the rewards; else 1 in 25 that the sprite will reward you again that day.
-* Mining a star can also find a blueprint, but only on worlds with the shooting star ring setting on, and it is off on both academy worlds; here the sprite's 1 in 500 drop is the only source.
+* Mining a star can also find a blueprint, but only on worlds with the shooting star ring setting on, and it is off <!--worlds-->on both academy worlds; here the<!--/worlds--><!--one-world-->here: the<!--/one-world--> sprite's 1 in 500 drop is the only source.
 
 == The 2009 article ==
 {{2009 article}}

@@ -533,11 +533,12 @@ class BASession(val wave: Int) {
 
     /**
      * A runner can't step on to a tile a person stands on. Someone else who walks off that tile, or runs over it, opens it
-     * again until whoever still stands there steps off and back on (OSRS wiki, Strategies "Multi-killing"). Barbarians
-     * neither block a runner nor open a tile: they run all over the arena, which would undo a defender's work.
+     * again until whoever still stands there steps off and back on (OSRS wiki, Strategies "Multi-killing"). Of the
+     * barbarians only the defender does: the others neither block a runner nor open a tile, for they run all over the
+     * arena, which would undo a defender's work.
      */
     private fun blockTiles() {
-        val moved = humans.filter { standing[it] != it.location }
+        val moved = members.filter { (p, role) -> (!p.isArtificial || role == Role.DEFENDER) && standing[p] != p.location }.keys
         for (p in moved) { standing[p]?.let { blocking.remove(it) }; blocking.remove(p.walkingQueue.footPrint) }
         for (p in moved) { blocking.add(p.location); standing[p] = p.location }
         for (p in standing.keys.filter { it !in members }) standing.remove(p)?.let { blocking.remove(it) }

@@ -1,10 +1,10 @@
 {{Academy note|Ironman mode as this world's engine runs it. 2009's RuneScape had no ironmen; the modes come from Old School RuneScape, and the rules below are what this game enforces.}}
-An '''ironman''' plays self-sufficient: everything they own, they gathered, made or won themselves. A mode belongs to one character on one [[Worlds|world]], so an ironman on Normal can be an ordinary character on Express.
+An '''ironman''' plays self-sufficient: everything they own, they gathered, made or won themselves.<!--worlds--> A mode belongs to one character on one [[Worlds|world]], so an ironman on Normal can be an ordinary character on Express.<!--/worlds--><!--one-world--> A mode belongs to one character, so your account can have an ironman and ordinary characters side by side.<!--/one-world-->
 
 An ironman's name shows the mode's helm in chat and in the right-click menu: grey for Standard, red for Hardcore, white for Ultimate, and Old School RuneScape's blue-trimmed group helm for Group (see [[Name icons]]).
 
 == Choosing it ==
-A mode is chosen only as Tutorial Island ends, on Express and Normal: before you leave, the Magic Tutor asks whether you would like to be an Iron Man. Pick '''I'd like to be an Iron Man''', then '''Iron Man''', '''Hardcore Iron Man (one life)''', '''Ultimate Iron Man (no bank)''' or '''Group Iron Man (2 to 5 players)''' (see [[#Group Iron Man|Group Iron Man]]), or '''No Iron Man''' to stay an ordinary character; you can change your pick until you leave the island. A warning reminds you that the mode stops all trading and may leave some content, quests among it, out of reach.
+A mode is chosen only as Tutorial Island ends<!--worlds-->, on Express and Normal<!--/worlds-->: before you leave, the Magic Tutor asks whether you would like to be an Iron Man. Pick '''I'd like to be an Iron Man''', then '''Iron Man''', '''Hardcore Iron Man (one life)''', '''Ultimate Iron Man (no bank)''' or '''Group Iron Man (2 to 5 players)''' (see [[#Group Iron Man|Group Iron Man]]), or '''No Iron Man''' to stay an ordinary character; you can change your pick until you leave the island. A warning reminds you that the mode stops all trading and may leave some content, quests among it, out of reach.
 
 Nobody makes an ironman later: Hans, in the [[Lumbridge]] castle courtyard, explains the modes ("About Iron Man mode...") but tells an ordinary character that modes are chosen as you leave Tutorial Island.
 

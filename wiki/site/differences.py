@@ -25,11 +25,11 @@ from __future__ import annotations
 
 import html
 import math
-import os
 import re
 from collections import defaultdict
 
-from render import plain
+from edition import HOLIDAYS, SEASONS
+from render import plain, url
 from world import formula
 
 SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Magic", "Cooking", "Woodcutting", "Fletching",
@@ -57,8 +57,9 @@ SEASON_SOURCE = {**{t: TRADED.format(season="Christmas") for t in ("Partyhats", 
                                                                      "Green partyhat", "Purple partyhat", "White partyhat", "Santa hat")},
                  "Christmas cracker": "this world has none: its partyhats come from training during the Christmas event.",
                  "Easter ring": KEPT.format(season="Easter"), "Bunny ears": KEPT.format(season="Easter"),
-                 "Scythe": KEPT.format(season="Halloween")}
-if os.environ.get("HOLIDAY_SEASONS") == "1":
+                 "Scythe": KEPT.format(season="Halloween"), "Rubber chicken": KEPT.format(season="Easter"),
+                 "Pumpkin": TRADED.format(season="Halloween"), **{t: KEPT.format(season="Christmas") for t in ("Yo-yo", "Snow globe")}}
+if SEASONS:
     SOURCE = SEASON_SOURCE
 BONUS_NAME = {"astab": "Stab attack", "aslash": "Slash attack", "acrush": "Crush attack", "amagic": "Magic attack",
               "arange": "Ranged attack", "dstab": "Stab defence", "dslash": "Slash defence", "dcrush": "Crush defence",
@@ -303,7 +304,7 @@ def note(title: str, wikitext: str, text: str, infobox: dict, kind: str | None, 
         out.append(("random event", "random events are off, so this one never happens."))
     out += farming_lines(title, wikitext, text)
     if title in SOURCE:
-        out.append(("source", html.escape(SOURCE[title])))
+        out.append(("source", html.escape(SOURCE[title]) + (f' See <a href="{url(HOLIDAYS[0])}">{HOLIDAYS[0]}</a>.' if SEASONS else "")))
     if re.search(r"members[- ]only|members' only|only members", wikitext, re.I):
         out.append(("members", "every account here is a member, so what this page limits to members is open to all."))
     of = lambda k: [p for p in things if p["kind"] == k]

@@ -2,7 +2,7 @@
 '''Fishing''' is trained at fishing spots. Each spot offers one or two options (Net, Bait, Lure, Cage, Harpoon), and each option needs its tool in your backpack or on your [[toolbelt]], and sometimes bait that is used up one per catch. Catches are banked, cooked for [[Cooking]] (see [[Cooking training]]) or sold.
 
 == Fastest route ==
-The quickest spot at each level, from the engine's catch chances<ref name="fish">From the engine's fishing code: a try every 5 ticks catches with a chance rising in a straight line from the fish's low chance at level 1 to its high chance at 99, times the world's success dial; a spot's fish are tried in the game's order (trout before salmon, tuna before swordfish). An hour counts tries until a backpack is full (27 fish on Express, the noted extras beside them, one slot less with bait or feathers; one more on Normal), then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank.</ref>.
+The quickest spot at each level, from the engine's catch chances<ref name="fish">From the engine's fishing code: a try every 5 ticks catches with a chance rising in a straight line from the fish's low chance at level 1 to its high chance at 99, times the world's success dial; a spot's fish are tried in the game's order (trout before salmon, tuna before swordfish). An hour counts tries until a backpack is full <!--worlds-->(27 fish on Express, the noted extras beside them, one slot less with bait or feathers; one more on Normal)<!--/worlds--><!--one-world-->(28 fish, one or two fewer with a tool, bait or feathers in it)<!--/one-world-->, then a run to the nearest bank and back at 2 tiles a tick and 2 ticks at the bank.</ref>.
 {| class="wikitable"
 ! Levels !! Spot (walk to the bank) !! Express: XP an hour !! Express: time !! Normal: XP an hour
 |-
@@ -17,7 +17,7 @@ The quickest spot at each level, from the engine's catch chances<ref name="fish"
 | 68–99 || Lobsters at the [[Fishing Guild]] (21 tiles; Fishing 68 for the door) || 3,205,153 || 16 minutes || 31,497
 |}
 * '''Express: 1 to 99 in about 19 minutes.''' Lobsters beat sharks here: with the success dial a lobster pot lands on 74% of tries at 40 and 93% at 70, a harpoon on sharks only 45% to 48% (2,119,746 an hour at 99 at the Guild).
-* '''Without bank trips''', on a [[Skilling master]] task with the [[Skilling master's satchel]], or dropping what you catch, [[raw monkfish|monkfish]] (62, after [[Swan Song]]; Arnold Lydspor banks at the Piscatoris colony) are the best: every try lands from 62 on Express, 5,400,000 an hour, against lobsters' 3,783,237 at 70 and [[raw karambwan|karambwan]]'s 4,725,000 from 65. On Normal the same order holds: monkfish 47,839 an hour at 62, karambwan 69,855 at 65 (a karambwan vessel and raw karambwanji for bait).
+* '''Without bank trips''', on a [[Skilling master]] task with the [[Skilling master's satchel]], or dropping what you catch, [[raw monkfish|monkfish]] (62, after [[Swan Song]]; Arnold Lydspor banks at the Piscatoris colony) are the best: <!--worlds-->every try lands from 62 on Express, 5,400,000 an hour, against lobsters' 3,783,237 at 70 and [[raw karambwan|karambwan]]'s 4,725,000 from 65. On Normal the same order holds: <!--/worlds-->monkfish 47,839 an hour at 62, <!--worlds-->karambwan<!--/worlds--><!--one-world-->[[raw karambwan|karambwan]]<!--/one-world--> 69,855 at 65 (a karambwan vessel and raw karambwanji for bait).
 * '''Cheapest''': nets, pots and harpoons cost nothing to use; bait and feathers are used up one a catch.
 
 == How fishing works here ==

@@ -33,7 +33,7 @@ From [[Edgeville]] bank.
 # Bank at Edgeville bank (3094, 3491).
 # Walk to the Wilderness Ditch at 3082, 3520.
 # Wilderness Ditch: option '''Cross''' (you land on 3082, 3523).
-# Walk north-east to the gate at 3225, 3903 (380 tiles; use travel_to).
+# Walk north-east to the gate at 3225, 3903 (380 tiles<!--ai-->; use travel_to<!--/ai-->).
 # Gate at 3225, 3903: option '''Open''', then stand on 3225, 3904.
 # Walk to 3263, 3925. It spawns at 3263, 3932, east of Rogues' Castle, and wanders around it.
 

@@ -1,0 +1,119 @@
+{{Academy note|The three yearly holidays as this world runs them, from its own code: when each is on, its rare drops and their odds, and everything there is to earn.}}
+Three times a year the whole world holds a '''holiday event''': [[Easter event|Easter]] in April, [[Halloween event|Halloween]] in October and November, and [[Christmas event|Christmas]] in December. Each one brings rare drops that exist at no other time and from no other place, a set of holiday items from [[Diango]] for everyone who plays during it, and something of its own: an egg hunt, spooky visitors, or presents.
+
+There is nothing to switch on and nothing to start. Each event begins and ends by itself on the same dates every year.
+
+== The events ==
+{| class="wikitable"
+! Event !! First day !! Last day !! Rare drops !! What else happens
+|-
+| '''[[Easter event|Easter]]''' || 1 April || 30 April || [[Easter ring]], [[rubber chicken]], [[bunny ears]] || the egg hunt
+|-
+| '''[[Halloween event|Halloween]]''' || 17 October || 7 November || [[Pumpkin]], [[Red h'ween mask|red]], [[Blue h'ween mask|blue]] and [[Green h'ween mask|green h'ween mask]], [[scythe]] || spooky visitors
+|-
+| '''[[Christmas event|Christmas]]''' || 1 December || 31 December || [[Santa hat]], [[Partyhats|six partyhats]], [[yo-yo]], [[snow globe]] || presents from training, festive visitors
+|}
+* The days turn at midnight, US Eastern time (Detroit).
+* '''How to tell one is on:''' the login screen is dressed for it, a line in your chatbox at login names the event and its last day, and the website's front page shows it with its rares.
+* Every event is for all players, with no quest or level needed. You only have to be past [[Tutorial Island]].
+
+== The rares ==
+While an event is on, '''training any skill can find one of its rares'''.
+* The first experience you gain in each minute makes one roll. A minute here is 100 [[Game tick|game ticks]].
+* The skill, your level and the amount of experience make no difference: one log burnt and one boss killed are the same roll. So the way to more rolls is more minutes with some experience in them, and nothing is gained by training faster.
+* Logging out and in again in the same minute does not roll twice.
+* The rares drop in every place that gives experience, [[Dungeoneering]] and the [[Minigames|minigames]] included.
+{| class="wikitable sortable"
+! Rare !! Event !! Chance a minute !! Tradeable !! Lost one
+|-
+| [[Pumpkin]] || Halloween || 1/100,000 || yes || gone
+|-
+| [[Red h'ween mask]] || Halloween || 1/266,667 || yes || gone
+|-
+| [[Blue h'ween mask]] || Halloween || 1/266,667 || yes || gone
+|-
+| [[Green h'ween mask]] || Halloween || 1/266,667 || yes || gone
+|-
+| [[Scythe]] || Halloween || 1/266,667 || no || free from Diango
+|-
+| [[Santa hat]] || Christmas || 1/200,001 || yes || gone
+|-
+| [[Red partyhat]] || Christmas || 1/1,000,005 || yes || gone
+|-
+| [[Yellow partyhat]] || Christmas || 1/1,000,005 || yes || gone
+|-
+| [[Blue partyhat]] || Christmas || 1/1,000,005 || yes || gone
+|-
+| [[Green partyhat]] || Christmas || 1/1,000,005 || yes || gone
+|-
+| [[Purple partyhat]] || Christmas || 1/1,000,005 || yes || gone
+|-
+| [[White partyhat]] || Christmas || 1/1,000,005 || yes || gone
+|-
+| [[Yo-yo]] || Christmas || 1/500,003 || no || free from Diango
+|-
+| [[Snow globe]] || Christmas || 1/500,003 || no || free from Diango
+|-
+| [[Easter ring]] || Easter || 1/183,332 || no || free from Diango
+|-
+| [[Rubber chicken]] || Easter || 1/183,332 || no || free from Diango
+|-
+| [[Bunny ears]] || Easter || 1/549,997 || no || free from Diango
+|}
+Any rare at all is 1/40,000 a minute at Halloween, 1/66,667 at Christmas and 1/78,571 at Easter.
+
+=== When you find one ===
+* Your chatbox says so ("A very rare Halloween drop: you found a Pumpkin!") and the whole world gets the news.
+* It goes in your backpack. With no room there it goes to your bank, and with no room in either it lands on the floor at your feet: pick it up. In [[Daemonheim]], in a minigame and in other places that take your backpack from you, it goes straight to the bank.
+* It is added to the Holiday page of your [[Collection log]].
+
+=== Nothing else gives them ===
+With the events running, every other source is closed: [[Treasure Trails|clue scrolls]] have no discontinued rares, there are no [[Christmas cracker]]s, no shop sells a rare, and Christmas presents never hold one. Bots never find, wear, buy or sell them, so every rare in the world was found by a player.
+
+=== Trading them ===
+The tradeable rares can be traded, or sold to other players on the [[Grand Exchange]]. The exchange's own bots neither buy nor sell them, and general stores refuse them. Their guide prices started here and move with the trades players make:
+{| class="wikitable sortable"
+! Rare !! Starting guide price
+|-
+| [[Pumpkin]] || 25,000,000
+|-
+| [[Santa hat]] || 50,000,000
+|-
+| [[Red h'ween mask|Red]], [[Blue h'ween mask|blue]] or [[Green h'ween mask|green h'ween mask]] || 75,000,000
+|-
+| [[Red partyhat|Red]], [[Yellow partyhat|yellow]], [[Green partyhat|green]] or [[Purple partyhat|purple partyhat]] || 250,000,000
+|-
+| [[White partyhat]] || 375,000,000
+|-
+| [[Blue partyhat]] || 500,000,000
+|}
+A tradeable rare you lose is gone for good, so keep it in the [[Bank]].
+
+== Holiday items from Diango ==
+Everyone who takes part in an event is given its set of holiday items, for good. Logging in while the event is on is enough, and your chatbox says "You can now claim the Halloween holiday items from Diango in Draynor Village!" (or Christmas, or Easter).
+
+To collect them, talk to '''[[Diango]]''' in [[Draynor Village]] and say '''I'd like to check holiday items please!''' He lists every item that is yours and not in your hands. Take what you like: they are free, he keeps the rest, and he gives back any you lose, at any time of year.
+{| class="wikitable"
+! Event !! Items
+|-
+| [[Halloween event#Diango's Halloween items|Halloween]] || zombie head, jack lantern mask, skeleton outfit, grim reaper hood, warlock outfit
+|-
+| [[Christmas event#Diango's Christmas items|Christmas]] || reindeer hat, wintumber tree, hats and scarves, Santa costume, ice amulet, marionettes
+|-
+| [[Easter event#Diango's Easter items|Easter]] || chicken outfit, chocatrice cape
+|}
+The sets cannot be traded or sold. They come with emotes and music too: see [[Holiday emotes]].
+
+== Thanksgiving ==
+From 20 to 30 November, Diango teaches the '''Give Thanks''' emote to anyone who asks to check their holiday items. It is an emote only: there are no rares and no visitors.
+
+== Getting the most from an event ==
+* '''Log in at least once''' during each event, for its Diango set.
+* '''Keep some experience coming in every minute.''' Slow, steady training that you can leave running rolls as often as the fastest method in the game.
+* '''At Christmas''', aim for 20 experience in each minute, which is what counts towards [[Christmas event#Presents|presents]].
+* '''At Easter''', every 10 ticks of training can also bring an egg, so the egg hunt comes to you: see [[Easter event#The egg hunt|the egg hunt]].
+
+== The original events ==
+RuneScape's own holiday events, up to 2008, have their 2009 articles here as history: they are listed on the page of each event. Their quests and cutscenes are not in this world, but most of their rewards are, in Diango's sets and on the rare tables above.
+
+[[Category:Academy pages]] [[Category:Holiday items]] [[Category:Holiday Events]]

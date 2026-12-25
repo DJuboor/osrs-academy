@@ -34,6 +34,7 @@ import combat_money
 import differences
 import doku
 import earning
+import edition
 import gear
 import guides
 import money
@@ -486,11 +487,14 @@ def main_page(guide_of: dict, academy: dict, articles: int, things: int, have) -
 
     guides = sorted(t for t, _ in guide_of.values())
     training_pages = sorted(t for t in academy if t.endswith(" training") and not academy[t].lstrip().upper().startswith("#REDIRECT"))
+    holidays = [card("Holiday events", "<p>Three yearly events, each with its own rare drops: Halloween (17 October to 7 November), Christmas "
+                     "(December) and Easter (April).</p>" + links(edition.HOLIDAYS))] if edition.SEASONS else []
     cards = [
-        card("Start here", "<p>What this world is like and what to do first: experience comes " + formula("xp_multiplier") + " times as fast as in 2009 RuneScape, "
+        *holidays,
+        card("Start here", "<p>What this world is like and what to do first: experience comes " + ("as fast" if edition.ONE_WORLD else formula("xp_multiplier") + " times as fast") + " as in 2009 RuneScape, "
              "while quest rewards and lamps pay " + formula("quest_xp_paid") + ".</p>"
-             + links(["New player guide", "Optimal quest guide", "Beginner money making guide", "Money making guide", "Grand Exchange",
-                      "Jobs", "Bank", "Game client", "Playing from another computer", "Achievement Diary", "Collection log", "Player-owned house", "Random events",
+             + links(["New player guide", *([f"Playing {edition.NAME or edition.OWN_NAME}"] if edition.ONE_WORLD else []), "Optimal quest guide", "Beginner money making guide", "Money making guide", "Grand Exchange",
+                      "Jobs", "Bank", "Game client", *([] if edition.ONE_WORLD else ["Playing from another computer"]), "Achievement Diary", "Collection log", "Player-owned house", "Random events",
                       "Later content", "Worlds", "Group Finder", "Connect your AI", "Rules"])),
         card("Masters and rewards", "<p>Tasks from the Slayer and Skilling masters, and what their points buy.</p>"
              + links(["Slayer training", "Slayer rewards", "Superior slayer monster", "Skilling master", "Rich pickings", "Toolbelt",
@@ -566,7 +570,7 @@ def main() -> None:
     meta, snap = load_snapshot(args.snapshot)
     academy = load_academy_pages(args.pages) if args.pages.exists() else {}
     ai_play = os.environ.get("AI_PLAY") != "0"  # "0": a server without AI play (deploy/config.py wiki_args)
-    academy = {t: ai_spans(s, ai_play) for t, s in academy.items()}
+    academy = {t: ai_spans(s, ai_play) for t, s in edition.pages(academy).items()}  # this server's edition of them
     if not ai_play:
         academy = without_ai_play(academy)
     facts = json.loads(args.facts.read_text())
@@ -754,7 +758,7 @@ def main() -> None:
             errors = guides.check(g, slugs, places, item_ids)
             if errors:
                 raise SystemExit(f"wiki: guide on {t}: " + "; ".join(errors))
-            guide_of[g["quest"]] = (t, g)
+            guide_of[g["quest"]] = (t, g if ai_play else guides.without_tools(g))
     # the names agents ask a quest by: "<quest> quest" is the quest's page, "<quest> guide" (quest guide, quick guide,
     # walkthrough) its step guide where it has one
     for q, qt in quest_pages.items():
@@ -779,12 +783,13 @@ def main() -> None:
             r.html = re.sub(r"<p>\s*" + re.escape(guides.MARK) + r"\s*</p>|" + re.escape(guides.MARK),
                             lambda _: guides.render_html(g, title_of, lambda n: icon_ids.get(norm(n)), ai_play=ai_play), r.html)
             if t.removesuffix("/Quick guide") not in verified:
-                r.html = ('<div class="messagebox"><b>Unverified: this guide has not yet been walked end to end by the '
-                          'model-free harness, so a step may be wrong.</b></div>') + r.html
+                by = " by the model-free harness" if ai_play else ""
+                r.html = (f'<div class="messagebox"><b>Unverified: this guide has not yet been walked end to end{by}, '
+                          'so a step may be wrong.</b></div>') + r.html
         for q, (gt, g) in guide_of.items():
             if quest_pages.get(q) == t:
                 r.html = (f'<div class="messagebox"><b>This world has a step guide for this quest: <a href="{url(gt)}">{html.escape(gt)}</a>.</b>'
-                          f'<small>Agents: quest_helper gives your exact next step from this guide. Where the text below disagrees with it, the guide is right: it was walked here.</small></div>') + r.html
+                          f'<small>{"Agents: quest_helper gives your exact next step from this guide. " if ai_play else ""}Where the text below disagrees with it, the guide is right: it was walked here.</small></div>') + r.html
         boxes, agent_facts = [], []
         things = page_things(t, by_title.get(t, []))
         # variants of one thing (goblins of nine levels) share one box and one section: the most placed one speaks for them
@@ -899,7 +904,8 @@ def main() -> None:
     kinds = Counter(k for d in notes.values() for k in dict.fromkeys(k for k, _ in d))
     log.info("%d 2009 articles carry an In this world note: %s", len(notes), dict(kinds.most_common()))
     (args.out.parent / "world_notes.json").write_text(json.dumps(notes, indent=0, ensure_ascii=False))
-    db.executemany("insert into meta values (?,?)", [("snapshot", json.dumps(meta)), ("pages", str(n)), ("academy_pages", str(len(academy)))])
+    db.executemany("insert into meta values (?,?)", [("snapshot", json.dumps(meta)), ("pages", str(n)), ("academy_pages", str(len(academy))),
+                                                     ("holidays", json.dumps(edition.HOLIDAYS if edition.SEASONS else []))])
     db.commit()
     db.close()
     tmp.replace(args.out)

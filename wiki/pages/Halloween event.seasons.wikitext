@@ -1,0 +1,88 @@
+{{Academy note|The yearly Halloween event as this world runs it, from its own code. It replaces the 2009 wiki's list of old events, which is at the bottom of the page.}}
+The '''Halloween event''' runs every year from '''17 October to 7 November'''. Pumpkins, h'ween masks and the scythe can be found by training any skill, spooky visitors turn up while you play, and [[Diango]] has a set of Halloween items for everyone who logs in.
+
+Other events: [[Holiday Events]] · [[Halloween event|Halloween]] · [[Christmas event|Christmas]] · [[Easter event|Easter]]
+
+== At a glance ==
+{| class="wikitable"
+! What !! Here
+|-
+| Dates || 17 October to 7 November, every year (midnight, US Eastern time)
+|-
+| Needs || nothing: any player past [[Tutorial Island]]
+|-
+| Login message || "A chill goes down your spine... The Halloween event is on until Nov 7!"
+|-
+| Rares || [[Pumpkin]], [[Red h'ween mask|red]], [[Blue h'ween mask|blue]] and [[Green h'ween mask|green h'ween masks]], [[Scythe]]
+|-
+| Free items || zombie head, jack lantern mask, skeleton outfit, grim reaper hood, warlock outfit
+|-
+| Emotes || Scared, Zombie Hand, Trick
+|}
+
+== Halloween rares ==
+The first experience you gain in each minute, in any skill, has a 1 in 40,000 chance of a Halloween rare.
+{| class="wikitable sortable"
+! Rare !! Share !! Chance a minute !! Tradeable !! Notes
+|-
+| [[Pumpkin]] || 40% || 1/100,000 || yes || eating it uses it up
+|-
+| [[Red h'ween mask]] || 15% || 1/266,667 || yes || worn on the head
+|-
+| [[Blue h'ween mask]] || 15% || 1/266,667 || yes || worn on the head
+|-
+| [[Green h'ween mask]] || 15% || 1/266,667 || yes || worn on the head
+|-
+| [[Scythe]] || 15% || 1/266,667 || no || Diango gives a lost one back free
+|}
+How the roll works, where a rare goes when you find one, and what they trade for are the same for all three holidays: see [[Holiday Events#The rares|the rares on Holiday Events]].
+
+== Spooky visitors ==
+While you play, a visitor finds you every 30 to 90 minutes. It is yours alone to deal with, and most leave by themselves. You can carry on with what you are doing.
+{| class="wikitable"
+! Visitor !! What it does
+|-
+| Black cat || Hisses, and scratches for 1 damage.
+|-
+| Spider || Scuttles up to you. You stamp on it.
+|-
+| Ghost || Follows you about and tries to scare you.
+|-
+| Zombie || Half the time it bites for 2 damage and turns you into a zombie for a minute.
+|-
+| Vampire || Half the time it bites for 2 damage and turns you into one of its own for a minute.
+|-
+| Witch || Casts one of five spells: three turn you into another creature for a minute, one explodes for 2 damage, and one makes you dance.
+|-
+| Death || The Grim Reaper himself has a word with you, and leaves.
+|}
+* '''They can't kill you.''' With fewer than 5 hitpoints left, their hits do 0.
+* A changed shape is only for show, and wears off by itself.
+* '''Where they don't come:''' to a player in combat, with the bank open, in a minigame or its lobby, in Dungeoneering, or in a quest's own places. A visitor that is with you leaves when you go into one.
+* They give no items. The rares above come from training, not from visitors.
+
+== Diango's Halloween items ==
+Log in at least once during the event and these are yours for good. Talk to [[Diango]] in [[Draynor Village]] and say '''I'd like to check holiday items please!''' to collect them at any time of year.
+{| class="wikitable"
+! Item !! First seen !! Comes with
+|-
+| Zombie head || Halloween 2005 || the Scared emote. Hold it and choose Talk-at or Display
+|-
+| Jack lantern mask || Halloween 2006 ||
+|-
+| Skeleton mask, shirt, leggings, gloves and boots || Halloween 2006 || 
+|-
+| Grim reaper hood || Halloween 2007 || the Zombie Hand emote
+|-
+| Warlock top, legs and cloak || Halloween 2008 || the Trick emote
+|}
+None can be traded or sold, and Diango gives back any you lose. The witch outfit, the other half of 2008's, is not given out.
+
+== What isn't here ==
+* '''Trick or treating''': no one in the world hands out Halloween candy.
+* '''The old event quests''', such as helping Grim in his house, are not in this world. Their rewards are in Diango's set.
+
+== The original Hallowe'en events ==
+The 2009 wiki's articles on RuneScape's own events, kept as history: [[2001 Hallowe'en event|2001]], [[2002 Hallowe'en event|2002]], [[2003 Hallowe'en event|2003]], [[2005 Hallowe'en event|2005]], [[2006 Hallowe'en event|2006]], [[2007 Hallowe'en event|2007]] and [[2008 Hallowe'en event|2008]]. There was none in 2004.
+
+[[Category:Academy pages]] [[Category:Holiday Events]]

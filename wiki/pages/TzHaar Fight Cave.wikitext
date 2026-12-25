@@ -12,7 +12,7 @@ The '''TzHaar Fight Cave''' is a solo combat minigame under [[TzHaar City]]. You
 # Leaving through the cave exit, dying or winning puts you back outside at 2438, 5169.
 
 == How it works ==
-* '''The first wave.''' On Express a run starts at wave 31, the first with a Ket-Zek, and TzHaar-Mej-Jal tells you so ("Here the fight starts at wave 31 of 63."); on Normal it starts at wave 1. The Fire cape and the Tokkul are counted by the wave you reach, as for a full run.
+* '''The first wave.''' <!--worlds-->On Express a run starts at wave 31, the first with a Ket-Zek, and TzHaar-Mej-Jal tells you so ("Here the fight starts at wave 31 of 63."); on Normal it starts at wave 1.<!--/worlds--><!--one-world-->A run starts at wave 1 of 63.<!--/one-world--> The Fire cape and the Tokkul are counted by the wave you reach<!--worlds-->, as for a full run<!--/worlds-->.
 * After you enter, the first wave appears 16 ticks later; each later wave appears 9 ticks after the last monster of the previous one dies.
 * Every monster is aggressive toward you and only you; the cave is multi-combat.
 * '''Logging out''': the first logout request is held until the current wave ends, then the game pauses and you are logged out. If you log out sooner, you repeat the wave when you return.

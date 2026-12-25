@@ -11,7 +11,7 @@ The '''collection log''' opens from the Collections Logged box on the [[Quest]] 
 * '''Bosses:''' [[Barrows]] chests, [[Chaos Elemental]], Commander Zilyana, [[Corporeal Beast]], [[Dagannoth Kings]], [[TzHaar Fight Cave|The Fight Caves]], General Graardor, [[Giant mole|Giant Mole]], K'ril Tsutsaroth, [[Kalphite Queen]], [[King Black Dragon]], Kree'arra, [[Nex]], Phoenix, [[Tormented Demon|Tormented Demons]], [[Zulrah]].
 * '''Clues:''' easy, medium and hard [[Treasure Trails]], and the rewards they share.
 * '''Minigames:''' [[Barbarian Assault]], [[Castle Wars]] (with the [[Castle Wars halos|halos]]), [[Fist of Guthix]], [[Mage Training Arena|Magic Training Arena]], [[Pest Control]], Pyramid Plunder, [[Stealing Creation]].
-* '''Other:''' Skilling (the [[Skilling master]]'s rewards; skilling tasks completed), Slayer (the [[Imbued heart]], [[Eternal gem]] and the slayer monsters' uniques, the [[strykewyrms]]' included; tasks completed), Holiday (the holiday items), [[Warriors' Guild]] (bronze to [[Avernic defender|avernic]] defenders).
+* '''Other:''' Skilling (the [[Skilling master]]'s rewards; skilling tasks completed), Slayer (the [[Imbued heart]], [[Eternal gem]] and the slayer monsters' uniques, the [[strykewyrms]]' included; tasks completed), Holiday (the holiday items<!--seasons-->, and every rare of the three [[Holiday Events]]<!--/seasons-->), [[Warriors' Guild]] (bronze to [[Avernic defender|avernic]] defenders).
 
 An item counts each time it is handed to you from its source: a drop to the killer, a chest or casket opened, a reward bought. An item listed in more than one category shares one count.
 

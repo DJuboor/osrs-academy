@@ -78,7 +78,8 @@ The '''Questing cape''' is the quest point cape in teal, with its hood, and play
 
 Bought on another world, a reward goes in your backpack. Bought on the Quest world, it is recorded, and your character on another world receives it at its next login there (or when you open Diango's window). Either way it counts as earned: [[Diango]] in Draynor Village gives back a lost one free, once each time it is lost. Nothing here can be traded, sold or alched, so an earned item leaves you only by being destroyed or lost; one you dropped (or died with) comes back from him only once it has gone from the floor. He no longer sells holiday items for coins.
 
-The discontinued rares (partyhats, h'ween masks, the Christmas cracker and the santa hat) are not sold here: a hard [[Treasure Trails|clue scroll]]'s rare reward sometimes gives one instead, and they trade between players as in 2009. Diango keeps none of them.
+<!--no-seasons-->The discontinued rares (partyhats, h'ween masks, the Christmas cracker and the santa hat) are not sold here: a hard [[Treasure Trails|clue scroll]]'s rare reward sometimes gives one instead, and they trade between players as in 2009. Diango keeps none of them.<!--/no-seasons-->
+<!--seasons-->The holiday rares (partyhats, h'ween masks, the Santa hat and the rest) are not sold here, and no clue scroll gives one: they come only from training during their holiday. See [[Holiday Events]].<!--/seasons-->
 
 == Bug reports ==
 A bug report filed on the Quest world carries your run: the quest, kit, time and the guide step you were on, so a problem with a run or its guide can be found.

@@ -26,9 +26,9 @@
 Some tasks have their own kill range. Always take tasks from the highest master you can use: the points per task grow much faster than the task length.
 
 == Fastest route ==
-A kill on task pays Slayer experience equal to the monster's hitpoints at the world's rate, so 99 is a fixed amount of task monsters' hitpoints: 39,938 on Express, 13,034,431 on Normal<ref>Experience from 1 to 99 on each world's curve over the world's rate (25 on Express, 1 on Normal). Points per task are this world's: Turael 6 and Duradel 15 times the points dial (40 on Express); task sizes 2009's times the size dial (0.153 on Express), never under 5.</ref>.
+A kill on task pays Slayer experience equal to the monster's hitpoints at the world's rate, so 99 is a fixed amount of task monsters' hitpoints: <!--worlds-->39,938 on Express, 13,034,431 on Normal<!--/worlds--><!--one-world-->13,034,431<!--/one-world--><ref>Experience from 1 to 99 on each world's curve over the world's rate (25 on Express, 1 on Normal).<!--worlds--> Points per task are this world's: Turael 6 and Duradel 15 times the points dial (40 on Express); task sizes 2009's times the size dial (0.153 on Express), never under 5.<!--/worlds--></ref>.
 * '''Points on Express: Turael.''' Turael pays 240 points for a task of 5 to 8 kills, about 30 to 48 points a kill; Duradel pays 600 for 20 to 31, about 19 to 30 a kill. For the containers, the Toolbelt and Bigger and badder, spam Turael's tasks (every 10th in a row pays 1,200) and cancel a slow one for 30 points.
-* '''Experience: the strongest master you can use.''' Duradel's monsters have the most hitpoints a kill, and a [[Superior slayer monster|superior]] pays ten times its hitpoints; on Express, once you have Bigger and badder, every task whose monster has a superior brings at least one.
+* '''Experience: the strongest master you can use.''' Duradel's monsters have the most hitpoints a kill, and a [[Superior slayer monster|superior]] pays ten times its hitpoints<!--worlds-->; on Express, once you have Bigger and badder, every task whose monster has a superior brings at least one<!--/worlds-->.
 * '''Normal''': points follow 2009's table (Turael and your first four tasks pay none), so start with Mazchna or Vannaka as soon as your combat allows.
 
 == Quests that unlock things for this skill ==
@@ -38,7 +38,7 @@ A kill on task pays Slayer experience equal to the monster's hitpoints at the wo
 * Wearing a [[Slayer helmet]] needs [[Smoking Kills]]. This world doesn't have the quest, so it counts as done once you meet its own requirements: [[The Restless Ghost]], [[Gertrude's Cat]], Crafting 25 and Slayer 35.
 
 == What to buy first ==
-Prices are in the [[Slayer rewards]] window. Unlocks cost the same on every world; cancel, block and the ring follow the points dial. Here a Duradel task pays {{World|master_points|5}} points.
+Prices are in the [[Slayer rewards]] window.<!--worlds--> Unlocks cost the same on every world; cancel, block and the ring follow the points dial.<!--/worlds--> Here a Duradel task pays {{World|master_points|5}} points.
 # '''Bigger and badder''' (150) as soon as you are on tasks that have a superior (crawling hands, cave crawlers, banshees and up; see [[Superior slayer monster]]). Each superior pays a task's worth of points and ten times its hitpoints in experience, and it is the only source of the [[Imbued heart]] and the [[Eternal gem]].
 # '''The container you'll use most''': the [[Bonecrusher]] (600) if you train Prayer, the [[Herb sack]] (600) for Herblore drops, the [[Rune pouch]] (600) if you fight with Magic. Upgrades cost 200-500 each. The [[Toolbelt]] (400) and the Slayer belt (300) take tools off your backpack.
 # '''Malevolent masquerade''' (400) once you have Crafting 55 and the parts: the [[Slayer helmet]] is the black mask's bonus and all the protective gear in one slot. Then set a [[Ring of slaying]] in it ({{World|point_price|75}} points a ring) for the [[Slayer helmet (ring)]].

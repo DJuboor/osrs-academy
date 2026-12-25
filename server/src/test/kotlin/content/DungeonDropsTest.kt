@@ -68,7 +68,7 @@ class DungeonDropsTest {
                 else if (line.amount == "1") assertTrue(got.all { it == 1 }, "$name $level: $line")
             }
         }
-        for (name in listOf("Forgotten warrior", "Forgotten ranger", "Forgotten mage", "Icefiend", "Animated pickaxe", "Soulgazer", "Crawling hand", "Mysterious shade"))
+        for (name in listOf("Forgotten warrior", "Forgotten ranger", "Forgotten mage", "Icefiend", "Animated pickaxe", "Soulgazer", "Crawling hand", "Mysterious shade", "Iron dragon"))
             for (level in listOf(12, 90, 140)) check(name, level, DungeonDrops.rolls(name, level)) { DungeonDrops.roll(name, level, rnd) }
         for (name in listOf("Rammernaut", "Sagittare", "Unholy cursebearer"))
             for (level in listOf(12, 150)) check(name, level, DungeonDrops.bossRolls(name, level)) { DungeonDrops.boss(name, level, rnd) }

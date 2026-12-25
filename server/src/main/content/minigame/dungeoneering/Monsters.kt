@@ -38,7 +38,18 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     // the back of the portal and hides the boss.
     override fun face(entity: Entity?): Boolean = if (fight is Stomp && entity != null) false else super.face(entity)
 
-    override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: super.getSwingHandler(swing)
+    override fun getSwingHandler(swing: Boolean): CombatSwingHandler = fight?.handler ?: dragon(swing) ?: super.getSwingHandler(swing)
+
+    private val isDragon: Boolean get() = DungeonDragons.isDragon(name)
+    private var reach: CombatSwingHandler? = null
+    /** A dragon's swings (DungeonDragons), new for each [swing]; one kept to be asked, every tick, what it reaches. */
+    private fun dragon(swing: Boolean): CombatSwingHandler? = when {
+        !isDragon -> null
+        swing -> DungeonDragons.handler(name)
+        else -> reach ?: DungeonDragons.handler(name).also { reach = it }
+    }
+    // as the surface's dragons: no dragon burns
+    override fun getDragonfireProtection(fire: Boolean): Int = if (isDragon) 0x2 or 0x4 or 0x8 else super.getDragonfireProtection(fire)
     override fun getAudio(index: Int): core.game.node.entity.player.link.audio.Audio? =
         if (MonsterSounds.voiced(when (index) { 0 -> properties.attackAnimation; 1 -> properties.defenceAnimation; else -> properties.deathAnimation })) null
         else MonsterSounds.audio(name, index) ?: super.getAudio(index)
@@ -50,6 +61,8 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     override fun initConfig() {
         super.initConfig()
         Monsters.attackTicks(name)?.let { properties.attackSpeed = it }
+        // a dragon casts at its Attack level (npc_configs), but its hide stops magic no better than before it cast (ours: no page tells)
+        if (isDragon) setAttribute("academy:magic_defence_level", 1)
     }
 
     /**

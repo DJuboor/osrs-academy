@@ -19,7 +19,7 @@ Every 10th task in a row pays the 10th-task amount instead, and every 50th the 5
 |}
 * A [[Superior slayer monster]] kill pays one task's points from your master, as in the first column.
 * You can hold at most 64,000 points.
-* The points are spent in the [[Slayer rewards]] window. Unlocks cost the same on every world; what is paid for per use (cancelling or blocking a task, a ring of slaying, runes and ammunition, Slayer XP) costs more where tasks pay more, so it costs as many tasks everywhere.
+* The points are spent in the [[Slayer rewards]] window.<!--worlds--> Unlocks cost the same on every world; what is paid for per use (cancelling or blocking a task, a ring of slaying, runes and ammunition, Slayer XP) costs more where tasks pay more, so it costs as many tasks everywhere.<!--/worlds-->
 See [[Slayer training]] for the masters and what to buy first.}}
 {{2009 article}}
 
