@@ -1,0 +1,113 @@
+'''Runecrafting''' is the skill of turning essence into [[runes]] for [[Magic]]. You need [[Rune Mysteries]] before any altar will let you in. To level it, follow [[Runecrafting training]].
+
+== How it works ==
+* '''Get essence''': mine it, or buy it at the [[Grand Exchange]] ({{Price|bot sells|Pure essence}} coins each from the bots). Air, mind, water, earth, fire and body runes take either kind. Every other rune needs [[pure essence]].
+* '''Enter the ruins''' with the altar's [[talisman]], or its [[tiara]] worn.
+* '''Click the altar''': your whole backpack of essence becomes runes at once. It never fails.
+* '''Experience is paid for each essence.''' At higher levels one essence gives more runes, but no more experience.
+
+== Runes ==
+{| class="wikitable"
+! Rune !! Level !! XP per essence here !! Essence !! More per essence at !! Value
+|-
+| [[Air rune|Air]] || 1 || {{XP here|5}} || either || 11, 22, 33, 44, 55, 66, 77, 88, 99 || 17
+|-
+| [[Mind rune|Mind]] || 2 || {{XP here|5.5}} || either || 14, 28, 42, 56, 70, 84, 98 || 17
+|-
+| [[Water rune|Water]] || 5 || {{XP here|6}} || either || 19, 38, 57, 76, 95 || 17
+|-
+| [[Earth rune|Earth]] || 9 || {{XP here|6.5}} || either || 26, 52, 78 || 17
+|-
+| [[Fire rune|Fire]] || 14 || {{XP here|7}} || either || 35, 70 || 17
+|-
+| [[Body rune|Body]] || 20 || {{XP here|7.5}} || either || 46, 92 || 16
+|-
+| [[Cosmic rune|Cosmic]] || 27 || {{XP here|8}} || pure || 59 || 232
+|-
+| [[Chaos rune|Chaos]] || 35 || {{XP here|8.5}} || pure || 74 || 140
+|-
+| [[Astral rune|Astral]] || 40 || {{XP here|8.7}} || pure || 82 || 220
+|-
+| [[Nature rune|Nature]] || 44 || {{XP here|9}} || pure || 91 || 372
+|-
+| [[Law rune|Law]] || 54 || {{XP here|9.5}} || pure || never || 378
+|-
+| [[Death rune|Death]] || 65 || {{XP here|10}} || pure || never || 310
+|-
+| [[Blood rune|Blood]] || 77 || {{XP here|10.5}} || pure || never || 550
+|}
+
+== The Ourania altar ==
+This altar needs no level or talisman. Each pure essence becomes one random rune and pays '''double''' its experience, so it is the best training at every level.
+{| class="wikitable"
+! Your level !! Average XP an essence !! Most likely runes
+|-
+| 1-9 || {{XP here|11}} || air, mind
+|-
+| 10-29 || {{XP here|12.4}} to {{XP here|13.3}} || earth and water, then body and fire
+|-
+| 30-49 || {{XP here|14.4}} to {{XP here|15.2}} || cosmic, chaos
+|-
+| 50-69 || {{XP here|15.9}} to {{XP here|16}} || nature, astral
+|-
+| 70-89 || {{XP here|17.2}} to {{XP here|17.4}} || law, death, nature
+|-
+| 90-99 || {{XP here|18}} || death, law, nature, blood
+|}
+The way in is a ladder west of Ardougne, then a cave of aggressive [[Zamorak mage]]s (level 84). [[Eniola]], at the foot of the ladder, banks for you for 20 runes a visit.
+
+== Essence pouches ==
+Pouches carry extra essence. The [[Abyss]]'s creatures drop them, and the first is a gift from the [[Mage of Zamorak]].
+{| class="wikitable"
+! Pouch !! Level !! Holds here
+|-
+| Small || 1 || {{World|pouch_size|3}}
+|-
+| Medium || 25 || {{World|pouch_size|6}}
+|-
+| Large || 50 || {{World|pouch_size|9}}
+|-
+| Giant || 75 || {{World|pouch_size|12}}
+|-
+| Ultra || 75 || ⟦when ultra_pouch⟧10,000⟦else⟧not on this world⟦end⟧
+|}
+* All but the small one wear out with use. The ultra pouch doesn't.
+* The '''ultra pouch''' drops in the Abyss once a giant pouch has dropped for you. It takes noted essence, and Fill at a bank takes essence straight from the bank. It crumbles if you die.
+
+== The Abyss ==
+⟦when skip_errands⟧The [[Mage of Zamorak]], in the Wilderness north of Edgeville, teleports you to the [[Abyss]], which opens onto the altars. The miniquest counts as done on this world.⟦else⟧Do the [[Mage of Zamorak]]'s miniquest: meet the mage in the Wilderness north of Edgeville, then in Varrock's [[Chaos Temple]], and teleport to the essence mine from three different wizards with the orb you're given. It pays {{Quest XP here|1000}} and a small pouch. After that the mage teleports you to the [[Abyss]], which opens onto the altars.⟦end⟧ The trip drains your prayer and skulls you, so carry only what you'd lose.
+
+== Combination runes ==
+One of these counts as either of its elements, or both at once. Carry pure essence, the other element's runes and its talisman, and use the talisman on the altar.
+{| class="wikitable"
+! Rune !! Level !! XP at the lower altar !! XP at the higher
+|-
+| [[Mist rune|Mist]] (air, water) || 6 || {{XP here|8}} || {{XP here|8.5}}
+|-
+| [[Dust rune|Dust]] (air, earth) || 10 || {{XP here|8.3}} || {{XP here|9}}
+|-
+| [[Mud rune|Mud]] (water, earth) || 13 || {{XP here|9.3}} || {{XP here|9.5}}
+|-
+| [[Smoke rune|Smoke]] (air, fire) || 15 || {{XP here|8.5}} || {{XP here|9.5}}
+|-
+| [[Steam rune|Steam]] (water, fire) || 19 || {{XP here|9.3}} || {{XP here|10}}
+|-
+| [[Lava rune|Lava]] (earth, fire) || 23 || {{XP here|10}} || {{XP here|10.5}}
+|}
+Half the essence fails and is lost. A [[binding necklace]] (15 trips) makes every one work. So does [[Magic Imbue]] (82 Magic), which also saves the talisman.
+
+== Tiaras ==
+Use a talisman and a silver [[tiara]] on the altar to make that altar's tiara: {{XP here|25}} xp for air up to {{XP here|52.5}} for blood.
+
+== Where essence and talismans come from ==
+* '''The essence mine''': [[Aubury]] in Varrock, [[Sedridor]] under the Wizards' Tower, [[Wizard Distentor]] in the Wizards' Guild and [[Wizard Cromperty]] near Ardougne teleport you there. From 30 Mining you get pure essence.
+* '''Talismans''' drop from monsters. Nothing here gives a blood talisman.
+* The death, blood and astral altars need [[Mourning's End Part II]], [[Legacy of Seergaze]] and [[Lunar Diplomacy]].
+
+[[Wizard Elriss]] in the Runecrafting Guild (50) pays {{World|quest_xp_here|1134.75}} xp for each kind of talisman you show.
+
+== See also ==
+* [[Runecrafting training]]
+* [[Runecrafting Guild]]
+
+[[Category:Academy pages]] [[Category:Skills]]

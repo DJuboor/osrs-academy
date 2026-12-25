@@ -1,5 +1,6 @@
-{{Academy note|The Skilling master gives Slayer-style tasks for the gathering skills (and, with an unlock, Agility, Firemaking, Cooking and Smithing): mine, chop, fish, hunt, harvest, steal or craft a set number of one resource, and get skilling points when it's done. You spend the points in his rewards window on the same containers and toolbelt that Slayer points buy (one tier either way), plus the [[Gatherer's outfit]], the [[Skilling master's satchel]], the [[Skilling master's cape]] and [[Rich pickings]]. It is the way to earn those rewards without fighting.}}
-The '''Skilling master''' stands at the tree west of the pond in [[Falador Park]] (2996, 3368), chopping it. His options are Talk-to, Assignment and Rewards.
+The '''Skilling master''' gives you gathering tasks, as a [[Slayer]] master gives you monsters. Finish them for skilling points, and spend the points on containers, the [[toolbelt]], the [[Gatherer's outfit]] and more. It is how you earn those rewards without fighting.
+
+You find the Skilling master by the tree west of the pond in [[Falador Park]] {{Tile|2996|3368|0}}. The options are Talk-to, Assignment and Rewards.
 
 == Getting a task ==
 Ask for one with Assignment, or Talk-to and "I need another assignment.". He picks a target you have the level for, weighted towards your level: a target at your level is 21 times as likely as one 20 or more levels below it. Targets behind a quest need it done. If you still have a task he tells you what is left; if everything you could get is blocked, he asks you to unblock something first.
@@ -21,7 +22,7 @@ The count is twice what a [[Slayer master]] gives at the same level, with your l
 |-
 | 85-99 || 240 to 370 || {{World|task_size|240}} to {{World|task_size|370}}
 |}
-Slow targets have their count cut (the share in brackets below), and then the world's Slayer task size dial scales every count, as it does Slayer's (never below 5).
+Slow targets have their count cut (the share in brackets below), and then the count is set by this world's task size, as for Slayer.
 
 === What counts ===
 Only a success counts: an ore, log or fish landed, a creature taken from a trap, a crop picked (each one in the harvest), a pickpocket or stall theft that works, and for runes each essence bound (an essence at the [[Ourania altar]] counts when it becomes the task's rune).
@@ -68,7 +69,7 @@ A spent [[Rich pickings]] node or bumper haul also pays {{World|task_points|10}}
 Rewards (or "I'd like to see your rewards.") opens the same window as a Slayer master's rewards, in its skilling mode: it shows and spends skilling points.
 
 === Cancel and block (Tasks tab) ===
-Both cost what Slayer's do: 2009's 30 and 100 points times the world's points dial (x{{World|slayer_points}} here).
+Both cost the same as at a Slayer master.
 * '''Cancel''' your task for {{World|point_price|30}} points; you may get it again.
 * '''Block''' it for {{World|point_price|100}} points; you won't get it again while it is blocked. Unblock a row for free. Block slots open with quest points, as Slayer's do: up to eight, the first four at 50, 100, 150 and 200 quest points (less on a world with fewer quests), the last with every quest done. Skilling and Slayer tasks are blocked separately.
 * '''Block skill''' blocks every task of your task's skill for {{World|point_price|250}} points, in one block slot: you get no task of that skill again until you unblock it.
@@ -96,7 +97,7 @@ The containers and belts are shared with the Slayer masters: each has one tier, 
 |-
 | [[Toolbelt]] || Toolbelt 400, Gardener's toolbelt 300, Master gardener's toolbelt 500
 |-
-| [[Slayer belt]] || Slayer belt 300, Stocked Slayer belt 300
+| [[Toolbelt|Slayer belt]] || Slayer belt 300, Stocked Slayer belt 300
 |-
 | [[Rich pickings]] || 150, once
 |-

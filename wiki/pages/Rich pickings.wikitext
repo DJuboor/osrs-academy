@@ -1,5 +1,4 @@
-{{Academy note|Rich pickings is a one-off unlock from the [[Skilling master]] for 150 skilling points. With it, a gather that counts towards your skilling task sometimes brings a bountiful node beside you: ten more gathers that are yours alone, and skilling points when it's spent.}}
-'''Rich pickings''' is bought on the Unlock tab of the [[Skilling master]]'s rewards window, for 150 skilling points.
+'''Rich pickings''' is an unlock that sometimes gives you a bountiful node during a skilling task: ten more gathers that are yours alone, and skilling points when it runs out. Buy it once, for 150 skilling points, on the Unlock tab of the [[Skilling master]]'s rewards window.
 
 == How it works ==
 Each successful gather that counts towards your current skilling task has a 1 in 200 chance to bring rich pickings. Runecrafting never does. You can have one at a time, and a gather from a bountiful node doesn't roll for another.
@@ -17,7 +16,7 @@ Each successful gather that counts towards your current skilling task has a 1 in
 |-
 | Hunter, Farming, stalls || '''A bumper haul''': your next catch or theft of that kind gives 3 more of what it yields, with their XP; your next harvest gives half as many more crops again (at least 1)
 |}
-A node gives 10 gathers. Each is a normal gather, with its resources, XP and count towards your task, and the node never depletes before the tenth. When it is spent you get {{World|task_points|10}} skilling points (a task's base points at this world's dial). A bumper haul pays the same points when it is used.
+A node gives 10 gathers. Each is a normal gather, with its resources, XP and count towards your task, and the node never depletes before the tenth. When it is spent you get {{World|task_points|10}} skilling points. A bumper haul pays the same points when it is used.
 
 The chat tells you, in orange: "Rich pickings! A glittering vein appears beside you. It's yours for 2 minutes." or "Rich pickings! Your next catch will be a bumper one.", then "A bumper haul!" when it lands.
 

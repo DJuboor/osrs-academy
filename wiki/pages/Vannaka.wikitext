@@ -1,0 +1,110 @@
+'''Vannaka''' is the third Slayer master, and the longest list of tasks. You need combat 40 to take tasks here.
+
+You find the master in the [[Edgeville Dungeon]], north of the ladder. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
+
+== Points ==
+Each task pays {{World|master_points|2}} points here, every 10th in a row {{World|master_points|2|1}} and every 50th {{World|master_points|2|2}}. ⟦when quests_complete⟧⟦else⟧They pay half until you finish [[Smoking Kills]].⟦end⟧
+
+== Tasks ==
+The chance is before any monster is left out: you are only given ones your levels and quests allow, and never one you have blocked.
+{| class="wikitable"
+! Task !! Slayer !! Kills !! Chance !! Bring
+|-
+| [[Jungle horror|Jungle horrors]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || Needs [[Cabin Fever]]
+|-
+| [[Otherworldly being|Otherworldly beings]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || —
+|-
+| [[Loar Shade|Shades]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || —
+|-
+| [[Cockatrice|Cockatrices]] || 25 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || [[Mirror shield]]
+|-
+| [[Pyrefiend|Pyrefiends]] || 30 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || —
+|-
+| [[Harpie Bug Swarm|Harpie Bug Swarms]] || 33 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || Lit [[bug lantern]]
+|-
+| [[Basilisk|Basilisks]] || 40 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || [[Mirror shield]]. Unlock Basilocked first
+|-
+| [[Infernal Mage|Infernal Mages]] || 45 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || —
+|-
+| [[Bloodveld|Bloodvelds]] || 50 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || —
+|-
+| [[Jelly|Jellies]] || 52 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || —
+|-
+| [[Turoth|Turoths]] || 55 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || Leaf-bladed weapon or [[broad arrow]]s
+|-
+| [[Aberrant spectre|Aberrant spectres]] || 60 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || [[Nose peg]]
+|-
+| [[Dust devil|Dust devils]] || 65 || {{World|task_size|60}} to {{World|task_size|120}} || 2.4% || [[Face mask]]
+|-
+| [[Ankou|Ankous]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Blue dragon|Blue dragons]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || [[Anti-dragon shield]]
+|-
+| [[Dagannoth|Dagannoths]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || Needs [[Horror from the Deep]]
+|-
+| [[Elf warrior|Elves]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 2.1% || Needs [[Regicide]]
+|-
+| [[Fire giant|Fire giants]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Ghoul|Ghouls]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Hellhound|Hellhounds]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Hill giant|Hill giants]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Ice giant|Ice giants]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 2.1% || —
+|-
+| [[Ice warrior|Ice warriors]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Kalphite|Kalphites]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Lesser demon|Lesser demons]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Moss giant|Moss giants]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Ogre|Ogres]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Mountain troll|Trolls]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Vampire|Vampyres]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || Unlock Actual vampyre slayer first
+|-
+| [[Werewolf|Werewolves]] || 1 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Cave bug|Cave bugs]] || 7 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || A light
+|-
+| [[Cave crawler|Cave crawlers]] || 10 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || —
+|-
+| [[Cave slime|Cave slimes]] || 17 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || A light
+|-
+| [[Rockslug|Rockslugs]] || 20 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || [[Bag of salt]]
+|-
+| [[Desert lizard|Desert lizards]] || 22 || {{World|task_size|30}} to {{World|task_size|60}} || 2.1% || [[Ice cooler]]s
+|-
+| [[Mogre|Mogres]] || 32 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || [[Fishing explosive]]s
+|-
+| [[Molanisk|Molanisks]] || 39 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || [[Slayer bell]]. Needs [[Death to the Dorgeshuun]]
+|-
+| [[Fever spider|Fever spiders]] || 42 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || [[Slayer gloves]]. Needs [[Rum Deal]]
+|-
+| [[Brine rat|Brine rats]] || 47 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || Needs [[Olaf's Quest]]
+|-
+| [[Kurask|Kurasks]] || 70 || {{World|task_size|60}} to {{World|task_size|120}} || 2.1% || Leaf-bladed weapon or [[broad arrow]]s
+|-
+| [[Crocodile|Crocodiles]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 1.8% || —
+|-
+| [[Earth warrior|Earth warriors]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 1.8% || —
+|-
+| [[Green dragon|Green dragons]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 1.8% || [[Anti-dragon shield]]
+|-
+| [[Crawling hand|Crawling hands]] || 5 || {{World|task_size|60}} to {{World|task_size|120}} || 1.8% || —
+|-
+| [[Banshee|Banshees]] || 15 || {{World|task_size|60}} to {{World|task_size|120}} || 1.8% || [[Earmuffs]]
+|-
+| [[Killerwatt|Killerwatts]] || 37 || {{World|task_size|60}} to {{World|task_size|120}} || 1.8% || [[Insulated boots]]. Needs [[Ernest the Chicken]]
+|}
+
+== See also ==
+* [[Slayer]]
+* [[Slayer training]]
+
+[[Category:Academy pages]] [[Category:Slayer]]

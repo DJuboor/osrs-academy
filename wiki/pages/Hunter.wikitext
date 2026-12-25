@@ -1,0 +1,145 @@
+'''Hunter''' is the skill of catching creatures: birds, kebbits, salamanders, chinchompas, butterflies and implings. The catches give furs, bait and [[chinchompa]]s to throw. To level it, follow [[Hunter training]].
+
+== How it works ==
+* '''Lay a trap''' where the creature lives, step back, and collect it when it closes. An empty trap falls after {{World|duration|100}}.
+* '''How many traps''': 1, then 2 from level 20, 3 from 40, 4 from 60 and 5 from 80.
+* '''Chance''': it grows with your level, and this world multiplies it by {{World|skill_success_multiplier}}. The table below shows where each creature becomes certain.
+* '''Each catch gives {{World|batch}}''' of what it yields: one in your backpack, the rest noted. It pays its experience once.
+* '''Luring''': bait and smoking the trap (level 39, a lit [[torch]]) add 1% each. Camouflage clothes add 3 to 10%.
+* The [[toolbelt]] holds a noose wand and a butterfly net. Traps, nets and ropes must be in your backpack.
+
+== Traps ==
+{| class="wikitable"
+! Trap !! Level !! You need !! Catches
+|-
+| [[Bird snare]] || 1 || the snare || birds
+|-
+| [[Deadfall]] || 23 || a knife; only when no other trap of yours is set || kebbits; never misses
+|-
+| [[Box trap]] || 27 || the trap, bait optional || ferrets, platypuses, chinchompas, pawyas
+|-
+| [[Net trap]] || 29 || a small fishing net and a rope, set on a young tree || lizards and salamanders
+|-
+| [[Pit trap|Pitfall]] || 31 || logs, a knife and a teasing stick || spined larupia, horned graahk, sabre-toothed kyatt
+|-
+| [[Magic box]] || 71 || the box || imps
+|}
+Aleck's Hunter Emporium in Yanille and the Nardah Hunter Shop sell the snares, boxes, nets, noose wands and teasing sticks.
+
+== What you can trap ==
+{| class="wikitable"
+! Creature !! Trap !! Level !! XP here !! Certain from !! Where
+|-
+| Crimson swift || bird snare || 1 || {{XP here|34|Hunter}} || {{World|trap_certain|1}} || Feldip Hills
+|-
+| Golden warbler || bird snare || 5 || {{XP here|48|Hunter}} || {{World|trap_certain|5}} || River Elid
+|-
+| Copper longtail || bird snare || 9 || {{XP here|61|Hunter}} || {{World|trap_certain|9}} || Piscatoris
+|-
+| Cerulean twitch || bird snare || 11 || {{XP here|64.7|Hunter}} || {{World|trap_certain|11}} || Trollweiss, Keldagrim entrance
+|-
+| Tropical wagtail || bird snare || 19 || {{XP here|95.2|Hunter}} || {{World|trap_certain|19}} || Feldip Hills
+|-
+| Ferret || box trap || 27 || {{XP here|100|Hunter}} || {{World|trap_certain|27}} || Eagles' Peak
+|-
+| Swamp lizard || net trap || 29 || {{XP here|152|Hunter}} || {{World|trap_certain|29}} || south-east of Canifis
+|-
+| Orange salamander || net trap || 47 || {{XP here|224|Hunter}} || {{World|trap_certain|47}} || River Elid
+|-
+| Platypus || box trap || 48 || {{XP here|150|Hunter}} || {{World|trap_certain|48}} || Oo'glog
+|-
+| Chinchompa || box trap || 53 || {{XP here|198|Hunter}} || {{World|trap_certain|53}} || Piscatoris
+|-
+| Red salamander || net trap || 59 || {{XP here|272|Hunter}} || {{World|trap_certain|59}} || north of the Observatory
+|-
+| Red chinchompa || box trap || 63 || {{XP here|265|Hunter}} || {{World|trap_certain|63}} || Feldip Hills
+|-
+| Pawya || box trap || 66 || {{XP here|400|Hunter}} || {{World|trap_certain|66}} || Isafdar
+|-
+| Black salamander || net trap || 67 || {{XP here|304|Hunter}} || {{World|trap_certain|67}} || Wilderness (3302, 3667)
+|-
+| Imp || magic box || 71 || {{XP here|450|Hunter}} || {{World|trap_certain|71}} || many places
+|}
+
+Pawyas pay the most of any trap. Black salamanders are in level 19 Wilderness.
+
+== Pitfalls and deadfalls ==
+* '''Pitfall''': tease a big cat with the stick so it chases you, then jump your spiked pit. [[Spined larupia]] (31, {{XP here|180|Hunter}} xp) in the Feldip Hills, [[horned graahk]] (41, {{XP here|240|Hunter}}) on Cairn Isle, [[sabre-toothed kyatt]] (55, {{XP here|300|Hunter}}) near the Keldagrim entrance. Each gives big bones and a fur.
+* '''Deadfall''': it never misses. [[Wild kebbit]] (23, {{XP here|128|Hunter}} xp), [[barb-tailed kebbit]] (33, {{XP here|168|Hunter}}), [[prickly kebbit]] (37, {{XP here|204|Hunter}}), [[sabre-toothed kebbit]] (51, {{XP here|200|Hunter}}).
+
+== Tracking ==
+With a [[noose wand]] equipped or carried, Inspect a kebbit burrow: the first set of tracks appears. Follow them and search the plant, cactus or rock beside the end of each set to find the next; when the tracks end at a bush (or disturbed sand), Attack it to catch the kebbit. A trail runs through two to four hiding places.
+{| class="wikitable"
+! Kebbit !! Level !! XP here !! Where !! Catch
+|-
+| [[Polar kebbit]] || 1 || {{XP here|30|Hunter}} || Rellekka hunter area || polar kebbit fur
+|-
+| [[Common kebbit]] || 3 || {{XP here|36|Hunter}} || west of the Piscatoris hunter area (three burrows) || common kebbit fur
+|-
+| [[Feldip weasel]] || 7 || {{XP here|48|Hunter}} || Feldip hunter area (two burrows) || feldip weasel fur
+|-
+| [[Desert devil]] || 13 || {{XP here|66|Hunter}} || Uzer hunter area (two burrows) || desert devil fur
+|-
+| [[Razor-backed kebbit]] || 49 || {{XP here|348.5|Hunter}} || east of the Piscatoris hunter area (three burrows) || long kebbit spike
+|}
+Every catch also gives bones, and raw beast meat except from the razor-backed kebbit.
+
+== Falconry ==
+Matthias at the Piscatoris falconry area lends a falcon for 500 coins (Hunter 43). Click a kebbit to send the falcon, then collect the catch from it.
+{| class="wikitable"
+! Kebbit !! Level !! XP here !! Catch chance
+|-
+| [[Spotted kebbit]] || 43 || {{XP here|104|Hunter}} || 50%, 75% from 66
+|-
+| [[Dark kebbit]] || 57 || {{XP here|132|Hunter}} || 50%, 75% from 87
+|-
+| [[Dashing kebbit]] || 69 || {{XP here|156|Hunter}} || 50%
+|}
+
+== Butterflies and implings ==
+Net them with a butterfly net and a jar; release the butterfly bare-handed (no net) for far more experience.
+{| class="wikitable"
+! Butterfly !! Level !! XP here (jar) !! Bare-handed: Hunter, Agility !! XP here bare-handed
+|-
+| [[Ruby harvest]] || 15 || {{XP here|24|Hunter}} || 80, 75 || {{XP here|300|Hunter}} Hunter + {{XP here|50|Agility}} Agility
+|-
+| [[Sapphire glacialis]] || 25 || {{XP here|34|Hunter}} || 85, 80 || {{XP here|400|Hunter}} + {{XP here|70|Agility}}
+|-
+| [[Snowy knight]] || 35 || {{XP here|44|Hunter}} || 90, 85 || {{XP here|500|Hunter}} + {{XP here|100|Agility}}
+|-
+| [[Black warlock]] || 45 || {{XP here|54|Hunter}} || 95, 90 || {{XP here|650|Hunter}} + {{XP here|125|Agility}}
+|}
+Implings roam the main map from random spawn points as well as Puro-Puro (through the crop circles). They pay more outside Puro-Puro:
+{| class="wikitable"
+! Impling !! Level !! XP here outside !! XP here in Puro-Puro
+|-
+| Baby || 17 || {{XP here|20|Hunter}} || {{XP here|18|Hunter}}
+|-
+| Young || 22 || {{XP here|22|Hunter}} || {{XP here|20|Hunter}}
+|-
+| Gourmet || 28 || {{XP here|24|Hunter}} || {{XP here|22|Hunter}}
+|-
+| Earth || 36 || {{XP here|27|Hunter}} || {{XP here|25|Hunter}}
+|-
+| Essence || 42 || {{XP here|29|Hunter}} || {{XP here|27|Hunter}}
+|-
+| Eclectic || 50 || {{XP here|32|Hunter}} || {{XP here|30|Hunter}}
+|-
+| Nature || 58 || {{XP here|36|Hunter}} || {{XP here|34|Hunter}}
+|-
+| Magpie || 65 || {{XP here|216|Hunter}} || {{XP here|44|Hunter}}
+|-
+| Ninja || 74 || {{XP here|240|Hunter}} || {{XP here|50|Hunter}}
+|-
+| Dragon || 83 || {{XP here|300|Hunter}} || {{XP here|65|Hunter}}
+|}
+
+== Gear that helps ==
+* [[Hunter cape]] (99): 10% more catches, and a teleport to the Feldip Hills.
+* [[Gatherer's outfit]]: up to 2.5% more Hunter experience.
+
+== See also ==
+* [[Hunter training]]
+* [[Puro-Puro]]
+
+[[Category:Academy pages]] [[Category:Skills]]

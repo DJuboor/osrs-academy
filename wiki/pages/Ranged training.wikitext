@@ -1,1 +1,30 @@
-#REDIRECT [[Combat training]]
+This is the quickest way to train [[Ranged]] from 1 to 99 on this world. What each level lets you use is on [[Ranged]].
+
+== The route ==
+Always use the '''Rapid''' style.
+{{Fighting plan|Ranged|1-10; [[Cow]]s; [[Shortbow]] and [[iron arrow]]s; ranged/8/10/1/0/8/4|10-20; [[Rock Crab]]s; [[Oak shortbow]] and [[steel arrow]]s; ranged/14/16/1/0/50/4|20-30; [[Rock Crab]]s; [[Willow shortbow]] and [[mithril arrow]]s; ranged/20/22/1/0/50/4|30-40; [[Rock Crab]]s; [[Maple shortbow]] and [[adamant arrow]]s; ranged/29/31/1/0/50/4|40-50; [[Rock Crab]]s; [[Yew shortbow]] and [[rune arrow]]s; ranged/47/49/1/0/50/4|50-70; [[Rock Crab]]s or a [[Slayer]] task; [[Magic shortbow]] and [[rune arrow]]s; ranged/69/49/1/0/50/4|70-99; [[Fire giant]]s or a [[Slayer]] task; [[Magic shortbow]] and [[rune arrow]]s; ranged/110/49/65/0/111/4}}
+* The figures are for time spent shooting. Walking between monsters and picking up arrows come on top.
+* The [[Grand Exchange]] bots sell iron arrows for {{Price|bot sells|Iron arrow}} coins each, adamant arrows for {{Price|bot sells|Adamant arrow}} and rune arrows for {{Price|bot sells|Rune arrow}}.
+
+== What to do at your level ==
+=== Level 1 to 20 ===
+Buy a [[shortbow]], a few hundred [[iron arrow]]s and leather armour. Shoot the [[cow]]s near [[Lumbridge]] from the other side of a fence, where they cannot reach you. At 5 change to an [[oak shortbow]] and [[steel arrow]]s, and at 10 go to the [[Rock Crab]]s.
+
+=== Level 20 to 40 ===
+The [[Rock Crab]]s on the shore by [[Rellekka]] have 50 hitpoints and no real defence. Change bow and arrows at 20 and 30.
+* The [[Hill Giant]]s in [[Edgeville Dungeon]] are slower, but drop [[big bones]] and runes.
+
+=== Level 40 to 70 ===
+At 40 wear [[Green d'hide body|green d'hide]] and use [[rune arrow]]s. The [[magic shortbow]] at 50 carries you all the way to 99. ⟦when ammo_retention⟧Most of your arrows come back to you by themselves.⟦else⟧Get [[Ava's accumulator]] from [[Animal Magnetism]], so your arrows come back to you.⟦end⟧
+* From here, do [[Slayer training|Slayer]] tasks with your bow: you gain Ranged as fast, and Slayer experience and loot as well.
+* A [[Dwarf multicannon]] makes any crowded place faster.
+
+=== Level 70 to 99 ===
+Shoot [[Slayer training|Slayer]] tasks, or [[Fire giant]]s. Wear [[Black d'hide body|black d'hide]] or better.
+* '''Fastest''': throw [[red chinchompa]]s at a crowd in a multi-combat area. Every monster hit pays, up to ten a throw. You don't get them back.
+* '''For monsters with high defence''', use a [[rune crossbow]]: its bolts hit harder.
+
+== Quests ==
+{{Quest rewards|Ranged}}
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

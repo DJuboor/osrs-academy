@@ -1,106 +1,82 @@
-{{Academy note|This world adds February 2010's [[Strykewyrms]] and November 2011's [[fungal mage|fungal magi]] ([[Polypore Dungeon]]; with 50 [[Magic]]) to the list below.}}
-{{Infobox non-player character 
-|name           = Sumona
-|image          = [[Image:Sumona.gif]]
-|race           = God
-|members        = Yes
-|quest          = [[Smoking Kills]]
-|location       = [[Pollnivneach]]
-|shop           = Slayer stuff
-|skillrequired  = 85 [[Combat]] and 35 [[Slayer]]
-|questrequired  = [[Smoking Kills]]
-|features       = [[Slayer Master]], secretly [[Amascut]]
-|examine        = She radiates unnatural power.
-}}[[Image:Sumona detail.png|left]]
-'''Sumona''' is a non-player character found in the north of [[Pollnivneach]], near the [[Magic carpet]] transport spot. Talk to Sumona to begin the [[Smoking Kills]] quest.
+'''Sumona''' is the fifth Slayer master. You need combat 85 and 35 Slayer and [[Smoking Kills]] to take tasks here.
 
-After players complete the quest, Sumona reveals herself to be the newest [[Slayer master]]. She also explains about the [[Slayer reward point]]s obtained for each slayer assignment completed. She gives 12 points for each task, 60 points for every 10th task, and 180 for every 50th task completed.
+You find the master in the north of [[Pollnivneach]], by the [[magic carpet]]. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
 
-Strangely, on the interface for [[NPC Contact]], her skin is lighter and her hair is blonde.
+== Points ==
+Each task pays {{World|master_points|4}} points here, every 10th in a row {{World|master_points|4|1}} and every 50th {{World|master_points|4|2}}. ⟦when quests_complete⟧⟦else⟧They pay half until you finish [[Smoking Kills]].⟦end⟧
 
-==Jesmona==
-'''Jesmona''' is supposed to be the twin sister of Sumona. However, after the Smoking Kills quest, players learn that there is no such person called Jesmona, and that Sumona and Jesmona are one and the same.  This is revealed by [[Catolax]] in the [[Desert Slayer Dungeon]], after the quest in the final cutscene.  He further explains that Sumona and Jesmona are, in fact, a manifestation of [[Amascut]], the Devourer. However, due to the fact that during the quest Amascut promised you a reward, she is forced to act as a new slayer master for you after the quest is complete. (It is also possible she is simply sending you on slayer assignments in further attempts to get you killed.)
-
-==Assignments==
-The following are all the possible assignments a player can receive from Sumona:
-{| class= "wikitable"
-! Monster !! Amount !! Rarity !! XP/monster
+== Tasks ==
+The chance is before any monster is left out: you are only given ones your levels and quests allow, and never one you have blocked.
+{| class="wikitable"
+! Task !! Slayer !! Kills !! Chance !! Bring
 |-
-| [[Aberrant spectre]]s || 110 - 190 || ||90
+| [[Cave crawler|Cave crawlers]] || 10 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || —
 |-
-| [[Abyssal Demon]]s || || ||150
+| [[Banshee|Banshees]] || 15 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || [[Earmuffs]]
 |-
-| [[Banshee]]s || 110 - 190 || Very common ||22/85
+| [[Basilisk|Basilisks]] || 40 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || [[Mirror shield]]. Unlock Basilocked first
 |-
-| [[Basilisk]]s || 110 - 175 || ||75
+| [[Turoth|Turoths]] || 55 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || Leaf-bladed weapon or [[broad arrow]]s
 |-
-| [[Black Demon]]s || 110 - 190 || || 157
+| [[Warped tortoise|Warped tortoises]] || 56 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || [[Crystal chime]]. Unlock Warped reality first. Needs [[The Path of Glouphrie]]
 |-
-| [[Bloodveld]]s || 110 - 190 || ||120
+| [[Cave horror|Cave horrors]] || 58 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || [[Witchwood icon]], and a light. Needs [[Cabin Fever]]
 |-
-| [[Blue dragon]]s || 110 - 190 || || 107.5/50
+| [[Aberrant spectre|Aberrant spectres]] || 60 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || [[Nose peg]]
 |-
-| [[Cave crawler]]s || 110 - 190 ||Very Common ||22
+| [[Dust devil|Dust devils]] || 65 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || [[Face mask]]
 |-
-| [[Cave horror]] || 110 - 190 || ||55
+| [[Kurask|Kurasks]] || 70 || {{World|task_size|120}} to {{World|task_size|185}} || 4.4% || Leaf-bladed weapon or [[broad arrow]]s
 |-
-| [[Crawling hand]]s || 110 - 190 || ||16/19
+| [[Black demon|Black demons]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Dagannoth]]s || 110 - 190 || ||
+| [[Dagannoth|Dagannoths]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || Needs [[Horror from the Deep]]
 |-
-| [[Dark Beast]]s || || ||225.4
+| [[Elf warrior|Elves]] || 1 || {{World|task_size|60}} to {{World|task_size|90}} || 2.9% || Needs [[Regicide]]
 |-
-| [[Strykewyrms|Desert strykewyrm]]s || 90 - 110 || ||120
+| [[Fire giant|Fire giants]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Strykewyrms|Jungle strykewyrm]]s || 90 - 120 || ||110
+| [[Fungal mage|Fungal magi]] || 1 || {{World|task_size|120}} to {{World|task_size|150}} || 2.9% || Magic, [[neem oil]]
 |-
-| [[Dust devil]]s || 110 - 190 || Uncommon||105
+| [[Greater demon|Greater demons]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Elves]] || 30 - 90 || ||105/108
+| [[Hellhound|Hellhounds]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Fungal mage|Fungal magi]] || 120 - 150 || ||120
+| [[Kalphite|Kalphites]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Fire giant]]s || 110 - 190 || Common || 111 
+| [[Mountain troll|Trolls]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Gargoyle]]s || 110 - 190 ||common ||105
+| [[Terror dog|Terror dogs]] || 40 || {{World|task_size|30}} to {{World|task_size|60}} || 2.9% || Needs [[Haunted Mine]]
 |-
-| [[Greater Demon]]s ||110 - 190 || ||87
+| [[Bloodveld|Bloodvelds]] || 50 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Hellhound]]s || ||Common ||116
+| [[Spiritual warrior|Spiritual warriors]] || 68 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || Needs [[Death Plateau]]
 |-
-| [[Iron Dragon]]s || 33 - 58 ||rare ||173.2
+| [[Jungle strykewyrm|Jungle strykewyrms]] || 73 || {{World|task_size|90}} to {{World|task_size|120}} || 2.9% || —
 |-
-| [[Kalphite]]s || 110 - 190 || common||30
+| [[Gargoyle|Gargoyles]] || 75 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || [[Rock hammer]]
 |-
-| [[Kurask]]s || 110 - 190 || Very Common ||97
+| [[Desert strykewyrm|Desert strykewyrms]] || 77 || {{World|task_size|90}} to {{World|task_size|110}} || 2.9% || —
 |-
-| [[Nechryael]]s || || common||105
+| [[Nechryael|Nechryaels]] || 80 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Red Dragon]]s ||30-55 || common||142.5
+| [[Spiritual mage|Spiritual mages]] || 83 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || Needs [[Death Plateau]]
 |-
-| [[Scabarite|Scabarite minions]] || ||rare ||
+| [[Abyssal demon|Abyssal demons]] || 85 || {{World|task_size|120}} to {{World|task_size|185}} || 2.9% || —
 |-
-| [[Spiritual Mage]]s || || ||85
+| [[Iron dragon|Iron dragons]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 2.0% || [[Anti-dragon shield]]
 |-
-| [[Spiritual Warrior]]s || || rare||
+| [[Blue dragon|Blue dragons]] || 1 || {{World|task_size|120}} to {{World|task_size|185}} || 1.5% || [[Anti-dragon shield]]
 |-
-| [[Terror Dog]]s || || rare|| 82/87
+| [[Red dragon|Red dragons]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 1.5% || [[Anti-dragon shield]]. Unlock Seeing red first
 |-
-| [[Troll]]s || 110 - 193 || Common ||84/90/150
+| [[Crawling hand|Crawling hands]] || 5 || {{World|task_size|120}} to {{World|task_size|185}} || 1.5% || —
 |-
-| [[Turoth]] || 110 - 190 ||common ||76/77/79/81
-|-
-| [[Warped tortoise]]s || 110 - 190 || rare||87
+| [[Dark beast|Dark beasts]] || 90 || {{World|task_size|120}} to {{World|task_size|185}} || 1.5% || Needs [[Mourning's End Part II]]
 |}
 
-==Trivia==
-* When you ask Sumona "I have some questions about your sister and the smoky dungeons", Sumona responds at one point saying "Am I my sister's keeper?". This is referring to the Biblical story of Cain and Abel, when Cain says "Am I my brother's keeper?" when God asks him where Abel had gone. (As it happens, Cain murdered Abel)
-* It is impossible to move the curtains (which act as the door) in her house, the message which appears while trying to do so says that a mystical force keeps them from moving, and Sumona gives a "knowing smirk".
+== See also ==
+* [[Slayer]]
+* [[Slayer training]]
 
-{{Slayer Master}}
-[[Category:Non-player characters]]
-[[Category:Slayer]]
-[[Category:Quest NPCs]]
-[[Category:Kharidian Desert]]
-[[Category:Antagonists]]
-[[Category:NPC Contact characters]]
+[[Category:Academy pages]] [[Category:Slayer]]

@@ -1,8 +1,7 @@
-{{Academy note|An imp in a box that collects Summoning charms. Charms you pick up go into it, and from its second tier the charms your kills drop go in without your picking them up. At the top tier it can turn charms into Summoning XP as they drop. It needs [[Wolf Whistle]]. You unlock it with Slayer or skilling points.}}
-The '''charm collector''' holds the Summoning charms that monsters drop, so they don't fill your inventory or get left on the ground.
+The '''charm collector''' holds the [[Summoning]] charms that monsters drop. From its second tier your kills' charms go into it by themselves, and at the top tier it can turn them into Summoning experience. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points, after [[Wolf Whistle]].
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You must have completed [[Wolf Whistle]] first. Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the collector in your inventory. It is untradeable, and its tier belongs to your account.
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You must have completed [[Wolf Whistle]] first. You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the collector in your inventory. It is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds
@@ -21,10 +20,10 @@ Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Re
 * '''Empty''' takes the charms out into your inventory. If a bank is open, they go into the bank instead.
 
 == Converting charms ==
-While it is set to convert, each charm the collector takes becomes Summoning XP and is not stored. This world's charm converter dial pays {{World|charm_xp}} times the charming imp's rate, and the Summoning rate on top:
+While it is set to convert, each charm the collector takes becomes Summoning XP and is not stored. On this world:
 
 {| class="wikitable"
-! Charm !! Summoning XP each (the charming imp's) !! Here
+! Charm !! Base XP each !! Summoning XP on this world
 |-
 | Gold || 4 || {{World|charm_xp_here|4}}
 |-

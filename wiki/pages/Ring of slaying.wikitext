@@ -1,7 +1,30 @@
-{{Academy note|The ring of slaying in this world, beyond the 2009 article below:
-* '''Options''': worn, it lists Check and its four places directly: Sumona, Slayer Tower, Fremennik Dungeon (the Rellekka Slayer caves) and Tarn's Lair (needs [[Haunted Mine]]). In the backpack it has Wear, Rub, '''Teleport >''' with the same four, and Check. Check names your task, kills left and master. Rub still opens the old conversation. Each teleport uses one of its 8 charges, and it works up to Wilderness level 30.
-* '''Getting one''': 75 Slayer points each on the Buy tab of the [[Slayer rewards]] window, or craft one (Crafting 75) after the Ring bling unlock (300 points).
-* '''In a slayer helmet''': use it on a plain [[Slayer helmet]] to make the [[Slayer helmet (ring)]]. The helmet keeps its charges and takes more rings, up to 100 charges.}}
-{{2009 article|Slayer ring}}
+The '''ring of slaying''' teleports you to places you need for [[Slayer]], and shows your task. It has 8 charges, and crumbles when they run out.
+
+== Getting one ==
+* '''Buy''' it for {{World|point_price|75}} Slayer points on the Buy tab of a Slayer master's rewards window: see [[Slayer rewards]].
+* '''Make''' it once you have bought the Ring bling unlock (300 points): use a gold bar on a furnace with an [[enchanted gem]] and a ring mould. It needs 75 [[Crafting]].
+
+== Where it takes you ==
+{| class="wikitable"
+! Teleport !! What is there
+|-
+| Sumona || [[Pollnivneach]], where [[Sumona]] gives tasks
+|-
+| Slayer Tower || the [[Slayer Tower]] near [[Canifis]]
+|-
+| Fremennik Dungeon || the [[Fremennik Slayer Dungeon]] near [[Rellekka]]
+|-
+| Tarn's Lair || [[Lair of Tarn Razorlor (dungeon)|Tarn's Lair]], after [[Haunted Mine]]
+|}
+Each teleport uses one charge. It works up to level 30 [[Wilderness]].
+
+== Options ==
+* '''Worn''': the four teleports and Check are on the ring itself.
+* '''In your backpack''': Wear, Rub, '''Teleport >''' with the same four places, and Check.
+* '''Check''' tells you your task, how many are left and who gave it.
+
+== Better versions ==
+* Use it on a plain [[Slayer helmet]] to make the [[Slayer helmet (ring)]]. The helmet keeps the charges and takes more rings, up to 100.
+* The [[Slayer ring (eternal)]] never runs out.
 
 [[Category:Academy pages]] [[Category:Slayer]]

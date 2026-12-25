@@ -1,8 +1,7 @@
-{{Academy note|A bag for coal, and later uncut gems, in one inventory slot. Ore you mine goes into it first, and furnaces and Superheat Item use its coal directly, so you never have to take the coal out to smelt. You unlock it with Slayer or skilling points.}}
-The '''mining bag''' combines Old School's coal bag and gem bag in a single item.
+The '''mining bag''' holds coal, and later uncut gems, in one inventory slot. Coal you mine goes into it first, and furnaces use it straight from the bag, so you never have to take it out. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the bag in your inventory. The bag is untradeable, and its tier belongs to your account.
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the bag in your inventory. The bag is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds

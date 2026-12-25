@@ -172,3 +172,34 @@ def test_a_coin_drop_comes_coin_drops_times_as_many():
     table = (0, 0, 1, 0, 0, 30, 1, 4, 0)
     assert world.drop_value(world.DEFAULTS, 0, 1, 0, *table) == 300
     assert world.drop_value({**world.DEFAULTS, "coin_drops": 1}, 0, 1, 0, *table) == 30
+
+
+def test_training_pace_and_burning_follow_the_odds_and_the_dials():
+    # Given 2009's rates: a swing every 5 ticks, one at a time, and lobster that stops burning at 74 on a fire
+    slow = {**world.DEFAULTS, "xp_multiplier": 1, "skill_xp": {}, "tick_ms": 600, "batch": 1, "mining_ticks": 0, "skill_success_multiplier": 1}
+    assert world.mining_swing(slow) == 5 and world.food_safe(slow, 40, 38, 332) == "74"
+    assert world.food_safe({**slow, "skill_success_multiplier": 3}, 40, 38, 332) == "40"
+    assert world.food_safe(slow, 80, 1, 202) == "never"
+    # Then a batch of five trains five times as fast, and iron at 99 pays more an hour than at 15
+    iron = (3, 15, 99, 35, 15, 0.2)
+    lo, hi = (float(x.replace(",", "")) for x in world.train_hour(slow, 14, *iron).split(" to "))
+    assert hi > lo and world.pace({**slow, "batch": 5}, 3, 50, (35, 15, 0.2)) == pytest.approx(5 * world.pace(slow, 3, 50, (35, 15, 0.2)))
+
+
+def test_a_fight_pays_for_damage_and_a_pocket_for_the_picks_that_work():
+    # Given level 60 with a dragon scimitar on a rock crab at 2009's rates: a highest hit of 14, landing 96 times in 100, every 4 ticks
+    slow = {**world.DEFAULTS, "player_attack_speed": 1, "skill_success_multiplier": 1}
+    crab = (0, 67, 66, 1, 0, 50, 4)
+    assert world.pace(slow, 5, 60, crab) == pytest.approx(4 * 14 / 2 * 0.963 / 4, rel=0.01)
+    # Then twice the attack speed pays twice as much, and a monster with 3 hitpoints pays less than one with 50
+    assert world.pace({**slow, "player_attack_speed": 2}, 5, 60, crab) == pytest.approx(2 * world.pace(slow, 5, 60, crab))
+    assert world.pace(slow, 5, 60, (0, 67, 66, 1, 0, 3, 4)) < world.pace(slow, 5, 60, crab)
+    # And a man's pocket pays more the better you are at it, up to its 8 xp every 2 ticks
+    assert world.pace(slow, 4, 1, (8, 180, 240, 5)) < world.pace(slow, 4, 60, (8, 180, 240, 5)) <= 4
+
+
+def test_a_page_says_one_thing_with_a_dial_on_and_another_with_it_off():
+    text = "⟦when quests_complete⟧Done, ⟦quest_xp_here(100)⟧ xp.⟦else⟧Do it first.⟦end⟧"
+    assert world.fill(text, {**world.DEFAULTS, "quests_complete": True}) == "Done, 100 xp."
+    assert world.fill(text, {**world.DEFAULTS, "quests_complete": False}) == "Do it first."
+    assert world.fill("⟦when no_such_dial⟧a⟦else⟧b⟦end⟧", world.DEFAULTS).startswith("⟦when")  # and the build stops on it

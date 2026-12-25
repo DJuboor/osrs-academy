@@ -1,0 +1,104 @@
+This page explains everything you meet inside a [[Dungeoneering]] floor: what you start with, playing in a party, making gear, keeping items between floors, and leaving.
+
+== Going in ==
+Only the '''ring of kinship''' goes in with you; everything else stays in the bank at the camp, and no familiar or pet comes either ("You must bank everything but your ring of kinship before entering Daemonheim."). You must be in a party, even to go alone: form one from the ring (''Open party interface'', ''Form party''). Only the party's leader can start a floor, and if a member still carries something the leader is told who can't enter yet. If you lose your ring, the '''Dungeoneering tutor''' by the entrance gives you another. Everything from the dungeon is taken when you leave, and you come out with your hitpoints and prayer full.
+
+'''The starting kit''' lies in the start room, and depends on the floor's complexity:
+* '''Food''' at every complexity: 2 Heim crabs, and 2 more for each point of difficulty.
+* '''Armour''' at complexities 1 to 3 and a '''weapon''' at 1 and 2, in your best style. Melee (the higher of Attack and Strength): a Novite full helm, platebody, platelegs, kiteshield and warhammer. Ranged: a Protoleather coif, body and chaps, a Tangle gum shortbow and 150 Novite arrows. Magic: a Salve hood, robe top and robe bottom, a Tangle gum staff and 150 air, 100 mind, 60 water, 60 earth and 60 fire runes.
+* '''The tables''' of the start room hold a few pieces more for anyone to take: two weapons for each member of the party from complexity 3 (a bow comes with 100 arrows of its tier, a staff with 100 air runes and 75 mind, chaos, death or blood runes), and two pieces of armour as well from 4, of any style. They can be of any tier up to 20 levels under the party's best in the skill that uses them, and at most tier 8 (Katagon). At complexities 1 to 3 the side tables also hold one tier-1 set of each style for the party: a melee weapon, body and legs; a longbow or shortbow with 75 arrows, body and chaps; an elemental staff with 150 air and 75 mind runes, robe top and bottom. The middle table holds cooked fish, nine at complexities 1 to 3 and seven from 4. From complexity 4 a side table holds 490 to 510 rusty coins, a pickaxe or hatchet where the floor has rocks or roots to clear, and an anti-dragon shield where a dragon can come. The rest you make or find.
+* '''Tools''': a Novite hatchet and Tinderbox from complexity 2, a Novite pickaxe and Hammer from 3.
+* Your bound items come too, worn where they can be (see [[#Binding|Binding]]).
+* '''No [[Toolbelt]] inside.''' A floor's tools are carried: the kit gives you the ones its complexity needs, and the rest are made or found on the floor.
+
+'''Leaving early.''' ''Climb'' the start room's ladder to leave ("Leave the dungeon? Its progress is lost."). Leaving, or being kicked, pays half the floor's base experience if the party had opened at least half its rooms, and nothing otherwise. Logging out on a floor takes you off it: you lose the floor's items, earn nothing, and log in at the castle entrance.
+
+A death inside wakes you in the start room with your items kept; each death costs experience at the end of the floor. Teleports out don't work: the only way out is the boss's ladder (or leaving the floor).
+
+'''The map''': inside a floor, the world map button opens the dungeon's map. It shows the rooms opened so far (darker until someone has stepped in), a ''?'' for each room seen through an open doorway, the ladder in the start room, the boss once its room is found, a marker for each party member, the keys the party holds, and ''Hard Mode!'' on a hard floor.
+
+== Parties ==
+The ring of kinship's '''Open party interface''' shows your party: up to five players, its leader marked. Alone, '''Form party''' makes you the leader of a new one; the leader can '''Invite player''' (anyone on the Daemonheim peninsula), and click a member to inspect, kick or promote them. A party is also listed in the Group Finder, under Minigames, for others to join.
+
+'''Waiting rooms.''' The barriers in the castle's hall lead to a waiting room for each group of floors: the Free-for-all room teams you up for any floor, and the Frozen, Abandoned 1, Furnished and Abandoned 2 rooms for their own floors. Only those who have a room's floors may pass its barrier: Abandoned 1's needs a floor above 11 open, Furnished's above 17, Abandoned 2's above 29, and Frozen's complexity 6. Everyone waiting in a room is teamed up in parties of up to five and taken down to the deepest of the room's floors they all have open; with nobody else waiting, you go down alone. As at the entrance, only the ring of kinship goes through a barrier. The hall's regulars stand about in parties of their own, listed in the Group Finder, which a player may join and lead down.
+
+The leader picks the floor and complexity with '''Change''' on the panel, from those every member may play. The floor window has a column for each member: its coloured bar runs down to the deepest floor open to them, with a yellow marker under it, and a tick stands on each floor they have cleared since their last reset. The leader then climbs down the entrance: they then choose the size and the difficulty, and every member on the peninsula goes down with them. '''Leave party''' inside a dungeon takes you out of the floor.
+
+'''Shared experience''': the XP button by your name on the panel turns on or off whether you receive a share of your teammates' skill experience (on to start). When a teammate earns skill experience in the dungeon (making, gathering, cooking, a skill door or a puzzle), they keep 55% and those sharing who have the level for it split 45%. Combat experience from fighting and Prayer from bones are never shared.
+
+The ring also teleports you to Daemonheim (''Teleport to Daemonheim'', carried or worn) from anywhere outside a dungeon, up to level 20 Wilderness and not in combat; see [[Daemonheim]].
+
+== The Smuggler ==
+The [[Smuggler]] stands in every floor's start room. He trades in the rusty coins found below: talk to him, or ''Trade''. His stock is one window with up to three tabs, '''Resources''', '''Supplies''' and '''Tools''': nothing at complexity 1, seven items at 2, 25 at 3, 33 at 4 and all 86 at complexities 5 and 6 (his page lists them). He buys almost anything found in the dungeon, even what can't be traded elsewhere, for 30% of its value; he won't take keys, the ring of kinship, gatestones or bound items. Use an item on him and he tells you what he knows of it, and what he would pay. Once the boss's room is open, ask him about the boss: he knows [[Icy Bones]] and [[Plane-freezer Lakhrahnaz]].
+
+== Resources and skills ==
+* '''Resource dungeons''': the one in the [[Polypore Dungeon]] (82 Dungeoneering, north-east of its way in) pays {{XP here|13500|Dungeoneering}} Dungeoneering experience the first time you enter it. The Dungeoneering guide lists it with the floors.
+Each skill comes into a floor at the complexity that brings it, in the dungeon's own ten tiers (level 1, then 10, 20 ... 90). Nothing grows back: a spent rock, tree or plant stays spent for the floor.
+* '''Start room''': a furnace, anvils and a Runecrafting altar from complexity 3, a spinning wheel from 4, a Summoning obelisk and a water trough from 5.
+* '''Gathering''': trees and fishing spots from complexity 2, rocks from 3, textiles from 4, thieves' chests from 5. A rock needs a pickaxe and a tree a hatchet you can use; fishing takes a fly fishing rod and a feather a catch.
+* '''Smithing''': ore smelts to bars at the furnace; a hammer at an anvil makes weapons, tools and arrowtips from complexity 3, armour from 4.
+* '''Crafting''': the wheel spins textiles into cloth; a needle and thread sew cloth into robes and hides into leather.
+* '''Fletching''': a knife turns branches into unstrung bows, staves, arrow shafts or traps; a bow string finishes a bow; feathers on shafts, then arrowtips, make arrows fifteen at a time.
+* '''Runecrafting''': rune essence becomes runes at the altar (a tenth of the usual experience); a staff of a high enough tier is imbued with an element there.
+* '''Prayer''': the altars in some rooms give back prayer points (''Pray-at''; on Occult and Warped floors ''Recharge'', or ''Quick-Recharge'', which skips the kneel). A floor holds your Prayer level's worth once on a small floor, twice on a medium and three times on a large, shared by all its altars; once that is spent they no longer respond.
+* '''Firemaking and Cooking''': branches lit with a tinderbox burn as a fire, or stoke a range. Fish cook on either, burning less on a range, with better branches and at higher levels. A baked cave potato takes a fish, a mushroom or both.
+* '''Farming''' (complexity 4): seeds planted in a patch grow in about a minute and give three to six harvests: cave potatoes, mushrooms and herbs.
+* '''Herblore''' (complexity 5, after Druidic Ritual): vials filled at the trough, herbs cleaned and mixed with a secondary into weak, regular or strong potions.
+* '''Hunter''' (complexity 4): mastyxes pace some rooms. Lay a trap near one; a higher-tier trap catches better. Skin the carcass with a knife for big bones and hides.
+* '''Summoning''' (complexity 5): the obelisk infuses a familiar's pouch from a charm and its tertiary (ore, branches, a textile, a hide, a torn bag or cooked fish), turns a charm into one of the tier below, makes a pouch into ten scrolls, and renews summoning points.
+* '''Familiars''' (after [[Wolf Whistle]]): a pouch's Summon brings out its familiar inside a dungeon, for a Summoning point a tier; it leaves when you do. Six families of ten tiers (cub, little, naïve, keen, brave, brah, naabe, wise, adept, sachem): '''bloodragers''' (melee), '''deathslingers''' (ranged) and '''stormbringers''' (magic) fight beside you and add their tier to your defence against their style, for 15 minutes; '''worldbearers''' carry 12 items and two more a tier, for an hour; '''hoardstalkers''' forage ore, hides, branches, herbs and raw fish of their tier, for 20 minutes; '''skinweavers''' make your food heal 1 to 3 more, for 10 minutes. A scroll of the familiar's tier casts its special: Sundering Strike (lowers Defence), Poisonous Shot (poisons), Snaring Wave (binds), Aptitude (+1 to skills other than combat), Second Wind (a fifth of your run energy) and Glimmer of Light (heals).
+
+== Magic ==
+Inside a dungeon your spellbook is Daemonheim's; your own comes back as you leave. It holds the standard book's combat, curse, bind and alchemy spells and Bones to Bananas, and the lunar Monster Examine, Cure Other, Humidify, Cure Me, Cure Group, Vengeance Other and Vengeance (Lunar Diplomacy needed, and Dream Mentor for those it teaches). Its spells take the dungeon's own runes, and the dungeon's elemental staves stand in for their element's. A combat spell gives a tenth of its usual base experience. Alchemy pays the Smuggler's rusty coins: high alchemy twice what he would pay, and only for what he would buy.
+* '''Dungeon Home Teleport''' takes you to the start room after 18 ticks. A monster's hit does not break it, so it is the way out of a fight that is going badly, and you arrive out of combat. Your own click to walk or to use something ends it.
+* '''Create Gatestone''' (level 32, 3 cosmic runes, 43.5 experience): a gatestone to drop where you want to come back to. Only you can see it. You can make another only once the first is on the floor, and that one is destroyed (Quick-cast skips the question). '''Gatestone Teleport''' (level 32, no runes) takes you to it once; it shatters. It doesn't work in the luminescent icefiend's room. Die with a gatestone and it drops where you fell.
+* '''Group Gatestone Teleport''' (level 64, 3 law runes) and the start room's '''group gatestone portal''' (free) take you to the party's '''group gatestone''': where it lies, or to whoever carries it, or to the leader. The leader carries it from complexity 5.
+* The '''surges''': Wind Surge (81), Water Surge (85), Earth Surge (90) and Fire Surge (95), the strongest elemental spells, each 7 air runes, a blood and a death rune, and the last three 10 runes of their element too.
+The book's buttons along the top: '''Defensive Casting''' (your spells' hits train Defence too) and four filters that hide combat spells, teleports, spells you lack the runes for, and spells above your level. Right-click a combat spell and choose '''Autocast''' while wielding a staff.
+
+== Binding ==
+A weapon, armour or ammunition found in a dungeon can be '''bound''' (its Bind option): it becomes its "(b)" copy, which every later floor gives you back, worn. A floor gives you one bound item, two from Dungeoneering level 20, three from 50, four from 90 and five at 120; ammunition (arrows or runes) is apart from that: one kind, up to 225. Binding works only inside Daemonheim, and a newly bound item joins your loadout if there is room. Bound items can't be sold to the Smuggler. You can hold ten bound items at once; destroy one to free its place. The Smuggler's Bind option opens the Bound items setup, with three loadouts: put bound items in a loadout, tick the one you want, and its items are the ones each floor gives you (up to your level's count). The arrow beside a loadout takes it at once. Like everything from the dungeon, bound items stay behind when you leave.
+
+== Ring of kinship classes ==
+The ring of kinship's '''Customise''' option opens its classes: twelve, three for each of melee, ranged, magic and skilling. Each is bought tier by tier, up to tier 10, with Dungeoneering tokens: 135, 175, 335, 660, 1,360, 3,400, 6,800, 18,750, 58,600 and 233,000 for the tenth (323,215 in all). '''Switch-to''' turns your ring into that class's ring; a class works only while its ring is worn inside a dungeon, and only once at least its first tier is bought. The ring's '''Quick-switch''' option changes class without the window: it lists the classes you have ticked with the window's Quick-switch, or every class you have bought. '''Reset''' (once only) gives back every token spent on classes and sets them all back to nothing.
+{| class="wikitable"
+! Class !! Tier 1 !! Tier 10 !! What it does
+|-
+| Tank || 6% || 15% || less damage taken while wielding a shield
+|-
+| Tactician || +11% || +20% || better chance to hit in the accurate stance
+|-
+| Berserker || +11% || +20% || Strength counted higher for damage in the aggressive stance
+|-
+| Sniper || 20% || 50% || chance of a max hit in the long-range stance
+|-
+| Keen-eye || 40% || 100% || chance of taking 1 from the target's Defence in the accurate stance
+|-
+| Desperado || +11% || +20% || Ranged counted higher for damage in the rapid stance
+|-
+| Blazer || 5% || 50% || chance of 50% more damage, burned in over time, with elemental spells
+|-
+| Blaster || 12% || 30% || chance to slow the target's attacks and snare it with elemental spells
+|-
+| Blitzer || 10% || 100% || chance of casting elemental spells faster
+|-
+| Medic || +20% || +50% || more health given when healing another player
+|-
+| Gatherer || 20% || 50% || chance of an extra resource; less damage when a skill task fails
+|-
+| Artisan || 20% || 50% || chance of saving materials; less damage when a skill task fails; up to +10 Runecrafting levels when making runes
+|}
+
+== Ending a floor ==
+Once the boss is dead, climbing its ladder asks the party to leave: the floor ends a minute later for each member who hasn't climbed it too, or at once when everyone has.
+
+The end screen then shows the floor's experience line by line: the floor's worth, your prestige's (the number of different floors you have finished since you last reset; a floor you have already done since that reset counts as prestige 0) and their average, the Base XP; then the modifiers added together: the bonus rooms you opened (up to +13%), the level of the monsters you killed (up to +10%), the difficulty against your party's size, the complexity's penalty, and 12% off for each of your deaths. You also earn '''Dungeoneering tokens''', a tenth of that experience; this world pays {{World|dg_tokens}} times the tokens. For example, a first clearing of floor 10 at prestige 10, medium, complexity 6, with every room opened and three quarters of its monsters killed, shows {{World|dg_xp|3124}} experience and pays {{World|dg_tokens|312}} tokens. Choose '''Ready''' to go on to the next floor with whoever else is ready, or '''Leave''' to climb out; after 30 seconds the floor goes on without waiting.
+
+Leaving a floor before its end pays half of its base experience if you opened at least half of its rooms. '''Reset''' on the party panel starts your progress over; your prestige stays until you pass it. It can't be used inside a dungeon. The panel's '''Guide Mode''' switch is the party leader's, set before a floor is entered: on, the dungeon map marks each room on the way to the boss as you uncover it, and the floor pays 5% less experience.
+
+== Daemonheim's people ==
+* The '''Dungeoneering tutor''', by the entrance, explains the dungeons, gives a ring of kinship to anyone without one, and shows you the journals you have kept.
+* '''Thok, Master of Dungeoneering''', in the camp south of the castle, sells the Dungeoneering cape and hood to players with level 99 for 99,000 coins (always untrimmed, whatever other skills are at 99), and the Dungeoneering master cape to players with level 120 for 120,000 coins. The cape gives +9 to every defence; the master cape, which needs level 120 to wear and has no hood, adds +4 Prayer. Each has a Skillcape emote: in the cape the wearer takes the form of a Daemonheim warrior, mage or ranger for a few seconds; in the master cape all three in turn, each throwing its own attack before them. Unlike the other skills' capes, neither has a boost or an effect, and neither is kept on death for free.
+* The '''Rewards trader''', beside him, sells the Dungeoneering rewards for tokens and mends the ones that wear out (see [[Dungeoneering/Rewards|Rewards]]).
+
+[[Category:Academy pages]] [[Category:Dungeoneering]]

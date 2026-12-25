@@ -1,0 +1,49 @@
+'''Strength''' is the skill that makes your melee hits bigger. It is the best melee skill to train first: bigger hits make everything after it faster. To level it, follow [[Combat training]].
+
+== How it works ==
+* Your highest hit grows with your Strength level and the strength bonus of what you wear. The exact sum is on [[Maximum hit]].
+* Fight in the '''Aggressive''' style to train it. Each point of damage pays {{XP here|4|Strength}} Strength and {{XP here|1.33|Hitpoints}} [[Hitpoints]] experience. '''Controlled''' shares the experience between Attack, Strength and Defence.
+
+== Your highest hit ==
+In the Aggressive style with an [[amulet of strength]], and no potion or prayer:
+{| class="wikitable"
+! Strength !! With !! Highest hit
+|-
+| 1 || [[Iron scimitar]] || 2
+|-
+| 20 || [[Mithril scimitar]] || 5
+|-
+| 30 || [[Adamant scimitar]] || 7
+|-
+| 40 || [[Rune scimitar]] || 9
+|-
+| 60 || [[Dragon scimitar]] || 16
+|-
+| 80 || [[Dragon scimitar]] || 20
+|-
+| 99 || [[Dragon scimitar]] || 24
+|}
+The [[abyssal whip]] adds more, but it has no Aggressive style. Use Controlled with it, or a scimitar while you train Strength.
+
+== Gear that adds strength ==
+* '''Amulet''': [[amulet of strength]] (+10), [[amulet of fury]] (+8), [[amulet of glory]] (+6).
+* '''Body''': [[Fighter torso]] (+4), from [[Barbarian Assault]].
+* '''Boots''': [[climbing boots]] or [[rune boots]] (+2), [[dragon boots]] (+4).
+* '''Shield''': [[rune defender]] (+5), from the [[Warriors' Guild]]; [[dragonfire shield]] (+7).
+* The best of every slot is on [[Armour/Highest bonuses]].
+
+== Weapons that need Strength ==
+[[Granite maul]] (50), [[Tzhaar-ket-om]] (60), [[Dharok's greataxe]] and [[Torag's hammers]] (70).
+
+== Ways to raise it for a while ==
+* A [[strength potion]] or [[super strength]].
+* The prayers Burst of Strength (4), Superhuman Strength (13), Ultimate Strength (31), [[Chivalry]] (60) and [[Piety]] (70). See [[Prayer]].
+
+== Quests ==
+{{Quest rewards|Strength}}
+
+== See also ==
+* [[Combat training]], [[Attack]], [[Defence]], [[Hitpoints]]
+* [[Skillcape]]
+
+[[Category:Academy pages]] [[Category:Skills]]

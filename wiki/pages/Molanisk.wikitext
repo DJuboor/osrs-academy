@@ -1,4 +1,5 @@
-{{Academy note|Molanisks as this world's code runs them: how to bring one off its wall and what it takes. The 2009 article below describes the original monster.}}
+
+
 '''Molanisks''' cling to the walls of the [[Dorgesh-Kaan South Dungeon]]. You need 39 [[Slayer]] to fight one, and Vannaka and Chaeldar assign them once the Slayer level allows.
 
 == Fighting one ==
@@ -6,6 +7,6 @@
 * Without 39 Slayer the molanisk ignores the bell.
 * It is weak to crush and magic. Each kill pays {{XP here|52}} Slayer experience on task.
 * The wall stays bare while the molanisk is out. If you walk away it climbs back after a while; once killed, a new one is on the wall about a minute later.
-* There are ten walls with molanisks: around 2703,5227, 2704,5215, 2712,5193, 2713,5213, 2727,5234, 2730,5205, 2732,5221, 2740,5209, 2742,5231 and 2747,5206.
+* There are ten walls with molanisks: around {{Tile|2703|5227|0}}, {{Tile|2704|5215|0}}, {{Tile|2712|5193|0}}, {{Tile|2713|5213|0}}, {{Tile|2727|5234|0}}, {{Tile|2730|5205|0}}, {{Tile|2732|5221|0}}, {{Tile|2740|5209|0}}, {{Tile|2742|5231|0}} and {{Tile|2747|5206|0}}.
 
 {{2009 article}}

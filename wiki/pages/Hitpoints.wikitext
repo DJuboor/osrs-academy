@@ -1,0 +1,43 @@
+'''Hitpoints''' is how much damage you can take before you die. You start at level 10, and it rises by itself as you fight.
+
+== How it works ==
+* Each point of damage you deal pays {{XP here|1.33|Hitpoints}} Hitpoints experience, whatever your style. That is a third of what the style's own skill gets, so you never have to train it on purpose.
+* You recover slowly by yourself. Food is much quicker.
+* At 0 you die. What happens to your things is on [[Death]].
+
+== Food ==
+{| class="wikitable"
+! Food !! Heals
+|-
+| [[Shrimps]] || 3
+|-
+| [[Trout]] || 7
+|-
+| [[Salmon]] || 9
+|-
+| [[Tuna]] || 10
+|-
+| [[Lobster]] || 12
+|-
+| [[Swordfish]] || 14
+|-
+| [[Monkfish]] || 16
+|-
+| [[Shark]] || 20
+|-
+| [[Manta ray]] || 22
+|}
+* Eating puts your next attack back by 3 ticks, so eat when you must and not before.
+* '''[[Saradomin brew]]s''' heal and can take you above your level.
+* The Rapid Heal prayer (22) makes you recover faster.
+* '''Blood''' spells of the [[Magic#Ancient Magicks|Ancient Magicks]] heal you as they hit.
+
+== Quests ==
+{{Quest rewards|Hitpoints}}
+
+== See also ==
+* [[Combat training]]
+* [[Cooking training]], to make your own food
+* [[Skillcape]]
+
+[[Category:Academy pages]] [[Category:Skills]]

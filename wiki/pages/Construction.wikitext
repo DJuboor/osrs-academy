@@ -1,0 +1,124 @@
+'''Construction''' is the skill of building your own house: a [[player-owned house|house]] with teleports, altars, a restoring pool and somewhere to show your trophies. To level it, follow [[Construction training]]. For which rooms are worth having, see [[Optimal player-owned house]].
+
+== How it works ==
+# '''Buy a house''' from an [[estate agent]] (Varrock, Falador, East Ardougne, Seers' Village) for 1,000 coins. It starts in Rimmington.
+# '''Enter its portal''' in building mode.
+# '''Add rooms''' at the doors, then build furniture on the ghostly outlines. You need a [[hammer]] and a [[saw]], in your backpack or on your [[toolbelt]].
+# '''Remove and build again''' to train.
+* ⟦when free_construction⟧'''Building is free on this world''': furniture, rooms, moving and restyling cost nothing. You still need the level and the tools.⟦else⟧Building costs materials, and rooms cost coins.⟦end⟧
+* Building never fails.
+* Plants and trees in your garden pay [[Farming]] experience as well.
+
+== Materials ==
+⟦when free_construction⟧You don't need these here: building is free.⟦else⟧⟦end⟧
+* '''Planks''': the sawmill north-east of Varrock turns logs into planks for 100 coins (normal), 250 (oak), 500 (teak) or 1,500 (mahogany).
+* '''Nails''': one for each normal plank. Some bend: 1 in 6 bronze nails, 1 in 21 rune. Oak, teak and mahogany need none.
+* '''The rest''': the shop beside the sawmill sells saws, nails and bolts of cloth. Keldagrim's stonemason sells limestone, marble, gold leaf and magic stones.
+
+== Rooms ==
+You can have 20 rooms, one more at 50 and every 6 levels after, up to 30 at 99. The plot grows at 15, 30, 45 and 60.
+{| class="wikitable"
+! Room !! Level !! Cost
+|-
+| Parlour, garden || 1 || 1,000
+|-
+| Kitchen || 5 || 5,000
+|-
+| Dining room || 10 || 5,000
+|-
+| Workshop || 15 || 10,000
+|-
+| Bedroom || 20 || 10,000
+|-
+| Skill hall || 25 || 15,000
+|-
+| Games room || 30 || 25,000
+|-
+| Combat room || 32 || 25,000
+|-
+| Quest hall || 35 || 25,000
+|-
+| Study || 40 || 50,000
+|-
+| Costume room || 42 || 50,000
+|-
+| Chapel || 45 || 50,000
+|-
+| Portal chamber || 50 || 100,000
+|-
+| Formal garden || 55 || 75,000
+|-
+| Throne room || 60 || 150,000
+|-
+| Oubliette || 65 || 150,000
+|-
+| Dungeon corridor, junction, stairs || 70 || 7,500
+|-
+| Dungeon pit || 70 || 10,000
+|-
+| Treasure room || 75 || 250,000
+|}
+
+The superior garden (65), achievement gallery (80) and menagerie (37) are on [[Player-owned house]].
+
+== Servants ==
+Hire one from the group in the north-east of East Ardougne. A servant fetches from your bank or takes logs to the sawmill. The wage is for every 8 jobs.
+{| class="wikitable"
+! Servant !! Level !! Wage per 8 jobs !! Carries !! Trip
+|-
+| Rick || 20 || 500 coins || 6 || {{World|duration|100}}
+|-
+| Maid || 25 || 1,000 coins || 10 || {{World|duration|83}}
+|-
+| Cook || 30 || 3,000 coins || 16 || {{World|duration|28}}
+|-
+| Butler || 40 || 5,000 coins || 20 || {{World|duration|20}}
+|-
+| Demon butler || 50 || 10,000 coins || 26 || {{World|duration|11}}
+|}
+
+== Moving and restyling ==
+Estate agents move your house and change its style:
+{| class="wikitable"
+! House location !! Level !! Cost !! Style !! Level !! Cost
+|-
+| Rimmington || 1 || 5,000 || Basic wood || 1 || 5,000
+|-
+| Taverley || 10 || 5,000 || Basic stone || 10 || 5,000
+|-
+| Pollnivneach || 20 || 7,500 || Whitewashed stone || 20 || 7,500
+|-
+| Rellekka || 30 || 10,000 || Fremennik-style wood || 30 || 10,000
+|-
+| Brimhaven || 40 || 15,000 || Tropical wood || 40 || 15,000
+|-
+| Yanille || 50 || 25,000 || Fancy stone || 50 || 25,000
+|}
+Redecorate also offers later styles, each unlocked for good once its requirement is met:
+{| class="wikitable"
+! Style !! Construction !! Cost !! Also needs
+|-
+| Deathly mansion || 25 || 35,000 || a Grim reaper hood owned (anywhere, the toy box included)
+|-
+| Twisted theme || 1 || 5,000 || every achievement diary's easy tier done
+|-
+| Hosidius house || 1 || 5,000 || Hosidius blueprints (Gabooty's cooperative in Tai Bwo Wannai, for trading sticks)
+|-
+| Cosy cabin || 1 || 35,000 || a snow globe owned
+|-
+| Canifis || 60 || 10,000 || none
+|-
+| Civitas || 70 || 35,000 || none
+|-
+| Wilderness theme || 1 || free || Annihilation blueprints (Lanthus's Castle Wars ticket exchange, 250 tickets)
+|}
+
+== Gear that helps ==
+* [[Construction cape]] (99): teleports home and to every house town, and gives back a plank on one build in 20.
+
+== See also ==
+* [[Construction training]]
+* [[Optimal player-owned house]]
+* [[Player-owned house]]
+
+[[Category:Academy pages]] [[Category:Skills]]

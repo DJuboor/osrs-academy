@@ -1,44 +1,41 @@
-{{Academy note|Shooting stars as this world runs them, from its code: one star at a time for the whole world, a new one about every 25,000 game ticks, at one of 43 sites. Mine it for Mining experience and stardust, then hand the stardust to the star sprite once a day for runes, gold ore and coins. The 2009 article follows below; where it disagrees, this section is right.}}
-A '''shooting star''' is a fallen rock you can mine. There is only ever one in the world. When it lands, every player gets a news message naming the site ("A shooting star level N just crashed near ..."), and anyone who logs in while it is there gets the same message.
+A '''shooting star''' is a fallen rock you can mine for [[Mining]] experience and [[stardust]]. Hand the stardust to the star sprite once a day for runes, gold ore and up to 50,000 coins. There is only ever one star in the world, and a new one falls about every {{World|duration|25000}}. When it lands you get a message that says where.
 
 == When stars fall ==
-* A new star falls '''25,000 ticks''' after the last one landed. On this world that is about {{World|duration|25000}}.
-* If the last star was mined out and its star sprite is still waiting, the next star waits until the sprite leaves: 33,333 ticks after the last landing, about {{World|duration|33333}} on this world.
-<!--worlds-->* World 5, the test world, runs in development mode: a star falls every 200 ticks and each layer runs out at the first stardust mined.<!--/worlds-->
+* A new star falls about '''{{World|duration|25000}}''' after the last one landed.
+* If the last star was mined out and its star sprite is still waiting, the next star waits until the sprite leaves, about {{World|duration|33333}} after the last landing.
 * The star's size is picked at random, from 1 to 9, all equally likely. The site is picked at random from the list below.
-* The star, its size, the stardust left and the time since it fell are saved, so a restart picks up the same star.
 
 == Mining a star ==
 * '''Prospect''' the star to see its size, the Mining level its current layer needs, and the stardust left in that layer.
 * A layer needs '''Mining 10 times the star's size''' (size 9 needs 90) and a pickaxe.
-* The first player to mine a new star is its '''discoverer''': they get 75 experience times their Mining level, even if their level is too low to mine it, a news message, and a line on the shooting star noticeboard at the [[Observatory]] (2442, 3191, 0), which lists the last five discoverers.
+* The first player to mine a new star is its '''discoverer''': they get 75 experience times their Mining level, even if their level is too low to mine it, a news message, and a line on the shooting star noticeboard at the [[Observatory]] {{Tile|2442|3191|0}}, which lists the last five discoverers.
 * While mining, you roll every 4 ticks. A success gives one stardust and the layer's experience. Higher Mining and a better pickaxe succeed more often; a bigger star is harder.
-* When a layer's stardust runs out, the star shrinks one size. When a size 1 star runs out, it disappears and a [[Star sprite]] stands in its place.
+* When a layer's stardust runs out, the star shrinks one size. When a size 1 star runs out, it disappears and a star sprite stands in its place.
 * You can hold at most '''200 stardust''' (inventory and bank together). Past that you still get experience but no more dust.
 * Up to three bot miners work each star. When a player starts mining and fewer than three players are on it, a bot leaves; when players leave, bots come back.
 
 == Sizes ==
-Experience is per stardust, before this world's rate (x{{World|xp_multiplier}}).
+Experience is for each stardust.
 {| class="wikitable"
 ! Size !! Mining level !! Stardust in the layer !! Experience per stardust
 |-
-| 9 || 90 || 15 || 210
+| 9 || 90 || 15 || {{XP here|210|Mining}}
 |-
-| 8 || 80 || 25 || 145
+| 8 || 80 || 25 || {{XP here|145|Mining}}
 |-
-| 7 || 70 || 40 || 114
+| 7 || 70 || 40 || {{XP here|114|Mining}}
 |-
-| 6 || 60 || 80 || 71
+| 6 || 60 || 80 || {{XP here|71|Mining}}
 |-
-| 5 || 50 || 175 || 47
+| 5 || 50 || 175 || {{XP here|47|Mining}}
 |-
-| 4 || 40 || 250 || 32
+| 4 || 40 || 250 || {{XP here|32|Mining}}
 |-
-| 3 || 30 || 439 || 29
+| 3 || 30 || 439 || {{XP here|29|Mining}}
 |-
-| 2 || 20 || 700 || 25
+| 2 || 20 || 700 || {{XP here|25|Mining}}
 |-
-| 1 || 10 || 1,200 || 14
+| 1 || 10 || 1,200 || {{XP here|14|Mining}}
 |}
 
 == Where stars land ==
@@ -46,91 +43,91 @@ The tile is where the star itself stands. The [[Ring of the Star Sprite]] (below
 {| class="wikitable"
 ! Site !! Tile !! Notes
 |-
-| East of Dark Wizards' Tower || 2925, 3339, 0 || 
+| East of Dark Wizards' Tower || {{Tile|2925|3339|0}} || 
 |-
-| Crafting Guild || 2940, 3280, 0 || ring teleport needs Crafting 40
+| Crafting Guild || {{Tile|2940|3280|0}} || ring teleport needs Crafting 40
 |-
-| Falador East Bank || 3030, 3349, 0 || 
+| Falador East Bank || {{Tile|3030|3349|0}} || 
 |-
-| Rimmington mining site || 2974, 3240, 0 || 
+| Rimmington mining site || {{Tile|2974|3240|0}} || 
 |-
-| Karamja northwestern mining site || 2737, 3223, 0 || 
+| Karamja northwestern mining site || {{Tile|2737|3223|0}} || 
 |-
-| Brimhaven mining site || 2743, 3143, 0 || 
+| Brimhaven mining site || {{Tile|2743|3143|0}} || 
 |-
-| South Crandor mining site || 2822, 3239, 0 || ring teleport needs [[Dragon Slayer]]
+| South Crandor mining site || {{Tile|2822|3239|0}} || ring teleport needs [[Dragon Slayer]]
 |-
-| Karamja mining site || 2854, 3032, 0 || 
+| Karamja mining site || {{Tile|2854|3032|0}} || 
 |-
-| Shilo Village mining site || 2826, 2997, 0 || ring teleport needs [[Shilo Village]]
+| Shilo Village mining site || {{Tile|2826|2997|0}} || ring teleport needs [[Shilo Village]]
 |-
-| Relleka mining site || 2682, 3700, 0 || 
+| Relleka mining site || {{Tile|2682|3700|0}} || 
 |-
-| Jatizso mine || 2393, 3815, 0 || ring teleport needs [[The Fremennik Isles]]
+| Jatizso mine || {{Tile|2393|3815|0}} || ring teleport needs [[The Fremennik Isles]]
 |-
-| Neitiznot runite mine || 2376, 3835, 0 || ring teleport needs the runite isle's bridge open: [[The Fremennik Isles]]
+| Neitiznot runite mine || {{Tile|2376|3835|0}} || ring teleport needs the runite isle's bridge open: [[The Fremennik Isles]]
 |-
-| Lunar Isle mine || 2140, 3939, 0 || ring teleport needs [[Lunar Diplomacy]]
+| Lunar Isle mine || {{Tile|2140|3939|0}} || ring teleport needs [[Lunar Diplomacy]]
 |-
-| Miscellania coal mine || 2529, 3887, 0 || ring teleport needs [[The Fremennik Trials]]
+| Miscellania coal mine || {{Tile|2529|3887|0}} || ring teleport needs [[The Fremennik Trials]]
 |-
-| Ardougne mining site || 2600, 3232, 0 || 
+| Ardougne mining site || {{Tile|2600|3232|0}} || 
 |-
-| Ardougne eastern mine || 2706, 3334, 0 || 
+| Ardougne eastern mine || {{Tile|2706|3334|0}} || 
 |-
-| Kandarin Coal trucks || 2589, 3485, 0 || 
+| Kandarin Coal trucks || {{Tile|2589|3485|0}} || 
 |-
-| Yanille Bank || 2602, 3086, 0 || 
+| Yanille Bank || {{Tile|2602|3086|0}} || 
 |-
-| Port Khazard mine || 2626, 3140, 0 || 
+| Port Khazard mine || {{Tile|2626|3140|0}} || 
 |-
-| Al Kharid bank || 3276, 3176, 0 || 
+| Al Kharid bank || {{Tile|3276|3176|0}} || 
 |-
-| Al Kharid mining site || 3296, 3297, 0 || 
+| Al Kharid mining site || {{Tile|3296|3297|0}} || 
 |-
-| Duel Arena bank chest || 3342, 3267, 0 || 
+| Duel Arena bank chest || {{Tile|3342|3267|0}} || 
 |-
-| Kharidian Desert clay mine || 3426, 3159, 0 || 
+| Kharidian Desert clay mine || {{Tile|3426|3159|0}} || 
 |-
-| Nardah mining site || 3320, 2872, 0 || 
+| Nardah mining site || {{Tile|3320|2872|0}} || 
 |-
-| Nardah bank || 3434, 2888, 0 || 
+| Nardah bank || {{Tile|3434|2888|0}} || 
 |-
-| Granite and sandstone quarry || 3170, 2913, 0 || 
+| Granite and sandstone quarry || {{Tile|3170|2913|0}} || 
 |-
-| South-east Varrock mine || 3292, 3353, 0 || 
+| South-east Varrock mine || {{Tile|3292|3353|0}} || 
 |-
-| South-west Varrock mine || 3176, 3362, 0 || 
+| South-west Varrock mine || {{Tile|3176|3362|0}} || 
 |-
-| Varrock east bank || 3259, 3407, 0 || 
+| Varrock east bank || {{Tile|3259|3407|0}} || 
 |-
-| Lumbridge Swamp south-east mine || 3227, 3150, 0 || 
+| Lumbridge Swamp south-east mine || {{Tile|3227|3150|0}} || 
 |-
-| Burgh de Rott bank || 3500, 3219, 0 || ring teleport needs [[In Aid of the Myreque]]
+| Burgh de Rott bank || {{Tile|3500|3219|0}} || ring teleport needs [[In Aid of the Myreque]]
 |-
-| Canifis Bank || 3504, 3487, 0 || ring teleport needs [[Priest in Peril]]
+| Canifis Bank || {{Tile|3504|3487|0}} || ring teleport needs [[Priest in Peril]]
 |-
-| Mos Le'Harmless bank || 3687, 2969, 0 || ring teleport needs [[Cabin Fever]]
+| Mos Le'Harmless bank || {{Tile|3687|2969|0}} || ring teleport needs [[Cabin Fever]]
 |-
-| Gnome stronghold Bank || 2460, 3432, 0 || 
+| Gnome stronghold Bank || {{Tile|2460|3432|0}} || 
 |-
-| Lletya bank || 2329, 3163, 0 || ring teleport needs [[Mourning's End Part I]]
+| Lletya bank || {{Tile|2329|3163|0}} || ring teleport needs [[Mourning's End Part I]]
 |-
-| Piscatoris mining site || 2336, 3636, 0 || 
+| Piscatoris mining site || {{Tile|2336|3636|0}} || 
 |-
-| North Edgeville mining site || 3101, 3569, 0 || Wilderness (the ring warns)
+| North Edgeville mining site || {{Tile|3101|3569|0}} || Wilderness (the ring warns)
 |-
-| Southern wilderness mine || 3025, 3591, 0 || Wilderness (the ring warns)
+| Southern wilderness mine || {{Tile|3025|3591|0}} || Wilderness (the ring warns)
 |-
-| Wilderness Volcano bank || 3188, 3695, 0 || Wilderness (the ring does not warn)
+| Wilderness Volcano bank || {{Tile|3188|3695|0}} || Wilderness (the ring does not warn)
 |-
-| Wilderness hobgoblin mine || 3020, 3809, 0 || Wilderness (the ring warns)
+| Wilderness hobgoblin mine || {{Tile|3020|3809|0}} || Wilderness (the ring warns)
 |-
-| Pirates' Hideout mine || 3059, 3940, 0 || Wilderness (the ring warns)
+| Pirates' Hideout mine || {{Tile|3059|3940|0}} || Wilderness (the ring warns)
 |-
-| Lava Maze mining site || 3062, 3885, 0 || Wilderness (the ring warns)
+| Lava Maze mining site || {{Tile|3062|3885|0}} || Wilderness (the ring warns)
 |-
-| Mage Arena bank || 3093, 3962, 0 || Wilderness (the ring warns)
+| Mage Arena bank || {{Tile|3093|3962|0}} || Wilderness (the ring warns)
 |}
 
 == The star sprite ==
@@ -146,17 +143,12 @@ Talk to the star sprite with stardust in your inventory and it takes up to 200 o
 |-
 | [[Coins]] || 250 × ''d'' || 50,000
 |}
-* You also get a '''mining bonus''' for 1,500 ticks ({{World|duration|1500}} on this world; the sprite says 15 minutes): each ore you mine has a 1 in 6 chance to give a second ore.
+* You also get a '''mining bonus''' for {{World|duration|1500}}: each ore you mine has a 1 in 6 chance to give a second ore.
 * If you own no ancient blueprint, there is a 1 in 500 chance the sprite drops an [[Ancient blueprint]].
-* The sprite stays until 33,333 ticks after its star landed, then the next star falls.
 
 == Ring of the Star Sprite ==
 Show the star sprite an ancient blueprint and it explains the ring. Bring the blueprint, a [[ring mould]], a [[silver bar]], a cut [[dragonstone]] and 200 stardust, and it makes you a [[Ring of the Star Sprite]].
 * '''Rub''' the ring (worn, '''Teleport''') to teleport next to the current star, once a day. Stars in the Wilderness get a warning first, and some sites need a quest or level (see the table above).
-* If you wear the ring when you hand in stardust, you get one extra roll: a 1 in 3 chance of 500 more ticks of mining bonus; else 1 in 5 of a second helping of one of the rewards; else 1 in 25 that the sprite will reward you again that day.
-* Mining a star can also find a blueprint, but only on worlds with the shooting star ring setting on, and it is off <!--worlds-->on both academy worlds; here the<!--/worlds--><!--one-world-->here: the<!--/one-world--> sprite's 1 in 500 drop is the only source.
-
-== The 2009 article ==
-{{2009 article}}
+* If you wear the ring when you hand in stardust, you get one extra roll: a 1 in 3 chance of {{World|duration|500}} more mining bonus; else 1 in 5 of a second helping of one of the rewards; else 1 in 25 that the sprite will reward you again that day.
 
 [[Category:Academy pages]] [[Category:Guides]]
