@@ -138,6 +138,11 @@ class DungeonMonster(id: Int, location: Location?, val dungeon: Dungeon? = null,
     /** Where it died (its drops fall there), once dead. */
     var diedAt: Location? = null; private set
 
+    override fun commenceDeath(killer: Entity?) {
+        fight?.dying()
+        super.commenceDeath(killer)
+    }
+
     override fun finalizeDeath(killer: Entity?) {
         fight?.died()
         val at = location
@@ -212,7 +217,7 @@ object Monsters {
     /**
      * Each kind's swing every so many ticks, from the RuneScape Wiki's Attack rate page: every config has 4, the page's
      * standard rate, right for skeletons, dragons and most bosses. Bosses the page calls random take their own page's
-     * rate (Astea Frostweb and the Necrolord 5; To'Kash and the Gravecreeper the configs' 4); only the Unholy cursebearer
+     * rate (Astea Frostweb and the Necrolord 5; the Gravecreeper the configs' 4; To'Kash draws his own, ToKash); only the Unholy cursebearer
      * is irregular, 3 to 5.
      */
     val ATTACK_TICKS: Map<String, Int> = mapOf(

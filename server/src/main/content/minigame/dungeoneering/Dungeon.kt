@@ -97,6 +97,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         if (!players.remove(p)) return
         if (help?.helper === p || help?.leader === p) finishHelp()
         if (!logout) clearLogoutListener(p, LOGOUT)
+        bossMonster?.fight?.left(p)
         removeAttribute(p, ATTR)
         removeAttribute(p, INSIDE)
         p.unhook(clickHook)

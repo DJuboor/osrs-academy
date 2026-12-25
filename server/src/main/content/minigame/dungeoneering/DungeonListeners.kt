@@ -101,6 +101,10 @@ class DungeonListeners : InteractionListener {
             Dungeon.of(player)?.puzzleAt(node.location)?.let { if (kind.isInstance(it)) act(kind.cast(it), player, node as NPC) }
             return@on true
         }
+        on(Dg.npc(ToKash.FROZEN_ADVENTURER), IntType.NPC, "free") { player, node ->
+            (Dungeon.of(player)?.bossMonster?.fight as? ToKash)?.free(player, node as NPC)
+            return@on true
+        }
         val unarmed = Dg.npcs(StoneWeapons.UNARMED)
         npcs(unarmed, "arm", PuzzleRoom::class.java) { r, p, n -> (r as? ThreeStatueWeapon)?.arm(p, n); (r as? TenStatueWeapon)?.arm(p, n) }
         npcs(intArrayOf(Dg.npc634(StatueBridge.STATUE)), "push", StatueBridge::class.java) { r, p, n -> r.push(p, n) }

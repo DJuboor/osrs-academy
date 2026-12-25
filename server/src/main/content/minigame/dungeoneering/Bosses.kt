@@ -10,6 +10,7 @@ import core.game.node.entity.combat.InteractionType
 import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Projectile
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -164,7 +165,11 @@ abstract class BossFight(val npc: DungeonMonster) {
     open fun landed(by: Entity) {}
     /** A hit by the boss, as it lands ([Entity.getFormattedHit]). */
     open fun formatHit(state: BattleState, hit: Double): Double = hit
+    /** Its last life point is gone, before it falls. */
+    open fun dying() {}
     open fun died() {}
+    /** [p] has left the floor. */
+    open fun left(p: Player) {}
     /** Where its drop falls, dead at [l]. */
     open fun dropsAt(l: Location): Location = l
     /** Whether this death ends the fight (a boss of several dies with its last): the ladder and the boss's drop. */
@@ -1065,62 +1070,157 @@ class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * To'Kash the Bloodchiller (wiki): melee and magic; says "DEEP FREEZE" and freezes a player, who takes large damage a
- * few seconds later unless a teammate rescues him; a solo player is freed at once but still takes the damage. Ours: a
- * teammate beside the ice rescues; the ice shatters after eight ticks (two alone) for 90-100% of his best max hit,
- * through prayer; one freeze every 25 to 40 ticks he fights.
+ * To'Kash the Bloodchiller, by the wiki's pages of 2010 to 2012, the Smuggler's words, Tip.It's guides, Jagex's own files and a
+ * video of a player alone against him at level 127 before the Evolution of Combat ("the video"). He walks up to whoever he
+ * fights and claws them, or throws ice at them, from afar and now and then from beside; prayer softens both and stops
+ * neither. Every 30 seconds, fought or not (wiki, 2010-04 and 2011-10; the video), he says "Sleep now, in the bitter
+ * cold...", three ticks later "DEEP FREEZE!", and two more on everyone in his room is ice: they can eat, but neither move nor
+ * attack. His next blow at one of them breaks the ice and hurts twice, by the ice, which nothing blocks, and by the blow;
+ * whoever is out may free a teammate, unharmed. 16 ticks after the freeze he shouts "I will shatter your soul!" and the ice
+ * about whoever is still in it breaks on them, as hard as at his blow. He swings on through all of it.
+ * Ours: prayer takes half off (Tip.It's "only partially reduce"; half is the wiki's of 2021), a throw from beside one time in
+ * six (the video's 3 of 17), five ticks between swings two times in three and else four (the video; the files say four, the
+ * wiki "varies"), ice hurts half his most to all of it (the video's 73 and 97 of 115), he turns to another of a party every
+ * 30 to 60 ticks ("after some time"), and his most between and past the levels known.
  */
 class ToKash(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13600)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13604), null, null, Bosses.shot(2546)),
-    )
-    var frozen: Player? = null; private set
-    private var shatterAt = 0
+    /** His most, by either attack. */
+    val most = most(npc.definition.combatLevel)
 
-    override fun tick(): Boolean {
-        val f = frozen
-        if (f != null) {
-            val rescuer = party().firstOrNull { it != f && maxOf(abs(it.location.x - f.location.x), abs(it.location.y - f.location.y)) <= 1 }
-            when {
-                rescuer != null -> { thaw(f); sendMessage(f, "${rescuer.username} breaks the ice around you.") }
-                getWorldTicks() >= shatterAt -> shatter(f)
-            }
-            return false
+    /** A player's ice: since when, and the block a teammate clicks. */
+    private class Ice(val since: Int) { var block: NPC? = null; var formed = false }
+    private val ice = LinkedHashMap<Player, Ice>()
+    fun frozen(p: Player) = p in ice
+
+    /** Where he is in his 50 ticks, below 0 before the first. */
+    private var beat = -FIRST.random()
+    private var turnAt = 0
+
+    override val handler = object : MultiSwingHandler(true,
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13605)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13604), null, Bosses.gfx(2547), Bosses.shot(2546)),
+    ) {
+        /** He closes in between his attacks, and throws from where he has got to if one is due. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
+            val melee = CombatStyle.MELEE.swingHandler.canSwing(entity, victim)
+            if (melee == InteractionType.STILL_INTERACT || npc.properties.combatPulse.getNextAttack() > getWorldTicks()) return melee
+            return super.canSwing(entity, victim)
         }
-        val t = target() ?: return false
-        if (specialDue(25..40)) deepFreeze(t)
+
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
+
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            (victim as? Player)?.let { if (it in ice) shatter(it) }
+            npc.properties.attackSpeed = if (RandomFunction.random(3) == 0) 4 else 5
+            next = attacks[if (RandomFunction.random(THROW_IN) == 0) 1 else 0] // a claw out of reach is a throw
+            return super.swing(entity, victim, state)
+        }
+    }
+
+    /** The engine stops a prayed-against hit whole: half of his comes back. */
+    override fun formatHit(state: BattleState, hit: Double): Double {
+        val p = state.victim as? Player ?: return hit
+        return if (state.style?.let { p.hasProtectionPrayer(it) } == true) state.estimatedHit * 0.5 else hit
+    }
+
+    override fun attackable(by: Entity, message: Boolean): Boolean {
+        if (by !in ice) return true
+        if (message && by is Player) sendMessage(by, "You're stunned.")
         return false
     }
 
-    fun deepFreeze(p: Player) {
-        sendChat(npc, "DEEP FREEZE!")
-        animate(npc, Bosses.anim(13278)); npc.graphics(Bosses.gfx(2544))
-        p.walkingQueue.reset(); p.pulseManager.clear()
-        p.lock(30)
+    override fun tick(): Boolean {
+        val now = getWorldTicks(); val party = party()
+        for ((p, i) in ice.toList()) if (p !in party) thaw(p) else if (!i.formed && now >= i.since + GROWS) form(p, i)
+        when (beat++.mod(CYCLE).takeIf { beat > 0 }) {
+            0 -> sendChat(npc, "Sleep now, in the bitter cold...")
+            CALL -> {
+                sendChat(npc, "DEEP FREEZE!")
+                animate(npc, Bosses.anim(13278), true); npc.graphics(Bosses.gfx(2544))
+                val pulse = npc.properties.combatPulse
+                pulse.setNextAttack(maxOf(pulse.getNextAttack() - now, REST.random()))
+            }
+            CALL + 2 -> party.forEach { freeze(it) }
+            CALL + 16 -> {
+                sendChat(npc, "I will shatter your soul!")
+                animate(npc, Bosses.anim(13283), true); npc.graphics(Bosses.gfx(2549))
+                ice.keys.toList().forEach { shatter(it) }
+            }
+        }
+        if (now >= turnAt && ice.isEmpty()) { // he turns from nobody's ice
+            if (turnAt > 0 && target() != null) party.filter { it != target() }.randomOrNull()?.let { npc.properties.combatPulse.attack(it) }
+            turnAt = now + TURN.random()
+        }
+        return false
+    }
+
+    /** Ice grows about [p], who can no longer move or attack. */
+    fun freeze(p: Player) {
+        if (p in ice) return
+        ice[p] = Ice(getWorldTicks())
+        p.walkingQueue.reset(); p.pulseManager.clear(); p.properties.combatPulse.stop()
+        p.locks.lockMovement(HELD); p.locks.lockTeleport(HELD)
         p.graphics(Bosses.gfx(2545))
-        p.appearance.transformNPC(Dg.npc(FROZEN_ADVENTURER)); p.appearance.sync()
-        sendMessage(p, "You have been frozen solid!")
-        frozen = p
-        shatterAt = getWorldTicks() + if (party().size > 1) 8 else 2
+        sendMessage(p, "You've been frozen solid!")
+    }
+
+    /** The ice is whole: [p] is a block of it, and in a party one the others can click stands on the same tile. */
+    private fun form(p: Player, i: Ice) {
+        i.formed = true
+        val id = Dg.npc(FROZEN_ADVENTURER)
+        p.faceLocation(npc.centerLocation)
+        p.appearance.transformNPC(id); p.appearance.sync()
+        if (dungeon.players.size > 1) i.block = NPC(id, p.location).also { it.isWalks = false; it.isNeverWalks = true; it.init(); it.faceLocation(npc.centerLocation) }
+    }
+
+    /** [by] breaks the ice of [block]: nobody is hurt. */
+    fun free(by: Player, block: NPC) {
+        if (by in ice) return
+        val p = ice.entries.firstOrNull { it.value.block === block }?.key ?: return
+        thaw(p)
+        sendMessage(p, "${by.username} breaks the ice around you.")
     }
 
     private fun thaw(p: Player) {
-        frozen = null
-        p.unlock()
-        p.appearance.transformNPC(-1); p.appearance.sync()
-        p.graphics(Bosses.gfx(2548))
+        val i = ice.remove(p) ?: return
+        i.block?.clear()
+        if (i.formed) { p.appearance.transformNPC(-1); p.appearance.sync() }
+        p.locks.unlockTeleport()
+        if (p.skills.lifepoints > 0) { p.locks.unlockMovement(); p.graphics(Bosses.gfx(2548)) } // the dead are held by their death
     }
 
-    fun shatter(p: Player) {
+    /** The ice about [p] breaks on them. */
+    private fun shatter(p: Player) {
         thaw(p)
-        npc.graphics(Bosses.gfx(2549))
-        val best = maxOf(max(CombatStyle.MELEE, p), max(CombatStyle.MAGIC, p))
-        p.impactHandler.manualHit(npc, RandomFunction.random(best * 9 / 10, best + 1), HitsplatType.NORMAL)
         sendMessage(p, "The ice encasing you shatters violently.")
+        p.impactHandler.manualHit(npc, RandomFunction.random((most + 1) / 2, most + 1), HitsplatType.NORMAL)
     }
 
-    override fun died() { frozen?.let { thaw(it) } }
+    override fun left(p: Player) = thaw(p)
+    override fun dying() { sendChat(npc, "RAAAAAAARGH!"); ice.keys.toList().forEach { thaw(it) } }
 
-    companion object { const val FROZEN_ADVENTURER = 10022 }
+    companion object {
+        /** 601's block of ice with someone in it; its twin 10023, for a woman, looks the same. */
+        const val FROZEN_ADVENTURER = 10022
+        const val CYCLE = 50
+        /** From "Sleep now" to "DEEP FREEZE!". */
+        private const val CALL = 3
+        /** How long the ice takes to grow. */
+        private const val GROWS = 2
+        /** Longer than he ever leaves anyone in it. */
+        private const val HELD = 20
+        private const val THROW_IN = 6
+        private val REST = 2..6
+        private val FIRST = 10..40
+        private val TURN = 30..60
+        /** His max hits the wiki has (2011-06), by combat level, over ten; the first Lakhrahnaz's, between and past them ours, on a straight line. */
+        private val MOST = listOf(5 to 20, 104 to 94, 127 to 115, 159 to 203, 188 to 260)
+        fun most(level: Int): Int {
+            val i = (1 until MOST.size - 1).firstOrNull { level <= MOST[it].first } ?: (MOST.size - 1)
+            val (l0, h0) = if (level > MOST.last().first) MOST.first() else MOST[i - 1]
+            val (l1, h1) = MOST[i]
+            return ((h0 + (h1 - h0) * (level - l0) / (l1 - l0).toDouble()) / 10).roundToInt()
+        }
+    }
 }

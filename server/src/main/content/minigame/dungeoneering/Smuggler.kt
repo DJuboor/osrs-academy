@@ -106,7 +106,8 @@ object Smuggler {
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
-     * reports it; the luminescent icefiend's and the behemoth's in his words (the wiki's transcript of him); no capture holds the others'.
+     * reports it; the luminescent icefiend's, the behemoth's and To'Kash's in his words (the wiki's transcripts of him); no capture
+     * holds the others'.
      */
     fun advice(d: Dungeon): String? {
         if (d.layout.boss !in d.map.opened) return null
@@ -118,6 +119,9 @@ object Smuggler {
             Boss.LUMINESCENT_ICEFIEND -> "The luminescent icefiend is a larger, more powerful variant of the icefiends wandering Daemonheim. It uses magic and ranged attacks with equal proficiency. It will use a devastating spell at certain pain thresholds. Encasing itself in ice, it will become immune to all damage and rain down icicles from above. It is best to avoid these icicles at all costs!"
             Boss.PLANE_FREEZER_LAKHRAHNAZ -> "Plane-freezer Lakhrahnaz is a strange creature known as a stalker. It is resistant to ranged and magic attacks, but, unfortunately, striking it with your sword won't be easy. " +
                 "It has frozen the area around it, which has become too slippery to walk on. You must overcome its variety of melee, ranged and magic attacks, as well as the slippery floor of its lair, to get up close and strike at the beast."
+            Boss.TOKASH_THE_BLOODCHILLER -> "To'Kash the Bloodchiller is a powerful demon. Like all of its kind, it is susceptible to magic. The demon uses magical as well as melee attacks. " +
+                "To'Kash has the power to flash-freeze the air's moisture, encasing its victims in blocks of ice. If this happens, I hope you have a friend with you. " +
+                "You can break a fellow adventurer out of the ice and free them without harming them. If To'Kash frees them, however, he is far from gentle."
             else -> null
         }
     }

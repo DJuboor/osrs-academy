@@ -835,29 +835,142 @@ class DungeonBossesTest {
         assertTrue((1..491).zipWithNext().all { (a, b) -> Lakhrahnaz.most(a) <= Lakhrahnaz.most(b) })
     }
 
-    @Test fun tokash_deep_freeze_shatters_alone_and_a_teammate_breaks_it() {
-        withBoss(Boss.TOKASH_THE_BLOODCHILLER, "solo") { ps, _, f ->
-            val t = f as ToKash
-            val p = ps[0]
-            t.deepFreeze(p)
-            assertEquals(Dg.npc(ToKash.FROZEN_ADVENTURER), p.appearance.npcId)
-            p.skills.lifepoints = 99
-            TestUtils.advanceTicks(4, false)
-            assertNull(t.frozen)
-            assertEquals(-1, p.appearance.npcId)
-            assertTrue(p.skills.lifepoints < 99, "alone, the ice shatters on you")
-        }
-        withBoss(Boss.TOKASH_THE_BLOODCHILLER, "duo", party = 2) { ps, _, f ->
-            val t = f as ToKash
-            ps[1].properties.teleportLocation = ps[0].location.transform(3, 0, 0)
+    /** Ticks on until [t] has [p] in ice, at most a cycle and its start. */
+    private fun untilFrozen(t: ToKash, p: Player) { var n = 0; while (!t.frozen(p)) { assertTrue(n++ < 100, "no freeze"); p.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false) } }
+
+    @Test fun tokash_freezes_every_thirty_seconds_and_his_blow_breaks_the_ice() = withBoss(Boss.TOKASH_THE_BLOODCHILLER, "fight") { ps, _, f ->
+        val t = f as ToKash; val p = ps[0]; val npc = t.npc
+        p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.lifepoints = 5000
+        assertTrue(Bosses.gap(npc, p.location) > 3)
+        npc.attack(p)
+        val froze = ArrayList<Int>(); val held = ArrayList<Int>(); val shouts = ArrayList<Int>(); val breaks = ArrayList<Int>()
+        var claws = 0; var throws = 0; var most = 0; var was = false; var came = -1; var blocks = 0
+        var last: Any? = null; var next = -1; val gaps = ArrayList<Int>()
+        for (now in 1..1200) {
+            val lp = p.skills.lifepoints; val at = p.location
             TestUtils.advanceTicks(1, false)
-            t.deepFreeze(ps[0])
-            TestUtils.advanceTicks(2, false)
-            assertEquals(ps[0], t.frozen, "nobody beside you yet")
-            ps[1].properties.teleportLocation = ps[0].location.transform(1, 0, 0)
-            TestUtils.advanceTicks(2, false)
-            assertNull(t.frozen, "a teammate beside you breaks the ice")
-            assertEquals(-1, ps[0].appearance.npcId)
+            val a = npc.animator.animation; val due = npc.properties.combatPulse.getNextAttack()
+            if (due != next) { if (next >= 0) gaps += due - next; next = due; when (a?.id) { Dg.seq(13605) -> claws++; Dg.seq(13604) -> throws++ } }
+            if (a !== last) { last = a; if (a?.id == Dg.seq(13283)) shouts += now }
+            if (came < 0 && Bosses.gap(npc, p.location) <= 1) came = now
+            val is_ = t.frozen(p)
+            if (is_ && !was) { froze += now; assertTrue(p.locks.isMovementLocked && p.locks.isTeleportLocked && !p.locks.isInteractionLocked, "held, but can eat"); assertFalse(npc.isAttackable(p, core.game.node.entity.combat.CombatStyle.MELEE, false)) }
+            if (is_ && was) assertEquals(at, p.location)
+            if (p.appearance.npcId == Dg.npc(ToKash.FROZEN_ADVENTURER)) { blocks++; assertTrue(is_) }
+            if (!is_ && was) { held += now - froze.last(); breaks += lp - p.skills.lifepoints; assertFalse(p.locks.isMovementLocked); assertEquals(-1, p.appearance.npcId) }
+            most = maxOf(most, lp - p.skills.lifepoints)
+            was = is_
+            p.skills.lifepoints = 5000
+        }
+        println("to'kash: level ${npc.definition.combatLevel}, most ${t.most}, beside at $came; claws $claws, throws $throws, ticks between ${gaps.groupingBy { it }.eachCount()}, froze ${froze.size}, held $held, broke for $breaks, shouts ${shouts.size}, most in a tick $most, $blocks ticks a block")
+        assertTrue(came in 1..25, "he comes to you: $came")
+        assertTrue(froze.size in 23..24 && froze.zipWithNext().all { (a, b) -> b - a == ToKash.CYCLE }, "$froze")
+        assertTrue(shouts.size in 23..24, "$shouts")
+        assertTrue(held.all { it in 0..14 } && breaks.all { it >= (t.most + 1) / 2 }, "$held $breaks")
+        assertTrue(held.count { it < 14 } > held.size * 3 / 4, "mostly by his blow, not by the shout: $held")
+        assertTrue(claws + throws in 215..285 && throws in 20..75, "$claws, $throws")
+        assertTrue(blocks > 0)
+    }
+
+    @Test fun tokash_freezes_the_whole_party_and_only_one_who_is_out_frees_a_teammate() = withBoss(Boss.TOKASH_THE_BLOODCHILLER, "trio", party = 3) { ps, d, f ->
+        val t = f as ToKash
+        val (a, b, c) = ps
+        ps.forEach { it.skills.lifepoints = 5000 }
+        // a is out of the room as the ice comes; nobody is fighting him
+        a.properties.teleportLocation = d.home
+        TestUtils.advanceTicks(1, false)
+        untilFrozen(t, b)
+        assertTrue(t.frozen(c)); assertFalse(t.frozen(a), "not in his room")
+        fun blocks() = core.game.world.map.RegionManager.getLocalEntities(b.location, 12).filterIsInstance<core.game.node.entity.npc.NPC>().filter { it.id == Dg.npc(ToKash.FROZEN_ADVENTURER) }
+        TestUtils.advanceTicks(3, false)
+        assertEquals(2, blocks().size)
+        a.properties.teleportLocation = b.location.transform(1, 0, 0)
+        TestUtils.advanceTicks(1, false)
+        assertFalse(t.frozen(a), "nor by coming back")
+        fun free(by: Player, of: Player) { val n = blocks().first { it.location == of.location }; assertEquals("Free", n.definition.options.first { it != null && it != "null" }); assertTrue(core.game.interaction.InteractionListeners.run(n.id, core.game.interaction.IntType.NPC, "Free", by, n) || t.frozen(by)); TestUtils.advanceTicks(6, false) }
+        val block = blocks().first { it.location == b.location }
+        t.free(c, block)
+        assertTrue(t.frozen(b), "ice frees nobody")
+        val before = b.skills.lifepoints
+        free(a, b)
+        assertFalse(t.frozen(b), "a teammate's click frees")
+        assertEquals(before, b.skills.lifepoints, "without harm")
+        assertEquals(-1, b.appearance.npcId)
+        assertFalse(b.locks.isMovementLocked)
+        assertTrue(t.frozen(c))
+        assertEquals(1, blocks().size, "its block goes")
+        val lc = c.skills.lifepoints; val la = a.skills.lifepoints; val lb = b.skills.lifepoints
+        TestUtils.advanceTicks(14, false)
+        assertFalse(t.frozen(c), "his shout breaks the rest")
+        assertTrue(lc - c.skills.lifepoints in (t.most + 1) / 2..t.most, "and hurts them: ${lc - c.skills.lifepoints} of ${t.most}")
+        assertEquals(la to lb, a.skills.lifepoints to b.skills.lifepoints, "nobody else")
+        assertEquals(0, blocks().size)
+    }
+
+    @Test fun tokash_lets_go_whoever_dies_or_leaves_and_all_as_he_dies() = withBoss(Boss.TOKASH_THE_BLOODCHILLER, "thaw", party = 2) { ps, d, f ->
+        val t = f as ToKash
+        val (a, b) = ps
+        untilFrozen(t, a); assertTrue(t.frozen(b))
+        TestUtils.advanceTicks(3, false)
+        d.leave(b, false)
+        assertFalse(t.frozen(b)); assertEquals(-1, b.appearance.npcId); assertFalse(b.locks.isMovementLocked)
+        assertTrue(t.frozen(a))
+        core.api.impact(t.npc, t.npc.skills.maximumLifepoints)
+        TestUtils.advanceTicks(2, false)
+        assertFalse(t.frozen(a), "with his last life point the ice goes"); assertEquals(-1, a.appearance.npcId); assertFalse(a.locks.isMovementLocked)
+        assertEquals(5000, a.skills.lifepoints)
+    }
+
+    @Test fun prayer_takes_half_off_tokashs_blows_and_nothing_off_his_ice() = withBoss(Boss.TOKASH_THE_BLOODCHILLER, "pray") { ps, _, f ->
+        val t = f as ToKash; val p = ps[0]; val h = t.handler
+        p.properties.teleportLocation = beside(t)
+        TestUtils.advanceTicks(1, false)
+        p.skills.setStaticLevel(Skills.DEFENCE, 1); p.skills.setStaticLevel(Skills.PRAYER, 99); p.skills.prayerPoints = 99.0
+        fun most(style: core.game.node.entity.combat.CombatStyle): Int {
+            var m = 0
+            repeat(1500) {
+                p.skills.lifepoints = 5000
+                val state = core.game.node.entity.combat.BattleState(t.npc, p)
+                h.swing(t.npc, p, state)
+                if (state.style != style) return@repeat
+                h.adjustBattleState(t.npc, p, state); h.impact(t.npc, p, state)
+                m = maxOf(m, 5000 - p.skills.lifepoints)
+            }
+            return m
+        }
+        val melee = core.game.node.entity.combat.CombatStyle.MELEE; val magic = core.game.node.entity.combat.CombatStyle.MAGIC
+        assertEquals(t.most to t.most, most(melee) to most(magic))
+        p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE)
+        assertEquals(t.most / 2 to t.most, most(melee) to most(magic))
+        p.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC)
+        assertEquals(t.most to t.most / 2, most(melee) to most(magic))
+    }
+
+    @Test fun tokash_turns_to_another_of_the_party_in_time() = withBoss(Boss.TOKASH_THE_BLOODCHILLER, "turn", party = 2) { ps, _, f ->
+        val t = f as ToKash
+        t.npc.attack(ps[0])
+        val on = IntArray(2); var turns = 0; var who: Player? = null
+        repeat(600) {
+            ps.forEach { it.skills.lifepoints = 5000 }
+            TestUtils.advanceTicks(1, false)
+            val v = t.target() ?: return@repeat
+            on[ps.indexOf(v)]++
+            if (who != null && v !== who) turns++
+            who = v
+        }
+        println("to'kash: ticks on each ${on.toList()}, turns $turns")
+        assertTrue(turns in 6..22 && on.all { it > 100 }, "$turns ${on.toList()}")
+    }
+
+    @Test fun tokashs_life_points_and_most_are_the_wikis_where_known() {
+        val defs = (10313..10328).map { core.cache.def.impl.NPCDefinition.forId(it) }.associateBy { it.combatLevel }
+        for ((level, lp) in listOf(104 to 270, 127 to 330, 159 to 390, 188 to 434)) assertEquals(lp.toString(), defs.getValue(level).handlers["lifepoints"].toString())
+        for ((level, most) in listOf(104 to 9, 127 to 12, 159 to 20, 188 to 26)) assertEquals(most, ToKash.most(level))
+        assertTrue((1..512).zipWithNext().all { (a, b) -> ToKash.most(a) <= ToKash.most(b) })
+        withBoss(Boss.TOKASH_THE_BLOODCHILLER, "advice4") { _, d, _ ->
+            val pages = Smuggler.pages(Smuggler.advice(d)!!)
+            assertEquals(Smuggler.advice(d), pages.joinToString(" "))
+            assertTrue(pages.all { it.length <= 4 * 54 })
         }
     }
 }
