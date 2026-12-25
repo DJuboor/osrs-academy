@@ -42,6 +42,9 @@ public final class AnimFrameset extends SecondaryNode {
 	public static AnimFrameset create(@OriginalArg(0) Js5 animsArchive, @OriginalArg(2) Js5 basesArchive, @OriginalArg(4) int id) {
 		@Pc(5) boolean ready = true;
 		@Pc(16) int[] fileIds = animsArchive.getFileIds(id);
+		if (fileIds == null) { // academy: a frameset this client's cache has not
+			return null;
+		}
 		for (@Pc(18) int i = 0; i < fileIds.length; i++) {
 			@Pc(30) byte[] bytes = animsArchive.fetchFileNoDiscard(fileIds[i], id);
 			if (bytes == null) {

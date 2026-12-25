@@ -21,7 +21,7 @@ public class MusicPlayer {
 
 	@OriginalMember(owner = "client!wj", name = "a", descriptor = "(IIB)V")
 	public static void playJingle(@OriginalArg(0) int length, @OriginalArg(1) int jingleGroupId) {
-		if (Preferences.musicVolume != 0 && jingleGroupId != -1) {
+		if (Preferences.musicVolume != 0 && jingleGroupId != -1 && client.js5Archive11.getGroupCapacity(jingleGroupId) != 0) { // academy: one this client's cache has not would hold the music for good
 			AcademyJingle.play(client.js5Archive11, jingleGroupId, Preferences.musicVolume); // academy: over the music, which waits (was MidiPlayer.playImmediate)
 			MidiPlayer.jingle = true;
 		}

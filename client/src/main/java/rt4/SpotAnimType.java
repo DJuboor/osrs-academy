@@ -21,7 +21,7 @@ public final class SpotAnimType {
 	public int id;
 
 	@OriginalMember(owner = "client!eg", name = "o", descriptor = "I")
-	private int modelId;
+	int modelId;
 
 	@OriginalMember(owner = "client!eg", name = "s", descriptor = "[S")
 	private short[] recol_d;

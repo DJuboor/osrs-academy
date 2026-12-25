@@ -31,6 +31,8 @@ public class SpotAnimTypeList {
 		spotAnim.id = id;
 		if (src != null) {
 			spotAnim.decode(new Buffer(src));
+		} else {
+			spotAnim.modelId = -1; // academy: of a cache newer than this client's: nothing, not model 0
 		}
 		types.put(spotAnim, id);
 		return spotAnim;
