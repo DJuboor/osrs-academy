@@ -1,5 +1,6 @@
-{{Academy note|The Slayer rewards window, as this world's code runs it: what Slayer points buy and what each reward costs. The containers and belts are unlocked in tiers, keep their tier if you lose the item (Reclaim gives a new one), and can be paid for with Slayer points or the [[Skilling master]]'s skilling points. Unlocks cost the same on every world. What you pay for per use (cancel, block, the Buy tab) follows the world's points dial, so it costs as many tasks on every world (see [[Slayer points]]).}}
-The '''Slayer rewards''' window is where [[Slayer points]] are spent. Open it from any [[Slayer master]] with the right-click '''Rewards''' option, or in conversation ("Rewards for Slayer points."). The window has four tabs, '''Unlock''', '''Extend''', '''Buy''' and '''Tasks''', and shows your points at the top. Each unlock and each task change asks you to confirm before it spends anything.
+The '''Slayer rewards''' window is where Slayer points are spent: on containers that pick up your kills' drops, on the [[Slayer helmet]], and on changing or blocking tasks. What a task pays is on [[Slayer]].
+
+ Open it from any [[Slayer master]] with the right-click '''Rewards''' option, or in conversation ("Rewards for Slayer points."). The '''Extend''' tab is empty: tasks can't be made longer here. The window shows your points at the top. Each unlock and each task change asks you to confirm before it spends anything.
 
 The [[Skilling master]] in Falador Park opens the same window for skilling points. The container and belt tiers are shared: a tier bought with either kind of points is yours in both windows.
 
@@ -108,13 +109,10 @@ The tier belongs to you, not to the item. If you lose a container (dropped, dest
 |-
 | Bigger and badder || 150 || [[Superior slayer monster]]s may appear while you're on task.
 |}
-The last four add tasks. Until you buy them, no master assigns red dragons, basilisks, vampyres or warped creatures. The salt, ice coolers and fungicide used by the finishing blows can come from the stocked Slayer belt instead of your backpack.
-
-== Extend ==
-This world has no task extensions; the tab is empty.
+Seeing red, Basilocked, Actual vampyre slayer and Warped reality add tasks. Until you buy them, no master assigns red dragons, basilisks, vampyres or warped creatures. The salt, ice coolers and fungicide used by the finishing blows can come from the stocked Slayer belt instead of your backpack.
 
 == Buy ==
-Each item can be bought 1, 5, 10 or 50 times at once. '''Value''' shows the price. The ring costs 2009's 75 points times the world's points dial (x{{World|slayer_points}}); what turns into coins or experience costs 2009's price times the dial and divided by the world's task size, so an hour of tasks buys no more of it than in 2009. Prices are rounded to two figures.
+Each item can be bought 1, 5, 10 or 50 times at once. '''Value''' shows the price. 
 {| class="wikitable"
 ! Item !! Points here !! Gives
 |-
@@ -133,7 +131,7 @@ Each item can be bought 1, 5, 10 or 50 times at once. '''Value''' shows the pric
 The tab shows your current assignment, with two buttons:
 * '''Cancel''' ({{World|point_price|30}} points): the task is cleared and you can ask a master for a new one. You may be given the same monster again later.
 * '''Block''' ({{World|point_price|100}} points): the task is cleared and no master assigns it again while it stays blocked.
-Both cost 2009's 30 and 100 points times the world's points dial. Neither one resets your task streak. The same cancel is offered from an [[Enchanted gem]], a [[Slayer helmet]] or an [[Eternal gem]]: '''Get new task''' while you still have a task offers to cancel it for {{World|point_price|30}} points and gives you a new task from the same master.
+Neither one resets your task streak. The same cancel is offered from an [[Enchanted gem]], a [[Slayer helmet]] or an [[Eternal gem]]: '''Get new task''' while you still have a task offers to cancel it for {{World|point_price|30}} points and gives you a new task from the same master.
 
 '''Block slots''': up to 8. Each slot opens at a share of the quest points this world's quests give: the first at an eighth of the total, the second at a quarter, and so on, so the eighth needs every quest point. A locked slot shows the quest points it needs. Click a blocked task to '''Unblock''' it. The points you paid are not refunded.
 

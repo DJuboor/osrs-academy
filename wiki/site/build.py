@@ -128,6 +128,11 @@ def page_things(title: str, things: list[dict]) -> list[dict]:
     return sorted(things, key=lambda p: (norm(p["name"]) != title, -sum(w.get("count", 1) for w in p.get("where", []))))
 
 
+def no_thing(wikitext: str) -> bool:
+    """Whether a page of ours is about no single thing of the game: a skill's, or one with <!--no facts-->."""
+    return "[[Category:Skills]]" in wikitext and "[[Category:Academy pages]]" in wikitext or "<!--no facts-->" in wikitext
+
+
 def category_pages(text: dict[str, str]) -> dict[str, str]:
     """Category:<name> for every category an article is in, listing its pages as the 2009 wiki's category page did."""
     members: dict[str, set[str]] = defaultdict(set)
@@ -779,7 +784,7 @@ def main() -> None:
             return main_page(guide_of, academy, len(snap), len(kpages), lambda t: t in text or t in redirects)
         if name in ("presets", "preset"):
             return preset_table(name, args)
-        return (gear.template(kpages, title_of)(name, args) or training.template(skilling, title_of)(name, args)
+        return (gear.template(kpages, title_of)(name, args) or training.template(skilling, title_of, kpages)(name, args)
                 or money.template(kpages)(name, args) or combat_table(name, args) or earn(name, args))
 
     ctx = Context(exists=lambda t: resolve(t) in text, data=data)
@@ -834,7 +839,8 @@ def main() -> None:
                 r.html = (f'<div class="messagebox"><b>This world has a step guide for this quest: <a href="{url(gt)}">{html.escape(gt)}</a>.</b>'
                           f'<small>{"Agents: quest_helper gives your exact next step from this guide. " if ai_play else ""}Where the text below disagrees with it, the guide is right: it was walked here.</small></div>') + r.html
         boxes, agent_facts = [], []
-        things = page_things(t, by_title.get(t, []))
+        # a page about a skill, or one marked so, is about no one thing: what shares its name (a Mining rock, a house) has no box
+        things = [] if no_thing(text[t]) else page_things(t, by_title.get(t, []))
         # variants of one thing (goblins of nine levels) share one box and one section: the most placed one speaks for them
         lead_things = [things[0]] + [p for p in things[1:] if p["kind"] != things[0]["kind"]] if things else []
         for p in things:

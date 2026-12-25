@@ -1,5 +1,4 @@
-{{Academy note|In this world every skillcape has OSRS's Boost (except Agility's), and the capes whose place or item exists here also have their OSRS function: guild and house teleports, the Magic cape's spellbook swap, the Defence cape's ring of life, the Ranging cape's accumulator, the Runecraft cape as a tiara for every altar, faster Hitpoints regeneration, better pickpocketing, food that never burns, The Summoning cape stores summoning scrolls. On top of those, every cape has an extra effect of this world's own (see [[#Extra effects]]), every hood holds a slayer helmet, and every cape and hood is always kept on death. Everything below is read from the engine; where the 2009 article at the end differs, this page is how the world works.}}
-A '''skillcape''' (Cape of Accomplishment) is the cape for level 99 in a skill. Each skill has one, a trimmed version and a hood.
+A '''skillcape''' is the cape you may wear at level 99 in a skill. Every skill has its own, sold by that skill's master for 99,000 coins with a hood. Each one gives a teleport, an extra effect or both, so it is worth buying more than one. With 99 in every skill you can get the [[Max cape]], which does it all.
 
 == Getting and wearing one ==
 * '''The [[Dungeoneering]] cape is apart.''' Thok at [[Daemonheim]] sells it at 99 (and the master cape at 120). It is always untrimmed and has no Boost, emote or extra effect, its hood holds no slayer helmet, and it is not kept on death for free. The rest of this page is about the other skills' capes.
@@ -147,10 +146,10 @@ Every cape has one more effect of this world's own. Passive ones work while the 
 |}
 The rest are teleports, in the table above. A day runs to midnight server time.
 
-=== Effect: a 2009scape perk instead ===
-Fifteen capes have an '''Effect''' option, worn and in the backpack. It swaps the cape's extra effect above for the perk 2009scape gave it, and back; the choice is kept when you log out. While a cape has its perk, its extra is off, and an option that is its extra (Search, Grapple, Restore, Check, Get new task, Renew) says so. The [[Max cape]] always has this world's extras.
+=== Effect: a different perk ===
+Fifteen capes have an '''Effect''' option, worn and in the backpack. It swaps the cape's extra effect above for the perk in this table, and back; the choice is kept when you log out. While a cape has its perk, its extra is off, and an option that is its extra (Search, Grapple, Restore, Check, Get new task, Renew) says so. The [[Max cape]] always has this world's extras.
 {| class="wikitable"
-! Cape !! Its 2009scape perk
+! Cape !! Its other perk
 |-
 | Attack || Your melee attacks are more accurate.
 |-
@@ -182,7 +181,7 @@ Fifteen capes have an '''Effect''' option, worn and in the backpack. It swaps th
 |-
 | Summoning || Your pets never grow hungry.
 |}
-The first five (Attack, Strength, Defence, Ranged and Hitpoints) do nothing in player-versus-player zones and minigames. The Farming cape's 2009scape perk, ten free seeds a day, and the Magic and Runecraft capes' (spellbook swaps and a way into the Abyss, which they already have) are not offered.
+The first five (Attack, Strength, Defence, Ranged and Hitpoints) do nothing in player-versus-player zones and minigames. The Farming cape's other perk, ten free seeds a day, and the Magic and Runecraft capes' (spellbook swaps and a way into the Abyss, which they already have) are not offered.
 
 == Not in this world ==
 OSRS cape functions that need a place or item this 2009 world does not have:

@@ -1,0 +1,115 @@
+'''Thieving''' is the skill of picking pockets, robbing market stalls and opening locked chests and doors. It pays in coins, seeds and gems as you go. To level it, follow [[Thieving training]].
+
+== How it works ==
+* '''Pickpocket''' a person with their right-click option. A success takes 2 [[tick]]s. A failure hurts and stuns you, usually for 5.
+* Your chance grows with your level. This world multiplies it by {{World|skill_success_multiplier}}. The table below shows the level each person stops catching you.
+* You can't pickpocket in combat, or with a full backpack.
+* '''Steal from a stall''' and it stays empty for a while. Stealing never fails, but now and then a guard within 8 tiles sees you and attacks.
+* '''Chests and doors''' marked "Pick-lock" or "Search for traps" give experience too. A [[lockpick]] is needed for the hardest.
+
+== Pickpocketing ==
+{| class="wikitable"
+! Who !! Level !! XP !! Never fails from !! Hits !! Gives !! Where
+|-
+| [[Man]] or woman || 1 || {{XP here|8}} || {{World|food_safe|1|180|240}} || 1 || 3 coins || Lumbridge, Edgeville, Varrock
+|-
+| [[Farmer]] || 10 || {{XP here|14.5}} || {{World|food_safe|10|180|240}} || 1 || 9 coins, or a potato seed || Lumbridge, Draynor Village, Taverley
+|-
+| [[H.A.M. Member]], female || 15 || {{XP here|18.5}} || {{World|food_safe|15|135|240}} || 3 || up to 21 coins, H.A.M. clothes, pickaxes, herbs, easy clues || the H.A.M. hideout west of Lumbridge
+|-
+| [[H.A.M. Member]], male || 20 || {{XP here|22.5}} || {{World|food_safe|20|117|240}} || 3 || the same || the H.A.M. hideout
+|-
+| [[Warrior woman]] or [[Al-Kharid warrior]] || 25 || {{XP here|26}} || {{World|food_safe|25|84|240}} || 2 || 18 coins || East Ardougne; Al Kharid palace
+|-
+| [[Rogue]] || 32 || {{XP here|35.5}} || {{World|food_safe|32|74|240}} || 2 || 25 to 40 coins, runes, a lockpick || Rogues' Castle (Wilderness level 52)
+|-
+| [[Master Farmer]] || 38 || {{XP here|43}} || {{World|food_safe|38|90|240}} || 3 || seeds || Draynor Village's market, the Champions' Guild
+|-
+| [[Guard]] || 40 || {{XP here|46.5}} || {{World|food_safe|40|50|240}} || 2 || 30 coins || Varrock, Falador
+|-
+| [[Fremennik Citizen]] || 45 || {{XP here|65}} || {{World|food_safe|45|65|240}} || 2 || 40 coins || Rellekka
+|-
+| [[Knight of Ardougne]] || 55 || {{XP here|84.3}} || {{World|food_safe|55|50|240}} || 3 || 50 coins || East Ardougne
+|-
+| [[Watchman]] || 65 || {{XP here|137.5}} || {{World|food_safe|65|50|240}} || 3 || 60 coins and bread || Yanille
+|-
+| [[Paladin]] || 70 || {{XP here|151.75}} || {{World|food_safe|70|50|150}} || 3 || 80 coins and 2 chaos runes || East Ardougne
+|-
+| [[Gnome]] || 75 || {{XP here|198.5}} || {{World|food_safe|75|8|120}} || 1 || 300 coins, or gold ore, a fire orb and the like || the Tree Gnome Stronghold
+|-
+| [[Hero]] || 80 || {{XP here|273.3}} || {{World|food_safe|80|6|100}} || 6 || 200 to 300 coins, or death runes, a blood rune, a diamond || East Ardougne
+|-
+| [[Elf]] || 85 || {{XP here|353.3}} || {{World|food_safe|85|6|90}} || 5 || 280 to 350 coins, or death and nature runes, a diamond || Lletya
+|}
+After [[The Feud]] you can [[blackjack]] the bandits and thugs of [[Pollnivneach]].
+
+Warriors, Knights of Ardougne, paladins, gnomes and heroes now and then drop a [[court summons]] for [[Court Cases]].
+
+== Stalls ==
+⟦when instant_resources⟧Stalls refill at once on this world.⟦else⟧A stall takes the time shown to refill.⟦end⟧
+{| class="wikitable"
+! Stall !! Level !! XP !! Refills in !! Gives !! Where
+|-
+| Vegetable stall || 2 || {{XP here|10}} || {{World|resource_respawn|4}} ticks || vegetables || Miscellania, Etceteria
+|-
+| [[Baker's stall]] || 5 || {{XP here|16}} || {{World|resource_respawn|4}} ticks || cakes and bread || East Ardougne, Keldagrim
+|-
+| Tea stall || 5 || {{XP here|16}} || {{World|resource_respawn|12}} ticks || tea || Varrock
+|-
+| [[Silk stall]] || 20 || {{XP here|24}} || {{World|resource_respawn|13}} ticks || silk || East Ardougne, Keldagrim
+|-
+| Wine stall || 22 || {{XP here|27}} || {{World|resource_respawn|27}} ticks || wine || Draynor Village
+|-
+| Seed stall || 27 || {{XP here|10}} || {{World|resource_respawn|19}} ticks || seeds || Draynor Village
+|-
+| Fur stall || 35 || {{XP here|36}} || {{World|resource_respawn|25}} ticks || furs || East Ardougne, Rellekka
+|-
+| Fish stall || 42 || {{XP here|42}} || {{World|resource_respawn|27}} ticks || raw salmon, tuna, lobster || Rellekka, Miscellania, Etceteria
+|-
+| Crossbow stall || 49 || {{XP here|52}} || {{World|resource_respawn|19}} ticks || bolts and crossbow parts || Keldagrim
+|-
+| Silver stall || 50 || {{XP here|54}} || {{World|resource_respawn|50}} ticks || silver ore || East Ardougne, Keldagrim
+|-
+| Spice stall || 65 || {{XP here|81}} || {{World|resource_respawn|134}} ticks || spice || East Ardougne
+|-
+| [[Gem stall]] || 75 || {{XP here|160}} || {{World|resource_respawn|300}} ticks || uncut sapphire to diamond || East Ardougne, Keldagrim
+|}
+In [[Keldagrim]] the gem and silver stalls refill twice as fast and pay half. The bakery refills half as fast and pays double. The guards on that floor attack thieves they catch.
+
+== Chests ==
+{| class="wikitable"
+! Chest !! Level !! XP !! Holds
+|-
+| 10-coin chest || 13 || {{XP here|7.8}} || 10 coins
+|-
+| Nature rune chest || 28 || {{XP here|25}} || 3 coins and a nature rune
+|-
+| 50-coin chest || 43 || {{XP here|125}} || 50 coins
+|-
+| Arrowtip chest || 47 || {{XP here|150}} || 5 steel arrowtips
+|-
+| [[Dorgesh-Kaan]] average chest || 52 || {{XP here|200}} || coins, lanterns, a mining helmet, charms
+|-
+| Blood rune chest || 59 || {{XP here|250}} || 500 coins and 2 blood runes
+|-
+| Paladin chest || 72 || {{XP here|500}} || 1,000 coins, a raw shark, adamantite ore and an uncut sapphire
+|-
+| Dorgesh-Kaan rich chest || 78 || {{XP here|650}} || uncut gems, light orbs, charms or up to 2,500 coins
+|}
+Dorgesh-Kaan's chests need a lockpick. A slip leaves the lock shut, so try again.
+
+== Gear that helps ==
+* [[Gloves of silence]]: 3 more successes in every 100.
+* [[Thieving cape]] (99): 10% more successes, and teleports to Ardougne market and the [[Rogues' Den]].
+* [[Rogue equipment]] from the [[Rogues' Den]]: may double what you pick, and always does with all five pieces.
+* [[Seed box]], fourth tier: seeds go straight in.
+
+== Other ways to train ==
+* [[Pyramid Plunder]] in Sophanem, from 21.
+* [[Sorceress's Garden]] in Al Kharid.
+
+== See also ==
+* [[Thieving training]]
+* [[Rich pickings]]
+
+[[Category:Academy pages]] [[Category:Skills]]

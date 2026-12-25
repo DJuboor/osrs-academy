@@ -26,7 +26,7 @@ The combat level follows the floor, as above. Each level a floor can give, its l
 == Killing it ==
 * When its arm comes down, step off the tile you were on: you have 6 ticks, and any other tile will do.
 * Its swing is one of three styles at random, so a protection prayer stops only the swings of its own style.
-* A familiar's damage counts in full while yours counts for half: a bloodrager, deathslinger or stormbringer made on the floor fights beside you (see [[Dungeoneering#Resources and skills|Dungeoneering's familiars]]).
+* A familiar's damage counts in full while yours counts for half: a bloodrager, deathslinger or stormbringer made on the floor fights beside you (see [[Dungeoneering/Inside a dungeon#Resources and skills|Dungeoneering's familiars]]).
 * Caught, you are on 1 life point: eat at once, as its next swing can kill.
 
 == Drops ==

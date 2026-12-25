@@ -1,8 +1,7 @@
-{{Academy note|The eternal gem is a rare drop from [[Superior slayer monster]]s. It does everything an [[Enchanted gem]] does and also teleports you to the master who gave your task. Set it into a slayer helmet, and the helmet gets the '''Task master''' teleport with no cooldown.}}
-The '''eternal gem''' is a teal enchanted gem dropped only by [[Superior slayer monster]]s.
+The '''eternal gem''' does everything an [[Enchanted gem]] does, and also teleports you to your Slayer master. Set in a [[slayer helmet]] it teleports with no wait. It is a rare drop from [[Superior slayer monster]]s.
 
 == Getting one ==
-Every superior has its own roll for an eternal gem or an [[Imbued heart]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster, boosted by this world's drop dials<!--worlds-->, unless the world's preset sets it outright<!--/worlds-->: here it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
+Every superior has its own roll for an eternal gem or an [[Imbued heart]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster before this world's drop rates. On this world it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
 
 == Options ==
 * '''Activate''': the enchanted gem's conversation with your Slayer master.

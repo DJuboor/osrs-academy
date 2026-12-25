@@ -1,11 +1,24 @@
-{{Academy note|The Slayer helmet as this world's code runs it. It protects as the earmuffs, nose peg, face mask, spiny helmet and black mask do, and it raises your melee accuracy and damage against your task by the [[Black mask]]'s ×1.1667. On top of the 2009 helmet it has these extras:
-* '''Check''' (your task, kills left and the master who gave it) and '''Get new task''' (a new task from that master; if you still have one, they offer to cancel it for {{World|point_price|30}} Slayer points).
-* '''Teleport > Task master''', only with an [[Eternal gem]] set into it or a [[Slayer helmet (ring)|ring of slaying in it]]: to the master who gave your task, or Sumona if you've never had one. With the ring alone there is a 10-minute cooldown; with the gem there is none. '''Remove gem''' gives the gem back.
-* Use a [[Ring of slaying]] on a plain helmet to make the [[Slayer helmet (ring)]], which adds the ring's teleports and holds up to 100 charges.
-* Use any slayer helmet on a skillcape hood or a Max hood to fit it in. The hood then works as the helmet when worn, with all of the above, and keeps its own look. '''Remove helmet''' gives the helmet back.
-* Learning to make it costs 400 points (Malevolent masquerade, [[Slayer rewards]]). Wearing it needs Defence 10 and [[Smoking Kills]]. That quest isn't in this world, so it counts as done once you meet its own requirements: [[The Restless Ghost]], [[Gertrude's Cat]], Crafting 25 and Slayer 35.
-* Slayer helmets of every kind are always kept on death [[Death#Items always kept|outside player-versus-player]]; black masks drop like any item.
-The 2009 article follows; where it disagrees, this note is right.}}
-{{2009 article}}
+The '''Slayer helmet''' is a helmet that does the work of the [[earmuffs]], [[nose peg]], [[face mask]], [[spiny helmet]] and [[black mask]] at once. It is the best helmet for Slayer: against your task it adds a sixth to your melee accuracy and damage, and 15% to Ranged and Magic. The black mask alone helps only melee.
+
+== Making it ==
+# Buy '''Malevolent masquerade''' for 400 points in the [[Slayer rewards]].
+# Get a [[black mask]] from cave horrors, and buy earmuffs, a face mask, a nose peg and a spiny helmet from any Slayer master.
+# With 55 [[Crafting]], use one part on another with all five in your backpack. '''Disassemble''' gives them back.
+
+== Wearing it ==
+You need 10 Defence and [[Smoking Kills]]. ⟦when quests_complete⟧The quest is already done on this world.⟦else⟧The quest needs 35 Slayer and 25 Crafting.⟦end⟧ It can't be traded, and you keep it when you die [[Death#Items always kept|outside player-versus-player]].
+
+== Options ==
+* '''Check''': your task, how many are left and who gave it.
+* '''Get new task''': the next one from the same master, wherever you are. If you still have a task, it offers to cancel it for {{World|point_price|30}} points.
+
+== Making it better ==
+* Add a '''[[ring of slaying]]''' for the [[Slayer helmet (ring)]], which teleports to the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair.
+* Add an '''[[eternal gem]]''' to teleport to your master with no wait.
+* Add a [[hexcrest]] and a [[focus sight]] for the [[full slayer helmet]], which has 3 more Magic and Ranged attack.
+* Put any of them in a [[Skillcape]] hood or a [[Max hood]]. The hood keeps its looks and works as the helmet.
+
+== See also ==
+* [[Slayer training]]
 
 [[Category:Academy pages]] [[Category:Slayer]]

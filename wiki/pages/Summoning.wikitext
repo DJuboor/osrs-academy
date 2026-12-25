@@ -1,0 +1,204 @@
+'''Summoning''' is the skill of making pouches and calling familiars from them: animals that fight beside you, carry your things or help another skill. You can't use it until [[Wolf Whistle]] is done. To level it, follow [[Summoning training]].
+
+== How it works ==
+# Collect '''charms''' from the monsters you kill.
+# Buy empty '''[[pouch]]es''' and '''[[spirit shards]]''' ({{Price|bot sells|Spirit shards}} coins each from the Grand Exchange bots) from Pikkupstix in [[Taverley]] or Bogrog in [[Gu'Tanoth]].
+# At an '''obelisk''', choose Infuse-pouch: a charm, the shards, an empty pouch and one more item make a pouch. All that you ask for are made in {{World|seconds|4}} seconds, with no failures.
+# '''Summon''' the familiar from its pouch. This costs summoning points, which any obelisk refills.
+
+⟦when quests_complete⟧Wolf Whistle is already done on this world.⟦else⟧[[Wolf Whistle]] needs nothing and also gives 275 gold charms.⟦end⟧
+
+Infuse at the obelisk under Pikkupstix's house in Taverley, or beside Bogrog. The small obelisks elsewhere only refill points.
+
+=== Scrolls ===
+An obelisk also turns a pouch into 10 scrolls. Each scroll pays for one use of that familiar's special move, from the summoning orb by the minimap.
+
+=== With your familiar out ===
+* '''Right-click the summoning orb''' to attack, use the special move, call it to you, take what it carries, renew it or dismiss it. ''Select left-click option'' picks which of those a left click does.
+* '''Renew''' it with another of the same pouch at any time. It keeps what it carries.
+* '''Beasts of burden''' open like a bank, with the same 1 / 5 / 10 / X / All buttons, '''Take all''' and '''Deposit inventory'''.
+
+== Familiars and pouches ==
+"Gives" is what it carries for you, and the boost to a skill while it is out.
+=== Levels 1 to 45 ===
+{| class="wikitable"
+! Level !! Familiar !! Charm !! Shards !! And !! XP !! Stays !! Gives
+|-
+| 1 || [[Spirit wolf]] || gold || 7 || [[Wolf bones]] || {{XP here|4.8|Summoning}} || {{World|duration|600}} || —
+|-
+| 4 || [[Dreadfowl]] || gold || 8 || [[Raw chicken]] || {{XP here|9.3|Summoning}} || {{World|duration|400}} || +1 Farming
+|-
+| 10 || [[Spirit spider]] || gold || 8 || [[Spider carcass]] || {{XP here|12.6|Summoning}} || {{World|duration|1500}} || —
+|-
+| 13 || [[Thorny snail]] || gold || 9 || [[Thin snail]] || {{XP here|12.6|Summoning}} || {{World|duration|1600}} || carries 3
+|-
+| 16 || [[Granite crab]] || gold || 7 || [[Iron ore]] || {{XP here|21.6|Summoning}} || {{World|duration|1800}} || +1 Fishing
+|-
+| 17 || [[Spirit mosquito]] || gold || 1 || [[Proboscis]] || {{XP here|46.5|Summoning}} || {{World|duration|1200}} || —
+|-
+| 18 || [[Desert wyrm]] || green || 45 || [[Bucket of sand]] || {{XP here|31.2|Summoning}} || {{World|duration|1900}} || +1 Mining
+|-
+| 19 || [[Spirit scorpion]] || crimson || 57 || [[Bronze claws]] || {{XP here|83.2|Summoning}} || {{World|duration|1700}} || —
+|-
+| 22 || [[Spirit tz-kih]] || crimson || 64 || [[Obsidian charm]] || {{XP here|96.8|Summoning}} || {{World|duration|1800}} || —
+|-
+| 23 || [[Albino rat]] || blue || 75 || [[Raw rat meat]] || {{XP here|202.4|Summoning}} || {{World|duration|2200}} || —
+|-
+| 25 || [[Spirit kalphite]] || blue || 51 || [[Potato cactus]] || {{XP here|220|Summoning}} || {{World|duration|2200}} || carries 6
+|-
+| 28 || [[Compost mound]] || green || 47 || [[Compost]] || {{XP here|49.8|Summoning}} || {{World|duration|2400}} || —
+|-
+| 29 || [[Giant chinchompa]] || blue || 84 || [[Chinchompa]] || {{XP here|255.2|Summoning}} || {{World|duration|3100}} || —
+|-
+| 31 || [[Vampire bat]] || crimson || 81 || [[Vampire dust]] || {{XP here|136|Summoning}} || {{World|duration|3300}} || —
+|-
+| 32 || [[Honey badger]] || crimson || 84 || [[Honeycomb]] || {{XP here|140.8|Summoning}} || {{World|duration|2500}} || —
+|-
+| 33 || [[Beaver]] || green || 72 || [[Willow logs]] || {{XP here|57.6|Summoning}} || {{World|duration|2700}} || +2 Woodcutting
+|-
+| 34 || [[Void ravager]] || green || 74 || [[Ravager charm]] || {{XP here|59.6|Summoning}} || {{World|duration|2700}} || —
+|-
+| 34 || [[Void shifter]] || blue || 74 || [[Shifter charm]] || {{XP here|59.6|Summoning}} || {{World|duration|9400}} || —
+|-
+| 34 || [[Void spinner]] || blue || 74 || [[Spinner charm]] || {{XP here|59.6|Summoning}} || {{World|duration|2700}} || —
+|-
+| 34 || [[Void torcher]] || blue || 74 || [[Torcher charm]] || {{XP here|59.6|Summoning}} || {{World|duration|9400}} || —
+|-
+| 36 || [[Bronze minotaur]] || blue || 102 || [[Bronze bar]] || {{XP here|316.8|Summoning}} || {{World|duration|3000}} || —
+|-
+| 40 || [[Bull ant]] || gold || 11 || [[Marigolds]] || {{XP here|52.8|Summoning}} || {{World|duration|3000}} || carries 9
+|-
+| 41 || [[Macaw]] || green || 78 || [[Clean guam]] || {{XP here|72.4|Summoning}} || {{World|duration|3100}} || —
+|-
+| 42 || [[Evil turnip]] || crimson || 104 || [[Carved evil turnip]] || {{XP here|184.8|Summoning}} || {{World|duration|3000}} || —
+|-
+| 43 || [[Spirit cockatrice]] || green || 88 || [[Cockatrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|-
+| 43 || [[Spirit coraxatrice]] || green || 88 || [[Coraxatrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|-
+| 43 || [[Spirit guthatrice]] || green || 88 || [[Guthatrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|-
+| 43 || [[Spirit pengatrice]] || green || 88 || [[Pengatrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|-
+| 43 || [[Spirit saratrice]] || green || 88 || [[Saratrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|-
+| 43 || [[Spirit vulatrice]] || green || 88 || [[Vulatrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|-
+| 43 || [[Spirit zamatrice]] || green || 88 || [[Zamatrice egg]] || {{XP here|75.2|Summoning}} || {{World|duration|3600}} || —
+|}
+
+=== Levels 46 to 75 ===
+{| class="wikitable"
+! Level !! Familiar !! Charm !! Shards !! And !! XP !! Stays !! Gives
+|-
+| 46 || [[Iron minotaur]] || blue || 125 || [[Iron bar]] || {{XP here|404.8|Summoning}} || {{World|duration|3700}} || —
+|-
+| 46 || [[Pyrelord]] || crimson || 111 || [[Tinderbox]] || {{XP here|202.4|Summoning}} || {{World|duration|3200}} || +3 Firemaking
+|-
+| 47 || [[Magpie]] || green || 88 || [[Gold ring]] || {{XP here|83.2|Summoning}} || {{World|duration|3400}} || +3 Thieving
+|-
+| 49 || [[Bloated leech]] || crimson || 117 || [[Raw beef]] || {{XP here|215.2|Summoning}} || {{World|duration|3400}} || —
+|-
+| 52 || [[Spirit terrorbird]] || gold || 12 || [[Raw bird meat]] || {{XP here|68.4|Summoning}} || {{World|duration|3600}} || carries 12
+|-
+| 54 || [[Abyssal parasite]] || green || 106 || [[Abyssal charm]] || {{XP here|94.8|Summoning}} || {{World|duration|3000}} || carries 7
+|-
+| 55 || [[Spirit jelly]] || blue || 151 || [[Jug of water]] || {{XP here|484|Summoning}} || {{World|duration|4300}} || —
+|-
+| 56 || [[Ibis]] || green || 109 || [[Harpoon]] || {{XP here|98.8|Summoning}} || {{World|duration|3800}} || +3 Fishing
+|-
+| 56 || [[Steel minotaur]] || blue || 141 || [[Steel bar]] || {{XP here|492.8|Summoning}} || {{World|duration|4600}} || —
+|-
+| 57 || [[Spirit graahk]] || blue || 154 || [[Graahk fur]] || {{XP here|501.6|Summoning}} || {{World|duration|4900}} || +5 Hunter
+|-
+| 57 || [[Spirit kyatt]] || blue || 153 || [[Kyatt fur]] || {{XP here|501.6|Summoning}} || {{World|duration|4900}} || +5 Hunter
+|-
+| 57 || [[Spirit larupia]] || blue || 155 || [[Larupia fur]] || {{XP here|501.6|Summoning}} || {{World|duration|4900}} || +5 Hunter
+|-
+| 58 || [[Karam. overlord]] || blue || 144 || [[Fishbowl]] || {{XP here|510.4|Summoning}} || {{World|duration|4400}} || —
+|-
+| 61 || [[Smoke devil]] || crimson || 141 || [[Goat horn dust]] || {{XP here|268|Summoning}} || {{World|duration|4800}} || —
+|-
+| 62 || [[Abyssal lurker]] || green || 119 || [[Abyssal charm]] || {{XP here|109.6|Summoning}} || {{World|duration|4100}} || carries 7
+|-
+| 63 || [[Spirit cobra]] || crimson || 116 || [[Snake hide]] || {{XP here|276.8|Summoning}} || {{World|duration|5600}} || —
+|-
+| 64 || [[Stranger plant]] || crimson || 128 || [[Bagged plant 1]] || {{XP here|281.6|Summoning}} || {{World|duration|4900}} || —
+|-
+| 66 || [[Barker toad]] || gold || 11 || [[Swamp toad]] || {{XP here|87|Summoning}} || {{World|duration|800}} || —
+|-
+| 66 || [[Mithril minotaur]] || blue || 152 || [[Mithril bar]] || {{XP here|580.8|Summoning}} || {{World|duration|5500}} || —
+|-
+| 67 || [[War tortoise]] || gold || 1 || [[Tortoise shell]] || {{XP here|58.6|Summoning}} || {{World|duration|4300}} || carries 18
+|-
+| 68 || [[Bunyip]] || green || 110 || [[Raw shark]] || {{XP here|119.2|Summoning}} || {{World|duration|4400}} || —
+|-
+| 69 || [[Fruit bat]] || green || 130 || [[Banana]] || {{XP here|121.2|Summoning}} || {{World|duration|4500}} || —
+|-
+| 70 || [[Ravenous locust]] || crimson || 79 || [[Pot of flour]] || {{XP here|132|Summoning}} || {{World|duration|2400}} || —
+|-
+| 71 || [[Arctic bear]] || gold || 14 || [[Polar kebbit fur]] || {{XP here|93.2|Summoning}} || {{World|duration|2800}} || +7 Hunter
+|-
+| 72 || [[Phoenix]] || crimson || 165 || [[Phoenix quill]] || {{XP here|301.8|Summoning}} || {{World|duration|3000}} || —
+|-
+| 73 || [[Obsidian golem]] || blue || 195 || [[Obsidian charm]] || {{XP here|642.4|Summoning}} || {{World|duration|5500}} || +7 Mining
+|-
+| 74 || [[Granite lobster]] || crimson || 166 || [[Granite (500g)]] || {{XP here|325.6|Summoning}} || {{World|duration|4700}} || +4 Fishing
+|-
+| 75 || [[Praying mantis]] || crimson || 168 || [[Flowers]] || {{XP here|329.6|Summoning}} || {{World|duration|6900}} || —
+|}
+
+=== Levels 76 to 99 ===
+{| class="wikitable"
+! Level !! Familiar !! Charm !! Shards !! And !! XP !! Stays !! Gives
+|-
+| 76 || [[Adamant minotaur]] || blue || 144 || [[Adamantite bar]] || {{XP here|668.8|Summoning}} || {{World|duration|6600}} || —
+|-
+| 76 || [[Forge regent]] || green || 141 || [[Ruby harvest]] || {{XP here|134|Summoning}} || {{World|duration|4500}} || +4 Firemaking
+|-
+| 77 || [[Talon beast]] || crimson || 174 || [[Talon beast charm]] || {{XP here|1015.2|Summoning}} || {{World|duration|4900}} || —
+|-
+| 78 || [[Giant ent]] || green || 124 || [[Willow branch]] || {{XP here|136.8|Summoning}} || {{World|duration|4900}} || —
+|-
+| 79 || [[Fire titan]] || blue || 198 || [[Fire talisman]] || {{XP here|695.2|Summoning}} || {{World|duration|6200}} || —
+|-
+| 79 || [[Ice titan]] || blue || 198 || [[Air talisman]], [[Water talisman]] || {{XP here|695.2|Summoning}} || {{World|duration|6400}} || —
+|-
+| 79 || [[Moss titan]] || blue || 198 || [[Earth talisman]] || {{XP here|695.2|Summoning}} || {{World|duration|5800}} || —
+|-
+| 80 || [[Hydra]] || green || 128 || [[Water orb]] || {{XP here|140.8|Summoning}} || {{World|duration|4900}} || —
+|-
+| 83 || [[Lava titan]] || blue || 219 || [[Obsidian charm]] || {{XP here|730.4|Summoning}} || {{World|duration|6100}} || +10 Mining, +10 Firemaking
+|-
+| 83 || [[Spirit dagannoth]] || crimson || 1 || [[Dagannoth hide]] || {{XP here|364.8|Summoning}} || {{World|duration|5700}} || —
+|-
+| 85 || [[Swamp titan]] || crimson || 150 || [[Swamp lizard]] || {{XP here|373.6|Summoning}} || {{World|duration|5600}} || —
+|-
+| 86 || [[Rune minotaur]] || blue || 1 || [[Runite bar]] || {{XP here|756.8|Summoning}} || {{World|duration|15100}} || —
+|-
+| 88 || [[Unicorn stallion]] || green || 140 || [[Unicorn horn]] || {{XP here|154.4|Summoning}} || {{World|duration|5400}} || —
+|-
+| 89 || [[Geyser titan]] || blue || 222 || [[Water talisman]] || {{XP here|783.2|Summoning}} || {{World|duration|6900}} || —
+|-
+| 92 || [[Wolpertinger]] || crimson || 203 || [[Wolf bones]], [[Raw rabbit]] || {{XP here|404.8|Summoning}} || {{World|duration|6200}} || +5 Hunter
+|-
+| 93 || [[Abyssal titan]] || green || 113 || [[Abyssal charm]] || {{XP here|163.2|Summoning}} || {{World|duration|3200}} || carries 7
+|-
+| 95 || [[Iron titan]] || crimson || 198 || [[Iron platebody]] || {{XP here|417.6|Summoning}} || {{World|duration|6000}} || —
+|-
+| 96 || [[Pack yak]] || crimson || 211 || [[Yak-hide]] || {{XP here|422.4|Summoning}} || {{World|duration|5800}} || carries 30
+|-
+| 99 || [[Steel titan]] || crimson || 178 || [[Steel platebody]] || {{XP here|435.2|Summoning}} || {{World|duration|6400}} || —
+|}
+
+The [[Pack yak]]'s special move sends an item to your bank. [[Dungeoneering|Daemonheim]] has its own pouches, which work only there.
+
+== Gear that helps ==
+* The '''[[charm collector]]''' picks up charms by itself, and its top tier turns them into experience, at {{World|charm_xp}} times the charming imp's rate.
+* The '''Summoning cape''' stores scrolls: see [[Skillcape]].
+
+== See also ==
+* [[Summoning training]]
+* [[Slayer training]]
+
+[[Category:Academy pages]] [[Category:Skills]]

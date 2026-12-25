@@ -1,8 +1,7 @@
-{{Academy note|A box that holds your seeds in one inventory slot. Seeds you pick up go straight into it, and you can plant from it at a patch. At higher tiers it holds more, adds a one-click Plant option to empty patches, and at the top collects seeds from kills and pickpocketing and turns tree seeds into saplings. You unlock it with Slayer or skilling points.}}
-The '''seed box''' is a container for Farming seeds. It works like the Farming Guild's seed vault in Old School, but you carry it.
+The '''seed box''' holds all your [[Farming]] seeds in one inventory slot, and you can plant straight from it. Later tiers hold more, plant with one click, and turn tree seeds into saplings. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the box in your inventory. The box is untradeable, and its tier belongs to your account.
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the box in your inventory. The box is untradeable, and its tier belongs to your account.
 
 {| class="wikitable"
 ! Tier !! Points !! Cheap seeds, each !! Herb-class seeds, each !! Tree seeds, each !! What else it adds

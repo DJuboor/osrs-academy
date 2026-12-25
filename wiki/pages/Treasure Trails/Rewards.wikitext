@@ -1,0 +1,742 @@
+This is everything a [[Treasure Trails|Treasure Trail]]'s reward casket can hold, for each level.
+
+== How many rewards ==
+The final casket rolls the reward table of its level several times: 1 to 5 rolls for easy and medium, 4 or 5 for hard. Each roll gives one entry, every entry equally likely (easy 1 in 125, medium 1 in 104, hard 1 in 115). A hard casket also has a 1 in 100 chance of one extra roll on the rare table. Rewards that do not fit in your inventory are dropped at your feet. Coins (500 to 7,000), elemental runes (up to 228), firelighters, purple sweets and god book pages are in all three tables.
+
+=== Easy rewards ===
+{| class="wikitable"
+! Item !! Amount
+|-
+| Blue beret || 1
+|-
+| Black beret || 1
+|-
+| White beret || 1
+|-
+| Black full helm(t) || 1
+|-
+| Black platebody (t) || 1
+|-
+| Black platelegs (t) || 1
+|-
+| Black plateskirt (t) || 1
+|-
+| Black kiteshield (t) || 1
+|-
+| Black full helm(g) || 1
+|-
+| Black platebody (g) || 1
+|-
+| Black platelegs (g) || 1
+|-
+| Black plateskirt (g) || 1
+|-
+| Black kiteshield (g) || 1
+|-
+| Black helm (h1) || 1
+|-
+| Black helm (h2) || 1
+|-
+| Black helm (h3) || 1
+|-
+| Black helm (h4) || 1
+|-
+| Black helm (h5) || 1
+|-
+| Black shield(h1) || 1
+|-
+| Black shield(h2) || 1
+|-
+| Black shield(h3) || 1
+|-
+| Black shield(h4) || 1
+|-
+| Black shield(h5) || 1
+|-
+| Highwayman mask || 1
+|-
+| Wizard robe (t) || 1
+|-
+| Wizard hat (t) || 1
+|-
+| Blue skirt (t) || 1
+|-
+| Wizard robe (g) || 1
+|-
+| Blue skirt (g) || 1
+|-
+| Wizard hat (g) || 1
+|-
+| Studded body (g) || 1
+|-
+| Studded chaps (g) || 1
+|-
+| Studded body (t) || 1
+|-
+| Studded chaps (t) || 1
+|-
+| Red ele' shirt || 1
+|-
+| Red ele' legs || 1
+|-
+| Red ele' blouse || 1
+|-
+| Red ele' skirt || 1
+|-
+| Blue ele' shirt || 1
+|-
+| Blue ele' legs || 1
+|-
+| Blue ele' blouse || 1
+|-
+| Blue ele' skirt || 1
+|-
+| Green ele' shirt || 1
+|-
+| Green ele' legs || 1
+|-
+| Green ele' blouse || 1
+|-
+| Green ele' skirt || 1
+|-
+| Bob shirt (any of 5 colours) || 1
+|-
+| A powdered wig || 1
+|-
+| Flared trousers || 1
+|-
+| Pantaloons || 1
+|-
+| Sleeping cap || 1
+|-
+| Amulet of magic(t) || 1
+|-
+| Saradomin robe top || 1
+|-
+| Saradomin robe legs || 1
+|-
+| Guthix robe top || 1
+|-
+| Guthix robe legs || 1
+|-
+| Zamorak robe top || 1
+|-
+| Zamorak robe legs || 1
+|-
+| Black cane || 1
+|-
+| Spiked helmet || 1
+|-
+| Willow comp bow || 1
+|-
+| Black platelegs || 1
+|-
+| Black plateskirt || 1
+|-
+| Black chainbody || 1
+|-
+| Black platebody || 1
+|-
+| Black med helm || 1
+|-
+| Black full helm || 1
+|-
+| Black sq shield || 1
+|-
+| Black kiteshield || 1
+|-
+| Black dagger || 1
+|-
+| Black sword || 1
+|-
+| Black longsword || 1
+|-
+| Black 2h sword || 1
+|-
+| Black scimitar || 1
+|-
+| Black warhammer || 1
+|-
+| Black axe || 1
+|-
+| Black battleaxe || 1
+|-
+| Black mace || 1
+|-
+| Black claws || 1
+|-
+| Black nails || 1
+|-
+| Oak plank (noted) || 4–38
+|-
+| Willow shortbow (noted) || 1–4
+|-
+| Trout (noted) || 4–19
+|-
+| Coif || 1
+|-
+| Leather gloves || 1
+|-
+| Leather boots || 1
+|-
+| Leather vambraces || 1
+|-
+| Leather chaps || 1
+|-
+| Leather body || 1
+|-
+| Leather cowl || 1
+|-
+| Hardleather body || 1
+|-
+| Yew shortbow (noted) || 1–4
+|-
+| Salmon (noted) || 3–23
+|-
+| Earth talisman (noted) || 1–3
+|-
+| Fire talisman (noted) || 1–3
+|-
+| Steel pickaxe (noted) || 1–3
+|-
+| Studded chaps || 1
+|-
+| Studded body || 1
+|-
+| Coins || 500–7000
+|-
+| Purple firelighter || 15–40
+|-
+| Red firelighter || 15–40
+|-
+| Blue firelighter || 15–40
+|-
+| Green firelighter || 15–40
+|-
+| White firelighter || 15–40
+|-
+| Purple sweets || 1–27
+|-
+| Air rune || 1–228
+|-
+| Fire rune || 1–228
+|-
+| Earth rune || 1–228
+|-
+| Water rune || 1–228
+|-
+| Saradomin page 1 || 1
+|-
+| Saradomin page 2 || 1
+|-
+| Saradomin page 3 || 1
+|-
+| Saradomin page 4 || 1
+|-
+| Zamorak page 1 || 1
+|-
+| Zamorak page 2 || 1
+|-
+| Zamorak page 3 || 1
+|-
+| Zamorak page 4 || 1
+|-
+| Guthix page 1 || 1
+|-
+| Guthix page 2 || 1
+|-
+| Guthix page 3 || 1
+|-
+| Guthix page 4 || 1
+|}
+
+=== Medium rewards ===
+{| class="wikitable"
+! Item !! Amount
+|-
+| Adam full helm(t) || 1
+|-
+| Adam platebody (t) || 1
+|-
+| Adam platelegs (t) || 1
+|-
+| Adam kiteshield (t) || 1
+|-
+| Adam plateskirt (t) || 1
+|-
+| Adam full helm(g) || 1
+|-
+| Adam platebody (g) || 1
+|-
+| Adam platelegs (g) || 1
+|-
+| Adam plateskirt (g) || 1
+|-
+| Adam kiteshield (g) || 1
+|-
+| Black headband || 1
+|-
+| Red headband || 1
+|-
+| Brown headband || 1
+|-
+| Ranger boots || 1
+|-
+| Wizard boots || 1
+|-
+| Red boater || 1
+|-
+| Orange boater || 1
+|-
+| Green boater || 1
+|-
+| Blue boater || 1
+|-
+| Black boater || 1
+|-
+| D'hide body (t) || 1
+|-
+| D'hide chaps (t) || 1
+|-
+| D'hide body(g) || 1
+|-
+| D'hide chaps (g) || 1
+|-
+| Pith helmet || 1
+|-
+| Adamant cane || 1
+|-
+| Yew comp bow || 1
+|-
+| Penguin mask || 1
+|-
+| Sheep mask || 1
+|-
+| Bat mask || 1
+|-
+| Cat mask || 1
+|-
+| Wolf mask || 1
+|-
+| Strength amulet(t) || 1
+|-
+| White ele' blouse || 1
+|-
+| White ele' skirt || 1
+|-
+| Black ele' shirt || 1
+|-
+| Black ele' legs || 1
+|-
+| Purple ele' shirt || 1
+|-
+| Purple ele' legs || 1
+|-
+| Purple ele' blouse || 1
+|-
+| Purple ele' skirt || 1
+|-
+| Adamant helm (h1) || 1
+|-
+| Adamant helm (h2) || 1
+|-
+| Adamant helm (h3) || 1
+|-
+| Adamant helm (h4) || 1
+|-
+| Adamant helm (h5) || 1
+|-
+| Adamant shield(h1) || 1
+|-
+| Adamant shield(h2) || 1
+|-
+| Adamant shield(h3) || 1
+|-
+| Adamant shield(h4) || 1
+|-
+| Adamant shield(h5) || 1
+|-
+| Saradomin cloak || 1
+|-
+| Guthix cloak || 1
+|-
+| Zamorak cloak || 1
+|-
+| Saradomin mitre || 1
+|-
+| Guthix mitre || 1
+|-
+| Zamorak mitre || 1
+|-
+| Adamant full helm || 1
+|-
+| Adamant platebody || 1
+|-
+| Adamant platelegs || 1
+|-
+| Adamant plateskirt || 1
+|-
+| Adamant kiteshield || 1
+|-
+| Adamant sq shield || 1
+|-
+| Adamant chainbody || 1
+|-
+| Adamant dagger || 1
+|-
+| Adamant pickaxe || 1
+|-
+| Adamant sword || 1
+|-
+| Adamant longsword || 1
+|-
+| Adamant 2h sword || 1
+|-
+| Adamant axe || 1
+|-
+| Adamant battleaxe || 1
+|-
+| Adamant mace || 1
+|-
+| Adamantite nails || 10–40
+|-
+| Adamant crossbow || 1
+|-
+| Fire battlestaff || 1
+|-
+| Green d'hide chaps || 1
+|-
+| Green d'hide body || 1
+|-
+| Yew shortbow || 1
+|-
+| Teak plank (noted) || 10–43
+|-
+| Swordfish (noted) || 6–23
+|-
+| Lobster (noted) || 15–43
+|-
+| Coins || 500–7000
+|-
+| Purple firelighter || 15–40
+|-
+| Red firelighter || 15–40
+|-
+| Blue firelighter || 15–40
+|-
+| Green firelighter || 15–40
+|-
+| White firelighter || 15–40
+|-
+| Purple sweets || 1–27
+|-
+| Air rune || 1–228
+|-
+| Fire rune || 1–228
+|-
+| Earth rune || 1–228
+|-
+| Water rune || 1–228
+|-
+| Saradomin page 1 || 1
+|-
+| Saradomin page 2 || 1
+|-
+| Saradomin page 3 || 1
+|-
+| Saradomin page 4 || 1
+|-
+| Zamorak page 1 || 1
+|-
+| Zamorak page 2 || 1
+|-
+| Zamorak page 3 || 1
+|-
+| Zamorak page 4 || 1
+|-
+| Guthix page 1 || 1
+|-
+| Guthix page 2 || 1
+|-
+| Guthix page 3 || 1
+|-
+| Guthix page 4 || 1
+|}
+
+=== Hard rewards ===
+{| class="wikitable"
+! Item !! Amount
+|-
+| Magic comp bow || 1
+|-
+| Top hat || 1
+|-
+| Rune cane || 1
+|-
+| Saradomin stole || 1
+|-
+| Guthix stole || 1
+|-
+| Zamorak stole || 1
+|-
+| Saradomin crozier || 1
+|-
+| Guthix crozier || 1
+|-
+| Zamorak crozier || 1
+|-
+| Rune full helm (t) || 1
+|-
+| Rune platebody (t) || 1
+|-
+| Rune platelegs (t) || 1
+|-
+| Rune plateskirt (t) || 1
+|-
+| Rune kiteshield (t) || 1
+|-
+| Rune full helm(g) || 1
+|-
+| Rune platebody (g) || 1
+|-
+| Rune platelegs (g) || 1
+|-
+| Rune plateskirt (g) || 1
+|-
+| Rune kiteshield (g) || 1
+|-
+| Guthix full helm || 1
+|-
+| Guthix platebody || 1
+|-
+| Guthix platelegs || 1
+|-
+| Guthix plateskirt || 1
+|-
+| Guthix kiteshield || 1
+|-
+| Zamorak full helm || 1
+|-
+| Zamorak platebody || 1
+|-
+| Zamorak platelegs || 1
+|-
+| Zamorak plateskirt || 1
+|-
+| Zamorak kiteshield || 1
+|-
+| Saradomin full helm || 1
+|-
+| Saradomin platebody || 1
+|-
+| Saradomin platelegs || 1
+|-
+| Saradomin plateskirt || 1
+|-
+| Saradomin kiteshield || 1
+|-
+| Rune helm (h1) || 1
+|-
+| Rune shield(h1) || 1
+|-
+| Rune helm (h2) || 1
+|-
+| Rune shield(h2) || 1
+|-
+| Rune helm (h3) || 1
+|-
+| Rune shield(h3) || 1
+|-
+| Rune helm (h4) || 1
+|-
+| Rune shield(h4) || 1
+|-
+| Rune helm (h5) || 1
+|-
+| Rune shield(h5) || 1
+|-
+| D'hide body (t) || 1
+|-
+| D'hide chaps (t) || 1
+|-
+| D'hide body (g) || 1
+|-
+| D'hide chaps (g) || 1
+|-
+| Zamorak coif || 1
+|-
+| Zamorak bracers || 1
+|-
+| Zamorak d'hide || 1
+|-
+| Zamorak chaps || 1
+|-
+| Guthix coif || 1
+|-
+| Guthix bracers || 1
+|-
+| Guthix dragonhide || 1
+|-
+| Guthix chaps || 1
+|-
+| Saradomin coif || 1
+|-
+| Saradomin bracers || 1
+|-
+| Saradomin d'hide || 1
+|-
+| Saradomin chaps || 1
+|-
+| Pirate's hat || 1
+|-
+| Robin hood hat || 1
+|-
+| Tan cavalier || 1
+|-
+| Dark cavalier || 1
+|-
+| Black cavalier || 1
+|-
+| Rune full helm || 1
+|-
+| Rune platebody || 1
+|-
+| Rune platelegs || 1
+|-
+| Rune plateskirt || 1
+|-
+| Rune kiteshield || 1
+|-
+| Rune sq shield || 1
+|-
+| Rune dagger || 1
+|-
+| Rune pickaxe || 1
+|-
+| Rune sword || 1
+|-
+| Rune longsword || 1
+|-
+| Rune 2h sword || 1
+|-
+| Rune axe || 1
+|-
+| Rune battleaxe || 1
+|-
+| Rune mace || 1
+|-
+| Rune nails || 10–43
+|-
+| Rune bolts || 6–23
+|-
+| Rune crossbow || 1
+|-
+| Black d'hide chaps || 1
+|-
+| Black d'hide body || 1
+|-
+| Magic shortbow || 1–2
+|-
+| Magic longbow || 1–2
+|-
+| Mahogany plank (noted) || 6–27
+|-
+| Lobster (noted) || 16–38
+|-
+| Shark (noted) || 7–32
+|-
+| Enchanted robe || 1
+|-
+| Enchanted top || 1
+|-
+| Enchanted hat || 1
+|-
+| Coins || 500–7000
+|-
+| Purple firelighter || 15–40
+|-
+| Red firelighter || 15–40
+|-
+| Blue firelighter || 15–40
+|-
+| Green firelighter || 15–40
+|-
+| White firelighter || 15–40
+|-
+| Purple sweets || 1–27
+|-
+| Air rune || 1–228
+|-
+| Fire rune || 1–228
+|-
+| Earth rune || 1–228
+|-
+| Water rune || 1–228
+|-
+| Saradomin page 1 || 1
+|-
+| Saradomin page 2 || 1
+|-
+| Saradomin page 3 || 1
+|-
+| Saradomin page 4 || 1
+|-
+| Zamorak page 1 || 1
+|-
+| Zamorak page 2 || 1
+|-
+| Zamorak page 3 || 1
+|-
+| Zamorak page 4 || 1
+|-
+| Guthix page 1 || 1
+|-
+| Guthix page 2 || 1
+|-
+| Guthix page 3 || 1
+|-
+| Guthix page 4 || 1
+|}
+
+=== Rare rewards (hard caskets) ===
+{| class="wikitable"
+! Item !! Amount !! Chance when the rare roll hits
+|-
+| Amulet of glory(t) || 1 || 1/6
+|-
+| Gilded full helm || 1 || 1/11
+|-
+| Gilded platebody || 1 || 1/11
+|-
+| Gilded platelegs || 1 || 1/11
+|-
+| Gilded plateskirt || 1 || 1/11
+|-
+| Gilded kiteshield || 1 || 1/11
+|-
+| 3rd age range top || 1 || 1/32
+|-
+| 3rd age range legs || 1 || 1/32
+|-
+| 3rd age range coif || 1 || 1/32
+|-
+| 3rd age vambraces || 1 || 1/32
+|-
+| 3rd age robe top || 1 || 1/32
+|-
+| 3rd age robe || 1 || 1/32
+|-
+| 3rd age mage hat || 1 || 1/32
+|-
+| 3rd age amulet || 1 || 1/32
+|-
+| 3rd age platelegs || 1 || 1/32
+|-
+| 3rd age platebody || 1 || 1/32
+|-
+| 3rd age full helmet || 1 || 1/32
+|-
+| 3rd age kiteshield || 1 || 1/32
+|}
+
+[[Category:Academy pages]] [[Category:Guides]]

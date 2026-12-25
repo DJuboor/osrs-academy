@@ -11,7 +11,7 @@ The '''Smuggler''' is the trader of [[Daemonheim]]'s dungeons. He sells the tool
 * '''I'm here to trade.''': opens his shop, as ''Trade'' does.
 * '''What do you know of the boss?''', once the boss's room is open: he knows [[Icy Bones]] ("Icy Bones is a slow but strong ice troll. He will use ranged attacks unless he catches you, in which case he will pummel you with his club.") and [[Plane-freezer Lakhrahnaz]] ("Lakhrahnaz is resistant to magic and ranged attacks, though not immune to them."). He has nothing to say of the others.
 * '''I've come for my runes.''', when the Daemonheim Tasks owe you some.
-* ''Bind'' on him opens your bound items (see [[Dungeoneering#Binding|Binding]]).
+* ''Bind'' on him opens your bound items (see [[Dungeoneering/Inside a dungeon#Binding|Binding]]).
 * '''Use an item on him''' and he tells you what it is and what he would pay for one. Of a few things (ashes, journals, bananas, power crystals, blastboxes, arrowtips and puzzle pieces) he says only "Never seen anything like it before. I've no idea, sorry."
 
 == His shop ==
