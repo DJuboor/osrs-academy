@@ -23,7 +23,8 @@ class DungeonMap(val layout: DungeonLayout, val plan: Map<Int, Placed>, val regi
      * Builds [room], if not yet built: its two by two chunks each take their template chunk turned the room's way
      * ([DungeonPlan.turnChunk]), so the client draws them as the server holds them; its scenery and the template's
      * floor and blocked tiles are placed here turned the same way, since the engine's chunk copy reads clipping from the chunk at
-     * the same place in the template and drops the map's blocked tiles. Returns false if it was built already.
+     * the same place in the template and drops the map's blocked tiles. The template's plane 1 goes too ([PLANES]).
+     * Returns false if it was built already.
      */
     fun open(room: Int): Boolean {
         if (!opened.add(room)) return false
@@ -32,11 +33,13 @@ class DungeonMap(val layout: DungeonLayout, val plan: Map<Int, Placed>, val regi
         for (i in 0..1) for (j in 0..1) {
             val (di, dj) = DungeonPlan.turnChunk(i, j, placed.turns)
             val cx = layout.x(room) * 2 + di; val cy = layout.y(room) * 2 + dj
-            val chunk = RegionChunk(Location.create(t.x + i * 8, t.y + j * 8, 0), placed.turns)
             val r = regions[(cx / 8) * SPAN + cy / 8]
-            r.chunks[cx % 8][cy % 8][0] = chunk
-            chunk.currentBase = r.baseLocation.transform((cx % 8) shl 3, (cy % 8) shl 3, 0)
-            chunk.resetClippingFlags()
+            for (z in 0 until PLANES) {
+                val chunk = RegionChunk(Location.create(t.x + i * 8, t.y + j * 8, z), placed.turns)
+                r.chunks[cx % 8][cy % 8][z] = chunk
+                chunk.currentBase = r.baseLocation.transform((cx % 8) shl 3, (cy % 8) shl 3, z)
+                chunk.resetClippingFlags()
+            }
         }
         place(this, room, placed)
         return true
@@ -63,6 +66,14 @@ class DungeonMap(val layout: DungeonLayout, val plan: Map<Int, Placed>, val regi
         const val ROOM = 16
 
         const val SPAN = 2
+
+        /**
+         * The planes a template uses. Plane 1 holds the black outside of the room's outer walls (601's 50575 and 50576, drawn
+         * with plane 0), without which one looks through the back of a wall into the room; also the tops of some
+         * pillars and arches, and the raised floor in two boss rooms (the Divine Skinweaver's dais and the Rammernaut's
+         * arena), which the client lifts whoever is on it to. Everyone is still on plane 0.
+         */
+        const val PLANES = 2
 
         /** Reserves a floor's regions for [plan], every room still unbuilt. */
         fun build(layout: DungeonLayout, plan: Map<Int, Placed>): DungeonMap {
