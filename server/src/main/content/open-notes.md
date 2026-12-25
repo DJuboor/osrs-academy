@@ -243,9 +243,11 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 
 - The OSRS wiki gives the route and its quest, no fare; here it is free. The words to one who is not a Fremennik are ours.
 
-## minigame/fishingtrawler: the helper bots (platform/bots/minigames)
+## minigame/fishingtrawler, minigame/shadesofmortton: the helper bots (platform/bots/minigames)
 
 - No source gives a crew's size or kit; these are chosen here. Fishing Trawler: three helpers for one person, one fewer for
   each more, each with 25 swamp paste, 2 rope and a bailing bucket. They bail from 100 water (500 sinks the ship) and down
   tools when no person has mended or bailed for 150 ticks.
 - The helpers are left out when the trawler's catch is split; people split it evenly among themselves.
+- The Flamtaer temple: three builders and two guards for one person, one fewer for each more, each builder with six sets
+  of materials and 50 Crafting or more, all of combat level 60 or more (a Loar shade is 40).

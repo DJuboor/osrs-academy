@@ -36,7 +36,7 @@ import platform.bots.minigames.stealingcreation.StealingCreationBots
 object MinigameBots {
     /** Bots per game when its key is not set: a whole game's worth (both sides) for the team games. */
     val DEFAULTS = mapOf("sc" to 40, "cw" to 10, "bh" to 36, "clanwars" to 51, "duel" to 4, "fog" to 100, "ffa" to 60, "ba" to 24, "sw" to 20, "pc" to 60, "dg" to 12,
-        "ft" to 3, // helpers for one person at the Fishing Trawler: fewer as more people come
+        "ft" to 3, "temple" to 5, // helpers for one person at the Fishing Trawler and the Flamtaer temple: fewer as more people come
         "world" to platform.bots.world.WorldBots.DEFAULT) // the everyday world's residents (platform.bots.world.WorldBots), whose own key is `world_bots`
 
     /** Tests and the server switch this; null means "read the world config". */
@@ -55,6 +55,7 @@ object MinigameBots {
             .plus(platform.bots.minigames.soulwars.SoulWarsBots) // Soul Wars: both teams, while a person waits or plays
             .plus(platform.bots.minigames.pestcontrol.PestControlBots) // Pest Control: the three landers, while a person is at one
             .plus(platform.bots.minigames.fishingtrawler.FishingTrawlerBots) // Fishing Trawler: deckhands, while a person is at the pier or at sea
+            .plus(platform.bots.minigames.shadesofmortton.MorttonTempleBots) // Shades of Mort'ton: builders and guards, while a person is at the temple
             .plus(platform.bots.minigames.daemonheim.DaemonheimBots) // Daemonheim: the castle hall's parties and waiting rooms
     }
 
