@@ -74,6 +74,38 @@ class DungeonUniquesTest {
         } finally { p.close() }
     }
 
+    @Test fun a_dropped_anti_dragon_shield_is_worn_by_its_wear_option_and_takes_the_fire() {
+        val p = TestUtils.getMockPlayer("dgu-dragon-shield")
+        try {
+            val both = ids("Anti-dragon shield").filter { it in Dg.DUNGEON_OBJS } + Binds.boundOf.getValue(id601Shield)
+            for (id in both.distinct()) {
+                p.inventory.clear(); p.equipment.clear()
+                p.equipment.replace(Item(id("Frostbite dagger")), 3)
+                p.inventory.add(Item(id))
+                assertTrue(ItemDefinition.forId(id).hasAction("wear"), "$id has Wear")
+                core.game.global.action.EquipHandler().handleEquip(p, p.inventory[0])
+                assertEquals(id, p.equipment[5]?.id, "$id: worn in the shield's place")
+                assertNull(p.inventory[0], "$id: out of the pack")
+                assertEquals(listOf(7, 9, 8, 2, 8), ItemDefinition.forId(id).getConfiguration<IntArray>(ItemConfigParser.BONUS).slice(5..9), "$id: its page's defence")
+                assertTrue(core.api.hasDragonfireShieldProtection(p), "$id: against dragonfire")
+                assertFalse(core.api.hasDragonfireShieldProtection(p, true), "$id: not against a wyvern's ice")
+                assertEquals(0x4, p.getDragonfireProtection(true) and 0x4)
+                assertEquals(0, p.getDragonfireProtection(false) and 0x4)
+            }
+            assertEquals(2, both.distinct().size, "the shield and its bound copy")
+        } finally { p.close() }
+    }
+    private val id601Shield = Dg.obj(16933)
+
+    /** An obj with a Wear or Wield option but no slot does nothing when clicked. */
+    @Test fun every_dungeon_obj_with_a_wear_or_wield_option_has_a_slot() {
+        val none = Dg.DUNGEON_OBJS.mapNotNull { ItemDefinition.forId(it) }.filter { d ->
+            d.isUnnoted && (d.hasAction("wear") || d.hasAction("wield")) && d.getConfiguration(ItemConfigParser.EQUIP_SLOT, -1) < 0
+        }.map { it.name }
+        // 601's Catalytic warstaff: no page has it, nothing gives it
+        assertEquals(listOf("Catalytic warstaff"), none)
+    }
+
     @Test fun the_hood_hides_its_wearer_from_humanoids_till_they_are_hit() = withFloor("hood") { p, d ->
         d.layout.rooms.forEach { d.open(it) }
         val room = d.layout.rooms.first { it != d.layout.start && it != d.layout.boss }

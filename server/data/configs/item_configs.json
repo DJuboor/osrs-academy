@@ -138087,7 +138087,12 @@
     "id": "17479",
     "name": "Anti-dragon shield (b)",
     "archery_ticket_price": "0",
-    "tradeable": "false"
+    "tradeable": "false",
+    "equip_audio": "2245",
+    "equipment_slot": "5",
+    "weight": "5.4",
+    "examine": "This provides partial protection from dragonbreath attacks.",
+    "bonuses": "0,0,0,0,0,7,9,8,2,8,0,0,0,0,0"
   },
   {
     "id": "17480",
@@ -145423,7 +145428,12 @@
     "id": "18333",
     "name": "Anti-dragon shield",
     "archery_ticket_price": "0",
-    "tradeable": "false"
+    "tradeable": "false",
+    "equip_audio": "2245",
+    "equipment_slot": "5",
+    "weight": "5.4",
+    "examine": "This provides partial protection from dragonbreath attacks.",
+    "bonuses": "0,0,0,0,0,7,9,8,2,8,0,0,0,0,0"
   },
   {
     "id": "18335",

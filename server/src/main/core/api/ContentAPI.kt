@@ -3440,7 +3440,8 @@ fun hasDragonfireShieldProtection(player: Player, wyvern: Boolean = false): Bool
     val shield = getItemFromEquipment(player, EquipmentSlot.SHIELD) ?: return false
     return when (shield.id) {
         Items.ELEMENTAL_SHIELD_2890, Items.MIND_SHIELD_9731 -> wyvern
-        Items.ANTI_DRAGON_SHIELD_1540 -> !wyvern
+        Items.ANTI_DRAGON_SHIELD_1540,
+        18333, 17479 -> !wyvern // Daemonheim's own (601's 16933, and 16079 bound): "also protected against dragonfire" (its page, 2011-07)
         Items.DRAGONFIRE_SHIELD_11283, Items.DRAGONFIRE_SHIELD_11284 -> true
         else -> false
     }
