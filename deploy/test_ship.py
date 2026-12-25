@@ -192,3 +192,78 @@ def test_only_what_a_bench_fight_reads_starts_the_parity_check(ship, tmp_path, p
     code, out, calls = ship(relayed=ALL, sha=sha, PARITY="")
     assert code == 0, out
     assert ("parity --remembered" in calls) == checked and (not checked or calls[0] == "parity --remembered")
+
+
+@pytest.fixture
+def ahead(ship, tmp_path):
+    """The ship's checkout with a client commit since the last ship, its builds stood in for by what each writes; `made()` is what
+    was built since the last call."""
+    here, tree, key = tmp_path / "here", tmp_path / "here/.worktrees/aws", tmp_path / "key.pem"
+    subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-out", key], check=True, capture_output=True)
+    public = base64.b64encode(subprocess.run(["openssl", "pkey", "-in", key, "-pubout", "-outform", "DER"], check=True, capture_output=True).stdout).decode()
+    build = f"""import subprocess, sys, zipfile, os
+os.makedirs("client/target", exist_ok=True)
+sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+with zipfile.ZipFile("client/target/client-1.0.0.jar", "w") as z:
+    for n, t in (("build", sha), ("stamp", "1"), ("update-key", "{public}")): z.writestr(f"academy-{{n}}.txt", t)
+    z.writestr("natives/macosx-universal/libjogl_desktop.dylib", "signed")
+"""
+    for name, text in (("client/a.java", "new"), ("make.py", build), ("server/tools/cache/build.sh", "#!/bin/sh\n"), (".gitignore", "target\n"),
+                       ("deploy/client_files.py", "import sys, os, zipfile\nd = sys.argv[5] + '/' + zipfile.ZipFile(sys.argv[1]).read('academy-build.txt').decode()\n"
+                        "os.makedirs(d)\nopen(d + '/client.jar', 'w')\nopen(sys.argv[5] + '/version.json', 'w')"),
+                       ("webclient/scripts/place.sh", f"#!/bin/sh\necho place.sh $* >> {tmp_path}/calls\n")):
+        (here / name).parent.mkdir(parents=True, exist_ok=True)
+        (here / name).write_text(text)
+        (here / name).chmod(0o755)
+    git(here, "add", "."), git(here, "commit", "-q", "-m", "a client change")
+    uv = (tmp_path / "stubs/uv").read_text().split("\n", 1)[1]
+    for n, t in (("uv", uv.replace('case "$*" in', f'case "$*" in *client_signing_key) echo {key} ;; *web_play) echo true ;; *mac_sign_id) echo me ;;')),
+                 ("codesign", "echo TeamIdentifier=ABC >&2"), ("just", f"""echo "just $*" >> {tmp_path}/calls
+case "$*" in "client build") python3 make.py ;;
+  "client friends-zips") rm -rf client/target/friends; mkdir -p client/target/friends; echo mac > client/target/friends/x-mac.zip; [ ! -e {tmp_path}/apple-is-down ] ;; esac""")):
+        (tmp_path / "stubs" / n).write_text(f"#!/bin/sh\n{t}\n")
+        (tmp_path / "stubs" / n).chmod(0o755)
+    git(tree, "checkout", "-q", "--detach", "main")
+
+    def run(*args):
+        (tmp_path / "calls").unlink(missing_ok=True)
+        return ship(relayed=ALL, args=args, sha=git(here, "rev-parse", "--short", "main"))
+
+    run.tree, run.tmp = tree, tmp_path
+    return run
+
+
+def zips(calls):
+    return calls.count("just client friends-zips")
+
+
+def test_a_preparation_touches_no_world_and_the_ship_takes_what_it_made(ahead):
+    code, out, calls = ahead("--prepare")
+    assert code == 0 and "no world was touched" in out, out
+    assert "stack.sh build" in calls and "stack.sh images services ahead" in calls and zips(calls) == 1
+    assert not [c for c in calls if any(w in c for w in ("standby", "handover", "go ", "up ", "countdown"))] and "place.sh --local target/ahead" in calls
+    code, out, calls = ahead()
+    assert code == 0 and zips(calls) == 0 and "as prepared" in out, out
+
+
+def test_a_ship_makes_again_what_a_preparation_left_unsigned_or_was_changed_since(ahead):
+    # Apple did not sign: the preparation says it is not ready, and leaves nothing a ship would take
+    (ahead.tmp / "apple-is-down").touch()
+    code, out, _ = ahead("--prepare")
+    assert code == 1 and "NOT ready: clients" in out, out
+    (ahead.tmp / "apple-is-down").unlink()
+    assert ahead("--prepare")[0] == 0
+    # a zip that is not the one signed, or a client committed since
+    (ahead.tree / "client/target/friends/x-mac.zip").write_text("other")
+    code, out, calls = ahead()
+    assert code == 0 and zips(calls) == 1, out
+
+
+def test_a_ship_waits_for_the_one_under_way(ahead):
+    lock = ahead.tmp / "here/.git/ship.lock"
+    hold = ["/usr/bin/lockf", "-k"] if os.path.exists("/usr/bin/lockf") else ["flock"]
+    other = subprocess.Popen([*hold, str(lock), "sh", "-c", f"echo in; sleep 2; echo other-done >> {ahead.tmp}/order"], stdout=subprocess.PIPE)
+    other.stdout.readline()
+    code, out, calls = ahead("--prepare")
+    assert code == 0 and "waiting for it" in out and (ahead.tmp / "order").exists(), out
+    other.wait()
