@@ -1,0 +1,12 @@
+'''Virtus armour''' is magic armour. Each piece needs 78 Magic and 78 Defence. [[Nex]] drops all three pieces, and nothing else does.
+
+{{Gear table|magic armour|Virtus mask|Virtus robe top|Virtus robe bottom}}
+
+== Getting it ==
+Kill [[Nex]] in the [[God Wars Dungeon]]; her page has the way in, the fight and the drop rates. The Grand Exchange's bots never sell it, so it comes from her or from another player.
+
+== Next to other armour ==
+{{Gear table|magic armour|Ahrim's hood|Ahrim's robetop|Ahrim's robeskirt}}
+See [[Gear loadouts]] for whole sets.
+
+[[Category:Academy pages]] [[Category:Equipment]]

@@ -1,4 +1,4 @@
-{{Academy note|The Duel Arena as this world's engine runs it, with its bots. The rules below are what the engine has.}}
+{{Academy note|The Duel Arena in this world, with its rules and its bots.}}
 The '''Duel Arena''', east of [[Al Kharid]], is where two players fight by agreed rules, for fun or for a stake. Unlike the [[Wilderness]], dying in a duel costs nothing but the stake.
 
 == In this world ==

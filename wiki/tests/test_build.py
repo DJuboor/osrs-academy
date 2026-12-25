@@ -11,6 +11,7 @@ import pytest
 
 
 import build  # noqa: E402
+import kinds  # noqa: E402
 import world  # noqa: E402
 
 ARTICLES = {
@@ -189,12 +190,12 @@ def test_a_drop_rate_is_the_asking_worlds():
     # Given a monster whose table of 128 holds a hammer (120) and eight rares (1 each)
     roll = [[2347, 120.0, "item/hammer"]] + [[1000 + i, 1.0, f"item/rare-{i}"] for i in range(8)]
     # When its rates are drawn, Then each gives the table's own rate at Authentic and the boosted one at Express
-    hammer, rare = build.rate_here("120/128", "item/hammer", [roll]), build.rate_here("1/128", "item/rare-0", [roll])
+    hammer, rare = build.rate_here("120/128", "item/hammer", [roll], {}), build.rate_here("1/128", "item/rare-0", [roll], {})
     authentic = {**world.DEFAULTS, "drop_multiplier": 1.0, "clue_floor": 0.0}
     assert (world.fill(hammer, authentic), world.fill(rare, authentic)) == ("120/128", "1/128")
     assert (world.fill(hammer, world.DEFAULTS), world.fill(rare, world.DEFAULTS)) == ("48/128", "10/128")
     # And a guaranteed drop stays "always"
-    assert build.rate_here("always", "item/bones", [roll]) == "always"
+    assert build.rate_here("always", "item/bones", [roll], {}) == "always"
 
 
 def test_the_game_facts_lead_the_agents_text():
@@ -271,6 +272,23 @@ def test_a_academy_page_naming_a_code_path_stops_the_build(tmp_path):
             build.main()
     finally:
         sys.argv = argv
+
+
+def test_a_pages_other_names_lead_to_it_and_one_name_for_two_pages_stops_the_build():
+    # Given a page that lists the questions it answers, When they are read, Then each leads to it
+    assert build.also({"Ways to play": "Play.<!--also: phone; Play on my phone-->"}) == {"Phone": "Ways to play", "Play on my phone": "Ways to play"}
+    # And two pages may not claim one name
+    with pytest.raises(SystemExit):
+        build.also({"A": "<!--also: phone-->", "B": "<!--also: phone-->"})
+
+
+def test_an_articles_kind_follows_its_source_its_title_and_its_categories():
+    snap = {"revid": 1}
+    assert kinds.kind("Bank", "", {"academy": True}, False) == "ours"
+    assert kinds.kind("Banker", "A banker.", snap, True) == "2009"
+    assert kinds.kind("Update:Summoning", "", snap, False) == kinds.kind("Falador Massacre", "[[Category:Riots]]", snap, False) == "past"
+    # a thing of this world's on the page keeps it out of the past
+    assert kinds.kind("Falador Massacre", "[[Category:Riots]]", snap, True) == "2009"
 
 
 def test_no_page_in_the_repository_names_a_code_path():

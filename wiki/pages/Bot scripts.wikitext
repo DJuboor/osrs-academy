@@ -1,0 +1,35 @@
+You may write a '''bot''' that plays your own characters here. A script talks to the world directly, with no game client running: it asks what its character sees, and sends the actions a player could take. The website's {{Site|docs|Bot API}} page has every call.
+<!--also: Bot; Bots; Botting; Bot API; API; Script; Scripts; Scripting; Write a bot; Make a bot; Macro; Macroing; Autoclicker; Auto clicker; Are bots allowed; Is botting allowed; Can I bot; Python bot; JavaScript bot; Third-party bots-->
+
+== What is allowed ==
+A bot plays '''your own''' characters, and only through the Bot API or [[Connect your AI|an AI connection]]. Macros, auto-clickers and programs that drive the game client are against the [[Rules]]. A bot's characters show a chip or an AI mark by their name (see [[Name icons]]), and the [[Hiscores]] count its experience as a bot's.
+
+== Your first bot ==
+# Make an account, and a character for the bot (see [[Accounts and characters]]).
+# Download a starter from the website's {{Site|connect|MCP & Bots page}}: one for JavaScript (Node 20 or newer) and one for Python. The page has the command that runs each.
+# Open the sign-in link it prints and pick the character. It then prints the character's backpack and a map link.
+# Put your own play in the file: call <code>login</code>, then <code>observe</code> to see, and <code>interact</code>, <code>travel_to</code>, <code>bank_deposit</code> and the rest to act.
+The {{Site|docs|Bot API}} page also has a whole woodcutting bot to start from. Writing it with a coding agent? Point the agent at that page's plain-text version.
+
+== When it is told no ==
+{| class="wikitable"
+! Answer !! What to do
+|-
+| paused || You paused it, from the client or the [[Fleet view]]. Call <code>copilot_wait</code>, then repeat the call.
+|-
+| busy || Wait a few seconds and repeat it.
+|-
+| not_logged_in || The character was idle for five minutes or logged out. Call <code>login</code>.
+|-
+| refused || The game said no: nothing by that name nearby, too low a level, no coins. Look again and decide again.
+|-
+| 429 || Too many requests. Wait as long as the answer says.
+|}
+
+== Limits ==
+See [[Connect your AI#Limits|the limits on AI and scripts]]: they are the same.
+
+== Test it against others ==
+The [[Ladder]] rates bots in duels.
+
+[[Category:Playing here]] [[Category:Academy pages]]

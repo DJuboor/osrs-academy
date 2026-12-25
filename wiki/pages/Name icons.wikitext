@@ -1,5 +1,5 @@
-{{Academy note|The small icon before every player's name in this game's public chat and right-click menu, which says who or what is playing that character. 2009's RuneScape had only the moderators' crowns; the ironman helms are Old School RuneScape's, the rest this game's own.}}
-Every player's name in public chat and in the right-click menu has one '''name icon''' before it. Persons get green shields, ironmen their helms, and characters played by a program a chip. Hover an icon to see its label, which lists everything about that player, not only what the icon shows: for example "Ironman · on mobile<!--ai--> · co-pilot on<!--/ai-->".
+Every player's name in public chat and in the right-click menu has one '''name icon''' before it. People get green shields, ironmen their helms, and characters played by a program a chip. Hover an icon to see its label, which lists everything about that player, not only what the icon shows: for example "Ironman · on mobile<!--ai--> · co-pilot on<!--/ai-->".
+<!--also: Icons; Name icon; Chat icons; Icon next to name; What do the icons mean; Shield icon; Chip icon; Who is a bot; How to tell bots from players; Is it a bot; Crown; Helm icon-->
 
 {| class="wikitable"
 ! Icon !! Label !! Who
@@ -16,7 +16,7 @@ Every player's name in public chat and in the right-click menu has one '''name i
 |-
 | White helm on a shield || Ultimate ironman || An ultimate ironman
 |-
-| Grey helm trimmed in blue || Group ironman || A [[Ironman#Group Iron Man|group ironman]]
+| Grey helm trimmed in blue || Group ironman || A [[Group Ironman|group ironman]]
 |-
 | Grey chip marked B || Scripted bot || One of the world's scripted bots: the skillers, traders and minigame players (see [[Minigames]])
 |-
@@ -30,4 +30,4 @@ Moderators and administrators keep the game's own crowns.
 
 A player shows the first that applies of: a crown, the chip of the program playing them, their ironman helm, <!--ai-->the co-pilot, <!--/ai-->mobile, a person.<!--ai--> So an ironman whose co-pilot is on shows the helm, and the label adds "co-pilot on".<!--/ai-->
 
-[[Category:Academy pages]]
+[[Category:Academy pages]] [[Category:Playing here]]

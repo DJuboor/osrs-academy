@@ -1,5 +1,5 @@
-{{Academy note|In this world, most production windows look like Old School RuneScape's. Furnaces, leather, spinning, glassblowing, fletching, gem cutting, pottery, cooking and the rest open one Make-X menu in the chat box, and anvils open OSRS's smithing window. Both grey out what you can't make yet and show what it needs when you hover over it. Experience, rates and requirements are those of the 2009 game; only the windows change.}}
-'''Make-X''' is the chat box menu that opens when you make something in bulk. You pick a quantity, then click the item you want. This world uses OSRS's version of the menu, and OSRS's anvil window for smithing.
+'''Make-X''' is the chat box menu that opens when you make something in bulk. You pick a quantity, then click the item you want. It looks and works as Old School RuneScape's does, and so does the anvil's window.
+<!--also: Make X; Make all; Smithing window; Make many; Make menu-->
 
 == The Make-X menu ==
 The menu asks "What would you like to make?" (or smelt, spin or cook), with up to ten items in a row below it.

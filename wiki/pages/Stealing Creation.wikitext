@@ -1,5 +1,5 @@
-{{Academy note|Stealing Creation as this world's code runs it: where it is, how many players start a game, how points are scored, and what is not built yet. The 2009 article below describes the original game; where they differ, this note is right.}}
-'''Stealing Creation''' is a team minigame at the [[Mystic's Camp]] north of [[Edgeville]] (this world's cache predates the Gamers' Grotto). Two teams gather sacred clay in an arena, make tools, weapons and supplies from it at the kiln, and score points for what they gather, make, deposit and fight.
+{{Academy note|Stealing Creation in this world: where it is, how many players start a game, how points are scored. The 2009 article below describes the original game; where they differ, this note is right.}}
+'''Stealing Creation''' is a team minigame at the [[Mystic's Camp]] north of [[Edgeville]]. Two teams gather sacred clay in an arena, make tools, weapons and supplies from it at the kiln, and score points for what they gather, make, deposit and fight.
 
 == Joining ==
 Stealing Creation is switched on world by world: where it is off, the stiles say "Stealing Creation is not open on this world yet."
@@ -59,7 +59,6 @@ The Rewards mystic's '''Exchange''' opens the reward shop: volatile tool 20, mor
 * A bank chest stands by the Head mystic.
 * The [[games necklace]] has a sixth teleport, Stealing Creation, to the camp beside the entry portal (Rub, then More...; worn, it is one of its options). It is also a [[Player-owned house|Portal Nexus]] destination.
 
-== Not yet in this world ==
-* The score interface: scores come as chat messages instead.
+'''Scores''' come as chat messages; there is no score window.
 
 {{2009 article}}

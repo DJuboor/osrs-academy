@@ -1,4 +1,4 @@
-{{Academy note|TzTok-Jad as this world's code runs him, the last wave of the [[TzHaar Fight Cave]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows; where they differ, this note is right.}}
+{{Academy note|TzTok-Jad in this world, the last wave of the [[TzHaar Fight Cave]]. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows; where they differ, this note is right.}}
 '''TzTok-Jad''' is wave 63, the last of the [[TzHaar Fight Cave]], and comes alone. Killing him gives the [[Fire cape]].
 
 == Stats ==

@@ -1,4 +1,4 @@
-{{Academy note|As this world's engine runs it. Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
+{{Academy note|Times are in [[game tick]]s ({{World|seconds|1}} s each on this world). The 2009 article follows.}}
 '''Eagle Eye''' is a [[Prayer]] at level 44, the strongest Ranged prayer of 2009.
 
 == What it does ==

@@ -90,9 +90,6 @@ table.questdetails td { padding: 8px 12px; vertical-align: top; }
 #footer { margin-left: 176px; padding: 20px; color: #444; font-size: 12px; line-height: 1.6; }
 
 .results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
-.results .t { font-size: 15px; }
-.results .snip { font-size: 13.5px; }
-.results .meta { font-size: 12px; color: #4a7a3a; }
 .view { display: none; }
 .view.on { display: block; }
 .mock { background: #fff3c4; border: 1px dashed #b08a2a; font-size: 13px; padding: 5px 10px; margin: 0 0 14px; }
@@ -101,9 +98,13 @@ table.questdetails td { padding: 8px 12px; vertical-align: top; }
   #panel { position: static; width: auto; display: flex; flex-wrap: wrap; gap: 0 10px; padding: 8px; }
   #logo { height: auto; padding: 4px 12px; width: 100%; justify-content: flex-start; }
   #logo .mark { width: auto; }
+  .portal { width: 100%; margin: 0 8px; }
+  .portal h3 { float: left; width: 88px; padding: 1px 0; line-height: 22px; }
+  .portal ul { flex-flow: row wrap; gap: 0 12px; line-height: 24px; }
+  .portal.data { display: none; }
   #head, #content, #footer { margin-left: 0; }
   #head { height: auto; flex-wrap: wrap; }
-  #personal { display: none; }
+  #personal { position: static; border-radius: 0; flex-wrap: wrap; gap: 4px 12px; width: 100%; box-sizing: border-box; }
   .infobox { float: none; width: 100%; margin: 0 0 12px; }
   #content { padding: 16px; }
 }
@@ -132,11 +133,13 @@ a.external { color: #36b; }
 .results .t { font-size: 15px; }
 .results .snip { font-size: 13.5px; }
 .results .snip b { background: #f1e3a8; }
-.results .meta { font-size: 12px; color: #4a7a3a; }
+.results .meta { font-size: 12px; color: #54595d; }
+.results .meta.ours, .results .meta.guide { color: #3f6b3f; }
 .agent-note { font-size: 12px; color: #54595d; }
 details.journal { margin: 1em 0; }
 details.journal summary { cursor: pointer; font-weight: 700; }
 .messagebox.academy { border-left-color: #6f8f5f; background: #dfe6cf; max-width: none; }
+.messagebox.old { max-width: none; }
 .labvideo { display: block; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; background: #000; margin: 0 0 12px; }
 
 /* quest step guides */
@@ -174,6 +177,7 @@ table.training img, .tr-sites img { image-rendering: pixelated; vertical-align: 
 .mp-card p { font-size: 13.5px; margin: 4px 0; }
 .mp-card.wide { grid-column: 1 / -1; }
 .mp-card.wide ul { columns: 220px; }
+.mp-card .asked { columns: 260px !important; font-size: 15px; line-height: 1.9; }
 table.training { font-size: 13px; }
 table.training th { white-space: nowrap; }
 table.training td { vertical-align: top; }

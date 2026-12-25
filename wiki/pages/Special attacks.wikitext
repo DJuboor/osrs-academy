@@ -1,4 +1,4 @@
-{{Academy note|Every special attack this world's engine implements, with its energy cost and exactly what it does here, read from the engine's special attack handlers. Several work differently from Old School RuneScape; the differences are noted in the table. Times are in game ticks ({{World|seconds|1}} s each on this world).}}
+{{Academy note|Every special attack in this world, with its energy cost and exactly what it does here. Several work differently from Old School RuneScape; the differences are noted in the table. Times are in game ticks ({{World|seconds|1}} s each on this world).}}
 A '''special attack''' is a stronger or stranger attack that some weapons can make by spending '''special attack energy'''. Click the special bar in the combat tab to arm it; your next swing with that weapon uses it and spends the energy. If you do not have enough energy, the special does not fire.
 
 == Special attack energy ==
@@ -39,7 +39,7 @@ A '''special attack''' is a stronger or stranger attack that some weapons can ma
 |-
 | [[Bone dagger]] || 75% || Always lands if the target is not fighting anyone. Lowers the target's Defence by the damage dealt, if their Defence is not already lowered.
 |-
-| [[Darklight]] || 50% || A normal hit that, if it lands, lowers the target's Attack, Strength and Defence by 5% + 1 each. No extra effect on demons here. Engine quirk: the hit lands as many ticks late as its damage.
+| [[Darklight]] || 50% || A normal hit that, if it lands, lowers the target's Attack, Strength and Defence by 5% + 1 each. No extra effect on demons here. The hit lands as many ticks late as its damage.
 |-
 | [[Ancient mace]] || 100% || Accuracy x1.1. Drains the target's prayer by the damage dealt and restores yours by the same amount.
 |-

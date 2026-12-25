@@ -53,6 +53,8 @@ AGENT_URL = (os.environ.get("AGENT_URL") or "http://localhost:7796").rstrip("/")
 DOWNLOADS_URL = (os.environ.get("DOWNLOADS_URL") or AGENT_URL + "/api/client/download").rstrip("/") + "/"
 # the website's live map (https://<domain>/map), which a tile's pin opens over that tile; none without a website
 MAP_URL = os.environ.get("MAP_URL") or ""
+SITE = MAP_URL.removesuffix("/map")  # the website itself, for {{Site|download|the Download page}}
+PLAY = SITE.replace("https://", "https://play.", 1)  # the game in a browser (deploy/config.py's play_origin), for {{Site|play|...}}
 
 
 def tile_link(x: int, y: int, z: int = 0, label: str | None = None) -> str:
@@ -241,6 +243,11 @@ class Renderer:
         if low == "academy note":
             pos = [p.value for p in t.params if not p.showkey]
             return f'<div class="messagebox academy"><div><b>In this world:</b> {self.block(pos[0], inline_ok=True) if pos else ""}</div></div>'
+        if low == "tile":  # a place on the map: {{Tile|3222|3218|0}}
+            return tile_link(*(int(str(p.value)) for p in t.params[:3]))
+        if low == "site":  # a page of the website: its words alone where this wiki has none beside it
+            page, text = str(t.params[0].value).strip(), self.inline(t.params[1].value)
+            return f'<a class="external" href="{PLAY + "/" if page == "play" else f"{SITE}/{html.escape(page)}"}">{text}</a>' if SITE else text
         if low == "connect":  # the world's own page where a player makes a token for their AI: {{Connect|the Connect page}}
             pos = [p.value for p in t.params if not p.showkey]
             return f'<a href="{AGENT_URL}/connect">{self.inline(pos[0]) if pos else "Connect your AI"}</a>'

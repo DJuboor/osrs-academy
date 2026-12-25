@@ -1,0 +1,12 @@
+'''Torva armour''' is strong melee armour with a high Strength bonus. Each piece needs 80 Defence. [[Nex]] drops all three pieces, and nothing else does.
+
+{{Gear table|melee armour|Torva full helm|Torva platebody|Torva platelegs}}
+
+== Getting it ==
+Kill [[Nex]] in the [[God Wars Dungeon]]; her page has the way in, the fight and the drop rates. The Grand Exchange's bots never sell it, so it comes from her or from another player.
+
+== Next to other armour ==
+{{Gear table|melee armour|Bandos chestplate|Bandos tassets|Malevolent helm|Malevolent cuirass|Malevolent greaves}}
+See [[Gear loadouts]] for whole sets.
+
+[[Category:Academy pages]] [[Category:Equipment]]

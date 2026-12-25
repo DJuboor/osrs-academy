@@ -103,3 +103,23 @@
 {"id": "guide03", "cat": "guide", "q": "quest_helper: Rune Mysteries Quest", "guide": "Rune Mysteries Quest", "title": "Rune Mysteries/Quick guide", "source": "resident quest_helper calls"}
 {"id": "guide04", "cat": "guide", "q": "quest_helper: Cook's Assistant", "guide": "cooks-assistant", "title": "Cook's Assistant/Quick guide", "source": "wiki/pages/Cook's Assistant/Quick guide"}
 {"id": "guide05", "cat": "guide", "q": "quest_helper: Romeo and Juliet", "guide": "Romeo and Juliet", "title": "Romeo & Juliet/Quick guide", "source": "wiki/pages/Romeo & Juliet/Quick guide"}
+{"id": "play01", "cat": "play", "q": "How do I bank faster?", "query": "how to bank faster", "title": "Bank", "facts": ["preset"], "source": "Bank"}
+{"id": "play02", "cat": "play", "q": "What is different here from normal RuneScape?", "query": "what is different here", "title": "What is different here", "facts": ["2009"], "source": "What is different here"}
+{"id": "play03", "cat": "play", "q": "Can I play on my phone?", "query": "can I play on my phone", "title": "Ways to play", "facts": ["sideways"], "source": "Ways to play"}
+{"id": "play04", "cat": "play", "q": "How do I make a group?", "query": "how do I make a group", "title": "Group Finder", "facts": ["Create"], "source": "Group Finder"}
+{"id": "play05", "cat": "play", "q": "How do I start a group ironman with friends?", "query": "group ironman", "title": "Group Ironman", "facts": ["Start a new group"], "source": "Group Ironman"}
+{"id": "play06", "cat": "play", "q": "Is there a slayer or tile marker plugin?", "query": "ground markers plugin", "title": "Plugins", "facts": ["Shift"], "source": "Plugins"}
+{"id": "play07", "cat": "play", "q": "How do I turn on HD graphics?", "query": "hd graphics plugin", "title": "Plugins", "facts": ["graphics card"], "source": "Plugins"}
+{"id": "play08", "cat": "play", "q": "I forgot my password, what do I do?", "query": "forgot password", "title": "Accounts and characters", "facts": ["recovery email"], "source": "Accounts and characters"}
+{"id": "play09", "cat": "play", "q": "How do I turn on two factor?", "query": "two-factor authentication", "title": "Accounts and characters", "facts": ["authenticator"], "source": "Accounts and characters"}
+{"id": "play10", "cat": "play", "q": "How do I talk to everyone?", "query": "how to talk to everyone", "title": "Global chat", "facts": ["/hello"], "source": "Global chat"}
+{"id": "play11", "cat": "play", "q": "Am I allowed to write a bot?", "query": "are bots allowed", "title": "Bot scripts", "facts": ["Bot API"], "source": "Bot scripts"}
+{"id": "play12", "cat": "play", "q": "How do I connect Claude to my character?", "query": "connect claude", "title": "Connect your AI", "facts": ["Copy setup"], "source": "Connect your AI"}
+{"id": "play13", "cat": "play", "q": "How fast is the xp here?", "query": "xp rate", "title": "Experience rate", "facts": ["times"], "source": "Experience rate"}
+{"id": "play14", "cat": "play", "q": "Which world should I play on?", "query": "which world should I play", "title": "Worlds", "facts": ["Express"], "source": "Worlds"}
+{"id": "play15", "cat": "play", "q": "How do I find my way to a clue?", "query": "route to clue", "title": "Route Planner", "facts": ["/route clue"], "source": "Route Planner"}
+{"id": "play16", "cat": "play", "q": "What teleports are there?", "query": "teleport list", "title": "Teleportation", "facts": ["glory"], "source": "Teleportation"}
+{"id": "play17", "cat": "play", "q": "How do I hide my bank on the hiscores?", "query": "hide my bank", "title": "HiScores", "facts": ["/bankprivacy"], "source": "HiScores"}
+{"id": "play18", "cat": "play", "q": "What should I do first?", "query": "what should I do first", "title": "New player guide", "facts": ["Tutorial Island"], "source": "New player guide"}
+{"id": "play19", "cat": "play", "q": "How do I report a bug?", "query": "report a bug", "title": "Game client", "facts": ["F12"], "source": "Game client"}
+{"id": "play20", "cat": "play", "q": "How do I do quest speedruns?", "query": "quest speedrunning", "title": "Questing", "facts": ["Quest world"], "source": "Questing"}

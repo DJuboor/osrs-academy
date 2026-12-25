@@ -1,4 +1,4 @@
-{{Academy note|What a dose does in this world, from the engine. Doses are 2 [[game tick]]s apart at the fastest (see [[Combo eating]]); a dose does not put your next attack back. The 2009 article follows.}}
+{{Academy note|What a dose does in this world. Doses are 2 [[game tick]]s apart at the fastest (see [[Combo eating]]); a dose does not put your next attack back. The 2009 article follows.}}
 A dose of '''super restore''' brings back lowered stats and prayer points.
 
 == Drinking it ==

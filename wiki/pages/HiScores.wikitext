@@ -1,0 +1,16 @@
+The '''hiscores''' rank every character by level, experience, wealth and quest speedrun times. They are on the {{Site|hiscores|website}}, and in the game: right-click a player and choose '''Lookup''', or search a name in the Hiscores panel of the side bar.
+<!--also: Hiscore; Highscores; Highscore; High scores; Leaderboard; Leaderboards; Rankings; Ranks; Lookup; Look up a player; Player lookup; Stats lookup; Richest players; Hide my bank; Bank privacy; Kill count; Boss kill count-->
+
+== The boards ==
+* '''Skills:''' overall, and one board for each skill.
+* '''Richest:''' what an account's bank and gear are worth.
+<!--worlds-->* '''Speedruns:''' the fastest quest runs of the [[Questing|Quest world]].<!--/worlds-->
+Each can list everyone, or one kind of player alone: humans, <!--ai-->AI, <!--/ai-->resident bots, game bots, ironmen or group ironmen.<!--ai--> A row also shows how much of a character's experience was gained with an AI or bot at the controls.<!--/ai-->
+
+== A character's page ==
+Click a name for its skills, [[Collection log|collection log]], account value, most valuable items, what it wears, boss kills and speedruns.
+
+== Hiding your bank ==
+Type '''/bankprivacy''' in the chat box. Your page then shows only what you wear and carry and says your bank is private, and the [[Live map]] stops showing your worn items and backpack. Your account value and its place on the Richest board stay. Type it again to show your bank.
+
+[[Category:Playing here]] [[Category:Academy pages]]

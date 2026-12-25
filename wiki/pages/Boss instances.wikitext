@@ -1,0 +1,35 @@
+A '''boss instance''' is a private copy of a boss's room, for you and the people you fight with. You pay once to start one, joining is free, and drops are the same as in the public room.
+
+== Which bosses have one ==
+{| class="wikitable"
+! Boss !! Fee !! Where you are asked
+|-
+| [[General Graardor]], [[Commander Zilyana]], [[Kree'arra]], [[K'ril Tsutsaroth]] || 150,000 each || At the chamber door, once you have the kills to open it
+|-
+| [[Corporeal Beast]] || 200,000 || At the passage into its lair, after the warning
+|-
+| [[King Black Dragon]] || 50,000 || The lever's '''Private''' option; '''Pull''' goes straight to the public lair
+|-
+| [[Kalphite Queen]] || 50,000 || Climbing down into her chamber
+|-
+| [[Dagannoth Kings]] || 50,000 || Climbing down the last ladder
+|-
+| [[Giant Mole]] || 25,000 || Digging into a mole hill, after the warning
+|}
+[[Zulrah]], [[Nex]], the [[Kalphite King]] and [[Rise of the Six]] work their own way: see their pages.
+
+== Starting or joining ==
+The way in offers you:
+* '''The public room''', shared with everyone on the world.
+* '''A private instance''' for the fee. The coins come from your backpack, or from your bank if you are not carrying enough.
+* '''Join''' an instance that belongs to someone on your team, free. Your team is anyone in your clan chat channel (a [[Group Finder]] group is one), or anyone on your friends list who also has you on theirs.
+* '''Rejoin''' your own, free, while it lasts.
+
+== While it lasts ==
+* The instance stays open while anyone is inside, and for {{World|duration|200}} after the last player leaves. Then it closes, along with anything left on the floor.
+* If you die inside, your [[Death|grave]] stands outside the way in, so you can reach it without paying again.
+* If you log out inside, you log back in outside.
+* The God Wars killcount is spent whichever room you choose.
+* You leave the way you leave the public room.
+
+[[Category:Academy pages]] [[Category:Bosses]]

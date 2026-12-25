@@ -1,4 +1,3 @@
-{{Academy note|June 2010's, as January 2012's RuneScape Wiki gave it, from the game's own December 2010 cache. The wiki's long list of monsters that dropped summonses is not all here yet: so far the 2010-2011 monsters below drop them.}}
 A '''court summons''' calls you to the [[Seers' Village]] courthouse to argue one of the sixteen [[Court Cases]]; reading it names the case, and the clerk takes it from there. It can't be traded.
 
 '''Getting one''' (only after the clerk's first case is done and its reward collected, and only one at a time; none reaches you while you hold one or have a case):
