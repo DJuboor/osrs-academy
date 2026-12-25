@@ -128,10 +128,10 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
      */
     fun keyTile(room: Int, n: Int = 0): Location = keyTiles.getOrPut(room) {
         val wayIn = layout.parent[room].takeIf { it >= 0 }?.let { parent -> Side.values().firstOrNull { layout.neighbour(room, it) == parent } }
-            ?: return@getOrPut nearest(room, 7, 8).filter { !Bosses.blocked(it) }
+            ?: return@getOrPut nearest(room, 7, 8).filter { !Bosses.beset(it) }
         val from = front(room, wayIn)
         val keys = layout.doors.values.count { it is Door.Key && it.keyRoom == room }.coerceAtLeast(1)
-        nearest(room, 7, 8).asSequence().filter { l -> !Bosses.blocked(l) && Pathfinder.find(from, l).let { it.isSuccessful && !it.isMoveNear } }.take(keys).toList()
+        nearest(room, 7, 8).asSequence().filter { l -> !Bosses.beset(l) && Pathfinder.find(from, l).let { it.isSuccessful && !it.isMoveNear } }.take(keys).toList()
     }.let { it.getOrNull(n) ?: it.firstOrNull() } ?: openTile(room, 7, 8)
 
     /** [room]'s tiles inside its walls, nearest template tile ([x], [y]) first. */
@@ -140,7 +140,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             .map { (tx, ty) -> map.tile(room, tx, ty) }
 
     /** [room]'s tile ([x], [y]), or the open tile nearest it: a template's wall, table, pillar or pit can sit on a fixed tile. */
-    private fun openTile(room: Int, x: Int, y: Int): Location = nearest(room, x, y).firstOrNull { !Bosses.blocked(it) } ?: map.tile(room, x, y)
+    private fun openTile(room: Int, x: Int, y: Int): Location = nearest(room, x, y).firstOrNull { !Bosses.beset(it) } ?: map.tile(room, x, y)
 
     /** [room]'s tiles that can be walked to from the door the party comes in by, as it is built: not a closet behind a shut door. */
     private val reach = HashMap<Int, Set<Location>>()
@@ -155,7 +155,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
     private val standing = HashMap<Int, HashSet<Location>>()
 
     /** Whether one of [size] tiles a side can stand on [l]: every tile open to the party and no other monster's, or a dragon wakes astride a wall. */
-    fun stands(room: Int, l: Location, size: Int): Boolean = footprint(l, size).all { it in reach(room) && !Bosses.blocked(it) && it !in standing[room].orEmpty() }
+    fun stands(room: Int, l: Location, size: Int): Boolean = footprint(l, size).all { it in reach(room) && !Bosses.beset(it) && it !in standing[room].orEmpty() }
     /** The tile nearest template tile ([x], [y]) where one of [size] can stand, or null. */
     private fun place(room: Int, x: Int, y: Int, size: Int): Location? = nearest(room, x, y).firstOrNull { stands(room, it, size) }
     fun stand(room: Int, l: Location, size: Int) { standing.getOrPut(room) { HashSet() } += footprint(l, size) }
@@ -439,7 +439,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             val (tx, ty) = DungeonMap.turnSized(x, y, size, size, plan.getValue(room).turns)
             // its own spot, or the nearest with room for it: some templates' walls reach into it once turned
             val spot = map.roomBase(room).transform(tx, ty, 0)
-            val at = if (footprint(spot, size).none { Bosses.blocked(it) }) spot else place(room, x, y, size) ?: spot
+            val at = if (footprint(spot, size).none { Bosses.beset(it) }) spot else place(room, x, y, size) ?: spot
             bossMonster = DungeonMonster(id, at, this, room, boss = true).also { it.fight = Bosses.fight(boss, it); it.init() }
             return
         }

@@ -394,6 +394,46 @@ class DungeonBossesTest {
         }
     }
 
+    @Test fun a_boss_s_specials_come_while_nobody_hits_it() = withBoss(Boss.ICY_BONES, "unhit") { ps, _, f ->
+        val p = ps[0]; val npc = f.npc
+        var due = 0
+        val b = object : BossFight(npc) { override fun tick(): Boolean { if (specialDue(12..20)) due++; return false } }
+        npc.fight = b
+        p.properties.teleportLocation = beside(b)
+        TestUtils.advanceTicks(30, false)
+        assertEquals(0, due, "none before the fight")
+        npc.attack(p)
+        repeat(600) { p.skills.lifepoints = 5000; TestUtils.advanceTicks(1, false); assertFalse(npc.inCombat(), "nobody hits it") }
+        assertTrue(due in 28..52, "every 12 to 20 of 600 ticks: $due")
+        p.skills.lifepoints = 0
+        assertFalse(b.fighting(), "not against the dead")
+        p.skills.lifepoints = 99
+        b.stopFighting()
+        assertFalse(b.fighting(), "nor once it stops")
+    }
+
+    @Test fun a_wall_beside_a_tile_stops_the_step_through_it_and_nothing_else() {
+        var walled = 0; var crossed = 0; var pillars = 0
+        for (boss in Boss.values().filter { it in Bosses.ROOMS && it.firstFloor <= 9 }) withBoss(boss, "walls${boss.ordinal}") { _, d, _ ->
+            val base = d.map.roomBase(d.layout.boss)
+            for (x in 1..14) for (y in 1..14) {
+                val l = base.transform(x, y, 0); val flag = core.game.world.map.RegionManager.getClippingFlag(l)
+                if (flag and 0x12c0100 != 0) { pillars++; assertTrue(Bosses.blocked(l), "$boss $x,$y: solid"); continue }
+                if (flag and 0xaa == 0) { assertFalse(Bosses.blocked(l)); continue }
+                assertTrue(Bosses.beset(l)); if (Bosses.blocked(l)) continue
+                walled++
+                for ((bit, by) in listOf(0x2 to (0 to 1), 0x8 to (1 to 0), 0x20 to (0 to -1), 0x80 to (-1 to 0))) if (flag and bit != 0) {
+                    val other = l.transform(by.first, by.second, 0)
+                    assertNull(Bosses.step(other, -by.first, -by.second), "$boss $x,$y: no step in through its wall")
+                    if (Bosses.step(l, by.first, by.second) != null) crossed++
+                }
+            }
+        }
+        println("walls: $walled tiles beside one, $crossed crossed from inside, $pillars solid")
+        assertTrue(walled > 0 && pillars > 0)
+        assertEquals(0, crossed, "nor out through it")
+    }
+
     @Test fun lakhrahnazs_ice_slides_a_step_on() = withBoss(Boss.PLANE_FREEZER_LAKHRAHNAZ, "slide") { ps, d, f ->
         val l = f as Lakhrahnaz
         val p = ps[0]

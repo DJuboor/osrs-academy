@@ -394,8 +394,8 @@ class HopeDevourer(npc: DungeonMonster) : BossFight(npc) {
         val dx = (t.location.x - c.x).sign; val dy = (t.location.y - c.y).sign
         var to = t.location
         repeat(2) {
-            val n = to.transform(dx, dy, 0)
-            if ((dx == 0 && dy == 0) || dungeon.map.roomAt(n) != npc.room || Bosses.blocked(n)) return@repeat
+            val n = Bosses.step(to, dx, dy)
+            if (n == null || dungeon.map.roomAt(n) != npc.room) return@repeat
             to = n
         }
         if (to != t.location) forceMove(t, t.location, to, 0, 30)

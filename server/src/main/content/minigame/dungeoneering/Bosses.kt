@@ -113,8 +113,22 @@ object Bosses {
     /**
      * Whether nothing may stand on [l], from its clipping flags alone: [RegionManager.isClipped] also calls a tile with no
      * underlay or overlay void, and Lakhrahnaz's ice floor (601's map) has neither, though it walks.
+     * A wall along a side of [l] (0xaa, a bit a side) does not stop standing on it, unless there is one on all four: [step] and
+     * [beset] tell of walls.
      */
-    fun blocked(l: Location): Boolean = RegionManager.getClippingFlag(l) and 0x12c01aa != 0
+    fun blocked(l: Location): Boolean = RegionManager.getClippingFlag(l).let { it and 0x12c0100 != 0 || it and WALLS == WALLS }
+
+    /** Whether [l] is [blocked] or has a wall along any side: for setting things down, clear of the walls. */
+    fun beset(l: Location): Boolean = blocked(l) || RegionManager.getClippingFlag(l) and WALLS != 0
+
+    private const val WALLS = 0xaa
+
+    /** The tile a step of ([dx], [dy]) from [from] leads to, or null where something solid or a wall between the two stops it. */
+    fun step(from: Location, dx: Int, dy: Int): Location? {
+        fun open(x: Int, y: Int) = Direction.values().first { it.stepX == x && it.stepY == y }.canMove(from.transform(x, y, 0))
+        if ((dx == 0 && dy == 0) || !open(dx, dy) || (dx != 0 && dy != 0 && !(open(dx, 0) && open(0, dy)))) return null
+        return from.transform(dx, dy, 0).takeIf { !blocked(it) }
+    }
 
     fun gap(e: Entity, l: Location, r: Int = 0): Int {
         val s = e.size(); val x = e.location.x; val y = e.location.y
@@ -154,10 +168,12 @@ abstract class BossFight(val npc: DungeonMonster) {
     open fun ends(): Boolean = true
 
     private var specialAt = -1
-    /** True once every [every] ticks (a random span each time, the first counted from the fight's start) while it fights. */
+    /** Whether it fights: one of the party in its room is its target, or it was hit in the last ten seconds ([DungeonMonster.inCombat], which is only that). */
+    fun fighting(): Boolean = npc.inCombat() || target()?.let { it in party() } == true
+    /** True once every [every] ticks (a random span each time, the first counted from the fight's start) while it is [fighting]. */
     fun specialDue(every: IntRange): Boolean {
         val now = getWorldTicks()
-        if (!npc.inCombat()) return false
+        if (!fighting()) return false
         if (specialAt < 0) specialAt = now + every.random()
         if (now < specialAt) return false
         specialAt = now + every.random()
@@ -382,8 +398,8 @@ class Astea(npc: DungeonMonster) : BossFight(npc) {
     private fun stepBack(p: Player) {
         val dx = (npc.location.x - p.location.x).sign; val dy = (npc.location.y - p.location.y).sign
         val at = listOf(dx to dy, dx to 0, 0 to dy, dx to 1, dx to -1, 1 to dy, -1 to dy).distinct().filter { it != 0 to 0 }
-            .map { (x, y) -> npc.location.transform(x, y, 0) }
-            .firstOrNull { Bosses.gap(p, it) > 1 && dungeon.map.roomAt(it) == npc.room && !Bosses.blocked(it) } ?: return
+            .mapNotNull { (x, y) -> Bosses.step(npc.location, x, y) }
+            .firstOrNull { Bosses.gap(p, it) > 1 && dungeon.map.roomAt(it) == npc.room } ?: return
         npc.walkingQueue.reset()
         npc.walkingQueue.addPath(at.x, at.y)
     }
