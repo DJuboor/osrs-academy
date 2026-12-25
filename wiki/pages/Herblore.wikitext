@@ -11,6 +11,7 @@
 == Potions ==
 {{Products|Herblore|-mix,-grimy,-tar,-mixture,-sanfew,-guthix balance,-shrink,-blamish}}
 What each does is on its own page. [[Extreme potions]], [[super prayer]] and [[overload]] can't be traded.
+* '''[[Prayer renewal]]''' (94) is [[fellstalk]], then a [[morchella mushroom]]. It restores prayer slowly for five minutes.
 * '''[[Sanfew serum]]''' (65) is a [[super restore]] with [[unicorn horn dust]], then [[snake weed]], then [[nail beast nails]] added.
 * '''[[Guthix balance]]''' (22) is a [[restore potion]] with [[garlic]], then [[silver dust]].
 * '''Barbarian mixes''': [[Otto Godblessed]] teaches you to add [[roe]] or [[caviar]] to a two-dose potion, for a mix that heals a little as well.

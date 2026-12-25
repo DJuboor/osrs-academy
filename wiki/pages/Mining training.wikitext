@@ -24,7 +24,7 @@ Mine [[iron ore|iron]], {{XP here|35|Mining}} xp each. 20 to 45 is {{Actions to 
 Mine [[coal]], {{XP here|50|Mining}} xp each: 45 to 75 is {{Actions to level|45|75|50|Mining}} coal. Every bar from steel up needs coal, so keep it. [[Gem rock]]s north-west of [[Shilo Village]] (level 40) pay {{XP here|65|Mining}} xp and the gems train [[Crafting training|Crafting]].
 
 === Level 75 to 99 ===
-⟦when rocks_stay⟧Mine [[mithril ore|mithril]], {{XP here|80|Mining}} xp each: 75 to 99 is {{Actions to level|75|99|80|Mining}} ores. You can also use the⟦else⟧Stay on coal, or use the⟦end⟧ [[Living Rock Caverns]] (coal at 77, gold at 80), whose deposits don't run out under your pickaxe on any world; bring armour and food for the creatures there.
+⟦when rocks_stay⟧Mine [[mithril ore|mithril]], {{XP here|80|Mining}} xp each: 75 to 99 is {{Actions to level|75|99|80|Mining}} ores. You can also use the⟦else⟧Stay on coal, or use the⟦end⟧ [[Living Rock Caverns]] (coal at 77, gold at 80), whose deposits don't run out under your pickaxe on any world; bring armour and food for the creatures there. From 73 you can also mine the remains those creatures leave, for 5 to 24 [[living minerals]] and {{XP here|25|Mining}} xp a time: the minerals are the bait for [[rocktail]] and sell on the Grand Exchange.
 
 For money, mine [[runite ore|runite]] from 85. The rock north-east of [[Neitiznot]] is 76 tiles from a bank; the ones by the Lava Maze are deep in the [[Wilderness]].
 

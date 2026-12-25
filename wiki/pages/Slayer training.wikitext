@@ -34,7 +34,7 @@ Take Vannaka's tasks. You need a [[mirror shield]] for cockatrices (25). Pyrefie
 Move to Chaeldar, then Sumona or Duradel as your combat allows. Good tasks are bloodvelds (50), aberrant spectres (60, [[nose peg]]), dust devils (65, [[face mask]]) and kurasks (70, [[leaf-bladed spear]] or [[broad arrow]]s). Make a [[slayer helmet]] with 55 Crafting: it replaces the masks and hits harder.
 
 === Level 75 to 99 ===
-Stay with Duradel. Gargoyles (75, [[rock hammer]]), nechryaels (80) and abyssal demons (85, for the [[abyssal whip]]) pay well and drop well; dark beasts (90) and ice strykewyrms (93) have the most hitpoints. Strykewyrms start at 73: see [[Strykewyrms]]. Grifolaroos (82), grifolapines (88) and ganodermic creatures (95) are in the [[Polypore Dungeon]] and want Magic.
+Stay with Duradel. Gargoyles (75, [[rock hammer]]), nechryaels (80) and abyssal demons (85, for the [[abyssal whip]]) pay well and drop well; dark beasts (90) and ice strykewyrms (93) have the most hitpoints. Strykewyrms start at 73: see [[Strykewyrms]]. Grifolaroos (82), grifolapines (88) and, from 95, ganodermic runts and the [[ganodermic beast]] ({{XP here|263|Slayer}} xp a kill) are in the [[Polypore Dungeon]] and want Magic.
 
 == What to spend points on ==
 Everything is in the [[Slayer rewards]] window, from any master.

@@ -37,6 +37,10 @@ Super attack, super strength, super defence, then ranging potions. All four are 
 === Level 81 to 99 ===
 [[Saradomin brew]]s to the end: {{Actions to level|81|99|180}} from 81. [[Extreme potions]] open from 88 to 92 and pay {{XP here|220}} to {{XP here|260}} xp each, and [[overload]] at 96 pays {{XP here|450}}. They use up finished potions and can't be sold, so make them to drink.
 
+At 94 two more open:
+* [[Super prayer]]: ground wyvern bones in a prayer potion, {{XP here|270}} xp. It restores more than a prayer potion and can't be sold.
+* [[Prayer renewal]]: clean [[fellstalk]] in a [[vial of water]] (91), then a [[morchella mushroom]], {{XP here|190}} xp. It restores prayer slowly for five minutes and sells on the Grand Exchange.
+
 == If you don't want to buy herbs ==
 * Farm them: a herb patch grows in {{World|crop_time|20|4}} here. See [[Farming training]].
 * Kill [[chaos druid]]s in [[Edgeville Dungeon]] (level 13): about one herb every two kills.
