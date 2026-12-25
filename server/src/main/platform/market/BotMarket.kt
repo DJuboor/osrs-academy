@@ -541,11 +541,11 @@ object BotMarket {
             } finally { conn.autoCommit = true }
         }
         if (!newDay) return
-        GEDB.run { conn ->
+        for (part in books.chunked(SAVE_GROUP)) GEDB.run { conn ->
             conn.autoCommit = false
             try {
                 val u = conn.prepareStatement("UPDATE price_index SET value = ?, total_value = ? * unique_trades WHERE item_id = ?")
-                for (b in books) {
+                for (b in part) {
                     if (b.rate <= 0) continue
                     val g = guides[b.item] ?: continue
                     val next = GuideGuard.bounded(b.item, g, Math.round(b.mid).toInt(), now, conn)

@@ -188,11 +188,11 @@ import java.util.Random
         assertTrue(moved > g && moved <= g + maxOf(1, (g * platform.market.GuideGuard.DAY_STEP).toInt()), "the guide went $g -> $moved toward a mid 20% over it")
     }
 
-    /** The books' hour over every item leaves the database free between its parts: the game thread reads it meanwhile. */
+    /** The books' hour over every item leaves the database free between its parts: the game thread reads it meanwhile. A game day's first hour moves the guides too. */
     @Test fun theBooksHourDoesNotHoldTheDatabase() {
-        val hour = GameClock.millis() + 40 * 86_400_000L + HOUR
-        BotMarket.hourly(hour) // opens the books
-        val pass = kotlin.concurrent.thread(start = false) { BotMarket.hourly(hour + HOUR) }
+        val day = (GameClock.millis() / 86_400_000L + 40) * 86_400_000L
+        BotMarket.hourly(day - HOUR) // opens the books
+        val pass = kotlin.concurrent.thread(start = false) { BotMarket.hourly(day) }
         var worst = 0L; val start = System.nanoTime(); pass.start()
         while (pass.isAlive) { val t = System.nanoTime(); GEDB.run { }; worst = maxOf(worst, System.nanoTime() - t); Thread.sleep(1) }
         val took = System.nanoTime() - start
