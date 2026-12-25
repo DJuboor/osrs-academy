@@ -343,6 +343,8 @@ public final class AcademyRuneLiteClient implements Client, Perspective.Projecto
 					int chunk = chunks[z][cx][cy];
 					if (chunk == -1 || (chunk >> 24 & 3) != tile.getPlane()
 							|| (chunk >> 14 & 1023) != (x >> 3) || (chunk >> 3 & 2047) != (y >> 3)) continue;
+					// Nothing built there yet (an unopened Dungeoneering room): the world sends the place as a copy of itself
+					if (z == tile.getPlane() && (baseX >> 3) + cx == x >> 3 && (baseY >> 3) + cy == y >> 3) continue;
 					int rotation = chunk >> 1 & 3;
 					int tx = SceneGraph.rotateX(rotation, y & 7, x & 7);
 					int ty = SceneGraph.rotateY(rotation, x & 7, y & 7);
