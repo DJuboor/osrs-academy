@@ -360,7 +360,7 @@ object DaemonheimBots : PopulationController("dg") {
         val p = bot.player
         val fight = d.bossMonster?.takeIf { it.room == room && it.isActive }?.fight as? RuneboundBehemoth ?: return false
         val style = if (archer(p)) 1 else 0
-        if (fight.spent[style] != null) { bot.memory.remove(CLICKS); return false }
+        if (fight.spent(style)) { bot.memory.remove(CLICKS); return false }
         val ids = Dg.locs(listOf(RuneboundBehemoth.CRYSTALS[style]))
         val at = d.map.roomBase(room).let { b -> (0 until 16).flatMap { x -> (0 until 16).map { y -> b.transform(x, y, 0) } } }
             .firstNotNullOfOrNull { l -> RegionManager.getObject(l)?.takeIf { it.id in ids } } ?: return false

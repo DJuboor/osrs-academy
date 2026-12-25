@@ -1,5 +1,6 @@
 package content.minigame.dungeoneering
 
+import content.skill.summoning.Familiar
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -500,33 +501,83 @@ class Necrolord(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Runebound behemoth (wiki): prays against all three styles, so it can't be hurt in a style till a player deactivates
- * that style's crystal in the room; it fights in all three, tramples whoever stands under it, and roars
- * ("Raaaaawr!") an acid rain about each player. The fan server's: a crystal takes the prayer down for 25 ticks and is
- * spent for 50; the rain is four tiles about each player, landing three ticks after the roar's third flash for 60% to
- * 100% of its max hit, and puts its prayers back; it picks a style its target doesn't pray against. Ours: the rain
- * every 25 to 40 ticks it fights.
+ * The runebound behemoth, as the game had him from 2010 to 2012 (the wiki's revisions, Tip.It, players' chat, Jagex's files). He
+ * prays against all three styles, and a style he prays against does nothing to him; a familiar's hits and Vengeance get through
+ * (2010-11, 2012-03), poison does not. Each of the room's three crystals ([CRYSTALS]) puts one prayer out for a while, and is spent for
+ * longer: "the beast will get the prayer back before the crystal gets activated" (2011-04). A swing every six ticks (npc
+ * parameter 14): ranged and magic at any distance, melee too at whoever is beside him, and never the style its target prays
+ * against (2010-08, 2011-07). A crystal between them stops his shots, and he walks round to the other side. Whoever stands under him
+ * "for even a second" is trampled, through prayer, and off their feet for a second (2010-08, Tip.It).
+ * While no prayer is out he may roar in a swing's place (2010-10, Tip.It, players' chat): he crouches, an orb gathers over his
+ * back, and as he rises it scatters, four orbs about where each player then stands ("usually 4 hitsplats on each player", 2010-08-19).
+ * They land, and "after a short delay" burst for about 900 of the old life points in all, whatever one prays, so run. It takes
+ * nearly all of a full bar but "will never kill you" (Tip.It, 2011-07; before that it could). It puts his prayers back, and spent crystals stay spent.
+ * With nobody in his room he roars now and then all the same, and no orbs come (2011-04).
+ * 634's files: the crouch, hold and rise (14428 to 14430) with the orb over his back (2769 to 2771), an orb on the floor (2773).
+ * The fan server's: [OFF] ticks a prayer stays out ("a few seconds", and long enough to keep one out with two crystals in turn),
+ * how long he holds and the orbs fly, a trample's five ticks. Ours: how often he roars ([ROAR_IN], [IDLE]), each style as often as
+ * the others, how near the orbs fall and burst, an orb's share of one's life points, and the trample's share of his highest hit.
  */
 class RuneboundBehemoth(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
+    private val step = OccultBosses.step(npc.id, LOOKS) % 15
+    /** His highest hit, in any style. */
+    val most = MOST[step]
+    /** How often he has swung in each style, roared at the party, roared at nobody, and trampled someone. */
+    val swings = java.util.EnumMap<CombatStyle, Int>(CombatStyle::class.java)
+    var roars = 0; private set
+    var idleRoars = 0; private set
+    var tramples = 0; private set
+
+    override val handler = object : MultiSwingHandler(true,
         SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(14423)),
         SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(14427), null, Bosses.gfx(2417), Bosses.shot(2414)),
         SwitchAttack(CombatStyle.RANGE.swingHandler, Bosses.anim(14424), Bosses.gfx(2394), Bosses.gfx(2396), Bosses.shot(2395)),
-    )
-    private val step = OccultBosses.step(npc.id, LOOKS) % 15
-    /** The tick each crystal (melee, ranged, magic) was deactivated, or null while charged. */
-    val spent = arrayOfNulls<Int>(3)
-    private var roar = 0
-    private val rain = ArrayList<Location>()
+    ) {
+        override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int = most
+        override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
 
-    /** Whether its prayer against style [i] (0 melee, 1 ranged, 2 magic) is down. */
-    fun down(i: Int): Boolean = spent[i]?.let { getWorldTicks() - it < 25 } ?: false
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            swungAt = getWorldTicks()
+            if (roarsNow()) { // in the swing's place, here: by his own tick he has always swung
+                npc.properties.combatPulse.setCombatFlags(victim)
+                roar()
+                return -1
+            }
+            val beside = victim != null && CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT
+            next = attacks.filter { (it.style != CombatStyle.MELEE || beside) && (victim as? Player)?.hasProtectionPrayer(it.style) != true }.random()
+            swings.merge(next.style, 1, Int::plus)
+            return super.swing(entity, victim, state)
+        }
+    }
 
-    override fun spawned() { look() }
+    /** The tick each crystal (melee, ranged, magic) was last used, and the prayers now out. */
+    private val used = arrayOfNulls<Int>(3)
+    private val out = BooleanArray(3)
+    /** Where he is in his roar, 0 for not roaring, and whether the orbs come. */
+    var roaring = 0; private set
+    private var scatters = false
+    private var foe: Player? = null
+    /** Where each orb comes down. */
+    val orbs = ArrayList<Location>()
+    /** When he last swung, or had the time to. */
+    private var swungAt = 0
+    private var trampleAt = 0
+    private var idleAt = getWorldTicks() + IDLE.random()
 
-    /** Its look for the prayers it has up (the fan server's offsets from the all-prayers look). */
-    fun look() {
-        val m = !down(0); val r = !down(1); val g = !down(2)
+    /** Whether his prayer against style [i] (0 melee, 1 ranged, 2 magic) is out. */
+    fun down(i: Int): Boolean = out[i]
+    /** Whether crystal [i] may not be used yet. */
+    fun spent(i: Int): Boolean = used[i]?.let { getWorldTicks() - it < SPENT_FOR } ?: false
+
+    override fun spawned() {
+        // a monster's five tiles, from every side of him: they count from his south-west corner
+        npc.aggressiveHandler?.radius = 5 + npc.size() - 1
+        look()
+    }
+
+    /** His look for the prayers he has up (the fan server's offsets, which 634's head icons bear out). */
+    private fun look() {
+        val m = !out[0]; val r = !out[1]; val g = !out[2]
         val off = when {
             m && r && g -> 60; m && r -> 0; m && g -> 30; r && g -> 45; m -> 105; r -> 75; g -> 90; else -> 15
         }
@@ -535,64 +586,121 @@ class RuneboundBehemoth(npc: DungeonMonster) : BossFight(npc) {
     }
 
     override fun hit(state: BattleState) {
+        if (state.attacker is Familiar) return
         val i = when (state.style) { CombatStyle.MELEE -> 0; CombatStyle.RANGE -> 1; CombatStyle.MAGIC -> 2; else -> return }
-        if (!down(i)) state.neutralizeHits()
+        if (!out[i]) state.neutralizeHits()
     }
 
     override fun tick(): Boolean {
         val now = getWorldTicks()
-        for (i in 0..2) { val at = spent[i] ?: continue; if (now - at == 25) look(); if (now - at >= 50) recharge(i) }
-        if (roar > 0) { roarStep(); return true }
-        val under = OccultBosses.under(this)
-        if (under.isNotEmpty() && now % 5 == 0) {
-            animate(npc, Bosses.anim(14426))
-            for (p in under) { p.impactHandler.manualHit(npc, RandomFunction.random(max(CombatStyle.MELEE, p) + 1), HitsplatType.NORMAL); sendMessage(p, "The beast tramples you.") }
-            return true
+        for (i in 0..2) if (out[i] && now - used[i]!! >= OFF) { out[i] = false; look() }
+        if (roaring > 0) { roarOn(); return true }
+        if (now >= trampleAt) {
+            val under = OccultBosses.under(this)
+            if (under.isNotEmpty()) { trample(under); return true }
         }
-        if (specialDue(25..40)) { npc.sendChat("Raaaaaaaaaaaaaaaaaaaaaaaaaawr!"); stopFighting(); roar = 1; return true }
+        if (party().isEmpty()) {
+            if (now >= idleAt) roar()
+            return roaring > 0
+        }
+        idleAt = now + IDLE.random()
+        if (target() == null) swungAt = now
+        else if (now - swungAt > npc.properties.attackSpeed) { // his turn has gone by with nobody in reach
+            swungAt = now
+            if (roarsNow()) { roar(); return true }
+        }
         return false
     }
 
-    private fun roarStep() {
-        when (roar++) {
-            1 -> npc.graphics(Bosses.gfx(2769))
-            4 -> npc.graphics(Bosses.gfx(2770))
-            5 -> {
-                npc.graphics(Bosses.gfx(2771))
-                val free = FurnishedBosses.free(this, 0, 15)
-                for (p in party()) free.filter { AbandonedBosses.near(it, p.location, 2) }.shuffled().take(4).forEach { l ->
-                    rain += l; Projectile.create(npc.location, l, Dg.spot(2414), 120, 0, 20, 90, 20, 0).send()
-                }
-            }
-            8 -> {
-                for (l in rain) sendGraphics(Bosses.gfx(2399), l)
-                for (p in party()) if (p.location in rain) {
-                    val m = max(CombatStyle.MAGIC, p)
-                    p.impactHandler.manualHit(npc, RandomFunction.random(m * 6 / 10, m + 1), HitsplatType.NORMAL)
-                }
-                rain.clear(); roar = 0
-                for (i in 0..2) if (down(i)) spent[i] = getWorldTicks() - 25
-                look()
+    private fun roarsNow() = out.none { it } && RandomFunction.random(ROAR_IN) == 0
+
+    /** Roars; [roarOn] has the rest, from the next tick. */
+    fun roar() {
+        scatters = party().isNotEmpty()
+        if (scatters) roars++ else idleRoars++
+        foe = target()
+        npc.sendChat("Rraaaaawr!")
+        npc.properties.isRetaliating = false // a hit does not turn him from it
+        npc.walkingQueue.reset()
+        stopFighting()
+        roaring = 1
+    }
+
+    private fun roarOn() {
+        stopFighting()
+        npc.walkingQueue.reset()
+        when (roaring++) {
+            1 -> pose(14428, 2769)
+            in 2 until RISE -> pose(14429, 2770)
+            RISE -> { pose(14430, 2771); prayAgain(); if (scatters) scatter() }
+            LAND -> orbs.distinct().forEach { sendGraphics(Bosses.gfx(2773), it) }
+            BURST -> { burst(); fightOn() }
+        }
+    }
+
+    private fun pose(seq: Int, spot: Int) { npc.animator.forceAnimation(Bosses.anim(seq)); npc.graphics(Bosses.gfx(spot)) }
+
+    /** All three prayers come back; the crystals are none the sooner ready. */
+    private fun prayAgain() { out.fill(false); look() }
+
+    private fun scatter() {
+        val free = FurnishedBosses.free(this, 0, 15)
+        for (p in party()) {
+            val about = free.filter { it != p.location && AbandonedBosses.near(it, p.location, 1) }.shuffled()
+            for (l in listOf(p.location) + (0 until ORBS - 1).map { about.getOrElse(it) { p.location } }) {
+                orbs += l
+                Projectile.create(npc.centerLocation, l, Dg.spot(2414), 120, 0, 10, 60, 40, 0).send()
             }
         }
     }
 
-    /** [p] deactivates crystal [s]. */
+    /** Each orb bursts on whoever is on its tile or beside it, [ORBS] on one player at most, and never takes their last life point. */
+    private fun burst() {
+        orbs.distinct().forEach { sendGraphics(Bosses.gfx(2417), it) }
+        for (p in party()) repeat(minOf(ORBS, orbs.count { AbandonedBosses.near(it, p.location, 1) })) {
+            val hit = p.skills.maximumLifepoints * ORB_PERCENT.random() / 100
+            p.impactHandler.manualHit(npc, minOf(hit, p.skills.lifepoints - 1).coerceAtLeast(0), HitsplatType.NORMAL)
+        }
+        orbs.clear()
+    }
+
+    private fun fightOn() {
+        roaring = 0
+        idleAt = getWorldTicks() + IDLE.random()
+        swungAt = getWorldTicks()
+        npc.properties.isRetaliating = true
+        foe?.takeIf { it in party() }?.let { npc.attack(it) }
+        foe = null
+    }
+
+    private fun trample(under: List<Player>) {
+        tramples++
+        trampleAt = getWorldTicks() + TRAMPLE
+        swungAt = getWorldTicks()
+        npc.properties.combatPulse.setNextAttack(TRAMPLE)
+        npc.walkingQueue.reset()
+        npc.animator.forceAnimation(Bosses.anim(14426))
+        for (p in under) {
+            sendMessage(p, "The beast tramples you.")
+            p.walkingQueue.reset()
+            p.locks.lockMovement(2)
+            p.properties.combatPulse.delayNextAttack(2) // down for a second, and then on with the fight
+            animate(p, FLOORED, true)
+            p.impactHandler.manualHit(npc, most * TRAMPLE_PERCENT.random() / 100, HitsplatType.NORMAL)
+        }
+    }
+
+    /** [p] uses crystal [s]. */
     fun deactivate(p: Player, s: Scenery) {
-        val i = CRYSTALS.indexOf(Dg.loc601(s.id)).takeIf { it >= 0 } ?: return
-        if (spent[i] != null) { sendMessage(p, "The crystal has no power left."); return }
+        val i = CRYSTALS.indexOf(Dg.loc601(s.id)).takeIf { it >= 0 && !spent(it) } ?: return
         animate(p, 832)
-        spent[i] = getWorldTicks()
-        SceneryBuilder.replace(s, s.transform(Dg.like(s.id, SPENT[i])), 50)
-        party().forEach { sendMessage(it, "The ${NAMES[i]} artifact has been deactivated!") }
+        used[i] = getWorldTicks()
+        out[i] = true
+        SceneryBuilder.replace(s, s.transform(Dg.like(s.id, SPENT[i])), SPENT_FOR)
         look()
     }
 
-    private fun recharge(i: Int) {
-        spent[i] = null
-        party().forEach { sendMessage(it, "The ${NAMES[i]} artifact has been re-charged!") }
-        look()
-    }
+    override fun died() { orbs.clear() }
 
     companion object {
         /** 634's first look (its melee and ranged prayers up), its others 15 apart. */
@@ -600,7 +708,29 @@ class RuneboundBehemoth(npc: DungeonMonster) : BossFight(npc) {
         /** The crystals of the warrior, ranger and mage (634's), charged and spent. */
         val CRYSTALS = listOf(53977, 53979, 53978)
         val SPENT = listOf(53980, 53982, 53981)
-        val NAMES = listOf("Melee", "Range", "Magic")
+        /** Ticks a prayer stays out, and a crystal spent ("nearly 30 seconds"). */
+        const val OFF = 25
+        const val SPENT_FOR = 50
+        /** With every prayer up, one turn in this many is a roar. */
+        const val ROAR_IN = 5
+        private val IDLE = 40..80
+        /** Ticks from his roar to his rising, the orbs' landing and their bursting. */
+        const val RISE = 5
+        const val LAND = 7
+        const val BURST = 8
+        const val ORBS = 4
+        /** An orb's hit, of one's full life points: 190 to 230 at 990. */
+        val ORB_PERCENT = 19..23
+        const val TRAMPLE = 5
+        /** 300 to 400 of the old life points, where his highest hit was some 540. */
+        val TRAMPLE_PERCENT = 56..75
+        /** A player flung off their feet, as the Rammernaut's. */
+        private const val FLOORED = 10070
+        /**
+         * His highest hits by level step, ten times ours in 2010-11: 167, 223, 500 and 520 at levels 99, 145, 417 and 437
+         * (Monster Examine, the wiki); a straight line between and past them (ours).
+         */
+        val MOST = listOf(17, 22, 28, 33, 36, 38, 41, 43, 46, 48, 50, 52, 54, 56, 58)
     }
 }
 

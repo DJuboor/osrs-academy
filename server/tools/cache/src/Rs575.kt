@@ -146,6 +146,9 @@ val RIG_BASES = setOf(0)
 /** 601's npcs that keep the sound they make as they stand (opcode 134), its id 634's own (rs634/synth): Shadow-forger Ihlakhizan's 8871, Stomp's 8883. */
 val AMBIENT_601: Set<Int> = ((10143..10156) + (9782..9841)).toSet()
 
+/** 634's locs that keep the hum they stand with (opcode 78), its id 634's own (rs634/synth): the runebound behemoth's three crystals, charged. */
+val AMBIENT_LOCS_634: Set<Int> = (53977..53979).toSet()
+
 /** First options Jagex gave 601's locs in a later build, by 601's loc: the debris Stomp brings down can be mined in build 727 (OpenRS2 cache 309, 2012) and on. */
 val LATER_OPTIONS_601: Map<Int, String> = mapOf(49268 to "Mine")
 
@@ -638,7 +641,7 @@ internal class Rs575Porter(
             106 -> null // 575's weighted animations: the first becomes opcode 24 below
             107 -> MAP_FUNCTIONS[u16(p, 0)]?.let { 60 to b16(it) } ?: null.also { notes += "loc $l: map element ${u16(p, 0)} dropped (no 530 map function known)" }
             77, 92 -> if (multiKept(p)) op to multi(p, op == 92) { loc(it, ids) } else null.also { notes += "loc $l: multiloc dropped (575's varbit/varp)" }
-            78, 79 -> null // ambient sounds: 575's sound ids
+            78, 79 -> if (build == 634 && l in AMBIENT_LOCS_634) op to p else null // ambient sounds: 575's sound ids
             99, 100 -> null // mouse cursors: 575's cursor ids
             103, 104 -> null // 575's, which 530's LocType hasn't
             249 -> null // params: 575's param ids

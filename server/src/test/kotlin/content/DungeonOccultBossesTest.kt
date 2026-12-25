@@ -6,6 +6,7 @@ import core.api.getWorldTicks
 import core.api.hasTimerActive
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
@@ -58,9 +59,9 @@ class DungeonOccultBossesTest {
             .filter { it.kind != RoomKind.START || it.x == Floors.startColumn(s.complexity) }, kotlin.random.Random(seed), Bosses.ROOMS[boss]).getValue(layout.boss).turns
     }
 
-    /** The trio left to themselves in their room (turned [turns] times; any turn: null) with a party of 1 + [mates] of level 99 but for Defence, strong enough to live through them. */
-    private fun withTrio(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, List<TrioMember>) -> Unit) {
-        val seed = (0L..10_000L).first { Dungeon.pickBoss(47, it) == Boss.SKELETAL_TRIO && (turns == null || turnsOf(Boss.SKELETAL_TRIO, it, 1 + mates) == turns) }
+    /** [boss] left to himself in his room (turned [turns] times; any turn: null) with a party of 1 + [mates] of level 99 but for Defence, strong enough to live through him. */
+    private fun fought(boss: Boss, tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, BossFight) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(47, it) == boss && (turns == null || turnsOf(boss, it, 1 + mates) == turns) }
         val ps = (0..mates).map { TestUtils.getMockPlayer("dgtr-$tag-$it") }
         try {
             for (p in ps) {
@@ -73,10 +74,13 @@ class DungeonOccultBossesTest {
             val d = Dungeon(DungeonSettings(47, 1, DungeonSize.SMALL, 1 + mates), ps, seed).also { it.start() }
             TestUtils.advanceTicks(2, false)
             d.open(d.layout.boss)
-            val t = d.bossMonster!!.fight as SkeletalTrio
-            body(ps, d, t.trio.map { it.fight as TrioMember })
+            body(ps, d, d.bossMonster!!.fight!!)
         } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
     }
+    private fun withTrio(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, List<TrioMember>) -> Unit) =
+        fought(Boss.SKELETAL_TRIO, tag, mates, turns) { ps, d, f -> body(ps, d, (f as SkeletalTrio).trio.map { it.fight as TrioMember }) }
+    private fun withRunebound(tag: String, mates: Int = 0, turns: Int? = null, body: (List<Player>, Dungeon, RuneboundBehemoth) -> Unit) =
+        fought(Boss.RUNEBOUND_BEHEMOTH, tag, mates, turns) { ps, d, f -> body(ps, d, f as RuneboundBehemoth) }
     private fun feed(p: Player) { p.skills.lifepoints = 5000; p.skills.prayerPoints = 99.0; p.skills.setLevel(Skills.DEFENCE, 1) }
     private fun Dungeon.at(x: Int, y: Int) = map.tile(layout.boss, x, y)
     private fun put(vararg at: Pair<Player, core.game.world.map.Location>) { at.forEach { (p, l) -> p.properties.teleportLocation = l }; TestUtils.advanceTicks(1, false) }
@@ -255,21 +259,210 @@ class DungeonOccultBossesTest {
         withTrio("words") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.startsWith("The skeletal trio fight as any adventurer would")) }
     }
 
-    @Test fun the_runebound_behemoth_is_hurt_only_in_a_style_whose_crystal_is_spent() = withBoss(Boss.RUNEBOUND_BEHEMOTH, "rune") { p, d, f ->
+    /** The room's crystal of style [i] (0 melee, 1 ranged, 2 magic), charged or spent. */
+    private fun crystal(d: Dungeon, i: Int): Scenery {
+        val (x, y) = listOf(2 to 13, 13 to 8, 2 to 2)[i]
+        val l = d.at(x, y)
+        return RegionManager.getObject(l)!!.also { assertTrue(Dg.loc601(it.id) in listOf(RuneboundBehemoth.CRYSTALS[i], RuneboundBehemoth.SPENT[i]), "crystal $i") }
+    }
+    private fun charged(d: Dungeon, i: Int) = Dg.loc601(crystal(d, i).id) == RuneboundBehemoth.CRYSTALS[i]
+    private val styles = listOf(CombatStyle.MELEE, CombatStyle.RANGE, CombatStyle.MAGIC)
+
+    @Test fun the_runebound_behemoth_is_hurt_only_in_a_style_whose_prayer_a_crystal_has_put_out() = withBoss(Boss.RUNEBOUND_BEHEMOTH, "rune") { p, d, f ->
         val r = f as RuneboundBehemoth
-        assertEquals(0, hit(r, p, CombatStyle.MELEE, 50).estimatedHit, "all three prayers up")
-        val all = r.npc.id
-        val b = d.map.roomBase(d.layout.boss)
-        val crystal = (0 until 16).flatMap { x -> (0 until 16).mapNotNull { y -> RegionManager.getObject(b.x + x, b.y + y, 0) } }
-            .first { Dg.loc601(it.id) == RuneboundBehemoth.CRYSTALS[0] }
-        r.deactivate(p, crystal)
-        assertTrue(r.down(0))
-        assertEquals(50, hit(r, p, CombatStyle.MELEE, 50).estimatedHit, "melee lands")
-        assertEquals(0, hit(r, p, CombatStyle.MAGIC, 50).estimatedHit, "magic doesn't")
-        assertNotEquals(all, r.npc.id, "its look drops the melee prayer")
+        val all = r.npc.id; val max = r.npc.skills.maximumLifepoints
+        r.npc.skills.lifepoints = max - 9
+        fun hurt() = styles.map { hit(r, p, it, 50).estimatedHit > 0 }
+        assertEquals(listOf(false, false, false), hurt(), "all three prayers up")
+        for (i in 0..2) {
+            r.deactivate(p, crystal(d, i))
+            assertEquals(List(3) { it == i }, hurt(), "crystal $i")
+            assertNotEquals(all, r.npc.id, "his look drops the prayer")
+            assertEquals(max to max - 9, r.npc.skills.maximumLifepoints to r.npc.skills.lifepoints); assertEquals(6, r.npc.properties.attackSpeed)
+            assertFalse(charged(d, i))
+            repeat(24) { TestUtils.advanceTicks(1, false) }
+            assertTrue(r.down(i), "out for 24 ticks")
+            repeat(2) { TestUtils.advanceTicks(1, false) }
+            assertFalse(r.down(i), "back after 25"); assertEquals(all, r.npc.id)
+            assertTrue(r.spent(i)); assertFalse(charged(d, i), "the prayer is back before the crystal")
+            r.deactivate(p, crystal(d, i)); assertFalse(r.down(i), "a spent crystal does nothing")
+            repeat(25) { TestUtils.advanceTicks(1, false) }
+            assertTrue(charged(d, i) && !r.spent(i), "ready again after 50")
+        }
+        (0..2).forEach { r.deactivate(p, crystal(d, it)) }
+        assertEquals(listOf(true, true, true), hurt(), "all three at once")
         repeat(26) { TestUtils.advanceTicks(1, false) }
-        assertFalse(r.down(0), "back up after 25 ticks")
-        assertEquals(all, r.npc.id)
+        assertEquals(listOf(false, false, false), hurt())
+        val beast = DgFamiliar(p)
+        assertEquals(50, BattleState(beast, r.npc).apply { style = CombatStyle.MELEE; estimatedHit = 50 }.also { r.hit(it) }.estimatedHit, "a familiar's hits get through")
+    }
+
+    /** Stands still under four orbs, or steps clear of them. */
+    @Test fun the_runebound_behemoth_s_orbs_hurt_who_stays_never_kill_and_put_his_prayers_back() = withRunebound("orbs") { ps, d, r ->
+        val p = ps[0]
+        // the orbs burst on the eighth tick; he stands where they fell till [after] two ticks before that
+        fun run(after: () -> Unit = {}) { while (r.roaring > 0) TestUtils.advanceTicks(1, false); p.skills.lifepoints = 990; r.roar(); repeat(8) { if (it == 6) after(); TestUtils.advanceTicks(1, false) }; assertEquals(0, r.roaring) }
+        put(p to d.at(7, 4)); p.skills.lifepoints = 990; val full = p.skills.maximumLifepoints
+        repeat(10) {
+            p.skills.lifepoints = 990
+            p.prayer.reset(); p.skills.prayerPoints = 99.0
+            assertTrue(p.prayer.toggle(PrayerType.PROTECT_FROM_MAGIC))
+            run()
+            assertTrue(990 - p.skills.lifepoints in full * 19 / 100 * 4..full * 23 / 100 * 4, "four orbs through prayer: ${990 - p.skills.lifepoints} of $full")
+        }
+        run(after = { p.properties.teleportLocation = d.at(12, 4) })
+        assertEquals(990, p.skills.lifepoints, "run clear")
+        run(after = { p.skills.lifepoints = 5 }); assertEquals(1, p.skills.lifepoints, "it never kills"); run(after = { p.skills.lifepoints = 1 }); assertEquals(1, p.skills.lifepoints)
+        r.roar()
+        TestUtils.advanceTicks(1, false); r.deactivate(p, crystal(d, 0)); assertTrue(r.down(0))
+        repeat(8) { TestUtils.advanceTicks(1, false) }
+        assertFalse(r.down(0), "his prayers are back"); assertTrue(r.spent(0)); assertFalse(charged(d, 0), "the crystal is still spent")
+    }
+
+    private fun gapsOf(r: RuneboundBehemoth, ticks: Int, each: () -> Unit): Map<Int, Int> {
+        val gaps = HashMap<Int, Int>(); var last = -1
+        for (now in 0 until ticks) {
+            each()
+            val n = r.swings.values.sum(); val busy = r.roars + r.tramples
+            TestUtils.advanceTicks(1, false)
+            if (r.roars + r.tramples != busy) last = -1
+            if (r.swings.values.sum() > n) { if (last >= 0) gaps.merge(now - last, 1, Int::plus); last = now }
+        }
+        return gaps
+    }
+
+    @Test fun the_runebound_behemoth_s_attacks_turn_on_where_one_stands_and_what_one_prays() = withRunebound("fight") { ps, d, r ->
+        val p = ps[0]; val n = r.npc
+        var worst = 0; var had = 0; var roared = false
+        fun each(away: Boolean, prayer: PrayerType?) = {
+            feed(p)
+            if (prayer != null && prayer !in p.prayer.active) p.prayer.toggle(prayer)
+            val at = if (away) n.location.transform(-4, 2, 0).takeIf { d.map.roomAt(it) == n.room && !Bosses.blocked(it) } ?: n.location.transform(8, 2, 0) else n.location.transform(2, -1, 0)
+            if (p.location != at && r.roaring == 0) p.properties.teleportLocation = at
+            val dealt = p.impactHandler.npcImpactLog[n] ?: 0
+            if (!roared && r.roaring == 0) worst = maxOf(worst, dealt - had)
+            had = dealt; roared = r.roaring > 0
+        }
+        for (away in listOf(true, false)) for ((prayer, stops) in listOf(null to null, PrayerType.PROTECT_FROM_MELEE to CombatStyle.MELEE, PrayerType.PROTECT_FROM_MISSILES to CombatStyle.RANGE, PrayerType.PROTECT_FROM_MAGIC to CombatStyle.MAGIC)) {
+            p.prayer.reset(); feed(p); r.swings.clear(); val roars = r.roars
+            val gaps = gapsOf(r, 900, each(away, prayer))
+            println("runebound ${if (away) "away" else "beside"} $prayer: ${r.swings} roars ${r.roars - roars} tramples ${r.tramples} gaps $gaps")
+            val may = styles.filter { it != stops && !(away && it == CombatStyle.MELEE) }.toSet()
+            assertEquals(may, r.swings.keys.toSet(), "away $away, $prayer")
+            assertTrue(gaps.getOrDefault(6, 0) > gaps.values.sum() * 9 / 10 && gaps.keys.minOrNull()!! >= 6, "$gaps")
+            assertTrue(r.roars - roars in 6..45, "${r.roars - roars} roars")
+        }
+        println("runebound most $worst of ${r.most}, all he did ${had}")
+        assertTrue(worst in r.most * 8 / 10..r.most, "$worst of ${r.most}")
+    }
+
+    @Test fun the_runebound_behemoth_never_roars_while_a_prayer_is_out_and_two_crystals_keep_one_out() = withRunebound("pinned") { ps, d, r ->
+        val p = ps[0]
+        put(p to d.at(4, 4))
+        var turn = 0; var up = 0
+        repeat(1500) {
+            feed(p)
+            if (!r.down(0) && !r.down(2)) { if (r.roaring == 0) { val i = turn; if (!r.spent(i)) { r.deactivate(p, crystal(d, i)); turn = 2 - turn } } }
+            if (!r.down(0) && !r.down(2)) up++
+            TestUtils.advanceTicks(1, false)
+        }
+        println("runebound pinned: roars ${r.roars} in 1500, all prayers up $up, swings ${r.swings}")
+        assertEquals(0, r.roars); assertTrue(up < 60, "$up")
+        assertTrue(r.swings.values.sum() > 200)
+    }
+
+    @Test fun the_runebound_behemoth_tramples_at_once_and_roars_at_an_empty_room() = withRunebound("under") { ps, d, r ->
+        val p = ps[0]; val n = r.npc
+        assertTrue(r.party().isEmpty())
+        repeat(400) { TestUtils.advanceTicks(1, false); assertTrue(r.orbs.isEmpty()) }
+        println("runebound idle: ${r.idleRoars} in 400")
+        assertTrue(r.idleRoars in 4..10 && r.roars == 0, "${r.idleRoars}")
+        while (r.roaring > 0) TestUtils.advanceTicks(1, false)
+        repeat(20) {
+            p.skills.lifepoints = 990; assertTrue(it == 0 || r.tramples > 0)
+            while (r.roaring > 0) TestUtils.advanceTicks(1, false)
+            repeat(5) { p.properties.teleportLocation = d.home; TestUtils.advanceTicks(1, false) }
+            while (r.roaring > 0) TestUtils.advanceTicks(1, false)
+            p.skills.lifepoints = 990; val t = r.tramples
+            p.properties.teleportLocation = n.location.transform(2, 2, 0)
+            TestUtils.advanceTicks(2, false)
+            assertEquals(t + 1, r.tramples, "within a tick or two")
+            val took = 990 - p.skills.lifepoints
+            assertTrue(took >= r.most * 56 / 100 && took <= r.most * 75 / 100 + r.most, "$took of ${r.most}")
+        }
+        // and leaves its attacker fighting
+        while (r.roaring > 0) TestUtils.advanceTicks(1, false)
+        p.properties.teleportLocation = d.home; repeat(6) { TestUtils.advanceTicks(1, false) }
+        while (r.roaring > 0) TestUtils.advanceTicks(1, false)
+        feed(p); p.properties.teleportLocation = n.location.transform(2, 2, 0); TestUtils.advanceTicks(1, false)
+        p.attack(n); val t = r.tramples; TestUtils.advanceTicks(1, false)
+        repeat(3) { TestUtils.advanceTicks(1, false) }
+        assertTrue(r.tramples >= t && r.tramples > 20 && p.properties.combatPulse.isAttacking, "still fighting him")
+    }
+
+    @Test fun the_runebound_behemoth_notices_one_five_tiles_off_on_every_side() = withRunebound("notice") { ps, d, r ->
+        val p = ps[0]; val n = r.npc
+        for ((x, y) in listOf(-5 to 2, 9 to 2, 2 to -5, 2 to 7)) {
+            p.properties.teleportLocation = d.home; TestUtils.advanceTicks(3, false)
+            while (r.roaring > 0) TestUtils.advanceTicks(1, false)
+            n.properties.combatPulse.stop(); n.properties.teleportLocation = d.at(6, 8)
+            TestUtils.advanceTicks(1, false)
+            feed(p); put(p to d.at(6 + x, 8 + y))
+            var ticks = 0
+            while (r.target() !== p && ticks++ < 60) { feed(p); TestUtils.advanceTicks(1, false) }
+            assertTrue(ticks < 60, "$x,$y")
+        }
+    }
+
+    /** A party of three about him, each trading blows; two crystals keep his melee and magic prayers down by turns. */
+    @Test fun the_runebound_behemoth_fought_to_the_kill_by_a_party() = withRunebound("kill", mates = 2) { ps, d, r ->
+        val n = r.npc
+        val tiles = listOf(2 to -1, -1 to 2, 5 to 2)
+        var ticks = 0; var turn = 0
+        while (n.skills.lifepoints > 0 && ticks < 4000) {
+            for ((i, p) in ps.withIndex()) {
+                feed(p)
+                val at = n.location.transform(tiles[i].first, tiles[i].second, 0)
+                if (p.location != at) p.properties.teleportLocation = at
+            }
+            if (ticks % 100 < 50 && r.roaring == 0 && !r.spent(turn) && (0..2).none { r.down(it) }) { r.deactivate(ps[0], crystal(d, turn)); turn = 2 - turn }
+            if (r.down(0) && ticks % 5 == 0) for (p in ps) hit(r, p, CombatStyle.MELEE, 4).let { s -> if (s.estimatedHit > 0) n.impactHandler.manualHit(p, s.estimatedHit, HitsplatType.NORMAL) }
+            TestUtils.advanceTicks(1, false); ticks++
+        }
+        println("runebound party: ${n.name} level ${n.definition.combatLevel}, ${n.skills.maximumLifepoints} life points in $ticks ticks, swings ${r.swings}, roars ${r.roars}, tramples ${r.tramples}, dealt ${ps.map { it.impactHandler.npcImpactLog[n] }}")
+        assertTrue(n.skills.lifepoints <= 0)
+        repeat(12) { ps.forEach(::feed); TestUtils.advanceTicks(1, false) }
+        assertTrue(d.cleared, "the fight is over"); assertEquals(0, r.orbs.size)
+    }
+
+    @Test fun the_runebound_behemoth_s_room_whichever_way_it_is_turned() {
+        for (turns in 0..3) withRunebound("rturn$turns", turns = turns) { ps, d, r ->
+            for (i in 0..2) assertTrue(charged(d, i), "crystal $i, turned $turns times")
+            val n = r.npc.location
+            val cover = (0..4).flatMap { x -> (0..4).map { y -> n.transform(x, y, 0) } }.toSet()
+            assertEquals((6..10).flatMap { x -> (8..12).map { y -> d.at(x, y) } }.toSet(), cover, "on his own spot, turned $turns times")
+            for (l in cover) assertFalse(Bosses.beset(l))
+            // a crystal between them: no shot passes
+            val behind = d.at(1, 2); val front = d.at(4, 2)
+            assertFalse(core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(front, behind, false), "behind the mage's crystal, turned $turns times")
+        }
+    }
+
+    @Test fun the_runebound_behemoth_s_numbers_animations_and_words() {
+        val lp = ArrayList<Int>()
+        for (step in 0..14) {
+            val all = (0..7).map { core.game.node.entity.npc.NPC.create(Dg.npc634(RuneboundBehemoth.LOOKS + 15 * it + step), core.game.world.map.Location.create(3200, 3200, 0)).also { n -> n.initConfig() } }
+            assertEquals(1, all.map { n -> n.properties.bonuses.toList() + (0..6).map { n.skills.getStaticLevel(it) } + n.skills.maximumLifepoints + n.definition.combatLevel }.distinct().size, "nothing but his look differs by prayer")
+            for (n in all) { assertEquals(6, n.properties.attackSpeed); assertTrue(n.isPoisonImmune); assertEquals(Dg.seq(14422), n.properties.defenceAnimation.id); assertEquals(Dg.seq(14425), n.properties.deathAnimation.id) }
+            lp += all[0].skills.maximumLifepoints
+        }
+        assertEquals(listOf(202, 293, 1106, 1255), listOf(0, 1, 9, 11).map { lp[it] }, "2010-11's at levels 99, 145, 397 and 437, over ten"); assertEquals(lp.sorted(), lp)
+        assertEquals(15, RuneboundBehemoth.MOST.size)
+        fun sounds(a: Int) = core.cache.def.impl.AnimationDefinition.forId(Dg.seq(a)).handledSounds?.filterNotNull()?.map { it[0] shr 8 }.orEmpty()
+        for ((a, x) in listOf(14423 to 8901, 14424 to 9597, 14427 to 9593, 14426 to 9599, 14428 to 9603, 14430 to 9595, 14425 to 9586, 14431 to 9588, 14432 to 9589, 14433 to 9598)) assertTrue(x in sounds(a), "$a's sound")
+        for (x in listOf(8901, 9586, 9587, 9588, 9589) + (9592..9599) + listOf(9602, 9603, 9604)) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(x, 0), "sound $x")
+        for (g in listOf(2394, 2395, 2396, 2414, 2417, 2769, 2770, 2771, 2773)) assertTrue(Dg.spot(g) > 0)
+        withRunebound("rwords") { _, d, _ -> assertTrue(Smuggler.advice(d)!!.startsWith("The runebound behemoth is a beast enhanced by mages.")) }
     }
 
     /** The Gravecreeper left to himself in his room (turned [turns] times; any turn: null) with a party of 1 + [mates] of level 99 but for Defence, who do not fight back. */

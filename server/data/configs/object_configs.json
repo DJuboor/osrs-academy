@@ -20886,5 +20886,9 @@
   {
     "examine": "A broken pillar.",
     "ids": "9988,9989,9990,9991,9992,9993,9994,9995,9996,9997,9998,9999,10000,10001"
+  },
+  {
+    "examine": "A magical crystal imbued with runes.",
+    "ids": "51434,51435,51436"
   }
 ]
