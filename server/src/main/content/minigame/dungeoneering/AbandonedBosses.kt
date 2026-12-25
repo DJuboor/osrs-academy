@@ -13,6 +13,7 @@ import core.game.node.entity.combat.MultiSwingHandler
 import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.combat.spell.SpellType
+import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
@@ -22,6 +23,7 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.system.timer.impl.Frozen
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Plugin
 import core.tools.RandomFunction
@@ -450,92 +452,201 @@ class Cursebearer(npc: DungeonMonster) : BossFight(npc) {
 }
 
 /**
- * Shadow-forger Ihlakhizan (wiki): hangs over a pit by four tentacles round the room's pillars and never moves. Its
- * melee sweeps all beside it (the one attack prayer blocks whole); an orange beam at one goes through prayer; green
- * acid falls on the floor about it; it glows (said in chat) and flashes for about 80% of your life points, halving your
- * stats, unless you are behind a pillar; one hiding there too long is hit by a shadow. Ours (the fan server's): a
- * special at one in four of its swings, acid one time in three (ten tiles, two ticks to land), else the flash three
- * ticks after the glow, 1 to 74% of your life points; the shadow takes up to a tenth, once a swing.
+ * Shadow-forger Ihlakhizan, by the wiki's pages (every revision of 2010 to 2012), Tip.It's and other guides of 2010, a
+ * live-game bot of February 2012 and Jagex's own files. He hangs over a pit by four tentacles round its pillars, never walks or turns, and
+ * attacks every three ticks: his body swings round the rim at everyone beside him, stopped whole by Protect from Melee; an
+ * orange beam gathers on his head and strikes one player, through any prayer and armour; green acid falls all over the
+ * room, most often after a beam, and burns whoever is by a blob as it lands, each blob for itself, half under Protect from
+ * Missiles. Now and then he glows (said in chat), rises and flashes: whoever he sees then has each combat stat halved from
+ * what it is and loses about four fifths of their life points. Behind a pillar he sees nobody, but one who stays there
+ * too long is clawed by a shadow out of the floor, never while he glows. He dies as his tentacles snap one by one.
+ *
+ * Ours: the share of each attack; ten blobs (a fan server's), each reaching the tiles round it (one revision of July 2010; were
+ * it only its own, two at once, which many tell of, would hardly ever happen); the glow every 40 to 60 ticks ("about
+ * once every thirty seconds", April to June 2010); the shadow after ten ticks, every ten ticks, for up to a tenth of
+ * one's life points (the fan server's tenth); whom he turns to; his most between the levels known.
  */
 class Ihlakhizan(npc: DungeonMonster) : BossFight(npc) {
-    override val handler = MultiSwingHandler(
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13029)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Bosses.anim(13025), Bosses.gfx(2375), Bosses.gfx(2377), Bosses.shot(2376)),
-    )
+    /** His most, by any plain attack. */
+    val most = most(npc.definition.combatLevel)
+
+    /** The tick he flashes, while he glows. */
     var flashAt = -1; private set
-    private val shadowed = HashSet<Player>()
+    private var glowAt = -1
+    private var beamed = false
+    private var turnAt = 0
+    /** Whether a fight has begun, till the room is empty. */
+    private var begun = false
+    /** How long each hider has been behind a pillar. */
+    private val hiding = HashMap<Player, Int>()
 
-    override fun spawned() { npc.isWalks = false; npc.isNeverWalks = true }
+    override val handler = object : MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Bosses.anim(13029))) {
+        /** From his pit, whoever in the room he sees. */
+        override fun canSwing(entity: Entity, victim: Entity): InteractionType? =
+            if (dungeon.map.roomAt(victim.location) == npc.room && !hidden(victim.location)) isAttackable(entity, victim) else InteractionType.NO_INTERACT
 
-    /** The room's pillars' tiles. */
+        override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            val t = victim ?: return -1
+            val now = getWorldTicks()
+            if (glowAt < 0) glowAt = now + GLOWS.random()
+            var rest = npc.properties.attackSpeed
+            if (now >= glowAt) { glow(); glowAt = now + GLOWS.random(); rest = GLOW_TICKS }
+            else {
+                val beside = inMelee(t) || party().any { inMelee(it) }
+                when {
+                    beamed && RandomFunction.random(3) > 0 -> acid()
+                    beside && RandomFunction.random(2) == 0 -> sweep(t)
+                    RandomFunction.random(5) < 3 -> beam(t)
+                    else -> acid()
+                }
+            }
+            npc.properties.combatPulse.setNextAttack(rest)
+            npc.properties.combatPulse.setCombatFlags(t)
+            return -1 // in a swing's place
+        }
+    }
+
+    override fun spawned() { npc.isWalks = false; npc.setNeverWalks(true) }
+
+    /** The tiles of the room's four pillars. */
     val pillars: Set<Location> by lazy {
         val id = Dg.loc(PILLAR, dungeon.theme); val b = dungeon.map.roomBase(npc.room)
-        // every tile a pillar covers
         (0 until 16).flatMap { x -> (0 until 16).mapNotNull { y -> RegionManager.getObject(b.x + x, b.y + y, 0, id)?.takeIf { it.location == b.transform(x, y, 0) } } }
             .flatMap { s -> (0 until maxOf(1, s.definition.sizeX)).flatMap { dx -> (0 until maxOf(1, s.definition.sizeY)).map { dy -> s.location.transform(dx, dy, 0) } } }.toSet()
     }
 
-    /** Whether a pillar stands between it and [p]: on the line from its middle to them. */
-    fun hidden(p: Player): Boolean = hidden(p.location)
-
-    fun hidden(l: Location): Boolean {
-        val c = npc.centerLocation
-        val n = maxOf(abs(l.x - c.x), abs(l.y - c.y))
-        return (1 until n).any { i -> Location(c.x + (l.x - c.x) * i / n, c.y + (l.y - c.y) * i / n, 0) in pillars }
-    }
-
-    override fun formatHit(state: BattleState, hit: Double): Double {
-        // the beam goes through prayer
-        val p = state.victim as? Player ?: return hit
-        return if (state.style == CombatStyle.MAGIC && p.hasProtectionPrayer(CombatStyle.MAGIC)) state.estimatedHit.toDouble() else hit
+    /** Whether a pillar stands between him and [l]: on the line from the middle of his body to the middle of the tile. */
+    fun hidden(l: Location): Boolean = pillars.any { p ->
+        // in half tiles from the pillar's south-west corner; the line crosses its square if it is inside on both axes at once
+        val s = npc.size()
+        val x0 = 2 * (npc.location.x - p.x) + s; val y0 = 2 * (npc.location.y - p.y) + s
+        val dx = 2 * (l.x - p.x) + 1 - x0; val dy = 2 * (l.y - p.y) + 1 - y0
+        var from = 0.0; var to = 1.0
+        for ((a, d) in listOf(x0 to dx, y0 to dy)) {
+            if (d == 0) { if (a <= 0 || a >= 2) return@any false; continue }
+            val u = -a / d.toDouble(); val v = (2 - a) / d.toDouble()
+            from = maxOf(from, minOf(u, v)); to = minOf(to, maxOf(u, v))
+        }
+        from < to
     }
 
     override fun tick(): Boolean {
-        if (flashAt >= 0) {
-            if (getWorldTicks() >= flashAt) flash()
-            return true
-        }
-        for (p in party()) if (hidden(p) && p !in shadowed) {
-            shadowed += p
-            p.graphics(Bosses.gfx(2378))
-            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, p.skills.maximumLifepoints / 10)), HitsplatType.NORMAL)
-        }
-        if (!specialDue(12..20)) return false
-        shadowed.clear()
-        if (RandomFunction.random(3) == 0) acid() else glow()
+        val now = getWorldTicks(); val party = party()
+        if (party.isEmpty()) { begun = false; glowAt = -1; beamed = false; hiding.clear(); return false }
+        if (target() != null || npc.inCombat()) begun = true
+        if (flashAt in 0..now) flash()
+        if (begun) { shadows(party); turn(party, now) }
         return false
     }
 
+    /** To someone he sees, when he fights nobody or one behind a pillar; else to another now and then. */
+    private fun turn(party: List<Player>, now: Int) {
+        val seen = party.filter { !hidden(it.location) }
+        if (seen.isEmpty() || (target() in seen && now < turnAt)) return
+        val next = seen.filter { it != target() }.randomOrNull()
+        turnAt = now + STAYS.random()
+        if (next != null) npc.properties.combatPulse.attack(next)
+    }
+
+    /** The shadow at those who stay behind a pillar; none while he glows, and they start afresh after it. */
+    private fun shadows(party: List<Player>) {
+        hiding.keys.retainAll { it in party && hidden(it.location) }
+        if (flashAt >= 0) { hiding.clear(); return }
+        for (p in party) if (hidden(p.location)) {
+            val n = (hiding[p] ?: 0) + 1
+            hiding[p] = n
+            if (n % SHADOW_EVERY == 0) shadow(p)
+        }
+    }
+
+    /** [then] in [ticks], if he lives and [p] is still in the room. */
+    private fun after(ticks: Int, p: Player, then: () -> Unit) = runWorldTask(ticks) { if (alive() && p in party()) then() }
+    private fun alive() = npc.isActive && npc.skills.lifepoints > 0
+
+    fun shadow(p: Player) {
+        p.graphics(Bosses.gfx(2378))
+        after(2, p) { p.impactHandler.manualHit(npc, 1 + RandomFunction.random(maxOf(1, p.skills.maximumLifepoints / 10)), HitsplatType.NORMAL) }
+    }
+
+    /** Round the rim, at everyone beside him, and at [t] if it is no player. */
+    fun sweep(t: Entity? = null) {
+        beamed = false
+        animate(npc, Bosses.anim(13029))
+        for (e in (party() + listOfNotNull(t)).distinct()) if (inMelee(e)) {
+            val hit = if (!e.hasProtectionPrayer(CombatStyle.MELEE) && CombatStyle.MELEE.swingHandler.isAccurateImpact(npc, e, CombatStyle.MELEE)) CombatSwingHandler.rollHit(most) else 0
+            runWorldTask(1) { if (alive() && e.isActive && e.skills.lifepoints > 0) e.impactHandler.handleImpact(npc, hit, CombatStyle.MELEE) }
+        }
+    }
+
+    /** The beam at [t]: it gathers on his head for two ticks and a half. */
+    fun beam(t: Entity) {
+        beamed = true
+        animate(npc, Bosses.anim(13025)); npc.graphics(Bosses.gfx(2375))
+        val lands = 90 + 5 * Bosses.gap(npc, t.location).coerceIn(0, 5)
+        Projectile.create(npc, t, Dg.spot(2376), 120, 30, 75, lands).send()
+        runWorldTask(lands / 30) {
+            if (!alive() || !t.isActive || t.skills.lifepoints <= 0 || (t is Player && t !in party())) return@runWorldTask
+            t.graphics(Bosses.gfx(2377))
+            t.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+        }
+    }
+
+    /** Acid out of the top of his head on ten tiles of the room. */
     fun acid() {
+        beamed = false
         animate(npc, Bosses.anim(13019)); npc.graphics(Bosses.gfx(2370))
         val b = dungeon.map.roomBase(npc.room)
-        val tiles = (0 until 10).map { b.transform(2 + RandomFunction.random(12), 2 + RandomFunction.random(12), 0) }.filter { Bosses.gap(npc, it) > 0 }
-        for (t in tiles) Projectile.create(npc.centerLocation, t, Dg.spot(2371), 120, 30, 41, 71, 16, 0).send()
-        runTask(npc, 2) {
-            for (t in tiles) sendGraphics(Bosses.gfx(2374), t)
-            for (p in party()) if (p.location in tiles) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(max(CombatStyle.RANGE, p)), HitsplatType.NORMAL)
+        val tiles = (2..13).flatMap { x -> (2..13).map { y -> b.transform(x, y, 0) } }.filter { Bosses.gap(npc, it) > 0 && it !in pillars }.shuffled().take(BLOBS)
+        for (l in tiles) Projectile.create(npc.centerLocation, l, Dg.spot(2371), 120, 0, 30, 62, 16, 0).send()
+        runWorldTask(2) { if (alive()) land(tiles) }
+    }
+
+    /** The blobs land on [tiles]. */
+    fun land(tiles: List<Location>) {
+        for (l in tiles) sendGraphics(Bosses.gfx(2374), l)
+        for (p in party()) for (l in tiles) if (AbandonedBosses.near(p.location, l, 1) && p.skills.lifepoints > 0) {
+            val hit = CombatSwingHandler.rollHit(most)
+            p.impactHandler.handleImpact(npc, if (p.hasProtectionPrayer(CombatStyle.RANGE)) hit / 2 else hit, CombatStyle.RANGE)
         }
     }
 
     fun glow() {
-        npc.graphics(Bosses.gfx(2600))
-        party().forEach { sendMessage(it, "The shadow-forger starts to glow.") }
-        stopFighting()
-        flashAt = getWorldTicks() + 3
+        beamed = false
+        npc.animate(Animation(Dg.seq(13030), Animator.Priority.HIGH)); npc.graphics(Bosses.gfx(2600)) // no hit on him hides it
+        party().forEach { sendMessage(it, "The shadow forger starts to glow.") }
+        flashAt = getWorldTicks() + FLASH_AFTER
     }
 
-    fun flash() {
+    /** Whoever he sees now is caught: their stats at once, the hurt a tick later, so that one who teleports in time keeps only the first. */
+    private fun flash() {
         flashAt = -1
-        animate(npc, Bosses.anim(13016))
-        for (p in party()) {
-            if (hidden(p)) continue
-            p.impactHandler.manualHit(npc, 1 + RandomFunction.random(p.skills.maximumLifepoints * 74 / 100), HitsplatType.NORMAL)
-            for (s in AbandonedBosses.COMBAT + Skills.PRAYER) p.skills.drainLevel(s, 0.5, 0.5)
-            sendMessage(p, "You are caught in a blinding explosion!")
+        for (p in party()) if (!hidden(p.location)) {
+            for (s in AbandonedBosses.COMBAT) p.skills.updateLevel(s, -(p.skills.getLevel(s) / 2), 0)
+            after(1, p) { p.impactHandler.manualHit(npc, p.skills.maximumLifepoints * FLASH_HURTS.random() / 100, HitsplatType.NORMAL) }
         }
     }
 
-    companion object { const val PILLAR = 51110 }
+    companion object {
+        const val PILLAR = 51110
+        const val BLOBS = 10
+        /** From the glow to the flash: his animation and the glow's both burst 4.4 ticks in. */
+        const val FLASH_AFTER = 4
+        /** How long the glow's animation lasts: he does nothing else meanwhile. */
+        const val GLOW_TICKS = 6
+        val GLOWS = 40..60
+        const val SHADOW_EVERY = 10
+        /** Of one's life points in a hundred: "about 80%", "normally 750+", 850 at the most (the wiki, June to December 2010, of 990). */
+        val FLASH_HURTS = 75..85
+        private val STAYS = 20..40
+
+        /**
+         * His max hits the wiki has (2010-11 to 2012-11, levels 117, 146, 467 and 520), by combat level, over ten; the others ours, from Jagex's
+         * strength bonus of each level (its parameter 641) with a Strength level on a straight line between.
+         */
+        private val MOST = listOf(87 to 113, 103 to 134, 117 to 161, 146 to 202, 178 to 231, 204 to 273, 238 to 305, 268 to 354,
+            300 to 391, 353 to 434, 407 to 483, 467 to 528, 520 to 530, 566 to 533)
+        fun most(level: Int): Int = ((MOST.lastOrNull { it.first <= level } ?: MOST.first()).second / 10.0).roundToInt()
+    }
 }
 
 /**

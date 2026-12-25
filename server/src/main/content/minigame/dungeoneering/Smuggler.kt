@@ -106,8 +106,8 @@ object Smuggler {
      * His advice on the floor's boss, once its room is open (2011-10: "after opening the door that leads to the boss room,
      * he'll offer advice"): Icy Bones's in his words (Icy Bones, 2011-10), Lakhrahnaz's too (his dialogue's transcript,
      * 2021; Tip.It's bestiary of 2010 has the second half); Astea's first sentence his, the rest as Tip.It's bestiary
-     * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's and the unholy cursebearer's in his words
-     * (the wiki's transcripts of him); no capture
+     * reports it; the luminescent icefiend's, the behemoth's, To'Kash's, the skeletal horde's, the bulwark beast's, the unholy cursebearer's
+     * and Ihlakhizan's in his words (the wiki's transcripts of him); no capture
      * holds the others'.
      */
     fun advice(d: Dungeon): String? {
@@ -129,6 +129,8 @@ object Smuggler {
                 "Your best plan would be either to mine away his shell with pickaxes or get around his protection by using magical spells."
             Boss.UNHOLY_CURSEBEARER -> "The unholy cursebearer is a powerful user of magic. It will constantly drain your strength while you are close to it. " +
                 "You can restore this strength by worshipping the cursebearer, but this will only make it stronger."
+            Boss.SHADOW_FORGER_IHLAKHIZAN -> "Shadow Forger Ihlakhizan is a creature of both day and night. Be careful when it flashes, as that is a sign that it will try to blind you. " +
+                "It's best to find something to hide behind to prevent massive damage."
             else -> null
         }
     }

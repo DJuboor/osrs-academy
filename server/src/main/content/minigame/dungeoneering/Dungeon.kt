@@ -440,7 +440,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
             val (tx, ty) = DungeonMap.turnSized(x, y, size, size, plan.getValue(room).turns)
             // its own spot, or the nearest with room for it: some templates' walls reach into it once turned
             val spot = map.roomBase(room).transform(tx, ty, 0)
-            val at = if (footprint(spot, size).none { if (boss in Bosses.BY_WALL) Bosses.blocked(it) else Bosses.beset(it) }) spot else place(room, x, y, size) ?: spot
+            val at = if (boss in Bosses.OVER_PIT || footprint(spot, size).none { if (boss in Bosses.BY_WALL) Bosses.blocked(it) else Bosses.beset(it) }) spot else place(room, x, y, size) ?: spot
             bossMonster = DungeonMonster(id, at, this, room, boss = true).also { it.fight = Bosses.fight(boss, it); it.init() }
             return
         }

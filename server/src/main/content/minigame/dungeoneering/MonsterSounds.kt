@@ -74,7 +74,7 @@ object MonsterSounds {
         "Divine skinweaver" to HUMAN, "Hobgoblin Geomancer" to s(S.GOBLIN_ATTACK_469, S.GOBLIN_HIT_472, S.GOBLIN_DEATH_471),
         "Bulwark beast" to BEAST,
         "Unholy cursebearer" to s(8961, 8966, 8965), // his own, 634's: his staff's, and the two of his block of ids no animation names, as long as his block and his fall (which is which: ours)
-        "Shadow-Forger Ihlakhizan" to s(S.SHADOW_BEAST_ATTACK_749, S.SHADOW_BEAST_HIT_751, S.SHADOW_BEAST_DEATH_750),
+        "Shadow-Forger Ihlakhizan" to s(8872, 8869, 8864), // his own, 634's, which his animations carry: his sweep's, his block's and his fall's
         "Bal'lak the Pummeller" to OGRE, "Rammernaut" to BEAST, "Stomp" to GOLEM, "Har'Lakk the Riftsplitter" to DEMON,
         "Lexicus Runewright" to HUMAN, "Sagittare" to HUMAN, "Night-gazer Khighorahk" to DARK_BEAST,
         "Skeletal warrior" to SKELETON, "Skeletal sorcerer" to SKELETON, "Skeletal archer" to SKELETON,

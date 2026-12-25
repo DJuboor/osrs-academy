@@ -665,26 +665,216 @@ class DungeonAbandonedBossesTest {
         assertTrue(ps[0].skills.lifepoints >= was, "the rot dies with him")
     }
 
-    @Test fun ihlakhizan_s_flash_spares_only_those_behind_a_pillar() = withBoss(Boss.SHADOW_FORGER_IHLAKHIZAN, "flash") { p, d, f ->
-        val ih = f as Ihlakhizan
-        assertTrue(ih.pillars.isNotEmpty(), "the room's pillars")
-        // a free tile of the room with a pillar between it and the boss
-        val behind = (1..14).flatMap { x -> (1..14).map { y -> d.map.tile(d.layout.boss, x, y) } }
-            .first { core.game.world.map.RegionManager.getClippingFlag(it) == 0 && ih.hidden(it) }
-        p.properties.teleportLocation = behind
-        // hiding there draws the shadow's one strike before the glow
-        TestUtils.advanceTicks(2, false)
-        assertTrue(ih.hidden(p), "behind the pillar")
-        val lp = p.skills.lifepoints
-        ih.glow(); TestUtils.advanceTicks(5, false)
-        assertEquals(lp, p.skills.lifepoints, "the pillar shields the flash")
-        p.properties.teleportLocation = d.map.tile(d.layout.boss, 7, 2)
+    /** A party of [party] before the shadow-forger that is Jagex's npc [row] of 14, on tile [at] of his room, he still quiet. */
+    private fun withForger(tag: String, party: Int, row: Int, at: Pair<Int, Int> = 7 to 2, body: (List<Player>, Dungeon, Ihlakhizan) -> Unit) {
+        val seed = (0L..10_000L).first { Dungeon.pickBoss(33, it) == Boss.SHADOW_FORGER_IHLAKHIZAN }
+        val ps = (0 until party).map { TestUtils.getMockPlayer("dgih-$tag$it") }
+        try {
+            for (p in ps) {
+                p.inventory.clear(); p.equipment.clear(); p.properties.isRetaliating = false
+                for (s in 0..6) p.skills.setStaticLevel(s, 99)
+                p.skills.updateCombatLevel(); p.skills.lifepoints = 99; p.skills.prayerPoints = 99.0
+                p.setAttribute("allow_admin_aggression", true)
+            }
+            val d = Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, party), ps, seed).also { it.start() }
+            TestUtils.advanceTicks(2, false)
+            d.open(d.layout.boss)
+            val old = d.bossMonster!!
+            val npc = DungeonMonster(Dg.npc(10143) + row, old.location, d, old.room, true)
+            val f = Ihlakhizan(npc); npc.fight = f
+            old.clear(); npc.init()
+            Dungeon::class.java.getDeclaredField("bossMonster").also { it.isAccessible = true }.set(d, npc)
+            npc.isAggressive = false
+            ps.forEach { it.properties.teleportLocation = tile(d, at) }
+            TestUtils.advanceTicks(2, false)
+            npc.properties.combatPulse.stop()
+            body(ps, d, f)
+        } finally { ps.forEach { Dungeon.of(it)?.leave(it, false); it.close() } }
+    }
+    private fun tile(d: Dungeon, at: Pair<Int, Int>) = d.map.roomBase(d.layout.boss).transform(at.first, at.second, 0)
+
+    /** His attacks in [ticks] ticks: the tick and which (0 sweep, 1 beam, 2 acid, 3 glow) of each; his party kept from dying. */
+    private fun forge(f: Ihlakhizan, ps: List<Player>, ticks: Int, each: (Int) -> Unit = {}): List<Pair<Int, Int>> {
+        val kinds = mapOf(Dg.seq(13029) to 0, Dg.seq(13025) to 1, Dg.seq(13019) to 2, Dg.seq(13030) to 3)
+        val out = ArrayList<Pair<Int, Int>>(); var last = nextAttack.getInt(f.npc.properties.combatPulse)
+        repeat(ticks) { i ->
+            ps.forEach { it.skills.lifepoints = 5000; it.skills.prayerPoints = 99.0 }
+            f.npc.skills.lifepoints = f.npc.skills.maximumLifepoints
+            TestUtils.advanceTicks(1, false)
+            val now = nextAttack.getInt(f.npc.properties.combatPulse)
+            if (now != last && f.target() != null) out += i to kinds.getValue(f.npc.animator.animation.id)
+            last = now
+            each(i)
+        }
+        return out
+    }
+
+    /** Over his pit, the same whichever way the room is turned; and behind each pillar the places the wiki's players hid at. */
+    @Test fun ihlakhizan_hangs_over_his_pit_and_every_pillar_hides_alike() {
+        for (turns in 0..3) {
+            val p = TestUtils.getMockPlayer("dgih-pit$turns")
+            try {
+                val d = (0L..10_000L).asSequence().filter { Dungeon.pickBoss(33, it) == Boss.SHADOW_FORGER_IHLAKHIZAN }
+                    .map { Dungeon(DungeonSettings(33, 1, DungeonSize.SMALL, 1), listOf(p), it) }.first { it.plan.getValue(it.layout.boss).turns == turns }
+                d.start(); TestUtils.advanceTicks(2, false); d.open(d.layout.boss)
+                val f = d.bossMonster!!.fight as Ihlakhizan
+                assertEquals(tile(d, 6 to 6), f.npc.location, "turned $turns")
+                assertEquals(setOf(5 to 5, 5 to 10, 10 to 5, 10 to 10).map { tile(d, it) }.toSet(), f.pillars)
+                for (x in 6..9) for (y in 6..9) assertTrue(Bosses.blocked(tile(d, x to y)), "nobody stands under him")
+                for (i in 6..9) for (l in listOf(5 to i, 10 to i, i to 5, i to 10)) { assertFalse(Bosses.blocked(tile(d, l)), "the rim $l"); assertFalse(f.hidden(tile(d, l)), "seen on the rim $l") }
+                // from the south-west pillar: the tile behind it, the one two south and one west (and its mirror), the corner
+                for ((x, y) in listOf(4 to 4, 4 to 3, 3 to 4, 2 to 2)) for ((a, b) in listOf(x to y, 15 - x to y, x to 15 - y, 15 - x to 15 - y))
+                    assertTrue(f.hidden(tile(d, a to b)), "behind a pillar at $a, $b")
+                for (l in listOf(4 to 6, 3 to 7, 7 to 2, 8 to 13)) assertFalse(f.hidden(tile(d, l)), "in sight at $l")
+            } finally { Dungeon.of(p)?.leave(p, false); p.close() }
+        }
+    }
+
+    @Test fun ihlakhizan_attacks_every_three_ticks_and_glows_every_half_minute() {
+        for ((row, most) in listOf(0 to 11, 2 to 16, 11 to 53)) withForger("rate$row", 1, row, 7 to 5) { (p), d, f ->
+            assertEquals(most, f.most)
+            f.npc.attack(p)
+            var worst = 0; var flashed = 0
+            val hits = forge(f, listOf(p), 1200) { val lost = 5000 - p.skills.lifepoints; if (lost > 0) { if (p.skills.getLevel(Skills.STRENGTH) == 99) worst = maxOf(worst, lost) else { flashed++; for (s in 0..6) p.skills.setLevel(s, 99) } } }
+            val n = (0..3).map { k -> hits.count { it.second == k } }
+            val after = hits.zipWithNext().groupBy({ it.first.second == 3 }, { it.second.first - it.first.first })
+            val glows = hits.filter { it.second == 3 }.map { it.first }.zipWithNext { a, b -> b - a }
+            println("ihlakhizan $row beside: ${hits.size} attacks, sweep, beam, acid, glow $n, gaps ${after.mapValues { it.value.groupingBy { g -> g }.eachCount() }}, between glows $glows, flashed $flashed, worst tick else $worst")
+            assertTrue(after.getValue(false).all { it == 3 } && after.getValue(true).all { it == 6 }, "$after")
+            assertTrue(n[3] in 18..30 && glows.all { it in 40..66 }, "$n $glows")
+            assertTrue(n[0] in hits.size * 28 / 100..hits.size * 52 / 100 && n[1] > hits.size / 8 && n[2] > hits.size / 6, "$n")
+            assertTrue(flashed >= n[3] - 1, "each glow ends in a flash: $flashed of ${n[3]}")
+            // from away: no sweep, the acid most of all
+            p.properties.teleportLocation = tile(d, 7 to 2); TestUtils.advanceTicks(2, false); f.npc.attack(p)
+            val far = forge(f, listOf(p), 600) { for (s in 0..6) p.skills.setLevel(s, 99) }
+            val m = (0..3).map { k -> far.count { it.second == k } }
+            println("ihlakhizan $row away: $m")
+            assertTrue(m[0] == 0 && m[2] > m[1] && m[1] > 0 && far.size > 170, "$m")
+            assertEquals(tile(d, 6 to 6), f.npc.location)
+        }
+    }
+
+    /** Protect from Melee stops the sweep whole; no prayer the beam; Protect from Missiles halves the acid. */
+    @Test fun ihlakhizan_s_sweep_alone_is_stopped_by_prayer() = withForger("pray", 1, 11, 7 to 5) { (p), d, f ->
+        fun lost(times: Int, wait: Int, act: () -> Unit): List<Int> = (1..times).map { p.skills.lifepoints = 5000; act(); TestUtils.advanceTicks(wait, false); 5000 - p.skills.lifepoints }
+        fun pray(t: core.game.node.entity.player.link.prayer.PrayerType?) { p.prayer.reset(); p.skills.prayerPoints = 99.0; t?.let { p.prayer.toggle(it) } }
+        val melee = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MELEE
+        val magic = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC
+        val missiles = core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MISSILES
+        pray(null)
+        val swept = lost(40, 2) { f.sweep() }
+        assertTrue(swept.count { it > 0 } > 20 && swept.all { it <= f.most }, "$swept")
+        pray(melee); assertTrue(p.hasProtectionPrayer(CombatStyle.MELEE))
+        assertTrue(lost(40, 2) { f.sweep() }.all { it == 0 })
+        for (l in listOf(7 to 5, 7 to 4)) { p.properties.teleportLocation = tile(d, l); pray(null); TestUtils.advanceTicks(1, false)
+            assertEquals(l == 7 to 5, lost(40, 2) { f.sweep() }.any { it > 0 }, "only those beside him, at $l") }
+        pray(magic)
+        val beams = lost(40, 5) { f.beam(p) }
+        assertTrue(beams.all { it in 1..f.most } && beams.maxOrNull()!! > f.most * 3 / 4, "$beams")
+        val on = p.location
+        pray(null)
+        val bare = lost(200, 1) { f.land(listOf(on.transform(1, 1, 0))) }
+        pray(missiles)
+        val under = lost(200, 1) { f.land(listOf(on.transform(1, 1, 0))) }
+        println("ihlakhizan's acid: ${bare.average()}, under Protect from Missiles ${under.average()}, beams ${beams.average()}")
+        assertTrue(bare.maxOrNull()!! <= f.most && under.maxOrNull()!! <= f.most / 2 && bare.average() > f.most * 0.4 && under.average() in f.most * 0.18..f.most * 0.32)
+        assertTrue(lost(20, 1) { f.land(listOf(on.transform(2, 0, 0))) }.all { it == 0 }, "two tiles off")
+        assertTrue(lost(100, 1) { pray(null); f.land(listOf(on, on.transform(1, 0, 0))) }.maxOrNull()!! > f.most, "two blobs, two hits")
+        // a whole volley on the open floor
+        var hits = 0; var twice = 0
+        repeat(300) { p.skills.lifepoints = 5000; val was = p.impactHandler.impactQueue.size; f.acid(); TestUtils.advanceTicks(1, false)
+            var n = 0; repeat(2) { val b = p.skills.lifepoints; TestUtils.advanceTicks(1, false); if (p.skills.lifepoints < b) n++; if (b - p.skills.lifepoints > f.most) twice++ }; if (n > 0) hits++ }
+        println("ihlakhizan's volleys: $hits of 300 hurt one on the floor, $twice of them past one blob's most")
+        assertTrue(hits in 90..210 && twice > 0)
+    }
+
+    @Test fun ihlakhizan_s_flash_spares_only_those_behind_a_pillar() = withForger("flash", 4, 2) { ps, d, f ->
+        val (open, behind, late, gone) = ps
+        behind.properties.teleportLocation = tile(d, 4 to 3)
+        late.properties.teleportLocation = tile(d, 4 to 6)
         TestUtils.advanceTicks(1, false)
-        if (ih.hidden(p)) return@withBoss
-        p.skills.setStaticLevel(Skills.ATTACK, 99)
-        ih.glow(); TestUtils.advanceTicks(5, false)
-        assertTrue(p.skills.lifepoints < lp, "caught in the open")
-        assertTrue(p.skills.getLevel(Skills.ATTACK) < 99, "stats halved")
+        f.glow()
+        TestUtils.advanceTicks(Ihlakhizan.FLASH_AFTER - 1, false)
+        late.properties.teleportLocation = tile(d, 4 to 4) // a dash of two tiles, just in time
+        TestUtils.advanceTicks(1, false)
+        assertTrue(ps.all { it.skills.lifepoints == 99 && it.skills.getLevel(Skills.ATTACK) == 99 }, "not yet")
+        gone.properties.teleportLocation = d.home // gone the tick he flashes: before the hurt lands
+        TestUtils.advanceTicks(1, false)
+        assertEquals(listOf(50, 99, 99, 50), ps.map { it.skills.getLevel(Skills.ATTACK) }, "stats go as he flashes")
+        assertEquals(listOf(99, 99, 99, 99), ps.map { it.skills.lifepoints })
+        TestUtils.advanceTicks(2, false)
+        assertTrue(99 - open.skills.lifepoints in 74..85, "about four fifths: ${open.skills.lifepoints}")
+        assertEquals(listOf(99, 99, 99), listOf(behind, late, gone).map { it.skills.lifepoints })
+        for (s in AbandonedBosses.COMBAT) assertEquals(50, open.skills.getLevel(s), "stat $s")
+        assertEquals(99, open.skills.prayerPoints.toInt(), "prayer is left alone")
+        // again, from what is left
+        open.skills.lifepoints = 99; behind.properties.teleportLocation = tile(d, 7 to 2)
+        f.glow(); TestUtils.advanceTicks(7, false)
+        assertEquals(25, open.skills.getLevel(Skills.MAGIC)); assertEquals(50, behind.skills.getLevel(Skills.MAGIC))
+        // dead before it, he does not flash
+        ps.forEach { it.skills.lifepoints = 99 }
+        f.glow(); TestUtils.advanceTicks(1, false)
+        f.npc.impactHandler.manualHit(open, 5000, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        TestUtils.advanceTicks(12, false)
+        assertTrue(ps.all { it.skills.lifepoints >= 99 }); assertTrue(d.cleared)
+    }
+
+    /** Whoever stays behind a pillar is clawed every ten ticks, through prayer, but not while he glows; the rest of the party has him meanwhile. */
+    @Test fun ihlakhizan_s_shadow_claws_those_who_hide_too_long() = withForger("shadow", 2, 2, 7 to 5) { (p, q), d, f ->
+        q.properties.teleportLocation = tile(d, 4 to 3); TestUtils.advanceTicks(1, false)
+        repeat(30) { TestUtils.advanceTicks(1, false) }
+        assertEquals(99, q.skills.lifepoints, "nothing before the fight")
+        // alone in the room but for the hider, he fights the one he sees
+        f.npc.attack(q)
+        val at = ArrayList<Int>(); val on = HashSet<Player?>(); var acid = 0
+        q.prayer.toggle(core.game.node.entity.player.link.prayer.PrayerType.PROTECT_FROM_MAGIC)
+        forge(f, listOf(p, q), 600) { i -> val lost = 5000 - q.skills.lifepoints
+            if (i > 2) on += f.target()
+            assertEquals(99, q.skills.getLevel(Skills.ATTACK), "hidden from every flash")
+            if (lost > 0) { if (lost <= 9 && q.animator.graphics?.id == Dg.spot(2378)) at += i else acid++ } }
+        println("ihlakhizan's shadow at $at, hit otherwise $acid times, fights ${on.map { if (it === p) "the one in sight" else "$it" }}")
+        assertEquals(setOf<Player?>(p), on)
+        assertTrue(at.size in 20..75, "$at")
+        // both hidden: no attack at all, the shadow alone, every ten ticks
+        p.properties.teleportLocation = tile(d, 11 to 11); TestUtils.advanceTicks(12, false)
+        val times = ArrayList<Int>()
+        val none = forge(f, listOf(p, q), 100) { i -> if (p.skills.lifepoints < 5000) { times += i; assertTrue(5000 - p.skills.lifepoints in 1..9) } }
+        assertTrue(none.isEmpty(), "$none"); println("both hidden: clawed at $times")
+        assertTrue(times.size in 9..10 && times.zipWithNext { a, b -> b - a }.all { it == Ihlakhizan.SHADOW_EVERY }, "$times")
+        // none while he glows, and the ten ticks start again after it
+        TestUtils.advanceTicks(8, false); f.glow(); val from = getTicks(); var clawed = -1
+        for (i in 0 until 30) { p.graphics(core.game.world.update.flag.context.Graphics(-1)); TestUtils.advanceTicks(1, false); if (p.animator.graphics?.id == Dg.spot(2378)) { clawed = getTicks() - from; break } }
+        assertTrue(clawed in Ihlakhizan.FLASH_AFTER + Ihlakhizan.SHADOW_EVERY..Ihlakhizan.FLASH_AFTER + Ihlakhizan.SHADOW_EVERY + 2, "$clawed")
+        // out again, he goes on
+        p.properties.teleportLocation = tile(d, 7 to 5); TestUtils.advanceTicks(2, false)
+        assertTrue(forge(f, listOf(p, q), 30).size >= 5)
+    }
+
+    @Test fun ihlakhizan_sweeps_all_beside_him_and_his_numbers_are_the_wiki_s() = withForger("all", 3, 11, 7 to 5) { ps, d, f ->
+        ps[1].properties.teleportLocation = tile(d, 10 to 8); ps[2].properties.teleportLocation = tile(d, 7 to 3); TestUtils.advanceTicks(1, false)
+        val hurt = IntArray(3)
+        repeat(60) { ps.forEach { it.skills.lifepoints = 5000 }; f.sweep(); TestUtils.advanceTicks(2, false); ps.forEachIndexed { i, p -> if (p.skills.lifepoints < 5000) hurt[i]++ } }
+        assertTrue(hurt[0] > 30 && hurt[1] > 30 && hurt[2] == 0, hurt.toList().toString())
+        f.npc.attack(ps[0])
+        val on = HashMap<Player?, Int>()
+        forge(f, ps, 400) { on.merge(f.target(), 1, Int::plus) }
+        assertEquals(ps.toSet(), on.keys.filterNotNull().toSet(), "he turns to each")
+        for ((level, most) in listOf(117 to 16, 146 to 20, 467 to 53, 520 to 53)) assertEquals(most, Ihlakhizan.most(level))
+        val rows = (0..13).map { core.game.node.entity.npc.NPC(Dg.npc(10143) + it).also { n -> n.location = d.home; n.initConfig() } }
+        for ((level, lp) in listOf(117 to 245, 146 to 319, 353 to 920, 467 to 1419, 520 to 1610))
+            assertEquals(lp, rows.single { it.definition.combatLevel == level }.skills.maximumLifepoints, "level $level")
+        assertTrue(rows.zipWithNext().all { (a, b) -> a.skills.maximumLifepoints < b.skills.maximumLifepoints })
+        assertTrue(rows.all { it.properties.attackSpeed == 3 && it.isPoisonImmune })
+        assertEquals(Dg.seq(13016), rows[0].properties.defenceAnimation.id); assertEquals(Dg.seq(13017), rows[0].properties.deathAnimation.id)
+        for (a in listOf(13016, 13017, 13019, 13025, 13029, 13030)) assertTrue(MonsterSounds.voiced(core.game.world.update.flag.context.Animation(Dg.seq(a))), "$a")
+        for (s in 8855..8872) assertNotNull(core.cache.Cache.getIndexes()[4].getFileData(s, 0), "sound $s")
+        assertTrue(Smuggler.advice(d)!!.startsWith("Shadow Forger Ihlakhizan is a creature of both day and night."))
+        f.npc.impactHandler.manualHit(ps[0], 5000, core.game.node.entity.combat.ImpactHandler.HitsplatType.NORMAL)
+        TestUtils.advanceTicks(2, false)
+        assertEquals(Dg.seq(13017), f.npc.animator.animation.id, "his fall")
+        assertFalse(d.cleared)
+        TestUtils.advanceTicks(10, false)
+        assertTrue(d.cleared)
     }
 
     @Test fun bal_lak_s_defence_bar_cuts_damage_and_a_pool_lowers_it() = withBoss(Boss.BALLAK_THE_PUMMELLER, "ballak") { p, _, f ->
