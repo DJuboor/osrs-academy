@@ -98,7 +98,7 @@ object QuestingStore {
         db { c ->
             val id = c.prepareStatement("INSERT INTO $RUNS (account, quest, category, source, kit, kit_value, bracket, ticks, splits, guide, build, rules, world, finished, run_key, multi) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS).use { s ->
-                val build = java.io.File(core.ServerConstants.DATA_PATH, "academy/build.txt").takeIf { it.exists() }?.readText()?.trim()
+                val build = platform.live.Build.current()
                 val rules = "%08x".format(platform.scaling.Preset.dials.toSortedMap().toString().hashCode())
                 listOf(r.account, r.quest, r.category, r.source, JSONValue.toJSONString(r.kit), r.value, r.bracket, r.ticks,
                     JSONValue.toJSONString(r.splits.map { mapOf("id" to it.id, "ticks" to it.ticks) }), r.guide, build, rules,

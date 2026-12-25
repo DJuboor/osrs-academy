@@ -120,6 +120,7 @@ object Mcp {
     /** Starts the layer's HTTP on [port] (7790 + the world id, or AGENT_HTTP_PORT; 0 binds a free one, for tests that
      *  run beside another session's world or tests). */
     fun start(port: Int = (System.getenv("AGENT_HTTP_PORT")?.toIntOrNull()) ?: (7790 + (GameWorld.settings?.worldId ?: 0)), threads: Int = THREADS) {
+        platform.live.Build.current()
         if (server != null || System.getenv("AGENT_MCP") == "off") return
         // every call here is a small request and a small reply (players' AIs, the fight service's env_steps, the site):
         // without TCP_NODELAY the JDK's server holds each reply for the client's delayed ACK, 40 ms a call (measured: 23
