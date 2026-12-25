@@ -6,7 +6,6 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Comparator;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Predicate;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.client.RuneLite;
 import net.runelite.client.config.ConfigManager;
@@ -50,16 +49,6 @@ public class OverlayManager
 	public boolean remove(Overlay overlay)
 	{
 		return overlays.remove(overlay);
-	}
-
-	public boolean removeIf(Predicate<Overlay> filter)
-	{
-		return overlays.removeIf(filter);
-	}
-
-	public boolean anyMatch(Predicate<Overlay> filter)
-	{
-		return overlays.stream().anyMatch(filter);
 	}
 
 	public boolean has(OverlayLayer layer)

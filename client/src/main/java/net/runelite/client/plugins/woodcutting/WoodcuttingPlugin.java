@@ -123,11 +123,6 @@ public class WoodcuttingPlugin extends Plugin
 	/** academy: the tree or stump last seen on each tile, to see a tree felled. */
 	private final Map<WorldPoint, Integer> trees = new HashMap<>();
 
-	void resetSession()
-	{
-		session = null;
-	}
-
 	@Override
 	protected void startUp() throws Exception
 	{

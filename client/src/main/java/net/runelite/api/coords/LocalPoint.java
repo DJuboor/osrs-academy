@@ -49,12 +49,6 @@ public class LocalPoint
 		return (int) Math.hypot(getX() - other.getX(), getY() - other.getY());
 	}
 
-	public boolean isInScene()
-	{
-		return x >= 0 && x < Perspective.SCENE_SIZE << Perspective.LOCAL_COORD_BITS
-			&& y >= 0 && y < Perspective.SCENE_SIZE << Perspective.LOCAL_COORD_BITS;
-	}
-
 	public int getSceneX()
 	{
 		return x >>> Perspective.LOCAL_COORD_BITS;
