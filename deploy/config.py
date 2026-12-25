@@ -963,7 +963,10 @@ def wiki_args(c: dict) -> dict:
     no_ai = {} if ai_play(c) else {"AI_PLAY": "0"}  # its pages about AI play left out (wiki/site/build.py without_ai_play)
     # its notes on the holiday rares by where this server's come from (wiki/site/differences.py)
     seasons = {"HOLIDAY_SEASONS": "1"} if c["defaults"].get("holiday_seasons") is True else {}
-    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai, **seasons}
+    # its pages in the server's own terms (wiki/site/edition.py): under its name, and of one world at 2009's rates where that is all it runs
+    name = {"SITE_NAME": c["web"]["name"]} if c["web"].get("name") else {}
+    one = {"ONE_WORLD": "1"} if [table(c, w).get("preset") for w in c["worlds"]] == ["authentic"] else {}
+    return {"AGENT_URL": e["AGENT_URL"], "DOWNLOADS_URL": e["DOWNLOADS_URL"], **site, **no_ai, **seasons, **name, **one}
 
 
 def image(c: dict, target: str, sha: str) -> str:
