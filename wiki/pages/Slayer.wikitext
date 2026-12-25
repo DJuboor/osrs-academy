@@ -1,371 +1,288 @@
-{{Academy note|This world adds February 2010's [[strykewyrms]] (jungle at 73 Slayer, desert at 77, ice at 93) with their [[hexcrest]] and [[focus sight]], which make the [[full slayer helmet]], November 2011's [[Polypore Dungeon]] creatures (grifolaroos at 82 Slayer, grifolapines at 88, ganodermic runts and beasts at 95) and OSRS's [[superior slayer monster]]s; its masters, rewards and points are this world's (see [[Slayer rewards]] and [[Slayer training]]). The 2009 article follows, with the strykewyrms and the dungeon's creatures added to its monster table and the helmet parts to its equipment.}}
-:''For the unrelated quest, see [[Dragon Slayer]].''
+'''Slayer''' is the skill of killing the monsters a Slayer master sets you. It trains your combat at the same time, opens monsters nobody else can hurt, and pays points for some of the most useful gear in the game. To level it, follow [[Slayer training]].
 
-{{topright|[[Image:Slayer.gif|Slayer]]}}
+== How it works ==
+# Right-click a '''[[#Masters|Slayer master]]''' and choose '''Assignment'''. They name a monster and a number.
+# Kill them anywhere. Each kill pays Slayer experience equal to the monster's hitpoints, times this world's rate, on top of your combat experience.
+# When the count reaches zero you are paid '''[[Slayer rewards|Slayer points]]'''. Get another task.
 
-[[Image:Runescape skills slayer.gif|right|frame|A player kills a Rockslug using Slayer.]]
-[[Image:Slayer Detail.PNG|left|A detailed image of the slayer icon.]]
+Carry an '''[[enchanted gem]]''' (from any master). Its '''Check''' says what is left, and '''Get new task''' gives you the next one from the same master wherever you are. A [[slayer helmet]] does both as well.
 
-'''Slayer''' is a [[members]]-only [[skill]] that was released on [[26 January]] [[2005]]  and allows players to kill normally immune monsters. Players must go to a [[slayer master]] and get an assignment, and will only gain Slayer [[experience]] for killing the assigned monsters. The slayer experience gained per monster is equal to the monster's hitpoints. [[Combat]] experience is also given, so some players use slayer as their major form of combat training. It can be profitable when in the high levels, as special types of [[mystic robes]], [[granite armour]], [[abyssal whip]]s, [[dark bow]]s, and many other items dropped only by slayer monsters can sell for vast amounts of cash. Training slayer can be a good way to obtain [[Charms]] for [[Summoning]] too.
+If you don't like a task, the gem offers to cancel it for {{World|point_price|30}} points. [[Turael]] changes a harder master's task for free, if it isn't one he gives himself.
 
-It is worth noting that many Slayer creatures drop [[grimy herb]]s, which gives players the option of training the [[Herblore]] skill while performing monotonous Slayer tasks.  Simply pick up the grimy herb, clean it, and drop it again.  Herblore level 3 is the minimum level required to begin cleaning grimy herbs.
-
-Variations of monsters count towards the slayer assignment. For example, if a player has been assigned to kill [[Blue dragon]]s, they may instead slay [[Baby blue dragon]]s and receive Slayer experience. If a player has been assigned to kill [[crawling hand]]s, then they can kill level 8 or level 12 [[Crawling hand]]s, as well as [[Skeletal Hand]]s or [[Zombie hand]]s. If a player is assigned a Troll, they may attack [[Mountain troll]]s, [[Troll general]]s, or [[Ice troll]]s. Since the amount of experience received is based on the monster's hitpoints, there may be an advantage to selecting the higher level creature as a target. The [[Chaos Tunnels]] contains many slayer targets, and also contains [[Bork]], who gives 5,000 experience for the first time it is killed, and 250 slayer experience every time he is killed afterwards, for a maximum of once per day. Also, after the player finishes [[In Pyre Need]], you can slay the [[Phoenix]] for 5,000 experience for the first time it is killed, and 500 experience for each time after that (once per day). {{Skill minimum rank|Slayer}}
-
-== Introduction ==
-
-Slayer is a unique skill in terms of having to go around the world to see special people, known as Slayer Masters, and needing to kill a lot of more off-beat monsters. Some monsters require special equipment, such as [[earmuffs]] for [[Banshee]]s. The idea is that, for a normally equipped player, the monster has a special ability that stops said player from being able to attack and/or kill it normally.
-[[Image:Abyssal_Demon_Ani.gif|frame|right|An [[Abyssal demon]].]]
-[[Image:Runescape weapons specialattacks abyssalwhip-energydrain.gif|frame|right|An [[Abyssal whip]] in action obtained from an Abyssal Demon.]]
-A lot of money can be earned through Slayer as there is a wide variety of unique things that are dropped by slayer monsters, such as Armoured Boots, [[Abyssal whip]]s, [[Dark Bow]]s, and white/gold and black/red [[Mystic robes]], as well as dropping better non-unique items and larger numbers of coins or clue scrolls than most non-slayer monsters per combat level.
-
-There are currently 6 slayer masters located around ''RuneScape''. They give players Slayer assignments to increase their slayer level, varying from level 1 [[spiders]] to level 304 [[mithril dragon]]s. The monsters assigned are not necessarily slayer-specific monsters; [[:Category:Slayer Monsters|Slayer monsters]] or normal monsters may be assigned to the player. Players only get experience from doing their assignment. 
-
-All slayer masters sell the same slayer equipment, which is necessary to kill certain slayer monster(s). When a player gets their task, they can ask the master for advice on killing the assigned monsters. They will inform the player if any special equipment is required. If there is no equipment necessary, they will give the player some other tips such as weaknesses in defence, and/or the location of the monster. 
-
-All slayer masters sell [[enchanted gem]]s. Once a player starts training (this involves some begging from their chosen master), the player is given one for free. Afterwards, players can buy them for 1 coin each. These allow players to contact their slayer master, ask for tips, ask who the master is and where they are located, and, most importantly, see how many monsters are left to kill.  The gems cannot be used to get a new assignment. For that the player must see a master in person. An alternative to the gem is a [[Slayer ring]], which functions in the same way as the enchanted gem, but can also tell [[Slayer reward point]]s, or a worn [[Combat bracelet]], which will update the player every 10 kills.
-
-Players who have unlocked the [[Lunar Spells]] can also use the spell [[NPC Contact]] in order to receive a new assignment from a slayer master of their choosing. The slayer gems automatically put the player in contact with the slayer master who will be best for training him/her (this may not be the one who gave the player the previous assignment). 
-
-Another popular method other than utilizing the NPC Contact spell, is using the [[Karamja gloves 3]] from the [[Karamja Diary]]. This allows very quick access to Duradel, the Shilo Village slayer master. You must have a number of skill requirements to do the diary, including 100 combat level and 50 slayer to complete get tasks from Duradel. 
-
-The masters vary in the level of difficulty of their assignments. If a player receives an assignment they do not wish to do, Turael in Burthorpe may consider giving players an easier assignment if they talk to him. However, this only works if the assignment is something that he doesn't assign. For example, if [[Duradel]] assigns a player [[Desert Lizards]], then the Burthorpe slayer master cannot change their task, as he assigns Desert Lizards as well. However, if the number given is far greater than Turael would normally give, it is possible to change the player's task. For example, if [[Duradel]] assigns 140+ [[Kalphite]], then Turael '''will''' change this for another mission (or a lower amount of Kalphite, randomly). However it is not advised to do so because players will lose their streak of slayer points. Under normal circumstances, players would use their points to change their task if they didn't like it. All slayer masters can assign the same types of monsters as the masters below them. However, as their difficulty increases, there is a substantially higher chance of getting a more difficult monster. The masters are shown on the [[map]] with a yellow skull [[Image:Slayer master icon.png]] [[icon]].
-
-[[Summoning|Summoning familiars]] that fight for you in [[Multi-combat area|Multi-combat areas]] do not interfere with your slayer tasks. The familiars will attack monsters that you attack and can damage them, but the monster's death counts towards your slayer assignment even if the familiar delivered the "final blow". Using a familiar also confers an advantage in that the monster will occasionally divert its attention from you to attack the familiar instead. This can increase your "staying time". If the familiar, however, is relatively weak in relation to the target monsters, the familiar can be killed, which can be a nuisance if you are counting on its abilities.
-
-Using [[Poison]] in slayer tasks is a bit problematic. If the final blow that kills a monster comes from poison, you are not credited with the kill for your slayer task. (Presumably this is to prevent players from poisoning a monster, then hiding in a [[Safe spot]] and letting the poison do all the work.) If the monster is poisoned but you (or your familiar) delivers the final blow, the kill is credited to you. Some players always avoid using poison when on slayer tasks. Others are willing to use poison against monsters they find challenging, on the theory that poison still speeds completing the task even though an occasional kill is not counted.
-(This seems to have changed after the Smoking Kills slayer update; combative death by poison should still count towards your task.)
-
-==Slayer Masters==
-{{Main|Slayer Master}}
-A handful of slayer masters dot the map; each master gives assignments oriented towards a general range of combat levels.
-
-{{spoiler}}
-During the quest [[While Guthix Sleeps]], Turael and Duradel are killed by [[Lucien]]. Because of that two new slayer masters appear as substitutes, [[Spria]] and [[Lapalok]] respectively.
-Between the recruiting and return of Mazchna, there is also another slayer master to replace Mazchna.
-''End of spoilers.''
-
-Currently, there are six Slayer Masters scattered around RuneScape.
-
-
+== Masters ==
 {| class="wikitable"
+! Master !! Where !! Needs !! Kills a task !! Points a task !! Every 10th !! Every 50th
 |-
-!Master!!Levels Required!!Quests Required||Map
+| [[Turael]] || Burthorpe || Combat 3 || {{World|task_size|15}} to {{World|task_size|50}} || {{World|master_points|0}} || {{World|master_points|0|1}} || {{World|master_points|0|2}}
 |-
-|[[Turael]] / [[Spria]]||3 Combat||None||[[Image:Slayer_Turael.png]]
+| [[Mazchna]] || Canifis || Combat 20 || {{World|task_size|40}} to {{World|task_size|70}} || {{World|master_points|1}} || {{World|master_points|1|1}} || {{World|master_points|1|2}}
 |-
-|[[Mazchna]]||20 Combat||[[Priest in Peril]]||[[Image:Slayer_Mazchna.png]]
+| [[Vannaka]] || Edgeville Dungeon || Combat 40 || {{World|task_size|60}} to {{World|task_size|120}} || {{World|master_points|2}} || {{World|master_points|2|1}} || {{World|master_points|2|2}}
 |-
-|[[Vannaka]]||40 Combat||None||[[Image:Slayer_Vannaka.png]]
+| [[Chaeldar]] || Zanaris || Combat 70, [[Lost City]] || {{World|task_size|110}} to {{World|task_size|170}} || {{World|master_points|3}} || {{World|master_points|3|1}} || {{World|master_points|3|2}}
 |-
-|[[Chaeldar]]||70 Combat||[[Lost City]]||[[Image:Slayer_Chaeldar.png]]
+| [[Sumona]] || Pollnivneach || Combat 85 and 35 Slayer, [[Smoking Kills]] || {{World|task_size|120}} to {{World|task_size|185}} || {{World|master_points|4}} || {{World|master_points|4|1}} || {{World|master_points|4|2}}
 |-
-|[[Sumona]]||85 Combat; 35 Slayer||[[Smoking Kills]]||[[Image:Slayer_Sumona.png]]
-|-
-|[[Duradel]] / [[Disciple of the Devourer|Lapalok]]||100 combat; 50 Slayer||[[Shilo Village]]||[[Image:Slayer_Duradel.png]]
+| [[Duradel]] || Shilo Village, upstairs in the fishing shop || Combat 100 and 50 Slayer, [[Shilo Village]] || {{World|task_size|130}} to {{World|task_size|200}} || {{World|master_points|5}} || {{World|master_points|5|1}} || {{World|master_points|5|2}}
 |}
+⟦when quests_complete⟧⟦else⟧'''Until you finish [[Smoking Kills]] every task pays half.''' ⟦end⟧Where Turael pays 0, your first four tasks pay nothing either. The 10th and 50th are counted in tasks finished in a row; cancelling doesn't break the row. You can hold 64,000 points.
 
-*Additionally, those who have completed [[Lunar Diplomacy]] can use the spell [[NPC Contact]] (67 Magic required), which allows players to instantly contact any slayer master and request a new assignment, assuming they have the prerequisite combat level to use that master.
-
-==Slayer equipment==
-All slayer masters operate a Slayer Equipment shop, selling various tools and weapons for use against certain monsters they assign. All slayer masters offer the same shop, at the same prices.
-[[Image:Slayer equipment.PNG|center|The Slayer Equipment shop inferface.]]
+== What the monsters need ==
+Some monsters can't be fought without the right thing worn or carried. Every master sells these.
 {| class="wikitable"
-|+ '''Slayer equipment'''
+! Item !! For
 |-
-!Level to Wield/Use || Image || Item || Cost From Slayer Equipment Shop/<br>Other Method of Obtaining || Use
+| [[Earmuffs]] || Banshees
 |-
-| 1 || [[Image:Enchanted gem.PNG|An Enchanted gem.]] || [[Enchanted gem]] || First one free, 1 coin otherwise || Contacting Slayer masters.
+| [[Nose peg]] || Aberrant spectres
 |-
-| 1 || || [[Hexcrest]] || Dropped by jungle [[strykewyrms]] || +15% Magic damage on task; part of the [[full slayer helmet]] (needs 20 Magic, 10 Defence).
+| [[Face mask]] || Dust devils, and the Smoke Dungeon
 |-
-| 1 || || [[Focus sight]] || Dropped by desert [[strykewyrms]] || +15% Ranged accuracy and damage on task; part of the [[full slayer helmet]] (needs 20 Ranged, 10 Defence).
+| [[Mirror shield]] || Cockatrices and basilisks
 |-
-| 1 || || [[Full slayer helmet]] || A [[slayer helmet]], hexcrest and focus sight joined || The three parts' bonuses together on task.
+| [[Witchwood icon]] || Cave horrors
 |-
-| 1 || [[Image:Black mask.PNG|A Black mask.]] || [[Black mask]] || Rare drop from [[Cave horror]]s || Gives a +15% [[Attack]] and [[Strength]] boost against the players Slayer assignment. Requires  10 Defence, 20 Strength, and 40 Attack to wield.
+| [[Spiny helmet]] || Wall beasts
 |-
-| 10<sup>(1)</sup> || [[Image:Fmask.png|A Facemask.]] || [[Facemask]] || 200 coins || Protecting against the environment within the [[Desert Slayer Dungeon]] and the [[Smokey Well]], and against [[Dust devil]]s' attacks.
+| [[Slayer gloves]] || Fever spiders
 |-
-| 15 || [[Image:Earmuffs.gif|A pair of Earmuffs.]] || [[Earmuffs]] || 200 coins || Protect against [[Banshee]]s.
+| [[Insulated boots]] || Killerwatts
 |-
-| 20<sup>(2)</sup> || [[Image:Bag of salt1.PNG|A Bag of salt.]] || [[Bag of salt]] || 10 coins each || Finishing off [[Rock slug]]s (one per slug).
+| [[Leaf-bladed spear]], [[broad arrow]]s or [[Magic Dart]] || Turoths and kurasks
 |-
-| 22<sup>(2)</sup> || [[Image:Ice cooler.png|An Ice cooler.]] || [[Ice cooler]] || 1 coin each || Finishing off [[Desert lizard]]s (one per lizard).
+| [[Rock hammer]] || Gargoyles, to finish them
 |-
-| 25 || [[Image:Mirrorshield.png|A Mirror shield.]] || [[Mirror shield]] || 5000 coins ||Protecting against [[Basilisk]]s and [[Cockatrice]].
+| [[Bag of salt]] || Rockslugs, to finish them
 |-
-| 32<sup>(2)</sup> || [[Image:Fishingexplosive.gif|A Fishing explosive.]] || [[Fishing explosive]] || 60 coins || Luring [[Mogre]]s.
+| [[Ice cooler]] || Desert lizards, to finish them
 |-
-| 33 || [[Image:Unlit bug lantern.PNG|An Unlit bug lantern.]] || [[Unlit bug lantern]] || 130 coins ||Harming [[Harpie bug swarm]]s (equipped in shield slot, must be lit to work).
+| [[Fungicide spray]] || Zygomites, to finish them
 |-
-| 35 || [[Image:Spinyhelmet.gif|A Spiney helmet.]] || [[Spiny helmet]] || 650 coins || Protecting against [[Wall beast]]s (requires 5 defence to wield).
+| [[Slayer bell]] || Molanisks, to bring them off the wall
 |-
-| 35<sup>(1)</sup> || [[Image:Witchwood icon.png|A Witchwood icon.]] || [[Witchwood icon]] || 900 coins || Protecting against [[Cave horror]]s.
+| [[Fishing explosive]] || Mogres, to bring them up
 |-
-| 35<sup>(3)</sup> || [[Image:Slayer helmet.gif|A Slayer helmet.]] || [[Slayer helmet]] || Free, after purchasing the ability to make it for 400 [[Slayer reward point]]s. || Provides the protection of a Spiny helmet, a Facemask, Earmuffs, a Nosepeg, the +15% attack and strength boost of an uncharged Black mask, with defence bonuses similar to that of a [[Rune full helm]]. It is crafted from a Spiny helmet, a Facemask, Earmuffs, a Nosepeg, and an uncharged Black mask, with 55 [[Crafting]].
-|-
-| 35<sup>(3)</sup> || [[Image:Slayer ring.png|A Slayer ring.]] || [[Slayer ring]] || 75 Slayer reward points for one, 300 Slayer reward points for the ability to make them || Gives the functions of an Enchanted gem, but also tells current Slayer reward points, and provides teleports to the [[Slayer Tower]], the [[Fremennik Slayer Dungeon]], the [[Desert Slayer Dungeon]] and [[Lair of Tarn Razorlor (dungeon)|The Lair of Tarn Razorlor]] (providing [[The Lair of Tarn Razorlor|the miniquest]] has been completed). Has 8 charges, one charge is used up per teleport.Crafting a ring requires level 75 crafting, an Enchanted gem (which can be purchased for one coin from a slayer master), a Gold bar, and a Ring mould.
-|-
-| 37 || [[Image:Insulated boots.png|A pair of Insulated boots.]] || [[Insulated boots]] || 200 coins || Protecting against [[Killerwatt]]s.
-|-
-| 39 || [[Image:Slayer bell.png|A Slayer bell.]] || [[Slayer bell]] || 150 coins || Luring [[Molanisk]]s.
-|-
-| 42 || [[Image:Slayer gloves.png|A pair of Slayer gloves.]] || [[Slayer gloves]] || 200 coins || Protecting against [[Fever spider]]s.
-|-
-| 55 || [[Image:Leaf-Bladed Spear.gif|A Leaf-bladed spear.]] || [[Leaf-bladed spear]] || 31,000 coins || Killing [[Turoth]]s and [[Kurask]]s.
-|-
-| 55 || [[Image:Leaf bladed sword.gif|A Leaf-bladed sword.]] || [[Leaf-bladed sword]] || Received as a drop from Turoths and Kurasks || Killing [[Turoth]]s and [[Kurask]]s.
-|-
-| 55 || [[Image:Broad arrows.png|Some Broad arrows.]] || [[Broad arrows]] || 60 coins each, 250 for 35 Slayer reward points || Killing [[Turoth]]s and [[Kurask]]s.
-|-
-| 55 || [[Image:Broad-tipped bolts.png|Some Broad-tipped bolts.]] || [[Broad-tipped bolts]] || 250 for 35 Slayer reward points || Killing [[Turoth]]s and [[Kurask]]s.
-|-
-| 55 || [[Image:Broad arrow heads.png|Some Broad arrow heads.]] || [[Broad arrow heads]] || 50 coins each || Fletching Broad arrows, after purchasing the ability to do so, with 52 [[Fletching]].
-|-
-| 55 || [[Image:Unfinished broad bolts.png|Some Unfinished broad bolts.]] ||[[Unfinished broad bolts]] || 50 coins each || Fletching Broad-tipped bolts, after purchasing the ability to do so, with 55 Fletching.
-|-
-| 55 || [[Image:Slayerstaff.gif|A Slayer's staff.]] || [[Slayer's staff]] || 21,000 coins || Allowing the use of the [[Magic Dart]] spell to kill Turoths and Kurasks.
-|-
-| 57 || [[Image:Fungicide spray.png|A Fungicide spray.]] || [[Fungicide spray]] || 300 coins || Finishing off [[Mutated Zygomite]]s (10 per refill).
-|-
-| 57<sup>(2)</sup> || [[Image:Fungicide (refill).png|A refill for a Fungicide spray.]] || [[Fungicide (refill)]] || 10 coins each || Refilling Fungicide spray.
-|-
-| 60 || [[Image:Nose_peg.png‎|A Nose peg.]] || [[Nose peg]] || 200 coins || Protecting against [[Aberrant spectre]]s.
-|-
-| 75<sup>(2)</sup> || [[Image:Rockhammer.gif|A Rock hammer.]] || [[Rock hammer]] || 500 coins || Killing [[Gargoyle]]s (this item is not equippable).
-|-
-!colspan=5 | Quest items
-|-
-| 32 || [[Image:Super Fishing Explosive.PNG|A Super fishing explosive.]] || [[Super Fishing Explosive]] || Made by [[Herblore]] (After [[Kennith's Concerns]]) || Luring Mogres and deal them 15 damage. 
-|-
-| 56 || [[Image:Crystal chime.PNG|A Crystal chime.]] || [[Crystal chime]] || Obtained during Path of Glouphrie || Weakening [[Warped tortoise]]s and [[Warped terrorbird]]s.
+| [[Bug lantern]] || Harpie bug swarms, lit
 |}
+The [[Slayer helmet]] is the earmuffs, nose peg, face mask and spiny helmet in one.
 
-''1. Although the Facemask requires level 10 Slayer to wield, the player cannot hurt Dust Devils until level 65 Slayer. Similarly, the Witchwood icon can be wielded at level 35 slayer, but players cannot harm Cave horrors until level 58 slayer.''
-
-''2. These items do not have a Slayer level requirement, but are only useful at these levels, as that is the level their respective monsters require.''
-
-''3. The Slayer helmet and Slayer ring does not have a required Slayer level, however, to purchase the rings, or gain the ability to make the helmet or rings, the player needs complete [[Smoking Kills]], which requires level 35 Slayer.''
-
-==Slayer monsters==
-Some monsters can ONLY be killed once players have reached a certain level in Slayer. Not all of them require special equipment.
+== Every task ==
+"XP a kill" is on this world. "Combat" is the level the master wants you to have.
+=== Slayer 1 ===
 {| class="wikitable"
-|+ '''Different Slayer Monsters:'''
+! Slayer !! Task !! Combat !! XP a kill !! Masters !! Bring
 |-
-!Slayer Level!!Image!!Monster Name!!Combat Level(s)!!HP/Slayer Exp!!Slayer Equipment!!Valuable/Unique Drops!!Location	
+| 1 || [[Bird|Birds]] || 1 || {{XP here|3|Slayer}} to {{XP here|10|Slayer}} || Turael || —
 |-
-|5||{{ctr}}|[[Image:Crawling_hand_icon.PNG]]||[[Crawling Hand]]||8/12||16/19||None||[[Crawling hand (item)|Crawling hand corpse]], Coloured gloves, [[Dragon Spear]]||Canifis [[Slayer Tower]]
+| 1 || [[Goblin|Goblins]] || 1 || {{XP here|5|Slayer}} to {{XP here|20|Slayer}} || Turael || —
 |-
-|7||{{ctr}}|[[Image:Cave_bug_icon.PNG]]||[[Cave Bug]]||6/96||5||None||None (excellent [[herblore]] drops though)||[[Lumbridge Swamp Caves]]
+| 1 || [[Monkey|Monkeys]] || 1 || {{XP here|6|Slayer}} to {{XP here|12|Slayer}} || Turael || —
 |-
-|10||{{ctr}}|[[Image:Cave_crawler_icon.PNG]]||[[Cave Crawler]]||23||22||None||[[Bronze boots]]||[[Fremennik Slayer Dungeon]]
+| 1 || [[Red dragon|Red dragons]] || 1 || {{XP here|140|Slayer}} || Sumona || [[Anti-dragon shield]]. Unlock Seeing red first
 |-
-|15||{{ctr}}|[[Image:Banshee_icon.PNG]]||[[Banshee]]||23/90||22||[[Earmuffs]]||Black/red [[Mystic gloves]] (also drops 13 noted pure rune essence occasionally as well as many higher level [[herbs]])||Canifis [[Slayer Tower]] and [[Desert Slayer Dungeon]]
+| 1 || [[Spider|Spiders]] || 1 || {{XP here|2|Slayer}} to {{XP here|22|Slayer}} || Turael || —
 |-
-|17||{{ctr}}|[[Image:Cave_slime_icon.PNG]]||[[Cave Slime]]||23||25||None||[[Iron boots]]||[[Lumbridge Swamp Caves]]
+| 1 || [[Bat|Bats]] || 5 || {{XP here|8|Slayer}} || Turael, Mazchna || —
 |-
-|20||{{ctr}}|[[Image:Rockslug_icon.PNG]]||[[Rockslug]]||29||27||[[Bag of salt]]||White/gold [[Mystic gloves]] (rare)||[[Fremennik Slayer Dungeon]] and [[Lumbridge Swamp Caves]]
+| 1 || [[Cow|Cows]] || 5 || {{XP here|8|Slayer}} || Turael || —
 |-
-|22||{{ctr}}|[[Image:Desert_lizard_icon.PNG]]||[[Desert Lizards]]||12/24/42||15/25/40||[[Ice cooler]]||White/gold [[Mystic boots]]||South of the [[Uzer]] and east across the river from [[Pollnivneach]]
+| 1 || [[Dwarf|Dwarves]] || 6 || {{XP here|10|Slayer}} to {{XP here|45|Slayer}} || Turael || —
 |-
-|25||{{ctr}}|[[Image:Cockatrice_icon.PNG]]||[[Cockatrice]]||37||37||[[Mirror shield]]||White/gold [[Mystic boots]], [[Cockatrice head]], [[Iron boots]]||[[Fremennik Slayer Dungeon]]
+| 1 || [[Minotaur|Minotaurs]] || 7 || {{XP here|10|Slayer}} to {{XP here|22|Slayer}} || Turael || —
 |-
-|30||{{ctr}}|[[Image:Pyrefiend_icon.PNG]]||[[Pyrefiend]]||43||45||None||[[Steel boots]]||[[Fremennik Slayer Dungeon]]
+| 1 || [[Scorpion|Scorpions]] || 7 || {{XP here|10|Slayer}} to {{XP here|55|Slayer}} || Turael || —
 |-
-|31||{{ctr}}|[[Image:Crawling_hand_icon.PNG]]||[[Skeletal Hand]]<sup>(1)</sup>||80||100||None||[[Crawling hand (item)|Crawling hand corpse]], Bracelets (both enchanted and unenchanted), ||[[Meiyerditch Dungeon]]
+| 1 || [[Zombie|Zombies]] || 10 || {{XP here|18|Slayer}} to {{XP here|92|Slayer}} || Turael, Mazchna || —
 |-
-|31||{{ctr}}|[[Image:Crawling_hand_icon.PNG]]||[[Zombie hand]]<sup>(1)</sup>||90||100||None||[[Crawling hand (item)|Crawling hand corpse]], Bracelets (both enchanted and unenchanted), [[Dragonstone bracelet]] ||[[Meiyerditch Dungeon]]
+| 1 || [[Bear|Bears]] || 13 || {{XP here|10|Slayer}} to {{XP here|35|Slayer}} || Turael, Mazchna || —
 |-
-|32||{{ctr}}|[[Image:Mogre_icon.PNG]]||[[Mogre]]||60||48||[[Super Fishing Explosive|Super]]/[[Fishing Explosive]]||[[Mudskipper flippers]]/[[Mudskipper hat|hat]]||[[Mudskipper Point]]
+| 1 || [[Ghost|Ghosts]] || 13 || {{XP here|10|Slayer}} to {{XP here|36|Slayer}} || Turael, Mazchna || —
 |-
-|33||{{ctr}}|[[Image:Harpie_bug_swarm_icon.PNG]]||[[Harpie Bug Swarm]]||46||25||[[Unlit bug lantern|Lit bug lantern]]||[[Shield left half]] (very rare)||Northern most beach of [[Karamja]]
+| 1 || [[Wild dog|Dogs]] || 15 || {{XP here|62|Slayer}} || Turael, Mazchna || —
 |-
-|35||{{ctr}}|[[Image:Wall_beast_icon.PNG]]||[[Wall Beast]]||49||105||[[Spiny helmet]]||White/gold [[Mystic hat]]||[[Lumbridge Swamp Caves]]
+| 1 || [[Flesh crawler|Flesh crawlers]] || 15 || {{XP here|25|Slayer}} || Mazchna || —
 |-
-|37||{{ctr}}|[[Image:Killerwatt_icon.PNG]]||[[Killerwatt]]||55||51||[[Insulated boots]]||[[Shield left half]] (very rare)||[[Interdimensional rift]]
+| 1 || [[Kalphite|Kalphites]] || 15 || {{XP here|40|Slayer}} to {{XP here|170|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar, Sumona, Duradel || —
 |-
-|39||{{ctr}}|[[Image:Molanisk_icon.PNG]]||[[Molanisk]]||51||52||[[Slayer bell]]||[[Mole claws]]||[[Dorgesh-Kaan South Dungeon]]
+| 1 || [[Skeleton|Skeletons]] || 15 || {{XP here|10|Slayer}} to {{XP here|140|Slayer}} || Turael, Mazchna || —
 |-
-|40||{{ctr}}|[[Image:Basilisk_icon.PNG]]||[[Basilisk]]||61||75||[[Mirror shield]]||White/gold [[Mystic hat]], [[Basilisk head]]||[[Fremennik Slayer Dungeon]] and [[Desert Slayer Dungeon]]
+| 1 || [[Hobgoblin|Hobgoblins]] || 20 || {{XP here|29|Slayer}} to {{XP here|52|Slayer}} || Mazchna || —
 |-
-|40||{{ctr}}|[[Image:Terror_dog_icon.PNG]]||[[Terror Dog]]||100/110||85/89||None||[[Granite helmet]]||[[Tarn's Lair]]
+| 1 || [[Icefiend|Icefiends]] || 20 || {{XP here|15|Slayer}} to {{XP here|171|Slayer}} || Turael || —
 |-
-|42||{{ctr}}|[[Image:Fever_spider_icon.PNG]]||[[Fever Spider]]||49||40||[[Slayer gloves]]||[[Kwuarm]] very commonly||[[Braindeath Island]], in the basement of the Pirates' Brewery
+| 1 || [[Wolf|Wolves]] || 20 || {{XP here|10|Slayer}} to {{XP here|157|Slayer}} || Turael, Mazchna || —
 |-
-|45||{{ctr}}|[[Image:Infernal_mage_icon.PNG]]||[[Infernal Mage]]||68||60||None||Black/red [[Mystic boots]], Black/red [[Mystic hat]]||Canifis [[Slayer Tower]], [[Chaos tunnels]]
+| 1 || [[Ghoul|Ghouls]] || 25 || {{XP here|50|Slayer}} || Mazchna, Vannaka || —
 |-
-|47||{{ctr}}|[[Image:Brine_rat_icon.PNG]]||[[Brine rat]]||70||50||None||[[Brine sabre]]||[[Brine Rat Cavern]]
+| 1 || [[Hill giant|Hill giants]] || 25 || {{XP here|35|Slayer}} || Mazchna, Vannaka || —
 |-
-|50||{{ctr}}|[[Image:Bloodveld_icon.PNG]]||[[Bloodveld]]||76||120||None||[[Black boots]]||Canifis [[Slayer Tower]]
+| 1 || [[Loar Shade|Shades]] || 30 || {{XP here|38|Slayer}} || Mazchna, Vannaka || —
 |-
-|50||{{ctr}}|[[Image:Bloodveld_icon.PNG]]||[[Mutated Bloodveld]]||120/146||178/198||None||[[Black boots]]||[[Meiyerditch Dungeon]]
+| 1 || [[Catablepon|Catablepons]] || 35 || {{XP here|50|Slayer}} to {{XP here|70|Slayer}} || Mazchna || —
 |-
-|51|| || [[Phoenix]]||235||235||None||[[Phoenix Quills]]||[[Phoenix Lair]]
-|-[
-|52||{{ctr}}|[[Image:Jelly_icon.PNG]]||[[Jelly]]||78||75||None||[[Mithril boots]], [[Rune full helm]], [[Shield Left Half]] (rare), Good monster to obtain level 3 [[Clue Scroll]]s from||[[Fremennik Slayer Dungeon]], [[Chaos tunnels]]
+| 1 || [[Earth warrior|Earth warriors]] || 35 || {{XP here|54|Slayer}} || Mazchna, Vannaka || —
 |-
-|55||{{ctr}}|[[Image:Turoth_icon.PNG]]||[[Turoth]]||83/85/87/89||76/77/79/81||[[Leaf-bladed spear]]/[[Leaf-bladed sword]]/[[Broad arrows]]/[[Broad-tipped bolts]]/[[Magic Dart]] (hence [[Slayer staff]])||White/gold [[Mystic robe bottom]]||[[Fremennik Slayer Dungeon]], [[Chaos tunnels]], [[Desert Slayer Dungeon]]
+| 1 || [[Vampire|Vampyres]] || 35 || {{XP here|50|Slayer}} to {{XP here|60|Slayer}} || Mazchna, Vannaka || Unlock Actual vampyre slayer first
 |-
-|56||{{ctr}}|[[Image:Warped_terrorbird_icon.PNG]]||[[Warped terrorbird]]||81/143 ||150/200 ||[[Crystal chime]] ||Rune Kiteshield ||[[Poison Waste Slayer Dungeon]]
+| 1 || [[Ankou|Ankous]] || 40 || {{XP here|60|Slayer}} to {{XP here|66|Slayer}} || Vannaka || —
 |-
-|56||{{ctr}}|[[Image:Warped_tortoise_icon.PNG]]||[[Warped tortoise]]||96 ||87||[[Crystal chime]] ||Rune Pickaxe, Rune warhammer ||[[Poison Waste Slayer Dungeon]]
+| 1 || [[Moss giant|Moss giants]] || 40 || {{XP here|60|Slayer}} to {{XP here|120|Slayer}} || Vannaka || —
 |-
-|57||{{ctr}}|[[Image:Mutated_zygomite_icon.PNG]]||[[Mutated Zygomite]]||74/86||65/75||[[Fungicide spray]]||[[Nature talisman]]||[[Zanaris]]
+| 1 || [[Ogre|Ogres]] || 40 || {{XP here|60|Slayer}} || Vannaka || —
 |-
-|58||{{ctr}}|[[Image:Cave_horror_icon.PNG]]||[[Cave Horror]]||80||55||[[Witchwood icon]]||[[Black mask]]-Semi rare||[[Mos Le'Harmless Caves]]
+| 1 || [[Otherworldly being|Otherworldly beings]] || 40 || {{XP here|66|Slayer}} || Vannaka || —
 |-
-|59||{{ctr}}|[[Image:Wild_jade_vine_icon.PNG]]||[[Wild jade vine]]||167||250/2,500||Any woodcutting [[axe]] plus [[secateurs]] ||Jade vine seed, 2,500 slayer experience, 202 [[Woodcutting]] experience||Farming patch, Lord Handelmort's Mansion, [[East Ardougne]]
+| 1 || [[Ice warrior|Ice warriors]] || 45 || {{XP here|59|Slayer}} || Mazchna, Vannaka || —
 |-
-|60||{{ctr}}|[[Image:Aberrant_spectre_icon.PNG]]||[[Aberrant Spectre]]||96||90||[[Nosepeg]]||Black/red [[Mystic robe bottom]], [[Lava battlestaff]], [[Rune Full Helm]], very common [[herb]]s, [[seeds]]||Canifis [[Slayer Tower]]
+| 1 || [[Crocodile|Crocodiles]] || 50 || {{XP here|63|Slayer}} to {{XP here|72|Slayer}} || Vannaka, Chaeldar || —
 |-
-|63||{{ctr}}|[[Image:Spiritual_ranger_icon.PNG]]||[[Spiritual ranger]]||112+||Varies with different gods||None||Various Arrows||[[God Wars Dungeon]]
+| 1 || [[Ice giant|Ice giants]] || 50 || {{XP here|70|Slayer}} || Vannaka || —
 |-
-|65||{{ctr}}|[[Image:Dust_devil_icon.PNG]]||[[Dust Devil]]||93||105||[[Facemask]]||[[Dragon chainbody]] (very rare)||[[Smoke Dungeon]] west of [[Pollnivneach]], [[Chaos tunnels]]
+| 1 || [[Green dragon|Green dragons]] || 52 || {{XP here|75|Slayer}} || Vannaka || [[Anti-dragon shield]]
 |-
-|68||{{ctr}}|[[Image:Spiritual_warrior_icon.PNG]]||[[Spiritual warrior]]||115+||Varies with different gods||None||Various armour from Steel to Rune and level 3 Clue scrolls||[[God Wars Dungeon]]
+| 1 || [[Lesser demon|Lesser demons]] || 60 || {{XP here|79|Slayer}} || Vannaka, Chaeldar || —
 |-
-|70||{{ctr}}|[[Image:Kurask_icon.PNG]]||[[Kurask]]||106||97||[[Leaf-bladed spear]]/[[Leaf-bladed sword]]/[[Broad arrows]]/[[Broad-tipped bolts]]/[[Magic Dart]] (hence [[Slayer staff]])||White/gold [[Mystic robe top]], [[Kurask head]]||[[Fremennik Slayer Dungeon]] and [[Desert Slayer Dungeon]]
+| 1 || [[Mithril dragon|Mithril dragons]] || 60 || {{XP here|254|Slayer}} || Duradel || [[Anti-dragon shield]]
 |-
-|72||{{ctr}}|[[Image:Skeletal_wyvern_icon.PNG]]||[[Skeletal Wyvern]]||140||210||[[Mind shield|Mind]]/[[Elemental shield]], or [[Dragonfire Shield]]||[[Granite platelegs]], [[Draconic Visage]]||[[Asgarnian Ice Caves]]
+| 1 || [[Mountain troll|Trolls]] || 60 || {{XP here|90|Slayer}} to {{XP here|120|Slayer}} || Vannaka, Chaeldar, Sumona || —
 |-
-|73||{{ctr}}|||[[Strykewyrms|Jungle strykewyrm]]||110||110||None||[[Hexcrest]]||North of [[Mobilising Armies]], in the [[Feldip Hills]]
+| 1 || [[Werewolf|Werewolves]] || 60 || {{XP here|100|Slayer}} || Vannaka || —
 |-
-|77||{{ctr}}|||[[Strykewyrms|Desert strykewyrm]]||130||120||None||[[Focus sight]]||The desert east of [[Al Kharid]]
+| 1 || [[Blue dragon|Blue dragons]] || 65 || {{XP here|105|Slayer}} || Vannaka, Chaeldar, Sumona || [[Anti-dragon shield]]
 |-
-|75||{{ctr}}|[[Image:Gargoyle_icon.PNG]]||[[Gargoyle]]||111||105||[[Rock hammer]]||Black/red [[Mystic robe top]], [[Adamant boots]], [[Granite maul]]||Canifis [[Slayer Tower]], [[Chaos tunnels]]
+| 1 || [[Fire giant|Fire giants]] || 65 || {{XP here|111|Slayer}} || Vannaka, Chaeldar, Sumona, Duradel || —
 |-
-|80||{{ctr}}|[[Image:Nechryael_icon.PNG]]||[[Nechryael]]||115||105||None||[[Rune boots]]||Canifis [[Slayer Tower]], [[Chaos tunnels]]
+| 1 || [[Jungle horror|Jungle horrors]] || 65 || {{XP here|45|Slayer}} || Vannaka, Chaeldar || Needs [[Cabin Fever]]
 |-
-|82||{{ctr}}|||[[Grifolaroo]]||180||180/184.5||None ([[neem oil]] weakens them)||[[Grifolic flake]]s, [[polypore spore]]s||[[Polypore Dungeon]]
+| 1 || [[Suqah|Suqahs]] || 65 || {{XP here|105|Slayer}} || Duradel || Needs [[Lunar Diplomacy]]
 |-
-|83||{{ctr}}|[[Image:Spiritual_mage_icon.PNG]]||[[Spiritual mage]]||120/121/123||Varies with different gods||None||[[Dragon boots]]||[[God Wars Dungeon]]
+| 1 || [[Elf warrior|Elves]] || 70 || {{XP here|10|Slayer}} to {{XP here|91|Slayer}} || Vannaka, Chaeldar, Sumona || Needs [[Regicide]]
 |-
-|85||{{ctr}}|[[Image:Abyssal_demon_icon.PNG]]||[[Abyssal Demon]]||124||150||None||[[Abyssal Whip]], [[Abyssal demon head]]||Canifis [[Slayer Tower]], [[Abyssal Area]]
+| 1 || [[Fungal mage|Fungal magi]] || 70 || {{XP here|120|Slayer}} || Chaeldar, Sumona || Magic, [[neem oil]]
 |-
-|88||{{ctr}}|||[[Grifolapine]]||200||200/205||None ([[neem oil]] weakens them)||[[Grifolic flake]]s, [[polypore spore]]s||[[Polypore Dungeon]]
+| 1 || [[Gorak|Goraks]] || 70 || {{XP here|112|Slayer}} || Duradel || Needs [[Fairytale I - Growing Pains]]
 |-
-|90||{{ctr}}|[[Image:Dark_beast_icon.PNG]]||[[Dark Beast]]||180||220/225.5||None||[[Dark Bow]], [[Death talisman]]||[[Temple of Light]]
+| 1 || [[Bronze dragon|Bronze dragons]] || 75 || {{XP here|122|Slayer}} || Chaeldar || [[Anti-dragon shield]]
 |-
-|93||{{ctr}}|||[[Strykewyrms|Ice strykewyrm]]||210||300||None (fire hurts them; [[The Tale of the Muspah]])||[[Focus sight]] and [[hexcrest]] (from the others)||A cave off the Muspah's caves, east of [[Rellekka]]
+| 1 || [[Dagannoth|Dagannoths]] || 75 || {{XP here|70|Slayer}} to {{XP here|120|Slayer}} || Vannaka, Chaeldar, Sumona, Duradel || Needs [[Horror from the Deep]]
 |-
-|95||{{ctr}}|||[[Ganodermic runt]]||140||125||None ([[neem oil]] weakens them)||[[Ganodermic flake]]s||[[Polypore Dungeon]]
+| 1 || [[Greater demon|Greater demons]] || 75 || {{XP here|87|Slayer}} to {{XP here|89|Slayer}} || Chaeldar, Sumona, Duradel || —
 |-
-|95||{{ctr}}|||[[Ganodermic beast]]||280||250/263||None ([[neem oil]] weakens them)||[[Ganodermic flake]]s, [[polypore stick]], [[rare drop table]]||[[Polypore Dungeon]]
+| 1 || [[Hellhound|Hellhounds]] || 75 || {{XP here|116|Slayer}} || Vannaka, Chaeldar, Sumona, Duradel || —
+|-
+| 1 || [[Waterfiend|Waterfiends]] || 75 || {{XP here|128|Slayer}} || Duradel || —
+|-
+| 1 || [[Black demon|Black demons]] || 80 || {{XP here|157|Slayer}} || Sumona, Duradel || —
+|-
+| 1 || [[Black dragon|Black dragons]] || 80 || {{XP here|190|Slayer}} || Duradel || [[Anti-dragon shield]]
+|-
+| 1 || [[Iron dragon|Iron dragons]] || 80 || {{XP here|165|Slayer}} || Chaeldar, Sumona, Duradel || [[Anti-dragon shield]]
+|-
+| 1 || [[Steel dragon|Steel dragons]] || 85 || {{XP here|210|Slayer}} || Duradel || [[Anti-dragon shield]]
 |}
-:1. ''Although official manual says that they need only level 5 slayer to kill, players need level 31 slayer to reach Skeletal and Zombie hands.''
-
-[[Image:Runescape weapons specialattacks darkbow-descentofdragons.gif|frame|right|A [[Dark bow]] in action obtained from a [[Dark beast]].]]
-
-== Training ==
-:''See [[Slayer Training guide]] for more info.''
-
-[[Image:Runescape controls emotes skillcape slayer.gif|frame|right|A player wearing the [[Slayer cape]], while performing its emote.]]
-
-== Temporary boosts ==
-*A [[Slayer's respite]] will boost slayer by 1.  This can be brewed using the [[cooking]] skill, at level 59.
-*A [[Slayer's respite(m)|Mature Slayer's respite]] will boost slayer by 2.  This can also be brewed using the cooking skill, at level 59.
-*A [[Wild pie]] will boost slayer by 5. This can be made at level 85 cooking.
-*A [[Black mask]] will boost both [[Attack]] and [[Strength]] by 15% while fighting monsters that have been assigned by a Slayer Master. They can be obtained by fighting [[Cave Horror]]s in a cave on [[Mos Le'Harmless]], or by buying them from other players.  When meleeing Cave Horrors, a [[Witchwood Icon]] is required. The Masks have a number of charges, represented by a number behind them from 10 to 1.  When the player still has charges, he or she will sometimes have his or her opponent's defence decreased. Each time this effect randomly takes place, the player will lose one charge.  When Black Masks lose all their charges, they have no number. There is no known way to recharge them at this time. Black masks with no charges retain their attack and strength boosts.
-*The [[Salve amulet (unenchanted)|Salve amulet]] is a reward from the [[Haunted Mine]] quest, which boosts attack and strength by 15% when fighting any undead monster, such as [[Aberrant Spectre]]s, [[Banshees]], and [[Shade]]s. The player can make it enchanted by defeating [[Tarn Razorlor]] and using the book obtained on the amulet. A [[Salve amulet (e)]] gives a 20% bonus to attack and strength. The bonuses of the amulets do not stack with the effect of a [[Black Mask]].
-
-[[Image:Runescape controls emotes skillcape slayer-untrimmed.gif|frame|right|A player wearing the untrimmed [[Slayer cape]] and demonstrating the emote.]]
-
-== Slayer reward points ==
-:''See [[Slayer reward point]] for more information.''
-
-On [[6 June]] 2008, Jagex released [[Smoking Kills]], which released many new rewards that can be bought with Slayer reward points. Slayer reward points are earned by completing 5 or more tasks in a row without having a task changed by [[Turael]], however you are allowed to cancel a task by using 30 points. Every 10th and 50th task, a special bonus is given to the player's slayer reward points, the bonuses also differ in points to each Slayer master. Duradel for example, tasks 1 to 50, players get 75 points every 5 tasks.  After 50 tasks, players get 75 points every 10th task.
-
-The rewards that can be bought with these points include Slayer experience, a [[Slayer ring]], the ability to combine all Slayer headgear into one item, the [[Slayer helmet]], and even the ability to buy monsters off a player's task list forever.
-
-Since getting good tasks worth keeping isn't guaranteed, it is suggested that players get their first four kills on the Slayer master [[Mazchna]], and then get any other kills from there on higher masters like [[Duradel]].
-
-After getting 4 or more tasks in a row, Slayer masters will hand out points when players finish their tasks. The number of points varies as the difficulty of the Slayer master increases.
-
+=== Slayer 5 to 49 ===
 {| class="wikitable"
+! Slayer !! Task !! Combat !! XP a kill !! Masters !! Bring
 |-
-!Master!!Location!!Points Given per Completed Task!!10 Task Bonus!!50 Task Bonus
+| 5 || [[Crawling hand|Crawling hands]] || 1 || {{XP here|5|Slayer}} to {{XP here|18|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar, Sumona || —
 |-
-|[[Turael]]/[[Spria]]||[[Burthorpe]] in the southeast part of town||N/A ||N/A ||N/A
+| 7 || [[Cave bug|Cave bugs]] || 1 || {{XP here|5|Slayer}} to {{XP here|93|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar || A light
 |-
-|[[Mazchna]]||Northeast [[Canifis]]|| 1 || 5 || 15
+| 10 || [[Cave crawler|Cave crawlers]] || 10 || {{XP here|23|Slayer}} to {{XP here|140|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar, Sumona || —
 |-
-|[[Vannaka]]||Northeast [[Edgeville Dungeon]]||4 || 20 || 60
+| 15 || [[Banshee|Banshees]] || 20 || {{XP here|22|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar, Sumona || [[Earmuffs]]
 |-
-|[[Chaeldar]]||Throne room in [[Zanaris]]||10 || 50 || 150
+| 17 || [[Cave slime|Cave slimes]] || 15 || {{XP here|25|Slayer}} to {{XP here|31|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar || A light
 |-
-|[[Sumona]]|| [[Magic carpet]] station in [[Pollnivneach]]||12 || 60 || 180
+| 20 || [[Rockslug|Rockslugs]] || 20 || {{XP here|30|Slayer}} || Mazchna, Vannaka, Chaeldar || [[Bag of salt]]
 |-
-|[[Duradel]]/[[Lapalok]]|| On the roof of the Fishing store in [[Shilo Village (city)|Shilo Village]]||15 || 75 || 225
+| 22 || [[Desert lizard|Desert lizards]] || 15 || {{XP here|25|Slayer}} || Turael, Mazchna, Vannaka, Chaeldar || [[Ice cooler]]s
+|-
+| 25 || [[Cockatrice|Cockatrices]] || 25 || {{XP here|10|Slayer}} to {{XP here|37|Slayer}} || Mazchna, Vannaka, Chaeldar || [[Mirror shield]]
+|-
+| 30 || [[Pyrefiend|Pyrefiends]] || 25 || {{XP here|43|Slayer}} to {{XP here|48|Slayer}} || Mazchna, Vannaka, Chaeldar || —
+|-
+| 32 || [[Mogre|Mogres]] || 1 || {{XP here|60|Slayer}} || Mazchna, Vannaka, Chaeldar || [[Fishing explosive]]s
+|-
+| 33 || [[Harpie Bug Swarm|Harpie Bug Swarms]] || 45 || {{XP here|25|Slayer}} || Vannaka, Chaeldar || Lit [[bug lantern]]
+|-
+| 37 || [[Killerwatt|Killerwatts]] || 1 || {{XP here|51|Slayer}} || Vannaka || [[Insulated boots]]. Needs [[Ernest the Chicken]]
+|-
+| 39 || [[Molanisk|Molanisks]] || 1 || {{XP here|52|Slayer}} || Vannaka, Chaeldar || [[Slayer bell]]. Needs [[Death to the Dorgeshuun]]
+|-
+| 40 || [[Terror dog|Terror dogs]] || 1 || {{XP here|82|Slayer}} to {{XP here|87|Slayer}} || Sumona || Needs [[Haunted Mine]]
+|-
+| 40 || [[Basilisk|Basilisks]] || 40 || {{XP here|75|Slayer}} || Vannaka, Chaeldar, Sumona || [[Mirror shield]]. Unlock Basilocked first
+|-
+| 42 || [[Fever spider|Fever spiders]] || 1 || {{XP here|40|Slayer}} || Vannaka, Chaeldar || [[Slayer gloves]]. Needs [[Rum Deal]]
+|-
+| 45 || [[Infernal Mage|Infernal Mages]] || 40 || {{XP here|60|Slayer}} || Vannaka, Chaeldar || —
+|-
+| 47 || [[Brine rat|Brine rats]] || 45 || {{XP here|50|Slayer}} || Vannaka, Chaeldar || Needs [[Olaf's Quest]]
+|}
+=== Slayer 50 to 99 ===
+{| class="wikitable"
+! Slayer !! Task !! Combat !! XP a kill !! Masters !! Bring
+|-
+| 50 || [[Bloodveld|Bloodvelds]] || 50 || {{XP here|120|Slayer}} || Vannaka, Chaeldar, Sumona, Duradel || —
+|-
+| 52 || [[Jelly|Jellies]] || 57 || {{XP here|75|Slayer}} to {{XP here|78|Slayer}} || Vannaka, Chaeldar || —
+|-
+| 55 || [[Turoth|Turoths]] || 60 || {{XP here|76|Slayer}} to {{XP here|81|Slayer}} || Vannaka, Chaeldar, Sumona || Leaf-bladed weapon or [[broad arrow]]s
+|-
+| 56 || [[Warped terrorbird|Warped terrorbirds]] || 1 || {{XP here|154|Slayer}} to {{XP here|308|Slayer}} || Chaeldar, Duradel || [[Crystal chime]]. Unlock Warped reality first. Needs [[The Path of Glouphrie]]
+|-
+| 56 || [[Warped tortoise|Warped tortoises]] || 1 || {{XP here|87|Slayer}} to {{XP here|148|Slayer}} || Chaeldar, Sumona || [[Crystal chime]]. Unlock Warped reality first. Needs [[The Path of Glouphrie]]
+|-
+| 57 || [[Zygomite|Mutated zygomites]] || 1 || {{XP here|65|Slayer}} to {{XP here|75|Slayer}} || Chaeldar || [[Fungicide spray]]. Needs [[Lost City]]
+|-
+| 58 || [[Cave horror|Cave horrors]] || 85 || {{XP here|55|Slayer}} || Chaeldar, Sumona || [[Witchwood icon]], and a light. Needs [[Cabin Fever]]
+|-
+| 60 || [[Aberrant spectre|Aberrant spectres]] || 65 || {{XP here|90|Slayer}} || Vannaka, Chaeldar, Sumona, Duradel || [[Nose peg]]
+|-
+| 63 || [[Spiritual ranger|Spiritual rangers]] || 60 || {{XP here|89|Slayer}} to {{XP here|130|Slayer}} || Chaeldar || Needs [[Death Plateau]]
+|-
+| 65 || [[Dust devil|Dust devils]] || 70 || {{XP here|105|Slayer}} || Vannaka, Chaeldar, Sumona, Duradel || [[Face mask]]
+|-
+| 68 || [[Spiritual warrior|Spiritual warriors]] || 60 || {{XP here|98|Slayer}} to {{XP here|131|Slayer}} || Chaeldar, Sumona || Needs [[Death Plateau]]
+|-
+| 70 || [[Kurask|Kurasks]] || 65 || {{XP here|97|Slayer}} || Vannaka, Chaeldar, Sumona || Leaf-bladed weapon or [[broad arrow]]s
+|-
+| 72 || [[Skeletal Wyvern|Skeletal Wyverns]] || 70 || {{XP here|200|Slayer}} || Duradel || [[Elemental shield|Elemental]], [[mind shield|mind]] or [[anti-dragon shield|dragonfire]] shield
+|-
+| 73 || [[Jungle strykewyrm|Jungle strykewyrms]] || 80 || {{XP here|110|Slayer}} || Chaeldar, Sumona, Duradel || —
+|-
+| 75 || [[Gargoyle|Gargoyles]] || 80 || {{XP here|105|Slayer}} || Chaeldar, Sumona, Duradel || [[Rock hammer]]
+|-
+| 77 || [[Desert strykewyrm|Desert strykewyrms]] || 85 || {{XP here|120|Slayer}} || Sumona, Duradel || —
+|-
+| 80 || [[Nechryael|Nechryaels]] || 85 || {{XP here|105|Slayer}} to {{XP here|115|Slayer}} || Chaeldar, Sumona, Duradel || —
+|-
+| 82 || [[Grifolaroo|Grifolaroos]] || 90 || {{XP here|180|Slayer}} || Duradel || Magic, [[neem oil]]
+|-
+| 83 || [[Spiritual mage|Spiritual mages]] || 60 || {{XP here|75|Slayer}} to {{XP here|106|Slayer}} || Chaeldar, Sumona, Duradel || Needs [[Death Plateau]]
+|-
+| 85 || [[Abyssal demon|Abyssal demons]] || 85 || {{XP here|150|Slayer}} || Chaeldar, Sumona, Duradel || —
+|-
+| 88 || [[Grifolapine|Grifolapines]] || 95 || {{XP here|200|Slayer}} || Duradel || Magic, [[neem oil]]
+|-
+| 90 || [[Dark beast|Dark beasts]] || 90 || {{XP here|220|Slayer}} || Sumona, Duradel || Needs [[Mourning's End Part II]]
+|-
+| 93 || [[Ice strykewyrm|Ice strykewyrms]] || 90 || {{XP here|300|Slayer}} || Duradel || [[Fire cape]], or its unlock. Needs [[The Tale of the Muspah]]
+|-
+| 95 || [[Ganodermic beast|Ganodermic creatures]] || 100 || {{XP here|250|Slayer}} || Duradel || Magic, [[neem oil]]
 |}
 
-
-After earning enough points, players will be able to buy rewards with them.
-
-{| class="wikitable sortable"
-|+ Points Rewards'''
-|-
-!class="unsortable" |Reward!!class="unsortable" |Picture!!Points Needed
-|-
-|10,000 Slayer Experience||[[Image:Slayer.gif]]|| 400
-|-
-|[[Slayer ring]]||[[Image:Slayer ring.png]] || 75
-|-
-|250 [[Magic Dart]] casts (250 [[Death rune]]s and 1000 [[Mind rune]]s)||[[Image:Mind rune detail.gif|25px]][[Image:Death rune detail.gif|25px]] || 35
-|-
-|250 [[Broad-tipped bolts]]||[[Image:Broad-tipped bolts.png]] || 35
-|-
-|250 [[Broad arrows]]||[[Image:Broad arrows.png]] || 35
-|-
-|Ability to make Broad Arrows and Broad-tipped bolts||[[Image:Fletching.gif]] || 300
-|-
-|Ability to make [[Slayer ring]]||[[Image:Crafting.gif]] || 300
-|-
-|Ability to make [[Slayer helmet]]||[[Image:Slayer helmet.gif]] || 400
-|-
-|Cancel current assignment without penalties (it is possible to get the same task again) note: this does not reset your current task count.|| — || 30
-|-
-|Remove assignment from a player's list (maximum of 4 can be removed)|| — || 100
-|-
-|}
-
-The [[Slayer helmet]] combines the stat boosting qualities of the [[Black mask]] with the protective slayer headgear [[facemask]], [[nosepeg]], [[earmuffs]], and [[Spiny helmet]], with the defence bonuses of a [[Rune full helm]]; making it the best helmet option for slayers.
-
-==Gallery==
-
-For more information see the [[Slayer Gallery|pictures]].
-
-===Summoning===
-
-With the addition of Summoning, familiars such as the Bunyip, the Void Spinner, and the Unicorn have increased the length of time that you can stay at your slayer task, healing you a set amount of health points either every 15 seconds, or on the click of a Special Summoning move. Other familiars, such as the minotaurs or other meleeing familiars can be used in multi areas to increase the experience you gain as well as the speed of your kills.
-
-Slayer is also a great way to get charms, and since the introduction of Summoning, it has become one of the ways people have utilized to get charms. Tasks like the Waterfiends rake in charms. It is currently one of the ways used the most by RuneScape players.
-
-==[[Trivia]]==
-*If two people are slaying the same monster, the experience is divided in half: one-half goes to the person who does the most damage, and the other half goes to the one who gets the last hit.
-
-*The idea of some slayer monsters having a special quality that makes them normally impervious to damage is similar to the various tricks [[Wikipedia:Hercules|Hercules]] and [[Wikipedia:Perseus|Perseus]] employed in Greek mythology.
-
-*Slayerbelle was the first player to get an untrimmed Slayer Cape, first thought an impossible feat to achieve by other players. This is because slayer normally (can differ) levels up at 1 xp per hitpoints a monster has, but the player will receive 1.33 xp per hitpoints a monster has when killed. Therefore, hitpoints will usually reach level 99 before slayer, causing the slayer cape to be trimmed. However, Slayerbelle was able to defy this normal course of levelling by using the Dwarf Multicannon, which offers Ranged exp but does not give experience to Hitpoints, and by using controlled attack modes so ensure that combat experience was as low and distributed as possible. 2 other player have since achieved the same feat of an Untrimmed Slayer Cape, those two being Anas 0 Thone and Mjjp Mom.
-
-*On 5 June 2008, many Slayer monsters had an unannounced graphical update. Players with an already assigned task on this date would receive the message "we seem to have lost your records in our recent reshuffle." from their slayer master when contacted through the slayer gem. The [[Abyssal demon]]s, [[Cave Horror]]s and the [[Dark beast]]s did not receive a graphical update. (However, the Dark Beasts had already been updated months before.)
-
-*Slayer is one of only three skills not used in [[Stealing Creation]], the others being [[Firemaking]] and [[Farming]].
-
-*Quite a few Slayer monsters can be found at [[God Wars Dungeon]], including the Spiritual Mages which requires level 83 Slayer to kill.
+== Gear that helps ==
+* '''[[Slayer helmet]]''' or '''[[black mask]]''': a sixth more accuracy and damage with melee against your task. The helmet also gives 15% with Ranged and Magic.
+* '''[[Ring of slaying]]''': teleports to the Slayer Tower, the Fremennik Slayer Dungeon and Tarn's Lair.
+* '''[[Superior slayer monster]]s''': bigger versions that pay ten times their hitpoints in experience. Buy Bigger and badder from the [[Slayer rewards]].
+* '''[[Bonecrusher]]''', '''[[Herb sack]]''' and '''[[Charm collector]]''' pick up what your kills drop.
+* '''[[Dragon slayer gloves]]''': 15% more Slayer experience from dragon tasks.
 
 == See also ==
-*[[:Category:Slayer Monsters]]
-*[[Quest experience rewards#Slayer|Quest experience rewards - Slayer]]
-*[http://runescape.wikia.com/wiki/God_Wars_Dungeon#Zamorak Zamorak followers]
-*[http://runescape.wikia.com/wiki/God_Wars_Dungeon#Saradomin Saradomin followers]
-*[http://runescape.wikia.com/wiki/God_Wars_Dungeon#Armadyl Armadyl followers]
-*[http://runescape.wikia.com/wiki/God_Wars_Dungeon#Bandos Bandos Followers]
+* [[Slayer training]]
+* [[Slayer rewards]]
+* [[Combat training]]
 
-==References==
-*RuneScape [[Game Guide]]
-**[http://www.runescape.com/kbase/viewcategory.ws?cat_id=792 Slayer]
-
-{{skills}}
-[[Category:Slayer]]
-[[Category:Bestiary]]
+[[Category:Academy pages]] [[Category:Skills]] [[Category:Slayer]]

@@ -1,0 +1,66 @@
+'''Turael''' is the first Slayer master, and the one with the easiest tasks. You need combat 3 to take tasks here.
+
+You find the master in [[Burthorpe]], east of the [[Toad and Chicken]]. The [[games necklace]] takes you to Burthorpe. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
+
+Turael swaps another master's task for one of his own at no cost, if it isn't a monster he gives himself.
+
+== Points ==
+Each task pays {{World|master_points|0}} points here, every 10th in a row {{World|master_points|0|1}} and every 50th {{World|master_points|0|2}}. ⟦when quests_complete⟧⟦else⟧They pay half until you finish [[Smoking Kills]].⟦end⟧
+
+== Tasks ==
+The chance is before any monster is left out: you are only given ones your levels and quests allow, and never one you have blocked.
+{| class="wikitable"
+! Task !! Slayer !! Kills !! Chance !! Bring
+|-
+| [[Cow|Cows]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || —
+|-
+| [[Icefiend|Icefiends]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || —
+|-
+| [[Crawling hand|Crawling hands]] || 5 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || —
+|-
+| [[Cave bug|Cave bugs]] || 7 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || A light
+|-
+| [[Cave crawler|Cave crawlers]] || 10 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || —
+|-
+| [[Banshee|Banshees]] || 15 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || [[Earmuffs]]
+|-
+| [[Cave slime|Cave slimes]] || 17 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || A light
+|-
+| [[Desert lizard|Desert lizards]] || 22 || {{World|task_size|15}} to {{World|task_size|50}} || 4.8% || [[Ice cooler]]s
+|-
+| [[Bat|Bats]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Bear|Bears]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Wild dog|Dogs]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Dwarf|Dwarves]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Ghost|Ghosts]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Goblin|Goblins]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Minotaur|Minotaurs]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Scorpion|Scorpions]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Skeleton|Skeletons]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Wolf|Wolves]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Zombie|Zombies]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 4.2% || —
+|-
+| [[Bird|Birds]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 3.6% || —
+|-
+| [[Kalphite|Kalphites]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 3.6% || —
+|-
+| [[Monkey|Monkeys]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 3.6% || —
+|-
+| [[Spider|Spiders]] || 1 || {{World|task_size|15}} to {{World|task_size|50}} || 3.6% || —
+|}
+
+== See also ==
+* [[Slayer]]
+* [[Slayer training]]
+
+[[Category:Academy pages]] [[Category:Slayer]]

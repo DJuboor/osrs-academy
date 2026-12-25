@@ -34,7 +34,7 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
               val boss: Boss? = pickBoss(settings.floor, seed)) {
     val theme = Floors.theme(settings.floor)
     val players = party.toMutableList()
-    val layout = DungeonGenerator.generate(Floors.rules(settings) { s -> party.maxOf { getStatLevel(it, s) } }, seed)
+    val layout = DungeonGenerator.generate(Floors.rules(settings) { s -> best(party, s) }, seed)
     /** The level a floor's monsters are made to: [Monsters.level] of the party's best combat level. */
     val monsterLevel = Monsters.level(party.maxOf { it.properties.currentCombatLevel }, settings)
     // a puzzle room is one of the puzzles we have (Puzzle), its guards no stronger than the floor's
@@ -592,6 +592,9 @@ class Dungeon(val settings: DungeonSettings, party: List<Player>, val seed: Long
         const val EXIT = 51156
 
         fun of(p: Player): Dungeon? = p.getAttribute(ATTR, null)
+        /** The best level in [skill] a floor asks its [party] for: the people's in a trade, so no companion's puts a door or a puzzle past them. */
+        fun best(party: List<Player>, skill: Int): Int =
+            (if (skill <= core.game.node.entity.skill.Skills.MAGIC) party else party.filter { !it.isArtificial }.ifEmpty { party }).maxOfOrNull { getStatLevel(it, skill) } ?: 1
         /** The boss of a floor [floor] made from [seed]. */
         fun pickBoss(floor: Int, seed: Long): Boss? = Floors.bosses(floor).filter { it in Monsters.BOSS_NAMES }.randomOrNull(Random(seed xor 0xb055))
 

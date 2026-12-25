@@ -78,7 +78,8 @@ object Attention {
                 out += weight to linkedMapOf("name" to (names[uid] ?: continue), "first" to (weight >= 40), "money" to reasons.maxOf { it.money }, "flag" to flag,
                     "reasons" to reasons.map { mapOf("label" to it.label, "text" to it.text, "players" to it.players) })
             }
-            c.rows("SELECT COUNT(DISTINCT uid) FROM activity WHERE hour > ?", now / HOUR - 24) { it.getInt(1) }.first()
+            // clicks are kept of hands alone, and not with that recording off; worth is noted at every login and logout
+            c.rows("SELECT COUNT(*) FROM (SELECT uid FROM activity WHERE hour > ? UNION SELECT uid FROM worth WHERE time > ?)", now / HOUR - 24, now - DAY) { it.getInt(1) }.first()
         }
         return mapOf("ok" to true, "players" to out.sortedWith(compareByDescending<Pair<Int, Map<String, Any?>>> { it.first }.thenByDescending { it.second["money"] as Long }).take(50).map { it.second },
             "count" to out.size, "played" to played, "online" to Repository.players.toList().count { it != null && it.isActive && StaffTools.person(it) },

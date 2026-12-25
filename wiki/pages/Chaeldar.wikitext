@@ -1,95 +1,112 @@
-{{Academy note|This world adds February 2010's [[Strykewyrms]] and November 2011's [[fungal mage|fungal magi]] ([[Polypore Dungeon]]; with 50 [[Magic]]) to the list below.}}
-{{Infobox non-player character 
-|name           = Chaeldar
-|image          = [[Image:Chaeldar.PNG]]
-|race           = [[Fairy]]
-|members        = Yes
-|quest          = Yes, [[Lost City]]
-|location       = [[Zanaris]]
-|shop           = [[Slayer]]
-|skillrequired  = Yes 70 Combat
-|questrequired  = Yes - [[Lost City]]
-|features       = Fairy slayer master
-|examine        = She looks dangerous!
-}}
+'''Chaeldar''' is the fourth Slayer master, a fairy. You need combat 70 and [[Lost City]] to take tasks here.
 
+You find the master in the throne room of [[Zanaris]]. Any [[fairy ring]] takes you there. Right-click for '''Assignment''', '''Trade''' (Slayer equipment) and '''Rewards''' ([[Slayer rewards]]).
 
-[[Image:C_head.png]] '''Chaeldar''' is the third most-advanced [[slayer master]] in ''[[RuneScape]]''. She is found in the throne room of [[Zanaris]], directly south of the entrance from the [[Lumbridge Swamp]]. She gives out mid to high level [[Slayer]] tasks which may only be attempted by players with a [[combat level]] of 70 or higher.  She gives 10 points per task completed, 50 for every 10th task and 150 for every 50th task.
+== Points ==
+Each task pays {{World|master_points|3}} points here, every 10th in a row {{World|master_points|3|1}} and every 50th {{World|master_points|3|2}}. ⟦when quests_complete⟧⟦else⟧They pay half until you finish [[Smoking Kills]].⟦end⟧
 
-==Fairy rings==
-The [[Fairy ring]] network is a useful method of doing Chaeldar's Slayer tasks. It has teleport spots close to the [[Slayer Tower]], the Fremennik Slayer Dungeon and other locations to be reached easily for no cost to the player - all of which contain the slayer monsters that she assigns.
-
-== Assignments ==
-{| class= "wikitable"
-! Monster !! Number Assigned !! Rarity !! XP/monster
+== Tasks ==
+The chance is before any monster is left out: you are only given ones your levels and quests allow, and never one you have blocked.
+{| class="wikitable"
+! Task !! Slayer !! Kills !! Chance !! Bring
 |-
-| [[Aberrant spectre]]s || 110 - 170 || ||90
+| [[Fire giant|Fire giants]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 3.3% || —
 |-
-| [[Banshee]]s || 110 - 170 || ||22
+| [[Iron dragon|Iron dragons]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 3.3% || [[Anti-dragon shield]]
 |-
-| [[Basilisk]]s || 110 - 170 ||Common || 75
+| [[Kurask|Kurasks]] || 70 || {{World|task_size|110}} to {{World|task_size|170}} || 3.3% || Leaf-bladed weapon or [[broad arrow]]s
 |-
-| [[Bloodveld]] || 110 - 170 || ||120
+| [[Nechryael|Nechryaels]] || 80 || {{World|task_size|110}} to {{World|task_size|170}} || 3.3% || —
 |-
-| [[Blue dragon]]s || 110 - 170 ||Common || 107.5/50
+| [[Abyssal demon|Abyssal demons]] || 85 || {{World|task_size|110}} to {{World|task_size|170}} || 3.3% || —
 |-
-| [[Brine rat]]s || 110 - 170 || ||50
+| [[Bronze dragon|Bronze dragons]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 3.0% || [[Anti-dragon shield]]
 |-
-| [[Bronze dragon]]s || 30 - 60 || ||125
+| [[Dagannoth|Dagannoths]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 3.0% || Needs [[Horror from the Deep]]
 |-
-| [[Cave crawler]]s || 110 - 170 || ||22
+| [[Kalphite|Kalphites]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 3.0% || —
 |-
-| [[Cave horror]] || 110 - 170 || ||55
+| [[Mountain troll|Trolls]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 3.0% || —
 |-
-| [[Crawling hand]]s || 110 - 170 || ||16/19
+| [[Gargoyle|Gargoyles]] || 75 || {{World|task_size|110}} to {{World|task_size|170}} || 3.0% || [[Rock hammer]]
 |-
-| [[Dagannoth]] || 110 - 170 || ||70/120
+| [[Jungle horror|Jungle horrors]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 2.7% || Needs [[Cabin Fever]]
 |-
-| [[Dust devil]]s || 110 - 170 || ||105
+| [[Jelly|Jellies]] || 52 || {{World|task_size|110}} to {{World|task_size|170}} || 2.7% || —
 |-
-| [[Elves]] || 30 - 90 || ||105/108
+| [[Turoth|Turoths]] || 55 || {{World|task_size|110}} to {{World|task_size|170}} || 2.7% || Leaf-bladed weapon or [[broad arrow]]s
 |-
-| [[Fever spider]]s || 110 - 170 || ||40
+| [[Cave horror|Cave horrors]] || 58 || {{World|task_size|110}} to {{World|task_size|170}} || 2.7% || [[Witchwood icon]], and a light. Needs [[Cabin Fever]]
 |-
-| [[Fungal mage|Fungal magi]] || 87 - 99 || ||120
+| [[Greater demon|Greater demons]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 2.5% || —
 |-
-| [[Fire giant]]s || 110 - 170 ||| common || 111 
+| [[Hellhound|Hellhounds]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 2.5% || —
 |-
-| [[Gargoyle]]s || 110 - 170 || ||105
+| [[Lesser demon|Lesser demons]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 2.5% || —
 |-
-| [[Harpie bug swarm]]s || 110 - 170 || ||25
+| [[Dust devil|Dust devils]] || 65 || {{World|task_size|110}} to {{World|task_size|170}} || 2.5% || [[Face mask]]
 |-
-| [[Infernal mage]]s || 110 - 170 || ||60
+| [[Blue dragon|Blue dragons]] || 1 || {{World|task_size|110}} to {{World|task_size|170}} || 2.2% || [[Anti-dragon shield]]
 |-
-| [[Jelly]] || 110 - 170 ||Common ||75
+| [[Elf warrior|Elves]] || 1 || {{World|task_size|60}} to {{World|task_size|90}} || 2.2% || Needs [[Regicide]]
 |-
-| [[Jungle horror]] || 110 - 170 || ||45
+| [[Bloodveld|Bloodvelds]] || 50 || {{World|task_size|110}} to {{World|task_size|170}} || 2.2% || —
 |-
-| [[Kalphite]] || 110 - 170 ||Common ||40
+| [[Aberrant spectre|Aberrant spectres]] || 60 || {{World|task_size|110}} to {{World|task_size|170}} || 2.2% || [[Nose peg]]
 |-
-| [[Strykewyrms|Jungle strykewyrm]]s || 80 - 110 || ||110
+| [[Fungal mage|Fungal magi]] || 1 || {{World|task_size|87}} to {{World|task_size|99}} || 1.9% || Magic, [[neem oil]]
 |-
-| [[Kurask]]s || 110 - 170 ||Common ||97
+| [[Basilisk|Basilisks]] || 40 || {{World|task_size|110}} to {{World|task_size|170}} || 1.9% || [[Mirror shield]]. Unlock Basilocked first
 |-
-| [[Lesser demon]]s || 110 - 170 ||Common || 89
+| [[Fever spider|Fever spiders]] || 42 || {{World|task_size|110}} to {{World|task_size|170}} || 1.9% || [[Slayer gloves]]. Needs [[Rum Deal]]
 |-
-| Mutated [[zygomite]]s || 30 - 60 || ||65/65
+| [[Infernal Mage|Infernal Mages]] || 45 || {{World|task_size|110}} to {{World|task_size|170}} || 1.9% || —
 |-
-| [[Shadow warrior]]s || 110 - 170 || ||67
+| [[Brine rat|Brine rats]] || 47 || {{World|task_size|110}} to {{World|task_size|170}} || 1.9% || Needs [[Olaf's Quest]]
 |-
-| [[Troll]]s || 110 - 170 ||Common ||90
+| [[Zygomite|Mutated zygomites]] || 57 || {{World|task_size|30}} to {{World|task_size|60}} || 1.9% || [[Fungicide spray]]. Needs [[Lost City]]
 |-
-| [[Turoth]] || 110 - 170 ||Common ||76/77/79/81
+| [[Cave slime|Cave slimes]] || 17 || {{World|task_size|110}} to {{World|task_size|170}} || 1.6% || A light
 |-
-| [[Warped terrorbird]]s || 110 - 170 || ||87|154
+| [[Cockatrice|Cockatrices]] || 25 || {{World|task_size|110}} to {{World|task_size|170}} || 1.6% || [[Mirror shield]]
 |-
-| [[Warped tortoise]]s || 110 - 170 || ||87
+| [[Pyrefiend|Pyrefiends]] || 30 || {{World|task_size|110}} to {{World|task_size|170}} || 1.6% || —
 |-
+| [[Mogre|Mogres]] || 32 || {{World|task_size|110}} to {{World|task_size|170}} || 1.6% || [[Fishing explosive]]s
+|-
+| [[Harpie Bug Swarm|Harpie Bug Swarms]] || 33 || {{World|task_size|110}} to {{World|task_size|170}} || 1.6% || Lit [[bug lantern]]
+|-
+| [[Molanisk|Molanisks]] || 39 || {{World|task_size|110}} to {{World|task_size|170}} || 1.6% || [[Slayer bell]]. Needs [[Death to the Dorgeshuun]]
+|-
+| [[Jungle strykewyrm|Jungle strykewyrms]] || 73 || {{World|task_size|80}} to {{World|task_size|110}} || 1.6% || —
+|-
+| [[Crocodile|Crocodiles]] || 1 || {{World|task_size|30}} to {{World|task_size|60}} || 1.4% || —
+|-
+| [[Crawling hand|Crawling hands]] || 5 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || —
+|-
+| [[Cave bug|Cave bugs]] || 7 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || A light
+|-
+| [[Cave crawler|Cave crawlers]] || 10 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || —
+|-
+| [[Banshee|Banshees]] || 15 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || [[Earmuffs]]
+|-
+| [[Rockslug|Rockslugs]] || 20 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || [[Bag of salt]]
+|-
+| [[Desert lizard|Desert lizards]] || 22 || {{World|task_size|30}} to {{World|task_size|60}} || 1.4% || [[Ice cooler]]s
+|-
+| [[Warped terrorbird|Warped terrorbirds]] || 56 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || [[Crystal chime]]. Unlock Warped reality first. Needs [[The Path of Glouphrie]]
+|-
+| [[Warped tortoise|Warped tortoises]] || 56 || {{World|task_size|110}} to {{World|task_size|170}} || 1.4% || [[Crystal chime]]. Unlock Warped reality first. Needs [[The Path of Glouphrie]]
+|-
+| [[Spiritual ranger|Spiritual rangers]] || 63 || {{World|task_size|110}} to {{World|task_size|170}} || 1.1% || Needs [[Death Plateau]]
+|-
+| [[Spiritual warrior|Spiritual warriors]] || 68 || {{World|task_size|110}} to {{World|task_size|170}} || 1.1% || Needs [[Death Plateau]]
+|-
+| [[Spiritual mage|Spiritual mages]] || 83 || {{World|task_size|110}} to {{World|task_size|170}} || 1.1% || Needs [[Death Plateau]]
 |}
 
-{{Slayer Master}}
+== See also ==
+* [[Slayer]]
+* [[Slayer training]]
 
-
-[[Category:Non-player characters]]
-[[Category:Slayer]]
-[[Category:NPC Contact characters]]
+[[Category:Academy pages]] [[Category:Slayer]]

@@ -48,6 +48,9 @@ val OSRS_REGIONS = listOf(
 ) + INFERNO_REGIONS // the Inferno and Mor Ul Rek (Inferno.kt)
 
 
+/** Zul-Andra's squares, which the world map lacks too ([editWorldMapSquares]). */
+val ZUL_ANDRA_SQUARES = listOf(8751, 8495)
+
 /**
  * The animations of the locs [OSRS_REGIONS] place (their opcode 24), each OSRS's own seq ported whole ([OsrsAnim]) so
  * it moves the ported model's labels as in OSRS: 530's seq of the same id is another animation or none (its fire, 475,

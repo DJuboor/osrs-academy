@@ -239,6 +239,30 @@ tiles checked against the map, and the rest kept as a comment block in each feat
 - Until Ashuelot's first talk is over, Nex's followers do not attack, and the player stays within 4 tiles of Ashuelot. The OSRS
   wiki gives the talk and what it completes, but not whether an attack can interrupt it; here one would close it.
 
+## minigame/dungeoneering: how a waiting room's team fills (WaitingRooms.kt, DaemonheimBots.kt)
+
+- The wiki says a waiting room teams up those in it and that one alone goes solo, not when. Here the empty places are people's
+  alone for 8 ticks, bots then set out one every 1 to 3 ticks, two or more go down after 50 ticks and one alone after 100.
+- A bot joins a team only if it holds them back from no floor or complexity and is at most 25 combat levels above each person:
+  a floor's monsters are as strong as the party's best fighter.
+
+## minigame/dungeoneering: how companions play a floor (DungeonExplorer.kt, DaemonheimBots.kt)
+
+- No source says how a team spreads out, so these are ours: up to three rooms from the person, one of three or more (and a lone
+  one) within one; two to a room with monsters, one to a key or a door; 15 to 35 ticks at the start and 4 to 14 between two jobs.
+- They all come to the person under 60% of their hitpoints in a fight, at the boss's door or in its room. One under 40% with
+  nothing to eat goes to the person and stays till 70%.
+- Their trade levels are about their Dungeoneering level (90 at most, 12 either way). A floor asks its trades of the people's
+  best level, not a companion's, so none of its doors or puzzles is put out of the people's reach.
 ## stubs: the Sailors between Rellekka and Miscellania
 
 - The OSRS wiki gives the route and its quest, no fare; here it is free. The words to one who is not a Fremennik are ours.
+
+## minigame/fishingtrawler, minigame/shadesofmortton: the helper bots (platform/bots/minigames)
+
+- No source gives a crew's size or kit; these are chosen here. Fishing Trawler: three helpers for one person, one fewer for
+  each more, each with 25 swamp paste, 2 rope and a bailing bucket. They bail from 100 water (500 sinks the ship) and down
+  tools when no person has mended or bailed for 150 ticks.
+- The helpers are left out when the trawler's catch is split; people split it evenly among themselves.
+- The Flamtaer temple: three builders and two guards for one person, one fewer for each more, each builder with six sets
+  of materials and 50 Crafting or more, all of combat level 60 or more (a Loar shade is 40).

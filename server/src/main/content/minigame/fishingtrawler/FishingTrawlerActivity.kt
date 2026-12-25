@@ -1,6 +1,8 @@
 package content.minigame.fishingtrawler
 
 import core.api.MapArea
+import core.api.clearLogoutListener
+import core.api.registerLogoutListener
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -75,10 +77,19 @@ class FishingTrawlerActivity : ActivityPlugin("fishing trawler",false,false,true
             player.dialogueInterpreter.sendDialogue("Trawler will leave in 2 minutes.","If you have a team get them on board now!")
         }
         waitingPlayers.add(player)
+        // the trip puts its own in this one's place (FishingTrawlerSession.start)
+        registerLogoutListener(player, "ft-logout") {
+            waitingPlayers.remove(it)
+            it.location = Location.create(2676, 3170, 0)
+        }
     }
+
+    /** Who is aboard for the next trip. */
+    fun waiting(): List<Player> = waitingPlayers
 
     fun removePlayer(player: Player){
         waitingPlayers.remove(player)
+        clearLogoutListener(player, "ft-logout")
     }
 
     override fun newInstance(p: Player?): ActivityPlugin {

@@ -104,8 +104,8 @@ fun editWorldMap(root: Path, dryRun: Boolean) {
 }
 
 /**
- * The world map's surface ("main") drawn afresh for squares whose map a port changed: [DAEMONHEIM_SQUARES] and Al
- * Kharid's jetty square. Each square's block of the four files is rebuilt from our own map by the rules 530's own
+ * The world map's surface ("main") drawn afresh for squares whose map a port changed: [DAEMONHEIM_SQUARES], Al
+ * Kharid's jetty square and [ZUL_ANDRA_SQUARES]. Each square's block of the four files is rebuilt from our own map by the rules 530's own
  * blocks follow (rebuilding Al Kharid's, Rellekka's and Lumbridge's squares this way gives their blocks back but for a
  * few tiles): the underlay is plane 0's; the overlay (id, then shape << 2 | rotation) is plane 0's, or plane 1's where
  * that is a bridge; "overlay2" is the plane above that one where its tile is flagged 8; "loc" holds, on the plane the
@@ -114,7 +114,7 @@ fun editWorldMap(root: Path, dryRun: Boolean) {
  * and on any plane a map function's loc (its id + 1). A square the map has no block for gets one.
  */
 fun editWorldMapSquares(root: Path, dryRun: Boolean) {
-    val squares = DAEMONHEIM_SQUARES + AL_KHARID_JETTY_SQUARE
+    val squares = DAEMONHEIM_SQUARES + AL_KHARID_JETTY_SQUARE + ZUL_ANDRA_SQUARES
     val xteas = Files.readString(root.toAbsolutePath().parent.resolve("configs/xteas.json"))
     fun key(region: Int): SymmetricKey {
         val m = Regex("\"regionId\":\\s*\"$region\",\\s*\"keys\":\\s*\"([^\"]+)\"").find(xteas) ?: return SymmetricKey.ZERO
@@ -203,8 +203,8 @@ fun editWorldMapSquares(root: Path, dryRun: Boolean) {
 /** A text label the world map's surface gains: [text] at tile [x], [y], drawn as 530's label [like] is (its flags and colour). */
 data class WorldMapLabel(val text: String, val x: Int, val y: Int, val like: String)
 
-/** Daemonheim's: 601's peninsula has no label in our 530 map, whose "main_labels" are 530's places only. */
-val WORLD_MAP_LABELS = listOf(WorldMapLabel("Daemonheim", 3455, 3760, like = "Rellekka"))
+/** Places 530's "main_labels" lack: 601's peninsula and OSRS's swamp village. */
+val WORLD_MAP_LABELS = listOf(WorldMapLabel("Daemonheim", 3455, 3760, like = "Rellekka"), WorldMapLabel("Zul-Andra", 2197, 3058, like = "Lletya"))
 
 /**
  * Adds [WORLD_MAP_LABELS] to the surface's labels (group "main_labels": one file per label, its text, flags, x and y as

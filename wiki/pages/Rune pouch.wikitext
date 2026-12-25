@@ -1,8 +1,7 @@
-{{Academy note|A pouch that holds up to 16,000 each of three rune types (up to five at its top tier). Spells, including the Lunar spellbook swap, take their runes from a pouch in your inventory, so a whole trip's runes fit in one slot. You unlock it with Slayer or skilling points.}}
-The '''rune pouch''' is a container that holds runes. Your spells use the runes in it as long as the pouch is in your inventory.
+The '''rune pouch''' holds up to 16,000 each of three kinds of rune in one inventory slot (five kinds at its top tier). Your spells take their runes from it. You unlock it with [[Slayer rewards|Slayer]] or [[Skilling master|skilling]] points.
 
 == Getting one ==
-Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier, so buying a tier with one kind also unlocks it for the other. Buying the first tier puts the pouch in your inventory, so you need a free slot.
+Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the pouch in your inventory, so you need a free slot.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds

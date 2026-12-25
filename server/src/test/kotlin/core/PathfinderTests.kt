@@ -1,7 +1,6 @@
 package core
 
 import TestUtils
-import content.skill.gather.GatheringSkillOptionListeners
 import content.skill.woodcutting.WoodcuttingListener
 import core.api.log
 import core.cache.def.impl.NPCDefinition
@@ -20,7 +19,7 @@ import core.plugin.Plugin
 import core.tools.Log
 
 class PathfinderTests {
-    companion object {init {TestUtils.preTestSetup(); GatheringSkillOptionListeners().defineListeners(); WoodcuttingListener().defineListeners() }; val NPC_TEST_LOC = ServerConstants.HOME_LOCATION!!.transform(2, 10, 0)}
+    companion object {init {TestUtils.preTestSetup(); WoodcuttingListener().defineListeners() }; val NPC_TEST_LOC = ServerConstants.HOME_LOCATION!!.transform(2, 10, 0)}
 
     @Test fun getOccupiedTilesShouldReturnCorrectSetOfTilesThatAnObjectOccupiesAtAllRotations() {
         //clay fireplace - 13609 - sizex: 1, sizey: 2

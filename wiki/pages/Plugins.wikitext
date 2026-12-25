@@ -168,6 +168,8 @@ The ones people ask for most:
 |-
 | Unlock FPS || Smoother movement, up to your screen's refresh rate || off
 |-
+| Updates || The last 20 updates, with those since you last logged in marked || on
+|-
 | World Hopper || A panel of the worlds with their players and ping || on
 |-
 | World Map || Names and information on the world map: teleports, quest starts, farming patches, mines and more || on

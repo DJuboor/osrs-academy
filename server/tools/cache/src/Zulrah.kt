@@ -6,7 +6,7 @@ package academy.cache
  * animations come from OSRS's cache (server/tools/cache/osrs/<id>.dat and seq<id>/, read out of a RuneLite jagexcache);
  * the boat (5280), the cloud (4086) and the mutagens' vial (2705) are the same models in 530's cache and are used as they are.
  * Ids: npcs 8720-8727, objs 15700-15726, models 51200-51264, seqs 11300-11320, framesets 2830-2845, framebases 2530-2538,
- * spotanims 2040-2046, locs 44700-44702.
+ * spotanims 2040-2046, locs 44700-44702 and 44704.
  */
 
 /** OSRS model ids by the 530 model they become. */
@@ -122,7 +122,7 @@ val ZULRAH_OBJS = listOf(
         osrs = look(51231, -1, -1, zoom = 590, xan = 280, yan = 1756, xoff = 10, yoff = 60)),
     NewObj(15719, from = 6571, name = "Pet snakeling", options = listOf(null, null, null, null, "Drop"), value = 1,
         osrs = look(51204, -1, -1, zoom = 4000, xan = 0, yan = 67, yoff = -89)),
-    NewObj(15720, from = 314, name = "Zul-andra teleport", options = listOf("Teleport", null, null, null, "Drop"), stockMarket = true, value = 10,
+    NewObj(15720, from = 314, name = "Zul-andra teleport", options = listOf("Teleport", null, null, null, "Drop"), stockMarket = true, value = 10, stackable = true,
         osrs = look(51232, -1, -1, zoom = 842, xan = 566, yan = 0, xoff = 1)),
     NewObj(15721, from = 6571, name = "Tanzanite mutagen", options = listOf(null, null, null, null, "Drop"), value = 9500, recolour = mapOf(61 to 29656),
         osrs = look(2705, -1, -1, zoom = 905, xan = 189, yan = 215)),
@@ -144,8 +144,11 @@ val ZULRAH_LOCS = listOf(
     // a swamp gas's definition (walk-through) with OSRS's toxic cloud: model 4086 in green, swirling, 3 by 3 at 160%
     NewLoc(44701, from = 26578, name = "null", options = listOf(null, null, null, null, null), models = listOf(4086), size = 3, anim = 11320, scale = 160,
         recolour = mapOf(10543 to 31636)),
-    // the bank deposit box's definition as Zul-Andra's chest (530 model 1249 is the same chest)
-    NewLoc(44702, from = 9398, name = "Chest", options = listOf("Deposit", null, null, null, null), models = listOf(1249)),
+    // the bank deposit box's definition as Zul-Andra's chest (530 model 1249 is the same chest), used from any side: the box's one
+    // side is the hut's wall here
+    NewLoc(44702, from = 9398, name = "Chest", options = listOf("Deposit", null, null, null, null), models = listOf(1249), anySide = true),
+    // the scroll a dead Zulrah leaves beside the player: the item's own look, walked over like a swamp gas
+    NewLoc(44704, from = 26578, name = "Zul-andra teleport", options = listOf("Teleport", null, null, null, null), models = listOf(51232), interactive = true),
 )
 
 /** OSRS's spotanims 1044-1047 (Zulrah) and 665, 1040, 1042 (the swamp trident) at 2040-2046. */

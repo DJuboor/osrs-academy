@@ -1,8 +1,7 @@
-{{Academy note|The imbued heart is a rare drop from [[Superior slayer monster]]s. '''Invigorate''' boosts your Magic level once every 7 minutes, and it can be fused into a [[Max cape]] so that you don't have to carry it.}}
-The '''imbued heart''' is a purple heart crystal dropped only by [[Superior slayer monster]]s.
+The '''imbued heart''' boosts your [[Magic]] level once every 7 minutes, as often as you like. It is a rare drop from [[Superior slayer monster]]s, and can be fused into a [[Max cape]] so that you don't have to carry it.
 
 == Getting one ==
-Every superior has its own roll for an imbued heart or an [[Eternal gem]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster, boosted by this world's drop dials<!--worlds-->, unless the world's preset sets it outright<!--/worlds-->: here it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
+Every superior has its own roll for an imbued heart or an [[Eternal gem]] (equally likely). The roll is 1 in 160 to 1 in 200 depending on the monster before this world's drop rates. On this world it is 1 in {{World|superior_one_in|200}} for the lowest superiors and 1 in {{World|superior_one_in|164}} for a greater abyssal demon. The [[Superior slayer monster#The superiors|table of superiors]] gives each one's chance here.
 
 == Invigorate ==
 * Raises your Magic to your base level + 1 + a tenth of your base level (rounded down): 99 Magic becomes 109. A boost already higher than that is left alone.

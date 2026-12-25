@@ -1,235 +1,223 @@
-{{Academy note|This world adds November 2011's [[Polypore Dungeon]]: the [[polypore staff]] is grown at 80 Farming (under Special plants). The 2009 article follows; for this world's rates see [[Farming training]].}}
-{{topright|[[Image:Farming.gif|Farming]]}}
+'''Farming''' is the skill of planting seeds in patches and harvesting what grows. It supplies [[Herblore]] with herbs, and its trees pay the biggest single drops of experience of any skill. Crops keep growing while you are logged out. To level it, follow [[Farming training]].
 
-==Introduction==
-[[Image:Farminghighdetail.PNG|thumb|Farming allows player to harvest vegetables, flowers, and herbs.]]
+== How it works ==
+# '''Clear''' the patch with a [[rake]]. Each weed pays {{XP here|4|Farming}} xp.
+# '''Feed''' it with [[compost]] ({{XP here|18.5|Farming}} xp) or [[supercompost]] ({{XP here|26|Farming}}), before or after planting.
+# '''Plant''' the seed with a [[seed dibber]], or a sapling with a [[spade]]. An allotment takes 3 seeds, a hop patch 4 (jute 3).
+# '''Wait''', or have the patch's farmer look after it.
+# '''Harvest''' with a spade. Trees, bushes and cacti pay most of their experience when you check their health.
 
-[[Image:Farming_detail1.png|left|The Farming logo in detail]] '''Farming''' is a member's [[skills|skill]] in which players grow crops for profit or use in other skills. Crops can grow slowly or very rapidly, and can be harvested for produce. Farming begins at [[potato]]es, and eventually the famed [[Spirit Tree]] can be grown.
+⟦when instant_farming⟧'''Crops are fully grown the moment you plant them on this world''', and never fall ill. Fruit and berries still take time to grow back, and so do compost bins.⟦else⟧Crops grow a stage at a time. At each stage an unprotected crop has about a 14% chance to fall ill, 8% with compost and 4% with supercompost. Cure it with a [[plant cure]] before the next stage, or it dies. A watered crop doesn't fall ill, nor does one the farmer looks after or one with the right flower beside it.⟦end⟧
 
-The player starts out by obtaining [[Seed Table|seeds]], which are then planted in one of several [[Farming/Patch locations|farming patches]] across Runescape. After growing for a period of time, crops can be harvested, assuming that the crop has not died along the way. Crops grow even though players are not online, this means a player can plant a [[Seed Table|seed]] and come back at any time. Once the crops are fully grown, they stay there until harvested. This means that farming is a [[skill]] which requires little attention, as players can plant, walk away, and then harvest their crop later on. Farming was released on 11 July 2005. {{Skill minimum rank|Farming}}
+=== Saplings ===
+Fill a [[plant pot]] with soil using a [[gardening trowel]], use the tree seed on it and water it. It is a sapling in {{World|farm_time|5}}, in your backpack or in your bank. The top tier of the [[Seed box]] turns tree seeds into saplings by itself.
 
-==Tools==
-[[Image:Farming_store_Leprechaun.png |right|frame|Equipment held by Tool Leprechaun.]]
-The tools required for farming may be purchased at [[Farming shop]]s or from the [[Grand Exchange]].
+=== How much you harvest ===
+Every herb, allotment and hop patch has 3 lives, 4 with compost and 5 with supercompost. You keep picking until they run out.
+* '''Herbs''': about 1.4 a life once your level is well past the herb's, so 7 from a patch with supercompost.
+* '''Allotments''': about 8 a life. '''Hops''': about 6.
+* '''[[Magic secateurs]]''' in your backpack or on your [[toolbelt]] give more of all three: about 9 vegetables or 7 hops a life, and 5% more herbs. They come from [[Fairytale I - Growing Pains]].
 
-===Planting and Harvesting Tools===
-The following equipment and tools can by held by [[Tool leprechaun]]s.
+== Patches ==
+{| class="wikitable"
+! Patch !! Where
+|-
+| Allotments, flower and herb together || South of Falador; north of Catherby; north of Ardougne; west of Port Phasmatys
+|-
+| Herb only || Troll Stronghold, on the roof: nothing falls ill there. After [[My Arm's Big Adventure]]
+|-
+| Trees || Lumbridge; Varrock Castle; Falador Park; Taverley; Gnome Stronghold
+|-
+| Fruit trees || Gnome Stronghold; Catherby; Tree Gnome Village; Brimhaven; Lletya
+|-
+| Hops || Lumbridge; McGrubor's Wood, by Seers' Village; Yanille; Entrana
+|-
+| Bushes || Champions' Guild; Rimmington; south of Ardougne; Etceteria
+|}
+A [[tool leprechaun]] stands by each one. It keeps your tools and turns a crop into banknotes when you use the crop on it.
 
-*[[Rake]] - for removing weeds.
-*[[Seed dibber]] - to plant any seed except trees.
-*[[Watering can]] - to water vegetables, flowers, and hops as well as tree seedlings.
-*[[Spade]] - for harvesting or clearing patches. Used to remove dead plants.
-*[[Gardening trowel]] - for filling a [[plant pot]] with soil and putting a tree seed into a [[plant pot]].
-*[[Secateurs]] - for pruning diseased trees or removing [[Willow branches]].  
-**After [[Fairytale I - Growing Pains]] quest, they can be upgraded to [[Magic secateurs]], when wielded increases by 10% yields from allotments, herb and hop patches.
-*Empty [[Bucket]]
-*Bucket of [[Compost]]
-*Bucket of [[Supercompost]]
+== Crops ==
+=== Trees ===
+{| class="wikitable"
+! Level !! Tree !! Planting and checking !! Grows in !! Farmer's price
+|-
+| 15 || [[Oak tree]] || {{XP here|481.3|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|40|4}}⟦end⟧ || 1 basket of tomatoes
+|-
+| 30 || [[Willow tree]] || {{XP here|1481.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|40|6}}⟦end⟧ || 1 basket of apples
+|-
+| 45 || [[Maple tree]] || {{XP here|3448.4|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|40|8}}⟦end⟧ || 1 basket of oranges
+|-
+| 60 || [[Yew tree]] || {{XP here|7150.9|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|40|10}}⟦end⟧ || 10 [[Cactus spine|cactus spines]]
+|-
+| 75 || [[Magic tree]] || {{XP here|13913.8|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|40|12}}⟦end⟧ || 25 [[Coconut|coconuts]]
+|}
+A tree's farmer cuts it down for you for 200 coins once you have checked it.
 
-===Tool leprechauns===
-[[Tool Leprechaun]]s will store many of the tools that players use for Farming, including 31 empty [[bucket]]s, 255 [[compost|buckets of compost]], 255 [[supercompost|buckets of supercompost]], and one of each other tool. However, they will not store seeds or crops, nor will they store [[plant cure]]s. [[Tool leprechaun]]s are found near each [[Farming/Patch locations|patch]], giving access to the player's tools.  The leprechaun on [[Troll Stronghold]] also sells an assortment of farming-related items.
+=== Fruit trees ===
+{| class="wikitable"
+! Level !! Crop !! Planting and checking !! Each fruit !! Grows in !! Farmer's price
+|-
+| 27 || [[Apple tree]] || {{XP here|1221.5|Farming}} || {{XP here|8.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 9 [[Sweetcorn|sweetcorn]]
+|-
+| 33 || [[Banana tree]] || {{XP here|1778.5|Farming}} || {{XP here|10.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 4 baskets of apples
+|-
+| 39 || [[Orange tree]] || {{XP here|2505.7|Farming}} || {{XP here|13.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 3 baskets of strawberries
+|-
+| 42 || [[Curry tree]] || {{XP here|2946.9|Farming}} || {{XP here|15.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 5 baskets of bananas
+|-
+| 51 || [[Pineapple plant]] || {{XP here|4662.7|Farming}} || {{XP here|21.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 10 [[Watermelon|watermelons]]
+|-
+| 57 || [[Papaya tree]] || {{XP here|6218.4|Farming}} || {{XP here|27.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 10 [[Pineapple|pineapples]]
+|-
+| 68 || [[Palm tree]] || {{XP here|10260.6|Farming}} || {{XP here|41.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|6}}⟦end⟧ || 15 [[Papaya fruit|papaya fruit]]
+|}
 
-'''Note:''' The [[Tool Leprechaun]] does not accept noted items.
+=== Herbs ===
+{| class="wikitable"
+! Level !! Crop !! Planting !! Each picked !! Grows in
+|-
+| 9 || [[Grimy guam|Guam]] || {{XP here|11|Farming}} || {{XP here|12.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 14 || [[Grimy marrentill|Marrentill]] || {{XP here|13.5|Farming}} || {{XP here|15.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 19 || [[Grimy tarromin|Tarromin]] || {{XP here|16|Farming}} || {{XP here|18.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 26 || [[Grimy harralander|Harralander]] || {{XP here|21.5|Farming}} || {{XP here|24.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 29 || [[Goutweed]] || {{XP here|105|Farming}} || {{XP here|45.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 32 || [[Grimy ranarr|Ranarr]] || {{XP here|27|Farming}} || {{XP here|30.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 36 || [[Grimy spirit weed|Spirit weed]] || {{XP here|32|Farming}} || {{XP here|36.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 38 || [[Grimy toadflax|Toadflax]] || {{XP here|34|Farming}} || {{XP here|38.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 44 || [[Grimy irit|Irit]] || {{XP here|43|Farming}} || {{XP here|48.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 50 || [[Grimy avantoe|Avantoe]] || {{XP here|54.5|Farming}} || {{XP here|61.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 56 || [[Grimy kwuarm|Kwuarm]] || {{XP here|69|Farming}} || {{XP here|78.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 62 || [[Grimy snapdragon|Snapdragon]] || {{XP here|87.5|Farming}} || {{XP here|98.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 67 || [[Grimy cadantine|Cadantine]] || {{XP here|106.5|Farming}} || {{XP here|120.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 73 || [[Grimy lantadyme|Lantadyme]] || {{XP here|134.5|Farming}} || {{XP here|151.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 79 || [[Grimy dwarf weed|Dwarf weed]] || {{XP here|170.5|Farming}} || {{XP here|192.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 85 || [[Grimy torstol|Torstol]] || {{XP here|199.5|Farming}} || {{XP here|224.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|-
+| 91 || [[Fellstalk]] || {{XP here|225|Farming}} || {{XP here|315.6|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|4}}⟦end⟧
+|}
 
-===Additional tools===
-*[[Plant pot]]s - for planting tree seeds. When watered, the seedling grows into a sapling which can then be planted in a tree or fruit tree patch.
-*[[Gardening boots]] - no function, strictly decorative.
-*[[axe|Woodcutting axe]] - for chopping a wood or fruit tree down before it can be dug up to plant another tree on same patch.
-*[[Sack]]s - fill with 10 vegetables to pay nearby gardeners to watch a crop, purchasable from a farm shop.
-*[[Basket]]s - fill with 5 fruit to pay nearby gardeners to watch a crop, purchasable from a farm shop.
-*[[Plant cure]] - for curing any crop (except trees) of disease.
+=== Allotments ===
+{| class="wikitable"
+! Level !! Crop !! Planting !! Each picked !! Grows in !! Farmer's price
+|-
+| 1 || [[Potato]] || {{XP here|8|Farming}} || {{XP here|9.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|4}}⟦end⟧ || 2 buckets of [[compost]]
+|-
+| 5 || [[Onion]] || {{XP here|9.5|Farming}} || {{XP here|10.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|4}}⟦end⟧ || 1 sack of potatoes
+|-
+| 7 || [[Cabbage]] || {{XP here|10|Farming}} || {{XP here|11.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|4}}⟦end⟧ || 1 sack of onions
+|-
+| 12 || [[Tomato]] || {{XP here|12.5|Farming}} || {{XP here|14.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|4}}⟦end⟧ || 2 sacks of cabbages
+|-
+| 20 || [[Sweetcorn]] || {{XP here|17|Farming}} || {{XP here|19.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|6}}⟦end⟧ || 10 [[Jute fibre|jute fibre]]
+|-
+| 31 || [[Strawberry]] || {{XP here|26|Farming}} || {{XP here|29.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|6}}⟦end⟧ || 1 basket of apples
+|-
+| 47 || [[Watermelon]] || {{XP here|48.5|Farming}} || {{XP here|54.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|8}}⟦end⟧ || 10 [[Curry leaf|curry leaves]]
+|}
+[[Marigolds]] protect potatoes, onions and tomatoes; [[rosemary]] cabbages; [[nasturtiums]] watermelons; a [[scarecrow]] sweetcorn.
 
-==Farming patches==
-Farming patches are scattered all around ''RuneScape''.  Specific categories of seeds can only be planted into a corresponding patch.
+=== Flowers ===
+{| class="wikitable"
+! Level !! Crop !! Planting !! Each picked !! Grows in
+|-
+| 2 || [[Marigolds]] || {{XP here|8.5|Farming}} || {{XP here|47.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|5|4}}⟦end⟧
+|-
+| 11 || [[Rosemary]] || {{XP here|12|Farming}} || {{XP here|66.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|5|4}}⟦end⟧
+|-
+| 24 || [[Nasturtiums]] || {{XP here|19.5|Farming}} || {{XP here|111.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|5|4}}⟦end⟧
+|-
+| 25 || [[Woad leaf]] || {{XP here|20.5|Farming}} || {{XP here|115.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|5|4}}⟦end⟧
+|-
+| 26 || [[Limpwurt root]] || {{XP here|21.5|Farming}} || {{XP here|120.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|5|4}}⟦end⟧
+|-
+| 52 || [[White lily]] || {{XP here|42|Farming}} || {{XP here|250.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|5|4}}⟦end⟧
+|}
 
-===Farming patch locations===
-See [[Farming/Patch locations]]
+=== Hops ===
+{| class="wikitable"
+! Level !! Crop !! Planting !! Each picked !! Grows in !! Farmer's price
+|-
+| 3 || [[Barley]] || {{XP here|8.5|Farming}} || {{XP here|9.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|4}}⟦end⟧ || 3 buckets of [[compost]]
+|-
+| 4 || [[Hammerstone hops]] || {{XP here|9|Farming}} || {{XP here|10.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|4}}⟦end⟧ || [[Marigolds|marigolds]]
+|-
+| 8 || [[Asgarnian hops]] || {{XP here|10.9|Farming}} || {{XP here|12.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|5}}⟦end⟧ || 1 sack of onions
+|-
+| 13 || [[Jute fibre]] || {{XP here|13|Farming}} || {{XP here|14.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|5}}⟦end⟧ || 6 [[Barley malt|barley malt]]
+|-
+| 16 || [[Yanillian hops]] || {{XP here|14.5|Farming}} || {{XP here|16.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|6}}⟦end⟧ || 1 basket of tomatoes
+|-
+| 21 || [[Krandorian hops]] || {{XP here|17.5|Farming}} || {{XP here|19.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|7}}⟦end⟧ || 3 sacks of cabbages
+|-
+| 28 || [[Wildblood hops]] || {{XP here|23|Farming}} || {{XP here|26.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|10|8}}⟦end⟧ || [[Nasturtiums|nasturtiums]]
+|}
 
-===Preparing the patch===
-Clear the patch of [[weeds]] by using a [[rake]] and then add [[compost]] or [[supercompost]] as it lowers the chance of the crops being diseased as well as yielding more harvest when the crops are fully grown. Each of these actions grants minor experience.  The [[weeds]] can be added to a [[compost bin]] to yield [[compost]].
+=== Bushes ===
+{| class="wikitable"
+! Level !! Crop !! Planting and checking !! Each berry !! Grows in !! Farmer's price
+|-
+| 10 || [[Redberries]] || {{XP here|75.5|Farming}} || {{XP here|4.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|5}}⟦end⟧ || 4 sacks of cabbages
+|-
+| 22 || [[Cadava berries]] || {{XP here|120.5|Farming}} || {{XP here|7.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|6}}⟦end⟧ || 3 baskets of tomatoes
+|-
+| 36 || [[Dwellberries]] || {{XP here|209|Farming}} || {{XP here|12.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|7}}⟦end⟧ || 3 baskets of strawberries
+|-
+| 48 || [[Jangerberries]] || {{XP here|335|Farming}} || {{XP here|19.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|8}}⟦end⟧ || 6 [[Watermelon|watermelons]]
+|-
+| 59 || [[White berries]] || {{XP here|515.5|Farming}} || {{XP here|29.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|8}}⟦end⟧ || 8 [[Mushroom|mushrooms]]
+|-
+| 70 || [[Poison ivy berries]] || {{XP here|795|Farming}} || {{XP here|45.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|20|8}}⟦end⟧ || —
+|}
 
-==Seeds==
-[[Image:Masterfarmerpickpocket.gif|frame|right|A player [[thieving|pickpocketing]] [[Martin the Master Gardener]].]]
+=== Special patches ===
+{| class="wikitable"
+! Level !! Crop !! Patch !! Planting and checking !! Each picked !! Grows in !! Farmer's price
+|-
+| 53 || [[Mushroom]] || west of Canifis || {{XP here|61.5|Farming}} || {{XP here|57.7|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|30|6}}⟦end⟧ || —
+|-
+| 55 || [[Cactus spine]] || Al Kharid || {{XP here|440.5|Farming}} || {{XP here|25.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|60|7}}⟦end⟧ || —
+|-
+| 63 || [[Cave nightshade]] || Draynor Manor || {{XP here|91|Farming}} || {{XP here|128.0|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|80|4}}⟦end⟧ || —
+|-
+| 72 || [[Calquat tree]] || north of Tai Bwo Wannai || {{XP here|12226.5|Farming}} || {{XP here|48.5|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|160|8}}⟦end⟧ || 8 [[Poison ivy berries|poison ivy berries]]
+|-
+| 74 || [[Morchella mushroom]] || west of Canifis || {{XP here|160|Farming}} || {{XP here|77.7|Farming}} || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|30|6}}⟦end⟧ || —
+|-
+| 83 || [[Spirit tree]] || Port Sarim, Etceteria, Brimhaven || {{XP here|19500.5|Farming}} || — || ⟦when instant_farming⟧at once⟦else⟧{{World|crop_time|295|12}}⟦end⟧ || 5 [[Monkey nuts|monkey nuts]]
+|}
+You can have one spirit tree of your own at a time. At 80, 3,000 [[polypore spore]]s and 15,000 fire runes on a [[polypore stick]] make the [[polypore staff]].
 
-There are several ways to get the seeds needed for farming:
-* Picking a vegetable from one of the non player owned fields dotted around RuneScape.
-* Pick pocketing [[farmer]]s with level 10 [[thieving]], which will occasionally give [[potato seed]]s.
-* Pick pocketing [[Master Farmer]]s (Including [[Martin the Master Gardener]]) with level 38 [[thieving]] for all seeds except tree, fruit tree and [[calquat tree seed]]s.
-* Buying from [[Olivia]] who runs the seed stall in [[Draynor Village]].
-* Stealing from Olivia's stall with level 27 [[thieving]]. (This will make it so that you will not be able to purchase seeds from her for a short period of time)
-* [[bird nest|Bird nests]] give tree and fruit tree seeds and can be obtained:
-** From either random events in [[woodcutting]], or
-** Trading [[mole claw]]s and/or [[mole skin]]s with [[Wyson the Gardener]] at [[Falador Park]]. [[Mole claw]]s and [[mole skin]]s can be obtained by killing the [[giant mole]] or killing [[Molanisk]]s with level 39 [[slayer]] for [[mole claw]]s alone.
-* Playing [[Miscellania and Etceteria|Managing Miscellania Minigame]] for seeds and [[bird nest]]s. Allocating resources to wood cutting gives bird nests, allocating resources to herbs or flax can yield herb seeds, and allocating resources to farming gives a wide variety of seeds.
-* Playing the [[Vinesweeper]] [[minigame]]. Tree seeds can be obtained this way, but it is not efficient for getting seeds in general. It is suggested to only use this minigame for seeds if specific seeds are sought.
-* Monster drops. [[Ogre]]s, [[Moss giant]]s, and [[Dagannoth]]s have good seed drops.
-* Catching [[impling]]s, especially [[Nature impling]]s.
-* Foraged by a [[Compost mound]].
-* Trading with players.
-* Buying at the [[Grand exchange]] market.
+== Tools and seeds ==
+* '''Farming shops''' south of Falador, in Catherby, north of Ardougne and by Port Phasmatys sell every tool, compost, plant pots and plant cure.
+* '''Vegetable, hop and flower seeds''': the seed stall in Draynor Village.
+* '''Herb seeds''': pickpocket master farmers (see [[Thieving]]), or take them from monsters.
+* '''Tree seeds''': bird's nests from [[Woodcutting]], and the [[Grand Exchange]].
 
-===Seed table===
-'''See''' [[Seed Table]].
+== Gear that helps ==
+* '''[[Toolbelt]]''': its second tier holds every farming tool, so you carry only seeds. Its third gives each patch you plant free supercompost and water.
+* '''[[Seed box]]''': holds your seeds, and lets you plant straight from it.
+* '''[[Skilling master's satchel]]''' sends a task's crops to your bank.
+* '''[[Rich pickings]]''': on a task, the next harvest is sometimes half as big again.
+* The '''Farming cape''' gives 5% more crops: see [[Skillcape]].
 
-===Allotments===
-[[Image:Watermelons_grow.PNG|right|thumb|100px|Watermelons in the state of growing.]]
-[[Allotment]]s give fast experience for low level farming. [[Allotment seed]]s are planted in a [[Farming/Patch locations|allotment patch]] by using 3 seeds on an [[Farming/Patch locations|patch]] with a [[seed dibber]] in the player's inventory.  [[Allotment seed|Allotments]] need to be watered frequently until ready to be harvested.   Harvesting yields between 3 and 56 [[allotment]]s and is done with a [[spade]] in the player's inventory. After a [[Farming/Patch locations|patch]] has been harvested, it will become cleared which will require the [[Farming/Patch locations|patch]] to be re-planted.  [[Allotment]]s are susceptible to disease and need to be protected using the methods in the subsequent section, keeping the crops alive.
+== See also ==
+* [[Farming training]]
+* [[Herblore]]
+* [[Money making guide]]
 
-===Flowers===
-Fully grown [[flower]]s have the ability to protect some [[allotment]]s from disease and eliminates the need to water the [[allotment]] during its growing cycle.  [[Flower seed]]s are planted in a [[Farming/Patch locations|flower patch]] by using 1 [[flower seed]] on the [[Farming/Patch locations|patch]] with a [[seed dibber]] in the player's inventory.  [[Flower]]s need to be watered during its growing cycle.  You do not need to care for the [[flower]]s after they are fully grown, so you may want to leave them in their [[Farming/Patch locations|patches]] to further protect your [[allotments]]. Generally, [[flower]]s are not harvested but would yield only 1 [[flower]] if done so (exception: see below).  For more information on protecting your [[allotments]] with [[flowers]], read the section on keeping the crops alive below.
-
-'''Note:''' you will receive 3 [[Limpwurt]] roots and 3 [[Woad leaves]] when their respective plants are harvested.
-
-===Hops===
-[[Hops]] can be used to make different types of beers and ales with the [[Cooking]] [[skill]]. [[Hop seed]]s are planted in a [[Farming/Patch locations|hops patch]] by using 4 [[hop seed]]s (only 3 [[Jute]] seeds) on the [[Farming/Patch locations|patch]] with a [[seed dibber]] in the player's inventory and needs to be watered during its growing cycle.   Harvesting yields between 3 and 29 [[hops]] and is done with a [[spade]] in the player's inventory.  After a [[Farming/Patch locations|hops patch]] has been harvested, it will become cleared which will require the [[Farming/Patch locations|patch]] to be re-planted.  [[Hops]] on average give less experience in planting and harvesting than [[allotments]]; however, they are not nearly as susceptible to disease as [[allotments]].
-
-===Herbs===
-[[Image:Full_Grown_Goutweed.Png‎|thumb|Farming allows players to harvest herbs.]]
-
-[[Herb]]s are grown in conjunction with training the [[Herblore]] [[skill]] as primary ingredients for potions.  [[Herb seed]]s are planted in a [[Farming/Patch locations|herb patch]] by using 1 [[Herb seed]] on the [[Farming/Patch locations|patch]] with a [[seed dibber]] in the player's inventory.  [[Herb]]s do not need to be watered.   Harvesting yields between 3 and 18 grimy [[herbs]] and is done with a [[spade]] in the player's inventory. As with [[allotment]]s, [[herb]]s are susceptible to disease and need to be protected using the methods in the subsequent section, keeping the crops alive.  There is an [[Farming/Patch locations|herb patch]] in [[Trollheim]] that will never get diseased which can be accessed after completion of [[My Arm's Big Adventure]]. 
-
-'''Note:''' [[Herbs]] do not need watering.
-
-This world adds September 2011's [[fellstalk]], the highest herb: plant a fellstalk seed at 91 Farming (225 xp, 315.6 a herb).
-
-===Bushes===
-[[Bush seed]]s are planted in a [[Farming/Patch locations|Bush patch]] by using 1 [[Bush seed]] on the [[Farming/Patch locations|patch]] with a [[seed dibber]] in the player's inventory.  When it is done growing, check the health of the [[bush]] before harvesting. Harvesting of berries is done by hand and yields 4 berries. Unlike other types of plants, [[bush]]es will continue to produce even after their first harvest.  To remove a [[bush]], simply use a [[spade]] to dig it up after it has been harvested.
-
-Most of the experience gained in the Farming [[skill]] is from checking on the [[bush]]'s health, not in planting it or harvesting its berries.
-
-'''Note:''' [[bush]]es do not need watering.
-
-===Trees and fruit trees===
-[[Image:Runescape skills farming magictree-fullygrown.gif|right|frame|A fully grown Magic Tree.]]
-Growing [[tree]]s and [[fruit tree]]s is somewhat different to other plants, in that there is an intermediate growing stage where the [[Seed Table|seed]] must be grown into a sapling before being planted into a cleared [[Farming/Patch locations|patch]]. First, an empty [[plant pot]] may be used on any [[Farming/Patch locations|farming patch]], even if something is growing in it, with a [[gardening trowel]] in the player's inventory to fill the [[plant pot]] with soil.  Use a single [[Seed Table|seed]] on a filled [[plant pot]] with the [[gardening trowel]] still in the player's inventory and water it with a [[watering can]].  At this point, the [[Seed Table|seed]] has grown into seedling.  After a few minutes, the seedling will grow into a sapling which can then be planted in a cleared [[Farming/Patch locations|patch]].  In order to do this, the player must have a [[spade]] in their inventory.  Add [[compost]] or [[supercompost]] to the cleared [[Farming/Patch locations|patch]] before transplanting the sapling. Seedlings and saplings are unable to become diseased while growing in a [[plant pot]]. However, once a sapling is planted in a [[Farming/Patch locations|patch]], it can become diseased and needs to be protected using the methods in the section, [[Farming#Keeping the crops alive|keeping the crops alive]].  Seedlings and saplings are not tradable.
-
-Like [[bush]]es, most of the experience gained in the Farming [[skill]] is from checking on the [[tree]]/[[fruit tree]]'s health, not in planting it, chopping it down, or harvesting its fruit.
-
-'''Note:''' Saplings, [[tree]]s, and [[fruit tree]]s do not need watering.
-
-====Normal trees====
-Planting normal [[trees]] will result in your own personal [[tree]] to cut down.  These [[tree]]s work exactly like other [[tree]]s across Runescape in that the required [[Woodcutting]] level is needed to chop it  down, giving [[experience]] in that [[skill]].  Once the [[tree]] is chopped down, a stump is left. At this point, the stump can be left to regenerate into a [[tree]] or use a [[spade]] to remove it which will yield a few tree roots.  The tree roots can be used as an ingredient for [[supercompost]].  The greatest way to gain experience in Farming with normal [[tree]]s is to check the [[tree]]'s health.
-
-'''Note:'''  Players can pay gardeners to cut down their tree. Costs vary depending on the tree.  Players will NOT receive logs, experience, or tree roots.
-
-====Fruit trees====
-Like [[bush]]es, [[fruit tree]]s do not require any tools for harvesting.  Picking the fruit will yield 6 fruits that will regenerate after a short time.  Again, most of the [[experience]] is gained from checking the [[fruit tree]]'s health, and not in harvesting its fruits.
-
-===Special plants===
-The [[polypore staff]] is grown rather than planted: at '''80 Farming''', use 3,000 [[polypore spore]]s on a [[polypore stick]] (from the [[Polypore Dungeon]]'s ganodermic beasts) with 15,000 [[fire rune]]s in your pack, for 300 Farming experience.
-
-A [[morchella mushroom]] spore (2011) grows in the Canifis mushroom patch at 74 Farming: 160 xp to plant, 77.7 for each of its nine picks.
-
-The main difference between all other plants and special plants is that they each have their own unique [[Farming/Patch locations|patches]] located through out Runescape. Each special plant only needs one [[Special seed|seed]] to begin growing in its [[Farming/Patch locations|patch]].
-
-==Keeping the crops alive==
-After the player first plants a crop, it will go through several growth cycles before it is fully grown. At the end of each of those growth cycles, there is a chance that the crop will become diseased. If no action is taken to counter-act the disease before the end of the next growth cycle, the crop will die. Your farming level has no effect on the chance of your crops becoming diseased.
-
-===Disease prevention===
-[[Image:Farming Patch death.PNG|thumb|A Farming plot that regularly suffers from disease and dies.]]
-
-Many techniques can be used to avoid the death of some crops, and to greatly reduce the risk of death for other crops. Depending on the situation, it may be worthwhile to use the techniques below.
-* Pay a gardener to watch over the crop. The cost varies and is shown in the [[Seed Table]]. It is recommended to do this for expensive seeds such as trees and fruit trees. 
-'''Note:''' Gardeners can be paid with noted items.
-* Certain [[allotment]]s can be protected by certain fully grown [[flower]]s (see the [[Seed Table]]). When the protecting [[flower]] is fully grown, it may be left to protect numerous plantings of the protected item.
-'''Note:''' [[Allotment]]s being protected by fully grown [[flower]]s or a [[scarecrow]], do not need to be watered.
-* [[Compost]] and [[supercompost]] both reduce the chance that a crop will become diseased, with [[supercompost]] being superior. They also increase the yield while harvesting the crops. If the player isn't paying a gardener to watch their crops or using [[flower]]s on their [[allotment]]s, [[supercompost]] is recommended.
-* Watering the patch with a [[watering can]] will stop a crop from becoming diseased at the end of the current growing cycle only. Only [[allotment]] and [[flower]] patches can be watered in this manner.
-
-===Disease cures===
-* All crops except trees and bushes can be cured of disease by using a bottle of [[plant cure]] on the crop. [[Plant cure]] can be bought from the gardener at each patch or a [[farming shop]].
-* Diseased trees and bushes can be cured by pruning with [[secateurs]] or [[magic secateurs]].
-* An alternative to buying [[plant cure]] is to use the [[Lunar Magics]] spell, [[Cure Plant]].
-
-==Harvesting==
-[[Image:Farming_patch_no_disease.PNG|right|thumb|160px|A fully grown Farming patch, ready to be harvested.]]
-Players can harvest grown crops by clicking on the patch when it is fully grown. Harvesting of [[allotment]]s, [[flower]]s, and hops requires a [[spade]] in the player's inventory.  Fruit trees and bushes do not require any type of tools; they are picked by hand. [[Sack]]s and [[basket]]s (see tools section) can be used to carry more produce back to the bank. Using [[Magic secateurs]] will increase the amount you can harvest from your patch.  Only [[willow]] branches are harvested in the tree family.  Otherwise, a normal tree is cut down.
-
-'''Note:''' Harvesting of bushes and fruit trees requires multiple clicks to pick the berries or fruit.  Harvesting of allotments, flowers, hops, and herbs only requires clicking once.
-
-==Check the health==
-Once a [[bush]], [[tree]], or [[fruit tree]] is fully grown, most of the experience gained in the farming [[skill]] is from checking on its health.  This is performed prior to harvesting.  Checking on the health is done by either right clicking on the [[bush]]/[[tree]]/[[fruit tree]] and selecting "Check the health" option or simply by left clicking on it.  This can only be performed once in its growing cycle.
-
-'''Note:''' Respawing of a [[tree]] after chopping it down will not give the option to have its health checked on nor after a [[bush]] or [[fruit tree]] has been harvested.
-
-==Temporary boosts==
-[[Image:Runescape controls emotes skillcape farming.gif|frame|right|A player wearing the [[Farming cape]] and performing the Skillcape's emote.]]
-*A [[cider]] will boost farming by 1, this is brewed using the [[Cooking]] skill.
-*A [[Mature cider]] will boost farming by 2, this is brewed using the [[Cooking]] skill (does not stack with normal cider.)
-*A [[Garden pie]] will boost farming by 3, this is made using the [[Cooking]] skill (does not work when using a brown [[spicy stew]]).
-*A brown [[spicy stew]] has a chance of boosting or lowering farming by 2, 4, or 6 (available as a result of the Evil Dave sub quest of [[Recipe for Disaster]].) (Will not stack with familiar boost)
-*A [[Dreadfowl]] will boost farming by 1 (this bonus does not apply when using a brown [[spicy stew]]).
-*A [[Compost mound]] will boost farming by 1 + 2% of the players farming level.
-*A [[Stranger plant]] will boost farming by 1 + 4% of the players farming level.
-*A [[Giant ent]] will increase the yield of certain crops.
-*A [[Wolpertinger]] will double the yield and experience from harvesting berries.*
-
-It is worth noting that if players do not have the required farming level when they harvest a crop, they will not receive experience. Thus, if a player plans to harvest a crop they do not have the required farming level for, they should re-boost their stats.
-
-==Training==
-'''See''' [[Farming training]]
-
-==Minor experience==
-In addition to experience shown in the seed table, minor experience can be gained by doing the following farming tasks :
-
-*Filling a [[bucket]] with [[compost]] from the [[compost bin]] - 4.5 experience
-*Filling a [[bucket]] with [[supercompost]] from the [[compost bin]] - 8.5 experience
-'''NOTE''': If players wish to stay at just one allotment and grow their plants there, they can use a [[Compost Mound]] familiar and its [[Generate compost scroll]] to fill the bin with [[Compost]] (or, if they are lucky, [[supercompost]]), fill 15 buckets with (Super)compost, empty them, and repeat. This will grant you 67.5 experience per load with [[compost]], and 130 experience with [[supercompost]].
-*Putting [[compost]] on a patch - 18 experience
-*Putting [[supercompost]] on a patch - 26 experience
-*Taking [[rotten tomatoes]] from the [[Compost Bin]] - 4.5 experience
-*Weeding a patch with a [[rake]] - 4 experience per [[weed]]
-*After a [[Willow tree]] becomes fully grown it can be pruned with [[secateurs]] to get 6 of its branches -  12 experience per branch.
-'''Note''': It cannot be pruned immediately after its health has been checked on.
-
-== Special items ==
-
-=== Farming cape ===
-[[Image:Non-trimmed_farming_cape.PNG|thumb|An Untrimmed Farming Skillcape.]]
-
-Once players reach 99 Farming, they can purchase a [[farming cape]] from [[Martin the Master Gardener]], located in the Marketplace of [[Draynor Village]].
-
-=== Amulet of nature ===
-The [[amulet of nature]] may be bound to a particular patch and will remain bound until it is attached to another patch. Players may either rub the amulet to find out how their crops are doing, or wear it and it will tell players of any changes to their crops. If the crops become diseased, it will allow the player to teleport to the patch, or speak to the gardener from anywhere, in order to get them to protect it. The amulet will also slightly increase the yield of crops, though not by as much as the [[Magic secateurs]] (the bonus does not stack with the secateurs).
-
-To make one, players will need to spin a [[magic root]] on a spinning wheel, make a normal [[emerald amulet]] using the [[crafting]] skill and string it with the magic string. After enchanting the [[Pre-nature amulet]] with the [[Enchant Level 2 Jewellery]] spell, players will be able to use it with a patch to watch the progress of that patch. Players may only obtain one amulet of nature, and they are non-tradable, though all the ingredients are tradable, as is the un-enchanted pre-nature amulet.
-
-=== Amulet of farming ===
-The [[Amulet of farming]] can be bought from a [[farming shop]] for 200 coins. They are a very limited version of the [[amulet of nature]], as they only have 8 charges, and can only be used to watch over an [[allotment patch|allotment]]s or [[flower patch]]es.
-
-=== Magic secateurs ===
-[[Magic secateurs]] are a reward for completing the [[Fairytale I - Growing Pains]] quest.  When wielded, the [[magic secateurs]] increase yields by 10% when harvesting [[allotment|vegetables]], [[herb]]s and [[hops]]. This effect does not stack with the [[Amulet of nature]]. They can be used to prune [[trees]] to cure them of disease as with normal [[secateurs]] and can also be stored with the [[Tool Leprechaun]].
-
-=== Supercompost potion (Compost potion) ===
-[[Compost potion]]s can be obtained after the [[Garden of Tranquility]] quest and the [[Vinesweeper]] [[minigame]]. It is wise to use it on the [[compost bin]] instead of a [[bucket]] of [[compost]] to yield 15 [[buckets]] of [[supercompost]] rather than using it on 1 [[bucket]] and receiving 1 [[bucket]] of [[supercompost]].
-
-==Random events specific to farming ==
-*[[Spade head]] - When using a [[spade]] for farming, the head will sometimes fly off.
-*[[Rake head]] - When using a [[rake]] for farming, the head will sometimes fly off.
-*[[Capt' Arnav]] - Captain Arnav will sometimes appear wanting help opening a treasure chest buried in the patch.
-*[[Farming patch spirit]] - The Farming patch spirit is an event in which the only thing that happens is that a dialogue window appears. It only occurs when a player with less than level 15 Farming stands idly next to a farming patch for a period of time. 
-
-==Trivia==
-*Farming is one of only three skills not used in [[Stealing Creation]], the others being [[Slayer]] and [[Firemaking]].
-*For a few weeks before the Farming [[skill]] was released in late June and early July 2006, all [[herb seed]]s were simply named 'herb seeds' and different types of seeds would form different stacks in players' inventories and banks. When the skill was released, the seeds were automatically identified.
-
-==See also==
-*[[Quest experience rewards#Farming|Quest experience rewards - Farming]]
-*[[Farming Training]]
-*[[Crop running]]
-
-==External links==
-*RuneScape [http://www.runescape.com/kbase/viewcategory.ws?cat_id=789 Farming]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1875 Farming - The Basics]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1876 Farming - Tools]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1883 Farming - Seeds]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1881 Farming - Gardeners]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1884 Farming - Patches]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=1885 Farming - Extra Features]
-**[http://www.runescape.com/kbase/viewarticle.ws?article_id=2184 Farming FAQ]
-
-{{wpalso}}
-{{seeds}}
-{{skills}}
-[[Category:Farming|*]]
-[[Category:Skills]]
+[[Category:Academy pages]] [[Category:Skills]]

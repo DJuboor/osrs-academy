@@ -1,0 +1,87 @@
+There are 25 '''skills'''. You raise a skill by using it, up to level 99 (120 in [[Dungeoneering]]). A higher level lets you use better gear, gather and make better things, and go to more places. For the quickest way to raise each one, see [[Skill training guides]].
+
+== The skills ==
+=== Combat ===
+{| class="wikitable"
+! Skill !! What it gives you !! How to level it
+|-
+| [[Attack]] || land more melee hits; better weapons || [[Combat training|training guide]]
+|-
+| [[Strength]] || hit harder in melee || [[Combat training|training guide]]
+|-
+| [[Defence]] || get hit less; better armour || [[Combat training|training guide]]
+|-
+| [[Hitpoints]] || take more damage || [[Combat training|training guide]]
+|-
+| [[Ranged]] || fight from a distance with bows and crossbows || [[Ranged training|training guide]]
+|-
+| [[Magic]] || fight, teleport and alch with runes || [[Magic training|training guide]]
+|-
+| [[Prayer]] || prayers that protect you and make you stronger || [[Prayer training|training guide]]
+|-
+| [[Slayer]] || kill assigned monsters; unlocks the best ones || [[Slayer training|training guide]]
+|-
+| [[Summoning]] || familiars that fight and carry for you || [[Summoning training|training guide]]
+|-
+| [[Dungeoneering]] || the dungeons of [[Daemonheim]]; goes to 120 || [[Dungeoneering training|training guide]]
+|}
+
+=== Gathering ===
+{| class="wikitable"
+! Skill !! What it gives you !! How to level it
+|-
+| [[Mining]] || ore and coal || [[Mining training|training guide]]
+|-
+| [[Fishing]] || raw fish || [[Fishing training|training guide]]
+|-
+| [[Woodcutting]] || logs || [[Woodcutting training|training guide]]
+|-
+| [[Farming]] || herbs, fruit and trees || [[Farming training|training guide]]
+|-
+| [[Hunter]] || furs, chinchompas and salamanders || [[Hunter training|training guide]]
+|}
+
+=== Making ===
+{| class="wikitable"
+! Skill !! What it gives you !! How to level it
+|-
+| [[Smithing]] || bars, weapons and armour || [[Smithing training|training guide]]
+|-
+| [[Cooking]] || food || [[Cooking training|training guide]]
+|-
+| [[Crafting]] || jewellery, leather and pottery || [[Crafting training|training guide]]
+|-
+| [[Fletching]] || bows, arrows and bolts || [[Fletching training|training guide]]
+|-
+| [[Herblore]] || potions || [[Herblore training|training guide]]
+|-
+| [[Runecrafting]] || runes || [[Runecrafting training|training guide]]
+|-
+| [[Construction]] || your own [[player-owned house|house]] || [[Construction training|training guide]]
+|-
+| [[Firemaking]] || fires || [[Firemaking training|training guide]]
+|}
+
+=== Getting about and stealing ===
+{| class="wikitable"
+! Skill !! What it gives you !! How to level it
+|-
+| [[Agility]] || shortcuts, and running for longer || [[Agility training|training guide]]
+|-
+| [[Thieving]] || coins and seeds from pockets, stalls and chests || [[Thieving training|training guide]]
+|}
+
+== Experience and levels ==
+* You need {{XP at level|50}} experience for level 50 and {{XP at level|99}} for level 99 on this world.
+* This world pays {{World|xp_multiplier}} times the experience RuneScape did in 2009. Some skills pay more: each skill's page shows the figure you really get.
+* You go on gaining experience after 99, for the [[hiscores]].
+* Some potions, food and capes raise a level for a while. That lets you do something just above your level.
+
+== At level 99 ==
+Buy that skill's cape from its master: see [[Skillcape]]. With every skill at 99 you can wear the [[Max cape]].
+
+== See also ==
+* [[Skill training guides]]
+* [[Skilling master]], who gives tasks and points for gathering skills
+
+[[Category:Academy pages]] [[Category:Skills]]

@@ -1,0 +1,33 @@
+The '''Daemonheim Tasks''' are [[Dungeoneering]]'s own [[Achievement Diary]]. Each set you finish gives experience, and makes you stronger inside [[Daemonheim]].
+
+== Daemonheim Tasks ==
+Thok sets the '''Daemonheim Tasks''', Daemonheim's [[Achievement Diary]]: they are last on the Quest tab's Achievement Diaries list, whose Daemonheim row opens the task list with each set's reward. Talk to Thok and choose Daemonheim Tasks to see the list, claim a finished set or take the experience he owes you. The sets are done in order, Easy first; each finished set raises your '''Daemonheim aura''' a tier, which works inside Daemonheim.
+* '''Easy''': make and wear a full suit of tier 1 armour (helm, body, legs, boots, gloves); complete a dungeon solo, and one in a team; complete a floor solo without dying; defeat floor 1's boss solo; have a combat familiar hit a boss with its own attacks; reset your floor progress; switch to another bind loadout; use a ring of kinship on a fire in a dungeon; complete an abandoned floor solo. Aura tier 1: one death a day in a dungeon costs nothing. Thok also owes you 2,000 experience in a skill above level 23.
+* '''Medium''': complete a complexity 6 floor solo in under 6 minutes; use a herbicide; lay a spinebeam trap you fletched on that floor; open a thieves' chest of level 40 or more; flee a boss's room by teleporting to a gatestone you made; complete a furnished floor solo; kill Rammernaut without being charged, or after he has run into a wall. Aura tier 2: 40 law and 40 cosmic runes from the Smuggler in every dungeon (ask him for your runes), and ammunition comes back as Ava's accumulator brings it. 2,000 tokens, and 8,000 experience in a skill above level 41.
+* '''Hard''': start a floor with 225 bound ammunition (both kinds together); wear a ring of kinship whose class is at tier 10; craft law runes in a dungeon; cook a bouldabass and bake a potato, make them into a bouldabass and edicap potato and eat it in a boss fight, all on one floor; complete an occult floor solo; lure Bal'lak the Pummeller onto his own rifts in a solo dungeon. Aura tier 3: twelve bound items held instead of ten, and recharging costs 5% less. 38,000 tokens, and 20,000 experience in a skill above level 74.
+* '''Elite''': cook one of each of the ten fish; mine promethium ore, smelt it and smith a promethium full helm on one floor; wear four bound items at once; kill the Warped Gulega in a solo dungeon without its tentacles ever catching you. Aura tier 4: the Smuggler's prices are 10% lower, bones you bury in a dungeon restore 2 prayer points (dragon bones 4), and with 95 Dungeoneering you may play hard mode. 60,000 experience in a skill at level 98 or more, and three times 50,000 in a skill above level 90.
+
+== Journals ==
+Journals lie in the dungeons: pick one up and it is kept for good, and you will not find it again. Read it from the book, or later from the '''Dungeoneering tutor''' (''Show me my journals''), whose journal window shows a book for each one you have kept. Each party member finds their own copy, which only they can see.
+{| class="wikitable"
+! Journals !! Where
+|-
+| Mysterious chronicle (parts 1-18) || By the boss room's ladder once the boss is dead, 1 in 4: part 1 on floors 1 and 2, part 2 on floors 3 and 4, and so on
+|-
+| M. and Thok letter (parts 1-6) || From any monster but the boss, 1 in 1,000: part 1 on floors 1-5, 2 on 6-11, 3 on 12-14, 4 on 15-17, 5 on 18-22, 6 on 23-29
+|-
+| Behemoth notes || Part 1 the Gluttonous behemoth's, 2 the Bulwark beast's, 3 Stomp's
+|-
+| Stalker notes || Part 1 Plane-freezer Lakhrahnaz's, 2 Night-gazer Khighorahk's, 3 Shadow-forger Ihlakhizan's
+|-
+| Kal'gerion notes || Part 1 To'Kash the Bloodchiller's, 2 Har'Lakk the Riftsplitter's, 3 Bal'lak the Pummeller's
+|-
+| Astea frostweb's journal, Troll scrawlings, Environmental effects (part 1) || Astea Frostweb's, Icy Bones's, the Luminescent icefiend's
+|-
+| Hobgoblin scrawlings, The price of betrayal || The Hobgoblin Geomancer's, the Unholy cursebearer's
+|-
+| Equipment requisition receipts, Lexicus runewright's journal, Ammunition requisition orders || Rammernaut's, Lexicus Runewright's, Sagittare's
+|}
+A boss's journal lies by its ladder, 1 in 4, once it is dead. Divine skinweaver's journal is not found in this world.
+
+[[Category:Academy pages]] [[Category:Dungeoneering]]

@@ -51,7 +51,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
             // Guaranteed items
             for (item in guaranteedItems) {
                 if (isSpecialSlot(item.id)) {
-                    val rolls = RandomFunction.random(item.minAmt, item.maxAmt + 1)
+                    val rolls = item.amount()
                     repeat(rolls) {
                         weightedItemsToDrop.add(item)
                     }
@@ -70,7 +70,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
                     rngWeight -= weights?.get(index) ?: item.weight
                     if (rngWeight <= 0) {
                         if (isSpecialSlot(item.id)) {
-                            val rolls = RandomFunction.random(item.minAmt, item.maxAmt + 1)
+                            val rolls = item.amount()
                             repeat(rolls) {
                                 weightedItemsToDrop.add(item)
                             }

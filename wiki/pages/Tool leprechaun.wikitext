@@ -1,4 +1,5 @@
-{{Academy note|Tool leprechauns store your farming tools and note your crops, as in 2009. The skilling containers and the [[toolbelt]] come from the [[Skilling master]] in Falador Park and the Slayer masters, for points (see [[Slayer rewards]]).}}
+A '''tool leprechaun''' stands by most [[Farming]] patches. It looks after your farming tools, so you don't have to carry them, and turns your crops into notes. Tools can also live on your [[Toolbelt]].
+
 {{2009 article}}
 
 [[Category:Academy pages]]

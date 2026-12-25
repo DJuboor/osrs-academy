@@ -835,6 +835,15 @@ private val SKILLING_CAPE: Map<Int, Int> =
 /** The Skilling master's cape's look: the Woodcutting cape's icon view (zoom, angles, offsets) on its own models. */
 private val SKILLING_CAPE_LOOK = OsrsLook(45713, 45714, 45715, zoom = 2128, xan = 504, yan = 0, zan = 0, xoff = 0, yoff = 1)
 
+/**
+ * The new objs with a noted form, as the exchange, the bank and a shop hand over a stack of them: the note of the nth is obj
+ * [FIRST_NOTE] + n, so a new one goes on the end. Broken gear has none.
+ */
+val NOTED = listOf(14680, 14713, 14714, 14715, 14716) + // dragon pickaxe, overloads
+    listOf(15701, 15702, 15704, 15706, 15707, 15708) + (15710..15718) + // Zulrah's drops and what they make, the anti-venoms
+    (16006..16015) + (16300..16311) + listOf(16314, 16316, 16329) // Nex's, the level 90 gear, staff of light
+const val FIRST_NOTE = 15727
+
 /** Mirrors content.skill.slayer.RewardItems and content.system.CollectorItems; SlayerRewardsTest and CollectorsTest fail if they drift apart. */
 val NEW_OBJS = listOf(
     NewObj(16670, from = 7960, name = "Air rune pack", options = listOf("Open", "Open-all", null, null, "Drop"), value = 1700),
@@ -966,7 +975,7 @@ val NEW_OBJS = listOf(
         recolour = mapOf(43119 to 53487, 43325 to 53693, 43189 to 53557, 43080 to 53448, 43047 to 53415, 37962 to 53450, 43313 to 53681, 47417 to 53689, 43321 to 53689, 43200 to 53568, 41187 to 53603, 42209 to 53601, 40167 to 53607, 43127 to 53495, 43239 to 53607, 43241 to 53609)),
     // OSRS's Trollheim teleport tablet (TeleTabsListener, content.travel.Trollheim): the Watchtower tablet with its glow in snow white
     NewObj(15664, from = 8012, name = "Trollheim teleport", options = listOf("Break", null, null, null, "Drop"), recolour = mapOf(43992 to 43244),
-        value = 500, stockMarket = true),
+        value = 500, stockMarket = true, stackable = true),
     // the Ultra pouch (content.skill.runecrafting.UltraPouch): the giant pouch's look, its browns turned the Abyss's purple
     NewObj(15680, from = 5514, name = "Ultra pouch", options = listOf("Fill", "Empty", "Check", "Empty (noted)", "Drop"),
         recolour = mapOf(7223 to 49847, 6430 to 49822, 7467 to 49835, 6798 to 49806)),

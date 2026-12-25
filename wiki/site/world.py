@@ -11,6 +11,9 @@ literals, so a page can never run anything else.
     ⟦drop_rate(1,128,1,1,1)⟧            4.7/128                a rare of weight 1 in a table of 128, boosted x4.7
     ⟦drop_value(0,1,295,...)⟧           240                    coins a kill's drops fetch from the bots (combat_money.py)
 
+⟦when quests_complete⟧Already done here.⟦else⟧Do it first.⟦end⟧ shows one text or the other, by an on/off dial. It is written as it is in a
+page, within one paragraph or list item.
+
 Defaults are the deployed presets (server/data/academy/presets.json via deploy/config.py; tests/test_world.py keeps them equal), for a world never reached.
 """
 
@@ -54,6 +57,7 @@ SKILLS = ["Attack", "Defence", "Strength", "Hitpoints", "Ranged", "Prayer", "Mag
           "Hunter", "Construction", "Summoning", "Dungeoneering"]  # Skills.SKILL_NAME: a skill's slot is its index
 MARK = re.compile(r"⟦([a-z_]+)\(([^()⟦⟧]*)\)⟧")
 NUM = re.compile(r"-?\d+(?:\.\d+)?")
+WHEN = re.compile(r"⟦when ([a-z_]+)⟧(.*?)⟦else⟧(.*?)⟦end⟧", re.S)  # what a page says with an on/off dial on (a number: above 0), and with it off
 
 
 def defaults(world_id: int = PROD) -> dict:
@@ -336,12 +340,120 @@ def minigame_points(d: dict, points: float) -> int:
     return math.floor(points * d["minigame_points"] + 0.5)
 
 
+def kill_coins_at(level: float) -> int:
+    """The coins a kill of this combat level pays on average with kill_coins on (Drops.killCoins): half to one and a half times
+    a figure by its level, never under 2,000."""
+    at = 55_000 if level >= 150 else 20_000 + (level - 40) * 10_000 / 109 if level >= 40 else 3_000 + level * 425
+    short = max(0.0, 2_000 - at / 2)  # how far the lowest roll falls under the floor
+    return round(at + short * short / 2 / at)
+
+
 def attack_ticks(d: dict, ticks: float) -> int:
     """A player's ticks between attacks with a weapon of this speed (Scaling.attackDelay)."""
     return max(1, int(ticks / max(1, d["player_attack_speed"])))
 
 
+# ---- how fast a skill trains: an action's odds, its ticks and its batch at this world's dials ----
+
+AXES = ((1, 1), (6, 2), (21, 4), (31, 5), (41, 6), (61, 7))  # Woodcutting level, SkillingTool's place of the best axe
+PICKAXES = ((1, 0.1), (6, 0.2), (21, 0.3), (31, 0.45), (41, 0.65))  # Mining level, the best pickaxe's ratio
+
+
+def _best(table: tuple, level: float) -> float:
+    return [v for lvl, v in table if lvl <= level][-1]
+
+
+def mining_swing(d: dict, authentic: float = 4) -> float:
+    """Ticks from one swing at a rock to the next: a script delayed n ticks runs on the tick after them (ScriptProcessor)."""
+    return (d["mining_ticks"] or authentic) + 1
+
+
+def swing_xp(d: dict, level: float, style: float, attack: float, strength: float, defence: float, guard: float, hp: float,
+             ticks: float, base: float = 0) -> float:
+    """Base XP a tick in the skill being trained, no potions or prayers and every level the same: 4 for each point of damage
+    (CombatSwingHandler.addExperience) and a spell's own. style 0 melee (aggressive), 1 Ranged (rapid), 2 Magic, where strength is
+    the spell's highest hit; the monster's defence level (its Magic level against a spell), its bonus and its hitpoints."""
+    mine, theirs = (level + 8) * (attack + 64), (defence + 9) * (guard + 64)
+    lands = 1 - (theirs + 2) / (2 * (mine + 1)) if mine > theirs else mine / (2 * (theirs + 1))
+    top = int(strength if style == 2 else (level + (11 if style == 0 else 8)) * (strength + 64) / 640 + 0.5)
+    hits = [min(h, hp) for h in range(top + 1)]  # no hit is bigger than what the monster has left
+    every = ticks - 1 if style == 1 else ticks
+    return (4 * lands * sum(hits) / len(hits) + base) / attack_ticks(d, every)
+
+
+def pace(d: dict, kind: float, level: float, p: tuple) -> float:
+    """Base XP a tick at a level, the extras of a batch counted. kind and its numbers:
+    0 making: xp, ticks an action, 1 if the action batches, 1 if it follows the smithing speed dial
+    1 fishing (Fish.getSuccessChance): xp, level, chance at 1, chance at 99 for each fish of the spot, the highest level first
+    2 chopping (RandomFunction.getSkillSuccessChance): xp, the tree's low and high and what an axe's place adds to each
+    3 mining (MiningListener.checkReward): xp, the rock's level and rate
+    4 picking a pocket (ThievingListeners): xp, the target's low and high and the ticks it stuns you for
+    5 fighting: see swing_xp"""
+    many, lucky = d["batch"], d["skill_success_multiplier"]
+    if kind == 0:
+        xp, ticks, batched, forge = p
+        return xp * (many if batched else 1) / ((d["smithing_ticks"] or ticks) if forge else ticks)
+    if kind == 1:
+        xp, left = 0.0, 1.0
+        for each, lvl, low, high in zip(p[::4], p[1::4], p[2::4], p[3::4]):
+            if lvl <= level:
+                chance = max(0.0, min(1.0, ((level - 1) * (high - low) / 98 + low) * lucky))
+                xp, left = xp + left * chance * each, left * (1 - chance)
+        return xp * many / (6 - left)  # the next try is 5 ticks after a miss, 6 after a catch
+    if kind == 2:
+        xp, low, high, more_low, more_high = p
+        axe = _best(AXES, level)
+        value = math.floor((low + axe * more_low) * (99 - level) / 98) + math.floor((high + axe * more_high) * (level - 1) / 98) + 1
+        chance = min(1.0, value / 256 * lucky)
+        return xp * many * chance / (3 + chance)  # the next swing is 3 ticks after a miss, 4 after a log
+    if kind == 5:
+        return swing_xp(d, level, *p)
+    if kind == 4:
+        xp, low, high, stun = p
+        chance = min(1.0, (math.floor(low * (99 - level) / 98) + math.floor(high * (level - 1) / 98) + 1) / 256 * lucky)
+        return xp * chance / (2 * chance + stun * (1 - chance))
+    xp, lvl, hard = p
+    host, client = 100 * hard, (1 + level - lvl) * (1 + _best(PICKAXES, level)) * lucky
+    return xp * many * (client / host / 2 if client <= host else 1 - host / client / 2) / mining_swing(d)
+
+
+def food_safe(d: dict, level: float, low: float, high: float) -> str:
+    """The Cooking level a food stops burning at (RandomFunction.getSkillSuccessChance reaches 1), from the level that cooks it."""
+    for lvl in range(int(level), 100):
+        if (math.floor(low * (99 - lvl) / 98) + math.floor(high * (lvl - 1) / 98) + 1) / 256 * d["skill_success_multiplier"] >= 1:
+            return str(lvl)
+    return "never"
+
+
+def short(x: float) -> str:
+    """An hourly figure to three places: 950, 27,300, 4.25M, 1.05B."""
+    if x >= 1_000_000_000:
+        return f"{float(f'{x / 1_000_000_000:.3g}'):g}B"
+    if x >= 1_000_000:
+        return f"{float(f'{x / 1_000_000:.3g}'):g}M"
+    return f"{int(float(f'{x:.3g}')):,}"
+
+
+def train_hour(d: dict, slot: float, kind: float, lo: float, hi: float, *p: float) -> str:
+    """XP an hour without walking or banking, at the start and (where it grows) the end of a level range."""
+    a, b = (short(pace(d, kind, lvl, p) * rate(d, slot) * 3_600_000 / d["tick_ms"]) for lvl in (lo, max(lo, hi - 1)))
+    return a if a == b else f"{a} to {b}"
+
+
+def train_time(d: dict, slot: float, kind: float, lo: float, hi: float, *p: float) -> str:
+    """The time a level range takes at pace, without walking or banking."""
+    ticks = sum((xp_for_level(d, lvl + 1) - xp_for_level(d, lvl)) / (pace(d, kind, lvl, p) * rate(d, slot)) for lvl in range(int(lo), int(hi)))
+    s = ticks * d["tick_ms"] / 1000
+    return "under a minute" if s < 60 else duration(d, round(s / 60) * 60_000 / d["tick_ms"])
+
+
 FUNCS: dict[str, Callable[..., str]] = {
+    "train_hour": train_hour,
+    "train_time": train_time,
+    "food_safe": food_safe,
+    "mining_swing": lambda d, authentic=4: num(mining_swing(d, authentic)),
+    "kill_coins": lambda d: "on" if d["kill_coins"] else "off",
+    "kill_coins_at": lambda d, level: num(kill_coins_at(level)),
     "world_id": lambda d: str(d["world_id"]),
     "xp_multiplier": lambda d: num(d["xp_multiplier"]),
     "quest_xp_multiplier": lambda d: num(d["quest_xp_multiplier"]),
@@ -474,7 +586,10 @@ def fill(s: str, d: dict) -> str:
         except (TypeError, ValueError, ZeroDivisionError):
             log.warning("bad world formula: %s", m.group(0))
             return m.group(0)
-    return MARK.sub(one, s) if "⟦" in s else s
+    if "⟦" not in s:
+        return s
+    s = WHEN.sub(lambda m: (m.group(2) if d[m.group(1)] else m.group(3)) if m.group(1) in DEFAULTS else m.group(0), s)
+    return MARK.sub(one, s)
 
 
 def fetch(mcp_url: str, timeout: float = 3.0) -> dict:

@@ -361,3 +361,8 @@ def test_a_server_without_ai_play_says_no_word_of_it_on_any_page_or_quick_guide(
     assert not said, said
     # and the build hands the world's switch to the guides it renders, as this test does
     assert "lambda n: icon_ids.get(norm(n)), ai_play=ai_play)" in (build.WIKI / "site/build.py").read_text()
+
+
+def test_a_skills_page_is_about_no_one_thing_of_its_name():
+    assert build.no_thing("[[Category:Academy pages]] [[Category:Skills]]") and build.no_thing("A house.<!--no facts-->")
+    assert not build.no_thing("[[Category:Academy pages]] [[Category:Slayer]]") and not build.no_thing("[[Category:Skills]]")

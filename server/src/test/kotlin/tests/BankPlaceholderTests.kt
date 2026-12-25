@@ -34,6 +34,20 @@ class BankPlaceholderTests {
         Assertions.assertEquals(1, player.bank.get(1)?.amount)
     }
 
+    @Test fun aChargedItemsPlaceholderIsItsEmptyOnesTooAndBack() {
+        val (empty, charged) = Item(content.boss.zulrah.ZulrahItems.BLOWPIPE_EMPTY) to Item(content.boss.zulrah.ZulrahItems.BLOWPIPE, 1, 614)
+        player.bank.add(Item(empty.id))
+        for ((out, back) in listOf(empty to charged, charged to empty)) {
+            player.bank.takeItem(3, 1)
+            Assertions.assertEquals(0, player.bank.get(3)?.amount)
+            player.inventory.clear()
+            player.bank.deposit(back, true)
+            Assertions.assertEquals(back.id, player.bank.get(3)?.id, "${out.id}'s slot takes ${back.id}")
+            Assertions.assertEquals(back.charge, player.bank.get(3)?.charge)
+            Assertions.assertEquals(4, player.bank.toArray().count { it != null })
+        }
+    }
+
     @Test fun releaseRemovesPlaceholders() {
         player.bank.takeItem(1, 1)
         player.bank.takeItem(2, 2)

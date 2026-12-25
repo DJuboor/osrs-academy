@@ -1,5 +1,4 @@
-{{Academy note|The Gatherer's outfit is a four-piece set from the [[Skilling master]] that adds bonus experience in Mining, Woodcutting, Fishing and Hunter. Each piece helps alone; the whole set gives 2.5%. It has no combat stats.}}
-The '''Gatherer's outfit''' (hat, top, legs and boots) is bought with skilling points on the Buy tab of the [[Skilling master]]'s rewards window. It looks like the lumberjack outfit and is worn in the same slots.
+The '''Gatherer's outfit''' (hat, top, legs and boots) gives extra experience in [[Mining]], [[Woodcutting]], [[Fishing]] and [[Hunter]] while you wear it: 2.5% for the whole set. Buy it from the [[Skilling master]] with skilling points. It gives no protection in a fight.
 
 == Pieces ==
 {| class="wikitable"

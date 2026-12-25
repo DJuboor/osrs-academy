@@ -22,6 +22,7 @@ public final class AutocastSelectPlugin extends ComponentPlugin {
 		ComponentDefinition.forId(319).setPlugin(this);
 		ComponentDefinition.forId(310).setPlugin(this);
 		ComponentDefinition.forId(406).setPlugin(this);
+		ComponentDefinition.forId(content.minigame.dungeoneering.DgSpellbook.AUTOCAST).setPlugin(this); // academy
 		return this;
 	}
 
@@ -44,7 +45,11 @@ public final class AutocastSelectPlugin extends ComponentPlugin {
 		player.removeAttribute("autocast_select");
 		final WeaponInterface w = player.getExtension(WeaponInterface.class);
 		if (w != null) {
-			w.selectAutoSpell(button, true, false);
+			if (component.getId() == content.minigame.dungeoneering.DgSpellbook.AUTOCAST) { // academy
+				content.minigame.dungeoneering.DgSpellbook.pick(player, button);
+			} else {
+				w.selectAutoSpell(button, true, false);
+			}
 			player.getInterfaceManager().openTab(w);
 		}
 		return true;

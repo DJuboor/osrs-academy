@@ -1,6 +1,9 @@
 package content
 
+import TestUtils
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -213,5 +216,12 @@ class DialogueLabelsTest {
             }
         }
         assertEquals(endsOnAQuestion, hits.toSet(), "goto the label that answers; or, where the talk does end on the question, list it")
+    }
+
+    /** A title too long for the space between the options' near swords takes the pair that stands further apart. */
+    @Test fun a_long_title_moves_its_swords_apart() {
+        TestUtils.preTestSetup()
+        assertFalse(core.game.dialogue.OptionTitle.wide("Select an Option"))
+        assertTrue(core.game.dialogue.OptionTitle.wide("Difficulty: the party size the floor is made for"))
     }
 }

@@ -114,6 +114,17 @@ class Obj(val id: Int, val ops: List<Pair<Int, ByteArray>>) {
         return out.toByteArray()
     }
 
+    /** The definition with obj [note] (opcode 97) as its noted form. */
+    fun withNote(note: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        for ((op, payload) in ops) if (op != 97) {
+            out.write(op)
+            out.write(payload)
+        }
+        out.write(byteArrayOf(97, (note ushr 8).toByte(), note.toByte(), 0))
+        return out.toByteArray()
+    }
+
     /** The definition with [newName] (opcode 2) where its name was. */
     fun withName(newName: String): ByteArray {
         val out = ByteArrayOutputStream()

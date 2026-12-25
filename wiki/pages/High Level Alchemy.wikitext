@@ -1,0 +1,29 @@
+'''High Level Alchemy''', or '''high alch''', is a [[Magic]] spell that turns an item into coins, wherever you are. It pays 60% of the item's value. It is the easiest way to train Magic without fighting, and the best way to sell things that nobody buys.
+
+{| class="wikitable"
+! Level !! Runes !! XP !! Casts an hour
+|-
+| 55 [[Magic]] || 1 [[nature rune]], 5 [[fire rune]]s || {{XP here|65|Magic}} || {{World|per_hour|1|5}}
+|}
+
+== How to use it ==
+# Wield a [[staff of fire]], so a cast costs only the nature rune ({{Price|bot sells|Nature rune}} coins from the [[Grand Exchange]] bots).
+# Withdraw what you want to alch as '''notes''', so the whole stack takes one slot.
+# Cast the spell on the stack. Each cast takes one item.
+
+== What to alch ==
+* '''Things you made yourself''' from your own logs, ore or hides. They cost you only the rune.
+* '''Drops''' whose alchemy pays more than the [[Grand Exchange]] bots do. An item's page shows both.
+* An item's '''value''' is not its price on the exchange. A costly item can alch for very little, so check first.
+* One cast never pays more than {{World|alch_payout_cap}} coins.
+The [[Money making guide#Making things|money making guide]] shows what alching each thing you can make leaves you.
+
+== Low Level Alchemy ==
+[[Low Level Alchemy]] works the same from level 21, for 3 fire runes and a nature rune, but pays 40% of the value and {{XP here|31|Magic}} experience.
+
+== See also ==
+* [[Magic training]]
+* [[Money making guide]]
+<!--also: High alchemy; High alch; Alching-->
+
+[[Category:Academy pages]] [[Category:Magic]]

@@ -220,7 +220,7 @@ public class GroundItemsOverlay extends Overlay
 					.append(')');
 			}
 
-			itemStringBuilder.append(priceText(config.priceDisplayMode(), item, rt4.AcademyDungeonKeys.onFloor(), plugin.smugglerPrice(item)));
+			itemStringBuilder.append(priceText(config.priceDisplayMode(), item, rt4.AcademyDungeonKeys.onFloor(), plugin.smugglerPrice(item), plugin.dungeonTier(item)));
 
 			final String itemString = itemStringBuilder.toString();
 			itemStringBuilder.setLength(0);
@@ -346,8 +346,9 @@ public class GroundItemsOverlay extends Overlay
 
 	}
 
-	/** The price after an item's name: the guide's and high alchemy's by the display mode, or on a Daemonheim floor what the Smuggler pays. */
-	static String priceText(PriceDisplayMode displayMode, GroundItem item, boolean onFloor, long smuggler)
+	/** The price after an item's name: the guide's and high alchemy's by the display mode, or on a Daemonheim floor its tier, if it has
+	 *  one, and what the Smuggler pays: "(T1: 108 coins)", "(450 coins)". */
+	static String priceText(PriceDisplayMode displayMode, GroundItem item, boolean onFloor, long smuggler, int tier)
 	{
 		if (item.getId() == GroundItemsPlugin.COINS || displayMode == PriceDisplayMode.OFF)
 		{
@@ -355,7 +356,7 @@ public class GroundItemsOverlay extends Overlay
 		}
 		if (onFloor)
 		{
-			return price("Smuggler: ", smuggler, smuggler == 1 ? " coin" : " coins");
+			return smuggler <= 0 && tier > 0 ? " (T" + tier + ")" : price(tier > 0 ? "T" + tier + ": " : "", smuggler, smuggler == 1 ? " coin" : " coins");
 		}
 		switch (displayMode)
 		{

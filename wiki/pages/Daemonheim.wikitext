@@ -9,11 +9,11 @@
 == The camp ==
 * '''Fremennik banker''', at the cart just west of the dungeon entrance (Bank, Collect). Nothing may be carried into the dungeons, so bank first. Al Kharid's bank is close to the other end of the ferry.
 * '''Wiglaf''' cooks for the camp, south-west of the castle. '''Estrith''' walks the cliffs on her rounds and stops by his pot. '''Sonje''' charts the coast by the jetty. Rooks, gulls, cormorants and the camp's chickens are about.
-* '''Thok, Master of Dungeoneering''', in the camp south of the castle, sells the Dungeoneering cape at level 99 and the master cape at 120, and sets the Daemonheim Tasks (Daemonheim's [[Achievement Diary]]; see [[Dungeoneering#Daemonheim Tasks]]), giving an aura tier for each finished set.
-* The '''Rewards trader''', by Thok in the camp, sells the Dungeoneering rewards for tokens (see [[Dungeoneering#Rewards]]). The [[Smuggler]] trades only inside the dungeons.
+* '''Thok, Master of Dungeoneering''', in the camp south of the castle, sells the Dungeoneering cape at level 99 and the master cape at 120, and sets the Daemonheim Tasks (Daemonheim's [[Achievement Diary]]; see [[Dungeoneering/Daemonheim Tasks]]), giving an aura tier for each finished set.
+* The '''Rewards trader''', by Thok in the camp, sells the Dungeoneering rewards for tokens (see [[Dungeoneering/Rewards]]). The [[Smuggler]] trades only inside the dungeons.
 
 == The castle ==
-The dungeon entrances are in the castle's hall, with barriers to the waiting rooms for each group of floors, where those waiting are teamed up into parties (see [[Dungeoneering#Parties]]). To go down from an entrance, form a party first, even to go alone: use the ring of kinship's ''Open party interface'' and choose ''Form party''; or find one in the [[Group Finder]], where the hall's regulars list theirs. Everything but the ring must be banked first, and no familiar or pet goes in.
+The dungeon entrances are in the castle's hall, with barriers to the waiting rooms for each group of floors, where those waiting are teamed up into parties (see [[Dungeoneering/Inside a dungeon#Parties]]). To go down from an entrance, form a party first, even to go alone: use the ring of kinship's ''Open party interface'' and choose ''Form party''; or find one in the [[Group Finder]], where the hall's regulars list theirs. Everything but the ring must be banked first, and no familiar or pet goes in.
 
 == Below ==
 * [[Dungeoneering]] tells the floors, parties, doors, binding and rewards.

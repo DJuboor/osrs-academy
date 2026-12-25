@@ -1,0 +1,40 @@
+'''Firemaking''' is the skill of lighting logs. A fire cooks food ([[Cooking]]), and higher levels let you light lanterns, beacons and pyres. To level it, follow [[Firemaking training]].
+
+== How it works ==
+Use a [[tinderbox]] on logs, or choose Light on them. You can't light a fire inside a bank or on top of anything else.
+* '''Catching''': you try every 3 [[tick]]s until the log catches. The chance is about half at the level a log unlocks and grows from there. The world's success multiplier doesn't change it.
+* '''Chains''': after a fire you step aside. Start the next log within 2 ticks and it catches at once, whatever your level. Keep the chain going and a whole backpack burns without a failed try.
+* A fire burns for a while and leaves [[ashes]].
+
+== Logs ==
+{| class="wikitable"
+! Logs !! Level !! XP !! Always catch from
+|-
+| [[Logs]] || 1 || {{XP here|40|Firemaking}} || 1
+|-
+| [[Oak logs]] || 15 || {{XP here|60|Firemaking}} || 26
+|-
+| [[Willow logs]] || 30 || {{XP here|90|Firemaking}} || 52
+|-
+| [[Teak logs]] || 35 || {{XP here|105|Firemaking}} || 61
+|-
+| [[Maple logs]] || 45 || {{XP here|135|Firemaking}} || 78
+|-
+| [[Mahogany logs]] || 50 || {{XP here|157.5|Firemaking}} || 87
+|-
+| [[Yew logs]] || 60 || {{XP here|202.5|Firemaking}} || never (94% at 99)
+|-
+| [[Magic logs]] || 75 || {{XP here|303.8|Firemaking}} || never (71% at 99)
+|}
+
+== Gear that helps ==
+* [[Flame gloves]] and the [[ring of fire]]: 2% more experience each, 5% together.
+* [[Firemaking cape]]: every log catches on the first try.
+* [[Inferno adze]] (61 Woodcutting, 92 Firemaking): burns one log in four as you chop, for the Firemaking experience too.
+
+== See also ==
+* [[Firemaking training]]
+* [[Woodcutting]] and [[Woodcutting training]]
+* [[Light source]]
+
+[[Category:Academy pages]] [[Category:Skills]]

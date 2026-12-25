@@ -1,0 +1,48 @@
+'''Attack''' is the skill that makes your melee swings land more often, and lets you wield better weapons. To level it, follow [[Combat training]].
+
+== How it works ==
+* A higher Attack level makes a swing more likely to land. It does not make it hit harder: that is [[Strength]].
+* Fight in the '''Accurate''' style to train it. Each point of damage pays {{XP here|4|Attack}} Attack and {{XP here|1.33|Hitpoints}} [[Hitpoints]] experience. '''Controlled''' shares the experience between Attack, Strength and Defence.
+* Your weapon's attack bonus matters as much as your level. Bonuses are for stab, slash or crush, and some monsters are weak to one of them.
+
+== Weapons by level ==
+{| class="wikitable"
+! Level !! Weapons
+|-
+| 1 || [[Iron scimitar]] and other iron weapons
+|-
+| 5 || [[Steel scimitar]] and other steel weapons
+|-
+| 10 || [[Black scimitar]] and other black weapons
+|-
+| 20 || [[Mithril scimitar]] and other mithril weapons
+|-
+| 30 || [[Adamant scimitar]] and other adamant weapons
+|-
+| 40 || [[Rune scimitar]] and other rune weapons
+|-
+| 60 || [[Dragon scimitar]] and other dragon weapons
+|-
+| 70 || [[Abyssal whip]], [[Saradomin sword]], [[Barrows]] weapons
+|-
+| 75 || Godswords
+|-
+| 80 || [[Chaotic rapier|Chaotic]] weapons, from [[Dungeoneering]]
+|}
+* A '''scimitar''' is the best weapon of each metal for training. The [[dragon scimitar]] needs [[Monkey Madness]]; the [[dragon dagger]] and [[dragon longsword]] need [[Lost City]].
+* The [[granite maul]] needs 50 Attack and 50 Strength.
+* The strongest of every kind are on [[Weapons/Highest bonuses]].
+
+== Ways to raise it for a while ==
+* An [[attack potion]] or [[super attack]].
+* The prayers Clarity of Thought (7), Improved Reflexes (16), Incredible Reflexes (34), [[Chivalry]] (60) and [[Piety]] (70). See [[Prayer]].
+
+== Quests ==
+{{Quest rewards|Attack}}
+
+== See also ==
+* [[Combat training]], [[Strength]], [[Defence]], [[Hitpoints]]
+* [[Maximum hit]], for the exact sums
+* [[Skillcape]]
+
+[[Category:Academy pages]] [[Category:Skills]]

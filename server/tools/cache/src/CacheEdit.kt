@@ -303,6 +303,7 @@ fun main(args: Array<String>) {
             if (obj.params.isNotEmpty()) bytes = Obj.decode(obj.id, bytes).withParams(obj.params)
             if (obj.stockMarket) bytes = Obj.decode(obj.id, bytes).withStockMarket()
             if (obj.stack.isNotEmpty() || obj.stackable) bytes = Obj.decode(obj.id, bytes).withStack(obj.stack)
+            if (obj.id in NOTED) bytes = Obj.decode(obj.id, bytes).withNote(FIRST_NOTE + NOTED.indexOf(obj.id))
             val check = Obj.decode(obj.id, bytes)
             check(check.name == obj.name && check.options == obj.options && check.params == obj.params) { "obj ${obj.id}: encoding" }
             if (!new) {
@@ -319,6 +320,18 @@ fun main(args: Array<String>) {
             }
             newObjs[obj.id] = bytes
             println("obj ${obj.id} ${obj.name} (looks like ${obj.from}): new, ${obj.options}")
+        }
+
+        // Notes: the obj it is of (opcode 97) on 530's note paper (98: obj 799), all a noted obj's definition holds
+        for ((n, of) in NOTED.withIndex()) {
+            val id = FIRST_NOTE + n
+            check(of in objIds && id in objIds) { "note $id of $of: no such obj" }
+            val bytes = byteArrayOf(97, (of ushr 8).toByte(), of.toByte(), 98, (799 ushr 8).toByte(), 799.toByte(), 0)
+            val have = newObjs[id] ?: objBytes(id)
+            if (have.contentEquals(bytes)) { println("obj $id: note of $of (unchanged)"); continue }
+            check(have.size == 1) { "obj $id is already another obj" }
+            newObjs[id] = bytes
+            println("obj $id: note of $of")
         }
 
         // New seqs: a copy of another with the obj in hand changed; one already there with the same bytes is left alone

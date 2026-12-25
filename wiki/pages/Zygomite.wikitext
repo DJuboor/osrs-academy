@@ -1,5 +1,6 @@
-{{Academy note|Zygomites as this world's code runs them: waking one, finishing it with fungicide, and refilling the spray. The 2009 article below describes the original monster.}}
-'''Zygomites''' hide as '''Fungi''' in [[Zanaris]]: level 74 ones by the furnace (around 2415,4470) and level 86 ones by the [[Cosmic Altar]] path (around 2416,4374). You need 57 [[Slayer]] and Chaeldar assigns them as "mutated zygomites".
+
+
+'''Zygomites''' hide as '''Fungi''' in [[Zanaris]]: level 74 ones by the furnace (around {{Tile|2415|4470|0}} and level 86 ones by the [[Cosmic Altar]] path (around {{Tile|2416|4374|0}}. You need 57 [[Slayer]] and Chaeldar assigns them as "mutated zygomites".
 
 == Fighting one ==
 * Pick a fungus to wake the zygomite inside; it attacks at once.

@@ -1,52 +1,82 @@
-{{Academy note|Guides for this world, by level range, from its own engine and data. Each guide opens with its fastest route and how many actions it is from 1 to 99<!--worlds--> on Express and on Normal<!--/worlds-->; quest rewards are paid {{World|quest_xp_paid}}, and each guide lists the quests that unlock things for its skill. The 2009 guides below describe methods at RuneScape's rates; where they disagree with this world, <!--worlds-->the academy pages are right.<!--/worlds--><!--one-world-->the pages written for this world are right.<!--/one-world-->}}
-== 1 to 99 at a glance ==
-<!--worlds-->Express pays 25 times 2009's experience (75 times in Mining, Smithing, Firemaking and Hunter) and its 99 is 998,458 experience; Normal is 2009's, with 99 at 13,034,431. So on Express a skill is a few hundred actions, and what costs time is travel, materials, laps and fights; on Normal it is the 2009 grind.<!--/worlds-->
-<!--one-world-->This world pays 2009's experience, with 99 at {{XP at level|99}}: every skill is the 2009 grind, and quests are the fastest early levels.<!--/one-world-->
-{| class="wikitable sortable"
-! Skill !! Route !! Express, 1 to 99 !! Normal, 1 to 99
+Pick a skill for its guide. Each guide gives a route from 1 to 99, what to do at your level, where to go, and the experience an hour on this world.
+
+== Combat ==
+{| class="wikitable"
+! Skill !! The route in short
 |-
-| [[Combat training|Attack, Strength, Defence, Ranged, Magic]] || the most damage an hour: Strength first, then monsters you hit often || 9,985 damage a skill || 3,258,608 damage a skill
+| [[Combat training|Attack]] || Rock Crabs, then Slayer tasks
 |-
-| [[Prayer training|Prayer]] || dragon bones, buried or crushed; the Ectofuntus or a gilded altar for fewer || 278 bones buried, 70 at the Ectofuntus || 181,034 buried, 45,259 at the Ectofuntus
+| [[Combat training|Strength]] || Rock Crabs, then Slayer tasks
 |-
-| [[Slayer training|Slayer]] || <!--worlds-->Turael for points on Express, the<!--/worlds--><!--one-world-->the<!--/one-world--> strongest master you can use<!--worlds--> for experience<!--/worlds--> || 39,938 hitpoints of task monsters || 13,034,431
+| [[Combat training|Defence]] || Rock Crabs, then Slayer tasks
 |-
-| [[Mining training|Mining]] || copper, iron, coal, then mithril, all north of the Wizards' Guild || about 4 minutes of mining || iron, then coal
+| [[Combat training|Hitpoints]] || rises by itself as you fight
 |-
-| [[Smithing training|Smithing]] || the platebody with the most bars your level allows || 57 items || 46,621 items
+| [[Ranged training|Ranged]] || Rock Crabs, then Slayer tasks
 |-
-| [[Woodcutting training|Woodcutting]] || oaks, willows, then teak and mahogany at Etceteria || about 10 minutes || teaks from 35
+| [[Magic training|Magic]] || fire spells; alchemy from 55
 |-
-| [[Firemaking training|Firemaking]] || chained lines; yews from 60 || 73 logs || 65,368 logs
+| [[Prayer training|Prayer]] || dragon bones on a gilded altar
 |-
-| [[Fishing training|Fishing]] || lure, then lobsters (the Fishing Guild from 68) || about 19 minutes || lobsters, then monkfish and karambwan
+| [[Slayer training|Slayer]] || the best master you can use
 |-
-| [[Cooking training|Cooking]] || karambwan from 32 || 221 cooked || 69,065 cooked
+| [[Summoning training|Summoning]] || blue charms
 |-
-| [[Crafting training|Crafting]] || cut gems to 63, then dragonhide bodies || 198 items || 54,839 items
-|-
-| [[Fletching training|Fletching]] || arrows, 15 an action || 242 actions || 72,290 actions
-|-
-| [[Herblore training|Herblore]] || the best potion your herbs allow; Saradomin brews from 81 || 272 potions || 77,040 potions
-|-
-| [[Thieving training|Thieving]] || the best pickpocket target; paladins from 70 || 325 successes || 91,181 successes
-|-
-| [[Agility training|Agility]] || Gnome course, the Pyramid, then Dorgesh-Kaan from 70 || 23 laps || 5,352 laps
-|-
-| [[Runecrafting training|Runecrafting]] || the Ourania altar || 2,305 pure essence || 740,289 pure essence
-|-
-| [[Hunter training|Hunter]] || birds, lizards and salamanders, then red chinchompas || 56 catches || 49,630 catches
-|-
-| [[Farming training|Farming]] || a tree a level band; crops grow at once on Express || 7 trees || 1,099 trees
-|-
-| [[Construction training|Construction]] || the highest-experience piece at your level; free on Express || 17 builds || the plan on its page
-|-
-| [[Summoning training|Summoning]] || gold charms to 29, then blue charms on minotaurs || 17 gold and 63 blue charms || 696 gold and about 18,400 blue charms
+| [[Dungeoneering training|Dungeoneering]] || deeper floors as you level
 |}
-Counts are the experience from 1 to 99 on each world's curve over the route's experience per action; each guide shows its route level by level and how it is worked out.
 
-[[Dungeoneering]], the skill of [[Daemonheim]], goes to 120 and is trained only on Daemonheim's floors: its page has the floors, the experience a floor pays and the rewards.
+== Gathering ==
+{| class="wikitable"
+! Skill !! The route in short
+|-
+| [[Mining training|Mining]] || iron, coal, then mithril
+|-
+| [[Fishing training|Fishing]] || trout, lobster, then monkfish
+|-
+| [[Woodcutting training|Woodcutting]] || oak, teak, then mahogany
+|-
+| [[Farming training|Farming]] || the best tree you can plant
+|-
+| [[Hunter training|Hunter]] || birds, salamanders, then Pawya
+|}
 
-== This world's guides ==
-[[Combat training]], [[Prayer training]], [[Slayer training]], [[Mining training]], [[Smithing training]], [[Woodcutting training]], [[Firemaking training]], [[Fishing training]], [[Cooking training]], [[Crafting training]], [[Fletching training]], [[Herblore training]], [[Thieving training]], [[Agility training]], [[Runecrafting training]], [[Hunter training]], [[Farming training]], [[Construction training]], [[Summoning training]]. Starting out: [[New player guide]]; for money: [[Money making guide]].
-{{2009 article}}
+== Making ==
+{| class="wikitable"
+! Skill !! The route in short
+|-
+| [[Smithing training|Smithing]] || platebodies from 18
+|-
+| [[Cooking training|Cooking]] || karambwan from 30
+|-
+| [[Crafting training|Crafting]] || gems, then dragonhide
+|-
+| [[Fletching training|Fletching]] || arrows
+|-
+| [[Herblore training|Herblore]] || the best potion you can make
+|-
+| [[Runecrafting training|Runecrafting]] || the [[Ourania altar]]
+|-
+| [[Construction training|Construction]] || oak, teak, then mahogany pieces
+|-
+| [[Firemaking training|Firemaking]] || the best log, in a line
+|}
+
+== Getting about and stealing ==
+{| class="wikitable"
+! Skill !! The route in short
+|-
+| [[Agility training|Agility]] || the Gnome course, then the [[Agility Pyramid]]
+|-
+| [[Thieving training|Thieving]] || the best pocket you can pick
+|}
+
+== Where to begin ==
+* '''New here?''' Train [[Combat training|combat]] to about 40 first. It pays for the rest and opens most of the map.
+* ⟦when quests_complete⟧'''Quests''' are already done for you on this world, so you can go straight to the best places.⟦else⟧'''Quests''' give the first levels of many skills faster than training. Each guide lists the ones that pay its skill.⟦end⟧
+* '''Quickest to 99''': [[Firemaking training|Firemaking]], [[Fletching training|Fletching]] and [[Cooking training|Cooking]] need no travel once you have the materials.
+* '''Skills that pay for themselves''': [[Slayer training|Slayer]], [[Thieving training|Thieving]] and [[Farming training|Farming]].
+* '''Skills that cost coins''': [[Prayer training|Prayer]], [[Herblore training|Herblore]]⟦when free_construction⟧ and [[Summoning training|Summoning]]⟦else⟧, [[Summoning training|Summoning]] and [[Construction training|Construction]]⟦end⟧.
+
+For coins, see the [[Money making guide]]. To see every skill explained, see [[Skills]].
+
+[[Category:Academy pages]] [[Category:Skill training guides]]

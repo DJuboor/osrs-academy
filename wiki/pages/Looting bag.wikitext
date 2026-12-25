@@ -1,9 +1,8 @@
-{{Academy note|A Wilderness bag that holds 28 items, or 56 at its second tier, on top of your inventory. Monsters in the Wilderness drop it, or you can unlock it with Slayer or skilling points. You can fill it only in the Wilderness and empty it only at a bank. At the top tier, valuable Wilderness drops go into it on their own. If you die while carrying it, the bag is always lost.}}
-The '''looting bag''' carries extra loot out of the [[Wilderness]]. It works as it does in Old School.
+The '''looting bag''' carries extra loot out of the [[Wilderness]]: 28 items on top of your inventory, or 56 at its second tier. You fill it in the Wilderness and empty it at a bank. If you die with it, you always lose it.
 
 == Getting one ==
 * '''Drops.''' Any monster in the Wilderness can drop a looting bag for you if you don't already have one in your inventory or bank. The chance depends on the monster's combat level: level ÷ 150, from 1 in 15 at level 10 or lower to 1 in 3 at level 50 and up.
-* '''Unlock.''' Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). Each tier costs the same in Slayer points or skilling points, and you can pay for each tier with either. Both kinds of points unlock the same tier. Buying the first tier puts the bag in your inventory. The tiers belong to your account, and a bag from a drop also works at your tier.
+* '''Unlock.''' Unlock it in the Unlock tab of a Slayer master's or the [[Skilling master]]'s Rewards window (see [[Slayer rewards]]). You can pay for each tier with Slayer points or skilling points. Buying the first tier puts the bag in your inventory. The tiers belong to your account, and a bag from a drop also works at your tier.
 
 {| class="wikitable"
 ! Tier !! Points !! What it adds

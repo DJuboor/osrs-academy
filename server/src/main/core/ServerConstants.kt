@@ -388,6 +388,10 @@ class ServerConstants {
          *  play like a script flagged, and each player's net worth with where it came from (platform.live.StaffTools) */
         @JvmField
         var STAFF_TOOLS = false
+        /** academy: whether the portal's Bot watch starts on where the staff tools are (world.bot_watch): off, no click is
+         *  looked at until an owner turns it on in the portal's settings */
+        @JvmField
+        var BOT_WATCH = true
 
         /** academy: the three holidays as one yearly event each (world.holiday_seasons; content.event.holiday.Seasons):
          *  the holiday rares come from training in their season and from nothing else in the world. Off, the holiday
