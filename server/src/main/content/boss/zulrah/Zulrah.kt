@@ -54,7 +54,7 @@ import kotlin.math.abs
  * (more becomes 45-50). 500 hitpoints across all forms; the forms' defences are their npc configs.
  *
  * A death in the shrine is OSRS's: what the player would have lost goes to Priestess Zul-Gwenwynig, who gives it back
- * (free for the first 50 kills, then 100,000 coins: a sink). Leaving is by teleport, as OSRS's; logging out puts the
+ * (free for the first 50 kills, then 100,000 coins: a sink). Leaving is by teleport or the scroll a kill leaves, as OSRS's; logging out puts the
  * player back at Zul-Andra.
  */
 object Zulrah {
@@ -62,6 +62,7 @@ object Zulrah {
     const val SNAKELING_MELEE = 8723
     const val SNAKELING_MAGIC = 8724
     const val TOXIC_CLOUD = 44701
+    const val EXIT_SCROLL = 44704
 
     /** The source map: the shrine's template, two map squares (7720-7721); [MIDDLE] is what [ZulrahRotation]'s spots are measured from. */
     private val SOURCE = ZoneBorders(1920, 2560, 1984, 2688)
@@ -315,6 +316,9 @@ object Zulrah {
             }
         }
 
+        /** The scroll a kill leaves, as OSRS's: it can't be picked up, and takes the player back to Zul-Andra ([ZulAndra]). */
+        private var scroll: core.game.node.scenery.Scenery? = null
+
         /** Zulrah's death: its snakelings and clouds go with it, and the kill is counted. */
         fun killed() {
             if (over) return
@@ -324,6 +328,8 @@ object Zulrah {
             for ((s, _) in clouds) removeScenery(s)
             clouds.clear()
             core.api.setVarp(player, VARP_PHASE, 0)
+            val beside = core.game.world.map.Direction.values().map { player.location.transform(it) }.firstOrNull { core.game.world.map.RegionManager.isTeleportPermitted(it) }
+            scroll = addScenery(EXIT_SCROLL, beside ?: player.location, 0, 10)
             val kc = killCount(player) + 1
             setAttribute(player, KC, kc)
             platform.agent.Copilot.killed(player, "Zulrah")
@@ -339,6 +345,7 @@ object Zulrah {
             snakelings.clear()
             for ((s, _) in clouds) removeScenery(s)
             clouds.clear()
+            scroll?.let { removeScenery(it) }
             zulrah?.let { if (it.isActive) it.clear() }
             if (fight(player) === this) {
                 core.api.setVarp(player, VARP_PHASE, 0)
