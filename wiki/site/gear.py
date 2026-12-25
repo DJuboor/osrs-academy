@@ -5,10 +5,11 @@ equipQuest, attackSpeed, twoHanded, members, noSource), so a page's numbers are 
     {{Highest bonuses|Weapon|strength|f2p}}       free-to-play items only
     {{Gear table|melee weapon|Bronze scimitar|Iron scimitar}}   named items side by side, in the order given
     {{Equip quests}}                              the items a quest must be done to wear
+    {{Drop table|Corporeal Beast|Elysian sigil}}  named drops of one monster: how many, and the rate on the asking world
 
 render.Context hands a template its values only, so arguments are recognised by what they are, not by name or place:
-{{Highest bonuses|slot=Head|bonus=melee defence}} works the same. A Gear table naming an item the world doesn't have
-stops the build, so a page can't drift from the data.
+{{Highest bonuses|slot=Head|bonus=melee defence}} works the same. A Gear table naming an item the world doesn't have,
+or a Drop table one the monster doesn't drop, stops the build, so a page can't drift from the data.
 """
 
 from __future__ import annotations
@@ -16,7 +17,9 @@ from __future__ import annotations
 import html
 import re
 
+import combat_money
 from render import url
+from world import formula
 
 SLOTS = {"head": 0, "cape": 1, "neck": 2, "weapon": 3, "body": 4, "shield": 5, "legs": 7, "hands": 9, "feet": 10, "ring": 12,
          "ammunition": 13}
@@ -186,6 +189,30 @@ def equip_quests(pages: list[dict], title_of: dict) -> str:
     return f'<div class="table-wrap"><table class="wikitable gear"><tr><th>Quest</th><th>Items</th></tr>{rows}</table></div>'
 
 
+def drop_table(pages: list[dict], title_of: dict, args: list[str]) -> str:
+    """One monster's named drops, in the order given, at the asking world's rates."""
+    by_slug = {p["slug"]: p for p in pages}
+    npc = next((p for p in pages if p.get("kind") == "npc" and p["name"].casefold() == args[0].casefold() and p.get("dropRolls")), None)
+    if npc is None:
+        raise ValueError(f"Drop table: no monster {args[0]!r} with drops in this world")
+    drops = {display_name(by_slug[l["to"]]).casefold(): l for l in npc["links"] if l["rel"] == "drops" and l["to"] in by_slug}
+    rows = ""
+    for n in filter(None, args[1:]):
+        l = drops.get(n.casefold())
+        if l is None:
+            raise ValueError(f"Drop table: {args[0]} doesn't drop {n!r} in this world")
+        p = by_slug[l["to"]]
+        rate = "always"
+        for roll in npc["dropRolls"] if l.get("rate") != "always" else []:
+            kinds, boosted = combat_money.roll_kinds(roll)
+            if entries := [x for (_, w, s), k in zip(roll, kinds) if s == p["slug"] for x in (w, k, 1)]:
+                rate = formula("shared_chance", 1, 1, sum(w for _, w, _ in roll), len(boosted) // 2, *boosted, *entries)
+                break
+        rows += (f'<tr><td><a href="{url(title_of.get(p["slug"], p["title"]))}">{html.escape(display_name(p))}</a></td>'
+                 f'<td>{html.escape(str(l.get("count", "1")))}</td><td>{rate}</td></tr>')
+    return f'<div class="table-wrap"><table class="wikitable gear"><tr><th>Drop</th><th>How many</th><th>Rate here</th></tr>{rows}</table></div>'
+
+
 def template(pages: list[dict], title_of: dict | None = None):
     """The ctx.data hook for render.Context."""
     def data(name: str, args: list[str]) -> str | None:
@@ -193,6 +220,8 @@ def template(pages: list[dict], title_of: dict | None = None):
             return highest(pages, title_of or {}, args)
         if name == "gear table" and args:
             return gear_table(pages, title_of or {}, args)
+        if name == "drop table" and args:
+            return drop_table(pages, title_of or {}, args)
         if name == "equip quests":
             return equip_quests(pages, title_of or {})
         return None

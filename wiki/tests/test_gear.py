@@ -6,6 +6,7 @@ import pytest
 
 
 import gear  # noqa: E402
+from world import DEFAULTS, fill  # noqa: E402
 
 
 def item(name, slot, bonuses, members=False, **facts):
@@ -59,3 +60,16 @@ def test_an_item_the_cache_names_by_a_placeholder_shows_its_real_name():
     h = gear.gear_table([barrows], {}, ["melee armour", "Barrows gloves"])
     assert ">Barrows gloves</a>" in h and ">Gloves<" not in h
     assert gear.display_title(barrows) == "Barrows gloves"
+
+
+def test_drop_table_shows_the_rate_on_the_asking_world():
+    """Given a boss with a rare drop, When its drop is tabled, Then the rate follows the world's drop dials, and an item
+    it doesn't drop stops the build."""
+    boss = {"slug": "npc/boss", "kind": "npc", "title": "Boss", "name": "Boss", "facts": {},
+            "links": [{"rel": "drops", "to": "item/dragon-longsword", "count": "1", "rate": "1/1000"}],
+            "dropRolls": [[[1305, 1, "item/dragon-longsword"], [2, 999, None]]]}
+    h = gear.drop_table([*PAGES, boss], {}, ["Boss", "Dragon longsword"])
+    assert "1/1,000" in fill(h, {**DEFAULTS, "drop_multiplier": 1, "drop_cap": 0})
+    assert "1/100" in fill(h, {**DEFAULTS, "drop_multiplier": 10, "drop_cap": 4})
+    with pytest.raises(ValueError):
+        gear.drop_table([*PAGES, boss], {}, ["Boss", "Rune 2h sword"])
