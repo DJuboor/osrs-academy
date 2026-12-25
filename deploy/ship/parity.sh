@@ -50,8 +50,8 @@ ssh "$S" "[ -d $repo ] || git init -q --bare $repo; [ -z '$url' ] || git -C $rep
 # its cache first the host's last build's so only what changed crosses
 ssh "$S" "set -o pipefail; mkdir -p $d/kernel-target; docker run --rm -v $d:/d alpine sh -c 'rm -rf /d/tree; find /d -maxdepth 1 -name "tree-*" -mmin +1440 -exec rm -rf {} +' && mkdir -p $d/$t/server/data; p=\$(ls -td $R/builds/*/ 2>/dev/null | head -1); \
   [ -z \"\$p\" ] || [ ! -d \"\$p/server/data/cache\" ] || cp -a \"\$p/server/data/cache\" $d/$t/server/data/; \
-  git -C $repo archive $full -- server research/rl deploy/config.py deploy/docker/Dockerfile deploy/ship/parity-jar.sh deploy/ship/parity-cases.sh \
-    ':(exclude)server/tools/cache/base' ':(exclude)server/src/test/kernel-golden' | tar -x -C $d/$t && ln -sfn $d/kernel-target $d/$t/research/rl/kernel/target" \
+  git -C $repo archive $full -- server research/rl deploy/config.py deploy/docker deploy/ship/parity-jar.sh deploy/ship/parity-cases.sh \
+    ':(exclude)server/tools/cache/base' | tar -x -C $d/$t && ln -sfn $d/kernel-target $d/$t/research/rl/kernel/target" \
   || { echo "parity: no tree of the commit on $S"; exit 2; }
 rsync -a --delete server/data/cache/ "$S:$r/$t/server/data/cache/" || exit 2
 # The server's compiled classes, resources, bundled libraries and Maven settings, and the stage that builds them.

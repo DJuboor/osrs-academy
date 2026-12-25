@@ -51,10 +51,13 @@ esac
     assert all("--target build " in b and "deploy/docker/Dockerfile" in b for b in (tmp_path / "builds").read_text().splitlines())
 
 
-def test_the_tree_the_jar_is_built_from_is_the_images():
-    # Docker reuses a compile only for the same sources: what a ship's tree leaves out of server/src, the check's does too
-    left = lambda script: {w.strip("'") for w in (SHIP.parent / script).read_text().split() if w.startswith("':(exclude)server/src")}
-    assert left("stack.sh") == left("ship/parity.sh") == {":(exclude)server/src/test/kernel-golden"}
+def test_the_jar_is_built_from_the_sources_the_images_are():
+    # Docker reuses a compile only for the same sources. The check's tree has the golden files, which its kernel is built
+    # with, and a ship's has none: the Dockerfile's ignore file, in the check's tree beside it, keeps them from both builds
+    left = lambda script: {w.strip("'").split(")")[1] for w in (SHIP.parent / script).read_text().split() if w.startswith("':(exclude)server/src")}
+    ignored = (SHIP.parent / "docker/Dockerfile.dockerignore").read_text().splitlines()
+    assert left("ship/parity.sh") == set() and left("stack.sh") <= set(ignored)
+    assert " deploy/docker " in (SHIP / "parity.sh").read_text()
 
 
 @pytest.fixture
@@ -112,8 +115,9 @@ def test_a_smaller_run_keeps_no_pass(check, args, env):
     assert check(*args, **env)[2] == ""
 
 
-@pytest.mark.parametrize("bad", ["", "skip", "error"])
-def test_parity_workers_require_every_case_once(tmp_path, bad):
+@pytest.mark.parametrize("bad, last", [("", ""), ("skip", "clan-wars did not finish: 1 passed, 1 skipped in 1s"), ("error", "clan-wars did not finish: 2 passed in 1s"),
+                                       ("differs", "clan-wars DIFFERS: score kernel 16.682 engine 8.723 (allowed 4.728)")])
+def test_parity_workers_require_every_case_once_and_end_on_what_failed(tmp_path, bad, last):
     env = fake(tmp_path, "python", """
 shift 6
 echo "$1" >> "$TMPDIR/claimed"
@@ -121,14 +125,16 @@ case "$1" in
   *clan-wars*) case "$BAD" in
     skip) echo "1 passed, 1 skipped in 1s"; exit 0 ;;
     error) echo "2 passed in 1s"; exit 1 ;;
+    differs) echo "E       AssertionError: clan-wars: score kernel 16.682 engine 8.723 (allowed 4.728)"; echo "1 failed in 1s"; exit 1 ;;
   esac ;;
 esac
 echo "$# passed in 1s"
 """)
     tasks = "zuk jad corp clan-wars graardor:yak duel-byok"
     run = subprocess.run(["sh", SHIP / "parity-cases.sh"],
-                         env=dict(env, PARITY_LOGS=str(tmp_path), TASKS=tasks, RS_BENCH_SEEDS="24", N="3", BAD=bad))
+                         env=dict(env, PARITY_LOGS=str(tmp_path), TASKS=tasks, RS_BENCH_SEEDS="24", N="3", BAD=bad), capture_output=True, text=True)
     assert run.returncode == int(bool(bad))
+    assert not bad or run.stdout.splitlines()[-1] == f"parity: {last}"
     assert sorted(p.stem for p in tmp_path.glob("*.log")) == sorted(tasks.split())
     claimed = (tmp_path / "claimed").read_text().splitlines()
     assert sorted(s.split("[")[-1].rstrip("]") for s in claimed) == sorted(tasks.split())
