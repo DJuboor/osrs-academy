@@ -92,6 +92,13 @@ object Fights {
     fun boss(target: String): String? = BOSSES.keys.firstOrNull { it.equals(target.trim(), true) || it.replace("'", "").equals(target.trim().replace("'", ""), true) }
         ?: if (target.trim().equals("TzTok-Jad", true) || target.trim().equals("Jad", true)) "Fight Cave" else null
 
+    /** Refuses a [target] that is no NPC's name, with the nearest that can be fought. On the game thread. */
+    fun named(target: String) {
+        if (boss(target) != null || game(target) != null) return
+        val npcs = core.cache.def.impl.NPCDefinition.getDefinitions().values.filter { it.name != null }
+        if (npcs.none { it.name.equals(target, true) }) throw ToolError("no NPC named \"$target\"" + Names.near(target, npcs.filter { it.hasAction("Attack") }.map { it.name } + BOSSES.keys + GAMES.values))
+    }
+
     const val MAX_DEFAULT = 40
     /** Policy sessions at once on this world (world.rl_fight_max): tests set it. */
     @Volatile var max: () -> Int = { ServerConfigParser.tomlData?.getLong("world.rl_fight_max", MAX_DEFAULT.toLong())?.toInt() ?: MAX_DEFAULT }

@@ -106,6 +106,9 @@ object QuestingWindow {
         var results: List<Int> = emptyList()
         var board: List<Map<String, Any?>> = emptyList()
         var shopCells: List<QuestingShop.Entry> = emptyList()
+        /** The balance and each cell's status as the page shows them. */
+        var shopBalance = 0
+        var shopStatus: List<String> = emptyList()
         /** The window was opened on quest select (the orb, the quest tab, a login): Close on another page goes back to it. */
         var menu = false
     }
@@ -356,6 +359,8 @@ object QuestingWindow {
             cells.addAll(rares)
         }
         s.shopCells = cells
+        s.shopBalance = balance
+        s.shopStatus = cells.map { QuestingShop.status(owned, it, balance, tiers) }
         val subtitle = if (s.shopTab == QuestingShop.SPEEDRUN) "Speedrun rewards, earned here." else "Every holiday item, earned here."
         return row(SHOP_PAGE, s.shopTab, n(balance), subtitle) to rows
     }

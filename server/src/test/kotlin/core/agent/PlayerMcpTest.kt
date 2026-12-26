@@ -462,6 +462,20 @@ class PlayerMcpTest {
         } finally { Fights.service = was.first; Fights.max = was.second }
     }
 
+    /** A target no NPC is named starts no session: the answer names the nearest that can be fought. */
+    @Test fun aFightAtANameNothingHasIsAnsweredWithTheNearest() {
+        TestUtils.getMockPlayer("pmcows").use { _ ->
+            val token = McpTokens.issue("pmcows", "")!!
+            for ((asked, meant) in listOf("Cows" to "Cow", "Steel dragn" to "Steel dragon", "General Grardor" to "General Graardor")) {
+                val r = (rpc(token, "tools/call", mapOf("name" to "fight", "arguments" to mapOf("target" to asked))).second["result"] as Map<*, *>).toString()
+                assertTrue("nearest: $meant" in r, "$asked: $r")
+            }
+            assertNull(Fights.sessions["pmcows"])
+            assertTrue(call(token, "fight", mapOf("target" to "cow")).contains("running"))
+            call(token, "fight", mapOf("stop" to true)); Fights.sessions.remove("pmcows")
+        }
+    }
+
     /** fight stop ends a boss session at once, its trip still under way (the fight service walking the character in): the
      *  answer says ended, the walk stops where the character stands, and the service's next call for it is refused until
      *  that trip answers; the player's own AI's calls never are. */

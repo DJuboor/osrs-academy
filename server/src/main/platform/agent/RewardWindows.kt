@@ -9,6 +9,7 @@ import content.minigame.fistofguthix.FistOfGuthix
 import content.minigame.fistofguthix.FogShop
 import content.minigame.mta.MTAShop
 import content.minigame.pestcontrol.PCRewardInterface
+import content.minigame.questing.QuestingWindow
 import content.minigame.soulwars.SoulWars
 import content.minigame.soulwars.SoulWarsGame
 import content.minigame.soulwars.SoulWarsRewards
@@ -96,17 +97,28 @@ object RewardWindows {
         Vinesweeper.IFACE to Window("Vinesweeper rewards", { "${it.getAttribute("vinesweeper:points", 0)} points" }) { _ ->
             Vinesweeper.REWARDS.toSortedMap().map { (button, r) -> Row(getItemName(r.itemID), "${r.points} points (option 1 buys)", button) } + Row("Farming experience", "every point you have", Vinesweeper.TRADE_FOR_XP_BUTTON)
         },
+        QuestingWindow.IFACE to Window("Questing Reward Shop (tabs: Speedrun at button ${QuestingWindow.TAB}, Holiday at ${QuestingWindow.TAB + 1})", { "%,d Questing Points".format(QuestingWindow.state(it).shopBalance) }) { p ->
+            // a set has a cell for each of its items, any of which buys it
+            QuestingWindow.state(p).let { s -> s.shopCells.zip(s.shopStatus) }.withIndex().distinctBy { it.value.first.id }.map { (i, cell) ->
+                val (e, status) = cell
+                val price = if (e.tier < 0) "$status Questing Points" else if (status == "Claim") "free" else "free once every quest meets its time, $status"
+                if (status == "Owned") Row(e.name, "", QuestingWindow.ROW + i, owned = true) else Row(e.name, "$price (option 1 buys)", QuestingWindow.ROW + i)
+            }
+        },
         // its own text prints the prices
         AGILITY_ARENA to Window("Agility Arena ticket exchange", tokens("tickets", 2996)) { _ -> emptyList() },
     )
     private val SI = SlayerRewardsInterface
 
+    /** Interface [id]'s window; the Questing window's only on its shop's page. */
+    private fun window(p: Player, id: Int) = WINDOWS[id]?.takeIf { id != QuestingWindow.IFACE || QuestingWindow.state(p).page == QuestingWindow.SHOP_PAGE }
+
     /** Interface [id]'s rows when it is a window of rewards, else none. */
-    fun rows(p: Player, id: Int): List<Row> = if (id == SI.IFACE) master(p, SI.skilling(p), SI.tab(p)) else WINDOWS[id]?.rows?.invoke(p).orEmpty()
+    fun rows(p: Player, id: Int): List<Row> = if (id == SI.IFACE) master(p, SI.skilling(p), SI.tab(p)) else window(p, id)?.rows?.invoke(p).orEmpty()
 
     /** Interface [id] as observe and interface name it, or null when it sells no rewards. */
     fun view(p: Player, id: Int): Map<String, Any?>? {
-        val w = WINDOWS[id]
+        val w = window(p, id)
         if (w == null && id != SI.IFACE) return null
         return linkedMapOf<String, Any?>("name" to (w?.name ?: "${master(SI.skilling(p))} rewards"), "have" to (w?.have?.invoke(p) ?: have(p, SI.skilling(p))),
             "rewards" to rows(p, id).map { r -> linkedMapOf<String, Any?>("name" to r.name, "price" to r.price).also { if (r.owned) it["owned"] = true; if (r.button != null) it["button"] = r.button } }).also {

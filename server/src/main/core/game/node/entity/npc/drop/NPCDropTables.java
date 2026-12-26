@@ -139,7 +139,8 @@ public final class NPCDropTables {
 		}
 		if (!item.getDefinition().isStackable() && item.getAmount() > 1) {
 			for (int i = 0; i < item.getAmount(); i++) {
-				GroundItemManager.create(new Item(item.getId()), l, player);
+				GroundItem one = GroundItemManager.create(new Item(item.getId()), l, player);
+				if (one != null) platform.agent.Fights.INSTANCE.dropped(player, one); // academy: a fight session told to loot it picks each up
 			}
 			return;
 		}
