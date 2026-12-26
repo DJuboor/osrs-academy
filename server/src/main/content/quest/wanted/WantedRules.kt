@@ -19,6 +19,7 @@ import core.game.node.entity.player.link.appearance.Gender
 import core.game.world.update.flag.context.Graphics
 import org.rs09.consts.Items
 import org.rs09.consts.NPCs
+import platform.scaling.Batching
 
 /**
  * What the Wanted! transcript's conditions, actions and speakers mean on this world, and which sections each person
@@ -197,7 +198,7 @@ object WantedRules {
     private fun hasParts(player: Player) =
         listOf(Items.LAW_RUNE_563, Items.ENCHANTED_GEM_4155, Items.MOLTEN_GLASS_1775).count { inInventory(player, it) }
 
-    private fun essenceHeld(player: Player) = maxOf(amountInInventory(player, Items.RUNE_ESSENCE_1436), amountInInventory(player, Items.PURE_ESSENCE_7936))
+    private fun essenceHeld(player: Player) = maxOf(Batching.held(player, Items.RUNE_ESSENCE_1436), Batching.held(player, Items.PURE_ESSENCE_7936))
 
     private fun wearsSaradominOrGuthix(player: Player) = player.equipment.toArray().filterNotNull().any {
         val n = it.name.lowercase()
@@ -296,8 +297,8 @@ object WantedRules {
             }
             text.startsWith("I have sent you a duplicate") -> if (!inInventory(player, HAT)) addItemOrDrop(player, HAT)
             text == "I have your essences right here, take them." -> {
-                val type = if (amountInInventory(player, Items.PURE_ESSENCE_7936) >= 20) Items.PURE_ESSENCE_7936 else Items.RUNE_ESSENCE_1436
-                if (!removeItem(player, core.game.node.item.Item(type, 20))) return false
+                val type = if (Batching.held(player, Items.PURE_ESSENCE_7936) >= 20) Items.PURE_ESSENCE_7936 else Items.RUNE_ESSENCE_1436
+                if (!Batching.take(player, core.game.node.item.Item(type, 20))) return false
                 setAttribute(player, ATTR_ESS, type)
                 Wanted.setStage(player, Wanted.HUNT)
             }

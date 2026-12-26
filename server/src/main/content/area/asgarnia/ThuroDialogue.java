@@ -183,7 +183,7 @@ public final class ThuroDialogue extends DialoguePlugin {
 				}
 				break;
 			case 2:
-				if (player.getInventory().containsItem(BLURITE_ORE) && player.getInventory().containsItem(IRON_BARS)) {
+				if (player.getInventory().containsItem(BLURITE_ORE) && platform.scaling.Batching.held(player, IRON_BARS.getId()) >= IRON_BARS.getAmount()) {
 					interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "I have them right here.");
 					stage = 5;
 				} else {
@@ -208,7 +208,7 @@ public final class ThuroDialogue extends DialoguePlugin {
 				stage = 6;
 				break;
 			case 6:
-				if (player.getInventory().remove(BLURITE_ORE) && player.getInventory().remove(IRON_BARS)) {
+				if (player.getInventory().remove(BLURITE_ORE) && platform.scaling.Batching.take(player, IRON_BARS)) {
 					interpreter.sendDialogues(player, FacialExpression.HALF_GUILTY, "Thank you very much!");
 					player.getInventory().add(BLURITE_SWORD);
 					stage = 7;

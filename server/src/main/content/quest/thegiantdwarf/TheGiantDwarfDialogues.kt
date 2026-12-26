@@ -35,6 +35,7 @@ import core.game.dialogue.DialogueLabeller
 import core.game.dialogue.DialogueOption
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import platform.scaling.Batching
 
 /*
  * Talk-to dialogues of The Giant Dwarf. There is no transcript to hand: the lines are written from the 2009
@@ -739,7 +740,7 @@ class SecretaryDialogue(private val company: TheGiantDwarf.Company) : DwarfDialo
             exec { player, _ ->
                 loadLabel(player, when {
                     TradeTasks.late(player) -> "late"
-                    amountInInventory(player, item) >= amount -> "deliver"
+                    Batching.held(player, item) >= amount -> "deliver"
                     else -> "remind"
                 })
             }
@@ -832,7 +833,7 @@ class DirectorDialogue(private val company: TheGiantDwarf.Company) : DwarfDialog
             exec { player, _ ->
                 loadLabel(player, when {
                     TradeTasks.late(player) -> "late"
-                    amountInInventory(player, item) >= amount -> "deliver"
+                    Batching.held(player, item) >= amount -> "deliver"
                     else -> "remind"
                 })
             }

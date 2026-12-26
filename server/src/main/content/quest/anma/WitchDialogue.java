@@ -52,7 +52,7 @@ public final class WitchDialogue extends DialoguePlugin {
 			npc("Hello, hello, my poppet. What brings you to my little", "room?");
 			break;
 		case 26:
-			if (!player.getInventory().containsItem(IRON_BARS)) {
+			if (platform.scaling.Batching.held(player, IRON_BARS.getId()) < IRON_BARS.getAmount()) {
 				player("I am back.");
 			} else {
 				npc("Great, you'll go far! I made some nice painted metal", "toys for you, smookums.");
@@ -111,7 +111,7 @@ public final class WitchDialogue extends DialoguePlugin {
 		case 26:
 			switch (stage) {
 			case 0:
-				if (!player.getInventory().containsItem(IRON_BARS)) {
+				if (platform.scaling.Batching.held(player, IRON_BARS.getId()) < IRON_BARS.getAmount()) {
 					npc("Oh, but sugarpie, I need 5 iron bars, you don't have", "enough. Come back to me quickly with all 5 of them.");
 					stage++;
 				} else {
@@ -128,7 +128,7 @@ public final class WitchDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 4:
-				if (player.getInventory().remove(IRON_BARS)) {
+				if (platform.scaling.Batching.take(player, IRON_BARS)) {
 					player.getInventory().add(AnimalMagnetism.SELECTED_IRON);
 					quest.setStage(player, 27);
 					end();
@@ -149,12 +149,12 @@ public final class WitchDialogue extends DialoguePlugin {
 				stage++;
 				break;
 			case 2:
-				if (!player.getInventory().containsItem(IRON_BARS)) {
+				if (platform.scaling.Batching.held(player, IRON_BARS.getId()) < IRON_BARS.getAmount()) {
 					player("Okay, I'll go get some.");
 					stage++;
 					break;
 				}
-				if (player.getInventory().remove(IRON_BARS)) {
+				if (platform.scaling.Batching.take(player, IRON_BARS)) {
 					player.getInventory().add(AnimalMagnetism.SELECTED_IRON);
 					end();
 				}

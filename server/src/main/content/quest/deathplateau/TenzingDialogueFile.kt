@@ -9,6 +9,7 @@ import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import org.rs09.consts.Items
+import platform.scaling.Batching
 
 class TenzingDialogueFile : DialogueFile() {
 
@@ -68,7 +69,7 @@ class TenzingDialogueFile : DialogueFile() {
                 when (stage) {
                     START_DIALOGUE -> playerl(FacialExpression.FRIENDLY, "Hello!").also { stage++ }
                     1 -> npcl(FacialExpression.FRIENDLY, "Have you brought me the items I asked for?").also {
-                        if (inInventory(player!!, Items.SPIKED_BOOTS_3107) && inInventory(player!!, Items.BREAD_2309, 10) && inInventory(player!!, Items.TROUT_333, 10)) {
+                        if (inInventory(player!!, Items.SPIKED_BOOTS_3107) && Batching.held(player!!, Items.BREAD_2309) >= 10 && Batching.held(player!!, Items.TROUT_333) >= 10) {
                             stage = 3
                         } else {
                             stage = 2
@@ -76,8 +77,8 @@ class TenzingDialogueFile : DialogueFile() {
                     }
                     2 -> playerl(FacialExpression.FRIENDLY, "I don't have the:" +
                             (if(!inInventory(player!!, Items.SPIKED_BOOTS_3107)) " Spiked boots." else "") +
-                            (if(!inInventory(player!!, Items.BREAD_2309, 10)) " Ten loaves of bread." else "") +
-                            (if(!inInventory(player!!, Items.TROUT_333, 10)) " Ten cooked trout." else "")
+                            (if(Batching.held(player!!, Items.BREAD_2309) < 10) " Ten loaves of bread." else "") +
+                            (if(Batching.held(player!!, Items.TROUT_333) < 10) " Ten cooked trout." else "")
                     ).also {
                         // academy: a player who lost both pairs (spiked and climbing) gets climbing boots again, for Dunstan to spike;
                         // at this stage nothing else gave any, and the quest was stuck
@@ -97,7 +98,7 @@ class TenzingDialogueFile : DialogueFile() {
                         }
                     }
                     4 -> sendDoubleItemDialogue(player!!, Items.BREAD_2309, Items.TROUT_333, "You give Tenzing the loaves of bread and the cooked trout.").also {
-                        if (removeItem(player!!, Item(Items.BREAD_2309, 10)) && removeItem(player!!, Item(Items.TROUT_333, 10)) ) {
+                        if (Batching.take(player!!, Item(Items.BREAD_2309, 10)) && Batching.take(player!!, Item(Items.TROUT_333, 10)) ) {
                             stage++
                         } else {
                             stage = END_DIALOGUE

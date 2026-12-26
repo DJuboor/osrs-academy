@@ -5,6 +5,7 @@ import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
+import platform.scaling.Batching
 
 private const val STAGE_KNIT_SWEATER = 10
 private const val STAGE_KNIT_WIG = 20
@@ -70,7 +71,7 @@ class NedPARDialogue(val questStage: Int) : DialogueFile() {
                 2 -> player("I will come back when I need you to make me one.").also { stage = END_DIALOGUE }
             }
             STAGE_KNIT_WIG.substage(3) -> {
-                if(!player!!.inventory.containsItem(WIG_WOOL)){
+                if(Batching.held(player!!, WIG_WOOL.id) < WIG_WOOL.amount){
                     player("Oh, I seem to have forgotten my wool.")
                     stage = END_DIALOGUE
                 } else {
@@ -80,7 +81,7 @@ class NedPARDialogue(val questStage: Int) : DialogueFile() {
             }
             STAGE_KNIT_WIG.substage(4) -> interpreter!!.sendDialogue("You hand Ned 3 balls of wool. Ned works with the wool", "His hands move with a speed you couldn't imagine.").also { stage++ }
             STAGE_KNIT_WIG.substage(5) -> {
-                if (player!!.inventory.remove(WIG_WOOL)) {
+                if (Batching.take(player!!, WIG_WOOL)) {
                     if (!player!!.inventory.add(WIG)) {
                         GroundItemManager.create(WIG, player)
                     }

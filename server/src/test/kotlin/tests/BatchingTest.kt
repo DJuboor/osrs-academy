@@ -25,6 +25,16 @@ class BatchingTest {
     private fun noted(id: Int) = ItemDefinition.forId(id).noteId
     private fun held(p: core.game.node.entity.player.Player, id: Int) = p.inventory.getAmount(id) + p.inventory.getAmount(noted(id))
 
+    /** Fred takes the balls of wool a batch left noted, as every quest giver who counts goods does; where nothing is batched he takes none. */
+    @Test fun aQuestGiverTakesTheNotesABatchMade() {
+        fun deliver(name: String) = TestUtils.getMockPlayer(name).use { p ->
+            p.inventory.add(Item(Items.BALL_OF_WOOL_1759, 3), Item(noted(Items.BALL_OF_WOOL_1759), 30))
+            content.quest.sheepshearer.SheepShearer.deliverBallsOfWool(p) to held(p, Items.BALL_OF_WOOL_1759)
+        }
+        assertEquals(20 to 13, at("express") { deliver("wool-express") })
+        assertEquals(3 to 30, at("authentic") { deliver("wool-authentic") })
+    }
+
     @Test fun farmedStumpsCanBeDugUpEvenWithInstantResources() = at("express") {
         val trees = content.skill.woodcutting.WoodcuttingNode.values().filter { it.isFarming }
         assertEquals(5, trees.size)
