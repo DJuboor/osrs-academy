@@ -1,6 +1,7 @@
 package core.game.world.update
 
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.system.communication.CommunicationInfo
 import core.net.packet.PacketRepository
 import core.net.packet.context.GameMessageContext
@@ -15,7 +16,7 @@ import core.tools.StringUtils
  * on, so the world keeps a player's last [KEPT] hidden lines and sends them when its filter would show them
  * ([replay]), each placed in its chat box by its age (the client's AcademyChatReplay); the overhead text is a moment's, not
  * kept. Lines from players it ignores are dropped as its client drops them (only the admin crown passes an ignore),
- * and the crowns' lines always go out.
+ * and the staff's lines always go out.
  */
 object ChatFilter {
     /** The login's capability letter for a client that places replayed lines (the client's AcademyChatReplay). */
@@ -36,7 +37,7 @@ object ChatFilter {
     fun hides(observer: Player, speaker: Player): Boolean {
         val chat = speaker.updateMasks.chat ?: return false
         if (observer.session?.clientInfo?.capabilities?.indexOf(CAPABILITY) ?: -1 < 0) return false
-        if (chat.chatIcon == 1 || chat.chatIcon == 2) return false
+        if ((chat.chatIcon == 1 || chat.chatIcon == 2) && speaker.details.rank != Rights.REGULAR_PLAYER) return false // not a crown that is only shown (platform.live.Staff.crown)
         return ignores(observer, speaker) || !shows(observer, speaker)
     }
 

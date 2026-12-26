@@ -39,6 +39,7 @@ public final class CommunicationMessage implements OutgoingPacket<MessageContext
 			length = 1 + StringUtils.encryptPlayerChat(bytes, 0, 1, encodedMessage.length, encodedMessage);
 			player.setAttribute("replyTo", other);
 			buffer.putLong(StringUtils.stringToLong(other)).putShort(new Random().nextInt(0xFFFF)).putTri(getMessageIndex(player)).put((byte) context.getChatIcon()).putBytes(bytes, 0, length);
+			if (context.getChatIcon() >> 8 != 0) buffer.put((byte) (context.getChatIcon() >> 8)); // academy: the ironman's helm (NameIcon.line), past what an older client reads
 			break;
 		case MessageContext.CLAN_MESSAGE:
 			ClanRepository clan = player.getCommunication().getClan();
@@ -49,7 +50,7 @@ public final class CommunicationMessage implements OutgoingPacket<MessageContext
 			bytes[0] = (byte) encodedMessage.length;
 			length = 1 + StringUtils.encryptPlayerChat(bytes, 0, 1, encodedMessage.length, encodedMessage);
 			buffer.putLong(StringUtils.stringToLong(other));
-			buffer.put((byte) 0);// it's just read does nothing
+			buffer.put((byte) (context.getChatIcon() >> 8)); // academy: the ironman's helm (NameIcon.line), in a byte an older client does nothing with
 			buffer.putLong(StringUtils.stringToLong(clan.getName()));
 			buffer.putShort(new Random().nextInt(0xFFFF));
 			buffer.putTri(getMessageIndex(player));

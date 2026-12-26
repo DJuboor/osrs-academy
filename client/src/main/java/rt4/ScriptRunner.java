@@ -23,12 +23,8 @@ public final class ScriptRunner {
 	public static final JagString EVENT_OPBASE = JagString.parse("event_opbase");
 	@OriginalMember(owner = "client!da", name = "O", descriptor = "Lclient!na;")
 	public static final JagString ERROR_VIA = JagString.parse("(U0a )2 via: ");
-	@OriginalMember(owner = "client!fl", name = "H", descriptor = "Lclient!na;")
-	public static final JagString IMG0 = JagString.parse("<img=0>");
 	@OriginalMember(owner = "client!nd", name = "b", descriptor = "Lclient!na;")
 	public static final JagString CLIENTSCRIPT_ERROR = JagString.parse("Clientscript error in: ");
-	@OriginalMember(owner = "client!hm", name = "R", descriptor = "Lclient!na;")
-	public static final JagString IMG1 = JagString.parse("<img=1>");
 	@OriginalMember(owner = "client!hn", name = "K", descriptor = "Ljava/util/Calendar;")
 	public static final Calendar aCalendar2 = Calendar.getInstance();
 	@OriginalMember(owner = "client!kk", name = "m", descriptor = "Lclient!na;")
@@ -3578,9 +3574,7 @@ public final class ScriptRunner {
 									if (opcode == Cs2Opcodes.isFriend) {
 										ssp--;
 										string = stringStack[ssp];
-										if (string.startsWith(IMG0) || string.startsWith(IMG1)) {
-											string = string.substring(7);
-										}
+										string = AcademyNameIcons.bare(string); // academy: 530 took one crown off
 										intStack[isp++] = FriendsList.contains(string) ? 1 : 0;
 										continue;
 									}
@@ -3685,9 +3679,7 @@ public final class ScriptRunner {
 									if (opcode == 3623) {
 										ssp--;
 										string = stringStack[ssp];
-										if (string.startsWith(IMG0) || string.startsWith(IMG1)) {
-											string = string.substring(7);
-										}
+										string = AcademyNameIcons.bare(string); // academy: 530 took one crown off
 										intStack[isp++] = IgnoreList.contains(string) ? 1 : 0;
 										continue;
 									}
@@ -3732,9 +3724,7 @@ public final class ScriptRunner {
 									if (opcode == 3628) {
 										ssp--;
 										string = stringStack[ssp];
-										if (string.startsWith(IMG0) || string.startsWith(IMG1)) {
-											string = string.substring(7);
-										}
+										string = AcademyNameIcons.bare(string); // academy: 530 took one crown off
 										intStack[isp++] = FriendsList.indexOf(string);
 										continue;
 									}

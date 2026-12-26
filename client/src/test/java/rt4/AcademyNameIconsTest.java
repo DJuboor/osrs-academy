@@ -53,6 +53,32 @@ public class AcademyNameIconsTest {
 		assertEquals("Old World", AcademyNameIcons.name(unmarked, unmarked.username).toString());
 	}
 
+	/** After a crown the ironman's helm, on a chat line and a menu row (from what the appearance said) and on a clan or private line (which brings it). */
+	@Test
+	public void aCrownIsFollowedByTheIronmansHelm() {
+		AcademyNameIcons.base = 7;
+		Player iron = decoded("silver_iron", AcademyNameIcons.MOD, 1 | AcademyNameIcons.ATTR_MOBILE);
+		assertEquals("<img=0><img=10>Silver Iron", AcademyNameIcons.name(iron, iron.username).toString());
+		assertEquals("<img=1><img=16>Gold Group", AcademyNameIcons.name(decoded("gold_group", AcademyNameIcons.ADMIN, AcademyNameIcons.ATTR_GROUP), JagString.of("Gold Group")).toString());
+		assertEquals("<img=10>Iron Alone", AcademyNameIcons.name(decoded("iron_alone", AcademyNameIcons.IRONMAN, 1), JagString.of("Iron Alone")).toString()); // one helm, not two
+		assertEquals("<img=0><img=11>Far Away", AcademyNameIcons.line(AcademyNameIcons.MOD, AcademyNameIcons.HARDCORE, JagString.of("Far Away")).toString());
+		assertEquals("Far Away", AcademyNameIcons.line(0, 0, JagString.of("Far Away")).toString());
+
+		Mouse.lastMouseX = 115;
+		Mouse.lastMouseY = 52;
+		AcademyNameIcons.hover = null;
+		AcademyNameIcons.drawn(10, 112, 45, 12, 13, JagString.of("<img=0><img=10>Silver Iron: hello"), 14);
+		assertEquals("Ironman · on mobile", AcademyNameIcons.hover); // the helm's label is still that player's
+	}
+
+	/** The friends' and ignore lists know a chat line's name whatever stands before it. */
+	@Test
+	public void aLinesNameIsReadWithoutItsIcons() {
+		assertEquals("Silver Iron", AcademyNameIcons.bare(JagString.of("<img=0><img=10>Silver Iron")).toString());
+		assertEquals("Mira Pocket", AcademyNameIcons.bare(JagString.of("<img=8>Mira Pocket")).toString());
+		assertEquals("Plain", AcademyNameIcons.bare(JagString.of("Plain")).toString());
+	}
+
 	@Test
 	public void eachKindHasItsIconAndItsSprite() {
 		AcademyNameIcons.base = 7;

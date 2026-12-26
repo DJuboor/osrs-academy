@@ -595,11 +595,11 @@ public class Protocol {
 					player.chatLoops = 150;
 					player.chatColor = int1 >> 8;
 					if (int2 == 2) {
-						Chat.add(phraseId, isQuickChat ? 17 : 1, message, null, JagString.concatenate(new JagString[]{IMG1, player.getName()}));
+						Chat.add(phraseId, isQuickChat ? 17 : 1, message, null, AcademyNameIcons.name(int2, player.getName())); // academy: the name icon, and a crown's ironman helm
 					} else if (int2 == 1) {
-						Chat.add(phraseId, isQuickChat ? 17 : 1, message, null, JagString.concatenate(new JagString[]{IMG0, player.getName()}));
+						Chat.add(phraseId, isQuickChat ? 17 : 1, message, null, AcademyNameIcons.name(int2, player.getName()));
 					} else {
-						Chat.add(phraseId, isQuickChat ? 17 : 2, message, null, JagString.concatenate(new JagString[]{AcademyNameIcons.tag(int2), player.getName()})); // academy: the name icon
+						Chat.add(phraseId, isQuickChat ? 17 : 2, message, null, AcademyNameIcons.name(int2, player.getName()));
 					}
 				}
 			}
@@ -2028,19 +2028,20 @@ public class Protocol {
 				Chat.recentMessages[Chat.messageCounter] = messageId;
 				Chat.messageCounter = (Chat.messageCounter + 1) % 100;
 				@Pc(4518) JagString message = Font.escape(formatChatMessage(inboundBuffer).encodeMessage());
+				int helm = inboundBuffer.offset < length ? inboundBuffer.g1() : 0; // academy: the sender's ironman helm, after the words (AcademyNameIcons.line)
 				if (rights == 2 || rights == 3) {
-					Chat.add(JagString.concatenate(new JagString[]{IMG1, Base37.decode37(name37).toTitleCase()}), 7, message);
+					Chat.add(AcademyNameIcons.line(2, helm, Base37.decode37(name37).toTitleCase()), 7, message);
 				} else if (rights == 1) {
-					Chat.add(JagString.concatenate(new JagString[]{IMG0, Base37.decode37(name37).toTitleCase()}), 7, message);
+					Chat.add(AcademyNameIcons.line(1, helm, Base37.decode37(name37).toTitleCase()), 7, message);
 				} else {
-					Chat.add(Base37.decode37(name37).toTitleCase(), 3, message);
+					Chat.add(AcademyNameIcons.line(0, helm, Base37.decode37(name37).toTitleCase()), 3, message);
 				}
 			}
 			opcode = -1;
 			return true;
 		} else if (opcode == ServerProt.MESSAGE_CLANCHANNEL) {
 			long name37 = inboundBuffer.g8();
-			inboundBuffer.g1b();
+			int helm = inboundBuffer.g1(); // academy: the speaker's ironman helm (AcademyNameIcons.line), in a byte 530 does nothing with
 			long chat37 = inboundBuffer.g8();
 			int top = inboundBuffer.g2();
 			int bot = inboundBuffer.g3();
@@ -2076,11 +2077,11 @@ public class Protocol {
 				Chat.messageCounter = (Chat.messageCounter + 1) % 100;
 				JagString message = Font.escape(formatChatMessage(inboundBuffer).encodeMessage());
 				if (rights == 2 || rights == 3) {
-					Chat.addClanChannelMessage(message, JagString.concatenate(new JagString[]{IMG1, Base37.decode37(name37).toTitleCase()}), Base37.decode37(chat37).toTitleCase());
+					Chat.addClanChannelMessage(message, AcademyNameIcons.line(2, helm, Base37.decode37(name37).toTitleCase()), Base37.decode37(chat37).toTitleCase());
 				} else if (rights == 1) {
-					Chat.addClanChannelMessage(message, JagString.concatenate(new JagString[]{IMG0, Base37.decode37(name37).toTitleCase()}), Base37.decode37(chat37).toTitleCase());
+					Chat.addClanChannelMessage(message, AcademyNameIcons.line(1, helm, Base37.decode37(name37).toTitleCase()), Base37.decode37(chat37).toTitleCase());
 				} else {
-					Chat.addClanChannelMessage(message, Base37.decode37(name37).toTitleCase(), Base37.decode37(chat37).toTitleCase());
+					Chat.addClanChannelMessage(message, AcademyNameIcons.line(0, helm, Base37.decode37(name37).toTitleCase()), Base37.decode37(chat37).toTitleCase());
 				}
 			}
 			opcode = -1;

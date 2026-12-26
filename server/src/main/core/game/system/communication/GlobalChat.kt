@@ -6,7 +6,6 @@ import core.api.sendMessage
 import core.api.setAttribute
 import core.game.system.command.Privilege
 import core.game.world.repository.Repository
-import core.game.node.entity.player.info.Rights
 import core.tools.colorize
 
 class GlobalChat : Commands {
@@ -21,9 +20,10 @@ class GlobalChat : Commands {
 
     companion object {
         val ATTR_GLOBAL_MUTE = "/save:globalmute"
-        fun process(sender: String, message: String, rights: Int) {
-            val msgSD = prepare(sender, message, false, rights)
-            val msgHD = prepare(sender, message, true, rights)
+        /** [line]: what stands before the name (platform.bots.NameIcon.line). */
+        fun process(sender: String, message: String, line: Int) {
+            val msgSD = prepare(sender, message, false, line)
+            val msgHD = prepare(sender, message, true, line)
             for (player in Repository.players.filter { !getAttribute(it, ATTR_GLOBAL_MUTE, false) }) {
                 if (player.interfaceManager.isResizable)
                     sendMessage(player, msgHD)
@@ -32,10 +32,10 @@ class GlobalChat : Commands {
             }
         }
 
-        private fun prepare(sender: String, message: String, isResizable: Boolean, rights: Int): String {
+        private fun prepare(sender: String, message: String, isResizable: Boolean, line: Int): String {
             val baseColor = if (isResizable) "%f1b04c" else "%7512ff"
             val bracketColor = if (isResizable) "%ffffff" else "%000000"
-            return colorize("$bracketColor[${baseColor}G$bracketColor] ${if (rights > 0) "<img=${rights - 1}>" else ""}$sender: ${baseColor}$message")
+            return colorize("$bracketColor[${baseColor}G$bracketColor] ${platform.bots.NameIcon.tags(line)}$sender: ${baseColor}$message")
         }
     }
 }

@@ -2,6 +2,8 @@ package platform.live
 
 import core.ServerConstants
 import core.auth.Auth
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.system.command.CommandMapping
 import core.game.world.GameWorld
 import core.game.world.repository.Repository
@@ -137,6 +139,15 @@ object Staff {
     /** Whether [login], or a character of its, is an owner or has rights (a ban aside). */
     fun isStaff(login: String): Boolean = GameWorld.authenticator.storageProvider.let { store ->
         Characters.names(Characters.owner(login)).any { n -> WorldPreset.ownerName(n) || (store.checkUsernameTaken(n) && store.getAccountInfo(n).rights > 0) }
+    }
+
+    /** The attribute of the crown [crown] shows: a number, which goes along when the world updates (platform.relay.Passage). */
+    const val CROWN = "staff:crown"
+
+    /** At [p]'s login, off the tick (Login): with no rank of its own on a staff account's login, it shows a player
+     *  moderator's crown (Rights.getChatIcon) and has none of the powers. */
+    fun crown(p: Player) {
+        if (p.details.rank == Rights.REGULAR_PLAYER && role(Characters.accountOf(p)) > 0) p.setAttribute(CROWN, Rights.PLAYER_MODERATOR.ordinal)
     }
 
     /** Whether [login] is staff that must turn two-factor on before it signs in anywhere but the Account page and here. */
