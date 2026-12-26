@@ -14,6 +14,7 @@ import core.tools.Log;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.channels.CancelledKeyException;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 import java.util.ArrayList;
@@ -466,8 +467,11 @@ public class IoSession {
 			}
 		} catch (IOException e) {
 			disconnect("its connection failed: " + e.getMessage());
+		} catch (CancelledKeyException e) { // academy: closed meanwhile, by another thread
+			disconnect("its connection had ended");
+		} finally {
+			writingLock.unlock();
 		}
-		writingLock.unlock();
 		if (js5 && js5Queue.hasParked()) {
 			js5Queue.unpark(); // academy: room again for the files it waits for
 		}

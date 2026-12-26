@@ -65,7 +65,30 @@ object Mcp {
             AiPlay.refuses(ex) -> 404
             else -> 0
         }
-        if (refused == 0) handler.handle(ex) else { ex.sendResponseHeaders(refused, -1); ex.close() }
+        if (refused == 0) fairly(ex, handler) else { ex.sendResponseHeaders(refused, -1); ex.close() }
+    }
+
+    /** The threads there are ([start]) and the requests that hold them, by who sent them. */
+    @Volatile private var size = THREADS
+    private val held = HashMap<String?, Int>()
+
+    /**
+     * [handler], on terms that leave the layer and the tick to everyone: a request holds its thread for as long as its body
+     * takes to come and its answer to be read, so one sender (Access.group) has at most a third as many threads as are free,
+     * and however many senders there are some stay free (past that: 429, its body unread). What it asks of the game thread
+     * waits its turn there (Agents.asPlayer). The operator's and the fight server's are held to neither, and this host's
+     * own (the health check, the website: Access.own) always get a thread.
+     */
+    private fun fairly(ex: HttpExchange, handler: com.sun.net.httpserver.HttpHandler) {
+        val trusted = Access.operator(ex) || Access.research(ex)
+        val sender = if (trusted || Access.own(ex)) null else Access.group(Access.address(ex))
+        val room = synchronized(held) {
+            val has = held[sender] ?: 0
+            (sender == null || has < (size - held.values.sum()) / 3).also { if (it) held[sender] = has + 1 }
+        }
+        if (!room) { ex.responseHeaders.add("Retry-After", "1"); ex.sendResponseHeaders(429, -1); ex.close(); return }
+        try { if (trusted) handler.handle(ex) else Agents.asPlayer { handler.handle(ex) } }
+        finally { synchronized(held) { held.compute(sender) { _, n -> (n!! - 1).takeIf { it > 0 } } } }
     }
 
     /** [handler], but what a client asks of a player who is still on the server before this one (?player=, or /api/player/'s ?name=) is answered by that
@@ -162,7 +185,7 @@ object Mcp {
         // may take as long as it likes (no maxRspTime)
         if (System.getProperty("sun.net.httpserver.maxReqTime") == null) System.setProperty("sun.net.httpserver.maxReqTime", REQUEST_WITHIN_S.toString())
         val s = HttpServer.create(InetSocketAddress(port), 1024) // a few hundred AI clients may connect at once
-        s.executor = executor(threads)
+        s.executor = executor(threads); size = threads
         s.createContext("/mcp", clean { ex -> handle(ex) })
         s.createContext("/env/step", clean { ex -> if (Access.research(ex) || Access.requireOperator(ex)) platform.rl.Env.serve(ex) }) // an environment's step, binary
         s.createContext("/health", clean { ex -> reply(ex, 200, mapOf("ok" to true, "tick" to GameWorld.ticks, "build" to platform.live.Build.current(), "agents" to if (Access.operator(ex)) Agents.online.keys.toList() else emptyList())) })

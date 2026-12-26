@@ -323,6 +323,9 @@ object Access {
         return if (told != null && proxy(peer)) told else peer.hostAddress
     }
 
+    /** Whether the request is from this host itself (the health check, the website), not one a proxy passed on, which names its visitor. */
+    fun own(ex: HttpExchange): Boolean = ex.requestHeaders.getFirst("X-Forwarded-For") == null && proxy(ex.remoteAddress.address)
+
     /** Whether [peer] is one of [trustedProxies]. */
     fun proxy(peer: java.net.InetAddress): Boolean = trustedProxies().split(',').map { it.trim() }.filter { it.isNotEmpty() }.any { within(peer, it) }
 

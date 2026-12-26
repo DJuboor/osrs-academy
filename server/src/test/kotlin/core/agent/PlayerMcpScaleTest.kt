@@ -37,7 +37,7 @@ class PlayerMcpScaleTest {
         Access.file = { operator }; Access.open = { false }
         // a request has two seconds to arrive: a parked answer comes later than that and must still arrive
         System.setProperty("sun.net.httpserver.maxReqTime", "2")
-        Mcp.start(0, threads = 8)
+        Mcp.start(0, threads = 96)
         ticker.start()
     }
 
@@ -52,7 +52,7 @@ class PlayerMcpScaleTest {
     private fun structured(r: HttpResponse<String>) = ((JSONValue.parse(r.body()) as Map<*, *>)["result"] as Map<*, *>)["structuredContent"] as Map<*, *>
 
     @Test fun farMoreWaitersThanThreadsAndCallsStillAnswer() {
-        // Given 100 accounts' AIs, each with its two calls a character waiting for its player (copilot_wait, 15 s) on 8 threads.
+        // Given 100 accounts' AIs, each with its two calls a character waiting for its player (copilot_wait, 15 s) on 96 threads.
         // A wait outlasts parking all 200: on a loaded test host a batch of 20 took up to 0.6 s to park, and 4 s waits
         // ended before the last batch parked
         val tokens = (0 until 100).map { McpTokens.issue("scale$it", "")!! }
