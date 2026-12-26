@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import core.cache.def.impl.SceneryDefinition;
+import core.game.container.Container;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
 import core.game.node.entity.npc.NPC;
@@ -79,23 +80,46 @@ public final class BalloonManager extends OptionHandler {
 		if (isCountingDown()) {
 			return;
 		}
-		countdown = GameWorld.getTicks() + getDropDelay();
+		start(GameWorld.getTicks() + getDropDelay());
+	}
+
+	/**
+	 * Counts down to a tick and drops the balloons at it.
+	 * @param at the tick.
+	 */
+	public void start(final int at) {
+		countdown = at;
 		final NPC partyPete = RegionManager.getNpc(new Location(3052, 3373, 0), 659, 1);
 		GameWorld.getPulser().submit(new Pulse(1) {
 			@Override
 			public boolean pulse() {
-				int realCount = --countdown - GameWorld.getTicks();
-				for (ChestViewer viewer : PartyRoomPlugin.getViewers().values()) {
-                                        setVarp(viewer.getPlayer(), 1135, realCount);
+				if (countdown != at) {
+					return true;
 				}
-				if (--realCount - GameWorld.getTicks() <= 0) {
+				int left = at - GameWorld.getTicks();
+				for (ChestViewer viewer : PartyRoomPlugin.getViewers().values()) {
+					setVarp(viewer.getPlayer(), 1135, left);
+				}
+				if (left <= 0) {
 					drop();
 					return true;
 				}
-				partyPete.sendChat("" + realCount);
-				return realCount < 0;
+				if (partyPete != null) {
+					partyPete.sendChat("" + left);
+				}
+				return false;
 			}
 		});
+	}
+
+	/**
+	 * Stops the count: the next server goes on with it.
+	 * @return the tick the balloons were to fall at, 0 if nobody pulled the lever.
+	 */
+	public int stop() {
+		int at = countdown;
+		countdown = 0;
+		return at;
 	}
 
 	/**
@@ -104,8 +128,13 @@ public final class BalloonManager extends OptionHandler {
 	private void drop() {
 		countdown = 0;
 		balloons.clear();
-		PartyRoomPlugin.getPartyChest().addAll(PartyRoomPlugin.getChestQueue());
-		PartyRoomPlugin.getChestQueue().clear();
+		final Container queue = PartyRoomPlugin.getChestQueue();
+		for (int slot = 0; slot < queue.capacity(); slot++) { // what has no room beside the last drop's leftovers waits for the next
+			if (queue.get(slot) != null && PartyRoomPlugin.getPartyChest().add(queue.get(slot))) {
+				queue.replace(null, slot, false);
+			}
+		}
+		queue.shift();
 		PartyRoomPlugin.update();
 		GameWorld.getPulser().submit(new Pulse(1) {
 			int waves;
