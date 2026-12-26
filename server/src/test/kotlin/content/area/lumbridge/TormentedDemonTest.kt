@@ -98,6 +98,28 @@ class TormentedDemonTest {
         assertEquals(CombatStyle.values().toSet(), turns(3, 1000).toSet(), "beside it, it uses all three")
     }
 
+    /** One in melee whose target is out of its reach turns "randomly to a magic or ranged attack" (the OSRS wiki's strategy page). */
+    @Test fun aDemonThatCannotReachWithMeleeTurnsToEitherMagicOrRanged() {
+        val at = spawns.last()
+        Region.load(RegionManager.forId(at.regionId))
+        val d = demon(at)
+        val p = fighter("td-reach")
+        try {
+            p.location = at.transform(7, 0, 0)
+            p.properties.isRetaliating = false
+            d.isNeverWalks = true
+            val turned = (1..40).map {
+                d.transformDemon(CombatStyle.MELEE, null)
+                p.skills.lifepoints = 5000
+                d.attack(p)
+                var n = 0
+                while (d.attackStyle == CombatStyle.MELEE && n++ < 20) TestUtils.advanceTicks(1, false)
+                d.attackStyle
+            }
+            assertEquals(setOf(CombatStyle.MAGIC, CombatStyle.RANGE), turned.toSet())
+        } finally { p.close(); d.clear() }
+    }
+
     /** [p] fights [d] for [ticks], or until a hit does damage when [first]; the damage each hit did. */
     private fun hits(p: core.game.node.entity.player.Player, d: TormentedDemonNPC, ticks: Int, first: Boolean = false): List<Int> {
         val out = ArrayList<Int>()
