@@ -1,11 +1,16 @@
 package tests
 
 import TestUtils
+import com.moandjiezana.toml.Toml
 import content.clue.ClueLevel
 import core.api.utils.WeightBasedTable
 import core.game.system.config.ClueRewardParser
+import core.game.system.config.ServerConfigParser
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.live.GameFeed
+import platform.scaling.Drops
+import platform.scaling.Preset
 
 /** Reward caskets by OSRS's odds: how many rewards one holds, and how often a unique, a page and a rare come. */
 class ClueRewardsTest {
@@ -37,6 +42,21 @@ class ClueRewardsTest {
         assertOneIn(16.0, chance(ClueRewardParser.rareTable, *thirdAge), "third age of the rares")
         assertOneIn(3248.0, chance(ClueRewardParser.rareTable, *thirdAge) / ClueLevel.RARE_IN, "third age, a casket")
         assertOneIn(650.0, chance(ClueRewardParser.rareTable, 3481, 3483, 3485, 3486, 3488) / ClueLevel.RARE_IN, "gilded, a casket")
+    }
+
+    /** The roll that reaches the rare table is the one the drop dials raise: inside it the shares stay as they are, on every world. */
+    @Test fun theDropDialsRaiseARareOnce() {
+        val third = (10330..10352 step 2).toList()
+        try {
+            Preset.apply(Toml().read("[world]\npreset = \"express\""))
+            assertOneIn(203 / 10.0, Drops.chance(ClueLevel.RARE_IN), "the rare roll at ten times the drops")
+            assertOneIn(16.0, third.sumOf { GameFeed.share(ClueRewardParser.rareTable, it) }, "third age of the rares, as the feed says it")
+            val rolls = 60_000
+            val got = (1..rolls).count { ClueRewardParser.rareTable.roll(null).single().id in third }
+            assertEquals(rolls / 16.0, got.toDouble(), rolls / 16.0 * 0.1, "third age of the rares, rolled")
+        } finally {
+            Preset.apply(ServerConfigParser.tomlData!!)
+        }
     }
 
     @Test fun mostRewardsArePlain() {

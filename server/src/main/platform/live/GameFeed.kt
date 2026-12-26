@@ -160,7 +160,7 @@ class GameFeed : LoginListener, LogoutListener, TickListener {
         /** The chance of [item] on one roll of [table] here (the preset's drop dials counted); 0 when it is not on it. */
         @JvmStatic fun share(table: WeightBasedTable?, item: Int): Double {
             if (table == null || table.totalWeight <= 0) return 0.0
-            val dialled = try { platform.scaling.Drops.weights(table, table.totalWeight) } catch (_: Exception) { null }
+            val dialled = if (table.dialled) try { platform.scaling.Drops.weights(table, table.totalWeight) } catch (_: Exception) { null } else null
             var sum = 0.0
             for ((i, e) in table.withIndex()) if (e.id == item) sum += dialled?.get(i) ?: e.weight
             return sum / table.totalWeight

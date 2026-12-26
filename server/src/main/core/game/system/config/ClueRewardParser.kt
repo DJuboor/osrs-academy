@@ -30,8 +30,9 @@ class ClueRewardParser {
         easyTable = parseClueTable(rawData["easy"] as JSONArray)
         medTable  = parseClueTable(rawData["medium"] as JSONArray)
         hardTable = parseClueTable(rawData["hard"] as JSONArray)
-        rareTable = parseClueTable(rawData["rare"] as JSONArray)
-        discontinuedTable = parseClueTable(rawData["discontinued"] as JSONArray) // academy
+        // academy: ClueLevel's rare roll, which the drop dials raise, leads to these two
+        rareTable = parseClueTable(rawData["rare"] as JSONArray).also { it.dialled = false }
+        discontinuedTable = parseClueTable(rawData["discontinued"] as JSONArray).also { it.dialled = false }
     }
 
     private fun parseClueTable(data: JSONArray) : WeightBasedTable {
