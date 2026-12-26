@@ -230,6 +230,7 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         override fun rollHit(max: Int): Int = CombatSwingHandler.rollHit(max)
         /** Chosen as it swings, by where its victim is then: a melee swing out of reach would else always turn to magic. */
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
+            if (stomp()) { npc.properties.combatPulse.setCombatFlags(victim); return -1 } // in a swing's place
             val beside = victim != null && CombatStyle.MELEE.swingHandler.canSwing(npc, victim) == InteractionType.STILL_INTERACT
             next = attacks[if (beside) RandomFunction.random(3) else 1 + RandomFunction.random(2)]
             return super.swing(entity, victim, state)
@@ -247,7 +248,6 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
 
     /** Set while it walks back to its spot from a feed: the tick it gives up trying. */
     private var homeBy = -1
-    private var stompAt = 0
 
     override fun spawned() {
         npc.isWalks = false; npc.setNeverWalks(true) // neither wanders nor follows: only a feed moves it
@@ -283,7 +283,7 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
             }
             if (goingHome()) return true
             turnOnBlocker()
-            stomp()
+            if (npc.properties.combatPulse.getNextAttack() <= getWorldTicks()) stomp()
             return false
         }
         if (lp >= max || blocked(c)) {
@@ -335,16 +335,14 @@ class Behemoth(npc: DungeonMonster) : BossFight(npc) {
         return true
     }
 
-    /** Its stomp on whoever hides under it, once a swing, whatever they pray. */
-    private fun stomp() {
-        val now = getWorldTicks()
-        if (now < stompAt) return
+    /** Its stomp on whoever hides under it, one of its attacks and so in a swing's place, whatever they pray; false with nobody there. */
+    private fun stomp(): Boolean {
         val under = OccultBosses.under(this)
-        if (under.isEmpty()) return
-        stompAt = now + npc.properties.attackSpeed
+        if (under.isEmpty()) return false
         npc.properties.combatPulse.setNextAttack(npc.properties.attackSpeed)
         animate(npc, Bosses.anim(13718))
         for (p in under) p.impactHandler.manualHit(npc, 1 + RandomFunction.random(most), HitsplatType.NORMAL)
+        return true
     }
 
     companion object {
@@ -1085,7 +1083,7 @@ class Lakhrahnaz(npc: DungeonMonster) : BossFight(npc) {
  * neither. Every 30 seconds, fought or not (wiki, 2010-04 and 2011-10; the video), he says "Sleep now, in the bitter
  * cold...", three ticks later "DEEP FREEZE!", and two more on everyone in his room is ice: they can eat, but neither move nor
  * attack. His next blow at one of them breaks the ice and hurts twice, by the ice, which nothing blocks, and by the blow;
- * whoever is out may free a teammate, unharmed. 16 ticks after the freeze he shouts "I will shatter your soul!" and the ice
+ * whoever is out may free a teammate, unharmed. 16 ticks after that cry he shouts "I will shatter your soul!" and the ice
  * about whoever is still in it breaks on them, as hard as at his blow. He swings on through all of it.
  * Ours: prayer takes half off (Tip.It's "only partially reduce"; half is the wiki's of 2021), a throw from beside one time in
  * six (the video's 3 of 17), five ticks between swings two times in three and else four (the video; the files say four, the
