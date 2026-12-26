@@ -25,6 +25,12 @@ def test_the_real_table_renders():
     assert render("presets", []) and all(render("preset", [k]) for k in real["presets"])
 
 
+def test_each_presets_column_links_to_its_page():
+    # Given a preset whose name has spaces, Then its column's link is the page's address, which has none
+    table = {**TABLE, "presets": {"authentic": {**TABLE["presets"]["authentic"], "label": "2009 rates"}}}
+    assert '<a href="/w/2009_rates_preset">2009 rates</a>' in presets.template(table)("presets", [])
+
+
 def test_a_dial_per_name_renders_as_a_list():
     # Given a dial that maps names to rates, Then each shows with its rate, and an empty one as none
     assert presets.value("skill_xp", {"Smithing": 3, "Hunter": 3}, "") == "Smithing x3, Hunter x3"
