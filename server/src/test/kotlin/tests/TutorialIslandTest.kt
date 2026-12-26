@@ -315,6 +315,15 @@ class TutorialIslandTest {
         }
     }
 
+    @Test fun skippingFromATabsStepTakesItsArrowAway() {
+        TestUtils.getMockPlayer("tut-skip-arrow").use { p ->
+            TutorialStage.load(p, 1)
+            assertEquals(12, getVarbit(p, 3756))
+            TutorialStage.load(p, 71)
+            assertEquals(0, getVarbit(p, 3756))
+        }
+    }
+
     /** One who logs in has every tab the steps before opened, and is told to do again what the logout broke off. */
     @Test fun loggingInComesBackToTheStep() {
         onStage("tut-login", 1).use { p ->

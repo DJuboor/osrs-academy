@@ -404,9 +404,10 @@ fun sendStageDialog(player: Player, stage: Int) {
         )
         56 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "Banking.",
-            "Follow the path to the front of a building: the Bank of " + settings!!.name + ",",
-            "where you can store your most valued items. To open your bank,",
-            "right-click the booth indicated and select 'Open'."
+            "Follow the path to the front of a building: the Bank of",
+            settings!!.name + ", where you can store your most valued items.",
+            "To open your bank, right-click the booth indicated and",
+            "select 'Open'."
         )
         57 -> player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
             "This is your bank box.",
