@@ -21,7 +21,8 @@ public final class DateTimeFormatter {
 		return (n < 10 ? "0" : "") + n;
 	}
 
-	public String format(java.time.LocalDateTime t) {
+	public String format(java.time.temporal.TemporalAccessor time) {
+		java.time.LocalDateTime t = (java.time.LocalDateTime) time;
 		int h = t.getHour();
 		String minutes = ":" + two(t.getMinute());
 		if (full) {
