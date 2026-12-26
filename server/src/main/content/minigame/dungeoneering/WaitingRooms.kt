@@ -112,11 +112,14 @@ object WaitingRooms {
         return Team(team, first.since, first.places)
     }
 
-    /** Whether bot [b] suits [team] in [room]: it keeps them from no floor or complexity, and is not so far above them that the floor's monsters, as strong as the party's best fighter, are too much for them. */
-    fun fits(b: Player, team: List<Player>, room: Room): Boolean {
+    /** Whether bot [b] suits [team] in [room]: it may go in, and [suits] them on its floors. */
+    fun fits(b: Player, team: List<Player>, room: Room): Boolean = team.all { it.isArtificial } || room.may(Dungeoneering.member(b)) && suits(b, team, room.floors.last)
+
+    /** Whether bot [b] suits [team] on floors down to [last]: it keeps them from no floor or complexity, and is not so far above them that the floor's monsters, as strong as the party's best fighter, are too much for them. */
+    fun suits(b: Player, team: List<Player>, last: Int = Floors.LAST): Boolean {
         val people = team.filter { !it.isArtificial }.ifEmpty { return true }
         val theirs = Parties.of(people); val its = Dungeoneering.member(b)
-        return room.may(its) && its.open >= minOf(theirs.deepest, room.floors.last) && its.progress.complexity >= theirs.complexity &&
+        return its.open >= minOf(theirs.deepest, last) && its.progress.complexity >= theirs.complexity &&
             people.all { b.properties.currentCombatLevel <= it.properties.currentCombatLevel + 25 }
     }
 
