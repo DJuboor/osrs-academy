@@ -258,11 +258,17 @@ public final class GlTexture extends SecondaryNode {
 		return true;
 	}
 
+	/** academy: what [getPixels] made: up to ten other textures are painted from the same one. */
+	private int[] pixels;
+
 	@OriginalMember(owner = "client!uh", name = "a", descriptor = "(ZZLclient!m;Lclient!ve;)[I")
 	public final int[] getPixels(@OriginalArg(1) boolean lowDetail, @OriginalArg(2) TextureProvider provider, @OriginalArg(3) Js5 archive) {
 		if (this.texture.isReady(provider, archive)) {
 			@Pc(24) int size = lowDetail ? 64 : 128;
-			return this.texture.generateArgbPixels(size, this.mirrored, size, 1.0D, archive, provider, false);
+			if (this.pixels == null || this.pixels.length != size * size) {
+				this.pixels = this.texture.generateArgbPixels(size, this.mirrored, size, 1.0D, archive, provider, false);
+			}
+			return this.pixels;
 		} else {
 			return null;
 		}
