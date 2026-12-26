@@ -16,6 +16,7 @@
     <test.jvm>-Xmx3g -Xms512m</test.jvm>
     <bench.heap>3g</bench.heap>
     <bench.gc></bench.gc>
+    <test.bcrypt>4</test.bcrypt>
   </properties>
   <profiles>
     <!-- -Dbench: a benchmark's JVM logs its collections (WorldScaleBenchTest);
@@ -24,6 +25,7 @@
       <id>bench</id>
       <activation><property><name>bench</name></property></activation>
       <properties>
+        <test.bcrypt>12</test.bcrypt>
         <test.jvm>-Xmx${bench.heap} -Xms1g -Xlog:gc*:file=target/bench-gc-%p.log:time,uptime:filecount=2,filesize=20m ${bench.gc}</test.jvm>
       </properties>
     </profile>
@@ -224,6 +226,8 @@
             <!-- and its own player log database (data/logs/playerlogs.db): every logout writes it, and a fork's write
                  waited out SQLite's busy timeout behind another's (KernelPitGoldenTest's SQLITE_BUSY) -->
             <test.logs>target/logs-${surefire.forkNumber}/</test.logs>
+            <!-- a password's hash at the least work there is: at the live strength each is a quarter of a second, and the sign-in tests make hundreds -->
+            <bcrypt.workload>${test.bcrypt}</bcrypt.workload>
           </systemPropertyVariables>
         </configuration>
         <version>3.2.5</version>
