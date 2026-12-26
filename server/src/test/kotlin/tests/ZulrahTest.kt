@@ -60,6 +60,26 @@ class ZulrahTest {
         for (id in listOf(15664, 15720)) Assertions.assertTrue(def(id).isStackable, def(id).name) // Trollheim's tablet, Zul-Andra's scroll
     }
 
+    /** A pack and a bank saved with the scrolls one to a slot come back with one stack that holds them all, and it is used and banked as one. */
+    @Test fun scrollsSavedOneToASlotComeBackAsAStack() {
+        fun saved(vararg slots: Pair<Int, Item>) = org.json.simple.JSONArray().apply {
+            for ((slot, item) in slots) add(org.json.simple.JSONObject(mapOf("slot" to "$slot", "id" to "${item.id}", "amount" to "${item.amount}", "charge" to "${item.charge}")))
+        }
+        val scroll = content.boss.zulrah.ZulrahItems.ZUL_ANDRA_TELEPORT
+        TestUtils.getMockPlayer("scrolls").use { p ->
+            p.inventory.parse(saved(2 to Item(scroll), 5 to Item(4151), 6 to Item(scroll), 9 to Item(scroll), 11 to Item(4151)))
+            Assertions.assertEquals(listOf(3, 1, 1), p.inventory.toArray().filterNotNull().map { it.amount }, "one stack of three; whips stay one to a slot")
+            p.bank.parse(saved(0 to Item(995, 7), 1 to Item(scroll, 2), 2 to Item(4151), 3 to Item(scroll), 4 to Item(995 + 1000)))
+            Assertions.assertEquals(3, p.bank.getAmount(scroll))
+            Assertions.assertTrue(p.inventory.remove(Item(scroll)))
+            p.bank.addItem(2, 28)
+            Assertions.assertEquals(0 to 5, p.inventory.getAmount(scroll) to p.bank.getAmount(scroll), "none lost, none made")
+            p.bank.takeItem(p.bank.getSlot(Item(scroll)), 5)
+            Assertions.assertEquals(5 to 0, p.inventory.getAmount(scroll) to p.bank.getAmount(scroll))
+            Assertions.assertEquals(listOf(995, 4151, 1995), p.bank.toArray().filterNotNull().map { it.id }, "the rest of the bank closed up in its order")
+        }
+    }
+
     @Test fun theFourRotationsHaveOsrssPhases() {
         Assertions.assertEquals(listOf(11, 11, 12, 13), ZulrahRotation.ROTATIONS.map { it.size })
         for (r in ZulrahRotation.ROTATIONS) {

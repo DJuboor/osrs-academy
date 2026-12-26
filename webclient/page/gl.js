@@ -447,10 +447,11 @@ void main() { o = texelFetch(s, ivec2(v), 0).bgra; if (o.a <= Q) discard; }`);
     canvas(w, h) { flush(); size(w, h, samples); },
     samples(n) { flush(); size(W, H, Math.min(n, c.getParameter(c.MAX_SAMPLES))); },
     show,
-    read(b) {
+    // the bottom left [w] x [h] of the frame: the one a resize falls in is drawn at the client's new size on a picture that takes it after the swap
+    read(b, w, h) {
       show();
       c.bindFramebuffer(c.READ_FRAMEBUFFER, null);
-      c.readPixels(0, 0, W, H, c.RGBA, c.UNSIGNED_BYTE, b);
+      c.readPixels(0, 0, w, h, c.RGBA, c.UNSIGNED_BYTE, b);
       for (let i = 0; i < b.length; i += 4) { const r = b[i]; b[i] = b[i + 2]; b[i + 2] = r; }
       c.bindFramebuffer(c.FRAMEBUFFER, target);
     },

@@ -241,6 +241,7 @@ class TutorialMagicTutorDialogueFile : DialogueLabeller() {
                 player.unhook(TutorialInteractionReceiver)
                 player.unhook(TutorialButtonReceiver)
                 player.unhook(TutorialDialogPreserver)
+                player.unhook(TutorialTargetArrow)
 
                 if (GameWorld.settings!!.enable_default_clan) {
                     player.communication.currentClan = platform.live.GlobalChannel.owner

@@ -157,9 +157,6 @@ public final class Port {
 		if (owner.equals("net/runelite/client/config/ConfigSerializer")) {
 			return new String[] {COMPAT, "serializer", "(L" + owner + ";)Ljava/lang/Class;"};
 		}
-		if (owner.equals("rt4/GlRenderer") && method.equals("readPixels")) {
-			return new String[] {COMPAT, "unread", desc};
-		}
 		if (owner.startsWith("java/lang/invoke/MethodHandle")) { // a config default's body on the desktop: here AcademyConfigs has it
 			String n = owner.substring(owner.lastIndexOf('/') + 1).replace('$', '_') + "_" + method, to = op == Opcodes.INVOKESTATIC ? desc : "(L" + owner + ";" + desc.substring(1);
 			to = to.replaceAll("Ljava/lang/invoke/[^;]*;", "Ljava/lang/Object;");
@@ -243,10 +240,6 @@ public final class Port {
 						if (op == Opcodes.PUTFIELD && desc.equals("I") && owner.startsWith("rt4/Gl") && name.matches("textureId|displayListId|id")) {
 							super.visitInsn(Opcodes.DUP2);
 							super.visitMethodInsn(Opcodes.INVOKESTATIC, "com/jogamp/opengl/Peers", name, "(Ljava/lang/Object;I)V", false);
-						}
-						if (op == Opcodes.GETSTATIC && owner.equals("rt4/GlRenderer") && name.equals("pixelData") && !r.getClassName().equals(owner)) {
-							super.visitMethodInsn(Opcodes.INVOKESTATIC, COMPAT, "pixelData", "()[I", false); // read off the frame when asked for, not each frame
-							return;
 						}
 						member(owner, name, desc, op == Opcodes.GETSTATIC || op == Opcodes.PUTSTATIC ? Opcodes.ACC_STATIC : 0, false);
 						super.visitFieldInsn(op, owner, name, desc);

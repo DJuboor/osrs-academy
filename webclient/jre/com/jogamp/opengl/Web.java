@@ -155,7 +155,7 @@ public final class Web implements GL2 {
 
 	@Override
 	public void glReadPixels(int x, int y, int w, int h, int f, int type, Buffer b) {
-		read((ByteBuffer) b, 0, w * h * 4);
+		read((ByteBuffer) b, w, h);
 	}
 
 	@Override
@@ -809,6 +809,6 @@ public final class Web implements GL2 {
 	@JSBody(params = {"w", "h", "b", "from", "size"}, script = "academyGl.drawPixels(w, h, b.subarray(from, from + size));")
 	private static native void drawPixels(int w, int h, @JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
 
-	@JSBody(params = {"b", "from", "size"}, script = "academyGl.read(b.subarray(from, from + size));")
-	private static native void read(@JSBuffer(JSBufferType.UINT8) ByteBuffer b, int from, int size);
+	@JSBody(params = {"b", "w", "h"}, script = "academyGl.read(b.subarray(0, w * h * 4), w, h);")
+	private static native void read(@JSBuffer(JSBufferType.UINT8) ByteBuffer b, int w, int h);
 }
