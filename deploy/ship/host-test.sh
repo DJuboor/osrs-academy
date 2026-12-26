@@ -30,7 +30,7 @@ if [ "${CLEAN:-0}" != 1 ] && ! ssh $S "test -d $D/server/target/classes"; then
     | while read -r n c; do git cat-file -e "${c%-dirty}^{commit}" 2>/dev/null && echo "$(git diff --name-only "${c%-dirty}" -- server/src | wc -l) $n"; done | sort -n | awk '{print $2}')
   for donor in $donors; do
     [ "$donor" = "$name" ] && continue
-    if lock_free "$donor" ssh $S "test -d $R/compile/$donor/server/target/kotlin-ic && docker run --rm -v $R/compile:/c maven:3-openjdk-11-slim sh -c 'rm -rf /c/$name/server && cp -a /c/$donor/server /c/$name/server && rm -rf /c/$name/server/data/logs /c/$name/server/data/players /c/$name/server/target/surefire-reports'"; then
+    if lock_free "$donor" ssh $S "test -d $R/compile/$donor/server/target/kotlin-ic && mkdir -p $R/compile/$name && docker run --rm -v $R/compile:/c maven:3-openjdk-11-slim sh -c 'rm -rf /c/$name/server && cp -a /c/$donor/server /c/$name/server && rm -rf /c/$name/server/data/logs /c/$name/server/data/players /c/$name/server/target/surefire-reports'"; then
       echo "host-test: warm start from $donor's build"; break
     fi
   done
