@@ -63,6 +63,8 @@ object Crossing {
 
     /** On the old server: the shared state is the next one's. Nothing here writes it. */
     @Volatile @JvmField var handed = false
+    /** On the game thread: whether [name]'s login ends on this server. Once the world is the next one's, that one takes the logins, but for those on their way in here as it went. */
+    @JvmStatic fun takes(name: String): Boolean = !handed || name in here
     /** Whether [p] must wait to use what is shared (the exchange, a group's storage): told so. */
     @JvmStatic fun closed(p: Player): Boolean = handed.also { if (it) core.api.sendMessage(p, "That's busy for a moment. Close this window and try again.") }
 
@@ -245,10 +247,13 @@ object Crossing {
         log(Crossing::class.java, Log.INFO, "crossing: ${players.size} went in ${ms()} ms (written down by $packed, the world there by $world, they sent by $said, there by $here), ${this.here.size} still here")
     }
 
+    /** Whether [name] has logged out, and their save is with the one who writes them. */
+    internal fun out(name: String) = Repository.getPlayerByName(name) == null && Repository.disconnectionQueue.let { name !in it && name !in it.pendingSaves }
+
     /** Those who logged out here, their save written: they may log in there. */
     private fun left(l: Line) {
         if (!handed) return
-        val gone = here.keys.filter { Repository.getPlayerByName(it) == null && it !in Repository.disconnectionQueue }
+        val gone = here.keys.filter(::out)
         if (gone.isEmpty()) return
         PlayerSaver.after { }.get(STEP_MS.toLong(), TimeUnit.MILLISECONDS)
         l.say("left", "names" to gone, "with" to Common.named(gone))
