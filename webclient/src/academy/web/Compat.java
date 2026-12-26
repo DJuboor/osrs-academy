@@ -166,6 +166,29 @@ public final class Compat {
 		return java.util.Collections.emptyEnumeration();
 	}
 
+	/** AcademyGlOverlay's box round what a layer drew, looked for in the rows drawn on, not all of the picture's (three times a frame). */
+	public static int[] drawn(int[] px, int w, int h) {
+		int[] rows = academy.awt.IntGraphics.touched(px, w, h);
+		int left = w, right = -1, top = -1, bottom = -1;
+		for (int y = rows[0]; y < rows[1]; y++) {
+			int row = y * w, x = 0, r = w - 1;
+			while (x < w && px[row + x] == 0) {
+				x++;
+			}
+			if (x == w) {
+				continue;
+			}
+			while (px[row + r] == 0) {
+				r--;
+			}
+			left = Math.min(left, x);
+			right = Math.max(right, r);
+			top = top < 0 ? y : top;
+			bottom = y;
+		}
+		return top < 0 ? null : new int[] {left, top, right, bottom};
+	}
+
 	public static <T> java.util.concurrent.ConcurrentHashMap$KeySetView<T, Boolean> newKeySet() {
 		return new java.util.concurrent.ConcurrentHashMap$KeySetView<>();
 	}
