@@ -168,7 +168,7 @@ object PestControlBots : PopulationController("pc") {
             val mine = bots.filter { it.side == l && session(it.player) == null }
             if (mine.size < wanted) {
                 bots.filter { it.side == null && !it.retiring && lander(it) == l && session(it.player) == null }.take(wanted - mine.size).forEach { it.side = l }
-            } else if (mine.size > wanted) {
+            } else if (mine.size > wanted && !(platform.relay.Crossing.coming && a.ticksToDeparture() > LAST_CALL)) { // whom they wait with may still be on their way here
                 mine.sortedBy { if (it.player in aboard) 1 else 0 }.take(mine.size - wanted).forEach { it.side = null }
             }
         }

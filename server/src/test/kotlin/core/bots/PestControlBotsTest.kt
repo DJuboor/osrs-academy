@@ -1,5 +1,6 @@
 package core.bots
 
+import MockSession
 import TestUtils
 import content.minigame.pestcontrol.PestControlActivityPlugin
 import content.minigame.pestcontrol.PestControlSession
@@ -10,13 +11,18 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.repository.Repository
 import core.plugin.ClassScanner
+import org.json.simple.JSONObject
+import org.json.simple.parser.JSONParser
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import platform.bots.Along
 import platform.bots.minigames.MinigameBots
 import platform.bots.minigames.MinigameBotsTicker
 import platform.bots.minigames.pestcontrol.Lander
 import platform.bots.minigames.pestcontrol.PestControlBots
+import platform.relay.Crossing
+import platform.relay.Passage
 
 /** Pest Control's landers fill with bots around one person, sail on their own timer, and the bots play the round out. */
 class PestControlBotsTest {
@@ -62,6 +68,40 @@ class PestControlBotsTest {
 
     /** A mock player's teleport, applied as the world's update does for a real one. */
     private fun settle(p: Player) { p.properties.teleportLocation?.let { p.location = it; p.properties.teleportLocation = null } }
+
+    /** An update's next server (platform.relay.Crossing) has the lander's people and bots aboard, and they sail; here both are this one. */
+    @Suppress("UNCHECKED_CAST")
+    @Test fun aLanderSailsWithThoseWhoWaitedAboardOnTheServerBefore() {
+        only(60)
+        val lander = Lander.NOVICE.activity!!
+        lander.waitingPlayers.clear() // another test's people
+        val p = TestUtils.getMockPlayer("pc-moves").also { it.location = lander.leaveLocation; it.details.saveParsed = true }
+        until(120, "60 bots on the jetty") { PestControlBots.bots.size == 60 }
+        fun read(o: JSONObject) = JSONParser().parse(o.toJSONString()) as JSONObject
+        fun sailsIn(ticks: Int) = PestControlActivityPlugin::class.java.getDeclaredField("ticks").also { it.isAccessible = true }.set(lander, 500 - ticks)
+        sailsIn(300)
+        assertTrue(ActivityManager.start(p, "pest control novice", false)); p.location = Location.create(2661, 2639, 0)
+        until(250, "the lander holds twenty") { lander.waitingPlayers.size == 20 && lander.waitingPlayers.all { it.location.x >= 2659 } }
+        val aboard = lander.waitingPlayers.map { it.username }.toSet()
+        val world = JSONObject(mapOf(*Along.written())); val person = read(Passage.pack(p))
+        val ahead = read(world) // as they came for the try: about the jetty, some on land the lander's zone takes in
+        for (o in (ahead["crowds"] as Map<*, *>)["pc"] as List<*>) (o as MutableMap<Any?, Any?>)["at"] = listOf(2661, 2650, 0)
+        Passage.gone(p); PestControlBots.clear()
+        assertTrue(lander.waitingPlayers.isEmpty())
+        var q: Player? = null
+        Crossing.coming = true
+        sailsIn(80)
+        try {
+            Along.carryOn(ahead); TestUtils.advanceTicks(1, false)
+            assertTrue(lander.waitingPlayers.isEmpty())
+            Along.carryOn(read(world))
+            TestUtils.advanceTicks(5, false) // the world's come, and its people a moment later
+            q = Passage.arrive(listOf(person)) { MockSession() }.single()
+            assertEquals(aboard, lander.waitingPlayers.map { it.username }.toSet())
+            until(600, "the game starts") { session(q) != null }
+            assertEquals(20, Repository.players.count { it != null && session(it) === session(q) })
+        } finally { Crossing.coming = false; q?.let { session(it)?.let { s -> lander.end(s, false) }; it.details.saveParsed = false; Passage.gone(it) } }
+    }
 
     private fun session(p: Player) = p.getExtension<PestControlSession>(PestControlSession::class.java)
 
