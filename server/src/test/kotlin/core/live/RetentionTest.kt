@@ -64,13 +64,42 @@ class RetentionTest {
 
     /** A row that can never be written is left out, and those behind it are written. */
     @Test fun aRowThatFailsHoldsUpNoneBehindIt() {
-        val p = TestUtils.getMockPlayer("bad'row"); p.details.accountInfo.uid = 990_002 // the quote ends the name in the xp row's SQL
+        val p = TestUtils.getMockPlayer("badrow"); p.details.accountInfo.uid = 990_002
         PlayerMonitor.forget(p.details.uid)
-        PlayerMonitor.logXpGains(p, listOf(Skills.ATTACK to 1.0))
-        PlayerMonitor.logChat(p, "public", "kept")
+        log { it.execute("CREATE TRIGGER IF NOT EXISTS badrow BEFORE INSERT ON xp_gains WHEN NEW.uid = 990002 BEGIN SELECT RAISE(ABORT, 'never'); END") }
+        try {
+            PlayerMonitor.logXpGains(p, listOf(Skills.ATTACK to 1.0))
+            PlayerMonitor.logChat(p, "public", "kept")
+            PlayerMonitor.flushRemainingEventsImmediately()
+            assertEquals(1, rows(p))
+        } finally { log { it.execute("DROP TRIGGER IF EXISTS badrow") } }
+        PlayerMonitor.forget(p.details.uid)
+    }
+
+    private fun <T> log(use: (java.sql.Statement) -> T): T = DriverManager.getConnection("jdbc:sqlite:${ServerConstants.LOGS_PATH}playerlogs.db").use { c -> c.createStatement().use(use) }
+
+    /** What a player gained in every skill is in the skill's own column, their name as it is written. */
+    @Test fun everySkillsExperienceHasItsColumn() {
+        val p = TestUtils.getMockPlayer("o'xp"); p.details.accountInfo.uid = 990_003
+        PlayerMonitor.forget(p.details.uid)
+        PlayerMonitor.logXpGains(p, Skills.SKILL_NAME.indices.map { it to it + 0.5 })
         PlayerMonitor.flushRemainingEventsImmediately()
-        assertEquals(1, rows(p))
+        val row = log { s -> s.executeQuery("SELECT * FROM xp_gains WHERE uid = 990003").use { r -> assertTrue(r.next(), "written"); (listOf("player") + Skills.SKILL_NAME).map { r.getObject(it.lowercase()) } } }
+        assertEquals(listOf<Any>(p.name) + Skills.SKILL_NAME.indices.map { it + 0.5 }, row)
         PlayerMonitor.forget(p.details.uid)
+    }
+
+    /** A log file made before a skill was gets the skill's column, its rows kept. */
+    @Test fun anOlderLogGetsTheColumnsItLacks() {
+        DriverManager.getConnection("jdbc:sqlite::memory:").use { c ->
+            c.createStatement().use { s ->
+                s.execute(PlayerMonitor.expectedTables["xp_gains"]!!.replace(", \"dungeoneering\" INTEGER", ""))
+                s.execute("INSERT INTO xp_gains(player, summoning) VALUES ('old', 7)")
+                repeat(2) { PlayerMonitor.addSkills(c) } // the second finds nothing to do
+                s.execute("UPDATE xp_gains SET dungeoneering = 9")
+                s.executeQuery("SELECT player, summoning, dungeoneering FROM xp_gains").use { it.next(); assertEquals(listOf("old", 7, 9), (1..3).map(it::getObject)) }
+            }
+        }
     }
 
     /** The hiscores parse a save once and again only when the file changes. */
