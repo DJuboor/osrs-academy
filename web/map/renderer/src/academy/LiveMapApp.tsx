@@ -239,12 +239,12 @@ function LiveMapView({ mapViewer, players, squares, squaresV, first }: Loaded): 
     useEffect(() => {
         const reopen = (): void => {
             if (document.hidden) return document.addEventListener("visibilitychange", reopen, { once: true });
-            if (!keepPlace(replay && { id: replay.id, world: replay.world, queue, tick: replay.i, playing: replay.playing })) return setLost(true);
             if (live && !replay && !live.followName) {
                 const u = new URL(window.location.href);
                 u.searchParams.set("tile", live.lookAt().map(Math.floor).join(","));
                 window.history.replaceState(null, "", u);
             }
+            if (!keepPlace(replay && { id: replay.id, world: replay.world, queue, tick: replay.i, playing: replay.playing })) return setLost(true);
             window.location.reload();
         };
         renderer.canvas.addEventListener("webglcontextlost", reopen);
